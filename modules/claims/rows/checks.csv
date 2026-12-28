@@ -77,3 +77,105 @@ K75,D5-41,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/t
 K76,D5-42,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/invariants.csv: got Y/N/-, claim says Y/N/-",2026-12-27
 K77,D5-43,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/invariants.csv: got not Y, claim says not Y",2026-12-27
 K78,D5-44,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/lut.csv: got 4096, claim says 4096",2026-12-27
+K79,WH09,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 19, claim says 19 (D2 met in C92)",2026-12-28
+K80,WH16,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 7, claim says 7 (D2 met in C92)",2026-12-28
+K81,D2-01,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25, claim says 2026-12-25",2026-12-28
+K82,D2-02,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 853, claim says 853",2026-12-28
+K83,D2-03,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 514, claim says 514",2026-12-28
+K84,D2-04,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 518, claim says 518",2026-12-28
+K85,D2-05,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 510, claim says 510",2026-12-28
+K86,D2-06,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 755, claim says 755",2026-12-28
+K87,D2-07,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 1157, claim says 1157",2026-12-28
+K88,D2-08,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/terrain/rows/seals.csv: got why-hard, claim says why-hard",2026-12-28
+K89,D2-09,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/terrain/rows/seals.csv: got 107, claim says 107",2026-12-28
+K90,D2-10,reproduction,google,tool,stands,"rows/reproduce.csv count tools/data-in-code/walk/rows/host_reasons.csv: got 15, claim says 15",2026-12-28
+K91,D2-11,reproduction,google,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/paths.csv: got 12, claim says 12",2026-12-28
+K92,D2-12,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 9, claim says 9",2026-12-28
+K93,D2-13,reproduction,google,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/paths.csv: got 3, claim says 3",2026-12-28
+K94,D2-14,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/checks.csv: got every path cites steps that exist and a known root; a late path cites at least two steps, claim says every path cites steps that exist and a known root; a late path cites at least two steps",2026-12-28
+K95,D2-15,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/process-log/rows/changes.csv: got P39, claim says P39",2026-12-28
+K96,D2-16,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 35.5%, claim says 35.5%",2026-12-28
+K97,D2-17,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 1038, claim says 1038",2026-12-28
+K98,D2-18,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 4.9%, claim says 4.9%",2026-12-28
+K99,D2-19,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 678, claim says 678",2026-12-28
+K100,D2-20,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 3.2%, claim says 3.2%",2026-12-28
+K101,D2-21,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/process-log/rows/changes.csv: got P65, claim says P65",2026-12-28
+K102,D2-22,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/curation_steps.csv: got 1962, claim says 1962",2026-12-28
+K103,D2-23,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got fits|listed, claim says fits|listed",2026-12-28
+K104,D2-24,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got One table, four machines, claim says One table, four machines",2026-12-28
+K105,D2-25,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 4, claim says 4",2026-12-28
+K106,D2-26,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2, claim says 2",2026-12-28
+K107,D2-27,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/derpish/findings/kernel/gate.csv: got 14, claim says 14",2026-12-28
+K108,D2-28,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/invariants.csv: got 12, claim says 12",2026-12-28
+K109,D2-29,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got 2176, claim says 2176",2026-12-28
+K110,D2-30,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got 4801, claim says 4801",2026-12-28
+K111,D2-31,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got 0, claim says 0",2026-12-28
+K112,D2-32,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got 14 of 14, claim says 14 of 14",2026-12-28
+K113,D2-33,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got Y/N/- form, expands back to the lookup exactly, claim says Y/N/- form, expands back to the lookup exactly",2026-12-28
+K114,D2-34,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got v0.3.8, claim says v0.3.8",2026-12-28
+K115,D2-35,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/table.csv: got 2, claim says 2",2026-12-28
+K116,D2-36,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/table.csv: got 2, claim says 2",2026-12-28
+K117,D2-37,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got v0.3.7, claim says v0.3.7",2026-12-28
+K118,D2-38,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/derpish/findings/kernel/gate.csv: got sources disagree in one batch about this key or an overlapping period, claim says sources disagree in one batch about this key or an overlapping period",2026-12-28
+K119,D2-39,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got 4096, claim says 4096",2026-12-28
+K120,D2-40,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got 0 differ, claim says 0 differ",2026-12-28
+K121,D2-41,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got proved, claim says proved",2026-12-28
+K122,D2-42,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got 23, claim says 23",2026-12-28
+K123,D2-43,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got 50, claim says 50",2026-12-28
+K124,D2-44,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got 92, claim says 92",2026-12-28
+K125,D2-45,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/results.csv: got none breaks implied.csv, claim says none breaks implied.csv",2026-12-28
+K126,D2-46,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25, claim says 2026-12-25",2026-12-28
+K127,D2-47,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/checks.csv: got Every host-reason kind has an open or closed gap row saying what is missing and which path closes it, claim says Every host-reason kind has an open or closed gap row saying what is missing and which path closes it",2026-12-28
+K128,D2-48,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
+K129,D2-49,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
+K130,D2-50,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
+K131,D2-51,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
+K132,D2-52,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
+K133,D2-53,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 6, claim says 6",2026-12-28
+K134,D2-54,reproduction,anthropic,tool,stands,"rows/reproduce.csv value tools/data-in-code/twins/out/summary.csv: got 124, claim says 124",2026-12-28
+K135,D2-55,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/documents.csv: got 1,404 tracked markdown files; 124 are in the twin check's scope, claim says 1,404 tracked markdown files; 124 are in the twin check's scope",2026-12-28
+K136,D2-56,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/terrain/rows/seals.csv: got curation-won, claim says curation-won",2026-12-28
+K137,D2-57,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 7, claim says 7",2026-12-28
+K138,D2-58,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/curation_steps.csv: got 24, claim says 24",2026-12-28
+K139,D2-59,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/lens.csv: got 15, claim says 15",2026-12-28
+K140,D2-60,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/curation_steps.csv: got 9, claim says 9",2026-12-28
+K141,D2-61,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/curation_steps.csv: got 1972, claim says 1972",2026-12-28
+K142,D2-62,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/ours.csv: got 3, claim says 3",2026-12-28
+K143,D2-63,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/ours.csv: got 2, claim says 2",2026-12-28
+K144,D2-64,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/paths.csv: got 3, claim says 3",2026-12-28
+K145,D2-65,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 3, claim says 3",2026-12-28
+K146,D2-66,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got Facts know when they go stale and ask to be rechecked, claim says Facts know when they go stale and ask to be rechecked",2026-12-28
+K147,D2-67,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got Memory (people's and agents') carries origin, when learned and when to recheck, and stale memory is held, not used, claim says Memory (people's and agents') carries origin, when learned and when to recheck, and stale memory is held, not used",2026-12-28
+K148,D2-68,reproduction,google,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 7, claim says 7",2026-12-28
+K149,D2-69,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 2, claim says 2",2026-12-28
+K150,D2-70,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 3, claim says 3",2026-12-28
+K151,D2-71,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 4, claim says 4",2026-12-28
+K152,D2-72,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 4, claim says 4",2026-12-28
+K153,D2-73,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 6, claim says 6",2026-12-28
+K154,D2-74,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K155,D2-75,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K156,D2-76,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
+K157,D2-77,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/checks.csv: got the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence, claim says the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence",2026-12-28
+K158,D2-78,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 45, claim says 45",2026-12-28
+K159,D2-79,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-28, claim says 2026-12-28",2026-12-28
+K160,D2-80,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got R2|R8|R10|R11|Q1|D2|D5, claim says R2|R8|R10|R11|Q1|D2|D5",2026-12-28
+K161,D2-81,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got cloud.000458, claim says cloud.000458",2026-12-28
+K162,D2-82,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Effects as rows, with a replay log, claim says Effects as rows, with a replay log",2026-12-28
+K163,D2-83,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Fact guarantees as rows, claim says Fact guarantees as rows",2026-12-28
+K164,D2-84,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Grammar rows and one reader, claim says Grammar rows and one reader",2026-12-28
+K165,D2-85,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Scene rows and one painter, claim says Scene rows and one painter",2026-12-28
+K166,D2-86,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Held as a tag in the lane, claim says Held as a tag in the lane",2026-12-28
+K167,D2-87,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got A loadable instruction table, claim says A loadable instruction table",2026-12-28
+K168,D2-88,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Code is already a cache, claim says Code is already a cache",2026-12-28
+K169,D2-89,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/process-log/rows/changes.csv: got U6, claim says U6",2026-12-28
+K170,D2-90,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Compute next to the rows, claim says Compute next to the rows",2026-12-28
+K171,D2-91,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got A history-and-talk view per row, claim says A history-and-talk view per row",2026-12-28
+K172,D2-92,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Provenance export, claim says Provenance export",2026-12-28
+K173,D2-93,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/paths.csv: got Provenance inside every value, claim says Provenance inside every value",2026-12-28
+K174,D2-94,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/checks.csv: got 12, claim says 12",2026-12-28
+K175,D2-95,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/invariants.csv: got 12, claim says 12",2026-12-28
+K176,D2-96,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 5, claim says 5",2026-12-28
+K177,D2-97,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/forks/views/decisions.csv: got why-hard-first-try, claim says why-hard-first-try",2026-12-28
+K178,D2-98,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got R1|R2|R3, claim says R1|R2|R3",2026-12-28
+K179,D2-99,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K180,D2-100,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got R9|R13|Q2|Q3|Q4, claim says R9|R13|Q2|Q3|Q4",2026-12-28

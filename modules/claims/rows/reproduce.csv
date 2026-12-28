@@ -7,14 +7,14 @@ WH05,count,modules/timelines/why-hard/rows/steps.csv,,,,17,Each era is one step 
 WH06,count,modules/timelines/why-hard/rows/gaps.csv,,,,15,Each host reason is one gap row
 WH07,count,modules/timelines/why-hard/rows/gaps.csv,,status,open,15,Open is the status column
 WH08,count,modules/timelines/why-hard/rows/responsible.csv,,,,30,Each standard is one row
-WH09,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,partly,20,Where we are today is the ours_today column
+WH09,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,partly,19,Where we are today is the ours_today column
 WH10,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,none,4,Not started is written none
 WH11,count,modules/timelines/why-hard/rows/responsible.csv,,layer,language,11,The layer column
 WH12,count,modules/timelines/why-hard/rows/ours.csv,,,,16,Each change is one row
 WH13,count,modules/timelines/why-hard/rows/ours.csv,,fits,curation,11,The fits column says which lens explains a change better
 WH14,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,One lookup row per combination
 WH15,count,modules/timelines/why-hard/tries/lut/table.csv,,,,16,One folded rule per row
-WH16,count,modules/timelines/why-hard/views/standards.csv,,status,yes,6,A met standard has status yes in the built view (no host gap is closed yet); the earlier recipe counted 'met' which never appears
+WH16,count,modules/timelines/why-hard/views/standards.csv,,status,yes,7,A met standard has status yes in the built view (no host gap is closed yet); the earlier recipe counted 'met' which never appears
 D5-01,count,modules/timelines/why-hard/rows/checks.csv,,,,12,rows/checks.csv lists every check code W1-W12 stated in whyhard.py's module docstring
 D5-02,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W1,every host-reason kind the architecture walk names belongs to exactly one root,W1 rule text in rows/checks.csv matches whyhard.py's W1 comment
 D5-03,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W2,every step names a known root and is a node of the why-hard tree,W2 rule text in rows/checks.csv matches whyhard.py's W2 comment
@@ -59,3 +59,103 @@ D5-41,value,modules/timelines/why-hard/rows/invariants.csv,value,id,test_whyhard
 D5-42,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,table_cells,Y/N/-,invariants.csv records Y/N/- decision-table cells matching lut.py's line 12 docstring
 D5-43,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,implied_negation_prefix,not Y,invariants.csv records 'not Y' never-both syntax matching lut.py's implied() docstring
 D5-44,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,lut.csv has 4096 keys matching gate_lut.v's one case per key in hw.py's line 7 docstring
+D2-01,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_why_hard_date,2026-12-25,doc_facts.csv records Will's 2026-12-25 prompt date matching terrain seals.csv
+D2-02,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pr_tries_eras,853,doc_facts.csv records PR 853 for timelines/rows/tries.csv
+D2-03,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pr_metal_ladder,514,doc_facts.csv records PR 514 for the metal ladder
+D2-04,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pr_bottom_up_derpish,518,doc_facts.csv records PR 518 for bottom-up Derpish
+D2-05,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pr_pruned_fork_hunt,510,doc_facts.csv records PR 510 for modules/pruned
+D2-06,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pr_host_reasons_walk,755,doc_facts.csv records PR 755 for tools/data-in-code/walk
+D2-07,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pr_twin_rule,1157,doc_facts.csv records PR 1157 for U6 matching rows/ours.csv
+D2-08,value,modules/terrain/rows/seals.csv,tree,tree,why-hard,why-hard,modules/terrain/rows/seals.csv has the why-hard tree seal
+D2-09,value,modules/terrain/rows/seals.csv,rows,tree,why-hard,107,modules/terrain/rows/seals.csv records 107 rows for tree why-hard
+D2-10,count,tools/data-in-code/walk/rows/host_reasons.csv,,,,15,tools/data-in-code/walk/rows/host_reasons.csv has 15 host reasons (fixed from 14)
+D2-11,count,modules/timelines/why-hard/rows/paths.csv,,,,12,rows/paths.csv has 12 paths P1-P12 (fixed from nine)
+D2-12,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,original_walk_paths,9,doc_facts.csv records 9 original-walk paths P1-P9 (12 minus 3 curation)
+D2-13,count,modules/timelines/why-hard/rows/paths.csv,,root,curation,3,rows/paths.csv has 3 paths with root=curation (P10-P12)
+D2-14,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W3,every path cites steps that exist and a known root; a late path cites at least two steps,W3 rule in rows/checks.csv defines late paths as citing at least two steps
+D2-15,value,modules/process-log/rows/changes.csv,rule,n,31,P39,modules/process-log/rows/changes.csv change 31 is rule P39
+D2-16,value,modules/timelines/why-hard/views/roots.csv,share,root,device,35.5%,views/roots.csv device row share is 35.5%
+D2-17,value,modules/timelines/why-hard/views/roots.csv,host lines,root,grammar,1038,views/roots.csv grammar row host lines is 1038
+D2-18,value,modules/timelines/why-hard/views/roots.csv,share,root,grammar,4.9%,views/roots.csv grammar row share is 4.9%
+D2-19,value,modules/timelines/why-hard/views/roots.csv,host lines,root,speed,678,views/roots.csv speed row host lines is 678
+D2-20,value,modules/timelines/why-hard/views/roots.csv,share,root,speed,3.2%,views/roots.csv speed row share is 3.2%
+D2-21,value,modules/process-log/rows/changes.csv,rule,n,58,P65,modules/process-log/rows/changes.csv change 58 is rule P65
+D2-22,value,modules/timelines/why-hard/rows/curation_steps.csv,year,id,c.3,1962,rows/curation_steps.csv c.3 COBOL and decision tables has year 1962
+D2-23,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,blank_implied_rules,fits|listed,doc_facts.csv captures both empty->fits and empty->listed rows from tries/lut/implied.csv
+D2-24,value,modules/timelines/why-hard/rows/paths.csv,path,id,P4,"One table, four machines","rows/paths.csv P4 path title is One table, four machines"
+D2-25,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,p4_machines,4,doc_facts.csv records 4 machines for path P4
+D2-26,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,p4_levels,2,doc_facts.csv records 2 levels for path P4 (lut.py + hw.py)
+D2-27,count,modules/derpish/findings/kernel/gate.csv,,,,14,modules/derpish/findings/kernel/gate.csv has 14 rows
+D2-28,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,key_bits,12,tries/lut/invariants.csv key_bits is 12
+D2-29,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,impossible rows,2176,tries/lut/results.csv impossible rows is 2176
+D2-30,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,batch rows checked,4801,tries/lut/results.csv batch rows checked is 4801
+D2-31,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,rows differing from the interpreter,0,tries/lut/results.csv rows differing from the interpreter is 0
+D2-32,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,gate rows reachable,14 of 14,tries/lut/results.csv gate rows reachable is 14 of 14
+D2-33,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,decision-table rules with implied.csv,"Y/N/- form, expands back to the lookup exactly",tries/lut/results.csv records exact expansion back to lut.csv
+D2-34,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,kernel_v038,v0.3.8,doc_facts.csv records kernel v0.3.8 matching checks.csv K29
+D2-35,count,modules/timelines/why-hard/tries/lut/table.csv,,gate row,3,2,tries/lut/table.csv has 2 rules for gate row 3 (link disagree)
+D2-36,count,modules/timelines/why-hard/tries/lut/table.csv,,gate row,10,2,tries/lut/table.csv has 2 rules for gate row 10 (disagree)
+D2-37,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,kernel_v037,v0.3.7,doc_facts.csv records kernel v0.3.7
+D2-38,value,modules/derpish/findings/kernel/gate.csv,reason,order,10,sources disagree in one batch about this key or an overlapping period,gate.csv order 10 reason matches the README rule
+D2-39,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,C table keys checked,4096,tries/lut/hw.csv C table keys checked is 4096
+D2-40,value,modules/timelines/why-hard/tries/lut/hw.csv,note,measure,C table keys checked,0 differ,tries/lut/hw.csv C table keys checked note is 0 differ
+D2-41,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"Verilog rules = Verilog table, all 4,096 keys",proved,tries/lut/hw.csv Verilog equivalence measure is proved
+D2-42,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"4-input FPGA lookup tables, gate_rules",23,tries/lut/hw.csv gate_rules 4-LUT count is 23
+D2-43,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"4-input FPGA lookup tables, gate_lut",50,tries/lut/hw.csv gate_lut 4-LUT count is 50
+D2-44,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,distinct keys seen in batches,92,tries/lut/results.csv distinct keys seen in batches is 92
+D2-45,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,distinct keys seen in batches,none breaks implied.csv,tries/lut/results.csv note confirms none breaks implied.csv
+D2-46,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_why_hard_date,2026-12-25,doc_facts.csv records 2026-12-25 matching whyhard.py W7 comment
+D2-47,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W7,Every host-reason kind has an open or closed gap row saying what is missing and which path closes it,W7 rule in rows/checks.csv requires every host reason to have a gap row
+D2-48,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 2026-12-25 UTC timestamps
+D2-49,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 12:10Z timestamp
+D2-50,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 12:13Z timestamp
+D2-51,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 12:25Z timestamp
+D2-52,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 21:02Z timestamp matching rows/documents.csv and whyhard.py W12
+D2-53,count,modules/timelines/why-hard/rows/responsible.csv,,layer,documents,6,rows/responsible.csv has 6 rows in layer documents (D1-D6)
+D2-54,value,tools/data-in-code/twins/out/summary.csv,units,kind,doc,124,tools/data-in-code/twins/out/summary.csv doc all units is 124
+D2-55,value,modules/timelines/why-hard/rows/documents.csv,note,kind,module and design docs,"1,404 tracked markdown files; 124 are in the twin check's scope","rows/documents.csv records the 2026-12-25 baseline of 1,404 tracked markdown files"
+D2-56,value,modules/terrain/rows/seals.csv,tree,tree,curation-won,curation-won,modules/terrain/rows/seals.csv has the curation-won tree seal
+D2-57,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,curation_only_steps,7,doc_facts.csv records 7 curation-only steps (24 total minus 17 shared eras)
+D2-58,count,modules/timelines/why-hard/rows/curation_steps.csv,,,,24,rows/curation_steps.csv has 24 rows
+D2-59,count,modules/timelines/why-hard/rows/lens.csv,,kind,gap,15,rows/lens.csv has 15 rows with kind=gap
+D2-60,count,modules/timelines/why-hard/rows/curation_steps.csv,,explains_stall,yes,9,rows/curation_steps.csv has 9 rows with explains_stall=yes
+D2-61,value,modules/timelines/why-hard/rows/curation_steps.csv,year,id,c.18,1972,rows/curation_steps.csv c.18 Version control for code has year 1972
+D2-62,count,modules/timelines/why-hard/rows/ours.csv,,fits,both,3,rows/ours.csv has 3 rows with fits=both
+D2-63,count,modules/timelines/why-hard/rows/ours.csv,,fits,data,2,rows/ours.csv has 2 rows with fits=data
+D2-64,count,modules/timelines/why-hard/rows/paths.csv,,root,curation,3,rows/paths.csv has 3 rows with root=curation (P10-P12)
+D2-65,count,modules/timelines/why-hard/rows/responsible.csv,,layer,hardware,3,rows/responsible.csv has 3 hardware standards R14-R16
+D2-66,value,modules/timelines/why-hard/rows/responsible.csv,has,id,R11,Facts know when they go stale and ask to be rechecked,rows/responsible.csv R11 defines staleness rechecking
+D2-67,value,modules/timelines/why-hard/rows/responsible.csv,has,id,Q4,"Memory (people's and agents') carries origin, when learned and when to recheck, and stale memory is held, not used",rows/responsible.csv Q4 defines memory rechecking
+D2-68,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,yes,7,rows/responsible.csv has 7 rows with ours_today=yes after D2
+D2-69,count,modules/timelines/why-hard/rows/responsible.csv,,layer,kernel,2,rows/responsible.csv has 2 rows with layer=kernel
+D2-70,count,modules/timelines/why-hard/rows/responsible.csv,,layer,hardware,3,rows/responsible.csv has 3 rows with layer=hardware
+D2-71,count,modules/timelines/why-hard/rows/responsible.csv,,layer,architecture,4,rows/responsible.csv has 4 rows with layer=architecture
+D2-72,count,modules/timelines/why-hard/rows/responsible.csv,,layer,process,4,rows/responsible.csv has 4 rows with layer=process
+D2-73,count,modules/timelines/why-hard/rows/responsible.csv,,layer,documents,6,rows/responsible.csv has 6 rows with layer=documents
+D2-74,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R2,yes,rows/responsible.csv R2 lineage per value is met (yes)
+D2-75,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R8,yes,rows/responsible.csv R8 programs at a gate is met (yes)
+D2-76,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 12:15Z timestamp
+D2-77,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W11,"the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence",W11 rule in rows/checks.csv requires evidence for yes
+D2-78,count,modules/timelines/why-hard/views/standards.csv,,,,45,views/standards.csv has 45 rows (30 responsible + 15 host gaps)
+D2-79,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,standards_snapshot_date,2026-12-28,doc_facts.csv records 2026-12-28 snapshot date matching checks.csv
+D2-80,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,met_standards_list,R2|R8|R10|R11|Q1|D2|D5,doc_facts.csv records exact 7 met standards matching responsible.csv
+D2-81,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,blind_takes_bus_ref,cloud.000458,doc_facts.csv records bus cloud.000458 matching terrain/rows/walks.csv
+D2-82,value,modules/timelines/why-hard/rows/paths.csv,path,id,P1,"Effects as rows, with a replay log",rows/paths.csv P1 title matches README table
+D2-83,value,modules/timelines/why-hard/rows/paths.csv,path,id,P5,Fact guarantees as rows,rows/paths.csv P5 title matches README table
+D2-84,value,modules/timelines/why-hard/rows/paths.csv,path,id,P3,Grammar rows and one reader,rows/paths.csv P3 title matches README table
+D2-85,value,modules/timelines/why-hard/rows/paths.csv,path,id,P2,Scene rows and one painter,rows/paths.csv P2 title matches README table
+D2-86,value,modules/timelines/why-hard/rows/paths.csv,path,id,P6,Held as a tag in the lane,rows/paths.csv P6 title matches README table
+D2-87,value,modules/timelines/why-hard/rows/paths.csv,path,id,P7,A loadable instruction table,rows/paths.csv P7 title matches README table
+D2-88,value,modules/timelines/why-hard/rows/paths.csv,path,id,P8,Code is already a cache,rows/paths.csv P8 title matches README table
+D2-89,value,modules/process-log/rows/changes.csv,rule,n,60,U6,modules/process-log/rows/changes.csv change 60 is U6
+D2-90,value,modules/timelines/why-hard/rows/paths.csv,path,id,P9,Compute next to the rows,rows/paths.csv P9 title matches README table
+D2-91,value,modules/timelines/why-hard/rows/paths.csv,path,id,P10,A history-and-talk view per row,rows/paths.csv P10 title matches README table
+D2-92,value,modules/timelines/why-hard/rows/paths.csv,path,id,P11,Provenance export,rows/paths.csv P11 title matches README table
+D2-93,value,modules/timelines/why-hard/rows/paths.csv,path,id,P12,Provenance inside every value,rows/paths.csv P12 title matches README table
+D2-94,count,modules/timelines/why-hard/rows/checks.csv,,,,12,rows/checks.csv has 12 checks W1-W12
+D2-95,value,modules/timelines/why-hard/rows/invariants.csv,value,id,test_whyhard_breaks_cover_checks,12,rows/invariants.csv confirms all 12 checks have planted breaks
+D2-96,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,pruned_wh_rows,5,doc_facts.csv records 5 pruned-fork rows WH1-WH5 matching modules/pruned/rows/prunings.csv
+D2-97,value,modules/forks/views/decisions.csv,id,id,why-hard-first-try,why-hard-first-try,modules/forks/views/decisions.csv has decision row why-hard-first-try
+D2-98,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,per_value_language_standards,R1|R2|R3,doc_facts.csv records R1-R3 matching rows/responsible.csv
+D2-99,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R11,yes,rows/responsible.csv R11 staleness is met (yes)
+D2-100,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,moved_with_stop_standards,R9|R13|Q2|Q3|Q4,doc_facts.csv records merged-with-stop standards matching rows/responsible.csv

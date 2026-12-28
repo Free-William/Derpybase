@@ -1,0 +1,22 @@
+id,kind,value,source,why
+will_why_hard_date,date,2026-12-25,modules/terrain/rows/seals.csv,Will's why-hard prompt and initial seal date (2026-12-25T07:24:53Z)
+pr_tries_eras,pr,853,docs/22-the-story-so-far.md,PR 853 introduced the eras in modules/timelines/rows/tries.csv
+pr_metal_ladder,pr,514,modules/timelines/rows/tries.csv,PR 514 introduced the metal ladder
+pr_bottom_up_derpish,pr,518,modules/pruned/rows/prunings.csv,PR 518 introduced bottom-up Derpish
+pr_pruned_fork_hunt,pr,510,modules/pruned/PRUNED.md,PR 510 introduced the pruned-fork hunt
+pr_host_reasons_walk,pr,755,tools/data-in-code/walk/README.md,PR 755 introduced the architecture walk's host reasons
+pr_twin_rule,pr,1157,modules/timelines/why-hard/rows/ours.csv,"PR 1157 introduced U6 'data first, code last, never code alone'"
+original_walk_paths,count,9,modules/timelines/why-hard/rows/paths.csv,Original why-hard walk paths P1-P9 (total 12 minus 3 curation-lens paths P10-P12)
+p4_machines,count,4,modules/timelines/why-hard/rows/paths.csv,"Path P4 'One table, four machines': interpreter, numpy lookup, C and Verilog"
+p4_levels,count,2,modules/timelines/why-hard/tries/lut/hw.py,Path P4 runs in two levels: level 1 lut.py and level 2 hw.py
+kernel_v037,version,v0.3.7,modules/derpish/findings/kernel/test_dkernel.py,Kernel v0.3.7 widened disagree to two versions of one key or an overlapping period
+kernel_v038,version,v0.3.8,modules/claims/rows/checks.csv,Kernel v0.3.8 split the reversed-period hold between link parts (row 2) and data rows (row 9)
+blank_implied_rules,rule,fits|listed,modules/timelines/why-hard/tries/lut/implied.csv,implied.csv encodes both blank guarantees: empty implies fits and empty implies listed
+will_curation_timestamps,date,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,modules/timelines/why-hard/rows/documents.csv,Will's 2026-12-25 UTC timestamps naming and scoping the curation-first lens and document standards
+curation_only_steps,count,7,modules/timelines/why-hard/rows/curation_steps.csv,Seven curation-only steps c.18-c.24 beyond the 17 shared eras (24 - 17 = 7)
+met_standards_list,rule,R2|R8|R10|R11|Q1|D2|D5,modules/timelines/why-hard/rows/responsible.csv,Exact ordered list of standards with ours_today=yes in rows/responsible.csv
+moved_with_stop_standards,rule,R9|R13|Q2|Q3|Q4,modules/timelines/why-hard/rows/responsible.csv,Exact ordered list of merged-evidence partly standards with stops in rows/responsible.csv
+per_value_language_standards,rule,R1|R2|R3,modules/timelines/why-hard/rows/responsible.csv,Language standards for provenance and held state inside every value (R1-R3)
+standards_snapshot_date,date,2026-12-28,modules/claims/rows/checks.csv,Date of the current standards count snapshot in README.md (7 of 45 met after D2)
+blind_takes_bus_ref,reference,cloud.000458,modules/terrain/rows/walks.csv,Bus message cloud.000458 asking for Codex and Antigravity blind takes
+pruned_wh_rows,count,5,modules/pruned/rows/prunings.csv,Five why-hard pruned-fork rows WH1-WH5 in modules/pruned/rows/prunings.csv

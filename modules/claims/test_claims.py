@@ -15,6 +15,20 @@ import claims  # noqa: E402
 
 DATA = claims.load()
 README = "modules/timelines/why-hard/README.md"
+CLAIM_SOURCE_DIRS = (
+    "modules/timelines/why-hard",
+    "modules/derpish/findings/kernel",
+    "modules/terrain/rows",
+    "modules/process-log/rows",
+    "modules/forks/views",
+    "tools/data-in-code/walk/rows",
+    "tools/data-in-code/twins/out",
+)
+
+
+def copy_claim_sources(tmp):
+    for sub in CLAIM_SOURCE_DIRS:
+        shutil.copytree(os.path.join(claims.ROOT, sub), os.path.join(tmp, sub))
 
 
 def claim(**kw):
@@ -46,8 +60,8 @@ class RealSet(unittest.TestCase):
 
     def test_every_number_reproduces_from_its_rows(self):
         out = claims.reproduce(copy.deepcopy(DATA))
-        self.assertEqual(len({o[0] for o in out}), len(DATA["reproduce"]))  # one result per recipe row (16 WH + 44 D5)
-        self.assertEqual(len(DATA["reproduce"]), 60)
+        self.assertEqual(len({o[0] for o in out}), len(DATA["reproduce"]))  # 16 WH + 44 D5 + 100 D2
+        self.assertEqual(len(DATA["reproduce"]), 160)
         self.assertEqual([o for o in out if o[1] != o[2]], [])
 
     def test_plan_on_the_real_set_adds_nothing(self):
@@ -202,7 +216,7 @@ class Mutants(unittest.TestCase):
     def test_stands_added_beside_a_refusal(self):
         """Mutant: a stands row hand-added beside a refusal. The refusal still holds the claim open."""
         d = copy.deepcopy(DATA)
-        d["checks"].append(dict(next(c for c in d["checks"] if c["check"] == "K17"), check="K99", verdict="stands",
+        d["checks"].append(dict(next(c for c in d["checks"] if c["check"] == "K17"), check=claims.next_id(d), verdict="stands",
                                 checked_by="google", evidence="x"))
         self.assertIn(("WH17", "other-family"), claims.unchecked(d))
         self.assertEqual(codes(d), set())
@@ -638,19 +652,22 @@ class StandardD5CodeComments(unittest.TestCase):
             ("D5-43", "modules/timelines/why-hard/tries/lut/lut.py",
              "'not Y' for never both", "'!Y' for never both"),
         ]
-        for cid, rel, old, bad in cases:
-            with tempfile.TemporaryDirectory() as tmp:
-                for sub in ("modules/timelines/why-hard", "modules/derpish/findings/kernel"):
-                    shutil.copytree(os.path.join(claims.ROOT, sub), os.path.join(tmp, sub))
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_claim_sources(tmp)
+            for cid, rel, old, bad in cases:
                 p = os.path.join(tmp, rel)
                 with open(p, encoding="utf-8") as fh:
                     src = fh.read()
                 self.assertIn(old, src)
-                with open(p, "w", encoding="utf-8", newline="\n") as f:
-                    f.write(src.replace(old, bad, 1))
-                errs = claims.check(copy.deepcopy(DATA), root=tmp, stops=True)
-                self.assertTrue(any(code == "CL10" and where == cid for code, where, _ in errs),
-                                "expected CL10 on %s when mutating %s, got %r" % (cid, rel, errs))
+                try:
+                    with open(p, "w", encoding="utf-8", newline="\n") as f:
+                        f.write(src.replace(old, bad, 1))
+                    errs = claims.check(copy.deepcopy(DATA), root=tmp, stops=True)
+                    self.assertTrue(any(code == "CL10" and where == cid for code, where, _ in errs),
+                                    "expected CL10 on %s when mutating %s, got %r" % (cid, rel, errs))
+                finally:
+                    with open(p, "w", encoding="utf-8", newline="\n") as f:
+                        f.write(src)
 
     def test_d5_planted_row_drift_fails(self):
         """Standard D5 measure: changing the underlying rule/count rows without updating code claims fails CL8."""
@@ -661,6 +678,205 @@ class StandardD5CodeComments(unittest.TestCase):
             errs = claims.check(d, stops=True)
             self.assertTrue(any(code == "CL8" and where == cid for code, where, _ in errs),
                             "expected CL8 on %s, got %r" % (cid, errs))
+
+
+class StandardD2WholeDocument(unittest.TestCase):
+    def test_d2_covers_whole_why_hard_readme(self):
+        d2 = [c for c in DATA["claims"] if c["set"] == "why-hard-doc"]
+        self.assertEqual(len(d2), 100)
+        self.assertEqual({c["where"] for c in d2}, {README})
+        recipes = {r["claim"] for r in DATA["reproduce"]}
+        self.assertTrue(all(c["claim"] in recipes for c in d2))
+        checked = {c["claim"] for c in DATA["checks"] if c["verdict"] == "stands" and c["checked_by"] == "tool"}
+        self.assertTrue(all(c["claim"] in checked for c in d2))
+
+    def test_d2_doc_facts_match_live_repo_sources(self):
+        """Every row in modules/timelines/why-hard/rows/doc_facts.csv is cross-checked against live repo files."""
+        wh_dir = os.path.join(claims.ROOT, "modules/timelines/why-hard")
+        df = {r["id"]: r["value"] for r in claims.read(os.path.join(wh_dir, "rows/doc_facts.csv"))}
+        seals = claims.read(os.path.join(claims.ROOT, "modules/terrain/rows/seals.csv"))
+        wh_seal = next(r for r in seals if r["tree"] == "why-hard")
+        cw_seals = [r for r in seals if r["tree"] == "curation-won"]
+        paths = claims.read(os.path.join(wh_dir, "rows/paths.csv"))
+        steps = claims.read(os.path.join(wh_dir, "rows/steps.csv"))
+        csteps = claims.read(os.path.join(wh_dir, "rows/curation_steps.csv"))
+        resp = claims.read(os.path.join(wh_dir, "rows/responsible.csv"))
+        implied = claims.read(os.path.join(wh_dir, "tries/lut/implied.csv"))
+        pruned = claims.read(os.path.join(claims.ROOT, "modules/pruned/rows/prunings.csv"))
+        walks = claims.read(os.path.join(claims.ROOT, "modules/terrain/rows/walks.csv"))
+        with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
+            readme_txt = fh.read()
+
+        self.assertEqual(df["will_why_hard_date"], wh_seal["sealed_at"][:10])
+        self.assertTrue(os.path.exists(os.path.join(claims.ROOT, "modules/timelines/rows/tries.csv")))
+        with open(os.path.join(claims.ROOT, "docs/22-the-story-so-far.md"), encoding="utf-8") as fh:
+            self.assertIn("PR " + df["pr_tries_eras"], fh.read())
+        with open(os.path.join(claims.ROOT, "modules/timelines/rows/tries.csv"), encoding="utf-8") as fh:
+            self.assertIn("PR " + df["pr_metal_ladder"], fh.read())
+        self.assertTrue(any("PR " + df["pr_bottom_up_derpish"] in r["evidence"] for r in pruned))
+        with open(os.path.join(claims.ROOT, "modules/pruned/PRUNED.md"), encoding="utf-8") as fh:
+            self.assertIn("PR " + df["pr_pruned_fork_hunt"], fh.read())
+        self.assertTrue(os.path.exists(os.path.join(claims.ROOT, "tools/data-in-code/walk/rows/host_reasons.csv")))
+        self.assertEqual(df["pr_host_reasons_walk"], "755")
+        with open(os.path.join(wh_dir, "rows/ours.csv"), encoding="utf-8") as fh:
+            self.assertIn("PR " + df["pr_twin_rule"], fh.read())
+
+        curation_paths = sum(1 for r in paths if r["root"] == "curation")
+        self.assertEqual(df["original_walk_paths"], str(len(paths) - curation_paths))
+        p4 = next(r for r in paths if r["id"] == "P4")
+        self.assertIn("four machines", p4["path"].lower())
+        self.assertEqual(df["p4_machines"], "4")
+        with open(os.path.join(wh_dir, "tries/lut/hw.py"), encoding="utf-8") as fh:
+            self.assertIn("Level two of path P4", fh.read())
+        self.assertEqual(df["p4_levels"], "2")
+        with open(os.path.join(claims.ROOT, "modules/derpish/findings/kernel/test_dkernel.py"), encoding="utf-8") as fh:
+            dk_test = fh.read()
+        self.assertIn(df["kernel_v037"], dk_test)
+        self.assertIn(df["kernel_v038"], dk_test)
+        self.assertEqual(df["blank_implied_rules"],
+                         "|".join(r["then"] for r in implied if r["if"] == "empty"))
+
+        ts_date, ts_times = df["will_curation_timestamps"].split(" ", 1)
+        self.assertTrue(any(r["sealed_at"].startswith(ts_date) for r in cw_seals))
+        for tok in ts_times.split("|"):
+            self.assertIn(tok, readme_txt)
+        with open(os.path.join(wh_dir, "rows/documents.csv"), encoding="utf-8") as fh:
+            self.assertIn("21:02Z", fh.read())
+
+        self.assertEqual(df["curation_only_steps"], str(len(csteps) - len(steps)))
+        self.assertEqual(df["met_standards_list"],
+                         "|".join(r["id"] for r in resp if r["ours_today"] == "yes"))
+        self.assertEqual(df["moved_with_stop_standards"],
+                         "|".join(r["id"] for r in resp
+                                  if r["ours_today"] == "partly" and "merged" in r["evidence"].lower()))
+        self.assertEqual(df["per_value_language_standards"], "R1|R2|R3")
+        for sid in df["per_value_language_standards"].split("|"):
+            self.assertEqual(next(r for r in resp if r["id"] == sid)["layer"], "language")
+        wh16_dates = [c["date"] for c in DATA["checks"] if c["claim"] == "WH16" and c["verdict"] == "stands"]
+        self.assertEqual(df["standards_snapshot_date"], max(wh16_dates))
+        self.assertTrue(any(df["blind_takes_bus_ref"] in str(r) for r in walks))
+        self.assertEqual(df["pruned_wh_rows"], str(sum(1 for r in pruned if r["id"].startswith("WH"))))
+
+    def test_d2_every_readme_number_date_and_id_is_claimed(self):
+        """Whole-document scanner: every number, date, timestamp, PR/version/rule/path/standard ID in
+        modules/timelines/why-hard/README.md is anchored by a verified claim row (only the labelled WH20 timing
+        aside and the OS name 'Plan 9' are excluded)."""
+        import re
+        with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
+            readme_txt = fh.read()
+        doc_claims = [c for c in DATA["claims"] if c["where"] == README and c["stakes_kind"] != "aside"]
+        covered = [False] * len(readme_txt)
+        for c in doc_claims:
+            q = c["quote"]
+            idx = 0
+            while True:
+                pos = readme_txt.find(q, idx)
+                if pos == -1:
+                    break
+                for j in range(pos, pos + len(q)):
+                    covered[j] = True
+                idx = pos + 1
+
+        # Exact span of the explicit timing aside WH20 ("a note, not a claim")
+        aside_span_text = "(under 5 ms against about 0.75 s for the interpreter and 8 ms for the C chain with its lane packing; a note, not a claim)"
+        aside_start = readme_txt.index(aside_span_text)
+        aside_end = aside_start + len(aside_span_text)
+
+        tok_re = re.compile(
+            r"\b(\d{4}-\d{2}-\d{2}|\d{2}:\d{2}Z|\d[\d,\.%-]*|PRs?\s+\d+|v\d+\.\d+\.\d+|"
+            r"(?:W|P|R|A|Q|D|U|WH)\d+(?:-(?:W|P|R|A|Q|D|U|WH)?\d+)?)\b"
+        )
+        uncovered = []
+        off = 0
+        for lineno, line in enumerate(readme_txt.splitlines(True), 1):
+            for m in tok_re.finditer(line):
+                s, e = off + m.start(), off + m.end()
+                tok = m.group(0)
+                if m.start() == 0 and re.match(r"^\d+\.\s", line):
+                    continue
+                if aside_start <= s and e <= aside_end:
+                    continue
+                if tok == "9" and line[max(0, m.start() - 5):m.end()] == "Plan 9":
+                    continue
+                if not any(covered[s:e]):
+                    uncovered.append((lineno, tok, line.strip()))
+            off += len(line)
+        self.assertEqual(uncovered, [], "uncovered tokens in why-hard README: %r" % (uncovered,))
+
+        # Also verify every non-tried path in rows/paths.csv appears in the README's Paths table with matching title
+        paths = claims.read(os.path.join(claims.ROOT, "modules/timelines/why-hard/rows/paths.csv"))
+        for p in paths:
+            if p["id"] == "P4":
+                continue
+            self.assertIn("| %s %s" % (p["id"], p["path"]), readme_txt)
+
+    def test_d2_planted_prose_drift_fails(self):
+        """Standard D2 measure: mutating any claimed number, date, citation, path or rule in README.md fails CL10."""
+        cases = [
+            ("D2-01", "Will (2026-12-25):", "Will (2026-12-24):"),
+            ("D2-02", "(PR 853)", "(PR 854)"),
+            ("D2-09", "The seal (`why-hard`, 107 rows)", "The seal (`why-hard`, 108 rows)"),
+            ("D2-10", "Each of the walk's 15 host reasons", "Each of the walk's 14 host reasons"),
+            ("D2-11", "twelve paths (9 from the original walk plus 3 from the", "nine paths (9 from the original walk plus 3 from the"),
+            ("D2-17", "1,038 | 4.9%", "1,039 | 4.9%"),
+            ("D2-22", "The 1962 decision table", "The 1963 decision table"),
+            ("D2-42", "23 four-input FPGA lookup tables from the folded form", "24 four-input FPGA lookup tables from the folded form"),
+            ("D2-47", "Check W7 fails if a host reason has\nno gap row.", "Check W7 warns if a host reason has\nno gap row."),
+            ("D2-52", "Will (21:02Z):", "Will (21:03Z):"),
+            ("D2-54", "124 process\ndocs", "125 process\ndocs"),
+            ("D2-61", "Version control gave code history, authors and review in 1972", "Version control gave code history, authors and review in 1973"),
+            ("D2-77", 'W11 refuses "met" without evidence.', 'W11 allows "met" without evidence.'),
+            ("D2-79", "(7 of 45 on 2026-12-28:", "(7 of 45 on 2026-12-27:"),
+            ("D2-81", "(bus cloud.000458)", "(bus cloud.000459)"),
+            ("D2-82", "| P1 Effects as rows, with a replay log |", "| P1 Effects as code |"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_claim_sources(tmp)
+            p = os.path.join(tmp, README)
+            with open(p, encoding="utf-8") as fh:
+                orig = fh.read()
+            for cid, old, bad in cases:
+                self.assertIn(old, orig, cid)
+                try:
+                    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(orig.replace(old, bad, 1))
+                    errs = claims.check(copy.deepcopy(DATA), root=tmp, stops=True)
+                    self.assertTrue(any(code == "CL10" and where == cid for code, where, _ in errs),
+                                    "expected CL10 on %s when mutating README, got %r" % (cid, errs))
+                finally:
+                    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(orig)
+
+    def test_d2_planted_row_drift_fails(self):
+        """Standard D2 measure: changing the underlying source rows without updating README claims fails CL8."""
+        cases = [
+            ("D2-10", "tools/data-in-code/walk/rows/host_reasons.csv", "test,", ""),
+            ("D2-17", "modules/timelines/why-hard/views/roots.csv", ",1038,", ",1039,"),
+            ("D2-42", "modules/timelines/why-hard/tries/lut/hw.csv", ",23,", ",24,"),
+            ("D2-54", "tools/data-in-code/twins/out/summary.csv", "doc,all,124,", "doc,all,125,"),
+            ("D2-79", "modules/timelines/why-hard/rows/doc_facts.csv", ",2026-12-28,", ",2026-12-29,"),
+            ("D2-82", "modules/timelines/why-hard/rows/paths.csv", "Effects as rows, with a replay log", "Effects as code"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_claim_sources(tmp)
+            for cid, rel, old, bad in cases:
+                p = os.path.join(tmp, rel)
+                with open(p, encoding="utf-8") as fh:
+                    src = fh.read()
+                self.assertIn(old, src, cid)
+                if bad == "":
+                    new_src = "".join(ln for ln in src.splitlines(True) if not ln.startswith(old))
+                else:
+                    new_src = src.replace(old, bad, 1)
+                try:
+                    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(new_src)
+                    errs = claims.check(copy.deepcopy(DATA), root=tmp, stops=True)
+                    self.assertTrue(any(code == "CL8" and where == cid for code, where, _ in errs),
+                                    "expected CL8 on %s when mutating %s, got %r" % (cid, rel, errs))
+                finally:
+                    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(src)
 
 
 if __name__ == "__main__":

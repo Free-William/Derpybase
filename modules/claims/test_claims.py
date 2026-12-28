@@ -981,7 +981,7 @@ class StandardD2WholeDocument(unittest.TestCase):
             self.assertIn("| %s %s" % (p["id"], p["path"]), readme_txt)
 
     def test_d2_scanner_and_cl10_catch_numeric_suffix_and_prefix_extensions(self):
-        """Regressions for numeric suffix/prefix extensions (e.g. 7->70, 1972->19720, 21,073->121,073, 23->123):
+        """Regressions for numeric suffix/prefix extensions (e.g. 7->70, 1972->19720, 21,073->121,073, 34->134):
         caught both by the all-character scanner even on bare prefix/suffix quotes and by CL10 on bounded quotes."""
         with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
             orig = fh.read()
@@ -1009,7 +1009,7 @@ class StandardD2WholeDocument(unittest.TestCase):
             for cid, old, bad in (
                 ("D2-57", "the same 17 eras plus 7", "the same 17 eras plus 70"),
                 ("D2-61", "review in 1972", "review in 19720"),
-                ("D2-42", "23 four-input FPGA lookup tables", "123 four-input FPGA lookup tables"),
+                ("D2-42", "34 four-input FPGA lookup tables", "134 four-input FPGA lookup tables"),
             ):
                 try:
                     with open(p, "w", encoding="utf-8", newline="\n") as fh:
@@ -1059,7 +1059,7 @@ class StandardD2WholeDocument(unittest.TestCase):
             ("D2-11", "twelve paths (9 from the original walk plus 3 from the", "nine paths (9 from the original walk plus 3 from the"),
             ("D2-17", "| 1,038 | 4.9% |", "| 1,039 | 4.9% |"),
             ("D2-22", "The 1962 decision table", "The 1963 decision table"),
-            ("D2-42", ". 23 four-input FPGA lookup tables from the folded form,", ". 24 four-input FPGA lookup tables from the folded form,"),
+            ("D2-42", ". 34 four-input FPGA lookup tables from the folded form,", ". 35 four-input FPGA lookup tables from the folded form,"),
             ("D2-47", "Check W7 fails if a host reason has\nno gap row.", "Check W7 warns if a host reason has\nno gap row."),
             ("D2-52", "Will (21:02Z):", "Will (21:03Z):"),
             ("D2-54", "covers 124 process\ndocs", "covers 125 process\ndocs"),
@@ -1100,7 +1100,7 @@ class StandardD2WholeDocument(unittest.TestCase):
         cases = [
             ("D2-10", "tools/data-in-code/walk/rows/host_reasons.csv", "test,", ""),
             ("D2-17", "modules/timelines/why-hard/views/roots.csv", ",1038,", ",1039,"),
-            ("D2-42", "modules/timelines/why-hard/tries/lut/hw.csv", ",23,", ",24,"),
+            ("D2-42", "modules/timelines/why-hard/tries/lut/hw.csv", ",34,", ",35,"),
             ("D2-54", "tools/data-in-code/twins/out/summary.csv", "doc,all,124,", "doc,all,125,"),
             ("D2-55", "modules/timelines/why-hard/rows/documents.csv", "(recorded 2026-12-25)", "(recorded 2026-12-24)"),
             ("D2-66", "modules/timelines/why-hard/rows/responsible.csv", 'R11,language,Facts know when they go stale and ask to be rechecked,"Keeping things true over time means re-checking, not only recording",yes,', 'R11,language,Facts know when they go stale and ask to be rechecked,"Keeping things true over time means re-checking, not only recording",partly,'),

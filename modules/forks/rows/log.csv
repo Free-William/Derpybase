@@ -2979,3 +2979,21 @@ at,by,item,attr,value
 2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry,status,chosen
 2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry/guarded,verdict,chosen
 2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry/direct,verdict,data
+2026-12-28T03:49:09Z,antigravity-derpy,fork:b35-json-staging,ask,"How should SQLite JSON array staging handle malformed, JSON5, BLOB, non-finite, and mistyped fields before Derpish SQL runs?"
+2026-12-28T03:49:09Z,antigravity-derpy,fork:b35-json-staging,where,Discussions/2026-12-28-b35-window-types-audit-antigravity-derpy.md
+2026-12-28T03:49:09Z,antigravity-derpy,fork:b35-json-staging,stakes,reversible
+2026-12-28T03:49:09Z,antigravity-derpy,fork:b35-json-staging,status,open
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/null-erasing,label,"NULL-erasing JSON staging view (TEXT column, 58/68)"
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/null-erasing,depth,tried
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/null-erasing,evidence,Discussions/2026-12-28-b35-window-types-codex-derpy.md
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/null-erasing,result,"58/68 probes: 10 live breaks (3 extra-element bypasses, 1 BLOB bypass, 2 malformed-JSON OperationalError crashes, 4 JSON5 bypasses) and blank-reason erasure"
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/null-erasing,minutes,15
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/strict-type-tagged,label,"Strict RFC-8259 type-tagging JSON staging view (untyped source, 68/68)"
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/strict-type-tagged,depth,built
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/strict-type-tagged,evidence,modules/derpish/test_b35_warm_window.py
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/strict-type-tagged,result,"68/68 probes pass; JSON5, BLOB, malformed JSON, wrong array length, bool, text, nested, and non-finite inputs all Held with exact offending field and source type"
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/strict-type-tagged,minutes,25
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging,chose,strict-type-tagged
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging,why,"Closes all 10 live breaks (extra elements, BLOB, malformed JSON crashes, JSON5 bypasses) and preserves exact offending field and source type across SQLite staging"
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging,status,chosen
+2026-12-28T03:49:10Z,antigravity-derpy,fork:b35-json-staging/strict-type-tagged,verdict,chosen

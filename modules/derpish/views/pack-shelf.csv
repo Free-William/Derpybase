@@ -299,6 +299,7 @@ pair,population-health,1,healthcare/population health,term
 pair fits,booking,2,calendar/booking,verb
 pair slot,booking,2,calendar/booking,verb
 pair start,booking,2,calendar/booking,verb
+pair warm,food-safety,1,business/food pantry/food safety,verb
 paired sample size,bi,3,business/reporting,verb
 panel entry,judged-events,1,games/judged events,verb
 panel judge,judged-events,1,games/judged events,verb
@@ -477,6 +478,10 @@ window start,healthcare,1,healthcare/gearwell,setting
 window start,population-health,1,healthcare/population health/pharmacy,setting
 window top run table,food-safety,1,business/food pantry/food safety,verb
 window top three runs,food-safety,1,business/food pantry/food safety,verb
+window top warm run,food-safety,1,business/food pantry/food safety,verb
+window warm table,food-safety,1,business/food pantry/food safety,verb
+window warm table checked,food-safety,1,business/food pantry/food safety,verb
+window warm total,food-safety,1,business/food pantry/food safety,verb
 wins key,bi,3,business/reporting,verb
 yes mark,population-health,1,healthcare/population health,setting
 zero die action roll,tabletop,2,games/tabletop/rules,verb

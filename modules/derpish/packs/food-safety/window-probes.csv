@@ -1,0 +1,77 @@
+case,kind,payloads,expected_total,expected_peak,expected_reason_substr
+codex_start_flag,json,"[[false, 30, 7, 0, 30]]",Held,Held,start 'bool:false' is not a whole number
+codex_start_text,json,"[[""0"", 30, 7, 0, 30]]",Held,Held,start 'text:0' is not a whole number
+codex_start_null,json,"[[null, 30, 7, 0, 30]]",Held,Held,start is blank
+codex_end_flag,json,"[[0, true, 7, 0, 30]]",Held,Held,end 'bool:true' is not a whole number
+codex_end_text,json,"[[0, ""1"", 7, 0, 30]]",Held,Held,end 'text:1' is not a whole number
+codex_end_null,json,"[[0, null, 7, 0, 30]]",Held,Held,end is blank
+codex_warmth_flag,json,"[[0, 30, true, 0, 30]]",Held,Held,warmth 'bool:true' is not a number
+codex_warmth_text,json,"[[0, 30, ""7"", 0, 30]]",Held,Held,warmth 'text:7' is not a number
+codex_warmth_null,json,"[[0, 30, null, 0, 30]]",Held,Held,warmth is blank
+codex_window_start_flag,json,"[[0, 30, 7, false, 30]]",Held,Held,window_start 'bool:false' is not a whole number
+codex_window_start_text,json,"[[0, 30, 7, ""0"", 30]]",Held,Held,window_start 'text:0' is not a whole number
+codex_window_start_null,json,"[[0, 30, 7, null, 30]]",Held,Held,window_start is blank
+codex_window_end_flag,json,"[[0, 30, 7, 0, true]]",Held,Held,window_end 'bool:true' is not a whole number
+codex_window_end_text,json,"[[0, 30, 7, 0, ""1""]]",Held,Held,window_end 'text:1' is not a whole number
+codex_window_end_null,json,"[[0, 30, 7, 0, null]]",Held,Held,window_end is blank
+codex_true_warmth,json,"[[0, 30, true, 0, 30]]",Held,Held,warmth 'bool:true' is not a number
+codex_middle_flag,json,"[[0, 10, 7, 0, 30], [10, 20, false, 0, 30], [20, 30, 7, 0, 30]]",Held,Held,warmth 'bool:false' is not a number
+codex_extra_bad_row,json,"[[0, 30, 7, 0, 30], [0, 30, false, 0, 30]]",Held,Held,warmth 'bool:false' is not a number
+codex_split,json,"[[20, 30, 7, 0, 30], [10, 20, 5, 0, 30], [0, 10, 7, 0, 30]]",20,10,
+codex_decimal,json,"[[0, 30, 5.5, 0, 30]]",30,30,
+codex_cold,json,"[[0, 30, 5, 0, 30]]",0,0,
+codex_empty,json,"[]",Held,Held,incomplete recording window
+codex_missing_edge,json,"[[0, 20, 7, 0, 30]]",Held,Held,incomplete recording window
+codex_conflict,json,"[[0, 15, 7, 0, 30], [15, 30, 7, 0, 25]]",Held,Held,incomplete recording window
+adv_extra_6th_element,raw,"[0, 30, 7, 0, 30, 99]",Held,Held,bad-row:array-length-6
+adv_extra_6th_null,raw,"[0, 30, 7, 0, 30, null]",Held,Held,bad-row:array-length-6
+adv_extra_6th_flag,raw,"[0, 30, 7, 0, 30, true]",Held,Held,bad-row:array-length-6
+adv_short_4_elements,raw,"[0, 30, 7, 0]",Held,Held,bad-row:array-length-4
+adv_empty_array_row,raw,"[]",Held,Held,bad-row:array-length-0
+adv_json_object_row,raw,"{""start"":0,""end"":30,""warmth"":7,""window_start"":0,""window_end"":30}",Held,Held,bad-row:json-object
+adv_json_scalar_string,raw,"""[0, 30, 7, 0, 30]""",Held,Held,bad-row:json-text
+adv_json_scalar_null,raw,"null",Held,Held,bad-row:json-null
+adv_sql_null_payload,sql_null,"",Held,Held,bad-row:null-payload
+adv_sql_blob_payload,sql_blob,"[0, 30, 7, 0, 30]",Held,Held,bad-row:blob-payload
+adv_sql_int_payload,sql_int,"42",Held,Held,bad-row:integer-payload
+adv_malformed_json_truncated,raw,"[0, 30, 7",Held,Held,bad-row:malformed-rfc8259-json
+adv_malformed_json_garbage,raw,"not json at all",Held,Held,bad-row:malformed-rfc8259-json
+adv_json_warmth_1e309_inf,raw,"[0, 30, 1e309, 0, 30]",Held,Held,warmth 'non-finite:Inf' is not a number
+adv_json_warmth_neg_1e309_inf,raw,"[0, 30, -1e309, 0, 30]",Held,Held,warmth 'non-finite:-Inf' is not a number
+adv_json_start_float_zero,raw,"[0.0, 30, 7, 0, 30]",Held,Held,start 0.0 is not a whole number
+adv_json_end_float_30,raw,"[0, 30.0, 7, 0, 30]",Held,Held,end 30.0 is not a whole number
+adv_json_all_float_ints,raw,"[0.0, 30.0, 7.0, 0.0, 30.0]",Held,Held,start 0.0 is not a whole number
+adv_json_int_gt_i64_start,raw,"[0, 9223372036854775808, 7, 0, 9223372036854775808]",Held,Held,is not a whole number
+adv_i64_span_overflow,raw,"[-9223372036854775808, 0, 7, -9223372036854775808, 0]",Held,Held,start -9223372036854775808 is not a whole number
+adv_multirow_row2_wstart_flag,json,"[[0, 15, 7, 0, 30], [15, 30, 7, false, 30]]",Held,Held,window_start 'bool:false' is not a whole number
+adv_multirow_row2_wstart_null,json,"[[0, 15, 7, 0, 30], [15, 30, 7, null, 30]]",Held,Held,window_start is blank
+adv_multirow_row2_wstart_text,json,"[[0, 15, 7, 0, 30], [15, 30, 7, ""0"", 30]]",Held,Held,window_start 'text:0' is not a whole number
+adv_multirow_row2_wend_flag,json,"[[0, 15, 7, 0, 30], [15, 30, 7, 0, true]]",Held,Held,window_end 'bool:true' is not a whole number
+adv_multirow_row2_wend_text,json,"[[0, 15, 7, 0, 30], [15, 30, 7, 0, ""30""]]",Held,Held,window_end 'text:30' is not a whole number
+adv_multirow_row2_warmth_flag,json,"[[0, 15, 7, 0, 30], [15, 30, true, 0, 30]]",Held,Held,warmth 'bool:true' is not a number
+adv_multirow_row1_null_row2_valid,json,"[[0, 15, 7, null, 30], [15, 30, 7, 0, 30]]",Held,Held,window_start is blank
+adv_nested_array_in_warmth,json,"[[0, 30, [7], 0, 30]]",Held,Held,warmth 'nested:array' is not a number
+adv_nested_object_in_warmth,json,"[[0, 30, {""v"": 7}, 0, 30]]",Held,Held,warmth 'nested:object' is not a number
+adv_json_whitespace_sci_warmth,raw,"  [ 0 , 30 , 7e0 , 0 , 30 ]  ",30,30,
+adv_json_sci_int_timestamp,raw,"[0, 3e1, 7, 0, 30]",Held,Held,end 30.0 is not a whole number
+adv_warmth_neg_zero,raw,"[0, 30, -0.0, 0, 30]",0,0,
+adv_warmth_exact_5_real,raw,"[0, 30, 5.0, 0, 30]",0,0,
+adv_warmth_just_above_5,raw,"[0, 30, 5.01, 0, 30]",30,30,
+adv_warmth_1e308_finite,raw,"[0, 30, 1e308, 0, 30]",30,30,
+adv_warmth_neg_1e308_finite,raw,"[0, 30, -1e308, 0, 30]",0,0,
+adv_negative_timestamps_valid,json,"[[-30, -10, 7, -30, 0], [-10, 0, 5, -30, 0]]",20,20,
+adv_json5_trailing_comma,raw,"[0, 30, 7, 0, 30,]",Held,Held,bad-row:malformed-rfc8259-json
+adv_json5_single_quotes,raw,"[0, 30, '7', 0, 30]",Held,Held,bad-row:malformed-rfc8259-json
+adv_json5_unquoted_nan,raw,"[0, 30, NaN, 0, 30]",Held,Held,bad-row:malformed-rfc8259-json
+adv_json5_infinity,raw,"[0, 30, Infinity, 0, 30]",Held,Held,bad-row:malformed-rfc8259-json
+adv_json5_hex_int,raw,"[0x0, 30, 7, 0, 30]",Held,Held,bad-row:malformed-rfc8259-json
+adv_json5_leading_plus,raw,"[+0, 30, 7, 0, 30]",Held,Held,bad-row:malformed-rfc8259-json
+adv_json5_comment,raw,"[0, /* comment */ 30, 7, 0, 30]",Held,Held,bad-row:malformed-rfc8259-json
+adv_unpaired_high_surrogate,raw,"[0, 30, ""\ud800"", 0, 30]",Held,Held,warmth 'text:"\ud800"' is not a number
+adv_unpaired_low_surrogate,raw,"[0, 30, ""\udfff"", 0, 30]",Held,Held,warmth 'text:"\udfff"' is not a number
+adv_unpaired_upper_surrogate,raw,"[0, 30, ""\uD800"", 0, 30]",Held,Held,warmth 'text:"\uD800"' is not a number
+adv_escaped_nul_text,raw,"[0, 30, ""a\u0000b"", 0, 30]",Held,Held,warmth text hex 746578743A610062 is not a number
+adv_warmth_int_gt_i64,raw,"[0, 30, 9223372036854775809, 0, 30]",Held,Held,warmth 'overflow-integer:
+adv_warmth_neg_int_lt_i64,raw,"[0, 30, -9223372036854775809, 0, 30]",Held,Held,warmth 'overflow-integer:
+adv_minutes_int_gt_i64,raw,"[9223372036854775809, 9223372036854775810, 7, 9223372036854775809, 9223372036854775810]",Held,Held,start 'overflow-integer:
+adv_warmth_400_nines_inf,raw,"[0, 30, 99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999, 0, 30]",Held,Held,warmth 'overflow-integer:Inf' is not a number

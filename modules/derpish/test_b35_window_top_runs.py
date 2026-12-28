@@ -20,6 +20,7 @@ Covers:
 import csv
 import itertools
 import os
+import random
 import sqlite3
 import sys
 import unittest
@@ -128,6 +129,8 @@ class TestB35WindowTopRuns(unittest.TestCase):
             self.assertEqual(row["approval"], "proposed", name)
             self.assertEqual(row["approved_by"], "", name)
             self.assertEqual(dl.round_trip(self.T, name, FS_SCOPE), [], f"round_trip failed on {name}")
+
+        self.assertEqual(len(self.T.steps[("good warmth", FS_SCOPE)]), 7)
 
         # R8 gate: proposed programs hold on approved/unstated and run on sandbox/proposed
         sample = [{"start": 0, "end": 10, "warmth": 7, "window_start": 0, "window_end": 10}]
@@ -299,6 +302,163 @@ class TestB35WindowTopRuns(unittest.TestCase):
                 self.assertEqual((sql_val, sql_reason), (want, None), raw_list)
 
         self.assertEqual((valid_count, held_count), (66, 1829))
+
+    def test_nonnumeric_and_malformed_warmth_four_engines_and_arbitrary_k(self):
+        # Regression for PR 35 review: text warmth ("7", "oops"), non-finite floats,
+        # blank/None, and booleans must never raise TypeError or lose hold reasons
+        # across all 4 engines on window top three runs AND all 3 Python paths on
+        # arbitrary-k window top run table (which shares good warmth).
+        loaded_top3 = cp.load_python(self.T, "window top three runs", FS_SCOPE)
+        st_top3 = _exec_standalone(self.T, "window top three runs", FS_SCOPE)
+        loaded_any = cp.load_python(self.T, "window top run table", FS_SCOPE)
+        st_any = _exec_standalone(self.T, "window top run table", FS_SCOPE)
+
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        con.execute("CREATE TABLE readings(start, end, warmth, window_start, window_end)")
+        sql_top3 = cp.checked_sql(con, "readings", self.T, "window top three runs", FS_SCOPE, data="sandbox")
+
+        # 1. Text warmth ("7", "oops"), non-finite (+/-inf, nan), and blank (None)
+        cases = (
+            ("7", "not a number: 7", "warmth '7' is not a number"),
+            ("oops", "not a number: oops", "warmth 'oops' is not a number"),
+            (float("inf"), "not a number", "not a number"),
+            (float("-inf"), "not a number", "not a number"),
+            (float("nan"), "not a number", "warmth is blank"),
+            (None, "nothing on one side", "warmth is blank"),
+        )
+        for bad_w, py_substr, sql_substr in cases:
+            rows = [{"start": 0, "end": 3, "warmth": bad_w, "window_start": 0, "window_end": 3}]
+            with self.subTest(warmth=bad_w):
+                for prog, fn_l, fn_s in (
+                    ("window top three runs", loaded_top3, st_top3),
+                    ("window top run table", loaded_any, st_any),
+                ):
+                    for eng, got in (
+                        ("interp", dl.run(self.T, prog, FS_SCOPE, {"readings": rows}, data="sandbox")),
+                        ("load_python", fn_l(rows)),
+                        ("standalone", fn_s(rows)),
+                    ):
+                        self.assertIsInstance(got, dl.Held, (prog, eng, bad_w, got))
+                        self.assertIn(py_substr, got.note, (prog, eng, bad_w, got))
+
+                con.execute("DELETE FROM readings")
+                con.execute("INSERT INTO readings VALUES (0, 3, ?, 0, 3)", (bad_w,))
+                sql_val, sql_reason = con.execute(sql_top3).fetchone()
+                self.assertIsNone(sql_val, (bad_w, sql_val, sql_reason))
+                self.assertIsNotNone(sql_reason, (bad_w, sql_val, sql_reason))
+                self.assertNotIn("no reason given", sql_reason, (bad_w, sql_reason))
+                self.assertIn(sql_substr, sql_reason, (bad_w, sql_reason))
+
+        # 2. Decimal warmth passes all 4 engines (and arbitrary-k)
+        dec_rows = [{"start": 0, "end": 3, "warmth": 5.5, "window_start": 0, "window_end": 3}]
+        self.assertEqual(dl.run(self.T, "window top three runs", FS_SCOPE, {"readings": dec_rows}, data="sandbox"), 3)
+        self.assertEqual(loaded_top3(dec_rows), 3)
+        self.assertEqual(st_top3(dec_rows), 3)
+        self.assertEqual(dl.run(self.T, "window top run table", FS_SCOPE, {"readings": dec_rows}, data="sandbox"), 3)
+        self.assertEqual(loaded_any(dec_rows), 3)
+        self.assertEqual(st_any(dec_rows), 3)
+        con.execute("DELETE FROM readings")
+        con.execute("INSERT INTO readings VALUES (0, 3, 5.5, 0, 3)")
+        self.assertEqual(con.execute(sql_top3).fetchone(), (3, None))
+
+        # 3. Booleans hold in Python (all 3 paths x both programs) AND through typed JSON staging in SQLite
+        for flag, json_tok in ((True, "true"), (False, "false")):
+            rows = [{"start": 0, "end": 3, "warmth": flag, "window_start": 0, "window_end": 3}]
+            want_py = f"not a number: {flag}"
+            with self.subTest(flag=flag):
+                for prog, fn_l, fn_s in (
+                    ("window top three runs", loaded_top3, st_top3),
+                    ("window top run table", loaded_any, st_any),
+                ):
+                    for eng, got in (
+                        ("interp", dl.run(self.T, prog, FS_SCOPE, {"readings": rows}, data="sandbox")),
+                        ("load_python", fn_l(rows)),
+                        ("standalone", fn_s(rows)),
+                    ):
+                        self.assertIsInstance(got, dl.Held, (prog, eng, flag, got))
+                        self.assertIn(want_py, got.note, (prog, eng, flag, got))
+
+                staged = cp.run_sql_json_rows(
+                    self.T, "window top three runs", FS_SCOPE,
+                    COLS, [f"[0, 3, {json_tok}, 0, 3]"], data="sandbox",
+                )
+                self.assertEqual(len(staged), 1)
+                self.assertIsNone(staged[0][0])
+                self.assertIn(f"warmth 'bool:{json_tok}' is not a number", staged[0][1])
+
+        # 4. Typed JSON staging protects window top three runs against raw NUL, surrogates, and >int64
+        for payload, substr in (
+            ("[0,3,7,0,3]\x00junk", "bad-row:malformed-rfc8259-json"),
+            (r'[0,3,"\ud800",0,3]', 'text:"\\ud800"'),
+            ("[0,3,9223372036854775809,0,3]", "warmth 'overflow-integer:"),
+        ):
+            staged = cp.run_sql_json_rows(
+                self.T, "window top three runs", FS_SCOPE, COLS, [payload], data="sandbox",
+            )
+            self.assertEqual(len(staged), 1)
+            self.assertIsNone(staged[0][0])
+            self.assertIn(substr, staged[0][1])
+
+    def test_256_shuffled_eight_part_patterns_and_extremes(self):
+        loaded_top3 = cp.load_python(self.T, "window top three runs", FS_SCOPE)
+        st_top3 = _exec_standalone(self.T, "window top three runs", FS_SCOPE)
+
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        con.execute("CREATE TABLE readings(start, end, warmth, window_start, window_end)")
+        sql_top3 = cp.checked_sql(con, "readings", self.T, "window top three runs", FS_SCOPE, data="sandbox")
+
+        # Extreme timestamps: 2^53 and negative intervals agree; -2^63 holds cleanly across all 4 engines
+        for x, y, want in ((2**53, 2**53 + 1, 1), (-17, -1, 16), (-2**63, 2**63 - 1, None)):
+            rows = [{"start": x, "end": y, "warmth": 7, "window_start": x, "window_end": y}]
+            got_i = dl.run(self.T, "window top three runs", FS_SCOPE, {"readings": rows}, data="sandbox")
+            got_l = loaded_top3(rows)
+            got_s = st_top3(rows)
+            con.execute("DELETE FROM readings")
+            con.execute("INSERT INTO readings VALUES (?, ?, 7, ?, ?)", (x, y, x, y))
+            sql_val, sql_reason = con.execute(sql_top3).fetchone()
+            if want is None:
+                self.assertIsInstance(got_i, dl.Held)
+                self.assertIsInstance(got_l, dl.Held)
+                self.assertIsInstance(got_s, dl.Held)
+                self.assertIsNone(sql_val)
+                self.assertIsNotNone(sql_reason)
+            else:
+                self.assertEqual((got_i, got_l, got_s), (want, want, want))
+                self.assertEqual((sql_val, sql_reason), (want, None))
+
+        # All 256 8-part warm/cold patterns (durations 1..8, start=-24, shuffled with seed 35)
+        rng = random.Random(35)
+        for i in range(256):
+            bits = f"{i:08b}"
+            x = -24
+            rows = []
+            cur = best = 0
+            for j, b in enumerate(bits):
+                n = j + 1
+                rows.append({"start": x, "end": x + n, "warmth": 7 if b == "1" else 5, "window_start": -24, "window_end": 12})
+                x += n
+                cur = cur + n if b == "1" else 0
+                best = max(best, cur)
+            rng.shuffle(rows)
+            got_i = dl.run(self.T, "window top three runs", FS_SCOPE, {"readings": rows}, data="sandbox")
+            got_l = loaded_top3(rows)
+            got_s = st_top3(rows)
+            con.execute("DELETE FROM readings")
+            con.executemany(
+                "INSERT INTO readings VALUES (?, ?, ?, ?, ?)",
+                [[r[c] for c in COLS] for r in rows],
+            )
+            sql_val, sql_reason = con.execute(sql_top3).fetchone()
+            if ("0" + bits).count("01") > 3:
+                for got in (got_i, got_l, got_s):
+                    self.assertIsInstance(got, dl.Held, (i, got))
+                    self.assertEqual(got.note, "over three runs", (i, got))
+                self.assertEqual((sql_val, sql_reason), (None, "over three runs"), i)
+            else:
+                self.assertEqual((got_i, got_l, got_s), (best, best, best), i)
+                self.assertEqual((sql_val, sql_reason), (best, None), i)
 
 
 if __name__ == "__main__":

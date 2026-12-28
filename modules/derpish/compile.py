@@ -153,7 +153,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl._non_number_hold, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -486,7 +486,7 @@ def _sql_strict_limit(hpreds, notes, limits, own_l=None, *, parts=None, null_is_
 
 
 def _sql_any_pred(ps):
-    ps = [x for x in ps if x]
+    ps = list(dict.fromkeys(x for x in ps if x))
     if not ps:
         return None
     cur = list(ps)
@@ -1184,6 +1184,92 @@ def _run_bound_rows(T, program, scope, rows, fields, slots=None, *, data="unstat
         con.execute("CREATE TABLE staged (%s)" % ", ".join(map(_q, fields)))
         con.executemany("INSERT INTO staged VALUES (%s)" % ",".join("?" for _ in fields), bindings())
         return run_sql_table(con, "staged", T, program, scope, schema="main", data=data)
+
+
+def json_staging_view_sql(source_table, view_name, columns, *, payload_col="payload", strict_rfc8259=None):
+    """Build a strict RFC-8259 type-tagging JSON array staging view for SQLite (B35 warm-window).
+
+    The source table MUST be untyped (`CREATE TABLE source(payload)`) so SQLite never coerces BLOB,
+    INTEGER, or REAL payloads to TEXT. Every row is structurally gated (`typeof = 'text'`, no raw NUL
+    bytes, strict RFC-8259 `json_valid(payload, 1) = 1` on SQLite 3.45+ rejecting JSON5,
+    `json_type = 'array'`, and exact `json_array_length = len(columns)`). Bad rows emit an explicit
+    `bad-row:*` tag into column 0 instead of crashing or being dropped, and each element preserves
+    its source type (exact int64 `integer`, `overflow-integer:*`, finite `real`, `non-finite:*`,
+    `NULL`, `bool:*`, printable `text:*`, `nested:*`).
+    """
+    import sqlite3
+
+    cols = list(columns)
+    if not cols:
+        raise ValueError("json_staging_view_sql requires at least one column")
+    if strict_rfc8259 is None:
+        strict_rfc8259 = sqlite3.sqlite_version_info >= (3, 45, 0)
+    p = _q(payload_col)
+    valid_json = ("json_valid(%s, 1)" % p) if strict_rfc8259 else ("json_valid(%s)" % p)
+    # SQLite JSON stops at a literal NUL and accepts a valid prefix before it.
+    valid_json = "(instr(%s, char(0)) = 0 AND %s)" % (p, valid_json)
+    n = len(cols)
+    gate = (
+        "typeof(%s) = 'text' AND %s = 1 AND json_type(%s) = 'array' AND json_array_length(%s) = %d"
+        % (p, valid_json, p, p, n)
+    )
+    selects = ["rowid AS rowid"]
+    for idx, col in enumerate(cols):
+        path = "'$[%d]'" % idx
+        jt = "json_type(%s, %s)" % (p, path)
+        jx = "json_extract(%s, %s)" % (p, path)
+        raw_token = "(%s -> %s)" % (p, path)
+        # SQLite can decode an unpaired surrogate into invalid UTF-8. Keep
+        # the original quoted JSON token for diagnostics in that case.
+        text_value = r"(CASE WHEN instr(lower(%s), '\ud') THEN %s ELSE %s END)" % (raw_token, raw_token, jx)
+        elem = (
+            "(CASE "
+            "WHEN %s = 'integer' AND typeof(%s) = 'integer' THEN %s "
+            "WHEN %s = 'integer' THEN 'overflow-integer:' || CAST(%s AS TEXT) "
+            "WHEN %s = 'real' AND typeof(%s) IN ('real', 'integer') AND (%s > -9e999 AND %s < 9e999) THEN %s "
+            "WHEN %s = 'real' THEN 'non-finite:' || CAST(%s AS TEXT) "
+            "WHEN %s = 'null' THEN NULL "
+            "WHEN %s IN ('true', 'false') THEN 'bool:' || %s "
+            "WHEN %s = 'text' THEN 'text:' || %s "
+            "ELSE 'nested:' || COALESCE(%s, 'missing') "
+            "END)" % (jt, jx, jx, jt, jx, jt, jx, jx, jx, jx, jt, jx, jt, jt, jt, jt, text_value, jt)
+        )
+        if idx == 0:
+            bad_row = (
+                "(CASE "
+                "WHEN %s IS NULL THEN 'bad-row:null-payload' "
+                "WHEN typeof(%s) <> 'text' THEN 'bad-row:' || typeof(%s) || '-payload' "
+                "WHEN %s <> 1 THEN 'bad-row:malformed-rfc8259-json' "
+                "WHEN json_type(%s) <> 'array' THEN 'bad-row:json-' || json_type(%s) "
+                "ELSE 'bad-row:array-length-' || json_array_length(%s) "
+                "END)" % (p, p, p, valid_json, p, p, p)
+            )
+            expr = "CASE WHEN %s THEN %s ELSE %s END AS %s" % (gate, elem, bad_row, _q(col))
+        else:
+            expr = "CASE WHEN %s THEN %s ELSE NULL END AS %s" % (gate, elem, _q(col))
+        selects.append(expr)
+    return "CREATE VIEW %s AS SELECT %s FROM %s" % (_q(view_name), ", ".join(selects), _q(source_table))
+
+
+def run_sql_json_rows(T, program, scope, columns, payloads, *, data="unstated"):
+    """Stage raw JSON array payloads through the strict RFC-8259 type-tagging view and execute `program`.
+
+    Rejects JSON5, BLOB, malformed JSON, wrong-length arrays, non-arrays, non-finite JSON numbers,
+    booleans, strings, and nested structures as Held diagnostics without crashing or losing rows.
+    """
+    import sqlite3
+    from contextlib import closing
+
+    with closing(sqlite3.connect(":memory:")) as con:
+        con.execute("CREATE TABLE source(payload)")
+        con.execute(json_staging_view_sql("source", "readings", columns))
+        items = list(payloads)
+        if items:
+            con.executemany("INSERT INTO source VALUES (?)", [(item,) for item in items])
+        return run_sql_table(
+            con, "readings", T, program, scope,
+            order_col="rowid", require_raw=False, schema="main", data=data,
+        )
 
 
 def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
@@ -2081,9 +2167,12 @@ def _sql_col_expr(kind, col, c, boolean=None):
                       f"SELECT CASE WHEN {held_cond} THEN {reason_lit} END FROM _derpish_id)")
         return val, hc, reason, None, False
     if kind == "@numeric column":
-        # SQLite ranks text and blobs above numbers. Never use that order for measurements.
-        valid = f"typeof({c}) IN ('integer','real')"
+        # SQLite ranks text and blobs above numbers and stores +/-inf as real.
+        # Hold non-finite reals as 'not a number' and non-numeric storage classes with their value.
+        non_finite = f"(typeof({c}) = 'real' AND NOT ({c} > -9e999 AND {c} < 9e999))"
+        valid = f"(typeof({c}) = 'integer' OR (typeof({c}) = 'real' AND {c} > -9e999 AND {c} < 9e999))"
         reason = (f"CASE WHEN {c} IS NULL THEN {_sql_lit(col + ' is blank')} "
+                  f"WHEN {non_finite} THEN 'not a number' "
                   f"WHEN NOT {valid} THEN {_sql_lit(col + ' ')} || {shown} || ' is not a number' END")
         return f"(CASE WHEN {valid} THEN {c} END)", None, reason, None, True
     # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
@@ -2533,7 +2622,36 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
         op = _SQL_ORDER_CMP_OPS[word]
         a, b = parts
         val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
-        r_col = _sql_coalesce(notes)
+        num_guards = []
+        num_reasons = []
+        if word in ("at least", "more than", "less than"):
+            seen_parts = set()
+            for idx, part in enumerate(parts):
+                fl = flags[idx] if idx < len(flags) else None
+                if fl is _MIXED_BOOLEAN:
+                    raise NoSQL("%s needs per-item types for mixed boolean lists" % word)
+                key = (part, fl)
+                if key in seen_parts:
+                    continue
+                seen_parts.add(key)
+                if fl is not None:
+                    b_cond = "(%s IS NOT NULL AND typeof(%s) = 'integer')" % (part, part) if fl == "1" else "((%s) AND typeof(%s) = 'integer')" % (fl, part)
+                    num_guards.append(b_cond)
+                    num_reasons.append("WHEN %s THEN (CASE WHEN %s THEN 'not a number: True' ELSE 'not a number: False' END)" % (b_cond, part))
+                if not _sql_is_plain_literal(part):
+                    nf_cond = "(typeof(%s)='real' AND abs(%s)=9e999)" % (part, part)
+                    num_guards.append(nf_cond)
+                    num_reasons.append("WHEN %s THEN 'not a number'" % nf_cond)
+        hp = _sql_any_pred(hpreds)
+        if num_guards:
+            bad_num = " OR ".join(num_guards)
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad_num, val)
+            own_r = "(CASE %s END)" % " ".join(num_reasons)
+            if hp:
+                own_r = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_r)
+            r_col = _sql_coalesce(notes + [own_r])
+        else:
+            r_col = _sql_coalesce(notes)
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True
@@ -2560,12 +2678,54 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ARITH_WORDS:
         raw_val = fill(tpl[word], parts)
         val = raw_val
+        bool_guards = []
+        num_guards = []
+        num_reasons = []
+        seen_parts = set()
+        for idx, part in enumerate(parts):
+            fl = flags[idx] if idx < len(flags) else None
+            if fl is _MIXED_BOOLEAN:
+                raise NoSQL("%s needs per-item types for mixed boolean lists" % word)
+            key = (part, fl)
+            if key in seen_parts:
+                continue
+            seen_parts.add(key)
+            if fl is not None:
+                b_cond = "(%s IS NOT NULL AND typeof(%s) = 'integer')" % (part, part) if fl == "1" else "((%s) AND typeof(%s) = 'integer')" % (fl, part)
+                bool_guards.append(b_cond)
+                num_guards.append(b_cond)
+                num_reasons.append("WHEN %s THEN (CASE WHEN %s THEN 'not a number: True' ELSE 'not a number: False' END)" % (b_cond, part))
+            if not _sql_is_plain_literal(part):
+                nf_cond = "(typeof(%s)='real' AND abs(%s)=9e999)" % (part, part)
+                num_guards.append(nf_cond)
+                num_reasons.append("WHEN %s THEN 'not a number'" % nf_cond)
+        bad_num = " OR ".join(num_guards) if num_guards else None
         own_r = fill(reasons[word], parts + [raw_val]) if word in reasons else None
         own_l = fill(limit_tpl[word], parts + [raw_val]) if (limit_tpl and word in limit_tpl) else own_r
+        if len(parts) == 2 and parts[0] == parts[1]:
+            dup_int = "typeof(%s) = 'integer' AND typeof(%s) = 'integer'" % (parts[0], parts[0])
+            one_int = "typeof(%s) = 'integer'" % parts[0]
+            raw_val = raw_val.replace(dup_int, one_int)
+            if own_r is not None:
+                own_r = own_r.replace(dup_int, one_int)
+            if own_l is not None:
+                own_l = own_l.replace(dup_int, one_int)
+        if bad_num:
+            if raw_val.startswith("(CASE WHEN "):
+                val = "(CASE WHEN %s THEN NULL %s" % (bad_num, raw_val[6:])
+            else:
+                val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad_num, raw_val)
+            if own_r is not None and own_r.startswith("(CASE WHEN "):
+                own_r = "(CASE %s %s" % (" ".join(num_reasons), own_r[6:])
+            else:
+                num_r = "(CASE %s END)" % " ".join(num_reasons)
+                own_r = _sql_coalesce([num_r, own_r]) if own_r else num_r
+            if bool_guards and own_l is not None:
+                own_l = "(CASE WHEN NOT (%s) THEN %s END)" % (" OR ".join(bool_guards), own_l)
         same_own = (own_l == own_r)
         hp = _sql_any_pred(hpreds)
         if hp:
-            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, raw_val)
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
             if own_r is not None:
                 own_r = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_r)
             if own_l is not None:

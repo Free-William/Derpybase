@@ -235,6 +235,7 @@ last covered day,healthcare,1,healthcare/gearwell/roster,verb
 last step,electronic-music,1,music/electronic,setting
 latest row,order-disputes,1,business/order disputes,verb
 latest row,receipt-scope,2,business/receipt scope,verb
+latest scan,order-disputes,1,business/order disputes,verb
 latest units,receipt-scope,2,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
@@ -298,6 +299,10 @@ paired sample size,bi,3,business/reporting,verb
 panel entry,judged-events,1,games/judged events,verb
 panel judge,judged-events,1,games/judged events,verb
 panel mark,judged-events,1,games/judged events,verb
+parcel id,order-disputes,1,business/order disputes,setting
+parcel key,order-disputes,1,business/order disputes,verb
+parcel outcome,order-disputes,1,business/order disputes,verb
+parcel results,order-disputes,1,business/order disputes,verb
 pdc,population-health,1,healthcare/population health/pharmacy,term
 pdc shifted adherent,population-health,1,healthcare/population health/pharmacy,verb
 pdc shifted days,population-health,1,healthcare/population health/pharmacy,verb
@@ -373,12 +378,16 @@ sample middle,bi,3,business/reporting,verb
 sample size,bi,3,business/reporting,verb
 sample total,bi,3,business/reporting,verb
 sample value,bi,3,business/reporting,verb
+scan conflict,order-disputes,1,business/order disputes,verb
 scan day,library-circulation,2,business/library circulation,verb
 scan due,library-circulation,2,business/library circulation,verb
 scan is back,library-circulation,2,business/library circulation,verb
 scan is out,library-circulation,2,business/library circulation,verb
 scan kind,library-circulation,2,business/library circulation,verb
 scan loan,library-circulation,2,business/library circulation,verb
+scan minute,order-disputes,1,business/order disputes,verb
+scan state,order-disputes,1,business/order disputes,verb
+scan states,order-disputes,1,business/order disputes,setting
 scan visible,library-circulation,2,business/library circulation,verb
 score order,bi,3,business/reporting,verb
 scored kinds,tabletop,2,games/tabletop/in character,setting

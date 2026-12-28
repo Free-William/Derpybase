@@ -986,6 +986,86 @@ class ParquetStoreTest(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_cross_process_reader_pins_survive_prune_and_recover_after_close_or_crash(self):
+        """PR 97 Fold 3: cross-process prune_generations respects OS-locked reader pins and reclaims after close or crash."""
+        import subprocess
+
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-xproc-pin")
+            m1 = ps.export_store(conn, out_dir)
+            r1_count = m1["store_revision"]["approved_row_count"]
+            env = dict(os.environ)
+            env["PYTHONPATH"] = HERE + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+
+            # (a) Reader open in Process A, re-export, then explicit prune from Process B (API + CLI)
+            with ps.open_parquet_store(out_dir) as old:
+                m2 = ps.export_store(conn, out_dir)
+                self.assertNotEqual(m1["generation"], m2["generation"])
+                self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+
+                proc = subprocess.run(
+                    [sys.executable, "-c",
+                     "import json, parquet_store as p, sys; print(json.dumps(p.prune_generations(sys.argv[1])))",
+                     out_dir],
+                    capture_output=True, text=True, check=True, env=env,
+                )
+                pr_b = json.loads(proc.stdout)
+                self.assertIn(m1["generation"], pr_b["skipped_pinned"])
+                self.assertNotIn(m1["generation"], pr_b["removed"])
+                self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+
+                cli_proc = subprocess.run(
+                    [sys.executable, os.path.join(HERE, "parquet_store.py"), "prune", "--out", out_dir],
+                    capture_output=True, text=True, check=True, env=env,
+                )
+                pr_cli = json.loads(cli_proc.stdout)
+                self.assertIn(m1["generation"], pr_cli["skipped_pinned"])
+                self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+
+            # Once Process A closes `old`, Process B reclaims m1 cleanly
+            proc_after = subprocess.run(
+                [sys.executable, "-c",
+                 "import json, parquet_store as p, sys; print(json.dumps(p.prune_generations(sys.argv[1])))",
+                 out_dir],
+                capture_output=True, text=True, check=True, env=env,
+            )
+            pr_after = json.loads(proc_after.stdout)
+            self.assertIn(m1["generation"], pr_after["removed"])
+            self.assertFalse((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).exists())
+
+            # (b) Hard-killed child reader releases its OS lock automatically so stale pin never leaks the generation
+            with subprocess.Popen(
+                [sys.executable, "-c",
+                 "import parquet_store as p, sys, time; s = p.open_parquet_store(sys.argv[1]); "
+                 "print('PINNED', flush=True); time.sleep(60)",
+                 out_dir],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+            ) as child:
+                try:
+                    self.assertEqual(child.stdout.readline().strip(), "PINNED")
+                    m3 = ps.export_store(conn, out_dir)
+                    self.assertNotEqual(m2["generation"], m3["generation"])
+                    pr_live = ps.prune_generations(out_dir)
+                    self.assertIn(m2["generation"], pr_live["skipped_pinned"])
+                finally:
+                    child.kill()
+                    child.wait(timeout=10)
+
+            pr_reaped = ps.prune_generations(out_dir)
+            self.assertIn(m2["generation"], pr_reaped["removed"])
+            self.assertFalse((Path(out_dir) / ps.GENERATIONS_DIR / m2["generation"]).exists())
+            self.assertTrue(ps.verify_against_sqlite(conn, out_dir)["ok"])
+
+            # (c) CLI prune help documents cross-process pin coordination and offline caveat
+            help_proc = subprocess.run(
+                [sys.executable, os.path.join(HERE, "parquet_store.py"), "prune", "--help"],
+                capture_output=True, text=True, check=True, env=env,
+            )
+            self.assertIn("pinned", help_proc.stdout.lower())
+        finally:
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

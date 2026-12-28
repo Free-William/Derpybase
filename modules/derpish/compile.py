@@ -1190,11 +1190,12 @@ def json_staging_view_sql(source_table, view_name, columns, *, payload_col="payl
     """Build a strict RFC-8259 type-tagging JSON array staging view for SQLite (B35 warm-window).
 
     The source table MUST be untyped (`CREATE TABLE source(payload)`) so SQLite never coerces BLOB,
-    INTEGER, or REAL payloads to TEXT. Every row is structurally gated (`typeof = 'text'`, strict
-    RFC-8259 `json_valid(payload, 1) = 1` on SQLite 3.45+ rejecting JSON5, `json_type = 'array'`,
-    and exact `json_array_length = len(columns)`). Bad rows emit an explicit `bad-row:*` tag into
-    column 0 instead of crashing or being dropped, and each element preserves its source type
-    (`integer`, finite `real`, `non-finite:*`, `NULL`, `bool:*`, `text:*`, `nested:*`).
+    INTEGER, or REAL payloads to TEXT. Every row is structurally gated (`typeof = 'text'`, no raw NUL
+    bytes, strict RFC-8259 `json_valid(payload, 1) = 1` on SQLite 3.45+ rejecting JSON5,
+    `json_type = 'array'`, and exact `json_array_length = len(columns)`). Bad rows emit an explicit
+    `bad-row:*` tag into column 0 instead of crashing or being dropped, and each element preserves
+    its source type (exact int64 `integer`, `overflow-integer:*`, finite `real`, `non-finite:*`,
+    `NULL`, `bool:*`, printable `text:*`, `nested:*`).
     """
     import sqlite3
 
@@ -1205,6 +1206,8 @@ def json_staging_view_sql(source_table, view_name, columns, *, payload_col="payl
         strict_rfc8259 = sqlite3.sqlite_version_info >= (3, 45, 0)
     p = _q(payload_col)
     valid_json = ("json_valid(%s, 1)" % p) if strict_rfc8259 else ("json_valid(%s)" % p)
+    # SQLite JSON stops at a literal NUL and accepts a valid prefix before it.
+    valid_json = "(instr(%s, char(0)) = 0 AND %s)" % (p, valid_json)
     n = len(cols)
     gate = (
         "typeof(%s) = 'text' AND %s = 1 AND json_type(%s) = 'array' AND json_array_length(%s) = %d"
@@ -1215,16 +1218,21 @@ def json_staging_view_sql(source_table, view_name, columns, *, payload_col="payl
         path = "'$[%d]'" % idx
         jt = "json_type(%s, %s)" % (p, path)
         jx = "json_extract(%s, %s)" % (p, path)
+        raw_token = "(%s -> %s)" % (p, path)
+        # SQLite can decode an unpaired surrogate into invalid UTF-8. Keep
+        # the original quoted JSON token for diagnostics in that case.
+        text_value = r"(CASE WHEN instr(lower(%s), '\ud') THEN %s ELSE %s END)" % (raw_token, raw_token, jx)
         elem = (
             "(CASE "
-            "WHEN %s = 'integer' THEN %s "
-            "WHEN %s = 'real' AND (%s > -9e999 AND %s < 9e999) THEN %s "
+            "WHEN %s = 'integer' AND typeof(%s) = 'integer' THEN %s "
+            "WHEN %s = 'integer' THEN 'overflow-integer:' || CAST(%s AS TEXT) "
+            "WHEN %s = 'real' AND typeof(%s) IN ('real', 'integer') AND (%s > -9e999 AND %s < 9e999) THEN %s "
             "WHEN %s = 'real' THEN 'non-finite:' || CAST(%s AS TEXT) "
             "WHEN %s = 'null' THEN NULL "
             "WHEN %s IN ('true', 'false') THEN 'bool:' || %s "
             "WHEN %s = 'text' THEN 'text:' || %s "
             "ELSE 'nested:' || COALESCE(%s, 'missing') "
-            "END)" % (jt, jx, jt, jx, jx, jx, jt, jx, jt, jt, jt, jt, jx, jt)
+            "END)" % (jt, jx, jx, jt, jx, jt, jx, jx, jx, jx, jt, jx, jt, jt, jt, jt, text_value, jt)
         )
         if idx == 0:
             bad_row = (

@@ -6,10 +6,12 @@ Covers:
   2. NaN and +/-inf are Held "not a number"; bool is Held "not a number: True" /
      "not a number: False" across interpreter, load_python, standalone Python,
      and SQLite (numeric columns, comparisons, and arithmetic).
-  3. Strict RFC-8259 type-tagging JSON staging view (68/68 probes from
-     packs/food-safety/window-probes.csv): JSON5, BLOB, malformed JSON, wrong
-     array lengths, non-arrays, non-finite reals, booleans, text, and nested
-     structures are all Held at staging with exact offending field/source type.
+  3. Strict RFC-8259 type-tagging JSON staging view (76/76 probes from
+     packs/food-safety/window-probes.csv plus raw NUL payloads): JSON5, BLOB,
+     raw NUL bytes, unpaired surrogates, >int64 overflow/rounded integers,
+     malformed JSON, wrong array lengths, non-arrays, non-finite reals,
+     booleans, text, and nested structures are all Held at staging with exact
+     offending field/source type.
   4. 1,895 enumerated [17, 20) window-grid cases across all 4 engines
      (0 mismatches; 66 valid, 1,829 held).
   5. Core word freeze (132 words), T1-T12 pack checks, R8 proposed-program gate,
@@ -311,8 +313,8 @@ class TestB35WarmWindow(unittest.TestCase):
         self.assertEqual(_run_py3(T, "sum_vals", sc, {"xs": [1, True]}, data="approved"),
                          dl.Held("not a number: True", "cannot judge"))
 
-    def test_strict_json_staging_view_68_probes(self):
-        # Verify the reusable strict RFC-8259 type-tagging JSON staging helper exists and passes 68/68 probes
+    def test_strict_json_staging_view_76_probes(self):
+        # Verify the reusable strict RFC-8259 type-tagging JSON staging helper exists and passes 76/76 probes
         self.assertTrue(hasattr(cp, "json_staging_view_sql"), "compile.json_staging_view_sql must exist")
         self.assertTrue(hasattr(cp, "run_sql_json_rows"), "compile.run_sql_json_rows must exist")
 
@@ -320,12 +322,13 @@ class TestB35WarmWindow(unittest.TestCase):
         self.assertIn("CREATE VIEW", ddl)
         self.assertIn("typeof", ddl)
         self.assertIn("json_valid", ddl)
+        self.assertIn("char(0)", ddl)
         self.assertIn("json_array_length", ddl)
 
         probes_path = os.path.join(HERE, "packs", "food-safety", "window-probes.csv")
         with open(probes_path, newline="", encoding="utf-8") as f:
             probes = list(csv.DictReader(f))
-        self.assertEqual(len(probes), 68, f"expected 68 probes, got {len(probes)}")
+        self.assertEqual(len(probes), 76, f"expected 76 probes, got {len(probes)}")
 
         for row in probes:
             case = row["case"]
@@ -346,6 +349,38 @@ class TestB35WarmWindow(unittest.TestCase):
                 else:
                     self.assertEqual(val, int(expected), (case, got))
                     self.assertIsNone(reason, (case, got))
+
+    def test_json_whole_payload_and_printable_reason(self):
+        # Raw NUL suffix, unpaired surrogates, and >int64 integers (400 nines & 2^63+1)
+        # in warmth or minute slots must all hold cleanly with printable diagnostics.
+        cases = (
+            ("[0,30,7,0,30]\x00junk", "bad-row:malformed-rfc8259-json"),
+            ("[0,30,7,0,30]\x00", "bad-row:malformed-rfc8259-json"),
+            (r'[0,30,"\ud800",0,30]', 'text:"\\ud800"'),
+            (r'[0,30,"\udfff",0,30]', 'text:"\\udfff"'),
+            (r'[0,30,"\uD800",0,30]', 'text:"\\uD800"'),
+            ("[0,30," + "9" * 400 + ",0,30]", "warmth 'overflow-integer:Inf'"),
+            ("[" + "9" * 400 + ",30,7,0,30]", "start 'overflow-integer:Inf'"),
+            ("[0,30,9223372036854775809,0,30]", "warmth 'overflow-integer:"),
+            ("[0,30,-9223372036854775809,0,30]", "warmth 'overflow-integer:"),
+            ("[0,9223372036854775809,7,0,9223372036854775809]", "end 'overflow-integer:"),
+        )
+        for payload, reason in cases:
+            with self.subTest(payload=payload[:40]):
+                result = cp.run_sql_json_rows(
+                    self.T, "window warm table checked", FS_SCOPE,
+                    COLS, [payload], data="sandbox",
+                )
+                self.assertEqual(len(result), 1, result)
+                self.assertIsNone(result[0][0], result)
+                self.assertIn(reason, result[0][1], result)
+
+        # Exact int64 extremes still pass staging (and valid timestamps still compute)
+        ok_res = cp.run_sql_json_rows(
+            self.T, "window warm table checked", FS_SCOPE,
+            COLS, ["[0,30,9223372036854775807,0,30]"], data="sandbox",
+        )
+        self.assertEqual(ok_res, [(30, None)])
 
     def test_window_grid_1895_four_engines(self):
         # Exhaustive [17, 20) window grid (1,885 subinterval lists + 10 zero/reversed = 1,895)

@@ -43,6 +43,7 @@ business/rain tank,rain-tank,1,business/rain tank,area
 business/receipt scope,receipt-scope,2,business/receipt scope,area
 business/reporting,bi,3,business/reporting,area
 business/service hours,service-hours,1,business/service hours,area
+business/solar,solar,1,business/solar,area
 business/thing time,bike-desk,1,business/thing time,area
 business/ticketing,ticketing,1,business/ticketing,area
 business/whole amount,kitchen,1,business/whole amount,area
@@ -180,6 +181,7 @@ games/river bank/workshop,willows,1,games/river bank/workshop,area
 games/tabletop,tabletop,2,games/tabletop,area
 games/tabletop/in character,tabletop,2,games/tabletop/in character,area
 games/tabletop/rules,tabletop,2,games/tabletop/rules,area
+generation over capacity,solar,1,business/solar,verb
 goes past the cap,ironsworn,2,games/ironsworn/lantern,verb
 going out field,healthcare,1,healthcare/gearwell/stays,setting
 group receipts,receipt-scope,2,business/receipt scope,verb
@@ -239,6 +241,7 @@ latest units,receipt-scope,2,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 library queue,library-circulation,2,business/library circulation,term
+load still short,solar,1,business/solar,verb
 loan id,library-circulation,2,business/library circulation,setting
 loan status,library-circulation,2,business/library circulation,verb
 look one level down,studio-suite,1,studio/suite/answers,verb
@@ -406,6 +409,7 @@ slot unit,booking,2,calendar/booking,setting
 start field,healthcare,1,healthcare/gearwell/roster,setting
 status field,healthcare,1,healthcare/gearwell/roster,setting
 stay,healthcare,1,healthcare/gearwell,term
+stored energy left,solar,1,business/solar,verb
 strong,ironsworn,2,games/ironsworn,setting
 strong hit,ironsworn,2,games/ironsworn,term
 studio/suite,studio-suite,1,studio/suite,area

@@ -145,6 +145,9 @@ modules/derpish/packs/reviewer-receipts/steps.csv,conflicting findings,tables/re
 modules/derpish/packs/service-hours/steps.csv,meter hour,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service verdict,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service status,business/service hours,answer,8,9,8,256,yes,,ok
+modules/derpish/packs/solar/steps.csv,generation over capacity,business/solar,answer,1,2,6,64,yes,,ok
+modules/derpish/packs/solar/steps.csv,load still short,business/solar,answer,1,2,6,64,yes,,ok
+modules/derpish/packs/solar/steps.csv,stored energy left,business/solar,answer,1,2,6,64,yes,,ok
 modules/derpish/packs/studio-suite/steps.csv,picked value ready,studio/suite/answers,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,action roll,games/tabletop/rules,answer,4,5,4,16,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,is a valid die,games/tabletop/rules,ready die,1,2,1,2,yes,,ok

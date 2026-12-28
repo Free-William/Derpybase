@@ -18,9 +18,27 @@ def preview(run, *, posted, requested=Ellipsis, **data):
     return run(posted=posted if requested is Ellipsis else [requested], **data)
 
 
+def records(table):
+    return isinstance(table, (list, tuple)) and all(isinstance(row, dict) for row in table)
+
+
+def table_errors(context, rooms):
+    return [key + ' needs a list or tuple of records'
+            for key, table in (('context', context), ('rooms', rooms)) if not records(table)]
+
+
+def named_room(room):
+    return isinstance(room.get('name'), str) and bool(room['name'].strip())
+
+
 def read_context(context, rooms):
     """Resolve each required (key, room) once. Never infer a missing offset."""
-    errors, values = [], {}
+    errors = table_errors(context, rooms)
+    if errors:
+        return {}, errors
+    if not all(map(named_room, rooms)):
+        return {}, ['room name needs nonblank text']
+    values = {}
     required = [('notice', ''), ('horizon', '')]
     for key in ('cleanup', 'setup'):
         required.extend((key, r['name']) for r in rooms)
@@ -61,14 +79,16 @@ def explain(facts):
 
 def prepared(run, *, context, rooms, posted, now, duration, first, second, requested=Ellipsis):
     """Never turn an availability diagnostic into an out-of-window offer."""
-    names = [r.get('name') for r in rooms]
-    named = [r for r in rooms if isinstance(r.get('name'), str) and r['name'].strip()]
-    values, errors = read_context(context, named)
-    diaries = [first, second] + [r['diary'] for r in rooms]
-    invalid = any(type(s.get('start')) is not int or type(s.get('end')) is not int
-                  or s['start'] >= s['end'] for diary in diaries for s in diary)
+    malformed = table_errors(context, rooms)
+    valid_rooms = rooms if records(rooms) else []
+    named = [r for r in valid_rooms if named_room(r)]
+    values, errors = ({}, malformed) if malformed else read_context(context, named)
+    diaries = [first, second] + [r.get('diary') for r in valid_rooms]
+    invalid = not all(map(records, diaries)) or any(
+        type(s.get('start')) is not int or type(s.get('end')) is not int
+        or s['start'] >= s['end'] for diary in diaries for s in diary)
     facts = dict(grid=grid_errors(posted, requested), context=errors,
-                 name=len(named) != len(names),
+                 name=len(named) != len(valid_rooms),
                  duplicate=len(set(r['name'] for r in named)) != len(named),
                  duration=invalid or type(duration) is not int or duration <= 0,
                  clock=type(now) is not int)
@@ -81,7 +101,7 @@ def prepared(run, *, context, rooms, posted, now, duration, first, second, reque
         if not facts['clock'] and not facts['grid']:
             facts['excluded'] = not any(now+notice <= m < now+horizon for m in candidates)
     # Only inputs needed to establish availability block the diagnostic.
-    if any(facts[k] for k in ('grid', 'duration', 'name', 'duplicate')):
+    if malformed or any(facts[k] for k in ('grid', 'duration', 'name', 'duplicate')):
         return explain(facts)
     if any((k, r['name']) not in values for r in rooms for k in ('setup', 'cleanup')):
         return explain(facts)

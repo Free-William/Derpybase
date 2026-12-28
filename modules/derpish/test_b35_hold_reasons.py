@@ -6,6 +6,25 @@ from test_b35_booking_grid import d, diary, engines, rows
 
 
 class Reasons(unittest.TestCase):
+    def test_malformed_diaries(self):
+        args = dict(context=rows('room-buffers', 'context'), first=diary(15), second=diary(15),
+                    rooms=[dict(name='A', diary=diary(15))], duration=1, now=0, posted=[1])
+        note = 'check duration and free intervals'
+
+        def reject(expected=note, **changes):
+            got = prepared(self.fail, **dict(args, **changes))
+            self.assertIsInstance(got, d.Held)
+            self.assertEqual(got.note, expected)
+
+        for key in ('first', 'second', 'room'):
+            stream = iter(diary(15))
+            for bad in (None, {}, stream, [None], [{}], [dict(start=True, end=2)]):
+                reject(**({'rooms': [dict(name='A', diary=bad)]} if key == 'room' else {key: bad}))
+            self.assertEqual(list(stream), diary(15))
+        reject(rooms=[dict(name='A')])
+        reject('off the slot grid: 4; ' + note + '; check current minute',
+               requested=4, first=None, now=None)
+
     def test_window(self):
         cases = rows('hold-reasons', 'cases')
         self.assertEqual(len(cases), 1536)

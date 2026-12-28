@@ -4779,6 +4779,10 @@ class _TableSQL:
         p = self.T.program(program, self.scope)
         takes = p["takes"].split("|")
         if len(takes) != 1 or "|" in p["gives"]:
+            for pack in self.T.packs.values():
+                reason = pack.get("sql refuse " + p["takes"])
+                if reason and pack.get("scope") == p["scope"]:
+                    raise NoSQL("%s: %s" % (program, reason))
             raise NoSQL("%s takes %d things and gives %s; SQL here takes one table and gives one value or scalar list" % (program, len(takes), p["gives"]))
         base_rel = _TRel("row", self.base_cte)
         frames = self._push_frame(program, {takes[0]: base_rel}, [])

@@ -3048,3 +3048,22 @@ at,by,item,attr,value
 2026-12-27T19:08:03Z,claude/sem-lens-leaks,incident:nb63-r13-new-machinery,says,"Round 13's own new machinery opened four holes and a regression: the flag gate gated each key with no cycle guard (a flag holding itself recursed until RecursionError), MODEL_ATTRS was one set across kinds (a field's proposal of flag_keys leaked), a sql_object's kind slot was read as a plain name, flag_from_view closed plain view names against its row, and _SQL_NAME hid a table a builder wrote with a '-'"
 2026-12-27T19:08:03Z,claude/sem-lens-leaks,incident:nb63-r13-new-machinery,decision,fork:nb63-name-leaks
 2026-12-27T19:08:03Z,claude/sem-lens-leaks,incident:nb63-r13-new-machinery,found_by,Antigravity and Codex round-13 reviews of PR 1206 (7a2f8cf)
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,ask,Which inlet rule should be the default?
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,where,modules/derpish/examples/rain-tank/inlet-cost.csv
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,stakes,reversible
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,status,open
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,note,Cloud 654 supersedes R1. Keep minimax regret as the worked example when a horizon is given.
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/fixed,label,Keep the same inlet
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/fixed,depth,tried
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/fixed,evidence,modules/derpish/examples/rain-tank/inlet-cost.csv
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/fixed,result,AA and BB need no changes. The better fixed route is a hindsight benchmark.
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/fixed,verdict,chosen
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/today,label,Choose by today's demand
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/today,depth,tried
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/today,evidence,modules/derpish/examples/rain-tank/inlet-cost.csv
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/today,result,"197 wins, 17939 ties and 89 losses with free switching. At price one only two strict gains remain even with hindsight."
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/today,verdict,saved
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost/today,revisit_if,Reconsider when current rain and draws are known and changing the inlet is cheap enough to justify the risk.
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,chose,fixed
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,why,Daily choices can strand water. A change costing two unmet units erases every gain on this grid.
+2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,status,chosen

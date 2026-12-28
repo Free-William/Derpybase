@@ -1,8 +1,13 @@
 file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
 modules/derpish/examples/bike-guard/steps.csv,thing out,business,away,1,2,1,2,yes,,ok
 modules/derpish/examples/bike-guard/steps.csv,thing list,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/booking-grid/steps.csv,book posted start,calendar/booking,safe,1,2,1,2,yes,,ok
+modules/derpish/examples/booking-grid/steps.csv,book posted start,calendar/booking,answer,4,5,7,128,yes,,ok
 modules/derpish/examples/cascade/steps.csv,first tank,business/rain tank,answer,2,3,2,3,yes,,ok
 modules/derpish/examples/checked-sales/steps.csv,sale count,business/ticketing,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/clinician-room/steps.csv,named person,calendar/booking,marker,1,2,1,2,yes,,ok
+modules/derpish/examples/clinician-room/steps.csv,staff booking,calendar/booking,safe,1,2,1,2,yes,,ok
+modules/derpish/examples/clinician-room/steps.csv,staff booking,calendar/booking,answer,6,7,8,256,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add more,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add big,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add high,1,2,1,2,yes,,ok
@@ -20,6 +25,8 @@ modules/derpish/examples/duplex/steps.csv,count things,tables,add one,1,2,1,2,ye
 modules/derpish/examples/duplex/steps.csv,count things,tables,each set,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,answer,1,2,5,24,yes,,ok
 modules/derpish/examples/fifo-deadlines/steps.csv,late part,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/forecast-labels/steps.csv,day name,tables,answer,2,3,3,8,yes,,ok
+modules/derpish/examples/room-buffers/steps.csv,book prepared room,calendar/booking,answer,1,2,1,2,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,team list,calendar/booking,answer,1,2,2,4,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,time,1,2,1,2,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,note,1,2,1,2,yes,,ok
@@ -89,6 +96,9 @@ modules/derpish/packs/food-safety/steps.csv,safe to give,business/food pantry/fo
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,full box,2,3,2,4,yes,,ok
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,missing field,1,2,1,2,yes,,ok
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,sample minutes,business/food pantry/food safety,value,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,sample minutes,business/food pantry/food safety,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,warm stretch,business/food pantry/food safety,answer,3,4,8,256,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,last covered day,healthcare/gearwell/roster,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,missing stay kind,healthcare/gearwell/stays,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,4,5,8,256,yes,,ok
@@ -158,6 +168,10 @@ modules/derpish/packs/reviewer-receipts/steps.csv,conflicting findings,tables/re
 modules/derpish/packs/service-hours/steps.csv,meter hour,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service verdict,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service status,business/service hours,answer,8,9,8,256,yes,,ok
+modules/derpish/packs/setlist/steps.csv,read slot,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/setlist/steps.csv,read seconds,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/setlist/steps.csv,read reset,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/setlist/steps.csv,checked order,music/groovy,answer,3,4,3,8,yes,,ok
 modules/derpish/packs/solar/steps.csv,generation over capacity,business/solar,answer,1,2,6,64,yes,,ok
 modules/derpish/packs/solar/steps.csv,load still short,business/solar,answer,1,2,6,64,yes,,ok
 modules/derpish/packs/solar/steps.csv,stored energy left,business/solar,answer,1,2,6,64,yes,,ok

@@ -1,0 +1,5 @@
+scope,key,kind,value,source
+music/groovy,first slot,number,0,B35 setlist
+music/groovy,most seconds,number,900,B35 setlist
+music/groovy,last reset,text,included,B35 setlist
+music/groovy,ready,text,require valid order and time within limit,B35 setlist

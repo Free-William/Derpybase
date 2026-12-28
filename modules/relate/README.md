@@ -155,10 +155,46 @@ and feed 87% but one answer would cover unrelated rules.
 A domain can also be the place a wrong link shows: S007 chains three different claim-number columns together, and the
 person sees all seven columns at once instead of 18 separate links.
 
+## The SQL engine: the same relationships at 5 million rows
+
+`relate.py` holds every record in Python memory. On the full Gearwell set (8,182 members, 5,028,746 rows, 1,305 files)
+it reached 12.8 GB of a 15 GB machine and had finished nothing after 23 minutes, so it was stopped.
+
+`engine.py` loads each feed once into its own SQLite table on disk and runs the relationships as the SQL steps in
+[`rows/engine.csv`](rows/engine.csv). A step with an `over` query runs once per row of it (each column, each link,
+each pair of dates), and that row's fields fill the step's placeholders. The settings are parameters. The only Python
+is the loader, the step runner and three functions SQLite lacks, each built from rows: `shape()` from the shape
+normalizer's character map, `as_day()` from `rows/date-shapes.csv`, and `REGEXP`.
+
+Ported so far: the profile, `same_as` (links and values not found), `unique` and `order`. On the 400-member sample it
+proposes exactly what `relate.py` does for those relations (3,002 of 3,002 proposals, compared field by field), and two
+tests hold that on the invented delivery and catch a bent count (`engine.py compare` does the same for any run).
+
+```
+python modules/relate/engine.py run --staging /tmp/gwfull/staging --out /tmp/relate-sql-full   # 35 minutes, disk not RAM
+python modules/relate/decide.py --out /tmp/relate-sql-full
+python modules/relate/score.py --staging /tmp/gwfull/staging --answer /tmp/gwfull/answer_key --out /tmp/relate-sql-full
+```
+
+Full set, those relations: 54,813 proposals in 35 minutes (the profile took 13 of them; counting each column's shapes
+once has since cut the profile to under half its time on the sample). They group into 483 decisions, and the 389 links
+chain into 28 domains, so a person answers at most 122 questions. Against the answer key, 96.5% of the cases sit in
+decisions whose cases are alike.
+
+| Proposal | Count | Touch a planted problem | By chance |
+|---|---|---|---|
+| order hold | 5,294 | 85.5% | 55.4% |
+| same_as not found | 1,054 | 64.2% | 38.6% |
+| unique version | 10,870 | 100% | 14.4% |
+| unique resend | 37,124 | 100% | 94.9% (at this size nearly every record touches some problem, so this says nothing) |
+
+Recall holds at scale: B03 4,341 of 4,341, B30 79 of 79, B44 7,560 of 7,560, B41 1 of 1, B25 715 of 753 (95%, was 89% on
+the sample), B11 156 of 174. Still Python-only: crosswalk, fill, joined, depends, alias, drift, echo, twin, inherit.
+
 ## Limits
 
-- Python dictionaries in memory: the 400-member sample is fine; the full 5-million-row set needs the same rows run as
-  SQL in a database (the twin is the start of that), not this engine.
+- `relate.py` keeps everything in Python memory: fine for the sample, not for the full set. `engine.py` runs four of the
+  twelve relations as SQL rows at full size; the other eight still need porting.
 - Thresholds were tuned on this one sample with the answer key closed but the data open. A second delivery, blind, is
   the honest test.
 - Decisions are not yet ranked: which of the 269 to ask first (by records touched, by what waits on them) is open.

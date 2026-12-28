@@ -3382,3 +3382,19 @@ at,by,item,attr,value
 2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain,why,"A column pair is the unit a rule is about, so accept or reject means one thing; one by one stays open for mixed groups"
 2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain,status,chosen
 2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain/pair,verdict,chosen
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale,ask,How do the relationships run on 5 million rows?
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale,where,branch:claude/relate-sql
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale,stakes,reversible
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale,status,open
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale/python-memory,label,"Keep relate.py, records in Python memory"
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale/python-memory,depth,tried
+2026-12-27T12:41:20Z,claude/relate-sql,fork:relate-engine-scale/python-memory,evidence,modules/relate/README.md
+2026-12-27T12:41:21Z,claude/relate-sql,fork:relate-engine-scale/sql-rows,label,"Each feed a SQLite table, relationships as SQL step rows"
+2026-12-27T12:41:21Z,claude/relate-sql,fork:relate-engine-scale/sql-rows,depth,built
+2026-12-27T12:41:21Z,claude/relate-sql,fork:relate-engine-scale/sql-rows,evidence,modules/relate/rows/engine.csv
+2026-12-27T12:41:21Z,claude/relate-sql,fork:relate-engine-scale/python-memory,result,"12.8 GB of 15 and nothing finished after 23 minutes on 5,028,746 rows; stopped"
+2026-12-27T12:41:21Z,claude/relate-sql,fork:relate-engine-scale/sql-rows,result,"4 relations in 35 minutes on disk; equal to relate.py on the sample (3,002 of 3,002)"
+2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale,chose,sql-rows
+2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale,why,"Fits on disk, and the logic becomes rows anyone can read, so the engine is its own rows twin"
+2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale,status,chosen
+2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale/sql-rows,verdict,chosen

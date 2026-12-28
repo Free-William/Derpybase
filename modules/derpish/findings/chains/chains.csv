@@ -117,6 +117,8 @@ modules/derpish/packs/order-disputes/steps.csv,agreed units,business/order dispu
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,total,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,invoice batch,business/order disputes,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/parcel-returns/steps.csv,parcel outcome,business/parcel returns,reason,3,4,3,8,yes,,ok
+modules/derpish/packs/parcel-returns/steps.csv,parcel outcome,business/parcel returns,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,is unclassified year,healthcare/population health,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill supply,healthcare/population health/pharmacy,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill status,healthcare/population health/pharmacy,answer,1,2,1,2,yes,,ok

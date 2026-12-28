@@ -481,3 +481,181 @@ sys.argv.append(""Passing"")
 if __name__ == ""__main__"":
     unittest.main()
 "
+claude3_print_helper_arg,direct_test_call_no_prior_exit,test_c3_print_helper.py,script+pytest,fail,test_c3_print_helper.py::test_failure,AssertionError,print(setup()) where setup exits stops script before test_failure() runs (PR 82 round 3 claude-derpy),"import sys
+def test_failure():
+    assert 1 == 2
+def setup():
+    sys.exit(0)
+if __name__ == ""__main__"":
+    print(setup())
+    test_failure()
+"
+claude3_print_walrus,direct_test_call_no_prior_exit,test_c3_print_walrus.py,script+pytest,fail,test_c3_print_walrus.py::test_failure,AssertionError,print(test_failure := lambda: None) rebinds test_failure inside print args (PR 82 round 3 claude-derpy),"def test_failure():
+    assert 1 == 2
+if __name__ == ""__main__"":
+    print(test_failure := (lambda: None))
+    test_failure()
+"
+claude3_print_rebound,direct_test_call_no_prior_exit,test_c3_print_rebound.py,script+pytest,fail,test_c3_print_rebound.py::test_failure,AssertionError,Top-level print = sys.exit turns guard print(0) into exit before test_failure() (PR 82 round 3 claude-derpy),"import sys
+def test_failure():
+    assert 1 == 2
+print = sys.exit
+if __name__ == ""__main__"":
+    print(0)
+    test_failure()
+"
+claude3_top_helper_exit,top_level_allowed_expr_calls,test_c3_top_helper_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,Top-level setup() calling sys.exit(0) exits 0 as script while pytest errors at import (PR 82 round 3 claude-derpy),"import sys
+def test_failure():
+    assert 1 == 2
+def setup():
+    sys.exit(0)
+setup()
+if __name__ == ""__main__"":
+    test_failure()
+"
+claude3_top_alias_exit,top_level_allowed_expr_calls,test_c3_top_alias_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,from sys import exit as done then top-level done(0) exits 0 as script while pytest errors at import (PR 82 round 3 claude-derpy),"from sys import exit as done
+def test_failure():
+    assert 1 == 2
+done(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+claude3_top_module_alias_exit,top_level_allowed_expr_calls,test_c3_top_mod_alias_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,import sys as s then top-level s.exit(0) exits 0 as script while pytest errors at import (PR 82 round 3 claude-derpy),"import sys as s
+def test_failure():
+    assert 1 == 2
+s.exit(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+claude3_top_argv_slice,safe_unittest_main,test_c3_top_argv_slice.py,script+pytest,fail,test_c3_top_argv_slice.py::Example::test_failure,AssertionError,Top-level sys.argv[1:] = ['Passing'] narrows unittest.main() while pytest runs Example (PR 82 round 3 claude-derpy),"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+sys.argv[1:] = [""Passing""]
+if __name__ == ""__main__"":
+    unittest.main()
+"
+claude3_parametrize_arg,direct_test_call_no_prior_exit,test_c3_param_arg.py,script+pytest,fail,test_c3_param_arg.py::test_failure[1],AssertionError,Parametrized test_failure(0) passes in __main__ while pytest fails on x=1 (PR 82 round 3 claude-derpy),"import pytest
+@pytest.mark.parametrize(""x"", [0, 1])
+def test_failure(x):
+    assert x == 0
+if __name__ == ""__main__"":
+    test_failure(0)
+"
+claude3_assigned_test,test_prefix_discovery,test_c3_assigned_test.py,script+pytest,fail,test_c3_assigned_test.py::test_failure,AssertionError,Module attribute test_failure = _bad is collected by pytest while __main__ only calls test_ok() (PR 82 round 3 claude-derpy),"def test_ok():
+    pass
+def _bad():
+    assert 1 == 2
+test_failure = _bad
+if __name__ == ""__main__"":
+    test_ok()
+"
+codex3_test_print,direct_test_call_no_prior_exit,test_x3_print.py,script+pytest,fail,test_x3_print.py::test_failure,sentinel,print(sys.exit(0)) before test_failure() must run pytest (PR 82 round 3 codex-derpy),"import sys
+def test_failure(x=None):
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    print(sys.exit(0))
+    test_failure()
+"
+codex3_test_arg,direct_test_call_no_prior_exit,test_x3_arg.py,script+pytest,fail,test_x3_arg.py::test_failure,sentinel,test_failure(sys.exit(0)) evaluates exit in call argument before entering test_failure (PR 82 round 3 codex-derpy),"import sys
+def test_failure(x=None):
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    test_failure(sys.exit(0))
+"
+codex3_test_first,direct_test_call_no_prior_exit,test_x3_first.py,script+pytest,fail,test_x3_first.py::test_failure,sentinel,Earlier test_first() exiting under __main__ cuts off test_failure() (PR 82 round 3 codex-derpy),"import sys
+def test_first():
+    if __name__ == ""__main__"": sys.exit(0)
+def test_failure(x=None):
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    test_first()
+    test_failure()
+"
+hard_import_test_fn,test_prefix_discovery,test_h_import_fn.py,script+pytest,fail,test_h_import_fn.py::test_failure,fixture 'text' not found,Imported Python function bound to test_failure via ImportFrom is collected by pytest while __main__ only runs test_ok(),"from textwrap import dedent as test_failure
+def test_ok():
+    assert True
+if __name__ == ""__main__"":
+    test_ok()
+"
+hard_from_sys_argv,safe_unittest_main,test_h_from_sys_argv.py,script+pytest,fail,test_h_from_sys_argv.py::Example::test_failure,hard_from_sys_argv,from sys import argv then argv.append('Passing') narrows unittest.main() via imported alias,"from sys import argv
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_from_sys_argv"")
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+argv.append(""Passing"")
+if __name__ == ""__main__"":
+    unittest.main()
+"
+hard_top_walrus_rebind,definition_before_main,test_h_top_walrus.py,script+pytest,fail,test_h_top_walrus.py::Example::test_failure,hard_walrus,Top-level NamedExpr rebinding imported unittest main := _noop disables script while pytest still runs TestCase,"import unittest
+from unittest import main
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_walrus"")
+if (main := (lambda: None)) and False:
+    pass
+if __name__ == ""__main__"":
+    main()
+"
+hard_top_tuple_unpack_rebind,definition_before_main,test_h_top_unpack.py,script+pytest,fail,test_h_top_unpack.py::Example::test_failure,hard_unpack,Top-level tuple unpacking rebinding imported unittest main disables script while pytest still runs TestCase,"import unittest
+from unittest import main
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_unpack"")
+_, main = 1, (lambda: None)
+if __name__ == ""__main__"":
+    main()
+"
+hard_top_var_alias_exit,definition_before_main,test_h_var_alias_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,Variable alias bail = sys.exit called inside Assign at top level exits 0 as script while pytest errors at import,"import sys
+def test_failure():
+    assert False, ""hard_var_alias""
+bail = sys.exit
+_ = bail(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+hard_top_getattr_exit,definition_before_main,test_h_getattr_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,"Top-level getattr(sys, 'exit')(0) exits 0 as script while pytest errors at import","import sys
+def test_failure():
+    assert False, ""hard_getattr""
+_ = getattr(sys, ""exit"")(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+hard_test_ok_alias_exit,direct_test_call_no_prior_exit,test_h_ok_alias_exit.py,script+pytest,fail,test_h_ok_alias_exit.py::test_failure,hard_ok_alias,Earlier test_ok() calling aliased exit done(0) terminates script before test_failure() runs,"from sys import exit as done
+def test_ok():
+    done(0)
+def test_failure():
+    assert False, ""hard_ok_alias""
+if __name__ == ""__main__"":
+    test_ok()
+    test_failure()
+"
+hard_test_ok_alias_se,direct_test_call_no_prior_exit,test_h_ok_alias_se.py,script+pytest,fail,test_h_ok_alias_se.py::test_failure,hard_ok_se,Earlier test_ok() raising aliased SystemExit terminates script before test_failure() runs,"SE = SystemExit
+def test_ok():
+    raise SE(0)
+def test_failure():
+    assert False, ""hard_ok_se""
+if __name__ == ""__main__"":
+    test_ok()
+    test_failure()
+"
+hard_star_import,definition_before_main,test_h_star_import.py,script+pytest,fail,test_h_star_import.py::Example::test_failure,hard_star,Wildcard from sys import * brings in argv so argv.append('Passing') narrows unittest.main() while pytest runs Example,"from sys import *
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_star"")
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+argv.append(""Passing"")
+if __name__ == ""__main__"":
+    unittest.main()
+"
+

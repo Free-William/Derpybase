@@ -411,7 +411,14 @@ TEST_PREFIX = "test"
 CLASS_PREFIX = "Test"
 MAIN_GUARD_ALLOWED_STMT = "Expr(Call)"
 PRE_TEST_ALLOWED_CALLS = ()
-_NON_CALLABLE_LITERALS = (ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set)
+TOP_LEVEL_ALLOWED_EXPR_CALLS = (
+    "sys.path.insert",
+    "sys.path.append",
+    "sys.path.pop",
+    "warnings.simplefilter",
+    "os.environ.setdefault",
+)
+_META_CALLS = frozenset({"setattr", "delattr", "getattr", "exec", "eval", "globals", "locals", "vars", "__import__"})
 
 
 def _is_main_guard(node):
@@ -437,19 +444,59 @@ def _dotted_name(node):
     return []
 
 
-def _callable_assign_names(stmt):
-    """Names starting with TEST_PREFIX bound to a non-literal expression (potentially callable, collected by pytest)."""
-    if isinstance(stmt, ast.Assign) and not isinstance(stmt.value, _NON_CALLABLE_LITERALS):
-        return [t.id for t in stmt.targets if isinstance(t, ast.Name) and t.id.startswith(TEST_PREFIX)]
-    if isinstance(stmt, ast.AnnAssign) and stmt.value is not None and not isinstance(stmt.value, _NON_CALLABLE_LITERALS):
-        if isinstance(stmt.target, ast.Name) and stmt.target.id.startswith(TEST_PREFIX):
-            return [stmt.target.id]
+def _is_non_callable_literal(node):
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return all(_is_non_callable_literal(e) for e in node.elts)
+    if isinstance(node, ast.Dict):
+        return all(
+            (k is None or _is_non_callable_literal(k)) and _is_non_callable_literal(v)
+            for k, v in zip(node.keys, node.values)
+        )
+    return False
+
+
+def _iter_target_roots(target):
+    """Yield root Name ids touched by an assignment, deletion, unpacking, attribute, or subscript target."""
+    if isinstance(target, ast.Name):
+        yield target.id
+    elif isinstance(target, (ast.Attribute, ast.Subscript, ast.Starred)):
+        yield from _iter_target_roots(target.value)
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for elt in target.elts:
+            yield from _iter_target_roots(elt)
+
+
+def _iter_binding_roots(node):
+    """Yield root Name ids bound or mutated by a statement or NamedExpr."""
+    if isinstance(node, (ast.Assign, ast.Delete)):
+        for t in node.targets:
+            yield from _iter_target_roots(t)
+    elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)):
+        yield from _iter_target_roots(node.target)
+    elif isinstance(node, (ast.With, ast.AsyncWith)):
+        for item in node.items:
+            if item.optional_vars is not None:
+                yield from _iter_target_roots(item.optional_vars)
+    elif isinstance(node, ast.ExceptHandler) and node.name:
+        yield node.name
+
+
+def _callable_assign_names(stmt, prefix=TEST_PREFIX):
+    """Names starting with `prefix` bound to a non-literal expression (potentially callable/class, collected by pytest)."""
+    if isinstance(stmt, ast.Assign) and not _is_non_callable_literal(stmt.value):
+        return [n for t in stmt.targets for n in _iter_target_roots(t) if n.startswith(prefix)]
+    if isinstance(stmt, ast.AnnAssign) and stmt.value is not None and not _is_non_callable_literal(stmt.value):
+        return [n for n in _iter_target_roots(stmt.target) if n.startswith(prefix)]
+    if isinstance(stmt, ast.NamedExpr) and not _is_non_callable_literal(stmt.value):
+        return [n for n in _iter_target_roots(stmt.target) if n.startswith(prefix)]
     return []
 
 
 def _collect_module_defs(stmts, top_idx=None, direct=True):
-    """Collect module-scope (node, top_idx, direct) for functions and classes, plus callable test* assignments."""
-    funcs, classes, aliases = [], [], []
+    """Collect module-scope (node, top_idx, direct) for functions/classes, plus callable test* & Test* bindings."""
+    funcs, classes, aliases, class_aliases = [], [], [], []
     for i, s in enumerate(stmts):
         idx = i if top_idx is None else top_idx
         if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -457,31 +504,48 @@ def _collect_module_defs(stmts, top_idx=None, direct=True):
         elif isinstance(s, ast.ClassDef):
             classes.append((s, idx, direct))
         elif isinstance(s, (ast.Assign, ast.AnnAssign)):
-            aliases.extend(_callable_assign_names(s))
+            aliases.extend(_callable_assign_names(s, TEST_PREFIX))
+            class_aliases.extend(_callable_assign_names(s, CLASS_PREFIX))
+        elif isinstance(s, ast.ImportFrom):
+            for a in s.names:
+                if a.name == "*":
+                    continue
+                bound = a.asname or a.name
+                if bound.startswith(TEST_PREFIX):
+                    aliases.append(bound)
+                elif bound.startswith(CLASS_PREFIX) and not (
+                    s.module in ("unittest", "unittest.case", "unittest.async_case")
+                    and a.name in ("TestCase", "IsolatedAsyncioTestCase")
+                ):
+                    class_aliases.append(bound)
         elif isinstance(s, ast.If):
             groups = (s.orelse,) if _is_main_guard(s) else (s.body, s.orelse)
             for grp in groups:
-                f, c, a = _collect_module_defs(grp, idx, False)
+                f, c, a, ca = _collect_module_defs(grp, idx, False)
                 funcs.extend(f)
                 classes.extend(c)
                 aliases.extend(a)
+                class_aliases.extend(ca)
         elif isinstance(s, ast.Try) or (hasattr(ast, "TryStar") and isinstance(s, ast.TryStar)):
             for grp in (s.body, s.orelse, s.finalbody):
-                f, c, a = _collect_module_defs(grp, idx, False)
+                f, c, a, ca = _collect_module_defs(grp, idx, False)
                 funcs.extend(f)
                 classes.extend(c)
                 aliases.extend(a)
+                class_aliases.extend(ca)
             for h in s.handlers:
-                f, c, a = _collect_module_defs(h.body, idx, False)
+                f, c, a, ca = _collect_module_defs(h.body, idx, False)
                 funcs.extend(f)
                 classes.extend(c)
                 aliases.extend(a)
-        elif isinstance(s, (ast.With, ast.AsyncWith)):
-            f, c, a = _collect_module_defs(s.body, idx, False)
+                class_aliases.extend(ca)
+        elif isinstance(s, (ast.With, ast.AsyncWith, ast.For, ast.AsyncFor)):
+            f, c, a, ca = _collect_module_defs(s.body, idx, False)
             funcs.extend(f)
             classes.extend(c)
             aliases.extend(a)
-    return funcs, classes, aliases
+            class_aliases.extend(ca)
+    return funcs, classes, aliases, class_aliases
 
 
 def _class_has_test_member(cls):
@@ -496,6 +560,108 @@ def _class_has_test_member(cls):
         ):
             return True
     return False
+
+
+def _resolve_aliases(tree):
+    """Resolve import and module-scope assignment aliases for exit/SystemExit/argv/excepthook/modules."""
+    exit_mods = {"sys"}
+    os_mods = {"os"}
+    builtin_mods = {"builtins"}
+    exit_funcs = {"exit", "quit"}
+    se_names = {"SystemExit"}
+    argv_names = set()
+    excepthook_names = set()
+    sys_modules_names = set()
+    has_star_import = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                bound = alias.asname or alias.name.split(".")[0]
+                if alias.name == "sys":
+                    exit_mods.add(bound)
+                elif alias.name == "os":
+                    os_mods.add(bound)
+                elif alias.name == "builtins":
+                    builtin_mods.add(bound)
+        elif isinstance(node, ast.ImportFrom):
+            if any(a.name == "*" for a in node.names):
+                has_star_import = True
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if node.module == "sys":
+                    if alias.name == "exit":
+                        exit_funcs.add(bound)
+                    elif alias.name == "argv":
+                        argv_names.add(bound)
+                    elif alias.name == "excepthook":
+                        excepthook_names.add(bound)
+                    elif alias.name == "modules":
+                        sys_modules_names.add(bound)
+                elif node.module == "os" and alias.name == "_exit":
+                    exit_funcs.add(bound)
+                elif node.module == "builtins":
+                    if alias.name in ("exit", "quit"):
+                        exit_funcs.add(bound)
+                    elif alias.name == "SystemExit":
+                        se_names.add(bound)
+    assigns = []
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for sub in _walk_without_nested_defs(stmt):
+            if isinstance(sub, ast.Assign):
+                for t in sub.targets:
+                    if isinstance(t, ast.Name):
+                        assigns.append((t.id, sub.value))
+            elif isinstance(sub, ast.AnnAssign) and isinstance(sub.target, ast.Name) and sub.value is not None:
+                assigns.append((sub.target.id, sub.value))
+            elif isinstance(sub, ast.NamedExpr) and isinstance(sub.target, ast.Name):
+                assigns.append((sub.target.id, sub.value))
+    changed = True
+    while changed:
+        changed = False
+        for name, val in assigns:
+            parts = _dotted_name(val)
+            if not parts:
+                continue
+            if len(parts) == 1:
+                src = parts[0]
+                for bucket in (exit_mods, os_mods, builtin_mods, exit_funcs, se_names, argv_names, excepthook_names, sys_modules_names):
+                    if src in bucket and name not in bucket:
+                        bucket.add(name)
+                        changed = True
+            elif len(parts) == 2:
+                mod, attr = parts
+                if (
+                    (mod in exit_mods and attr == "exit")
+                    or (mod in os_mods and attr == "_exit")
+                    or (mod in builtin_mods and attr in ("exit", "quit"))
+                ) and name not in exit_funcs:
+                    exit_funcs.add(name)
+                    changed = True
+                if mod in builtin_mods and attr == "SystemExit" and name not in se_names:
+                    se_names.add(name)
+                    changed = True
+                if mod in exit_mods and attr == "argv" and name not in argv_names:
+                    argv_names.add(name)
+                    changed = True
+                if mod in exit_mods and attr == "excepthook" and name not in excepthook_names:
+                    excepthook_names.add(name)
+                    changed = True
+                if mod in exit_mods and attr == "modules" and name not in sys_modules_names:
+                    sys_modules_names.add(name)
+                    changed = True
+    return {
+        "exit_mods": exit_mods,
+        "os_mods": os_mods,
+        "builtin_mods": builtin_mods,
+        "exit_funcs": exit_funcs,
+        "se_names": se_names,
+        "argv_names": argv_names,
+        "excepthook_names": excepthook_names,
+        "sys_modules_names": sys_modules_names,
+        "has_star_import": has_star_import,
+    }
 
 
 def _is_safe_unittest_main(call, ut_mods, ut_main_names):
@@ -519,18 +685,38 @@ def _is_safe_unittest_main(call, ut_mods, ut_main_names):
     return True
 
 
-def _is_exit_call(node):
-    return isinstance(node, ast.Call) and _dotted_name(node.func) in (
-        ["exit"], ["quit"], ["sys", "exit"], ["os", "_exit"],
-    )
+def _is_exit_expr(node, aliases):
+    parts = _dotted_name(node)
+    if len(parts) == 1:
+        return parts[0] in aliases["exit_funcs"]
+    if len(parts) == 2:
+        mod, attr = parts
+        return (
+            (mod in aliases["exit_mods"] and attr == "exit")
+            or (mod in aliases["os_mods"] and attr == "_exit")
+            or (mod in aliases["builtin_mods"] and attr in ("exit", "quit"))
+        )
+    return False
 
 
-def _is_system_exit_raise(node):
+def _is_exit_call(node, aliases):
+    return isinstance(node, ast.Call) and _is_exit_expr(node.func, aliases)
+
+
+def _is_system_exit_expr(node, aliases):
+    parts = _dotted_name(node)
+    if len(parts) == 1:
+        return parts[0] in aliases["se_names"]
+    if len(parts) == 2:
+        return parts[0] in aliases["builtin_mods"] and parts[1] == "SystemExit"
+    return False
+
+
+def _is_system_exit_raise(node, aliases):
     if not isinstance(node, ast.Raise) or node.exc is None:
         return False
     exc = node.exc
-    parts = _dotted_name(exc.func if isinstance(exc, ast.Call) else exc)
-    return bool(parts) and parts[-1] == "SystemExit"
+    return _is_system_exit_expr(exc.func if isinstance(exc, ast.Call) else exc, aliases)
 
 
 def _walk_without_nested_defs(root):
@@ -549,25 +735,25 @@ def _func_is_generator(fn_node):
     return any(isinstance(sub, (ast.Yield, ast.YieldFrom)) for stmt in fn_node.body for sub in _walk_without_nested_defs(stmt))
 
 
-def _func_may_exit(name, top_fdefs, seen=None):
-    """True when top-level function `name` (or any module-local callee) calls exit or raises SystemExit."""
+def _func_may_exit(name, top_fdefs, aliases, seen=None):
+    """True when top-level function `name` (or any module-local callee) references exit or SystemExit."""
     seen = set() if seen is None else seen
     if name in seen or name not in top_fdefs:
         return False
     seen.add(name)
     for stmt in top_fdefs[name].body:
         for sub in _walk_without_nested_defs(stmt):
-            if _is_exit_call(sub) or _is_system_exit_raise(sub):
+            if _is_exit_expr(sub, aliases) or _is_system_exit_expr(sub, aliases) or _is_system_exit_raise(sub, aliases):
                 return True
             if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in top_fdefs:
-                if _func_may_exit(sub.func.id, top_fdefs, seen):
+                if _func_may_exit(sub.func.id, top_fdefs, aliases, seen):
                     return True
     return False
 
 
-def _is_safe_test_call(call, fn_node, top_fdefs):
+def _is_safe_test_call(call, fn_node, top_fdefs, aliases):
     """True when `call` invokes `fn_node` directly with safe constant args and fn_node cannot silently skip/exit."""
-    if fn_node.decorator_list or _func_is_generator(fn_node) or _func_may_exit(fn_node.name, top_fdefs):
+    if fn_node.decorator_list or _func_is_generator(fn_node) or _func_may_exit(fn_node.name, top_fdefs, aliases):
         return False
     if any(not isinstance(a, ast.Constant) for a in call.args):
         return False
@@ -581,32 +767,50 @@ def _is_safe_test_call(call, fn_node, top_fdefs):
     return True
 
 
-def _top_level_unsafe_for_script(tree, main_guard, top_fdefs, protected_names):
-    """True when module-level code can diverge from pytest (extra __name__ refs, exits, argv/excepthook, rebinds)."""
+def _top_level_unsafe_for_script(tree, main_guard, top_fdefs, protected_names, aliases):
+    """True when module-level code can diverge from pytest (star imports, extra __name__ refs, unallowed
+    top-level Expr calls, aliased exits, argv/excepthook/modules touches, NamedExpr, meta calls, or rebinds)."""
+    if aliases["has_star_import"]:
+        return True
     name_refs = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "__name__"]
     if len(name_refs) != 1:
         return True
+    sensitive_names = aliases["argv_names"] | aliases["excepthook_names"] | aliases["sys_modules_names"]
+    allowed_top_expr = set(TOP_LEVEL_ALLOWED_EXPR_CALLS)
     for stmt in tree.body:
-        if stmt is main_guard or isinstance(
-            stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)
-        ):
+        if stmt is main_guard or isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Pass)):
+            continue
+        if isinstance(stmt, ast.Import):
+            for alias in stmt.names:
+                bound = alias.asname or alias.name.split(".")[0]
+                is_ut = alias.name == "unittest" or alias.name.startswith("unittest.")
+                if bound in protected_names and not is_ut:
+                    return True
+            continue
+        if isinstance(stmt, ast.ImportFrom):
+            is_ut_mod = stmt.module in ("unittest", "unittest.case", "unittest.async_case")
+            for alias in stmt.names:
+                bound = alias.asname or alias.name
+                if bound in protected_names and not (is_ut_mod and alias.name in ("main", "TestCase", "IsolatedAsyncioTestCase")):
+                    return True
             continue
         for sub in _walk_without_nested_defs(stmt):
-            if isinstance(sub, ast.Raise) or _is_exit_call(sub):
+            if isinstance(sub, (ast.Raise, ast.NamedExpr)) or _is_exit_call(sub, aliases):
                 return True
-            if isinstance(sub, ast.Attribute) and sub.attr in ("argv", "excepthook"):
+            if isinstance(sub, ast.Expr) and not isinstance(sub.value, ast.Constant):
+                dn = ".".join(_dotted_name(sub.value.func)) if isinstance(sub.value, ast.Call) else ""
+                if dn not in allowed_top_expr:
+                    return True
+            if isinstance(sub, ast.Attribute) and sub.attr in ("argv", "excepthook", "modules"):
+                return True
+            if isinstance(sub, ast.Name) and sub.id in sensitive_names:
                 return True
             if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name):
-                if sub.func.id in ("setattr", "delattr", "exec", "eval", "globals"):
+                if sub.func.id in _META_CALLS or sub.func.id in top_fdefs:
                     return True
-                if sub.func.id in top_fdefs and _func_may_exit(sub.func.id, top_fdefs):
+            for root in _iter_binding_roots(sub):
+                if root in protected_names:
                     return True
-            if isinstance(sub, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete)):
-                targets = sub.targets if isinstance(sub, (ast.Assign, ast.Delete)) else [sub.target]
-                for t in targets:
-                    parts = _dotted_name(t)
-                    if parts and parts[0] in protected_names:
-                        return True
     return False
 
 
@@ -623,11 +827,12 @@ def _guard_is_plain_calls(guard):
 def _analyze_test_file(body):
     """Inspect a test file via AST under the plain top-level call rule:
     trust the script-only run ONLY when there is a single __main__ guard as the final top-level statement,
-    no extra __name__ references or unsafe module-level exits/mutations, every statement in the guard is a
+    no extra __name__ references or unsafe module-level exits/calls/mutations, every statement in the guard is a
     plain top-level Expr(Call) with nothing before it that can exit or mutate state, and each unconditional
     top-level test* function is called directly by its exact name (or every unconditional top-level TestCase
     subclass precedes an exiting, unfiltered unittest.main() call). In every other case, pytest also runs."""
     tree = ast.parse(body)
+    aliases = _resolve_aliases(tree)
     ut_mods, ut_main_names, tc_names = set(), set(), set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -644,13 +849,13 @@ def _analyze_test_file(body):
                     tc_names.add(alias.asname or alias.name)
 
     main_guards = [(i, n) for i, n in enumerate(tree.body) if _is_main_guard(n)]
-    func_entries, class_entries, alias_tests = _collect_module_defs(tree.body)
+    func_entries, class_entries, alias_tests, class_aliases = _collect_module_defs(tree.body)
     all_funcs = [f for f, _, _ in func_entries]
     all_classes = [c for c, _, _ in class_entries]
 
-    # Default pytest collects any function or callable binding starting with `test` (e.g. test_x, testFailure).
+    # Default pytest collects any function, callable binding, or imported name starting with `test` (e.g. testFailure).
     test_funcs = list(dict.fromkeys([f.name for f in all_funcs if f.name.startswith(TEST_PREFIX)] + alias_tests))
-    # Only unconditional direct top-level sync functions (never nested in if/try/with, never aliased) can be credited.
+    # Only unconditional direct top-level sync functions (never nested in if/try/with/for, never aliased) can be credited.
     top_fdefs = {}
     nested_func_names = set()
     for f, _, direct in func_entries:
@@ -705,30 +910,33 @@ def _analyze_test_file(body):
                     changed = True
                     break
 
-    # Plain pytest test classes (or subclasses of external bases with test members) that unittest.main() will not run.
-    pytest_classes = [
-        c.name
-        for c in all_classes
-        if c.name not in ut_classes
-        and (
-            (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_member or bool(c.bases)))
-            or (c.name in has_test_member and bool(c.bases))
-        )
-    ]
+    # Plain pytest test classes (or imported/assigned Test* bindings) that unittest.main() will not run.
+    pytest_classes = list(dict.fromkeys(
+        [
+            c.name
+            for c in all_classes
+            if c.name not in ut_classes
+            and (
+                (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_member or bool(c.bases)))
+                or (c.name in has_test_member and bool(c.bases))
+            )
+        ]
+        + [n for n in class_aliases if n not in ut_classes]
+    ))
 
     guard_is_last = len(main_guards) == 1 and main_guards[0][0] == len(tree.body) - 1
     plain_guard = guard_is_last and _guard_is_plain_calls(main_guards[0][1])
-    protected_names = set(test_funcs) | ut_mods | ut_main_names | ut_classes
+    protected_names = set(test_funcs) | ut_mods | ut_main_names | ut_classes | {"print"}
 
     called_tests = set()
     runs_ut_main = False
     if plain_guard:
         guard = main_guards[0][1]
-        if not _top_level_unsafe_for_script(tree, guard, top_fdefs, protected_names):
+        if not _top_level_unsafe_for_script(tree, guard, top_fdefs, protected_names, aliases):
             all_ut_direct = not (ut_classes & nested_class_names)
             for s in guard.body:
                 call = s.value
-                if _is_exit_call(call):
+                if _is_exit_call(call, aliases):
                     break
                 if _is_safe_unittest_main(call, ut_mods, ut_main_names):
                     if all_ut_direct:
@@ -736,7 +944,7 @@ def _analyze_test_file(body):
                     break
                 if isinstance(call.func, ast.Name):
                     fn = call.func.id
-                    if fn in creditable_funcs and _is_safe_test_call(call, creditable_funcs[fn], top_fdefs):
+                    if fn in creditable_funcs and _is_safe_test_call(call, creditable_funcs[fn], top_fdefs, aliases):
                         called_tests.add(fn)
                         continue
                     if fn in PRE_TEST_ALLOWED_CALLS:

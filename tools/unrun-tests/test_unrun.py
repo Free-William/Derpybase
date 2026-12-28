@@ -279,6 +279,10 @@ class UnrunTests(unittest.TestCase):
             by_rule["direct_test_call_no_prior_exit"]["value"],
             "none" if not unrun.PRE_TEST_ALLOWED_CALLS else "|".join(unrun.PRE_TEST_ALLOWED_CALLS),
         )
+        self.assertEqual(
+            by_rule["top_level_allowed_expr_calls"]["value"],
+            "|".join(unrun.TOP_LEVEL_ALLOWED_EXPR_CALLS),
+        )
         used_rules = {c["rule"] for c in cases}
         self.assertEqual(used_rules, set(by_rule))
 
@@ -391,6 +395,19 @@ class UnrunTests(unittest.TestCase):
             "adv_cond_not_main_redef", "adv_top_helper_main_exit", "adv_ut_main_kw_exit",
             "adv_ut_main_patched_top", "adv_nested_test_class", "adv_callable_alias_test",
             "adv_parametrize_decorator", "adv_top_argv_select",
+        ])
+
+        # PR 82 round-3 recheck false passes (claude-derpy 11 + codex-derpy 3) + alias/import/unpack hardening.
+        assert_cli_catches_all([
+            "claude3_print_helper_arg", "claude3_print_walrus", "claude3_print_rebound",
+            "claude3_top_helper_exit", "claude3_top_alias_exit", "claude3_top_module_alias_exit",
+            "claude3_top_argv_slice", "claude3_parametrize_arg", "claude3_assigned_test",
+            "codex3_test_print", "codex3_test_arg", "codex3_test_first",
+        ])
+        assert_cli_catches_all([
+            "hard_import_test_fn", "hard_from_sys_argv", "hard_top_walrus_rebind",
+            "hard_top_tuple_unpack_rebind", "hard_top_var_alias_exit", "hard_top_getattr_exit",
+            "hard_test_ok_alias_exit", "hard_test_ok_alias_se", "hard_star_import",
         ])
 
 

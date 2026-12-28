@@ -1,0 +1,6 @@
+part,decision
+storage,explicit native DuckDB file with stored rules and sequences and returning
+serialization,serialize kernel writers and retry file ownership with bounded backoff
+rollback,roll back the whole native transaction and reconstruct the pre-unit retry intake in the same transaction as refusal evidence
+durability,kill during work and after commit then reopen and check invariants plus ownership and fault tests
+parity,run unchanged portable kernel cases separately from SQLite-only tests

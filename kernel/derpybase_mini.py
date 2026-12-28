@@ -213,8 +213,9 @@ class Belief(list):
     final = True
 
 
-def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
-    """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
+def connect(path=":memory:", real_clock=True, same_time=None, approval=None, *, backend="sqlite"):
+    """Use backend="duckdb" for an experimental native file with one owning process and kernel-owned transactions.
+    Otherwise open a new, empty store in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
     restart a file store holds every committed unit and nothing from an interrupted one. real_clock and same_time are
     the clock settings described in Store. A store keeps its same-time rule in its own store_rules table, set the
@@ -226,7 +227,13 @@ def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
         raise Refusal(["same_time must be 'open' or 'closed', not %r" % (same_time,)])
     if approval not in (None, "origin", "person"):
         raise Refusal(["approval must be 'origin' or 'person', not %r" % (approval,)])
-    conn = _open(path)
+    if backend == "duckdb":
+        from duck_store import open_duck
+        conn = open_duck(path, SCHEMA, STORE_VERSION, BUSY_MS, Refusal)
+    elif backend == "sqlite":
+        conn = _open(path)
+    else:
+        raise Refusal(["unknown store backend %r" % backend])
     conn.real_clock = real_clock
     try:
         kept = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()
@@ -339,6 +346,10 @@ def _writer(conn):
     failure) commits what the operation chose to keep: its savepoint already rolled the unit back, and its refusal
     receipt stays. Anything else (KeyboardInterrupt, SystemExit) rolls the whole operation back. Inside a caller's
     transaction, the caller owns commit and rollback."""
+    if hasattr(conn, "write_unit"):
+        with conn.write_unit():
+            yield
+        return
     if conn.in_transaction:
         yield
         return
@@ -370,6 +381,17 @@ def _commit(conn):
 
 
 RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
+
+
+def stage_replay(conn, batch_id, rows):
+    """Restore one exported intake batch in original row_id order, independent of Parquet scan order."""
+    rows = list(rows)
+    ids = [r.get("row_id") for r in rows]
+    if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
+        raise Refusal(["replay requires unique positive intake row_id values"])
+    if any(r.get("batch_id") != batch_id for r in rows):
+        raise Refusal(["replay requires exactly the requested batch"])
+    stage(conn, batch_id, sorted(rows, key=lambda r: r["row_id"]))
 
 
 def stage(conn, batch_id, rows):
@@ -1108,7 +1130,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
             if entity.startswith("term:") and a in BOUND_TERM_ATTRS:   # C8 holds at approval too, across every start date
                 other = conn.execute("SELECT value FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                                     " AND value IS NOT ?", (entity, a, value)).fetchone()   # NULL too (review of v0.3.9)
+                                     " AND value IS DISTINCT FROM ?", (entity, a, value)).fetchone()   # NULL too (review of v0.3.9)
                 if other:   # cross-family review of v0.3.7: a dated AI draft was approved beside the person's meaning
                     raise Refusal(["key '%s' already %s %r; approving the proposed %s %r would give it two (C8)."
                                    " Reject the proposal, or use a different key"
@@ -1301,7 +1323,7 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     marks = ",".join("?" * len(codes))
     held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to, held_at,"
                         " IFNULL(after_stmt, (SELECT IFNULL(MAX(s.stmt_id), 0) FROM store s WHERE s.learned_at <= holds.held_at)),"
-                        " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
+                        " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s) ORDER BY hold_id"
                         % marks, (dec[1], dec[4] if dec[4] is not None else 2 ** 62) + tuple(codes)).fetchall()
     eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
     if not eligible:
@@ -1389,7 +1411,7 @@ def _believed(conn, recorded_at, valid_on, require_approved):
     if valid_on:
         q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
         args += [valid_on, valid_on]
-    rows = conn.execute(q + " ORDER BY entity, attr, valid_from, stmt_id", args).fetchall()
+    rows = conn.execute(q + " ORDER BY entity, attr, valid_from NULLS FIRST, stmt_id", args).fetchall()
     if require_approved:
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of %s)" % recorded_at,
                               span=None if valid_on else (lambda r: (r[5], r[6])))
@@ -1411,7 +1433,7 @@ def values(conn, require_approved=False):
     """The values view. A spin-off that needs approved values refuses proposed ones (habit 11)."""
     rows = conn.execute("SELECT entity, attr, value, approval, origin, valid_from, valid_to FROM current"
                         " WHERE NOT entity GLOB 'term:*' AND NOT entity GLOB 'edge:*'"
-                        " ORDER BY entity, attr, valid_from, stmt_id").fetchall()
+                        " ORDER BY entity, attr, valid_from NULLS FIRST, stmt_id").fetchall()
     if require_approved:   # the same rule as believed(require_approved=True) (cold read 2026-12-25, break 6)
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "", span=lambda r: (r[5], r[6]))
     return [r[:5] for r in rows]

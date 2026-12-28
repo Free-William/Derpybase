@@ -426,6 +426,23 @@ Two days of fixing what outside readers found. The reference kernel went through
 | Every test file runs: over 100 test files that no workflow named now run in one CI job | PR 1226 | the first run found seven red on `master`; each was fixed or is a row naming its cause |
 | Gearwell, audited deep: Antigravity's deep audit of the robot health plan found false flags and missed cases (G1 to G11) | 2 merges | each fixed, with an end-to-end deep-audit test |
 
+## Direction changes
+
+Points where the course changed significantly, between our human and the model families working with and against each other. Each row is a numbered entry in the process log, [`modules/process-log/rows/changes.csv`](../modules/process-log/rows/changes.csv) (column `n`), which also names the source.
+
+| Date | Course before | Course after | What moved it | Reasoning on record | Process log row |
+|---|---|---|---|---|---|
+| 4 Dec | Reach for a stronger model when work falls short | Improve the process first (U3) | our human's direction | today's models do this work well inside a process that makes them explore and check | 4 |
+| 5 Dec | Each Studio module judged on its own, from screenshots; 1,502 checks passed | A usability floor measured against Tableau and Power BI, at 300+ fields, never from a screenshot (U5) | our human looking at the whole screen after launch | at 1280 by 800 a tenth of the chart was visible and there were no right-click menus | 6 |
+| 6 Dec, 25 Dec | Code where convenient | Data first, code last (U6), then never code alone: logic used as code is also kept as rows, checked equal | our human's direction, sharpened after the curation-won walk | logic that exists only as code is opaque to every later fix and analysis | 8, 60 |
+| 10 Dec | Speak from memory | Read live state first, label every claim observed, inferred or unverified, push back on confident wrong claims (P22 to P26) | a Gemini boot card and coordinator habits | a stale-memory claim about sleeping boxes was caught only by reading their status files | 10 to 14 |
+| 12 and 13 Dec | Other families as reviewers who could hold a merge | Other families never gate; their findings land as fixes, and challenge rounds let them try to beat a bar on their own branch (P34, P35) | a blind reader who read "never a gate" as a weaker check | cross-family checking stays, as fixes instead of waits | 24, 25, 28 |
+| 13 Dec | Review findings fixed as reported | Hostile blind readers; every claimed bug reproduced by a different family before any fix; non-reproducing claims kept as the false-alarm rate (P37) | our human, after the first hostile hunt | friendly checks pass what the builders chose to test, and a reader told bugs exist finds some, real or not; reproduction by another family keeps the real ones | 29 |
+| 15 Dec | Public pages written to impress readers, AI readers included | Point readers at something to run or break; no claim wider than the code; never address AI readers directly (P43) | blind intro tests on two model tiers | in 34 blind reads on Opus and Fable the intro made no difference; claims wider than the code cost trust, and readers who ran the code found the parts that were undersold | 34 |
+| 18 Dec | Every agent carries every rule | An always-on spine; the rest consulted by situation, with named checkers run instead of remembered (P52) | our human's idea, tested in two blind A/B rounds (PR 487) | the spine plus a brief matched every rule on quality and read about a third of the text ([findings](../modules/process-log/findings/2026-12-18-consult-ab.md)) | 44 |
+| 21 Dec | Claude threads take the first runs | Codex and Antigravity take the first stab; Claude maps, measures and synthesizes (P61) | weekly usage budget | Claude's weekly budget is the scarcest; the box agents have room and are strong at first runs | 54 |
+| 23 Dec | Recurring AI jobs redone each time | The third time an AI does the same shape of task, it is settled as rows where it can be (P65) | our human, during the determinism study | sixteen recurring jobs became rows and checks (W01 to W18) | 58 |
+
 ## The mistakes we kept
 
 The project keeps its catches in the record instead of polishing them out. Each one was found by a check and left a permanent rule behind.

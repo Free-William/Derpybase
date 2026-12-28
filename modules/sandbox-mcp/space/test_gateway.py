@@ -280,11 +280,28 @@ class PushRows(unittest.TestCase):
     def test_rows_turn_on_mirror_and_squash(self):
         import push
         how = push.upload_args(push.rows())
-        self.assertEqual(how, {"delete_patterns": "*", "squash": True})
+        self.assertEqual(how, {"delete_patterns": "*", "squash": True, "prune": True})
 
     def test_missing_rows_leave_the_space_as_it_was(self):
         import push
-        self.assertEqual(push.upload_args({}), {"delete_patterns": None, "squash": False})
+        self.assertEqual(push.upload_args({}), {"delete_patterns": None, "squash": False, "prune": False})
+
+    def test_prune_keeps_what_the_upload_carries(self):
+        import push
+        from types import SimpleNamespace as F
+        files = [F(file_oid="a", size=1), F(file_oid="b", size=2), F(file_oid="c", size=3)]
+        self.assertEqual([f.file_oid for f in push.stale_lfs(files, {"b"})], ["a", "c"])
+
+    def test_a_refused_prune_does_not_stop_the_upload(self):
+        import push, io, contextlib, tempfile
+
+        class Api:
+            def list_lfs_files(self, *a, **k):
+                raise PermissionError("no right")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            push.prune_lfs(Api(), "x/y", tempfile.mkdtemp())
+        self.assertIn("Could not delete", out.getvalue())
 
 
 if __name__ == "__main__":

@@ -25,8 +25,16 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
-_ARGS = [a for a in sys.argv[1:] if a != "--write-report"]
-REPO = _ARGS[0] if _ARGS else os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+DEFAULT_REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+
+
+def invocation(argv):
+    roots = [arg for arg in argv if arg != "--write-report"]
+    return (roots[0] if roots else DEFAULT_REPO), "--write-report" in argv
+
+
+# An importing process owns its arguments, including any report flag.
+REPO, WRITE_REPORT = invocation(sys.argv[1:] if __name__ == "__main__" else [])
 STAGE = os.path.join(REPO, "data", "stage-a")
 INPUTS = os.path.join(STAGE, "inputs")
 QUARTERS = ["2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3"]
@@ -1660,7 +1668,7 @@ def main():
         out(f"- {res.bullet} {res.title}: **{res.status()}** ({len(res.exceptions)} exception(s))")
     out(f"- controls rejected: {sum(1 for c in CONTROLS if c[3])} of {len(CONTROLS)}")
     ok = digests_ok and all(res.status() != "FAIL" for res in results) and all(c[3] for c in CONTROLS)
-    if "--write-report" in sys.argv[1:]:
+    if WRITE_REPORT:
         here = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(here, "static_checks_report.md"), "w", encoding="utf-8") as f:
             f.write("\n".join(OUT) + "\n")

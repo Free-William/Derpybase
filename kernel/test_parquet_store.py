@@ -489,11 +489,15 @@ class ParquetStoreTest(unittest.TestCase):
                 ps.load_manifest(out_dir)
             mpath.write_text(orig_manifest, encoding="utf-8")
 
-            # 5. Atomic re-export updates generation, prunes old generation, and keeps EXCEPT ALL empty
+            # 5. Atomic re-export updates generation, retains old generation by default for open readers,
+            #    and explicit prune_generations() reclaims old unreferenced snapshots once no reader holds them.
             k.stage(conn, "b-more", [_row("m1", "cust:new", "plan", "FRESH", vf="2026-06-01")])
             k.admit(conn, "b-more", "2026-01-06T00:00Z")
             m2 = ps.export_store(conn, out_dir)
             self.assertNotEqual(m1["generation"], m2["generation"])
+            self.assertTrue((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).exists())
+            prune_res = ps.prune_generations(out_dir)
+            self.assertIn(m1["generation"], prune_res["removed"])
             self.assertFalse((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).exists())
             self.assertTrue(ps.verify_against_sqlite(conn, out_dir)["ok"])
 
@@ -505,11 +509,14 @@ class ParquetStoreTest(unittest.TestCase):
                     ps.export_store(conn, out_dir)
             finally:
                 ps._except_all_counts = orig_except
-            # Live manifest still points to m2 and no stray failed generation remains
+            # Live manifest still points to m2 and no stray failed generation or staging dir remains
             live_m = ps.load_manifest(out_dir)
             self.assertEqual(live_m["generation"], m2["generation"])
             gen_dirs = [p.name for p in (Path(out_dir) / ps.GENERATIONS_DIR).iterdir() if p.is_dir()]
             self.assertEqual(gen_dirs, [m2["generation"]])
+            staging_root = Path(out_dir) / ps.STAGING_DIR
+            staging_dirs = [p.name for p in staging_root.iterdir() if p.is_dir()] if staging_root.is_dir() else []
+            self.assertEqual(staging_dirs, [])
 
             # 7. EXCEPT ALL catches a deliberate Parquet-vs-SQLite divergence (proves the gate bites!)
             k.stage(conn, "b-drift", [_row("dr1", "cust:drift", "plan", "UNEXPORTED")])
@@ -581,6 +588,222 @@ class ParquetStoreTest(unittest.TestCase):
             self.assertEqual(ps.main(["export", "--store", db_path, "--out", out_dir]), 0)
             self.assertEqual(ps.main(["verify", "--store", db_path, "--out", out_dir]), 0)
             self.assertEqual(ps.main(["inspect", "--out", out_dir]), 0)
+            self.assertEqual(ps.main(["prune", "--out", out_dir]), 0)
+
+    def test_missing_and_invalid_sqlite_sources_fail_closed_without_creating_files(self):
+        """PR 97 P1: missing/invalid SQLite inputs fail closed, create no files, and leave live manifest byte-identical."""
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-p1")
+            m_live = ps.export_store(conn, out_dir)
+            mpath = Path(out_dir) / ps.MANIFEST_FILE
+            live_bytes = mpath.read_bytes()
+            live_approved = m_live["store_revision"]["approved_row_count"]
+            live_holds = m_live["store_revision"]["holds_row_count"]
+            self.assertGreater(live_approved, 0)
+            self.assertGreater(live_holds, 0)
+
+            missing_exp = Path(self.tmp) / "does-not-exist-export.db"
+            missing_ver = Path(self.tmp) / "does-not-exist-verify.db"
+            import io, contextlib
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(ps.main(["export", "--store", str(missing_exp), "--out", out_dir]), 2)
+                self.assertEqual(ps.main(["verify", "--store", str(missing_ver), "--out", out_dir]), 2)
+
+            self.assertFalse(missing_exp.exists(), "export must not create a missing SQLite file")
+            self.assertFalse(missing_ver.exists(), "verify must not create a missing SQLite file")
+            self.assertEqual(mpath.read_bytes(), live_bytes, "live manifest must stay byte-identical")
+
+            # Also refuse non-DERPYBase SQLite files without modifying them
+            bogus_db = Path(self.tmp) / "bogus.sqlite"
+            bc = sqlite3.connect(str(bogus_db))
+            bc.execute("CREATE TABLE other (x INTEGER)")
+            bc.commit()
+            bc.close()
+            bogus_bytes = bogus_db.read_bytes()
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.export_store(bogus_db, out_dir)
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.verify_against_sqlite(bogus_db, out_dir)
+            self.assertEqual(bogus_db.read_bytes(), bogus_bytes)
+            self.assertEqual(mpath.read_bytes(), live_bytes)
+
+            # Valid empty initialized SQLite file store still exports and verifies cleanly
+            empty_db = Path(self.tmp) / "valid-empty.sqlite"
+            ec = k.connect(str(empty_db), real_clock=False)
+            ec.close()
+            empty_out = Path(self.tmp) / "pq-valid-empty"
+            em = ps.export_store(empty_db, empty_out)
+            self.assertEqual(em["store_revision"]["approved_row_count"], 0)
+            self.assertTrue(ps.verify_against_sqlite(empty_db, empty_out)["ok"])
+        finally:
+            conn.close()
+
+    def test_one_shot_iterators_match_lists_in_verify_against_sqlite(self):
+        """PR 97 P2: generator/iterator probe inputs produce identical non-empty verification results as lists."""
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-p2")
+            ps.export_store(conn, out_dir)
+            b_list = [("2026-03-01T00:00Z", None), ("2026-01-05T02:00Z", "2026-03-15")]
+            h_list = [None, "2026-01-02T00:00Z"]
+            res_list = ps.verify_against_sqlite(conn, out_dir, boundary_probes=b_list, hold_probes=h_list)
+            res_iter = ps.verify_against_sqlite(
+                conn, out_dir,
+                boundary_probes=(x for x in b_list),
+                hold_probes=iter(h_list),
+            )
+            self.assertTrue(res_list["ok"])
+            self.assertTrue(res_iter["ok"])
+            self.assertEqual(len(res_iter["boundary_probes"]), len(b_list))
+            self.assertEqual(len(res_iter["hold_probes"]), len(h_list))
+            self.assertEqual(res_iter["boundary_probes"], res_list["boundary_probes"])
+            self.assertEqual(res_iter["hold_probes"], res_list["hold_probes"])
+            self.assertGreater(res_iter["boundary_probes"]["2026-03-01T00:00Z|None"]["row_count"], 0)
+            self.assertEqual(res_iter["hold_probes"]["None"]["row_count"], 1)
+        finally:
+            conn.close()
+
+    def test_interrupt_before_and_after_manifest_replace_preserves_live_snapshot(self):
+        """PR 97 Continuity #1: KeyboardInterrupt before or after os.replace never deletes the live snapshot."""
+        from unittest.mock import patch
+        conn = _build_rich_store()
+        try:
+            real_replace = os.replace
+            for when in ("before", "after"):
+                out_dir = os.path.join(self.tmp, "pq-int-" + when)
+                m1 = ps.export_store(conn, out_dir)
+                expected_rows = m1["store_revision"]["approved_row_count"]
+                with ps.open_parquet_store(out_dir) as old:
+                    def hooked_replace(src, dst, _when=when):
+                        if _when == "before":
+                            raise KeyboardInterrupt("before replace")
+                        real_replace(src, dst)
+                        if _when == "after":
+                            raise KeyboardInterrupt("after replace")
+
+                    with patch.object(os, "replace", hooked_replace):
+                        with self.assertRaises(KeyboardInterrupt):
+                            ps.export_store(conn, out_dir)
+
+                    with ps.open_parquet_store(out_dir) as fresh:
+                        self.assertEqual(
+                            fresh.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0],
+                            expected_rows,
+                            "fresh reader failed for interrupt=%s" % when,
+                        )
+                    self.assertEqual(
+                        old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0],
+                        expected_rows,
+                        "existing reader failed for interrupt=%s" % when,
+                    )
+                    # No temp manifest files left behind
+                    tmps = [p.name for p in Path(out_dir).iterdir() if p.name.endswith(".tmp")]
+                    self.assertEqual(tmps, [])
+        finally:
+            conn.close()
+
+    def test_open_readers_survive_reexport_and_explicit_prune(self):
+        """PR 97 Continuity #3: open readers survive default re-export, prune_old=True, and prune_generations until closed."""
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-reader")
+            m1 = ps.export_store(conn, out_dir)
+            r1_count = m1["store_revision"]["approved_row_count"]
+
+            old = ps.open_parquet_store(out_dir)
+            try:
+                k.stage(conn, "b-re", [_row("re1", "cust:reader2", "plan", "V2")])
+                k.admit(conn, "b-re", "2026-01-06T00:00Z")
+
+                # Default re-export retains m1
+                m2 = ps.export_store(conn, out_dir)
+                self.assertTrue((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).is_dir())
+                self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+
+                # Even explicit prune_old=True or prune_generations() skips pinned generation while old reader is open
+                m3 = ps.export_store(conn, out_dir, prune_old=True)
+                self.assertTrue((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).is_dir())
+                self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+                pr = ps.prune_generations(out_dir)
+                self.assertIn(m1["generation"], pr["skipped_pinned"])
+                self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+
+                with ps.open_parquet_store(out_dir) as new:
+                    self.assertEqual(new.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count + 1)
+                    self.assertEqual(new.manifest["generation"], m3["generation"])
+            finally:
+                old.close()
+
+            # Once old reader closes, explicit prune_generations removes m1 cleanly while m3 stays live
+            pr_after = ps.prune_generations(out_dir)
+            self.assertIn(m1["generation"], pr_after["removed"])
+            self.assertFalse((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).exists())
+            self.assertTrue(ps.verify_against_sqlite(conn, out_dir)["ok"])
+        finally:
+            conn.close()
+
+    def test_concurrent_publishers_serialized_and_staging_excluded_from_prune(self):
+        """PR 97 Continuity #2: competing publishers serialize cleanly, re-entrant same-thread fails closed, staging is never pruned."""
+        import threading
+        from unittest.mock import patch
+
+        db_path = os.path.join(self.tmp, "conc.sqlite")
+        conn = _build_rich_store(db_path)
+        expected_rows = conn.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0]
+        conn.close()
+
+        # (a) Multi-threaded concurrent publishers with prune_old=True serialize without corrupting live or open readers
+        out_dir = os.path.join(self.tmp, "pq-conc-threads")
+        ps.export_store(db_path, out_dir)
+        errors = []
+        manifests = []
+        barrier = threading.Barrier(3)
+
+        def worker():
+            try:
+                barrier.wait(timeout=10)
+                for _ in range(3):
+                    manifests.append(ps.export_store(db_path, out_dir, prune_old=True))
+            except BaseException as exc:
+                errors.append(exc)
+
+        with ps.open_parquet_store(out_dir) as old:
+            threads = [threading.Thread(target=worker) for _ in range(3)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=60)
+            self.assertEqual(errors, [])
+            self.assertEqual(len(manifests), 9)
+            self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], expected_rows)
+            with ps.open_parquet_store(out_dir) as fresh:
+                self.assertEqual(fresh.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], expected_rows)
+
+        # (b) Same-thread re-entrant export inside os.replace refuses cleanly (no deadlock) and leaves snapshot intact
+        out_re = os.path.join(self.tmp, "pq-reentrant")
+        ps.export_store(db_path, out_re)
+        real_replace = os.replace
+        with ps.open_parquet_store(out_re) as old:
+            def nested_swap(src, dst):
+                with patch.object(os, "replace", real_replace):
+                    ps.export_store(db_path, out_re, prune_old=True)
+                real_replace(src, dst)
+
+            with patch.object(os, "replace", nested_swap):
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.export_store(db_path, out_re, prune_old=True)
+
+            with ps.open_parquet_store(out_re) as fresh:
+                self.assertEqual(fresh.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], expected_rows)
+            self.assertEqual(old.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], expected_rows)
+
+        # (c) Active staging directory is never deleted by competing prune_generations()
+        stage_sentinel = Path(out_re) / ps.STAGING_DIR / "gen-in-flight"
+        stage_sentinel.mkdir(parents=True, exist_ok=True)
+        (stage_sentinel / "marker.txt").write_text("active", encoding="utf-8")
+        ps.prune_generations(out_re)
+        self.assertTrue((stage_sentinel / "marker.txt").is_file())
 
 
 if __name__ == "__main__":

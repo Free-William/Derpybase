@@ -28,9 +28,16 @@ import re
 import shutil
 import sqlite3
 import sys
+import threading
+import time
 import uuid
 from collections import defaultdict
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -59,6 +66,9 @@ FORMAT_VERSION = int(SPEC["format_version"])
 KV_KEY = SPEC["kv_metadata_key"]
 MANIFEST_FILE = SPEC["manifest_file"]
 GENERATIONS_DIR = SPEC["generations_dir"]
+STAGING_DIR = SPEC["staging_dir"]
+LOCK_FILE = SPEC["lock_file"]
+DEFAULT_PRUNE_OLD = SPEC["prune_old_default"].strip().lower() == "true"
 EAV_DIR = SPEC["eav_dir"]
 HOLDS_FILE = SPEC["holds_file"]
 EMPTY_APPROVED_FILE = SPEC["empty_approved_file"]
@@ -68,6 +78,15 @@ DEFAULT_BLOOM_FPR = float(SPEC["bloom_filter_fpr"])
 
 SAFE_COMPRESSION = {"zstd", "snappy", "gzip", "uncompressed"}
 _SLUG_RE = re.compile(r"[^a-z0-9_-]+")
+_REQUIRED_SQLITE_TABLES = ("store", "holds", "decisions", "store_rules")
+_REQUIRED_SQLITE_VIEWS = ("current", "dictionary")
+
+_LOCK_GUARD = threading.Lock()
+_PATH_LOCKS = {}
+_THREAD_LOCK_OWNER = {}
+
+_PIN_GUARD = threading.Lock()
+_PINNED_GENERATIONS = defaultdict(int)
 
 
 class ParquetStoreError(k.Refusal):
@@ -326,16 +345,262 @@ def _read_parquet_list_sql(paths):
     return "read_parquet([" + ", ".join(_sql_path(p) for p in paths) + "])"
 
 
+def _open_sqlite_readonly(path):
+    """Open an existing DERPYBase SQLite store strictly read-only without creating or initializing files."""
+    if str(path) == ":memory:":
+        raise ParquetStoreError(["cannot open ':memory:' by path; pass an open SQLite connection instead"])
+    p = Path(path)
+    if not p.is_file():
+        raise ParquetStoreError(["SQLite store does not exist: %s" % path])
+    uri = p.resolve().as_uri() + "?mode=ro"
+    try:
+        conn = sqlite3.connect(uri, uri=True, isolation_level=None, timeout=k.BUSY_MS / 1000, factory=k.Store)
+    except sqlite3.Error as e:
+        raise ParquetStoreError(["cannot open SQLite store %s read-only: %s" % (path, e)])
+    try:
+        conn.real_clock = False
+        conn.same_time = k.SETTINGS["same_time_rule"]
+        conn.approval = k.SETTINGS["approval_rule"]
+        conn.execute("PRAGMA query_only = ON")
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version != k.STORE_VERSION:
+            raise ParquetStoreError([
+                "%s is not an initialized derpybase_mini v%d store (schema version %d)"
+                % (path, k.STORE_VERSION, version)
+            ])
+        objs = {
+            (row[0], row[1])
+            for row in conn.execute("SELECT type, name FROM sqlite_master WHERE type IN ('table', 'view')").fetchall()
+        }
+        missing_tables = [t for t in _REQUIRED_SQLITE_TABLES if ("table", t) not in objs]
+        missing_views = [v for v in _REQUIRED_SQLITE_VIEWS if ("view", v) not in objs]
+        if missing_tables or missing_views:
+            raise ParquetStoreError([
+                "%s is missing required derpybase_mini schema objects (tables=%s, views=%s)"
+                % (path, missing_tables, missing_views)
+            ])
+        store_cols = tuple(r[1] for r in conn.execute("PRAGMA table_info(store)").fetchall())
+        holds_cols = tuple(r[1] for r in conn.execute("PRAGMA table_info(holds)").fetchall())
+        if store_cols != APPROVED_COLUMNS or holds_cols != HOLDS_COLUMNS:
+            raise ParquetStoreError(["%s schema columns do not match expected store/holds contract" % path])
+        rules = dict(conn.execute("SELECT name, value FROM store_rules").fetchall())
+        if "same_time" in rules:
+            conn.same_time = rules["same_time"]
+        if "approval" in rules:
+            conn.approval = rules["approval"]
+    except ParquetStoreError:
+        conn.close()
+        raise
+    except sqlite3.Error as e:
+        conn.close()
+        raise ParquetStoreError(["%s is not a valid derpybase_mini SQLite store: %s" % (path, e)])
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+class _PublishLock:
+    """Exclusive cross-thread and cross-process lock serializing snapshot promotion, manifest swap and pruning."""
+
+    def __init__(self, out_root, timeout=30.0):
+        self.root = Path(out_root).resolve()
+        self.lock_path = self.root / LOCK_FILE
+        self.timeout = float(timeout)
+        self._tlock = None
+        self._fd = None
+
+    def __enter__(self):
+        tid = threading.get_ident()
+        with _LOCK_GUARD:
+            if _THREAD_LOCK_OWNER.get(self.root) == tid:
+                raise ParquetStoreError(["concurrent re-entrant publish in progress for %s" % self.root])
+            tlock = _PATH_LOCKS.get(self.root)
+            if tlock is None:
+                tlock = threading.Lock()
+                _PATH_LOCKS[self.root] = tlock
+        deadline = time.monotonic() + self.timeout
+        acquired = tlock.acquire(timeout=max(0.0, self.timeout))
+        if not acquired:
+            raise ParquetStoreError(["timed out waiting for publish lock on %s" % self.root])
+        self._tlock = tlock
+        try:
+            self.root.mkdir(parents=True, exist_ok=True)
+            fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+            try:
+                if os.name == "nt":
+                    if os.fstat(fd).st_size == 0:
+                        os.write(fd, b"0")
+                    while True:
+                        try:
+                            os.lseek(fd, 0, os.SEEK_SET)
+                            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                            break
+                        except OSError:
+                            if time.monotonic() >= deadline:
+                                raise ParquetStoreError(["timed out waiting for cross-process publish lock on %s" % self.root])
+                            time.sleep(0.02)
+                else:
+                    while True:
+                        try:
+                            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            break
+                        except BlockingIOError:
+                            if time.monotonic() >= deadline:
+                                raise ParquetStoreError(["timed out waiting for cross-process publish lock on %s" % self.root])
+                            time.sleep(0.02)
+            except BaseException:
+                os.close(fd)
+                raise
+            self._fd = fd
+            with _LOCK_GUARD:
+                _THREAD_LOCK_OWNER[self.root] = tid
+        except BaseException:
+            self._tlock.release()
+            self._tlock = None
+            raise
+        return self
+
+    def __exit__(self, *_exc):
+        try:
+            with _LOCK_GUARD:
+                if _THREAD_LOCK_OWNER.get(self.root) == threading.get_ident():
+                    _THREAD_LOCK_OWNER.pop(self.root, None)
+            if self._fd is not None:
+                try:
+                    if os.name == "nt":
+                        os.lseek(self._fd, 0, os.SEEK_SET)
+                        msvcrt.locking(self._fd, msvcrt.LK_UNLCK, 1)
+                    else:
+                        fcntl.flock(self._fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
+                try:
+                    os.close(self._fd)
+                finally:
+                    self._fd = None
+        finally:
+            if self._tlock is not None:
+                self._tlock.release()
+                self._tlock = None
+
+
+def _pin_generations(gen_dirs):
+    with _PIN_GUARD:
+        for d in gen_dirs:
+            _PINNED_GENERATIONS[d] += 1
+
+
+def _unpin_generations(gen_dirs):
+    with _PIN_GUARD:
+        for d in gen_dirs:
+            cur = _PINNED_GENERATIONS.get(d, 0)
+            if cur <= 1:
+                _PINNED_GENERATIONS.pop(d, None)
+            else:
+                _PINNED_GENERATIONS[d] = cur - 1
+
+
+def _is_generation_pinned(gen_dir):
+    with _PIN_GUARD:
+        return _PINNED_GENERATIONS.get(Path(gen_dir).resolve(), 0) > 0
+
+
+def _fsync_dir(path):
+    if os.name == "nt":
+        return
+    try:
+        dfd = os.open(str(path), os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(dfd)
+    except OSError:
+        pass
+    finally:
+        os.close(dfd)
+
+
+def _prune_generations_locked(out_root, *, keep_generations=1):
+    """Prune unreferenced generations under an already-held `_PublishLock`. Never touches active staging or pinned readers."""
+    if keep_generations < 1:
+        raise ParquetStoreError(["keep_generations must be >= 1, got %r" % (keep_generations,)])
+    manifest = load_manifest(out_root, verify_digests=False)
+    live_gen = manifest.get("generation")
+    gens_root = (Path(out_root).resolve() / GENERATIONS_DIR)
+    if not gens_root.is_dir():
+        return {"live": live_gen, "kept": [live_gen] if live_gen else [], "removed": [], "skipped_pinned": []}
+
+    live_dirs = set()
+    for entry in list(manifest["approved_files"]) + [manifest["holds_file"]]:
+        full = _resolve_under(out_root, entry["path"])
+        try:
+            rel_parts = full.relative_to(gens_root.resolve()).parts
+            if rel_parts:
+                live_dirs.add(rel_parts[0])
+        except ValueError:
+            pass
+    if live_gen:
+        live_dirs.add(live_gen)
+
+    candidates = []
+    for child in gens_root.iterdir():
+        if not child.is_dir():
+            continue
+        if child.name in live_dirs:
+            continue
+        try:
+            mtime = child.stat().st_mtime_ns
+        except OSError:
+            mtime = 0
+        candidates.append((mtime, child.name, child))
+
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    extra_keep = max(0, int(keep_generations) - 1)
+    kept = sorted(live_dirs)
+    removed = []
+    skipped_pinned = []
+    for idx, (_mtime, name, child) in enumerate(candidates):
+        if idx < extra_keep:
+            kept.append(name)
+            continue
+        if _is_generation_pinned(child):
+            skipped_pinned.append(name)
+            kept.append(name)
+            continue
+        try:
+            shutil.rmtree(child)
+            removed.append(name)
+        except OSError:
+            skipped_pinned.append(name)
+            kept.append(name)
+    return {"live": live_gen, "kept": kept, "removed": removed, "skipped_pinned": skipped_pinned}
+
+
+def prune_generations(out_dir, *, keep_generations=1, lock_timeout=30.0):
+    """Explicit maintenance pruning of unreferenced old Parquet generations under the exclusive publish lock.
+
+    Retains the live generation in `manifest.json`, the newest `keep_generations - 1` prior generations,
+    any generation currently pinned by an open `ParquetStore` handle in this process, and never touches
+    active `staging/` directories.
+    """
+    out_root = Path(out_dir).resolve()
+    with _PublishLock(out_root, timeout=lock_timeout):
+        return _prune_generations_locked(out_root, keep_generations=keep_generations)
+
+
 def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None, bloom_fpr=None,
-                 verify=True, prune_old=True):
+                 verify=True, prune_old=DEFAULT_PRUNE_OLD, lock_timeout=30.0):
     """Export all approved store rows and holds from SQLite to sorted Parquet files + atomic manifest.
 
     Rows are partitioned by entity kind and explicitly sorted by:
       (attr, entity, valid_from NULLS FIRST, learned_at, stmt_id)
 
     When `verify=True` (default), runs full-table `EXCEPT ALL` in both directions against SQLite and
-    checks every file's `KV_METADATA` BEFORE atomically swapping `manifest.json`. A mismatch raises
-    `ParquetStoreError` and removes the staged generation without touching any live manifest.
+    checks every file's `KV_METADATA` in an isolated staging directory BEFORE acquiring the publish lock,
+    promoting the generation, and atomically swapping `manifest.json`. Prior generations are retained by
+    default (`prune_old=False`) so open readers never lose their backing files; run `prune_generations()`
+    during explicit maintenance to reclaim older snapshots.
     """
     duckdb = _import_duckdb()
     comp = (compression or DEFAULT_COMPRESSION).lower()
@@ -347,7 +612,7 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
     bfpr = float(DEFAULT_BLOOM_FPR if bloom_fpr is None else bloom_fpr)
 
     own_conn = isinstance(conn_or_path, (str, os.PathLike))
-    conn = k.connect(str(conn_or_path)) if own_conn else conn_or_path
+    conn = _open_sqlite_readonly(conn_or_path) if own_conn else conn_or_path
     try:
         approved_rows, holds_rows, dictionary, revision = _snapshot_sqlite(conn)
     finally:
@@ -359,125 +624,135 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
     out_root.mkdir(parents=True, exist_ok=True)
     gen_id = "gen-%08d-%s" % (revision["max_stmt_id"], uuid.uuid4().hex[:12])
     gen_rel = "%s/%s" % (GENERATIONS_DIR, gen_id)
+    stage_dir = out_root / STAGING_DIR / gen_id
+    stage_eav_dir = stage_dir / EAV_DIR
     gen_dir = out_root / GENERATIONS_DIR / gen_id
-    eav_dir = gen_dir / EAV_DIR
-    eav_dir.mkdir(parents=True, exist_ok=True)
+    stage_eav_dir.mkdir(parents=True, exist_ok=True)
 
     by_kind = defaultdict(list)
     for row in approved_rows:
         by_kind[_entity_kind(row[1])].append(row)
 
+    promoted = False
+    replacing = False
+    published = False
+    tmp_manifest = None
     dcon = duckdb.connect()
     try:
-        dcon.execute("SET preserve_insertion_order = true")
-        dcon.execute("SET threads = 1")
-        approved_entries = []
-        approved_col_meta = _column_meta(APPROVED_SCHEMA)
+        try:
+            dcon.execute("SET preserve_insertion_order = true")
+            dcon.execute("SET threads = 1")
+            approved_entries = []
+            staged_approved_paths = []
+            approved_col_meta = _column_meta(APPROVED_SCHEMA)
 
-        if by_kind:
-            for kind in sorted(by_kind):
-                kind_rows = by_kind[kind]
-                table_name = "_stage_kind"
-                drop_sql = "DROP TABLE IF EXISTS %s" % _safe_ident(table_name)
-                dcon.execute(drop_sql)
-                _load_rows(dcon, table_name, APPROVED_SCHEMA, kind_rows)
-                attrs_in_kind = sorted({r[2] for r in kind_rows})
-                kind_dict = {a: dictionary[a] for a in attrs_in_kind if a in dictionary}
-                fname = _kind_filename(kind)
-                dst = eav_dir / fname
-                rel = "%s/%s/%s" % (gen_rel, EAV_DIR, fname)
+            if by_kind:
+                for kind in sorted(by_kind):
+                    kind_rows = by_kind[kind]
+                    table_name = "_stage_kind"
+                    drop_sql = "DROP TABLE IF EXISTS %s" % _safe_ident(table_name)
+                    dcon.execute(drop_sql)
+                    _load_rows(dcon, table_name, APPROVED_SCHEMA, kind_rows)
+                    attrs_in_kind = sorted({r[2] for r in kind_rows})
+                    kind_dict = {a: dictionary[a] for a in attrs_in_kind if a in dictionary}
+                    fname = _kind_filename(kind)
+                    dst = stage_eav_dir / fname
+                    rel = "%s/%s/%s" % (gen_rel, EAV_DIR, fname)
+                    kv = {
+                        "format": FORMAT_NAME,
+                        "format_version": FORMAT_VERSION,
+                        "table": "store_approved",
+                        "entity_kind": kind,
+                        "sort_order": list(SORT_ORDER_LABELS),
+                        "columns": approved_col_meta,
+                        "dictionary": kind_dict,
+                        "dictionary_digest": dict_digest,
+                        "store_revision": revision,
+                        "row_count": len(kind_rows),
+                    }
+                    _copy_parquet(dcon, table_name, APPROVED_COLUMNS, SORT_ORDER_SQL, dst, kv,
+                                  compression=comp, row_group_size=rgs, bloom_fpr=bfpr)
+                    approved_entries.append(_file_stats(dcon, dst, rel, len(kind_rows), entity_kind=kind))
+                    staged_approved_paths.append(dst)
+            else:
+                table_name = "_stage_empty"
+                _load_rows(dcon, table_name, APPROVED_SCHEMA, [])
+                dst = stage_dir / EMPTY_APPROVED_FILE
+                rel = "%s/%s" % (gen_rel, EMPTY_APPROVED_FILE)
                 kv = {
                     "format": FORMAT_NAME,
                     "format_version": FORMAT_VERSION,
                     "table": "store_approved",
-                    "entity_kind": kind,
+                    "entity_kind": None,
                     "sort_order": list(SORT_ORDER_LABELS),
                     "columns": approved_col_meta,
-                    "dictionary": kind_dict,
+                    "dictionary": {},
                     "dictionary_digest": dict_digest,
                     "store_revision": revision,
-                    "row_count": len(kind_rows),
+                    "row_count": 0,
                 }
                 _copy_parquet(dcon, table_name, APPROVED_COLUMNS, SORT_ORDER_SQL, dst, kv,
-                              compression=comp, row_group_size=rgs, bloom_fpr=bfpr)
-                approved_entries.append(_file_stats(dcon, dst, rel, len(kind_rows), entity_kind=kind))
-        else:
-            table_name = "_stage_empty"
-            _load_rows(dcon, table_name, APPROVED_SCHEMA, [])
-            dst = gen_dir / EMPTY_APPROVED_FILE
-            rel = "%s/%s" % (gen_rel, EMPTY_APPROVED_FILE)
-            kv = {
+                              compression=comp, row_group_size=rgs, bloom_fpr=0)
+                entry = _file_stats(dcon, dst, rel, 0)
+                entry["entity_kind"] = None
+                entry["min_attr"] = None
+                entry["max_attr"] = None
+                approved_entries.append(entry)
+                staged_approved_paths.append(dst)
+
+            # Export holds table alongside approved rows so open/carried holds query identically on DuckDB.
+            _load_rows(dcon, "_stage_holds", HOLDS_SCHEMA, holds_rows)
+            holds_dst = stage_dir / HOLDS_FILE
+            holds_rel = "%s/%s" % (gen_rel, HOLDS_FILE)
+            holds_kv = {
                 "format": FORMAT_NAME,
                 "format_version": FORMAT_VERSION,
-                "table": "store_approved",
+                "table": "holds",
                 "entity_kind": None,
-                "sort_order": list(SORT_ORDER_LABELS),
-                "columns": approved_col_meta,
-                "dictionary": {},
+                "sort_order": ["hold_id"],
+                "columns": _column_meta(HOLDS_SCHEMA),
                 "dictionary_digest": dict_digest,
                 "store_revision": revision,
-                "row_count": 0,
+                "row_count": len(holds_rows),
             }
-            _copy_parquet(dcon, table_name, APPROVED_COLUMNS, SORT_ORDER_SQL, dst, kv,
+            _copy_parquet(dcon, "_stage_holds", HOLDS_COLUMNS, "hold_id ASC NULLS FIRST", holds_dst, holds_kv,
                           compression=comp, row_group_size=rgs, bloom_fpr=0)
-            entry = _file_stats(dcon, dst, rel, 0)
-            entry["entity_kind"] = None
-            entry["min_attr"] = None
-            entry["max_attr"] = None
-            approved_entries.append(entry)
+            holds_entry = _file_stats(dcon, holds_dst, holds_rel, len(holds_rows))
 
-        # Export holds table alongside approved rows so open/carried holds query identically on DuckDB.
-        _load_rows(dcon, "_stage_holds", HOLDS_SCHEMA, holds_rows)
-        holds_dst = gen_dir / HOLDS_FILE
-        holds_rel = "%s/%s" % (gen_rel, HOLDS_FILE)
-        holds_kv = {
-            "format": FORMAT_NAME,
-            "format_version": FORMAT_VERSION,
-            "table": "holds",
-            "entity_kind": None,
-            "sort_order": ["hold_id"],
-            "columns": _column_meta(HOLDS_SCHEMA),
-            "dictionary_digest": dict_digest,
-            "store_revision": revision,
-            "row_count": len(holds_rows),
-        }
-        _copy_parquet(dcon, "_stage_holds", HOLDS_COLUMNS, "hold_id ASC NULLS FIRST", holds_dst, holds_kv,
-                      compression=comp, row_group_size=rgs, bloom_fpr=0)
-        holds_entry = _file_stats(dcon, holds_dst, holds_rel, len(holds_rows))
-
-        verified_info = None
-        if verify:
-            vcon = duckdb.connect()
-            try:
-                _load_rows(vcon, "_sqlite_approved", APPROVED_SCHEMA, approved_rows)
-                _load_rows(vcon, "_sqlite_holds", HOLDS_SCHEMA, holds_rows)
-                ap_paths = [out_root / e["path"] for e in approved_entries]
-                vcon.execute("CREATE TEMP VIEW _pq_approved AS SELECT %s FROM %s"
-                             % (", ".join('"%s"' % c for c in APPROVED_COLUMNS), _read_parquet_list_sql(ap_paths)))
-                vcon.execute("CREATE TEMP VIEW _pq_holds AS SELECT %s FROM read_parquet(%s)"
-                             % (", ".join('"%s"' % c for c in HOLDS_COLUMNS), _sql_path(holds_dst)))
-                a_sm, a_ms = _except_all_counts(vcon, "_sqlite_approved", "_pq_approved", APPROVED_COLUMNS)
-                h_sm, h_ms = _except_all_counts(vcon, "_sqlite_holds", "_pq_holds", HOLDS_COLUMNS)
-                if a_sm or a_ms or h_sm or h_ms:
-                    raise ParquetStoreError([
-                        "EXCEPT ALL verification failed (approved sqlite-parquet=%d parquet-sqlite=%d; "
-                        "holds sqlite-parquet=%d parquet-sqlite=%d)" % (a_sm, a_ms, h_sm, h_ms)
-                    ])
-                for e in approved_entries:
-                    meta = read_kv_metadata(out_root / e["path"], dcon=vcon)
-                    if meta.get("row_count") != e["row_count"] or meta.get("entity_kind") != e["entity_kind"]:
-                        raise ParquetStoreError(["KV_METADATA mismatch in %s" % e["path"]])
-                hmeta = read_kv_metadata(holds_dst, dcon=vcon)
-                if hmeta.get("row_count") != holds_entry["row_count"] or hmeta.get("table") != "holds":
-                    raise ParquetStoreError(["KV_METADATA mismatch in %s" % holds_rel])
-                verified_info = {
-                    "approved_sqlite_minus_parquet": a_sm,
-                    "approved_parquet_minus_sqlite": a_ms,
-                    "holds_sqlite_minus_parquet": h_sm,
-                    "holds_parquet_minus_sqlite": h_ms,
-                }
-            finally:
-                vcon.close()
+            verified_info = None
+            if verify:
+                vcon = duckdb.connect()
+                try:
+                    _load_rows(vcon, "_sqlite_approved", APPROVED_SCHEMA, approved_rows)
+                    _load_rows(vcon, "_sqlite_holds", HOLDS_SCHEMA, holds_rows)
+                    vcon.execute("CREATE TEMP VIEW _pq_approved AS SELECT %s FROM %s"
+                                 % (", ".join('"%s"' % c for c in APPROVED_COLUMNS), _read_parquet_list_sql(staged_approved_paths)))
+                    vcon.execute("CREATE TEMP VIEW _pq_holds AS SELECT %s FROM read_parquet(%s)"
+                                 % (", ".join('"%s"' % c for c in HOLDS_COLUMNS), _sql_path(holds_dst)))
+                    a_sm, a_ms = _except_all_counts(vcon, "_sqlite_approved", "_pq_approved", APPROVED_COLUMNS)
+                    h_sm, h_ms = _except_all_counts(vcon, "_sqlite_holds", "_pq_holds", HOLDS_COLUMNS)
+                    if a_sm or a_ms or h_sm or h_ms:
+                        raise ParquetStoreError([
+                            "EXCEPT ALL verification failed (approved sqlite-parquet=%d parquet-sqlite=%d; "
+                            "holds sqlite-parquet=%d parquet-sqlite=%d)" % (a_sm, a_ms, h_sm, h_ms)
+                        ])
+                    for e, spath in zip(approved_entries, staged_approved_paths):
+                        meta = read_kv_metadata(spath, dcon=vcon)
+                        if meta.get("row_count") != e["row_count"] or meta.get("entity_kind") != e["entity_kind"]:
+                            raise ParquetStoreError(["KV_METADATA mismatch in %s" % e["path"]])
+                    hmeta = read_kv_metadata(holds_dst, dcon=vcon)
+                    if hmeta.get("row_count") != holds_entry["row_count"] or hmeta.get("table") != "holds":
+                        raise ParquetStoreError(["KV_METADATA mismatch in %s" % holds_rel])
+                    verified_info = {
+                        "approved_sqlite_minus_parquet": a_sm,
+                        "approved_parquet_minus_sqlite": a_ms,
+                        "holds_sqlite_minus_parquet": h_sm,
+                        "holds_parquet_minus_sqlite": h_ms,
+                    }
+                finally:
+                    vcon.close()
+        finally:
+            dcon.close()
 
         manifest = {
             "format": FORMAT_NAME,
@@ -493,26 +768,40 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
             "verified": verified_info,
         }
         manifest["manifest_digest"] = _manifest_digest(manifest)
-
-        tmp_manifest = out_root / (".%s.%s.tmp" % (MANIFEST_FILE, uuid.uuid4().hex[:8]))
         payload = json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
-        with open(tmp_manifest, "w", encoding="utf-8", newline="\n") as f:
-            f.write(payload)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp_manifest, out_root / MANIFEST_FILE)
-    except BaseException:
-        shutil.rmtree(gen_dir, ignore_errors=True)
-        raise
-    finally:
-        dcon.close()
 
-    if prune_old:
-        gens_root = out_root / GENERATIONS_DIR
-        if gens_root.is_dir():
-            for child in gens_root.iterdir():
-                if child.is_dir() and child.name != gen_id:
-                    shutil.rmtree(child, ignore_errors=True)
+        with _PublishLock(out_root, timeout=lock_timeout):
+            (out_root / GENERATIONS_DIR).mkdir(parents=True, exist_ok=True)
+            os.rename(stage_dir, gen_dir)
+            promoted = True
+            _fsync_dir(out_root / GENERATIONS_DIR)
+
+            tmp_manifest = out_root / (".%s.%s.tmp" % (MANIFEST_FILE, uuid.uuid4().hex[:8]))
+            with open(tmp_manifest, "w", encoding="utf-8", newline="\n") as f:
+                f.write(payload)
+                f.flush()
+                os.fsync(f.fileno())
+
+            # Once os.replace begins, never delete gen_dir on BaseException: the swap may have committed.
+            replacing = True
+            os.replace(tmp_manifest, out_root / MANIFEST_FILE)
+            published = True
+            _fsync_dir(out_root)
+
+            if prune_old:
+                _prune_generations_locked(out_root, keep_generations=1)
+    except BaseException:
+        if tmp_manifest is not None and not published:
+            try:
+                tmp_manifest.unlink(missing_ok=True)
+            except OSError:
+                pass
+        if not promoted:
+            shutil.rmtree(stage_dir, ignore_errors=True)
+        elif not replacing:
+            shutil.rmtree(gen_dir, ignore_errors=True)
+        raise
+
     return manifest
 
 
@@ -573,29 +862,63 @@ class ParquetStore:
     def __init__(self, out_dir, *, verify_digests=True):
         duckdb = _import_duckdb()
         self.root = Path(out_dir).resolve()
+        self.con = None
+        self._pinned_dirs = ()
         self.manifest = load_manifest(self.root, verify_digests=verify_digests)
         self.approved_paths = [_resolve_under(self.root, e["path"]) for e in self.manifest["approved_files"]]
         self.holds_path = _resolve_under(self.root, self.manifest["holds_file"]["path"])
-        self.con = duckdb.connect()
-        _install_macros(self.con)
-        cols_a = ", ".join('"%s"' % c for c in APPROVED_COLUMNS)
-        cols_h = ", ".join('"%s"' % c for c in HOLDS_COLUMNS)
-        self.con.execute("CREATE VIEW store_approved AS SELECT %s FROM %s"
-                         % (cols_a, _read_parquet_list_sql(self.approved_paths)))
-        self.con.execute("CREATE VIEW current_approved AS SELECT %s FROM store_approved WHERE superseded_at IS NULL"
-                         % cols_a)
-        self.con.execute("CREATE VIEW holds AS SELECT %s FROM read_parquet(%s)"
-                         % (cols_h, _sql_path(self.holds_path)))
-        self.con.execute(
-            "CREATE VIEW holds_with_closed AS "
-            "SELECT h.*, COALESCE(h.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = h.carried_to)) AS closed_at "
-            "FROM holds h"
-        )
+
+        gens_root = (self.root / GENERATIONS_DIR).resolve()
+        pinned = set()
+        for p in list(self.approved_paths) + [self.holds_path]:
+            try:
+                rel_parts = p.resolve().relative_to(gens_root).parts
+                if rel_parts:
+                    pinned.add((gens_root / rel_parts[0]).resolve())
+            except ValueError:
+                pass
+        gen_name = self.manifest.get("generation")
+        if isinstance(gen_name, str) and gen_name:
+            pinned.add((gens_root / gen_name).resolve())
+        self._pinned_dirs = tuple(sorted(pinned))
+        _pin_generations(self._pinned_dirs)
+
+        try:
+            self.con = duckdb.connect()
+            _install_macros(self.con)
+            cols_a = ", ".join('"%s"' % c for c in APPROVED_COLUMNS)
+            cols_h = ", ".join('"%s"' % c for c in HOLDS_COLUMNS)
+            self.con.execute("CREATE VIEW store_approved AS SELECT %s FROM %s"
+                             % (cols_a, _read_parquet_list_sql(self.approved_paths)))
+            self.con.execute("CREATE VIEW current_approved AS SELECT %s FROM store_approved WHERE superseded_at IS NULL"
+                             % cols_a)
+            self.con.execute("CREATE VIEW holds AS SELECT %s FROM read_parquet(%s)"
+                             % (cols_h, _sql_path(self.holds_path)))
+            self.con.execute(
+                "CREATE VIEW holds_with_closed AS "
+                "SELECT h.*, COALESCE(h.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = h.carried_to)) AS closed_at "
+                "FROM holds h"
+            )
+        except BaseException:
+            self.close()
+            raise
 
     def close(self):
         if self.con is not None:
-            self.con.close()
-            self.con = None
+            try:
+                self.con.close()
+            finally:
+                self.con = None
+        if self._pinned_dirs:
+            pinned = self._pinned_dirs
+            self._pinned_dirs = ()
+            _unpin_generations(pinned)
+
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
 
     def __enter__(self):
         return self
@@ -711,8 +1034,11 @@ def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=(), hold_pro
       4. Optional `known_at` open-hold probes (including carried holds) EXCEPT ALL both ways
       5. Physical sort order of every approved Parquet file
     """
+    boundary_probes = tuple(boundary_probes)
+    hold_probes = tuple(hold_probes)
+
     own_conn = isinstance(conn_or_path, (str, os.PathLike))
-    conn = k.connect(str(conn_or_path)) if own_conn else conn_or_path
+    conn = _open_sqlite_readonly(conn_or_path) if own_conn else conn_or_path
     try:
         approved_rows, holds_rows, _dictionary, revision = _snapshot_sqlite(conn)
         sqlite_believed_rows = {}
@@ -820,6 +1146,10 @@ def main(argv=None):
     p_ins = sub.add_parser("inspect", help="inspect manifest, sort order and KV_METADATA")
     p_ins.add_argument("--out", required=True, help="Parquet snapshot directory")
 
+    p_prn = sub.add_parser("prune", help="explicitly prune unreferenced old Parquet generations")
+    p_prn.add_argument("--out", required=True, help="Parquet snapshot directory")
+    p_prn.add_argument("--keep", type=int, default=1, help="generations to retain (minimum 1 = live)")
+
     args = ap.parse_args(argv)
     try:
         if args.cmd == "export":
@@ -839,6 +1169,10 @@ def main(argv=None):
                     "kv_kinds": sorted(ps.kv_metadata().keys()),
                 }
             print(json.dumps(info, indent=2, sort_keys=True))
+            return 0
+        if args.cmd == "prune":
+            res = prune_generations(args.out, keep_generations=args.keep)
+            print(json.dumps(res, indent=2, sort_keys=True))
             return 0
     except k.Refusal as e:
         print("REFUSED: %s" % e, file=sys.stderr)

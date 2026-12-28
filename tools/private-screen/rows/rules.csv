@@ -1,0 +1,6 @@
+id,rule,why
+PS1,"Private terms live only in the file DERPY_PRIVATE_SCREEN names (columns id,pattern,reason), never in the repository, its tests, its commit messages or its pull requests","A deny list in a public repository would publish the very terms it guards"
+PS2,"Every git-tracked text file and every branch name is scanned; a hit fails the run","Generated views, bundles and pages are files too, so a term that slips into rows is caught wherever it lands"
+PS3,"A hit is reported as path, line and screen id only, never the matched text","CI logs are public"
+PS4,"With no private screen file the scan says so and passes; CI reads it from the repository secret DERPY_PRIVATE_SCREEN_CSV","Forks and fresh clones can't see the secret, and must still build"
+PS5,"Paths in skip.csv are not scanned; each skip row says why","Vendored third-party text can use a common word in another sense"

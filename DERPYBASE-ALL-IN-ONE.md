@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-28T00:23Z from commit `9afa795d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-28T00:52Z from commit `84fd06c6` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -36,15 +36,15 @@ ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 66726cb3504fdd79d2202b28f949a6eb475a8b741eb51b0d51ed250ea6942e38  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
-651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
+5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
-4a8ace21279e2c0a92585f56fdab2d99aa8aa8a71928d2e307a90b551d23dc86  docs/03-how-we-work.md
+14324420ff83b9d87866a6fb671895e03375e5d88f82a99351eb6c3d7115e357  docs/03-how-we-work.md
 e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-the-odd-parts-are-there.md
 9c2b4caeccbf50f46264f924d70a67c62a2037c45f6c76fba8aadd063fb80b26  team/decision-trail/validation-request-stage-a.md
-878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
+00201e9b045362d5fb6599ee1a76ed5967775ebe68c76efd7223aed4bdf52c06  docs/08-who-is-team-derpy.md
 e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
-c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
+64a74e7d4dc3b8be9c6c848fbfae26026455238bb98580a5b10f34bf5add79de  team/ROSTER.md
 1c1b9c44ee14da484dd3260fef760f9a1d6678fecd73ff868883aabd1bf19f8b  team/field-notes/README.md
 89fdc4de071a8bab16a1947eb4b5ae7fc62e531f202a9635734217d311260b79  team/field-notes/claude-derpy-claude.md
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
@@ -55,7 +55,7 @@ afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-not
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
-ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-meanings.md
+aaff0a18056b9eac79c7fa9aa053a930d40d0e93adda309b9194fe4708f10752  starters/two-meanings.md
 25dcf2850bf1a987113da0dd716b502ac49d0c51a5366d152f0db20797dfee3c  starters/cool-critters.md
 1ba6d2235b38ed5cc45904ea884cb75d3ceef9ee0268c0e93b2b4e7c79f6127a  starters/deck-workbench.md
 421ba1916107c2189ee5b356e58745be664eb9cccb18b2651fe420c06886975e  starters/campaign-wiki.md
@@ -65,7 +65,7 @@ ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-m
 4e15753f97f57365d5e076ee6ea25edd472ae1f5acc38626220c996d48eae4eb  starters/side-door.md
 5997cf4bd96df6bdea90f365b26ecb733adf56bc0e98f2d0905220079d859d02  starters/metadata-wiki.md
 a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind-review.md
-addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
+46bc5088bfe508f49b75167f148e7d5cd0777294b6c8f2b56294ba6944c554a5  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
 ac8583458d54d25d75af45703425b7674d28ee06d24cf1ceba12380189bc9607  docs/01-the-tour.md
@@ -75,12 +75,12 @@ ba86f7a7db2d5115852ed60895e05a829b46cabb347000ec641c014ffd1a6bb4  docs/04-readin
 61338988df6cd429728836628bb8f7e9f46a9ce3fc3c44d364ebbb26df8edfff  data/stage-a/README.md
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  team/cast/README.md
 4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681  scenario/freeze-decisions-stage-a.md
-8aaa0dc448590e0e6f0a72aa539f5af2fb54e0a8551bdc0fafbe5b6d5d33ba24  team/decision-trail/README.md
+7505cc7f4d0e4a5cf04749ec22695bccf058aa70ed2193107a90afe0150fbb32  team/decision-trail/README.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
 92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 b64c44eaeb7625bee3bc2331f6675c1ad4614ce52521c9dfd084e494782e5684  docs/notebooklm/README.md
 863a51d9a98836b4333ca792be72137cf6fbbcfd845ddf0a282ddfc5432f44ed  docs/notebooklm/prompts.md
-88a88103377e9fcbf091764e98cfdd4562f6783a2daf5fa0df7281a9fd12a517  spec/DERPYbase-spec-draft-0.1-merge-5.md
+2138c74a15c8e5be9b2a16ffb8bd6babbfc64edddaf848e329044e95ab69289f  spec/DERPYbase-spec-draft-0.1-merge-5.md
 ```
 
 ---

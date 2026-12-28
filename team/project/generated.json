@@ -692,7 +692,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "74897ad291fad64ff38e7e5458597352432363e5cc59b9f8b16fc6cabe23d682"
+   "sha256": "db216e01e3e738439883f85799f296876310a01cf9023586ba34cfd73fe20b39"
   }
  }
 }

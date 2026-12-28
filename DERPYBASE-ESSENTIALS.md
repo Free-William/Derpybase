@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-28T00:23Z from commit `9afa795d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-28T00:52Z from commit `84fd06c6` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -33,12 +33,12 @@ ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 66726cb3504fdd79d2202b28f949a6eb475a8b741eb51b0d51ed250ea6942e38  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
-651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
+5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
-4a8ace21279e2c0a92585f56fdab2d99aa8aa8a71928d2e307a90b551d23dc86  docs/03-how-we-work.md
+14324420ff83b9d87866a6fb671895e03375e5d88f82a99351eb6c3d7115e357  docs/03-how-we-work.md
 e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-the-odd-parts-are-there.md
-878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
+00201e9b045362d5fb6599ee1a76ed5967775ebe68c76efd7223aed4bdf52c06  docs/08-who-is-team-derpy.md
 1c1b9c44ee14da484dd3260fef760f9a1d6678fecd73ff868883aabd1bf19f8b  team/field-notes/README.md
 89fdc4de071a8bab16a1947eb4b5ae7fc62e531f202a9635734217d311260b79  team/field-notes/claude-derpy-claude.md
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
@@ -47,7 +47,7 @@ afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-not
 7b377d1b20ad93ee23579aebbea03a5b171d939858c993ae1abb56329fbe11e4  kernel/README.md
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
-ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-meanings.md
+aaff0a18056b9eac79c7fa9aa053a930d40d0e93adda309b9194fe4708f10752  starters/two-meanings.md
 25dcf2850bf1a987113da0dd716b502ac49d0c51a5366d152f0db20797dfee3c  starters/cool-critters.md
 1ba6d2235b38ed5cc45904ea884cb75d3ceef9ee0268c0e93b2b4e7c79f6127a  starters/deck-workbench.md
 421ba1916107c2189ee5b356e58745be664eb9cccb18b2651fe420c06886975e  starters/campaign-wiki.md
@@ -57,7 +57,7 @@ ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-m
 4e15753f97f57365d5e076ee6ea25edd472ae1f5acc38626220c996d48eae4eb  starters/side-door.md
 5997cf4bd96df6bdea90f365b26ecb733adf56bc0e98f2d0905220079d859d02  starters/metadata-wiki.md
 a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind-review.md
-addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
+46bc5088bfe508f49b75167f148e7d5cd0777294b6c8f2b56294ba6944c554a5  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md

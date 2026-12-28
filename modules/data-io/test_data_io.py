@@ -922,14 +922,17 @@ class BringIn(Base):
     def test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step(self):
         import semantic_layer as sl
         src = self.csv_source()
-        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.fill_date", {})])
         sl.install(ioc.open_store(self.store_path), "2026-12-01T00:00:00Z")
         got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z",
                                field="measure", aggregation="sum", grain="one fill", period_anchor="fill_date",
                                additivity="additive", sensitivity="internal")
         self.assertEqual(got[-1]["field"], "days_supply")
         self.assertEqual(got[-1]["held"], 0)
-        f = sl.field(ioc.open_store(self.store_path), "days_supply")
+        c = ioc.open_store(self.store_path)
+        f = sl.field(c, "days_supply")
+        plan = sl.plan(c, {"measures": ["days_supply"], "dimensions": [], "audience": "internal"}, record=False)
+        self.assertIn(("Q2 admit", "pass"), [(r["joint"], r["result"]) for r in plan["steps"]])
         self.assertEqual((f["sensitivity"], f["grain"], f["period_anchor"], f["additivity"]),
                          ("internal", "one fill", "fill_date", "additive"))
         self.assertEqual((f["role"], f["entity_kind"], f["source_attr"], f["aggregation"]), ("measure", "fills", "days_supply", "sum"))

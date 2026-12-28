@@ -106,7 +106,7 @@ def main():
     # Force a new runner even at zero rows, independently of seed timings.
     def candidate(fn):
         ch = make(tmp, {"interpret": spec, "c": fn})
-        ch.rungs = [dict(g, **{"build ms": "0", "call ms": "0"})
+        ch.rungs = [dict(g, **{"build ms": "0", "call ms": "0"}) if g["rung"] == "c" else g
                     for g in ch.rungs if g["rung"] in ("interpret", "c")]
         return ch
 

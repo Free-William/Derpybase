@@ -316,6 +316,9 @@ def day_of_month(month, n):
 def share_out(amount, groups):
     if isinstance(amount, Held) or isinstance(groups, Held):
         return amount if isinstance(amount, Held) else groups
+    bad = _number_text_hold(amount)
+    if bad is not None:
+        return bad
     keys = group_keys(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
@@ -326,12 +329,43 @@ def share_out(amount, groups):
     return _pile_map((k, sign * (v + (i < left))) for i, (k, v) in enumerate(zip(keys, got)))
 
 
+def first_group(groups, amount):
+    if isinstance(groups, Held) or isinstance(amount, Held):
+        return groups if isinstance(groups, Held) else amount
+    bad = _number_text_hold(amount)
+    if bad is not None:
+        return bad
+    return {group_keys(groups)[0]: amount} if groups else {}
+
+
+def last_group(groups, amount):
+    if isinstance(groups, Held) or isinstance(amount, Held):
+        return groups if isinstance(groups, Held) else amount
+    bad = _number_text_hold(amount)
+    if bad is not None:
+        return bad
+    return {group_keys(groups)[-1]: amount} if groups else {}
+
+
+def wait_for(what, days):
+    if isinstance(what, Held) or isinstance(days, Held):
+        return what if isinstance(what, Held) else days
+    bad = _number_text_hold(days)
+    if bad is not None:
+        return bad
+    return {"act": "wait for", "what": what, "within": days}
+
+
 def divided_by(a, b):
     """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
     if isinstance(a, Held) or isinstance(b, Held):
         return a if isinstance(a, Held) else b
     if a is None or b is None:  # B35 null cents (Codex on BEAST): a missing side holds, as plus and minus do
         return Held("nothing on one side of divided by", "missing")
+    for v in (a, b):
+        bad = _number_text_hold(v)
+        if bad is not None:
+            return bad
     return Held("divided by zero") if b == 0 else a / b
 
 
@@ -395,8 +429,19 @@ def _day(d, what):
 
 
 
+def _number_text_hold(x):
+    """B35 number-words-on-text: hold text, bytes, dates, or collections passed to a number input."""
+    if isinstance(x, (str, bytes, bytearray, dt.date, dt.datetime, list, tuple, dict, set, frozenset)):
+        shown = "0x" + x.hex().upper() if isinstance(x, (bytes, bytearray)) else x
+        return Held("not a number: %s" % (shown,), "cannot judge")
+    return None
+
+
 def days_after(d, n):
     """The day n days after d (gap speedrun G2, 2026-12-19); past the last day there is, it holds."""
+    bad = _number_text_hold(n)
+    if bad is not None:
+        return bad
     if type(n) is not int:
         return Held("days after needs a whole number of days", "cannot judge")
     try:
@@ -431,6 +476,9 @@ def _count(n, word):
         return n
     if n is None:
         return Held("no count for %s" % word, "missing")
+    bad = _number_text_hold(n)
+    if bad is not None:
+        return bad
     try:
         return int(n)
     except (TypeError, ValueError, OverflowError):
@@ -545,12 +593,24 @@ def up_to_n_tries(f, x, n):
 
 def _held3(f, what):
     """A three-sided word that holds on a missing or held side, as _held2 does."""
+    all_num = what in ("is within", "is between")
+    last_num = what == "days after within"
+
     def g(a, b, c):
         for v in (a, b, c):
             if isinstance(v, Held):
                 return v
             if v is None:
                 return Held("nothing on one side of %s" % what, "missing")
+        if all_num:
+            for v in (a, b, c):
+                bad = _number_text_hold(v)
+                if bad is not None:
+                    return bad
+        elif last_num:
+            bad = _number_text_hold(c)
+            if bad is not None:
+                return bad
         return f(a, b, c)
     return g
 
@@ -568,6 +628,9 @@ def came_in_time(wait, days):
     holds, never guesses. The host says how many days it took."""
     if isinstance(days, Held) or days is None:
         return days if isinstance(days, Held) else Held("no time given for %s" % wait.get("what"), "missing")
+    bad = _number_text_hold(days)
+    if bad is not None:
+        return bad
     if days <= wait.get("within", 0):
         return wait.get("what")
     return Held("%s did not come within %s days" % (wait.get("what"), wait.get("within")), "missing")
@@ -575,6 +638,9 @@ def came_in_time(wait, days):
 
 def rounded_dir(x, places, way):
     """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
+    bad = _number_text_hold(x)
+    if bad is not None:
+        return bad
     places = _count(places, "rounded to places" if way == "nearest" else "rounded %s to places" % way)
     if isinstance(places, Held):
         return places
@@ -597,6 +663,10 @@ def rounded_dir(x, places, way):
 
 def multiple(x, n, way):
     """x rounded up or down to a whole number of n (R26: trays of 12); a step of 0 or less can't be judged."""
+    for v in (x, n):
+        bad = _number_text_hold(v)
+        if bad is not None:
+            return bad
     try:
         if any(isinstance(v, (float, decimal.Decimal)) and not decimal.Decimal(str(v)).is_finite()
                for v in (x, n)):
@@ -850,13 +920,39 @@ def pair_up(xs, ok, limit=20000):
 
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
-    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18).
+
+    B35 number-words-on-text (rule 0): arithmetic on text, bytes, dates, or collections holds as
+    "not a number: <value>" instead of raising or joining ("1" plus "2" is not "12"); plus still joins two lists.
+    The order words hold text against a number the same way; text against text still orders. rows/targets.csv's
+    'sql reason' rows say the same for SQL."""
+    arithmetic = what in ("plus", "minus", "times", "distance between")
+    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of")
+    texts = (str, bytes, bytearray)
+
     def g(r, a, b):
         for x in (a, b):
             if isinstance(x, Held):
                 return x
             if x is None:
                 return Held("nothing on one side of %s" % what, "missing")
+        if arithmetic or ordering:
+            piles = what == "plus" and isinstance(a, (list, tuple)) and type(a) is type(b)
+            if arithmetic:
+                if not piles:
+                    for x in (a, b):
+                        bad = _number_text_hold(x)
+                        if bad is not None:
+                            return bad
+            else:
+                odd = [x for x in (a, b) if isinstance(x, texts + (list, tuple, dict, set, frozenset))]
+                if odd and not (isinstance(a, texts) and type(a) is type(b)):
+                    return _number_text_hold(odd[0])
+            try:
+                return f(a, b)
+            except TypeError:  # any other pair Python can't add or order (a date against a count): never raise
+                bad = [x for x in (a, b) if isinstance(x, bool) or not isinstance(x, (int, float, complex, decimal.Decimal, fractions.Fraction))]
+                return Held("not a number: %s" % ((bad or [a])[0],), "cannot judge")
         return f(a, b)
     return g
 
@@ -1330,6 +1426,10 @@ def not_in(xs, ys):
 
 
 def out_of(a, b):
+    for v in (a, b):
+        bad = _number_text_hold(v)
+        if bad is not None:
+            return bad
     if isinstance(a, bool) or isinstance(b, bool):
         return Held("out of needs numbers, not flags", "cannot judge")
     if b == 0:
@@ -1395,7 +1495,7 @@ OPS = {
     "ask": lambda r, who, what: {"act": "ask", "who": who, "what": what},
     "tell": lambda r, who, what: {"act": "tell", "who": who, "what": what},
     "remind": lambda r, who, what, when: {"act": "remind", "who": who, "what": what, "when": when},
-    "wait_for": lambda r, what, days: {"act": "wait for", "what": what, "within": days},
+    "wait_for": lambda r, what, days: wait_for(what, days),
     "then": lambda r, a, b: then_(a, b),
     "by": lambda r, act, t: dict(act, by=t),
     "because": lambda r, act, why: dict(act, why=why),
@@ -1471,8 +1571,8 @@ OPS = {
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),
-    "first_group": lambda r, g, a: {group_keys(g)[0]: a} if g else {},
-    "last_group": lambda r, g, a: {group_keys(g)[-1]: a} if g else {},
+    "first_group": lambda r, g, a: first_group(g, a),
+    "last_group": lambda r, g, a: last_group(g, a),
 }
 LAZY = {"either", "held_when"}   # only the branch chosen is worked out
 

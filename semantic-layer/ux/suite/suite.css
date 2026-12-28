@@ -494,3 +494,45 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 .chip .nmedit{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--acc);border-radius:var(--r);width:100%;padding:1px 4px;box-sizing:border-box}
 .shelf.filters .sname::before{content:'⏷ '}
 /* objects-spec: the objects view (objview.js) */
+/* network view: lines fade except the hovered node's own (fade the lines), names stay readable over lines */
+.netlink{transition:stroke-opacity .18s ease,stroke-width .18s ease}
+.netfocus .netlink{stroke-opacity:.06}
+.netfocus .netlink.on{stroke-opacity:.95;stroke-width:2.4}
+.plot:hover .mk.netlink:not(:hover){opacity:1}
+.netl{font-size:11px;paint-order:stroke;stroke:var(--bg,#fff);stroke-width:3px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.netlink{transition:none}}
+/* key flags (keysets.js): one card per flag, a bar for its share of the keys, lit when on */
+.keysets{margin:6px 0 12px;padding:8px;border:1px solid var(--line,#d9dbe3);border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,var(--acc,#2f5bd3) 8%)}
+.kshead{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px}.kshead .kst{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.kshead small{opacity:.7;font-size:11px}
+.kscard{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;margin:3px 0;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:var(--panel,#fff);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.kscard:hover{border-color:var(--acc,#2f5bd3);transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.kscard:active{transform:translateY(0) scale(.99)}
+.kscard.on{border-color:var(--acc,#2f5bd3);box-shadow:inset 3px 0 0 var(--acc,#2f5bd3)}
+.kscard.off{opacity:.45;cursor:not-allowed}
+.kscard.mine .kstop b{font-style:italic}
+.kstop{grid-column:1/3;display:flex;gap:6px;align-items:baseline;font-size:12.5px}.ksdot{color:var(--acc,#2f5bd3)}
+.ksbar{grid-column:1;align-self:center;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.ksbar i{display:block;height:100%;background:var(--acc,#2f5bd3);transition:width .4s ease}
+.ksn{grid-column:2;font-size:11px;opacity:.75}.ksfrom{grid-column:1/3;font-size:10.5px;opacity:.6}
+.ksmake{margin-top:4px;width:100%;padding:5px;border:1px dashed var(--acc,#2f5bd3);border-radius:8px;background:none;color:var(--acc,#2f5bd3);font:inherit;font-size:12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.kscard,.ksbar i{transition:none}.kscard:hover{transform:none}}
+/* source colour on top of every object (rows/origins.csv), hatched when its values are synthetic; grain tab on the bottom */
+.chip .srcband,.ftip .srcband{position:absolute;left:6px;right:6px;top:0;height:3px;border-radius:0 0 3px 3px;pointer-events:none;background:var(--line)}
+.srcband.synth{-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,rgba(0,0,0,.35) 5px 7px);mask:repeating-linear-gradient(90deg,#000 0 5px,rgba(0,0,0,.35) 5px 7px)}
+.chip .nub.grain{left:auto;right:14px}
+.chip .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip .unit{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the rich tooltip takes over from the old dark hover note */
+#panel .chip:hover .about,#panel .chip:focus .about{display:none}
+.ftip{position:fixed;z-index:99;width:250px;padding:12px 12px 10px;border-radius:12px;background:var(--panel,#fff);color:var(--ink,#1b1e28);border:1px solid var(--line,#d9dbe3);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:12px;line-height:1.35;animation:ftin .16s ease-out}
+.ftip .srcband{left:10px;right:10px;height:4px}
+@keyframes ftin{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.fth{display:flex;gap:6px;align-items:baseline}.fth b{font-size:13.5px}.ftu,.ftk{font-size:10.5px;opacity:.65}.ftk{margin-left:auto;text-transform:uppercase;letter-spacing:.06em}
+.fta{margin:4px 0 6px;opacity:.85}
+.ftip svg.big{display:block;width:100%;margin:2px 0}.ftip svg.big rect{fill:var(--acc,#2f5bd3);opacity:.75}.ftip svg.big .ln{stroke:var(--acc,#2f5bd3);stroke-width:1.6;fill:none}
+.ftg{display:block;opacity:.7;margin-bottom:6px}
+.fts,.ftgr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}.ftl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;width:44px}
+.ftchip{padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--oc) 16%,transparent);border:1px solid var(--oc);font-size:11px}
+.ftsyn{padding:1px 7px;border-radius:99px;border:1px dashed #8a3ffc;color:#8a3ffc;font-size:11px}
+.ftfrom{margin-top:4px;font-family:ui-monospace,monospace;font-size:10.5px;opacity:.7;overflow-wrap:anywhere}
+.ftgr .nub{position:static;overflow:visible}
+@media (prefers-reduced-motion:reduce){.ftip{animation:none}}
+#sub .synlink{color:var(--acc);text-decoration:underline dotted}

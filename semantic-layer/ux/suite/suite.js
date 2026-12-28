@@ -156,11 +156,14 @@
     slotsOf(viz).forEach(function (s) {
       if (enc[s.slot]) return;
       var cand = fs.filter(function (f) { return s.kinds.indexOf(f.kind) >= 0 && !used[f.field]; }).sort(function (a, b) { return s.kinds.indexOf(a.kind) - s.kinds.indexOf(b.kind); });
+      if (s.slot === 'color' && s.opt && D[ds]) { var cm = +rule('colour_auto_max') || 12; cand = cand.filter(function (f) { return distinctN(ds, f.field) <= cm; }); }   /* an optional colour fills itself only with a field a legend can name (rules.csv colour_auto_max) */
       if (s.many) { if (cand.length) { enc[s.slot] = cand.map(function (f) { return f.field; }).join(','); cand.forEach(function (f) { used[f.field] = 1; }); } else ok = false; return; }
       if (cand.length) { enc[s.slot] = cand[0].field; used[cand[0].field] = 1; } else if (!s.opt) ok = false;
     });
     return ok ? enc : null;
   }
+  var dn = {};
+  function distinctN(ds, f) { var k = ds + '\u0001' + f; if (dn[k] == null) { var o = {}, n = 0; (D[ds] || []).forEach(function (r) { var v = r[f]; if (!o[v]) { o[v] = 1; n++; } }); dn[k] = n; } return dn[k]; }
   function fits(ds) {
     var best = (byId('datasets', ds).best_for || '').split('|');
     return R.viz.filter(function (v) { return fit(ds, v.id); })
@@ -291,7 +294,7 @@
         if (!rs.length) return;
         var v = c.calc ? tot[i].v : agg(rs, [dim], m, fn)[0].v, grouped = col && fn === 'mean', gw = bw * .76 / cats.length;
         var y0 = y(grouped ? 0 : base), y1 = y(grouped ? v : base + v); if (!grouped) base += v;
-        mark(el('rect', { x: c.L + bw * i + bw * .12 + (grouped ? gw * j : 0), width: grouped ? gw - 1 : bw * .76, y: Math.min(y0, y1), height: Math.abs(y0 - y1), fill: c.cat[j % c.cat.length], class: 'grow' }, g), c,
+        mark(el('rect', { x: c.L + bw * i + bw * .12 + (grouped ? gw * j : 0), width: grouped ? Math.max(.5, gw - 1) : bw * .76, y: Math.min(y0, y1), height: Math.abs(y0 - y1), fill: c.cat[j % c.cat.length], class: 'grow' }, g), c,
           { say: k + (ct !== null ? ', ' + ct : '') + ': ' + c.fy(v), filt: [dim, k], rows: rs, v: v, m: m, cat: ct === null ? undefined : ct });
       });
     });
@@ -480,6 +483,83 @@
     });
     cl.forEach(function (ts) { var lh = c.big ? 21 : 14, k = Math.max(1, Math.floor((c.H - c.T - c.B) / lh)); ts.slice(k).forEach(function (t) { t.remove(); }); ts = ts.slice(0, k); if (ts.length > 1) spreadY(ts, lh, c.T, c.H - c.B); });   /* more nodes than lines: the biggest are named */   /* r6: small nodes sit closer than a line of text: their names are spread apart, one column at a time */
   };
+  /* Network: one node per value at either end, one line per pair. Nodes size by the measure (or how many links they
+     have), colour by the colour field's first value at that node. The layout is a seeded force pass, kept per
+     dataset + ends + rows so a hover never moves anything. Ten thousand pairs is the cap (rules: the busiest kept). */
+  var netCache = {};
+  function netLayout(key, nodes, links, W, H, iters) {
+    if (netCache[key]) return netCache[key];
+    var n = nodes.length, px = new Float64Array(n), py = new Float64Array(n), vx = new Float64Array(n), vy = new Float64Array(n);
+    for (var i = 0; i < n; i++) { var a = i * 2.399963, r = Math.sqrt((i + .5) / n); px[i] = W / 2 + Math.cos(a) * r * W * .45; py[i] = H / 2 + Math.sin(a) * r * H * .45; }   /* golden-angle start: the same picture every time */
+    var area = W * H, k = Math.sqrt(area / Math.max(1, n)) * .9, cell = k * 2;
+    for (var it = 0; it < iters; it++) {
+      var temp = (1 - it / iters) * k * 1.2, grid = {};
+      for (i = 0; i < n; i++) { vx[i] = 0; vy[i] = 0; var gk = Math.floor(px[i] / cell) + ',' + Math.floor(py[i] / cell); (grid[gk] = grid[gk] || []).push(i); }
+      for (i = 0; i < n; i++) {   /* push apart only within the neighbouring cells: near-linear at a few thousand nodes */
+        var gx = Math.floor(px[i] / cell), gy = Math.floor(py[i] / cell);
+        for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) {
+          var cl = grid[(gx + dx) + ',' + (gy + dy)]; if (!cl) continue;
+          for (var q = 0; q < cl.length; q++) { var j = cl[q]; if (j === i) continue; var ddx = px[i] - px[j], ddy = py[i] - py[j], d2 = ddx * ddx + ddy * ddy + .01; if (d2 > cell * cell) continue; var f = k * k / d2; vx[i] += ddx * f; vy[i] += ddy * f; }
+        }
+        vx[i] += (W / 2 - px[i]) * .02 * k / 10; vy[i] += (H / 2 - py[i]) * .02 * k / 10;   /* a light pull to the middle keeps islands on the page */
+      }
+      links.forEach(function (l) { var a = l.a, b = l.b, ddx = px[a] - px[b], ddy = py[a] - py[b], d = Math.sqrt(ddx * ddx + ddy * ddy) + .01, f = d * d / k / d; vx[a] -= ddx * f; vy[a] -= ddy * f; vx[b] += ddx * f; vy[b] += ddy * f; });
+      for (i = 0; i < n; i++) { var dl = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]) + 1e-9, st = Math.min(dl, temp); px[i] += vx[i] / dl * st; py[i] += vy[i] / dl * st; }
+    }
+    var mm = [minmax(px), minmax(py)], out = [];
+    for (i = 0; i < n; i++) out.push([(px[i] - mm[0][0]) / ((mm[0][1] - mm[0][0]) || 1), (py[i] - mm[1][0]) / ((mm[1][1] - mm[1][0]) || 1)]);
+    return (netCache[key] = out);
+  }
+  draw.network = function (g, c) {
+    var e = c.enc, m = e.size, fn = m ? addUp(c.fx(m).agg) : null, col = e.color;
+    var pairs = agg(c.rows, [e.from, e.to], m || e.from, m ? fn : 'count').filter(function (l) { return l.key[0] !== '' && l.key[1] !== '' && l.key[0] != null && l.key[1] != null; });
+    if (!pairs.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No pairs to link'); return; }
+    var seen = {}, links = [], idx = {}, names = [], deg = [], wt = [], colOf = {};
+    function node(nm) { if (!(nm in idx)) { idx[nm] = names.length; names.push(nm); deg.push(0); wt.push(0); } return idx[nm]; }
+    pairs.forEach(function (p) {
+      var a = node(p.key[0]), b = node(p.key[1]), k2 = a < b ? a + '|' + b : b + '|' + a;
+      deg[a]++; wt[a] += m ? p.v : 1;
+      if (seen[k2]) { seen[k2].both = true; return; }   /* a pair listed both ways (borders, relatives) is one line */
+      seen[k2] = { a: a, b: b, v: m ? p.v : p.rows.length, rows: p.rows, key: p.key, cv: col ? p.rows[0][col] : undefined }; links.push(seen[k2]);
+      if (col) p.rows.forEach(function (r) { var v = r[col], nm = p.key[0]; colOf[nm] = !(nm in colOf) || colOf[nm] === v ? v : null; });   /* a node takes the colour only if all its own rows agree */
+    });
+    if (col) links.forEach(function (l) { var nm = names[l.b]; if (!(nm in colOf)) colOf[nm] = l.cv; else if (colOf[nm] !== l.cv && deg[l.b] === 0) colOf[nm] = null; });
+    names.forEach(function (nm, i) { if (!deg[i]) wt[i] = links.filter(function (l) { return l.a === i || l.b === i; }).reduce(function (s, l) { return s + (m ? l.v : 1); }, 0); });
+    var cats = col ? uniq(links.map(function (l) { return l.cv; }).concat(Object.keys(colOf).map(function (k) { return colOf[k]; })).filter(function (v) { return v != null && v !== ''; })) : [];
+    c.catList = col && cats.length > 1 ? cats : null;
+    var key = [c.ds, e.from, e.to, names.length, links.length, names[0], names[names.length - 1]].join('~');
+    var L0 = c.mini ? 4 : c.L * .4 + 10, T0 = c.mini ? 4 : c.T + 8, W = c.W - L0 - (c.mini ? 4 : c.Rm + 10), H = c.H - T0 - (c.mini ? 4 : c.B * .5 + 8);
+    var pos = netLayout(key, names, links, 1000, 1000 * H / Math.max(1, W), c.mini ? 80 : 260);
+    var X = function (i) { return L0 + pos[i][0] * W; }, Y = function (i) { return T0 + pos[i][1] * H; };
+    var wmax = Math.max(1e-9, minmax(wt)[1]), rmax = c.mini ? 3 : Math.max(5, Math.min(18, 900 / Math.sqrt(names.length + 1) / 4));
+    var rad = function (i) { return (c.mini ? .8 : 2.2) + Math.sqrt(Math.max(0, wt[i]) / wmax) * rmax; };   /* a measure below zero (a gap either way) draws the smallest dot */
+    var ink = function (v) { return v == null || v === '' ? '#8a8fa3' : c.cat[cats.indexOf(v) % c.cat.length]; };
+    var ccol = function (i) { return col ? ink(colOf[names[i]]) : c.cat[0]; };
+    var lg = el('g', { class: 'netlinks' }, g);
+    links.forEach(function (l) {
+      var x0 = X(l.a), y0 = Y(l.a), x1 = X(l.b), y1 = Y(l.b), mx = (x0 + x1) / 2 + (y1 - y0) * .12, my = (y0 + y1) / 2 - (x1 - x0) * .12;
+      mark(el('path', { d: 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + 'Q' + mx.toFixed(1) + ',' + my.toFixed(1) + ' ' + x1.toFixed(1) + ',' + y1.toFixed(1), fill: 'none', stroke: col ? ink(l.cv) : c.cat[0], 'stroke-opacity': c.mini ? .35 : .4, 'stroke-width': c.mini ? .6 : 1.2, class: 'netlink' }, lg), c,
+        { say: names[l.a] + (l.both ? ' ↔ ' : ' → ') + names[l.b] + (m ? ': ' + c.fy(l.v) : ''), filt: [e.from, names[l.a]], rows: l.rows, v: l.v, m: m || e.from });
+    });
+    var order = names.map(function (_, i) { return i; }).sort(function (a, b) { return wt[a] - wt[b]; });   /* big nodes on top */
+    order.forEach(function (i) {
+      var linked = links.filter(function (l) { return l.a === i || l.b === i; }).length;
+      var nd = mark(el('circle', { cx: X(i).toFixed(1), cy: Y(i).toFixed(1), r: rad(i).toFixed(1), fill: ccol(i), stroke: 'var(--bg, #fff)', 'stroke-width': c.mini ? .4 : 1.2, class: 'pop netnode' }, g), c,
+        { say: names[i] + ': ' + linked + ' link' + (linked === 1 ? '' : 's') + (m ? ', ' + c.fy(wt[i]) : '') + (col && colOf[names[i]] != null ? ' (' + colOf[names[i]] + ')' : ''),
+          filt: [e.from, names[i]], rows: c.rows.filter(function (r) { return r[e.from] === names[i] || r[e.to] === names[i]; }), v: wt[i], m: m || e.from, cat: col && colOf[names[i]] != null ? colOf[names[i]] : undefined });
+      nd.__net = { i: i, name: names[i] };
+    });
+    if (!c.mini) {   /* the busiest names are written; the rest say themselves on hover */
+      var room = Math.max(6, Math.floor(c.W * c.H / 26000)), named = order.slice().reverse().slice(0, room), lab = el('g', { class: 'netlabels' }, g);
+      named.forEach(function (i) { el('text', { x: (X(i) + rad(i) + 3).toFixed(1), y: (Y(i) + 4).toFixed(1), class: 'endl netl' }, lab, String(names[i]).length > 26 ? String(names[i]).slice(0, 25) + '…' : names[i]); });
+      g.addEventListener('pointerover', function (ev) {   /* fade the lines: everything but the hovered node's own links dims (Will's mind-map idea) */
+        var t = ev.target; if (!t.__net) return; var me = t.__net.name;
+        g.classList.add('netfocus');
+        lg.querySelectorAll('.netlink').forEach(function (p) { var info = p.__info || {}; p.classList.toggle('on', !!info.say && (info.say.indexOf(me + ' ') === 0 || info.say.indexOf(' ' + me + (m ? ':' : '')) >= 0 || info.say.slice(-me.length) === me)); });
+      });
+      g.addEventListener('pointerout', function (ev) { if (ev.target.__net) g.classList.remove('netfocus'); });
+    }
+  };
   /* R7-01: each node keeps its rows; v (the area) is the leaves' totals added up, val is the measure's own total at the node's grain
      (an aggregate calculation or an average is worked out over the node's rows, never added up row by row) */
   function hier(c) {
@@ -618,7 +698,7 @@
     var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: opts.L != null ? opts.L : pd != null ? pd : mini ? 6 : 64, Rm: opts.Rm != null ? opts.Rm : pd != null ? pd : mini ? 6 : 28,   /* opts.L and opts.Rm: exports widen the margins until no label clips */ T: opts.T != null ? opts.T : pd != null ? pd : mini ? 6 : 56, B: opts.B != null ? opts.B : pd != null ? pd : mini ? 6 : 40, big: !!opts.big,   /* big: an export, drawn at 18 px text */
       sort: opts.sort, cat: (opts.view && opts.view.cat) || palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { var o = fieldOf(ds, f) || {}, a = opts.agg && opts.agg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? Object.assign({}, o, { agg: a }) : o; },   /* r3: opts.agg is this view's own aggregation per measure; the model's default (field.agg) is the fallback */
       ff: function (f) { var own = hooks.fmtOf && f && hooks.fmtOf(ds, f); return own ? function (v) { var q = typeof v === 'number' && window.SUITE_FMT ? window.SUITE_FMT(v) : null; return q != null ? q : own(v); } : fmt; } };   /* a table calculation or the person's chosen format (views.js) wins over the measure's own (semantic.js) */
-    c.fy = c.ff(clean.y); c.fxx = (hooks.fmtOf && clean.x && hooks.fmtOf(ds, clean.x)) || fmt0;   /* each measure's own number format (rows/field_meta.csv), else the person's format (views.js); x ticks stay plain */
+    c.fy = c.ff(clean.y); c.fxx = (hooks.fmtOf && clean.x && hooks.fmtOf(ds, clean.x)) || ((fieldOf(ds, clean.x) || {}).kind === 'time' ? String : fmt0);   /* a year is a name on the time line: 1960, never 1,960 */   /* each measure's own number format (rows/field_meta.csv), else the person's format (views.js); x ticks stay plain */
     if (opts.view) for (var vk in opts.view) if (vk !== 'cat') c[vk] = opts.view[vk];   /* views.js: calc, axis, xt (crosstab options) */
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }

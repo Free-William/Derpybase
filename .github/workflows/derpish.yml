@@ -81,6 +81,7 @@ jobs:
           modules/derpish/test_b35_receipts_report.py
           modules/derpish/test_b35_rental_cleaning.py
           modules/derpish/test_b35_room_buffers.py
+          modules/derpish/test_b35_room_exchange.py
           modules/derpish/test_b35_round_sql.py
           modules/derpish/test_b35_sql_approval_gate.py
           modules/derpish/test_b35_tabletop_dice.py

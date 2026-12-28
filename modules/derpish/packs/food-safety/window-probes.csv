@@ -70,7 +70,7 @@ adv_json5_comment,raw,"[0, /* comment */ 30, 7, 0, 30]",Held,Held,bad-row:malfor
 adv_unpaired_high_surrogate,raw,"[0, 30, ""\ud800"", 0, 30]",Held,Held,warmth 'text:"\ud800"' is not a number
 adv_unpaired_low_surrogate,raw,"[0, 30, ""\udfff"", 0, 30]",Held,Held,warmth 'text:"\udfff"' is not a number
 adv_unpaired_upper_surrogate,raw,"[0, 30, ""\uD800"", 0, 30]",Held,Held,warmth 'text:"\uD800"' is not a number
-adv_escaped_nul_text,raw,"[0, 30, ""a\u0000b"", 0, 30]",Held,Held,warmth text hex 746578743A610062 is not a number
+adv_escaped_nul_text,raw,"[0, 30, ""a\u0000b"", 0, 30]",Held,Held,"warmth 'text:""a\u0000b""' is not a number"
 adv_warmth_int_gt_i64,raw,"[0, 30, 9223372036854775809, 0, 30]",Held,Held,warmth 'overflow-integer:
 adv_warmth_neg_int_lt_i64,raw,"[0, 30, -9223372036854775809, 0, 30]",Held,Held,warmth 'overflow-integer:
 adv_minutes_int_gt_i64,raw,"[9223372036854775809, 9223372036854775810, 7, 9223372036854775809, 9223372036854775810]",Held,Held,start 'overflow-integer:

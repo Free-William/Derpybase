@@ -400,6 +400,48 @@ class TestB35WindowTopRuns(unittest.TestCase):
             self.assertIsNone(staged[0][0])
             self.assertIn(substr, staged[0][1])
 
+        # 5. Escaped NUL ("a\u0000b"), plain text ("a"), and literal backslash ("a\\u0000b")
+        # must all hold with pairwise-distinct, printable diagnostics on both older (3.40.1) and newer SQLite.
+        nul_reasons = set()
+        for payload, substr in (
+            (r'[0,30,"a\u0000b",0,30]', 'warmth \'text:"a\\u0000b"\' is not a number'),
+            ('[0,30,"a",0,30]', "warmth 'text:a' is not a number"),
+            (r'[0,30,"a\\u0000b",0,30]', 'warmth \'text:"a\\\\u0000b"\' is not a number'),
+        ):
+            staged = cp.run_sql_json_rows(
+                self.T, "window top three runs", FS_SCOPE, COLS, [payload], data="sandbox",
+            )
+            self.assertEqual(len(staged), 1)
+            self.assertIsNone(staged[0][0])
+            self.assertIn(substr, staged[0][1])
+            self.assertNotIn("\x00", staged[0][1])
+            nul_reasons.add(staged[0][1])
+        self.assertEqual(len(nul_reasons), 3, f"expected 3 distinct hold reasons, got {nul_reasons}")
+
+        # 6. Guard against SQLite 3.54.1 "VIEWs and/or subqueries nested too deep" on window top three runs
+        import re
+        con_depth = sqlite3.connect(":memory:")
+        self.addCleanup(con_depth.close)
+        con_depth.execute("CREATE TABLE source(payload)")
+        con_depth.execute(cp.json_staging_view_sql("source", "readings", COLS))
+        sql_staged = cp.checked_sql(
+            con_depth, "readings", self.T, "window top three runs", FS_SCOPE,
+            order_col="rowid", require_raw=False, data="sandbox",
+        )
+        matches = list(re.finditer(r'"derpish t(\d+)" AS MATERIALIZED \(', sql_staged))
+        self.assertTrue(matches)
+        deps, sels = {}, {}
+        for idx_m, m in enumerate(matches):
+            tid = int(m.group(1))
+            end = matches[idx_m + 1].start() if idx_m + 1 < len(matches) else sql_staged.rfind(") SELECT ")
+            body = sql_staged[m.end():end]
+            deps[tid] = [int(x) for x in re.findall(r'"derpish t(\d+)"', body)]
+            sels[tid] = body.count("SELECT")
+        wexp = {}
+        for tid in sorted(deps):
+            wexp[tid] = sels[tid] + sum(wexp.get(r, 1) for r in deps[tid])
+        self.assertLess(wexp[max(deps)], 950, f"SELECT-weighted CTE expansion {wexp[max(deps)]} too close to SQLite 3.54 cap")
+
     def test_256_shuffled_eight_part_patterns_and_extremes(self):
         loaded_top3 = cp.load_python(self.T, "window top three runs", FS_SCOPE)
         st_top3 = _exec_standalone(self.T, "window top three runs", FS_SCOPE)

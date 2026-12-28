@@ -23,8 +23,9 @@ BENCH_VERSION = "pinwheel-bench draft 0.1"
 
 # Freeze pins (scenario/FREEZE-stage-a.md). The packet refuses to build if either doesn't match.
 # The validators froze revision 1.2 at e706a9c0... (scenario/FREEZE-stage-a.md, commons 896/897). On 2026-12-25 a
-# privacy edit (PR 1166) moved the clock-change twins' local birth times (still 31 minutes apart, no rule changed)
-# and added a reader note; the pin follows that text, and the validators' hash stays on record here and there.
+# privacy edit (PR 1166) moved the clock-change twins' birth times in revision 0 (still 31 minutes apart, no rule
+# changed); revision 1.2 changed only its line pointing at revision 0. The pin follows that text, and the validators'
+# hash stays on record here and there.
 PIN_DECISIONS_VALIDATED = "e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655"
 PIN_DECISIONS = ("scenario/freeze-decisions-stage-a.md",
                  "4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681")

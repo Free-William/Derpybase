@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-28T19:05Z from commit `fde041a1` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-28T20:17Z from commit `529ae894` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,11 +26,11 @@
 ## Sources (path and SHA-256)
 
 ```
-77f99b08111f1c68782f193217a719989b7763abe657736efe316611647cbc23  AGENTS.md
-58e51e7849446384cdd9fbc7c8a9778afc1e4cd8efaa915fbaa7b4bf93e6afad  README.md
+cf3a604dbde816e0a5052fed8c9df9167420306ca9376e11cc8dcae3ea8c6a0a  AGENTS.md
+54e9e4afd2811e96f0322f42454abb3485b64cb0e1f7eaca39c497f0fef93b3b  README.md
 8659f061303404146f27af83b4fb3448eb4d130b8fa3368984f3b05348ba0956  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
-5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
+068c0174a18ea5863bec7db72ce750dea559bb2ef22b6f53baae3371dc61af3e  DERPYBASE-IN-BRIEF.md
 12c7c256903c492ce019a8d651c6c2d01f889284a682b606f1801350bd750fa9  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
@@ -60,7 +60,7 @@ a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind
 46bc5088bfe508f49b75167f148e7d5cd0777294b6c8f2b56294ba6944c554a5  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
-8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
+9b387a7d719d75d2da164dd353aa7896645f2ff2b233f4f868b9a849d3445d33  docs/05-glossary.md
 92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 ```
 
@@ -94,7 +94,7 @@ A Universal Data Curation System for people and AIs: a way of keeping informatio
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
+**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
 <!-- footprint:end -->
 
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
@@ -188,7 +188,7 @@ Curation-first turns that around. Facts, what they mean, the rules that use them
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**More than a tall table.** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. [Every part, how far each is built, and what it stands on](spec/footprint/README.md).
+**More than a tall table.** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer. [Every part, how far each is built, and what it stands on](spec/footprint/README.md).
 <!-- footprint:end -->
 
 **Five parts, one record.**
@@ -733,7 +733,11 @@ Each artifact belongs in one of three ways, and one part can hold all three: row
 
 Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used.
 
-That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way.
+That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace.
+
+It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer.
+
+Security works the way it does everywhere else: people sign in through your identity provider, and the host database or BI tool enforces who sees which rows and columns with its own policies, written out from our rights rows. Our own rights evaluator stays as the check those policies must agree with, and the extras (four-eyes changes, who-could-see audits, an AI acting for a person, people's requests) sit on top as options.
 
 It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
 
@@ -4018,7 +4022,7 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**DERPYBase (a DERPYBase).** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Each artifact belongs in one of three ways, and one part can hold all three: rows the DERPYBase owns; a generated artifact whose recipe, version and receipt it owns, never replaced while it is marked diverged until its edits come home and are decided; or a description of something that lives in someone else's system. The design is that any number can be walked back to the source cell it came from and any part rebuilt, retired or handed on without losing its history; the parts table says how far each part does that today. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way. See [the footprint](../spec/footprint/README.md) for every part.
+**DERPYBase (a DERPYBase).** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Each artifact belongs in one of three ways, and one part can hold all three: rows the DERPYBase owns; a generated artifact whose recipe, version and receipt it owns, never replaced while it is marked diverged until its edits come home and are decided; or a description of something that lives in someone else's system. The design is that any number can be walked back to the source cell it came from and any part rebuilt, retired or handed on without losing its history; the parts table says how far each part does that today. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace. It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer. See [the footprint](../spec/footprint/README.md) for every part.
 <!-- footprint:end -->
 
 <!-- complete-layer:terms:start -->

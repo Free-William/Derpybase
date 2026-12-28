@@ -76,6 +76,8 @@ modules/derpish/packs/booking/steps.csv,apply move,calendar/booking,answer,1,2,1
 modules/derpish/packs/booking/steps.csv,move reason,calendar/booking,answer,5,6,6,64,yes,,ok
 modules/derpish/packs/booking/steps.csv,safe move,calendar/booking,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/booking/steps.csv,rental summary,calendar/booking,peak,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair move reason,calendar/booking,answer,7,8,10,256,yes,,ok
+modules/derpish/packs/booking/steps.csv,safe pair move,calendar/booking,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/electronic-music/steps.csv,four on the floor,music/electronic,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/electronic-music/steps.csv,in bar,music/electronic,ready step,1,2,1,2,yes,,ok
 modules/derpish/packs/food-safety/steps.csv,safe to give,business/food pantry/food safety,answer,1,2,1,2,yes,,ok

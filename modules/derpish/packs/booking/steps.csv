@@ -315,8 +315,8 @@ rental summary,calendar/booking,10,b,with,"a|""short""|short"
 rental summary,calendar/booking,11,answer,with,"b|""over""|over"
 pair move entry,calendar/booking,1,first match,is,entry|first
 pair move entry,calendar/booking,2,second match,is,entry|second
-pair move entry,calendar/booking,3,other,either,second match|new second|entry
-pair move entry,calendar/booking,4,answer,either,first match|new first|other
+pair move entry,calendar/booking,3,other,apply move,second match|new second|entry
+pair move entry,calendar/booking,4,answer,apply move,first match|new first|other
 pair move reason,calendar/booking,1,one row,new row,"""first""|first"
 pair move reason,calendar/booking,2,two rows,with,"one row|""second""|second"
 pair move reason,calendar/booking,3,pair rows,values of,two rows

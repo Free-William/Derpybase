@@ -38,6 +38,32 @@ class Example(unittest.TestCase):
                 (compiler.load_python(lang, *key), d.Held),
                 (namespace["answer"], namespace["Held"])]
 
+    def test_input_errors(self):
+        free = [dict(start=0, end=3)]
+        bad = [dict(start=2, end=1)]
+        room = dict(name="X", diary=free)
+        a = dict(name="A", diary=free, rooms=[room])
+        b = dict(a, name="B", diary=[dict(start=1, end=3)])
+        invalid = "check duration and free intervals"
+        for run, held in self.engines():
+            for guest, workers, length, reason in [
+                (bad, [a], 1, invalid), (free, [], 0, invalid), (free, [a], 1.5, invalid),
+                (free, [b, dict(a, diary=bad)], 1, invalid),
+                (free, [a, dict(b, rooms=[dict(room, diary=bad)])], 1, invalid),
+                (free, [dict(a, rooms=[dict(room, name=" ")])], 1, "room name needs nonblank text"),
+                (free, [dict(diary=free, rooms=[room]), b], 1, "worker name needs nonblank text"),
+                (free, [dict(a, name=1), b], 1, "worker name needs nonblank text"),
+                (free, [dict(a, name=" "), b], 1, "worker name needs nonblank text"),
+            ]:
+                answer = run(guest=guest, workers=workers, length=length)
+                self.assertIsInstance(answer, held)
+                self.assertEqual(answer.note, reason)
+            for subject, workers in [("room", [b, dict(a, rooms=[room, room])]),
+                                     ("worker", [a, a])]:
+                self.assertEqual(run(guest=free, workers=workers, length=1),
+                                 dict(act="ask", who="requester",
+                                      what=f"Which {subject} do you mean? Please give each {subject} a unique name."))
+
     def test_full_visit(self):
         engines = self.engines()
         errors = []

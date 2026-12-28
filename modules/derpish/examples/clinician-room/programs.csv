@@ -1,3 +1,7 @@
 program,scope,takes,gives,says,about,source,approval,origin,approved_by
 staff offer,calendar/booking,worker,answer,staff offer of {1},Search only rooms this worker can use,B35,proposed,inferred,
 staff booking,calendar/booking,guest|workers|length,answer,staff booking for {1} with {2} for {3},Choose by start then worker then room,B35,proposed,inferred,
+named person,calendar/booking,item,answer,named person for {1},Require a nonblank name on a worker or room,B35,proposed,inferred,
+named rooms,calendar/booking,item,answer,named rooms for {1},Check each allowed room label,B35,proposed,inferred,
+distinct rooms,calendar/booking,item,answer,distinct rooms for {1},Check room identities within one worker,B35,proposed,inferred,
+valid diaries,calendar/booking,item,answer,valid diaries for {1},Check the worker and all allowed room intervals,B35,proposed,inferred,

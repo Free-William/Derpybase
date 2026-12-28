@@ -1,6 +1,6 @@
 # One clinician and room for the entire visit
 
-Run `python3 modules/derpish/test_b35_clinician_room.py`. The proposed **staff booking** example takes a guest diary, workers and a positive whole-minute length. A worker has a unique name, a diary and a list of allowed rooms with names and diaries. Supply validated synthetic diaries and consistent room data. Individual failed offers are discarded. The search makes no reservation.
+Run `python3 modules/derpish/test_b35_clinician_room.py`. The proposed **staff booking** example takes a guest diary, workers and a positive whole-minute length. A worker has a unique name, a diary and a list of allowed rooms with names and diaries. Supply validated synthetic diaries and consistent room data. Staff booking checks all diaries before accepting any offer. Invalid intervals or lengths and missing or blank names hold the request. Duplicate worker names or repeated room names within a worker prompt a question. Workers may share rooms. The room name and room diary valid helpers read the same fields on workers. The search makes no reservation.
 
 If A covers minute zero and B covers minute one, neither can cover a two-minute visit. Search each clinician's own rooms for the full duration. Choose the earliest start, breaking ties by clinician then room name.
 

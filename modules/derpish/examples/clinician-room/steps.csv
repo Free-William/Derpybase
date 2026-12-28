@@ -3,15 +3,60 @@ staff offer,calendar/booking,1,person,field,"worker|""name"""
 staff offer,calendar/booking,2,availability,field,"worker|""diary"""
 staff offer,calendar/booking,3,allowed,field,"worker|""rooms"""
 staff offer,calendar/booking,4,visit,book one room,guest|availability|allowed|length
-staff offer,calendar/booking,5,minute,field,"visit|""start"""
+staff offer,calendar/booking,5,minute,look up,"visit|""start"""
 staff offer,calendar/booking,6,record,new row,"""start""|minute"
 staff offer,calendar/booking,7,named,with,"record|""worker""|person"
 staff offer,calendar/booking,8,answer,with,"named|""visit""|visit"
-staff booking,calendar/booking,1,sorted staff,in order of,workers|room name
-staff booking,calendar/booking,2,options,each,sorted staff|staff offer
-staff booking,calendar/booking,3,possible,keep,options|has offer
-staff booking,calendar/booking,4,ranked,in order of,possible|free start
-staff booking,calendar/booking,5,total,count,ranked
-staff booking,calendar/booking,6,empty,is,total|0
-staff booking,calendar/booking,7,best,first of,ranked
-staff booking,calendar/booking,8,answer,held when,"empty|best|""no eligible staff and room free for full visit"""
+named person,calendar/booking,1,label,look up,"item|""name"""
+named person,calendar/booking,2,blank,is empty,label
+named person,calendar/booking,3,marker,either,"blank|""blank""|1"
+named person,calendar/booking,4,answer,is whole number,marker
+named rooms,calendar/booking,1,allowed,look up,"item|""rooms"""
+named rooms,calendar/booking,2,answer,every where,allowed|named person
+distinct rooms,calendar/booking,1,allowed,look up,"item|""rooms"""
+distinct rooms,calendar/booking,2,labels,each,allowed|room name
+distinct rooms,calendar/booking,3,unique,without repeats,labels
+distinct rooms,calendar/booking,4,total,count,labels
+distinct rooms,calendar/booking,5,different,count,unique
+distinct rooms,calendar/booking,6,answer,is,total|different
+valid diaries,calendar/booking,1,allowed,look up,"item|""rooms"""
+valid diaries,calendar/booking,2,rooms ok,every where,allowed|room diary valid
+valid diaries,calendar/booking,3,person ok,room diary valid,item
+valid diaries,calendar/booking,4,answer,both,rooms ok|person ok
+staff booking,calendar/booking,1,named,keep,workers|named person
+staff booking,calendar/booking,2,ready,keep,named|named rooms
+staff booking,calendar/booking,3,names,each,ready|room name
+staff booking,calendar/booking,4,unique,without repeats,names
+staff booking,calendar/booking,5,total staff,count,workers
+staff booking,calendar/booking,6,named staff,count,named
+staff booking,calendar/booking,7,ready staff,count,ready
+staff booking,calendar/booking,8,distinct staff,count,unique
+staff booking,calendar/booking,9,staff ok,is,total staff|named staff
+staff booking,calendar/booking,10,rooms ok,is,named staff|ready staff
+staff booking,calendar/booking,11,workers unique,is,ready staff|distinct staff
+staff booking,calendar/booking,12,rooms unique,every where,ready|distinct rooms
+staff booking,calendar/booking,13,guest ok,every where,guest|positive free span
+staff booking,calendar/booking,14,staff diaries,every where,ready|valid diaries
+staff booking,calendar/booking,15,diaries ok,both,guest ok|staff diaries
+staff booking,calendar/booking,16,whole,is whole number,length
+staff booking,calendar/booking,17,safe,either,whole|length|0
+staff booking,calendar/booking,18,positive,more than,safe|0
+staff booking,calendar/booking,19,valid,both,positive|diaries ok
+staff booking,calendar/booking,20,invalid,not,valid
+staff booking,calendar/booking,21,sorted staff,in order of,ready|room name
+staff booking,calendar/booking,22,options,each,sorted staff|staff offer
+staff booking,calendar/booking,23,possible,keep,options|has offer
+staff booking,calendar/booking,24,ranked,in order of,possible|free start
+staff booking,calendar/booking,25,total,count,ranked
+staff booking,calendar/booking,26,empty,is,total|0
+staff booking,calendar/booking,27,best,first of,ranked
+staff booking,calendar/booking,28,slot,held when,"empty|best|""no eligible staff and room free for full visit"""
+staff booking,calendar/booking,29,room question,ask,"""requester""|""Which room do you mean? Please give each room a unique name."""
+staff booking,calendar/booking,30,worker question,ask,"""requester""|""Which worker do you mean? Please give each worker a unique name."""
+staff booking,calendar/booking,31,room result,either,rooms unique|slot|room question
+staff booking,calendar/booking,32,staff result,either,workers unique|room result|worker question
+staff booking,calendar/booking,33,checked,held when,"invalid|staff result|""check duration and free intervals"""
+staff booking,calendar/booking,34,bad rooms,not,rooms ok
+staff booking,calendar/booking,35,bad staff,not,staff ok
+staff booking,calendar/booking,36,room checked,held when,"bad rooms|checked|""room name needs nonblank text"""
+staff booking,calendar/booking,37,answer,held when,"bad staff|room checked|""worker name needs nonblank text"""

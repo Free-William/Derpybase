@@ -29,12 +29,14 @@ beat steps,electronic-music,1,music/electronic,setting
 beats in a bar,electronic-music,1,music/electronic,setting
 before line,bi,3,business/reporting,verb
 best face,tabletop,2,games/tabletop/rules,setting
+bikes left after pairing,bike-station,1,business/bike station,verb
 blank entry,judged-events,1,games/judged events,verb
 blocks move,booking,2,calendar/booking,verb
 book one room,booking,2,calendar/booking,verb
 book with buffers,booking,2,calendar/booking,verb
 booking,booking,2,calendar/booking,term
 box,food-safety,1,business/food pantry/food safety,term
+business/bike station,bike-station,1,business/bike station,area
 business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
 business/ledger,ledger,1,business/ledger,area
 business/library circulation,library-circulation,2,business/library circulation,area
@@ -131,6 +133,8 @@ extends left,booking,2,calendar/booking,verb
 extends right,booking,2,calendar/booking,verb
 face danger,ironsworn,2,games/ironsworn,verb
 face danger with momentum,ironsworn,2,games/ironsworn,verb
+fewest missed hires,bike-station,1,business/bike station,verb
+fewest refused returns,bike-station,1,business/bike station,verb
 fill,population-health,1,healthcare/population health/pharmacy,term
 fill carry base,population-health,1,healthcare/population health/pharmacy,verb
 fill checked,population-health,1,healthcare/population health/pharmacy,verb

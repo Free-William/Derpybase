@@ -1,0 +1,8 @@
+mode,arguments,root,write_report
+import,-q -p no:cacheprovider test_static_checks.py,default,no
+import,elsewhere --write-report,default,no
+cli,,default,no
+cli,--write-report,default,yes
+cli,elsewhere,elsewhere,no
+cli,elsewhere --write-report,elsewhere,yes
+cli,--write-report elsewhere,elsewhere,yes

@@ -1,0 +1,587 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Tests for kernel/parquet_store.py (DuckDB/Parquet switch-over part 2: store-parquet).
+
+Verifies:
+  - Rows-first contract (`kernel/rows/parquet-store.csv`) matches `derpybase_mini` SQLite schema.
+  - Full-table `EXCEPT ALL` in BOTH directions against SQLite (approved rows + holds) is empty.
+  - Boundary dates (valid_from, valid_to inclusive, day before/after, 1-day span, 0001-01-01,
+    9999-12-31, YYYY-MM-01, leap day, timestamp anchors, open NULL ends, trimmed cross-batch
+    overlap pieces, superseded rows, overtaken retried holds) match SQLite `believed()` and
+    `semantic_layer.covers_day` / `covers_month` with empty `EXCEPT ALL` both ways.
+  - Multi-hop carried holds (open before carry, open at each carry hop, closed after release,
+    and permanently open final hop) match `semantic_layer.hold_open` with empty `EXCEPT ALL`
+    both ways (never doubled, never stuck open after release).
+  - Proposed and rejected rows are excluded from approved Parquet files; NULL vs '' vs '007'
+    stays exact.
+  - Physical sort order `(attr, entity, valid_from NULLS FIRST, learned_at, stmt_id)` holds
+    across multiple row groups, and `parquet_metadata()` min/max zone maps on `attr` prune
+    untouched row groups.
+  - `KV_METADATA` carries meanings, types, sort order, store revision and dictionary entries
+    with zero pyarrow dependency (including special characters/quotes/Unicode).
+  - Case-colliding / Windows-special entity kinds (`pay_a`, `PAY_A`, `pay|x`, `CON`, `_root`),
+    empty stores, atomic re-export, and fail-closed verification on file/manifest tampering,
+    path traversal, stray files, and simulated verification failure.
+"""
+import importlib.util
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import derpybase_mini as k  # noqa: E402
+import parquet_store as ps  # noqa: E402
+import semantic_layer as sl  # noqa: E402
+
+HAVE_DUCKDB = importlib.util.find_spec("duckdb") is not None
+
+
+def _row(src_row, entity, attr, value, source="crm", origin="observed", vf=None, vt=None):
+    return {
+        "source_row": src_row, "entity": entity, "attr": attr, "value": value,
+        "source": source, "origin": origin, "valid_from": vf, "valid_to": vt,
+    }
+
+
+def _build_rich_store(path=":memory:"):
+    """Build a SQLite store exercising every tricky kernel state:
+    - approved dictionary terms (including unit, allowed, blank_meaning, special chars in meaning)
+    - proposed and rejected data rows beside approved rows
+    - boundary dates: 0001-01-01, 2024-02-29, 2026-03-01, 2026-03-31, 1-day span, 9999-12-31, NULL ends
+    - cross-batch same-source overlap producing trimmed pieces
+    - superseded approved rows (two clocks)
+    - raw string preservation: '' (declared blank), NULL (declared blank), '007' (leading zero), quotes/Unicode
+    - multi-hop carried hold (held T2 -> carried T3 -> carried T4 -> released T5) AND an un-released carried hold
+    - overtaken retried hold (held T2, superseded by newer approved value at T3, released into history at T5)
+    - approved edge:* link
+    - case-colliding and Windows-special entity kinds (pay_a, PAY_A, pay|x, CON)
+    """
+    conn = k.connect(path, real_clock=False)
+
+    # T1: dictionary + edge
+    dict_rows = [
+        _row("d1", "term:status", "meaning", "Customer lifecycle status (quote 'test' & \u00e9)"),
+        _row("d2", "term:status", "type", "code"),
+        _row("d3", "term:status", "allowed", "ACTIVE|CLOSED"),
+        _row("d4", "term:code_id", "meaning", "Raw identifier keeping leading zeros"),
+        _row("d5", "term:code_id", "type", "text"),
+        _row("d6", "term:code_id", "blank_meaning", "explicitly blank"),
+        _row("d7", "term:amount", "meaning", "Billed amount"),
+        _row("d8", "term:amount", "type", "decimal"),
+        _row("d9", "term:amount", "unit", "USD"),
+        _row("d10", "term:plan", "meaning", "Assigned plan tier"),
+        _row("d11", "term:plan", "type", "text"),
+        _row("d12", "term:flag", "meaning", "Special kind marker"),
+        _row("d13", "term:flag", "type", "text"),
+        _row("e1", "edge:cust-link", "from", "cust:a"),
+        _row("e2", "edge:cust-link", "kind", "belongs_to"),
+        _row("e3", "edge:cust-link", "to", "org:one"),
+        _row("e4", "edge:cust-link", "rule", "manual link"),
+    ]
+    k.stage(conn, "b-dict", dict_rows)
+    k.admit(conn, "b-dict", "2026-01-01T00:00Z")
+
+    # T2: initial data + boundary spans + blanks/NULLs/'007' + proposals + holds
+    b1_rows = [
+        # Boundary date spans
+        _row("r1", "cust:a", "plan", "EARLY", vf="0001-01-01", vt="2024-02-29"),
+        _row("r2", "cust:a", "plan", "MAR-FIRST", vf="2026-02-01", vt="2026-03-01"),   # ends on YYYY-MM-01
+        _row("r3", "cust:a", "plan", "ONE-DAY", vf="2026-03-15", vt="2026-03-15"),     # 1-day span
+        _row("r4", "cust:a", "plan", "Q1-END", vf="2026-03-16", vt="2026-03-31"),      # inclusive end
+        _row("r5", "cust:a", "plan", "FAR-FUTURE", vf="9999-12-01", vt="9999-12-31"),  # Dec 9999
+        _row("r6", "cust:open", "plan", "ALWAYS", vf=None, vt=None),                   # open ends
+        _row("r7", "cust:open-start", "plan", "UNTIL-MAR", vf=None, vt="2026-03-31"),
+        _row("r8", "cust:open-end", "plan", "FROM-APR", vf="2026-04-01", vt=None),
+        # Cross-batch overlap base span (will be trimmed in T3 -> creates pieces!)
+        _row("r9", "cust:trim", "plan", "BASE", source="erp", vf="2026-01-01", vt="2026-06-30"),
+        # Raw string preservation: '' vs NULL vs '007' vs spaces/quotes
+        _row("r10", "cust:raw1", "code_id", "007"),
+        _row("r11", "cust:raw2", "code_id", ""),
+        _row("r12", "cust:raw3", "code_id", None),
+        _row("r13", "cust:raw4", "code_id", "a'b\"c\\d"),
+        _row("r14", "cust:a", "amount", "12.50"),
+        # Proposed rows (inferred -> proposed, must NOT appear in approved Parquet)
+        _row("r15", "cust:prop", "plan", "DRAFT-ONLY", origin="inferred"),
+        _row("r17", "cust:rej", "plan", "TO-REJECT", origin="inferred"),
+        # Holds: PAUSED (unknown code -> will be carried twice then released),
+        # STILL_BAD (unknown code -> will be carried and STAY open),
+        # OVER_PAUSED (unknown code -> will be overtaken by newer CLOSED before release)
+        _row("r18", "cust:hold1", "status", "PAUSED", vf="2026-01-01", vt="2026-12-31"),
+        _row("r19", "cust:hold2", "status", "STILL_BAD", vf="2026-01-01", vt="2026-12-31"),
+        _row("r20", "cust:over", "status", "PAUSED"),
+        # Case-colliding & Windows-special entity kinds
+        _row("r21", "pay_a:1", "flag", "lower"),
+        _row("r22", "PAY_A:1", "flag", "upper"),
+        _row("r23", "pay|x:1", "flag", "pipe"),
+        _row("r24", "CON:1", "flag", "win-reserved"),
+    ]
+    k.stage(conn, "b-1", b1_rows)
+    k.admit(conn, "b-1", "2026-01-02T00:00Z")
+
+    # T3: reject cust:rej; supersede cust:a.amount; trim cust:trim middle span; set cust:over.status=CLOSED;
+    # propose cust:a.amount=99.99 in a later batch so it waits beside approved 15.00;
+    # first retry of status holds (PAUSED and STILL_BAD still unknown -> carried forward!)
+    k.reject(conn, "cust:rej", "steward", "D-REJ", "2026-01-03T00:00Z")
+    k.stage(conn, "b-2", [
+        _row("u1", "cust:a", "amount", "15.00"),                                           # supersedes 12.50
+        _row("u2", "cust:trim", "plan", "MID", source="erp", vf="2026-03-01", vt="2026-04-30"),  # trims BASE into 2 pieces!
+        _row("u3", "cust:over", "status", "CLOSED"),                                       # overtakes held PAUSED
+    ])
+    k.admit(conn, "b-2", "2026-01-03T01:00Z")
+    k.stage(conn, "b-2b", [
+        _row("u4", "cust:a", "amount", "99.99", origin="inferred"),                        # waits beside approved 15.00
+    ])
+    k.admit(conn, "b-2b", "2026-01-03T01:30Z")
+
+    k.decide(conn, "D-TRY1", "term:status", "retry1", "first retry before domain update", "steward", "2026-01-03T02:00Z", "release")
+    k.retry_holds(conn, "b-retry1", "2026-01-03T03:00Z", "D-TRY1")
+
+    # T4: second retry while still unknown -> multi-hop carry chain!
+    k.decide(conn, "D-TRY2", "term:status", "retry2", "second retry still unknown", "steward", "2026-01-04T00:00Z", "release")
+    k.retry_holds(conn, "b-retry2", "2026-01-04T01:00Z", "D-TRY2")
+
+    # T5: allow PAUSED in dictionary, then retry:
+    # - cust:hold1 PAUSED releases & admits
+    # - cust:over PAUSED releases into history (overtaken behind CLOSED)
+    # - cust:hold2 STILL_BAD carries one more time and remains OPEN!
+    k.stage(conn, "b-dict2", [_row("d3b", "term:status", "allowed", "ACTIVE|CLOSED|PAUSED")])
+    k.admit(conn, "b-dict2", "2026-01-05T00:00Z")
+    k.decide(conn, "D-ALLOW", "term:status", "allow PAUSED", "PAUSED added to domain", "steward", "2026-01-05T01:00Z", "release")
+    k.retry_holds(conn, "b-retry3", "2026-01-05T02:00Z", "D-ALLOW")
+
+    return conn
+
+
+class ContractRowsTest(unittest.TestCase):
+    """Rows-first contract checks (run even without duckdb installed)."""
+
+    def test_rows_match_sqlite_schema_and_sort_order(self):
+        conn = k.connect(":memory:", real_clock=False)
+        try:
+            store_cols = tuple(r[1] for r in conn.execute("PRAGMA table_info(store)").fetchall())
+            holds_cols = tuple(r[1] for r in conn.execute("PRAGMA table_info(holds)").fetchall())
+        finally:
+            conn.close()
+        self.assertEqual(ps.APPROVED_COLUMNS, store_cols)
+        self.assertEqual(ps.HOLDS_COLUMNS, holds_cols)
+        self.assertEqual(ps.SORT_COLUMNS, ("attr", "entity", "valid_from", "learned_at", "stmt_id"))
+
+
+@unittest.skipUnless(HAVE_DUCKDB, "needs duckdb")
+class ParquetStoreTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="derpy-pq-store-")
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_full_except_all_boundary_dates_and_carried_holds(self):
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq")
+            manifest = ps.export_store(conn, out_dir)
+            self.assertEqual(manifest["verified"], {
+                "approved_sqlite_minus_parquet": 0,
+                "approved_parquet_minus_sqlite": 0,
+                "holds_sqlite_minus_parquet": 0,
+                "holds_parquet_minus_sqlite": 0,
+            })
+            # Pending proposals and rejected rows were counted in revision metadata, never exported as approved.
+            self.assertEqual(manifest["store_revision"]["pending_proposal_count"], 2)
+            self.assertEqual(manifest["store_revision"]["rejected_row_count"], 1)
+
+            boundary_probes = [
+                # Historical clock before T3 trim & supersession
+                ("2026-01-02T00:00Z", None),
+                ("2026-01-02T00:00Z", "2026-03-15"),
+                ("2026-01-02T00:00Z", "2026-03-31"),
+                # Seconds-shaped query against minutes-shaped store
+                ("2026-01-02T00:00:30Z", "2026-03-01"),
+                # Current clock across every boundary date
+                ("2026-01-05T02:00Z", None),
+                ("2026-01-05T02:00Z", "0001-01-01"),
+                ("2026-01-05T02:00Z", "2024-02-29"),
+                ("2026-01-05T02:00Z", "2024-03-01"),
+                ("2026-01-05T02:00Z", "2026-02-28"),   # trimmed piece 1 end
+                ("2026-01-05T02:00Z", "2026-03-01"),   # ends on YYYY-MM-01 AND MID start
+                ("2026-01-05T02:00Z", "2026-03-02"),   # day after MAR-FIRST
+                ("2026-01-05T02:00Z", "2026-03-14"),   # day before 1-day span
+                ("2026-01-05T02:00Z", "2026-03-15"),   # 1-day span
+                ("2026-01-05T02:00Z", "2026-03-16"),   # day after 1-day span / Q1-END start
+                ("2026-01-05T02:00Z", "2026-03-31"),   # inclusive valid_to
+                ("2026-01-05T02:00Z", "2026-04-01"),   # day after valid_to / open-end start
+                ("2026-01-05T02:00Z", "2026-04-30"),   # MID end
+                ("2026-01-05T02:00Z", "2026-05-01"),   # trimmed piece 2 start
+                ("2026-01-05T02:00Z", "9999-12-01"),   # Dec 9999 start
+                ("2026-01-05T02:00Z", "9999-12-31"),   # Dec 9999 inclusive end
+            ]
+            hold_probes = [
+                None,                  # now: only cust:hold2's latest hop (1 hold, never 4)
+                "2026-01-01T00:00Z",   # before any holds (0)
+                "2026-01-02T00:00Z",   # initial 3 holds
+                "2026-01-03T03:00Z",   # after carry hop 1 (still 3, never 6)
+                "2026-01-04T01:00Z",   # after carry hop 2 (still 3, never 9)
+                "2026-01-05T02:00Z",   # after release of PAUSED + overtake of cust:over (only 1 STILL_BAD!)
+            ]
+            res = ps.verify_against_sqlite(conn, out_dir, boundary_probes=boundary_probes, hold_probes=hold_probes)
+            self.assertTrue(res["ok"], res)
+            self.assertEqual(res["approved"]["sqlite_minus_parquet"], 0)
+            self.assertEqual(res["approved"]["parquet_minus_sqlite"], 0)
+            self.assertEqual(res["holds"]["sqlite_minus_parquet"], 0)
+            self.assertEqual(res["holds"]["parquet_minus_sqlite"], 0)
+
+            # Verify exact carried-hold counts at every hop (carried holds never doubled or stuck open)
+            self.assertEqual(res["hold_probes"]["2026-01-01T00:00Z"]["row_count"], 0)
+            self.assertEqual(res["hold_probes"]["2026-01-02T00:00Z"]["row_count"], 3)
+            self.assertEqual(res["hold_probes"]["2026-01-03T03:00Z"]["row_count"], 3)
+            self.assertEqual(res["hold_probes"]["2026-01-04T01:00Z"]["row_count"], 3)
+            self.assertEqual(res["hold_probes"]["2026-01-05T02:00Z"]["row_count"], 1)
+            self.assertEqual(res["hold_probes"]["None"]["row_count"], 1)
+
+            with ps.open_parquet_store(out_dir) as store:
+                # Proposed & rejected rows excluded
+                bad_approvals = store.con.execute(
+                    "SELECT COUNT(*) FROM store_approved WHERE approval <> 'approved'"
+                ).fetchone()[0]
+                self.assertEqual(bad_approvals, 0)
+                self.assertEqual(
+                    store.con.execute("SELECT COUNT(*) FROM store_approved WHERE entity IN ('cust:prop', 'cust:rej')").fetchone()[0],
+                    0,
+                )
+                # Raw VARCHAR values preserved exactly as SQLite stores them ('007', declared blank, quotes/backslashes)
+                sq_raw = dict(conn.execute(
+                    "SELECT entity, value FROM current WHERE approval = 'approved' AND attr = 'code_id'"
+                ).fetchall())
+                raw = dict(store.con.execute(
+                    "SELECT entity, value FROM current_approved WHERE attr = 'code_id'"
+                ).fetchall())
+                self.assertEqual(raw, sq_raw)
+                self.assertEqual(raw["cust:raw1"], "007")
+                self.assertIsNone(raw["cust:raw3"])
+                self.assertEqual(raw["cust:raw4"], "a'b\"c\\d")
+
+                # Case-colliding & Windows-special kinds kept distinct
+                kinds = {e["entity_kind"] for e in store.manifest["approved_files"]}
+                self.assertTrue({"cust", "term", "edge", "pay_a", "PAY_A", "pay|x", "CON"}.issubset(kinds))
+                flags = dict(store.con.execute("SELECT entity, value FROM current_approved WHERE attr = 'flag'").fetchall())
+                self.assertEqual(flags, {"pay_a:1": "lower", "PAY_A:1": "upper", "pay|x:1": "pipe", "CON:1": "win-reserved"})
+
+                # Belief.final matches SQLite
+                b_past = store.believed("2026-01-02T00:00Z")
+                b_now = store.believed("2026-01-05T02:00Z")
+                self.assertTrue(b_past.final)
+                self.assertFalse(b_now.final)
+
+                # KV_METADATA carries meanings, units, allowed values, quotes & Unicode
+                kv_cust = store.kv_metadata("cust")["cust"]
+                self.assertEqual(kv_cust["entity_kind"], "cust")
+                self.assertEqual(kv_cust["sort_order"], ["attr", "entity", "valid_from NULLS FIRST", "learned_at", "stmt_id"])
+                self.assertEqual(kv_cust["dictionary"]["amount"]["unit"], "USD")
+                self.assertEqual(kv_cust["dictionary"]["status"]["allowed"], "ACTIVE|CLOSED|PAUSED")
+                self.assertIn("quote 'test' & \u00e9", kv_cust["dictionary"]["status"]["meaning"])
+                self.assertEqual(store.holds_kv_metadata()["table"], "holds")
+        finally:
+            conn.close()
+
+    def test_macros_match_semantic_layer_on_boundary_dates_and_months(self):
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-macros")
+            ps.export_store(conn, out_dir)
+            with ps.open_parquet_store(out_dir) as store:
+                # covers_day with both YYYY-MM-DD and timestamp anchors (day-grain slicing)
+                test_days = ["0001-01-01", "2024-02-29", "2024-03-01", "2026-03-01",
+                             "2026-03-15", "2026-03-31", "2026-03-31T23:59Z", "2026-04-01", "9999-12-31"]
+                for d in test_days:
+                    sq_sql = (
+                        "SELECT stmt_id FROM store WHERE approval='approved' AND "
+                        + sl.covers_day("", "?", "?") + " ORDER BY stmt_id"
+                    )
+                    sq_ids = [r[0] for r in conn.execute(sq_sql, (d, d)).fetchall()]
+                    pq_ids = [r[0] for r in store.con.execute(
+                        "SELECT stmt_id FROM store_approved WHERE covers_day(valid_from, valid_to, ?) ORDER BY stmt_id", [d]
+                    ).fetchall()]
+                    self.assertEqual(pq_ids, sq_ids, "covers_day mismatch on %s" % d)
+
+                # covers_month including YYYY-MM-01 ending spans, leap Feb, and 9999-12 (NB65)
+                test_months = ["0001-01-01", "2024-02-01", "2025-02-01", "2026-02-01",
+                               "2026-03-01", "2026-04-01", "9999-12-01"]
+                for m in test_months:
+                    sq_sql = (
+                        "SELECT stmt_id FROM store WHERE approval='approved' AND "
+                        + sl.covers_month("", sl._qs(m)) + " ORDER BY stmt_id"
+                    )
+                    sq_ids = [r[0] for r in conn.execute(sq_sql).fetchall()]
+                    pq_ids = [r[0] for r in store.con.execute(
+                        "SELECT stmt_id FROM store_approved WHERE covers_month(valid_from, valid_to, ?) ORDER BY stmt_id", [m]
+                    ).fetchall()]
+                    self.assertEqual(pq_ids, sq_ids, "covers_month mismatch on %s" % m)
+        finally:
+            conn.close()
+
+    def test_multi_row_group_sort_order_and_zone_map_pruning(self):
+        conn = k.connect(":memory:", real_clock=False)
+        try:
+            attrs = ["a_alpha", "b_beta", "c_gamma", "d_delta", "e_epsilon", "f_zeta"]
+            drows = []
+            for i, a in enumerate(attrs):
+                drows.append(_row("dm%d" % i, "term:" + a, "meaning", "Attr " + a))
+                drows.append(_row("dt%d" % i, "term:" + a, "type", "text"))
+            k.stage(conn, "bd", drows)
+            k.admit(conn, "bd", "2026-01-01T00:00Z")
+
+            # Insert deliberately out of sort order (reverse attrs, reverse entities, mixed NULL/dated valid_from)
+            # 1050 entities x 6 attrs = 6,300 rows -> 4 row groups at DuckDB's 2048 vector granularity.
+            # Admit the first 60 rows through k.admit() and bulk-load the remaining 6,240 directly into store
+            # so the suite stays fast while exercising genuine multi-row-group Parquet layout & zone maps.
+            admit_rows = []
+            bulk_rows = []
+            n = 0
+            for e_idx in range(1050, 0, -1):
+                for a in reversed(attrs):
+                    n += 1
+                    vf = None if e_idx % 3 == 0 else ("2026-01-%02d" % ((e_idx % 28) + 1))
+                    if e_idx <= 10:
+                        admit_rows.append(_row("r%d" % n, "item:%04d" % e_idx, a, "v%d" % n, vf=vf))
+                    else:
+                        bulk_rows.append((
+                            "item:%04d" % e_idx, a, "v%d" % n, "crm", "observed", "approved",
+                            "default-casual-v1", vf, None, "2026-01-02T00:00Z", None, None, "b1", "b1",
+                        ))
+            k.stage(conn, "b1", admit_rows)
+            k.admit(conn, "b1", "2026-01-02T00:00Z")
+            conn.executemany(
+                "INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, "
+                "valid_from, valid_to, learned_at, superseded_at, superseded_by, came_from, admitted_in) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                bulk_rows,
+            )
+
+            out_dir = os.path.join(self.tmp, "pq-rg")
+            ps.export_store(conn, out_dir, row_group_size=2048)
+
+            with ps.open_parquet_store(out_dir) as store:
+                self.assertTrue(store.verify_sort_order())
+                item_rgs = [s for s in store.zone_map_stats() if s["entity_kind"] == "item"]
+                self.assertGreaterEqual(len(item_rgs), 3)
+                # Monotonic min/max attr zone maps prove attr-first clustering across row groups
+                for i in range(1, len(item_rgs)):
+                    self.assertLessEqual(item_rgs[i - 1]["attr_max"], item_rgs[i]["attr_min"])
+                # Searching for a single attribute ('f_zeta') touches far fewer than all row groups via min/max stats
+                matching = [s for s in item_rgs if s["attr_min"] <= "f_zeta" <= s["attr_max"]]
+                self.assertLess(len(matching), len(item_rgs))
+                # Verify unsorted Parquet is caught by verify_sort_order (planted-drift check)
+                item_entry = next(e for e in store.manifest["approved_files"] if e["entity_kind"] == "item")
+                item_path = Path(out_dir) / item_entry["path"]
+                unsorted_path = Path(self.tmp) / "unsorted.parquet"
+                store.con.execute(
+                    "COPY (SELECT * FROM read_parquet(%s) ORDER BY stmt_id DESC) TO %s (FORMAT PARQUET)"
+                    % (ps._sql_path(item_path), ps._sql_path(unsorted_path))
+                )
+            # Swap in the unsorted file with a matching forged manifest digest to prove verify_sort_order catches it
+            mpath = Path(out_dir) / ps.MANIFEST_FILE
+            bad_m = json.loads(mpath.read_text(encoding="utf-8"))
+            import shutil
+            shutil.copy(unsorted_path, item_path)
+            for e in bad_m["approved_files"]:
+                if e["entity_kind"] == "item":
+                    e["byte_size"] = item_path.stat().st_size
+                    e["sha256"] = ps._sha256_file(item_path)
+            bad_m["manifest_digest"] = ps._manifest_digest(bad_m)
+            mpath.write_text(json.dumps(bad_m), encoding="utf-8")
+            with ps.open_parquet_store(out_dir) as bad_store:
+                with self.assertRaises(ps.ParquetStoreError):
+                    bad_store.verify_sort_order()
+
+            # Re-export cleanly and confirm full EXCEPT ALL is empty
+            ps.export_store(conn, out_dir, row_group_size=2048)
+            res = ps.verify_against_sqlite(conn, out_dir)
+            self.assertTrue(res["ok"], res)
+        finally:
+            conn.close()
+
+    def test_empty_string_stays_distinct_from_null(self):
+        """Even if a store contains literal '' alongside NULL, Parquet preserves both identically."""
+        conn = k.connect(":memory:", real_clock=False)
+        try:
+            conn.execute(
+                "INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, "
+                "valid_from, valid_to, learned_at, superseded_at, superseded_by, came_from, admitted_in) "
+                "VALUES ('cust:e1','note','','crm','observed','approved','p',NULL,NULL,'2026-01-01T00:00Z',NULL,NULL,'b','b'),"
+                "       ('cust:e2','note',NULL,'crm','observed','approved','p',NULL,NULL,'2026-01-01T00:00Z',NULL,NULL,'b','b')"
+            )
+            out_dir = os.path.join(self.tmp, "pq-empty-str")
+            ps.export_store(conn, out_dir)
+            res = ps.verify_against_sqlite(conn, out_dir)
+            self.assertTrue(res["ok"], res)
+            with ps.open_parquet_store(out_dir) as store:
+                got = dict(store.con.execute("SELECT entity, value FROM store_approved").fetchall())
+                self.assertEqual(got["cust:e1"], "")
+                self.assertIsNone(got["cust:e2"])
+        finally:
+            conn.close()
+
+    def test_empty_store_round_trip(self):
+        conn = k.connect(":memory:", real_clock=False)
+        try:
+            out_dir = os.path.join(self.tmp, "pq-empty")
+            manifest = ps.export_store(conn, out_dir)
+            self.assertEqual(manifest["store_revision"]["approved_row_count"], 0)
+            self.assertEqual(manifest["store_revision"]["holds_row_count"], 0)
+            res = ps.verify_against_sqlite(conn, out_dir, boundary_probes=[("2026-01-01T00:00Z", None)])
+            self.assertTrue(res["ok"], res)
+            with ps.open_parquet_store(out_dir) as store:
+                self.assertEqual(store.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], 0)
+                self.assertEqual(store.con.execute("SELECT COUNT(*) FROM holds").fetchone()[0], 0)
+                self.assertEqual(store.kv_metadata()["_empty"]["row_count"], 0)
+        finally:
+            conn.close()
+
+    def test_tamper_detection_path_traversal_stray_files_and_atomic_reexport(self):
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-sec")
+            m1 = ps.export_store(conn, out_dir)
+
+            # 1. Stray parquet file in generations/eav is NEVER read by open_parquet_store
+            stray_dir = Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"] / ps.EAV_DIR
+            stray_file = stray_dir / "stray-unlisted.parquet"
+            import shutil
+            first_file = Path(out_dir) / m1["approved_files"][0]["path"]
+            shutil.copy(first_file, stray_file)
+            res = ps.verify_against_sqlite(conn, out_dir)
+            self.assertTrue(res["ok"], "stray file leaked into store_approved")
+
+            # 2. Tampering a Parquet file byte is refused by SHA-256 verification
+            orig_bytes = first_file.read_bytes()
+            tampered = bytearray(orig_bytes)
+            tampered[-1] ^= 0xFF
+            first_file.write_bytes(bytes(tampered))
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.open_parquet_store(out_dir)
+            first_file.write_bytes(orig_bytes)
+            with ps.open_parquet_store(out_dir) as store:
+                self.assertGreater(store.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], 0)
+
+            # 3. Editing manifest.json without matching manifest_digest is refused
+            mpath = Path(out_dir) / ps.MANIFEST_FILE
+            orig_manifest = mpath.read_text(encoding="utf-8")
+            bad_m = json.loads(orig_manifest)
+            bad_m["store_revision"]["approved_row_count"] = 999999
+            mpath.write_text(json.dumps(bad_m), encoding="utf-8")
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.load_manifest(out_dir)
+
+            # 4. Path traversal even with a forged valid manifest_digest is refused
+            trav_m = json.loads(orig_manifest)
+            trav_m["approved_files"][0]["path"] = "../escape.parquet"
+            trav_m["manifest_digest"] = ps._manifest_digest(trav_m)
+            mpath.write_text(json.dumps(trav_m), encoding="utf-8")
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.load_manifest(out_dir)
+            mpath.write_text(orig_manifest, encoding="utf-8")
+
+            # 5. Atomic re-export updates generation, prunes old generation, and keeps EXCEPT ALL empty
+            k.stage(conn, "b-more", [_row("m1", "cust:new", "plan", "FRESH", vf="2026-06-01")])
+            k.admit(conn, "b-more", "2026-01-06T00:00Z")
+            m2 = ps.export_store(conn, out_dir)
+            self.assertNotEqual(m1["generation"], m2["generation"])
+            self.assertFalse((Path(out_dir) / ps.GENERATIONS_DIR / m1["generation"]).exists())
+            self.assertTrue(ps.verify_against_sqlite(conn, out_dir)["ok"])
+
+            # 6. Failed verification during re-export leaves the live manifest intact and cleans up staging
+            orig_except = ps._except_all_counts
+            try:
+                ps._except_all_counts = lambda *_a, **_kw: (1, 0)
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.export_store(conn, out_dir)
+            finally:
+                ps._except_all_counts = orig_except
+            # Live manifest still points to m2 and no stray failed generation remains
+            live_m = ps.load_manifest(out_dir)
+            self.assertEqual(live_m["generation"], m2["generation"])
+            gen_dirs = [p.name for p in (Path(out_dir) / ps.GENERATIONS_DIR).iterdir() if p.is_dir()]
+            self.assertEqual(gen_dirs, [m2["generation"]])
+
+            # 7. EXCEPT ALL catches a deliberate Parquet-vs-SQLite divergence (proves the gate bites!)
+            k.stage(conn, "b-drift", [_row("dr1", "cust:drift", "plan", "UNEXPORTED")])
+            k.admit(conn, "b-drift", "2026-01-07T00:00Z")
+            drift_res = ps.verify_against_sqlite(conn, out_dir)
+            self.assertFalse(drift_res["ok"])
+            self.assertEqual(drift_res["approved"]["sqlite_minus_parquet"], 1)
+            self.assertEqual(drift_res["approved"]["parquet_minus_sqlite"], 0)
+        finally:
+            conn.close()
+
+    def test_seconds_store_conflicts_and_input_refusals(self):
+        """Seconds-shaped timestamps, HOLD-CONFLICT rows, cross-source overlaps, and invalid-time refusals."""
+        conn = k.connect(":memory:", real_clock=False)
+        try:
+            k.stage(conn, "bd", [
+                _row("d1", "term:tier", "meaning", "Account tier"),
+                _row("d2", "term:tier", "type", "text"),
+            ])
+            k.admit(conn, "bd", "2026-01-01T00:00:00Z")
+            # In-batch conflict (two sources disagree) + valid row at 00:00:30Z
+            k.stage(conn, "b1", [
+                _row("c1", "cust:conf", "tier", "GOLD", source="crm"),
+                _row("c2", "cust:conf", "tier", "SILVER", source="erp"),
+                _row("v1", "cust:ov", "tier", "GOLD", source="crm", vf="2026-01-01", vt="2026-06-30"),
+            ])
+            k.admit(conn, "b1", "2026-01-01T00:00:30Z")
+            # Cross-source overlapping period stays as TWO approved rows (never hidden)
+            k.stage(conn, "b2", [
+                _row("v2", "cust:ov", "tier", "PLATINUM", source="erp", vf="2026-03-01", vt="2026-09-30"),
+            ])
+            k.admit(conn, "b2", "2026-01-01T00:01:00Z")
+
+            out_dir = os.path.join(self.tmp, "pq-sec-ts")
+            ps.export_store(conn, out_dir)
+            res = ps.verify_against_sqlite(
+                conn, out_dir,
+                boundary_probes=[
+                    ("2026-01-01T00:00Z", "2026-04-01"),      # minutes query against seconds store -> 00:00:00Z (before b1!)
+                    ("2026-01-01T00:00:30Z", "2026-04-01"),   # sees crm GOLD only
+                    ("2026-01-01T00:01:00Z", "2026-04-01"),   # sees BOTH overlapping cross-source approved rows
+                ],
+                hold_probes=[None, "2026-01-01T00:00Z", "2026-01-01T00:00:30Z"],
+            )
+            self.assertTrue(res["ok"], res)
+            self.assertEqual(res["hold_probes"]["2026-01-01T00:00Z"]["row_count"], 0)
+            self.assertEqual(res["hold_probes"]["2026-01-01T00:00:30Z"]["row_count"], 2)
+
+            with ps.open_parquet_store(out_dir) as store:
+                # Two overlapping cross-source approved rows both remain visible on 2026-04-01
+                ov = [r for r in store.believed("2026-01-01T00:01:00Z", valid_on="2026-04-01") if r[0] == "cust:ov"]
+                self.assertEqual({r[2] for r in ov}, {"GOLD", "PLATINUM"})
+                # Invalid timestamps and invalid calendar dates are refused
+                with self.assertRaises(ps.ParquetStoreError):
+                    store.believed("2026-02-30T00:00:00Z")
+                with self.assertRaises(ps.ParquetStoreError):
+                    store.believed("2026-01-01T00:01:00Z", valid_on="2026-02-30")
+        finally:
+            conn.close()
+
+    def test_file_store_and_cli_export_verify_inspect(self):
+        db_path = os.path.join(self.tmp, "store.sqlite")
+        out_dir = os.path.join(self.tmp, "pq-cli")
+        conn = _build_rich_store(db_path)
+        conn.close()
+
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ps.main(["export", "--store", db_path, "--out", out_dir]), 0)
+            self.assertEqual(ps.main(["verify", "--store", db_path, "--out", out_dir]), 0)
+            self.assertEqual(ps.main(["inspect", "--out", out_dir]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

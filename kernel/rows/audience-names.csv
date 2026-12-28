@@ -1,0 +1,23 @@
+key,names,why
+fields,field,"A mart's published fields (mart_rows[""fields""]). A refusal lists only those the audience may list (NB63 round 5, R4-B2)"
+mart_fields,field,The same list as stored on the mart row
+field,field,"A field name held in a row (a ratio, a measure, a profile entry)"
+from_field,field,A pairing's from-field
+to_field,field,"A pairing's to-field (R4-B3: a needs refusal named a field the pairing edge reached through a pending row)"
+flag_fields,field,"A flag's declared fields, read when narrowing it"
+reason,edge,"A pairing's rule text. Shown only where the pairing edge passes its gate (R4-B3)"
+rule,edge,An edge's rule text. Same gate as the edge
+edge,edge,An edge name
+from,entity,An edge endpoint
+to,entity,"An edge endpoint (a kind, a field or a data entity)"
+from_entity,entity,An edge endpoint
+to_entity,entity,An edge endpoint
+entity,entity,"Any entity name (a mart, a surface, a flag, a member)"
+subject,entity,"The subject of a note, proposal or mart"
+scope,entity,"A mart's scope key set: an expression naming flags and attributes, shown under the mart's gate"
+join_from,attr,"A join's key attribute (R4-B4: a join on a restricted key named it). An attribute is named under the term gate"
+source_attr,attr,A field's stored attribute
+hierarchy_parent,field,"A field's parent level(s), pipe-separated. A field row shows only the parents the audience may list, and hierarchy_capable is read after (NB63 round 6, R5-B3)"
+group_of,field,"A parent-transform field's next level. Same gate (R5-B3); a broken chain's refusal names its fields through _named"
+_chain_problem,field,"Why a group_of chain doesn't close: text naming the fields of the chain. Shown only where every field of the chain is listable"
+covers,attrs,"A surface's covers: the attributes it materialises, pipe-separated ('*': every one). A listed surface row and a surface's page show only the attributes the audience may list, under the term gate (NB63 round 7, R6-B3)"

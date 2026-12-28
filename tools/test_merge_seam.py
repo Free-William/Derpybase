@@ -152,6 +152,47 @@ class Merge(unittest.TestCase):
                     for bundle in bundles:
                         self.assertEqual(bundle.read_bytes(), template.replace(b"old", b"fresh"))
 
+    def test_untracked_input_is_refused(self):
+        """PR 1206 round 10 (Codex): round 9 ran regen_bundles.py before git-adding kernel/rows/audience-refs.csv, and
+        the manifest is built from git ls-files, so the new file was left out of PUBLISHED-FILES.sha256 with no error. A
+        file in the tree that is neither tracked nor ignored is refused before anything is written; once added, it is
+        listed."""
+        with tempfile.TemporaryDirectory(dir=seam.ROOT) as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.run(["git", *args], cwd=root, capture_output=True, check=True).stdout
+            git("init", "-b", "target")
+            git("config", "user.name", "Fixture")
+            git("config", "user.email", "fixture@example.invalid")
+            (root / "tools").mkdir()
+            for name in ("manifest_inputs.py", "regen_bundles.py"):
+                shutil.copy(seam.ROOT / "tools" / name, root / "tools")
+            template = b"## Sources\n```\n```\n<!-- FILE: sample -->\n\n## File: `sample`\n\nold\n"
+            for n in ("ALL-IN-ONE", "ESSENTIALS"):
+                (root / ("DERPYBASE-" + n + ".md")).write_bytes(template)
+            (root / "sample").write_bytes(b"fresh")
+            (root / ".gitignore").write_bytes(b"scratch/\n")
+            manifest = root / "PUBLISHED-FILES.sha256"
+            manifest.write_bytes(b"base")
+            git("add", ".")
+            git("commit", "-m", "base")
+            (root / "scratch").mkdir()
+            (root / "scratch/ignored.txt").write_bytes(b"ignored")
+            (root / "rows").mkdir()
+            (root / "rows/new.csv").write_bytes(b"a,b\n")
+            before = manifest.read_bytes()
+            r = subprocess.run([sys.executable, "tools/regen_bundles.py"], cwd=root, capture_output=True)
+            self.assertNotEqual(r.returncode, 0, r.stdout)
+            self.assertIn(b"untracked input: rows/new.csv", r.stderr)
+            self.assertEqual(manifest.read_bytes(), before)
+            git("add", "rows/new.csv")
+            r = subprocess.run([sys.executable, "tools/regen_bundles.py"], cwd=root, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            listed = [line[66:] for line in manifest.read_bytes().splitlines()]
+            self.assertIn(b"rows/new.csv", listed)
+            self.assertNotIn(b"scratch/ignored.txt", listed)
+
     def test_invalid_additions_on_either_parent(self):
         log = [seam.forks.LOG_HEAD]
         bad = ['2026-12-24T00:00:00Z', 'test', 'fork:ghost/bad-opt', 'bogus_attr', 'nonsense']

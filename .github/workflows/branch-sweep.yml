@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 concurrency:
   group: branch-sweep
@@ -30,11 +31,18 @@ jobs:
         run: python tools/private-screen/test_roots.py
       - name: Fetch every branch's commits (no file contents)
         run: git fetch --quiet --filter=blob:none origin '+refs/heads/*:refs/remotes/origin/*'
-      - name: Delete every branch that does not share the repository's history
+      - name: Delete every failing branch that has no open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gone=$(python tools/private-screen/sweep.py)
-          if [ -z "$gone" ]; then echo "Every branch sits on the current history."; exit 0; fi
-          for b in $gone; do
-            git push origin --delete "$b"
-            echo "Deleted \`$b\`: it doesn't share this repository's history. Clone the repository again and copy the changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" --jq '.[].head.ref' > "$RUNNER_TEMP/open.txt"
+          out=$(python tools/private-screen/sweep.py "$RUNNER_TEMP/open.txt")
+          if [ -z "$out" ]; then echo "Every branch sits on the current history."; exit 0; fi
+          echo "$out" | while read -r what b; do
+            if [ "$what" = delete ]; then
+              git push origin --delete "$b"
+              echo "Deleted \`$b\`: it doesn't share master's current history. Rebuild the work on a fresh branch from master." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Kept \`$b\` (open pull request): it holds a commit no longer on master, so rebuild it on master by cherry-picking its own commits." >> "$GITHUB_STEP_SUMMARY"
+            fi
           done

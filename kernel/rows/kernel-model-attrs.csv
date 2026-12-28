@@ -1,0 +1,5 @@
+kind,attr,why
+edge,from,"The kernel's own edge attribute (derpybase_mini admits from, kind, to and rule bare, without local.sem.): an edge's source"
+edge,kind,"The kernel's own edge attribute: what an edge is (local.sem.joins, in_folder, use_with...)"
+edge,to,The kernel's own edge attribute: an edge's target
+edge,rule,"The kernel's own edge attribute: the rule an edge states, in the steward's words (R14 note: sem-term-kinds.csv carries SEM_TERMS only, so a proposal of an open edge's rule was closed at internal)"

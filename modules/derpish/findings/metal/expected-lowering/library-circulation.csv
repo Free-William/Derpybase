@@ -1,3 +1,6 @@
 program,scope
+live ticket,business/library circulation
 queue item,business/library circulation
 queue place,business/library circulation
+ticket number,business/library circulation
+ticket reader,business/library circulation

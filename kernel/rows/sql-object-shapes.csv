@@ -1,0 +1,8 @@
+form,parts,why
+document,table|kind|term|term|term,"build_documents: the table, the kind, then the group, chain and anchor attributes; the three attributes pass the term gate (R8-B7)"
+star,table|table,"build_star: the fact table, then the dimension table"
+wide_view,table|table,"The demo's wide view: one view per kind, the fact first"
+materialized,table|table,"The demo's wide table: one table per kind, the fact first"
+tall_partitioned,table+,"One table per kind (sx_tall_<kind>), the fact first"
+snowflake,kind=table+,"build_snowflake: kind=table for each kind, the fact first"
+*,table,"Every other form (tall, intake, obt, rollup, timeseries, graph, inverted_index, type3, and a surface with no form): one table or view"

@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   roots:
@@ -24,10 +25,15 @@ jobs:
       - name: The guard's tests
         run: python tools/private-screen/test_roots.py
       - name: This branch shares the repository's history
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if python tools/private-screen/roots.py HEAD; then exit 0; fi
-          if [ "${GITHUB_REF_NAME}" != "master" ]; then
+          open=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${GITHUB_REF_NAME}" --jq length)
+          if [ "${GITHUB_REF_NAME}" != "master" ] && [ "$open" = "0" ]; then
             git push origin --delete "${GITHUB_REF_NAME}"
-            echo "Deleted ${GITHUB_REF_NAME}: it doesn't share this repository's history. Clone the repository again and copy your changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
+            echo "Deleted ${GITHUB_REF_NAME}: it doesn't share master's current history. Rebuild the work on a fresh branch from master." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "${GITHUB_REF_NAME} doesn't share master's current history. Rebuild it on master by cherry-picking its own commits." >> "$GITHUB_STEP_SUMMARY"
           fi
           exit 1

@@ -57,6 +57,33 @@ def _run_sql(T, prog, scope, cols, rows, *, order_col=None):
 
 
 class TestC55SqliteS1(unittest.TestCase):
+    def test_nonnumeric_arithmetic_is_an_ordinary_hold(self):
+        T = dl.Language()
+        fields = [(c, "field", 'row|"%s"' % c) for c in "ab"]
+        for word in ("plus", "minus", "times"):
+            for args in ("a|b", "b|a", "a|a"):
+                key = _add_prog(T, "observe " + word + args, "tables", "row", "ans",
+                                fields + [("p", word, args), ("ans", "is whole number", "p")])
+                rows = [dict(a=a, b=1) for a in ("4", b"\xff", 3)]
+                _, out = _run_sql(T, *key, ["a", "b"], rows)
+                self.assertEqual(out, [(0, None), (0, None), (1, None)], (word, args))
+
+    def test_repeated_column_matches_two_equal_inputs(self):
+        T = dl.Language()
+        fields = [(c, "field", 'row|"%s"' % c) for c in "ab"]
+        edge = 2**62
+        xs = [None, "4", b"\xff", 0, 1.5, -edge, 1-edge, edge-1, edge, -(2**63), 2**63-1]
+        rows = [dict(a=x, b=x) for x in xs]
+        for observe in (False, True):
+            outputs = []
+            for args in ("a|b", "a|a"):
+                steps = fields + [("p", "plus", args)]
+                if observe:
+                    steps.append(("ans", "is whole number", "p"))
+                key = _add_prog(T, "double " + args + str(observe), "tables", "row", steps[-1][0], steps)
+                outputs.append(_run_sql(T, *key, ["a", "b"], rows))
+            self.assertEqual(outputs[0], outputs[1], observe)
+
     def test_round_limits(self):
         T = dl.Language()
         fields = [(c, "field", 'row|"%s"' % c) for c in "ab"]

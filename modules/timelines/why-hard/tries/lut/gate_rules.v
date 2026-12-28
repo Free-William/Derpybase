@@ -4,20 +4,21 @@ module gate_rules(input [11:0] k, output reg [3:0] o);
   always @* begin
     casez (k)
       12'b???????????1: o = ok ? 4'd1 : 4'd0;   // rule 1: bad bound
-      12'b??????????10: o = ok ? 4'd2 : 4'd0;   // rule 2: reversed
+      12'b?????????110: o = ok ? 4'd2 : 4'd0;   // rule 2: reversed link
       12'b???1?????100: o = ok ? 4'd3 : 4'd0;   // rule 3: link disagree
       12'b????1????100: o = ok ? 4'd3 : 4'd0;   // rule 4: link disagree
       12'b???00????100: o = ok ? 4'd4 : 4'd0;   // rule 5: link part
-      12'b????????1000: o = ok ? 4'd5 : 4'd0;   // rule 6: no term
-      12'b???????00000: o = ok ? 4'd6 : 4'd0;   // rule 7: unapproved
-      12'b??????01?000: o = ok ? 4'd7 : 4'd0;   // rule 8: odd type
-      12'b?????011?000: o = ok ? 4'd8 : 4'd0;   // rule 9: misfit
-      12'b????1111?000: o = ok ? 4'd9 : 4'd0;   // rule 10: disagree
-      12'b???1?111?000: o = ok ? 4'd9 : 4'd0;   // rule 11: disagree
-      12'b?0100?11?000: o = ok ? 4'd10 : 4'd0;   // rule 12: blank unexplained
-      12'b0??00111?000: o = ok ? 4'd11 : 4'd0;   // rule 13: off list
-      12'b?1100?11?000: o = ok ? 4'd12 : 4'd0;   // rule 14: blank explained
-      12'b1?000111?000: o = ok ? 4'd13 : 4'd0;   // rule 15: always
+      12'b????????10?0: o = ok ? 4'd5 : 4'd0;   // rule 6: no term
+      12'b???????000?0: o = ok ? 4'd6 : 4'd0;   // rule 7: unapproved
+      12'b??????01?0?0: o = ok ? 4'd7 : 4'd0;   // rule 8: odd type
+      12'b?????011?0?0: o = ok ? 4'd8 : 4'd0;   // rule 9: misfit
+      12'b?????111?010: o = ok ? 4'd9 : 4'd0;   // rule 10: reversed
+      12'b????1111?000: o = ok ? 4'd10 : 4'd0;   // rule 11: disagree
+      12'b???1?111?000: o = ok ? 4'd10 : 4'd0;   // rule 12: disagree
+      12'b?0100?11?000: o = ok ? 4'd11 : 4'd0;   // rule 13: blank unexplained
+      12'b0??00111?000: o = ok ? 4'd12 : 4'd0;   // rule 14: off list
+      12'b?1100?11?000: o = ok ? 4'd13 : 4'd0;   // rule 15: blank explained
+      12'b1?000111?000: o = ok ? 4'd14 : 4'd0;   // rule 16: always
       default: o = 4'd0;
     endcase
   end

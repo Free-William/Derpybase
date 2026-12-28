@@ -705,10 +705,19 @@ def eval_doc_fact(row, root=claims.ROOT):
     def filter_rows(rows, kv, skip):
         return [r for r in rows if all(r.get(k) == v for k, v in kv.items() if k not in skip)]
 
+    def contains_bounded(haystack, needle):
+        import re
+        pat = re.escape(needle)
+        if needle and needle[0].isdigit():
+            pat = r"(?<!\d)" + pat
+        if needle and needle[-1].isdigit():
+            pat = pat + r"(?!\d)"
+        return re.search(pat, haystack) is not None
+
     if op == "contains_fmt":
         needle = spec.format(value=row["value"])
         with open(os.path.join(root, sources[0]), encoding="utf-8") as fh:
-            if needle not in fh.read():
+            if not contains_bounded(fh.read(), needle):
                 return "expected %r in %s" % (needle, sources[0])
         return None
     if op == "csv_prefix":
@@ -722,7 +731,7 @@ def eval_doc_fact(row, root=claims.ROOT):
         kv = parse_kv(spec)
         matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col", "fmt"})
         needle = kv["fmt"].format(value=row["value"])
-        if not any(needle in r.get(kv["col"], "") for r in matched):
+        if not any(contains_bounded(r.get(kv["col"], ""), needle) for r in matched):
             return "expected %r in %s %s" % (needle, sources[0], spec)
         return None
     if op == "csv_count_ne":
@@ -907,6 +916,52 @@ class StandardD2WholeDocument(unittest.TestCase):
                          ("per_value_language_standards", "R1|R2|R4"), ("kernel_v038", "v0.3.99")):
             mut = dict(by_id[fid], value=bad)
             self.assertIsNotNone(eval_doc_fact(mut), "mutated doc_facts row %s=%s was not caught" % (fid, bad))
+
+    def test_d2_source_citation_digit_extensions_fail(self):
+        """Source-only regression: changing every occurrence of a PR/version/ref citation in its source file by
+        appending a digit (e.g. 853->8530, 514->5140, 755->7550) while leaving README, doc_facts.csv and claims
+        untouched must fail eval_doc_fact."""
+        rows = {r["id"]: r for r in claims.read(os.path.join(claims.ROOT, "modules/timelines/why-hard/rows/doc_facts.csv"))}
+        cases = [
+            ("pr_tries_eras", "docs/22-the-story-so-far.md", "PR 853)", "PR 8530)", 1),
+            ("pr_metal_ladder", "modules/timelines/rows/tries.csv", "PR 514)", "PR 5140)", 3),
+            ("pr_host_reasons_walk", "docs/22-the-story-so-far.md", "PR 408, 755", "PR 408, 7550", 1),
+            ("kernel_v037", "modules/derpish/findings/kernel/test_dkernel.py", "v0.3.7", "v0.3.70", 1),
+            ("kernel_v038", "modules/claims/rows/checks.csv", "v0.3.8", "v0.3.80", 1),
+            ("blind_takes_bus_ref", "modules/terrain/rows/walks.csv", "cloud.000458", "cloud.0004580", 1),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for fid, rel, old, bad, min_occ in cases:
+                dst = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(os.path.join(claims.ROOT, rel), dst)
+                with open(dst, encoding="utf-8") as fh:
+                    orig = fh.read()
+                self.assertGreaterEqual(orig.count(old), min_occ, "%s expected >=%d of %r in %s" % (fid, min_occ, old, rel))
+                self.assertIsNone(eval_doc_fact(rows[fid], root=tmp), "%s clean copy failed" % fid)
+                try:
+                    with open(dst, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(orig.replace(old, bad))
+                    err = eval_doc_fact(rows[fid], root=tmp)
+                    self.assertIsNotNone(err, "%s false pass after replacing all %r -> %r in %s" % (fid, old, bad, rel))
+                finally:
+                    with open(dst, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(orig)
+
+            # Combined source-only mutation: all three PR citation substitutions applied together.
+            story = os.path.join(tmp, "docs/22-the-story-so-far.md")
+            tries = os.path.join(tmp, "modules/timelines/rows/tries.csv")
+            with open(story, encoding="utf-8") as fh:
+                s_orig = fh.read()
+            with open(tries, encoding="utf-8") as fh:
+                t_orig = fh.read()
+            with open(story, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(s_orig.replace("PR 853)", "PR 8530)").replace("PR 408, 755", "PR 408, 7550"))
+            with open(tries, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(t_orig.replace("PR 514)", "PR 5140)"))
+            for fid in ("pr_tries_eras", "pr_metal_ladder", "pr_host_reasons_walk"):
+                self.assertIsNotNone(eval_doc_fact(rows[fid], root=tmp),
+                                     "combined citation mutation false pass on %s" % fid)
 
     def test_d2_every_readme_number_date_and_id_is_claimed(self):
         """Whole-document scanner: every number, date, timestamp, PR/version/rule/path/standard ID in

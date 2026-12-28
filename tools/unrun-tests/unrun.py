@@ -407,6 +407,16 @@ def plan(tests, text, skips):
     return run, skipped
 
 
+TEST_PREFIX = "test"
+CLASS_PREFIX = "Test"
+GUARD_UNCERTAIN_NODES = (
+    "If", "Try", "TryStar", "With", "AsyncWith", "For", "AsyncFor", "While", "Match",
+    "FunctionDef", "AsyncFunctionDef", "ClassDef", "ExceptHandler",
+)
+_GUARD_UNCERTAIN_TYPES = tuple(getattr(ast, n) for n in GUARD_UNCERTAIN_NODES if hasattr(ast, n))
+_FINALBODY_UNSAFE_TYPES = _GUARD_UNCERTAIN_TYPES + (ast.Return, ast.Raise, ast.Break, ast.Continue)
+
+
 def _is_main_guard(node):
     """True for `if __name__ == "__main__":` (or reversed operands) as an actual AST If node."""
     if not isinstance(node, ast.If):
@@ -430,40 +440,32 @@ def _dotted_name(node):
     return []
 
 
-def _loaded_names(nodes):
-    """Variable names read by code in nodes (comments, docstrings and strings never count)."""
-    out = set()
-    for root in nodes:
-        for node in ast.walk(root):
-            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                out.add(node.id)
-    return out
-
-
-def _collect_module_defs(stmts):
-    """Collect module-scope function and class definitions (including inside non-main if/try/with blocks)."""
+def _collect_module_defs(stmts, top_idx=None):
+    """Collect module-scope (def_node, top_idx) for functions and classes, tracking each top-level statement index."""
     funcs, classes = [], []
-    for s in stmts:
+    for i, s in enumerate(stmts):
+        idx = i if top_idx is None else top_idx
         if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            funcs.append(s)
+            funcs.append((s, idx))
         elif isinstance(s, ast.ClassDef):
-            classes.append(s)
-        elif isinstance(s, ast.If) and not _is_main_guard(s):
-            for grp in (s.body, s.orelse):
-                f, c = _collect_module_defs(grp)
+            classes.append((s, idx))
+        elif isinstance(s, ast.If):
+            groups = (s.orelse,) if _is_main_guard(s) else (s.body, s.orelse)
+            for grp in groups:
+                f, c = _collect_module_defs(grp, idx)
                 funcs.extend(f)
                 classes.extend(c)
-        elif isinstance(s, ast.Try):
+        elif isinstance(s, ast.Try) or (hasattr(ast, "TryStar") and isinstance(s, ast.TryStar)):
             for grp in (s.body, s.orelse, s.finalbody):
-                f, c = _collect_module_defs(grp)
+                f, c = _collect_module_defs(grp, idx)
                 funcs.extend(f)
                 classes.extend(c)
             for h in s.handlers:
-                f, c = _collect_module_defs(h.body)
+                f, c = _collect_module_defs(h.body, idx)
                 funcs.extend(f)
                 classes.extend(c)
         elif isinstance(s, (ast.With, ast.AsyncWith)):
-            f, c = _collect_module_defs(s.body)
+            f, c = _collect_module_defs(s.body, idx)
             funcs.extend(f)
             classes.extend(c)
     return funcs, classes
@@ -490,73 +492,158 @@ def _is_safe_unittest_main(call, ut_mods, ut_main_names):
     return True
 
 
+def _is_exit_call(node):
+    return isinstance(node, ast.Call) and _dotted_name(node.func) in (
+        ["exit"], ["quit"], ["sys", "exit"], ["os", "_exit"],
+    )
+
+
 def _is_exit_stmt(stmt):
     """True for an unconditional raise or sys.exit/exit/quit/os._exit call that terminates before later statements."""
     if isinstance(stmt, ast.Raise):
         return True
-    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
-        parts = _dotted_name(stmt.value.func)
-        return parts in (["exit"], ["quit"], ["sys", "exit"], ["os", "_exit"])
+    if isinstance(stmt, ast.Expr) and _is_exit_call(stmt.value):
+        return True
+    return False
+
+
+def _guard_is_uncertain(stmts):
+    """True when a __main__ guard contains any branch, try/except, with, loop, match, or nested def/class."""
+    for s in stmts:
+        for node in ast.walk(s):
+            if isinstance(node, _GUARD_UNCERTAIN_TYPES):
+                return True
     return False
 
 
 def _stmts_run_unittest_main(stmts, ut_mods, ut_main_names):
-    """True when stmts unconditionally execute a safe unittest.main(...) call (not in comments, strings, or branches)."""
+    """True when straight-line stmts unconditionally execute a safe unittest.main(...) call."""
+    if _guard_is_uncertain(stmts):
+        return False
     for s in stmts:
         if _is_exit_stmt(s):
             return False
-        if isinstance(s, ast.Expr) and _is_safe_unittest_main(s.value, ut_mods, ut_main_names):
-            return True
-        if isinstance(s, ast.Assign) and _is_safe_unittest_main(s.value, ut_mods, ut_main_names):
-            return True
-        if isinstance(s, ast.Try) and (
-            _stmts_run_unittest_main(s.body, ut_mods, ut_main_names)
-            or _stmts_run_unittest_main(s.finalbody, ut_mods, ut_main_names)
-        ):
-            return True
-        if isinstance(s, (ast.With, ast.AsyncWith)) and _stmts_run_unittest_main(s.body, ut_mods, ut_main_names):
+        if isinstance(s, (ast.Expr, ast.Assign)) and _is_safe_unittest_main(s.value, ut_mods, ut_main_names):
             return True
     return False
 
 
-def _reachable_from_main(tree, main_guards, all_funcs):
-    """Names statically reachable from the __main__ guard(s) and top-level executable statements."""
-    func_map = {f.name: f for f in all_funcs}
-    assign_map = {}
-    for s in tree.body:
-        if isinstance(s, ast.Assign):
-            for tgt in s.targets:
-                if isinstance(tgt, ast.Name):
-                    assign_map.setdefault(tgt.id, []).append(s.value)
-        elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.value is not None:
-            assign_map.setdefault(s.target.id, []).append(s.value)
+def _definite_calls_in_expr(expr, out):
+    """Record names definitely called (`ast.Call` with `ast.Name` func) when evaluating expr unconditionally."""
+    if expr is None:
+        return
+    if isinstance(expr, ast.Call):
+        if isinstance(expr.func, ast.Name):
+            out.add(expr.func.id)
+        _definite_calls_in_expr(expr.func, out)
+        for arg in expr.args:
+            _definite_calls_in_expr(arg, out)
+        for kw in expr.keywords:
+            _definite_calls_in_expr(kw.value, out)
+        return
+    if isinstance(expr, ast.BoolOp):
+        if expr.values:
+            _definite_calls_in_expr(expr.values[0], out)
+        return
+    if isinstance(expr, ast.IfExp):
+        _definite_calls_in_expr(expr.test, out)
+        return
+    if isinstance(expr, ast.Compare):
+        _definite_calls_in_expr(expr.left, out)
+        if expr.comparators:
+            _definite_calls_in_expr(expr.comparators[0], out)
+        return
+    if isinstance(expr, ast.Lambda):
+        return
+    if isinstance(expr, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+        if expr.generators:
+            _definite_calls_in_expr(expr.generators[0].iter, out)
+        return
+    for child in ast.iter_child_nodes(expr):
+        if isinstance(child, ast.expr):
+            _definite_calls_in_expr(child, out)
 
-    seed = [stmt for g in main_guards for stmt in g.body]
-    for s in tree.body:
-        if (
-            not isinstance(
-                s,
-                (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Assign, ast.AnnAssign, ast.Import, ast.ImportFrom),
-            )
-            and not _is_main_guard(s)
+
+def _is_clean_finally(stmts, local_funcs):
+    """True when a finally block only performs non-exiting cleanup (no control flow, return, raise, exit, or local calls)."""
+    for s in stmts:
+        for node in ast.walk(s):
+            if isinstance(node, _FINALBODY_UNSAFE_TYPES):
+                return False
+            if _is_exit_call(node):
+                return False
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in local_funcs:
+                return False
+    return True
+
+
+def _definite_calls_in_stmts(stmts, local_funcs, allow_clean_finally=False):
+    """Names definitely called along straight-line execution of stmts (stops at any branch, return, raise, or exit)."""
+    out = set()
+    for s in stmts:
+        if isinstance(s, (ast.Expr, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Assert, ast.Delete)):
+            for child in ast.iter_child_nodes(s):
+                if isinstance(child, ast.expr):
+                    _definite_calls_in_expr(child, out)
+            if _is_exit_stmt(s):
+                break
+        elif isinstance(s, (ast.Return, ast.Raise)):
+            for child in ast.iter_child_nodes(s):
+                if isinstance(child, ast.expr):
+                    _definite_calls_in_expr(child, out)
+            break
+        elif isinstance(s, (ast.Pass, ast.Import, ast.ImportFrom, ast.Global, ast.Nonlocal)):
+            continue
+        elif (
+            allow_clean_finally
+            and isinstance(s, ast.Try)
+            and not s.handlers
+            and not s.orelse
+            and _is_clean_finally(s.finalbody, local_funcs)
         ):
-            seed.append(s)
+            out.update(_definite_calls_in_stmts(s.body, local_funcs, allow_clean_finally=True))
+        else:
+            break
+    return out
 
-    reached, queue = set(), list(_loaded_names(seed))
+
+def _reachable_from_main(tree, main_guards, all_funcs, ut_mods, ut_main_names):
+    """Synchronous function names definitely called from straight-line __main__ execution (no dead branches or bare refs)."""
+    sync_func_map = {f.name: f for f in all_funcs if isinstance(f, ast.FunctionDef)}
+    all_func_names = {f.name for f in all_funcs}
+
+    seed_calls = set()
+    guard_set = {id(g) for _, g in main_guards}
+    for s in tree.body:
+        if id(s) in guard_set:
+            if not _guard_is_uncertain(s.body):
+                seed_calls.update(_definite_calls_in_stmts(s.body, all_func_names, allow_clean_finally=False))
+                if _stmts_run_unittest_main(s.body, ut_mods, ut_main_names) or any(_is_exit_stmt(x) for x in s.body):
+                    break
+        elif isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)):
+            continue
+        elif isinstance(s, (ast.Expr, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Assert, ast.Delete)):
+            for child in ast.iter_child_nodes(s):
+                if isinstance(child, ast.expr):
+                    _definite_calls_in_expr(child, seed_calls)
+            if _is_exit_stmt(s):
+                break
+        elif isinstance(s, ast.Raise):
+            break
+
+    reached, queue = set(), list(seed_calls)
     while queue:
         name = queue.pop()
         if name in reached:
             continue
         reached.add(name)
-        if name in func_map:
-            queue.extend(_loaded_names(func_map[name].body))
-        if name in assign_map:
-            queue.extend(_loaded_names(assign_map[name]))
+        if name in sync_func_map:
+            queue.extend(_definite_calls_in_stmts(sync_func_map[name].body, all_func_names, allow_clean_finally=True))
     return reached
 
 
 def _analyze_test_file(body):
-    """Inspect a test file via AST: return (has_main, test_funcs, ut_classes, pytest_classes, runs_ut_main, reached)."""
+    """Inspect a test file via AST: return (has_main, guard_uncertain, test_funcs, ut_classes, pytest_classes, runs_ut_main, reached)."""
     tree = ast.parse(body)
     ut_mods, ut_main_names, tc_names = set(), set(), set()
     for node in ast.walk(tree):
@@ -573,9 +660,16 @@ def _analyze_test_file(body):
                 elif alias.name in ("TestCase", "IsolatedAsyncioTestCase"):
                     tc_names.add(alias.asname or alias.name)
 
-    main_guards = [n for n in tree.body if _is_main_guard(n)]
-    all_funcs, all_classes = _collect_module_defs(tree.body)
-    test_funcs = [f.name for f in all_funcs if f.name.startswith("test_")]
+    main_guards = [(i, n) for i, n in enumerate(tree.body) if _is_main_guard(n)]
+    func_entries, class_entries = _collect_module_defs(tree.body)
+    all_funcs = [f for f, _ in func_entries]
+    all_classes = [c for c, _ in class_entries]
+    class_max_idx = {}
+    for c, idx in class_entries:
+        class_max_idx[c.name] = max(class_max_idx.get(c.name, -1), idx)
+
+    # Default pytest collects any function starting with `test` (e.g. test_x, testFailure, test).
+    test_funcs = [f.name for f in all_funcs if f.name.startswith(TEST_PREFIX)]
 
     # Fixed point for unittest.TestCase subclasses (including wrapped base lists, aliases, and local inheritance).
     ut_classes = set()
@@ -597,11 +691,11 @@ def _analyze_test_file(body):
                     changed = True
                     break
 
-    # Classes defining (or locally inheriting) test_* methods.
+    # Classes defining (or locally inheriting) test* methods (both pytest and unittest match the `test` prefix).
     has_test_method = {
         c.name
         for c in all_classes
-        if any(isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith("test_") for m in c.body)
+        if any(isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith(TEST_PREFIX) for m in c.body)
     }
     changed = True
     while changed:
@@ -622,34 +716,54 @@ def _analyze_test_file(body):
         for c in all_classes
         if c.name not in ut_classes
         and (
-            (c.name.startswith("Test") and (c.name in has_test_method or bool(c.bases)))
+            (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_method or bool(c.bases)))
             or (c.name in has_test_method and bool(c.bases))
         )
     ]
 
-    runs_ut_main = any(_stmts_run_unittest_main(g.body, ut_mods, ut_main_names) for g in main_guards)
-    reached = _reachable_from_main(tree, main_guards, all_funcs) if main_guards else set()
-    return bool(main_guards), test_funcs, ut_classes, pytest_classes, runs_ut_main, reached
+    guard_uncertain = any(_guard_is_uncertain(g.body) for _, g in main_guards)
+    # unittest.main() only discovers TestCase classes already defined before its guard executes, with no earlier exit.
+    early_top_exit = next((i for i, s in enumerate(tree.body) if _is_exit_stmt(s)), None)
+    last_ut_class_idx = max((class_max_idx[name] for name in ut_classes), default=-1)
+    runs_ut_main = False
+    for gi, g in main_guards:
+        if early_top_exit is not None and gi >= early_top_exit:
+            break
+        if _guard_is_uncertain(g.body):
+            break
+        if _stmts_run_unittest_main(g.body, ut_mods, ut_main_names):
+            runs_ut_main = gi > last_ut_class_idx
+            break
+        if any(_is_exit_stmt(s) for s in g.body):
+            break
+    reached = _reachable_from_main(tree, main_guards, all_funcs, ut_mods, ut_main_names) if main_guards else set()
+    return bool(main_guards), guard_uncertain, test_funcs, ut_classes, pytest_classes, runs_ut_main, reached
 
 
 def run_commands(path, repo=REPO):
     """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
     one that checks at import time, runs as the script it was written as. pytest also runs it when the script
-    would leave tests out: a test function unreachable from __main__, any plain pytest test class (unittest.main
-    never runs those), or TestCases with no safe unittest.main() call. Over-running is safe; leaving tests out is not."""
+    would leave tests out: any control flow/handler in __main__, any test* function not definitely called from
+    __main__, any plain pytest Test* class, or TestCases without an unconditional unittest.main() after their
+    definition. Over-running is safe; leaving tests out is not."""
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
     try:
-        has_main, funcs, ut_classes, pytest_classes, runs_ut_main, reached = _analyze_test_file(body)
+        has_main, guard_uncertain, funcs, ut_classes, pytest_classes, runs_ut_main, reached = _analyze_test_file(body)
     except SyntaxError:
         return [[sys.executable, path]]
+    has_tests = bool(funcs or ut_classes or pytest_classes)
     if not has_main:
-        has_tests = bool(funcs or ut_classes or pytest_classes)
         script, pytest = not has_tests, has_tests
     else:
         uncalled = [n for n in funcs if n not in reached]
         script = True
-        pytest = bool(uncalled or pytest_classes or (ut_classes and not runs_ut_main))
+        pytest = bool(
+            (has_tests and guard_uncertain)
+            or uncalled
+            or pytest_classes
+            or (ut_classes and not runs_ut_main)
+        )
     out = []
     if script:
         out.append([sys.executable, path])

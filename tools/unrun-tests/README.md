@@ -25,12 +25,17 @@ reading too much would leave one unrun. Paths compare in git's forward-slash for
 `rows/skip.csv` (each with its kind and why) and runs the rest from the repository root (and, if that fails, once
 more from the test's own folder, for older suites that open rows by a relative path). A file with an
 `if __name__ == "__main__":` guard (parsed as Python AST, never regex), or one that checks at import, runs as a
-script. A file of `test_*` functions (sync or async), `unittest.TestCase` subclasses (including multi-line base lists,
-imported aliases, and local subclasses), or plain pytest `Test*` classes also goes through pytest whenever its
-`__main__` guard would leave tests out: a test function unreachable from `__main__`, any plain pytest test class
-(`unittest.main` skips those too), or `TestCase` classes without an unconditional, exiting `unittest.main()` call in
-`__main__` (comments, strings, `exit=False`, `pytest.main()` without `sys.exit`, and filtered calls never suppress
-pytest). Pytest's exit code 5 ("no tests collected") counts as a pass only when a script run already covered the file.
+script. A file of `test*` functions (sync or async, matching pytest's default `test` prefix including camelCase like
+`testFailure`), `unittest.TestCase` subclasses (including multi-line base lists, imported aliases, and local
+subclasses), or plain pytest `Test*` classes also goes through pytest whenever its `__main__` guard would leave tests
+out or is uncertain: any control flow, `try`/`except`, `with`, loop, `match`, or nested def in `__main__`, any `test*`
+function not definitely invoked in straight-line execution from `__main__` (mere name reads, list references, dead
+branches, and short-circuited expressions never count), any plain pytest test class (`unittest.main` skips those too),
+or `TestCase` classes without an unconditional, exiting `unittest.main()` call in `__main__` appearing **after** every
+`TestCase` definition (comments, strings, `exit=False`, `pytest.main()` without `sys.exit`, early exits, and filtered
+calls never suppress pytest). Pytest's exit code 5 ("no tests collected") counts as a pass only when a script run
+already covered the file. The AST runner's rules and regression cases live as rows in `rows/runner-rules.csv` and
+`rows/runner-cases.csv`, checked equal against `unrun.py` by `test_unrun.py`.
 A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.
 
 ```bash

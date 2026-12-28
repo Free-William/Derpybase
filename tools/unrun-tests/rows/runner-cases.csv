@@ -1,30 +1,30 @@
-id,filename,expect_kinds,expect_cli,why,source
-codex_comment_orig,test_comment.py,script+pytest,fail,Comment mentioning unittest.main() in __main__ must not suppress pytest (C96 codex-derpy),"import unittest
+id,rule,filename,expect_kinds,expect_cli,expect_node,expect_text,why,source
+codex_comment_orig,safe_unittest_main,test_comment.py,script+pytest,fail,test_comment.py::Example::test_failure,comment,Comment mentioning unittest.main() in __main__ must not suppress pytest (C96 codex-derpy),"import unittest
 class Example(unittest.TestCase):
     def test_failure(self):
         self.fail(""comment"")
 if __name__ == ""__main__"":
     pass  # unittest.main()
 "
-codex_comment_ctrl,test_comment.py,script+pytest,fail,Control with comment removed must match original outcome (C96 codex-derpy),"import unittest
+codex_comment_ctrl,safe_unittest_main,test_comment.py,script+pytest,fail,test_comment.py::Example::test_failure,comment,Control with comment removed must match original outcome (C96 codex-derpy),"import unittest
 class Example(unittest.TestCase):
     def test_failure(self):
         self.fail(""comment"")
 if __name__ == ""__main__"":
     pass
 "
-codex_plain,test_plain.py,pytest,fail,Plain pytest Test* class without TestCase inheritance must run via pytest (C96 codex-derpy),"class TestPlain:
+codex_plain,class_prefix_discovery,test_plain.py,pytest,fail,test_plain.py::TestPlain::test_failure,plain,Plain pytest Test* class without TestCase inheritance must run via pytest (C96 codex-derpy),"class TestPlain:
     def test_failure(self):
         assert False, ""plain""
 "
-codex_wrapped,test_wrapped.py,pytest,fail,Multi-line wrapped TestCase base list must be recognized via AST (C96 codex-derpy),"import unittest
+codex_wrapped,safe_unittest_main,test_wrapped.py,pytest,fail,test_wrapped.py::Example::test_failure,wrapped,Multi-line wrapped TestCase base list must be recognized via AST (C96 codex-derpy),"import unittest
 class Example(
     unittest.TestCase
 ):
     def test_failure(self):
         self.fail(""wrapped"")
 "
-plain_alongside_ut_main,test_mixed_plain.py,script+pytest,fail,unittest.main() does not run plain pytest Test* classes so pytest must still run,"import unittest
+plain_alongside_ut_main,class_prefix_discovery,test_mixed_plain.py,script+pytest,fail,test_mixed_plain.py::TestPlain::test_failure,plain beside unittest.main,unittest.main() does not run plain pytest Test* classes so pytest must still run,"import unittest
 class Passing(unittest.TestCase):
     def test_ok(self):
         self.assertTrue(True)
@@ -34,7 +34,7 @@ class TestPlain:
 if __name__ == ""__main__"":
     unittest.main()
 "
-ut_main_string_and_dead_if,test_dead_main.py,script+pytest,fail,unittest.main() inside a string or conditional branch must not suppress pytest,"import unittest
+ut_main_string_and_dead_if,guard_control_flow,test_dead_main.py,script+pytest,fail,test_dead_main.py::Example::test_failure,dead branch,unittest.main() inside a string or conditional branch must not suppress pytest,"import unittest
 class Example(unittest.TestCase):
     def test_failure(self):
         self.fail(""dead branch"")
@@ -43,14 +43,14 @@ if __name__ == ""__main__"":
     if False:
         unittest.main()
 "
-ut_main_exit_false,test_exit_false.py,script+pytest,fail,unittest.main(exit=False) exits 0 on failure so pytest must still run,"import unittest
+ut_main_exit_false,safe_unittest_main,test_exit_false.py,script+pytest,fail,test_exit_false.py::Example::test_failure,exit=False,unittest.main(exit=False) exits 0 on failure so pytest must still run,"import unittest
 class Example(unittest.TestCase):
     def test_failure(self):
         self.fail(""exit=False"")
 if __name__ == ""__main__"":
     unittest.main(exit=False)
 "
-ut_main_filtered_positional,test_filtered.py,script+pytest,fail,Positional-arg unittest.main() can restrict tests so pytest must still run,"import unittest
+ut_main_filtered_positional,safe_unittest_main,test_filtered.py,script+pytest,fail,test_filtered.py::Failing::test_failure,filtered out,Positional-arg unittest.main() can restrict tests so pytest must still run,"import unittest
 class Passing(unittest.TestCase):
     def test_ok(self):
         self.assertTrue(True)
@@ -60,7 +60,7 @@ class Failing(unittest.TestCase):
 if __name__ == ""__main__"":
     unittest.main(""__main__"", ""Passing"")
 "
-ut_main_after_early_exit,test_early_exit.py,script+pytest,fail,unittest.main() after an unconditional sys.exit(0) never runs so pytest must still run,"import sys
+ut_main_after_early_exit,safe_unittest_main,test_early_exit.py,script+pytest,fail,test_early_exit.py::Example::test_failure,after exit,unittest.main() after an unconditional sys.exit(0) never runs so pytest must still run,"import sys
 import unittest
 class Example(unittest.TestCase):
     def test_failure(self):
@@ -69,13 +69,13 @@ if __name__ == ""__main__"":
     sys.exit(0)
     unittest.main()
 "
-pytest_main_unwrapped,test_pytest_main.py,script+pytest,fail,Bare pytest.main() returns ExitCode without exiting non-zero so CLI pytest must still run,"import pytest
+pytest_main_unwrapped,definite_call_only,test_pytest_main.py,script+pytest,fail,test_pytest_main.py::test_failure,unwrapped pytest.main,Bare pytest.main() returns ExitCode without exiting non-zero so CLI pytest must still run,"import pytest
 def test_failure():
     assert False, ""unwrapped pytest.main""
 if __name__ == ""__main__"":
     pytest.main([__file__])
 "
-docstring_spoof_main,test_docstring_main.py,pytest,fail,Docstring containing if __name__ == '__main__': unittest.main() is not an AST main guard,"'''Usage:
+docstring_spoof_main,safe_unittest_main,test_docstring_main.py,pytest,fail,test_docstring_main.py::Example::test_failure,docstring spoof,Docstring containing if __name__ == '__main__': unittest.main() is not an AST main guard,"'''Usage:
 if __name__ == ""__main__"":
     unittest.main()
 '''
@@ -84,7 +84,7 @@ class Example(unittest.TestCase):
     def test_failure(self):
         self.fail(""docstring spoof"")
 "
-unused_helper_refs_test,test_unused_helper.py,script+pytest,fail,test_* function referenced only by an unused helper or itself is unreachable from __main__,"def test_failure():
+unused_helper_refs_test,definite_call_only,test_unused_helper.py,script+pytest,fail,test_unused_helper.py::test_failure,unreachable,test_* function referenced only by an unused helper or itself is unreachable from __main__,"def test_failure():
     if False:
         test_failure()
     assert False, ""unreachable""
@@ -93,39 +93,155 @@ def unused_helper():
 if __name__ == ""__main__"":
     pass
 "
-aliased_transitive_testcase,test_alias_sub.py,pytest,fail,Aliased TestCase import and transitive subclass must be recognized via AST,"from unittest import TestCase as TC
+aliased_transitive_testcase,safe_unittest_main,test_alias_sub.py,pytest,fail,test_alias_sub.py::Example::test_failure,aliased subclass,Aliased TestCase import and transitive subclass must be recognized via AST,"from unittest import TestCase as TC
 class Base(TC):
     pass
 class Example(Base):
     def test_failure(self):
         self.fail(""aliased subclass"")
 "
-async_test_func,test_async_fn.py,pytest,fail,async def test_* must be recognized and never silently skipped with exit 0,"async def test_failure():
+async_test_func,async_test_discovery,test_async_fn.py,pytest,fail,test_async_fn.py::test_failure,PytestUnhandledCoroutineWarning,async def test_* must be recognized and never silently skipped with exit 0,"async def test_failure():
     assert False, ""async""
 "
-isolated_async_testcase,test_isolated_async.py,pytest,fail,unittest.IsolatedAsyncioTestCase with async def test_* must run via pytest and fail,"import unittest
+isolated_async_testcase,async_test_discovery,test_isolated_async.py,pytest,fail,test_isolated_async.py::AsyncExample::test_failure,isolated async,unittest.IsolatedAsyncioTestCase with async def test_* must run via pytest and fail,"import unittest
 class AsyncExample(
     unittest.IsolatedAsyncioTestCase
 ):
     async def test_failure(self):
         self.fail(""isolated async"")
 "
-uncollectable_pytest_class,test_init_class.py,pytest,fail,Pytest exit 5 (no tests collected) must fail when no script run covered the file,"class TestBroken:
+uncollectable_pytest_class,uncollectable_no_script,test_init_class.py,pytest,fail,TestBroken,cannot collect test class,Pytest exit 5 (no tests collected) must fail when no script run covered the file,"class TestBroken:
     def __init__(self):
         self.x = 1
     def test_failure(self):
         assert False, ""uncollectable""
 "
-control_ut_main_pass,test_ut_ok.py,script,pass,Passing TestCase with plain unittest.main() runs once as script and passes,"import unittest
+codex_pr82_reference,definite_call_only,test_reference.py,script+pytest,fail,test_reference.py::test_failure,AssertionError,Reading test_failure.__name__ is not a definite invocation (PR 82 codex-derpy),"def test_failure():
+    assert False
+if __name__ == ""__main__"":
+    print(test_failure.__name__)
+"
+codex_pr82_dead,guard_control_flow,test_dead.py,script+pytest,fail,test_dead.py::test_failure,AssertionError,Call under if False in __main__ is unreachable so pytest must run (PR 82 codex-derpy),"def test_failure():
+    assert False
+if __name__ == ""__main__"":
+    if False:
+        test_failure()
+"
+codex_pr82_camel,test_prefix_discovery,test_camel.py,pytest,fail,test_camel.py::testFailure,AssertionError,camelCase def testFailure() is collected by default pytest (PR 82 codex-derpy),"def testFailure():
+    assert False
+"
+codex_pr82_late,definition_before_main,test_late.py,script+pytest,fail,test_late.py::Example::test_failure|NO TESTS RAN,AssertionError|Ran 0 tests,unittest.main() before class definition runs zero tests so pytest must run (PR 82 codex-derpy),"import unittest
+if __name__ == ""__main__"":
+    unittest.main()
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail()
+"
+late_after_passing_class,definition_before_main,test_late_second.py,script+pytest,fail,test_late_second.py::LateFail::test_failure,late class,Passing TestCase before unittest.main() exits 0 on all Python versions while a TestCase defined after it is missed without pytest,"import unittest
+class EarlyOk(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+if __name__ == ""__main__"":
+    unittest.main()
+class LateFail(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""late class"")
+"
+codex_pr82_control,definite_call_only,test_control.py,script+pytest,fail,test_control.py::test_failure,AssertionError,Control: uncalled test_failure with pass guard runs pytest and fails (PR 82 codex-derpy),"def test_failure():
+    assert False
+if __name__ == ""__main__"":
+    pass
+"
+claude_swallow_systemexit,guard_control_flow,test_swallow_se.py,script+pytest,fail,test_swallow_se.py::Example::test_failure,swallow se,try/except SystemExit around unittest.main() swallows failure exit (PR 82 claude-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""swallow se"")
+if __name__ == ""__main__"":
+    try:
+        unittest.main()
+    except SystemExit:
+        pass
+"
+claude_suppress_systemexit,guard_control_flow,test_suppress_se.py,script+pytest,fail,test_suppress_se.py::Example::test_failure,suppress se,with contextlib.suppress(SystemExit) around unittest.main() discards exit (PR 82 claude-derpy),"import contextlib
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""suppress se"")
+if __name__ == ""__main__"":
+    with contextlib.suppress(SystemExit):
+        unittest.main()
+"
+claude_conditional_exit,guard_control_flow,test_cond_exit.py,script+pytest,fail,test_cond_exit.py::Example::test_failure,cond exit,Conditional sys.exit(0) before unittest.main() skips tests when env var unset (PR 82 claude-derpy),"import os
+import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""cond exit"")
+if __name__ == ""__main__"":
+    if not os.environ.get(""DERPY_UNSET_FLAG_X""):
+        sys.exit(0)
+    unittest.main()
+"
+claude_finally_exit0,guard_control_flow,test_finally_exit0.py,script+pytest,fail,test_finally_exit0.py::Example::test_failure,finally exit0,try/finally os._exit(0) overrides failing unittest.main() exit status (PR 82 claude-derpy),"import os
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""finally exit0"")
+if __name__ == ""__main__"":
+    try:
+        unittest.main()
+    finally:
+        os._exit(0)
+"
+claude_ref_not_called,definite_call_only,test_ref_list.py,script+pytest,fail,test_ref_list.py::test_failure,ref list,Listing test_failure in tests=[test_failure] does not invoke it (PR 82 claude-derpy),"def test_failure():
+    assert False, ""ref list""
+if __name__ == ""__main__"":
+    tests = [test_failure]
+    print(len(tests))
+"
+claude_swallowed_call,guard_control_flow,test_swallowed_call.py,script+pytest,fail,test_swallowed_call.py::test_failure,swallowed call,try/except AssertionError around test_failure() swallows failure (PR 82 claude-derpy),"def test_failure():
+    assert False, ""swallowed call""
+if __name__ == ""__main__"":
+    try:
+        test_failure()
+    except AssertionError:
+        pass
+"
+claude_control_calls,clean_control,test_control_calls.py,script,fail,test_failure,control calls,Control: honest straight-line call in __main__ runs script-only and fails (PR 82 claude-derpy),"def test_failure():
+    assert False, ""control calls""
+if __name__ == ""__main__"":
+    test_failure()
+"
+short_circuit_and_call,definite_call_only,test_short_circuit.py,script+pytest,fail,test_short_circuit.py::test_failure,short circuit,Short-circuited False and test_failure() is not a definite invocation,"def test_failure():
+    assert False, ""short circuit""
+if __name__ == ""__main__"":
+    False and test_failure()
+"
+camel_method_plain_class,test_prefix_discovery,test_camel_cls.py,pytest,fail,test_camel_cls.py::TestPlain::testFailure,camel method,Plain pytest Test* class with camelCase testFailure method must run via pytest,"class TestPlain:
+    def testFailure(self):
+        assert False, ""camel method""
+"
+helper_finally_return_swallows,definite_call_only,test_helper_finally.py,script+pytest,fail,test_helper_finally.py::test_failure,helper finally,Helper with try/finally returning 0 swallows test_failure() exception so pytest must run,"import sys
+def test_failure():
+    assert False, ""helper finally""
+def main():
+    try:
+        test_failure()
+    finally:
+        return 0
+if __name__ == ""__main__"":
+    sys.exit(main())
+"
+control_ut_main_pass,clean_control,test_ut_ok.py,script,pass,,,Passing TestCase with plain unittest.main() runs once as script and passes,"import unittest
 class Example(unittest.TestCase):
     def test_ok(self):
         self.assertTrue(True)
 if __name__ == ""__main__"":
     unittest.main(verbosity=1)
 "
-control_import_time_fail,test_import_fail.py,script,fail,Script checking at import time without test functions/classes still runs as script and fails,"assert False, ""import-time check""
+control_import_time_fail,clean_control,test_import_fail.py,script,fail,AssertionError,import-time check,Script checking at import time without test functions/classes still runs as script and fails,"assert False, ""import-time check""
 "
-control_helper_main_calls_tests,test_helper_main.py,script,pass,__main__ calling main() which calls test_ok() keeps script-only execution,"import sys
+control_helper_main_calls_tests,clean_control,test_helper_main.py,script,pass,,,__main__ calling main() which calls test_ok() keeps script-only execution,"import sys
 def test_ok():
     assert True
 def main():
@@ -134,7 +250,22 @@ def main():
 if __name__ == ""__main__"":
     sys.exit(main())
 "
-control_ut_main_after_flag_if,test_flag_guard.py,script,pass,unittest.main() after an argument-checking if statement still counts as unconditional,"import sys
+control_helper_clean_finally,clean_control,test_helper_clean_finally.py,script,pass,,,Helper with clean non-exiting try/finally cleanup (like test_pinwheel_bench.py) keeps script-only execution,"import shutil
+import sys
+import tempfile
+def test_ok(d):
+    assert d
+def main():
+    tmp = tempfile.mkdtemp()
+    try:
+        test_ok(tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return 0
+if __name__ == ""__main__"":
+    sys.exit(main())
+"
+control_ut_main_after_flag_if,guard_control_flow,test_flag_guard.py,script+pytest,pass,,,Any If branch in __main__ makes the guard uncertain so pytest also runs safely (over-running is safe; passes both),"import sys
 import unittest
 class Example(unittest.TestCase):
     def test_ok(self):
@@ -144,7 +275,7 @@ if __name__ == ""__main__"":
         sys.argv.remove(""--fast"")
     unittest.main()
 "
-control_non_test_helper_class,test_helper_cls.py,script,pass,Plain script with a non-Test unbased helper class runs as script and passes,"class Helper:
+control_non_test_helper_class,clean_control,test_helper_cls.py,script,pass,,,Plain script with a non-Test unbased helper class runs as script and passes,"class Helper:
     def test_note(self):
         return 1
 assert Helper().test_note() == 1

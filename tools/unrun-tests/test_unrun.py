@@ -261,11 +261,28 @@ class UnrunTests(unittest.TestCase):
         rows = unrun.load_skips()
         self.assertTrue(all(r["kind"] for r in rows))
 
-    def test_runner_cases_rows_commands_and_attempt(self):
-        # Row-driven AST test-discovery and runner-call cases (incl. C96 codex-derpy false passes).
+    def test_runner_rules_rows_match_code_and_cases(self):
+        # Rows-first check: runner-rules.csv stays equal to unrun.py constants and covers every case in runner-cases.csv.
+        with open(os.path.join(unrun.HERE, "rows", "runner-rules.csv"), encoding="utf-8", newline="") as f:
+            rules = list(csv.DictReader(f))
         with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
             cases = list(csv.DictReader(f))
-        self.assertGreaterEqual(len(cases), 20)
+        by_rule = {r["rule"]: r for r in rules}
+        self.assertEqual(len(by_rule), len(rules))
+        for r in rules:
+            self.assertTrue(r["why"].strip(), r["rule"])
+            self.assertTrue(hasattr(unrun, r["code_symbol"]), r["code_symbol"])
+        self.assertEqual(by_rule["test_prefix_discovery"]["value"], unrun.TEST_PREFIX)
+        self.assertEqual(by_rule["class_prefix_discovery"]["value"], unrun.CLASS_PREFIX)
+        self.assertEqual(by_rule["guard_control_flow"]["value"].split("|"), list(unrun.GUARD_UNCERTAIN_NODES))
+        used_rules = {c["rule"] for c in cases}
+        self.assertEqual(used_rules, set(by_rule))
+
+    def test_runner_cases_rows_commands_and_attempt(self):
+        # Row-driven AST test-discovery and runner-call cases (incl. C96 codex-derpy and claude-derpy false passes).
+        with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
+            cases = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(cases), 35)
         outcomes = {}
         for row in cases:
             self.assertTrue(row["why"].strip(), row["id"])
@@ -277,13 +294,20 @@ class UnrunTests(unittest.TestCase):
                 self.assertEqual(kinds, row["expect_kinds"], row["id"])
                 res = unrun.attempt(row["filename"], d, 60, repo=d)
                 got = "pass" if res.returncode == 0 else "fail"
-                self.assertEqual(got, row["expect_cli"], f"{row['id']}: rc={res.returncode}\n{res.stdout}\n{res.stderr}")
+                combined = res.stdout + res.stderr
+                self.assertEqual(got, row["expect_cli"], f"{row['id']}: rc={res.returncode}\n{combined}")
+                if row["expect_node"]:
+                    parts = row["expect_node"].split("|")
+                    self.assertTrue(any(p in combined for p in parts), f"{row['id']}: missing {parts} in:\n{combined}")
+                if row["expect_text"]:
+                    parts = row["expect_text"].split("|")
+                    self.assertTrue(any(p in combined for p in parts), f"{row['id']}: missing {parts} in:\n{combined}")
                 outcomes[row["id"]] = (kinds, got)
         # Comment-invariance gate: removing `# unittest.main()` must not change command selection or CLI outcome.
         self.assertEqual(outcomes["codex_comment_orig"], outcomes["codex_comment_ctrl"])
 
     def test_cli_catches_c96_false_passes_end_to_end(self):
-        # End-to-end CLI reproduction of codex-derpy's three C96 fixtures plus comment-removed control.
+        # End-to-end CLI reproduction staging only unrun.py and rows/skip.csv in an isolated git repo.
         with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
             by_id = {r["id"]: r for r in csv.DictReader(f)}
 
@@ -307,19 +331,38 @@ class UnrunTests(unittest.TestCase):
                     timeout=60,
                 )
 
-        three = run_cli_fixture(["codex_comment_orig", "codex_plain", "codex_wrapped"])
-        self.assertEqual(three.returncode, 1, three.stdout + three.stderr)
-        self.assertIn("3 run, 3 failed, 0 skipped", three.stdout)
-        for name in ("test_comment.py", "test_plain.py", "test_wrapped.py"):
-            self.assertIn("FAIL", three.stdout)
-            self.assertIn(name, three.stdout)
+        def assert_cli_catches_all(selected_ids):
+            proc = run_cli_fixture(selected_ids)
+            combined = proc.stdout + proc.stderr
+            self.assertEqual(proc.returncode, 1, combined)
+            n = len(selected_ids)
+            self.assertIn(f"{n} run, {n} failed, 0 skipped", proc.stdout, combined)
+            for cid in selected_ids:
+                row = by_id[cid]
+                self.assertIn("FAIL", proc.stdout)
+                self.assertIn(row["filename"], proc.stdout, combined)
+                node_parts = row["expect_node"].split("|")
+                text_parts = row["expect_text"].split("|")
+                self.assertTrue(any(p in combined for p in node_parts), f"{cid}: missing {node_parts} in:\n{combined}")
+                self.assertTrue(any(p in combined for p in text_parts), f"{cid}: missing {text_parts} in:\n{combined}")
 
-        orig = run_cli_fixture(["codex_comment_orig"])
-        ctrl = run_cli_fixture(["codex_comment_ctrl"])
-        self.assertEqual(orig.returncode, 1, orig.stdout + orig.stderr)
-        self.assertEqual(ctrl.returncode, 1, ctrl.stdout + ctrl.stderr)
-        self.assertIn("1 run, 1 failed, 0 skipped", orig.stdout)
-        self.assertIn("1 run, 1 failed, 0 skipped", ctrl.stdout)
+        # Original C96 3 false passes + comment-removed control.
+        assert_cli_catches_all(["codex_comment_orig", "codex_plain", "codex_wrapped"])
+        assert_cli_catches_all(["codex_comment_orig"])
+        assert_cli_catches_all(["codex_comment_ctrl"])
+
+        # Codex PR 82 4 false passes + control + Python-3.12-proof late second class.
+        assert_cli_catches_all([
+            "codex_pr82_reference", "codex_pr82_dead", "codex_pr82_camel",
+            "codex_pr82_late", "late_after_passing_class", "codex_pr82_control",
+        ])
+
+        # Claude PR 82 7 false passes + control.
+        assert_cli_catches_all([
+            "claude_swallow_systemexit", "claude_suppress_systemexit", "claude_conditional_exit",
+            "claude_finally_exit0", "codex_pr82_dead", "claude_ref_not_called",
+            "claude_swallowed_call", "claude_control_calls",
+        ])
 
 
 if __name__ == "__main__":

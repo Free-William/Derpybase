@@ -1,0 +1,10 @@
+rule,code_symbol,value,effect,why
+test_prefix_discovery,TEST_PREFIX,test,discover_pytest_and_unittest_tests,"Default pytest and unittest collect any function or method starting with 'test' (including camelCase like testFailure)"
+class_prefix_discovery,CLASS_PREFIX,Test,discover_pytest_classes,"Default pytest collects plain Test* classes that unittest.main() never runs"
+guard_control_flow,GUARD_UNCERTAIN_NODES,If|Try|TryStar|With|AsyncWith|For|AsyncFor|While|Match|FunctionDef|AsyncFunctionDef|ClassDef|ExceptHandler,add_pytest_when_file_has_tests,"Any branch, handler, context manager, loop, match, or nested def in __main__ can skip tests or swallow exits; over-running pytest is safe"
+definite_call_only,_definite_calls_in_expr,Call(Name),require_definite_invocation,"Merely referencing a test function (print(fn.__name__), [fn], short-circuit and/or, dead branch) does not run it"
+definition_before_main,_analyze_test_file,guard_idx>last_ut_class_idx,require_prior_definition,"unittest.main() only discovers TestCase subclasses defined before the __main__ guard executes"
+safe_unittest_main,_is_safe_unittest_main,no_args_no_filter_exit_true,suppress_pytest_for_testcases_only,"Comments, strings, exit=False, positional/keyword filters, or early exits before unittest.main() never suppress pytest"
+async_test_discovery,_analyze_test_file,AsyncFunctionDef+PytestUnhandledCoroutineWarning,run_pytest_with_coroutine_error,"async def test* functions and IsolatedAsyncioTestCase must be discovered and fail if unhandled"
+uncollectable_no_script,attempt,exit5_requires_script_run,fail_closed_on_pytest_exit5,"Pytest exit code 5 (no tests collected) counts as pass only when a script run already covered the file"
+clean_control,_analyze_test_file,straight_line_runner,keep_script_only,"Honest straight-line script runners (direct calls, clean finally helper, plain unittest.main()) stay script-only"

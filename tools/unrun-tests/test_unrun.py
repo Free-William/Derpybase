@@ -274,7 +274,8 @@ class UnrunTests(unittest.TestCase):
             self.assertTrue(hasattr(unrun, r["code_symbol"]), r["code_symbol"])
         self.assertEqual(by_rule["test_prefix_discovery"]["value"], unrun.TEST_PREFIX)
         self.assertEqual(by_rule["class_prefix_discovery"]["value"], unrun.CLASS_PREFIX)
-        self.assertEqual(by_rule["guard_control_flow"]["value"].split("|"), list(unrun.GUARD_UNCERTAIN_NODES))
+        self.assertEqual(by_rule["plain_top_level_calls_only"]["value"], unrun.MAIN_GUARD_ALLOWED_STMT)
+        self.assertEqual(by_rule["direct_test_call_no_prior_exit"]["value"].split("|"), list(unrun.NON_EXIT_CALLS))
         used_rules = {c["rule"] for c in cases}
         self.assertEqual(used_rules, set(by_rule))
 
@@ -362,6 +363,11 @@ class UnrunTests(unittest.TestCase):
             "claude_swallow_systemexit", "claude_suppress_systemexit", "claude_conditional_exit",
             "claude_finally_exit0", "codex_pr82_dead", "claude_ref_not_called",
             "claude_swallowed_call", "claude_control_calls",
+        ])
+
+        # Additional plain-call hardening: bare name and helper exits before tests/unittest.main().
+        assert_cli_catches_all([
+            "bare_name_in_guard", "helper_bail_before_test", "helper_bail_before_ut_main",
         ])
 
 

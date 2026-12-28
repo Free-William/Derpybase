@@ -409,12 +409,8 @@ def plan(tests, text, skips):
 
 TEST_PREFIX = "test"
 CLASS_PREFIX = "Test"
-GUARD_UNCERTAIN_NODES = (
-    "If", "Try", "TryStar", "With", "AsyncWith", "For", "AsyncFor", "While", "Match",
-    "FunctionDef", "AsyncFunctionDef", "ClassDef", "ExceptHandler",
-)
-_GUARD_UNCERTAIN_TYPES = tuple(getattr(ast, n) for n in GUARD_UNCERTAIN_NODES if hasattr(ast, n))
-_FINALBODY_UNSAFE_TYPES = _GUARD_UNCERTAIN_TYPES + (ast.Return, ast.Raise, ast.Break, ast.Continue)
+MAIN_GUARD_ALLOWED_STMT = "Expr(Call)"
+NON_EXIT_CALLS = ("print",)
 
 
 def _is_main_guard(node):
@@ -498,152 +494,37 @@ def _is_exit_call(node):
     )
 
 
-def _is_exit_stmt(stmt):
-    """True for an unconditional raise or sys.exit/exit/quit/os._exit call that terminates before later statements."""
-    if isinstance(stmt, ast.Raise):
-        return True
-    if isinstance(stmt, ast.Expr) and _is_exit_call(stmt.value):
-        return True
-    return False
-
-
-def _guard_is_uncertain(stmts):
-    """True when a __main__ guard contains any branch, try/except, with, loop, match, or nested def/class."""
-    for s in stmts:
-        for node in ast.walk(s):
-            if isinstance(node, _GUARD_UNCERTAIN_TYPES):
-                return True
-    return False
-
-
-def _stmts_run_unittest_main(stmts, ut_mods, ut_main_names):
-    """True when straight-line stmts unconditionally execute a safe unittest.main(...) call."""
-    if _guard_is_uncertain(stmts):
+def _top_stmt_may_exit(stmt):
+    """True when a top-level statement before __main__ can exit (raise or exit call outside def/class bodies)."""
+    if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)):
         return False
-    for s in stmts:
-        if _is_exit_stmt(s):
-            return False
-        if isinstance(s, (ast.Expr, ast.Assign)) and _is_safe_unittest_main(s.value, ut_mods, ut_main_names):
+    stack = [stmt]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        if isinstance(node, ast.Raise) or _is_exit_call(node):
             return True
+        stack.extend(ast.iter_child_nodes(node))
     return False
 
 
-def _definite_calls_in_expr(expr, out):
-    """Record names definitely called (`ast.Call` with `ast.Name` func) when evaluating expr unconditionally."""
-    if expr is None:
-        return
-    if isinstance(expr, ast.Call):
-        if isinstance(expr.func, ast.Name):
-            out.add(expr.func.id)
-        _definite_calls_in_expr(expr.func, out)
-        for arg in expr.args:
-            _definite_calls_in_expr(arg, out)
-        for kw in expr.keywords:
-            _definite_calls_in_expr(kw.value, out)
-        return
-    if isinstance(expr, ast.BoolOp):
-        if expr.values:
-            _definite_calls_in_expr(expr.values[0], out)
-        return
-    if isinstance(expr, ast.IfExp):
-        _definite_calls_in_expr(expr.test, out)
-        return
-    if isinstance(expr, ast.Compare):
-        _definite_calls_in_expr(expr.left, out)
-        if expr.comparators:
-            _definite_calls_in_expr(expr.comparators[0], out)
-        return
-    if isinstance(expr, ast.Lambda):
-        return
-    if isinstance(expr, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-        if expr.generators:
-            _definite_calls_in_expr(expr.generators[0].iter, out)
-        return
-    for child in ast.iter_child_nodes(expr):
-        if isinstance(child, ast.expr):
-            _definite_calls_in_expr(child, out)
+def _is_plain_call_stmt(stmt):
+    """True only for a plain top-level call statement (an Expr whose value is a Call)."""
+    return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
 
 
-def _is_clean_finally(stmts, local_funcs):
-    """True when a finally block only performs non-exiting cleanup (no control flow, return, raise, exit, or local calls)."""
-    for s in stmts:
-        for node in ast.walk(s):
-            if isinstance(node, _FINALBODY_UNSAFE_TYPES):
-                return False
-            if _is_exit_call(node):
-                return False
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in local_funcs:
-                return False
-    return True
-
-
-def _definite_calls_in_stmts(stmts, local_funcs, allow_clean_finally=False):
-    """Names definitely called along straight-line execution of stmts (stops at any branch, return, raise, or exit)."""
-    out = set()
-    for s in stmts:
-        if isinstance(s, (ast.Expr, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Assert, ast.Delete)):
-            for child in ast.iter_child_nodes(s):
-                if isinstance(child, ast.expr):
-                    _definite_calls_in_expr(child, out)
-            if _is_exit_stmt(s):
-                break
-        elif isinstance(s, (ast.Return, ast.Raise)):
-            for child in ast.iter_child_nodes(s):
-                if isinstance(child, ast.expr):
-                    _definite_calls_in_expr(child, out)
-            break
-        elif isinstance(s, (ast.Pass, ast.Import, ast.ImportFrom, ast.Global, ast.Nonlocal)):
-            continue
-        elif (
-            allow_clean_finally
-            and isinstance(s, ast.Try)
-            and not s.handlers
-            and not s.orelse
-            and _is_clean_finally(s.finalbody, local_funcs)
-        ):
-            out.update(_definite_calls_in_stmts(s.body, local_funcs, allow_clean_finally=True))
-        else:
-            break
-    return out
-
-
-def _reachable_from_main(tree, main_guards, all_funcs, ut_mods, ut_main_names):
-    """Synchronous function names definitely called from straight-line __main__ execution (no dead branches or bare refs)."""
-    sync_func_map = {f.name: f for f in all_funcs if isinstance(f, ast.FunctionDef)}
-    all_func_names = {f.name for f in all_funcs}
-
-    seed_calls = set()
-    guard_set = {id(g) for _, g in main_guards}
-    for s in tree.body:
-        if id(s) in guard_set:
-            if not _guard_is_uncertain(s.body):
-                seed_calls.update(_definite_calls_in_stmts(s.body, all_func_names, allow_clean_finally=False))
-                if _stmts_run_unittest_main(s.body, ut_mods, ut_main_names) or any(_is_exit_stmt(x) for x in s.body):
-                    break
-        elif isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)):
-            continue
-        elif isinstance(s, (ast.Expr, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Assert, ast.Delete)):
-            for child in ast.iter_child_nodes(s):
-                if isinstance(child, ast.expr):
-                    _definite_calls_in_expr(child, seed_calls)
-            if _is_exit_stmt(s):
-                break
-        elif isinstance(s, ast.Raise):
-            break
-
-    reached, queue = set(), list(seed_calls)
-    while queue:
-        name = queue.pop()
-        if name in reached:
-            continue
-        reached.add(name)
-        if name in sync_func_map:
-            queue.extend(_definite_calls_in_stmts(sync_func_map[name].body, all_func_names, allow_clean_finally=True))
-    return reached
+def _guard_is_plain_calls(guard):
+    """True only when every statement in a __main__ guard is a plain top-level Expr(Call) (and no orelse)."""
+    return bool(guard.body) and not guard.orelse and all(_is_plain_call_stmt(s) for s in guard.body)
 
 
 def _analyze_test_file(body):
-    """Inspect a test file via AST: return (has_main, guard_uncertain, test_funcs, ut_classes, pytest_classes, runs_ut_main, reached)."""
+    """Inspect a test file via AST under the plain top-level call rule:
+    trust the script-only run ONLY when every statement in the __main__ guard is a plain top-level call
+    (an Expr whose value is a Call), with nothing before it that can exit, and each test* function is called
+    that way by its exact name (or each TestCase class is defined before an exiting unittest.main() call).
+    In every other case, pytest also runs."""
     tree = ast.parse(body)
     ut_mods, ut_main_names, tc_names = set(), set(), set()
     for node in ast.walk(tree):
@@ -664,12 +545,17 @@ def _analyze_test_file(body):
     func_entries, class_entries = _collect_module_defs(tree.body)
     all_funcs = [f for f, _ in func_entries]
     all_classes = [c for c, _ in class_entries]
+    sync_func_max_idx = {}
+    for f, idx in func_entries:
+        if isinstance(f, ast.FunctionDef):
+            sync_func_max_idx[f.name] = max(sync_func_max_idx.get(f.name, -1), idx)
     class_max_idx = {}
     for c, idx in class_entries:
         class_max_idx[c.name] = max(class_max_idx.get(c.name, -1), idx)
 
     # Default pytest collects any function starting with `test` (e.g. test_x, testFailure, test).
     test_funcs = [f.name for f in all_funcs if f.name.startswith(TEST_PREFIX)]
+    sync_test_funcs = {name for name in test_funcs if name in sync_func_max_idx}
 
     # Fixed point for unittest.TestCase subclasses (including wrapped base lists, aliases, and local inheritance).
     ut_classes = set()
@@ -721,45 +607,61 @@ def _analyze_test_file(body):
         )
     ]
 
-    guard_uncertain = any(_guard_is_uncertain(g.body) for _, g in main_guards)
-    # unittest.main() only discovers TestCase classes already defined before its guard executes, with no earlier exit.
-    early_top_exit = next((i for i, s in enumerate(tree.body) if _is_exit_stmt(s)), None)
+    plain_guard = bool(main_guards) and all(_guard_is_plain_calls(g) for _, g in main_guards)
+    early_top_exit = next((i for i, s in enumerate(tree.body) if not _is_main_guard(s) and _top_stmt_may_exit(s)), None)
     last_ut_class_idx = max((class_max_idx[name] for name in ut_classes), default=-1)
+
+    called_tests = set()
     runs_ut_main = False
-    for gi, g in main_guards:
-        if early_top_exit is not None and gi >= early_top_exit:
-            break
-        if _guard_is_uncertain(g.body):
-            break
-        if _stmts_run_unittest_main(g.body, ut_mods, ut_main_names):
-            runs_ut_main = gi > last_ut_class_idx
-            break
-        if any(_is_exit_stmt(s) for s in g.body):
-            break
-    reached = _reachable_from_main(tree, main_guards, all_funcs, ut_mods, ut_main_names) if main_guards else set()
-    return bool(main_guards), guard_uncertain, test_funcs, ut_classes, pytest_classes, runs_ut_main, reached
+    if plain_guard:
+        stopped = False
+        for gi, g in main_guards:
+            if stopped or (early_top_exit is not None and gi >= early_top_exit):
+                break
+            for s in g.body:
+                call = s.value
+                if _is_exit_call(call):
+                    stopped = True
+                    break
+                if _is_safe_unittest_main(call, ut_mods, ut_main_names):
+                    if gi > last_ut_class_idx:
+                        runs_ut_main = True
+                    stopped = True
+                    break
+                if isinstance(call.func, ast.Name):
+                    fn = call.func.id
+                    if fn in sync_test_funcs and gi > sync_func_max_idx[fn]:
+                        called_tests.add(fn)
+                        continue
+                    if fn in NON_EXIT_CALLS:
+                        continue
+                # Any other call (e.g. a helper that may call sys.exit(0)) can exit before later statements.
+                stopped = True
+                break
+
+    return bool(main_guards), plain_guard, test_funcs, ut_classes, pytest_classes, runs_ut_main, called_tests
 
 
 def run_commands(path, repo=REPO):
     """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
-    one that checks at import time, runs as the script it was written as. pytest also runs it when the script
-    would leave tests out: any control flow/handler in __main__, any test* function not definitely called from
-    __main__, any plain pytest Test* class, or TestCases without an unconditional unittest.main() after their
-    definition. Over-running is safe; leaving tests out is not."""
+    one that checks at import time, runs as the script it was written as. For files with tests, trust the
+    script-only run ONLY when every statement in the __main__ guard is a plain top-level Expr(Call) with nothing
+    before it that can exit, and each test* function is called that way by its exact name (or all TestCase
+    classes precede an exiting unittest.main() call). In every other case, pytest also runs."""
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
     try:
-        has_main, guard_uncertain, funcs, ut_classes, pytest_classes, runs_ut_main, reached = _analyze_test_file(body)
+        has_main, plain_guard, funcs, ut_classes, pytest_classes, runs_ut_main, called_tests = _analyze_test_file(body)
     except SyntaxError:
         return [[sys.executable, path]]
     has_tests = bool(funcs or ut_classes or pytest_classes)
     if not has_main:
         script, pytest = not has_tests, has_tests
     else:
-        uncalled = [n for n in funcs if n not in reached]
+        uncalled = [n for n in funcs if n not in called_tests]
         script = True
         pytest = bool(
-            (has_tests and guard_uncertain)
+            (has_tests and not plain_guard)
             or uncalled
             or pytest_classes
             or (ut_classes and not runs_ut_main)
@@ -770,7 +672,7 @@ def run_commands(path, repo=REPO):
     if pytest:
         out.append([
             sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-            "-W", "error::pytest.PytestUnhandledCoroutineWarning", path,
+            "-W", "error:async def functions are not natively supported", path,
         ])
     return out
 

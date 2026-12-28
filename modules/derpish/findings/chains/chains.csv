@@ -20,6 +20,7 @@ modules/derpish/examples/duplex/steps.csv,count things,tables,add one,1,2,1,2,ye
 modules/derpish/examples/duplex/steps.csv,count things,tables,each set,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,answer,1,2,5,24,yes,,ok
 modules/derpish/examples/fifo-deadlines/steps.csv,late part,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/room-buffers/steps.csv,book prepared room,calendar/booking,answer,1,2,1,2,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,team list,calendar/booking,answer,1,2,2,4,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,time,1,2,1,2,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,note,1,2,1,2,yes,,ok

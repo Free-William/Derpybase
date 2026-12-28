@@ -65,6 +65,20 @@ The human's part is targeted intervention. Where the models are doing fine, he s
 | 18 Dec | Binary and index forms from the Derpish work: a limited list read together as bit flags in one integer, still transposable and explainable | packed planes (yes, known, held, approved) as a view over tall rows that stay the truth | 0 wrong answers on 400,000 members in every exact form; 13.7 MB packed against 479 MB tall in SQLite; exact in Tableau and Power BI Desktop up to 62 bits (PR 541) | [`modules/bitflags/README.md`](../modules/bitflags/README.md) |
 | 25 Dec | Never code alone: logic used as code also kept as rows, checked equal | Derpish beside the Python, and process documents reproducible from rows | standard D5 met in CI: rule claims in code comments backed by rows (PR 1331) | process log row 60 |
 
+The other half is checking that nothing got stuffed in the closet: work that made sense from an agent's side and was plainly not what was wanted. People do the same all the time, so it is treated as a normal part of working together. Most catches end in a rule or a check rather than a one-off correction. Of the 6 recorded picks made after an agent had already chosen, 4 went another way ([forks report](../modules/forks/views/report.md)).
+
+| Date | What an agent did | Why it made sense from that side | What was wanted | What came out of it | Record |
+|---|---|---|---|---|---|
+| 5 Dec | readied the time-layered Sankey for the launch | it was built, and the recorded choice was to ship | pull it for now and retry toward a better version | a saved option with the condition for reviving it | fork `sankey-at-launch` |
+| 5 Dec | called Studio's Build tab done | 1,502 checks and every review passed, each judging one module from screenshots | parity with Tableau and Power BI on a real screen | the usability floor (U5) | process log row 6; PR 96 |
+| 7 Dec | named the music studio Rowdy Loft | it was the agent's pick among the recorded options | Groovy, with no Loft | renamed everywhere | fork `beat-toy-name` |
+| before 12 Dec | two BI mutation runners reported every break caught | they counted planted breaks, not whether the suite itself ran | a count that means something | a runner refuses to judge until the unmutated suite passes, and a skipped test is never a pass (PRs 112, 114) | [The mistakes we kept](#the-mistakes-we-kept) |
+| 12 Dec | wrote the rule as "don't make our human a barrier" | it said: route to agents whatever agents can do | a blind reader took it as a posture of autonomy; the meaning was to use the human's judgment where it counts | reworded, meaning unchanged (U2) | process log row 26 |
+| 13 Dec | named the plain-English language Tongue | short and literal; the agent's pick among the recorded options | Derpish, since plain "Tongue" invites the wrong jokes | renamed | fork `tongue-name` |
+| 22 Dec | left clones, pulled models, outputs and crash dumps on a box until its disk filled | no rule yet said to remove them | clean up what you create | agents delete what they made, one receipt row per delete, with caps per box (P63) | process log row 56 |
+| 22 Dec | gave credential steps as commands | commands are the usual way to give exact steps | no command that carries an email or password; clicks in Windows or app dialogs instead | P64 | process log row 57 |
+| 22 Dec | recommended the kid register over High Derpish as the default | it was the recorded choice after the tests | a gentle default, with kid words as a switch | the pick and its reason recorded beside the agent's choice | fork `tongue-most-derpish` |
+
 His other contributions, by kind:
 
 | Kind of contribution | What it looks like | Record |

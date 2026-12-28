@@ -32,6 +32,35 @@ def fail_retry(c, crash=False):
 
 
 class Native(unittest.TestCase):
+    def test_sharing_retry(self):
+        import duckdb
+        from duck_store import OPEN_CONFIG
+        real = duckdb.connect
+        for message in ("The file is being used by another process.", "Sharing violation",
+                        "Could not set lock on file"):
+            with patch.object(duckdb, "connect", side_effect=[duckdb.IOException(message), real(config=OPEN_CONFIG)]), \
+                    patch("time.sleep") as sleep:
+                connect().close()
+                sleep.assert_called_once()
+
+    def test_native_only(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "other.duckdb"
+            sqlite3.connect(str(path)).execute("CREATE TABLE x(y)").connection.close()
+            with patch("duckdb.connect") as native, self.assertRaises(db.Refusal):
+                connect(str(path))
+            native.assert_not_called()
+            for contents in (path.read_bytes(), b"malformed file"):
+                path.write_bytes(contents)
+                with self.assertRaises(db.Refusal):
+                    connect(str(path)).close()
+                self.assertEqual(path.read_bytes(), contents)
+        c = connect()
+        self.assertEqual(c.execute("SELECT current_setting('autoload_known_extensions'), "
+                                   "current_setting('autoinstall_known_extensions')").fetchone(), (False, False))
+        c.close()
+
     def test_retry_evidence_commits_together(self):
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder) / "retry.duckdb")
@@ -97,8 +126,9 @@ class Native(unittest.TestCase):
         self.assertGreater(rows[0]["row_id"], rows[-1]["row_id"])
         for backend in ("sqlite", "duckdb"):
             c = db.connect(backend=backend)
-            with self.assertRaises(db.Refusal):
-                db.stage_replay(c, "dict-1", rows + rows[:1])
+            for invalid in ([], ["bad"], rows + rows[:1]):
+                with self.assertRaises(db.Refusal):
+                    db.stage_replay(c, "dict-1", invalid)
             self.assertEqual(c.execute("SELECT COUNT(*) FROM intake").fetchone(), (0,))
             db.stage_replay(c, "dict-1", rows)
             db.admit(c, "dict-1", "2026-01-01T00:00Z")

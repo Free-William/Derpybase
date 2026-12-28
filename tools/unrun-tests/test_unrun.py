@@ -826,6 +826,86 @@ class UnrunTests(unittest.TestCase):
         }
         self.assertNotIn(path, unrun.plan([path], yaml.safe_dump(two_jobs_wf), [])[0])
 
+        # PR 82 fold 10 (codex-beast transitive `needs` finding): reproduce all 3 misses + 3 controls from the
+        # sibling probe verbatim, plus missing, cyclic, and malformed `needs` edge cases.
+        for case, expected_fallback in (
+            ("needs_false", True),
+            ("needs_live", False),
+            ("needs_chain", True),
+            ("needs_list", True),
+            ("needs_always", False),
+            ("independent", False),
+        ):
+            doc = yaml.safe_load(raw_wf)
+            if True in doc:
+                doc["on"] = doc.pop(True)
+            jobs = doc["jobs"]
+            steps = jobs["unrun-tests"]["steps"]
+            test_step = next(s for s in steps if s.get("run") == "python " + path)
+            steps.remove(test_step)
+            owner = jobs["owner"] = {"runs-on": "ubuntu-latest", "steps": [test_step]}
+            jobs["gate"] = {"runs-on": "ubuntu-latest", "if": case == "needs_live", "steps": [{"run": "echo gate"}]}
+            owner["needs"] = "gate"
+            if case == "needs_always":
+                owner["if"] = "always()"
+            if case == "independent":
+                steps.append(test_step.copy())
+            if case in ("needs_chain", "needs_list"):
+                jobs["middle"] = {"runs-on": "ubuntu-latest", "steps": [{"run": "echo middle"}]}
+                if case == "needs_chain":
+                    jobs["middle"]["needs"] = "gate"
+                    owner["needs"] = "middle"
+                else:
+                    owner["needs"] = ["middle", "gate"]
+            run, skips = unrun.plan([path], yaml.safe_dump(doc), [])
+            self.assertEqual(skips, [], case)
+            self.assertEqual(path in run, expected_fallback, case)
+
+        # Conservative handling of missing, self-cyclic, mutually cyclic, malformed, and explicit `true`/`success()` needs.
+        conservative_cases = {
+            "missing_dep": {
+                "owner": {"runs-on": "ubuntu-latest", "needs": "ghost", "steps": [{"run": "python " + path}]},
+            },
+            "missing_dep_even_always": {
+                "owner": {"runs-on": "ubuntu-latest", "needs": "ghost", "if": "always()", "steps": [{"run": "python " + path}]},
+            },
+            "self_cycle": {
+                "owner": {"runs-on": "ubuntu-latest", "needs": "owner", "if": "always()", "steps": [{"run": "python " + path}]},
+            },
+            "two_node_cycle": {
+                "a": {"runs-on": "ubuntu-latest", "needs": "b", "steps": [{"run": "echo a"}]},
+                "b": {"runs-on": "ubuntu-latest", "needs": "a", "if": "always()", "steps": [{"run": "python " + path}]},
+            },
+            "malformed_needs_int": {
+                "owner": {"runs-on": "ubuntu-latest", "needs": 123, "steps": [{"run": "python " + path}]},
+            },
+            "malformed_needs_empty_str": {
+                "owner": {"runs-on": "ubuntu-latest", "needs": "", "steps": [{"run": "python " + path}]},
+            },
+            "needs_false_with_if_true": {
+                "gate": {"runs-on": "ubuntu-latest", "if": False, "steps": [{"run": "echo gate"}]},
+                "owner": {"runs-on": "ubuntu-latest", "needs": "gate", "if": True, "steps": [{"run": "python " + path}]},
+            },
+            "needs_false_with_success": {
+                "gate": {"runs-on": "ubuntu-latest", "if": False, "steps": [{"run": "echo gate"}]},
+                "owner": {"runs-on": "ubuntu-latest", "needs": "gate", "if": "${{ success() }}", "steps": [{"run": "python " + path}]},
+            },
+        }
+        for label, jobs_dict in conservative_cases.items():
+            doc = {"on": "push", "jobs": jobs_dict}
+            self.assertIn(path, unrun.plan([path], yaml.safe_dump(doc), [])[0], label)
+
+        # Positive control: live multi-hop chain and `always()` recovery in intermediate job grant credit.
+        live_chain_wf = {
+            "on": "push",
+            "jobs": {
+                "gate": {"runs-on": "ubuntu-latest", "if": False, "steps": [{"run": "echo gate"}]},
+                "middle": {"runs-on": "ubuntu-latest", "needs": "gate", "if": "${{ always() }}", "steps": [{"run": "echo mid"}]},
+                "owner": {"runs-on": "ubuntu-latest", "needs": ["middle"], "steps": [{"run": "python " + path}]},
+            },
+        }
+        self.assertNotIn(path, unrun.plan([path], yaml.safe_dump(live_chain_wf), [])[0])
+
     def test_committed_run_from_folder_rows_load_and_validate(self):
         self.assertTrue(os.path.isfile(unrun.RUN_FROM_FOLDER))
         rows = unrun.load_run_from_folder()

@@ -116,30 +116,104 @@ def _step_writes_pytest_addopts_to_github_env(run_script):
     )
 
 
-def _condition_always_true(obj):
-    """True only when a job or step omits `if` or sets a provably true condition (true, success(), always())."""
+def _condition_kind(obj):
+    """Classify a job or step `if:` condition: 'default', 'true', 'success', 'always', or 'other'."""
     if not isinstance(obj, dict) or "if" not in obj:
-        return True
+        return "default"
     cond = obj["if"]
     if cond is True:
-        return True
+        return "true"
     if not isinstance(cond, str):
-        return False
+        return "other"
     s = cond.strip()
     m = re.fullmatch(r"\$\{\{\s*(.*?)\s*\}\}", s, re.S)
     if m:
         s = m.group(1).strip()
-    return s.lower() in ("true", "success()", "always()")
+    low = s.lower()
+    if low == "true":
+        return "true"
+    if low == "success()":
+        return "success"
+    if low == "always()":
+        return "always"
+    return "other"
+
+
+def _condition_always_true(obj):
+    """True only when a job or step omits `if` or sets a provably true condition (true, success(), always())."""
+    return _condition_kind(obj) in ("default", "true", "success", "always")
+
+
+def _job_needs(job):
+    """Return list of prerequisite job IDs for a job mapping, or None if `needs` is malformed."""
+    if not isinstance(job, dict) or "needs" not in job or job["needs"] is None:
+        return []
+    raw = job["needs"]
+    if isinstance(raw, str):
+        return [raw] if raw else None
+    if isinstance(raw, list):
+        return raw if all(isinstance(x, str) and x for x in raw) else None
+    return None
+
+
+def _live_job_ids(jobs_map):
+    """Return the set of job IDs in a workflow document that provably run, checking `if` and transitive `needs`.
+    A job with missing, malformed, or cyclic `needs` is conservatively excluded even with `if: always()`.
+    A job with explicit `if: always()` and a valid acyclic `needs` graph runs even if a prerequisite is skipped;
+    default, `true`, and `success()` jobs require every transitive prerequisite to be live."""
+    valid_memo = {}
+
+    def graph_valid(jid, visiting):
+        if jid in visiting:
+            return False
+        if jid in valid_memo:
+            return valid_memo[jid]
+        job = jobs_map.get(jid)
+        if not isinstance(job, dict):
+            return False
+        deps = _job_needs(job)
+        if deps is None:
+            valid_memo[jid] = False
+            return False
+        visiting.add(jid)
+        ok = all(graph_valid(dep, visiting) for dep in deps)
+        visiting.remove(jid)
+        valid_memo[jid] = ok
+        return ok
+
+    live_memo = {}
+
+    def is_live(jid):
+        if jid in live_memo:
+            return live_memo[jid]
+        if not graph_valid(jid, set()):
+            live_memo[jid] = False
+            return False
+        job = jobs_map[jid]
+        kind = _condition_kind(job)
+        if kind == "other":
+            live_memo[jid] = False
+            return False
+        if kind == "always":
+            live_memo[jid] = True
+            return True
+        deps = _job_needs(job)
+        ok = all(is_live(dep) for dep in deps)
+        live_memo[jid] = ok
+        return ok
+
+    return {jid for jid in jobs_map if is_live(jid)}
 
 
 def workflow_steps(text):
     """(step, folder, shell, pytest_env_dirty) for every unconditional step of every YAML document in text, as a YAML
-    parser reads it. Only steps whose job and step both omit `if` or set a provably true condition are returned for
-    coverage credit; conditional steps still track possible GITHUB_ENV PYTEST_ADDOPTS writes for later steps in the
-    same job. Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those,
-    from the runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is
-    True when workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier
-    step in the same job wrote PYTEST_ADDOPTS to GITHUB_ENV / github.env. A document that doesn't parse names nothing.
+    parser reads it. Only steps whose job (including its transitive `needs` graph, unless overridden by `if: always()`
+    on a valid acyclic graph) and step both omit `if` or set a provably true condition are returned for coverage
+    credit; conditional steps still track possible GITHUB_ENV PYTEST_ADDOPTS writes for later steps in the same job.
+    Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
+    runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True when
+    workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier step in
+    the same job wrote PYTEST_ADDOPTS to GITHUB_ENV / github.env. A document that doesn't parse names nothing.
     A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
     try:
         docs = list(yaml.safe_load_all(text))
@@ -149,16 +223,17 @@ def workflow_steps(text):
     for doc in docs:
         doc_env = None
         if isinstance(doc, list):
-            jobs = [({"runs-on": "ubuntu-latest"}, doc)]
+            jobs = [(True, {"runs-on": "ubuntu-latest"}, doc)]
         elif isinstance(doc, dict) and isinstance(doc.get("jobs"), dict):
             doc_env = doc.get("env")
-            jobs = [(j, j.get("steps") or []) for j in doc["jobs"].values() if isinstance(j, dict)]
+            jobs_map = {k: v for k, v in doc["jobs"].items() if isinstance(k, str) and isinstance(v, dict)}
+            live_ids = _live_job_ids(jobs_map)
+            jobs = [(jid in live_ids, j, j.get("steps") or []) for jid, j in jobs_map.items()]
         elif isinstance(doc, dict) and "run" in doc:
-            jobs = [({"runs-on": "ubuntu-latest"}, [doc])]
+            jobs = [(True, {"runs-on": "ubuntu-latest"}, [doc])]
         else:
             continue
-        for job, job_steps in jobs:
-            job_live = _condition_always_true(job)
+        for job_live, job, job_steps in jobs:
             runs_on = job.get("runs-on")
             if isinstance(runs_on, str) and re.fullmatch(r"\$\{\{\s*matrix\.os\s*\}\}", runs_on.strip()):
                 matrix = ((job.get("strategy") or {}).get("matrix") or {}) if isinstance(job.get("strategy"), dict) else {}

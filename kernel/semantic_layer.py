@@ -3218,9 +3218,11 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
     count for each atom, for an interface to draw.
     With _parse_only (NB63 round 11, Antigravity R10-B2), the same parser reads the expression and nothing runs: no store
-    read, no audience check, no clock. It returns {"status": "parsed", "names": [...]}, every attribute (term:) and flag
+    read, no audience check, no clock. It returns {"status": "parsed", "names": [...], "anyattrs": [(key, value)...]}, every attribute (term:) and flag
     (flag:) the text names, hop filters included: the names _expr_entities gives every gate of a stored expression, and
-    "trees": the (tree, node) pairs under() walks, which the gate clears as keyset() does (_tree_readable; NB63 round 14, H6)."""
+    "trees": the (tree, node) pairs under() walks, which the gate clears as keyset() does (_tree_readable; NB63 round 14, H6). Each anyattr()'s key and
+    value are only recorded: the gate reads the dictionary for them later (_anyattr_shown). At 71c4cf9b the parser itself
+    ran a dictionary SELECT per anyattr(), so this docstring was wrong there (Codex, PR 87); now it holds again."""
     if _parse_only:
         kind = kind or "x"
     else:
@@ -3237,7 +3239,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
     attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, flag_refs, served = set(), [], {}, [], [], [], set(), [], {"tall"}
-    any_named = set()   # what anyattr() names, read only by the parser (SIB-05)
+    any_pairs = set()   # each anyattr()'s (key, value), read only by the parser (SIB-05)
     graph = not _parse_only and ((_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on, kind) is not None))
     index = not _parse_only and ((_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on, kind) is not None))
     if valid_on:
@@ -3338,17 +3340,12 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
                 # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too.
                 # The text names a dictionary key and value, no attribute: parsing reads nothing (NB63 round 11)
-                # Antigravity's PR 87 siblings (SIB-05): the parser reads what an anyattr() names too, every attribute
-                # its key and value match in the dictionary (on any kind) and, where the key is a reference attribute of
-                # a term (audience-refs.csv: period_anchor...), the entity its value names, so a stored expression
-                # (a mart_scope, a proposal) passes the gate of each
+                # Antigravity's PR 87 siblings (SIB-05) and its recheck (BYP-01 to 03): the parser records each anyattr()'s
+                # key and value, and a stored expression holding one (a mart_scope, a proposal) is shown only where
+                # _anyattr_shown passes, the rule keyset() applies at run time. Naming every matched term instead
+                # closed an open expression once any restricted term shared the key and value (BYP-03).
                 if _parse_only:
-                    any_named.update("term:" + r[0][5:] for r in conn.execute(
-                        "SELECT DISTINCT entity FROM store WHERE entity GLOB 'term:*' AND attr IN (?, ?) AND value = ?",
-                        (key, P + _attr_name(key), val)))
-                    ref = AUDIENCE_REFS.get(("term", _attr_name(key)))
-                    if ref in REF_PREFIX and _entity_of(REF_PREFIX[ref], val):
-                        any_named.add(_entity_of(REF_PREFIX[ref], val))
+                    any_pairs.add((key, val))
                 matched = [] if _parse_only else sorted(r[0][5:] for r in conn.execute(
                     "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
                     " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
@@ -3698,7 +3695,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     except (ValueError, IndexError, OverflowError, OSError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if _parse_only:
-        return {"status": "parsed", "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs} | any_named
+        return {"status": "parsed", "anyattrs": sorted(any_pairs), "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs}
                                                     | {ent for _t, ent, _p in flag_refs} | set(hop_named)
                                                     | {n for t, root in trees for n in (root, "kind:" + t)}),
                 "trees": sorted(set(trees))}
@@ -4436,12 +4433,10 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
     t, kind, group_attr, chain_attr, anchor_attr = spec[0]["sql_object"].split("|")
     # SIB-08 on PR 87: the chain and anchor attributes order the versions and pick the group on the anchor day, so a
     # document is read only by an audience that reads all three; a restricted one refused nothing before
-    if not (_readable(conn, chain_attr, kind, audience) and _readable(conn, anchor_attr, kind, audience)):
+    # BYP-04: one refusal whichever of the three it is, before looking anything up, so "not found" says nothing either
+    # (NB63 round 9, R8-B7 named the group attribute here under the term gate; one placeholder now names none)
+    if not all(_readable(conn, x, kind, audience) for x in (group_attr, chain_attr, anchor_attr)):
         j.step("D1 audience", "refused", "the document shape reads %s" % _placeholder("term:x", audience), "sem_fields", "deny by default")
-        return j.finish({"group": group}, "refused: audience", _versions(conn, known_at, audience))
-    if not _readable(conn, group_attr, kind, audience):   # before looking anything up, so "not found" says nothing either
-        j.step("D1 audience", "refused", "%s isn't readable by '%s'" % (_named(conn, "term:" + group_attr, audience, group_attr), audience),
-               "sem_fields", "deny by default")   # NB63 round 9, R8-B7: the attribute is named under the term gate
         return j.finish({"group": group}, "refused: audience", _versions(conn, known_at, audience))
     use = _use or ("document" if _aux(conn, "document", known_at, audience, None) else "tall")
     if use == "document":
@@ -5789,7 +5784,9 @@ def _ref_shown(conn, entity, attr, value, audience, row=None, _seen=()):
         # its kind and the parent attribute of that kind), so an open kind whose parent only a restricted field reads is closed
         r = _expr_parse(conn, value)
         return (value if r is not None and all(_listable(conn, e, audience) for e in r["names"])
-                and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"]) else _placeholder("keyset:x", audience))
+                and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"])
+                and (widest or all(_anyattr_shown(conn, kk, vv, audience) for kk, vv in r.get("anyattrs", ())))
+                else _placeholder("keyset:x", audience))
     if ref == "flag_keys":   # NB63 round 11, R10-B3: the keys the evaluator reads, kept where the audience may list them, in the stored form
         items = _flag_key_items(value)
         keep = [x for x in items or [] if isinstance(x, str) and x and _listable(conn, x, audience)]
@@ -5861,6 +5858,22 @@ def _expr_entities(conn, expr):
     missed seven). None where the parser can't read the expression: no gate may show what it can't read."""
     r = _expr_parse(conn, expr)
     return list(r["names"]) if r else None
+
+
+def _anyattr_shown(conn, key, val, audience):
+    """May `audience` see a stored anyattr(key=val) (Antigravity's PR 87 recheck, BYP-01 to 03): the key is a declared
+    term attribute (MODEL_ATTRS), a reference value passes _ref_shown, and some term the audience may list holds that
+    key and value, read under every spelling of the key. Nothing listable matching: closed (BYP-02b/c, fail closed), and
+    a restricted term that also matches changes nothing (BYP-03).
+    This is conservative dependency discovery over stored term history, with no approval or date filter (Codex, PR 87):
+    a term once holding the key and value counts. Run-time matching (keyset) still reads approved terms at the time asked."""
+    a = _attr_name(key)
+    if a not in MODEL_ATTRS.get("term", ()):
+        return False
+    if AUDIENCE_REFS.get(("term", a)) and _ref_shown(conn, "term:x", a, val, audience) != val:
+        return False
+    return any(_listable(conn, e, audience) for (e,) in conn.execute(
+        "SELECT DISTINCT entity FROM store WHERE entity GLOB 'term:*' AND attr IN (?, ?) AND value = ?", (a, P + a, val)))
 
 
 def _expr_parse(conn, expr):

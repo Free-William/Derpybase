@@ -9189,6 +9189,55 @@ def t97_pr87_siblings_restricted_data_shapes_no_answer():
     check("SIB-08: ... and still answered for the restricted audience",
           sl.document(conn, "HW-0502323", audience="restricted", record=False)["status"] == "answered")
 
+
+def t98_pr87_recheck_stored_anyattr_reads_as_run():
+    """Antigravity's recheck of PR 87 (71c4cf9b): a stored anyattr() (a mart_scope, a proposal of one) was shown by what
+    the parser named, the terms its key and value matched, and that differed from the rule keyset() applies: a key
+    spelled local.sem.owner matched nothing and was shown (BYP-01), an undeclared key or a value no term holds named
+    nothing and was shown (BYP-02), and an open expression closed once any restricted term shared its key and value
+    (BYP-03). document() worded its refusal two ways (BYP-04)."""
+    at = "2099-01-01T00:00:00Z"
+
+    def fld(name, kind, src, sens):
+        F = "field:" + name
+        return [(F, "label", name), (F, "role", "dimension"), (F, "entity_kind", kind), (F, "source_attr", src), (F, "transform", "none"), (F, "sensitivity", sens)]
+
+    def term(name, owner):
+        return [("term:" + name, "meaning", name), ("term:" + name, "type", "text"), ("term:" + name, "owner", owner)]
+
+    def store(extra=()):
+        conn, _ = fresh()
+        sl.admit_rows(conn, "s98-m", term("pub_a", "open_team") + fld("pub_a", "acct", "pub_a", "public")
+                      + term("sec_x", "stealth_owner") + fld("sec_x", "acct", "sec_x", "restricted")
+                      + [("term:pub_a", sl.P + "deprecated_by", "sec_x")] + list(extra), at)
+        sl.admit_rows(conn, "s98-d", [("acct:1", "pub_a", "x"), ("acct:1", "sec_x", "y")], "2099-01-02T00:00:00Z", origin="observed")
+        M = "mart:s98_m"
+        sl.admit_rows(conn, "s98-mart", [(M, "mart_subject", "open"), (M, "mart_fields", "pub_a"), (M, "mart_surfaces", "surface:tall"),
+                                         (M, "mart_scope_kind", "acct"), (M, "mart_scope", "anyattr(owner=open_team)")], "2099-01-03T00:00:00Z")
+        return conn, M
+
+    conn, M = store()
+    for i, e in enumerate(("anyattr(local.sem.owner=stealth_owner)", "pub_a = x and anyattr(local.sem.owner=stealth_owner)",
+                           "anyattr(local.sem.deprecated_by=sec_x)", "anyattr(owner=future_secret_team)")):
+        sl.propose(conn, M, sl.P + "mart_scope", e, "steward", "2099-01-04T00:%02d:00Z" % i)
+    out = _r9_text([sl.export_model(conn, "2099-01-05T00:00:00Z", audience="public"), sl.object_page(conn, M, "public")])
+    for x, why in (("stealth_owner", "BYP-01: a local.sem.owner spelling"), ("deprecated_by=sec_x", "BYP-02a: an undeclared key"),
+                   ("future_secret_team", "BYP-02b: a value no term holds")):
+        check("%s in a stored anyattr() isn't shown at public" % why, x not in out)
+    check("BYP-03 control: an open stored anyattr(owner=open_team) is shown at public", "anyattr(owner=open_team)" in sl.object_page(conn, M, "public"))
+    conn2, M2 = store(term("sec_y", "open_team") + fld("sec_y", "acct", "sec_y", "restricted"))
+    check("BYP-03: ... and still is once a restricted term also has owner open_team",
+          sl.object_page(conn, M, "public") == sl.object_page(conn2, M2, "public"))
+    check("BYP-0x: the restricted audience still sees every stored anyattr()", "future_secret_team" in _r9_text([sl.export_model(conn, "2099-01-05T00:00:00Z", audience="restricted")]))
+    # BYP-04: one D1 refusal whichever document attribute the audience can't read
+    seen = set()
+    for src in ("hw_claim_id", "prior_version", "service_from"):
+        c, _ = fresh()
+        sl.admit_rows(c, "s98-doc", term("zz_" + src, "t") + fld("zz_" + src, "hwclm", src, "restricted"), at)
+        d = sl.document(c, "HW-0502323", audience="internal", record=False)
+        seen.add((d["status"], json.dumps([st for st in d["steps"] if st["joint"] == "D1 audience"], sort_keys=True, default=str)))
+    check("BYP-04: document() refuses the same way for a restricted group, chain or anchor attribute (%d ways)" % len(seen), len(seen) == 1)
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

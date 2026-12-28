@@ -48,7 +48,7 @@ class Duplex(unittest.TestCase):
         db.execute("CREATE TABLE jobs(pages, sides, copies, ordinal)")
         db.executemany("INSERT INTO jobs VALUES(?,?,?,?)",
                        ((*case[:3], i) for i, case in enumerate(cases)))
-        sql = compiler.to_sql(lang, *key, "jobs", order_col="ordinal")
+        sql = compiler.to_sql(lang, *key, "jobs", order_col="ordinal", data="sandbox")
         results = db.execute(sql).fetchall()
         self.assertEqual(len(results), len(cases))
         for (pages, sides, copies, expected), (value, reason) in zip(cases, results):

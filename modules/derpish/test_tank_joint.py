@@ -40,7 +40,7 @@ class TankCheck(unittest.TestCase):
 
     def compare(self, cases):
         rows = [dict(zip(FIELDS, values)) for values, _ in cases]
-        results = compiler.run_sql_rows(self.lang, *KEY, rows)
+        results = compiler.run_sql_rows(self.lang, *KEY, rows, data="sandbox")
         self.assertEqual(len(rows), len(results))
         for row, (_, expected), (value, note) in zip(rows, cases, results):
             if expected is True:

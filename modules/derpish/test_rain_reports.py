@@ -43,7 +43,7 @@ class Reports(unittest.TestCase):
 
     def test_corrections(self):
         def sql(name, line):
-            [(value, note)] = compiler.run_sql_rows(self.lang, name, scope, [line])
+            [(value, note)] = compiler.run_sql_rows(self.lang, name, scope, [line], data="sandbox")
             return d.Held(note) if note else value == 1
 
         ns = {}

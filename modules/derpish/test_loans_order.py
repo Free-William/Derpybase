@@ -32,7 +32,7 @@ class Loans(unittest.TestCase):
             if not returns_first:
                 lang.steps[key][-1]["args"] = "late|out then|0"
             fn = compiler.load_python(lang, *key)
-            sql = compiler.to_sql(lang, *key, "loans")
+            sql = compiler.to_sql(lang, *key, "loans", data="sandbox")
             extra = 0
             for due, returned in product(values, repeat=2):
                 row = dict(due=due, returned=returned, cutoff=cutoff.isoformat())

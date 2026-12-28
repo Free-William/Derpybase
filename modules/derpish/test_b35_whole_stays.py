@@ -181,7 +181,7 @@ class ReadCentsParityTest(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute("CREATE TABLE t(id INTEGER, amt)")
         db.executemany("INSERT INTO t VALUES (?, ?)", [(i, raw) for i, (raw, _) in enumerate(cases)])
-        sql = cp.to_sql(T, "cents of row", "tables", "t")
+        sql = cp.to_sql(T, "cents of row", "tables", "t", data="sandbox")
         sql_rows = db.execute(sql).fetchall()
         self.assertEqual(len(sql_rows), len(cases))
 
@@ -227,7 +227,7 @@ class ReadCentsParityTest(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute("CREATE TABLE t(id INTEGER, amt)")
         db.executemany("INSERT INTO t VALUES (?, ?)", [(i, bad) for i, bad in enumerate(sql_bad_cases)])
-        sql = cp.to_sql(T, "cents of row", "tables", "t")
+        sql = cp.to_sql(T, "cents of row", "tables", "t", data="sandbox")
         sql_rows = db.execute(sql).fetchall()
 
         for bad, sql_got in zip(sql_bad_cases, sql_rows):
@@ -277,6 +277,7 @@ class ReadCentsParityTest(unittest.TestCase):
             sql_row = cp.run_sql_rows(
                 T, "held then cents", "tables",
                 [{"amt": sample["amt"], "stop": 1 if sample["stop"] else 0}],
+                data="sandbox",
             )[0]
             if sample["stop"]:
                 self.assertEqual(_norm_py(r_i)[0], "held")
@@ -298,7 +299,7 @@ class ReadCentsParityTest(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute("CREATE TABLE t(amt)")
         db.executemany("INSERT INTO t VALUES (?)", [(s,) for s in overflows])
-        sql = cp.to_sql(T, "cents of row", "tables", "t")
+        sql = cp.to_sql(T, "cents of row", "tables", "t", data="sandbox")
         for s, got in zip(overflows, db.execute(sql).fetchall()):
             with self.subTest(s=s):
                 self.assertIsNone(got[0], f"SQL must hold 64-bit overflow {s!r}, got {got!r}")
@@ -319,7 +320,7 @@ class ReadCentsParityTest(unittest.TestCase):
             ("-" + "0" * 4300 + "92233720368547758.07", -9223372036854775807),
             ("  " + "0" * 4300 + "42.5  ", 4250),
         ]
-        sql_valid = cp.run_sql_rows(T, "cents of row", "tables", [{"amt": raw} for raw, _ in valid_cases])
+        sql_valid = cp.run_sql_rows(T, "cents of row", "tables", [{"amt": raw} for raw, _ in valid_cases], data="sandbox")
         for (raw, want), sql_got in zip(valid_cases, sql_valid):
             with self.subTest(n_chars=len(raw), want=want):
                 r_i, r_l, r_s = _run_py3(T, "cents of row", "tables", "row", {"amt": raw})
@@ -333,7 +334,7 @@ class ReadCentsParityTest(unittest.TestCase):
             "0" * 4300 + "$1.23",
             "-" + "0" * 4300 + ".",
         ]
-        sql_bad = cp.run_sql_rows(T, "cents of row", "tables", [{"amt": raw} for raw in invalid_cases])
+        sql_bad = cp.run_sql_rows(T, "cents of row", "tables", [{"amt": raw} for raw in invalid_cases], data="sandbox")
         for raw, sql_got in zip(invalid_cases, sql_bad):
             with self.subTest(bad_tail=raw[-8:]):
                 r_i, r_l, r_s = _run_py3(T, "cents of row", "tables", "row", {"amt": raw})
@@ -390,7 +391,7 @@ class ReadCentsParityTest(unittest.TestCase):
             ri, rl, rs = _run_py3(T, "is valid cents", "tables", "row", r)
             self.assertEqual(ri, rl)
             self.assertEqual(ri, rs)
-        sql_valid = cp.run_sql_rows(T, "is valid cents", "tables", rows)
+        sql_valid = cp.run_sql_rows(T, "is valid cents", "tables", rows, data="sandbox")
         self.assertEqual([x[0] for x in sql_valid], [1, 0, 1])
 
         for r in rows:
@@ -403,13 +404,13 @@ class ReadCentsParityTest(unittest.TestCase):
         clean_batch = [{"amt": "10.00"}, {"amt": "5.25"}]
         for v in _run_py3(T, "sum cents batch", "tables", "rows", clean_batch):
             self.assertEqual(v, 1525)
-        self.assertEqual(cp.run_sql_rows(T, "sum cents batch", "tables", clean_batch), [(1525, None)])
+        self.assertEqual(cp.run_sql_rows(T, "sum cents batch", "tables", clean_batch, data="sandbox"), [(1525, None)])
 
         bad_batch = [{"amt": "10.00"}, {"amt": "$bad"}, {"amt": "5.25"}]
         for v in _run_py3(T, "sum cents batch", "tables", "rows", bad_batch):
             self.assertEqual(_norm_py(v)[0], "held")
             self.assertIn("is not an amount", _norm_py(v)[1])
-        sql_bad = cp.run_sql_rows(T, "sum cents batch", "tables", bad_batch)
+        sql_bad = cp.run_sql_rows(T, "sum cents batch", "tables", bad_batch, data="sandbox")
         self.assertEqual(len(sql_bad), 1)
         self.assertIsNone(sql_bad[0][0])
         self.assertIn("is not an amount", sql_bad[0][1])

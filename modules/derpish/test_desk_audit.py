@@ -85,8 +85,8 @@ class Desk(unittest.TestCase):
                      AND json_type(body,'$.mark') IS NOT NULL)),0) AS accepted
             FROM source""")
         key = "checked results", SCOPE
-        queries = [compiler.checked_sql(db, "marks", self.lang, *key),
-                   compiler.to_sql(self.lang, *key, "marks")]
+        queries = [compiler.checked_sql(db, "marks", self.lang, *key, data="sandbox"),
+                   compiler.to_sql(self.lang, *key, "marks", data="sandbox")]
         for audit in self.engines():
             for ids in ("", "CAACB", "BAACCB", "XCCX"):
                 roster = [dict(entry=x) for x in ids] + [dict(name="Jo"), {}]

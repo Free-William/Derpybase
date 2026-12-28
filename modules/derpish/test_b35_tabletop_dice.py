@@ -79,7 +79,7 @@ def run_sqlite_rows(T, prog, scope, cols, rows):
     for i, r in enumerate(rows, 1):
         con.execute(f"INSERT INTO items VALUES ({placeholders})", [i] + [r.get(c) for c in cols])
     con.commit()
-    got = cp.run_sql_table(con, "items", T, prog, scope, order_col="ord", require_raw=True)
+    got = cp.run_sql_table(con, "items", T, prog, scope, order_col="ord", require_raw=True, data="sandbox")
     con.close()
     return got
 

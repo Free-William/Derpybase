@@ -10,17 +10,17 @@ class RawFields(unittest.TestCase):
         for key, spec in lang.programs.items():
             if not key[1].startswith("games/ironsworn"):
                 continue
-            cols = compiler.sql_fields(lang, *key)
+            cols = compiler.sql_fields(lang, *key, data="sandbox")
             row = dict.fromkeys(cols, 2)
             run = compiler.load_python(lang, *key)
-            self.assertEqual(compiler.run_sql_rows(lang, *key, [row]), [(run(row), None)])
+            self.assertEqual(compiler.run_sql_rows(lang, *key, [row], data="sandbox"), [(run(row), None)])
             for field in cols:
                 for bad in ("01", b"1", 1.0, None, -2**63, "1\0tail"):
                     sample = dict(row, **{field: bad})
                     with self.subTest(key=key, field=field, bad=bad):
                         self.assertIsInstance(run(sample), d.Held)
-                        self.assertIsInstance(d.run(lang, *key, {spec["takes"]: sample}), d.Held)
-                        [(value, reason)] = compiler.run_sql_rows(lang, *key, [sample])
+                        self.assertIsInstance(d.run(lang, *key, {spec["takes"]: sample}, data="sandbox"), d.Held)
+                        [(value, reason)] = compiler.run_sql_rows(lang, *key, [sample], data="sandbox")
                         self.assertIsNone(value)
                         self.assertIn(field, reason)
 

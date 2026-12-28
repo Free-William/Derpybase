@@ -253,7 +253,7 @@ class RetiredTicketReplayTests(unittest.TestCase):
             for prog in ("ticket id", "ticket status", "ticket is active", "ticket is retired"):
                 loaded = compiler.load_python(language, prog, ticketing.SCOPE)
                 standalone = _standalone(language, prog)
-                sql_vals = [row[0] for row in compiler.run_sql_table(con, "t", language, prog, ticketing.SCOPE)]
+                sql_vals = [row[0] for row in compiler.run_sql_table(con, "t", language, prog, ticketing.SCOPE, data="sandbox")]
                 for idx, row in enumerate(sample_rows):
                     interp = derpish.run(language, prog, ticketing.SCOPE, {"row": dict(row)}, data="sandbox")
                     got_loaded = loaded(dict(row))

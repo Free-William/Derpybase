@@ -34,7 +34,7 @@ class SeatImport(unittest.TestCase):
             for result in (derpish.run(lang, *key, {"row": row}, data="sandbox"), compiled(row)):
                 actual = (None, result.note) if isinstance(result, derpish.Held) else (result, None)
                 self.assertEqual(actual, expected, source)
-        self.assertEqual(list(compiler.run_sql_rows(lang, *key, rows)), [e for _, e in cases])
+        self.assertEqual(list(compiler.run_sql_rows(lang, *key, rows, data="sandbox")), [e for _, e in cases])
 
 
 if __name__ == "__main__":

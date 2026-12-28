@@ -123,3 +123,13 @@ test('deleting and undoing each clip preserves the original note ordering', () =
     assert.equal(notes(),original);
   }
 });
+test('uninterrupted build reopens all groups', () => {
+  const s = new Map(), l = studio(s);
+  assert.ok(l.load(build.bare));
+  for (const ops of [build.kit, ...build.steps.map(step => step.ops)]) {
+    assert.ok(l.propose(ops, 'build').ok);
+  }
+  const reopened = studio(s);
+  assert.equal(reopened.history.head, 18);
+  assert.equal(JSON.stringify(reopened.R), JSON.stringify(l.R));
+});

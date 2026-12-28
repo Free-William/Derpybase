@@ -7,3 +7,4 @@ L5,export at an undone position,default applied only and optional full history w
 F1,start a different edit while dragging,keep gestures separate,active pointer
 F2,open a stripped base or malformed redo,refuse whole history,reject bad heads
 F3,fail a write after changing songs,remove stale snapshot and warn,failed write
+L6,finish the guided build without reloading then reopen,retain all 18 groups and exact song rows,uninterrupted build reopens all groups

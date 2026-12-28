@@ -105,8 +105,8 @@ const H = {groups: [], head: 0};
 let pending = null;
 function diff(A, B){ const ops = [];
   for (const t in COLS){ if (!KEYS[t]) continue; const a = {}, b = {}; A[t].forEach(r => a[keyOf(t, r)] = r); B[t].forEach(r => b[keyOf(t, r)] = r);
-    for (const k in a){ if (!b[k]) ops.push({t, k, b: a[k], a: null}); else if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) ops.push({t, k, b: a[k], a: b[k]}); }
-    for (const k in b) if (!a[k]) ops.push({t, k, b: null, a: b[k]}); }
+    for (const k in a){ if (!b[k]) ops.push({t, k, b: clone(a[k]), a: null}); else if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) ops.push({t, k, b: clone(a[k]), a: clone(b[k])}); }
+    for (const k in b) if (!a[k]) ops.push({t, k, b: null, a: clone(b[k])}); }
   return ops; }
 function applyOps(ops, back){ const seq = back ? ops.slice().reverse() : ops;
   seq.forEach(o => { const from = back ? o.a : o.b, to = back ? o.b : o.a, rows = R[o.t], i = rows.findIndex(r => keyOf(o.t, r) === o.k || (from && keyOf(o.t, r) === keyOf(o.t, from)));
@@ -158,7 +158,7 @@ function commit(label){ if (!pending) return false; const before = JSON.parse(pe
   const ops = diff(before, R); if (!ops.length) return false;
   const bad = problems(R);
   if (bad.length){ R = before; engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), refused: bad[0]}); toast('Not done: ' + bad[0]); FEEL.play('refuse'); return false; }
-  H.groups.length = H.head; H.groups.push({time: new Date().toISOString(), label, ops, order: positions(before)}); H.head = H.groups.length; save();
+  H.groups.length = H.head; H.groups.push({time: new Date().toISOString(), label, ops: clone(ops), order: positions(before)}); H.head = H.groups.length; save();
   engine.apply(); emit('change', {tables: new Set(ops.map(o => o.t)), label}); return true; }
 function edit(label, fn){ if (!ready()) return false; begin(); try { fn(R); } catch (e) { R = JSON.parse(pending); pending = null; throw e; } return commit(label); }
 function undo(){ if (!ready()) return; if (!H.head) return toast('Nothing to undo'); const g = H.groups[--H.head]; replay(g, true); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Undo: ' + g.label}); toast('Undid: ' + g.label); }

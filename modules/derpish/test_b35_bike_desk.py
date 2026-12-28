@@ -49,7 +49,8 @@ class Examples(unittest.TestCase):
             self.expect("free time", None, request, [dict(request, end=bad)])
         invalid = dict(request, end=2)
         for repairs in ([invalid, request], [request, invalid]):
-            self.expect("free time", "start must be before end", request, repairs)
+            line = repairs.index(invalid) + 1
+            self.expect("free time", f"line {line}: start must be before end", request, repairs)
 
     def test_missing_ids_cannot_clear_a_booking(self):
         request = dict(bike=1, start=2, end=5)
@@ -57,7 +58,8 @@ class Examples(unittest.TestCase):
             self.expect("free time", "bike ID is missing", bad, [])
             self.expect("free time", "bike ID is missing", bad, [request])
             for repairs in ([bad], [request, bad], [bad, request], [dict(bad, start=6, end=7)]):
-                self.expect("free time", "bike ID is missing", request, repairs)
+                line = 2 if repairs[0] == request else 1
+                self.expect("free time", f"line {line}: bike ID is missing", request, repairs)
         for key in (0, "B-1"):
             row = dict(request, bike=key)
             self.expect("free time", True, row, [request])
@@ -71,8 +73,10 @@ class Examples(unittest.TestCase):
                         for bike in (1, 2):
                             repair = dict(bike=bike, start=first, end=last)
                             request = dict(bike=1, start=start, end=end)
-                            if start >= end or first >= last:
+                            if start >= end:
                                 want = "start must be before end"
+                            elif first >= last:
+                                want = "line 1: start must be before end"
                             elif bike == 1 and set(range(start, end)) & set(range(first, last)):
                                 want = "bike under repair"
                             else:

@@ -407,65 +407,275 @@ def plan(tests, text, skips):
     return run, skipped
 
 
-MAIN = re.compile(r"""^if\s+__name__\s*==\s*['"]__main__['"]\s*:(.*)""", re.M | re.S)
-UNITTEST_MAIN = re.compile(r"unittest\.main")
-PYTEST_MAIN = re.compile(r"pytest\.main")
+def _is_main_guard(node):
+    """True for `if __name__ == "__main__":` (or reversed operands) as an actual AST If node."""
+    if not isinstance(node, ast.If):
+        return False
+    t = node.test
+    if not (isinstance(t, ast.Compare) and len(t.ops) == 1 and isinstance(t.ops[0], ast.Eq) and len(t.comparators) == 1):
+        return False
+    a, b = t.left, t.comparators[0]
+    return (
+        (isinstance(a, ast.Name) and a.id == "__name__" and isinstance(b, ast.Constant) and b.value == "__main__")
+        or (isinstance(b, ast.Name) and b.id == "__name__" and isinstance(a, ast.Constant) and a.value == "__main__")
+    )
 
 
-def referenced(body):
-    """Names the code itself uses (calls, lists of test functions, attributes), so a comment or a docstring that
-    only mentions a test does not count as running it. Strings never count: over-running a test is safe,
-    leaving one out is not."""
-    try:
-        tree = ast.parse(body)
-    except SyntaxError:
-        return set()
+def _dotted_name(node):
+    if isinstance(node, ast.Name):
+        return [node.id]
+    if isinstance(node, ast.Attribute):
+        prefix = _dotted_name(node.value)
+        return prefix + [node.attr] if prefix else []
+    return []
+
+
+def _loaded_names(nodes):
+    """Variable names read by code in nodes (comments, docstrings and strings never count)."""
     out = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Name):
-            out.add(node.id)
-        elif isinstance(node, ast.Attribute):
-            out.add(node.attr)
+    for root in nodes:
+        for node in ast.walk(root):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                out.add(node.id)
     return out
+
+
+def _collect_module_defs(stmts):
+    """Collect module-scope function and class definitions (including inside non-main if/try/with blocks)."""
+    funcs, classes = [], []
+    for s in stmts:
+        if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            funcs.append(s)
+        elif isinstance(s, ast.ClassDef):
+            classes.append(s)
+        elif isinstance(s, ast.If) and not _is_main_guard(s):
+            for grp in (s.body, s.orelse):
+                f, c = _collect_module_defs(grp)
+                funcs.extend(f)
+                classes.extend(c)
+        elif isinstance(s, ast.Try):
+            for grp in (s.body, s.orelse, s.finalbody):
+                f, c = _collect_module_defs(grp)
+                funcs.extend(f)
+                classes.extend(c)
+            for h in s.handlers:
+                f, c = _collect_module_defs(h.body)
+                funcs.extend(f)
+                classes.extend(c)
+        elif isinstance(s, (ast.With, ast.AsyncWith)):
+            f, c = _collect_module_defs(s.body)
+            funcs.extend(f)
+            classes.extend(c)
+    return funcs, classes
+
+
+def _is_safe_unittest_main(call, ut_mods, ut_main_names):
+    """True only for an unrestricted, exiting unittest.main(...) AST call (no exit=False, no module/defaultTest filter)."""
+    if not isinstance(call, ast.Call) or call.args:
+        return False
+    parts = _dotted_name(call.func)
+    is_ut = (
+        (len(parts) == 2 and parts[0] in ut_mods and parts[1] == "main")
+        or (len(parts) == 1 and parts[0] in ut_main_names)
+    )
+    if not is_ut:
+        return False
+    for kw in call.keywords:
+        if kw.arg is None:
+            return False
+        if kw.arg == "exit" and not (isinstance(kw.value, ast.Constant) and kw.value.value is True):
+            return False
+        if kw.arg in ("module", "defaultTest", "argv", "testRunner", "testLoader"):
+            return False
+    return True
+
+
+def _is_exit_stmt(stmt):
+    """True for an unconditional raise or sys.exit/exit/quit/os._exit call that terminates before later statements."""
+    if isinstance(stmt, ast.Raise):
+        return True
+    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
+        parts = _dotted_name(stmt.value.func)
+        return parts in (["exit"], ["quit"], ["sys", "exit"], ["os", "_exit"])
+    return False
+
+
+def _stmts_run_unittest_main(stmts, ut_mods, ut_main_names):
+    """True when stmts unconditionally execute a safe unittest.main(...) call (not in comments, strings, or branches)."""
+    for s in stmts:
+        if _is_exit_stmt(s):
+            return False
+        if isinstance(s, ast.Expr) and _is_safe_unittest_main(s.value, ut_mods, ut_main_names):
+            return True
+        if isinstance(s, ast.Assign) and _is_safe_unittest_main(s.value, ut_mods, ut_main_names):
+            return True
+        if isinstance(s, ast.Try) and (
+            _stmts_run_unittest_main(s.body, ut_mods, ut_main_names)
+            or _stmts_run_unittest_main(s.finalbody, ut_mods, ut_main_names)
+        ):
+            return True
+        if isinstance(s, (ast.With, ast.AsyncWith)) and _stmts_run_unittest_main(s.body, ut_mods, ut_main_names):
+            return True
+    return False
+
+
+def _reachable_from_main(tree, main_guards, all_funcs):
+    """Names statically reachable from the __main__ guard(s) and top-level executable statements."""
+    func_map = {f.name: f for f in all_funcs}
+    assign_map = {}
+    for s in tree.body:
+        if isinstance(s, ast.Assign):
+            for tgt in s.targets:
+                if isinstance(tgt, ast.Name):
+                    assign_map.setdefault(tgt.id, []).append(s.value)
+        elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.value is not None:
+            assign_map.setdefault(s.target.id, []).append(s.value)
+
+    seed = [stmt for g in main_guards for stmt in g.body]
+    for s in tree.body:
+        if (
+            not isinstance(
+                s,
+                (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Assign, ast.AnnAssign, ast.Import, ast.ImportFrom),
+            )
+            and not _is_main_guard(s)
+        ):
+            seed.append(s)
+
+    reached, queue = set(), list(_loaded_names(seed))
+    while queue:
+        name = queue.pop()
+        if name in reached:
+            continue
+        reached.add(name)
+        if name in func_map:
+            queue.extend(_loaded_names(func_map[name].body))
+        if name in assign_map:
+            queue.extend(_loaded_names(assign_map[name]))
+    return reached
+
+
+def _analyze_test_file(body):
+    """Inspect a test file via AST: return (has_main, test_funcs, ut_classes, pytest_classes, runs_ut_main, reached)."""
+    tree = ast.parse(body)
+    ut_mods, ut_main_names, tc_names = set(), set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "unittest" or (alias.name.startswith("unittest.") and alias.asname is None):
+                    ut_mods.add(alias.asname or "unittest")
+                elif alias.name in ("unittest.case", "unittest.async_case") and alias.asname:
+                    ut_mods.add(alias.asname)
+        elif isinstance(node, ast.ImportFrom) and node.module in ("unittest", "unittest.case", "unittest.async_case"):
+            for alias in node.names:
+                if alias.name == "main":
+                    ut_main_names.add(alias.asname or "main")
+                elif alias.name in ("TestCase", "IsolatedAsyncioTestCase"):
+                    tc_names.add(alias.asname or alias.name)
+
+    main_guards = [n for n in tree.body if _is_main_guard(n)]
+    all_funcs, all_classes = _collect_module_defs(tree.body)
+    test_funcs = [f.name for f in all_funcs if f.name.startswith("test_")]
+
+    # Fixed point for unittest.TestCase subclasses (including wrapped base lists, aliases, and local inheritance).
+    ut_classes = set()
+    changed = True
+    while changed:
+        changed = False
+        for c in all_classes:
+            if c.name in ut_classes:
+                continue
+            for base in c.bases:
+                parts = _dotted_name(base)
+                if not parts:
+                    continue
+                if (
+                    (len(parts) == 1 and (parts[0] in tc_names or parts[0] in ut_classes))
+                    or (len(parts) >= 2 and parts[0] in ut_mods and parts[-1] in ("TestCase", "IsolatedAsyncioTestCase"))
+                ):
+                    ut_classes.add(c.name)
+                    changed = True
+                    break
+
+    # Classes defining (or locally inheriting) test_* methods.
+    has_test_method = {
+        c.name
+        for c in all_classes
+        if any(isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith("test_") for m in c.body)
+    }
+    changed = True
+    while changed:
+        changed = False
+        for c in all_classes:
+            if c.name in has_test_method:
+                continue
+            for base in c.bases:
+                parts = _dotted_name(base)
+                if len(parts) == 1 and parts[0] in has_test_method:
+                    has_test_method.add(c.name)
+                    changed = True
+                    break
+
+    # Plain pytest test classes (or subclasses of external bases with test methods) that unittest.main() will not run.
+    pytest_classes = [
+        c.name
+        for c in all_classes
+        if c.name not in ut_classes
+        and (
+            (c.name.startswith("Test") and (c.name in has_test_method or bool(c.bases)))
+            or (c.name in has_test_method and bool(c.bases))
+        )
+    ]
+
+    runs_ut_main = any(_stmts_run_unittest_main(g.body, ut_mods, ut_main_names) for g in main_guards)
+    reached = _reachable_from_main(tree, main_guards, all_funcs) if main_guards else set()
+    return bool(main_guards), test_funcs, ut_classes, pytest_classes, runs_ut_main, reached
 
 
 def run_commands(path, repo=REPO):
     """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
     one that checks at import time, runs as the script it was written as. pytest also runs it when the script
-    would leave tests out: a test function the file never calls, or TestCases with no unittest/pytest runner."""
+    would leave tests out: a test function unreachable from __main__, any plain pytest test class (unittest.main
+    never runs those), or TestCases with no safe unittest.main() call. Over-running is safe; leaving tests out is not."""
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
-    main = MAIN.search(body)
-    funcs = re.findall(r"^def (test_\w+)", body, re.M)
-    cases = re.search(r"^class \w+\(.*TestCase", body, re.M)
-    if not main:
-        script, pytest = not (funcs or cases), bool(funcs or cases)
+    try:
+        has_main, funcs, ut_classes, pytest_classes, runs_ut_main, reached = _analyze_test_file(body)
+    except SyntaxError:
+        return [[sys.executable, path]]
+    if not has_main:
+        has_tests = bool(funcs or ut_classes or pytest_classes)
+        script, pytest = not has_tests, has_tests
     else:
-        block = main.group(1)
-        uncalled = [n for n in funcs if n not in referenced(body)]
-        runs_cases = UNITTEST_MAIN.search(block) or PYTEST_MAIN.search(block)
-        script, pytest = True, bool(not PYTEST_MAIN.search(block) and (uncalled or (cases and not runs_cases)))
+        uncalled = [n for n in funcs if n not in reached]
+        script = True
+        pytest = bool(uncalled or pytest_classes or (ut_classes and not runs_ut_main))
     out = []
     if script:
         out.append([sys.executable, path])
     if pytest:
-        out.append([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", path])
+        out.append([
+            sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+            "-W", "error::pytest.PytestUnhandledCoroutineWarning", path,
+        ])
     return out
 
 
-def attempt(path, cwd, timeout):
+def attempt(path, cwd, timeout, repo=REPO):
     """Run each command for path in cwd; the first failure is the result. pytest's "no tests collected" (5)
-    counts as a pass, since the script run already covered the file."""
+    counts as a pass only when a script run already covered the file."""
+    cmds = run_commands(path, repo)
+    ran_script = any("pytest" not in cmd for cmd in cmds)
     res = None
-    for cmd in run_commands(path):
-        if cwd != REPO:
+    for cmd in cmds:
+        if cwd != repo:
             cmd = cmd[:-1] + [os.path.basename(path)]
         try:
             res = subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
         except subprocess.TimeoutExpired as e:
             out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
             return subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
-        if res.returncode == 5 and "pytest" in cmd:
+        if res.returncode == 5 and "pytest" in cmd and ran_script:
             res = subprocess.CompletedProcess(cmd, 0, res.stdout, res.stderr)
         if res.returncode:
             return res

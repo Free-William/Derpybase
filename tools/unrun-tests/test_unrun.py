@@ -2,6 +2,7 @@
 """Tests for tools/unrun-tests/unrun.py."""
 import csv
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -259,6 +260,66 @@ class UnrunTests(unittest.TestCase):
     def test_committed_skip_rows_load(self):
         rows = unrun.load_skips()
         self.assertTrue(all(r["kind"] for r in rows))
+
+    def test_runner_cases_rows_commands_and_attempt(self):
+        # Row-driven AST test-discovery and runner-call cases (incl. C96 codex-derpy false passes).
+        with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
+            cases = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(cases), 20)
+        outcomes = {}
+        for row in cases:
+            self.assertTrue(row["why"].strip(), row["id"])
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, row["filename"])
+                with open(p, "w", encoding="utf-8", newline="\n") as out:
+                    out.write(row["source"])
+                kinds = "+".join("pytest" if "pytest" in c else "script" for c in unrun.run_commands(row["filename"], d))
+                self.assertEqual(kinds, row["expect_kinds"], row["id"])
+                res = unrun.attempt(row["filename"], d, 60, repo=d)
+                got = "pass" if res.returncode == 0 else "fail"
+                self.assertEqual(got, row["expect_cli"], f"{row['id']}: rc={res.returncode}\n{res.stdout}\n{res.stderr}")
+                outcomes[row["id"]] = (kinds, got)
+        # Comment-invariance gate: removing `# unittest.main()` must not change command selection or CLI outcome.
+        self.assertEqual(outcomes["codex_comment_orig"], outcomes["codex_comment_ctrl"])
+
+    def test_cli_catches_c96_false_passes_end_to_end(self):
+        # End-to-end CLI reproduction of codex-derpy's three C96 fixtures plus comment-removed control.
+        with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
+            by_id = {r["id"]: r for r in csv.DictReader(f)}
+
+        def run_cli_fixture(selected_ids):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, ".github", "workflows"), exist_ok=True)
+                os.makedirs(os.path.join(d, "tools", "unrun-tests", "rows"), exist_ok=True)
+                shutil.copy2(os.path.join(unrun.HERE, "unrun.py"), os.path.join(d, "tools", "unrun-tests", "unrun.py"))
+                shutil.copy2(os.path.join(unrun.HERE, "rows", "skip.csv"), os.path.join(d, "tools", "unrun-tests", "rows", "skip.csv"))
+                subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+                for cid in selected_ids:
+                    row = by_id[cid]
+                    with open(os.path.join(d, row["filename"]), "w", encoding="utf-8", newline="\n") as out:
+                        out.write(row["source"])
+                subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-f", "."], cwd=d, check=True)
+                return subprocess.run(
+                    [sys.executable, os.path.join("tools", "unrun-tests", "unrun.py")],
+                    cwd=d,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+
+        three = run_cli_fixture(["codex_comment_orig", "codex_plain", "codex_wrapped"])
+        self.assertEqual(three.returncode, 1, three.stdout + three.stderr)
+        self.assertIn("3 run, 3 failed, 0 skipped", three.stdout)
+        for name in ("test_comment.py", "test_plain.py", "test_wrapped.py"):
+            self.assertIn("FAIL", three.stdout)
+            self.assertIn(name, three.stdout)
+
+        orig = run_cli_fixture(["codex_comment_orig"])
+        ctrl = run_cli_fixture(["codex_comment_ctrl"])
+        self.assertEqual(orig.returncode, 1, orig.stdout + orig.stderr)
+        self.assertEqual(ctrl.returncode, 1, ctrl.stdout + ctrl.stderr)
+        self.assertIn("1 run, 1 failed, 0 skipped", orig.stdout)
+        self.assertIn("1 run, 1 failed, 0 skipped", ctrl.stdout)
 
 
 if __name__ == "__main__":

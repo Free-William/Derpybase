@@ -1,0 +1,151 @@
+id,filename,expect_kinds,expect_cli,why,source
+codex_comment_orig,test_comment.py,script+pytest,fail,Comment mentioning unittest.main() in __main__ must not suppress pytest (C96 codex-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""comment"")
+if __name__ == ""__main__"":
+    pass  # unittest.main()
+"
+codex_comment_ctrl,test_comment.py,script+pytest,fail,Control with comment removed must match original outcome (C96 codex-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""comment"")
+if __name__ == ""__main__"":
+    pass
+"
+codex_plain,test_plain.py,pytest,fail,Plain pytest Test* class without TestCase inheritance must run via pytest (C96 codex-derpy),"class TestPlain:
+    def test_failure(self):
+        assert False, ""plain""
+"
+codex_wrapped,test_wrapped.py,pytest,fail,Multi-line wrapped TestCase base list must be recognized via AST (C96 codex-derpy),"import unittest
+class Example(
+    unittest.TestCase
+):
+    def test_failure(self):
+        self.fail(""wrapped"")
+"
+plain_alongside_ut_main,test_mixed_plain.py,script+pytest,fail,unittest.main() does not run plain pytest Test* classes so pytest must still run,"import unittest
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+class TestPlain:
+    def test_failure(self):
+        assert False, ""plain beside unittest.main""
+if __name__ == ""__main__"":
+    unittest.main()
+"
+ut_main_string_and_dead_if,test_dead_main.py,script+pytest,fail,unittest.main() inside a string or conditional branch must not suppress pytest,"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""dead branch"")
+if __name__ == ""__main__"":
+    note = ""unittest.main()""
+    if False:
+        unittest.main()
+"
+ut_main_exit_false,test_exit_false.py,script+pytest,fail,unittest.main(exit=False) exits 0 on failure so pytest must still run,"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""exit=False"")
+if __name__ == ""__main__"":
+    unittest.main(exit=False)
+"
+ut_main_filtered_positional,test_filtered.py,script+pytest,fail,Positional-arg unittest.main() can restrict tests so pytest must still run,"import unittest
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+class Failing(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""filtered out"")
+if __name__ == ""__main__"":
+    unittest.main(""__main__"", ""Passing"")
+"
+ut_main_after_early_exit,test_early_exit.py,script+pytest,fail,unittest.main() after an unconditional sys.exit(0) never runs so pytest must still run,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""after exit"")
+if __name__ == ""__main__"":
+    sys.exit(0)
+    unittest.main()
+"
+pytest_main_unwrapped,test_pytest_main.py,script+pytest,fail,Bare pytest.main() returns ExitCode without exiting non-zero so CLI pytest must still run,"import pytest
+def test_failure():
+    assert False, ""unwrapped pytest.main""
+if __name__ == ""__main__"":
+    pytest.main([__file__])
+"
+docstring_spoof_main,test_docstring_main.py,pytest,fail,Docstring containing if __name__ == '__main__': unittest.main() is not an AST main guard,"'''Usage:
+if __name__ == ""__main__"":
+    unittest.main()
+'''
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""docstring spoof"")
+"
+unused_helper_refs_test,test_unused_helper.py,script+pytest,fail,test_* function referenced only by an unused helper or itself is unreachable from __main__,"def test_failure():
+    if False:
+        test_failure()
+    assert False, ""unreachable""
+def unused_helper():
+    test_failure()
+if __name__ == ""__main__"":
+    pass
+"
+aliased_transitive_testcase,test_alias_sub.py,pytest,fail,Aliased TestCase import and transitive subclass must be recognized via AST,"from unittest import TestCase as TC
+class Base(TC):
+    pass
+class Example(Base):
+    def test_failure(self):
+        self.fail(""aliased subclass"")
+"
+async_test_func,test_async_fn.py,pytest,fail,async def test_* must be recognized and never silently skipped with exit 0,"async def test_failure():
+    assert False, ""async""
+"
+isolated_async_testcase,test_isolated_async.py,pytest,fail,unittest.IsolatedAsyncioTestCase with async def test_* must run via pytest and fail,"import unittest
+class AsyncExample(
+    unittest.IsolatedAsyncioTestCase
+):
+    async def test_failure(self):
+        self.fail(""isolated async"")
+"
+uncollectable_pytest_class,test_init_class.py,pytest,fail,Pytest exit 5 (no tests collected) must fail when no script run covered the file,"class TestBroken:
+    def __init__(self):
+        self.x = 1
+    def test_failure(self):
+        assert False, ""uncollectable""
+"
+control_ut_main_pass,test_ut_ok.py,script,pass,Passing TestCase with plain unittest.main() runs once as script and passes,"import unittest
+class Example(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+if __name__ == ""__main__"":
+    unittest.main(verbosity=1)
+"
+control_import_time_fail,test_import_fail.py,script,fail,Script checking at import time without test functions/classes still runs as script and fails,"assert False, ""import-time check""
+"
+control_helper_main_calls_tests,test_helper_main.py,script,pass,__main__ calling main() which calls test_ok() keeps script-only execution,"import sys
+def test_ok():
+    assert True
+def main():
+    test_ok()
+    return 0
+if __name__ == ""__main__"":
+    sys.exit(main())
+"
+control_ut_main_after_flag_if,test_flag_guard.py,script,pass,unittest.main() after an argument-checking if statement still counts as unconditional,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+if __name__ == ""__main__"":
+    if ""--fast"" in sys.argv:
+        sys.argv.remove(""--fast"")
+    unittest.main()
+"
+control_non_test_helper_class,test_helper_cls.py,script,pass,Plain script with a non-Test unbased helper class runs as script and passes,"class Helper:
+    def test_note(self):
+        return 1
+assert Helper().test_note() == 1
+"

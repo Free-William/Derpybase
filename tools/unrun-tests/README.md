@@ -24,10 +24,14 @@ nothing, and after a `cd` it can't follow nothing more in that step counts, so t
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS. It leaves out the paths in
 `rows/skip.csv` (each with its kind and why) and runs the rest from the repository root (and, if that fails, once
 more from the test's own folder, for older suites that open rows by a relative path). A file with an
-`if __name__ == "__main__":` block, or one that checks at import, runs as a script. A file of test functions or
-TestCases also goes through pytest, whenever its `__main__` block would leave tests out: a test function the file never
-calls (`unittest.main` skips those too), or TestCases the block runs no runner for. A new test file is picked up with no edit here; naming it in its own module's
-workflow moves it there.
+`if __name__ == "__main__":` guard (parsed as Python AST, never regex), or one that checks at import, runs as a
+script. A file of `test_*` functions (sync or async), `unittest.TestCase` subclasses (including multi-line base lists,
+imported aliases, and local subclasses), or plain pytest `Test*` classes also goes through pytest whenever its
+`__main__` guard would leave tests out: a test function unreachable from `__main__`, any plain pytest test class
+(`unittest.main` skips those too), or `TestCase` classes without an unconditional, exiting `unittest.main()` call in
+`__main__` (comments, strings, `exit=False`, `pytest.main()` without `sys.exit`, and filtered calls never suppress
+pytest). Pytest's exit code 5 ("no tests collected") counts as a pass only when a script run already covered the file.
+A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.
 
 ```bash
 python tools/unrun-tests/unrun.py --list     # what would run, and why each skipped file is skipped

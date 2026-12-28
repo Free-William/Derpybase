@@ -1,4 +1,3 @@
-# Registered on the new repository after the 2026-12-28 history cleanup (a push that touches this file starts a run).
 # Publish the built site to Free-William/derpybase-web, the repo the domains will serve (Will, 12-14 and 12-16).
 # The site's rows and builder stay here; nobody edits derpybase-web by hand. Each run replaces it with one fresh
 # commit of generated files, so it never grows a history of old media.

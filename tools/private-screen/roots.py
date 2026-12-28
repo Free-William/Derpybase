@@ -1,9 +1,8 @@
-"""Refuse a branch built on the history from before the 2026-12-28 cleanup (rows/roots.csv, rule PS6).
+"""Check that a ref shares this repository's history (rows/roots.csv, rule PS6).
 
-    python3 tools/private-screen/roots.py [REF]     exit 0 if REF (default HEAD) sits on the current history, 1 if not
+    python3 tools/private-screen/roots.py [REF]     exit 0 if REF (default HEAD) holds the repository's first commit, 1 if not
 
-A ref whose history holds a 'retired' root carries the old, unfiltered history. A ref that holds no 'current'
-root is refused too, so an unrelated history can't slip in either.
+A branch whose history doesn't start at the commit named in rows/roots.csv came from some other copy, and is refused.
 """
 import csv
 import os
@@ -13,9 +12,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def roots(kind):
+def roots():
     with open(os.path.join(HERE, 'rows', 'roots.csv'), newline='', encoding='utf-8') as f:
-        return [r['sha'] for r in csv.DictReader(f) if r['kind'] == kind]
+        return [r['sha'] for r in csv.DictReader(f)]
 
 
 def ref_roots(ref='HEAD', cwd=None):
@@ -24,21 +23,16 @@ def ref_roots(ref='HEAD', cwd=None):
     return set(out.split())
 
 
-def verdict(found, current, retired):
-    """'retired' if any retired root is in found, 'unrelated' if no current root is, else 'ok'."""
-    if found & set(retired):
-        return 'retired'
-    if not found & set(current):
-        return 'unrelated'
-    return 'ok'
+def verdict(found, current):
+    """'ok' if found holds every root and nothing else, else 'unrelated'."""
+    return 'ok' if found and found <= set(current) else 'unrelated'
 
 
 def main(argv):
     ref = argv[0] if argv else 'HEAD'
-    v = verdict(ref_roots(ref), roots('current'), roots('retired'))
-    print('roots: %s is %s' % (ref, {'ok': 'on the current history',
-                                      'retired': 'built on the retired history from before the cleanup',
-                                      'unrelated': 'not built on this repository\'s history'}[v]))
+    v = verdict(ref_roots(ref), roots())
+    print('roots: %s %s' % (ref, 'shares this repository\'s history' if v == 'ok'
+                            else 'does not share this repository\'s history'))
     return 0 if v == 'ok' else 1
 
 

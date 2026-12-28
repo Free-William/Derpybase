@@ -14,23 +14,18 @@ branch name is scanned. A hit prints path, line and rule id only, so a CI log ne
 feeds the history module's screen (`modules/history`, `rd('screen')`), so a re-import of the idea register holds any
 record that matches, and the handover and process-log tests honour it too.
 
-When a record has to leave the history log for privacy, it is listed in
-[`modules/history/rows/redactions.csv`](../../modules/history/rows/redactions.csv), the one exception to the log's
-append-only check (H1).
+## Branch roots (PS6)
 
-## Old history guard (PS6)
-
-On 2026-12-28 the repository's history was rewritten. [`rows/roots.csv`](rows/roots.csv) names the first commit of
-the current history and of the retired one. `roots.py` checks a ref against them, and the `old-history` workflow
-runs it on every push: a branch built on the retired history is deleted at once and the run fails. If that happens
-to you, clone the repository again and copy your changed files onto a fresh branch from master.
+[`rows/roots.csv`](rows/roots.csv) names this repository's first commit. `roots.py` checks that a ref's history
+starts there and nowhere else, and the `roots` workflow runs it on every push: a branch that fails is deleted and the
+run fails. If that happens to you, clone the repository again and copy your changed files onto a fresh branch from
+master.
 
 ## Branch sweep (PS7)
 
-The `old-history` workflow runs from the branch that was pushed, so a branch pushed from an old clone, whose tree
-has no such workflow, gets past it. The `branch-sweep` workflow runs from master every five minutes (and on
-**Run workflow**). It fetches every branch's commits without their files, and `sweep.py` lists each branch whose
-history fails the PS6 check. The workflow then deletes those branches. The branches in
+The `roots` workflow runs from the branch that was pushed, so a branch from another copy, whose tree may not hold
+that workflow, can get past it. The `branch-sweep` workflow runs from master every five minutes (and on
+**Run workflow**). It fetches every branch's commits without their files, and `sweep.py` lists each branch that
+fails the PS6 check. The workflow then deletes those branches. The branches in
 [`rows/protect.csv`](rows/protect.csv) (master) are never deleted. GitHub can start a scheduled run a few minutes
 late.
-

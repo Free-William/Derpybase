@@ -128,16 +128,15 @@ class Rules(unittest.TestCase):
         h.wr(os.path.join(self.d, 'log.csv'), h.LOG_HEAD, base[:-3])
         self.assertIn('H1', [c for c, _ in h.run_checks(self.d, base_log=base)])
 
-    def test_a_privacy_redaction_is_the_only_way_to_drop_or_rewrite(self):
+    def test_an_edits_row_is_the_only_way_to_drop_or_reword(self):
         base = h.rd('log', self.d)
         gone, edit = base[0]['item'], (base[5]['item'], base[5]['attr'])
         log = [dict(r, value='neutral') if (r['item'], r['attr']) == edit else r for r in base if r['item'] != gone]
         h.wr(os.path.join(self.d, 'log.csv'), h.LOG_HEAD, log)
-        h.wr(os.path.join(self.d, 'redactions.csv'), ['item', 'attr', 'at', 'reason'],
-             [{'item': gone, 'attr': '*', 'at': 'x', 'reason': 'privacy'},
-              {'item': edit[0], 'attr': edit[1], 'at': 'x', 'reason': 'privacy'}])
+        h.wr(os.path.join(self.d, 'edits.csv'), ['item', 'attr', 'at'],
+             [{'item': gone, 'attr': '*', 'at': 'x'}, {'item': edit[0], 'attr': edit[1], 'at': 'x'}])
         self.assertNotIn('H1', [c for c, _ in h.run_checks(self.d, base_log=base)])
-        os.remove(os.path.join(self.d, 'redactions.csv'))
+        os.remove(os.path.join(self.d, 'edits.csv'))
         self.assertIn('H1', [c for c, _ in h.run_checks(self.d, base_log=base)])
 
     def test_screened_text_slipped_into_the_log_is_caught(self):

@@ -552,9 +552,9 @@ def run_checks(rows=ROWS, base_log=None):
     bad = []
     log = rd('log', rows)
     if base_log is not None:
-        # rows/redactions.csv: the only exception to append-only. A privacy redaction may drop an item's rows
-        # (attr *) or rewrite one attr's value; both logs are compared with those rows set aside.
-        red = rd('redactions', rows)
+        # rows/edits.csv: the one exception to append-only. A row there lets an item's rows go (attr *) or one
+        # attr's value be reworded in place; both logs are compared with those rows set aside.
+        red = rd('edits', rows)
         whole = {r['item'] for r in red if r['attr'] == '*'}
         one = {(r['item'], r['attr']) for r in red if r['attr'] != '*'}
 

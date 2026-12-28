@@ -1,6 +1,6 @@
-# Branch sweep (tools/private-screen, rule PS7): every few minutes, from master, delete any branch built on the
-# history retired by the 2026-12-28 cleanup. The old-history workflow (PS6) runs from the pushed branch, so a branch
-# from an old clone, whose tree has no such workflow, slips past it; this one never reads the pushed tree.
+# Branch sweep (tools/private-screen, rule PS7): every few minutes, from master, delete any branch that doesn't
+# share this repository's history. The roots workflow (PS6) runs from the pushed branch, so a branch from another
+# copy, whose tree may not hold that workflow, slips past it; this one never reads the pushed tree.
 name: branch-sweep
 
 on:
@@ -30,11 +30,11 @@ jobs:
         run: python tools/private-screen/test_roots.py
       - name: Fetch every branch's commits (no file contents)
         run: git fetch --quiet --filter=blob:none origin '+refs/heads/*:refs/remotes/origin/*'
-      - name: Delete every branch built on the retired history
+      - name: Delete every branch that does not share the repository's history
         run: |
           gone=$(python tools/private-screen/sweep.py)
           if [ -z "$gone" ]; then echo "Every branch sits on the current history."; exit 0; fi
           for b in $gone; do
             git push origin --delete "$b"
-            echo "Deleted \`$b\`: it was built on the retired history. Clone the repository again and copy the changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
+            echo "Deleted \`$b\`: it doesn't share this repository's history. Clone the repository again and copy the changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
           done

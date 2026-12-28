@@ -1,7 +1,7 @@
-# Old history guard (tools/private-screen, rule PS6): every branch pushed here must sit on the history that began
-# with the 2026-12-28 cleanup (rows/roots.csv). A branch built on the retired history is deleted straight away and
+# Branch roots (tools/private-screen, rule PS6): every branch pushed here must share this repository's history
+# (its first commit is in rows/roots.csv). A branch that doesn't is deleted straight away and
 # the run fails, so its owner sees why. Master is never deleted: a bad push there only fails loudly.
-name: old-history
+name: roots
 
 on:
   push:
@@ -23,11 +23,11 @@ jobs:
           python-version: "3.12"
       - name: The guard's tests
         run: python tools/private-screen/test_roots.py
-      - name: This branch sits on the current history
+      - name: This branch shares the repository's history
         run: |
           if python tools/private-screen/roots.py HEAD; then exit 0; fi
           if [ "${GITHUB_REF_NAME}" != "master" ]; then
             git push origin --delete "${GITHUB_REF_NAME}"
-            echo "Deleted ${GITHUB_REF_NAME}: it was built on the retired history. Clone the repository again and copy your changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
+            echo "Deleted ${GITHUB_REF_NAME}: it doesn't share this repository's history. Clone the repository again and copy your changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
           fi
           exit 1

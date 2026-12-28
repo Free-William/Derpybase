@@ -1,9 +1,9 @@
-"""List every branch built on the retired history (rule PS7), so the branch-sweep workflow can delete it.
+"""List every branch that does not share this repository's history (rule PS7), so the branch-sweep workflow can delete it.
 
     python3 tools/private-screen/sweep.py [PREFIX]
 
 Reads every ref under PREFIX (default refs/remotes/origin/) and prints one branch name per line for each ref that
-roots.py refuses ('retired' or 'unrelated'), leaving out rows/protect.csv. The workflow runs from master on a
+roots.py refuses, leaving out rows/protect.csv. The workflow runs from master on a
 schedule, so it never depends on what the pushed branch's own tree holds.
 """
 import csv
@@ -28,13 +28,13 @@ def refs(prefix, cwd=None):
 
 
 def to_delete(prefix='refs/remotes/origin/', cwd=None):
-    current, retired, keep = roots.roots('current'), roots.roots('retired'), protected()
+    current, keep = roots.roots(), protected()
     out = []
     for ref in refs(prefix, cwd):
         name = ref[len(prefix):]
         if name in keep:
             continue
-        if roots.verdict(roots.ref_roots(ref, cwd), current, retired) != 'ok':
+        if roots.verdict(roots.ref_roots(ref, cwd), current) != 'ok':
             out.append(name)
     return out
 

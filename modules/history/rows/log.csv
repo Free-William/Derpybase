@@ -1001,7 +1001,7 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,claude/history,reg:KI-044,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,date,2026-11-05
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,title,Write the transferable lesson from a blank page
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,trigger,A scrubbed case may retain traces of its source.
+2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,trigger,An example adapted from an earlier one may keep details of the original.
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,result,Reconstruct a fresh example from the lesson. Check its suitability separately for its intended audience.
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,stage,Proposal
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-046,theme,Team operations
@@ -1072,7 +1072,7 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,date,2026-11-09
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,title,Preserve a route for full-data local inference
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,trigger,An external model cannot see every input.
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,result,Require a local option for work inside the authorized boundary. Availability does not establish accuracy.
+2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,result,Keep a local option for data that should stay on the machine. Availability does not establish accuracy.
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,stage,Principle
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,theme,Models & context
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-051,source_type,Daily history
@@ -1925,8 +1925,8 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,claude/history,reg:KI-088,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,date,2026-12-01
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,title,RPT-09 cross-family blind build
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,trigger,Could independent builders reproduce a report using a masked brief and a twin?
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,result,"The builders used masked requirements, older SQL and a twin. Report Workshop later treated the steps as reusable parts."
+2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,trigger,Could independent builders reproduce a report from a short brief and a synthetic twin?
+2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,result,"The builders used a short brief, existing SQL and a synthetic twin. Report Workshop later treated the steps as reusable parts."
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,stage,Trial / result
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,theme,Verification
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-089,source_type,Daily history

@@ -111,7 +111,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 | Consolidate duplicate code outside the kernel | 2026-12-06 05:35 | 0.3 |  |  | 2 (0) | 0 | CI re-ran 11 checks on the final commit, all green; 29 tests/checks cited |
 | Experiment with small helper models | 2026-12-06 06:17 | 0.45 |  |  | 1 (0) | 0 | CI re-ran 6 checks on the final commit, all green |
 | Fold in fresh-eyes reviews from Habitat | 2026-12-06 19:32 | 0.28 | 0.51 | 11.45 | 9 (9) | 0 | CI re-ran 62 checks on the final commit, all green; 1595 tests/checks cited; 469/469 deliberate breaks caught |
-| Prepare repo description and history purge plan | 2026-12-07 01:45 |  |  |  | 0 (0) | 0 | none cited |
+| Prepare the repo description | 2026-12-07 01:45 |  |  |  | 0 (0) | 0 | none cited |
 | Refresh the README for launch | 2026-12-07 01:45 | 0.11 | 0.33 | 5.57 | 13 (12) | 0 | CI re-ran 12 checks on the final commit, all green; 17 tests/checks cited |
 | Write daily Habitat histories | 2026-12-07 03:23 |  |  |  | 0 (0) | 0 | none cited |
 | Plan modules that turn requirements into dashboards | 2026-12-07 03:23 | 0.27 |  |  | 1 (0) | 0 | none cited |

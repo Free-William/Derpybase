@@ -1,3 +1,2 @@
-kind,sha,why
-current,420921294989d107a03a975b4bffbfec494cd8a2,The first commit of this repository's history since the 2026-12-28 history cleanup
-retired,385d8caadac6638ce53e8599c01a4f39c6c5687b,The first commit of the history before the cleanup; a branch that still holds it brings back what the cleanup removed
+sha,why
+420921294989d107a03a975b4bffbfec494cd8a2,The first commit of this repository; every branch starts from it

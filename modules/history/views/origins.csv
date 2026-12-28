@@ -273,7 +273,7 @@ at,kind,ref,title
 2026-12-07T00:19:04Z,merge,pr:105,"Play Rowdy, the beat maker, inside Tableau and Power BI from the host's rows"
 2026-12-07T00:22:32Z,pr,pr:122,"Rowdy: import sheet music and MIDI, export MusicXML"
 2026-12-07T01:05:12Z,merge,pr:122,"Rowdy: import sheet music and MIDI, export MusicXML"
-2026-12-07T01:45:49Z,ask,thread:VFRZZfKnAC7D8czmxuAcAJ,Prepare repo description and history purge plan
+2026-12-07T01:45:49Z,ask,thread:VFRZZfKnAC7D8czmxuAcAJ,Prepare the repo description
 2026-12-07T01:45:55Z,ask,thread:NQoKtrmU4xWepCTTCcfaQ3,Refresh the README for launch
 2026-12-07T01:52:33Z,pr,pr:123,"README refresh for launch: Rowdy, your own BI layer, helper models, where this is going"
 2026-12-07T02:05:57Z,merge,pr:123,"README refresh for launch: Rowdy, your own BI layer, helper models, where this is going"

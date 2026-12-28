@@ -134,7 +134,7 @@ for (const [table, edit, says, name] of [
 
   // ---- 5. the radial menu (s), keyboard only
   await p.selectOption('#actor', 'will');
-  await p.click('#tab-list'); await p.focus('.row[data-id="purgego"]'); await p.keyboard.press('s');
+  await p.click('#tab-list'); await p.focus('.row[data-id="shrink"]'); await p.keyboard.press('s');
   await p.waitForSelector('.radial button');
   const radial = await p.$$eval('.radial [data-to]', bs => bs.map(b => [b.dataset.to, b.getAttribute('aria-disabled')]));
   ok(radial.length === 6 && radial.find(r => r[0] === 'claimed')[1] === null && radial.find(r => r[0] === 'checked')[1] === 'true', 'the radial offers every other lane, the gate\'s refusals greyed', radial);
@@ -142,9 +142,9 @@ for (const [table, edit, says, name] of [
   await p.keyboard.press('ArrowRight'); const next = await p.evaluate(() => document.activeElement.dataset.to);
   ok(focused !== next, 'arrow keys walk round the ring');
   await p.keyboard.press('Escape'); ok(!(await p.$('.radial')), 'Escape closes it');
-  await p.click('.row[data-id="purgego"]', {button: 'right'}); await p.click('.radial [data-to="claimed"]');
-  await p.waitForFunction(() => TASKS.items.purgego.status === 'claimed');
-  ok(await p.evaluate(() => TASKS.items.purgego.owner) === 'will', 'right-click, Claimed: Will now owns it');
+  await p.click('.row[data-id="shrink"]', {button: 'right'}); await p.click('.radial [data-to="claimed"]');
+  await p.waitForFunction(() => TASKS.items.shrink.status === 'claimed');
+  ok(await p.evaluate(() => TASKS.items.shrink.owner) === 'will', 'right-click, Claimed: Will now owns it');
 
   // ---- 6. palette and quick add
   await p.keyboard.press('Control+k'); await p.waitForSelector('#pq');
@@ -172,7 +172,7 @@ for (const [table, edit, says, name] of [
   const im = py(['import', path.join(ed, 'changes.csv')], {TASKS_ROWS: ed});
   ok(im.status === 0 && /appended \d+ row/.test(im.stdout), 'tasks.py imports what the page exported', im.stdout + im.stderr);
   const after = JSON.parse(py(['fold', '--json'], {TASKS_ROWS: ed}).stdout);
-  ok(after.items['try-tasks-on-beast'] && after.items.rogers.answer === 'Merge' && after.items.purgego.owner === 'will' && after.held.length === 0, 'and folds to the same state there', after.held);
+  ok(after.items['try-tasks-on-beast'] && after.items.rogers.answer === 'Merge' && after.items.shrink.owner === 'will' && after.held.length === 0, 'and folds to the same state there', after.held);
   const bad = path.join(ed, 'bad.csv'); fs.writeFileSync(bad, 'at,by,item,attr,value\n2026-12-08T02:00:00Z,will,tasks,status,done\n');
   const imBad = py(['import', bad], {TASKS_ROWS: ed});
   ok(imBad.status !== 0 && /held/.test(imBad.stderr), 'and holds an imported row the gate refuses', imBad.stderr);

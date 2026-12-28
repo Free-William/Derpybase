@@ -58,7 +58,7 @@ SB4PuJUYzZfC8H2TkrhCvp,Demo improving a Tableau or Power BI semantic layer,2026-
 UQjimZeRudBGTVKxrbUbGD,Consolidate duplicate code outside the kernel,2026-12-06T05:35:13Z,2026-12-06T05:53:16Z,,,0.3,,,2,0,2,0,0,0,11,0,29,0,0,"CI re-ran 11 checks on the final commit, all green; 29 tests/checks cited",111 112
 5LuW8Q9CkV9h7cDiHZccNg,Experiment with small helper models,2026-12-06T06:17:39Z,2026-12-06T06:44:44Z,,,0.45,,,1,0,1,0,0,0,6,0,0,0,0,"CI re-ran 6 checks on the final commit, all green",113
 D9DBoqkP9jS79YAksUzroZ,Fold in fresh-eyes reviews from Habitat,2026-12-06T19:32:06Z,2026-12-06T19:48:45Z,2026-12-06T20:02:49Z,2026-12-07T15:08:46Z,0.28,0.51,11.45,9,9,0,0,0,0,62,0,1595,469,469,"CI re-ran 62 checks on the final commit, all green; 1595 tests/checks cited; 469/469 deliberate breaks caught",116 117 118 119 121 124 125 126 128
-VFRZZfKnAC7D8czmxuAcAJ,Prepare repo description and history purge plan,2026-12-07T01:45:49Z,,,,,,,0,0,0,0,0,0,0,0,0,0,0,none cited,
+VFRZZfKnAC7D8czmxuAcAJ,Prepare the repo description,2026-12-07T01:45:49Z,,,,,,,0,0,0,0,0,0,0,0,0,0,0,none cited,
 NQoKtrmU4xWepCTTCcfaQ3,Refresh the README for launch,2026-12-07T01:45:55Z,2026-12-07T01:52:33Z,2026-12-07T02:05:57Z,2026-12-12T05:04:02Z,0.11,0.33,5.57,13,12,1,0,0,0,12,0,17,0,0,"CI re-ran 12 checks on the final commit, all green; 17 tests/checks cited",123 135 136 137 139 144 145 151 156 157 158 163 201
 5PtQayiK4UD8Zw7sqjp7vd,Write daily Habitat histories,2026-12-07T03:23:27Z,,,,,,,0,0,0,0,0,0,0,0,0,0,0,none cited,
 DNXtkAZQwgPyjEUnYB2BrN,Plan modules that turn requirements into dashboards,2026-12-07T03:23:33Z,2026-12-07T03:40:01Z,,,0.27,,,1,0,1,0,0,0,0,0,0,0,0,none cited,127

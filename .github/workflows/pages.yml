@@ -1,4 +1,3 @@
-# Registered on the new repository after the 2026-12-28 history cleanup (a push that touches this file starts a run).
 # The DERPYBase Studio launch site on GitHub Pages: the landing page plus the committed Studio pages.
 # site/build_site.py reads the comparison table from viz.js and the figures from site/evidence.json.
 # One-time setup by the repository owner: Settings > Pages > Source: GitHub Actions.

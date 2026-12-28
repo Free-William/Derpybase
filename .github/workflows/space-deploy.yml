@@ -1,4 +1,3 @@
-# Registered on the new repository after the 2026-12-28 history cleanup (a push that touches this file starts a run).
 # Keeps the public sandbox Space (space.csv: space_id) in step with master, so nobody has to push it by hand.
 # Needs one repo secret, HF_SPACE_TOKEN: a Hugging Face fine-grained token with write access to that Space only.
 # Without the secret the job says so and stops green.

@@ -67,6 +67,7 @@ jobs:
           modules/derpish/test_b35_bike_desk.py
           modules/derpish/test_b35_cascade.py
           modules/derpish/test_b35_checkout.py
+          modules/derpish/test_b35_crossfade_chain.py
           modules/derpish/test_b35_compile_match.py
           modules/derpish/test_b35_cover_crash.py
           modules/derpish/test_b35_dispatch_running.py

@@ -19,3 +19,162 @@ check box,business/food pantry/food safety,11,flag field,with,"flag box|""missin
 check box,business/food pantry/food safety,12,flag,with,"flag field|""status""|""review"""
 check box,business/food pantry/food safety,13,complete,both,has warmth|has days
 check box,business/food pantry/food safety,14,answer,either,complete|safe|flag
+part start,business/food pantry/food safety,1,answer,whole number field,"it|""start"""
+part end,business/food pantry/food safety,1,answer,whole number field,"it|""end"""
+window start,business/food pantry/food safety,1,answer,whole number field,"it|""window_start"""
+window end,business/food pantry/food safety,1,answer,whole number field,"it|""window_end"""
+good part,business/food pantry/food safety,1,start,part start,it
+good part,business/food pantry/food safety,2,end,part end,it
+good part,business/food pantry/food safety,3,answer,less than,start|end
+good warmth,business/food pantry/food safety,1,names,keys of,it
+good warmth,business/food pantry/food safety,2,has warmth,is one of,"""warmth""|names"
+good warmth,business/food pantry/food safety,3,no warmth,unsure as,"""missing""|""warmth is missing"""
+good warmth,business/food pantry/food safety,4,found warmth,field,"it|""warmth"""
+good warmth,business/food pantry/food safety,5,warmth,either,has warmth|found warmth|no warmth
+good warmth,business/food pantry/food safety,6,zero check,is,warmth|0
+good warmth,business/food pantry/food safety,7,not zero,not,zero check
+good warmth,business/food pantry/food safety,8,first flag,any of,zero check|not zero
+good warmth,business/food pantry/food safety,9,one check,is,warmth|1
+good warmth,business/food pantry/food safety,10,not one,not,one check
+good warmth,business/food pantry/food safety,11,second flag,any of,one check|not one
+good warmth,business/food pantry/food safety,12,not flag,both,first flag|second flag
+good warmth,business/food pantry/food safety,13,change,minus,warmth|warmth
+good warmth,business/food pantry/food safety,14,is zero,is,change|0
+good warmth,business/food pantry/food safety,15,answer,both,not flag|is zero
+good box part,business/food pantry/food safety,1,part good,good part,it
+good box part,business/food pantry/food safety,2,warmth good,good warmth,it
+good box part,business/food pantry/food safety,3,answer,both,part good|warmth good
+good window ends,business/food pantry/food safety,1,low,window start,it
+good window ends,business/food pantry/food safety,2,high,window end,it
+good window ends,business/food pantry/food safety,3,answer,less than,low|high
+good table part,business/food pantry/food safety,1,part good,good box part,it
+good table part,business/food pantry/food safety,2,ends good,good window ends,it
+good table part,business/food pantry/food safety,3,answer,both,part good|ends good
+part warm minutes,business/food pantry/food safety,1,start,part start,it
+part warm minutes,business/food pantry/food safety,2,end,part end,it
+part warm minutes,business/food pantry/food safety,3,size,minus,end|start
+part warm minutes,business/food pantry/food safety,4,warmth good,good warmth,it
+part warm minutes,business/food pantry/food safety,5,bad warmth,not,warmth good
+part warm minutes,business/food pantry/food safety,6,kept,cold enough,it
+part warm minutes,business/food pantry/food safety,7,minutes,either,kept|0|size
+part warm minutes,business/food pantry/food safety,8,answer,held when,"bad warmth|minutes|""bad warmth"""
+is warm part,business/food pantry/food safety,1,kept,cold enough,it
+is warm part,business/food pantry/food safety,2,answer,not,kept
+run size,business/food pantry/food safety,1,left,field,"it|""that"""
+run size,business/food pantry/food safety,2,right,field,"it|""this"""
+run size,business/food pantry/food safety,3,run start,field,"left|""item"""
+run size,business/food pantry/food safety,4,run end,field,"right|""item"""
+run size,business/food pantry/food safety,5,answer,minus,run end|run start
+window top run table,business/food pantry/food safety,1,total,count,readings
+window top run table,business/food pantry/food safety,2,has readings,more than,total|0
+window top run table,business/food pantry/food safety,3,all good,every where,readings|good table part
+window top run table,business/food pantry/food safety,4,bad fields,not,all good
+window top run table,business/food pantry/food safety,5,lows,each,readings|window start
+window top run table,business/food pantry/food safety,6,highs,each,readings|window end
+window top run table,business/food pantry/food safety,7,low count,count different,lows
+window top run table,business/food pantry/food safety,8,high count,count different,highs
+window top run table,business/food pantry/food safety,9,one low,is,low count|1
+window top run table,business/food pantry/food safety,10,one high,is,high count|1
+window top run table,business/food pantry/food safety,11,one window,both,one low|one high
+window top run table,business/food pantry/food safety,12,low,first of,lows
+window top run table,business/food pantry/food safety,13,high,first of,highs
+window top run table,business/food pantry/food safety,14,starts,each,readings|part start
+window top run table,business/food pantry/food safety,15,ends,each,readings|part end
+window top run table,business/food pantry/food safety,16,starts count,count different,starts
+window top run table,business/food pantry/food safety,17,ends count,count different,ends
+window top run table,business/food pantry/food safety,18,starts one,is,starts count|total
+window top run table,business/food pantry/food safety,19,ends one,is,ends count|total
+window top run table,business/food pantry/food safety,20,all one,both,starts one|ends one
+window top run table,business/food pantry/food safety,21,first,smallest of,starts
+window top run table,business/food pantry/food safety,22,last,largest of,ends
+window top run table,business/food pantry/food safety,23,left,is,first|low
+window top run table,business/food pantry/food safety,24,right,is,last|high
+window top run table,business/food pantry/food safety,25,sides good,both,left|right
+window top run table,business/food pantry/food safety,26,open ends,not in,ends|starts
+window top run table,business/food pantry/food safety,27,open count,count,open ends
+window top run table,business/food pantry/food safety,28,joined,is,open count|1
+window top run table,business/food pantry/food safety,29,parts joined,both,all one|joined
+window top run table,business/food pantry/food safety,30,window good,both,one window|sides good
+window top run table,business/food pantry/food safety,31,inside good,both,window good|parts joined
+window top run table,business/food pantry/food safety,32,complete,both,has readings|inside good
+window top run table,business/food pantry/food safety,33,bad window,not,complete
+window top run table,business/food pantry/food safety,34,warm rows,keep,readings|is warm part
+window top run table,business/food pantry/food safety,35,warm starts,each,warm rows|part start
+window top run table,business/food pantry/food safety,36,warm ends,each,warm rows|part end
+window top run table,business/food pantry/food safety,37,open starts,not in,warm starts|warm ends
+window top run table,business/food pantry/food safety,38,open stops,not in,warm ends|warm starts
+window top run table,business/food pantry/food safety,39,run starts,without repeats,open starts
+window top run table,business/food pantry/food safety,40,run ends,without repeats,open stops
+window top run table,business/food pantry/food safety,41,run count,count,run starts
+window top run table,business/food pantry/food safety,42,no runs,is,run count|0
+window top run table,business/food pantry/food safety,43,end list,numbered from,run ends|1
+window top run table,business/food pantry/food safety,44,start list,numbered from,run starts|1
+window top run table,business/food pantry/food safety,45,pairs,match by,"end list|start list|""n"""
+window top run table,business/food pantry/food safety,46,run sizes,each,pairs|run size
+window top run table,business/food pantry/food safety,47,top size,largest of,run sizes
+window top run table,business/food pantry/food safety,48,top run,either,no runs|0|top size
+window top run table,business/food pantry/food safety,49,window answer,held when,"bad window|top run|""incomplete recording window"""
+window top run table,business/food pantry/food safety,50,answer,held when,"bad fields|window answer|""bad row field"""
+window top three runs,business/food pantry/food safety,1,total,count,readings
+window top three runs,business/food pantry/food safety,2,has readings,more than,total|0
+window top three runs,business/food pantry/food safety,3,all good,every where,readings|good table part
+window top three runs,business/food pantry/food safety,4,bad fields,not,all good
+window top three runs,business/food pantry/food safety,5,lows,each,readings|window start
+window top three runs,business/food pantry/food safety,6,highs,each,readings|window end
+window top three runs,business/food pantry/food safety,7,low count,count different,lows
+window top three runs,business/food pantry/food safety,8,high count,count different,highs
+window top three runs,business/food pantry/food safety,9,one low,is,low count|1
+window top three runs,business/food pantry/food safety,10,one high,is,high count|1
+window top three runs,business/food pantry/food safety,11,one window,both,one low|one high
+window top three runs,business/food pantry/food safety,12,low,first of,lows
+window top three runs,business/food pantry/food safety,13,high,first of,highs
+window top three runs,business/food pantry/food safety,14,starts,each,readings|part start
+window top three runs,business/food pantry/food safety,15,ends,each,readings|part end
+window top three runs,business/food pantry/food safety,16,starts count,count different,starts
+window top three runs,business/food pantry/food safety,17,ends count,count different,ends
+window top three runs,business/food pantry/food safety,18,starts one,is,starts count|total
+window top three runs,business/food pantry/food safety,19,ends one,is,ends count|total
+window top three runs,business/food pantry/food safety,20,all one,both,starts one|ends one
+window top three runs,business/food pantry/food safety,21,first,smallest of,starts
+window top three runs,business/food pantry/food safety,22,last,largest of,ends
+window top three runs,business/food pantry/food safety,23,left,is,first|low
+window top three runs,business/food pantry/food safety,24,right,is,last|high
+window top three runs,business/food pantry/food safety,25,sides good,both,left|right
+window top three runs,business/food pantry/food safety,26,open ends,not in,ends|starts
+window top three runs,business/food pantry/food safety,27,open count,count,open ends
+window top three runs,business/food pantry/food safety,28,joined,is,open count|1
+window top three runs,business/food pantry/food safety,29,parts joined,both,all one|joined
+window top three runs,business/food pantry/food safety,30,window good,both,one window|sides good
+window top three runs,business/food pantry/food safety,31,inside good,both,window good|parts joined
+window top three runs,business/food pantry/food safety,32,complete,both,has readings|inside good
+window top three runs,business/food pantry/food safety,33,bad window,not,complete
+window top three runs,business/food pantry/food safety,34,warm rows,keep,readings|is warm part
+window top three runs,business/food pantry/food safety,35,warm starts,each,warm rows|part start
+window top three runs,business/food pantry/food safety,36,warm ends,each,warm rows|part end
+window top three runs,business/food pantry/food safety,37,open starts,not in,warm starts|warm ends
+window top three runs,business/food pantry/food safety,38,open stops,not in,warm ends|warm starts
+window top three runs,business/food pantry/food safety,39,run starts,without repeats,open starts
+window top three runs,business/food pantry/food safety,40,run ends,without repeats,open stops
+window top three runs,business/food pantry/food safety,41,run count,count,run starts
+window top three runs,business/food pantry/food safety,42,no runs,is,run count|0
+window top three runs,business/food pantry/food safety,43,one run,is,run count|1
+window top three runs,business/food pantry/food safety,44,two runs,is,run count|2
+window top three runs,business/food pantry/food safety,45,over,more than,run count|3
+window top three runs,business/food pantry/food safety,46,first start,first of,run starts
+window top three runs,business/food pantry/food safety,47,first end,first of,run ends
+window top three runs,business/food pantry/food safety,48,first run,minus,first end|first start
+window top three runs,business/food pantry/food safety,49,last start,last of,run starts
+window top three runs,business/food pantry/food safety,50,last end,last of,run ends
+window top three runs,business/food pantry/food safety,51,last run,minus,last end|last start
+window top three runs,business/food pantry/food safety,52,both ends,larger of,first run|last run
+window top three runs,business/food pantry/food safety,53,parts,each,readings|part warm minutes
+window top three runs,business/food pantry/food safety,54,warm total,add up,parts
+window top three runs,business/food pantry/food safety,55,ends total,plus,first run|last run
+window top three runs,business/food pantry/food safety,56,middle run,minus,warm total|ends total
+window top three runs,business/food pantry/food safety,57,three top,larger of,both ends|middle run
+window top three runs,business/food pantry/food safety,58,two or three,either,two runs|both ends|three top
+window top three runs,business/food pantry/food safety,59,one or more,either,one run|first run|two or three
+window top three runs,business/food pantry/food safety,60,top run,either,no runs|0|one or more
+window top three runs,business/food pantry/food safety,61,checked,held when,"over|top run|""over three runs"""
+window top three runs,business/food pantry/food safety,62,window answer,held when,"bad window|checked|""incomplete recording window"""
+window top three runs,business/food pantry/food safety,63,answer,held when,"bad fields|window answer|""bad row field"""

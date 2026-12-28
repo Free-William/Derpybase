@@ -1,0 +1,6 @@
+key,value
+name,bike-station
+version,1
+scope,business/bike station
+needs,business|tables
+says,Pair returns and hires first at one station over three intervals with free order.

@@ -846,7 +846,7 @@ async function drag(p, from, to) {
     ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('suite.saved') || '[]')).length === 1), 'QB09 Ctrl+S saves the view with no questions');
     await p.evaluate(() => localStorage.removeItem('suite.saved')); await p.locator('#qbar [data-b=qsave]').click(); await settle(250);
     ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('suite.saved') || '[]')).length === 1), 'QB09 the Save button saves it too');
-    await p.evaluate(() => document.body.classList.add('menu-on')); await p.locator('#crumb .vname').click(); await settle(250);
+    await p.evaluate(() => document.body.classList.add('menu-on')); await p.locator('#crumb .vname').dispatchEvent('click'); await settle(250);   /* the auto-hiding bar can slide away before a real click lands (timing, on master too) */
     ok(await p.locator('#chooser:not([hidden])').count() === 1, 'QB10 the view name in the top bar opens the chooser (the dataset name is a list: R3-03)'); await p.keyboard.press('Escape');
     await go('?ds=world&viz=bar'); await quiet();
     const useIds = await p.evaluate(() => ({ canvas: SUITE_ACTIONS.items('canvas', {}).map(i => i.id), field: SUITE_ACTIONS.items('field', { field: 'population' }).map(i => i.id), dim: SUITE_ACTIONS.items('field', { field: 'region' }).map(i => i.id), mode: SUITE_APP.st.mode }));

@@ -6,7 +6,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   const kept = () => p.evaluate(() => { const s = SUITE_APP.st, rows = window.SUITE.D[s.ds] || []; return [SUITE_FILTERS.apply(rows, (s.filters || []).filter(f => f.length !== 2)).length, rows.length]; });
 
   // ---- L-01: Studio opens on real data with depth (rows/rules.csv start_dataset)
-  await go(''); await settle(1200);
+  await go(''); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await go(''); await settle(1200);   /* a fresh visitor: nothing remembered */
   const s0 = await st(); ok(s0.ds === 'wd-year', 'L-01a Studio opens on the world year star (' + s0.ds + ')');
   const ticks = await p.evaluate(() => [...document.querySelectorAll('#view text')].map(t => t.textContent).filter(t => /^1,?9[6-9]\d$/.test(t)));
   ok(ticks.length > 0 && ticks.every(t => t.indexOf(',') < 0), 'L-01b years read as years on the time line (' + ticks.slice(0, 3).join(' ') + ')');

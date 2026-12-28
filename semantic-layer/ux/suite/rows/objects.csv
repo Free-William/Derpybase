@@ -253,7 +253,7 @@ spinoff:fields,id,field:{dataset}/{field},
 spinoff:fields,in_tpl,dataset:{dataset},
 spinoff:fields,columns,dataset|field|kind=role|label|unit|about|source_field|synthetic|agg|scale,
 spinoff:viz,id,viz:{id},
-spinoff:viz,columns,id|title=label|slots|glyph|question|about,
+spinoff:viz,columns,id|title=label|slots|glyph|question|about|grains,
 spinoff:calcs,id,calc:{dataset}/{id},
 spinoff:calcs,in_tpl,dataset:{dataset},
 spinoff:calcs,columns,dataset|id|label|kind=role|expr|format|agg|folder|about,
@@ -1000,6 +1000,7 @@ viz:combo,about,Bars on the left axis and a line on its own right axis,
 viz:network,label,Network,
 viz:network,slots,from:from|dim;to:to|dim;size:measure?;color:dim?,
 viz:network,glyph,⋈,
+viz:network,grains,pair,supplied
 viz:network,question,Who is connected to whom?,
 viz:network,about,"One dot per thing at either end, one line per pair; hover a dot and every other line fades",
 viz:crosstab,label,Crosstab,
@@ -4337,6 +4338,8 @@ term:slots,meaning,"a view type's shelves and the roles each takes (? optional, 
 term:slots,type,text,inferred
 term:question,meaning,the question a view type answers,inferred
 term:question,type,text,inferred
+term:grains,meaning,"the table grains a view type is offered at (rows/grains.csv grain_kind, | between); blank means any: a network needs one link per row, not any two names side by side",supplied
+term:grains,type,text,supplied
 term:expr,meaning,a formula in the suite's formula language,inferred
 term:expr,type,text,inferred
 term:expr,names_fields,formula,

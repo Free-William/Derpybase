@@ -152,6 +152,7 @@
       if (given[k] === '-') enc[k] = '-';
       else { var gp = String(given[k]).split(','); if (gp.every(function (x) { return fieldOf(ds, x); })) { enc[k] = given[k]; gp.forEach(function (x) { used[x] = 1; }); } }   /* a list (tree levels) keeps the order it was given in */
     }
+    if (viz.grains) { var gk = ((R.grains || []).filter(function (g) { return g.dataset === ds; })[0] || {}).grain_kind; if (gk && viz.grains.split('|').indexOf(gk) < 0) return null; }   /* objects.csv viz grains: e.g. network only at pair grain */
     var ok = true;
     slotsOf(viz).forEach(function (s) {
       if (enc[s.slot]) return;

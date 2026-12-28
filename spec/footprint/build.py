@@ -32,6 +32,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HERE = 'spec/footprint'
 SVG = HERE + '/footprint.svg'
 TODAY = ('built', 'partial', 'proposed')
+HOST_ROLES = {'default': 'Default (bundled)', 'reference': 'Reference', 'option': 'Your database', 'candidate': 'Candidate', 'format': 'Default file format'}
+OWN_VERDICTS = {'guarantee': 'part of what a DERPYBase promises, written as SQL on the host; the oracle is the spec and the reference kernel, because the host\'s own behaviour is what it corrects',
+                'gap-filler': 'optional, on top of any host, where the host leaves a gap in accuracy, information handling or speed, and checked against the host\'s own answer',
+                'keep': 'not a database\'s job, such as drawing',
+                'research': 'kept as findings and a bench, not a path anything depends on',
+                'retire': 'no longer a path; what it taught stays in the rows'}
+SEC_VERDICTS = {'standard': 'the standard outside tool does it (your identity provider)',
+                'host': 'the host database or BI tool enforces it with its own policies, generated from our rows',
+                'reference': 'ours, kept only as the oracle the host is checked against',
+                'gap-filler': 'optional, on top, where the usual tools leave a gap'}
 NOTE = "<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->"
 
 
@@ -49,6 +59,10 @@ def load(root=ROOT):
     d['_roles'] = read('roles.csv', root)
     d['_ground'] = read('ground.csv', root)
     d['_sides'] = read('sides.csv', root)
+    d['_hosts'] = read('hosts.csv', root)
+    d['_own'] = read('own-engines.csv', root)
+    d['_security'] = read('security.csv', root)
+    d['_port'] = read('port-duckdb.csv', root)
     return d, stages, kinds, parts, targets
 
 
@@ -106,6 +120,43 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
         for t in filter(None, g['tries'].split('|')):
             if not os.path.exists(os.path.join(root, t)):
                 out.append(f'ground {g["id"]}: tries {t} does not exist')
+    hosts = d['_hosts']
+    if [h['id'] for h in hosts if h['role'] == 'default'] != ['duckdb']:
+        out.append('hosts.csv: exactly one default host, and it is DuckDB (Will, 2026-12-27)')
+    for h in hosts:
+        if h['role'] not in HOST_ROLES:
+            out.append(f'host {h["id"]}: unknown role {h["role"]}')
+        if h['today'] not in TODAY:
+            out.append(f'host {h["id"]}: unknown today {h["today"]}')
+        if h['evidence'] and not os.path.exists(os.path.join(root, h['evidence'])):
+            out.append(f'host {h["id"]}: evidence {h["evidence"]} does not exist')
+        if h['today'] != 'proposed' and not h['evidence']:
+            out.append(f'host {h["id"]}: a host in use names its evidence')
+    for o in d['_own']:
+        if o['verdict'] not in OWN_VERDICTS:
+            out.append(f'own engine {o["id"]}: unknown verdict {o["verdict"]}')
+        if o['verdict'] == 'gap-filler' and not o['gap'].strip():
+            out.append(f'own engine {o["id"]}: a gap-filler names the gap the host leaves')
+        if not o['why'].strip():
+            out.append(f'own engine {o["id"]}: say why')
+        if o['today'] not in TODAY:
+            out.append(f'own engine {o["id"]}: unknown today {o["today"]}')
+        if o['verdict'] == 'gap-filler' and o['today'] == 'proposed':
+            out.append(f'own engine {o["id"]}: a proposed engine is research until it is built, not a gap-filler')
+        if not os.path.exists(os.path.join(root, o['evidence'])):
+            out.append(f'own engine {o["id"]}: evidence {o["evidence"]} does not exist')
+    for s in d['_port']:
+        if s['lane'] not in ('both', 'sqlite', 'duckdb') or not s['replacement'].strip():
+            out.append(f'port step {s["step"]}: a lane (both, sqlite, duckdb) and a replacement')
+    for s in d['_security']:
+        if s['verdict'] not in SEC_VERDICTS:
+            out.append(f'security {s["id"]}: unknown verdict {s["verdict"]}')
+        if not s['goes_to'].strip() or not s['why'].strip():
+            out.append(f'security {s["id"]}: say where it goes and why')
+        if not os.path.exists(os.path.join(root, s['evidence'])):
+            out.append(f'security {s["id"]}: evidence {s["evidence"]} does not exist')
+    if not any(s['verdict'] == 'host' for s in d['_security']):
+        out.append('security.csv: row and column security go to the host, the way everyone does it (Will, 2026-12-27)')
     for r in d['_roles']:
         if not r.get('from_scratch', '').strip():
             out.append(f'role {r["id"]} must say whether it is open to rebuilding from scratch')
@@ -178,6 +229,24 @@ def table(src, d, stages, kinds, parts):
         tries = ', '.join(f"[{posixpath.basename(t)}]({rel(src, t)})" for t in g['tries'].split('|') if t) or 'none yet'
         used = ', '.join(names.get(u, u) for u in g['used_by'].split('|'))
         out.append(f"| {g['thing']} | {g['kind']} | {sides.get(g['side'], {'label': g['side']})['label']} | {used} | {tries} | {g['note']} |")
+    out += ['', f"**Which database it runs on.** {d['host']}", '',
+            '| Host | Role | Adapter | Today | What runs on it | Evidence | Note |', '|---|---|---|---|---|---|---|']
+    for h in d['_hosts']:
+        ev = f"[{posixpath.basename(h['evidence'])}]({rel(src, h['evidence'])})" if h['evidence'] else 'none yet'
+        out.append(f"| {h['engine']} | {HOST_ROLES[h['role']]} | {h['adapter'] or 'none yet'} | {h['today']} | {h['runs']} | {ev} | {h['note']} |")
+    out += ['', '**Our own engines, on top of the host.** Each one fills a gap the database leaves, stays a bench, or is retired. '
+            + ' '.join(f"**{v}**: {m}." for v, m in OWN_VERDICTS.items()), '',
+            '| Ours | Layer | Today | Verdict | Gap in the host | Why | Evidence |', '|---|---|---|---|---|---|---|']
+    for o in d['_own']:
+        out.append(f"| {o['thing']} | {o['layer']} | {o['today']} | {o['verdict']} | {o['gap'] or '-'} | {o['why']} | [{posixpath.basename(o['evidence'])}]({rel(src, o['evidence'])}) |")
+    out += ['', '**Moving the gate and store onto DuckDB.** The reference kernel stays on SQLite; these are what it uses that DuckDB lacks, and the replacement for each. Tests that need SQLite itself stay on the SQLite lane and are never counted as DuckDB parity.', '',
+            '| Step | SQLite-only | Where | Replacement | Lane | Checked |', '|---|---|---|---|---|---|']
+    for s in d['_port']:
+        out.append(f"| {s['step']} | {s['sqlite_only']} | {s['where']} | {s['replacement']} | {s['lane']} | {s['checked']} |")
+    out += ['', f"**Security, the way everyone does it.** {d['security']} " + ' '.join(f"**{v}**: {m}." for v, m in SEC_VERDICTS.items()), '',
+            '| Piece | Verdict | Goes to | Why | Evidence |', '|---|---|---|---|---|']
+    for s in d['_security']:
+        out.append(f"| {s['thing']} | {s['verdict']} | {s['goes_to']} | {s['why']} | [{posixpath.basename(s['evidence'])}]({rel(src, s['evidence'])}) |")
     return '\n'.join(out)
 
 
@@ -187,16 +256,16 @@ def render_form(form, src, d, stages, kinds, parts):
         return table(src, d, stages, kinds, parts)
     if form in ('brief', 'spec'):
         return '\n'.join([f"**What a DERPYBase is.** {d['identity']} {d['short']}", '', d['long'], '', picture(src), '', stage_lines(stages, parts), '',
-                          d['belongs'], '', d['modular'], '', d['boundary'], '', d['small'], '',
+                          d['belongs'], '', d['modular'], '', d['boundary'], '', d['host'], '', d['security'], '', d['small'], '',
                           f"Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint]({more}) ({counts(parts)}; {role_counts(d, parts)})."])
     if form == 'glossary':
-        return f"**DERPYBase (a DERPYBase).** {d['identity']} {d['short']} {d['belongs']} {d['modular']} {d['boundary']} See [the footprint]({more}) for every part."
+        return f"**DERPYBase (a DERPYBase).** {d['identity']} {d['short']} {d['belongs']} {d['modular']} {d['boundary']} {d['host']} See [the footprint]({more}) for every part."
     if form == 'agents':
-        return f"**A DERPYBase means the whole footprint, not only the store.** {d['short']} Every part, and how far each is built, is in [the footprint]({more})."
+        return f"**A DERPYBase means the whole footprint, not only the store.** {d['short']} {d['host']} Every part, and how far each is built, is in [the footprint]({more})."
     if form == 'readme':
-        return f"**More than a tall table.** {d['identity']} {d['short']} [Every part, how far each is built, and what it stands on]({more})."
+        return f"**More than a tall table.** {d['identity']} {d['short']} {d['host']} [Every part, how far each is built, and what it stands on]({more})."
     if form == 'llms':
-        return f"- [What a DERPYBase holds]({more}): {d['short']} {counts(parts)}."
+        return f"- [What a DERPYBase holds]({more}): {d['short']} It runs on DuckDB by default or on the database you already run. {counts(parts)}."
     raise ValueError(f'unknown form {form}')
 
 

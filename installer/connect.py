@@ -2578,7 +2578,7 @@ def wake_note(app, cfg, work, new, repo, row=None, disk=None):
                   "git transport is blocked, such as Windows AppContainer). Never push to the mirror. Read, test and "
                   "review freely. To publish code, "
                   "commit on a branch in your clone, then run `sh /work/.derpy/publish.sh --from %s NAME --title "
-                  "\"what it does\"` there: the five-minute check pushes it to your own branch and opens a draft "
+                  "\"what it does\"` there: the five-minute check pushes it to your own branch and updates its open PR or opens a draft "
                   "pull request, then says so on the link. Never push any other way. "
                   "A long review or a handoff goes in /work/team-out/Discussions/ or /work/team-out/Process/handoffs/ "
                   "(see /work/AGENTS.md); /work/team/ has the team's status files and posts." % app,
@@ -3008,7 +3008,22 @@ def _open_pr(repo, branch, base, title, body):
     gh = shutil.which("gh") or next((p for p in (r"C:\Program Files\GitHub CLI\gh.exe",) if Path(p).exists()), None)
     if not gh:
         return None, "no gh here"
-    r = subprocess.run([gh, "api", "repos/%s/pulls" % repo, "-X", "POST", "-f", "head=" + branch, "-f", "base=" + base,
+    # A push already updates stacked PRs. Filtering by the requested base would miss them.
+    endpoint = "repos/%s/pulls" % repo
+    lookup = subprocess.run([gh, "api", endpoint, "-X", "GET", "-f", "state=open",
+                             "-f", "head=" + repo.split("/")[0] + ":" + branch],
+                            capture_output=True, creationflags=NO_WINDOW, text=True)
+    try:
+        existing = json.loads(lookup.stdout)
+    except ValueError:
+        existing = None
+    if lookup.returncode or not isinstance(existing, list):
+        return None, "open PR lookup failed"
+    if existing:
+        if len(existing) != 1 or not isinstance(existing[0], dict) or type(existing[0].get("number")) is not int:
+            return None, "ambiguous open PR lookup"
+        return existing[0]["number"], existing[0].get("html_url", "")
+    r = subprocess.run([gh, "api", endpoint, "-X", "POST", "-f", "head=" + branch, "-f", "base=" + base,
                         "-f", "title=" + title, "-f", "body=" + body, "-F", "draft=true"],
                        capture_output=True, creationflags=NO_WINDOW, text=True)
     try:
@@ -3053,7 +3068,7 @@ def _handoff_pair(request, hand, stem, note):
 def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
     """The check's side, on the host, outside any sandbox: each request in WORK/publish-outbox is fetched from
     its bundle into derpy's own cache repository (no hooks; nothing of the agent's clone runs here), pushed to
-    the agent's own branch from push-rules.csv, and opened as a draft pull request. Never master. A receipt row
+    the agent's own branch from push-rules.csv, and matched to an open PR or filed as a draft. Never master. A receipt row
     is checked first, so a retry never pushes twice. With no rule or a failed push (no sign-in), the patch goes
     to Process/handoffs with a "needs a pusher" line. Returns [(name, result)]."""
     out = Path(work) / "publish-outbox"
@@ -3105,7 +3120,7 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
                 num, info = open_pr(repo, branch, base, title, body + "\n\nPublished by %s on %s through derpy "
                                     "publish." % (agent, cfg.get("link_name", "")))
                 link = ("PR %s %s" % (num, info)).strip() if isinstance(num, int) else (
-                    "PR already open" if num else "no PR yet (%s): open one at https://github.com/%s/pull/new/%s"
+                    "PR already open" if num else "PR unconfirmed (%s): check https://github.com/%s/pulls for %s"
                     % (info, repo, branch))
                 say(cfg, derpy_home, "published: %s (%s) for %s: %s" % (branch, sha[:8], agent, link),
                     sender=agent, work=work)

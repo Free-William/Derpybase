@@ -3205,12 +3205,10 @@ class Exactness(Base):
         for bad_obj in ({1: "a"}, {"nested": {1: "a"}}):
             with self.assertRaises(TypeError, msg=repr(bad_obj)):
                 ioc.dumps_exact(bad_obj)
-        # dlt_bridge.landing shares dumps_exact: verify via mock dlt destination wrapper
+        # dlt_bridge.landing shares dumps_exact: exercise the Singer sink directly
         import dlt_bridge
-        fake_dlt = type("FakeDlt", (), {"destination": staticmethod(lambda fn, **kw: (lambda: fn))})()
         land_dir = os.path.join(self.tmp, "dlt_land_exact")
-        with mock.patch.dict(sys.modules, {"dlt": fake_dlt}):
-            sink = dlt_bridge.landing(land_dir)
+        sink = dlt_bridge._landing_sink(land_dir)
         tbl = {
             "name": "invoices",
             "columns": {
@@ -3344,10 +3342,46 @@ class Exactness(Base):
 class Landing(Base):
     def sink(self, directory):
         import dlt_bridge
-        fake = mock.Mock()
-        fake.destination.side_effect = lambda fn, **kw: lambda: fn
-        with mock.patch.dict(sys.modules, {"dlt": fake}):
-            return dlt_bridge.landing(directory)
+        return dlt_bridge._landing_sink(directory)
+
+    def test_append_only_hints_before_open(self):
+        for hint, value in (("hard_delete", True), ("dedup_sort", "desc")):
+            with self.assertRaisesRegex(ioc.IORefused, hint):
+                self.sink(self.tmp)([{"v": 1}], {"name": "t", "columns": {"v": {hint: value}}})
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, "t.singer.jsonl")))
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_append_only_shared_pipeline(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        for mode, ids, key in (("replace", [1], "id"), ("replace", [], "id"),
+                               ("replace", [2], None), ("replace", [1, 3], None),
+                               ("merge", [1], "id")):
+            with self.subTest(mode=mode, ids=ids, key=key), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                land = os.path.join(root, "land")
+                pipeline = dlt.pipeline("append_check", destination=dlt_bridge.landing(land),
+                                        pipelines_dir=os.path.join(root, "state"))
+
+                def run(values, disposition):
+                    members = dlt.resource([{"id": i} for i in values], name="members",
+                                           primary_key=key, write_disposition=disposition)
+                    if disposition == "append":
+                        pipeline.run(members)
+                    else:
+                        pipeline.run([dlt.resource([{"v": 1}], name="other"), members])
+
+                run([1], "append")
+                run([3], "append")
+                path = os.path.join(land, "members.singer.jsonl")
+                with open(path, "rb") as f:
+                    before = f.read()
+                self.assertEqual(before.count(b'"RECORD"'), 2)
+                with self.assertRaisesRegex(PipelineStepFailed, "append-only.*" + mode):
+                    run(ids, mode)
+                self.assertFalse(os.path.exists(os.path.join(land, "other.singer.jsonl")))
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
 
     def test_same_names_cannot_hide_a_changed_declaration(self):
         for change in ({"data_type": "bigint"}, {"primary_key": True}, {"description": "new"},

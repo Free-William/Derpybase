@@ -3,7 +3,7 @@
 """dlt_bridge (DRAFT): DERPYBase on both ends of a dlt pipeline. dlt (dlthub, Apache-2.0) is imported only here,
 only when asked, and never bundled: `pip install dlt` plus the extra for the destination (dlt[postgres], dlt[snowflake]).
 
-In:   landing(DIR) is a dlt destination. Point any dlt source at it (dlt's verified sources, its REST API source, its
+In:   landing(DIR) is a dlt destination. Point an append-only dlt source at it (dlt's verified sources, its REST API source, its
       sql_database source, your own @dlt.resource) and it writes what arrives as Singer messages in DIR, one
       <table>.singer.jsonl per table, keys and types from dlt's schema. Then `bring_in.py plan DIR ...` as usual:
       dlt does the extracting, paging, retries and flattening; the gate does the deciding.
@@ -50,14 +50,24 @@ def _last_schema(path):
     return last
 
 
-def landing(directory):
-    import dlt
+def _require_append(table):
+    mode = table.get("write_disposition", "append")
+    for hint in ("hard_delete", "dedup_sort"):
+        if any(spec.get(hint) for spec in table.get("columns", {}).values()):
+            raise IORefused("dlt landing is append-only. Table %r requests %s with %s" %
+                            (table["name"], mode, hint))
+    if mode != "append":
+        raise IORefused("dlt landing is append-only. Table %r requests %r" % (table["name"], mode))
+
+
+def _landing_sink(directory):
     os.makedirs(directory, exist_ok=True)
     # Compare the complete emitted declaration. Dict order is immaterial, composite key order matters.
     written = {n[: -len(".singer.jsonl")]: _last_schema(os.path.join(directory, n))
                for n in os.listdir(directory) if n.endswith(".singer.jsonl")}
 
     def derpybase_landing(items, table):
+        _require_append(table)
         name = table["name"]
         path = os.path.join(directory, name + ".singer.jsonl")
         cols = {c: spec for c, spec in table.get("columns", {}).items() if not c.startswith("_dlt_")}
@@ -74,8 +84,34 @@ def landing(directory):
             for it in items:
                 f.write(dumps_exact({"type": "RECORD", "stream": name,
                                      "record": {c: v for c, v in it.items() if not c.startswith("_dlt_")}}) + "\n")
-    return dlt.destination(derpybase_landing, name="derpybase_landing", batch_size=500,
-                           skip_dlt_columns_and_tables=True, naming_convention="direct")()
+    return derpybase_landing
+
+
+def landing(directory):
+    import dlt
+    destination = dlt.destination(_landing_sink(directory), name="derpybase_landing", batch_size=500,
+                                  skip_dlt_columns_and_tables=True, naming_convention="direct")()
+
+    # Empty replacements have no batch callback. Check the load before any job writes.
+    class AppendClient(destination.client_class):
+        def verify_schema(self, *args, **kwargs):
+            tables = super().verify_schema(*args, **kwargs)
+            for table in tables:
+                if not table["name"].startswith("_dlt_"):
+                    _require_append(table)
+            return tables
+
+    class AppendDestination(type(destination)):
+        @property
+        def destination_type(self):
+            # Preserve the generated destination identity across pipeline restarts.
+            return destination.destination_type
+
+        @property
+        def client_class(self):
+            return AppendClient
+
+    return AppendDestination()
 
 
 # each dlt destination send() may run, and the registry row whose licence must allow importing it

@@ -425,3 +425,16 @@ prompts land at once with no typing.
 - **Automation on a dial that is not a plain audio parameter** (echo time, room size, drive amount) is followed
   live but not in an offline render.
 - **A whole-song WAV** takes about 15 seconds to render, four bars at a time.
+
+## Recovering a session
+
+The browser saves a loaded song together with its edits. On reopening, Loft checks
+the starting tables and every group, including the redo tail, before showing the
+saved position. A rejected save is copied to `groovy-loft-1-refused` when storage
+allows. Older histories without a base can only be checked against the shipped song.
+A storage warning means the current work may be lost on closing. Export the rows first.
+
+Finish dragging before using undo or starting another edit. In Files, **My edits as CSV**
+contains the applied changes. **History including redo as CSV** adds a state column
+and includes changes available to redo. Run `node modules/groovy/loft/test_load_restore.js`
+from the repository root to exercise recovery without a browser.

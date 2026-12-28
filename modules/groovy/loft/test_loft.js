@@ -90,9 +90,32 @@ for (const [table, edit, says, name] of [
   ok(un[0] === 56 && un[1] === 0 && re[0] === 57 && re[1] === 1, 'Ctrl+Z takes it back and Ctrl+Shift+Z brings it again', [un, re]);
   await p.reload(); await p.waitForFunction(() => document.querySelector('.lf-app[data-ready]')); ok(await E(() => LOFT.val('song', 'swing') === 57 && LOFT.history.head === 1), 'the edits are kept in this browser and come back on reload');
   await E(() => LOFT.reset()); ok(await E(() => LOFT.val('song', 'swing') === 56 && JSON.stringify(LOFT.R) === JSON.stringify(LOFT.SHIPPED)), '"Back to the shipped song" is the shipped rows again');
+  // B35 L6 (loft-history-clone): mute, unmute, undo, undo, redo must restore mute='1', never alias live R rows
+  { const l6 = await E(() => {
+    LOFT.edit('Mute c01', R => { R.clips.find(c => c.clip === 'c01').mute = '1'; });
+    LOFT.edit('Unmute c01', R => { R.clips.find(c => c.clip === 'c01').mute = '0'; });
+    const g0a = LOFT.history.groups[0].ops[0].a.mute;
+    LOFT.undo(); const u1 = LOFT.R.clips.find(c => c.clip === 'c01').mute;
+    LOFT.undo(); const u2 = LOFT.R.clips.find(c => c.clip === 'c01').mute;
+    LOFT.redo(); const r1 = LOFT.R.clips.find(c => c.clip === 'c01').mute;
+    LOFT.reset();
+    return {g0a, u1, u2, r1};
+  });
+  ok(l6.g0a === '1' && l6.u1 === '1' && l6.u2 === '0' && l6.r1 === '1', 'mute, unmute, undo, undo, redo restores mute=1 without mutating saved history', l6); }
   { const m = await E(() => { const b = document.querySelector('.lf-transport button[aria-haspopup=menu]'); b.click(); const it = [...document.querySelectorAll('.lf-menu button')]; const r = {n: it.length, focus: document.activeElement === it[0]}; return r; }); await p.keyboard.press('ArrowDown'); const second = await E(() => document.activeElement.textContent); await p.keyboard.press('Escape');
     ok(m.n >= 4 && m.focus && /edits/.test(second) && await E(() => !document.querySelector('.lf-menu')), 'the Files menu opens with focus inside, arrows move, Esc closes', [m, second]); }
   ok(await E(() => { const t = LOFT.toCSV('clips').trim().split('\n'); return t.length === LOFT.R.clips.length + 1 && t[0] === LOFT.COLS.clips.join(','); }), 'a table saves as CSV with its header and every row');
+
+  await E(() => {
+    const song = JSON.parse(JSON.stringify(LOFT.SHIPPED));
+    song.clips.find(c => c.clip === 'c02').mute = '1';
+    LOFT.load(song);
+    LOFT.edit('Delete c01', r => r.clips.splice(r.clips.findIndex(c => c.clip === 'c01'), 1));
+  });
+  await p.reload(); await p.waitForFunction(() => document.querySelector('.lf-app[data-ready]'));
+  ok(await E(() => LOFT.find('clips', {clip:'c02'}).mute === '1' && !LOFT.find('clips', {clip:'c01'}) &&
+    LOFT.history.head === 1), 'reload keeps a loaded song and its subsequent deletion');
+  await E(() => LOFT.reset());
 
   // ---- 5. the engine renders real sound from the rows, and follows them
   const snd = await E(async () => { const rms = async o => { const b = await LOFT.render(Object.assign({fromBar: 21, toBar: 21, tail: .4}, o)), d = b.getChannelData(0); let sq = 0, pk = 0; for (let i = 0; i < d.length; i++){ sq += d[i] * d[i]; pk = Math.max(pk, Math.abs(d[i])); } return {rms: Math.sqrt(sq / d.length), pk, n: d.length, sr: b.sampleRate}; };

@@ -4389,27 +4389,67 @@ const H = {groups: [], head: 0};
 let pending = null;
 function diff(A, B){ const ops = [];
   for (const t in COLS){ if (!KEYS[t]) continue; const a = {}, b = {}; A[t].forEach(r => a[keyOf(t, r)] = r); B[t].forEach(r => b[keyOf(t, r)] = r);
-    for (const k in a){ if (!b[k]) ops.push({t, k, b: a[k], a: null}); else if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) ops.push({t, k, b: a[k], a: b[k]}); }
-    for (const k in b) if (!a[k]) ops.push({t, k, b: null, a: b[k]}); }
+    for (const k in a){ if (!b[k]) ops.push({t, k, b: clone(a[k]), a: null}); else if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) ops.push({t, k, b: clone(a[k]), a: clone(b[k])}); }
+    for (const k in b) if (!a[k]) ops.push({t, k, b: null, a: clone(b[k])}); }
   return ops; }
 function applyOps(ops, back){ const seq = back ? ops.slice().reverse() : ops;
   seq.forEach(o => { const from = back ? o.a : o.b, to = back ? o.b : o.a, rows = R[o.t], i = rows.findIndex(r => keyOf(o.t, r) === o.k || (from && keyOf(o.t, r) === keyOf(o.t, from)));
     if (!to){ if (i >= 0) rows.splice(i, 1); } else if (i >= 0) rows[i] = clone(to); else rows.push(clone(to)); }); }
-function save(){ try { localStorage.setItem(KEYSTORE, JSON.stringify({groups: H.groups, head: H.head})); } catch (e) {} }
+// A single write ties each history to its own starting song.
+let base = SHIPPED;
+function save(){
+  try { localStorage.setItem(KEYSTORE, JSON.stringify({base: base === SHIPPED ? undefined : base, groups: H.groups, head: H.head})); }
+  catch (e){
+    try { localStorage.removeItem(KEYSTORE); } catch (ignored) {}
+    setTimeout(() => toast('Could not save this song. Export your rows before closing.'), 0);
+  }
+}
+// A pointer handler still owns its temporary rows until release. Keep those rows
+// alive for its remaining move/up callbacks. A standalone begin can be rolled back.
+const pointers = new Set();
+document.addEventListener('pointerdown', e => pointers.add(e.pointerId), true);
+for (const type of ['pointerup','pointercancel']) document.addEventListener(type, e => pointers.delete(e.pointerId), true);
+function ready(){
+  if (!pending) return true;
+  if (pointers.size){ toast('Finish dragging first'); return false; }
+  R = JSON.parse(pending); pending = null;
+  engine.apply(); emit('change', {tables:new Set(Object.keys(COLS))});
+  return true;
+}
+const keys = (rows,t) => rows.map(r => keyOf(t,r));
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+// Only tables with changed order need an index. Old histories had no index.
+function positions(before){
+  const order = [];
+  for (const t in KEYS){
+    const b = keys(before[t],t), a = keys(R[t],t);
+    if (!same(b,a)) order.push({t,b,a});
+  }
+  return order;
+}
+function replay(g, back){
+  applyOps(g.ops, back);
+  for (const index of g.order || []){
+    const t = index.t, rows = new Map(R[t].map(r => [keyOf(t,r),r]));
+    const wanted = back ? index.b : index.a;
+    if (wanted.length !== rows.size || new Set(wanted).size !== rows.size || wanted.some(k => !rows.has(k))) throw Error('Invalid row order');
+    R[t] = wanted.map(k => rows.get(k));
+  }
+}
 function begin(){ if (!pending) pending = JSON.stringify(R); }
 function live(tables){ engine.apply(); emit('live', {tables: tables || null}); }
 function commit(label){ if (!pending) return false; const before = JSON.parse(pending); pending = null;
   const ops = diff(before, R); if (!ops.length) return false;
   const bad = problems(R);
   if (bad.length){ R = before; engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), refused: bad[0]}); toast('Not done: ' + bad[0]); FEEL.play('refuse'); return false; }
-  H.groups.length = H.head; H.groups.push({time: new Date().toISOString(), label, ops}); H.head = H.groups.length; save();
+  H.groups.length = H.head; H.groups.push({time: new Date().toISOString(), label, ops: clone(ops), order: positions(before)}); H.head = H.groups.length; save();
   engine.apply(); emit('change', {tables: new Set(ops.map(o => o.t)), label}); return true; }
-function edit(label, fn){ begin(); try { fn(R); } catch (e) { R = JSON.parse(pending); pending = null; throw e; } return commit(label); }
-function undo(){ if (!H.head) return toast('Nothing to undo'); const g = H.groups[--H.head]; applyOps(g.ops, true); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Undo: ' + g.label}); toast('Undid: ' + g.label); }
-function redo(){ if (H.head >= H.groups.length) return toast('Nothing to redo'); const g = H.groups[H.head++]; applyOps(g.ops, false); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Redo: ' + g.label}); toast('Redid: ' + g.label); }
+function edit(label, fn){ if (!ready()) return false; begin(); try { fn(R); } catch (e) { R = JSON.parse(pending); pending = null; throw e; } return commit(label); }
+function undo(){ if (!ready()) return; if (!H.head) return toast('Nothing to undo'); const g = H.groups[--H.head]; replay(g, true); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Undo: ' + g.label}); toast('Undid: ' + g.label); }
+function redo(){ if (!ready()) return; if (H.head >= H.groups.length) return toast('Nothing to redo'); const g = H.groups[H.head++]; replay(g, false); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Redo: ' + g.label}); toast('Redid: ' + g.label); }
 // rows proposed from outside (a prompt's answer, a file): {add: [{table, row}], set: [{table, where, to}], remove: [{table, where}]}.
 // They land as ONE edit, held to the same rules as an edit made by hand, or not at all; the answer is {ok, rows: {table: n}} or {ok: false, why: [sentences]}.
-function propose(ops, label){ const bad = [], match = (r, w) => Object.keys(w || {}).every(k => String(r[k]) === String(w[k]));
+function propose(ops, label){ if (!ready()) return {ok:false, why:['Finish dragging first']}; const bad = [], match = (r, w) => Object.keys(w || {}).every(k => String(r[k]) === String(w[k]));
   for (const a of ops.add || []){ if (!COLS[a.table]){ bad.push('there is no table called ' + a.table); continue; } const miss = COLS[a.table].filter(c => !(c in (a.row || {}))), extra = Object.keys(a.row || {}).filter(c => !COLS[a.table].includes(c));
     if (miss.length) bad.push('a new ' + a.table + ' row lacks ' + miss.join(', ')); if (extra.length) bad.push(a.table + ' has no column ' + extra.join(', ')); }
   for (const x of (ops.set || []).concat(ops.remove || [])){ if (!COLS[x.table]){ bad.push('there is no table called ' + x.table); continue; } if (!R[x.table].some(r => match(r, x.where))) bad.push('no ' + x.table + ' row matches ' + JSON.stringify(x.where)); const extra = Object.keys(x.to || {}).filter(c => !COLS[x.table].includes(c)); if (extra.length) bad.push(x.table + ' has no column ' + extra.join(', ')); }
@@ -4418,12 +4458,65 @@ function propose(ops, label){ const bad = [], match = (r, w) => Object.keys(w ||
     (ops.add || []).forEach(a => { const row = {}; COLS[a.table].forEach(c => row[c] = String(a.row[c] == null ? '' : a.row[c])); T[a.table].push(row); }); return T; };
   const before = H.head; if (!edit(label, put) || H.head !== before + 1){ const all = problems(put(clone(R))); return {ok: false, why: all.length ? all.slice(0, 8) : ['nothing changed: these rows are already there']}; }
   const by = {}; H.groups[H.head - 1].ops.forEach(o => { by[o.t] = (by[o.t] || 0) + 1; }); return {ok: true, rows: by}; }
-function reset(){ R = clone(SHIPPED); H.groups = []; H.head = 0; save(); engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: 'Back to the shipped song'}); }
+function reset(){ if (!ready()) return; base = SHIPPED; R = clone(base); H.groups = []; H.head = 0; save(); engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: 'Back to the shipped song'}); }
 // replace every table at once (the build-by-prompts replay starts from an empty studio); history starts again
-function load(tables, label){ const keep = R; R = clone(tables); const bad = problems(R); if (bad.length){ R = keep; toast('Not loaded: ' + bad[0]); return false; } pending = null; H.groups = []; H.head = 0; save(); AUTO = {}; engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: label || 'Loaded'}); return true; }
-function restore(){ try { const s = JSON.parse(localStorage.getItem(KEYSTORE) || 'null'); if (!s || !Array.isArray(s.groups)) return;
-    const keep = clone(R); s.groups.slice(0, s.head).forEach(g => applyOps(g.ops, false));
-    if (problems(R).length){ R = keep; return; } H.groups = s.groups; H.head = s.head; } catch (e) {} }
+function validRow(t,row){
+  return row && typeof row === 'object' && !Array.isArray(row) &&
+    Object.keys(row).length === COLS[t].length && COLS[t].every(c => typeof row[c] === 'string' || Number.isFinite(row[c]));
+}
+function validate(tables){
+  for (const t in COLS) if (!Array.isArray(tables[t]) || !tables[t].every(r => validRow(t,r))) throw Error('Invalid rows in ' + t);
+  // The prompts studio starts with exactly two panels and no rules until its kit lands.
+  if (!same(tables.rules, SHIPPED.rules) && !(window.LOFT_BUILD && same(tables, window.LOFT_BUILD.bare))) throw Error('Unexpected studio rules');
+  const bad = problems(tables);
+  if (bad.length) throw Error(bad[0]);
+}
+function load(tables, label){
+  if (!ready()) return false;
+  try { const next = clone(tables); validate(next); base = next; }
+  catch (e){ toast('Not loaded: ' + e.message); return false; }
+  R = clone(base); H.groups = []; H.head = 0; save(); AUTO = {}; engine.apply();
+  emit('change', {tables: new Set(Object.keys(COLS)), label: label || 'Loaded'}); return true;
+}
+function checkGroup(g){
+  if (g.order !== undefined && !Array.isArray(g.order)) throw Error('Invalid row order');
+  if (!Array.isArray(g.ops) || !g.ops.length || typeof g.label !== 'string' || typeof g.time !== 'string') throw Error('Invalid group');
+  const seen = new Set();
+  for (const {t,k,b,a} of g.ops){
+    const id = JSON.stringify([t,k]);
+    if (typeof t !== 'string' || !Object.hasOwn(KEYS,t) || seen.has(id) || same(b,a)) throw Error('Invalid edit');
+    seen.add(id);
+    for (const row of [b,a]) if (row !== null && (!validRow(t,row) || keyOf(t,row) !== k)) throw Error('Invalid key');
+    if (!same(R[t].find(r => keyOf(t,r) === k) || null,b)) throw Error('Different starting row');
+  }
+  const ordered = new Set();
+  for (const index of g.order || []){
+    const t = index.t;
+    if (typeof t !== 'string' || !Object.hasOwn(KEYS,t) || ordered.has(t) || !same(keys(R[t],t),index.b) || !Array.isArray(index.a)) throw Error('Different starting order');
+    ordered.add(t);
+  }
+  replay(g,false); validate(R);
+}
+function restore(){
+  let raw;
+  try { raw = localStorage.getItem(KEYSTORE); } catch (e){ return; }
+  if (raw == null) return;
+  const keep = R;
+  try {
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.groups) || !Number.isInteger(s.head) || s.head < 0 || s.head > s.groups.length) throw Error('Invalid history position');
+    const start = Object.hasOwn(s,'base') ? s.base : SHIPPED;
+    validate(start); R = clone(start);
+    // Check the redo tail too, before exposing any of the recovered groups.
+    let current = s.head === 0 ? clone(R) : null;
+    s.groups.forEach((g,i) => { checkGroup(g); if (i+1 === s.head) current = clone(R); });
+    R = current; base = start; H.groups = s.groups; H.head = s.head;
+  } catch (e){
+    R = keep;
+    try { localStorage.setItem(KEYSTORE + '-refused',raw); localStorage.removeItem(KEYSTORE); } catch (ignored) {}
+    toast('Saved history could not be restored: ' + e.message);
+  }
+}
 
 // a dial's value: 'strip:ID' owners live in the strips table (wide), everything else in params (tall)
 function where(owner, param){ if (owner.slice(0, 6) === 'route:'){ const [from, to] = owner.slice(6).split('>'); return {table: 'routes', row: find('routes', {from, to}), col: param, key: 'from=' + from + ' · to=' + to}; }
@@ -4609,8 +4702,8 @@ const engine = {apply: () => { if (A && A.shape !== shape() && FEEL.sound) audio
 // ------------------------------------------------------------------ files: every table as CSV, and the song as WAV
 const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
 const toCSV = t => [COLS[t].join(',')].concat(R[t].map(r => COLS[t].map(c => q(r[c] == null ? '' : r[c])).join(','))).join('\n') + '\n';
-const editsCSV = () => 'n,time,label,table,key,column,before,after\n' + H.groups.slice(0, H.head).map((g, i) => g.ops.map(o => { const cols = o.a && o.b ? COLS[o.t].filter(c => o.a[c] !== o.b[c]) : ['(row)'];
-  return cols.map(c => [i + 1, g.time, g.label, o.t, o.k, c, o.b ? (c === '(row)' ? 'present' : o.b[c]) : '', o.a ? (c === '(row)' ? 'present' : o.a[c]) : ''].map(q).join(',')).join('\n'); }).join('\n')).filter(Boolean).join('\n') + '\n';
+const editsCSV = (all = false) => (all ? 'state,' : '') + 'n,time,label,table,key,column,before,after\n' + H.groups.slice(0, all ? H.groups.length : H.head).map((g, i) => g.ops.map(o => { const cols = o.a && o.b ? COLS[o.t].filter(c => o.a[c] !== o.b[c]) : ['(row)'];
+  return cols.map(c => [...(all ? [i < H.head ? 'applied' : 'redo'] : []), i + 1, g.time, g.label, o.t, o.k, c, o.b ? (c === '(row)' ? 'present' : o.b[c]) : '', o.a ? (c === '(row)' ? 'present' : o.a[c]) : ''].map(q).join(',')).join('\n'); }).join('\n')).filter(Boolean).join('\n') + '\n';
 function download(name, data, type){ const a = h('a', {href: URL.createObjectURL(new Blob([data], {type})), download: name}); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function wavOf(buf){ const n = buf.length, L = buf.getChannelData(0), Rr = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, dv = new DataView(new ArrayBuffer(44 + n * 4)); let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(Rr[i])); const k = pk > .89 ? .89 / pk : 1;
   const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
@@ -4723,6 +4816,7 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
   tp.appendChild(h('button', {type: 'button', 'aria-haspopup': 'menu', title: 'Save the rows or the sound', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, {head: 'Files', items: [
     {t: 'Every table as CSV', hint: Object.keys(COLS).length + ' tables in one file', run: () => download('groovy-studio-rows.csv', Object.keys(COLS).map(t => '# ' + t + '\n' + toCSV(t)).join('\n'), 'text/csv')},
     {t: 'My edits as CSV', hint: H.head + ' so far', off: !H.head, why: 'You have not changed anything yet', run: () => download('groovy-studio-edits.csv', editsCSV(), 'text/csv')},
+    {t: 'History including redo as CSV', hint: H.groups.length - H.head + ' to redo', off: !H.groups.length, why: 'No history yet', run: () => download('groovy-studio-history.csv', editsCSV(true), 'text/csv')},
     {t: 'The song as WAV', hint: 'rendered from the rows', run: () => { toast('Rendering the song…'); const p = render().then(b => { download('groovy-studio.wav', wavOf(b), 'audio/wav'); toast('Saved the song as a WAV file'); FEEL.play('done'); }); if (FEEL.track) FEEL.track(p); }},
     '-', {t: 'Back to the shipped song', off: !H.groups.length, why: 'It is the shipped song already', run: () => { reset(); toast('Back to the shipped song'); }}]}); }}, 'Files ▾'));
   const quiet = app.querySelector('.lf-quiet'), paintT = () => { playB.setAttribute('aria-pressed', String(T.on)); playB.textContent = T.on ? '■ Stop' : '▶ Play'; loopB.setAttribute('aria-pressed', String(!!+val('song', 'loop'))); if (quiet) quiet.hidden = FEEL.sound; };

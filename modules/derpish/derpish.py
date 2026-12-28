@@ -2500,7 +2500,11 @@ def parse_step(T, prog, scope, line, names, voice=None):
         mm = re.match(pat, body)
         if not mm:
             continue
-        groups = [g for _, g in sorted(zip(order, mm.groups()))]
+        # "compare" says each argument twice. Both mentions must agree.
+        slots = dict(zip(order, mm.groups()))
+        if any(slots[i] != g for i, g in zip(order, mm.groups())):
+            continue
+        groups = [slots[i] for i in sorted(slots)]
         args, ok = [], True
         for g in groups:
             am = arg_re.match(g)

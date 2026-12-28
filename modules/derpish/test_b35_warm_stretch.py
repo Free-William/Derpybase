@@ -1,7 +1,5 @@
 """Synthetic half-open windows. The oracle counts coverage one minute at a time."""
-import csv
 from itertools import product
-from pathlib import Path
 import unittest
 
 import compile as c
@@ -33,6 +31,13 @@ class Stretch(unittest.TestCase):
                 else:
                     self.assertEqual(got, want, rows)
 
+        for run in engines:
+            missing = run(samples=[], lo=17, hi=20)
+            self.assertEqual(missing, d.Held('incomplete recording window', 'missing'))
+            lost = d.Held('sensor offline', 'missing')
+            self.assertEqual(run(samples=[dict(start=17, end=20, warmth=lost)], lo=17, hi=20), lost)
+        self.assertIsInstance(d.run(lang, *KEY, dict(samples=[], lo=17, hi=20),
+                                    data='approved'), d.Waits)
         parts = [dict(start=a, end=b, warmth=t) for a in range(17, 20)
                  for b in range(a+1, 21) for t in (5, 7)]
         for size in range(4):
@@ -57,6 +62,14 @@ class Stretch(unittest.TestCase):
         for a in range(17, 21):
             for b in range(17, a+1):
                 check([dict(start=17, end=20, warmth=5), dict(start=a, end=b, warmth=7)], None)
+
+    def test_compare_repeated_slots(self):
+        # A repeated placeholder must still refer to the same argument.
+        lang = self.lang
+        line = '1. *pair* is *a* and *b* side by side, with the change from *a* to *b*.'
+        parse = lambda text: d.parse_step(lang, None, KEY[1], text, {'a', 'b'})
+        self.assertEqual(parse(line), [('pair', 'compare', 'a|b')])
+        self.assertEqual(parse(line.replace('to *b*', 'to *a*')), [])
 
     def test_refusal(self):
         with self.assertRaisesRegex(c.NoSQL, 'independent window bounds.*lo.*hi'):

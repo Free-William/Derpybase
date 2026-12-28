@@ -386,6 +386,8 @@ RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_po
 def stage_replay(conn, batch_id, rows):
     """Restore one exported intake batch in original row_id order, independent of Parquet scan order."""
     rows = list(rows)
+    if not rows or any(not isinstance(r, dict) for r in rows):
+        raise Refusal(["replay requires a nonempty batch of intake dictionaries"])
     ids = [r.get("row_id") for r in rows]
     if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
         raise Refusal(["replay requires unique positive intake row_id values"])

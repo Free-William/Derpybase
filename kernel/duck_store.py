@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Experimental native DuckDB writer for the mini kernel. No SQLite data connection."""
 import contextlib
+import os
 import threading
 import time
 
 # Serialize complete gate calls, including the two transactions of a refusal.
 _writer = threading.RLock()
+OPEN_CONFIG = {"threads": 1, "autoload_known_extensions": False, "autoinstall_known_extensions": False}
 _ids = {"intake": "row_id", "store": "stmt_id", "holds": "hold_id"}
 
 
@@ -110,21 +112,38 @@ def open_duck(path, schema, version, busy_ms, refusal):
     deadline = time.monotonic() + busy_ms / 1000
     delay = .01
     with _writer:
+        # DuckDB can recognize SQLite and request its scanner even with autoload off.
+        if str(path) != ":memory:" and os.path.isfile(path):
+            try:
+                with open(path, "rb") as source:
+                    if source.read(16) == b"SQLite format 3\x00":
+                        raise refusal(["SQLite file supplied for a native DuckDB store"])
+            except (FileNotFoundError, PermissionError):
+                # A concurrent owner can deny reads on Windows. Let DuckDB arbitrate.
+                pass
         while True:
             try:
-                raw = duckdb.connect(str(path), config={"threads": 1})
+                raw = duckdb.connect(str(path), config=OPEN_CONFIG)
                 break
-            except duckdb.IOException as exc:
-                if "lock" not in str(exc).lower() or time.monotonic() >= deadline:
+            except duckdb.Error as exc:
+                message = str(exc).lower()
+                busy = ("could not set lock", "conflicting lock", "being used by another process",
+                        "sharing violation", "could not obtain lock")
+                if not isinstance(exc, duckdb.IOException) or not any(x in message for x in busy):
+                    raise refusal(["cannot open native DuckDB store", str(exc)]) from exc
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
                     raise
-                time.sleep(delay)
+                time.sleep(min(delay, remaining))
                 delay = min(delay * 2, .2)
         try:
             raw.execute("BEGIN")
             tables = {r[0] for r in raw.execute("SHOW TABLES").fetchall()}
             if not tables:
+                raw.execute("CREATE SEQUENCE seq_row_id")
+                raw.execute("CREATE SEQUENCE seq_stmt_id")
+                raw.execute("CREATE SEQUENCE seq_hold_id")
                 for key in _ids.values():
-                    raw.execute("CREATE SEQUENCE seq_" + key)
                     schema = schema.replace(key + " INTEGER PRIMARY KEY",
                                             key + " INTEGER PRIMARY KEY DEFAULT nextval('seq_" + key + "')")
                 raw.execute(schema)

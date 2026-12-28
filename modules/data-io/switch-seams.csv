@@ -1,0 +1,6 @@
+seam,master_529ae894,action,witness
+open_store,failed,kernel connect and exact legacy migration,BringIn.test_io_store_reopens_with_kernel_rules and test_io_legacy_reopen
+edge,failed,reserve edge before staging,Exactness.test_reserved_and_odd_kinds_are_refused_at_load
+promote,failed,restricted default and explicit measure metadata,BringIn.test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step
+carried_to,passed,keep closure timestamp at successor hold,t79 and t80 and SendOutCarriedHolds
+wide_view,passed,keep inclusive calendar day,t24_last_valid_day_counts_on_every_surface

@@ -182,15 +182,16 @@ Full set, those relations: 54,813 proposals in 10 minutes on DuckDB (35 on SQLit
 takes 2.8 of the 10, counting shapes per column 1.9, `order` 2.5 and `unique` 1.5. DuckDB proposes 54,811 of SQLite's
 54,813 exactly; the other two are surname links whose share rose from 0.925 to 0.975, because DuckDB's `upper()` folds
 accented letters (Diodé, Ångström) and SQLite's folds only A to Z. They group into 483 decisions, and the 389 links
-chain into 28 domains, so a person answers at most 122 questions. Against the answer key, 96.5% of the cases sit in
-decisions whose cases are alike.
+chain into 28 domains, so a person answers at most 122 questions. Against the answer key, 96.9% of the cases sit in
+decisions whose cases are alike. Chance below is per proposal, over the records each one names (rerun on DuckDB
+2026-12-28).
 
 | Proposal | Count | Touch a planted problem | By chance |
 |---|---|---|---|
 | order hold | 5,294 | 85.5% | 55.4% |
-| same_as not found | 1,054 | 64.2% | 38.6% |
-| unique version | 10,870 | 100% | 14.4% |
-| unique resend | 37,124 | 100% | 94.9% (at this size nearly every record touches some problem, so this says nothing) |
+| same_as not found | 1,054 | 64.2% | 71.3% (below chance: at this size, values missing from a roster are not a sign of a planted problem) |
+| unique version | 10,870 | 100% | 26.8% |
+| unique resend | 37,124 | 100% | 97.5% (at this size nearly every record touches some problem, so this says nothing) |
 
 Recall holds at scale: B03 4,341 of 4,341, B30 79 of 79, B44 7,560 of 7,560, B41 1 of 1, B25 715 of 753 (95%, was 89% on
 the sample), B11 156 of 174. Still Python-only: crosswalk, fill, joined, depends, alias, drift, echo, twin, inherit.

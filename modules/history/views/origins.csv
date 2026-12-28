@@ -703,3 +703,4 @@ at,kind,ref,title
 2026-12-26T15:44:41Z,fork,fork:nb63-name-leaks,"Every review round of PR 1206 found new places a restricted name got out, because the structural test doesn't follow a name through variables and nested dicts. Close that class at its root how?"
 2026-12-27T06:40:51Z,fork,fork:fifo-days,How should inventory waiting accrue across postings?
 2026-12-27T06:52:26Z,fork,fork:b35-desk-entry,How should the desk retain a row without an entry field?
+2026-12-28T12:34:53Z,fork,fork:b35-inlet-cost,Which inlet rule should be the default?

@@ -150,6 +150,57 @@ def main():
                               ("witnessed_equal" if phase == "shadow" else "not_checked")
                               for r in ch.receipts("p")))
 
+            barred = name != "exception"
+            check(name + " " + phase + " bar policy",
+                  any(row["answers"] == "witnessed_different" for row in ch.receipts("p")) == barred
+                  and any("barred" in w for w in ch.choose("p", C.SAMPLE)[1]) == barred)
+
+    batch = cols(C.SAMPLE)
+    for name, expected, result in [
+        ("string", ["A"] * C.SAMPLE, "A" * C.SAMPLE),
+        ("dict", list(map(str, range(C.SAMPLE))), {str(i): "wrong" for i in range(C.SAMPLE)}),
+        ("set", list(range(C.SAMPLE)), set(range(C.SAMPLE))),
+        ("tuple", spec(batch), tuple(spec(batch))),
+        ("nested list", [[True]] * C.SAMPLE, [[1]] * C.SAMPLE),
+        ("nested tuple", [(True,)] * C.SAMPLE, [(1,)] * C.SAMPLE),
+        ("nested value", [{"ok": True}] * C.SAMPLE, [{"ok": 1}] * C.SAMPLE),
+        ("nested key", [{True: "ok"}] * C.SAMPLE, [{1: "ok"}] * C.SAMPLE),
+        ("nested number", [[1]] * C.SAMPLE, [[1.0]] * C.SAMPLE),
+    ]:
+        ch = candidate(lambda b: result)
+        out, rung, why = ch.run("p", batch, lambda b: expected)
+        check(name + " mismatch bars", rung == "interpret" and out is expected
+              and any("barred" in w for w in ch.choose("p", C.SAMPLE)[1])
+              and not any(row["answers"] == "witnessed_equal" for row in ch.receipts("p")))
+
+    ch = candidate(lambda b: tuple(spec(b)))
+    ch.keep(subject="p", option="c", size=C.SAMPLE, ms="1", answers="witnessed_equal")
+    out, rung, why = ch.run("p", batch, spec)
+    check("trusted runner still owes a list", rung == "interpret" and out == spec(batch)
+          and any("barred" in w for w in why))
+
+    def zipped(b):
+        return list(zip(*b.values()))
+
+    for name, data, oracle, reason in [
+        ("ragged", dict(batch, short=[1]), zipped, "column lengths"),
+        ("short interpreter", batch, lambda b: spec(b)[:5], "interpreter returned 5"),
+    ]:
+        calls = []
+        ch = candidate(lambda b: calls.append(b) or oracle(b))
+        out, rung, why = ch.run("p", data, oracle)
+        check(name + " holds without blame", not calls and out == oracle(data) and rung == "interpret"
+              and any(reason in w for w in why) and not any(row["option"] == "c" for row in ch.receipts("p")))
+
+    ch = candidate(spec)
+    for answer in ("witnessed_equal", "not_checked"):
+        ch.keep(subject="p", option="c", size="", ms="1", answers=answer)
+    try:
+        _, rung, why = ch.run("p", batch, spec)
+        check("blank sizes cannot grant trust", rung == "c" and any("earned trust" in w for w in why))
+    except ValueError as exc:
+        check("blank sizes cannot grant trust", False, str(exc))
+
     shutil.rmtree(tmp)
     print("%d failed" % len(FAILS))
     sys.exit(1 if FAILS else 0)

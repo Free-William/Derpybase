@@ -1,0 +1,9 @@
+normalizer,kind,use_for,from,to,sql,why
+as_is,sql,link|transform,,,v,The value itself; every other normalizer is compared against it
+trim,sql,link|alias|transform,,,"trim(v, char(32, 9, 10, 13))","Trailing and leading spaces are a sending habit, not a different value (a code sent as 'I5042 ')"
+upper,sql,link|alias|transform,,,"upper(trim(v, char(32, 9, 10, 13)))",Case is a sending habit for codes and names (j189 vs J189; WIDGEWORTH vs Widgeworth)
+no_zeros,sql,link|alias|transform,,,"ltrim(trim(v, char(32, 9, 10, 13)),'0')",Spreadsheets and integer columns drop leading zeros (revenue 450 vs 0450)
+no_punct,sql,link|alias|transform,,,"upper(replace(replace(replace(replace(replace(trim(v, char(32, 9, 10, 13)),'-',''),'.',''),' ',''),'/',''),':',''))","Separators are format, not meaning (1939-12-21 vs 19391221; R2-K vs R2K; I50.42 vs I5042)"
+first5,sql,link,,,"substr(replace(trim(v, char(32, 9, 10, 13)),'-',''),1,5)","A ZIP+4 contains its ZIP (450210000 vs 45021). Lossy (it keeps only a prefix), so it may link two columns but never says two values are one"
+shape,translate,drift,0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ,9999999999aaaaaaaaaaaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAA,,"A value's shape (digits as 9, letters as a or A) shows a format change without reading the value"
+band,sql,band,,,"CASE WHEN v GLOB '[12][0-9][0-9][0-9]*' THEN substr(v,1,3) || '0s' WHEN v GLOB '[01][0-9]/[0-3][0-9]/[12][0-9][0-9][0-9]*' THEN substr(v,7,3) || '0s' ELSE '' END","A birth date read as its decade, so a code can be learned to come with an age band (a newborn code on a robot born in the 1940s). A US day (03/14/1952) is read too: a feed switched to that format midstream (cross-family review)"

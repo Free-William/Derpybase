@@ -704,6 +704,11 @@ at,kind,ref,title
 2026-12-26T15:44:41Z,fork,fork:nb63-name-leaks,"Every review round of PR 1206 found new places a restricted name got out, because the structural test doesn't follow a name through variables and nested dicts. Close that class at its root how?"
 2026-12-27T06:40:51Z,fork,fork:fifo-days,How should inventory waiting accrue across postings?
 2026-12-27T06:52:26Z,fork,fork:b35-desk-entry,How should the desk retain a row without an entry field?
+2026-12-27T11:25:08Z,fork,fork:relate-alias-norms,Which normalizers may say two values are one?
+2026-12-27T11:25:08Z,fork,fork:relate-joined-target,What does a record's code get compared against?
+2026-12-27T11:25:08Z,fork,fork:relate-order-equal,How is an order learned when the two dates are almost always equal?
+2026-12-27T11:25:09Z,fork,fork:relate-inherit-reach,How far may a documented column's meaning travel along links?
+2026-12-27T11:34:31Z,fork,fork:relate-decision-grain,Which proposals become one decision a person answers once?
 2026-12-28,rule,process:61 P68,"New rule: DuckDB unless it can't. Database work goes to the host engine (DuckDB by default, Parquet files, other databases through adapters); stop SQLite-only a"
 2026-12-28,rule,process:64 P70,"New rule: screen zones filter an object's options. The same object keeps one universal list of behaviours; the zone it sits in (rows zone:*: object pane, semant"
 2026-12-29,rule,process:63 P69,"New rule: claim only what passes, scoped exactly, and keep known gaps in STATUS or tracking rows rather than beside the claim; when a gap's cause is fixed, meas"

@@ -121,6 +121,7 @@
 | [The Enterprise proof ledger](../modules/enterprise/README.md) | Every Enterprise claim as a row with its result, reference, machine, evidence and ruling |  |
 | [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Core](core.md) |
 | [Gearwell robot health plan](../data/examples/gearwell/README.md) | An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key |  |
+| [Relate](../modules/relate/README.md) | Relationships between columns and between values do the work: links, crosswalks, rules, orders, aliases and drift found in a delivery, each proposed as a row, grouped so a person answers a rule and its exceptions once |  |
 <!-- parts:end -->
 
 ## The proof ledger

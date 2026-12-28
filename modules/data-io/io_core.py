@@ -466,12 +466,21 @@ def _upgrade_io_store(path):
             return False
         model.executescript(k.SCHEMA + INDEXES)
         query = "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL"
-        if not set(model.execute(query)) <= set(old.execute(query)):
-            return False
+        expected = set(model.execute(query))
+        actual = set(old.execute(query))
+        if actual != expected:
+            # The last pre-rules intake layout differs by this table alone.
+            rules = next(row for row in expected if row[:2] == ("table", "store_rules"))
+            if actual != expected - {rules}:
+                return False
+            old.execute(rules[2])
         for statement in k.INDEXES.split(";"):
             if statement.strip():
                 old.execute(statement)
-        old.execute("PRAGMA user_version = %d" % k.STORE_VERSION)
+        # SQLite does not bind PRAGMA values. Only stamp the layout checked here.
+        if k.STORE_VERSION != 4:
+            return False
+        old.execute("PRAGMA user_version = 4")
         old.commit()
         return True
     finally:

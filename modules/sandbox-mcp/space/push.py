@@ -82,10 +82,13 @@ def main(argv=None):
         # makes the Space if it isn't there yet (public, Docker, free CPU basic); leaves an existing one as it is
         api.create_repo(o.space, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
         how = upload_args(rows())
+        if how["squash"]:
+            # squash first as well: once the Space is full, the upload itself is refused, so the old commits must go before it
+            api.super_squash_history(repo_id=o.space, repo_type="space", commit_message="DERPYBase sandbox")
         api.upload_folder(repo_id=o.space, repo_type="space", folder_path=d, commit_message="DERPYBase sandbox",
                           delete_patterns=how["delete_patterns"])
         if how["squash"]:
-            # every upload adds a commit that keeps its files; the free tier caps a Space at 1 GB, so keep only the latest
+            # and again after: every upload adds a commit that keeps its files; the free tier caps a Space at 1 GB
             api.super_squash_history(repo_id=o.space, repo_type="space", commit_message="DERPYBase sandbox")
         print("Uploaded. Watch the build at https://huggingface.co/spaces/" + o.space)
     return 0

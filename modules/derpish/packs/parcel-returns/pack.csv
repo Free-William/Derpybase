@@ -1,0 +1,6 @@
+key,value
+name,parcel-returns
+version,1
+scope,business/parcel returns
+needs,business|tables
+says,Report a parcel state only when the latest scans agree.

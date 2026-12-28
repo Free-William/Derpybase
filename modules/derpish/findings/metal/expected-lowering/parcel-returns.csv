@@ -1,0 +1,3 @@
+program,scope
+scan minute,business/parcel returns
+scan state,business/parcel returns

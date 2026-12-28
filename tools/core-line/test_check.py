@@ -224,9 +224,14 @@ class RealTree(unittest.TestCase):
 class Map(unittest.TestCase):
     def test_map_draws_every_known_crossing(self):
         root = os.path.normpath(os.path.join(HERE, "..", ".."))
-        r = subprocess.run([sys.executable, os.path.join(HERE, "build_map.py")], capture_output=True, text=True)
+        out = os.path.join(tempfile.mkdtemp(), "map.html")   # never the tracked map.html (audit3 AG-P2-2)
+        before = os.path.getmtime(os.path.join(HERE, "map.html"))
+        r = subprocess.run([sys.executable, os.path.join(HERE, "build_map.py"), out], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        page = open(os.path.join(HERE, "map.html"), encoding="utf-8").read()
+        self.assertEqual(os.path.getmtime(os.path.join(HERE, "map.html")), before)
+        with open(out, encoding="utf-8") as f:
+            page = f.read()
+        shutil.rmtree(os.path.dirname(out))
         for b in check.load_baseline(root):
             self.assertIn(b["fix"].split(":")[-1].strip()[:30].replace("'", "&#x27;"), page)
         self.assertNotIn("{{", page)

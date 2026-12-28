@@ -38,8 +38,8 @@ Capability names, with their Tableau and Power BI equivalents, are rows in [`row
 ```sh
 python modules/rights/rights.py                # what each principal sees in the demo
 python modules/rights/rights.py kit DIR        # Desktop check kit: data, both exports, expected numbers, CHECKS.md
-python -m unittest modules/rights/test_rights.py   # 25 tests (one needs DERPY_TOMCHECK)
-python modules/rights/mutate.py                # 28 deliberate breaks, each must fail a test
+python -m unittest modules/rights/test_rights.py   # 33 tests (one needs DERPY_TOMCHECK)
+python modules/rights/mutate.py                # 40 deliberate breaks, each must fail a test
 ```
 
 ## Out to the tools, and back

@@ -15,6 +15,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "testkit"))
+from http_stub import json_reply  # noqa: E402
 import gateway  # noqa: E402
 
 SEEN = []
@@ -25,12 +27,7 @@ class FakeModel(BaseHTTPRequestHandler):
         pass
 
     def reply(self, body):
-        data = json.dumps(body).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        json_reply(self, body)
 
     def do_GET(self):
         self.reply({"data": [{"id": "qwen3-1.7b"}]})
@@ -110,6 +107,67 @@ class Gateway(unittest.TestCase):
         self.assertFalse(SEEN[-1]["stream"])
         self.assertEqual(self.req("/v1/models")[0], 200)
 
+    def test_thinking_is_off_on_the_server_and_in_every_ask(self):
+        # audit3 CW-P0-1 / AG-P0-2: Qwen3 thinks by default under --jinja; its thinking counts against the cap
+        self.assertEqual(gateway.S["thinking"], "off")
+        a = gateway.Model("llama-server").args()
+        self.assertEqual(a[a.index("--reasoning-budget") + 1], "0")
+        SEEN.clear()
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}],
+                                                        "chat_template_kwargs": {"enable_thinking": True}})
+        self.assertEqual(st, 200, body)
+        self.assertIs(SEEN[-1]["chat_template_kwargs"]["enable_thinking"], False)
+
+    def test_max_tokens_is_checked_and_other_caps_are_dropped(self):
+        # audit3 AG-P0-2: -1 used to pass min(-1, 1200) through as "no cap"; "bad" raised an uncaught ValueError
+        for i, bad in enumerate((-1, 0, "bad", "12", 1.5, True, None, [5])):
+            SEEN.clear()
+            st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}], "max_tokens": bad},
+                                   headers={"X-Forwarded-For": "192.0.2.%d" % (100 + i)})
+            self.assertEqual(st, 400, (bad, body))
+            self.assertIn("max_tokens", body)
+            self.assertEqual(SEEN, [], bad)   # never forwarded
+        SEEN.clear()
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}], "max_tokens": 50,
+                                                        "n_predict": -1, "max_completion_tokens": 99999},
+                               headers={"X-Forwarded-For": "192.0.2.120"})
+        self.assertEqual(st, 200, body)
+        self.assertEqual(SEEN[-1]["max_tokens"], 50)
+        self.assertNotIn("n_predict", SEEN[-1])
+        self.assertNotIn("max_completion_tokens", SEEN[-1])
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                               headers={"X-Forwarded-For": "192.0.2.121"})
+        self.assertEqual(SEEN[-1]["max_tokens"], int(gateway.S["max_tokens"]))   # absent: the cap
+
+    def raw(self, length, body=b'{"messages": [{"role": "user", "content": "hi"}]}'):
+        import socket
+        s = socket.create_connection(("127.0.0.1", self.gw.server_port), timeout=5)
+        try:
+            s.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: 192.0.2.%d\r\n"
+                      b"Content-Type: application/json\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s"
+                      % (len(length), length.encode(), body))
+            got = b""
+            while True:
+                c = s.recv(4096)
+                if not c:
+                    break
+                got += c
+            return int(got.split(b" ")[1])
+        finally:
+            s.close()
+
+    def test_a_negative_or_unreadable_length_is_refused(self):
+        # audit3 AG-P1-03: Content-Length -1 made rfile.read(-1) read until the client hung up
+        self.assertEqual(self.raw("-1"), 400)
+        self.assertEqual(self.raw("abc"), 400)
+        self.assertEqual(self.raw("49"), 200)
+
+    def test_the_rate_limit_keys_on_the_address_the_proxy_added(self):
+        # audit3 CW-P2-1: a visitor who writes their own X-Forwarded-For used to get a fresh allowance each time
+        codes = [self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                          headers={"X-Forwarded-For": "10.0.0.%d, 198.51.100.200" % i})[0] for i in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+
     def test_asks_per_minute_per_visitor(self):
         codes = [self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]})[0] for _ in range(4)]
         self.assertEqual(codes, [200, 200, 200, 429])
@@ -130,6 +188,57 @@ class Gateway(unittest.TestCase):
         st, body, _ = self.req("/v1/chat/completions", {"messages": []}, base="http://127.0.0.1:%d" % self.bare.server_port)
         self.assertEqual(st, 503)
         self.assertIn("fall", body)
+
+
+class Bounded(unittest.TestCase):
+    """audit3 CW-P2-2: /v1 used to forward from every server thread at once; now model_workers at a time and model_queue
+    waiting, and the rest are told the model is busy."""
+
+    def test_only_so_many_asks_reach_the_model(self):
+        model = serve(FakeModel)
+        page = gateway.first_visit("<html><head></head><body></body></html>")
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(100), page,
+                                        "http://127.0.0.1:%d" % model.server_port, workers=1, queue=0))
+        url = "http://127.0.0.1:%d/v1/chat/completions" % gw.server_port
+
+        def ask(content, out):
+            r = urllib.request.Request(url, data=json.dumps({"messages": [{"role": "user", "content": content}]}).encode(),
+                                       headers={"Content-Type": "application/json", "X-Forwarded-For": "192.0.2.1"})
+            try:
+                with urllib.request.urlopen(r, timeout=10) as x:
+                    out.append(x.status)
+            except urllib.error.HTTPError as e:
+                out.append((e.code, e.read().decode()))
+        first, second = [], []
+        t = threading.Thread(target=ask, args=("slow", first))
+        t.start()
+        time.sleep(0.3)
+        ask("hi", second)
+        t.join()
+        self.assertEqual(first, [200])
+        self.assertEqual(second[0][0], 503)
+        self.assertIn("busy", second[0][1])
+        after = []
+        ask("hi", after)
+        self.assertEqual(after, [200])
+
+
+class Limits(unittest.TestCase):
+    def test_quiet_visitors_are_forgotten(self):
+        # audit3 AG-P1-03: Limiter.seen kept a deque for every address it ever saw
+        now = [0.0]
+        lim = gateway.Limiter(3, clock=lambda: now[0])
+        for i in range(500):
+            lim.ok("192.0.2.%d" % i)
+        now[0] = 61.0
+        lim.ok("198.51.100.1")
+        self.assertLessEqual(len(lim.seen), 1)
+
+    def test_visitor_is_the_address_the_proxy_appended(self):
+        self.assertEqual(gateway.visitor("203.0.113.9, 198.51.100.4", "10.0.0.1", hops=1), "198.51.100.4")
+        self.assertEqual(gateway.visitor("203.0.113.9, 198.51.100.4", "10.0.0.1", hops=2), "203.0.113.9")
+        self.assertEqual(gateway.visitor("", "10.0.0.1", hops=1), "10.0.0.1")
+        self.assertEqual(gateway.visitor("198.51.100.4", "10.0.0.1", hops=2), "10.0.0.1")   # fewer hops than promised
 
 
 class AppFolders(unittest.TestCase):

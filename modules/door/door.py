@@ -187,8 +187,12 @@ class Door:
         return {r["name"]: r["folder"] for r in self._csv("targets.csv")}
 
     def _sign(self, body):
+        """The HMAC of a pass, or None when this PC has no usable key: an empty or missing door.key never signs and
+        never accepts anything (AG-P1-09: an empty key used to give "" == "")."""
         key = self._read("door.key")
-        return hmac.new(key.encode(), canon(body).encode(), hashlib.sha256).hexdigest() if key else ""
+        if not key:
+            return None
+        return hmac.new(key.encode(), canon(body).encode(), hashlib.sha256).hexdigest()
 
     def grant(self, person, agent, target, plan, minutes=15, verbs=None):
         """The owner's tap. Binds person, agent, device, target, verbs, the exact plan and an expiry."""
@@ -201,6 +205,8 @@ class Door:
         bad = [x for x in verbs if v.get(x, {}).get("tier") != "slot"]
         if bad:
             raise SystemExit(f"a door pass carries only slot verbs; {bad} need a pilot grant or never happen")
+        if not self._read("door.key"):
+            raise SystemExit("NO-KEY: this PC's door key is missing or empty, so it can't sign a pass")
         t = self.clock()
         body = {"id": "pass-" + secrets.token_hex(5), "person": person, "agent": agent, "device": self.device(),
                 "target": target, "verbs": verbs, "plan": plan_hash(plan), "steps": len(plan),
@@ -267,8 +273,13 @@ class Door:
             return "NOT-INSTALLED"
         if not self.enabled():
             return "NOT-ENABLED"
+        if not isinstance(g, dict) or not isinstance(plan, list) or not all(isinstance(op, dict) for op in plan):
+            return "BAD-REQUEST"
         body = {k: v for k, v in g.items() if k != "sig"}
-        if not hmac.compare_digest(self._sign(body), str(g.get("sig", ""))):
+        mine = self._sign(body)
+        if mine is None:
+            return "NO-KEY"
+        if not hmac.compare_digest(mine, str(g.get("sig", ""))):
             return "BAD-SIG"
         if g["device"] != self.device():
             return "WRONG-DEVICE"
@@ -412,10 +423,15 @@ class Door:
                 "remaining": total - len(did), "undo_safe": safe, "undo_blocked": unsafe, "undone": sorted(undone)}
 
     def _undo_ok(self, root, r):
+        # undo walks the same paths as the move did, so it gets the same check: inside the folder, never through a
+        # link (AG-P1-09: a folder swapped for a link after the job would otherwise pull files in from outside)
+        here = self._inside(root, r["dst"])
+        back = self._inside(root, r["src"]) if r["verb"] != "mkdir" else None
+        if here is None or (r["verb"] != "mkdir" and back is None):
+            return "OUTSIDE-TARGET"
         if r["verb"] == "mkdir":
-            d = Path(root) / r["dst"]
+            d = here
             return "" if d.is_dir() and not any(d.iterdir()) else "CONFLICT"
-        here, back = Path(root) / r["dst"], Path(root) / r["src"]
         if not here.is_file():
             return "MISSING"
         if back.exists():
@@ -439,6 +455,10 @@ class Door:
             if n in undone:
                 continue
             why = self._undo_ok(root, r)
+            if why == "OUTSIDE-TARGET":
+                rep.setdefault("refused", []).append(n)
+                self.event(pass_id, n, "blocked", "undo", f"item-{n}", "OUTSIDE-TARGET", by)
+                continue
             if r["verb"] == "mkdir" and why:
                 rep["kept_both"].append(n)       # folder not empty: leave it, say so
                 self.event(pass_id, n, "blocked", "undo", f"item-{n}", "CONFLICT", by)
@@ -452,10 +472,10 @@ class Door:
                 self.event(pass_id, n, "blocked", "undo", f"item-{n}", "MISSING", by)
                 continue
             if r["verb"] == "mkdir":
-                (Path(root) / r["dst"]).rmdir()
+                self._inside(root, r["dst"]).rmdir()
             else:
                 try:
-                    self._move_no_clobber(Path(root) / r["dst"], Path(root) / r["src"])
+                    self._move_no_clobber(self._inside(root, r["dst"]), self._inside(root, r["src"]))
                 except FileExistsError:
                     rep["kept_both"].append(n)
                     self.event(pass_id, n, "blocked", "undo", f"item-{n}", "CONFLICT", by)
@@ -477,8 +497,13 @@ class Door:
                 try:
                     body = json.loads(req.read_text(encoding="utf-8"))
                     g, plan = body["pass"], body["plan"]
-                except (ValueError, KeyError, TypeError):
-                    out.append((agent, req.name, {"blocked": "BAD-SIG"}))
+                    # a request is a dict holding a pass (a dict with a text id) and a plan (a list of dicts); any
+                    # other shape is a refused request, never a crash of the host loop (AG-P1-09)
+                    if (not isinstance(g, dict) or not isinstance(g.get("id", "?"), str) or not isinstance(plan, list)
+                            or not all(isinstance(op, dict) for op in plan)):
+                        raise TypeError("not a pass and a plan")
+                except (ValueError, KeyError, TypeError, IndexError, UnicodeDecodeError):
+                    out.append((agent, req.name, {"blocked": "BAD-REQUEST"}))
                     req.rename(req.with_suffix(".bad"))
                     continue
                 self.event(g.get("id", "?"), 0, "requested", "", "", "", agent)

@@ -711,6 +711,38 @@ class Rights(unittest.TestCase):
             open(path, "a", encoding="utf-8").write("\n\t\tcolumnPermission nosuchcolumn\n\t\t\tmetadataPermission: none\n")
             self.assertNotEqual(run().returncode, 0)      # the known-bad input: TOM refuses a dangling column
 
+    # ---------------------------------------------------------------- audit3 (AG-P1-10)
+    def test_audit3_exports_take_the_kit_on_date(self):
+        """AG-P1-10: kit() computes expected.csv on its on-date, so both exports must use that date too; Bob's November
+        cover for North has ended by 2026-12-12 and must not reach Power BI or Tableau."""
+        north = claims(lambda d: d["claim.region"] == "North")
+        with tempfile.TemporaryDirectory() as out:
+            r.kit(out, conn=self.c, at=NOW, on=TODAY)
+            with open(os.path.join(out, "power-bi", "Entitlements.csv"), encoding="utf-8") as f:
+                pbi = [x for x in csv.DictReader(f) if x["Login"].startswith("bob@")]
+            self.assertFalse([x for x in pbi if x["Value"] == "North" and x["Effect"] == "allow"], pbi)
+            with open(os.path.join(out, "tableau", "Entitlements (exact).csv"), encoding="utf-8") as f:
+                tab = {x["Key"] for x in csv.DictReader(f) if x["Login"].startswith("bob@")}
+            self.assertFalse(tab & north)
+            with open(os.path.join(out, "expected.csv"), encoding="utf-8") as f:
+                bob = next(x for x in csv.DictReader(f) if x["login"].startswith("bob@"))
+            self.assertEqual(int(bob["rows"]), len(tab))
+        with tempfile.TemporaryDirectory() as out:   # in November the cover is live, so the same export carries it
+            r.write_tableau(self.c, "claim", "claim.id", out, NOW, on="2026-11-15")
+            with open(os.path.join(out, "Entitlements (exact).csv"), encoding="utf-8") as f:
+                tab = {x["Key"] for x in csv.DictReader(f) if x["Login"].startswith("bob@")}
+            self.assertTrue(north <= tab)
+
+    def test_audit3_total_never_reveals_a_suppressed_cell(self):
+        """AG-P1-10: one group under min_cell and nothing to pair it with: the total would equal the suppressed cell."""
+        r.propose_and_approve(self.c, "min99", rows(("setting:min_cell", "rights.setting", "99")), "2026-12-12T07:00Z",
+                              "user:pat", "user:sam", "2026-12-12T07:01Z")
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.vip", "project:claims", "2026-12-12T07:02Z", TODAY)
+        self.assertTrue(out["suppressed"])
+        self.assertIsNone(out["total"])
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-12T07:02Z", TODAY)
+        self.assertIsNone(out["total"])   # every cell small: the total is a small cell too
+
     # ---------------------------------------------------------------- the inventory
     def test_parity_rows_name_real_tests_and_sources(self):
         names = {n for n in dir(self) if n.startswith("test_")}

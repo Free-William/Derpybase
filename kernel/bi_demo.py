@@ -35,6 +35,12 @@ sys.path.insert(0, HERE)
 import bi_roundtrip as b  # noqa: E402
 import bi_flex  # noqa: E402
 
+
+def _read(path, encoding=None):
+    """The whole file, closed at once (audit3 CX-16: a bare open().read() left ResourceWarnings in the evidence log)."""
+    with open(path, encoding=encoding) as f:
+        return f.read()
+
 STUDIO = os.path.join(HERE, "..", "semantic-layer", "ux", "studio.html")
 FIX = os.path.join(HERE, "fixtures", "bi")
 DASH = {"pages": [{"name": "Studio dashboard", "visuals": [
@@ -49,7 +55,7 @@ WITNESS = [("paid", "Payer.payer"), ("pmpm", "Payer.payer"), ("mm_any", "Payer.p
 
 
 def studio_model(path=STUDIO):
-    text = open(path, encoding="utf-8").read()
+    text = _read(path, encoding="utf-8")
     if path.endswith(".json"):
         return json.loads(text)
     return json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', text, re.S).group(1))

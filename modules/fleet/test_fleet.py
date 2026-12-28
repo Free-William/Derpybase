@@ -5,6 +5,7 @@ The real-VM run is live_run.py (QEMU or WSL); these use the `fake` provider, whi
 through the same pipe a WSL VM uses."""
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,12 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fleet  # noqa: E402
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "testkit"))
+from http_stub import raw_status  # noqa: E402
+
+
 import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("fleet_demo", os.path.join(HERE, "demo.py"))
 demo = importlib.util.module_from_spec(_spec)
@@ -390,6 +397,21 @@ class Door(unittest.TestCase):
             r.shutdown()
             r.server_close()
 
+    def test_audit3_relay_refuses_a_negative_content_length(self):
+        bus, c = new_bus()
+        h = host(bus)
+        tok = h.token_for("vm-beast-1")
+        r = fleet.Relay(h, 0)
+        threading.Thread(target=r.serve_forever, daemon=True).start()
+        try:
+            name, _ = sb.encode("vm-beast-1", 1, "genesis", "2026-12-04T03:00:00Z", [])
+            for n in ("-1", "abc"):
+                self.assertIn(" 400", raw_status(r.server_address[1], "PUT", "/bus/" + name,
+                                                 {"Authorization": "Bearer " + tok, "Content-Length": n}), n)
+        finally:
+            r.shutdown()
+            r.server_close()
+
     def test_a_vm_folds_the_same_store_as_its_host(self):
         # the second real QEMU run found this: files written in the same millisecond came back in name order
         # through the mirror, so the VM's store differed from its host's and it never saw its own work
@@ -425,7 +447,7 @@ class Images(unittest.TestCase):
         open(src, "wb").write(b"not the image")
         p = fleet.QemuProvider(d)
         real = fleet.images
-        fleet.images = lambda: {("x", "qemu"): {"url": "file://" + src, "sha256": "0" * 64}}
+        fleet.images = lambda: {("x", "qemu"): {"url": Path(src).as_uri(), "sha256": "0" * 64}}
         try:
             with self.assertRaisesRegex(RuntimeError, "refused"):
                 p.fetch_image("x")
@@ -453,6 +475,144 @@ class Images(unittest.TestCase):
 
     def test_the_code_a_vm_gets_is_the_same_every_time(self):
         self.assertEqual(sb.sha(fleet.code_tar()), sb.sha(fleet.code_tar()))
+
+
+class Audit3(unittest.TestCase):
+    """CW-P2-3 / AG-P1-13b (audit3): a cached image is checked again, and the residents' runtime (Ollama) is a
+    pinned, hashed row, never `curl | tar` as root."""
+
+    def test_a_cached_image_that_doesnt_match_its_pin_is_refused(self):
+        d = tempfile.mkdtemp()
+        src = os.path.join(d, "img.bin")
+        open(src, "wb").write(b"the real image")
+        import hashlib
+        pin = hashlib.sha256(b"the real image").hexdigest()
+        p = fleet.QemuProvider(d)
+        real = fleet.images
+        fleet.images = lambda: {("x", "qemu"): {"url": Path(src).as_uri(), "sha256": pin}}
+        try:
+            path, _ = p.fetch_image("x")
+            open(path, "wb").write(b"swapped after download")      # the cache is a file anyone of yours can write
+            with self.assertRaisesRegex(RuntimeError, "refused"):
+                p.fetch_image("x")
+            self.assertFalse(os.path.exists(path))
+            self.assertEqual(p.fetch_image("x")[0], path)            # fetched again, and it matches
+        finally:
+            fleet.images = real
+
+    def test_the_residents_runtime_is_pinned_and_checked(self):
+        import box
+        rows = {"amd64": {"url": "https://github.com/ollama/ollama/releases/download/v9.9.9/ollama-linux-amd64.tar.zst",
+                          "sha256": "a" * 64}, "arm64": {"url": "", "sha256": ""}}
+        real = box.ollama_rows
+        box.ollama_rows = lambda: rows
+        try:
+            ud = box.Seed("tok", 8765, box.RESIDENTS_MODEL).seed("tok")["user-data"]
+        finally:
+            box.ollama_rows = real
+        self.assertNotIn("| tar", ud)
+        self.assertNotIn("ollama.com/download", ud)
+        self.assertIn("sha256sum -c", ud)
+        self.assertIn("a" * 64, ud)
+        self.assertIn("isn't pinned", ud)                # arm64 has no row yet: refused, and it says how to pin
+
+    def test_pin_ollama_fills_the_rows_from_what_it_downloaded(self):
+        import box
+        import hashlib
+        d = tempfile.mkdtemp()
+        out = os.path.join(d, "ollama.csv")
+        got = box.pin_ollama("1.2.3", path=out, fetch=lambda url: ("bytes of " + url).encode())
+        rows = box.ollama_rows(out)
+        for arch in ("amd64", "arm64"):
+            url = "https://github.com/ollama/ollama/releases/download/v1.2.3/ollama-linux-%s.tar.zst" % arch
+            self.assertEqual(rows[arch]["url"], url)
+            self.assertEqual(rows[arch]["sha256"], hashlib.sha256(("bytes of " + url).encode()).hexdigest())
+        self.assertEqual(len(got), 2)
+        with self.assertRaises(ValueError):
+            box.pin_ollama("1.2.3; rm -rf /", path=out, fetch=lambda url: b"")
+
+    def test_the_windows_box_checks_the_same_rows(self):
+        ps = open(os.path.join(HERE, "windows", "derpy-box.ps1"), encoding="utf-8").read()
+        self.assertFalse("ollama.com/download" in ps)
+        self.assertFalse("| tar x --zstd" in ps)
+        self.assertTrue("ollama.csv" in ps and "sha256sum -c" in ps)
+
+    @unittest.skipUnless(shutil.which("sh"), "needs a POSIX sh to check the quoting rule")
+    def test_the_windows_box_quotes_paths_and_names(self):
+        """AG-P1-13a: a user folder like O'Brien broke out of '$inbox' in the box's root shell, and -Name went into
+        wsl.exe command lines unchecked. pwsh isn't here, so: the guard and the quoting are in the script, no path
+        is single-quoted by hand, and the quoting rule ShQ uses gives sh back the same text."""
+        import re
+        import subprocess
+        ps = open(os.path.join(HERE, "windows", "derpy-box.ps1"), encoding="utf-8").read()
+        self.assertIn("if ($Name -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') { throw", ps)
+        self.assertIn("""function ShQ([string]$t) { "'" + ($t -replace "'", "'\\''") + "'" }""", ps)
+        self.assertEqual(re.findall(r"'\$(?:inbox|tgz|Source|BoxHome|here)'", ps), [])
+        self.assertIn("tar -xzf $(ShQ $inbox)", ps)
+        for path in ("/mnt/c/Users/O'Brien/AppData/src.tgz", "/mnt/c/a b/$(touch x)/`id`;'\\'.tgz"):
+            quoted = "'" + path.replace("'", "'\\''") + "'"
+            out = subprocess.run(["sh", "-c", "printf %s " + quoted], capture_output=True, text=True).stdout
+            self.assertEqual(out, path)
+
+    def test_the_vm_net_is_restricted_and_the_box_net_is_the_door(self):
+        """fleet VMs need only the relay: restrict=on. The box needs the internet (apt, Ollama, models) and
+        Home's port forward, so it can't be restricted; that is a stated choice, not an oversight."""
+        src = open(os.path.join(HERE, "fleet.py"), encoding="utf-8").read()
+        self.assertIn("user,id=n0,restrict=on,guestfwd", src)
+        import box
+        self.assertIn("needs the internet", box.qemu_cmd.__doc__ or "")
+
+
+class Audit3Quotas(unittest.TestCase):
+    """AG-P1-08 (audit3): the grant's caps hold however the rows arrive."""
+
+    def test_gone_then_running_again_is_counted(self):
+        bus, c = new_bus(max_vms=1)
+        ask(bus, c, name="a")
+        fleet.want(bus, "codex", "vm:codex/a", "gone", written_at=c.step())
+        ask(bus, c, name="b")                                       # a's place is free, b takes it
+        fleet.want(bus, "codex", "vm:codex/a", "running", written_at=c.step())
+        f, e = fold(bus)
+        self.assertIn("vm:codex/b", e)
+        self.assertEqual(e["vm:codex/a"].get("want"), "gone")
+        self.assertTrue(any("allows 1 VMs at once" in h["reason"] for h in held(f, "HOLD-QUOTA")))
+
+    def test_negative_or_zero_cpus_and_memory_are_held(self):
+        for cpus, mem in ((-4, 1024), (1, -4096), (0, 1024)):
+            bus, c = new_bus()
+            ask(bus, c, name="neg", cpus=cpus, mem=mem)
+            ask(bus, c, name="big", cpus=4, mem=4096, who="argon")
+            f, e = fold(bus)
+            self.assertFalse("vm:codex/neg" in e, (cpus, mem))
+            self.assertTrue(any("whole number above 0" in h["reason"] for h in held(f, "HOLD-QUOTA")), (cpus, mem))
+
+    def test_two_mints_in_one_batch_count_together(self):
+        bus, c = new_bus(max_vms=1)
+        g = {"prefix": "vm-beast-", "home": "community:workshop", "box": "box:beast"}
+        vm = {"name": "x", "provider": "fake", "image": "local", "cpus": "1", "mem_mb": "512",
+              "requested_by": "member:codex"}
+        rows = fleet.mint_rows("vm-beast-1", g, vm, "2026-12-04") + fleet.mint_rows("vm-beast-2", g, vm, "2026-12-04")
+        sb.publish(bus, "beast-claude", rows, written_at=c.step())
+        f, e = fold(bus)
+        writers = [m for m in ("member:vm-beast-1", "member:vm-beast-2") if e.get(m, {}).get("writer") == "yes"]
+        self.assertEqual(len(writers), 1, writers)
+
+    def test_two_declared_members_flipped_to_writers_in_one_batch_count_together(self):
+        """AG-P1-08 round 2 (Antigravity): members declared without writer=yes in one batch, then both flipped in the
+        next, were both admitted under max_vms=1, because a staged writer only counted when it was new to ents."""
+        bus, c = new_bus(max_vms=1)
+        g = {"prefix": "vm-beast-", "home": "community:workshop", "box": "box:beast"}
+        vm = {"name": "x", "provider": "fake", "image": "local", "cpus": "1", "mem_mb": "512",
+              "requested_by": "member:codex"}
+        rows = fleet.mint_rows("vm-beast-1", g, vm, "2026-12-04") + fleet.mint_rows("vm-beast-2", g, vm, "2026-12-04")
+        flips = [r for r in rows if r[1] == "writer"]                      # rows are (entity, attr, value, how)
+        self.assertEqual(len(flips), 2)
+        first = [(r[0], r[1], "no", r[3]) if r[1] == "writer" else r for r in rows]
+        sb.publish(bus, "beast-claude", first, written_at=c.step())
+        sb.publish(bus, "beast-claude", flips, written_at=c.step())
+        f, e = fold(bus)
+        writers = [m for m in ("member:vm-beast-1", "member:vm-beast-2") if e.get(m, {}).get("writer") == "yes"]
+        self.assertEqual(len(writers), 1, writers)
 
 
 class Box(unittest.TestCase):

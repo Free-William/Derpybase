@@ -17,7 +17,7 @@ Will (2026-12-19): a home's core is its trait and word pack, in sizes for differ
 | [members.csv](rows/members.csv) | one member per home: tier, base, its Derpish expansion (`expansion`, a row in derpish/rows/expansions.csv), its home flavour (`training_slice`), the games it plays |
 | [slices.csv](rows/slices.csv) | how each home-flavour slice reads Derpish rows as plain sentences |
 | [hearth.csv](rows/hearth.csv) | the model Hearth talks to kin with on each tier, pinned by digest: one family (Qwen3.5) at every size, proposed |
-| [exchange.csv](rows/exchange.csv) | the one exchange every member shares with Hearth: Hearth hands back what it said for that home; the member says CONFIRM, CORRECT or NOT RECORDED and names its row |
+| [exchange.csv](rows/exchange.csv) | the one exchange every member shares with Hearth: Hearth hands back what it said for that home; the member says yes, no or not in the rows (read as CONFIRM, CORRECT or NOT RECORDED, [verdicts.csv](rows/verdicts.csv)) and names its row |
 | [probes.csv](rows/probes.csv), [game.csv](rows/game.csv) | the 14 conversation probes and the number-trail game |
 | [tellapart.csv](rows/tellapart.csv) | the checks: attribution (A1, A2), fidelity (F1, F2), shared floor (C1, G1), tier (T1), training vs context (X1), Hearth (H1, H2) |
 
@@ -218,5 +218,12 @@ python kin.py play game.csv                      # G1
 python kin.py drill drill.csv                    # R1 and V1: held-out Derpish pairs, exact match (little lines unskinned first)
 python kin.py sft patch-pocket patch.jsonl       # LoRA data for the savant LoRA kit (X1)
 ```
+
+Every model call states its policy, kept as rows in [`rows/model-call.csv`](rows/model-call.csv): thinking off (sent as
+`reasoning_effort: none` for Ollama's `/v1` and `chat_template_kwargs: {"enable_thinking": false}` for llama-server)
+and a 400-token cap. Each answer row records `finish`; a reply cut off at the cap (`finish` = `length`) is counted as
+`H1_cut`, apart from `H1_wrong`, and an unclosed `<think>` block is never read as an answer (audit3, 2026-12-26). The
+`sft` output is chat JSONL (`{"messages": [...]}`), the schema `train_lora.py` reads (its tests build an example from
+`kin.sft` and check it trains).
 
 For phone and web, convert a trained member with `litert-torch export_hf` (Gemma 4) or ONNX for transformers.js (Qwen3.5 0.8B). That is after X1 shows training is worth it.

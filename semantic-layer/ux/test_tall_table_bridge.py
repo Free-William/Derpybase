@@ -61,7 +61,7 @@ class TallTableBridge(unittest.TestCase):
         self.assertIn("learned_at", d["gained"]); self.assertIn("approval", d["gained"])
         # the intake accounting the tower shows: every intake row is admitted, refused, a repeat or held
         self.assertEqual(sum(d["intake_fate"].values()), d["intake_rows"])
-        self.assertEqual(d["intake_fate"]["admitted"], d["store_rows"])
+        self.assertEqual(d["intake_fate"]["admitted"] + d["trim_parts"], d["store_rows"])   # trims re-write the rest
         self.assertEqual(sum(d["intake_kinds"].values()), d["intake_rows"])
         self.assertEqual(d["intake_fate"].get("held", 0), d["holds"])
         self.assertEqual(d["intake_fate"]["refused unit"], d["refused"]["rows"])
@@ -105,8 +105,8 @@ class TallTableBridge(unittest.TestCase):
         if not node:
             self.skipTest("node not installed")
         js = r"""
-const { chromium } = require('playwright');
 (async () => {
+  const { chromium } = require('playwright');
   // node -e: the first argument after the script is argv[1]
   const b = await chromium.launch(); const errs = [];
   const p = await b.newPage({viewport: {width: 1280, height: 720}}); p.on('pageerror', e => errs.push(e.message));

@@ -48,7 +48,10 @@ class Data(unittest.TestCase):
 
     def test_gate_pieces_are_the_kernel_holds(self):
         g = self.d["gate"]
-        self.assertEqual(len(g["holds"]), 13)
+        self.assertEqual(len(g["holds"]), 15)
+        overlap = [h for h in g["holds"] if h["code"] == "HOLD-CONFLICT" and h["attr"] == "coverage"]
+        self.assertEqual({h["source_row"] for h in overlap}, {"BBE-00012", "BBE-00013"})
+        self.assertTrue(all(h["release"] is None for h in overlap))
         self.assertEqual(len(g["pre"]), 3)
         reversed_spans = [h for h in g["holds"] if h["code"] == "HOLD-REVERSED-SPAN"]
         self.assertEqual(len(reversed_spans), 3)

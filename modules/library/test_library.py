@@ -72,6 +72,62 @@ class Gates(unittest.TestCase):
     def test_place(self): self.refuses('place', place='Narnia')
     def test_status(self): self.refuses('status', status='maybe')
 
+    # audit3 (2026-12-26) AG-P1-15e: links the pages draw and ids that become file names
+    def test_audit3_landing_must_be_https(self): self.refuses('https', landing='javascript:alert(document.domain)')
+    def test_audit3_dataset_id_is_a_plain_name(self): self.refuses('id', dataset='../../outside')
+    def test_audit3_format_is_a_plain_name(self): self.refuses('id', format='../x')
+
+    def test_audit3_fetch_never_writes_outside_the_cache(self):
+        r = dict(self.good, dataset='../../escaped'); self.lib.t['datasets'].append(r)
+
+        def boom(url): raise AssertionError('fetched before the cache path was checked')
+        real = L.http_get; L.http_get = self.lib.fetcher = boom     # the caching path, with no network
+        try:
+            with self.assertRaises(ValueError):
+                L.op_fetch(self.lib, '../../escaped', {}, {})
+        finally:
+            L.http_get = real
+
+    def test_audit3_music_extract_stays_in_its_folder(self):
+        import music
+        out = tempfile.mkdtemp()
+        try:
+            self.assertTrue(music.inside(out, 'ds', 'a.abc').startswith(os.path.realpath(out)))
+            for bad in (('..', 'a'), ('ds', '..'), ('../..', 'x'), ('ds', '')):
+                with self.assertRaises(ValueError):
+                    music.inside(out, *bad)
+            away = tempfile.mkdtemp()
+            try:
+                os.symlink(away, os.path.join(out, 'linked'))
+            except OSError:
+                pass   # no links on this machine: the name checks above still stand
+            else:
+                with self.assertRaises(ValueError):
+                    music.inside(out, 'linked', 'a.abc')
+            finally:
+                shutil.rmtree(away)
+        finally:
+            shutil.rmtree(out)
+
+    def test_audit3_pages_draw_only_http_links(self):
+        """The pages' link helper turns anything but http(s) into '#', so a javascript: or data: link is never drawn."""
+        if not shutil.which('node'): self.skipTest('needs node')
+        js = (r"""const fs=require('fs');const out={};for(const f of process.argv.slice(1)){const s=fs.readFileSync(f,'utf8');"""
+              r"""const m=/const safeUrl = [^\n]*;/.exec(s);if(!m){out[f]='missing';continue}const u=new Function(m[0]+';return safeUrl')();"""
+              r"""out[f]=['javascript:alert(1)',' JavaScript:alert(1)','data:text/html,x','vbscript:x','//evil.example','https://ok.example/a','http://ok.example/'].map(u)}"""
+              r"""console.log(JSON.stringify(out))""")
+        pages = [os.path.join(HERE, f) for f in ('page.src.html', 'page.html', 'world.src.html', 'world.html')] + \
+                [os.path.join(HERE, '..', 'green', 'page.html')]
+        import json
+        res = json.loads(subprocess.run(['node', '-e', js] + pages, capture_output=True, text=True).stdout)
+        for f, got in res.items():
+            self.assertEqual(got, ['#', '#', '#', '#', '#', 'https://ok.example/a', 'http://ok.example/'], f)
+        for f in pages:
+            src = open(f, encoding='utf-8').read()
+            import re
+            raw = [m for m in re.findall(r'href="\$\{([^}]*)\}"', src) if not m.startswith('esc(safeUrl(') and not m.startswith("esc('#")]
+            self.assertEqual([m for m in raw if 'src-' not in m], [], f)
+
     def test_recipe_gap(self):
         self.lib.t['recipes'] = [s for s in self.lib.t['recipes'] if not (s['dataset'] == 'taxo' and s['step'] == '2')]
         self.assertEqual(L.run_gates(self.lib, self.good)[0], 'recipe')

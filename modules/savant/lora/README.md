@@ -24,6 +24,25 @@ Each eval writes its own pair of files, named for the model and the eval set (`e
 
 Expected time for SV-3: minutes on a CUDA GPU, a few hours on CPU. `--base` takes any Hugging Face causal model (SmolLM2-360M-Instruct is a smaller try). `run.json` records the base model, its revision, the seed and the training data's SHA-256.
 
+## What the kit guards against (audit3, 2026-12-26)
+
+- **The length limit.** `train_lora.py` used to cut every example to `--max-len` from the right, so a long prompt could
+  leave no target token at all (a nan loss) and a long completion lost its end and EOS without a word. Now an example
+  with no target left is not trained on, a cut completion is counted, both go into `run.json` (`zero_label`,
+  `truncated_completions`, `supervised_tokens`, `max_len`), a run with nothing to learn refuses to start, and a loss
+  that isn't finite stops the run.
+- **One prompt shape.** Both example shapes (`messages`, from pocket kin, and `prompt`/`completion`, from
+  `make_sft.py`) go through the base model's chat template with thinking off when it has one; `run.json` says
+  `template`, and `eval_lora.py` uses the same, for the base alone and with the adapter. Before, the pairs went in as
+  raw text, so `--base-only` measured an Instruct model without its template.
+- **The eval.** It generates up to 256 new tokens (it was 96) and marks a reply that used them all as `cut`; it reads
+  the first whole JSON object, fenced or pretty-printed, after any thinking (it read only the first line); and a
+  reply that isn't JSON scores 0 on every check that applies to its column, so each check's n is the same for every
+  model (failed replies used to drop out, which flattered the model that failed more).
+
+`python -m unittest lora/test_lora_kit.py` checks all of this with a stand-in tokenizer, no torch needed. No real run
+had been made, so no stored result changes.
+
 ## What to send back
 
 `work/run/run.json`, `train_log.csv`, `eval_base_*.csv`, `eval_lora_*.csv` (one per eval set), and the `eval_rows_*.csv` files: every output beside its truth, so a person can read them.

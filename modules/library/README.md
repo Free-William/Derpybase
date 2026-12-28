@@ -19,7 +19,7 @@ The first example is a natural one: a species list linked to a proper taxonomy, 
   names raises the signal `taxon`, which is what lets the library reach for a taxonomy and what Studio's adaptive
   workspace listens to.
 - **AIs add datasets on the fly.** `library.py propose spec.json` takes a row from an AI or a person and runs the
-  gates: fields, https, licence, topic (the sets Will ruled out), place, status, recipe, column kinds, duplicates, then
+  gates: fields, a plain id and format (they become file names), https (an http(s) landing page too), licence, topic (the sets Will ruled out), place, status, recipe, column kinds, duplicates, then
   a real fetch and a header check. A row that passes lands as `proposed`, never `approved`; a person approves it. A
   refused row leaves nothing behind but its line in `rows/proposals.csv`.
 - **Links by rule.** `rows/link_rules.csv`, in order: L1 the same accepted name and the taxonomy's range covers the
@@ -134,7 +134,7 @@ python3 modules/library/creators.py                 # the loved and lift-up pass
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
 python3 modules/library/test_library.py             # 51 tests; known-bad rows for every gate
-python3 modules/library/mutate.py                   # 33 deliberate breaks, all must be caught
+python3 modules/library/mutate.py                   # 41 deliberate breaks, all must be caught
 node modules/library/test_page.js                   # 47 browser checks (Playwright + Chrome)
 node modules/library/test_world.js                  # 33 browser checks on world.html
 ```

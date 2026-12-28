@@ -55,7 +55,7 @@ The System ships with a **synthetic healthcare-claims reference scenario**. All 
 - a set of frozen business decisions;
 - digests for every file.
 
-One kernel run over it gives 22,388 intake rows and 21,897 store rows. Most demos and witness tests run against this scenario.
+One kernel run over it gives 22,388 intake rows and 21,895 store rows. Most demos and witness tests run against this scenario.
 
 Secondary invented datasets: 1,414 synthetic patients (journeys), a tabletop campaign using openly licensed (CC BY 4.0) rules text, sample rows for six business apps, a job-seeker dossier, and a demo warehouse for BI tests.
 

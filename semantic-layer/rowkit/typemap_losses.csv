@@ -9,3 +9,5 @@ round_trip,kernel.to.interchange,interchange.to.kernel,code,text,,accepted,"Code
 round_trip,interchange.to.tmdl,tmdl.to.interchange,date,datetime,,open,"Found by this crosswalk (2026-12-13): Power BI has one dateTime type, so a date written to a .pbip reads back as a datetime"
 round_trip,tmdl.to.interchange,interchange.to.tmdl,datetime,dateTime,,accepted,"Same type, Power BI's spelling"
 disagree,interchange.to.tmdl+tmdl.to.powerquery.yourlayer,interchange.to.powerquery,date,type datetime,type date,accepted,"TMDL dateTime alone cannot distinguish dates from timestamps. Your Layer uses type date for columns annotated UnderlyingDateTimeDataType = Date and otherwise preserves time."
+round_trip,kernel.to.osi,osi.to.kernel,name,text,,accepted,"OSI has no identifier type; a name column goes out as a string and comes back as text, so the name check must run again on the way in (audit3, AG-P2-2)"
+round_trip,kernel.to.interchange,interchange.to.kernel,name,text,,accepted,"The interchange format has no identifier type; a name comes back as text and is checked again before it is spliced anywhere (audit3, AG-P2-2)"

@@ -60,9 +60,18 @@ class Survey(unittest.TestCase):
         self.assertIn(("m/x.py", "call", "sql"), got)
         self.assertFalse(any(r["name"] == "LOGIC" and r["shape"] != "mixed" for r in found), got)
         self.assertFalse(any(r["path"] == "m/test_x.py" for r in found))
-        if note.startswith("parsed"):
-            self.assertIn(("m/y.js", "MAP", "map"), got)
-            self.assertFalse(any(r["name"] == "small" for r in found))
+
+    def test_finds_maps_in_javascript(self):
+        """Needs node and acorn. Without them this says so as a skip instead of passing quietly (audit3, AG-P1-15),
+        and CI sets DERPY_REQUIRE_ACORN=1 so a missing acorn there fails."""
+        found, note = survey.run(self.d)
+        if not note.startswith("parsed"):
+            if os.environ.get("DERPY_REQUIRE_ACORN") == "1":
+                self.fail("DERPY_REQUIRE_ACORN=1 but JavaScript wasn't parsed: %s" % note)
+            self.skipTest("JavaScript wasn't parsed (needs node + acorn on NODE_PATH): %s" % note)
+        got = {(r["path"], r["name"], r["shape"]) for r in found}
+        self.assertIn(("m/y.js", "MAP", "map"), got)
+        self.assertFalse(any(r["name"] == "small" for r in found))
 
 
 if __name__ == "__main__":

@@ -17,6 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serve  # noqa: E402
 
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "testkit"))
+from http_stub import raw_status  # noqa: E402
+
+
 class Clock:
     t = 0.0
 
@@ -141,11 +145,64 @@ class Sandbox(unittest.TestCase):
         st, _, _ = self.post(None, sid, raw=b" " * (int(serve.LIMITS["max_body_kb"]) * 1024 + 1))
         self.assertEqual(st, 413)
 
+    def test_audit3_negative_or_bad_content_length_is_refused(self):
+        for n in ("-1", "-99999", "abc"):
+            self.assertIn(" 400", raw_status(self.srv.server_port, "POST", "/mcp",
+                                             {"Content-Type": "application/json", "Content-Length": n}), n)
+
     def test_unknown_session_and_origin(self):
         st, body, _ = self.post({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, "not-a-session")
         self.assertEqual(st, 404)
         st, _, _ = self.post({"jsonrpc": "2.0", "id": 1, "method": "initialize"}, headers={"Origin": "https://evil.example"})
         self.assertEqual(st, 403)
+
+    def test_audit3_get_never_evicts_the_session_it_fetches(self):
+        """AG-P1-04: at capacity, get() swept with >= before refreshing, so reading the oldest session dropped it."""
+        old = dict(serve.LIMITS)
+        serve.LIMITS["max_sessions"] = "3"
+        try:
+            clock = Clock()
+            boxes = serve.Sandboxes(clock)
+            sids = []
+            for i in range(3):
+                clock.t = float(i)
+                sids.append(boxes.new())
+            clock.t = 10.0
+            self.assertIsNotNone(boxes.get(sids[0]))            # the oldest, fetched at capacity, survives
+            self.assertEqual(len(boxes.s), 3)
+            clock.t = 11.0
+            boxes.new()                                          # a fourth: the least recently used (sids[1]) goes
+            self.assertIn(sids[0], boxes.s)
+            self.assertNotIn(sids[1], boxes.s)
+            self.assertEqual(len(boxes.s), 3)
+            clock.t = 11.0 + float(serve.LIMITS["session_minutes"]) * 60 + 1
+            self.assertIsNone(boxes.get(sids[0]))               # idle past its time: gone, not refreshed back
+        finally:
+            serve.LIMITS.clear()
+            serve.LIMITS.update(old)
+
+    def test_audit3_per_session_batch_and_row_caps(self):
+        """AG-P1-04: each sandbox takes a bounded number of batches and rows (rows/limits.csv), so one session
+        can't grow without end."""
+        self.assertIn("max_batches_per_session", serve.LIMITS)
+        self.assertIn("max_rows_per_session", serve.LIMITS)
+        old = dict(serve.LIMITS)
+        serve.LIMITS.update(max_batches_per_session="2", max_rows_per_session="5")
+        try:
+            sid, _ = self.start()
+            row = lambda i: {"source_row": str(i), "entity": "e:%d" % i, "attr": "a", "value": "v", "source": "s"}  # noqa: E731
+            self.assertFalse(self.call(sid, "stage_rows", {"batch": "b1", "rows": [row(1), row(2)]})[0])
+            self.assertFalse(self.call(sid, "stage_rows", {"batch": "b2", "rows": [row(3)]})[0])
+            err, msg = self.call(sid, "stage_rows", {"batch": "b3", "rows": [row(4)]})
+            self.assertTrue(err)
+            self.assertIn("at most 2 batches", msg)
+            err, msg = self.call(sid, "stage_rows", {"batch": "b2", "rows": [row(5), row(6), row(7)]})
+            self.assertTrue(err)
+            self.assertIn("at most 5 rows", msg)
+            self.assertFalse(self.call(sid, "stage_rows", {"batch": "b2", "rows": [row(5), row(6)]})[0])
+        finally:
+            serve.LIMITS.clear()
+            serve.LIMITS.update(old)
 
     def test_idle_sandboxes_expire(self):
         sid, _ = self.start()

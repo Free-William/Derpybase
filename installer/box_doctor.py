@@ -223,10 +223,28 @@ def _dir_size_and_latest_mtime(root_path):
     return total_bytes, latest_mtime
 
 
+def _planted_filters(repo_dir):
+    """Filter drivers the clone's own config names (reading config runs nothing): each is overridden below."""
+    try:
+        proc = subprocess.run(["git", "-C", repo_dir, "config", "--local", "--includes", "--name-only", "--get-regexp",
+                               r"^filter\."], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=15, creationflags=NO_WINDOW)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return sorted({k.split(".", 1)[1].rsplit(".", 1)[0] for k in proc.stdout.split() if k.count(".") >= 2})
+
+
 def _run_git(repo_dir, *args, timeout=15):
+    # A clone in the workspace is writable from the sandbox, so its config is not trusted: no hooks, no fsmonitor
+    # program, and every filter it names becomes a plain copy (`git status` runs clean filters). Audit3, host lane.
+    safe = ["-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*", "-c", "core.fsmonitor=false",
+            "-c", "protocol.ext.allow=never"]
+    for f in _planted_filters(repo_dir):
+        safe += ["-c", "filter.%s.clean=cat" % f, "-c", "filter.%s.smudge=cat" % f, "-c", "filter.%s.process=" % f,
+                 "-c", "filter.%s.required=false" % f]
     try:
         proc = subprocess.run(
-            ["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*", "-C", repo_dir] + list(args),
+            ["git"] + safe + ["-C", repo_dir] + list(args),
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, creationflags=NO_WINDOW,
         )

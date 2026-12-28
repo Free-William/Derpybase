@@ -990,6 +990,61 @@ class Loop(unittest.TestCase):
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "running")
 
 
+class Audit3Listing(unittest.TestCase):
+    """AG-P1-11 (audit3): a listing written by Windows PowerShell 5.1 (UTF-8 with a BOM) folds; a listed name is
+    only ever a file in the downloads folder; one parser reads the #batch rows; a started claim's command never
+    goes through a shell on POSIX, and its title can't carry shell syntax on Windows."""
+
+    def test_a_listing_with_a_bom_folds(self):
+        with tempfile.TemporaryDirectory() as d:
+            name, data = sb.encode("codex", 1, "genesis", "2026-12-04T03:00:00Z", [("beat:codex", "pulse", "x", "supplied")])
+            with open(os.path.join(d, name), "wb") as f:
+                f.write(data)
+            listing = os.path.join(d, "listing.json")
+            with open(listing, "w", encoding="utf-8-sig") as f:
+                json.dump([{"Name": name, "ID": "1", "Metadata": {"btime": "2026-12-04T03:00:00Z"}}], f)
+            self.assertEqual([e["name"] for e in sb.ListingBus(listing, d).entries()], [name])
+
+    def test_a_listed_name_never_leaves_the_downloads_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = os.path.join(root, "files")
+            os.makedirs(d)
+            with open(os.path.join(root, "secret.csv"), "w") as f:
+                f.write("entity,attr,value,origin\nsecret,x,y,supplied\n")
+            listing = os.path.join(root, "listing.json")
+            names = ["../secret.csv", os.path.join(root, "secret.csv"), "sub/../../secret.csv", "..\\secret.csv"]
+            with open(listing, "w", encoding="utf-8") as f:
+                json.dump([{"name": n, "id": n, "createdTime": "2026-12-04T03:00:00Z"} for n in names], f)
+            self.assertEqual(sb.ListingBus(listing, d).entries(), [])
+
+    def test_one_parser_reads_the_batch_rows(self):
+        name, data = sb.encode("codex", 1, "genesis", "2026-12-04T03:00:00Z", [("beat:codex", "pulse", "x", "supplied")])
+        for bad in (data.replace(b"#batch,seen,1,supplied\n", b"#batch,seen,1,supplied\n#batch,seen,99,supplied\n"),
+                    data.replace(b"#batch,written_at,", b'"#batch",written_at,'),
+                    data + b"#batch,seen,99,supplied\n"):
+            n = "codex.000001.%s.csv" % sb.sha(bad)[:12]
+            with self.assertRaisesRegex(ValueError, "#batch"):
+                sb.decode(n, bad)
+        self.assertEqual(sb.decode(name, data)[0]["seen"], "1")
+
+    def test_a_started_claim_runs_without_a_shell(self):
+        bus, c = new_bus()
+        w = sb.post_work(bus, "will", "x; touch /tmp/pwned `id` $(id)", "box:beast", written_at=c.at(1), tier="premium")
+        sb.change(bus, "beast-claude", w, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=c.at(2))
+        c.at(3)
+        sb.tick(bus, "steward", now=c.t)
+        c.at(5)
+        with mock.patch("subprocess.Popen") as popen:
+            r = sb.tick(bus, "beast-claude", run="agent --task \"the work\"", now=c.t)
+        self.assertIn("started " + w, r["did"])
+        args, kw = popen.call_args
+        if os.name != "nt":
+            self.assertEqual(args[0], ["agent", "--task", "the work"])
+            self.assertFalse(kw.get("shell"))
+        self.assertFalse(set("`$;&|<>^%!\"") & set(kw["env"]["SWITCHBOARD_TITLE"]))
+        self.assertIn("touch /tmp/pwned", kw["env"]["SWITCHBOARD_TITLE"])
+
+
 class History(unittest.TestCase):
     """A big bus folds from a checkpoint and keeps its older files in a history folder, with the same result as
     folding every file from the beginning (Antigravity on DERPY found the five-minute check taking an hour at

@@ -47,6 +47,8 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
   const saved = await p.evaluate(() => { let n = 0; const w = DOCK.save; return new Promise(r => { const t = setInterval(() => {}, 9); clearInterval(t); const before = DOCK.WB.saved; FORMS.menubar.do('save'); r(DOCK.WB.saved && DOCK.WB.saved !== before || !!DOCK.WB.saved); }); });
   check('Save presses the workbook\'s own save', saved);
   check('no page errors', errs.length === 0, errs);
+  // audit3 AG-P2-3: no eval, so the page can run under a strict CSP (script-src without 'unsafe-eval')
+  check('menubar.js reads the page\'s names without eval', !/\beval\s*\(|new Function\s*\(/.test(require('fs').readFileSync(path.join(__dirname, 'menubar.js'), 'utf8')));
   await b.close();
   console.log(`\nmenu bar: ${n - failed.length}/${n} passed`); process.exit(failed.length ? 1 : 0);
 })();

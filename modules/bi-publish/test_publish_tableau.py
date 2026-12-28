@@ -270,5 +270,31 @@ class Publish(unittest.TestCase):
         self.assertIn(("datasource", 'Claims &amp; &quot;more&quot;'), Stand.state["items"])
 
 
+    # audit3 (2026-12-26) AG-P2-3
+    def test_audit3_a_namespaced_connection_is_still_seen(self):
+        with open(self.twb, "w") as f:
+            f.write("<workbook xmlns='http://www.tableausoftware.com/xml/user'><datasources><datasource>"
+                    "<connection class='sqlproxy' /></datasource></datasources></workbook>")
+        self.assertIs(pt.embeds_own_connection(self.twb), False)
+        with open(self.twb, "w") as f:
+            f.write("<workbook xmlns='http://www.tableausoftware.com/xml/user'><datasources><datasource>"
+                    "<connection class='postgres' /></datasource></datasources></workbook>")
+        self.assertIs(pt.embeds_own_connection(self.twb), True)
+
+    def test_audit3_sign_in_without_a_site_is_a_named_error(self):
+        c = pt.Client(self.server, "heron")
+        c._req = lambda *a, **k: pt.ET.fromstring('<tsResponse xmlns="http://tableau.com/api"><credentials token="t" />'
+                                                 '</tsResponse>')
+        with self.assertRaisesRegex(pt.TableauError, "site"):
+            c.sign_in("n", "s")
+
+    def test_audit3_no_line_breaks_in_a_multipart_header(self):
+        body, _ctype = pt.multipart("<x/>", "tableau_workbook", 'a"b\r\nContent-Type: text/html\r\n\r\nevil.twb', b"DATA")
+        lines = body.split(b"\r\n")
+        disp = [ln for ln in lines if ln.startswith(b"Content-Disposition") and b"filename" in ln]
+        self.assertEqual(len(disp), 1)
+        self.assertIn(b"evil.twb", disp[0])                   # the whole name stays on its own header line
+        self.assertFalse([ln for ln in lines if ln.startswith(b"Content-Type: text/html")])
+
 if __name__ == "__main__":
     unittest.main()

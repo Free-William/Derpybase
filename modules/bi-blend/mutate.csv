@@ -1,0 +1,4 @@
+key,value
+suite,python -m unittest test_blend
+timeout,300
+needs,"Postgres at DERPY_PG_URL or localhost:55432 (bi-blend's README says how) and duckdb: without them 19 tests skip, and the run stops with exit 3 unless --allow-skips marks it PARTIAL"

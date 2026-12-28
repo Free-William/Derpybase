@@ -59,6 +59,9 @@ M = [
  ('tag = "" if r["_approved"] else " (proposed)"', 'tag = ""'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
  ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
+ # audit3 AG-P1-10: exports take kit()'s on-date (the total that would reveal a suppressed cell is master's C93 K10 row above)
+ ('write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at, on=on)', 'write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at)'),
+ ('write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at, on=on)', 'write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at)'),
 ]
 caught = 0
 for old, new in M:

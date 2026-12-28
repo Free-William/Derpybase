@@ -1,0 +1,6 @@
+path,why
+evidence/compare/check_results.py,"Checks the shared comparison matrix's rows (audit3 AG-P0-12b): standard library, under a second, never named by a workflow"
+evidence/compare/derpy/check_pbir.py,"K12 static negative control for the Power BI report writer, without Power BI (audit3 AG-P0-12b): under a second"
+modules/bi-lint/mutate.py,"bi-lint's deliberate breaks through tools/mutate in a temporary copy (audit3 AG-P0-12b): about 40 s"
+modules/definition-asks/mutate.py,"definition-asks' deliberate breaks through tools/mutate in a temporary copy (audit3 AG-P0-12b): about 2 minutes"
+modules/green/mutate.py,"green's deliberate breaks through tools/mutate in a temporary copy (audit3 AG-P0-12b): about 2 minutes"

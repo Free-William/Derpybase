@@ -96,12 +96,20 @@ SETTLES = ("group",)   # signals that are real either-or choices; filters and fi
 REGISTER = None   # the High part's voice: None (High words said plainly) or "butler" (PR 619's register), --register
 
 
+_STEPS = {}   # (lines, voice) -> steps: reading the same pathway again gives the same steps (Derpish's pack check
+              # behind it takes seconds a call, and scoring reads the gold pathway once per answer)
+
+
 def _steps(lines, voice=None):
-    import pairing as P
-    import unsure
-    _, T = P.language()
-    got, asks, _ = unsure.understand(T, "tables", lines, voice=voice)
-    return None if asks or not got else [{"name": n, "word": w, "args": a} for n, w, a in got]
+    key = (tuple(lines), voice)
+    if key not in _STEPS:
+        import pairing as P
+        import unsure
+        _, T = P.language()
+        got, asks, _ = unsure.understand(T, "tables", list(lines), voice=voice)
+        _STEPS[key] = None if asks or not got else tuple((n, w, a) for n, w, a in got)
+    got = _STEPS[key]
+    return None if got is None else [{"name": n, "word": w, "args": a} for n, w, a in got]
 
 
 def _lines(steps, voice=None):
@@ -349,7 +357,7 @@ def steps_of(text):
 
 def check(held_path, answers_path):
     held = [json.loads(l) for l in open(held_path, encoding="utf-8")]
-    ans = [json.loads(l).get("answer", "") for l in open(answers_path, encoding="utf-8")]
+    ans = H.join_answers(held, answers_path)   # exact coverage or ValueError (audit 3, Codex 07)
     by = {}
     golds = {}   # a question asked more than once has several right plans; matching any of them counts
     for e in held:

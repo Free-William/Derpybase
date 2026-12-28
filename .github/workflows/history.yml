@@ -1,15 +1,16 @@
 # History (modules/history): tests, and the append-only rule. A pull request may only add rows to
 # modules/history/rows/log.csv, never move, change or drop them (check H1). The views are also derived from the
 # forks log, the process log, terrain and the W11 gather rows, so a change to any of those runs the freshness check
-# too (before 12-26 only history paths did, and master's origins view went stale unseen).
+# too (before 12-26 only history paths did, and master's origins view went stale unseen). The page also embeds
+# Studio's feel files through pagekit, so those trigger it as well, and every view is diffed (audit3 AG-P0-12d).
 name: history
 
 on:
   pull_request:
-    paths: ["modules/history/**", ".github/workflows/history.yml", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv"]
+    paths: ["modules/history/**", ".github/workflows/history.yml", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv", "semantic-layer/ux/feel/feel.css", "semantic-layer/ux/feel/feel.js", "semantic-layer/ux/pagekit/**"]
   push:
     branches: [master]
-    paths: ["modules/history/**", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv"]
+    paths: ["modules/history/**", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv", "semantic-layer/ux/feel/feel.css", "semantic-layer/ux/feel/feel.js", "semantic-layer/ux/pagekit/**"]
   workflow_dispatch:
 
 permissions:
@@ -31,9 +32,15 @@ jobs:
       - name: Views are current
         run: |
           python modules/history/history.py build
-          git diff --exit-code -- modules/history/views/ideas.csv modules/history/views/action.csv modules/history/views/origins.csv
+          git diff --exit-code -- modules/history/views/
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git show "origin/${{ github.base_ref }}:modules/history/rows/log.csv" > /tmp/base-log.csv 2>/dev/null || printf 'at,by,item,attr,value\n' > /tmp/base-log.csv
+          # The base branch must be there (a missing one used to compare against nothing); a file it doesn't have yet starts empty.
+          git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null || { echo "origin/$BASE_REF isn't fetched" >&2; exit 1; }
+          if git cat-file -e "origin/$BASE_REF:modules/history/rows/log.csv"; then
+            git show "origin/$BASE_REF:modules/history/rows/log.csv" > /tmp/base-log.csv
+          else printf 'at,by,item,attr,value\n' > /tmp/base-log.csv; fi
           python modules/history/history.py append-only /tmp/base-log.csv

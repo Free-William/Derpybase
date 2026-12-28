@@ -1,0 +1,8 @@
+start,why
+=,"Excel, LibreOffice and Google Sheets read a cell starting with = as a formula (OWASP CSV injection)"
++,"read as a formula by the same spreadsheets (a plain signed number like +1.5 is left alone: it opens as that number)"
+-,"read as a formula by the same spreadsheets (a plain signed number like -5 is left alone)"
+@,read as a formula (a function call) by the same spreadsheets
+\t,a leading tab is dropped and what follows can be read as a formula
+\r,a leading carriage return is dropped and what follows can be read as a formula
+',"the guard itself: a text that already starts with ' gets one more, so reading back takes exactly one off"

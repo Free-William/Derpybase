@@ -24,7 +24,7 @@ the floor. `check_floor.py` classifies every row as follows:
 | DEEPER | Studio has it, but it takes more actions |
 | MISSING | a competitor has it and Studio doesn't |
 | FAILED | the probe measured something worse than the row claims |
-| CLAIMED | the row says Studio is at the floor, but no probe measures it yet. The ratchet accepts it; the gate doesn't |
+| CLAIMED | the row says Studio is at the floor, but no probe measures it yet. The ratchet accepts only the rows listed under `claimed` in master's `baseline.json` (none today; the list may only shrink); the gate accepts none |
 | OPEN | not measured yet (Studio's depth or a competitor's). This is not a pass: unproven isn't parity |
 
 **How depth is counted:** the number of actions from the tool at rest until the command has run, or until its own
@@ -46,8 +46,16 @@ python testing/usability/check_floor.py --gate         # the hard gate: every ro
   against master's `baseline.json`, so a PR can't add its own regression to the list. Known gaps don't block. A new
   row below the floor does, and so does a row that slips back. Remove an id as soon as its row meets the floor: the
   list can only shrink.
+  If master's baseline can't be read, the ratchet fails rather than falling back to the PR's own copy. It also runs
+  on every push to master. A probe's depth is its worst window size, not its best.
 - **The gate** has to be clean before anything (README, landing page, launch post, PR body) says Studio matches or
-  beats Tableau or Power BI. While it isn't clean, say what is still below the floor.
+  beats Tableau or Power BI. While it isn't clean, say what is still below the floor. CI runs it as a
+  blocking step since 2026-12-26, when all 51 rows measured MEETS (it had been informational, `|| true`, while rows
+  were below the floor).
+- **What the probe doesn't measure yet** (audit3 AG-P0-12e): each task's action count is the number its script
+  declares, not one counted from the events it fires, so a probe that takes extra keystrokes or sets state through
+  `page.evaluate` still reports its declared depth (P32, P39, P43, P49 and P51 are the cases the audit named), and the
+  competitor depths in `parity_floor.csv` come from their documentation. A probe with no Playwright exits 2, never 0.
 - **Adding a feature** to Studio that Tableau or Power BI also has means adding its row in the same PR.
 
 The probe always runs on `fixture_conventional.html` too. That's a bare workspace laid out the way Tableau authors

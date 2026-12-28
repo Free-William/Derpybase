@@ -504,8 +504,8 @@ def build(pack, rows_dir=None):
             if keep:
                 k.stage(conn, b, keep)
             res = k.admit(conn, b, learned, POLICY, engine_holds=eh)
-            if keep:
-                results.append({"batch": b, "learned_at": learned, "admitted": res["admitted"], "held": res["held"]})
+            # every batch that crossed the gate is in the page's receipts, a batch held whole included (audit3 AG-P1-14a)
+            results.append({"batch": b, "learned_at": learned, "admitted": res["admitted"], "held": res["held"]})
 
     store = [dict(zip(("id", "entity", "attr", "value", "source", "origin", "approval", "learned_at", "superseded_at",
                        "valid_from"), r)) for r in conn.execute(

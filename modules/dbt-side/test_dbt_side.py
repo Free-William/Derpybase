@@ -135,6 +135,31 @@ def test_writer_refusals():
         check("write: refuses to rename (only description and meta.*)", True)
 
 
+def test_audit3_quoting_and_scratch():
+    """AG-P1-15d: values from the rows go into Jinja/SQL as quoted literals, escaped, so a quote or a }} in a
+    requirement or model name can't end the string; scratch() handles a trailing separator (Windows paths)."""
+    import ast
+    for v in ("plain", "o'brien", "a\\b", "x }} {{ y", "line\nbreak", "' ~ run_query('drop table t') ~ '"):
+        q = ds.jinja_str(v)
+        check("audit3: jinja_str round-trips %r" % v, ast.literal_eval(q) == v and "\n" not in q, q)
+    t = ds.generic_test("relationships: o'brien.id", "CX", "error")
+    check("audit3: ref() argument is escaped", t["relationships"]["arguments"]["to"] == "ref(%s)" % ds.jinja_str("o'brien"),
+          t["relationships"]["arguments"]["to"])
+    head = ds.singular_head({"severity": "warn", "id": "C9", "requirement": "R1' }}{{ x"})
+    check("audit3: the singular test's config line is one line of escaped literals",
+          head.count("\n") == 1 and head.endswith("}}\n") and ds.jinja_str("R1' }}{{ x") in head, head)
+    work = tempfile.mkdtemp(prefix="dbt-side-a3-")
+    try:
+        src = os.path.join(work, "proj")
+        os.makedirs(os.path.join(src, "models"))
+        for given in (src + os.sep, src + os.sep + "."):
+            d = ds.scratch(given, "t")
+            check("audit3: scratch beside the project for %r" % given[len(work):],
+                  os.path.dirname(os.path.abspath(d)) == work and os.path.isdir(os.path.join(d, "models")), d)
+    finally:
+        shutil.rmtree(work)
+
+
 def have_dbt():
     return bool(os.environ.get("DBT") or shutil.which("dbt"))
 
@@ -245,6 +270,7 @@ def main():
     test_lineage()
     test_osi()
     test_writer_refusals()
+    test_audit3_quoting_and_scratch()
     if have_dbt():
         work = tempfile.mkdtemp(prefix="dbt-side-")
         out = test_with_dbt(work)

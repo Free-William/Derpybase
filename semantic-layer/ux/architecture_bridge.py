@@ -68,7 +68,7 @@ def build():
     dict_log = [x for x in log if x["kind"] == "dictionary"]
     refused = [x for x in log if not x["ok"]]
     dict_rows = sum(x["admitted"] for x in dict_log)
-    fact_rows = sum(x["admitted"] for x in data_log)
+    fact_rows = sum(x["admitted"] + x.get("trimmed", 0) for x in data_log)   # trims re-write the rest of a span
     assert dict_rows + fact_rows == p["generated"]["store_rows"], "store rows must equal what the gate admitted"
     gate_holds = sum(x["held"] for x in log)
     assert gate_holds == len(p["holds"])

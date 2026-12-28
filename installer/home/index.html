@@ -477,7 +477,8 @@ function renderTiles() {
 function renderSamples() {
   $('#samples').innerHTML = S.samples.length ? S.samples.map(n => `<span class="chip" data-sample="${esc(n)}">📄 ${esc(n)}</span>`).join('') : '<span class="note">Files you put in drop-files-here show up here.</span>';
   document.querySelectorAll('[data-sample]').forEach(c => c.onclick = () => plan(api('/api/plan-sample', {name: c.dataset.sample})));
-  $('#plans').innerHTML = S.plans.length ? S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`).join('') : '<span class="note">None yet.</span>';
+  $('#plans').innerHTML = (S.plans.length ? S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`).join('') : '<span class="note">None yet.</span>')
+    + (S.plans_unreadable || []).map(p => `<span class="note">⚠️ ${esc(p.name)}: plan can't be read (${esc(p.error)})</span>`).join('');
   document.querySelectorAll('[data-plan]').forEach(c => c.onclick = async () => showPlan(await api('/api/plan/' + encodeURIComponent(c.dataset.plan))));
 }
 

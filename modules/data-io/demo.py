@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -190,7 +191,11 @@ def main(argv=None):
     if a.pg:
         pg_out = a.pg + ("&" if "?" in a.pg else "?") + "schema=derpy_out"
         send("postgres (schema derpy_out)", pg_out, ["postgres-psql"])
-        os.environ["DESTINATION__POSTGRES__CREDENTIALS"] = a.pg.split("?")[0]
+        creds = urllib.parse.urlsplit(a.pg.split("?")[0])
+        if not creds.password and os.environ.get("PGPASSWORD"):   # derpy passes the password in the environment only
+            creds = creds._replace(netloc="%s:%s@%s" % (creds.username, urllib.parse.quote(os.environ["PGPASSWORD"], safe=""),
+                                                        creds.netloc.rsplit("@", 1)[-1]))
+        os.environ["DESTINATION__POSTGRES__CREDENTIALS"] = urllib.parse.urlunsplit(creds)
         send("dlt -> postgres", "dlt:postgres?dataset=derpy_dlt", ["dlt", "dlt-postgres", "psycopg2"])
         send("postgres, someone else's schema", a.pg + ("&" if "?" in a.pg else "?") + "schema=heronwood", ["postgres-psql"])
 

@@ -11,6 +11,8 @@ setup,windows,,powershell -NoProfile -ExecutionPolicy Bypass -File {res}/setup/i
 setup,wait_seconds,,1800,"uv + Python on a slow line (CI 12-12: the full install took ~15 min)"
 link,home,,window,a page on Derpy Home that asks for a new tab opens as a new app window
 link,other,,browser,any other address opens in your normal browser (never inside the app)
+link,navigate,,app-and-home,"a window only ever shows this app's own pages and Derpy Home on 127.0.0.1 (its port); any other address is refused there, and an https one goes to your browser when link,other says so"
+security,csp,,"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'","the app's own pages (starting page, receipts): their inline script and style, no network, no plugins; Home's pages bring their own headers"
 save,folder,,Downloads,"downloads (Studio's CSV, exports) land here, under your user folder"
 place,work,,{cfg:work}|~/DERPYBase,"your workspace: config's work, else the installer's default"
 place,team,,{cfg:team_path}|{cfg:link_path}/../DERPYBase Team|{place:work}/team,"the team folder: linked computers share it beside the bus, a lone computer keeps it in the workspace"

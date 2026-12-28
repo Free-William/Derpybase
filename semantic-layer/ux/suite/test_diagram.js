@@ -118,6 +118,12 @@ module.exports = async function (p, ok, go, settle, errs) {
   const cp = await p.evaluate((a) => { const B = SUITE_BOARD, c = B.pieces().filter(k => B.P(k).copyOf === a)[0]; return c && B.P(c); }, q.A);
   ok(n1[0] === n0[0] + 1 && n1[1] === 1 && cp && cp.x === 100 + 60 + 20 && cp.y === 100, 'B1-19 obj_next: a copy is placed to the right and connected by one line');
   await p.evaluate(() => SUITE_APP.undo()); await settle(150); ok(await p.evaluate(() => SUITE_BOARD.pieces().length) === n0[0] && await p.evaluate(() => SUITE_BOARD.peek().lines.filter(l => l.manual).length) === 0, 'B1-19b one undo takes back both the copy and its line');
+  // audit3 AG-P1-07a: a lock fixes size and position only (behaviors.csv obj_lock: "allowing content edits"), so a locked
+  // piece can still be duplicated and connected, and stays where it is and locked
+  await fresh(); q = await mk([['A', 100, 100, 60, 40]]); await sel([q.A]); await run('p:' + q.A, 'obj_lock');
+  const lk0 = await p.evaluate(() => SUITE_BOARD.pieces().length), lkOn = await enabled('p:' + q.A, 'obj_next');
+  await sel([q.A]); await run('p:' + q.A, 'obj_next'); await chip('Right'); const la = await get(q.A);
+  ok(lkOn && await p.evaluate(() => SUITE_BOARD.pieces().length) === lk0 + 1 && la.locked === 1 && la.x === 100 && la.y === 100, 'B1-19c a locked piece can be duplicated and connected; it stays put and locked');
 
   // line editing: fixed, float, bend, straighten, reverse, insert, caption, jump
   await fresh(); q = await mk([['A', 100, 100, 100, 40], ['B', 400, 200, 100, 40], ['C', 200, 300, 100, 40], ['D', 300, 40, 100, 40]]);

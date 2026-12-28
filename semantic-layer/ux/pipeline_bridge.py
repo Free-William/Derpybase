@@ -54,6 +54,12 @@ MONEY_KEYS = {key for key, term in TERMS.items() if term.unit == "USD"}
 SPAN_KEYS = {key for key, term in TERMS.items() if term.grain == "coverage span"}
 
 
+
+def _sha12(path):
+    """First 12 hex of a file's sha256, with the file closed after (audit3, AG-P2-3: ~75 ResourceWarnings)."""
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:12]
+
 def term_spec(adj=frozenset()):
     t = dict(TERMS)
     for name, changes in PATCHES.items():
@@ -285,6 +291,12 @@ def run(adj=frozenset(), fast=True):
             res = k.admit(conn, batch, at, policy=POLICY if kind == "dictionary" else data_policy)
             log.append(dict(batch=batch, at=at, ok=True, admitted=res["admitted"], held=res["held"], note=note, kind=kind, src=src,
                             rows=len(rows)))
+            # a later span that overlaps an earlier one trims it and writes the rest again: store rows the
+            # kernel's admitted count leaves out (outcome "trimmed")
+            trims = conn.execute("SELECT count(*) FROM outcomes WHERE batch_id=? AND outcome='trimmed'",
+                                 (batch,)).fetchone()[0]
+            if trims:
+                log[-1]["trimmed"] = trims
         except k.Refusal as e:
             log.append(dict(batch=batch, at=at, ok=False, admitted=0, held=0, note=note, kind=kind, src=src, rows=len(rows),
                             reasons=e.reasons[:6], n_reasons=len(e.reasons)))
@@ -379,7 +391,7 @@ def profile_files(manifest):
             cols.append(dict(name=c, key=mapping.get(c), loaded=c in mapping and mapping.get(c) is not None,
                              blank=sum(1 for v in vals if not v.strip()), distinct=len(cnt), top=cnt.most_common(6), shape=shape_of(vals)))
         files.append(dict(file=name, src=src, kind=kind, batch=learned.get(name, ("",))[0], learned_at=learned.get(name, ("", ""))[1],
-                          rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
+                          rows=len(rows), cols=cols, sha=_sha12(path),
                           loaded=bool(mapping)))
     return files
 

@@ -63,51 +63,98 @@ function prompt(){
 // The address is the WebLLM module, the model one of byom/browser_models.csv. Loading never holds up an ask: the first
 // ask starts the download and falls back (Savant, then the rules) until the model is ready; it is cached after that.
 const BM = R.browser_models || [];
-const GPU = {has: () => !!navigator.gpu};
+// has(): the browser speaks WebGPU; adapter(): it also hands out a graphics adapter (some say yes to the first and
+// then give null, which WebLLM would only discover deep in its load)
+const GPU = {has: () => !!navigator.gpu, adapter: async () => !navigator.gpu.requestAdapter || !!(await navigator.gpu.requestAdapter())};
 const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
+// import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
+// names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
+// no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
+const MODULES = PROV.filter(p => p.api === 'webllm' && /^https:\/\/[^/]+\/.+@\d+\.\d+\.\d+$/.test(p.base_url || '')).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
+  if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
   if (ENG.key === key && (ENG.engine || ENG.promise)) return ENG;
   if (!GPU.has()) throw new Error("This browser has no WebGPU, so it can't run a model in the tab. Chrome or Edge, Safari 26, or Firefox on Windows can");
   Object.assign(ENG, {key, engine: null, pct: 0, error: ''});
-  ENG.promise = import(/* webpackIgnore: true */ c.base_url)
+  ENG.promise = GPU.adapter()
+    .then(ok => { if (!ok) throw new Error("This browser has WebGPU but gave no graphics adapter, so it can't run a model in the tab"); return import(/* webpackIgnore: true */ c.base_url); })
     .then(m => m.CreateMLCEngine(c.model, {initProgressCallback: r => { ENG.pct = Math.round((r.progress || 0) * 100); paint(); }}))
     .then(e => { if (ENG.key === key){ ENG.engine = e; ENG.pct = 100; paint(); window.toast && toast(short(byId(c.provider), c) + ' is ready in this browser'); } return e; })
     .catch(e => { if (ENG.key === key){ ENG.error = e.message || String(e); ENG.promise = null; paint(); } throw e; });
   ENG.promise.catch(() => {});
   return ENG;
 }
-async function inTab(c, system, user, signal, wait){
-  const E = load(c);
+async function inTab(c, system, user, signal, wait, meta){
+  const E = load(c), stopped = () => new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('stopped')), {once: true}));
   if (!E.engine){
     if (!wait) throw new Error(`it's still downloading its model (${E.pct}%). It keeps going in the background, and the next ask uses it once it's ready`);
-    await Promise.race([E.promise, new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('stopped')), {once: true}))]);
+    await Promise.race([E.promise, stopped()]);
   }
-  const r = await E.engine.chat.completions.create({messages: [{role: 'system', content: system}, {role: 'user', content: user}], temperature: 0, max_tokens: 1200, extra_body: {enable_thinking: false}});
-  return (((r.choices || [])[0] || {}).message || {}).content;
+  if (signal.aborted) throw new Error('stopped');
+  // Esc or the time limit stops the model itself, not only the wait: WebLLM keeps the GPU busy until it is interrupted
+  const halt = () => { try { E.engine.interruptGenerate && E.engine.interruptGenerate(); } catch (e) {} };
+  signal.addEventListener('abort', halt, {once: true});
+  try {
+    const p = byId(c.provider), cap = +p.max_tokens || 1200;
+    const r = await Promise.race([E.engine.chat.completions.create({messages: [{role: 'system', content: system}, {role: 'user', content: user}], temperature: 0, max_tokens: cap, extra_body: {enable_thinking: false}}), stopped()]);
+    const ch = (r.choices || [])[0] || {};
+    Object.assign(meta, {finish: ch.finish_reason || '', tokens: ((r.usage || {}).completion_tokens) || 0, cap});
+    return (ch.message || {}).content;
+  } finally { signal.removeEventListener('abort', halt); }
 }
 
 // ---------------------------------------------------------------- one call, OpenAI-compatible or Anthropic
-async function call(c, system, user, signal, wait){
+// What each provider row says about the call (providers.csv): max_tokens, the cap sent; cap_param, the name the API
+// takes it under; thinking_off, how that API turns a model's thinking off (a plan is one JSON object: thinking only
+// spends the cap); no_temperature, the models that refuse a temperature. A blank thinking_off means the API has no
+// switch for it, or its models don't think.
+const THINK_OFF = {chat_template_kwargs: b => { b.chat_template_kwargs = {enable_thinking: false}; }, reasoning_effort: b => { b.reasoning_effort = 'none'; }};
+// why a reply ended, the same words for every API: length means it was cut off at the cap
+const CUT = {length: 'length', max_tokens: 'length'};
+async function call(c, system, user, signal, wait, meta){
+  meta = meta || {};
   const p = byId(c.provider), base = (c.base_url || '').replace(/\/+$/, '');
   if (!base) throw new Error('No address set for ' + p.name);
-  if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
-  let res;
-  if (p.api === 'anthropic'){
-    res = await fetch(base + '/messages', {method: 'POST', signal, headers: {'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'},
-      body: JSON.stringify({model: c.model, max_tokens: 2000, temperature: 0, system, messages: [{role: 'user', content: user}]})});
-  } else {
-    const h = {'content-type': 'application/json'}; if (c.key) h.authorization = 'Bearer ' + c.key;
-    const body = {messages: [{role: 'system', content: system}, {role: 'user', content: user}], temperature: 0}; if (c.model) body.model = c.model;
-    res = await fetch(base + '/chat/completions', {method: 'POST', signal, headers: h, body: JSON.stringify(body)});
+  const cap = +p.max_tokens || 1200;
+  let t;
+  if (p.api === 'webllm') t = await inTab(c, system, user, signal, wait, meta);
+  else {
+    let res;
+    if (p.api === 'anthropic'){
+      res = await fetch(base + '/messages', {method: 'POST', signal, headers: {'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'},
+        body: JSON.stringify({model: c.model, max_tokens: cap, temperature: 0, system, messages: [{role: 'user', content: user}]})});
+    } else {
+      const h = {'content-type': 'application/json'}; if (c.key) h.authorization = 'Bearer ' + c.key;
+      const body = {messages: [{role: 'system', content: system}, {role: 'user', content: user}]}; if (c.model) body.model = c.model;
+      if (!(p.no_temperature && new RegExp(p.no_temperature, 'i').test(c.model || ''))) body.temperature = 0;
+      body[p.cap_param || 'max_tokens'] = cap;
+      if (THINK_OFF[p.thinking_off]) THINK_OFF[p.thinking_off](body);
+      res = await fetch(base + '/chat/completions', {method: 'POST', signal, headers: h, body: JSON.stringify(body)});
+    }
+    const j = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ('HTTP ' + res.status));
+    const ch = p.api === 'anthropic' ? null : ((j.choices || [])[0] || {}), u = j.usage || {};
+    t = p.api === 'anthropic' ? ((j.content || []).find(b => b.type === 'text') || {}).text : (ch.message || {}).content;
+    Object.assign(meta, {finish: (p.api === 'anthropic' ? j.stop_reason : ch.finish_reason) || '', tokens: u.completion_tokens || u.output_tokens || 0, cap});
   }
-  const j = await res.json().catch(() => null);
-  if (!res.ok) throw new Error((j && j.error && (j.error.message || j.error)) || ('HTTP ' + res.status));
-  const t = p.api === 'anthropic' ? ((j.content || []).find(b => b.type === 'text') || {}).text : (((j.choices || [])[0] || {}).message || {}).content;
+  meta.cut = CUT[meta.finish] === 'length';
+  // cut off with nothing to show: say so, rather than "no text" or "not a plan" (audit3 CW-P0-1)
+  if (meta.cut && !stripThink(t || '').trim()) throw new Error(cutOff(meta) + ' before it wrote an answer (thinking, or a long preamble, used up the cap)');
   if (typeof t !== 'string') throw new Error('The reply had no text');
   return t;
 }
+const cutOff = m => `it was cut off after ${m.tokens || m.cap} tokens`;
+// a model's thinking is not its answer: drop whole <think> blocks, everything before a closing tag whose opening tag
+// was in the prompt (Qwen3's template), and an unclosed block to the end (the reply was cut off mid-thought)
+function stripThink(text){
+  let s = String(text).replace(/<think>[\s\S]*?<\/think>/gi, '');
+  const close = s.search(/<\/think>/i); if (close >= 0) s = s.slice(close + 8);
+  const open = s.search(/<think>/i); if (open >= 0) s = s.slice(0, open);
+  return s;
+}
 function parse(text){
+  text = stripThink(text);
   const s = String(text).replace(/```(?:json)?/gi, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   if (a < 0 || b < a) return null;
   const tryJson = raw => { try { return JSON.parse(raw); } catch (e) { try { return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1')); } catch (e2) { return null; } } };
@@ -194,6 +241,8 @@ function check(obj){
     for (const c of TITLE_CLAIMS){
       const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
       const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
+      const lim = row.type === 'number' ? range(row.limit) : null;
+      if (lim && !(typed >= lim[0] && typed <= lim[1])){ hold('size', `${name}: the title says “${m[0]}”, but ${c.key} ${typed}`); continue; }
       if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
       else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
@@ -231,17 +280,18 @@ async function attempt(c0, text, limit){
       const loaded = closest('', await installed(c, ac.signal));
       if (loaded){ swap = `No model was set, so Studio used ${loaded} from /models`; c = Object.assign({}, c, {model: loaded}); t0 = performance.now(); }
     }
-    try { reply = await call(c, prompt(), text, ac.signal); }
+    const meta = {};
+    try { reply = await call(c, prompt(), text, ac.signal, false, meta); }
     catch (e){
       // the model name isn't installed or was required (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
       if (!MODEL_ERR.test(e.message || '')) throw e;
       const pick = closest(c.model, await installed(c, ac.signal));
       if (!pick || pick === c.model) throw e;
       swap = `${c.model || 'The default model'} isn't installed, so Studio used ${pick}, the closest one that is`; c = Object.assign({}, c, {model: pick}); t0 = performance.now();
-      reply = await call(c, prompt(), text, ac.signal);
+      reply = await call(c, prompt(), text, ac.signal, false, meta);
     }
     const ms = Math.round(performance.now() - t0), {plan, held} = check(parse(reply));
-    if (!plan) return {why: `${short(p, c)}'s reply wasn't a plan Studio can read`, held};
+    if (!plan) return {why: meta.cut ? `${short(p, c)}'s reply was cut off after ${meta.tokens || meta.cap} tokens, so it wasn't a whole plan` : `${short(p, c)}'s reply wasn't a plan Studio can read`, held};
     if (swap) plan.moved = [swap, ...(plan.moved || [])];
     return {plan, held, ms, reply, who: short(p, c)};
   } catch (e){
@@ -333,7 +383,7 @@ function form(c){
     const ps = PROV.filter(x => x.kind === k); if (!ps.length) return '';
     return `<optgroup label="${esc(label)}">` + ps.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''} ${usable(x) ? '' : 'disabled'}>${esc(x.name)}${usable(x) ? '' : ' (coming)'}</option>`).join('') + '</optgroup>';
   }).join('');
-  const net = p.api !== 'rules' && p.api !== 'savant';
+  const net = p.api !== 'rules';
   return `<h4>Which AI plans your dashboards?</h4>
     <label>AI <select id="ai_p">${opts}</select></label>
     <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
@@ -383,6 +433,6 @@ async function test(c){
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, stripThink, check, ask, hook, last: null};
 hook(); ui();
 })();

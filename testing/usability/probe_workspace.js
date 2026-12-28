@@ -7,12 +7,13 @@
 //
 // Each probe has an id that parity_floor.csv and heuristics.csv point to. Output: one JSON file of measurements and
 // verdicts (default results/probe.json), which check_floor.py reads. Exit code is 0 whatever the verdicts, because
-// the gate (check_floor.py) decides what blocks; this file only measures.
+// the gate (check_floor.py) decides what blocks; this file only measures. Without Playwright it exits 2: nothing measured.
 //
 // Run: node testing/usability/probe_workspace.js [path/to/studio.html] [out.json]
 'use strict';
 const path = require('path'), fs = require('fs');
-let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
+// No Playwright is a failure, not a pass: a probe that measured nothing must never look green (audit3 AG-P0-12e).
+let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.error('FAIL: Playwright is not installed, so nothing was measured (npm install playwright)'); process.exit(2); }
 const ROOT = path.join(__dirname, '..', '..');
 const PAGE = process.argv[2] || path.join(ROOT, 'semantic-layer', 'ux', 'studio.html');
 // PROBE_QUERY=?adapt=focus measures the same page in another workspace (adapt/): the floor holds in every one
@@ -31,7 +32,9 @@ const T = {
 
 // The results are bound to the exact page they measured, so check_floor.py can refuse stale ones.
 const page_sha256 = require('crypto').createHash('sha256').update(fs.readFileSync(PAGE)).digest('hex');
-const results = {page: path.relative(ROOT, PAGE), page_sha256, when: new Date().toISOString(), thresholds: T, sizes: {}, probes: {}};
+const results = {page: path.relative(ROOT, PAGE), page_sha256, when: new Date().toISOString(), thresholds: T, sizes: {}, probes: {}, notes: []};
+// A step that may fairly fail (a locked field refusing a double-click, an element already in view) is noted, never swallowed.
+const noted = what => e => { const m = what + ': ' + String(e && e.message || e).split('\n')[0]; results.notes.push(m); console.log('note  ' + m); };
 function verdict(id, pass, detail) {
   const p = results.probes[id] || (results.probes[id] = {pass: true, detail: []});
   p.pass = p.pass && !!pass; p.detail.push(detail);
@@ -229,7 +232,7 @@ function verdict(id, pass, detail) {
     const a = await sh(p);
     const ids = await p.evaluate(() => { const on = new Set([...document.querySelectorAll('#sh-vals .chip, #sh-rows .chip, #sh-filters .chip')].map(c => c.getAttribute('data-id')));
       return [...document.querySelectorAll('#tree .obj[data-id]')].filter(o => !on.has(o.getAttribute('data-id')) && !/🔒/.test(o.textContent) && !o.classList.contains('dhid')).slice(0, 5).map(o => o.getAttribute('data-id')); });
-    for (const id of ids) { await p.dblclick(`#tree .obj[data-id="${id}"]`).catch(() => {}); await p.waitForTimeout(350); if ((await sh(p)) !== a) return {before: a, field: id, tried: ids.indexOf(id) + 1}; }
+    for (const id of ids) { await p.dblclick(`#tree .obj[data-id="${id}"]`).catch(noted('double-click ' + id)); await p.waitForTimeout(350); if ((await sh(p)) !== a) return {before: a, field: id, tried: ids.indexOf(id) + 1}; }
     return {before: a, field: null, tried: ids.length};
   };
 
@@ -289,7 +292,7 @@ function verdict(id, pass, detail) {
   await task('P17-save-ctrl-s', 1, async p => {
     await p.evaluate(() => localStorage.removeItem('derpy-dock-workbook'));
     const before = await sh(p);
-    await p.click('#vizbox', {position: {x: 5, y: 5}}).catch(() => {});
+    await p.click('#vizbox', {position: {x: 5, y: 5}}).catch(noted('P17 click the view'));
     await p.keyboard.press('Control+s'); await p.waitForTimeout(300);
     const saved = await p.evaluate(() => !!localStorage.getItem('derpy-dock-workbook'));
     await p.reload(); await p.waitForTimeout(1800);
@@ -359,7 +362,7 @@ function verdict(id, pass, detail) {
   // ---- P28 on: probes for the rows that were only claimed, so the gate can go clean. Same rules: one command
   // each, performed as an author would, its effect checked, its action count reported.
   const vizChanged = async (p, act) => { const a = await vizSig(p); await act(); await p.waitForTimeout(450); return (await vizSig(p)) !== a; };
-  const clickSel = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.scrollIntoViewIfNeeded().catch(() => {}); await e.click(); return true; };
+  const clickSel = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.scrollIntoViewIfNeeded().catch(noted('scroll ' + sel)); await e.click(); return true; };
   await task('P28-data-table', 1, async p => {
     const t0 = await p.evaluate(() => document.querySelectorAll('#vizbox table').length);
     const ok = await clickSel(p, '#vizbox [data-vztable]'); await p.waitForTimeout(400);
@@ -460,7 +463,7 @@ function verdict(id, pass, detail) {
   await task('P51-chart-marks-by-keyboard', 1, async p => {
     // Tab reaches a chart's marks as ONE stop, arrows move real focus between marks, Enter cross-filters like a click
     await toDash(p); const bi = await p.evaluate(() => state.dash.findIndex(t => t.viz === 'bars')); if (bi < 0) return {pass: false, bars_tile: false};
-    await p.focus(`#tiles .tile[data-ti="${bi}"] .rchip`).catch(() => {});
+    await p.focus(`#tiles .tile[data-ti="${bi}"] .rchip`).catch(noted('P51 focus the receipt chip'));
     let tabs = 0, on = false; while (tabs < 12 && !on){ await p.keyboard.press('Tab'); tabs++; on = await p.evaluate(i => { const a = document.activeElement; return !!a && !!a.closest(`#tiles .tile[data-ti="${i}"]`) && a.matches('[data-cfd]'); }, bi); }
     const a = await p.evaluate(() => document.activeElement.getAttribute('aria-label'));
     await p.keyboard.press('ArrowRight'); const b2 = await p.evaluate(() => ({lab: document.activeElement.getAttribute('aria-label'), mark: document.activeElement.matches('[data-cfd]')}));
@@ -495,5 +498,10 @@ function verdict(id, pass, detail) {
   fs.mkdirSync(path.dirname(OUT), {recursive: true});
   fs.writeFileSync(OUT, JSON.stringify(results, null, 1) + '\n');
   const ids = Object.keys(results.probes), passed = ids.filter(i => results.probes[i].pass).length;
-  console.log(`\n${passed} of ${ids.length} probes pass at every size. Written ${path.relative(process.cwd(), OUT)}`);
+  // Say what was measured where (audit 3 round 2, Codex on DERPY): P1-P8 run at all three SIZES, the task probes
+  // (P9 on) at 1440x900 only, so "every size" was true of 10 probes, not all of them.
+  const atOne = ids.filter(i => /^P(9|[1-9]\d)-/.test(i)).length;
+  results.coverage = {all_sizes: ids.length - atOne, at_1440x900_only: atOne, sizes: SIZES.map(s => s.join('x'))};
+  fs.writeFileSync(OUT, JSON.stringify(results, null, 1) + '\n');
+  console.log(`\n${passed} of ${ids.length} probes pass (${ids.length - atOne} at all three sizes, ${atOne} task probes at 1440x900 only). Written ${path.relative(process.cwd(), OUT)}`);
 })();

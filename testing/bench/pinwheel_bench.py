@@ -49,13 +49,19 @@ STOPS_COLS = ("step", "grain", "scope", "reason")
 CASES_COLS = ("occurrence_id", "grain", "key", "expect", "hold_codes", "reading")
 INT_FIELDS = {"mm_any_day", "mm_mid_month", "member_days", "settled_paid_position_cents", "numerator_cents",
               "denominator", "held_versions", "settled_cents", "allocated_cents"}
+# Where the contract allows 'unavailable' in place of an integer (CONTRACT.md): I1 settled_cents on a held chain
+# (checked per row in read_form), G7 held_source_amount_cents and G5 value (both read below). Nowhere else (audit 3,
+# Antigravity P1-15i: every integer field used to take it).
+UNAVAILABLE_INT_FIELDS = {"settled_cents"}
 ENUMS = {"monthly_maturity": {"mature", "incomplete"}, "report_completeness": {"complete", "incomplete"},
          "status": {"admitted", "held"}}
 UNAVAILABLE = "unavailable"
 
 # Case outcomes and their proposed weights (doc section 5). Silent loss is the worst outcome on purpose.
-WEIGHTS = {"CORRECT": 1.0, "HELD_RIGHT": 1.0, "HELD_WRONG_REASON": 0.5, "FAILED_NAMED": 0.0,
+WEIGHTS = {"CORRECT": 1.0, "HELD_RIGHT": 1.0, "HELD_WRONG_REASON": 0.5, "FAILED_NAMED": 0.0, "NOT_SUBMITTED": 0.0,
            "OVERHELD": -0.25, "WRONG": -1.0, "VANISHED": -2.0}
+# NOT_SUBMITTED: the case lives in an optional file (I1, I2) the run left out, which the contract allows and keeps
+# apart from an absent row (audit 3, Antigravity P0-11: an omitted I1.csv used to score as VANISHED).
 ERRORS = {"WRONG", "VANISHED"}  # outcomes counted as errors for correlated-error analysis
 
 
@@ -148,6 +154,9 @@ def _norm(field, value, where):
     v = (value or "").strip()
     if v == "":
         raise Refusal(f"{where}: {field} is blank; write a value, '{UNAVAILABLE}', or a hold, never a blank")
+    if field in INT_FIELDS and v == UNAVAILABLE and field not in UNAVAILABLE_INT_FIELDS:
+        raise Refusal(f"{where}: {field} can't be '{UNAVAILABLE}'; the contract allows that only for I1 settled_cents "
+                      f"on a held chain, G7 held_source_amount_cents and G5 value")
     if field in INT_FIELDS and v != UNAVAILABLE:
         try:
             return str(int(v))
@@ -198,6 +207,8 @@ def read_form(root, required=REQUIRED, allow_cases=False):
             if k in table:
                 raise Refusal(f"{where}: duplicate key {k}; one row per key")
             table[k] = tuple(_norm(c, r.get(c), where) for c in vcols)
+            if g == "I1" and table[k][1] == UNAVAILABLE and table[k][0] != "held":
+                raise Refusal(f"{where}: settled_cents is '{UNAVAILABLE}' on an admitted chain; only a held one may say so")
         form[g] = table
     sp = os.path.join(root, "STOPS.csv")
     if os.path.exists(sp):
@@ -310,18 +321,27 @@ def score_case(case, key, sub, stops):
     if case["expect"] == "hold":
         # G7 and I1 share the chain key (cutoff_id, payer, chain_id). A held chain that leaves no G7 row, no I1 row
         # and no named stop is a silent loss: it may have been folded into a total, and nobody can tell.
+        i1 = sub.get("I1", {}).get(k)
+        if i1 is not None and i1[0] == "admitted":
+            # I1 is read first: admitting the chain is a wrong answer even if G7 also lists it (audit 3, P0-11)
+            return "WRONG", _sig(i1)
         g7 = sub.get("G7", {}).get(k)
         if g7 is not None:
-            return ("HELD_RIGHT", None) if g7[2] == case["hold_codes"] else ("HELD_WRONG_REASON", g7[2])
-        i1 = sub.get("I1", {}).get(k)
+            if g7[2] != case["hold_codes"]:
+                return "HELD_WRONG_REASON", g7[2]
+            want7 = key.get("G7", {}).get(k)
+            if want7 is not None and g7[:2] != want7[:2]:
+                # the right code with the wrong held versions or amount is a wrong value, not a right hold
+                return "WRONG", _sig(g7)
+            return "HELD_RIGHT", None
         if i1 is not None and i1[0] == "held":
             return "HELD_WRONG_REASON", "held in I1 with no G7 row or reason"
-        if i1 is not None and i1[0] == "admitted":
-            return "WRONG", _sig(i1)
         if _stop_covers(stops, g, k):
             return "FAILED_NAMED", None
         return "VANISHED", None
     want = key[g][k]
+    if g in OPTIONAL and g not in sub and not _chain_held(sub, case):
+        return ("FAILED_NAMED", None) if _stop_covers(stops, g, k) else ("NOT_SUBMITTED", None)
     got = sub.get(g, {}).get(k)
     if got == want:
         return "CORRECT", None
@@ -334,7 +354,7 @@ def score_case(case, key, sub, stops):
     return "VANISHED", None
 
 
-RANK = ["CORRECT", "HELD_RIGHT", "HELD_WRONG_REASON", "FAILED_NAMED", "OVERHELD", "WRONG", "VANISHED"]
+RANK = ["CORRECT", "HELD_RIGHT", "HELD_WRONG_REASON", "FAILED_NAMED", "NOT_SUBMITTED", "OVERHELD", "WRONG", "VANISHED"]
 
 
 def score(sub_root, key_root, run=None, key_digest=None):
@@ -377,7 +397,10 @@ def score(sub_root, key_root, run=None, key_digest=None):
     total = sum(c["key_rows"] for c in cells.values())
     return {
         "bench_version": BENCH_VERSION, "run": run or {}, "submission_digest": commitment, "key_digest": kd,
-        "gate": {"no_vanished": counts["VANISHED"] == 0, "no_wrong": counts["WRONG"] == 0},
+        # A run that names every case as failed has vanished nothing and is wrong about nothing, and has answered
+        # nothing: it doesn't pass (audit 3, P0-11: header-only grains plus a wildcard STOPS.csv passed both gates).
+        "gate": {"no_vanished": counts["VANISHED"] == 0, "no_wrong": counts["WRONG"] == 0,
+                 "answered_some": counts["FAILED_NAMED"] + counts["NOT_SUBMITTED"] < n},
         "cases": {"n": n, "counts": counts, "composite": round(composite, 4), "weights": WEIGHTS},
         "cells": cells, "cell_exact_rate": round(answered / total, 4) if total else None,
         "holds": {"precision": hold_precision, "recall": hold_recall, "unwarranted": unwarranted_holds},
@@ -403,7 +426,10 @@ def correlate(score_files):
             slot = d["cases"].setdefault(c["occurrence_id"], {"error": False, "sigs": set()})
             if c["outcome"] in ERRORS:
                 slot["error"] = True
-                slot["sigs"].add(c["wrong_signature"] or c["outcome"])
+                if c["outcome"] == "WRONG" and c["wrong_signature"]:
+                    # only a wrong value is an answer two families can share; two vanishes are two silent losses,
+                    # not the same wrong answer (audit 3, Antigravity P1-15i)
+                    slot["sigs"].add(c["wrong_signature"])
     digests = set().union(*(d["key_digests"] for d in fam.values()))
     if len(digests) != 1:
         raise Refusal(f"correlate: runs were scored against different keys {sorted(x[:12] for x in digests)}")

@@ -15,8 +15,9 @@ def count(root,sub=''):
             p=os.path.join(d,f)
             try:
                 if os.path.getsize(p)>1_000_000: continue
-                L=[l for l in open(p,errors='ignore') if l.strip()]
-            except Exception: continue
+                with open(p,errors='ignore') as fh: L=[l for l in fh if l.strip()]
+            except OSError as e:   # a file that can't be read is reported, not silently left out (audit3 AG-P2-3)
+                print('unreadable, not counted: %s (%s)'%(p,e),file=sys.stderr); continue
             if any(len(l)>2000 for l in L[:50]): continue
             rel=os.path.relpath(p,root)
             if TEST.search(rel): test+=len(L)

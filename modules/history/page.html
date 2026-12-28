@@ -269,7 +269,7 @@ function timeline(){
   c.addEventListener('mousemove',e=>showTip(e,h));c.addEventListener('mouseleave',hideTip);
   const pick=()=>{blip(740);$('#detail').innerHTML=`<b>${esc(i.title)}</b> <span class="pill">${esc(i.item.slice(4))}</span> <span class="pill">${esc(i.state)}</span> <span class="pill">${esc(i.stage)}</span>
    <dl><dt>Documented by</dt><dd>${esc(i.date)} (${esc(i.source_type)})</dd><dt>What triggered it (paraphrased or reconstructed)</dt><dd>${esc(i.trigger)||'<i>awaits a neutral rewrite</i>'}</dd><dt>What came of it</dt><dd>${esc(i.result)||'<i>awaits a neutral rewrite</i>'}</dd>
-   ${i.receipts?`<dt>Public receipts</dt><dd>${i.receipts.split(' ').map(r=>`<a href="https://github.com/Free-William/Derpybase/pull/${r.slice(3)}" target="_blank" rel="noopener">PR ${r.slice(3)}</a>`).join(', ')}</dd>`:''}
+   ${i.receipts?`<dt>Public receipts</dt><dd>${i.receipts.split(' ').map(r=>/^pr:\d+$/.test(r)?`<a href="https://github.com/Free-William/Derpybase/pull/${r.slice(3)}" target="_blank" rel="noopener">PR ${r.slice(3)}</a>`:esc(r)).join(', ')}</dd>`:''}
    ${i.corrected?`<dt>Correction</dt><dd>${esc(i.corrected)}</dd>`:''}</dl>`};
   c.addEventListener('click',pick);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
 }

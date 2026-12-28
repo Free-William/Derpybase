@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/feel/library/**", "semantic-layer/ux/viz/geometry/rows/curves.csv", "semantic-layer/ux/engines/rows/effects.csv", ".github/workflows/feel-library.yml"]
+permissions:
+  contents: read   # AG-P1-15g: the token reads; nothing here writes back
+
 jobs:
   test:
     runs-on: ubuntu-latest

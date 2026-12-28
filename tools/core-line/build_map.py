@@ -63,7 +63,8 @@ def part_lines(parts):
     return n
 
 
-def main():
+def main(out=None):
+    """Write the map to out (default tools/core-line/map.html; the tests pass a temp path, audit3 AG-P2-2)."""
     parts, manifests, graph, findings = check.run(ROOT)
     base = check.load_baseline(ROOT)
     rows = {}
@@ -126,7 +127,7 @@ def main():
     }
     for k, v in subs.items():
         page = page.replace("{{%s}}" % k, v)
-    out = os.path.join(HERE, "map.html")
+    out = out or os.path.join(HERE, "map.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
     print("wrote", os.path.relpath(out, ROOT))
@@ -218,4 +219,4 @@ addEventListener('load', draw); addEventListener('resize', draw);
 """
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

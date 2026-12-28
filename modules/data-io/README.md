@@ -54,10 +54,11 @@ Every `load` records the delivery it read in `deliveries.csv` beside `mapping.cs
 When someone says "I need that", one call does it:
 
 ```
-python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum
+python bring_in.py promote OUT/mapping.csv fills.fill_date STORE
+python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum --period-anchor fill_date
 ```
 
-That approves the column, admits it from every recorded delivery of the stream with no reload (only that column is staged; nothing already admitted is restated), and with `--field` adds its field row. The feed keeps the decision, so every later delivery carries the column. A delivery that changed or vanished since it was recorded is refused before anything is approved. A database, a pipe or a protocol stream has no digest, so it is marked "replay unavailable", and its column comes in with the next delivery instead. Tests: `test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload`, `test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded` and `test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step`.
+That approves the column, admits it from every recorded delivery of the stream with no reload (only that column is staged; nothing already admitted is restated), and with `--field` adds its field row: role, kind, source, label and `--sensitivity` (default `internal`; the planner refuses a field with none), and for a measure its additivity, grain and period anchor, so the planner can answer with it at once. The period anchor is the stream's approved `valid_from` column or a stored date attribute named with `--period-anchor`; it is never guessed. Every check runs before `mapping.csv` changes: a column that would be approved as a key, a bad type or a missing anchor leaves the file as it was, and the approval row is written once the column's rows are in the store. `levels` reads its level names from `levels.csv` and refuses if a level it can tell is missing; a column counts as loaded only when its own stream's kind holds the attribute (a dictionary attribute such as `type` doesn't count; `test_audit3_data_io.py`). The feed keeps the decision, so every later delivery carries the column. A delivery that changed or vanished since it was recorded is refused before anything is approved. A database, a pipe or a protocol stream has no digest, so it is marked "replay unavailable", and its column comes in with the next delivery instead. Tests: `test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload`, `test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded` and `test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step`.
 
 ## Out: `send_out.py`
 
@@ -66,7 +67,7 @@ That approves the column, admits it from every recorded delivery of the stream w
 | Target | What travels with the data |
 |---|---|
 | `parquet:DIR`, `arrow:DIR` | Meanings in each field's metadata (`derpybase.meaning`), key and table name in the schema's |
-| `csv:DIR` | A W3C CSVW sidecar per file: types, meanings, primary key |
+| `csv:DIR` | A W3C CSVW sidecar per file: types, meanings, primary key. A text cell that starts like a spreadsheet formula (`=` `+` `-` `@`, tab, CR; rows in [`csv_formula_guard.csv`](csv_formula_guard.csv); a plain signed number is left alone) gets a leading `'` so Excel shows it as text; the sidecar marks the column and `bring_in` takes the `'` off again, so the round trip stays exact. A tool that reads the CSV without the sidecar sees the `'` |
 | `xlsx:FILE` | A note on every header cell, a dictionary sheet |
 | `jsonl:DIR` | The same CSVW sidecar beside each JSON-lines file |
 | `sqlite:///FILE` | Tables, plus `_derpy_comments`, which T1's `dbconnect` reads as comments |
@@ -74,7 +75,8 @@ That approves the column, admits it from every recorded delivery of the stream w
 | `singer:FILE` or `singer:-` | SCHEMA (descriptions, key properties), RECORD, STATE, for any Singer target (Meltano runs hundreds) |
 | `dlt:DESTINATION[?dataset=D]` | Any dlt destination: Snowflake, BigQuery, Databricks, Redshift, Postgres, DuckDB, MotherDuck, filesystem with Delta or Iceberg. On Postgres, DuckDB, Snowflake and Redshift, `send_out` writes `COMMENT ON` every column after the load (tested on Postgres and DuckDB); elsewhere meanings stay as dlt's description hints. A dataset that exists must have been created by `send_out`'s own pipeline, and `public`/`main` are refused. Credentials stay in dlt's own config |
 
-- **wide**: one table per entity kind, plus `derpy_status` naming every cell that's proposed or held. A held value is never written as a blank without its flag.
+- **wide**: one table per entity kind, plus `derpy_status` naming every cell that's proposed or held. A held value is never written as a blank without its flag. Where a proposal waits beside an approved value for the same period, the cell carries the approved value and `derpy_status` says `proposal waiting`.
+- The store is opened through the kernel's own `connect()`, so what `bring_in` writes opens in `derpybase_mini` and its CLI (schema version, `synchronous=FULL`, busy timeout); a store an older `data-io` wrote is upgraded in place. Every call closes its connection.
 - Wide tables keep the columns and rows in the order the source sent them. A keyed table leads with `id`, the source's key. Records from a source with no key carry an id made from their content, written last as `derpy_record_id`. Read back in, that column is the key, so the records rejoin themselves.
 - `xlsx:FOLDER/` names the workbook after what's in it (`members.xlsx` for one kind, the store's name for several).
 - **tall**: every store row with both clocks, superseded rows included, plus open holds.
@@ -100,8 +102,8 @@ Then it sends the store to nine targets, all read back and matching. Two refusal
 ## Run it
 
 ```
-python -m unittest test_data_io -v     # 69 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
-python mutate.py                        # 68 deliberate breaks, each must fail the suite
+python -m unittest test_data_io -v     # 109 tests (counted 2026-12-26); the Postgres ones skip without DERPY_PG_URL, and others without their optional package (duckdb, pyarrow, openpyxl, dlt, singer-sdk), each saying which
+python mutate.py                        # 192 deliberate breaks (rows in mutants.csv), each must fail the suite
 python demo.py OUT --pg postgresql://USER:PASSWORD@HOST:5432/DB
 python make_page.py --pg postgresql://USER:PASSWORD@HOST:5432/DB     # rebuilds io.html
 ```

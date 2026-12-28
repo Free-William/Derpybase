@@ -32,7 +32,7 @@ jobs:
       - name: Survey of data written as code (acorn for the JavaScript half)
         run: |
           npm install --no-save --prefix /tmp/acorn acorn@8
-          NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/test_survey.py
+          NODE_PATH=/tmp/acorn/node_modules DERPY_REQUIRE_ACORN=1 python tools/data-in-code/test_survey.py
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/survey.py --summary > /dev/null
       - name: Code layer (every shared code shape must derive back to its members exactly)
         run: |

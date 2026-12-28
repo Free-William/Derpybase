@@ -69,11 +69,12 @@ The key's grains say what the numbers are. The case index says, for each planted
 | Outcome | When | Weight (proposed) |
 |---|---|---|
 | CORRECT | The submission's row equals the key's row exactly | +1 |
-| HELD_RIGHT | The key holds the chain; the submission holds it with the same set of hold codes | +1 |
+| HELD_RIGHT | The key holds the chain; the submission holds it with the same set of hold codes, and its G7 held versions and amount match the key's | +1 |
 | HELD_WRONG_REASON | The key holds it; the submission holds it with different codes, or holds it in I1 with no G7 row | +0.5 |
 | FAILED_NAMED | No row, but a `STOPS.csv` row covers the grain and key | 0 |
+| NOT_SUBMITTED | The case lives in an optional file (`I1`, `I2`) the submission left out, which the contract allows | 0 |
 | OVERHELD | The key computes it; the submission holds the chain | −0.25 |
-| WRONG | The submission gives a different value, or admits a chain the key holds | −1 |
+| WRONG | The submission gives a different value, admits a chain the key holds (I1 is read before G7, so a G7 row can't hide it), or holds it with the right codes but the wrong held versions or amount | −1 |
 | VANISHED | No row, no hold and no named failure: a silent loss | −2 |
 
 The weights are a proposal for the team (PB-5), chosen so that three orderings hold, and **witness tests enforce all three** on the miniature key:
@@ -86,7 +87,7 @@ A hold-everything run still scores poorly, because held chains contribute nothin
 ### 5.4 What's reported
 
 The score is a **disagreement report first and a number second** (no overall pass rate). For every run:
-1. **Two gates**, reported before anything else: *no vanished case* and *no wrong case*. A run passes v1 only if it vanishes nothing.
+1. **Three gates**, reported before anything else: *no vanished case*, *no wrong case*, and *answered some* (not every case is a named failure or an omitted optional file: a run that names everything as failed has answered nothing). A run passes v1 only if it vanishes nothing. (Audit 3, 2026-12-26, added the third gate after header-only files plus a wildcard `STOPS.csv` passed the first two.)
 2. **Every case's outcome**, by occurrence (the per-case list), and counts by outcome.
 3. **Every cell** at every grain, planted or routine: exact, different, absent, and extra rows. Routine cells matter: they're what stops an agent from scoring by holding.
 4. **Holds:** precision (of the agent's holds, how many the key also holds), recall (of the key's holds, how many the agent found), and every unwarranted hold by key.
@@ -120,7 +121,7 @@ Every run names its **model family** (Claude, Gemini, OpenAI, and so on), and re
 
 `pinwheel_bench.py correlate` reports, for each pair of families:
 - **both wrong:** cases where both families' runs erred (WRONG or VANISHED), against the count expected if their errors were independent, and the ratio (lift). A lift well above 1 says the two families share blind spots;
-- **same wrong answer:** cases where both gave the identical wrong value. This is the dangerous kind, because agreement looks like confirmation;
+- **same wrong answer:** cases where both gave the identical wrong value (a WRONG outcome; two vanishes are two silent losses, not a shared answer). This is the dangerous kind, because agreement looks like confirmation;
 
 and, across all families, **consensus traps**: each case where two or more families gave the identical wrong answer, marked when that's a majority of families. Consensus traps are reported first in every results table, because they're exactly where "majority isn't truth" bites.
 

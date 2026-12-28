@@ -94,7 +94,8 @@ def embeds_own_connection(path):
         return None
     if root is None:
         return None
-    classes = {c.get("class") for c in root.iter() if c.tag.rsplit("...", 1)[-1] == "connection"}
+    # the local name, with or without a namespace ({ns}connection), so a namespaced workbook is read too (AG-P2-3)
+    classes = {c.get("class") for c in root.iter() if isinstance(c.tag, str) and c.tag.rsplit("}", 1)[-1] == "connection"}
     return "sqlproxy" not in classes
 
 
@@ -118,12 +119,18 @@ def plan(files, project, overwrite):
     return out
 
 
+def _header_safe(s):
+    """A file name for a header line: no quote, no CR, LF or other control character, so it can't end the
+    Content-Disposition line and start a header of its own (AG-P2-3)."""
+    return "".join(ch for ch in str(s) if ch != '"' and ch >= " " and ch != "\x7f")
+
+
 def multipart(payload_xml, part, filename, data):
     """Tableau's multipart/mixed body: request_payload (XML) then the file, as its reference shows."""
     boundary = uuid.uuid4().hex
     head = ("--%s\r\nContent-Disposition: name=\"request_payload\"\r\nContent-Type: text/xml\r\n\r\n%s\r\n"
             "--%s\r\nContent-Disposition: name=\"%s\"; filename=\"%s\"\r\nContent-Type: application/octet-stream\r\n\r\n"
-            % (boundary, payload_xml, boundary, part, filename.replace('"', "")))
+            % (boundary, payload_xml, boundary, part, _header_safe(filename)))
     return head.encode("utf-8") + data + ("\r\n--%s--\r\n" % boundary).encode(), "multipart/mixed; boundary=%s" % boundary
 
 
@@ -173,7 +180,10 @@ class Client:
         cred = r.find("t:credentials", NS)
         if cred is None or not cred.get("token"):
             raise TableauError("sign-in answered without a token")
-        self.token, self.site_id = cred.get("token"), cred.find("t:site", NS).get("id")
+        site = cred.find("t:site", NS)
+        if site is None or not site.get("id"):   # checked, not assumed: no site element is a named error (AG-P2-3)
+            raise TableauError("sign-in answered without a site: check the site name (%r)" % self.site_url)
+        self.token, self.site_id = cred.get("token"), site.get("id")
         return self.site_id
 
     def sign_out(self):

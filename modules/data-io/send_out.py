@@ -132,15 +132,23 @@ def wide_tables(conn, as_of=None, kinds=None):
     holds = _open_holds(conn, as_of)
     by_kind = defaultdict(lambda: defaultdict(dict))
     attrs = defaultdict(list)
+    waiting = defaultdict(set)   # (kind, ident) -> attrs whose proposal waits beside the approved value shown
     for r in rows:
         if ":" not in r["entity"]:
             continue
         kind, ident = r["entity"].split(":", 1)
         cell = by_kind[kind][ident]
-        if r["attr"] in cell and r["valid_from"]:
+        old = cell.get(r["attr"])
+        if old is not None:
             # several valid-time versions of one attribute: wide keeps the latest valid one; tall keeps them all
-            if (cell[r["attr"]]["valid_from"] or "") > r["valid_from"]:
+            if r["valid_from"] and (old["valid_from"] or "") > r["valid_from"]:
                 continue
+            # a proposal waiting beside the approved value for the same period never replaces it (audit3 AG-P0-5b):
+            # the kernel keeps both current, and stmt_id order would otherwise let the newer proposal win
+            if (old["valid_from"] or "") == (r["valid_from"] or "") and (old["approval"] == "approved") != (r["approval"] == "approved"):
+                waiting[(kind, ident)].add(r["attr"])
+                if old["approval"] == "approved":
+                    continue
         cell[r["attr"]] = r
         if r["attr"] not in attrs[kind]:
             attrs[kind].append(r["attr"])
@@ -185,6 +193,8 @@ def wide_tables(conn, as_of=None, kinds=None):
                 rec[col_of[a]] = _typed(r["value"], ITYPE.get((d.get(a) or {}).get("type") or "text", ITYPE.fallback)) if r else None
                 if r and r["approval"] != "approved":
                     flags.append("%s:%s" % (col_of[a], r["approval"]))
+                elif r and a in waiting.get((kind, ident), ()):
+                    flags.append("%s:proposal waiting" % col_of[a])
             for h in held[kind].get(ident, []):
                 f = "%s:held %s%s" % (col_of.get(h["attr"], h["attr"]), h["code"], " (newer value; stored value kept)" if h["attr"] in cell else "")
                 if f not in flags:
@@ -375,6 +385,26 @@ def _text(v):
 
 CSVW_TYPE = ioc.type_map("interchange.to.csvw")
 
+# AG-P2-3: a text cell that starts like a formula gets a leading ' in plain CSV, so a spreadsheet shows it as text. The
+# starts are rows (csv_formula_guard.csv); the CSVW sidecar marks each guarded column, and readers.read_csv takes the '
+# off again, so DERPYBase's own round trip stays exact. Only text columns: numbers and dates are never touched.
+with open(os.path.join(HERE, "csv_formula_guard.csv"), newline="", encoding="utf-8") as _f:
+    FORMULA_STARTS = tuple(r["start"].replace("\\t", "\t").replace("\\r", "\r") for r in csv.DictReader(_f))
+FORMULA_GUARD = "'"
+UNGUARDED_TYPES = ("int64", "decimal", "double", "date", "datetime", "boolean")
+
+
+def _guard(text):
+    if not text.startswith(FORMULA_STARTS):
+        return text
+    if text[0] in "+-":   # a signed number (-5, +1.25, -１) opens as that number: nothing to guard, nothing changed
+        try:
+            float(text)
+            return text
+        except ValueError:
+            pass
+    return FORMULA_GUARD + text
+
 
 def _csv_cell(s):
     """RFC-4180 cell quoting covering both LF and lone CR (stdlib csv.writer with lineterminator='\\n' leaves lone CR unquoted)."""
@@ -407,6 +437,8 @@ def _csvw_sidecar(t, p):
             **({"dialect": {"delimiter": ",", "quoteChar": '"', "lineTerminators": ["\n"]}} if p.lower().endswith(".csv") else {}),
             "tableSchema": {"columns": [{"name": c, "titles": c, "datatype": CSVW_TYPE[it],
                                          **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {}),
+                                         **({"derpybase:formulaGuard": FORMULA_GUARD}
+                                            if p.lower().endswith(".csv") and it not in UNGUARDED_TYPES else {}),
                                          **({"derpybase:entityId": True} if t.entity_id == c else {})}
                                         for c, it in t.columns],
                             **({"primaryKey": t.key[0] if len(t.key) == 1 else t.key} if t.key else {})}}
@@ -424,10 +456,11 @@ def write_csv(tables, out, keep_empty_text=False):
                         "%s.%s contains empty text ''; plain CSV cannot distinguish '' from missing/null "
                         "(use jsonl:, parquet:, or sqlite:/// when empty text must stay distinct from missing)" % (t.name, c))
         p = os.path.join(out, t.name + ".csv")
+        guarded = [it not in UNGUARDED_TYPES for _c, it in t.columns]
         with open(p, "w", newline="", encoding="utf-8") as f:
             _write_csv_row(f, t.names)
             for r in t.rows:
-                _write_csv_row(f, [_text(r.get(c)) for c in t.names])
+                _write_csv_row(f, [_guard(_text(r.get(c))) if g else _text(r.get(c)) for c, g in zip(t.names, guarded)])
         _csvw_sidecar(t, p)
         files += [p, p + "-metadata.json"]
     return files
@@ -529,6 +562,12 @@ def write_xlsx(tables, path):
                 cell.comment = Comment(m, "DERPYBase")
         for r in t.rows:
             ws.append([_xl(v) for v in (r.get(c) for c in t.names)])
+        # A text value that starts with '=' would be stored as a formula and run when the workbook opens; keep it
+        # as text (data_type 's'), so the cell shows the value that was in the store (audit3 follow-up to AG-P2-3).
+        for row in ws.iter_rows():
+            for cell in row:
+                if cell.data_type == "f":
+                    cell.data_type = "s"
         ws.freeze_panes = "A2"
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     wb.save(path)
@@ -723,9 +762,12 @@ CONNECTOR = {"csv": ["csv-stdlib", "csvw"], "jsonl": ["jsonl-stdlib"], "parquet"
 
 
 def send(store_path, target, shape="wide", as_of=None, approved_only=False, kinds=None, out=None):
-    conn = ioc.open_store(store_path)
     kind, where = target_kind(target)
-    tables = select(conn, shape, as_of, approved_only, kinds)
+    conn = ioc.open_store(store_path)
+    try:   # the store is read once, then closed (audit3 AG-P0-5a)
+        tables = select(conn, shape, as_of, approved_only, kinds)
+    finally:
+        conn.close()
     expected = {t.name: checks(t) for t in tables}
     workdir = out or (where if kind in ("csv", "jsonl", "parquet", "arrow") else os.path.dirname(os.path.abspath(store_path)))
     os.makedirs(workdir, exist_ok=True)

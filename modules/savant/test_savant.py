@@ -233,6 +233,31 @@ def test_sqlite_sample_keeps_rows_aligned_read_only_and_quotes_names():
     assert f["fd=1"] == 1.0, f       # misaligned samples used to show clashes here
 
 
+
+def test_audit3_bench_loads_its_helpers_by_path():
+    """CW-P2-13: bench.py's `import serve` took whatever answered to the bare name first; the repo has two
+    serve.py files (sandbox-mcp's too). Its helpers now load from their own files."""
+    import importlib.util
+    import types
+    names = ("serve", "questions", "layers", "faithful")
+    saved = {n: sys.modules.get(n) for n in names}
+    sys.modules.update({n: types.ModuleType(n) for n in names})
+    try:
+        spec = importlib.util.spec_from_file_location("bench_fresh", os.path.join(HERE, "fallback", "bench.py"))
+        b = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(b)
+        for name, rel in (("serve", ("fallback", "serve.py")), ("questions", ("questions", "questions.py")),
+                          ("layers", ("fallback", "layers.py")), ("faithful", ("explain", "faithful.py"))):
+            got = os.path.realpath(b.helper(name).__file__)
+            assert got == os.path.realpath(os.path.join(HERE, *rel)), (name, got)
+        assert b.layers is b.helper("layers")
+    finally:
+        for n, m in saved.items():
+            if m is None:
+                sys.modules.pop(n, None)
+            else:
+                sys.modules[n] = m
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     bad = 0

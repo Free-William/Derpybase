@@ -1,6 +1,6 @@
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` checks the crash side for you: it kills a writer at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
+A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` checks the process-crash side for you (not power loss or an OS crash, which it doesn't simulate): it kills a writer with SIGKILL at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
 
 ## Run it in a minute
 
@@ -48,7 +48,7 @@ python3 test_derpybase_mini.py    # 88 tests, 402 checks; exits non-zero on any 
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 171 deliberate breaks (162 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
-python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
+python3 durability.py             # D1: real process kills (SIGKILL) and concurrent writers on a store file (about 15 seconds); not power loss
 python3 derpybase_cli.py --help   # the command line on a store file
 ```
 

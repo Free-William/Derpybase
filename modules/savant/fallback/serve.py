@@ -166,7 +166,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.rstrip("/").endswith("/chat/completions"):
             return self._send(404, {"error": {"message": "only /v1/chat/completions"}})
         try:
-            n = int(self.headers.get("Content-Length") or 0)
+            n = int(self.headers.get("Content-Length") or 0)   # not a number: ValueError, a 400 below
+            if n < 0:   # rfile.read(-1) would wait for the connection to close (AG-P1-03)
+                raise ValueError("negative Content-Length")
             if n > 2_000_000:
                 return self._send(413, {"error": {"message": "request too large"}})
             body = json.loads(self.rfile.read(n) or b"{}")

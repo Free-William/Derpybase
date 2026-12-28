@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/wreck/**", "modules/derpish/rows/lowering.csv", ".github/workflows/wreck.yml"]
+permissions:
+  contents: read   # AG-P1-15g: the token reads; nothing here writes back
+
 jobs:
   test:
     runs-on: ubuntu-latest

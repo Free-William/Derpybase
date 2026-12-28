@@ -109,6 +109,14 @@ def run_tool(conn, name, a):
             if bad:
                 raise Refused("row %d has unknown key(s) %s" % (i + 1, ", ".join(sorted(bad))))
             clean.append({c: (None if r.get(c) in (None, "") else str(r[c])) for c in ROW_KEYS})
+        # per-session caps (rows/limits.csv), so one sandbox can't grow without end (AG-P1-04)
+        batches = {b for (b,) in conn.execute("SELECT DISTINCT batch_id FROM intake")}
+        if a["batch"] not in batches and len(batches) >= int(LIMITS["max_batches_per_session"]):
+            raise Refused("This sandbox takes at most %s batches; start a new conversation for more"
+                          % LIMITS["max_batches_per_session"])
+        have = conn.execute("SELECT COUNT(*) FROM intake").fetchone()[0]
+        if have + len(clean) > int(LIMITS["max_rows_per_session"]):
+            raise Refused("This sandbox takes at most %s rows in all (%d staged so far)" % (LIMITS["max_rows_per_session"], have))
         db.stage(conn, a["batch"], clean)
         return {"staged": len(clean), "batch": a["batch"], "next": "Call admit to run the gate."}
     if k == "admit":
@@ -145,24 +153,28 @@ class Sandboxes:
     def __init__(self, clock=time.monotonic):
         self.clock, self.s = clock, {}
 
-    def sweep(self):
+    def sweep(self, room=0):
+        """Drop idle stores, then the least recently used until there's room for `room` more (AG-P1-04: get() asks
+        for none, so reading a session at capacity never evicts anything, least of all itself)."""
         ttl = float(LIMITS["session_minutes"]) * 60
         for sid in [k for k, v in self.s.items() if self.clock() - v[1] > ttl]:
             self.drop(sid)
-        while len(self.s) >= int(LIMITS["max_sessions"]):
+        while self.s and len(self.s) + room > int(LIMITS["max_sessions"]):
             self.drop(min(self.s, key=lambda k: self.s[k][1]))
 
     def new(self):
-        self.sweep()
+        self.sweep(room=1)
         sid = uuid.uuid4().hex
         self.s[sid] = [db.connect(":memory:"), self.clock()]
         return sid
 
     def get(self, sid):
+        v = self.s.get(sid)
+        if v and self.clock() - v[1] <= float(LIMITS["session_minutes"]) * 60:
+            v[1] = self.clock()          # refresh first, so the sweep sees it as the newest
         self.sweep()
         v = self.s.get(sid)
         if v:
-            v[1] = self.clock()
             return v[0]
 
     def drop(self, sid):
@@ -249,7 +261,12 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
         def do_POST(self):
             if not self.guard():
                 return
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if n < 0:   # rfile.read(-1) would wait for the connection to close (AG-P1-03)
+                return self.send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Bad Content-Length"}})
             if n > int(LIMITS["max_body_kb"]) * 1024:
                 return self.send(413, {"error": "Request bigger than %s KB" % LIMITS["max_body_kb"]})
             try:

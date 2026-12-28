@@ -2,7 +2,7 @@
 
 Rows are the module; this script only checks them and draws the view.
 
-    python modules/carry/carry.py check   # C1-C4
+    python modules/carry/carry.py check   # C1-C5; exits 1 on any problem whose rows/checks.csv severity is error
     python modules/carry/carry.py build   # writes views/CARRY.md
 """
 import csv
@@ -22,16 +22,51 @@ def read(path):
         return list(csv.DictReader(f))
 
 
+def key_file(tdir):
+    """What a trial is scored against: key.csv, or rubric.csv for a trial graded on a rubric (t4)."""
+    return tdir / "key.csv" if (tdir / "key.csv").exists() else tdir / "rubric.csv"
+
+
 def trial_dirs(root=TRIALS):
-    return sorted(p for p in root.iterdir() if p.is_dir() and (p / "key.csv").exists())
+    """Every trial with a key or a rubric (audit 3, Antigravity P1-15b: t4 has only a rubric and was skipped)."""
+    return sorted(p for p in root.iterdir() if p.is_dir() and key_file(p).exists())
 
 
-def score(tdir):
+def graded(tdir):
+    """Every file of landed rows in a trial: landed.csv (the first grader) and grades-*.csv (other families)."""
+    return [p for p in [tdir / "landed.csv"] + sorted(tdir.glob("grades-*.csv")) if p.exists()]
+
+
+def seals(tdir):
+    """Problems with a trial's seal files (key.sha256, forms.sha256, sealed.sha256: 'sha  name' lines). Every file a
+    seal names must exist and match (audit 3, P1-15b: only key.sha256 was read, and only its first digest)."""
+    out = []
+    for seal in sorted(tdir.glob("*.sha256")):
+        for line in seal.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            want, name = line.split(None, 1)
+            name = name.strip().lstrip("*")
+            p = tdir / name if (tdir / name).exists() else tdir / Path(name).name
+            if not p.exists():
+                out.append(("C5", tdir.name, f"{seal.name} names {name}, which is missing"))
+            elif hashlib.sha256(p.read_bytes()).hexdigest() != want:
+                out.append(("C5", tdir.name, f"{p.name} changed after {seal.name} sealed it"))
+    return out
+
+
+def exit_code(problems, rows=ROWS):
+    """1 if any problem's check has severity error in rows/checks.csv (every check today), else 0."""
+    sev = {r["id"]: r["severity"] for r in read(rows / "checks.csv")}
+    return 1 if any(sev.get(p[0], "error") == "error" for p in problems) else 0
+
+
+def score(tdir, landed=None):
     """Weighted share of the key that landed, per (form, receiver)."""
-    key = {r["item"]: float(r["weight"]) for r in read(tdir / "key.csv")}
+    key = {r["item"]: float(r["weight"]) for r in read(key_file(tdir))}
     total = sum(key.values())
     got = defaultdict(float)
-    for r in read(tdir / "landed.csv"):
+    for r in read(landed or tdir / "landed.csv"):
         got[(r["form"], r["receiver"])] += key[r["item"]] * float(r["landed"])
     words = {}
     for p in tdir.glob("form-*.md"):
@@ -55,10 +90,12 @@ def check(root=TRIALS, rows=ROWS):
             have = hashlib.sha256((tdir / "key.csv").read_bytes()).hexdigest()
             if want != have:
                 problems.append(("C1", tdir.name, "key.csv changed after sealing"))
-        items = {r["item"] for r in read(tdir / "key.csv")}
-        for r in read(tdir / "landed.csv"):
-            if r["landed"] not in ALLOWED or r["item"] not in items:
-                problems.append(("C2", tdir.name, f"{r['form']}/{r['receiver']}/{r['item']}={r['landed']}"))
+        problems += [p for p in seals(tdir) if not (p[2].startswith("key.csv changed") and seal.exists())]
+        items = {r["item"] for r in read(key_file(tdir))}
+        for lf in graded(tdir):
+            for r in read(lf):
+                if r["landed"] not in ALLOWED or r["item"] not in items:
+                    problems.append(("C2", tdir.name, f"{lf.name}: {r['form']}/{r['receiver']}/{r['item']}={r['landed']}"))
         if (tdir / "gains.csv").exists():
             for r in read(tdir / "gains.csv"):
                 if not r.get("status"):
@@ -75,8 +112,16 @@ def build(root=TRIALS, rows=ROWS):
     meta = {t["trial"]: t for t in read(rows / "trials.csv")}
     for tdir in trial_dirs(root):
         t = meta.get(tdir.name, {})
-        lines += [f"## Trial {tdir.name}: {t.get('thought', '')}", "",
-                  "| Form | Receiver | Landed | Share | Words sent |", "|---|---|---|---|---|"]
+        lines += [f"## Trial {tdir.name}: {t.get('thought', '')}", ""]
+        if not (tdir / "landed.csv").exists():   # a rubric trial (t4): graded by other families only
+            lines += ["Graded on `%s` by other families; Claude has not scored it." % key_file(tdir).name, "",
+                      "| Grader | Form | Receiver | Landed | Share | Words sent |", "|---|---|---|---|---|---|"]
+            for gf in graded(tdir):
+                for s in score(tdir, gf):
+                    lines.append(f"| {gf.stem[7:]} | {s['form']} | {s['receiver']} | {s['landed']:g} of {s['of']:g} | {s['share']:.0%} | {s['words']} |")
+            lines += ["", f"Bias: {t.get('bias', '')}", ""]
+            continue
+        lines += ["| Form | Receiver | Landed | Share | Words sent |", "|---|---|---|---|---|"]
         for s in score(tdir):
             lines.append(f"| {s['form']} | {s['receiver']} | {s['landed']:g} of {s['of']:g} | {s['share']:.0%} | {s['words']} |")
         modes = tdir / "modes.csv"
@@ -114,6 +159,6 @@ if __name__ == "__main__":
         p = check()
         for x in p:
             print(*x)
-        sys.exit(1 if any(x[0] in ("C1", "C2") for x in p) else 0)
+        sys.exit(exit_code(p))   # audit 3: C3 and C4 used to exit 0 whatever they found
     build()
     print("wrote views/CARRY.md")

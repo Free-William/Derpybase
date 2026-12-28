@@ -399,7 +399,8 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     hidden ones are refused. Cells under min_cell are suppressed; if exactly one cell would be suppressed, the next
     smallest goes too, so the total can't give it away (complementary suppression). If the suppressed cells together
     still hold fewer than min_cell rows, the total is suppressed as well. A row whose measure can't be read (missing,
-    held at the gate, not a number) is counted in `unread`, and its cell's sum is None rather than a guess."""
+    held at the gate, not a number) is counted in `unread`, and its cell's sum is None rather than a guess. That
+    rule also covers a total under min_cell and a total equal to a lone suppressed cell (audit3 AG-P1-10)."""
     snap = Rights(conn, known_at=at, on=on)
     c = snap.can(p, _read_cap(snap, p), obj)
     if not c["allowed"]:
@@ -502,11 +503,12 @@ def _dax_str(s):
     return '"%s"' % str(s).replace('"', '""')
 
 
-def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
+def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     """A Power BI role per column profile (OLS can't vary per user inside one role), all sharing one dynamic RLS
     filter over the Entitlements table. Masks and aggregate-only columns have no native form: they go over as hidden
-    (stricter), and the receipt says so."""
-    snap = Rights(conn, known_at=at)
+    (stricter), and the receipt says so. `on` is the valid date (as kit() uses): the flat table has no dates, so an
+    entitlement that has ended by then must not go out (AG-P1-10)."""
+    snap = Rights(conn, known_at=at, on=on)
     table, closed = native_entitlements(snap, kind)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
     keys = sorted({t["key"] for t in table if t["key"] != "*"})
@@ -543,12 +545,12 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
     return receipt
 
 
-def write_tableau(conn, kind, key_attr, out_dir, at):
+def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     """Tableau's textbook entitlement pattern, exact: one row per (login, row key) a user may see, related to the
     data on the key, with a data source filter USERNAME() = [Login]. Exact pairs carry deny rules and the management
     tree, which a single calculated field can't. Columns other than show are listed for hiding (Tableau has no column
-    security), so the receipt names each one."""
-    snap = Rights(conn, known_at=at)
+    security), so the receipt names each one. `on` is the valid date, as for write_powerbi."""
+    snap = Rights(conn, known_at=at, on=on)
     os.makedirs(out_dir, exist_ok=True)
     pairs = []
     for p in snap.principals():
@@ -685,8 +687,8 @@ def kit(out_dir, conn=None, at="2026-12-12T06:00Z", on="2026-12-12"):
         w.writerow(["id"] + [a.split(".", 1)[1] for a in attrs])
         for ent, row in sorted(snap.data["claim"].items()):
             w.writerow([ent] + [row.get(a, "") for a in attrs])
-    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at)
-    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at)
+    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at, on=on)
+    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at, on=on)
     _model_tmdl(os.path.join(out_dir, "power-bi"), ["id"] + [a.split(".", 1)[1] for a in attrs])
     with open(os.path.join(out_dir, "expected.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

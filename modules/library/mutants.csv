@@ -1,5 +1,5 @@
 file,old,new,why
-library.py,return '' if r['url'].startswith('https://') else,return '' if True else,https gate off
+library.py,if not r['url'].startswith('https://'): return 'the url must be https',if False: return 'the url must be https',https gate off
 library.py,if use == 'refuse':,if use == 'never':,refused licences pass
 library.py,if use is None: return,if False: return,unlisted licence passes
 library.py,if x['pattern'] in text: return x['why'],if False: return x['why'],topic gate off
@@ -36,3 +36,7 @@ creators.py,"if why: return f'{c[""name""]} is not featured","if False: return f
 creators.py,"if use not in ('derive', 'derive-share'): return",if False: return,track licence unchecked
 creators.py,card['pass'] = 'welcome'; welcome.append(card),card['pass'] = 'welcome',welcome pass dropped
 creators.py,not in {d['dataset'] for d in book.lib.t['datasets']}: return,and False: return,track dataset unchecked
+library.py,"return '' if not r.get('landing') or r['landing'].startswith(('https://', 'http://')) else",return '' if True else,landing link unchecked (audit3)
+library.py,"if not re.match(r'^[a-z0-9][a-z0-9_-]*$', r.get('dataset') or ''): return",if False: return,dataset id unchecked (audit3)
+library.py,if os.path.dirname(os.path.realpath(path)) != os.path.realpath(CACHE):,if False:,cache path unchecked (audit3)
+music.py,if not p.startswith(os.path.realpath(out) + os.sep):,if False:,extract path unchecked (audit3)

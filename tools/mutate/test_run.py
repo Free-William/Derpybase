@@ -130,6 +130,11 @@ class Runner(unittest.TestCase):
         self.assertEqual(self.main(), 1)
         self.assertEqual(self.main("--only", "wrong"), 0)
 
+    def test_audit3_an_only_that_matches_nothing_is_not_a_pass(self):
+        """AG-P1-15g: `--only typo` judged zero mutants and exited 0, so a CI step could pass having run nothing."""
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        self.assertEqual(self.main("--only", "no such mutant"), 2)
+
     def test_a_failing_unmutated_suite_stops_the_run(self):
         self.put("shared/base.py", "def floor(n, d):\n    return 0\n")
         self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")

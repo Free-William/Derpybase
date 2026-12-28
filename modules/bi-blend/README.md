@@ -65,7 +65,7 @@ From the Postgres run: **24 native, 36 presentation fallback, 2 left out** in Ta
 
 ```
 python -m unittest test_blend -v      # 54 tests; the Postgres ones run when a server is reachable (DERPY_PG_URL)
-python mutate.py                      # 43 deliberate breaks, each must fail the suite
+python mutate.py [--allow-skips]      # 43 deliberate breaks (mutants.csv), each must fail the suite; shared runner, never edits the source
 python demo_warehouse.py postgres postgresql://USER@HOST:5432/DB OUT
 python blend.py publish "postgresql://USER@HOST:5432/DB?schema=heronwood" OUT/metadata.csv OUT/tableau --witness paid=dim_payer.payer_code
 python make_page.py                   # rebuilds blend.html from fresh runs

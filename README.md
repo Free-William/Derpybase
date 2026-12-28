@@ -56,7 +56,7 @@ Plain Python and its standard library, nothing to install. Two teams define "act
 
 *Same total, different customers. Cobalt's blank keeps its declared meaning instead of becoming a fake zero, both definitions stay visible side by side, and a new meaning has to take a new name.*
 
-The demo ends with a wiki page for `active_customer_support`, drawn from the stored definition: its meaning, its owner (Support) and the date it counts from (`contract_end`). The page and the count read the same row. The membership filters themselves are hand-written Python in the demo; [Derpish](pages/derpish.md) is where rules become generated code.
+The demo ends with a wiki page for `active_customer_support`, drawn from the stored definition: its meaning, its owner (Support) and the date it counts from (`contract_end`). The page and the count share one stored row, the measure's `period_anchor`: the count reads which date to test from it, so changing that row changes both (`kernel/test_audit3_two_meanings.py`). The window around that date (from 1 April to the report date, or on or after the report date) is hand-written Python in the demo, and the meaning sentence describes it in words; nothing checks that the two agree. [Derpish](pages/derpish.md) is where rules become generated code.
 
 Then try to break it on purpose:
 
@@ -64,7 +64,7 @@ Then try to break it on purpose:
 cd kernel
 python3 test_derpybase_mini.py   # 80 tests, 381 checks, a few seconds
 python3 mutations.py             # breaks the kernel 160 ways on purpose (151 in code, 9 in rows) and checks each is caught (several minutes)
-python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
+python3 durability.py            # kills writers mid-write (SIGKILL, 60 by default); the store comes back whole every time (process crashes, not power loss)
 ```
 
 A check that can't fail is decoration, so the kernel's suite is run against 160 deliberately broken versions of the code and of the rows it reads, and it catches every one.
@@ -114,7 +114,7 @@ Other AI, from other model families, and then the running product. Three familie
 
 **Billions of rows queried; billions admitted through the gate, not yet.** At scale the data sits in a columnar engine (DuckDB today), and every fast surface is generated and checked before it may answer. On one desktop, Studio's dashboards held from 3.7 million to 928 million synthetic claims, on the full NYC 311 public dataset (46 million requests) and on a synthetic 1 billion-claim Medicaid set (the claims are wide DuckDB rows; the curated tall table beside them reaches 22 to 79 million rows). Every answer matched a plain SQL query over the raw claims to the cent, and Studio's core dashboard moves stayed at 15-51 ms throughout. The live as-of slider breaks first, from 371 million claims, and Tableau's aggregated extracts beat Studio engine to engine ([the ladder, the failures and why it holds](EVIDENCE.md#scale-what-was-measured-and-why-it-holds)). What hasn't been run: the reference kernel's Python gate admitting hundreds of millions of rows (its own run is 992,506 rows in about nine seconds), many teams editing at once, and a production warehouse.
 
-**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that needs a real team on a real domain. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
+**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that needs a real team on a real domain. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 15 of 22,388 rows (about 0.07%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
 
 ## Where it came from
 

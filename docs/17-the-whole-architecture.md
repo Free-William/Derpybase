@@ -16,9 +16,9 @@ Most intake, curation and ETL diagrams are a line of boxes from left to right. D
 |---|---|---|---|
 | **Files arrive** | wide | Three insurers send 45 files, plus the member crosswalk: 46 files, 2,204 rows, each in its own format | `pipeline.json` (kernel run) |
 | **Funnel** | narrows | Every column is mapped to one of 40 dictionary keys, by name, never by position | `pipeline.json` |
-| **Burst** | wide | Each row becomes about ten tall facts (2,204 rows end as 21,712 admitted facts; 9.85 per row on average), each with its file and row | `pipeline.json` |
-| **Gate** | narrowest | 26 of 27 loads admitted. 13 values held for a person (10 by the kernel's gate, 3 by the adapter at staging). East Calder's eligibility file is refused whole, then re-sent after rule D-PIPE-01 | `pipeline.json` |
-| **Store** | narrow | One tall table: 21,897 rows (21,712 facts plus 185 dictionary rows) | `pipeline.json` |
+| **Burst** | wide | Each row becomes about ten tall facts (2,204 rows end as 21,710 admitted facts; 9.85 per row on average), each with its file and row | `pipeline.json` |
+| **Gate** | narrowest | 26 of 27 loads admitted. 18 values held for a person (15 by the kernel's gate, 3 by the adapter at staging). East Calder's eligibility file is refused whole, then re-sent after rule D-PIPE-01 | `pipeline.json` |
+| **Store** | narrow | One tall table: 21,895 rows (21,710 facts plus 185 dictionary rows) | `pipeline.json` |
 | **Fan out** | wide | Copies shaped for speed: tall rows by month (785 settled claim chains), a materialized member-month table (2,646 rows), payer × month totals (54 cells), a star, a held view (4 chains), and a wide view that isn't built | Studio's model in `studio.html` |
 | **Bloom** | widest | Two semantic layers: Finance (23 fields) and Care (10 fields), with 5 shared fields striped in both colours. A proposed output gate checks questions before people, Power BI, Tableau and AI agents get answers | Studio's model and `app.html`'s `LAYER_IDS` |
 
@@ -35,7 +35,7 @@ The picture shows the architecture as designed. The numbers come from two drafts
 - The Power BI and Tableau export files have been opened in Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3, with every value checked matching (doc 14). The AI agent in Studio is scripted.
 - Of the 38 Studio fields, 3 Care fields are not built (stays, nights, SNF days), one Finance field is exploration only and one is deprecated. The hover cards say so.
 - Joints 2 to 9 of intake as generated views are designed, not built in the kernel. `HOLD-UNPARSED-DATE` is a proposed hold code.
-- The dots show the flow, not one dot per fact. The 13 dots that drop into the held tray are the exception: one per held value.
+- The dots show the flow, not one dot per fact. The 18 dots that drop into the held tray are the exception: one per held value.
 
 Every recording carries a one-line notice saying this.
 
@@ -63,7 +63,7 @@ Per our human's independence policy, two separate sessions with no shared contex
 - Added the output gate (proposed), which doc 12 makes central and the first draft left out.
 - Fixed overclaims in the hover cards: `local.sem.layer` is a list in Studio's page, not rows yet; Studio's planner has no coverage contracts; the BI exports haven't been opened; the agent is scripted; field counts now say how many are built.
 - Relabelled the funnel as the adapter and the burst as intake's tall rows (unpivot, joint 1), which matches spec sections 1 and 7, and fixed team-word slips (surfaces are S1–S4, not S0–S4; the gate cites C3 too; spec 4.2 is not intake).
-- Separated the held view's 4 settlement holds from the gate's 13, and said that the 54 rollup cells are counted, not a written table.
+- Separated the held view's 4 settlement holds from the gate's 13 (18 since the kernel's 12-25 conflict fixes), and said that the 54 rollup cells are counted, not a written table.
 
 **Clarity:**
 - Captions cut to 12 to 16 words each, short enough to read in the time they're on screen. Codes like D-PIPE-01 and MM/DD/YYYY became "Rule added: read East Calder dates as month/day/year" in plain words.
@@ -109,12 +109,12 @@ A ledger line is copied onto cards, one fact per card, every card with the same 
 | | rows |
 |---|---|
 | Intake (tall rows, same shape) | 22,388: 21,463 facts, 740 links, 185 dictionary rows |
-| Admitted to the tall table | 21,897 |
+| Admitted to the tall table | 21,895 |
 | Refused: East Calder's first eligibility file, re-sent and then admitted | 441 |
 | Repeats of facts already known | 40 |
-| Held for a person at the gate | 10 (plus 3 held by the adapter before intake) |
-| The tall table by kind | claim versions 14,472 · claim lines 5,293 · members 1,207 · links 740 · dictionary 185 |
-| Approval | 21,893 approved · 4 proposed (one link guessed by rule R-REBILL-LINK) |
+| Held for a person at the gate | 15 (plus 3 held by the adapter before intake) |
+| The tall table by kind | claim versions 14,472 · claim lines 5,293 · members 1,205 · links 740 · dictionary 185 |
+| Approval | 21,891 approved · 4 proposed (one link guessed by rule R-REBILL-LINK) |
 | Claim versions known by 2025-01-10 / 2025-07-10 / 2025-10-10 | 463 / 745 / 804 |
 
 ## What's real and what's design

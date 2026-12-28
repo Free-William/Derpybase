@@ -197,13 +197,13 @@ async function dragTo(p, from, to){
   check('admitted values pass all checks and held values miss precisely the check named by the kernel', g.length === 0, g);
   const gs = await S('gate');
   const sexU = await p.evaluate(() => Object.entries(BOARDS.gate.spec.pieces).find(([, P]) => P.value && P.value.attr === 'sex' && P.value.held)[0]);
-  check('the gate starts with all 13 kernel and 3 intake holds', gs.held.length === 16, gs);
+  check('the gate starts with all 15 kernel and 3 intake holds', gs.held.length === 18, gs);
   await dragTo(p, `#b-gate .skit-sentence .chip[data-id="${sexU}"]`, '#b-gate .skit-rail[data-rail="store"]');
   check('a held value is refused at the store, board unchanged', JSON.stringify(await S('gate')) === JSON.stringify(gs) && await p.evaluate(() => /HOLD-UNKNOWN-CODE/.test(document.querySelector('#b-gate .snappop').innerText)));
   await p.click('#b-gate .snappop [data-fix="0"]');
   let gst = await S('gate');
   check('the decision fix snaps "Add U to the sex domain" in and lets the value through', gst.dec.includes('d_sex_u') && gst.store.includes(sexU), gst);
-  const specific = await p.evaluate(() => { const B = BOARDS.gate; const zip = Object.entries(B.spec.pieces).find(([, P]) => P.value && P.value.code === 'HOLD-CONFLICT')[0]; return B.spec.fit(zip, 'store', B.state).ok; });
+  const specific = await p.evaluate(() => { const B = BOARDS.gate; const zip = Object.entries(B.spec.pieces).find(([, P]) => P.value && P.value.attr === 'zip' && P.value.code === 'HOLD-CONFLICT')[0]; return B.spec.fit(zip, 'store', B.state).ok; });
   check('a decision releases only its own holds: with U in sex on the record, the ZIP conflict is still held', specific === false, specific);
   await p.click('#b-gate .skit-sentence [data-out="d_sex_u"]');
   gst = await S('gate');

@@ -30,6 +30,7 @@ jobs:
           node modules/tasks/test_page.js
       - name: Sweep the log and the open PRs
         env: {GH_TOKEN: '${{ github.token }}'}
+        shell: bash   # bash -eo pipefail: a failed sweep fails the step even through | tee (audit3 AG-P2-3)
         run: |
           gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" > /tmp/prs.json
           python3 modules/tasks/tasks.py sweep --prs /tmp/prs.json | tee /tmp/sweep.txt

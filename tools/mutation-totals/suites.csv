@@ -1,0 +1,35 @@
+suite,caught,of,runner,counted
+Reference kernel (v0.3.8),137,137,kernel/mutations.py,"run on master 2026-12-26 for docs/22; kernel.yml runs it"
+Tableau T1,34,34,modules/bi-blend/mutate.py,its own pull request
+Tableau T1b,36,36,modules/bi-improve/mutate.py,its own pull request
+Tableau T1c,43,43,,its own pull request (runner not located in the tree by audit3)
+Data in and out,189,192,modules/data-io/mutate.py,"run on master 2026-12-26 on a live Postgres with dlt and Singer"
+Coordination as rows,27,27,team/coordination/mutations.py,run on master 2026-12-26
+Status as an evidence ladder,16,16,team/project/mutations.py,its own pull request
+DERPYBase Studio,580,580,site/evidence.py,"Studio's evidence run across 55 suites, 2026-12-22 (PR 925)"
+"Power BI P1 and P1b, Tableau T6 and T7",102,102,modules/pbi-blend/mutate.py;modules/pbi-improve/mutate.py;modules/bi-publish/mutate.py;modules/bi-lint/mutate.py,their own pull requests
+Switchboard,98,98,modules/switchboard/mutate.py,"run on master 2026-12-14, five new breaks 2026-12-24"
+Apache Ossie import and export,35,35,modules/ossie/mutate.py,its own pull request
+Your layer,24,24,modules/bi-your-layer/mutations.js,its own pull request
+Groovy inside Tableau and Power BI,28,28,modules/bi-plugin/mutations_groovy.js,its own pull request
+Decision forks,75,75,modules/forks/mutate.py,run on master 2026-12-14
+Dataset library and art credits,37,37,modules/library/mutate.py,run on master 2026-12-14
+Rights,37,37,modules/rights/mutate.py,run on master 2026-12-24
+Tasks,26,26,modules/tasks/mutate.py,run on master 2026-12-14
+Bring your own AI,36,36,semantic-layer/ux/byom/mutations.js,run on master 2026-12-18
+Process log,53,53,modules/process-log/mutate.py,run on master 2026-12-26
+Dashboard: move tiles and reach every mark by keyboard,16,16,semantic-layer/ux/dash/mutations_arrange.js,run on master 2026-12-14
+Savant,15,15,modules/savant/mutate.py,run on master 2026-12-14
+Marks made of rows,33,33,semantic-layer/ux/viz/geometry/mutations.js,run on master 2026-12-24
+Voice,39,39,semantic-layer/ux/voice,run on master 2026-12-22
+Engine room,31,31,semantic-layer/ux/engines,run on master 2026-12-22
+Derpy Pocket,19,19,modules/pocket,run on master 2026-12-22
+Feel library,17,17,semantic-layer/ux/feel/library,run on master 2026-12-22
+Definition asks,21,21,modules/definition-asks/mutate.py,run on master 2026-12-22
+Tabletop campaigns as rows,14,14,modules/tabletop/tabletop.py mutants,run on master 2026-12-14
+Communities,76,76,modules/switchboard/communities/mutate.py,run on master 2026-12-14
+Green Derpy,26,26,modules/green/mutate.py,its own pull request
+Handover,32,32,modules/handover/mutate.py,run on master 2026-12-14
+Installer,10,10,installer,run on master 2026-12-26
+Property rows,18,18,tools/property-rows,run on master 2026-12-26
+Review pre-pass,26,27,tools/review-prepass,run on master 2026-12-26

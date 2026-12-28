@@ -10,6 +10,8 @@ its kind and why), and runs the rest from the repository root (and, if that fail
 folder, for older suites that open rows by a relative path): a file with a `__main__` block, or one that runs its
 checks at import, runs as a script; a file of bare test functions or TestCases with no runner of its own goes
 through pytest. A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.
+Checks with other names (mutation runners, `check_*.py` scripts) that no workflow names join through
+`rows/extra.csv`, one row each with a why; a row naming a file that's gone is an error.
 
 ```bash
 python tools/unrun-tests/unrun.py --list     # what would run, and why each skipped file is skipped

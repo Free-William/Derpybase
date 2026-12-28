@@ -248,6 +248,19 @@ def keep_gap_last(m):
             _put_gap(m, tok)
 
 
+def jinja_str(v):
+    """A value from the rows as a single-quoted Jinja (and Python) string literal: backslash, quote and line breaks
+    escaped, so a quote or }} in the value can't end the string or the expression (AG-P1-15d)."""
+    v = str(v).replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n").replace("\r", "\\r")
+    return "'" + v + "'"
+
+
+def singular_head(c):
+    """The config line on a singular test written from a checks.csv row; every value a quoted, escaped literal."""
+    return "{{ config(severity=%s, meta={'derpy_check': %s, 'requirement': %s}) }}\n" % (
+        jinja_str(c["severity"]), jinja_str(c["id"]), jinja_str(c["requirement"]))
+
+
 def generic_test(spec, check_id, severity):
     name, _, arg = spec.partition(":")
     name, arg = name.strip(), arg.strip()
@@ -258,7 +271,7 @@ def generic_test(spec, check_id, severity):
         return {name: {"arguments": {"values": arg.split("|")}, "config": cfg}}
     if name == "relationships":
         model, _, field = arg.partition(".")
-        return {name: {"arguments": {"to": "ref('%s')" % model, "field": field}, "config": cfg}}
+        return {name: {"arguments": {"to": "ref(%s)" % jinja_str(model), "field": field}, "config": cfg}}
     raise Refused("check %s: generic test %r isn't one this module writes" % (check_id, name))
 
 
@@ -314,8 +327,7 @@ def write(project, out, manifest):
             os.makedirs(tests_dir, exist_ok=True)
             with open(os.path.join(ROWS, "tests", c["test"] + ".sql")) as f:
                 body = f.read()
-            head = "{{ config(severity='%s', meta={'derpy_check': '%s', 'requirement': '%s'}) }}\n" % (
-                c["severity"], c["id"], c["requirement"])
+            head = singular_head(c)
             with open(os.path.join(tests_dir, c["test"] + ".sql"), "w") as f:
                 f.write(head + body)
             receipt.append(("check", c["node"], c["column"], c["id"], "singular test tests/derpy/%s.sql" % c["test"]))
@@ -476,7 +488,7 @@ def apply_proposals(project):
                 if len(keep) != len(uts):
                     model = p["node"].rsplit(".", 1)[-1]
                     keep.append({"name": "derpy_%s_policy" % p["id"].lower(), "model": model,
-                                 "given": [{"input": "ref('%s')" % k.strip(), "rows": y.load(v)}
+                                 "given": [{"input": "ref(%s)" % jinja_str(k.strip()), "rows": y.load(v)}
                                            for k, v in (part.split(":", 1) for part in p["unit_test_given"].split("; "))],
                                  "expect": {"rows": y.load(p["unit_test_expect"])}})
                     doc["unit_tests"] = keep
@@ -493,7 +505,7 @@ def append_row(project, seed, row):
 
 
 def scratch(src, tag):
-    d = src.rstrip("/") + ".scratch-" + tag
+    d = os.path.normpath(os.path.abspath(src)) + ".scratch-" + tag   # not rstrip("/"): a Windows path can end in a backslash (AG-P1-15d)
     if os.path.exists(d):
         shutil.rmtree(d)
     shutil.copytree(src, d, ignore=shutil.ignore_patterns("target", "logs", "*.duckdb"))

@@ -24,6 +24,11 @@ $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is many times fas
 
 $Repo  = "Free-William/Derpybase"
 if (-not $Ref)    { $Ref = if ($env:DERPY_REF) { $env:DERPY_REF } else { "master" } }
+# AG-P0-7a (audit3): a ref is a branch, tag or commit of $Repo, never a path or an option. codeload normalises ..
+# segments, so -Ref ../../other/repo/zip/x would download another repository. Checked before anything runs.
+if ($Ref -notmatch '^[A-Za-z0-9._/-]+$' -or $Ref -match '\.\.' -or $Ref -match '^[-./]' -or $Ref -match '//' -or $Ref.EndsWith("/")) {
+  throw "-Ref: a branch, tag or commit of $Repo (letters, digits, . _ - /; no .., no leading - . or /)"   # throw, not exit: under irm | iex, exit would close the person's window
+}
 if (-not $Source -and $env:DERPY_SOURCE) { $Source = $env:DERPY_SOURCE }
 if ($env:DERPY_YES)     { $Yes = $true }
 if ($env:DERPY_CORE)    { $Core = $true }
@@ -213,7 +218,7 @@ if ($Pkgs) {
   Arm; $scan = & $Py (Join-Path $App "installer\extras.py") --scan 2>&1
   $scanCode = $global:LASTEXITCODE
   $scan | Set-Content -LiteralPath (Join-Path $DHome "licences.txt") -Encoding ASCII
-  if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs (above)" }
+  if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" -or "$_" -like "unknown*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs, or none it states (above)" }
   Note "licence scan: $($scan | Select-Object -Last 1)"
 }
 Ok "$(if ($Extras.Count) { $Extras -join ' ' } else { 'core' }) ready"
@@ -263,7 +268,9 @@ $envKey.Close()
 Step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
 if ($Upd -or $Wake) { Note ("the five-minute check: updates {0}, waking helpers {1}" -f $(if ($Upd) { "on" } else { "off" }), $(if ($Wake) { "on" } else { "off" })) }
 else { Note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)" }
-Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup   # nothing to answer; only sign-ins are left, on Derpy Home
+# Nothing to answer; only sign-ins are left, on Derpy Home. A failure here doesn't stop the install, but is said (AG-P2-3).
+Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup
+if (-not (Ran)) { Note "the AI helpers' house rules weren't all written: derpy agents --setup tries again" }
 
 # Start menu and desktop shortcuts: double-click to open Derpy Home
 try {

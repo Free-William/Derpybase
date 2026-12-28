@@ -40,11 +40,12 @@ LM Studio needs CORS switched on in its Developer tab. A cloud provider needs on
 **What happens to your ask.**
 - **What is sent:** your words, plus the names, roles, grains and meanings of the fields in your project set (the field list's "N of M"), and the dictionary's "avoid" pairs. Keeping to the project set keeps the prompt small enough for a small local model. No data rows are sent. They go only to the address shown in the picker.
 - **What comes back** must be one plan: a title and up to six tiles, each with fields to group by, numbers to show, a chart type and a reason. The keys and limits are rows in [`contract.csv`](../semantic-layer/ux/byom/contract.csv), and the prompt is written from those rows.
-- **Eight gates** check every tile ([`gates.csv`](../semantic-layer/ux/byom/gates.csv)). They hold a field the dictionary doesn't have, a field on the wrong shelf, an unbuilt measure, a chart Studio doesn't draw, too many fields, a tile with no reason, and a number grouped by a field the dictionary says to avoid it with. A held tile is named in the build log with its gate; the tiles beside it still build.
+- **Nine gates** check every tile ([`gates.csv`](../semantic-layer/ux/byom/gates.csv)). They hold a field the dictionary doesn't have, a field on the wrong shelf, an unbuilt measure, a chart Studio doesn't draw, too many fields (or a title that promises more than the limit, like "Top 99"), a tile with no reason, a number grouped by a field the dictionary says to avoid it with, and a title that promises a setting its own settings contradict. A held tile is named in the build log with its gate; the tiles beside it still build.
 - **Studio computes every number.** The model only chooses fields and charts. The passing tiles are built in front of you through the same field list and shelves you use, exactly as the rules build them.
-- **When your AI doesn't answer** (not running, a bad key, a reply that isn't a plan), Studio tries Savant if it's running, then the built-in rules, and the log says why.
+- **Thinking off, and a cap.** A plan is one JSON object, so every call sends a cap (`max_tokens`, or `max_completion_tokens` for OpenAI) and turns thinking off where the API has a switch for it: `chat_template_kwargs` for llama.cpp and this site's model, `reasoning_effort: none` for Ollama, `enable_thinking: false` in the browser. The settings are columns in [`providers.csv`](../semantic-layer/ux/byom/providers.csv). OpenAI's o-series and GPT-5 models are sent no temperature, which they refuse. Anything inside `<think>`, closed or not, is never read as the plan.
+- **When your AI doesn't answer** (not running, a bad key, a reply that isn't a plan), Studio tries Savant if it's running, then the built-in rules, and the log says why. A reply cut off at the cap says so: "cut off after N tokens", apart from a reply that isn't a plan.
 - **Your key** stays in your browser, and only for the tab, unless you tick "remember on this computer". It's sent only to the provider you chose.
-- **Esc** stops a slow model, and nothing is built.
+- **Esc** stops a slow model, and nothing is built. A model in the tab is interrupted too, so it stops using the graphics chip.
 
 **Savant, the small fallback.** Savant is a small model made of rows, not a language model. It needs no download and no graphics card: `python modules/savant/fallback/serve.py` serves it at `http://127.0.0.1:8701/v1`. It plans simple bar and table dashboards from the field list, and it says plainly when an ask is beyond it. Its benchmark and results are in [`modules/savant/fallback`](../modules/savant/fallback/README.md).
 
@@ -59,7 +60,7 @@ Studio on your own data (`derpy studio`) keeps its own plain-words box, without 
 Measure it on your own asks. `BYOM_PROVIDER=ollama BYOM_MODEL=llama3.2 node semantic-layer/ux/byom/test_byom_live.js` serves Studio from 127.0.0.1, sends five asks to a real model, and reports how many tiles each built and which gates held the rest. A model that plans badly is a finding, not a failure.
 
 What has run so far:
-- Every provider path has been checked against stand-in servers in a real browser: 89 checks in `byom/test_byom.js`, and 25 deliberate breaks in `byom/mutations.js`, each one caught.
+- Every provider path has been checked against stand-in servers in a real browser: 134 checks in `byom/test_byom.js`, and 47 deliberate breaks in `byom/mutations.js`, each one caught.
 - **Ollama, live on BEAST** (Windows 11, RTX 5060, Ollama 0.40), five asks per model, no page errors in any run:
 
   | Model | Asks that built a tile | Tiles | What held the rest |

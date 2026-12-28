@@ -457,21 +457,40 @@ INDEXES = ("CREATE INDEX IF NOT EXISTS io_store_entity ON store(entity, attr);"
 
 
 def open_store(path):
-    """The reference kernel's schema on a file (created if new). The kernel itself is unchanged: connect() is its
-    in-memory form, and this is the same schema with two indexes the dictionary look-ups use."""
-    new = path == ":memory:" or not os.path.exists(path)
-    conn = sqlite3.connect(path, isolation_level=None)
-    conn.execute("PRAGMA case_sensitive_like=ON")      # lets LIKE 'term:%' use the index
-    if path != ":memory:":
-        conn.execute("PRAGMA journal_mode=WAL")
-    if new:
-        conn.executescript(k.SCHEMA)
-    else:
-        have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
-        if not {"store", "intake", "holds", "receipts"} <= have:
-            raise IORefused("%s exists and isn't a DERPYBase store" % path)
-    conn.executescript(INDEXES)
+    """A reference-kernel store, opened through the kernel's own connect() (audit3 AG-P0-5a): its schema version,
+    synchronous=FULL and busy timeout, so the kernel and its CLI open what data-io writes. Plus the indexes the
+    dictionary look-ups use. A store an older data-io wrote (the kernel's tables, schema version 0) is marked as the
+    kernel's oldest version first, so the kernel upgrades it in place; any other file is refused. The caller closes
+    the connection."""
+    if path != ":memory:" and os.path.exists(path) and os.path.getsize(path) > 0:
+        _mark_legacy(path)
+    try:
+        conn = k.connect(path)
+    except k.Refusal as e:
+        raise IORefused("%s exists and isn't a DERPYBase store (%s)" % (path, "; ".join(e.reasons))) from e
+    try:
+        conn.execute("PRAGMA case_sensitive_like=ON")      # lets LIKE 'term:%' use the index
+        if path != ":memory:":
+            conn.execute("PRAGMA journal_mode=WAL")
+        conn.executescript(INDEXES)
+    except BaseException:
+        conn.close()
+        raise
     return conn
+
+
+def _mark_legacy(path):
+    """open_store before audit3 ran the kernel's SCHEMA by hand and left PRAGMA user_version at 0, which connect()
+    refuses. Such a file has every kernel table; it gets user_version 1, the oldest the kernel upgrades in place."""
+    conn = sqlite3.connect(path, isolation_level=None)
+    try:
+        if conn.execute("PRAGMA user_version").fetchone()[0] != 0:
+            return
+        have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if {"store", "intake", "holds", "receipts", "decisions", "admitted_batches"} <= have:
+            conn.execute("PRAGMA user_version = 1")
+    finally:
+        conn.close()
 
 
 def entity_kinds(conn):

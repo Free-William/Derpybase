@@ -32,7 +32,7 @@ class ArchitectureBridge(unittest.TestCase):
     def test_input_side_matches_the_kernel_run(self):
         d, p = self.d, self.p
         self.assertEqual(d["store_rows"], p["generated"]["store_rows"])
-        self.assertEqual(d["store_rows"], sum(x["admitted"] for x in p["log"]))
+        self.assertEqual(d["store_rows"], sum(x["admitted"] + x.get("trimmed", 0) for x in p["log"]))
         self.assertEqual(d["fact_rows"] + d["dictionary_rows"], d["store_rows"])
         self.assertEqual(d["attempts"], len(p["log"]))
         self.assertEqual(d["attempts"] - d["admitted_attempts"], 1, "stage A has exactly one refused unit")

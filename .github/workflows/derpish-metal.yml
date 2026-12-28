@@ -64,6 +64,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q clang
           pip install numpy==2.*
       - name: Native check and timing
+        shell: bash   # pipefail, so | tee can't hide a failed check (audit3 AG-P2-3)
         run: python modules/derpish/findings/metal/native.py "GitHub ${{ matrix.os }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

@@ -3,6 +3,11 @@
 """D1, durability: does a store file keep every committed unit, and nothing of an interrupted one, when the process
 is killed from outside at a random moment? And do several processes writing one file stay correct?
 
+Scope (audit3 CW-P2-9): this is process-crash durability. SIGKILL stops the writer, but the operating system and
+its page cache carry on, so a write the kernel had handed to the OS still reaches the disk. A power cut or kernel
+crash (losing the page cache, a disk that ignores fsync) isn't simulated; the store sets synchronous=FULL for that
+case, but nothing here witnesses it.
+
 Run `python3 durability.py` (or `python3 durability.py --trials 300 --writers 6 --batches 40 --receipt d1.json`).
 It exits non-zero if any invariant fails. Two experiments, kept apart on purpose (Codex 1017: keep simulated crash
 recovery and actual interruption evidence separate):

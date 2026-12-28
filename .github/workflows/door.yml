@@ -5,6 +5,9 @@ on:
     paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
   pull_request:
     paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
+permissions:
+  contents: read   # AG-P1-15g: the token reads; nothing here writes back
+
 jobs:
   challenge:
     strategy:
@@ -19,5 +22,7 @@ jobs:
           python-version: "3.12"
       - name: challenge + deliberate breaks
         run: python modules/door/test_door.py
+      - name: audit3 regressions (empty key, undo through a link, bad requests, page escaping)
+        run: python -m unittest modules/door/test_audit3_door.py
       - name: the page builds from the rows
         run: python modules/door/door.py page --out "${{ runner.temp }}/door.html"

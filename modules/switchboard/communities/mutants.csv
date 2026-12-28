@@ -79,3 +79,8 @@ interpret.py,"if home != interpreter(d) and h[""state""] == ""native-seen"":","i
 interpret.py,"return one(d, ""footer"").format","return """" or one(d, ""label"").format","return one(d, ""footer"").format"
 voices.py,"if not ladder and I.interpreter(d) in sp and I.allowed(d, j[""duty""]):",if False:,"if not ladder and I.interpreter(d) in sp and I.allowed(d, j[""duty""]):"
 voices.py,"{re.escape(h[""home_name""]) for h in d.get(""homes"", [])}",set(),"{re.escape(h[""home_name""]) for h in d.get(""homes"", [])}"
+voices.py,"if got.get(""done_reason"") == ""length"":",if False:,audit3 CW-P2-6: a reply cut off at num_predict is posted
+voices.py,"if sum(len(m.get(""content"") or """") for m in msgs) / 4 > ctx - cap:",if False:,audit3 CW-P2-6: a prompt too long for num_ctx is sent and cut from the front
+voices.py,"if _tag(m[""name""]) != _tag(model):","if m[""name""] != model:",audit3 AG-P2-1: an untagged model is unloaded before it answers
+voices.py,"text = re.split(r""(?i)<think>"", re.split(r""(?i)</think>"", text)[-1])[0].strip()",text = text.strip(),audit3 CW-P2-6: unclosed thinking reaches the link
+voices.py,"        body[""think""] = think",        pass,audit3 AG-P2-1: the rung's thinking setting is never sent

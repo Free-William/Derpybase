@@ -15,6 +15,7 @@ kernel.to.osi,code,String
 kernel.to.osi,integer,Integer
 kernel.to.osi,decimal,Decimal
 kernel.to.osi,date,Date
+kernel.to.osi,name,String
 osi.to.kernel,String,text
 osi.to.kernel,Integer,integer
 osi.to.kernel,Decimal,decimal
@@ -37,6 +38,7 @@ kernel.to.interchange,decimal,decimal
 kernel.to.interchange,date,date
 kernel.to.interchange,code,string
 kernel.to.interchange,text,string
+kernel.to.interchange,name,string
 interchange.to.csvw,int64,integer
 interchange.to.csvw,decimal,decimal
 interchange.to.csvw,date,date

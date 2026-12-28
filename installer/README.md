@@ -68,7 +68,7 @@ Without either, DERPYBase runs on the Python standard library alone: every page,
 
 ## What gets downloaded, and why each licence is fine
 
-The installer follows the rule data in and out set ([doc 20](../docs/20-data-in-and-out.md)): a tool's licence decides how close it gets. Every package is a row in [`packages.csv`](packages.csv), and [`extras.py`](extras.py) checks each one with the same `io_core.license_ok()` that guards [`connectors.csv`](../modules/data-io/connectors.csv). Where a package has a row there, both files must agree on its licence. GPL and ELv2 tools (Sling, Airbyte's connectors) can't pass, so they're never installed. After installing, `extras.py --scan` reads the licence of every distribution in the environment, transitive ones included, and fails on GPL, AGPL, ELv2, SSPL or BUSL; the installer workflow runs it on all three systems.
+The installer follows the rule data in and out set ([doc 20](../docs/20-data-in-and-out.md)): a tool's licence decides how close it gets. Every package is a row in [`packages.csv`](packages.csv), and [`extras.py`](extras.py) checks each one with the same `io_core.license_ok()` that guards [`connectors.csv`](../modules/data-io/connectors.csv). Where a package has a row there, both files must agree on its licence. GPL and ELv2 tools (Sling, Airbyte's connectors) can't pass, so they're never installed. After installing, `extras.py --scan` reads the licence of every distribution in the environment, transitive ones included, and fails on GPL, AGPL, ELv2, SSPL, BUSL or a proprietary licence, and on a package with no licence metadata unless `packages.csv` declares it after a hand check; the installer workflow runs it on all three systems.
 
 | Download | Licence | From | Why |
 |---|---|---|---|

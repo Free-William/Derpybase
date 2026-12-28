@@ -6,7 +6,7 @@ M2,door.py,"        if g[""agent""] != agent:",        if False:,agent binding d
 M3,door.py,"        if self.clock() >= parse(g[""expires""]):",        if False:,expiry ignored,
 M4,door.py,"        if plan_hash(plan) != g[""plan""]:",        if False:,plan binding dropped,
 M5,door.py,"            code = self.check(g, agent, plan)          # again, at the moment of the step","            code = """"",no re-check per step (revoke mid-run ignored),
-M6,door.py,"        if not hmac.compare_digest(self._sign(body), str(g.get(""sig"", """"))):",        if False:,signature not checked,
+M6,door.py,"        if not hmac.compare_digest(mine, str(g.get(""sig"", """"))):",        if False:,signature not checked,
 M7,door.py,            if not code and dst.exists():,            if False:,taken name only caught by the move itself (an acting state shows for a refused step),
 M8,door.py,            if cur.is_symlink():,            if False:,links followed,symlinks
 M9,door.py,        if not self.enabled():,        if False:,enabled switch ignored,

@@ -904,8 +904,10 @@ class BringIn(Base):
         src = self.csv_source()
         mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
         sl.install(ioc.open_store(self.store_path), "2026-12-01T00:00:00Z")
+        bring_in.promote(mpath, "fills.fill_date", self.store_path, learned_at="2026-12-01T12:00:00Z")
+        # a measure needs its period anchor named (audit3 AG-P0-5c: never guessed); test_audit3_data_io asks plan()
         got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z",
-                               field="measure", aggregation="sum")
+                               field="measure", aggregation="sum", period_anchor="fill_date")
         self.assertEqual(got[-1]["field"], "days_supply")
         self.assertEqual(got[-1]["held"], 0)
         f = sl.field(ioc.open_store(self.store_path), "days_supply")
@@ -2927,6 +2929,33 @@ class Exactness(Base):
         send_out._write_csv_row(buf, ["a\rb"])
         send_out._write_csv_row(buf, ["", ""])
         self.assertEqual(buf.getvalue(), '""\n\\N\n"a\rb"\n,\n')
+
+    def test_audit3_csv_text_that_starts_a_formula_is_guarded_and_reads_back_exact(self):
+        """AG-P2-3: a text cell starting with = + - @ (or tab, CR, or the guard itself) opens in a spreadsheet as a
+        formula. Plain CSV text cells like that get a leading ' (the starts are rows: csv_formula_guard.csv); the CSVW
+        sidecar marks the column, so readers.read_csv takes the ' off again and the round trip stays exact. Numbers
+        and dates are never touched."""
+        texts = ["=HYPERLINK(\"https://evil.example\",\"x\")", "+1 555 0100", "-x", "@SUM(A1)", "\tlead", "'=already",
+                 "'plain quote", "plain", "", None, "a=b", "-5", "-2+3"]
+        t = send_out.Table("t", [("id", "int64"), ("note", "string"), ("amt", "decimal"), ("d", "date")],
+                           [{"id": i, "note": v, "amt": decimal.Decimal("-5.5"), "d": dt.date(2026, 12, 26)}
+                            for i, v in enumerate(texts)])
+        p = send_out.write_csv([t], os.path.join(self.tmp, "guard"))[0]
+        with open(p, newline="", encoding="utf-8") as f:
+            raw = list(csv.DictReader(f))
+        for r, v in zip(raw, texts):
+            self.assertFalse(r["note"][:1] in ("=", "+", "-", "@", "\t", "\r") and r["note"] != "-5", r["note"])
+            if v and v[0] in "=+-@\t'" and v != "-5":
+                self.assertEqual(r["note"], "'" + v)
+            self.assertEqual(r["amt"], "-5.5")                 # a number is never guarded
+        self.assertEqual(raw[7]["note"], "plain")
+        self.assertEqual(raw[10]["note"], "a=b")
+        self.assertEqual(raw[11]["note"], "-5")                # a signed number opens as that number: left alone
+        back = readers.read_csv(p)
+        self.assertEqual([r["note"] for r in back.rows], [v if v is not None else "" for v in texts])
+        _u, streams, holds = readers.open_typed(p)
+        self.assertEqual(holds, [])
+        self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, streams[0].rows)))
 
     def test_csv_strict_reader_refuses_malformed_quotes_with_file_and_line(self):
         """Strict CSV parsing retains valid quoted edge cases across LF/CR/CRLF and refuses unclosed

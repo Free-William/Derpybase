@@ -42,6 +42,47 @@ class CarryTests(unittest.TestCase):
         p.write_text(p.read_text().replace("2026-12-15T22:42:23Z", "2026-12-15T23:59:00Z"))
         self.assertIn("C1", [x[0] for x in carry.check(d / "trials", d / "rows")])
 
+    # audit 3 (2026-12-26, Antigravity P1-15b): seals on the forms are checked, t4 (a rubric, no key.csv) is checked,
+    # and the command exits non-zero on any problem
+    def test_tampered_sealed_form_is_caught(self):
+        d = self._copy()
+        f = d / "trials" / "t5" / "form-answer.md"
+        f.write_text(f.read_text() + " edited")
+        self.assertIn(("C5", "t5"), [(p[0], p[1]) for p in carry.check(d / "trials", d / "rows")])
+
+    def test_tampered_form_under_forms_sha256_is_caught(self):
+        d = self._copy()
+        f = d / "trials" / "t1" / "form-spec.md"
+        f.write_text(f.read_text() + " edited")
+        self.assertIn(("C5", "t1"), [(p[0], p[1]) for p in carry.check(d / "trials", d / "rows")])
+
+    def test_missing_sealed_file_is_caught(self):
+        d = self._copy()
+        (d / "trials" / "t6" / "form-tree.md").unlink()
+        self.assertIn(("C5", "t6"), [(p[0], p[1]) for p in carry.check(d / "trials", d / "rows")])
+
+    def test_t4_is_checked(self):
+        self.assertIn("t4", [t.name for t in carry.trial_dirs()])
+        d = self._copy()
+        g = d / "trials" / "t4" / "grades-codex-beast.csv"
+        g.write_text(g.read_text() + 'packet,sonnet,B9,1,"no such rubric item"\n')
+        self.assertIn(("C2", "t4"), [(p[0], p[1]) for p in carry.check(d / "trials", d / "rows")])
+
+    def test_every_problem_fails_the_command(self):
+        d = self._copy()
+        p = d / "trials" / "t1" / "gains.csv"
+        rows = carry.read(p)
+        rows[0]["status"] = ""
+        import csv
+        with open(p, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        probs = carry.check(d / "trials", d / "rows")
+        self.assertIn("C4", [x[0] for x in probs])
+        self.assertEqual(carry.exit_code(probs, d / "rows"), 1)
+        self.assertEqual(carry.exit_code([], d / "rows"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

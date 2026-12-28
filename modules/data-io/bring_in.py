@@ -284,6 +284,13 @@ def approve_codes(path, target, rows, **changes):
 
 
 def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
+    out = _approved_rows(path, target, by, status, learned_at, **changes)
+    ioc.append_mapping(path, out)
+    return out
+
+
+def _approved_rows(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
+    """The rows approve() would append, checked, without writing them (promote checks before it writes)."""
     latest = ioc.read_mapping(path)
     if target == "declared":
         hits = [r for r in latest.values() if r["origin"] == "declared"]
@@ -339,7 +346,6 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
         if bad:
             raise ioc.IORefused("%s.%s can't be approved: %s" % (r["stream"], r["column"], "; ".join(bad)))
         out.append(n)
-    ioc.append_mapping(path, out)
     return out
 
 
@@ -619,6 +625,13 @@ def load(source, mapping_path, store_path, learned_at=ioc.NOW, out_dir=None):
     used, streams = readers.open_source(source)
     mapping = ioc.read_mapping(mapping_path)
     conn = ioc.open_store(store_path)
+    try:   # closed on every path (audit3 AG-P0-5a)
+        return _load(conn, used, streams, mapping, mapping_path, source, learned_at, out_dir)
+    finally:
+        conn.close()
+
+
+def _load(conn, used, streams, mapping, mapping_path, source, learned_at, out_dir):
     # Validate and prepare every stream before writing any stream, so a later stream's pre-flight
     # refusal never leaves earlier streams half-committed in the store.
     prepared, pending_terms = [], {}
@@ -758,10 +771,16 @@ def view(mapping_path, stream, which="approved"):
 FIELD_ROLES = ("dimension", "attribute", "measure")
 
 
-def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW, field=None, aggregation=None, **changes):
+def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW, field=None, aggregation=None,
+            sensitivity=None, period_anchor=None, **changes):
     """"I need that": approve one left-out column and admit it from every recorded delivery of its stream, alone (the
     key and valid-time columns come along to place it; nothing already admitted is restated). With field=ROLE, the
-    column also gets its field: row, so the semantic layer can answer with it. One call, one person's approval."""
+    column also gets its field: row, so the semantic layer can answer with it: role, entity kind, source, label,
+    sensitivity (default internal; who may read it, deny by default) and, for a measure, its aggregation, additivity,
+    grain (one value per entity of its kind) and period anchor (the date attribute that places it in time: the
+    stream's approved valid_from column, or period_anchor= naming a stored date attribute of the kind; never guessed).
+    One call, one person's approval. Every check runs before mapping.csv changes (audit3 AG-P0-5c): the
+    approval row is appended only once the column's rows are in the store."""
     stream, _, column = target.partition(".")
     if not column:
         raise ioc.IORefused("promote takes STREAM.COLUMN, not %r" % target)
@@ -769,40 +788,77 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
         raise ioc.IORefused("field role %r is not one of %s" % (field, ", ".join(FIELD_ROLES)))
     if field == "measure" and aggregation not in ("sum", "count_distinct"):
         raise ioc.IORefused("a measure needs --aggregation sum or count_distinct")
+    sensitivity = sensitivity or "internal"
+    if field and sensitivity not in SENSITIVITIES:
+        raise ioc.IORefused("sensitivity %r is not one of %s" % (sensitivity, ", ".join(SENSITIVITIES)))
     ds = [d for d in read_deliveries(mapping_path) if d["stream"] == stream]
     if not ds:
         raise ioc.IORefused("%s: no recorded delivery to promote from; load it once first" % stream)
     opened = [_open_recorded(d) for d in ds]          # every delivery checked before anything is approved or admitted
     if (stream, column) not in ioc.read_mapping(mapping_path):
         raise ioc.IORefused("%s isn't in mapping.csv" % target)
-    approve(mapping_path, target, by=by, learned_at=learned_at, **changes)
-    mapping = ioc.read_mapping(mapping_path)
-    mine = mapping[(stream, column)]
+    mine = _approved_rows(mapping_path, target, by=by, learned_at=learned_at, **changes)[0]
     if mine["role"] != "value":
-        raise ioc.IORefused("%s is approved as %s, not a value column, so there's nothing to promote" % (target, mine["role"]))
+        raise ioc.IORefused("%s would be approved as %s, not a value column, so there's nothing to promote; mapping.csv"
+                            " is unchanged" % (target, mine["role"]))
+    mapping = dict(ioc.read_mapping(mapping_path))
+    mapping[(stream, column)] = mine
     only = {}
     for key, r in mapping.items():
         if key[0] == stream and r["role"] == "value" and key[1] != column:
             r = dict(r, role="skip")
         only[key] = r
+    kind = _stream_kind(mapping, stream)
     conn = ioc.open_store(store_path)
-    out = []
+    try:
+        anchor = None
+        if field == "measure":
+            vf = sorted(r["attr"] for (st, _c), r in mapping.items() if st == stream and r.get("status") == "approved"
+                        and r.get("role") == "valid_from" and r.get("attr"))
+            anchor = period_anchor or (vf[0] if vf else None)
+            if not anchor:
+                raise ioc.IORefused("measure %s needs a period anchor: --period-anchor ATTR, a date attribute of %s already"
+                                    " in the store (the stream has no approved valid_from column); mapping.csv is unchanged"
+                                    % (target, kind))
+            typ = (ioc.dictionary(conn).get(anchor) or {}).get("type")
+            have = conn.execute("SELECT 1 FROM current WHERE entity LIKE ? AND attr = ? LIMIT 1", (kind + ":%", anchor)).fetchone()
+            if anchor != (vf[0] if vf else None) and (typ != "date" or not have):
+                raise ioc.IORefused("period anchor %r isn't a stored date attribute of %s; mapping.csv is unchanged"
+                                    % (anchor, kind))
+        return _promote(conn, mapping_path, mine, opened, ds, only, field, aggregation, sensitivity, learned_at, by, anchor)
+    finally:
+        conn.close()
+
+
+SENSITIVITIES = ("public", "internal", "restricted")   # semantic_layer.AUDIENCE; checked again by the gate's code domain
+
+
+def _promote(conn, mapping_path, mine, opened, ds, only, field, aggregation, sensitivity, learned_at, by, anchor=None):
+    out, recorded = [], []
+
+    def record():   # the approval goes in once rows that depend on it are in the store
+        if not recorded:
+            ioc.append_mapping(mapping_path, [mine])
+            recorded.append(mine)
+
     for idx, ((used, s), d) in enumerate(zip(opened, ds)):
         try:
             rec = load_stream(conn, s, only, used[0] if len(used) == 1 else _connector_for(s, used), learned_at)
         except (ioc.IORefused, k.Refusal) as exc:
             committed = [r for r in out if r.get("batch")]
             if committed:
+                record()
                 done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"]) for r in committed)
                 remaining = ", ".join(dd["learned_at"] for dd in ds[idx + 1:]) or "none"
                 _raise_with_summary(exc, "partial promote: delivery %s failed; already committed: %s; not started: %s"
                                     % (d["learned_at"], done, remaining))
             raise
-        rec["promoted"], rec["from_delivery"] = column, d["learned_at"]
+        rec["promoted"], rec["from_delivery"] = mine["column"], d["learned_at"]
         out.append(rec)
+    record()
     if field:
         try:
-            out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by))
+            out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by, sensitivity, anchor))
         except (ioc.IORefused, k.Refusal) as exc:
             done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"])
                              for r in out if r.get("batch"))
@@ -818,18 +874,34 @@ def read_levels(path=None):
         return sorted(csv.DictReader(f), key=lambda r: int(r["order"]))
 
 
-def column_levels(mapping_path, store_path=None):
+LEVELS_KNOWN = ("virtual", "loaded", "field")   # what column_levels can tell from the data; levels.csv names and orders them
+
+
+def column_levels(mapping_path, store_path=None, levels_path=None):
     """Each recorded column's current level, read from the data: virtual (in a recorded delivery), loaded (approved and
-    in the store; an approved key or valid-time column places the rows, so it counts as loaded), field (with a field:
-    row). [(stream, column, level)], in delivery order."""
+    in the store under its stream's entity kind; an approved key or valid-time column places the rows, so it counts
+    as loaded), field (with a field: row for that kind and attribute). [(stream, column, level)], in delivery order.
+    The level names come from levels.csv, which must hold every level this can tell (audit3 AG-P1-07c)."""
+    rows = {r["level"]: r for r in read_levels(levels_path)}
+    missing = [lv for lv in LEVELS_KNOWN if lv not in rows]
+    if missing:
+        raise ioc.IORefused("levels.csv has no row for %s: column_levels can't name a column's level"
+                            % ", ".join(missing))
     mapping = ioc.read_mapping(mapping_path)
-    conn = ioc.open_store(store_path) if store_path else None
-    attrs = {r[0] for r in conn.execute("SELECT DISTINCT attr FROM store")} if conn else set()
-    fields = set()
-    if conn and conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
-        fields = {r[0] for r in conn.execute("SELECT value FROM current WHERE attr = 'local.sem.source_attr'")}
+    stored, fields = set(), set()
+    if store_path:
+        conn = ioc.open_store(store_path)
+        try:   # data rows only: term:* and edge:* attributes (type, meaning, from, to) are not columns
+            stored = {(e.split(":", 1)[0], a) for e, a in conn.execute(
+                "SELECT DISTINCT entity, attr FROM current WHERE entity NOT GLOB 'term:*' AND entity NOT GLOB 'edge:*'"
+                " AND entity NOT GLOB 'field:*'")}
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
+                fields = {(kd, sa) for kd, sa in conn.execute("SELECT entity_kind, source_attr FROM sem_fields")}
+        finally:
+            conn.close()
     out, seen = [], set()
     for d in read_deliveries(mapping_path):
+        kind = _stream_kind(mapping, d["stream"])
         for c in d["columns"].split("|"):
             if (d["stream"], c) in seen:
                 continue
@@ -837,27 +909,41 @@ def column_levels(mapping_path, store_path=None):
             r = mapping.get((d["stream"], c)) or {}
             approved = r.get("status") == "approved" and r.get("role") == "value"
             lvl = "loaded" if r.get("status") == "approved" and r.get("role") in ("key", "entity_id", "valid_from", "valid_to") else "virtual"
-            if approved and r["attr"] in attrs:
-                lvl = "field" if r["attr"] in fields else "loaded"
-            out.append((d["stream"], c, lvl))
+            if approved and (kind, r["attr"]) in stored:
+                lvl = "field" if (kind, r["attr"]) in fields else "loaded"
+            out.append((d["stream"], c, rows[lvl]["level"]))
     return out
 
 
-def _field_row(conn, kind, mine, role, aggregation, learned_at, by):
-    """Give a promoted column its field: row (role, entity_kind, source_attr, label[, aggregation]) through the gate."""
+def _stream_kind(mapping, stream):
+    """The entity kind a stream's rows are stored under, as _prepare_stream picks it: its approved key's attr, else
+    the stream's name."""
+    keys = sorted(r["attr"] for (s, _c), r in mapping.items() if s == stream and r.get("status") == "approved"
+                  and r.get("role") in ("key", "entity_id") and r.get("attr"))
+    return keys[0] if keys else ioc.snake(stream)
+
+
+def _field_row(conn, kind, mine, role, aggregation, learned_at, by, sensitivity="internal", anchor=None):
+    """Give a promoted column its field: row through the gate: role, entity_kind, source_attr, label and sensitivity
+    (plan() refuses a field with none, deny by default), and for a measure its aggregation and additivity (a sum adds
+    across dimensions; a distinct count doesn't)."""
     if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
         return {"field": None, "note": "no semantic layer in this store yet; the column is loaded, its field row waits"}
     name = mine["attr"]
     ent, p = "field:" + name, "local.sem."
-    rows = [(p + "role", role), (p + "entity_kind", kind), (p + "source_attr", name), (p + "label", mine["column"])]
+    rows = [(p + "role", role), (p + "entity_kind", kind), (p + "source_attr", name), (p + "label", mine["column"]),
+            (p + "sensitivity", sensitivity)]
     if role == "measure":
-        rows.append((p + "aggregation", aggregation))
-    batch = "field:%s:%s" % (name, hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:12])
+        rows += [(p + "aggregation", aggregation),
+                 (p + "additivity", "additive" if aggregation == "sum" else "non_additive")]
+    term = [("term:" + name, "grain", kind), ("term:" + name, "period_anchor", anchor)] if role == "measure" else []
+    batch = "field:%s:%s" % (name, hashlib.sha256(json.dumps(rows + term).encode()).hexdigest()[:12])
     if not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone():
         conn.execute("BEGIN")
         try:
-            k.stage(conn, batch, [{"source_row": "%s-%d" % (batch, i), "entity": ent, "attr": at, "value": v,
-                                   "source": "promote by %s" % by, "origin": "supplied"} for i, (at, v) in enumerate(rows)])
+            k.stage(conn, batch, [{"source_row": "%s-%d" % (batch, i), "entity": e, "attr": at, "value": v,
+                                   "source": "promote by %s" % by, "origin": "supplied"}
+                                  for i, (e, at, v) in enumerate([(ent, at, v) for at, v in rows] + term)])
             conn.execute("COMMIT")
         except Exception:
             conn.execute("ROLLBACK")
@@ -911,6 +997,7 @@ def main(argv=None):
     pr.add_argument("--learned-at", default=ioc.NOW)
     pr.add_argument("--field", choices=FIELD_ROLES)
     pr.add_argument("--aggregation", choices=("sum", "count_distinct"))
+    pr.add_argument("--sensitivity", choices=SENSITIVITIES, help="who may read the field (default internal)")
     for opt in ("attr", "meaning", "type", "allowed", "blank-meaning"):
         pr.add_argument("--" + opt)
     lv = sub.add_parser("levels")
@@ -929,7 +1016,11 @@ def main(argv=None):
             store = ioc.open_store(args.store) if args.store else None
             path = os.path.join(args.out, "mapping.csv")
             previous = ioc.read_mapping(path)
-            rows = plan(streams, store, previous=previous)
+            try:
+                rows = plan(streams, store, previous=previous)
+            finally:
+                if store is not None:
+                    store.close()
             ioc.append_mapping(path, [r for r in rows if previous.get((r["stream"], r["column"])) != r])
             with open(os.path.join(args.out, "review.md"), "w", encoding="utf-8") as f:
                 f.write(review_md(streams, rows, args.source))
@@ -952,7 +1043,7 @@ def main(argv=None):
             ch = {"attr": args.attr, "meaning": args.meaning, "type": args.type, "allowed": args.allowed,
                   "blank_meaning": args.blank_meaning}
             for r in promote(args.mapping, args.target, args.store, by=args.by, learned_at=args.learned_at,
-                             field=args.field, aggregation=args.aggregation, **ch):
+                             field=args.field, aggregation=args.aggregation, sensitivity=args.sensitivity, **ch):
                 if "stream" in r:
                     print("%-24s %6d admitted  %4d held  from the delivery of %s" % (r["stream"], r["admitted"], r["held"], r["from_delivery"]))
                 else:

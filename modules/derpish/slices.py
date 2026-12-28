@@ -8,7 +8,7 @@ because it comes from the round trip: the sentence parses back into the row, so 
 the same way (did it write a sentence that reads back as the right row?).
 
   core.jsonl            every core word: its sentence pattern, its worked example
-  <scope>.jsonl         for each program that runs at the scope: sentence -> step row (read) and row -> sentence
+  <scope>.jsonl         for each scope with a program or scenario (others get no file), for each program that runs at the scope: sentence -> step row (read) and row -> sentence
                         (write); for each scenario at the scope: situation -> best plan in words
   slices.csv            one row per slice: scope, pairs, own (pairs that read differently than one scope up), terms
 
@@ -32,7 +32,8 @@ OUT = os.path.join(HERE, "views", "slices")
 
 
 def leaf_scopes(T):
-    """Every scope that some program or scenario runs at: each is one slice."""
+    """Every scope, in order. build() writes a slice only for a scope that some program or scenario runs at (one
+    with pairs): a scope that is only a parent, or only holds terms, gets no file (audit3 AG-P1-15a)."""
     return sorted(T.scopes)
 
 
@@ -92,6 +93,8 @@ def build(T=None, out=OUT):
     summary = []
     for scope in leaf_scopes(T):
         pairs = scope_pairs(T, scope)
+        if not pairs:
+            continue
         name = scope.replace("/", "--").replace(" ", "-") + ".jsonl"
         with open(os.path.join(out, name), "w", encoding="utf-8") as f:
             for p in pairs:

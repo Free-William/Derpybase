@@ -60,27 +60,29 @@ Codex took all 16 packets in fresh contexts, Pip ones included ([`runs/D1/replie
 
 Means over the 10 keyed tasks per setup (T11 and T12 wait for the judge). Factor table for every agent so far: [`runs/D1/table-all.md`](runs/D1/table-all.md).
 
-| agent | setups | answered | all | no Derpish | plain | High | Pip |
-|---|---|---|---|---|---|---|---|
-| chatgpt (GPT-6.3 Astra Pro, desktop app) | 16 | 192 of 192 | 0.99 | 0.99 | 0.98 | 0.99 | 1.00 |
-| qwen3.5:4b (thinking off) | 16 | 192 of 192 | 0.50 | 0.48 | 0.52 | 0.49 | 0.52 |
-| hermes3:8b | 16 | 187 of 192 | 0.41 | 0.44 | 0.46 | 0.46 | 0.27 |
-| gemma4:e2b (thinking off) | 16 | 192 of 192 | 0.39 | 0.40 | 0.43 | 0.35 | 0.38 |
-| command-r7b | 16 | 192 of 192 | 0.39 | 0.40 | 0.35 | 0.43 | 0.37 |
-| phi4-mini | 16 | 186 of 192 | 0.33 | 0.42 | 0.36 | 0.30 | 0.24 |
-| llama3.2:3b | 16 | 153 of 192 | 0.26 | 0.29 | 0.25 | 0.32 | 0.18 |
-| gpt-oss:20b (low thinking) | 16 | 181 of 192 | 0.57 | 0.68 | 0.62 | 0.54 | 0.45 |
-| qwen3.5:9b (thinking off) | 16 | 192 of 192 | 0.56 | 0.63 | 0.56 | 0.53 | 0.52 |
-| gemma3:4b | 16 | 187 of 192 | 0.42 | 0.44 | 0.49 | 0.39 | 0.34 |
-| granite3.3:8b | 16 | 190 of 192 | 0.36 | 0.39 | 0.36 | 0.39 | 0.30 |
+Two denominators, kept apart (re-scored 2026-12-26, audit 3). **All attempts**: every keyed answer counts, and an answer that was cut at the token limit or was not valid JSON gets 0, whatever its text would have scored. **Completed only**: just the answers that finished and parsed; `complete` says how many of the 160 keyed answers that is. Until this audit a cut answer could still collect full credit, so the all-attempt numbers below are lower than the ones first published here. Each row in `runs/D1/scores.csv` now carries its `status` (complete, cut, not json, no answer).
+
+| agent | setups | answered | all attempts: all | no Derpish | plain | High | Pip | complete | completed only: all | no Derpish | plain | High | Pip |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| chatgpt (GPT-6.3 Astra Pro, desktop app) | 16 | 192 of 192 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 | 160 of 160 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 |
+| qwen3.5:4b (thinking off) | 16 | 192 of 192 | 0.49 | 0.44 | 0.52 | 0.49 | 0.52 | 143 of 160 | 0.55 | 0.54 | 0.58 | 0.58 | 0.52 |
+| hermes3:8b | 16 | 187 of 192 | 0.32 | 0.39 | 0.33 | 0.31 | 0.26 | 125 of 160 | 0.41 | 0.48 | 0.46 | 0.42 | 0.31 |
+| gemma4:e2b (thinking off) | 16 | 192 of 192 | 0.36 | 0.40 | 0.39 | 0.29 | 0.37 | 116 of 160 | 0.50 | 0.45 | 0.57 | 0.45 | 0.54 |
+| command-r7b | 16 | 192 of 192 | 0.37 | 0.36 | 0.35 | 0.43 | 0.35 | 146 of 160 | 0.41 | 0.42 | 0.36 | 0.46 | 0.38 |
+| phi4-mini | 16 | 186 of 192 | 0.31 | 0.42 | 0.35 | 0.27 | 0.19 | 117 of 160 | 0.42 | 0.44 | 0.48 | 0.43 | 0.31 |
+| llama3.2:3b | 16 | 153 of 192 | 0.18 | 0.29 | 0.18 | 0.19 | 0.07 | 87 of 160 | 0.34 | 0.35 | 0.36 | 0.37 | 0.21 |
+| gpt-oss:20b (low thinking) | 16 | 181 of 192 | 0.49 | 0.60 | 0.52 | 0.44 | 0.42 | 131 of 160 | 0.60 | 0.66 | 0.63 | 0.51 | 0.61 |
+| qwen3.5:9b (thinking off) | 16 | 192 of 192 | 0.54 | 0.57 | 0.55 | 0.53 | 0.52 | 140 of 160 | 0.62 | 0.71 | 0.58 | 0.60 | 0.59 |
+| gemma3:4b | 16 | 187 of 192 | 0.37 | 0.39 | 0.42 | 0.34 | 0.32 | 115 of 160 | 0.51 | 0.47 | 0.62 | 0.49 | 0.47 |
+| granite3.3:8b | 16 | 190 of 192 | 0.26 | 0.27 | 0.26 | 0.30 | 0.21 | 113 of 160 | 0.37 | 0.34 | 0.36 | 0.39 | 0.39 |
 
 What it says (observed, one run per setup; points 2 to 4 were written from the first six local models, point 5 adds the last four):
 
 1. **ChatGPT is at the ceiling**, like the Claude tiers, so these tasks can't separate its setups either.
-2. **A fifth of the small models' answers failed on packaging, so read their scores as "answer plus format".** Of 1,152 answers, 73 hit the 900-token limit and 161 more were not valid JSON, which can zero a good answer. For five of the six, Derpish-first setups (plain or High) had more of these than no Derpish; command-r7b had fewer.
-3. **Consulting Pip scored below no Derpish for five of the six small models, and that mostly survives a fairer look.** Counting only complete, valid answers: hermes3 0.28 against 0.48, llama3.2 0.09 against 0.34, phi4-mini 0.30 against 0.44; command-r7b (0.38 against 0.42) and qwen3.5 (0.52 against 0.54) are too close to call; gemma4 turns the other way, 0.54 against 0.45. Dropping bad answers also drops harder tasks, so this is a check, not a second score.
+2. **A fifth of the small models' answers failed on packaging, so read their scores as "answer plus format".** Of 1,152 answers, 73 hit the 900-token limit and 161 more were not valid JSON. Both now score 0 in the all-attempt columns (before audit 3 a cut answer could still score in full), and the completed-only columns leave them out. For five of the six, Derpish-first setups (plain or High) had more of these than no Derpish; command-r7b had fewer.
+3. **Consulting Pip scored below no Derpish for five of the six small models, and that mostly survives a fairer look.** Counting only complete, valid answers (re-scored 2026-12-26): hermes3 0.31 against 0.48, llama3.2 0.21 against 0.35, phi4-mini 0.31 against 0.44; command-r7b (0.38 against 0.42) and qwen3.5 (0.52 against 0.54) are too close to call; gemma4 turns the other way, 0.54 against 0.45. Dropping bad answers also drops harder tasks, so this is a check, not a second score.
 4. **No Derpish setup helped every small model.** One run per setup can't tell small differences from noise.
-5. **The last four models (added 2026-12-19) repeat the Pip result.** All four scored lower after consulting Pip than with no Derpish. Counting only complete, valid answers, the gap stays for qwen3.5:9b (0.59 against 0.71), narrows for gpt-oss:20b (0.61 against 0.66) and gemma3 (0.41 against 0.45), and turns the other way for granite (0.38 against 0.34). Of their 768 answers, 78 hit the token limit and 76 more were not valid JSON.
+5. **The last four models (added 2026-12-19) repeat the Pip result.** All four scored lower after consulting Pip than with no Derpish. Counting only complete, valid answers, the gap stays for qwen3.5:9b (0.59 against 0.71), narrows for gpt-oss:20b (0.61 against 0.66), closes for gemma3 (0.47 against 0.47), and turns the other way for granite (0.39 against 0.34). Of their 768 answers, 78 hit the token limit and 76 more were not valid JSON.
 
 How it was run, and what to hold against it:
 
@@ -236,18 +238,23 @@ Rent a server only if p4 shows a lift worth scaling.
 
 ### Round D2 on BEAST: the pairings, run (2026-12-19)
 
-Claude on BEAST ran p0 to p3 on the same six local models, 12 tasks under four conditions each (48 answers per model and pairing). The rows are in [`runs/D2/pairing/summary.csv`](runs/D2/pairing/summary.csv), and each answer is in `runs/D2/scores.csv`. Mean score over all six models:
+Claude on BEAST ran p0 to p3 on the same six local models, 12 tasks under four conditions each (48 answers per model and pairing). The rows are in [`runs/D2/pairing/summary.csv`](runs/D2/pairing/summary.csv), and each answer is in `runs/D2/scores.csv`. Mean score over all six models, re-scored from the raw replies on 2026-12-26 (audit 3), with the two denominators kept apart:
 
-| | p0 alone | p1 reply schema | p2 + 3 Pip tries | p3 picked steps |
+| | p0 alone (from D1) | p1 reply schema | p2 + 3 Pip tries | p3 picked steps |
 |---|---|---|---|---|
-| score | 0.40 | 0.39 | 0.38 | 0.36 |
-| not JSON (of 288) | 34 | 0 | 0 | 0 |
+| score, all attempts (cut or invalid = 0; 240 keyed answers each) | 0.36 | 0.37 | 0.35 | 0.34 |
+| score, completed only (answers that finished and parsed) | 0.43 of 201 | 0.40 of 224 | 0.39 of 219 | 0.38 of 218 |
+| invalid JSON, all attempts (of 288) | 46 | 18 | 24 | 22 |
+| of those, cut off at the token limit | 12 | 18 | 24 | 22 |
+| of those, finished but not JSON | 34 | 0 | 0 | 0 |
 
-- **The schema fixes the shape, not the answer.** Not-JSON answers went from 34 to 0. That alone lifted gemma4 e2b (0.38 to 0.42) and llama3.2 3b (0.29 to 0.37), the two that broke JSON most. hermes3 and command-r7b lost 5 to 11 points under every pairing, and qwen3.5 4b stayed level at about 0.51. So a pairing has to be picked per model, not for all of them.
+`python3 -c "import conditions; print(conditions.d2_json_counts())"` rebuilds the JSON rows from the raw replies. First published, this table said 0.40 / 0.39 / 0.38 / 0.36 and "not JSON 34 / 0 / 0 / 0": the scorer then gave full credit to answers cut at the token limit (11 cut T04 answers in D2 and 8 in D1 had scored 1.0), and the not-JSON row counted only answers that finished. `summary.csv` is kept as that run wrote it, so its `all` and `not_json` columns are the old way; `runs/D2/scores.csv` and its `status` column are the re-scored ones.
+
+- **The schema fixes the finished shape, not the answer, and not the length.** Finished-but-not-JSON answers went from 34 to 0, but answers cut off at the token limit went from 12 to 18-24, so invalid replies only fell from 46 to 18-24. On all attempts the schema lifted gemma4 e2b (0.31 to 0.42) and llama3.2 3b (0.22 to 0.31), the two that broke JSON most. command-r7b lost 13 to 14 points under every pairing, hermes3 stayed level or lost up to 4, and qwen3.5 4b stayed level at about 0.51. So a pairing has to be picked per model, not for all of them.
 - **Picked steps make tidy nonsense.** In p3, Pip reads every line by construction. But the words the models pick often have nothing to do with the task. One qwen3.5 4b plan for a summary task opened with *read date* on "Tuesday", and *day before* on "Monday". A plan that Pip reads whole but that means nothing doesn't help the answer, and it costs tokens: cut-off answers rose under every pairing.
 - **So at answer time, Pip can check a small model's Derpish, but not lend it meaning.** The meaning has to be trained in. That is p4, and Hearth's 4B kit ([`../../pocket-kin/train/`](../../pocket-kin/train/)), which now has 544 Pip-read step sets to learn from (the cloud agents' sets plus Codex's 300 synthetic plans), with a fifth held out.
 
-Caveats: this is one run on 12 tasks, and p0's scores come from round D1, not from the same run.
+Caveats: this is one run on 12 tasks, and p0's scores come from round D1, not from the same run. The run stored only the last 400 characters of each prompt and did not store why the planning call stopped, so for these past replies neither the full prompt nor a cut-off plan can be recovered. `pairing.py` now keeps each full prompt with its sha256 and the planning call's `plan_finish`, and a reply whose plan was cut is marked in `plan_status`.
 
 ### Codex and Gemini as blind judges of Claude's D2 answers
 

@@ -16,3 +16,5 @@ CONFLICT,"the destination name is already taken","Something's already there. Bot
 MISSING,"the file isn't where the receipt says it is","That file has moved since. Left as it is."
 REPLAY,"every step on this pass is already done","Already done. A pass works once."
 NO-ISOLATION,"no container or VM is available for the inside part","No safe room to work in right now. Queued, or hand it off; it won't run on the PC instead."
+NO-KEY,"this PC's door key is missing or empty, so no pass can be signed or checked","The door has no key on this PC, so it can't check a pass. Nothing moved."
+BAD-REQUEST,"what came through the slot isn't a pass and a move list (not JSON, or the wrong shape)","That request couldn't be read. Nothing moved."

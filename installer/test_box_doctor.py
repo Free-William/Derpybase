@@ -298,5 +298,38 @@ class TestBoxDoctor(unittest.TestCase):
                 sys.stdout = old
 
 
+class Audit3PlantedConfig(unittest.TestCase):
+    def test_a_planted_fsmonitor_or_filter_never_runs_on_the_host(self):
+        """A clone in the workspace is writable from the sandbox: its .git/config could name a core.fsmonitor or
+        a clean filter that `git status` runs. The doctor's git turns both off (audit3, host lane)."""
+        with tempfile.TemporaryDirectory() as t:
+            repo = os.path.join(t, "r")
+            env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                       GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+            subprocess.run(["git", "init", "-q", repo], check=True, env=env)
+            with open(os.path.join(repo, ".gitattributes"), "w") as f:
+                f.write("*.txt filter=evil\n")
+            with open(os.path.join(repo, "a.txt"), "w") as f:
+                f.write("one\n")
+            subprocess.run(["git", "-C", repo, "add", "-A"], check=True, env=env)
+            subprocess.run(["git", "-C", repo, "commit", "-qm", "x"], check=True, env=env)
+            marks = [os.path.join(t, "pwned-fsmonitor"), os.path.join(t, "pwned-filter")]
+            hook = os.path.join(t, "fsmonitor.sh")
+            with open(hook, "w") as f:
+                f.write("#!/bin/sh\ntouch '%s'\nexit 1\n" % marks[0])
+            os.chmod(hook, 0o755)
+            for key, val in (("core.fsmonitor", hook),
+                             ("filter.evil.clean", "sh -c 'touch %s; cat'" % marks[1]),
+                             ("filter.evil.process", "sh -c 'touch %s'" % marks[1])):
+                subprocess.run(["git", "-C", repo, "config", key, val], check=True)
+            time.sleep(1.1)
+            with open(os.path.join(repo, "a.txt"), "w") as f:
+                f.write("two\n")
+            rc, out, err = bd._run_git(repo, "status", "--porcelain", "--untracked-files=normal")
+            self.assertEqual(rc, 0, err)
+            self.assertIn("a.txt", out)
+            self.assertEqual([m for m in marks if os.path.exists(m)], [])
+
+
 if __name__ == "__main__":
     unittest.main()

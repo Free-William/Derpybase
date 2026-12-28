@@ -110,6 +110,13 @@ def build(rows, face=DEFAULT_FACE):
         raise ValueError("link,home must be window or same")
     if get("link", "other") not in ("browser", "deny"):
         raise ValueError("link,other must be browser or deny")
+    if get("link", "navigate") != "app-and-home":
+        raise ValueError("link,navigate must be app-and-home (a window only shows this app's pages and Derpy Home)")
+    csp = get("security", "csp")
+    if ("unsafe-eval" in csp or "*" in csp or any(d not in csp for d in (
+            "default-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"))):
+        raise ValueError("security,csp needs default-src 'self', object-src/base-uri/form-action 'none', "
+                         "and no unsafe-eval or *")
     if any(c in get("save", "folder") for c in ":\\") or ".." in get("save", "folder"):
         raise ValueError("save,folder is a folder name under your user folder")
     close = get("window", "close", default="quit")
@@ -130,7 +137,7 @@ def build(rows, face=DEFAULT_FACE):
         "identifier": get("app", "identifier"),
         "build": {"frontendDist": "../dist"},
         # No windows here: the Rust side makes them, so the first one can move to Home when Home answers.
-        "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": None, "capabilities": []}},
+        "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": csp, "capabilities": []}},
         "bundle": {"active": True, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico"],
                    "fileAssociations": files,
                    "shortDescription": "Universal Data Curation System",
@@ -146,7 +153,7 @@ def build(rows, face=DEFAULT_FACE):
              "find": {"unix": get("home", "find_unix"), "windows": get("home", "find_windows")},
              "setup": {"unix": get("setup", "unix").split(), "windows": get("setup", "windows").split(),
                        "wait_seconds": int(get("setup", "wait_seconds"))},
-             "links": {"home": get("link", "home"), "other": get("link", "other")},
+             "links": {"home": get("link", "home"), "other": get("link", "other"), "navigate": get("link", "navigate")},
              "save_folder": get("save", "folder"), "places": places, "allow": allow,
              "menus": menus, "tray": tray, "tooltip": get("tooltip", "text", default=""),
              "tooltip_seconds": int(get("tooltip", "seconds", default="30")),

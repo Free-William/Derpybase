@@ -58,6 +58,13 @@ class Rows(unittest.TestCase):
         self.edit("plans", "L4", "lean_on", "O42")
         self.assertTrue(any("O42" in e for e in g.problems(self.tmp)))
 
+    def test_audit3_probe_with_shell_operators_is_caught(self):
+        """AG-P0-9d: probes run as argv lists, never through a shell, so a row that needs one is a broken row."""
+        self.edit("probes", "P5", "linux", "ollama list; touch /tmp/pwned")
+        self.assertTrue(any("P5" in e and "shell" in e for e in g.problems(self.tmp)))
+        self.edit("probes", "P5", "linux", "ollama list && echo x")
+        self.assertTrue(any("P5" in e and "shell" in e for e in g.problems(self.tmp)))
+
     def test_gap_in_memory_bands_is_caught(self):
         self.edit("hardware", "H1", "memory_gb_to", "12")
         self.assertTrue(any("ends at 12" in e for e in g.problems(self.tmp)))
@@ -106,6 +113,20 @@ class Detect(unittest.TestCase):
         self.assertEqual(g.fits(8, hw)["id"], "H1")
         self.assertEqual(g.fits(31.9, hw)["id"], "H2")
         self.assertEqual(g.fits(512, hw)["id"], hw[-1]["id"])
+
+    def test_audit3_run_never_uses_a_shell(self):
+        """AG-P0-9d: run() splits the row into argv and calls the program directly: '; touch X' is never executed."""
+        tmp = tempfile.mkdtemp()
+        try:
+            flag = os.path.join(tmp, "pwned")
+            out = g.run("%s -c \"print('hi')\" ; touch %s" % (sys.executable.replace("\\", "/"), flag))
+            self.assertFalse(os.path.exists(flag))
+            self.assertIn("refused", out)
+            self.assertEqual(g.argv_of("grep -cE 'vmx|svm' /proc/cpuinfo"), ["grep", "-cE", "vmx|svm", "/proc/cpuinfo"])
+            self.assertEqual(g.argv_of("df -BG ~")[-1], os.path.expanduser("~"))
+            self.assertEqual(g.run("%s -c \"print(6*7)\"" % sys.executable.replace("\\", "/")), "42")
+        finally:
+            shutil.rmtree(tmp)
 
     def test_detect_runs_here_and_names_a_band(self):
         r = g.detect()

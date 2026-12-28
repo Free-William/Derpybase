@@ -44,6 +44,18 @@ const M = [
   ['a downloading in-tab model holds up the ask', "if (!wait) throw new Error(`it's still downloading", "if (false) throw new Error(`it's still downloading"],
   ['no WebGPU check before fetching the in-tab model', "if (!GPU.has()) throw new Error(", "if (false) throw new Error("],
   ['the in-tab model thinks out loud', "extra_body: {enable_thinking: false}", "extra_body: {}"],
+  // audit3 (2026-12-26): thinking off and a cap on every call, a cut-off said as one, thinking never read as the plan
+  ['llama.cpp and the Space are not told to stop thinking', "chat_template_kwargs: b => { b.chat_template_kwargs = {enable_thinking: false}; }", "chat_template_kwargs: b => {}"],
+  ['Ollama is not told to stop thinking', "reasoning_effort: b => { b.reasoning_effort = 'none'; }", "reasoning_effort: b => {}"],
+  ['no output cap is sent', "body[p.cap_param || 'max_tokens'] = cap;", ""],
+  ['an o-series model is sent a temperature', "if (!(p.no_temperature && new RegExp(p.no_temperature, 'i').test(c.model || ''))) body.temperature = 0;", "body.temperature = 0;"],
+  ['a cut-off with nothing to show reads as no text', "if (meta.cut && !stripThink(t || '').trim()) throw", "if (false) throw"],
+  ['a cut-off plan reads as unreadable', "why: meta.cut ? `", "why: false ? `"],
+  ['thinking is read as the plan', "function parse(text){\n  text = stripThink(text);", "function parse(text){\n"],
+  ['an unclosed think block is read as the answer', "const open = s.search(/<think>/i); if (open >= 0) s = s.slice(0, open);", ""],
+  ['Esc does not stop the model in the tab', "signal.addEventListener('abort', halt, {once: true});", "void 0;"],
+  ['a title claim skips the size limit', "if (lim && !(typed >= lim[0] && typed <= lim[1])){ hold('size'", "if (false){ hold('size'"],
+  ['no adapter check before fetching the in-tab model', "if (!ok) throw new Error(\"This browser has WebGPU but gave no graphics adapter", "if (false) throw new Error(\"This browser has WebGPU but gave no graphics adapter"],
   ['the browser kind claims something is sent', "${p.kind === 'browser' ? `<p class=\"sent\"><b>Nothing leaves the page:</b>", "${false ? `<p class=\"sent\"><b>Nothing leaves the page:</b>"],
 ];
 const {why, tally} = require('../mut_verdict.js');

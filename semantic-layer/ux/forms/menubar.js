@@ -16,7 +16,10 @@ const R = F.ROWS, body = document.body, $ = s => document.querySelector(s), $$ =
 const ITEMS = R.menubar || [], WHEN = Object.fromEntries((R.menubar_when || []).map(r => [r.when, r.why]));
 const MENUS = [...new Set(ITEMS.map(r => r.menu))];
 const {esc} = F;   // forms.js's one escaper
-const G = n => { try { return eval(n); } catch (e) { return undefined; } };
+// the page's own top-level names (const/let are not on window), read by name with no eval, so a strict CSP holds
+const PAGE = {state: () => state, entityFor: () => entityFor, ENT: () => ENT, switchTab: () => switchTab, toast: () => toast,
+              renderBuild: () => renderBuild};
+const G = n => { try { return PAGE[n] ? PAGE[n]() : undefined; } catch (e) { return undefined; } };
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const st = () => G('state') || {};
 const on = () => F.get('bar') === 'menus';

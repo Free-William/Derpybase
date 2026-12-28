@@ -17,7 +17,8 @@ The other apps (site/apps.csv) are built where a row says how (clang + wasm-ld, 
 
 Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
                                 python3 site/build_site.py --apps-only [--no-build]   (stage _apps/ only, for the Space)
-Pages passes --allow-stale to publish a status message without figures when verification fails.
+Pages passes --allow-stale to publish a status message without figures when verification fails, and prints a
+GitHub warning annotation saying so, so the stale page is visible in the run as well as on the site.
 """
 import csv
 import datetime
@@ -169,6 +170,17 @@ def native_table(data):
     return "\n".join(rows), total
 
 
+PYTHON = re.compile(r"python(\d+(\.\d+)?)?(\.exe)?|py(\.exe)?", re.I)
+
+
+def same_program(recorded, expected):
+    """The program a log names is the one the suite runs. The suites' Python is whatever ran evidence.py, so any
+    Python name stands for any other (python3, python3.12, python.exe); other programs must match exactly
+    (audit3 AG-P0-12c: a Windows or python3.12 run failed to verify on a python3 build)."""
+    a, b = os.path.basename(recorded.replace("\\", "/")), os.path.basename(expected.replace("\\", "/"))
+    return a == b or (expected == sys.executable and bool(PYTHON.fullmatch(a)) and bool(PYTHON.fullmatch(b)))
+
+
 def verified_figures(ev):
     """Recount only known suites and logs. Never render arbitrary receipt text."""
     totals = {kind: [0, 0] for kind in ("checks", "mutations", "tests")}
@@ -179,7 +191,7 @@ def verified_figures(ev):
         name = re.sub(r"[^a-z0-9]+", "-", (rel + "-" + cmd[-1]).lower()).strip("-") + ".log"
         if (run["kind"] != kind or run["cwd"] != rel or run["exit"] != 0
                 or run["log"] != "site/evidence/" + name
-                or run["cmd"] != " ".join([os.path.basename(cmd[0]), *cmd[1:]])):
+                or run["cmd"].partition(" ")[2] != " ".join(cmd[1:]) or not same_program(run["cmd"].partition(" ")[0], cmd[0])):
             return False
         log = (Path(ROOT) / "site" / "evidence" / name).read_text(encoding="utf-8")
         command, status, output = log.split("\n", 2)
@@ -187,7 +199,7 @@ def verified_figures(ev):
         if status != "# exit 0" or not command.startswith(prefix):
             return False
         executable, _, args = command[len(prefix):].partition(" ")
-        if os.path.basename(executable) != os.path.basename(cmd[0]) or args != " ".join(cmd[1:]) + ")":
+        if not same_program(executable, cmd[0]) or args != " ".join(cmd[1:]) + ")":
             return False
         n = run["passed"]
         if type(n) is not int or n <= 0 or n != run["of"] or evidence.count(kind, output) != (n, n):
@@ -228,6 +240,13 @@ def stale(ev):
     return evidence_diff(ev["commit"]) != 0
 
 
+def flag(text):
+    """--allow-stale ships the page with a stale or unavailable notice instead of figures; say so in the build log
+    too, as a GitHub warning annotation, so a green deploy never hides it (audit3 AG-P0-12c)."""
+    print("::warning title=Site evidence::%s" % text)
+    return text
+
+
 def evidence_panel(allow_stale=False):
     unavailable = '<p class="cap">Evidence unavailable. Verified test results could not be loaded.</p>'
     try:
@@ -242,6 +261,7 @@ def evidence_panel(allow_stale=False):
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
         if not allow_stale:
             raise SystemExit("Evidence unavailable. Re-run python3 site/evidence.py")
+        flag("Evidence unavailable: site/evidence.json could not be verified; the page shows no figures. Re-run python3 site/evidence.py")
         return unavailable
     result = evidence_diff(sha)
     if result == 0:
@@ -249,7 +269,10 @@ def evidence_panel(allow_stale=False):
     if not allow_stale:
         raise SystemExit("Evidence stale or unverifiable. Re-run python3 site/evidence.py")
     if result != 1:
+        flag("Evidence unavailable: could not compare the evidence commit with HEAD; the page shows no figures")
         return unavailable
+    flag(f"Evidence stale: semantic-layer/ or kernel/ changed after the run at {sha[:7]} on {date}; the page shows "
+         "a stale notice instead of figures. Re-run python3 site/evidence.py")
     return (f'<p class="cap">Evidence stale. The code changed after the last run on {date} '
             f'at <a href="https://github.com/Free-William/Derpybase/commit/{sha}">{sha[:7]}</a>. '
             'Updated results are pending.</p>')
@@ -292,7 +315,7 @@ def main(out):
         print("pieces: %d Bach chorales beside %s" % (n, GROOVY))
     except Exception as e:  # network, a changed archive, a missing library: the site still deploys
         shutil.rmtree(os.path.join(out, "pieces"), ignore_errors=True)
-        print("pieces: not fetched (%s); deploying without them, Groovy hides the library button" % type(e).__name__)
+        flag("pieces: not fetched (%s: %s); deploying without them, Groovy hides the library button" % (type(e).__name__, e))
     imgs = set(IMAGES) | {"semantic-motion-ai-builds.gif"}
     for extra in ("studio-hero.mp4", "studio-hero.png", "og-card.png"):
         if os.path.exists(os.path.join(ROOT, "docs", "images", extra)):

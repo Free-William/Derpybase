@@ -30,7 +30,7 @@ Verdicts, strictest first (as in semantic-layer/ux/mut_verdict.js, a crash is ne
   stale     `old` isn't in `file` exactly once: the row needs updating
 
   python tools/mutate/run.py FOLDER [--only TEXT ...] [--suite CMD] [--timeout S] [--allow-skips]
-Exit 0 only when every mutant is caught (or errors) and no test skipped. Standard library only.
+Exit 0 only when every mutant is caught (or errors) and no test skipped; an --only that matches nothing exits 2. Standard library only.
 """
 import argparse
 import contextlib
@@ -519,6 +519,9 @@ def main(argv=None):
     rows = load(os.path.join(a.folder, "mutants.csv"))
     if a.only:
         rows = [m for m in rows if any(o in m["why"] or o in m["old"] for o in a.only)]
+        if not rows:   # judging nothing is not a pass (AG-P1-15g)
+            print("--only %s matches no mutant in %s" % (" ".join(a.only), os.path.join(a.folder, "mutants.csv")))
+            return 2
     if s["needs"]:
         print("needs: " + s["needs"])
     root, folder_rel = _paths(a.folder, None)

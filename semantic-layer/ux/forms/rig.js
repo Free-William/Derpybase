@@ -32,7 +32,11 @@ const rig = () => F.get('rig') || 'none';
 const pieces = () => PIECES.filter(p => p.rig === rig());
 const piece = k => pieces().find(p => p.piece === k);
 const word = (part, d) => { const w = WORDS.find(x => x.rig === rig() && x.part === part); return w ? w.label : d; };
-const G = n => { try { return eval(n); } catch (e) { return undefined; } };   // the page's own top-level names (const/let are not on window)
+// the page's own top-level names (const/let are not on window), read by name with no eval, so a strict CSP holds
+const PAGE = {FB: () => FB, state: () => state, VIZ_META: () => VIZ_META, renderWiki: () => renderWiki, openDrawer: () => openDrawer,
+              HIST: () => HIST, FIELDS: () => FIELDS, REFS: () => REFS, compat: () => compat, inProject: () => inProject,
+              sparkHTML: () => sparkHTML, DIM: () => DIM, distrHTML: () => distrHTML, addToCanvas: () => addToCanvas, restore: () => restore};
+const G = n => { try { return PAGE[n] ? PAGE[n]() : undefined; } catch (e) { return undefined; } };
 const fb = id => { const FB = G('FB'); return FB && FB[id]; };
 const nm = id => { const f = fb(id); return f ? (f.caption || f.name) : id; };
 const st = () => G('state') || {};

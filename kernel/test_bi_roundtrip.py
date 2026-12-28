@@ -29,12 +29,19 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools", "bi-check"))
 import bi_roundtrip as b  # noqa: E402
 import make_fixtures as mf  # noqa: E402
 
+
+def _read(path, encoding=None):
+    """The whole file, closed at once (audit3 CX-16: a bare open().read() left ResourceWarnings in the evidence log)."""
+    with open(path, encoding=encoding) as f:
+        return f.read()
+
+
 FIX = os.path.join(HERE, "fixtures", "bi")
 STUDIO = os.path.join(HERE, "..", "semantic-layer", "ux", "studio.html")
 
 
 def studio_model():
-    h = open(STUDIO, encoding="utf-8").read()
+    h = _read(STUDIO, encoding="utf-8")
     return json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', h, re.S).group(1))
 
 
@@ -318,7 +325,7 @@ class RoundTrips(unittest.TestCase):
 
 class Imports(unittest.TestCase):
     def test_power_bi_inventory(self):
-        ir = b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read(), "foreign_orchard.bim")
+        ir = b.import_bim(_read(os.path.join(FIX, "foreign_orchard.bim")), "foreign_orchard.bim")
         inv = ir["inventory"]
         self.assertEqual(sorted(o["why"].split(":")[1].strip() for o in inv["opaque"]),
                          ["filter-context change (CALCULATE)", "time intelligence"])
@@ -420,7 +427,7 @@ class StudioExport(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(tmp, "pbi", "data")))   # rows travel inside the model
             folder = b.write_pbip(dict(self.ir, pbi_data_folder=os.path.join(tmp, "pbi2", "data")), os.path.join(tmp, "pbi2"))
             self.assertTrue(os.path.exists(os.path.join(tmp, "pbi2", "data", "claim.csv")))
-            expr = open(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read()
+            expr = _read(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl"))
             self.assertIn(os.path.join(tmp, "pbi2", "data").replace("\\", "/"), expr)   # the path is explicit (Codex 989)
         finally:
             shutil.rmtree(tmp)
@@ -518,7 +525,7 @@ class NativeFindings(unittest.TestCase):
 
     def test_tableau_shape_matches_desktop(self):
         import tableau_shape_check as sc
-        for ir in (self.fx, self.ir, b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read())):
+        for ir in (self.fx, self.ir, b.import_bim(_read(os.path.join(FIX, "foreign_orchard.bim")))):
             for flavor in ("modern", "flagged"):
                 for part in b.tableau_split(ir):
                     self.assertEqual(sc.check_root(ET.fromstring(b.to_tds(part, flavor=flavor).encode())), [], (ir["name"], part["name"], flavor))
@@ -1189,6 +1196,7 @@ class GatherAndSynthesize(unittest.TestCase):
         model = studio_model()
         ir = b.ir_from_studio(model)
         db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
         for t in ir["tables"]:
             cols = [c for c in t["columns"] if not c.get("calc")]
             db.execute('CREATE TABLE "%s" (%s)' % (t["name"], ", ".join('"%s"' % (c.get("source_column") or c["name"]) for c in cols)))
@@ -1198,7 +1206,7 @@ class GatherAndSynthesize(unittest.TestCase):
             b.gather_pack(ir, tmp, sql_dialect="sqlite")
             self.assertTrue(os.path.exists(os.path.join(tmp, "derpy_gather.dax")))
             rows = []
-            for stmt in open(os.path.join(tmp, "derpy_gather.sql")).read().split(";\n"):
+            for stmt in _read(os.path.join(tmp, "derpy_gather.sql")).split(";\n"):
                 stmt = "\n".join(l for l in stmt.split("\n") if not l.startswith("--"))
                 if "SELECT" in stmt:
                     rows += [dict(zip(("tbl", "col", "metric", "v", "n"), ["" if x is None else str(x) for x in r])) for r in db.execute(stmt)]
@@ -1458,7 +1466,7 @@ class LensRound2(unittest.TestCase):
         ir = mf.three_state()
         b.column(b.table(ir, "Region"), "region")["caption"] = "Region [key]"
         b.gather_pack(ir, self.tmp)
-        dax = open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read()
+        dax = _read(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8")
         rel = dax[dax.index("// relationship"):]
         self.assertIn("RELATED('Region'[Region [key]]])", rel)
         self.assertIn("DISTINCTCOUNT('Region'[Region [key]]])", rel)
@@ -1560,11 +1568,11 @@ class LensRound2(unittest.TestCase):
         by_hand = re.compile(r"%s\[%s\]|[A-Z]\(\[%s\]")   # Table[%s] or FUNC([%s]: DAX shapes (Tableau [x] is fine)
         bad = []
         for rel in srcs:
-            for i, ln in enumerate(open(os.path.join(root, rel), encoding="utf-8").read().splitlines(), 1):
+            for i, ln in enumerate(_read(os.path.join(root, rel), encoding="utf-8").splitlines(), 1):
                 if by_hand.search(ln) and not ln.lstrip().startswith("#") and "\"unresolved " not in ln:   # importer messages
                     bad.append("%s:%d: %s" % (rel, i, ln.strip()))
         self.assertEqual(bad, [], "DAX [name] built without _dax_col")
-        src = open(os.path.join(HERE, "bi_roundtrip.py"), encoding="utf-8").read()
+        src = _read(os.path.join(HERE, "bi_roundtrip.py"), encoding="utf-8")
         self.assertEqual(len(re.findall(r'\+ "\.csv"', src)), 1, "a data file name spelled outside _own_file")
         self.assertEqual(re.findall(r'%s\.(?:tdsx|tds)"', src), [], "a packaged file name built outside _file_names")
         import inspect
@@ -1588,7 +1596,7 @@ class LensRound2(unittest.TestCase):
                 if ex:
                     texts.append(ex if isinstance(ex, str) else "\n".join(ex))
         b.gather_pack(ir, self.tmp)
-        texts.append(open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read().split("RELATIONSHIPS()", 1)[1])
+        texts.append(_read(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").split("RELATIONSHIPS()", 1)[1])
         self.assertGreater(len(texts), 5)
         seen = set()
         for text in texts:

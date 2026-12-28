@@ -326,8 +326,24 @@ def _check_csvw_key(path, key, names):
         raise IORefused("%s-metadata.json primaryKey names columns absent from the source: %s" % (path, missing))
 
 
+def _formula_guarded(path):
+    """Columns whose sidecar says send_out put a ' before text that starts like a formula (AG-P2-3), with the guard."""
+    side = path + "-metadata.json"
+    if not os.path.exists(side):
+        return {}
+    with open(side, encoding="utf-8") as f:
+        try:
+            meta = json.load(f)
+        except ValueError:
+            return {}   # _csvw_meta has already refused it, with the reason
+    cols = ((meta.get("tableSchema") or {}).get("columns") or []) if isinstance(meta, dict) else []
+    return {c["name"]: c["derpybase:formulaGuard"] for c in cols
+            if isinstance(c, dict) and isinstance(c.get("derpybase:formulaGuard"), str) and c["derpybase:formulaGuard"]}
+
+
 def read_csv(path):
     types, notes, key, dialect_delim, csvw_cols, entity_id = _csvw_meta(path)
+    guarded = _formula_guarded(path)
     with open(path, newline="", encoding="utf-8-sig") as f:
         delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols)
         rd = csv.DictReader(f, delimiter=delim, strict=True)
@@ -348,6 +364,11 @@ def read_csv(path):
         # DictReader pads short records with None. Explicit empty cells are strings.
         if None in r.values():
             raise IORefused("%s row %d has fewer cells than the header" % (path, i + 2))
+    for r in rows:   # take off exactly the one guard send_out added
+        for c, g in guarded.items():
+            v = r.get(c)
+            if v and v.startswith(g):
+                r[c] = v[len(g):]
     _check_csvw_key(path, key, names)
     cols = typed_columns(names, rows, types)
     for c in cols:

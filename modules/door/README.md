@@ -84,6 +84,8 @@ The door's host folder must not be mounted into any agent's container; each agen
 3. **Derpy Home shows it live** at `/door` (Home's own token, like every Home page): it reads this PC's door rows (offer, events, and receipts with paths for the owner only), and its Stop button calls the door. The door's host folder is `<Derpy home>/door`, outside the workspace, so no sandbox mounts it. Not built yet: the installer's profile question and a Home tile that links to `/door`; Home reaching `modules/door` is a core-to-module link like its others.
 4. **No real Windows run yet.** Windows `rename` refuses to overwrite and `os.link` works on NTFS, but neither has been exercised on DERPY or BEAST.
 5. Not reviewed by another model family yet.
+6. **The host loop isn't wired, on purpose.** `door.py slot STATE INBOX_ROOT` is one pass of the loop, run by hand or by the challenge; nothing in `installer/derpy.py` or the link tick calls it, because switching the door on for a real PC is our human's security sign-off (above). Derpy Home only reads the door's rows and presses Stop.
+7. **Audit3 (2026-12-26) fixes,** each with a test in [`test_audit3_door.py`](test_audit3_door.py): an empty or missing `door.key` never signs or accepts a pass (`NO-KEY`); undo checks the same inside-the-folder, no-links rule as the move (`OUTSIDE-TARGET`); a request that isn't a pass and a move list is refused (`BAD-REQUEST`), not a crash of the loop; and `page.html` escapes every value it draws as HTML, checked in a real browser against a stand-in `/api/door` full of `<img onerror>` ([`test_audit3_page.js`](test_audit3_page.js)).
 
 ## Gamer check
 

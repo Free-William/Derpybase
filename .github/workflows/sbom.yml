@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # attach the SBOM to a release
+  contents: read   # the third-party action below never holds a token that can write (AG-P1-15g)
 
 jobs:
   sbom:
@@ -24,5 +24,27 @@ jobs:
           path: .
           format: cyclonedx-json
           output-file: derpybase-sbom.cdx.json
-          upload-artifact: true
-          upload-release-assets: ${{ github.event_name == 'release' }}
+          upload-artifact: false   # uploaded below under a name the attach job knows
+          upload-release-assets: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: derpybase-sbom
+          path: derpybase-sbom.cdx.json
+
+  # Attaching it to a release needs write, so that is its own job: GitHub's own gh, no third-party code.
+  attach:
+    if: github.event_name == 'release'
+    needs: sbom
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # attach the SBOM to a release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: derpybase-sbom
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" derpybase-sbom.cdx.json --clobber --repo "$GITHUB_REPOSITORY"

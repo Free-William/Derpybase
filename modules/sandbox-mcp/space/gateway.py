@@ -5,7 +5,8 @@
 It starts llama-server on a port only this box can reach (space.csv: model, model_port, context), then serves:
   /                         Studio, with the ask box starting on this Space's model the first time (space.csv rows)
   /mcp                      modules/sandbox-mcp, unchanged
-  /v1/chat/completions      forwarded to llama-server, max_tokens capped, asks_per_minute per visitor
+  /v1/chat/completions      forwarded to llama-server: thinking off, max_tokens checked and capped, asks_per_minute per
+                            visitor, model_workers at a time with model_queue waiting
   /v1/models                forwarded
   /health                   what the model is doing (loading, ready, stopped) and llama-server's last lines
 Standard library only. Threaded: a slow model answer never holds up the page or /mcp.
@@ -136,8 +137,11 @@ class Model:
     def args(self):
         f = os.path.join(os.path.expanduser(S["model_dir"]), S["model_file"])
         src = ["-m", f] if os.path.exists(f) else ["-hf", S["model"]]
+        # thinking off (space.csv thinking): Qwen3 thinks by default under --jinja, and its thinking counts against
+        # max_tokens, so a plan could end empty with finish_reason "length" (audit3 CW-P0-1, AG-P0-2)
+        think = [] if S["thinking"] == "on" else ["--reasoning-budget", "0"]
         return [self.exe] + src + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
-                                   "--alias", S["studio_model"], "--jinja"]
+                                   "-np", S["model_workers"], "--alias", S["studio_model"], "--jinja"] + think
 
     def start(self):
         with self.lock:
@@ -191,16 +195,29 @@ def start_model():
     return m
 
 
+def visitor(xff, peer, hops):
+    """The address the rate limit keys on. A proxy appends the address it saw to X-Forwarded-For, so the last `hops`
+    entries were written by proxies we sit behind (space.csv proxy_hops) and everything to their left was written by
+    the visitor, who can write anything. With fewer entries than hops the header can't be ours: use the peer."""
+    parts = [p.strip() for p in (xff or "").split(",") if p.strip()]
+    return parts[-hops] if hops > 0 and len(parts) >= hops else peer
+
+
 class Limiter:
     def __init__(self, per_minute, clock=time.monotonic):
         self.n, self.clock, self.seen, self.lock = int(per_minute), clock, defaultdict(deque), threading.Lock()
+        self.swept = clock()
 
     def ok(self, who):
         with self.lock:
             return self._ok(who)
 
     def _ok(self, who):
-        q, t = self.seen[who], self.clock()
+        t = self.clock()
+        if t - self.swept > 60:   # forget visitors quiet for a minute, so the table can't grow without end (AG-P1-03)
+            self.seen = defaultdict(deque, {k: q for k, q in self.seen.items() if q and t - q[-1] <= 60})
+            self.swept = t
+        q = self.seen[who]
         while q and t - q[0] > 60:
             q.popleft()
         if len(q) >= self.n:
@@ -209,15 +226,37 @@ class Limiter:
         return True
 
 
-def make_handler(boxes, limiter, page, model_url, model=None):
+def ask_body(body):
+    """The chat request llama-server gets, or the reason it is refused (400). max_tokens must be a whole number from 1
+    up; above the cap it is lowered to the cap. Other ways to ask for length (n_predict, max_completion_tokens) are
+    dropped, so the cap is the only one. Thinking is off unless space.csv says on. (audit3 AG-P0-2, CW-P0-1)"""
+    cap = int(S["max_tokens"])
+    m = body.get("max_tokens", cap)
+    if type(m) is not int or m < 1:
+        return None, "max_tokens must be a whole number from 1 to %d" % cap
+    for k in ("n_predict", "max_completion_tokens"):
+        body.pop(k, None)
+    body["max_tokens"] = min(m, cap)
+    body["stream"] = False
+    if S["thinking"] != "on":
+        kw = body.get("chat_template_kwargs")
+        body["chat_template_kwargs"] = dict(kw if isinstance(kw, dict) else {}, enable_thinking=False)
+    return body, None
+
+
+def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queue=None, wait=None):
     # threaded, so a slow model answer never holds up the page or /mcp; every sandbox call goes to one worker thread
     one = ThreadPoolExecutor(max_workers=1)
     Base = serve.make_handler(boxes, run=lambda f, *a: one.submit(f, *a).result())
+    # the model answers model_workers asks at a time; model_queue more may wait for it; the rest hear it's busy (CW-P2-2)
+    workers = int(S["model_workers"]) if workers is None else workers
+    queue = int(S["model_queue"]) if queue is None else queue
+    wait = float(S["model_wait_seconds"]) if wait is None else wait
+    admit, slots = threading.BoundedSemaphore(workers + queue), threading.BoundedSemaphore(workers)
 
     class H(Base):
         def visitor(self):
-            # Spaces sit behind a proxy that names the visitor first in X-Forwarded-For
-            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            return visitor(self.headers.get("X-Forwarded-For"), self.client_address[0], int(S["proxy_hops"]))
 
         def html(self, body=None, status=200):
             data = (page if body is None else body).encode()
@@ -280,7 +319,12 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             p = self.path.split("?")[0]
             if p != "/v1/chat/completions":
                 return Base.do_POST(self)
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if n < 0:   # rfile.read(-1) would read until the visitor hangs up (AG-P1-03)
+                return self.send(400, {"error": {"message": "Content-Length must be a whole number from 0"}})
             if n > int(serve.LIMITS["max_body_kb"]) * 1024:
                 return self.send(413, {"error": {"message": "Request too big"}})
             if not limiter.ok(self.visitor()):
@@ -291,9 +335,20 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                 return self.send(400, {"error": {"message": "Not JSON"}})
             if not isinstance(body, dict):
                 return self.send(400, {"error": {"message": "Not a chat request"}})
-            body["max_tokens"] = min(int(body.get("max_tokens") or S["max_tokens"]), int(S["max_tokens"]))
-            body["stream"] = False
-            return self.forward("POST", json.dumps(body).encode())
+            body, why = ask_body(body)
+            if why:
+                return self.send(400, {"error": {"message": why}})
+            if not admit.acquire(blocking=False):
+                return self.send(503, {"error": {"message": "The model is busy with other visitors' asks; Studio's fallbacks will plan this one"}})
+            try:
+                if not slots.acquire(timeout=wait):
+                    return self.send(503, {"error": {"message": "The model is busy: waited %d s; Studio's fallbacks will plan this one" % wait}})
+                try:
+                    return self.forward("POST", json.dumps(body).encode())
+                finally:
+                    slots.release()
+            finally:
+                admit.release()
 
         def do_OPTIONS(self):
             self.send_response(204)

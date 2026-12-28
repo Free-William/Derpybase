@@ -147,7 +147,9 @@
     obj_open: function (c) { var p = piece(c); if (!p) return false; return c.bid === 'obj_release' ? !!p.parent && !P(p.parent).sealed : !p.sealed; },
     obj_container: function (c) { var p = piece(c); return !!p && isBox(p); },
     obj_sealed: function (c) { var p = piece(c); return !!p && !!p.sealed; },
-    obj_writable: function (c) { return live() && !!(piece(c) ? !locked(c.piece) || true : line(c)); },
+    /* A lock fixes size and position only (rows: behaviors obj_lock, "allowing content edits"), so it doesn't stop writing
+       from a piece (duplicate and connect); obj_movable is where locks bite. Spelled out for audit3 AG-P1-07a. */
+    obj_writable: function (c) { return live() && !!(piece(c) || line(c)); },
     obj_endpoint: function (c) { var l = line(c); return live() && !!l && !!P(l.a) && !!P(l.b); },
     obj_route: function (c) { return live() && !!line(c); },
     obj_bends: function (c) { var l = line(c); return !!l && l.bends.length > 0; },
@@ -343,7 +345,7 @@
   DO.obj_next = function (c) {
     var p = P(c.piece), D = { Right: [1, 0, 'e', 'w'], Below: [0, 1, 's', 'n'], Left: [-1, 0, 'w', 'e'], Above: [0, -1, 'n', 's'] };
     choose('Duplicate and connect', 'A copy of ' + p.title + ' is placed beside it with a line from this one. Nothing from the source records is copied.', Object.keys(D).map(function (k) { return [k, k]; }), function (k) {
-      var d = D[k]; if (P(c.piece).locked && false) return;
+      var d = D[k];
       mut(function () {
         var b = B(), q = addPiece(p.kind === 'group' ? 'box' : p.kind === 'sheet' || p.kind === 'shelf' || p.kind === 'panel' || p.kind === 'menu' || p.kind === 'chip' ? 'box' : p.kind, p.title + ' copy', p.x + d[0] * (p.w + b.pitch), p.y + d[1] * (p.h + b.pitch), p.w, p.h);
         q.copyOf = p.id; if (p.parent && !P(p.parent).sealed) q.parent = p.parent; addLine(p.id, q.id, { pa: d[2], pb: d[3] }); b.sel = [q.id];

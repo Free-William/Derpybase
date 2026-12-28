@@ -406,6 +406,11 @@ def t13_slices():
             p = js.loads(line)
             leak += seen_split.setdefault(p["input"], p["split"]) != p["split"]
     ok(not leak and "test" in seen_split.values(), "a sentence that appears in several programs or scopes is always on the same side of the train/test split")
+    empty = [s["file"] for s in summary if not s["pairs"]] + [f for f in os.listdir(out) if os.path.getsize(os.path.join(out, f)) == 0]
+    ok(summary and not empty, "no slice is an empty file: a scope with no program or scenario gets no slice (audit3 AG-P1-15a): %s" % empty)
+    shipped = os.path.join(HERE, "views", "slices")
+    ok(sorted(f for f in os.listdir(shipped) if f.endswith(".jsonl")) == sorted(["core.jsonl"] + [s["file"] for s in summary]),
+       "the committed views/slices/ holds exactly the slices a build writes (no stale or empty leftovers)")
     own = {s["scope"]: s["own"] for s in summary}
     total = {s["scope"]: int(s["pairs"]) for s in summary}
     hw = "healthcare/heronwood/eligibility"

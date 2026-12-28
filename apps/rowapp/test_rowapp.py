@@ -111,8 +111,8 @@ for pack in sorted(PLANTED):
              and not h["reason"].startswith("waits with")]
     check(not stray, "%s: nothing held but the planted changes %s" % (pack, [(h["code"], h["attr"]) for h in stray][:3]))
     py = python_computed(conn, data)
-    if not BROWSER:
-        print("SKIP %s: browser checks (node with Playwright not found)" % pack)
+    if not BROWSER:   # a missing browser fails the run (audit3 AG-P1-14a); it used to print SKIP and exit 0
+        check(False, "%s: browser checks need node with Playwright (not found)" % pack)
         continue
     got = run_page(page, BAD.get(pack, []))
     check(not got["errs"], "%s: page runs without script errors %s" % (pack, got["errs"][:1]))
@@ -351,6 +351,59 @@ def hostile_hunt():
           "control: without approved=True, day 3 shows the waiting proposal")
 
 
+def audit3():
+    """Antigravity audit 2026-12-26 (AG-P1-14a): held-only batches in the receipts, every write path through the gate,
+    the save message pinned to its host's origin, and no silent pass without a browser."""
+    import tempfile, shutil
+    tmp = tempfile.mkdtemp()
+    wt = os.path.join(tmp, "wt")
+    shutil.copytree(os.path.join(HERE, "packs", "work-tracking"), wt, ignore=shutil.ignore_patterns("out"))
+    with open(os.path.join(wt, "rows.csv"), "a", encoding="utf-8") as f:   # a batch whose only row a rule holds
+        f.write("99-held-only,2026-11-30T09:00,issue:LAN-101,status,Backlog,standup 2026-11-30,observed,\n")
+    conn, data = rowapp.build(wt)
+    got = [b for b in data["batches"] if b["batch"] == "99-held-only"]
+    check(got == [{"batch": "99-held-only", "learned_at": "2026-11-30T09:00Z", "admitted": 0, "held": 1}],
+          "audit3: a batch the rules hold whole still shows in the page's receipts %s" % got)
+    check(any(r["run"] == "run:99-held-only" for r in data["receipts"]), "audit3: ...and has its kernel receipt")
+    shell = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
+    save = shell.split("type:'rowapp-save'", 1)[1].split("toast(", 1)[0]
+    check("'*'" not in save and save.rstrip().endswith("HOST);"), "audit3: the save message goes to the pinned host origin only")
+    check("e.origin!=='null'" in shell, "audit3: a host with no origin of its own is never trusted with saves")
+    check(shell.count("PENDING.push(") == 1 and "function stage(" in shell,
+          "audit3: one place adds rows to the pending batch, and it runs the gate (new item, propose, approve, link)")
+    if not BROWSER:
+        check(False, "audit3: the browser checks need node with Playwright (npm install playwright; npx playwright"
+                     " install chromium); a missing browser is a failure, not a pass")
+        shutil.rmtree(tmp)
+        return
+    page = rowapp.write_page(wt, data)
+    js = r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[1]);
+const out=await p.evaluate(()=>{const n0=window.rowappPending().length;
+ const held=window.rowappStage([{entity:'issue:LAN-101',attr:'status',value:'Backlog'}],'t1');
+ const badName=window.rowappStage([{entity:'edge:x​',attr:'from',value:'issue:LAN-101'}],'t2');
+ const badLink=window.rowappStage([{entity:'edge:ok',attr:'from',value:' issue:LAN-101'}],'t3');
+ const n1=window.rowappPending().length;
+ const good=window.rowappStage([{entity:'edge:ok',attr:'from',value:'issue:LAN-101'},{entity:'edge:ok',attr:'kind',value:'blocks'},
+   {entity:'edge:ok',attr:'to',value:'issue:LAN-102'},{entity:'edge:ok',attr:'rule',value:'set on this page'}],'t4');
+ return{n0,n1,n2:window.rowappPending().length,held,badName,badLink,good,name:[window.rowappGate('issue:LAN-101','kind','issue')]}});
+console.log(JSON.stringify({...out,errs}));await b.close()})();
+"""
+    res = subprocess.run(["node", "-e", js, page], capture_output=True, text=True, timeout=120, cwd=HERE)
+    try:
+        out = json.loads(res.stdout.strip().splitlines()[-1])
+    except (IndexError, ValueError):
+        out = {"errs": ["page did not run: " + (res.stderr or "no output")[-300:]]}
+    check(not out.get("errs"), "audit3: page runs %s" % out.get("errs", [])[:1])
+    check(out.get("held") == [["status", "HOLD-TRANSITION"]] and out.get("badName") == [["from", "REFUSED"]]
+          and out.get("badLink") == [["from", "REFUSED"]] and out.get("n1") == out.get("n0"),
+          "audit3: a held value, an invisible character in a link ID and a padded link end stage nothing %s" % out)
+    check(out.get("good") == [] and out.get("n2") == out.get("n0", 0) + 4, "audit3: positive control: a clean link stages its 4 rows")
+    shutil.rmtree(tmp)
+
+
 hostile_hunt()
 
 
@@ -362,6 +415,7 @@ depth()
 extensions()
 
 adversarial()
+audit3()
 if BROWSER:
     conn, data = rowapp.build(os.path.join(HERE, "packs", "work-tracking"))
     ents, incoming, outgoing = rowapp.state(conn)

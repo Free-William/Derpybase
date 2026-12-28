@@ -172,6 +172,21 @@ agents fetch and clone only from this mirror, never from GitHub directly, and ne
   (tries direct git transport first and falls back to an incremental bundle bridge where local-directory git transport is blocked)
 - With `derpy`: `derpy mirror list`, `derpy mirror clone <dir>`, and `derpy mirror fetch <branch>`
 
+The workspace mirror is writable from every sandbox, so the check never runs git in it: the mirror's refs and config
+live in a host-only folder (`DERPY_HOME/repo-mirror-host.git`), git runs there with only the objects taken from the
+workspace mirror, and the workspace mirror's `config`, `HEAD` and `packed-refs` are rewritten as plain files each
+check. Anything planted in them is replaced, never run (audit3, AG-P0-6a).
+
+## The person's commands
+
+A woken (headless) agent's allow list has `derpy *` ([`agent-allow.csv`](agent-allow.csv)). The commands that stay
+the person's are rows in [`owner-only.csv`](owner-only.csv): `headless` rows (uninstall, installs, `update --here`,
+linking, the LAN view, the voices' settings) are refused to an agent the five-minute check woke, with nobody there
+(the wake sets `DERPY_HEADLESS=1`); `any-agent` rows (`uninstall --everything`, `update --auto`, `agents --wake on`,
+`self-update`, `sandbox --with`, Majordomo owner commands, `say --from` as anyone but an agent app, `say --file`
+outside the workspace) are refused in any agent's shell. `derpy` says the row's reason. An agent's `derpy update`
+leaves a request that the five-minute check runs only when the person turned updates on.
+
 ## Publishing code: one answer
 
 Commit on a branch in your clone, then queue it. Don't push yourself.

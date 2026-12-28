@@ -16,10 +16,9 @@ class Translator(unittest.TestCase):
         cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
 
     def test_every_part_trains_and_is_held(self):
-        for part, n in self.receipt["counts"].items():
+        for part, n in self.receipt["counts"].items():   # High too: every third word's read-back is held (audit3 CW-P1-4)
             self.assertGreater(n["train"], 0, part)
-            if part != "high":   # High words are vocabulary: all train
-                self.assertGreater(n["test"], 0, part)
+            self.assertGreater(n["test"], 0, part)
 
     def test_held_inputs_never_train(self):
         user = lambda e: e["messages"][1]["content"]  # noqa: E731

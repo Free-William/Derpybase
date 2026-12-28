@@ -89,7 +89,7 @@ class Rows:
 
     def table(self, name):
         if name in self._cache:
-            return [dict(r) for r in self._cache[name]]
+            return _rows_copy(self._cache[name])
         path = os.path.join(self.folder, name + ".csv")
         decl = self.columns.get(name)
         if decl is None:
@@ -111,10 +111,15 @@ class Rows:
                         raise ValueError("%s line %d column %s: %r is not %s (%s)" % (path, n, c, r[c], decl[c], e))
                 out.append(row)
         self._cache[name] = out
-        return [dict(r) for r in out]
+        return _rows_copy(out)
 
     def tuples(self, name):
         return [tuple(r.values()) for r in self.table(name)]
+
+
+def _rows_copy(rows):
+    """Copies of cached rows, list cells included, so a caller can't change the cache (audit3 AG-P2-2)."""
+    return [{k: list(v) if isinstance(v, list) else v for k, v in r.items()} for r in rows]
 
 
 # ------------------------------------------------------------------------------------------------ type maps

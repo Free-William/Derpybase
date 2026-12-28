@@ -1,0 +1,3 @@
+key,value,why
+max_tokens,400,"The cap every kin.chat call sends. A member answers in two to four short lines; 200 (the old cap) left a thinking model no room at all (audit3 CW-P1-3, AG-P0-3). A reply that hits it is recorded with finish length and scored as cut, apart from wrong."
+thinking,off,"Six of the seven members and every Hearth pin are Qwen3.5 or Gemma 4, which think by default; their thinking counts against the cap. off sends reasoning_effort none (Ollama's /v1) and chat_template_kwargs enable_thinking false (llama-server). The tuned-model kit (train/hearth.py answer) and the training data use enable_thinking false too, so all three agree."

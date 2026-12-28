@@ -80,7 +80,7 @@ bring_in.py,"    opened = [_open_recorded(d) for d in ds]          # every deliv
 ",virtual staging: a promotion approves before checking the delivery
 bring_in.py,"                record_delivery(mapping_path, source, s, rec, learned_at)
 ",,virtual staging: a load records no delivery
-bring_in.py,"                lvl = ""field"" if r[""attr""] in fields else ""loaded""","                lvl = ""loaded""",levels: a column with a field row is reported as only loaded
+bring_in.py,"                lvl = ""field"" if (kind, r[""attr""]) in fields else ""loaded""","                lvl = ""loaded""",levels: a column with a field row is reported as only loaded
 send_out.py,"a[""row_digest""] == b.get(""row_digest"") and",,"B35 readback: dropping whole-row multiset digest lets cross-row swaps pass"
 io_core.py,"        if isinstance(v, bool):\n            return v, ""boolean is not a whole number""","        if False:\n            return v, ""boolean is not a whole number""","B35 typed reader: bool must never pass as int64"
 io_core.py,"        if isinstance(v, float):\n            return v, ""float is not allowed for exact int64""","        if isinstance(v, float):\n            return int(v), None","B35 typed reader: float must never coerce to int64"
@@ -176,7 +176,7 @@ bring_in.py,"            except (OSError, csv.Error, UnicodeError, ioc.IORefused
 bring_in.py,"                if len(out) > idx:\n                    summary = ""already committed: %s; not started: %s"" % (done, remaining)","                if False:\n                    summary = ""already committed: %s; not started: %s"" % (done, remaining)","B35 post-commit receipts: post-commit failure summary must not falsely claim stream commit failed"
 bring_in.py,"    if rd.fieldnames is not None and not set(DELIVERY_FIELDS).issubset(rd.fieldnames):","    if False:","B35 post-commit receipts: corrupt deliveries.csv header must raise IORefused instead of KeyError"
 bring_in.py,"    new = not os.path.exists(path) or os.path.getsize(path) == 0","    new = not os.path.exists(path)","B35 post-commit receipts: empty deliveries.csv file must still receive its header row"
-bring_in.py,"            if committed:\n                done = "", "".join(""%s from %s (batch %s)"" % (r[""stream""], r[""from_delivery""], r[""batch""]) for r in committed)","            if False:\n                done = "", "".join(""%s from %s (batch %s)"" % (r[""stream""], r[""from_delivery""], r[""batch""]) for r in committed)","B35 post-commit receipts: partial promote failure must report already-committed delivery batches"
+bring_in.py,"            if committed:\n                record()\n                done = "", "".join(""%s from %s (batch %s)"" % (r[""stream""], r[""from_delivery""], r[""batch""]) for r in committed)","            if False:\n                record()\n                done = "", "".join(""%s from %s (batch %s)"" % (r[""stream""], r[""from_delivery""], r[""batch""]) for r in committed)","B35 post-commit receipts: partial promote failure must report already-committed delivery batches"
 bring_in.py,"        w = csv.DictWriter(f, fieldnames=fields, lineterminator=""\\n"")","        w = csv.DictWriter(f, fieldnames=DELIVERY_FIELDS, lineterminator=""\\n"")","B35 delivery log: record_delivery must write in existing header column order"
 bring_in.py,"        if needs_separator:\n            f.write(""\\n"")","        if False:\n            f.write(""\\n"")","B35 delivery log: record_delivery must insert missing line boundary before appending"
 bring_in.py,"    except (csv.Error, UnicodeError) as exc:","    except csv.Error as exc:","B35 delivery log: read_deliveries must translate invalid UTF-8 to IORefused"
@@ -195,3 +195,9 @@ readers.py,    old.update(added),    pass,Singer growth: retain nullable additio
 readers.py,        if any(name in record for record in records):,        if False:,Singer growth: never retype an earlier extra
 readers.py,        if any(required):,        if False:,Singer growth: reject required additions
 readers.py,"        if len(types) != 2 or types.count(""null"") != 1:",        if False:,Singer growth: require explicit nullability
+send_out.py,"    return FORMULA_GUARD + text
+","    return text
+",audit3 CSV formula guard: guarded text written as is
+send_out.py,"            float(text)
+            return text",            return text,audit3 CSV formula guard: any signed text left unguarded
+readers.py,                r[c] = v[len(g):],                pass,audit3 CSV formula guard: reader keeps the guard

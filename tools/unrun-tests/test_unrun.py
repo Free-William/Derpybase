@@ -54,6 +54,57 @@ class UnrunTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 unrun.load_skips(p)
 
+    def test_extra_rows_need_a_why_and_a_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "extra.csv")
+            for body in ("path,why\nx.py,\n", "path,why\nnot/there.py,because\n"):
+                with open(p, "w") as f:
+                    f.write(body)
+                with self.assertRaises(ValueError):
+                    unrun.load_extras(p, d)
+
+    def test_committed_extras_join_the_plan(self):
+        extras = unrun.load_extras()
+        self.assertTrue(extras)
+        run, _ = unrun.plan(unrun.tracked_tests() + extras, unrun.workflow_text(), unrun.load_skips())
+        for e in extras:
+            self.assertIn(e, run)          # not test_*.py, not named by a workflow, so it runs here
+
+    def test_every_workflow_parses(self):
+        """audit3 AG-P0-12a: a workflow that isn't valid YAML never runs at all (sandbox.yml did, until PR 416)."""
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("needs pyyaml (the unrun-tests workflow installs it)")
+        for fn in sorted(os.listdir(unrun.WORKFLOWS)):
+            if fn.endswith((".yml", ".yaml")):
+                with open(os.path.join(unrun.WORKFLOWS, fn), encoding="utf-8") as f:
+                    doc = yaml.safe_load(f)
+                self.assertIn("jobs", doc, fn)
+                self.assertTrue(doc.get(True) or doc.get("on"), fn)   # PyYAML reads the bare key on as True
+
+    def test_a_pipe_never_hides_a_failure(self):
+        """audit3 AG-P2-3: GitHub's default run shell is bash -e without pipefail, so 'cmd | tee' passes when cmd
+        fails. A step that pipes must say shell: bash (which adds pipefail) or set pipefail itself."""
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("needs pyyaml (the unrun-tests workflow installs it)")
+        bad = []
+        for fn in sorted(os.listdir(unrun.WORKFLOWS)):
+            if not fn.endswith((".yml", ".yaml")):
+                continue
+            with open(os.path.join(unrun.WORKFLOWS, fn), encoding="utf-8") as f:
+                doc = yaml.safe_load(f)
+            for name, job in (doc.get("jobs") or {}).items():
+                default = ((job.get("defaults") or {}).get("run") or {}).get("shell") or \
+                          ((doc.get("defaults") or {}).get("run") or {}).get("shell")
+                for step in job.get("steps") or []:
+                    run = step.get("run") or ""
+                    if "| tee" in run and (step.get("shell") or default) != "bash" and "pipefail" not in run:
+                        bad.append("%s/%s: %s" % (fn, name, step.get("name") or run[:40]))
+        self.assertEqual(bad, [])
+
     def test_committed_skip_rows_load(self):
         rows = unrun.load_skips()
         self.assertTrue(all(r["kind"] for r in rows))

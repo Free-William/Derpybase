@@ -3996,7 +3996,7 @@ def _doc_counts():
     status = open(os.path.join(root, "STATUS.md"), encoding="utf-8").read()
     row = [ln for ln in status.splitlines() if ln.startswith("| Semantic layer (")]
     out["STATUS.md"] = int(re.search(r"(\d+) tests", row[0]).group(1)) if row else None
-    readme = open(os.path.join(root, "kernel", "README.md"), encoding="utf-8").read()
+    readme = open(os.path.join(root, "kernel/README.md"), encoding="utf-8").read()   # one path string, so site/test_evidence_scope.py sees which README
     line = [ln for ln in readme.splitlines() if ln.startswith("python test_semantic_layer.py")]
     out["kernel/README.md"] = int(re.search(r"(\d+) tests", line[0]).group(1)) if line else None
     return out

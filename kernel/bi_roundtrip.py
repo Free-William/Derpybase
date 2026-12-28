@@ -54,6 +54,12 @@ import zipfile
 import zlib
 import xml.etree.ElementTree as ET
 
+
+def _read(path, encoding=None):
+    """The whole file, closed at once (audit3 CX-16: a bare open().read() left ResourceWarnings in the evidence log)."""
+    with open(path, encoding=encoding) as f:
+        return f.read()
+
 VERSION = "bi_roundtrip v0.1 (draft)"
 DATATYPES = ("string", "int64", "double", "decimal", "date", "datetime", "boolean")
 AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
@@ -1084,6 +1090,9 @@ def pbi_relationships(ir):
 
 
 def _safe_file(name):
+    """One path component: separators and Windows-reserved characters become '_', and a name of dots (and spaces)
+    alone ('.', '..') keeps its length as underscores, so no table or source file name can point outside the folder it
+    is written into (audit3 AG-P1-12d, C97-14)."""
     name = re.sub(r'[<>:"/\\|?*]', "_", name)
     # '.', '..' or nothing but dots and spaces names a folder, not a file: Data/derpy/.. left the package and
     # data/.. was the data folder's parent (C97-14). Such a name keeps its length as underscores.
@@ -2543,7 +2552,7 @@ def parse_tmdl_folder(folder):
     for root, _dirs, files in os.walk(folder):
         for f in sorted(files):
             if f.endswith(".tmdl"):
-                texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+                texts.append(_read(os.path.join(root, f), encoding="utf-8-sig"))
     return parse_tmdl("\n".join(texts))
 
 
@@ -2747,7 +2756,7 @@ def import_tableau(path_or_text, path=None):
                 inner = [n for n in z.namelist() if n.endswith((".tds", ".twb"))][0]
                 text = z.read(inner).decode("utf-8")
         else:
-            text = open(path, encoding="utf-8").read()
+            text = _read(path, encoding="utf-8")
     else:
         text = path_or_text
     root = _unflag(ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text))

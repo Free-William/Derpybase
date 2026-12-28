@@ -113,7 +113,7 @@ Checks:
 
 `scene-tower` and `scene-hourglass` redraw the tall-table tower and the architecture hourglass from pieces. They carry `data: 'pipeline'` and read `K.PIPE`, not `K.R`. `build.py` inlines `../pipeline.json` trimmed to the fields they read, as `window.PIPE` (the same shapes as pipeline.json, so the whole file works too), plus the output half of the hourglass as `architecture_bridge.build()` makes it (`PIPE.arch`). Its boot code sets `K.PIPE`.
 
-- `entries/_scene-kit.js` is shared by both. It pushes no form. `K.scene.facts(K.PIPE)` is the one place counts come from (22,388 intake rows, 21,897 tall rows, and so on), the way the two bridges read them.
+- `entries/_scene-kit.js` is shared by both. It pushes no form. `K.scene.facts(K.PIPE)` is the one place counts come from (22,388 intake rows, 21,895 tall rows, and so on), the way the two bridges read them.
 - Pieces: tower = stack up to (intake rows, tags, tall rows, report columns), coloured by (nothing, source, kind of file, date learned, gate result), grouping (every row, a block per 100, a block per 1000), drawn as (tower, baggage tags, index cards). Hourglass = layers (whole, input half, neck, output half), width shows (rows, fields, sources), the gate shows (only what passes, held rows, held and refused), runs (left to right, top to bottom).
 - "Build it" replays the stacking from empty. Nothing animates under `prefers-reduced-motion`.
 - Optional entry fields `hint` and `glyph` give the workbench an example ask and a picker icon.

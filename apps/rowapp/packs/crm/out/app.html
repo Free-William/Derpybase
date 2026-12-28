@@ -227,6 +227,7 @@ const bare=c=>c.replace(/^[~%]/,''),head=c=>label(bare(c))+(c[0]=='~'?' so far':
 
 /* ---- the gate, client side: dictionary, domain, transition rules ---- */
 function typeOk(t,v){const x=v;if(t=='text'||t=='code')return true;
+ if(t=='name')return /^[A-Za-z0-9_@.:|=\-]+$/.test(x)&&!x.includes('--');/* the kernel's 'name' type (audit3 AG-P1-14a) */
  if(t=='integer')return /^-?[0-9]+$/.test(x);
  if(t=='decimal')return /^-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(x);
  if(t=='date'){if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const p=x.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return d.getUTCFullYear()==p[0]&&d.getUTCMonth()==p[1]-1&&d.getUTCDate()==p[2]}
@@ -247,16 +248,26 @@ function gate(entity,attr,value,rec){const d=DIC[attr];
   if(starts.length&&!starts.some(r=>(r.to==value||r.to=='*')&&(!r.requires||ev(X(r.requires),after,S))))return{ok:false,code:'HOLD-TRANSITION',why:`a new record can't start with ${attr} '${value}'`};
   const bad=rules.find(r=>r.from=='(new)'&&r.mode=='guard'&&(r.to==value||r.to=='*')&&!ev(X(r.requires),after,S));if(bad)return{ok:false,code:'HOLD-TRANSITION',why:bad.message||'requires '+bad.requires}}
  return{ok:true,why:'passes the dictionary and the rules: it would be admitted, origin supplied'}}
-function propose(entity,attr,value){const g=gate(entity,attr,value);
- if(g.ok){PENDING.push({entity,attr,value,source:'this page',origin:'supplied',approval:'pending'});renderPending();rerender()}
- return g}
+/* the kernel's name checks (name-checks.csv): an entity ID can't be empty, padded or hold an invisible character */
+function nameProblem(n){if(!n||!n.trim())return'the entity ID is empty';if(n!==n.trim())return`the entity ID '${n}' has surrounding whitespace`;
+ if(/\p{Cf}/u.test(n))return`the entity ID '${n}' holds an invisible character`;return''}
+/* every row a person adds on this page passes here: values through gate(), link rows (edge:*) through the name checks the
+   kernel gives them. One refused row stages nothing (audit3 AG-P1-14a: approving and linking skipped the gate). */
+function gateRow(p,rec){const np=nameProblem(p.entity);if(np)return{ok:false,code:'REFUSED',why:np};
+ if(p.entity.startsWith('edge:'))return['from','kind','to','rule'].includes(p.attr)?(p.attr=='rule'||!nameProblem(p.value)?{ok:true,why:'a link row'}:{ok:false,code:'REFUSED',why:`link ${p.attr} '${p.value}' isn't an entity ID`}):{ok:false,code:'REFUSED',why:`'${p.attr}' isn't a link attribute`};
+ return gate(p.entity,p.attr,p.value,rec)}
+function stage(rows,group,rec){const bad=rows.map(p=>[p,gateRow(p,rec)]).filter(x=>!x[1].ok);if(bad.length)return bad;
+ for(const p of rows)PENDING.push({entity:p.entity,attr:p.attr,value:p.value,source:'this page',origin:'supplied',approval:'pending',group});
+ renderPending();rerender();return[]}
+function propose(entity,attr,value){const g=gateRow({entity,attr,value});if(g.ok)stage([{entity,attr,value}]);return g}
 /* A host page that owns the store (Derpy Home) says so; only then does this page offer to save. */
 const DOC_TAGS=['h1','h2','h3','p','li','small'];/* docs.csv blocks become tags: only these */
-let EMBED=false,HOST='';addEventListener('message',e=>{if(e.source===parent&&parent!==window&&e.data&&e.data.type=='rowapp-host'){EMBED=true;HOST=e.origin;renderPending();rerender()}});
+/* The host's origin is pinned when it says hello; a host with no origin of its own (a file page) can't receive saves. */
+let EMBED=false,HOST='';addEventListener('message',e=>{if(e.source===parent&&parent!==window&&e.data&&e.data.type=='rowapp-host'&&e.origin&&e.origin!=='null'){EMBED=true;HOST=e.origin;renderPending();rerender()}});
 function renderPending(){const el=$('pending');if(!PENDING.length){el.style.display='none';return}
  const csv=PENDING.map(p=>['pending',DATA.today+'T23:59',p.entity,p.attr,p.value,'this page','supplied',''].map(v=>/[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',')).join('\n');
  el.style.display='block';el.innerHTML=`<b>${PENDING.length} change${PENDING.length>1?'s':''} pass the gate</b><br><span style="color:var(--soft)">${EMBED?'Saving sends them through the same gate into your store, as one batch.':"A page can't write the store. Copy these rows into rows.csv as a new batch and rebuild."}</span><pre>${esc(csv)}</pre>${EMBED?'<button class="btn" id="sv">Save to my store</button> ':''}<button class="btn ${EMBED?'ghost':''}" id="cp">Copy rows</button> <button class="btn ghost" id="undo">Undo last</button>`;
- if(EMBED)$('sv').onclick=()=>{parent.postMessage({type:'rowapp-save',view:VIEW.replace(/^_/,''),rows:PENDING.map(p=>({entity:p.entity,attr:p.attr,value:p.value}))},HOST&&HOST!='null'?HOST:'*');toast('Sent to your store')};
+ if(EMBED)$('sv').onclick=()=>{parent.postMessage({type:'rowapp-save',view:VIEW.replace(/^_/,''),rows:PENDING.map(p=>({entity:p.entity,attr:p.attr,value:p.value}))},HOST);toast('Sent to your store')};
  $('cp').onclick=()=>navigator.clipboard?.writeText(csv).then(()=>toast('Copied'),()=>toast('Copy was blocked; select the text instead'));
  $('undo').onclick=()=>{const g=PENDING.pop().group;while(g&&PENDING.length&&PENDING[PENDING.length-1].group==g)PENDING.pop();renderPending();rerender()}}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3800)}
@@ -518,10 +529,9 @@ function newForm(v0,kind){const k=kind||v0.entity_kind,v=DATA.views.find(x=>x.en
  $('nf').onsubmit=e2=>{e2.preventDefault();const vals=fs.map((a,i)=>[a,$('nf'+i).value]).filter(x=>x[1].trim()!=='');if(!vals.length)return;
   const slug=vals[0][1].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'item';let id=k+':'+slug,n=2;while(S.ents[id])id=k+':'+slug+'-'+n++;
   const rec={id,kind:k,...Object.fromEntries(vals)};/* (new) rules see the whole new record, not one field at a time */
-  const bad=vals.map(([a,x])=>[a,gate(id,a,x,rec)]).filter(x=>!x[1].ok);
-  if(bad.length){$('nv').innerHTML=bad.map(([a,g])=>`<div class="verdict bad"><b>${esc(g.code)}</b> ${esc(label(a))}: ${esc(g.why)}</div>`).join('');return}
-  for(const[a,x]of[['kind',k],...vals])PENDING.push({entity:id,attr:a,value:x,source:'this page',origin:'supplied',approval:'pending',group:id});
-  renderPending();d.dataset.e=id;rerender();toast('Added. It passes the gate.')}}
+  const bad=stage([['kind',k],...vals].map(([a,x])=>({entity:id,attr:a,value:x})),id,rec);
+  if(bad.length){$('nv').innerHTML=bad.map(([p,g])=>`<div class="verdict bad"><b>${esc(g.code)}</b> ${esc(label(p.attr))}: ${esc(g.why)}</div>`).join('');return}
+  d.dataset.e=id;rerender();toast('Added. It passes the gate.')}}
 
 /* ---- detail drawer: every value with its origin, approval, source and history ---- */
 function openD(id){const e=S.ents[id];const d=$('drawer');d.dataset.e=id;const hist=DATA.store.filter(r=>r.entity==id&&r.learned_at<=T).sort((a,b)=>a.learned_at.localeCompare(b.learned_at)||a.id-b.id);
@@ -542,20 +552,21 @@ function proposedOf(id,e){const out=Object.keys(e._meta).filter(a=>e._meta[a].ap
  for(const[eid,ed]of Object.entries(S.maybe))if(ed.from==id&&!S.edges[eid])for(const a of Object.keys(ed))out.push({entity:eid,attr:a,value:ed[a],link:ed});return out}
 function approveBox(id,e){if(!e||T!=TIMES[TIMES.length-1])return'';const ps=proposedOf(id,e);if(!ps.length)return'';const links=[...new Set(ps.filter(p=>p.link).map(p=>p.link))];
  return `<h3>Proposed, not yet yours</h3><div class="verdict">${ps.filter(p=>!p.link).map(p=>`<div><b>${esc(label(p.attr))}</b>: ${esc(show(p.attr,p.value))} <span class="pill prop">${esc(e._meta[p.attr].source)}</span></div>`).join('')}${links.map(l=>`<div>link, ${esc(l.kind)}: ${esc(nameOf(l.to))}</div>`).join('')}<button class="btn" id="apv" style="margin-top:8px">Approve all of it</button></div>`}
-$('dbody').addEventListener('click',e=>{if(e.target.id!='apv')return;const id=$('drawer').dataset.e;for(const p of proposedOf(id,S.ents[id]))PENDING.push({entity:p.entity,attr:p.attr,value:p.value,source:'this page',origin:'supplied',approval:'pending',group:'approve:'+id});renderPending();rerender();toast('Approved here. Save to keep it.')});
+$('dbody').addEventListener('click',e=>{if(e.target.id!='apv')return;const id=$('drawer').dataset.e;const bad=stage(proposedOf(id,S.ents[id]),'approve:'+id);
+ if(bad.length){toast('Not approved: '+bad.map(([p,g])=>`${label(p.attr)} ${g.code}: ${g.why}`).join('; '));return}toast('Approved here. Save to keep it.')});
 /* a link is rows too (from, kind, to, rule). Offer the link kinds this sort of item already uses, to the sorts of things they point at. */
 function linkForm(e){if(!e||T!=TIMES[TIMES.length-1])return'';const ks={};for(const ed of Object.values(S.edges)){if(S.ents[ed.from]?.kind==e.kind&&S.ents[ed.to])(ks[ed.kind]??=new Set()).add(S.ents[ed.to].kind)}
  const opts=Object.entries(ks).flatMap(([k,tk])=>Object.values(S.ents).filter(t=>tk.has(t.kind)&&t.id!=e.id).sort((x,y)=>nameOf(x.id).localeCompare(nameOf(y.id))).map(t=>`<option value="${esc(k+'|'+t.id)}">${esc(k)}: ${esc(nameOf(t.id))}</option>`));
  return opts.length?`<h3>Add a link</h3><form class="prop" id="lf" style="grid-template-columns:1fr auto"><select id="lt" aria-label="Link">${opts.join('')}</select><button class="btn">Add</button></form>`:''}
 $('dbody').addEventListener('submit',e=>{if(e.target.id!='lf')return;e.preventDefault();const from=$('drawer').dataset.e,[kind,to]=$('lt').value.split('|'),id=`edge:${from}:${kind}:${to}`;
- for(const[a,x]of[['from',from],['kind',kind],['to',to],['rule','set on this page']])PENDING.push({entity:id,attr:a,value:x,source:'this page',origin:'supplied',approval:'pending',group:id});
- renderPending();rerender();toast('Link added')});
+ const bad=stage([['from',from],['kind',kind],['to',to],['rule','set on this page']].map(([a,x])=>({entity:id,attr:a,value:x})),id);
+ toast(bad.length?'Link refused: '+bad.map(([p,g])=>g.why).join('; '):'Link added')});
 $('closeD').onclick=()=>{$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true')};
 $('dbody').addEventListener('click',e=>{const t=e.target.closest('[data-e]');if(t&&t.id!='drawer')openD(t.dataset.e)});   /* the drawer carries data-e itself: a click on a form inside it isn't a link */
 document.addEventListener('keydown',e=>{if(e.key=='Escape')$('closeD').click()});
 
 /* ---- the clock ---- */
-window.rowappState=()=>S;window.rowappPropose=(e,a,v)=>propose(e,a,v);window.rowappPending=()=>PENDING;window.rowappDrawn=()=>FLOWS.map((w,i)=>{const m=flowModel(w,i);return{attr:w.attr,states:w.states,here:Object.fromEntries(w.states.map(s=>[s,m.here[s].length])),arcs:m.arcs.map(a=>[a.from,a.to,a.n.length,a.held.length,!!a.rule]),stubs:m.stubs.length}});window.rowappGate=(e,a,v)=>gate(e,a,v);
+window.rowappState=()=>S;window.rowappPropose=(e,a,v)=>propose(e,a,v);window.rowappPending=()=>PENDING;window.rowappDrawn=()=>FLOWS.map((w,i)=>{const m=flowModel(w,i);return{attr:w.attr,states:w.states,here:Object.fromEntries(w.states.map(s=>[s,m.here[s].length])),arcs:m.arcs.map(a=>[a.from,a.to,a.n.length,a.held.length,!!a.rule]),stubs:m.stubs.length}});window.rowappGate=(e,a,v)=>gate(e,a,v);window.rowappStage=(rows,group)=>stage(rows,group).map(([p,g])=>[p.attr,g.code]);
 const sl=$('asof');sl.max=TIMES.length-1;sl.value=TIMES.length-1;
 const setT=()=>{T=TIMES[+sl.value];$('asofLabel').textContent=T.replace('T',' ').replace('Z','')+(+sl.value==TIMES.length-1?' (latest)':'');rerender()};
 sl.oninput=setT;

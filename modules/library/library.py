@@ -66,8 +66,17 @@ def gate_fields(lib, r):
     return f'missing {", ".join(miss)}' if miss else ''
 
 
+def gate_id(lib, r):
+    # the id and format become file names (.cache/<dataset>.<format>, music extracts): plain names only (AG-P1-15e)
+    if not re.match(r'^[a-z0-9][a-z0-9_-]*$', r.get('dataset') or ''): return 'dataset id must be a plain name: a-z, 0-9, - and _'
+    if not re.match(r'^[a-z0-9][a-z0-9-]*$', r.get('format') or ''): return 'format must be a plain name: a-z, 0-9 and -'
+    return ''
+
+
 def gate_https(lib, r):
-    return '' if r['url'].startswith('https://') else 'the url must be https'
+    if not r['url'].startswith('https://'): return 'the url must be https'
+    # the page draws the landing link, so a javascript: or data: address never gets that far (AG-P1-15e)
+    return '' if not r.get('landing') or r['landing'].startswith(('https://', 'http://')) else 'the landing page must be http(s)'
 
 
 def gate_licence(lib, r):
@@ -115,7 +124,7 @@ def gate_unique(lib, r):
     return f'already in the library as {same[0]["dataset"]!r}' if same else ''
 
 
-GATES = [('fields', gate_fields), ('https', gate_https), ('licence', gate_licence), ('topic', gate_topic),
+GATES = [('fields', gate_fields), ('id', gate_id), ('https', gate_https), ('licence', gate_licence), ('topic', gate_topic),
          ('place', gate_place), ('status', gate_status), ('recipe', gate_recipe), ('columns', gate_columns),
          ('unique', gate_unique)]
 
@@ -153,6 +162,8 @@ def http_get(url):
 def op_fetch(lib, d, state, s):
     r = lib.ds(d)
     path = os.path.join(CACHE, d + '.' + (r['format'].split('-')[0] or 'bin'))  # zip, csv, json
+    if os.path.dirname(os.path.realpath(path)) != os.path.realpath(CACHE):   # never a path out of the cache (AG-P1-15e)
+        raise ValueError(f'dataset {d!r} would be cached outside {CACHE}')
     if lib.fetcher is http_get and os.path.exists(path) and r['sha256']:
         data = open(path, 'rb').read()
     else:

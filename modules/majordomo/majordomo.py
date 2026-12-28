@@ -16,6 +16,7 @@ timers are rows (duty-kinds.csv) and the witness test is rows (witness.csv). Thi
 - the monitor is the box's five-minute link check (connect.tick), which runs outside every agent; no new startup
   entry or scheduled task is needed.
 """
+import calendar
 import csv
 import hashlib
 import json
@@ -82,6 +83,7 @@ CHECKS = {
 class Majordomo:
     def __init__(self, path, box="box", clock=time.time):
         self.path, self.box, self.clock = str(path), box, clock
+        self.fault_before_commit = False          # tests set this to inject a fault; no command field can (audit3)
         self.db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
@@ -153,7 +155,7 @@ class Majordomo:
             receipt = self._transition(t, d, cmd, now, mode, role)
             db.execute("insert into receipt values(?,?,?,?,?,?)", (cmd["sender"], cmd["duty"], cmd["cmd_id"],
                                                                      payload, json.dumps(receipt), now))
-            if cmd.get("fail_before_commit") == "yes":          # tests: an injected fault rolls everything back
+            if self.fault_before_commit:                         # tests: an injected fault rolls everything back
                 raise Refused("injected_fault", 500)
             db.execute("commit")
             return receipt
@@ -379,7 +381,7 @@ class Majordomo:
 def _passed(reset, now):
     """True when a recorded reset time (ISO 8601 UTC) has passed. Unknown stays unknown (A1): never True."""
     try:
-        return time.mktime(time.strptime(reset[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone <= now
+        return calendar.timegm(time.strptime(reset[:19], "%Y-%m-%dT%H:%M:%S")) <= now   # UTC, whatever the DST
     except (TypeError, ValueError):
         return False
 
@@ -408,7 +410,27 @@ def read_inbox(md, inbox, done_dir=None):
     out = []
     if not inbox.is_dir():
         return out
+    work = inbox.parent
+
+    def linked(p):
+        """A link a sandbox planted (to the person's files) is never read or written through (AG-P0-6c)."""
+        p = Path(p)
+        if p.is_symlink() or getattr(p, "is_junction", lambda: False)():
+            return True
+        if not p.exists():
+            return False
+        try:                                      # relative_to, not a string prefix: /work-secret isn't /work
+            p.resolve().relative_to(work.resolve())
+            return False
+        except ValueError:
+            return True
+    if linked(inbox):
+        return out
     for f in sorted(inbox.glob("*.json")):
+        if linked(f):
+            f.unlink()
+            out.append((f.name, {"ok": False, "refused": "a_link_is_never_followed"}))
+            continue
         try:
             cmd = json.loads(f.read_text("utf-8"))
             if cmd.get("role") in ("owner", "monitor"):
@@ -423,6 +445,11 @@ def read_inbox(md, inbox, done_dir=None):
         except (ValueError, OSError, AttributeError) as e:
             res, sub = {"ok": False, "refused": "unreadable: %s" % e}, "refused"
         dest = inbox / sub
+        if linked(dest):                                # a planted link goes; the real folder is made below
+            try:
+                dest.unlink()
+            except OSError:
+                dest.rmdir()                            # a Windows junction
         dest.mkdir(exist_ok=True)
         f.replace(dest / f.name)
         (dest / (f.stem + ".receipt.json")).write_text(json.dumps(res, indent=1), "utf-8")

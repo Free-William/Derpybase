@@ -98,6 +98,14 @@ def encode(writer, seq, prev, written_at, rows, seen=1):
     return "%s.%06d.%s.csv" % (writer, seq, sha(data)[:12]), data
 
 
+def _batch_lines(meta):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    for a in META:
+        w.writerow(("#batch", a, meta[a], "supplied"))
+    return [line.encode("utf-8") for line in buf.getvalue().splitlines(keepends=True)]
+
+
 def decode(name, data):
     """-> (meta, rows) or raises ValueError naming the problem."""
     m = NAME_RE.fullmatch(name)
@@ -118,6 +126,10 @@ def decode(name, data):
     body = [r for r in rows if r["entity"] != "#batch"]
     if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):
         raise ValueError("its #batch rows don't match its name")
+    # One parser for #batch (AG-P1-11, audit3): order_key and seen_of read the raw bytes before decoding, so the
+    # five #batch rows must be exactly the lines encode writes, once each, right after the header.
+    if data.splitlines(keepends=True)[1:6] != _batch_lines(meta) or len(rows) - len(body) != len(META):
+        raise ValueError("its #batch rows must be the five lines encode writes, once each, after the header")
     if not re.fullmatch(r"[1-9]\d{0,15}", meta["seen"]):
         raise ValueError("its place in line (#batch seen) isn't a whole number")
     if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", meta["written_at"]):
@@ -242,7 +254,8 @@ class ListingBus:
         self.listing, self.files = listing, files
 
     def entries(self):
-        with open(self.listing, encoding="utf-8") as f:
+        # utf-8-sig: Windows PowerShell 5.1's Set-Content -Encoding UTF8 (fleet-tick.ps1) writes a BOM (AG-P1-11)
+        with open(self.listing, encoding="utf-8-sig") as f:
             items = json.load(f)
         if isinstance(items, dict):
             items = items.get("files") or items.get("items") or []
@@ -251,6 +264,9 @@ class ListingBus:
             name = it.get("name") or it.get("Name") or it.get("title")
             created = it.get("createdTime") or (it.get("Metadata") or {}).get("btime")
             if not name or not created or not name.endswith(".csv"):
+                continue
+            # a listed name is a file in the downloads folder, never a path (AG-P1-11, audit3)
+            if os.path.basename(name) != name or "/" in name or "\\" in name or name.startswith("."):
                 continue
             p = os.path.join(self.files, name)
             data = open(p, "rb").read() if os.path.exists(p) else None
@@ -623,6 +639,11 @@ def fleet_scope(r, writer, ents, at, staged_by_ent):
         if kind == "member" and attr == "writer" and value == "yes" and ents.get(ent, {}).get("writer") != "yes":
             up = [e for e in ents.values() if e.get("kind") == "member" and e.get("writer") == "yes"
                   and e["id"].startswith("member:" + g["prefix"])]
+            # writers made earlier in this same batch count too (AG-P1-08, audit3): new members, and members that
+            # exist but don't write yet (round 2: declared in one batch, flipped together in the next)
+            up += [x for x in sorted(staged_by_ent) if x < ent and x.startswith("member:" + g["prefix"])
+                   and ents.get(x, {}).get("writer") != "yes"     # already counted above when it writes now
+                   and any(r["attr"] == "writer" and r["value"] == "yes" for r in staged_by_ent[x])]
             if len(up) >= int(g.get("max_vms") or 0):
                 return "%s's grant lets %d VMs write at once, and %d already do" % (g["box"], int(g.get("max_vms") or 0),
                                                                                  len(up))
@@ -635,8 +656,12 @@ def fleet_caps(keep, ents, at):
     Returns [(row, reason)] for the rows to hold (HOLD-QUOTA)."""
     held, seen = [], {}
     for r in keep:
-        if r["entity"].startswith("vm:") and r["entity"] not in ents:
+        if r["entity"].startswith("vm:"):
             seen.setdefault(r["entity"], {})[r["attr"]] = r["value"]
+    # A VM counts as new when it isn't on the bus yet, or when it's taken down (want gone, or gone or failed) and
+    # this batch asks for it running again: the two-step gone -> running took no place before (AG-P1-08, audit3).
+    seen = {ent: dict(ents.get(ent, {}), **v) for ent, v in seen.items()
+            if ent not in ents or (not vm_active(ents[ent]) and v.get("want") == "running")}
     taken = {}
     for ent, v in sorted(seen.items()):
         if v.get("want") == "gone":
@@ -655,7 +680,10 @@ def fleet_caps(keep, ents, at):
         except ValueError:
             continue   # the kernel refuses a non-integer
         why = None
-        if n + 1 > int(g.get("max_vms") or 0):
+        if c < 1 or m < 1:     # a negative size would make room for others (AG-P1-08, audit3)
+            why = "a VM asks for a whole number above 0 of CPUs and MB of memory (cpus %s, mem_mb %s)" % (
+                v.get("cpus") or "blank", v.get("mem_mb") or "blank")
+        elif n + 1 > int(g.get("max_vms") or 0):
             why = "%s's grant allows %s VMs at once, and %d are up" % (g["box"], g.get("max_vms") or 0, n)
         elif cpus + c > int(g.get("max_cpus") or 0):
             why = "%s's grant allows %s CPUs across its VMs; %d are in use and this asks for %d" % (
@@ -1586,9 +1614,17 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
     for e in sorted(mine, key=lambda e: e["id"]):
         if not resting and e.get("status") == "claimed" and claim_state(f, e) == "settled":
             if run:
+                import shlex
                 import subprocess
-                subprocess.Popen(run, shell=True, env=dict(os.environ, SWITCHBOARD_WORK=e["id"],
-                                                          SWITCHBOARD_TITLE=e.get("title", "")))
+                # The command is the operator's; the title comes off the bus. No shell on POSIX, and the title
+                # loses every character a shell or cmd.exe reads as syntax (AG-P1-11, audit3). Windows keeps
+                # cmd.exe for .cmd shims (claude.cmd), with the title made inert the same way.
+                env = dict(os.environ, SWITCHBOARD_WORK=e["id"],
+                           SWITCHBOARD_TITLE=re.sub(r"[`$;&|<>^%!\"\r\n]", " ", e.get("title", "")))
+                if os.name == "nt":
+                    subprocess.Popen(run, shell=True, env=env)
+                else:
+                    subprocess.Popen(shlex.split(run), shell=False, env=env)
             change(bus, writer, e["id"], [("status", "running")], written_at=utc(t), state_path=state_path)
             did.append("started " + e["id"])
     box = ents.get(me, {}).get("box", "")

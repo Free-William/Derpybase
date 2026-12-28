@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ['modules/timelines/**']
+permissions:
+  contents: read   # AG-P1-15g: the token reads; nothing here writes back
+
 jobs:
   bench:
     runs-on: ubuntu-latest

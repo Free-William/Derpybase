@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Run every tracked test_*.py that no CI workflow names (see README.md). Skips come from rows/skip.csv."""
+"""Run every tracked test_*.py that no CI workflow names (see README.md). Skips come from rows/skip.csv; checks that
+aren't named test_*.py (mutation runners, check scripts) join from rows/extra.csv."""
 import argparse
 import csv
 import os
@@ -11,12 +12,25 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SKIP = os.path.join(HERE, "rows", "skip.csv")
+EXTRA = os.path.join(HERE, "rows", "extra.csv")
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 
 
 def tracked_tests(repo=REPO):
     out = subprocess.run(["git", "ls-files", "*test_*.py"], cwd=repo, capture_output=True, text=True, check=True)
     return sorted(p for p in out.stdout.splitlines() if os.path.basename(p).startswith("test_"))
+
+
+def load_extras(path=EXTRA, repo=REPO):
+    """Checks with other names that should run here too, each with a why; a listed file that is gone is an error."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        if not r["path"] or not r["why"].strip():
+            raise ValueError("extra row needs a path and a why: %r" % r)
+        if not os.path.exists(os.path.join(repo, r["path"])):
+            raise ValueError("extra row names a file that isn't there: %s" % r["path"])
+    return [r["path"] for r in rows]
 
 
 def workflow_text(folder=WORKFLOWS):
@@ -97,7 +111,7 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="print the plan and exit")
     ap.add_argument("--timeout", type=int, default=600)
     a = ap.parse_args(argv)
-    run, skipped = plan(tracked_tests(), workflow_text(), load_skips())
+    run, skipped = plan(tracked_tests() + load_extras(), workflow_text(), load_skips())
     if a.list:
         for p in run:
             print("run   %s" % p)

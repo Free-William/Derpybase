@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/engines/**", "semantic-layer/ux/viz/viz.js", ".github/workflows/engines.yml"]
+permissions:
+  contents: read   # AG-P1-15g: the token reads; nothing here writes back
+
 jobs:
   test:
     runs-on: ubuntu-latest

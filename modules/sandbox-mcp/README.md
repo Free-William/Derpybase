@@ -7,7 +7,7 @@ computer or drive, and nothing is shared between conversations.
 | File | One row is |
 |---|---|
 | `rows/tools.csv` | a tool: its name, whether it only reads (`readOnlyHint`, which ChatGPT uses to ask before writes), the kernel call, its arguments, and what the AI is told about it |
-| `rows/limits.csv` | a limit: how long a store lives idle (60 min), how many at once (200), rows per batch (500), request size, allowed browser origins (none) |
+| `rows/limits.csv` | a limit: how long a store lives idle (60 min), how many at once (200), rows per batch (500), batches (40) and rows (20,000) per store, request size, allowed browser origins (none) |
 | `rows/about.csv` | a line of the greeting every AI gets on connect |
 
 `serve.py` reads the rows and calls the reference kernel's own functions (`kernel/derpybase_mini.py`). Standard

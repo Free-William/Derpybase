@@ -92,6 +92,8 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
   await p.context().close();
 
   check('no page errors', errs.length === 0, errs);
+  // audit3 AG-P2-3: no eval, so the page can run under a strict CSP (script-src without 'unsafe-eval')
+  check('rig.js reads the page\'s names without eval', !/\beval\s*\(|new Function\s*\(/.test(require('fs').readFileSync(path.join(__dirname, 'rig.js'), 'utf8')));
   await b.close();
   console.log(`\nrig: ${n - failed.length}/${n} passed`); process.exit(failed.length ? 1 : 0);
 })();

@@ -30,5 +30,7 @@ jobs:
         env:
           DERPY_TOMCHECK: tools/bi-check/tomcheck/bin/Release/net8.0/tomcheck.dll
         run: python -m unittest modules/rights/test_rights.py
-      - name: Deliberate breaks
+      - name: Deliberate breaks (TOM included, so breaks only TOM would see are counted too)
+        env:
+          DERPY_TOMCHECK: tools/bi-check/tomcheck/bin/Release/net8.0/tomcheck.dll
         run: python modules/rights/mutate.py

@@ -27,9 +27,9 @@ Our human asked for the same quality at the two ends of the middle: the **stagin
 | Add SUSP-RVW to Bluebonnet's line statuses | dictionary row | releases 1 HOLD-UNKNOWN-CODE |
 | Pad four-digit ZIPs | intake transform, raw kept | releases 3 HOLD-CONFLICT (01090 and 1090 now agree) |
 | Declare a blank aid category | dictionary row (blank_meaning) | releases 4 HOLD-BLANK; the spans are admitted with a declared blank |
-| All five together | | 0 holds |
+| All five together | | 2 HOLD-CONFLICT, 3 HOLD-REVERSED-SPAN remain |
 | Withdraw D-PIPE-01 | intake (no declared format) | refuses 7 more East Calder units |
-| Strict approval policy | policy | 0 data rows approved; 21,712 proposed |
+| Strict approval policy | policy | 0 data rows approved; 21,707 proposed |
 
 ![Drop a file and get suggested mappings](images/pipeline-motion-drop-a-file.gif)
 
@@ -48,7 +48,7 @@ The summary counts matched the kernel on every mix the reviewer tried. On the UX
 
 ## What it shows, and where the numbers come from
 
-[`pipeline_bridge.py`](../semantic-layer/ux/pipeline_bridge.py) feeds the frozen stage-A inputs (claim headers, claim lines and eligibility for three payers, plus the member crosswalk) through `kernel/derpybase_mini.py`'s real `stage()` and `admit()`, in the order `load_manifest.csv` says they were learned. The page shows what the kernel recorded: 27 admission attempts (26 admitted, 1 refused), 21,897 store rows, 185 link rows and 10 holds at the gate, plus 3 values held at intake (below). It doesn't fold claim chains, settle amounts or apply precedence, so it is **not the flagship build** and its counts are not answers. It never opens `data/stage-a/planted/`.
+[`pipeline_bridge.py`](../semantic-layer/ux/pipeline_bridge.py) feeds the frozen stage-A inputs (claim headers, claim lines and eligibility for three payers, plus the member crosswalk) through `kernel/derpybase_mini.py`'s real `stage()` and `admit()`, in the order `load_manifest.csv` says they were learned. The page shows what the kernel recorded: 27 admission attempts (26 admitted, 1 refused), 21,895 store rows, 185 links (740 link rows) and 15 holds at the gate, plus 3 values held at intake (below). It doesn't fold claim chains, settle amounts or apply precedence, so it is **not the flagship build** and its counts are not answers. It never opens `data/stage-a/planted/`.
 
 | Tab | What you see | Studio pieces it reuses |
 |---|---|---|

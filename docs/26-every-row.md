@@ -14,7 +14,7 @@ The **Every row** tab draws all 22,203 values staged from the payers' files, one
 
 | Preset | Grouped by | What it shows |
 |---|---|---|
-| **The gate** | what the gate did | 21,712 values became store rows; 40 repeated something already known; 10 were held with a code; 441 went back with East Calder's refused unit |
+| **The gate** | what the gate did | 21,710 values became store rows; 40 repeated something already known; 15 were held with a code; 441 went back with East Calder's refused unit |
 | **Who sent it** | payer | the same marks, regrouped by Bluebonnet, Heronwood, East Calder and the crosswalk |
 | **Tall facts** | dictionary key | 44 keys side by side in one chart, Finance, shared, Care, then link rows. One chart can hold them all because every key has the same shape |
 | **Two clocks** | when it was true × when we learned it | each cell is the facts true in a month that arrived in a load; the runout triangle is made of the rows themselves |

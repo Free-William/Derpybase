@@ -82,6 +82,9 @@ modules/derpish/packs/food-safety/steps.csv,safe to give,business/food pantry/fo
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,full box,2,3,2,4,yes,,ok
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,missing field,1,2,1,2,yes,,ok
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,sample minutes,business/food pantry/food safety,value,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,sample minutes,business/food pantry/food safety,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,warm stretch,business/food pantry/food safety,answer,3,4,8,256,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,last covered day,healthcare/gearwell/roster,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,missing stay kind,healthcare/gearwell/stays,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,4,5,8,256,yes,,ok

@@ -81,6 +81,7 @@ clinician,booking,2,calendar/booking,verb
 closing balance,ledger,1,business/ledger,verb
 cold,food-safety,1,business/food pantry/food safety,term
 cold enough,food-safety,1,business/food pantry/food safety,verb
+cold sample,food-safety,1,business/food pantry/food safety,verb
 common free slot,booking,2,calendar/booking,verb
 companion,ironsworn,2,games/ironsworn,term
 companion can help,ironsworn,2,games/ironsworn,verb
@@ -315,6 +316,7 @@ pmpm,healthcare,1,healthcare/gearwell/member months,term
 points key,bi,3,business/reporting,verb
 pooled mean,bi,3,business/reporting,verb
 positive free span,booking,2,calendar/booking,verb
+positive span,food-safety,1,business/food pantry/food safety,verb
 posting amount,ledger,1,business/ledger,verb
 posting sequence,ledger,1,business/ledger,verb
 prefix total,ledger,1,business/ledger,verb
@@ -367,11 +369,15 @@ safe move,booking,2,calendar/booking,verb
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
 same ticket,booking,2,calendar/booking,verb
+sample end,food-safety,1,business/food pantry/food safety,verb
 sample mean,bi,3,business/reporting,verb
 sample middle,bi,3,business/reporting,verb
+sample minutes,food-safety,1,business/food pantry/food safety,verb
 sample size,bi,3,business/reporting,verb
+sample start,food-safety,1,business/food pantry/food safety,verb
 sample total,bi,3,business/reporting,verb
 sample value,bi,3,business/reporting,verb
+sample value,food-safety,1,business/food pantry/food safety,verb
 scan day,library-circulation,2,business/library circulation,verb
 scan due,library-circulation,2,business/library circulation,verb
 scan is back,library-circulation,2,business/library circulation,verb
@@ -406,6 +412,8 @@ slot unit,booking,2,calendar/booking,setting
 start field,healthcare,1,healthcare/gearwell/roster,setting
 status field,healthcare,1,healthcare/gearwell/roster,setting
 stay,healthcare,1,healthcare/gearwell,term
+stretch key,food-safety,1,business/food pantry/food safety,verb
+stretch length,food-safety,1,business/food pantry/food safety,verb
 strong,ironsworn,2,games/ironsworn,setting
 strong hit,ironsworn,2,games/ironsworn,term
 studio/suite,studio-suite,1,studio/suite,area
@@ -449,6 +457,7 @@ visitor,booking,2,calendar/booking,verb
 vow,ironsworn,2,games/ironsworn,term
 waiting line,ticketing,1,business/ticketing,verb
 waiting rank,ticketing,1,business/ticketing,verb
+warm stretch,food-safety,1,business/food pantry/food safety,verb
 warmest allowed,food-safety,1,business/food pantry/food safety,setting
 water left after three days,rain-tank,1,business/rain tank,verb
 water left after use,rain-tank,1,business/rain tank,verb

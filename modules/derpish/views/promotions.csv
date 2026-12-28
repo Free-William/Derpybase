@@ -1,4 +1,5 @@
 pattern,proposed tier,packs,found in
+a verb > a verb > less than,derpish,booking|food-safety,positive free span @ calendar/booking|positive span @ business/food pantry/food safety
 a verb > is,derpish,bi|library-circulation|population-health|ticketing,before line @ business/reporting|now line @ business/reporting|scan is out @ business/library circulation|scan is back @ business/library circulation|is paid fill @ healthcare/population health/pharmacy|ticket is active @ business/ticketing|ticket is retired @ business/ticketing
 a verb > is whole number,derpish,bi|order-disputes|receipt-replay|receipt-scope,valid sample @ business/reporting|known revision @ business/order disputes|known revision @ tables/replay|known revision @ business/receipt scope
 a verb > is whole number > is > either,derpish,order-disputes|receipt-replay|receipt-scope,latest row @ business/order disputes|at newest @ tables/replay|latest row @ business/receipt scope

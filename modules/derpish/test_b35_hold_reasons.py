@@ -26,6 +26,37 @@ class Reasons(unittest.TestCase):
                     start = int(r['start'])
                     self.assertEqual(got, dict(room='A', start=start, end=start+t))
 
+    def test_independent_availability(self):
+        from itertools import product
+        buffers = [dict(key=k, room='A', minutes=0) for k in ('setup', 'cleanup')]
+        for run in engines('book prepared room', 'booking-grid', 'room-buffers'):
+            for notice, horizon, clock, free in product((False, True), repeat=4):
+                context = buffers.copy()
+                expected = []
+                for key, present, minutes in [('notice', notice, 0), ('horizon', horizon, 3)]:
+                    if present:
+                        context.append(dict(key=key, room='', minutes=minutes))
+                    else:
+                        expected.append('no ' + key + ' stated')
+                if not clock:
+                    expected.append('check current minute')
+                if not free:
+                    expected.append('no shared slot for full visit')
+                got = prepared(run, context=context, first=diary(15), second=diary(15),
+                               rooms=[dict(name='A', diary=diary(15 if free else 0))],
+                               posted=[0], duration=1, now=0 if clock else None)
+                if expected:
+                    self.assertIsInstance(got, d.Held)
+                    self.assertEqual(got.note, '; '.join(expected))
+                else:
+                    self.assertEqual(got, dict(room='A', start=0, end=1))
+
+    def test_no_diagnostic_without_buffers(self):
+        got = prepared(self.fail, context=[], first=[], second=[], rooms=[dict(name='A', diary=[])],
+                       posted=[0], duration=1, now=None)
+        self.assertEqual(got.note, 'no notice stated; no horizon stated; no cleanup time stated for A; '
+                         'no setup time stated for A; check current minute')
+
     def test_simultaneous(self):
         for run in engines('book prepared room', 'booking-grid', 'room-buffers'):
             got = prepared(run, context=[], first=[], second=[], rooms=[dict(name='A', diary=[])],

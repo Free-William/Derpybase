@@ -5,6 +5,19 @@ from test_b35_booking_grid import diary, engines, rows
 
 
 class Buffers(unittest.TestCase):
+    def test_prepared_grid(self):
+        from booking_preview import prepared
+        data = dict(context=rows('room-buffers', 'context'), first=diary(15), second=diary(15),
+                    rooms=[dict(name='A', diary=diary(15))], duration=1, now=0)
+        for run in engines('book prepared room', 'booking-grid', 'room-buffers'):
+            for requested in (Ellipsis, 1):
+                for posted in (None, 0, {}, {1: False}, iter([1]), '1'):
+                    got = prepared(run, posted=posted, requested=requested, **data)
+                    self.assertEqual(got.note, 'posted times need a list or tuple')
+                for posted in ([1], (1,)):
+                    got = prepared(run, posted=posted, requested=requested, **data)
+                    self.assertEqual(got, dict(room='A', start=1, end=2))
+
     def test_context(self):
         from booking_preview import prepared
         context = rows('room-buffers', 'context')

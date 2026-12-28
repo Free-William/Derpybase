@@ -3,6 +3,8 @@ from derpish import Held
 
 
 def grid_errors(posted, requested):
+    if not isinstance(posted, (list, tuple)):
+        return ['posted times need a list or tuple']
     values = [x for x in posted if type(x) is not int]
     if requested is not Ellipsis and (type(requested) is not int or requested not in posted):
         values.append(requested)
@@ -70,8 +72,7 @@ def prepared(run, *, context, rooms, posted, now, duration, first, second, reque
                  duplicate=len(set(r['name'] for r in named)) != len(named),
                  duration=invalid or type(duration) is not int or duration <= 0,
                  clock=type(now) is not int)
-    blocked = any(facts.values())
-    facts['empty'] = not posted
+    facts['empty'] = isinstance(posted, (list, tuple)) and not posted
     candidates = posted if requested is Ellipsis else [requested]
     notice = values.get(('notice', ''))
     horizon = values.get(('horizon', ''))
@@ -79,14 +80,20 @@ def prepared(run, *, context, rooms, posted, now, duration, first, second, reque
         facts['closed'] = notice >= horizon
         if not facts['clock'] and not facts['grid']:
             facts['excluded'] = not any(now+notice <= m < now+horizon for m in candidates)
-    if blocked:
+    # Only inputs needed to establish availability block the diagnostic.
+    if any(facts[k] for k in ('grid', 'duration', 'name', 'duplicate')):
+        return explain(facts)
+    if any((k, r['name']) not in values for r in rooms for k in ('setup', 'cleanup')):
+        return explain(facts)
+    if facts['empty']:
+        facts['unavailable'] = True
         return explain(facts)
 
     units = [dict(r, setup=values['setup', r['name']], cleanup=values['cleanup', r['name']])
              for r in rooms]
     # If no start qualifies, independently check whether even the posted list
     # could fit. An answer to that diagnostic is never returned as a booking.
-    if facts['excluded'] and candidates:
+    if facts['clock'] or notice is None or horizon is None or facts['excluded']:
         now = min(candidates)
         notice, horizon = 0, max(candidates)-now+1
     result = run(units=units, posted=candidates, now=now, notice=notice, horizon=horizon,

@@ -1,0 +1,6 @@
+path,expected
+test_café.py,run
+données/test_total.py,run
+two words/test_total.py,run
+tests/test_plain.py,run
+tests/latest_report.py,ignore

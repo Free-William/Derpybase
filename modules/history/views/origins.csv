@@ -700,5 +700,6 @@ at,kind,ref,title
 2026-12-25T12:40:00Z,fork,fork:kernel-same-time-default,"Should a kernel store refuse a second write at the same recorded minute by default (closed), or allow it and mark reads of that minute not final (open)?"
 2026-12-26T10:30:00Z,fork,fork:kernel-cross-batch-overlap,"When an approved value from a later batch has a period that overlaps a stored approved value with a different start and a different value, what does the store keep?"
 2026-12-26T10:30:00Z,fork,fork:kernel-approval-by-origin,"Origin is declared by whoever stages a row, so the casual policy lets a caller skip approval by calling a row observed. Should stores fail closed?"
+2026-12-26T15:44:41Z,fork,fork:nb63-name-leaks,"Every review round of PR 1206 found new places a restricted name got out, because the structural test doesn't follow a name through variables and nested dicts. Close that class at its root how?"
 2026-12-27T06:40:51Z,fork,fork:fifo-days,How should inventory waiting accrue across postings?
 2026-12-27T06:52:26Z,fork,fork:b35-desk-entry,How should the desk retain a row without an entry field?

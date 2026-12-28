@@ -160,8 +160,8 @@ def t2_known_bad_cases():
 def t3_rights_on_every_hop():
     conn = world()
     r = sl.keyset(conn, "via(~kin_member/relative_key{birth_year < 1960})", "member", audience="internal", valid_on=AS_OF)
-    check("a restricted attribute read inside a hop filter is refused for internal", r["status"].startswith("hop relative_key:")
-          and "restricted" in r["status"])
+    check("a restricted attribute read inside a hop filter is refused for internal (%s)" % r["status"], r["status"].startswith("hop relative_key:")
+          and "(an attribute not readable by 'internal')" in r["status"])   # NB63 round 8: the one placeholder, no level
     r = sl.keyset(conn, "via(~kin_member/relative_key{birth_year < 1960})", "member", audience="restricted", valid_on=AS_OF)
     check("...and allowed for restricted", r["status"] == "ok")
     r = sl.keyset(conn, FORWARD, "member", valid_on=AS_OF)
@@ -205,8 +205,12 @@ def t5_network_and_flip():
     check("network: an ended link isn't drawn", not any(e["id"] == "kin:K4" for e in net_all["edges"]))
     conn.execute("UPDATE store SET value = 'restricted' WHERE entity = 'field:relation' AND attr = ?", (sl.P + "sensitivity",))
     net_hidden = sl.network(conn, "plan_code = A", "member", "kin", "kin_member", "relative_key", "relation", valid_on=AS_OF)
-    check("network: a label the viewer can't read is left off, and says so", net_hidden.get("label_hidden") == "relation"
+    check("network: a label the viewer can't read is left off, and says so by the one placeholder (%s)" % net_hidden.get("label_hidden"),
+          net_hidden.get("label_hidden") == "(an attribute not readable by 'internal')"
           and not any("label" in e for e in net_hidden["edges"]) and net_hidden["edges"])
+    net_none = sl.network(conn, "plan_code = A", "member", "kin", "kin_member", "relative_key", "nonexistent_lbl_xyz", valid_on=AS_OF)
+    check("network: ... and a label attribute that doesn't exist reads exactly the same (NB63 round 8, R7-B1)",
+          net_none.get("label_hidden") == net_hidden.get("label_hidden") and net_none["edges"] == net_hidden["edges"])
 
 
 def t6_break_it():

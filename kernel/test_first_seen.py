@@ -63,4 +63,5 @@ class Window(unittest.TestCase):
         self.assertEqual([a['count'] for a in answer['atoms']], [2, 3])
         private = sl.keyset(self.db, 'first_seen(private,new)', 'person', '2024-04-30T23:59Z', 'internal', '2024-03-31')
         self.assertNotEqual(private['status'], 'ok')
-        self.assertIn("'private' has no approved field", private['status'])   # refused as an unknown field
+        # refused as an unknown field; NB63 round 8: an unknown attribute and an unreadable one read the same
+        self.assertEqual(private['status'], "(an attribute not readable by 'internal'): deny by default")

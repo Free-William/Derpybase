@@ -169,11 +169,12 @@ def exercise(c, root):
         nn.sl.admit_rows(c, "test-marks-mart-" + name, [(mmart, a, v) for a, v in mprops.items()], t_mart)
         # 1. Before flag is admitted: marks-only mart MUST fail closed at Q5b.
         unres = nn.sl.plan(c, dict(mart=mmart, measures=["claimants"], dimensions=[]), record=False)
-        assert "refused" in unres["status"] and "no approved key flag" in unres["status"], unres["status"]
+        # NB63 round 8: a mart whose scope flag the audience can't read (missing or proposed reads as restricted) is unknown to it
+        assert unres["status"] == "refused: unknown mart", unres["status"]
         # 2. Admitted as proposed (inferred, not yet approved): MUST STILL fail closed and stay hidden on object_page.
         nn.sl.admit_rows(c, "test-marks-flag-" + name, nn.flag_rows(c, mflag), t_prop, origin="inferred")
         prop_only = nn.sl.plan(c, dict(mart=mmart, measures=["claimants"], dimensions=[]), record=False)
-        assert "refused" in prop_only["status"] and "no approved key flag" in prop_only["status"], prop_only["status"]
+        assert prop_only["status"] == "refused: unknown mart", prop_only["status"]
         assert "not readable by 'internal'" in nn.sl.object_page(c, mflag)
         # 3. Approve governed key-list flag via recorded decision; NON_DATA keeps data_revision & star fresh!
         nn.sl.k.approve(c, mflag, "witness-steward", "dec-marks-" + name, t_appr)

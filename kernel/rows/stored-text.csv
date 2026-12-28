@@ -1,0 +1,2 @@
+function,table,read_through,why
+finish,receipts,receipts,"A run's receipt (Joints.finish): each step's detail and the final status are words written with names in them, for the steward who ran it. An audience reads a receipt only through _gated('receipts') or _gated('k.receipts'), the batch gate: a step's detail is shown only when every row the run's batch delivered is readable (t82 holds every reader to it)"

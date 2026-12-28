@@ -4,6 +4,14 @@ import subprocess
 
 
 def tracked_files(root):
+    """Every tracked file, sorted bytewise, except the manifest itself. A file in the tree that is neither tracked nor
+    ignored is refused (PR 1206 round 10: the manifest is git ls-files, so a new file regenerated before `git add` was
+    left out of PUBLISHED-FILES.sha256 without a word): add it, or ignore it, first."""
+    others = subprocess.check_output(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=root)
+    untracked = sorted(n.decode("utf-8", "replace") for n in others.split(b"\0")
+                       if n and b"__pycache__" not in n.split(b"/"))   # the interpreter's own by-products (importing this file writes one)
+    if untracked:
+        raise ValueError("untracked input: %s (git add it, or ignore it, before regenerating)" % ", ".join(untracked[:10]))
     raw = subprocess.check_output(["git", "ls-files", "-z", "--deduplicate"], cwd=root)
     paths = []
     for name in sorted(raw.split(b"\0")):

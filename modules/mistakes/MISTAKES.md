@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-319 sightings from 9 sources, filed under 52 kinds in 9 booths; 412 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 163, openai 112, google 54, human 24, tool 4.
+321 sightings from 9 sources, filed under 52 kinds in 9 booths; 415 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 165, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -16,7 +16,7 @@ Meaning lost or bent on the way from one form to another: a request to rows, Pyt
 |---|--:|--:|--:|--:|--:|---|---|
 | K01 The doer vanished | 2 | 2 | 0 | 0 | 0 | anthropic:2, google:2, openai:2 | gaps |
 | K02 The clock vanished | 5 | 5 | 0 | 0 | 0 | anthropic:5, google:5, openai:5 | gaps |
-| K03 One sign two meanings | 5 | 5 | 0 | 0 | 0 | anthropic:4, google:1 | breaks, forks, found |
+| K03 One sign two meanings | 7 | 7 | 0 | 0 | 0 | anthropic:6, google:1 | breaks, forks, found |
 | K04 Two kinds squashed into one | 5 | 5 | 0 | 0 | 0 | anthropic:5 | breaks, forks |
 | K05 A vague word settled silently | 3 | 3 | 0 | 0 | 0 | anthropic:3, google:2, openai:2 | forks, gaps |
 | K06 The why or the source dropped | 3 | 3 | 0 | 0 | 0 | anthropic:3, google:3, openai:3 | gaps |

@@ -161,8 +161,8 @@ def main(n_batches=60, write=True):
         w.writerow(["rule", "outcome", "gate row"] + [b for b, _ in BITS] + ["combinations"])
         for i, (o, cube) in enumerate(rules, 1):
             w.writerow([i, o, int(order[o])] + cells(cube) + [1 << bin(cube[1]).count("1")])
-    # 2: the folded table expands back to the lookup table exactly (first matching rule; rules don't overlap
-    # on possible keys, so order doesn't matter, and we check that too)
+    # 2: the folded table expands back to the lookup table exactly (first matching rule; rules with different
+    # outcomes don't overlap on possible keys, so order doesn't matter, and we check that too)
     for k, o in lut.items():
         if o == "impossible":
             continue

@@ -1,0 +1,10 @@
+id,where,rule,value,why
+key_bits,modules/timelines/why-hard/tries/lut/lut.py,The lookup key packs 12 yes/no fact columns (bit 0 first),12,lut.csv has 12 bit columns and 2^12 = 4096 keys
+bit_order,modules/timelines/why-hard/tries/lut/lut.py,Key bit ordering starts at bit 0 first,0,Every row in lut.csv satisfies key == sum(bit_i << i for i starting at 0)
+impossible_code,modules/timelines/why-hard/tries/lut/hw.py,Outcome code 0 means a key the facts cannot produce (C table and both Verilog forms answer 0 off possible keys),0,gate.csv orders run 1-14 so 0 is reserved for impossible keys in hw.py
+verilog_encoding,modules/timelines/why-hard/tries/lut/hw.py,"Folded decision table Y/N/- encodes to Verilog casez 1/0/?","Y=1,N=0,-=?",hw.py maps table.csv cells Y->1 N->0 -->? in gate_rules.v
+conflicting_rule_overlaps,modules/timelines/why-hard/tries/lut/lut.py,Rules with different outcomes never overlap on possible keys so rule order never changes the answer,0,All 1920 possible keys in lut.csv have exactly one distinct matching outcome in table.csv (66 keys match two same-outcome rules: 60 link disagree and 6 disagree)
+lut_exit_on_disagreement,modules/timelines/why-hard/tries/lut/lut.py,lut.py main() returns 1 on any disagreement and 0 when table expansion and batch replay match,1,lut.py exits via sys.exit(main(...)) where main() returns 1 if fails else 0
+hw_exit_on_disagreement,modules/timelines/why-hard/tries/lut/hw.py,hw.py main() returns 1 on any C table or Verilog SAT disagreement and 0 when clean,1,hw.py exits via sys.exit(main()) where main() returns 1 if fails else 0
+table_cells,modules/timelines/why-hard/tries/lut/lut.py,table.csv encodes each rule cell as Y / N / - with one line per folded rule,Y/N/-,Every rule column cell in table.csv is in {Y N -} and each row represents one folded rule
+implied_negation_prefix,modules/timelines/why-hard/tries/lut/lut.py,implied.csv writes 'not Y' for pairs that are never both set,not Y,lut.py implied() checks r['then'].startswith('not ') and implied.csv encodes never-both rules with the 'not ' prefix

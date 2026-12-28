@@ -7,7 +7,7 @@
   gate_lut.v     the full lookup table as Verilog, one case per key
 Then, when Yosys is installed (pip install yowasp-yosys), a formal check that the two Verilog forms agree on every
 key implied.csv allows (a miter plus a SAT proof, not a sample), and a count of the 4-input FPGA lookup tables
-the gate synthesises to. Outcome codes are gate.csv's order (1-13); 0 means a key the facts can't produce.
+the gate synthesises to. Outcome codes are gate.csv's order (1-14); 0 means a key the facts can't produce.
 
 Run after lut.py: python3 hw.py   (writes hw.csv; exit 1 on any disagreement)"""
 import csv

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Checks for why-hard: the rows pass W1-W6, each check catches a planted break, and the gate lookup try still
+"""Checks for why-hard: the rows pass W1-W12, each check catches a planted break, and the gate lookup try still
 agrees with the Derpish interpreter. Run: python3 test_whyhard.py"""
 import os
 import sys

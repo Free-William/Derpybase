@@ -1,0 +1,13 @@
+code,rule,why
+W1,every host-reason kind the architecture walk names belongs to exactly one root,Every measured host line must land in one root without overlap or omission
+W2,every step names a known root and is a node of the why-hard tree,Steps stay anchored to the sealed why-hard terrain tree and root table
+W3,every path cites steps that exist and a known root; a late path cites at least two steps,Late paths must be justified by joining two or more era steps
+W4,a tried path points at evidence that exists,A verdict of tried requires reproducible evidence files on disk
+W5,"every root's eras are steps, and its first try is a path",Roots stay cross-linked to valid steps and paths
+W6,every step says both sides of the change (language and hardware) and what our timeline did,Every era walk records both language and hardware consequences alongside our timeline
+W7,Every host-reason kind has an open or closed gap row saying what is missing and which path closes it,Will (12-25): nothing untranslatable rests as code without a tracked gap row
+W8,the curation re-walk hangs off the curation-won tree,Curation steps stay anchored to the sealed curation-won terrain tree
+W9,"every lens row names a gap kind or a path, and says which lens explains it better",Lens comparisons stay tied to real gaps and paths with an explicit verdict
+W10,what the always-responsible Derpish has that ours doesn't is a gap with a first step,Unmet curation-first standards must name a concrete first step
+W11,"the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence",No standard can be marked met without a written measure and verifiable evidence
+W12,"every kind of document names standards that exist, and no standard layer is left without one",Will (12-25 21:02Z): curation covers every document kind and every document standard is assigned

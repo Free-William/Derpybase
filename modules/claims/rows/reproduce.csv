@@ -8,10 +8,54 @@ WH06,count,modules/timelines/why-hard/rows/gaps.csv,,,,15,Each host reason is on
 WH07,count,modules/timelines/why-hard/rows/gaps.csv,,status,open,15,Open is the status column
 WH08,count,modules/timelines/why-hard/rows/responsible.csv,,,,30,Each standard is one row
 WH09,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,partly,20,Where we are today is the ours_today column
-WH10,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,none,5,Not started is written none
+WH10,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,none,4,Not started is written none
 WH11,count,modules/timelines/why-hard/rows/responsible.csv,,layer,language,11,The layer column
 WH12,count,modules/timelines/why-hard/rows/ours.csv,,,,16,Each change is one row
 WH13,count,modules/timelines/why-hard/rows/ours.csv,,fits,curation,11,The fits column says which lens explains a change better
 WH14,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,One lookup row per combination
 WH15,count,modules/timelines/why-hard/tries/lut/table.csv,,,,16,One folded rule per row
-WH16,count,modules/timelines/why-hard/views/standards.csv,,status,yes,5,A met standard has status yes in the built view (no host gap is closed yet); the earlier recipe counted 'met' which never appears
+WH16,count,modules/timelines/why-hard/views/standards.csv,,status,yes,6,A met standard has status yes in the built view (no host gap is closed yet); the earlier recipe counted 'met' which never appears
+D5-01,count,modules/timelines/why-hard/rows/checks.csv,,,,12,rows/checks.csv lists every check code W1-W12 stated in whyhard.py's module docstring
+D5-02,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W1,every host-reason kind the architecture walk names belongs to exactly one root,W1 rule text in rows/checks.csv matches whyhard.py's W1 comment
+D5-03,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W2,every step names a known root and is a node of the why-hard tree,W2 rule text in rows/checks.csv matches whyhard.py's W2 comment
+D5-04,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W3,every path cites steps that exist and a known root; a late path cites at least two steps,W3 rule text in rows/checks.csv matches whyhard.py's W3 comment
+D5-05,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W4,a tried path points at evidence that exists,W4 rule text in rows/checks.csv matches whyhard.py's W4 comment
+D5-06,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W5,"every root's eras are steps, and its first try is a path",W5 rule text in rows/checks.csv matches whyhard.py's W5 comment
+D5-07,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W6,every step says both sides of the change (language and hardware) and what our timeline did,W6 rule text in rows/checks.csv matches whyhard.py's W6 comment
+D5-08,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W7,Every host-reason kind has an open or closed gap row saying what is missing and which path closes it,W7 rule text in rows/checks.csv matches whyhard.py's W7 comment
+D5-09,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W8,the curation re-walk hangs off the curation-won tree,W8 rule text in rows/checks.csv matches whyhard.py's W8 comment
+D5-10,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W9,"every lens row names a gap kind or a path, and says which lens explains it better",W9 rule text in rows/checks.csv matches whyhard.py's W9 comment
+D5-11,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W10,what the always-responsible Derpish has that ours doesn't is a gap with a first step,W10 rule text in rows/checks.csv matches whyhard.py's W10 comment
+D5-12,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W11,"the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence",W11 rule text in rows/checks.csv matches whyhard.py's W11 comment
+D5-13,value,modules/timelines/why-hard/rows/checks.csv,rule,code,W12,"every kind of document names standards that exist, and no standard layer is left without one",W12 rule text in rows/checks.csv matches whyhard.py's W12 comment
+D5-14,count,modules/timelines/why-hard/rows/checks.csv,,,,12,rows/checks.csv has 12 checks W1-W12 matching test_whyhard.py's docstring (fixed from W1-W6)
+D5-15,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,lut.csv has 4096 rows matching lut.py's module docstring
+D5-16,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,lookup rows,4096,results.csv lookup rows equals 4096 matching lut.py's module docstring
+D5-17,value,modules/timelines/why-hard/tries/lut/implied.csv,then,if,no term,not approved,implied.csv rules out no term with approved matching lut.py's BITS comment
+D5-18,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,lookup rows,2^12 combinations of the gate's yes/no inputs,results.csv records 2^12 inputs matching lut.py's 12-bit key docstring
+D5-19,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,lut.csv has 4096 keys matching hw.py's 4096-byte table docstring
+D5-20,count,modules/derpish/findings/kernel/gate.csv,,,,14,gate.csv has 14 rows matching hw.py's outcome-code range 1-14 (fixed from 1-13)
+D5-21,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,key_bits,12,invariants.csv records 12 lookup key bits matching lut.py's module docstring
+D5-22,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,decision-table rules with implied.csv,"Y/N/- form, expands back to the lookup exactly",results.csv records exact expansion back to lut.csv matching lut.py's docstring
+D5-23,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,rows differing from the interpreter,0,results.csv records 0 rows differing from the interpreter matching lut.py's docstring
+D5-24,value,modules/timelines/why-hard/tries/lut/implied.csv,why,if,no term,"The term fact has three states (missing, proposed, approved), so these two bits are never both set",implied.csv documents the term fact's three states and two bits matching lut.py's BITS comment
+D5-25,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,bit_order,0,invariants.csv records bit 0 first ordering matching lut.py's BITS comment
+D5-26,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,impossible rows,keys implied.csv rules out,results.csv records impossible rows ruled out by implied.csv matching lut.py's implied() docstring
+D5-27,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,impossible rows,2176,results.csv records 2176 impossible don't-care combinations matching lut.py's fold() docstring
+D5-28,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,"decision-table rules, term states only",folded with only the term's three states as don't-care,results.csv records level-1 term-states-only folding matching lut.py's comment
+D5-29,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,conflicting_rule_overlaps,0,invariants.csv records 0 conflicting-outcome overlaps on possible keys matching lut.py's comment
+D5-30,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,rows differing from the interpreter,0,results.csv records 0 differing rows on messy batches matching lut.py's step 3 comment
+D5-31,value,modules/timelines/why-hard/tries/lut/hw.csv,note,measure,C table keys checked,0 differ,hw.csv records 0 differences across all 4096 keys matching hw.py's C table docstring
+D5-32,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,verilog_encoding,"Y=1,N=0,-=?",invariants.csv records Verilog casez encoding Y=1 N=0 -=? matching hw.py's docstring
+D5-33,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"Verilog rules = Verilog table, all 4,096 keys",proved,hw.csv records Yosys miter + SAT proof matching hw.py's formal check docstring
+D5-34,value,modules/timelines/why-hard/tries/lut/hw.csv,note,measure,"4-input FPGA lookup tables, gate_rules",yosys techmap + abc -lut 4,hw.csv records 4-input LUT synthesis matching hw.py's docstring
+D5-35,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,impossible_code,0,invariants.csv records outcome code 0 for impossible keys matching hw.py's docstring
+D5-36,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,impossible_code,0,invariants.csv records outcome code 0 off possible keys matching hw.py's line 58 Verilog comment
+D5-37,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,lut_exit_on_disagreement,1,invariants.csv records exit code 1 on disagreement matching lut.py's line 17 docstring
+D5-38,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,hw_exit_on_disagreement,1,invariants.csv records exit code 1 on disagreement matching hw.py's line 12 docstring
+D5-39,value,modules/timelines/why-hard/rows/invariants.csv,value,id,whyhard_exit_on_failure,1,rows/invariants.csv records exit code 1 on any failure matching whyhard.py's line 15 docstring
+D5-40,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,rows differing from the interpreter,0,results.csv records 0 rows differing from the interpreter matching test_whyhard.py's docstring
+D5-41,value,modules/timelines/why-hard/rows/invariants.csv,value,id,test_whyhard_breaks_cover_checks,12,rows/invariants.csv records all 12 checks W1-W12 having planted break tests matching test_whyhard.py's docstring
+D5-42,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,table_cells,Y/N/-,invariants.csv records Y/N/- decision-table cells matching lut.py's line 12 docstring
+D5-43,value,modules/timelines/why-hard/tries/lut/invariants.csv,value,id,implied_negation_prefix,not Y,invariants.csv records 'not Y' never-both syntax matching lut.py's implied() docstring
+D5-44,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,lut.csv has 4096 keys matching gate_lut.v's one case per key in hw.py's line 7 docstring

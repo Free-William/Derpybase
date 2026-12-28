@@ -1219,9 +1219,12 @@ def json_staging_view_sql(source_table, view_name, columns, *, payload_col="payl
         jt = "json_type(%s, %s)" % (p, path)
         jx = "json_extract(%s, %s)" % (p, path)
         raw_token = "(%s -> %s)" % (p, path)
-        # SQLite can decode an unpaired surrogate into invalid UTF-8. Keep
-        # the original quoted JSON token for diagnostics in that case.
-        text_value = r"(CASE WHEN instr(lower(%s), '\ud') THEN %s ELSE %s END)" % (raw_token, raw_token, jx)
+        # SQLite can decode an unpaired surrogate into invalid UTF-8 or truncate
+        # an escaped NUL (\u0000) in json_extract on older builds (e.g. 3.40.1).
+        # Keep the original quoted JSON token for diagnostics in both cases.
+        text_value = r"(CASE WHEN instr(lower(%s), '\ud') OR instr(%s, '\u0000') THEN %s ELSE %s END)" % (
+            raw_token, raw_token, raw_token, jx,
+        )
         elem = (
             "(CASE "
             "WHEN %s = 'integer' AND typeof(%s) = 'integer' THEN %s "
@@ -3259,7 +3262,8 @@ class _TableSQL:
         self.ctes.append((name, body))
         return name
 
-    def _bind_scalar(self, val, held_col, reason, eager, null_means_held, limit=None):
+    def _bind_scalar(self, val, held_col, reason, eager, null_means_held, limit=None,
+                     join_cte=None, join_alias=None):
         same_rl = (limit is not None and reason is not None and limit == reason)
         limit_col = None if same_rl else limit
         if self.depth == 1 and self.row_layers is not None:
@@ -3292,7 +3296,13 @@ class _TableSQL:
         self.s_seq += 1
         vc, hc, rc, ec, lc = _q("sv%d" % idx), _q("sh%d" % idx), _q("sr%d" % idx), _q("se%d" % idx), _q("sl%d" % idx)
         has_h = held_col is not None or null_means_held
-        prev_from = ("FROM %s AS s" % _q(self.s_cte)) if self.s_cte else ""
+        if join_cte:
+            if self.s_cte:
+                prev_from = "FROM %s AS s CROSS JOIN %s AS %s" % (_q(self.s_cte), _q(join_cte), join_alias)
+            else:
+                prev_from = "FROM %s AS %s" % (_q(join_cte), join_alias)
+        else:
+            prev_from = ("FROM %s AS s" % _q(self.s_cte)) if self.s_cte else ""
         prev_star = "s.*, " if self.s_cte else ""
         if held_col is not None:
             inner = "SELECT %s%s AS _v, %s AS _h" % (prev_star, val, held_col)
@@ -3495,6 +3505,15 @@ class _TableSQL:
         cond = self._rel_cond(rel, alias, alias + ".h IS NOT NULL")
         reason = _group_reasons("COALESCE(%s.r, 'held list item')" % alias,
                                 _q(rel.cte), alias, cond)
+        if self.depth == 0 and not self.gid and not rel.item_has_limit and not (rel.where and "s." in rel.where):
+            r_cte = self._add_cte("SELECT %s AS _r" % reason)
+            ra = self.next_alias()
+            state = self._wrap_rel_hold(
+                rel, "NULL", "(CASE WHEN %s._r IS NOT NULL THEN 1 END)" % ra,
+                "%s._r" % ra, None, False, join_cte=r_cte, join_alias=ra,
+            )
+            return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
+                         state.eager, rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
         held = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, cond)
         if rel.item_has_limit:
             ord_cond = self._rel_cond(rel, alias, "(%s.h IS NOT NULL AND %s.l IS NULL)" % (alias, alias))
@@ -3525,9 +3544,11 @@ class _TableSQL:
         return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
                      state.eager, rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
 
-    def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh, limit=None):
+    def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh, limit=None,
+                       join_cte=None, join_alias=None):
         if not rel.held:
-            return self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=limit)
+            return self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=limit,
+                                     join_cte=join_cte, join_alias=join_alias)
         v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (rel.held, val)
         inner_h = ("(CASE WHEN %s IS NOT NULL THEN 1 END)" % h_col) if h_col is not None else (
             "(CASE WHEN %s IS NULL THEN 1 END)" % val if nmh else "NULL")
@@ -3535,7 +3556,8 @@ class _TableSQL:
         r2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.reason or "NULL", r_col or "NULL") if (rel.reason or r_col) else None
         e2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.eager or "NULL", e_col or "NULL") if (rel.eager or e_col) else None
         l2 = _lazy_limit(rel.held, rel.limit, limit)
-        return self._bind_scalar(v2, h2, r2, e2, False, limit=l2)
+        return self._bind_scalar(v2, h2, r2, e2, False, limit=l2,
+                                 join_cte=join_cte, join_alias=join_alias)
 
     def _wrap_trow_hold(self, val, r_held, r_reason, r_eager, r_limit=None):
         if r_held is None and r_reason is None and r_eager is None and r_limit is None:
@@ -4215,10 +4237,18 @@ class _TableSQL:
                 cond = self._rel_cond(cur_rel, alias, issue)
                 sj = self._s_join(alias, cond, note) if self.depth > 0 else ""
                 source = _q(cur_rel.cte)
-                held = "EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s)" % (source, alias, sj, cond)
                 notes = _group_reasons(note, source, alias, cond, sj)
-                state = self._wrap_rel_hold(cur_rel, "NULL", "CASE WHEN %s THEN 1 END" % held,
-                                            notes, None, False)
+                if self.depth == 0 and not self.gid and "s." not in cond and "s." not in note:
+                    r_cte = self._add_cte("SELECT %s AS _r" % notes)
+                    ra = self.next_alias()
+                    state = self._wrap_rel_hold(
+                        cur_rel, "NULL", "(CASE WHEN %s._r IS NOT NULL THEN 1 END)" % ra,
+                        "%s._r" % ra, None, False, join_cte=r_cte, join_alias=ra,
+                    )
+                else:
+                    held = "EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s)" % (source, alias, sj, cond)
+                    state = self._wrap_rel_hold(cur_rel, "NULL", "CASE WHEN %s THEN 1 END" % held,
+                                                notes, None, False)
                 cur_rel = _TRel(cur_rel.kind, cur_rel.cte, held=state.held,
                                 reason=state.reason, eager=state.eager, limit=state.limit)
             got = self._wrap_rel_hold(cur_rel, q, None, None, None, False)
@@ -4467,6 +4497,41 @@ class _TableSQL:
             from_sql = self._from_rel_scoped(rel, alias)
             direction = "ASC" if word == "first of" else "DESC"
             empty_msg = _sql_lit("nothing to take the %s of" % ("first" if word == "first of" else "last"))
+            if self.depth == 0 and not self.gid and not (rel.where and "s." in rel.where):
+                pick_cols = ["1 AS _ok", "%s.v AS _v" % alias, "%s.h AS _h" % alias,
+                             "%s.r AS _r" % alias, "%s.e AS _e" % alias]
+                out_cols = ["(_p._ok IS NOT NULL) AS _has", "_p._v AS _v", "_p._h AS _h",
+                            "_p._r AS _r", "_p._e AS _e"]
+                if rel.item_has_limit:
+                    pick_cols.append("%s.l AS _l" % alias)
+                    out_cols.append("_p._l AS _l")
+                if rel.boolean is _MIXED_BOOLEAN:
+                    pick_cols.append("%s.b AS _b" % alias)
+                    out_cols.append("_p._b AS _b")
+                pick_cte = self._add_cte(
+                    "SELECT %s FROM (SELECT 1 AS _seed) AS _d "
+                    "LEFT JOIN (SELECT %s FROM %s ORDER BY %s.ord %s LIMIT 1) AS _p ON 1 = 1"
+                    % (", ".join(out_cols), ", ".join(pick_cols), from_sql, alias, direction)
+                )
+                pa = self.next_alias()
+                exists_q = "(%s._has = 1)" % pa
+                val = "(CASE WHEN %s THEN %s._v END)" % (exists_q, pa)
+                h_col = "(CASE WHEN NOT %s THEN 1 ELSE %s._h END)" % (exists_q, pa)
+                r_col = "(CASE WHEN NOT %s THEN %s ELSE %s._r END)" % (exists_q, empty_msg, pa)
+                e_col = "(CASE WHEN %s THEN %s._e END)" % (exists_q, pa)
+                l_col = ("(CASE WHEN %s THEN %s._l END)" % (exists_q, pa)) if rel.item_has_limit else None
+                result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col,
+                                             join_cte=pick_cte, join_alias=pa)
+                if rel.boolean is _MIXED_BOOLEAN:
+                    b_expr = "(CASE WHEN %s THEN COALESCE(%s._b, 0) ELSE 0 END)" % (exists_q, pa)
+                    if rel.held:
+                        b_expr = "(CASE WHEN %s THEN 0 ELSE %s END)" % (rel.held, b_expr)
+                    b_sc = self._bind_scalar(b_expr, None, None, None, False,
+                                             join_cte=pick_cte, join_alias=pa)
+                    result.boolean = "(%s = 1)" % b_sc.val
+                else:
+                    result.boolean = rel.boolean
+                return result
             exists_q = "EXISTS (SELECT 1 FROM %s)" % from_sql
             pick = lambda col: "(SELECT %s.%s FROM %s ORDER BY %s.ord %s LIMIT 1)" % (alias, col, from_sql, alias, direction)
             val = "(CASE WHEN %s THEN %s END)" % (exists_q, pick("v"))
@@ -4495,17 +4560,37 @@ class _TableSQL:
             direction = "ASC" if word == "smallest of" else "DESC"
             empty_msg = _sql_lit("nothing to take the %s of" % what)
             miss_msg = _sql_lit("a missing one, so the %s is not known" % what)
-            exists_q = "EXISTS (SELECT 1 FROM %s)" % from_sql
             bad_where = "(%s.h IS NOT NULL OR %s.v IS NULL)" % (alias, alias)
             bad_cond = self._rel_cond(rel, alias, bad_where)
-            has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
             reason = "CASE WHEN %s.h IS NOT NULL THEN %s.r ELSE %s END" % (alias, alias, miss_msg)
             bad_r = _group_reasons(reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
+            stats_cte = stats_alias = None
+            if self.depth == 0 and not self.gid and not (rel.where and "s." in rel.where):
+                stat_cols = [
+                    "(COUNT(*) > 0) AS _has",
+                    "COALESCE(MAX(CASE WHEN %s THEN 1 ELSE 0 END), 0) AS _has_bad" % bad_where,
+                ]
+                if rel.item_has_limit:
+                    stat_cols.append(
+                        "COALESCE(MAX(CASE WHEN (%s AND %s.l IS NULL) THEN 1 ELSE 0 END), 0) AS _has_ord_bad"
+                        % (bad_where, alias)
+                    )
+                stats_cte = self._add_cte("SELECT %s FROM %s" % (", ".join(stat_cols), from_sql))
+                stats_alias = self.next_alias()
+                exists_q = "(%s._has = 1)" % stats_alias
+                has_bad = "(%s._has_bad = 1)" % stats_alias
+                has_ord_bad = ("(%s._has_ord_bad = 1)" % stats_alias) if rel.item_has_limit else None
+            else:
+                exists_q = "EXISTS (SELECT 1 FROM %s)" % from_sql
+                has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
+                if rel.item_has_limit:
+                    ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (bad_where, alias))
+                    has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
+                else:
+                    has_ord_bad = None
             if rel.item_has_limit:
-                ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (bad_where, alias))
-                has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
                 lim_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NOT NULL)" % (bad_where, alias))
                 bad_l = ("(SELECT %s.l FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                          % (alias, _q(rel.cte), alias, lim_bad_cond, alias))
@@ -4517,14 +4602,16 @@ class _TableSQL:
             h_col = "(CASE WHEN NOT %s OR %s THEN 1 END)" % (exists_q, has_bad)
             r_col = "(CASE WHEN NOT %s THEN %s WHEN %s THEN %s END)" % (exists_q, empty_msg, has_bad, bad_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
+            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col,
+                                         join_cte=stats_cte, join_alias=stats_alias)
             if rel.boolean is _MIXED_BOOLEAN:
                 pick_b = "(SELECT %s.b FROM %s ORDER BY %s %s, %s.ord ASC LIMIT 1)" % (
                     alias, from_sql, _sql_unicode_key(alias + ".v"), direction, alias)
                 b_expr = "(CASE WHEN %s AND NOT %s THEN COALESCE(%s, 0) ELSE 0 END)" % (exists_q, has_bad, pick_b)
                 if rel.held:
                     b_expr = "(CASE WHEN %s THEN 0 ELSE %s END)" % (rel.held, b_expr)
-                b_sc = self._bind_scalar(b_expr, None, None, None, False)
+                b_sc = self._bind_scalar(b_expr, None, None, None, False,
+                                         join_cte=stats_cte, join_alias=stats_alias)
                 result.boolean = "(%s = 1)" % b_sc.val
             else:
                 result.boolean = rel.boolean
@@ -4553,96 +4640,94 @@ class _TableSQL:
                 "END)" % (alias, alias, c, c, shown, shown)
             )
             bad_cond = self._rel_cond(rel, alias, is_bad)
-            has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
             bad_r = _group_reasons(bad_reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
             if rel.item_has_limit:
-                ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (is_bad, alias))
-                has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
                 lim_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NOT NULL)" % (is_bad, alias))
                 bad_l = ("(SELECT %s.l FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                          % (alias, _q(rel.cte), alias, lim_bad_cond, alias))
             else:
-                has_ord_bad, bad_l = None, None
+                bad_l = None
             fits_i64 = (
                 "((q > -9223372036 AND q < 9223372036) "
                 "OR (q = 9223372036 AND r <= 854775807) "
                 "OR (q = -9223372036 AND r >= -854775808))"
             )
-            if self.depth == 0 and not self.gid:
+            if self.depth == 0 and not self.gid and not (rel.where and "s." in rel.where):
+                raw_ord_bad = (
+                    ", (CASE WHEN (%s AND %s.l IS NULL) THEN 1 ELSE 0 END) AS is_ord_bad" % (is_bad, alias)
+                ) if rel.item_has_limit else ""
+                agg_ord_bad = ", COALESCE(MAX(is_ord_bad), 0) AS has_ord_bad" if rel.item_has_limit else ""
+                carry_ord_bad = ", has_ord_bad" if rel.item_has_limit else ""
+                res_ord_bad = ", a.has_ord_bad" if rel.item_has_limit else ""
                 raw_cte = self._add_cte(
                     "SELECT %s.ord AS ord, ROW_NUMBER() OVER (ORDER BY %s.ord ASC) AS rn, "
                     "(CASE WHEN %s THEN %s / 1000000000 ELSE 0 END) AS hi, "
                     "(CASE WHEN %s THEN %s - (%s / 1000000000) * 1000000000 ELSE 0 END) AS lo, "
                     "(CASE WHEN %s THEN 1 ELSE 0 END) AS is_real, "
-                    "(CASE WHEN %s THEN CAST(%s AS REAL) WHEN %s THEN %s ELSE 0.0 END) AS rv "
+                    "(CASE WHEN %s THEN CAST(%s AS REAL) WHEN %s THEN %s ELSE 0.0 END) AS rv, "
+                    "(CASE WHEN %s THEN 1 ELSE 0 END) AS is_bad%s "
                     "FROM %s"
-                    % (alias, alias, is_int, c, is_int, c, c, is_fin_real, is_int, c, is_fin_real, c, from_sql)
+                    % (alias, alias, is_int, c, is_int, c, c, is_fin_real, is_int, c, is_fin_real, c,
+                       is_bad, raw_ord_bad, from_sql)
                 )
+                win_cte = self._add_cte(
+                    "SELECT *, MIN(CASE WHEN is_real = 1 THEN rn END) OVER () AS first_real_rn "
+                    "FROM %s" % _q(raw_cte)
+                )
+                # Preserve exact integer subtotal before the first finite real item in the same scan.
                 agg_cte = self._add_cte(
                     "SELECT "
                     "COALESCE(SUM(hi), 0) AS s_hi, "
                     "COALESCE(SUM(lo), 0) AS s_lo, "
+                    "COALESCE(SUM(CASE WHEN first_real_rn IS NOT NULL AND rn < first_real_rn THEN hi ELSE 0 END), 0) AS p_hi, "
+                    "COALESCE(SUM(CASE WHEN first_real_rn IS NOT NULL AND rn < first_real_rn THEN lo ELSE 0 END), 0) AS p_lo, "
                     "COALESCE(MAX(is_real), 0) AS has_real, "
-                    "MIN(CASE WHEN is_real = 1 THEN rn END) AS first_real_rn "
-                    "FROM %s" % _q(raw_cte)
-                )
-                norm_cte = self._add_cte(
-                    "SELECT has_real, first_real_rn, "
-                    "(s_hi + (s_lo / 1000000000)) AS q0, "
-                    "(s_lo - (s_lo / 1000000000) * 1000000000) AS r0 "
-                    "FROM %s" % _q(agg_cte)
+                    "COALESCE(MAX(is_bad), 0) AS has_bad%s "
+                    "FROM %s" % (agg_ord_bad, _q(win_cte))
                 )
                 adj_cte = self._add_cte(
-                    "SELECT has_real, first_real_rn, "
+                    "SELECT has_real, has_bad%s, "
                     "(CASE WHEN q0 > 0 AND r0 < 0 THEN q0 - 1 WHEN q0 < 0 AND r0 > 0 THEN q0 + 1 ELSE q0 END) AS q, "
-                    "(CASE WHEN q0 > 0 AND r0 < 0 THEN r0 + 1000000000 WHEN q0 < 0 AND r0 > 0 THEN r0 - 1000000000 ELSE r0 END) AS r "
-                    "FROM %s" % _q(norm_cte)
-                )
-                # For mixed integer + real inputs, preserve the exact integer subtotal before the first finite real item
-                # and then sum remaining items in ord ASC order.
-                pre_cte = self._add_cte(
-                    "SELECT "
-                    "COALESCE(SUM(CASE WHEN a.first_real_rn IS NOT NULL AND t.rn < a.first_real_rn THEN t.hi ELSE 0 END), 0) AS p_hi, "
-                    "COALESCE(SUM(CASE WHEN a.first_real_rn IS NOT NULL AND t.rn < a.first_real_rn THEN t.lo ELSE 0 END), 0) AS p_lo "
-                    "FROM %s AS t CROSS JOIN %s AS a" % (_q(raw_cte), _q(adj_cte))
-                )
-                pnorm_cte = self._add_cte(
-                    "SELECT (p_hi + (p_lo / 1000000000)) AS pq0, "
-                    "(p_lo - (p_lo / 1000000000) * 1000000000) AS pr0 FROM %s" % _q(pre_cte)
-                )
-                padj_cte = self._add_cte(
-                    "SELECT "
+                    "(CASE WHEN q0 > 0 AND r0 < 0 THEN r0 + 1000000000 WHEN q0 < 0 AND r0 > 0 THEN r0 - 1000000000 ELSE r0 END) AS r, "
                     "(CASE WHEN pq0 > 0 AND pr0 < 0 THEN pq0 - 1 WHEN pq0 < 0 AND pr0 > 0 THEN pq0 + 1 ELSE pq0 END) AS pq, "
                     "(CASE WHEN pq0 > 0 AND pr0 < 0 THEN pr0 + 1000000000 WHEN pq0 < 0 AND pr0 > 0 THEN pr0 - 1000000000 ELSE pr0 END) AS pr "
-                    "FROM %s" % _q(pnorm_cte)
+                    "FROM (SELECT has_real, has_bad%s, "
+                    "(s_hi + (s_lo / 1000000000)) AS q0, "
+                    "(s_lo - (s_lo / 1000000000) * 1000000000) AS r0, "
+                    "(p_hi + (p_lo / 1000000000)) AS pq0, "
+                    "(p_lo - (p_lo / 1000000000) * 1000000000) AS pr0 "
+                    "FROM %s)" % (carry_ord_bad, carry_ord_bad, _q(agg_cte))
                 )
                 rsum_cte = self._add_cte(
                     "SELECT COALESCE(SUM(_rv), 0.0) AS r_sum FROM ("
                     "SELECT 0 AS _rn, (CAST(pq AS REAL) * 1000000000.0 + CAST(pr AS REAL)) AS _rv FROM %s "
                     "UNION ALL "
-                    "SELECT t.rn AS _rn, t.rv AS _rv FROM %s AS t CROSS JOIN %s AS a "
-                    "WHERE a.first_real_rn IS NOT NULL AND t.rn >= a.first_real_rn "
+                    "SELECT rn AS _rn, rv AS _rv FROM %s "
+                    "WHERE first_real_rn IS NOT NULL AND rn >= first_real_rn "
                     "ORDER BY _rn ASC)"
-                    % (_q(padj_cte), _q(raw_cte), _q(adj_cte))
+                    % (_q(adj_cte), _q(win_cte))
                 )
                 res_cte = self._add_cte(
-                    "SELECT a.has_real, a.q, a.r, r.r_sum, "
+                    "SELECT a.has_real, a.q, a.r, a.has_bad%s, r.r_sum, "
                     "(CASE WHEN a.has_real = 0 THEN %s ELSE (r.r_sum > -9e999 AND r.r_sum < 9e999) END) AS fits "
-                    "FROM %s AS a CROSS JOIN %s AS r" % (fits_i64, _q(adj_cte), _q(rsum_cte))
+                    "FROM %s AS a CROSS JOIN %s AS r" % (res_ord_bad, fits_i64, _q(adj_cte), _q(rsum_cte))
                 )
-                ovf = "(SELECT NOT fits FROM %s)" % _q(res_cte)
+                ra = self.next_alias()
+                has_bad = "(%s.has_bad = 1)" % ra
+                has_ord_bad = ("(%s.has_ord_bad = 1)" % ra) if rel.item_has_limit else None
+                ovf = "(NOT %s.fits)" % ra
                 ovf_r = (
-                    "(SELECT CASE WHEN has_real = 0 THEN 'add up outside 64-bit integer range' "
-                    "ELSE 'add up outside finite range' END FROM %s)" % _q(res_cte)
+                    "(CASE WHEN %s.has_real = 0 THEN 'add up outside 64-bit integer range' "
+                    "ELSE 'add up outside finite range' END)" % ra
                 )
                 val = (
-                    "(CASE WHEN NOT %s THEN (SELECT CASE "
-                    "WHEN NOT fits THEN NULL "
-                    "WHEN has_real = 1 THEN r_sum "
-                    "ELSE (q * 1000000000 + r) END FROM %s) END)"
-                    % (has_bad, _q(res_cte))
+                    "(CASE WHEN NOT %s THEN (CASE "
+                    "WHEN NOT %s.fits THEN NULL "
+                    "WHEN %s.has_real = 1 THEN %s.r_sum "
+                    "ELSE (%s.q * 1000000000 + %s.r) END) END)"
+                    % (has_bad, ra, ra, ra, ra, ra)
                 )
                 h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (has_bad, ovf)
                 r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (has_bad, bad_r, ovf, ovf_r)
@@ -4652,7 +4737,14 @@ class _TableSQL:
                         has_bad, has_ord_bad, bad_l, ovf, ovf_r)
                 else:
                     l_col = "(CASE WHEN NOT %s AND %s THEN %s END)" % (has_bad, ovf, ovf_r)
-                return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
+                return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col,
+                                           join_cte=res_cte, join_alias=ra)
+            has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
+            if rel.item_has_limit:
+                ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (is_bad, alias))
+                has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
+            else:
+                has_ord_bad = None
             # Correlated row-loop fallback: exact base-10^9 limbs for integers and ordered sum for reals.
             s_hi_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN %s / 1000000000 ELSE 0 END) FROM %s), 0)" % (is_int, c, from_sql)
             s_lo_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN %s - (%s / 1000000000) * 1000000000 ELSE 0 END) FROM %s), 0)" % (is_int, c, c, from_sql)

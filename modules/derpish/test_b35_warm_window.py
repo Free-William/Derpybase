@@ -375,12 +375,61 @@ class TestB35WarmWindow(unittest.TestCase):
                 self.assertIsNone(result[0][0], result)
                 self.assertIn(reason, result[0][1], result)
 
+        # Escaped NUL ("a\u0000b"), truncated plain text ("a"), and literal backslash ("a\\u0000b")
+        # must all hold with pairwise-distinct, printable diagnostics on both older (3.40.1) and newer SQLite.
+        nul_triple = (
+            (r'[0,30,"a\u0000b",0,30]', 'warmth \'text:"a\\u0000b"\' is not a number'),
+            ('[0,30,"a",0,30]', "warmth 'text:a' is not a number"),
+            (r'[0,30,"a\\u0000b",0,30]', 'warmth \'text:"a\\\\u0000b"\' is not a number'),
+        )
+        seen_reasons = set()
+        for payload, expected_sub in nul_triple:
+            with self.subTest(nul_pair=payload):
+                res = cp.run_sql_json_rows(
+                    self.T, "window warm table checked", FS_SCOPE,
+                    COLS, [payload], data="sandbox",
+                )
+                self.assertEqual(len(res), 1, res)
+                self.assertIsNone(res[0][0], res)
+                self.assertIn(expected_sub, res[0][1], res)
+                self.assertNotIn("\x00", res[0][1], res)
+                seen_reasons.add(res[0][1])
+        self.assertEqual(len(seen_reasons), 3, f"expected 3 distinct hold reasons, got {seen_reasons}")
+
         # Exact int64 extremes still pass staging (and valid timestamps still compute)
         ok_res = cp.run_sql_json_rows(
             self.T, "window warm table checked", FS_SCOPE,
             COLS, ["[0,30,9223372036854775807,0,30]"], data="sandbox",
         )
         self.assertEqual(ok_res, [(30, None)])
+
+    def test_sql_cte_expansion_stays_under_sqlite_354_limit(self):
+        # Guard against SQLite 3.54.1 "VIEWs and/or subqueries nested too deep" caused by
+        # exponential CTE fan-out across reducers (first/last/smallest/largest/add up/every where).
+        import re
+
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        con.execute("CREATE TABLE source(payload)")
+        con.execute(cp.json_staging_view_sql("source", "readings", COLS))
+        sql = cp.checked_sql(
+            con, "readings", self.T, "window warm table checked", FS_SCOPE,
+            order_col="rowid", require_raw=False, data="sandbox",
+        )
+        matches = list(re.finditer(r'"derpish t(\d+)" AS MATERIALIZED \(', sql))
+        self.assertTrue(matches, "expected materialized CTEs")
+        deps, sels = {}, {}
+        for i, m in enumerate(matches):
+            tid = int(m.group(1))
+            end = matches[i + 1].start() if i + 1 < len(matches) else sql.rfind(") SELECT ")
+            body = sql[m.end():end]
+            deps[tid] = [int(x) for x in re.findall(r'"derpish t(\d+)"', body)]
+            sels[tid] = body.count("SELECT")
+        wexp = {}
+        for tid in sorted(deps):
+            wexp[tid] = sels[tid] + sum(wexp.get(r, 1) for r in deps[tid])
+        total_wexp = wexp[max(deps)]
+        self.assertLess(total_wexp, 700, f"SELECT-weighted CTE expansion {total_wexp} approaches SQLite 3.54 cap")
 
     def test_window_grid_1895_four_engines(self):
         # Exhaustive [17, 20) window grid (1,885 subinterval lists + 10 zero/reversed = 1,895)

@@ -6655,8 +6655,10 @@ def t87_nb63r9_b7_document_names_its_attributes_through_the_gate():
     check("NB63r9 B7: public's D1 refusal names no unreadable attribute (%s)" % r["steps"][0]["detail"],
           r["status"] == "refused: audience" and "hw_claim_id" not in _r9_text(r["steps"]))
     r = sl.document(conn, "HW-0502323", audience="internal", record=False)
-    check("NB63r9 B7: internal's document names no restricted chain attribute (%s)" % (r.get("doc") or {}).get("chain_attr"),
-          r["status"] == "answered" and "zq_snt_chain" not in _r9_text(r))
+    # PR 87, SIB-08: a chain attribute the audience can't read orders the versions, so the document now refuses outright
+    # (it answered with the attribute redacted before); either way it names no restricted chain attribute
+    check("NB63r9 B7: internal's document names no restricted chain attribute (%s)" % r["status"],
+          r["status"] == "refused: audience" and "zq_snt_chain" not in _r9_text(r))
     r = sl.document(conn, "HW-0502323", audience="restricted", record=False)
     check("NB63r9 B7: ... the restricted audience reads it", r["doc"]["chain_attr"] == "zq_snt_chain")
 
@@ -7133,6 +7135,9 @@ def t88_nb63r10_b4_document_related_kinds_and_aux_pass_the_gate():
              (E, "from", "kind:hwclm"), (E, "kind", sl.P + "joins"), (E, "to", "kind:zq_secret_vault2"), (E, "join_from", "zq_open_v2fk"),
              (E, "cardinality", "many_to_one")]
     sl.admit_rows(conn, "r10-b4", rows, AT5(12))
+    # PR 87, SIB-08: _r9_store's chain attribute is restricted, so internal is refused the document; this check is about
+    # related kinds, so the documents are rebuilt on the open chain attribute the demo uses
+    sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", AT5(13))
     r = sl.document(conn, "HW-0502323", audience="internal", record=False)
     rel = [v.get("related") for v in (r.get("doc") or {}).get("versions") or []]
     check("NB63r10 B4: internal's document relates no kind it reads nothing of (%s)" % r["status"],
@@ -7143,7 +7148,7 @@ def t88_nb63r10_b4_document_related_kinds_and_aux_pass_the_gate():
           "zq_secret_vault2" not in sl._placeholder("zq_secret_vault2:V2", "internal"))
     conn = _r9_store()
     sl.admit_rows(conn, "r10-b4d", [("surface:documents", "covers_kinds", "zqk")], AT5(12))
-    sl.build_documents(conn, "hwclm", "hw_claim_id", "zq_snt_chain", "service_from", AT5(13))
+    sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", AT5(13))   # open chain (PR 87, SIB-08)
     sl.witness_aux(conn, "surface:documents", ["HW-0502323", "HW-0500006"], AT5(14))
     check("NB63r10 B4: the document surface is unlistable to internal", not sl._listable(conn, "surface:documents", "internal"))
     r = sl.document(conn, "HW-0502323", audience="internal", record=False)

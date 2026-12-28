@@ -24,3 +24,13 @@ On 2026-12-28 the repository's history was rewritten. [`rows/roots.csv`](rows/ro
 the current history and of the retired one. `roots.py` checks a ref against them, and the `old-history` workflow
 runs it on every push: a branch built on the retired history is deleted at once and the run fails. If that happens
 to you, clone the repository again and copy your changed files onto a fresh branch from master.
+
+## Branch sweep (PS7)
+
+The `old-history` workflow runs from the branch that was pushed, so a branch pushed from an old clone, whose tree
+has no such workflow, gets past it. The `branch-sweep` workflow runs from master every five minutes (and on
+**Run workflow**). It fetches every branch's commits without their files, and `sweep.py` lists each branch whose
+history fails the PS6 check. The workflow then deletes those branches. The branches in
+[`rows/protect.csv`](rows/protect.csv) (master) are never deleted. GitHub can start a scheduled run a few minutes
+late.
+

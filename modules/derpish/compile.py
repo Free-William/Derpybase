@@ -2689,6 +2689,32 @@ def _projection_row(row, col):
     return row.with_hold(None, error, error) if error else row
 
 
+def _retry_rate_products(value, reason, eager, limit, factors, bind):
+    """Compare x*y >= z*w as x/w >= z/y after a checked product overflow."""
+    x, y, z, w = factors
+    # Misses and opposite totals must describe two valid integer rates.
+    integers = " AND ".join(f"typeof({v}) = 'integer'" for v in factors)
+    retry = (f"{reason} = 'times outside 64-bit integer range' AND {integers} "
+             f"AND {w} > 0 AND {y} > 0 AND {x} BETWEEN 0 AND {w} AND {z} BETWEEN 0 AND {y}")
+    flag = bind(f"({retry})", None, None, None, False)
+    flag = flag.val if isinstance(flag, _TScalar) else flag[0]
+    # Each reciprocal flips the order and strictly decreases both denominators.
+    exact = f"""(WITH RECURSIVE cmp(a,b,c,d,flip) AS (
+        VALUES({x},{w},{z},{y},0)
+        UNION ALL
+        SELECT b,a%b,d,c%d,1-flip FROM cmp
+        WHERE a/b=c/d AND a%b<>0 AND c%d<>0
+    )
+    SELECT CASE WHEN a/b<>c/d THEN (a/b>c/d)<>flip
+                WHEN a%b=0 AND c%d=0 THEN 1
+                ELSE (a%b<>0)<>flip END
+    FROM cmp WHERE a/b<>c/d OR a%b=0 OR c%d=0)"""
+    return bind(f"(CASE WHEN {flag} THEN {exact} ELSE {value} END)", None,
+                  reason=f"(CASE WHEN {flag} THEN NULL ELSE {reason} END)",
+                  eager=eager, null_means_held=True,
+                  limit=f"(CASE WHEN {flag} THEN NULL ELSE {limit} END)" if limit else None)
+
+
 def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx=None, call_stack=(), limit_tpl=None):
     slots, _ = T.slots(s["word"], scope)
     args = s["args"].split("|") if s["args"] else []
@@ -2899,6 +2925,15 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         flags[0] if flags else None, limit_tpl, flags=flags, choices_raw=choices_raw,
     )
     out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
+    if (word == "at least" and layers is not None and out[2] and
+            call_stack[-2:] == ("checked rate order", "rate at least as high")):
+        steps = {row["name"]: row for row in T.steps[p["program"], p["scope"]]}
+        if all(steps.get(a, {}).get("word") == "times" for a in args):
+            factors = [_sql_eval_arg(T, tpl, reasons, program, scope, p, factor, "thing",
+                                     bindings, layers, table_ctx, call_stack)[0]
+                       for a in args for factor in steps[a]["args"].split("|")]
+            out = _retry_rate_products(out[0], out[2], out[3], out[4], factors,
+                                       lambda *a, **kw: _layer(layers, *a, **kw))
     bf = _sql_boolean(T, word, parts, flags)
     if bf and layers is not None:
         layers.bool_flags[out[0]] = bf
@@ -4752,6 +4787,15 @@ class _TableSQL:
             flags[0] if flags else None, self.limit_tpl, flags=flags, choices_raw=choices_raw,
         )
         out = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
+        if (word == "at least" and out.reason and
+                tuple(f["program"] for f in frames[-2:]) ==
+                ("checked rate order", "rate at least as high")):
+            steps = frames[-1]["steps"]
+            if all(steps.get(a, {}).get("word") == "times" for a in args):
+                factors = [self._eval_arg(factor, "thing", frames).val
+                           for a in args for factor in steps[a]["args"].split("|")]
+                out = _retry_rate_products(out.val, out.reason, out.eager, out.limit, factors,
+                                           self._bind_scalar)
         out.boolean = _sql_boolean(self.T, word, parts, flags)
         return out
 

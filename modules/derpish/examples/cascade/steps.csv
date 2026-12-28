@@ -1,0 +1,8 @@
+program,scope,step,name,word,args
+first tank,business/rain tank,1,side,field,"line|""side"""
+first tank,business/rain tank,2,left,is,"side|""A"""
+first tank,business/rain tank,3,right,is,"side|""B"""
+first tank,business/rain tank,4,good,any of,left|right
+first tank,business/rain tank,5,bad,not,good
+first tank,business/rain tank,6,order,either,left|0|1
+first tank,business/rain tank,7,answer,held when,"bad|order|""choose tank A or B"""

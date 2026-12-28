@@ -1,6 +1,7 @@
 file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
 modules/derpish/examples/bike-guard/steps.csv,thing out,business,away,1,2,1,2,yes,,ok
 modules/derpish/examples/bike-guard/steps.csv,thing list,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/cascade/steps.csv,first tank,business/rain tank,answer,2,3,2,3,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add more,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add big,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add high,1,2,1,2,yes,,ok

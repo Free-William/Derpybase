@@ -60,6 +60,20 @@ class Grid(unittest.TestCase):
                     start = int(r['start'])
                     self.assertEqual(got, dict(room=r['room'], start=start, end=start+t))
 
+    def test_grid_container(self):
+        from booking_preview import preview
+        for run in engines('book posted start', 'booking-grid'):
+            data = dict(first=diary(15), second=diary(15), duration=1,
+                        rooms=[dict(name='A', diary=diary(15))])
+            for requested in (Ellipsis, 0):
+                for posted in (None, {0: False}, iter([0]), '0', 0):
+                    got = preview(run, posted=posted, requested=requested, **data)
+                    self.assertIsInstance(got, d.Held)
+                    self.assertEqual(got.note, 'posted times need a list or tuple')
+                for posted in ([0], (0,)):
+                    got = preview(run, posted=posted, requested=requested, **data)
+                    self.assertEqual(got, dict(room='A', start=0, end=1))
+
     def test_exact_request(self):
         from booking_preview import preview
         for run in engines('book posted start', 'booking-grid'):

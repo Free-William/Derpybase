@@ -18,9 +18,27 @@ def preview(run, *, posted, requested=Ellipsis, **data):
     return run(posted=posted if requested is Ellipsis else [requested], **data)
 
 
+def records(table):
+    return isinstance(table, (list, tuple)) and all(isinstance(row, dict) for row in table)
+
+
+def table_errors(context, rooms):
+    return [key + ' needs a list or tuple of records'
+            for key, table in (('context', context), ('rooms', rooms)) if not records(table)]
+
+
+def named_room(room):
+    return isinstance(room.get('name'), str) and bool(room['name'].strip())
+
+
 def read_context(context, rooms):
     """Resolve each required (key, room) once. Never infer a missing offset."""
-    errors, values = [], {}
+    errors = table_errors(context, rooms)
+    if errors:
+        return {}, errors
+    if not all(map(named_room, rooms)):
+        return {}, ['room name needs nonblank text']
+    values = {}
     required = [('notice', ''), ('horizon', '')]
     for key in ('cleanup', 'setup'):
         required.extend((key, r['name']) for r in rooms)

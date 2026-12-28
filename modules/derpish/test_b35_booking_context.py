@@ -5,6 +5,31 @@ from test_b35_booking_grid import diary, engines, rows
 
 
 class Buffers(unittest.TestCase):
+    def test_table_shapes_and_names(self):
+        from booking_preview import prepared, read_context
+        from test_b35_booking_grid import d
+        tables = dict(context=rows('room-buffers', 'context'),
+                      rooms=[dict(name='A', diary=diary(15))])
+        args = dict(first=diary(15), second=diary(15), posted=[1], now=0, duration=1)
+
+        def reject(note, **changes):
+            inputs = dict(tables, **changes)
+            self.assertEqual(read_context(**inputs), ({}, [note]))
+            got = prepared(self.fail, **inputs, **args)
+            self.assertIsInstance(got, d.Held)
+            self.assertEqual(got.note, note)
+
+        for key, records in tables.items():
+            stream = iter(records)
+            for bad in (None, {}, 'x', stream, [None], (1,)):
+                reject(key + ' needs a list or tuple of records', **{key: bad})
+            self.assertEqual(list(stream), records)
+        for fields in ({}, dict(name=3), dict(name=None), dict(name=''), dict(name='  ')):
+            reject('room name needs nonblank text', rooms=[dict(fields, diary=[])])
+        for run in engines('book prepared room', 'booking-grid', 'room-buffers'):
+            got = prepared(run, **args, **{k: tuple(v) for k, v in tables.items()})
+            self.assertEqual(got, dict(room='A', start=1, end=2))
+
     def test_prepared_grid(self):
         from booking_preview import prepared
         data = dict(context=rows('room-buffers', 'context'), first=diary(15), second=diary(15),

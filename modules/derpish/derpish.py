@@ -785,6 +785,11 @@ def compare(a, b):
         change = Held("nothing on one side to compare", "missing")
     elif isinstance(a, bool) or isinstance(b, bool) or not all(isinstance(v, __import__('numbers').Number) for v in (a, b)):
         change = Held("these are not numbers, so only side by side", "cannot judge")
+    elif any(isinstance(v, decimal.Decimal) and not v.is_finite() for v in (a, b)):
+        change = Held("not a number", "cannot judge")
+    elif isinstance(a, decimal.Decimal) and isinstance(b, decimal.Decimal) and a == b:
+        # Equal readings can have a scale below Etiny. Subtraction would signal Clamped.
+        change = decimal.Decimal(0)
     else:
         change = b - a
     return {"this": a, "that": b, "change": change}

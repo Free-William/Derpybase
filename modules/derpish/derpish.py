@@ -905,6 +905,8 @@ def unsure_as(kind, note):
     into concepts they can pass on). The kind is one of rows/unsure.csv, so every agent means the same thing by it."""
     if kind not in unsure_kinds():
         raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind, ", ".join(unsure_kinds())))
+    if isinstance(note, list) and all(isinstance(part, str) for part in note):
+        note = "".join(note)
     return Held(note, kind)
 
 

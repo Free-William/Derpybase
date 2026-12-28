@@ -407,6 +407,51 @@ class UnrunTests(unittest.TestCase):
             self.assertEqual(res.receipt["collected"], 0)
             self.assertEqual(res.receipt["rc"], 0)
 
+    def test_collection_error_sessionfinish_override_fails_closed(self):
+        # PR 82 codex-derpy fold6 review: pytest_collectreport counts report.failed into errors so
+        # --continue-on-collection-errors + pytest_sessionfinish overriding exitstatus to 0 or 5
+        # fails closed even on a rostered main_only file, while a clean main_only script still passes.
+        cases_path = os.path.join(unrun.HERE, "rows", "collection-error-cases.csv")
+        with open(cases_path, encoding="utf-8", newline="") as f:
+            cases = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(cases), 6)
+        with open(os.path.join(unrun.HERE, "rows", "runner-rules.csv"), encoding="utf-8", newline="") as f:
+            valid_rules = {r["rule"] for r in csv.DictReader(f)}
+        for row in cases:
+            self.assertIn(row["rule"], valid_rules, row["id"])
+            self.assertTrue(row["why"].strip(), row["id"])
+            with tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "test_col.py"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(row["source"])
+                opts = ["--capture=sys"]
+                if row["continue_on_errors"] == "True":
+                    opts.append("--continue-on-collection-errors")
+                with open(os.path.join(d, "pytest.ini"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("[pytest]\naddopts = " + " ".join(opts) + "\n")
+                if row["sessionfinish"].strip():
+                    with open(os.path.join(d, "conftest.py"), "w", encoding="utf-8", newline="\n") as f:
+                        f.write(
+                            "def pytest_sessionfinish(session):\n"
+                            "    session.exitstatus = %s\n" % row["sessionfinish"].strip()
+                        )
+                so_rows = (
+                    [{"path": "test_col.py", "kind": "main_only", "why": "main_only control", "until": "convert"}]
+                    if row["rostered_main_only"] == "True"
+                    else []
+                )
+                res = unrun.attempt("test_col.py", d, 60, repo=d, script_only=so_rows)
+                self.assertIsInstance(res.receipt, dict, row["id"])
+                self.assertEqual(res.receipt["rc"], int(row["expect_receipt_rc"]), f"{row['id']}: {res.receipt}")
+                self.assertEqual(res.receipt["errors"], int(row["expect_errors"]), f"{row['id']}: {res.receipt}")
+                self.assertEqual(
+                    res.receipt["interrupted"],
+                    row["expect_interrupted"] == "True",
+                    f"{row['id']}: {res.receipt}",
+                )
+                self.assertEqual(res.returncode, int(row["expect_runner_rc"]), f"{row['id']}: {res.stdout}{res.stderr}")
+                if int(row["expect_errors"]) > 0 and int(row["expect_receipt_rc"]) in (0, 5):
+                    self.assertIn("errors=1", res.stderr, row["id"])
+
     def test_stale_script_only_row_still_runs_pytest_and_fails_lint(self):
         # PR 82 claude-derpy probe6 #5: a rostered file that now guards its exit and adds a failing pytest test
         # must NOT be silently skipped; run_commands falls back to script+pytest and --lint flags stale_script_only_row.
@@ -489,16 +534,22 @@ class UnrunTests(unittest.TestCase):
                      "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [{"run": "python3 " + target}]}}}
         run_s, _ = unrun.plan([target], yaml.safe_dump(script_wf), [])
         self.assertNotIn(target, run_s)
-        # PR 82 codex-beast fold5 finding: earlier step writing PYTEST_ADDOPTS to GITHUB_ENV dirties later steps
-        # in the SAME job, while preserving credit for an earlier clean step, a separate job, and unrelated writes.
-        gh_env_dirty = {
-            "on": "push",
-            "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
-                {"run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
-                {"run": base_cmd},
-            ]}},
-        }
-        self.assertIn(target, unrun.plan([target], yaml.safe_dump(gh_env_dirty), [])[0])
+        # PR 82 codex-beast fold5/6 finding + claude-derpy second read: earlier step writing PYTEST_ADDOPTS to
+        # $GITHUB_ENV or ${{ github.env }} dirties later steps in the SAME job, while preserving credit for an
+        # earlier clean step, a separate job, and unrelated writes.
+        for env_write in (
+            'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"',
+            'echo "PYTEST_ADDOPTS=-k ok" >> ${{ github.env }}',
+            'echo "PYTEST_ADDOPTS=-k ok" >> "${{ GITHUB.ENV }}"',
+        ):
+            gh_env_dirty = {
+                "on": "push",
+                "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
+                    {"run": env_write},
+                    {"run": base_cmd},
+                ]}},
+            }
+            self.assertIn(target, unrun.plan([target], yaml.safe_dump(gh_env_dirty), [])[0], env_write)
         gh_env_earlier_clean = {
             "on": "push",
             "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
@@ -523,6 +574,14 @@ class UnrunTests(unittest.TestCase):
             ]}},
         }
         self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_unrelated), [])[0])
+        gh_ctx_unrelated = {
+            "on": "push",
+            "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
+                {"run": 'echo "NODE_PATH=/tmp/x" >> ${{ github.env }}'},
+                {"run": base_cmd},
+            ]}},
+        }
+        self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_ctx_unrelated), [])[0])
         # Inherited PYTEST_ADDOPTS in the runner's own environment must be stripped for its pytest subprocess.
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, target), "w", encoding="utf-8", newline="\n") as f:

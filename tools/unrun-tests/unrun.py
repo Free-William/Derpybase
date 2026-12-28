@@ -109,8 +109,11 @@ def _step_sets_pytest_addopts(*envs):
 
 
 def _step_writes_pytest_addopts_to_github_env(run_script):
-    """True when a step's run block mentions both PYTEST_ADDOPTS and GITHUB_ENV (dirtying later steps in the job)."""
-    return bool(re.search(r"\bPYTEST_ADDOPTS\b", run_script, re.I) and "GITHUB_ENV" in run_script)
+    """True when a step's run block mentions PYTEST_ADDOPTS and GITHUB_ENV or github.env (dirtying later steps in the job)."""
+    return bool(
+        re.search(r"\bPYTEST_ADDOPTS\b", run_script, re.I)
+        and ("GITHUB_ENV" in run_script or "github.env" in run_script.lower())
+    )
 
 
 def workflow_steps(text):
@@ -118,8 +121,8 @@ def workflow_steps(text):
     Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
     runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True
     when workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier
-    step in the same job wrote PYTEST_ADDOPTS to GITHUB_ENV. A document that doesn't parse names nothing. A bare list
-    of steps, or one step, also reads (for tests), as bash from the repo root."""
+    step in the same job wrote PYTEST_ADDOPTS to GITHUB_ENV / github.env. A document that doesn't parse names nothing.
+    A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
     try:
         docs = list(yaml.safe_load_all(text))
     except yaml.YAMLError:
@@ -786,6 +789,8 @@ def _unrun_main():
             self.deselected += len(items)
 
         def pytest_collectreport(self, report):
+            if report.failed:
+                self.errors += 1
             if report.skipped:
                 self.collection_skipped += 1
 

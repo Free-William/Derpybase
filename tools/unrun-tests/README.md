@@ -23,9 +23,10 @@ option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redi
 nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS.
 
-Workflow/job/step `env`, shell exports/assignments, inline `PYTEST_ADDOPTS`, and earlier-step `GITHUB_ENV` writes of
-`PYTEST_ADDOPTS` within a job withhold pytest coverage credit during discovery, and the runner strips any inherited
-`PYTEST_ADDOPTS` from its own pytest subprocess.
+Workflow/job/step `env`, shell exports/assignments, inline `PYTEST_ADDOPTS`, and earlier-step `GITHUB_ENV` or
+`${{ github.env }}` writes of `PYTEST_ADDOPTS` within a job withhold pytest coverage credit during discovery (this
+conservative check can match comments and misses indirect writes), and the runner strips any inherited `PYTEST_ADDOPTS`
+from its own pytest subprocess.
 
 It leaves out the paths in `rows/skip.csv` (each with its `kind` and `why`) and chooses each file's working directory
 **before** execution: every file runs from the repository root except exact legacy subfolder paths explicitly rostered
@@ -35,8 +36,9 @@ or mask a first-run failure).
 
 `run_commands` replaces PR 3's static `__main__` reading with a direct rule:
 - **Always run pytest** in an isolated subprocess with a private temp receipt file (kept out of stdout and `__main__`
-  globals; hooks `pytest_keyboard_interrupt`, `pytest_deselected`, `pytest_collectreport`, `pytest_collection_finish`,
-  and `pytest_runtest_logreport`), clean `sys.argv = [target]`, and `-W error:async def functions are not natively supported`.
+  globals; hooks `pytest_keyboard_interrupt`, `pytest_deselected`, `pytest_collectreport` for both failed and skipped
+  collection reports, `pytest_collection_finish`, and `pytest_runtest_logreport`), clean `sys.argv = [target]`, and
+  `-W error:async def functions are not natively supported`.
 - **Also run the script** for files with a real top-level AST `if __name__ == "__main__":` guard, and require **both**
   runs to pass (because some files test only inside `__main__`).
 - **Explicit `rows/script-only.csv` rows** (`path,kind,why,until`) have two kinds:
@@ -57,8 +59,8 @@ Every run line and the final summary print per-file and total `collected` / `pas
 `collection_skipped` / `interrupted`) so shrinking suites are visible even when green. An advisory AST lint (`--lint`)
 flags import-time exits, `os._exit` calls, stale `rows/script-only.csv` entries (both `import_exit` and `main_only`),
 and missing `rows/run-from-folder.csv` entries without ever trusting AST to skip pytest. The runner's rules and
-regression cases live as rows in `rows/runner-rules.csv`, `rows/script-only.csv`, `rows/run-from-folder.csv`, and
-`rows/runner-cases.csv`, checked equal against `unrun.py` by `test_unrun.py`.
+regression cases live as rows in `rows/runner-rules.csv`, `rows/script-only.csv`, `rows/run-from-folder.csv`,
+`rows/runner-cases.csv`, and `rows/collection-error-cases.csv`, checked equal against `unrun.py` by `test_unrun.py`.
 A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.
 
 ```bash

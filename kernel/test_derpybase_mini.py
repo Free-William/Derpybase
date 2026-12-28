@@ -797,7 +797,8 @@ def test_hostile_hunt_findings():
         conn.close()
 
         def cli(*args):
-            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store] + list(args),
+            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store,
+                                   "--backend", getattr(conn, "backend", "sqlite")] + list(args),
                                   capture_output=True, text=True)
         r = cli("show", "--valid-on", "2026-03-01")
         check("OPENAI-HH-01: --valid-on without --at is a usage refusal, not an expired row (exit 2)",
@@ -1897,15 +1898,22 @@ def test_pass4_0331_approval_before_hold_only_batch():
         db.approve(conn, "cust:aster", "owner", "A", "2026-02-01T00:00Z", attr="status")
         db.stage(conn, "h", [row("r1", "cust:aster", "status", "PAUSED")])
         db.admit(conn, "h", "2026-02-01T00:00Z")
+        label = "fresh"
         if legacy:
-            conn = _legacy_reopen(conn, path)
+            if getattr(conn, "backend", None) == "duckdb":
+                conn.close()
+                conn = db.connect(path)
+                label = "native reopen"
+            else:
+                conn = _legacy_reopen(conn, path)
+                label = "upgraded"
         db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
         db.admit(conn, "d", "2026-02-01T00:01Z")
         db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
         res = db.retry_holds(conn, "retry", "2026-02-01T00:02Z", "D")
         rows = _status_rows(conn)
         check("a PAUSED held after a same-minute approval, in a batch of holds only, becomes current (%s)"
-              % ("upgraded" if legacy else "fresh"), rows == [("PAUSED", "approved")], str((rows, res)))
+              % label, rows == [("PAUSED", "approved")], str((rows, res)))
         conn.close()
 
 

@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Native crash, fault and replay controls, counted separately from portable parity."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import derpybase_mini as db
+from test_derpybase_mini import dictionary_batch, row, snapshot
+
+
+def connect(path=":memory:"):
+    return db.connect(path, backend="duckdb")
+
+
+def fail_retry(c, crash=False):
+    execute = c.execute
+
+    def inject(sql, args=()):
+        if sql.startswith("UPDATE holds SET released_by"):
+            raise RuntimeError("forced finalization failure")
+        result = execute(sql, args)
+        if crash and sql == "ROLLBACK TO unit":
+            os._exit(71)  # retry intake replayed, refusal receipt not written
+        return result
+
+    with patch.object(c, "execute", inject):
+        db.retry_holds(c, "retry", "2026-02-03T00:00Z", "D")
+
+
+class Native(unittest.TestCase):
+    def test_retry_evidence_commits_together(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = str(Path(folder) / "retry.duckdb")
+            c = connect(path)
+            dictionary_batch(c)
+            db.stage(c, "h", [row("1", "cust:a", "status", "PAUSED")])
+            db.admit(c, "h", "2026-02-01T00:00Z")
+            db.stage(c, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+            db.admit(c, "d", "2026-02-01T01:00Z")
+            db.decide(c, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-02T00:00Z", effect="release")
+            before = snapshot(c)
+            c.close()
+            worker = subprocess.run([sys.executable, __file__, "--crash", path], timeout=30)
+            self.assertEqual(worker.returncode, 71)
+            c = connect(path)
+            self.assertEqual(snapshot(c), before)
+            query = "SELECT COUNT(*) FROM intake WHERE batch_id='retry'"
+            self.assertEqual(c.execute(query).fetchone(), (0,))
+            self.assertFalse(db.receipts(c, "run:retry"))
+            with self.assertRaisesRegex(RuntimeError, "forced finalization"):
+                fail_retry(c)
+            c.close()
+            c = connect(path)
+            self.assertEqual(snapshot(c), before)
+            self.assertEqual(c.execute(query).fetchone(), (1,))
+            self.assertEqual(db.receipts(c, "run:retry")[-1][1], "refuse admission unit")
+            res = db.retry_holds(c, "retry-next", "2026-02-03T00:00Z", "D")
+            self.assertEqual(res["released"], 1)
+            c.close()
+
+    def test_mid_approval(self):
+        c = connect()
+        dictionary_batch(c)
+        db.stage(c, "p", [row(str(i), "cust:a", attr, value, "ai", "inferred")
+                          for i, (attr, value) in enumerate([("status", "OPEN"), ("customer_name", "A")])])
+        db.admit(c, "p", "2026-02-01T00:00Z")
+        before = snapshot(c)
+        execute = c.execute
+
+        def fault(sql, args=()):
+            result = execute(sql, args)
+            if sql.startswith("UPDATE store SET superseded_at"):
+                raise RuntimeError("forced approval failure")
+            return result
+
+        with patch.object(c, "execute", fault), self.assertRaisesRegex(RuntimeError, "forced approval"):
+            db.approve(c, "cust:a", "owner", "D", "2026-02-02T00:00Z")
+        self.assertEqual(snapshot(c), before)
+        db.approve(c, "cust:a", "owner", "D", "2026-02-02T00:00Z")
+        self.assertEqual(c.execute("SELECT count(*) FROM current WHERE approved_by='D'").fetchone(), (2,))
+        c.close()
+
+    def test_replay(self):
+        import duckdb
+        original = connect()
+        dictionary_batch(original)
+        digest = "SELECT input_hash FROM admitted_batches WHERE batch_id='dict-1'"
+        with tempfile.TemporaryDirectory() as folder:
+            path = str(Path(folder) / "reverse.parquet")
+            original.raw.sql("SELECT * FROM intake ORDER BY row_id DESC").write_parquet(path)
+            scan = duckdb.read_parquet(path)
+            rows = [dict(zip(scan.columns, r)) for r in scan.fetchall()]
+        self.assertGreater(rows[0]["row_id"], rows[-1]["row_id"])
+        for backend in ("sqlite", "duckdb"):
+            c = db.connect(backend=backend)
+            with self.assertRaises(db.Refusal):
+                db.stage_replay(c, "dict-1", rows + rows[:1])
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM intake").fetchone(), (0,))
+            db.stage_replay(c, "dict-1", rows)
+            db.admit(c, "dict-1", "2026-01-01T00:00Z")
+            self.assertEqual(c.execute(digest).fetchone(), original.execute(digest).fetchone())
+            c.close()
+        original.close()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--crash"]:
+        fail_retry(connect(sys.argv[2]), crash=True)
+    else:
+        unittest.main()

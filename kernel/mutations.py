@@ -204,7 +204,7 @@ MUTATIONS = [
     ("review v0.3.9: a blank bound setting says something",
      'if (attr == "meaning" or attr in BOUND_TERM_ATTRS) and _says_nothing(value):', 'if attr in ("meaning", "blank_meaning") and _says_nothing(value):'),
     ("review v0.3.9: C8 at approval passes a blank value",
-     '" AND value IS NOT ?", (entity, a, value)).fetchone()', '" AND value <> ?", (entity, a, value)).fetchone()'),
+     '" AND value IS DISTINCT FROM ?", (entity, a, value)).fetchone()', '" AND value <> ?", (entity, a, value)).fetchone()'),
     ("review v0.3.9: an agreeing restatement is left beside the older row",
      '    newer = [r for r in rows if after', '    rows = [r for r in rows if r[1] != value]\n    newer = [r for r in rows if after'),
     ("review v0.3.9: approve()'s stale check matches a piece by its own start",

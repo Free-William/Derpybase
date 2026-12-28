@@ -3340,6 +3340,94 @@ class Exactness(Base):
 # ------------------------------------------------------------------------------------------------ dlt
 
 class Landing(Base):
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_stored_replace_without_jobs(self):
+        import dlt_bridge
+        from dlt.common.schema import Schema
+        from dlt.common.schema.utils import new_table
+        schema = Schema("history")
+        schema.update_table(new_table("old", write_disposition="replace",
+                                      columns=[{"name": "id", "data_type": "bigint"}]))
+        client = dlt_bridge.landing(self.tmp).client(schema)
+        with self.assertRaisesRegex(ioc.IORefused, "append-only.*replace"):
+            client.verify_schema([], [])
+        with self.assertRaisesRegex(ioc.IORefused, "append-only"):
+            client.drop_storage()
+        with self.assertRaisesRegex(ioc.IORefused, "append-only"):
+            client.drop_tables("old")
+        with self.assertRaisesRegex(ioc.IORefused, "append-only"):
+            client.initialize_storage(truncate_tables=["old"])
+
+    def test_decimal_and_double_are_distinct_declarations(self):
+        for dtype in ("decimal", "double"):
+            self.sink(self.tmp)([{"v": 1}], {"name": "t", "columns": {"v": {"data_type": dtype}}})
+        with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA"):
+            readers.read_singer(os.path.join(self.tmp, "t.singer.jsonl"))
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_refresh_and_dev_mode_cannot_append_to_history(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        for mode in ("drop_resources", "drop_sources", "drop_data", "dev_mode"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                land = os.path.join(root, "land")
+                def pipeline(dev=False):
+                    return dlt.pipeline("history", destination=dlt_bridge.landing(land),
+                                        pipelines_dir=os.path.join(root, "state"), dev_mode=dev)
+                p = pipeline()
+                p.run([{"id": 1}], table_name="members")
+                path = os.path.join(land, "members.singer.jsonl")
+                with open(path, "rb") as f:
+                    before = f.read()
+                with self.assertRaisesRegex(PipelineStepFailed, "append-only"):
+                    if mode == "dev_mode":
+                        pipeline(True).run([{"id": 2}], table_name="members")
+                    else:
+                        p.run([{"id": 2}], table_name="members", refresh=mode)
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
+
+    def test_landing_preserves_nonnullable_columns(self):
+        for existing in (False, True):
+            with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                sink = self.sink(root)
+                cols = {"id": {"data_type": "bigint"}}
+                if existing:
+                    cols["note"] = {"data_type": "text", "nullable": True}
+                sink([{"id": 1}], {"name": "t", "columns": cols})
+                cols["note"] = {"data_type": "text", "nullable": False}
+                sink([{"id": 2, "note": "ok"}], {"name": "t", "columns": cols})
+                with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA"):
+                    readers.read_singer(os.path.join(root, "t.singer.jsonl"))
+
+    def test_refused_batch_leaves_no_prefix_or_schema_cache(self):
+        from decimal import Decimal
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            sink = self.sink(root)
+            for dtype in (None, "binary", "json", "time", "wei"):
+                with self.assertRaises(ioc.IORefused):
+                    sink([{"v": None}], {"name": "t", "columns": {"v": {"data_type": dtype}}})
+            table = {"name": "t", "columns": {"v": {"data_type": "decimal"}}}
+            with self.assertRaises(ioc.IORefused):
+                sink([], dict(table, name="../outside"))
+            with self.assertRaises(ValueError):
+                sink([{"v": 1}, {"v": Decimal("NaN")}], table)
+            self.assertEqual(os.listdir(root), [])
+            sink([{"v": 2}], table)
+            stream, = readers.read_singer(os.path.join(root, "t.singer.jsonl"))
+            self.assertEqual(stream.rows, [{"v": "2"}])
+
+    def test_singer_activation_cannot_mix_versions(self):
+        path = os.path.join(self.tmp, "t.singer.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write('{"type":"SCHEMA","stream":"t","schema":{"properties":{"v":{"type":"integer"}}}}\n')
+            for v in (1, 2):
+                f.write(json.dumps(dict(type="RECORD", stream="t", version=v, record={"v": v})) + "\n")
+            f.write('{"type":"ACTIVATE_VERSION","stream":"t","version":2}\n')
+        with self.assertRaisesRegex(ioc.IORefused, "ACTIVATE_VERSION"):
+            readers.read_singer(path)
+
     def sink(self, directory):
         import dlt_bridge
         return dlt_bridge._landing_sink(directory)

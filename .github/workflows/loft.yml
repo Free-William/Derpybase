@@ -1,0 +1,25 @@
+name: Groovy Loft history and browser checks
+on:
+  pull_request:
+    paths: ["modules/groovy/loft/**", ".github/workflows/loft.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  loft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Check saved histories and the standalone page
+        run: node modules/groovy/loft/test_load_restore.js
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Build and exercise Loft
+        run: node modules/groovy/loft/test_loft.js

@@ -1,0 +1,6 @@
+program,scope,step,name,word,args
+sale count,business/ticketing,1,quantity,whole number field,"row|""sold"""
+sale count,business/ticketing,2,negative,less than,quantity|0
+sale count,business/ticketing,3,answer,held when,"negative|quantity|""negative sale"""
+sales total,business/ticketing,1,counts,each,rows|sale count
+sales total,business/ticketing,2,answer,add up,counts

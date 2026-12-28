@@ -150,6 +150,7 @@ modules/derpish/packs/tabletop/steps.csv,action roll,games/tabletop/rules,answer
 modules/derpish/packs/tabletop/steps.csv,is a valid die,games/tabletop/rules,ready die,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,good pair,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,answer,3,4,4,16,yes,,ok
+modules/derpish/packs/ticketing/checked-sales.csv,sale count,business/ticketing,answer,1,2,1,2,"no: names 'row', which is no step, input, context row or value here",,ok
 modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,ready size,1,2,3,8,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,ready booked,1,2,3,8,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,ready cancelled,1,2,3,8,yes,,ok

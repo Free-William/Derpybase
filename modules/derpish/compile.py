@@ -4376,156 +4376,80 @@ class _TableSQL:
                 raise NoSQL("add up requires a scalar list in SQL (%s)" % program)
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
-            c = "%s.v" % alias
-            shown = (
-                "(CASE WHEN typeof(%s) = 'text' AND instr(%s, char(0)) > 0 "
-                "THEN 'text hex ' || hex(%s) ELSE quote(%s) END)" % (c, c, c, c)
-            )
-            is_int = "(%s.h IS NULL AND typeof(%s) = 'integer')" % (alias, c)
-            is_fin_real = "(%s.h IS NULL AND typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)" % (alias, c, c, c)
-            is_bad = "(NOT (%s OR %s))" % (is_int, is_fin_real)
-            bad_reason = (
-                "(CASE "
-                "WHEN %s.h IS NOT NULL THEN %s.r "
-                "WHEN %s IS NULL THEN 'a missing value in add up' "
-                "WHEN typeof(%s) = 'real' THEN %s || ' is not a finite number' "
-                "ELSE %s || ' is not a number' "
-                "END)" % (alias, alias, c, c, shown, shown)
-            )
-            bad_cond = self._rel_cond(rel, alias, is_bad)
-            has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
-            bad_r = _group_reasons(bad_reason, _q(rel.cte), alias, bad_cond)
-            bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
-                     % (alias, _q(rel.cte), alias, bad_cond, alias))
-            if rel.item_has_limit:
-                ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (is_bad, alias))
-                has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
-                lim_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NOT NULL)" % (is_bad, alias))
-                bad_l = ("(SELECT %s.l FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
-                         % (alias, _q(rel.cte), alias, lim_bad_cond, alias))
-            else:
-                has_ord_bad, bad_l = None, None
-            fits_i64 = (
-                "((q > -9223372036 AND q < 9223372036) "
-                "OR (q = 9223372036 AND r <= 854775807) "
-                "OR (q = -9223372036 AND r >= -854775808))"
-            )
-            if self.depth == 0 and not self.gid:
-                raw_cte = self._add_cte(
-                    "SELECT %s.ord AS ord, ROW_NUMBER() OVER (ORDER BY %s.ord ASC) AS rn, "
-                    "(CASE WHEN %s THEN %s / 1000000000 ELSE 0 END) AS hi, "
-                    "(CASE WHEN %s THEN %s - (%s / 1000000000) * 1000000000 ELSE 0 END) AS lo, "
-                    "(CASE WHEN %s THEN 1 ELSE 0 END) AS is_real, "
-                    "(CASE WHEN %s THEN CAST(%s AS REAL) WHEN %s THEN %s ELSE 0.0 END) AS rv "
-                    "FROM %s"
-                    % (alias, alias, is_int, c, is_int, c, c, is_fin_real, is_int, c, is_fin_real, c, from_sql)
-                )
-                agg_cte = self._add_cte(
-                    "SELECT "
-                    "COALESCE(SUM(hi), 0) AS s_hi, "
-                    "COALESCE(SUM(lo), 0) AS s_lo, "
-                    "COALESCE(MAX(is_real), 0) AS has_real, "
-                    "MIN(CASE WHEN is_real = 1 THEN rn END) AS first_real_rn "
-                    "FROM %s" % _q(raw_cte)
-                )
-                norm_cte = self._add_cte(
-                    "SELECT has_real, first_real_rn, "
-                    "(s_hi + (s_lo / 1000000000)) AS q0, "
-                    "(s_lo - (s_lo / 1000000000) * 1000000000) AS r0 "
-                    "FROM %s" % _q(agg_cte)
-                )
-                adj_cte = self._add_cte(
-                    "SELECT has_real, first_real_rn, "
-                    "(CASE WHEN q0 > 0 AND r0 < 0 THEN q0 - 1 WHEN q0 < 0 AND r0 > 0 THEN q0 + 1 ELSE q0 END) AS q, "
-                    "(CASE WHEN q0 > 0 AND r0 < 0 THEN r0 + 1000000000 WHEN q0 < 0 AND r0 > 0 THEN r0 - 1000000000 ELSE r0 END) AS r "
-                    "FROM %s" % _q(norm_cte)
-                )
-                # For mixed integer + real inputs, preserve the exact integer subtotal before the first finite real item
-                # and then sum remaining items in ord ASC order.
-                pre_cte = self._add_cte(
-                    "SELECT "
-                    "COALESCE(SUM(CASE WHEN a.first_real_rn IS NOT NULL AND t.rn < a.first_real_rn THEN t.hi ELSE 0 END), 0) AS p_hi, "
-                    "COALESCE(SUM(CASE WHEN a.first_real_rn IS NOT NULL AND t.rn < a.first_real_rn THEN t.lo ELSE 0 END), 0) AS p_lo "
-                    "FROM %s AS t CROSS JOIN %s AS a" % (_q(raw_cte), _q(adj_cte))
-                )
-                pnorm_cte = self._add_cte(
-                    "SELECT (p_hi + (p_lo / 1000000000)) AS pq0, "
-                    "(p_lo - (p_lo / 1000000000) * 1000000000) AS pr0 FROM %s" % _q(pre_cte)
-                )
-                padj_cte = self._add_cte(
-                    "SELECT "
-                    "(CASE WHEN pq0 > 0 AND pr0 < 0 THEN pq0 - 1 WHEN pq0 < 0 AND pr0 > 0 THEN pq0 + 1 ELSE pq0 END) AS pq, "
-                    "(CASE WHEN pq0 > 0 AND pr0 < 0 THEN pr0 + 1000000000 WHEN pq0 < 0 AND pr0 > 0 THEN pr0 - 1000000000 ELSE pr0 END) AS pr "
-                    "FROM %s" % _q(pnorm_cte)
-                )
-                rsum_cte = self._add_cte(
-                    "SELECT COALESCE(SUM(_rv), 0.0) AS r_sum FROM ("
-                    "SELECT 0 AS _rn, (CAST(pq AS REAL) * 1000000000.0 + CAST(pr AS REAL)) AS _rv FROM %s "
-                    "UNION ALL "
-                    "SELECT t.rn AS _rn, t.rv AS _rv FROM %s AS t CROSS JOIN %s AS a "
-                    "WHERE a.first_real_rn IS NOT NULL AND t.rn >= a.first_real_rn "
-                    "ORDER BY _rn ASC)"
-                    % (_q(padj_cte), _q(raw_cte), _q(adj_cte))
-                )
-                res_cte = self._add_cte(
-                    "SELECT a.has_real, a.q, a.r, r.r_sum, "
-                    "(CASE WHEN a.has_real = 0 THEN %s ELSE (r.r_sum > -9e999 AND r.r_sum < 9e999) END) AS fits "
-                    "FROM %s AS a CROSS JOIN %s AS r" % (fits_i64, _q(adj_cte), _q(rsum_cte))
-                )
-                ovf = "(SELECT NOT fits FROM %s)" % _q(res_cte)
-                ovf_r = (
-                    "(SELECT CASE WHEN has_real = 0 THEN 'add up outside 64-bit integer range' "
-                    "ELSE 'add up outside finite range' END FROM %s)" % _q(res_cte)
-                )
-                val = (
-                    "(CASE WHEN NOT %s THEN (SELECT CASE "
-                    "WHEN NOT fits THEN NULL "
-                    "WHEN has_real = 1 THEN r_sum "
-                    "ELSE (q * 1000000000 + r) END FROM %s) END)"
-                    % (has_bad, _q(res_cte))
-                )
-                h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (has_bad, ovf)
-                r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (has_bad, bad_r, ovf, ovf_r)
-                e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-                if rel.item_has_limit:
-                    l_col = "(CASE WHEN %s THEN (CASE WHEN NOT %s THEN %s END) WHEN %s THEN %s END)" % (
-                        has_bad, has_ord_bad, bad_l, ovf, ovf_r)
-                else:
-                    l_col = "(CASE WHEN NOT %s AND %s THEN %s END)" % (has_bad, ovf, ovf_r)
-                return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
-            # Correlated row-loop fallback: exact base-10^9 limbs for integers and ordered sum for reals.
-            s_hi_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN %s / 1000000000 ELSE 0 END) FROM %s), 0)" % (is_int, c, from_sql)
-            s_lo_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN %s - (%s / 1000000000) * 1000000000 ELSE 0 END) FROM %s), 0)" % (is_int, c, c, from_sql)
-            has_real_q = "COALESCE((SELECT MAX(CASE WHEN %s THEN 1 ELSE 0 END) FROM %s), 0)" % (is_fin_real, from_sql)
-            r_sum_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN CAST(%s AS REAL) WHEN %s THEN %s ELSE 0.0 END) FROM %s), 0.0)" % (
-                is_int, c, is_fin_real, c, from_sql)
-            norm_sub = (
-                "(SELECT has_real, r_sum, "
-                "(CASE WHEN q0 > 0 AND r0 < 0 THEN q0 - 1 WHEN q0 < 0 AND r0 > 0 THEN q0 + 1 ELSE q0 END) AS q, "
-                "(CASE WHEN q0 > 0 AND r0 < 0 THEN r0 + 1000000000 WHEN q0 < 0 AND r0 > 0 THEN r0 - 1000000000 ELSE r0 END) AS r "
-                "FROM (SELECT %s AS has_real, %s AS r_sum, "
-                "(s_hi + (s_lo / 1000000000)) AS q0, "
-                "(s_lo - (s_lo / 1000000000) * 1000000000) AS r0 "
-                "FROM (SELECT %s AS s_hi, %s AS s_lo)))"
-                % (has_real_q, r_sum_q, s_hi_q, s_lo_q)
-            )
-            ovf = "(SELECT CASE WHEN has_real = 0 THEN NOT %s ELSE NOT (r_sum > -9e999 AND r_sum < 9e999) END FROM %s)" % (fits_i64, norm_sub)
-            ovf_r = "(SELECT CASE WHEN has_real = 0 THEN 'add up outside 64-bit integer range' ELSE 'add up outside finite range' END FROM %s)" % norm_sub
-            val = (
-                "(CASE WHEN NOT %s THEN (SELECT CASE "
-                "WHEN has_real = 0 THEN (CASE WHEN %s THEN (q * 1000000000 + r) END) "
-                "ELSE (CASE WHEN r_sum > -9e999 AND r_sum < 9e999 THEN r_sum END) END FROM %s) END)"
-                % (has_bad, fits_i64, norm_sub)
-            )
-            h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (has_bad, ovf)
-            r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (has_bad, bad_r, ovf, ovf_r)
-            e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-            if rel.item_has_limit:
-                l_col = "(CASE WHEN %s THEN (CASE WHEN NOT %s THEN %s END) WHEN %s THEN %s END)" % (
-                    has_bad, has_ord_bad, bad_l, ovf, ovf_r)
-            else:
-                l_col = "(CASE WHEN NOT %s AND %s THEN %s END)" % (has_bad, ovf, ovf_r)
-            return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
+            # Number after filtering and ordering. SQLite promotes overflowing
+            # integer addition to REAL, so keep signed prefix sums in two limbs
+            # until the first real input. A later ledger credit can restore range.
+            # Accumulate base 2**32. Give both limbs the same sign so a
+            # representable total never overflows during reconstruction.
+            # Move 11 more bits down before adding. The high coefficient
+            # fits in 53 bits and the low term in 43, so even when SQLite
+            # promotes the product to REAL only the final sum rounds.
+            item_limit = alias + ".l" if rel.item_has_limit else "NULL"
+            query = f"""
+                WITH RECURSIVE numbered AS (
+                    SELECT row_number() OVER (ORDER BY {alias}.ord) AS n,
+                           {alias}.v AS x, {alias}.e AS eager, {item_limit} AS lim,
+                           CASE WHEN {alias}.h IS NOT NULL THEN coalesce({alias}.r, 'held, no reason given')
+                                WHEN {alias}.v IS NULL THEN 'a missing value in add up'
+                                WHEN {alias}.b = 1 OR typeof({alias}.v) NOT IN ('integer','real') THEN 'not a number'
+                                WHEN abs(CAST({alias}.v AS REAL)) >= 9e999 THEN 'not a finite number'
+                           END AS issue
+                    FROM {from_sql}
+                ), items AS (
+                    SELECT n, CASE WHEN issue IS NULL THEN x ELSE 0 END AS v FROM numbered
+                ), prefixes AS (
+                    SELECT n, v,
+                           sum(CASE WHEN typeof(v)='integer' THEN v/4294967296 ELSE 0 END) OVER w AS hi,
+                           sum(CASE WHEN typeof(v)='integer' THEN v%4294967296 ELSE 0 END) OVER w AS lo
+                    FROM items WINDOW w AS (ORDER BY n ROWS UNBOUNDED PRECEDING)
+                ), limbs AS (
+                    SELECT n, v, hi + lo/4294967296 AS q, lo%4294967296 AS r FROM prefixes
+                ), normalized AS (
+                    SELECT n, v,
+                           CASE WHEN q>0 AND r<0 THEN q-1 WHEN q<0 AND r>0 THEN q+1 ELSE q END AS h,
+                           CASE WHEN q>0 AND r<0 THEN r+4294967296
+                                WHEN q<0 AND r>0 THEN r-4294967296 ELSE r END AS l
+                    FROM limbs
+                ), exact AS (
+                    SELECT n, v, (h/2048)*8796093022208 + ((h%2048)*4294967296+l) AS subtotal
+                    FROM normalized
+                ), first_real AS (
+                    SELECT min(n) AS start_at FROM items WHERE typeof(v)='real'
+                ), walk(n,amount,mixed) AS (
+                    SELECT 0,0,0
+                    UNION ALL
+                    SELECT n,subtotal,0 FROM exact, first_real WHERE start_at IS NULL OR n < start_at
+                    UNION ALL
+                    SELECT i.n, w.amount+i.v, 1
+                    FROM walk w CROSS JOIN first_real f CROSS JOIN items i
+                    WHERE w.n >= f.start_at-1 AND i.n=w.n+1
+                ), checked AS (
+                    SELECT n, amount, CASE WHEN NOT mixed AND typeof(amount)='real'
+                                           THEN 'add up outside 64-bit integer range'
+                                           WHEN abs(CAST(amount AS REAL))>=9e999
+                                           THEN 'add up outside finite range' END AS problem FROM walk
+                ), last AS (SELECT * FROM checked ORDER BY n DESC LIMIT 1)
+                SELECT amount,
+                       coalesce((SELECT group_concat(note, '; ') FROM
+                                  (SELECT 'line '||n||': '||issue AS note FROM numbered
+                                   WHERE issue IS NOT NULL ORDER BY note)),
+                                (SELECT 'line '||min(n)||': '||last.problem FROM checked
+                                 WHERE n > (SELECT max(n) FROM checked WHERE problem IS NOT last.problem)
+                                 AND last.problem IS NOT NULL)) AS reason,
+                       (SELECT eager FROM numbered WHERE issue IS NOT NULL ORDER BY n LIMIT 1) AS eager,
+                       CASE WHEN EXISTS (SELECT 1 FROM numbered WHERE issue IS NOT NULL AND lim IS NULL)
+                            THEN NULL
+                            ELSE coalesce((SELECT lim FROM numbered WHERE issue IS NOT NULL ORDER BY n LIMIT 1),
+                                          last.problem) END AS lim
+                FROM last
+            """
+            source = _q(self._add_cte(query)) if self.depth == 0 and not self.gid else "(" + query + ")"
+            val = "(SELECT amount FROM %s)" % source
+            reason = "(SELECT reason FROM %s)" % source
+            held = "(CASE WHEN %s IS NOT NULL THEN 1 END)" % reason
+            eager = "(SELECT eager FROM %s)" % source
+            return self._wrap_rel_hold(rel, val, held, reason, eager, False,
+                                       limit="(SELECT lim FROM %s)" % source)
 
         # Evaluate arguments for scalar words (plus list-valued `either`, `held when` and reflexive `is`)
         if word not in self.tpl:

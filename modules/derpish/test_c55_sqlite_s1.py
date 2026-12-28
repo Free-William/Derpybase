@@ -141,7 +141,7 @@ class TestC55SqliteS1(unittest.TestCase):
         _, out_dsum = _run_sql(T, "s1_div_sum", sc, ["a", "b"], [{"a": 10, "b": 2}, {"a": 10, "b": 0}])
         self.assertEqual(len(out_dsum), 1)
         self.assertIsNone(out_dsum[0][0])
-        self.assertEqual(out_dsum[0][1], "divided by zero")
+        self.assertEqual(out_dsum[0][1], "line 2: divided by zero")
 
     def test_s1_range_limit_holds_through_consumers_but_div0_stays_ordinary(self):
         T = dl.Language()
@@ -377,7 +377,8 @@ class TestC55SqliteS1(unittest.TestCase):
                     ("ans", "is whole number", "s"),
                 ])
                 # Single overflowing item -> range hold across all 5 ops.
-                self.assertIs(dl.run(T, *k, {"rows": [{"a": 2**40, "b": 2**40}]}), True)
+                # Checked add up also rejects out-of-range input integers in Python.
+                self.assertIs(dl.run(T, *k, {"rows": [{"a": 2**40, "b": 2**40}]}), op != "add up")
                 self.assertEqual(
                     _run_sql(T, *k, ["a", "b"], [{"a": 2**40, "b": 2**40}])[1],
                     [(None, "times outside 64-bit integer range")],

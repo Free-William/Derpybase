@@ -26,10 +26,12 @@ class Buffers(unittest.TestCase):
                 self.assertIn(row['key'], check(context+[row]).note)
             for mask in (7, 14):
                 rooms = [dict(name='A', diary=diary(mask))]
-                self.assertIn('no room', check(context, rooms=rooms).note)
+                self.assertIn('no shared slot', check(context, rooms=rooms).note)
             for k, v in [('notice', '2'), ('horizon', '1')]:
                 changed = [dict(r, minutes=v) if r['key'] == k else r for r in context]
-                self.assertIn('no room', check(changed).note)
+                expected = ('no shared slot for full visit' if k == 'notice' else
+                            'notice leaves no booking window; no posted start meets notice and horizon')
+                self.assertEqual(check(changed).note, expected)
 
 
 if __name__ == '__main__':

@@ -44,14 +44,56 @@ def read_context(context, rooms):
     return values, errors
 
 
-def prepared(run, *, context, rooms, posted, now, requested=Ellipsis, **data):
-    values, errors = read_context(context, rooms)
-    errors = grid_errors(posted, requested) + errors
-    if type(now) is not int:
-        errors.append('check current minute')
-    if errors:
-        return Held('; '.join(errors))
+def explain(facts):
+    import csv
+    from pathlib import Path
+    path = Path(__file__).parent / 'examples' / 'hold-reasons' / 'rules.csv'
+    notes = []
+    with path.open(encoding='utf8', newline='') as f:
+        for row in csv.DictReader(f):
+            value = facts.get(row['rule'])
+            if value:
+                notes.extend([row['note']] if row['note'] else value)
+    return Held('; '.join(dict.fromkeys(notes)))
+
+
+def prepared(run, *, context, rooms, posted, now, duration, first, second, requested=Ellipsis):
+    """Never turn an availability diagnostic into an out-of-window offer."""
+    names = [r.get('name') for r in rooms]
+    named = [r for r in rooms if isinstance(r.get('name'), str) and r['name'].strip()]
+    values, errors = read_context(context, named)
+    diaries = [first, second] + [r['diary'] for r in rooms]
+    invalid = any(type(s.get('start')) is not int or type(s.get('end')) is not int
+                  or s['start'] >= s['end'] for diary in diaries for s in diary)
+    facts = dict(grid=grid_errors(posted, requested), context=errors,
+                 name=len(named) != len(names),
+                 duplicate=len(set(r['name'] for r in named)) != len(named),
+                 duration=invalid or type(duration) is not int or duration <= 0,
+                 clock=type(now) is not int)
+    blocked = any(facts.values())
+    facts['empty'] = not posted
+    candidates = posted if requested is Ellipsis else [requested]
+    notice = values.get(('notice', ''))
+    horizon = values.get(('horizon', ''))
+    if notice is not None and horizon is not None:
+        facts['closed'] = notice >= horizon
+        if not facts['clock'] and not facts['grid']:
+            facts['excluded'] = not any(now+notice <= m < now+horizon for m in candidates)
+    if blocked:
+        return explain(facts)
+
     units = [dict(r, setup=values['setup', r['name']], cleanup=values['cleanup', r['name']])
              for r in rooms]
-    return preview(run, units=units, posted=posted, requested=requested, now=now,
-                   notice=values['notice', ''], horizon=values['horizon', ''], **data)
+    # If no start qualifies, independently check whether even the posted list
+    # could fit. An answer to that diagnostic is never returned as a booking.
+    if facts['excluded'] and candidates:
+        now = min(candidates)
+        notice, horizon = 0, max(candidates)-now+1
+    result = run(units=units, posted=candidates, now=now, notice=notice, horizon=horizon,
+                 first=first, second=second, duration=duration)
+    if isinstance(result, Held):
+        if result.note == 'no room free for full visit':
+            facts['unavailable'] = True
+        else:
+            facts['other'] = [result.note]
+    return explain(facts) if any(facts.values()) else result

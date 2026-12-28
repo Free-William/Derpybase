@@ -14,7 +14,10 @@
 // Runs after the picker, and uses the page's globals (state, FB, FIELDS, renderAll, renderTree, addToCanvas, ...).
 (function(){
 'use strict';
-const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  // trySet says whether the write held: false when the browser throws (quota, private mode) or, with the read_back rule,
+  // when reading the key back doesn't give the same text. Only the workbook save uses it; set stays fire-and-forget.
+  trySet: (k, v, readBack) => { try { localStorage.setItem(k, v); return !readBack || localStorage.getItem(k) === v; } catch (e) { return false; } }};
 const KW = 'derpy-dock-w', KT = 'derpy-dock-tuck', MINW = 220, MAXW = 560, W0 = 310;
 const left = document.querySelector('.pane.left'), body = document.body;
 const play = (n, o) => { if (window.FEEL && FEEL.play) try { FEEL.play(n, o || {}); } catch (e) {} };
@@ -627,7 +630,42 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.s
 // sheets: tabs under the chart, as in Tableau; + makes a new one, right-click duplicates, renames, deletes or pins
 const SK = ['rows', 'vals', 'filters', 'viz', 'vz', 'keyset', 'vfil', 'agg', 'vslicers', 'tipx', 'cutoff'];
 const KS = 'derpy-dock-workbook';
-const WB = {sheets: [], cur: 0, saved: null};
+const WB = {sheets: [], cur: 0, saved: null, savedAt: null, disk: null, failed: null};
+// What a save says, which cue it plays and how the time reads are rows (dock/save_words.csv, save_outcomes.csv,
+// save_rules.csv), embedded as window.DOCK_SAVE_ROWS by embed.py. The fallback keeps a page built without them honest.
+const SAVE = (() => {
+  const R = window.DOCK_SAVE_ROWS || {}, W = {}, O = {}, RU = {};
+  (R.words || []).forEach(r => { W[r.key] = r.text; }); (R.outcomes || []).forEach(r => { O[r.outcome] = r; }); (R.rules || []).forEach(r => { RU[r.rule] = r.value; });
+  if (!O.ok) O.ok = {status: 'when', toast: 'saved_toast', cue: 'pin', live: 'polite', retry: '0', keep_confirmed: '0'};
+  if (!O.fail) O.fail = {status: 'fail_status', toast: 'fail_toast', cue: 'refuse', live: 'assertive', retry: '1', keep_confirmed: '1'};
+  const word = (k, v) => String(W[k] != null ? W[k] : k).replace(/\{(\w+)\}/g, (m, n) => v && v[n] != null ? v[n] : '');
+  return {W, O, RU, word, max: +(RU.list_max || 4), readBack: RU.read_back !== '0'};
+})();
+const two = n => String(n).padStart(2, '0');
+const dayKey = d => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate();
+// One local formatter for save and reopen: the stored instant is ISO (UTC); what people see is their own clock.
+function whenLabel(iso, now){
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d.getTime())) return '';
+  now = now || new Date(); const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const v = {time: two(d.getHours()) + ':' + two(d.getMinutes()), date: d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'})};
+  return SAVE.word(dayKey(d) === dayKey(now) ? 'when_today' : dayKey(d) === dayKey(y) ? 'when_yesterday' : 'when_older', v);
+}
+let sheetSeq = 0;
+const sheetId = () => 's' + Date.now().toString(36) + (sheetSeq++).toString(36);
+const giveIds = () => WB.sheets.forEach((s, i) => { if (!s.id) s.id = 'i' + i + '-' + sheetId(); });
+// The sheets (and the dashboard) whose live spec differs from the last confirmed save: what reopening would lose.
+function unsaved(){
+  const disk = WB.disk || {sheets: {}, dash: '[]'}, out = [];
+  WB.sheets.forEach(s => { const d = disk.sheets[s.id]; if (d == null || d !== JSON.stringify({name: s.name, spec: s.spec})) out.push(s.name); });
+  if (JSON.stringify(state.dash || []) !== disk.dash) out.push(SAVE.word('dashboard'));
+  return out;
+}
+function listOf(names){
+  if (names.length > SAVE.max) names = names.slice(0, SAVE.max).concat(SAVE.word('list_more', {n: names.length - SAVE.max}));
+  return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + SAVE.word('list_and') + names[names.length - 1];
+}
+function remember(sheets, dash){ WB.disk = {sheets: Object.fromEntries(sheets.map(s => [s.id, JSON.stringify({name: s.name, spec: s.spec})])), dash: JSON.stringify(dash || [])}; }
 const specNow = () => JSON.parse(JSON.stringify(Object.fromEntries(SK.map(k => [k, state[k]]))));
 function useSheet(i){
   WB.sheets[WB.cur].spec = specNow(); WB.cur = i; const sp = JSON.parse(JSON.stringify(WB.sheets[i].spec));
@@ -639,33 +677,65 @@ function newSheet(copyOf){
   const base = copyOf != null ? WB.sheets[copyOf] : null, n = WB.sheets.length + 1;
   const spec = base ? JSON.parse(JSON.stringify(base.spec)) : Object.assign(specNow(), {rows: [], vals: [], filters: [], vfil: [], agg: {}, vslicers: [], tipx: {hide: [], note: ''}, keyset: [], viz: 'bars'});
   let name = base ? base.name + ' (copy)' : 'Sheet ' + n; while (WB.sheets.some(s => s.name === name)) name += '′';
-  WB.sheets.splice(base ? copyOf + 1 : WB.sheets.length, 0, {name, spec});
+  WB.sheets.splice(base ? copyOf + 1 : WB.sheets.length, 0, {id: sheetId(), name, spec});
   useSheet(base ? copyOf + 1 : WB.sheets.length - 1);
 }
 function delSheet(i){ if (WB.sheets.length < 2) return toast('A workbook keeps at least one sheet'); WB.sheets[WB.cur].spec = specNow(); const nm = WB.sheets[i].name; WB.sheets.splice(i, 1); WB.cur = Math.min(WB.cur > i ? WB.cur - 1 : WB.cur, WB.sheets.length - 1); const sp = WB.sheets[WB.cur].spec; SK.forEach(k => { if (k in sp) state[k] = JSON.parse(JSON.stringify(sp[k])); }); renderAll(); paintSheets(); toast(`${nm} deleted (Ctrl+Z won't bring a sheet back; Duplicate first to keep a copy)`); }
 const strip = document.createElement('div'); strip.className = 'dsheets'; strip.id = 'dsheets'; strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', 'Sheets');
+// The tabs repaint; the status line and Retry are made once and only their text changes, so a screen reader's live
+// region isn't replaced and a focused control isn't destroyed (Ctrl+S used to drop focus to the page).
+const tabs = document.createElement('span'); tabs.className = 'dtabs';
+const status = document.createElement('span'); status.className = 'dsaved'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'dretry'; retry.hidden = true; retry.textContent = SAVE.word('retry');
+strip.append(tabs, status, retry);
+function paintStatus(){
+  const f = WB.failed, txt = f ? f.text : (WB.saved = whenLabel(WB.savedAt) || null) || SAVE.word('idle');
+  status.setAttribute('aria-live', f ? f.live : 'polite'); status.classList.toggle('dfail', !!f);
+  if (status.textContent !== txt) status.textContent = txt;
+  retry.hidden = !(f && f.retry);
+}
 function paintSheets(){
   const vb = $('#vizbox'); if (vb && strip.previousElementSibling !== vb) vb.after(strip);
-  strip.innerHTML = WB.sheets.map((s, i) => `<button type="button" role="tab" class="dsheet${i === WB.cur ? ' on' : ''}" aria-selected="${i === WB.cur}" data-dsheet="${i}" title="${esc(s.name)} · right-click for Duplicate, Rename, Delete">${esc(s.name)}</button>`).join('') +
-    `<button type="button" class="dsheet dnew" data-dnewsheet title="New sheet" aria-label="New sheet">＋</button><span class="dsaved" aria-live="polite">${WB.saved ? 'Saved ' + WB.saved : 'Ctrl+S saves the workbook in this browser'}</span>`;
+  const a = document.activeElement, had = a && tabs.contains(a) ? (a.dataset.dsheet != null ? {i: a.dataset.dsheet} : a.hasAttribute('data-dnewsheet') ? {n: 1} : null) : null;
+  tabs.innerHTML = WB.sheets.map((s, i) => `<button type="button" role="tab" class="dsheet${i === WB.cur ? ' on' : ''}" aria-selected="${i === WB.cur}" data-dsheet="${i}" title="${esc(s.name)} · right-click for Duplicate, Rename, Delete">${esc(s.name)}</button>`).join('') +
+    `<button type="button" class="dsheet dnew" data-dnewsheet title="New sheet" aria-label="New sheet">＋</button>`;
+  if (had){ const t = had.n ? tabs.querySelector('[data-dnewsheet]') : tabs.querySelector(`[data-dsheet="${+had.i < WB.sheets.length ? had.i : WB.cur}"]`); t && t.focus({preventScroll: true}); }
+  paintStatus();
 }
-strip.addEventListener('click', e => { const t = e.target.closest('[data-dsheet]'); if (t){ const i = +t.dataset.dsheet; if (i !== WB.cur) useSheet(i); return; } if (e.target.closest('[data-dnewsheet]')) newSheet(); });
+strip.addEventListener('click', e => { if (e.target.closest('.dretry')) return save(); const t = e.target.closest('[data-dsheet]'); if (t){ const i = +t.dataset.dsheet; if (i !== WB.cur) useSheet(i); return; } if (e.target.closest('[data-dnewsheet]')) newSheet(); });
 function renameSheet(i, n){ n = String(n || '').trim(); if (!n) return; WB.sheets[i].name = n; paintSheets(); toast('Sheet renamed'); }
+// Save says "saved" only when the browser kept the write. On failure the edits stay live, the last confirmed time is
+// kept, the status line names what reopening would lose, no pin plays, and Retry (or Ctrl+S again) tries once more.
 function save(){
-  WB.sheets[WB.cur].spec = specNow(); const t = new Date(); WB.saved = t.toTimeString().slice(0, 5);
-  store.set(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash: state.dash || [], at: t.toISOString()}));
-  paintSheets(); toast(`Saved: ${WB.sheets.length} sheet${WB.sheets.length > 1 ? 's' : ''} and the dashboard, in this browser`); play('pin');
+  WB.sheets[WB.cur].spec = specNow(); giveIds(); const t = new Date(), dash = state.dash || [];
+  const ok = store.trySet(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash, at: t.toISOString()}), SAVE.readBack);
+  const o = SAVE.O[ok ? 'ok' : 'fail'];
+  if (ok){ WB.savedAt = t.toISOString(); WB.failed = null; remember(WB.sheets, dash); }
+  else {
+    const lost = unsaved(), last = whenLabel(WB.savedAt);
+    if (o.keep_confirmed !== '1') WB.savedAt = null;
+    WB.failed = {live: o.live, retry: o.retry === '1', lost, text: lost.length ? SAVE.word(o.status, {list: listOf(lost)}) : SAVE.word('fail_status_none', {last: last ? last + '.' : SAVE.word('fail_last_none')})};
+  }
+  const back = document.activeElement === retry && ok;
+  paintStatus();
+  if (back){ const t2 = tabs.querySelector('.dsheet.on'); t2 && t2.focus({preventScroll: true}); }
+  const n = WB.sheets.length;
+  toast(SAVE.word(o.toast === 'saved_toast' && dash.length ? 'saved_toast_dash' : o.toast, {n, sheets: SAVE.word(n > 1 ? 'sheet_many' : 'sheet_one')}));
+  play(o.cue);
+  return ok;
 }
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 's' || e.key === 'S')){ e.preventDefault(); save(); } });
 function loadWB(){
   let o = null; try { o = JSON.parse(store.get(KS) || 'null'); } catch (e) { o = null; }
   if (o && o.v === 1 && Array.isArray(o.sheets) && o.sheets.length){
-    WB.sheets = o.sheets; WB.cur = Math.min(o.cur || 0, o.sheets.length - 1); WB.saved = (o.at || '').slice(11, 16);
+    WB.sheets = o.sheets; WB.cur = Math.min(o.cur || 0, o.sheets.length - 1); giveIds();
+    WB.savedAt = whenLabel(o.at) ? o.at : null; WB.saved = whenLabel(WB.savedAt) || null; WB.failed = null;
+    remember(o.sheets.map((s, i) => Object.assign({}, s, {id: WB.sheets[i].id})), o.dash);
     const sp = WB.sheets[WB.cur].spec || {}; SK.forEach(k => { if (k in sp) state[k] = JSON.parse(JSON.stringify(sp[k])); });
     if (Array.isArray(o.dash) && o.dash.length) state.dash = o.dash;
     return true;
   }
-  WB.sheets = [{name: 'Sheet 1', spec: specNow()}]; WB.cur = 0; return false;
+  WB.sheets = [{id: sheetId(), name: 'Sheet 1', spec: specNow()}]; WB.cur = 0; WB.disk = null; return false;
 }
 
 // ------------------------------------------------------------ start
@@ -680,6 +750,6 @@ paintLayers(); paintBar(); stick();
 if (hadWB || GRPS.length || Object.keys(FOLD).length || Object.keys(D.names).length || D.hid.size || D.layer) try { renderAll(); } catch (e) {}
 else try { renderBuild(); } catch (e) {}
 window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick, counts, MENUS, rename, setName, hide, full, keepOnly, setFmt, valuesOf, newCalc,
-  get hidden(){ return [...D.hid]; }, save, newSheet, useSheet, delSheet, renameSheet, swap, slicer, makeGroup, setFolder, tipPanel, aggMenu, get WB(){ return WB; }, get layer(){ return D.layer; }, get full(){ return body.classList.contains('dfull'); }, get w(){ return D.w; }, get tucked(){ return body.classList.contains('dtuck'); }, get popped(){ return body.classList.contains('dpop'); },
+  get hidden(){ return [...D.hid]; }, save, whenLabel, unsaved, newSheet, useSheet, delSheet, renameSheet, swap, slicer, makeGroup, setFolder, tipPanel, aggMenu, get WB(){ return WB; }, get layer(){ return D.layer; }, get full(){ return body.classList.contains('dfull'); }, get w(){ return D.w; }, get tucked(){ return body.classList.contains('dtuck'); }, get popped(){ return body.classList.contains('dpop'); },
   get menuOpen(){ return !menu.el.hidden; }, get last(){ return D.last; }, MINW, MAXW, KW, KT};
 })();

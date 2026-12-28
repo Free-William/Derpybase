@@ -1,0 +1,4 @@
+rule,value,why
+list_max,4,"Names past this many collapse to ""N more"", so the status line stays one line"
+read_back,1,"A write counts only if reading the key gives back the same text (catches stores that drop writes silently)"
+time_from,local,"Saved times are shown in the browser's local time on save and on reopen; the stored instant stays ISO UTC"

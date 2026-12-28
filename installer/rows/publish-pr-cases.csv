@@ -1,0 +1,9 @@
+case,rc,response,methods,pr
+stacked,0,"[{""number"":59,""base"":{""ref"":""parent""}}]",GET,59
+same base,0,"[{""number"":60,""base"":{""ref"":""master""}}]",GET,60
+new branch,0,[],GET POST,81
+lookup failed,1,[],GET,
+invalid json,0,broken,GET,
+wrong shape,0,{},GET,
+missing number,0,[{}],GET,
+multiple bases,0,"[{""number"":59},{""number"":80}]",GET,

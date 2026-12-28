@@ -8,6 +8,6 @@ decision-table rules with implied.csv,16,"Y/N/- form, expands back to the lookup
 distinct keys seen in batches,92,none breaks implied.csv
 batch rows checked,4801,outcomes seen: always 2|bad bound 761|blank unexplained 4|disagree 2425|link disagree 801|misfit 241|no term 373|reversed 19|reversed link 6|unapproved 169
 rows differing from the interpreter,0,lookup vs Derpish interpreter
-interpreter s,0.6605,"the spec, row by row"
-C chain s,0.0063,"metal ladder C, includes lane packing"
-lookup s,0.0014,"numpy: 12 compares to bits, one gather"
+interpreter s,0.7046,"the spec, row by row"
+C chain s,0.0052,"metal ladder C, includes lane packing"
+lookup s,0.003,"numpy: 12 compares to bits, one gather"

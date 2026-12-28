@@ -59,3 +59,5 @@ Four forks are recorded in [modules/forks](../forks/README.md): where enforcemen
 - Database-native RLS, embedded identities (JWT user attributes, `CUSTOMDATA()`), and Tableau user-filter import aren't built (S05, S06, S30).
 - Studio doesn't call `read()` yet, and there is no panel for rights rows. The planner's existing audience check (public/internal/restricted) still stands beside this.
 - The evaluator scans the store; fine for the demo, and SQL push-down is the saved fork for warehouse scale.
+- Small-number suppression (S17) is one-dimensional: it hides cells under `min_cell` plus one complementary cell in the same table. Two cross-tabs of the same rows, or two filters that differ by a few people, can still be subtracted to recover a hidden count. Treat it as a display guard that matches what Tableau and Power BI offer, not as de-identification; a release of sensitive counts needs multi-dimensional suppression, query auditing or noise. (Outside blind read, 2026-12-26.)
+- Measure sums here use Python floats; exact Decimal sums are in PR 280, which rewrites `aggregate()`.

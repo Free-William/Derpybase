@@ -400,7 +400,7 @@ prompts land at once with no typing.
 
 ## What it found
 
-24 findings, in [`rows/findings.csv`](rows/findings.csv) and on the page's Findings tab. The ones that matter most:
+24 findings when this was written (the current receipt, [`receipt/state/findings.csv`](receipt/state/findings.csv), holds 31), also on the page's Findings tab. The ones that matter most:
 
 - **The chart engine has no mark for a span** (a clip from bar 5 to bar 12; also a stay, an episode, a schedule),
   **no way to drag a mark** to change its row, **no update call** for anything that moves, **no log axis** and

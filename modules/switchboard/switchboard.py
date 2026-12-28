@@ -697,6 +697,10 @@ def _real_stamp(s):
     return True
 
 
+# Faults of the machine running the fold, never of a bus file: they stop the fold rather than refuse the file.
+ENVIRONMENT_ERRORS = (OSError, MemoryError)
+
+
 def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
     """Fold bus entries into a fresh store. upto: only entries the bus had at or before this time (epoch).
     resume: a checkpoint (from load_checkpoint) to start from instead of the beginning; the caller has checked
@@ -839,9 +843,14 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
 
     def safe_admit(e, meta, body):
         """One bad file never stops the fold: anything the gates didn't foresee refuses that file alone.
-        Its writer's chain still moves on, because the file is on the bus and the next one names it."""
+        Its writer's chain still moves on, because the file is on the bus and the next one names it.
+        Only a fault in the file itself is recorded that way. A fault in this machine (a disk or sync error, running out
+        of memory) would refuse the file here while another box admits it, and the two stores would drift apart, so it
+        stops the fold instead and the next fold retries from the same files (blind read 2026-12-26, BUG-06)."""
         try:
             admit(e, meta, body)
+        except ENVIRONMENT_ERRORS:
+            raise
         except Exception as err:   # noqa: BLE001 - recorded on the file, never swallowed silently
             chains[meta["writer"]] = (int(meta["seq"]), sha(e["data"]))
             note(e, "refused", "the fold couldn't admit it: %s: %s" % (type(err).__name__, err), meta)

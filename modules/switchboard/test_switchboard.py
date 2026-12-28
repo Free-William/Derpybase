@@ -294,6 +294,28 @@ class HostileHunt(unittest.TestCase):
         self.assertEqual(len([h for h in holds(f, "HOLD-SCOPE") if h["entity"] == "beat:will"]), 1)
 
 
+    def test_a_machine_fault_stops_the_fold_instead_of_refusing_the_file(self):
+        """Blind read 2026-12-26, BUG-06: an OSError on one box used to refuse the file there and move the writer's
+        chain on, while a box without the fault admitted it, so the two stores drifted. Now the fold stops and the
+        next fold admits the same file."""
+        bus, c = new_bus()
+        n = sb.say(bus, "codex", "hello", community="community:lantern", written_at=c.at(1))
+        real = sb.k.admit
+        def flaky(conn, bid, *a, **kw):
+            if bid.startswith("codex/"):
+                raise OSError("sync glitch")
+            return real(conn, bid, *a, **kw)
+        sb.k.admit = flaky
+        try:
+            with self.assertRaises(OSError):
+                sb.fold(bus.entries())
+        finally:
+            sb.k.admit = real
+        f = sb.fold(bus.entries())                      # control: the retry admits it, same as any other box
+        self.assertEqual([r["state"] for r in f.ledger if r["writer"] == "codex"], ["admitted"])
+        self.assertIn(n, sb.current(f))
+
+
 class Work(unittest.TestCase):
     def setUp(self):
         self.bus, self.c = new_bus()

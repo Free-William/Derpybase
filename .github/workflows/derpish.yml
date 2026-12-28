@@ -71,6 +71,7 @@ jobs:
           modules/derpish/test_b35_hold_reasons.py
           modules/derpish/test_b35_checkout.py
           modules/derpish/test_b35_clinician_room.py
+          modules/derpish/test_b35_crossfade_chain.py
           modules/derpish/test_b35_compile_match.py
           modules/derpish/test_b35_cover_crash.py
           modules/derpish/test_b35_dispatch_running.py

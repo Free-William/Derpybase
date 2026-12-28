@@ -8,6 +8,10 @@ modules/derpish/examples/checked-sales/steps.csv,sale count,business/ticketing,a
 modules/derpish/examples/clinician-room/steps.csv,named person,calendar/booking,marker,1,2,1,2,yes,,ok
 modules/derpish/examples/clinician-room/steps.csv,staff booking,calendar/booking,safe,1,2,1,2,yes,,ok
 modules/derpish/examples/clinician-room/steps.csv,staff booking,calendar/booking,answer,6,7,8,256,yes,,ok
+modules/derpish/examples/crossfade-chain/steps.csv,mix seconds,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/crossfade-chain/steps.csv,mix fade,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/crossfade-chain/steps.csv,net play,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/crossfade-chain/steps.csv,deck runtime,music/groovy,answer,2,3,2,4,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add more,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add big,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add high,1,2,1,2,yes,,ok

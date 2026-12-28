@@ -3,10 +3,8 @@ name: claims
 
 on:
   pull_request:
-    paths: ["modules/claims/**", "modules/timelines/why-hard/**", ".github/workflows/claims.yml"]
   push:
     branches: [master]
-    paths: ["modules/claims/**", "modules/timelines/why-hard/**"]
   workflow_dispatch:
 
 permissions:

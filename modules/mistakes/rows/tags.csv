@@ -131,3 +131,5 @@ busters,B51,K32,A second removal of the same organ is valid alone; only the robo
 busters,B52,K32,The office claim and the hospital claim are both normal; the stay that makes them impossible only exists after merging.
 busters,B53,K21,A newborn code on a robot in their seventies: a valid code and a valid birth date that can't both be true.
 busters,B54,K27,A procedure and a recorded sex that disagree: guessing which one wins is the mistake; it is a question for a person.
+forks,nb63-name-leaks/output-pass,K03,"A returned string was read as a name wherever it matched one, so a key or a value spelled like a restricted entity was replaced."
+forks,nb63-name-leaks/text-inference,K03,"Text was read for names: a store column, a keyword, a literal or an output alias in generated SQL was taken for a restricted attribute, and a second scanner of key-set expressions missed forms the real parser reads."

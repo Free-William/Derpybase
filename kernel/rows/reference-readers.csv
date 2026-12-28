@@ -1,0 +1,11 @@
+file,function,code,why
+semantic_layer.py,_ref_parse,"value.strip().partition("":"")","The reader itself: the one place a reference's kind is cut from its id (strip, then the first colon); _ref, _ref_kind and _entity_of are built on it"
+semantic_layer.py,_ref_list,"value.split(""|"")","The reader of a '|' list of references: each item stripped as _ref strips, empty ones left out; every item is then read by _entity_of or _ref"
+semantic_layer.py,_ref_parts,"value.split(""|"")","The reader of a structured value's parts as written, empty ones included, so a shape row's arity is counted on what is stored (sql-object-shapes.csv)"
+semantic_layer.py,_attr_name,a.startswith(P),"The reader of an attribute name itself: the model's prefix, exactly as spelled, after the strip"
+semantic_layer.py,_attr_name,a[len(P):],"The reader of an attribute name itself: the prefix dropped"
+semantic_layer.py,_redact,""":"" not in value","Only at an `item` position (an Ossie receipt item, audience-output-shape.csv): the bridge's own words for a feature or a field it already gated hold no colon and are shown; a key with a colon is judged as an entity. At every `entity` position text with no colon is read by _entity_of like any other, and closed (R13-F2); the words an entity position may hold are rows of audience-output-words.csv"
+semantic_layer.py,_redact,"kind.startswith(""@"")","Not a stored value: an output-shape row's kind '@function' is the shape file's own marker for a nested audience function's answer"
+semantic_layer.py,_redact,steps[1:],"Not a reference: the rest of an output-shape path after its first step"
+semantic_layer.py,_redact,kind[1:],"Not a reference: the function named by the output-shape marker '@function'"
+ossie_bridge.py,_usable_surfaces,"(s.get(""witness_of"") or ""|"").split(""|"")","Not a reference: witness_of is the surface's own revision|count, read for its revision"

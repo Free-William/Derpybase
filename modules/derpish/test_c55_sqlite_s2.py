@@ -587,11 +587,13 @@ class TestC55SqliteS2(unittest.TestCase):
             ("sb", "is one of", '"a"|ks'),
             ("w_bool", "s2_check_whole", "sb"),
             ("w_int", "s2_check_whole", "1"),
-            ("ans", "plus", "w_bool|w_int"),
+            ("n_bool", "either", "w_bool|10|0"),
+            ("n_int", "either", "w_int|1|0"),
+            ("ans", "plus", "n_bool|n_int"),
         ])
         _, out_memo, _ = _run_sql(T, "s2_memo_pair", sc, ["x"], [{"x": 1}])
         want_memo = dl.run(T, "s2_memo_pair", sc, {"rows": [{"x": 1}]})
-        self.assertEqual(want_memo, 1)  # False (0) + True (1) = 1
+        self.assertEqual(want_memo, 1)  # w_bool=False -> 0, w_int=True -> 1 => 0 + 1 = 1
         self.assertEqual(out_memo[0][0], 1)
 
     # ----------- 6. Adversarial: selectors, held precedence, pre-group scalars

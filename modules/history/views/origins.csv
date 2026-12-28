@@ -702,3 +702,4 @@ at,kind,ref,title
 2026-12-26T10:30:00Z,fork,fork:kernel-approval-by-origin,"Origin is declared by whoever stages a row, so the casual policy lets a caller skip approval by calling a row observed. Should stores fail closed?"
 2026-12-27T06:40:51Z,fork,fork:fifo-days,How should inventory waiting accrue across postings?
 2026-12-27T06:52:26Z,fork,fork:b35-desk-entry,How should the desk retain a row without an entry field?
+2026-12-28T03:49:09Z,fork,fork:b35-json-staging,"How should SQLite JSON array staging handle malformed, JSON5, BLOB, non-finite, and mistyped fields before Derpish SQL runs?"

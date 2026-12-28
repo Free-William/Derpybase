@@ -182,6 +182,11 @@ games/tabletop/in character,tabletop,2,games/tabletop/in character,area
 games/tabletop/rules,tabletop,2,games/tabletop/rules,area
 goes past the cap,ironsworn,2,games/ironsworn/lantern,verb
 going out field,healthcare,1,healthcare/gearwell/stays,setting
+good box part,food-safety,1,business/food pantry/food safety,verb
+good part,food-safety,1,business/food pantry/food safety,verb
+good table part,food-safety,1,business/food pantry/food safety,verb
+good warmth,food-safety,1,business/food pantry/food safety,verb
+good window ends,food-safety,1,business/food pantry/food safety,verb
 group receipts,receipt-scope,2,business/receipt scope,verb
 has day field,library-circulation,2,business/library circulation,verb
 has due field,library-circulation,2,business/library circulation,verb
@@ -293,10 +298,14 @@ pair,population-health,1,healthcare/population health,term
 pair fits,booking,2,calendar/booking,verb
 pair slot,booking,2,calendar/booking,verb
 pair start,booking,2,calendar/booking,verb
+pair warm,food-safety,1,business/food pantry/food safety,verb
 paired sample size,bi,3,business/reporting,verb
 panel entry,judged-events,1,games/judged events,verb
 panel judge,judged-events,1,games/judged events,verb
 panel mark,judged-events,1,games/judged events,verb
+part end,food-safety,1,business/food pantry/food safety,verb
+part start,food-safety,1,business/food pantry/food safety,verb
+part warm minutes,food-safety,1,business/food pantry/food safety,verb
 pdc,population-health,1,healthcare/population health/pharmacy,term
 pdc shifted adherent,population-health,1,healthcare/population health/pharmacy,verb
 pdc shifted days,population-health,1,healthcare/population health/pharmacy,verb
@@ -459,10 +468,16 @@ weak,ironsworn,2,games/ironsworn,setting
 weak hit,ironsworn,2,games/ironsworn,term
 went on to a nursing home,healthcare,1,healthcare/gearwell/stays,verb
 whole amount,kitchen,1,business/whole amount,verb
+window end,food-safety,1,business/food pantry/food safety,verb
 window end,healthcare,1,healthcare/gearwell,setting
 window end,population-health,1,healthcare/population health/pharmacy,setting
+window start,food-safety,1,business/food pantry/food safety,verb
 window start,healthcare,1,healthcare/gearwell,setting
 window start,population-health,1,healthcare/population health/pharmacy,setting
+window top warm run,food-safety,1,business/food pantry/food safety,verb
+window warm table,food-safety,1,business/food pantry/food safety,verb
+window warm table checked,food-safety,1,business/food pantry/food safety,verb
+window warm total,food-safety,1,business/food pantry/food safety,verb
 wins key,bi,3,business/reporting,verb
 yes mark,population-health,1,healthcare/population health,setting
 zero die action roll,tabletop,2,games/tabletop/rules,verb

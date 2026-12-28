@@ -326,13 +326,36 @@ def share_out(amount, groups):
     return _pile_map((k, sign * (v + (i < left))) for i, (k, v) in enumerate(zip(keys, got)))
 
 
+def _non_number_hold(x):
+    """Hold booleans and non-finite floats/Decimals where a number is required (Rule 0, B35 warm-window)."""
+    if isinstance(x, bool):
+        return Held("not a number: %s" % x, "cannot judge")
+    if isinstance(x, float) and (x != x or x == float("inf") or x == float("-inf")):
+        return Held("not a number", "cannot judge")
+    is_finite = getattr(x, "is_finite", None)
+    if callable(is_finite) and not is_finite():
+        return Held("not a number", "cannot judge")
+    return None
+
+
 def divided_by(a, b):
     """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
     if isinstance(a, Held) or isinstance(b, Held):
         return a if isinstance(a, Held) else b
     if a is None or b is None:  # B35 null cents (Codex on BEAST): a missing side holds, as plus and minus do
         return Held("nothing on one side of divided by", "missing")
-    return Held("divided by zero") if b == 0 else a / b
+    for v in (a, b):
+        bad = _non_number_hold(v)
+        if bad is not None:
+            return bad
+    if b == 0:
+        return Held("divided by zero")
+    try:
+        return a / b
+    except TypeError:
+        nums = (int, float, __import__("decimal").Decimal, __import__("fractions").Fraction)
+        bad = [v for v in (a, b) if not isinstance(v, nums)]
+        return Held("not a number: %s" % ((bad or [a])[0],), "cannot judge")
 
 
 class _HeldType(type):
@@ -545,12 +568,25 @@ def up_to_n_tries(f, x, n):
 
 def _held3(f, what):
     """A three-sided word that holds on a missing or held side, as _held2 does."""
+    numeric = what in ("is within", "is between")
+
     def g(a, b, c):
         for v in (a, b, c):
             if isinstance(v, Held):
                 return v
             if v is None:
                 return Held("nothing on one side of %s" % what, "missing")
+        if numeric:
+            for v in (a, b, c):
+                bad = _non_number_hold(v)
+                if bad is not None:
+                    return bad
+            try:
+                return f(a, b, c)
+            except TypeError:
+                nums = (int, float, __import__("decimal").Decimal, __import__("fractions").Fraction)
+                bad = [v for v in (a, b, c) if not isinstance(v, nums)]
+                return Held("not a number: %s" % ((bad or [a])[0],), "cannot judge")
         return f(a, b, c)
     return g
 
@@ -850,13 +886,33 @@ def pair_up(xs, ok, limit=20000):
 
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
-    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18).
+
+    Rule 0 (B35 warm-window): booleans hold as "not a number: True"/"not a number: False", and non-finite
+    floats/Decimals (NaN, +/-inf) hold as "not a number", in numeric arithmetic and ordering comparisons.
+    """
+    arithmetic = what in ("plus", "minus", "times", "distance between")
+    numeric_cmp = what in ("at least", "more than", "less than")
+
     def g(r, a, b):
         for x in (a, b):
             if isinstance(x, Held):
                 return x
             if x is None:
                 return Held("nothing on one side of %s" % what, "missing")
+        if arithmetic or numeric_cmp:
+            for x in (a, b):
+                bad = _non_number_hold(x)
+                if bad is not None:
+                    return bad
+            try:
+                return f(a, b)
+            except TypeError:
+                nums = (int, float, __import__("decimal").Decimal, __import__("fractions").Fraction)
+                bad = [x for x in (a, b) if not isinstance(x, nums)]
+                return Held("not a number: %s" % ((bad or [a])[0],), "cannot judge")
+            except __import__("decimal").InvalidOperation:
+                return Held("not a number", "cannot judge")
         return f(a, b)
     return g
 
@@ -1130,8 +1186,12 @@ def add_up(xs):
             errors.append(x)
         elif x is None:
             errors.append(Held("a missing value in add up", "missing"))
-        elif not errors:
-            total += x
+        else:
+            bad = _non_number_hold(x)
+            if bad is not None:
+                errors.append(bad)
+            elif not errors:
+                total += x
     return Held.join(errors) if errors else total
 
 

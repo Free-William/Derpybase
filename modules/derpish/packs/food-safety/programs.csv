@@ -2,3 +2,18 @@ program,scope,takes,gives,says,about,source,approval,origin,approved_by
 cold enough,business/food pantry/food safety,box,answer,whether {1} is cold enough,Kept at or below the warmest the pantry allows.,invented for the test,approved,reconstructed,merged to master
 safe to give,business/food pantry/food safety,box,answer,whether {1} is safe to give,"Cold enough, and with enough days left to be eaten.",invented for the test,approved,reconstructed,merged to master
 check box,business/food pantry/food safety,box,answer,the review check of {1},Flag an incomplete box with its missing field for review when warmth or days left is absent.,B35 pack gaps,approved,reconstructed,merged to master
+part start,business/food pantry/food safety,it,answer,the part start of {1},Start of one part as a whole number.,B35 warm window,proposed,inferred,
+part end,business/food pantry/food safety,it,answer,the part end of {1},End of one part as a whole number.,B35 warm window,proposed,inferred,
+window start,business/food pantry/food safety,it,answer,the window start of {1},Window start on one part as a whole number.,B35 warm window,proposed,inferred,
+window end,business/food pantry/food safety,it,answer,the window end of {1},Window end on one part as a whole number.,B35 warm window,proposed,inferred,
+good part,business/food pantry/food safety,it,answer,whether {1} is a good part,Start and end are whole numbers with start before end.,B35 warm window,proposed,inferred,
+good warmth,business/food pantry/food safety,it,answer,whether {1} has good warmth,Warmth is in the part and is a number.,B35 warm window,proposed,inferred,
+good box part,business/food pantry/food safety,it,answer,whether {1} is a good box part,"Start, end and warmth are good for one part.",B35 warm window,proposed,inferred,
+good window ends,business/food pantry/food safety,it,answer,whether {1} has good window ends,Window start and window end are whole numbers with window start before window end.,B35 warm window,proposed,inferred,
+good table part,business/food pantry/food safety,it,answer,whether {1} is a good table part,"Part start, part end, warmth and window ends are all good on one row.",B35 warm window,proposed,inferred,
+part warm minutes,business/food pantry/food safety,it,answer,the part warm minutes of {1},"Warm minutes for one part, zero when kept at or below five.",B35 warm window,proposed,inferred,
+pair warm,business/food pantry/food safety,it,answer,the pair warm of {1},Warm minutes between two kept parts.,B35 warm window,proposed,inferred,
+window warm total,business/food pantry/food safety,readings|low|high,answer,the window warm total of {1} from {2} to {3},Total warm minutes over a full window with no missing time.,B35 warm window,proposed,inferred,
+window top warm run,business/food pantry/food safety,readings|low|high,answer,the top warm run of {1} from {2} to {3},Largest warm run over a full window with no missing time.,B35 warm window,proposed,inferred,
+window warm table,business/food pantry/food safety,readings,answer,the window warm table of {1},Total warm minutes over one table with window start and end on each part.,B35 warm window,proposed,inferred,
+window warm table checked,business/food pantry/food safety,readings,answer,the checked window warm table of {1},"Total warm minutes over one table, checking row fields first so bad fields show up.",B35 warm window,proposed,inferred,

@@ -136,10 +136,10 @@ class PairSlotSQLTests(unittest.TestCase):
             for i in range(1, 33)
         ]
         q = cp.to_sql(t, *k, "rows")
-        self.assertEqual(len(q), 27678)
+        self.assertEqual(len(q), 38965)
         self.assertEqual(
             hashlib.sha256(q.encode("utf-8")).hexdigest(),
-            "6d2bcaf6ae39ae70b7b543c66330eb24c7dc0e5388b32f7721ea324a4e4cbcf4",
+            "1b66927f9613b55cbcc59e5c0fd3dac5a08a1e6b9ef261b7e3cd0fc42f78eca2",
         )
 
     def test_pair_fits_and_pair_slot_grid_and_symmetry(self):

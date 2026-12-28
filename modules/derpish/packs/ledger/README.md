@@ -27,3 +27,11 @@ The lowest balance each day occurs after all withdrawals and before receipts. Ch
 gives the minimum extra opening stock without visiting idle days.
 These four programs are proposed. Use `data="sandbox"` with practice rows in `derpish.run`.
 Run `python3 modules/derpish/test_b35_dispatch_running.py` for a movement-by-movement comparison.
+
+## Finding the line behind a held total
+
+The reason starts with the one-based position after ordering or filtering. For example, adding one to 9223372036854775807 holds with `line 2: add up outside 64-bit integer range`. The closing balance still permits exact cancellation of large signed postings. If the final sum is out of range, the reason identifies where the last uninterrupted overflow began. An individual out-of-range integer is itself invalid. Missing or held inputs keep their own line numbers even when two notes match.
+
+Ticket sales have an additional rule. Read each sale as a whole number and hold negative quantities before adding. Refunds belong in cancellations. The example rows in `../../examples/checked-sales/steps.csv` and replay in `../../test_b35_checked_total.py` show how to apply the rule without changing signed ledger arithmetic.
+
+When a real amount follows integer postings, convert their exact subtotal to floating point once before adding the real amount. For example, adding 9223372036854775807, 145224706 and −9.223372037e18 in that order gives 2048.0. Rounding part of the integer subtotal early loses that difference.

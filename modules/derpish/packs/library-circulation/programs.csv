@@ -22,3 +22,7 @@ queue item,business/library circulation,row,answer,queue item of {1},Read the re
 queue place,business/library circulation,row,answer,queue place of {1},Read the original place in line.,B35 library queue,proposed,inferred,
 first entry,business/library circulation,rows,answer,first entry of {1},Take the first ticket for one reader.,B35 library queue,proposed,inferred,
 first seen,business/library circulation,rows,answer,"each reader in {1} once, in order of arrival",Keep the first place of each reader after sorting live tickets.,B35 library queue,proposed,inferred,
+live ticket,business/library circulation,it,answer,live ticket for {1},Keep only live tickets.,B35 library queue,proposed,inferred,
+ticket reader,business/library circulation,it,answer,ticket reader for {1},Read the exact reader ID.,B35 library queue,proposed,inferred,
+ticket number,business/library circulation,it,answer,ticket number for {1},Read the ticket number.,B35 library queue,proposed,inferred,
+waiting readers,business/library circulation,it,answer,waiting readers for {1},List readers still waiting after serving the first live ticket of each reader.,B35 library queue,proposed,inferred,

@@ -349,7 +349,7 @@ def test_ledger_and_overflow_safe_sql_add_up():
     # Genuine final 64-bit integer overflow holds cleanly with reason instead of raising OperationalError!
     overflow_rows = [{"seq": 1, "amount": M}, {"seq": 2, "amount": 1}]
     ovf_sql = _run_sql_rows(T, "closing balance", sc, ["seq", "amount"], overflow_rows)
-    assert ovf_sql[0][0] is None and ovf_sql[0][1] == "add up outside 64-bit integer range", ovf_sql
+    assert ovf_sql[0][0] is None and ovf_sql[0][1] == "line 2: add up outside 64-bit integer range", ovf_sql
 
     # Mixed integer + finite real prefix preserves exact integer subtotal before first real item
     raw_T = dl.Language()

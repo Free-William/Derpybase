@@ -68,7 +68,8 @@ def _connect(path):
 def _inspect(path):
     if str(path).endswith(".duckdb"):
         import duckdb
-        return duckdb.connect(str(path), config={"threads": 1})
+        from duck_store import OPEN_CONFIG
+        return duckdb.connect(str(path), config=OPEN_CONFIG)
     return sqlite3.connect(path)
 
 
@@ -116,7 +117,7 @@ def check_invariants(path, expect_rows=None, positive_control=True):
     if str(path).endswith(".duckdb"):
         # DuckDB has no SQLite integrity_check. Recover the WAL and decode every base-table row.
         for table in ("store", "intake", "decisions", "holds", "outcomes", "store_rules", "receipts", "admitted_batches"):
-            conn.execute("SELECT bit_xor(hash(t)) FROM " + table + " t").fetchone()
+            conn.execute("SELECT bit_xor(hash(t)) FROM query_table(?) t", [table]).fetchone()
         ok = "ok"
     else:
         ok = conn.execute("PRAGMA integrity_check").fetchone()[0]

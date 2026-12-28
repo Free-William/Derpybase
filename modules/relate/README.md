@@ -31,7 +31,7 @@ the kernel's gate (`gate.py`).
 
 The thresholds are rows ([`rows/settings.csv`](rows/settings.csv)), each with why it is set where it is. So are the
 normalizers that say when two spellings are one value ([`rows/normalizers.csv`](rows/normalizers.csv): SQL
-expressions run by SQLite and one character translation), the date formats ([`rows/date-shapes.csv`](rows/date-shapes.csv))
+expressions run by DuckDB and one character translation), the date formats ([`rows/date-shapes.csv`](rows/date-shapes.csv))
 and the dictionary terms the gate needs ([`rows/terms.csv`](rows/terms.csv)). `relate.py` only interprets them.
 
 **Never code alone.** What each relationship counts is also written as SQL over one tall table of cells, in
@@ -133,7 +133,7 @@ relationship, between the proposals themselves, and it is rows too:
 - [`rows/decide.csv`](rows/decide.csv) is the grouping, as ordered SQL steps: one decision per relation and column pair,
   its ask built from the rule's own words, the link decisions it waits on (`after`), and **link domains**: links chain
   (A is B, B is C) under one normalizer into one domain, so every NPI column or every diagnosis column is one answer.
-  `decide.py` only loads the rows into SQLite and runs the steps; a test checks the grouping against a plain Python
+  `decide.py` only loads the rows into DuckDB and runs the steps; a test checks the grouping against a plain Python
   version of it.
 - [`rows/standing.csv`](rows/standing.csv) is the kernel view of where each proposal stands: its own answer if a
   person opened the group and answered it one by one, else its decision's, else its domain's. The nearest answer wins.
@@ -160,24 +160,28 @@ person sees all seven columns at once instead of 18 separate links.
 `relate.py` holds every record in Python memory. On the full Gearwell set (8,182 members, 5,028,746 rows, 1,305 files)
 it reached 12.8 GB of a 15 GB machine and had finished nothing after 23 minutes, so it was stopped.
 
-`engine.py` loads each feed once into its own SQLite table on disk and runs the relationships as the SQL steps in
+`engine.py` loads each feed once into its own DuckDB table on disk and runs the relationships as the SQL steps in
 [`rows/engine.csv`](rows/engine.csv). A step with an `over` query runs once per row of it (each column, each link,
-each pair of dates), and that row's fields fill the step's placeholders. The settings are parameters. The only Python
-is the loader, the step runner and three functions SQLite lacks, each built from rows: `shape()` from the shape
-normalizer's character map, `as_day()` from `rows/date-shapes.csv`, and `REGEXP`.
+each pair of dates), and that row's fields fill the step's placeholders. The settings are `$parameters`. The only
+Python is the loader (Python's own CSV reader, so a file reads exactly as `relate.py` reads it) and the step runner.
+`shape()` and `as_day()` are SQL macros that [`db.py`](db.py) builds from rows: the shape normalizer's character map and
+`rows/date-shapes.csv`. Every SQL row in the module (normalizers, checks, decisions, engine steps) runs on DuckDB, the
+host engine; only `rows/standing.csv` runs on the kernel's own store.
 
 Ported so far: the profile, `same_as` (links and values not found), `unique` and `order`. On the 400-member sample it
 proposes exactly what `relate.py` does for those relations (3,002 of 3,002 proposals, compared field by field), and two
 tests hold that on the invented delivery and catch a bent count (`engine.py compare` does the same for any run).
 
 ```
-python modules/relate/engine.py run --staging /tmp/gwfull/staging --out /tmp/relate-sql-full   # 35 minutes, disk not RAM
+python modules/relate/engine.py run --staging /tmp/gwfull/staging --out /tmp/relate-sql-full   # 10 minutes on DuckDB, disk not RAM
 python modules/relate/decide.py --out /tmp/relate-sql-full
 python modules/relate/score.py --staging /tmp/gwfull/staging --answer /tmp/gwfull/answer_key --out /tmp/relate-sql-full
 ```
 
-Full set, those relations: 54,813 proposals in 35 minutes (the profile took 13 of them; counting each column's shapes
-once has since cut the profile to under half its time on the sample). They group into 483 decisions, and the 389 links
+Full set, those relations: 54,813 proposals in 10 minutes on DuckDB (35 on SQLite, same rows). Reading the files
+takes 2.8 of the 10, counting shapes per column 1.9, `order` 2.5 and `unique` 1.5. DuckDB proposes 54,811 of SQLite's
+54,813 exactly; the other two are surname links whose share rose from 0.925 to 0.975, because DuckDB's `upper()` folds
+accented letters (Diodé, Ångström) and SQLite's folds only A to Z. They group into 483 decisions, and the 389 links
 chain into 28 domains, so a person answers at most 122 questions. Against the answer key, 96.5% of the cases sit in
 decisions whose cases are alike.
 

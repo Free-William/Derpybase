@@ -6,7 +6,7 @@ approval `proposed`, naming the records it rests on. Nothing is changed, filled 
 policy decides.
 
 The thresholds are rows (rows/settings.csv), and so are the normalizers that say when two spellings are one value
-(rows/normalizers.csv: SQL expressions run by SQLite, and character translations). Each relation's count is also
+(rows/normalizers.csv: SQL expressions run by DuckDB, and character translations). Each relation's count is also
 written as SQL over tall cells in rows/checks.csv; `relate.py twin` runs those and test_relate.py holds the two equal.
 
     python relate.py run --staging /tmp/gw/staging --out /tmp/relate
@@ -18,13 +18,14 @@ import csv
 import datetime
 import os
 import re
-import sqlite3
 import statistics
 import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
+sys.path.insert(0, HERE)
+import db  # noqa: E402
 csv.field_size_limit(1 << 24)
 
 
@@ -44,37 +45,36 @@ DATE_SHAPES = {r["shape"]: r["format"] for r in rows("date-shapes.csv")}
 PROPOSAL_COLUMNS = ["proposal", "relation", "action", "feed", "column", "other_feed", "other_column", "normalizer",
                     "value", "other_value", "support", "rests_on", "count", "evidence", "drop", "origin", "approval"]
 MAX_EVIDENCE = 25
-# what counts as blank space around a value, here and in every SQL row (trim(x, char(32, 9, 10, 13))): a tab-only
-# cell is blank on both sides (cross-family review: Python strip() and SQLite trim() disagreed on tabs)
+# what counts as blank space around a value, here and in every SQL row (trim(x, db.WS_SQL)): a tab-only cell is
+# blank on both sides (cross-family review: Python strip() and SQL trim() disagreed on tabs)
 WS = " \t\n\r"
 
 
 # ---------------------------------------------------------------- normalizers (the rows are the only copy)
 
 class Norm:
-    """Applies the normalizer rows. SQL normalizers run in SQLite; translations use the character map their row
+    """Applies the normalizer rows. SQL normalizers run in DuckDB; translations use the character map their row
     gives. Results are cached per value."""
 
     def __init__(self):
-        self.db = sqlite3.connect(":memory:")
+        self.db = db.connect()
         self.spec = {r["normalizer"]: r for r in NORMALIZERS}
         self.cache = {n: {} for n in self.spec}
         self.tables = {n: str.maketrans(r["from"], r["to"]) for n, r in self.spec.items() if r["kind"] == "translate"}
 
     def many(self, name, values):
         c = self.cache[name]
-        todo = [v for v in set(values) if v not in c]
+        todo = [v for v in dict.fromkeys(values) if v not in c]
         if todo:
             r = self.spec[name]
             if r["kind"] == "translate":
                 for v in todo:
                     c[v] = v.translate(self.tables[name])
             else:
-                self.db.execute("DROP TABLE IF EXISTS t")
-                self.db.execute("CREATE TEMP TABLE t (v TEXT)")
-                self.db.executemany("INSERT INTO t VALUES (?)", [(v,) for v in todo])
-                for v, n in self.db.execute("SELECT v, %s FROM t" % r["sql"]):
-                    c[v] = n if n is not None else ""
+                db.table(self.db, "t", [{"v": v} for v in todo], ["v"])
+                got = dict(self.db.execute("SELECT v, %s FROM t" % r["sql"]).fetchall())
+                for v in todo:
+                    c[v] = got[v] if got[v] is not None else ""
         return c
 
     def one(self, name, v):
@@ -294,7 +294,7 @@ class Run:
                 continue
             ia, ib = self._index(fa, ca, link["normalizer"]), self._index(fb, cb, link["normalizer"])
             joined = []
-            for k in set(ia) & set(ib):
+            for k in sorted(set(ia) & set(ib)):
                 common = sorted(set(ia[k]) & set(ib[k]))
                 if common:
                     # at most three drops per key (first, middle, last): a cost bound; a map that holds in those

@@ -3398,3 +3398,11 @@ at,by,item,attr,value
 2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale,why,"Fits on disk, and the logic becomes rows anyone can read, so the engine is its own rows twin"
 2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale,status,chosen
 2026-12-27T12:41:22Z,claude/relate-sql,fork:relate-engine-scale/sql-rows,verdict,chosen
+2026-12-28T07:01:46Z,claude/relate-sql,fork:relate-engine-scale/duckdb-rows,label,"The same SQL step rows on DuckDB, the host engine"
+2026-12-28T07:01:46Z,claude/relate-sql,fork:relate-engine-scale/duckdb-rows,depth,built
+2026-12-28T07:01:46Z,claude/relate-sql,fork:relate-engine-scale/duckdb-rows,evidence,modules/relate/db.py
+2026-12-28T07:01:46Z,claude/relate-sql,fork:relate-engine-scale/duckdb-rows,result,"4 relations in 10 minutes on 5,028,746 rows; 54,811 of 54,813 proposals equal SQLite's, the other 2 are surname links that now match accented names"
+2026-12-28T07:01:50Z,claude/relate-sql,fork:relate-engine-scale,chose,duckdb-rows
+2026-12-28T07:01:50Z,claude/relate-sql,fork:relate-engine-scale,why,"Team rule: DuckDB unless it can't. It ran the same rows 3.5 times faster, and every SQL row in the module now runs on one engine"
+2026-12-28T07:01:50Z,claude/relate-sql,fork:relate-engine-scale,status,chosen
+2026-12-28T07:01:50Z,claude/relate-sql,fork:relate-engine-scale/duckdb-rows,verdict,chosen

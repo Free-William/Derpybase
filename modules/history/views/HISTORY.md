@@ -20,7 +20,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 
 ### Friction behind the scenes
 
-- **339** fork options weighed: 141 chosen, 132 saved, 13 dropped, 53 kept as data
+- **340** fork options weighed: 142 chosen, 132 saved, 13 dropped, 53 kept as data
 - **1266** written reviews on pull requests: on 520 pull requests; 253 of those changed after a review
 - **29** challenge pull requests: finished work reopened to poke holes in it (started 12 December)
 - **231** pull requests closed without merging: superseded, folded into another, or set aside
@@ -39,7 +39,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 | Every change is a pull request | Any merged change sits on master as one merge that a single revert takes back | 924 merged pull requests; 0 revert pull requests |
 | Unmerged work never touches master | An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again | 689 pull requests closed or still open without merging |
 | Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 132 fork options saved rather than discarded |
-| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6961 rows in append-only logs guarded by CI |
+| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6969 rows in append-only logs guarded by CI |
 | Store rows supersede instead of overwrite | A new value replaces the current row and the old one stays as history (kernel rule C6) |  kernel tests 5 and 7 witness it |
 | The store survives a killed writer | A crash mid-write leaves nothing half-written |  300 real kills with 0 invariant failures in the durability run |
 | Gates run before anything merges | A change that breaks a check does not land | 5875 CI checks re-run on the final commits |

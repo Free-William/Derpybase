@@ -254,8 +254,8 @@ def test_sql_twin_catches_missing_holds_a_made_up_alias_and_an_extra_dependency_
 def test_blank_means_the_same_in_python_and_in_every_sql_row():
     import re as _re
     assert "\t".strip(relate.WS) == "" and " \r\n".strip(relate.WS) == ""
-    import sqlite3
-    assert sqlite3.connect(":memory:").execute("SELECT trim(?, char(32, 9, 10, 13))", ("\t x \t",)).fetchone()[0] == "x"
+    import db
+    assert db.connect().execute("SELECT trim($1, %s)" % db.WS_SQL, ["\t x \r\n"]).fetchone()[0] == "x"
     for name in os.listdir(os.path.join(HERE, "rows")):
         text = open(os.path.join(HERE, "rows", name), encoding="utf-8").read()
         for m in _re.finditer(r"\btrim\(", text):
@@ -263,7 +263,7 @@ def test_blank_means_the_same_in_python_and_in_every_sql_row():
             while depth:
                 depth += {"(": 1, ")": -1}.get(text[i], 0)
                 i += 1
-            assert text[m.start():i].endswith("char(32, 9, 10, 13))"), (name, text[m.start():i])
+            assert text[m.start():i].endswith(", %s)" % db.WS_SQL), (name, text[m.start():i])
         assert "\r" not in text, name + " has CRLF line endings"
 
 

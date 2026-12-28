@@ -7,11 +7,11 @@ proposed, and reports where the two disagree. An empty disagreement list is the 
 import collections
 import csv
 import os
-import sqlite3
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import db  # noqa: E402
 import relate  # noqa: E402
 
 CHECKS = {(r["relation"], r["action"]): r["sql"] for r in relate.rows("checks.csv")}
@@ -19,32 +19,33 @@ NORMS = {r["normalizer"]: r["sql"] for r in relate.NORMALIZERS if r["kind"] == "
 
 
 def tall(feeds):
-    db = sqlite3.connect(":memory:")
-    db.execute("CREATE TABLE rec (rid INTEGER, feed TEXT, drop_ TEXT, col TEXT, value TEXT, day TEXT)")
+    conn = db.connect()
     norm = relate.Norm()
+    rows = []
     rid = 0
     for feed, recs in feeds.items():
         for r in recs:
             rid += 1
-            rows = []
             for c, v in r.items():
                 if c.startswith("_"):
                     continue
                 rows.append((rid, feed, r["_drop"], c, v, relate.as_day(v, norm.one("shape", v)) if v else None))
-            db.executemany("INSERT INTO rec VALUES (?,?,?,?,?,?)", rows)
-    db.execute("CREATE INDEX rec_fc ON rec (feed, col, value)")
-    db.execute("CREATE INDEX rec_rid ON rec (rid, col)")
-    return db
+    db.table(conn, "rec", [dict(zip(("rid", "feed", "drop_", "col", "value", "day"), r)) for r in rows],
+             ["rid", "feed", "drop_", "col", "value", "day"])
+    conn.execute("CREATE OR REPLACE TABLE rec AS SELECT CAST(rid AS INTEGER) AS rid, feed, drop_, col, value, "
+                 "nullif(day, '') AS day FROM rec")
+    return conn
 
 
 def check(feeds, proposals_path, limit=None):
     with open(proposals_path, newline="") as f:
         props = list(csv.DictReader(f))
-    db = tall(feeds)
+    conn = tall(feeds)
     out = []
 
     def sql(rel, act, **kw):
-        return db.execute(CHECKS[(rel, act)], kw).fetchone()[0]
+        q = CHECKS[(rel, act)]
+        return conn.execute(q, db.params(q, kw)).fetchone()[0]
 
     # order: each check row's count of exceptions
     for p in [p for p in props if p["relation"] == "order" and p["action"] == "check"][:limit]:
@@ -68,9 +69,10 @@ def check(feeds, proposals_path, limit=None):
         got = sql("alias", "alias", feed=p["feed"], column=p["column"], value=p["value"])
         out.append(("alias", p["feed"], p["column"] + "=" + p["value"], int(p["count"]), got))
         norm = NORMS[p["normalizer"]]
-        ok = db.execute(CHECKS[("alias", "rule")].replace("{norm}", norm), dict(
+        q = CHECKS[("alias", "rule")].replace("{norm}", norm)
+        ok = conn.execute(q, db.params(q, dict(
             feed=p["feed"], column=p["column"], value=p["value"], other_value=p["other_value"],
-            ratio=relate.SETTINGS["min_alias_ratio"])).fetchone()[0]
+            ratio=relate.SETTINGS["min_alias_ratio"]))).fetchone()[0]
         out.append(("alias rule", p["feed"], p["column"] + "=" + p["value"], 1, int(bool(ok))))
     # echo: header rows per feed
     echoes = collections.Counter(p["feed"] for p in props if p["relation"] == "echo")

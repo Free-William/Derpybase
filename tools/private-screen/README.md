@@ -17,3 +17,10 @@ record that matches, and the handover and process-log tests honour it too.
 When a record has to leave the history log for privacy, it is listed in
 [`modules/history/rows/redactions.csv`](../../modules/history/rows/redactions.csv), the one exception to the log's
 append-only check (H1).
+
+## Old history guard (PS6)
+
+On 2026-12-28 the repository's history was rewritten. [`rows/roots.csv`](rows/roots.csv) names the first commit of
+the current history and of the retired one. `roots.py` checks a ref against them, and the `old-history` workflow
+runs it on every push: a branch built on the retired history is deleted at once and the run fails. If that happens
+to you, clone the repository again and copy your changed files onto a fresh branch from master.

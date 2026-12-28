@@ -103,6 +103,53 @@ def main():
     hdr = next(csv.reader(open(ch.path)))
     check("c9 receipts use the shared shape", hdr == C.FIELDS, ",".join(hdr))
 
+    # Force a new runner even at zero rows, independently of seed timings.
+    def candidate(fn):
+        ch = make(tmp, {"interpret": spec, "c": fn})
+        ch.rungs = [dict(g, **{"build ms": "0", "call ms": "0"})
+                    for g in ch.rungs if g["rung"] in ("interpret", "c")]
+        return ch
+
+    for n in (0, 1, C.SAMPLE - 1):
+        ch = candidate(spec)
+        out, rung, why = ch.run("tiny", cols(n), spec)
+        reason = "too few rows to earn trust (%d of %d)" % (n, C.SAMPLE)
+        check("tiny %d held without credit" % n,
+              rung == "interpret" and out == spec(cols(n)) and
+              any("Held" in w and reason in w for w in why) and
+              not any(r["option"] == "c" for r in ch.receipts("tiny")))
+
+    ch = candidate(spec)
+    ch.keep(subject="p", option="c", size=1, ms="1", answers="witnessed_equal")
+    _, rung, why = ch.run("p", cols(C.SAMPLE), spec)
+    check("a legacy tiny receipt cannot vouch for a runner",
+          rung == "c" and any("earned trust" in w for w in why))
+
+    def broken(batch):
+        raise RuntimeError("probe failed")
+
+    for name, fn, reason in [
+        ("short", lambda b: spec(b)[:-1], "length"),
+        ("long", lambda b: spec(b) + [True], "length"),
+        ("loose equality", lambda b: list(map(int, spec(b))), "disagreed"),
+        ("exception", broken, "probe failed"),
+    ]:
+        for phase in ("shadow", "full") if name != "loose equality" else ("shadow",):
+            ch = candidate(fn)
+            if phase == "full":
+                ch.keep(subject="p", option="c", size=C.SAMPLE, ms="1", answers="witnessed_equal")
+            batch = cols(C.SAMPLE + 1)
+            try:
+                out, rung, why = ch.run("p", batch, spec)
+            except RuntimeError as exc:
+                check(name + " " + phase, False, str(exc))
+                continue
+            check(name + " " + phase, rung == "interpret" and out == spec(batch)
+                  and any(reason in w and "Held" in w for w in why)
+                  and not any(r["option"] == "c" and r["answers"] ==
+                              ("witnessed_equal" if phase == "shadow" else "not_checked")
+                              for r in ch.receipts("p")))
+
     shutil.rmtree(tmp)
     print("%d failed" % len(FAILS))
     sys.exit(1 if FAILS else 0)

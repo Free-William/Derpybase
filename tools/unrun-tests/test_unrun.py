@@ -732,6 +732,7 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["pytest_zero_deselected"]["value"], str(unrun.PYTEST_ZERO_DESELECTED_REQUIRED))
         self.assertEqual(by_rule["pytest_module_skip_fails_closed"]["value"], str(unrun.PYTEST_MODULE_SKIP_FAILS_CLOSED))
         self.assertEqual(by_rule["pytest_addopts_stripped"]["value"], str(unrun.PYTEST_ADDOPTS_STRIPPED))
+        self.assertEqual(by_rule["workflow_condition_check"]["value"], str(unrun.WORKFLOW_CONDITION_CHECK))
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
@@ -743,8 +744,87 @@ class UnrunTests(unittest.TestCase):
             "ast_lint_advisory",
             "pytest_zero_deselected",
             "pytest_addopts_stripped",
+            "workflow_condition_check",
         }
         self.assertEqual(used_rules | direct_rules, set(by_rule))
+
+    def test_workflow_job_and_step_conditions(self):
+        # PR 82 C96 codex-beast finding: disabled or conditional jobs and steps must not suppress fallback tests,
+        # while conditional steps still track GITHUB_ENV PYTEST_ADDOPTS changes and independent unconditional steps
+        # keep credit.
+        path = "tools/unrun-tests/test_unrun.py"
+        with open(os.path.join(unrun.WORKFLOWS, "unrun-tests.yml"), encoding="utf-8") as f:
+            raw_wf = f.read()
+
+        # Reproduce all 6 cases from codex-beast's C96 probe verbatim.
+        for case, scope, val, expected_fallback in (
+            ("original", "none", None, False),
+            ("removed", "step", None, True),
+            ("disabled_bool", "step", False, True),
+            ("disabled_expr", "step", "${{ false }}", True),
+            ("disabled_job", "job", False, True),
+            ("second_live_step", "step", False, False),
+        ):
+            doc = yaml.safe_load(raw_wf)
+            if True in doc:
+                doc["on"] = doc.pop(True)
+            job = doc["jobs"]["unrun-tests"]
+            steps = job["steps"]
+            step = next(s for s in steps if s.get("run") == "python " + path)
+            if case == "removed":
+                steps.remove(step)
+            if case == "second_live_step":
+                steps.append(step.copy())
+            if scope != "none" and val is not None:
+                (job if scope == "job" else step)["if"] = val
+            if scope == "job":
+                steps.remove(step)
+                doc["jobs"]["owner"] = {"runs-on": "ubuntu-latest", "steps": [step], "if": val}
+                del job["if"]
+            run, skips = unrun.plan([path], yaml.safe_dump(doc), [])
+            self.assertEqual(skips, [], case)
+            self.assertEqual(path in run, expected_fallback, case)
+
+        # Exhaustive job/step condition values: only absent or provably true conditions grant credit.
+        for val in (False, "false", "${{ false }}", "${{ FALSE }}", "github.event_name == 'push'",
+                    "failure()", "${{ cancelled() }}", "", None, 0, 1, "true && false", "success() && vars.X"):
+            for scope in ("job", "step"):
+                st = {"run": "python " + path}
+                jb = {"runs-on": "ubuntu-latest", "steps": [st]}
+                (jb if scope == "job" else st)["if"] = val
+                doc = {"on": "push", "jobs": {"check": jb}}
+                run, _ = unrun.plan([path], yaml.safe_dump(doc), [])
+                self.assertIn(path, run, f"should NOT credit {scope} if={val!r}")
+
+        for val in (True, "true", "TRUE", "${{ true }}", "${{  TRUE  }}", "success()", "${{ success() }}",
+                    "always()", "${{ always() }}"):
+            for scope in ("job", "step"):
+                st = {"run": "python " + path}
+                jb = {"runs-on": "ubuntu-latest", "steps": [st]}
+                (jb if scope == "job" else st)["if"] = val
+                doc = {"on": "push", "jobs": {"check": jb}}
+                run, _ = unrun.plan([path], yaml.safe_dump(doc), [])
+                self.assertNotIn(path, run, f"should credit {scope} if={val!r}")
+
+        # Conditional step writing PYTEST_ADDOPTS to GITHUB_ENV still taints later unconditional pytest steps.
+        cond_env_wf = {
+            "on": "push",
+            "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
+                {"if": "inputs.filter == '1'", "run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
+                {"run": "python -m pytest -q " + path},
+            ]}},
+        }
+        self.assertIn(path, unrun.plan([path], yaml.safe_dump(cond_env_wf), [])[0])
+
+        # Independent unconditional step in a separate live job still credits the test when another job is disabled.
+        two_jobs_wf = {
+            "on": "push",
+            "jobs": {
+                "disabled_owner": {"runs-on": "ubuntu-latest", "if": False, "steps": [{"run": "python " + path}]},
+                "live_owner": {"runs-on": "ubuntu-latest", "steps": [{"run": "python " + path}]},
+            },
+        }
+        self.assertNotIn(path, unrun.plan([path], yaml.safe_dump(two_jobs_wf), [])[0])
 
     def test_committed_run_from_folder_rows_load_and_validate(self):
         self.assertTrue(os.path.isfile(unrun.RUN_FROM_FOLDER))

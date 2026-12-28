@@ -26,7 +26,10 @@ reading too much would leave one unrun. Paths compare in git's forward-slash for
 Workflow/job/step `env`, shell exports/assignments, inline `PYTEST_ADDOPTS`, and earlier-step `GITHUB_ENV` or
 `${{ github.env }}` writes of `PYTEST_ADDOPTS` within a job withhold pytest coverage credit during discovery (this
 conservative check can match comments and misses indirect writes), and the runner strips any inherited `PYTEST_ADDOPTS`
-from its own pytest subprocess.
+from its own pytest subprocess. Job and step `if:` conditions withhold coverage credit unless both levels omit `if:` or
+specify a provably true condition (`true`, `success()`, or `always()`, with or without `${{ ... }}`); conditional steps
+still track possible `GITHUB_ENV` `PYTEST_ADDOPTS` writes for later steps while independent unconditional steps keep
+coverage credit.
 
 It leaves out the paths in `rows/skip.csv` (each with its `kind` and `why`) and chooses each file's working directory
 **before** execution: every file runs from the repository root except exact legacy subfolder paths explicitly rostered

@@ -116,11 +116,29 @@ def _step_writes_pytest_addopts_to_github_env(run_script):
     )
 
 
+def _condition_always_true(obj):
+    """True only when a job or step omits `if` or sets a provably true condition (true, success(), always())."""
+    if not isinstance(obj, dict) or "if" not in obj:
+        return True
+    cond = obj["if"]
+    if cond is True:
+        return True
+    if not isinstance(cond, str):
+        return False
+    s = cond.strip()
+    m = re.fullmatch(r"\$\{\{\s*(.*?)\s*\}\}", s, re.S)
+    if m:
+        s = m.group(1).strip()
+    return s.lower() in ("true", "success()", "always()")
+
+
 def workflow_steps(text):
-    """(step, folder, shell, pytest_env_dirty) for every step of every YAML document in text, as a YAML parser reads it.
-    Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
-    runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True
-    when workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier
+    """(step, folder, shell, pytest_env_dirty) for every unconditional step of every YAML document in text, as a YAML
+    parser reads it. Only steps whose job and step both omit `if` or set a provably true condition are returned for
+    coverage credit; conditional steps still track possible GITHUB_ENV PYTEST_ADDOPTS writes for later steps in the
+    same job. Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those,
+    from the runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is
+    True when workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier
     step in the same job wrote PYTEST_ADDOPTS to GITHUB_ENV / github.env. A document that doesn't parse names nothing.
     A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
     try:
@@ -140,6 +158,7 @@ def workflow_steps(text):
         else:
             continue
         for job, job_steps in jobs:
+            job_live = _condition_always_true(job)
             runs_on = job.get("runs-on")
             if isinstance(runs_on, str) and re.fullmatch(r"\$\{\{\s*matrix\.os\s*\}\}", runs_on.strip()):
                 matrix = ((job.get("strategy") or {}).get("matrix") or {}) if isinstance(job.get("strategy"), dict) else {}
@@ -152,16 +171,17 @@ def workflow_steps(text):
             for st in job_steps if isinstance(job_steps, list) else []:
                 if not (isinstance(st, dict) and isinstance(st.get("run"), str)):
                     continue
-                own = {"defaults": {"run": {k: st[k] for k in ("working-directory", "shell") if k in st}}}
-                folder = first(run_default(own, "working-directory"), run_default(job, "working-directory"),
-                               run_default(doc, "working-directory"))
-                shell = first(run_default(own, "shell"), run_default(job, "shell"), run_default(doc, "shell"))
-                if shell == "bash":
-                    shell = "bash-explicit"  # bash --noprofile --norc -eo pipefail {0}
-                pytest_env_dirty = job_github_env_dirty or _step_sets_pytest_addopts(doc_env, job_env, st.get("env"))
-                out.append((st, "" if folder is MISSING else folder,
-                            ("bash" if plain else None) if shell is MISSING else shell,
-                            pytest_env_dirty))
+                if job_live and _condition_always_true(st):
+                    own = {"defaults": {"run": {k: st[k] for k in ("working-directory", "shell") if k in st}}}
+                    folder = first(run_default(own, "working-directory"), run_default(job, "working-directory"),
+                                   run_default(doc, "working-directory"))
+                    shell = first(run_default(own, "shell"), run_default(job, "shell"), run_default(doc, "shell"))
+                    if shell == "bash":
+                        shell = "bash-explicit"  # bash --noprofile --norc -eo pipefail {0}
+                    pytest_env_dirty = job_github_env_dirty or _step_sets_pytest_addopts(doc_env, job_env, st.get("env"))
+                    out.append((st, "" if folder is MISSING else folder,
+                                ("bash" if plain else None) if shell is MISSING else shell,
+                                pytest_env_dirty))
                 if _step_writes_pytest_addopts_to_github_env(st["run"]):
                     job_github_env_dirty = True
     return out
@@ -575,6 +595,7 @@ PYTEST_RECEIPT_REQUIRED = True
 PYTEST_ZERO_DESELECTED_REQUIRED = True
 PYTEST_MODULE_SKIP_FAILS_CLOSED = True
 PYTEST_ADDOPTS_STRIPPED = True
+WORKFLOW_CONDITION_CHECK = True
 LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row", "stale_run_from_folder_row")
 
 

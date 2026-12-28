@@ -95,7 +95,7 @@ jobs:
 
   windows-zones:
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 20   # test_derpish alone takes 9-10 min on windows-latest (12-28 runs), so 10 cancelled passing runs
     env:
       DERPISH_REQUIRE_TZDATA: "1"
       PYTHONUTF8: "1"

@@ -1355,7 +1355,9 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 try:
                     date.fromisoformat(day)
                 except ValueError as exc:
-                    raise _BadAnchorDate("invalid period_anchor date %r for %s: %s" % (day, m, exc))
+                    # never the stored text (Antigravity, Morning Terrain 12-28): the anchor attribute can be one the
+                    # audience can't read, and the reason goes to the audience that asked
+                    raise _BadAnchorDate("invalid period_anchor date for %s: %s" % (m, exc))
         groups.setdefault(tuple(row[d] for d in dims), []).append(row)
     if not dims and not groups:
         groups[()] = []
@@ -3333,14 +3335,21 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
                 # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too.
                 # The text names a dictionary key and value, no attribute: parsing reads nothing (NB63 round 11)
-                if not _parse_only:
-                    attrs.update(r[0][5:] for r in conn.execute(
-                        "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
-                        " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
-                        {"ak": key, "av": val, "k": known_at, "v": valid_on}))
-                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN %s t ON t.entity = 'term:' || b.attr"
-                       " AND t.attr = %s AND t.value = %s"
-                       % (base, term_base, param(key), param(val)))
+                matched = [] if _parse_only else sorted(r[0][5:] for r in conn.execute(
+                    "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
+                    " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
+                    {"ak": key, "av": val, "k": known_at, "v": valid_on}))
+                # Antigravity R8-N1 (Morning Terrain 12-28): which attributes a dictionary key and value match is itself
+                # restricted data. Below the widest audience anyattr() ranges over the attributes the audience reads on
+                # the kind, and one that matches none of them reads as deny by default, as a restricted match did, so
+                # the answer is the same with or without a restricted attribute carrying that key and value.
+                if not _parse_only and audience != max(AUDIENCE, key=AUDIENCE.get):
+                    matched = [a for a in matched if _readable(conn, a, kind, audience)]
+                    if not matched:
+                        raise _HopRefused("%s: deny by default" % _placeholder("term:x", audience))
+                attrs.update(matched)
+                sql = ("SELECT DISTINCT b.entity FROM %s b WHERE b.attr IN (%s)"
+                       % (base, ", ".join(param(a) for a in matched) or "NULL"))
                 atoms.append((tok, sql))
                 return sql
             attrs.add(arg)

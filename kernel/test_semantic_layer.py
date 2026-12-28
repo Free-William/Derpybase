@@ -716,7 +716,9 @@ def t19_review_round_one():
     # a kind is never pasted into SQL unchecked, and a key set must read at least one attribute
     bad = "zz' UNION SELECT entity FROM store WHERE attr='birth_date' AND entity LIKE '%"
     check("an undeclared kind is refused", "not a declared entity kind" in sl.keyset(conn, "has(sex)", bad, audience="public")["status"])
-    check("a key set that reads nothing is refused", "reads no attribute" in sl.keyset(conn, "not anyattr(unit=NOPE)", "member")["status"])
+    check("a key set that reads nothing is refused", "reads no attribute" in sl.keyset(conn, "not anyattr(unit=NOPE)", "member", audience="restricted")["status"])
+    check("... below the widest audience it reads as deny by default (Morning Terrain 12-28: as a restricted match does)",
+          sl.keyset(conn, "not anyattr(unit=NOPE)", "member")["status"].endswith("deny by default"))
     # drill-down says nothing to an audience that can't read the claim number, and drops unreadable links
     check("a document is refused when its group can't be read", sl.document(conn, "HW-0500981", audience="public", record=False)["status"]
           == "refused: audience")
@@ -2676,8 +2678,12 @@ def t36_c08_mart_audience_boundary_hardening():
           ks_2c_feb_old["status"] != "ok" and sl._placeholder("term:x", "internal") in ks_2c_feb_old["status"])
     ks_2c_feb_new = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
-    check("2C: historical anyattr(CUR_TAG) does not see March edit in February (0 matches, not restricted)",
-          ks_2c_feb_new["status"] == "ok" and ks_2c_feb_new["count"] == 0)
+    # Morning Terrain 12-28 (R8-N1): below the widest audience, matching no attribute reads as a restricted match does,
+    # deny by default, so internal can't tell the two apart; the restricted audience sees the 0 matches
+    check("2C: historical anyattr(CUR_TAG) does not see March edit in February (no match reads as deny at internal)",
+          ks_2c_feb_new["status"] == ks_2c_feb_old["status"])
+    ks_2c_feb_new_r = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member", known_at="2099-02-15T00:00:00Z", audience="restricted")
+    check("2C: ... and the restricted audience sees it match nothing in February", ks_2c_feb_new_r["status"] == "ok" and ks_2c_feb_new_r["count"] == 0)
     r_2c_unpub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_unpub",
                                 "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
                                 "keyset": {"kind": "member", "expr": "anyattr(owner=HIST_TAG)"}}, record=False)
@@ -2690,9 +2696,12 @@ def t36_c08_mart_audience_boundary_hardening():
           r_2c_pub["status"] == "answered" and bool(r_2c_pub["rows"]))
     ks_2c_cur_new = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member", audience="internal")
     ks_2c_cur_old = sl.keyset(conn, "sex = M and anyattr(owner=HIST_TAG)", "member", audience="internal")
-    check("2C: current anyattr(CUR_TAG) refuses restricted attr while current anyattr(HIST_TAG) matches 0",
+    ks_2c_cur_old_r = sl.keyset(conn, "sex = M and anyattr(owner=HIST_TAG)", "member", audience="restricted")
+    check("2C: current anyattr(CUR_TAG) refuses restricted attr, and current anyattr(HIST_TAG) reads the same at internal",
           ks_2c_cur_new["status"] != "ok" and sl._placeholder("term:x", "internal") in ks_2c_cur_new["status"]
-          and ks_2c_cur_old["status"] == "ok" and ks_2c_cur_old["count"] == 0)
+          and ks_2c_cur_old["status"] == ks_2c_cur_new["status"])
+    check("2C: ... while the restricted audience sees current anyattr(HIST_TAG) match nothing",
+          ks_2c_cur_old_r["status"] == "ok" and ks_2c_cur_old_r["count"] == 0)
 
     # --- 3A: unapproved proposed field never unlocks raw data values ---
     conn, _ = fresh()
@@ -9043,6 +9052,59 @@ def t93_nb63r15_notes_edge_attributes_and_empty_slots():
     for v in ("sd_hwclm||plan_code|plan_code|plan_code", "sd_hwclm|hwclm||plan_code|plan_code", "sd_hwclm|hwclm|plan_code|plan_code|"):
         got = sl._ref_shown(conn, "surface:documents", sl.P + "sql_object", v, "internal")
         check("NB63r15 notes: a document spec with an empty slot is closed at internal (%r -> %r)" % (v, got), got != v)
+
+
+def t96_morning_terrain_restricted_data_shapes_no_answer():
+    """Antigravity's non-interference walk (12-28, master 98ee0978): two answers below the widest audience depended on
+    restricted data. (1) A semi-additive measure open to public whose period_anchor attribute only a restricted field
+    reads quoted the stored anchor text ('2026-02-30') in plan's Q8 step. (2) anyattr(owner=X) read 'reads no attribute'
+    when no term had that owner and 'deny by default' when only a restricted attribute did (R8-N1), so public learned
+    whether a restricted attribute had that owner. Both answers now read the same with and without the restricted rows."""
+    at = "2099-01-01T00:00:00Z"
+
+    def store(anchor):
+        conn, _ = fresh()
+        sl.admit_rows(conn, "mt-dict", [
+            ("term:mt_day", "meaning", "snapshot day, as text"), ("term:mt_day", "type", "text"), ("term:mt_day", "owner", "test"),
+            ("term:mt_bal", "meaning", "account balance"), ("term:mt_bal", "type", "decimal"), ("term:mt_bal", "unit", "USD"), ("term:mt_bal", "owner", "test"),
+            ("term:pub_bal", "meaning", "ending balance"), ("term:pub_bal", "type", "decimal"), ("term:pub_bal", "unit", "USD"),
+            ("term:pub_bal", "grain", "acct-day"), ("term:pub_bal", "period_anchor", "mt_day"), ("term:pub_bal", "owner", "test")], at)
+        sl.admit_rows(conn, "mt-fields", [
+            ("field:pub_bal", "label", "Ending balance"), ("field:pub_bal", "role", "measure"), ("field:pub_bal", "entity_kind", "acct"),
+            ("field:pub_bal", "source_attr", "mt_bal"), ("field:pub_bal", "transform", "none"), ("field:pub_bal", "aggregation", "sum"),
+            ("field:pub_bal", "additivity", "semi_additive"), ("field:pub_bal", "period_rule", "last"), ("field:pub_bal", "sensitivity", "public"),
+            ("field:mt_day", "label", "Day"), ("field:mt_day", "role", "dimension"), ("field:mt_day", "entity_kind", "acct"),
+            ("field:mt_day", "source_attr", "mt_day"), ("field:mt_day", "transform", "none"), ("field:mt_day", "sensitivity", "restricted")], at)
+        sl.admit_rows(conn, "mt-data", [("acct:1", "mt_bal", "5.00"), ("acct:1", "mt_day", anchor)], "2099-01-02T00:00:00Z", origin="observed")
+        return conn
+
+    def plan_text(conn):
+        r = sl.plan(conn, {"measures": ["pub_bal"], "dimensions": [], "audience": "public"}, record=False)
+        return json.dumps({kk: v for kk, v in r.items() if kk not in ("receipt", "receipt_hash")}, sort_keys=True, default=str)
+
+    a, b = plan_text(store("2026-02-30")), plan_text(store("2031-04-31"))
+    check("MT1: a public plan never quotes a restricted anchor's stored text", "2026-02-30" not in a and "2031-04-31" not in b)
+    check("MT1: ... and reads the same whatever invalid text the restricted anchor holds", a == b)
+    check("MT1: ... it is still refused at Q8", "invalid period_anchor date" in a)
+
+    def owner_status(extra, expr="anyattr(owner=stealth_owner)", audience="public"):
+        conn, _ = fresh()
+        if extra:
+            sl.admit_rows(conn, "mt-own", extra, at)
+        return sl.keyset(conn, expr, "member", audience=audience)["status"]
+
+    restricted = [("term:mt_secret", "meaning", "restricted"), ("term:mt_secret", "type", "text"), ("term:mt_secret", "owner", "stealth_owner"),
+                  ("field:mt_secret", "label", "S"), ("field:mt_secret", "role", "dimension"), ("field:mt_secret", "entity_kind", "member"),
+                  ("field:mt_secret", "source_attr", "mt_secret"), ("field:mt_secret", "transform", "none"), ("field:mt_secret", "sensitivity", "restricted")]
+    data = [("member:P001", "mt_secret", "x")]
+    none_ = owner_status([("term:mt_other", "meaning", "other"), ("term:mt_other", "type", "text"), ("term:mt_other", "owner", "someone")])
+    with_r = owner_status(restricted + data)
+    check("MT2: anyattr(owner=X) reads the same at public whether or not a restricted attribute has owner X (%r / %r)" % (none_, with_r),
+          none_ == with_r)
+    for expr in ("sex = M and anyattr(owner=stealth_owner)", "sex = M or anyattr(owner=stealth_owner)", "not anyattr(owner=stealth_owner)"):
+        check("MT2: ... inside %r too" % expr, owner_status([], expr) == owner_status(restricted + data, expr))
+    check("MT2: the restricted audience still reads the restricted attribute's keys",
+          owner_status(restricted + data, audience="restricted") == "ok")
 
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]

@@ -30,6 +30,17 @@ class Parcels(unittest.TestCase):
         for label, ok, why in d.check(self.lang):
             self.assertTrue(ok, (label, why))
 
+    def test_other_ties(self):
+        for run in self.engines:
+            for states, note in [(('sent', 'returned'), 'returned and sent'),
+                                 (('returned', 'sent', 'delivered'), 'delivered and returned and sent')]:
+                for order in permutations(states):
+                    rows = [scan('B', 3, s) for s in order]
+                    self.assertEqual(run(rows)['B'], d.Held('conflicting scans: ' + note, 'disagree'))
+            source = d.Held('carrier offline', 'missing')
+            self.assertEqual(run([scan('B', 2, source), scan('B', 3, 'sent')])['B'], source)
+        self.assertIsInstance(d.run(self.lang, *KEY, {'it': []}, data='approved'), d.Waits)
+
     def test_orders(self):
         with (Path(__file__).parent / 'packs/order-disputes/parcel-cases.csv').open() as f:
             for case in csv.DictReader(f):

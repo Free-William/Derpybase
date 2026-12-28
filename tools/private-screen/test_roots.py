@@ -38,15 +38,26 @@ class T(unittest.TestCase):
         run('commit', '-q', '--allow-empty', '-m', 'first'); good = run('rev-parse', 'HEAD')
         run('checkout', '-q', '--orphan', 'x'); run('commit', '-q', '--allow-empty', '-m', 'other root'); old = run('rev-parse', 'HEAD')
         run('checkout', '-q', '--orphan', 'y'); run('commit', '-q', '--allow-empty', '-m', 'other'); other = run('rev-parse', 'HEAD')
-        for name, sha in (('master', old), ('fine', good), ('stale', old), ('stranger', other)):
+        run('checkout', '-q', '-B', 'z', good); run('commit', '-q', '--allow-empty', '-m', 'gone'); gone = run('rev-parse', 'HEAD')
+        run('commit', '-q', '--allow-empty', '-m', 'on top'); on_top = run('rev-parse', 'HEAD')
+        for name, sha in (('master', old), ('fine', good), ('stale', old), ('stranger', other), ('merged-old', on_top),
+                          ('open-old', on_top)):
             run('update-ref', 'refs/remotes/origin/' + name, sha)
         real = (roots.roots, sweep.protected)
         roots.roots = lambda: [good]
         sweep.protected = lambda: {'master'}
         try:
-            self.assertEqual(sorted(sweep.to_delete(cwd=d)), ['stale', 'stranger'])
+            gone_list, report = sweep.to_delete(cwd=d, open_prs={'open-old'}, shas=[gone])
+            self.assertEqual(sorted(gone_list), ['merged-old', 'stale', 'stranger'])
+            self.assertEqual(report, ['open-old'])
+            self.assertTrue(roots.holds_replaced('refs/remotes/origin/merged-old', d, [gone]))
+            self.assertFalse(roots.holds_replaced('refs/remotes/origin/fine', d, [gone]))
         finally:
             roots.roots, sweep.protected = real
+
+    def test_replaced_rows_are_full_shas(self):
+        for sha in roots.replaced():
+            self.assertRegex(sha, r'^[0-9a-f]{40}$')
 
     def test_master_is_protected(self):
         import sweep

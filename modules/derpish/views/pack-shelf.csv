@@ -239,6 +239,7 @@ latest units,receipt-scope,2,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 library queue,library-circulation,2,business/library circulation,term
+live ticket,library-circulation,2,business/library circulation,verb
 loan id,library-circulation,2,business/library circulation,setting
 loan status,library-circulation,2,business/library circulation,verb
 look one level down,studio-suite,1,studio/suite/answers,verb
@@ -430,6 +431,8 @@ ticket change,ticketing,1,business/ticketing,verb
 ticket id,ticketing,1,business/ticketing,verb
 ticket is active,ticketing,1,business/ticketing,verb
 ticket is retired,ticketing,1,business/ticketing,verb
+ticket number,library-circulation,2,business/library circulation,verb
+ticket reader,library-circulation,2,business/library circulation,verb
 ticket status,ticketing,1,business/ticketing,verb
 tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
@@ -449,6 +452,7 @@ visitor,booking,2,calendar/booking,verb
 vow,ironsworn,2,games/ironsworn,term
 waiting line,ticketing,1,business/ticketing,verb
 waiting rank,ticketing,1,business/ticketing,verb
+waiting readers,library-circulation,2,business/library circulation,verb
 warmest allowed,food-safety,1,business/food pantry/food safety,setting
 water left after three days,rain-tank,1,business/rain tank,verb
 water left after use,rain-tank,1,business/rain tank,verb

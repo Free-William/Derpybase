@@ -133,3 +133,17 @@ first seen,business/library circulation,3,piles,values of,readers
 first seen,business/library circulation,4,entries,each,piles|first entry
 first seen,business/library circulation,5,line,in order of,entries|queue place
 first seen,business/library circulation,6,answer,each,line|queue item
+live ticket,business/library circulation,1,state,field,"it|""state"""
+live ticket,business/library circulation,2,answer,is,"state|""live"""
+ticket reader,business/library circulation,1,answer,field,"it|""reader"""
+ticket number,business/library circulation,1,answer,field,"it|""ticket"""
+waiting readers,business/library circulation,1,tickets,field,"it|""tickets"""
+waiting readers,business/library circulation,2,now,field,"it|""now"""
+waiting readers,business/library circulation,3,free,field,"it|""free"""
+waiting readers,business/library circulation,4,live,keep,tickets|live ticket
+waiting readers,business/library circulation,5,ordered,in order of,live|ticket number
+waiting readers,business/library circulation,6,names,each,ordered|ticket reader
+waiting readers,business/library circulation,7,line,first seen,names
+waiting readers,business/library circulation,8,waiting,not in,line|now
+waiting readers,business/library circulation,9,served,first n of,waiting|free
+waiting readers,business/library circulation,10,answer,not in,waiting|served

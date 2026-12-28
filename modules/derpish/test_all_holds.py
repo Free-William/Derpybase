@@ -305,9 +305,10 @@ class AllHolds(unittest.TestCase):
         sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
         db = sqlite3.connect(':memory:')
         db.execute('CREATE TABLE cases(ord, units)')
-        expected = "units 'a; b' is not a whole number; units is blank"
         engines = list(paths(lang, key))
         for order in permutations([None, 'a; b', None]):
+            expected = "; ".join("line %d: %s" % (n, "units is blank" if x is None else
+                                 "units 'a; b' is not a whole number") for n, x in enumerate(order, 1))
             db.execute('DELETE FROM cases')
             db.executemany('INSERT INTO cases VALUES (?, ?)', enumerate(order))
             self.assertEqual(db.execute(sql).fetchone(), (None, expected))

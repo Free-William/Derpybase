@@ -76,6 +76,7 @@ jobs:
           modules/derpish/test_b35_held_keep.py
           modules/derpish/test_b35_id_binary.py
           modules/derpish/test_b35_kitchen.py
+          modules/derpish/test_b35_library_queue.py
           modules/derpish/test_b35_lower_trunc.py
           modules/derpish/test_b35_metal_refuse.py
           modules/derpish/test_b35_mixed_keys.py

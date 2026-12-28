@@ -77,6 +77,7 @@ jobs:
           modules/derpish/test_b35_metal_refuse.py
           modules/derpish/test_b35_mixed_keys.py
           modules/derpish/test_b35_pair_slot_sql.py
+          modules/derpish/test_b35_parcel_returns.py
           modules/derpish/test_b35_pdc_carry.py
           modules/derpish/test_b35_receipts_report.py
           modules/derpish/test_b35_rental_cleaning.py

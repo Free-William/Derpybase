@@ -22,14 +22,15 @@ class PickedValue(unittest.TestCase):
                 expected = [0, 4] if action.endswith("keep only") else [2, 5]
                 if action.startswith("checked"):
                     batch.insert(2, {"id": 6})
-                elif action == "leave out":
-                    expected = [1, 2, 3, 5]
-                for run in (lambda r: dl.run(lang, *key, {"rows": r}),
+                for run in (lambda r: dl.run(lang, *key, {"rows": r}, data="sandbox"),
                             compiler.load_python(lang, *key), ns["answer"]):
                     if run is ns["answer"]:
                         batch = [dict(r, x=ns["Held"]("source")) if r["id"] == 3 else r for r in batch]
                     got = run(batch)
                     if isinstance(got, dict):
-                        self.assertEqual([r["id"] for r in got["unresolved"]], [1, 6, 3])
+                        # Ordinary negative (missing field) stays in unresolved; held tests stay in holds with reasons.
+                        self.assertEqual([r["id"] for r in got["unresolved"]], [6])
+                        self.assertEqual([e["row"]["id"] for e in got["holds"]], [1, 3])
+                        self.assertTrue(all(getattr(type(e["reason"]), "_derpish_held_v1", False) for e in got["holds"]))
                         got = got["kept"]
                     self.assertEqual([r["id"] for r in got], expected)

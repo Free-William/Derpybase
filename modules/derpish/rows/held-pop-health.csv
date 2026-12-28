@@ -1,0 +1,12 @@
+rule,subject,input_case,expected_pile_or_type,reason_pattern
+held is never a value,set aside,held predicate row,holds,original row and exact Held reason
+held is never a value,set aside,held input row,holds,original Held preserved as row and reason
+held is never a value,set aside,held input list,Held,original Held preserved
+held is never a value,keep|each|in order of,held input list,Held,original Held preserved
+held is never a value,less than|more than|at least|is before|smaller of|larger of|earlier of|later of,null side,Held,nothing on one side of
+held is never a value,less than|more than|at least|is before|smaller of|larger of|earlier of|later of,null and upstream Held,Held,upstream Held preserved in both orders
+held is never a value,less than|more than|at least|is before|smaller of|larger of|earlier of|later of,NaN side,Held,not a number
+held is never a value,less than|more than|at least|is before|smaller of|larger of|earlier of|later of,NaN side (SQLite boundary),SQLTableError on run_sql_rows; Held on direct sqlite3 NULL bind,"run_sql_rows rejects NaN before SQLite binding; direct sqlite3 INSERT converts NaN to NULL (SQLite has no NaN storage class), so SQL holds with nothing on one side of <word> (hold-decision match, different reason)"
+held is never a value,less than|more than|at least|is before|smaller of|larger of|earlier of|later of,mismatched types,Held,cannot compare mismatched types in
+held is never a value,is unclassified year|is classified year,missing risk_tier column,Held,missing column risk_tier
+held is never a value,has score fields|checked score order,present Held wins or points,holds,original row and exact Held reason

@@ -2486,16 +2486,17 @@ def t_receipt_ids():
                 ok(fn(True, [1, True]) is True and fn(True, [True, 1]) is True and fn(True, []) is False,
                    "%s an exact match wins in either order" % mode)
 
-    # A held comparison is falsey. Negating it inside keep would lose the row.
-    # Set aside confirmed matches and retain the rest, in their original order.
+    # Set aside confirmed matches: definite non-matches stay in rest, and held comparisons
+    # (e.g. bool vs int receipt/order collisions) stay in holds with their exact reason (cloud 560 Rule 0).
     import json
-    for name, takes, steps in [
-        ("accepted event", "event", [("answer", "is one of", "event|accepted")]),
-        ("review events", "events|accepted", [("parts", "set aside", "events|accepted event"),
-                                               ("answer", "field", 'parts|"rest"')]),
+    for name, takes, gives, steps in [
+        ("accepted event", "event", "answer", [("answer", "is one of", "event|accepted")]),
+        ("review events", "events|accepted", "rest|holds", [("parts", "set aside", "events|accepted event"),
+                                                            ("rest", "field", 'parts|"rest"'),
+                                                            ("holds", "field", 'parts|"holds"')]),
     ]:
         key = name, "tables"
-        t.programs[key] = dict(program=name, scope="tables", takes=takes, gives="answer",
+        t.programs[key] = dict(program=name, scope="tables", takes=takes, gives=gives,
                                says=name, about="test", source="B35")
         t.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=args)
                         for i, (n, w, args) in enumerate(steps, 1)]
@@ -2509,7 +2510,18 @@ def t_receipt_ids():
         for case in cases:
             events = json.loads(case["events"])
             accepted = [e for e in events if all(type(e.get(k)) is int for k in ("order", "receipt"))]
-            if json.dumps(fn(events, accepted), sort_keys=True, separators=(",", ":")) != case["review"]:
+            out = fn(events, accepted)
+            is_bool_case = case["case"].startswith("boolean ")
+            if is_bool_case:
+                got_rows = [h["row"] for h in out["holds"]]
+                ok_shape = (out["rest"] == []
+                            and all(getattr(type(h["reason"]), "_derpish_held_v1", False)
+                                    and "yes/no flag" in h["reason"].note for h in out["holds"]))
+            else:
+                got_rows = out["rest"]
+                ok_shape = (out["holds"] == [])
+            if (not ok_shape
+                    or json.dumps(got_rows, sort_keys=True, separators=(",", ":")) != case["review"]):
                 failures.append(case["case"])
         ok(len(cases) == 42 and not failures, "%s B35 review rows, failures %s" % (mode, failures))
 
@@ -3347,7 +3359,7 @@ def t_b35_pack_gaps():
     import compile as cp
 
     def both(L, prog, scope, inputs):
-        want = lang.run(L, prog, scope, inputs)
+        want = lang.run(L, prog, scope, inputs, data="sandbox")
         fields = L.program(prog, scope)["takes"].split("|")
         got = cp.load_python(L, prog, scope)(*(inputs[f] for f in fields))
         ok(want == got, "b35-pack %s agrees compiled vs interpreted" % prog)
@@ -3358,7 +3370,8 @@ def t_b35_pack_gaps():
         {"wins": 2, "points": 1}, {"wins": 3, "points": 0}, {"wins": 4, "points": None}, {"wins": 5},
     ]})
     ok(r == {"ordered": [{"wins": 3, "points": 0}, {"wins": 2, "points": 1}, {"wins": 4, "points": None}],
-             "absent": [{"wins": 5}]}, "bi checked score order reports absent keys and keeps present nulls last")
+             "absent": [{"wins": 5}], "holds": []},
+       "bi checked score order reports absent keys and keeps present nulls last")
 
     L = lang.Language(packs=["electronic-music"])
     ok(both(L, "valid bar hits", "music/electronic", {"hits": [0, 4, 8, 12]}) is True
@@ -3384,7 +3397,8 @@ def t_b35_pack_gaps():
     ok(r == {"kept": [{"id": 1, "clm_type_cd": "60"}, {"id": 3, "clm_type_cd": "60"}],
              "rejected": [{"stay": {"id": 2}, "reason": "missing clm_type_cd"},
                           {"stay": {"id": 5, "clm_type_cd": None}, "reason": "missing clm_type_cd"},
-                          {"stay": {"id": 6, "clm_type_cd": ""}, "reason": "missing clm_type_cd"}]},
+                          {"stay": {"id": 6, "clm_type_cd": ""}, "reason": "missing clm_type_cd"}],
+             "holds": []},
        "healthcare separates absent, null and blank clm_type_cd claims from valid hospital stays")
 
     L = lang.Language(packs=["population-health"])
@@ -3393,15 +3407,16 @@ def t_b35_pack_gaps():
         {"id": 3}, {"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""},
     ]})
     ok(r == {"high risk": [{"id": 1, "risk_tier": "4 top 5%"}],
-             "unclassified": [{"id": 3}, {"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""}]},
-       "population-health separates absent, null and blank risk_tier years from classified lower-risk years")
+             "unclassified": [{"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""}],
+             "holds": [{"row": {"id": 3}, "reason": lang.Held("missing column risk_tier", "missing")}]},
+       "population-health separates missing-column holds and null/blank risk_tier years from classified lower-risk years")
 
     L = lang.Language(packs=["studio-suite"])
     L.context["studio/suite", "picked field"]["value"] = "town"
     L.context["studio/suite", "picked value"]["value"] = "A"
     rows = [{"town": "A"}, {"town": "B"}, {"id": 3}]
-    ok(both(L, "checked keep only", "studio/suite/answers", {"rows": rows}) == {"kept": [{"town": "A"}], "unresolved": [{"id": 3}]}
-       and both(L, "checked leave out", "studio/suite/answers", {"rows": rows}) == {"kept": [{"town": "B"}], "unresolved": [{"id": 3}]},
+    ok(both(L, "checked keep only", "studio/suite/answers", {"rows": rows}) == {"kept": [{"town": "A"}], "unresolved": [{"id": 3}], "holds": []}
+       and both(L, "checked leave out", "studio/suite/answers", {"rows": rows}) == {"kept": [{"town": "B"}], "unresolved": [{"id": 3}], "holds": []},
        "studio-suite returns marks missing the picked field as unresolved")
 
     L = lang.Language(packs=["tabletop"])

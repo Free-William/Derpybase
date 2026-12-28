@@ -137,15 +137,9 @@ class TestB35PantryMissingField(unittest.TestCase):
             ans = sql_rows[0][0]
             reason = sql_rows[0][1] if len(sql_rows[0]) > 1 else None
 
-            try:
-                interp = dl.run(self.fs, "check box", FS_SCOPE, {"box": py_box})
-                got_loaded = loaded(py_box)
-                got_standalone = standalone(py_box)
-            except TypeError:
-                # Malformed text vs int comparisons on complete boxes belong to b35-pantry-days.
-                self.assertIn("warmth", b)
-                self.assertIn("days left", b)
-                continue
+            interp = dl.run(self.fs, "check box", FS_SCOPE, {"box": py_box})
+            got_loaded = loaded(py_box)
+            got_standalone = standalone(py_box)
 
             self.assertEqual(_norm(interp), _norm(got_loaded))
             self.assertEqual(_norm(interp), _norm(got_standalone))
@@ -168,7 +162,7 @@ class TestB35PantryMissingField(unittest.TestCase):
 
         self.assertEqual(compiled_total, 56)
         self.assertEqual(absent_ok, 14)
-        self.assertEqual(complete_ok, 22)
+        self.assertEqual(complete_ok, 42)
 
     def test_check_box_multi_row_extra_columns_case_mismatch_and_special_values(self):
         """Extra columns, case-mismatched column names, empty tables, special values, and blobs."""

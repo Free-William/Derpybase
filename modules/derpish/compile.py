@@ -552,19 +552,19 @@ def _sql_unicode_key(expr):
     (pure ASCII hex, strictly monotonic in Unicode scalar value). Compound expressions use a single-reference CTE to
     prevent exponential SQL growth.
     """
-    u1 = "(CASE WHEN le THEN substr(h, p + 2, 2) || substr(h, p, 2) ELSE substr(h, p, 4) END)"
-    u2 = "(CASE WHEN le THEN substr(h, p + 6, 2) || substr(h, p + 4, 2) ELSE substr(h, p + 4, 4) END)"
-    is_sur = "(%s BETWEEN 'D800' AND 'DBFF' AND p + 7 <= n AND %s BETWEEN 'DC00' AND 'DFFF')" % (u1, u2)
+    u1 = "(CASE WHEN le THEN substr(h,p+2,2)||substr(h,p,2) ELSE substr(h,p,4) END)"
+    u2 = "(CASE WHEN le THEN substr(h,p+6,2)||substr(h,p+4,2) ELSE substr(h,p+4,4) END)"
+    is_sur = "(%s BETWEEN 'D800' AND 'DBFF' AND p+7<=n AND %s BETWEEN 'DC00' AND 'DFFF')" % (u1, u2)
     if _SQL_SIMPLE_REF_RE.match(expr):
         return (
-            "(CASE WHEN typeof(%s) <> 'text' OR hex('A') = '41' THEN (+(%s)) COLLATE BINARY "
-            "ELSE (WITH RECURSIVE _derpish_uk(h, p, n, le, k) AS ("
-            "SELECT hex(%s), 1, length(hex(%s)), (hex('A') = '4100'), '' "
+            "(CASE WHEN typeof(%s)<>'text' OR hex('A')='41' THEN (+(%s)) COLLATE BINARY "
+            "ELSE (WITH RECURSIVE _derpish_uk(h,p,n,le,k) AS ("
+            "SELECT hex(%s),1,length(hex(%s)),(hex('A')='4100'),'' "
             "UNION ALL "
-            "SELECT h, CASE WHEN %s THEN p + 8 ELSE p + 4 END, n, le, "
-            "k || CASE WHEN %s THEN '1' || %s || %s ELSE '0' || %s END "
-            "FROM _derpish_uk WHERE p <= n"
-            ") SELECT k FROM _derpish_uk WHERE p > n) END) COLLATE BINARY"
+            "SELECT h,CASE WHEN %s THEN p+8 ELSE p+4 END,n,le,"
+            "k||CASE WHEN %s THEN '1'||%s||%s ELSE '0'||%s END "
+            "FROM _derpish_uk WHERE p<=n"
+            ") SELECT k FROM _derpish_uk WHERE p>n) END) COLLATE BINARY"
             % (expr, expr, expr, expr, is_sur, is_sur, u1, u2, u1)
         )
     return (
@@ -2532,8 +2532,31 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_CMP_OPS:
         op = _SQL_ORDER_CMP_OPS[word]
         a, b = parts
-        val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
-        r_col = _sql_coalesce(notes)
+        miss_lit = _sql_lit("nothing on one side of " + word)
+        mm_lit = _sql_lit("cannot compare mismatched types in " + word)
+        if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
+            ta = "trim(typeof(%s),'realintg')" % a
+            tb = "trim(typeof(%s),'realintg')" % b
+            val = "(CASE WHEN %s=%s THEN ((%s) %s (%s)) END)" % (
+                ta, tb, _sql_unicode_key(a), op, _sql_unicode_key(b),
+            )
+            cmp_r = "(CASE WHEN %s IS NULL OR %s IS NULL THEN %s WHEN %s<>%s THEN %s END)" % (
+                a, b, miss_lit, ta, tb, mm_lit,
+            )
+        else:
+            ta = "trim(typeof(_a),'realintg')"
+            tb = "trim(typeof(_b),'realintg')"
+            val = (
+                "(WITH _derpish_cmp(_a,_b) AS (SELECT (%s),(%s)) "
+                "SELECT CASE WHEN %s=%s THEN ((%s) %s (%s)) END FROM _derpish_cmp)"
+                % (a, b, ta, tb, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+            )
+            cmp_r = (
+                "(WITH _derpish_cmp(_a,_b) AS (SELECT (%s),(%s)) "
+                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN %s WHEN %s<>%s THEN %s END FROM _derpish_cmp)"
+                % (a, b, miss_lit, ta, tb, mm_lit)
+            )
+        r_col = _sql_coalesce(list(notes) + [cmp_r])
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True
@@ -2541,18 +2564,34 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_PICK_OPS:
         op = _SQL_ORDER_PICK_OPS[word]
         a, b = parts
+        miss_lit = _sql_lit("nothing on one side of " + word)
+        mm_lit = _sql_lit("cannot compare mismatched types in " + word)
         if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
-            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL WHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
-                a, b, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
+            ta = "trim(typeof(%s),'realintg')" % a
+            tb = "trim(typeof(%s),'realintg')" % b
+            val = (
+                "(CASE WHEN %s IS NULL OR %s<>%s THEN NULL "
+                "WHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)"
+                % (a, ta, tb, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b)
+            )
+            cmp_r = "(CASE WHEN %s IS NULL OR %s IS NULL THEN %s WHEN %s<>%s THEN %s END)" % (
+                a, b, miss_lit, ta, tb, mm_lit,
             )
         else:
+            ta = "trim(typeof(_a),'realintg')"
+            tb = "trim(typeof(_b),'realintg')"
             val = (
-                "(WITH _derpish_pk(_a, _b) AS (SELECT (%s), (%s)) "
-                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL "
+                "(WITH _derpish_pk(_a,_b) AS (SELECT (%s),(%s)) "
+                "SELECT CASE WHEN _a IS NULL OR %s<>%s THEN NULL "
                 "WHEN (%s) %s (%s) THEN _a ELSE _b END FROM _derpish_pk)"
-                % (a, b, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+                % (a, b, ta, tb, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
             )
-        r_col = _sql_coalesce(notes)
+            cmp_r = (
+                "(WITH _derpish_pk(_a,_b) AS (SELECT (%s),(%s)) "
+                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN %s WHEN %s<>%s THEN %s END FROM _derpish_pk)"
+                % (a, b, miss_lit, ta, tb, mm_lit)
+            )
+        r_col = _sql_coalesce(list(notes) + [cmp_r])
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True

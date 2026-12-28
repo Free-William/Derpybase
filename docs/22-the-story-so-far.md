@@ -54,6 +54,19 @@ One person and several model families: Claude, OpenAI's Codex and ChatGPT, Googl
 
 ### The human's part
 
+The human's part is targeted intervention. Where the models are doing fine, he stays out; where they would not reach a technique on their own, he steps in and teaches it, and the team builds it out, tests it and breaks it. Finding where to step in is the skill. The interventions on record:
+
+| Date | Technique brought in | What changed after | What it unlocked | Record |
+|---|---|---|---|---|
+| 25 Oct to 29 Nov | Rules as data in one store, then "own everything between the funnels": a tall table at each end and a small engine generating every view in between | the ETL became a chain of generated views over one tall table, with a reference kernel of about 500 lines (26 Nov) | the semantic layer built the same way; six row apps of about 50 lines of CSV each | [spec merge 5, section 0](../spec/DERPYbase-spec-draft-0.1-merge-5.md); history items KI-017 and KI-074 in [`ideas.csv`](../modules/history/views/ideas.csv) |
+| 29 Nov | Where the middle isn't owned, supplement the existing pipeline instead of replacing it | the blend tier: work beside the tools people already run | T1 and T1b on Tableau, data in and out, the dbt side (PR 206) | spec merge 5, section 0 |
+| 5 Dec | Look at the whole screen, not one module at a time | the usability floor (U5), measured against Tableau and Power BI | 43 of 43 floor tasks; Build reshaped like the BI tools (PR 108) | process log row 6; PR 96 |
+| 13 Dec | Tell a reader the bugs are there, then have another family reproduce each claim | hostile readers with cross-family reproduction (P37) | 26 claims, every assessed one reproduced before any fix | process log row 29; [`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/) |
+| 18 Dec | Binary and index forms from the Derpish work: a limited list read together as bit flags in one integer, still transposable and explainable | packed planes (yes, known, held, approved) as a view over tall rows that stay the truth | 0 wrong answers on 400,000 members in every exact form; 13.7 MB packed against 479 MB tall in SQLite; exact in Tableau and Power BI Desktop up to 62 bits (PR 541) | [`modules/bitflags/README.md`](../modules/bitflags/README.md) |
+| 25 Dec | Never code alone: logic used as code also kept as rows, checked equal | Derpish beside the Python, and process documents reproducible from rows | standard D5 met in CI: rule claims in code comments backed by rows (PR 1331) | process log row 60 |
+
+His other contributions, by kind:
+
 | Kind of contribution | What it looks like | Record |
 |---|---|---|
 | Standing rules | 42 of the 60 numbered process changes name him as their source | [`changes.csv`](../modules/process-log/rows/changes.csv), column `source` |

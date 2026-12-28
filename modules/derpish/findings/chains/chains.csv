@@ -93,7 +93,7 @@ modules/derpish/packs/ironsworn/steps.csv,action roll with momentum,games/ironsw
 modules/derpish/packs/ironsworn/steps.csv,action roll with momentum,games/ironsworn,answer,5,6,10,1024,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,face danger with momentum,games/ironsworn,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/judged-events/steps.csv,verify panel,games/judged events,answer,1,2,2,4,yes,,ok
-modules/derpish/packs/judged-events/steps.csv,desk row,games/judged events,who,1,2,1,2,yes,,ok
+modules/derpish/packs/judged-events/steps.csv,desk row,games/judged events,reason,1,2,1,2,yes,,ok
 modules/derpish/packs/judged-events/steps.csv,desk row,games/judged events,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/kitchen/steps.csv,count for,business/whole amount,ready,1,2,1,2,yes,,ok
 modules/derpish/packs/kitchen/steps.csv,count for,business/whole amount,left,3,4,4,16,yes,,ok

@@ -66,11 +66,10 @@ desk row,games/judged events,5,names,values of,labels
 desk row,games/judged events,6,valid,keep,names|usable label
 desk row,games/judged events,7,size,count,valid
 desk row,games/judged events,8,known,is,size|1
-desk row,games/judged events,9,who,either,"known|label|""<name>"""
-desk row,games/judged events,10,reason,plus,"""missing entry ""|who"
-desk row,games/judged events,11,issue,unsure as,"""missing""|reason"
-desk row,games/judged events,12,flagged,with,"row|""entry""|issue"
-desk row,games/judged events,13,answer,either,present|row|flagged
+desk row,games/judged events,9,reason,either,"known|""missing entry""|""missing entry <name>"""
+desk row,games/judged events,10,issue,unsure as,"""missing""|reason"
+desk row,games/judged events,11,flagged,with,"row|""entry""|issue"
+desk row,games/judged events,12,answer,either,present|row|flagged
 usable label,games/judged events,1,blank,is empty,label
 usable label,games/judged events,2,answer,not,blank
 complete submission,games/judged events,1,named,named entry,row

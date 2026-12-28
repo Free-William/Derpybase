@@ -1,0 +1,40 @@
+# Branch sweep (tools/private-screen, rule PS7): every few minutes, from master, delete any branch built on the
+# history retired by the 2026-12-28 cleanup. The old-history workflow (PS6) runs from the pushed branch, so a branch
+# from an old clone, whose tree has no such workflow, slips past it; this one never reads the pushed tree.
+name: branch-sweep
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: branch-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The guard's tests
+        run: python tools/private-screen/test_roots.py
+      - name: Fetch every branch's commits (no file contents)
+        run: git fetch --quiet --filter=blob:none origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Delete every branch built on the retired history
+        run: |
+          gone=$(python tools/private-screen/sweep.py)
+          if [ -z "$gone" ]; then echo "Every branch sits on the current history."; exit 0; fi
+          for b in $gone; do
+            git push origin --delete "$b"
+            echo "Deleted \`$b\`: it was built on the retired history. Clone the repository again and copy the changes onto a fresh branch." >> "$GITHUB_STEP_SUMMARY"
+          done

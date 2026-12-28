@@ -16,3 +16,4 @@ space_id,FreeWilliam/derpybase-sandbox,"Where the deploy workflow (space-deploy.
 pages,pipeline.html|explain.html|architecture.html|tall_table.html,"Studio's other pages, served beside it so its links (The whole road, How it works) open here. Each must also be in the Dockerfile's COPY."
 mirror,yes,"The Space holds exactly what this upload stages: a file we stop shipping is deleted there too."
 squash_history,yes,"Before and after each upload the Space is squashed to one commit (before, because a full Space refuses the upload itself). Hugging Face caps a free Space at 1 GB, and every upload's old files used to count against it (the 12-28 deploy stopped on ""Storage limit reached"")."
+prune_lfs,yes,"Before each upload, delete the large files the Space still stores but this upload doesn't carry. Squashing drops old commits, yet their large files keep counting against the 1 GB until deleted."

@@ -274,5 +274,18 @@ class WatchedModel(unittest.TestCase):
         self.assertEqual(len(fetch_model.S["model_sha256"]), 64)
 
 
+class PushRows(unittest.TestCase):
+    """The upload mirrors the staged folder and keeps one commit, so the Space stays under its 1 GB cap."""
+
+    def test_rows_turn_on_mirror_and_squash(self):
+        import push
+        how = push.upload_args(push.rows())
+        self.assertEqual(how, {"delete_patterns": "*", "squash": True})
+
+    def test_missing_rows_leave_the_space_as_it_was(self):
+        import push
+        self.assertEqual(push.upload_args({}), {"delete_patterns": None, "squash": False})
+
+
 if __name__ == "__main__":
     unittest.main()

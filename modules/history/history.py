@@ -552,11 +552,23 @@ def run_checks(rows=ROWS, base_log=None):
     bad = []
     log = rd('log', rows)
     if base_log is not None:
-        for i, (a, b) in enumerate(zip(base_log, log)):
+        # rows/redactions.csv: the only exception to append-only. A privacy redaction may drop an item's rows
+        # (attr *) or rewrite one attr's value; both logs are compared with those rows set aside.
+        red = rd('redactions', rows)
+        whole = {r['item'] for r in red if r['attr'] == '*'}
+        one = {(r['item'], r['attr']) for r in red if r['attr'] != '*'}
+
+        def kept(lg):
+            return [r for r in lg if r['item'] not in whole and (r['item'], r['attr']) not in one]
+        base_log, log_cmp = kept(base_log), kept(log)
+    else:
+        log_cmp = log
+    if base_log is not None:
+        for i, (a, b) in enumerate(zip(base_log, log_cmp)):
             if a != b:
                 bad.append(('H1', f'log row {i + 2} changed or moved'))
                 break
-        if len(log) < len(base_log):
+        if len(log_cmp) < len(base_log):
             bad.append(('H1', 'log.csv lost rows'))
     items, rules, sources, names = fold(log), rd('screen', rows), rd('sources', rows), rd('names', rows)
     fields = rd('fields', rows)

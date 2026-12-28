@@ -1,0 +1,34 @@
+# Private screen (tools/private-screen): every tracked file is scanned against private terms that live only in the
+# repository secret DERPY_PRIVATE_SCREEN_CSV (rows/rules.csv PS1-PS5). A hit prints path, line and rule id, never the
+# text. Without the secret (forks, fresh clones) the scan says so and passes; the tool's own tests always run.
+name: private-screen
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  private-screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The scanner's tests
+        run: python tools/private-screen/test_screen.py
+      - name: Scan the tree
+        env:
+          SCREEN_CSV: ${{ secrets.DERPY_PRIVATE_SCREEN_CSV }}
+        run: |
+          if [ -n "$SCREEN_CSV" ]; then
+            printf '%s\n' "$SCREEN_CSV" > "$RUNNER_TEMP/private-screen.csv"
+            export DERPY_PRIVATE_SCREEN="$RUNNER_TEMP/private-screen.csv"
+          fi
+          python tools/private-screen/screen.py

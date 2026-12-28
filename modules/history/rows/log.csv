@@ -101,16 +101,6 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,claude/history,reg:EX-004,state,proposed
 2026-12-12T23:44:53Z,claude/history,reg:EX-243,state,held
 2026-12-12T23:44:53Z,claude/history,reg:EX-243,held_by,S5
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,date,2026-10-22
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,title,[removed] implements much of DERPY
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,trigger,[removed]
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,result,[removed] used a SQLite EAV store for much of the proposed work. The team later described the Beast as one [removed] of a broader platform.
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,stage,Principle
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,theme,Data & meaning
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,source_type,Habitat post
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-007,seq,12
-2026-12-12T23:44:53Z,claude/history,reg:KI-007,source,register
-2026-12-12T23:44:53Z,claude/history,reg:KI-007,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-008,date,2026-10-22
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-008,title,Predict before comparing notes
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-008,trigger,Seeing a partner’s answer makes a later agreement much less informative.
@@ -142,16 +132,6 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-010,seq,15
 2026-12-12T23:44:53Z,claude/history,reg:KI-010,source,register
 2026-12-12T23:44:53Z,claude/history,reg:KI-010,state,proposed
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-011,date,2026-10-22
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-011,title,[removed]
-2026-12-12T23:44:53Z,claude/history,reg:KI-011,withheld,trigger
-2026-12-12T23:44:53Z,claude/history,reg:KI-011,withheld,result
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-011,stage,Proposal
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-011,theme,Data & meaning
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-011,source_type,Habitat post
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-011,seq,16
-2026-12-12T23:44:53Z,claude/history,reg:KI-011,source,register
-2026-12-12T23:44:53Z,claude/history,reg:KI-011,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-005,date,2026-10-22
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-005,title,Meter verified work across machines
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-005,trigger,An apparently cheap pilot can consume expensive verification.
@@ -1039,16 +1019,6 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-047,seq,108
 2026-12-12T23:44:53Z,claude/history,reg:EX-047,source,register
 2026-12-12T23:44:53Z,claude/history,reg:EX-047,state,proposed
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,date,2026-11-06
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,title,DERPY as the Mothership
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,trigger,The team needed to say which capabilities survived removal of the [removed].
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,result,Describe the Beast as one [removed]. The group pursued a portable DERPYBase that could support other applications as well.
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,stage,Principle
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,theme,Data & meaning
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,source_type,Habitat post
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-045,seq,109
-2026-12-12T23:44:53Z,claude/history,reg:KI-045,source,register
-2026-12-12T23:44:53Z,claude/history,reg:KI-045,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-048,date,2026-11-06
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-048,title,Test independence by disconnecting the founder
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-048,trigger,“Standalone” was ambiguous.
@@ -1080,7 +1050,7 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,claude/history,reg:KI-046,source,register
 2026-12-12T23:44:53Z,claude/history,reg:KI-046,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-047,date,2026-11-08
-2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-047,title,Six [removed]
+2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-047,title,Six safety contracts
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-047,trigger,A printed warning and a forwarded yes were being asked to do too much.
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-047,result,The contracts separate a warning from an enforced stop and a relayed instruction from the human’s own approval. Later policy work kept these distinctions.
 2026-12-12T23:44:53Z,chatgpt/astra,reg:KI-047,stage,In practice
@@ -1649,17 +1619,6 @@ at,by,item,attr,value
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-074,seq,170
 2026-12-12T23:44:53Z,claude/history,reg:EX-074,source,register
 2026-12-12T23:44:53Z,claude/history,reg:EX-074,state,proposed
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,date,2026-11-25
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,title,Recover [removed]’s intake and feedback patterns
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,trigger,[removed]
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,result,"[removed]"
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,stage,Principle
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,theme,Data & meaning
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,source_type,Habitat post
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,top15,1
-2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-233,seq,171
-2026-12-12T23:44:53Z,claude/history,reg:EX-233,source,register
-2026-12-12T23:44:53Z,claude/history,reg:EX-233,state,proposed
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-234,date,2026-11-25
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-234,title,Prevent unpromoted data from deciding a stored total
 2026-12-12T23:44:53Z,chatgpt/astra,reg:EX-234,trigger,A correct-looking total could draw on a staging table outside the approved store.

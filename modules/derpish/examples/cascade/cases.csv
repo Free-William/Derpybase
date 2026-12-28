@@ -1,0 +1,6 @@
+case,inlets,capA,capB,startA,startB,rain1,drawA1,drawB1,rain2,drawA2,drawB2,waste,shortA,shortB,endA,endB
+stranded,AA,1,1,0,0,0,0,0,1,0,1,0,0,1,1,0
+switch,BA,1,1,0,0,1,0,1,1,1,0,0,0,0,0,0
+fixed A,AA,1,1,0,0,1,0,1,1,1,0,0,0,1,0,1
+fixed B,BB,1,1,0,0,1,0,1,1,1,0,0,1,0,0,1
+spill before use,AB,1,2,1,1,2,1,1,0,0,1,1,0,0,0,0

@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness tests for static_checks.py exit-status gating (B11)."""
+import csv
 import os
+import runpy
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -13,6 +16,21 @@ import static_checks as sc  # noqa: E402
 
 
 class StaticChecksExitStatus(unittest.TestCase):
+    def test_invocation(self):
+        default = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+        with open(os.path.join(HERE, "invocation.csv"), newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                args = row["arguments"].split()
+                if row["mode"] == "import":
+                    with patch.object(sys, "argv", ["caller", *args]):
+                        loaded = runpy.run_path(sc.__file__)
+                    actual = loaded["REPO"], loaded["WRITE_REPORT"]
+                else:
+                    self.assertEqual(row["mode"], "cli")
+                    actual = sc.invocation(args)
+                root = default if row["root"] == "default" else row["root"]
+                self.assertEqual(actual, (root, row["write_report"] == "yes"), row)
+
     def _run_main_with(self, digests_ok=True, bullet_statuses=("PASS",), control_ok=True):
         orig_verify = sc.verify_digests
         orig_data = sc.Data

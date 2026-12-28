@@ -172,6 +172,10 @@ class ContractRowsTest(unittest.TestCase):
         self.assertEqual(ps.APPROVED_COLUMNS, store_cols)
         self.assertEqual(ps.HOLDS_COLUMNS, holds_cols)
         self.assertEqual(ps.SORT_COLUMNS, ("attr", "entity", "valid_from", "learned_at", "stmt_id"))
+        self.assertEqual(ps.LOCK_SCOPE, "source_read_to_publish")
+        self.assertTrue(ps.REQUIRE_NON_EMPTY_PROBES)
+        self.assertGreaterEqual(ps.DEFAULT_BOUNDARY_PROBES_CAP, 1)
+        self.assertGreaterEqual(ps.DEFAULT_HOLD_PROBES_CAP, 1)
 
 
 @unittest.skipUnless(HAVE_DUCKDB, "needs duckdb")
@@ -804,6 +808,183 @@ class ParquetStoreTest(unittest.TestCase):
         (stage_sentinel / "marker.txt").write_text("active", encoding="utf-8")
         ps.prune_generations(out_re)
         self.assertTrue((stage_sentinel / "marker.txt").is_file())
+
+    def test_older_export_cannot_replace_newer_snapshot(self):
+        """PR 97 Fold 2 P1: destination lock held across source read prevents a slower older export replacing a newer snapshot."""
+        import threading
+        from unittest.mock import patch
+
+        db_path = os.path.join(self.tmp, "stale-race.sqlite")
+        conn = _build_rich_store(db_path)
+        rev_before = conn.execute("SELECT MAX(stmt_id) FROM store").fetchone()[0]
+        rows_before = conn.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0]
+        conn.close()
+
+        # (a) Two-thread barrier after A reads rev_before: B waits until A finishes, then B reads & publishes rev_before+1
+        out_dir = os.path.join(self.tmp, "pq-stale-threads")
+        orig_snapshot = ps._snapshot_sqlite
+        a_read_done = threading.Event()
+        release_a = threading.Event()
+        b_done = threading.Event()
+        a_tid_box = []
+        results = {}
+        errors = []
+
+        def paused_snapshot(c):
+            snap = orig_snapshot(c)
+            if a_tid_box and threading.get_ident() == a_tid_box[0]:
+                a_read_done.set()
+                release_a.wait(timeout=10)
+            return snap
+
+        def run_a():
+            a_tid_box.append(threading.get_ident())
+            try:
+                results["A"] = ps.export_store(db_path, out_dir)
+            except BaseException as exc:
+                errors.append(("A", exc))
+
+        def run_b():
+            try:
+                results["B"] = ps.export_store(db_path, out_dir)
+            except BaseException as exc:
+                errors.append(("B", exc))
+            finally:
+                b_done.set()
+
+        with patch.object(ps, "_snapshot_sqlite", paused_snapshot):
+            t_a = threading.Thread(target=run_a)
+            t_a.start()
+            self.assertTrue(a_read_done.wait(timeout=10), "writer A did not reach snapshot barrier")
+
+            # Admit a new approved row (statement rev_before + 1) while A is paused after reading rev_before
+            wconn = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(wconn, "later", [_row("next", "cust:later", "flag", "ok")])
+                k.admit(wconn, "later", "2026-04-01T00:00Z")
+            finally:
+                wconn.close()
+
+            t_b = threading.Thread(target=run_b)
+            t_b.start()
+            # B must block waiting for A's destination lock instead of racing ahead and getting overwritten by A
+            self.assertFalse(b_done.wait(timeout=0.3), "writer B bypassed writer A's publish lock")
+            release_a.set()
+            t_a.join(timeout=30)
+            t_b.join(timeout=30)
+
+        self.assertEqual(errors, [])
+        live = ps.load_manifest(out_dir)
+        self.assertEqual(live["store_revision"]["max_stmt_id"], rev_before + 1)
+        self.assertEqual(live["store_revision"]["approved_row_count"], rows_before + 1)
+        ver = ps.verify_against_sqlite(db_path, out_dir)
+        self.assertTrue(ver["ok"], ver)
+        self.assertEqual(ver["approved"]["sqlite_minus_parquet"], 0)
+        self.assertEqual(ver["approved"]["row_count"], rows_before + 1)
+
+        # (b) Same-thread nested export inside _snapshot_sqlite refuses cleanly instead of clobbering newer snapshot
+        mem = _build_rich_store()
+        try:
+            out_nested = os.path.join(self.tmp, "pq-stale-nested")
+            ps.export_store(mem, out_nested)
+
+            def nested_snapshot(c):
+                old = orig_snapshot(c)
+                k.stage(c, "later", [_row("next", "cust:later", "flag", "ok")])
+                k.admit(c, "later", "2026-04-01T00:00Z")
+                with patch.object(ps, "_snapshot_sqlite", orig_snapshot):
+                    ps.export_store(c, out_nested)
+                return old
+
+            with patch.object(ps, "_snapshot_sqlite", nested_snapshot):
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.export_store(mem, out_nested)
+        finally:
+            mem.close()
+
+        # (c) Missing SQLite source into a brand-new output dir still creates zero files (not even .publish.lock)
+        missing_db = Path(self.tmp) / "never-existed.sqlite"
+        virgin_out = Path(self.tmp) / "virgin-out-dir"
+        with self.assertRaises(ps.ParquetStoreError):
+            ps.export_store(missing_db, virgin_out)
+        self.assertFalse(virgin_out.exists(), "failed export must not create out_dir or lock file")
+
+    def test_duplicate_probes_preserve_failures_and_empty_probes_refuse(self):
+        """PR 97 Fold 2 P2: transient probe failures are never erased by later duplicate passes, and empty probes refuse."""
+        from unittest.mock import patch
+
+        conn = _build_rich_store()
+        try:
+            out_dir = os.path.join(self.tmp, "pq-p2-fold2")
+            ps.export_store(conn, out_dir)
+
+            # (a) Duplicate hold probes: transient fault on call #1 must survive call #2 passing
+            orig_holds = ps.ParquetStore.open_holds
+            hold_calls = []
+
+            def flaky_holds(self_ps, known_at=None):
+                rows = orig_holds(self_ps, known_at=known_at)
+                hold_calls.append(len(rows))
+                return [] if len(hold_calls) == 1 else rows
+
+            for probes in ([None], [None, None]):
+                hold_calls.clear()
+                with patch.object(ps.ParquetStore, "open_holds", flaky_holds):
+                    res = ps.verify_against_sqlite(conn, out_dir, hold_probes=iter(probes))
+                self.assertFalse(res["ok"], "transient hold failure erased for probes=%r: %r" % (probes, res))
+                self.assertGreater(res["hold_probes"]["None"]["sqlite_minus_parquet"], 0)
+                self.assertEqual(len(res["hold_probe_runs"]), len(probes))
+                self.assertFalse(res["hold_probe_runs"][0]["ok"])
+                if len(probes) > 1:
+                    self.assertTrue(res["hold_probe_runs"][1]["ok"])
+                self.assertTrue(
+                    any(f["kind"] == "hold" and f["ordinal"] == 0 for f in res["probe_failures"]),
+                    res["probe_failures"],
+                )
+
+            # (b) Duplicate boundary probes: transient fault on call #1 must survive call #2 passing
+            orig_believed = ps.ParquetStore.believed
+            b_calls = []
+
+            def flaky_believed(self_ps, recorded_at, valid_on=None):
+                rows = orig_believed(self_ps, recorded_at, valid_on=valid_on)
+                b_calls.append(len(rows))
+                return k.Belief([]) if len(b_calls) == 1 else rows
+
+            target_probe = ("2026-01-05T02:00Z", "2026-03-15")
+            for probes in ([target_probe], [target_probe, target_probe]):
+                b_calls.clear()
+                with patch.object(ps.ParquetStore, "believed", flaky_believed):
+                    res = ps.verify_against_sqlite(conn, out_dir, boundary_probes=iter(probes))
+                self.assertFalse(res["ok"], "transient boundary failure erased for probes=%r: %r" % (probes, res))
+                key = "%s|%s" % target_probe
+                self.assertGreater(res["boundary_probes"][key]["sqlite_minus_parquet"], 0)
+                self.assertEqual(len(res["boundary_probe_runs"]), len(probes))
+                self.assertFalse(res["boundary_probe_runs"][0]["ok"])
+                if len(probes) > 1:
+                    self.assertTrue(res["boundary_probe_runs"][1]["ok"])
+                self.assertTrue(
+                    any(f["kind"] == "boundary" and f["ordinal"] == 0 for f in res["probe_failures"]),
+                    res["probe_failures"],
+                )
+
+            # (c) Explicitly empty / exhausted probe iterators are refused by the switch-over gate
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.verify_against_sqlite(conn, out_dir, boundary_probes=iter([]))
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.verify_against_sqlite(conn, out_dir, hold_probes=iter([]))
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.verify_against_sqlite(conn, out_dir, boundary_probes=[], hold_probes=[])
+
+            # (d) Default verify_against_sqlite derives non-empty boundary & hold probes for the gate
+            default_res = ps.verify_against_sqlite(conn, out_dir)
+            self.assertTrue(default_res["ok"], default_res)
+            self.assertGreaterEqual(len(default_res["boundary_probes"]), 2)
+            self.assertGreaterEqual(len(default_res["hold_probes"]), 2)
+            self.assertIn("None", default_res["hold_probes"])
+            self.assertEqual(default_res["probe_failures"], [])
+        finally:
+            conn.close()
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sys
+import csv
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +26,17 @@ def paths():
         if m:
             out += m.group(1).split()
     return out
+
+
+def rows():
+    """space.csv as key -> value."""
+    return {r["key"]: r["value"] for r in csv.DictReader(open(os.path.join(HERE, "space.csv"), encoding="utf-8"))}
+
+
+def upload_args(r):
+    """How the upload treats the Space's old files and old commits, read from the rows."""
+    mirror = r.get("mirror", "no") == "yes"
+    return {"delete_patterns": "*" if mirror else None, "squash": r.get("squash_history", "no") == "yes"}
 
 
 def check_card():
@@ -69,7 +81,12 @@ def main(argv=None):
         api = HfApi()   # uses the token from `hf auth login` (or HF_TOKEN)
         # makes the Space if it isn't there yet (public, Docker, free CPU basic); leaves an existing one as it is
         api.create_repo(o.space, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
-        api.upload_folder(repo_id=o.space, repo_type="space", folder_path=d, commit_message="DERPYBase sandbox")
+        how = upload_args(rows())
+        api.upload_folder(repo_id=o.space, repo_type="space", folder_path=d, commit_message="DERPYBase sandbox",
+                          delete_patterns=how["delete_patterns"])
+        if how["squash"]:
+            # every upload adds a commit that keeps its files; the free tier caps a Space at 1 GB, so keep only the latest
+            api.super_squash_history(repo_id=o.space, repo_type="space", commit_message="DERPYBase sandbox")
         print("Uploaded. Watch the build at https://huggingface.co/spaces/" + o.space)
     return 0
 

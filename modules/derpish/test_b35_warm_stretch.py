@@ -1,6 +1,7 @@
 """Synthetic half-open windows. The oracle counts coverage one minute at a time."""
 from itertools import product
 import unittest
+import decimal
 
 import compile as c
 import derpish as d
@@ -12,6 +13,24 @@ class Stretch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.lang = d.Language(packs=['food-safety'])
+
+    def test_decimal_readings(self):
+        ns = {}
+        exec(c.to_python(self.lang, *KEY), ns)
+        for run in (lambda **kw: d.run(self.lang, *KEY, kw, data='sandbox'),
+                    c.load_python(self.lang, *KEY), ns['answer']):
+            for text, want in [('Infinity', None), ('-Infinity', None), ('sNaN', None),
+                               ('NaN', None), ('5.00000', 0), ('5.00001', 3), ('4.99999', 0)]:
+                with self.subTest(reading=text, engine=run), decimal.localcontext() as ctx:
+                    ctx.prec, ctx.Emin, ctx.Emax = 3, -2, 2
+                    ctx.traps[decimal.Clamped] = ctx.traps[decimal.InvalidOperation] = True
+                    ctx.clear_flags()
+                    got = run(samples=[dict(start=0, end=3, warmth=decimal.Decimal(text))], lo=0, hi=3)
+                    if want is None:
+                        self.assertIsInstance(got, d.Held)
+                    else:
+                        self.assertEqual(got, want)
+                    self.assertFalse(any(ctx.flags.values()))
 
     def test_bounds(self):
         lang = self.lang

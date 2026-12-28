@@ -7970,6 +7970,10 @@ def _r13_gen():
         # NB63 round 15, R14-B2: a proposed attribute, a restricted attribute's or field's name, every way it is written
         "attr": _r13_bare("zq_snt_attr") + _r13_bare("zq_snt_fld") + [sl.P + "zq_snt_attr", "LOCAL.SEM.zq_snt_attr", " " + sl.P + "zq_snt_fld",
                                                                        "term:zq_snt_attr", "field:zq_snt_fld"],
+        # NB63 round 16, R15-B4: a surface's shape tokens naming a restricted kind, field or attribute, alone or beside open ones
+        "shape": ["zq_secret_vault2.*", "zq_snt_fld.*", "zq_snt_attr.undated", "hwclm.*|zq_secret_vault2.~spans", " zq_secret_vault2.*",
+                  "ZQ_SECRET_VAULT2.*", "zq_secret_vault2:V2.*", "pre_summed|zq_snt_fld.undated", "@zq_secret_vault2.*", "zq_snt_attr",
+                  "member.zq_snt_attr", "hwclm.*||zq_snt_fld.*", "hwclm.*|zq_snt_attr"] + [w + "zq_secret_vault2.*" for w in R13_WS],
     }
 
 
@@ -9057,6 +9061,398 @@ def t93_nb63r15_notes_edge_attributes_and_empty_slots():
     for v in ("sd_hwclm||plan_code|plan_code|plan_code", "sd_hwclm|hwclm||plan_code|plan_code", "sd_hwclm|hwclm|plan_code|plan_code|"):
         got = sl._ref_shown(conn, "surface:documents", sl.P + "sql_object", v, "internal")
         check("NB63r15 notes: a document spec with an empty slot is closed at internal (%r -> %r)" % (v, got), got != v)
+
+
+# ---------------------------------------------------------------- NB63 round 16 (Antigravity R15-B1..B4 and its notes on 984e42b)
+R16_NOTE_SUBJECTS = ("field:plan_code", "surface:tall", "mart:zq_open_mart", "flag:zq_open_f4", "term:plan_code", "edge:join-hwclm-member")
+
+
+def t94_nb63r16_b1_a_notes_proposed_attr_is_a_gated_reference():
+    """NB63 round 16, Antigravity R15-B1: entity-gate-attrs.csv and GATE_ATTRS read a note's proposed_attr, but
+    audience-refs.csv had a row for a proposal's proposed_attr only, so a note's was shown as written. A note about any open
+    model subject (a field, surface, mart, flag, term or edge) whose proposed_attr names a restricted attribute showed the
+    name at internal on object_page and trace, and in Ossie's layer_rows and export. A note's proposed_attr is now the
+    same reference (refers_to attr) as a proposal's."""
+    ob = _r10_ob()
+    conn = _r11_store()
+    notes = []
+    for subj in R16_NOTE_SUBJECTS:
+        n = "note:zq_r16_" + subj.split(":", 1)[0]
+        sl.admit_rows(conn, "r16-b1-" + n, [(n, "subject", subj), (n, "proposed_attr", "zq_snt_attr"), (n, "note_kind", "caveat"),
+                                             (n, "note_text", "t")], AT5(13))
+        notes.append(n)
+        leaked = _r13_leaked(_r12_outputs(conn, [n], "internal", attr=sl.P + "proposed_attr", export=False))
+        check("NB63r16 B1: a note on %s with a restricted proposed_attr names nothing restricted at internal (%s)" % (subj, leaked), not leaked)
+    rows = ob.layer_rows(conn, "internal")[0]
+    leaked = _r13_leaked(_r9_text(rows) + _r9_text(ob.export(conn, K10, audience="internal")))
+    check("NB63r16 B1: ... nor in Ossie's layer_rows and export at internal (%s)" % leaked, not leaked)
+    check("NB63r16 B1: ... the restricted audience reads it",
+          "zq_snt_attr" in _r12_outputs(conn, notes[:1], "restricted", attr=sl.P + "proposed_attr", export=False))
+    n = "note:zq_r16_open"
+    sl.admit_rows(conn, "r16-b1-open", [(n, "subject", "member:P001"), (n, "proposed_attr", "plan_code"), (n, "note_kind", "caveat"),
+                                        (n, "note_text", "t")], AT5(14))
+    check("NB63r16 B1: ... and an open attribute of a data subject is still shown",
+          sl._ref_shown(conn, n, sl.P + "proposed_attr", "plan_code", "internal") == "plan_code")
+    check("NB63r16 B1: a note's proposed_attr is a reference row (refers_to attr)", sl.AUDIENCE_REFS.get(("note", "proposed_attr")) == "attr")
+
+
+def _r16_flag_store():
+    """The round-11 store with an attribute two fields read on two kinds (zq_shared_x: open on member, restricted on hwclm)
+    and an attribute only a member field reads (zq_mem_only_attr, its field named apart from it), as Antigravity's R15-B2."""
+    conn = _r11_store()
+    sl.admit_rows(conn, "r16-flag", _r10_term("zq_shared_x") + _r10_fld("zq_mem_shared", "member", "zq_shared_x", "internal")
+                  + _r10_fld("zq_clm_shared", "hwclm", "zq_shared_x", "restricted")
+                  + _r10_term("zq_mem_only_attr") + _r10_fld("zq_mem_only_f", "member", "zq_mem_only_attr", "internal"), AT5(13))
+    return conn
+
+
+R16_B2 = (("hwclm", "zq_shared_x", "H2B_SECRET_SHARED_LABEL"), ("zq_secret_vault2", "zq_mem_only_attr", "H2A_SECRET_CROSS_ATTR_LABEL"))
+
+
+def t94_nb63r16_b2_a_pending_flag_batch_is_read_as_the_flag_after_it():
+    """NB63 round 16, Antigravity R15-B2: the pending gate read a flag's gate rows one at a time, each pending value beside
+    the approved values of the others. One pending batch setting flag_kind and flag_fields together, each open beside the
+    approved other (hwclm beside plan_code, zq_shared_x beside member), but restricted together (zq_shared_x on hwclm, or a
+    member-only attribute on a kind no field reads it on), showed its pending label at internal on object_page and trace.
+    The pending gate now reads the flag's gate rows together: every value each ever held, in every combination."""
+    O = "flag:zq_open_f4"
+    for kind, flds, label in R16_B2:
+        conn = _r16_flag_store()
+        sl.admit_rows(conn, "r16-b2", [(O, "flag_kind", kind), (O, "flag_fields", flds), (O, "flag_label", label)], AT5(14),
+                      policy={"name": "prop-only", "auto_approve": ()})
+        out = _r9_text([sl.object_page(conn, O, "internal"), sl.trace(conn, O, sl.P + "flag_label", audience="internal"),
+                        sl.trace(conn, O, sl.P + "flag_kind", audience="internal")])
+        leaked = [x for x in (label, "zq_secret_vault2") if x in out]
+        check("NB63r16 B2: a pending batch of flag_kind %s with flag_fields %s shows nothing of it at internal (%s)" % (kind, flds, leaked),
+              not leaked)
+        check("NB63r16 B2: ... the flag stays listable through its approved rows", sl._listable(conn, O, "internal"))
+        # the restricted audience reads zq_shared_x on hwclm; no field reads zq_mem_only_attr on zq_secret_vault2, which
+        # is denied to every audience (deny by default)
+        check("NB63r16 B2: ... the restricted audience reads the label where a field reads it on that kind (%s)" % kind,
+              (label in sl.object_page(conn, O, "restricted")) == (kind == "hwclm"))
+    conn = _r16_flag_store()
+    sl.admit_rows(conn, "r16-b2o", [(O, "flag_kind", "member"), (O, "flag_fields", "zq_shared_x"), (O, "flag_label", "OPEN_JOINT_LABEL")],
+                  AT5(14), policy={"name": "prop-only", "auto_approve": ()})
+    check("NB63r16 B2: a pending batch open together (zq_shared_x on member) is shown", "OPEN_JOINT_LABEL" in sl.object_page(conn, O, "internal"))
+
+
+def _r16_plan(conn, aud="internal"):
+    """plan's answer as text, less its receipt id and hash (new for every call, whatever the store holds)."""
+    r = sl.plan(conn, dict(R15_Q, audience=aud), record=False)
+    return json.dumps({kk: v for kk, v in r.items() if kk not in ("receipt", "receipt_hash")}, sort_keys=True, default=str)
+
+
+def _r16_admit_each(conn, tag, rows, at=14):
+    """Each row in its own batch, one learned_at apart, as _r15_shape_store admits data rows."""
+    for i, r in enumerate(rows):
+        sl.admit_rows(conn, "%s-%d" % (tag, i), [r], AT5(at + i))
+
+
+def _r16_spans_store(where):
+    """H3a: member:P999 holds plan_code and zip3 over the same two spans (open, its shape whole); one span of the
+    restricted zq_snt_attr_sp then goes on `where` (P999: the open attributes are the odd ones; P008: equal span counts)."""
+    conn = _r11_demo()
+    sl.admit_rows(conn, "r16-sp-m", _r10_term("zq_snt_attr_sp") + _r10_fld("zq_snt_attr_sp", "member", "zq_snt_attr_sp", "restricted"), AT5(13))
+    _r16_admit_each(conn, "r16-sp-o", [("member:P999", a, v, f, t) for a in ("plan_code", "zip3")
+                                       for v, f, t in (("A1", "2024-01-01", "2024-06-30"), ("A2", "2024-07-01", None))])
+    _r16_admit_each(conn, "r16-sp-r", [(where, "zq_snt_attr_sp", "v0", "2024-03-01", None)], at=20)
+    return conn
+
+
+def _r16_cross_store(attr, n=2, ent="hwclm:HW-0500006#1"):
+    """H3d/H3e: `n` dated values on a claim of an attribute the audience can't read on hwclm, whose term is listable:
+    zq_unmapped_term (a term, no field) or zq_mem_only (an open field reads it on member only)."""
+    conn = _r11_demo()
+    rows = _r10_term(attr) + (_r10_fld(attr, "member", attr, "internal") if attr == "zq_mem_only" else [])
+    sl.admit_rows(conn, "r16-x-m", rows, AT5(13))
+    _r16_admit_each(conn, "r16-x-d", [(ent, attr, "v%d" % i, "2024-%02d-01" % (i + 1), None) for i in range(n)])
+    return conn
+
+
+def t94_nb63r16_b3_shape_breaks_name_nothing_the_audience_cant_read():
+    """NB63 round 16, Antigravity R15-B3: round 15 worded a shape break through _named on the odd attributes and the entity
+    only. A ~spans break with equal span counts has no odd attribute, and one where a restricted attribute has fewer spans
+    than the open ones has only open odd attributes: both named the entity, and the second the open attributes, at
+    internal. A '*' break on an attribute whose term is listable but that the audience can't read on that kind (an
+    unmapped term; one an open field reads on another kind) named it, its entity and its count. Below the widest audience
+    a break is now worded from the attributes the audience reads on the kind (_readable) alone; with no such break it is one
+    fixed sentence for the kind and shape. A restricted kind is not named either, and a stored break with no attributes
+    reads as the fixed sentence (Antigravity's note: it raised IndexError)."""
+    for where, what in (("member:P008", "equal span counts"), ("member:P999", "a restricted attribute with fewer spans")):
+        conn = _r16_spans_store(where)
+        said = [v for v in _r15_reasons(conn).values() if v.startswith("shape changed")]
+        bad = [v for v in said if "P999" in v or "P008" in v or "plan_code" in v or "zip3" in v or _r13_leaked(v)]
+        check("NB63r16 B3: a ~spans break by %s names no entity or attribute at internal (%s)" % (what, bad), said and not bad)
+    for attr in ("zq_unmapped_term", "zq_mem_only"):
+        conn = _r16_cross_store(attr)
+        check("NB63r16 B3: setup: %s is not readable on hwclm, and its term is listable" % attr,
+              not sl._readable(conn, attr, "hwclm", "internal") and sl._listable(conn, "term:" + attr, "internal"))
+        said = [v for v in _r15_reasons(conn).values() if v.startswith("shape changed")]
+        bad = [v for v in said if attr in v or "HW-0500006" in v or " has 2" in v]
+        check("NB63r16 B3: a '*' break of %s names nothing at internal (%s)" % (attr, bad), said and not bad)
+        check("NB63r16 B3: ... the widest audience reads it",
+              attr in sl._shape_text(conn, sl._assumption_broken(conn, "hwclm.*"), "restricted"))
+    conn = _r11_store()
+    broken = {"kind": "zq_secret_vault2", "shape": "*", "entity": "zq_secret_vault2:V2", "attrs": ["zq_v2_attr"], "count": 2}
+    text = sl._shape_text(conn, broken, "internal")
+    check("NB63r16 B3: a break on a kind the audience reads nothing of doesn't name the kind (%r)" % text, "zq_secret_vault2" not in text)
+    for shape in ("*", "undated", "~spans"):
+        for aud in ("internal", "restricted"):
+            try:
+                text = sl._shape_text(conn, {"kind": "hwclm", "shape": shape, "entity": "hwclm:HW-0500006#1", "attrs": [], "count": 2}, aud)
+            except Exception as exc:   # Antigravity's note: attrs[0] on an empty list
+                text = "raised %r" % exc
+            check("NB63r16 B3 note: a stored %s break with no attributes is worded at %s (%r)" % (shape, aud, text),
+                  not text.startswith("raised") and "HW-0500006" not in text)
+
+
+R16_B4 = ("zq_secret_vault2.*", "zq_snt_fld.*", "zq_snt_attr.undated")
+
+
+def t94_nb63r16_b4_a_surfaces_assumes_is_a_gated_reference():
+    """NB63 round 16, Antigravity R15-B4: a surface's assumes holds shape tokens, 'pre_summed' or '<kind>.<shape>', which
+    _assumption_broken reads by kind, but audience-refs.csv had no row for it, so a proposal of assumes on an open surface
+    showed a restricted kind's, field's or attribute's name at internal in object_page, trace and export_model. assumes is
+    a reference now (refers_to shape): shown whole where every token is 'pre_summed' or a shape on a data kind the audience
+    reads (the surface gate's reading of a kind), else one placeholder."""
+    conn = _r11_store()
+    pids = [sl.propose(conn, "surface:tall", sl.P + "assumes", v, "steward", AT5(13)) for v in R16_B4]
+    for pid, v in zip(pids, R16_B4):
+        leaked = _r13_leaked(_r12_outputs(conn, [pid], "internal"))
+        check("NB63r16 B4: a proposal of assumes %r on an open surface names nothing restricted at internal (%s)" % (v, leaked), not leaked)
+    check("NB63r16 B4: ... the restricted audience reads them", "zq_snt_fld" in _r12_outputs(conn, pids, "restricted"))
+    open_v = "hwclm.*|member.~spans"
+    p = sl.propose(conn, "surface:tall", sl.P + "assumes", open_v, "steward", AT5(13))
+    check("NB63r16 B4: an open shape is still shown", sl._ref_shown(conn, p, sl.P + "proposed_value", open_v, "internal") == open_v
+          and sl._ref_shown(conn, "surface:star", sl.P + "assumes", "pre_summed", "internal") == "pre_summed")
+    check("NB63r16 B4: assumes is a reference row", sl.AUDIENCE_REFS.get(("surface", "assumes")) not in (None, "none"))
+    rows = [r for r in sl.OUTPUT_SHAPE.get("export_model", []) if r["path"] == "surfaces[*].assumes"]
+    check("NB63r16 B4: ... and export_model's surfaces[*].assumes is a ref position", rows and all(r["as"] == "ref" for r in rows))
+
+
+R16_FIXED_TYPES = ("code", "integer", "decimal")
+
+
+def t94_nb63r16_class_gate_and_model_attributes_have_reference_rows():
+    """NB63 round 16 (class, R15-B1 and R15-B4): audience-refs.csv was a list of the attributes someone thought of, and the
+    two leaks of round 15 were attributes it left out: a note's proposed_attr (a gate attribute) and a surface's assumes
+    (a model attribute the code reads by kind). Every attribute a gate reads (entity-gate-attrs.csv, GATE_ATTRS) and every
+    attribute of a model kind (MODEL_ATTRS) that can hold a reference or an expression now has a row, a reference kind or
+    `none` with its reason. An attribute can't hold one when the dictionary types it as a fixed code or a number (the
+    gate holds any other value); every other attribute can, a gate attribute always."""
+    rows = sl._audience_ref_rows()
+    decided = {(r["kind"], r["attr"]): r for r in rows}
+    types = {a: t for a, (_m, t, _al) in sl.SEM_TERMS.items()}
+    need = {}
+    for r in sl._entity_gate_rows():
+        need.setdefault((r["kind"], r["attr"]), "entity-gate-attrs.csv")
+    for kd, attrs in sl.GATE_ATTRS.items():
+        for a in attrs:
+            need.setdefault((kd, a), "GATE_ATTRS")
+    for kd, attrs in sl.MODEL_ATTRS.items():
+        for a in attrs:
+            if types.get(a) not in R16_FIXED_TYPES:
+                need.setdefault((kd, a), "MODEL_ATTRS (%s)" % (types.get(a) or "no dictionary type"))
+    missing = sorted("%s.%s (%s)" % (kd, a, why) for (kd, a), why in need.items() if (kd, a) not in decided)
+    for m in missing:
+        print("  refs row missing:", m)
+    check("NB63r16 class: every gate attribute and every model attribute that can hold a reference has a row (%d missing)" % len(missing),
+          not missing)
+    undecided = sorted("%s.%s" % kk for kk, r in decided.items() if r["refers_to"] not in sl.REF_KINDS or not r["why"].strip())
+    check("NB63r16 class: ... each row a reference kind the gate knows, or none, with a reason (%s)" % undecided, not undecided)
+    check("NB63r16 class: ... the reader of this test finds a missing row", ("note", "proposed_attr") in need and ("surface", "assumes") in need)
+
+
+def _r16_pair_store():
+    """_r15_pending_store and _r16_flag_store's fields together: the open entity of every gated kind."""
+    conn = _r15_pending_store()
+    sl.admit_rows(conn, "r16-pair", _r10_term("zq_shared_x") + _r10_fld("zq_mem_shared", "member", "zq_shared_x", "internal")
+                  + _r10_fld("zq_clm_shared", "hwclm", "zq_shared_x", "restricted")
+                  + _r10_term("zq_mem_only_attr") + _r10_fld("zq_mem_only_f", "member", "zq_mem_only_attr", "internal"), AT5(13))
+    return conn
+
+
+# Each gate attribute's values for the pair property: an open one, the restricted one round 15 feeds (R15_PENDING_CLOSED),
+# and one that is open beside the entity's approved rows but not beside another pending value (a joint trap)
+R16_PAIR_VALUES = {
+    ("note", "subject"): ("member:P002", "hwclm:HW-0500006#1"), ("note", "proposed_attr"): ("zip3", "claim_form"),
+    ("proposal", "subject"): ("member:P002", "hwclm:HW-0500006#1"), ("proposal", "proposed_attr"): ("zip3", "claim_form"),
+    ("mart", "mart_fields"): ("paid_amount", "plan_code"), ("mart", "mart_scope"): ("plan_code = PPO", "claim_form = PROF"),
+    ("mart", "mart_scope_kind"): ("member", "hwclm"),
+    ("flag", "flag_sensitivity"): ("public", "internal"), ("flag", "flag_kind"): ("member", "hwclm"),
+    ("flag", "flag_fields"): ("plan_code", "zq_shared_x"), ("flag", "flag_keys"): ("member:P002", "hwclm:HW-0500006#1"),
+    ("edge", "from"): ("kind:hwclm", "kind:member"), ("edge", "to"): ("kind:member", "kind:hwclm"),
+    ("edge", "join_from"): ("member_key", "plan_code"),
+    ("surface", "covers_kinds"): ("member", "*"), ("surface", "covers"): ("plan_code", "*"),
+}
+
+
+def t94_nb63r16_property_a_pending_batch_is_judged_as_the_entity_after_it():
+    """NB63 round 16 (property, R15-B2's class; extends round 15's pending property to batches of two gate attributes):
+    for every kind and every pair of its gate attributes (entity-gate-attrs.csv), one pending batch sets both, from each
+    attribute's open, restricted and joint-trap values, with a payload on a display attribute. Where the entity, with the
+    batch approved, is not listable at internal, the pending payload is never shown at internal (object_page, trace). The
+    oracle is the entity after the batch: the same store with the batch approved."""
+    import itertools as it
+    rows = sl._entity_gate_rows()
+    by_kind = {}
+    for r in rows:
+        by_kind.setdefault(r["kind"], []).append(r["attr"])
+    pairs = [(kd, a, b) for kd, attrs in sorted(by_kind.items()) for a, b in it.combinations(attrs, 2)]
+    fed = {(kd, a) for kd, a, b in pairs} | {(kd, b) for kd, a, b in pairs}
+    check("NB63r16 pairs: every gate attribute of a kind with two or more has values to feed (%s)" % sorted(fed - set(R16_PAIR_VALUES)),
+          fed <= set(R16_PAIR_VALUES))
+    bad, closed, n = [], 0, 0
+    for kd, a, b in pairs:
+        va = (R16_PAIR_VALUES[(kd, a)][0], R15_PENDING_CLOSED[(kd, a)], R16_PAIR_VALUES[(kd, a)][1])
+        vb = (R16_PAIR_VALUES[(kd, b)][0], R15_PENDING_CLOSED[(kd, b)], R16_PAIR_VALUES[(kd, b)][1])
+        for x, y in it.product(va, vb):
+            conn = _r16_pair_store()
+            ent = R15_PENDING_OPEN[kd] or sl.propose(conn, "member:P001", "plan_code", "HMO-ADV", "steward", AT5(13))
+            if not sl._listable(conn, ent, "internal"):
+                bad.append("%s %s/%s: setup: %s isn't listable" % (kd, a, b, ent))
+                continue
+            disp = R15_PENDING_DISPLAY[kd]
+            secret = "ZQPAIR_%s_%s_%s" % (kd.upper(), a.upper(), b.upper())
+            sl.admit_rows(conn, "r16-pair-b", [(ent, a, x), (ent, b, y), (ent, disp, secret)], AT5(14),
+                          policy={"name": "prop-only", "auto_approve": ()})
+            out = _r9_text([sl.object_page(conn, ent, "internal"), sl.trace(conn, ent, sl.P + disp, audience="internal"),
+                            sl.trace(conn, ent, disp, audience="internal")])
+            try:   # the entity after the batch: every row of it the gate held back (a code outside its list) stays out
+                k.approve(conn, ent, "steward", "r16-pair-ok", AT5(15))
+            except k.Refusal:
+                pass
+            n += 1
+            if sl._listable(conn, ent, "internal"):
+                continue
+            closed += 1
+            if secret in out:
+                bad.append("%s: %s=%r with %s=%r: the pending %s is shown at internal, and the %s after the batch isn't listable"
+                           % (kd, a, x, b, y, disp, kd))
+    for x in bad:
+        print("  pairs:", x)
+    check("NB63r16 pairs: a pending batch of two gate attributes never shows past the entity after it (%d of %d closed batches shown)"
+          % (len(bad), closed), not bad)
+    check("NB63r16 pairs: ... every pair is fed (%d pairs, %d batches, %d closed after approval)" % (len(pairs), n, closed),
+          n == 9 * len(pairs) and closed)
+
+
+def _r16_twin(build, stored):
+    """plan's answer at internal on a store `build` makes (the store is the demo's): the text it returns, and, with
+    `stored`, again once the star is rebuilt over it, its stored shape issue then read back for the audience. (Only
+    where the break is on the star's fact kind, so the rebuilt star is retired by its stored issue in both twins.)"""
+    conn = build()
+    first = _r16_plan(conn)
+    if not stored:
+        return first, None
+    rev = sl.build_star(conn, "hwclm", "member", "service_from", "member_key", AT5(28))
+    sl.set_witness(conn, "surface:star", "passed", AT5(28), built_at=rev, applicable=sl.MIN_WITNESS)
+    return first, _r16_plan(conn)
+
+
+def _r16_restricted(rows, attr="zq_snt_attr_tw", kind="hwclm"):
+    def build():
+        conn = _r11_demo()
+        sl.admit_rows(conn, "r16-tw-m", _r10_term(attr) + _r10_fld(attr, kind, attr, "restricted"), AT5(13))
+        # each span closed by its own valid_to, so no row closes another and both twins write the same statements
+        _r16_admit_each(conn, "r16-tw", [(e, attr, v, f, f[:8] + "20") for e, v, f in rows])
+        return conn
+    return build
+
+
+# Twin stores: each pair differs only in restricted data (which entity, how many values, which dates), with the same
+# number of rows in the same batches, so plan's answer at internal must be the same text
+R16_TWINS = [
+    ("'*' count and entity", True,
+     _r16_restricted([("hwclm:HW-0500006#1", "a", "2024-01-01"), ("hwclm:HW-0500006#1", "b", "2024-02-01"), ("hwclm:HW-0502323#1", "c", "2024-03-01")]),
+     _r16_restricted([("hwclm:HW-0500006#1", "a", "2024-01-01"), ("hwclm:HW-0500006#1", "b", "2024-02-01"), ("hwclm:HW-0500006#1", "c", "2024-03-01")])),
+    ("~spans entity and date", False, _r16_restricted([("member:P008", "a", "2024-01-01")], kind="member"),
+     _r16_restricted([("member:P012", "a", "2024-05-01")], kind="member")),
+    ("~spans odd attributes", False, lambda: _r16_spans_store("member:P999"), lambda: _r16_spans_store("member:P008")),
+    ("an attribute unreadable on its kind", True, lambda: _r16_cross_store("zq_mem_only", 2),
+     lambda: _r16_cross_store("zq_mem_only", 2, "hwclm:HW-0502323#1")),
+]
+
+
+def t94_nb63r16_property_shape_reasons_dont_vary_with_restricted_data():
+    """NB63 round 16 (class, R15-B3): a reason that names nothing the audience reads must not vary with what it can't read.
+    For each twin pair (stores that differ only in restricted data: the entity, the count, the dates, which attributes are
+    odd, with the same number of statements), plan's whole answer at internal (less its per-call receipt) is the same
+    text, live and, where the break is on the star's fact kind, once the star's build has stored its shape issue."""
+    for what, stored, a, b in R16_TWINS:
+        (a1, a2), (b1, b2) = _r16_twin(a, stored), _r16_twin(b, stored)
+        check("NB63r16 twins: %s: plan at internal is the same text (live)" % what, a1 == b1 and "shape changed" in a1)
+        if stored:
+            check("NB63r16 twins: %s: ... and once the star's build stored its issue" % what, a2 == b2 and "shape changed" in a2)
+
+
+def t94_nb63r16_notes_declassification_is_retroactive_for_flags_and_fields():
+    """NB63 round 16, Antigravity's R15 note (H7a): a flag approved restricted and then approved internal shows its
+    restricted-era label in trace at internal. That is the gate's rule for every metadata entity, not a flag's alone: the
+    gate reads the approved, unsuperseded gate rows, so a restriction applies to the whole history (round 4) and so does an
+    approved declassification. A field reads the same. audience-gaps.csv says so."""
+    import csv
+    import os
+    conn = _r11_store()
+    F, f = "flag:zq_r16_declass", "field:zq_r16_declass"
+    sl.admit_rows(conn, "r16-h7a", [(F, "flag_label", "OLD_FLAG_LABEL"), (F, "flag_kind", "member"), (F, "flag_fields", "plan_code"),
+                                    (F, "flag_keys", "member:P001"), (F, "flag_sensitivity", "restricted")], AT5(13))
+    sl.admit_rows(conn, "r16-h7c", _r10_term("zq_r16_dc") + _r10_fld("zq_r16_declass", "member", "zq_r16_dc", "restricted", label="OLD_FIELD_LABEL"), AT5(13))
+    before = _r9_text([sl.trace(conn, F, sl.P + "flag_label", audience="internal"), sl.trace(conn, f, sl.P + "label", audience="internal")])
+    sl.admit_rows(conn, "r16-h7b", [(F, "flag_label", "NEW"), (F, "flag_sensitivity", "internal"), (f, "label", "NEW"), (f, "sensitivity", "internal")], AT5(14))
+    after = _r9_text([sl.trace(conn, F, sl.P + "flag_label", audience="internal"), sl.trace(conn, f, sl.P + "label", audience="internal")])
+    check("NB63r16 notes: a restricted flag's and field's labels are closed at internal", "OLD_" not in before)
+    check("NB63r16 notes: ... and once each is approved internal, both histories read at internal, alike",
+          "OLD_FLAG_LABEL" in after and "OLD_FIELD_LABEL" in after)
+    with open(os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "rows", "audience-gaps.csv"), encoding="utf-8") as fh:
+        gaps = {r["gap"]: r for r in csv.DictReader(fh)}
+    check("NB63r16 notes: audience-gaps.csv records declassification as by design",
+          gaps.get("declassification history", {}).get("status") == "by design")
+
+
+def t95_nb63r17_a_kind_named_by_a_flag_or_mart_passes_the_kind_gate():
+    """NB63 round 17, Antigravity R16-B1/B2: a flag's flag_kind was read only through a flag field that names an attribute,
+    and a mart's mart_scope_kind only beside a mart_scope. A pending batch setting flag_kind (or, on an unscoped mart,
+    mart_scope_kind) to a kind the audience can't read, or to no kind at all, beside a new label or subject showed both at
+    internal on object_page and trace; approved flags on such kinds, and a public flag on a kind public reads nothing of,
+    were listable. Each kind a flag or mart names now passes the kind gate (_ref_one on kind: and _kind_readable)."""
+    O, M = "flag:zq_open_f4", "mart:zq_unscoped_m"
+    pend = {"name": "prop-only", "auto_approve": ()}
+    for tag, rows in (("H2c", [(O, "flag_kind", "zq_secret_vault2"), (O, "flag_label", "H2C_SECRET")]),
+                      ("H2x", [(O, "flag_kind", "zq_snt_fld"), (O, "flag_label", "H2X_SECRET")]),
+                      ("H2e", [(O, "flag_kind", "zq_secret_vault2"), (O, "flag_fields", ""), (O, "flag_label", "H2E_SECRET")])):
+        conn = _r16_flag_store()
+        sl.admit_rows(conn, "r17-" + tag, rows, AT5(14), policy=pend)
+        out = _r9_text([sl.object_page(conn, O, "internal"), sl.trace(conn, O, sl.P + "flag_label", audience="internal"),
+                        sl.trace(conn, O, sl.P + "flag_kind", audience="internal")])
+        leaked = [x for x in (rows[-1][2], "zq_secret_vault2") if x in out]
+        check("NB63r17 B1 %s: a pending flag_kind batch shows nothing of it at internal (%s)" % (tag, leaked), not leaked)
+        check("NB63r17 B1 %s: ... the flag stays listable through its approved rows" % tag, sl._listable(conn, O, "internal"))
+    conn = _r16_flag_store()
+    for name, kind, flds in (("zq_ap_v2_empty", "zq_secret_vault2", ""), ("zq_ap_v2_fld", "zq_secret_vault2", "plan_code"),
+                             ("zq_ap_badk", "zq_snt_fld", "plan_code"), ("zq_ap_nokind", "", "plan_code")):
+        F = "flag:" + name
+        sl.admit_rows(conn, "r17-" + name, [(F, "flag_label", "SECRET_" + name.upper()), (F, "flag_kind", kind),
+                                            (F, "flag_fields", flds), (F, "flag_sensitivity", "internal")], AT5(15))
+        check("NB63r17 B1: an approved flag on kind %r (fields %r) isn't listable at internal" % (kind, flds),
+              not sl._listable(conn, F, "internal") and "SECRET_" + name.upper() not in _r9_text([sl.object_page(conn, F, "internal")]))
+    F = "flag:zq_pub_nokeys"
+    sl.admit_rows(conn, "r17-pub", [(F, "flag_label", "SECRET_PUBLIC_MEMBER_COHORT"), (F, "flag_kind", "member"),
+                                    (F, "flag_fields", "plan_code"), (F, "flag_sensitivity", "public")], AT5(15))
+    check("NB63r17 B1: a public flag on a kind public reads nothing of isn't listable at public",
+          not sl._listable(conn, F, "public") and "SECRET_PUBLIC" not in _r9_text([sl.object_page(conn, F, "public")]))
+    check("NB63r17 B1: ... and an open flag on a readable kind still is", sl._listable(conn, O, "internal"))
+    for tag, skind in (("vault2", "zq_secret_vault2"), ("snt_fld", "zq_snt_fld")):
+        conn = _r16_flag_store()
+        sl.admit_rows(conn, "r17-m", [(M, "mart_subject", "Open unscoped mart"), (M, "mart_fields", "plan_code"),
+                                      (M, "mart_surfaces", "surface:tall")], AT5(14))
+        check("NB63r17 B2: an open unscoped mart is listable (%s)" % tag, sl._listable(conn, M, "internal"))
+        sl.admit_rows(conn, "r17-mp", [(M, "mart_scope_kind", skind), (M, "mart_subject", "SECRET_MART_" + tag)], AT5(15), policy=pend)
+        out = _r9_text([sl.object_page(conn, M, "internal"), sl.trace(conn, M, sl.P + "mart_subject", audience="internal")])
+        leaked = [x for x in ("SECRET_MART_" + tag, "zq_secret_vault2") if x in out]
+        check("NB63r17 B2: a pending mart_scope_kind %s on an unscoped mart shows nothing of it at internal (%s)" % (skind, leaked), not leaked)
+        sl.admit_rows(conn, "r17-ma", [(M, "mart_scope_kind", skind)], AT5(16))
+        check("NB63r17 B2: ... and approved, the unscoped mart isn't listable at internal", not sl._listable(conn, M, "internal"))
 
 
 def t96_morning_terrain_restricted_data_shapes_no_answer():

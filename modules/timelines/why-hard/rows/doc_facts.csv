@@ -1,0 +1,22 @@
+id,kind,value,source,source_op,source_spec,why
+will_why_hard_date,date,2026-12-25,modules/terrain/rows/seals.csv,csv_prefix,tree=why-hard;col=sealed_at;len=10,Will's why-hard prompt and initial seal date (2026-12-25T07:24:53Z)
+pr_tries_eras,pr,853,docs/22-the-story-so-far.md,contains_fmt,PR {value},PR 853 introduced the eras in modules/timelines/rows/tries.csv
+pr_metal_ladder,pr,514,modules/timelines/rows/tries.csv,contains_fmt,PR {value},PR 514 introduced the metal ladder
+pr_bottom_up_derpish,pr,518,modules/pruned/rows/prunings.csv,contains_fmt,PR {value},PR 518 introduced bottom-up Derpish
+pr_pruned_fork_hunt,pr,510,modules/pruned/PRUNED.md,contains_fmt,PR {value},PR 510 introduced the pruned-fork hunt
+pr_host_reasons_walk,pr,755,docs/22-the-story-so-far.md,contains_fmt,"PR 408, {value}",PR 755 introduced the architecture walk's host reasons (documented in docs/22-the-story-so-far.md)
+pr_twin_rule,pr,1157,modules/timelines/why-hard/rows/ours.csv,contains_fmt,PR {value},"PR 1157 introduced U6 'data first, code last, never code alone'"
+original_walk_paths,count,9,modules/timelines/why-hard/rows/paths.csv,csv_count_ne,col=root;val=curation,Original why-hard walk paths P1-P9 (total 12 minus 3 curation-lens paths P10-P12)
+p4_machines,count,4,modules/timelines/why-hard/tries/lut/results.csv|modules/timelines/why-hard/tries/lut/hw.csv,csv_measure_count,"interpreter s|lookup s|C table keys checked|Verilog rules = Verilog table, all 4,096 keys","Path P4 runs on 4 machines verified in results.csv and hw.csv: interpreter, numpy lookup, C and Verilog"
+p4_levels,count,2,modules/timelines/why-hard/rows/paths.csv,csv_split_count,id=P4;col=evidence;sep=semi,Path P4 runs in 2 evidence levels in rows/paths.csv (tries/lut/results.csv and tries/lut/hw.csv)
+kernel_v037,version,v0.3.7,modules/derpish/findings/kernel/test_dkernel.py,contains_fmt,{value},Kernel v0.3.7 widened disagree to two versions of one key or an overlapping period
+kernel_v038,version,v0.3.8,modules/claims/rows/checks.csv,csv_contains,check=K29;col=evidence;fmt={value},Kernel v0.3.8 split the reversed-period hold between link parts (row 2) and data rows (row 9)
+blank_implied_rules,rule,fits|listed,modules/timelines/why-hard/tries/lut/implied.csv,csv_join,if=empty;col=then,implied.csv encodes both blank guarantees: empty implies fits and empty implies listed
+will_curation_timestamps,snapshot,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,modules/terrain/rows/seals.csv|modules/timelines/why-hard/rows/documents.csv,snapshot_date_and_token,tree=curation-won;col=sealed_at;token=21:02Z,Dated snapshot (2026-12-25) of Will's curation-first project-chat timestamps from PRs 1205/1210; 2026-12-25 matches the curation-won seal in seals.csv and 21:02Z is recorded in rows/documents.csv
+curation_only_steps,count,7,modules/timelines/why-hard/rows/curation_steps.csv|modules/timelines/why-hard/rows/steps.csv,csv_count_diff,,Seven curation-only steps c.18-c.24 beyond the 17 shared eras (24 - 17 = 7)
+met_standards_list,rule,R2|R8|R10|R11|Q1|D2|D5,modules/timelines/why-hard/rows/responsible.csv,csv_join,ours_today=yes;col=id,Exact ordered list of standards with ours_today=yes in rows/responsible.csv
+moved_with_stop_standards,rule,R9|R13|Q2|Q3|Q4,modules/timelines/why-hard/rows/responsible.csv,csv_join_any,ours_today=partly;in_col=evidence;lower=1;needles=merged;col=id,Exact ordered list of merged-evidence partly standards with stops in rows/responsible.csv
+per_value_language_standards,rule,R1|R2|R3,modules/timelines/why-hard/rows/responsible.csv,csv_join_any,layer=language;in_col=has;needles=inside the value|lineage per value|Held travels;col=id,Language standards for provenance and held state inside every value (R1-R3) derived from rows/responsible.csv
+standards_snapshot_date,date,2026-12-28,modules/claims/rows/checks.csv,csv_max,claim=WH16;verdict=stands;col=date,Date of the current standards count snapshot in README.md (7 of 45 met after D2)
+blind_takes_bus_ref,reference,cloud.000458,modules/terrain/rows/walks.csv,contains_fmt,{value},Bus message cloud.000458 asking for Codex and Antigravity blind takes
+pruned_wh_rows,count,5,modules/pruned/rows/prunings.csv,csv_count_prefix,col=id;prefix=WH,Five why-hard pruned-fork rows WH1-WH5 in modules/pruned/rows/prunings.csv

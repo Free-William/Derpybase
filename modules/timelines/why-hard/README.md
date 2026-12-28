@@ -19,10 +19,11 @@ Derpish (PRs 514, 518), the pruned-fork hunt (PR 510), the architecture walk's h
 2. **Walk each branch.** For every era: what code was forced, the "why" question, what changes on the language side
    and on the hardware side, what our timeline actually did, and where DERPYBase is today:
    [`rows/steps.csv`](rows/steps.csv).
-3. **Join to measurements.** Each of the walk's 14 host reasons (why code is still code in our repo) belongs to one
+3. **Join to measurements.** Each of the walk's 15 host reasons (why code is still code in our repo) belongs to one
    root in [`rows/roots.csv`](rows/roots.csv), and `whyhard.py build` weighs each root by the 21,073 host lines the
    architecture walk measured: [`views/roots.csv`](views/roots.csv).
-4. **Name paths, try one.** [`rows/paths.csv`](rows/paths.csv): nine paths, each with a first try and a verdict. A
+4. **Name paths, try one.** [`rows/paths.csv`](rows/paths.csv): twelve paths (9 from the original walk plus 3 from the
+   curation lens), each with a first try and a verdict. A
    path is **late** when it only showed by joining two or more steps (no single era's forecast saw it).
 5. **Blind takes.** Codex (BEAST, DERPY) and Antigravity (DERPY) do the same walk blind, sealed before reading ours;
    their rows go in beside ours, credited (P39).
@@ -99,7 +100,8 @@ a curation-first perspective curates documents, and code is one kind among them:
 and claims, decisions made in chat or review, memory notes, data files, spreadsheets and dashboards, tickets and PRs,
 and the team folder. [`rows/documents.csv`](rows/documents.csv) lists each kind with what curation-first keeps for it and
 which standards cover it, and six document standards (D1-D6) join the list. Today the twin check covers 124 process
-docs out of 1,404 tracked markdown files, and nothing outside the repo is registered or rechecked.
+docs out of 1,404 tracked markdown files (recorded in `rows/documents.csv` on 2026-12-25), and nothing outside the repo
+is registered or rechecked.
 
 It's a second terrain tree (its id stays `curation-won`; the same 17 eras plus 7 where curation won or lost without code: version
 control, catalogs, temporal databases, Wikipedia, git, provenance standards, git for data), sealed before the walk.
@@ -133,21 +135,21 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
   Wikipedia), a provenance export (P11), and provenance inside every value (P12).
 - **The speed side isn't outside it.** Will's point: in a world that always did the work, it compounds, so tags,
   lineage and history would be cheap in silicon. The hardware rows (R14-R16) are where that shows.
-- **Staleness is the gap nobody forecast.** Neither our facts nor our memory know when to be rechecked (R11, Q4).
-  Keeping things true over time needs re-checking, not only recording.
+- **Staleness is the gap nobody forecast.** Facts now check review deadlines (R11, met), while memory recheck (Q4)
+  is partly done with outside-repo stops. Keeping things true over time needs re-checking, not only recording.
 
-**The always-responsible gaps:** 30 rows. 6 are met, 20 are partly done and 4 not started, across the language (11), kernel (2),
+**The always-responsible gaps:** 30 rows. 7 are met, 19 are partly done and 4 not started, across the language (11), kernel (2),
 hardware (3), architecture (4), processes (4) and documents (6). The biggest language difference is provenance and held state
-*inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
-facts (R8) and staleness (R11) are the cheapest new ones.
+*inside every value* (R1-R3): lineage per value (R2) is met, while origin per value (R1) and held everywhere (R3)
+remain partly done. Programs under the same gate as facts (R8) and fact staleness (R11) are met.
 
 **The goal (Will, 12:15Z): bring our whole architecture up to curation-first standards, as a team task.** Each standard
 curates a building block, so code that needs it (old or new) finds it there. The gaps are a
 measurable to-do list, like the twin check: each row in `responsible.csv` says how we'll know it's met (`measure`),
 who takes the first step (`owner`), and the evidence once it's done; W11 refuses "met" without evidence.
 `whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 30 standards plus the 15 host-code gaps,
-and prints how many are met (6 of 45 on 2026-12-27: lineage per value R2, programs at a gate R8, fact guarantees R10, review
-deadlines R11, step receipts Q1 and code-comment claims D5; R9, R13, Q2, Q3 and Q4 moved forward but each has a stop).
+and prints how many are met (7 of 45 on 2026-12-28: lineage per value R2, programs at a gate R8, fact guarantees R10, review
+deadlines R11, step receipts Q1, prose-fact claims D2 and code-comment claims D5; R9, R13, Q2, Q3 and Q4 moved forward but each has a stop).
 
 Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go beside ours when they land.
 

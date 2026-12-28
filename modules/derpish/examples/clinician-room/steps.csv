@@ -1,0 +1,17 @@
+program,scope,step,name,word,args
+staff offer,calendar/booking,1,person,field,"worker|""name"""
+staff offer,calendar/booking,2,availability,field,"worker|""diary"""
+staff offer,calendar/booking,3,allowed,field,"worker|""rooms"""
+staff offer,calendar/booking,4,visit,book one room,guest|availability|allowed|length
+staff offer,calendar/booking,5,minute,field,"visit|""start"""
+staff offer,calendar/booking,6,record,new row,"""start""|minute"
+staff offer,calendar/booking,7,named,with,"record|""worker""|person"
+staff offer,calendar/booking,8,answer,with,"named|""visit""|visit"
+staff booking,calendar/booking,1,sorted staff,in order of,workers|room name
+staff booking,calendar/booking,2,options,each,sorted staff|staff offer
+staff booking,calendar/booking,3,possible,keep,options|has offer
+staff booking,calendar/booking,4,ranked,in order of,possible|free start
+staff booking,calendar/booking,5,total,count,ranked
+staff booking,calendar/booking,6,empty,is,total|0
+staff booking,calendar/booking,7,best,first of,ranked
+staff booking,calendar/booking,8,answer,held when,"empty|best|""no eligible staff and room free for full visit"""

@@ -1,0 +1,3 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+staff offer,calendar/booking,worker,answer,staff offer of {1},Search only rooms this worker can use,B35,proposed,inferred,
+staff booking,calendar/booking,guest|workers|length,answer,staff booking for {1} with {2} for {3},Choose by start then worker then room,B35,proposed,inferred,

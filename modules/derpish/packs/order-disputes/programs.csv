@@ -9,3 +9,10 @@ known units,business/order disputes,rows,answer,known units for {1},Known units.
 one invoice,business/order disputes,rows,answer,one invoice for {1},One invoice.,B35 order-disputes,approved,reconstructed,merged to master
 invoice batch,business/order disputes,rows,answer,invoice batch for {1},Hold the total if the newest units disagree. Use whole number keys and amounts.,B35 order-disputes,approved,reconstructed,merged to master
 known revision,business/order disputes,rows,answer,known revision for {1},Check for a whole revision number.,B35,approved,reconstructed,merged to master
+parcel key,business/order disputes,it,answer,the parcel key for {1},Only unpadded text identifies a parcel. Unknown identities stay under held keys.,B35 synthetic,proposed,reconstructed,
+scan minute,business/order disputes,it,answer,the scan minute for {1},scan minute,B35 synthetic,proposed,reconstructed,
+scan state,business/order disputes,it,answer,the scan state for {1},scan state,B35 synthetic,proposed,reconstructed,
+latest scan,business/order disputes,it,answer,the latest scan for {1},Match the peak minute of this parcel.,B35 synthetic,proposed,reconstructed,
+scan conflict,business/order disputes,it,answer,the scan conflict for {1},scan conflict,B35 synthetic,proposed,reconstructed,
+parcel outcome,business/order disputes,it,answer,the parcel outcome for {1},Check every minute and state before selecting the newest scans for one parcel.,B35 synthetic,proposed,reconstructed,
+parcel results,business/order disputes,it,answer,the parcel results for {1},Hold each malformed parcel separately. Equal held keys share a reason and never give a delivery.,B35 synthetic,proposed,reconstructed,

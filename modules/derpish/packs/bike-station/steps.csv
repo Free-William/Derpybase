@@ -1,0 +1,157 @@
+program,scope,step,name,word,args
+fewest refused returns,business/bike station,1,capacity,whole number field,"line|""capacity"""
+fewest refused returns,business/bike station,2,opening,whole number field,"line|""opening"""
+fewest refused returns,business/bike station,3,rain1,whole number field,"line|""rain1"""
+fewest refused returns,business/bike station,4,demand1,whole number field,"line|""demand1"""
+fewest refused returns,business/bike station,5,rain2,whole number field,"line|""rain2"""
+fewest refused returns,business/bike station,6,demand2,whole number field,"line|""demand2"""
+fewest refused returns,business/bike station,7,rain3,whole number field,"line|""rain3"""
+fewest refused returns,business/bike station,8,demand3,whole number field,"line|""demand3"""
+fewest refused returns,business/bike station,9,opening over,more than,opening|capacity
+fewest refused returns,business/bike station,10,no docks,less than,capacity|1
+fewest refused returns,business/bike station,11,bad capacity,any of,opening over|no docks
+fewest refused returns,business/bike station,12,negative opening,less than,opening|0
+fewest refused returns,business/bike station,13,bad opening,any of,bad capacity|negative opening
+fewest refused returns,business/bike station,14,negative rain1,less than,rain1|0
+fewest refused returns,business/bike station,15,bad rain1,any of,bad opening|negative rain1
+fewest refused returns,business/bike station,16,negative demand1,less than,demand1|0
+fewest refused returns,business/bike station,17,bad demand1,any of,bad rain1|negative demand1
+fewest refused returns,business/bike station,18,negative rain2,less than,rain2|0
+fewest refused returns,business/bike station,19,bad rain2,any of,bad demand1|negative rain2
+fewest refused returns,business/bike station,20,negative demand2,less than,demand2|0
+fewest refused returns,business/bike station,21,bad demand2,any of,bad rain2|negative demand2
+fewest refused returns,business/bike station,22,negative rain3,less than,rain3|0
+fewest refused returns,business/bike station,23,bad rain3,any of,bad demand2|negative rain3
+fewest refused returns,business/bike station,24,negative demand3,less than,demand3|0
+fewest refused returns,business/bike station,25,bad demand3,any of,bad rain3|negative demand3
+fewest refused returns,business/bike station,26,pairs1,smaller of,rain1|demand1
+fewest refused returns,business/bike station,27,net rain1,minus,rain1|pairs1
+fewest refused returns,business/bike station,28,net demand1,minus,demand1|pairs1
+fewest refused returns,business/bike station,29,pairs2,smaller of,rain2|demand2
+fewest refused returns,business/bike station,30,net rain2,minus,rain2|pairs2
+fewest refused returns,business/bike station,31,net demand2,minus,demand2|pairs2
+fewest refused returns,business/bike station,32,pairs3,smaller of,rain3|demand3
+fewest refused returns,business/bike station,33,net rain3,minus,rain3|pairs3
+fewest refused returns,business/bike station,34,net demand3,minus,demand3|pairs3
+fewest refused returns,business/bike station,35,storage1,minus,capacity|opening
+fewest refused returns,business/bike station,36,carry1,smaller of,storage1|net rain1
+fewest refused returns,business/bike station,37,full1,plus,opening|carry1
+fewest refused returns,business/bike station,38,used1,smaller of,full1|net demand1
+fewest refused returns,business/bike station,39,overflow1,minus,net rain1|carry1
+fewest refused returns,business/bike station,40,left1,minus,full1|used1
+fewest refused returns,business/bike station,41,storage2,minus,capacity|left1
+fewest refused returns,business/bike station,42,carry2,smaller of,storage2|net rain2
+fewest refused returns,business/bike station,43,full2,plus,left1|carry2
+fewest refused returns,business/bike station,44,used2,smaller of,full2|net demand2
+fewest refused returns,business/bike station,45,overflow2,minus,net rain2|carry2
+fewest refused returns,business/bike station,46,left2,minus,full2|used2
+fewest refused returns,business/bike station,47,storage3,minus,capacity|left2
+fewest refused returns,business/bike station,48,carry3,smaller of,storage3|net rain3
+fewest refused returns,business/bike station,49,overflow3,minus,net rain3|carry3
+fewest refused returns,business/bike station,50,first days,plus,overflow1|overflow2
+fewest refused returns,business/bike station,51,value,plus,first days|overflow3
+fewest refused returns,business/bike station,52,answer,held when,"bad demand3|value|""invalid station inputs"""
+fewest missed hires,business/bike station,1,capacity,whole number field,"line|""capacity"""
+fewest missed hires,business/bike station,2,opening,whole number field,"line|""opening"""
+fewest missed hires,business/bike station,3,rain1,whole number field,"line|""rain1"""
+fewest missed hires,business/bike station,4,demand1,whole number field,"line|""demand1"""
+fewest missed hires,business/bike station,5,rain2,whole number field,"line|""rain2"""
+fewest missed hires,business/bike station,6,demand2,whole number field,"line|""demand2"""
+fewest missed hires,business/bike station,7,rain3,whole number field,"line|""rain3"""
+fewest missed hires,business/bike station,8,demand3,whole number field,"line|""demand3"""
+fewest missed hires,business/bike station,9,opening over,more than,opening|capacity
+fewest missed hires,business/bike station,10,no docks,less than,capacity|1
+fewest missed hires,business/bike station,11,bad capacity,any of,opening over|no docks
+fewest missed hires,business/bike station,12,negative opening,less than,opening|0
+fewest missed hires,business/bike station,13,bad opening,any of,bad capacity|negative opening
+fewest missed hires,business/bike station,14,negative rain1,less than,rain1|0
+fewest missed hires,business/bike station,15,bad rain1,any of,bad opening|negative rain1
+fewest missed hires,business/bike station,16,negative demand1,less than,demand1|0
+fewest missed hires,business/bike station,17,bad demand1,any of,bad rain1|negative demand1
+fewest missed hires,business/bike station,18,negative rain2,less than,rain2|0
+fewest missed hires,business/bike station,19,bad rain2,any of,bad demand1|negative rain2
+fewest missed hires,business/bike station,20,negative demand2,less than,demand2|0
+fewest missed hires,business/bike station,21,bad demand2,any of,bad rain2|negative demand2
+fewest missed hires,business/bike station,22,negative rain3,less than,rain3|0
+fewest missed hires,business/bike station,23,bad rain3,any of,bad demand2|negative rain3
+fewest missed hires,business/bike station,24,negative demand3,less than,demand3|0
+fewest missed hires,business/bike station,25,bad demand3,any of,bad rain3|negative demand3
+fewest missed hires,business/bike station,26,pairs1,smaller of,rain1|demand1
+fewest missed hires,business/bike station,27,net rain1,minus,rain1|pairs1
+fewest missed hires,business/bike station,28,net demand1,minus,demand1|pairs1
+fewest missed hires,business/bike station,29,pairs2,smaller of,rain2|demand2
+fewest missed hires,business/bike station,30,net rain2,minus,rain2|pairs2
+fewest missed hires,business/bike station,31,net demand2,minus,demand2|pairs2
+fewest missed hires,business/bike station,32,pairs3,smaller of,rain3|demand3
+fewest missed hires,business/bike station,33,net rain3,minus,rain3|pairs3
+fewest missed hires,business/bike station,34,net demand3,minus,demand3|pairs3
+fewest missed hires,business/bike station,35,storage1,minus,capacity|opening
+fewest missed hires,business/bike station,36,carry1,smaller of,storage1|net rain1
+fewest missed hires,business/bike station,37,full1,plus,opening|carry1
+fewest missed hires,business/bike station,38,used1,smaller of,full1|net demand1
+fewest missed hires,business/bike station,39,short1,minus,net demand1|used1
+fewest missed hires,business/bike station,40,left1,minus,full1|used1
+fewest missed hires,business/bike station,41,storage2,minus,capacity|left1
+fewest missed hires,business/bike station,42,carry2,smaller of,storage2|net rain2
+fewest missed hires,business/bike station,43,full2,plus,left1|carry2
+fewest missed hires,business/bike station,44,used2,smaller of,full2|net demand2
+fewest missed hires,business/bike station,45,short2,minus,net demand2|used2
+fewest missed hires,business/bike station,46,left2,minus,full2|used2
+fewest missed hires,business/bike station,47,storage3,minus,capacity|left2
+fewest missed hires,business/bike station,48,carry3,smaller of,storage3|net rain3
+fewest missed hires,business/bike station,49,full3,plus,left2|carry3
+fewest missed hires,business/bike station,50,used3,smaller of,full3|net demand3
+fewest missed hires,business/bike station,51,short3,minus,net demand3|used3
+fewest missed hires,business/bike station,52,first days,plus,short1|short2
+fewest missed hires,business/bike station,53,value,plus,first days|short3
+fewest missed hires,business/bike station,54,answer,held when,"bad demand3|value|""invalid station inputs"""
+bikes left after pairing,business/bike station,1,capacity,whole number field,"line|""capacity"""
+bikes left after pairing,business/bike station,2,opening,whole number field,"line|""opening"""
+bikes left after pairing,business/bike station,3,rain1,whole number field,"line|""rain1"""
+bikes left after pairing,business/bike station,4,demand1,whole number field,"line|""demand1"""
+bikes left after pairing,business/bike station,5,rain2,whole number field,"line|""rain2"""
+bikes left after pairing,business/bike station,6,demand2,whole number field,"line|""demand2"""
+bikes left after pairing,business/bike station,7,rain3,whole number field,"line|""rain3"""
+bikes left after pairing,business/bike station,8,demand3,whole number field,"line|""demand3"""
+bikes left after pairing,business/bike station,9,opening over,more than,opening|capacity
+bikes left after pairing,business/bike station,10,no docks,less than,capacity|1
+bikes left after pairing,business/bike station,11,bad capacity,any of,opening over|no docks
+bikes left after pairing,business/bike station,12,negative opening,less than,opening|0
+bikes left after pairing,business/bike station,13,bad opening,any of,bad capacity|negative opening
+bikes left after pairing,business/bike station,14,negative rain1,less than,rain1|0
+bikes left after pairing,business/bike station,15,bad rain1,any of,bad opening|negative rain1
+bikes left after pairing,business/bike station,16,negative demand1,less than,demand1|0
+bikes left after pairing,business/bike station,17,bad demand1,any of,bad rain1|negative demand1
+bikes left after pairing,business/bike station,18,negative rain2,less than,rain2|0
+bikes left after pairing,business/bike station,19,bad rain2,any of,bad demand1|negative rain2
+bikes left after pairing,business/bike station,20,negative demand2,less than,demand2|0
+bikes left after pairing,business/bike station,21,bad demand2,any of,bad rain2|negative demand2
+bikes left after pairing,business/bike station,22,negative rain3,less than,rain3|0
+bikes left after pairing,business/bike station,23,bad rain3,any of,bad demand2|negative rain3
+bikes left after pairing,business/bike station,24,negative demand3,less than,demand3|0
+bikes left after pairing,business/bike station,25,bad demand3,any of,bad rain3|negative demand3
+bikes left after pairing,business/bike station,26,pairs1,smaller of,rain1|demand1
+bikes left after pairing,business/bike station,27,net rain1,minus,rain1|pairs1
+bikes left after pairing,business/bike station,28,net demand1,minus,demand1|pairs1
+bikes left after pairing,business/bike station,29,pairs2,smaller of,rain2|demand2
+bikes left after pairing,business/bike station,30,net rain2,minus,rain2|pairs2
+bikes left after pairing,business/bike station,31,net demand2,minus,demand2|pairs2
+bikes left after pairing,business/bike station,32,pairs3,smaller of,rain3|demand3
+bikes left after pairing,business/bike station,33,net rain3,minus,rain3|pairs3
+bikes left after pairing,business/bike station,34,net demand3,minus,demand3|pairs3
+bikes left after pairing,business/bike station,35,storage1,minus,capacity|opening
+bikes left after pairing,business/bike station,36,carry1,smaller of,storage1|net rain1
+bikes left after pairing,business/bike station,37,full1,plus,opening|carry1
+bikes left after pairing,business/bike station,38,used1,smaller of,full1|net demand1
+bikes left after pairing,business/bike station,39,left1,minus,full1|used1
+bikes left after pairing,business/bike station,40,storage2,minus,capacity|left1
+bikes left after pairing,business/bike station,41,carry2,smaller of,storage2|net rain2
+bikes left after pairing,business/bike station,42,full2,plus,left1|carry2
+bikes left after pairing,business/bike station,43,used2,smaller of,full2|net demand2
+bikes left after pairing,business/bike station,44,left2,minus,full2|used2
+bikes left after pairing,business/bike station,45,storage3,minus,capacity|left2
+bikes left after pairing,business/bike station,46,carry3,smaller of,storage3|net rain3
+bikes left after pairing,business/bike station,47,full3,plus,left2|carry3
+bikes left after pairing,business/bike station,48,used3,smaller of,full3|net demand3
+bikes left after pairing,business/bike station,49,value,minus,full3|used3
+bikes left after pairing,business/bike station,50,answer,held when,"bad demand3|value|""invalid station inputs"""

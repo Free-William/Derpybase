@@ -136,10 +136,11 @@ class PairSlotSQLTests(unittest.TestCase):
             for i in range(1, 33)
         ]
         q = cp.to_sql(t, *k, "rows")
-        self.assertEqual(len(q), 27678)
+        # With numeric input and hold reason guards, 8/16/32 steps produce 9400/19004/38348 characters.
+        self.assertEqual(len(q), 38348)
         self.assertEqual(
             hashlib.sha256(q.encode("utf-8")).hexdigest(),
-            "6d2bcaf6ae39ae70b7b543c66330eb24c7dc0e5388b32f7721ea324a4e4cbcf4",
+            "66ee4cb7501a4b56c63a4bd3193787c9746dcb2f4a3638f4fe5359e1db4ced48",
         )
 
     def test_pair_fits_and_pair_slot_grid_and_symmetry(self):

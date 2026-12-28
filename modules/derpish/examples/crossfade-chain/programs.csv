@@ -1,0 +1,6 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+mix seconds,music/groovy,track,answer,mix seconds of {1},Require positive whole seconds,B35 crossfade chain,proposed,inferred,
+mix fade,music/groovy,track,answer,mix fade of {1},Require nonnegative whole seconds,B35 crossfade chain,proposed,inferred,
+net play,music/groovy,track,answer,net play of {1},Reserve the outgoing fade,B35 crossfade chain,proposed,inferred,
+deck fits,music/groovy,edge,answer,deck fits of {1},Check the incoming fade against remaining time,B35 crossfade chain,proposed,inferred,
+deck runtime,music/groovy,tracks,answer,deck runtime of {1},Return seconds only for a playable two-deck chain,B35 crossfade chain,proposed,inferred,

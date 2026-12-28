@@ -3,7 +3,7 @@
 #   sh /work/.derpy/publish.sh --from codex NAME [--title "PR title"] [--base master] [--body-file notes.md]
 # It only writes a request into the workspace (publish-outbox/NAME/: request.csv, changes.bundle, changes.patch,
 # body.md). The five-minute check, outside any sandbox, pushes it to this agent's own branch (push-rules.csv)
-# and opens a draft pull request, never to master. No rule or no GitHub sign-in: the patch goes to
+# and updates its open PR or opens a draft pull request, never to master. No rule or no GitHub sign-in: the patch goes to
 # Process/handoffs with a "needs a pusher" line on the bus.
 set -e
 # a clone made by another user (a sandbox) is "dubious ownership" to git: trust this one, for this run only
@@ -77,4 +77,4 @@ q() { printf '"%s"' "$(printf '%s' "$1" | sed 's/"/""/g')"; }
   echo "title,$(q "$title")"; echo "made_at,$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } > "$tmp/request.csv"
 rm -rf "${outbox:?}/$name"; mv "$tmp" "$outbox/$name"
-echo "queued $name: the five-minute check pushes it and opens a draft pull request, then says so on the link"
+echo "queued $name: the five-minute check pushes it and updates its open PR or opens a draft pull request, then says so on the link"

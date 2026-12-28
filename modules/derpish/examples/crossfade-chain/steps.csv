@@ -1,0 +1,32 @@
+program,scope,step,name,word,args
+mix seconds,music/groovy,1,value,whole number field,"track|""seconds"""
+mix seconds,music/groovy,2,bad,less than,value|1
+mix seconds,music/groovy,3,answer,held when,"bad|value|""invalid seconds"""
+mix fade,music/groovy,1,value,whole number field,"track|""fade"""
+mix fade,music/groovy,2,bad,less than,value|0
+mix fade,music/groovy,3,answer,held when,"bad|value|""invalid fade"""
+net play,music/groovy,1,length,mix seconds,track
+net play,music/groovy,2,overlap,mix fade,track
+net play,music/groovy,3,bad,more than,overlap|length
+net play,music/groovy,4,net,minus,length|overlap
+net play,music/groovy,5,answer,held when,"bad|net|""fade longer than track"""
+deck fits,music/groovy,1,left,field,"edge|""that"""
+deck fits,music/groovy,2,right,field,"edge|""this"""
+deck fits,music/groovy,3,prev,field,"left|""item"""
+deck fits,music/groovy,4,curr,field,"right|""item"""
+deck fits,music/groovy,5,incoming,mix fade,prev
+deck fits,music/groovy,6,room,net play,curr
+deck fits,music/groovy,7,answer,at least,room|incoming
+deck runtime,music/groovy,1,nets,each,tracks|net play
+deck runtime,music/groovy,2,total,add up,nets
+deck runtime,music/groovy,3,end,last of,tracks
+deck runtime,music/groovy,4,terminal,mix fade,end
+deck runtime,music/groovy,5,openend,more than,terminal|0
+deck runtime,music/groovy,6,tail,from place,tracks|2
+deck runtime,music/groovy,7,later,numbered from,tail|1
+deck runtime,music/groovy,8,earlier,numbered from,tracks|1
+deck runtime,music/groovy,9,edges,match by,"later|earlier|""n"""
+deck runtime,music/groovy,10,fits,every where,edges|deck fits
+deck runtime,music/groovy,11,bad,not,fits
+deck runtime,music/groovy,12,checked,held when,"bad|total|""overlap conflict"""
+deck runtime,music/groovy,13,answer,held when,"openend|checked|""fade after last track"""

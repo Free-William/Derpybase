@@ -1,0 +1,3 @@
+unit,wh_per_unit,stored_ticks_per_wh,generation_ticks_per_wh,load_ticks_per_wh
+Wh,1,20,16,25
+kWh,1000,20,16,25

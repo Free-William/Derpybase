@@ -48,6 +48,73 @@ Each row gives a command run from the repository root at 3aad92f6 and the output
 
 Open-source comparison figures (Plane, Twenty, ERPNext, DataHub, Superset, Metabase, Cube, Meltano) were counted with the same `count.py` on the pinned commits listed in `results.csv`.
 
+## How the team works together
+
+One person and several model families: Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity, and small local models on two computers. The person, Will, writes no code. The work is split by kind below, each with the record it comes from.
+
+### The human's part
+
+| Kind of contribution | What it looks like | Record |
+|---|---|---|
+| Standing rules | 42 of the 60 numbered process changes name him as their source | [`changes.csv`](../modules/process-log/rows/changes.csv), column `source` |
+| Everything as data | rules, behaviour and configuration kept as rows; code only where rows can't do it, and never as the only copy | process log rows 8 and 60 |
+| Break it on purpose | every suite must fail on planted bugs before it counts; hostile readers are told bugs exist and sent to find them | [Fast, and tight](#fast-and-tight); process log row 29 |
+| Picks on recorded decisions | 10 picks by a person; 6 of them came after an agent had already chosen, and 4 of those 6 differed from the agent's choice | [`modules/forks/views/report.md`](../modules/forks/views/report.md) |
+| The go on anything that can't be undone | merges wait on his go; for irreversible steps only his signed pick counts | [`EVIDENCE.md`](../EVIDENCE.md) limits; fork `forks-pick-trust` in the report above |
+| Where to aim | first targets are fields he has worked in by hand | the header table |
+| Keeping himself out of the way | anything another agent or tool can do goes there; what reaches him is judgment | process log rows 3 and 26 |
+
+### How the models are directed
+
+| Mechanism | What it does | Count on record |
+|---|---|---|
+| Decision forks | each decision keeps the options weighed, how far each was tried, and the ones saved for later | 132 decisions, 447 options, 268 of them explored, 3.39 per decision ([report](../modules/forks/views/report.md)) |
+| Cross-family review that feeds, never gates (P34) | other families review and fix; their findings land as fixes, not waits | 208 of 607 merged pull requests came from Codex and Antigravity branches ([`EVIDENCE.md`](../EVIDENCE.md)) |
+| Challenge rounds (P35) | another family tries to beat a merged piece on its own branch, with a sealed expectation first | 85 targets so far, 83 of them Claude's work |
+| Hostile readers with a second family (P37) | a reader is told there are bugs; every claim is reproduced by a different family before any fix | 26 claims (14 Claude, 8 Gemini, 4 OpenAI), every assessed claim reproduced ([`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/)) |
+| A numbered process log | every agent catches up from the last number it read | 60 changes ([`changes.csv`](../modules/process-log/rows/changes.csv)) |
+| Settle repeated AI work (P65) | the third time an AI does the same shape of task, it becomes rows where it can | 18 wins ([`modules/determinism/rows/wins.csv`](../modules/determinism/rows/wins.csv)) |
+| Spine plus consult (P52) | agents carry a short spine and pull the rules their task needs | matched carrying every rule on quality, reading about a third of the text ([findings](../modules/process-log/findings/2026-12-18-consult-ab.md)) |
+
+### What has worked
+
+| Practice | Evidence |
+|---|---|
+| Re-running the break suites on `master` for this record | found real misses four times: two switchboard breaks (PR 308), a spring step in the engine room (PR 894), a dlt regression (from PR 992, fixed in PR 1057), and two tool suites that broke when modules began reading rows (PR 1228) |
+| Opening the files in the real tools | Tableau Desktop refused files that passed every schema check, and both plugin manifests; each fix is listed under [The mistakes we kept](#the-mistakes-we-kept) |
+| A second family reproducing hostile claims | all 26 claims from 13 December were checked by another family before any fix |
+| Blends over plain prompts where the rules are the product | blind round 2: blends held 3.25 of 6 domain rules and 3.9 of 4 guarantees, against 1.1 and 0.5 for plain prompts |
+| Turning repeated AI work into rows | sixteen recurring jobs became rows and checks (W01 to W18) |
+
+### What has not worked, or not yet
+
+| Gap | Evidence |
+|---|---|
+| Checks that judged one piece at a time missed the whole screen | 1,502 Studio checks passed while basic usability fell short; the usability floor followed (PR 96) |
+| A runner can report success while its own suite is broken | two BI mutation runners reported every mutation caught while their suites failed (PRs 112, 114) |
+| Cross-family challenges lean one way | 83 of 85 challenge targets were Claude's work |
+| Small models maintaining row-based builds | Haiku, maintaining GRC, landed 12 tickets on the plain app but 6 to 9 on the builds that used DERPYBase |
+| The code-size gap did not repeat blind | round 2's plain builders stopped early and wrote small apps, so the blends were larger |
+| Nearly every reader and checker is an AI | the outside-human cold-start kit (PR 30) has not been run |
+| Hand-kept counts drift | documents disagreed on counts as the work moved; this record now pins each figure to a commit and a command |
+
+### Direction changes
+
+Points where the course changed significantly, between our human and the model families working with and against each other. Each row is a numbered entry in the process log, [`modules/process-log/rows/changes.csv`](../modules/process-log/rows/changes.csv) (column `n`), which also names the source.
+
+| Date | Course before | Course after | What moved it | Reasoning on record | Process log row |
+|---|---|---|---|---|---|
+| 4 Dec | Reach for a stronger model when work falls short | Improve the process first (U3) | our human's direction | today's models do this work well inside a process that makes them explore and check | 4 |
+| 5 Dec | Each Studio module judged on its own, from screenshots; 1,502 checks passed | A usability floor measured against Tableau and Power BI, at 300+ fields, never from a screenshot (U5) | our human looking at the whole screen after launch | at 1280 by 800 a tenth of the chart was visible and there were no right-click menus | 6 |
+| 6 Dec, 25 Dec | Code where convenient | Data first, code last (U6), then never code alone: logic used as code is also kept as rows, checked equal | our human's direction, sharpened after the curation-won walk | logic that exists only as code is opaque to every later fix and analysis | 8, 60 |
+| 10 Dec | Speak from memory | Read live state first, label every claim observed, inferred or unverified, push back on confident wrong claims (P22 to P26) | a Gemini boot card and coordinator habits | a stale-memory claim about sleeping boxes was caught only by reading their status files | 10 to 14 |
+| 12 and 13 Dec | Other families as reviewers who could hold a merge | Other families never gate; their findings land as fixes, and challenge rounds let them try to beat a bar on their own branch (P34, P35) | a blind reader who read "never a gate" as a weaker check | cross-family checking stays, as fixes instead of waits | 24, 25, 28 |
+| 13 Dec | Review findings fixed as reported | Hostile blind readers; every claimed bug reproduced by a different family before any fix; non-reproducing claims kept as the false-alarm rate (P37) | our human, after the first hostile hunt | friendly checks pass what the builders chose to test, and a reader told bugs exist finds some, real or not; reproduction by another family keeps the real ones | 29 |
+| 15 Dec | Public pages written to impress readers, AI readers included | Point readers at something to run or break; no claim wider than the code; never address AI readers directly (P43) | blind intro tests on two model tiers | in 34 blind reads on Opus and Fable the intro made no difference; claims wider than the code cost trust, and readers who ran the code found the parts that were undersold | 34 |
+| 18 Dec | Every agent carries every rule | An always-on spine; the rest consulted by situation, with named checkers run instead of remembered (P52) | our human's idea, tested in two blind A/B rounds (PR 487) | the spine plus a brief matched every rule on quality and read about a third of the text ([findings](../modules/process-log/findings/2026-12-18-consult-ab.md)) | 44 |
+| 21 Dec | Claude threads take the first runs | Codex and Antigravity take the first stab; Claude maps, measures and synthesizes (P61) | weekly usage budget | Claude's weekly budget is the scarcest; the box agents have room and are strong at first runs | 54 |
+| 23 Dec | Recurring AI jobs redone each time | The third time an AI does the same shape of task, it is settled as rows where it can be (P65) | our human, during the determinism study | sixteen recurring jobs became rows and checks (W01 to W18) | 58 |
+
 ## Three tiers of "made of data"
 
 | Tier | What it means | The evidence so far |
@@ -425,23 +492,6 @@ Two days of fixing what outside readers found. The reference kernel went through
 | Six of forty-five standards met: lineage per value, programs wait at a gate, declared fact guarantees, review deadlines, a receipt for every step, and code comments that state a rule backed by rows | PR 1199, 1202, 1183, 1180, 1207, 1331 | each is checked in CI; five more moved forward, each with its stop written down |
 | Every test file runs: over 100 test files that no workflow named now run in one CI job | PR 1226 | the first run found seven red on `master`; each was fixed or is a row naming its cause |
 | Gearwell, audited deep: Antigravity's deep audit of the robot health plan found false flags and missed cases (G1 to G11) | 2 merges | each fixed, with an end-to-end deep-audit test |
-
-## Direction changes
-
-Points where the course changed significantly, between our human and the model families working with and against each other. Each row is a numbered entry in the process log, [`modules/process-log/rows/changes.csv`](../modules/process-log/rows/changes.csv) (column `n`), which also names the source.
-
-| Date | Course before | Course after | What moved it | Reasoning on record | Process log row |
-|---|---|---|---|---|---|
-| 4 Dec | Reach for a stronger model when work falls short | Improve the process first (U3) | our human's direction | today's models do this work well inside a process that makes them explore and check | 4 |
-| 5 Dec | Each Studio module judged on its own, from screenshots; 1,502 checks passed | A usability floor measured against Tableau and Power BI, at 300+ fields, never from a screenshot (U5) | our human looking at the whole screen after launch | at 1280 by 800 a tenth of the chart was visible and there were no right-click menus | 6 |
-| 6 Dec, 25 Dec | Code where convenient | Data first, code last (U6), then never code alone: logic used as code is also kept as rows, checked equal | our human's direction, sharpened after the curation-won walk | logic that exists only as code is opaque to every later fix and analysis | 8, 60 |
-| 10 Dec | Speak from memory | Read live state first, label every claim observed, inferred or unverified, push back on confident wrong claims (P22 to P26) | a Gemini boot card and coordinator habits | a stale-memory claim about sleeping boxes was caught only by reading their status files | 10 to 14 |
-| 12 and 13 Dec | Other families as reviewers who could hold a merge | Other families never gate; their findings land as fixes, and challenge rounds let them try to beat a bar on their own branch (P34, P35) | a blind reader who read "never a gate" as a weaker check | cross-family checking stays, as fixes instead of waits | 24, 25, 28 |
-| 13 Dec | Review findings fixed as reported | Hostile blind readers; every claimed bug reproduced by a different family before any fix; non-reproducing claims kept as the false-alarm rate (P37) | our human, after the first hostile hunt | friendly checks pass what the builders chose to test, and a reader told bugs exist finds some, real or not; reproduction by another family keeps the real ones | 29 |
-| 15 Dec | Public pages written to impress readers, AI readers included | Point readers at something to run or break; no claim wider than the code; never address AI readers directly (P43) | blind intro tests on two model tiers | in 34 blind reads on Opus and Fable the intro made no difference; claims wider than the code cost trust, and readers who ran the code found the parts that were undersold | 34 |
-| 18 Dec | Every agent carries every rule | An always-on spine; the rest consulted by situation, with named checkers run instead of remembered (P52) | our human's idea, tested in two blind A/B rounds (PR 487) | the spine plus a brief matched every rule on quality and read about a third of the text ([findings](../modules/process-log/findings/2026-12-18-consult-ab.md)) | 44 |
-| 21 Dec | Claude threads take the first runs | Codex and Antigravity take the first stab; Claude maps, measures and synthesizes (P61) | weekly usage budget | Claude's weekly budget is the scarcest; the box agents have room and are strong at first runs | 54 |
-| 23 Dec | Recurring AI jobs redone each time | The third time an AI does the same shape of task, it is settled as rows where it can be (P65) | our human, during the determinism study | sixteen recurring jobs became rows and checks (W01 to W18) | 58 |
 
 ## The mistakes we kept
 

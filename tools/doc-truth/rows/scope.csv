@@ -1,0 +1,19 @@
+glob,why
+README.md,front page
+AGENTS.md,for AI assistants
+GET-DERPY.md,get Derpy
+EVIDENCE.md,"the evidence page (its records in evidence/ stay frozen)"
+llms.txt,for language models
+STATUS.md,status of each part
+DERPYBASE-IN-BRIEF.md,one-page brief
+pages/*.md,the short pages
+docs/*.md,the numbered docs and glossary
+docs/gallery/*.md,the gallery
+spec/**/*.md,the spec
+modules/*/README.md,module front pages
+modules/*/*/README.md,sub-module front pages
+kernel/README.md,the kernel
+semantic-layer/**/README.md,Studio
+installer/*.md,the installer
+starters/*.md,the starters
+team/*.md,the team pages

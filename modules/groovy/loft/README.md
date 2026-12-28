@@ -85,7 +85,7 @@ proposed: it has not been through the gate. The conversion is kept in `team/prop
 | `rules` | one rule the rows are held to: a key, a reference, a range or a list of allowed values |
 | `findings` | one thing this build asked of DERPYBase, what it got, and what the studio does instead |
 
-Three things show the mantra (data first, code last) paying off:
+Three things show the mantra (data first, code last, never code alone) paying off:
 
 - **A new dial is a row.** Add a `controls` row and a `params` row and the knob appears, bound, with its range,
   keyboard, undo and lens. The sampler's 31 dials and every effect's dials are drawn by one function.

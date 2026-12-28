@@ -50,7 +50,7 @@
 
 **The song is data.** Every sound, channel, dial, pattern, note, clip, route and panel is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of the whole session from empty come from the data, the way history does for a claim. The pattern carried it on its own, with Studio's synthesised voices and look.
 
-*[Groovy](../modules/groovy/loft/README.md) started as [a step sequencer](../modules/groovy/README.md) built from one prompt, then eight more, [all written down before any build](../modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. The rules that bring each panel forward are rows in the kit too.*
+*[Groovy](../modules/groovy/loft/README.md) started as [a step sequencer](../modules/groovy/README.md) built from one prompt, then eight more, [all written down before any build](../modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays inside Tableau and Power BI (PR 105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. The rules that bring each panel forward are rows in the kit too.*
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

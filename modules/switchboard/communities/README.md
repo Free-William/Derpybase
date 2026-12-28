@@ -1,6 +1,6 @@
 # Communities: who works in each Self, and how its craft goes
 
-Each of the five communities and the Green has a roster of agents that suit its character and its craft. The roster mixes model makers and keeps local models first. Each Self also keeps a rubric, some house memory and a bar that says how outsiders will judge whether it's good at its job. Everything is rows, checked by `communities.py`, and turned into one switchboard batch that our human can publish.
+Each community in [`rows/roster.csv`](rows/roster.csv) has a roster of agents that suit its character and its craft. The roster mixes model makers and keeps local models first. Each Self also keeps a rubric, some house memory and a bar that says how outsiders will judge whether it's good at its job. Everything is rows, checked by `communities.py`, and turned into one switchboard batch that our human can publish.
 
 **Open the [guild board](board.html)** (generated from the rows): pick a community, then pick a step of its craft to light up whoever does it.
 
@@ -118,7 +118,7 @@ A test checks the palette on both themes for typical, protan, deutan and tritan 
 
 ## A voice for each community, on the strongest computer
 
-Our human (2026-12-08): each of the five communities has a member that speaks for it, running on the best computer
+Our human (2026-12-08): each community has a member that speaks for it, running on the best computer
 the person has, and takes part in the process. One resident of each home is its voice, and its model grows with
 the computer: the biggest rung of `rows/voices.csv` that fits the computer's memory and is installed.
 

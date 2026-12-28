@@ -1,0 +1,212 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Doc truth: keep the stable docs in step with the decisions that replaced older approaches.
+
+Everything this checks is rows in tools/doc-truth/rows:
+  truths.csv    the current truth for each topic, what it replaced, when and who decided it
+  scope.csv     which docs are checked; frozen.csv which records are left exactly as written
+  patterns.csv  wording that states a replaced approach (enforced fails the run; watch only reports)
+  ties.csv      claims tied to the rows that hold the truth, so a doc and its rows can't drift apart
+  register.csv  every stale claim found, by whom, and what became of it
+  pr-links.csv  pull request links that are allowed (by number)
+
+  python tools/doc-truth/truth.py            # check; exit 1 on any enforced hit, broken tie or bad register row
+  python tools/doc-truth/truth.py --watch    # also list the watch hits
+  python tools/doc-truth/truth.py --unlink FILE...   # turn old pull request links into plain "PR N" text
+
+Standard library only.
+"""
+import csv
+import fnmatch
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+ROWS = os.path.join(HERE, "rows")
+
+
+def rows(name, root=ROWS):
+    with open(os.path.join(root, name), newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _glob(pattern):
+    """fnmatch with ** spanning folders and a leading **/ matching the top level too."""
+    rx = re.escape(pattern).replace(r"\*\*/", "(?:.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
+    return re.compile(rx + r"\Z")
+
+
+def tracked(root=ROOT):
+    out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout
+    return out.splitlines()
+
+
+def in_scope(files, scope, frozen):
+    keep = [_glob(r["glob"]) for r in scope]
+    skip = [_glob(r["glob"]) for r in frozen]
+    return sorted(f for f in files if any(k.match(f) for k in keep) and not any(s.match(f) for s in skip))
+
+
+def pattern_hits(paths, patterns, allowed_prs, root=ROOT):
+    """Yield (pattern row, path, line number, matched text) for every hit."""
+    compiled = [(p, re.compile(p["pattern"])) for p in patterns]
+    for path in paths:
+        try:
+            with open(os.path.join(root, path), encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for n, line in enumerate(lines, 1):
+            for p, rx in compiled:
+                for m in rx.finditer(line):
+                    if p["truth"] == "DT14" and m.group(1) in allowed_prs:
+                        continue
+                    yield p, path, n, m.group(0)
+
+
+def _match(row, cond):
+    if not cond:
+        return True
+    col, val = cond.split("=", 1)
+    return row.get(col, "") == val
+
+
+def tie_problems(ties, root=ROOT):
+    """Each tie names a rows file, an optional row selector (col=value) and an expectation:
+    col=value, col~text (contains) or col!~text (doesn't contain). Every selected row must meet it."""
+    out = []
+    for t in ties:
+        path = os.path.join(root, t["rows"])
+        if not os.path.exists(path):
+            out.append((t["id"], "%s is missing" % t["rows"]))
+            continue
+        with open(path, newline="", encoding="utf-8") as f:
+            data = list(csv.DictReader(f))
+        picked = [r for r in data if _match(r, t["where"])]
+        exp = t["expect"]
+        if "!~" in exp:
+            col, text = exp.split("!~", 1)
+            good = lambda r: text not in r.get(col, "")  # noqa: E731
+        elif "~" in exp:
+            col, text = exp.split("~", 1)
+            good = lambda r: text in r.get(col, "")  # noqa: E731
+        else:
+            col, text = exp.split("=", 1)
+            good = lambda r: r.get(col, "") == text  # noqa: E731
+        if not picked:
+            out.append((t["id"], "no row in %s where %s" % (t["rows"], t["where"] or "(any)")))
+        elif t["where"] and not all(good(r) for r in picked):
+            out.append((t["id"], "%s: %s is not %s" % (t["rows"], t["where"], exp)))
+        elif not t["where"] and not any(good(r) for r in picked):
+            out.append((t["id"], "%s: no row has %s" % (t["rows"], exp)))
+    return out
+
+
+STATUSES = {"fixed", "rows-fixed", "frozen", "kept", "routed", "open"}
+
+
+def register_problems(register, truths, root=ROOT):
+    ids = {t["id"] for t in truths}
+    out, seen = [], set()
+    for r in register:
+        if r["id"] in seen:
+            out.append((r["id"], "duplicate id"))
+        seen.add(r["id"])
+        if r["truth"] not in ids:
+            out.append((r["id"], "unknown truth %s" % r["truth"]))
+        if r["status"] not in STATUSES:
+            out.append((r["id"], "status must be one of %s" % ", ".join(sorted(STATUSES))))
+        if not r["found_by"]:
+            out.append((r["id"], "every find names who found it"))
+        if r["status"] in ("routed", "open", "kept", "frozen") and not r["note"]:
+            out.append((r["id"], "a %s row says why or where it went" % r["status"]))
+        if not os.path.exists(os.path.join(root, r["file"])) and r["status"] != "fixed":
+            out.append((r["id"], "%s doesn't exist" % r["file"]))
+    return out
+
+
+def pattern_problems(patterns, truths):
+    ids = {t["id"] for t in truths}
+    out = []
+    for p in patterns:
+        if p["truth"] not in ids:
+            out.append((p["id"], "unknown truth %s" % p["truth"]))
+        if p["status"] not in ("enforced", "watch"):
+            out.append((p["id"], "status must be enforced or watch"))
+        try:
+            re.compile(p["pattern"])
+        except re.error as e:
+            out.append((p["id"], "pattern doesn't compile: %s" % e))
+    return out
+
+
+def truth_problems(truths):
+    out = []
+    for t in truths:
+        for col in ("id", "topic", "truth", "decided", "source"):
+            if not t[col].strip():
+                out.append((t["id"] or "?", "truth row needs %s" % col))
+    return out
+
+
+PR_LINK = re.compile(r"\[([^\]]*)\]\(https://github\.com/Free-William/Derpybase/pull/([0-9]+)\)")
+PR_BARE = re.compile(r"https://github\.com/Free-William/Derpybase/pull/([0-9]+)")
+
+
+def unlink(text, allowed=()):
+    """Old pull request links become plain text: [Binary](.../pull/511) -> Binary (PR 511); a link whose text
+    already names the PR keeps just its text; a bare URL becomes PR N."""
+    def link(m):
+        label, n = m.group(1), m.group(2)
+        if n in allowed:
+            return m.group(0)
+        if re.search(r"\b%s\b" % n, label):
+            return label
+        return "%s (PR %s)" % (label, n)
+    text = PR_LINK.sub(link, text)
+    return PR_BARE.sub(lambda m: m.group(0) if m.group(1) in allowed else "PR %s" % m.group(1), text)
+
+
+def check(show_watch=False, root=ROOT, rows_dir=ROWS):
+    truths = rows("truths.csv", rows_dir)
+    patterns = rows("patterns.csv", rows_dir)
+    allowed = {r["number"] for r in rows("pr-links.csv", rows_dir)}
+    paths = in_scope(tracked(root), rows("scope.csv", rows_dir), rows("frozen.csv", rows_dir))
+    bad = 0
+    for p, path, n, text in pattern_hits(paths, patterns, allowed, root):
+        if p["status"] == "enforced":
+            bad += 1
+            print("STALE %s %s:%d %s (%s: %s)" % (p["id"], path, n, text[:80], p["truth"], p["why"]))
+        elif show_watch:
+            print("watch %s %s:%d %s (%s)" % (p["id"], path, n, text[:80], p["truth"]))
+    for tid, why in tie_problems(rows("ties.csv", rows_dir), root):
+        bad += 1
+        print("TIE %s %s" % (tid, why))
+    found = register_problems(rows("register.csv", rows_dir), truths, root) + truth_problems(truths)
+    for rid, why in found + pattern_problems(patterns, truths):
+        bad += 1
+        print("ROW %s %s" % (rid, why))
+    print("%d docs checked against %d truths and %d patterns: %s" % (
+        len(paths), len(truths), len(patterns), "ok" if not bad else "%d problems" % bad))
+    return bad
+
+
+def main(argv):
+    if argv[:1] == ["--unlink"]:
+        allowed = {r["number"] for r in rows("pr-links.csv")}
+        for path in argv[1:]:
+            with open(path, encoding="utf-8") as f:
+                old = f.read()
+            new = unlink(old, allowed)
+            if new != old:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new)
+                print("unlinked", path)
+        return 0
+    return 1 if check(show_watch="--watch" in argv) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

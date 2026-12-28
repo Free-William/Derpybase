@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for the doc-truth checker: every enforced pattern catches a known-stale line and passes its current
+wording, ties and the register are checked, old pull request links turn into plain text, and the live tree is clean.
+Run with python3 test_truth.py; exits nonzero on any failure."""
+import csv
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import truth  # noqa: E402
+
+RESULTS = []
+
+
+def ok(good, what):
+    RESULTS.append((bool(good), what))
+    print(("ok   " if good else "FAIL ") + what)
+
+
+# A stale line each enforced pattern must catch, and a current line it must pass.
+CASES = {
+    "P01": ("with two tiers and Dialect packs", "in three registers with Dialect packs"),
+    "P03": ("Fancy Derpish is the top tier", "High Derpish is the butler register"),
+    "P05": ("High holds plus every home's own words", "a home's words live in its core"),
+    "P08": ("the mantra (data first, code last) paying off", "the mantra (data first, code last, never code alone)"),
+    "P10": ("Core, Mind Palace, Derpish", "Core, Brain Carnival, Derpish"),
+    "P11": ("the team lives in five communities", "the team lives in seven homes"),
+    "P12": ("For People and AIs that make mistakes", "For People and AI that make mistakes"),
+    "P13": ("Not yet run: the healthcare flagship end to end", "The flagship comparison was retired"),
+    "P14": ("corrected as found (the C88 audit found three more)", "corrected as they are found."),
+    "P17": ("68 lower today. Fixes are in progress.", "89 lower and all 89 agree."),
+}
+
+
+def test_patterns():
+    pats = {p["id"]: p for p in truth.rows("patterns.csv")}
+    for pid, (stale, current) in CASES.items():
+        rx = re.compile(pats[pid]["pattern"])
+        ok(rx.search(stale) and not rx.search(current), "%s catches %r and passes %r" % (pid, stale, current))
+    enforced = {p["id"] for p in pats.values() if p["status"] == "enforced" and p["truth"] != "DT14"}
+    missing = sorted(enforced - set(CASES) - {"P02", "P04", "P07", "P09", "P15"})
+    ok(not missing, "every enforced pattern has a known-bad case here or below: %s" % (missing or "all"))
+    ok(not truth.pattern_problems(list(pats.values()), truth.rows("truths.csv")), "pattern rows name real truths")
+
+
+def test_unlink():
+    url = "https://github.com/Free-William/Derpybase/pull/"
+    ok(truth.unlink("[Binary](%s511)" % url) == "Binary (PR 511)", "a link becomes its text and its number")
+    ok(truth.unlink("[PR 514](%s514)" % url) == "PR 514", "a link that names its number keeps only its text")
+    ok(truth.unlink("see %s518 now" % url) == "see PR 518 now", "a bare link becomes PR N")
+    ok(truth.unlink("[x](%s7)" % url, allowed={"7"}) == "[x](%s7)" % url, "a listed number keeps its link")
+
+
+def write(path, header, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def test_ties_and_register():
+    tmp = tempfile.mkdtemp()
+    try:
+        write(os.path.join(tmp, "r.csv"), ["voice", "layer"], [["little", "derpish"], ["butler", "high"]])
+        ties = [
+            {"id": "A", "rows": "r.csv", "where": "voice=butler", "expect": "layer=high"},
+            {"id": "B", "rows": "r.csv", "where": "voice=butler", "expect": "layer=derpish"},
+            {"id": "C", "rows": "r.csv", "where": "", "expect": "layer~high"},
+            {"id": "D", "rows": "r.csv", "where": "voice=little", "expect": "layer!~der"},
+            {"id": "E", "rows": "gone.csv", "where": "", "expect": "layer=x"},
+            {"id": "F", "rows": "r.csv", "where": "voice=kaiju", "expect": "layer=high"},
+        ]
+        bad = {i for i, _ in truth.tie_problems(ties, root=tmp)}
+        ok(bad == {"B", "D", "E", "F"}, "ties: a met tie passes, a broken, missing or empty one fails (%s)" % sorted(bad))
+        truths = [{"id": "DT01"}]
+        reg = [
+            {"id": "F1", "file": "r.csv", "line": "1", "claim": "x", "truth": "DT01", "found_by": "a", "status": "fixed", "note": ""},
+            {"id": "F1", "file": "r.csv", "line": "1", "claim": "x", "truth": "DT99", "found_by": "", "status": "maybe", "note": ""},
+            {"id": "F2", "file": "nope.md", "line": "1", "claim": "x", "truth": "DT01", "found_by": "a", "status": "routed", "note": ""},
+        ]
+        why = [w for _, w in truth.register_problems(reg, truths, root=tmp)]
+        for want in ("duplicate id", "unknown truth DT99", "status must be", "names who found it",
+                     "says why or where", "doesn't exist"):
+            ok(any(want in w for w in why), "register refuses: %s" % want)
+    finally:
+        shutil.rmtree(tmp)
+
+
+def test_scope():
+    files = ["README.md", "pages/derpish.md", "evidence/a.md", "modules/x/README.md", "modules/x/findings/y.md",
+             "docs/22-the-story-so-far.md", "kernel/x.py"]
+    scope = [{"glob": g} for g in ("README.md", "pages/*.md", "docs/*.md", "modules/*/README.md", "**/*.md")]
+    frozen = [{"glob": g} for g in ("evidence/**", "**/findings/**", "docs/22-the-story-so-far.md")]
+    got = truth.in_scope(files, scope, frozen)
+    ok(got == ["README.md", "modules/x/README.md", "pages/derpish.md"], "scope keeps docs and skips frozen records: %s" % got)
+
+
+def test_live_tree():
+    try:
+        subprocess.run(["git", "rev-parse"], cwd=truth.ROOT, check=True, capture_output=True)
+    except (OSError, subprocess.CalledProcessError):
+        ok(True, "live tree skipped: not a git checkout")
+        return
+    ok(truth.check() == 0, "the repository's docs agree with the truth rows")
+
+
+if __name__ == "__main__":
+    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_live_tree):
+        t()
+    failed = sum(1 for good, _ in RESULTS if not good)
+    print("%d checks, %d failed" % (len(RESULTS), failed))
+    sys.exit(1 if failed else 0)

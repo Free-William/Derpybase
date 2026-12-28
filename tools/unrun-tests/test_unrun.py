@@ -226,9 +226,21 @@ class UnrunTests(unittest.TestCase):
                 with open(os.path.join(d, name), "w") as f:
                     f.write(body)
             kinds = {n: ["pytest" if "pytest" in c else "script" for c in unrun.run_commands(n, d)] for n in bodies}
-        self.assertEqual(kinds, {"test_s.py": ["script"], "test_p.py": ["pytest"], "test_t.py": ["script"],
-                                 "test_m.py": ["script", "pytest"], "test_n.py": ["script", "pytest"], "test_q.py": ["script", "pytest"], "test_c.py": ["script"], "test_u.py": ["script"], "test_v.py": ["script", "pytest"],
-            "test_d.py": ["pytest"]})
+            so_rows = [{"path": "test_t.py", "why": "exits at import", "until": "guard with __main__"}]
+            so_kinds = ["pytest" if "pytest" in c else "script" for c in unrun.run_commands("test_t.py", d, script_only=so_rows)]
+        self.assertEqual(kinds, {
+            "test_s.py": ["script", "pytest"],
+            "test_p.py": ["pytest"],
+            "test_t.py": ["script", "pytest"],
+            "test_m.py": ["script", "pytest"],
+            "test_n.py": ["script", "pytest"],
+            "test_q.py": ["script", "pytest"],
+            "test_c.py": ["script", "pytest"],
+            "test_u.py": ["script", "pytest"],
+            "test_v.py": ["script", "pytest"],
+            "test_d.py": ["pytest"],
+        })
+        self.assertEqual(so_kinds, ["script"])
 
     def test_skip_rows_need_a_why(self):
         with tempfile.TemporaryDirectory() as d:
@@ -255,14 +267,110 @@ class UnrunTests(unittest.TestCase):
             self.assertEqual(run, sorted(r["path"] for r in cases if r["expected"] == "run"))
             self.assertEqual(skipped, [])
             for path in run:
-                self.assertEqual(unrun.run_commands(path, d), [[sys.executable, path]])
+                cmds = unrun.run_commands(path, d)
+                self.assertEqual([cmds[0], cmds[1][:3], cmds[1][-1]], [[sys.executable, path], [sys.executable, "-m", "pytest"], path])
 
     def test_committed_skip_rows_load(self):
         rows = unrun.load_skips()
         self.assertTrue(all(r["kind"] for r in rows))
 
+    def test_committed_script_only_rows_load_and_validate(self):
+        rows = unrun.load_script_only()
+        self.assertEqual(len(rows), 7)
+        for r in rows:
+            self.assertTrue(os.path.isfile(os.path.join(unrun.REPO, r["path"])), r["path"])
+            self.assertTrue(r["why"].strip(), r["path"])
+            self.assertTrue(r["until"].strip(), r["path"])
+        with tempfile.TemporaryDirectory() as d:
+            for bad_csv in (
+                "path,why,until\na/test_x.py,reason,\n",
+                "path,why,until\na/test_x.py,,move to main\n",
+                "path,why,until\na\\test_x.py,reason,move to main\n",
+                "path,why,until\na/test_x.py,r1,u1\na/test_x.py,r2,u2\n",
+            ):
+                p = os.path.join(d, "script-only.csv")
+                with open(p, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(bad_csv)
+                with self.assertRaises(ValueError):
+                    unrun.load_script_only(p)
+
+    def test_script_only_row_gates_import_exit(self):
+        src = "import sys\nassert 1 == 1\nsys.exit(0)\n"
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "test_imp_exit.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(src)
+            # Without a row in script-only.csv, pytest also runs and fails with internal error 3 on SystemExit(0).
+            self.assertEqual(len(unrun.run_commands("test_imp_exit.py", d)), 2)
+            res_unrostered = unrun.attempt("test_imp_exit.py", d, 60, repo=d)
+            self.assertEqual(res_unrostered.returncode, 3, res_unrostered.stdout + res_unrostered.stderr)
+            # With an explicit row, only the script runs and passes with script_only receipt.
+            rows = [{"path": "test_imp_exit.py", "why": "exits on import", "until": "guard with __main__"}]
+            self.assertEqual(unrun.run_commands("test_imp_exit.py", d, script_only=rows), [[sys.executable, "test_imp_exit.py"]])
+            res_rostered = unrun.attempt("test_imp_exit.py", d, 60, repo=d, script_only=rows)
+            self.assertEqual(res_rostered.returncode, 0, res_rostered.stdout + res_rostered.stderr)
+            self.assertEqual(res_rostered.receipt, {"script_only": True})
+
+    def test_pytest_sys_argv_isolation(self):
+        # Mimics data/stage-a/checks/static_checks.py reading sys.argv[1:] at import time.
+        src = (
+            "import sys, unittest\n"
+            "EXTRA_ARGS = list(sys.argv[1:])\n"
+            "class CheckArgv(unittest.TestCase):\n"
+            "    def test_no_pytest_flags_in_argv(self):\n"
+            "        self.assertEqual(EXTRA_ARGS, [])\n"
+            "if __name__ == '__main__':\n"
+            "    unittest.main()\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "test_argv_iso.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(src)
+            res = unrun.attempt("test_argv_iso.py", d, 60, repo=d)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertEqual(res.receipt["collected"], 1)
+            self.assertEqual(res.receipt["passed"], 1)
+
+    def test_receipt_counts_and_cli_output(self):
+        src = (
+            "import pytest\n"
+            "def test_one():\n"
+            "    assert True\n"
+            "@pytest.mark.skip(reason='demo')\n"
+            "def test_two():\n"
+            "    assert False\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, ".github", "workflows"), exist_ok=True)
+            os.makedirs(os.path.join(d, "tools", "unrun-tests", "rows"), exist_ok=True)
+            shutil.copy2(os.path.join(unrun.HERE, "unrun.py"), os.path.join(d, "tools", "unrun-tests", "unrun.py"))
+            shutil.copy2(os.path.join(unrun.HERE, "rows", "skip.csv"), os.path.join(d, "tools", "unrun-tests", "rows", "skip.csv"))
+            shutil.copy2(os.path.join(unrun.HERE, "rows", "script-only.csv"), os.path.join(d, "tools", "unrun-tests", "rows", "script-only.csv"))
+            with open(os.path.join(d, "test_counts.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(src)
+            subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+            subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-f", "."], cwd=d, check=True)
+            proc = subprocess.run(
+                [sys.executable, os.path.join("tools", "unrun-tests", "unrun.py")],
+                cwd=d, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("[collected=2 passed=1 skipped=1]", proc.stdout)
+            self.assertIn("pytest totals: collected=2 passed=1 skipped=1 failed=0 errors=0", proc.stdout)
+
+    def test_lint_advisory_flags_import_and_forced_exits(self):
+        self.assertEqual(unrun.lint_test_file("import sys\ndef test_ok():\n    assert True\nif __name__ == '__main__':\n    sys.exit(0)\n"), [])
+        f_imp = unrun.lint_test_file("import sys\nsys.exit(0)\n")
+        self.assertTrue(any(r == "import_time_exit" for r, _, _ in f_imp), f_imp)
+        f_def = unrun.lint_test_file("import sys\ndef helper(x=sys.exit(0)):\n    pass\n")
+        self.assertTrue(any(r == "import_time_exit" for r, _, _ in f_def), f_def)
+        f_cls = unrun.lint_test_file("import sys\nclass H:\n    sys.exit(0)\n")
+        self.assertTrue(any(r == "import_time_exit" for r, _, _ in f_cls), f_cls)
+        f_atexit = unrun.lint_test_file("import atexit, os\natexit.register(os._exit, 0)\n")
+        self.assertTrue(any(r == "forced_process_exit" for r, _, _ in f_atexit), f_atexit)
+        f_thread = unrun.lint_test_file("import threading, os\ndef test_ok():\n    threading.Thread(target=os._exit, args=(0,)).start()\n")
+        self.assertTrue(any(r == "forced_process_exit" for r, _, _ in f_thread), f_thread)
+
     def test_runner_rules_rows_match_code_and_cases(self):
-        # Rows-first check: runner-rules.csv stays equal to unrun.py constants and covers every case in runner-cases.csv.
+        # Rows-first check: runner-rules.csv stays equal to unrun.py constants and covers runner-cases.csv.
         with open(os.path.join(unrun.HERE, "rows", "runner-rules.csv"), encoding="utf-8", newline="") as f:
             rules = list(csv.DictReader(f))
         with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
@@ -272,25 +380,23 @@ class UnrunTests(unittest.TestCase):
         for r in rules:
             self.assertTrue(r["why"].strip(), r["rule"])
             self.assertTrue(hasattr(unrun, r["code_symbol"]), r["code_symbol"])
+        self.assertEqual(os.path.basename(unrun.SCRIPT_ONLY), os.path.basename(by_rule["explicit_script_only_rows"]["value"]))
         self.assertEqual(by_rule["test_prefix_discovery"]["value"], unrun.TEST_PREFIX)
         self.assertEqual(by_rule["class_prefix_discovery"]["value"], unrun.CLASS_PREFIX)
-        self.assertEqual(by_rule["plain_top_level_calls_only"]["value"], unrun.MAIN_GUARD_ALLOWED_STMT)
-        self.assertEqual(
-            by_rule["direct_test_call_no_prior_exit"]["value"],
-            "none" if not unrun.PRE_TEST_ALLOWED_CALLS else "|".join(unrun.PRE_TEST_ALLOWED_CALLS),
-        )
-        self.assertEqual(
-            by_rule["top_level_allowed_expr_calls"]["value"],
-            "|".join(unrun.TOP_LEVEL_ALLOWED_EXPR_CALLS),
-        )
+        self.assertEqual(by_rule["async_test_discovery"]["value"], unrun.PYTEST_ASYNC_WARNING_FILTER)
+        self.assertEqual(by_rule["pytest_exit5_requires_zero_collected"]["value"], str(unrun.PYTEST_EXIT5_REQUIRES_ZERO_COLLECTED))
+        self.assertEqual(by_rule["pytest_receipt_integrity"]["value"], str(unrun.PYTEST_RECEIPT_REQUIRED))
+        self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
-        self.assertEqual(used_rules, set(by_rule))
+        self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
+        # Every rule except explicit_script_only_rows and ast_lint_advisory (tested directly above) appears in runner-cases.csv.
+        self.assertEqual(used_rules | {"explicit_script_only_rows", "ast_lint_advisory"}, set(by_rule))
 
     def test_runner_cases_rows_commands_and_attempt(self):
-        # Row-driven AST test-discovery and runner-call cases (incl. C96 codex-derpy and claude-derpy false passes).
+        # Row-driven test-discovery, count-hook, and receipt-integrity cases (incl. all C96 codex-derpy and claude-derpy probes).
         with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
             cases = list(csv.DictReader(f))
-        self.assertGreaterEqual(len(cases), 35)
+        self.assertGreaterEqual(len(cases), 100)
         outcomes = {}
         for row in cases:
             self.assertTrue(row["why"].strip(), row["id"])
@@ -315,7 +421,7 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(outcomes["codex_comment_orig"], outcomes["codex_comment_ctrl"])
 
     def test_cli_catches_c96_false_passes_end_to_end(self):
-        # End-to-end CLI reproduction staging only unrun.py and rows/skip.csv in an isolated git repo.
+        # End-to-end CLI reproduction staging only unrun.py, rows/skip.csv, and rows/script-only.csv in an isolated git repo.
         with open(os.path.join(unrun.HERE, "rows", "runner-cases.csv"), encoding="utf-8", newline="") as f:
             by_id = {r["id"]: r for r in csv.DictReader(f)}
 
@@ -325,6 +431,7 @@ class UnrunTests(unittest.TestCase):
                 os.makedirs(os.path.join(d, "tools", "unrun-tests", "rows"), exist_ok=True)
                 shutil.copy2(os.path.join(unrun.HERE, "unrun.py"), os.path.join(d, "tools", "unrun-tests", "unrun.py"))
                 shutil.copy2(os.path.join(unrun.HERE, "rows", "skip.csv"), os.path.join(d, "tools", "unrun-tests", "rows", "skip.csv"))
+                shutil.copy2(os.path.join(unrun.HERE, "rows", "script-only.csv"), os.path.join(d, "tools", "unrun-tests", "rows", "script-only.csv"))
                 subprocess.run(["git", "init", "-q"], cwd=d, check=True)
                 for cid in selected_ids:
                     row = by_id[cid]
@@ -408,6 +515,22 @@ class UnrunTests(unittest.TestCase):
             "hard_import_test_fn", "hard_from_sys_argv", "hard_top_walrus_rebind",
             "hard_top_tuple_unpack_rebind", "hard_top_var_alias_exit", "hard_top_getattr_exit",
             "hard_test_ok_alias_exit", "hard_test_ok_alias_se", "hard_star_import",
+        ])
+
+        # PR 82 round-4: all 15 open probes from claude-derpy + codex-derpy + receipt/exit-5 integrity cases.
+        assert_cli_catches_all([
+            "claude4_def_rebinds_main", "claude4_global_rebind_in_test", "claude4_patch_class_in_test",
+            "claude4_getattr_exit", "codex4_class_if", "codex4_fixture", "codex4_setup_module",
+            "codex4_exit5_after_collect",
+        ])
+        assert_cli_catches_all([
+            "claude5_default_arg_exit", "claude5_decorator_exit", "claude5_class_body_exit",
+            "claude5_partial_exit", "claude5_importlib_exit", "claude5_subclass_exit",
+            "claude5_import_in_test",
+        ])
+        assert_cli_catches_all([
+            "claude5_atexit_os_exit", "claude5_thread_os_exit", "adv_exit0_truncated_run",
+            "adv_exit5_before_collect", "adv_stdout_receipt_spoof",
         ])
 
 

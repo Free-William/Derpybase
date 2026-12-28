@@ -1,0 +1,8 @@
+path,why,until
+apps/rowapp/test_rowapp.py,"Runs checks at module scope and calls sys.exit(1 if fails else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"
+data/examples/gearwell/pipeline/reality/test_office_lines.py,"Runs R05 office-line checks at module scope and calls sys.exit(1 if bad else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"
+data/examples/gearwell/pipeline/reality/test_reality.py,"Runs reality checks at module scope and calls sys.exit(1 if bad else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"
+data/examples/gearwell/pipeline/test_analytic.py,"Runs analytic checks at module scope and calls sys.exit(1 if bad else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"
+data/examples/gearwell/pipeline/test_preview.py,"Runs resume-preview checks at module scope and calls sys.exit(1 if bad else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"
+data/examples/pokemon/test_build.py,"Runs Pokemon build checks at module scope and calls sys.exit(1 if failed else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"
+modules/dossier/test_dossier.py,"Runs dossier checks at module scope and calls sys.exit(1 if fails else 0) on import (pytest internal error 3 on import)","Move checks and sys.exit behind if __name__ == '__main__':"

@@ -3,12 +3,14 @@
 import argparse
 import ast
 import csv
+import json
 import os
 import posixpath
 import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 
 import yaml
@@ -16,6 +18,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SKIP = os.path.join(HERE, "rows", "skip.csv")
+SCRIPT_ONLY = os.path.join(HERE, "rows", "script-only.csv")
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 
 
@@ -407,18 +410,45 @@ def plan(tests, text, skips):
     return run, skipped
 
 
+def load_script_only(path=SCRIPT_ONLY):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    seen = set()
+    for r in rows:
+        p = (r.get("path") or "").strip()
+        if (
+            not p
+            or p != r.get("path")
+            or "\\" in p
+            or not (r.get("why") or "").strip()
+            or not (r.get("until") or "").strip()
+        ):
+            raise ValueError("script-only row needs exact forward-slash path, why, and until: %r" % r)
+        if p in seen:
+            raise ValueError("duplicate script-only path: %r" % p)
+        seen.add(p)
+    return rows
+
+
+def script_only_for(path, rows):
+    """Exact forward-slash path match in rows/script-only.csv."""
+    for r in rows:
+        if r["path"] == path:
+            return r
+    return None
+
+
+def _default_script_only(repo):
+    p = os.path.join(repo, "tools", "unrun-tests", "rows", "script-only.csv")
+    return load_script_only(p) if os.path.isfile(p) else []
+
+
 TEST_PREFIX = "test"
 CLASS_PREFIX = "Test"
-MAIN_GUARD_ALLOWED_STMT = "Expr(Call)"
-PRE_TEST_ALLOWED_CALLS = ()
-TOP_LEVEL_ALLOWED_EXPR_CALLS = (
-    "sys.path.insert",
-    "sys.path.append",
-    "sys.path.pop",
-    "warnings.simplefilter",
-    "os.environ.setdefault",
-)
-_META_CALLS = frozenset({"setattr", "delattr", "getattr", "exec", "eval", "globals", "locals", "vars", "__import__"})
+PYTEST_ASYNC_WARNING_FILTER = "error:async def functions are not natively supported"
+PYTEST_EXIT5_REQUIRES_ZERO_COLLECTED = True
+PYTEST_RECEIPT_REQUIRED = True
+LINT_RULES = ("import_time_exit", "forced_process_exit")
 
 
 def _is_main_guard(node):
@@ -458,7 +488,7 @@ def _is_non_callable_literal(node):
 
 
 def _iter_target_roots(target):
-    """Yield root Name ids touched by an assignment, deletion, unpacking, attribute, or subscript target."""
+    """Yield root Name ids touched by an assignment, unpacking, attribute, or subscript target."""
     if isinstance(target, ast.Name):
         yield target.id
     elif isinstance(target, (ast.Attribute, ast.Subscript, ast.Starred)):
@@ -466,21 +496,6 @@ def _iter_target_roots(target):
     elif isinstance(target, (ast.Tuple, ast.List)):
         for elt in target.elts:
             yield from _iter_target_roots(elt)
-
-
-def _iter_binding_roots(node):
-    """Yield root Name ids bound or mutated by a statement or NamedExpr."""
-    if isinstance(node, (ast.Assign, ast.Delete)):
-        for t in node.targets:
-            yield from _iter_target_roots(t)
-    elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)):
-        yield from _iter_target_roots(node.target)
-    elif isinstance(node, (ast.With, ast.AsyncWith)):
-        for item in node.items:
-            if item.optional_vars is not None:
-                yield from _iter_target_roots(item.optional_vars)
-    elif isinstance(node, ast.ExceptHandler) and node.name:
-        yield node.name
 
 
 def _callable_assign_names(stmt, prefix=TEST_PREFIX):
@@ -494,15 +509,63 @@ def _callable_assign_names(stmt, prefix=TEST_PREFIX):
     return []
 
 
-def _collect_module_defs(stmts, top_idx=None, direct=True):
-    """Collect module-scope (node, top_idx, direct) for functions/classes, plus callable test* & Test* bindings."""
+def _iter_block_stmts(stmts, skip_main_body=False):
+    """Yield statements recursively across compound control-flow blocks (If/Try/With/For), without entering defs."""
+    for s in stmts:
+        yield s
+        if isinstance(s, ast.If):
+            groups = (s.orelse,) if (skip_main_body and _is_main_guard(s)) else (s.body, s.orelse)
+            for grp in groups:
+                yield from _iter_block_stmts(grp, skip_main_body=False)
+        elif isinstance(s, ast.Try) or (hasattr(ast, "TryStar") and isinstance(s, ast.TryStar)):
+            for grp in (s.body, s.orelse, s.finalbody):
+                yield from _iter_block_stmts(grp, skip_main_body=False)
+            for h in s.handlers:
+                yield from _iter_block_stmts(h.body, skip_main_body=False)
+        elif isinstance(s, (ast.With, ast.AsyncWith, ast.For, ast.AsyncFor)):
+            yield from _iter_block_stmts(s.body, skip_main_body=False)
+
+
+def _class_has_test_member(cls):
+    """True when cls defines a test* method/callable (including inside class-body if/try/with/for) or nested Test*."""
+    for m in _iter_block_stmts(cls.body):
+        if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith(TEST_PREFIX):
+            return True
+        if isinstance(m, (ast.Assign, ast.AnnAssign)) and _callable_assign_names(m):
+            return True
+        if isinstance(m, ast.ClassDef) and m.name.startswith(CLASS_PREFIX) and (
+            _class_has_test_member(m) or bool(m.bases)
+        ):
+            return True
+    return False
+
+
+def _file_shape(body):
+    """Return (has_main, has_pytest_items) from structural AST inspection.
+    Never used to skip pytest: only distinguishes pure-pytest files (no __main__, has test symbols -> pytest only)
+    from files that also need a script pass (has __main__ or no static test symbols -> script+pytest)."""
+    tree = ast.parse(body)
+    has_main = any(_is_main_guard(n) for n in tree.body)
+
+    ut_mods, tc_names = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "unittest" or (alias.name.startswith("unittest.") and alias.asname is None):
+                    ut_mods.add(alias.asname or "unittest")
+                elif alias.name in ("unittest.case", "unittest.async_case") and alias.asname:
+                    ut_mods.add(alias.asname)
+        elif isinstance(node, ast.ImportFrom) and node.module in ("unittest", "unittest.case", "unittest.async_case"):
+            for alias in node.names:
+                if alias.name in ("TestCase", "IsolatedAsyncioTestCase"):
+                    tc_names.add(alias.asname or alias.name)
+
     funcs, classes, aliases, class_aliases = [], [], [], []
-    for i, s in enumerate(stmts):
-        idx = i if top_idx is None else top_idx
+    for s in _iter_block_stmts(tree.body, skip_main_body=True):
         if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            funcs.append((s, idx, direct))
+            funcs.append(s)
         elif isinstance(s, ast.ClassDef):
-            classes.append((s, idx, direct))
+            classes.append(s)
         elif isinstance(s, (ast.Assign, ast.AnnAssign)):
             aliases.extend(_callable_assign_names(s, TEST_PREFIX))
             class_aliases.extend(_callable_assign_names(s, CLASS_PREFIX))
@@ -518,367 +581,15 @@ def _collect_module_defs(stmts, top_idx=None, direct=True):
                     and a.name in ("TestCase", "IsolatedAsyncioTestCase")
                 ):
                     class_aliases.append(bound)
-        elif isinstance(s, ast.If):
-            groups = (s.orelse,) if _is_main_guard(s) else (s.body, s.orelse)
-            for grp in groups:
-                f, c, a, ca = _collect_module_defs(grp, idx, False)
-                funcs.extend(f)
-                classes.extend(c)
-                aliases.extend(a)
-                class_aliases.extend(ca)
-        elif isinstance(s, ast.Try) or (hasattr(ast, "TryStar") and isinstance(s, ast.TryStar)):
-            for grp in (s.body, s.orelse, s.finalbody):
-                f, c, a, ca = _collect_module_defs(grp, idx, False)
-                funcs.extend(f)
-                classes.extend(c)
-                aliases.extend(a)
-                class_aliases.extend(ca)
-            for h in s.handlers:
-                f, c, a, ca = _collect_module_defs(h.body, idx, False)
-                funcs.extend(f)
-                classes.extend(c)
-                aliases.extend(a)
-                class_aliases.extend(ca)
-        elif isinstance(s, (ast.With, ast.AsyncWith, ast.For, ast.AsyncFor)):
-            f, c, a, ca = _collect_module_defs(s.body, idx, False)
-            funcs.extend(f)
-            classes.extend(c)
-            aliases.extend(a)
-            class_aliases.extend(ca)
-    return funcs, classes, aliases, class_aliases
 
+    if any(f.name.startswith(TEST_PREFIX) for f in funcs) or aliases or class_aliases:
+        return has_main, True
 
-def _class_has_test_member(cls):
-    """True when cls defines a test* method/callable or nests a Test* class with one."""
-    for m in cls.body:
-        if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith(TEST_PREFIX):
-            return True
-        if isinstance(m, (ast.Assign, ast.AnnAssign)) and _callable_assign_names(m):
-            return True
-        if isinstance(m, ast.ClassDef) and m.name.startswith(CLASS_PREFIX) and (
-            _class_has_test_member(m) or bool(m.bases)
-        ):
-            return True
-    return False
-
-
-def _resolve_aliases(tree):
-    """Resolve import and module-scope assignment aliases for exit/SystemExit/argv/excepthook/modules."""
-    exit_mods = {"sys"}
-    os_mods = {"os"}
-    builtin_mods = {"builtins"}
-    exit_funcs = {"exit", "quit"}
-    se_names = {"SystemExit"}
-    argv_names = set()
-    excepthook_names = set()
-    sys_modules_names = set()
-    has_star_import = False
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                bound = alias.asname or alias.name.split(".")[0]
-                if alias.name == "sys":
-                    exit_mods.add(bound)
-                elif alias.name == "os":
-                    os_mods.add(bound)
-                elif alias.name == "builtins":
-                    builtin_mods.add(bound)
-        elif isinstance(node, ast.ImportFrom):
-            if any(a.name == "*" for a in node.names):
-                has_star_import = True
-            for alias in node.names:
-                bound = alias.asname or alias.name
-                if node.module == "sys":
-                    if alias.name == "exit":
-                        exit_funcs.add(bound)
-                    elif alias.name == "argv":
-                        argv_names.add(bound)
-                    elif alias.name == "excepthook":
-                        excepthook_names.add(bound)
-                    elif alias.name == "modules":
-                        sys_modules_names.add(bound)
-                elif node.module == "os" and alias.name == "_exit":
-                    exit_funcs.add(bound)
-                elif node.module == "builtins":
-                    if alias.name in ("exit", "quit"):
-                        exit_funcs.add(bound)
-                    elif alias.name == "SystemExit":
-                        se_names.add(bound)
-    assigns = []
-    for stmt in tree.body:
-        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            continue
-        for sub in _walk_without_nested_defs(stmt):
-            if isinstance(sub, ast.Assign):
-                for t in sub.targets:
-                    if isinstance(t, ast.Name):
-                        assigns.append((t.id, sub.value))
-            elif isinstance(sub, ast.AnnAssign) and isinstance(sub.target, ast.Name) and sub.value is not None:
-                assigns.append((sub.target.id, sub.value))
-            elif isinstance(sub, ast.NamedExpr) and isinstance(sub.target, ast.Name):
-                assigns.append((sub.target.id, sub.value))
-    changed = True
-    while changed:
-        changed = False
-        for name, val in assigns:
-            parts = _dotted_name(val)
-            if not parts:
-                continue
-            if len(parts) == 1:
-                src = parts[0]
-                for bucket in (exit_mods, os_mods, builtin_mods, exit_funcs, se_names, argv_names, excepthook_names, sys_modules_names):
-                    if src in bucket and name not in bucket:
-                        bucket.add(name)
-                        changed = True
-            elif len(parts) == 2:
-                mod, attr = parts
-                if (
-                    (mod in exit_mods and attr == "exit")
-                    or (mod in os_mods and attr == "_exit")
-                    or (mod in builtin_mods and attr in ("exit", "quit"))
-                ) and name not in exit_funcs:
-                    exit_funcs.add(name)
-                    changed = True
-                if mod in builtin_mods and attr == "SystemExit" and name not in se_names:
-                    se_names.add(name)
-                    changed = True
-                if mod in exit_mods and attr == "argv" and name not in argv_names:
-                    argv_names.add(name)
-                    changed = True
-                if mod in exit_mods and attr == "excepthook" and name not in excepthook_names:
-                    excepthook_names.add(name)
-                    changed = True
-                if mod in exit_mods and attr == "modules" and name not in sys_modules_names:
-                    sys_modules_names.add(name)
-                    changed = True
-    return {
-        "exit_mods": exit_mods,
-        "os_mods": os_mods,
-        "builtin_mods": builtin_mods,
-        "exit_funcs": exit_funcs,
-        "se_names": se_names,
-        "argv_names": argv_names,
-        "excepthook_names": excepthook_names,
-        "sys_modules_names": sys_modules_names,
-        "has_star_import": has_star_import,
-    }
-
-
-def _is_safe_unittest_main(call, ut_mods, ut_main_names):
-    """True only for an unrestricted, exiting unittest.main(...) AST call with constant-only keyword values."""
-    if not isinstance(call, ast.Call) or call.args:
-        return False
-    parts = _dotted_name(call.func)
-    is_ut = (
-        (len(parts) == 2 and parts[0] in ut_mods and parts[1] == "main")
-        or (len(parts) == 1 and parts[0] in ut_main_names)
-    )
-    if not is_ut:
-        return False
-    for kw in call.keywords:
-        if kw.arg is None or not isinstance(kw.value, ast.Constant):
-            return False
-        if kw.arg == "exit" and kw.value.value is not True:
-            return False
-        if kw.arg in ("module", "defaultTest", "argv", "testRunner", "testLoader"):
-            return False
-    return True
-
-
-def _is_exit_expr(node, aliases):
-    parts = _dotted_name(node)
-    if len(parts) == 1:
-        return parts[0] in aliases["exit_funcs"]
-    if len(parts) == 2:
-        mod, attr = parts
-        return (
-            (mod in aliases["exit_mods"] and attr == "exit")
-            or (mod in aliases["os_mods"] and attr == "_exit")
-            or (mod in aliases["builtin_mods"] and attr in ("exit", "quit"))
-        )
-    return False
-
-
-def _is_exit_call(node, aliases):
-    return isinstance(node, ast.Call) and _is_exit_expr(node.func, aliases)
-
-
-def _is_system_exit_expr(node, aliases):
-    parts = _dotted_name(node)
-    if len(parts) == 1:
-        return parts[0] in aliases["se_names"]
-    if len(parts) == 2:
-        return parts[0] in aliases["builtin_mods"] and parts[1] == "SystemExit"
-    return False
-
-
-def _is_system_exit_raise(node, aliases):
-    if not isinstance(node, ast.Raise) or node.exc is None:
-        return False
-    exc = node.exc
-    return _is_system_exit_expr(exc.func if isinstance(exc, ast.Call) else exc, aliases)
-
-
-def _walk_without_nested_defs(root):
-    """Yield AST nodes under root, skipping nested function/class/lambda bodies."""
-    stack = [root]
-    while stack:
-        node = stack.pop()
-        yield node
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
-                continue
-            stack.append(child)
-
-
-def _func_is_generator(fn_node):
-    return any(isinstance(sub, (ast.Yield, ast.YieldFrom)) for stmt in fn_node.body for sub in _walk_without_nested_defs(stmt))
-
-
-def _func_may_exit(name, top_fdefs, aliases, seen=None):
-    """True when top-level function `name` (or any module-local callee) references exit or SystemExit."""
-    seen = set() if seen is None else seen
-    if name in seen or name not in top_fdefs:
-        return False
-    seen.add(name)
-    for stmt in top_fdefs[name].body:
-        for sub in _walk_without_nested_defs(stmt):
-            if _is_exit_expr(sub, aliases) or _is_system_exit_expr(sub, aliases) or _is_system_exit_raise(sub, aliases):
-                return True
-            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in top_fdefs:
-                if _func_may_exit(sub.func.id, top_fdefs, aliases, seen):
-                    return True
-    return False
-
-
-def _is_safe_test_call(call, fn_node, top_fdefs, aliases):
-    """True when `call` invokes `fn_node` directly with safe constant args and fn_node cannot silently skip/exit."""
-    if fn_node.decorator_list or _func_is_generator(fn_node) or _func_may_exit(fn_node.name, top_fdefs, aliases):
-        return False
-    if any(not isinstance(a, ast.Constant) for a in call.args):
-        return False
-    if any(kw.arg is None or not isinstance(kw.value, ast.Constant) for kw in call.keywords):
-        return False
-    n_pos = len(fn_node.args.posonlyargs) + len(fn_node.args.args)
-    n_req = n_pos - len(fn_node.args.defaults)
-    has_req_kw = any(d is None for d in fn_node.args.kw_defaults)
-    if n_req == 0 and not has_req_kw:
-        return not call.args and not call.keywords
-    return True
-
-
-def _top_level_unsafe_for_script(tree, main_guard, top_fdefs, protected_names, aliases):
-    """True when module-level code can diverge from pytest (star imports, extra __name__ refs, unallowed
-    top-level Expr calls, aliased exits, argv/excepthook/modules touches, NamedExpr, meta calls, or rebinds)."""
-    if aliases["has_star_import"]:
-        return True
-    name_refs = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "__name__"]
-    if len(name_refs) != 1:
-        return True
-    sensitive_names = aliases["argv_names"] | aliases["excepthook_names"] | aliases["sys_modules_names"]
-    allowed_top_expr = set(TOP_LEVEL_ALLOWED_EXPR_CALLS)
-    for stmt in tree.body:
-        if stmt is main_guard or isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Pass)):
-            continue
-        if isinstance(stmt, ast.Import):
-            for alias in stmt.names:
-                bound = alias.asname or alias.name.split(".")[0]
-                is_ut = alias.name == "unittest" or alias.name.startswith("unittest.")
-                if bound in protected_names and not is_ut:
-                    return True
-            continue
-        if isinstance(stmt, ast.ImportFrom):
-            is_ut_mod = stmt.module in ("unittest", "unittest.case", "unittest.async_case")
-            for alias in stmt.names:
-                bound = alias.asname or alias.name
-                if bound in protected_names and not (is_ut_mod and alias.name in ("main", "TestCase", "IsolatedAsyncioTestCase")):
-                    return True
-            continue
-        for sub in _walk_without_nested_defs(stmt):
-            if isinstance(sub, (ast.Raise, ast.NamedExpr)) or _is_exit_call(sub, aliases):
-                return True
-            if isinstance(sub, ast.Expr) and not isinstance(sub.value, ast.Constant):
-                dn = ".".join(_dotted_name(sub.value.func)) if isinstance(sub.value, ast.Call) else ""
-                if dn not in allowed_top_expr:
-                    return True
-            if isinstance(sub, ast.Attribute) and sub.attr in ("argv", "excepthook", "modules"):
-                return True
-            if isinstance(sub, ast.Name) and sub.id in sensitive_names:
-                return True
-            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name):
-                if sub.func.id in _META_CALLS or sub.func.id in top_fdefs:
-                    return True
-            for root in _iter_binding_roots(sub):
-                if root in protected_names:
-                    return True
-    return False
-
-
-def _is_plain_call_stmt(stmt):
-    """True only for a plain top-level call statement (an Expr whose value is a Call)."""
-    return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call)
-
-
-def _guard_is_plain_calls(guard):
-    """True only when every statement in a __main__ guard is a plain top-level Expr(Call) (and no orelse)."""
-    return bool(guard.body) and not guard.orelse and all(_is_plain_call_stmt(s) for s in guard.body)
-
-
-def _analyze_test_file(body):
-    """Inspect a test file via AST under the plain top-level call rule:
-    trust the script-only run ONLY when there is a single __main__ guard as the final top-level statement,
-    no extra __name__ references or unsafe module-level exits/calls/mutations, every statement in the guard is a
-    plain top-level Expr(Call) with nothing before it that can exit or mutate state, and each unconditional
-    top-level test* function is called directly by its exact name (or every unconditional top-level TestCase
-    subclass precedes an exiting, unfiltered unittest.main() call). In every other case, pytest also runs."""
-    tree = ast.parse(body)
-    aliases = _resolve_aliases(tree)
-    ut_mods, ut_main_names, tc_names = set(), set(), set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name == "unittest" or (alias.name.startswith("unittest.") and alias.asname is None):
-                    ut_mods.add(alias.asname or "unittest")
-                elif alias.name in ("unittest.case", "unittest.async_case") and alias.asname:
-                    ut_mods.add(alias.asname)
-        elif isinstance(node, ast.ImportFrom) and node.module in ("unittest", "unittest.case", "unittest.async_case"):
-            for alias in node.names:
-                if alias.name == "main":
-                    ut_main_names.add(alias.asname or "main")
-                elif alias.name in ("TestCase", "IsolatedAsyncioTestCase"):
-                    tc_names.add(alias.asname or alias.name)
-
-    main_guards = [(i, n) for i, n in enumerate(tree.body) if _is_main_guard(n)]
-    func_entries, class_entries, alias_tests, class_aliases = _collect_module_defs(tree.body)
-    all_funcs = [f for f, _, _ in func_entries]
-    all_classes = [c for c, _, _ in class_entries]
-
-    # Default pytest collects any function, callable binding, or imported name starting with `test` (e.g. testFailure).
-    test_funcs = list(dict.fromkeys([f.name for f in all_funcs if f.name.startswith(TEST_PREFIX)] + alias_tests))
-    # Only unconditional direct top-level sync functions (never nested in if/try/with/for, never aliased) can be credited.
-    top_fdefs = {}
-    nested_func_names = set()
-    for f, _, direct in func_entries:
-        if direct:
-            top_fdefs[f.name] = f
-        else:
-            nested_func_names.add(f.name)
-    alias_set = set(alias_tests)
-    creditable_funcs = {
-        name: top_fdefs[name]
-        for name in test_funcs
-        if name in top_fdefs
-        and isinstance(top_fdefs[name], ast.FunctionDef)
-        and name not in nested_func_names
-        and name not in alias_set
-    }
-
-    # Fixed point for unittest.TestCase subclasses (including wrapped base lists, aliases, and local inheritance).
     ut_classes = set()
     changed = True
     while changed:
         changed = False
-        for c in all_classes:
+        for c in classes:
             if c.name in ut_classes:
                 continue
             for base in c.bases:
@@ -892,15 +603,14 @@ def _analyze_test_file(body):
                     ut_classes.add(c.name)
                     changed = True
                     break
+    if ut_classes:
+        return has_main, True
 
-    nested_class_names = {c.name for c, _, direct in class_entries if not direct}
-
-    # Classes defining (or locally inheriting/nesting) test* members.
-    has_test_member = {c.name for c in all_classes if _class_has_test_member(c)}
+    has_test_member = {c.name for c in classes if _class_has_test_member(c)}
     changed = True
     while changed:
         changed = False
-        for c in all_classes:
+        for c in classes:
             if c.name in has_test_member:
                 continue
             for base in c.bases:
@@ -910,102 +620,317 @@ def _analyze_test_file(body):
                     changed = True
                     break
 
-    # Plain pytest test classes (or imported/assigned Test* bindings) that unittest.main() will not run.
-    pytest_classes = list(dict.fromkeys(
-        [
-            c.name
-            for c in all_classes
-            if c.name not in ut_classes
-            and (
-                (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_member or bool(c.bases)))
-                or (c.name in has_test_member and bool(c.bases))
+    has_pytest_cls = any(
+        (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_member or bool(c.bases)))
+        or (c.name in has_test_member and bool(c.bases))
+        for c in classes
+    )
+    return has_main, has_pytest_cls
+
+
+def lint_test_file(body):
+    """Advisory AST lint returning [(rule, lineno, detail), ...]. Never used to skip pytest.
+    Flags:
+    - import_time_exit: module-scope exit/SystemExit outside if __name__ == '__main__' (suggests rows/script-only.csv or main guard)
+    - forced_process_exit: os._exit usage (including atexit/Thread) that can force exit 0 after test failure."""
+    try:
+        tree = ast.parse(body)
+    except SyntaxError as e:
+        return [("import_time_exit", e.lineno or 1, "SyntaxError: %s" % e.msg)]
+
+    sys_mods, os_mods, builtin_mods = {"sys"}, {"os"}, {"builtins"}
+    exit_funcs, os_exit_funcs, se_names = {"exit", "quit"}, set(), {"SystemExit"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                b = a.asname or a.name.split(".")[0]
+                if a.name == "sys":
+                    sys_mods.add(b)
+                elif a.name == "os":
+                    os_mods.add(b)
+                elif a.name == "builtins":
+                    builtin_mods.add(b)
+        elif isinstance(node, ast.ImportFrom):
+            for a in node.names:
+                b = a.asname or a.name
+                if node.module == "sys" and a.name == "exit":
+                    exit_funcs.add(b)
+                elif node.module == "os" and a.name == "_exit":
+                    exit_funcs.add(b)
+                    os_exit_funcs.add(b)
+                elif node.module == "builtins":
+                    if a.name in ("exit", "quit"):
+                        exit_funcs.add(b)
+                    elif a.name == "SystemExit":
+                        se_names.add(b)
+
+    def _is_exit_ref(n):
+        parts = _dotted_name(n)
+        if len(parts) == 1:
+            return parts[0] in exit_funcs
+        if len(parts) == 2:
+            m, attr = parts
+            return (
+                (m in sys_mods and attr == "exit")
+                or (m in os_mods and attr == "_exit")
+                or (m in builtin_mods and attr in ("exit", "quit"))
             )
-        ]
-        + [n for n in class_aliases if n not in ut_classes]
-    ))
+        return False
 
-    guard_is_last = len(main_guards) == 1 and main_guards[0][0] == len(tree.body) - 1
-    plain_guard = guard_is_last and _guard_is_plain_calls(main_guards[0][1])
-    protected_names = set(test_funcs) | ut_mods | ut_main_names | ut_classes | {"print"}
+    def _is_os_exit_ref(n):
+        parts = _dotted_name(n)
+        return (len(parts) == 1 and parts[0] in os_exit_funcs) or (
+            len(parts) == 2 and parts[0] in os_mods and parts[1] == "_exit"
+        )
 
-    called_tests = set()
-    runs_ut_main = False
-    if plain_guard:
-        guard = main_guards[0][1]
-        if not _top_level_unsafe_for_script(tree, guard, top_fdefs, protected_names, aliases):
-            all_ut_direct = not (ut_classes & nested_class_names)
-            for s in guard.body:
-                call = s.value
-                if _is_exit_call(call, aliases):
-                    break
-                if _is_safe_unittest_main(call, ut_mods, ut_main_names):
-                    if all_ut_direct:
-                        runs_ut_main = True
-                    break
-                if isinstance(call.func, ast.Name):
-                    fn = call.func.id
-                    if fn in creditable_funcs and _is_safe_test_call(call, creditable_funcs[fn], top_fdefs, aliases):
-                        called_tests.add(fn)
-                        continue
-                    if fn in PRE_TEST_ALLOWED_CALLS:
-                        continue
-                # Any other call (print, sys.argv.append, helper, etc.) stops credit for later statements.
-                break
+    def _walk_eval_at_import(node):
+        """Yield AST nodes evaluated at module import (skipping function/lambda bodies, keeping defaults/decorators/class bodies)."""
+        stack = [node]
+        while stack:
+            cur = stack.pop()
+            yield cur
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                stack.extend(cur.decorator_list)
+                stack.extend(cur.args.defaults)
+                stack.extend(d for d in cur.args.kw_defaults if d is not None)
+                continue
+            if isinstance(cur, ast.Lambda):
+                stack.extend(cur.args.defaults)
+                stack.extend(d for d in cur.args.kw_defaults if d is not None)
+                continue
+            stack.extend(ast.iter_child_nodes(cur))
 
-    return bool(main_guards), plain_guard, test_funcs, ut_classes, pytest_classes, runs_ut_main, called_tests
+    findings = []
+    seen = set()
+
+    def _add(rule, node, detail):
+        key = (rule, getattr(node, "lineno", 1))
+        if key not in seen:
+            seen.add(key)
+            findings.append((rule, key[1], detail))
+
+    for stmt in tree.body:
+        if _is_main_guard(stmt):
+            continue
+        for sub in _walk_eval_at_import(stmt):
+            if isinstance(sub, ast.Call) and _is_exit_ref(sub.func):
+                _add("import_time_exit", sub, "module-scope exit call (%s)" % ".".join(_dotted_name(sub.func)))
+            elif isinstance(sub, ast.Raise) and sub.exc is not None:
+                exc = sub.exc.func if isinstance(sub.exc, ast.Call) else sub.exc
+                parts = _dotted_name(exc)
+                if (len(parts) == 1 and parts[0] in se_names) or (
+                    len(parts) == 2 and parts[0] in builtin_mods and parts[1] == "SystemExit"
+                ):
+                    _add("import_time_exit", sub, "module-scope SystemExit raise")
+
+    for node in ast.walk(tree):
+        if _is_os_exit_ref(node):
+            _add("forced_process_exit", node, "references os._exit (can bypass test failure exit status)")
+
+    findings.sort(key=lambda x: (x[1], x[0]))
+    return findings
 
 
-def run_commands(path, repo=REPO):
-    """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
-    one that checks at import time, runs as the script it was written as. For files with tests, trust the
-    script-only run ONLY when every statement in the __main__ guard is a plain top-level Expr(Call) with nothing
-    before it that can exit, and each test* function is called that way by its exact name (or all TestCase
-    classes precede an exiting unittest.main() call). In every other case, pytest also runs."""
+def run_commands(path, repo=REPO, script_only=None):
+    """How to run a file from the repository root.
+    Static AST inspection never suppresses pytest: only explicit rows in rows/script-only.csv run script-only.
+    Every other file runs pytest (with the collection-count and receipt hook); files with an AST __main__ guard
+    (or without static pytest symbols, or with a SyntaxError) also run as a script first."""
+    rostered = _default_script_only(repo) if script_only is None else script_only
+    if script_only_for(path, rostered) is not None:
+        return [[sys.executable, path]]
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
     try:
-        has_main, plain_guard, funcs, ut_classes, pytest_classes, runs_ut_main, called_tests = _analyze_test_file(body)
+        has_main, has_pytest_items = _file_shape(body)
     except SyntaxError:
-        return [[sys.executable, path]]
-    has_tests = bool(funcs or ut_classes or pytest_classes)
-    if not has_main:
-        script, pytest = not has_tests, has_tests
-    else:
-        uncalled = [n for n in funcs if n not in called_tests]
-        script = True
-        pytest = bool(
-            (has_tests and not plain_guard)
-            or uncalled
-            or pytest_classes
-            or (ut_classes and not runs_ut_main)
-        )
-    out = []
-    if script:
-        out.append([sys.executable, path])
-    if pytest:
-        out.append([
-            sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-            "-W", "error:async def functions are not natively supported", path,
-        ])
-    return out
+        has_main, has_pytest_items = True, False
+    pytest_cmd = [
+        sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        "-W", PYTEST_ASYNC_WARNING_FILTER, path,
+    ]
+    if not has_main and has_pytest_items:
+        return [pytest_cmd]
+    return [[sys.executable, path], pytest_cmd]
 
 
-def attempt(path, cwd, timeout, repo=REPO):
-    """Run each command for path in cwd; the first failure is the result. pytest's "no tests collected" (5)
-    counts as a pass only when a script run already covered the file."""
-    cmds = run_commands(path, repo)
+_PYTEST_HARNESS = r"""
+import json, os, sys, pytest
+
+receipt_path = os.environ.pop("_UNRUN_PYTEST_RECEIPT", "")
+args = sys.argv[1:]
+target = args[-1] if args else ""
+sys.argv = [target] if target else [""]
+
+class _ReceiptPlugin:
+    def __init__(self):
+        self.collected = None
+        self.passed = 0
+        self.failed = 0
+        self.skipped = 0
+        self.errors = 0
+        self.xfailed = 0
+        self.xpassed = 0
+        self._finished = set()
+
+    def pytest_collection_finish(self, session):
+        self.collected = len(session.items)
+
+    def pytest_runtest_logreport(self, report):
+        if report.when == "call":
+            self._finished.add(report.nodeid)
+            wasxfail = hasattr(report, "wasxfail")
+            if report.failed:
+                self.failed += 1
+            elif report.skipped:
+                if wasxfail:
+                    self.xfailed += 1
+                else:
+                    self.skipped += 1
+            elif report.passed:
+                if wasxfail:
+                    self.xpassed += 1
+                else:
+                    self.passed += 1
+        elif report.when == "setup":
+            if report.failed:
+                self._finished.add(report.nodeid)
+                self.errors += 1
+            elif report.skipped:
+                self._finished.add(report.nodeid)
+                if hasattr(report, "wasxfail"):
+                    self.xfailed += 1
+                else:
+                    self.skipped += 1
+        elif report.when == "teardown" and report.failed:
+            self.errors += 1
+
+plugin = _ReceiptPlugin()
+rc = int(pytest.main(args, plugins=[plugin]))
+if receipt_path:
+    payload = {
+        "rc": rc,
+        "collected": plugin.collected,
+        "finished": len(plugin._finished),
+        "passed": plugin.passed,
+        "failed": plugin.failed,
+        "skipped": plugin.skipped,
+        "errors": plugin.errors,
+        "xfailed": plugin.xfailed,
+        "xpassed": plugin.xpassed,
+    }
+    with open(receipt_path, "w", encoding="utf-8") as _f:
+        json.dump(payload, _f)
+sys.stdout.flush()
+sys.stderr.flush()
+sys.exit(rc)
+"""
+
+
+def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
+    """Run a single pytest invocation in an isolated subprocess with a private unspoofable receipt file.
+    Exit 5 becomes 0 ONLY when ran_script is True AND pytest_collection_finish recorded collected == 0
+    (unknown/None or > 0 fails). Exit 0 also requires a valid complete receipt (catching atexit/Thread
+    os._exit and pytest.exit(returncode=0) truncation)."""
+    idx = cmd.index("pytest")
+    pytest_args = cmd[idx + 1:]
+    with tempfile.TemporaryDirectory() as td:
+        receipt_file = os.path.join(td, "receipt.json")
+        env = dict(os.environ, _UNRUN_PYTEST_RECEIPT=receipt_file)
+        run_cmd = [cmd[0], "-c", _PYTEST_HARNESS] + pytest_args
+        try:
+            res = subprocess.run(
+                run_cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL,
+                text=True, timeout=timeout, env=env,
+            )
+        except subprocess.TimeoutExpired as e:
+            out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+            proc = subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
+            proc.receipt = None
+            return proc
+        receipt = None
+        if os.path.isfile(receipt_file):
+            try:
+                with open(receipt_file, encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    receipt = data
+            except (OSError, ValueError):
+                receipt = None
+
+    rc = res.returncode
+    stderr = res.stderr or ""
+    collected = receipt.get("collected") if isinstance(receipt, dict) else None
+    finished = receipt.get("finished") if isinstance(receipt, dict) else None
+
+    if rc == 5:
+        if (
+            PYTEST_EXIT5_REQUIRES_ZERO_COLLECTED
+            and ran_script
+            and isinstance(receipt, dict)
+            and receipt.get("rc") == 5
+            and type(collected) is int
+            and collected == 0
+        ):
+            rc = 0
+        else:
+            note = "[unrun] pytest exited 5 with collected=%r (ran_script=%s)" % (collected, ran_script)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+    elif rc == 0 and PYTEST_RECEIPT_REQUIRED:
+        if receipt is None:
+            rc = 1
+            note = "[unrun] pytest exited 0 without writing receipt (possible forced os._exit)"
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif receipt.get("rc") != 0:
+            rec_rc = receipt.get("rc")
+            rc = int(rec_rc) if isinstance(rec_rc, int) and rec_rc != 0 else 1
+            note = "[unrun] pytest recorded rc=%r before process exited 0 (possible atexit os._exit)" % (rec_rc,)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif type(collected) is not int or not isinstance(finished, int) or finished < collected:
+            rc = 1
+            note = "[unrun] pytest exited 0 after %r/%r collected items (truncated run)" % (finished, collected)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+
+    proc = subprocess.CompletedProcess(cmd, rc, res.stdout, stderr)
+    proc.receipt = receipt
+    return proc
+
+
+def format_receipt(receipt):
+    """Short human-readable per-file receipt for CLI output so shrinking suites are visible even when green."""
+    if not isinstance(receipt, dict):
+        return "[no-receipt]"
+    if receipt.get("script_only"):
+        return "[script-only]"
+    c = receipt.get("collected")
+    parts = ["collected=%s" % ("?" if c is None else c), "passed=%d" % receipt.get("passed", 0)]
+    for k in ("failed", "skipped", "errors", "xfailed", "xpassed"):
+        v = receipt.get(k, 0)
+        if v:
+            parts.append("%s=%d" % (k, v))
+    return "[" + " ".join(parts) + "]"
+
+
+def attempt(path, cwd, timeout, repo=REPO, script_only=None):
+    """Run each command for path in cwd; the first failure is the result.
+    Pytest runs through the collection-count and receipt hook so exit 5 passes only when ran_script is True
+    and collected == 0, and missing/clobbered/truncated receipts fail closed."""
+    cmds = run_commands(path, repo, script_only=script_only)
     ran_script = any("pytest" not in cmd for cmd in cmds)
+    has_pytest = any("pytest" in cmd for cmd in cmds)
     res = None
     for cmd in cmds:
         if cwd != repo:
             cmd = cmd[:-1] + [os.path.basename(path)]
-        try:
-            res = subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
-        except subprocess.TimeoutExpired as e:
-            out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-            return subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
-        if res.returncode == 5 and "pytest" in cmd and ran_script:
-            res = subprocess.CompletedProcess(cmd, 0, res.stdout, res.stderr)
+        if "pytest" in cmd:
+            res = _run_pytest_with_receipt(cmd, cwd, timeout, ran_script)
+        else:
+            try:
+                res = subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
+            except subprocess.TimeoutExpired as e:
+                out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+                res = subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
+            res.receipt = {"script_only": True} if (not has_pytest and res.returncode == 0) else None
         if res.returncode:
             return res
     return res
@@ -1014,32 +939,75 @@ def attempt(path, cwd, timeout, repo=REPO):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--list", action="store_true", help="print the plan and exit")
+    ap.add_argument("--lint", action="store_true", help="run advisory AST lint for import-time/forced exits and exit")
     ap.add_argument("--timeout", type=int, default=600)
     a = ap.parse_args(argv)
-    run, skipped = plan(tracked_tests(), workflow_text(), load_skips())
+    skips = load_skips()
+    script_only = load_script_only()
+    run, skipped = plan(tracked_tests(), workflow_text(), skips)
     if a.list:
         for p in run:
-            print("run   %s" % p)
+            kinds = "+".join("pytest" if "pytest" in c else "script" for c in run_commands(p, REPO, script_only))
+            so = script_only_for(p, script_only)
+            note = "  (script-only: %s; until: %s)" % (so["why"], so["until"]) if so else ""
+            print("run   %-13s %s%s" % (kinds, p, note))
         for p, r in skipped:
             print("skip  %s  (%s: %s)" % (p, r["kind"], r["why"]))
-        print("%d to run, %d skipped by rows/skip.csv" % (len(run), len(skipped)))
+        n_so = sum(1 for p in run if script_only_for(p, script_only) is not None)
+        print("%d to run (%d script-only via rows/script-only.csv), %d skipped by rows/skip.csv" % (len(run), n_so, len(skipped)))
         return 0
+    if a.lint:
+        unrostered = 0
+        total = 0
+        for p in run:
+            with open(os.path.join(REPO, p), encoding="utf-8") as f:
+                findings = lint_test_file(f.read())
+            so = script_only_for(p, script_only)
+            for rule, lineno, detail in findings:
+                total += 1
+                if rule == "import_time_exit" and so is not None:
+                    tag = "rostered"
+                else:
+                    tag = "WARN"
+                    unrostered += 1
+                print("%s  %s:%d  %s  %s" % (tag, p, lineno, rule, detail))
+        print("%d lint findings across %d scheduled files (%d unrostered)" % (total, len(run), unrostered))
+        return 1 if unrostered else 0
     failed = []
+    totals = {"collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0, "script_only": 0}
     for p in run:
         t0 = time.time()
-        res, where = attempt(p, REPO, a.timeout), ""
+        res, where = attempt(p, REPO, a.timeout, REPO, script_only), ""
         if res.returncode:
             # Some older suites open their rows by a path relative to their own folder; try them there too.
-            again = attempt(p, os.path.join(REPO, os.path.dirname(p)), a.timeout)
+            again = attempt(p, os.path.join(REPO, os.path.dirname(p)), a.timeout, REPO, script_only)
             if again.returncode == 0:
                 res, where = again, " (from its folder)"
+        rec = getattr(res, "receipt", None)
+        if isinstance(rec, dict):
+            if rec.get("script_only"):
+                totals["script_only"] += 1
+            else:
+                if isinstance(rec.get("collected"), int):
+                    totals["collected"] += rec["collected"]
+                for k in ("passed", "failed", "skipped", "errors"):
+                    totals[k] += rec.get(k, 0)
         tail = (res.stdout + res.stderr).strip().splitlines()[-1:] or [""]
-        print("%s %5.1fs  %s%s  %s" % ("ok  " if res.returncode == 0 else "FAIL", time.time() - t0, p, where, tail[0][:120]))
+        print(
+            "%s %5.1fs  %-28s  %s%s  %s"
+            % ("ok  " if res.returncode == 0 else "FAIL", time.time() - t0, format_receipt(rec), p, where, tail[0][:120])
+        )
         if res.returncode:
             failed.append((p, res.stdout + res.stderr))
     for p, log in failed:
         print("\n==== %s\n%s" % (p, log[-4000:]))
-    print("\n%d run, %d failed, %d skipped by rows/skip.csv" % (len(run), len(failed), len(skipped)))
+    print(
+        "\n%d run, %d failed, %d skipped by rows/skip.csv (%d script-only; pytest totals: collected=%d passed=%d skipped=%d failed=%d errors=%d)"
+        % (
+            len(run), len(failed), len(skipped), totals["script_only"],
+            totals["collected"], totals["passed"], totals["skipped"], totals["failed"], totals["errors"],
+        )
+    )
     return 1 if failed else 0
 
 

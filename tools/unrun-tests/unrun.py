@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SKIP = os.path.join(HERE, "rows", "skip.csv")
 SCRIPT_ONLY = os.path.join(HERE, "rows", "script-only.csv")
+RUN_FROM_FOLDER = os.path.join(HERE, "rows", "run-from-folder.csv")
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 
 
@@ -499,6 +500,54 @@ def _default_script_only(repo):
     return load_script_only(p) if os.path.isfile(p) else []
 
 
+def load_run_from_folder(path=RUN_FROM_FOLDER):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    seen = set()
+    for r in rows:
+        p = (r.get("path") or "").strip()
+        parts = p.split("/") if p else []
+        if (
+            not p
+            or p != r.get("path")
+            or "\\" in p
+            or p.startswith("/")
+            or "/" not in p
+            or any(seg in ("", ".", "..") for seg in parts)
+            or not (r.get("why") or "").strip()
+            or not (r.get("until") or "").strip()
+        ):
+            raise ValueError(
+                "run-from-folder row needs exact forward-slash subfolder path, why, and until: %r" % r
+            )
+        if p in seen:
+            raise ValueError("duplicate run-from-folder path: %r" % p)
+        seen.add(p)
+    return rows
+
+
+def run_from_folder_for(path, rows):
+    """Exact forward-slash path match in rows/run-from-folder.csv."""
+    for r in rows:
+        if r["path"] == path:
+            return r
+    return None
+
+
+def _default_run_from_folder(repo):
+    p = os.path.join(repo, "tools", "unrun-tests", "rows", "run-from-folder.csv")
+    return load_run_from_folder(p) if os.path.isfile(p) else []
+
+
+def working_dir_for(path, repo=REPO, run_from_folder=None):
+    """Choose working directory BEFORE execution from explicit rows/run-from-folder.csv (no blind retry)."""
+    rows = _default_run_from_folder(repo) if run_from_folder is None else run_from_folder
+    folder = os.path.dirname(path)
+    if folder and run_from_folder_for(path, rows) is not None:
+        return os.path.join(repo, folder), " (from its folder)"
+    return repo, ""
+
+
 TEST_PREFIX = "test"
 CLASS_PREFIX = "Test"
 PYTEST_ASYNC_WARNING_FILTER = "error:async def functions are not natively supported"
@@ -507,7 +556,7 @@ PYTEST_RECEIPT_REQUIRED = True
 PYTEST_ZERO_DESELECTED_REQUIRED = True
 PYTEST_MODULE_SKIP_FAILS_CLOSED = True
 PYTEST_ADDOPTS_STRIPPED = True
-LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row")
+LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row", "stale_run_from_folder_row")
 
 
 def _is_main_guard(node):
@@ -834,6 +883,7 @@ def _unrun_main():
             self.collected = None
             self.deselected = 0
             self.collection_skipped = 0
+            self.interrupted = False
             self.passed = 0
             self.failed = 0
             self.skipped = 0
@@ -841,6 +891,9 @@ def _unrun_main():
             self.xfailed = 0
             self.xpassed = 0
             self._finished = set()
+
+        def pytest_keyboard_interrupt(self, excinfo):
+            self.interrupted = True
 
         def pytest_deselected(self, items):
             self.deselected += len(items)
@@ -889,6 +942,7 @@ def _unrun_main():
             "collected": plugin.collected,
             "deselected": plugin.deselected,
             "collection_skipped": plugin.collection_skipped,
+            "interrupted": plugin.interrupted,
             "finished": len(plugin._finished),
             "passed": plugin.passed,
             "failed": plugin.failed,
@@ -949,6 +1003,9 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
     deselected = receipt.get("deselected") if isinstance(receipt, dict) else None
     collection_skipped = receipt.get("collection_skipped") if isinstance(receipt, dict) else None
     finished = receipt.get("finished") if isinstance(receipt, dict) else None
+    failed_count = receipt.get("failed") if isinstance(receipt, dict) else None
+    errors_count = receipt.get("errors") if isinstance(receipt, dict) else None
+    interrupted = receipt.get("interrupted") if isinstance(receipt, dict) else None
 
     if rc == 5:
         if (
@@ -960,6 +1017,9 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
             and collected == 0
             and (not PYTEST_ZERO_DESELECTED_REQUIRED or (type(deselected) is int and deselected == 0))
             and (not PYTEST_MODULE_SKIP_FAILS_CLOSED or (type(collection_skipped) is int and collection_skipped == 0))
+            and type(failed_count) is int and failed_count == 0
+            and type(errors_count) is int and errors_count == 0
+            and interrupted is False
         ):
             rc = 0
         elif isinstance(deselected, int) and deselected > 0:
@@ -970,6 +1030,11 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
         elif isinstance(collection_skipped, int) and collection_skipped > 0:
             note = "[unrun] pytest exited 5: module skipped at collection (collection_skipped=%d, collected=%r, ran_script=%s)" % (
                 collection_skipped, collected, ran_script,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif interrupted is True or (isinstance(failed_count, int) and failed_count > 0) or (isinstance(errors_count, int) and errors_count > 0):
+            note = "[unrun] pytest exited 5 with failed=%r errors=%r interrupted=%r (collected=%r, ran_script=%s)" % (
+                failed_count, errors_count, interrupted, collected, ran_script,
             )
             stderr = (stderr + "\n" + note).lstrip("\n")
         else:
@@ -997,6 +1062,19 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
             rc = 1
             note = "[unrun] pytest exited 0 after %r/%r collected items (truncated run)" % (finished, collected)
             stderr = (stderr + "\n" + note).lstrip("\n")
+        elif (
+            type(failed_count) is not int
+            or type(errors_count) is not int
+            or type(interrupted) is not bool
+            or failed_count > 0
+            or errors_count > 0
+            or interrupted
+        ):
+            rc = 1
+            note = "[unrun] pytest exited 0 with failed=%r errors=%r interrupted=%r" % (
+                failed_count, errors_count, interrupted,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
 
     proc = subprocess.CompletedProcess(cmd, rc, res.stdout, stderr)
     proc.receipt = receipt
@@ -1015,6 +1093,8 @@ def format_receipt(receipt):
         v = receipt.get(k, 0)
         if v:
             parts.append("%s=%d" % (k, v))
+    if receipt.get("interrupted"):
+        parts.append("interrupted=1")
     return "[" + " ".join(parts) + "]"
 
 
@@ -1051,25 +1131,34 @@ def main(argv=None):
     a = ap.parse_args(argv)
     skips = load_skips()
     script_only = load_script_only()
+    run_from_folder = load_run_from_folder() if os.path.isfile(RUN_FROM_FOLDER) else []
     run, skipped = plan(tracked_tests(), workflow_text(), skips)
     if a.list:
         n_so = 0
+        n_rf = 0
         for p in run:
             cmds = run_commands(p, REPO, script_only)
             kinds = "+".join("pytest" if "pytest" in c else "script" for c in cmds)
+            notes = []
             so = script_only_for(p, script_only)
             if so is not None:
                 if kinds == "script":
                     n_so += 1
-                    note = "  (script-only: %s; until: %s)" % (so["why"], so["until"])
+                    notes.append("script-only: %s; until: %s" % (so["why"], so["until"]))
                 else:
-                    note = "  (STALE script-only row: no import_time_exit; remove from rows/script-only.csv)"
-            else:
-                note = ""
+                    notes.append("STALE script-only row: no import_time_exit; remove from rows/script-only.csv")
+            rf = run_from_folder_for(p, run_from_folder)
+            if rf is not None:
+                n_rf += 1
+                notes.append("from its folder: %s; until: %s" % (rf["why"], rf["until"]))
+            note = ("  (" + "; ".join(notes) + ")") if notes else ""
             print("run   %-13s %s%s" % (kinds, p, note))
         for p, r in skipped:
             print("skip  %s  (%s: %s)" % (p, r["kind"], r["why"]))
-        print("%d to run (%d script-only via rows/script-only.csv), %d skipped by rows/skip.csv" % (len(run), n_so, len(skipped)))
+        print(
+            "%d to run (%d script-only via rows/script-only.csv, %d from folder via rows/run-from-folder.csv), %d skipped by rows/skip.csv"
+            % (len(run), n_so, n_rf, len(skipped))
+        )
         return 0
     if a.lint:
         unrostered = 0
@@ -1101,6 +1190,12 @@ def main(argv=None):
                             "WARN  %s:1  stale_script_only_row  rostered in rows/script-only.csv but has no import_time_exit (until: %s)"
                             % (so["path"], so["until"])
                         )
+        for rf in run_from_folder:
+            full = os.path.join(REPO, rf["path"])
+            if not os.path.isfile(full):
+                total += 1
+                unrostered += 1
+                print("WARN  %s:1  stale_run_from_folder_row  rostered file missing (until: %s)" % (rf["path"], rf["until"]))
         print("%d lint findings across %d scheduled files (%d unrostered)" % (total, len(run), unrostered))
         return 1 if unrostered else 0
     failed = []
@@ -1115,12 +1210,8 @@ def main(argv=None):
             with open(os.path.join(REPO, p), encoding="utf-8") as f:
                 if not _has_import_time_exit(f.read()):
                     print("WARN  stale rows/script-only.csv entry %s (no import_time_exit; running pytest too)" % p)
-        res, where = attempt(p, REPO, a.timeout, REPO, script_only), ""
-        if res.returncode:
-            # Some older suites open their rows by a path relative to their own folder; try them there too.
-            again = attempt(p, os.path.join(REPO, os.path.dirname(p)), a.timeout, REPO, script_only)
-            if again.returncode == 0:
-                res, where = again, " (from its folder)"
+        cwd, where = working_dir_for(p, REPO, run_from_folder)
+        res = attempt(p, cwd, a.timeout, REPO, script_only)
         rec = getattr(res, "receipt", None)
         if isinstance(rec, dict):
             if rec.get("script_only"):

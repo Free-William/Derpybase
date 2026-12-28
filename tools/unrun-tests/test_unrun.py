@@ -522,6 +522,7 @@ class UnrunTests(unittest.TestCase):
             self.assertTrue(r["why"].strip(), r["rule"])
             self.assertTrue(hasattr(unrun, r["code_symbol"]), r["code_symbol"])
         self.assertEqual(os.path.basename(unrun.SCRIPT_ONLY), os.path.basename(by_rule["explicit_script_only_rows"]["value"]))
+        self.assertEqual(os.path.basename(unrun.RUN_FROM_FOLDER), os.path.basename(by_rule["explicit_run_from_folder_rows"]["value"]))
         self.assertEqual(by_rule["test_prefix_discovery"]["value"], unrun.TEST_PREFIX)
         self.assertEqual(by_rule["class_prefix_discovery"]["value"], unrun.CLASS_PREFIX)
         self.assertEqual(by_rule["async_test_discovery"]["value"], unrun.PYTEST_ASYNC_WARNING_FILTER)
@@ -533,10 +534,147 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
-        # Every rule except explicit_script_only_rows, ast_lint_advisory, pytest_zero_deselected, and
-        # pytest_addopts_stripped (each tested with dedicated multi-file/env/ini tests above) appears in runner-cases.csv.
-        direct_rules = {"explicit_script_only_rows", "ast_lint_advisory", "pytest_zero_deselected", "pytest_addopts_stripped"}
+        # Every rule except the dedicated multi-file/env/ini/cwd rules tested above appears in runner-cases.csv.
+        direct_rules = {
+            "explicit_script_only_rows",
+            "explicit_run_from_folder_rows",
+            "ast_lint_advisory",
+            "pytest_zero_deselected",
+            "pytest_addopts_stripped",
+        }
         self.assertEqual(used_rules | direct_rules, set(by_rule))
+
+    def test_committed_run_from_folder_rows_load_and_validate(self):
+        self.assertTrue(os.path.isfile(unrun.RUN_FROM_FOLDER))
+        rows = unrun.load_run_from_folder()
+        self.assertEqual(
+            [r["path"] for r in rows],
+            ["semantic-layer/ux/suite/test_aliases.py", "semantic-layer/ux/suite/test_drill.py"],
+        )
+        for r in rows:
+            self.assertIn("/", r["path"])
+            self.assertTrue(os.path.isfile(os.path.join(unrun.REPO, r["path"])), r["path"])
+            self.assertTrue(r["why"].strip(), r["path"])
+            self.assertTrue(r["until"].strip(), r["path"])
+        with tempfile.TemporaryDirectory() as d:
+            for bad_csv in (
+                "path,why,until\ntest_root.py,root file cannot run from folder,none\n",
+                "path,why,until\n/sub/test_x.py,leading slash,fix\n",
+                "path,why,until\nsub\\test_x.py,backslash,fix\n",
+                "path,why,until\nsub/../test_x.py,parent traversal,fix\n",
+                "path,why,until\nsub/test_x.py,,fix\n",
+                "path,why,until\nsub/test_x.py,reason,\n",
+                "path,why,until\nsub/test_x.py,r1,u1\nsub/test_x.py,r2,u2\n",
+            ):
+                p = os.path.join(d, "run-from-folder.csv")
+                with open(p, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(bad_csv)
+                with self.assertRaises(ValueError, msg=bad_csv):
+                    unrun.load_run_from_folder(p)
+
+    def test_folder_cwd_rows_and_no_blind_retry(self):
+        # PR 82 codex-derpy retry review: working directory is chosen BEFORE execution from explicit
+        # rows/run-from-folder.csv; no blind failure-triggered retry can drop failing parameters, skip an empty
+        # parameter set, mask a first-run marker failure, or swap an equal-size parameter set.
+        def run_case(test_rel, source, extra_files, folder_rows=None, extra_args=()):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, ".github", "workflows"), exist_ok=True)
+                os.makedirs(os.path.join(d, "tools", "unrun-tests", "rows"), exist_ok=True)
+                shutil.copy2(os.path.join(unrun.HERE, "unrun.py"), os.path.join(d, "tools", "unrun-tests", "unrun.py"))
+                with open(os.path.join(d, "tools", "unrun-tests", "rows", "skip.csv"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("path,kind,why\n")
+                with open(os.path.join(d, "tools", "unrun-tests", "rows", "script-only.csv"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("path,why,until\n")
+                if folder_rows is not None:
+                    with open(os.path.join(d, "tools", "unrun-tests", "rows", "run-from-folder.csv"), "w", encoding="utf-8", newline="\n") as f:
+                        f.write("path,why,until\n")
+                        for row in folder_rows:
+                            f.write("%s,%s,%s\n" % row)
+                tpath = os.path.join(d, test_rel)
+                os.makedirs(os.path.dirname(tpath) or d, exist_ok=True)
+                with open(tpath, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(source)
+                for rel, content in extra_files.items():
+                    ep = os.path.join(d, rel)
+                    os.makedirs(os.path.dirname(ep) or d, exist_ok=True)
+                    with open(ep, "w", encoding="utf-8", newline="\n") as f:
+                        f.write(content)
+                subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+                subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-f", "."], cwd=d, check=True)
+                return subprocess.run(
+                    [sys.executable, os.path.join("tools", "unrun-tests", "unrun.py"), *extra_args],
+                    cwd=d, capture_output=True, text=True, timeout=60,
+                )
+
+        # 1. same_directory: root-level marker test fails on first run and must NOT retry in same dir.
+        same_dir_src = (
+            "from pathlib import Path\n"
+            "def test_first():\n"
+            "    flag = Path('warm')\n"
+            "    ready = flag.exists()\n"
+            "    flag.touch()\n"
+            "    assert ready\n"
+        )
+        p_same = run_case("test_first.py", same_dir_src, {})
+        self.assertEqual(p_same.returncode, 1, p_same.stdout + p_same.stderr)
+        self.assertNotIn("(from its folder)", p_same.stdout)
+
+        # 2. empty_parameters: root fails on rows/b.txt; sub/ has no rows/ -> must NOT retry and skip.
+        param_src = (
+            "from pathlib import Path\n"
+            "import pytest\n"
+            "@pytest.mark.parametrize('p', sorted(Path('rows').glob('*.txt')))\n"
+            "def test_data(p):\n"
+            "    assert p.read_text() == 'valid'\n"
+        )
+        p_empty = run_case("sub/test_data.py", param_src, {"rows/a.txt": "valid", "rows/b.txt": "bad"})
+        self.assertEqual(p_empty.returncode, 1, p_empty.stdout + p_empty.stderr)
+        self.assertIn("[collected=2 passed=1 failed=1]", p_empty.stdout)
+
+        # 3. fewer_parameters: root fails on rows/b.txt; sub/rows/ has only a.txt -> must NOT retry.
+        p_fewer = run_case(
+            "sub/test_subset.py", param_src,
+            {"rows/a.txt": "valid", "rows/b.txt": "bad", "sub/rows/a.txt": "valid"},
+        )
+        self.assertEqual(p_fewer.returncode, 1, p_fewer.stdout + p_fewer.stderr)
+        self.assertIn("[collected=2 passed=1 failed=1]", p_fewer.stdout)
+
+        # 4. equal_size_different_params: even equal parameter counts in sub/rows/ cannot mask root failure.
+        p_equal = run_case(
+            "sub/test_equal.py", param_src,
+            {"rows/a.txt": "valid", "rows/b.txt": "bad", "sub/rows/x.txt": "valid", "sub/rows/y.txt": "valid"},
+        )
+        self.assertEqual(p_equal.returncode, 1, p_equal.stdout + p_equal.stderr)
+        self.assertIn("[collected=2 passed=1 failed=1]", p_equal.stdout)
+
+        # 5. legacy_relative: fails when unrostered, passes ONCE from its folder when explicitly rostered.
+        legacy_src = (
+            "from pathlib import Path\n"
+            "def test_local():\n"
+            "    assert Path('rows/a.txt').read_text() == 'valid'\n"
+        )
+        p_unrostered = run_case("sub/test_local.py", legacy_src, {"sub/rows/a.txt": "valid"})
+        self.assertEqual(p_unrostered.returncode, 1, p_unrostered.stdout + p_unrostered.stderr)
+        p_rostered = run_case(
+            "sub/test_local.py", legacy_src, {"sub/rows/a.txt": "valid"},
+            folder_rows=[("sub/test_local.py", "opens rows/a.txt relative to cwd", "resolve from __file__")],
+        )
+        self.assertEqual(p_rostered.returncode, 0, p_rostered.stdout + p_rostered.stderr)
+        self.assertIn("sub/test_local.py (from its folder)", p_rostered.stdout)
+        self.assertIn("[collected=1 passed=1]", p_rostered.stdout)
+
+        # 6. always_red: stays red with no retry.
+        p_red = run_case("sub/test_red.py", "def test_red():\n    assert False\n", {})
+        self.assertEqual(p_red.returncode, 1, p_red.stdout + p_red.stderr)
+
+        # 7. Missing file in rows/run-from-folder.csv is flagged by --lint.
+        p_lint = run_case(
+            "sub/test_ok.py", "def test_ok():\n    assert True\n", {},
+            folder_rows=[("sub/test_missing.py", "old legacy path", "remove row")],
+            extra_args=("--lint",),
+        )
+        self.assertEqual(p_lint.returncode, 1, p_lint.stdout + p_lint.stderr)
+        self.assertIn("stale_run_from_folder_row", p_lint.stdout)
 
     def test_runner_cases_rows_commands_and_attempt(self):
         # Row-driven test-discovery, count-hook, and receipt-integrity cases (incl. all C96 codex-derpy and claude-derpy probes).
@@ -683,6 +821,12 @@ class UnrunTests(unittest.TestCase):
         assert_cli_catches_all([
             "claude6_forge_main_receipt", "claude6_zero_plugin_failed",
             "claude6_module_skip", "claude6_importorskip", "adv_mixed_pytest_mod_skip",
+        ])
+
+        # PR 82 round-6: teardown/finalizer pytest.exit(returncode=0) + interrupted receipt guard.
+        assert_cli_catches_all([
+            "codex5_teardown_exit0", "codex5_finalizer_exit0",
+            "adv_teardown_pass_exit0", "adv_setup_error_teardown_exit0",
         ])
 
 

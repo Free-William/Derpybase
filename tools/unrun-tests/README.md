@@ -22,28 +22,35 @@ nothing. Control flow, functions, subshells or anything unparseable anywhere in 
 option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redirects, a step's title and comments all name
 nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS. It leaves out the paths in
-`rows/skip.csv` (each with its kind and why) and runs the rest from the repository root (and, if that fails, once
-more from the test's own folder, for older suites that open rows by a relative path). Static AST inspection never suppresses pytest: only exact paths explicitly rostered in `rows/script-only.csv`
+`rows/skip.csv` (each with its kind and why) and chooses each file's working directory **before** execution:
+every file runs from the repository root except exact legacy subfolder paths explicitly rostered in
+`rows/run-from-folder.csv` (with `why` and `until`), which run once from their own folder (no blind failure-triggered
+retry that could drop failing parameters, skip an empty parameter set, or mask a first-run failure). Static AST inspection never suppresses pytest: only exact paths explicitly rostered in `rows/script-only.csv`
 (each with a `why` and an `until` column pointing at moving its import-time exit behind `if __name__ == "__main__":`)
 whose file still lints `import_time_exit` run script-only; stale rows lose exemption at runtime and fail CI/lint.
 Workflow/job/step `env`, shell exports/assignments, and inline `PYTEST_ADDOPTS` withhold pytest coverage credit during
 discovery, and the runner strips any inherited `PYTEST_ADDOPTS` from its own pytest subprocess. Every other
 file runs pytest once in an isolated subprocess with a private temp receipt file (kept out of stdout and `__main__`
-globals; hooks `pytest_deselected`, `pytest_collectreport`, `pytest_collection_finish`, and `pytest_runtest_logreport`)
+globals; hooks `pytest_keyboard_interrupt`, `pytest_deselected`, `pytest_collectreport`, `pytest_collection_finish`,
+and `pytest_runtest_logreport`)
 and clean `sys.argv = [target]`, plus `-W error:async def functions are not natively supported`.
 Unrostered files with a `__main__` guard or without static pytest symbols run as a script first and then via pytest;
 pure-pytest files (test symbols with no `__main__` guard) run pytest only so uncollectable classes fail closed on exit 5.
 Pytest exit code 5 ("no tests collected") counts as a pass **only** after a passing script run **and** when the
-collection hook recorded `collected == 0`, `deselected == 0`, and `collection_skipped == 0` (distinct from
+collection hook recorded `collected == 0`, `deselected == 0`, `collection_skipped == 0`, `failed == 0`, `errors == 0`,
+and `interrupted == False` (distinct from
 `None`/unknown or `> 0`, so `pytest.exit(returncode=5)` after partial collection, `pytest.ini` deselection filters, and
 module-level `pytest.skip(allow_module_level=True)` / `pytest.importorskip` fail closed with explicit diagnostics).
-Exit code 0 also requires a complete, unfiltered receipt (`receipt["rc"] == 0`, `deselected == 0`,
-`collection_skipped == 0`, and `finished >= collected`, failing closed on accidental `atexit`/`Thread` `os._exit(0)`,
-deselection filters, and `pytest.exit(returncode=0)` truncation). Every run line and the final summary print per-file
-and total `collected` / `passed` counts (and any `deselected` / `collection_skipped`) so shrinking suites are visible
+Exit code 0 also requires a complete, unfiltered, clean receipt (`receipt["rc"] == 0`, `deselected == 0`,
+`collection_skipped == 0`, `finished >= collected`, `failed == 0`, `errors == 0`, and `interrupted == False`, failing
+closed on accidental `atexit`/`Thread` `os._exit(0)`, deselection filters, `pytest.exit(returncode=0)` truncation,
+and `pytest.exit(returncode=0)` during teardown or fixture finalizers while preserving the original pytest `rc` in the
+receipt). Every run line and the final summary print per-file
+and total `collected` / `passed` counts (and any `deselected` / `collection_skipped` / `interrupted`) so shrinking suites are visible
 even when green. An advisory AST lint (`--lint`) flags import-time exits (suggesting `rows/script-only.csv` or a
-`__main__` guard), `os._exit` calls, and stale `rows/script-only.csv` entries without ever trusting AST to skip pytest. The runner's rules and regression cases live as rows in
-`rows/runner-rules.csv`, `rows/script-only.csv`, and `rows/runner-cases.csv`, checked equal against `unrun.py` by `test_unrun.py`.
+`__main__` guard), `os._exit` calls, stale `rows/script-only.csv` entries, and missing `rows/run-from-folder.csv`
+entries without ever trusting AST to skip pytest. The runner's rules and regression cases live as rows in
+`rows/runner-rules.csv`, `rows/script-only.csv`, `rows/run-from-folder.csv`, and `rows/runner-cases.csv`, checked equal against `unrun.py` by `test_unrun.py`.
 A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.
 
 ```bash
@@ -53,7 +60,7 @@ python tools/unrun-tests/unrun.py            # run them; exit 1 if any fails, pr
 python tools/unrun-tests/test_unrun.py
 ```
 
-Rows first: `rows/skip.csv` and `rows/script-only.csv` are the only suite configuration, and the file list is derived
+Rows first: `rows/skip.csv`, `rows/script-only.csv`, and `rows/run-from-folder.csv` are the only suite configuration, and the file list is derived
 from the repository and the workflows each time, so there is no second copy to drift.
 
 Some of these suites also run in the site's evidence run (`site/evidence.py`), which a box does by hand; this job

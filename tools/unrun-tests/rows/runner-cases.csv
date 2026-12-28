@@ -913,3 +913,32 @@ def test_hidden():
 if __name__ == ""__main__"":
     print(""script ok"")
 "
+codex5_teardown_exit0,pytest_receipt_integrity,test_teardown.py,pytest,fail,failed=1|interrupted=True,failed=1|interrupted=True,teardown_module calling pytest.exit(returncode=0) after a failing test must fail closed via failed > 0 and pytest_keyboard_interrupt (PR 82 codex-derpy),"import pytest
+def test_failure():
+    assert False
+def teardown_module():
+    pytest.exit(""stop"", returncode=0)
+"
+codex5_finalizer_exit0,pytest_receipt_integrity,test_finalizer.py,pytest,fail,failed=1|interrupted=True,failed=1|interrupted=True,yield fixture finalizer calling pytest.exit(returncode=0) after a failing test must fail closed via failed > 0 and pytest_keyboard_interrupt (PR 82 codex-derpy),"import pytest
+@pytest.fixture
+def value():
+    yield 0
+    pytest.exit(""stop"", returncode=0)
+def test_failure(value):
+    assert value
+"
+adv_teardown_pass_exit0,pytest_receipt_integrity,test_td_pass_exit.py,pytest,fail,interrupted=True,interrupted=True,teardown_module calling pytest.exit(returncode=0) even after a passing test must fail closed via pytest_keyboard_interrupt so skipped cleanup cannot pass green,"import pytest
+def test_ok():
+    assert True
+def teardown_module():
+    pytest.exit(""stop"", returncode=0)
+"
+adv_setup_error_teardown_exit0,pytest_receipt_integrity,test_setup_err_td_exit.py,pytest,fail,errors=1|interrupted=True,errors=1|interrupted=True,fixture setup error followed by teardown_module pytest.exit(returncode=0) must fail closed via errors > 0 and pytest_keyboard_interrupt,"import pytest
+@pytest.fixture
+def broken():
+    raise RuntimeError(""setup boom"")
+def teardown_module():
+    pytest.exit(""stop"", returncode=0)
+def test_ok(broken):
+    assert True
+"

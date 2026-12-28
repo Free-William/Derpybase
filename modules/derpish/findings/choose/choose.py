@@ -61,6 +61,27 @@ def needs_met(need):
     return False   # browser:* and anything new: not from a Python process
 
 
+def valid_size(row):
+    try:
+        return int(row["size"]) >= 0
+    except (TypeError, ValueError):
+        return False
+
+
+def same(a, b):
+    """Keep Python's numeric coercions out of nested answers, including mapping keys."""
+    if type(a) is not type(b):
+        return False
+    if type(a) in (list, tuple):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if type(a) is dict:
+        return len(a) == len(b) and all(
+            any(same(k, key) and same(v, value) for key, value in b.items()) for k, v in a.items())
+    if type(a) in (set, frozenset):
+        return len(a) == len(b) and all(any(same(x, y) for y in b) for x in a)
+    return a == b
+
+
 class Chooser:
     def __init__(self, runners, can_lower, receipts=None, chooser="gate"):
         """runners: {runner name: fn(cols) -> answers}; can_lower: fn(rung) -> True or a reason it can't."""
@@ -109,7 +130,8 @@ class Chooser:
         mine = [r for r in ctx["receipts"] if r["option"] == g["rung"] and r["answers"] != "not_checked"]
         if any(r["answers"] != "witnessed_equal" for r in mine):
             return False, "disagreed with the interpreter on this machine once: barred"
-        if mine:
+        # Earlier versions could write equal receipts for an empty or partial sample.
+        if any(valid_size(r) and int(r["size"]) >= SAMPLE for r in mine):
             return True, ""
         ctx.setdefault("to_earn", []).append(g)   # may still be chosen: it earns trust by a shadow run first
         return True, "not yet checked here (a shadow run of %d rows comes first)" % SAMPLE
@@ -120,7 +142,7 @@ class Chooser:
         cost taken off). A tiny run never sets the per-row rate: 10 rows at 3 ms is not 300,000 ms per million.
         Shadow runs are not timings (they also paid the build)."""
         import math
-        mine = [r for r in ctx["receipts"] if r["option"] == g["rung"] and r["ms"] and r["answers"] == "not_checked"]
+        mine = [r for r in ctx["receipts"] if r["option"] == g["rung"] and valid_size(r) and r["ms"] and r["answers"] == "not_checked"]
         small = [float(r["ms"]) for r in mine if int(r["size"]) < BIG]
         big = [r for r in mine if int(r["size"]) >= BIG]
         call = statistics.median(small) if small else float(g["call ms"])
@@ -169,23 +191,61 @@ class Chooser:
         n = len(next(iter(cols.values()))) if cols else 0
         pick, why, ctx = self.choose(program, n)
         r = pick["rung"]
+
+        def hold(reason):
+            why.append("%s Held: %s; the interpreter runs instead" % (r, reason))
+
+        if any(len(v) != n for v in cols.values()):
+            hold("unequal column lengths")
+            return interpret(cols), "interpret", why
+
+        def attempt(batch, size, want=None):
+            start = time.perf_counter()
+            try:
+                result = self.runners[pick["runner"]](batch)
+                if type(result) is not list:
+                    reason = "runner returned %s, expected list" % type(result).__name__
+                elif len(result) != size:
+                    reason = "length mismatch (runner %d, expected %d)" % (len(result), size)
+                elif want is not None and not same(result, want):
+                    reason = "disagreed with the interpreter"
+                else:
+                    return result, (time.perf_counter() - start) * 1000
+            except Exception as exc:
+                hold("%s: %s" % (type(exc).__name__, exc))
+                return None, None
+            self.keep(subject=program, option=r, size=size, ms="%.3f" % ((time.perf_counter() - start) * 1000),
+                      answers="witnessed_different")
+            hold(reason + ": barred")
+            return None, None
+
         if pick in ctx.get("to_earn", []):
-            k = min(SAMPLE, n)
-            sub = {c: v[:k] for c, v in cols.items()}
-            want = interpret(sub)
+            if n < SAMPLE:
+                hold("too few rows to earn trust (%d of %d)" % (n, SAMPLE))
+                r = "interpret"
+            else:
+                sub = {c: v[:SAMPLE] for c, v in cols.items()}
+                want = interpret(sub)
+                if type(want) is not list or len(want) != SAMPLE:
+                    actual = len(want) if type(want) is list else type(want).__name__
+                    hold("interpreter returned %s, expected a list of %d answers" % (actual, SAMPLE))
+                    return interpret(cols), "interpret", why
+                got, ms = attempt(sub, SAMPLE, want)
+                if got is None:
+                    r = "interpret"
+                else:
+                    self.built.add(r)
+                    self.keep(subject=program, option=r, size=SAMPLE, ms="%.3f" % ms, answers="witnessed_equal")
+                    why.append("%s earned trust here: %d/%d agree" % (r, SAMPLE, SAMPLE))
+        if r != "interpret":
+            # Isolate column replacement and list edits so fallback sees the original batch.
+            out, ms = attempt({c: v[:] for c, v in cols.items()}, n)
+            if out is None:
+                r = "interpret"
+        if r == "interpret":
             t = time.perf_counter()
-            got = self.runners[pick["runner"]](sub)
-            self.built.add(r)
-            ok = sum(a == b for a, b in zip(got, want))
-            self.keep(subject=program, option=r, size=k, ms="%.3f" % ((time.perf_counter() - t) * 1000),
-                      answers="witnessed_equal" if ok == k else "witnessed_different")
-            why.append("%s earned trust here: %d/%d agree" % (r, ok, k) if ok == k else
-                       "%s disagreed (%d/%d): barred, the interpreter runs instead" % (r, ok, k))
-            if ok != k:
-                pick, r = self.rungs[0], "interpret"
-        t = time.perf_counter()
-        out = interpret(cols) if r == "interpret" else self.runners[pick["runner"]](cols)
-        ms = (time.perf_counter() - t) * 1000
+            out = interpret(cols)
+            ms = (time.perf_counter() - t) * 1000
         self.built.add(r)
         self.keep(subject=program, option=r, size=n, ms="%.3f" % ms, answers="not_checked")
         return out, r, why

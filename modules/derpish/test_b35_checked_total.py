@@ -49,13 +49,24 @@ class CheckedTotal(unittest.TestCase):
 
     def test_ticket_sales(self):
         lang = dl.Language(packs=['ticketing'])
-        fixture = Path(__file__).parent / 'packs/ticketing/checked-sales.csv'
+        fixture = Path(__file__).parent / 'examples/checked-sales/steps.csv'
         with fixture.open() as stream:
             steps = list(csv.DictReader(stream))
-        for name, takes in [('sale count', 'row'), ('sales total', 'rows')]:
-            key = _add_prog(lang, name, 'business/ticketing', takes, 'answer',
-                            [(r['name'], r['word'], r['args']) for r in steps if r['program'] == name])
-        engines = list(paths(lang, key))
+        with fixture.with_name('programs.csv').open() as stream:
+            programs = list(csv.DictReader(stream))
+        for program in programs:
+            key = program['program'], program['scope']
+            self.assertNotIn(key, lang.programs)
+            lang.programs[key] = program
+            lang.steps[key] = [r for r in steps if (r['program'], r['scope']) == key]
+        for label, ok, detail in dl.check(lang):
+            self.assertTrue(ok, (label, detail))
+        key = 'sales total', 'business/ticketing'
+        ns = {}
+        exec(cp.to_python(lang, *key), ns)
+        engines = [('run', lambda **kw: dl.run(lang, *key, kw, data='sandbox'), dl.Held),
+                   ('loaded', cp.load_python(lang, *key), dl.Held),
+                   ('standalone', ns['answer'], ns['Held'])]
         for xs, expected in [([2, 1], 3), ([2, -1], 'line 2: negative sale'),
                              ([0, None], 'line 2: sold is blank'),
                              ([1, b'2'], "line 2: sold X'32' is not a whole number"),
@@ -63,7 +74,7 @@ class CheckedTotal(unittest.TestCase):
                              ([2**63 - 1, 1], 'line 2: add up outside 64-bit integer range')]:
             rows = [dict(sold=x) for x in xs]
             want = (None, expected) if isinstance(expected, str) else (expected, None)
-            self.assertEqual(cp.run_sql_rows(lang, *key, rows), [want])
+            self.assertEqual(cp.run_sql_rows(lang, *key, rows, data='sandbox'), [want])
             for mode, run, held in engines:
                 got = run(rows=rows)
                 self.assertEqual((None, got.note) if isinstance(got, held) else (got, None), want, mode)

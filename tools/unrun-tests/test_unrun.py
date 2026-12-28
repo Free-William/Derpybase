@@ -231,7 +231,7 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(kinds, {
             "test_s.py": ["script", "pytest"],
             "test_p.py": ["pytest"],
-            "test_t.py": ["script", "pytest"],
+            "test_t.py": ["pytest"],
             "test_m.py": ["script", "pytest"],
             "test_n.py": ["script", "pytest"],
             "test_q.py": ["script", "pytest"],
@@ -268,16 +268,23 @@ class UnrunTests(unittest.TestCase):
             self.assertEqual(skipped, [])
             for path in run:
                 cmds = unrun.run_commands(path, d)
-                self.assertEqual([cmds[0], cmds[1][:3], cmds[1][-1]], [[sys.executable, path], [sys.executable, "-m", "pytest"], path])
+                self.assertEqual([cmds[0][:3], cmds[0][-1]], [[sys.executable, "-m", "pytest"], path])
 
     def test_committed_skip_rows_load(self):
         rows = unrun.load_skips()
         self.assertTrue(all(r["kind"] for r in rows))
 
     def test_committed_script_only_rows_load_and_validate(self):
+        with open(unrun.SCRIPT_ONLY, encoding="utf-8", newline="") as f:
+            header = next(csv.reader(f))
+        self.assertEqual(header, ["path", "kind", "why", "until"])
         rows = unrun.load_script_only()
-        self.assertEqual(len(rows), 7)
-        for r in rows:
+        import_exit = [r for r in rows if r["kind"] == "import_exit"]
+        main_only = [r for r in rows if r["kind"] == "main_only"]
+        self.assertEqual(len(import_exit), 7)
+        self.assertEqual(len(main_only), 4)
+        self.assertEqual(len(rows), 11)
+        for r in import_exit:
             full = os.path.join(unrun.REPO, r["path"])
             self.assertTrue(os.path.isfile(full), r["path"])
             self.assertTrue(r["why"].strip(), r["path"])
@@ -286,20 +293,119 @@ class UnrunTests(unittest.TestCase):
                 findings = unrun.lint_test_file(f.read())
             self.assertTrue(
                 any(rule == "import_time_exit" for rule, _, _ in findings),
-                f"stale rows/script-only.csv entry (no import_time_exit; delete row): {r['path']}",
+                f"stale rows/script-only.csv import_exit entry (no import_time_exit; delete row): {r['path']}",
             )
+        for r in main_only:
+            full = os.path.join(unrun.REPO, r["path"])
+            self.assertTrue(os.path.isfile(full), r["path"])
+            self.assertTrue(r["why"].strip(), r["path"])
+            self.assertTrue(r["until"].strip(), r["path"])
+            with open(full, encoding="utf-8") as f:
+                src = f.read()
+            self.assertTrue(unrun._has_main_guard(src), f"main_only row lacks __main__ guard: {r['path']}")
+            self.assertFalse(unrun._has_import_time_exit(src), f"main_only row has import_time_exit: {r['path']}")
+            self.assertFalse(unrun._has_pytest_defs(src), f"main_only row has pytest defs: {r['path']}")
+            col = subprocess.run(
+                [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", r["path"]],
+                cwd=unrun.REPO, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30,
+            )
+            self.assertEqual(col.returncode, 5, f"stale main_only row (pytest collected > 0): {r['path']}\n{col.stdout}{col.stderr}")
         with tempfile.TemporaryDirectory() as d:
             for bad_csv in (
-                "path,why,until\na/test_x.py,reason,\n",
-                "path,why,until\na/test_x.py,,move to main\n",
-                "path,why,until\na\\test_x.py,reason,move to main\n",
-                "path,why,until\na/test_x.py,r1,u1\na/test_x.py,r2,u2\n",
+                "path,kind,why,until\na/test_x.py,import_exit,reason,\n",
+                "path,kind,why,until\na/test_x.py,import_exit,,move to main\n",
+                "path,kind,why,until\na/test_x.py,bogus,reason,move to main\n",
+                "path,kind,why,until\na/test_x.py,,reason,move to main\n",
+                "path,kind,why,until\na\\test_x.py,import_exit,reason,move to main\n",
+                "path,kind,why,until\na/test_x.py,import_exit,r1,u1\na/test_x.py,import_exit,r2,u2\n",
             ):
                 p = os.path.join(d, "script-only.csv")
                 with open(p, "w", encoding="utf-8", newline="\n") as f:
                     f.write(bad_csv)
                 with self.assertRaises(ValueError):
                     unrun.load_script_only(p)
+
+    def test_main_only_row_gates_zero_collected_and_lints_stale(self):
+        # cloud/658: collected=0 passes ONLY when rostered as kind=main_only in rows/script-only.csv after a
+        # passing script run; script failure, added pytest failure, or stale main_only rows fail closed.
+        ok_src = (
+            "def run_checks():\n"
+            "    assert 1 + 1 == 2\n"
+            "if __name__ == '__main__':\n"
+            "    run_checks()\n"
+        )
+        fail_script_src = (
+            "def run_checks():\n"
+            "    assert False, 'main_only_script_fail'\n"
+            "if __name__ == '__main__':\n"
+            "    run_checks()\n"
+        )
+        added_pytest_fail = ok_src + "def test_added():\n    assert False, 'added_pytest_boom'\n"
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, ".github", "workflows"), exist_ok=True)
+            os.makedirs(os.path.join(d, "tools", "unrun-tests", "rows"), exist_ok=True)
+            shutil.copy2(os.path.join(unrun.HERE, "unrun.py"), os.path.join(d, "tools", "unrun-tests", "unrun.py"))
+            with open(os.path.join(d, "tools", "unrun-tests", "rows", "skip.csv"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("path,kind,why\n")
+            with open(os.path.join(d, "test_mo.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(ok_src)
+            # Unrostered: collected=0 MUST fail closed with rc=5.
+            res_unrostered = unrun.attempt("test_mo.py", d, 60, repo=d, script_only=[])
+            self.assertEqual(res_unrostered.returncode, 5, res_unrostered.stdout + res_unrostered.stderr)
+            self.assertIn("collected=0 requires", res_unrostered.stderr)
+            # Rostered as main_only: script + pytest both run; collected=0 passes.
+            mo_rows = [{"path": "test_mo.py", "kind": "main_only", "why": "checks in __main__", "until": "convert"}]
+            self.assertEqual(len(unrun.run_commands("test_mo.py", d, script_only=mo_rows)), 2)
+            res_ok = unrun.attempt("test_mo.py", d, 60, repo=d, script_only=mo_rows)
+            self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+            self.assertEqual(res_ok.receipt["collected"], 0)
+            # Script failure fails even when rostered main_only.
+            with open(os.path.join(d, "test_mo.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(fail_script_src)
+            res_sf = unrun.attempt("test_mo.py", d, 60, repo=d, script_only=mo_rows)
+            self.assertNotEqual(res_sf.returncode, 0)
+            self.assertIn("main_only_script_fail", res_sf.stdout + res_sf.stderr)
+            # Added failing pytest function still runs and fails, AND --lint flags stale_script_only_row.
+            with open(os.path.join(d, "test_mo.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(added_pytest_fail)
+            res_ap = unrun.attempt("test_mo.py", d, 60, repo=d, script_only=mo_rows)
+            self.assertEqual(res_ap.returncode, 1, res_ap.stdout + res_ap.stderr)
+            self.assertIn("added_pytest_boom", res_ap.stdout + res_ap.stderr)
+            with open(os.path.join(d, "tools", "unrun-tests", "rows", "script-only.csv"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("path,kind,why,until\ntest_mo.py,main_only,checks in __main__,convert\n")
+            subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+            subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-f", "."], cwd=d, check=True)
+            lint = subprocess.run(
+                [sys.executable, os.path.join("tools", "unrun-tests", "unrun.py"), "--lint"],
+                cwd=d, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(lint.returncode, 1, lint.stdout + lint.stderr)
+            self.assertIn("stale_script_only_row", lint.stdout)
+            # Removing __main__ guard also makes main_only fail both runtime (rc=5) and --lint.
+            with open(os.path.join(d, "test_mo.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("assert True\n")
+            res_nomain = unrun.attempt("test_mo.py", d, 60, repo=d, script_only=mo_rows)
+            self.assertEqual(res_nomain.returncode, 5, res_nomain.stdout + res_nomain.stderr)
+            lint2 = subprocess.run(
+                [sys.executable, os.path.join("tools", "unrun-tests", "unrun.py"), "--lint"],
+                cwd=d, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(lint2.returncode, 1, lint2.stdout + lint2.stderr)
+            self.assertIn("stale_script_only_row", lint2.stdout)
+
+    def test_receipt_overridden_exit0_zero_collected_fails_closed(self):
+        # Even if a conftest hook rewrites session.exitstatus from 5 to 0 when collected == 0,
+        # unrostered collected == 0 must still fail closed.
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "conftest.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("def pytest_sessionfinish(session, exitstatus):\n    if exitstatus == 5:\n        session.exitstatus = 0\n")
+            with open(os.path.join(d, "test_empty_override.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("assert True\n")
+            res = unrun.attempt("test_empty_override.py", d, 60, repo=d, script_only=[])
+            self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+            self.assertIn("collected=0", res.stderr)
+            self.assertEqual(res.receipt["collected"], 0)
+            self.assertEqual(res.receipt["rc"], 0)
 
     def test_stale_script_only_row_still_runs_pytest_and_fails_lint(self):
         # PR 82 claude-derpy probe6 #5: a rostered file that now guards its exit and adds a failing pytest test
@@ -383,6 +489,40 @@ class UnrunTests(unittest.TestCase):
                      "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [{"run": "python3 " + target}]}}}
         run_s, _ = unrun.plan([target], yaml.safe_dump(script_wf), [])
         self.assertNotIn(target, run_s)
+        # PR 82 codex-beast fold5 finding: earlier step writing PYTEST_ADDOPTS to GITHUB_ENV dirties later steps
+        # in the SAME job, while preserving credit for an earlier clean step, a separate job, and unrelated writes.
+        gh_env_dirty = {
+            "on": "push",
+            "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
+                {"run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
+                {"run": base_cmd},
+            ]}},
+        }
+        self.assertIn(target, unrun.plan([target], yaml.safe_dump(gh_env_dirty), [])[0])
+        gh_env_earlier_clean = {
+            "on": "push",
+            "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
+                {"run": base_cmd},
+                {"run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
+            ]}},
+        }
+        self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_earlier_clean), [])[0])
+        gh_env_other_job = {
+            "on": "push",
+            "jobs": {
+                "dirty": {"runs-on": "ubuntu-latest", "steps": [{"run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'}]},
+                "clean": {"runs-on": "ubuntu-latest", "steps": [{"run": base_cmd}]},
+            },
+        }
+        self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_other_job), [])[0])
+        gh_env_unrelated = {
+            "on": "push",
+            "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
+                {"run": 'echo "NODE_PATH=/tmp/x" >> "$GITHUB_ENV"'},
+                {"run": base_cmd},
+            ]}},
+        }
+        self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_unrelated), [])[0])
         # Inherited PYTEST_ADDOPTS in the runner's own environment must be stripped for its pytest subprocess.
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, target), "w", encoding="utf-8", newline="\n") as f:
@@ -403,19 +543,22 @@ class UnrunTests(unittest.TestCase):
                     os.environ["PYTEST_ADDOPTS"] = old
 
     def test_pytest_deselected_guard_preserves_rc_and_catches_filters(self):
-        # PR 82 codex-beast deselection review: local pytest.ini addopts filters emit pytest_deselected;
-        # require deselected == 0 on both exit 0 and exit-5 script fallback, keeping original receipt['rc'].
+        # PR 82 codex-beast deselection review + cloud/658 zero-collected roster rule:
+        # local pytest.ini addopts filters emit pytest_deselected; require deselected == 0 on both exit 0 and
+        # main_only exit 5, keeping original receipt['rc'], and require a main_only row for collected == 0.
+        mo_row = [{"path": "test_pair.py", "kind": "main_only", "why": "checks in __main__", "until": "convert"}]
         cases = [
-            # (name, addopts, has_script, red, expect_receipt_rc, expect_deselected, expect_fail)
-            ("baseline", "", False, True, 1, 0, True),
-            ("partial", "-k ok", False, True, 0, 1, True),
-            ("mixed", "-k ok", True, True, 0, 1, True),
-            ("empty", "-k absent", True, True, 5, 2, True),
-            ("pure_empty", "-k absent", False, True, 5, 2, True),
-            ("green", "", False, False, 0, 0, False),
-            ("no_items", "", True, None, 5, 0, False),
+            # (name, addopts, has_script, red, so_rows, expect_receipt_rc, expect_deselected, expect_fail)
+            ("baseline", "", False, True, [], 1, 0, True),
+            ("partial", "-k ok", False, True, [], 0, 1, True),
+            ("mixed", "-k ok", True, True, [], 0, 1, True),
+            ("empty", "-k absent", True, True, mo_row, 5, 2, True),
+            ("pure_empty", "-k absent", False, True, [], 5, 2, True),
+            ("green", "", False, False, [], 0, 0, False),
+            ("no_items_unrostered", "", True, None, [], 5, 0, True),
+            ("no_items_rostered", "", True, None, mo_row, 5, 0, False),
         ]
-        for name, opt, script, red, want_rec_rc, want_desel, want_fail in cases:
+        for name, opt, script, red, so_rows, want_rec_rc, want_desel, want_fail in cases:
             with tempfile.TemporaryDirectory() as d:
                 body = 'if __name__ == "__main__":\n    pass\n' if script else ""
                 if red is not None:
@@ -424,7 +567,7 @@ class UnrunTests(unittest.TestCase):
                     f.write(body)
                 with open(os.path.join(d, "pytest.ini"), "w", encoding="utf-8", newline="\n") as f:
                     f.write(f"[pytest]\naddopts = {opt}\n")
-                res = unrun.attempt("test_pair.py", d, 60, repo=d, script_only=[])
+                res = unrun.attempt("test_pair.py", d, 60, repo=d, script_only=so_rows)
                 self.assertIsInstance(res.receipt, dict, name)
                 self.assertEqual(res.receipt["rc"], want_rec_rc, f"{name}: {res.receipt}")
                 self.assertEqual(res.receipt["deselected"], want_desel, f"{name}: {res.receipt}")
@@ -440,12 +583,12 @@ class UnrunTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "test_imp_exit.py"), "w", encoding="utf-8", newline="\n") as f:
                 f.write(src)
-            # Without a row in script-only.csv, pytest also runs and fails with internal error 3 on SystemExit(0).
-            self.assertEqual(len(unrun.run_commands("test_imp_exit.py", d)), 2)
+            # Without a row in script-only.csv, pytest runs and fails with internal error 3 on SystemExit(0).
+            self.assertEqual(len(unrun.run_commands("test_imp_exit.py", d)), 1)
             res_unrostered = unrun.attempt("test_imp_exit.py", d, 60, repo=d)
             self.assertEqual(res_unrostered.returncode, 3, res_unrostered.stdout + res_unrostered.stderr)
-            # With an explicit row, only the script runs and passes with script_only receipt.
-            rows = [{"path": "test_imp_exit.py", "why": "exits on import", "until": "guard with __main__"}]
+            # With an explicit import_exit row, only the script runs and passes with script_only receipt.
+            rows = [{"path": "test_imp_exit.py", "kind": "import_exit", "why": "exits on import", "until": "guard with __main__"}]
             self.assertEqual(unrun.run_commands("test_imp_exit.py", d, script_only=rows), [[sys.executable, "test_imp_exit.py"]])
             res_rostered = unrun.attempt("test_imp_exit.py", d, 60, repo=d, script_only=rows)
             self.assertEqual(res_rostered.returncode, 0, res_rostered.stdout + res_rostered.stderr)
@@ -522,11 +665,10 @@ class UnrunTests(unittest.TestCase):
             self.assertTrue(r["why"].strip(), r["rule"])
             self.assertTrue(hasattr(unrun, r["code_symbol"]), r["code_symbol"])
         self.assertEqual(os.path.basename(unrun.SCRIPT_ONLY), os.path.basename(by_rule["explicit_script_only_rows"]["value"]))
+        self.assertEqual(by_rule["script_only_kinds"]["value"], "|".join(unrun.SCRIPT_ONLY_KINDS))
         self.assertEqual(os.path.basename(unrun.RUN_FROM_FOLDER), os.path.basename(by_rule["explicit_run_from_folder_rows"]["value"]))
-        self.assertEqual(by_rule["test_prefix_discovery"]["value"], unrun.TEST_PREFIX)
-        self.assertEqual(by_rule["class_prefix_discovery"]["value"], unrun.CLASS_PREFIX)
         self.assertEqual(by_rule["async_test_discovery"]["value"], unrun.PYTEST_ASYNC_WARNING_FILTER)
-        self.assertEqual(by_rule["pytest_exit5_requires_zero_collected"]["value"], str(unrun.PYTEST_EXIT5_REQUIRES_ZERO_COLLECTED))
+        self.assertEqual(by_rule["zero_collected_requires_row"]["value"], str(unrun.PYTEST_ZERO_COLLECTED_REQUIRES_ROW))
         self.assertEqual(by_rule["pytest_receipt_integrity"]["value"], str(unrun.PYTEST_RECEIPT_REQUIRED))
         self.assertEqual(by_rule["pytest_zero_deselected"]["value"], str(unrun.PYTEST_ZERO_DESELECTED_REQUIRED))
         self.assertEqual(by_rule["pytest_module_skip_fails_closed"]["value"], str(unrun.PYTEST_MODULE_SKIP_FAILS_CLOSED))
@@ -537,6 +679,7 @@ class UnrunTests(unittest.TestCase):
         # Every rule except the dedicated multi-file/env/ini/cwd rules tested above appears in runner-cases.csv.
         direct_rules = {
             "explicit_script_only_rows",
+            "script_only_kinds",
             "explicit_run_from_folder_rows",
             "ast_lint_advisory",
             "pytest_zero_deselected",
@@ -639,13 +782,20 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(p_fewer.returncode, 1, p_fewer.stdout + p_fewer.stderr)
         self.assertIn("[collected=2 passed=1 failed=1]", p_fewer.stdout)
 
-        # 4. equal_size_different_params: even equal parameter counts in sub/rows/ cannot mask root failure.
+        # 4. equal_size_different_params & same_ids (codex-derpy fold5 retry finding): even identical filenames
+        # and parameter IDs in sub/rows/ with different contents cannot mask a root failure.
         p_equal = run_case(
             "sub/test_equal.py", param_src,
-            {"rows/a.txt": "valid", "rows/b.txt": "bad", "sub/rows/x.txt": "valid", "sub/rows/y.txt": "valid"},
+            {"rows/a.txt": "valid", "rows/b.txt": "bad", "sub/rows/a.txt": "valid", "sub/rows/c.txt": "valid"},
         )
         self.assertEqual(p_equal.returncode, 1, p_equal.stdout + p_equal.stderr)
         self.assertIn("[collected=2 passed=1 failed=1]", p_equal.stdout)
+        p_same_ids = run_case(
+            "sub/test_same_ids.py", param_src,
+            {"rows/a.txt": "valid", "rows/b.txt": "bad", "sub/rows/a.txt": "valid", "sub/rows/b.txt": "valid"},
+        )
+        self.assertEqual(p_same_ids.returncode, 1, p_same_ids.stdout + p_same_ids.stderr)
+        self.assertIn("[collected=2 passed=1 failed=1]", p_same_ids.stdout)
 
         # 5. legacy_relative: fails when unrostered, passes ONCE from its folder when explicitly rostered.
         legacy_src = (
@@ -827,6 +977,13 @@ class UnrunTests(unittest.TestCase):
         assert_cli_catches_all([
             "codex5_teardown_exit0", "codex5_finalizer_exit0",
             "adv_teardown_pass_exit0", "adv_setup_error_teardown_exit0",
+        ])
+
+        # PR 82 round-7 (cloud/658): unrostered collected=0 fails closed even with __main__, and __main__-only checks fail.
+        assert_cli_catches_all([
+            "cloud658_unrostered_main_zero_collected",
+            "cloud658_unrostered_broken_class_with_main",
+            "cloud658_main_only_test_fails_script",
         ])
 
 

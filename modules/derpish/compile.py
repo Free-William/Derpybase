@@ -118,9 +118,11 @@ def _check_sql_program_gate(T, program, scope, data="unstated", seen=None):
                     _check_sql_program_gate(T, arg, scope, data, seen)
 
 
-def templates(T, lang):
+def templates(T, lang, *, same_column=False):
+    languages = (lang, lang + " same") if same_column else (lang,)
     with open(os.path.join(T.rows, "targets.csv"), newline="", encoding="utf-8") as f:
-        return {r["word"]: r["template"] for r in csv.DictReader(f) if r["lang"] == lang}
+        return {(r["word"] if r["lang"] == lang else (r["word"], "same")): r["template"]
+                for r in csv.DictReader(f) if r["lang"] in languages}
 
 
 def fill(template, parts):
@@ -1243,9 +1245,9 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
-    tpl = templates(T, "sql")
-    reasons = templates(T, "sql reason")
-    limit_tpl = templates(T, "sql limit")
+    tpl = templates(T, "sql", same_column=True)
+    reasons = templates(T, "sql reason", same_column=True)
+    limit_tpl = templates(T, "sql limit", same_column=True)
     if not _row_has_reason_channel(T, program, scope):
         reasons = {k: v for k, v in reasons.items() if k not in _SQL_HELD2_WORDS or k in _SQL_ARITH_WORDS}
     layers = _Layers()
@@ -2198,6 +2200,29 @@ def _bool_col_expr(flag, val, held=None):
     return "(CASE WHEN %s THEN 1 ELSE 0 END)" % " AND ".join(conds)
 
 
+_SQL_NOT_A_NUMBER_WORDS = {"at least", "more than", "less than", "smaller of", "larger of"}
+
+
+def _sql_mixed_kinds(a, b):
+    """B35 seats free (rule 0): text or a blob against another kind, which Python's _held2 holds as not a number (text
+    against text still orders). Same test as the order words' 'sql' rows in rows/targets.csv; a and b are names."""
+    return "(typeof(%s) || typeof(%s) IN (%s))" % (a, b, _SQL_MIXED_KINDS)
+
+
+# Text or a blob against another non-NULL kind; each side is read once (B35 BP1 keeps nested SQL small).
+_SQL_MIXED_KINDS = ("'textinteger', 'textreal', 'textblob', 'blobinteger', 'blobreal', 'blobtext', "
+                    "'integertext', 'realtext', 'integerblob', 'realblob'")
+
+
+def _sql_not_a_number(word, reasons, parts, notes):
+    """The order words build their own SQL (above), so they add their 'sql reason' row here: kept only where the
+    program has a hold_reason column, as for the other _held2 words."""
+    notes = [note for note in notes if note]
+    if word in _SQL_NOT_A_NUMBER_WORDS and word in reasons:
+        notes.append(fill(reasons[word], parts))
+    return _sql_coalesce(notes)
+
+
 def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None, flags=None, choices_raw=None):
     """Keep the five-field scalar interface for callers that do not carry limits."""
     val, held, reason, eager, _, nullable = _sql_apply_scalar_with_limit(
@@ -2532,8 +2557,19 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_CMP_OPS:
         op = _SQL_ORDER_CMP_OPS[word]
         a, b = parts
-        val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
-        r_col = _sql_coalesce(notes)
+        if word not in _SQL_NOT_A_NUMBER_WORDS:
+            val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
+        elif _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
+            val = "(CASE WHEN %s THEN NULL ELSE ((%s) %s (%s)) END)" % (
+                _sql_mixed_kinds(a, b), _sql_unicode_key(a), op, _sql_unicode_key(b))
+        else:
+            # Bind a compound pair once, so the guard reads each side by name (linear SQL, B35 BP1).
+            val = (
+                "(WITH _derpish_nn(_a, _b) AS (SELECT (%s), (%s)) "
+                "SELECT CASE WHEN %s THEN NULL ELSE ((%s) %s (%s)) END FROM _derpish_nn)"
+                % (a, b, _sql_mixed_kinds("_a", "_b"), _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+            )
+        r_col = _sql_not_a_number(word, reasons, parts, notes)
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True
@@ -2541,23 +2577,31 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_PICK_OPS:
         op = _SQL_ORDER_PICK_OPS[word]
         a, b = parts
+        guarded = word in _SQL_NOT_A_NUMBER_WORDS
         if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
-            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL WHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
-                a, b, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
+            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds(a, b)) if guarded else ""
+            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL %sWHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
+                a, b, guard, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
             )
         else:
+            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds("_a", "_b")) if guarded else ""
             val = (
                 "(WITH _derpish_pk(_a, _b) AS (SELECT (%s), (%s)) "
-                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL "
+                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL %s"
                 "WHEN (%s) %s (%s) THEN _a ELSE _b END FROM _derpish_pk)"
-                % (a, b, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+                % (a, b, guard, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
             )
-        r_col = _sql_coalesce(notes)
+        r_col = _sql_not_a_number(word, reasons, parts, notes)
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True
 
     if word in _SQL_ARITH_WORDS:
+        # A repeated column needs only one type check. Keep all three channels together.
+        same = (word, "same")
+        if (len(parts) == 2 and parts[0] == parts[1] and _SQL_SIMPLE_REF_RE.match(parts[0])
+                and same in tpl and same in reasons and limit_tpl and same in limit_tpl):
+            word = same
         raw_val = fill(tpl[word], parts)
         val = raw_val
         own_r = fill(reasons[word], parts + [raw_val]) if word in reasons else None

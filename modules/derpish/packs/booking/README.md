@@ -54,3 +54,21 @@ One slot of cleaning on the first booking gives `{"peak":4,"short":1,"over":1}`.
 The program checks each pickup against all bookings because demand can rise only at pickups.
 These four programs are proposed. Use `data="sandbox"` with practice rows in `derpish.run`.
 Run `python3 modules/derpish/test_b35_rental_cleaning.py` to compare with a slot scan.
+
+## Trading rooms together
+
+Use the proposed `pair move reason` and `safe pair move` in `calendar/booking`
+with a sandbox schedule and two original snapshots named `first` and `second`.
+Start with a conflict-free schedule. Each ID must identify exactly one current
+row, and the rooms and IDs must differ. Both bookings keep their own times
+and other fields. Only their rooms change. An end touching a start is clear.
+
+For each destination, check the existing move rules after setting aside just
+the other snapshot. If either booking is blocked, the preview keeps the entire
+schedule unchanged. Resolve a Held input before using a preview. This example
+does not reserve rooms or coordinate concurrent writes.
+
+Run `python3 modules/derpish/test_b35_room_exchange.py`. In pair-cases.csv,
+ab and ba count individual moves completed in each sequential order. Both
+orders miss 384 valid trades, including two meetings at the same time in
+different rooms. The paired preview never moves just one meeting.

@@ -313,3 +313,52 @@ rental summary,calendar/booking,8,short,larger of,diff|0
 rental summary,calendar/booking,9,a,new row,"""peak""|peak"
 rental summary,calendar/booking,10,b,with,"a|""short""|short"
 rental summary,calendar/booking,11,answer,with,"b|""over""|over"
+pair move entry,calendar/booking,1,first match,is,entry|first
+pair move entry,calendar/booking,2,second match,is,entry|second
+pair move entry,calendar/booking,3,other,apply move,second match|new second|entry
+pair move entry,calendar/booking,4,answer,apply move,first match|new first|other
+pair move reason,calendar/booking,1,one row,new row,"""first""|first"
+pair move reason,calendar/booking,2,two rows,with,"one row|""second""|second"
+pair move reason,calendar/booking,3,pair rows,values of,two rows
+pair move reason,calendar/booking,4,pair ok,every where,pair rows|valid booking
+pair move reason,calendar/booking,5,schedule ok,every where,schedule|valid booking
+pair move reason,calendar/booking,6,first room,look up,"first|""room"""
+pair move reason,calendar/booking,7,second room,look up,"second|""room"""
+pair move reason,calendar/booking,8,same room,is,first room|second room
+pair move reason,calendar/booking,9,first code,look up,"first|""id"""
+pair move reason,calendar/booking,10,second code,look up,"second|""id"""
+pair move reason,calendar/booking,11,same code,is,first code|second code
+pair move reason,calendar/booking,12,new first,with,"first|""room""|second room"
+pair move reason,calendar/booking,13,new second,with,"second|""room""|first room"
+pair move reason,calendar/booking,14,a row,new row,"""a""|first"
+pair move reason,calendar/booking,15,b row,new row,"""b""|second"
+pair move reason,calendar/booking,16,a list,values of,a row
+pair move reason,calendar/booking,17,b list,values of,b row
+pair move reason,calendar/booking,18,without first,not in,schedule|a list
+pair move reason,calendar/booking,19,without second,not in,schedule|b list
+pair move reason,calendar/booking,20,first reason,move reason,without second|first|new first
+pair move reason,calendar/booking,21,second reason,move reason,without first|second|new second
+pair move reason,calendar/booking,22,first missing,is,"first reason|""missing or duplicate"""
+pair move reason,calendar/booking,23,second missing,is,"second reason|""missing or duplicate"""
+pair move reason,calendar/booking,24,any missing,any of,first missing|second missing
+pair move reason,calendar/booking,25,first old,is,"first reason|""stale"""
+pair move reason,calendar/booking,26,second old,is,"second reason|""stale"""
+pair move reason,calendar/booking,27,any old,any of,first old|second old
+pair move reason,calendar/booking,28,first blocked,is,"first reason|""occupied"""
+pair move reason,calendar/booking,29,second blocked,is,"second reason|""occupied"""
+pair move reason,calendar/booking,30,any blocked,any of,first blocked|second blocked
+pair move reason,calendar/booking,31,blocked result,either,"any blocked|""occupied""|""available"""
+pair move reason,calendar/booking,32,old result,either,"any old|""stale""|blocked result"
+pair move reason,calendar/booking,33,missing result,either,"any missing|""missing or duplicate""|old result"
+pair move reason,calendar/booking,34,room result,either,"same room|""same room""|missing result"
+pair move reason,calendar/booking,35,ticket result,either,"same code|""same ticket""|room result"
+pair move reason,calendar/booking,36,schedule result,either,"schedule ok|ticket result|""invalid schedule"""
+pair move reason,calendar/booking,37,answer,either,"pair ok|schedule result|""invalid proposal"""
+safe pair move,calendar/booking,1,reason,pair move reason,schedule|first|second
+safe pair move,calendar/booking,2,allowed,is,"reason|""available"""
+safe pair move,calendar/booking,3,first room,look up,"first|""room"""
+safe pair move,calendar/booking,4,second room,look up,"second|""room"""
+safe pair move,calendar/booking,5,new first,with,"first|""room""|second room"
+safe pair move,calendar/booking,6,new second,with,"second|""room""|first room"
+safe pair move,calendar/booking,7,updated,each,schedule|pair move entry
+safe pair move,calendar/booking,8,answer,either,allowed|updated|schedule

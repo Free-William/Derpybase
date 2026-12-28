@@ -1,0 +1,26 @@
+program,scope,step,name,word,args
+scan minute,business/parcel returns,1,answer,field,"it|""minute"""
+scan state,business/parcel returns,1,answer,field,"it|""state"""
+latest scan,business/parcel returns,1,minute,scan minute,it
+latest scan,business/parcel returns,2,answer,is,minute|peak
+latest scans,business/parcel returns,1,ordered,in order of,it|scan minute
+latest scans,business/parcel returns,2,final,last of,ordered
+latest scans,business/parcel returns,3,peak,scan minute,final
+latest scans,business/parcel returns,4,answer,keep,it|latest scan
+parcel outcome,business/parcel returns,1,tied,latest scans,it
+parcel outcome,business/parcel returns,2,states,each,tied|scan state
+parcel outcome,business/parcel returns,3,kinds,count different,states
+parcel outcome,business/parcel returns,4,agreed,is,kinds|1
+parcel outcome,business/parcel returns,5,state,first of,states
+parcel outcome,business/parcel returns,6,sent,is one of,"""sent""|states"
+parcel outcome,business/parcel returns,7,delivered,is one of,"""delivered""|states"
+parcel outcome,business/parcel returns,8,pair,either,"delivered|""conflicting scans: delivered, sent""|""conflicting scans: returned, sent"""
+parcel outcome,business/parcel returns,9,three,is,kinds|3
+parcel outcome,business/parcel returns,10,mixed,either,"sent|pair|""conflicting scans: delivered, returned"""
+parcel outcome,business/parcel returns,11,reason,either,"three|""conflicting scans: delivered, returned, sent""|mixed"
+parcel outcome,business/parcel returns,12,conflict,unsure as,"""disagree""|reason"
+parcel outcome,business/parcel returns,13,resolved,either,agreed|state|conflict
+parcel outcome,business/parcel returns,14,size,count,it
+parcel outcome,business/parcel returns,15,empty,is,size|0
+parcel outcome,business/parcel returns,16,absent,unsure as,"""missing""|""no scans"""
+parcel outcome,business/parcel returns,17,answer,either,empty|absent|resolved

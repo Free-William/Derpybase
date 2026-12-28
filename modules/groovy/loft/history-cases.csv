@@ -1,0 +1,9 @@
+finding,action,expected,test
+L1,load custom mute then delete another clip and reopen,keep mute and deletion,loaded base persists
+L2,open out of range or fractional head,refuse before replay,reject bad heads
+L3,undo clip deletion then reopen,preserve original row order,undo restores CSV
+L4,undo while dragging a temporary copy,ask for release and preserve the live copy,active pointer
+L5,export at an undone position,default applied only and optional full history with state,undo restores CSV
+F1,start a different edit while dragging,keep gestures separate,active pointer
+F2,open a stripped base or malformed redo,refuse whole history,reject bad heads
+F3,fail a write after changing songs,remove stale snapshot and warn,failed write

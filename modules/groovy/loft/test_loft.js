@@ -94,6 +94,17 @@ for (const [table, edit, says, name] of [
     ok(m.n >= 4 && m.focus && /edits/.test(second) && await E(() => !document.querySelector('.lf-menu')), 'the Files menu opens with focus inside, arrows move, Esc closes', [m, second]); }
   ok(await E(() => { const t = LOFT.toCSV('clips').trim().split('\n'); return t.length === LOFT.R.clips.length + 1 && t[0] === LOFT.COLS.clips.join(','); }), 'a table saves as CSV with its header and every row');
 
+  await E(() => {
+    const song = JSON.parse(JSON.stringify(LOFT.SHIPPED));
+    song.clips.find(c => c.clip === 'c02').mute = '1';
+    LOFT.load(song);
+    LOFT.edit('Delete c01', r => r.clips.splice(r.clips.findIndex(c => c.clip === 'c01'), 1));
+  });
+  await p.reload(); await p.waitForFunction(() => document.querySelector('.lf-app[data-ready]'));
+  ok(await E(() => LOFT.find('clips', {clip:'c02'}).mute === '1' && !LOFT.find('clips', {clip:'c01'}) &&
+    LOFT.history.head === 1), 'reload keeps a loaded song and its subsequent deletion');
+  await E(() => LOFT.reset());
+
   // ---- 5. the engine renders real sound from the rows, and follows them
   const snd = await E(async () => { const rms = async o => { const b = await LOFT.render(Object.assign({fromBar: 21, toBar: 21, tail: .4}, o)), d = b.getChannelData(0); let sq = 0, pk = 0; for (let i = 0; i < d.length; i++){ sq += d[i] * d[i]; pk = Math.max(pk, Math.abs(d[i])); } return {rms: Math.sqrt(sq / d.length), pk, n: d.length, sr: b.sampleRate}; };
     const out = {}; out.full = await rms({}); out.keys = await rms({only: 'keys'}); out.kick = await rms({only: 'kick'});

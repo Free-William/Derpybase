@@ -1,0 +1,22 @@
+key,text,why
+idle,Ctrl+S saves the workbook in this browser,The status line before the first save on this browser
+when_today,Saved {time},A confirmed save from today; {time} is local hours:minutes
+when_yesterday,Saved yesterday {time},"A confirmed save from yesterday, so a reopened morning tab doesn't read as today"
+when_older,Saved {date} {time},A confirmed save from an older day; {date} is the browser's short local date
+saved_toast,"Saved: {n} {sheets} in this browser",The success toast when the dashboard is empty
+saved_toast_dash,"Saved: {n} {sheets} and the dashboard, in this browser",The success toast when the dashboard has tiles
+sheet_one,sheet,Singular for {sheets}
+sheet_many,sheets,Plural for {sheets}
+fail_status,{again}Save failed. Keep this tab open. Unsaved changes on {list}. Retry with Ctrl+S.,"The status line after a refused write: the edits are still live, and it names what would be lost on reopening"
+fail_status_none,{again}Save failed. Keep this tab open. Retry with Ctrl+S. {last},A refused write when nothing differs from the last confirmed save
+fail_last_none,Nothing was saved in this browser yet.,Filler for {last} with no earlier save
+fail_last_unknown,Your earlier save is still in this browser.,"Filler for {last} when a saved workbook was reopened but its time was damaged, so no time can be named"
+fail_toast,Not saved: this browser refused to store the workbook,The short failure toast; the status line carries the full message
+fail_again,"Try {n}: ","Leads the status line from the second failure in a row, so a screen reader hears each refused retry instead of an unchanged line"
+dashboard,the dashboard,Names the dashboard in {list}
+deleted_sheet,{name} (deleted),"Names a saved sheet deleted since the last save, which reopening would bring back"
+tab_order,the tab order,Names a change in tab order since the last save
+list_and, and ,Joins the last two names in {list}
+list_more,{n} more,Stands in for the names past list_max
+retry,Retry save,The retry button shown only after a failed save
+cutoff_retired,"{list} saved the knowledge clock {cutoff}, which this Studio no longer has. Opened at {now}.","The toast on reopening when a saved sheet names a retired knowledge clock: the sheet opens at the page's clock instead of failing to draw"

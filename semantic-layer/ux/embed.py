@@ -120,6 +120,13 @@ def present_js(page):
     return 'window.PRESENT_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('present', 'present.js'))) + '\n' + script(read(os.path.join('present', 'front.js')))
 
 
+def dock_js(page):
+    """The dock and Watch this number. What a workbook save says, the cue it plays and how its time reads are rows
+    (dock/save_words.csv, save_outcomes.csv, save_rules.csv); dock.js reads them, so a refused write is never "Saved"."""
+    rows = {'words': csv_rows('dock/save_words.csv'), 'outcomes': csv_rows('dock/save_outcomes.csv'), 'rules': csv_rows('dock/save_rules.csv')}
+    return 'window.DOCK_SAVE_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('dock', 'dock.js')) + '\n' + read(os.path.join('dash', 'watch.js')))
+
+
 def dash_move_js(page):
     """Arrange the dashboard: what a move is, the keys and the feel are rows (dash/moves.csv, move_keys.csv,
     move_tunings.csv); arrange.js reads them."""
@@ -144,7 +151,7 @@ def journeys_part(i):
     return part
 
 
-FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'present_js': present_js, 'dash_move_js': dash_move_js, 'known': known,
+FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'present_js': present_js, 'dash_move_js': dash_move_js, 'dock_js': dock_js, 'known': known,
        'dotflow': journeys_part(0), 'triage': journeys_part(1), 'journeys': journeys_part(2)}
 
 if __name__ == '__main__':

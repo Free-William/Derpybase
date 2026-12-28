@@ -67,6 +67,7 @@ jobs:
           modules/derpish/test_b35_bike_desk.py
           modules/derpish/test_b35_booking_grid.py
           modules/derpish/test_b35_booking_context.py
+          modules/derpish/test_b35_hold_reasons.py
           modules/derpish/test_b35_checkout.py
           modules/derpish/test_b35_compile_match.py
           modules/derpish/test_b35_cover_crash.py

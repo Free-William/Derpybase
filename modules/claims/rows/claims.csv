@@ -111,8 +111,8 @@ D2-38,why-hard-doc,Gate row 10 reason covers same key or overlapping period,modu
 D2-39,why-hard-doc,"The C lookup table checks all 4,096 keys",modules/timelines/why-hard/README.md,"A 4,096-byte table; all keys agree",number-in-docs,anthropic
 D2-40,why-hard-doc,All C lookup table keys agree with zero differences,modules/timelines/why-hard/README.md,all keys agree,number-in-docs,anthropic
 D2-41,why-hard-doc,Yosys proves the Verilog forms equal on every key,modules/timelines/why-hard/README.md,Yosys proves them equal on every key,number-in-docs,anthropic
-D2-42,why-hard-doc,Folded Verilog uses 23 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,". 23 four-input FPGA lookup tables from the folded form,",number-in-docs,anthropic
-D2-43,why-hard-doc,Raw lookup Verilog uses 50 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,", 50 from the raw lookup |",number-in-docs,anthropic
+D2-42,why-hard-doc,Folded Verilog uses 34 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,". 34 four-input FPGA lookup tables from the folded form,",number-in-docs,anthropic
+D2-43,why-hard-doc,Raw lookup Verilog uses 43 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,", 43 from the raw lookup (",number-in-docs,anthropic
 D2-44,why-hard-doc,92 distinct input combinations were seen in batches,modules/timelines/why-hard/README.md,"data:
 92 distinct input combinations seen,",number-in-docs,anthropic
 D2-45,why-hard-doc,None of the 92 seen combinations breaks implied.csv,modules/timelines/why-hard/README.md,none breaks it,number-in-docs,anthropic
@@ -187,3 +187,4 @@ D2-105,why-hard-doc,Held everywhere standard R3 remains partly done in rows/resp
 remain partly done.",number-in-docs,google
 D2-106,why-hard-doc,Nothing outside the repo is registered or rechecked today,modules/timelines/why-hard/README.md,"nothing outside the repo
 is registered or rechecked.",number-in-docs,anthropic
+D2-107,why-hard-doc,Regenerated Verilog LUT counts match kernel v0.3.8,modules/timelines/why-hard/README.md,(kernel v0.3.8) |,number-in-docs,anthropic

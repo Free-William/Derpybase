@@ -44,3 +44,6 @@ rental active,calendar/booking,unit,answer,rental active of {1},Busy from pickup
 rental units,calendar/booking,unit,answer,rental units of {1},Quantity reserved by one booking.,B35 rentals,proposed,inferred,
 rental load,calendar/booking,booking,answer,rental load of {1},Sum busy quantities at a pickup including simultaneous pickups.,B35 rentals,proposed,inferred,
 rental summary,calendar/booking,rows,answer,rental summary of {1},Peak demand and shortage for three interchangeable units.,B35 rentals,proposed,inferred,
+pair move entry,calendar/booking,entry,answer,pair move entry for {1},Replace either booking with its updated copy.,B35 pair move,proposed,inferred,
+pair move reason,calendar/booking,schedule|first|second,answer,check pair move of {2} and {3} in {1},Check whether two bookings can move into each other's room together.,B35 pair move,proposed,inferred,
+safe pair move,calendar/booking,schedule|first|second,answer,move {2} and {3} in {1} if clear,Preview moving two bookings into each other's room only when both are valid and free.,B35 pair move,proposed,inferred,

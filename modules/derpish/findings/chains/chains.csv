@@ -1,6 +1,7 @@
 file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
 modules/derpish/examples/bike-guard/steps.csv,thing out,business,away,1,2,1,2,yes,,ok
 modules/derpish/examples/bike-guard/steps.csv,thing list,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/cascade/steps.csv,first tank,business/rain tank,answer,2,3,2,3,yes,,ok
 modules/derpish/examples/checked-sales/steps.csv,sale count,business/ticketing,answer,1,2,1,2,yes,,ok
 modules/derpish/examples/crossfade-chain/steps.csv,mix seconds,music/groovy,answer,1,2,1,2,yes,,ok
 modules/derpish/examples/crossfade-chain/steps.csv,mix fade,music/groovy,answer,1,2,1,2,yes,,ok
@@ -58,6 +59,9 @@ modules/derpish/packs/bike-desk/steps.csv,thing busy,business/thing time,answer,
 modules/derpish/packs/bike-desk/steps.csv,free time,business/thing time,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/bike-desk/steps.csv,thing ready,business/thing time,has key,2,3,2,4,yes,,ok
 modules/derpish/packs/bike-desk/steps.csv,thing ready,business/thing time,answer,1,2,3,8,yes,,ok
+modules/derpish/packs/bike-station/steps.csv,fewest refused returns,business/bike station,answer,1,2,9,512,yes,,ok
+modules/derpish/packs/bike-station/steps.csv,fewest missed hires,business/bike station,answer,1,2,9,512,yes,,ok
+modules/derpish/packs/bike-station/steps.csv,bikes left after pairing,business/bike station,answer,1,2,9,512,yes,,ok
 modules/derpish/packs/booking/steps.csv,overlap window,calendar/booking,safe end,1,2,1,2,yes,,ok
 modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready first start,1,2,1,2,yes,,ok
 modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready first end,1,2,1,2,yes,,ok
@@ -81,6 +85,8 @@ modules/derpish/packs/booking/steps.csv,apply move,calendar/booking,answer,1,2,1
 modules/derpish/packs/booking/steps.csv,move reason,calendar/booking,answer,5,6,6,64,yes,,ok
 modules/derpish/packs/booking/steps.csv,safe move,calendar/booking,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/booking/steps.csv,rental summary,calendar/booking,peak,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair move reason,calendar/booking,answer,7,8,10,256,yes,,ok
+modules/derpish/packs/booking/steps.csv,safe pair move,calendar/booking,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/electronic-music/steps.csv,four on the floor,music/electronic,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/electronic-music/steps.csv,in bar,music/electronic,ready step,1,2,1,2,yes,,ok
 modules/derpish/packs/food-safety/steps.csv,safe to give,business/food pantry/food safety,answer,1,2,1,2,yes,,ok
@@ -121,6 +127,12 @@ modules/derpish/packs/order-disputes/steps.csv,agreed units,business/order dispu
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,total,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,invoice batch,business/order disputes,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,parcel key,business/order disputes,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,scan state,business/order disputes,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,scan conflict,business/order disputes,answer,3,4,3,8,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,parcel outcome,business/order disputes,answer,4,5,4,16,yes,,ok
+modules/derpish/packs/parcel-returns/steps.csv,parcel outcome,business/parcel returns,reason,3,4,3,8,yes,,ok
+modules/derpish/packs/parcel-returns/steps.csv,parcel outcome,business/parcel returns,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,is unclassified year,healthcare/population health,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill supply,healthcare/population health/pharmacy,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill status,healthcare/population health/pharmacy,answer,1,2,1,2,yes,,ok
@@ -150,6 +162,9 @@ modules/derpish/packs/reviewer-receipts/steps.csv,conflicting findings,tables/re
 modules/derpish/packs/service-hours/steps.csv,meter hour,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service verdict,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service status,business/service hours,answer,8,9,8,256,yes,,ok
+modules/derpish/packs/solar/steps.csv,generation over capacity,business/solar,answer,1,2,6,64,yes,,ok
+modules/derpish/packs/solar/steps.csv,load still short,business/solar,answer,1,2,6,64,yes,,ok
+modules/derpish/packs/solar/steps.csv,stored energy left,business/solar,answer,1,2,6,64,yes,,ok
 modules/derpish/packs/studio-suite/steps.csv,picked value ready,studio/suite/answers,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,action roll,games/tabletop/rules,answer,4,5,4,16,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,is a valid die,games/tabletop/rules,ready die,1,2,1,2,yes,,ok

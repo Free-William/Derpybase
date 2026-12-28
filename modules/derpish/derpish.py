@@ -850,13 +850,33 @@ def pair_up(xs, ok, limit=20000):
 
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
-    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18).
+
+    B35 seats free (rule 0, cloud's ruling 2026-12-27): arithmetic on text or a list holds as "not a number: <value>"
+    instead of raising or joining ("1" plus "2" is not "12"); plus still joins two lists. The order words hold text against a number the same way;
+    text against text still orders. rows/targets.csv's 'sql reason' rows say the same for SQL (test_b35_not_a_number)."""
+    arithmetic = what in ("plus", "minus", "times", "distance between")
+    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of")
+    texts = (str, bytes, bytearray)
+
     def g(r, a, b):
         for x in (a, b):
             if isinstance(x, Held):
                 return x
             if x is None:
                 return Held("nothing on one side of %s" % what, "missing")
+        if arithmetic or ordering:
+            odd = [x for x in (a, b) if isinstance(x, texts + (list, tuple, dict, set, frozenset))]
+            # plus still joins two piles of one kind (groovy's "main routes plus to the room"); text never joins.
+            piles = what == "plus" and isinstance(a, (list, tuple)) and type(a) is type(b)
+            if odd and not piles and (arithmetic or not (isinstance(a, texts) and type(a) is type(b))):
+                shown = "0x" + odd[0].hex().upper() if isinstance(odd[0], (bytes, bytearray)) else odd[0]
+                return Held("not a number: %s" % (shown,), "cannot judge")
+            try:
+                return f(a, b)
+            except TypeError:  # any other pair Python can't add or order (a date against a count): never raise
+                bad = [x for x in (a, b) if isinstance(x, bool) or not isinstance(x, (int, float, complex, decimal.Decimal, fractions.Fraction))]
+                return Held("not a number: %s" % ((bad or [a])[0],), "cannot judge")
         return f(a, b)
     return g
 
@@ -885,6 +905,8 @@ def unsure_as(kind, note):
     into concepts they can pass on). The kind is one of rows/unsure.csv, so every agent means the same thing by it."""
     if kind not in unsure_kinds():
         raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind, ", ".join(unsure_kinds())))
+    if isinstance(note, list) and all(isinstance(part, str) for part in note):
+        note = "".join(note)
     return Held(note, kind)
 
 

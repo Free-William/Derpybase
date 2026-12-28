@@ -145,10 +145,16 @@ const URL = 'file://' + path.resolve(PAGE) + '#build';
   check('Duplicate left of the open tab keeps every sheet and the copy as they were (B41)', dup.names.join('|') === 'T0|T0 (copy)|T1|T2|T3' &&
     dup.specs[1] === dup.was[0] && dup.specs[2] === dup.was[1] && dup.specs[3] === dup.was[2] && dup.specs[4] === dup.was[3] && JSON.parse(dup.specs[4]).tipx.note === dup.edited, {names: dup.names, specs: dup.specs, was: dup.was});
   // round 4 (antigravity R3b-B1, codex on derpy): viewing the Dashboard after a save, with a freshly pinned tile, is no
-  // edit; changing a tile still is
-  const fr = await p.evaluate(() => { DOCK.save(); pin('Fresh tile'); DOCK.save(); const t = state.dash[state.dash.length - 1], had = !!t.fresh;
-    switchTab('dash'); const u = DOCK.unsaved(); t.title = 'Renamed tile'; const u2 = DOCK.unsaved(); state.dash.pop(); DOCK.save(); switchTab('build'); return {had, cleared: !t.fresh, u, u2}; });
+  // edit; changing a tile still is. pin() alone never sets fresh (studio.html 9785); the AI playback (10124) and Flow
+  // (14848) callers set it after pin, so the fixture does the same. A plain Build pin, with no fresh field, is checked too.
+  const fr = await p.evaluate(() => { DOCK.save(); pin('Fresh tile'); state.dash[state.dash.length - 1].fresh = true; DOCK.save();
+    const t = state.dash[state.dash.length - 1], had = t.fresh === true;
+    switchTab('dash'); const u = DOCK.unsaved(); t.title = 'Renamed tile'; const u2 = DOCK.unsaved(); state.dash.pop(); DOCK.save(); switchTab('build');
+    pin('Plain tile'); DOCK.save(); const t2 = state.dash[state.dash.length - 1], plain = !('fresh' in t2);
+    switchTab('dash'); const u3 = DOCK.unsaved(); state.dash.pop(); DOCK.save(); switchTab('build');
+    return {had, cleared: !t.fresh, u, u2, plain, u3}; });
   check('opening the Dashboard after saving a just-pinned tile is not an unsaved change; editing a tile is', fr.had && fr.cleared && !fr.u.length && fr.u2.includes('the dashboard'), fr);
+  check('opening the Dashboard after saving a plain Build pin (no fresh field) is not an unsaved change', fr.plain && !fr.u3.length, fr);
   await ctx.close();
 
   // 6. the time reads the same after reopening, whatever the zone
@@ -208,8 +214,12 @@ const URL = 'file://' + path.resolve(PAGE) + '#build';
       await q.evaluate(() => { while (DOCK.WB.sheets.length < 2) DOCK.newSheet(); DOCK.save(); const o = JSON.parse(localStorage.getItem('derpy-dock-workbook'));
         o.cur = -1; o.sheets[1].spec.cutoff = 'CUT-RETIRED-TEST'; localStorage.setItem('derpy-dock-workbook', JSON.stringify(o)); });
       await q.reload(); await q.waitForFunction(() => window.DOCK && window.PICKER, null, {timeout: 5000}).catch(() => {}); await q.waitForTimeout(150);
-      const s9 = await q.evaluate(() => { if (!window.DOCK) return {dock: false}; const r = {dock: true, cur: DOCK.WB.cur, u: DOCK.unsaved()}; DOCK.useSheet(1); r.s = state.cutoff; r.p = document.getElementById('cutoff').value; r.known = r.s in M.cutoffs; return r; });
+      const s9 = await q.evaluate(() => { if (!window.DOCK) return {dock: false}; const r = {dock: true, cur: DOCK.WB.cur, u: DOCK.unsaved()};
+        // A retired cutoff crashes the render before the S9 assertion can report the broken recovery.
+        if (!Object.prototype.hasOwnProperty.call(M.cutoffs, DOCK.WB.sheets[1].spec.cutoff)) return {...r, known: false};
+        DOCK.useSheet(1); r.s = state.cutoff; r.p = document.getElementById('cutoff').value; r.known = r.s in M.cutoffs; return r; });
       check('a workbook saved with open tab -1 and a retired clock still opens Studio, on the first tab, at a clock it has', s9.dock && s9.cur === 0 && s9.known && s9.s === s9.p && !s9.u.length, s9);
+      if (!s9.known) { await c.close(); continue; } // Do not reopen a known-broken sheet in the next fixture.
       // round 4 (antigravity R3b-M1, R3b-L1): a key this Studio doesn't know on an unopened sheet doesn't make it
       // unsaved when opened, and a sheet saved with no name gets one
       await q.evaluate(() => { DOCK.useSheet(0); DOCK.save(); const o = JSON.parse(localStorage.getItem('derpy-dock-workbook'));

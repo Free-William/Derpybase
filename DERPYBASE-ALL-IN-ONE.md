@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-29T11:17Z from commit `088558bb` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-29T12:32Z from commit `affa93e7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -51,7 +51,7 @@ acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-not
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
 9a75873bec25175f1254c748c801687985bb3c9c4ed5a17999608e5f0cd76abf  kernel/README.md
-e97828b0a5e46be3b9b593e120f1a0ac45e283adb4eacce0af4734dbced704e0  kernel/derpybase_mini.py
+63ab5dbc29941d5259dfb13d572029d2d1cbf979d2ce2809292d95a4243a4c9c  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -3325,7 +3325,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
                                    retry_of.get(srow, (0, None))[1])
                 continue
-            day = vf or learned_at[:10]   # the dictionary in force on the day the value holds (cold read 2026-12-25, break 8)
+            day = vf or FIRST_DAY   # the dictionary in force on the day the value holds (cold read 2026-12-25, break 8)
             term = _term(conn, attr, on=day)
             if term is None or not term["meaning"] or not term["type"]:
                 refusals.append("%s: attribute '%s' has no complete dictionary entry (meaning and type) in force on %s (C3)"
@@ -3433,7 +3433,7 @@ def _authority(policy, seq=lambda srow: 0):
     Input order never decides which source is stored, and corroboration never changes anyone's approval."""
     def key(r):
         _rid, srow, ent, attr, value, source, origin, vf, vt = r
-        return (ent, attr, vf or "", seq(srow), 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
+        return (ent, attr, -seq(srow), vf or "", 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
     return key
 
 
@@ -3478,8 +3478,8 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         if not later:
             for newer in conn.execute(
                     "SELECT stmt_id, admitted_in, valid_from, valid_to FROM current"
-                    " WHERE entity=? AND attr=? AND (approval='approved' OR (? AND source=?))",
-                    (ent, attr, not approved, source)):
+                    " WHERE entity=? AND attr=? AND (approval='approved' OR ?)",
+                    (ent, attr, not approved)):
                 if _word_pos(conn, newer[0], newer[1]) > after:
                     reduced = _minus(remaining, newer[2:])
                     if reduced != remaining:
@@ -3513,6 +3513,17 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
     if not approved and remaining != [(vf, vt)]:
+        # Older pending words yield only the days this retry actually recovered.
+        pending = conn.execute("SELECT stmt_id, admitted_in, value, valid_from, valid_to FROM current"
+                               " WHERE entity=? AND attr=? AND approval='proposed'", (ent, attr)).fetchall()
+        for sid, batch, previous, start, end in pending:
+            if _word_pos(conn, sid, batch) >= after:
+                continue
+            spans = [(start, end)]
+            for cut in remaining:
+                spans = _minus(spans, cut)
+            if spans != [(start, end)]:
+                _replace_with_pieces(conn, sid, previous, spans, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
         # Keep the proposal pending only on uncovered days. A trim must never promote it.
         _replace_with_pieces(conn, cur.lastrowid, value, remaining, blocker, ent, attr, learned_at, batch_id, srow)
     if approved:   # ... and over overlapping periods with other starts (BUG-02)
@@ -3742,7 +3753,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             if ((entity.startswith("term:") and a in SEED_TERM_ATTRS)
                     or (entity.startswith("edge:") and a in ("from", "kind", "to", "rule"))):
                 continue
-            day = vf or at[:10]
+            day = vf or FIRST_DAY
             t = _term(conn, a, on=day)
             if t is None or not t["meaning"] or not t["type"]:
                 raise Refusal(["%s.%s cannot be approved on %s: attribute '%s' has no complete dictionary entry"
@@ -3776,7 +3787,10 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
             batch = conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (sid,)).fetchone()[0]
             piece = _piece_of(conn, sid, batch) is not None
-            if not piece:   # a cut boundary does not restate the whole same-start value
+            if piece:
+                _outcome(conn, decision_id, "approval (trims #%d, part 1)" % sid, entity, a,
+                         "trimmed", cur.lastrowid, value, source, origin)
+            else:   # a cut boundary does not restate the whole same-start value
                 # the approved value this proposal waited beside is replaced now, by decision (see _write)
                 conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE entity=? AND attr=? AND approval='approved'"
                              " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?"

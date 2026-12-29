@@ -12,3 +12,10 @@ F09,test_f09,Decisions and batches use disjoint identifiers
 F10,test_f10,Only structural fields contribute to edge approval
 F11,test_f11,Ignore reversed spans in conflicts and withdraw a same-source disagreement on agreement
 F12,test_f12,Parse hold IDs as ASCII digits and compare numeric replay values with SQLite TEXT affinity
+F03,test_r4_order,Process newer hold groups first regardless of valid start
+F03,test_r4_newer,Newer proposals reserve overlapping days across sources
+F03,test_r4_older,Recovered days displace older pending claims on those days only
+F07,test_r4_second_approval,Preserve cut boundaries across repeated decisions
+F04,test_r4_historical,Only consult dictionary dates within the fact span
+F04,test_r4_domain,Initial unknown codes hold and later domain violations refuse regardless of intake month
+F08,open,Reader policy awaits owner decision

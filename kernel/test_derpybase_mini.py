@@ -2084,6 +2084,13 @@ def _held_then(conn, held, later, allow):
 
 def test_review_v039_overlap_order():
     conn = fresh()
+    result = _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "ai", "inferred", "2026-01-01", "2026-06-30"),
+                        [[row("1", "cust:aster", "status", "CLOSED", "erp", "observed", "2025-12-01", "2026-01-31")],
+                         [row("1", "cust:aster", "status", "LATE", "erp", "observed", "2026-02-01", "2026-06-30")]],
+                        "OPEN|CLOSED|PAUSED|LATE")
+    check("two newer periods fully cover the older pending retry",
+          result["overtaken"] == 1 and all(v != "PAUSED" for _, _, v, _ in _spans(conn)), str(_spans(conn)))
+    conn = fresh()
     _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-01-01", "2026-12-31"),
                [[row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")],
                 [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-09-01", "2026-09-30")]],

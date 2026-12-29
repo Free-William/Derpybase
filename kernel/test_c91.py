@@ -27,6 +27,60 @@ def term(attr, field, value, start=None, end=None, origin="supplied"):
 
 
 class KernelCases(unittest.TestCase):
+    def test_r4_second_approval(self):
+        self.split_retry()
+        db.approve(self.c, "cust:1", "owner", "D", "2026-01-12T00:00Z")
+        self.put(13, fact("C", "status", "2026-06-01", "2026-06-15", "ai", "inferred"))
+        db.approve(self.c, "cust:1", "owner", "E", "2026-01-14T00:00Z")
+        self.assert_june()
+
+    def assert_june(self):
+        self.assertEqual([("C", "ai", "2026-06-01", "2026-06-15"),
+                          ("B", "crm", "2026-06-16", "2026-06-30"),
+                          ("A", "crm", "2026-07-01", "2026-12-31")], self.c.execute(
+            "SELECT value,source,valid_from,valid_to FROM current WHERE entity='cust:1'"
+            " AND valid_from>='2026-06-01' ORDER BY valid_from").fetchall())
+
+    def test_r4_newer(self):
+        self.split_retry("ai")
+        db.approve(self.c, "cust:1", "owner", "D", "2026-01-12T00:00Z")
+        self.assert_june()
+
+    def test_r4_older(self):
+        self.put(2, fact("A", "status", "2026-06-01", "2026-06-30", origin="inferred"))
+        self.put(3, fact("B", "status", "2026-03-01", "2026-06-30", origin="inferred"))
+        self.put(4, fact("A", "status", "2026-04-01", "2026-05-31"))
+        self.put(5, term("status", "allowed", "A|B"))
+        self.release()
+        self.assertEqual([("B",)], self.c.execute(
+            "SELECT value FROM current WHERE entity='cust:1' AND valid_from='2026-06-01'").fetchall())
+
+    def test_r4_order(self):
+        self.put(2, *[fact("B", "status", "2026-01-01", "2026-06-30", origin="inferred", entity=e)
+                       for e in ("cust:1", "cust:2")])
+        self.put(3, fact("C", "status", "2026-03-01", "2026-05-31"),
+                 fact("C", "status", "2026-02-01", "2026-06-30", entity="cust:2"))
+        self.put(4, term("status", "allowed", "A|B|C"))
+        self.release()
+        self.assertEqual([("cust:1", "2026-01-01", "2026-02-28"), ("cust:1", "2026-06-01", "2026-06-30"),
+                          ("cust:2", "2026-01-01", "2026-01-31")], self.c.execute(
+            "SELECT entity,valid_from,valid_to FROM current WHERE approval='proposed' ORDER BY entity,valid_from").fetchall())
+        db.approve(self.c, "cust:1", "owner", "D", "2026-01-12T00:00Z")
+
+    def test_r4_historical(self):
+        self.put(2, term("tier", "type", "integer", "2026-07-01"))
+        db.stage(self.c, "past", [dict(fact("blue", end="2026-06-30", origin="inferred"), source_row="1")])
+        db.admit(self.c, "past", "2026-08-01T00:00Z")
+        db.approve(self.c, "cust:1", "owner", "D", "2026-08-02T00:00Z")
+
+    def test_r4_domain(self):
+        self.put(2, term("status", "allowed", "A|B"))
+        self.put(3, term("status", "allowed", "A", "2026-07-01"))
+        for month in ("03", "08"):
+            db.stage(self.c, month, [dict(fact("B", "status"), source_row="1")])
+            with self.assertRaisesRegex(db.Refusal, "domain"):
+                db.admit(self.c, month, "2026-%s-01T00:00Z" % month)
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -53,7 +107,7 @@ class KernelCases(unittest.TestCase):
         self.put(4, fact("A", "status", "2026-04-01", "2026-05-31"))
         self.put(5, term("status", "allowed", "A|B|C"))
         if newer_proposal:
-            self.put(6, fact("C", "status", "2026-06-01", "2026-06-15", origin="inferred"))
+            self.put(6, fact("C", "status", "2026-06-01", "2026-06-15", source="ai" if newer_proposal == "ai" else "crm", origin="inferred"))
         self.release()
 
     def test_r3_01(self):
@@ -249,8 +303,11 @@ class KernelCases(unittest.TestCase):
 
     def test_rules(self):
         rules = db._rows("c91.csv")
-        self.assertEqual({"F%02d" % n for n in range(1, 13) if n != 8}, {r["finding"] for r in rules})
+        self.assertEqual({"F%02d" % n for n in range(1, 13)}, {r["finding"] for r in rules})
         for rule in rules:
+            if rule["finding"] == "F08":
+                self.assertEqual("open", rule["test"])
+                continue
             self.assertTrue(rule["rule"] and callable(getattr(self, rule["test"])))
 
 

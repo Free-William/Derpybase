@@ -1,0 +1,25 @@
+# Doc truth (tools/doc-truth): the stable docs are checked against the decisions that replaced older approaches
+# (rows/truths.csv). Stale wording (rows/patterns.csv), drifted rows (rows/ties.csv) and the register of finds
+# (rows/register.csv) fail the run; frozen records (rows/frozen.csv) are never read.
+name: doc-truth
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  doc-truth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The checker's tests, then the docs
+        run: python tools/doc-truth/test_truth.py

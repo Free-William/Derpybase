@@ -14,7 +14,7 @@ The tower, the baggage tags and the index cards are one form on the hybrids benc
 
 Built with: Studio's Hybrids tab, in the Bonkers work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## The hourglass, built from a sentence
 
@@ -26,7 +26,7 @@ The hourglass is a form on the hybrids bench: what to draw, what the width shows
 
 Built with: Studio's Hybrids tab, in the Ledger work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Pivot and unpivot, built from a sentence
 
@@ -38,7 +38,7 @@ Tall rows and wide tables hold the same facts. On the bench the direction, the g
 
 Built with: Studio's Hybrids tab, in the Deep focus work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## One tall table: the tower
 
@@ -122,7 +122,7 @@ What needs only the rows and the spec is core; what reaches an outside tool, acc
 
 Built with: The checker's own map page, drawn from its rows.
 
-Read more: [PR 62](https://github.com/Free-William/Derpybase/pull/62) · added 2026-12-04
+Read more: PR 62 · added 2026-12-04
 
 ---
 

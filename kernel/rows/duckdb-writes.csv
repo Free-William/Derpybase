@@ -11,3 +11,5 @@ initialization,initialize only an empty catalog across all schemas including sta
 reopen,compare the catalog with a fresh kernel schema and check duck_version before installing policy rows
 commit_failure,roll back if active and preserve the original error when DuckDB already ended the transaction
 wiki_order,sort relationship links by edge across batches on both engines
+writer_version,Require DuckDB 2.0.1 before opening a native store. Under contention 1.4.3 had 3 lock timeouts and 25/100 approvals. 2.0.1 passed 300/300.
+power_loss,Disposable VM power loss replay passed. Physical disk power loss remains untested.

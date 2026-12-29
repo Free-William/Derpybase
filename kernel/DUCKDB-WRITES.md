@@ -4,11 +4,11 @@ Use `connect(path, backend="duckdb")` or `derpybase_cli.py --backend duckdb --st
 
 One process owns each DuckDB file. Other processes retry an open for up to the kernel busy timeout. Within one process, kernel writes serialize across connections. Use one connection per thread and let the gate own each transaction. This adapter supports the mini kernel's SQL only. A long-lived owner can time out another process. Direct SQL, caller-managed write transactions and arbitrary nested savepoints are outside this contract.
 
-A retry stages intake before its admission. When an admission fails, the gate rolls back the entire transaction and replays only that staging prefix in a new transaction with the failure receipt. A crash before this commit leaves neither. IDs use sequences and can have gaps. Normal commits use DuckDB's WAL. Checkpointing on every write is unnecessary for the tested process crashes. Power loss was not tested.
+A retry stages intake before its admission. When an admission fails, the gate rolls back the entire transaction and replays only that staging prefix in a new transaction with the failure receipt. A crash before this commit leaves neither. IDs use sequences and can have gaps. Normal commits use DuckDB's WAL. Checkpointing on every write is unnecessary for the tested process crashes. The disposable VM power loss replay passed. Physical disk power loss remains untested.
 
 For replay, pass one exported intake batch with original row_id and batch_id to stage_replay. That restores order before staging. The caller supplies the full batch. Duplicate and absent ordinals are refused.
 
-Run from kernel with Python 3 and DuckDB installed.
+Run from kernel with Python 3 and DuckDB 2.0.1 installed. The experimental writer refuses any other version before opening the file. Under contention 1.4.3 had three lock timeouts and 25/100 approvals. Version 2.0.1 passed 300/300.
 
 - `python test_duck_store.py` runs 74 kernel cases. The SQLite-specific exclusions are in rows/duckdb-lane.csv. The CLI subprocess uses the selected engine. Case 33.1 covers fresh and reopened native stores. SQLite alone tests legacy upgrades.
 - `python test_duck_faults.py` tests catalog mismatches, failed commit recovery, wiki link order, interrupted approval, retry evidence across process death and reversed Parquet intake.

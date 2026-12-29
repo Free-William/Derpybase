@@ -32,6 +32,16 @@ def fail_retry(c, crash=False):
 
 
 class Native(unittest.TestCase):
+    def test_writer_version_refused_before_open(self):
+        import duckdb
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "new.duckdb"
+            for version in ("1.4.3", "1.3.0", "2.0.0", "2.0.2"):
+                with self.subTest(version=version), patch.object(duckdb, "__version__", version):
+                    with self.assertRaisesRegex(db.Refusal, "requires DuckDB 2[.]0[.]1.*" + version):
+                        connect(path).close()
+                    self.assertFalse(path.exists())
+
     def test_reopen_requires_kernel_catalog(self):
         import duckdb
         for ddl in ("CREATE TABLE store_rules(id INTEGER, label VARCHAR)",

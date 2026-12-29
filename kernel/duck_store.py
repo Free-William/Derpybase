@@ -155,6 +155,8 @@ def _expected_catalog(schema):
 
 def open_duck(path, schema, version, busy_ms, refusal):
     import duckdb
+    if duckdb.__version__ != "2.0.1":
+        raise refusal([f"Experimental writer requires DuckDB 2.0.1, found {duckdb.__version__}"])
     deadline = time.monotonic() + busy_ms / 1000
     delay = .01
     with _writer:

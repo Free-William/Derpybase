@@ -69,7 +69,7 @@ class Parity(unittest.TestCase):
                     self.assertIsNone(result[0])
                     if word == "divided by":
                         self.assertTrue(result[1])
-        for word in ("smallest of", "largest of", "without repeats", "in order of"):
+        for word in ("smallest of", "largest of", "in order of"):
             with self.subTest(word=word):
                 steps = ([("xs", "in order of", "rows|read a"), ("z", "each", "xs|read a")]
                          if word == "in order of" else [("xs", "each", "rows|read a"), ("z", word, "xs")])
@@ -77,6 +77,24 @@ class Parity(unittest.TestCase):
                 self.assertEqual(got, [(None, "incomparable list values")])
                 self.assertEqual(self.sql(steps, [dict(a=2), dict(a=1.5)], "rows")[0][0],
                                  2 if word == "largest of" else 1.5)
+
+    def test_missing_division(self):
+        steps = [self.field("a"), self.field("b"), ("z", "divided by", "a|b")]
+        for bad in ("abc", b"x"):
+            self.assertEqual(self.sql(steps, [dict(a=None, b=bad), dict(a=bad, b=None)]),
+                             [(None, None), (None, None)])
+
+    def test_key_order(self):
+        for steps, values, expected in [
+            ([("xs", "each", "rows|read a"), ("z", "without repeats", "xs")],
+             [b"x", "a", 1, None, 1], [None, 1, "a", b"x"]),
+            ([("xs", "in order of", "rows|read a"), ("z", "each", "xs|read a")],
+             [1, None, 0], [None, 0, 1]),
+        ]:
+            rows = [dict(a=v) for v in values]
+            self.assertEqual(self.sql(steps, rows, "rows"), [(v, None) for v in expected])
+            self.assertEqual(dl.run(self.t, "probe", "", dict(rows=rows)), expected)
+            self.assertEqual(cp.load_python(self.t, "probe", "")(rows), expected)
 
     def lanes(self, steps, rows, expected):
         self.add("probe", steps)

@@ -13,7 +13,7 @@ day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
 put together,python,put_together({1}),,B35: A held input list holds the union. Held elements remain in the sorted union.
-without repeats,python,_sort({1}),,Python: holds sort after every value
+without repeats,python,_sort({1}),,Python: use group key order (missing then numbers then text then bytes then holds)
 count,python,list_count({1}),,B35: A held list or member holds the tally with its reasons.
 group,python,"groups_by({1}, {2})",,
 count each,python,"_pile_map((___k, len({1}[___k])) for ___k in group_keys({1}))",,
@@ -71,7 +71,7 @@ year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
 divided by,python,"divided_by({1}, {2})",,
 divided by,sql,"(CASE WHEN typeof({1}) IN ('text','blob') OR typeof({2}) IN ('text','blob') THEN NULL WHEN {2} = 0 THEN NULL WHEN (typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992)) THEN NULL ELSE CAST({1} AS REAL) / {2} END)",,"SQL: NULL stands for held (divided by zero, or a whole number past 2^53 that SQLite would round before dividing; C55 numbers)"
-divided by,sql reason,"(CASE WHEN typeof({1}) IN ('text','blob') OR typeof({2}) IN ('text','blob') THEN 'not a number' WHEN {1} IS NOT NULL AND {2} IS NOT NULL AND {2} = 0 THEN 'divided by zero' WHEN {1} IS NOT NULL AND {2} IS NOT NULL AND ((typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992))) THEN 'divided by outside 53-bit exact integer range' END)",,"SQL: report division by zero and 53-bit integer precision holds instead of silent NULL"
+divided by,sql reason,"(CASE WHEN {1} IS NULL OR {2} IS NULL THEN NULL WHEN typeof({1}) IN ('text','blob') OR typeof({2}) IN ('text','blob') THEN 'not a number' WHEN {1} IS NOT NULL AND {2} IS NOT NULL AND {2} = 0 THEN 'divided by zero' WHEN {1} IS NOT NULL AND {2} IS NOT NULL AND ((typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992))) THEN 'divided by outside 53-bit exact integer range' END)",,"SQL: report division by zero and 53-bit integer precision holds instead of silent NULL"
 add up each,python,"add_up_each({1}, {2})",,
 divide each,python,"divide_each({1}, {2})",,
 each pile,python,"_pile_map((___k, {2}({1}[___k])) for ___k in group_keys({1}))",,
@@ -80,7 +80,7 @@ add up,python,add_up({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"unsure_as({1}, {2})",,
 your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
-in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
+in order of,python,"held_last({1}, {2})",,Python: missing keys first and held keys last in input order
 first of,python,"({1} if isinstance({1}, Held) else (({1})[0] if ({1}) else Held('nothing to take the first of')))",,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,"({1} if isinstance({1}, Held) else (({1})[-1] if ({1}) else Held('nothing to take the last of')))",,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,

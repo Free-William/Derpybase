@@ -856,7 +856,8 @@ def _held2(f, what):
     instead of raising or joining ("1" plus "2" is not "12"); plus still joins two lists. The order words hold text against a number the same way;
     text against text still orders. rows/targets.csv's 'sql reason' rows say the same for SQL (test_b35_not_a_number)."""
     arithmetic = what in ("plus", "minus", "times", "distance between")
-    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of")
+    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of",
+                        "is before", "earlier of", "later of")
     texts = (str, bytes, bytearray)
 
     def g(r, a, b):
@@ -1310,7 +1311,7 @@ def held_last(xs, key=None):
     contract (break-it round, 2026-12-18), where sorting a mix of texts and a hold used to raise."""
     key = key or (lambda x: x)
     ks = [(x, key(x)) for x in xs]
-    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: p[1])]
+    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: (p[1] is not None, p[1]))]
             + [x for x, k in ks if isinstance(k, Held)])
 
 
@@ -1324,7 +1325,7 @@ def day_before(d):
 
 
 def _sort(xs):
-    return held_last(list({(type(x), x): x for x in xs}.values()))
+    return group_keys({(type(x), x): x for x in xs}.values())
 
 
 def _list_holds(*lists):

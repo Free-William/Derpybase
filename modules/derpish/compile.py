@@ -4266,7 +4266,6 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             gid_sel = '"derpish gid", ' if self.gid else ""
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
-            rel = self._check_order_kinds(rel, self._from_rel_scoped(rel, alias), alias + ".v")
             v_ord_expr = _sql_unicode_key("v")
             body = (
                 "SELECT %sROW_NUMBER() OVER ("

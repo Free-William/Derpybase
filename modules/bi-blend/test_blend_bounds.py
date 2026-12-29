@@ -66,14 +66,33 @@ class BlendBounds(unittest.TestCase):
         self.assertIn('port="5433"', xml)
 
     def test_baseline(self):
-        with tempfile.TemporaryDirectory() as d:
-            Path(d, "test_blend.py").write_text("raise RuntimeError('broken baseline')")
-            script = Path(d, "mutate.py")
-            script.write_bytes((HERE / "mutate.py").read_bytes())
-            r = subprocess.run([sys.executable, str(script)], cwd=HERE.parent, capture_output=True, text=True)
-            self.assertNotEqual(r.returncode, 0)
-            self.assertIn("broken baseline", r.stderr)
-            self.assertNotIn("CAUGHT", r.stdout)
+        repo = HERE.parent.parent
+        cases = (
+            ("raise RuntimeError('broken baseline')\n", [], 2, "broken baseline"),
+            ("import unittest\nclass S(unittest.TestCase):\n    @unittest.skip('no Postgres')\n    def test_s(self): pass\n",
+             [], 3, "skips 1 test"),
+            ("", [], 2, "Ran 0 tests"),
+            ("", ["--suite", "python -c \"import sys; sys.stderr.write('Ran 0 tests in 0.000s\\n\\nOK\\n')\""],
+             2, "ran 0 tests"),
+        )
+        for body, extra, code, marker in cases:
+            with tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                (root / "tools" / "mutate").mkdir(parents=True)
+                (root / "tools" / "mutate" / "run.py").write_bytes((repo / "tools" / "mutate" / "run.py").read_bytes())
+                mod = root / "modules" / "bi-blend"
+                mod.mkdir(parents=True)
+                (mod / "mutate.py").write_bytes((HERE / "mutate.py").read_bytes())
+                (mod / "mutate.csv").write_bytes((HERE / "mutate.csv").read_bytes())
+                (mod / "mutants.csv").write_text("file,old,new,why\nblend.py,x = 1,x = 2,sample\n", encoding="utf-8")
+                (mod / "blend.py").write_text("x = 1\n", encoding="utf-8")
+                (mod / "test_blend.py").write_text(body, encoding="utf-8")
+                r = subprocess.run([sys.executable, str(mod / "mutate.py")] + extra,
+                                   cwd=HERE.parent, capture_output=True, text=True)
+                out = r.stdout + "\n" + r.stderr
+                self.assertEqual(r.returncode, code, out)
+                self.assertIn(marker, out)
+                self.assertNotIn("CAUGHT", out)
 
     def test_identifier_context(self):
         conn = self.database('CREATE TABLE t("glob"); INSERT INTO t VALUES (7);')

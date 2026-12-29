@@ -5,3 +5,4 @@ P71R1-F04,test_password_in_the_query_string_stays_off_the_command_line,Check the
 P71R1-F04,test_baseline,Load the suite beside the runner regardless of working directory
 P71R1-N2,test_comment_relation,Use the adapter relation for the comments table
 P71R1-N3,test_blend_bounds.py,Run tests directly and by module path
+dup-scan,test_baseline,Delegate bi-blend mutation scoring to tools/mutate/run.py with mutants.csv and reject failing/skipped/zero-test baselines

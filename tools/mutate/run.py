@@ -17,7 +17,7 @@ a service such as Postgres was missing. --allow-skips runs anyway and labels the
 
 Every mutant runs in a fresh temporary tree that mirrors the repository: the folders it mutates are real copies, and
 everything else is a symbolic link back to the repository, so modules that import their neighbours still find them.
-The real source is never edited, even when a run is killed. The unmutated suite runs first: if it fails, no mutant
+The real source is never edited, even when a run is killed. The unmutated suite runs first: if it fails or runs 0 tests, no mutant
 can be judged and the run stops.
 
 Verdicts, strictest first (as in semantic-layer/ux/mut_verdict.js, a crash is never a catch):
@@ -50,6 +50,7 @@ SKIPS = re.compile(r"skipped=(\d+)|(\d+) skipped")
 FAILED = re.compile(r"^(FAIL: |FAIL )", re.M)
 ERRORED = re.compile(r"^ERROR: ", re.M)
 RAN = re.compile(r"^Ran (\d+) tests?", re.M)
+NO_TESTS = re.compile(r"(?:^Ran 0 tests?\b|\bno tests ran\b|\bcollected 0 items\b)", re.M)
 NOT_RUN = re.compile(r"Failed to import test module|ImportError: |SyntaxError|IndentationError|ModuleNotFoundError")
 COUNTED = ("caught", "error")
 IGNORE = shutil.ignore_patterns("__pycache__", "node_modules", ".git")
@@ -107,6 +108,14 @@ def repo_root(folder):
         if out:
             return out
     except (OSError, subprocess.CalledProcessError):
+        pass
+    here_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    real_folder = os.path.realpath(folder)
+    real_here = os.path.realpath(here_root)
+    try:
+        if os.path.commonpath([real_here, real_folder]) == real_here and real_folder != real_here:
+            return here_root
+    except ValueError:
         pass
     return os.path.abspath(folder)
 
@@ -533,6 +542,10 @@ def main(argv=None):
             rc, out = baseline(a.folder, suite, timeout, root=root)
         if rc != 0:
             print("the unmutated suite fails, so no mutant can be judged:\n" + out[-2000:])
+            return 2
+        ran = RAN.search(out)
+        if (ran and int(ran.group(1)) == 0) or NO_TESTS.search(out):
+            print("the unmutated suite ran 0 tests, so no mutant can be judged:\n" + out[-2000:])
             return 2
         skips = max(0, skipped(out) - int(s["skips_ok"]))
         if skips and not a.allow_skips:

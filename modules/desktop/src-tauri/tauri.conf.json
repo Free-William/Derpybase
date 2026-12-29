@@ -11,7 +11,7 @@
     "windows": [],
     "withGlobalTauri": false,
     "security": {
-      "csp": null,
+      "csp": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'",
       "capabilities": []
     }
   },

@@ -19,3 +19,4 @@ menu,View/Full screen,Full screen,os:fullscreen,
 menu,Help/About,About DERPYBase,url:https://github.com/Free-William/Derpybase,
 accel,View/Reload,,CmdOrCtrl+R,
 accel,View/Full screen,,F11,
+security,csp,,default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none',Local startup and receipt pages only. Tauri hashes inline scripts at build time.

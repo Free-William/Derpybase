@@ -109,7 +109,7 @@ agent there, with the person's yes) runs `derpy share on --for smallpc`. It prin
 one port on that computer's home-network address, for the front PC's address only, with its own pairing code, and a
 Windows Firewall rule for that one address on Private networks only. Adding the firewall rule needs an
 administrator: if the shell isn't one, `derpy share on` prints the one `netsh` line to run in an admin PowerShell.
-Then, on the front PC: `derpy view beast` opens it in the browser. `derpy share off` on the bigger computer closes the
+On the front PC run `derpy view beast`. Check the address against the bigger computer and enter its pairing code. `derpy share off` on the bigger computer closes the
 port, removes the rule and retires the pairing code. What it may and may not reach is rows in
 [`share-rows.csv`](share-rows.csv): never the little door, installs or helper sign-ins.
 

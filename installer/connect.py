@@ -16,6 +16,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
 import collections
+import html
 import csv
 import fnmatch
 import hashlib
@@ -190,7 +191,7 @@ def schedule(derpy_home, minutes=5, dry=False):
                 '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>'
                 '<key>Label</key><string>com.derpybase.link</string><key>ProgramArguments</key><array>%s</array>'
                 '<key>StartInterval</key><integer>%d</integer><key>RunAtLoad</key><true/></dict></plist>\n'
-                % ("".join("<string>%s</string>" % c for c in cmd), minutes * 60))
+                % ("".join("<string>%s</string>" % html.escape(c) for c in cmd), minutes * 60))
         if dry:
             return ["launchd", str(plist)] + cmd   # what the plist would run
         plist.parent.mkdir(parents=True, exist_ok=True)
@@ -280,6 +281,12 @@ def box_address(cfg, box):
 
 
 def share_announce(cfg, derpy_home, body, now=None):
+    import share
+    if body != "off":
+        offer = share.parse_offer(body)
+        if not offer or not share.valid_offer(offer, cfg["link_name"]):
+            raise ValueError("invalid LAN announcement")
+        body = "url=%s for=%s box=%s" % (offer["url"], offer["for"], offer["box"])
     _remember(cfg, derpy_home, "share", body, "this computer's LAN view: where, and for which computer", now)
 
 
@@ -1024,7 +1031,7 @@ def _team_out_candidates(src, rows, on_skip=None):
                 p.stat()
                 is_dir = p.is_dir()
                 is_file = False if is_dir else p.is_file()
-                is_link = p.is_symlink() if is_dir else False
+                is_link = p.is_symlink()
             except OSError as e:
                 if on_skip is not None:
                     r = _part_for(rel, rows)
@@ -1033,7 +1040,7 @@ def _team_out_candidates(src, rows, on_skip=None):
                 continue
             if is_dir and not is_link:
                 subdirs.append(p)
-            elif is_file:
+            elif is_file and not is_link:
                 candidates.append(p)
         for d in reversed(subdirs):
             stack.append(d)
@@ -1190,13 +1197,17 @@ def _code_in(cfg, rows, root, mirror, p, seen, kind):
     rel = p.relative_to(root).as_posix()
     data = p.read_bytes()
     sha = hashlib.sha256(data).hexdigest()
-    verdict = code_verdict(seen.get(rel), sha)
+    key = rel.casefold()
+    known = seen.get(key, {})
+    verdict = code_verdict(known, sha)
+    if kind.get("kind") == "active" and "sent" not in known.get(sha, set()):
+        verdict = "held"
     if verdict == "new":
         if time.time() - p.stat().st_mtime < float(kind.get("settle_seconds") or 0):
             return ("wait", rel, sha)
         if not write_receipt(cfg, rows, root, rel, sha, len(data), "first seen"):
             return ("wait", rel, sha)
-        seen.setdefault(rel, {}).setdefault(sha, set()).add("first seen")
+        seen.setdefault(key, {}).setdefault(sha, set()).add("first seen")
         verdict = "ok"
     m = mirror / rel
     if verdict == "ok":
@@ -1205,7 +1216,7 @@ def _code_in(cfg, rows, root, mirror, p, seen, kind):
             m.write_bytes(data)
             return ("copied", rel, sha)
         return ("ok", rel, sha)
-    trusted = sorted({h for h, hows in seen[rel].items() if "sent" in hows} or set(seen[rel]))
+    trusted = sorted({h for h, hows in known.items() if "sent" in hows} or set(known))
     if m.exists() and (len(trusted) != 1 or hashlib.sha256(m.read_bytes()).hexdigest() != trusted[0]):
         m.unlink()                                        # never leave an unverified copy where agents read
     q = mirror.parent / "team-quarantine" / rel
@@ -1242,7 +1253,7 @@ def _part_files(base, pattern, root=None, part="", on_skip=None):
             if root is not None and on_skip is not None:
                 on_skip(part, p.relative_to(root).as_posix(), "%s: %s" % (type(e).__name__, e))
             continue
-        if stat.S_ISREG(st.st_mode):
+        if stat.S_ISREG(st.st_mode) and not p.is_symlink():
             items.append((st.st_mtime_ns, st.st_size, p))
     items.sort(key=lambda t: t[0], reverse=True)
     return items
@@ -1315,7 +1326,11 @@ def _team_in(rows, cfg, root, mirror, held=None, skipped=None, on_skip=None):
         elif skipped is not None:
             skipped.append(rel)
 
-    seen = receipts(cfg, rows, root, on_skip=note)
+    seen = {}
+    for path, hashes in receipts(cfg, rows, root, on_skip=note).items():
+        known = seen.setdefault(path.casefold(), {})
+        for digest, sources in hashes.items():
+            known.setdefault(digest, set()).update(sources)
 
     for r in rows:
         if _keeps_here(r, cfg) != "shared" and not r["keep"].startswith("box:"):
@@ -1333,6 +1348,9 @@ def _team_in(rows, cfg, root, mirror, held=None, skipped=None, on_skip=None):
         for mtime_ns, size, p in _part_files(base, pattern, root, r["part"], on_skip=note):
             rel = p.relative_to(root).as_posix()
             kind = file_kind(p)
+            if not kind and r.get("agent_files"):
+                note(r["part"], rel, "unknown file type")
+                continue
             if kind.get("check") == "skip":
                 note(r["part"], rel, "cloud shortcut")
                 continue
@@ -1644,6 +1662,9 @@ def flush(cfg, derpy_home, work, now=None):
         try:
             os.utime(claim)                       # the claim's age, for _reclaim_stale
             item = json.loads(claim.read_text("utf-8"))
+            if (not isinstance(item, dict) or not isinstance(item.get("text"), str)
+                    or any(not isinstance(item.get(k, ""), str) for k in ("sender", "to", "speaks_for"))):
+                raise ValueError("invalid link outbox row")
         except (OSError, ValueError):
             _unclaim(claim, f)
             continue
@@ -1813,8 +1834,8 @@ def _rows(name):
         return list(csv.DictReader(fh))
 
 
-def sandbox_cmd(argv, work):
-    """derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...] -> the docker command. The only door to docker:
+def sandbox_cmd(argv, work, *, runner=False):
+    """derpy sandbox [--net] IMAGE [COMMAND ...] -> the docker command. The only door to docker:
     the workspace is the one folder mounted, plus only the named extra mounts in sandbox-mounts.csv (read-only,
     one file each); the fixed flags are rows (sandbox-flags.csv); nothing the caller passes after IMAGE can
     reach docker's own options (never --privileged, another host path or docker.sock). No network unless --net."""
@@ -1825,13 +1846,16 @@ def sandbox_cmd(argv, work):
         flag = argv.pop(0)
         if flag == "--net":
             net = True
-        elif argv and argv[0] in mounts:
+        elif runner and argv and argv[0] in mounts:
             extra.append(mounts[argv.pop(0)])
         else:
-            raise SystemExit("derpy sandbox --with takes one of: %s" % ", ".join(mounts))
+            raise SystemExit("extra mounts are reserved for configured wake runners")
     if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
-        raise SystemExit("derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...]   (IMAGE like python, py-node)")
-    image = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}.get(argv[0], argv[0])
+        raise SystemExit("derpy sandbox [--net] IMAGE [COMMAND ...]   (IMAGE like python, py-node)")
+    images = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}
+    image = images.get(argv[0], argv[0])
+    if image not in images.values():
+        raise SystemExit("choose a configured image from sandbox-images.csv")
     rest = argv[1:]
     w = Path(work).resolve()
     cmd = ["docker", "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
@@ -1865,7 +1889,7 @@ def launch_args(row, exe, note, app, reply=""):
         inner = [a.replace("{reply}", str(reply)) for a in row["args"].split("|") if a != "{prompt}"]
         script = _rows("sandbox-scripts.csv")
         body = next(r["script"] for r in script if r["name"] == image)
-        return sandbox_cmd(opts.split() + [image, "sh", "-c", body, "sh"] + inner + [note], work=row["_work"])
+        return sandbox_cmd(opts.split() + [image, "sh", "-c", body, "sh"] + inner + [note], work=row["_work"], runner=True)
     script = os.name == "nt" and exe.lower().endswith((".cmd", ".bat"))
     prompt = WAKE_PROMPT.format(app=app) if script else note
     out = []
@@ -1994,9 +2018,9 @@ def open_sign_in(row, launch=True):
         return None
     s = system()
     if s == "windows":
-        if cmd[0].lower().endswith((".cmd", ".bat")):
-            cmd = ["cmd", "/c"] + cmd
-        args = ["cmd", "/c", "start", "Sign in to %s" % row["app"], "cmd", "/k"] + cmd
+        # No cmd interpolation. PowerShell literal arguments use doubled single quotes.
+        command = "& " + " ".join("'" + c.replace("'", "''") + "'" for c in cmd)
+        args = ["powershell.exe", "-NoProfile", "-NoExit", "-Command", command]
     elif s == "darwin":
         line = " ".join("'%s'" % c.replace("'", "'\\''") for c in cmd)
         args = ["osascript", "-e", 'tell application "Terminal" to do script "%s"' % line.replace('"', '\\"'),
@@ -2007,7 +2031,8 @@ def open_sign_in(row, launch=True):
             return None
         args = [term, "--"] + cmd if term == "gnome-terminal" else [term, "-e"] + cmd
     if launch:
-        subprocess.Popen(args, cwd=str(Path.home()))
+        subprocess.Popen(args, cwd=str(Path.home()),
+                         creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0) if s == "windows" else 0)
     return args
 
 
@@ -2634,10 +2659,22 @@ def post_replies(cfg, derpy_home, work, alive=None):
     posted = []
     for f in sorted(f for d in dirs for f in d.glob("*.txt")):
         app = f.stem.rsplit("-", 1)[0]
-        pid = state.get(app, {}).get("pid")
+        if f.is_symlink():
+            continue
+        wake = state.get(app, {})
+        if f.parent == Path(work) / ".sandbox" / "replies":
+            if (wake.get("sandbox_reply") != f.name or
+                    f.stem != "%s-%s" % (app, wake.get("reply_of", ""))):
+                continue
+        pid = wake.get("pid")
         if pid and f.stem == "%s-%s" % (app, state.get(app, {}).get("reply_of", "")) and alive(pid):
             continue                                       # still working: it writes the file when it ends
         text = f.read_text("utf-8", "replace").strip()
+        if f.parent == Path(work) / ".sandbox" / "replies":
+            wake.pop("sandbox_reply")
+            tmp = state_p.with_suffix(".reply.tmp")
+            tmp.write_text(json.dumps(state), "utf-8")
+            os.replace(tmp, state_p)
         f.unlink()
         if text and text.upper().strip(" .") != "NOTHING":
             say(cfg, derpy_home, text[:4000], sender=app, work=work)
@@ -2696,6 +2733,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
         st["pid"] = pid
         st["reply_of"] = int(t)
+        st["sandbox_reply"] = name if (r.get("launch") or "").startswith("sandbox:") else ""
         st["started"] = time.time() if now is None else t     # the launch itself, after the minute of planning
         _k, tier, reason = tier_filter(cfg, app, new)
         st.update(open=bool(pid), log_at=log_at, tier=tier)
@@ -3082,7 +3120,7 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
         try:
             with open(d / "request.csv", newline="", encoding="utf-8") as fh:
                 req = {r["key"]: r["value"] or "" for r in csv.DictReader(fh)}
-        except (OSError, KeyError):
+        except (OSError, KeyError, UnicodeError, csv.Error):
             continue
         agent, name, base, sha = (req.get(k, "") for k in ("agent", "name", "base", "sha"))
         title = req.get("title") or name
@@ -3155,7 +3193,7 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
 
 # ------------------------------------------------------------------------------- host-synced read-only repo mirror
 
-MIRROR_PATTERN_OK = re.compile(r"[A-Za-z0-9._/*-]+")
+MIRROR_PATTERN_OK = re.compile(r"(?!-)[A-Za-z0-9._/*-]+")
 DEFAULT_MIRROR_REPO = "Free-William/Derpybase"
 
 

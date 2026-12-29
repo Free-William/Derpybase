@@ -15,10 +15,10 @@ DEFAULT_FACE = "studio"
 ACTIONS = ("go", "api", "os", "url", "open", "view", "derpy", "sep")
 OS_ACTIONS = {"quit", "reload", "fullscreen", "show", "hide"}
 API_ACTIONS = {"/api/reveal"}          # the only Home POSTs a menu may make (body {})
-# derpy subcommands a menu may never run: they change the install, publish, move data or speak for someone.
-NEVER = {"uninstall", "update", "self-update", "publish", "push", "sandbox", "say", "connect", "disconnect",
-         "approve", "load", "send-out", "add", "postgres", "bring-in", "link-tick", "start", "stop", "home"}
-SAFE_ARG = re.compile(r"^[A-Za-z0-9_.-]+$")
+
+
+def safe_segment(value):
+    return bool(re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_. -]*", value)) and not value.endswith((".", " "))
 
 
 def load(path):
@@ -57,8 +57,9 @@ def build(rows, face=DEFAULT_FACE):
         return one[(kind, key)][col]
 
     allow = {r["key"]: r["value"].split() for r in rows if r["kind"] == "allow"}
+    permitted = {tuple(r["command"].split()) for r in load(HERE / "menu-commands.csv")}
     for k, argv in allow.items():
-        if not argv or argv[0] in NEVER or any(not SAFE_ARG.match(a) for a in argv):
+        if tuple(argv) not in permitted:
             raise ValueError("allow,%s: derpy %s is not a command a menu may run" % (k, " ".join(argv)))
     places = {r["key"]: r["value"].split("|") for r in rows if r["kind"] == "place"}
 
@@ -66,10 +67,12 @@ def build(rows, face=DEFAULT_FACE):
         kind, _, arg = a.partition(":")
         if kind not in ACTIONS:
             raise ValueError("%s: unknown action %r" % (where, a))
-        bad = {"go": not arg.startswith("/"), "api": arg not in API_ACTIONS, "os": arg not in OS_ACTIONS,
+        parts = arg.split("/")
+        place_ok = parts[0] in places and all(safe_segment(x) for x in parts[1:])
+        bad = {"go": not re.fullmatch(r"/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]*", arg), "api": arg not in API_ACTIONS, "os": arg not in OS_ACTIONS,
                "url": not arg.startswith("https://"), "derpy": arg not in allow, "sep": arg != "",
-               "open": arg.split("/")[0] not in places or ".." in arg,
-               "view": arg.split("/")[0] not in places or ".." in arg or "/" not in arg}[kind]
+               "open": not place_ok,
+               "view": not place_ok or "/" not in arg}[kind]
         if bad:
             raise ValueError("%s: action %r is not allowed" % (where, a))
         return a
@@ -110,7 +113,7 @@ def build(rows, face=DEFAULT_FACE):
         raise ValueError("link,home must be window or same")
     if get("link", "other") not in ("browser", "deny"):
         raise ValueError("link,other must be browser or deny")
-    if any(c in get("save", "folder") for c in ":\\") or ".." in get("save", "folder"):
+    if not safe_segment(get("save", "folder")):
         raise ValueError("save,folder is a folder name under your user folder")
     close = get("window", "close", default="quit")
     if close not in ("quit", "hide"):
@@ -130,7 +133,7 @@ def build(rows, face=DEFAULT_FACE):
         "identifier": get("app", "identifier"),
         "build": {"frontendDist": "../dist"},
         # No windows here: the Rust side makes them, so the first one can move to Home when Home answers.
-        "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": None, "capabilities": []}},
+        "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": get("security", "csp"), "capabilities": []}},
         "bundle": {"active": True, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico"],
                    "fileAssociations": files,
                    "shortDescription": "Universal Data Curation System",

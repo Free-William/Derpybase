@@ -1,0 +1,13 @@
+finding,regression,master,fixed,rule
+C58-01,test_c58_01,red,green,Only plain private addresses of one family may form a firewall rule
+C58-02,test_c58_02,red,green,Pair at the two computers and announce only the address
+C58-03,test_c58_03,red,green,Share only named routes and throttle failed pairing
+C58-04,test_c58_04,red,green,Validate the launcher ref before use
+HOME-01,test_home_01,red,green,Render counts as numbers and isolate app files
+HOME-02,test_home_02,red,green,Reject invalid request sizes and payloads
+HOME-03,test_home_03,red,green,Pass the uninstall folder separately as a literal
+INST-01,test_inst_01,red,green,Respect timer and update opt-ins
+CONN-01,test_conn_01,red,green,Match receipt paths without case and hold active content without a sender
+CONN-02,test_conn_02,red,green,Match sandbox replies to the pending wake and ignore malformed queue entries
+CONN-03,test_conn_03,red,green,Use listed images and reserve extra mounts for configured runners
+DESK-01,test_desk_01,red,green,Check menu commands and keep paths below their configured roots

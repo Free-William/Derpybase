@@ -373,10 +373,10 @@ function renderPane() {
   $('#ptabs').innerHTML = sc.pane.parts.map((p, i) => `<button class="${i===part?'on':''}" data-p="${i}">${esc(p.name)}</button>`).join('');
   const vsw = `<span class="vsw"><button data-v="tableau" class="${paneView==='tableau'?'on':''}" title="One level of folders, as Tableau draws them">Tableau</button><button data-v="studio" class="${paneView==='studio'?'on':''}" title="Folders at any depth, as Studio draws them">Studio</button></span>`;
   $('#ptabs').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { part = +b.dataset.p; renderPane(); drawLinks(); });
-  $('#conn').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => { paneView = b.dataset.v; renderPane(); drawLinks(); });
   const p = sc.pane.parts[part];
   const db = D.database;
   $('#conn').innerHTML = `<span class="live"><i></i>live</span><span class="ct">heronwood · ${p.tables.length} tables</span>${vsw}`;
+  $('#conn').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => { paneView = b.dataset.v; renderPane(); drawLinks(); });
   let h = '';
   const fs = p.tables.flatMap(t => t.fields.map(f => ({...f, table: t.name}))).filter(f => showHidden || !f.hidden).sort((a, b) => a.order - b.order);
   const drills = p.tables.flatMap(t => t.drill).sort((a, b) => a.order - b.order);

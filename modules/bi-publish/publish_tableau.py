@@ -28,6 +28,7 @@ Not yet run against a real Tableau site; the tests run it against a local stand-
 REST API reference says it does (help.tableau.com, Publishing Methods, read 2026-12-03).
 """
 import argparse
+import re
 import json
 import os
 import sys
@@ -50,6 +51,8 @@ class TableauError(RuntimeError):
 
 
 def _x(s):
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", s or ""):
+        raise TableauError("invalid XML character")
     return (s or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
@@ -95,7 +98,7 @@ def embeds_own_connection(path):
     if root is None:
         return None
     classes = {c.get("class") for c in root.iter() if c.tag.rsplit("...", 1)[-1] == "connection"}
-    return "sqlproxy" not in classes
+    return bool(classes - {None, "sqlproxy", "federated"})
 
 
 def plan(files, project, overwrite):
@@ -120,6 +123,8 @@ def plan(files, project, overwrite):
 
 def multipart(payload_xml, part, filename, data):
     """Tableau's multipart/mixed body: request_payload (XML) then the file, as its reference shows."""
+    if re.search(r'[\x00-\x1f\x7f-\x9f"\\]', part + filename):
+        raise TableauError("invalid multipart name")
     boundary = uuid.uuid4().hex
     head = ("--%s\r\nContent-Disposition: name=\"request_payload\"\r\nContent-Type: text/xml\r\n\r\n%s\r\n"
             "--%s\r\nContent-Disposition: name=\"%s\"; filename=\"%s\"\r\nContent-Type: application/octet-stream\r\n\r\n"
@@ -127,17 +132,25 @@ def multipart(payload_xml, part, filename, data):
     return head.encode("utf-8") + data + ("\r\n--%s--\r\n" % boundary).encode(), "multipart/mixed; boundary=%s" % boundary
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _v(s):
+    if not re.fullmatch(r"[0-9]{1,4}\.[0-9]{1,4}", s):
+        raise TableauError("invalid Tableau REST version")
     return tuple(int(x) for x in s.split(".") if x.isdigit())
 
 
 class Client:
     def __init__(self, server, site, api=API, opener=None):
+        _v(api)
         self.server = server.rstrip("/")
         self.base = self.server + "/api/" + api
         self.api = api
         self.site_url, self.token, self.site_id = site, None, None
-        self.open = opener or urllib.request.urlopen
+        self.open = opener or urllib.request.build_opener(NoRedirect()).open
 
     def negotiate(self):
         """Use the server's own REST API version when it is older than ours (serverinfo answers without a sign-in on
@@ -170,10 +183,13 @@ class Client:
         body = ('<tsRequest><credentials personalAccessTokenName="%s" personalAccessTokenSecret="%s">'
                 '<site contentUrl="%s" /></credentials></tsRequest>' % (_x(pat_name), _x(pat_secret), _x(self.site_url))).encode()
         r = self._req("POST", "/auth/signin", body)
-        cred = r.find("t:credentials", NS)
+        cred = r.find("t:credentials", NS) if r is not None else None
         if cred is None or not cred.get("token"):
             raise TableauError("sign-in answered without a token")
-        self.token, self.site_id = cred.get("token"), cred.find("t:site", NS).get("id")
+        site = cred.find("t:site", NS)
+        if site is None or not re.fullmatch(r"[a-zA-Z0-9_-]+", site.get("id", "")):
+            raise TableauError("missing or invalid site id")
+        self.token, self.site_id = cred.get("token"), site.get("id")
         return self.site_id
 
     def sign_out(self):
@@ -188,8 +204,11 @@ class Client:
         out, page = [], 1
         while True:
             r = self._req("GET", "/sites/%s/projects?pageSize=1000&pageNumber=%d" % (self.site_id, page))
+            before = len(out)
             out += [{"id": p.get("id"), "name": p.get("name"), "parent": p.get("parentProjectId")}
                     for p in r.iter("{%s}project" % NS["t"])]
+            if before == len(out):
+                return out
             pg = r.find("t:pagination", NS)
             total = int(pg.get("totalAvailable", "0")) if pg is not None else len(out)
             if len(out) >= total or page > 100:
@@ -198,6 +217,8 @@ class Client:
 
     def project_id(self, path):
         """A project by name, or by its path from the top ("Finance/Claims") when names repeat under different parents."""
+        if not path.strip("/ "):
+            raise TableauError("empty project path")
         ps = self.projects()
         parts = [x for x in path.split("/") if x] if "/" in path and not any(p["name"] == path for p in ps) else [path]
         hits = [p for p in ps if p["name"] == parts[0] and (len(parts) == 1 or not p["parent"])]
@@ -228,6 +249,8 @@ class Client:
         if el is None or not el.get("id"):
             raise TableauError("%s: Tableau answered without the published %s's id" % (p["file"], p["kind"]))
         proj = el.find("t:project", NS)
+        if proj is None or not proj.get("id"):
+            raise TableauError("missing project id")
         if proj is not None and proj.get("id") and proj.get("id") != project_id:
             raise TableauError("%s landed in project %s, not %s" % (p["file"], proj.get("id"), project_id))
         return {"id": el.get("id"), "name": el.get("name"), "contentUrl": el.get("contentUrl"), "webpageUrl": el.get("webpageUrl")}
@@ -244,7 +267,9 @@ def _error(text, code):
 def run(server, site, project, files, overwrite=False, dry_run=False, embed_user=None, api=API, env=None, opener=None,
         allow_insecure=False, project_id=None):
     env = os.environ if env is None else env
-    if not server.lower().startswith("https://") and not allow_insecure:
+    url = urllib.parse.urlsplit(server)
+    local = allow_insecure and url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"}
+    if not url.hostname or url.username is not None or url.query or url.fragment or (url.scheme != "https" and not local):
         raise TableauError("%s isn't https: the token and any database password would cross the network in the clear "
                            "(--allow-insecure for a test server only)" % server)
     steps = plan(files, project, overwrite)
@@ -270,11 +295,18 @@ def run(server, site, project, files, overwrite=False, dry_run=False, embed_user
         for p in steps:
             got = c.publish(p, pid, embed)
             rec["published"].append(dict(got, file=os.path.basename(p["file"]), kind=p["kind"], project_id=pid))
-    except TableauError as e:
+    except Exception as e:
         e.receipt = rec                       # what did publish before the failure, for the receipt
         raise
     finally:
-        c.sign_out()
+        primary = sys.exc_info()[1]
+        try:
+            c.sign_out()
+        except Exception as cleanup:
+            if primary is None:
+                cleanup.receipt = rec
+                raise
+            rec["sign_out_failed"] = True
     return rec
 
 

@@ -44,14 +44,21 @@ M = [
  ("blend.py", '                if "_shared" not in m:\n                    continue', '                if False:\n                    continue'),
  ("blend.py", '                os.remove(os.path.join(out, name))', '                pass'),
 ]
+suite = [sys.executable, "-m", "unittest", "test_blend"]
+baseline = subprocess.run(suite, capture_output=True, text=True)
+if baseline.returncode or "skipped=" in baseline.stderr or "Ran 0 tests" in baseline.stderr:
+    sys.exit("Refusing to score mutations without a complete green baseline.\n" + baseline.stderr)
 caught = 0
 for f, old, new in M:
-    src = open(f).read()
+    src = open(f, encoding="utf-8").read()
     assert src.count(old) == 1, (f, old)
     shutil.copy(f, f + ".bak")
-    open(f, "w").write(src.replace(old, new))
-    r = subprocess.run([sys.executable, "-m", "unittest", "test_blend"], capture_output=True, text=True)
-    shutil.move(f + ".bak", f)
+    try:
+        with open(f, "w", encoding="utf-8") as dest:
+            dest.write(src.replace(old, new))
+        r = subprocess.run(suite, capture_output=True, text=True)
+    finally:
+        shutil.move(f + ".bak", f)
     ok = r.returncode != 0
     caught += ok
     print("CAUGHT " if ok else "MISSED ", f, old[:70])

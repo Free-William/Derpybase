@@ -20,6 +20,7 @@ the connection itself is read-only at the database. Credentials: a password may 
 """
 import csv
 import io
+import json
 import os
 import re
 import shutil
@@ -41,7 +42,7 @@ _WRITE = re.compile(r"\b(insert|update|delete|merge|upsert|create|alter|drop|tru
 # functions that change settings, read the server's files, or reach other servers, even inside a SELECT
 _DENY_FN = re.compile(r"\b(set_config|pg_read_file|pg_read_binary_file|pg_ls_dir|pg_stat_file|dblink\w*|lo_\w+|"
                       r"pg_terminate_backend|pg_cancel_backend|pg_reload_conf|pg_rotate_logfile|pg_sleep\w*|"
-                      r"nextval|setval|pg_advisory\w*|query_to_xml\w*|load_extension|readfile|writefile|fts\d)\s*\(", re.I)
+                      r"nextval|setval|pg_advisory\w*|query_to_xml\w*|load_extension|readfile|writefile|glob|read_blob|read_text|read_csv\w*|read_json\w*|read_parquet|duckdb_secrets|fts\d)\s*\(", re.I)
 
 
 def _bare(sql):
@@ -64,6 +65,8 @@ def _bare(sql):
                     j = k + 2
                     continue
                 break
+            if ch == '"' and _DENY_FN.fullmatch(sql[i+1:k] + "("):
+                raise ReadOnlyRefused("reserved function identifier")
             out.append(" '' " if ch == "'" else ' "" ')
             i = k + 1
         elif sql.startswith("--", i):
@@ -74,6 +77,8 @@ def _bare(sql):
             k = sql.find("*/", i + 2)
             if k < 0:
                 raise ReadOnlyRefused("unterminated comment: %r" % sql[:60])
+            if "/*" in sql[i+2:k]:
+                raise ReadOnlyRefused("nested comments differ by dialect")
             i = k + 2
             out.append(" ")
         else:
@@ -155,7 +160,7 @@ class Postgres:
         pw = urllib.parse.unquote(u.password) if u.password else None
         pw = (q.pop("password", [None]) or [None])[0] or pw
         self.user, self._password = user, pw
-        netloc = self.host + (":%d" % u.port if u.port else "")
+        netloc = ("[%s]" % self.host if ":" in self.host else self.host) + (":%d" % u.port if u.port else "")
         if user:
             netloc = urllib.parse.quote(user, safe="") + "@" + netloc
         # the password never goes on a command line or into a written URL: it travels in PGPASSWORD only
@@ -254,17 +259,18 @@ def connect(url):
     raise ValueError("no adapter for %r (sqlite:/// and postgresql:// are built in)" % safe_url(url))
 
 
-_SECRET_KEYS = {"user", "password", "passfile", "sslpassword", "sslkey", "sslcert", "sslrootcert", "options", "service"}
+_SECRET_KEYS = {"user", "password", "passfile", "sslpassword", "sslkey", "sslcert", "sslrootcert", "options", "service", "servicefile", "pgpassfile"}
 
 
 def safe_url(url):
     """The URL with username, password and other credential settings removed, from the user-info part and the query
     string alike: the only form of it that is ever written down."""
-    u = urllib.parse.urlsplit(url)
-    if u.scheme.startswith("sqlite"):
-        return url
-    host = u.hostname or ""
-    netloc = host + (":%d" % u.port if u.port else "")
+    try:
+        u = urllib.parse.urlsplit(url)
+        host = u.hostname or ""
+        netloc = ("[%s]" % host if ":" in host else host) + (":%d" % u.port if u.port else "")
+    except ValueError:
+        return "[invalid database URL]"
     q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k.lower() not in _SECRET_KEYS]
     return urllib.parse.urlunsplit((u.scheme, netloc, u.path, urllib.parse.urlencode(q), ""))
 
@@ -315,6 +321,10 @@ def catalog(db):
     Every dialect answers the same three queries (sql/queries.csv): relations, columns and constraints."""
     schema = None if db.dialect == "sqlite" else db.schema
     rels, cols, cons = (db.query(catalog_sql(db.dialect, p, schema)) for p in ("relations", "columns", "constraints"))
+    def names(value):
+        return json.loads(value) if db.dialect == "sqlite" else value.split(",")
+
+    primary = {k["tbl"].casefold(): names(k["cols"]) for k in cons if k["kind"] == "p"}
     tables = []
     for r in rels:
         t = {"name": r["name"], "comment": r["comment"] or None, "columns": [], "primary_key": [], "foreign_keys": []}
@@ -327,15 +337,21 @@ def catalog(db):
             if k["tbl"] != r["name"]:
                 continue
             if k["kind"] == "p":
-                t["primary_key"] = k["cols"].split(",")
+                t["primary_key"] = names(k["cols"])
             else:
-                t["foreign_keys"].append({"columns": k["cols"].split(","), "ref_table": k["ref_table"],
-                                          "ref_columns": k["ref_cols"].split(","), "name": k["name"]})
+                refs = names(k["ref_cols"]) if k["ref_cols"] else []
+                if not refs or all(x is None for x in refs):
+                    refs = primary.get(k["ref_table"].casefold(), [])
+                    if len(refs) != len(names(k["cols"])):
+                        raise ValueError("cannot resolve implicit key for " + k["name"])
+                t["foreign_keys"].append({"columns": names(k["cols"]), "ref_table": k["ref_table"],
+                                          "ref_columns": refs, "name": k["name"]})
         tables.append(t)
     # SQLite has no COMMENT ON; a table named _derpy_comments (tbl, col, comment) stands in for it, if present
-    if any(t["name"] == "_derpy_comments" for t in tables):
+    if db.dialect in ("sqlite", "duckdb") and any(t["name"] == "_derpy_comments" and
+            {"tbl", "col", "comment"} <= {c["name"] for c in t["columns"]} for t in tables):
         tables = [t for t in tables if t["name"] != "_derpy_comments"]
-        for r in db.query('SELECT tbl, col, "comment" FROM _derpy_comments'):
+        for r in db.query('SELECT tbl, col, "comment" FROM main._derpy_comments'):
             for t in tables:
                 if t["name"] == r["tbl"]:
                     if not r["col"]:
@@ -351,7 +367,7 @@ def catalog(db):
 NUMERIC = ("int64", "double", "decimal")
 
 
-IDENT = re.compile(r"(^|_)(id|key|ssn|mrn|npi|email|phone|name|dob|birth_?date|zip|zipcode|postal|address|street)$", re.I)
+IDENT = re.compile(r"(^|_)(id|key|ssn|mrn|npi|email|phone|name|dob|birth_?date|zip|zipcode|postal|address|street|date_of_birth)(?:_|$)", re.I)
 
 
 def is_identifier(cat, t, c):

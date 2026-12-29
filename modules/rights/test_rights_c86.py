@@ -330,5 +330,55 @@ class Order(unittest.TestCase):
         self.assertEqual(r.Rights(c, "2026-12-30T00:02Z", "2026-12-30").ents["setting:tie2"]["setting"], "second")
 
 
+class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the two PR 122 folds (12-29)
+    def imp(self, body):
+        return r.import_powerbi_roles("role R\n" + body, "claim", ATTR)
+
+    def test_f2_01_uneven_indent_holds_the_role(self):
+        for body in ('    modelPermission: read\n    tablePermission Claims = [Region] = "East"\n'
+                     '      columnPermission dx\n        metadataPermission: none\n',
+                     '\tmodelPermission: read\n\ttablePermission Claims = [Region] = "East"\n'
+                     '\t  columnPermission dx\n\t    metadataPermission: none\n',
+                     '    tablePermission Claims = [Region] = "East"\n    tablePermission SecretNotes\n'
+                     '      metadataPermission: none\n',
+                     # no none line at all: the uneven continuation would be dropped and the filter read as East alone
+                     '    tablePermission Claims = [Region] = "East"\n      && [VIP] <> "yes"\n'):
+            rows, rep = self.imp(body)
+            self.assertEqual(rep["translated"], [], body)
+            self.assertTrue(rep["held"], body)
+
+    def test_f2_01_even_spaces_still_translate(self):
+        rows, rep = self.imp('    modelPermission: read\n    tablePermission Claims = [Region] = "East"\n'
+                             '        columnPermission dx\n            metadataPermission: none\n')
+        self.assertEqual(sorted(t["op"] for t in rep["translated"]), ["eq", "hide"])
+        self.assertEqual(rep["held"], [])
+
+    def setup_rule(self, c, principal_rule, group, group_rule, attr, treatment):
+        p, star = principal_rule
+        r.propose_and_approve(c, "f2-02", [
+            {"entity": "col:f2-own", "attr": "rights." + a, "value": v} for a, v in
+            (("principal", p), ("applies_to", "claim"), ("attr", "*"), ("treatment", star))] + [
+            {"entity": group, "attr": "rights.kind", "value": "group"},
+            {"entity": group, "attr": "rights.label", "value": group}] + [
+            {"entity": "col:f2-grp", "attr": "rights." + a, "value": v} for a, v in
+            (("principal", group), ("applies_to", "claim"), ("attr", attr), ("treatment", treatment))],
+            "2026-12-30T00:00Z", "user:pat", "user:sam", "2026-12-30T00:01Z")
+        r.propose(c, "f2-02-edge", [{"entity": "edge:f2", "attr": a, "value": v} for a, v in
+                                    (("from", p), ("kind", "member_of"), ("to", group))], "2026-12-30T00:02Z", "user:pat")
+
+    def test_f2_02_a_named_hide_through_a_proposed_membership_tightens_now(self):
+        c = r.demo()
+        self.setup_rule(c, ("user:erin", "show"), "grp:lockdown", "grp:lockdown", "claim.dx", "hide")
+        s = r.Rights(c, "2026-12-30T00:03Z", "2026-12-30")
+        self.assertEqual(s.column("user:erin", "claim", "claim.dx")["treatment"], "hide")
+
+    def test_f2_02_a_named_mask_through_a_proposed_membership_refuses_the_group(self):
+        c = r.demo()
+        self.setup_rule(c, ("user:dana", "aggregate_only"), "grp:mask-region", "grp:mask-region", "claim.region", "mask")
+        out = r.aggregate(c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-30T00:03Z",
+                          on="2026-12-30", record=False)
+        self.assertIn("refused", out)
+
+
 if __name__ == "__main__":
     unittest.main()

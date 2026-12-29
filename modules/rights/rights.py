@@ -348,6 +348,17 @@ class Rights:
             else:
                 base_level, res = wild
         named_t = res.get("named")
+        named_level = found[attr][0] if attr in found else None
+        wild_level = found["*"][0] if "*" in found else None
+
+        def outranked(which, i):
+            # Would approving the membership change the answer? A rule naming the column is outranked only by a more
+            # specific named rule; a "*" rule by a more specific "*" rule or named rule. Measuring a named rule against
+            # a wildcard's level let a group's "claim.dx: hide" wait behind a user's "*: show" (fold recheck F2-02).
+            if which == attr:
+                return named_level is not None and i > named_level
+            return (wild_level is not None and i > wild_level) or (named_level is not None and i > named_level)
+
         if self.settings.get("proposed_deny_counts", "yes") == "yes":
             deny_levels = self.levels(p, "deny")
             for i, lv in enumerate(deny_levels):
@@ -355,7 +366,7 @@ class Rights:
                     if not (c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
                             and c.get("treatment") in RESTRICT and self._counts(c, "deny")):
                         continue
-                    if c["_approved"] and (c.get("principal") in allow_levels[i] or i > base_level):
+                    if c["_approved"] and (c.get("principal") in allow_levels[i] or outranked(c.get("attr"), i)):
                         # already counted above; or reaching p only through a proposed membership at a level the
                         # approved rules outrank, where approving the membership would change nothing
                         continue
@@ -790,6 +801,14 @@ def _in_values(body):
     return vals
 
 
+def _even_indent(body):
+    """Every line indented with tabs only, or with spaces only in whole levels of the role's smallest space indent."""
+    leads = [line[:len(line) - len(line.lstrip(" \t"))] for line in body.split("\n") if line.strip()]
+    spaces = [len(w) for w in leads if w and set(w) == {" "}]
+    unit = min(spaces, default=1)
+    return all(not w or set(w) == {"\t"} or (set(w) == {" "} and len(w) % unit == 0) for w in leads)
+
+
 def _none_prop(text):
     """metadataPermission: none, whatever whitespace sits around the colon (a tab too: PR 122 review F06)."""
     return re.sub(r"\s+", "", text).lower() == "metadatapermission:none"
@@ -855,8 +874,14 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
         # Every tablePermission line must land in a block; if the layout hid one, the whole role is held, never read
         # as granting less or hiding less than it says (PR 122 review F06: fail closed, not 0 translated and 0 held).
         heads = sum(1 for line in body.split("\n") if line.strip().startswith("tablePermission"))
-        if heads != len(tables):
-            tables = [(None, "role body not read (%d tablePermission lines, %d placed)" % (heads, len(tables)), None, [])]
+        nones = sum(1 for line in body.split("\n") if _none_prop(line.strip()))
+        placed = sum(1 for t in tables if t[2]) + sum(len(t[3]) for t in tables)
+        if heads != len(tables) or nones != placed or not _even_indent(body):
+            # every tablePermission and every metadataPermission none must land where it belongs, on an indent that
+            # is all tabs or whole levels of spaces; otherwise the whole role is held (fold recheck F2-01: an uneven
+            # indent dropped a column hide and a table's none while its filter still went over as an allow)
+            tables = [(None, "role body not read (%d tablePermission lines, %d placed; %d none, %d placed)"
+                       % (heads, len(tables), nones, placed), None, [])]
         for table, expr, none, cols in tables:
             specs = []
             if none is None:   # the role's layout wasn't read

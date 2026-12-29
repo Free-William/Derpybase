@@ -322,7 +322,7 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
     # Whether p's account is active is the rights module's own answer (one active account beside a closed old one is
     # active: PR 122 review F1), taken before the picture clears it to show what the rules alone give p.
     active = p not in snap.inactive
-    snap.inactive = set()
+    snap.inactive = set()   # the picture is what the rules give p
     join, leave = list(join), list(leave)
     for g in join + leave:
         if g not in snap.ents or snap.kind(g) != "group" or not snap.ents[g]["_approved"]:
@@ -724,7 +724,8 @@ def approve_erase(ctx, by, approve_it, decision_id, digest=None):
 def _written_forms(v):
     """v as audit text may hold it: as is, inside %r (either quote style) and inside JSON."""
     r = repr(v)[1:-1]
-    return {v, r, json.dumps(v)[1:-1], r.replace("'", "\\'"), r.replace('"', '\\"')}
+    return {v, r, json.dumps(v)[1:-1], json.dumps(v, ensure_ascii=False)[1:-1], r.replace("'", "\\'"),
+            r.replace('"', '\\"')}   # JSON as written either way, non-ASCII escaped or not (fold recheck F2-04)
 
 
 def erase(ctx):

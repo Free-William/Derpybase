@@ -87,18 +87,22 @@ M = [
   'if text.startswith("metadataPermission") and col == text:\n                cur["cols"].append(col)'),
  # PR 122 review, antigravity on derpy 12-29: each fix put back the way it was
  ('if named and (not wild or named[0] < wild[0]):', 'if named and (not wild or named[0] <= wild[0]):'),   # F03
- ('or i > base_level):', 'or i > base_level) or i > base_level:'),   # F04: the old cap, for proposed rules too
+ ('or outranked(c.get("attr"), i)):', 'or outranked(c.get("attr"), i)) or i > base_level:'),   # F04: the old cap, for proposed rules too
  ('named_t = c["treatment"]   # aggregate()', 'pass   # aggregate()'),   # P2-1 named mask
  ('d = self.approved_ents.get(p)\n        return', 'd = self.ents.get(p)\n        return'),   # F07 kind
  ('(self.approved_ents.get(p) or {}).get("login"))', '(self.ents.get(p) or {}).get("login"))'),   # F07 login
  ('depth = ws.count("\\t") + ws.count(" ") // unit', 'depth = ws.count("\\t")'),   # F06 spaces
- ('if heads != len(tables):', 'if False:'),   # F06 fail closed
+ ('if heads != len(tables) or ', 'if False or '),   # F06 fail closed
  ('return re.sub(r"\\s+", "", text).lower() == "metadatapermission:none"',
   'return text.replace(" ", "").lower() == "metadatapermission:none"'),   # F06 tab after the colon
  ('out["cells"] = dict([(g, v) for g, v in out["cells"].items() if g not in names]\n'
   '                            + [(names[g], out["cells"][g]) for g in out["suppressed"]])',
   'out["cells"] = {names.get(g, g): v for g, v in out["cells"].items()}'),   # P2-1 order
  ('if slugs.setdefault(g, role) != role:', 'if False:'),   # P2-2
+ # fold recheck (antigravity 12-29): each fix put back the way it was
+ ('return named_level is not None and i > named_level\n', 'return wild_level is not None and i > wild_level\n'),
+ ('if heads != len(tables) or nones != placed or not _even_indent(body):', 'if heads != len(tables):'),
+ ('return all(not w or set(w) == {"\\t"} or (set(w) == {" "} and len(w) % unit == 0) for w in leads)', 'return True'),
 ]
 caught = 0
 for old, new in M:

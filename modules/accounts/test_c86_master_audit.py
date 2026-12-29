@@ -75,6 +75,20 @@ class ErasureLeavesNoText(unittest.TestCase):   # ACC-02
             self.assertNotIn(gone, text)
         self.assertIn("approved by user:carol", text)
 
+    def test_json_with_non_ascii_and_both_quotes_goes_too(self):   # PR 122 fold recheck F2-04 (antigravity 12-29)
+        c = ac.demo()
+        v = 'Ren\u00e9e\'s "VIP"\nSECRET-JU'
+        ac.ask(c, "req:m06-ju", "acct:m06", "correct", "user:member-m06", "2026-12-12T05:00Z",
+               target="claim:c01.claim.dx", value=v, why="m06 note")
+        finish(c, ac.handle(c, "req:m06-ju", "user:pat", "2026-12-12T05:00Z", on=TODAY))
+        k.decide(c, "dec-mix-ju", "claim:c01.claim.dx", "approve",
+                 "approved by user:carol: claim.dx=%s" % json.dumps(v, ensure_ascii=False), "user:carol", "2026-12-12T05:30Z")
+        ac.ask(c, "req:f", "acct:m06", "forget", "user:member-m06", NOW)
+        self.assertEqual(finish(c, ac.handle(c, "req:f", "user:pat", NOW, on=TODAY))["status"], "done")
+        reason = c.execute("SELECT reason FROM decisions WHERE decision_id='dec-mix-ju'").fetchone()[0]
+        self.assertNotIn("SECRET-JU", reason)
+        self.assertNotIn("Ren\u00e9e", reason)
+
 
 class ClosedAccountsHoldNothing(unittest.TestCase):   # ACC-06
     def setUp(self):

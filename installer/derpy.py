@@ -930,14 +930,28 @@ def door_state():
     receipts, for its owner) and the passes. Reading grants nothing."""
     door = door_mod()
     d = door.Door(DOOR_STATE)
-    if not (DOOR_STATE / "install.csv").exists():
-        return {"installed": False, "offer": None, "events": [], "passes": [], "items": {}}
+    if not (DOOR_STATE / "install.csv").exists() or not d.installed():     # a client install has no door
+        return {"installed": False, "offer": None, "events": [], "events_total": 0, "passes": [], "items": {}}
     items = {}
     for r in d._csv("receipts.csv"):
         if r["kind"] == "do":
             items["%s:%s" % (r["pass"], r["n"])] = [r["src"], r["dst"], r["verb"]]
-    return {"installed": True, "offer": d.offer(), "events": d.events()[-300:], "passes": d._csv("passes.csv"),
-            "items": items}
+    events = d.events()
+    return {"installed": True, "offer": d.offer(), "events": events[-300:], "events_total": len(events),
+            "passes": d._csv("passes.csv"), "items": items}
+
+
+def door_page(token):
+    """The live door page and its CSP. It runs on Home's origin with Home's token, and it shows names agents
+    wrote, so only its own script may run (a fresh nonce each time) and it may only talk to Home."""
+    nonce = secrets.token_urlsafe(18)
+    page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", token)
+    if page.count("<script>") != 1:
+        raise ValueError("the door page should have exactly one script")
+    page = page.replace("<script>", '<script nonce="%s">' % nonce)
+    csp = ("default-src 'none'; script-src 'nonce-%s'; style-src 'unsafe-inline'; img-src data:; "
+           "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % nonce)
+    return page, csp
 STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
 color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
@@ -1052,8 +1066,8 @@ class Home(http.server.BaseHTTPRequestHandler):
                                                           "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                                           "img-src data:; form-action 'none'"})
         if u.path in ("/door", "/door/"):
-            page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", self.token)
-            return self._send(200, page, "text/html; charset=utf-8", cookie)
+            page, csp = door_page(self.token)
+            return self._send(200, page, "text/html; charset=utf-8", dict(cookie, **{"Content-Security-Policy": csp}))
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -1253,7 +1267,7 @@ def post(path, raw, headers):
         return door_state()
     if path == "/api/door/stop":
         # The owner's Stop, from Home: Home runs as the owner, outside every agent's sandbox.
-        if not (DOOR_STATE / "install.csv").exists():
+        if not (DOOR_STATE / "install.csv").exists() or not door_mod().Door(DOOR_STATE).installed():
             raise ValueError("the little door isn't installed on this PC")
         door_mod().Door(DOOR_STATE).stop(bool(body.get("on")), by="owner-home")
         return door_state()

@@ -2317,6 +2317,37 @@ class HomeServer(unittest.TestCase):
         st = json.loads(self.req("POST", "/api/door/stop", {"on": False})[1])
         self.assertFalse(st["offer"]["stopped"])
 
+    def test_the_door_page_runs_only_its_own_script_and_a_client_install_has_no_door(self):
+        # C43 F02: the page shows names agents wrote, on Home's origin, beside Home's token
+        import shutil
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/door/?t=" + derpy.Home.token, headers={"Host": "127.0.0.1:%d" % self.port})
+        r = c.getresponse()
+        page = r.read().decode("utf-8")
+        csp = r.getheader("Content-Security-Policy") or ""
+        nonce = re.search(r"script-src 'nonce-([^']+)'", csp)
+        self.assertTrue(nonce, csp)
+        self.assertIn('<script nonce="%s">' % nonce.group(1), page)
+        self.assertNotIn("<script>", page)
+        for part in ("default-src 'none'", "connect-src 'self'", "base-uri 'none'", "frame-ancestors 'none'"):
+            self.assertIn(part, csp)
+        # C43 F09a/b: a client install writes install.csv but has no door; Home must say so and refuse Stop
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+        derpy.door_mod().Door(derpy.DOOR_STATE).install("client")
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st["installed"])
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
+        self.assertFalse((derpy.DOOR_STATE / "stop.csv").exists())
+        # C43 F09c: past 300 events the page still learns what's new, by the total
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+        door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("personal")
+        for i in range(305):
+            door.event("p", 0, "requested", "", "", "", "odalys")
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertEqual((len(st["events"]), st["events_total"]), (300, 305))
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+
     def test_status_lists_pieces_and_checks(self):
         s, d = self.req("GET", "/api/status")
         st = json.loads(d)

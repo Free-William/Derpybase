@@ -67,9 +67,23 @@ class GivenRoot(unittest.TestCase):
     def test_evidence_must_be_a_file_inside_the_repo(self):
         found = b.problems(self.root)
         self.assertTrue(any("evidence file not found: modules/accounts/test_accounts.py" in p for p in found), found)
-        for ev in ("../outside.txt", "modules/../../outside.txt", "/etc/passwd", "C:/Windows/win.ini"):
+        for ev in ("../outside.txt", "modules/../../outside.txt", "/etc/passwd", "C:/Windows/win.ini",
+                   "/Windows/win.ini", "\\Windows\\win.ini", "\\\\server\\share\\x", "//server/share/x"):
             self.claims(evidence=ev)
             self.assertTrue(any("leaves the repo" in p for p in b.problems(self.root)), ev)
+
+    def test_a_symlink_out_of_the_repo_leaves_it(self):
+        import tempfile
+        outside = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, outside)
+        with open(os.path.join(outside, "x.txt"), "w") as f:
+            f.write("x")
+        try:
+            os.symlink(outside, os.path.join(self.root, "modules", "out"), target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("this box can't make symlinks")
+        self.claims(evidence="modules/out/x.txt")
+        self.assertTrue(any("leaves the repo" in p for p in b.problems(self.root)))
 
     def test_no_evidence_draws_no_broken_link(self):
         self.assertEqual(b._link(""), "none yet")

@@ -89,6 +89,8 @@ def _flag(s, mid, feed, i):
 
 def roster(s):
     active = defaultdict(list)
+    spans = defaultdict(list)   # each active 030 row's span, by member
+    quiet = []                  # held rows with readable dates that don't touch this month
     s.setdefault("flagged", defaultdict(list))
     for i, r in enumerate(s["MCD_ROSTER"], 2):
         mid = r["medicaid_id"].strip()
@@ -104,10 +106,19 @@ def roster(s):
             s["holds"].append(("834", i, "missing key, invalid span or termination"))
             if touches or end < start:
                 _flag(s, mid, "834", i)
+            else:
+                quiet.append((mid, i, start, end))
         elif not touches:
             s["holds"].append(("834", i, "outside coverage"))
         else:
             active[mid].append((i, r["rate_cell"]))
+            spans[mid].append((start, end))
+    # C86 review (antigravity F2): a retro 024 ending last month (Gearwell B12/B14) still terminates the very span
+    # an active 030 row claims, so a held row overlapping an active span stops clearance too. A closed old span
+    # (2023-01-01..2023-12-31 beside 2024-01-01..) overlaps nothing and says nothing about this month.
+    for mid, i, start, end in quiet:
+        if any(start <= b and end >= a for a, b in spans.get(mid, ())):
+            _flag(s, mid, "834", i)
     s["active"] = active
 
 
@@ -120,10 +131,15 @@ def reconcile(s):
             raise ValueError("blank or repeated remittance at line %d" % i)
         seen.add(ref)
         # a void or adjustment for this coverage month speaks about this month's payment, even if paid later
-        this_month = r["coverage_month"] == s["month"]
+        # C86 review (antigravity F3): a blank, padded or impossible coverage month can't be shown to be another
+        # month, so like an unreadable 834 date it fails closed and stops the member clearing
+        cm = r["coverage_month"]
+        readable = bool(re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", cm or ""))
+        this_month = cm == s["month"]
         if not mid or r["payment_month"] != s["month"] or not this_month or r["adjustment_reason"]:
-            s["holds"].append(("820", i, "missing key, adjustment or other period"))
-            if this_month:
+            s["holds"].append(("820", i, "missing key, adjustment or other period" if readable
+                               else "unreadable coverage month"))
+            if this_month or not readable:
                 _flag(s, mid, "820", i)
             continue
         value = r["capitation_amount"]
@@ -143,7 +159,8 @@ def reconcile(s):
         why = ("missing or duplicate " + " and ".join(reasons) if reasons
                else "rate cell mismatch" if a[0][1] != b[0][1] else "")
         if held:
-            note = "held " + " and ".join(sorted({f for f, _ in held})) + " row this month"
+            note = "held " + " and ".join(sorted({f for f, _ in held})) + (" row" if len(held) == 1 else " rows")
+            note += " this month"
             why = why + "; " + note if why else note
         # held rows are listed apart: they are already counted once, as holds
         s["tickets"].append(dict(member=mid, reason=why, roster=[x[0] for x in a], payments=[x[0] for x in b],
@@ -262,6 +279,11 @@ def project(tickets, principal, snap):
             treatment = snap.column(principal, "ticket", a)["treatment"]
             if treatment == "show":
                 row[a] = t[a]
+                if a == "reason" and t.get("held") and snap.column(principal, "ticket", "member")["treatment"] == "show":
+                    # C86 review (antigravity F5): the held feed:line refs show on the tracker too, not only in the
+                    # signed state. A line number leads back to the member in the delivered file, so only someone
+                    # who may already see the member gets it.
+                    row[a] += " (" + ", ".join(t["held"]) + ")"
             elif treatment == "mask":
                 row[a] = "•••"
         result[key] = row

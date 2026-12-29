@@ -164,6 +164,42 @@ class Close(unittest.TestCase):
         s = close.run(self.root, self.month)
         self.assertEqual([m[0] for m in s["matched"]], ["M1", "M2"])
 
+    def test_retro_termination_of_the_active_span_stops_clearance(self):
+        # C86 review (antigravity F2): a 024 ending before this month still ends the span the 030 claims
+        self.roster += ["M1,024,2024-01-01,2024-12-31,A", "M2,024,2024-01-01,2024-11-15,A",
+                        "M3,024,2020-01-01,2020-06-30,B"]   # an old closed span: no overlap, no flag
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["matched"], [])
+        by = {t["member"]: t for t in s["tickets"]}
+        self.assertEqual((by["M1"]["held"], by["M2"]["held"]), (["834:8"], ["834:9"]))
+        self.assertEqual(by["M3"]["reason"], "rate cell mismatch")
+
+    def test_unreadable_coverage_month_stops_clearance(self):
+        # C86 review (antigravity F3): a void with a blank, padded or impossible coverage month failed open
+        for cm in ("", "2025-01 ", "2025-13", "25-01"):
+            self.cap = self.cap[:7] + ["r8,M2,2025-01,%s,A,-20.01,VOID" % cm]
+            self.drop()
+            s = close.run(self.root, self.month)
+            self.assertEqual([m[0] for m in s["matched"]], ["M1"], cm)
+            self.assertIn(("820", 8, "unreadable coverage month"), s["holds"])
+        self.cap[-1] = "r8,M2,2025-01,2024-11,A,-20.01,VOID"   # a readable other month still clears
+        self.drop()
+        self.assertEqual([m[0] for m in close.run(self.root, self.month)["matched"]], ["M1", "M2"])
+
+    def test_tracker_shows_held_refs_only_to_who_sees_the_member(self):
+        self.roster.append("M3,024,2024-01-01,2025-01-15,B")
+        self.roster.append("M5,024,2024-01-01,2025-01-15,A")
+        self.drop()
+        tickets = close.run(self.root, self.month)["tickets"]
+        m3 = next(t for t in tickets if t["member"] == "M3")
+        self.assertEqual(m3["reason"], "rate cell mismatch; held 834 row this month")
+        snap = close.policy()
+        shown = close.project(tickets, "user:cog", snap)
+        self.assertIn("rate cell mismatch; held 834 row this month (834:8)", {r["reason"] for r in shown.values()})
+        masked = close.project(tickets, "user:relay", snap)
+        self.assertFalse(any("834:" in r.get("reason", "") for r in masked.values()), masked)
+
     def test_late_payment_follows_coverage_month(self):
         self.cap.append("r8,M1,2025-02,2025-01,A,10.00,")
         self.drop()

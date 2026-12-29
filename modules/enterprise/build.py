@@ -20,6 +20,15 @@ def read(name, root=HERE):
         return list(csv.DictReader(f))
 
 
+def _inside(root, ev):
+    base = os.path.realpath(root)
+    full = os.path.realpath(os.path.join(base, ev))
+    try:
+        return os.path.commonpath([base, full]) == base
+    except ValueError:   # different drives
+        return False
+
+
 def problems(root=ROOT):
     out = []
     # C86 ENT-04: read the rows under the root we were given, not always this file's folder
@@ -40,8 +49,12 @@ def problems(root=ROOT):
         ev = c["evidence"]
         if ev and not ev.startswith(("https://", "job ")):
             # a file inside the repo: not a folder, not absolute, no step out with ..
+            # C86 review (antigravity): on Windows Python 3.13 isabs("/etc/passwd") is False, so "/Windows/win.ini"
+            # and "\Windows\win.ini" slipped past; any leading slash or backslash, a drive or a UNC share now
+            # leaves the repo, and the resolved path (symlinks too) must still sit under the resolved root.
             parts = re.split(r"[\\/]", ev)
-            if os.path.isabs(ev) or re.match(r"^[A-Za-z]:", ev) or ".." in parts:
+            if (ev.startswith(("/", "\\")) or os.path.isabs(ev) or re.match(r"^[A-Za-z]:", ev) or ".." in parts
+                    or not _inside(root, ev)):
                 out.append("%s: evidence path leaves the repo: %s" % (c["id"], ev))
             elif not os.path.isfile(os.path.join(root, ev)):
                 out.append("%s: evidence file not found: %s" % (c["id"], ev))

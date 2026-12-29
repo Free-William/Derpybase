@@ -135,6 +135,35 @@ class Close(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "receive: manifest"):
             close.run(self.root, self.month)
 
+    def test_termination_void_and_bad_date_stop_clearance(self):
+        # C86 ENT-01: a same-month 024 termination and a same-month VOID were held, yet M1 still cleared;
+        # one impossible date aborted the whole close.
+        self.roster.append("M1,024,2024-01-01,2025-01-15,A")
+        self.cap.append("r8,M2,2025-01,2025-01,A,-20.01,VOID")
+        self.roster.append("M9,030,2024-02-30,9999-12-31,A")
+        self.roster.append("M2,024,2020-01-01,2020-06-30,A")   # an old termination says nothing about this month
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["matched"], [])
+        self.assertIsNone(s["dashboard"]["pmpm"])
+        by = {t["member"]: t for t in s["tickets"]}
+        self.assertEqual(by["M1"]["reason"], "held 834 row this month")
+        self.assertEqual(by["M1"]["held"], ["834:8"])
+        self.assertEqual(by["M2"]["reason"], "held 820 row this month")
+        self.assertEqual(by["M2"]["held"], ["820:8"])
+        self.assertIn(("834", 9, "unreadable eligibility date"), s["holds"])
+        self.assertNotIn("M9", by)
+        for source, side in (("MCD_ROSTER", "roster"), ("CAP_820", "payments")):
+            side_id = "834" if side == "roster" else "820"
+            self.assertEqual(len(s[source]), len(s["matched"]) + sum(len(t[side]) for t in s["tickets"])
+                             + sum(h[0] == side_id for h in s["holds"]))
+        # a 024 that ended last year and a void for another coverage month leave M1 and M2 clearing as before
+        self.roster[-3] = "M1,024,2023-01-01,2023-12-31,A"
+        self.cap[-1] = "r8,M2,2025-01,2024-11,A,-20.01,VOID"
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual([m[0] for m in s["matched"]], ["M1", "M2"])
+
     def test_empty_and_runout(self):
         self.cap = self.cap[:1]
         self.drop()

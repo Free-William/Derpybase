@@ -47,6 +47,49 @@ class KernelCases(unittest.TestCase):
                   "2026-01-10T00:00Z", effect="release")
         return db.retry_holds(self.c, "retry", "2026-01-11T00:00Z", "release")
 
+    def split_retry(self, newer_proposal=False):
+        self.put(2, fact("A", "status", "2026-06-01", "2026-12-31"))
+        self.put(3, fact("B", "status", "2026-03-01", "2026-06-30", origin="inferred"))
+        self.put(4, fact("A", "status", "2026-04-01", "2026-05-31"))
+        self.put(5, term("status", "allowed", "A|B|C"))
+        if newer_proposal:
+            self.put(6, fact("C", "status", "2026-06-01", "2026-06-15", origin="inferred"))
+        self.release()
+
+    def test_r3_01(self):
+        self.split_retry()
+        db.approve(self.c, "cust:1", "owner", "D", "2026-01-12T00:00Z")
+        self.assertEqual([("A", "2026-07-01", "2026-12-31")], self.c.execute(
+            "SELECT value, valid_from, valid_to FROM current WHERE entity='cust:1' AND valid_to='2026-12-31'").fetchall())
+
+    def test_r3_02(self):
+        self.put(2, term("tier", "type", "integer", "2026-07-01"))
+        for n, mode in enumerate(("origin", "person"), 3):
+            self.c.approval = mode
+            with self.assertRaisesRegex(db.Refusal, "integer"):
+                self.put(n, fact("blue", origin="inferred" if mode == "origin" else "observed"))
+
+    def test_r3_03(self):
+        self.put(2, term("tier", "type", "integer", "2025-01-01", "2025-12-31"))
+        with self.assertRaisesRegex(db.Refusal, "integer"):
+            self.put(3, fact("blue", end="2026-12-31"))
+
+    def test_r3_04(self):
+        self.put(2, term("tier", "type", "integer", "2026-07-01"))
+        with self.assertRaisesRegex(db.Refusal, "integer"):
+            self.put(3, fact("blue", start="2026-02-01"), fact("1", start="2026-02-01", source="erp"))
+
+    def test_r3_05(self):
+        self.put(2, fact("B", "status", "2026-03-01", "2026-04-30", origin="inferred"))
+        self.put(3, fact("C", "status", "2026-01-01", "2026-12-31"))
+        self.put(4, term("status", "allowed", "A|B|C"))
+        self.assertEqual(1, self.release()["overtaken"])
+
+    def test_r3_06(self):
+        self.split_retry(True)
+        self.assertEqual([("B", "2026-06-16"), ("C", "2026-06-01")], self.c.execute(
+            "SELECT value, valid_from FROM current WHERE approval='proposed' AND valid_from>='2026-06-01' ORDER BY value").fetchall())
+
     def test_f01(self):
         self.put(2, fact("B", "status"))
         self.put(3, term("status", "type", "integer"))
@@ -83,9 +126,9 @@ class KernelCases(unittest.TestCase):
             self.put(3, term("tier", "type", "integer", "2025-01-01", "2025-12-31"))
 
     def test_f06(self):
-        self.put(2, term("tag", "meaning", "tag", None, "2026-01-05"),
-                 term("tag", "type", "text", None, "2026-01-05"))
+        self.put(2, term("tag", "meaning", "tag"), term("tag", "type", "text"))
         self.put(3, fact("blue", "tag", origin="inferred", entity="term:tier"))
+        self.put(4, term("tag", "meaning", "tag", None, "2026-01-05"))
         with self.assertRaises(db.Refusal):
             db.approve(self.c, "term:tier", "owner", "D", "2026-01-06T00:00Z", attr="tag")
 
@@ -130,10 +173,13 @@ class KernelCases(unittest.TestCase):
 
 
     def test_f01_expired_retry(self):
-        self.put(2, term("temp", "meaning", "temp", None, "2026-01-05"),
+        self.put(2, term("temp", "meaning", "temp"), term("temp", "type", "code"), term("temp", "allowed", "A"))
+        self.put(3, fact("B", "temp"))
+        self.put(4, term("temp", "meaning", "temp", None, "2026-01-05"),
                  term("temp", "type", "code", None, "2026-01-05"),
                  term("temp", "allowed", "A", None, "2026-01-05"))
-        self.put(3, fact("B", "temp"))
+        with self.assertRaisesRegex(db.Refusal, "2026-01-06"):
+            self.put(5, fact("B", "temp"))
         db.decide(self.c, "release", "term:temp", "release", "ok", "owner",
                   "2026-01-10T00:00Z", effect="release")
         with self.assertRaises(db.Refusal):
@@ -155,8 +201,7 @@ class KernelCases(unittest.TestCase):
                               ("2026-06-01", "2026-06-30", expected)], spans)
 
     def test_f04_expiry(self):
-        self.put(2, term("tag", "meaning", "tag", None, "2026-01-05"),
-                 term("tag", "type", "text", None, "2026-01-05"))
+        self.put(2, term("tag", "meaning", "tag", None, "2026-01-05"), term("tag", "type", "text", None, "2026-01-05"))
         self.put(3, fact("ok", "tag", "2026-01-01", "2026-01-05"))
         with self.assertRaises(db.Refusal):
             self.put(4, fact("expired", "tag", "2026-01-01"))
@@ -171,6 +216,7 @@ class KernelCases(unittest.TestCase):
         db.decide(self.c, "b2", "tier", "note", "ok", "owner", "2026-01-02T00:00Z")
         with self.assertRaises(db.Refusal):
             self.put(2, fact("blue"))
+        self.assertFalse(self.c.execute("SELECT 1 FROM intake WHERE batch_id='b2'").fetchall())
         with self.assertRaises(db.Refusal):
             db.decide(self.c, "b1", "tier", "note", "ok", "owner", "2026-01-03T00:00Z")
 

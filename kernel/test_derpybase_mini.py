@@ -2530,16 +2530,21 @@ def test_c91_08_approve_revalidates_effective_day():
         conn = fresh()
         db.stage(conn, "d", [
             row("t1", "term:score", "meaning", "score value", "steward", "supplied"),
-            row("t2", "term:score", "type", "text", "steward", "supplied", "2026-01-01", "2026-06-30"),
+            row("t2", "term:score", "type", "text", "steward", "supplied", None, "2026-06-30"),
             row("t3", "term:score", "type", "integer", "steward", "supplied", "2026-07-01", None),
         ])
         db.admit(conn, "d", "2026-01-02T00:00Z")
         return conn
 
-    # 1. Undated March text proposal approved in August (when score is integer) must refuse atomically
+    # Recreate an undated proposal persisted by the previous kernel, before full-span checks.
+    def legacy_proposal(conn):
+        db.stage(conn, "p", [row("1", "cust:aster", "score", "blue", "ai", "inferred", None, "2026-06-30")])
+        db.admit(conn, "p", "2026-03-01T00:00Z")
+        conn.execute("UPDATE store SET valid_to=NULL WHERE admitted_in='p'")
+        conn.commit()
+
     conn = setup_score()
-    db.stage(conn, "p", [row("1", "cust:aster", "score", "blue", "ai", "inferred")])
-    db.admit(conn, "p", "2026-03-01T00:00Z")
+    legacy_proposal(conn)
     err = refused(db.approve, conn, "cust:aster", "owner", "A-aug", "2026-08-01T00:00Z", attr="score")
     dec = conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-aug'").fetchone()
     cur = conn.execute("SELECT value, approval, learned_at FROM current WHERE entity='cust:aster' AND attr='score'").fetchall()
@@ -2554,14 +2559,12 @@ def test_c91_08_approve_revalidates_effective_day():
           conn.execute("SELECT value FROM current WHERE entity='term:score' AND attr='type' AND valid_from='2026-07-01'").fetchone()
           == ("integer",))
 
-    # 2. Positive control: approving the same undated proposal in April (still text) succeeds
+    # Even in April, an unbounded proposal would be invalid in July.
     conn = setup_score()
-    db.stage(conn, "p", [row("1", "cust:aster", "score", "blue", "ai", "inferred")])
-    db.admit(conn, "p", "2026-03-01T00:00Z")
-    db.approve(conn, "cust:aster", "owner", "A-apr", "2026-04-01T00:00Z", attr="score")
-    cur = conn.execute("SELECT value, approval FROM current WHERE entity='cust:aster' AND attr='score'").fetchall()
-    check("positive control: approving the undated proposal while text is still in force succeeds",
-          cur == [("blue", "approved")], str(cur))
+    legacy_proposal(conn)
+    err = refused(db.approve, conn, "cust:aster", "owner", "A-apr", "2026-04-01T00:00Z", attr="score")
+    check("a legacy proposal cannot outlive its type", bool(err) and "integer" in err
+          and not conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-apr'").fetchone(), str(err))
 
     # 3. Positive control: approving a dated March proposal in August still uses its valid_from (March -> text)
     conn = setup_score()
@@ -2581,8 +2584,10 @@ def test_c91_08_approve_revalidates_effective_day():
         row("t4", "term:tier", "allowed", "GOLD|SILVER", "steward", "supplied", "2026-07-01", None),
     ])
     db.admit(conn, "d", "2026-01-02T00:00Z")
-    db.stage(conn, "p", [row("1", "cust:aster", "tier", "LEGACY", "ai", "inferred")])
+    db.stage(conn, "p", [row("1", "cust:aster", "tier", "LEGACY", "ai", "inferred", None, "2026-06-30")])
     db.admit(conn, "p", "2026-03-01T00:00Z")
+    conn.execute("UPDATE store SET valid_to=NULL WHERE admitted_in='p'")
+    conn.commit()
     err_code = refused(db.approve, conn, "cust:aster", "owner", "A-tier", "2026-08-01T00:00Z", attr="tier")
     dec_code = conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-tier'").fetchone()
     check("approving an undated code proposal outside the decision day's allowed domain refuses atomically",

@@ -13,3 +13,13 @@
 - With annotate-don't-delete, the order stopped deciding what survived. The final writer still chose the top 4, but nothing was lost, and the saved options read like fork rows.
 
 **Limits.** One run each, the same contaminated author, scoring not blind, and the 8-turn chain cost about 1.1x tokens of a duo in one agent. The box sample (one harder task, blind third-family judge) tests both arms beside the shotgun targets.
+
+## Five vs six vs seven (phased-annotate, same PR)
+
+| Set | Chain | Final (of 8) | Unique extras |
+|---|---|---|---|
+| seven | ember bramble skye chorus wick rivet patch bramble | 8 | org/date in filename; phones lose leading zeros |
+| six (five + Patch) | ember bramble skye wick rivet patch bramble | 8 | several enrollments duplicate rows and hours; `hours` has no period or unit, so its total may mean nothing |
+| five | ember bramble skye wick rivet bramble | 8 | route has no org_id parameter (Flask would fail); a phone-free chapter export as a cheap try |
+
+There's no compelling reason for seven on this task: five already scores 8 with the annotate rule. Patch's turn in six added two meaning catches that no other chain raised. Chorus's turn in seven mostly restated earlier points. This is still one run per set, on a ceiling task.

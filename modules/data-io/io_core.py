@@ -462,8 +462,9 @@ def _upgrade_io_store(path):
     model = sqlite3.connect(":memory:")
     try:
         old.execute("BEGIN IMMEDIATE")
-        if old.execute("PRAGMA user_version").fetchone()[0] != 0:
-            return False
+        version = old.execute("PRAGMA user_version").fetchone()[0]
+        if version != 0:
+            return version == k.STORE_VERSION  # Another opener may have finished the upgrade.
         model.executescript(k.SCHEMA + INDEXES)
         query = "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL"
         expected = set(model.execute(query))

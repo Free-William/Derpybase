@@ -6,3 +6,4 @@ carried_to,passed,keep closure timestamp at successor hold,t79 and t80 and SendO
 wide_view,passed,keep inclusive calendar day,t24_last_valid_day_counts_on_every_surface
 legacy_extra,failed,refuse unexpected schema objects without changing the file,BringIn.test_io_legacy_unknown_table
 legacy_rules,failed,restore only the missing rules table on an otherwise exact match,BringIn.test_io_legacy_before_rules
+legacy_race,failed,retry through the kernel only if another opener reached the current version,BringIn.test_io_legacy_upgrade_race and test_io_legacy_other_version

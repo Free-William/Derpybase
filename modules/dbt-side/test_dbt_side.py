@@ -239,7 +239,69 @@ def mutate(work, out):
     check("mutations: %d of %d known-bad rows caught at the right step" % (caught, len(cases)), caught == len(cases))
 
 
+def test_p71():
+    import re
+    import sqlite3
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as root:
+        (Path(root) / "seeds").mkdir()
+        for bad in ("../other", "C:/other", "sub/other"):
+            try:
+                ds.append_row(root, bad, {})
+            except ds.Refused:
+                continue
+            raise AssertionError(bad)
+    check("seed paths confined", True)
+    for spec in ("relationships: student", "relationships: bad name.id", "accepted_values: ", "accepted_values: x||y"):
+        try:
+            ds.generic_test(spec, "C1", "error")
+        except ds.Refused:
+            continue
+        raise AssertionError(spec)
+    check("generic checks require complete arguments", True)
+    start = dict(job=dict(namespace="n", name="j"), eventType="START", eventTime="2026-01-01T10:00:00+02:00",
+                 inputs=[dict(namespace="n", name="source")])
+    end = dict(start, eventType="COMPLETE", eventTime="2026-01-01T09:00:00.500Z", inputs=[])
+    for run in ({}, {"runId": ""}, {"runId": " "}, {"runId": None}):
+        anonymous = ds.lineage_rows([dict(start, run=run), dict(end, run=run)])
+        check("no facet merge without a run ID " + repr(run), not any(r["value"] == "reads" for r in anonymous))
+    start["run"] = end["run"] = {"runId": "same-run"}
+    for stamp in (start["eventTime"], "2026-01-01T09:00:00Z", end["eventTime"]):
+        first = dict(start, eventTime=stamp)
+        result = ds.lineage_rows([end, first])
+        check("lineage chronology and facets " + stamp, result == ds.lineage_rows([first, end])
+              and any(r["value"] == "COMPLETE" for r in result) and any(r["value"] == "reads" for r in result))
+    values = [{"expression": e} for e in ("literal", {"sql": "x"})]
+    doc, notes = ds.osi_upgrade(dict(version="0.1.1", extra=True, semantic_model=[dict(name="s", metrics=values, relationships=[])]))
+    check("OSI preserves plain expressions and names unknown keys", doc["metrics"] == values and len(notes) == 2)
+    check("missing result id skipped", ds.to_rows({"manifest.json": {}, "run_results.json": {"results": [{}]}}) == [])
+
+    def sql(name):
+        return re.sub(r"\{\{ ref\('([a-z_]+)'\) \}\}", r"\1", (Path(ds.ROWS) / name).read_text(encoding="utf-8"))
+
+    c = sqlite3.connect(":memory:")
+    c.executescript("""
+        create table stg_calendar(school_id,calendar_date);
+        create table stg_enrollments(student_id,school_id,entry_date,exit_date);
+        create table stg_attendance(student_id,school_id,calendar_date,attendance_code,status);
+        insert into stg_enrollments values ('x','a',1,10),('x','b',11,20),('y','a',1,10);
+        insert into stg_attendance values ('x','a',1,'A','posted'),('x','a',2,'H','posted'),
+            ('y','a',1,'A','posted'),('y','a',2,'A','posted');
+    """)
+    c.executemany("insert into stg_calendar values (?,?)", [("a" if i <= 10 else "b", i) for i in range(1, 21)])
+    c.execute("create table fct_student_attendance as " + sql("proposals/fct_student_attendance.sql"))
+    query = sql("tests/chronic_absence_matches_policy.sql")
+    check("district rates across transfers and whole days", c.execute(
+        "select student_id,absence_rate from fct_student_attendance order by 1").fetchall() == [("x", .075), ("y", .2)])
+    check("C1 accepts correct rows", not c.execute(query).fetchall())
+    c.execute("delete from fct_student_attendance where student_id='x'")
+    c.execute("update fct_student_attendance set is_chronically_absent=null")
+    check("C1 reports missing and null", len(c.execute(query).fetchall()) == 2)
+    c.close()
+
+
 def main():
+    test_p71()
     test_oracle()
     test_seeds_repeat()
     test_lineage()

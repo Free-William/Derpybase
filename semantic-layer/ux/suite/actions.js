@@ -261,7 +261,7 @@
     if (!c._zone && c._home) c = Object.assign({}, c, { _zone: c._home });
     var swap = swapping, ae = document.activeElement, opener = swap && lastMenu ? lastMenu.opener : (ae && ae !== document.body && !(ae.closest && ae.closest('.ctx, .palette')) ? ae : null);   /* focus goes back here on Escape */
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
-    lastMenu = { on: on, c: c, its: its, x: x, y: y, opener: opener };
+    lastMenu = { on: on, c: c, its: its, x: x, y: y, opener: opener, pane: swap && lastMenu ? lastMenu.pane : paneOf(opener) };
     var pad = !!(window.SUITE_PAD && SUITE_PAD.rings()), radial = pad || (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();   /* a game controller gets rings in every look (pad.js) */
     var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart' && !pad) return chartMenu(on, c, its, grey, title, x, y);
@@ -682,7 +682,7 @@
     showf: function (c) { var C = cust(); C.hidden = C.hidden.filter(function (x) { return x !== c.field; }); F.save(C); A.paint('Shown again'); },
     keyf: function (c) {
       var cc = card('Give ' + fieldLabel(c.field) + ' a key', 'Press a letter or a number. While using the suite, that key puts ' + fieldLabel(c.field) + ' on the view.');
-      var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50);
+      var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50); watchBack(cc, lastMenu && lastMenu.opener, lastMenu && lastMenu.pane);
       var cx = h('button', 'dchip', 'Cancel', cc); cx.type = 'button'; cx.onclick = function () { cc.remove(); };   /* reviewers 12-28: a way out that Tab reaches */
       bx.addEventListener('keydown', function (e) {
         if (e.key === 'Tab' || e.key === 'Escape') return;   /* Tab moves on, Escape reaches the card (it cancels a one-step edit) */
@@ -718,10 +718,19 @@
     var ms = marks().filter(function (n) { return n.__info.filt; }).sort(function (a, b) { return big ? b.__info.v - a.__info.v : a.__info.v - b.__info.v; }).slice(0, 10); if (!ms.length) return A.toast('Nothing to pick on this view');
     var f = ms[0].__info.filt[0]; A.push(); st.filters.push(['in', f, ms.map(function (n) { return n.__info.filt[1]; })]); A.paint((big ? 'Top' : 'Bottom') + ' 10 by ' + field(ms[0].__info.m || enc().y).label.toLowerCase());
   }
+  /* Codex 12-29: focus goes back where the person was after a card, a key card or the palette closes; a re-drawn pane gets the same field's visible twin */
+  function paneOf(el) { var p = el && el.closest && el.closest('[id^="pane-"]'); return p ? p.id : ''; }
+  function refocus(el, pane, again) {
+    if (!el) return; if (!again) setTimeout(function () { var a = document.activeElement; if (!a || a === document.body) refocus(el, pane, true); }, 160);   /* a late repaint can take the focused row away: look once more */ var vis = function (x) { return x && x.isConnected && x.getClientRects().length; };
+    pane = pane || paneOf(el); if (!vis(el) && pane && pane !== 'pane-detail' && !vis(document.getElementById(pane)) && document.querySelector('#tabs [data-t="' + pane.slice(5) + '"]')) A.setTab(pane.slice(5));   /* the pane it sat in comes back */
+    var f = el.dataset && el.dataset.field, t = vis(el) ? el : f ? [].slice.call(document.querySelectorAll((pane ? '#' + pane + ' ' : '') + '[data-field="' + f + '"]')).filter(function (x) { return vis(x) && x.tabIndex >= 0 && !x.closest('.ctx, .palette'); })[0] : null;
+    if (!t) t = document.getElementById('view'); if (t) { if (t.tabIndex < 0 && !/^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1; t.focus(); }
+  }
+  function watchBack(cc, back, pane0) { if (!back) return; var pane = pane0 || paneOf(back), host = cc.parentNode; if (!host) return; var ob = new MutationObserver(function () { if (!cc.isConnected) { ob.disconnect(); setTimeout(function () { var a = document.activeElement; if (!a || a === document.body || !a.isConnected || (pane && paneOf(a) !== pane)) refocus(back, pane); }, 0); } }); ob.observe(host, { childList: true }); }
   function askText(title, sub, val, done) {
     var cc = card(title, sub), inp = h('input', 'dinput', null, cc); inp.value = val || ''; setTimeout(function () { inp.focus(); inp.select(); }, 50);
     var b = h('button', 'dchip', 'Save', cc); b.onclick = function () { done(inp.value.trim()); };
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); e.stopPropagation(); }); return cc;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key !== 'Escape') e.stopPropagation(); }); watchBack(cc, lastMenu && lastMenu.opener, lastMenu && lastMenu.pane); return cc;   /* Escape reaches the card, which cancels a one-step edit */
   }
   function addOv(o) { A.push(); ovSet(ovGet().filter(function (x) { return x.t !== o.t; }).concat([o])); A.toast({ avg: 'Average line added', med: 'Median line added', band: 'Middle half shaded', labels: 'Values written on the marks', trend: 'Trend line added' }[o.t] || 'Added'); }
   var lastOv = {};   /* what the last paintOv worked out (cluster sizes, smoothed values), for the toasts */
@@ -856,7 +865,7 @@
   function point(on, c) { var zf = c._home === undefined ? zoneAt(c._el || overEl || document.activeElement) : null;   /* callers pass _el (the row or chip) on hover and on focus */
     here = { on: on, c: zf ? Object.assign({}, c, { _home: zf[0].id, _zone: c._zone || zf[0].id }) : c }; }
   function palette() {
-    var wasOpen = !!(menu && lastMenu);
+    var wasOpen = !!(menu && lastMenu), ae0 = document.activeElement, backPane = wasOpen ? lastMenu.pane : '', back = wasOpen ? lastMenu.opener : (ae0 && ae0 !== document.body && !(ae0.closest && ae0.closest('.ctx, .palette')) ? ae0 : null);
     close(); var old = document.getElementById('palette'); if (old) old.remove();
     if (wasOpen) here = { on: lastMenu.on, c: lastMenu.c };   /* an open menu (a lens peek too) is what / is about */
     else { var fe = document.activeElement; if (fe && fe.dataset && fe.dataset.field && fe.matches(':focus-visible') && (!here.c || here.c.field !== fe.dataset.field)) point('field', { field: fe.dataset.field, _el: fe }); }   /* keyboard focus beats a stale hover */
@@ -873,7 +882,7 @@
     }
     draw(); inp.oninput = draw; setTimeout(function () { inp.focus(); }, 20);
     pv.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') pv.remove();
+      if (e.key === 'Escape') { pv.remove(); refocus(back, backPane || paneOf(back)); }
       if (e.key === 'Enter') { var f = ul.querySelector('.citem:not([disabled])'); if (f && document.activeElement === inp) f.click(); }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var bs = [].slice.call(ul.querySelectorAll('.citem:not([disabled])')), i = bs.indexOf(document.activeElement); var nx = bs[e.key === 'ArrowDown' ? i + 1 : i - 1]; if (nx) nx.focus(); else inp.focus(); }
       e.stopPropagation();

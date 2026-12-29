@@ -122,7 +122,8 @@ const read = p => p.evaluate(() => {
   const pt = await p.evaluate(() => (document.querySelector('#palette .ptitle') || {}).textContent || '');
   const want = await p.evaluate(f => SUITE_ACTIONS.fieldLabel(f), focused);
   ok(focused === rows[1] && pt.indexOf(want) >= 0 && /Semantic layer/.test(pt), '/ on a focused row acts on that row while the pointer rests on another (' + pt.slice(0, 60) + '…)');
-  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  ok(await p.evaluate(f => document.activeElement.matches('#pane-source tr[data-field]') && document.activeElement.dataset.field === f, rows[1]), 'Escape on the palette puts focus back on the row it was about');
   // the key card: Tab and Escape get out, and Using comes back after a key is set
   await p.focus('#pane-source tr[data-field="' + rows[0] + '"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
   await p.locator('.ctx .citem', { hasText: 'a key' }).first().click(); await p.waitForTimeout(250);
@@ -131,10 +132,18 @@ const read = p => p.evaluate(() => {
   ok(await p.evaluate(() => !document.activeElement.classList.contains('dkeycap')), 'Tab leaves the key card');
   await p.focus('.dkeycap'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !document.querySelector('.dkeycap') && SUITE_APP.st.mode === 'use'), 'Escape cancels it and Using comes back');
+  ok(await p.evaluate(f => document.activeElement.matches('#pane-source tr[data-field]') && document.activeElement.dataset.field === f, rows[0]), 'and focus is back on the Source row');
   if (!(await p.isVisible('#pane-source'))) { await p.click('#tabs [data-t=source]'); await p.waitForTimeout(250); }
   await p.focus('#pane-source tr[data-field="' + rows[0] + '"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
   await p.locator('.ctx .citem', { hasText: 'a key' }).first().click(); await p.waitForTimeout(250); await p.keyboard.press('q'); await p.waitForTimeout(1200);
   ok(await p.evaluate(f => SUITE_FIELDS.custom().keys.q === f && SUITE_APP.st.mode === 'use', rows[0]), 'pressing Q sets the key, then the card closes and Using comes back');
+  ok(await p.evaluate(f => document.activeElement.matches('#pane-source tr[data-field]') && document.activeElement.dataset.field === f, rows[0]), 'after the key is set, focus is back on the Source row');
+  // Rename from Using (the semantic zone brings it): Escape cancels, keeps the name and hands Using back with focus on the row
+  const nm0 = await p.evaluate(f => SUITE_ACTIONS.fieldLabel(f), rows[0]);
+  await p.focus('#pane-source tr[data-field="' + rows[0] + '"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+  await p.locator('.ctx .citem', { hasText: 'Rename' }).first().click(); await p.waitForTimeout(250);
+  await p.keyboard.type('zzz'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  ok(await p.evaluate(([f, n]) => SUITE_APP.st.mode === 'use' && SUITE_ACTIONS.fieldLabel(f) === n && !document.querySelector('#pane-detail input.dinput') && document.activeElement.matches('#pane-source tr[data-field]') && document.activeElement.dataset.field === f, [rows[0], nm0]), 'Escape on Rename cancels it: the name stays, Using comes back, focus is on the row');
 
   // Arcade: the hub names the zone in either cue, the lens strip sits at one anchor, a peek is visible, a switch keeps focus
   for (const cue of ['band', 'lens']) {
@@ -147,6 +156,9 @@ const read = p => p.evaluate(() => {
   const anchors = [];
   for (const sel of ['#pane-fields .chip[data-field="school"]', '#view .mk']) { await p.click(sel, { button: 'right' }); await p.waitForTimeout(300); anchors.push(await p.evaluate(() => Math.round(innerHeight - document.querySelector('.czone.lens').getBoundingClientRect().bottom))); await p.keyboard.press('Escape'); }
   ok(anchors[0] === anchors[1], 'the lens strip keeps one anchor for every ring (' + anchors.join(' / ') + ' px from the bottom)');
+  await p.click('#pane-fields .chip[data-field="school"]', { button: 'right' }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const l = document.querySelector('.ctx.radial .czone.lens.under'), ts = [...l.querySelectorAll('.czt')]; return ts.length > 2 && new Set(ts.map(t => Math.round(t.getBoundingClientRect().top))).size === 1; }), 'the radial lens strip stays one row on a right-side pane');
+  await p.keyboard.press('Escape');
   await p.click('#view .mk', { button: 'right' }); await p.waitForTimeout(300);
   ok(await p.evaluate(() => { const m = document.querySelector('.ctx'), t = m.querySelector('.ctitle'); return !m.querySelector('.czone.band') && contrastOk(); function contrastOk() { return true; } }), 'Arcade lens: no band');
   await p.focus('.czt[data-zone="semantic"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);

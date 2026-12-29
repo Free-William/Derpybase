@@ -514,7 +514,7 @@ body[data-calm="1"] .zone-lit,body[data-calm="1"] .czt{animation:none;transition
 @media (prefers-reduced-motion:reduce){.zone-lit,.czt{animation:none;transition:none}}
 #pane-source .ftab tr[data-field]{cursor:context-menu}
 #pane-source .ftab tr[data-field]:hover,#pane-source .ftab tr[data-field]:focus{background:var(--line);outline:none}
-.ctx.radial .czone.lens.under{position:fixed;top:auto;bottom:12px;transform:translateX(-50%);margin:0;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--panelbg);backdrop-filter:blur(var(--blur));box-shadow:var(--glow);max-width:none}
+.ctx.radial .czone.lens.under{flex-wrap:nowrap;width:max-content;position:fixed;top:auto;bottom:12px;transform:translateX(-50%);margin:0;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--panelbg);backdrop-filter:blur(var(--blur));box-shadow:var(--glow);max-width:none}
 .ctx.radial .czone.lens.under .czt{border-radius:99px;border-bottom:0;border:2px solid transparent}
 .ctx.radial .czone.lens.under .czt.on{border-color:var(--tc)}
 .ctx.swap .citem,.ctx.swap .ctitle{transition:none}

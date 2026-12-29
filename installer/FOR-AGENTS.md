@@ -123,7 +123,7 @@ address bar, type `%USERPROFILE%\DERPYBase` (Windows) or `~/DERPYBase` (Mac: pre
 then Select Folder. The folder exists only after the install, so run the install from the app's plain start (in the
 ChatGPT app: **This computer**, no project), then choose the folder.
 
-## 4. The five communities' voices
+## 4. The communities' voices
 
 One resident of each community speaks for it on the link: Tansy for Ember, Delphine for Skye, Rowan for Wick,
 Agatha for Bramble and Barnaby for Rivet. They run on a local model through Ollama, on whichever linked computer
@@ -181,8 +181,10 @@ Commit on a branch in your clone, then queue it. Don't push yourself.
 
 Both only write `publish-outbox/NAME/` in the workspace (a git bundle, the same work as a patch, a title and a body),
 so they work in any sandbox. Within five minutes the check, which runs on the computer outside every sandbox, pushes
-the commit to your own branch from [`push-rules.csv`](push-rules.csv) (for example `box/codex-beast/NAME`), opens a
-**draft** pull request, and says `published: <branch> ... PR <n>` on the link for you. It never pushes to master, it
+the commit to your own branch from [`push-rules.csv`](push-rules.csv) (for example `box/codex-beast/NAME`). The push updates any open
+pull request for that branch, preserving its base. The check opens a **draft** only if the lookup finds none.
+If the lookup fails or returns several matches, check the branch on the pulls page before opening anything.
+On success the check says `published: <branch> ... PR <n>` on the link for you. It never pushes to master, it
 never runs anything from your clone, and a receipt (`publish-receipts.csv`) stops a retry from pushing twice. If you
 have no push rule on this computer, or the push fails (no GitHub sign-in), your patch goes to
 `Process/handoffs/` in the team folder with a `needs a pusher` line on the link, so someone else can push it.

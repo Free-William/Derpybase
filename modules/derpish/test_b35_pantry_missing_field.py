@@ -116,7 +116,7 @@ class TestB35PantryMissingField(unittest.TestCase):
 
     def test_check_box_56_matrix_all_compile_and_14_absent_key_cases_exact(self):
         """All 56 pantry matrix combinations compile and execute in checked SQL; all 14 absent-key
-        review cases and all 22 non-TypeError complete cases match interpreter, loaded, and standalone Python."""
+        review cases and all 42 complete cases (text against a number holds, B35 rule 0) match interpreter, loaded, and standalone Python."""
         loaded = cp.load_python(self.fs, "check box", FS_SCOPE)
         standalone = _exec_standalone(self.fs, "check box", FS_SCOPE)
         self.assertEqual(cp.sql_kind(self.fs, "check box", FS_SCOPE), "row")
@@ -137,15 +137,11 @@ class TestB35PantryMissingField(unittest.TestCase):
             ans = sql_rows[0][0]
             reason = sql_rows[0][1] if len(sql_rows[0]) > 1 else None
 
-            try:
-                interp = dl.run(self.fs, "check box", FS_SCOPE, {"box": py_box})
-                got_loaded = loaded(py_box)
-                got_standalone = standalone(py_box)
-            except TypeError:
-                # Malformed text vs int comparisons on complete boxes belong to b35-pantry-days.
-                self.assertIn("warmth", b)
-                self.assertIn("days left", b)
-                continue
+            # B35 seats free, rule 0: text against a number now holds ("not a number: <value>") on every path
+            # instead of raising, so all 42 complete boxes answer (22 did before; 20 raised TypeError).
+            interp = dl.run(self.fs, "check box", FS_SCOPE, {"box": py_box})
+            got_loaded = loaded(py_box)
+            got_standalone = standalone(py_box)
 
             self.assertEqual(_norm(interp), _norm(got_loaded))
             self.assertEqual(_norm(interp), _norm(got_standalone))
@@ -168,7 +164,7 @@ class TestB35PantryMissingField(unittest.TestCase):
 
         self.assertEqual(compiled_total, 56)
         self.assertEqual(absent_ok, 14)
-        self.assertEqual(complete_ok, 22)
+        self.assertEqual(complete_ok, 42)
 
     def test_check_box_multi_row_extra_columns_case_mismatch_and_special_values(self):
         """Extra columns, case-mismatched column names, empty tables, special values, and blobs."""

@@ -1,0 +1,4 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+generation over capacity,business/solar,line,answer,generation over capacity for {1},One event in recorded order with separate losses for generation and load.,B35 solar,proposed,inferred,
+load still short,business/solar,line,answer,load still short for {1},One event in recorded order with separate losses for generation and load.,B35 solar,proposed,inferred,
+stored energy left,business/solar,line,answer,stored energy left for {1},One event in recorded order with separate losses for generation and load.,B35 solar,proposed,inferred,

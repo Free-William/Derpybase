@@ -22,8 +22,14 @@ and partitioning from metadata"): chooser, subject, option, profile, size, ms, r
 `answers` is witnessed_equal, witnessed_different (bars the option on that machine) or not_checked. Receipts are
 per machine (host, architecture, CPU hash) and live in `~/.cache/derpish/measured.csv`, never in the repo.
 
-A new rung runs a shadow check first: up to 2,000 rows on both it and the interpreter. One disagreement bars it on
-that machine and the interpreter answers instead (check c3).
+Runners must return a plain list of one answer per row on every call. A new rung must match
+2,000 interpreter answers, including nested types, mapping keys and values. Uneven columns or an
+invalid interpreter sample trigger fallback without charging the runner. Invalid receipt sizes
+provide neither trust nor timing evidence. Runners receive sliced columns and must treat their
+contents as read-only, since nested objects and array views can still share storage.
+Smaller batches use the interpreter when the selected rung still needs trust. Older undersized receipts
+cannot grant trust. A disagreement or wrong output length bars the rung on this machine. Runner exceptions
+fall back to the interpreter with the reason in the returned decision log.
 
 ## What it found (crossover.csv, cloud container, x86, 2026-12-19)
 
@@ -50,4 +56,4 @@ that machine and the interpreter answers instead (check c3).
 - Rust, WASM and WebGPU runners in the kernel; ETL steps (staging, transforms, load and index choices) as
   `chooser=etl_step`, with the indexing thread reading the same rows.
 
-Run: `python3 test_choose.py` (9 checks), `python3 crossover.py` (rewrites crossover.csv).
+Run: `python3 test_choose.py` (40 checks), `python3 crossover.py` (rewrites crossover.csv).

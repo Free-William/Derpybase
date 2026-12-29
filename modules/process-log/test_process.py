@@ -364,10 +364,6 @@ class CatchUp(unittest.TestCase):
                 self.assertEqual(len(read_handoff(pages, pl.checkpoint(rows[:i]))[0]), n - i)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Consult(unittest.TestCase):
     TREE = {"any": {"id": "any", "parent": "", "cues": ""},
             "build": {"id": "build", "parent": "any", "cues": "build"},
@@ -420,3 +416,7 @@ class Consult(unittest.TestCase):
         for frag in ("B1 has 2", "tier 'maybe'", "unknown situation 'moon'", "run: or ask:", "unknown parent",
                      "over its budget"):
             self.assertIn(frag, bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

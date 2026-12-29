@@ -1205,6 +1205,40 @@ class UnrunTests(unittest.TestCase):
             "cloud658_main_only_test_fails_script",
         ])
 
+    def test_committed_skip_rows_anchor_findings_and_tries_to_evidence(self):
+        rows = unrun.load_skips()
+        pats = {r["path"] for r in rows}
+        self.assertNotIn("/findings/", pats)
+        self.assertNotIn("/tries/", pats)
+        active_ci = [
+            "modules/derpish/findings/chains/test_chains.py",
+            "modules/derpish/findings/choose/test_choose.py",
+            "modules/derpish/findings/kernel/test_dkernel.py",
+            "modules/derpish/findings/kernel/test_fact_guarantees.py",
+            "modules/derpish/findings/lineage/test_lineage.py",
+            "modules/derpish/findings/metal/test_c53_fixes.py",
+            "modules/derpish/findings/metal/test_keep_count.py",
+            "modules/derpish/findings/metal/test_m38.py",
+            "modules/derpish/findings/metal/test_metal.py",
+            "modules/pruned/tries/test_reconcile.py",
+            "modules/pruned/tries/test_rowdiff.py",
+        ]
+        for p in active_ci:
+            self.assertIsNone(unrun.skip_for(p, rows), p)
+        evidence = [
+            "modules/derpish/findings/browser/test_browser.py",
+            "modules/derpish/findings/browser/scale/test_scale.py",
+            "modules/derpish/findings/browser/scale/h2h/test_h2h.py",
+            "modules/process-log/findings/work-then-check/tests/test_task1.py",
+            "modules/process-log/findings/work-then-check/tests/test_task2.py",
+            "modules/process-log/findings/work-then-check/tests/test_task3.py",
+            "modules/process-log/findings/work-then-check/tests/test_task4.py",
+        ]
+        for p in evidence:
+            hit = unrun.skip_for(p, rows)
+            self.assertIsNotNone(hit, p)
+            self.assertEqual(hit["kind"], "evidence", p)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,88 @@
+program,scope,step,name,word,args
+generation over capacity,business/solar,1,capacity,whole number field,"line|""capacity"""
+generation over capacity,business/solar,2,opening,whole number field,"line|""opening"""
+generation over capacity,business/solar,3,generation,whole number field,"line|""generation"""
+generation over capacity,business/solar,4,load,whole number field,"line|""load"""
+generation over capacity,business/solar,5,opening over,more than,opening|capacity
+generation over capacity,business/solar,6,negative opening,less than,opening|0
+generation over capacity,business/solar,7,bad opening,any of,opening over|negative opening
+generation over capacity,business/solar,8,negative generation,less than,generation|0
+generation over capacity,business/solar,9,negative load,less than,load|0
+generation over capacity,business/solar,10,bad amount,any of,negative generation|negative load
+generation over capacity,business/solar,11,has generation,more than,generation|0
+generation over capacity,business/solar,12,has load,more than,load|0
+generation over capacity,business/solar,13,mixed,both,has generation|has load
+generation over capacity,business/solar,14,bad event,any of,mixed|bad amount
+generation over capacity,business/solar,15,bad,any of,bad event|bad opening
+generation over capacity,business/solar,16,input,times,generation|20
+generation over capacity,business/solar,17,charge loss,times,generation|4
+generation over capacity,business/solar,18,charge,minus,input|charge loss
+generation over capacity,business/solar,19,output,times,load|20
+generation over capacity,business/solar,20,draw loss,times,load|5
+generation over capacity,business/solar,21,draw,plus,output|draw loss
+generation over capacity,business/solar,22,space,minus,capacity|opening
+generation over capacity,business/solar,23,accepted,smaller of,space|charge
+generation over capacity,business/solar,24,full,plus,opening|accepted
+generation over capacity,business/solar,25,used,smaller of,full|draw
+generation over capacity,business/solar,26,spill,minus,charge|accepted
+generation over capacity,business/solar,27,short,minus,draw|used
+generation over capacity,business/solar,28,left,minus,full|used
+generation over capacity,business/solar,29,answer,held when,"bad|spill|""invalid solar event"""
+load still short,business/solar,1,capacity,whole number field,"line|""capacity"""
+load still short,business/solar,2,opening,whole number field,"line|""opening"""
+load still short,business/solar,3,generation,whole number field,"line|""generation"""
+load still short,business/solar,4,load,whole number field,"line|""load"""
+load still short,business/solar,5,opening over,more than,opening|capacity
+load still short,business/solar,6,negative opening,less than,opening|0
+load still short,business/solar,7,bad opening,any of,opening over|negative opening
+load still short,business/solar,8,negative generation,less than,generation|0
+load still short,business/solar,9,negative load,less than,load|0
+load still short,business/solar,10,bad amount,any of,negative generation|negative load
+load still short,business/solar,11,has generation,more than,generation|0
+load still short,business/solar,12,has load,more than,load|0
+load still short,business/solar,13,mixed,both,has generation|has load
+load still short,business/solar,14,bad event,any of,mixed|bad amount
+load still short,business/solar,15,bad,any of,bad event|bad opening
+load still short,business/solar,16,input,times,generation|20
+load still short,business/solar,17,charge loss,times,generation|4
+load still short,business/solar,18,charge,minus,input|charge loss
+load still short,business/solar,19,output,times,load|20
+load still short,business/solar,20,draw loss,times,load|5
+load still short,business/solar,21,draw,plus,output|draw loss
+load still short,business/solar,22,space,minus,capacity|opening
+load still short,business/solar,23,accepted,smaller of,space|charge
+load still short,business/solar,24,full,plus,opening|accepted
+load still short,business/solar,25,used,smaller of,full|draw
+load still short,business/solar,26,spill,minus,charge|accepted
+load still short,business/solar,27,short,minus,draw|used
+load still short,business/solar,28,left,minus,full|used
+load still short,business/solar,29,answer,held when,"bad|short|""invalid solar event"""
+stored energy left,business/solar,1,capacity,whole number field,"line|""capacity"""
+stored energy left,business/solar,2,opening,whole number field,"line|""opening"""
+stored energy left,business/solar,3,generation,whole number field,"line|""generation"""
+stored energy left,business/solar,4,load,whole number field,"line|""load"""
+stored energy left,business/solar,5,opening over,more than,opening|capacity
+stored energy left,business/solar,6,negative opening,less than,opening|0
+stored energy left,business/solar,7,bad opening,any of,opening over|negative opening
+stored energy left,business/solar,8,negative generation,less than,generation|0
+stored energy left,business/solar,9,negative load,less than,load|0
+stored energy left,business/solar,10,bad amount,any of,negative generation|negative load
+stored energy left,business/solar,11,has generation,more than,generation|0
+stored energy left,business/solar,12,has load,more than,load|0
+stored energy left,business/solar,13,mixed,both,has generation|has load
+stored energy left,business/solar,14,bad event,any of,mixed|bad amount
+stored energy left,business/solar,15,bad,any of,bad event|bad opening
+stored energy left,business/solar,16,input,times,generation|20
+stored energy left,business/solar,17,charge loss,times,generation|4
+stored energy left,business/solar,18,charge,minus,input|charge loss
+stored energy left,business/solar,19,output,times,load|20
+stored energy left,business/solar,20,draw loss,times,load|5
+stored energy left,business/solar,21,draw,plus,output|draw loss
+stored energy left,business/solar,22,space,minus,capacity|opening
+stored energy left,business/solar,23,accepted,smaller of,space|charge
+stored energy left,business/solar,24,full,plus,opening|accepted
+stored energy left,business/solar,25,used,smaller of,full|draw
+stored energy left,business/solar,26,spill,minus,charge|accepted
+stored energy left,business/solar,27,short,minus,draw|used
+stored energy left,business/solar,28,left,minus,full|used
+stored energy left,business/solar,29,answer,held when,"bad|left|""invalid solar event"""

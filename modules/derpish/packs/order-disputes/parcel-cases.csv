@@ -1,0 +1,19 @@
+extra,answer,kind,note
+"{""minute"": 2, ""state"": ""returned""}",,disagree,delivered and returned
+"{""minute"": 2, ""state"": ""delivered""}",delivered,,
+"{""minute"": 1, ""state"": ""returned""}",delivered,,
+"{""minute"": 3, ""state"": ""returned""}",returned,,
+"{""minute"": null, ""state"": ""returned""}",,,minute
+"{""minute"": 2, ""state"": null}",,,state
+"{""minute"": 2, ""state"": """"}",,,state
+"{""state"": ""returned""}",,,minute
+"{""minute"": 2}",,,state
+"{""minute"": ""3"", ""state"": ""returned""}",,,minute
+"{""minute"": 3, ""state"": """"}",,,state
+"{""minute"": 3, ""state"": null}",,,state
+"{""minute"": true, ""state"": ""returned""}",,,minute
+"{""minute"": 2.0, ""state"": ""returned""}",,,minute
+"{""minute"": 3, ""state"": ""Delivered""}",,,state
+"{""minute"": 3, ""state"": ""delivered ""}",,,state
+"{""minute"": 1, ""state"": ""lost""}",,,state
+"{""minute"": 2, ""state"": ""sent""}",,disagree,delivered and sent

@@ -653,57 +653,131 @@ def witness(conn, surface, requests, learned_at):
 
 # ---------------------------------------------------------------- the output gate
 
-def _assumption_broken(conn, assumes):
+SHAPES = ("*", "undated", "~spans")
+
+
+def _shape_tokens(value):
+    """The one reader of a surface's assumes (NB63 round 16, Antigravity R15-B4): its '|' parts as written (_ref_parts),
+    empty ones left out, each 'pre_summed', (kind, shape) for '<kind>.<shape>' with a shape of SHAPES, or None for a part
+    that is neither. _assumption_broken checks the (kind, shape) tokens; the reference gate (refers_to shape) shows a value
+    only where every part reads."""
+    out = []
+    for part in _ref_parts(value):
+        if not part:
+            continue
+        kind, dot, shape = part.partition(".")
+        out.append(part if part == "pre_summed" else (kind, shape) if dot and kind and shape in SHAPES else None)
+    return out
+
+
+def _assumption_broken(conn, assumes, audiences=(), keep=None):
     """Check the shape a surface baked in against the store now. 'kind.*': one value per entity and attribute.
     'kind.~spans': every attribute of an entity shares the same validity spans, so a dated wide row is exact.
     'kind.undated': no row of the kind carries a validity span. Returns the first break as parts, never as text (NB63
-    round 15, Antigravity R14-B1: the text named a restricted attribute, its entity and its count, and was stored as
-    written): {kind, shape, entity, attrs, count}, or None. _shape_text writes it for a reader's audience."""
-    for pair in [p for p in (assumes or "").split("|") if p]:
-        kind, what = pair.split(".", 1)
+    round 15, Antigravity R14-B1): {kind, shape, entity, attrs, count}, or None. _shape_text writes it for a reader's
+    audience. NB63 round 16, Antigravity R15-B3: `attrs` is every attribute the break involves (a ~spans break: every
+    attribute of the entity; `odd` the ones off the others' span count), and `seen` holds, for each audience in
+    `audiences`, the first break among the attributes that audience reads on the kind alone (_shape_keep), or None: the
+    reason a narrower audience reads is worded from what it can read, so it never varies with what it can't. `keep`
+    (kind, attr) -> bool looks among those attributes only."""
+    for tok in _shape_tokens(assumes):
+        if not isinstance(tok, tuple):
+            continue
+        kind, what = tok
+        got = None
         if what == "*":
-            r = conn.execute("SELECT entity, attr, COUNT(*) FROM current WHERE entity GLOB ? AND approval='approved'"
-                             " GROUP BY entity, attr HAVING COUNT(*) > 1 LIMIT 1", (_kind_glob(kind),)).fetchone()
-            if r:
-                return {"kind": kind, "shape": what, "entity": r[0], "attrs": [r[1]], "count": r[2]}
+            sql = ("SELECT entity, attr, COUNT(*) FROM current WHERE entity GLOB ? AND approval='approved'"
+                   " GROUP BY entity, attr HAVING COUNT(*) > 1")
+            for e, a, n in conn.execute(sql + (" ORDER BY entity, attr" if keep else " LIMIT 1"), (_kind_glob(kind),)):
+                if keep is None or keep(kind, a):
+                    got = {"kind": kind, "shape": what, "entity": e, "attrs": [a], "count": n}
+                    break
         elif what == "undated":
-            r = conn.execute("SELECT entity, attr FROM current WHERE entity GLOB ? AND approval='approved'"
-                             " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (_kind_glob(kind),)).fetchone()
-            if r:
-                return {"kind": kind, "shape": what, "entity": r[0], "attrs": [r[1]], "count": None}
+            sql = ("SELECT entity, attr FROM current WHERE entity GLOB ? AND approval='approved'"
+                   " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL)")
+            for e, a in conn.execute(sql + (" ORDER BY entity, attr" if keep else " LIMIT 1"), (_kind_glob(kind),)):
+                if keep is None or keep(kind, a):
+                    got = {"kind": kind, "shape": what, "entity": e, "attrs": [a], "count": None}
+                    break
         elif what == "~spans":
             spans = {}
             for ent, attr, vf, vt in conn.execute("SELECT entity, attr, valid_from, valid_to FROM current WHERE entity GLOB ?"
                                                   " AND approval='approved'", (_kind_glob(kind),)):
-                spans.setdefault(ent, {}).setdefault(attr, set()).add((vf, vt))
+                if keep is None or keep(kind, attr):
+                    spans.setdefault(ent, {}).setdefault(attr, set()).add((vf, vt))
             for ent, by_attr in sorted(spans.items()):
-                sets = {frozenset(v) for v in by_attr.values()}
-                if len(sets) > 1:
-                    odd = sorted(a for a, v in by_attr.items() if len(v) != min(len(x) for x in by_attr.values()))
-                    return {"kind": kind, "shape": what, "entity": ent, "attrs": odd, "count": None}
+                if len({frozenset(v) for v in by_attr.values()}) > 1:
+                    low = min(len(x) for x in by_attr.values())
+                    got = {"kind": kind, "shape": what, "entity": ent, "attrs": sorted(by_attr),
+                           "odd": sorted(a for a, v in by_attr.items() if len(v) != low), "count": None}
+                    break
+        if got:
+            if audiences:
+                got["seen"] = {aud: _assumption_broken(conn, assumes, keep=_shape_keep(conn, aud)) for aud in audiences}
+            return got
     return None
 
 
+def _shape_keep(conn, audience):
+    """The attributes `audience` reads on a kind, for the break it is told of (NB63 round 16, Antigravity R15-B3: round 15
+    asked the term gate only, which an unmapped term or an attribute read on another kind passes): the attribute gate on
+    that kind (_readable) and the term gate."""
+    seen = {}
+
+    def keep(kind, a):
+        if (kind, a) not in seen:
+            seen[(kind, a)] = _readable(conn, a, kind, audience) and _listable(conn, "term:" + a, audience)
+        return seen[(kind, a)]
+    return keep
+
+
+# One sentence per shape for a break the audience is told of but can't read (NB63 round 16): the kind and nothing else,
+# not even a placeholder, so the words are the same whatever attribute, entity, count or date broke it
+SHAPE_FIXED = {"*": "assumes one value per %(kind)s attribute, but some attribute now holds more than one",
+               "undated": "assumes %(kind)s rows carry no validity spans, but some row now has one",
+               "~spans": "assumes each %(kind)s's attributes share validity spans, but some %(kind)s's attributes changed on their own dates"}
+# The audiences a stored break is worded for besides the widest, each from what it reads (_record_build)
+SHAPE_AUDIENCES = tuple(a for a in sorted(AUDIENCE, key=AUDIENCE.get) if a != max(AUDIENCE, key=AUDIENCE.get))
+
+
 def _shape_text(conn, broken, audience):
-    """A shape break (_assumption_broken's parts) in words for `audience` (NB63 round 15, Antigravity R14-B1): the attribute
-    and the entity through _named, and the count only beside them. Where the audience can't list one of them the words
-    name none of it (one placeholder, no entity, no count, no date), so a restricted attribute's break reads the same
-    whatever its count or spans. A stored issue that isn't parts (a store written before round 15) names nothing."""
-    if not isinstance(broken, dict) or broken.get("shape") not in ("*", "undated", "~spans"):
+    """A shape break (_assumption_broken's parts) in words for `audience`. The widest audience reads the break itself.
+    Below it (NB63 round 16, Antigravity R15-B3) the words come from the break among the attributes the audience reads
+    (`seen`): that break, its entity and count, named where every attribute in it still passes the attribute and term
+    gates on its kind and the entity is listable. With no such break the words are one fixed sentence for the kind and
+    shape (SHAPE_FIXED): no entity, no count, no attribute, nothing that varies with what the audience can't read. A kind the audience
+    reads nothing of is a placeholder. A stored issue that isn't parts (a store written before round 15) names nothing,
+    nor does one with no attributes (Antigravity's note: it raised IndexError)."""
+    if not isinstance(broken, dict) or broken.get("shape") not in SHAPES or not isinstance(broken.get("kind"), str):
         return "the shape it baked in no longer holds"
-    kind, shape, ent, attrs = broken.get("kind"), broken["shape"], broken.get("entity"), list(broken.get("attrs") or [])
-    shown = _named(conn, ["term:" + a for a in attrs] + [ent], audience, "")
-    if shown:   # a placeholder: the attribute (or the entity) is not the audience's
-        hidden = _placeholder("term:x", audience)
-        return {"*": "assumes one value per %s attribute, but %s holds more than one",
-                "undated": "assumes %s rows carry no validity spans, but %s now has one",
-                "~spans": "assumes each %s's attributes share validity spans, but %s changed on its own date"}[shape] % (kind, hidden)
+    widest = audience == max(AUDIENCE, key=AUDIENCE.get)
+    view = broken if widest else (broken.get("seen") or {}).get(audience)
+    named = _shape_named(conn, view, audience) if isinstance(view, dict) and view.get("shape") in SHAPES else None
+    if named:
+        return named
+    kind = broken["kind"]
+    if not widest and not _kind_readable(conn, kind, audience):
+        kind = _placeholder("kind:x", audience)
+    if not broken.get("attrs"):
+        return "the shape it baked in no longer holds"
+    return SHAPE_FIXED[broken["shape"]] % {"kind": kind}
+
+
+def _shape_named(conn, view, audience):
+    """One break's words naming its attributes, entity and count, or None where `audience` can't read every one of them
+    (_shape_keep on the break's kind, _named on the entity) or the parts are incomplete."""
+    kind, shape, ent, attrs = view.get("kind"), view["shape"], view.get("entity"), list(view.get("attrs") or [])
+    if not isinstance(kind, str) or not isinstance(ent, str) or not attrs or not all(isinstance(a, str) for a in attrs):
+        return None
+    keep = _shape_keep(conn, audience)
+    if audience != max(AUDIENCE, key=AUDIENCE.get) and (not all(keep(kind, a) for a in attrs) or _named(conn, ent, audience, "")):
+        return None
     if shape == "*":
-        return "assumes one %s per %s, but %s has %d" % (attrs[0], kind, ent, broken.get("count") or 0)
+        return "assumes one %s per %s, but %s has %d" % (attrs[0], kind, ent, view.get("count") or 0)
     if shape == "undated":
         return "assumes %s rows carry no validity spans, but %s's %s now has one" % (kind, ent, attrs[0])
     return "assumes each %s's attributes share validity spans, but %s's %s changed on its own date" % (
-        kind, ent, ", ".join(attrs) or "attributes")
+        kind, ent, ", ".join(view.get("odd") or []) or "attributes")
 
 
 FACT_STATS = ("min", "max", "avg")
@@ -714,7 +788,7 @@ def _record_build(conn, entity, revision, learned_at, fact=None):
     is kept as parts (JSON), never as words: whoever reads it later names it for their own audience (_shape_text)."""
     conn.execute("CREATE TABLE IF NOT EXISTS sem_builds (entity TEXT PRIMARY KEY, revision TEXT,"
                  " built_on TEXT, through_stmt INTEGER, shape_issue TEXT)")
-    broken = _assumption_broken(conn, fact + ".undated") if fact else None
+    broken = _assumption_broken(conn, fact + ".undated", audiences=SHAPE_AUDIENCES) if fact else None
     conn.execute("INSERT OR REPLACE INTO sem_builds SELECT ?, ?, ?, MAX(stmt_id), ? FROM store",
                  (entity, str(revision), learned_at, json.dumps(broken, sort_keys=True) if broken else None))
 
@@ -809,7 +883,7 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         if (s["clocks"] == "current" or s["tier"] in ("S3", "S4")) and rev_k != built:
             return "built at revision %d; the request needs revision %d (stale for this cutoff)" % (built, rev_k)
     snapshot_of_cutoff = s["built_at"] != "live" and rev_k == int(s["built_at"])
-    broken = None if snapshot_of_cutoff else _assumption_broken(conn, s["assumes"])
+    broken = None if snapshot_of_cutoff else _assumption_broken(conn, s["assumes"], audiences=(req["audience"],))
     if broken:
         return "shape changed: " + _shape_text(conn, broken, req["audience"])
     covers = set((s["covers"] or "").split("|"))
@@ -1354,8 +1428,10 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                     raise _BadAnchorDate("missing or invalid period_anchor date for %s" % m)
                 try:
                     date.fromisoformat(day)
-                except ValueError as exc:
-                    raise _BadAnchorDate("invalid period_anchor date %r for %s: %s" % (day, m, exc))
+                except ValueError:
+                    # one fixed reason, never the stored text nor the date error (Antigravity, Morning Terrain 12-28, and
+                    # SIB-06 on PR 87: 'year 0 is out of range' told which kind of bad text a restricted anchor held)
+                    raise _BadAnchorDate("missing or invalid period_anchor date for %s" % m)
         groups.setdefault(tuple(row[d] for d in dims), []).append(row)
     if not dims and not groups:
         groups[()] = []
@@ -2180,8 +2256,10 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return stop("refused: audience")
     unsafe = _unsafe_names(s, req, fields, joins)
     if unsafe:   # every stored name spliced into SQL must be a plain identifier (blind review run 2, finding 12)
-        step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL: %s" % ", ".join(
-            repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
+        # SIB-07 on PR 87: below the widest audience the names aren't quoted (one can be a restricted period_anchor)
+        widest = AUDIENCE[req["audience"]] >= max(AUDIENCE.values())
+        step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL%s" % (
+             ": " + ", ".join(repr(x) for x in unsafe[:3]) if widest else ""), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
     try:
         sql, args = _compile(conn, s, req, fields, joins, known_at)
@@ -3213,10 +3291,13 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     operations (INTERSECT, UNION, EXCEPT), so 'lacks' and 'not' are exact on a tall store. Every attribute an atom
     reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
     count for each atom, for an interface to draw.
-    With _parse_only (NB63 round 11, Antigravity R10-B2), the same parser reads the expression and nothing runs: no store
-    read, no audience check, no clock. It returns {"status": "parsed", "names": [...]}, every attribute (term:) and flag
+    With _parse_only (NB63 round 11, Antigravity R10-B2), the same parser reads the expression and nothing runs: no
+    audience check, no clock, and no store read to resolve an anyattr() (typed comparisons may still read term metadata
+    to type their value; Codex, PR 87). It returns {"status": "parsed", "names": [...], "anyattrs": [(key, value)...]}, every attribute (term:) and flag
     (flag:) the text names, hop filters included: the names _expr_entities gives every gate of a stored expression, and
-    "trees": the (tree, node) pairs under() walks, which the gate clears as keyset() does (_tree_readable; NB63 round 14, H6)."""
+    "trees": the (tree, node) pairs under() walks, which the gate clears as keyset() does (_tree_readable; NB63 round 14, H6). Each anyattr()'s key and
+    value are only recorded: the gate reads the dictionary for them later (_anyattr_shown). At 71c4cf9b the parser itself
+    ran a dictionary SELECT per anyattr() (Codex, PR 87)."""
     if _parse_only:
         kind = kind or "x"
     else:
@@ -3233,6 +3314,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
     attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, flag_refs, served = set(), [], {}, [], [], [], set(), [], {"tall"}
+    any_pairs = set()   # each anyattr()'s (key, value), read only by the parser (SIB-05)
     graph = not _parse_only and ((_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on, kind) is not None))
     index = not _parse_only and ((_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on, kind) is not None))
     if valid_on:
@@ -3330,17 +3412,39 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 return key_flag_atom(tok, arg)
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
+                if re.search(r"\{#\d+\}", key + val):   # ANY-02 on PR 87: a {...} here was lifted as a hop filter; no anyattr() reads one
+                    raise ValueError("anyattr() takes a plain key and value, not a {...} filter")
                 # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
                 # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too.
                 # The text names a dictionary key and value, no attribute: parsing reads nothing (NB63 round 11)
-                if not _parse_only:
-                    attrs.update(r[0][5:] for r in conn.execute(
-                        "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
-                        " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
-                        {"ak": key, "av": val, "k": known_at, "v": valid_on}))
-                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN %s t ON t.entity = 'term:' || b.attr"
-                       " AND t.attr = %s AND t.value = %s"
-                       % (base, term_base, param(key), param(val)))
+                # Antigravity's PR 87 siblings (SIB-05) and its recheck (BYP-01 to 03): the parser records each anyattr()'s
+                # key and value, and a stored expression holding one (a mart_scope, a proposal) is shown only where
+                # _anyattr_shown passes, the rule keyset() applies at run time. Naming every matched term instead
+                # closed an open expression once any restricted term shared the key and value (BYP-03).
+                if _parse_only:
+                    any_pairs.add((key, val))
+                matched = [] if _parse_only else sorted(r[0][5:] for r in conn.execute(
+                    "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
+                    " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
+                    {"ak": key, "av": val, "k": known_at, "v": valid_on}))
+                # Antigravity R8-N1 (Morning Terrain 12-28): which attributes a dictionary key and value match is itself
+                # restricted data. Below the widest audience anyattr() ranges over the attributes the audience reads on
+                # the kind whose term it may list (SIB-03/04: a term read on another kind, or by a pending field, is
+                # restricted although the attribute is readable here) and whose value for that key it may see (SIB-01/02:
+                # a period_anchor or deprecated_by naming a restricted entity). One that matches none of them reads as
+                # deny by default, as a restricted match did, so the answer is the same with or without restricted data.
+                # A key the dictionary doesn't declare for a term (MODEL_ATTRS) is no metadata anyattr() reads below the
+                # widest audience (SIB-02: a deprecated_by set on a term, a field's attribute, named a restricted term by
+                # its text alone, and no reader takes a name from text).
+                if not _parse_only and audience != max(AUDIENCE, key=AUDIENCE.get):
+                    declared = _attr_name(key) in MODEL_ATTRS.get("term", ())
+                    matched = [a for a in matched if declared and _readable(conn, a, kind, audience) and _listable(conn, "term:" + a, audience)
+                               and _ref_shown(conn, "term:" + a, key, val, audience) == val]
+                    if not matched:
+                        raise _HopRefused("%s: deny by default" % _placeholder("term:x", audience))
+                attrs.update(matched)
+                sql = ("SELECT DISTINCT b.entity FROM %s b WHERE b.attr IN (%s)"
+                       % (base, ", ".join(param(a) for a in matched) or "NULL"))
                 atoms.append((tok, sql))
                 return sql
             attrs.add(arg)
@@ -3477,6 +3581,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 raise ValueError("hop %s: %s" % (label, sub["status"]))
             hop_named.extend(sub["names"])
             trees.extend(sub["trees"])   # NB63 round 15, Antigravity R14-B3: and the trees it walks, nested hops' included
+            any_pairs.update(sub.get("anyattrs") or ())   # Antigravity ANY-01 on PR 87: and its anyattr() pairs, nested hops' included
             return "SELECT entity FROM temp.parsed"
         sub = keyset(conn, text, on_kind, known_at=known_at, audience=audience, valid_on=valid_on, _use="tall")
         if sub["status"] != "ok":
@@ -3668,7 +3773,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     except (ValueError, IndexError, OverflowError, OSError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if _parse_only:
-        return {"status": "parsed", "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs}
+        return {"status": "parsed", "anyattrs": sorted(any_pairs), "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs}
                                                     | {ent for _t, ent, _p in flag_refs} | set(hop_named)
                                                     | {n for t, root in trees for n in (root, "kind:" + t)}),
                 "trees": sorted(set(trees))}
@@ -4404,9 +4509,12 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
         j.step("D1 surface", "refused", "no document surface is defined", "sem_surfaces", "a document shape is declared")
         return j.finish({"group": group}, "refused: no document shape", _versions(conn, known_at, audience))
     t, kind, group_attr, chain_attr, anchor_attr = spec[0]["sql_object"].split("|")
-    if not _readable(conn, group_attr, kind, audience):   # before looking anything up, so "not found" says nothing either
-        j.step("D1 audience", "refused", "%s isn't readable by '%s'" % (_named(conn, "term:" + group_attr, audience, group_attr), audience),
-               "sem_fields", "deny by default")   # NB63 round 9, R8-B7: the attribute is named under the term gate
+    # SIB-08 on PR 87: the chain and anchor attributes order the versions and pick the group on the anchor day, so a
+    # document is read only by an audience that reads all three; a restricted one refused nothing before
+    # BYP-04: one refusal whichever of the three it is, before looking anything up, so "not found" says nothing either
+    # (NB63 round 9, R8-B7 named the group attribute here under the term gate; one placeholder now names none)
+    if not all(_readable(conn, x, kind, audience) for x in (group_attr, chain_attr, anchor_attr)):
+        j.step("D1 audience", "refused", "the document shape reads %s" % _placeholder("term:x", audience), "sem_fields", "deny by default")
         return j.finish({"group": group}, "refused: audience", _versions(conn, known_at, audience))
     use = _use or ("document" if _aux(conn, "document", known_at, audience, None) else "tall")
     if use == "document":
@@ -5252,7 +5360,7 @@ FLAG_GATE = tuple(r["attr"] for r in ENTITY_GATE_ROWS if r["gate"] == "flag")
 
 
 @_gate_cycle
-def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None, valid_on=None):
+def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None, valid_on=None, widen=False):
     """A governed key flag's gate, the one flag rule at every entry point (trace, object_page, keyset, key_filter, plan
     and a mart scope): its approved flag_sensitivity fits the audience and every declared flag field passes the field
     gate (deny by default). The gate is every approved value each gate row holds, in every validity period, as known
@@ -5260,13 +5368,16 @@ def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None,
     `valid_on` narrows which keys a flag holds, never its gate, so a flag restricted from a later date is restricted on
     every date, as trace and object_page read it). Every combination must pass: the strictest wins. A gate row with no
     approved value fails closed. With a gate row given with its value (a pending row shown on the page), that row's own
-    reading must pass too."""
+    reading must pass too. NB63 round 16, Antigravity R15-B2: `widen` reads every value each gate row and flag_keys ever
+    held, pending and superseded ones included, together (_pending_row_readable): a pending batch's kind is read with
+    the batch's fields, never each beside the approved other."""
     ent = _entity_of("flag:", entity) or "flag:"
     held = {P + a: set() for a in FLAG_GATE}
+    ever = " OR 1" if widen else ""
     for k_at in {"9999-12-31T23:59:59Z", known_at or "9999-12-31T23:59:59Z"}:
-        for a, v in conn.execute("SELECT attr, value FROM store WHERE entity = ? AND approval = 'approved' AND attr IN (%s)"
-                                 " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)" % ",".join("?" * len(held)),
-                                 (ent, *held, k_at, k_at)):
+        for a, v in conn.execute("SELECT attr, value FROM store WHERE entity = ? AND attr IN (%s) AND (approval = 'approved'"
+                                 " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)%s)"
+                                 % (",".join("?" * len(held)), ever), (ent, *held, k_at, k_at)):
             held[a].add(v)
     an = P + (_attr_name(attr) or "")
     if value is not None and attr and an in held:
@@ -5277,8 +5388,8 @@ def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None,
     # NB63 round 11, R10-B3: the keys a flag ever held, read as the evaluator reads them (_flag_key_items), name entities
     # of their kinds: a flag holding a key of a kind the audience reads nothing of is not listed to it
     keys = {v for k_at in {"9999-12-31T23:59:59Z", known_at or "9999-12-31T23:59:59Z"} for (v,) in conn.execute(
-        "SELECT value FROM store WHERE entity = ? AND attr = ? AND approval = 'approved' AND learned_at <= ?"
-        " AND (superseded_at IS NULL OR superseded_at > ?)", (ent, P + "flag_keys", k_at, k_at))}
+        "SELECT value FROM store WHERE entity = ? AND attr = ? AND (approval = 'approved' AND learned_at <= ?"
+        " AND (superseded_at IS NULL OR superseded_at > ?)%s)" % ever, (ent, P + "flag_keys", k_at, k_at))}
     if value is not None and attr and an == P + "flag_keys":
         keys.add(value)
     # NB63 round 12, R11-B2: each key is read by _ref; a list that doesn't read, or a key that names no known kind (padded,
@@ -5311,6 +5422,10 @@ def _flag_reading(conn, frows, audience):
     if not sens or sens not in AUDIENCE or AUDIENCE[sens] > AUDIENCE[audience]:
         return False
     fkind = frows.get(P + "flag_kind")
+    # NB63 round 17, Antigravity R16-B1: the kind a flag filters passes the kind gate itself, whatever its fields name (a
+    # flag with no fields, or only field names, never read it). No kind, or no kind the audience reads: closed.
+    if not _kind_gate(conn, fkind, audience):
+        return False
     for item in _ref_list(frows.get(P + "flag_fields")):
         if field(conn, item):
             if not _readable_field(conn, item, audience):
@@ -5360,6 +5475,12 @@ def _listable(conn, entity, audience):
     if kind in _kinds_declared(conn):   # NB63 round 5, R4-B4: a data entity names a key of its kind
         return _kind_readable(conn, kind, audience)
     return True   # a kind or folder row (kind listability is open), or an entity of a kind no field declares (a code list)
+
+
+def _kind_gate(conn, kind, audience):
+    """A kind a gate row names (a flag's flag_kind, a mart's mart_scope_kind; NB63 round 17): named to the audience as every
+    reader names it (_ref_one on kind:) and readable (_kind_readable). Empty or unknown: closed."""
+    return bool(kind) and _ref_one(conn, "kind:", kind, audience) == kind and _kind_readable(conn, kind, audience)
 
 
 def _kind_readable(conn, kind, audience):
@@ -5659,7 +5780,8 @@ REF_AS_IS = ("none",)
 # NB63 round 14, Antigravity R13-F2: `view`, a flag's flag_from_view: a plain SQL view name is no entity and stays (its row);
 # any other value is read as the entity it names.
 # NB63 round 15, Antigravity R14-B2: `attr`, a proposal's proposed_attr: an attribute of the subject's kind.
-REF_KINDS = set(REF_PREFIX) | {"names", "expr", "proposed", "doc_spec", "flag_keys", "view", "attr"} | set(REF_AS_IS)
+# NB63 round 16, Antigravity R15-B4: `shape`, a surface's assumes: shape tokens on data kinds (_shape_tokens).
+REF_KINDS = set(REF_PREFIX) | {"names", "expr", "proposed", "doc_spec", "flag_keys", "view", "attr", "shape"} | set(REF_AS_IS)
 AUDIENCE_REFS = _audience_refs()
 # NB63 round 13, Antigravity R12-B3: the calendar keys an attribute carries, from audience-refs.csv's at_keys column; every
 # other attribute carries none, so an '@' text there is read as the reference it is written as (_at_key)
@@ -5754,7 +5876,16 @@ def _ref_shown(conn, entity, attr, value, audience, row=None, _seen=()):
         # its kind and the parent attribute of that kind), so an open kind whose parent only a restricted field reads is closed
         r = _expr_parse(conn, value)
         return (value if r is not None and all(_listable(conn, e, audience) for e in r["names"])
-                and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"]) else _placeholder("keyset:x", audience))
+                and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"])
+                and (widest or all(_anyattr_shown(conn, kk, vv, audience) for kk, vv in r.get("anyattrs", ())))
+                else _placeholder("keyset:x", audience))
+    if ref == "shape":
+        # NB63 round 16, Antigravity R15-B4: a surface's assumes, read as _assumption_broken reads it (_shape_tokens). Whole
+        # where every part reads and each kind is a data kind the audience reads (the surface gate's reading of a kind,
+        # _kind_readable), else one placeholder: a restricted kind's, field's or attribute's name was shown
+        toks = _shape_tokens(value)
+        ok = bool(toks) and all(t == "pre_summed" or (t is not None and _kind_readable(conn, t[0], audience)) for t in toks)
+        return value if ok or widest else _placeholder("name:x", audience)
     if ref == "flag_keys":   # NB63 round 11, R10-B3: the keys the evaluator reads, kept where the audience may list them, in the stored form
         items = _flag_key_items(value)
         keep = [x for x in items or [] if isinstance(x, str) and x and _listable(conn, x, audience)]
@@ -5826,6 +5957,22 @@ def _expr_entities(conn, expr):
     missed seven). None where the parser can't read the expression: no gate may show what it can't read."""
     r = _expr_parse(conn, expr)
     return list(r["names"]) if r else None
+
+
+def _anyattr_shown(conn, key, val, audience):
+    """May `audience` see a stored anyattr(key=val) (Antigravity's PR 87 recheck, BYP-01 to 03): the key is a declared
+    term attribute (MODEL_ATTRS), a reference value passes _ref_shown, and some term the audience may list holds that
+    key and value, read under every spelling of the key. Nothing listable matching: closed (BYP-02b/c, fail closed), and
+    a restricted term that also matches changes nothing (BYP-03).
+    This is conservative dependency discovery over stored term history, with no approval or date filter (Codex, PR 87):
+    a term once holding the key and value counts. Run-time matching (keyset) still reads approved terms at the time asked."""
+    a = _attr_name(key)
+    if a not in MODEL_ATTRS.get("term", ()):
+        return False
+    if AUDIENCE_REFS.get(("term", a)) and _ref_shown(conn, "term:x", a, val, audience) != val:
+        return False
+    return any(_listable(conn, e, audience) for (e,) in conn.execute(
+        "SELECT DISTINCT entity FROM store WHERE entity GLOB 'term:*' AND attr IN (?, ?) AND value = ?", (a, P + a, val)))
 
 
 def _expr_parse(conn, expr):
@@ -6198,28 +6345,26 @@ def _pending_row_readable(conn, entity, audience):
     """The gate an unapproved display row on a metadata entity passes (NB63 round 4, Antigravity P3a/P3c): every value
     each gate attribute ever held, pending included, must pass. Data entities have no entity gate. NB63 round 15,
     Antigravity R14-B4: the gate attributes are the rows of kernel/rows/entity-gate-attrs.csv for the entity's kind (a
-    hand list for flags left out flag_keys, so a pending label beside a pending restricted key was shown), and each value
-    is read by the gate its row names, as that row's own reading: the strictest over the batch wins."""
+    hand list for flags left out flag_keys, so a pending label beside a pending restricted key was shown). NB63 round 16,
+    Antigravity R15-B2: each gate reads its attributes together, every value each ever held in every combination, as the
+    entity could be after any batch (round 15 read a flag's pending kind beside its approved fields and its pending fields
+    beside its approved kind, each open alone, so a batch restricted only together showed its label)."""
     kind = _ref_kind(entity)
-    if kind in GATE_ATTRS and not all(_gate_reading(conn, kind, r, audience)
-                                      for r in _gate_readings(conn, entity, GATE_ATTRS[kind], widen="*")):
-        return False
-    for a, gate in ENTITY_GATES.get(kind, ()):
-        if gate == "entity":
-            continue
-        for (v,) in conn.execute("SELECT DISTINCT value FROM store WHERE entity = ? AND attr IN (?, ?)", (entity, a, P + a)):
-            if not PENDING_READINGS[gate](conn, entity, a, v, audience):
-                return False
-    return True
+    return all(PENDING_READINGS[gate](conn, entity, audience) for gate in dict.fromkeys(g for _a, g in ENTITY_GATES.get(kind, ())))
 
 
-# How each gate of entity-gate-attrs.csv reads one row's value as its own reading (NB63 round 15). The edge and surface
-# gates read every value their rows ever held already, pending ones included; a surface's covers is an any-of reading.
+# How each gate of entity-gate-attrs.csv reads an entity's whole history at once (NB63 round 16): the entity gate every
+# combination of its attributes' values (_gate_readings, widen="*"), the flag gate every combination of its rows and keys
+# (_flag_readable, widen), the edge gate every endpoint and join key it ever held together (_listable), the surface gate
+# every kind it ever covered (_listable) and each covers value it holds as its own any-of reading (_covers_open).
 PENDING_READINGS = {
-    "flag": lambda conn, e, a, v, aud: _flag_readable(conn, e, aud, attr=a, value=v),
-    "flag_keys": lambda conn, e, a, v, aud: _flag_readable(conn, e, aud, attr=a, value=v),
-    "edge": lambda conn, e, a, v, aud: _listable(conn, e, aud),
-    "surface": lambda conn, e, a, v, aud: _listable(conn, e, aud) and (a != "covers" or _covers_open(conn, [v], aud)),
+    "entity": lambda conn, e, aud: all(_gate_reading(conn, _ref_kind(e), r, aud)
+                                       for r in _gate_readings(conn, e, GATE_ATTRS[_ref_kind(e)], widen="*")),
+    "flag": lambda conn, e, aud: _flag_readable(conn, e, aud, widen=True),
+    "flag_keys": lambda conn, e, aud: _flag_readable(conn, e, aud, widen=True),
+    "edge": lambda conn, e, aud: _listable(conn, e, aud),
+    "surface": lambda conn, e, aud: _listable(conn, e, aud) and all(_covers_open(conn, [v], aud) for (v,) in conn.execute(
+        "SELECT DISTINCT value FROM store WHERE entity = ? AND attr IN (?, ?)", (e, "covers", P + "covers"))),
 }
 
 
@@ -6322,6 +6467,9 @@ def _gate_reading(conn, kind, by_attr, audience):
         if not flds or any(not _readable_field(conn, x, audience) for x in flds):   # NB63 round 6, R5-B4: none (missing): closed
             return False
         scope, skind = by_attr.get("mart_scope"), by_attr.get("mart_scope_kind")
+        # NB63 round 17, Antigravity R16-B2: a scope kind passes the kind gate with or without a scope beside it
+        if skind and not _kind_gate(conn, skind, audience):
+            return False
         if scope:
             if not skind:
                 return False

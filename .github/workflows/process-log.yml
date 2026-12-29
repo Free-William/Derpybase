@@ -78,7 +78,7 @@ permissions:
 jobs:
   process-log:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20   # mutate.py runs 7-12 min on a busy runner (12-28 runs); 10 cancelled passing runs
     steps:
       - uses: actions/checkout@v4
         with:

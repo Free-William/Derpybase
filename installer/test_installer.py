@@ -1821,6 +1821,26 @@ class Link(unittest.TestCase):
         g("add", ".", cwd=clone); g("commit", "-qm", "codex: add b", cwd=clone)
         return clone, g
 
+    def test_publish_pr_by_head(self):
+        from unittest import mock
+        branch = "box/codex-derpy/topic"
+        with (HERE / "rows" / "publish-pr-cases.csv").open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                lookup = subprocess.CompletedProcess([], int(row["rc"]), row["response"], "")
+                created = subprocess.CompletedProcess([], 0, '{"number":81,"html_url":"new"}', "")
+                with self.subTest(case=row["case"]), mock.patch.object(shutil, "which", return_value="gh"), \
+                        mock.patch.object(subprocess, "run", side_effect=[lookup, created]) as run:
+                    number, _ = self.c._open_pr("team/project", branch, "master", "title", "body")
+                    self.assertEqual(str(number or ""), row["pr"])
+                    calls = [call.args[0] for call in run.call_args_list]
+                    self.assertEqual([cmd[cmd.index("-X") + 1] for cmd in calls], row["methods"].split())
+                    self.assertIn("state=open", calls[0])
+                    self.assertIn("head=team:" + branch, calls[0])
+                    self.assertFalse(any(arg.startswith("base=") for arg in calls[0]))
+                    if len(calls) == 2:
+                        self.assertIn("draft=true", calls[1])
+                        self.assertIn("base=master", calls[1])
+
     def test_a_sandboxed_agent_publishes_through_the_check(self):
         if not shutil.which("git"):
             self.skipTest("no git")

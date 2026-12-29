@@ -25,6 +25,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -456,22 +457,65 @@ INDEXES = ("CREATE INDEX IF NOT EXISTS io_store_entity ON store(entity, attr);"
            "CREATE INDEX IF NOT EXISTS io_holds_entity ON holds(entity, attr);")
 
 
+def _upgrade_io_store(path):
+    """Recognize only the exact unversioned schema written by this intake version."""
+    old = sqlite3.connect(path, isolation_level=None)
+    model = sqlite3.connect(":memory:")
+    try:
+        old.execute("BEGIN IMMEDIATE")
+        version = old.execute("PRAGMA user_version").fetchone()[0]
+        if version != 0:
+            return version == k.STORE_VERSION  # Another opener may have upgraded while we waited.
+        model.executescript(k.SCHEMA + INDEXES)
+        query = "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL"
+        expected = set(model.execute(query))
+        actual = set(old.execute(query))
+        if actual != expected:
+            # The last pre-rules intake layout differs by this table alone.
+            rules = next(row for row in expected if row[:2] == ("table", "store_rules"))
+            if actual != expected - {rules}:
+                return False
+            old.execute(rules[2])
+        for statement in k.INDEXES.split(";"):
+            if statement.strip():
+                old.execute(statement)
+        # SQLite does not bind PRAGMA values. Only stamp the layout checked here.
+        if k.STORE_VERSION != 4:
+            return False
+        old.execute("PRAGMA user_version = 4")
+        old.commit()
+        return True
+    finally:
+        old.close()
+        model.close()
+
+
 def open_store(path):
-    """The reference kernel's schema on a file (created if new). The kernel itself is unchanged: connect() is its
-    in-memory form, and this is the same schema with two indexes the dictionary look-ups use."""
-    new = path == ":memory:" or not os.path.exists(path)
-    conn = sqlite3.connect(path, isolation_level=None)
-    conn.execute("PRAGMA case_sensitive_like=ON")      # lets LIKE 'term:%' use the index
-    if path != ":memory:":
-        conn.execute("PRAGMA journal_mode=WAL")
-    if new:
-        conn.executescript(k.SCHEMA)
-    else:
-        have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
-        if not {"store", "intake", "holds", "receipts"} <= have:
-            raise IORefused("%s exists and isn't a DERPYBase store" % path)
-    conn.executescript(INDEXES)
-    return conn
+    """Use the kernel's version, durable writes, clock and persisted approval rules."""
+    try:
+        conn = k.connect(path)
+    except k.Refusal as exc:
+        if path == ":memory:" or not _upgrade_io_store(path):
+            raise IORefused(str(exc)) from exc
+        conn = k.connect(path)
+    try:
+        conn.execute("PRAGMA case_sensitive_like=ON")
+        if path != ":memory:":
+            # Competing journal mode changes can return BUSY without waiting.
+            deadline = time.monotonic() + k.BUSY_MS / 1000
+            while True:
+                try:
+                    conn.execute("PRAGMA journal_mode=WAL")
+                    break
+                except sqlite3.OperationalError as exc:
+                    if getattr(exc, "sqlite_errorcode", None) != sqlite3.SQLITE_BUSY or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.01)
+        conn.executescript(INDEXES)
+        return conn
+    except BaseException:
+        conn.close()
+        raise
 
 
 def entity_kinds(conn):

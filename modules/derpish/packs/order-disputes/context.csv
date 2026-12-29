@@ -1,0 +1,3 @@
+scope,key,kind,value,source
+business/order disputes,parcel id,text,as written,B35 synthetic
+business/order disputes,scan states,list,sent|delivered|returned,B35 synthetic

@@ -6,15 +6,15 @@ How the assistants work, remember and check each other. 10 features, each with i
 
 ## The switchboard: the village
 
-<img src="../images/switchboard.gif" width="720" alt="A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is and saying what it last said.">
+<img src="../images/switchboard.gif" width="720" alt="A night of the team's messages replays over the village: each home and the square, with each member standing where its work is and saying what it last said.">
 
-**A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is and saying what it last said.**
+**A night of the team's messages replays over the village: each home and the square, with each member standing where its work is and saying what it last said.**
 
 The team's talk, work, memory and play are rows. Every member appends signed batches to one bus, and every box folds the same bus into the same store, so the page is drawn from that store at the moment on the clock.
 
 Built with: The switchboard page, replaying its store.
 
-Read more: [PR 56](https://github.com/Free-William/Derpybase/pull/56) · added 2026-12-04
+Read more: PR 56 · added 2026-12-04
 
 ## Two boxes, one store
 
@@ -26,7 +26,7 @@ Each box keeps its own store and they agree by folding the same signed batches. 
 
 Built with: The switchboard page, replaying its store.
 
-Read more: [PR 56](https://github.com/Free-William/Derpybase/pull/56) · added 2026-12-04
+Read more: PR 56 · added 2026-12-04
 
 ## AI process and memory
 
@@ -42,7 +42,7 @@ Read more: [DERPYBase in brief: How an AI should work with DERPYBase (spec 15, P
 
 ## Slices and their trees
 
-> **In review, [PR 348](https://github.com/Free-William/Derpybase/pull/348).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 348.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/process-forest.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
 
@@ -56,7 +56,7 @@ Read more: [Decision forks](../../modules/forks/README.md) · added 2026-12-15
 
 ## Slices and their trees, chips in place
 
-> **In review, [PR 348](https://github.com/Free-William/Derpybase/pull/348).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 348.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/process-forest-inline.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
 
@@ -70,7 +70,7 @@ Read more: [Decision forks](../../modules/forks/README.md) · added 2026-12-15
 
 ## Slices and their trees, built from a sentence
 
-> **In review, [PR 348](https://github.com/Free-William/Derpybase/pull/348).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 348.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/build-forest.gif" width="720" alt="Someone types &quot;show how the team works: slices of work and the trees they grew&quot;, then &quot;same but only the saved roads, up to the joins&quot;, then &quot;same but up to later steps, finding roads waiting on other work&quot;, and the sentence snaps to match each time.">
 
@@ -84,7 +84,7 @@ Read more: [Decision forks](../../modules/forks/README.md) · added 2026-12-15
 
 ## Slices and their trees, built from a sentence (right rail)
 
-> **In review, [PR 348](https://github.com/Free-William/Derpybase/pull/348).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 348.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/build-forest-rail.gif" width="720" alt="Someone types &quot;show how the team works: slices of work and the trees they grew&quot;, then &quot;same but only the saved roads, up to the joins&quot;, then &quot;same but up to later steps, finding roads waiting on other work&quot;, and the sentence snaps to match each time.">
 

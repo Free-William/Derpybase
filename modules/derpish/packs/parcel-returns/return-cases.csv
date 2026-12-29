@@ -1,0 +1,1556 @@
+history,expected
+,held (missing): no scans
+1-sent,sent
+1-delivered,delivered
+1-returned,returned
+2-sent,sent
+2-delivered,delivered
+2-returned,returned
+1-sent|1-sent,sent
+1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent,sent
+1-sent|2-delivered,delivered
+1-sent|2-returned,returned
+1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered,delivered
+1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-sent,sent
+1-delivered|2-delivered,delivered
+1-delivered|2-returned,returned
+1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned,returned
+1-returned|2-sent,sent
+1-returned|2-delivered,delivered
+1-returned|2-returned,returned
+2-sent|1-sent,sent
+2-sent|1-delivered,sent
+2-sent|1-returned,sent
+2-sent|2-sent,sent
+2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-delivered|1-sent,delivered
+2-delivered|1-delivered,delivered
+2-delivered|1-returned,delivered
+2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered,delivered
+2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent,returned
+2-returned|1-delivered,returned
+2-returned|1-returned,returned
+2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned,returned
+1-sent|1-sent|1-sent,sent
+1-sent|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-sent|2-sent,sent
+1-sent|1-sent|2-delivered,delivered
+1-sent|1-sent|2-returned,returned
+1-sent|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-delivered|2-sent,sent
+1-sent|1-delivered|2-delivered,delivered
+1-sent|1-delivered|2-returned,returned
+1-sent|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|2-sent,sent
+1-sent|1-returned|2-delivered,delivered
+1-sent|1-returned|2-returned,returned
+1-sent|2-sent|1-sent,sent
+1-sent|2-sent|1-delivered,sent
+1-sent|2-sent|1-returned,sent
+1-sent|2-sent|2-sent,sent
+1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-delivered|1-sent,delivered
+1-sent|2-delivered|1-delivered,delivered
+1-sent|2-delivered|1-returned,delivered
+1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-delivered,delivered
+1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|1-sent,returned
+1-sent|2-returned|1-delivered,returned
+1-sent|2-returned|1-returned,returned
+1-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-returned,returned
+1-delivered|1-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-sent|2-sent,sent
+1-delivered|1-sent|2-delivered,delivered
+1-delivered|1-sent|2-returned,returned
+1-delivered|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered|1-delivered,delivered
+1-delivered|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-delivered|2-sent,sent
+1-delivered|1-delivered|2-delivered,delivered
+1-delivered|1-delivered|2-returned,returned
+1-delivered|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|2-sent,sent
+1-delivered|1-returned|2-delivered,delivered
+1-delivered|1-returned|2-returned,returned
+1-delivered|2-sent|1-sent,sent
+1-delivered|2-sent|1-delivered,sent
+1-delivered|2-sent|1-returned,sent
+1-delivered|2-sent|2-sent,sent
+1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-delivered|1-sent,delivered
+1-delivered|2-delivered|1-delivered,delivered
+1-delivered|2-delivered|1-returned,delivered
+1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-delivered,delivered
+1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|1-sent,returned
+1-delivered|2-returned|1-delivered,returned
+1-delivered|2-returned|1-returned,returned
+1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-returned,returned
+1-returned|1-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|2-sent,sent
+1-returned|1-sent|2-delivered,delivered
+1-returned|1-sent|2-returned,returned
+1-returned|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|2-sent,sent
+1-returned|1-delivered|2-delivered,delivered
+1-returned|1-delivered|2-returned,returned
+1-returned|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned|1-returned,returned
+1-returned|1-returned|2-sent,sent
+1-returned|1-returned|2-delivered,delivered
+1-returned|1-returned|2-returned,returned
+1-returned|2-sent|1-sent,sent
+1-returned|2-sent|1-delivered,sent
+1-returned|2-sent|1-returned,sent
+1-returned|2-sent|2-sent,sent
+1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-delivered|1-sent,delivered
+1-returned|2-delivered|1-delivered,delivered
+1-returned|2-delivered|1-returned,delivered
+1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-delivered,delivered
+1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|1-sent,returned
+1-returned|2-returned|1-delivered,returned
+1-returned|2-returned|1-returned,returned
+1-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-returned,returned
+2-sent|1-sent|1-sent,sent
+2-sent|1-sent|1-delivered,sent
+2-sent|1-sent|1-returned,sent
+2-sent|1-sent|2-sent,sent
+2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|1-sent,sent
+2-sent|1-delivered|1-delivered,sent
+2-sent|1-delivered|1-returned,sent
+2-sent|1-delivered|2-sent,sent
+2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|1-sent,sent
+2-sent|1-returned|1-delivered,sent
+2-sent|1-returned|1-returned,sent
+2-sent|1-returned|2-sent,sent
+2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|1-sent,sent
+2-sent|2-sent|1-delivered,sent
+2-sent|2-sent|1-returned,sent
+2-sent|2-sent|2-sent,sent
+2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-delivered|1-sent|1-sent,delivered
+2-delivered|1-sent|1-delivered,delivered
+2-delivered|1-sent|1-returned,delivered
+2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-delivered,delivered
+2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|1-sent,delivered
+2-delivered|1-delivered|1-delivered,delivered
+2-delivered|1-delivered|1-returned,delivered
+2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-delivered,delivered
+2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|1-sent,delivered
+2-delivered|1-returned|1-delivered,delivered
+2-delivered|1-returned|1-returned,delivered
+2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-delivered,delivered
+2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-delivered|1-sent,delivered
+2-delivered|2-delivered|1-delivered,delivered
+2-delivered|2-delivered|1-returned,delivered
+2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-delivered,delivered
+2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|1-sent,returned
+2-returned|1-sent|1-delivered,returned
+2-returned|1-sent|1-returned,returned
+2-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-returned,returned
+2-returned|1-delivered|1-sent,returned
+2-returned|1-delivered|1-delivered,returned
+2-returned|1-delivered|1-returned,returned
+2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-returned,returned
+2-returned|1-returned|1-sent,returned
+2-returned|1-returned|1-delivered,returned
+2-returned|1-returned|1-returned,returned
+2-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-returned,returned
+2-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|1-sent,returned
+2-returned|2-returned|1-delivered,returned
+2-returned|2-returned|1-returned,returned
+2-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-returned,returned
+1-sent|1-sent|1-sent|1-sent,sent
+1-sent|1-sent|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-sent|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-sent|1-sent|2-sent,sent
+1-sent|1-sent|1-sent|2-delivered,delivered
+1-sent|1-sent|1-sent|2-returned,returned
+1-sent|1-sent|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-sent|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-sent|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-sent|1-delivered|2-sent,sent
+1-sent|1-sent|1-delivered|2-delivered,delivered
+1-sent|1-sent|1-delivered|2-returned,returned
+1-sent|1-sent|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-sent|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-sent|1-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-sent|1-returned|2-sent,sent
+1-sent|1-sent|1-returned|2-delivered,delivered
+1-sent|1-sent|1-returned|2-returned,returned
+1-sent|1-sent|2-sent|1-sent,sent
+1-sent|1-sent|2-sent|1-delivered,sent
+1-sent|1-sent|2-sent|1-returned,sent
+1-sent|1-sent|2-sent|2-sent,sent
+1-sent|1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-sent|2-delivered|1-sent,delivered
+1-sent|1-sent|2-delivered|1-delivered,delivered
+1-sent|1-sent|2-delivered|1-returned,delivered
+1-sent|1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-sent|2-delivered|2-delivered,delivered
+1-sent|1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|1-sent|2-returned|1-sent,returned
+1-sent|1-sent|2-returned|1-delivered,returned
+1-sent|1-sent|2-returned|1-returned,returned
+1-sent|1-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|1-sent|2-returned|2-returned,returned
+1-sent|1-delivered|1-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-delivered|1-sent|2-sent,sent
+1-sent|1-delivered|1-sent|2-delivered,delivered
+1-sent|1-delivered|1-sent|2-returned,returned
+1-sent|1-delivered|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-delivered|1-delivered|2-sent,sent
+1-sent|1-delivered|1-delivered|2-delivered,delivered
+1-sent|1-delivered|1-delivered|2-returned,returned
+1-sent|1-delivered|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-delivered|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-delivered|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-delivered|1-returned|2-sent,sent
+1-sent|1-delivered|1-returned|2-delivered,delivered
+1-sent|1-delivered|1-returned|2-returned,returned
+1-sent|1-delivered|2-sent|1-sent,sent
+1-sent|1-delivered|2-sent|1-delivered,sent
+1-sent|1-delivered|2-sent|1-returned,sent
+1-sent|1-delivered|2-sent|2-sent,sent
+1-sent|1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-delivered|2-delivered|1-sent,delivered
+1-sent|1-delivered|2-delivered|1-delivered,delivered
+1-sent|1-delivered|2-delivered|1-returned,delivered
+1-sent|1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-delivered|2-delivered|2-delivered,delivered
+1-sent|1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|1-delivered|2-returned|1-sent,returned
+1-sent|1-delivered|2-returned|1-delivered,returned
+1-sent|1-delivered|2-returned|1-returned,returned
+1-sent|1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|1-delivered|2-returned|2-returned,returned
+1-sent|1-returned|1-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-returned|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|1-sent|2-sent,sent
+1-sent|1-returned|1-sent|2-delivered,delivered
+1-sent|1-returned|1-sent|2-returned,returned
+1-sent|1-returned|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-returned|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-returned|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-returned|1-delivered|2-sent,sent
+1-sent|1-returned|1-delivered|2-delivered,delivered
+1-sent|1-returned|1-delivered|2-returned,returned
+1-sent|1-returned|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|1-returned|1-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|1-returned|2-sent,sent
+1-sent|1-returned|1-returned|2-delivered,delivered
+1-sent|1-returned|1-returned|2-returned,returned
+1-sent|1-returned|2-sent|1-sent,sent
+1-sent|1-returned|2-sent|1-delivered,sent
+1-sent|1-returned|2-sent|1-returned,sent
+1-sent|1-returned|2-sent|2-sent,sent
+1-sent|1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|2-delivered|1-sent,delivered
+1-sent|1-returned|2-delivered|1-delivered,delivered
+1-sent|1-returned|2-delivered|1-returned,delivered
+1-sent|1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|1-returned|2-delivered|2-delivered,delivered
+1-sent|1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|1-returned|2-returned|1-sent,returned
+1-sent|1-returned|2-returned|1-delivered,returned
+1-sent|1-returned|2-returned|1-returned,returned
+1-sent|1-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|1-returned|2-returned|2-returned,returned
+1-sent|2-sent|1-sent|1-sent,sent
+1-sent|2-sent|1-sent|1-delivered,sent
+1-sent|2-sent|1-sent|1-returned,sent
+1-sent|2-sent|1-sent|2-sent,sent
+1-sent|2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|1-delivered|1-sent,sent
+1-sent|2-sent|1-delivered|1-delivered,sent
+1-sent|2-sent|1-delivered|1-returned,sent
+1-sent|2-sent|1-delivered|2-sent,sent
+1-sent|2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|1-returned|1-sent,sent
+1-sent|2-sent|1-returned|1-delivered,sent
+1-sent|2-sent|1-returned|1-returned,sent
+1-sent|2-sent|1-returned|2-sent,sent
+1-sent|2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|2-sent|1-sent,sent
+1-sent|2-sent|2-sent|1-delivered,sent
+1-sent|2-sent|2-sent|1-returned,sent
+1-sent|2-sent|2-sent|2-sent,sent
+1-sent|2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|2-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|2-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-delivered|1-sent|1-sent,delivered
+1-sent|2-delivered|1-sent|1-delivered,delivered
+1-sent|2-delivered|1-sent|1-returned,delivered
+1-sent|2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|1-sent|2-delivered,delivered
+1-sent|2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|1-delivered|1-sent,delivered
+1-sent|2-delivered|1-delivered|1-delivered,delivered
+1-sent|2-delivered|1-delivered|1-returned,delivered
+1-sent|2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|1-delivered|2-delivered,delivered
+1-sent|2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|1-returned|1-sent,delivered
+1-sent|2-delivered|1-returned|1-delivered,delivered
+1-sent|2-delivered|1-returned|1-returned,delivered
+1-sent|2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|1-returned|2-delivered,delivered
+1-sent|2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|2-delivered|2-delivered|1-sent,delivered
+1-sent|2-delivered|2-delivered|1-delivered,delivered
+1-sent|2-delivered|2-delivered|1-returned,delivered
+1-sent|2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-sent|2-delivered|2-delivered|2-delivered,delivered
+1-sent|2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|1-sent|1-sent,returned
+1-sent|2-returned|1-sent|1-delivered,returned
+1-sent|2-returned|1-sent|1-returned,returned
+1-sent|2-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|1-sent|2-returned,returned
+1-sent|2-returned|1-delivered|1-sent,returned
+1-sent|2-returned|1-delivered|1-delivered,returned
+1-sent|2-returned|1-delivered|1-returned,returned
+1-sent|2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|1-delivered|2-returned,returned
+1-sent|2-returned|1-returned|1-sent,returned
+1-sent|2-returned|1-returned|1-delivered,returned
+1-sent|2-returned|1-returned|1-returned,returned
+1-sent|2-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|1-returned|2-returned,returned
+1-sent|2-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|2-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-sent|2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-returned|1-sent,returned
+1-sent|2-returned|2-returned|1-delivered,returned
+1-sent|2-returned|2-returned|1-returned,returned
+1-sent|2-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-sent|2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-sent|2-returned|2-returned|2-returned,returned
+1-delivered|1-sent|1-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-sent|1-sent|2-sent,sent
+1-delivered|1-sent|1-sent|2-delivered,delivered
+1-delivered|1-sent|1-sent|2-returned,returned
+1-delivered|1-sent|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-sent|1-delivered|2-sent,sent
+1-delivered|1-sent|1-delivered|2-delivered,delivered
+1-delivered|1-sent|1-delivered|2-returned,returned
+1-delivered|1-sent|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-sent|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-sent|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-sent|1-returned|2-sent,sent
+1-delivered|1-sent|1-returned|2-delivered,delivered
+1-delivered|1-sent|1-returned|2-returned,returned
+1-delivered|1-sent|2-sent|1-sent,sent
+1-delivered|1-sent|2-sent|1-delivered,sent
+1-delivered|1-sent|2-sent|1-returned,sent
+1-delivered|1-sent|2-sent|2-sent,sent
+1-delivered|1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|1-sent|2-delivered|1-sent,delivered
+1-delivered|1-sent|2-delivered|1-delivered,delivered
+1-delivered|1-sent|2-delivered|1-returned,delivered
+1-delivered|1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-sent|2-delivered|2-delivered,delivered
+1-delivered|1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-sent|2-returned|1-sent,returned
+1-delivered|1-sent|2-returned|1-delivered,returned
+1-delivered|1-sent|2-returned|1-returned,returned
+1-delivered|1-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-sent|2-returned|2-returned,returned
+1-delivered|1-delivered|1-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-delivered|1-sent|2-sent,sent
+1-delivered|1-delivered|1-sent|2-delivered,delivered
+1-delivered|1-delivered|1-sent|2-returned,returned
+1-delivered|1-delivered|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered|1-delivered|1-delivered,delivered
+1-delivered|1-delivered|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-delivered|1-delivered|2-sent,sent
+1-delivered|1-delivered|1-delivered|2-delivered,delivered
+1-delivered|1-delivered|1-delivered|2-returned,returned
+1-delivered|1-delivered|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-delivered|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-delivered|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-delivered|1-returned|2-sent,sent
+1-delivered|1-delivered|1-returned|2-delivered,delivered
+1-delivered|1-delivered|1-returned|2-returned,returned
+1-delivered|1-delivered|2-sent|1-sent,sent
+1-delivered|1-delivered|2-sent|1-delivered,sent
+1-delivered|1-delivered|2-sent|1-returned,sent
+1-delivered|1-delivered|2-sent|2-sent,sent
+1-delivered|1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|1-delivered|2-delivered|1-sent,delivered
+1-delivered|1-delivered|2-delivered|1-delivered,delivered
+1-delivered|1-delivered|2-delivered|1-returned,delivered
+1-delivered|1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-delivered|2-delivered|2-delivered,delivered
+1-delivered|1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-delivered|2-returned|1-sent,returned
+1-delivered|1-delivered|2-returned|1-delivered,returned
+1-delivered|1-delivered|2-returned|1-returned,returned
+1-delivered|1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-delivered|2-returned|2-returned,returned
+1-delivered|1-returned|1-sent|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-returned|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-returned|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-returned|1-sent|2-sent,sent
+1-delivered|1-returned|1-sent|2-delivered,delivered
+1-delivered|1-returned|1-sent|2-returned,returned
+1-delivered|1-returned|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-returned|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|1-delivered|2-sent,sent
+1-delivered|1-returned|1-delivered|2-delivered,delivered
+1-delivered|1-returned|1-delivered|2-returned,returned
+1-delivered|1-returned|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|1-returned|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|1-returned|2-sent,sent
+1-delivered|1-returned|1-returned|2-delivered,delivered
+1-delivered|1-returned|1-returned|2-returned,returned
+1-delivered|1-returned|2-sent|1-sent,sent
+1-delivered|1-returned|2-sent|1-delivered,sent
+1-delivered|1-returned|2-sent|1-returned,sent
+1-delivered|1-returned|2-sent|2-sent,sent
+1-delivered|1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|1-returned|2-delivered|1-sent,delivered
+1-delivered|1-returned|2-delivered|1-delivered,delivered
+1-delivered|1-returned|2-delivered|1-returned,delivered
+1-delivered|1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|1-returned|2-delivered|2-delivered,delivered
+1-delivered|1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|2-returned|1-sent,returned
+1-delivered|1-returned|2-returned|1-delivered,returned
+1-delivered|1-returned|2-returned|1-returned,returned
+1-delivered|1-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|1-returned|2-returned|2-returned,returned
+1-delivered|2-sent|1-sent|1-sent,sent
+1-delivered|2-sent|1-sent|1-delivered,sent
+1-delivered|2-sent|1-sent|1-returned,sent
+1-delivered|2-sent|1-sent|2-sent,sent
+1-delivered|2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|1-delivered|1-sent,sent
+1-delivered|2-sent|1-delivered|1-delivered,sent
+1-delivered|2-sent|1-delivered|1-returned,sent
+1-delivered|2-sent|1-delivered|2-sent,sent
+1-delivered|2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|1-returned|1-sent,sent
+1-delivered|2-sent|1-returned|1-delivered,sent
+1-delivered|2-sent|1-returned|1-returned,sent
+1-delivered|2-sent|1-returned|2-sent,sent
+1-delivered|2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|2-sent|1-sent,sent
+1-delivered|2-sent|2-sent|1-delivered,sent
+1-delivered|2-sent|2-sent|1-returned,sent
+1-delivered|2-sent|2-sent|2-sent,sent
+1-delivered|2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|2-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|2-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-delivered|1-sent|1-sent,delivered
+1-delivered|2-delivered|1-sent|1-delivered,delivered
+1-delivered|2-delivered|1-sent|1-returned,delivered
+1-delivered|2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|1-sent|2-delivered,delivered
+1-delivered|2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|1-delivered|1-sent,delivered
+1-delivered|2-delivered|1-delivered|1-delivered,delivered
+1-delivered|2-delivered|1-delivered|1-returned,delivered
+1-delivered|2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|1-delivered|2-delivered,delivered
+1-delivered|2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|1-returned|1-sent,delivered
+1-delivered|2-delivered|1-returned|1-delivered,delivered
+1-delivered|2-delivered|1-returned|1-returned,delivered
+1-delivered|2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|1-returned|2-delivered,delivered
+1-delivered|2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|2-delivered|2-delivered|1-sent,delivered
+1-delivered|2-delivered|2-delivered|1-delivered,delivered
+1-delivered|2-delivered|2-delivered|1-returned,delivered
+1-delivered|2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-delivered|2-delivered|2-delivered|2-delivered,delivered
+1-delivered|2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|1-sent|1-sent,returned
+1-delivered|2-returned|1-sent|1-delivered,returned
+1-delivered|2-returned|1-sent|1-returned,returned
+1-delivered|2-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|1-sent|2-returned,returned
+1-delivered|2-returned|1-delivered|1-sent,returned
+1-delivered|2-returned|1-delivered|1-delivered,returned
+1-delivered|2-returned|1-delivered|1-returned,returned
+1-delivered|2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|1-delivered|2-returned,returned
+1-delivered|2-returned|1-returned|1-sent,returned
+1-delivered|2-returned|1-returned|1-delivered,returned
+1-delivered|2-returned|1-returned|1-returned,returned
+1-delivered|2-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|1-returned|2-returned,returned
+1-delivered|2-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|2-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-delivered|2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-returned|1-sent,returned
+1-delivered|2-returned|2-returned|1-delivered,returned
+1-delivered|2-returned|2-returned|1-returned,returned
+1-delivered|2-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-delivered|2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-delivered|2-returned|2-returned|2-returned,returned
+1-returned|1-sent|1-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-sent|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|1-sent|2-sent,sent
+1-returned|1-sent|1-sent|2-delivered,delivered
+1-returned|1-sent|1-sent|2-returned,returned
+1-returned|1-sent|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-sent|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-sent|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-sent|1-delivered|2-sent,sent
+1-returned|1-sent|1-delivered|2-delivered,delivered
+1-returned|1-sent|1-delivered|2-returned,returned
+1-returned|1-sent|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-sent|1-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|1-returned|2-sent,sent
+1-returned|1-sent|1-returned|2-delivered,delivered
+1-returned|1-sent|1-returned|2-returned,returned
+1-returned|1-sent|2-sent|1-sent,sent
+1-returned|1-sent|2-sent|1-delivered,sent
+1-returned|1-sent|2-sent|1-returned,sent
+1-returned|1-sent|2-sent|2-sent,sent
+1-returned|1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|1-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|2-delivered|1-sent,delivered
+1-returned|1-sent|2-delivered|1-delivered,delivered
+1-returned|1-sent|2-delivered|1-returned,delivered
+1-returned|1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|1-sent|2-delivered|2-delivered,delivered
+1-returned|1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-sent|2-returned|1-sent,returned
+1-returned|1-sent|2-returned|1-delivered,returned
+1-returned|1-sent|2-returned|1-returned,returned
+1-returned|1-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-sent|2-returned|2-returned,returned
+1-returned|1-delivered|1-sent|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-delivered|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-delivered|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-delivered|1-sent|2-sent,sent
+1-returned|1-delivered|1-sent|2-delivered,delivered
+1-returned|1-delivered|1-sent|2-returned,returned
+1-returned|1-delivered|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-delivered|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|1-delivered|2-sent,sent
+1-returned|1-delivered|1-delivered|2-delivered,delivered
+1-returned|1-delivered|1-delivered|2-returned,returned
+1-returned|1-delivered|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-delivered|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|1-returned|2-sent,sent
+1-returned|1-delivered|1-returned|2-delivered,delivered
+1-returned|1-delivered|1-returned|2-returned,returned
+1-returned|1-delivered|2-sent|1-sent,sent
+1-returned|1-delivered|2-sent|1-delivered,sent
+1-returned|1-delivered|2-sent|1-returned,sent
+1-returned|1-delivered|2-sent|2-sent,sent
+1-returned|1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-delivered|2-delivered|1-sent,delivered
+1-returned|1-delivered|2-delivered|1-delivered,delivered
+1-returned|1-delivered|2-delivered|1-returned,delivered
+1-returned|1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|1-delivered|2-delivered|2-delivered,delivered
+1-returned|1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|2-returned|1-sent,returned
+1-returned|1-delivered|2-returned|1-delivered,returned
+1-returned|1-delivered|2-returned|1-returned,returned
+1-returned|1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-delivered|2-returned|2-returned,returned
+1-returned|1-returned|1-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-returned|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-returned|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-returned|1-sent|2-sent,sent
+1-returned|1-returned|1-sent|2-delivered,delivered
+1-returned|1-returned|1-sent|2-returned,returned
+1-returned|1-returned|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|1-returned|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned|1-delivered|2-sent,sent
+1-returned|1-returned|1-delivered|2-delivered,delivered
+1-returned|1-returned|1-delivered|2-returned,returned
+1-returned|1-returned|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-returned|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned|1-returned|1-returned,returned
+1-returned|1-returned|1-returned|2-sent,sent
+1-returned|1-returned|1-returned|2-delivered,delivered
+1-returned|1-returned|1-returned|2-returned,returned
+1-returned|1-returned|2-sent|1-sent,sent
+1-returned|1-returned|2-sent|1-delivered,sent
+1-returned|1-returned|2-sent|1-returned,sent
+1-returned|1-returned|2-sent|2-sent,sent
+1-returned|1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|1-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-returned|2-delivered|1-sent,delivered
+1-returned|1-returned|2-delivered|1-delivered,delivered
+1-returned|1-returned|2-delivered|1-returned,delivered
+1-returned|1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|1-returned|2-delivered|2-delivered,delivered
+1-returned|1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned|2-returned|1-sent,returned
+1-returned|1-returned|2-returned|1-delivered,returned
+1-returned|1-returned|2-returned|1-returned,returned
+1-returned|1-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|1-returned|2-returned|2-returned,returned
+1-returned|2-sent|1-sent|1-sent,sent
+1-returned|2-sent|1-sent|1-delivered,sent
+1-returned|2-sent|1-sent|1-returned,sent
+1-returned|2-sent|1-sent|2-sent,sent
+1-returned|2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|1-delivered|1-sent,sent
+1-returned|2-sent|1-delivered|1-delivered,sent
+1-returned|2-sent|1-delivered|1-returned,sent
+1-returned|2-sent|1-delivered|2-sent,sent
+1-returned|2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|1-returned|1-sent,sent
+1-returned|2-sent|1-returned|1-delivered,sent
+1-returned|2-sent|1-returned|1-returned,sent
+1-returned|2-sent|1-returned|2-sent,sent
+1-returned|2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|2-sent|1-sent,sent
+1-returned|2-sent|2-sent|1-delivered,sent
+1-returned|2-sent|2-sent|1-returned,sent
+1-returned|2-sent|2-sent|2-sent,sent
+1-returned|2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|2-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|2-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-delivered|1-sent|1-sent,delivered
+1-returned|2-delivered|1-sent|1-delivered,delivered
+1-returned|2-delivered|1-sent|1-returned,delivered
+1-returned|2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|1-sent|2-delivered,delivered
+1-returned|2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|1-delivered|1-sent,delivered
+1-returned|2-delivered|1-delivered|1-delivered,delivered
+1-returned|2-delivered|1-delivered|1-returned,delivered
+1-returned|2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|1-delivered|2-delivered,delivered
+1-returned|2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|1-returned|1-sent,delivered
+1-returned|2-delivered|1-returned|1-delivered,delivered
+1-returned|2-delivered|1-returned|1-returned,delivered
+1-returned|2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|1-returned|2-delivered,delivered
+1-returned|2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|2-delivered|2-delivered|1-sent,delivered
+1-returned|2-delivered|2-delivered|1-delivered,delivered
+1-returned|2-delivered|2-delivered|1-returned,delivered
+1-returned|2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+1-returned|2-delivered|2-delivered|2-delivered,delivered
+1-returned|2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|1-sent|1-sent,returned
+1-returned|2-returned|1-sent|1-delivered,returned
+1-returned|2-returned|1-sent|1-returned,returned
+1-returned|2-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|1-sent|2-returned,returned
+1-returned|2-returned|1-delivered|1-sent,returned
+1-returned|2-returned|1-delivered|1-delivered,returned
+1-returned|2-returned|1-delivered|1-returned,returned
+1-returned|2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|1-delivered|2-returned,returned
+1-returned|2-returned|1-returned|1-sent,returned
+1-returned|2-returned|1-returned|1-delivered,returned
+1-returned|2-returned|1-returned|1-returned,returned
+1-returned|2-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|1-returned|2-returned,returned
+1-returned|2-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|2-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+1-returned|2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-returned|1-sent,returned
+1-returned|2-returned|2-returned|1-delivered,returned
+1-returned|2-returned|2-returned|1-returned,returned
+1-returned|2-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+1-returned|2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+1-returned|2-returned|2-returned|2-returned,returned
+2-sent|1-sent|1-sent|1-sent,sent
+2-sent|1-sent|1-sent|1-delivered,sent
+2-sent|1-sent|1-sent|1-returned,sent
+2-sent|1-sent|1-sent|2-sent,sent
+2-sent|1-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|1-delivered|1-sent,sent
+2-sent|1-sent|1-delivered|1-delivered,sent
+2-sent|1-sent|1-delivered|1-returned,sent
+2-sent|1-sent|1-delivered|2-sent,sent
+2-sent|1-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|1-returned|1-sent,sent
+2-sent|1-sent|1-returned|1-delivered,sent
+2-sent|1-sent|1-returned|1-returned,sent
+2-sent|1-sent|1-returned|2-sent,sent
+2-sent|1-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|2-sent|1-sent,sent
+2-sent|1-sent|2-sent|1-delivered,sent
+2-sent|1-sent|2-sent|1-returned,sent
+2-sent|1-sent|2-sent|2-sent,sent
+2-sent|1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|1-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|1-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|1-sent|1-sent,sent
+2-sent|1-delivered|1-sent|1-delivered,sent
+2-sent|1-delivered|1-sent|1-returned,sent
+2-sent|1-delivered|1-sent|2-sent,sent
+2-sent|1-delivered|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|1-delivered|1-sent,sent
+2-sent|1-delivered|1-delivered|1-delivered,sent
+2-sent|1-delivered|1-delivered|1-returned,sent
+2-sent|1-delivered|1-delivered|2-sent,sent
+2-sent|1-delivered|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|1-returned|1-sent,sent
+2-sent|1-delivered|1-returned|1-delivered,sent
+2-sent|1-delivered|1-returned|1-returned,sent
+2-sent|1-delivered|1-returned|2-sent,sent
+2-sent|1-delivered|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|2-sent|1-sent,sent
+2-sent|1-delivered|2-sent|1-delivered,sent
+2-sent|1-delivered|2-sent|1-returned,sent
+2-sent|1-delivered|2-sent|2-sent,sent
+2-sent|1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|1-delivered|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|1-delivered|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|1-sent|1-sent,sent
+2-sent|1-returned|1-sent|1-delivered,sent
+2-sent|1-returned|1-sent|1-returned,sent
+2-sent|1-returned|1-sent|2-sent,sent
+2-sent|1-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|1-delivered|1-sent,sent
+2-sent|1-returned|1-delivered|1-delivered,sent
+2-sent|1-returned|1-delivered|1-returned,sent
+2-sent|1-returned|1-delivered|2-sent,sent
+2-sent|1-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|1-returned|1-sent,sent
+2-sent|1-returned|1-returned|1-delivered,sent
+2-sent|1-returned|1-returned|1-returned,sent
+2-sent|1-returned|1-returned|2-sent,sent
+2-sent|1-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|2-sent|1-sent,sent
+2-sent|1-returned|2-sent|1-delivered,sent
+2-sent|1-returned|2-sent|1-returned,sent
+2-sent|1-returned|2-sent|2-sent,sent
+2-sent|1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|1-returned|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|1-returned|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|1-sent|1-sent,sent
+2-sent|2-sent|1-sent|1-delivered,sent
+2-sent|2-sent|1-sent|1-returned,sent
+2-sent|2-sent|1-sent|2-sent,sent
+2-sent|2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|1-delivered|1-sent,sent
+2-sent|2-sent|1-delivered|1-delivered,sent
+2-sent|2-sent|1-delivered|1-returned,sent
+2-sent|2-sent|1-delivered|2-sent,sent
+2-sent|2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|1-returned|1-sent,sent
+2-sent|2-sent|1-returned|1-delivered,sent
+2-sent|2-sent|1-returned|1-returned,sent
+2-sent|2-sent|1-returned|2-sent,sent
+2-sent|2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|2-sent|1-sent,sent
+2-sent|2-sent|2-sent|1-delivered,sent
+2-sent|2-sent|2-sent|1-returned,sent
+2-sent|2-sent|2-sent|2-sent,sent
+2-sent|2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-delivered|1-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|1-returned|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-returned|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-sent|2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|1-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-delivered|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-delivered|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-delivered|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-sent|2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-sent|2-returned|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-delivered|1-sent|1-sent|1-sent,delivered
+2-delivered|1-sent|1-sent|1-delivered,delivered
+2-delivered|1-sent|1-sent|1-returned,delivered
+2-delivered|1-sent|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|1-sent|2-delivered,delivered
+2-delivered|1-sent|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|1-delivered|1-sent,delivered
+2-delivered|1-sent|1-delivered|1-delivered,delivered
+2-delivered|1-sent|1-delivered|1-returned,delivered
+2-delivered|1-sent|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|1-delivered|2-delivered,delivered
+2-delivered|1-sent|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|1-returned|1-sent,delivered
+2-delivered|1-sent|1-returned|1-delivered,delivered
+2-delivered|1-sent|1-returned|1-returned,delivered
+2-delivered|1-sent|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|1-returned|2-delivered,delivered
+2-delivered|1-sent|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|1-sent|2-delivered|1-sent,delivered
+2-delivered|1-sent|2-delivered|1-delivered,delivered
+2-delivered|1-sent|2-delivered|1-returned,delivered
+2-delivered|1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-sent|2-delivered|2-delivered,delivered
+2-delivered|1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-sent|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|1-sent|1-sent,delivered
+2-delivered|1-delivered|1-sent|1-delivered,delivered
+2-delivered|1-delivered|1-sent|1-returned,delivered
+2-delivered|1-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|1-sent|2-delivered,delivered
+2-delivered|1-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|1-delivered|1-sent,delivered
+2-delivered|1-delivered|1-delivered|1-delivered,delivered
+2-delivered|1-delivered|1-delivered|1-returned,delivered
+2-delivered|1-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|1-delivered|2-delivered,delivered
+2-delivered|1-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|1-returned|1-sent,delivered
+2-delivered|1-delivered|1-returned|1-delivered,delivered
+2-delivered|1-delivered|1-returned|1-returned,delivered
+2-delivered|1-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|1-returned|2-delivered,delivered
+2-delivered|1-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|1-delivered|2-delivered|1-sent,delivered
+2-delivered|1-delivered|2-delivered|1-delivered,delivered
+2-delivered|1-delivered|2-delivered|1-returned,delivered
+2-delivered|1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-delivered|2-delivered|2-delivered,delivered
+2-delivered|1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|1-sent|1-sent,delivered
+2-delivered|1-returned|1-sent|1-delivered,delivered
+2-delivered|1-returned|1-sent|1-returned,delivered
+2-delivered|1-returned|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|1-sent|2-delivered,delivered
+2-delivered|1-returned|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|1-delivered|1-sent,delivered
+2-delivered|1-returned|1-delivered|1-delivered,delivered
+2-delivered|1-returned|1-delivered|1-returned,delivered
+2-delivered|1-returned|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|1-delivered|2-delivered,delivered
+2-delivered|1-returned|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|1-returned|1-sent,delivered
+2-delivered|1-returned|1-returned|1-delivered,delivered
+2-delivered|1-returned|1-returned|1-returned,delivered
+2-delivered|1-returned|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|1-returned|2-delivered,delivered
+2-delivered|1-returned|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|1-returned|2-delivered|1-sent,delivered
+2-delivered|1-returned|2-delivered|1-delivered,delivered
+2-delivered|1-returned|2-delivered|1-returned,delivered
+2-delivered|1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|1-returned|2-delivered|2-delivered,delivered
+2-delivered|1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|1-returned|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-sent|1-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|1-returned|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-returned|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-sent|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-delivered|1-sent|1-sent,delivered
+2-delivered|2-delivered|1-sent|1-delivered,delivered
+2-delivered|2-delivered|1-sent|1-returned,delivered
+2-delivered|2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|1-sent|2-delivered,delivered
+2-delivered|2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|1-delivered|1-sent,delivered
+2-delivered|2-delivered|1-delivered|1-delivered,delivered
+2-delivered|2-delivered|1-delivered|1-returned,delivered
+2-delivered|2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|1-delivered|2-delivered,delivered
+2-delivered|2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|1-returned|1-sent,delivered
+2-delivered|2-delivered|1-returned|1-delivered,delivered
+2-delivered|2-delivered|1-returned|1-returned,delivered
+2-delivered|2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|1-returned|2-delivered,delivered
+2-delivered|2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-delivered|2-delivered|1-sent,delivered
+2-delivered|2-delivered|2-delivered|1-delivered,delivered
+2-delivered|2-delivered|2-delivered|1-returned,delivered
+2-delivered|2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, sent"
+2-delivered|2-delivered|2-delivered|2-delivered,delivered
+2-delivered|2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-sent|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-sent|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-sent|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-sent|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-delivered|2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-delivered|2-returned|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|1-sent|1-sent,returned
+2-returned|1-sent|1-sent|1-delivered,returned
+2-returned|1-sent|1-sent|1-returned,returned
+2-returned|1-sent|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|1-sent|2-returned,returned
+2-returned|1-sent|1-delivered|1-sent,returned
+2-returned|1-sent|1-delivered|1-delivered,returned
+2-returned|1-sent|1-delivered|1-returned,returned
+2-returned|1-sent|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|1-delivered|2-returned,returned
+2-returned|1-sent|1-returned|1-sent,returned
+2-returned|1-sent|1-returned|1-delivered,returned
+2-returned|1-sent|1-returned|1-returned,returned
+2-returned|1-sent|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|1-returned|2-returned,returned
+2-returned|1-sent|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|1-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|1-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-returned|1-sent,returned
+2-returned|1-sent|2-returned|1-delivered,returned
+2-returned|1-sent|2-returned|1-returned,returned
+2-returned|1-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-sent|2-returned|2-returned,returned
+2-returned|1-delivered|1-sent|1-sent,returned
+2-returned|1-delivered|1-sent|1-delivered,returned
+2-returned|1-delivered|1-sent|1-returned,returned
+2-returned|1-delivered|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|1-sent|2-returned,returned
+2-returned|1-delivered|1-delivered|1-sent,returned
+2-returned|1-delivered|1-delivered|1-delivered,returned
+2-returned|1-delivered|1-delivered|1-returned,returned
+2-returned|1-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|1-delivered|2-returned,returned
+2-returned|1-delivered|1-returned|1-sent,returned
+2-returned|1-delivered|1-returned|1-delivered,returned
+2-returned|1-delivered|1-returned|1-returned,returned
+2-returned|1-delivered|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|1-returned|2-returned,returned
+2-returned|1-delivered|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|1-delivered|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|1-delivered|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-returned|1-sent,returned
+2-returned|1-delivered|2-returned|1-delivered,returned
+2-returned|1-delivered|2-returned|1-returned,returned
+2-returned|1-delivered|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-delivered|2-returned|2-returned,returned
+2-returned|1-returned|1-sent|1-sent,returned
+2-returned|1-returned|1-sent|1-delivered,returned
+2-returned|1-returned|1-sent|1-returned,returned
+2-returned|1-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|1-sent|2-returned,returned
+2-returned|1-returned|1-delivered|1-sent,returned
+2-returned|1-returned|1-delivered|1-delivered,returned
+2-returned|1-returned|1-delivered|1-returned,returned
+2-returned|1-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|1-delivered|2-returned,returned
+2-returned|1-returned|1-returned|1-sent,returned
+2-returned|1-returned|1-returned|1-delivered,returned
+2-returned|1-returned|1-returned|1-returned,returned
+2-returned|1-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|1-returned|2-returned,returned
+2-returned|1-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|1-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|1-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-returned|1-sent,returned
+2-returned|1-returned|2-returned|1-delivered,returned
+2-returned|1-returned|2-returned|1-returned,returned
+2-returned|1-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|1-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|1-returned|2-returned|2-returned,returned
+2-returned|2-sent|1-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|1-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-delivered|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-delivered|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-delivered|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|1-delivered|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|1-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-returned|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-returned|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-returned|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-sent|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-sent|2-returned|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-delivered|1-sent|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-sent|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-sent|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-sent|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|1-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-sent|1-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-sent|1-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-sent|1-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-sent|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-sent|2-returned,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-returned|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-returned|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-returned|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-returned|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-delivered|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-delivered|2-returned|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|1-sent|1-sent,returned
+2-returned|2-returned|1-sent|1-delivered,returned
+2-returned|2-returned|1-sent|1-returned,returned
+2-returned|2-returned|1-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|1-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|1-sent|2-returned,returned
+2-returned|2-returned|1-delivered|1-sent,returned
+2-returned|2-returned|1-delivered|1-delivered,returned
+2-returned|2-returned|1-delivered|1-returned,returned
+2-returned|2-returned|1-delivered|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|1-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|1-delivered|2-returned,returned
+2-returned|2-returned|1-returned|1-sent,returned
+2-returned|2-returned|1-returned|1-delivered,returned
+2-returned|2-returned|1-returned|1-returned,returned
+2-returned|2-returned|1-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|1-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|1-returned|2-returned,returned
+2-returned|2-returned|2-sent|1-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-sent|1-delivered,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-sent|1-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-sent|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-sent|2-delivered,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-returned|2-sent|2-returned,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-delivered|1-sent,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-delivered|1-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-delivered|1-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-delivered|2-sent,"held (disagree): conflicting scans: delivered, returned, sent"
+2-returned|2-returned|2-delivered|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-delivered|2-returned,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-returned|1-sent,returned
+2-returned|2-returned|2-returned|1-delivered,returned
+2-returned|2-returned|2-returned|1-returned,returned
+2-returned|2-returned|2-returned|2-sent,"held (disagree): conflicting scans: returned, sent"
+2-returned|2-returned|2-returned|2-delivered,"held (disagree): conflicting scans: delivered, returned"
+2-returned|2-returned|2-returned|2-returned,returned

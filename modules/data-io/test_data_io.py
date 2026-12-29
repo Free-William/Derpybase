@@ -827,6 +827,28 @@ class Readers(Base):
 # ------------------------------------------------------------------------------------------------ plan, approve, load
 
 class BringIn(Base):
+    def test_exact_source_values(self):
+        digits = "1" + "0" * 104 + "7"
+        for value, typ, want in [(1.9, "int64", "1.9"), (2., "int64", "2"),
+                                 (float("nan"), "decimal", "nan"), (float("inf"), "int64", "inf"),
+                                 (decimal.Decimal(digits), "decimal", digits),
+                                 (dt.datetime(2026, 1, 15), "date", "2026-01-15"),
+                                 ("2026-01-15 junk", "date", "2026-01-15 junk"),
+                                 ("2026-01-15T23:59:59-05:00", "date", "2026-01-15T23:59:59-05:00")]:
+            with self.subTest(value=value):
+                self.assertEqual(ioc.kernel_value(value, typ), want)
+
+    def test_refused_promotion_leaves_mapping_unchanged(self):
+        path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        with open(path, "rb") as f:
+            before = f.read()
+        for col, changes in [("fill_id", {}), ("days_supply", dict(attr="paid_amt", type="text"))]:
+            with self.subTest(col=col):
+                with self.assertRaises(ioc.IORefused):
+                    bring_in.promote(path, "fills." + col, self.store_path, **changes)
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
+
     def test_code_lists_are_decisions_not_observations(self):
         src = self.csv_source("id,person\n1,A\n2,A\n3,Z\n4,Z\n", "visits.csv")
         rows = bring_in.plan(readers.open_source(src)[1])

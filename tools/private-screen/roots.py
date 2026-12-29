@@ -7,6 +7,7 @@ So is a branch that holds a commit listed in rows/replaced.csv: those are no lon
 """
 import csv
 import os
+import re
 import subprocess
 import sys
 
@@ -26,17 +27,36 @@ def replaced():
         return [r['sha'] for r in csv.DictReader(f)]
 
 
+def checked_commit(ref, cwd):
+    if not ref or ref.startswith('-'):
+        raise ValueError('invalid ref')
+    return subprocess.run(['git', 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}'],
+                          cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def require_full_history(cwd):
+    if subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=cwd, check=True,
+                      capture_output=True, text=True).stdout.strip() != 'false':
+        raise ValueError('full history required')
+
+
 def holds_replaced(ref='HEAD', cwd=None, shas=None):
-    """True if ref's history holds any commit in rows/replaced.csv."""
-    for sha in (replaced() if shas is None else shas):
-        r = subprocess.run(['git', 'merge-base', '--is-ancestor', sha, ref], capture_output=True, cwd=cwd)
-        if r.returncode == 0:
-            return True
-    return False
+    """Compare recorded IDs with the complete ancestry, including ref itself."""
+    require_full_history(cwd)
+    tip = checked_commit(ref, cwd)
+    ids = set(replaced() if shas is None else shas)
+    if any(not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha) or sha == '0' * 40 for sha in ids):
+        raise ValueError('invalid replaced commit ID')
+    # A clean branch can lack every replaced object. Walk its history so a broken
+    # parent link still fails the check, even if the recorded object is absent.
+    history = subprocess.run(['git', 'rev-list', tip, '--'], cwd=cwd, check=True,
+                             capture_output=True, text=True).stdout
+    return not ids.isdisjoint(history.splitlines())
 
 
 def ref_roots(ref='HEAD', cwd=None):
-    out = subprocess.run(['git', 'rev-list', '--max-parents=0', ref], capture_output=True, text=True, cwd=cwd,
+    require_full_history(cwd)
+    out = subprocess.run(['git', 'rev-list', '--max-parents=0', checked_commit(ref, cwd), '--'], capture_output=True, text=True, cwd=cwd,
                          check=True).stdout
     return set(out.split())
 
@@ -58,4 +78,8 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        print('roots: cannot verify history: %s' % exc, file=sys.stderr)
+        sys.exit(2)

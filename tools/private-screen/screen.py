@@ -23,10 +23,21 @@ def rows(name):
 def private_rules(path=None):
     """[(id, compiled pattern)] from the file DERPY_PRIVATE_SCREEN names, or [] when there is none (PS4)."""
     p = path if path is not None else os.environ.get('DERPY_PRIVATE_SCREEN', '')
-    if not p or not os.path.exists(p):
+    if not p:
         return []
-    with open(p, newline='', encoding='utf-8') as f:
-        return [(r['id'], re.compile(r['pattern'], re.I)) for r in csv.DictReader(f) if r.get('pattern')]
+    with open(p, newline='', encoding='utf-8-sig') as f:
+        reader = csv.DictReader(f, strict=True)
+        fields = reader.fieldnames or []
+        if not {'id', 'pattern'} <= set(fields) or len(set(fields)) != len(fields):
+            raise ValueError('invalid rule columns')
+        rules = []
+        for r in reader:
+            if None in r or not (r['id'] or '').strip() or not (r['pattern'] or '').strip():
+                raise ValueError('invalid rule row')
+            rules.append((r['id'], re.compile(r['pattern'], re.I)))
+        if not rules:
+            raise ValueError('empty screen')
+        return rules
 
 
 def tracked(root=ROOT):
@@ -47,31 +58,46 @@ def scan_text(text, rules):
 def scan_tree(rules, root=ROOT, files=None, skips=None):
     skips = [s['path_prefix'] for s in (skips if skips is not None else rows('skip'))]
     hits = []
-    for rel in (files if files is not None else tracked(root)):
+    for i, rel in enumerate(files if files is not None else tracked(root)):
         if any(rel.startswith(s) for s in skips):
             continue
+        ids = [rid for rid, rx in rules if rx.search(rel)]
+        label = 'path #%d (redacted)' % i if ids else rel
+        hits.extend((label, 0, rid) for rid in ids)
         try:
             with open(os.path.join(root, rel), 'rb') as f:
                 data = f.read()
         except OSError:
-            continue
-        if b'\0' in data[:8192]:
-            continue  # binary
-        for n, rid in scan_text(data.decode('utf-8', 'replace'), rules):
-            hits.append((rel, n, rid))
-        for rid, rx in rules:  # the path itself
-            if rx.search(rel):
-                hits.append((rel, 0, rid))
+            if ids:
+                continue  # the path hit already fails the run
+            raise
+        if data.startswith((b'\xff\xfe', b'\xfe\xff')):
+            text = data.decode('utf-16', 'replace')
+        elif b'\0' in data:
+            if rel.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.zip', '.bin', '.pdf')):
+                continue
+            text = data.replace(b'\0', b'').decode('utf-8', 'replace')
+        else:
+            text = data.decode('utf-8', 'replace')
+        hits.extend((label, n, rid) for n, rid in scan_text(text, rules))
     return hits
 
 
 def scan_branches(rules, root=ROOT):
-    out = subprocess.run(['git', '-C', root, 'ls-remote', '--heads', 'origin'], capture_output=True, text=True).stdout
+    out = subprocess.run(['git', '-C', root, 'ls-remote', '--heads', 'origin'], capture_output=True, text=True, check=True).stdout
     names = [l.split('refs/heads/', 1)[1] for l in out.splitlines() if 'refs/heads/' in l]
     return [('branch #%d' % i, 0, rid) for i, b in enumerate(sorted(names)) for rid, rx in rules if rx.search(b)]
 
 
 def main(argv):
+    try:
+        return run(argv)
+    except (OSError, ValueError, OverflowError, re.error, csv.Error, subprocess.CalledProcessError):
+        print('private screen: configuration or scan failed', file=sys.stderr)
+        return 2
+
+
+def run(argv):
     rules = private_rules()
     if not rules:
         print('private screen: no DERPY_PRIVATE_SCREEN file here, nothing to scan (PS4)')

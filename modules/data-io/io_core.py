@@ -365,7 +365,13 @@ def read_mapping(path):
     latest = {}
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
+            rd = csv.DictReader(f)
+            header = rd.fieldnames or []
+            if len(set(header)) != len(header) or not set(MAPPING_FIELDS[:-2]).issubset(header):
+                raise IORefused("%s: invalid mapping header" % path)
+            for r in rd:
+                if None in r or None in r.values() or not r["stream"] or not r["column"]:
+                    raise IORefused("%s: invalid mapping row %d" % (path, rd.line_num))
                 key = (r["stream"], r["column"])
                 row = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
                 req_eid = row["requires_entity_id"].strip()
@@ -535,7 +541,7 @@ def dictionary(conn):
     return {r[0]: dict(zip(cols, r)) for r in cur.fetchall()}
 
 
-_USERINFO = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*):[^@\s]*@", re.I)
+_USERINFO = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*):[^/?#\s]*@", re.I)
 _QSECRET = re.compile(r"([?&](?:password|sslpassword|passfile)=)[^&\s'\"]*", re.I)
 
 

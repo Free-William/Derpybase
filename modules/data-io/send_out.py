@@ -38,6 +38,7 @@ import argparse
 import csv
 import datetime as dt
 import decimal
+import contextlib
 import hashlib
 import io
 import re
@@ -137,16 +138,16 @@ def wide_tables(conn, as_of=None, kinds=None):
             continue
         kind, ident = r["entity"].split(":", 1)
         cell = by_kind[kind][ident]
-        if r["attr"] in cell and r["valid_from"]:
+        if r["attr"] in cell:
             # several valid-time versions of one attribute: wide keeps the latest valid one; tall keeps them all
-            if (cell[r["attr"]]["valid_from"] or "") > r["valid_from"]:
+            if (cell[r["attr"]]["valid_from"] or "") > (r["valid_from"] or ""):
                 continue
         cell[r["attr"]] = r
         if r["attr"] not in attrs[kind]:
             attrs[kind].append(r["attr"])
     held = defaultdict(lambda: defaultdict(list))
     for h in holds:
-        if ":" not in h["entity"]:
+        if ":" not in h["entity"] or h["entity"].startswith(("term:", "edge:")):
             continue
         kind, ident = h["entity"].split(":", 1)
         by_kind[kind].setdefault(ident, {})
@@ -160,9 +161,18 @@ def wide_tables(conn, as_of=None, kinds=None):
         # a key named after its kind (pharmacy_fill_paid_amt in pharmacy_fill) is written as paid_amt, unless that
         # would collide; the meaning travels with the column either way
         col_of = {}
+        reserved = {"id", RECORD_ID, "derpy_status"}
+        original = {a.casefold() for a in attrs[kind]}
+        taken = set(reserved)
         for a in attrs[kind]:
             short = a[len(kind) + 1:] if a.startswith(kind + "_") and len(a) > len(kind) + 1 else a
-            col_of[a] = short if short not in attrs[kind] and short not in col_of.values() and short not in ("id", "derpy_status") else a
+            name = short if short.casefold() not in original | taken else a
+            if name.casefold() in taken:
+                name = "value_" + a
+                while name.casefold() in original | taken:
+                    name = "value_" + name
+            col_of[a] = name
+            taken.add(name.casefold())
         far = float("inf")
         attr_at = defaultdict(lambda: far)
         for ident in by_kind[kind]:
@@ -198,6 +208,7 @@ def wide_tables(conn, as_of=None, kinds=None):
         meanings["derpy_status"] = "cells in this row that are proposed or held, with the hold code; blank means every value is approved"
         out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind,
                          entity_id=idc))
+        out[-1].source_attrs = set(attrs[kind])
     return out
 
 
@@ -241,7 +252,7 @@ def select(conn, shape="wide", as_of=None, approved_only=False, kinds=None):
     if not tables:
         raise ioc.IORefused("the store has nothing to send%s" % (" for kinds %s" % ", ".join(kinds) if kinds else ""))
     if kinds:
-        used = {c for t in tables if t.name != "derpy_tall" for c in t.names} | \
+        used = {c for t in tables if t.name != "derpy_tall" for c in t.source_attrs} | \
                {r["attr"] for t in tables if t.name == "derpy_tall" for r in t.rows}
         dt_ = dictionary_table(conn)
         dt_.rows = [r for r in dt_.rows if r["attr"] in used]
@@ -258,6 +269,8 @@ def select(conn, shape="wide", as_of=None, approved_only=False, kinds=None):
             if t.name == "derpy_tall":
                 bad += ["%s.%s is %s" % (r["entity"], r["attr"], r["approval"]) for r in t.rows
                         if r["approval"] != "approved" and not r["superseded_at"]]
+            elif t.name == "derpy_dictionary":
+                bad += ["term:%s is %s" % (r["attr"], r["approval"]) for r in t.rows if r["approval"] != "approved"]
             elif "derpy_status" in t.names:
                 bad += ["%s %s: %s" % (t.name, r[t.key[0]], r["derpy_status"]) for r in t.rows if r["derpy_status"]]
         if bad:
@@ -549,8 +562,20 @@ def _lit(s):
 
 def write_sqlite(tables, path):
     import sqlite3
-    con = sqlite3.connect(path)
-    with con:
+    with contextlib.closing(sqlite3.connect(path)) as con, con:
+        con.execute("BEGIN IMMEDIATE")
+        existing = {r[0].casefold() for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
+        marker = 0x44525059  # DRPY, plus a per-table entry in the export catalog
+        app = con.execute("PRAGMA application_id").fetchone()[0]
+        if existing or app:
+            if app != marker or "_derpy_comments" not in existing:
+                raise ioc.IORefused("SQLite destination is not a send_out export; choose a new file")
+            owned = {r[0].casefold() for r in con.execute("SELECT tbl FROM _derpy_comments WHERE col IS NULL")}
+            if any(t.name.casefold() in existing - owned for t in tables):
+                raise ioc.IORefused("SQLite destination contains a table send_out does not own")
+        if any(t.name.casefold() == "_derpy_comments" for t in tables):
+            raise ioc.IORefused("reserved SQLite export catalog name")
+        con.execute("PRAGMA application_id = %d" % marker)
         for t in tables:
             con.execute("DROP TABLE IF EXISTS %s" % _qi(t.name))
             pk = ", PRIMARY KEY (%s)" % ", ".join(map(_qi, t.key)) if t.key else ""
@@ -565,7 +590,6 @@ def write_sqlite(tables, path):
             con.executemany("INSERT INTO _derpy_comments VALUES (?,?,?)",
                             [(t.name, None, t.comment)] +
                             [(t.name, c, _col_comment(t, c)) for c, _it in t.columns if _col_comment(t, c)])
-    con.close()
     return [path]
 
 
@@ -640,6 +664,8 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
         buf = io.StringIO()
         for r in t.rows:
             _write_csv_row(buf, [None if r.get(c) is None else _text(r.get(c)) for c in t.names], null_marker=r"\N")
+        if any(line == r"\." for line in buf.getvalue().splitlines()):
+            raise ioc.IORefused("a PostgreSQL COPY data line equals the end marker")
         sql.append("COPY %s FROM STDIN WITH (FORMAT csv, NULL '\\N');" % rel)
         sql.append(buf.getvalue() + "\\.")
     # one transaction, all tables or none; the script (which holds the data) goes over stdin and never touches disk
@@ -723,9 +749,11 @@ CONNECTOR = {"csv": ["csv-stdlib", "csvw"], "jsonl": ["jsonl-stdlib"], "parquet"
 
 
 def send(store_path, target, shape="wide", as_of=None, approved_only=False, kinds=None, out=None):
-    conn = ioc.open_store(store_path)
     kind, where = target_kind(target)
-    tables = select(conn, shape, as_of, approved_only, kinds)
+    if kind == "sqlite" and os.path.exists(where) and os.path.samefile(where, store_path):
+        raise ioc.IORefused("cannot export over the source store")
+    with contextlib.closing(ioc.open_store(store_path)) as conn:
+        tables = select(conn, shape, as_of, approved_only, kinds)
     expected = {t.name: checks(t) for t in tables}
     workdir = out or (where if kind in ("csv", "jsonl", "parquet", "arrow") else os.path.dirname(os.path.abspath(store_path)))
     os.makedirs(workdir, exist_ok=True)

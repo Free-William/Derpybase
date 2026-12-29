@@ -54,6 +54,8 @@ def open_source(spec):
             p = os.path.join(spec, name)
             if name.endswith(".singer.jsonl"):
                 u, s = ["singer-protocol"], read_singer(p)
+            elif name.endswith(".airbyte.jsonl"):
+                u, s = ["airbyte-protocol"], read_airbyte(p)
             elif os.path.splitext(name)[1].lower() in FILE_KINDS:
                 u, s = open_source(p)
             else:
@@ -62,6 +64,8 @@ def open_source(spec):
             out += s
         if not out:
             raise IORefused("%s holds no file a reader knows" % spec)
+        if len({stream.name for stream in out}) != len(out):
+            raise IORefused("duplicate stream name in %s" % spec)
         return used, out
     ext = os.path.splitext(spec)[1].lower()
     kind = FILE_KINDS.get(ext)
@@ -73,7 +77,10 @@ def open_source(spec):
     if kind == "csv":
         return ["csv-stdlib"], [read_csv(spec)]
     if kind == "jsonl":
-        return ["jsonl-stdlib"], [read_jsonl(spec)]
+        stream = read_jsonl(spec)
+        if not stream.columns:
+            raise IORefused("%s has no columns and no CSVW schema" % spec)
+        return ["jsonl-stdlib"], [stream]
     if kind == "xlsx":
         return ["xlsx-openpyxl"], read_xlsx(spec)
     return read_arrow(spec)
@@ -225,9 +232,9 @@ def _csvw_meta(path):
     entity_ids = []
     for c in cols_meta:
         dt = c.get("datatype", "string")
-        if dt is not None and not isinstance(dt, str):
+        if not isinstance(dt, str) or dt not in back:
             raise IORefused("%s has an unsupported datatype for %r: %r" % (side, c["name"], dt))
-        types[c["name"]] = back.get(dt or "string", "string")
+        types[c["name"]] = back[dt]
         eid = c.get("derpybase:entityId")
         if eid is not None and not isinstance(eid, bool):
             raise IORefused("%s has an invalid derpybase:entityId for %r: %r" % (side, c["name"], eid))
@@ -256,6 +263,9 @@ def _csvw_meta(path):
     if dialect is not None and not isinstance(dialect, dict):
         raise IORefused("%s dialect isn't a JSON object" % side)
     dialect_delim = (dialect or {}).get("delimiter")
+    if dialect_delim is not None and (not isinstance(dialect_delim, str) or len(dialect_delim) != 1
+                                      or dialect_delim in "\r\n\0"):
+        raise IORefused("%s has an invalid CSVW delimiter" % side)
     return types, notes, key, dialect_delim, col_order, entity_id
 
 
@@ -351,6 +361,8 @@ def read_csv(path):
     _check_csvw_key(path, key, names)
     cols = typed_columns(names, rows, types)
     for c in cols:
+        if c["name"] in types:
+            c["declared_type"] = True
         c["comment"] = notes.get(c["name"])
     return Stream(stem(path), cols, rows, key=key or ([entity_id] if entity_id else []),
                   source=os.path.basename(path), entity_id=entity_id)
@@ -398,6 +410,8 @@ def read_jsonl(path):
     _check_csvw_key(path, key, names)
     cols = typed_columns(names, rows, declared)
     for c in cols:
+        if c["name"] in side_types:
+            c["declared_type"] = True
         c["comment"] = notes.get(c["name"])
     return Stream(stem(path), cols, rows, key=key or ([entity_id] if entity_id else []),
                   source=os.path.basename(path), entity_id=entity_id)
@@ -584,6 +598,8 @@ def _flat(record, path, prefix="", _src=(), _out=None, _seen=None):
         name = prefix + kk
         src = _src + (kk,)
         if isinstance(v, dict):
+            if not v:
+                raise IORefused("%s: empty object in %s" % (path, name))
             _flat(v, path, name + "__", src, out, seen)
         elif isinstance(v, list):
             raise IORefused("%s: %r is a list; land it through dlt (child tables) or flatten it in the source first" % (path or "stdin", name))
@@ -788,7 +804,7 @@ def read_airbyte(spec):
             raise IORefused("%s marks multiple properties as x-derpybase-entity-id: %s" % (where, entity_ids))
         fields = {n: (origins[n], json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
         pk = stream.get("source_defined_primary_key")
-        signature = (fields, [] if pk is None else pk)
+        signature = (fields, [] if pk is None else pk, stream.get("json_schema") or {})
         previous, location = declarations.setdefault(name, (signature, where))
         if previous != signature:
             raise IORefused("%s: conflicting Airbyte catalogs for stream %r (first at %s)"

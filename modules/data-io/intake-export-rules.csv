@@ -1,3 +1,11 @@
 id,rule,test
 DIO-01,Keep fractional and nonfinite input visible and preserve exact decimal digits and calendar dates,test_exact_source_values
 DIO-02,Preflight every delivery before promotion and append the decision only after first successful load,test_refused_promotion_leaves_mapping_unchanged
+DIO-03,Reject unsafe or conflicting stream receipt names before opening the store,test_receipt_preflight
+DIO-04,Bind file replay to source bytes and the presence and content of CSVW metadata,test_replay_metadata
+DIO-05,Keep source attributes for dictionary filtering and reserve identity columns and check approval on every selected term,test_export_identity
+DIO-06,Replace only owned SQLite exports and refuse PostgreSQL COPY end markers in payloads,test_destination_ownership
+DIO-07,Review changed declarations and reject duplicate time roles and propose terms separately for person approval,test_declarations_and_person_review
+DIO-08,Resolve dotted names uniquely and reject duplicate streams or conflicting catalogs or empty nested objects,test_stream_identity
+DIO-09,Close stores opened by intake and export and scope loaded values by entity kind and attribute,test_scoped_levels
+DIO-10,Redact URL passwords and refuse malformed mappings or CSVW or schemaless empty JSONL at intake,test_input_errors

@@ -826,6 +826,115 @@ class Readers(Base):
 
 # ------------------------------------------------------------------------------------------------ plan, approve, load
 
+class IntakeExportRules(Base):
+    def test_receipt_preflight(self):
+        stream = readers.read_csv(self.csv_source())
+        stream.name = "sub/nested"
+        with mock.patch.object(readers, "open_source", return_value=(["csv"], [stream])):
+            with self.assertRaisesRegex(ioc.IORefused, "receipt"):
+                bring_in.load("source", os.path.join(self.tmp, "mapping.csv"), self.store_path, out_dir=self.tmp)
+        self.assertFalse(os.path.exists(self.store_path))
+
+    def test_replay_metadata(self):
+        src = self.csv_source()
+        path, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        side = write(src + "-metadata.json", "{}")
+        with self.assertRaisesRegex(ioc.IORefused, "changed"):
+            bring_in.view(path, "fills")
+        with self.assertRaisesRegex(ioc.IORefused, "changed"):
+            bring_in.promote(path, "fills.days_supply", self.store_path)
+        os.remove(side)
+        self.assertTrue(bring_in.view(path, "fills")[1])
+
+    def test_export_identity(self):
+        def fact(a, v, start=None):
+            return dict(entity="doc:abc", attr=a, value=v, valid_from=start, approval="approved")
+        data = [fact("doc_amount", "100", "2026-06-01"), fact("doc_amount", "50"), fact("id", "other")]
+        terms = {a: dict(attr=a, approval="approved", type="text") for a in ("doc_amount", "id")}
+        with mock.patch.object(send_out, "_rows", return_value=data), \
+                mock.patch.object(send_out, "_source_order", return_value=({}, {})), \
+                mock.patch.object(send_out, "_open_holds", return_value=[dict(entity="term:x"), dict(entity="edge:y")]), \
+                mock.patch.object(ioc, "dictionary", return_value=terms):
+            self.assertEqual([t.name for t in send_out.wide_tables(None)], ["doc"])
+            t, d = send_out.select(None, kinds=["doc"])
+            self.assertEqual((t.rows[0]["id"], t.rows[0]["amount"]), ("abc", "100"))
+            self.assertIn("other", t.rows[0].values())
+            self.assertEqual({r["attr"] for r in d.rows}, set(terms))
+            terms["id"]["approval"] = "proposed"
+            with self.assertRaisesRegex(ioc.IORefused, "term:id"):
+                send_out.select(None, approved_only=True)
+
+    def test_destination_ownership(self):
+        tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
+        path = os.path.join(self.tmp, "export.db")
+        send_out.write_sqlite([tab], path)
+        send_out.write_sqlite([tab], path)
+        with contextlib.closing(sqlite3.connect(self.store_path)) as db:
+            db.execute("CREATE TABLE doc (original TEXT)")
+            with self.assertRaises(ioc.IORefused):
+                send_out.write_sqlite([tab], self.store_path)
+            db.execute("SELECT original FROM doc")
+        tab.rows = [{"v": "one\n\\.\ntwo"}]
+        with mock.patch.object(send_out.shutil, "which", return_value="psql"), \
+                mock.patch.object(send_out.subprocess, "run") as run:
+            with self.assertRaisesRegex(ioc.IORefused, "end marker"):
+                send_out.write_postgres([tab], "postgresql://localhost/test?schema=sample", self.tmp)
+            run.assert_not_called()
+
+    def test_declarations_and_person_review(self):
+        s = ioc.Stream("orders", [dict(name="qty", type="int64", comment="Quantity")], [{"qty": "1"}])
+        mapping = {("orders", "qty"): bring_in.plan([s])[0]}
+        with contextlib.closing(k.connect(approval="person", real_clock=False)) as db:
+            with self.assertRaisesRegex(ioc.IORefused, "dictionary"):
+                bring_in.load_stream(db, s, mapping, "csv")
+            bring_in.propose_terms(db, s, mapping, "csv", "2026-01-01T00:00Z")
+            self.assertEqual(ioc.dictionary(db)["qty"]["approval"], "proposed")
+            self.assertFalse(db.execute("SELECT 1 FROM current WHERE entity LIKE 'orders:%'").fetchone())
+            k.approve(db, "term:qty", "tester", "review1", "2026-01-02T00:00Z")
+            bring_in.load_stream(db, s, mapping, "csv", "2026-01-03T00:00Z")
+        s.columns[0].update(type="string", comment="Other")
+        self.assertEqual(bring_in.plan([s], previous=mapping)[0]["status"], "proposed")
+        s = readers.read_csv(self.csv_source("id,valid_from,effective_date,qty\n1,2026-01-01,2026-02-01,3\n"))
+        rows = {(s.name, r["column"]): dict(r, status="approved") for r in bring_in.plan([s])}
+        with contextlib.closing(k.connect()) as db, self.assertRaisesRegex(ioc.IORefused, "multiple approved"):
+            bring_in.load_stream(db, s, rows, "csv")
+
+    def test_stream_identity(self):
+        src = self.csv_source(name="sales.2026.csv")
+        path, _ = self.bring(src, approvals=[("sales.2026.fill_id", {}), ("sales.2026.paid_amt", {})])
+        bring_in.promote(path, "sales.2026.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z")
+        self.csv_source('{"qty":1}\n', "sales.2026.jsonl")
+        with self.assertRaisesRegex(ioc.IORefused, "duplicate stream"):
+            readers.open_source(os.path.dirname(src))
+        with self.assertRaises(ioc.IORefused):
+            readers._flat({"meta": {}}, "sample")
+        catalogs = [dict(type="CATALOG", catalog=dict(streams=[dict(name="s", json_schema=dict(
+            properties={"qty": {"type": typ}}))])) for typ in ("integer", ["integer", "null"])]
+        source = self.csv_source("\n".join(map(json.dumps, catalogs)), "feed.airbyte.jsonl")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte"):
+            readers.read_airbyte(source)
+
+    def test_scoped_levels(self):
+        path, _ = self.bring(self.csv_source())
+        row = dict(ioc.read_mapping(path)["fills", "paid_amt"], stream="other")
+        ioc.append_mapping(path, [row])
+        delivery = dict(stream="other", columns="paid_amt")
+        with mock.patch.object(bring_in, "read_deliveries", return_value=[delivery]):
+            self.assertEqual(bring_in.column_levels(path, self.store_path), [("other", "paid_amt", "virtual")])
+
+    def test_input_errors(self):
+        self.assertEqual(ioc.redact("postgresql://user:one@two@localhost/db"), "postgresql://user:***@localhost/db")
+        with self.assertRaises(ioc.IORefused):
+            ioc.read_mapping(self.csv_source("bad\nx\n"))
+        with self.assertRaises(ioc.IORefused):
+            readers.open_source(self.csv_source("", "empty.jsonl"))
+        src = self.csv_source()
+        for meta in [dict(dialect=dict(delimiter=",,")), dict(tableSchema=dict(columns=[dict(name="id", datatype="other")]))]:
+            write(src + "-metadata.json", json.dumps(meta))
+            with self.assertRaises(ioc.IORefused):
+                readers.read_csv(src)
+
+
 class BringIn(Base):
     def test_exact_source_values(self):
         digits = "1" + "0" * 104 + "7"

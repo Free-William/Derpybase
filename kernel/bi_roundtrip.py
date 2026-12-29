@@ -555,8 +555,20 @@ def dax_to_formula(ir, text, seen=()):
     return None, "opaque: outside the typed vocabulary"
 
 
+class _MeasureRef:
+    """Tag in the first slot of a Tableau names entry that marks a measure, not a table. Not a string, so no table
+    (not even one named 'measure') can be read as a measure reference (C97 measure-table, Codex)."""
+    __slots__ = ()
+
+    def __repr__(self):
+        return "MEASURE"
+
+
+MEASURE = _MeasureRef()
+
+
 def tableau_calc_to_formula(ir, text, names):
-    """names maps a Tableau field name (without brackets) to (table, column) or ('measure', name)."""
+    """names maps a Tableau field name (without brackets) to (table, column) or (MEASURE, name)."""
     t = text.strip()
     for rx, why in _TAB_OPAQUE:
         if rx.search(t):
@@ -566,14 +578,14 @@ def tableau_calc_to_formula(ir, text, names):
         fn = {"sum": "sum", "countd": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
         field = m.group(2).replace("]]", "]")
         hit = names.get(field)
-        if not hit or hit[0] == "measure":
+        if not hit or hit[0] is MEASURE:
             return None, "unresolved field [%s]" % field
         return "%s(%s.%s)" % (fn, hit[0], hit[1]), "recognized"
     m = _TAB_MREF.match(t)
     if m:
         field = m.group(1).replace("]]", "]")
         hit = names.get(field)
-        if hit and hit[0] == "measure":
+        if hit and hit[0] is MEASURE:
             return "[%s]" % hit[1], "recognized"
         return None, "unresolved field [%s]" % field
     parts = _split_top(t, "/")
@@ -2971,7 +2983,7 @@ def import_tableau(path_or_text, path=None):
         ms = {"name": col.get("caption") or nm, "expression": {"tableau": formula},
               "format": _tableau_format(ir, col, pay, nm), "hidden": col.get("hidden") == "true"}
         _restore(ms, pay, desc)
-        names[nm] = ("measure", ms["name"])
+        names[nm] = (MEASURE, ms["name"])
         if col.get("role") == "measure":
             home["measures"].append(ms)
         else:
@@ -3002,7 +3014,7 @@ def import_tableau(path_or_text, path=None):
         hit = names.get(nm)
         if not hit:
             continue
-        if hit[0] == "measure":
+        if hit[0] is MEASURE:
             for t in ir["tables"]:
                 for ms in t["measures"]:
                     if ms["name"] == hit[1]:
@@ -3012,7 +3024,7 @@ def import_tableau(path_or_text, path=None):
             c["folder"] = (c.get("derpy") or {}).get("_folder") or fname
     for dp in ds.findall("drill-paths/drill-path"):
         levels = [names.get(_unbr(f.text)) for f in dp.findall("field")]
-        if levels and all(l and l[0] != "measure" for l in levels) and len({l[0] for l in levels}) == 1:
+        if levels and all(l and l[0] is not MEASURE for l in levels) and len({l[0] for l in levels}) == 1:
             table(ir, levels[0][0])["hierarchies"].append({"name": dp.get("name"), "levels": [l[1] for l in levels], "folder": None})
         else:
             ir["inventory"]["unresolved"].append({"item": "drill path %s" % dp.get("name"), "why": "levels span tables or are unresolved"})
@@ -3035,6 +3047,10 @@ def import_tableau(path_or_text, path=None):
             a, b = names.get(_unbr(ends[0])), names.get(_unbr(ends[1]))
             if not a or not b:
                 ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends), "why": "field not found"})
+                continue
+            if a[0] is MEASURE or b[0] is MEASURE:
+                ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends),
+                                                      "why": "an end is a calculated field, not a column"})
                 continue
             ir["relationships"].append({"from_table": a[0], "from_column": a[1], "to_table": b[0], "to_column": b[1],
                                         "cardinality": "many_to_one", "active": True, "cross_filter": "single"})

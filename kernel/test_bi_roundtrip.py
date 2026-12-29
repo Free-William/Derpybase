@@ -2165,5 +2165,43 @@ class C97Round10(unittest.TestCase):
         self.assertEqual(len(b.import_tableau(tds)["relationships"]), 1)   # control
 
 
+class C97Round11(unittest.TestCase):
+    """PR 125 R10: Codex's replay notes. The Tableau importer tagged
+    measure references with the string 'measure' in the table slot, so a table named 'measure' lost its column folders
+    and drill path and its columns parsed as measure references. Written from the replay before the fix."""
+    NAMES = ["Region", "measure", "Measure", "measures"]
+
+    def _back(self, name, path=False):
+        ir = mf.three_state()
+        ir["tables"][0]["name"] = ir["relationships"][0]["to_table"] = name
+        if path:
+            ir["tables"][0]["hierarchies"] = [{"name": "Geo", "levels": ["region", "region_order"]}]
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertEqual(back["relationships"], ir["relationships"], name)
+        self.assertEqual(back["inventory"]["unresolved"], [], name)
+        return back, b.table(back, name)
+
+    def test_a_table_named_measure_keeps_its_column_folder(self):
+        for name in self.NAMES:
+            self.assertEqual(self._back(name)[1]["columns"][0].get("folder"), "Places", name)
+
+    def test_a_table_named_measure_keeps_its_drill_path(self):
+        for name in self.NAMES:
+            self.assertEqual([h["name"] for h in self._back(name, path=True)[1]["hierarchies"]], ["Geo"], name)
+
+    def test_a_column_of_a_table_named_measure_is_not_a_measure_reference(self):
+        for name in self.NAMES:
+            back = self._back(name)[0]
+            names = {"region_order": (name, "region_order")}
+            self.assertEqual(b.tableau_calc_to_formula(back, "SUM([region_order])", names),
+                             ("sum(%s.region_order)" % name, "recognized"), name)
+            self.assertEqual(b.tableau_calc_to_formula(back, "[region_order]", names)[0], None, name)
+
+    def test_a_measure_reference_still_reads_as_one(self):
+        names = {"Total": (b.MEASURE, "Total")}
+        self.assertEqual(b.tableau_calc_to_formula(None, "[Total]", names), ("[Total]", "recognized"))
+        self.assertEqual(b.tableau_calc_to_formula(None, "SUM([Total])", names)[0], None)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

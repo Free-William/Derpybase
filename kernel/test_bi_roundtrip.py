@@ -2021,5 +2021,90 @@ class C97Round7(unittest.TestCase):
         self.assertEqual(self._join([("claim", "stage", "stage")]), (["entity", "stage", "member_id"], "member_id"))
 
 
+class C97Round9(unittest.TestCase):
+    """PR 125 R7 (Codex, the team's replay notes): Power BI names
+    a column by its caption, so a label 'member_id_2' beside a join column member_id_2, or two fields labelled 'Ref',
+    wrote two same-named columns and reimport joined other_col; and a column whose own name is 'entity (member.csv)'
+    took the Tableau field name Member's entity gets. Written from the replays."""
+
+    def _ir(self, attrs):
+        e = C97Round7._exp([("claim", n, s) for n, s, _ in attrs])
+        for f, (_, _, label) in zip(e["fields"], attrs):
+            f["label"] = label
+        return b.ir_from_semantic(e, audience="internal")
+
+    def _sources(self, ir):
+        """The join's source attribute after a BIM, a reversed-column BIM and a TMDL round trip."""
+        out = []
+        model = b.to_bim(ir)["model"]
+        caps = [c["name"].casefold() for c in next(t for t in model["tables"] if t["name"] == "claim")["columns"]]
+        self.assertEqual(len(caps), len(set(caps)), caps)
+        backs = [b.import_bim({"model": model})]
+        rev = json.loads(json.dumps(model))
+        next(t for t in rev["tables"] if t["name"] == "claim")["columns"].reverse()
+        backs.append(b.import_bim({"model": rev}))
+        with tempfile.TemporaryDirectory() as folder:
+            b.write_tmdl(ir, folder)
+            backs.append(b.import_tmdl(folder))
+        for back in backs:
+            fc = b.column(b.table(back, "claim"), back["relationships"][0]["from_column"])
+            out.append(fc.get("source_column") or fc["name"])
+        return out
+
+    def test_label_holding_the_join_name_keeps_the_join(self):
+        self.assertEqual(self._sources(self._ir([("member_id", "other_col", "member_id_2")])), ["member_id"] * 3)
+
+    def test_two_fields_with_one_label_keep_the_join_in_both_orders(self):
+        for attrs in ([("a", "member_id", "Ref"), ("b", "other_col", "Ref")], [("b", "other_col", "Ref"), ("a", "member_id", "Ref")]):
+            ir = self._ir(attrs)
+            caps = sorted(b.caption(c) for c in b.table(ir, "claim")["columns"] if b.caption(c).startswith("Ref"))
+            self.assertEqual(caps, ["Ref", "Ref_2"])
+            self.assertEqual(self._sources(ir), ["member_id"] * 3)
+
+    def test_distinct_labels_are_unchanged(self):                       # control
+        ir = self._ir([("a", "member_id", "Ref"), ("b", "other_col", "Other")])
+        self.assertEqual(sorted(b.caption(c) for c in b.table(ir, "claim")["columns"]), ["Other", "Ref", "claim key"])
+        self.assertEqual(self._sources(ir), ["member_id"] * 3)
+
+    def test_export_refuses_two_columns_with_one_power_bi_name(self):
+        ir = self._ir([("a", "member_id", "Ref"), ("b", "other_col", "Other")])
+        b.column(b.table(ir, "claim"), "b")["caption"] = "REF"
+        for write in (b.to_bim, b.tmdl_files):
+            with self.assertRaisesRegex(ValueError, "table 'claim': a and b"):
+                write(ir)
+
+    def test_import_holds_a_relationship_two_columns_answer_to(self):
+        ir = self._ir([("member_id", "other_col", "member_id_2")])
+        model = b.to_bim(ir)["model"]
+        cols = next(t for t in model["tables"] if t["name"] == "claim")["columns"]
+        end = model["relationships"][0]["fromColumn"]
+        twin = next(c for c in cols if c["name"] != end and c["name"] != "entity")
+        twin["name"] = end.upper()
+        back = b.import_bim({"model": model})
+        self.assertEqual(back["relationships"], [])
+        self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
+
+    def test_tableau_refuses_a_literal_name_that_doubles_a_generated_one(self):
+        ir = self._ir([("odd", "entity (member.csv)", "odd")])
+        with self.assertRaisesRegex(ValueError, "claim.odd and member.entity as 'entity \\(member.csv\\)'"):
+            b.to_tds(ir)
+        # codex's case: the literal sits in Member itself; and a case variant, since Desktop's renaming rule ignores case
+        for attr in ("entity (member.csv)", "ENTITY (member.csv)"):
+            e = C97Round7._exp([("claim", "x", "other"), ("member", "a", attr)])
+            with self.assertRaisesRegex(ValueError, "member.entity and member.a|member.a and member.entity"):
+                b.to_tds(b.ir_from_semantic(e, audience="internal"))
+        ok = self._ir([("odd", "entity (claim.csv)", "odd")])             # control: no field gets that name
+        back = b.import_tableau(b.to_tds(ok))
+        fc = b.column(b.table(back, "claim"), back["relationships"][0]["from_column"])
+        self.assertEqual(fc.get("source_column") or fc["name"], "member_id")
+
+    def test_tableau_import_holds_a_relationship_two_fields_answer_to(self):
+        tds = b.to_tds(self._ir([("odd", "odd", "odd")]))
+        self.assertEqual(tds.count("<local-name>[odd]</local-name>"), 1)
+        back = b.import_tableau(tds.replace("<local-name>[odd]</local-name>", "<local-name>[member_id]</local-name>"))
+        self.assertEqual(back["relationships"], [])
+        self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

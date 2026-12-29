@@ -943,6 +943,23 @@ def _check_pbi_names(ir):
     if bad:
         raise ValueError("Power BI export refused: a control character (newline, tab ...) in a name or value can't be "
                          "written to TMDL or a DAX line: " + "; ".join(bad))
+    dup = _pbi_duplicate_columns(ir)
+    if dup:
+        raise ValueError("Power BI export refused: Power BI names a column by its caption, case-insensitively, so two "
+                         "columns would share a name and a relationship or reference to it could land on the other: " + "; ".join(dup))
+
+
+def _pbi_duplicate_columns(ir):
+    """PR125-R7 (Codex): columns of one table whose Power BI names (captions) are casefold-equal. Refused at
+    export with the table named, never silently renamed."""
+    out = []
+    for t in ir["tables"]:
+        seen = {}
+        for c in visible_columns(ir, t):
+            if exportable(c, "dax"):
+                seen.setdefault(caption(c).casefold(), []).append(c["name"])
+        out += ["table %r: %s" % (t["name"], " and ".join(ns)) for ns in seen.values() if len(ns) > 1]
+    return out
 
 
 def tmdl_files(ir):
@@ -1787,7 +1804,7 @@ def tableau_names(ir):
     in collection order, the first column with a given name keeps it, and a later one becomes 'name (relation)',
     where relation is the relation's name (the file name for a CSV). Habitat 442 layer 3: writing '(Table caption)'
     instead made Desktop look for a field that didn't exist."""
-    seen, out = set(), {}
+    seen, out, given = set(), {}, {}
     for t in tableau_order(ir):
         vis = {c["name"] for c in visible_columns(ir, t)}
         for c in t["columns"]:
@@ -1798,6 +1815,14 @@ def tableau_names(ir):
             out[(t["name"], c["name"])] = (c.get("source_column") or c["name"]) if key not in seen \
                 else "%s (%s)" % (c.get("source_column") or c["name"], _rel_name(t))
             seen.add(key)
+            given.setdefault(out[(t["name"], c["name"])].casefold(), []).append((t["name"], c["name"]))
+    # PR125-R7 (Codex): a column whose own name is 'entity (member.csv)' and Member's entity, renamed by the
+    # rule above, would share one field name, and the relationship would land on whichever Desktop read last. We don't
+    # know Desktop's rule for that, so the export is refused with both columns named, never written ambiguous.
+    dup = ["%s as %r" % (" and ".join("%s.%s" % k for k in v), out[v[0]]) for v in given.values() if len(v) > 1]
+    if dup:
+        raise ValueError("Tableau export refused: two columns would get the same Tableau field name, so a relationship or "
+                         "reference to one could land on the other: " + "; ".join(dup))
     return out
 
 
@@ -2470,10 +2495,20 @@ def _import_tom_like(ir, m):
                 ir["inventory"]["opaque"].append({"item": "measure %s.[%s]" % (t["name"], ms["name"]), "why": why,
                                                   "kept": ms["expression"]["dax"]})
     caps = {(t["name"], caption(c)): c["name"] for t in ir["tables"] for c in t["columns"]}
+    # PR125-R7 (Codex): Power BI names are case-insensitive, so an endpoint two columns answer to is held as
+    # unresolved, never resolved to whichever column came last.
+    twins = {}
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            twins[(t["name"], caption(c).casefold())] = twins.get((t["name"], caption(c).casefold()), 0) + 1
     for rj in m.get("relationships", []):
         if rj.get("fromTable") == "DERPY Holds":
             continue
         ft, fc, tt, tc = rj["fromTable"], rj["fromColumn"], rj["toTable"], rj["toColumn"]
+        if twins.get((ft, fc.casefold()), 0) > 1 or twins.get((tt, tc.casefold()), 0) > 1:
+            ir["inventory"]["unresolved"].append({"item": "relationship %s.%s -> %s.%s" % (ft, fc, tt, tc),
+                                                  "why": "more than one column has that name; the relationship is not guessed"})
+            continue
         if (ft, fc) not in caps or (tt, tc) not in caps:
             ir["inventory"]["unresolved"].append({"item": "relationship %s.%s -> %s.%s" % (ft, fc, tt, tc), "why": "column not found"})
             continue
@@ -2843,7 +2878,7 @@ def import_tableau(path_or_text, path=None):
              "source": _tab_source(r)}
         tables[oid] = t
         ir["tables"].append(t)
-    names = {}
+    names, twin_locals = {}, set()   # PR125-R7: a field name two metadata records carry is never a relationship's end
     local_types = {}
     mr = conn.findall("metadata-records/metadata-record") if conn is not None else []
     for rec in mr:
@@ -2865,6 +2900,8 @@ def import_tableau(path_or_text, path=None):
         c = {"name": g("remote-name") or local, "source_column": g("remote-name"),
              "datatype": _FROM_TAB.get(local_types[local], "string")}
         t["columns"].append(c)
+        if local in names:
+            twin_locals.add(local)
         names[local] = (t["name"], c["name"])
         ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
     if not ir["tables"]:
@@ -2979,6 +3016,10 @@ def import_tableau(path_or_text, path=None):
             fp, sp = r.find("first-end-point"), r.find("second-end-point")
             if ex is None or ex.get("op") != "=" or len(ends) != 2:
                 ir["inventory"]["opaque"].append({"item": "relationship", "why": "not a single equality; kept out"})
+                continue
+            if twin_locals & {_unbr(e) for e in ends}:
+                ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends),
+                                                      "why": "more than one field has that name; the relationship is not guessed"})
                 continue
             a, b = names.get(_unbr(ends[0])), names.get(_unbr(ends[1]))
             if not a or not b:
@@ -3614,12 +3655,23 @@ def ir_from_semantic(export, audience="internal"):
         # casefold-uniquely. Dimensions claim their attribute first, so a measure over the same attribute sums the
         # dimension's column whichever sorts first; a field that can't have a column of its own is listed, never dropped.
         taken, col_of, cname, skipped = {"entity"}, {"entity": "entity"}, {}, {}
+        # PR125-R7 (Codex): Power BI names a column by its caption, so captions are casefold-unique too, and a
+        # hidden column (whose caption is its name) takes a name no caption holds: two 'Ref' labels, or a label
+        # 'member_id_2' beside a join column member_id_2, wrote two same-named columns and reimport joined the wrong one.
+        caps, cap_of = {("%s key" % kind).casefold()}, {}
 
-        def free(name):
+        def free(name, also=()):
             n, i = name, 2
-            while n.casefold() in taken:
+            while n.casefold() in taken or n.casefold() in also:
                 n, i = "%s_%d" % (name, i), i + 1
             taken.add(n.casefold())
+            return n
+
+        def free_cap(label):
+            n, i = label, 2
+            while n.casefold() in caps:
+                n, i = "%s_%d" % (label, i), i + 1
+            caps.add(n.casefold())
             return n
         for f in fs:
             src = f["source_attr"]
@@ -3631,6 +3683,7 @@ def ir_from_semantic(export, audience="internal"):
                 skipped[f["field"]] = "it reads %s, which column %s already carries" % (src, col_of[src])
             else:
                 col_of[src] = cname[f["field"]] = free(f["field"])
+                cap_of[f["field"]] = free_cap(f["label"] or f["field"])
         for f in fs:
             src = f["source_attr"]
             if f["field"] in skipped:
@@ -3649,7 +3702,8 @@ def ir_from_semantic(export, audience="internal"):
                                                           "it reads a stored attribute named %s, which the %s key column already carries" % (src, kind)})
                     continue
                 if src not in col_of:
-                    col_of[src] = free(src)
+                    col_of[src] = free(src, caps)
+                    caps.add(col_of[src].casefold())
                     c = {"name": col_of[src], "datatype": "decimal" if f["aggregation"] == "sum" else "string", "hidden": True,
                          "summarize": "sum" if f["aggregation"] == "sum" else "none"}
                     if col_of[src] != src:
@@ -3662,7 +3716,7 @@ def ir_from_semantic(export, audience="internal"):
             else:
                 if cname[f["field"]] != f["field"]:
                     derpy["field"] = f["field"]     # the field's own name, where a key or another field held it
-                t["columns"].append({"name": cname[f["field"]], "source_column": src, "caption": f["label"] or f["field"],
+                t["columns"].append({"name": cname[f["field"]], "source_column": src, "caption": cap_of[f["field"]],
                                      "datatype": {"date": "date", "decimal": "decimal", "integer": "int64"}.get(f.get("datatype"), "string"),
                                      "description": f.get("meaning"), "folder": paths.get(f["field"]),
                                      "value_labels": vals.get(f["field"]), "derpy": derpy})
@@ -3684,10 +3738,11 @@ def ir_from_semantic(export, audience="internal"):
             continue
         ft = table(ir, r["from_kind"])
         # PR125-R5-AG-01: join on the column that reads the join attribute (a column's own name only counts when it has
-        # no source_column). A new join column gets a casefold-unique name, so it never doubles a field's column.
+        # no source_column). A new join column gets a name casefold-unique among the names and captions (its caption is its
+        # name, and Power BI names a column by caption: PR125-R7), so it never doubles a field's column.
         fc = next((c for c in ft["columns"] if (c.get("source_column") or c["name"]) == r["join_from"]), None)
         if fc is None:
-            have, n, i = {c["name"].casefold() for c in ft["columns"]}, r["join_from"], 2
+            have, n, i = {x.casefold() for c in ft["columns"] for x in (c["name"], caption(c))}, r["join_from"], 2
             while n.casefold() in have:
                 n, i = "%s_%d" % (r["join_from"], i), i + 1
             fc = {"name": n, "datatype": "string", "hidden": True}

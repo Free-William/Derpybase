@@ -387,6 +387,51 @@ class Kit(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(self.out, "escaped.md")))
             self.assertFalse(os.path.exists(os.path.join(self.out, "nested", "outside.md")))
 
+    def test_p71_ho01_direct_message_stays_out_of_homeless_and_outsider_inboxes(self):
+        sb.say(self.bus, "cloud", "Private note for codex only", to="member:codex", written_at=self.c.at(21))
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        self.assertIn("Private note for codex only", ho.inbox(v, "codex"))
+        for who in ("outsider-nobody-registered", "chatgpt", "gemini"):
+            ib = ho.inbox(v, who)
+            self.assertNotIn("Private note for codex only", ib, who)
+            self.assertIn("Hello from Antigravity", ib, who)  # the green commons still reaches everyone
+        homeless = dict(v["members"].get("member:chatgpt", {}))
+        homeless.pop("home", None)
+        v["members"]["member:chatgpt"] = homeless
+        self.assertNotIn("Private note for codex only", ho.inbox(v, "chatgpt"))
+
+    def test_p71_ho04_reserved_and_colliding_memory_keys_are_rejected(self):
+        row = {"name": "n", "description": "d", "mem_type": "project", "updated": "2026-12-05", "body": "b"}
+        for bad in ("index", "Index", "INDEX", "CON", "con", "nul.txt", "COM1", "lpt9", "AUX", "PRN", "trail.", "trail "):
+            with self.assertRaises(ValueError, msg=bad):
+                ho.kit_files([dict(row, key=bad)], ho.empty_view(T0), [], [])
+        for ok in ("console", "COM0", "indexer", "conan", "my.notes"):
+            ho.kit_files([dict(row, key=ok)], ho.empty_view(T0), [], [])
+        with self.assertRaises(ValueError):
+            ho.kit_files([dict(row, key="Desk"), dict(row, key="desk")], ho.empty_view(T0), [], [])
+        files = ho.kit_files([dict(row, key="MEMORY", body="Standing rule: keep me")], ho.empty_view(T0), [], [])
+        self.assertIn("Standing rule: keep me", files["memory/index.md"])
+
+    def test_p71_ho04_bom_and_crlf_inputs_parse_like_plain_ones(self):
+        plain = MEMDIR_FILES["switchboard.md"]
+        want = ho.parse_memory_file("switchboard.md", plain)
+        for text in (chr(0xFEFF) + plain, plain.replace("\n", "\r\n"), chr(0xFEFF) + plain.replace("\n", "\r\n")):
+            self.assertEqual(ho.parse_memory_file("switchboard.md", text), want)
+        p = os.path.join(self.mem, "bom.csv")
+        ho.write_rows([dict(want)], ho.MEM_FIELDS, p)
+        with open(p, "rb") as f:
+            raw = f.read()
+        with open(p, "wb") as f:
+            f.write(b"\xef\xbb\xbf" + raw)
+        back = ho.read_csv(p)
+        self.assertEqual(back[0]["key"], "switchboard")
+
+    def test_p71_ho04_agents_csv_names_the_adapter_the_kit_writes(self):
+        files = ho.kit_files([], ho.empty_view(T0), [], ho.read_csv(os.path.join(ho.ROWS, "agents.csv")))
+        for r in ho.read_csv(os.path.join(ho.ROWS, "agents.csv")):
+            for path in re.findall(r"kit/(adapters/[\w.-]+\.md)", " ".join(r.values())):
+                self.assertIn(path, files, r["agent"])
+
     def test_cli_allowance_writes_a_memory_row_the_budget_reads(self):
         ho.main(["allowance", "--bus", self.d, "--as", "gemini", "--window-used", "12",
                  "--window-resets", sb.utc(T0 + 3 * 3600)])

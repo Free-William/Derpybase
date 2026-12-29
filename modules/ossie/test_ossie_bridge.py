@@ -273,6 +273,104 @@ class C97Round4(unittest.TestCase):
         self.assertEqual(subj, ["field:dim_sk"])
 
 
+class C97Round6(unittest.TestCase):
+    """PR 125 round 6: Antigravity's PR125-R3-AG-02, R4-AG-01 and R3-AG-03 (r4 recheck on b6b8d5149e6e), and
+    Codex's C97 tall metrics (master 228d5b7731), each written from its replay before the fix."""
+    t0 = "2026-01-01T00:00:00Z"
+    store = C97Round2.store
+
+    def _join_store(self, field_name, card, edge_policy=None, snowflake=True):
+        c = self.store([("day", "date", {}), ("amt", "decimal", {"unit": "USD", "grain": "claim", "period_anchor": "day"}),
+                        ("order", "text", {}), ("member_ref", "text", {}), ("plan", "text", {})],
+                       [("day", "dimension", "claim", "day", {}),
+                        ("amt", "measure", "claim", "amt", {"aggregation": "sum", "additivity": "additive"}),
+                        (field_name, "dimension", "claim", "order", {"transform": "left3"} if not snowflake else {}),
+                        ("plan", "dimension", "member", "plan", {})])
+        sl.admit_rows(c, "j", [("edge:c-m", "from", "kind:claim"), ("edge:c-m", "kind", sl.P + "joins"),
+                               ("edge:c-m", "to", "kind:member"), ("edge:c-m", "rule", "c to m"),
+                               ("edge:c-m", sl.P + "join_from", "order"), ("edge:c-m", sl.P + "cardinality", card)],
+                      self.t0, **({"policy": edge_policy} if edge_policy else {}))
+        sl.admit_rows(c, "d1", [("member:1", "plan", "Gold"), ("claim:1", "day", "2026-01-01"), ("claim:1", "amt", "100"),
+                                ("claim:1", "order", "member:1")], self.t0)
+        if snowflake:
+            sl.admit_rows(c, "surf-tall", [("surface:tall", a, v) for a, v in (
+                ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"),
+                ("built_at", "live"), ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"),
+                ("audience", "restricted"), ("assumes", ""), ("witness", "passed"))], self.t0, origin="observed",
+                source="surface-generator")
+            sl.build_snowflake(c, "claim", ["member"], self.t0, audience="public")
+            sl.witness(c, "surface:snowflake", [{"measures": ["amt"], "dimensions": [], "audience": "public"},
+                                                {"measures": ["amt"], "dimensions": ["plan"], "audience": "public"}], self.t0)
+        return c
+
+    def test_ag02_a_snowflake_join_on_a_reserved_word_parses(self):
+        # export (one_to_one) and witness (many_to_one) failed: near "order": syntax error; a field named 'order' over the
+        # join column itself went out as order_2
+        for field_name in ("member_ref", "order"):
+            for card in ("one_to_one", "many_to_one"):
+                c = self._join_store(field_name, card)
+                doc, rec = ob.export(c, self.t0, audience="public")
+                claim = next(d for d in doc["datasets"] if d["name"] == "claim")
+                cols = {f["name"]: f["expression"]["sql"] for f in claim["fields"]}
+                self.assertEqual(cols.get("order"), '"order"', (field_name, card, cols))
+                self.assertEqual(ob._semname(next(f for f in claim["fields"] if f["name"] == "order")), "order")
+                status = [i["status"] for i in rec["items"] if i["item"] == field_name]
+                self.assertEqual(status, ["native"], (field_name, card))
+                w = ob.witness(c, doc, [{"measures": ["amt"], "dimensions": ["plan"], "audience": "public"}],
+                               audience="public", known_at=self.t0)
+                self.assertEqual([x["result"] for x in w], ["match"], (field_name, card, w))
+
+    def test_r4_ag01_an_unapproved_edge_reserves_no_name(self):
+        # a proposed join edge sends no relationship, yet renamed the field over its column to ref_key_2 (fallback)
+        c = self._join_store("order", "many_to_one", edge_policy={"name": "hold", "auto_approve": ()}, snowflake=False)
+        doc, rec = ob.export(c, self.t0, audience="public")
+        self.assertEqual(doc["relationships"], [])
+        claim = next(d for d in doc["datasets"] if d["name"] == "claim")
+        self.assertEqual([f["name"] for f in claim["fields"] if ob._semname(f) == "order"], ["order"])
+        self.assertEqual([i["status"] for i in rec["items"] if i["item"] == "order"], ["native"])
+
+    def test_r3_ag03_true_and_false_are_columns(self):
+        # a bare true or false is SQLite's literal 1 or 0 when no column of that name is in scope
+        self.assertEqual((ob._ident("true"), ob._ident("FALSE")), ('"true"', '"FALSE"'))
+
+    def test_tall_counts_answer_for_themselves_in_any_order(self):
+        # three sums over paid_delta named fact_count, entity_count and paid_control: on tall, fact_count answered 3095 and
+        # entity_count 377 or the sum, by metric order; fact_count_2 is a measure's own name too (a preoccupied suffix)
+        c, d = ob.demo_store()
+        at = d.LATER_AT
+        c.create_function("CONCAT", -1, lambda *a: "".join(str(x) for x in a if x is not None))
+        names = ["fact_count", "entity_count", "paid_control", "fact_count_2"]
+        sl.admit_rows(c, "tall-check", [("field:" + n, kk, v) for n in names for kk, v in dict(
+            entity_kind="hwclm", label=n, role="measure", aggregation="sum", additivity="additive", sensitivity="internal",
+            source_attr="paid_delta", transform="none").items()], at)
+        sl.build_star(c, "hwclm", "member", "service_from", "member_key", at, audience="restricted")
+        sl.witness(c, "surface:star", d.WITNESS_REQUESTS, at)
+        doc, rec = ob.export(c, at)
+        tall = next(s for s in doc["datasets"] if s["name"] == "tall")
+        n_facts, n_ents = c.execute("SELECT COUNT(*), COUNT(DISTINCT entity) FROM (%s)" % tall["source"]).fetchone()
+        paid = c.execute(ob.ossie_query(doc, "paid_control", dataset="hwclm")).fetchone()[0]
+        self.assertNotIn(paid, (n_facts, n_ents))
+        for d_ in doc["datasets"]:
+            seen = [x["name"].casefold() for x in d_["fields"] + d_["metrics"]]
+            self.assertEqual(len(seen), len(set(seen)), d_["name"])
+        for flip in (False, True):
+            if flip:
+                tall["metrics"].reverse()
+            got = {n: c.execute(ob.ossie_query(doc, n, dataset="tall")).fetchone()[0] for n in ("fact_count", "entity_count")}
+            self.assertEqual(got, {"fact_count": n_facts, "entity_count": n_ents}, flip)
+            copies = {ob._ours(m)["copy_of"]: m for m in tall["metrics"] if (ob._ours(m) or {}).get("copy_of") in names}
+            self.assertEqual(sorted(copies), sorted(names))
+            for n, m in copies.items():
+                self.assertEqual(c.execute("SELECT %s FROM %s AS d0" % (m["expression"]["sql"].replace("source.", "d0."),
+                                                                    ob._ds_sql(tall))).fetchone()[0], paid, n)
+                self.assertEqual(c.execute(ob.ossie_query(doc, n, dataset="hwclm")).fetchone()[0], paid, n)
+        mapped = {i["item"]: i["detail"] for i in rec["items"] if i["item"].startswith("tall.")}
+        for n, m in copies.items():
+            if m["name"] != n:
+                self.assertIn("copy of %s on tall is sent as %s" % (n, m["name"]), mapped.get("tall." + m["name"], ""), n)
+        self.assertEqual(sorted(k_[5:] for k_ in mapped), sorted(m["name"] for n, m in copies.items() if m["name"] != n))
+
+
 class Export(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

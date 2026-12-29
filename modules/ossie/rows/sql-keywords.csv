@@ -51,6 +51,7 @@ EXCLUSIVE,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of
 EXISTS,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 EXPLAIN,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 FAIL,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
+FALSE,SQLite reads a bare FALSE as the literal 0 when no column of that name is in scope (PR125-R3-AG-03): quoted so it always names the column
 FILTER,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 FIRST,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 FOLLOWING,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
@@ -132,6 +133,7 @@ TIES,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this
 TO,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 TRANSACTION,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 TRIGGER,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
+TRUE,SQLite reads a bare TRUE as the literal 1 when no column of that name is in scope (PR125-R3-AG-03): quoted so it always names the column
 UNBOUNDED,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 UNION,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse
 UNIQUE,SQLite reserved word (sqlite.org/lang_keywords.html): a bare column of this name fails to parse

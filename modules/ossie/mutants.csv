@@ -48,3 +48,6 @@ ossie_bridge.py,"            fcol, fsql = ""dim_sk"", ""dim_sk""   # the relatio
 ossie_bridge.py,"        same = [x for x in ds[""fields""] + ds[""metrics""] if x[""name""].casefold() == f.casefold()]","        same = [x for x in ds[""fields""] + ds[""metrics""] if x[""name""] == f]",C97 star helpers: DIM_SK beside dim_sk
 ossie_bridge.py,"        name = _semname(obj)\n        subject","        name = obj[""name""]\n        subject",C97 star helpers: propose an edit against the sent name
 ossie_bridge.py,"if _semname(x) == f and not (_ours(x) or {}).get(""helper"")), None)","if x[""name""] == f and not (_ours(x) or {}).get(""helper"")), None)",C97 star helpers: the witness reads a renamed field by its sent name
+ossie_bridge.py,"            return colname(fk, a[""join_from""]), colsql(fk, a[""join_from""])","            return colname(fk, a[""join_from""]), colname(fk, a[""join_from""])",PR125-R3-AG-02: a snowflake join column named order goes out bare
+ossie_bridge.py,"                or any(r[5] != ""approved"" for r in rows if r[0] == e):",                or False:,PR125-R4-AG-01: a proposed join edge reserves its column's name
+ossie_bridge.py,"    m = next((x for x in named if not (_ours(x) or {}).get(""copy_of"")), None) or next(iter(named))",    m = next(iter(named)),C97 tall metrics: a copy named fact_count answers for tall's own count

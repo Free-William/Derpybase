@@ -1,0 +1,11 @@
+command
+agents --wake
+agents --wake off
+agents --wake on
+connected
+doctor
+inbox
+majordomo status
+voices
+voices off
+voices on

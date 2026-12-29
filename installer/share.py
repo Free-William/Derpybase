@@ -4,8 +4,11 @@
 
 Everything it may do is rows in share-rows.csv: its port, the firewall rule's name and profile, the paths a front PC
 never reaches, and the plain "what this opens" note. Standard library only."""
+import base64
 import csv
 import ipaddress
+import posixpath
+import urllib.parse
 import secrets
 import socket
 import subprocess
@@ -30,7 +33,13 @@ def denied():
 
 
 def is_denied(path):
-    return any(path == d or path.startswith(d + "/") for d in denied())
+    path = "/" + posixpath.normpath(urllib.parse.unquote(path).replace("\\", "/")).lstrip("/").casefold()
+    def matches(row):
+        key = row["key"]
+        return path == key or path.startswith(key + "/")
+    policy = rows()
+    return (any(matches(r) for r in policy if r["kind"] == "deny")
+            or not any(matches(r) for r in policy if r["kind"] == "allow"))
 
 
 def opens():
@@ -44,6 +53,8 @@ def home_net(addr, nets=None):
     """True for an address on a home or office network: 10.x, 172.16-31.x, 192.168.x or IPv6 ULA. Never loopback,
     never a public address, never link-local (169.254.x, which Windows hands out when the network is broken)."""
     try:
+        if not isinstance(addr, str) or "%" in addr:
+            return False
         ip = ipaddress.ip_address(addr)
     except ValueError:
         return False
@@ -52,7 +63,7 @@ def home_net(addr, nets=None):
 
 def lan_address(toward="192.168.0.1"):
     """This computer's address on the network that reaches `toward`. A UDP connect sends nothing."""
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s = socket.socket(socket.AF_INET6 if ":" in toward else socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect((toward, 9))
         return s.getsockname()[0]
@@ -68,25 +79,45 @@ def plan(front_ip, bind=None, port=None):
         raise SystemExit("%s isn't an address on a home network (10.x, 172.16-31.x or 192.168.x): the LAN view "
                          "only ever opens to one computer on your own network." % front_ip)
     bind = bind or lan_address(front_ip)
-    if not home_net(bind):
+    if not home_net(bind) or (":" in bind) != (":" in front_ip):
         raise SystemExit("This computer's address toward %s is %r, which isn't a home-network address, so the LAN "
                          "view stays off." % (front_ip, bind))
-    return {"for": front_ip, "bind": bind, "port": int(port or setting("port")), "token": secrets.token_urlsafe(24)}
+    return {"for": str(ipaddress.ip_address(front_ip)), "bind": str(ipaddress.ip_address(bind)), "port": int(port or setting("port")), "token": secrets.token_urlsafe(24)}
+
+
+def authority(bind, port):
+    return ("[%s]:%d" if ":" in bind else "%s:%d") % (bind, port)
+
+
+def endpoint(share):
+    return "http://%s/" % authority(share["bind"], share["port"])
 
 
 def url(share):
-    return "http://%s:%d/?t=%s" % (share["bind"], share["port"], share["token"])
+    return endpoint(share) + "?t=" + share["token"]
 
 
 def offer_body(share, box):
-    """What goes on the link for the front PC: where to look, for whom. 'off' retires it."""
-    return "off" if not share else "url=%s for=%s box=%s" % (url(share), share["for"], box)
+    """The shared link carries the endpoint only. Pair at the two computers."""
+    return "off" if not share else "url=%s for=%s box=%s" % (endpoint(share), share["for"], box)
+
+
+def valid_offer(offer, box):
+    try:
+        u = urllib.parse.urlsplit(offer["url"])
+        port = int(setting("port"))
+        return (offer["box"] == box and home_net(offer["for"]) and home_net(u.hostname)
+                and (":" in offer["for"]) == (":" in u.hostname)
+                and u.port == port and offer["url"] == endpoint({"bind": u.hostname, "port": port}))
+    except (ValueError, KeyError, TypeError):
+        return False
 
 
 def parse_offer(body):
     if not body or body.strip() == "off":
         return None
-    return dict(p.split("=", 1) for p in body.split() if "=" in p)
+    offer = dict(p.split("=", 1) for p in body.split() if "=" in p)
+    return offer if valid_offer(offer, offer.get("box")) else None
 
 
 def firewall_commands(share, on=True):
@@ -95,6 +126,10 @@ def firewall_commands(share, on=True):
     name = setting("firewall_rule")
     if not on:
         return [["netsh", "advfirewall", "firewall", "delete", "rule", "name=%s" % name]]
+    if (not home_net(share["bind"]) or not home_net(share["for"])
+            or (":" in share["for"]) != (":" in share["bind"])
+            or type(share["port"]) is not int or not 1 <= share["port"] <= 65535):
+        raise ValueError("invalid LAN rule")
     return [["netsh", "advfirewall", "firewall", "add", "rule", "name=%s" % name, "dir=in", "action=allow",
              "protocol=TCP", "localip=%s" % share["bind"], "localport=%d" % share["port"],
              "remoteip=%s" % share["for"], "profile=%s" % setting("firewall_profile")]]
@@ -113,5 +148,25 @@ def apply_firewall(share, on=True, run=subprocess.run):
     return done, cmds
 
 
+def ps_literal(value):
+    # Windows PowerShell treats typographic apostrophes as string delimiters too.
+    if any(ch in value for ch in "‘’‚‛"):
+        data = base64.b64encode(value.encode("utf-8")).decode("ascii")
+        return "([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('%s')))" % data
+    return "'" + value.replace("'", "''") + "'"
+
+
 def quote(cmd):
-    return " ".join('"%s"' % a if " " in a else a for a in cmd)
+    return cmd[0] + " " + " ".join(ps_literal(a) for a in cmd[1:])
+
+
+def public_result(value, roots):
+    """Remove local machine paths from structured Home replies, including job logs."""
+    if isinstance(value, dict):
+        return {k: public_result(v, roots) for k, v in value.items()}
+    if isinstance(value, list):
+        return [public_result(v, roots) for v in value]
+    if isinstance(value, str):
+        for root in roots:
+            value = value.replace(root, "[local folder]")
+    return value

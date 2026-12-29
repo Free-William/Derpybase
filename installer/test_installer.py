@@ -22,6 +22,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch as mock_patch
 import zipfile
 from pathlib import Path
 
@@ -357,7 +358,7 @@ class Link(unittest.TestCase):
                            schedule_it=False, say=lambda m: None, role="front")
         self.c.address_announce(f, self.d / "b", "192.168.1.9")
         self.assertEqual(self.c.box_address(a, "yngvie"), "192.168.1.9")
-        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=x for=192.168.1.9 box=beast")
+        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/ for=192.168.1.9 box=beast")
         self.assertEqual(self.c.share_offer(f, "beast")["for"], "192.168.1.9")
         self.c.share_announce(a, self.d / "a", "off")
         self.assertIsNone(self.c.share_offer(f, "beast"))
@@ -2530,6 +2531,7 @@ class StaysCurrent(unittest.TestCase):
         self.assertEqual(derpy.maybe_update(self.plan(ref="local copy"), now=10 ** 9, fetch=never), "off")
         self.assertEqual(derpy.maybe_update(self.plan(auto_update=False), now=10 ** 9, fetch=never), "off")
 
+    @mock_patch.object(derpy, "under_an_agent", lambda: False)
     def test_a_bare_wake_on_undoes_the_last_pause_and_never_wakes_a_missing_helper(self):
         import connect
         from unittest import mock
@@ -2548,6 +2550,7 @@ class StaysCurrent(unittest.TestCase):
             derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
             self.assertIn("antigravity", derpy.load_config()["wake_apps"])
 
+    @mock_patch.object(derpy, "under_an_agent", lambda: False)
     def test_a_no_at_install_means_nothing_wakes_and_no_timer(self):
         cfg = derpy.load_config()
         cfg.update(wake_apps=["codex"], wake_off=[], auto_update=False, wake_by_timer=False)
@@ -2605,12 +2608,12 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("--rm", head)
         self.assertIn("--cap-drop=ALL", head)
         self.assertEqual(head[head.index("--network") + 1], "none")
-        self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "python"], work=TMP))
         self.assertNotIn("OLLAMA_HOST=http://host.docker.internal:11434", head)   # no network, no door to the host
 
     def test_a_networked_sandbox_can_reach_this_computers_ollama(self):
-        cmd = derpy.sandbox_cmd(["--net", "alpine", "true"], work=TMP)
-        head = cmd[:cmd.index("alpine")]
+        cmd = derpy.sandbox_cmd(["--net", "python", "true"], work=TMP)
+        head = cmd[:cmd.index("python:3.12-slim")]
         self.assertIn("--add-host=host.docker.internal:host-gateway", head)
         self.assertEqual(head[head.index("OLLAMA_HOST=http://host.docker.internal:11434") - 1], "-e")
         for bad in (["--privileged", "alpine"], ["-v"], []):

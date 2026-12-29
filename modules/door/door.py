@@ -32,7 +32,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from fnmatch import fnmatch
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 ROWS = HERE / "rows"
@@ -97,7 +97,9 @@ def check_plan(plan):
         for p in (op["src"], op["dst"]):
             if p and (p.startswith(("/", "\\")) or ".." in Path(p.replace("\\", "/")).parts or ":" in p):
                 problems.append(f"step {op['n']}: {p!r} leaves the folder")
-        key = op["dst"].replace("\\", "/").casefold()
+            if p and never_path(p):
+                problems.append(f"step {op['n']}: {p!r} is in a folder the door never touches")
+        key = path_key(op["dst"])
         if key in seen:
             problems.append(f"step {op['n']}: two steps write {op['dst']!r}")
         seen.add(key)
@@ -125,12 +127,22 @@ def _junction(p):
 NEVER_PATHS = None
 
 
+def _win_name(part):
+    """A name the way Windows reads it: trailing dots and spaces dropped, case folded ('Recycle Bin. ' is it)."""
+    return part.rstrip(" .").casefold()
+
+
+def path_key(rel):
+    """One spelling per place in a folder: slashes, './', '//', case and Windows' trailing dots folded."""
+    return "/".join(_win_name(p) for p in PurePosixPath(rel.replace("\\", "/")).parts)
+
+
 def never_path(rel):
-    """True if any part of rel is a folder the door never touches (rows/never_paths.csv), in any case."""
+    """True if any part of rel is a folder the door never touches (rows/never_paths.csv), as Windows reads it."""
     global NEVER_PATHS
     if NEVER_PATHS is None:
-        NEVER_PATHS = {r["name"].casefold() for r in rows("never_paths")}
-    return any(part.casefold() in NEVER_PATHS for part in Path(rel.replace("\\", "/")).parts)
+        NEVER_PATHS = {_win_name(r["name"]) for r in rows("never_paths")}
+    return any(_win_name(part) in NEVER_PATHS for part in PurePosixPath(rel.replace("\\", "/")).parts)
 
 
 def well_formed(g, plan):
@@ -152,6 +164,8 @@ def well_formed(g, plan):
         if not isinstance(op, dict) or not all(isinstance(op.get(k), str) for k in ("verb", "src", "dst")):
             return False
         if not isinstance(op.get("n"), int) or isinstance(op["n"], bool) or op["n"] < 1:
+            return False
+        if "\x00" in op["src"] or "\x00" in op["dst"]:  # no file system has such a name: a bad plan, not a step
             return False
         ns.append(op["n"])
     return len(set(ns)) == len(ns)
@@ -316,6 +330,8 @@ class Door:
         known = keyed("pilots", "pilot")
         if pilot not in known:
             raise SystemExit(f"unknown pilot {pilot!r}; pilots are rows in rows/pilots.csv")
+        if known[pilot]["door_enforces"].startswith("yes"):
+            raise SystemExit(f"{pilot!r} steps go through the door itself; only a pilot reports by witness")
         if state not in keyed("states", "state"):
             raise SystemExit(f"unknown state {state!r}")
         self.event(pass_id, 0, state, verb, note_item, "", agent, source=pilot)
@@ -362,7 +378,7 @@ class Door:
 
     def _inside(self, root, rel):
         """The real path for rel inside root, or None if it leaves root or passes through a link."""
-        if not rel or rel.startswith(("/", "\\")) or ":" in rel or ".." in Path(rel).parts:
+        if not rel or "\x00" in rel or rel.startswith(("/", "\\")) or ":" in rel or ".." in Path(rel).parts:
             return None
         p, cur = Path(root) / rel, Path(root)
         for part in Path(rel).parts:
@@ -376,6 +392,20 @@ class Door:
         except ValueError:
             return None
         return p
+
+    @staticmethod
+    def _real_rel(root, p):
+        """p relative to root under the names the file system really uses. Windows resolves 'Recycle Bin.' and
+        the 8.3 short name 'RECYCL~1' to 'Recycle Bin', so never_path on the raw text alone misses them."""
+        return p.resolve().relative_to(Path(root).resolve()).as_posix()
+
+    def _never_real(self, root, p):
+        if p is None:
+            return False
+        try:
+            return never_path(self._real_rel(root, p))
+        except (OSError, ValueError):
+            return True                                 # can't say where it really is: don't go there
 
     @staticmethod
     def _as_granted(op):
@@ -436,12 +466,12 @@ class Door:
                 code = "NEVER"
             elif not code and self._as_granted(op) not in g["verbs"]:
                 code = "VERB-NOT-GRANTED"
-            elif not code and (never_path(op["src"]) or never_path(op["dst"])):
-                code = "NEVER"
             src = self._inside(root, op["src"]) if op["src"] else None
             dst = self._inside(root, op["dst"])
             if not code and (dst is None or (op["src"] and src is None)):
                 code = "OUTSIDE-TARGET"
+            if not code and (self._never_real(root, src) or self._never_real(root, dst)):
+                code = "NEVER"                          # an alias of a never folder: 'Recycle Bin.', RECYCL~1
             if not code and op["verb"] != "mkdir" and (src is None or not src.is_file()):
                 code = "MISSING"
             if not code and not dst.parent.is_dir():
@@ -503,10 +533,10 @@ class Door:
             why = self._undo_ok(root, r) if root else "MISSING"
             if r["verb"] == "mkdir" and why == "CONFLICT" and root:
                 d = Path(root) / r["dst"]
-                if d.is_dir() and {p.relative_to(root).as_posix() for p in d.iterdir()} <= leaving:
+                if d.is_dir() and {path_key(p.relative_to(root).as_posix()) for p in d.iterdir()} <= leaving:
                     why = ""
             if not why and r["verb"] != "mkdir":
-                leaving.add(r["dst"])
+                leaving.add(path_key(r["dst"]))         # a Windows plan may write Paperwork\notes.txt
             if why:
                 unsafe.append([n, why])
             else:
@@ -535,8 +565,11 @@ class Door:
             return "MISSING"
         if back.exists():
             return "CONFLICT"
-        if r["sha256"] and hashlib.sha256(here.read_bytes()).hexdigest() != r["sha256"]:
-            return "CHANGED"
+        try:
+            if r["sha256"] and hashlib.sha256(here.read_bytes()).hexdigest() != r["sha256"]:
+                return "CHANGED"
+        except OSError:                                 # open in Excel or Word with no sharing (Windows)
+            return "BUSY"
         return ""
 
     def remember(self, g):

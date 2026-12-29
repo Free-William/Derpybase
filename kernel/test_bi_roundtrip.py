@@ -1983,5 +1983,43 @@ class C97Round5(unittest.TestCase):
         b.to_bim(ir)
 
 
+class C97Round7(unittest.TestCase):
+    """PR125-R5-AG-01 (Antigravity, PR 125 R5): ir_from_semantic's relationship loop matched join_from by exact case and
+    by column name, so a field MEMBER_ID over another attribute and join_from member_id gave two casefold-equal columns,
+    and a field named member_id over another attribute would have carried the join. Written from the replay."""
+
+    @staticmethod
+    def _exp(fields, join_from="member_id"):
+        fs = [{"entity_kind": k, "field": f, "source_attr": s, "role": "dimension", "datatype": "text",
+               "sensitivity": "internal", "label": f} for k, f, s in fields + [("member", "plan", "plan")]]
+        return {"generated_from": "test", "fields": fs, "relationships": [{"from_kind": "claim", "to_kind": "member", "join_from": join_from}],
+                "display_paths": [], "context": [], "dimension_values": [], "pairings": [], "hold_counts": []}
+
+    def _join(self, fields):
+        ir = b.ir_from_semantic(self._exp(fields), audience="internal")
+        t = b.table(ir, "claim")
+        names = [c["name"] for c in t["columns"]]
+        self.assertEqual(len({n.casefold() for n in names}), len(names), names)
+        rel = ir["relationships"][0]
+        jc = b.column(t, rel["from_column"])
+        self.assertEqual(jc.get("source_column") or jc["name"], "member_id")       # the join reads the join attribute
+        b.tmdl_files(ir)
+        b.to_bim(ir)
+        b.to_tds(ir)
+        return names, rel["from_column"]
+
+    def test_case_only_twin_gets_its_own_name(self):
+        self.assertEqual(self._join([("claim", "MEMBER_ID", "other_col")]), (["entity", "MEMBER_ID", "member_id_2"], "member_id_2"))
+
+    def test_same_named_field_over_another_attribute_is_not_the_join(self):
+        self.assertEqual(self._join([("claim", "member_id", "other_col")]), (["entity", "member_id", "member_id_2"], "member_id_2"))
+
+    def test_field_over_the_join_attribute_carries_it(self):            # control: reused, nothing added
+        self.assertEqual(self._join([("claim", "member_ref", "member_id")]), (["entity", "member_ref"], "member_ref"))
+
+    def test_no_field_adds_the_bare_column(self):                        # control: the old shape, unchanged
+        self.assertEqual(self._join([("claim", "stage", "stage")]), (["entity", "stage", "member_id"], "member_id"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

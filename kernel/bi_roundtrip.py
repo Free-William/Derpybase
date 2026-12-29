@@ -3683,9 +3683,17 @@ def ir_from_semantic(export, audience="internal"):
         if r.get("role") or r["from_kind"] not in kinds or r["to_kind"] not in kinds:
             continue
         ft = table(ir, r["from_kind"])
-        if not any(c["name"] == r["join_from"] or c.get("source_column") == r["join_from"] for c in ft["columns"]):
-            ft["columns"].append({"name": r["join_from"], "datatype": "string", "hidden": True})
-        fc = next(c for c in ft["columns"] if c["name"] == r["join_from"] or c.get("source_column") == r["join_from"])
+        # PR125-R5-AG-01: join on the column that reads the join attribute (a column's own name only counts when it has
+        # no source_column). A new join column gets a casefold-unique name, so it never doubles a field's column.
+        fc = next((c for c in ft["columns"] if (c.get("source_column") or c["name"]) == r["join_from"]), None)
+        if fc is None:
+            have, n, i = {c["name"].casefold() for c in ft["columns"]}, r["join_from"], 2
+            while n.casefold() in have:
+                n, i = "%s_%d" % (r["join_from"], i), i + 1
+            fc = {"name": n, "datatype": "string", "hidden": True}
+            if n != r["join_from"]:
+                fc["source_column"] = r["join_from"]
+            ft["columns"].append(fc)
         ir["relationships"].append({"from_table": r["from_kind"], "from_column": fc["name"], "to_table": r["to_kind"],
                                     "to_column": "entity", "cardinality": "many_to_one", "active": True, "cross_filter": "single"})
     return ir

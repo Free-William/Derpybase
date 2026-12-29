@@ -42,8 +42,8 @@ class Rows(unittest.TestCase):
         r['status'] = 'in review, PR 999'
         self.assertEqual(g.pr_of(r), '999')
         self.assertIn(f'{r["title"]} (in review, PR 999)', g.readme_block(rows).replace('&quot;', '"').replace('&#x27;', "'"))
-        self.assertIn(f'(in review, <a href="{g.REPO}/pull/999">PR 999</a>)', g.gallery_page(rows))
-        self.assertIn('**In review, [PR 999]', g.area_pages(rows)[g.AREA_FILE[r['area']]])
+        self.assertIn('(in review, PR 999)', g.gallery_page(rows))
+        self.assertIn('**In review, PR 999.**', g.area_pages(rows)[g.AREA_FILE[r['area']]])
         # known-bad: the same row marked on master gets no note
         r['status'] = 'on master'
         self.assertNotIn('**In review', ''.join(g.area_pages([r]).values())); self.assertNotIn('in review', g.gallery_page([r]))

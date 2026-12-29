@@ -164,7 +164,7 @@ Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a g
 
 Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used.
 
-That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way.
+That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt from scratch and tried more than one way; the database underneath is the host's, DuckDB by default.
 
 It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
 

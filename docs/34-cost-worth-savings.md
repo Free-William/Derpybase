@@ -41,7 +41,7 @@ Yearly saving if each used DERPYBase in place of what it runs now, with the one-
 
 | | Round 1 (5 Dec, 11 days in) | Round 2 (19 Dec, 25 days in) |
 |---|---|---|
-| Offering | A BI studio, semantic layer and modules | Five parts: Core, Mind Palace, Derpish, Studio, Enterprise |
+| Offering | A BI studio, semantic layer and modules | Five parts: Core, Brain Carnival, Derpish, Studio, Enterprise |
 | Product lines (non-blank) | about 62,000 (main line plus 12 branches) | about 143,000 (main line only) |
 | Test lines | about 16,500 | about 46,000 |
 | Rows (CSV) | not counted | about 228,000, a third of them behaviour and configuration |

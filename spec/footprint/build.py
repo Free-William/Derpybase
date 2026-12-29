@@ -38,6 +38,7 @@ OWN_VERDICTS = {'guarantee': 'part of what a DERPYBase promises, written as SQL 
                 'keep': 'not a database\'s job, such as drawing',
                 'research': 'kept as findings and a bench, not a path anything depends on',
                 'retire': 'no longer a path; what it taught stays in the rows'}
+SWITCH_STATUS = {'planned': 'not started', 'building': 'being built', 'fork': 'two ways, tried side by side', 'done': 'on master'}
 SEC_VERDICTS = {'standard': 'the standard outside tool does it (your identity provider)',
                 'host': 'the host database or BI tool enforces it with its own policies, generated from our rows',
                 'reference': 'ours, kept only as the oracle the host is checked against',
@@ -63,6 +64,7 @@ def load(root=ROOT):
     d['_own'] = read('own-engines.csv', root)
     d['_security'] = read('security.csv', root)
     d['_port'] = read('port-duckdb.csv', root)
+    d['_switch'] = sorted(read('switch-over.csv', root), key=lambda r: int(r['order']))
     return d, stages, kinds, parts, targets
 
 
@@ -148,6 +150,18 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
     for s in d['_port']:
         if s['lane'] not in ('both', 'sqlite', 'duckdb') or not s['replacement'].strip():
             out.append(f'port step {s["step"]}: a lane (both, sqlite, duckdb) and a replacement')
+    agents = {'claude', 'codex-beast', 'codex-derpy', 'antigravity-derpy'}
+    for s in d['_switch']:
+        if s['status'] not in SWITCH_STATUS:
+            out.append(f'switch-over {s["id"]}: unknown status {s["status"]}')
+        if s['build'] not in agents or s['review'] not in agents or s['build'] == s['review']:
+            out.append(f'switch-over {s["id"]}: a builder and a different reviewer from the team')
+        if s['build'].split('-')[0] == s['review'].split('-')[0]:
+            out.append(f'switch-over {s["id"]}: the review comes from another model family')
+        if not s['gate'].strip():
+            out.append(f'switch-over {s["id"]}: say what it must pass')
+        if not os.path.exists(os.path.join(root, s['evidence'])):
+            out.append(f'switch-over {s["id"]}: evidence {s["evidence"]} does not exist')
     for s in d['_security']:
         if s['verdict'] not in SEC_VERDICTS:
             out.append(f'security {s["id"]}: unknown verdict {s["verdict"]}')
@@ -244,6 +258,11 @@ def table(src, d, stages, kinds, parts):
             '| Step | SQLite-only | Where | Replacement | Lane | Checked |', '|---|---|---|---|---|---|']
     for s in d['_port']:
         out.append(f"| {s['step']} | {s['sqlite_only']} | {s['where']} | {s['replacement']} | {s['lane']} | {s['checked']} |")
+    out += ['', '**The switch-over.** DuckDB and Parquet under the store, the surfaces, Studio and the tests; SQLite stays only where DuckDB can\'t do the job. Each part has a builder, a reviewer from another model family and a gate it must pass. '
+            + ' '.join(f"**{v}**: {m}." for v, m in SWITCH_STATUS.items()), '',
+            '| Part | Today | Target | SQLite stays | Build | Review | Gate | Status |', '|---|---|---|---|---|---|---|---|']
+    for s in d['_switch']:
+        out.append(f"| {s['part']} | {s['today']} | {s['target']} | {s['sqlite_stays']} | {s['build']} | {s['review']} | {s['gate']} | {s['status']} |")
     out += ['', f"**Security, the way everyone does it.** {d['security']} " + ' '.join(f"**{v}**: {m}." for v, m in SEC_VERDICTS.items()), '',
             '| Piece | Verdict | Goes to | Why | Evidence |', '|---|---|---|---|---|']
     for s in d['_security']:

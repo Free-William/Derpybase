@@ -14,7 +14,7 @@ def copy_root():
     d, stages, kinds, parts, targets = build.load()
     names = {t['file'] for t in targets} | {p['where'] for p in parts} | {c for p in parts for c in p['check'].split('|') if c}
     names |= {build.HERE + '/rows/' + n for n in os.listdir(os.path.join(build.ROOT, build.HERE, 'rows'))}
-    names |= {r['evidence'] for r in d['_hosts'] + d['_own'] + d['_security'] if r['evidence']}
+    names |= {r['evidence'] for r in d['_hosts'] + d['_own'] + d['_security'] + d['_switch'] if r['evidence']}
     for n in names:
         os.makedirs(os.path.join(tmp, os.path.dirname(n)), exist_ok=True)
         shutil.copy(os.path.join(build.ROOT, n), os.path.join(tmp, n))
@@ -167,6 +167,15 @@ class Footprint(unittest.TestCase):
         bad = build.render(root)[1]
         self.assertTrue(any('row-rules: unknown verdict ours' in b for b in bad), bad)
         self.assertTrue(any('go to the host, the way everyone does it' in b for b in bad), bad)
+
+
+    def test_switch_over_reviews_come_from_another_family(self):
+        d, *_ = build.load()
+        self.assertTrue(all(s['build'].split('-')[0] != s['review'].split('-')[0] for s in d['_switch']))
+        root = copy_root()
+        edit(root, 'switch-over.csv', ',none,antigravity-derpy,codex-beast,"Full-table', ',none,codex-beast,codex-derpy,"Full-table')
+        bad = build.render(root)[1]
+        self.assertTrue(any('store-parquet: the review comes from another model family' in b for b in bad), bad)
 
 
 if __name__ == '__main__':

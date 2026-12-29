@@ -13,7 +13,7 @@ holds installs for the gate.
     python context.py build      rebuild rows/cases.csv and rows/items-*.csv from git and the tree
     python context.py train      learn assoc.csv + weights.csv from the training slice
     python context.py score      every arm on the test slice -> out/results.csv
-    python context.py dialect    the sealed Dialect trial -> out/dialect.csv
+    python context.py dialect [asks.csv]   a sealed Dialect trial -> out/dialect[-family].csv
     python context.py propose "task text" [--shelf repo|dialect]   a manifest, as CSV on stdout
     python context.py load manifest.csv   what the plain loader reads, and the installs it holds
 """
@@ -448,11 +448,12 @@ def score():
         print(",".join(str(r[f]) for f in fields))
 
 
-def dialect():
+def dialect(asks_path=None):
     sys.path.insert(0, os.path.join(REPO, "modules", "derpish"))
     import derpish as lang  # noqa: E402
     shelf, w = load_model("dialect")
-    asks = read(os.path.join(HERE, "trials", "dialect", "asks.csv"))
+    asks_path = asks_path or os.path.join(HERE, "trials", "dialect", "asks.csv")
+    asks = read(asks_path)
     T = lang.Language()
     rows = []
     for a in asks:
@@ -467,7 +468,8 @@ def dialect():
         rows.append({"id": a["id"], "ask": a["ask"], "needs": a["needs"], "word_lookup": " ".join(sorted(words)) or "none",
                      "savant": " ".join(sorted(sav)) or "none", "savant_score": "%.2f" % top[0], "runner_up": second[1],
                      "both": " ".join(sorted(words | sav)) or "none"})
-    write(os.path.join(OUT, "dialect.csv"), rows, list(rows[0]))
+    name = os.path.splitext(os.path.basename(asks_path))[0].replace("asks", "dialect", 1)
+    write(os.path.join(OUT, name + ".csv"), rows, list(rows[0]))
     for arm in ("word_lookup", "savant", "both"):
         right = sum((set() if r[arm] == "none" else set(r[arm].split())) == (set() if r["needs"] == "none" else
                                                                               set(r["needs"].split())) for r in rows)
@@ -504,7 +506,7 @@ def main(argv):
     elif cmd == "score":
         score()
     elif cmd == "dialect":
-        dialect()
+        dialect(argv[1] if len(argv) > 1 else None)
     elif cmd == "propose":
         kind = argv[argv.index("--shelf") + 1] if "--shelf" in argv else "repo"
         shelf, w = load_model(kind)

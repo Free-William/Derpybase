@@ -40,6 +40,7 @@ import datetime as dt
 import decimal
 import hashlib
 import io
+import itertools
 import re
 import json
 import os
@@ -173,13 +174,21 @@ def wide_tables(conn, as_of=None, kinds=None):
         idc = RECORD_ID if keyless else "id"
         # C97R2-09 (Antigravity): an attribute named id or derpy_status went out as a second column of that name, and
         # the record's own id overwrote its value; it takes a kind-prefixed name instead
-        reserved = {idc, "derpy_status"}
+        # PR125-AG-02/03 (Antigravity, Codex): names are compared the way a destination compares them
+        # (case-insensitively; casefold is the stricter reading), so 'ID', 'item_Id' or 'plan' beside 'PLAN' no longer
+        # make a duplicate column, and the numbered suffixes go on until one is free (a hundred clashes raised KeyError)
+        used = {idc.casefold(), "derpy_status"}
+        others = defaultdict(set)
+        for x in attrs[kind]:
+            others[x.casefold()].add(x)
         col_of = {}
         for a in attrs[kind]:
             short = a[len(kind) + 1:] if a.startswith(kind + "_") and len(a) > len(kind) + 1 else a
-            for cand in (short, a, "%s_%s" % (kind, a)) + tuple("%s_%s_%d" % (kind, a, n) for n in range(2, 100)):
-                if cand not in reserved and cand not in col_of.values() and (cand == a or cand not in attrs[kind]):
+            for cand in itertools.chain((short, a, "%s_%s" % (kind, a)), ("%s_%s_%d" % (kind, a, n) for n in itertools.count(2))):
+                cf = cand.casefold()
+                if cf not in used and (cand == a or not (others[cf] - {a})):
                     col_of[a] = cand
+                    used.add(cf)
                     break
         far = float("inf")
         attr_at = defaultdict(lambda: far)

@@ -3698,6 +3698,40 @@ class C97Round2(Base):
         with self.assertRaises(ioc.IORefused):
             send_out.select(c, shape="wide", kinds=["claim"], approved_only=True)
 
+    def _terms(self, c, sl, names):
+        for i, name in enumerate(names):
+            sl.admit_rows(c, "tx%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", "text"),
+                                          ("term:" + name, "owner", "test")], self.t0)
+
+    def test_pr125_ag02_names_compare_as_the_destination_compares_them(self):
+        # PR125-AG-02 (Antigravity; Codex): 'ID', 'DERPY_STATUS', 'item_Id' or 'plan' beside 'PLAN' went out as a
+        # second column SQLite reads as the same name: duplicate column name
+        for kind, pairs in (("a", [("ID", "v1")]), ("b", [("DERPY_STATUS", "v2")]), ("item", [("item_Id", "v3")]),
+                            ("c", [("plan", "Gold"), ("PLAN", "GOLD")])):
+            self.store_path = os.path.join(self.tmp, "store-%s.db" % kind)   # a fresh store per case
+            c, sl = self.store()
+            self._terms(c, sl, [n for n, _ in pairs])
+            sl.admit_rows(c, "d-" + kind, [(kind + ":1", n, v) for n, v in pairs], self.t0, origin="observed", source="s1")
+            tab = next(t for t in send_out.select(c, shape="wide", kinds=[kind]) if t.name == kind)
+            folded = [n.casefold() for n in tab.names]
+            self.assertEqual(len(folded), len(set(folded)), tab.names)
+            for _, v in pairs:
+                self.assertIn(v, tab.rows[0].values())
+            out = os.path.join(self.tmp, kind + ".sqlite")
+            send_out.write_sqlite([tab], out)
+            os.remove(out)
+            c.close()
+
+    def test_pr125_ag03_suffixes_go_on_until_one_is_free(self):
+        # PR125-AG-03: id, item_id and item_id_2..item_id_99 used every numbered name range(2, 100) offered: KeyError 'id'
+        c, sl = self.store()
+        names = ["id", "item_id"] + ["item_id_%d" % n for n in range(2, 100)]
+        self._terms(c, sl, names)
+        sl.admit_rows(c, "d1", [("item:1", n, "v" + n) for n in names], self.t0, origin="observed", source="s1")
+        tab = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(tab.names), len(set(n.casefold() for n in tab.names)))
+        self.assertEqual(sorted(v for kk, v in tab.rows[0].items() if kk not in ("id", "derpy_status")), sorted("v" + n for n in names))
+
 
 class UTF8LocaleSafety(Base):
     """Non-ASCII UTF-8 round-trips cleanly even when Python's default locale encoding is ASCII or cp1252."""

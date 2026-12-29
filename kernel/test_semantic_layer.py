@@ -9851,6 +9851,44 @@ def t100_c97r2_08_holds_count_on_their_own_kind():
     check("C97R2-08: ... and are reported where member.tier_code is read (%s)" % r.get("holds"),
           sum(h["n"] for h in r.get("holds") or [] if h["attr"] == "tier_code") == 2)
 
+
+def t100_c97r2_pr125_ag01_a_proposed_assumes_never_drops_a_shape_check():
+    """PR125-AG-01 (Antigravity; Codex confirmed): _record_build read the surface's newest assumes row whatever
+    its approval, so a proposed 'claim.*' learned between two star builds sat above the approved 'claim.*|member.~spans'
+    and the rebuild recorded no shape issue: the star was eligible and answered (conflict) where tall answers Gold. Run
+    both histories, with and without the proposal: the build records the same shape issue and plan answers as tall."""
+    t0, t1, t2 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"
+    seen = {}
+    for proposed in (False, True):
+        conn = _c97r2_store(t0)
+        _c97r2_claims(conn, ("plan", "region"), t0)
+        sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-12-31"), ("member:1", "region", "East", "2026-01-01", "2026-12-31"),
+                                   ("member:2", "plan", "Bronze", "2026-01-01", "2026-12-31"), ("member:2", "region", "West", "2026-01-01", "2026-12-31")]
+                      + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                         for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-08-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+        sl.build_star(conn, "claim", "member", "svc_date", "member_key", t0, audience="public")
+        if proposed:
+            k.stage(conn, "prop", [{"entity": "surface:star", "attr": sl.P + "assumes", "value": "claim.*",
+                                    "origin": "observed", "source": "draft", "source_row": "1"}])
+            k.admit(conn, "prop", t1, policy={"name": "manual", "auto_approve": []})
+            check("PR125-AG-01: the proposal is in the store and not approved",
+                  conn.execute("SELECT approval FROM store WHERE entity='surface:star' AND attr=? ORDER BY stmt_id DESC LIMIT 1",
+                               (sl.P + "assumes",)).fetchone()[0] != "approved")
+        sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-07-01", "2026-12-31")], t2, origin="observed", source="srcB")
+        sl.build_star(conn, "claim", "member", "svc_date", "member_key", t2, audience="public")
+        sl.witness(conn, "surface:star", [{"measures": ["paid"], "dimensions": [], "audience": "public"},
+                                          {"measures": ["paid"], "dimensions": ["svc_date"], "audience": "public"}], t2)
+        issue = conn.execute("SELECT shape_issue FROM sem_builds WHERE entity='surface:star'").fetchone()[0]
+        q = {"measures": ["paid"], "dimensions": ["plan"], "audience": "public"}
+        tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), "plan")
+        auto = sl.plan(conn, q, record=False)
+        seen[proposed] = (bool(issue), _c97r2_rows(auto, "plan"))
+        check("PR125-AG-01: tall answers Gold 100 for member:1 (%s)" % tall, ("Gold", 100.0) in tall and "(conflict)" not in str(tall))
+        check("PR125-AG-01: %s: the rebuild records the ~spans shape issue (%s)" % ("with proposal" if proposed else "control", issue), bool(issue))
+        check("PR125-AG-01: %s: paid by plan answers as tall (%s: %s)" % ("with proposal" if proposed else "control", auto["served_by"]["surface"],
+                                                                         _c97r2_rows(auto, "plan")), _c97r2_rows(auto, "plan") == tall)
+    check("PR125-AG-01: a proposed assumes changes nothing (%s)" % seen, seen[False] == seen[True])
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

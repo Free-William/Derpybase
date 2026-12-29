@@ -808,8 +808,13 @@ def _record_build(conn, entity, revision, learned_at, fact=None):
                  " built_on TEXT, through_stmt INTEGER, shape_issue TEXT)")
     # C97R2-01/02 (Antigravity): a snapshot of its own cutoff skips _assumption_broken in _eligible, so the build records
     # every shape token the surface assumes (its newest assumes row), not fact.undated alone: a dated or multi-span
-    # dimension, or two values on one dimension attribute, broke star, wide_table and snowflake answers unseen
-    r = conn.execute("SELECT value FROM store WHERE entity = ? AND attr = ? ORDER BY stmt_id DESC LIMIT 1", (entity, P + "assumes")).fetchone()
+    # dimension, or two values on one dimension attribute, broke star, wide_table and snowflake answers unseen.
+    # PR125-AG-01 (Antigravity, Codex): only the approved assumes in effect at the build's own cutoff counts;
+    # a proposed 'claim.*' row learned later sat at a higher stmt_id and silently dropped the '~spans' shape check
+    k_ = _cutoff(conn, learned_at)
+    r = conn.execute("SELECT value FROM store WHERE entity = ? AND attr = ? AND approval = 'approved' AND learned_at <= ?"
+                     " AND (superseded_at IS NULL OR superseded_at > ?) ORDER BY stmt_id DESC LIMIT 1",
+                     (entity, P + "assumes", k_, k_)).fetchone()
     tokens = [t for t in ((r[0] if r else "") or "").split("|") if t] + ([fact + ".undated"] if fact else [])
     broken = _assumption_broken(conn, "|".join(dict.fromkeys(tokens)), audiences=SHAPE_AUDIENCES) if tokens else None
     conn.execute("INSERT OR REPLACE INTO sem_builds SELECT ?, ?, ?, MAX(stmt_id), ? FROM store",

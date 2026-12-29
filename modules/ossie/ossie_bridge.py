@@ -240,10 +240,36 @@ def _one_value_each(conn, kind, known_at):
                         (sl.kind_glob(kind), known_at, known_at)).fetchone() is None
 
 
+def _keywords():
+    import csv
+    with open(os.path.join(HERE, "rows", "sql-keywords.csv"), newline="", encoding="utf-8") as fh:
+        return frozenset(r["keyword"].upper() for r in csv.DictReader(fh))
+
+
+SQL_KEYWORDS = _keywords()   # rows/sql-keywords.csv
+
+
 def _ident(name):
-    """A column name as SQL: bare when it is a plain identifier, else double-quoted (C97R2-07: 'paid-amt' went out bare
-    and the generated view and every measure over it failed to parse)."""
-    return name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name or "") else sl._qi(name)
+    """A column name as SQL: bare when it is a plain identifier and no reserved word, else double-quoted (C97R2-07:
+    'paid-amt' went out bare and the generated view and every measure over it failed to parse; 125-02, Codex:
+    so did a measure named 'order')."""
+    plain = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name or "") and name.upper() not in SQL_KEYWORDS
+    return name if plain else sl._qi(name)
+
+
+def _view_columns(attrs, reserved=("entity",)):
+    """One distinct column per attribute of a generated view, compared the way SQL compares names (case-insensitively;
+    casefold is the stricter reading): 'paid' and 'PAID', or an attribute named 'entity' beside the view's key, were
+    one column to SQLite, so a measure silently read its neighbour's value or the key (125, Codex). A clash
+    takes the first free '_2', '_3', ... suffix."""
+    used, out = {r.casefold() for r in reserved}, {}
+    for a in attrs:
+        name, n = a, 2
+        while name.casefold() in used:
+            name, n = "%s_%d" % (a, n), n + 1
+        used.add(name.casefold())
+        out[a] = name
+    return out
 
 
 def _pairs_sql(pairs):
@@ -379,7 +405,14 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
     kinds = sorted({a.get("entity_kind") for a in fields.values() if a.get("entity_kind")} |
                    {ents[e]["from"][5:] for e, _ in joins} | {ents[e]["to"][5:] for e, _ in joins})
     datasets, relationships, model_metrics = [], [], []
-    ds_of_kind, key_of_kind = {}, {}
+    ds_of_kind, key_of_kind, view_cols = {}, {}, {}
+
+    def colname(kind, attr):
+        """The dataset's column for this attribute: a generated view's allocated column, else the attribute itself."""
+        return view_cols[kind][attr] if kind in view_cols and attr in view_cols[kind] else attr
+
+    def colsql(kind, attr):
+        return sl._qi(colname(kind, attr)) if kind in view_cols else _ident(attr)
 
     # The tall table, S0: always there, native in Ossie.
     tall_src = ("SELECT stmt_id, entity, kind, attr, value, valid_from, valid_to, origin, source AS source_name, learned_at FROM "
@@ -437,8 +470,12 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             key_of_kind[kind] = "entity"
         elif not _dated(conn, kind, known_at) and _one_value_each(conn, kind, known_at) and conn.execute("SELECT 1 FROM store WHERE entity GLOB ? AND learned_at <= ? LIMIT 1",
                                                      (sl.kind_glob(kind), known_at)).fetchone():
-            attrs = [a for a in _kind_attrs(conn, kind, known_at) if (kind, a) in readable]
-            cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), _ident(a)) for a in attrs)
+            # every attribute a readable field reads, populated at the cutoff or not: one not yet populated is a NULL
+            # column, never a missing one (125-01, Codex: 'no such column source.paid' at an earlier cutoff).
+            # Each gets its own quoted column (_view_columns), and every expression over the view reads that column.
+            attrs = sorted({a for kd, a in readable if kd == kind})
+            view_cols[kind] = _view_columns(attrs)
+            cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), sl._qi(view_cols[kind][a])) for a in attrs)
             # the kind's prefix compared exactly, in SQL any consumer runs (a like pattern's '_' read other kinds' rows: C97-01, NB64)
             add_dataset(kind, "SELECT entity%s FROM store WHERE substr(entity, 1, %d) = %s AND approval = 'approved' AND learned_at <= %s AND "
                         "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity"
@@ -467,10 +504,55 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
     def has_field(ds, n):
         return any(f["name"] == n for f in ds["fields"] + ds["metrics"])
 
-    def helper(ds, col):
+    def helper(ds, col, sql=None):
         if not has_field(ds, col):
-            ds["fields"].append({"name": col, "expression": {"sql": col}, "datatype": "String",
+            ds["fields"].append({"name": col, "expression": {"sql": sql or col}, "datatype": "String",
                                  "description": "key column (%s)" % col, "nonportable_extensions": _ext(helper=True)})
+
+    # The columns each relationship below will join on: a semantic field may not take one of these names unless it reads
+    # the very same column (C97 star helpers, Codex: a field named for a helper replaced it and was lost).
+    join_cols = {}
+    for e, a in joins:
+        fk, tk = a["from"][5:], a["to"][5:]
+        if fk not in ds_of_kind or not a.get("join_from"):
+            continue
+        if star and fk == star_kinds[0] and tk == star_kinds[1] and a.get("join_from") == _star_join(conn, star):
+            fcol, fsql = "dim_sk", "dim_sk"   # the relationships below join the star on the fact's dim_sk
+        elif key_of_kind.get(tk) == "entity":
+            fcol = colname(fk, a["join_from"])
+            fsql = sl._qi(fcol) if fk in view_cols else fcol
+        else:
+            continue
+        join_cols.setdefault(ds_of_kind[fk]["name"], {})[fcol.casefold()] = (fcol, fsql)
+
+    def place(ds, f, obj, metric):
+        """The name obj travels under in ds. A helper of exactly this name over exactly this SQL is replaced in place
+        (it is the same column). Any other clash, by casefold as SQL compares names, with a helper, a join column, or
+        another field or metric, sends the field as the first free f_2, f_3, ...: the helper and every reference to it
+        stay as they were, and the field's own name rides in its extension so import and the witness read it back."""
+        sql = (obj.get("expression") or {}).get("sql")
+        jc = join_cols.get(ds["name"], {})
+        same = [x for x in ds["fields"] + ds["metrics"] if x["name"].casefold() == f.casefold()]
+        if f.casefold() in jc and jc[f.casefold()] != (f, sql):
+            pass
+        elif not same:
+            return f
+        elif not metric and all(x["name"] == f and any(x is y for y in ds["fields"]) and (_ours(x) or {}).get("helper")
+                                and (x.get("expression") or {}).get("sql") == sql for x in same):
+            ds["fields"][:] = [x for x in ds["fields"] if not any(x is y for y in same)]   # in place: references stay live
+            return f
+        return free_name(ds, f)
+
+    def taken(ds, n):
+        return any(x["name"].casefold() == n.casefold() for x in ds["fields"] + ds["metrics"]) or \
+            n.casefold() in join_cols.get(ds["name"], {})
+
+    def free_name(ds, f):
+        """f, or the first of f_2, f_3, ... that names nothing in ds (casefold) and no column ds joins on."""
+        name, n = f, 2
+        while taken(ds, name):
+            name, n = "%s_%d" % (f, n), n + 1
+        return name
 
     # Fields and measures.
     order = sorted(fields, key=lambda f: [r[0] for r in rows].index("field:" + f) if ("field:" + f) in [r[0] for r in rows] else 0)
@@ -547,9 +629,9 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             if a.get("role") == "measure":
                 agg = a.get("aggregation")
                 if agg == "sum":
-                    obj["expression"] = {"sql": "SUM(CAST(source.%s AS DECIMAL))" % _ident(src)}
+                    obj["expression"] = {"sql": "SUM(CAST(source.%s AS DECIMAL))" % colsql(kind, src)}
                 elif agg == "count_distinct":
-                    obj["expression"] = {"sql": "COUNT(DISTINCT source.%s)" % _ident(src)}
+                    obj["expression"] = {"sql": "COUNT(DISTINCT source.%s)" % colsql(kind, src)}
                 else:
                     for r in field_rows(f):
                         owned[r[0]] = "model"
@@ -563,7 +645,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
                         owned[r[0]] = "model"
                     rc.add(f, "field", "blocked", NO_PORTABLE_FORM[a["transform"]])
                     continue
-                obj["expression"] = {"sql": _field_expr(_ident(src), a.get("transform"))}
+                obj["expression"] = {"sql": _field_expr(colsql(kind, src), a.get("transform"))}
                 if ttype in TYPE_TO_OSSIE:
                     obj["datatype"] = TYPE_TO_OSSIE[ttype]
                 if a.get("role") in ("dimension", "filter"):
@@ -580,27 +662,34 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             em["group_labels"] = paths
         if em:
             obj["extended_metadata"] = em
-        if has_field(d, f):
-            d["fields"] = [x for x in d["fields"] if x["name"] != f]   # a semantic field replaces a helper of the same name
+        is_metric = coll is d["metrics"]
+        sent = place(d, f, obj, is_metric)
+        extra = {} if sent == f else {"field": f}
+        obj["name"] = sent
         obj["nonportable_extensions"] = _ext(field_rows(f), core={"display_name": obj["display_name"],
                                                                   "description": obj["description"],
-                                                                  "group_labels": paths})
+                                                                  "group_labels": paths}, **extra)
         coll.append(obj)
-        rc.add(f, "metric" if coll is d["metrics"] else "field", "native", "%s on %s" % (obj["expression"]["sql"], d["name"]))
+        if sent == f:
+            rc.add(f, "metric" if is_metric else "field", "native", "%s on %s" % (obj["expression"]["sql"], d["name"]))
+        else:
+            rc.add(f, "metric" if is_metric else "field", "fallback", "%s on %s, sent as %s: %s already names another "
+                   "column there (a key, validity or join column, or another field), which stays as it was; the name %s "
+                   "rides in the extension and comes back on import" % (obj["expression"]["sql"], d["name"], sent, f, f))
         # A copy of each measure on the tall table: the same answer as a filtered aggregate, no pivot needed.
         if coll is d["metrics"] and not src.startswith("@"):
             agg = a.get("aggregation")
             sql = ("SUM(CAST(source.value AS DECIMAL))" if agg == "sum" else "COUNT(DISTINCT source.value)")
-            tall["metrics"].append({"name": f, "display_name": obj["display_name"], "datatype": obj["datatype"],
+            tall["metrics"].append({"name": free_name(tall, f), "display_name": obj["display_name"], "datatype": obj["datatype"],
                                     "expression": {"sql": "%s FILTER (WHERE attr = %s AND kind = %s)" % (sql, _q(src), _q(kind))},
                                     "description": "The same measure read straight off the tall table, for totals and attribute filters. To group "
                                                    "by another kind's attribute, use %s.%s: it follows the joins and validity "
-                                                   "spans the planner uses. " % (d["name"], f) + obj["description"],
+                                                   "spans the planner uses. " % (d["name"], sent) + obj["description"],
                                     "nonportable_extensions": _ext(copy_of=f)})
         # Dimension copies on the time series, so membership can be cut by the kind's own attributes.
         if kind in ts and coll is d["fields"] and (kind + "_month") in ds_of_kind and not src.startswith("@"):
             tsd = ds_of_kind[kind + "_month"]
-            if src in ts[kind]["covers"].split("|") and not has_field(tsd, f):
+            if src in ts[kind]["covers"].split("|") and not taken(tsd, sent):   # a copy that would clash is left off
                 c = {kk: v for kk, v in obj.items() if kk != "nonportable_extensions"}
                 c["nonportable_extensions"] = _ext(copy_of=f)
                 tsd["fields"].append(c)
@@ -610,9 +699,10 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
         tsd = ds_of_kind.get((kind or "") + "_month")
         if tsd is None or f in proposed or src.startswith("@") or a.get("role") == "measure" or kind not in ts:
             continue
-        if src in ts[kind]["covers"].split("|") and not has_field(tsd, f):
-            prim = next((x for x in ds_of_kind[kind]["fields"] if x["name"] == f), None) if kind in ds_of_kind else None
-            if prim:
+        if src in ts[kind]["covers"].split("|"):
+            prim = next((x for x in ds_of_kind[kind]["fields"] if _semname(x) == f and not (_ours(x) or {}).get("helper")),
+                        None) if kind in ds_of_kind else None
+            if prim and not taken(tsd, prim["name"]):
                 c = {kk: v for kk, v in prim.items() if kk != "nonportable_extensions"}
                 c["nonportable_extensions"] = _ext(copy_of=f)
                 tsd["fields"].append(c)
@@ -632,13 +722,13 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             fcol, tcol, how = "dim_sk", "dim_sk", ("the star resolved %s to the %s row valid on %s, once, at build"
                                                    % (a.get("join_from"), tk, sl._named(conn, "term:%s" % anchor, audience, anchor)))
         elif key_of_kind.get(tk) == "entity":
-            fcol, tcol, how = a.get("join_from"), "entity", "%s names the %s" % (a.get("join_from"), tk)
+            fcol, tcol, how = colname(fk, a.get("join_from")), "entity", "%s names the %s" % (a.get("join_from"), tk)
         else:
             for r in edge_rows:
                 own(r, "model")
             rc.add(e, "relationship", "blocked", "joining into a dated dimension needs the star's anchor date")
             continue
-        helper(fd, fcol)
+        helper(fd, fcol, sl._qi(fcol) if fk in view_cols else None)
         helper(td, tcol)
         for r in edge_rows:
             own(r, "rel:" + e)
@@ -765,6 +855,12 @@ def _ours(obj):
     return x[0]["data"] if x else None
 
 
+def _semname(obj):
+    """The DERPYBase name of an object: the name it was sent under, unless a clash sent it under another (place())."""
+    d = _ours(obj) or {}
+    return d.get("field") or d.get("copy_of") or obj["name"]
+
+
 def _core(obj):
     return {kk: v for kk, v in obj.items() if kk != "nonportable_extensions"}
 
@@ -876,14 +972,15 @@ def _edits(doc, rows, at):
         if not d or "core" not in d:
             continue
         was = d["core"]
-        subject = "field:" + obj["name"]
+        name = _semname(obj)
+        subject = "field:" + name
         for key, attr in (("display_name", "label"), ("description", "meaning"), ("group_labels", "folders")):
             now = obj.get(key) if key != "group_labels" else (obj.get("extended_metadata") or {}).get("group_labels") or []
             if now is not None and now != was.get(key):
                 n += 1
                 pid = "proposal:ossie-%04d" % n
                 val = now if isinstance(now, str) else _j(now)
-                prow = [(pid, sl.P + "subject", subject), (pid, sl.P + "proposed_attr", attr if attr != "meaning" else "term:" + obj["name"] + " meaning"),
+                prow = [(pid, sl.P + "subject", subject), (pid, sl.P + "proposed_attr", attr if attr != "meaning" else "term:" + name + " meaning"),
                         (pid, sl.P + "proposed_value", val), (pid, sl.P + "proposed_by", "Ossie file edited in another tool")]
                 out.append((pid, key, "%r -> %r" % (was.get(key), now),
                             [(e, a, v, None, None, "proposed", "supplied", "ossie import") for e, a, v in prow]))
@@ -1278,8 +1375,8 @@ def ossie_query(doc, metric, dims=(), filters=None, dataset=None):
     along ManyToOne or OneToOne relationships. Written for this module's witness; not a general Ossie engine."""
     dss = {d["name"]: d for d in doc["datasets"]}
     home = dataset or next(d["name"] for d in doc["datasets"] if d["name"] not in ("tall",) and
-                           any(m["name"] == metric and not ((_ours(m) or {}).get("copy_of")) for m in d.get("metrics") or []))
-    m = next(x for x in dss[home]["metrics"] if x["name"] == metric)
+                           any(_semname(m) == metric and not ((_ours(m) or {}).get("copy_of")) for m in d.get("metrics") or []))
+    m = next(x for x in dss[home]["metrics"] if _semname(x) == metric)
     alias, joins = {home: "d0"}, []
     queue = [home]
     while queue:
@@ -1293,8 +1390,9 @@ def ossie_query(doc, metric, dims=(), filters=None, dataset=None):
 
     def where(f):
         for dsn, al in alias.items():
-            if any(x["name"] == f and not (_ours(x) or {}).get("helper") for x in dss[dsn].get("fields") or []):
-                return '%s."f__%s"' % (al, f)
+            x = next((x for x in dss[dsn].get("fields") or [] if _semname(x) == f and not (_ours(x) or {}).get("helper")), None)
+            if x:
+                return '%s."f__%s"' % (al, x["name"])
         raise KeyError("no dataset reachable from %s has field %s" % (home, f))
     sel = [where(d) for d in dims]
     msql = re.sub(r"\bsource\.", "d0.", m["expression"]["sql"])

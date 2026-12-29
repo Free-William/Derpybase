@@ -138,6 +138,7 @@
   ZONES.forEach(function (z) { ZBY[z.id] = z; });
   var lastEl = null, lastAt = 0, overEl = null, litEl = null;
   ['contextmenu', 'pointerdown', 'keydown', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest('.ctx, .palette')) return; lastEl = e.target; lastAt = Date.now(); }, true); });
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!(e.target && e.target.closest && e.target.closest('.ctx, .palette, #pane-detail'))) ret = null; }, true); });   /* a fresh press elsewhere: an old return target is stale */
   document.addEventListener('pointerover', function (e) { overEl = e.target; }, true);
   function zoneAt(n) {   /* [zone, the element that makes it]: the nearest page part any zone's selector names */
     for (; n && n.nodeType === 1; n = n.parentElement) for (var i = 0; i < ZONES.length; i++) if (ZONES[i].selector && n.matches(ZONES[i].selector)) return [ZONES[i], n];
@@ -243,7 +244,7 @@
     if (withGrey) out.grey = grey;
     return out;
   }
-  var menu = null, lastMenu = null;
+  var menu = null, lastMenu = null, ret = null;   /* ret: where focus goes back when the card a menu or the palette opened closes (Codex 12-29: never a stale menu) */
   function close() { unlight(); if (menu) { menu.remove(); menu = null; } }
   function everything() { return store.get('suite.menuview') === 'all'; }
   /* the ranked split every surface shares: the likeliest few big (only if likely enough), then shown, then folded under More */
@@ -261,7 +262,7 @@
     if (!c._zone && c._home) c = Object.assign({}, c, { _zone: c._home });
     var swap = swapping, ae = document.activeElement, opener = swap && lastMenu ? lastMenu.opener : (ae && ae !== document.body && !(ae.closest && ae.closest('.ctx, .palette')) ? ae : null);   /* focus goes back here on Escape */
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
-    lastMenu = { on: on, c: c, its: its, x: x, y: y, opener: opener, pane: swap && lastMenu ? lastMenu.pane : paneOf(opener) };
+    lastMenu = { on: on, c: c, its: its, x: x, y: y, opener: opener, pane: swap && lastMenu ? lastMenu.pane : paneOf(opener) }; ret = { el: opener, pane: lastMenu.pane };
     var pad = !!(window.SUITE_PAD && SUITE_PAD.rings()), radial = pad || (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();   /* a game controller gets rings in every look (pad.js) */
     var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart' && !pad) return chartMenu(on, c, its, grey, title, x, y);
@@ -682,7 +683,7 @@
     showf: function (c) { var C = cust(); C.hidden = C.hidden.filter(function (x) { return x !== c.field; }); F.save(C); A.paint('Shown again'); },
     keyf: function (c) {
       var cc = card('Give ' + fieldLabel(c.field) + ' a key', 'Press a letter or a number. While using the suite, that key puts ' + fieldLabel(c.field) + ' on the view.');
-      var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50); watchBack(cc, lastMenu && lastMenu.opener, lastMenu && lastMenu.pane);
+      var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50); watchBack(cc, ret && ret.el, ret && ret.pane);
       var cx = h('button', 'dchip', 'Cancel', cc); cx.type = 'button'; cx.onclick = function () { cc.remove(); };   /* reviewers 12-28: a way out that Tab reaches */
       bx.addEventListener('keydown', function (e) {
         if (e.key === 'Tab' || e.key === 'Escape') return;   /* Tab moves on, Escape reaches the card (it cancels a one-step edit) */
@@ -730,7 +731,7 @@
   function askText(title, sub, val, done) {
     var cc = card(title, sub), inp = h('input', 'dinput', null, cc); inp.value = val || ''; setTimeout(function () { inp.focus(); inp.select(); }, 50);
     var b = h('button', 'dchip', 'Save', cc); b.onclick = function () { done(inp.value.trim()); };
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key !== 'Escape') e.stopPropagation(); }); watchBack(cc, lastMenu && lastMenu.opener, lastMenu && lastMenu.pane); return cc;   /* Escape reaches the card, which cancels a one-step edit */
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key !== 'Escape') e.stopPropagation(); }); watchBack(cc, ret && ret.el, ret && ret.pane); return cc;   /* Escape reaches the card, which cancels a one-step edit */
   }
   function addOv(o) { A.push(); ovSet(ovGet().filter(function (x) { return x.t !== o.t; }).concat([o])); A.toast({ avg: 'Average line added', med: 'Median line added', band: 'Middle half shaded', labels: 'Values written on the marks', trend: 'Trend line added' }[o.t] || 'Added'); }
   var lastOv = {};   /* what the last paintOv worked out (cluster sizes, smoothed values), for the toasts */
@@ -866,6 +867,7 @@
     here = { on: on, c: zf ? Object.assign({}, c, { _home: zf[0].id, _zone: c._zone || zf[0].id }) : c }; }
   function palette() {
     var wasOpen = !!(menu && lastMenu), ae0 = document.activeElement, backPane = wasOpen ? lastMenu.pane : '', back = wasOpen ? lastMenu.opener : (ae0 && ae0 !== document.body && !(ae0.closest && ae0.closest('.ctx, .palette')) ? ae0 : null);
+    ret = { el: back, pane: backPane || paneOf(back) };
     close(); var old = document.getElementById('palette'); if (old) old.remove();
     if (wasOpen) here = { on: lastMenu.on, c: lastMenu.c };   /* an open menu (a lens peek too) is what / is about */
     else { var fe = document.activeElement; if (fe && fe.dataset && fe.dataset.field && fe.matches(':focus-visible') && (!here.c || here.c.field !== fe.dataset.field)) point('field', { field: fe.dataset.field, _el: fe }); }   /* keyboard focus beats a stale hover */

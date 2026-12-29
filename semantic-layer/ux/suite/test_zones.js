@@ -144,6 +144,16 @@ const read = p => p.evaluate(() => {
   await p.locator('.ctx .citem', { hasText: 'Rename' }).first().click(); await p.waitForTimeout(250);
   await p.keyboard.type('zzz'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   ok(await p.evaluate(([f, n]) => SUITE_APP.st.mode === 'use' && SUITE_ACTIONS.fieldLabel(f) === n && !document.querySelector('#pane-detail input.dinput') && document.activeElement.matches('#pane-source tr[data-field]') && document.activeElement.dataset.field === f, [rows[0], nm0]), 'Escape on Rename cancels it: the name stays, Using comes back, focus is on the row');
+  // Rename picked from the palette returns to the palette's row, also after another row's menu was opened and dismissed (Codex 12-29: no stale menu)
+  for (const stale of [false, true]) {
+    if (!(await p.isVisible('#pane-source'))) { await p.click('#tabs [data-t=source]'); await p.waitForTimeout(250); }
+    if (stale) { await p.focus('#pane-source tr[data-field="' + rows[0] + '"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250); await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
+    await p.focus('#pane-source tr[data-field="' + rows[1] + '"]'); await p.keyboard.press('/'); await p.waitForTimeout(250);
+    await p.keyboard.type('Rename'); await p.waitForTimeout(100); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    const opened = await p.evaluate(() => !!document.querySelector('#pane-detail input.dinput'));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    ok(opened && await p.evaluate(f => SUITE_APP.st.mode === 'use' && document.activeElement.matches('#pane-source tr[data-field]') && document.activeElement.dataset.field === f, rows[1]), 'Rename from the palette, then Escape: focus is back on that row' + (stale ? ' (after another row\'s menu was dismissed)' : ''));
+  }
 
   // Arcade: the hub names the zone in either cue, the lens strip sits at one anchor, a peek is visible, a switch keeps focus
   for (const cue of ['band', 'lens']) {

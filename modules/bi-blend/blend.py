@@ -873,7 +873,8 @@ def db_witness(db, ir, requests):
                 return calc(b.parse_formula(ir, _measure(ir, node["measure"])[1]["formula"]))
             if node["op"] == "ratio":
                 a, c = calc(node["args"][0]), calc(node["args"][1])
-                return {g: (None if a.get(g) is None or not c.get(g) else a[g] / c[g]) for g in set(a) | set(c)}
+                # a denominator with no numerator rows is a real 0, as evaluate(), DAX ('+ 0') and Tableau (ZN) give it (C97R3-06)
+                return {g: (None if not c.get(g) else (a.get(g) or 0.0) / c[g]) for g in set(a) | set(c)}
             return leaf(node)
         sizes = {}
         vals = calc(b.parse_formula(ir, m["formula"]))

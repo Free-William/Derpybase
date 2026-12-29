@@ -1903,5 +1903,85 @@ class C97Round2(unittest.TestCase):
         self.assertEqual(home, "Sales")
 
 
+class C97Round5(unittest.TestCase):
+    """C97R3-04 (Antigravity, master 228d5b77 and PR 125 R3): the semantic export to BI seam. Hold counts keep their
+    kind, a dimension and a measure over one attribute share its column whichever sorts first, and nothing doubles
+    or silently replaces the key column. Written from Antigravity's replay before the fix."""
+    T0, AT = "2026-01-01T00:00:00Z", "2026-01-03T00:00:00Z"
+
+    def _store(self, fields, data, terms):
+        import derpybase_mini as k
+        import semantic_layer as sl
+        conn = k.connect(":memory:")
+        sl.install(conn, self.T0)
+        types = {name: typ for name, typ, *_a in terms}   # a field is approved once its own name has a term too
+        terms = list(terms) + [(f[0], types[f[2]]) for f in fields if f[0] not in types]
+        sl.admit_rows(conn, "b0", [r for name, typ, *allowed in terms for r in
+                                   [("term:" + name, "meaning", name), ("term:" + name, "type", typ)] +
+                                   [("term:" + name, "allowed", a) for a in allowed]], self.T0)
+        rows = []
+        for name, kind, src, role, *agg in fields:
+            rows += [("field:" + name, "entity_kind", kind), ("field:" + name, "source_attr", src), ("field:" + name, "role", role),
+                     ("field:" + name, "sensitivity", "internal"), ("field:" + name, "label", name.replace("_", " ").title())]
+            if agg:
+                rows += [("field:" + name, "aggregation", agg[0]), ("field:" + name, "additivity", "additive")]
+        sl.admit_rows(conn, "b1", rows + data, self.T0)
+        return conn, sl
+
+    def _ir(self, conn, sl, at=None):
+        exp = sl.export_model(conn, at or self.AT, audience="internal")
+        return exp, b.ir_from_semantic(exp, audience="internal")
+
+    def test_holds_stay_on_their_kind(self):
+        conn, sl = self._store([("claim_stage", "claim", "stage_code", "dimension"), ("member_stage", "member", "stage_code", "dimension"),
+                                ("claim_clean", "claim", "clean_code", "dimension")],
+                               [("claim:1", "stage_code", "A"), ("claim:1", "clean_code", "A"), ("member:1", "stage_code", "A")],
+                               [("stage_code", "code", "A|B"), ("clean_code", "code", "A|B")])
+        sl.admit_rows(conn, "b2", [("member:%d" % i, "stage_code", "ZZZ") for i in (2, 3, 4)], "2026-01-02T00:00:00Z")
+        exp, ir = self._ir(conn, sl)
+        self.assertEqual([(h["kind"], h["attr"], h["n"]) for h in exp["hold_counts"]], [("member", "stage_code", 3)])
+        self.assertEqual(b.column(b.table(ir, "member"), "member_stage")["derpy"]["holds"], 3)
+        self.assertIsNone(b.column(b.table(ir, "claim"), "claim_stage")["derpy"]["holds"])     # member's holds aren't claim's
+        self.assertIsNone(b.column(b.table(ir, "claim"), "claim_clean")["derpy"]["holds"])     # control
+        # an older export's rows carry no kind: they still count, for every kind
+        self.assertEqual(b._semantic_holds({"hold_counts": [{"attr": "x", "code": "H", "n": 2}]}, "claim"), {"x": 2})
+
+    def _shared(self, dim, measure):
+        conn, sl = self._store([(dim, "claim", "paid", "dimension"), (measure, "claim", "paid", "measure", "sum")],
+                               [("claim:1", "paid", "100")], [("paid", "decimal")])
+        ir = self._ir(conn, sl)[1]
+        t = b.table(ir, "claim")
+        self.assertEqual([c["name"] for c in t["columns"]], ["entity", dim])             # one column for the attribute
+        self.assertEqual(b.column(t, dim)["source_column"], "paid")
+        self.assertEqual(t["measures"][0]["name"], measure)
+        self.assertEqual(t["measures"][0]["formula"], "sum(claim.%s)" % dim)            # the measure sums that column
+        self.assertIn("'claim'[%s]" % b.column(t, dim).get("caption", dim), b.tmdl_files(ir)["tables/claim.tmdl"])
+        b.to_bim(ir)
+        b.to_tds(ir)
+        self.assertEqual(ir["inventory"]["unresolved"], [])
+
+    def test_dimension_before_measure_on_one_attribute(self):
+        self._shared("paid_dim", "paid_sum")          # crashed: unresolved column claim.paid
+
+    def test_measure_before_dimension_on_one_attribute(self):
+        self._shared("z_paid_dim", "a_paid_sum")      # the dimension was dropped without a word
+
+    def test_entity_never_doubles_the_key(self):
+        conn, sl = self._store([("entity", "claim", "entity", "dimension"), ("Entity_name", "claim", "label", "dimension"),
+                                ("ENTITY", "claim", "code", "dimension"), ("paid", "claim", "paid", "measure", "sum")],
+                               [("claim:1", "entity", "E1"), ("claim:1", "label", "L"), ("claim:1", "code", "C"), ("claim:1", "paid", "5")],
+                               [("entity", "text"), ("label", "text"), ("code", "text"), ("paid", "decimal")])
+        ir = self._ir(conn, sl)[1]
+        t = b.table(ir, "claim")
+        names = [c["name"] for c in t["columns"]]
+        self.assertEqual(len({n.casefold() for n in names}), len(names), names)
+        self.assertEqual([c for c in t["columns"] if c["name"] == "entity"][0].get("source_column"), None)   # the key, untouched
+        renamed = next(c for c in t["columns"] if c.get("source_column") == "code")
+        self.assertEqual((renamed["name"], renamed["derpy"]["field"]), ("ENTITY_2", "ENTITY"))
+        self.assertEqual([u["item"] for u in ir["inventory"]["unresolved"]], ["field claim.entity"])   # listed, not doubled
+        b.tmdl_files(ir)
+        b.to_bim(ir)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

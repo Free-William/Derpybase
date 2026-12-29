@@ -6351,11 +6351,12 @@ def _gated(conn, source, audience, sql=None, args=(), **bind):
     gate = SOURCE_GATES[spec["gate"]]
     out = [x for x in (gate(conn, spec, r, dict(bind, **{c: v for c, v in r.items() if v is not None or c not in bind}), audience)
                        for r in rows) if x is not None]
-    if spec["gate"] == "hold":   # counted per (kind, attribute) to gate, shown per (attribute, code) as hold_counts gives
-        merged = {}
+    if spec["gate"] == "hold":   # counted per (kind, attribute) to gate, and shown per (kind, attribute, code): one kind's
+        merged = {}              # holds never read as another's that shares the attribute name (C97R3-04)
         for h in out:
-            merged[(h["attr"], h["code"])] = merged.get((h["attr"], h["code"]), 0) + h["n"]
-        out = [{"attr": a, "code": c, "n": n} for (a, c), n in sorted(merged.items())]
+            key = (h["attr"], h.get("kind") or "", h["code"])
+            merged[key] = merged.get(key, 0) + h["n"]
+        out = [{"attr": a, "kind": kd, "code": c, "n": n} for (a, kd, c), n in sorted(merged.items())]
     return out
 
 

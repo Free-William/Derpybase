@@ -3575,11 +3575,15 @@ def _studio_ctx(o, f, paths, ctx, pairs, meanings, holds):
         o["value_labels"] = meanings[f["id"]]
 
 
-def _semantic_holds(export):
+def _semantic_holds(export, kind=None):
     """{attribute: open holds} from export_model's hold_counts, summed over codes (C97R2-05, Antigravity: rows carry n;
-    reading count dropped every hold, and one code per attribute overwrote the others)."""
+    reading count dropped every hold, and one code per attribute overwrote the others). Given `kind`, only that kind's
+    rows count (C97R3-04: member's holds on stage_code aren't claim's); a row with no kind, from an older export, counts
+    for every kind."""
     out = {}
     for h in export.get("hold_counts", []):
+        if kind is not None and isinstance(h, dict) and h.get("kind") not in (None, "", kind):
+            continue
         if isinstance(h, dict) and (h.get("attr") or h.get("field")):
             a = h.get("attr") or h.get("field")
             out[a] = out.get(a, 0) + int(h.get("n", h.get("count")) or 0)
@@ -3602,47 +3606,77 @@ def ir_from_semantic(export, audience="internal"):
     pairs = {}
     for p in export.get("pairings", []):
         pairs.setdefault(p["from_field"], []).append({"kind": p["kind"], "to": p["to_field"], "reason": p["reason"]})
-    holds = _semantic_holds(export)
     for kind, fs in sorted(kinds.items()):
+        holds = _semantic_holds(export, kind)
         t = {"name": kind, "columns": [{"name": "entity", "datatype": "string", "caption": "%s key" % kind, "hidden": True}],
              "measures": [], "hierarchies": [], "source": {"kind": "csv", "file": "%s.csv" % kind}}
-        seen = set()
+        # C97R3-04: one column per stored attribute (the kind's CSV and the M query name columns by attribute), named
+        # casefold-uniquely. Dimensions claim their attribute first, so a measure over the same attribute sums the
+        # dimension's column whichever sorts first; a field that can't have a column of its own is listed, never dropped.
+        taken, col_of, cname, skipped = {"entity"}, {"entity": "entity"}, {}, {}
+
+        def free(name):
+            n, i = name, 2
+            while n.casefold() in taken:
+                n, i = "%s_%d" % (name, i), i + 1
+            taken.add(n.casefold())
+            return n
         for f in fs:
+            src = f["source_attr"]
+            if f["role"] == "measure":
+                continue
+            if src.casefold() == "entity":
+                skipped[f["field"]] = "it reads a stored attribute named entity, which the %s key column already carries" % kind
+            elif src in col_of:
+                skipped[f["field"]] = "it reads %s, which column %s already carries" % (src, col_of[src])
+            else:
+                col_of[src] = cname[f["field"]] = free(f["field"])
+        for f in fs:
+            src = f["source_attr"]
+            if f["field"] in skipped:
+                ir["inventory"]["unresolved"].append({"item": "field %s.%s" % (kind, f["field"]), "why": skipped[f["field"]]})
+                continue
             notes = ctx.get("field:" + f["field"], [])
             derpy = {"unit": f.get("unit"), "sensitivity": f.get("sensitivity"), "origin": f.get("origin"), "approval": f.get("approval"),
                      "how_to_use": [n["text"] for n in notes if n["kind"] == "how_to_use"],
                      "caveats": [n["text"] for n in notes if n["kind"] == "caveat"],
                      "breaks": [n["text"] for n in notes if n["kind"] == "breaks"],
-                     "pairings": pairs.get(f["field"], []), "holds": holds.get(f["source_attr"]) or None,
-                     "hold_attr": f["source_attr"]}
+                     "pairings": pairs.get(f["field"], []), "holds": holds.get(src) or None,
+                     "hold_attr": src}
             if f["role"] == "measure":
-                src = f["source_attr"]
-                if src not in seen:
-                    seen.add(src)
-                    t["columns"].append({"name": src, "datatype": "decimal" if f["aggregation"] == "sum" else "string", "hidden": True,
-                                         "summarize": "sum" if f["aggregation"] == "sum" else "none"})
+                if src.casefold() == "entity":
+                    ir["inventory"]["unresolved"].append({"item": "field %s.%s" % (kind, f["field"]), "why":
+                                                          "it reads a stored attribute named %s, which the %s key column already carries" % (src, kind)})
+                    continue
+                if src not in col_of:
+                    col_of[src] = free(src)
+                    c = {"name": col_of[src], "datatype": "decimal" if f["aggregation"] == "sum" else "string", "hidden": True,
+                         "summarize": "sum" if f["aggregation"] == "sum" else "none"}
+                    if col_of[src] != src:
+                        c["source_column"] = src
+                    t["columns"].append(c)
                 agg = {"sum": "sum", "count_distinct": "count_distinct"}.get(f["aggregation"])
                 t["measures"].append({"name": f["field"], "caption": f["label"] or f["field"], "description": f.get("meaning"),
-                                      "folder": paths.get(f["field"]), "formula": "%s(%s.%s)" % (agg, kind, src) if agg else None,
+                                      "folder": paths.get(f["field"]), "formula": "%s(%s.%s)" % (agg, kind, col_of[src]) if agg else None,
                                       "format": "currency:USD:2" if f.get("unit") == "USD" else "integer", "derpy": derpy})
             else:
-                if f["source_attr"] in seen:
-                    continue
-                seen.add(f["source_attr"])
-                t["columns"].append({"name": f["field"], "source_column": f["source_attr"], "caption": f["label"] or f["field"],
+                if cname[f["field"]] != f["field"]:
+                    derpy["field"] = f["field"]     # the field's own name, where a key or another field held it
+                t["columns"].append({"name": cname[f["field"]], "source_column": src, "caption": f["label"] or f["field"],
                                      "datatype": {"date": "date", "decimal": "decimal", "integer": "int64"}.get(f.get("datatype"), "string"),
                                      "description": f.get("meaning"), "folder": paths.get(f["field"]),
                                      "value_labels": vals.get(f["field"]), "derpy": derpy})
-        cols = {c["name"] for c in t["columns"]}
-        ups = {f["field"]: [p for p in (f.get("hierarchy_parent") or "").split("|") if p in cols] for f in fs if f["field"] in cols}
+        ups = {cname[f["field"]]: [cname[p] for p in (f.get("hierarchy_parent") or "").split("|") if p in cname]
+               for f in fs if f["field"] in cname}
 
         def chains(leaf, seen=()):   # every root-to-leaf path through the hierarchy_parent rows (a day has a week and a month path)
             ps = [p for p in ups.get(leaf, []) if p not in seen]
             return [c + [leaf] for p in ps for c in chains(p, seen + (leaf,))] or [[leaf]]
         has_child = {p for v in ups.values() for p in v}
         for f in fs:
-            if ups.get(f["field"]) and f["field"] not in has_child:
-                for levels in chains(f["field"]):
+            leaf = cname.get(f["field"])
+            if ups.get(leaf) and leaf not in has_child:
+                for levels in chains(leaf):
                     t["hierarchies"].append({"name": " > ".join(levels), "levels": levels})
         ir["tables"].append(t)
     for r in export.get("relationships", []):

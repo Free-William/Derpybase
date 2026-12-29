@@ -5,7 +5,7 @@ unseen. On 2026-12-26 that was over 100 of about 180 `test_*.py` files outside s
 failing for five days, and more fail on master today (both in `rows/skip.csv` as known-red, with why).
 
 `unrun.py` finds every tracked `test_*.py` that no step in `.github/workflows/` plainly runs in full. The reading is
-strict on purpose, and it reads each workflow with a YAML parser (PyYAML), taking only steps' `run:` scripts in `bash`/`sh`: a file counts only when a command runs the whole of it (`python path/test_x.py`,
+strict on purpose, and it reads each workflow with a YAML parser (PyYAML), taking only steps' `run:` scripts in `bash`/`sh`: a file counts only when a command runs the whole of it (`python path/test_x.py` with no trailing script arguments,
 `python -m pytest -q a.py b.py`, `python -m unittest test_x`, with `NAME=value` prefixes and interpreter flags such as
 `-W ignore` allowed), from the folder the step is in at that point (its `working-directory`, then each `cd` in order,
 a subshell's `cd` ending with it). Lines are split the way a shell does (quotes,
@@ -18,7 +18,7 @@ plain `cd`s. Quoted operators stay words, a line ending in `&&`, `||` or `|` con
 backslash-newline joins words as bash does, here-document bodies are data, and a list with a redirect credits
 nothing. Control flow, functions, subshells or anything unparseable anywhere in a step leave the whole step out.
 `-p no:cacheprovider` is the one pytest option with a value it accepts. One here-document shape counts: a lone
-`xargs [-t] [-r] [-P N] -n 1 python <<'LIST'` whose body is one plain path per line (xargs fails if any run fails). A `-k` or any other
+`xargs [-t] [-r] [-P N] -n 1 python <<'LIST'` whose body is one plain path per line (xargs fails if any run fails). Any trailing arguments after a direct `python path/test_x.py` script (such as `-k`, `Suite.test_one`, `--fast`, or positional counts), a `-k` or any other
 option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redirects, a step's title and comments all name
 nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS.

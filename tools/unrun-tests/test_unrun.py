@@ -18,6 +18,35 @@ SKIPS = [{"path": "apps/rowapp/blind2/", "kind": "frozen", "why": "sealed"},
 
 
 class UnrunTests(unittest.TestCase):
+    def test_direct_script_selectors_leave_file_to_runner(self):
+        # PR 82 fold 11 (codex on derpy C96 finding): direct Python script invocations with any trailing
+        # arguments (e.g. -k, Suite.test_one, --fast, positional counts, empty args) may run a subset or zero
+        # tests and exit 0, so workflow discovery must withhold coverage credit whenever trailing args exist.
+        for suffix in (
+            " -k no_such_case_c96",
+            " UnrunTests.test_unittest_module_names_count",
+            " Suite.test_one",
+            " --fast",
+            " 150",
+            " 0",
+            " -v",
+            " --",
+            ' ""',
+            "",
+        ):
+            wf = "jobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python3 test_x.py" + suffix + "\n"
+            self.assertEqual(unrun.plan(["test_x.py"], wf, []),
+                             (["test_x.py"] if suffix else [], []), suffix)
+        # Positive controls with interpreter flags / env prefixes and no trailing script args still count,
+        # while interpreter flags + trailing script args do not.
+        self.assertEqual(unrun.plan(["test_x.py"], "run: NODE_PATH=/tmp/x python3 -u -W ignore test_x.py\n", []), ([], []))
+        self.assertEqual(unrun.plan(["test_x.py"], "run: python3 -u test_x.py -k foo\n", []), (["test_x.py"], []))
+        # Committed derpish-metal.yml invokes test_dkernel.py with no redundant trailing args so it stays credited
+        # without duplicating work in unrun-tests or needing a skip row.
+        with open(os.path.join(unrun.WORKFLOWS, "derpish-metal.yml"), encoding="utf-8") as f:
+            metal_wf = f.read()
+        self.assertTrue(unrun.named_in_workflows("modules/derpish/findings/kernel/test_dkernel.py", metal_wf))
+
     def test_named_by_full_path_or_by_folder_and_file(self):
         text = "- run: python modules/fleet/test_fleet.py\n- run: cd kernel && python ux/test_ux.py\n"
         self.assertTrue(unrun.named_in_workflows("modules/fleet/test_fleet.py", text))
@@ -84,14 +113,16 @@ class UnrunTests(unittest.TestCase):
         self.assertTrue(unrun.named_in_workflows("kernel/test_first_seen.py", text))
         self.assertFalse(unrun.named_in_workflows("kernel/test_first.py", text))
         plain = ("python -m pytest -q test_a.py", "python -m unittest -v test_a", "pytest test_a.py",
-                 "python3 test_a.py --fast", "python -m unittest test_a test_b",
+                 "python -m unittest test_a test_b",
                  "python -W ignore test_a.py", "NODE_PATH=/tmp/x python -u test_a.py",
                  "../venv/bin/python -m unittest test_a.py -v", 'python "test_a.py"')
         for cmd in plain:
             self.assertTrue(unrun.named_in_workflows("test_a.py", "      - run: %s\n" % cmd), cmd)
         # Anything that may run only part of a file, or that this reading can't be sure of, names nothing, so the
         # runner keeps those files: running one twice is safe, leaving one out is not.
-        unclear = ("python -m pytest test_a.py -k test_other", "python -m pytest test_a.py::test_other",
+        unclear = ("python3 test_a.py --fast",
+                   "python3 test_a.py -k no_such_case_c96", "python3 test_a.py Suite.test_one",
+                   "python -m pytest test_a.py -k test_other", "python -m pytest test_a.py::test_other",
                    "python -m unittest test_a -k test_other", 'python -m unittest test_a -k "test_other"',
                    "python -m unittest test_a  -k  test_other", "python -m unittest test_a -k=test_other",
                    "python -m unittest test_a -vk test_other", "python -m unittest test_a -k test_other.py",
@@ -733,6 +764,7 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["pytest_module_skip_fails_closed"]["value"], str(unrun.PYTEST_MODULE_SKIP_FAILS_CLOSED))
         self.assertEqual(by_rule["pytest_addopts_stripped"]["value"], str(unrun.PYTEST_ADDOPTS_STRIPPED))
         self.assertEqual(by_rule["workflow_condition_check"]["value"], str(unrun.WORKFLOW_CONDITION_CHECK))
+        self.assertEqual(by_rule["direct_script_no_trailing_args"]["value"], str(unrun.DIRECT_SCRIPT_NO_ARGS))
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
@@ -745,6 +777,7 @@ class UnrunTests(unittest.TestCase):
             "pytest_zero_deselected",
             "pytest_addopts_stripped",
             "workflow_condition_check",
+            "direct_script_no_trailing_args",
         }
         self.assertEqual(used_rules | direct_rules, set(by_rule))
 

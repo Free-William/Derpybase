@@ -56,10 +56,11 @@ def skip_for(path, skips):
 
 
 # How a step names a test. The reading is deliberately strict: a test counts as run only when a command plainly
-# runs the whole file (python path/test_x.py, python -m pytest a.py b.py, python -m unittest test_x), from the
-# folder the step is in at that point (its working-directory, then each cd in order). Anything else (a -k or other
-# option with a value, ::name, quoting, loops, variables, a test named only in a step's title or a comment) leaves
-# the file to this runner. Reading too little only runs a test twice; reading too much would leave one unrun.
+# runs the whole file (python path/test_x.py with no trailing script args, python -m pytest a.py b.py,
+# python -m unittest test_x), from the folder the step is in at that point (its working-directory, then each cd in
+# order). Anything else (trailing script arguments such as -k, Suite.test_one, or --fast, a -k or other option with
+# a value, ::name, quoting, loops, variables, a test named only in a step's title or a comment) leaves the file to
+# this runner. Reading too little only runs a test twice; reading too much would leave one unrun.
 SPLIT = re.compile(r"&&|\|\||[;|\n]")
 PYTHON = re.compile(r"python(3(\.\d+)?)?$")
 SAFE_FLAGS = {"pytest": {"-q", "-qq", "-v", "-vv", "-x", "-ra", "-rA", "--no-header"},
@@ -464,7 +465,7 @@ def runs(words, allow_pytest=True):
         elif kind != "script":
             return []  # ::name, a folder, a pattern: not plainly whole files
         if kind == "script":
-            break  # the rest are the script's own arguments
+            return [] if rest else out  # script arguments may select a subset (e.g. -k, Suite.test_one, --fast)
     return out
 
 
@@ -671,6 +672,7 @@ PYTEST_ZERO_DESELECTED_REQUIRED = True
 PYTEST_MODULE_SKIP_FAILS_CLOSED = True
 PYTEST_ADDOPTS_STRIPPED = True
 WORKFLOW_CONDITION_CHECK = True
+DIRECT_SCRIPT_NO_ARGS = True
 LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row", "stale_run_from_folder_row")
 
 

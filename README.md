@@ -62,12 +62,12 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 80 tests, 381 checks, a few seconds
+python3 test_derpybase_mini.py   # 88 tests, 402 checks, a few seconds
 python3 mutations.py             # breaks the kernel 160 ways on purpose (151 in code, 9 in rows) and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
 
-A check that can't fail is decoration, so the kernel's suite is run against 160 deliberately broken versions of the code and of the rows it reads, and it catches every one.
+A check that can't fail is decoration, so the kernel's suite is run against 171 deliberately broken versions of the code and of the rows it reads, and it catches every one.
 
 ## Look under the hood
 

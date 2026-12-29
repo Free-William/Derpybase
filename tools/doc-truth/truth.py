@@ -215,7 +215,12 @@ def anchor_problems(paths, root=ROOT):
                 lines = f.read().splitlines()
         except (OSError, UnicodeDecodeError):
             continue
+        fence = False
         for n, line in enumerate(lines, 1):
+            if line.lstrip().startswith("```"):
+                fence = not fence
+            if fence:
+                continue
             for m in LINK.finditer(line):
                 target = m.group(1) or m.group(2) or ""
                 if "#" not in target:

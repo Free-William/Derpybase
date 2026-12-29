@@ -126,10 +126,11 @@ def test_anchors_and_quotes():
         ok(bad == ["docs/a.md#a-second-lens-the-timeline-where-curation-won", "docs/a.md#not-a-heading"],
            "anchors: real and repeated headings pass, a renamed or fenced one fails (%s)" % bad)
         with open(os.path.join(tmp, "docs", "c.md"), "w", encoding="utf-8") as f:
-            f.write("[up](../docs/a.md#same) [root](/docs/a.md#title) [gone](gone.md#x) [rootbad](/docs/a.md#nope)\n")
+            f.write("[up](../docs/a.md#same) [root](/docs/a.md#title) [gone](gone.md#x) [rootbad](/docs/a.md#nope)\n"
+                    "```\n[example](a.md#made-up)\n```\n")
         bad = [t for _, _, t in truth.anchor_problems(["docs/c.md"], root=tmp)]
         ok(bad == ["docs/gone.md#x (no such file)", "docs/a.md#nope"],
-           "anchors: forward slashes on every system, root paths followed, a missing file fails (%s)" % bad)
+           "anchors: forward slashes everywhere, root paths followed, a missing file fails, fenced examples skipped (%s)" % bad)
         write(os.path.join(tmp, "counts.csv"), ["tests", "checks"], [["88", "402"]])
         with open(os.path.join(tmp, "docs", "b.md"), "w", encoding="utf-8") as f:
             f.write("It runs 42 tests and 1,402 checks.\n")

@@ -117,8 +117,11 @@ def role_measures(ir):
             name = "%s by %s" % (b.caption(m), role)
             dax = "CALCULATE(%s, USERELATIONSHIP(%s, %s))" % (
                 b._dax_col(b.caption(m)), b._qt(ft["name"]) + b._dax_col(b.caption(fc)), b._qt(tt["name"]) + b._dax_col(b.caption(tc)))
-            # C97R3-02 (Antigravity): the copy is as narrow as the measure and the keys it reads, or it went out wider
-            sens = max((((o or {}).get("derpy") or {}).get("sensitivity") or "internal" for o in (m, fc, tc)), key=lambda x: b.AUDIENCE.get(x, 1))
+            # C97R3-02 (Antigravity): the copy is as narrow as the measure and the keys it reads, or it went out wider.
+            # The measure's sensitivity counts everything its formula reaches (PR 130 review, Codex CB01 and
+            # PR130-AG-03: a copy of an internal sum over a restricted column named the omitted measure)
+            sens = max([b.effective_sensitivity(ir, m)] + [((o or {}).get("derpy") or {}).get("sensitivity") or "internal" for o in (fc, tc)],
+                       key=lambda x: b.AUDIENCE.get(x, 1))
             nm = {"name": name, "_dax": dax, "expression": {"dax": dax}, "_role_of": m["name"], "_role_rel": r,
                   "derpy": {"sensitivity": sens},
                   "folder": m.get("folder"), "format": m.get("format"),

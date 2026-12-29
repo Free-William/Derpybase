@@ -932,7 +932,9 @@ def blend_receipt(ir, rep, parts, multi_fact=False):
                     items.append({"item": "%s.[%s] by %s fields" % (t["name"], m.get("caption") or m["name"], u["name"]),
                                   "status": "fallback", "why": "%s isn't shared by every fact this reads, so in a multi-fact data source "
                                   "Tableau repeats one fact's total on every row; the description names what it can be split by" % u["name"]})
-    for tn in unplaced(ir):
+    left = set(unplaced(ir))
+    items = [i for i in items if i["item"] not in left]   # the kernel names them too; this says what to approve
+    for tn in sorted(left, key=[t["name"] for t in ir["tables"]].index):
         items.append({"item": tn, "status": "blocked", "why": "no approved relationship links it to a fact table; approve one "
                                                              "(see review.md) and it's published"})
     for h in rep["held"]:

@@ -173,7 +173,57 @@ def _refs_visible(ir, m, own, depth=0):
             c = column(table(ir, n["table"]), n["column"])
             if c is None or not own(c):
                 return False
+        elif n["op"] == "count_rows":
+            # Tableau counts a table's rows through one of its columns: none readable, nothing to count by (Codex CB02)
+            t = next((x for x in ir["tables"] if x["name"] == n["table"]), None)
+            if t is None or not any(own(c) for c in t["columns"]):
+                return False
     return True
+
+
+def effective_sensitivity(ir, o):
+    """The narrowest sensitivity among `o` and every column and measure its formula reaches, transitively: what a copy
+    of `o` (a role-playing measure, say) needs, since it reads all of them (PR 130 review, Codex CB01 and
+    PR130-AG-03: a role copy of an internal sum over a restricted column went out naming the omitted measure)."""
+    rank = lambda x: AUDIENCE.get(((x or {}).get("derpy") or {}).get("sensitivity") or "internal", 1)
+    best, seen, todo = rank(o), set(), [o]
+    while todo:
+        m = todo.pop()
+        if id(m) in seen or not m.get("formula"):
+            continue
+        seen.add(id(m))
+        try:
+            stack = [parse_formula(ir, m["formula"])]
+        except ValueError:
+            continue
+        while stack:
+            n = stack.pop()
+            if n["op"] == "ratio":
+                stack += n["args"]
+            elif n["op"] == "measure":
+                sub = _find_measure(ir, n["measure"])[1]
+                if sub is not None:
+                    best = max(best, rank(sub))
+                    todo.append(sub)
+            elif n.get("column"):
+                best = max(best, rank(column(table(ir, n["table"]), n["column"])))
+            elif n["op"] == "count_rows":
+                t = next((x for x in ir["tables"] if x["name"] == n["table"]), None)
+                best = max(best, min((rank(c) for c in (t or {}).get("columns", [])), default=best))
+    return next(k for k, v in AUDIENCE.items() if v == best)
+
+
+def count_key(ir, t):
+    """(column, guaranteed) a Tableau row count counts by: a readable key column (marked is_key, or the 'to' end of a
+    relationship the file holds), which no row leaves empty; else the first readable column, which may undercount where
+    it's empty (the receipt says so). None when the audience reads no column of the table (PR 130 review, Codex CB02 and
+    PR130-AG-03: columns[0] unchecked wrote COUNT([secret_key]) into an internal file)."""
+    vis = visible_columns(ir, t)
+    keys = [c for c in vis if c.get("is_key")] + [c for c in vis for r in _rels(ir)
+                                                  if r["to_table"] == t["name"] and r["to_column"] == c["name"]]
+    if keys:
+        return keys[0], True
+    return (vis[0], False) if vis else (None, False)
 
 
 def visible_relationships(ir):
@@ -186,6 +236,17 @@ def visible_relationships(ir):
         if fc in visible_columns(ir, ft) and tc in visible_columns(ir, tt):
             out.append(r)
     return out
+
+
+def _rels(ir):
+    """The relationships every graph, split and guard helper reads: the ones the export audience's file holds
+    (PR130-AG-04, Antigravity: is_tree, tableau_split, _facts, chasm guards and the rest read the raw list, so a
+    relationship on restricted keys still joined tables, made trees and guarded measures in files that leave it out)."""
+    return visible_relationships(ir)
+
+
+def _rel_key(r):
+    return (r["from_table"], r["from_column"], r["to_table"], r["to_column"], r.get("active", True))
 
 
 def sort_column(ir, t, c):
@@ -347,8 +408,9 @@ def parse_formula(ir, text):
             raise ValueError("ratio takes two formulas and an optional scale")
         tree = {"op": "ratio", "args": [parse_formula(ir, a) for a in args[:2]]}
         if len(args) == 3:
-            if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", args[2].strip()) or float(args[2]) <= 0:
-                raise ValueError("a ratio's scale is a positive number: %s" % args[2])
+            # finite too (PR130-AG-05, Antigravity: '9' * 400 parsed as inf, wrote '* inf' and evaluated to NaN 'confirmed')
+            if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", args[2].strip()) or not 0 < float(args[2]) < float("inf"):
+                raise ValueError("a ratio's scale is a positive finite number: %s" % args[2])
             sc = float(args[2])
             if sc != 1:
                 tree["scale"] = int(sc) if sc.is_integer() else sc
@@ -426,7 +488,7 @@ def _reach(ir, facts):
     seen, todo = set(facts), list(facts)
     while todo:
         n = todo.pop()
-        for r in ir["relationships"]:
+        for r in _rels(ir):
             if r["from_table"] == n and r.get("active", True) and r["to_table"] not in seen:
                 seen.add(r["to_table"])
                 todo.append(r["to_table"])
@@ -473,7 +535,7 @@ def _remove_filters(ir, tname):
     payer and the period too (practitioner review, 2026-12-04: Heronwood read $306,190 / 2,646 instead of / 827).
     A dimension at the end of the star (Provider) expands to itself, so the table form is exact there."""
     t = table(ir, tname)
-    if not any(r["from_table"] == tname and r.get("active", True) for r in ir["relationships"]):
+    if not any(r["from_table"] == tname and r.get("active", True) for r in _rels(ir)):
         return "REMOVEFILTERS(%s)" % _qt(tname)
     return "REMOVEFILTERS(%s)" % ", ".join(_qt(tname) + _dax_col(c) for c in _pbi_columns(ir, t))
 
@@ -491,7 +553,10 @@ def measure_dax(ir, m):
         d = to_dax(ir, den)
         if free:
             d = "CALCULATE(%s, %s)" % (d, ", ".join(_remove_filters(ir, x) for x in free))
-        expr = "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
+        n = "%s + 0" % to_dax(ir, num)
+        if tree.get("scale"):   # as to_dax writes it (PR130-AG-01, Antigravity: the all-member form dropped the scale)
+            n = "(%s) * %s" % (n, tree["scale"])
+        expr = "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (n, d)
     g = chasm_tables(ir, m)
     if g and m.get("formula"):
         expr = "IF(%s, BLANK(), %s)" % (" || ".join("ISFILTERED(%s)" % _qt(x) for x in g), expr)
@@ -526,8 +591,10 @@ def to_tableau_calc(ir, tree, inline=False):
         return "(%s) / (%s)" % (num, to_tableau_calc(ir, tree["args"][1], inline))
     if op == "count_rows":
         t = table(ir, tree["table"])
-        key = t["columns"][0]["name"]
-        return "COUNT(%s)" % _tab_ref(ir, t["name"], key)
+        key = count_key(ir, t)[0]
+        if key is None:
+            raise ValueError("count_rows(%s): the audience reads no column of %s to count by" % (t["name"], t["name"]))
+        return "COUNT(%s)" % _tab_ref(ir, t["name"], key["name"])
     ref = _tab_ref(ir, tree["table"], tree["column"])
     return {"sum": "SUM(%s)", "count_distinct": "COUNTD(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
 
@@ -569,7 +636,20 @@ def _unq(s):
 
 
 _DAX_CONV = re.compile(r"^CONVERT\s*\((.*),\s*DOUBLE\s*\)$", re.I | re.S)
-_DAX_PLUS0 = re.compile(r"^(.*?)\s*\+\s*0$", re.S)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
+_DAX_PLUS0 = re.compile(r"^(.*?)\s*\+\s*0$", re.S)
+_SCALE_NUM = r"([0-9]+(?:\.[0-9]+)?)"
+_DAX_SCALED = re.compile(r"^\((.*)\)\s*\*\s*" + _SCALE_NUM + r"$", re.S)   # to_dax's scaled numerator: (num + 0) * 12000
+
+
+def _scale_text(text):
+    """A scale as formula_text writes it (12000, 2.5), or None when it isn't a positive finite number."""
+    try:
+        v = float(text)
+    except ValueError:
+        return None
+    if not 0 < v < float("inf"):
+        return None
+    return str(int(v)) if v.is_integer() else repr(v)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
 
 
 _DAX_GUARD = re.compile(r"^IF\(\s*ISFILTERED\('(?:[^']|'')+'\)(?:\s*\|\|\s*ISFILTERED\('(?:[^']|'')+'\))*\s*,\s*BLANK\(\)\s*,\s*(.*)\)$", re.S)
@@ -609,10 +689,16 @@ def dax_to_formula(ir, text, seen=()):
     if m:
         args = _split_args(m.group(1))
         if len(args) == 2:
-            a, ra = dax_to_formula(ir, args[0])
+            # a scaled numerator, as to_dax writes it (PR130-AG-02, Antigravity: a plain .bim or TMDL went opaque)
+            num, sc = args[0].strip(), None
+            cm = _DAX_CONV.match(num)
+            sm = _DAX_SCALED.match(cm.group(1).strip() if cm else num)
+            if sm and _scale_text(sm.group(2)) not in (None, "1"):
+                num, sc = sm.group(1), _scale_text(sm.group(2))
+            a, ra = dax_to_formula(ir, num)
             b, rb = dax_to_formula(ir, args[1])
             if a and b:
-                return "ratio(%s, %s)" % (a, b), "recognized"
+                return ("ratio(%s, %s, %s)" % (a, b, sc) if sc else "ratio(%s, %s)" % (a, b)), "recognized"
             return None, ra if not a else rb
     for rx, why in _DAX_OPAQUE:
         if rx.search(t):
@@ -655,10 +741,15 @@ def tableau_calc_to_formula(ir, text, names):
         return None, "unresolved field [%s]" % field
     parts = _split_top(t, "/")
     if len(parts) == 2:
-        a, ra = tableau_calc_to_formula(ir, _strip_parens(parts[0]), names)
+        # a scaled numerator, as to_tableau_calc writes it: ((num) * 12000) / (den) (PR130-AG-02)
+        num, sc = _strip_parens(parts[0]), None
+        prod = _split_top(num, "*")
+        if len(prod) == 2 and re.fullmatch(_SCALE_NUM, prod[1].strip()) and _scale_text(prod[1].strip()) not in (None, "1"):
+            num, sc = _strip_parens(prod[0]), _scale_text(prod[1].strip())
+        a, ra = tableau_calc_to_formula(ir, num, names)
         b, rb = tableau_calc_to_formula(ir, _strip_parens(parts[1]), names)
         if a and b:
-            return "ratio(%s, %s)" % (a, b), "recognized"
+            return ("ratio(%s, %s, %s)" % (a, b, sc) if sc else "ratio(%s, %s)" % (a, b)), "recognized"
         return None, ra if not a else rb
     return None, "opaque: outside the typed vocabulary"
 
@@ -715,6 +806,15 @@ def omitted_names(ir):
         for c in t["columns"]:
             if c not in visible_columns(ir, t) and c.get("source_column") and c["source_column"] not in shown:
                 out.add(c["source_column"])
+    # and a left-out measure's hold attribute, unless a measure the audience reads holds on it too (PR130-AG-06,
+    # Antigravity: holds on a restricted measure's secret_chain travelled in DERPY Holds)
+    vis_holds = {(m.get("derpy") or {}).get("hold_attr") for t in ir["tables"] for m in visible_measures(ir, t)}
+    for t in ir["tables"]:
+        vis = {id(m) for m in visible_measures(ir, t)}
+        for m in t.get("measures", []):
+            ha = (m.get("derpy") or {}).get("hold_attr")
+            if ha and id(m) not in vis and ha not in vis_holds and ha not in shown:
+                out.add(ha)
     return out
 
 
@@ -890,10 +990,28 @@ def hold_dims(ir):
     for k in (holds_table(ir) or {}).get("keys", []):
         for t in ir["tables"]:
             c = next((c for c in visible_columns(ir, t) if c["name"] == k), None)
-            if c and any(r["to_table"] == t["name"] and r["to_column"] == k for r in ir["relationships"]):
+            if c and any(r["to_table"] == t["name"] and r["to_column"] == k for r in _rels(ir)):
                 out[k] = (t["name"], k)
                 break
     return out
+
+
+def _count_rows_tables(tree, ir, depth=0):
+    """Tables a formula counts rows of, through every measure it reads."""
+    if depth > 16:
+        return set()
+    if tree["op"] == "count_rows":
+        return {tree["table"]}
+    if tree["op"] == "ratio":
+        return set().union(*[_count_rows_tables(a, ir, depth + 1) for a in tree["args"]])
+    if tree["op"] == "measure":
+        sub = _find_measure(ir, tree["measure"])[1]
+        if sub and sub.get("formula"):
+            try:
+                return _count_rows_tables(parse_formula(ir, sub["formula"]), ir, depth + 1)
+            except ValueError:
+                return set()
+    return set()
 
 
 def _tree_tables(ir, tree):
@@ -914,7 +1032,7 @@ def unplaced_dims(ir, m):
     seen, todo = set(), list(facts)
     while todo:
         n = todo.pop()
-        for r in ir["relationships"]:
+        for r in _rels(ir):
             if r["from_table"] == n and r.get("active", True) and r["to_table"] not in seen:
                 seen.add(r["to_table"])
                 todo.append(r["to_table"])
@@ -1209,7 +1327,7 @@ def pbi_relationships(ir):
     if ht:
         for k in ht["keys"]:
             dims = [(t, c) for t in ir["tables"] for c in visible_columns(ir, t)
-                    if c["name"] == k and any(rr["to_table"] == t["name"] and rr["to_column"] == k for rr in ir["relationships"])]
+                    if c["name"] == k and any(rr["to_table"] == t["name"] and rr["to_column"] == k for rr in _rels(ir))]
             if dims:
                 t, c = dims[0]
                 out.append({"id": _uid("holdrel", k), "from_table": ht["name"], "from_col": k, "to_table": t["name"],
@@ -1623,7 +1741,7 @@ def _xml_text(el):
 def is_tree(ir):
     """Tableau's logical layer needs the related tables to form a tree (no cycles, one connected piece)."""
     names = [t["name"] for t in ir["tables"]]
-    edges = [(r["from_table"], r["to_table"]) for r in ir["relationships"] if r.get("active", True)]
+    edges = [(r["from_table"], r["to_table"]) for r in _rels(ir) if r.get("active", True)]
     if len(edges) != len(names) - 1:
         return False
     adj = {n: set() for n in names}
@@ -1655,19 +1773,21 @@ def tableau_split(ir):
     if ir.get("tableau_split", "per-fact") != "per-fact":
         raise ValueError("tableau_split must be 'per-fact' or 'multi-fact', not %r" % ir.get("tableau_split"))
     facts = [t["name"] for t in ir["tables"] if t["name"] in set(_facts(ir))]
+    shown = {_rel_key(r) for r in _rels(ir)}
     parts = []
     for f in facts:
         keep, todo = {f}, [f]
         while todo:
             n = todo.pop()
-            for r in ir["relationships"]:
+            for r in _rels(ir):
                 if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
                     keep.add(r["to_table"])
                     todo.append(r["to_table"])
         part = json.loads(json.dumps(ir, default=str))
         part["name"] = "%s - %s" % (ir["name"], f)
         part["tables"] = [t for t in part["tables"] if t["name"] in keep]
-        part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep]
+        part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep
+                                 and _rel_key(r) in shown]
         part["_split_of"] = ir["name"]
         for t in part["tables"]:
             t["measures"] = [m for m in t.get("measures", []) if _reads_only(part, m)]
@@ -1692,11 +1812,31 @@ def _facts(ir):
     Antigravity: 'any table with an outgoing relationship' made a snowflake's Provider a fact, cutting Clinic off
     Claim, and a model with no relationships had no fact at all and crashed the workbook). A table no relationship
     touches stays out (the receipt names it), unless no table has one: then each table is its own."""
-    act = [r for r in ir["relationships"] if r.get("active", True)]
+    act = [r for r in _rels(ir) if r.get("active", True)]
     if not act:
         return sorted(t["name"] for t in ir["tables"])
     into, out = {r["to_table"] for r in act}, {r["from_table"] for r in act}
-    return sorted(t["name"] for t in ir["tables"] if t["name"] in out and t["name"] not in into)
+    roots = {t["name"] for t in ir["tables"] if t["name"] in out and t["name"] not in into}
+    # a connected piece with no root (a self-join, a cycle) still needs a base table: its first by name (PR130-AG-06,
+    # Antigravity: Emp.mgr_id -> Emp.id left no fact, and the workbook raised StopIteration)
+    adj = {}
+    for r in act:
+        adj.setdefault(r["from_table"], set()).add(r["to_table"])
+        adj.setdefault(r["to_table"], set()).add(r["from_table"])
+    seen = set()
+    for n in sorted(adj):
+        if n in seen:
+            continue
+        piece, todo = set(), [n]
+        while todo:
+            x = todo.pop()
+            if x not in piece:
+                piece.add(x)
+                todo += list(adj[x] - piece)
+        seen |= piece
+        if not piece & roots:
+            roots.add(min(piece))
+    return sorted(roots)
 
 
 def _fact_reach(ir, fact):
@@ -1706,7 +1846,7 @@ def _fact_reach(ir, fact):
     keep, todo = {fact}, [fact]
     while todo:
         n = todo.pop()
-        for r in ir["relationships"]:
+        for r in _rels(ir):
             if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
                 keep.add(r["to_table"])
                 todo.append(r["to_table"])
@@ -1885,7 +2025,7 @@ def tableau_order(ir):
     Desktop pairs the non-root relations with the objects by position, not by object-id: with them in model order,
     Calendar, Member and Payer each took another table's fields (BEAST-Claude 447). Desktop's own saves (Habitat 442,
     444) always list the non-root relations sorted."""
-    facts = [t for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
+    facts = [t for t in ir["tables"] if any(r["from_table"] == t["name"] for r in _rels(ir))]
     root = facts[:1] or ir["tables"][:1]
     return root + sorted([t for t in ir["tables"] if t not in root], key=lambda t: _rel_name(t).lower())
 
@@ -2355,15 +2495,24 @@ def receipt(ir, target):
                     "the target shows them as text, not as live cues")
             if c.get("calc") and c["calc"].get("dialect") != ("dax" if pbi else "tableau"):
                 add(name, "blocked", "calculated column written in %s; no translation" % c["calc"]["dialect"])
+        vis_m = {id(x) for x in visible_measures(ir, t)}
         for m in t.get("measures", []):
             name = "%s.[%s]" % (t["name"], caption(m))
             sens = (m.get("derpy") or {}).get("sensitivity") or "internal"
             if AUDIENCE.get(sens, 1) > lvl:
                 add(name, "blocked", "needs the %s audience; left out" % sens)
+            elif id(m) not in vis_m:   # PR130-AG-03 (Antigravity): reported native while every file left it out
+                add(name, "blocked", "reads a column or measure that needs the %s audience; left out" % effective_sensitivity(ir, m))
             elif m.get("formula"):
                 try:
-                    parse_formula(ir, m["formula"])
+                    tree = parse_formula(ir, m["formula"])
                     add(name, "native", "typed formula compiles to %s" % ("DAX" if pbi else "a Tableau calculation"))
+                    if not pbi:
+                        for tn in sorted(_count_rows_tables(tree, ir)):
+                            key, sure = count_key(ir, table(ir, tn))
+                            if key is not None and not sure:
+                                add(name + " row count", "fallback", "Tableau counts %s's rows as COUNT(%s), which skips a row where "
+                                    "%s is empty: %s has no key column the file carries" % (tn, _tab_br(caption(key)), caption(key), tn))
                     g = chasm_tables(ir, m)
                     if pbi and m.get("den_all"):
                         add(name + " denominator", "native", "all-member denominator: CALCULATE(..., REMOVEFILTERS) on the tables only the "
@@ -2389,8 +2538,18 @@ def receipt(ir, target):
                         if st else "held count written into the description only (no held rows with keys to place them)")
                 else:
                     add(name + " result states", "fallback", "Tableau shows NULL vs 0 natively; 'partial' is in the description only")
+        vis_c = {c["name"] for c in visible_columns(ir, t)}
         for h in t.get("hierarchies", []):
-            add("%s hierarchy %s" % (t["name"], h["name"]), "native", "Power BI hierarchy" if pbi else "Tableau drill path")
+            if all(l in vis_c for l in h["levels"]):
+                add("%s hierarchy %s" % (t["name"], h["name"]), "native", "Power BI hierarchy" if pbi else "Tableau drill path")
+            else:   # PR130-AG-06: the writers leave a hierarchy with a left-out level out whole
+                add("%s hierarchy %s" % (t["name"], h["name"]), "blocked", "a level is above the export audience; left out")
+    if not pbi and not is_tree(ir) and ir.get("tableau_split", "per-fact") == "per-fact":
+        held = {t["name"] for p in tableau_split(ir) for t in p["tables"]}
+        for t in ir["tables"]:
+            if t["name"] not in held:   # PR130-AG-06 (Antigravity): dropped from every data source with no mention
+                add(t["name"], "blocked", "relates to no other table the file carries, so no Tableau data source holds it; "
+                    "left out (relate it to a fact, or export it on its own)")
     shown = visible_relationships(ir)
     for r in ir["relationships"]:
         name = "%s.%s -> %s.%s" % (r["from_table"], r["from_column"], r["to_table"], r["to_column"])
@@ -3794,6 +3953,18 @@ def ir_from_semantic(export, audience="internal"):
         # casefold-uniquely. Dimensions claim their attribute first, so a measure over the same attribute sums the
         # dimension's column whichever sorts first; a field that can't have a column of its own is listed, never dropped.
         taken, col_of, cname, skipped = {"entity"}, {"entity": "entity"}, {}, {}
+        # A hidden column several measures sum takes the narrowest of their sensitivities, settled before any of them
+        # makes it (PR 130 review, Codex CB03: public and restricted sums of one attribute gave the column the first
+        # one's, so the list order decided whether the public file showed the attribute)
+        msens = {}
+        for f in fs:
+            if f["role"] == "measure":
+                msens.setdefault(f["source_attr"], set()).add(f.get("sensitivity") or "internal")
+        for src, ss in sorted(msens.items()):
+            if len(ss) > 1:
+                ir["inventory"]["unresolved"].append({"item": "column %s.%s sensitivity" % (kind, src), "why":
+                    "the measures that sum it carry different sensitivities (%s); the column takes the narrowest until "
+                    "they agree" % ", ".join(sorted(ss, key=lambda x: AUDIENCE.get(x, 1)))})
         # PR125-R7 (Codex): Power BI names a column by its caption, so captions are casefold-unique too, and a
         # hidden column (whose caption is its name) takes a name no caption holds: two 'Ref' labels, or a label
         # 'member_id_2' beside a join column member_id_2, wrote two same-named columns and reimport joined the wrong one.
@@ -3847,7 +4018,7 @@ def ir_from_semantic(export, audience="internal"):
                          "summarize": "sum" if f["aggregation"] == "sum" else "none",
                          # as readable as its measure: with no sensitivity it read as internal, so a public file kept the
                          # measure and left out the column it sums (C97R3-02's broken reference; now the measure is refused)
-                         "derpy": {"sensitivity": f.get("sensitivity")}}
+                         "derpy": {"sensitivity": max(msens[src], key=lambda x: AUDIENCE.get(x, 1))}}
                     if col_of[src] != src:
                         c["source_column"] = src
                     t["columns"].append(c)
@@ -3942,7 +4113,7 @@ def evaluate(ir, measure, by=None):
             while todo and bt["name"] not in prev:
                 nxt = []
                 for n in todo:
-                    for r in ir["relationships"]:
+                    for r in _rels(ir):
                         if r["from_table"] == n and r.get("active", True) and r["to_table"] not in prev:
                             prev[r["to_table"]] = r
                             nxt.append(r["to_table"])

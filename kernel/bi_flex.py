@@ -226,6 +226,12 @@ class Py:
     def mx(self, a, c):
         return max(a, c)
 
+    def top(self, a, c):
+        return max(a, c)
+
+    def more(self, a, c):
+        return a > c + 1e-9
+
     def gap(self, v, g):
         return g if v > 0 else 0
 
@@ -327,6 +333,12 @@ class Dax:
     def mx(self, a, c):
         return self.var(None, "MAX(%s, %s)" % (a, self.c(c)))
 
+    def top(self, a, c):
+        return self.var(None, "MAX(%s, %s)" % (a, c))
+
+    def more(self, a, c):
+        return "(%s > %s)" % (a, c)
+
     def gap(self, v, g):
         return self.var(None, "IF(%s > 0, %d, 0)" % (v, g))
 
@@ -361,6 +373,13 @@ def layout(sk, cx):
         dx, dy = GDX * age, GDY * age
         front = age == 0
         T = cx.measure(age, {})   # each sheet on its own scale, so the mix reads in every month; the ruler shows size
+        # node values first: the sheet is drawn on its largest column of positive flows (PR 130 review, Codex CB04: an IP
+        # +500 beside an OP -200 summed to 300, and scaled by 300 the IP node ran 917 units down a 560-unit sheet). A
+        # negative flow isn't drawn (pos), and the sheet says so (note); the title keeps the signed total
+        nv = {(i, k): cx.measure(age, {i: k}) for i, order in enumerate(sk.order) for k in order}
+        TD = T
+        for i, order in enumerate(sk.order):
+            TD = cx.top(TD, cx.add(*[cx.mx(nv[(i, k)], 0) for k in order]) if order else 0)
         P.append(("open", dx, dy, GOP[age], cx.pos(T)))
         P.append(("sheet", SX0 - 18, SY0 - 18, SX1 - SX0 + 300, SH + 36, front))
         # nodes
@@ -368,8 +387,8 @@ def layout(sk, cx):
         for i, order in enumerate(sk.order):
             y = cx.c(SY0)
             for k in order:
-                v = cx.measure(age, {i: k})
-                h = cx.scale(v, avail[i], T)
+                v = nv[(i, k)]
+                h = cx.scale(cx.mx(v, 0), avail[i], TD)
                 ny[(i, k)] = [y, h, y, y, v]     # y, h, out offset, in offset, value
                 y = cx.add(y, h, cx.gap(v, GAP))
         # ribbons, out offsets in target order, in offsets in source order
@@ -377,11 +396,11 @@ def layout(sk, cx):
             fv = {ab: cx.measure(age, {i: ab[0], i + 1: ab[1]}) for ab in pairs}
             ys, yt = {}, {}
             for a, bb in pairs:
-                hs = cx.scale(fv[(a, bb)], avail[i], T)
+                hs = cx.scale(cx.mx(fv[(a, bb)], 0), avail[i], TD)
                 ys[(a, bb)] = (ny[(i, a)][2], hs)
                 ny[(i, a)][2] = cx.add(ny[(i, a)][2], hs)
             for a, bb in sorted(pairs, key=lambda ab: (sk.order[i + 1].index(ab[1]), sk.order[i].index(ab[0]))):
-                ht = cx.scale(fv[(a, bb)], avail[i + 1], T)
+                ht = cx.scale(cx.mx(fv[(a, bb)], 0), avail[i + 1], TD)
                 yt[(a, bb)] = (ny[(i + 1, bb)][3], ht)
                 ny[(i + 1, bb)][3] = cx.add(ny[(i + 1, bb)][3], ht)
             for ab in pairs:
@@ -400,6 +419,7 @@ def layout(sk, cx):
         if front:
             tot = cx.measure(0, {})
             P.append(("title", cx.month(0), cx.money(tot)))
+            P.append(("note", "Includes negative flows; they are not drawn, and the total nets them.", cx.more(TD, T)))
         P.append(("close",))
     # time ruler: every month's total on the shared scale, the selected one in indigo, incomplete ones hatched
     n = len(sk.months)
@@ -505,6 +525,11 @@ def _parts(cx, P):
             lit("' font-size='22' fill='%%23222'>%s <tspan fill='%%23666'>" % esc(text))
             (expr(money) if cx.dax else lit(esc(money)))
             lit("</tspan></text>")
+            cond_close()
+        elif kind == "note":
+            _k, text, cnd = p
+            cond_open(cnd)
+            lit("<text x='%d' y='100' font-size='22' fill='%%23a33'>%s</text>" % (SX0, esc(text)))
             cond_close()
         elif kind == "title":
             _k, month, money = p
@@ -805,6 +830,10 @@ def tableau_geometry(sk):
                 if cnd:
                     t = "%s  %s" % (text, money)
                     label(t, x + len(t) * 5.5, y + dyl - 7)
+            elif k == "note":
+                _k, text, cnd = p
+                if cnd:
+                    label(text, SX0 + len(text) * 5.5, 84)
             elif k == "title":
                 _k, month, money = p
                 t = "%s | %s    %s" % (b.caption(sk.m), month, money)

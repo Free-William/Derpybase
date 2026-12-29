@@ -197,8 +197,10 @@ def anchors(path):
         for line in f:
             if line.lstrip().startswith("```"):
                 fence = not fence
+            if fence:
+                continue
             out.update(EXPLICIT.findall(line))
-            m = None if fence else HEADING.match(line)
+            m = HEADING.match(line)
             if m:
                 s = slug(m.group(2))
                 n = seen.get(s, 0)

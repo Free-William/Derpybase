@@ -118,12 +118,13 @@ def test_anchors_and_quotes():
     try:
         os.makedirs(os.path.join(tmp, "docs"))
         with open(os.path.join(tmp, "docs", "a.md"), "w", encoding="utf-8") as f:
-            f.write("# Title\n\n## A second lens: a curation-first perspective\n\n## Same\n\n## Same\n\n```\n# not a heading\n```\n")
+            f.write("# Title\n\n## A second lens: a curation-first perspective\n\n## Same\n\n## Same\n\n```\n# not a heading\n<a id=\"fenced-id\"></a>\n```\n")
         with open(os.path.join(tmp, "README.md"), "w", encoding="utf-8") as f:
             f.write("[ok](docs/a.md#a-second-lens-a-curation-first-perspective) [dup](docs/a.md#same-1)\n"
-                    "[old](docs/a.md#a-second-lens-the-timeline-where-curation-won) [fenced](docs/a.md#not-a-heading)\n")
+                    "[old](docs/a.md#a-second-lens-the-timeline-where-curation-won) [fenced](docs/a.md#not-a-heading)"
+                    " [fencedid](docs/a.md#fenced-id)\n")
         bad = [t for _, _, t in truth.anchor_problems(["README.md"], root=tmp)]
-        ok(bad == ["docs/a.md#a-second-lens-the-timeline-where-curation-won", "docs/a.md#not-a-heading"],
+        ok(bad == ["docs/a.md#a-second-lens-the-timeline-where-curation-won", "docs/a.md#not-a-heading", "docs/a.md#fenced-id"],
            "anchors: real and repeated headings pass, a renamed or fenced one fails (%s)" % bad)
         with open(os.path.join(tmp, "docs", "c.md"), "w", encoding="utf-8") as f:
             f.write("[up](../docs/a.md#same) [root](/docs/a.md#title) [gone](gone.md#x) [rootbad](/docs/a.md#nope)\n"

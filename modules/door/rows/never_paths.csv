@@ -1,0 +1,4 @@
+name,why
+Recycle Bin,"holds.csv NEVER: the door never moves anything into or out of the bin; a person empties or restores it"
+$Recycle.Bin,"the Windows bin's real folder name on a drive"
+.Trash,"the bin's folder name on macOS and many Linux desktops"

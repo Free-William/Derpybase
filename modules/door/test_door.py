@@ -20,9 +20,20 @@ def challenge(where):
         shutil.rmtree(out, ignore_errors=True)
 
 
+def breakins(where):
+    """The C43 break-in checks (test_breakins.py) run in WHERE: nonzero when any of them fails."""
+    r = subprocess.run([sys.executable, "-I", str(where / "test_breakins.py")], capture_output=True, text=True,
+                       timeout=300)
+    return r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:]
+
+
 def main():
     code, last = challenge(HERE)
     print("challenge:", "ok" if code == 0 else "FAILED", *last)
+    if code != 0:
+        return 1
+    code, last = breakins(HERE)
+    print("break-ins (C43):", "ok" if code == 0 else "FAILED", *last)
     if code != 0:
         return 1
     if "--no-mutants" in sys.argv:
@@ -43,7 +54,8 @@ def main():
         tmp = Path(tempfile.mkdtemp(prefix="door-mut-"))
         try:
             shutil.copytree(HERE / "rows", tmp / "rows")
-            shutil.copy(HERE / "challenge.py", tmp)
+            for f in ("challenge.py", "test_breakins.py", "page.html"):
+                shutil.copy(HERE / f, tmp)
             src = (HERE / m["file"]).read_text(encoding="utf-8")
             if src.count(m["find"]) != 1:
                 print(f"{m['id']}: find text not unique/found ({src.count(m['find'])})")
@@ -52,7 +64,7 @@ def main():
             (tmp / m["file"]).write_text(src.replace(m["find"], m["replace"]), encoding="utf-8")
             if m["file"] != "door.py":
                 shutil.copy(HERE / "door.py", tmp)
-            c, last = challenge(tmp)
+            c, last = breakins(tmp) if m.get("caught_by") == "breakins" else challenge(tmp)
             ok = c != 0
             caught += ok
             missed += not ok

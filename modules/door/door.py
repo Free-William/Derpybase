@@ -87,22 +87,74 @@ def propose(names, rules=None):
 
 
 def check_plan(plan):
-    """Container-side sanity check a person can read: no two moves to one name, no name leaves the target."""
+    """Container-side sanity check a person can read: no two moves to one name (Windows folds case and slashes),
+    no name leaves the target, no step the door never does."""
     problems, seen = [], set()
+    v = keyed("verbs", "verb")
     for op in plan:
+        if v.get(op["verb"], {}).get("tier") != "slot":
+            problems.append(f"step {op['n']}: the door doesn't do {op['verb']!r}")
         for p in (op["src"], op["dst"]):
-            if p and (p.startswith(("/", "\\")) or ".." in Path(p).parts or ":" in p):
+            if p and (p.startswith(("/", "\\")) or ".." in Path(p.replace("\\", "/")).parts or ":" in p):
                 problems.append(f"step {op['n']}: {p!r} leaves the folder")
-        if op["dst"] in seen:
+        key = op["dst"].replace("\\", "/").casefold()
+        if key in seen:
             problems.append(f"step {op['n']}: two steps write {op['dst']!r}")
-        seen.add(op["dst"])
+        seen.add(key)
     return problems
 
 
 def tier_of(verbs):
+    """The highest tier among the verbs. A verb with no row is one the door never does."""
     order = {"inside": 0, "slot": 1, "pilot": 2, "never": 3}
     v = keyed("verbs", "verb")
-    return max((v[x]["tier"] for x in verbs), key=order.__getitem__)
+    return max((v.get(x, {}).get("tier", "never") for x in verbs), key=order.__getitem__)
+
+
+def _junction(p):
+    """A Windows directory junction: not a symlink to Path.is_symlink, but it leads elsewhere all the same."""
+    isj = getattr(os.path, "isjunction", None)          # Python 3.12+
+    if isj is not None:
+        return isj(p)
+    try:                                                 # older Pythons on Windows: the mount-point tag only,
+        return os.lstat(p).st_reparse_tag == 0xA0000003  # so OneDrive placeholders still count as plain files
+    except (OSError, AttributeError):
+        return False
+
+
+NEVER_PATHS = None
+
+
+def never_path(rel):
+    """True if any part of rel is a folder the door never touches (rows/never_paths.csv), in any case."""
+    global NEVER_PATHS
+    if NEVER_PATHS is None:
+        NEVER_PATHS = {r["name"].casefold() for r in rows("never_paths")}
+    return any(part.casefold() in NEVER_PATHS for part in Path(rel.replace("\\", "/")).parts)
+
+
+def well_formed(g, plan):
+    """The shape a request must have before the door reads one field of it. Agents write these files."""
+    if not isinstance(g, dict) or not isinstance(plan, list) or not plan:
+        return False
+    for k in ("id", "person", "agent", "device", "target", "folder", "plan", "issued", "expires"):
+        if not isinstance(g.get(k), str):
+            return False
+    if not isinstance(g.get("sig", ""), str) or not isinstance(g.get("verbs"), list) \
+            or not all(isinstance(x, str) for x in g["verbs"]):
+        return False
+    try:
+        parse(g["expires"])
+    except ValueError:
+        return False
+    ns = []
+    for op in plan:
+        if not isinstance(op, dict) or not all(isinstance(op.get(k), str) for k in ("verb", "src", "dst")):
+            return False
+        if not isinstance(op.get("n"), int) or isinstance(op["n"], bool) or op["n"] < 1:
+            return False
+        ns.append(op["n"])
+    return len(set(ns)) == len(ns)
 
 
 def route(task_verbs, have_container=True):
@@ -144,8 +196,18 @@ class Door:
     def _append(self, name, row):
         p = self._p(name)
         new = not p.exists()
+        if not new:
+            with open(p, newline="", encoding="utf-8") as f:
+                head = next(csv.reader(f), [])
+            if set(row) - set(head):                    # a newer door adds a column: widen the ledger once
+                old = self._csv(name)
+                head = head + [k for k in row if k not in head]
+                with open(p, "w", newline="", encoding="utf-8") as f:
+                    w = csv.DictWriter(f, fieldnames=head)
+                    w.writeheader()
+                    w.writerows(old)
         with open(p, "a", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(row))
+            w = csv.DictWriter(f, fieldnames=list(row) if new else head, restval="")
             if new:
                 w.writeheader()
             w.writerow(row)
@@ -196,6 +258,8 @@ class Door:
             raise SystemExit("NOT-INSTALLED: this PC has no door")
         if target not in self.targets():
             raise SystemExit(f"unknown target {target!r}: the owner names folders with `door.py target` first")
+        if not self._read("door.key") or not self.device():
+            raise SystemExit("NO-KEY: this PC's door key or device id is missing; reinstall the door to make new ones")
         verbs = sorted(set(verbs or [op["verb"] for op in plan]))
         v = keyed("verbs", "verb")
         bad = [x for x in verbs if v.get(x, {}).get("tier") != "slot"]
@@ -203,7 +267,7 @@ class Door:
             raise SystemExit(f"a door pass carries only slot verbs; {bad} need a pilot grant or never happen")
         t = self.clock()
         body = {"id": "pass-" + secrets.token_hex(5), "person": person, "agent": agent, "device": self.device(),
-                "target": target, "verbs": verbs, "plan": plan_hash(plan), "steps": len(plan),
+                "target": target, "folder": self.targets()[target], "verbs": verbs, "plan": plan_hash(plan), "steps": len(plan),
                 "issued": iso(t), "expires": iso(t + timedelta(minutes=minutes))}
         g = dict(body, sig=self._sign(body))
         self.remember(g)
@@ -235,7 +299,8 @@ class Door:
         Reading it grants nothing; it is how a cloud agent adapts to the box's features and state on the fly."""
         prof = {r["key"]: r["value"] for r in self._csv("install.csv")}
         live = [p for p in self._csv("passes.csv") if not self.revoked(p["pass"])
-                and self.clock() < parse(p["expires"]) and len(self.done(p["pass"])) < int(p["steps"])]
+                and self.clock() < parse(p["expires"]) and len(self.done(p["pass"])) < int(p["steps"])
+                and not self.finished(p["pass"])]
         tiers = {}
         for v in rows("verbs"):
             tiers.setdefault(v["tier"], []).append(v["verb"])
@@ -261,13 +326,22 @@ class Door:
     def done(self, pass_id):
         return {int(r["n"]): r for r in self._csv("receipts.csv") if r["pass"] == pass_id and r["kind"] == "do"}
 
+    def finished(self, pass_id):
+        """The pass already ran to its end (its pass-level completed event), refusals and all: a pass works once."""
+        return any(e["pass"] == pass_id and e["n"] == "0" and e["state"] == "completed" and e["source"] == "slot"
+                   for e in self.events())
+
     # the checks, every step, at the moment of the step
     def check(self, g, agent, plan):
+        if not well_formed(g, plan):
+            return "BAD-PLAN"
         if not self.installed():
             return "NOT-INSTALLED"
         if not self.enabled():
             return "NOT-ENABLED"
         body = {k: v for k, v in g.items() if k != "sig"}
+        if not self._read("door.key") or not self.device():
+            return "BAD-SIG"                            # nothing to check against: fail closed, never sign with ""
         if not hmac.compare_digest(self._sign(body), str(g.get("sig", ""))):
             return "BAD-SIG"
         if g["device"] != self.device():
@@ -282,6 +356,8 @@ class Door:
             return "EXPIRED"
         if plan_hash(plan) != g["plan"]:
             return "PLAN-CHANGED"
+        if self.targets().get(g["target"]) != g["folder"]:
+            return "TARGET-MOVED"
         return ""
 
     def _inside(self, root, rel):
@@ -293,11 +369,22 @@ class Door:
             cur = cur / part
             if cur.is_symlink():
                 return None
+            if _junction(cur):
+                return None
         try:
             p.resolve().relative_to(Path(root).resolve())
         except ValueError:
             return None
         return p
+
+    @staticmethod
+    def _as_granted(op):
+        """The verb a step needs on the pass: a rename that changes folders is a move (rows/verbs.csv)."""
+        if op["verb"] == "rename":
+            here, there = Path(op["src"].replace("\\", "/")).parent, Path(op["dst"].replace("\\", "/")).parent
+            if here.as_posix().casefold() != there.as_posix().casefold():
+                return "move"
+        return op["verb"]
 
     @staticmethod
     def _move_no_clobber(src, dst):
@@ -311,22 +398,28 @@ class Door:
                 raise
             os.rename(src, dst)       # Windows: raises FileExistsError if dst exists
             return
-        os.unlink(src)
+        try:
+            os.unlink(src)
+        except OSError:
+            os.unlink(dst)            # take the new link back: never leave the file in two places
+            raise
 
     def apply(self, g, agent, plan, between=None):
         """Do the plan through the slot, step by step, checking the pass before each step."""
         code = self.check(g, agent, plan)
-        pid = g.get("id", "?")
+        pid = g.get("id", "?") if isinstance(g, dict) and isinstance(g.get("id"), str) else "?"
         if code:
             self.event(pid, 0, "blocked", "", "", code, agent)
-            return {"pass": pid, "blocked": code, "completed": [], "pending": [op["n"] for op in plan]}
+            pending = [op["n"] for op in plan] if code != "BAD-PLAN" else []
+            return {"pass": pid, "blocked": code, "completed": [], "pending": pending}
         done = self.done(pid)
-        if len(done) == len(plan):
+        if len(done) == len(plan) or self.finished(pid):
             self.event(pid, 0, "blocked", "", "", "REPLAY", agent)
             return {"pass": pid, "blocked": "REPLAY", "completed": sorted(done), "pending": []}
         self.event(pid, 0, "granted", "", "", "", agent)
-        root = self.targets()[g["target"]]
+        root = g["folder"]                              # the folder the owner allowed, checked equal above
         verbs = keyed("verbs", "verb")
+        halts = {h["code"] for h in rows("holds") if h["halts"] == "yes"}
         out = {"pass": pid, "blocked": "", "completed": sorted(done), "pending": []}
         for op in plan:
             n = op["n"]
@@ -341,20 +434,24 @@ class Door:
                 code = "PILOT-NOT-GRANTED"
             elif not code and tier != "slot":
                 code = "NEVER"
-            elif not code and op["verb"] not in g["verbs"]:
+            elif not code and self._as_granted(op) not in g["verbs"]:
                 code = "VERB-NOT-GRANTED"
+            elif not code and (never_path(op["src"]) or never_path(op["dst"])):
+                code = "NEVER"
             src = self._inside(root, op["src"]) if op["src"] else None
             dst = self._inside(root, op["dst"])
             if not code and (dst is None or (op["src"] and src is None)):
                 code = "OUTSIDE-TARGET"
-            if not code and op["src"] and not src.is_file():
+            if not code and op["verb"] != "mkdir" and (src is None or not src.is_file()):
+                code = "MISSING"
+            if not code and not dst.parent.is_dir():
                 code = "MISSING"
             if not code and dst.exists():
                 code = "CONFLICT"
             item = f"item-{n}"
             if code:
                 self.event(pid, n, "blocked", op["verb"], item, code, agent)
-                if code in ("REVOKED", "STOPPED", "EXPIRED"):
+                if code in halts:                       # a pass-level no (holds.csv halts=yes): stop the run here
                     out["blocked"] = code
                     out["pending"].append(n)
                 else:
@@ -372,6 +469,14 @@ class Door:
                 self.event(pid, n, "blocked", op["verb"], item, "CONFLICT", agent)
                 out.setdefault("refused", []).append((n, "CONFLICT"))
                 continue
+            except FileNotFoundError:
+                self.event(pid, n, "blocked", op["verb"], item, "MISSING", agent)
+                out.setdefault("refused", []).append((n, "MISSING"))
+                continue
+            except OSError:                             # open in another program (Windows), or refused
+                self.event(pid, n, "blocked", op["verb"], item, "BUSY", agent)
+                out.setdefault("refused", []).append((n, "BUSY"))
+                continue
             self._append("receipts.csv", {"at": iso(self.clock()), "pass": pid, "n": n, "kind": "do",
                                           "verb": op["verb"], "src": op["src"], "dst": op["dst"], "sha256": sha})
             self.event(pid, n, "completed", op["verb"], item, "", agent)
@@ -388,7 +493,7 @@ class Door:
         did = [r for r in steps if r["kind"] == "do"]
         undone = {int(r["n"]) for r in steps if r["kind"] == "undo"}
         g = next((r for r in self._csv("passes.csv") if r["pass"] == pass_id), None)
-        root = self.targets().get(g["target"]) if g else None
+        root = self._root_of(g)
         safe, unsafe = [], []
         leaving = set()       # files a safe undo would take out again, newest first, as undo() does
         for r in sorted(did, key=lambda r: -int(r["n"])):
@@ -411,55 +516,73 @@ class Door:
         return {"pass": pass_id, "completed": sorted(int(r["n"]) for r in did),
                 "remaining": total - len(did), "undo_safe": safe, "undo_blocked": unsafe, "undone": sorted(undone)}
 
+    def _root_of(self, g):
+        """The folder a remembered pass ran in: the one it was signed for, not whatever its name points at now."""
+        if not g:
+            return None
+        return g.get("folder") or self.targets().get(g["target"])     # passes from before the folder was bound
+
     def _undo_ok(self, root, r):
         if r["verb"] == "mkdir":
-            d = Path(root) / r["dst"]
+            d = self._inside(root, r["dst"])
+            if d is None:
+                return "OUTSIDE-TARGET"
             return "" if d.is_dir() and not any(d.iterdir()) else "CONFLICT"
-        here, back = Path(root) / r["dst"], Path(root) / r["src"]
+        here, back = self._inside(root, r["dst"]), self._inside(root, r["src"])
+        if here is None or back is None:
+            return "OUTSIDE-TARGET"                     # a link or junction swapped in since: don't follow it
         if not here.is_file():
             return "MISSING"
         if back.exists():
             return "CONFLICT"
+        if r["sha256"] and hashlib.sha256(here.read_bytes()).hexdigest() != r["sha256"]:
+            return "CHANGED"
         return ""
 
     def remember(self, g):
         """The door keeps its own copy of each pass's binding facts (not the signature) for reports."""
         self._append("passes.csv", {"pass": g["id"], "person": g["person"], "agent": g["agent"],
-                                    "target": g["target"], "steps": g["steps"], "expires": g["expires"]})
+                                    "target": g["target"], "steps": g["steps"], "expires": g["expires"],
+                                    "folder": g["folder"]})
 
     def undo(self, pass_id, by="owner"):
-        """The owner's undo: newest first. A taken name is never replaced: both files stay, the conflict is shown."""
+        """The owner's undo: newest first. A taken name is never replaced: both files stay, the conflict is shown.
+        A file edited since, or a path that now runs through a link, stays where it is too."""
         rep = {"undone": [], "kept_both": [], "missing": []}
         g = next((r for r in self._csv("passes.csv") if r["pass"] == pass_id), None)
-        root = self.targets()[g["target"]] if g else next(iter(self.targets().values()))
+        root = self._root_of(g)
         steps = [r for r in self._csv("receipts.csv") if r["pass"] == pass_id]
         undone = {int(r["n"]) for r in steps if r["kind"] == "undo"}
         for r in sorted((r for r in steps if r["kind"] == "do"), key=lambda r: -int(r["n"])):
             n = int(r["n"])
             if n in undone:
                 continue
-            why = self._undo_ok(root, r)
-            if r["verb"] == "mkdir" and why:
+            why = self._undo_ok(root, r) if root else "MISSING"
+            if r["verb"] == "mkdir" and why and why != "MISSING":
                 rep["kept_both"].append(n)       # folder not empty: leave it, say so
-                self.event(pass_id, n, "blocked", "undo", f"item-{n}", "CONFLICT", by)
-                continue
-            if why == "CONFLICT":
-                rep["kept_both"].append(n)
-                self.event(pass_id, n, "blocked", "undo", f"item-{n}", "CONFLICT", by)
+                self.event(pass_id, n, "blocked", "undo", f"item-{n}", why, by)
                 continue
             if why == "MISSING":
                 rep["missing"].append(n)
                 self.event(pass_id, n, "blocked", "undo", f"item-{n}", "MISSING", by)
                 continue
-            if r["verb"] == "mkdir":
-                (Path(root) / r["dst"]).rmdir()
-            else:
-                try:
+            if why:
+                rep["kept_both"].append(n)
+                self.event(pass_id, n, "blocked", "undo", f"item-{n}", why, by)
+                continue
+            try:
+                if r["verb"] == "mkdir":
+                    (Path(root) / r["dst"]).rmdir()
+                else:
                     self._move_no_clobber(Path(root) / r["dst"], Path(root) / r["src"])
-                except FileExistsError:
-                    rep["kept_both"].append(n)
-                    self.event(pass_id, n, "blocked", "undo", f"item-{n}", "CONFLICT", by)
-                    continue
+            except FileExistsError:
+                rep["kept_both"].append(n)
+                self.event(pass_id, n, "blocked", "undo", f"item-{n}", "CONFLICT", by)
+                continue
+            except OSError:
+                rep["kept_both"].append(n)
+                self.event(pass_id, n, "blocked", "undo", f"item-{n}", "BUSY", by)
+                continue
             self._append("receipts.csv", {"at": iso(self.clock()), "pass": pass_id, "n": n, "kind": "undo",
                                           "verb": r["verb"], "src": r["dst"], "dst": r["src"], "sha256": r["sha256"]})
             self.event(pass_id, n, "completed", "undo", f"item-{n}", "", by)
@@ -477,15 +600,42 @@ class Door:
                 try:
                     body = json.loads(req.read_text(encoding="utf-8"))
                     g, plan = body["pass"], body["plan"]
-                except (ValueError, KeyError, TypeError):
-                    out.append((agent, req.name, {"blocked": "BAD-SIG"}))
-                    req.rename(req.with_suffix(".bad"))
+                    if not well_formed(g, plan):
+                        raise TypeError("not a pass and a move list")
+                except (ValueError, KeyError, TypeError, OSError):
+                    self.event("?", 0, "blocked", "", "", "BAD-PLAN", agent)
+                    out.append((agent, req.name, {"blocked": "BAD-PLAN"}))
+                    self._retire(req, ".bad")
                     continue
-                self.event(g.get("id", "?"), 0, "requested", "", "", "", agent)
-                res = self.apply(g, agent, plan)
+                self.event(g["id"], 0, "requested", "", "", "", agent)
+                try:
+                    res = self.apply(g, agent, plan)
+                except Exception:                       # one request's surprise never stops the other slots
+                    self.event(g["id"], 0, "blocked", "", "", "BROKE", agent)
+                    res = {"pass": g["id"], "blocked": "BROKE", "completed": [], "pending": []}
                 out.append((agent, req.name, res))
-                req.rename(req.with_suffix(".done"))
+                self._retire(req, ".done")
         return out
+
+    @staticmethod
+    def _retire(req, suffix):
+        """Set a handled request aside under a name nobody has used: an agent owns its slot folder and may have
+        left a .bad or .done of the same name there (Windows rename won't replace one)."""
+        for i in range(1000):
+            to = req.with_suffix(suffix if i == 0 else f".{i}{suffix}")
+            try:
+                if not to.exists():
+                    req.rename(to)
+                    return to
+            except FileExistsError:
+                continue
+            except OSError:
+                break
+        try:
+            req.unlink()                                # can't set it aside: never read it twice
+        except OSError:
+            pass
+        return None
 
 
 def snapshot(root):

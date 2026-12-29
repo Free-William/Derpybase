@@ -1,0 +1,5 @@
+part,file,required,what,why
+package,package.csv,yes,"id, title, variant_of, derpish (the Derpish pack it binds to, or blank) and roles","Says what the context is; Derpish is one optional part, not the container (Will 2026-12-29)"
+detect,detect.csv,yes,"cue and not-cue rows plus the roles each serves","The only part a router reads, so the core holds no field's words and stays small as packages grow"
+samples,samples.csv,yes,"pointers to sample data for this context: source, kind (real, synthetic, invented), what it shows, state","Every context needs data to try it on (Will 2026-12-29); a missing one is a visible gap row, not silence"
+variants,package.csv variant_of,no,"another package over the same Derpish terms for a different role or setting","Dozens of versions can share one set of Derpish terms without copying them"

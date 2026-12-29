@@ -1,0 +1,3 @@
+source,kind,about,state
+data/examples/hotel-bookings/,real (TidyTuesday),bookings to build dashboards on,present
+data/examples/owid-co2/,real (Our World in Data),country emissions by year,present

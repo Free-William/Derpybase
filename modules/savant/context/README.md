@@ -42,6 +42,12 @@ What it says:
 
 Word lookup almost never fires on plain asks ("Can we still hand out the yogurt from the back fridge?"); Savant finds food safety. Savant's misses: two ties it refused to break (kitchen, library loans), one near-miss between healthcare and population health, and three wrong picks on short receipt and scan asks. It also cannot say "no pack" well: an unrelated ask scores as high as a real one, so "none" came out right only by ties. Next: a second family writes a blind ask set, and the score learns a floor for "no pack".
 
+## Context packages with their own detectors
+
+Our human (2026-12-29): each context package should carry its own context-identifying rows (different for PMs, developers and testers, and for languages or business vs code contexts), plus sample data, so the terminology lives outside the core. That's now [`modules/contexts`](../../contexts/README.md). `context.py detect` reads only the packages' `detect.csv` files (2.3% of the bytes of the packs they bind) and never holds a field's words. `context.py cards` writes one line per package that a small model can carry instead of the pack ([`out/pack-cards.csv`](out/pack-cards.csv)).
+
+On the 30 asks above the detectors get 25 right, but their cues were written after those asks were seen, so that is not evidence ([`out/detect.csv`](out/detect.csv)). The real test is the blind ask set from another family: `python context.py detect asks-<family>.csv` scores word lookup, the card score and the detectors side by side.
+
 ## Clashes between packs, three ways
 
 [`clash.py`](clash.py) on the Dialect shelf ([`out/clashes.csv`](out/clashes.csv)):

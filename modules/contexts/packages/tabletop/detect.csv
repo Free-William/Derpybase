@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,campaign,,player|organizer,claude/savant-context,proposed
+cue,house rules,,player|organizer,claude/savant-context,proposed
+cue,play by post,,player|organizer,claude/savant-context,proposed
+cue,players,,player|organizer,claude/savant-context,proposed
+cue,game master,,player|organizer,claude/savant-context,proposed
+cue,session,,player|organizer,claude/savant-context,proposed
+cue,new players,,player|organizer,claude/savant-context,proposed
+cue,world,,player|organizer,claude/savant-context,proposed
+not,weak hit,ironsworn,,claude/savant-context,proposed

@@ -15,6 +15,9 @@ holds installs for the gate.
     python context.py score      every arm on the test slice -> out/results.csv
     python context.py dialect [asks.csv]   a sealed Dialect trial -> out/dialect[-family].csv
     python context.py propose "task text" [--shelf repo|dialect]   a manifest, as CSV on stdout
+    python context.py detect "ask" [--role pm]   the packs whose own detectors fire
+    python context.py detect asks.csv   every arm on a sealed ask file -> out/detect[-family].csv
+    python context.py cards     one line per pack for small models -> out/pack-cards.csv
     python context.py load manifest.csv   what the plain loader reads, and the installs it holds
 """
 import collections
@@ -497,6 +500,118 @@ def load(manifest, approve_reads=True):
     return out
 
 
+PACKS = os.path.join(REPO, "modules", "derpish", "packs")
+CONTEXTS = os.path.join(REPO, "modules", "contexts", "packages")
+
+
+def package(name):
+    with open(os.path.join(CONTEXTS, name, "package.csv"), newline="", encoding="utf-8") as f:
+        return {r["key"]: r["value"] for r in csv.DictReader(f)}
+
+
+def detectors():
+    """{package: rows of its detect.csv}: the only thing the router reads. Each context package (modules/contexts)
+    carries its own cues, its "not this, try that" cues and the roles it serves, so the core holds no field's words
+    (Will 2026-12-29). A package may bind a Derpish pack, or none."""
+    out = {}
+    for name in sorted(os.listdir(CONTEXTS)):
+        p = os.path.join(CONTEXTS, name, "detect.csv")
+        if os.path.exists(p):
+            out[name] = read(p)
+    return out
+
+
+def as_derpish(packages):
+    """The Derpish packs a set of context packages binds (a package with no Derpish binding keeps its own name)."""
+    return {package(p).get("derpish") or p for p in packages}
+
+
+def _hit(text, toks, phrase):
+    pt = tokens(phrase)
+    if not pt:
+        return False
+    if len(pt) == 1:
+        return pt[0] in toks
+    return re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(phrase.lower()), text) is not None or \
+        " ".join(pt) in " ".join(toks)
+
+
+def detect(ask, role=None, dets=None):
+    """[(score, pack, why)] best first. A cue adds 1, a "not" cue takes 1 from its pack and gives half to the pack it
+    names, and an asker whose role the pack serves adds half. Nothing here knows any field's words."""
+    dets = dets if dets is not None else detectors()
+    text, toks = ask.lower(), tokens(ask)
+    score, why = collections.Counter(), collections.defaultdict(list)
+    for pack, rows in dets.items():
+        for r in rows:
+            if r["status"] == "refused" or not _hit(text, toks, r["text"]):
+                continue
+            if r["kind"] == "cue":
+                score[pack] += 1
+                why[pack].append(r["text"])
+            elif r["kind"] == "not":
+                score[pack] -= 1
+                score[r["instead"]] += 0.5
+                why[r["instead"]].append("not %s: %s" % (pack, r["text"]))
+        roles = {x for r in rows for x in r.get("roles", "").split("|") if x}
+        if role and role in roles and score[pack] > 0:
+            score[pack] += 0.5
+            why[pack].append("role " + role)
+    return sorted(((v, p, "; ".join(why[p])) for p, v in score.items() if v > 0), reverse=True)
+
+
+def detect_pick(ask, role=None, dets=None):
+    ranked = detect(ask, role, dets)
+    floor = float(setting("detect_floor"))
+    if not ranked or ranked[0][0] < floor:
+        return set()
+    top = ranked[0][0]
+    return {p for v, p, _w in ranked if v >= top - 0.5 * float(setting("detect_band")) and v >= floor}
+
+
+def detect_trial(asks_path):
+    """Word lookup, the card score, the pack detectors and detectors-then-card on one sealed ask file."""
+    sys.path.insert(0, os.path.join(REPO, "modules", "derpish"))
+    import derpish as lang  # noqa: E402
+    shelf, _w = load_model("dialect")
+    T, dets = lang.Language(), detectors()
+    rows = []
+    for a in read(asks_path):
+        truth = set() if a["needs"] == "none" else set(a["needs"].split())
+        wl = set(lang.pull_in(T, a["ask"])[1])
+        sc = sorted(((shelf.features(tokens(a["ask"]), it)["card"], it) for it in shelf.names), reverse=True)
+        card = {sc[0][1]} if sc[0][0] >= float(setting("dialect_floor")) and sc[0][0] > sc[1][0] else set()
+        det = as_derpish(detect_pick(a["ask"], a.get("role") or None, dets))
+        rows.append({"id": a["id"], "needs": " ".join(sorted(truth)) or "none",
+                     "word_lookup": " ".join(sorted(wl)) or "none", "card": " ".join(sorted(card)) or "none",
+                     "detectors": " ".join(sorted(det)) or "none",
+                     "detectors_then_card": " ".join(sorted(det or card)) or "none"})
+    name = os.path.splitext(os.path.basename(asks_path))[0].replace("asks", "detect", 1)
+    write(os.path.join(OUT, name + ".csv"), rows, list(rows[0]))
+    det_bytes = sum(os.path.getsize(os.path.join(CONTEXTS, p, "detect.csv")) for p in dets)
+    bound = sorted({package(p).get("derpish") for p in dets} - {""})
+    all_bytes = det_bytes + sum(os.path.getsize(os.path.join(PACKS, p, f)) for p in bound
+                                for f in os.listdir(os.path.join(PACKS, p)))
+    print("router reads %d bytes of detector rows; the packs hold %d bytes (%.1f%%)" % (det_bytes, all_bytes,
+                                                                                       100 * det_bytes / all_bytes))
+    for arm in ("word_lookup", "card", "detectors", "detectors_then_card"):
+        print("%s: %d of %d exactly right" % (arm, sum(r[arm] == r["needs"] for r in rows), len(rows)))
+
+
+def cards():
+    """One line per pack that a small model can carry instead of the pack: what it is, and when to ask for it."""
+    out = []
+    for pack, rows in detectors().items():
+        info = package(pack)
+        sp = os.path.join(PACKS, info.get("derpish") or "-", "scopes.csv")
+        says = (read(sp) or [{"says": ""}])[0]["says"] if os.path.exists(sp) else info.get("title", pack)
+        cues = [r["text"] for r in rows if r["kind"] == "cue"][:5]
+        out.append({"pack": pack, "card": "%s: %s Ask for it when you hear: %s." % (pack, says.rstrip("."),
+                                                                                  ", ".join(cues))})
+    write(os.path.join(OUT, "pack-cards.csv"), out, ["pack", "card"])
+    return out
+
+
 def main(argv):
     cmd = argv[0] if argv else "score"
     if cmd == "build":
@@ -515,6 +630,15 @@ def main(argv):
                             lineterminator="\n")
         wr.writeheader()
         wr.writerows(rows)
+    elif cmd == "detect":
+        if len(argv) > 1 and argv[1].endswith(".csv"):
+            detect_trial(argv[1])
+        else:
+            role = argv[argv.index("--role") + 1] if "--role" in argv else None
+            for v, p, why in detect(argv[1], role)[:5]:
+                print("%.1f  %s  (%s)" % (v, p, why))
+    elif cmd == "cards":
+        print("%d pack cards -> out/pack-cards.csv" % len(cards()))
     elif cmd == "load":
         rows = load(read(argv[1]))
         wr = csv.DictWriter(sys.stdout, ["item", "action", "what", "status", "why"], lineterminator="\n")

@@ -56,6 +56,28 @@ class Context(unittest.TestCase):
         self.assertEqual(dropped, {"a"})
         self.assertNotIn("z", keep, "a needed pack Savant never picked is not handed over")
 
+    def test_every_context_package_has_its_parts(self):
+        for name in os.listdir(C.CONTEXTS):
+            for part in ("package.csv", "detect.csv", "samples.csv"):
+                self.assertTrue(os.path.exists(os.path.join(C.CONTEXTS, name, part)), "%s lacks %s" % (name, part))
+            info = C.package(name)
+            if info.get("derpish"):
+                self.assertTrue(os.path.isdir(os.path.join(C.PACKS, info["derpish"])), "%s binds a missing pack" % name)
+            if info.get("variant_of"):
+                self.assertIn(info["variant_of"], os.listdir(C.CONTEXTS))
+
+    def test_core_holds_no_field_words(self):
+        src = open(os.path.join(HERE, "context.py")).read().lower()
+        cues = {r["text"] for rows in C.detectors().values() for r in rows if len(r["text"]) > 6 and " " in r["text"]}
+        self.assertFalse([c for c in cues if c in src], "field phrases belong in the packages, not the router")
+
+    def test_not_cue_moves_the_pick(self):
+        dets = {"a": [{"kind": "cue", "text": "fridge", "instead": "", "roles": "", "status": "proposed"}],
+                "b": [{"kind": "cue", "text": "fridge", "instead": "", "roles": "", "status": "proposed"},
+                      {"kind": "not", "text": "recipe", "instead": "a", "roles": "", "status": "proposed"}]}
+        ranked = C.detect("fridge recipe", dets=dets)
+        self.assertEqual(ranked[0][1], "a")
+
     def test_clash_check_tells_agreement_from_clash(self):
         defs = clash.definitions()
         shared = {k: v for k, v in defs.items() if len(v) > 1}

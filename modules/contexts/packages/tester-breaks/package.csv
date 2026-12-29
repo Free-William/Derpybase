@@ -1,0 +1,6 @@
+key,value
+id,tester-breaks
+title,"Testing: known-bad inputs, mutations and what a check must reject"
+variant_of,
+derpish,
+roles,tester

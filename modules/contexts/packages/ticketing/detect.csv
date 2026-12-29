@@ -1,0 +1,8 @@
+kind,text,instead,roles,origin,status
+cue,seats,,organizer,claude/savant-context,proposed
+cue,tickets,,organizer,claude/savant-context,proposed
+cue,waiting list,,organizer,claude/savant-context,proposed
+cue,theatre,,organizer,claude/savant-context,proposed
+cue,venue,,organizer,claude/savant-context,proposed
+cue,allocate,,organizer,claude/savant-context,proposed
+cue,families waiting,,organizer,claude/savant-context,proposed

@@ -3,10 +3,10 @@ name: savant-context
 
 on:
   pull_request:
-    paths: ["modules/savant/context/**", "modules/derpish/packs/**", ".github/workflows/savant-context.yml"]
+    paths: ["modules/savant/context/**", "modules/derpish/packs/**", "modules/contexts/**", ".github/workflows/savant-context.yml"]
   push:
     branches: [master]
-    paths: ["modules/savant/context/**", "modules/derpish/packs/**"]
+    paths: ["modules/savant/context/**", "modules/derpish/packs/**", "modules/contexts/**"]
   workflow_dispatch:
 
 permissions:
@@ -24,4 +24,4 @@ jobs:
       - name: Tests
         run: python modules/savant/context/test_context.py
       - name: Scores and clashes rebuild from the rows
-        run: python modules/savant/context/context.py score && python modules/savant/context/clash.py && git diff --exit-code modules/savant/context/out
+        run: python modules/savant/context/context.py score && python modules/savant/context/clash.py && python modules/savant/context/context.py cards && git diff --exit-code modules/savant/context/out

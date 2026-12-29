@@ -47,6 +47,187 @@ class UnrunTests(unittest.TestCase):
             metal_wf = f.read()
         self.assertTrue(unrun.named_in_workflows("modules/derpish/findings/kernel/test_dkernel.py", metal_wf))
 
+    def test_unittest_only_credit_requires_pure_testcase(self):
+        # C96 review finding (codex on derpy, Discussions/2026-12-29-c96-unittest-credit-codex-derpy):
+        # `python -m unittest` runs 0 tests on standalone test_* functions and skips them in mixed files
+        # while exiting 0. Preserve runner kind through workflow discovery and withhold unittest-only credit
+        # unless the file is pure unittest.TestCase coverage.
+        def wf_for(working_dir, *cmds):
+            steps = [{"working-directory": working_dir, "run": c} if working_dir else {"run": c} for c in cmds]
+            return yaml.safe_dump({"on": "push", "jobs": {"check": {"runs-on": "ubuntu-latest", "steps": steps}}})
+
+        # 1. Committed repo fixture: modules/derpish/test_door_labels.py (standalone test_ function, no TestCase).
+        door = "modules/derpish/test_door_labels.py"
+        self.assertEqual(
+            unrun.plan([door], wf_for("modules/derpish", "python3 -m unittest test_door_labels.py"), []),
+            ([door], []),
+        )
+        self.assertEqual(
+            unrun.plan([door], wf_for("modules/derpish", "python3 -m unittest test_door_labels"), []),
+            ([door], []),
+        )
+        self.assertEqual(
+            unrun.plan([door], wf_for("modules/derpish", "python3 -m pytest -q -p no:cacheprovider test_door_labels.py"), []),
+            ([], []),
+        )
+        self.assertEqual(
+            unrun.workflow_runners(door, wf_for("modules/derpish", "python3 -m unittest test_door_labels.py")),
+            {"unittest"},
+        )
+        self.assertEqual(
+            unrun.workflow_runners(
+                door,
+                wf_for("modules/derpish", "python3 -m unittest test_door_labels.py", "python3 -m pytest -q test_door_labels.py"),
+            ),
+            {"unittest", "pytest"},
+        )
+
+        # 2. Mixed fixture, pure TestCase controls, and adversarial unittest-missed shapes in an isolated repo.
+        mixed_src = (
+            "import unittest\n"
+            "class Control(unittest.TestCase):\n"
+            "    def test_green(self): pass\n"
+            "def test_red(): assert False\n"
+        )
+        pure_src = (
+            "import unittest\n"
+            "class Control(unittest.TestCase):\n"
+            "    def test_green(self): pass\n"
+            "class Child(Control):\n"
+            "    def test_more(self): pass\n"
+            "if __name__ == '__main__':\n"
+            "    unittest.main()\n"
+        )
+        pure_async_src = (
+            "import unittest\n"
+            "class AsyncControl(unittest.IsolatedAsyncioTestCase):\n"
+            "    async def test_green(self): pass\n"
+        )
+        alias_tc_src = (
+            "from unittest import TestCase as TC\n"
+            "class AliasControl(TC):\n"
+            "    def test_green(self): pass\n"
+        )
+        not_covered = {
+            "test_mixed.py": mixed_src,
+            "test_standalone_async.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_green(self): pass\n"
+                "async def test_red(): assert False\n"
+            ),
+            "test_plain_class.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_green(self): pass\n"
+                "class TestPlain:\n"
+                "    def test_red(self): assert False\n"
+            ),
+            "test_nested_class.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_green(self): pass\n"
+                "    class TestInner:\n"
+                "        def test_red(self): assert False\n"
+            ),
+            "test_unawaited_async_method.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    async def test_red(self): assert False\n"
+            ),
+            "test_cond_fn.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_green(self): pass\n"
+                "if True:\n"
+                "    def test_red(): assert False\n"
+            ),
+            "test_assigned_fn.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_green(self): pass\n"
+                "test_red = lambda: (_ for _ in ()).throw(AssertionError('boom'))\n"
+            ),
+            "test_imported_fn.py": (
+                "import unittest\n"
+                "from other_mod import test_red\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_green(self): pass\n"
+            ),
+            "test_zero_methods.py": (
+                "import unittest\n"
+                "class Empty(unittest.TestCase):\n"
+                "    def helper(self): pass\n"
+            ),
+            "test_syntax_err.py": "def test_broken(:\n",
+        }
+        with tempfile.TemporaryDirectory() as d:
+            sub = os.path.join(d, "sub")
+            os.makedirs(sub)
+            for name, src in {
+                **not_covered,
+                "test_pure.py": pure_src,
+                "test_pure_async.py": pure_async_src,
+                "test_alias_tc.py": alias_tc_src,
+            }.items():
+                with open(os.path.join(sub, name), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(src)
+
+            # Pure TestCase controls stay credited by -m unittest (no duplicate runs).
+            for pure_name in ("test_pure.py", "test_pure_async.py", "test_alias_tc.py"):
+                rel = "sub/" + pure_name
+                stem = pure_name[:-3]
+                self.assertEqual(
+                    unrun.plan([rel], wf_for("sub", "python3 -m unittest " + pure_name), [], repo=d),
+                    ([], []),
+                    pure_name,
+                )
+                self.assertEqual(
+                    unrun.plan([rel], wf_for("sub", "python3 -m unittest " + stem), [], repo=d),
+                    ([], []),
+                    stem,
+                )
+
+            # Every mixed or unittest-missed shape retains fallback under unittest-only,
+            # while a separate complete pytest step still gets credit.
+            for bad_name in not_covered:
+                rel = "sub/" + bad_name
+                stem = bad_name[:-3]
+                self.assertEqual(
+                    unrun.plan([rel], wf_for("sub", "python3 -m unittest " + bad_name), [], repo=d),
+                    ([rel], []),
+                    bad_name,
+                )
+                self.assertEqual(
+                    unrun.plan([rel], wf_for("sub", "python3 -m unittest " + stem), [], repo=d),
+                    ([rel], []),
+                    stem,
+                )
+                self.assertEqual(
+                    unrun.plan([rel], wf_for("sub", "python3 -m pytest " + bad_name), [], repo=d),
+                    ([], []),
+                    bad_name + " pytest",
+                )
+                self.assertEqual(
+                    unrun.plan(
+                        [rel],
+                        wf_for("sub", "python3 -m unittest " + bad_name, "python3 -m pytest -q " + bad_name),
+                        [],
+                        repo=d,
+                    ),
+                    ([], []),
+                    bad_name + " unittest+pytest",
+                )
+
+            # Dirty PYTEST_ADDOPTS step gives no pytest credit, leaving only unittest -> mixed stays in plan.
+            dirty_wf = wf_for("sub", "python3 -m unittest test_mixed.py", "PYTEST_ADDOPTS='-k green' python3 -m pytest test_mixed.py")
+            self.assertEqual(unrun.plan(["sub/test_mixed.py"], dirty_wf, [], repo=d), (["sub/test_mixed.py"], []))
+
+            # End-to-end check: unrun.attempt catches test_red in test_mixed.py even though unittest passes Control.test_green.
+            res = unrun.attempt("sub/test_mixed.py", d, 60, repo=d, script_only=[])
+            self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+            self.assertIn("test_red", res.stdout + res.stderr)
+
     def test_pytest_subtest_reports_separated_and_fail_closed(self):
         # PR 82 fold 12 (CI pytest 9.x red on Gearwell unittest.TestCase.subTest files: test_capitation 4 vs 6,
         # test_clinician_spans 1 vs 21, test_ip_days 1 vs 33): subtest reports (SubtestReport / SubTestReport)
@@ -933,6 +1114,7 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["pytest_addopts_stripped"]["value"], str(unrun.PYTEST_ADDOPTS_STRIPPED))
         self.assertEqual(by_rule["workflow_condition_check"]["value"], str(unrun.WORKFLOW_CONDITION_CHECK))
         self.assertEqual(by_rule["direct_script_no_trailing_args"]["value"], str(unrun.DIRECT_SCRIPT_NO_ARGS))
+        self.assertEqual(by_rule["unittest_credit_requires_pure_testcase"]["value"], str(unrun.UNITTEST_CREDIT_REQUIRES_PURE_TESTCASE))
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
@@ -947,6 +1129,7 @@ class UnrunTests(unittest.TestCase):
             "pytest_addopts_stripped",
             "workflow_condition_check",
             "direct_script_no_trailing_args",
+            "unittest_credit_requires_pure_testcase",
         }
         self.assertEqual(used_rules | direct_rules, set(by_rule))
 

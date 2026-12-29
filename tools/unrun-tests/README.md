@@ -20,7 +20,7 @@ nothing. Control flow, functions, subshells or anything unparseable anywhere in 
 `-p no:cacheprovider` is the one pytest option with a value it accepts. One here-document shape counts: a lone
 `xargs [-t] [-r] [-P N] -n 1 python <<'LIST'` whose body is one plain path per line (xargs fails if any run fails). Any trailing arguments after a direct `python path/test_x.py` script (such as `-k`, `Suite.test_one`, `--fast`, or positional counts), a `-k` or any other
 option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redirects, a step's title and comments all name
-nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
+nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Runner kind (`pytest`, `unittest`, `script`) is preserved through workflow discovery: when `-m unittest` is the only matching runner for an existing file, coverage credit requires pure `unittest.TestCase` coverage (at least one `TestCase` `test*` method, no standalone `test*` functions, module-level `test_*` bindings/imports, non-`TestCase` or nested `Test*` classes, star imports, or unawaited `async def test*` methods on a plain `TestCase`), so mixed or pytest-only files keep pytest fallback while pure `TestCase` suites and separate complete `pytest` steps still get credit. Reading too little only runs a test twice;
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS.
 
 Workflow/job/step `env`, shell exports/assignments, inline `PYTEST_ADDOPTS`, and earlier-step `GITHUB_ENV` or

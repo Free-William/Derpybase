@@ -66,6 +66,22 @@ class Context(unittest.TestCase):
             if info.get("variant_of"):
                 self.assertIn(info["variant_of"], os.listdir(C.CONTEXTS))
 
+    def test_references_fill_known_slots(self):
+        known = {r["slot"] for r in C.read(os.path.join(C.SLOTS, "slots.csv"))}
+        for name in os.listdir(C.CONTEXTS):
+            for r in C.read(os.path.join(C.CONTEXTS, name, "references.csv")):
+                if r["why"] != "gap":  # a bare gap row names no source, so it fills no slot
+                    self.assertIn(r["slot"], known, "%s uses an unknown slot %r" % (name, r["slot"]))
+        for r in C.read(os.path.join(C.SLOTS, "shared-references.csv")):
+            self.assertIn(r["slot"], known)
+
+    def test_slots_inherit_shared_and_flag_gaps(self):
+        rows = C.slots("video-editing")
+        self.assertIn(("project", "shared"), {(r["slot"], r["state"]) for r in rows})
+        self.assertNotIn("privacy", {r["slot"] for r in rows}, "a package without the people tag gets no privacy fill")
+        gaps = [r for r in rows if r["state"] == "gap"]
+        self.assertTrue(gaps and all(r["search"] and r["status"] == "proposed" for r in gaps))
+
     def test_core_holds_no_field_words(self):
         src = open(os.path.join(HERE, "context.py")).read().lower()
         cues = {r["text"] for rows in C.detectors().values() for r in rows if len(r["text"]) > 6 and " " in r["text"]}

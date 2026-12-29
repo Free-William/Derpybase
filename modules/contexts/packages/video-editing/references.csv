@@ -1,0 +1,9 @@
+slot,body,name,url,region,licence,access,why,checked
+interchange,Academy Software Foundation,OpenTimelineIO,https://opentimelineio.readthedocs.io/en/latest/,international,Apache-2.0 (to confirm),open,Edit timelines moved between editing apps,url seen in a search 2026-12-29; content not reviewed
+interchange,SMPTE,ST 12-1 timecode,https://www.smpte.org/blog/understanding-standards-time-code,international,SMPTE copyright,"paid, point-only",Frame-accurate time labels on every clip,url seen in a search 2026-12-29; content not reviewed
+interchange,ITU,ITU-R BT.709,https://www.itu.int/rec/R-REC-BT.709,international,ITU terms,open,The HD colour space most video is delivered in,url seen in a search 2026-12-29; content not reviewed
+professional,Academy of Motion Picture Arts and Sciences,ACES,https://www.oscars.org/aces,international,ACES licence (to confirm),open,Colour management from camera to archive,url seen in a search 2026-12-29; content not reviewed
+evidence,European Broadcasting Union,EBU R 128 loudness,https://tech.ebu.ch/loudness,Europe/international,EBU terms,open,Loudness for the sound under the picture,url seen in a search 2026-12-29; content not reviewed
+safety,W3C,Understanding SC 2.3.1 Three flashes or below threshold,https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html,international,W3C document licence,open,Photosensitive seizure safety for cuts and flashes,url seen in a search 2026-12-29; content not reviewed
+open data,Wikimedia Commons,Commons free media (video and sound),https://commons.wikimedia.org/wiki/Commons:Welcome,international,per-file free licences,"open, credit per file",Footage and sound to practise on,url seen in a search 2026-12-29; content not reviewed
+pipelines,,"ingest -> edit (timeline) -> sound (SFX, music, loudness) -> colour -> captions -> render -> deliver",,,,,The usual post-production chain,url seen in a search 2026-12-29; content not reviewed

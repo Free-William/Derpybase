@@ -1,3 +1,3 @@
-role,body,name,url,region,licence,access,why,checked
-standard,Universal Postal Union,UPU standards (incl. S10 item identifiers),https://www.upu.int/en/postal-solutions/programmes-services/standards,international,see UPU terms,"some free, some paid",Parcel identifiers and tracking events,url seen in a search 2026-12-29; content not reviewed
-standard,GS1,GS1 General Specifications,https://ref.gs1.org/standards/genspecs,international,see GS1 terms,open,Shipment identifiers (SSCC),url seen in a search 2026-12-29; content not reviewed
+slot,body,name,url,region,licence,access,why,checked
+interchange,Universal Postal Union,UPU standards (incl. S10 item identifiers),https://www.upu.int/en/postal-solutions/programmes-services/standards,international,see UPU terms,"some free, some paid",Parcel identifiers and tracking events,url seen in a search 2026-12-29; content not reviewed
+interchange,GS1,GS1 General Specifications,https://ref.gs1.org/standards/genspecs,international,see GS1 terms,open,Shipment identifiers (SSCC),url seen in a search 2026-12-29; content not reviewed

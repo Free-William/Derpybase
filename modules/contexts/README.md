@@ -10,10 +10,21 @@ The parts are rows in [`rows/parts.csv`](rows/parts.csv):
 |---|---|---|
 | Package | `package.csv` | id, title, `variant_of`, `derpish` (the Derpish Dialect pack it binds, or blank), roles |
 | Detector | `detect.csv` | `cue` rows (words or phrases that call this context), `not` rows (a near-miss cue and the package to try `instead`), the roles each serves |
-| References | `references.csv` | trusted sources: the standards body, the evidence or guidance body, the terminology and any canon text, with region, licence and access (open, paid, point-only). For health: HL7 FHIR, X12 and ICD-11 for the files; AHRQ Quality Indicators, NCQA HEDIS, NICE and OECD Health Statistics for population health. Paywalled or no-derivatives sources are pointed to, never copied |
+| References | `references.csv` | trusted sources, each in one of the shared slots below: the standards body, the evidence or guidance body, the terminology and any canon text, with region, licence and access (open, paid, point-only). For health: HL7 FHIR, X12 and ICD-11 for the files; AHRQ Quality Indicators, NCQA HEDIS, NICE and OECD Health Statistics for population health. Paywalled or no-derivatives sources are pointed to, never copied |
 | Samples | `samples.csv` | pointers to data for this context: source, kind (real, synthetic, invented), what it shows, state. A package with none has a `gap` row, so the hole is visible |
 
-A router ([`modules/savant/context`](../savant/context/README.md), `context.py detect`) reads only the detectors: about 14 KB for all 29 packages, 2.3% of the bytes in the packs they bind. The full pack loads only when its detector fires. A test checks that no field phrase lives in the router itself.
+## Reference slots: every field filled the same way
+
+Our human (2026-12-29): once the first few are in, the rest live in the same places in the same way, especially the business, project, engineering and safety parts, so someone who opens Studio to make music or edit video gets MIDI, loudness and SFX pipelines and the follow-up answers are better. [`rows/slots.csv`](rows/slots.csv) names twelve slots:
+
+- **Field slots** (filled per package): interchange formats, terminology, evidence or guidance body, regulator, safety, professional body, open data, canon, pipelines.
+- **Shared slots** (filled once in [`rows/shared-references.csv`](rows/shared-references.csv)): project (ISO 21500), accessibility (WCAG 2.2, plus the 2.3.1 flashing guidance for anything tagged `media`), privacy (GDPR, for anything tagged `people`).
+
+`context.py slots <package>` fills each slot from the package, then its parent (`variant_of`), then the shared rows its tags reach. An empty field slot becomes a **gap** carrying a search to run; the fill stays proposed until someone checks the source. `context.py slots` writes every package's table to [`out/slots.csv`](../savant/context/out/slots.csv): 364 slot rows, 236 gaps today, which is the honest size of the backlog.
+
+**First two new fields from the template:** `music-production` (a variant of `electronic-music`, same Derpish terms: MIDI 2.0, MusicXML 4.0, EBU R 128 loudness, the WHO-ITU safe listening standard, AES, Freesound, and the stems to master pipeline) and `video-editing` (no Derpish: OpenTimelineIO, SMPTE timecode, BT.709, ACES, EBU R 128, the flashing guidance, Wikimedia Commons, and the ingest to delivery pipeline). Every URL was seen in a search on 2026-12-29; none of their licences is read yet.
+
+A router ([`modules/savant/context`](../savant/context/README.md), `context.py detect`) reads only the detectors: the detectors for all 31 packages, 2.3% of the bytes in the packs they bind. The full pack loads only when its detector fires. A test checks that no field phrase lives in the router itself.
 
 ## What's here
 

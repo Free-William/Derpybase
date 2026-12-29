@@ -1,0 +1,5 @@
+slot,applies_to,body,name,url,region,licence,access,why,checked
+project,all,ISO,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,international,ISO copyright,"paid, point-only","Shared words for projects, milestones and decisions",url seen in a search 2026-12-29
+accessibility,all,W3C,WCAG 2.2,https://www.w3.org/TR/WCAG22/,international,W3C document licence,open,"Accessibility for any page, chart or app a package produces",url seen in a search 2026-12-29
+accessibility,media,W3C,Understanding SC 2.3.1 Three flashes or below threshold,https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html,international,W3C document licence,open,"Seizure safety for anything that flashes: video, animation, visualizers",url seen in a search 2026-12-29
+privacy,people,European Union,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,EU,"EU legal text, free reuse",open,Data about people; the UK keeps its own copy at legislation.gov.uk,url seen in a search 2026-12-29

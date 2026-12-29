@@ -18,6 +18,7 @@ holds installs for the gate.
     python context.py detect "ask" [--role pm]   the packs whose own detectors fire
     python context.py detect asks.csv   every arm on a sealed ask file -> out/detect[-family].csv
     python context.py cards     one line per pack for small models -> out/pack-cards.csv
+    python context.py slots [package]   fill the shared reference slots; gaps carry a search -> out/slots.csv
     python context.py load manifest.csv   what the plain loader reads, and the installs it holds
 """
 import collections
@@ -612,6 +613,41 @@ def cards():
     return out
 
 
+SLOTS = os.path.join(REPO, "modules", "contexts", "rows")
+
+
+def slots(name):
+    """Fill the shared reference slots (modules/contexts/rows/slots.csv) for one package, the same way for every field
+    (Will 2026-12-29: business, project, engineering and safety parts repeat). Each slot gets the package's own rows,
+    then its parent's (variant_of), then a shared fill whose applies_to is 'all' or one of the package's tags, else a
+    gap carrying a search to run. A gap fill is only proposed: someone checks the source before it becomes a row."""
+    info = package(name)
+    tags = {"all"} | {t for t in info.get("tags", "").split(";") if t}
+    own = read(os.path.join(CONTEXTS, name, "references.csv"))
+    parent = read(os.path.join(CONTEXTS, info["variant_of"], "references.csv")) if info.get("variant_of") else []
+    shared = [r for r in read(os.path.join(SLOTS, "shared-references.csv")) if r["applies_to"] in tags]
+    out = []
+    for s in read(os.path.join(SLOTS, "slots.csv")):
+        for state, rows in (("own", own), ("inherited from " + info.get("variant_of", ""), parent), ("shared", shared)):
+            hits = [r for r in rows if r["slot"] == s["slot"] and r.get("why") != "gap"]
+            if hits:
+                out += [{"package": name, "slot": s["slot"], "state": state, "name": r["name"], "url": r["url"],
+                         "search": ""} for r in hits]
+                break
+        else:
+            if s["kind"] == "field":
+                out.append({"package": name, "slot": s["slot"], "state": "gap", "name": "", "url": "",
+                            "search": s["search"].replace("{field}", info.get("title", name).split(":")[0].lower()),
+                            "status": "proposed"})
+    return out
+
+
+def slot_table():
+    rows = [r for name in sorted(os.listdir(CONTEXTS)) for r in slots(name)]
+    write(os.path.join(OUT, "slots.csv"), rows, ["package", "slot", "state", "name", "url", "search"])
+    return rows
+
+
 def main(argv):
     cmd = argv[0] if argv else "score"
     if cmd == "build":
@@ -639,6 +675,13 @@ def main(argv):
                 print("%.1f  %s  (%s)" % (v, p, why))
     elif cmd == "cards":
         print("%d pack cards -> out/pack-cards.csv" % len(cards()))
+    elif cmd == "slots":
+        if len(argv) > 1:
+            for r in slots(argv[1]):
+                print("%-13s %-10s %s" % (r["slot"], r["state"][:10], r["name"] or "search: " + r["search"]))
+        else:
+            rows = slot_table()
+            print("%d slot rows, %d gaps -> out/slots.csv" % (len(rows), sum(r["state"] == "gap" for r in rows)))
     elif cmd == "load":
         rows = load(read(argv[1]))
         wr = csv.DictWriter(sys.stdout, ["item", "action", "what", "status", "why"], lineterminator="\n")

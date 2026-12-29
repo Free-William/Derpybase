@@ -13,6 +13,7 @@ judged-events,"judged-events: Score integer marks by entry after checking five s
 kitchen,"kitchen: How many can we make with the amounts given? Ask for it when you hear: recipe, how many can i make, ingredients, flour, eggs."
 ledger,"ledger: Signed postings ordered by unique sequence: running balances, overdraft detection, and closing balance Ask for it when you hear: balance, account, overdraft, negative, deposit."
 library-circulation,"library-circulation: Check scan dates one loan at a time. First seen keeps each reader once in order of arrival Ask for it when you hear: loan, borrowed book, branch, library, due."
+music-production,"music-production: Electronic music made of steps, patterns and channels, as Groovy makes it Ask for it when you hear: stem, mixdown, master, mastering, loudness."
 order-disputes,"order-disputes: Hold the total if the newest units disagree. Use whole number keys and amounts Ask for it when you hear: shipment, quantity, disagree, invoice, dispute."
 parcel-returns,"parcel-returns: Report a parcel state only when the latest scans agree Ask for it when you hear: parcel, courier, tracking, scan, delivered."
 pm-status,"pm-status: Project status for a PM: what moved, what is blocked, what needs a decision Ask for it when you hear: status, blocked, blocker, decision, milestone."
@@ -27,4 +28,5 @@ studio-suite,"studio-suite: How the suite reads one row: the field and the value
 tabletop,"tabletop: A group playing a tabletop game by post: its rules, and its world Ask for it when you hear: campaign, house rules, play by post, players, game master."
 tester-breaks,"tester-breaks: Testing: known-bad inputs, mutations and what a check must reject Ask for it when you hear: test, break, mutation, regression, edge case."
 ticketing,"ticketing: Giving seats to waiting groups Ask for it when you hear: seats, tickets, waiting list, theatre, venue."
+video-editing,"video-editing: Video editing: timelines, colour, sound and delivery Ask for it when you hear: video, edit, timeline, clip, cut."
 willows,"willows: Playing in character on the River Bank, in the world of The Wind in the Willows Ask for it when you hear: toad, mole, ratty, badger, river bank."

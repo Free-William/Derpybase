@@ -1,2 +1,2 @@
-role,body,name,url,region,licence,access,why,checked
-standard,MobilityData,GBFS (General Bikeshare Feed Specification),https://github.com/MobilityData/gbfs/blob/master/gbfs.md,international,see repository licence,open,Vehicle availability; loose fit for a lending desk,url seen in a search 2026-12-29; content not reviewed
+slot,body,name,url,region,licence,access,why,checked
+interchange,MobilityData,GBFS (General Bikeshare Feed Specification),https://github.com/MobilityData/gbfs/blob/master/gbfs.md,international,see repository licence,open,Vehicle availability; loose fit for a lending desk,url seen in a search 2026-12-29; content not reviewed

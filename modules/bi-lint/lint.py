@@ -61,14 +61,52 @@ def _iter(el, name):
 
 def _strip(formula):
     """A formula without comments and string literals, so a '/' or ZN inside text doesn't count."""
-    f = re.sub(r"//[^\n]*", "", formula or "")
-    f = re.sub(r'"(?:[^"]|"")*"', '""', f)
-    return re.sub(r"'(?:[^']|'')*'", "''", f)
+    token = r"""'(?:[^']|'')*'|"(?:[^"]|"")*"|//[^\n]*|/\*.*?(?:\*/|$)"""
+    return re.sub(token, " ", formula or "", flags=re.S)
 
 
-# a divisor that converts each row rather than dividing two amounts: summing the converted rows is right
-CONVERT = re.compile(r"(rate|fx|factor|conversion|multiplier|scale|per_|_per\b|units|days_in|hours_in|weight|"
-                     r"exchange|currency|uom|divisor|denominator_const)", re.I)
+def calls(text, *, positions=False):
+    """Yield function names and arguments, matching nested parentheses once."""
+    stack = []
+    for match in re.finditer(r"(\w+)\s*\(|[(),]|\[[^\]]*\]", text):
+        if match[0].endswith("("):
+            stack.append(((match[1] or "").upper(), match.start(), match.end(), []))
+        elif stack and match[0] in (",", ")"):
+            name, pos, start, args = stack.pop()
+            args.append(text[start:match.start()].strip())
+            if match[0] == ",":
+                stack.append((name, pos, match.end(), args))
+            elif name:
+                yield (name, args, pos, match.end()) if positions else (name, args)
+
+
+def fills_zero(text):
+    zero = r"0(?:\.0+)?"
+    for name, args, pos, end in calls(text, positions=True):
+        if name == "ZN":
+            return True
+        if name == "IFNULL" and len(args) == 2 and re.fullmatch(zero, args[1]):
+            return True
+        if name == "ISNULL":
+            tail = text[end:]
+            # Only the THEN immediately after this closing parenthesis belongs to this test.
+            if re.match(r"\s+THEN\b", tail, re.I):
+                prefix = re.search(r"\bIF\s+(NOT\s+)?$", text[:pos], re.I)
+                if prefix:
+                    branch = r"\s+THEN\s+" + zero + r"\s+(?:ELSEIF|ELSE|END)\b"
+                    if prefix[1]:
+                        branch = r"\s+THEN\s+(?:(?!\b(?:IF|ELSEIF|ELSE|END)\b).)+?\s+ELSE\s+" + zero + r"\s+END\b"
+                    if re.match(branch, tail, re.I | re.S):
+                        return True
+        if name == "IIF" and len(args) >= 3:
+            cond = re.fullmatch(r"(NOT\s+)?ISNULL\s*\((?:[^()]|\([^()]*\))*\)", args[0], re.I)
+            if cond and re.fullmatch(zero, args[2 if cond[1] else 1]):
+                return True
+    return False
+
+
+CONVERT = re.compile(r"(?:[a-z]{3}[ _])?(?:fx|exchange|currency)(?:[ _](?:rate|multiplier))?|conversion[ _]factor|unit[ _]conversion|rate|factor|conversion|multiplier|scale|"
+                     r"\w+[ _]per[ _]\w+(?: rate)?|(?:days|hours)_in_\w+|uom|divisor|denominator_const", re.I)
 NUM = r"(?:-?\(?\s*-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?\s*\)?)"
 
 
@@ -93,7 +131,7 @@ def _divisor(rest):
 
 
 def _constant(op):
-    o = op.strip()
+    o = re.sub(r"\[Parameters\]\.\[[^\]]+\]", "1", op.strip(), flags=re.I)
     if re.fullmatch(NUM, o, re.I):
         return True
     if o.lower().startswith("[parameters]."):
@@ -114,7 +152,8 @@ def row_ratio(formula, dims=(), names=None):
         f = re.sub(r"\{\s*(FIXED|INCLUDE|EXCLUDE)\b[^{}]*\}", "[lod]", f, flags=re.I)
         if not re.search(r"\{\s*(FIXED|INCLUDE|EXCLUDE)\b[^{}]*\}", f, re.I) and LOD.search(f):
             break                                           # an unbalanced brace: leave it to the aggregate check
-    if AGG.search(f):
+    if any(AGG.fullmatch(name + "(") and not (name in {"MIN", "MAX"} and len(args) == 2)
+           for name, args in calls(f)):
         return False
     for m in re.finditer(r"/", f):
         op = _divisor(f[m.end():])
@@ -123,8 +162,8 @@ def row_ratio(formula, dims=(), names=None):
         fields = re.findall(r"\[[^\]]+\]", op)
         if fields and all(x in dims or x.lower() == "[parameters]" for x in fields):
             continue
-        label = " ".join([op] + [(names or {}).get(x, "") for x in fields])
-        if fields and CONVERT.search(label) and "[lod]" not in op:
+        if len(fields) == 1 and op.strip("() ") == fields[0] and any(
+                CONVERT.fullmatch(x) for x in (fields[0][1:-1], (names or {}).get(fields[0], ""))):
             continue
         return True
     return False
@@ -152,25 +191,42 @@ def calcs(root):
             if _base(c.tag) != "column":
                 continue
             calc = next((x for x in c if _base(x.tag) == "calculation"), None)
-            if calc is not None and calc.get("formula") is not None:
+            if c.get("name") and calc is not None and calc.get("formula") is not None:
                 out[(dsn, c.get("name"))] = {"formula": calc.get("formula"), "caption": c.get("caption") or c.get("name").strip("[]")}
     for dep in _iter(root, "datasource-dependencies"):
         dsn = dep.get("datasource")
         for c in dep:
             calc = next((x for x in c if _base(x.tag) == "calculation"), None) if _base(c.tag) == "column" else None
-            if calc is not None and calc.get("formula") is not None:
+            if c.get("name") and calc is not None and calc.get("formula") is not None:
                 out.setdefault((dsn, c.get("name")), {"formula": calc.get("formula"), "caption": c.get("caption") or c.get("name").strip("[]")})
     return out
 
 
 def _expand(formula, dsn, cs, depth=0):
     """The formula with every calculated field it reads written out, so a ZN or division one level down counts."""
-    if depth > 8:
-        return formula
-    def sub(m):
-        c = cs.get((dsn, m.group(0)))
-        return "(%s)" % _expand(c["formula"], dsn, cs, depth + 1) if c else m.group(0)
-    return re.sub(r"\[[^\]]+\]", sub, formula or "")
+    memo = {}
+    limit = 65536
+
+    def expand(text, level):
+        parts, start, remaining = [], 0, limit
+        for match in re.finditer(r"\[[^\]]+\]", text):
+            field = match[0]
+            value = field
+            key = (field, level)
+            c = cs.get((dsn, field))
+            if c and level < 8:
+                if key not in memo:
+                    memo[key] = "(" + expand(c["formula"], level + 1) + ")"
+                value = memo[key]
+            prefix = text[start:match.start()]
+            parts.extend((prefix, value))
+            remaining -= len(prefix) + len(value)
+            start = match.end()
+            if remaining <= 0:
+                break
+        return ("".join(parts) + text[start:start+max(0, remaining)])[:limit]
+
+    return expand(formula or "", depth)
 
 
 def caption_of(root, dsn, field):
@@ -208,9 +264,10 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
     out = []
     name = ws.get("name")
     marks = drawn_marks(ws)
-    stacked = bool(marks & {"Bar", "Area"}) and any(_base(e.tag) == "color" for e in ws.iter())
-    part_whole = "Pie" in marks or stacked
     shelves = " ".join((x.text or "") for x in ws.iter() if _base(x.tag) in ("rows", "cols"))
+    stacked = bool(marks & {"Bar", "Area"}) and any(
+        e.get("column", "") not in shelves for e in _iter(ws, "color"))
+    part_whole = "Pie" in marks or stacked
     used = set()
     for dep in _iter(ws, "datasource-dependencies"):
         dsn = dep.get("datasource")
@@ -231,13 +288,19 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
             cap = c["caption"] if c else caption_of(root, dsn, col)
             tc = next((x for x in ci if _base(x.tag) == "table-calc"), None)
             ex = _expand(c["formula"], dsn, cs) if c else ""
-            if c and der in ("Sum", "Avg") and row_ratio(ex, {f for d, f in dims if d == dsn},
-                                                       {f: caption_of(root, dsn, f) for f in re.findall(r"\[[^\]]+\]", ex)}):
+            dimensions = {f for d, f in dims if d == dsn}
+            names = {f: caption_of(root, dsn, f) for f in set(re.findall(r"\[[^\]]+\]", ex))}
+            if c and der in ("Sum", "Avg") and row_ratio(ex, dimensions, names):
                 out.append(("L1" if der == "Sum" else "L1a", name, cap, "%s(%s) where %s = %s" % (der.upper(), cap, cap, c["formula"].strip())))
-            if der == "CountD" and tc is not None and tc.get("type") == "PctTotal" and part_whole:
+            clean = _strip(ex)
+            for fn, args in calls(clean):
+                if fn in ("SUM", "AVG") and len(args) == 1 and row_ratio(args[0], dimensions, names):
+                    out.append(("L1" if fn == "SUM" else "L1a", name, cap, clean.strip()))
+            calculated_pct = re.search(r"\bCOUNTD\s*\([^()]*\)\s*/\s*TOTAL\s*\(\s*COUNTD\s*\(", clean, re.I)
+            if part_whole and (calculated_pct or (der == "CountD" and tc is not None and tc.get("type") == "PctTotal")):
                 out.append(("L2", name, cap, "percent of total of COUNTD(%s), drawn as %s" % (cap, "a pie" if "Pie" in marks else "a stack")))
-            if c and der not in ("None",) and ZERO_FILL.search(_strip(ex)) and not TABLE_CALC.search(_strip(ex)):
-                out.append(("L4", name, cap, "%s reads %s" % (cap, c["formula"].strip())))
+            if c and fills_zero(clean) and not re.search(r"\bLOOKUP\s*\(", clean, re.I):
+                out.append(("L4", name, cap, "%s reads %s" % (cap, c["formula"].strip()), (dsn, col)))
     if marks & {"Bar", "Area"}:
         for e in _iter(ws, "encoding"):
             f = e.get("field") or ""
@@ -247,6 +310,17 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
             cap = caption_of(root, dsn, "[%s]" % re.sub(r"^\[\w+:|:\w+\]$", "", inst).strip("[]"))
             if e.get("scale") in ("log", "symlog"):
                 out.append(("L3", name, cap, "value axis on a %s scale" % e.get("scale")))
+                continue
+            if e.get("include-zero") == "false":
+                out.append(("L3", name, cap, "value axis excludes zero"))
+                continue
+            rt = e.get("range-type") or ""
+            try:
+                if (rt == "fixed" or rt.endswith("fixedmax")) and float(e.get("max")) < 0:
+                    out.append(("L3", name, cap, "value axis fixed to " + e.get("max")))
+                    continue
+            except (TypeError, ValueError):
+                pass
             if e.get("range-type") not in ("fixed", "fixedmin", "fixedminindependentmax", "fixedminuniformmax"):
                 continue
             try:
@@ -272,17 +346,17 @@ def lint(path):
     dims = dims_of(root)
     zero_seen = {}
     for ws in sheets:
-        for rid, sheet, field, detail in lint_sheet(root, ws, cs, dims):
+        for rid, sheet, field, detail, *identity in lint_sheet(root, ws, cs, dims):
             r = dict(rules["L1"], severity="check", why="an average of a ratio computed row by row: every row weighs the "
                      "same, which is sometimes meant (an average rate per claim) and often not") if rid == "L1a" else rules[rid]
-            if rid == "L4" and field in zero_seen:       # once per field: the same calculation on ten sheets is one finding
-                zero_seen[field]["also_on"].append(sheet)
+            if rid == "L4" and identity[0] in zero_seen:       # once per field: the same calculation on ten sheets is one finding
+                zero_seen[identity[0]]["also_on"].append(sheet)
                 continue
             f = {"rule": r["id"], "name": r["name"], "severity": r["severity"], "workbook": wb, "sheet": sheet,
                  "field": field, "detail": detail, "why": r["why"], "fix": r["fix"]}
             if rid == "L4":
                 f["also_on"] = []
-                zero_seen[field] = f
+                zero_seen[identity[0]] = f
             findings.append(f)
     return {"workbook": wb, "sheets": len(sheets), "findings": findings}
 
@@ -308,9 +382,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     results = [lint(f) for f in a.files]
     os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "lint.json"), "w") as f:
+    with open(os.path.join(a.out, "lint.json"), "w", encoding="utf-8") as f:
         json.dump({"by": VERSION, "rules": RULES, "results": results}, f, indent=1)
-    with open(os.path.join(a.out, "lint.md"), "w") as f:
+    with open(os.path.join(a.out, "lint.md"), "w", encoding="utf-8") as f:
         f.write(lint_md(results))
     n = sum(len(r["findings"]) for r in results)
     print("%d workbook(s), %d finding(s); lint.md and lint.json in %s" % (len(results), n, a.out))

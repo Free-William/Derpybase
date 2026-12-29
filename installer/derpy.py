@@ -930,14 +930,28 @@ def door_state():
     receipts, for its owner) and the passes. Reading grants nothing."""
     door = door_mod()
     d = door.Door(DOOR_STATE)
-    if not (DOOR_STATE / "install.csv").exists():
-        return {"installed": False, "offer": None, "events": [], "passes": [], "items": {}}
+    if not (DOOR_STATE / "install.csv").exists() or not d.installed():     # a client install has no door
+        return {"installed": False, "offer": None, "events": [], "events_total": 0, "passes": [], "items": {}}
     items = {}
     for r in d._csv("receipts.csv"):
         if r["kind"] == "do":
             items["%s:%s" % (r["pass"], r["n"])] = [r["src"], r["dst"], r["verb"]]
-    return {"installed": True, "offer": d.offer(), "events": d.events()[-300:], "passes": d._csv("passes.csv"),
-            "items": items}
+    events = d.events()
+    return {"installed": True, "offer": d.offer(), "events": events[-300:], "events_total": len(events),
+            "passes": d._csv("passes.csv"), "items": items}
+
+
+def door_page(token):
+    """The live door page and its CSP. It runs on Home's origin with Home's token, and it shows names agents
+    wrote, so only its own script may run (a fresh nonce each time) and it may only talk to Home."""
+    nonce = secrets.token_urlsafe(18)
+    page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", token)
+    if page.count("<script>") != 1:
+        raise ValueError("the door page should have exactly one script")
+    page = page.replace("<script>", '<script nonce="%s">' % nonce)
+    csp = ("default-src 'none'; script-src 'nonce-%s'; style-src 'unsafe-inline'; img-src data:; "
+           "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % nonce)
+    return page, csp
 STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
 color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
@@ -967,7 +981,7 @@ class Home(http.server.BaseHTTPRequestHandler):
         cookie = self.headers.get("Cookie") or ""
         m = re.search(r"(?:^|;\s*)derpy_t=([A-Za-z0-9_-]+)", cookie)
         given = (m.group(1) if m else "") or self.headers.get("X-Derpy-Token", "") or q.get("t", [""])[0]
-        return secrets.compare_digest(given, self.token)
+        return given.isascii() and secrets.compare_digest(given, self.token)
 
     def _send(self, code, body, ctype="application/json", extra=None):
         if isinstance(body, (dict, list)):
@@ -978,6 +992,11 @@ class Home(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if ctype.startswith("text/html") and "Content-Security-Policy" not in (extra or {}):
+            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; "
+                             "style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; "
+                             "base-uri 'none'; object-src 'none'; frame-ancestors 'self'")
         self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
@@ -1001,6 +1020,8 @@ class Home(http.server.BaseHTTPRequestHandler):
                  ".twb": "application/xml", ".xlsx": "application/octet-stream"}.get(p.suffix.lower(),
                                                                                   "application/octet-stream")
         extra = {}
+        if root == REPO:
+            extra["Content-Security-Policy"] = "sandbox allow-scripts allow-downloads; connect-src 'none'; form-action 'none'"
         if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
             # Files in the workspace may have come from anywhere: never run them on Home's origin.
             ctype = "text/plain; charset=utf-8"
@@ -1045,8 +1066,8 @@ class Home(http.server.BaseHTTPRequestHandler):
                                                           "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                                           "img-src data:; form-action 'none'"})
         if u.path in ("/door", "/door/"):
-            page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", self.token)
-            return self._send(200, page, "text/html; charset=utf-8", cookie)
+            page, csp = door_page(self.token)
+            return self._send(200, page, "text/html; charset=utf-8", dict(cookie, **{"Content-Security-Policy": csp}))
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -1055,7 +1076,10 @@ class Home(http.server.BaseHTTPRequestHandler):
             job = Job.jobs.get(u.path.rsplit("/", 1)[-1])
             if not job:
                 return self._send(404, {"error": "no such job"})
-            return self._send(200, job.view(int(q.get("since", ["0"])[0])))
+            since = q.get("since", ["0"])[0]
+            if not re.fullmatch(r"[0-9]{1,12}", since):
+                return self._send(400, {"error": "invalid job offset"})
+            return self._send(200, job.view(int(since)))
         if u.path.startswith("/api/plan/"):
             try:
                 return self._send(200, read_plan(urllib.parse.unquote(u.path[len("/api/plan/"):])))
@@ -1068,8 +1092,13 @@ class Home(http.server.BaseHTTPRequestHandler):
             return self._send(421, {"error": "wrong host"})
         u = urllib.parse.urlsplit(self.path)
         # POSTs need the header too: a cookie alone could ride along on a cross-site form.
-        n = int(self.headers.get("Content-Length") or 0)
-        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
+        length = self.headers.get("Content-Length", "0")
+        if (not re.fullmatch(r"[0-9]{1,15}", length) or "Transfer-Encoding" in self.headers
+                or (hasattr(self.headers, "get_all") and len(self.headers.get_all("Content-Length", [])) > 1)):
+            return self._send(400, {"error": "invalid request length"})
+        n = int(length)
+        given = self.headers.get("X-Derpy-Token", "")
+        if not given.isascii() or not secrets.compare_digest(given, self.token):
             # Read a small refused body before answering: on Windows, closing a socket with unread bytes sends a
             # reset, and the caller sees ConnectionAbortedError instead of the 401 (seen in CI on 2026-12-16).
             if 0 < n <= 64 * 1024:
@@ -1080,7 +1109,7 @@ class Home(http.server.BaseHTTPRequestHandler):
         raw = self.rfile.read(n) if n else b""
         try:
             return self._send(200, post(u.path, raw, self.headers))
-        except (ValueError, RuntimeError) as e:
+        except (ValueError, RuntimeError, KeyError, TypeError) as e:
             return self._send(400, {"error": str(e)})
 
 
@@ -1135,6 +1164,8 @@ def samples():
 def post(path, raw, headers):
     body = json.loads(raw.decode("utf-8") or "{}") if headers.get("Content-Type", "").startswith(
         "application/json") else {}
+    if not isinstance(body, dict):
+        raise ValueError("expected a JSON object")
     if path == "/api/seen":
         cfg = load_config()
         cfg["home_seen"] = True
@@ -1164,7 +1195,9 @@ def post(path, raw, headers):
             raise ValueError("no file %r in drop-files-here" % name)
         return start_plan(src)
     if path == "/api/approve":
-        name = body["name"]
+        name = body.get("name")
+        if not isinstance(name, str) or not name:
+            raise ValueError("approval needs a plan name")
         steps = approve_steps(name, body.get("approvals") or []) + (load_steps(name) if body.get("load") else [])
         if not steps:
             raise ValueError("pick at least one column")
@@ -1234,7 +1267,7 @@ def post(path, raw, headers):
         return door_state()
     if path == "/api/door/stop":
         # The owner's Stop, from Home: Home runs as the owner, outside every agent's sandbox.
-        if not (DOOR_STATE / "install.csv").exists():
+        if not (DOOR_STATE / "install.csv").exists() or not door_mod().Door(DOOR_STATE).installed():
             raise ValueError("the little door isn't installed on this PC")
         door_mod().Door(DOOR_STATE).stop(bool(body.get("on")), by="owner-home")
         return door_state()
@@ -1277,13 +1310,43 @@ class ShareHome(Home):
     PC's address only, and never the paths share-rows.csv denies. Everything else is Home, unchanged."""
     allowed = ""
     bind = ""
+    _failures = []
+    _lock = threading.Lock()
+
+    def _file(self, root, rel):
+        if root == WORK:
+            try:
+                sub = urllib.parse.unquote(rel).partition("/")[0]
+                if sub not in ("exports", "demos") or (WORK / sub).is_symlink():
+                    raise ValueError
+                (WORK / urllib.parse.unquote(rel)).resolve().relative_to((WORK / sub).resolve())
+            except (ValueError, OSError):
+                return self._send(403, {"error": "outside shared downloads"})
+        return super()._file(root, rel)
+
+    def _send(self, code, body, ctype="application/json", extra=None):
+        if code == 401:
+            with self._lock:
+                self._failures.append(time.monotonic())
+        if isinstance(body, dict) and "doctor" in body:
+            body = dict(body, home="", work="[shared computer]", user="", agents=[], doctor=[], tools=[])
+        if isinstance(body, (dict, list)):
+            body = share_mod().public_result(body, (str(HOME), str(WORK), str(REPO), str(Path.home())))
+        return super()._send(code, body, ctype, extra)
 
     def _host_ok(self):
-        return (self.headers.get("Host") or "").lower() == "%s:%d" % (self.bind, self.port)
+        return (self.headers.get("Host") or "").lower() == share_mod().authority(self.bind, self.port)
 
     def _gate(self):
         if self.client_address[0] != self.allowed:
             self._send(403, {"error": "this computer's LAN view is only for one other computer"})
+            return False
+        with self._lock:
+            cutoff = time.monotonic() - 60
+            self._failures[:] = [t for t in self._failures if t >= cutoff]
+            limited = len(self._failures) >= int(share_mod().setting("attempts"))
+        if limited:
+            self._send(429, {"error": "wait one minute before retrying pairing"})
             return False
         if share_mod().is_denied(urllib.parse.urlsplit(self.path).path):
             self._send(403, {"error": "that is only for the person at this computer"})
@@ -1306,6 +1369,10 @@ def start_share(cfg, server_cls):
         return ""
     ShareHome.token, ShareHome.port, ShareHome.bind, ShareHome.allowed = sh["token"], sh["port"], sh["bind"], sh["for"]
     try:
+        if ":" in sh["bind"]:
+            class IPv6Server(server_cls):
+                address_family = socket.AF_INET6
+            server_cls = IPv6Server
         lan = server_cls((sh["bind"], sh["port"]), ShareHome)
     except OSError as e:
         note("the LAN view couldn't start on %s:%d (%s): Home still runs here" % (sh["bind"], sh["port"], e))
@@ -1453,10 +1520,10 @@ def uninstall(everything=False):
     # (ping waits even without a console; timeout doesn't.)
     if WINDOWS:
         # Two tries, from a folder outside HOME, in case something inside is still closing.
-        rm = 'rmdir /s /q "%s"' % HOME
-        # One string, so the quotes reach cmd as written (a list would have them backslash-escaped).
-        subprocess.Popen('cmd /c "ping -n 3 127.0.0.1 >nul & %s & ping -n 3 127.0.0.1 >nul & if exist "%s" %s"'
-                         % (rm, HOME, rm), cwd=os.environ.get("SystemRoot") or "C:\\",
+        script = ("1..2 | ForEach-Object { Start-Sleep -Seconds 2; "
+                  "Remove-Item -LiteralPath $env:DERPY_REMOVE_HOME -Recurse -Force -ErrorAction SilentlyContinue }")
+        subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                         env=dict(os.environ, DERPY_REMOVE_HOME=str(HOME)), cwd=os.environ.get("SystemRoot") or "C:\\",
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     else:
@@ -1507,7 +1574,7 @@ def update(quiet=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
     ref = cfg.get("ref") or "master"
-    if not re.match(r"^[A-Za-z0-9._/-]+$", ref):      # "local copy": a zip or folder install updates from master
+    if not valid_update_ref(ref):      # "local copy": a zip or folder install updates from master
         ref = "master"
     say("  updating DERPYBase from %s ..." % ref)
     if WINDOWS:
@@ -1748,6 +1815,11 @@ def auto_update_cli(argv):
 
 # ------------------------------------------------------------------------------- staying up to date
 
+def valid_update_ref(ref):
+    return isinstance(ref, str) and ".." not in ref and not ref.endswith(".") and bool(
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", ref))
+
+
 def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
     import urllib.request
     req = urllib.request.Request("https://api.github.com/repos/%s/commits/%s" % (repo, ref),
@@ -1765,7 +1837,7 @@ def wished_update(cfg, wish, launch=None):
     if cfg.get("update_ask_done") == key:
         return "asked before"
     ref, commit = wish.get("ref") or "", wish.get("commit") or ""
-    if ref and not re.fullmatch(r"[A-Za-z0-9._/-]+", ref) or commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+    if ref and not valid_update_ref(ref) or commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         return "ask ignored (not a branch or commit)"
     cfg["update_ask_done"] = key
     same_ref = not ref or ref == cfg.get("ref")
@@ -1795,7 +1867,7 @@ def request_update():
     any sandbox, updates within five minutes."""
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / ".derpy-update-request").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "utf-8")
-    ok("asked for an update: the five-minute check runs it outside your sandbox (derpy update --here runs it now)")
+    ok("asked for an update: the five-minute check runs it outside your sandbox")
     return 0
 
 
@@ -1805,6 +1877,8 @@ def requested_update(launch=None):
     if not req.exists():
         return ""
     req.unlink()
+    if load_config().get("auto_update") is False:
+        return "off"
     (launch or _launch_self_update)()
     return "updating, as an agent asked"
 
@@ -1815,7 +1889,7 @@ def maybe_update(cfg, now=None, fetch=None, launch=None):
     a copy installed from a folder never updates itself. Returns what it did, for link.log."""
     now = time.time() if now is None else now
     ref = cfg.get("ref") or ""
-    if cfg.get("auto_update") is False or not re.match(r"^[A-Za-z0-9._/-]+$", ref):
+    if cfg.get("auto_update") is False or not valid_update_ref(ref):
         return "off"
     if now - float(cfg.get("update_checked") or 0) < float(cfg.get("update_every_hours") or 6) * 3600:
         return "not yet"
@@ -1988,6 +2062,8 @@ def agents_cli(argv):
     if argv and argv[0] == "--setup":
         return agents_setup()
     if argv and argv[0] == "--install":
+        if under_an_agent():
+            raise SystemExit("Only a person can install agent tools.")
         sys.path.insert(0, str(HERE))
         import connect as link
         rows = [r for r in link.runners() if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
@@ -2008,6 +2084,8 @@ def agents_cli(argv):
                 cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | {r["app"]})
         save_config(cfg)
         return 0
+    if argv[:2] in (["--wake", "on"], ["--wake", "off"]) and under_an_agent():
+        raise SystemExit("Only the person at this computer can change timer wakes")
     if argv and argv[0] == "--wake":
         cfg = load_config()
         sys.path.insert(0, str(HERE))
@@ -2124,7 +2202,8 @@ def share_cli(cfg, link, argv):
                                                                                   share["port"], addr))
         if cfg.get("link_path"):
             link.share_announce(cfg, HOME, sh.offer_body(share, cfg["link_name"]))
-            ok("told the link, so the front PC can open it with: derpy view %s" % cfg["link_name"])
+            ok("on the front PC run derpy view %s and check the address %s" % (cfg["link_name"], sh.endpoint(share)))
+            say("  Pairing code (keep private) " + share["token"])
         else:
             note("on the front PC, open %s" % sh.url(share))
         if restart_home_if_running():
@@ -2281,13 +2360,18 @@ def link_cli(cmd, argv):
         if not offer:
             raise SystemExit("box:%s hasn't switched its LAN view on. On it: derpy share on --for %s"
                              % (box, cfg.get("link_name", "this-pc")))
-        mine = share_mod().lan_address(offer["url"].split("//")[1].split(":")[0])
-        if mine and mine != offer.get("for"):
-            note("box:%s opened its view for %s, but this computer is %s now (its address changed?). On %s: "
-                 "derpy share on --for %s" % (box, offer.get("for"), mine, box, cfg.get("link_name", "this-pc")))
-        ok("opening box:%s's Home: %s" % (box, offer["url"].split("?")[0]))
-        if not open_url(offer["url"]):
-            note("open this in your browser: %s" % offer["url"])
+        sh = share_mod()
+        if not sh.valid_offer(offer, box):
+            raise SystemExit("Invalid LAN offer. Ask the other computer to share again.")
+        mine = sh.lan_address(urllib.parse.urlsplit(offer["url"]).hostname)
+        if mine != offer["for"]:
+            raise SystemExit("This offer is for a different network address. Ask the other computer to share again.")
+        say("Check that %s matches the address shown on %s." % (offer["url"], box))
+        token = getpass.getpass("If it matches, enter the pairing code shown there: ")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{32}", token):
+            raise SystemExit("Invalid pairing code")
+        if not open_url(offer["url"] + "?t=" + token):
+            raise SystemExit("Could not open the browser. Use the address shown on the sharing computer.")
         return 0
     if cmd == "digest":
         import bus_digest
@@ -2505,7 +2589,7 @@ def main(argv=None):
     if cmd == "start":
         return start_background()
     if cmd == "self-update":
-        return self_update()
+        return request_update() if under_an_agent() else self_update()
     if cmd == "sandbox":
         return sandbox_cli(argv)
     if cmd == "push":
@@ -2660,7 +2744,7 @@ def main(argv=None):
     if cmd == "update":
         if argv and argv[0] == "--auto":
             return auto_update_cli(argv[1:])
-        if under_an_agent() and "--here" not in argv:
+        if under_an_agent():
             return request_update()
         return update()
     if cmd == "add":

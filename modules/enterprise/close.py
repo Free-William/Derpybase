@@ -66,7 +66,10 @@ def receive(s):
         raise ValueError("missing roster or remittance")
     s["files"] = files
     # Audit the synthetic ledger separately. Its answers never enter the calculation.
-    with gzip.open(s["root"] / "answer_key/busters_planted.csv.gz", "rt", encoding="utf-8") as f:
+    # C86 ENT-02: the person signs the ledger's exact bytes too, not only the rows it held for this month.
+    raw = (s["root"] / "answer_key/busters_planted.csv.gz").read_bytes()
+    s["ledger_sha256"] = hashlib.sha256(raw).hexdigest()
+    with io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(raw)), encoding="utf-8") as f:
         ledger = csv.DictReader(f)
         if not {"delivery_month", "buster", "feed", "detail"}.issubset(ledger.fieldnames or []):
             raise ValueError("malformed audit ledger")
@@ -77,17 +80,45 @@ def receive(s):
                 s["holds"].append(("ledger", i, r["buster"], r["feed"], r["detail"]))
 
 
+def _flag(s, mid, feed, i):
+    """C86 ENT-01: a held row that speaks about this member's month (a termination, an unreadable date, a void)
+    stops the member clearing on its own: reconcile turns them into a ticket instead."""
+    if mid:
+        s.setdefault("flagged", defaultdict(list))[mid].append((feed, i))
+
+
 def roster(s):
     active = defaultdict(list)
+    spans = defaultdict(list)   # each active 030 row's span, by member
+    quiet = []                  # held rows with readable dates that don't touch this month
+    s.setdefault("flagged", defaultdict(list))
     for i, r in enumerate(s["MCD_ROSTER"], 2):
         mid = r["medicaid_id"].strip()
-        start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
+        try:
+            start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
+        except (TypeError, ValueError):
+            # C86 ENT-01: one bad date (2024-02-30) aborted the whole close; now that row is held with its reason
+            s["holds"].append(("834", i, "unreadable eligibility date"))
+            _flag(s, mid, "834", i)
+            continue
+        touches = start.isoformat()[:7] <= s["month"] <= end.isoformat()[:7]
         if not mid or end < start or r["maintenance_type"] != "030" or not r["rate_cell"]:
             s["holds"].append(("834", i, "missing key, invalid span or termination"))
-        elif not start.isoformat()[:7] <= s["month"] <= end.isoformat()[:7]:
+            if touches or end < start:
+                _flag(s, mid, "834", i)
+            else:
+                quiet.append((mid, i, start, end))
+        elif not touches:
             s["holds"].append(("834", i, "outside coverage"))
         else:
             active[mid].append((i, r["rate_cell"]))
+            spans[mid].append((start, end))
+    # C86 review (antigravity F2): a retro 024 ending last month (Gearwell B12/B14) still terminates the very span
+    # an active 030 row claims, so a held row overlapping an active span stops clearance too. A closed old span
+    # (2023-01-01..2023-12-31 beside 2024-01-01..) overlaps nothing and says nothing about this month.
+    for mid, i, start, end in quiet:
+        if any(start <= b and end >= a for a, b in spans.get(mid, ())):
+            _flag(s, mid, "834", i)
     s["active"] = active
 
 
@@ -99,22 +130,41 @@ def reconcile(s):
         if not ref or ref in seen:
             raise ValueError("blank or repeated remittance at line %d" % i)
         seen.add(ref)
-        if not mid or r["payment_month"] != s["month"] or r["coverage_month"] != s["month"] or r["adjustment_reason"]:
-            s["holds"].append(("820", i, "missing key, adjustment or other period"))
+        # a void or adjustment for this coverage month speaks about this month's payment, even if paid later
+        # C86 review (antigravity F3): a blank, padded or impossible coverage month can't be shown to be another
+        # month, so like an unreadable 834 date it fails closed and stops the member clearing
+        cm = r["coverage_month"]
+        readable = bool(re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", cm or ""))
+        this_month = cm == s["month"]
+        if not mid or r["payment_month"] != s["month"] or not this_month or r["adjustment_reason"]:
+            s["holds"].append(("820", i, "missing key, adjustment or other period" if readable
+                               else "unreadable coverage month"))
+            if this_month or not readable:
+                _flag(s, mid, "820", i)
             continue
         value = r["capitation_amount"]
         if not re.fullmatch(r"[0-9]+[.][0-9]{2}", value) or Decimal(value) <= 0:
             s["holds"].append(("820", i, "invalid current amount"))
+            _flag(s, mid, "820", i)
             continue
         payments[mid].append((i, r["rate_cell"], value))
+    flagged = s.get("flagged", {})
     for mid in sorted(set(s["active"]) | set(payments)):
         a, b = s["active"][mid], payments[mid]
-        if len(a) == len(b) == 1 and a[0][1] == b[0][1]:
+        held = sorted(flagged.get(mid, []))
+        if len(a) == len(b) == 1 and a[0][1] == b[0][1] and not held:
             s["matched"].append((mid, b[0][2], b[0][1]))
             continue
         reasons = [label for label, rows in (("834", a), ("820", b)) if len(rows) != 1]
-        why = "missing or duplicate " + " and ".join(reasons) if reasons else "rate cell mismatch"
-        s["tickets"].append(dict(member=mid, reason=why, roster=[x[0] for x in a], payments=[x[0] for x in b]))
+        why = ("missing or duplicate " + " and ".join(reasons) if reasons
+               else "rate cell mismatch" if a[0][1] != b[0][1] else "")
+        if held:
+            note = "held " + " and ".join(sorted({f for f, _ in held})) + (" row" if len(held) == 1 else " rows")
+            note += " this month"
+            why = why + "; " + note if why else note
+        # held rows are listed apart: they are already counted once, as holds
+        s["tickets"].append(dict(member=mid, reason=why, roster=[x[0] for x in a], payments=[x[0] for x in b],
+                                 held=["%s:%d" % x for x in held]))
 
 
     for feed, key, side in (("MCD_ROSTER", "834", "roster"), ("CAP_820", "820", "payments")):
@@ -229,6 +279,11 @@ def project(tickets, principal, snap):
             treatment = snap.column(principal, "ticket", a)["treatment"]
             if treatment == "show":
                 row[a] = t[a]
+                if a == "reason" and t.get("held") and snap.column(principal, "ticket", "member")["treatment"] == "show":
+                    # C86 review (antigravity F5): the held feed:line refs show on the tracker too, not only in the
+                    # signed state. A line number leads back to the member in the delivered file, so only someone
+                    # who may already see the member gets it.
+                    row[a] += " (" + ", ".join(t["held"]) + ")"
             elif treatment == "mask":
                 row[a] = "•••"
         result[key] = row
@@ -269,11 +324,15 @@ TOOLS = {"close:" + f.__name__: f for f in (receive, roster, reconcile, refresh)
 
 
 def _canon(value):
-    """Same facts, same digest: lists are sorted by their own JSON, so iteration order can't change what a person signs.
+    """Same facts, same digest: lists and sets are sorted by their own JSON, so iteration order can't change what a person signs.
+    A tuple is one record whose places mean something (("ledger", row, buster, feed, detail)), so it keeps its order:
+    C86 ENT-02 found sorting inside it let swapped buster/feed columns sign the same.
     The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
     if isinstance(value, dict):
         return {k: _canon(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple, set)):
+    if isinstance(value, tuple):
+        return [_canon(v) for v in value]
+    if isinstance(value, (list, set)):
         items = [_canon(v) for v in value]
         return sorted(items, key=lambda v: json.dumps(v, sort_keys=True, default=str))
     return value

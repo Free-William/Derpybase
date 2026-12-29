@@ -114,6 +114,7 @@
   function test(w, c) {
     var m = /^viz=(.+)$/.exec(w); if (m) return m[1].split('|').indexOf(st.viz) >= 0;
     var fm = /^fn:(.+)$/.exec(w); if (fm) return !!(c.fn && c.fn.t === fm[1]);
+    var zm = /^zone=(.+)$/.exec(w); if (zm) return !!c._zone && zm[1].split('|').indexOf(c._zone) >= 0;   /* screen zones: a signal scoped to where the object sits (rows zone:*) */
     var hm = /^holder=(.+)$/.exec(w); if (hm) return hm[1].split('|').indexOf(c._on) >= 0;   /* B3: a signal scoped to what was clicked: field, mark, shelf, link, canvas */
     return !!(WHEN[w] && WHEN[w](c));
   }
@@ -121,6 +122,7 @@
   function score(a, c) {
     var why = [['weight in actions.csv', +a.weight || 0]];
     likelyOf(a).forEach(function (l) { if (l.signal.split('&').every(function (w) { return test(w, c); })) why.push([l.why + ' (likely.csv: ' + l.signal + ')', +l.boost]); });
+    var z = ZBY[c._zone]; if (z && z.leads.indexOf(a.listed_under) >= 0) why.push([a.listed_under + ' leads in the ' + z.label + ' zone (zone:' + z.id + ')', rule('zone_lead', 25)]);
     var u = habits()[a.id] || 0; if (u) why.push(['you picked it ' + u + ' time' + (u > 1 ? 's' : '') + ' before', Math.min(rule('menu_learn_cap', 30), u * rule('menu_learn', 6))]);
     return { total: why.reduce(function (s, x) { return s + x[1]; }, 0), why: why };
   }
@@ -129,6 +131,73 @@
      the behaviours of its kind and of every kind above it (isa). No holder table: the kind is the holder. Right-click,
      click, hover and the / palette are all views of that same list. */
   var O = window.SUITE_OBJ, BEH = O.of('behavior').map(function (b) { return O.rec(b); });
+  /* ---- screen zones (Will, 2026-12-28): the same object offers a different default list by where it sits. Each zone is
+     rows (rows/objects.csv zone:*): the page parts it covers (selector, nearest wins), the headings that lead there, the
+     ones that fold under More (never removed), and the Edit headings it brings into Using as a one-step edit. ---- */
+  var ZONES = O.of('zone').map(function (e) { var r = O.rec(e); ['leads', 'folds', 'brings'].forEach(function (k) { r[k] = r[k] ? String(r[k]).split('|') : []; }); return r; }), ZBY = {};
+  ZONES.forEach(function (z) { ZBY[z.id] = z; });
+  var lastEl = null, lastAt = 0, overEl = null, litEl = null;
+  ['contextmenu', 'pointerdown', 'keydown', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest('.ctx, .palette')) return; lastEl = e.target; lastAt = Date.now(); }, true); });
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!(e.target && e.target.closest && e.target.closest('.ctx, .palette, #pane-detail'))) ret = null; }, true); });   /* a fresh press elsewhere: an old return target is stale */
+  document.addEventListener('pointerover', function (e) { overEl = e.target; }, true);
+  function zoneAt(n) {   /* [zone, the element that makes it]: the nearest page part any zone's selector names */
+    for (; n && n.nodeType === 1; n = n.parentElement) for (var i = 0; i < ZONES.length; i++) if (ZONES[i].selector && n.matches(ZONES[i].selector)) return [ZONES[i], n];
+    return null;
+  }
+  function zoneFor(c, x, y) {
+    var el = c._el || (c.node && c.node.nodeType === 1 ? c.node : null) || (c.shelf && c.shelf.nodeType === 1 ? c.shelf : null) || (lastEl && Date.now() - lastAt < 1500 ? lastEl : null);
+    var z = el && zoneAt(el); if (z) return z;
+    if (x != null && document.elementFromPoint) { var p = document.elementFromPoint(x, y); z = p && zoneAt(p); }
+    return z || null;
+  }
+  function zBrings(z, a) { return !!(z && a.mode === 'edit' && z.brings.indexOf(a.listed_under) >= 0); }
+  var CUES = O.of('zonecue').map(function (e) { var r = O.rec(e); return [r.id, r.label, r.about]; });   /* rows: zonecue:* */
+  var ZQ = new URLSearchParams(location.search).get('zonecue');   /* read once: the page rewrites its address to hold the state */
+  function zcue() { return ZQ || store.get('suite.zonecue') || 'band'; }
+  function unlight() { if (litEl) { litEl.classList.remove('zone-lit'); litEl.style.removeProperty('--zc'); litEl = null; } }
+  function darkLook() {   /* the look's own background decides which cue colour a zone wears (rows: cue, cue_dark) */
+    var m = /#([0-9a-f]{6})/i.exec(getComputedStyle(document.documentElement).getPropertyValue('--bg') || ''); if (!m) return false;
+    var n = parseInt(m[1], 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2] < .2;
+  }
+  function zc(z) { return darkLook() && z.cue_dark ? z.cue_dark : z.cue; }
+  function zoneDress(on, c) {   /* the menu says which zone it was opened in (band) or lets you look from another (lens) */
+    var home = ZBY[c._home], z = ZBY[c._zone], cue = zcue(); if (!menu || !z) return;
+    var peek = !!(home && z !== home), lead = z.leads.slice(0, 3).join(', ').toLowerCase(), radial = menu.classList.contains('radial');
+    menu.style.setProperty('--zc', zc(z)); menu.classList.add('zoned'); menu.dataset.zone = z.id;
+    menu.setAttribute('aria-label', (menu.getAttribute('aria-label') || '') + (peek ? ', seen from the ' + z.label + ' zone; it sits in the ' + home.label + ' zone' : ', in the ' + z.label + ' zone'));
+    if (cue === 'off') return;
+    if (home && c._homeEl && c._homeEl.isConnected && !peek) { litEl = c._homeEl; litEl.style.setProperty('--zc', zc(home)); litEl.classList.add('zone-lit'); }
+    var ref = menu.querySelector('.ctitle');
+    if (radial && ref) {   /* a ring names its zone inside its hub, always visible (reviewers 12-28: no hover-only cue) */
+      var hb = h('small', 'czone hub' + (peek ? ' peeking' : ''), null, ref); h('span', 'zg', z.glyph + ' ', hb); hb.appendChild(document.createTextNode(peek ? 'Peek: ' + z.short + ' · sits in ' + home.short : z.label));
+      ref.title = (peek ? 'Peeking from the ' + z.label + ' zone; it sits in ' + home.label : z.label + ' zone') + ' · ' + ref.title;
+    }
+    if (radial && cue === 'band') return;
+    if (cue === 'band') {
+      var b = h('div', 'czone band', null, null); h('span', 'zg', z.glyph, b); h('b', null, z.label, b); h('small', null, (lead ? 'Leads here: ' + lead : '') + (z.brings.length && st.mode !== 'edit' ? ' · its edits open while Using' : ''), b);
+      b.title = z.about; b.setAttribute('role', 'note'); menu.insertBefore(b, menu.firstChild); return;
+    }
+    var tl = h('div', 'czone lens', null, null); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', peek ? 'Peeking from ' + z.label + '; it sits in ' + home.label + '. Pick a zone to see this object from' : 'See this object from another screen zone');
+    ZONES.filter(function (q) { return q.lens !== '0'; }).forEach(function (q) {   /* rows: lens 0 keeps a zone off the strip */
+      var t = h('button', 'czt' + (q === z ? ' on' : ''), null, tl); t.type = 'button'; t.style.setProperty('--tc', zc(q)); h('span', 'zg', q.glyph, t); h('span', 'zl', q.short + (home === q ? ' · here' : ''), t);
+      t.setAttribute('aria-pressed', q === z ? 'true' : 'false'); t.title = q.label + (home === q ? ' (where it sits)' : ' (a peek: as it would be offered there)') + ': ' + q.about; t.dataset.zone = q.id;
+      t.onclick = function () { lensTo(q.id); };
+    });
+    if (radial) {   /* one anchor for a ring's strip: the bottom of the screen under the ring, like a weapon wheel's page strip */
+      tl.classList.add('under'); menu.appendChild(tl); tl.style.left = (parseFloat(menu.style.left) || 0) + 'px';
+      var tr = tl.getBoundingClientRect(); if (tr.left < 4) tl.style.left = (parseFloat(tl.style.left) + 4 - tr.left) + 'px'; else if (tr.right > innerWidth - 4) tl.style.left = (parseFloat(tl.style.left) - (tr.right - innerWidth + 4)) + 'px';
+      return;
+    }
+    if (peek) { var nb = h('div', 'czone peek', null, null); nb.textContent = 'Peeking from ' + z.label + ' · it sits in ' + home.label; menu.insertBefore(nb, menu.firstChild); }
+    menu.insertBefore(tl, menu.firstChild);
+  }
+  var swapping = false;
+  function lensTo(id) {   /* re-rank in place: no ring re-bloom, a soft pick sound, focus stays on the tab */
+    var L = lastMenu; if (!L) return; swapping = true;
+    try { open(L.on, Object.assign({}, L.c, { _zone: id }), L.x, L.y); } finally { swapping = false; }
+    var nt = menu && menu.querySelector('.czt[data-zone="' + id + '"]'); if (nt) nt.focus();
+  }
   function likelyOf(a) { return O.X.contents(a.e).filter(function (l) { return l.indexOf('likely:') === 0; }).map(function (l) { return O.rec(l); }); }
   function kindOfData(f) { var t = window.SUITE_SEM && SUITE_SEM.typeOf(f); return t && O.X.by['kind:' + t] ? 'kind:' + t : 'kind:field'; }
   function targets(on, c, data) {   /* [kind, context] for every object this click is about */
@@ -152,62 +221,69 @@
   function groupFields(g) { var C = cust(); return S.fieldsOf(st.ds).filter(function (f) { return C.folders[f.field] === g; }).map(function (f) { return f.field; }); }
   function needsSay(w) { return O.X.one('test:' + w, 'says') || 'not here'; }
   function items(on, c, withGrey) {
-    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {}, objs = targets(on, c, data);
+    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {}, objs = targets(on, c, data), zn = ZBY[c._zone];
     BEH.forEach(function (a, order) {
-      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && a.direct_why))) return;   /* a direct_why row: an Edit option one step from Use */
+      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && (a.direct_why || zBrings(zn, a))))) return;   /* a direct_why row, or a heading the screen zone brings: an Edit option one step from Use */
       var cands = objs.filter(function (o) { return O.has(o[0], a.e); }).map(function (o) { return Object.assign({}, o[1]); });   /* a fresh context per behaviour: its run keeps its own bid */
       cands.forEach(function (cc) {
         cc.bid = a.id; var failed = (a.when || '').split('&').filter(function (w) { return !test(w, cc); });
-        var sc = score(a, cc), base = { group: a.listed_under, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
+        var sc = score(a, cc), base = { group: a.listed_under, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc, zfold: zn && zn.folds.indexOf(a.listed_under) >= 0 ? zn.label : '' };
+        if (base.zfold) base.why = base.why.concat([['folds under More in the ' + zn.label + ' zone (zone:' + zn.id + ')', 0]]);
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && a.direct_why && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
+        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && (a.direct_why || zBrings(zn, a)) && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
     });
     /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
     if (on === 'selection' && c.primary && !c.inner) {
       var drop = {}, have = {}; BEH.forEach(function (b) { if (b.selection_why) drop[b.id] = 1; }); out.forEach(function (i) { have[i.id] = 1; });
-      var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1 }), true);
+      var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1, _zone: c._zone }), true);
       pin.forEach(function (i) { if (!drop[i.id] && !have[i.id]) out.push(i); }); (pin.grey || []).forEach(function (i) { if (!drop[i.id]) grey.push(i); });
     }
     if (withGrey) out.grey = grey;
     return out;
   }
-  var menu = null, lastMenu = null;
-  function close() { if (menu) { menu.remove(); menu = null; } }
+  var menu = null, lastMenu = null, ret = null;   /* ret: where focus goes back when the card a menu or the palette opened closes (Codex 12-29: never a stale menu) */
+  function close() { unlight(); if (menu) { menu.remove(); menu = null; } }
   function everything() { return store.get('suite.menuview') === 'all'; }
   /* the ranked split every surface shares: the likeliest few big (only if likely enough), then shown, then folded under More */
   function split(its, all) {
-    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; }), lit = ranked.filter(function (i) { return i.score >= rule('menu_fold', 20); });
-    var big = all ? [] : (lit.length ? lit : ranked).slice(0, Math.min(rule('menu_big', 3), its.length >= 3 ? rule('menu_big', 3) : 1));   /* B3: only options likely enough are big; the Edit canvas keeps its three */
+    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; }), pool = ranked.filter(function (i) { return !i.zfold; }), lit = pool.filter(function (i) { return i.score >= rule('menu_fold', 20); });   /* what the screen zone folds never takes a big slot */
+    var big = all ? [] : (lit.length ? lit : pool.length ? pool : ranked).slice(0, Math.min(rule('menu_big', 3), its.length >= 3 ? rule('menu_big', 3) : 1));   /* B3: only options likely enough are big; the Edit canvas keeps its three */
     var rest = all ? its : ranked.filter(function (i) { return big.indexOf(i) < 0; });
-    var shown = all ? rest : rest.filter(function (i) { return i.score >= rule('menu_fold', 20); });
+    var shown = all ? rest : rest.filter(function (i) { return !i.zfold && i.score >= rule('menu_fold', 20); });
     return { ranked: ranked, big: big, rest: rest, shown: shown, folded: all ? [] : rest.filter(function (i) { return shown.indexOf(i) < 0; }) };
   }
   function open(on, c, x, y) {
     if ((on === 'mark' || on === 'field') && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(on, c); if (rd) { on = 'selection'; c = rd; } }   /* a mark or field inside a multi-selection opens the selection's menu */
     if (st.mode === 'edit' && on === 'mark' && !c.piece) on = 'canvas';   /* a piece on the board is itself the object (diagram.js) */
+    if (c._home === undefined) { var zf = zoneFor(c, x, y); c = Object.assign({}, c, { _home: zf ? zf[0].id : '', _homeEl: zf ? zf[1] : null }); }   /* screen zones: where the object sits filters its list */
+    if (!c._zone && c._home) c = Object.assign({}, c, { _zone: c._home });
+    var swap = swapping, ae = document.activeElement, opener = swap && lastMenu ? lastMenu.opener : (ae && ae !== document.body && !(ae.closest && ae.closest('.ctx, .palette')) ? ae : null);   /* focus goes back here on Escape */
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
-    lastMenu = { on: on, c: c, its: its, x: x, y: y };
+    lastMenu = { on: on, c: c, its: its, x: x, y: y, opener: opener, pane: swap && lastMenu ? lastMenu.pane : paneOf(opener) }; ret = { el: opener, pane: lastMenu.pane };
     var pad = !!(window.SUITE_PAD && SUITE_PAD.rings()), radial = pad || (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();   /* a game controller gets rings in every look (pad.js) */
     var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart' && !pad) return chartMenu(on, c, its, grey, title, x, y);
-    menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
+    menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', String(title));
     var rk = split(its, all), big = rk.big, rest = rk.rest, shown = rk.shown, folded = rk.folded;
     if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else { list(big, shown, folded, title, grey, all); heads(on, c); }
+    if (!radial) zoneDress(on, c);   /* before the list is measured, so it stays on screen */
     foot(its.length + grey.length, folded.length);
     var w = innerWidth, hh = innerHeight, mh = radial ? 0 : menu.offsetHeight;
     menu.style.left = Math.min(Math.max(radial ? 250 : 4, x), w - (radial ? 250 : 330)) + 'px';
-    menu.style.top = Math.min(Math.max(radial ? 215 : 4, y), hh - (radial ? 250 : mh + 8)) + 'px';
-    requestAnimationFrame(function () { if (!menu) return; menu.classList.add('in'); var fb = menu.querySelector('.citem'); if (fb) fb.focus(); });
+    menu.style.top = Math.min(Math.max(radial ? 215 : 4, y), hh - (radial ? (zcue() === 'lens' ? 300 : 250) : mh + 8)) + 'px';   /* a ring with a lens strip leaves the screen's bottom edge to it */
+    if (radial) zoneDress(on, c);   /* after the ring is placed: its lens strip goes above or below it */
+    if (swap) menu.classList.add('in', 'swap');   /* a lens switch re-ranks in place */
+    else requestAnimationFrame(function () { if (!menu) return; menu.classList.add('in'); var fb = menu.querySelector('.citem:not([disabled])'); if (fb) fb.focus(); });
     menu.addEventListener('keydown', function (e) {
-      var bs = [].slice.call(menu.querySelectorAll('.citem, .cfoot button')).filter(function (b) { return b.offsetParent; }), i = bs.indexOf(document.activeElement);
-      if (e.key === 'Escape') close();
+      var bs = [].slice.call(menu.querySelectorAll('.czt, .citem, .cmore, .cfoot button')).filter(function (b) { return b.offsetParent && !b.disabled; }), i = bs.indexOf(document.activeElement);   /* More is a stop; greyed items are not */
+      if (e.key === 'Escape') { var op = lastMenu && lastMenu.opener; close(); if (op && op.isConnected) op.focus(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
     });
-    A.blip('open');
+    A.blip(swap ? 'pick' : 'open');
   }
   function groupsOf(its) { var g = []; its.forEach(function (i) { if (g.indexOf(i.group) < 0) g.push(i.group); }); return g; }
   function btn(parent, it, cls) {
@@ -226,10 +302,10 @@
     grey = grey || [];
     if (all) { if (grey.length) { h('div', 'cgroup', 'Not here', menu); grey.forEach(function (i) { greyBtn(menu, i); }); } return; }
     if (folded.length || grey.length) {
-      var n = folded.length + grey.length, more = h('button', 'cmore', '… ' + n + ' more ▾', menu), box = h('div', 'cfolded', null, menu); box.hidden = true;
+      var n = folded.length + grey.length, more = h('button', 'cmore', '… ' + n + ' more ▾', menu), box = h('div', 'cfolded', null, menu); box.hidden = true; more.setAttribute('aria-expanded', 'false'); box.id = 'cfolded-' + Date.now(); more.setAttribute('aria-controls', box.id);
       groupsOf(folded).forEach(function (g) { h('div', 'cgroup', g, box); folded.filter(function (i) { return i.group === g; }).forEach(function (i) { btn(box, i, 'unlikely'); }); });
       if (grey.length) { h('div', 'cgroup', 'Not here, and why', box); grey.forEach(function (i) { greyBtn(box, i); }); }
-      more.onclick = function () { box.hidden = !box.hidden; more.textContent = '… ' + n + (box.hidden ? ' more ▾' : ' fewer ▴'); if (!box.hidden) (box.querySelector('.citem:not([disabled])') || more).focus(); };
+      more.onclick = function () { box.hidden = !box.hidden; more.setAttribute('aria-expanded', String(!box.hidden)); more.textContent = '… ' + n + (box.hidden ? ' more ▾' : ' fewer ▴'); if (!box.hidden) (box.querySelector('.citem:not([disabled])') || more).focus(); };
     }
   }
   /* a menu's header shows the objects it is about, drawn by the same renderer as the Fields pane (little graph, nub, meaning) */
@@ -607,13 +683,18 @@
     showf: function (c) { var C = cust(); C.hidden = C.hidden.filter(function (x) { return x !== c.field; }); F.save(C); A.paint('Shown again'); },
     keyf: function (c) {
       var cc = card('Give ' + fieldLabel(c.field) + ' a key', 'Press a letter or a number. While using the suite, that key puts ' + fieldLabel(c.field) + ' on the view.');
-      var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50);
+      var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50); watchBack(cc, ret && ret.el, ret && ret.pane);
+      var cx = h('button', 'dchip', 'Cancel', cc); cx.type = 'button'; cx.onclick = function () { cc.remove(); };   /* reviewers 12-28: a way out that Tab reaches */
       bx.addEventListener('keydown', function (e) {
-        e.preventDefault(); e.stopPropagation(); var k = e.key.toLowerCase(); if (!/^[a-z0-9]$/.test(k)) return;
+        if (e.key === 'Tab' || e.key === 'Escape') return;   /* Tab moves on, Escape reaches the card (it cancels a one-step edit) */
+        var k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-z0-9]$/.test(k)) return;   /* only assignment keys are captured */
+        e.preventDefault(); e.stopPropagation();
         if ('dvge'.indexOf(k) >= 0) { bx.textContent = k.toUpperCase() + ' is the suite’s own key; try another'; return; }
         var C = cust(); Object.keys(C.keys).forEach(function (x) { if (C.keys[x] === c.field) delete C.keys[x]; }); var was = C.keys[k]; C.keys[k] = c.field; F.save(C);
         bx.textContent = k.toUpperCase(); A.paint(k.toUpperCase() + ' now puts ' + fieldLabel(c.field) + ' on the view' + (was ? ' (it was ' + fieldLabel(was) + ')' : ''));
+        setTimeout(function () { if (cc.isConnected) cc.remove(); }, 900);   /* done: the card closes, so a one-step edit hands Using back */
       });
+      cc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented && cc.isConnected) { e.stopPropagation(); cc.remove(); } });
     },
     unkeyf: function (c) { var C = cust(); Object.keys(C.keys).forEach(function (x) { if (C.keys[x] === c.field) delete C.keys[x]; }); F.save(C); A.paint('Key taken away'); },
     resetf: function (c) { var C = cust(); delete C.names[c.field]; delete C.folders[c.field]; C.top = C.top.filter(function (x) { return x !== c.field; }); C.hidden = C.hidden.filter(function (x) { return x !== c.field; }); Object.keys(C.keys).forEach(function (x) { if (C.keys[x] === c.field) delete C.keys[x]; }); F.save(C); A.paint('Back to how it came'); },
@@ -638,10 +719,19 @@
     var ms = marks().filter(function (n) { return n.__info.filt; }).sort(function (a, b) { return big ? b.__info.v - a.__info.v : a.__info.v - b.__info.v; }).slice(0, 10); if (!ms.length) return A.toast('Nothing to pick on this view');
     var f = ms[0].__info.filt[0]; A.push(); st.filters.push(['in', f, ms.map(function (n) { return n.__info.filt[1]; })]); A.paint((big ? 'Top' : 'Bottom') + ' 10 by ' + field(ms[0].__info.m || enc().y).label.toLowerCase());
   }
+  /* Codex 12-29: focus goes back where the person was after a card, a key card or the palette closes; a re-drawn pane gets the same field's visible twin */
+  function paneOf(el) { var p = el && el.closest && el.closest('[id^="pane-"]'); return p ? p.id : ''; }
+  function refocus(el, pane, again) {
+    if (!el) return; if (!again) setTimeout(function () { var a = document.activeElement; if (!a || a === document.body) refocus(el, pane, true); }, 160);   /* a late repaint can take the focused row away: look once more */ var vis = function (x) { return x && x.isConnected && x.getClientRects().length; };
+    pane = pane || paneOf(el); if (!vis(el) && pane && pane !== 'pane-detail' && !vis(document.getElementById(pane)) && document.querySelector('#tabs [data-t="' + pane.slice(5) + '"]')) A.setTab(pane.slice(5));   /* the pane it sat in comes back */
+    var f = el.dataset && el.dataset.field, t = vis(el) ? el : f ? [].slice.call(document.querySelectorAll((pane ? '#' + pane + ' ' : '') + '[data-field="' + f + '"]')).filter(function (x) { return vis(x) && x.tabIndex >= 0 && !x.closest('.ctx, .palette'); })[0] : null;
+    if (!t) t = document.getElementById('view'); if (t) { if (t.tabIndex < 0 && !/^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(t.tagName)) t.tabIndex = -1; t.focus(); }
+  }
+  function watchBack(cc, back, pane0) { if (!back) return; var pane = pane0 || paneOf(back), host = cc.parentNode; if (!host) return; var ob = new MutationObserver(function () { if (!cc.isConnected) { ob.disconnect(); setTimeout(function () { var a = document.activeElement; if (!a || a === document.body || !a.isConnected || (pane && paneOf(a) !== pane)) refocus(back, pane); }, 0); } }); ob.observe(host, { childList: true }); }
   function askText(title, sub, val, done) {
     var cc = card(title, sub), inp = h('input', 'dinput', null, cc); inp.value = val || ''; setTimeout(function () { inp.focus(); inp.select(); }, 50);
     var b = h('button', 'dchip', 'Save', cc); b.onclick = function () { done(inp.value.trim()); };
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); e.stopPropagation(); }); return cc;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); if (e.key !== 'Escape') e.stopPropagation(); }); watchBack(cc, ret && ret.el, ret && ret.pane); return cc;   /* Escape reaches the card, which cancels a one-step edit */
   }
   function addOv(o) { A.push(); ovSet(ovGet().filter(function (x) { return x.t !== o.t; }).concat([o])); A.toast({ avg: 'Average line added', med: 'Median line added', band: 'Middle half shaded', labels: 'Values written on the marks', trend: 'Trend line added' }[o.t] || 'Added'); }
   var lastOv = {};   /* what the last paintOv worked out (cluster sizes, smoothed values), for the toasts */
@@ -773,14 +863,19 @@
   }
   /* ---- the / palette: the same universal list for whatever you last pointed at, typed instead of clicked ---- */
   var here = { on: 'canvas', c: {} };
-  function point(on, c) { here = { on: on, c: c }; }
+  function point(on, c) { var zf = c._home === undefined ? zoneAt(c._el || overEl || document.activeElement) : null;   /* callers pass _el (the row or chip) on hover and on focus */
+    here = { on: on, c: zf ? Object.assign({}, c, { _home: zf[0].id, _zone: c._zone || zf[0].id }) : c }; }
   function palette() {
+    var wasOpen = !!(menu && lastMenu), ae0 = document.activeElement, backPane = wasOpen ? lastMenu.pane : '', back = wasOpen ? lastMenu.opener : (ae0 && ae0 !== document.body && !(ae0.closest && ae0.closest('.ctx, .palette')) ? ae0 : null);
+    ret = { el: back, pane: backPane || paneOf(back) };
     close(); var old = document.getElementById('palette'); if (old) old.remove();
+    if (wasOpen) here = { on: lastMenu.on, c: lastMenu.c };   /* an open menu (a lens peek too) is what / is about */
+    else { var fe = document.activeElement; if (fe && fe.dataset && fe.dataset.field && fe.matches(':focus-visible') && (!here.c || here.c.field !== fe.dataset.field)) point('field', { field: fe.dataset.field, _el: fe }); }   /* keyboard focus beats a stale hover */
     var on = st.mode === 'edit' && here.on === 'mark' && !here.c.piece ? 'canvas' : here.on, its = items(on, here.c, true), grey = its.grey || [];
-    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+    var ranked = its.slice().sort(function (a, b) { return (a.zfold ? 1 : 0) - (b.zfold ? 1 : 0) || b.score - a.score || a.order - b.order; });   /* what the zone folds goes last */
     var pv = h('div', 'palette', null, document.body); pv.id = 'palette'; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-label', 'Everything you can do here');
     var who = on === 'mark' ? here.c.info.say : on === 'field' ? fieldLabel(here.c.field) : on === 'shelf' ? 'the ' + here.c.slot + ' shelf' : 'the view';
-    h('div', 'ptitle', 'Everything you can do with ' + who + ' · the same list as right-click, ranked the same way', pv);
+    h('div', 'ptitle', 'Everything you can do with ' + who + ' · the same list as right-click, ranked the same way' + (ZBY[here.c._zone] ? ', as seen from the ' + ZBY[here.c._zone].label + ' zone' : ''), pv);
     var inp = h('input', 'pinput', null, pv); inp.placeholder = 'Type to find an action'; var ul = h('div', 'plist', null, pv);
     function draw() {
       var q = inp.value.toLowerCase(), m = function (i) { return !q || (i.label + ' ' + i.group + ' ' + (i.about || '')).toLowerCase().indexOf(q) >= 0; };
@@ -789,14 +884,14 @@
     }
     draw(); inp.oninput = draw; setTimeout(function () { inp.focus(); }, 20);
     pv.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') pv.remove();
+      if (e.key === 'Escape') { pv.remove(); refocus(back, backPane || paneOf(back)); }
       if (e.key === 'Enter') { var f = ul.querySelector('.citem:not([disabled])'); if (f && document.activeElement === inp) f.click(); }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var bs = [].slice.call(ul.querySelectorAll('.citem:not([disabled])')), i = bs.indexOf(document.activeElement); var nx = bs[e.key === 'ArrowDown' ? i + 1 : i - 1]; if (nx) nx.focus(); else inp.focus(); }
       e.stopPropagation();
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
+  window.SUITE_ACTIONS = { zones: { list: ZONES, by: ZBY, at: zoneAt, cues: CUES, cue: zcue, setCue: function (q) { ZQ = null; store.set('suite.zonecue', q); } }, card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

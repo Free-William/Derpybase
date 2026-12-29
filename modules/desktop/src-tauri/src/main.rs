@@ -105,6 +105,7 @@ fn place(name: &str, cfg: &serde_json::Value, depth: u8) -> Option<PathBuf> {
                     if depth > 4 { None } else { place(p, cfg, depth + 1).map(|p| p.to_string_lossy().into_owned()) }
                 } else { None };
             let Some(val) = val else { continue 'next };
+            if val.contains('{') || val.contains('}') { continue 'next; }
             s = format!("{}{}{}", &s[..i], val, &s[i + j + 1..]);
         }
         let p = tidy(&expand(&s));
@@ -114,10 +115,17 @@ fn place(name: &str, cfg: &serde_json::Value, depth: u8) -> Option<PathBuf> {
     last
 }
 
+fn safe_segment(s: &str) -> bool {
+    !s.is_empty() && s != "." && s != ".." && !s.ends_with('.') && !s.ends_with(' ')
+        && !s.chars().any(|c| c.is_control() || matches!(c, '/' | '\\' | ':'))
+}
+
 fn place_path(spec: &str) -> Option<PathBuf> {
     let (name, rest) = spec.split_once('/').unwrap_or((spec, ""));
-    let base = place(name, &config(), 0)?;
-    Some(if rest.is_empty() { base } else { rest.split('/').fold(base, |p, seg| p.join(seg)) })
+    if !rest.is_empty() && !rest.split('/').all(safe_segment) { return None; }
+    let base = place(name, &config(), 0)?.canonicalize().ok()?;
+    let path = base.join(rest).canonicalize().ok()?;
+    path.starts_with(&base).then_some(path)
 }
 
 // ------------------------------------------------------------------------------------------------ Home
@@ -252,7 +260,7 @@ fn open_external(target: &str) {
     }
     #[cfg(windows)] let mut c = if target.starts_with("https://") {
         let mut c = Command::new("rundll32"); c.args(["url.dll,FileProtocolHandler", target]); c
-    } else { let mut c = Command::new("explorer"); c.arg(target); c };
+    } else { let mut c = Command::new("explorer"); c.arg(plain_path(Path::new(target))); c };
     #[cfg(target_os = "macos")] let mut c = { let mut c = Command::new("open"); c.arg(target); c };
     #[cfg(all(unix, not(target_os = "macos")))] let mut c = { let mut c = Command::new("xdg-open"); c.arg(target); c };
     let _ = quiet(&mut c).spawn();
@@ -268,7 +276,7 @@ fn home_window<R: Runtime>(app: &AppHandle<R>, url: WebviewUrl) -> tauri::Result
     let n = WINDOWS.fetch_add(1, Ordering::SeqCst);
     let label = if n == 1 { "main".to_string() } else { format!("page{n}") };
     let handle = app.clone();
-    let save = user_dir().join(&s.save_folder);
+    let save = user_dir().join(if safe_segment(&s.save_folder) { s.save_folder.as_str() } else { "Downloads" });
     let mut b = WebviewWindowBuilder::new(app, label, url);
     if !cfg!(target_os = "macos") { if let Ok(m) = app_menu(app) { b = b.menu(m); } }
     b.title(&s.title).inner_size(s.size[0], s.size[1]).min_inner_size(s.min[0], s.min[1])
@@ -295,6 +303,7 @@ fn home_window<R: Runtime>(app: &AppHandle<R>, url: WebviewUrl) -> tauri::Result
                 let name = destination.file_name().map(|n| n.to_owned())
                     .or_else(|| url.path_segments().and_then(|mut p| p.next_back()).map(Into::into))
                     .unwrap_or_else(|| "download".into());
+                if !name.to_str().is_some_and(safe_segment) { return false; }
                 let _ = std::fs::create_dir_all(&save);
                 *destination = save.join(name);
             }
@@ -349,7 +358,11 @@ fn run_action<R: Runtime>(app: &AppHandle<R>, label: &str, action: &str) {
     match (kind, arg) {
         ("go", path) => {
             show_main(app);
-            if let (Some((p, _)), Some(w)) = (addr, win) { let _ = w.navigate(format!("http://127.0.0.1:{p}{path}").parse().unwrap()); }
+            if let (Some((p, _)), Some(w)) = (addr, win) {
+                if let Ok(url) = format!("http://127.0.0.1:{p}{path}").parse::<tauri::Url>() {
+                    if url.host_str() == Some("127.0.0.1") && url.port() == Some(p) { let _ = w.navigate(url); }
+                }
+            }
         }
         ("api", path) => if let Some((p, t)) = addr { home_http(p, &t, "POST", path, "{}"); },
         ("url", u) => open_external(u),
@@ -438,8 +451,15 @@ fn app_menu<R: Runtime, M: Manager<R>>(app: &M) -> tauri::Result<Menu<R>> {
 /// The tray's hover text, from a row: {cfg:key|fallback}, {home} (up/off), {awake} (helpers that wake).
 fn tooltip_text() -> String {
     let cfg = config();
-    let mut s = shell().tooltip.clone();
-    while let Some(i) = s.find('{') {
+    render_tooltip(&shell().tooltip, &cfg)
+}
+
+fn render_tooltip(template: &str, cfg: &serde_json::Value) -> String {
+    let mut s = template.to_owned();
+    // Inserted values are literal text. Only scan the remaining template.
+    let mut cursor = 0;
+    while let Some(offset) = s[cursor..].find('{') {
+        let i = cursor + offset;
         let Some(j) = s[i..].find('}') else { break };
         let tok = &s[i + 1..i + j];
         let val = if tok == "home" { if live_home().is_some() { "up".into() } else { "off".into() } }
@@ -450,11 +470,18 @@ fn tooltip_text() -> String {
                 if awake.is_empty() { "paused".into() } else { awake.join(", ") }
             } else if let Some(rest) = tok.strip_prefix("cfg:") {
                 let (k, dflt) = rest.split_once('|').unwrap_or((rest, ""));
-                cfg_str(&cfg, k).unwrap_or_else(|| dflt.to_string())
+                cfg_str(cfg, k).unwrap_or_else(|| dflt.to_string())
             } else { String::new() };
-        s = format!("{}{}{}", &s[..i], val, &s[i + j + 1..]);
+        s.replace_range(i..=i + j, &val);
+        cursor = i + val.len();
     }
     s
+}
+
+#[test]
+fn tooltip_values_are_literal() {
+    let cfg = serde_json::json!({"name": "É{cfg:name}", "empty": ""});
+    assert_eq!(render_tooltip("{cfg:name}{cfg:empty}{cfg:none|ok}", &cfg), "É{cfg:name}ok");
 }
 
 fn bring_in<R: Runtime>(app: &AppHandle<R>, files: Vec<String>) {

@@ -38,6 +38,7 @@ import os
 import re
 import sys
 import threading
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -587,8 +588,10 @@ def tableau_connection(dbfacts, server=None):
                          "doc 19 T5), or use the CSV round trip (doc 14)" % kind)
     host, port = dbfacts["server"], dbfacts["port"]
     if server:          # where Tableau should connect, when that isn't where DERPYBase read (a replica, a tunnel)
-        host, _, p = server.partition(":")
-        port = int(p) if p else 5432
+        parsed = urllib.parse.urlsplit("//" + server)
+        if not parsed.hostname or parsed.username or parsed.path or parsed.query or parsed.fragment:
+            raise ValueError("expected a database host and optional port")
+        host, port = parsed.hostname, parsed.port or 5432
     name = "postgres." + b._uid("blend", host, dbfacts["dbname"]).replace("-", "")[:28]
     nc = ET.Element("named-connection", {"caption": host, "name": name})
     ET.SubElement(nc, "connection", {"authentication": "username-password", "class": "postgres", "dbname": dbfacts["dbname"],
@@ -857,13 +860,17 @@ def db_witness(db, ir, requests):
                           and r.get("active", True)), None)
                 if r is None:
                     raise ValueError("%s doesn't reach %s" % (fact["name"], by))
+                if dbc.dupkeys(db, dbname[gtable["name"]], r["to_column"]):
+                    raise ValueError("dimension keys must be unique and non-null")
                 key = "d.%s" % dbc.qi(gc)
                 join = " LEFT JOIN %s d ON d.%s = f.%s" % (db.rel(dbname[gtable["name"]]), dbc.qi(r["to_column"]), dbc.qi(r["from_column"]))
             agg = {"count_rows": "COUNT(*)", "sum": "SUM(f.%s)", "count_distinct": "COUNT(DISTINCT f.%s)", "min": "MIN(f.%s)",
                    "max": "MAX(f.%s)"}[node["op"]]
             if "%s" in agg:
                 agg = agg % dbc.qi(node["column"])
-            rows = db.query("SELECT %s AS g, %s AS v, COUNT(*) AS n FROM %s f%s GROUP BY %s" % (key, agg, frel, join, key))
+            count = "*" if node["op"] == "count_rows" else "f." + dbc.qi(node["column"])
+            rows = db.query("SELECT %s AS g, %s AS v, COUNT(%s) AS n FROM %s f%s GROUP BY %s" %
+                            (key, agg, count, frel, join, key))
             for r in rows:
                 sizes[r["g"]] = min(sizes.get(r["g"], 10 ** 12), int(r["n"]))
             return {r["g"]: (None if r["v"] in (None, "") else float(r["v"])) for r in rows}
@@ -881,9 +888,13 @@ def db_witness(db, ir, requests):
         if None in vals or None in sizes:
             groups = list(groups) + [None]
         res = {}
+        null_label = "(null)"
+        labels = {str(g) for g in groups if g is not None}
+        while null_label in labels:
+            null_label += " (SQL NULL)"
         for g in sorted(set(groups), key=lambda x: (x is None, str(x))):
             v = vals.get(g)
-            label = "(null)" if g is None else str(g)
+            label = null_label if g is None else str(g)
             if 0 < sizes.get(g, 0) < dbc.SMALL_CELL:
                 res[label] = {"value": None, "state": "suppressed (fewer than %d rows)" % dbc.SMALL_CELL}
                 continue
@@ -1011,7 +1022,7 @@ def cmd_connect(a):
     os.makedirs(a.out, exist_ok=True)
     db = dbc.connect(a.url)
     cat = dbc.catalog(db)
-    json.dump(cat, open(os.path.join(a.out, "catalog.json"), "w"), indent=1)
+    json.dump(cat, open(os.path.join(a.out, "catalog.json"), "w", encoding="utf-8"), indent=1)
     step(1, "connect", dbc.safe_url(a.url), "catalog.json (%d tables)" % len(cat["tables"]), "read-only session, statement guard")
     prof = dbc.profile(db, cat, skip=set(a.skip or ()))
     dbc.write_profile(prof, os.path.join(a.out, "profile.csv"))
@@ -1019,7 +1030,7 @@ def cmd_connect(a):
     rows = facts_rows(cat) + propose(cat, prof, db)
     write_rows(rows, os.path.join(a.out, "metadata.csv"))
     ir, rep = build_ir(rows, cat)
-    open(os.path.join(a.out, "review.md"), "w").write(review_md(rows, rep, cat))
+    open(os.path.join(a.out, "review.md"), "w", encoding="utf-8").write(review_md(rows, rep, cat))
     step(3, "rows", "catalog + profile", "metadata.csv (%d rows), review.md" % len(rows),
          "%d proposals wait for a person" % len({p["subject"] for p in rep["proposed"]}))
 
@@ -1062,13 +1073,13 @@ def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=Fa
     for name, text in files.items():
         with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-    with open(os.path.join(out, "receipt.json"), "w") as f:
+    with open(os.path.join(out, "receipt.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, indent=1)
-    with open(os.path.join(out, "review.md"), "w") as f:
+    with open(os.path.join(out, "review.md"), "w", encoding="utf-8") as f:
         f.write(review_md(rows, rep, cat))
     wit = db_witness(db, ir, witness) if witness else None
     if wit:
-        with open(os.path.join(out, "witness.json"), "w") as f:
+        with open(os.path.join(out, "witness.json"), "w", encoding="utf-8") as f:
             json.dump(wit, f, indent=1, default=str)
     return {"ir": ir, "report": rep, "files": files, "receipt": rec, "witness": wit, "drift": new, "catalog": cat}
 

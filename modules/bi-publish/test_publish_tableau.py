@@ -105,7 +105,7 @@ class Publish(unittest.TestCase):
             f.write(TDS)
         self.twb = os.path.join(self.tmp, "warehouse - open me in Tableau.twb")
         with open(self.twb, "w") as f:
-            f.write("<workbook/>")
+            f.write("<workbook><connection class='postgres'/></workbook>")
 
     def tearDown(self):
         self.httpd.shutdown()

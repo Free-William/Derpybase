@@ -81,6 +81,26 @@ class ClosedAccountsHoldNothing(unittest.TestCase):   # ACC-06
                          ac.sign_in(ac.demo(), IDP, "b71c-bob", NOW, on=TODAY)["principal"])
 
 
+    def test_preview_with_a_closed_old_account_matches_doing_it(self):   # PR 122 review F1 (codex on beast)
+        c = ac.demo()
+        ac.propose(c, "old", [{"entity": "acct:bob-old", "attr": a, "value": v} for a, v in
+                              (("acct.principal", "user:bob"), ("acct.label", "Bob (old)"), ("acct.status", "active"))],
+                   "2026-12-12T05:00Z", "user:sam")
+        ac.approve(c, "acct:bob-old", "user:carol", "bob-old", "2026-12-12T05:05Z")
+        ac.change_status(c, "acct:bob-old", "closed", "user:sam", "2026-12-12T05:10Z")
+        ac.approve(c, "acct:bob-old", "user:carol", "bob-old-close", "2026-12-12T05:15Z")
+        w = ac.what_if(c, "user:dana", "user:bob", NOW, TODAY, join=["grp:east-analysts"], record=False)
+        self.assertEqual(w["can_read"], [True, True])
+        ids = lambda out: {x.get("_entity") or x.get("entity") for x in out["rows"]}  # noqa: E731
+        old = ids(rt.read(c, "user:bob", "claim", "project:claims", NOW, on=TODAY))
+        eid = ac.add_member(c, "user:bob", "grp:east-analysts", "user:sam", NOW)
+        ac.approve(c, eid, "user:pat", "do-it", "2026-12-12T06:30Z")
+        new = ids(rt.read(c, "user:bob", "claim", "project:claims", "2026-12-12T06:30Z", on=TODAY))
+        self.assertTrue(new - old)
+        self.assertEqual(w["readable_rows_gained"], sorted(new - old))
+        self.assertEqual(w["readable_rows_lost"], sorted(old - new))
+
+
 class RequestsKeepTheirShape(unittest.TestCase):   # ACC-07
     def test_a_request_id_must_be_a_request(self):
         c = ac.demo()

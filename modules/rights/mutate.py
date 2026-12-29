@@ -76,7 +76,12 @@ M = [
  ('if bad:   # names go into DAX', 'if False:   # names go into DAX'),
  ('cur["expr"].append(text)   # a continuation of the filter', 'pass'),
  ('cur["none"] = True', 'pass'),
- ('IN\\s*\\{([^{}]+)\\}$', 'IN\\s*\\{(.+)\\}$'),
+ # IN\s*\{([^{}]+)\}$ -> (.+) went equivalent when _in_values began holding anything not plain literals (PR 122 F2):
+ # the compound IN is now held twice over. These break the literal parser instead.
+ ('return None   # an empty item, a trailing comma', 'break   # an empty item, a trailing comma'),
+ ('m.group(1).replace(\'""\', \'"\')', 'm.group(1)'),
+ ('elif m_in and _in_values(m_in.group(2)) is not None:', 'elif m_in:'),
+ ('while "(suppressed %d)" % i in taken:', 'while False:'),   # PR 122 F3
  ('if PROP_RE.fullmatch(text) and text.replace(" ", "").lower() == "metadatapermission:none":\n                cur["cols"].append(col)',
   'if text.startswith("metadataPermission") and col == text:\n                cur["cols"].append(col)'),
 ]

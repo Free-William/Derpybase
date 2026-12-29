@@ -319,9 +319,10 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
     _require(snap, asker, ("audit_rights", "set_rights"), "rights")
     if p not in snap.principals() or not snap.ents[p]["_approved"]:
         raise k.Refusal(["%s isn't an approved principal" % p])
-    snap.inactive = set()   # the picture is what the rules give p; whether p's account is active is `active` below
-    accounts = Accounts(conn, known_at=at, on=on or _iso_date(at)).accounts()
-    active = all(a.get("acct.status") == "active" for a in accounts.values() if a.get("acct.principal") == p)
+    # Whether p's account is active is the rights module's own answer (one active account beside a closed old one is
+    # active: PR 122 review F1), taken before the picture clears it to show what the rules alone give p.
+    active = p not in snap.inactive
+    snap.inactive = set()
     join, leave = list(join), list(leave)
     for g in join + leave:
         if g not in snap.ents or snap.kind(g) != "group" or not snap.ents[g]["_approved"]:

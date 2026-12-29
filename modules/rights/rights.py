@@ -531,7 +531,14 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     if not by_shown and small:
         # p may not read `by` row by row, so a suppressed cell's key would be the very value it hides (one member, one
         # exact amount): suppressed cells keep their place but not their name (C86 RT-01, antigravity 12-29)
-        names = {g: "(suppressed %d)" % (i + 1) for i, g in enumerate(out["suppressed"])}
+        # a placeholder never takes a shown group's key (or an earlier placeholder's): PR 122 review F3
+        taken, names, i = {g for g in cells if g not in small}, {}, 0
+        for g in out["suppressed"]:
+            i += 1
+            while "(suppressed %d)" % i in taken:
+                i += 1
+            names[g] = "(suppressed %d)" % i
+            taken.add(names[g])
         out["cells"] = {names.get(g, g): v for g, v in out["cells"].items()}
         out["suppressed"] = [names[g] for g in out["suppressed"]]
         small = out["suppressed"]
@@ -747,6 +754,20 @@ PROP_RE = re.compile(r"[A-Za-z]\w*\s*:\s*\S.*")
 EQ_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*=\s*\"([^\"]*)\"$")
 IN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*IN\s*\{([^{}]+)\}$")
 UPN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*=\s*(?:USERPRINCIPALNAME|USERNAME)\(\)$")
+IN_ITEM_RE = re.compile(r'\s*(?:"((?:[^"]|"")*)"|(-?\d+(?:\.\d+)?))\s*(,|\Z)')
+
+
+def _in_values(body):
+    """The values of a DAX IN list, exactly: a quoted literal keeps its commas and turns "" into ", a bare number stays
+    as written. Anything else gives None, so the whole filter is held rather than guessed (PR 122 review F2)."""
+    vals, pos, sep = [], 0, ","
+    while sep == ",":
+        m = IN_ITEM_RE.match(body, pos)
+        if not m:
+            return None   # an empty item, a trailing comma, a measure or a column: not a plain literal
+        vals.append(m.group(1).replace('""', '"') if m.group(1) is not None else m.group(2))
+        pos, sep = m.end(), m.group(3)
+    return vals
 
 
 def _tmdl_tables(body):
@@ -806,8 +827,8 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
                 m_eq, m_in, m_upn = EQ_RE.match(expr), IN_RE.match(expr), UPN_RE.match(expr)
                 if m_eq:
                     specs = [("eq", attr_for(table, m_eq.group(1)), m_eq.group(2))]
-                elif m_in:
-                    specs = [("eq", attr_for(table, m_in.group(1)), v.strip().strip('"')) for v in m_in.group(2).split(",")]
+                elif m_in and _in_values(m_in.group(2)) is not None:
+                    specs = [("eq", attr_for(table, m_in.group(1)), v) for v in _in_values(m_in.group(2))]
                 elif m_upn:
                     specs = [("self", attr_for(table, m_upn.group(1)), "")]
                 else:

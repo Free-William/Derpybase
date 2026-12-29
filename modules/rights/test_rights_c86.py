@@ -37,6 +37,38 @@ class ColumnsAndAggregates(unittest.TestCase):   # RT-01
         self.assertTrue(out["suppressed"])   # every exact amount is its own one-row cell
         self.assertFalse(amounts & (set(out["cells"]) | set(out["suppressed"])))
 
+    def test_a_placeholder_never_overwrites_a_real_group(self):   # PR 122 review F3 (codex on beast)
+        from unittest import mock
+
+        class Labelled(r.Rights):   # Dana's 22 visible claims get payer labels, one of which looks like a placeholder
+            def __init__(s, *a, **kw):
+                super().__init__(*a, **kw)
+                vis = sorted(e for e, d in s.visible("user:dana", "claim").items() if d["visible"])
+                assert len(vis) == 22, len(vis)
+                for e, lab in zip(vis, ["(suppressed 1)"] * 3 + ["A", "B"] + ["C"] * 17):
+                    s.data["claim"][e]["claim.payer"] = lab
+
+            def column(s, p, kind, a):
+                return {"treatment": "aggregate_only"} if a == "claim.payer" else super().column(p, kind, a)
+
+            def setting(s, name):
+                return 3 if name == "min_cell" else super().setting(name)
+
+        with mock.patch.object(r, "Rights", Labelled):
+            snap = r.Rights(self.c, NOW, TODAY)
+            out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.payer", "project:claims", NOW,
+                              on=TODAY, record=False)
+        want = {}
+        for e, d in snap.data["claim"].items():
+            if snap.visible("user:dana", "claim")[e]["visible"]:
+                want.setdefault(d["claim.payer"], []).append(float(d["claim.amount"]))
+        self.assertEqual(len(out["cells"]), 4)
+        self.assertEqual(len(out["suppressed"]), 2)
+        self.assertEqual([out["cells"][g] for g in out["suppressed"]], [None, None])
+        for g in ("(suppressed 1)", "C"):
+            self.assertEqual(out["cells"][g], {"rows": len(want[g]), "sum": round(sum(want[g]), 2)})
+        self.assertNotIn("(suppressed 1)", out["suppressed"])
+
     def test_hidden_diagnoses_never_come_back_as_keys(self):
         out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, on=TODAY,
                           record=False)
@@ -72,6 +104,19 @@ class PowerBiImport(unittest.TestCase):   # RT-03
         rows, rep = self.imp('\ttablePermission Claims = [Region] IN {"East", "West"}\n')
         self.assertEqual(sorted(t["expr"] for t in rep["translated"])[0], '[Region] IN {"East", "West"}')
         self.assertEqual(sorted(x["value"] for x in rows if x["attr"] == "rights.arg"), ["East", "West"])
+
+    def test_quoted_in_values_keep_their_commas_and_quotes(self):   # PR 122 review F2 (codex on beast)
+        rows, rep = self.imp('\ttablePermission Claims = [Region] IN {"North, East", "West", "Say ""hi""", 7}\n')
+        self.assertEqual((len(rep["translated"]), rep["held"]), (4, []))
+        self.assertEqual([x["value"] for x in rows if x["attr"] == "rights.arg"], ["North, East", "West", 'Say "hi"', "7"])
+
+    def test_an_in_list_that_is_not_plain_literals_is_held_whole(self):
+        for body in ('{"East", [Other]}', '{"East",}', '{"East" "West"}', '{"East", "We"st"}', '{ }'):
+            with self.subTest(body=body):
+                rows, rep = self.imp('\ttablePermission Claims = [Region] IN %s\n' % body)
+                self.assertEqual(rep["translated"], [])
+                self.assertEqual(len(rep["held"]), 1)
+                self.assertEqual([x["value"] for x in rows if x["attr"] == "rights.op"], ["held"])
 
     def test_column_hide_with_other_properties_between(self):
         rows, rep = self.imp('\ttablePermission Claims = [Region] = "East"\n\n\t\tcolumnPermission dx\n'

@@ -721,6 +721,12 @@ def approve_erase(ctx, by, approve_it, decision_id, digest=None):
     return approve_it, "%s %s the erase" % (by, "approved" if approve_it else "refused")
 
 
+def _written_forms(v):
+    """v as audit text may hold it: as is, inside %r (either quote style) and inside JSON."""
+    r = repr(v)[1:-1]
+    return {v, r, json.dumps(v)[1:-1], r.replace("'", "\\'"), r.replace('"', '\\"')}
+
+
 def erase(ctx):
     """Overwrite each value in every version (store, intake, holds, outcomes), and the subject links. This is the one
     place values are changed in place: a law beats our never-overwrite rule, and the decision row says who allowed it."""
@@ -744,8 +750,13 @@ def erase(ctx):
         # never from finding a matching value in arbitrary audit text (C86 F2).
         requests = {e for e, a in targets if a == "req.why" and e.startswith("req:")}
         signins = {e for e, a in targets if a == "acct.subject" and e.startswith("signin:")}
-        scrub = [re.compile(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(v))
-                 for v in sorted(filter(None, values), key=len, reverse=True)]
+        # Each value as written and as %r or JSON would have rendered it (an escaped newline or quote is still the
+        # value: PR 122 review F02, antigravity 12-29). Longest first, so a value never leaves a piece of a longer one.
+        forms = sorted({f for v in filter(None, values) for f in _written_forms(v)}, key=len, reverse=True)
+        scrub = [re.compile(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(f)) for f in forms]
+        # A row this erase owns outright (a decision about an erased row, a hold on an erased attribute) loses the value
+        # even inside a longer token such as m06-patient or m06@other.example (PR 122 review P2-3).
+        scrub_owned = [re.compile(r"(?<!\w)%s(?!\w)" % re.escape(f)) for f in forms]
         for rid, att, step, read, wrote, detail in conn.execute(
                 "SELECT run_id, attempt, step, read, wrote, detail FROM receipts "
                 "WHERE run_id GLOB 'request:*' OR run_id GLOB 'retain:*' OR run_id GLOB 'signin:*'").fetchall():
@@ -780,10 +791,19 @@ def erase(ctx):
             if subj not in owned_ents and subj.split(".", 1)[0] not in owned_ents:
                 continue
             new = reason
-            for pattern in scrub:
+            for pattern in scrub_owned:
                 new = pattern.sub(ERASED, new)
             if new != reason:
                 conn.execute("UPDATE decisions SET reason=? WHERE decision_id=?", (new, did))
+        # A hold on an erased attribute quotes its value in its reason ("this one (s1) says 'X'"): the value column went
+        # above, the reason goes here (PR 122 review F01). The hold, its code and when it was held stay.
+        for (e, a) in targets:
+            for hid, reason in conn.execute("SELECT hold_id, reason FROM holds WHERE entity=? AND attr=?", (e, a)).fetchall():
+                new = reason
+                for pattern in scrub_owned:
+                    new = pattern.sub(ERASED, new)
+                if new != reason:
+                    conn.execute("UPDATE holds SET reason=? WHERE hold_id=?", (new, hid))
     left = [t for t in ("store", "intake", "holds", "outcomes")
             for (e, a) in targets if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
                                                          % t, (e, a, ERASED)).fetchone()]

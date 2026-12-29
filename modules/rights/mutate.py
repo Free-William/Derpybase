@@ -12,10 +12,10 @@ M = [
  ('return self.settings.get("proposed_allow_counts", "no") == "yes"', 'return True'),
  ('if snap.setting("four_eyes") == "yes" and by in proposers:', 'if False:'),
  ('if not snap.can(by, "set_rights", "rights")["allowed"]:', 'if False:'),
- ('if e.get("kind") == "member_of" and e.get("from") == x and self._counts(e, effect) and e["to"] not in out:',
-  'if e.get("kind") == "member_of" and e.get("from") == x and e["to"] not in out and x == p:'),
- ('if e.get("kind") == "reports_to" and e.get("to") == x and self._counts(e, "allow") and e["from"] not in out:',
-  'if e.get("kind") == "reports_to" and e.get("to") == x and e["from"] not in out and x == p:'),
+ ('if (e.get("kind") == "member_of" and e.get("from") == x and e.get("to") and self._counts(e, effect)',
+  'if (e.get("kind") == "member_of" and e.get("from") == x and e.get("to") and x == p'),
+ ('if (e.get("kind") == "reports_to" and e.get("to") == x and e.get("from") and self._counts(e, "allow")',
+  'if (e.get("kind") == "reports_to" and e.get("to") == x and e.get("from") and x == p'),
  ('if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):\n                continue\n            if r.get("op") == "held"',
   'if False:\n                continue\n            if r.get("op") == "held"'),
  # C93 K10/K04 (antigravity 12-27): each fail-closed fix put back the way it was
@@ -32,8 +32,9 @@ M = [
  ('for i, lv in enumerate(allow_levels):', 'for i, lv in enumerate(allow_levels[::-1]):'),
  ('deny = sorted({gid for gid, g in hits if g["effect"] == "deny"})', 'deny = []'),
  ('allow_levels = self.levels(p, "allow")\n        res =', 'allow_levels = self.levels(p, "deny")\n        res ='),
- ('and RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]):', 'and True):'),
- ('for i in range(min(base_level + 1, len(deny_levels))):', 'for i in range(1):'),
+ ('if RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]:\n                        res = {',
+  'if True:\n                        res = {'),
+ ('for i, lv in enumerate(deny_levels):', 'for i, lv in enumerate(deny_levels[:1]):'),
  ('and g.get("principal") in (allow_lv if g["effect"] == "allow" else deny_lv)', 'and g.get("principal") in deny_lv'),
  ('self.ents.update(approved_ents)', 'pass'),
  ('self.settings = {e[8:]: d.get("setting") for e, d in approved_ents.items() if e.startswith("setting:")}',
@@ -82,8 +83,22 @@ M = [
  ('m.group(1).replace(\'""\', \'"\')', 'm.group(1)'),
  ('elif m_in and _in_values(m_in.group(2)) is not None:', 'elif m_in:'),
  ('while "(suppressed %d)" % i in taken:', 'while False:'),   # PR 122 F3
- ('if PROP_RE.fullmatch(text) and text.replace(" ", "").lower() == "metadatapermission:none":\n                cur["cols"].append(col)',
+ ('if PROP_RE.fullmatch(text) and _none_prop(text):\n                cur["cols"].append(col)',
   'if text.startswith("metadataPermission") and col == text:\n                cur["cols"].append(col)'),
+ # PR 122 review, antigravity on derpy 12-29: each fix put back the way it was
+ ('if named and (not wild or named[0] < wild[0]):', 'if named and (not wild or named[0] <= wild[0]):'),   # F03
+ ('or i > base_level):', 'or i > base_level) or i > base_level:'),   # F04: the old cap, for proposed rules too
+ ('named_t = c["treatment"]   # aggregate()', 'pass   # aggregate()'),   # P2-1 named mask
+ ('d = self.approved_ents.get(p)\n        return', 'd = self.ents.get(p)\n        return'),   # F07 kind
+ ('(self.approved_ents.get(p) or {}).get("login"))', '(self.ents.get(p) or {}).get("login"))'),   # F07 login
+ ('depth = ws.count("\\t") + ws.count(" ") // unit', 'depth = ws.count("\\t")'),   # F06 spaces
+ ('if heads != len(tables):', 'if False:'),   # F06 fail closed
+ ('return re.sub(r"\\s+", "", text).lower() == "metadatapermission:none"',
+  'return text.replace(" ", "").lower() == "metadatapermission:none"'),   # F06 tab after the colon
+ ('out["cells"] = dict([(g, v) for g, v in out["cells"].items() if g not in names]\n'
+  '                            + [(names[g], out["cells"][g]) for g in out["suppressed"]])',
+  'out["cells"] = {names.get(g, g): v for g, v in out["cells"].items()}'),   # P2-1 order
+ ('if slugs.setdefault(g, role) != role:', 'if False:'),   # P2-2
 ]
 caught = 0
 for old, new in M:

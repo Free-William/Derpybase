@@ -2,6 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """C86 round two (Antigravity, 12-29, read on master): the accounts findings ACC-01 to ACC-09. The ones PR 1096 had
 already fixed stay here as guards, written the way the audit broke them."""
+import json
 import tempfile
 
 from test_accounts import IDP, NOW, TODAY, ac, k, latest, unittest
@@ -41,6 +42,38 @@ class ErasureLeavesNoText(unittest.TestCase):   # ACC-02
             self.assertNotIn(gone, text)
         self.assertIn("rights.kind='user'", text)   # what wasn't the person's stays as it was
         self.assertIn("G43-SECRET-DX", c.execute("SELECT reason FROM decisions WHERE decision_id='dec-c02'").fetchone()[0])
+
+    def test_hold_reasons_and_escaped_values_go_too(self):   # PR 122 review F01, F02, P2-3 (antigravity 12-29)
+        c = ac.demo()
+        v = "O'Brien\nSECRET-LINE"
+        ac.ask(c, "req:m06-nl", "acct:m06", "correct", "user:member-m06", "2026-12-12T05:00Z",
+               target="claim:c01.claim.dx", value=v, why="m06 note")
+        finish(c, ac.handle(c, "req:m06-nl", "user:pat", "2026-12-12T05:00Z", on=TODAY))
+        # an older decision that quoted the value the way %r and JSON write it, and one naming m06 inside longer tokens
+        k.decide(c, "dec-m06-r", "claim:c01.claim.dx", "approve", "approved by user:carol: claim.dx=%r (#1044)" % v,
+                 "user:carol", "2026-12-12T05:30Z")
+        k.decide(c, "dec-m06-j", "claim:c01.claim.dx", "approve", "approved by user:carol: claim.dx=%s" % json.dumps(v),
+                 "user:carol", "2026-12-12T05:31Z")
+        k.decide(c, "dec-m06-t", "claim:c01.claim.dx", "approve", "for m06-patient, mail m06@other.example",
+                 "user:carol", "2026-12-12T05:32Z")
+        # two sources disagree about one of m06's claims: both values are held, each quoted in its hold's reason
+        k.stage(c, "conflict", [{"source_row": "x-%d" % i, "entity": "claim:c01", "attr": "claim.dx", "value": val,
+                                 "source": src, "origin": "supplied", "valid_from": None, "valid_to": None}
+                                for i, (src, val) in enumerate((("s1", "HLD-SECRET-A"), ("s2", "HLD-SECRET-B")))])
+        k.admit(c, "conflict", "2026-12-12T05:40Z")
+        held = lambda: " ".join(r for r, in c.execute(  # noqa: E731
+            "SELECT reason FROM holds WHERE entity='claim:c01' AND attr='claim.dx'"))
+        self.assertIn("HLD-SECRET-A", held())
+        ac.ask(c, "req:f", "acct:m06", "forget", "user:member-m06", NOW)
+        s = finish(c, ac.handle(c, "req:f", "user:pat", NOW, on=TODAY))
+        self.assertEqual(s["status"], "done")
+        for gone in ("HLD-SECRET-A", "HLD-SECRET-B"):
+            self.assertNotIn(gone, held())
+        self.assertIn("sources disagree", held())   # the hold and why it was held stay
+        text = " ".join(r for r, in c.execute("SELECT reason FROM decisions WHERE decision_id LIKE 'dec-m06-%'"))
+        for gone in ("SECRET-LINE", "Brien", "m06-patient", "m06@"):
+            self.assertNotIn(gone, text)
+        self.assertIn("approved by user:carol", text)
 
 
 class ClosedAccountsHoldNothing(unittest.TestCase):   # ACC-06

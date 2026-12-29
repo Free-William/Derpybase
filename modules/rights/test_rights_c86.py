@@ -207,6 +207,118 @@ class Accounts(unittest.TestCase):   # ACC-06 at the rights level: an inactive a
         self.assertFalse(r.Rights(c, "2026-12-30T00:04Z", "2026-12-30").can("user:bob", "view", "project:claims")["allowed"])
 
 
+class Pr122Antigravity(unittest.TestCase):   # PR 122 review, antigravity on derpy 12-29: each break as reproduced
+    AT, AT2 = "2026-12-12T07:00Z", "2026-12-12T07:05Z"
+
+    def setUp(self):
+        self.c = r.demo()
+
+    def snap(self):
+        return r.Rights(self.c, "2026-12-12T07:10Z", TODAY)
+
+    def test_f03_a_same_level_wildcard_hide_beats_a_named_show(self):
+        r.propose_and_approve(self.c, "lock", [
+            {"entity": "grp:lockdown", "attr": "rights.kind", "value": "group"},
+            {"entity": "col:lockdown-all", "attr": "rights.principal", "value": "grp:lockdown"},
+            {"entity": "col:lockdown-all", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:lockdown-all", "attr": "rights.attr", "value": "*"},
+            {"entity": "col:lockdown-all", "attr": "rights.treatment", "value": "hide"},
+            {"entity": "edge:member-erin-lockdown", "attr": "kind", "value": "member_of"},
+            {"entity": "edge:member-erin-lockdown", "attr": "from", "value": "user:erin"},
+            {"entity": "edge:member-erin-lockdown", "attr": "to", "value": "grp:lockdown"}],
+            self.AT, "user:pat", "user:sam", self.AT2)
+        self.assertEqual(self.snap().column("user:erin", "claim", "claim.dx")["treatment"], "hide")
+
+    def test_f04_a_proposed_emergency_hide_tightens_at_every_level(self):
+        self.assertEqual(self.snap().column("user:erin", "claim", "claim.dx")["treatment"], "show")
+        r.propose(self.c, "emerg", [{"entity": "col:emerg-dx", "attr": "rights." + a, "value": v} for a, v in
+                                    (("principal", "*"), ("applies_to", "claim"), ("attr", "claim.dx"),
+                                     ("treatment", "hide"))], self.AT, "user:pat")
+        for p in ("user:erin", "user:pat"):
+            col = self.snap().column(p, "claim", "claim.dx")
+            self.assertEqual((col["treatment"], col.get("named")), ("hide", "hide"), p)
+
+    def test_p2_1_a_proposed_named_mask_stops_grouping_by_it(self):
+        before = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims",
+                             self.AT, on=TODAY, record=False)
+        self.assertNotIn("refused", before)
+        r.propose(self.c, "mask", [{"entity": "col:region-mask", "attr": "rights." + a, "value": v} for a, v in
+                                   (("principal", "*"), ("applies_to", "claim"), ("attr", "claim.region"),
+                                    ("treatment", "mask"))], self.AT, "user:pat")
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims",
+                          "2026-12-12T07:10Z", on=TODAY, record=False)
+        self.assertIn("refused", out)
+
+    def test_p2_1_placeholders_come_after_the_shown_groups(self):
+        from unittest import mock
+
+        class Labelled(r.Rights):
+            def __init__(s, *a, **kw):
+                super().__init__(*a, **kw)
+                vis = sorted(e for e, d in s.visible("user:dana", "claim").items() if d["visible"])
+                for e, lab in zip(vis, ["A"] * 10 + ["B", "Bb"] + ["C"] * 10):
+                    s.data["claim"][e]["claim.payer"] = lab
+
+            def column(s, p, kind, a):
+                return {"treatment": "aggregate_only"} if a == "claim.payer" else super().column(p, kind, a)
+
+            def setting(s, name):
+                return 3 if name == "min_cell" else super().setting(name)
+
+        with mock.patch.object(r, "Rights", Labelled):
+            out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.payer", "project:claims", NOW,
+                              on=TODAY, record=False)
+        self.assertEqual(list(out["cells"]), ["A", "C", "(suppressed 1)", "(suppressed 2)"])
+
+    def test_f07_a_proposed_principal_is_what_its_prefix_says(self):
+        r.propose(self.c, "rogue", [{"entity": "agent:rogue", "attr": "rights.kind", "value": "user"},
+                                    {"entity": "agent:rogue", "attr": "rights.login", "value": "m06"}],
+                  self.AT, "user:frank")
+        s = self.snap()
+        self.assertEqual(s.kind("agent:rogue"), "agent")
+        self.assertFalse(s._match({"op": "self", "attr": "claim.member", "effect": "allow"},
+                                  {"claim.member": "m06"}, "agent:rogue"))
+        self.assertEqual(r._read_cap(s, "agent:rogue"), "ai_read")
+
+    def test_p2_3_an_edge_missing_its_other_end_joins_nothing(self):
+        r.propose(self.c, "half", [{"entity": "edge:half", "attr": "kind", "value": "member_of"},
+                                   {"entity": "edge:half", "attr": "from", "value": "user:erin"}], self.AT, "user:frank")
+        s = self.snap()
+        self.assertEqual(s.groups("user:erin", "deny"), r.Rights(r.demo(), NOW, TODAY).groups("user:erin", "deny"))
+
+    def imp(self, text):
+        return r.import_powerbi_roles(text, "claim", ATTR)
+
+    def test_f05_a_conditional_inside_in_is_held(self):
+        rows, rep = self.imp('role R\n\ttablePermission Claims = [Region] IN {"East", IF([VIP] = "yes", "Blocked", "West")}\n')
+        self.assertEqual((rep["translated"], len(rep["held"])), ([], 1))
+
+    def test_f06_space_indented_tmdl_is_read(self):
+        rows, rep = self.imp('role R\n    modelPermission: read\n    tablePermission Claims = [Region] = "East"\n'
+                             '        columnPermission dx\n            metadataPermission: none\n'
+                             '    tablePermission SecretNotes\n        metadataPermission: none\n')
+        self.assertIn({"role": "R", "column": "dx", "op": "hide"}, rep["translated"])
+        self.assertIn("eq", [t["op"] for t in rep["translated"]])
+        self.assertEqual([h["table"] for h in rep["held"]], ["SecretNotes"])
+
+    def test_f06_a_tab_after_the_colon_still_means_none(self):
+        rows, rep = self.imp('role R\n\ttablePermission Claims = [Region] = "East"\n\t\tcolumnPermission dx\n'
+                             '\t\t\tmetadataPermission:\tnone\n\ttablePermission SecretNotes\n\t\tmetadataPermission:\tnone\n')
+        self.assertIn({"role": "R", "column": "dx", "op": "hide"}, rep["translated"])
+        self.assertEqual([h["table"] for h in rep["held"]], ["SecretNotes"])
+
+    def test_f06_a_layout_that_hides_a_block_holds_the_role(self):
+        rows, rep = self.imp('role R\n  tablePermission A = [Region] = "East"\n tablePermission B = [Region] = "West"\n')
+        self.assertEqual((rep["translated"], len(rep["held"])), ([], 1))
+
+    def test_p2_2_east_west_and_east_hyphen_west_stay_two_groups(self):
+        rows, rep = self.imp('role East/West\n\ttablePermission Claims = [Region] = "East"\n'
+                             'role East-West\n\ttablePermission Claims = [Region] = "West"\n')
+        groups = {x["entity"] for x in rows if x["attr"] == "rights.kind"}
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(len({x["entity"] for x in rows if x["entity"].startswith("rule:")}), 2)
+
+
 class Order(unittest.TestCase):
     def test_the_later_of_two_proposals_is_the_pending_one(self):
         # the kernel now supersedes a same-minute approval itself, so the recorded order shows on proposals

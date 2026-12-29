@@ -218,9 +218,32 @@ def _usable_surfaces(conn, known_at, audience, rc=None):
     return out
 
 
-def _dated(conn, kind):
-    return conn.execute("SELECT 1 FROM current WHERE entity GLOB ? AND approval = 'approved' AND "
-                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (sl.kind_glob(kind),)).fetchone() is not None
+_ASOF = "entity GLOB ? AND approval = 'approved' AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
+
+
+def _dated(conn, kind, known_at=None):
+    """Whether any approved row of the kind carries a validity span as known at the cutoff (C97R2-07, Antigravity: read
+    from current, a kind dated at the cutoff but flattened later went out as one MAX() row per entity)."""
+    known_at = sl._cutoff(conn, known_at)
+    return conn.execute("SELECT 1 FROM store WHERE " + _ASOF + " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1",
+                        (sl.kind_glob(kind), known_at, known_at)).fetchone() is not None
+
+
+def _kind_attrs(conn, kind, known_at):
+    return [r[0] for r in conn.execute("SELECT DISTINCT attr FROM store WHERE " + _ASOF + " ORDER BY attr",
+                                       (sl.kind_glob(kind), known_at, known_at))]
+
+
+def _one_value_each(conn, kind, known_at):
+    """No entity holds two approved values of one attribute at the cutoff, so a MAX() per entity loses nothing."""
+    return conn.execute("SELECT 1 FROM store WHERE " + _ASOF + " GROUP BY entity, attr HAVING COUNT(*) > 1 LIMIT 1",
+                        (sl.kind_glob(kind), known_at, known_at)).fetchone() is None
+
+
+def _ident(name):
+    """A column name as SQL: bare when it is a plain identifier, else double-quoted (C97R2-07: 'paid-amt' went out bare
+    and the generated view and every measure over it failed to parse)."""
+    return name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name or "") else sl._qi(name)
 
 
 def _pairs_sql(pairs):
@@ -287,10 +310,14 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             pairs.append((e, a, kind))
         elif kind == "joins":
             joins.append((e, a))
-    holds = [h for h in sl._gated(conn, "hold_counts", audience, known_at=known_at) if h["attr"] in readable_attrs]
-    held_by_attr = {}
-    for h in holds:
-        held_by_attr.setdefault(h["attr"], []).append(h)
+    # C97R2-08 (Antigravity): holds are counted per (kind, attribute); by attribute alone, member.tier_code's holds were
+    # stamped on claim.tier_code's field
+    held_by_attr, holds = {}, []
+    for kd in sorted({kd for kd, _a in readable}):
+        for h in sl._gated(conn, "hold_counts", audience, known_at=known_at, kinds=[kd]):
+            if (kd, h["attr"]) in readable:
+                held_by_attr.setdefault((kd, h["attr"]), []).append(h)
+                holds.append(h)
     dimvals = {}
     for e, a in ents.items():
         if e.startswith("dimval:"):
@@ -309,7 +336,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
         vals = sorted(dimvals.get(f, []), key=lambda v: v.get("dim_value") or "")
         if vals:
             lines.append("Values: " + "; ".join("%s = %s" % (v["dim_value"], v.get("value_meaning") or v.get("label")) for v in vals) + ".")
-        hs = held_by_attr.get(a.get("source_attr"), [])
+        hs = held_by_attr.get((a.get("entity_kind"), a.get("source_attr")), [])
         if hs:
             lines.append("Held: %d value(s) (%s) are held, not guessed, and aren't counted. DERPYBase marks answers that touch "
                          "them partial; this file can't carry that state, so read the holds dataset beside it."
@@ -408,10 +435,10 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             add_dataset(kind, snow_tables[kind], ["entity"], "a snowflake table generated from the tall table (witnessed, "
                         "built at revision %s)" % snow["built_at"], "snowflake")
             key_of_kind[kind] = "entity"
-        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity GLOB ? AND learned_at <= ? LIMIT 1",
+        elif not _dated(conn, kind, known_at) and _one_value_each(conn, kind, known_at) and conn.execute("SELECT 1 FROM store WHERE entity GLOB ? AND learned_at <= ? LIMIT 1",
                                                      (sl.kind_glob(kind), known_at)).fetchone():
-            attrs = [a for a in sl._kind_attrs(conn, kind) if (kind, a) in readable]
-            cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), a) for a in attrs)
+            attrs = [a for a in _kind_attrs(conn, kind, known_at) if (kind, a) in readable]
+            cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), _ident(a)) for a in attrs)
             # the kind's prefix compared exactly, in SQL any consumer runs (a like pattern's '_' read other kinds' rows: C97-01, NB64)
             add_dataset(kind, "SELECT entity%s FROM store WHERE substr(entity, 1, %d) = %s AND approval = 'approved' AND learned_at <= %s AND "
                         "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity"
@@ -520,9 +547,9 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             if a.get("role") == "measure":
                 agg = a.get("aggregation")
                 if agg == "sum":
-                    obj["expression"] = {"sql": "SUM(CAST(source.%s AS DECIMAL))" % src}
+                    obj["expression"] = {"sql": "SUM(CAST(source.%s AS DECIMAL))" % _ident(src)}
                 elif agg == "count_distinct":
-                    obj["expression"] = {"sql": "COUNT(DISTINCT source.%s)" % src}
+                    obj["expression"] = {"sql": "COUNT(DISTINCT source.%s)" % _ident(src)}
                 else:
                     for r in field_rows(f):
                         owned[r[0]] = "model"
@@ -536,7 +563,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
                         owned[r[0]] = "model"
                     rc.add(f, "field", "blocked", NO_PORTABLE_FORM[a["transform"]])
                     continue
-                obj["expression"] = {"sql": _field_expr(src, a.get("transform"))}
+                obj["expression"] = {"sql": _field_expr(_ident(src), a.get("transform"))}
                 if ttype in TYPE_TO_OSSIE:
                     obj["datatype"] = TYPE_TO_OSSIE[ttype]
                 if a.get("role") in ("dimension", "filter"):
@@ -878,8 +905,8 @@ def _new_objects(doc):
     return out if any(out.values()) else None
 
 
-AGG_RE = re.compile(r"^\s*(SUM|COUNT)\s*\(\s*(DISTINCT\s+)?((?:source|[A-Za-z_][A-Za-z0-9_]*)\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*$", re.I)
-CAST_SUM_RE = re.compile(r"^\s*SUM\s*\(\s*CAST\s*\(\s*((?:source|[A-Za-z_][A-Za-z0-9_]*)\.)?([A-Za-z_][A-Za-z0-9_]*)\s+AS\s+DECIMAL\s*\)\s*\)\s*$", re.I)
+AGG_RE = re.compile(r"^\s*(SUM|COUNT)\s*\(\s*(DISTINCT\s+)?((?:source|[A-Za-z_][A-Za-z0-9_]*)\.)?([A-Za-z_][A-Za-z0-9_]*|\"(?:[^\"]|\"\")+\")\s*\)\s*$", re.I)
+CAST_SUM_RE = re.compile(r"^\s*SUM\s*\(\s*CAST\s*\(\s*((?:source|[A-Za-z_][A-Za-z0-9_]*)\.)?([A-Za-z_][A-Za-z0-9_]*|\"(?:[^\"]|\"\")+\")\s+AS\s+DECIMAL\s*\)\s*\)\s*$", re.I)
 
 
 def _map_foreign(doc, rc, prefix_model=True):
@@ -1015,6 +1042,8 @@ def _metric_rows(row, rc, keep_verbatim, n, m, ds, cols, j, scope):
     def column(qual, name):
         """source.x is a source column as written; an unqualified or dataset-qualified name is a field, which maps to a
         column only when its expression is a plain column."""
+        if name.startswith('"'):   # a quoted column (C97R2-07)
+            name = name[1:-1].replace('""', '"')
         if (qual or "").lower() == "source.":
             return name
         return cols.get(name)

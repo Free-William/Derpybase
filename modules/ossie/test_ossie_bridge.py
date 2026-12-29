@@ -71,6 +71,62 @@ def key_coverage_warnings(doc):
     return out
 
 
+class C97Round2(unittest.TestCase):
+    """C97R2-07 and C97R2-08 (Antigravity, master 228d5b77), written from its replay before the fix."""
+    t0, t1, t2 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"
+
+    def store(self, terms, fields):
+        c = k.connect()
+        sl.install(c, self.t0)
+        ob.install(c, self.t0)
+        for name, typ, extra in terms:
+            sl.admit_rows(c, "t-" + name, [("term:" + name, "meaning", name), ("term:" + name, "type", typ), ("term:" + name, "owner", "t")]
+                          + [("term:" + name, a, v) for a, v in extra.items()], self.t0)
+        for name, role, kind, src, extra in fields:
+            F = "field:" + name
+            sl.admit_rows(c, "f-" + name, [(F, "role", role), (F, "label", name), (F, "entity_kind", kind), (F, "source_attr", src),
+                                           (F, "sensitivity", "public")] + [(F, a, v) for a, v in extra.items()], self.t0)
+        return c
+
+    def test_07_a_name_needing_quotes_runs(self):
+        c = self.store([("paid-amt", "decimal", {"unit": "USD", "grain": "claim"}), ("svc_date", "date", {})],
+                       [("paid-amt", "measure", "claim", "paid-amt", {"aggregation": "sum", "additivity": "additive"}),
+                        ("svc_date", "dimension", "claim", "svc_date", {})])
+        sl.admit_rows(c, "d1", [("claim:1", "paid-amt", "100"), ("claim:1", "svc_date", "2026-06-15")], self.t0)
+        doc, _ = ob.export(c, self.t0, audience="public")
+        ds = next(d for d in doc["datasets"] if d["name"] == "claim")
+        self.assertEqual(len(c.execute(ds["source"]).fetchall()), 1)
+        m = next(f for f in ds["metrics"] if f["name"] == "paid-amt")
+        self.assertIn('"paid-amt"', m["expression"]["sql"])
+        c.execute("SELECT %s FROM (%s) AS source" % (m["expression"]["sql"], ds["source"])).fetchall()
+
+    def test_07_a_kind_dated_at_the_cutoff_is_read_at_the_cutoff(self):
+        c = self.store([("paid", "decimal", {"unit": "USD", "grain": "claim"}), ("plan", "text", {})],
+                       [("paid", "measure", "claim", "paid", {"aggregation": "sum", "additivity": "additive"}),
+                        ("plan", "dimension", "member", "plan", {})])
+        sl.admit_rows(c, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-06-30"), ("member:1", "plan", "Silver", "2026-07-01", "2026-12-31"),
+                                ("claim:1", "paid", "100")], self.t0, origin="observed", source="s1")
+        sl.admit_rows(c, "d3", [("member:1", "plan", "Flat", None, None)], self.t2, origin="observed", source="s1")
+        doc, _ = ob.export(c, self.t0, audience="public")
+        mem = [d for d in doc["datasets"] if d["name"] == "member"]
+        # at t0 member was dated (two spans): one row per entity would collapse them, so it doesn't travel as a view
+        self.assertEqual(mem, [], mem and c.execute(mem[0]["source"]).fetchall())
+
+    def test_08_holds_count_on_their_own_kind(self):
+        c = self.store([("paid", "decimal", {"unit": "USD", "grain": "claim"}), ("member_key", "text", {}), ("plan", "text", {}),
+                        ("tier_code", "code", {"allowed": "A|B"}), ("claim_tier", "code", {"allowed": "A|B"}), ("member_tier", "code", {"allowed": "A|B"})],
+                       [("paid", "measure", "claim", "paid", {"aggregation": "sum", "additivity": "additive"}),
+                        ("member_key", "dimension", "claim", "member_key", {}), ("plan", "dimension", "member", "plan", {}),
+                        ("claim_tier", "dimension", "claim", "tier_code", {}), ("member_tier", "dimension", "member", "tier_code", {})])
+        sl.admit_rows(c, "d1", [("member:1", "plan", "Gold"), ("member:1", "tier_code", "ZZ"), ("member:2", "plan", "Silver"),
+                                ("member:2", "tier_code", "ZZ"), ("claim:1", "paid", "100"), ("claim:1", "member_key", "member:1"),
+                                ("claim:1", "tier_code", "A")], self.t0, origin="observed", source="src")
+        doc, _ = ob.export(c, self.t0, audience="public")
+        desc = {f["name"]: f.get("description") or "" for d in doc["datasets"] for f in d.get("fields", [])}
+        self.assertNotIn("Held:", desc["claim_tier"])
+        self.assertIn("Held: 2 value(s)", desc["member_tier"])
+
+
 class Export(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

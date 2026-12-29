@@ -1790,5 +1790,118 @@ class C97Escapes(unittest.TestCase):
                          ["a]b", "paid [USD]", "paid [USD]", "x].[y", "plain", ""])
 
 
+class C97Round2(unittest.TestCase):
+    """C97 round 2 (Antigravity, master 228d5b77): BI export findings C97R2-05, 06, 10, 11 and 12, each written from
+    Antigravity's replay before its fix."""
+
+    def test_05_semantic_holds_reach_the_model(self):
+        # export_model's hold_counts rows carry n, not count; two codes on one attribute add up
+        exp = {"hold_counts": [{"attr": "paid", "code": "HOLD-BLANK", "n": 2}, {"attr": "paid", "code": "HOLD-UNKNOWN-CODE", "n": 1}]}
+        self.assertEqual(b._semantic_holds(exp), {"paid": 3})
+
+    def test_05_semantic_export_end_to_end(self):
+        import derpybase_mini as k
+        import semantic_layer as sl
+        t0 = "2026-01-01T00:00:00Z"
+        conn = k.connect(":memory:")
+        sl.install(conn, t0)
+        sl.admit_rows(conn, "t", [("term:paid", "meaning", "paid"), ("term:paid", "type", "decimal"), ("term:paid", "owner", "t"),
+                                  ("term:paid", "unit", "USD"), ("term:paid", "grain", "claim")], t0)
+        sl.admit_rows(conn, "f", [("field:paid", a, v) for a, v in (("role", "measure"), ("label", "paid"), ("entity_kind", "claim"),
+                                  ("source_attr", "paid"), ("sensitivity", "public"), ("aggregation", "sum"), ("additivity", "additive"))], t0)
+        sl.admit_rows(conn, "d", [("claim:1", "paid", "100"), ("claim:2", "paid", ""), ("claim:3", "paid", "")], t0, origin="observed", source="src")
+        exp = sl.export_model(conn, t0, audience="public")
+        self.assertEqual(sum(h["n"] for h in exp["hold_counts"]), 2)
+        ir = b.ir_from_semantic(exp, audience="public")
+        m = b.table(ir, "claim")["measures"][0]
+        self.assertEqual(m["derpy"]["holds"], 2)
+        self.assertIn("Held:", b.tmdl_files(ir)["tables/claim.tmdl"])
+
+    def _leak_ir(self):
+        ir = b.new_ir("LeakModel", audience="public")
+        ir["tables"] = [
+            {"name": "Member", "columns": [{"name": "member_id", "datatype": "string", "derpy": {"sensitivity": "public"}},
+                                           {"name": "ssn_secret", "datatype": "string", "derpy": {"sensitivity": "restricted"}}],
+             "measures": [], "hierarchies": []},
+            {"name": "Claim", "columns": [{"name": "member_id", "datatype": "string", "derpy": {"sensitivity": "public"}},
+                                          {"name": "secret_key", "datatype": "string", "derpy": {"sensitivity": "restricted"}},
+                                          {"name": "paid", "datatype": "decimal", "derpy": {"sensitivity": "public"}}],
+             "measures": [{"name": "total_paid", "formula": "sum(Claim.paid)", "derpy": {"sensitivity": "public"}}], "hierarchies": []}]
+        ir["relationships"] = [{"from_table": "Claim", "from_column": "secret_key", "to_table": "Member", "to_column": "ssn_secret", "active": True}]
+        ir["holds"] = [{"attr": "ssn_secret", "code": "HOLD-PII", "reason": "SECRET_SSN_12345", "keys": {"ssn_secret": "999-00-1111"}},
+                       {"attr": "paid", "code": "HOLD-BLANK", "reason": "open reason", "keys": {"member_id": "M1"}}]
+        return ir
+
+    def test_06_holds_table_keeps_only_what_the_audience_reads(self):
+        ir = self._leak_ir()
+        text = json.dumps([b.tmdl_files(ir), b.to_bim(ir)])
+        for secret in ("SECRET_SSN_12345", "999-00-1111", "ssn_secret", "secret_key"):
+            self.assertNotIn(secret, text)
+        self.assertIn("open reason", text)   # an open hold on a column the audience reads is still exported
+
+    def test_06_gather_pack_reads_visible_columns_only(self):
+        ir = self._leak_ir()
+        with tempfile.TemporaryDirectory() as td:
+            b.gather_pack(ir, td)
+            text = "".join(open(os.path.join(td, f), encoding="utf-8").read() for f in os.listdir(td) if os.path.isfile(os.path.join(td, f)))
+        self.assertNotIn("ssn_secret", text)
+        self.assertNotIn("secret_key", text)
+        self.assertIn("member_id", text)
+
+    def test_10_holds_with_braces_and_quotes_round_trip(self):
+        ir = b.new_ir("HoldsTest")
+        ir["tables"] = [{"name": "Sales", "columns": [{"name": "id", "datatype": "string"}], "measures": [], "hierarchies": []}]
+        ir["holds"] = [{"attr": "paid", "code": "HOLD-JSON", "reason": "bad {payload}", "keys": {'col"x': "v1"}}]
+        text = b.tmdl_files(ir)["tables/DERPY Holds.tmdl"]
+        self.assertNotIn('"col"x", STRING', text)
+        with tempfile.TemporaryDirectory() as td:
+            b.write_tmdl(ir, td)
+            ir2 = b.import_tmdl(td)
+        ir3 = b.import_bim(b.to_bim(ir))
+        for got in (ir2["holds"], ir3["holds"]):
+            self.assertEqual(len(got), 1, got)
+            self.assertEqual(got[0]["reason"], "bad {payload}")
+            self.assertEqual(got[0]["keys"], {'col"x': "v1"})
+
+    def test_11_source_names_calcs_and_source_columns_are_escaped(self):
+        ir = b.new_ir("EscTest")
+        ir["tables"] = [{"name": "Sales", "source": {"kind": "table", "tableau_table": "Sales\n; DROP TABLE audit; --"},
+                         "columns": [{"name": "amt", "source_column": "paid 'net' = 1", "datatype": "decimal"},
+                                     {"name": "calc_c", "datatype": "decimal", "calc": {"dialect": "dax", "text": "-- comment\n1 + 1"}}],
+                         "measures": [], "hierarchies": []}]
+        self.assertTrue(any("tableau_table" in p or "source" in p for p in b._pbi_name_problems(ir)), b._pbi_name_problems(ir))
+        ir["tables"][0]["source"]["tableau_table"] = "Sales"
+        tmdl = b.tmdl_files(ir)["tables/Sales.tmdl"]
+        self.assertNotIn("calc_c = -- comment 1 + 1", tmdl)
+        with tempfile.TemporaryDirectory() as td:
+            b.write_tmdl(ir, td)
+            ir2 = b.import_tmdl(td)
+        t2 = b.table(ir2, "Sales")
+        amt = next(c for c in t2["columns"] if b.caption(c) == "amt")
+        self.assertEqual(amt.get("source_column"), "paid 'net' = 1")   # round trips as written (the TMDL line ends at the newline only)
+        self.assertEqual(b.column(t2, "calc_c")["calc"]["text"].replace("\r", ""), "-- comment\n1 + 1")
+
+    def test_12_bracketed_measure_names_and_quoted_alias_keys(self):
+        ir = b.new_ir("ParseTest")
+        ir["tables"] = [{"name": "Sales", "columns": [{"name": "amt", "datatype": "decimal"}, {"name": "k", "datatype": "string"}],
+                         "measures": [{"name": "paid [USD]", "formula": "sum(Sales.amt)"}, {"name": "cnt", "formula": "count_distinct(Sales.k)"}],
+                         "hierarchies": []}]
+        b.parse_formula(ir, "ratio([paid [USD]], [cnt])")   # raised 'ratio takes two formulas'
+        ir = b.new_ir("TabTest")
+        ir["tables"] = [
+            {"name": "Alpha", "columns": [{"name": "k", "datatype": "string", "value_labels": {'"A"': "Quoted A", '"': "Bare Quote"}}],
+             "measures": [], "hierarchies": []},
+            {"name": "Sales", "columns": [{"name": "k", "datatype": "string"}, {"name": "amt", "datatype": "decimal"}],
+             "measures": [{"name": "paid [USD]", "formula": "sum(Sales.amt)"}, {"name": "cnt", "formula": "count_distinct(Sales.k)"}],
+             "hierarchies": []}]
+        ir["tables"][1]["measures"].append({"name": "rate", "expression": {"tableau": "([%s]) / ([%s])" % (
+            b.tableau_measure_name(ir, "Sales", "paid [USD]"), b.tableau_measure_name(ir, "Sales", "cnt"))}})
+        ir["relationships"] = [{"from_table": "Sales", "from_column": "k", "to_table": "Alpha", "to_column": "k", "active": True}]
+        ir2 = b.import_tableau(b.to_tds(ir).replace("user:derpy=", "user:other="))
+        self.assertEqual(b.column(b.table(ir2, "Alpha"), "k").get("value_labels"), {'"A"': "Quoted A", '"': "Bare Quote"})
+        home = next(t["name"] for t in ir2["tables"] for m in t["measures"] if m["name"] == "rate")
+        self.assertEqual(home, "Sales")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

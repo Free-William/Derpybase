@@ -227,22 +227,44 @@ def fmt_from(tool, s):
 _CALL = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$", re.S)
 
 
-def _split_args(s):
-    depth, parts, cur, q = 0, [], "", None
+def _alias_key_read(k):
+    """A Tableau <alias key=...>: one outer pair of quotes, doubled quotes inside (C97R2-12: strip('"') took every
+    quote off both ends, so '"A"' came back as 'A' and '"' as '')."""
+    k = k or ""
+    if len(k) >= 2 and k[0] == k[-1] == '"':
+        return k[1:-1].replace('""', '"')
+    return k
+
+
+def _split_args(s, nest=False):
+    """Split a call's arguments at top-level commas. In DAX (the default) a [name] ends at its first unescaped ']'
+    (']]' is an escaped ']'); a DERPY formula (nest=True) names a measure as [name] written as is, so its own [...]
+    nests ('[paid [USD]]', C97R2-12, Antigravity)."""
+    depth, parts, cur, q, nb = 0, [], "", None, 0
     chars = iter(enumerate(s))
     for i, ch in chars:
-        if q:
+        if q == "]":
             cur += ch
-            if q == "]" and ch == "]" and s[i + 1:i + 2] == "]":   # ']]' inside a DAX [name] is an escaped ']'
+            # C97R2-12 (Antigravity): a name may hold its own [...] ('paid [USD]'), so brackets nest; ']]' with no
+            # inner '[' open is DAX's escaped ']'
+            if ch == "[" and nest:
+                nb += 1
+            elif ch == "]" and nb > 1:
+                nb -= 1
+            elif ch == "]" and s[i + 1:i + 2] == "]":
                 cur += "]"
                 next(chars)
-                continue
+            elif ch == "]":
+                q, nb = None, 0
+            continue
+        if q:
+            cur += ch
             q = None if ch == q else q
             continue
         if ch in "'\"":
             q = ch
         elif ch == "[":   # a bracketed name is one token: its ']' and ',' don't count
-            q = "]"
+            q, nb = "]", 1
         elif ch in "([{":
             depth += 1
         elif ch in ")]}":
@@ -268,7 +290,7 @@ def parse_formula(ir, text):
     m = _CALL.match(text)
     if not m:
         raise ValueError("not in the vocabulary: %s" % text)
-    op, args = m.group(1), _split_args(m.group(2))
+    op, args = m.group(1), _split_args(m.group(2), nest=True)
     if op == "ratio":
         if len(args) != 2:
             raise ValueError("ratio takes two formulas")
@@ -766,7 +788,11 @@ def _dax_str(v):
 def holds_table(ir):
     """Codex 929's result states, carried natively: held candidates become a small calculated table related to the
     dimensions they belong to, so a recomputing workbook can say 'partial' per cell, not just in a footnote."""
-    hs = [h for h in ir.get("holds") or []]
+    # C97R2-06 (Antigravity): only what the export audience reads. A hold on a field it can't read is left out whole
+    # (its reason and keys name that field's data), and a key column it can't read is dropped from every hold
+    omit = omitted_names(ir)
+    hs = [dict(h, keys={k: v for k, v in (h.get("keys") or {}).items() if k not in omit})
+          for h in ir.get("holds") or [] if h.get("attr") not in omit and h.get("field") not in omit]
     if not hs:
         return None
     keys = sorted({k for h in hs for k in h.get("keys", {})})
@@ -893,6 +919,10 @@ def _pbi_name_problems(ir):
         for nm in {t["name"], t.get("data_category") or ""}:
             if _CONTROL.search(nm):
                 out.append("table %r" % nm)
+        for key in ("tableau_table", "sql_table"):   # C97R2-11: a source relation is written into derpy_gather.sql
+            nm = str((t.get("source") or {}).get(key) or "")
+            if _CONTROL.search(nm):
+                out.append("table %r source %s %r" % (t["name"], key, nm))
         for kind, objs in (("column", t.get("columns", [])), ("measure", t.get("measures", [])), ("hierarchy", t.get("hierarchies", []))):
             for o in objs:
                 vals = [o["name"], caption(o), o.get("folder") or "", o.get("source_column") or "", o.get("data_category") or "",
@@ -970,8 +1000,13 @@ def tmdl_files(ir):
                 lines += ["", "\t\tannotation DERPY_State = %s" % m["name"], ""]
         for c in cols:
             lines += _desc_lines(describe(c, "pbi", omitted_names(ir)), "\t")
-            if c.get("calc") and c["calc"].get("dialect") == "dax":
-                lines.append("\tcolumn %s = %s" % (_q(caption(c)), c["calc"]["text"].replace("\n", " ")))
+            if c.get("calc") and c["calc"].get("dialect") == "dax" and "\n" in c["calc"]["text"]:
+                # C97R2-11: a multi-line calculation is a block, as a measure's is: joined onto one line, a '--'
+                # comment ran to the end and swallowed the expression
+                lines.append("\tcolumn %s =" % _q(caption(c)))
+                lines += ["\t\t\t" + x for x in c["calc"]["text"].replace("\r\n", "\n").split("\n")]
+            elif c.get("calc") and c["calc"].get("dialect") == "dax":
+                lines.append("\tcolumn %s = %s" % (_q(caption(c)), c["calc"]["text"]))
             else:
                 lines.append("\tcolumn %s" % _q(caption(c)))
             lines.append("\t\tdataType: %s" % _TMDL_TYPE[c["datatype"]])
@@ -1035,7 +1070,7 @@ def tmdl_files(ir):
         cols = ["attr", "code", "reason"] + ht["keys"]
         rows = ["{%s}" % ", ".join(_dax_str(h.get(c) if c in ("attr", "code", "reason") else h["keys"].get(c, "")) for c in cols)
                 for h in ht["rows"]]
-        dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join('"%s", STRING' % c for c in cols), ",\n        ".join(rows))
+        dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join("%s, STRING" % _dax_str(c) for c in cols), ",\n        ".join(rows))   # C97R2-10: escaped headers
         lines = ["/// Held candidates from DERPYBase. Their values stay out of every measure; their keys let a visual say 'partial'.",
                  "table %s" % _q(ht["name"]), "\tisHidden", ""]   # its columns filter nothing: only the state measures read it
         for c in cols:
@@ -2459,16 +2494,36 @@ def _import_tom_like(ir, m):
     return ir
 
 
+def _datatable(dax):
+    """The column names and rows of a DATATABLE(...) of strings, read token by token (C97R2-10, Antigravity): a regex over
+    {...} dropped any row whose text held a brace, and a header read up to the next quote split one holding a quote."""
+    cols, rows, depth, row = [], [], 0, None
+    for m in re.finditer(r'"((?:[^"]|"")*)"|([{}])|([A-Za-z_]+)', dax):
+        if m.group(2) == "{":
+            depth += 1
+            row = [] if depth == 2 else row
+        elif m.group(2) == "}":
+            if depth == 2 and row is not None:
+                rows.append(row)
+                row = None
+            depth -= 1
+        elif m.group(1) is not None:
+            v = m.group(1).replace('""', '"')
+            if depth == 0:
+                cols.append(v)
+            elif depth == 2 and row is not None:
+                row.append(v)
+    return cols, rows
+
+
 def _restore_holds(ir, m):
     for tj in m.get("tables", []):
         if tj.get("name") != "DERPY Holds":
             continue
         for p in tj.get("partitions", []):
             src = p.get("source") or {}
-            dax = _join(src.get("expression"))
-            cols = re.findall(r'"([^"]+)",\s*STRING', dax)
-            for rowtxt in re.findall(r"\{([^{}]*)\}", dax.split("{", 1)[1] if "{" in dax else ""):
-                vals = [v.replace('""', '"') for v in re.findall(r'"((?:[^"]|"")*)"', rowtxt)]
+            cols, rows = _datatable(_join(src.get("expression")))
+            for vals in rows:
                 if len(vals) != len(cols):
                     continue
                 row = dict(zip(cols, vals))
@@ -2837,7 +2892,7 @@ def import_tableau(path_or_text, path=None):
             c["hidden"] = col.get("hidden") == "true"
             al = col.find("aliases")
             if al is not None:
-                c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
+                c["value_labels"] = {_alias_key_read(a.get("key")): a.get("value") for a in al.findall("alias")}
             # Desktop can override the source metadata on the field itself.
             native = local_types[nm]
             declared = col.get("datatype")
@@ -2944,7 +2999,7 @@ def _home_measures(ir):
             f = ms.get("formula") or ""
             m = re.search(r"\(([^().\[\]]+)\.", f) or re.search(r"count_rows\(([^)]+)\)", f)
             if not m and f.startswith("ratio(["):
-                ref = re.match(r"ratio\(\[([^\]]+)\]", f).group(1)
+                ref = _unbr(_split_args(f[len("ratio("):-1], nest=True)[0])   # C97R2-12: a name holding ']' ('paid [USD]')
                 home = next((x for x in ir["tables"] for y in x["measures"] if y["name"] == ref), None)
                 m = home and type("M", (), {"group": lambda self, i, n=home["name"]: n})()
             if m and m.group(1) != t["name"] and any(x["name"] == m.group(1) for x in ir["tables"]):
@@ -3029,12 +3084,17 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
     _check_pbi_names(ir)   # a newline in a name would end a // comment line and run the rest as a query
     os.makedirs(out_dir, exist_ok=True)
     dax, sql = [], []
+    # C97R2-06 (Antigravity): the pack reads what the export audience reads, like every other output: restricted columns
+    # and relationships through them are left out, never queried
+    rels = [r for r in ir["relationships"]
+            if column(table(ir, r["from_table"]), r["from_column"]) in visible_columns(ir, table(ir, r["from_table"]))
+            and column(table(ir, r["to_table"]), r["to_column"]) in visible_columns(ir, table(ir, r["to_table"]))]
     for t in ir["tables"]:
-        for c in t["columns"]:
+        for c in visible_columns(ir, t):
             if c.get("calc"):
                 continue
             tq = _qt(t["name"])
-            is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in ir["relationships"])
+            is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in rels)
             ctop = max(top, 500) if is_key else top   # a dimension's keys: gather them all, so synthetic facts can use them
             ref = tq + _dax_col(caption(c))
             head = '"tbl", "%s", "col", "%s"' % (t["name"].replace('"', '""'), c["name"].replace('"', '""'))
@@ -3074,7 +3134,7 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
                          "FROM %s GROUP BY %s ORDER BY COUNT(*) DESC %s) AS top_values"
                          % (lit(t["name"]), lit(c["name"]), col, tbl, col, lim))
             sql.append("-- %s.%s\n%s;\n" % (t["name"], c["name"], "\nUNION ALL\n".join(q)))
-    for r in ir["relationships"]:
+    for r in rels:
         ft, fc = table(ir, r["from_table"]), column(table(ir, r["from_table"]), r["from_column"])
         tt, tc = table(ir, r["to_table"]), column(table(ir, r["to_table"]), r["to_column"])
         head = '"tbl", %s, "col", %s' % (_dax_str(ft["name"]), _dax_str(fc["name"]))
@@ -3515,6 +3575,17 @@ def _studio_ctx(o, f, paths, ctx, pairs, meanings, holds):
         o["value_labels"] = meanings[f["id"]]
 
 
+def _semantic_holds(export):
+    """{attribute: open holds} from export_model's hold_counts, summed over codes (C97R2-05, Antigravity: rows carry n;
+    reading count dropped every hold, and one code per attribute overwrote the others)."""
+    out = {}
+    for h in export.get("hold_counts", []):
+        if isinstance(h, dict) and (h.get("attr") or h.get("field")):
+            a = h.get("attr") or h.get("field")
+            out[a] = out.get(a, 0) + int(h.get("n", h.get("count")) or 0)
+    return out
+
+
 def ir_from_semantic(export, audience="internal"):
     """kernel/semantic_layer.export_model() -> IR (one table per entity kind, measures from local.sem.aggregation)."""
     ir = new_ir("DERPYBase semantic model", audience=audience, origin={"kind": "derpy", "generated_from": export.get("generated_from")})
@@ -3531,7 +3602,7 @@ def ir_from_semantic(export, audience="internal"):
     pairs = {}
     for p in export.get("pairings", []):
         pairs.setdefault(p["from_field"], []).append({"kind": p["kind"], "to": p["to_field"], "reason": p["reason"]})
-    holds = {h.get("attr") or h.get("field"): h.get("count") for h in export.get("hold_counts", []) if isinstance(h, dict)}
+    holds = _semantic_holds(export)
     for kind, fs in sorted(kinds.items()):
         t = {"name": kind, "columns": [{"name": "entity", "datatype": "string", "caption": "%s key" % kind, "hidden": True}],
              "measures": [], "hierarchies": [], "source": {"kind": "csv", "file": "%s.csv" % kind}}

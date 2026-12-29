@@ -484,6 +484,32 @@ class Kit(unittest.TestCase):
             for path in re.findall(r"kit/(adapters/[\w.-]+\.md)", " ".join(r.values())):
                 self.assertIn(path, files, r["agent"])
 
+    def test_p71_hown01_keys_windows_cannot_name_a_file_are_refused(self):
+        # antigravity HO-WIN-01: these passed check_memory_key and crashed build() with OSError 22 on NTFS
+        row = {"name": "n", "description": "d", "mem_type": "project", "updated": "2026-12-05", "body": "b"}
+        for c in '<>"|?*' + chr(1) + "\t\n" + chr(31):
+            bad = "a" + c + "b"
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                ho.check_memory_key(bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                ho.kit_files([dict(row, key=bad)], ho.empty_view(T0), [], [])
+        for ok in ("a-b", "a_b", "a b", "a+b", "a(b)", "caf" + chr(0xE9)):
+            self.assertEqual(ho.check_memory_key(ok), ok)
+
+    def test_p71_ho03_a_rival_that_wrote_after_the_claim_drops_out_while_others_settle(self):
+        # antigravity HO-M01: partly settled. One rival has written since the claim, the rest haven't: the claim
+        # still settles, and it waits on the rest only.
+        w4 = sb.post_work(self.bus, "cloud", "Fix one gap", tier="premium", written_at=self.c.at(9))
+        sb.change(self.bus, "codex", w4, [("owner", "member:codex"), ("status", "claimed")], written_at=self.c.at(10))
+        f, e = self.assert_waits_agree(w4)
+        before = [w for w, _ in ho.waiting_on(f, e)]
+        self.assertGreaterEqual(len(before), 2, before)
+        first, rest = before[0], before[1:]
+        sb.say(self.bus, first, "seen", written_at=self.c.at(11))
+        f, e = self.assert_waits_agree(w4)
+        self.assertEqual(sb.claim_state(f, e), "settling")
+        self.assertEqual([w for w, _ in ho.waiting_on(f, e)], rest)
+
     def assert_waits_agree(self, wid):
         f = sb.fold(self.bus.entries())
         e = sb.current(f)[wid]

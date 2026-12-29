@@ -62,7 +62,7 @@ Slicers sit above the dashboard's tiles, and clicking a mark filters the other t
 
 Built with: Studio: the Dashboard tab.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+Read more: PR 58 · added 2026-12-04
 
 ## Crosstab with totals by meaning
 
@@ -74,7 +74,7 @@ The crosstab computes totals by what each measure means, never by adding up what
 
 Built with: Studio: the Build tab, drawn as a crosstab.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+Read more: PR 58 · added 2026-12-04
 
 ## ZIP3 map with small-cell suppression
 
@@ -86,7 +86,7 @@ ZIP3 is a restricted field, shown only as aggregates: any area with fewer than 1
 
 Built with: Studio: the Build tab, drawn as a map.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+Read more: PR 58 · added 2026-12-04
 
 ## The AI builds a dashboard from words
 
@@ -122,7 +122,7 @@ A project works with a manageable slice of a bigger semantic layer. Search reads
 
 Built with: Studio: the Build tab.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-05
+Read more: PR 58 · added 2026-12-05
 
 ## Parameters and hierarchy stacks
 
@@ -242,7 +242,7 @@ The Flows tab draws where members go between care settings: a person edits one t
 
 Built with: Studio: the Flows tab.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+Read more: PR 58 · added 2026-12-04
 
 ## Patient journeys, as a Flows mode
 
@@ -254,7 +254,7 @@ Patient journeys began as a page of its own. It is now a mode of the Flows tab, 
 
 Built with: Studio: the Flows tab, Journeys mode.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-05
+Read more: PR 58 · added 2026-12-05
 
 ## Flows hybrids: nodes drawn as charts
 
@@ -266,7 +266,7 @@ A node can be drawn as a chart of the rows inside it, so the network and the cha
 
 Built with: Studio: the Flows tab.
 
-Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+Read more: PR 58 · added 2026-12-04
 
 ## A hybrid chart, built piece by piece
 
@@ -278,7 +278,7 @@ The words are planned in the page, with no language model. Each step says which 
 
 Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+Read more: PR 63 · added 2026-12-04
 
 ## Handoff loom, built piece by piece
 
@@ -290,7 +290,7 @@ About 190 handoffs between 21 providers in one picture, with handoffs per month 
 
 Built with: Studio's Hybrids tab, in the Presenter work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+Read more: PR 63 · added 2026-12-04
 
 ## Corona of diagnoses, built piece by piece
 
@@ -302,7 +302,7 @@ Fifteen diagnosis chapters and 33 chords from the same claim rows. The hub is Ch
 
 Built with: Studio's Hybrids tab, in the Learner work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+Read more: PR 63 · added 2026-12-04
 
 ## Knock a provider out, built piece by piece
 
@@ -314,7 +314,7 @@ Copperbeech Regional Hospital holds 52% of paid. Click a provider to remove it a
 
 Built with: Studio's Hybrids tab, in the Night owl work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+Read more: PR 63 · added 2026-12-04
 
 ## The web needs time, step by step
 
@@ -326,7 +326,7 @@ Across all 18 months the 21 providers form one network through 79 shared-patient
 
 Built with: Studio's Hybrids tab, in the Learner work style: pieces, or a typed sentence.
 
-Read more: [PR 94](https://github.com/Free-William/Derpybase/pull/94) · added 2026-12-05
+Read more: PR 94 · added 2026-12-05
 
 ## Take the hubs out, step by step
 
@@ -338,7 +338,7 @@ Money falls faster than the web: taking out the top 4 providers by paid leaves o
 
 Built with: Studio's Hybrids tab, in the Night owl work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## A scatter that keeps its links, step by step
 
@@ -350,7 +350,7 @@ Providers who share patients with more others tend to be paid more (rank correla
 
 Built with: Studio's Hybrids tab, in the Pasta bar work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Seen next after the ER, step by step
 
@@ -362,7 +362,7 @@ Of 26 patients with an ER visit, 18 had no office or outpatient visit in the nex
 
 Built with: Studio's Hybrids tab, in the Bonkers work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Payer exit test, step by step
 
@@ -374,7 +374,7 @@ Copperbeech Regional Hospital alone carries 52% of all paid dollars: 86% of East
 
 Built with: Studio's Hybrids tab, in the Ledger work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Patient threads, step by step
 
@@ -386,7 +386,7 @@ All 94 of the 153 patients who saw only one provider belong to nine office docto
 
 Built with: Studio's Hybrids tab, in the Cockpit work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Codes that share patients, step by step
 
@@ -398,7 +398,7 @@ The stray code 'f32.a ' is one $76 chain with a blank description, for a patient
 
 Built with: Studio's Hybrids tab, in the Playful work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Bars that open into their network, step by step
 
@@ -410,7 +410,7 @@ Family medicine's eight providers barely share patients with each other (one pai
 
 Built with: Studio's Hybrids tab, in the Deep focus work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Ten network and chart hybrids
 
@@ -422,7 +422,7 @@ Ten hybrids, each built independently by a different Claude agent (Haiku, Sonnet
 
 Built with: The hybrids bench: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+Read more: PR 63 · added 2026-12-04
 
 ## Tall to star, built from a sentence
 
@@ -434,7 +434,7 @@ The fold from tall rows to a star or to one big table is a form on the hybrids b
 
 Built with: Studio's Hybrids tab, in the Cockpit work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## The hybrid layer, built from a sentence
 
@@ -446,7 +446,7 @@ Who is in the set and how much they cost are separate steps, and each is a piece
 
 Built with: Studio's Hybrids tab, in the Playful work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Campaign Studio builds a level-up advisor
 
@@ -470,7 +470,7 @@ Published figures from a PSI/EPFL energy-flow diagram of a wood-to-synthetic-nat
 
 Built with: Studio: the Flows tab, energy flow board.
 
-Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
+Read more: PR 77 · added 2026-12-05
 
 ## Layered energy flow of the US, one layer per year
 
@@ -482,11 +482,11 @@ Real data from the US Energy Information Administration (Monthly Energy Review T
 
 Built with: Studio: the Flows tab, layered board.
 
-Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
+Read more: PR 77 · added 2026-12-05
 
 ## Work styles: pick how you like to work
 
-> **In review, [PR 141](https://github.com/Free-William/Derpybase/pull/141).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 141.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/studio-styles.gif" width="720" alt="One Build view steps through six work styles from the Feel menu: Storyteller, Cockpit, Pasta bar, Ledger, Bonkers and back to Studio. Each pick moves more than colour: the room's layout, the menus, how deep cards drill, how fields and boxes are drawn, and the adaptive workspace.">
 
@@ -536,7 +536,7 @@ Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.m
 
 ## One question changes shape, and the tools follow
 
-> **In review, [PR 146](https://github.com/Free-William/Derpybase/pull/146).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 146.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/adapt-task-shape.gif" width="720" alt="In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Night owl work style, one of Studio's twelve interfaces.">
 
@@ -550,7 +550,7 @@ Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.m
 
 ## A model proposes; the gates decide
 
-> **In review, [PR 146](https://github.com/Free-William/Derpybase/pull/146).** Not on `master` yet: the clip comes from the pull request's branch.
+> **In review, PR 146.** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/adapt-refused.gif" width="720" alt="A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Ledger work style, one of Studio's twelve interfaces.">
 

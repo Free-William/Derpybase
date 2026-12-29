@@ -32,7 +32,7 @@ python modules/enterprise/close.py GW 2024-06 user:relay OUT --sign DIGEST
 
 **Handoffs.** One row in [`rows/close-handoffs.csv`](rows/close-handoffs.csv) moves a step between a tool and a person, such as refresh to a person who wants to look first. A person's step waits with a digest of the exact replayed state, and the decision must name that digest. A changed input means a new digest, so it goes back for review. Sign-off is a person's step, and handing it to a tool is refused. The accounts pack uses the same idea for an erase: the approver signs the digest of the exact list to erase.
 
-**Credit.** Codex (BEAST) and Antigravity (DERPY) built this blind, as [PR 1038](https://github.com/Free-William/Derpybase/pull/1038) and [PR 1031](https://github.com/Free-William/Derpybase/pull/1031). The core here is Codex's: the replayed run, the digest-signed steps, the access and measure rows, and the tests. The rate-cell PMPM is Antigravity's. Antigravity's Close Brief, its waiting rows stored in the kernel and its conformed rate-cell dimension are saved as fork options (decision `fork:enterprise-close` in [modules/forks](../forks/README.md)).
+**Credit.** Codex (BEAST) and Antigravity (DERPY) built this blind, as PR 1038 and PR 1031. The core here is Codex's: the replayed run, the digest-signed steps, the access and measure rows, and the tests. The rate-cell PMPM is Antigravity's. Antigravity's Close Brief, its waiting rows stored in the kernel and its conformed rate-cell dimension are saved as fork options (decision `fork:enterprise-close` in [modules/forks](../forks/README.md)).
 
 | Part | Real or invented |
 |---|---|

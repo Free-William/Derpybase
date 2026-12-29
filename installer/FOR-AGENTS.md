@@ -123,7 +123,7 @@ address bar, type `%USERPROFILE%\DERPYBase` (Windows) or `~/DERPYBase` (Mac: pre
 then Select Folder. The folder exists only after the install, so run the install from the app's plain start (in the
 ChatGPT app: **This computer**, no project), then choose the folder.
 
-## 4. The five communities' voices
+## 4. The communities' voices
 
 One resident of each community speaks for it on the link: Tansy for Ember, Delphine for Skye, Rowan for Wick,
 Agatha for Bramble and Barnaby for Rivet. They run on a local model through Ollama, on whichever linked computer

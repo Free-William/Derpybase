@@ -59,6 +59,12 @@ class GivenRoot(unittest.TestCase):
             w.writeheader()
             w.writerows(rows)
 
+    def test_only_numbered_pr_references_are_exempt_from_file_checks(self):
+        self.claims(evidence="PR 927")
+        self.assertFalse(any("E01:" in p for p in b.problems(self.root)))
+        self.claims(evidence="PR 927/missing")
+        self.assertTrue(any("E01: evidence file not found" in p for p in b.problems(self.root)))
+
     def test_a_bad_row_under_the_given_root_is_found(self):
         self.claims(ruling="proven")
         self.assertTrue(any("isn't one of" in p for p in b.problems(self.root)))

@@ -42,7 +42,7 @@ The homes are invitations to a style, not jobs. Any home can plan, make art, cod
 
 ## The teams
 
-When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. The working pick since 3 December is five homes and the Green: Mend's residents and its companion moved in with Lantern. Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose.
+When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose.
 
 ### Hearth
 
@@ -55,6 +55,10 @@ When a page credits a name such as Bramble, the credit goes to that whole team, 
 ### Lantern
 
 **Wick**, the scholar: research, receipts and tidy data. Its members are Rowan Ledgerly, Wren Applewhistle, Verity Nitpick and Hobnob Tally, with Tally Burrowmint the counting hedgehog and Knotwise the knot-untangling owl. Parent family: Codex.
+
+### Mend
+
+**Patch**, the tidier: does meaning survive the journey? Provenance, data relationships and reversible changes. Its members, Wren Applewhistle among them, are listed under Lantern in the roster rows, which is where this page reads them from. Parent families: Claude and Codex.
 
 ### Orchard
 

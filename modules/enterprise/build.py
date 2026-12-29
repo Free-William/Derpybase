@@ -47,7 +47,7 @@ def problems(root=ROOT):
         if c["ruling"] != "stands" and not c["next"]:
             out.append("%s is %s but names no next step" % (c["id"], c["ruling"]))
         ev = c["evidence"]
-        if ev and not ev.startswith(("https://", "job ")):
+        if ev and not ev.startswith(("https://", "job ")) and not re.fullmatch(r"PR [0-9]+", ev):
             # a file inside the repo: not a folder, not absolute, no step out with ..
             # C86 review (antigravity): on Windows Python 3.13 isabs("/etc/passwd") is False, so "/Windows/win.ini"
             # and "\Windows\win.ini" slipped past; any leading slash or backslash, a drive or a UNC share now
@@ -73,8 +73,8 @@ def _link(ev):
         return "none yet"   # C86 ENT-04: was [](../), a link to the folder above
     if ev.startswith("https://github.com/") and "/pull/" in ev:
         return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
-    if ev.startswith("job "):
-        return ev
+    if ev.startswith("job ") or ev.startswith("PR "):
+        return ev  # PR numbers from before the history cleanup are plain text (tools/doc-truth DT14)
     return "[%s](../%s)" % (os.path.basename(ev), ev)
 
 

@@ -11,3 +11,12 @@ CONN-01,test_conn_01,red,green,Match receipt paths without case and hold active 
 CONN-02,test_conn_02,red,green,Match sandbox replies to the pending wake and ignore malformed queue entries
 CONN-03,test_conn_03,red,green,Use listed images and reserve extra mounts for configured runners
 DESK-01,test_desk_01,red,green,Check menu commands and keep paths below their configured roots
+P71I-F01,test_shared,red,green,Only the generated switchboard bypasses receipt checks for active formats outside agent folders
+P71I-F02,test_literals,red,green,Pass typographic apostrophes through PowerShell as encoded argument data
+P71I-F03,test_queue,red,green,Skip linked queue paths before processing
+P71I-F04,tooltip_values_are_literal,unrun,unrun,Expand only tokens from the original template
+P71I-F05,test_install,red,green,Reserve agent installation for the person
+P71I-F06,test_family,red,green,Require matching address families and integer firewall ports
+P71I-F07,test_desk_01,red,green,Reject whitespace and double quotes in URL actions and give Explorer plain paths
+P71I-N01,test_invalid,red,green,Retain malformed messages with invalid suffix and continue delivering
+P71I-N02,test_ref,red,green,Reject final dots in update references

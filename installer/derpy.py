@@ -1802,7 +1802,7 @@ def auto_update_cli(argv):
 # ------------------------------------------------------------------------------- staying up to date
 
 def valid_update_ref(ref):
-    return isinstance(ref, str) and ".." not in ref and bool(
+    return isinstance(ref, str) and ".." not in ref and not ref.endswith(".") and bool(
         re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", ref))
 
 
@@ -2048,6 +2048,8 @@ def agents_cli(argv):
     if argv and argv[0] == "--setup":
         return agents_setup()
     if argv and argv[0] == "--install":
+        if under_an_agent():
+            raise SystemExit("Only a person can install agent tools.")
         sys.path.insert(0, str(HERE))
         import connect as link
         rows = [r for r in link.runners() if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]

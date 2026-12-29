@@ -1200,7 +1200,7 @@ def _code_in(cfg, rows, root, mirror, p, seen, kind):
     key = rel.casefold()
     known = seen.get(key, {})
     verdict = code_verdict(known, sha)
-    if kind.get("kind") == "active" and "sent" not in known.get(sha, set()):
+    if (kind.get("require_sent") or kind.get("kind") == "active") and "sent" not in known.get(sha, set()):
         verdict = "held"
     if verdict == "new":
         if time.time() - p.stat().st_mtime < float(kind.get("settle_seconds") or 0):
@@ -1348,7 +1348,7 @@ def _team_in(rows, cfg, root, mirror, held=None, skipped=None, on_skip=None):
         for mtime_ns, size, p in _part_files(base, pattern, root, r["part"], on_skip=note):
             rel = p.relative_to(root).as_posix()
             kind = file_kind(p)
-            if not kind and r.get("agent_files"):
+            if not kind:
                 note(r["part"], rel, "unknown file type")
                 continue
             if kind.get("check") == "skip":
@@ -1361,7 +1361,9 @@ def _team_in(rows, cfg, root, mirror, held=None, skipped=None, on_skip=None):
                     note(r["part"], rel, "exceeds part max_mb (%s MB)" % (r["max_mb"] or 1))
                 continue
             try:
-                if r.get("agent_files") and kind.get("check") == "hash":   # only what people and agents drop
+                if kind.get("check") == "hash" and not (r["part"] == "ux" and rel == "switchboard.html"):
+                    if not r.get("agent_files"):
+                        kind = dict(kind, require_sent=True)
                     verdict, rel, sha = _code_in(cfg, rows, root, mirror, p, seen, kind)
                     got += verdict == "copied"
                     if verdict == "held-new" and held is not None:
@@ -1639,6 +1641,20 @@ def _send(cfg, derpy_home, item, now=None):
                  state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now), **kw)
 
 
+def _queue_entry(path, directory=False, optional=False):
+    """Only regular direct children, never links or Windows reparse points."""
+    try:
+        info = path.lstat()
+        if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            return False
+        expected = stat.S_ISDIR if directory else stat.S_ISREG
+        return expected(info.st_mode) and path.resolve(strict=True).parent == path.parent.resolve(strict=True)
+    except FileNotFoundError:
+        return optional
+    except (OSError, RuntimeError):
+        return False
+
+
 def flush(cfg, derpy_home, work, now=None):
     """Send what's waiting in the workspace's link-outbox, oldest first. Stops at the first one this process
     isn't allowed to send (a sandboxed agent), leaving it and the rest for the scheduled check.
@@ -1649,23 +1665,30 @@ def flush(cfg, derpy_home, work, now=None):
     A claim left behind by a process that died is handed back after CLAIM_STALE_SECONDS."""
     box = Path(work) / "link-outbox"
     sent = {}
-    if not box.is_dir():
+    if not _queue_entry(box, directory=True):
         return sent
     _reclaim_stale(box)
     tag = ".%d.sending" % os.getpid()
     for f in sorted(box.glob("*.json")):
+        if not _queue_entry(f):
+            continue
         claim = f.with_name(f.name + tag)
         try:
             f.rename(claim)
         except OSError:
             continue                              # another flush took it first, or it's gone
         try:
+            if not _queue_entry(claim):
+                continue
             os.utime(claim)                       # the claim's age, for _reclaim_stale
             item = json.loads(claim.read_text("utf-8"))
             if (not isinstance(item, dict) or not isinstance(item.get("text"), str)
                     or any(not isinstance(item.get(k, ""), str) for k in ("sender", "to", "speaks_for"))):
                 raise ValueError("invalid link outbox row")
-        except (OSError, ValueError):
+        except ValueError:
+            _unclaim(claim, f.with_name("%s.%d.invalid" % (f.name, time.time_ns())))
+            continue
+        except OSError:
             _unclaim(claim, f)
             continue
         try:
@@ -1695,7 +1718,7 @@ def _reclaim_stale(box, now=None):
     now = time.time() if now is None else now
     for c in box.glob("*.json.*.sending"):
         try:
-            if now - c.stat().st_mtime > CLAIM_STALE_SECONDS:
+            if _queue_entry(c) and now - c.stat().st_mtime > CLAIM_STALE_SECONDS:
                 c.rename(c.with_name(c.name.split(".json.", 1)[0] + ".json"))
         except OSError:
             pass
@@ -2018,8 +2041,8 @@ def open_sign_in(row, launch=True):
         return None
     s = system()
     if s == "windows":
-        # No cmd interpolation. PowerShell literal arguments use doubled single quotes.
-        command = "& " + " ".join("'" + c.replace("'", "''") + "'" for c in cmd)
+        from share import ps_literal
+        command = "& " + " ".join(ps_literal(c) for c in cmd)
         args = ["powershell.exe", "-NoProfile", "-NoExit", "-Command", command]
     elif s == "darwin":
         line = " ".join("'%s'" % c.replace("'", "'\\''") for c in cmd)
@@ -3110,13 +3133,17 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
     is checked first, so a retry never pushes twice. With no rule or a failed push (no sign-in), the patch goes
     to Process/handoffs with a "needs a pusher" line. Returns [(name, result)]."""
     out = Path(work) / "publish-outbox"
-    if not out.is_dir():
+    if not _queue_entry(out, directory=True):
         return []
     open_pr = open_pr or _open_pr
     t = now if now is not None else time.time()
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
     done = []
-    for d in sorted(p for p in out.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    for d in sorted(p for p in out.iterdir() if not p.name.startswith(".")):
+        if not _queue_entry(d, directory=True) or not _queue_entry(d / "request.csv"):
+            continue
+        if not all(_queue_entry(d / name, optional=True) for name in ("body.md", "changes.patch", "changes.bundle")):
+            continue
         try:
             with open(d / "request.csv", newline="", encoding="utf-8") as fh:
                 req = {r["key"]: r["value"] or "" for r in csv.DictReader(fh)}

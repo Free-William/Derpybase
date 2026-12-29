@@ -70,7 +70,7 @@ def build(rows, face=DEFAULT_FACE):
         parts = arg.split("/")
         place_ok = parts[0] in places and all(safe_segment(x) for x in parts[1:])
         bad = {"go": not re.fullmatch(r"/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]*", arg), "api": arg not in API_ACTIONS, "os": arg not in OS_ACTIONS,
-               "url": not arg.startswith("https://"), "derpy": arg not in allow, "sep": arg != "",
+               "url": not arg.startswith("https://") or any(c.isspace() or not c.isprintable() or c == '"' for c in arg), "derpy": arg not in allow, "sep": arg != "",
                "open": not place_ok,
                "view": not place_ok or "/" not in arg}[kind]
         if bad:

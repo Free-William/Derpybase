@@ -12,7 +12,7 @@ set DERPY_CORE=1
 set DERPY_YES=1
 set DERPY_NO_OPEN=1
 if not defined DERPY_REF set DERPY_REF=master
-powershell -NoProfile -ExecutionPolicy Bypass -Command "if ($env:DERPY_REF -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*\z' -or $env:DERPY_REF.Contains('..')) { exit 1 }; irm https://raw.githubusercontent.com/Free-William/Derpybase/$env:DERPY_REF/installer/install.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "if ($env:DERPY_REF -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*\z' -or $env:DERPY_REF.Contains('..') -or $env:DERPY_REF.EndsWith('.')) { exit 1 }; irm https://raw.githubusercontent.com/Free-William/Derpybase/$env:DERPY_REF/installer/install.ps1 | iex"
 if errorlevel 1 goto failed
 call "%LOCALAPPDATA%\DERPYBase\bin\derpy.cmd" front --hello
 if errorlevel 1 goto failed

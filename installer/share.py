@@ -4,6 +4,7 @@
 
 Everything it may do is rows in share-rows.csv: its port, the firewall rule's name and profile, the paths a front PC
 never reaches, and the plain "what this opens" note. Standard library only."""
+import base64
 import csv
 import ipaddress
 import posixpath
@@ -106,6 +107,7 @@ def valid_offer(offer, box):
         u = urllib.parse.urlsplit(offer["url"])
         port = int(setting("port"))
         return (offer["box"] == box and home_net(offer["for"]) and home_net(u.hostname)
+                and (":" in offer["for"]) == (":" in u.hostname)
                 and u.port == port and offer["url"] == endpoint({"bind": u.hostname, "port": port}))
     except (ValueError, KeyError, TypeError):
         return False
@@ -124,7 +126,9 @@ def firewall_commands(share, on=True):
     name = setting("firewall_rule")
     if not on:
         return [["netsh", "advfirewall", "firewall", "delete", "rule", "name=%s" % name]]
-    if not home_net(share["bind"]) or not home_net(share["for"]) or not 1 <= share["port"] <= 65535:
+    if (not home_net(share["bind"]) or not home_net(share["for"])
+            or (":" in share["for"]) != (":" in share["bind"])
+            or type(share["port"]) is not int or not 1 <= share["port"] <= 65535):
         raise ValueError("invalid LAN rule")
     return [["netsh", "advfirewall", "firewall", "add", "rule", "name=%s" % name, "dir=in", "action=allow",
              "protocol=TCP", "localip=%s" % share["bind"], "localport=%d" % share["port"],
@@ -144,8 +148,16 @@ def apply_firewall(share, on=True, run=subprocess.run):
     return done, cmds
 
 
+def ps_literal(value):
+    # Windows PowerShell treats typographic apostrophes as string delimiters too.
+    if any(ch in value for ch in "‘’‚‛"):
+        data = base64.b64encode(value.encode("utf-8")).decode("ascii")
+        return "([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('%s')))" % data
+    return "'" + value.replace("'", "''") + "'"
+
+
 def quote(cmd):
-    return cmd[0] + " " + " ".join("'" + a.replace("'", "''") + "'" for a in cmd[1:])
+    return cmd[0] + " " + " ".join(ps_literal(a) for a in cmd[1:])
 
 
 def public_result(value, roots):

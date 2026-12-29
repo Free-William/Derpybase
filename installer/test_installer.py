@@ -22,6 +22,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch as mock_patch
 import zipfile
 from pathlib import Path
 
@@ -2530,6 +2531,7 @@ class StaysCurrent(unittest.TestCase):
         self.assertEqual(derpy.maybe_update(self.plan(ref="local copy"), now=10 ** 9, fetch=never), "off")
         self.assertEqual(derpy.maybe_update(self.plan(auto_update=False), now=10 ** 9, fetch=never), "off")
 
+    @mock_patch.object(derpy, "under_an_agent", lambda: False)
     def test_a_bare_wake_on_undoes_the_last_pause_and_never_wakes_a_missing_helper(self):
         import connect
         from unittest import mock
@@ -2548,6 +2550,7 @@ class StaysCurrent(unittest.TestCase):
             derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
             self.assertIn("antigravity", derpy.load_config()["wake_apps"])
 
+    @mock_patch.object(derpy, "under_an_agent", lambda: False)
     def test_a_no_at_install_means_nothing_wakes_and_no_timer(self):
         cfg = derpy.load_config()
         cfg.update(wake_apps=["codex"], wake_off=[], auto_update=False, wake_by_timer=False)

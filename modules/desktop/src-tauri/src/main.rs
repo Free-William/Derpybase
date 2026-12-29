@@ -260,7 +260,7 @@ fn open_external(target: &str) {
     }
     #[cfg(windows)] let mut c = if target.starts_with("https://") {
         let mut c = Command::new("rundll32"); c.args(["url.dll,FileProtocolHandler", target]); c
-    } else { let mut c = Command::new("explorer"); c.arg(target); c };
+    } else { let mut c = Command::new("explorer"); c.arg(plain_path(Path::new(target))); c };
     #[cfg(target_os = "macos")] let mut c = { let mut c = Command::new("open"); c.arg(target); c };
     #[cfg(all(unix, not(target_os = "macos")))] let mut c = { let mut c = Command::new("xdg-open"); c.arg(target); c };
     let _ = quiet(&mut c).spawn();
@@ -451,8 +451,15 @@ fn app_menu<R: Runtime, M: Manager<R>>(app: &M) -> tauri::Result<Menu<R>> {
 /// The tray's hover text, from a row: {cfg:key|fallback}, {home} (up/off), {awake} (helpers that wake).
 fn tooltip_text() -> String {
     let cfg = config();
-    let mut s = shell().tooltip.clone();
-    while let Some(i) = s.find('{') {
+    render_tooltip(&shell().tooltip, &cfg)
+}
+
+fn render_tooltip(template: &str, cfg: &serde_json::Value) -> String {
+    let mut s = template.to_owned();
+    // Inserted values are literal text. Only scan the remaining template.
+    let mut cursor = 0;
+    while let Some(offset) = s[cursor..].find('{') {
+        let i = cursor + offset;
         let Some(j) = s[i..].find('}') else { break };
         let tok = &s[i + 1..i + j];
         let val = if tok == "home" { if live_home().is_some() { "up".into() } else { "off".into() } }
@@ -463,11 +470,18 @@ fn tooltip_text() -> String {
                 if awake.is_empty() { "paused".into() } else { awake.join(", ") }
             } else if let Some(rest) = tok.strip_prefix("cfg:") {
                 let (k, dflt) = rest.split_once('|').unwrap_or((rest, ""));
-                cfg_str(&cfg, k).unwrap_or_else(|| dflt.to_string())
+                cfg_str(cfg, k).unwrap_or_else(|| dflt.to_string())
             } else { String::new() };
-        s = format!("{}{}{}", &s[..i], val, &s[i + j + 1..]);
+        s.replace_range(i..=i + j, &val);
+        cursor = i + val.len();
     }
     s
+}
+
+#[test]
+fn tooltip_values_are_literal() {
+    let cfg = serde_json::json!({"name": "É{cfg:name}", "empty": ""});
+    assert_eq!(render_tooltip("{cfg:name}{cfg:empty}{cfg:none|ok}", &cfg), "É{cfg:name}ok");
 }
 
 fn bring_in<R: Runtime>(app: &AppHandle<R>, files: Vec<String>) {

@@ -44,7 +44,7 @@ def default_mirror():
 
 
 def validate_ref(ref):
-    if not (MIRROR_REF_OK.fullmatch(ref) and not ref.startswith(("/", ".")) and ".." not in ref and "//" not in ref):
+    if not (MIRROR_REF_OK.fullmatch(ref) and not ref.startswith(("/", ".", "-")) and ".." not in ref and "//" not in ref):
         raise ValueError("invalid ref name: %r" % ref)
 
 

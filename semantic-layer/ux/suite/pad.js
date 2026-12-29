@@ -225,6 +225,7 @@
       var out = [];
       R.menu.filter(function (x) { return x.menu === g; }).forEach(function (x) {
         if (x.do === 'looks') (R.looks || []).forEach(function (L) { out.push([(st.look === L.id ? '● ' : '') + L.title, function () { A.setLook(L.id); }, L.about]); });
+        else if (x.do === 'zonecue' && window.SUITE_ACTIONS) { var Z = SUITE_ACTIONS.zones; Z.cues.forEach(function (q) { out.push([(Z.cue() === q[0] ? '● ' : '') + q[1], function () { Z.setCue(q[0]); A.toast(q[1]); }, q[2]]); }); }   /* rows zonecue:* */
         else if (x.do === 'mode') out.push([st.mode === 'edit' ? 'Use the data' : 'Edit the suite', function () { A.act('mode'); }, x.about]);
         else if (x.label) out.push([x.label.replace(/…$/, ''), function () { A.act(x.do); }, x.about]);
       });

@@ -76,6 +76,28 @@ class Close(unittest.TestCase):
         self.drop()
         self.assertNotEqual(close.run(self.root, self.month, None, rows)["waiting"]["digest"], first)
 
+    def test_swapped_columns_sign_differently(self):
+        # C86 ENT-02: _canon sorted inside each hold, so B14,MCD_ROSTER and MCD_ROSTER,B14 signed the same.
+        rows = close.config("close-steps")
+        rows[3]["done_by"] = "person"
+        def digest(ledger):
+            # mtime=0: same rows, same bytes, so the equal case below tests the hold and not the clock
+            with gzip.GzipFile(self.root / "answer_key/busters_planted.csv.gz", "wb", mtime=0) as f:
+                f.write(ledger.encode())
+            return close.run(self.root, self.month, None, rows)["waiting"]["digest"]
+        head = "delivery_month,buster,feed,detail\n"
+        first = digest(head + "2025-01,B14,MCD_ROSTER,term\n")
+        self.assertNotEqual(digest(head + "2025-01,MCD_ROSTER,B14,term\n"), first)
+        self.assertEqual(digest(head + "2025-01,B14,MCD_ROSTER,term\n"), first)
+        # a row for another month holds nothing here, but it is still part of what the person signs
+        self.assertNotEqual(digest(head + "2025-01,B14,MCD_ROSTER,term\n2025-02,B9,CAP_820,x\n"), first)
+        # the ledger hash alone would catch the swap above, so check the hold itself too
+        self.assertNotEqual(close._canon([("ledger", 2, "B14", "MCD_ROSTER", "term")]),
+                            close._canon([("ledger", 2, "MCD_ROSTER", "B14", "term")]))
+        self.assertNotEqual(close._canon([("M1", 10.0, "A")]), close._canon([("M1", "A", 10.0)]))
+        self.assertEqual(close._canon(("a", 2, "b")), ["a", 2, "b"])
+        self.assertEqual(close._canon(["b", "a"]), ["a", "b"])
+
     def test_one_handoff_row_moves_refresh_to_a_person(self):
         from unittest import mock
         real = close.config
@@ -112,6 +134,80 @@ class Close(unittest.TestCase):
         (self.folder / "CAP_820").write_bytes(b"bad")
         with self.assertRaisesRegex(ValueError, "receive: manifest"):
             close.run(self.root, self.month)
+
+    def test_termination_void_and_bad_date_stop_clearance(self):
+        # C86 ENT-01: a same-month 024 termination and a same-month VOID were held, yet M1 still cleared;
+        # one impossible date aborted the whole close.
+        self.roster.append("M1,024,2024-01-01,2025-01-15,A")
+        self.cap.append("r8,M2,2025-01,2025-01,A,-20.01,VOID")
+        self.roster.append("M9,030,2024-02-30,9999-12-31,A")
+        self.roster.append("M2,024,2020-01-01,2020-06-30,A")   # an old termination says nothing about this month
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["matched"], [])
+        self.assertIsNone(s["dashboard"]["pmpm"])
+        by = {t["member"]: t for t in s["tickets"]}
+        self.assertEqual(by["M1"]["reason"], "held 834 row this month")
+        self.assertEqual(by["M1"]["held"], ["834:8"])
+        self.assertEqual(by["M2"]["reason"], "held 820 row this month")
+        self.assertEqual(by["M2"]["held"], ["820:8"])
+        self.assertIn(("834", 9, "unreadable eligibility date"), s["holds"])
+        self.assertNotIn("M9", by)
+        for source, side in (("MCD_ROSTER", "roster"), ("CAP_820", "payments")):
+            side_id = "834" if side == "roster" else "820"
+            self.assertEqual(len(s[source]), len(s["matched"]) + sum(len(t[side]) for t in s["tickets"])
+                             + sum(h[0] == side_id for h in s["holds"]))
+        # a 024 that ended last year and a void for another coverage month leave M1 and M2 clearing as before
+        self.roster[-3] = "M1,024,2023-01-01,2023-12-31,A"
+        self.cap[-1] = "r8,M2,2025-01,2024-11,A,-20.01,VOID"
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual([m[0] for m in s["matched"]], ["M1", "M2"])
+
+    def test_retro_termination_of_the_active_span_stops_clearance(self):
+        # C86 review (antigravity F2): a 024 ending before this month still ends the span the 030 claims
+        self.roster += ["M1,024,2024-01-01,2024-12-31,A", "M2,024,2024-01-01,2024-11-15,A",
+                        "M3,024,2020-01-01,2020-06-30,B"]   # an old closed span: no overlap, no flag
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["matched"], [])
+        by = {t["member"]: t for t in s["tickets"]}
+        self.assertEqual((by["M1"]["held"], by["M2"]["held"]), (["834:8"], ["834:9"]))
+        self.assertEqual(by["M3"]["reason"], "rate cell mismatch")
+
+    def test_unreadable_coverage_month_stops_clearance(self):
+        # C86 review (antigravity F3): a void with a blank, padded or impossible coverage month failed open
+        for cm in ("", "2025-01 ", "2025-13", "25-01"):
+            self.cap = self.cap[:7] + ["r8,M2,2025-01,%s,A,-20.01,VOID" % cm]
+            self.drop()
+            s = close.run(self.root, self.month)
+            self.assertEqual([m[0] for m in s["matched"]], ["M1"], cm)
+            self.assertIn(("820", 8, "unreadable coverage month"), s["holds"])
+        self.cap[-1] = "r8,M2,2025-01,2024-11,A,-20.01,VOID"   # a readable other month still clears
+        self.drop()
+        self.assertEqual([m[0] for m in close.run(self.root, self.month)["matched"]], ["M1", "M2"])
+
+    def test_tracker_shows_held_refs_only_to_who_sees_the_member(self):
+        self.roster.append("M3,024,2024-01-01,2025-01-15,B")
+        self.roster.append("M5,024,2024-01-01,2025-01-15,A")
+        self.drop()
+        tickets = close.run(self.root, self.month)["tickets"]
+        m3 = next(t for t in tickets if t["member"] == "M3")
+        self.assertEqual(m3["reason"], "rate cell mismatch; held 834 row this month")
+        snap = close.policy()
+        shown = close.project(tickets, "user:cog", snap)
+        self.assertIn("rate cell mismatch; held 834 row this month (834:8)", {r["reason"] for r in shown.values()})
+        masked = close.project(tickets, "user:relay", snap)
+        self.assertFalse(any("834:" in r.get("reason", "") for r in masked.values()), masked)
+
+    def test_late_payment_follows_coverage_month(self):
+        self.cap.append("r8,M1,2025-02,2025-01,A,10.00,")
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["matched"], [("M2", "20.01", "A")])
+        ticket, = [t for t in s["tickets"] if t["member"] == "M1"]
+        self.assertEqual(ticket["held"], ["820:8"])
+        self.assertEqual(ticket["payments"], [2])
 
     def test_empty_and_runout(self):
         self.cap = self.cap[:1]

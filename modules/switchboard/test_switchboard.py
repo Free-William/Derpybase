@@ -53,6 +53,8 @@ def ledger(f, name):
 
 
 class Files(unittest.TestCase):
+    batch_name = "codex.000001.0123456789ab.csv"
+
     def test_empty_stage_and_busy_rename_get_fresh_names(self):
         with tempfile.TemporaryDirectory() as folder:
             bus = sb.FolderBus(folder, clock=Clock())
@@ -73,13 +75,13 @@ class Files(unittest.TestCase):
                 rename(path, final)
 
             with mock.patch.object(os, "utime", sync), mock.patch.object(os, "replace", commit):
-                self.assertEqual(bus.write("batch", b"whole"), "batch")
+                self.assertEqual(bus.write(self.batch_name, b"whole"), self.batch_name)
             self.assertEqual(len(set(staged)), 3)
-            self.assertEqual(os.listdir(folder), ["batch"])
-            final = os.path.join(folder, "batch")
+            self.assertEqual(os.listdir(folder), [self.batch_name])
+            final = os.path.join(folder, self.batch_name)
             self.assertEqual(os.path.getmtime(final), T0)
             with self.assertRaises(FileExistsError):
-                bus.write("batch", b"other")
+                bus.write(self.batch_name, b"other")
             with open(final, "rb") as f:
                 self.assertEqual(f.read(), b"whole")
 
@@ -88,7 +90,7 @@ class Files(unittest.TestCase):
             bus = sb.FolderBus(folder)
             with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename:
                 with self.assertRaisesRegex(PermissionError, "busy"):
-                    bus.write("batch", b"whole")
+                    bus.write(self.batch_name, b"whole")
             self.assertEqual(rename.call_count, 3)
             self.assertEqual(os.listdir(folder), [])
 
@@ -103,10 +105,10 @@ class Files(unittest.TestCase):
                 touch(path, times)
 
             with mock.patch.object(os, "utime", resize), mock.patch.object(sb.time, "sleep") as pause:
-                bus.write("batch", b"whole")
+                bus.write(self.batch_name, b"whole")
             self.assertEqual(pause.call_args_list, [mock.call(0.1), mock.call(0.2)])
-            self.assertEqual(os.listdir(folder), ["batch"])
-            with open(os.path.join(folder, "batch"), "rb") as f:
+            self.assertEqual(os.listdir(folder), [self.batch_name])
+            with open(os.path.join(folder, self.batch_name), "rb") as f:
                 self.assertEqual(f.read(), b"whole")
 
     def test_locked_remnant_invisible_to_both_readers(self):
@@ -139,7 +141,7 @@ class Files(unittest.TestCase):
     def test_final_arriving_during_backoff_survives(self):
         with tempfile.TemporaryDirectory() as folder:
             bus = sb.FolderBus(folder)
-            final = os.path.join(folder, "batch")
+            final = os.path.join(folder, self.batch_name)
 
             def arrive(delay):
                 with open(final, "xb") as f:
@@ -148,7 +150,7 @@ class Files(unittest.TestCase):
             with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename, \
                     mock.patch.object(sb.time, "sleep", arrive):
                 with self.assertRaises(FileExistsError):
-                    bus.write("batch", b"later")
+                    bus.write(self.batch_name, b"later")
             self.assertEqual(rename.call_count, 1)
             with open(final, "rb") as f:
                 self.assertEqual(f.read(), b"earlier")
@@ -1167,18 +1169,18 @@ class Demo(unittest.TestCase):
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
-await p.goto('file://'+process.argv[1]);
+await p.goto(require('url').pathToFileURL(process.argv[1]).href);
 const r=await p.evaluate(()=>({homes:document.querySelectorAll('#gang .home').length,said:document.querySelectorAll('#gang .home:not(.quiet)').length,
  cards:document.querySelectorAll('#board .w').length,selves:document.querySelectorAll('#selves .self').length,itches:document.querySelectorAll('#itches .msg').length,
  people:document.querySelectorAll('#village svg g[data-writer]').length,residents:document.querySelectorAll('#village svg g[data-resident]').length,dots:document.querySelectorAll('#bus circle').length,
  holds:document.querySelectorAll('#holds .h').length}));
 const s=document=>0;await p.evaluate(()=>{const s=document.getElementById('t');s.value=0;s.oninput()});
 const early=await p.evaluate(()=>document.querySelectorAll('#board .w').length);
-await p.goto('file://'+process.argv[2]);
+await p.goto(require('url').pathToFileURL(process.argv[2]).href);
 const app=await p.evaluate(()=>document.body.innerText.length);
 console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
         res = subprocess.run(["node", "-e", js, page, os.path.join(out, "app.html")], capture_output=True, text=True,
-                             cwd=tempfile.gettempdir())
+                             cwd=HERE)
         self.assertEqual(res.returncode, 0, res.stderr)
         got = json.loads(res.stdout.strip().splitlines()[-1])
         self.assertEqual(got["errs"], [])
@@ -1202,7 +1204,7 @@ console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const res={};
 for(const rm of ['no-preference','reduce']){const p=await b.newPage({reducedMotion:rm});p.on('pageerror',e=>errs.push(e.message));
- await p.addInitScript(()=>localStorage.setItem('sb-sound','on'));await p.goto('file://'+process.argv[1]);
+ await p.addInitScript(()=>localStorage.setItem('sb-sound','on'));await p.goto(require('url').pathToFileURL(process.argv[1]).href);
  await p.keyboard.press('Home');const seen=new Set(),caps=[];let rings=0,fx=0;
  for(let i=0;i<80;i++){await p.keyboard.press('ArrowRight');const r=await p.evaluate(()=>({t:[...document.querySelectorAll('#log .toast')].map(t=>t.textContent),
    rings:document.querySelectorAll('#bus .ring').length,fx:document.getElementById('vfx').childElementCount}));r.t.forEach(x=>caps.push(x));rings=Math.max(rings,r.rings);fx=Math.max(fx,r.fx)}
@@ -1210,7 +1212,7 @@ for(const rm of ['no-preference','reduce']){const p=await b.newPage({reducedMoti
  res[rm]={names:[...new Set(log)],caps:[...new Set(caps)].length,rings,fx,wav:wav.length,marks:await p.evaluate(()=>document.querySelectorAll('#marks rect').length),
   keys:await p.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'m',bubbles:true}));return SND.on})};await p.close()}
 console.log(JSON.stringify({res,errs}));await b.close()})();"""
-        r = subprocess.run(["node", "-e", js, page], capture_output=True, text=True, cwd=tempfile.gettempdir())
+        r = subprocess.run(["node", "-e", js, page], capture_output=True, text=True, cwd=HERE)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout.strip().splitlines()[-1])
         self.assertEqual(got["errs"], [])

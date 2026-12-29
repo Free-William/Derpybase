@@ -135,6 +135,21 @@ class Runner(unittest.TestCase):
         self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
         self.assertEqual(self.main(), 2)
 
+    def test_a_zero_test_unmutated_suite_stops_the_run(self):
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        for line in ("Ran 0 tests in 0.000s\n\nOK\n", "=== no tests ran in 0.01s ===\n", "collected 0 items\n"):
+            cmd = 'python -c "import sys; sys.stderr.write(%r)"' % line
+            self.assertEqual(self.main("--suite", cmd), 2, line)
+
+    def test_repo_root_falls_back_to_runner_parent_outside_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            runner = os.path.join(d, "tools", "mutate", "run.py")
+            mod = os.path.join(d, "modules", "sample")
+            os.makedirs(os.path.dirname(runner), exist_ok=True)
+            os.makedirs(mod, exist_ok=True)
+            with mock.patch.object(run, "__file__", runner):
+                self.assertEqual(os.path.realpath(run.repo_root(mod)), os.path.realpath(d))
+
     def test_a_skipped_test_stops_the_run_unless_allowed_and_then_it_is_partial(self):
         self.put("pkg/test_live.py", "import unittest\n\n\nclass L(unittest.TestCase):\n"
                                      "    @unittest.skip('no Postgres')\n    def test_live(self):\n        pass\n")

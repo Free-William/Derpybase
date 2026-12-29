@@ -27,7 +27,10 @@ jobs:
       - name: Switchboard tests
         run: python -W ignore modules/switchboard/test_switchboard.py
       - name: Fleet tests
-        run: python -W ignore modules/fleet/test_fleet.py
+        run: |
+          python -W ignore modules/fleet/test_fleet.py
+          python modules/fleet/test_p71.py
+          python modules/switchboard/test_ask_ids.py
 
   qemu:
     runs-on: ubuntu-latest

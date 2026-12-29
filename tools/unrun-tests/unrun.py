@@ -620,6 +620,21 @@ def _unittest_covers_file(file_path):
     except (OSError, UnicodeError, SyntaxError):
         return False
 
+    # unittest lets load_tests replace the entire suite. Even a pure TestCase
+    # module can return zero tests. Keep fallback for possible hook bindings.
+    match_as = getattr(ast, "MatchAs", None)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == "load_tests":
+            return False
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "load_tests":
+            return False
+        if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and node.attr == "load_tests":
+            return False
+        if isinstance(node, ast.alias) and (node.asname or node.name.split(".")[0]) == "load_tests":
+            return False
+        if match_as is not None and isinstance(node, match_as) and node.name == "load_tests":
+            return False
+
     ut_mods = set()
     tc_names = set()
     async_tc_names = set()

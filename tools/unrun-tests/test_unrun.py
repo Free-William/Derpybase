@@ -110,6 +110,21 @@ class UnrunTests(unittest.TestCase):
         )
         not_covered = {
             "test_mixed.py": mixed_src,
+            "test_hook.py": (
+                "import unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_red(self): self.fail('omitted')\n"
+                "def load_tests(loader, tests, pattern):\n"
+                "    return unittest.TestSuite()\n"
+            ),
+            "test_hook_assignment.py": pure_src + "load_tests = lambda *args: unittest.TestSuite()\n",
+            "test_hook_alias.py": pure_src + "from helpers import select_suite as load_tests\n",
+            "test_hook_attr.py": (
+                "import sys, unittest\n"
+                "class Control(unittest.TestCase):\n"
+                "    def test_red(self): self.fail('omitted')\n"
+                "sys.modules[__name__].load_tests = lambda *args: unittest.TestSuite()\n"
+            ),
             "test_standalone_async.py": (
                 "import unittest\n"
                 "class Control(unittest.TestCase):\n"

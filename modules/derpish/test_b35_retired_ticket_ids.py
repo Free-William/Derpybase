@@ -60,7 +60,7 @@ def _row_set(rows):
 
 def _standalone(language, name):
     ns = {}
-    code = compiler.to_python(language, name, ticketing.SCOPE)
+    code = compiler.to_python(language, name, ticketing.SCOPE, data="sandbox")
     exec(code, ns)
     fn_name = [ln.split()[1].split("(")[0] for ln in code.splitlines() if ln.startswith("def ")][-1]
     return ns[fn_name]
@@ -180,7 +180,7 @@ class RetiredTicketReplayTests(unittest.TestCase):
 
     def test_direct_ticket_change_three_engines_and_immutability(self):
         language = derpish.Language(packs=["ticketing"])
-        loaded = compiler.load_python(language, "ticket change", ticketing.SCOPE)
+        loaded = compiler.load_python(language, "ticket change", ticketing.SCOPE, data="sandbox")
         standalone = _standalone(language, "ticket change")
 
         def run_all(size, free, tickets, ticket, event):
@@ -251,7 +251,7 @@ class RetiredTicketReplayTests(unittest.TestCase):
             for r in sample_rows:
                 con.execute("INSERT INTO t VALUES (?, ?)", (r["ticket"], r["status"]))
             for prog in ("ticket id", "ticket status", "ticket is active", "ticket is retired"):
-                loaded = compiler.load_python(language, prog, ticketing.SCOPE)
+                loaded = compiler.load_python(language, prog, ticketing.SCOPE, data="sandbox")
                 standalone = _standalone(language, prog)
                 sql_vals = [row[0] for row in compiler.run_sql_table(con, "t", language, prog, ticketing.SCOPE, data="sandbox")]
                 for idx, row in enumerate(sample_rows):

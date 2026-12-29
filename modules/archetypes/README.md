@@ -21,6 +21,8 @@
 | `rows/uses.csv` | Wear, cast, joker, validator, panel, each tied to an axis |
 | `rows/catches.csv` | Each friction catch with its trial receipt and host |
 | `rows/reset.csv` | What the lock-down (soft reset) keeps, freezes and opens |
+| `rows/idle.csv` | Idle-time task kinds, each with in-field, joker and validator archetypes and how it is scored |
+| `rows/carnival.csv` | BC-A1..A5: the idle rotation designed into the Brain Carnival (for its redesign from about 2027-01-11) |
 | `rows/checks.csv` | A1-A7: distinct lenses, roles and human archetypes, no host names, both friction kinds, nesting tiers |
 
 `python archetypes.py check` runs the checks. `python archetypes.py card rivet` prints the S0 card any model loads. The code only reads the rows.
@@ -38,3 +40,7 @@ Will (12-29): once the count is settled (`fork:archetype-count`, five or seven),
 - Make an archetype a context package (detector, references, samples) from `modules/contexts` (PR 140) that also carries a self.
 - Friction trial 2: another family plants the issues and judges blind, with no cap, on a non-code artifact (a plan or a dashboard).
 - Placement trial for both axes: blind judges name the archetype by personality and then by craft from S0 cards on one model (redo of T1 without model variety).
+
+## Idle rotation and the Brain Carnival
+
+Will (12-29): the team tries a range of tasks in idle time, and this rotation is built into the Brain Carnival's design. [`rows/idle.csv`](rows/idle.csv) lists eight task kinds. Each one names in-field archetypes, jokers and validators, plus how it is scored blind. [`rows/carnival.csv`](rows/carnival.csv) holds the carnival design rows (BC-A1..A5) for its redesign from about 2027-01-11. Every run appends to the archetype's pool.

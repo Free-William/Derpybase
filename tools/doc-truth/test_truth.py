@@ -100,6 +100,32 @@ def test_scope():
     ok(got == ["README.md", "modules/x/README.md", "pages/derpish.md"], "scope keeps docs and skips frozen records: %s" % got)
 
 
+def test_anchors_and_quotes():
+    tmp = tempfile.mkdtemp()
+    try:
+        os.makedirs(os.path.join(tmp, "docs"))
+        with open(os.path.join(tmp, "docs", "a.md"), "w", encoding="utf-8") as f:
+            f.write("# Title\n\n## A second lens: a curation-first perspective\n\n## Same\n\n## Same\n\n```\n# not a heading\n```\n")
+        with open(os.path.join(tmp, "README.md"), "w", encoding="utf-8") as f:
+            f.write("[ok](docs/a.md#a-second-lens-a-curation-first-perspective) [dup](docs/a.md#same-1)\n"
+                    "[old](docs/a.md#a-second-lens-the-timeline-where-curation-won) [fenced](docs/a.md#not-a-heading)\n")
+        bad = [t for _, _, t in truth.anchor_problems(["README.md"], root=tmp)]
+        ok(bad == ["docs/a.md#a-second-lens-the-timeline-where-curation-won", "docs/a.md#not-a-heading"],
+           "anchors: real and repeated headings pass, a renamed or fenced one fails (%s)" % bad)
+        write(os.path.join(tmp, "counts.csv"), ["tests", "checks"], [["88", "402"]])
+        with open(os.path.join(tmp, "docs", "b.md"), "w", encoding="utf-8") as f:
+            f.write("It runs 42 tests and 1,402 checks.\n")
+        q = [{"id": "Q", "file": "docs/b.md", "pattern": "runs ([0-9,]+) tests and ([0-9,]+) checks",
+              "source": "counts.csv", "columns": "tests|checks"}]
+        why = [w for _, w in truth.quote_problems(q, root=tmp)]
+        ok(len(why) == 2 and "tests 42" in why[0], "quotes: a number that drifted from its row fails (%s)" % why)
+        with open(os.path.join(tmp, "docs", "b.md"), "w", encoding="utf-8") as f:
+            f.write("It runs 88 tests and 402 checks.\n")
+        ok(not truth.quote_problems(q, root=tmp), "quotes: a number equal to its row passes")
+    finally:
+        shutil.rmtree(tmp)
+
+
 def test_live_tree():
     try:
         subprocess.run(["git", "rev-parse"], cwd=truth.ROOT, check=True, capture_output=True)
@@ -110,7 +136,7 @@ def test_live_tree():
 
 
 if __name__ == "__main__":
-    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_live_tree):
+    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_live_tree):
         t()
     failed = sum(1 for good, _ in RESULTS if not good)
     print("%d checks, %d failed" % (len(RESULTS), failed))

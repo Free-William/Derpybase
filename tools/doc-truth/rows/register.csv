@@ -43,3 +43,13 @@ F041,pages/core.md,38,engines it currently stands on is open to being rebuilt,DT
 F042,README.md,115,What hasn't been run: the Python gate at hundreds of millions of rows,DT06,claude,routed,The Billions of rows paragraph is held for host-engine PR 1
 F043,STATUS.md,0,flagship succession rows (modules/enterprise/rows/succession.csv) missing,DT10,claude,routed,The succession rows were in an old-repository PR that never merged; DT10 points at STATUS.md
 F044,docs/22-the-story-so-far.md,0,older names and counts,DT09,claude,frozen,Dated record; refreshed by its own schedule
+F045,README.md,21,link to why-hard#a-second-lens-the-timeline-where-curation-won (heading renamed),DT13,antigravity (C94-01),fixed,"Also pages/approach.md:11 and site/index.html:153; anchor check added"
+F046,docs/24-studio-in-depth.md,12,link to a README section that no longer exists,DT13,claude (anchor check),fixed,Points at pages/studio.md
+F047,modules/switchboard/communities/README.md,24,README.md#the-communities (section gone),DT11,claude (anchor check),fixed,Each Self links to its home in docs/08
+F048,modules/fleet/README.md,44,link to #next (no such heading),DT13,claude (anchor check),fixed,Points at Limits
+F049,README.md,81,"definition settings can still change under the same name; that's next",DT13,antigravity (C94-03),fixed,BUG-09 closed in v0.3.9: meaning; unit; blank meaning; grain and period anchor are bound once approved
+F050,pages/core.md,66,42 tests and 257 checks,DT13,antigravity (C94-04),rows-fixed,Tied to modules/determinism/rows/counts.csv by quotes Q01
+F051,EVIDENCE.md,24,"80 tests, 381 checks, 160 breaks; semantic 63 tests 645 checks",DT13,antigravity (C94-04),rows-fixed,Tied by quotes Q02 and Q03
+F052,README.md,78,compiler 89 of 343 (now 95 of 368),DT13,antigravity (C94-07),fixed,README and Derpish page carry a dated measurement; EVIDENCE dated 29 December
+F053,site/evidence.json,0,evidence pinned to an older commit; Pages shows a stale banner,DT13,antigravity (C94-02),routed,Regenerating it is the site evidence run (about 95 minutes); for the site thread
+F054,site/index.html,0,hero leads with Studio rather than the curation-first lead,DT16,antigravity (C94-05),routed,Site layout is the front-page work; README already leads with curation

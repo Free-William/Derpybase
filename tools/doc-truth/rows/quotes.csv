@@ -1,0 +1,4 @@
+id,file,pattern,source,columns,why
+Q01,pages/core.md,"runs ([0-9,]+) tests and ([0-9,]+) checks",modules/determinism/rows/counts.csv,tests|checks,the kernel suite's size is a row the kernel workflow measures
+Q02,EVIDENCE.md,"([0-9,]+) tests and ([0-9,]+) checks, ([0-9,]+) of [0-9,]+ deliberate breaks",modules/determinism/rows/counts.csv,tests|checks|mutations,the kernel suite's size is a row the kernel workflow measures
+Q03,EVIDENCE.md,"semantic layer suite has ([0-9,]+) tests and ([0-9,]+) checks",modules/determinism/rows/counts.csv,semantic_tests|semantic_checks,the semantic suite's size is a row the kernel workflow measures

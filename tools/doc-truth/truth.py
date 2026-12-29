@@ -169,6 +169,97 @@ def unlink(text, allowed=()):
     return PR_BARE.sub(lambda m: m.group(0) if m.group(1) in allowed else "PR %s" % m.group(1), text)
 
 
+LINK = re.compile(r"\]\(([^)\s]*)\)|href=\"([^\"]+)\"")
+BLOB = re.compile(r"^https://github\.com/Free-William/Derpybase/blob/[^/]+/(.*)$")
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+EXPLICIT = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"")
+
+
+def slug(text):
+    """GitHub's heading anchor: lower case, markup and punctuation dropped, spaces to hyphens."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text).replace("`", "").lower()
+    text = re.sub(r"[^\w\- ]", "", text, flags=re.UNICODE)
+    return text.replace(" ", "-")
+
+
+def anchors(path):
+    """Every anchor a markdown file offers, with GitHub's -1, -2 suffixes for repeated headings."""
+    seen, out, fence = {}, set(), False
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.lstrip().startswith("```"):
+                fence = not fence
+            out.update(EXPLICIT.findall(line))
+            m = None if fence else HEADING.match(line)
+            if m:
+                s = slug(m.group(2))
+                n = seen.get(s, 0)
+                out.add(s if n == 0 else "%s-%d" % (s, n))
+                seen[s] = n + 1
+    return out
+
+
+def anchor_problems(paths, root=ROOT):
+    """Links to a heading in this repository's markdown must land on a heading that exists."""
+    cache, out = {}, []
+    for path in paths:
+        try:
+            with open(os.path.join(root, path), encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for n, line in enumerate(lines, 1):
+            for m in LINK.finditer(line):
+                target = m.group(1) or m.group(2) or ""
+                if "#" not in target:
+                    continue
+                file_part, frag = target.split("#", 1)
+                blob = BLOB.match(file_part)
+                if blob:
+                    dest = blob.group(1)
+                elif file_part.startswith(("http://", "https://", "mailto:")):
+                    continue
+                elif file_part:
+                    dest = os.path.normpath(os.path.join(os.path.dirname(path), file_part))
+                else:
+                    dest = path
+                if not dest.endswith(".md") or not frag:
+                    continue
+                full = os.path.join(root, dest)
+                if not os.path.exists(full):
+                    continue
+                if dest not in cache:
+                    cache[dest] = anchors(full)
+                if frag.lower() not in cache[dest] and frag not in cache[dest]:
+                    out.append((path, n, "%s#%s" % (dest, frag)))
+    return out
+
+
+def quote_problems(quotes, root=ROOT):
+    """A number a doc quotes from measured rows must equal the row: file, a pattern whose groups are the
+    numbers, and the source columns they come from (first row of the source file)."""
+    out = []
+    for q in quotes:
+        src = os.path.join(root, q["source"])
+        doc = os.path.join(root, q["file"])
+        if not (os.path.exists(src) and os.path.exists(doc)):
+            out.append((q["id"], "%s or %s is missing" % (q["file"], q["source"])))
+            continue
+        with open(src, newline="", encoding="utf-8") as f:
+            row = next(csv.DictReader(f), {})
+        with open(doc, encoding="utf-8") as f:
+            text = f.read()
+        hits = list(re.finditer(q["pattern"], text))
+        if not hits:
+            out.append((q["id"], "%s no longer quotes %s" % (q["file"], q["pattern"])))
+        for m in hits:
+            for col, got in zip(q["columns"].split("|"), m.groups()):
+                if got.replace(",", "") != row.get(col, "").replace(",", ""):
+                    out.append((q["id"], "%s says %s %s; %s has %s" % (q["file"], col, got, q["source"], row.get(col))))
+    return out
+
+
 def check(show_watch=False, root=ROOT, rows_dir=ROWS):
     truths = rows("truths.csv", rows_dir)
     patterns = rows("patterns.csv", rows_dir)
@@ -181,10 +272,13 @@ def check(show_watch=False, root=ROOT, rows_dir=ROWS):
             print("STALE %s %s:%d %s (%s: %s)" % (p["id"], path, n, text[:80], p["truth"], p["why"]))
         elif show_watch:
             print("watch %s %s:%d %s (%s)" % (p["id"], path, n, text[:80], p["truth"]))
+    for path, n, target in anchor_problems(paths + [p for p in tracked(root) if p.startswith("site/") and p.endswith(".html")], root):
+        bad += 1
+        print("ANCHOR %s:%d %s has no such heading" % (path, n, target))
     for tid, why in tie_problems(rows("ties.csv", rows_dir), root):
         bad += 1
         print("TIE %s %s" % (tid, why))
-    found = register_problems(rows("register.csv", rows_dir), truths, root) + truth_problems(truths)
+    found = quote_problems(rows("quotes.csv", rows_dir), root) + register_problems(rows("register.csv", rows_dir), truths, root) + truth_problems(truths)
     for rid, why in found + pattern_problems(patterns, truths):
         bad += 1
         print("ROW %s %s" % (rid, why))

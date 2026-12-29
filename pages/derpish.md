@@ -44,7 +44,7 @@ A voice is rows, and a skin is a thin flavour on top; neither can change meaning
 The same rows that read as English also write out as Python and SQL: 430 of 430 answers match the interpreter. Three further steps, each held to the interpreter's answers:
 
 - **Binary** (PR 511): every word a fixed code, with a *yes* plane and a *known* plane, so a held value stays held all the way down. 60,000 of 60,000 rows agree.
-- **Today's languages and chips** (PR 514): C, Rust, WebAssembly, ARM NEON and SVE2 (run under qemu) and DuckDB SQL, all from template rows. On the benchmark programs every target agrees row for row, and across the shipped packs all 89 programs the compiler takes give the interpreter's answer on every sampled row, in its lowered form and as C; the other 254 are refused, never guessed. Vectorised C runs about a billion rows a second on one laptop core.
+- **Today's languages and chips** (PR 514): C, Rust, WebAssembly, ARM NEON and SVE2 (run under qemu) and DuckDB SQL, all from template rows. On the benchmark programs every target agrees row for row, and across the shipped packs every program the compiler takes gives the interpreter's answer on every sampled row, in its lowered form and as C, and the rest are refused, never guessed (95 of 368 compiled on 29 December). Vectorised C runs about a billion rows a second on one laptop core.
 - **Built from both ends** (PR 518): a fresh agent designed the language chips-first without seeing Derpish. Comparing the two found sums that silently wrapped on every back end; the fix is rows, and "build from both ends" became a process rule.
 
 ## Where it stands

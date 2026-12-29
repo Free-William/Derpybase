@@ -362,6 +362,12 @@ def _py_expr(T, tpl, s, scope, frames):
         mode = _id_field_mode(T, scope, col)
         if mode is not None:
             return "id_gate(%s, %r)" % (code, mode)
+    elif s["word"] == "field" and len(args) == 2:
+        modes = {key[:-3]: _id_field_mode(T, scope, key[:-3])
+                 for owner, key in sorted(T.context) if key.endswith(" id") and owner in T.chain(scope)}
+        if modes:
+            return ("(lambda _v, _n, _m: id_gate(_v, _m[_n]) if isinstance(_n, str) and _n in _m else _v)"
+                    "(%s, %s, %r)" % (code, parts[1], modes))
     return code
 
 
@@ -2200,7 +2206,7 @@ def _bool_col_expr(flag, val, held=None):
     return "(CASE WHEN %s THEN 1 ELSE 0 END)" % " AND ".join(conds)
 
 
-_SQL_NOT_A_NUMBER_WORDS = {"at least", "more than", "less than", "smaller of", "larger of"}
+_SQL_NOT_A_NUMBER_WORDS = set(_SQL_ORDER_CMP_OPS) | set(_SQL_ORDER_PICK_OPS)
 
 
 def _sql_mixed_kinds(a, b):
@@ -2469,6 +2475,19 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
             nv, nv, nv, nv, n_fraction, is_num_text
         )
         n_int = "(CASE WHEN typeof(%s) = 'text' THEN CAST(%s AS INTEGER) ELSE CAST(%s AS INTEGER) END)" % (nv, tn, nv)
+        # Boolean tags survive even when SQLite stores the result as an integer.
+        if _MIXED_BOOLEAN in flags:
+            raise NoSQL("day of month needs per-item boolean tags")
+        mb, nb = (list(flags) + [None, None])[:2]
+        if nb:
+            n_parseable = "(NOT COALESCE((%s), 0) AND %s)" % (nb, n_parseable)
+
+        def shown(v, flag):
+            if not flag:
+                return _sql_quote_safe(v)
+            return "(CASE WHEN %s THEN CASE WHEN %s THEN 'True' ELSE 'False' END ELSE %s END)" % (
+                flag, v, _sql_quote_safe(v))
+
         valid_n = "(%s AND %s >= 1)" % (n_parseable, n_int)
         val = (
             "(CASE WHEN %s AND %s AND %s <= %s "
@@ -2488,12 +2507,12 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
             "WHEN NOT (%s AND %s) THEN 'no day ' || %s || ' of ' || %s "
             "WHEN NOT (%s) AND %s = (-9223372036854775807 - 1) THEN 'a negative day number out of range is not a day' "
             "WHEN NOT (%s) THEN 'day ' || %s || ' of a month is not a day' END)"
-        ) % (mv, nv, valid_m, n_fraction, _sql_quote_safe(mv),
+        ) % (mv, nv, valid_m, n_fraction, shown(mv, mb),
              mv, nv,
-             mv, _sql_quote_safe(nv),
-             nv, valid_m, _sql_quote_safe(mv),
-             nv, n_parseable, _sql_quote_safe(mv),
-             valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv),
+             mv, shown(nv, nb),
+             nv, valid_m, shown(mv, mb),
+             nv, n_parseable, shown(mv, mb),
+             valid_m, n_parseable, shown(nv, nb), shown(mv, mb),
              valid_n, n_int,
              valid_n, n_int)
         r_col = _sql_coalesce(notes + [own_reason])
@@ -2557,9 +2576,7 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_CMP_OPS:
         op = _SQL_ORDER_CMP_OPS[word]
         a, b = parts
-        if word not in _SQL_NOT_A_NUMBER_WORDS:
-            val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
-        elif _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
+        if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
             val = "(CASE WHEN %s THEN NULL ELSE ((%s) %s (%s)) END)" % (
                 _sql_mixed_kinds(a, b), _sql_unicode_key(a), op, _sql_unicode_key(b))
         else:
@@ -2577,14 +2594,13 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_PICK_OPS:
         op = _SQL_ORDER_PICK_OPS[word]
         a, b = parts
-        guarded = word in _SQL_NOT_A_NUMBER_WORDS
         if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
-            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds(a, b)) if guarded else ""
+            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds(a, b))
             val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL %sWHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
                 a, b, guard, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
             )
         else:
-            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds("_a", "_b")) if guarded else ""
+            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds("_a", "_b"))
             val = (
                 "(WITH _derpish_pk(_a, _b) AS (SELECT (%s), (%s)) "
                 "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL %s"
@@ -2665,7 +2681,7 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
         causes_r.append(r_expr)
         if word == "ending of":
             val = "(CASE WHEN %s IS NULL THEN %s END)" % (r_expr, val)
-            causes_e.append(r_expr)
+            causes_e.append("NULLIF(%s, 'control character in file name')" % r_expr)
         elif word == "read date" and parts[1] != "'iso'":
             # ISO parsing returns a normal hold. A decisive boolean can resolve it.
             causes_e.append("(CASE WHEN %s IS NOT 'iso' THEN %s END)" % (parts[1], r_expr))
@@ -3390,6 +3406,17 @@ class _TableSQL:
         base = "%s AS %s" % (_q(rel.cte), alias)
         cond = self._rel_cond(rel, alias, extra)
         return (base + " WHERE " + cond) if cond else base
+
+    def _check_order_kinds(self, rel, source, key):
+        """Compare kinds within the filtered group. Integer and real share one order."""
+        kind = ("CASE typeof(%s) WHEN 'null' THEN NULL WHEN 'text' THEN 1 "
+                "WHEN 'blob' THEN 2 ELSE 3 END") % key
+        issue = ("(SELECT CASE WHEN COUNT(DISTINCT %s) > 1 THEN 'incomparable list values' END "
+                 "FROM %s)") % (kind, source)
+        reason = self._bind_scalar(issue, None, None, None, False).val
+        state = self._wrap_rel_hold(rel, "NULL", reason, reason, None, False)
+        return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
+                     state.eager, rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
 
     def _with_item_errors(self, rel, alias, cte, where, eager):
         """Capture the first eager failure before a list operation can discard or reorder it."""
@@ -4239,6 +4266,7 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             gid_sel = '"derpish gid", ' if self.gid else ""
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
+            rel = self._check_order_kinds(rel, self._from_rel_scoped(rel, alias), alias + ".v")
             v_ord_expr = _sql_unicode_key("v")
             body = (
                 "SELECT %sROW_NUMBER() OVER ("
@@ -4277,6 +4305,10 @@ class _TableSQL:
             sj = self._s_join(alias, key_sc.val, kh_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
+            scoped = from_sql
+            if self.gid:
+                scoped += (" AND " if cur_where else " WHERE ") + '%s."derpish gid" = s."derpish gid"' % alias
+            rel = self._check_order_kinds(rel, scoped, key_sc.val)
             kv_ord_expr = _sql_unicode_key("kv")
             if rel.kind == "scalar":
                 gid_out = '"derpish gid", ' if self.gid else ""
@@ -4324,9 +4356,9 @@ class _TableSQL:
             anti = (
                 "NOT EXISTS (SELECT 1 FROM %s WHERE %s"
                 "(%s.h IS NOT NULL AND %s.h IS NOT NULL AND (+%s.r) COLLATE BINARY IS (+%s.r) COLLATE BINARY) OR "
-                "(%s.h IS NULL AND %s.h IS NULL AND typeof(%s.v) = typeof(%s.v) "
+                "(%s.h IS NULL AND %s.h IS NULL "
                 "AND (+%s.v) COLLATE BINARY IS (+%s.v) COLLATE BINARY)))"
-                % (self._from_rel(b_rel, ba), gid_match, aa, ba, aa, ba, aa, ba, aa, ba, aa, ba)
+                % (self._from_rel(b_rel, ba), gid_match, aa, ba, aa, ba, aa, ba, aa, ba)
             )
             cond = ("(%s) AND %s" % (a_rel.where, anti)) if a_rel.where else anti
             gid_sel = ('%s."derpish gid", ' % aa) if self.gid else ""
@@ -4410,6 +4442,7 @@ class _TableSQL:
                 raise NoSQL("%s requires a scalar list in SQL (%s)" % (word, program))
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
+            rel = self._check_order_kinds(rel, from_sql, alias + ".v")
             what = "smallest" if word == "smallest of" else "largest"
             direction = "ASC" if word == "smallest of" else "DESC"
             empty_msg = _sql_lit("nothing to take the %s of" % what)

@@ -61,6 +61,30 @@ class Native(unittest.TestCase):
                                    "current_setting('autoinstall_known_extensions')").fetchone(), (False, False))
         c.close()
 
+    def test_foreign_catalog_stays_unchanged(self):
+        import duckdb
+        cases = ("CREATE TABLE orders(id INTEGER)",
+                 "CREATE SCHEMA sales; CREATE TABLE sales.orders AS SELECT 7 AS id",
+                 "CREATE SCHEMA sales", "CREATE SEQUENCE counter",
+                 "CREATE VIEW summary AS SELECT 1 AS n",
+                 "CREATE TYPE color AS ENUM ('red', 'blue')",
+                 "CREATE MACRO twice(x) AS x + x")
+        for ddl in cases:
+            with self.subTest(ddl=ddl), tempfile.TemporaryDirectory() as folder:
+                path = str(Path(folder) / "other.duckdb")
+                with duckdb.connect(path) as raw:
+                    raw.execute(ddl)
+                with self.assertRaises(db.Refusal):
+                    connect(path).close()
+                with duckdb.connect(path, read_only=True) as raw:
+                    self.assertEqual(raw.execute("SHOW TABLES").fetchall(),
+                                     [("orders",)] if ddl.startswith("CREATE TABLE") else
+                                     [("summary",)] if ddl.startswith("CREATE VIEW") else [])
+                    self.assertEqual(raw.execute("SELECT sequence_name FROM duckdb_sequences()").fetchall(),
+                                     [("counter",)] if ddl.startswith("CREATE SEQUENCE") else [])
+                    if "sales.orders" in ddl:
+                        self.assertEqual(raw.execute("SELECT * FROM sales.orders").fetchall(), [(7,)])
+
     def test_retry_evidence_commits_together(self):
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder) / "retry.duckdb")

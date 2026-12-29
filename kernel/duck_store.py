@@ -140,6 +140,18 @@ def open_duck(path, schema, version, busy_ms, refusal):
             raw.execute("BEGIN")
             tables = {r[0] for r in raw.execute("SHOW TABLES").fetchall()}
             if not tables:
+                # SHOW TABLES covers only the active schema and misses standalone objects.
+                occupied = raw.execute("""
+                    SELECT 1 FROM duckdb_schemas() WHERE database_name=current_database() AND NOT internal
+                    UNION ALL SELECT 1 FROM duckdb_tables() WHERE database_name=current_database() AND NOT internal
+                    UNION ALL SELECT 1 FROM duckdb_views() WHERE database_name=current_database() AND NOT internal
+                    UNION ALL SELECT 1 FROM duckdb_sequences() WHERE database_name=current_database()
+                    UNION ALL SELECT 1 FROM duckdb_types() WHERE database_name=current_database() AND NOT internal
+                    UNION ALL SELECT 1 FROM duckdb_functions() WHERE database_name=current_database() AND NOT internal
+                    LIMIT 1
+                """).fetchone()
+                if occupied:
+                    raise refusal(["unsupported DuckDB store"])
                 raw.execute("CREATE SEQUENCE seq_row_id")
                 raw.execute("CREATE SEQUENCE seq_stmt_id")
                 raw.execute("CREATE SEQUENCE seq_hold_id")

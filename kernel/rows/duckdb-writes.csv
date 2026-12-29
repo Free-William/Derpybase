@@ -7,3 +7,4 @@ parity,run unchanged portable kernel cases separately from SQLite-only tests
 ownership,retry POSIX file locks and Windows sharing violations within the busy deadline
 extensions,disable automatic extension installation and loading on native opens and inspection
 replay,require a nonempty batch of dictionaries with unique positive row IDs
+initialization,initialize only an empty catalog across all schemas including standalone sequences types and macros

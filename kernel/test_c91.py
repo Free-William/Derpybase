@@ -1,5 +1,6 @@
 # SPDX-License-License-Identifier: Apache-2.0
 """C91 round two. Run with python3 kernel/test_c91.py from the repository root."""
+from datetime import date, timedelta
 import sqlite3
 import sys
 from unittest.mock import patch
@@ -27,6 +28,69 @@ def term(attr, field, value, start=None, end=None, origin="supplied"):
 
 
 class KernelCases(unittest.TestCase):
+    def test_r7_retry_preserves_blocked_days(self):
+        for old_start, old_source in [("2026-01-01", "crm"), ("2026-04-02", "crm"),
+                                      ("2026-04-02", "billing"), (None, "crm")]:
+            for end in ["2026-04-30", "2026-05-01", "2026-06-30", None]:
+                for reverse in [False, True]:
+                    with self.subTest(old=old_start, source=old_source, end=end, reverse=reverse):
+                        case = KernelCases()
+                        case.setUp()
+                        try:
+                            case.check_retry_days(old_start, old_source, end, reverse)
+                        finally:
+                            case.doCleanups()
+
+    def check_retry_days(self, old_start, old_source, end, reverse):
+        self.put(2, term("status", "allowed", "A|C"))
+        self.put(3, fact("A", "status", old_start, None, old_source))
+        self.put(4, fact("B", "status", "2026-04-02", end))
+        for day, month in enumerate(([6, 4] if reverse else [4, 6]), 5):
+            self.put(day, fact("C", "status", f"2026-{month:02}-01", f"2026-{month:02}-30", "erp"))
+        self.put(7, term("status", "allowed", "A|B|C"))
+
+        def calendar():
+            rows = self.c.execute("SELECT source,value,valid_from,valid_to FROM current"
+                                  " WHERE entity='cust:1' AND approval='approved'").fetchall()
+            days = [(date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(365)]
+            return {d: sorted((src, v) for src, v, a, b in rows if (not a or a <= d) and (not b or d <= b))
+                    for d in days}
+
+        before = calendar()
+        self.assertEqual(int(end == "2026-04-30"), self.release()["overtaken"])
+        for d, actual in calendar().items():
+            recovered = "2026-04-02" <= d <= (end or "9999-12-31") and ("erp", "C") not in before[d]
+            self.assertEqual([("crm", "B")] if recovered else before[d], actual, d)
+
+    def test_r7_untouched_same_start_keeps_identity(self):
+        self.put(2, term("status", "allowed", "A|C"))
+        self.put(3, fact("A", "status", "2026-04-02", "2026-05-31"))
+        self.put(4, fact("B", "status", "2026-04-02", "2026-06-01"))
+        self.put(5, fact("C", "status", "2026-04-01", "2026-05-31", "erp"))
+        self.put(6, term("status", "allowed", "A|B|C"))
+        query = "SELECT stmt_id FROM current WHERE entity='cust:1' AND value='A'"
+        old = self.c.execute(query).fetchone()
+        self.assertIsNotNone(old)
+        self.assertEqual(0, self.release()["overtaken"])
+        self.assertEqual(old, self.c.execute(query).fetchone())
+
+    def test_r7_piece_start_three_recovered_spans(self):
+        self.put(2, term("status", "allowed", "A|C|X"))
+        self.put(3, fact("A", "status", "2026-01-01", "2026-12-31"))
+        self.put(4, fact("X", "status", "2026-01-02", "2026-04-01"))
+        self.put(5, fact("B", "status", "2026-04-02", "2026-06-01"))
+        self.put(6, fact("C", "status", "2026-04-10", "2026-04-15", "erp"))
+        self.put(7, fact("C", "status", "2026-05-01", "2026-05-31", "hr"))
+        self.put(8, term("status", "allowed", "A|B|C|X"))
+        self.assertEqual(0, self.release()["overtaken"])
+        self.assertEqual([
+            ("A", "2026-01-01", "2026-01-01"), ("B", "2026-04-02", "2026-04-09"),
+            ("A", "2026-04-10", "2026-04-15"), ("B", "2026-04-16", "2026-04-30"),
+            ("A", "2026-05-01", "2026-05-31"), ("B", "2026-06-01", "2026-06-01"),
+            ("A", "2026-06-02", "2026-12-31")], self.c.execute(
+                "SELECT value,valid_from,valid_to FROM current WHERE entity='cust:1' AND source='crm'"
+                " AND approval='approved' AND value IN ('A','B') ORDER BY valid_from").fetchall())
+
     def test_r6_observed(self):
         self.check_june_scope()
 

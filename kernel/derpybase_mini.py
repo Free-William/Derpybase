@@ -991,7 +991,10 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                        " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (ent, attr, value, source, origin, "approved" if approved else "proposed",
                         policy["name"] if approved else None, vf, vt, learned_at, came_from, batch_id))
-    if old:   # C6: replace and archive (a changed value, interval or provenance)
+    if approved and old and old[6] == "approved" and remaining != [(vf, vt)]:
+        # A partial retry corrects only recovered days, even for a same-start word from another source.
+        _trim_days(conn, old[0], old[1], vf, old[2], remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
+    elif old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
     if not approved and remaining != [(vf, vt)]:
@@ -1001,11 +1004,7 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         for sid, batch, previous, start, end in pending:
             if _word_pos(conn, sid, batch) >= after:
                 continue
-            spans = [(start, end)]
-            for cut in remaining:
-                spans = _minus(spans, cut)
-            if spans != [(start, end)]:
-                _replace_with_pieces(conn, sid, previous, spans, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
+            _trim_days(conn, sid, previous, start, end, remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
         # Keep the proposal pending only on uncovered days. A trim must never promote it.
         _replace_with_pieces(conn, cur.lastrowid, value, remaining, blocker, ent, attr, learned_at, batch_id, srow)
     if approved:   # ... and over overlapping periods with other starts (BUG-02)
@@ -1093,9 +1092,6 @@ def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id
                         " AND IFNULL(valid_from,'0001-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
                         (ent, attr, stmt_id, piece, vf, source, source, hi, lo)).fetchall()
     newer = [r for r in rows if after is not None and _word_pos(conn, r[0], r[4]) > after]
-    for r in rows:
-        if r not in newer:   # an older value keeps the days outside the new word
-            _replace_with_pieces(conn, r[0], r[1], _minus([(r[2], r[3])], (vf, vt)), stmt_id, ent, attr, at, batch_id, srow)
     if after is not None and source is not None:
         # Other sources can protect their newer days but this retry cannot trim them.
         newer.extend(r for r in conn.execute(
@@ -1103,11 +1099,25 @@ def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id
             " WHERE entity=? AND attr=? AND approval='approved' AND source<>?"
             " AND IFNULL(valid_from,'0001-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
             (ent, attr, source, hi, lo)) if _word_pos(conn, r[0], r[4]) > after)
+    pieces = [(vf, vt)]
     if newer:   # the retried word keeps the days outside every newer value
-        pieces = [(vf, vt)]
         for r in newer:
             pieces = _minus(pieces, (r[2], r[3]))
+    # Resolve blockers across all sources before cutting any older evidence.
+    for r in rows:
+        if r not in newer:
+            _trim_days(conn, r[0], r[1], r[2], r[3], pieces, stmt_id, ent, attr, at, batch_id, srow)
+    if newer:
         _replace_with_pieces(conn, stmt_id, value, pieces, newer[0][0], ent, attr, at, batch_id, srow)
+
+
+def _trim_days(conn, sid, value, start, end, cuts, by, ent, attr, at, batch_id, srow):
+    """Keep the original row and its identity if no recovered day intersects it."""
+    spans = [(start, end)]
+    for cut in cuts:
+        spans = _minus(spans, cut)
+    if spans != [(start, end)]:
+        _replace_with_pieces(conn, sid, value, spans, by, ent, attr, at, batch_id, srow)
 
 
 def _replace_with_pieces(conn, old_id, value, pieces, by, ent, attr, at, batch_id, srow):

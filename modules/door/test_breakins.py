@@ -400,11 +400,8 @@ class F02_F09_Page(unittest.TestCase):
                     bad.append(expr)
         self.assertEqual(bad, [])
 
-    def test_F02_esc_covers_the_five(self):
-        m = re.search(r"function esc\(s\)\{[^\n]*\}", self.page)
-        self.assertTrue(m, "page.html defines esc(s)")
-        for ch in "&<>\"'":
-            self.assertIn(ch, m.group(0))
+    def test_F02_page_requests_shared_escape_once(self):
+        self.assertEqual(self.page.count("/*SHARED_ESCAPE*/"), 1)
 
     def test_F09c_live_page_counts_by_total(self):
         self.assertIn("events_total", self.page)

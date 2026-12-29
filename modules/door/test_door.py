@@ -28,6 +28,14 @@ def breakins(where):
 
 
 def main():
+    # Check the actual embedded helper here, outside the isolated mutation directories.
+    sys.path.insert(0, str(HERE))
+    import door
+    page = door.build_page(None, None, live=True)
+    helper = next(line for line in page.splitlines() if line.startswith("const esc ="))
+    for entity in ("&amp;", "&lt;", "&gt;", "&quot;", "&#39;"):
+        if entity not in helper:
+            raise AssertionError("missing HTML escape " + entity)
     code, last = challenge(HERE)
     print("challenge:", "ok" if code == 0 else "FAILED", *last)
     if code != 0:

@@ -209,7 +209,7 @@ function postEnvelope(state){if(document.body.classList.contains('porch'))return
 
 /* ---------- one event through all three views ---------- */
 let expires=null, who=null;
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+/*SHARED_ESCAPE*/
 function describe(ev){
  const it=itemOf(ev);const name=it?(shared?`item-${ev.n}`:(it[2]==='mkdir'?`folder ${it[1]}`:it[0]+' → '+it[1])):'';
  if(ev.state==='stop'||ev.state==='go')return C[ev.state].plain;

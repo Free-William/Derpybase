@@ -700,8 +700,16 @@ def build_page(replay, out, live=False):
         data["rows"]["kaiju"] = list(csv.DictReader(f))
     sys.path.insert(0, str(HERE.parent.parent / "semantic-layer" / "ux" / "pagekit"))
     import pagekit                                    # the one page filler: a missing marker stops the build
-    html = pagekit.fill(pagekit.read(HERE / "page.html"), {"/*DATA*/null": pagekit.js(data, ensure_ascii=False)},
-                        "door page.html")
+    # Embed only the chart renderer's shared helper so offline replays need no chart engine.
+    viz = pagekit.read(HERE.parents[1] / "semantic-layer" / "ux" / "viz" / "viz.js")
+    start, end = "// BEGIN shared HTML escape (also embedded by Door)", "// END shared HTML escape"
+    if viz.count(start) != 1 or viz.count(end) != 1 or viz.index(start) >= viz.index(end):
+        raise ValueError("Expected one shared HTML escape block in viz.js")
+    helper = viz.split(start)[1].split(end)[0].strip()
+    html = pagekit.fill(pagekit.read(HERE / "page.html"), {
+        "/*DATA*/null": pagekit.js(data, ensure_ascii=False),
+        "/*SHARED_ESCAPE*/": pagekit.script(helper, "viz.js"),
+    }, "door page.html")
     if live:
         return html
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -1066,6 +1066,206 @@ class ParquetStoreTest(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_open_sqlite_transactions_refused_without_touching_destination(self):
+        """PR 97 Fold 4 P1: open SQLite transactions (stale WAL read or uncommitted write) refuse cleanly; caller keeps tx control."""
+        db_path = os.path.join(self.tmp, "tx-guard.sqlite")
+        out_dir = Path(self.tmp) / "pq-tx-guard"
+        a = _build_rich_store(db_path)
+        try:
+            self.assertEqual(a.execute("PRAGMA journal_mode=wal").fetchone()[0].lower(), "wal")
+            base_count = a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0]
+
+            # (a) Reverse direction (codex-beast & codex-derpy): stale WAL read tx on A (43) vs committed 44
+            a.execute("BEGIN")
+            self.assertEqual(a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0], base_count)
+            self.assertTrue(a.in_transaction)
+
+            b = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(b, "later", [_row("next", "cust:later", "flag", "ok")])
+                k.admit(b, "later", "2026-04-01T00:00Z")
+            finally:
+                b.close()
+
+            m_44 = ps.export_store(db_path, out_dir)
+            self.assertEqual(m_44["store_revision"]["approved_row_count"], base_count + 1)
+            mpath = out_dir / ps.MANIFEST_FILE
+            bytes_44 = mpath.read_bytes()
+
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.export_store(a, out_dir)
+            self.assertEqual(mpath.read_bytes(), bytes_44, "manifest must stay byte-identical on stale-tx refusal")
+            self.assertTrue(a.in_transaction, "export_store must not commit or roll back caller's transaction")
+            self.assertEqual(a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0], base_count)
+            a.rollback()
+            self.assertFalse(a.in_transaction)
+            self.assertTrue(ps.verify_against_sqlite(db_path, out_dir)["ok"])
+
+            # (b) Forward direction (codex-derpy): uncommitted write inside BEGIN on A (44 -> 45) rolled back
+            a.execute("BEGIN")
+            k.stage(a, "uncommitted", [_row("u1", "cust:uncomm", "flag", "draft")])
+            k.admit(a, "uncommitted", "2026-04-02T00:00Z")
+            self.assertTrue(a.in_transaction)
+            self.assertEqual(a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0], base_count + 2)
+
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.export_store(a, out_dir)
+            self.assertEqual(mpath.read_bytes(), bytes_44, "manifest must stay byte-identical on uncommitted-tx refusal")
+            self.assertTrue(a.in_transaction, "export_store must preserve caller's open write transaction")
+            self.assertEqual(a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0], base_count + 2)
+            a.rollback()
+            self.assertEqual(a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0], base_count + 1)
+            ver = ps.verify_against_sqlite(db_path, out_dir)
+            self.assertTrue(ver["ok"], ver)
+            self.assertEqual(ver["approved"]["parquet_minus_sqlite"], 0)
+            self.assertEqual(ver["approved"]["sqlite_minus_parquet"], 0)
+
+            # (c) File-backed idle connection with an unconsumed WAL cursor still reads fresh committed state under lock
+            cur = a.execute("SELECT stmt_id FROM store WHERE approval='approved'")
+            self.assertIsNotNone(cur.fetchone())
+            self.assertFalse(a.in_transaction)
+            b2 = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(b2, "later2", [_row("next2", "cust:later2", "flag", "ok2")])
+                k.admit(b2, "later2", "2026-04-03T00:00Z")
+            finally:
+                b2.close()
+            m_45 = ps.export_store(a, out_dir)
+            cur.close()
+            self.assertEqual(m_45["store_revision"]["approved_row_count"], base_count + 2)
+            self.assertTrue(ps.verify_against_sqlite(db_path, out_dir)["ok"])
+        finally:
+            a.close()
+
+        # (d) In-memory uncommitted transaction also refuses before creating destination
+        mem = _build_rich_store()
+        try:
+            mem.execute("BEGIN")
+            k.stage(mem, "mem-uncomm", [_row("mu1", "cust:mem", "flag", "draft")])
+            k.admit(mem, "mem-uncomm", "2026-04-04T00:00Z")
+            self.assertTrue(mem.in_transaction)
+            virgin_out = Path(self.tmp) / "pq-mem-tx-refused"
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.export_store(mem, virgin_out)
+            self.assertFalse(virgin_out.exists(), "refused export must not create destination directory")
+            self.assertTrue(mem.in_transaction)
+            mem.rollback()
+        finally:
+            mem.close()
+
+    def test_reader_pin_errors_fail_closed_cleanup_and_explicit_allow_unpinned(self):
+        """PR 97 Fold 4 P1: pin open/write/second-lock errors fail closed with cleanup; offline read-only uses allow_unpinned=True."""
+        import errno
+        import subprocess
+        from unittest.mock import patch
+
+        conn = _build_rich_store()
+        try:
+            out_dir = Path(self.tmp) / "pq-pin-fail"
+            m1 = ps.export_store(conn, out_dir)
+            r1_count = m1["store_revision"]["approved_row_count"]
+            gen1_dir = out_dir / ps.GENERATIONS_DIR / m1["generation"]
+            env = dict(os.environ)
+            env["PYTHONPATH"] = HERE + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+
+            # (a) ENOSPC on os.open during pin creation (codex-beast reproducer) must refuse open
+            orig_open = os.open
+            def enospc_open(path, *args, **kwargs):
+                if str(path).endswith(".lock") and ps.READER_PINS_DIR in str(path):
+                    raise OSError(errno.ENOSPC, "no space on device")
+                return orig_open(path, *args, **kwargs)
+
+            with patch.object(os, "open", enospc_open):
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.open_parquet_store(out_dir)
+            self.assertEqual(ps._PINNED_GENERATIONS.get(gen1_dir.resolve(), 0), 0)
+
+            # (b) ENOSPC on os.write after pin creation (codex-derpy reproducer) must refuse and unlink partial pin
+            orig_write = os.write
+            def enospc_write(fd, data):
+                raise OSError(errno.ENOSPC, "no space on device")
+
+            with patch.object(os, "write", enospc_write):
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.open_parquet_store(out_dir)
+            pins_dir1 = gen1_dir / ps.READER_PINS_DIR
+            leftover1 = list(pins_dir1.glob("pin-*.lock")) if pins_dir1.is_dir() else []
+            self.assertEqual(leftover1, [], "failed os.write must unlink partial pin file")
+            self.assertEqual(ps._PINNED_GENERATIONS.get(gen1_dir.resolve(), 0), 0)
+
+            # Re-export and verify cross-process prune cleanly reclaims m1 after refused opens (no leaked pin)
+            m2 = ps.export_store(conn, out_dir)
+            pr_after_refuse = json.loads(subprocess.check_output(
+                [sys.executable, "-c",
+                 "import json, parquet_store as p, sys; print(json.dumps(p.prune_generations(sys.argv[1])))",
+                 str(out_dir)],
+                text=True, env=env,
+            ))
+            self.assertIn(m1["generation"], pr_after_refuse["removed"])
+            self.assertEqual(pr_after_refuse["skipped_pinned"], [])
+
+            # (c) Failure on a SECOND generation pin cleans up the first pin and lets cross-process prune proceed
+            out_two = Path(self.tmp) / "pq-pin-second"
+            t1 = ps.export_store(conn, out_two)
+            t2 = ps.export_store(conn, out_two)
+            mpath_two = out_two / ps.MANIFEST_FILE
+            # Craft a valid manifest referencing t1 (approved) and t2 (holds) so open_parquet_store pins 2 generations
+            combo = json.loads(mpath_two.read_text(encoding="utf-8"))
+            combo["approved_files"] = t1["approved_files"]
+            combo["manifest_digest"] = ps._manifest_digest(combo)
+            mpath_two.write_text(json.dumps(combo, indent=2, sort_keys=True), encoding="utf-8")
+
+            lock_calls = []
+            def fail_second_open(path, *args, **kwargs):
+                if str(path).endswith(".lock") and ps.READER_PINS_DIR in str(path):
+                    lock_calls.append(str(path))
+                    if len(lock_calls) == 2:
+                        raise OSError(errno.ENOSPC, "no space on second pin")
+                return orig_open(path, *args, **kwargs)
+
+            with patch.object(os, "open", fail_second_open):
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.open_parquet_store(out_two)
+            self.assertEqual(len(lock_calls), 2)
+            for gid in (t1["generation"], t2["generation"]):
+                gdir = out_two / ps.GENERATIONS_DIR / gid
+                pdir = gdir / ps.READER_PINS_DIR
+                self.assertEqual(list(pdir.glob("pin-*.lock")) if pdir.is_dir() else [], [],
+                                 "partial pin leaked in %s" % gid)
+                self.assertEqual(ps._PINNED_GENERATIONS.get(gdir.resolve(), 0), 0)
+
+            # Re-export fresh t3 and verify cross-process prune reclaims BOTH t1 and t2 cleanly
+            t3 = ps.export_store(conn, out_two)
+            pr_two = json.loads(subprocess.check_output(
+                [sys.executable, "-c",
+                 "import json, parquet_store as p, sys; print(json.dumps(p.prune_generations(sys.argv[1])))",
+                 str(out_two)],
+                text=True, env=env,
+            ))
+            self.assertIn(t1["generation"], pr_two["removed"])
+            self.assertIn(t2["generation"], pr_two["removed"])
+            self.assertEqual(pr_two["skipped_pinned"], [])
+            self.assertEqual(t3["store_revision"]["approved_row_count"], r1_count)
+
+            # (d) Explicit offline read-only opt-in (allow_unpinned=True) succeeds without writing pin files
+            def erofs_open(path, *args, **kwargs):
+                if str(path).endswith(".lock") and ps.READER_PINS_DIR in str(path):
+                    raise OSError(errno.EROFS, "read-only file system")
+                return orig_open(path, *args, **kwargs)
+
+            with patch.object(os, "open", erofs_open):
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.open_parquet_store(out_dir)
+                with ps.open_parquet_store(out_dir, allow_unpinned=True) as ro_store:
+                    self.assertFalse(ro_store.pinned)
+                    self.assertEqual(ro_store._pin_handles, [])
+                    self.assertEqual(ro_store.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], r1_count)
+            import io, contextlib
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(ps.main(["inspect", "--out", str(out_dir), "--allow-unpinned"]), 0)
+        finally:
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

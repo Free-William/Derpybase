@@ -912,6 +912,28 @@ class BringIn(Base):
         ioc.open_store(self.store_path).close()
         k.connect(self.store_path).close()
 
+    def test_io_legacy_upgrade_race(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES)
+        c.close()
+        upgrade = ioc._upgrade_io_store
+
+        def second_opener(path):
+            # The first opener finishes after our v0 refusal but before we take the lock.
+            self.assertTrue(upgrade(path))
+            return upgrade(path)
+
+        with mock.patch.object(ioc, "_upgrade_io_store", side_effect=second_opener) as retry:
+            ioc.open_store(self.store_path).close()
+            retry.assert_called_once_with(self.store_path)
+        k.connect(self.store_path).close()
+
+    def test_io_legacy_other_version(self):
+        c = sqlite3.connect(self.store_path)
+        c.execute("PRAGMA user_version = 99")
+        c.close()
+        self.assertFalse(ioc._upgrade_io_store(self.store_path))
+
     def test_io_legacy_unknown_table(self):
         for missing_rules in (False, True):
             path = self.store_path + str(missing_rules)

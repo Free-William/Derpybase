@@ -56,9 +56,16 @@ HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 WHEN = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
 
 
+def when(s):
+    """A log time as a datetime, or None when it is not a real UTC second (2026-02-30T99:99:99Z has the shape, not the date)."""
+    if not WHEN.match(s or ''): return None
+    try: return datetime.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError: return None
+
+
 def read(table, rows=None):
     path = os.path.join(rows or ROWS, table + '.csv')
-    with open(path, newline='', encoding='utf-8') as fh:
+    with open(path, newline='', encoding='utf-8-sig') as fh:          # a spreadsheet's BOM is not part of the first column
         r = csv.DictReader(fh)
         if r.fieldnames != COLS[table]:
             raise SystemExit('%s.csv: columns should be %s, not %s' % (table, ','.join(COLS[table]), ','.join(r.fieldnames or [])))
@@ -92,6 +99,8 @@ def check(T):
     app = {r['key']: r['value'] for r in T['app']}
     for k in ('you', 'human'):
         if app.get(k) not in people: bad.append('app %s: %r is not in people.csv' % (k, app.get(k)))
+    if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):
+        bad.append('app pr_url: %r is not an http(s) address' % app['pr_url'])    # a javascript: href would run on click
     for r in T['presence']:
         if r['who'] not in people: bad.append('presence %s: not in people.csv' % r['who'])
         if r['state'] not in PRESENCE: bad.append('presence %s: state %r is not one of %s' % (r['who'], r['state'], '|'.join(sorted(PRESENCE))))
@@ -101,7 +110,8 @@ def check(T):
         for c in r['match'].split(';'):
             if not MATCH.match(c): bad.append('sweeps %s: %r is not a match term' % (r['id'], c))
     for n, r in enumerate(T['log'], 2):
-        if not WHEN.match(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
+        if not when(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
+        if not r['item']: bad.append('log line %d: the item id is empty' % n)
         if r['by'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['by']))
         if r['attr'] not in ATTRS: bad.append('log line %d: attribute %r is not one Tasks knows' % (n, r['attr']))
         if r['attr'] == 'area' and r['value'] not in areas: bad.append('log line %d: area %r is not in areas.csv' % (n, r['value']))
@@ -151,6 +161,8 @@ def fold(T):
                     it['result'] = ''
                 if v == 'open':
                     it['owner'] = ''            # a released claim is up for grabs again, with nobody holding it
+                if cur == 'blocked':            # that wait is over: its re-check must not vouch for the next one (S1)
+                    it.pop('rechecked', None); it.pop('found', None)
                 it['status'] = v
                 if v in ('checked', 'dropped'):
                     it['closed'] = r['at']
@@ -172,7 +184,8 @@ def fold(T):
                 it[a].append(v)
         else:
             it[a] = v
-            if a == 'needs' and v: it['asked'] = r['at']
+            if a == 'needs' and v:              # a new ask: the last answer was to another question (S2, S5)
+                it['asked'] = r['at']; it.pop('answer', None); it.pop('answered', None)
             if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']
         if why:
             held.append({'at': r['at'], 'by': by, 'item': r['item'], 'attr': a, 'value': v, 'why': why})
@@ -208,9 +221,10 @@ def build():
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES)};\n})();',
         '/*JS*/': safe(open(os.path.join(HERE, 'tasks.js'), encoding='utf-8').read()),
     }
-    for k, v in parts.items():
-        if k not in page: raise SystemExit('page.html has no ' + k)
-        page = page.replace(k, v)
+    for k in parts:
+        if page.count(k) != 1: raise SystemExit('page.html should have %s once, not %d times' % (k, page.count(k)))
+    # one pass over page.html only: a title or a script that says /*JS*/ is text, never another marker to expand
+    page = re.sub('|'.join(re.escape(k) for k in parts), lambda m: parts[m.group(0)], page)
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write(page)
     print('wrote %s: %d items, %d rows, 0 held' % (os.path.relpath(OUT), len(items), len(T['log'])))
@@ -264,7 +278,8 @@ def append(rows, why_ok=True):
     bad = check(T2)
     if bad: raise SystemExit('\n'.join(bad))
     _, held = fold(T2)
-    new = [h for h in held if h not in fold(T)[1]]
+    # the log only grows, so the old held rows come first; a new row the same as an old held one is still new
+    new = held[len(fold(T)[1]):]
     if new:
         raise SystemExit('held, nothing written:\n  ' + '\n  '.join('%(item)s %(attr)s=%(value)s: %(why)s' % h for h in new))
     with open(os.path.join(ROWS, 'log.csv'), 'a', newline='', encoding='utf-8') as fh:
@@ -304,6 +319,7 @@ def main(argv=None):
         T = load(); bad = check(T)
         if bad: raise SystemExit('\n'.join(bad))
         prs = json.load(open(o.prs, encoding='utf-8')) if o.prs else []
+        if o.at and not when(o.at): raise SystemExit('--at %r is not YYYY-MM-DDTHH:MM:SSZ' % o.at)
         found = sweep(T, o.at or now(), prs)
         for f in found: print('%-4s %-4s %-14s %s\n               -> %s' % f)
         print('%d loose end(s)' % len(found))
@@ -312,8 +328,17 @@ def main(argv=None):
     if o.cmd == 'recheck':
         return append([[t, o.by, o.id, 'rechecked', o.found]])
     if o.cmd == 'add':
-        iid = o.id or re.sub(r'[^a-z0-9]+', '-', o.title.lower()).strip('-')[:24]
-        rows = [[t, o.by, iid, 'title', o.title], [t, o.by, iid, 'area', o.area], [t, o.by, iid, 'status', 'open']]
+        items, _ = fold(load())
+        if o.id is not None:
+            iid = o.id.strip()
+            if not iid: raise SystemExit('--id is empty')
+            if iid in items: raise SystemExit('%s is already an item; move it or pick another --id' % iid)
+        else:
+            iid = base = re.sub(r'[^a-z0-9]+', '-', o.title.lower()).strip('-')[:24] or 'item'
+            n = 2
+            while iid in items:                 # same slug as an item we have: a new item, never a rewrite of that one
+                iid = '%s-%d' % (base, n); n += 1
+        rows =[[t, o.by, iid, 'title', o.title], [t, o.by, iid, 'area', o.area], [t, o.by, iid, 'status', 'open']]
         rows += [[t, o.by, iid, 'after', x] for x in o.after]
         if o.needs: rows += [[t, o.by, iid, 'needs', o.needs], [t, o.by, iid, 'ask', o.ask or ''], [t, o.by, iid, 'options', o.options or 'Yes|No']]
         return append(rows)
@@ -323,7 +348,7 @@ def main(argv=None):
     if o.cmd == 'answer':
         return append([[t, o.by, o.id, 'answer', o.option]])
     if o.cmd == 'import':
-        with open(o.file, newline='', encoding='utf-8') as fh:
+        with open(o.file, newline='', encoding='utf-8-sig') as fh:
             r = csv.DictReader(fh)
             if r.fieldnames != COLS['log']: raise SystemExit('%s: columns should be %s' % (o.file, ','.join(COLS['log'])))
             return append([[x[c] for c in COLS['log']] for x in r])

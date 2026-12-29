@@ -14,6 +14,11 @@ class T(unittest.TestCase):
         for r in A.rows("archetypes.csv"):
             self.assertIsNone(A.HOST_WORDS.search(A.card(r["archetype"])))
 
+    def test_duo_counts(self):
+        self.assertEqual(len(A.duos("five")), 20)
+        self.assertEqual(len(A.duos("seven")), 42)
+        self.assertTrue(set(A.duos("five")) <= set(A.duos("seven")))
+
     def _broken(self, edit):
         tmp = Path(tempfile.mkdtemp())
         shutil.copytree(A.ROWS, tmp / "rows")

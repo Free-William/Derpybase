@@ -3,6 +3,8 @@
     python archetypes.py check          # rules in rows/checks.csv
     python archetypes.py card ARCHETYPE # S0 card any host loads (stdout)
     python archetypes.py default        # the default-voice card used as a trial baseline
+    python archetypes.py duos SET       # ordered duos of a set in rows/sets.csv (lead,second)
+    python archetypes.py duo LEAD SECOND TASKFILE  # one-agent duo packet (lead turn then second turn)
 """
 import csv, re, sys
 from pathlib import Path
@@ -64,6 +66,19 @@ def card(name):
             f"Answer as this archetype: give the points your lens sees, most important first.")
 
 
+def duos(set_name):
+    members = {r["set"]: r["members"].split() for r in rows("sets.csv")}[set_name]
+    return [(a, b) for a in members for b in members if a != b]
+
+
+def duo_packet(lead, second, task):
+    proto = {r["step"]: r["does"] for r in rows("duo-protocol.csv")}
+    return (f"You will play two archetypes in turn on one task.\n\nTURN 1 (lead). {card(lead)}\nDo: {proto['1']}.\n\n"
+            f"TURN 2 (second). {card(second)}\nDo: {proto['2']}.\n\n"
+            "Write TURN 1 under a heading 'Lead', then TURN 2 under 'Final'. Only 'Final' is scored, at most 4 points, one line each.\n\n"
+            f"TASK:\n{task}")
+
+
 DEFAULT = ("You are a careful, experienced reviewer. Give the points you see, most important first.")
 
 if __name__ == "__main__":
@@ -72,5 +87,10 @@ if __name__ == "__main__":
         sys.exit(check())
     if cmd == "card":
         print(card(sys.argv[2]))
+    elif cmd == "duos":
+        for a, b in duos(sys.argv[2]):
+            print(f"{a},{b}")
+    elif cmd == "duo":
+        print(duo_packet(sys.argv[2], sys.argv[3], Path(sys.argv[4]).read_text(encoding="utf-8")))
     elif cmd == "default":
         print(DEFAULT)

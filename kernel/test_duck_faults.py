@@ -32,6 +32,65 @@ def fail_retry(c, crash=False):
 
 
 class Native(unittest.TestCase):
+    def test_reopen_requires_kernel_catalog(self):
+        import duckdb
+        for ddl in ("CREATE TABLE store_rules(id INTEGER, label VARCHAR)",
+                    "CREATE VIEW store_rules AS SELECT 'duck_version' AS name, '4' AS value",
+                    "CREATE TABLE store_rules(name VARCHAR, value VARCHAR);"
+                    "INSERT INTO store_rules VALUES ('duck_version','4'); CREATE TABLE user_orders(id INT)",
+                    "CREATE TABLE store_rules(name VARCHAR PRIMARY KEY, value VARCHAR NOT NULL);"
+                    "INSERT INTO store_rules VALUES ('duck_version','4'); CREATE TABLE user_orders(id INT)",
+                    "DROP TABLE holds", "DROP VIEW current", "DROP SEQUENCE seq_hold_id CASCADE",
+                    "ALTER TABLE store_rules ADD COLUMN extra INTEGER", "CREATE SCHEMA sales",
+                    "UPDATE store_rules SET value='999' WHERE name='duck_version'"):
+            with self.subTest(ddl=ddl), tempfile.TemporaryDirectory() as folder:
+                path = str(Path(folder) / "foreign.db")
+                if not ddl.startswith(("CREATE TABLE", "CREATE VIEW")):
+                    connect(path).close()
+                with duckdb.connect(path) as raw:
+                    raw.execute(ddl)
+                    before = raw.execute("SELECT * FROM store_rules ORDER BY 1").fetchall()
+                with self.assertRaises(db.Refusal):
+                    connect(path).close()
+                with duckdb.connect(path, read_only=True) as raw:
+                    self.assertEqual(raw.execute("SELECT * FROM store_rules ORDER BY 1").fetchall(), before)
+
+    def test_failed_commit(self):
+        import duckdb
+        from unittest.mock import Mock
+        c = connect()
+        self.addCleanup(c.close)
+        raw = c.raw
+        for ended in (True, False):
+            def execute(sql, *args):
+                if sql == "COMMIT":
+                    if ended:
+                        raw.execute("ROLLBACK")
+                    raise duckdb.IOException("forced commit failure")
+                return raw.execute(sql, *args)
+
+            with patch.object(c, "raw", Mock(execute=execute)):
+                with self.assertRaisesRegex(duckdb.IOException, "forced commit failure"):
+                    with c.write_unit():
+                        c.execute("INSERT INTO store_rules VALUES ('probe', 'x')")
+            self.assertFalse(c.in_transaction)
+            with c.write_unit():
+                self.assertIsNone(c.execute("SELECT * FROM store_rules WHERE name='probe'").fetchone())
+
+    def test_wiki_link_order(self):
+        c = connect()
+        self.addCleanup(c.close)
+        dictionary_batch(c)
+        names = ["zeta", "alpha", "mu", "beta"]
+        for i, name in enumerate(names):
+            db.stage(c, name, [row(k, "edge:" + name, k, v, "test", "inferred")
+                               for k, v in (("from", "term:status"), ("kind", "links"),
+                                            ("to", "dest:" + name), ("rule", "test"))])
+            db.admit(c, name, "2026-02-01T0%d:00Z" % i)
+        page = db.wiki_pages(c)["status.md"]
+        positions = [page.index("dest:" + name) for name in sorted(names)]
+        self.assertEqual(positions, sorted(positions))
+
     def test_sharing_retry(self):
         import duckdb
         from duck_store import OPEN_CONFIG

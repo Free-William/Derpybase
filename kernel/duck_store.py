@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Experimental native DuckDB writer for the mini kernel. No SQLite data connection."""
 import contextlib
+import functools
 import os
 import threading
 import time
@@ -65,7 +66,14 @@ class DuckStore:
                 self.staged.clear()
                 self.mark = None
                 if self.in_transaction:
-                    self.execute("ROLLBACK")
+                    import duckdb
+                    try:
+                        self.execute("ROLLBACK")
+                    except duckdb.TransactionException as exc:
+                        # A failed COMMIT can already have ended the transaction.
+                        if "no transaction is active" not in str(exc).lower():
+                            raise
+                        self.in_transaction = False
 
     def executemany(self, sql, rows):
         for row in rows:
@@ -107,6 +115,44 @@ class DuckStore:
         return Result(self.raw.execute(sql, args).fetchall())
 
 
+def _create(raw, schema):
+    raw.execute("CREATE SEQUENCE seq_row_id")
+    raw.execute("CREATE SEQUENCE seq_stmt_id")
+    raw.execute("CREATE SEQUENCE seq_hold_id")
+    for key in _ids.values():
+        schema = schema.replace(key + " INTEGER PRIMARY KEY",
+                                key + " INTEGER PRIMARY KEY DEFAULT nextval('seq_" + key + "')")
+    raw.execute(schema)
+
+
+def _catalog(raw):
+    # Compare engine-rendered definitions, excluding mutable sequence counters.
+    return frozenset(raw.execute("""
+        SELECT 'table', schema_name, table_name, sql FROM duckdb_tables()
+          WHERE database_name=current_database() AND NOT internal
+        UNION ALL SELECT 'view', schema_name, view_name, sql FROM duckdb_views()
+          WHERE database_name=current_database() AND NOT internal
+        UNION ALL SELECT 'sequence', schema_name, sequence_name, NULL FROM duckdb_sequences()
+          WHERE database_name=current_database()
+        UNION ALL SELECT 'schema', schema_name, NULL, NULL FROM duckdb_schemas()
+          WHERE database_name=current_database() AND NOT internal
+        UNION ALL SELECT 'type', schema_name, type_name, NULL FROM duckdb_types()
+          WHERE database_name=current_database() AND NOT internal
+        UNION ALL SELECT 'function', schema_name, function_name, NULL FROM duckdb_functions()
+          WHERE database_name=current_database() AND NOT internal
+        UNION ALL SELECT 'index', schema_name, index_name, sql FROM duckdb_indexes()
+          WHERE database_name=current_database()
+    """).fetchall())
+
+
+@functools.lru_cache(maxsize=1)
+def _expected_catalog(schema):
+    import duckdb
+    with duckdb.connect(config=OPEN_CONFIG) as reference:
+        _create(reference, schema)
+        return _catalog(reference)
+
+
 def open_duck(path, schema, version, busy_ms, refusal):
     import duckdb
     deadline = time.monotonic() + busy_ms / 1000
@@ -138,31 +184,16 @@ def open_duck(path, schema, version, busy_ms, refusal):
                 delay = min(delay * 2, .2)
         try:
             raw.execute("BEGIN")
-            tables = {r[0] for r in raw.execute("SHOW TABLES").fetchall()}
-            if not tables:
-                # SHOW TABLES covers only the active schema and misses standalone objects.
-                occupied = raw.execute("""
-                    SELECT 1 FROM duckdb_schemas() WHERE database_name=current_database() AND NOT internal
-                    UNION ALL SELECT 1 FROM duckdb_tables() WHERE database_name=current_database() AND NOT internal
-                    UNION ALL SELECT 1 FROM duckdb_views() WHERE database_name=current_database() AND NOT internal
-                    UNION ALL SELECT 1 FROM duckdb_sequences() WHERE database_name=current_database()
-                    UNION ALL SELECT 1 FROM duckdb_types() WHERE database_name=current_database() AND NOT internal
-                    UNION ALL SELECT 1 FROM duckdb_functions() WHERE database_name=current_database() AND NOT internal
-                    LIMIT 1
-                """).fetchone()
-                if occupied:
+            try:
+                catalog = _catalog(raw)
+                if catalog and (catalog != _expected_catalog(schema) or raw.execute(
+                        "SELECT value FROM store_rules WHERE name='duck_version'").fetchall() != [(str(version),)]):
                     raise refusal(["unsupported DuckDB store"])
-                raw.execute("CREATE SEQUENCE seq_row_id")
-                raw.execute("CREATE SEQUENCE seq_stmt_id")
-                raw.execute("CREATE SEQUENCE seq_hold_id")
-                for key in _ids.values():
-                    schema = schema.replace(key + " INTEGER PRIMARY KEY",
-                                            key + " INTEGER PRIMARY KEY DEFAULT nextval('seq_" + key + "')")
-                raw.execute(schema)
+            except duckdb.Error as exc:
+                raise refusal(["unsupported DuckDB store"]) from exc
+            if not catalog:
+                _create(raw, schema)
                 raw.execute("INSERT INTO store_rules VALUES ('duck_version', ?)", [str(version)])
-            elif "store_rules" not in tables or raw.execute(
-                    "SELECT value FROM store_rules WHERE name='duck_version'").fetchone() != (str(version),):
-                raise refusal(["unsupported DuckDB store"])
             raw.execute("COMMIT")
             return DuckStore(raw)
         except BaseException:

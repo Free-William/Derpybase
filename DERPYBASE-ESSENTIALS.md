@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-29T13:58Z from commit `1a7b5315` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-29T13:58Z from commit `4a8973ae` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -28,7 +28,7 @@
 ```
 30acf596cf222d65b20bb7c5bf4b4ff04e1c2818556e7eb7026feb2fa5afeaf2  AGENTS.md
 240a2454080972df51bda4aacf1d67a26cdd42817b2d70acb8bac3a5efa244b0  README.md
-933883b9b39eb67bd4c8a6af21fff4e472b06161241595d2c92cc5de638baa99  EVIDENCE.md
+01ef57cdc8eee0546a63b8458163892f14d274717cf166fdf12509a928b2ba4e  EVIDENCE.md
 f82e5cb3edec2024d97551f464198bdf52eca2679aa7ac505d136a8735cb797c  docs/24-studio-in-depth.md
 b223a7925a74888f87329d0c63ce01c7e56d14c157e4095b637679b6c47e3db7  DERPYBASE-IN-BRIEF.md
 3576a3791abca1b41bd1b9452a51e2f45cabb0611d1b3300d47e524648c8baac  STATUS.md
@@ -320,7 +320,7 @@ Counts in the tables are as of master `ad6b9482` (24 December 2026). Records add
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
 | "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 368 programs in the shipped packs, the compiler takes 95 and refuses the other 273 rather than guess; all 95 give the interpreter's answer on every sampled row, in their lowered form and as C (measured 29 December). | [Any language, one answer](#any-language-one-answer), [the regression checks](modules/derpish/findings/metal/test_c53_fixes.py) |
 | "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
-| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.9: about 1,500 lines plus its rule files in `kernel/rows/`, 88 tests and 402 checks, 171 of 171 deliberate breaks caught. The semantic layer suite has 205 tests and 1,863 checks. Both sets of numbers are rows ([`modules/determinism/rows/counts.csv`](modules/determinism/rows/counts.csv)) that the kernel workflow refreshes and checks on every run. Copies that still disagree are corrected as they are found. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
+| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.9: about 1,500 lines plus its rule files in `kernel/rows/`, 88 tests and 402 checks, 171 of 171 deliberate breaks caught. The semantic layer suite has 209 tests and 1,887 checks. Both sets of numbers are rows ([`modules/determinism/rows/counts.csv`](modules/determinism/rows/counts.csv)) that the kernel workflow refreshes and checks on every run. Copies that still disagree are corrected as they are found. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
 | "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
 
 ## Any language, one answer

@@ -1490,7 +1490,7 @@ def wiki_pages(conn):
     carry a visible badge; each page lists the links that touch it. An invented-data demonstration: it does no
     audience filtering (the proposed local.wiki module must filter before building any page)."""
     pages = {}
-    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships").fetchall()
+    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships ORDER BY edge").fetchall()
     for t in conn.execute("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, grain, period_anchor, approval"
                           " FROM dictionary ORDER BY attr").fetchall():
         attr, meaning, typ, unit, allowed, blank, owner, grain, anchor, approval = t

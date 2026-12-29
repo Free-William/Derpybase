@@ -76,6 +76,28 @@ class Close(unittest.TestCase):
         self.drop()
         self.assertNotEqual(close.run(self.root, self.month, None, rows)["waiting"]["digest"], first)
 
+    def test_swapped_columns_sign_differently(self):
+        # C86 ENT-02: _canon sorted inside each hold, so B14,MCD_ROSTER and MCD_ROSTER,B14 signed the same.
+        rows = close.config("close-steps")
+        rows[3]["done_by"] = "person"
+        def digest(ledger):
+            # mtime=0: same rows, same bytes, so the equal case below tests the hold and not the clock
+            with gzip.GzipFile(self.root / "answer_key/busters_planted.csv.gz", "wb", mtime=0) as f:
+                f.write(ledger.encode())
+            return close.run(self.root, self.month, None, rows)["waiting"]["digest"]
+        head = "delivery_month,buster,feed,detail\n"
+        first = digest(head + "2025-01,B14,MCD_ROSTER,term\n")
+        self.assertNotEqual(digest(head + "2025-01,MCD_ROSTER,B14,term\n"), first)
+        self.assertEqual(digest(head + "2025-01,B14,MCD_ROSTER,term\n"), first)
+        # a row for another month holds nothing here, but it is still part of what the person signs
+        self.assertNotEqual(digest(head + "2025-01,B14,MCD_ROSTER,term\n2025-02,B9,CAP_820,x\n"), first)
+        # the ledger hash alone would catch the swap above, so check the hold itself too
+        self.assertNotEqual(close._canon([("ledger", 2, "B14", "MCD_ROSTER", "term")]),
+                            close._canon([("ledger", 2, "MCD_ROSTER", "B14", "term")]))
+        self.assertNotEqual(close._canon([("M1", 10.0, "A")]), close._canon([("M1", "A", 10.0)]))
+        self.assertEqual(close._canon(("a", 2, "b")), ["a", 2, "b"])
+        self.assertEqual(close._canon(["b", "a"]), ["a", "b"])
+
     def test_one_handoff_row_moves_refresh_to_a_person(self):
         from unittest import mock
         real = close.config

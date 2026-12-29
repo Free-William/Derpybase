@@ -66,7 +66,10 @@ def receive(s):
         raise ValueError("missing roster or remittance")
     s["files"] = files
     # Audit the synthetic ledger separately. Its answers never enter the calculation.
-    with gzip.open(s["root"] / "answer_key/busters_planted.csv.gz", "rt", encoding="utf-8") as f:
+    # C86 ENT-02: the person signs the ledger's exact bytes too, not only the rows it held for this month.
+    raw = (s["root"] / "answer_key/busters_planted.csv.gz").read_bytes()
+    s["ledger_sha256"] = hashlib.sha256(raw).hexdigest()
+    with io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(raw)), encoding="utf-8") as f:
         ledger = csv.DictReader(f)
         if not {"delivery_month", "buster", "feed", "detail"}.issubset(ledger.fieldnames or []):
             raise ValueError("malformed audit ledger")
@@ -269,11 +272,15 @@ TOOLS = {"close:" + f.__name__: f for f in (receive, roster, reconcile, refresh)
 
 
 def _canon(value):
-    """Same facts, same digest: lists are sorted by their own JSON, so iteration order can't change what a person signs.
+    """Same facts, same digest: lists and sets are sorted by their own JSON, so iteration order can't change what a person signs.
+    A tuple is one record whose places mean something (("ledger", row, buster, feed, detail)), so it keeps its order:
+    C86 ENT-02 found sorting inside it let swapped buster/feed columns sign the same.
     The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
     if isinstance(value, dict):
         return {k: _canon(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple, set)):
+    if isinstance(value, tuple):
+        return [_canon(v) for v in value]
+    if isinstance(value, (list, set)):
         items = [_canon(v) for v in value]
         return sorted(items, key=lambda v: json.dumps(v, sort_keys=True, default=str))
     return value

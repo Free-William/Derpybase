@@ -34,5 +34,46 @@ class Ledger(unittest.TestCase):
             self.assertTrue(any("isn't one of" in p for p in b.problems()))
 
 
+class GivenRoot(unittest.TestCase):
+    """C86 ENT-04: problems(root) read the claims from this folder whatever root it was given."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        for rel in ("modules/enterprise/rows/claims.csv", "modules/enterprise/rows/stages.csv",
+                    "pages/rows/things.csv"):
+            os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
+            shutil.copy(os.path.join(b.ROOT, rel), os.path.join(self.root, rel))
+        os.makedirs(os.path.join(self.root, "modules/accounts/test_accounts.py"))   # a folder, not a file
+
+    def claims(self, **change):
+        path = os.path.join(self.root, "modules/enterprise/rows/claims.csv")
+        import csv
+        with open(path, newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        rows[0] = dict(rows[0], **change)
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+
+    def test_a_bad_row_under_the_given_root_is_found(self):
+        self.claims(ruling="proven")
+        self.assertTrue(any("isn't one of" in p for p in b.problems(self.root)))
+        self.assertEqual(b.problems(), [])   # the repo's own rows are untouched
+
+    def test_evidence_must_be_a_file_inside_the_repo(self):
+        found = b.problems(self.root)
+        self.assertTrue(any("evidence file not found: modules/accounts/test_accounts.py" in p for p in found), found)
+        for ev in ("../outside.txt", "modules/../../outside.txt", "/etc/passwd", "C:/Windows/win.ini"):
+            self.claims(evidence=ev)
+            self.assertTrue(any("leaves the repo" in p for p in b.problems(self.root)), ev)
+
+    def test_no_evidence_draws_no_broken_link(self):
+        self.assertEqual(b._link(""), "none yet")
+
+
 if __name__ == "__main__":
     unittest.main()

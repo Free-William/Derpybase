@@ -22,7 +22,9 @@ def read(name, root=HERE):
 
 def problems(root=ROOT):
     out = []
-    claims, stages = read("claims.csv"), read("stages.csv")
+    # C86 ENT-04: read the rows under the root we were given, not always this file's folder
+    rows = os.path.join(root, "modules", "enterprise")
+    claims, stages = read("claims.csv", rows), read("stages.csv", rows)
     with open(os.path.join(root, "pages", "rows", "things.csv"), newline="", encoding="utf-8") as f:
         things = {t["id"] for t in csv.DictReader(f)}
     ids = [c["id"] for c in claims]
@@ -36,8 +38,13 @@ def problems(root=ROOT):
         if c["ruling"] != "stands" and not c["next"]:
             out.append("%s is %s but names no next step" % (c["id"], c["ruling"]))
         ev = c["evidence"]
-        if ev and not ev.startswith(("https://", "job ")) and not os.path.exists(os.path.join(root, ev)):
-            out.append("%s: evidence path not found: %s" % (c["id"], ev))
+        if ev and not ev.startswith(("https://", "job ")):
+            # a file inside the repo: not a folder, not absolute, no step out with ..
+            parts = re.split(r"[\\/]", ev)
+            if os.path.isabs(ev) or re.match(r"^[A-Za-z]:", ev) or ".." in parts:
+                out.append("%s: evidence path leaves the repo: %s" % (c["id"], ev))
+            elif not os.path.isfile(os.path.join(root, ev)):
+                out.append("%s: evidence file not found: %s" % (c["id"], ev))
     for s in stages:
         for p in s["parts"].split():
             if p not in things:
@@ -49,6 +56,8 @@ def problems(root=ROOT):
 
 
 def _link(ev):
+    if not ev:
+        return "none yet"   # C86 ENT-04: was [](../), a link to the folder above
     if ev.startswith("https://github.com/") and "/pull/" in ev:
         return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
     if ev.startswith("job "):

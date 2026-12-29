@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""C86 round two (Antigravity, 12-29): the rights findings RT-01 to RT-05, each as the break it found."""
+import os
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rights as r  # noqa: E402
+
+k = r.k
+NOW, TODAY = "2026-12-12T06:00Z", "2026-12-12"
+ATTR = lambda t, col: "claim." + col.lower()  # noqa: E731
+
+
+class ColumnsAndAggregates(unittest.TestCase):   # RT-01
+    def setUp(self):
+        self.c = r.demo()
+
+    def test_a_wildcard_group_rule_never_relaxes_a_named_global_rule(self):
+        s = r.Rights(self.c, NOW, TODAY)
+        self.assertEqual(s.column("user:dana", "claim", "claim.dx")["treatment"], "hide")
+        # aggregate_only is stricter than mask (no rows at all); what leaked was grouping by it, refused below
+        self.assertIn(s.column("user:dana", "claim", "claim.member")["treatment"], ("mask", "aggregate_only"))
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.member", "project:claims", NOW, on=TODAY,
+                          record=False)
+        self.assertFalse({"m%02d" % i for i in range(1, 20)} & (set(out.get("cells", {})) | set(out.get("suppressed", []))))
+
+    def test_suppressed_cells_never_name_a_value_the_asker_cannot_read(self):
+        s = r.Rights(self.c, NOW, TODAY)
+        self.assertEqual(s.column("user:dana", "claim", "claim.amount")["treatment"], "aggregate_only")
+        amounts = {d["claim.amount"] for d in s.data["claim"].values()}
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.amount", "project:claims", NOW, on=TODAY,
+                          record=False)
+        self.assertTrue(out["suppressed"])   # every exact amount is its own one-row cell
+        self.assertFalse(amounts & (set(out["cells"]) | set(out["suppressed"])))
+
+    def test_hidden_diagnoses_never_come_back_as_keys(self):
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, on=TODAY,
+                          record=False)
+        self.assertIn("refused", out)
+
+
+class ObjectPaths(unittest.TestCase):   # RT-02
+    def test_non_canonical_paths_fail_closed(self):
+        s = r.Rights(r.demo(), NOW, TODAY)
+        self.assertFalse(s.can("user:bob", "view", "project:claims/workbook:pmpm")["allowed"])
+        for obj in ("project:claims//workbook:pmpm", "project:claims/./workbook:pmpm", "project:claims/workbook:pmpm ",
+                    "project:claims/workbook:pmpm\\sheet:1", "project:claims/../project:claims/workbook:pmpm",
+                    " project:claims", "project:claims/"):
+            self.assertFalse(s.can("user:bob", "view", obj)["allowed"], obj)
+
+
+class PowerBiImport(unittest.TestCase):   # RT-03
+    def imp(self, body):
+        return r.import_powerbi_roles("role R\n\tmodelPermission: read\n" + body, "claim", ATTR)
+
+    def test_second_line_of_a_filter_is_not_dropped(self):
+        rows, rep = self.imp('\ttablePermission Claims = [Region] = "East"\n\t\t&& [VIP] <> "yes"\n')
+        self.assertEqual(rep["translated"], [])
+        self.assertEqual(len(rep["held"]), 1)
+        self.assertIn('[VIP] <> "yes"', rep["held"][0]["expr"])
+
+    def test_compound_in_is_held(self):
+        rows, rep = self.imp('\ttablePermission Claims = [Region] IN {"East", "West"} && [VIP] IN {"no"}\n')
+        self.assertEqual(rep["translated"], [])
+        self.assertEqual(len(rep["held"]), 1)
+
+    def test_plain_in_still_translates(self):
+        rows, rep = self.imp('\ttablePermission Claims = [Region] IN {"East", "West"}\n')
+        self.assertEqual(sorted(t["expr"] for t in rep["translated"])[0], '[Region] IN {"East", "West"}')
+        self.assertEqual(sorted(x["value"] for x in rows if x["attr"] == "rights.arg"), ["East", "West"])
+
+    def test_column_hide_with_other_properties_between(self):
+        rows, rep = self.imp('\ttablePermission Claims = [Region] = "East"\n\n\t\tcolumnPermission dx\n'
+                             '\t\t\tlineageTag: 1d2c\n\t\t\tmetadataPermission: none\n')
+        self.assertIn({"role": "R", "column": "dx", "op": "hide"}, rep["translated"])
+
+    def test_table_level_none_is_held(self):
+        rows, rep = self.imp('\ttablePermission SecretNotes\n\t\tmetadataPermission: none\n')
+        self.assertEqual([h["table"] for h in rep["held"]], ["SecretNotes"])
+
+
+class PowerBiExport(unittest.TestCase):   # RT-04
+    def test_names_cannot_inject_dax(self):
+        c = r.demo()
+        with self.assertRaises(k.Refusal):
+            r.write_powerbi(c, "claim", "Claims", tempfile.mkdtemp(), NOW, on=TODAY,
+                            columns={"claim.region": "region] || TRUE() || Claims[region"})
+        with self.assertRaises(k.Refusal):
+            r.write_powerbi(c, "claim", "Claims[x] || TRUE() || Claims", tempfile.mkdtemp(), NOW, on=TODAY)
+
+    def test_settings_the_filter_cannot_express_refuse_the_export(self):
+        for name, value in (("default_effect", "allow"), ("deny_wins", "no")):
+            c = r.demo()
+            r.propose_and_approve(c, "s-" + name, [{"entity": "setting:" + name, "attr": "rights.setting", "value": value}],
+                                  "2026-12-12T07:00Z", "user:pat", "user:sam", "2026-12-12T07:05Z")
+            with self.assertRaises(k.Refusal, msg=name):
+                r.write_powerbi(c, "claim", "Claims", tempfile.mkdtemp(), "2026-12-12T07:10Z", on=TODAY)
+
+
+class Leftovers(unittest.TestCase):   # RT-05
+    def setUp(self):
+        self.c = r.demo()
+
+    def test_view_as_needs_audit_rights_and_leaves_a_receipt(self):
+        with self.assertRaises(k.Refusal):
+            r.view_as(self.c, "user:frank", "user:frank", "user:pat", "claim", NOW, TODAY)
+        before = self.c.execute("SELECT COUNT(*) FROM receipts").fetchone()[0]
+        r.view_as(self.c, "user:pat", "user:frank", "user:pat", "claim", NOW, TODAY)
+        self.assertGreater(self.c.execute("SELECT COUNT(*) FROM receipts").fetchone()[0], before)
+
+    def test_short_values_mask_completely(self):
+        for v in ("m06", "TX", "abcd"):
+            self.assertNotIn(v[-2:], r._mask(v))
+        self.assertEqual(r._mask("member-0006"), "•••06")
+
+    def test_proposed_data_is_not_read(self):
+        r.propose(self.c, "prop", [{"entity": "claim:c98prop", "attr": "claim.region", "value": "West"},
+                                   {"entity": "claim:c01", "attr": "claim.amount", "value": "0.01"}],
+                  "2026-12-12T07:00Z", "user:erin")
+        out = r.read(self.c, "user:pat", "claim", "project:claims", "2026-12-12T07:00Z", on=TODAY, record=False)
+        ents = {x["entity"]: x for x in out["rows"]}
+        self.assertNotIn("claim:c98prop", ents)
+        self.assertNotEqual(ents.get("claim:c01", {}).get("claim.amount"), "0.01")
+
+    def test_none_group_does_not_crash(self):
+        r.load_data(self.c, "blank", [{"entity": "claim:c99", "attr": a, "value": v} for a, v in
+                                      (("claim.amount", "5"), ("claim.vip", "no"), ("claim.care_manager", "user:carol"))],
+                    "2026-12-12T07:00Z")
+        out = r.aggregate(self.c, "user:pat", "claim", "claim.amount", "claim.region", "project:claims",
+                          "2026-12-12T07:00Z", on=TODAY, record=False)
+        self.assertNotIn("refused", out)
+
+
+class Accounts(unittest.TestCase):   # ACC-06 at the rights level: an inactive account's principal holds nothing
+    def acct(self, c, ent, principal, status, at):
+        if not c.execute("SELECT 1 FROM store WHERE entity='term:acct.status'").fetchone():
+            r._stage_admit(c, "acct-terms", [{"entity": "term:" + a, "attr": x, "value": v} for a in ("acct.principal", "acct.status")
+                                             for x, v in (("meaning", "test account " + a), ("type", "text"), ("owner", "test"))],
+                           "2026-12-29T23:00Z", "test", r.SCHEMA_POLICY)
+        r._stage_admit(c, ent, [{"entity": ent, "attr": a, "value": v} for a, v in
+                                (("acct.principal", principal), ("acct.status", status))], at, "user:sam", r.STRICT)
+        k.approve(c, ent, "user:carol", ent + "@" + at, at)
+
+    def test_suspended_principal_holds_no_capability(self):
+        c = r.demo()
+        self.acct(c, "acct:alice", "user:alice", "suspended", "2026-12-30T00:00Z")
+        s = r.Rights(c, "2026-12-30T00:01Z", "2026-12-30")
+        self.assertFalse(s.can("user:alice", "view", "project:claims")["allowed"])
+        self.assertTrue(s.can("user:bob", "view", "project:claims")["allowed"])
+
+    def test_an_old_closed_account_beside_an_active_one_blocks_nothing(self):
+        c = r.demo()
+        self.acct(c, "acct:alice-old", "user:alice", "closed", "2026-12-30T00:00Z")
+        self.acct(c, "acct:alice", "user:alice", "active", "2026-12-30T00:01Z")
+        s = r.Rights(c, "2026-12-30T00:02Z", "2026-12-30")
+        self.assertTrue(s.can("user:alice", "view", "project:claims")["allowed"])
+        self.acct(c, "acct:bob-old", "user:bob", "closed", "2026-12-30T00:03Z")
+        self.assertFalse(r.Rights(c, "2026-12-30T00:04Z", "2026-12-30").can("user:bob", "view", "project:claims")["allowed"])
+
+
+class Order(unittest.TestCase):
+    def test_the_later_of_two_proposals_is_the_pending_one(self):
+        # the kernel now supersedes a same-minute approval itself, so the recorded order shows on proposals
+        c = r.demo()
+        r._stage_admit(c, "p1", [{"entity": "setting:tie2", "attr": "rights.setting", "value": "first",
+                                  "valid_from": "2026-01-01"}], "2026-12-30T00:00Z", "user:pat", r.STRICT)
+        r._stage_admit(c, "p2", [{"entity": "setting:tie2", "attr": "rights.setting", "value": "second"}],
+                       "2026-12-30T00:01Z", "user:pat", r.STRICT)
+        self.assertEqual(r.Rights(c, "2026-12-30T00:02Z", "2026-12-30").ents["setting:tie2"]["setting"], "second")
+
+
+if __name__ == "__main__":
+    unittest.main()

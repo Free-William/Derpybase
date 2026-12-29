@@ -55,6 +55,13 @@ def _incomplete(rule):
 OWN_PREFIXES = tuple(PREFIX) + ("edge:", "ent:", "rule:", "col:", "grant:", "setting:")
 
 
+def _canonical_path(obj):
+    """project:x/workbook:y: no empty, '.' or '..' segment, no backslash, no surrounding spaces, each segment kind:name."""
+    if not isinstance(obj, str) or "\\" in obj or obj != obj.strip():
+        return False
+    return all(seg and seg == seg.strip() and seg not in (".", "..") for seg in obj.split("/"))
+
+
 def read_csv(name):
     with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -159,8 +166,16 @@ class Rights:
             (approved if appr == "approved" else proposed).setdefault(e, {})[key] = v
         approved_ents = {e: dict(d, _approved=True) for e, d in approved.items()}
         pending_ents = {e: dict(approved.get(e, {}), **d, _approved=False) for e, d in proposed.items()}
-        self.inactive = {d.get("acct.principal") for e, d in approved_ents.items()
-                         if e.startswith("acct:") and d.get("acct.status") != "active"}
+        # A principal is inactive when it has accounts and none of them is active: a closed old account beside an
+        # active one blocks nothing (C86 F6 note), and one active account beside it doesn't reopen a suspended one only
+        # because the suspended one is listed second.
+        with_acct, active = set(), set()
+        for e, d in approved_ents.items():
+            if e.startswith("acct:") and d.get("acct.principal"):
+                with_acct.add(d["acct.principal"])
+                if d.get("acct.status") == "active":
+                    active.add(d["acct.principal"])
+        self.inactive = with_acct - active
         self.ents = dict(pending_ents)
         self.ents.update(approved_ents)
         self.settings = {e[8:]: d.get("setting") for e, d in approved_ents.items() if e.startswith("setting:")}
@@ -185,7 +200,7 @@ class Rights:
         self.grants = {e: d for e, d in self.ents.items() if e.startswith("grant:")}
         self.ent_rows = {e: d for e, d in self.ents.items() if e.startswith("ent:")}
         self.data = {}
-        for e, d in self.ents.items():
+        for e, d in approved_ents.items():   # a proposed claim, or a proposed value on one, is not data yet (C86 RT-05)
             if ":" in e and e.split(":")[0] not in ("edge", "rule", "col", "grant", "ent", "setting", "term", "user", "grp",
                                                      "agent", "service"):
                 self.data.setdefault(e.split(":")[0], {})[e] = d
@@ -302,14 +317,30 @@ class Rights:
         allow_levels = self.levels(p, "allow")
         res = {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
         base_level = len(allow_levels)
-        for i, lv in enumerate(allow_levels):
-            hits = [(rid, c) for rid, c in self._col_items
-                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
-                    and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
-            if hits:
-                rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
-                res, base_level = {"treatment": c["treatment"], "by": rid}, i
-                break
+        found = {}   # the most specific level with a rule naming this column, and the same for wildcard rules
+        for which in (attr, "*"):
+            for i, lv in enumerate(allow_levels):
+                hits = [(rid, c) for rid, c in self._col_items
+                        if c.get("applies_to") == kind and c.get("attr") == which and c.get("principal") in lv
+                        and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
+                if hits:
+                    rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
+                    found[which] = (i, {"treatment": c["treatment"], "by": rid})
+                    break
+        if found:
+            # A rule naming the column wins at its level or above. A wildcard at a more specific level may tighten it
+            # but never relax it: a group's "*: aggregate_only" can't turn everyone's "claim.dx: hide" into a group-by
+            # key (C86 RT-01, antigravity 12-29).
+            named, wild = found.get(attr), found.get("*")
+            if named and (not wild or named[0] <= wild[0]):
+                base_level, res = named
+            elif wild and named:
+                base_level = wild[0]
+                res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t["treatment"]]))
+            if named:
+                res = dict(res, named=named[1]["treatment"])   # what the rules naming this column say on their own
+            else:
+                base_level, res = wild
         if self.settings.get("proposed_deny_counts", "yes") == "yes":
             deny_levels = self.levels(p, "deny")
             for i in range(min(base_level + 1, len(deny_levels))):
@@ -325,7 +356,12 @@ class Rights:
     # ------------------------------------------------------------- capabilities
     def can(self, p, capability, obj):
         """Most specific object level with a rule for this principal decides (content over project); at that level the
-        principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny."""
+        principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny. An inactive
+        account's principal holds nothing, and an object path that isn't canonical matches nothing (C86 RT-02)."""
+        if p in self.inactive:
+            return {"allowed": False, "by": ["inactive account"], "level": None}
+        if not _canonical_path(obj):
+            return {"allowed": False, "by": ["object path %r isn't canonical" % (obj,)], "level": None}
         parts = obj.split("/")
         allow_levels = self.levels(p, "allow")
         deny_levels = self.levels(p, "deny")
@@ -364,7 +400,11 @@ class Rights:
 
 # ----------------------------------------------------------------- reads
 def _mask(v):
-    return None if v is None else "•••" + str(v)[-2:]
+    """The last two characters, and only when they are a small part of the value (C86 RT-05: m06 gave away 06)."""
+    if v is None:
+        return None
+    v = str(v)
+    return "•••" + v[-2:] if len(v) >= 8 else "•••"
 
 
 def _read_cap(snap, p):
@@ -458,6 +498,10 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
         t = snap.column(p, kind, a)["treatment"]
         if t in ("hide", "mask"):
             return {"refused": "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", p)}
+    tb = snap.column(p, kind, by)
+    if tb.get("named") in ("hide", "mask"):   # a group key is the value itself, so a masked column can't be one (C86 RT-01)
+        return {"refused": "%s is %s for %s by its own rule, so it can't be a group" % (by, tb["named"], p)}
+    by_shown = tb["treatment"] == "show"
     vis = snap.visible(p, kind)
     cells = {}
     for ent, row in snap.data.get(kind, {}).items():
@@ -484,6 +528,13 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
         out["total"] = None   # the total minus the cells shown would give back fewer than min_cell rows (C93 K10)
     for g, v in sorted(cells.items(), key=lambda item: group_key(item[0])):
         out["cells"][g] = None if g in small else _agg_cell(v["rows"], v["sum"], v["unread"])
+    if not by_shown and small:
+        # p may not read `by` row by row, so a suppressed cell's key would be the very value it hides (one member, one
+        # exact amount): suppressed cells keep their place but not their name (C86 RT-01, antigravity 12-29)
+        names = {g: "(suppressed %d)" % (i + 1) for i, g in enumerate(out["suppressed"])}
+        out["cells"] = {names.get(g, g): v for g, v in out["cells"].items()}
+        out["suppressed"] = [names[g] for g in out["suppressed"]]
+        small = out["suppressed"]
     if record:
         run = "rights-agg:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([measure, by, obj, at, on]).encode()).hexdigest()[:10])
         unread = sum(v["unread"] for v in cells.values())
@@ -497,12 +548,20 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     return out
 
 
-def view_as(conn, p, q, kind, at, on=None):
-    """What q sees that p doesn't, and the other way round, with the real identity of each (no stand-in)."""
+def view_as(conn, asker, p, q, kind, at, on=None):
+    """What q sees that p doesn't, and the other way round, with the real identity of each (no stand-in). Only
+    someone who may audit or set rights can ask, and each ask leaves a receipt (C86 RT-05)."""
+    on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
+    if not any(snap.can(asker, cap, "rights")["allowed"] for cap in ("audit_rights", "set_rights")):
+        raise k.Refusal(["%s holds neither audit_rights nor set_rights on rights" % asker])
     a = {e for e, d in snap.visible(p, kind).items() if d["visible"]}
     b = {e for e, d in snap.visible(q, kind).items() if d["visible"]}
-    return {"only_" + p: sorted(a - b), "only_" + q: sorted(b - a), "both": len(a & b)}
+    run = "rights-view-as:%s:%s" % (asker, hashlib.sha256(json.dumps([p, q, kind, at, on]).encode()).hexdigest()[:10])
+    k._receipts(conn, run, [("view as", "rule rows", "", "%s compared %s with %s" % (asker, p, q), "pass",
+                             "%d only %s, %d only %s" % (len(a - b), p, len(b - a), q))])
+    conn.commit()
+    return {"only_" + p: sorted(a - b), "only_" + q: sorted(b - a), "both": len(a & b), "receipt": run}
 
 
 # ----------------------------------------------------------------- out to the BI tools
@@ -561,17 +620,27 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     (stricter), and the receipt says so."""
     on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
+    # The filter below is "some allow and no deny, else nothing": settings that mean anything else can't go over, so
+    # the export is refused rather than made to disagree with Rights (C86 RT-04).
+    odd = [n for n, safe in (("default_effect", ("deny", None)), ("deny_wins", ("yes", None))) if snap.setting(n) not in safe]
+    if odd:
+        raise k.Refusal(["the Power BI filter can't express %s; export refused" % ", ".join(
+            "setting:%s=%s" % (n, snap.setting(n)) for n in odd)])
     users = _export_users(snap, kind)
     table, closed = native_entitlements(snap, kind, users)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
     keys = sorted({t["key"] for t in table if t["key"] != "*"})
     columns = columns or {a: a.split(".", 1)[1] for a in keys}
+    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
+    bad = [n for n in [table_name] + [columns.get(a, a.split(".", 1)[-1]) for a in set(keys) | set(attrs)]
+           if not PBI_NAME_RE.fullmatch(str(n))]
+    if bad:   # names go into DAX and TMDL as they are: anything but a plain name could rewrite the filter (C86 RT-04)
+        raise k.Refusal(["%r isn't a plain table or column name (letters, digits, underscore)" % b for b in sorted(map(str, bad))])
     test = " || ".join(['Entitlements[Key] = "*"'] + ['(Entitlements[Key] = %s && Entitlements[Value] = %s[%s])'
                                                       % (_dax_str(a), table_name, columns.get(a, a.split(".", 1)[-1])) for a in keys])
     dax = ("VAR u = USERPRINCIPALNAME()\n\t\t\tVAR mine = FILTER(Entitlements, Entitlements[Login] = u)\n\t\t\tRETURN\n"
            "\t\t\t\tNOT ISEMPTY(FILTER(mine, Entitlements[Effect] = \"allow\" && (%s)))\n"
            "\t\t\t\t&& ISEMPTY(FILTER(mine, Entitlements[Effect] = \"deny\" && (%s)))") % (test, test)
-    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
     profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}}
     for p in users:
         login = (snap.ents.get(p) or {}).get("login")
@@ -671,18 +740,55 @@ def _write_table(out_dir, table):
 
 
 # ----------------------------------------------------------------- in from Power BI
+PBI_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 ROLE_RE = re.compile(r"^role\s+'?([^'\n]+?)'?\s*$", re.M)
-TP_RE = re.compile(r"^\ttablePermission\s+'?([^'=\n]+?)'?\s*=\s*(.+)$", re.M)
-CP_RE = re.compile(r"^\t\tcolumnPermission\s+'?([^'\n]+?)'?\s*\n\t\t\tmetadataPermission:\s*none", re.M)
+TP_HEAD_RE = re.compile(r"tablePermission\s+'?([^'=]+?)'?\s*(?:=\s*(.*?))?\s*$")
+PROP_RE = re.compile(r"[A-Za-z]\w*\s*:\s*\S.*")
 EQ_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*=\s*\"([^\"]*)\"$")
-IN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*IN\s*\{(.+)\}$")
+IN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*IN\s*\{([^{}]+)\}$")
 UPN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*=\s*(?:USERPRINCIPALNAME|USERNAME)\(\)$")
+
+
+def _tmdl_tables(body):
+    """The tablePermission blocks of one role, read by indentation: (table, filter expression or None, table-level
+    metadataPermission none?, [columns with metadataPermission none]). A filter that goes on over more lines is joined,
+    never cut at the first line, and a property can sit between columnPermission and its metadataPermission (C86 RT-03)."""
+    out, cur, col = [], None, None
+    for line in body.split("\n"):
+        if not line.strip():
+            continue
+        depth = len(line) - len(line.lstrip("\t"))
+        text = line.strip()
+        if depth <= 1:
+            cur = col = None
+            m = TP_HEAD_RE.match(text) if depth == 1 else None
+            if m:
+                cur = {"table": m.group(1), "expr": [m.group(2)] if m.group(2) else [], "none": False, "cols": []}
+                out.append(cur)
+            continue
+        if cur is None:
+            continue
+        if depth == 2 and text.startswith("columnPermission"):
+            col = text[len("columnPermission"):].strip().strip("'")
+            continue
+        if col is not None and depth >= 3:
+            if PROP_RE.fullmatch(text) and text.replace(" ", "").lower() == "metadatapermission:none":
+                cur["cols"].append(col)
+            continue
+        col = None
+        if depth == 2 and PROP_RE.fullmatch(text):
+            if text.replace(" ", "").lower() == "metadatapermission:none":
+                cur["none"] = True
+            continue
+        cur["expr"].append(text)   # a continuation of the filter
+    return [(t["table"], " ".join(t["expr"]) or None, t["none"], t["cols"]) for t in out]
 
 
 def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
     """Power BI roles (TMDL) to proposed rights rows: each role a group, static filters eq rules, IN lists one rule per
-    value, [col] = USERPRINCIPALNAME() a self rule, columnPermission none a hide. Anything else is kept verbatim as a
-    held rule, which denies until a person translates it (fail closed), and the import says which."""
+    value, [col] = USERPRINCIPALNAME() a self rule, columnPermission none a hide. Anything else (a filter over several
+    clauses, a whole table set to none) is kept verbatim as a held rule, which denies until a person translates it
+    (fail closed), and the import says which."""
     rows, report = [], {"translated": [], "held": []}
     add = lambda e, a, v: rows.append({"entity": e, "attr": a, "value": v})  # noqa: E731
     blocks = ROLE_RE.split(tmdl_text)
@@ -692,31 +798,34 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
         add(g, "rights.kind", "group")
         add(g, "rights.label", "Power BI role " + role)
         n = 0
-        for table, expr in TP_RE.findall(body):
-            expr = expr.strip()
-            m_eq, m_in, m_upn = EQ_RE.match(expr), IN_RE.match(expr), UPN_RE.match(expr)
+        for table, expr, none, cols in _tmdl_tables(body):
             specs = []
-            if m_eq:
-                specs = [("eq", attr_for(table, m_eq.group(1)), m_eq.group(2))]
-            elif m_in:
-                specs = [("eq", attr_for(table, m_in.group(1)), v.strip().strip('"')) for v in m_in.group(2).split(",")]
-            elif m_upn:
-                specs = [("self", attr_for(table, m_upn.group(1)), "")]
-            else:
-                specs = [("held", "*", expr)]
+            if none:
+                specs = [("held", "*", "metadataPermission: none" + (" with filter " + expr if expr else ""))]
+            elif expr:
+                m_eq, m_in, m_upn = EQ_RE.match(expr), IN_RE.match(expr), UPN_RE.match(expr)
+                if m_eq:
+                    specs = [("eq", attr_for(table, m_eq.group(1)), m_eq.group(2))]
+                elif m_in:
+                    specs = [("eq", attr_for(table, m_in.group(1)), v.strip().strip('"')) for v in m_in.group(2).split(",")]
+                elif m_upn:
+                    specs = [("self", attr_for(table, m_upn.group(1)), "")]
+                else:
+                    specs = [("held", "*", expr)]
             for op, attr, arg in specs:
                 n += 1
                 rid = "rule:%s-%d" % (g[4:], n)
                 for a, v in [("principal", g), ("applies_to", kind), ("effect", "allow"), ("attr", attr), ("op", op),
                              ("arg", arg), ("why", "imported from Power BI role %s, table %s" % (role, table))]:
                     add(rid, "rights." + a, v)
-                report["held" if op == "held" else "translated"].append({"role": role, "table": table, "op": op, "expr": expr})
-        for col in CP_RE.findall(body):
-            n += 1
-            cid = "col:%s-%d" % (g[4:], n)
-            for a, v in [("principal", g), ("applies_to", kind), ("attr", attr_for(None, col)), ("treatment", "hide")]:
-                add(cid, "rights." + a, v)
-            report["translated"].append({"role": role, "column": col, "op": "hide"})
+                report["held" if op == "held" else "translated"].append(
+                    {"role": role, "table": table, "op": op, "expr": arg if op == "held" else expr})
+            for col in cols:
+                n += 1
+                cid = "col:%s-%d" % (g[4:], n)
+                for a, v in [("principal", g), ("applies_to", kind), ("attr", attr_for(None, col)), ("treatment", "hide")]:
+                    add(cid, "rights." + a, v)
+                report["translated"].append({"role": role, "column": col, "op": "hide"})
     return rows, report
 
 

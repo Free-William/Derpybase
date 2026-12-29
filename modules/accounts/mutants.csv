@@ -34,3 +34,8 @@ accounts.py,"        ctx[""at""], ctx[""on""] = before\n        raise",        r
 accounts.py,"(a, v) in keys and e not in vetted}\n    ents |= {e for e, a, v in held","(a, v) in keys}\n    ents |= {e for e, a, v in held",a proposed link value steers a request
 accounts.py,if not owned:,if False:,forget rewrites unrelated sign-in receipts
 accounts.py,"if not _rights_on(ctx[""conn""], ctx[""at""], ctx.get(""on"")).can(by, ""set_accounts"", ""accounts"")[""allowed""]:",if False:,anyone decides a closing
+accounts.py,"raise k.Refusal([""%r isn't a request id (req:<name>)"" % (req_id,)])",pass,C86 ACC-07 request rows onto any entity
+accounts.py,"conn.execute(""UPDATE decisions SET reason=? WHERE decision_id=?"", (new, did))",pass,C86 ACC-02 decision reasons keep erased values
+accounts.py,"if subj not in owned_ents and subj.split(""."", 1)[0] not in owned_ents:\n                continue",if False:\n                continue,C86 ACC-02 scrub other people's decisions
+accounts.py,<= _moment(at)],"<= _moment(at) + __import__(""datetime"").timedelta(minutes=1)]",C86 ACC-08 audit takes later seconds
+accounts.py,snap.inactive = set()   # the picture,pass   # the picture,what-if blind for suspended people

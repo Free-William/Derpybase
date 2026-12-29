@@ -50,4 +50,5 @@ class RightsScope(unittest.TestCase):
         self.assertIsNone(self.aggregate(["East"])["total"])
 
     def test_missing_group(self):
-        self.assertEqual(self.aggregate(["East", None])["cells"], {"East": None, None: None})
+        # both cells are under min_cell; dana may only aggregate claim.region, so their keys are withheld (C86 RT-01)
+        self.assertEqual(self.aggregate(["East", None])["cells"], {"(suppressed 1)": None, "(suppressed 2)": None})

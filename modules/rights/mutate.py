@@ -23,7 +23,7 @@ M = [
  ('if _incomplete(rule):   # no usable op', 'if False:   # no usable op'),
  ('                op = "held"\n', '                continue\n'),
  ('return FAIL_CLOSED_SETTINGS.get(name) if v is None else v', 'return v'),
- ('if small and sum(cells[g]["rows"] for g in small) < n:', 'if False:'),
+ ('if small and (len(small) == len(cells) or sum(cells[g]["rows"] for g in small) < n):', 'if False:'),
  ('g["unread"] += 1   # counted', 'g["sum"] += 0.0   # counted'),
  ('ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")', 'ok = bool(allows)'),
  ('return val is not None and val in self.entitled(p, arg)', 'return val is not None'),
@@ -61,6 +61,24 @@ M = [
  ('rows = k.believed(conn, known_at, valid_on=on)', 'rows = k.believed(conn, known_at)'),
     ('return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))', 'return rows'),
  ('if not entity.startswith(OWN_PREFIXES):', 'if False:'),
+ # C86 round two (antigravity 12-29, on master): each fix put back the way it was
+ ('if not _canonical_path(obj):', 'if False:'),
+ ('if p in self.inactive:\n            return {"allowed": False, "by": ["inactive account"], "level": None}',
+  'if False:\n            return {"allowed": False, "by": ["inactive account"], "level": None}'),
+ ('self.inactive = with_acct - active', 'self.inactive = {e for e in with_acct}'),
+ ('res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t["treatment"]]))', 'res = dict(wild[1])'),
+ ('if tb.get("named") in ("hide", "mask"):', 'if False:'),
+ ('if not by_shown and small:', 'if False:'),
+ ('return "•••" + v[-2:] if len(v) >= 8 else "•••"', 'return "•••" + v[-2:]'),
+ ('if not any(snap.can(asker, cap, "rights")["allowed"] for cap in ("audit_rights", "set_rights")):', 'if False:'),
+ ('for e, d in approved_ents.items():   # a proposed claim', 'for e, d in self.ents.items():   # a proposed claim'),
+ ('if odd:\n        raise k.Refusal(["the Power BI filter', 'if False:\n        raise k.Refusal(["the Power BI filter'),
+ ('if bad:   # names go into DAX', 'if False:   # names go into DAX'),
+ ('cur["expr"].append(text)   # a continuation of the filter', 'pass'),
+ ('cur["none"] = True', 'pass'),
+ ('IN\\s*\\{([^{}]+)\\}$', 'IN\\s*\\{(.+)\\}$'),
+ ('if PROP_RE.fullmatch(text) and text.replace(" ", "").lower() == "metadatapermission:none":\n                cur["cols"].append(col)',
+  'if text.startswith("metadataPermission") and col == text:\n                cur["cols"].append(col)'),
 ]
 caught = 0
 for old, new in M:
@@ -69,7 +87,7 @@ for old, new in M:
     shutil.copy("rights.py", "rights.py.bak")
     open("rights.py", "w", encoding="utf-8").write(src.replace(old, new))
     try:
-        res = subprocess.run([sys.executable, "-m", "unittest", "test_rights"], capture_output=True, text=True)
+        res = subprocess.run([sys.executable, "-m", "unittest", "-f", "test_rights", "test_rights_c86"], capture_output=True, text=True)
     finally:
         shutil.move("rights.py.bak", "rights.py")
     ok = res.returncode != 0

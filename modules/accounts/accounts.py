@@ -43,6 +43,12 @@ def read_csv(name):
 METHODS.update(next(t for t in read_csv("terms.csv") if t["attr"] == "acct.method")["allowed"].split("|"))
 
 
+def _moment(t):
+    """A recorded time to compare: minutes and seconds alike (06:00Z is 06:00:00Z)."""
+    from datetime import datetime
+    return datetime.fromisoformat(t[:-1] + (":00" if len(t) == 17 else ""))
+
+
 def _iso_date(at):
     return at[:10]
 
@@ -313,6 +319,7 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
     _require(snap, asker, ("audit_rights", "set_rights"), "rights")
     if p not in snap.principals() or not snap.ents[p]["_approved"]:
         raise k.Refusal(["%s isn't an approved principal" % p])
+    snap.inactive = set()   # the picture is what the rules give p; whether p's account is active is `active` below
     accounts = Accounts(conn, known_at=at, on=on or _iso_date(at)).accounts()
     active = all(a.get("acct.status") == "active" for a in accounts.values() if a.get("acct.principal") == p)
     join, leave = list(join), list(leave)
@@ -340,6 +347,7 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
 
     before = picture(snap)
     after_snap = rt.Rights(conn, known_at=at, on=on or _iso_date(at))
+    after_snap.inactive = set()
     after_snap.edges = [e for e in after_snap.edges
                         if not (e.get("kind") == "member_of" and e.get("from") == p and e.get("to") in leave
                                 and e.get("_approved"))]   # leaving ends approved memberships only (WHATIF-04)
@@ -394,12 +402,15 @@ def rights_audit(conn, asker, at, entity=None):
             last[key] = v
     signins = [{"run": r, "result": res, "detail": det} for r, res, det in
                conn.execute("SELECT run_id, result, detail FROM receipts WHERE run_id GLOB 'signin:*' ORDER BY run_id")
-               if r.split(":", 1)[1] <= at + "~"]
+               if _moment(r.split(":", 1)[1].rsplit(":", 1)[0]) <= _moment(at)]   # 06:00:59Z is after 06:00Z (C86 ACC-08)
     return {"changes": changes, "sign_ins": signins}
 
 
 # ----------------------------------------------------------------- people's requests about their own data
 def ask(conn, req_id, subject_acct, kind, asked_by, at, target=None, value=None, why=None):
+    if not isinstance(req_id, str) or not re.fullmatch(r"req:[A-Za-z0-9][\w.-]*", req_id):
+        # a request's rows go on its own entity, never onto an account or a claim (C86 ACC-07)
+        raise k.Refusal(["%r isn't a request id (req:<name>)" % (req_id,)])
     kinds = {r["kind"] for r in read_csv("request-kinds.csv")}
     if kind not in kinds:
         raise k.Refusal(["%s isn't a request kind in request-kinds.csv" % kind])
@@ -760,6 +771,18 @@ def erase(ctx):
             if new != cols:
                 conn.execute("UPDATE receipts SET read=?, wrote=?, detail=? WHERE run_id=? AND attempt=? AND step=?",
                              (*new, rid, att, step))
+        # A decision about one of the erased rows quotes the values it approved (attr='value'): those go too. The
+        # decision, who made it and when stay (C86 ACC-02, antigravity 12-29). Ownership is the decision's subject,
+        # an erased entity or one of its attributes, never a value found in some other decision's text.
+        owned_ents = {e for e, a in targets}
+        for did, subj, reason in conn.execute("SELECT decision_id, subject, reason FROM decisions").fetchall():
+            if subj not in owned_ents and subj.split(".", 1)[0] not in owned_ents:
+                continue
+            new = reason
+            for pattern in scrub:
+                new = pattern.sub(ERASED, new)
+            if new != reason:
+                conn.execute("UPDATE decisions SET reason=? WHERE decision_id=?", (new, did))
     left = [t for t in ("store", "intake", "holds", "outcomes")
             for (e, a) in targets if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
                                                          % t, (e, a, ERASED)).fetchone()]

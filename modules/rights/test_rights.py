@@ -413,15 +413,20 @@ class Rights(unittest.TestCase):
         self.assertTrue(all(x["claim.member"].startswith("•••") and "claim.dx" not in x for x in rowsa))
 
     def test_small_cells_and_complementary_suppression(self):
-        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY)
+        # claim.dx is hidden for everyone but care (C86 RT-01: a group's "*" rule no longer relaxes it), so the small
+        # cells here come from grouping by claim.amount, which auditors may only aggregate: their names are withheld too
+        self.assertIn("refused", r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY))
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.amount", "project:claims", NOW, TODAY)
         self.assertEqual(out["min_cell"], 3)
         counts = {}
         snap = r.Rights(self.c, on=TODAY)
         for e in visible(self.c, "user:dana"):
-            g = snap.data["claim"][e]["claim.dx"]
+            g = snap.data["claim"][e].get("claim.amount")
             counts[g] = counts.get(g, 0) + 1
         small = {g for g, n in counts.items() if n < 3}
-        self.assertTrue(small <= set(out["suppressed"]))
+        self.assertTrue(small)
+        self.assertGreaterEqual(len(out["suppressed"]), len(small))
+        self.assertFalse(small & set(out["cells"]))
         self.assertNotEqual(len(out["suppressed"]), 1)
         for g in out["suppressed"]:
             self.assertIsNone(out["cells"][g])
@@ -548,7 +553,7 @@ class Rights(unittest.TestCase):
 
     # ---------------------------------------------------------------- testing tools
     def test_view_as_uses_each_real_identity(self):
-        d = r.view_as(self.c, "user:alice", "user:frank", "claim", NOW, TODAY)
+        d = r.view_as(self.c, "user:pat", "user:alice", "user:frank", "claim", NOW, TODAY)
         self.assertEqual(set(d["only_user:frank"]), visible(self.c, "user:frank") - visible(self.c, "user:alice"))
         self.assertEqual(set(d["only_user:alice"]), visible(self.c, "user:alice") - visible(self.c, "user:frank"))
         self.assertTrue(d["only_user:alice"] and d["only_user:frank"])

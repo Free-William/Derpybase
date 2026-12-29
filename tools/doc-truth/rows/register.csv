@@ -53,3 +53,8 @@ F051,EVIDENCE.md,24,"80 tests, 381 checks, 160 breaks; semantic 63 tests 645 che
 F052,README.md,78,compiler 89 of 343 (now 95 of 368),DT13,antigravity (C94-07),fixed,README and Derpish page carry a dated measurement; EVIDENCE dated 29 December
 F053,site/evidence.json,0,evidence pinned to an older commit; Pages shows a stale banner,DT13,antigravity (C94-02),routed,Regenerating it is the site evidence run (about 95 minutes); for the site thread
 F054,site/index.html,0,hero leads with Studio rather than the curation-first lead,DT16,antigravity (C94-05),routed,Site layout is the front-page work; README already leads with curation
+F055,README.md,23,"exports to native Tableau and Power BI files, so nobody is locked in",DT13,antigravity (C94-06),fixed,Scoped: rows are plain CSV and dashboards export to native files
+F056,README.md,18,"Studio: every chart",DT13,antigravity (C94-06),fixed,a full chart catalogue
+F057,pages/start.md,37,kernel in about 860 lines; six root entries missing,DT13,antigravity (C94-09),fixed,About 1500 lines plus rows; GET-DERPY; EVIDENCE; bundles; installer and site added
+F058,llms.txt,7,"the audit of where that coverage stops and is wrong today; flagship section as live; people and AIs",DT13,antigravity (C94-09),fixed,Coverage stated as refuse-not-guess; flagship records marked retired; pages and installer indexed; P12 now case-insensitive (also AGENTS and IN-BRIEF)
+F059,modules/claims/rows/claims.csv,0,claims gate rows don't cover the front-door docs,DT13,antigravity (C94-08),routed,doc-truth now checks front-door anchors and quoted counts; front-door claim rows in modules/claims are for its owner

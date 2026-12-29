@@ -30,7 +30,7 @@ CASES = {
     "P08": ("the mantra (data first, code last) paying off", "the mantra (data first, code last, never code alone)"),
     "P10": ("Core, Mind Palace, Derpish", "Core, Brain Carnival, Derpish"),
     "P11": ("the team lives in five communities", "the team lives in seven homes"),
-    "P12": ("For People and AIs that make mistakes", "For People and AI that make mistakes"),
+    "P12": ("a system for people and AIs.", "For People and AI that make mistakes"),
     "P13": ("Not yet run: the healthcare flagship end to end", "The flagship comparison was retired"),
     "P14": ("corrected as found (the C88 audit found three more)", "corrected as they are found."),
     "P17": ("68 lower today. Fixes are in progress.", "89 lower and all 89 agree."),

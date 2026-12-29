@@ -21,6 +21,12 @@
 
 ```
 DERPYBASE-IN-BRIEF.md      the pattern on one page
+GET-DERPY.md               turn DERPYBase's habits on in any agent session
+EVIDENCE.md, evidence/     what was measured and checked, and copies of the team's records behind it
+DERPYBASE-ESSENTIALS.md,
+DERPYBASE-ALL-IN-ONE.md    the repository in one file, for pasting into a chat (generated)
+installer/                 Derpy Home: the install, `derpy` and the agent kit
+site/                      the project's web page
 pages/                     the short pages behind the top menu, drawn from rows: core, Brain Carnival, Derpish, Studio, Enterprise, proof, how we work
 AGENTS.md, llms.txt        how an AI assistant should use this repository
 STATUS.md                  what exists, what has run and who checked it
@@ -34,7 +40,7 @@ scenario/                  the flagship scenario catalogue and the Stage A decis
 data/stage-a/              the flagship's input files and planted-case list
 team/cast/                      the flagship's members: original puppet-world characters
 team/decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 860 lines of Python and SQLite, with witness tests
+kernel/                    the reference kernel: core rules in about 1,500 lines of Python and SQLite, plus its rules as rows, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
 modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Groovy
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV

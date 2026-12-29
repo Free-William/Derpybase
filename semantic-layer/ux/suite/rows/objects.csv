@@ -4794,7 +4794,7 @@ kind:zone,glyph,◧,
 kind:zone,about,"A part of the screen (Will 12-28): an object's options are the same universal list everywhere, and the zone it sits in filters that list by default. What leads moves up, what folds goes under More (never removed), and what it brings opens from Using as a one-step edit",
 term:selector,meaning,the CSS selectors of the page parts that make up a screen zone; the nearest one to what was clicked wins,inferred
 term:selector,type,text,inferred
-term:cue,meaning,"the colour a screen zone shows itself with (menu band, lens tab, outline); checked for contrast against both looks",inferred
+term:cue,meaning,"the colour a screen zone shows itself with on a light look (menu band, lens tab, outline)",inferred
 term:cue,type,text,inferred
 term:short,meaning,a one- or two-word name for a lens tab,inferred
 term:short,type,text,inferred
@@ -4814,7 +4814,7 @@ zone:menubar,leads,Suite|File|Data,
 zone:objects,label,Object pane,
 zone:objects,glyph,▤,
 zone:objects,cue,#2f7d4f,
-zone:objects,selector,"#pane-fields,#pane-views,.chip",
+zone:objects,selector,"#pane-fields,#pane-views",
 zone:objects,about,"Where you pick up fields and views to drag: putting them to work leads, making new objects from them sits close",
 zone:objects,short,Object,
 zone:objects,leads,Use|Filter|Quick filter|Create|Find|Query,
@@ -4879,3 +4879,17 @@ zonecue:lens,label,Zone cue: lens tabs,
 zonecue:lens,about,"Tabs across the menu top (under a ring menu), one per zone: press another to see the same object as it would be offered there, like comparing gear before you equip it",
 zonecue:off,label,Zone cue: none,
 zonecue:off,about,The zone still decides what leads; nothing says so on the menu,
+term:cue_dark,meaning,"the colour a screen zone shows itself with on a dark look; each cue keeps at least 3:1 against its look's menu (test_zones.js measures it)",inferred
+term:cue_dark,type,text,inferred
+term:lens,meaning,0 when a screen zone gets no lens tab (you cannot peek at an object from it),inferred
+term:lens,type,code,inferred
+term:lens,allowed,0,inferred
+zone:menubar,cue_dark,#b4bccb,
+zone:objects,cue_dark,#5fcf8e,
+zone:semantic,cue_dark,#b597f2,
+zone:shelves,cue_dark,#f2a65e,
+zone:canvas,cue_dark,#6eaaff,
+zone:query,cue_dark,#4fd4d4,
+zone:format,cue_dark,#f585b4,
+zone:detail,cue_dark,#b5cc66,
+zone:menubar,lens,0,

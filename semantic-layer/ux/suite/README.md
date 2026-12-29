@@ -137,7 +137,7 @@ The **screen zone** it sits in filters that list by default (Will, 2026-12-28). 
   names the zone and what leads there; the zone is outlined while the menu is open) and **lens** (Arcade: tabs, one per
   zone, under a ring menu or across a list; press one to peek at the same object as another zone would offer it, like
   comparing gear before you equip it). **None** keeps the filter and drops the cue. Reduced motion stills the outline.
-- A new part of any UX gets a zone row before any menu code (process rule P69).
+- A new part of any UX gets a zone row before any menu code (process rule P70).
 - Checks: `node test_zones.js` (29). Paired clip: `node record_zones.js OUTDIR`.
 
 ## Rows

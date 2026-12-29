@@ -208,7 +208,7 @@
       var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
       var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); host.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-      chip.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); });
+      chip.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field, _el: chip }); }); chip.addEventListener('focus', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field, _el: chip }); });
       dragSource(chip, { field: f.field });
       if (window.SUITE_ACTIONS && SUITE_ACTIONS.WHEN.isdialog({ field: f.field })) {   /* OC-02: one click on the funnel opens the filter dialog */
         var fb = h('button', 'chipfilt', '⏷', chip); fb.type = 'button'; fb.title = 'Filter by ' + SUITE_FIELDS.label(f) + ': one click'; fb.setAttribute('aria-label', 'Filter by ' + SUITE_FIELDS.label(f));
@@ -244,7 +244,7 @@
       r.dataset.field = f.field; r.tabIndex = 0; r.setAttribute('aria-label', f.label + ', ' + f.kind + '. Press Enter for how it is defined');
       r.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field, _el: r }, e.clientX, e.clientY); });
       r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var b = r.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field, _el: r }, b.left + 40, b.bottom); } });
-      r.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field, _el: r }); }); });
+      r.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field, _el: r }); }); r.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field, _el: r }); }); });   /* / acts on the focused row, not a stale hover */
     if (window.SUITE_SEM) SUITE_SEM.panel(fl, sp);   /* parameters, model filters, related tables, the model map (semantic.js) */
   }
 

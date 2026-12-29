@@ -154,28 +154,48 @@
   var ZQ = new URLSearchParams(location.search).get('zonecue');   /* read once: the page rewrites its address to hold the state */
   function zcue() { return ZQ || store.get('suite.zonecue') || 'band'; }
   function unlight() { if (litEl) { litEl.classList.remove('zone-lit'); litEl.style.removeProperty('--zc'); litEl = null; } }
+  function darkLook() {   /* the look's own background decides which cue colour a zone wears (rows: cue, cue_dark) */
+    var m = /#([0-9a-f]{6})/i.exec(getComputedStyle(document.documentElement).getPropertyValue('--bg') || ''); if (!m) return false;
+    var n = parseInt(m[1], 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2] < .2;
+  }
+  function zc(z) { return darkLook() && z.cue_dark ? z.cue_dark : z.cue; }
   function zoneDress(on, c) {   /* the menu says which zone it was opened in (band) or lets you look from another (lens) */
     var home = ZBY[c._home], z = ZBY[c._zone], cue = zcue(); if (!menu || !z) return;
-    menu.style.setProperty('--zc', z.cue); menu.classList.add('zoned'); menu.dataset.zone = z.id;
+    var peek = !!(home && z !== home), lead = z.leads.slice(0, 3).join(', ').toLowerCase(), radial = menu.classList.contains('radial');
+    menu.style.setProperty('--zc', zc(z)); menu.classList.add('zoned'); menu.dataset.zone = z.id;
+    menu.setAttribute('aria-label', (menu.getAttribute('aria-label') || '') + (peek ? ', seen from the ' + z.label + ' zone; it sits in the ' + home.label + ' zone' : ', in the ' + z.label + ' zone'));
     if (cue === 'off') return;
-    if (home && c._homeEl && c._homeEl.isConnected && z === home) { litEl = c._homeEl; litEl.style.setProperty('--zc', home.cue); litEl.classList.add('zone-lit'); }
-    var ref = menu.querySelector('.ctitle'), radial = menu.classList.contains('radial');
-    if (radial && ref) { ref.insertBefore(document.createTextNode(z.glyph + ' '), ref.firstChild); ref.title = z.label + ' zone · ' + ref.title; }
+    if (home && c._homeEl && c._homeEl.isConnected && !peek) { litEl = c._homeEl; litEl.style.setProperty('--zc', zc(home)); litEl.classList.add('zone-lit'); }
+    var ref = menu.querySelector('.ctitle');
+    if (radial && ref) {   /* a ring names its zone inside its hub, always visible (reviewers 12-28: no hover-only cue) */
+      var hb = h('small', 'czone hub' + (peek ? ' peeking' : ''), null, ref); h('span', 'zg', z.glyph + ' ', hb); hb.appendChild(document.createTextNode(peek ? 'Peek: ' + z.short + ' · sits in ' + home.short : z.label));
+      ref.title = (peek ? 'Peeking from the ' + z.label + ' zone; it sits in ' + home.label : z.label + ' zone') + ' · ' + ref.title;
+    }
     if (radial && cue === 'band') return;
-    var lead = z.leads.slice(0, 3).join(', ').toLowerCase();
     if (cue === 'band') {
       var b = h('div', 'czone band', null, null); h('span', 'zg', z.glyph, b); h('b', null, z.label, b); h('small', null, (lead ? 'Leads here: ' + lead : '') + (z.brings.length && st.mode !== 'edit' ? ' · its edits open while Using' : ''), b);
       b.title = z.about; b.setAttribute('role', 'note'); menu.insertBefore(b, menu.firstChild); return;
     }
-    var tl = h('div', 'czone lens', null, null); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'See this object from another screen zone');
-    ZONES.filter(function (q) { return q.id !== 'menubar'; }).forEach(function (q) {
-      var t = h('button', 'czt' + (q === z ? ' on' : ''), null, tl); t.style.setProperty('--tc', q.cue); h('span', 'zg', q.glyph, t); h('span', 'zl', q.short + (home === q ? ' · here' : ''), t);
+    var tl = h('div', 'czone lens', null, null); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', peek ? 'Peeking from ' + z.label + '; it sits in ' + home.label + '. Pick a zone to see this object from' : 'See this object from another screen zone');
+    ZONES.filter(function (q) { return q.lens !== '0'; }).forEach(function (q) {   /* rows: lens 0 keeps a zone off the strip */
+      var t = h('button', 'czt' + (q === z ? ' on' : ''), null, tl); t.type = 'button'; t.style.setProperty('--tc', zc(q)); h('span', 'zg', q.glyph, t); h('span', 'zl', q.short + (home === q ? ' · here' : ''), t);
       t.setAttribute('aria-pressed', q === z ? 'true' : 'false'); t.title = q.label + (home === q ? ' (where it sits)' : ' (a peek: as it would be offered there)') + ': ' + q.about; t.dataset.zone = q.id;
-      t.onclick = function () { var L = lastMenu; open(L.on, Object.assign({}, L.c, { _zone: q.id }), L.x, L.y); var nt = menu && menu.querySelector('.czt[data-zone="' + q.id + '"]'); if (nt) nt.focus(); };
+      t.onclick = function () { lensTo(q.id); };
     });
-    if (radial) { tl.classList.add('under'); menu.appendChild(tl); var my = parseFloat(menu.style.top) || 0; if (my > innerHeight / 2) tl.classList.add('above'); var tr = tl.getBoundingClientRect(); if (tr.left < 4) tl.style.marginLeft = (4 - tr.left) + 'px'; else if (tr.right > innerWidth - 4) tl.style.marginLeft = (innerWidth - 4 - tr.right) + 'px'; if (home && z !== home) tl.setAttribute('aria-label', 'Peeking from ' + z.label + '; it sits in ' + home.label); return; }   /* a ring keeps its tabs under it, like a weapon wheel's page strip */
-    if (home && z !== home) { var nb = h('div', 'czone peek', null, null); nb.textContent = 'Peeking from ' + z.label + ' · it sits in ' + home.label; menu.insertBefore(nb, menu.firstChild); }
+    if (radial) {   /* one anchor for a ring's strip: the bottom of the screen under the ring, like a weapon wheel's page strip */
+      tl.classList.add('under'); menu.appendChild(tl); tl.style.left = (parseFloat(menu.style.left) || 0) + 'px';
+      var tr = tl.getBoundingClientRect(); if (tr.left < 4) tl.style.left = (parseFloat(tl.style.left) + 4 - tr.left) + 'px'; else if (tr.right > innerWidth - 4) tl.style.left = (parseFloat(tl.style.left) - (tr.right - innerWidth + 4)) + 'px';
+      return;
+    }
+    if (peek) { var nb = h('div', 'czone peek', null, null); nb.textContent = 'Peeking from ' + z.label + ' · it sits in ' + home.label; menu.insertBefore(nb, menu.firstChild); }
     menu.insertBefore(tl, menu.firstChild);
+  }
+  var swapping = false;
+  function lensTo(id) {   /* re-rank in place: no ring re-bloom, a soft pick sound, focus stays on the tab */
+    var L = lastMenu; if (!L) return; swapping = true;
+    try { open(L.on, Object.assign({}, L.c, { _zone: id }), L.x, L.y); } finally { swapping = false; }
+    var nt = menu && menu.querySelector('.czt[data-zone="' + id + '"]'); if (nt) nt.focus();
   }
   function likelyOf(a) { return O.X.contents(a.e).filter(function (l) { return l.indexOf('likely:') === 0; }).map(function (l) { return O.rec(l); }); }
   function kindOfData(f) { var t = window.SUITE_SEM && SUITE_SEM.typeOf(f); return t && O.X.by['kind:' + t] ? 'kind:' + t : 'kind:field'; }
@@ -239,28 +259,30 @@
     if (st.mode === 'edit' && on === 'mark' && !c.piece) on = 'canvas';   /* a piece on the board is itself the object (diagram.js) */
     if (c._home === undefined) { var zf = zoneFor(c, x, y); c = Object.assign({}, c, { _home: zf ? zf[0].id : '', _homeEl: zf ? zf[1] : null }); }   /* screen zones: where the object sits filters its list */
     if (!c._zone && c._home) c = Object.assign({}, c, { _zone: c._home });
+    var swap = swapping, ae = document.activeElement, opener = swap && lastMenu ? lastMenu.opener : (ae && ae !== document.body && !(ae.closest && ae.closest('.ctx, .palette')) ? ae : null);   /* focus goes back here on Escape */
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
-    lastMenu = { on: on, c: c, its: its, x: x, y: y };
+    lastMenu = { on: on, c: c, its: its, x: x, y: y, opener: opener };
     var pad = !!(window.SUITE_PAD && SUITE_PAD.rings()), radial = pad || (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();   /* a game controller gets rings in every look (pad.js) */
     var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart' && !pad) return chartMenu(on, c, its, grey, title, x, y);
-    menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
+    menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', String(title));
     var rk = split(its, all), big = rk.big, rest = rk.rest, shown = rk.shown, folded = rk.folded;
     if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else { list(big, shown, folded, title, grey, all); heads(on, c); }
     if (!radial) zoneDress(on, c);   /* before the list is measured, so it stays on screen */
     foot(its.length + grey.length, folded.length);
     var w = innerWidth, hh = innerHeight, mh = radial ? 0 : menu.offsetHeight;
     menu.style.left = Math.min(Math.max(radial ? 250 : 4, x), w - (radial ? 250 : 330)) + 'px';
-    menu.style.top = Math.min(Math.max(radial ? 215 : 4, y), hh - (radial ? 250 : mh + 8)) + 'px';
+    menu.style.top = Math.min(Math.max(radial ? 215 : 4, y), hh - (radial ? (zcue() === 'lens' ? 300 : 250) : mh + 8)) + 'px';   /* a ring with a lens strip leaves the screen's bottom edge to it */
     if (radial) zoneDress(on, c);   /* after the ring is placed: its lens strip goes above or below it */
-    requestAnimationFrame(function () { if (!menu) return; menu.classList.add('in'); var fb = menu.querySelector('.citem'); if (fb) fb.focus(); });
+    if (swap) menu.classList.add('in', 'swap');   /* a lens switch re-ranks in place */
+    else requestAnimationFrame(function () { if (!menu) return; menu.classList.add('in'); var fb = menu.querySelector('.citem:not([disabled])'); if (fb) fb.focus(); });
     menu.addEventListener('keydown', function (e) {
-      var bs = [].slice.call(menu.querySelectorAll('.czt, .citem, .cfoot button')).filter(function (b) { return b.offsetParent; }), i = bs.indexOf(document.activeElement);
-      if (e.key === 'Escape') close();
+      var bs = [].slice.call(menu.querySelectorAll('.czt, .citem, .cmore, .cfoot button')).filter(function (b) { return b.offsetParent && !b.disabled; }), i = bs.indexOf(document.activeElement);   /* More is a stop; greyed items are not */
+      if (e.key === 'Escape') { var op = lastMenu && lastMenu.opener; close(); if (op && op.isConnected) op.focus(); return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
     });
-    A.blip('open');
+    A.blip(swap ? 'pick' : 'open');
   }
   function groupsOf(its) { var g = []; its.forEach(function (i) { if (g.indexOf(i.group) < 0) g.push(i.group); }); return g; }
   function btn(parent, it, cls) {
@@ -279,10 +301,10 @@
     grey = grey || [];
     if (all) { if (grey.length) { h('div', 'cgroup', 'Not here', menu); grey.forEach(function (i) { greyBtn(menu, i); }); } return; }
     if (folded.length || grey.length) {
-      var n = folded.length + grey.length, more = h('button', 'cmore', '… ' + n + ' more ▾', menu), box = h('div', 'cfolded', null, menu); box.hidden = true;
+      var n = folded.length + grey.length, more = h('button', 'cmore', '… ' + n + ' more ▾', menu), box = h('div', 'cfolded', null, menu); box.hidden = true; more.setAttribute('aria-expanded', 'false'); box.id = 'cfolded-' + Date.now(); more.setAttribute('aria-controls', box.id);
       groupsOf(folded).forEach(function (g) { h('div', 'cgroup', g, box); folded.filter(function (i) { return i.group === g; }).forEach(function (i) { btn(box, i, 'unlikely'); }); });
       if (grey.length) { h('div', 'cgroup', 'Not here, and why', box); grey.forEach(function (i) { greyBtn(box, i); }); }
-      more.onclick = function () { box.hidden = !box.hidden; more.textContent = '… ' + n + (box.hidden ? ' more ▾' : ' fewer ▴'); if (!box.hidden) (box.querySelector('.citem:not([disabled])') || more).focus(); };
+      more.onclick = function () { box.hidden = !box.hidden; more.setAttribute('aria-expanded', String(!box.hidden)); more.textContent = '… ' + n + (box.hidden ? ' more ▾' : ' fewer ▴'); if (!box.hidden) (box.querySelector('.citem:not([disabled])') || more).focus(); };
     }
   }
   /* a menu's header shows the objects it is about, drawn by the same renderer as the Fields pane (little graph, nub, meaning) */
@@ -661,12 +683,17 @@
     keyf: function (c) {
       var cc = card('Give ' + fieldLabel(c.field) + ' a key', 'Press a letter or a number. While using the suite, that key puts ' + fieldLabel(c.field) + ' on the view.');
       var bx = h('div', 'dkeycap', 'press a key', cc); bx.tabIndex = 0; setTimeout(function () { bx.focus(); }, 50);
+      var cx = h('button', 'dchip', 'Cancel', cc); cx.type = 'button'; cx.onclick = function () { cc.remove(); };   /* reviewers 12-28: a way out that Tab reaches */
       bx.addEventListener('keydown', function (e) {
-        e.preventDefault(); e.stopPropagation(); var k = e.key.toLowerCase(); if (!/^[a-z0-9]$/.test(k)) return;
+        if (e.key === 'Tab' || e.key === 'Escape') return;   /* Tab moves on, Escape reaches the card (it cancels a one-step edit) */
+        var k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-z0-9]$/.test(k)) return;   /* only assignment keys are captured */
+        e.preventDefault(); e.stopPropagation();
         if ('dvge'.indexOf(k) >= 0) { bx.textContent = k.toUpperCase() + ' is the suite’s own key; try another'; return; }
         var C = cust(); Object.keys(C.keys).forEach(function (x) { if (C.keys[x] === c.field) delete C.keys[x]; }); var was = C.keys[k]; C.keys[k] = c.field; F.save(C);
         bx.textContent = k.toUpperCase(); A.paint(k.toUpperCase() + ' now puts ' + fieldLabel(c.field) + ' on the view' + (was ? ' (it was ' + fieldLabel(was) + ')' : ''));
+        setTimeout(function () { if (cc.isConnected) cc.remove(); }, 900);   /* done: the card closes, so a one-step edit hands Using back */
       });
+      cc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented && cc.isConnected) { e.stopPropagation(); cc.remove(); } });
     },
     unkeyf: function (c) { var C = cust(); Object.keys(C.keys).forEach(function (x) { if (C.keys[x] === c.field) delete C.keys[x]; }); F.save(C); A.paint('Key taken away'); },
     resetf: function (c) { var C = cust(); delete C.names[c.field]; delete C.folders[c.field]; C.top = C.top.filter(function (x) { return x !== c.field; }); C.hidden = C.hidden.filter(function (x) { return x !== c.field; }); Object.keys(C.keys).forEach(function (x) { if (C.keys[x] === c.field) delete C.keys[x]; }); F.save(C); A.paint('Back to how it came'); },
@@ -826,9 +853,13 @@
   }
   /* ---- the / palette: the same universal list for whatever you last pointed at, typed instead of clicked ---- */
   var here = { on: 'canvas', c: {} };
-  function point(on, c) { var zf = c._home === undefined ? zoneAt(c._el || overEl || document.activeElement) : null; here = { on: on, c: zf ? Object.assign({}, c, { _home: zf[0].id, _zone: c._zone || zf[0].id }) : c }; }
+  function point(on, c) { var zf = c._home === undefined ? zoneAt(c._el || overEl || document.activeElement) : null;   /* callers pass _el (the row or chip) on hover and on focus */
+    here = { on: on, c: zf ? Object.assign({}, c, { _home: zf[0].id, _zone: c._zone || zf[0].id }) : c }; }
   function palette() {
+    var wasOpen = !!(menu && lastMenu);
     close(); var old = document.getElementById('palette'); if (old) old.remove();
+    if (wasOpen) here = { on: lastMenu.on, c: lastMenu.c };   /* an open menu (a lens peek too) is what / is about */
+    else { var fe = document.activeElement; if (fe && fe.dataset && fe.dataset.field && fe.matches(':focus-visible') && (!here.c || here.c.field !== fe.dataset.field)) point('field', { field: fe.dataset.field, _el: fe }); }   /* keyboard focus beats a stale hover */
     var on = st.mode === 'edit' && here.on === 'mark' && !here.c.piece ? 'canvas' : here.on, its = items(on, here.c, true), grey = its.grey || [];
     var ranked = its.slice().sort(function (a, b) { return (a.zfold ? 1 : 0) - (b.zfold ? 1 : 0) || b.score - a.score || a.order - b.order; });   /* what the zone folds goes last */
     var pv = h('div', 'palette', null, document.body); pv.id = 'palette'; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-label', 'Everything you can do here');

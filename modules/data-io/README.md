@@ -51,10 +51,16 @@ So which fields go on to the next step is a setting in the metadata, not in code
 
 Every `load` records the delivery it read in `deliveries.csv` beside `mapping.csv`: the source, its SHA-256, every column it had, and the batch. `bring_in.py view OUT/mapping.csv STREAM --left-out` reads the columns that weren't loaded, straight from that delivery. `bring_in.py levels OUT/mapping.csv --store STORE` lists each column's level.
 
+On first open, intake saves the kernel defaults for approval and same-time changes unless the store already has rules. To choose different rules, initialize it with the kernel before opening it in intake.
+
+Intake upgrades an unversioned database only when its schema matches the intake tables, views and indexes exactly, with or without the rules table. Additional objects or earlier column layouts stop the upgrade. For an older layout, keep the original and use its matching release to export a copy for review and reimport. Do not stamp an unknown database with a new version. The kernel handles already versioned stores from versions 1 through 3.
+
+A promoted field defaults to restricted access. Use `--sensitivity` to declare the intended audience. Measures need an explicit grain, period anchor and additivity (additive or non_additive) before approval. The first two describe the dictionary term and apply wherever it is used.
+
 When someone says "I need that", one call does it:
 
 ```
-python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum
+python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum --grain "one fill" --period-anchor fill_date --additivity additive --sensitivity internal
 ```
 
 That approves the column, admits it from every recorded delivery of the stream with no reload (only that column is staged; nothing already admitted is restated), and with `--field` adds its field row. The feed keeps the decision, so every later delivery carries the column. A delivery that changed or vanished since it was recorded is refused before anything is approved. A database, a pipe or a protocol stream has no digest, so it is marked "replay unavailable", and its column comes in with the next delivery instead. Tests: `test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload`, `test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded` and `test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step`.

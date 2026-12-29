@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-29T12:32Z from commit `affa93e7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-29T21:23Z from commit `eeb70960` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -51,7 +51,7 @@ acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-not
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
 9a75873bec25175f1254c748c801687985bb3c9c4ed5a17999608e5f0cd76abf  kernel/README.md
-63ab5dbc29941d5259dfb13d572029d2d1cbf979d2ce2809292d95a4243a4c9c  kernel/derpybase_mini.py
+7d789c0e847bcac0f34b857b57b73d091ef25e82e0cf0f7bfedb082234da249e  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -3509,7 +3509,10 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                        " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (ent, attr, value, source, origin, "approved" if approved else "proposed",
                         policy["name"] if approved else None, vf, vt, learned_at, came_from, batch_id))
-    if old:   # C6: replace and archive (a changed value, interval or provenance)
+    if old and remaining != [(vf, vt)]:
+        # A partial retry corrects only recovered days, even for a same-start word from another source.
+        _trim_days(conn, old[0], old[1], vf, old[2], remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
+    elif old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
     if not approved and remaining != [(vf, vt)]:
@@ -3519,11 +3522,7 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         for sid, batch, previous, start, end in pending:
             if _word_pos(conn, sid, batch) >= after:
                 continue
-            spans = [(start, end)]
-            for cut in remaining:
-                spans = _minus(spans, cut)
-            if spans != [(start, end)]:
-                _replace_with_pieces(conn, sid, previous, spans, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
+            _trim_days(conn, sid, previous, start, end, remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
         # Keep the proposal pending only on uncovered days. A trim must never promote it.
         _replace_with_pieces(conn, cur.lastrowid, value, remaining, blocker, ent, attr, learned_at, batch_id, srow)
     if approved:   # ... and over overlapping periods with other starts (BUG-02)
@@ -3544,12 +3543,27 @@ def _piece_of(conn, stmt_id, admitted_in):
     return int(t[0].rsplit(" (trims #", 1)[1].split(",", 1)[0]) if t else None
 
 
+def _approval_boundary(conn, stmt_id, src):
+    """Did a decision approve a proposed piece, starting a new write in its trim history?"""
+    return conn.execute(
+            "SELECT 1 FROM store parent JOIN store child ON child.stmt_id=?"
+            " WHERE parent.stmt_id=? AND parent.approval='proposed' AND child.approval='approved'",
+            (stmt_id, src)).fetchone() is not None
+
+
+_NO_STATED_START = object()  # None is a real start for an open-ended interval.
+
+
 def _stated_start(conn, stmt_id, admitted_in):
-    """The start of the word stored row stmt_id says: its own, or for a piece a trim wrote again, the start of the word
-    it was cut from (a piece's own start may be only where a trim ended; fifth pass on v0.3.9, Codex)."""
+    """Follow ordinary trims to the stated start. Approval of a piece covers only
+    its reviewed days, with no same-start claim at either the original or cut date."""
+    child = stmt_id
     src = _piece_of(conn, stmt_id, admitted_in)
     while src is not None:
         stmt_id, admitted_in = src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0]
+        if _approval_boundary(conn, child, stmt_id):
+            return _NO_STATED_START
+        child = stmt_id
         src = _piece_of(conn, stmt_id, admitted_in)
     return conn.execute("SELECT valid_from FROM store WHERE stmt_id=?", (stmt_id,)).fetchone()[0] or None
 
@@ -3596,9 +3610,6 @@ def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id
                         " AND IFNULL(valid_from,'0001-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
                         (ent, attr, stmt_id, piece, vf, source, source, hi, lo)).fetchall()
     newer = [r for r in rows if after is not None and _word_pos(conn, r[0], r[4]) > after]
-    for r in rows:
-        if r not in newer:   # an older value keeps the days outside the new word
-            _replace_with_pieces(conn, r[0], r[1], _minus([(r[2], r[3])], (vf, vt)), stmt_id, ent, attr, at, batch_id, srow)
     if after is not None and source is not None:
         # Other sources can protect their newer days but this retry cannot trim them.
         newer.extend(r for r in conn.execute(
@@ -3606,11 +3617,25 @@ def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id
             " WHERE entity=? AND attr=? AND approval='approved' AND source<>?"
             " AND IFNULL(valid_from,'0001-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
             (ent, attr, source, hi, lo)) if _word_pos(conn, r[0], r[4]) > after)
+    pieces = [(vf, vt)]
     if newer:   # the retried word keeps the days outside every newer value
-        pieces = [(vf, vt)]
         for r in newer:
             pieces = _minus(pieces, (r[2], r[3]))
+    # Resolve blockers across all sources before cutting any older evidence.
+    for r in rows:
+        if r not in newer:
+            _trim_days(conn, r[0], r[1], r[2], r[3], pieces, stmt_id, ent, attr, at, batch_id, srow)
+    if newer:
         _replace_with_pieces(conn, stmt_id, value, pieces, newer[0][0], ent, attr, at, batch_id, srow)
+
+
+def _trim_days(conn, sid, value, start, end, cuts, by, ent, attr, at, batch_id, srow):
+    """Keep the original row and its identity if no recovered day intersects it."""
+    spans = [(start, end)]
+    for cut in cuts:
+        spans = _minus(spans, cut)
+    if spans != [(start, end)]:
+        _replace_with_pieces(conn, sid, value, spans, by, ent, attr, at, batch_id, srow)
 
 
 def _replace_with_pieces(conn, old_id, value, pieces, by, ent, attr, at, batch_id, srow):
@@ -3631,6 +3656,10 @@ def _word_pos(conn, stmt_id, admitted_in):
     held (just after the hold's watermark, then by first hold), so an old word stored late still counts as old. A piece
     a trim wrote again sits where the row it comes from sat (cross-family review of v0.3.9)."""
     src = _piece_of(conn, stmt_id, admitted_in)
+    # A decision keeps the proposal's interval lineage, but starts a new write.
+    # Ordinary trims preserve approval state and still inherit their parent's order.
+    if src is not None and _approval_boundary(conn, stmt_id, src):
+        return (stmt_id, 0)
     if src is not None:
         return _word_pos(conn, src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0])
     o = conn.execute("SELECT source_row FROM outcomes WHERE batch_id=? AND ref=? AND outcome IN ('admitted', 'overtaken')"

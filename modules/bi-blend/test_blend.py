@@ -103,7 +103,9 @@ class Step1Connect(Base):
                          "postgresql://db.example/wh?schema=s&sslmode=require")
 
     def test_password_in_the_query_string_stays_off_the_command_line(self):
-        pg = dbc.connect("postgresql://db.example/wh?user=will&password=hunter2&schema=s")
+        from unittest.mock import patch
+        with patch.object(dbc.shutil, "which", return_value="psql"):
+            pg = dbc.connect("postgresql://db.example/wh?user=will&password=hunter2&schema=s")
         self.assertNotIn("hunter2", pg._libpq)
         self.assertEqual(pg._env()["PGPASSWORD"], "hunter2")
 

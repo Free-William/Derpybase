@@ -517,7 +517,7 @@ async function drag(p, from, to) {
   // VW04: table calculations change the values the view draws
   await go('?ds=world&viz=bar'); const plain = await p.evaluate(() => SUITE_ACTIONS.marks().map(n => n.__info.v));
   await p.locator('#view').click({ button: 'right', position: { x: 12, y: 12 } }); await settle(150);
-  await p.locator('.ctx .cmore').click().catch(() => { }); await p.locator('.ctx .citem', { hasText: 'percent of the total' }).first().click(); await settle(300);
+  await p.locator('.ctx .cmore').click().catch(() => { }); await p.locator('.ctx .citem', { hasText: 'Show as percent of the total' }).first().click(); await settle(300);
   const pct = await p.evaluate(() => SUITE_ACTIONS.marks().map(n => n.__info.v));
   ok(Math.abs(pct.reduce((a, b) => a + b, 0) - 100) < 1e-6 && /%/.test(await p.locator('#view').innerHTML()) && pct[0] !== plain[0], 'VW04 percent of total rewrites the marks (they add to 100) and the axis says so');
   const calcs = {};

@@ -3,12 +3,14 @@
 import argparse
 import ast
 import csv
+import json
 import os
 import posixpath
 import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 
 import yaml
@@ -16,6 +18,8 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SKIP = os.path.join(HERE, "rows", "skip.csv")
+SCRIPT_ONLY = os.path.join(HERE, "rows", "script-only.csv")
+RUN_FROM_FOLDER = os.path.join(HERE, "rows", "run-from-folder.csv")
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 
 
@@ -52,10 +56,11 @@ def skip_for(path, skips):
 
 
 # How a step names a test. The reading is deliberately strict: a test counts as run only when a command plainly
-# runs the whole file (python path/test_x.py, python -m pytest a.py b.py, python -m unittest test_x), from the
-# folder the step is in at that point (its working-directory, then each cd in order). Anything else (a -k or other
-# option with a value, ::name, quoting, loops, variables, a test named only in a step's title or a comment) leaves
-# the file to this runner. Reading too little only runs a test twice; reading too much would leave one unrun.
+# runs the whole file (python path/test_x.py with no trailing script args, python -m pytest a.py b.py,
+# python -m unittest test_x), from the folder the step is in at that point (its working-directory, then each cd in
+# order). Anything else (trailing script arguments such as -k, Suite.test_one, or --fast, a -k or other option with
+# a value, ::name, quoting, loops, variables, a test named only in a step's title or a comment) leaves the file to
+# this runner. Reading too little only runs a test twice; reading too much would leave one unrun.
 SPLIT = re.compile(r"&&|\|\||[;|\n]")
 PYTHON = re.compile(r"python(3(\.\d+)?)?$")
 SAFE_FLAGS = {"pytest": {"-q", "-qq", "-v", "-vv", "-x", "-ra", "-rA", "--no-header"},
@@ -90,26 +95,146 @@ def first(*values):
     return MISSING
 
 
+def _step_sets_pytest_addopts(*envs):
+    """True when workflow/job/step env sets a non-empty PYTEST_ADDOPTS (or uses a non-mapping env)."""
+    effective = None
+    for m in envs:
+        if m is None:
+            continue
+        if not isinstance(m, dict):
+            return True
+        for k, v in m.items():
+            if isinstance(k, str) and k.upper() == "PYTEST_ADDOPTS":
+                effective = v
+    return effective is not None and (not isinstance(effective, str) or effective.strip() != "")
+
+
+def _step_writes_pytest_addopts_to_github_env(run_script):
+    """True when a step's run block mentions PYTEST_ADDOPTS and GITHUB_ENV or github.env (dirtying later steps in the job)."""
+    return bool(
+        re.search(r"\bPYTEST_ADDOPTS\b", run_script, re.I)
+        and ("GITHUB_ENV" in run_script or "github.env" in run_script.lower())
+    )
+
+
+def _condition_kind(obj):
+    """Classify a job or step `if:` condition: 'default', 'true', 'success', 'always', or 'other'."""
+    if not isinstance(obj, dict) or "if" not in obj:
+        return "default"
+    cond = obj["if"]
+    if cond is True:
+        return "true"
+    if not isinstance(cond, str):
+        return "other"
+    s = cond.strip()
+    m = re.fullmatch(r"\$\{\{\s*(.*?)\s*\}\}", s, re.S)
+    if m:
+        s = m.group(1).strip()
+    low = s.lower()
+    if low == "true":
+        return "true"
+    if low == "success()":
+        return "success"
+    if low == "always()":
+        return "always"
+    return "other"
+
+
+def _condition_always_true(obj):
+    """True only when a job or step omits `if` or sets a provably true condition (true, success(), always())."""
+    return _condition_kind(obj) in ("default", "true", "success", "always")
+
+
+def _job_needs(job):
+    """Return list of prerequisite job IDs for a job mapping, or None if `needs` is malformed."""
+    if not isinstance(job, dict) or "needs" not in job or job["needs"] is None:
+        return []
+    raw = job["needs"]
+    if isinstance(raw, str):
+        return [raw] if raw else None
+    if isinstance(raw, list):
+        return raw if all(isinstance(x, str) and x for x in raw) else None
+    return None
+
+
+def _live_job_ids(jobs_map):
+    """Return the set of job IDs in a workflow document that provably run, checking `if` and transitive `needs`.
+    A job with missing, malformed, or cyclic `needs` is conservatively excluded even with `if: always()`.
+    A job with explicit `if: always()` and a valid acyclic `needs` graph runs even if a prerequisite is skipped;
+    default, `true`, and `success()` jobs require every transitive prerequisite to be live."""
+    valid_memo = {}
+
+    def graph_valid(jid, visiting):
+        if jid in visiting:
+            return False
+        if jid in valid_memo:
+            return valid_memo[jid]
+        job = jobs_map.get(jid)
+        if not isinstance(job, dict):
+            return False
+        deps = _job_needs(job)
+        if deps is None:
+            valid_memo[jid] = False
+            return False
+        visiting.add(jid)
+        ok = all(graph_valid(dep, visiting) for dep in deps)
+        visiting.remove(jid)
+        valid_memo[jid] = ok
+        return ok
+
+    live_memo = {}
+
+    def is_live(jid):
+        if jid in live_memo:
+            return live_memo[jid]
+        if not graph_valid(jid, set()):
+            live_memo[jid] = False
+            return False
+        job = jobs_map[jid]
+        kind = _condition_kind(job)
+        if kind == "other":
+            live_memo[jid] = False
+            return False
+        if kind == "always":
+            live_memo[jid] = True
+            return True
+        deps = _job_needs(job)
+        ok = all(is_live(dep) for dep in deps)
+        live_memo[jid] = ok
+        return ok
+
+    return {jid for jid in jobs_map if is_live(jid)}
+
+
 def workflow_steps(text):
-    """(step, folder, shell) for every step of every YAML document in text, as a YAML parser reads it. Each comes
-    from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the runner
-    (bash on a plain non-Windows runs-on). None means this reading can't know it. A document that doesn't parse
-    names nothing. A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
+    """(step, folder, shell, pytest_env_dirty) for every unconditional step of every YAML document in text, as a YAML
+    parser reads it. Only steps whose job (including its transitive `needs` graph, unless overridden by `if: always()`
+    on a valid acyclic graph) and step both omit `if` or set a provably true condition are returned for coverage
+    credit; conditional steps still track possible GITHUB_ENV PYTEST_ADDOPTS writes for later steps in the same job.
+    Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
+    runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True when
+    workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier step in
+    the same job wrote PYTEST_ADDOPTS to GITHUB_ENV / github.env. A document that doesn't parse names nothing.
+    A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
     try:
         docs = list(yaml.safe_load_all(text))
     except yaml.YAMLError:
         return []
     out = []
     for doc in docs:
+        doc_env = None
         if isinstance(doc, list):
-            jobs = [({"runs-on": "ubuntu-latest"}, doc)]
+            jobs = [(True, {"runs-on": "ubuntu-latest"}, doc)]
         elif isinstance(doc, dict) and isinstance(doc.get("jobs"), dict):
-            jobs = [(j, j.get("steps") or []) for j in doc["jobs"].values() if isinstance(j, dict)]
+            doc_env = doc.get("env")
+            jobs_map = {k: v for k, v in doc["jobs"].items() if isinstance(k, str) and isinstance(v, dict)}
+            live_ids = _live_job_ids(jobs_map)
+            jobs = [(jid in live_ids, j, j.get("steps") or []) for jid, j in jobs_map.items()]
         elif isinstance(doc, dict) and "run" in doc:
-            jobs = [({"runs-on": "ubuntu-latest"}, [doc])]
+            jobs = [(True, {"runs-on": "ubuntu-latest"}, [doc])]
         else:
             continue
-        for job, job_steps in jobs:
+        for job_live, job, job_steps in jobs:
             runs_on = job.get("runs-on")
             if isinstance(runs_on, str) and re.fullmatch(r"\$\{\{\s*matrix\.os\s*\}\}", runs_on.strip()):
                 matrix = ((job.get("strategy") or {}).get("matrix") or {}) if isinstance(job.get("strategy"), dict) else {}
@@ -117,17 +242,24 @@ def workflow_steps(text):
                 runs_on = next((o for o in legs if isinstance(o, str) and "$" not in o and "windows" not in o.lower()),
                                None) if isinstance(legs, list) else None  # one plain non-Windows leg is enough
             plain = isinstance(runs_on, str) and "$" not in runs_on and "windows" not in runs_on.lower()
+            job_env = job.get("env") if isinstance(job, dict) else None
+            job_github_env_dirty = False
             for st in job_steps if isinstance(job_steps, list) else []:
                 if not (isinstance(st, dict) and isinstance(st.get("run"), str)):
                     continue
-                own = {"defaults": {"run": {k: st[k] for k in ("working-directory", "shell") if k in st}}}
-                folder = first(run_default(own, "working-directory"), run_default(job, "working-directory"),
-                               run_default(doc, "working-directory"))
-                shell = first(run_default(own, "shell"), run_default(job, "shell"), run_default(doc, "shell"))
-                if shell == "bash":
-                    shell = "bash-explicit"  # bash --noprofile --norc -eo pipefail {0}
-                out.append((st, "" if folder is MISSING else folder,
-                            ("bash" if plain else None) if shell is MISSING else shell))
+                if job_live and _condition_always_true(st):
+                    own = {"defaults": {"run": {k: st[k] for k in ("working-directory", "shell") if k in st}}}
+                    folder = first(run_default(own, "working-directory"), run_default(job, "working-directory"),
+                                   run_default(doc, "working-directory"))
+                    shell = first(run_default(own, "shell"), run_default(job, "shell"), run_default(doc, "shell"))
+                    if shell == "bash":
+                        shell = "bash-explicit"  # bash --noprofile --norc -eo pipefail {0}
+                    pytest_env_dirty = job_github_env_dirty or _step_sets_pytest_addopts(doc_env, job_env, st.get("env"))
+                    out.append((st, "" if folder is MISSING else folder,
+                                ("bash" if plain else None) if shell is MISSING else shell,
+                                pytest_env_dirty))
+                if _step_writes_pytest_addopts_to_github_env(st["run"]):
+                    job_github_env_dirty = True
     return out
 
 
@@ -272,9 +404,37 @@ def lists(script):
     return out
 
 
-def runs(words):
+ENV_ASSIGN_NAME = re.compile(r"^[A-Za-z_]\w*=")
+
+
+def _is_pytest_addopts_assign(word):
+    if "=" not in word:
+        return False
+    name, val = word.split("=", 1)
+    return name.upper() == "PYTEST_ADDOPTS" and val.strip() != ""
+
+
+def _sets_pytest_addopts_in_shell(words):
+    """True when a shell command assigns or exports PYTEST_ADDOPTS for subsequent commands in the step."""
+    if not words:
+        return False
+    if all(ENV_ASSIGN_NAME.match(w) for w in words):
+        return any(_is_pytest_addopts_assign(w) for w in words)
+    i = 0
+    while i < len(words) and ENV.match(words[i]):
+        i += 1
+    if i < len(words) and words[i] in ("export", "declare", "typeset"):
+        for w in words[i + 1:]:
+            if w.upper() == "PYTEST_ADDOPTS" or _is_pytest_addopts_assign(w):
+                return True
+    return False
+
+
+def runs(words, allow_pytest=True):
     """The paths (relative to the step's folder) a command plainly runs in full; none if anything is unclear."""
     while words and ENV.match(words[0]):
+        if _is_pytest_addopts_assign(words[0]):
+            allow_pytest = False
         words = words[1:]  # NAME=value prefixes
     if not words or not PYTHON.match(posixpath.basename(words[0])) and words[0] != "pytest":
         return []
@@ -286,6 +446,8 @@ def runs(words):
             i += 2 if words[i] in PY_VALUE_FLAGS else 1  # the interpreter's own options (-W ignore, -u, ...)
         if words[i:i + 2] in (["-m", "pytest"], ["-m", "unittest"]):
             kind, i = words[i + 1], i + 2
+    if kind == "pytest" and not allow_pytest:
+        return []
     out, rest = [], list(words[i:])
     while rest:
         w = rest.pop(0)
@@ -303,7 +465,7 @@ def runs(words):
         elif kind != "script":
             return []  # ::name, a folder, a pattern: not plainly whole files
         if kind == "script":
-            break  # the rest are the script's own arguments
+            return [] if rest else out  # script arguments may select a subset (e.g. -k, Suite.test_one, --fast)
     return out
 
 
@@ -347,7 +509,7 @@ def plain_cd(words):
 def named_in_workflows(path, text):
     """True when some step plainly runs the whole test file at path, so that its failure fails the step (see the
     reading above). Paths compare in git's forward-slash form on every OS."""
-    for step, here, shell in workflow_steps(text):
+    for step, here, shell, pytest_env_dirty in workflow_steps(text):
         if shell not in ("bash", "sh", "bash-explicit") or here is None:
             continue  # another shell, or a folder or shell this reading can't know
         here = posixpath.normpath(here) if here else ""
@@ -365,10 +527,14 @@ def named_in_workflows(path, text):
             if opaque:
                 if any(c and c[0] in ("cd", "pushd", "popd") for _, p in members for c in p):
                     here = None
+                if any(_sets_pytest_addopts_in_shell(c) for _, p in members for c in p):
+                    pytest_env_dirty = True
                 continue
             if ending == "&" or any(op not in ("", "&&") for op, _ in members):
                 if any(w and w[0] in ("cd", "pushd", "popd") for _, p in members for w in p):
                     here = None
+                if any(_sets_pytest_addopts_in_shell(w) for _, p in members for w in p):
+                    pytest_env_dirty = True
                 continue  # || or a background job: a failure may be swallowed or never seen
             # Under bash -e a failure inside an && list stops the step only in its final pipeline, or anywhere in
             # it when it is the script's last list (its status becomes the script's). A pipeline's status is its
@@ -378,6 +544,8 @@ def named_in_workflows(path, text):
             heads_cd = all(len(p) == 1 and p[0] and plain_cd(p[0]) for _, p in members[:-1])
             for i, (_, pipe) in enumerate(members):
                 decides = last or (i == len(members) - 1 and heads_cd)
+                if any(_sets_pytest_addopts_in_shell(w) for w in pipe if w):
+                    pytest_env_dirty = True
                 if len(pipe) == 1 and pipe[0] and pipe[0][0] in ("cd", "pushd", "popd"):
                     here = posixpath.normpath(posixpath.join(here, pipe[0][1])) if here is not None and plain_cd(pipe[0]) else None
                     continue
@@ -391,7 +559,7 @@ def named_in_workflows(path, text):
                         continue  # variables and globs: not plain
                     if k < len(pipe) - 1 and shell != "bash-explicit":
                         continue
-                    for t in runs(words):
+                    for t in runs(words, allow_pytest=not pytest_env_dirty):
                         if posixpath.normpath(posixpath.join(here, t)) == path:
                             return True
     return False
@@ -407,66 +575,619 @@ def plan(tests, text, skips):
     return run, skipped
 
 
-MAIN = re.compile(r"""^if\s+__name__\s*==\s*['"]__main__['"]\s*:(.*)""", re.M | re.S)
-UNITTEST_MAIN = re.compile(r"unittest\.main")
-PYTEST_MAIN = re.compile(r"pytest\.main")
+SCRIPT_ONLY_KINDS = ("import_exit", "main_only")
 
 
-def referenced(body):
-    """Names the code itself uses (calls, lists of test functions, attributes), so a comment or a docstring that
-    only mentions a test does not count as running it. Strings never count: over-running a test is safe,
-    leaving one out is not."""
+def load_script_only(path=SCRIPT_ONLY):
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        has_kind_col = reader.fieldnames is not None and "kind" in reader.fieldnames
+        rows = list(reader)
+    seen = set()
+    for r in rows:
+        p = (r.get("path") or "").strip()
+        kind = (r.get("kind") or "").strip() if has_kind_col else "import_exit"
+        if (
+            not p
+            or p != r.get("path")
+            or "\\" in p
+            or kind not in SCRIPT_ONLY_KINDS
+            or (has_kind_col and kind != r.get("kind"))
+            or not (r.get("why") or "").strip()
+            or not (r.get("until") or "").strip()
+        ):
+            raise ValueError("script-only row needs exact forward-slash path, valid kind, why, and until: %r" % r)
+        if p in seen:
+            raise ValueError("duplicate script-only path: %r" % p)
+        seen.add(p)
+        r["kind"] = kind
+    return rows
+
+
+def script_only_for(path, rows):
+    """Exact forward-slash path match in rows/script-only.csv."""
+    for r in rows:
+        if r["path"] == path:
+            return r
+    return None
+
+
+def _default_script_only(repo):
+    p = os.path.join(repo, "tools", "unrun-tests", "rows", "script-only.csv")
+    return load_script_only(p) if os.path.isfile(p) else []
+
+
+def load_run_from_folder(path=RUN_FROM_FOLDER):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    seen = set()
+    for r in rows:
+        p = (r.get("path") or "").strip()
+        parts = p.split("/") if p else []
+        if (
+            not p
+            or p != r.get("path")
+            or "\\" in p
+            or p.startswith("/")
+            or "/" not in p
+            or any(seg in ("", ".", "..") for seg in parts)
+            or not (r.get("why") or "").strip()
+            or not (r.get("until") or "").strip()
+        ):
+            raise ValueError(
+                "run-from-folder row needs exact forward-slash subfolder path, why, and until: %r" % r
+            )
+        if p in seen:
+            raise ValueError("duplicate run-from-folder path: %r" % p)
+        seen.add(p)
+    return rows
+
+
+def run_from_folder_for(path, rows):
+    """Exact forward-slash path match in rows/run-from-folder.csv."""
+    for r in rows:
+        if r["path"] == path:
+            return r
+    return None
+
+
+def _default_run_from_folder(repo):
+    p = os.path.join(repo, "tools", "unrun-tests", "rows", "run-from-folder.csv")
+    return load_run_from_folder(p) if os.path.isfile(p) else []
+
+
+def working_dir_for(path, repo=REPO, run_from_folder=None):
+    """Choose working directory BEFORE execution from explicit rows/run-from-folder.csv (no blind retry)."""
+    rows = _default_run_from_folder(repo) if run_from_folder is None else run_from_folder
+    folder = os.path.dirname(path)
+    if folder and run_from_folder_for(path, rows) is not None:
+        return os.path.join(repo, folder), " (from its folder)"
+    return repo, ""
+
+
+PYTEST_ASYNC_WARNING_FILTER = "error:async def functions are not natively supported"
+PYTEST_ZERO_COLLECTED_REQUIRES_ROW = True
+PYTEST_RECEIPT_REQUIRED = True
+PYTEST_SUBTESTS_SEPARATED = True
+PYTEST_ZERO_DESELECTED_REQUIRED = True
+PYTEST_MODULE_SKIP_FAILS_CLOSED = True
+PYTEST_ADDOPTS_STRIPPED = True
+WORKFLOW_CONDITION_CHECK = True
+DIRECT_SCRIPT_NO_ARGS = True
+LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row", "stale_run_from_folder_row")
+
+
+def _is_main_guard(node):
+    """True for `if __name__ == "__main__":` (or reversed operands) as an actual AST If node."""
+    if not isinstance(node, ast.If):
+        return False
+    t = node.test
+    if not (isinstance(t, ast.Compare) and len(t.ops) == 1 and isinstance(t.ops[0], ast.Eq) and len(t.comparators) == 1):
+        return False
+    a, b = t.left, t.comparators[0]
+    return (
+        (isinstance(a, ast.Name) and a.id == "__name__" and isinstance(b, ast.Constant) and b.value == "__main__")
+        or (isinstance(b, ast.Name) and b.id == "__name__" and isinstance(a, ast.Constant) and a.value == "__main__")
+    )
+
+
+def _dotted_name(node):
+    if isinstance(node, ast.Name):
+        return [node.id]
+    if isinstance(node, ast.Attribute):
+        prefix = _dotted_name(node.value)
+        return prefix + [node.attr] if prefix else []
+    return []
+
+
+def _has_main_guard(body):
+    """True when body parses and has a real top-level `if __name__ == '__main__':` AST guard."""
     try:
         tree = ast.parse(body)
     except SyntaxError:
-        return set()
-    out = set()
+        return False
+    return any(_is_main_guard(n) for n in tree.body)
+
+
+def _has_pytest_defs(body):
+    """Advisory helper used only by --lint to flag stale main_only rows that gained test* / Test* / TestCase defs.
+    Never used to skip pytest."""
+    try:
+        tree = ast.parse(body)
+    except SyntaxError:
+        return False
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test"):
+            return True
+        if isinstance(node, ast.ClassDef):
+            if node.name.startswith("Test"):
+                return True
+            for base in node.bases:
+                parts = _dotted_name(base)
+                if parts and parts[-1] in ("TestCase", "IsolatedAsyncioTestCase"):
+                    return True
+    return False
+
+
+def lint_test_file(body):
+    """Advisory AST lint returning [(rule, lineno, detail), ...]. Never used to skip pytest.
+    Flags:
+    - import_time_exit: module-scope exit/SystemExit outside if __name__ == '__main__' (suggests rows/script-only.csv or main guard)
+    - forced_process_exit: os._exit usage (including atexit/Thread) that can force exit 0 after test failure."""
+    try:
+        tree = ast.parse(body)
+    except SyntaxError as e:
+        return [("import_time_exit", e.lineno or 1, "SyntaxError: %s" % e.msg)]
+
+    sys_mods, os_mods, builtin_mods = {"sys"}, {"os"}, {"builtins"}
+    exit_funcs, os_exit_funcs, se_names = {"exit", "quit"}, set(), {"SystemExit"}
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name):
-            out.add(node.id)
-        elif isinstance(node, ast.Attribute):
-            out.add(node.attr)
-    return out
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                b = a.asname or a.name.split(".")[0]
+                if a.name == "sys":
+                    sys_mods.add(b)
+                elif a.name == "os":
+                    os_mods.add(b)
+                elif a.name == "builtins":
+                    builtin_mods.add(b)
+        elif isinstance(node, ast.ImportFrom):
+            for a in node.names:
+                b = a.asname or a.name
+                if node.module == "sys" and a.name == "exit":
+                    exit_funcs.add(b)
+                elif node.module == "os" and a.name == "_exit":
+                    exit_funcs.add(b)
+                    os_exit_funcs.add(b)
+                elif node.module == "builtins":
+                    if a.name in ("exit", "quit"):
+                        exit_funcs.add(b)
+                    elif a.name == "SystemExit":
+                        se_names.add(b)
+
+    def _is_exit_ref(n):
+        parts = _dotted_name(n)
+        if len(parts) == 1:
+            return parts[0] in exit_funcs
+        if len(parts) == 2:
+            m, attr = parts
+            return (
+                (m in sys_mods and attr == "exit")
+                or (m in os_mods and attr == "_exit")
+                or (m in builtin_mods and attr in ("exit", "quit"))
+            )
+        return False
+
+    def _is_os_exit_ref(n):
+        parts = _dotted_name(n)
+        return (len(parts) == 1 and parts[0] in os_exit_funcs) or (
+            len(parts) == 2 and parts[0] in os_mods and parts[1] == "_exit"
+        )
+
+    def _walk_eval_at_import(node):
+        """Yield AST nodes evaluated at module import (skipping function/lambda bodies, keeping defaults/decorators/class bodies)."""
+        stack = [node]
+        while stack:
+            cur = stack.pop()
+            yield cur
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                stack.extend(cur.decorator_list)
+                stack.extend(cur.args.defaults)
+                stack.extend(d for d in cur.args.kw_defaults if d is not None)
+                continue
+            if isinstance(cur, ast.Lambda):
+                stack.extend(cur.args.defaults)
+                stack.extend(d for d in cur.args.kw_defaults if d is not None)
+                continue
+            stack.extend(ast.iter_child_nodes(cur))
+
+    findings = []
+    seen = set()
+
+    def _add(rule, node, detail):
+        key = (rule, getattr(node, "lineno", 1))
+        if key not in seen:
+            seen.add(key)
+            findings.append((rule, key[1], detail))
+
+    for stmt in tree.body:
+        if _is_main_guard(stmt):
+            continue
+        for sub in _walk_eval_at_import(stmt):
+            if isinstance(sub, ast.Call) and _is_exit_ref(sub.func):
+                _add("import_time_exit", sub, "module-scope exit call (%s)" % ".".join(_dotted_name(sub.func)))
+            elif isinstance(sub, ast.Raise) and sub.exc is not None:
+                exc = sub.exc.func if isinstance(sub.exc, ast.Call) else sub.exc
+                parts = _dotted_name(exc)
+                if (len(parts) == 1 and parts[0] in se_names) or (
+                    len(parts) == 2 and parts[0] in builtin_mods and parts[1] == "SystemExit"
+                ):
+                    _add("import_time_exit", sub, "module-scope SystemExit raise")
+
+    for node in ast.walk(tree):
+        if _is_os_exit_ref(node):
+            _add("forced_process_exit", node, "references os._exit (can bypass test failure exit status)")
+
+    findings.sort(key=lambda x: (x[1], x[0]))
+    return findings
 
 
-def run_commands(path, repo=REPO):
-    """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
-    one that checks at import time, runs as the script it was written as. pytest also runs it when the script
-    would leave tests out: a test function the file never calls, or TestCases with no unittest/pytest runner."""
+def _has_import_time_exit(body):
+    """True when lint_test_file reports an import_time_exit finding (required for a script-only.csv row to stay active)."""
+    return any(rule == "import_time_exit" for rule, _, _ in lint_test_file(body))
+
+
+def run_commands(path, repo=REPO, script_only=None):
+    """How to run a file from the repository root (replaces PR 3's static __main__ reading).
+    Always runs pytest, except exact rows in rows/script-only.csv with kind=import_exit whose file still
+    lints import_time_exit (a stale row loses exemption and runs pytest too). Files with a real top-level
+    AST `if __name__ == '__main__':` guard ALSO run as a script first, and both runs must pass."""
+    rostered = _default_script_only(repo) if script_only is None else script_only
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
-    main = MAIN.search(body)
-    funcs = re.findall(r"^def (test_\w+)", body, re.M)
-    cases = re.search(r"^class \w+\(.*TestCase", body, re.M)
-    if not main:
-        script, pytest = not (funcs or cases), bool(funcs or cases)
-    else:
-        block = main.group(1)
-        uncalled = [n for n in funcs if n not in referenced(body)]
-        runs_cases = UNITTEST_MAIN.search(block) or PYTEST_MAIN.search(block)
-        script, pytest = True, bool(not PYTEST_MAIN.search(block) and (uncalled or (cases and not runs_cases)))
-    out = []
-    if script:
-        out.append([sys.executable, path])
-    if pytest:
-        out.append([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", path])
-    return out
+    so = script_only_for(path, rostered)
+    if so is not None and so.get("kind", "import_exit") == "import_exit" and _has_import_time_exit(body):
+        return [[sys.executable, path]]
+    pytest_cmd = [
+        sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        "-W", PYTEST_ASYNC_WARNING_FILTER, path,
+    ]
+    if _has_main_guard(body):
+        return [[sys.executable, path], pytest_cmd]
+    return [pytest_cmd]
 
 
-def attempt(path, cwd, timeout):
-    """Run each command for path in cwd; the first failure is the result. pytest's "no tests collected" (5)
-    counts as a pass, since the script run already covered the file."""
-    res = None
-    for cmd in run_commands(path):
-        if cwd != REPO:
-            cmd = cmd[:-1] + [os.path.basename(path)]
+_PYTEST_HARNESS = r"""
+def _unrun_main():
+    import json, os, sys, pytest
+
+    globals().pop("_unrun_main", None)
+    receipt_path = os.environ.pop("_UNRUN_PYTEST_RECEIPT", "")
+    args = sys.argv[1:]
+    target = args[-1] if args else ""
+    sys.argv = [target] if target else [""]
+
+    _subtest_types = []
+    for _mod_name, _attr in (("_pytest.subtests", "SubtestReport"), ("pytest", "SubtestReport")):
         try:
-            res = subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
+            _cls = getattr(__import__(_mod_name, fromlist=[_attr]), _attr, None)
+            if isinstance(_cls, type) and _cls not in _subtest_types:
+                _subtest_types.append(_cls)
+        except Exception:
+            pass
+    _subtest_types = tuple(_subtest_types)
+
+    def _is_subtest_report(report):
+        if _subtest_types and isinstance(report, _subtest_types):
+            return True
+        return type(report).__name__ in ("SubtestReport", "SubTestReport")
+
+    class _ReceiptPlugin:
+        def __init__(self):
+            self.collected = None
+            self.deselected = 0
+            self.collection_skipped = 0
+            self.interrupted = False
+            self.passed = 0
+            self.failed = 0
+            self.skipped = 0
+            self.errors = 0
+            self.xfailed = 0
+            self.xpassed = 0
+            self.subtests_passed = 0
+            self.subtests_failed = 0
+            self.subtests_skipped = 0
+            self.subtests_xfailed = 0
+            self.subtests_xpassed = 0
+            self._finished = set()
+
+        def pytest_keyboard_interrupt(self, excinfo):
+            self.interrupted = True
+
+        def pytest_deselected(self, items):
+            self.deselected += len(items)
+
+        def pytest_collectreport(self, report):
+            if report.failed:
+                self.errors += 1
+            if report.skipped:
+                self.collection_skipped += 1
+
+        def pytest_collection_finish(self, session):
+            self.collected = len(session.items)
+
+        def pytest_runtest_logreport(self, report):
+            if _is_subtest_report(report):
+                wasxfail = hasattr(report, "wasxfail")
+                if report.failed:
+                    self.subtests_failed += 1
+                elif report.skipped:
+                    if wasxfail:
+                        self.subtests_xfailed += 1
+                    else:
+                        self.subtests_skipped += 1
+                elif report.passed:
+                    if wasxfail:
+                        self.subtests_xpassed += 1
+                    else:
+                        self.subtests_passed += 1
+                return
+            if report.when == "call":
+                self._finished.add(report.nodeid)
+                wasxfail = hasattr(report, "wasxfail")
+                if report.failed:
+                    self.failed += 1
+                elif report.skipped:
+                    if wasxfail:
+                        self.xfailed += 1
+                    else:
+                        self.skipped += 1
+                elif report.passed:
+                    if wasxfail:
+                        self.xpassed += 1
+                    else:
+                        self.passed += 1
+            elif report.when == "setup":
+                if report.failed:
+                    self._finished.add(report.nodeid)
+                    self.errors += 1
+                elif report.skipped:
+                    self._finished.add(report.nodeid)
+                    if hasattr(report, "wasxfail"):
+                        self.xfailed += 1
+                    else:
+                        self.skipped += 1
+            elif report.when == "teardown" and report.failed:
+                self.errors += 1
+
+    plugin = _ReceiptPlugin()
+    rc = int(pytest.main(args, plugins=[plugin]))
+    if receipt_path:
+        payload = {
+            "rc": rc,
+            "collected": plugin.collected,
+            "deselected": plugin.deselected,
+            "collection_skipped": plugin.collection_skipped,
+            "interrupted": plugin.interrupted,
+            "finished": len(plugin._finished),
+            "passed": plugin.passed,
+            "failed": plugin.failed,
+            "skipped": plugin.skipped,
+            "errors": plugin.errors,
+            "xfailed": plugin.xfailed,
+            "xpassed": plugin.xpassed,
+            "subtests_passed": plugin.subtests_passed,
+            "subtests_failed": plugin.subtests_failed,
+            "subtests_skipped": plugin.subtests_skipped,
+            "subtests_xfailed": plugin.subtests_xfailed,
+            "subtests_xpassed": plugin.subtests_xpassed,
+        }
+        with open(receipt_path, "w", encoding="utf-8") as _f:
+            json.dump(payload, _f)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    sys.exit(rc)
+
+_unrun_main()
+"""
+
+
+def _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=False):
+    """Run a single pytest invocation in an isolated subprocess with a private temp receipt file (kept out of
+    stdout and __main__ globals; fails closed on accidental forced exits, deselection, module-level collection
+    skips, receipt mismatches, and truncation). Inherited PYTEST_ADDOPTS is stripped from the subprocess env.
+    collected == 0 (exit 5 or overridden exit 0) passes ONLY when allow_zero_collected is True (a passing script
+    run on a file explicitly rostered as kind=main_only in rows/script-only.csv) with deselected == 0,
+    collection_skipped == 0, failed == 0, errors == 0, and interrupted is False."""
+    idx = cmd.index("pytest")
+    pytest_args = cmd[idx + 1:]
+    with tempfile.TemporaryDirectory() as td:
+        receipt_file = os.path.join(td, "receipt.json")
+        if PYTEST_ADDOPTS_STRIPPED:
+            env = {k: v for k, v in os.environ.items() if k.upper() != "PYTEST_ADDOPTS"}
+        else:
+            env = dict(os.environ)
+        env["_UNRUN_PYTEST_RECEIPT"] = receipt_file
+        run_cmd = [cmd[0], "-c", _PYTEST_HARNESS] + pytest_args
+        try:
+            res = subprocess.run(
+                run_cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL,
+                text=True, timeout=timeout, env=env,
+            )
         except subprocess.TimeoutExpired as e:
             out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-            return subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
-        if res.returncode == 5 and "pytest" in cmd:
-            res = subprocess.CompletedProcess(cmd, 0, res.stdout, res.stderr)
+            proc = subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
+            proc.receipt = None
+            return proc
+        receipt = None
+        if os.path.isfile(receipt_file):
+            try:
+                with open(receipt_file, encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    receipt = data
+            except (OSError, ValueError):
+                receipt = None
+
+    rc = res.returncode
+    stderr = res.stderr or ""
+    collected = receipt.get("collected") if isinstance(receipt, dict) else None
+    deselected = receipt.get("deselected") if isinstance(receipt, dict) else None
+    collection_skipped = receipt.get("collection_skipped") if isinstance(receipt, dict) else None
+    finished = receipt.get("finished") if isinstance(receipt, dict) else None
+    passed_count = receipt.get("passed") if isinstance(receipt, dict) else None
+    failed_count = receipt.get("failed") if isinstance(receipt, dict) else None
+    skipped_count = receipt.get("skipped") if isinstance(receipt, dict) else None
+    errors_count = receipt.get("errors") if isinstance(receipt, dict) else None
+    xfailed_count = receipt.get("xfailed") if isinstance(receipt, dict) else None
+    xpassed_count = receipt.get("xpassed") if isinstance(receipt, dict) else None
+    subtests_failed = receipt.get("subtests_failed") if isinstance(receipt, dict) else None
+    interrupted = receipt.get("interrupted") if isinstance(receipt, dict) else None
+
+    if rc == 5:
+        if (
+            PYTEST_ZERO_COLLECTED_REQUIRES_ROW
+            and allow_zero_collected
+            and isinstance(receipt, dict)
+            and receipt.get("rc") == 5
+            and type(collected) is int
+            and collected == 0
+            and (not PYTEST_ZERO_DESELECTED_REQUIRED or (type(deselected) is int and deselected == 0))
+            and (not PYTEST_MODULE_SKIP_FAILS_CLOSED or (type(collection_skipped) is int and collection_skipped == 0))
+            and type(failed_count) is int and failed_count == 0
+            and (not PYTEST_SUBTESTS_SEPARATED or (type(subtests_failed) is int and subtests_failed == 0))
+            and type(errors_count) is int and errors_count == 0
+            and interrupted is False
+        ):
+            rc = 0
+        elif isinstance(deselected, int) and deselected > 0:
+            note = "[unrun] pytest exited 5 with deselected=%d (collected=%r, allow_zero_collected=%s)" % (
+                deselected, collected, allow_zero_collected,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif isinstance(collection_skipped, int) and collection_skipped > 0:
+            note = "[unrun] pytest exited 5: module skipped at collection (collection_skipped=%d, collected=%r, allow_zero_collected=%s)" % (
+                collection_skipped, collected, allow_zero_collected,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif (
+            interrupted is True
+            or (isinstance(failed_count, int) and failed_count > 0)
+            or (isinstance(subtests_failed, int) and subtests_failed > 0)
+            or (isinstance(errors_count, int) and errors_count > 0)
+        ):
+            note = "[unrun] pytest exited 5 with failed=%r subtests_failed=%r errors=%r interrupted=%r (collected=%r, allow_zero_collected=%s)" % (
+                failed_count, subtests_failed, errors_count, interrupted, collected, allow_zero_collected,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif type(collected) is int and collected == 0 and not allow_zero_collected:
+            note = "[unrun] pytest exited 5: collected=0 requires a rows/script-only.csv (kind=main_only) or rows/skip.csv row"
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        else:
+            note = "[unrun] pytest exited 5 with collected=%r (allow_zero_collected=%s)" % (collected, allow_zero_collected)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+    elif rc == 0 and PYTEST_RECEIPT_REQUIRED:
+        if receipt is None:
+            rc = 1
+            note = "[unrun] pytest exited 0 without writing receipt (possible forced os._exit)"
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif receipt.get("rc") != 0:
+            rec_rc = receipt.get("rc")
+            rc = int(rec_rc) if isinstance(rec_rc, int) and rec_rc != 0 else 1
+            note = "[unrun] pytest recorded rc=%r before process exited 0 (possible atexit os._exit)" % (rec_rc,)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif PYTEST_ZERO_DESELECTED_REQUIRED and (type(deselected) is not int or deselected > 0):
+            rc = 1
+            note = "[unrun] pytest exited 0 with deselected=%r items (filtered run)" % (deselected,)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif PYTEST_MODULE_SKIP_FAILS_CLOSED and (type(collection_skipped) is not int or collection_skipped > 0):
+            rc = 1
+            note = "[unrun] pytest exited 0 with collection_skipped=%r (module skipped at collection)" % (collection_skipped,)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif type(collected) is not int or not isinstance(finished, int) or finished < collected:
+            rc = 1
+            note = "[unrun] pytest exited 0 after %r/%r collected items (truncated run)" % (finished, collected)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif (
+            type(failed_count) is not int
+            or (PYTEST_SUBTESTS_SEPARATED and (type(subtests_failed) is not int or subtests_failed > 0))
+            or type(errors_count) is not int
+            or type(interrupted) is not bool
+            or failed_count > 0
+            or errors_count > 0
+            or interrupted
+        ):
+            rc = 1
+            note = "[unrun] pytest exited 0 with failed=%r subtests_failed=%r errors=%r interrupted=%r" % (
+                failed_count, subtests_failed, errors_count, interrupted,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif PYTEST_ZERO_COLLECTED_REQUIRES_ROW and collected == 0 and not allow_zero_collected:
+            rc = 1
+            note = "[unrun] pytest exited 0 with collected=0 (requires a rows/script-only.csv kind=main_only or rows/skip.csv row)"
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif (
+            type(passed_count) is not int
+            or type(skipped_count) is not int
+            or type(xfailed_count) is not int
+            or type(xpassed_count) is not int
+            or (passed_count + skipped_count + xfailed_count + xpassed_count) != collected
+        ):
+            rc = 1
+            note = "[unrun] pytest receipt mismatch: collected=%r != passed=%r + skipped=%r + xfailed=%r + xpassed=%r" % (
+                collected, passed_count, skipped_count, xfailed_count, xpassed_count,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+
+    proc = subprocess.CompletedProcess(cmd, rc, res.stdout, stderr)
+    proc.receipt = receipt
+    return proc
+
+
+def format_receipt(receipt):
+    """Short human-readable per-file receipt for CLI output so shrinking suites are visible even when green."""
+    if not isinstance(receipt, dict):
+        return "[no-receipt]"
+    if receipt.get("script_only"):
+        return "[script-only]"
+    c = receipt.get("collected")
+    parts = ["collected=%s" % ("?" if c is None else c), "passed=%d" % receipt.get("passed", 0)]
+    for k in (
+        "failed", "skipped", "errors", "xfailed", "xpassed", "deselected", "collection_skipped",
+        "subtests_passed", "subtests_failed", "subtests_skipped", "subtests_xfailed", "subtests_xpassed",
+    ):
+        v = receipt.get(k, 0)
+        if v:
+            parts.append("%s=%d" % (k, v))
+    if receipt.get("interrupted"):
+        parts.append("interrupted=1")
+    return "[" + " ".join(parts) + "]"
+
+
+def attempt(path, cwd, timeout, repo=REPO, script_only=None):
+    """Run each command for path in cwd; the first failure is the result.
+    Pytest runs through the collection-count and receipt hook so collected == 0 passes ONLY when a file
+    is explicitly rostered as kind=main_only in rows/script-only.csv and its script run passed; missing,
+    clobbered, mismatched, or truncated receipts fail closed."""
+    rostered = _default_script_only(repo) if script_only is None else script_only
+    cmds = run_commands(path, repo, script_only=rostered)
+    ran_script = any("pytest" not in cmd for cmd in cmds)
+    has_pytest = any("pytest" in cmd for cmd in cmds)
+    so = script_only_for(path, rostered)
+    allow_zero_collected = bool(ran_script and so is not None and so.get("kind", "import_exit") == "main_only")
+    res = None
+    for cmd in cmds:
+        if cwd != repo:
+            cmd = cmd[:-1] + [os.path.basename(path)]
+        if "pytest" in cmd:
+            res = _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=allow_zero_collected)
+        else:
+            try:
+                res = subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
+            except subprocess.TimeoutExpired as e:
+                out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+                res = subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
+            res.receipt = {"script_only": True} if (not has_pytest and res.returncode == 0) else None
         if res.returncode:
             return res
     return res
@@ -475,32 +1196,148 @@ def attempt(path, cwd, timeout):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--list", action="store_true", help="print the plan and exit")
+    ap.add_argument("--lint", action="store_true", help="run advisory AST lint for import-time/forced exits and exit")
     ap.add_argument("--timeout", type=int, default=600)
     a = ap.parse_args(argv)
-    run, skipped = plan(tracked_tests(), workflow_text(), load_skips())
+    skips = load_skips()
+    script_only = load_script_only()
+    run_from_folder = load_run_from_folder() if os.path.isfile(RUN_FROM_FOLDER) else []
+    run, skipped = plan(tracked_tests(), workflow_text(), skips)
     if a.list:
+        n_ie = 0
+        n_mo = 0
+        n_rf = 0
         for p in run:
-            print("run   %s" % p)
+            cmds = run_commands(p, REPO, script_only)
+            kinds = "+".join("pytest" if "pytest" in c else "script" for c in cmds)
+            notes = []
+            so = script_only_for(p, script_only)
+            if so is not None:
+                so_kind = so.get("kind", "import_exit")
+                if so_kind == "import_exit":
+                    if kinds == "script":
+                        n_ie += 1
+                        notes.append("script-only (import_exit): %s; until: %s" % (so["why"], so["until"]))
+                    else:
+                        notes.append("STALE script-only row (import_exit): no import_time_exit; remove from rows/script-only.csv")
+                elif so_kind == "main_only":
+                    if kinds == "script+pytest":
+                        n_mo += 1
+                        notes.append("main_only (collected=0 ok): %s; until: %s" % (so["why"], so["until"]))
+                    else:
+                        notes.append("STALE script-only row (main_only): no __main__ guard; remove from rows/script-only.csv")
+            rf = run_from_folder_for(p, run_from_folder)
+            if rf is not None:
+                n_rf += 1
+                notes.append("from its folder: %s; until: %s" % (rf["why"], rf["until"]))
+            note = ("  (" + "; ".join(notes) + ")") if notes else ""
+            print("run   %-13s %s%s" % (kinds, p, note))
         for p, r in skipped:
             print("skip  %s  (%s: %s)" % (p, r["kind"], r["why"]))
-        print("%d to run, %d skipped by rows/skip.csv" % (len(run), len(skipped)))
+        print(
+            "%d to run (%d import_exit + %d main_only via rows/script-only.csv, %d from folder via rows/run-from-folder.csv), %d skipped by rows/skip.csv"
+            % (len(run), n_ie, n_mo, n_rf, len(skipped))
+        )
         return 0
+    if a.lint:
+        unrostered = 0
+        total = 0
+        for p in run:
+            with open(os.path.join(REPO, p), encoding="utf-8") as f:
+                findings = lint_test_file(f.read())
+            so = script_only_for(p, script_only)
+            for rule, lineno, detail in findings:
+                total += 1
+                if rule == "import_time_exit" and so is not None and so.get("kind", "import_exit") == "import_exit":
+                    tag = "rostered"
+                else:
+                    tag = "WARN"
+                    unrostered += 1
+                print("%s  %s:%d  %s  %s" % (tag, p, lineno, rule, detail))
+        for so in script_only:
+            full = os.path.join(REPO, so["path"])
+            so_kind = so.get("kind", "import_exit")
+            if not os.path.isfile(full):
+                total += 1
+                unrostered += 1
+                print("WARN  %s:1  stale_script_only_row  rostered file missing (kind: %s; until: %s)" % (so["path"], so_kind, so["until"]))
+                continue
+            with open(full, encoding="utf-8") as f:
+                src = f.read()
+            if so_kind == "import_exit":
+                if not _has_import_time_exit(src):
+                    total += 1
+                    unrostered += 1
+                    print(
+                        "WARN  %s:1  stale_script_only_row  rostered import_exit in rows/script-only.csv has no import_time_exit (until: %s)"
+                        % (so["path"], so["until"])
+                    )
+            elif so_kind == "main_only":
+                if _has_import_time_exit(src) or not _has_main_guard(src) or _has_pytest_defs(src):
+                    total += 1
+                    unrostered += 1
+                    print(
+                        "WARN  %s:1  stale_script_only_row  rostered main_only in rows/script-only.csv is stale (requires __main__ guard, no import_time_exit, no pytest defs; until: %s)"
+                        % (so["path"], so["until"])
+                    )
+        for rf in run_from_folder:
+            full = os.path.join(REPO, rf["path"])
+            if not os.path.isfile(full):
+                total += 1
+                unrostered += 1
+                print("WARN  %s:1  stale_run_from_folder_row  rostered file missing (until: %s)" % (rf["path"], rf["until"]))
+        print("%d lint findings across %d scheduled files (%d unrostered)" % (total, len(run), unrostered))
+        return 1 if unrostered else 0
     failed = []
+    totals = {
+        "collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0,
+        "deselected": 0, "collection_skipped": 0, "subtests_passed": 0, "subtests_failed": 0, "script_only": 0,
+    }
     for p in run:
         t0 = time.time()
-        res, where = attempt(p, REPO, a.timeout), ""
-        if res.returncode:
-            # Some older suites open their rows by a path relative to their own folder; try them there too.
-            again = attempt(p, os.path.join(REPO, os.path.dirname(p)), a.timeout)
-            if again.returncode == 0:
-                res, where = again, " (from its folder)"
+        so = script_only_for(p, script_only)
+        if so is not None and so.get("kind", "import_exit") == "import_exit":
+            with open(os.path.join(REPO, p), encoding="utf-8") as f:
+                if not _has_import_time_exit(f.read()):
+                    print("WARN  stale rows/script-only.csv import_exit entry %s (no import_time_exit; running pytest too)" % p)
+        cwd, where = working_dir_for(p, REPO, run_from_folder)
+        res = attempt(p, cwd, a.timeout, REPO, script_only)
+        rec = getattr(res, "receipt", None)
+        if isinstance(rec, dict):
+            if rec.get("script_only"):
+                totals["script_only"] += 1
+            else:
+                if isinstance(rec.get("collected"), int):
+                    totals["collected"] += rec["collected"]
+                    if so is not None and so.get("kind") == "main_only" and rec["collected"] > 0:
+                        print("WARN  stale rows/script-only.csv main_only entry %s (collected=%d; remove row)" % (p, rec["collected"]))
+                for k in ("passed", "failed", "skipped", "errors", "deselected", "collection_skipped", "subtests_passed", "subtests_failed"):
+                    totals[k] += rec.get(k, 0)
         tail = (res.stdout + res.stderr).strip().splitlines()[-1:] or [""]
-        print("%s %5.1fs  %s%s  %s" % ("ok  " if res.returncode == 0 else "FAIL", time.time() - t0, p, where, tail[0][:120]))
+        print(
+            "%s %5.1fs  %-28s  %s%s  %s"
+            % ("ok  " if res.returncode == 0 else "FAIL", time.time() - t0, format_receipt(rec), p, where, tail[0][:120])
+        )
         if res.returncode:
             failed.append((p, res.stdout + res.stderr))
     for p, log in failed:
         print("\n==== %s\n%s" % (p, log[-4000:]))
-    print("\n%d run, %d failed, %d skipped by rows/skip.csv" % (len(run), len(failed), len(skipped)))
+    extra = ""
+    if totals["deselected"]:
+        extra += " deselected=%d" % totals["deselected"]
+    if totals["collection_skipped"]:
+        extra += " collection_skipped=%d" % totals["collection_skipped"]
+    if totals["subtests_passed"]:
+        extra += " subtests_passed=%d" % totals["subtests_passed"]
+    if totals["subtests_failed"]:
+        extra += " subtests_failed=%d" % totals["subtests_failed"]
+    print(
+        "\n%d run, %d failed, %d skipped by rows/skip.csv (%d script-only; pytest totals: collected=%d passed=%d skipped=%d failed=%d errors=%d%s)"
+        % (
+            len(run), len(failed), len(skipped), totals["script_only"],
+            totals["collected"], totals["passed"], totals["skipped"], totals["failed"], totals["errors"], extra,
+        )
+    )
     return 1 if failed else 0
 
 

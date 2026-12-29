@@ -41,7 +41,7 @@ jobs:
         working-directory: modules/derpish/findings/metal
         run: node test_compare_tiles.cjs
       - name: Derpish Kernel fork (gate as rows vs the reference kernel)
-        run: python modules/derpish/findings/kernel/test_dkernel.py 150
+        run: python modules/derpish/findings/kernel/test_dkernel.py
       - name: On-the-fly chooser (rungs and rules as rows)
         run: python modules/derpish/findings/choose/test_choose.py
 

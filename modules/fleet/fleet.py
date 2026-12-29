@@ -45,6 +45,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "modules", "switchboard"))
+import shlex
 import switchboard as sb  # noqa: E402
 
 BUILT = ("qemu", "wsl", "fake")
@@ -136,7 +137,7 @@ class Mirror:
     def update(self, entries, now=None):
         listing = []
         for e in entries:
-            if e.get("local") or e["data"] is None:
+            if e.get("local") or e["data"] is None or not sb.NAME_RE.fullmatch(e["name"]):
                 continue
             p = os.path.join(self.files, e["name"])
             if not os.path.exists(p):
@@ -214,8 +215,11 @@ class RelayHandler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _member(self):
-        tok = (self.headers.get("Authorization") or "").replace("Bearer ", "", 1)
-        return self.server.fleet.member_for(tok)
+        auth = self.headers.get_all("Authorization", [])
+        if len(auth) != 1 or not auth[0].startswith("Bearer "):
+            return None
+        tok = auth[0][7:]
+        return self.server.fleet.member_for(tok) if tok.isascii() and not any(c.isspace() for c in tok) else None
 
     def do_GET(self):
         h, parts = self.server.fleet, self.path.strip("/").split("/")
@@ -240,14 +244,31 @@ class RelayHandler(http.server.BaseHTTPRequestHandler):
         parts = self.path.strip("/").split("/")
         if not member or parts[0] != "bus" or len(parts) != 2:
             return self._send(403)
-        n = int(self.headers.get("Content-Length") or 0)
+        sizes = self.headers.get_all("Content-Length", [])
+        if len(sizes) != 1 or "Transfer-Encoding" in self.headers:
+            return self._send(400)
+        size = sizes[0]
+        if not size.isascii() or not size.isdecimal():
+            return self._send(400)
+        if len(size) > 12:
+            return self._send(413)
+        n = int(size)
         if n > sb.BATCH_MAX * 2:
             return self._send(413)
-        why = self.server.fleet.mirror.drop(member, parts[1], self.rfile.read(n))
+        body = self.rfile.read(n)
+        if len(body) != n:
+            return self._send(400)
+        why = self.server.fleet.mirror.drop(member, parts[1], body)
         self._send(400 if why else 200, (why or "ok").encode(), "text/plain")
 
 
 # ---------------------------------------------------------------- providers
+def bridge_command(port):
+    args = [sys.executable, os.path.abspath(__file__), "bridge", str(int(port))]
+    command = subprocess.list2cmdline(args) if os.name == "nt" else shlex.join(args)
+    return command.replace(",", ",,")
+
+
 class Provider:
     name = ""
 
@@ -326,8 +347,14 @@ class PipeProvider(Provider):
         if self.status(member) != "running":
             return None
         listing = mirror.current()
-        msg = {"listing": listing, "files": {it["name"]: base64.b64encode(mirror.read(it["name"])).decode()
-                                             for it in listing["files"] if it["name"] not in have}}
+        files = {}
+        for item in listing["files"]:
+            name = item["name"]
+            if name not in have:
+                data = mirror.read(name)
+                if data is not None:
+                    files[name] = base64.b64encode(data).decode()
+        msg = {"listing": listing, "files": files}
         p = subprocess.run(self.command(member, self._meta(member)["token"]), input=json.dumps(msg),
                            capture_output=True, text=True, timeout=1800)
         if p.returncode != 0:
@@ -428,9 +455,9 @@ class QemuProvider(Provider):
         kvm = os.access("/dev/kvm", os.W_OK)
         cmd = ["qemu-system-x86_64", "-accel", "kvm" if kvm else "tcg", "-cpu", "host" if kvm else "max",
                "-smp", str(meta["cpus"]), "-m", str(meta["mem_mb"]), "-display", "none", "-monitor", "none",
-               "-drive", "file=%s,if=virtio" % os.path.join(d, "disk.qcow2"),
-               "-netdev", "user,id=n0,restrict=on,guestfwd=tcp:%s-cmd:%s %s bridge %s" % (
-                   self.GUEST, sys.executable, os.path.abspath(__file__), port),
+               "-drive", "file=%s,if=virtio" % os.path.join(d, "disk.qcow2").replace(",", ",,"),
+               "-netdev", "user,id=n0,restrict=on,guestfwd=tcp:%s-cmd:%s" % (
+                   self.GUEST, bridge_command(port)),
                "-device", "virtio-net-pci,netdev=n0",
                "-smbios", "type=1,serial=ds=nocloud;s=http://%s/seed/%s/" % (self.GUEST, meta["token"]),
                "-serial", "file:" + os.path.join(d, "serial.log"), "-pidfile", os.path.join(d, "qemu.pid"),
@@ -494,7 +521,7 @@ class Host:
         return t[member]
 
     def member_for(self, token):
-        return next((m for m, t in self._tokens().items() if token and secrets.compare_digest(t, token)), None)
+        return next((m for m, t in self._tokens().items() if token and token.isascii() and secrets.compare_digest(t, token)), None)
 
     def seed(self, token):
         member = self.member_for(token)
@@ -548,9 +575,9 @@ class Host:
             ents = sb.current(f)
         rows = []
         live_grants = {g["box"]: g for g in sb.grants(ents, grantee=me, at=f.now)}
-        minted = sorted(int(x["id"].rsplit("-", 1)[1]) for x in ents.values() if x.get("kind") == "member"
+        minted = sorted(int(x["id"][len("member:" + g["prefix"]):]) for x in ents.values() if x.get("kind") == "member"
                         for g in mine.values() if x["id"].startswith("member:" + g["prefix"])
-                        and x["id"].rsplit("-", 1)[1].isdigit())
+                        and x["id"][len("member:" + g["prefix"]):].isdigit())
         nxt = (minted[-1] if minted else 0) + 1
         errors = dict(report["errors"])
         for e in sorted((x for x in ents.values() if x.get("kind") == "vm" and x.get("host") in mine),
@@ -574,6 +601,7 @@ class Host:
                 set_("last_error", "the %s provider isn't built yet" % prov)
                 continue
             p = self.provider(prov)
+            published = False
             try:
                 seen = p.status(member) if member else "absent"
                 if wish == "gone":
@@ -594,6 +622,7 @@ class Host:
                              (vid, "seen", sb.utc(t), "observed")]
                     sb.publish(self.bus, self.writer, rows, state_path=self.state_path, written_at=sb.utc(t))
                     rows = []
+                    published = True
                     p.create(member, self.token_for(member), e, self.relay_url)
                     report["did"].append("made %s as %s" % (vid, member))
                 elif wish == "stopped":
@@ -623,7 +652,7 @@ class Host:
                 set_("state", "failed")
                 set_("last_error", str(err)[:300])
                 set_("seen", sb.utc(t))
-                if member and ents.get("member:" + member, {}).get("writer") == "yes":
+                if published or (member and ents.get("member:" + member, {}).get("writer") == "yes"):
                     rows.append(("member:" + member, "writer", "no", "observed"))
                 report["errors"].append((vid, str(err)))
         if rows:

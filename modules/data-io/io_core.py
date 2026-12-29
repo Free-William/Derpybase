@@ -19,6 +19,7 @@ installed and asked for, never bundled.
 import csv
 import datetime as dt
 import decimal
+import math
 import hashlib
 import json
 import os
@@ -132,16 +133,19 @@ def kernel_value(v, itype):
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, dt.datetime):
+        if itype == "date" and v.tzinfo is None and v.time() == dt.time():
+            return v.date().isoformat()
         return v.isoformat()
     if isinstance(v, dt.date):
         return v.isoformat()
     if isinstance(v, decimal.Decimal):
-        return format(decimal.Context(prec=100).normalize(v) if v == v.to_integral() else v, "f")
+        return format(v.to_integral_value() if v.is_finite() and v == v.to_integral_value() else v, "f")
     if isinstance(v, float):
-        if v != v:
-            return None
-        d = decimal.Decimal(repr(v))
-        return format(d, "f") if itype != "int64" else str(int(v))
+        if not math.isfinite(v):
+            return repr(v)
+        if itype == "int64" and v.is_integer():
+            return str(int(v))
+        return format(decimal.Decimal(repr(v)), "f")
     if isinstance(v, int):
         return str(v)
     s = str(v)
@@ -153,7 +157,7 @@ def kernel_value(v, itype):
             return "false"
     if itype in ("decimal", "double") and re.fullmatch(r"\s*-?[0-9]+(\.[0-9]+)?[eE][-+]?[0-9]+\s*", s):
         return format(decimal.Decimal(s.strip()), "f")
-    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s, re.ASCII):
+    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ]00:00:00(?:\.0+)?", s, re.ASCII):
         return s[:10]
     return s
 

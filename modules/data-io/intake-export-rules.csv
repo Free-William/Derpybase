@@ -1,0 +1,3 @@
+id,rule,test
+DIO-01,Keep fractional and nonfinite input visible and preserve exact decimal digits and calendar dates,test_exact_source_values
+DIO-02,Preflight every delivery before promotion and append the decision only after first successful load,test_refused_promotion_leaves_mapping_unchanged

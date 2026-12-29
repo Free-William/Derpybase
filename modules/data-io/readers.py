@@ -511,7 +511,7 @@ def read_xlsx(path):
             elif vals and all(isinstance(v, int) and not isinstance(v, bool) for v in vals):
                 declared[n] = "int64"
             elif vals and all(hasattr(v, "date") and hasattr(v, "hour") for v in vals):
-                declared[n] = "date" if all((v.hour, v.minute, v.second) == (0, 0, 0) for v in vals) else "datetime"
+                declared[n] = "date" if all((v.hour, v.minute, v.second, v.microsecond) == (0, 0, 0, 0) for v in vals) else "datetime"
         rows = [{n: kernel_value(r[i] if i < len(r) else None, declared.get(n, "string")) for i, n in enumerate(names)} for r in raw]
         cols = typed_columns(names, rows, declared)
         for c in cols:

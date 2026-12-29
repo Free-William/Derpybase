@@ -283,7 +283,7 @@ def approve_codes(path, target, rows, **changes):
     return approve(path, target, type="code", allowed="|".join(codes), **changes)
 
 
-def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
+def _approval_rows(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
     latest = ioc.read_mapping(path)
     if target == "declared":
         hits = [r for r in latest.values() if r["origin"] == "declared"]
@@ -339,6 +339,11 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
         if bad:
             raise ioc.IORefused("%s.%s can't be approved: %s" % (r["stream"], r["column"], "; ".join(bad)))
         out.append(n)
+    return out
+
+
+def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
+    out = _approval_rows(path, target, by, status, learned_at, **changes)
     ioc.append_mapping(path, out)
     return out
 
@@ -781,9 +786,9 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
     opened = [_open_recorded(d) for d in ds]          # every delivery checked before anything is approved or admitted
     if (stream, column) not in ioc.read_mapping(mapping_path):
         raise ioc.IORefused("%s isn't in mapping.csv" % target)
-    approve(mapping_path, target, by=by, learned_at=learned_at, **changes)
+    mine, = _approval_rows(mapping_path, target, by=by, learned_at=learned_at, **changes)
     mapping = ioc.read_mapping(mapping_path)
-    mine = mapping[(stream, column)]
+    mapping[stream, column] = mine
     if mine["role"] != "value":
         raise ioc.IORefused("%s is approved as %s, not a value column, so there's nothing to promote" % (target, mine["role"]))
     only = {}
@@ -792,6 +797,8 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
             r = dict(r, role="skip")
         only[key] = r
     conn = ioc.open_store(store_path)
+    for used, s in opened:
+        _prepare_stream(conn, s, only, used[0] if len(used) == 1 else _connector_for(s, used))
     out = []
     for idx, ((used, s), d) in enumerate(zip(opened, ds)):
         try:
@@ -804,6 +811,8 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
                 _raise_with_summary(exc, "partial promote: delivery %s failed; already committed: %s; not started: %s"
                                     % (d["learned_at"], done, remaining))
             raise
+        if not out:
+            ioc.append_mapping(mapping_path, [mine])
         rec["promoted"], rec["from_delivery"] = column, d["learned_at"]
         out.append(rec)
     if field:

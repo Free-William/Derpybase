@@ -178,7 +178,7 @@ def check_log(log, attrs=None, depths=None):
     for n, r in enumerate(log, start=2):
         rule = attrs.get((kind_of(r.get("item") or ""), r.get("attr")))
         if rule is None:
-            raise Refused("log.csv line %d: invalid item or attribute" % n)
+            raise Refused("log.csv line %d: invalid item or attribute %r" % (n, r.get("attr")))
         if r["attr"] == "depth" and r.get("value") not in (depths or rule["values"].split("|")):
             raise Refused("log.csv line %d: invalid depth" % n)
         try:

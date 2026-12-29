@@ -444,5 +444,38 @@ class EscLens(unittest.TestCase):
             self.assertNotIn("#", enc)
             self.assertEqual(unquote(enc).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"), text, enc)
 
+class C97Round3(unittest.TestCase):
+    """C97R3-07 (Antigravity): the reference (Py) clamped a negative adjustment to 0 where the DAX sums it, and read raw
+    ir['holds'] where the file carries only the audience's holds."""
+
+    def _ir(self):
+        ir = b.new_ir("FlexNeg", audience="internal")
+        ir["tables"] = [
+            {"name": "Payer", "columns": [{"name": "payer", "datatype": "string"}], "measures": [], "hierarchies": [], "rows": [{"payer": "BB"}]},
+            {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}, {"name": "maturity", "datatype": "string"}],
+             "measures": [], "hierarchies": [], "rows": [{"month": "2026-01", "maturity": "complete"}, {"month": "2026-02", "maturity": "complete"}]},
+            {"name": "Claim", "columns": [{"name": "payer", "datatype": "string"}, {"name": "month", "datatype": "string"},
+                                          {"name": "bill_kind", "datatype": "string"}, {"name": "paid_v", "datatype": "decimal"},
+                                          {"name": "secret_attr", "datatype": "string", "derpy": {"sensitivity": "restricted"}}],
+             "measures": [{"name": "paid", "caption": "Paid", "formula": "sum(Claim.paid_v)", "derpy": {"holds": 1, "hold_attr": "secret_attr"}}],
+             "hierarchies": [],
+             "rows": [{"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": 500.0},
+                      {"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": -200.0},
+                      {"payer": "BB", "month": "2026-02", "bill_kind": "IP", "paid_v": 400.0}]}]
+        ir["relationships"] = [{"from_table": "Claim", "from_column": "payer", "to_table": "Payer", "to_column": "payer", "active": True},
+                               {"from_table": "Claim", "from_column": "month", "to_table": "Calendar", "to_column": "month", "active": True}]
+        ir["holds"] = [{"attr": "secret_attr", "code": "H1", "reason": "secret", "keys": {"payer": "BB", "month": "2026-01"}}]
+        return ir
+
+    def test_the_reference_sums_as_the_dax_does_and_reads_the_files_holds(self):
+        ir = self._ir()
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        py = f.Py(sk, "2026-01")
+        self.assertEqual(py.total_m("2026-01"), b.evaluate(ir, "paid", "Calendar.month")["2026-01"]["value"])
+        self.assertEqual(py.measure(0, {0: "BB"}), 300.0)
+        self.assertIsNone(b.holds_table(ir))
+        self.assertEqual(py.state({0: "BB"}), "confirmed")
+
+
 if __name__ == "__main__":
     unittest.main()

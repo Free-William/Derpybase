@@ -81,6 +81,29 @@ class ModelReferences(unittest.TestCase):
                 self.assertIn("table 'DERPY Holds'", files["tables/%s.tmdl" % b._table_files(ir)["DERPY Holds"]].splitlines())
 
 
+class C97Round3(unittest.TestCase):
+    """C97R3-02 (Antigravity): role_measures' USERELATIONSHIP measures carried no sensitivity, so a restricted measure's
+    role copy (or one over restricted keys) went out to an internal file."""
+
+    def test_a_role_measure_is_no_wider_than_its_measure_and_keys(self):
+        ir = b.new_ir("Roles", audience="internal")
+        ir["tables"] = [
+            {"name": "Claim", "columns": [{"name": "paid", "datatype": "decimal"}, {"name": "svc_month", "datatype": "string"},
+                                          {"name": "paid_month", "datatype": "string"},
+                                          {"name": "secret_month", "datatype": "string", "derpy": {"sensitivity": "restricted"}}],
+             "measures": [{"name": "secret_m", "caption": "Secret Paid", "formula": "sum(Claim.paid)", "derpy": {"sensitivity": "restricted"}},
+                          {"name": "open_m", "caption": "Open Paid", "formula": "sum(Claim.paid)"}], "hierarchies": []},
+            {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}], "measures": [], "hierarchies": []}]
+        R = lambda fc, active, role: {"from_table": "Claim", "from_column": fc, "to_table": "Calendar", "to_column": "month",
+                                      "active": active, "role": role}
+        ir["relationships"] = [R("svc_month", True, None), R("paid_month", False, "paid month"), R("secret_month", False, "secret month")]
+        pb.role_measures(ir)
+        text = b.tmdl_files(ir)["tables/Claim.tmdl"]
+        self.assertNotIn("Secret Paid", text)
+        self.assertNotIn("secret month", text)
+        self.assertIn("measure 'Open Paid by paid month' =", text)
+
+
 class C97Round2(unittest.TestCase):
     """C97R2-13 (Antigravity, master 228d5b77): written from its replay before the fix."""
 

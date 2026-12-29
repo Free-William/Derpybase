@@ -1085,7 +1085,7 @@ class MultiFact(unittest.TestCase):
         by_name = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Payer.payer_name"))
         self.assertAlmostEqual(by_name["Heronwood Advantage"], got[hw], places=9)
         per = self.tm.by(self.f["Claims per 1,000 member-years"], self._f("Payer.payer"))
-        self._close(per, {k: v["value"] * 12000 for k, v in b.evaluate(self.ir, "per_1000", "Payer.payer").items()})
+        self._close(per, {k: v["value"] for k, v in b.evaluate(self.ir, "per_1000", "Payer.payer").items()})   # the scale is in the formula (C97R3-01)
         by_month = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Calendar.month"))
         self._close(by_month, {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm", "Calendar.month").items()})
         # known-bad: the same aggregation from the per-fact export can't be built (PMPM isn't in it), and a CSV
@@ -2201,6 +2201,155 @@ class C97Round11(unittest.TestCase):
         names = {"Total": (b.MEASURE, "Total")}
         self.assertEqual(b.tableau_calc_to_formula(None, "[Total]", names), ("[Total]", "recognized"))
         self.assertEqual(b.tableau_calc_to_formula(None, "SUM([Total])", names)[0], None)
+
+
+def _r3_aud_ir():
+    """C97R3-02's model: internal export of a model with restricted columns, a restricted measure, measures over them,
+    a sort-by column, a relationship on restricted keys, and a hold on a restricted column's source attribute."""
+    ir = b.new_ir("AudTest", audience="internal")
+    ir["tables"] = [
+        {"name": "Member", "columns": [
+            {"name": "member_id", "datatype": "string", "derpy": {"sensitivity": "internal"}},
+            {"name": "ssn", "caption": "Member SSN", "datatype": "string", "derpy": {"sensitivity": "restricted"}},
+            {"name": "secret_sort", "caption": "Secret Risk Rank", "datatype": "int64", "derpy": {"sensitivity": "restricted"}},
+            {"name": "tier", "datatype": "string", "sort_by": "secret_sort", "derpy": {"sensitivity": "internal"}}],
+         "measures": [], "hierarchies": []},
+        {"name": "Claim", "columns": [
+            {"name": "claim_id", "datatype": "string"},
+            {"name": "member_ssn", "caption": "Claim SSN Key", "datatype": "string", "derpy": {"sensitivity": "restricted"}},
+            {"name": "paid", "datatype": "decimal", "derpy": {"sensitivity": "internal"}},
+            {"name": "secret_cost", "caption": "Secret Rebate", "datatype": "decimal", "derpy": {"sensitivity": "restricted"}},
+            {"name": "svc_month", "datatype": "string"}, {"name": "paid_month", "datatype": "string"},
+            {"name": "secret_flag", "caption": "Secret Flag", "source_column": "secret_source_attr", "datatype": "string",
+             "derpy": {"sensitivity": "restricted"}}],
+         "measures": [
+            {"name": "secret_m", "caption": "Secret Paid", "formula": "sum(Claim.paid)", "derpy": {"sensitivity": "restricted"}},
+            {"name": "leak_col_m", "caption": "Leaked Col Measure", "formula": "sum(Claim.secret_cost)", "derpy": {"sensitivity": "internal"}},
+            {"name": "leak_meas_m", "caption": "Leaked Meas Ratio", "formula": "ratio([secret_m], count_rows(Claim))", "derpy": {"sensitivity": "internal"}},
+            {"name": "safe_m", "caption": "Safe Paid", "formula": "sum(Claim.paid)",
+             "derpy": {"sensitivity": "internal", "holds": 1, "hold_attr": "secret_source_attr"}}],
+         "hierarchies": []},
+        {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}], "measures": [], "hierarchies": []}]
+    ir["relationships"] = [
+        {"from_table": "Claim", "from_column": "member_ssn", "to_table": "Member", "to_column": "ssn", "active": True},
+        {"from_table": "Claim", "from_column": "svc_month", "to_table": "Calendar", "to_column": "month", "active": True},
+        {"from_table": "Claim", "from_column": "paid_month", "to_table": "Calendar", "to_column": "month", "active": False, "role": "paid month"}]
+    ir["holds"] = [{"attr": "secret_source_attr", "code": "H1", "reason": "restricted hold detail", "keys": {"month": "2026-01"}}]
+    return ir
+
+
+def _r3_snow_ir():
+    """C97R3-03's multi-fact snowflake: Claim -> Provider -> Clinic, Claim and MemberMonth share Calendar and Member."""
+    ir = b.new_ir("SnowStar")
+    T = lambda n, cols, ms, rows: {"name": n, "columns": [{"name": c, "datatype": d} for c, d in cols], "measures": ms,
+                                   "hierarchies": [], "rows": rows}
+    ir["tables"] = [
+        T("Claim", [("prov_id", "string"), ("month", "string"), ("member_id", "string"), ("paid", "decimal")],
+          [{"name": "paid_sum", "formula": "sum(Claim.paid)"}, {"name": "pmpm", "formula": "ratio([paid_sum], [mm_sum])"}],
+          [{"prov_id": "PR1", "month": "2026-01", "member_id": "M1", "paid": 100.0}]),
+        T("MemberMonth", [("month", "string"), ("member_id", "string"), ("mm", "int64")], [{"name": "mm_sum", "formula": "sum(MemberMonth.mm)"}],
+          [{"month": "2026-01", "member_id": "M1", "mm": 1}]),
+        T("Provider", [("prov_id", "string"), ("clinic_id", "string")], [], [{"prov_id": "PR1", "clinic_id": "CL1"}]),
+        T("Clinic", [("clinic_id", "string"), ("region", "string")], [], [{"clinic_id": "CL1", "region": "North"}]),
+        T("Calendar", [("month", "string")], [], [{"month": "2026-01"}]),
+        T("Member", [("member_id", "string")], [], [{"member_id": "M1"}])]
+    R = lambda ft, fc, tt, tc: {"from_table": ft, "from_column": fc, "to_table": tt, "to_column": tc, "active": True}
+    ir["relationships"] = [R("Claim", "prov_id", "Provider", "prov_id"), R("Provider", "clinic_id", "Clinic", "clinic_id"),
+                           R("Claim", "month", "Calendar", "month"), R("Claim", "member_id", "Member", "member_id"),
+                           R("MemberMonth", "month", "Calendar", "month"), R("MemberMonth", "member_id", "Member", "member_id")]
+    return ir
+
+
+class C97Round3(unittest.TestCase):
+    """C97 round 3 (Antigravity's BI export audit, reproduced on 228d5b7 and on PR 125): written before the fix."""
+
+    def test_01_a_scaled_ratio_keeps_its_scale_everywhere(self):
+        ir = b.ir_from_studio(studio_model())
+        ce, mm = b.evaluate(ir, "claim_events")["(all)"]["value"], b.evaluate(ir, "mm_any")["(all)"]["value"]
+        got = b.evaluate(ir, "per_1000")["(all)"]["value"]
+        self.assertAlmostEqual(got, ce * 12000.0 / mm, places=6)
+        cap = "Claims per 1,000 member-years"
+
+        def bim_expr(bim):
+            return next(m["expression"] for t in bim["model"]["tables"] if t["name"] == "Claim" for m in t["measures"] if m["name"] == cap)
+        bim1 = b.to_bim(ir)
+        bim2 = b.to_bim(b.import_bim(json.dumps(bim1)))
+        self.assertIn("12000", bim_expr(bim1))
+        self.assertEqual(bim_expr(bim1), bim_expr(bim2))
+        tmp = tempfile.mkdtemp()
+        try:
+            b.write_tmdl(ir, tmp)
+            line = [x for x in b.tmdl_files(b.import_tmdl(tmp))["tables/Claim.tmdl"].splitlines() if x.startswith("\tmeasure '%s' =" % cap)]
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertTrue(line and "12000" in line[0], line)
+
+        def tab_formula(xml_text):
+            for c in ET.fromstring(xml_text).findall("column"):
+                if "1,000" in (c.get("caption") or ""):
+                    return c.find("calculation").get("formula")
+        tds1 = next(iter(b.to_tableau_sources(b.with_split(ir, "multi-fact")).values()))
+        tds2 = next(iter(b.to_tableau_sources(b.with_split(b.import_tableau(tds1), "multi-fact")).values()))
+        self.assertIn("12000", tab_formula(tds1))
+        self.assertIn("12000", tab_formula(tds2))
+        self.assertEqual(b.formula_text(b.parse_formula(ir, "ratio([claim_events], [mm_any], 12000)")),
+                         "ratio([claim_events], [mm_any], 12000)")
+        with self.assertRaises(ValueError):
+            b.parse_formula(ir, "ratio([claim_events], [mm_any], -3)")
+
+    def test_02_an_audience_file_names_nothing_it_omits(self):
+        ir = _r3_aud_ir()
+        tmdl, bim, tds = b.tmdl_files(ir), b.to_bim(ir), b.to_tds(ir)
+        text = json.dumps(tmdl) + json.dumps(bim) + tds
+        for secret in ("Secret Risk Rank", "Secret Rebate", "Secret Paid", "secret_cost", "member_ssn", "Claim SSN Key",
+                       "Member SSN", "restricted hold detail", "Leaked Col Measure", "Leaked Meas Ratio"):
+            self.assertNotIn(secret, text)
+        self.assertIn("Safe Paid", text)
+        for target in ("powerbi", "tableau"):
+            st = {i["item"]: i["status"] for i in b.receipt(ir, target)["items"]}
+            self.assertNotEqual(st.get("Claim.member_ssn -> Member.ssn"), "native", target)
+        self.assertEqual(dax_refs_resolve(tmdl), [])
+
+    def test_03_split_handles_disconnected_tables_and_snowflakes(self):
+        ir = b.new_ir("Disc")
+        ir["tables"] = [{"name": n, "columns": [{"name": c, "datatype": "int64"}], "measures": [], "hierarchies": []} for n, c in (("A", "x"), ("B", "y"))]
+        parts = b.tableau_split(ir)
+        self.assertEqual(sorted(t["name"] for p in parts for t in p["tables"]), ["A", "B"])
+        self.assertEqual(sorted(t["name"] for t in b.tableau_split(b.with_split(ir, "multi-fact"))[0]["tables"]), ["A", "B"])
+        b.to_twb(ir)
+        ir = _r3_snow_ir()
+        claim_part = next(p for p in b.tableau_split(ir) if any(t["name"] == "Claim" for t in p["tables"]))
+        self.assertTrue({"Provider", "Clinic", "Calendar", "Member"} <= {t["name"] for t in claim_part["tables"]})
+        self.assertFalse(any(p["name"].endswith("- Provider") for p in b.tableau_split(ir)))
+        mf_part = b.tableau_split(b.with_split(ir, "multi-fact"))[0]
+        sides = b.mf_ratio_sides(mf_part, next(m for m in b.table(mf_part, "Claim")["measures"] if m["name"] == "pmpm"))
+        self.assertNotIn("Clinic", sides[4])
+        self.assertNotIn("Provider", sides[4])
+        self.assertEqual(b.evaluate(ir, "paid_sum", "Clinic.region")["North"]["value"], 100.0)
+
+    def test_05_tableau_round_trip_keeps_folders_and_calculated_columns(self):
+        ir = mf.three_state()
+        ir["tables"][0]["columns"][0]["folder"] = "Geo/Regions"
+        ir["tables"][0]["columns"][1]["folder"] = "Geo/Plain"
+        ir["tables"][0]["hierarchies"] = [{"name": "H1", "levels": ["region"], "folder": "Geo/Regions"}]
+        t1 = ir["tables"][1]["name"]
+        ir["tables"][1]["columns"] += [
+            {"name": "doubled_cost", "caption": "Doubled Cost", "datatype": "double", "calc": {"dialect": "tableau", "text": "[cost] * 2"},
+             "summarize": "sum", "folder": "Calc/Extra", "format": "currency:USD:2", "hidden": True},
+            {"name": "bucket_dim", "caption": "Bucket Dim", "datatype": "string", "calc": {"dialect": "tableau", "text": 'IF [cost] > 10 THEN "Hi" ELSE "Lo" END'},
+             "folder": "Calc/Extra", "hidden": True, "value_labels": {"Hi": "High"}}]
+        ir2 = b.import_tableau(b.to_tds(ir))
+        t0 = ir["tables"][0]["name"]
+        self.assertEqual(b.column(b.table(ir2, t0), ir["tables"][0]["columns"][0]["name"]).get("folder"), "Geo/Regions")
+        self.assertEqual(b.column(b.table(ir2, t0), ir["tables"][0]["columns"][1]["name"]).get("folder"), "Geo/Plain")
+        self.assertFalse(any(m["name"] in ("Doubled Cost", "doubled_cost") for m in b.table(ir2, t0)["measures"]))
+        cols = {c["name"]: c for c in b.table(ir2, t1)["columns"]}
+        for n in ("doubled_cost", "bucket_dim"):
+            self.assertIn(n, cols)
+            self.assertEqual(cols[n].get("folder"), "Calc/Extra")
+            self.assertTrue(cols[n].get("hidden"))
+            self.assertTrue(cols[n].get("calc"))
+        self.assertEqual(cols["bucket_dim"].get("value_labels"), {"Hi": "High"})
 
 
 if __name__ == "__main__":

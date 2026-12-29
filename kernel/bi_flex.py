@@ -156,7 +156,9 @@ class Py:
         self._tmax = max([self.total_m(m) for m in sk.months] + [0])
 
     def total_m(self, m):
-        return sum(max(0, r["v"]) for r in self.sk.rows if r["t"] == m)
+        # signed, as the DAX's CALCULATE([measure]) sums it (C97R3-07, Antigravity: a -200 adjustment was clamped to 0,
+        # so the reference said 500 where the workbook says 300); the layout's own guards (pos, gap) skip a net <= 0
+        return sum(r["v"] for r in self.sk.rows if r["t"] == m)
 
     def c(self, x):
         return x
@@ -167,7 +169,7 @@ class Py:
             return 0.0
         key = (m, tuple(sorted(filt.items())))
         if key not in self.cache:
-            self.cache[key] = sum(max(0, r["v"]) for r in self.sk.rows if r["t"] == m and all(r["kv"][i] == k for i, k in filt.items()))
+            self.cache[key] = sum(r["v"] for r in self.sk.rows if r["t"] == m and all(r["kv"][i] == k for i, k in filt.items()))
         return self.cache[key]
 
     def month_total(self, j):
@@ -190,7 +192,8 @@ class Py:
         keys = {}
         for i, k in filt.items():
             keys[sk.steps[i][1]["name"]] = k
-        holds = [h for h in ir.get("holds", []) if h.get("attr") in attrs and (h.get("keys") or {}).get("month") == self.sel]
+        # the holds the file carries (holds_table: the audience's), not raw ir['holds'] (C97R3-07)
+        holds = [h for h in (b.holds_table(ir) or {}).get("rows", []) if h.get("attr") in attrs and (h.get("keys") or {}).get("month") == self.sel]
         unplaced = set(b.unplaced_tables(ir, sk.m))
         node_tables = {sk.steps[i][0]["name"] for i in filt}
         placed_on = {t for t, _c in b.hold_dims(ir).values()}

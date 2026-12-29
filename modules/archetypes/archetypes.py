@@ -77,7 +77,7 @@ def duo_packet(lead, second, task):
     return chain_packet([lead, second], task)
 
 
-def chain_packet(names, task):
+def chain_packet(names, task, annotate=False):
     proto = {r["step"]: r["does"] for r in rows("duo-protocol.csv")}
     parts = [f"You will play {len(names)} archetypes in turn on one task."]
     for i, n in enumerate(names):
@@ -86,9 +86,12 @@ def chain_packet(names, task):
         if not last and i > 0:
             does = "Wearing its own card, reads the points so far and adds or replaces up to 4 points from its own lens"
         head = "Final" if last else ("Lead" if i == 0 else f"Turn {i + 1}")
+        if annotate and i > 0:
+            does += ". " + proto["annotate"]
         parts.append(f"TURN {i + 1} ({head}). {card(n)}\nDo: {does}.")
     parts.append("Write each turn under its heading (Lead, Turn 2, ..., Final). Only 'Final' is scored, "
-                 "at most 4 points, one line each.")
+                 "at most 4 points, one line each." + (" After the Final, list 'Saved options': every earlier point "
+                 "not in the Final, one line each." if annotate else ""))
     parts.append(f"TASK: Review the pull request below.\n{task}" if task.startswith("# PR") else f"TASK:\n{task}")
     return "\n\n".join(parts)
 
@@ -134,6 +137,8 @@ def arms(set_name):
         near = sorted((o for o in members if o != p), key=lambda o: (-s(p, o), o))
         built.append(("similar-triple", p, near[0], near[1]))
         built.append(("different-triple", p, near[-2], near[-1]))
+    phased = ["ember"] + [m for m in ("bramble", "skye", "chorus", "wick", "rivet", "patch") if m in members] + ["bramble"]
+    built += [("phased", *phased), ("phased-annotate", *phased)]
     if "ember" in members:
         built += [("duo-plus-hearth", a, b, "ember") for a, b in duos(set_name) if "ember" not in (a, b)]
     seen, arm_rows = set(), []
@@ -158,7 +163,8 @@ if __name__ == "__main__":
     elif cmd == "duo":
         print(duo_packet(sys.argv[2], sys.argv[3], Path(sys.argv[4]).read_text(encoding="utf-8")))
     elif cmd == "chain":
-        print(chain_packet(sys.argv[2:-1], Path(sys.argv[-1]).read_text(encoding="utf-8")))
+        names = [a for a in sys.argv[2:-1] if a != "--annotate"]
+        print(chain_packet(names, Path(sys.argv[-1]).read_text(encoding="utf-8"), "--annotate" in sys.argv))
     elif cmd == "arms":
         sim, members, arm_rows = arms(sys.argv[2])
         outd = HERE / "out"; outd.mkdir(exist_ok=True)

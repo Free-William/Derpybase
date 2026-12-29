@@ -29,6 +29,8 @@ different-triple,wick bramble skye
 similar-triple,bramble skye ember
 different-triple,bramble rivet wick
 different-triple,rivet bramble skye
+phased,ember bramble skye wick rivet bramble
+phased-annotate,ember bramble skye wick rivet bramble
 duo-plus-hearth,skye wick ember
 duo-plus-hearth,skye bramble ember
 duo-plus-hearth,skye rivet ember

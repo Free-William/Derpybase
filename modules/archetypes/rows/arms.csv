@@ -5,3 +5,5 @@ duo,2,every ordered pair of a set (sets.csv),lead then second; second writes the
 similar-triple,3,"for each primary, the two archetypes most similar to it (similarity.csv), plus the set's single most similar triple",primary leads; the more similar follows; the less similar writes the final,Will 12-29 22:59Z
 different-triple,3,"for each primary, the two archetypes least similar to it",primary leads; the less different follows; the most different writes the final,Will 12-29 22:59Z
 duo-plus-hearth,3,"every ordered duo without ember, with ember (Hearth) as third",lead then second; ember writes the final as interpreter,Will 12-29 22:59Z
+phased,8,"frame (ember), widen (bramble, skye, chorus), narrow (wick, rivet, patch), joker's return (bramble)",each turn edits; the joker's return writes the final,Will 12-29 23:07Z; Double Diamond and Disney's dreamer-realist-critic alternate widening and narrowing
+phased-annotate,8,same chain as phased,"no turn deletes: each keeps, annotates or marks a point 'saved option'; the final gives 4 points plus the saved options",Will 12-29 23:07Z; our keep-the-losing-options rule (forks) applied inside a chain

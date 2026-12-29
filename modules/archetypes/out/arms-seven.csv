@@ -55,6 +55,8 @@ similar-triple,wick rivet ember
 different-triple,wick skye chorus
 similar-triple,chorus bramble skye
 different-triple,chorus patch wick
+phased,ember bramble skye chorus wick rivet patch bramble
+phased-annotate,ember bramble skye chorus wick rivet patch bramble
 duo-plus-hearth,patch rivet ember
 duo-plus-hearth,patch bramble ember
 duo-plus-hearth,patch skye ember

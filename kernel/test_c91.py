@@ -28,6 +28,64 @@ def term(attr, field, value, start=None, end=None, origin="supplied"):
 
 
 class KernelCases(unittest.TestCase):
+    def test_r8_inferred(self):
+        self.check_pending_retry("inferred")
+
+    def test_r8_person(self):
+        self.path += ".person"
+        self.c = db.connect(self.path, real_clock=False, approval="person")
+        self.addCleanup(self.c.close)
+        self.put(1, term("status", "meaning", "status"), term("status", "type", "code"))
+        db.approve(self.c, "term:status", "owner", "T1", "2026-01-01T00:01Z")
+        self.check_pending_retry("observed")
+
+    def check_pending_retry(self, origin):
+        def allow(day, allowed):
+            self.put(day, term("status", "allowed", allowed))
+            if self.c.approval == "person":
+                db.approve(self.c, "term:status", "owner", f"T{day}", f"2026-01-0{day}T00:01Z")
+
+        allow(2, "A|C")
+        self.put(3, fact("A", "status", "2026-04-02", "2026-12-31", "crm", origin))
+        self.put(4, fact("B", "status", "2026-04-02", "2026-06-01", "crm", origin))
+        self.put(5, fact("C", "status", "2026-04-01", "2026-05-31", "erp", origin))
+        allow(6, "A|B|C")
+        self.assertEqual(0, self.release()["overtaken"])
+        query = ("SELECT value,source,valid_from,valid_to,approval FROM current"
+                 " WHERE entity='cust:1' ORDER BY valid_from")
+        spans = [("C", "erp", "2026-04-01", "2026-05-31"),
+                 ("B", "crm", "2026-06-01", "2026-06-01"),
+                 ("A", "crm", "2026-06-02", "2026-12-31")]
+        pending = [spans[0], ("A", "crm", "2026-04-02", "2026-05-31"), *spans[1:]]
+        self.assertEqual([s + ("proposed",) for s in pending], self.c.execute(query).fetchall())
+        db.approve(self.c, "cust:1", "owner", "D1", "2026-01-12T00:00Z")
+        self.assertEqual([s + ("approved",) for s in spans], self.c.execute(query).fetchall())
+        self.assertEqual([], durability.check_invariants(self.path, positive_control=False))
+
+    def test_r8_observed_no_overlap(self):
+        self.put(2, term("status", "allowed", "A|C"))
+        self.put(3, fact("A", "status", "2026-04-02", "2026-05-31", "ai", "inferred"))
+        self.put(4, fact("B", "status", "2026-04-02", "2026-06-01"))
+        self.put(5, fact("C", "status", "2026-04-01", "2026-05-31", "erp"))
+        self.put(6, term("status", "allowed", "A|B|C"))
+        query = "SELECT stmt_id FROM current WHERE entity='cust:1' AND value='A' AND approval='proposed'"
+        old = self.c.execute(query).fetchone()
+        self.assertIsNotNone(old)
+        self.assertEqual(0, self.release()["overtaken"])
+        self.assertEqual(old, self.c.execute(query).fetchone())
+
+    def test_r8_open_mid_block(self):
+        self.put(2, term("status", "allowed", "A|C"))
+        self.put(3, fact("A", "status", None, None, "ai", "inferred"))
+        self.put(4, fact("B", "status", None, "2026-06-01", "crm", "inferred"))
+        self.put(5, fact("C", "status", "2026-05-01", "2026-05-31", "erp"))
+        self.put(6, term("status", "allowed", "A|B|C"))
+        self.assertEqual(0, self.release()["overtaken"])
+        self.assertEqual([("B", None, "2026-04-30"), ("A", "2026-05-01", "2026-05-31"),
+                          ("B", "2026-06-01", "2026-06-01"), ("A", "2026-06-02", None)],
+                         self.c.execute("SELECT value,valid_from,valid_to FROM current WHERE entity='cust:1'"
+                                        " AND approval='proposed' ORDER BY valid_from").fetchall())
+
     def test_r7_retry_preserves_blocked_days(self):
         for old_start, old_source in [("2026-01-01", "crm"), ("2026-04-02", "crm"),
                                       ("2026-04-02", "billing"), (None, "crm")]:

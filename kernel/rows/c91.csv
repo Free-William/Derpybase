@@ -15,6 +15,10 @@ F12,test_f12,Parse hold IDs as ASCII digits and compare numeric replay values wi
 F03,test_r4_order,Process newer hold groups first regardless of valid start
 F03,test_r4_newer,Newer proposals reserve overlapping days across sources
 F03,test_r4_older,Recovered days displace older pending claims on those days only
+F03,test_r8_inferred,Same-start inferred retries preserve pending days outside recovery through approval
+F03,test_r8_person,Person approval preserves the older tail after one day is recovered
+F03,test_r8_observed_no_overlap,Observed retries leave untouched proposals at their original IDs
+F03,test_r8_open_mid_block,Open-ended proposals retain blocked days and the unclaimed tail
 F07,test_r4_second_approval,Preserve cut boundaries across repeated decisions
 F04,test_r4_historical,Only consult dictionary dates within the fact span
 F04,test_r4_domain,Initial unknown codes hold and later domain violations refuse regardless of intake month

@@ -991,7 +991,7 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                        " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (ent, attr, value, source, origin, "approved" if approved else "proposed",
                         policy["name"] if approved else None, vf, vt, learned_at, came_from, batch_id))
-    if approved and old and old[6] == "approved" and remaining != [(vf, vt)]:
+    if old and remaining != [(vf, vt)]:
         # A partial retry corrects only recovered days, even for a same-start word from another source.
         _trim_days(conn, old[0], old[1], vf, old[2], remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
     elif old:   # C6: replace and archive (a changed value, interval or provenance)

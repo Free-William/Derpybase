@@ -231,14 +231,42 @@ class Limiter:
         return True
 
 
+def _number(v, top):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= top
+
+
+def field_shapes(out):
+    """Each passed field in the shape llama-server expects, or why not (recheck B05). The limits are space.csv rows."""
+    if "model" in out and not isinstance(out["model"], str):
+        return "model must be text"
+    if "temperature" in out and not _number(out["temperature"], 2):
+        return "temperature must be a number from 0 to 2"
+    if "top_p" in out and not _number(out["top_p"], 1):
+        return "top_p must be a number from 0 to 1"
+    if "stop" in out:
+        st = [out["stop"]] if isinstance(out["stop"], str) else out["stop"]
+        if not isinstance(st, list) or len(st) > int(S["v1_max_stops"]) or not all(isinstance(x, str) for x in st):
+            return "stop must be text or up to %s texts" % S["v1_max_stops"]
+    if "response_format" in out:
+        rf = out["response_format"]
+        if not isinstance(rf, dict) or set(rf) != {"type"} or rf["type"] not in S["v1_formats"].split("|"):
+            return "response_format must be {\"type\": one of %s}" % S["v1_formats"].replace("|", ", ")
+    return None
+
+
 def chat_request(body):
     """What reaches the model: only the v1_fields rows, max_tokens a whole number from 1, cut to the max_tokens row,
     never streamed (C49-F02). A string says why the request is refused."""
     if not isinstance(body, dict):
         return "Not a chat request"
-    if not isinstance(body.get("messages"), list):
-        return "messages must be a list"
+    msgs = body.get("messages")
+    if not isinstance(msgs, list) or not all(isinstance(m, dict) and isinstance(m.get("role"), str)
+                                             and isinstance(m.get("content"), str) for m in msgs):
+        return "messages must be a list of {role, content} with text in both"
     out = {k: body[k] for k in S["v1_fields"].split("|") if k in body}
+    why = field_shapes(out)
+    if why:
+        return why
     cap = int(S["max_tokens"])
     mt = out.get("max_tokens", cap)
     if isinstance(mt, bool) or not isinstance(mt, int) or mt < 1:
@@ -256,20 +284,31 @@ def make_handler(boxes, limiter, page, model_url, model=None):
         def visitor(self):
             # The proxy in front appends the address it saw: take the entry trusted_proxy_hops from the right. What a
             # visitor writes to the left of it is theirs to invent, so it is never used (C49-F03).
-            xff = [x.strip() for x in (self.headers.get("X-Forwarded-For") or "").split(",") if x.strip()]
+            # every X-Forwarded-For header, in order: a second header must not hide the proxy's entry (recheck B03)
+            xff = [x.strip() for h in (self.headers.get_all("X-Forwarded-For") or []) for x in h.split(",") if x.strip()]
             hops = int(S["trusted_proxy_hops"])
             if hops and len(xff) >= hops:
                 return xff[-hops]
             return self.client_address[0]
 
         def same_site(self):
-            """No Origin (curl, an MCP client), Studio on this Space's own address, or a v1_origins row (C49-F04)."""
-            origin = self.headers.get("Origin")
-            if not origin:
+            """No Origin (curl, an MCP client); a v1_origins row; or Studio on this box: an http(s) Origin naming the
+            Host it was sent to, by a v1_hosts name (C49-F04; recheck B01: a rebound name, "null" and odd schemes)."""
+            origins = self.headers.get_all("Origin") or []
+            if not origins:
                 return True
+            if len(origins) > 1:
+                return False
+            origin = origins[0]
             if origin in set(filter(None, S["v1_origins"].split("|"))):
                 return True
-            return urllib.parse.urlsplit(origin).netloc.lower() == (self.headers.get("Host") or "").lower()
+            try:
+                o = urllib.parse.urlsplit(origin)
+                name = (o.hostname or "").lower()
+            except ValueError:
+                return False
+            return (o.scheme in ("http", "https") and name in set(S["v1_hosts"].split("|"))
+                    and o.netloc.lower() == (self.headers.get("Host") or "").lower())
 
         def html(self, body=None, status=200):
             data = (page if body is None else body).encode()
@@ -343,7 +382,7 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             if not self.same_site():
                 return self.send(403, {"error": {"message": "Only Studio on this site may call /v1 from a browser"}})
             try:
-                body = json.loads(raw or b"{}")
+                body = serve.parse_json(raw, b"{}")
             except ValueError:
                 return self.send(400, {"error": {"message": "Not JSON"}})
             body = chat_request(body)

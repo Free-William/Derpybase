@@ -15,6 +15,7 @@ passes make_handler a run function that does the same (space/gateway.py).
 import argparse
 import csv
 import json
+import re
 import os
 import sys
 import time
@@ -66,13 +67,26 @@ class Refused(Exception):
     pass
 
 
+def parse_json(raw, empty):
+    """JSON or ValueError: no NaN or Infinity, and nesting too deep for Python is refused, not a crash (recheck B02, B05)."""
+    def no_constant(c):
+        raise ValueError("%s is not a number here" % c)
+    try:
+        return json.loads(raw or empty, parse_constant=no_constant)
+    except RecursionError:
+        raise ValueError("nested too deeply")
+
+
 def read_body(handler, limit_kb):
     """The request body, or (status, message) to refuse with. Content-Length must be a whole number from 0 to the
     limit (C49-F01: -1 used to read without end, "abc" dropped the connection); chunked bodies are refused."""
     if handler.headers.get("Transfer-Encoding"):
         return 411, "Send a Content-Length, not a chunked body"
-    cl = (handler.headers.get("Content-Length") or "0").strip()
-    if not cl.isdigit():
+    cls = handler.headers.get_all("Content-Length") or ["0"]
+    if len(cls) > 1:
+        return 400, "Send one Content-Length"
+    cl = cls[0].strip()
+    if not re.fullmatch(r"[0-9]{1,12}", cl):   # ASCII digits only: "\u00b2".isdigit() is True (recheck B02)
         return 400, "Content-Length must be a whole number"
     n = int(cl)
     if n > int(limit_kb) * 1024:
@@ -131,7 +145,8 @@ def run_tool(conn, name, a):
             bad = set(r) - set(ROW_KEYS)
             if bad:
                 raise Refused("row %d has unknown key(s) %s" % (i + 1, ", ".join(sorted(bad))))
-            bad = [c for c in REQUIRED_ROW_KEYS if not isinstance(r.get(c), (str, int, float)) or str(r.get(c)).strip() == ""]
+            bad = [c for c in REQUIRED_ROW_KEYS
+                   if isinstance(r.get(c), bool) or not isinstance(r.get(c), (str, int, float)) or str(r.get(c)).strip() == ""]
             if bad:
                 raise Refused("row %d needs %s" % (i + 1, ", ".join(bad)))
             clean.append({c: (None if r.get(c) in (None, "") else str(r[c])) for c in ROW_KEYS})
@@ -192,6 +207,8 @@ class Sandboxes:
         mine = [x for x in self.opened.get(who, []) if t - x < 60]
         if len(mine) >= int(LIMITS["new_sessions_per_minute"]):
             return self.TOO_MANY
+        if sum(1 for v in self.s.values() if v[2] == who) >= int(LIMITS["max_sessions_per_visitor"]):
+            return self.TOO_MANY   # one address holds only its share of the box, however it keeps them alive (recheck B04)
         if len(self.s) >= int(LIMITS["max_sessions"]):
             idle = float(LIMITS["evict_idle_minutes"]) * 60
             oldest = min(self.s, key=lambda k: self.s[k][1])
@@ -200,7 +217,7 @@ class Sandboxes:
             self.drop(oldest)
         self.opened[who] = mine + [t]
         sid = uuid.uuid4().hex
-        self.s[sid] = [db.connect(":memory:"), t]
+        self.s[sid] = [db.connect(":memory:"), t, who]
         return sid
 
     def get(self, sid):
@@ -310,7 +327,7 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
             if isinstance(raw, tuple):
                 return self.send(raw[0], {"error": raw[1]})
             try:
-                msg = json.loads(raw or b"null")
+                msg = parse_json(raw, b"null")
             except ValueError:
                 return self.send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Not JSON"}})
             if isinstance(msg, list):

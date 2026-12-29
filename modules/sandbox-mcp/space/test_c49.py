@@ -34,7 +34,7 @@ def raw(port, head, body=b""):
     """Send a hand-written request (urllib won't send a negative Content-Length); the status, or 0 if the
     connection was dropped with no reply."""
     s = socket.create_connection(("127.0.0.1", port), timeout=5)
-    s.sendall(head.encode() + b"\r\n" + body)
+    s.sendall(head.encode("latin-1") + b"\r\n" + body)
     try:
         s.shutdown(socket.SHUT_WR)
     except OSError:
@@ -316,3 +316,106 @@ class F08_F09_Hygiene(unittest.TestCase):
     def test_no_model_file_means_no_unchecked_download(self):
         m = gateway.Model("llama-server")
         self.assertIsNone(m.args())   # no baked, hash-checked file on a test box
+
+
+# The recheck (Antigravity on DERPY, 2026-12-29, PR 103 at 460b043a; Discussions/2026-12-29-pr103-c49-recheck-antigravity-derpy.md):
+# six more ways past the first fixes, each failing at 460b043a.
+
+class B01_Rebinding(Base):
+    def test_a_rebound_name_with_matching_host_and_origin_is_refused(self):
+        h = {"Origin": "http://rebind.evil.example:7860", "Host": "rebind.evil.example:7860", "X-Forwarded-For": "192.0.2.150"}
+        self.assertEqual(self.req("/v1/models", headers=h)[0], 403)
+        self.assertEqual(self.req("/v1/chat/completions", HI, h)[0], 403)
+
+    def test_null_and_odd_scheme_origins_are_refused(self):
+        for i, o in enumerate(("null", "javascript://127.0.0.1:%d" % self.port, "file://")):
+            self.assertEqual(self.req("/v1/chat/completions", HI, {"Origin": o, "X-Forwarded-For": "192.0.2.%d" % (151 + i)})[0], 403, o)
+        self.assertEqual(raw(self.port, "GET /v1/models HTTP/1.1\r\nOrigin: null\r\n"), 403)
+
+
+class B02_Bodies(Base):
+    def test_unicode_digit_length_is_refused_not_dropped(self):
+        for path in ("/mcp", "/v1/chat/completions"):
+            self.assertEqual(raw(self.port, "POST %s HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: \u00b2\r\n" % path, b"{}"), 400, path)
+
+    def test_two_content_lengths_are_refused(self):
+        body = b'{"jsonrpc":"2.0","id":1,"method":"ping"}'
+        self.assertEqual(raw(self.port, "POST /mcp HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: %d\r\nContent-Length: 2\r\n" % len(body), body), 400)
+
+    def test_deeply_nested_json_gets_an_answer(self):
+        deep = b"[" * 50000 + b"]" * 50000
+        for path in ("/mcp", "/v1/chat/completions"):
+            st = raw(self.port, "POST %s HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: %d\r\nX-Forwarded-For: 192.0.2.160\r\n" % (path, len(deep)), deep)
+            self.assertEqual(st, 400, path)
+
+
+class B03_TwoForwardedHeaders(Base):
+    def test_a_second_forwarded_header_cannot_reset_the_limit(self):
+        codes = []
+        for i in range(6):
+            head = ("POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: %d\r\n"
+                    "X-Forwarded-For: spoof-%d\r\nX-Forwarded-For: 203.0.113.170\r\n")
+            body = json.dumps(HI).encode()
+            codes.append(raw(self.port, head % (len(body), i), body))
+        self.assertEqual(codes[3:], [429, 429, 429])
+
+
+class B04_OneVisitorCannotFillTheBox(unittest.TestCase):
+    def setUp(self):
+        self.keep = dict(serve.LIMITS)
+        serve.LIMITS.update(max_sessions="20", new_sessions_per_minute="10", max_sessions_per_visitor="3")
+        self.clock = Clock()
+        self.boxes = serve.Sandboxes(self.clock)
+
+    def tearDown(self):
+        serve.LIMITS.clear()
+        serve.LIMITS.update(self.keep)
+
+    def test_one_address_holds_only_its_share(self):
+        got = []
+        for minute in range(10):
+            self.clock.t = minute * 61
+            got += [self.boxes.new("one") for _ in range(10)]
+            for sid in list(self.boxes.s):
+                self.boxes.get(sid)   # keeps them all alive with pings
+        self.assertEqual(len(self.boxes.s), 3)
+        self.assertNotIn(self.boxes.new("someone else"), (self.boxes.FULL, self.boxes.TOO_MANY))
+
+
+class B05_ModelFields(Base):
+    def ask(self, data, who):
+        FORWARDED.clear()
+        return self.req("/v1/chat/completions", data=data, headers={"X-Forwarded-For": who})[0]
+
+    def test_nan_and_infinity_are_refused(self):
+        for i, t in enumerate((b"NaN", b"Infinity", b"-Infinity")):
+            st = self.ask(b'{"messages":[{"role":"user","content":"hi"}],"temperature":' + t + b"}", "192.0.2.%d" % (180 + i))
+            self.assertEqual(st, 400, t)
+            self.assertEqual(FORWARDED, [])
+
+    def test_fields_have_the_shapes_the_model_expects(self):
+        bad = [{"temperature": "hot"}, {"temperature": 99}, {"top_p": True}, {"stop": {"x": 1}}, {"stop": ["a"] * 50},
+               {"response_format": "json"}, {"response_format": {"type": "json_schema", "schema": {}}}, {"model": ["x"]}]
+        for i, extra in enumerate(bad):
+            b = dict(HI)
+            b.update(extra)
+            self.assertEqual(self.ask(json.dumps(b).encode(), "192.0.2.%d" % (190 + i)), 400, extra)
+        self.assertEqual(FORWARDED, [])
+
+    def test_messages_are_role_and_text(self):
+        for i, m in enumerate(([1], [{"role": "user"}], [{"role": ["user"], "content": "hi"}])):
+            self.assertEqual(self.ask(json.dumps({"messages": m}).encode(), "192.0.2.%d" % (210 + i)), 400, m)
+
+    def test_studio_s_own_request_still_passes(self):
+        b = {"model": "qwen3-1.7b", "messages": [{"role": "system", "content": "rows"}, {"role": "user", "content": "hi"}],
+             "temperature": 0, "stop": ["\n\n"], "response_format": {"type": "json_object"}}
+        self.assertEqual(self.ask(json.dumps(b).encode(), "192.0.2.220"), 200)
+
+
+class B06_RowKeys(Base):
+    def test_true_is_not_a_source_row(self):
+        sid = self.session("198.51.100.70")
+        row = {"source_row": True, "entity": "e:1", "attr": "a", "value": "v", "source": "s"}
+        st, body, _ = self.tool(sid, "stage_rows", {"batch": "b", "rows": [row]})
+        self.assertTrue(body["result"]["isError"])
+        self.assertIn("source_row", body["result"]["content"][0]["text"])

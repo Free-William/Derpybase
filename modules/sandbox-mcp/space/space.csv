@@ -23,3 +23,6 @@ trusted_proxy_hops,1,"How many proxies in front of the gateway add to X-Forwarde
 limiter_max_keys,5000,"Most visitor addresses the asks limiter remembers. Addresses quiet for a minute are forgotten; past this many, the quietest go first (C49-F03)."
 never_serve,test_|record_|smoke_|verify_|mutations|mutate|mutants,"File name starts an app folder never serves, even on a plain checkout with no staged _apps/ (C49-F08)."
 never_serve_dirs,proposals|runs|clips|__pycache__,"Folders inside an app folder that are never served (C49-F08)."
+v1_hosts,freewilliam-derpybase-sandbox.hf.space|localhost|127.0.0.1,"The names a browser page may reach /v1 by (any port). A page whose Origin names another host is refused even when Host matches it, so a name rebound to this box's address gets nothing (PR 103 recheck B01)."
+v1_max_stops,4,"Most stop strings a chat request may carry (PR 103 recheck B05)."
+v1_formats,text|json_object,"The response_format types passed to the model (PR 103 recheck B05). Others, such as a full JSON schema, are refused."

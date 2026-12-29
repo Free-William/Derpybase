@@ -1,0 +1,10 @@
+finding,regression,master,fixed
+DBC-01,test_dbc01,red,green
+DBC-02,test_dbc02,red,green
+DBC-03,test_dbc03,red,green
+DBC-04,test_dbc04,red,green
+DBC-05,test_dbc05,red,green
+DBC-06,test_dbc06,red,green
+DBC-07,test_dbc07,red,green
+DBC-08,test_dbc08,red,green
+mutation baseline,test_baseline,red,green

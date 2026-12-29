@@ -1,0 +1,69 @@
+# Savant as the context loader (fork)
+
+**Status: EXPERIMENT, a fork.** Our human (2026-12-29): make part of Savant's core role recognising the context of a task and loading the right packages and support information into the environment, for everyone to use. Then: be clear where packages contradict each other, and adapt when an earlier decision was premature. This folder is a quick try of all three, with the losing arms kept as data. One Claude session (Opus) built and scored it; no second family has checked it yet.
+
+## The shape
+
+1. **Savant proposes a manifest as rows**: task, pack, action (read or install), why, confidence, origin `savant`, status `proposed`.
+2. **A plain loader applies it** (`context.py load`). Reading a pack's card is approved by a rule in [`rows/load-rules.csv`](rows/load-rules.csv). An install is always **held** for a person or the gate. Nothing is installed from here.
+3. **Everything loaded stays visible**, with its reason, so a wrong guess cannot steer quietly.
+4. **The model is rows**: [`assoc.csv`](assoc.csv) (task word to pack), [`prior.csv`](prior.csv), [`co.csv`](co.csv) (packs needed together) and [`weights.csv`](weights.csv) (six numbers). `python context.py build && python context.py train && python context.py score` rebuilds all of it in seconds.
+
+## Trial 1: which repo packs does a change need?
+
+The truth was written by nobody: for each of 720 merged changes on master, the packs (a module, a tool, `kernel`, `docs`...) its files touched. Root files, workflows and the modules index change with nearly everything, so they are the always-on spine ([`rows/spine.csv`](rows/spine.csv)), not a guess. Savant trained on the oldest 470, floor and cap were picked on the next 100, and the newest 150 are the test. Only the change's title is the task text. Results in [`out/results.csv`](out/results.csv); "all needed" is the share of changes where every needed pack was loaded, and "tokens" is the share of the cost of loading every pack card.
+
+| Arm (test, 150 newest changes) | Precision | Recall | All needed | Tokens |
+|---|---|---|---|---|
+| Load everything | 0.03 | 1.00 | 1.00 | 100% |
+| Names in the task + what recent work touched | 0.10 | 0.65 | 0.65 | 27% |
+| Savant from the title alone | 0.34 | 0.32 | 0.31 | 7.4% |
+| Savant, revised after the first look | 0.42 | 0.55 | 0.60 | 8.9% |
+| Savant, revised, premature rows dropped | 0.74 | 0.47 | 0.52 | 4.5% |
+| First look alone, plus packs usually needed with it | 0.76 | 0.43 | 0.43 | 3.6% |
+
+What it says:
+
+- **A guess from the title alone is weak.** Titles are short; recall 0.32. Context loading can't be a one-shot guess at the start.
+- **Revising after the first real step is the big lever.** Once the work has opened one pack, Savant adds the packs usually needed with it and flags its own earlier rows the look didn't back as premature. That nearly doubles recall at under a tenth of the tokens. Caveat: the "first look" is one needed pack picked by a hash of the change id, a stand-in for an agent's first real step, and it is handed over for free, so these arms are optimistic until an agent's real first steps are logged.
+- **Names + recent work catches more but costs three times as much and is mostly noise** (precision 0.10). Combining it with the revise step is the obvious next arm.
+
+## Trial 2: Dialect packs from everyday words
+
+30 asks in everyday words, written and sealed ([`trials/dialect/seal.txt`](trials/dialect/seal.txt), committed before any run) by the same session that built the scorer, so not blind to the shelf's names. Results in [`out/dialect.csv`](out/dialect.csv).
+
+| Arm | Exactly right |
+|---|---|
+| Word lookup (`pull_in` today: exact shelf words only) | 7 of 30 |
+| Savant (pack text overlap, nothing trained on these asks) | 21 of 30 |
+| Both | 21 of 30 |
+
+Word lookup almost never fires on plain asks ("Can we still hand out the yogurt from the back fridge?"); Savant finds food safety. Savant's misses: two ties it refused to break (kitchen, library loans), one near-miss between healthcare and population health, and three wrong picks on short receipt and scan asks. It also cannot say "no pack" well: an unrelated ask scores as high as a real one, so "none" came out right only by ties. Next: a second family writes a blind ask set, and the score learns a floor for "no pack".
+
+## Clashes between packs, three ways
+
+[`clash.py`](clash.py) on the Dialect shelf ([`out/clashes.csv`](out/clashes.csv)):
+
+| Arm | Finds |
+|---|---|
+| Packs declare their own clashes | 0: no pack declares any today ([`rows/declared-clashes.csv`](rows/declared-clashes.csv) is empty) |
+| Savant spots every name two packs share | 18 shared names |
+| Both: spotted, then compared row for row | 9 real clashes (`action roll` in Ironsworn vs the tabletop pack, `scan state` in parcel returns vs order disputes...), 9 that agree |
+
+So on who should do it: **both**, in a loop. Savant spots, a plain row check confirms, and a confirmed clash becomes a row the packs carry, so the packages-only arm gets better every round. Scopes already keep most of these apart; a clash matters when one ask pulls in both packs, which word lookup did on 1 of 30 asks (healthcare + tabletop).
+
+## Premature decisions
+
+Two pieces, both already rows: the revise step above flags manifest rows the work didn't back, and [`modules/forks/revival`](../../forks/revival/README.md) watches saved fork options' `revisit_if` triggers. Its blind trials found structured preconditions as rows (the blocker graph) gave reviewers about 8 times the useful revivals per hour of browsing, and a small model on that structure kept 100% precision. So the packages and forks should declare their triggers as rows, and Savant watches them.
+
+## Known limits
+
+- Packs are folders, so a module's optional kits count as needs. Packs now declare `needs` in `module.csv`, which wins over the import scan, but those needs mix pip names with apps (`node`, `tableau`); a `kind` column is the next row to add.
+- Truth from git is what a change touched, not what it had to read. Reading-only context is missed.
+- Everything here is one family's work. The 30 asks were written by the builder.
+
+## Precedents
+
+Agent Skills (short descriptions, full files only on a match), tool retrieval (Gorilla and tool RAG), model routers (RouteLLM), language servers and dependency solvers, and our own `process.py brief --task` (consult rows), Derpish `find_packs`/`pull_in`/`advise`, and GET-DERPY at session start.
+
+Decision: `fork:savant-context` in [`modules/forks`](../../forks/README.md).

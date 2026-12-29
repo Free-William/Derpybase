@@ -1,0 +1,3 @@
+action,status,why
+read,approved,"Reading a pack's card changes nothing, so the rule approves it; the manifest still shows it"
+install,held,"Installing a package changes the machine: held for a person or the gate (P27 sandbox first)"

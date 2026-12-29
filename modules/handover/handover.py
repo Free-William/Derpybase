@@ -23,6 +23,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -136,10 +137,18 @@ def waiting_on(f, ent):
     """Which writers a claim still waits on, with when each last wrote: the same rule as switchboard.claim_state,
     turned round so a waiting worker knows whom to ask. Empty once the claim has settled (a test checks the two
     agree)."""
+    # P71 HO-03: claim_state decides settled or not (box-scoped claims with no rival, a rival's same-second file,
+    # no owner time); this only names whom a settling claim waits on, placed after the claimant's own file.
+    if sb.claim_state(f, ent) != "settling":
+        return []
     at, owner = ent.get("_since", {}).get("owner"), ent.get("owner") or ""
     done = [r for r in f.ledger if r.get("state") == "admitted"]
     claimant = owner.split(":", 1)[-1]
-    place = max([r["seen"] for r in done if r["admitted_at"] == at] or [0])
+    mine = [r["seen"] for r in done if r["writer"] == claimant and r["admitted_at"] == at]
+    mine = mine or [r["seen"] for r in done if r["admitted_at"] == at]   # set by our human on the claimant's behalf
+    if not mine:
+        return []   # the claim's own file isn't admitted yet: nobody to ask
+    place = max(mine)
     stale = float(f.app.get("stale_minutes", 45)) * 60
     claimed = sb.parse_time(at)
     out = []
@@ -153,6 +162,9 @@ def waiting_on(f, ent):
 
 # ---------------------------------------------------------------- allowances and the budget
 def allowance_body(**kw):
+    for k in ALLOW_KEYS:   # P71 HO-02: "check_with=Settings; window_used=0" used to overwrite the real numbers
+        if any(c in str(kw.get(k) or "") for c in ";\r\n"):
+            raise ValueError("%s may not contain ';' or a line break: %r" % (k, kw[k]))
     return "; ".join("%s=%s" % (k, kw[k]) for k in ALLOW_KEYS if kw.get(k) not in (None, ""))
 
 
@@ -160,16 +172,31 @@ def parse_allowance(body):
     out = {}
     for part in body.split(";"):
         k, _, v = part.strip().partition("=")
-        if k in ALLOW_KEYS:
+        if k in ALLOW_KEYS and k not in out:   # first wins: a later copy of a key can't overwrite it
             out[k] = v.strip()
     return out
 
 
 def pct(v):
+    """A percent used, 0..100 (over 100 counts as 100). Anything else, NaN and infinity included, is None."""
     try:
-        return float(str(v).rstrip("%"))
+        x = float(str(v).strip().rstrip("%"))
     except (TypeError, ValueError):
         return None
+    if not math.isfinite(x) or x < 0:   # P71 HO-02: "nan" used to read as STEADY
+        return None
+    return min(x, 100.0)
+
+
+def window_len(v):
+    """The short window's length in hours: 5 when not given, None when given but not a positive finite number."""
+    if v in (None, ""):
+        return 5.0
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) and x > 0 else None
 
 
 def when(v):
@@ -184,14 +211,18 @@ def advise(a, now):
     wu, wr = pct(a.get("window_used")), when(a.get("window_resets"))
     ku, kr = pct(a.get("week_used")), when(a.get("week_resets"))
     rep = when(a.get("reported_at"))
-    hours = float(a.get("window_hours") or 5)
+    hours = window_len(a.get("window_hours"))
     if rep is None or (wu is None and ku is None):
         return "UNKNOWN", "no usage reported yet: run `handover.py allowance` after checking %s" % (
             a.get("check_with") or "your usage")
+    if hours is None:   # P71 HO-02: "abc" used to raise ValueError and stop the whole budget
+        return "UNKNOWN", "window_hours %r is not a positive number: report again" % a.get("window_hours")
     if wu is None:
         return advise_weekly_only(ku, kr, rep, now)
     if wr is not None and now >= wr:
         return "STALE", "the window reported at %s has reset since; report again" % a["reported_at"]
+    if kr is not None and now >= kr:   # P71 HO-02: a week that has reset used to still drive HANDOFF or SPEND
+        return "STALE", "the week reported at %s has reset since; report again" % a["reported_at"]
     if now - rep > hours * 3600:
         return "STALE", "last report is older than one window"
     if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_WINDOW:
@@ -266,8 +297,9 @@ def budget(v, agents=None, now=None):
                     "headroom": round(headroom(al, now), 1), "window_used": al.get("window_used", ""),
                     "window_resets": al.get("window_resets", ""), "week_used": al.get("week_used", ""),
                     "next_work": [e["id"] for e in work], "next_play": [e["id"] for e in menu]})
+    # P71 HO-02: an agent told to SLOW down is the last choice to take handed-off work, whatever its headroom
     ranked = sorted((r for r in out if r["verdict"] not in ("HANDOFF", "UNKNOWN", "STALE")),
-                    key=lambda r: -r["headroom"])
+                    key=lambda r: (r["verdict"] == "SLOW", -r["headroom"]))
     for r in out:
         if r["verdict"] == "HANDOFF":
             r["hand_to"] = ranked[0]["agent"] if ranked and ranked[0]["agent"] != r["agent"] else ""
@@ -723,9 +755,12 @@ def main(argv=None):
         return
     bus = open_bus(a.bus, a.listing)
     if a.cmd == "allowance":
-        body = allowance_body(plan=a.plan, window_hours=a.window_hours, window_used=a.window_used,
-                              window_resets=a.window_resets, week_used=a.week_used, week_resets=a.week_resets,
-                              check_with=a.check_with, reported_at=sb.utc())
+        try:
+            body = allowance_body(plan=a.plan, window_hours=a.window_hours, window_used=a.window_used,
+                                  window_resets=a.window_resets, week_used=a.week_used, week_resets=a.week_resets,
+                                  check_with=a.check_with, reported_at=sb.utc())
+        except ValueError as err:
+            ap.error(str(err))
         print(sb.remember(bus, a.writer, "allowance", body, "reference",
                           "My usage window, for the handover budget", state_path=a.state))
         return

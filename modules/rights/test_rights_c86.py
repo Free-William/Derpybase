@@ -357,9 +357,16 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
                      # an annotation or a comment between the head and its continuation closed the block
                      '\ttablePermission Claims = [Region] = "East"\n\tannotation Owner = ops\n\t\t&& [VIP] <> "yes"\n',
                      '\ttablePermission Claims = [Region] = "East"\n\t// note\n\t\t&& [VIP] <> "yes"\n',
-                     # a tablePermission indented under a member is read as the member's own line: only the head
-                     # count sees it
+                     # a tablePermission indented under a member (strays and the head count both see it) ...
                      '\tmember pat@example.com\n\t\ttablePermission Claims = [Region] = "East"\n',
+                     # ... or under a columnPermission, where it is skipped as a column line: only the head count
+                     # sees this one
+                     '\ttablePermission Claims = [Region] = "East"\n\t\tcolumnPermission dx\n'
+                     '\t\t\ttablePermission SecretNotes\n',
+                     # NOTE-MEMBER-CHILD (antigravity on ed3400c): a member closed the head, and anything under it,
+                     # a continuation or an unknown line, was skipped as the member's own
+                     '\ttablePermission Claims = [Region] = "East"\n\tmember pat@example.com\n\t\t&& [VIP] <> "yes"\n',
+                     '\ttablePermission Claims = [Region] = "East"\n\tmember pat@example.com\n\t\tallowAll = true\n',
                      # only the indent check sees these: a table's none read as a column hide by one stray space,
                      # or by a two-space comment setting the level for a tab-indented role
                      '\ttablePermission SecretNotes\n\t\tcolumnPermission dx\n\t\t metadataPermission: none\n',
@@ -379,9 +386,20 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
         # members, annotations and comments sit beside tablePermission; only an unknown line holds the role
         rows, rep = self.imp('\t// who sees East\n\tmodelPermission: read\n\tmember pat@example.com\n'
                              '\t\tmemberType: user\n\tannotation Owner = ops\n'
-                             '\ttablePermission Claims = [Region] = "East"\n')
+                             '\ttablePermission Claims = [Region] = "East"\n'
+                             '\tmember ops@example.com\n\t\tmemberType: group\n\t\tidentityProvider: AzureAD\n'
+                             '\t\tannotation Source = hr\n')
         self.assertEqual([t["op"] for t in rep["translated"]], ["eq"])
         self.assertEqual(rep["held"], [])
+
+    def test_note_win_bom_a_windows_bom_still_reads_the_role(self):
+        # antigravity on ed3400c: a leading UTF-8 BOM hid the first role, so it came in as nothing at all
+        for nl in ("\n", "\r\n"):
+            rows, rep = r.import_powerbi_roles(nl.join(("\ufeffrole R", '\ttablePermission Claims = [Region] = "East"',
+                                                        "\t\tcolumnPermission dx", "\t\t\tmetadataPermission: none", "")),
+                                               "claim", ATTR)
+            self.assertEqual(sorted(t["op"] for t in rep["translated"]), ["eq", "hide"], repr(nl))
+            self.assertEqual(rep["held"], [])
 
     def setup_rule(self, c, principal_rule, group, group_rule, attr, treatment):
         p, star = principal_rule

@@ -107,8 +107,13 @@ M = [
  # PR122-F3-01 (antigravity 12-29): a continuation on the head's own depth
  ('or nones != placed or strays or not', 'or nones != placed or not'),
  ('text.split()[0] in ("member", "annotation")', 'False'),
- ('if strays is not None and owner != "member":', 'if False:'),
+ ('if strays is not None and not (owner == "member" and _tmdl_member_line(text)):', 'if False:'),
  ('            continue   # a comment closes nothing', '            pass   # a comment closes nothing'),
+ # antigravity's ed3400c notes: anything under a member was skipped; a BOM hid the first role
+ ('not (owner == "member" and _tmdl_member_line(text))', 'owner != "member"'),
+ ('return PROP_RE.fullmatch(text) is not None or text.split()[0] == "annotation"', 'return True'),
+ ('or text.split()[0] == "annotation"', ''),
+ ('ROLE_RE.split(tmdl_text.removeprefix("\\ufeff"))', 'ROLE_RE.split(tmdl_text)'),
 ]
 caught = 0
 for old, new in M:

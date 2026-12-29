@@ -825,6 +825,11 @@ def _tmdl_known_top(text, depth):
     return depth == 1 and (PROP_RE.fullmatch(text) is not None or text.split()[0] in ("member", "annotation"))
 
 
+def _tmdl_member_line(text):
+    """A line a member may hold: a property (memberType: group, identityProvider: AzureAD) or an annotation."""
+    return PROP_RE.fullmatch(text) is not None or text.split()[0] == "annotation"
+
+
 def _tmdl_tables(body, strays=None):
     """The tablePermission blocks of one role, read by indentation: (table, filter expression or None, table-level
     metadataPermission none?, [columns with metadataPermission none]). A filter that goes on over more lines is joined,
@@ -856,8 +861,11 @@ def _tmdl_tables(body, strays=None):
                 strays.append(text)
             continue
         if cur is None:
-            if strays is not None and owner != "member":   # an annotation is one line; a member has its own
-                strays.append(text)   # e.g. a continuation after an annotation closed the tablePermission
+            # an annotation is one line; a member's own lines are properties (memberType:) or annotations. Anything
+            # else, e.g. a continuation after an annotation or a member closed the tablePermission, is a stray
+            # (NOTE-MEMBER-CHILD, antigravity on ed3400c: '&& [VIP]' under a member was skipped as the member's)
+            if strays is not None and not (owner == "member" and _tmdl_member_line(text)):
+                strays.append(text)
             continue
         if depth == 2 and text.startswith("columnPermission"):
             col = text[len("columnPermission"):].strip().strip("'")
@@ -882,7 +890,8 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
     (fail closed), and the import says which."""
     rows, report = [], {"translated": [], "held": []}
     add = lambda e, a, v: rows.append({"entity": e, "attr": a, "value": v})  # noqa: E731
-    blocks, slugs = ROLE_RE.split(tmdl_text), {}
+    # a file saved on Windows may start with a UTF-8 BOM, which hid the first role from ROLE_RE (NOTE-WIN-BOM)
+    blocks, slugs = ROLE_RE.split(tmdl_text.removeprefix("\ufeff")), {}
     for i in range(1, len(blocks), 2):
         role, body = blocks[i].strip(), blocks[i + 1]
         g = "grp:pbi-" + re.sub(r"[^a-z0-9]+", "-", role.lower()).strip("-")

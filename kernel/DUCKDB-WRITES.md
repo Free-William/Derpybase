@@ -1,6 +1,6 @@
 # Experimental native gate
 
-Use `connect(path, backend="duckdb")` or `derpybase_cli.py --backend duckdb --store PATH ...` with DuckDB 2.0.1. SQLite remains the default. Use a separate file. There is no conversion of existing stores.
+Use `connect(path, backend="duckdb")` or `derpybase_cli.py --backend duckdb --store PATH ...` with DuckDB 2.0.1. SQLite remains the default. Use a separate file. Initialization requires an empty catalog across all schemas, including sequences, types and macros. There is no conversion of existing stores.
 
 One process owns each DuckDB file. Other processes retry an open for up to the kernel busy timeout. Within one process, kernel writes serialize across connections. Use one connection per thread and let the gate own each transaction. This adapter supports the mini kernel's SQL only. A long-lived owner can time out another process. Direct SQL, caller-managed write transactions and arbitrary nested savepoints are outside this contract.
 

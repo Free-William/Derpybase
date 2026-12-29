@@ -65,6 +65,7 @@ class GivenRoot(unittest.TestCase):
         self.assertEqual(b.problems(), [])   # the repo's own rows are untouched
 
     def test_evidence_must_be_a_file_inside_the_repo(self):
+        self.claims(evidence="modules/accounts/test_accounts.py")
         found = b.problems(self.root)
         self.assertTrue(any("evidence file not found: modules/accounts/test_accounts.py" in p for p in found), found)
         for ev in ("../outside.txt", "modules/../../outside.txt", "/etc/passwd", "C:/Windows/win.ini",

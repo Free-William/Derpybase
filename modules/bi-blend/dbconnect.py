@@ -45,7 +45,7 @@ _DENY_FN = re.compile(r"\b(set_config|pg_read_file|pg_read_binary_file|pg_ls_dir
                       r"nextval|setval|pg_advisory\w*|query_to_xml\w*|load_extension|readfile|writefile|glob|read_blob|read_text|read_csv\w*|read_json\w*|read_parquet|duckdb_secrets|fts\d)\s*\(", re.I)
 
 
-def _bare(sql):
+def _bare(sql, sqlite):
     """One left-to-right pass: string literals, quoted identifiers and comments removed, in the order the database
     reads them. Refuses what this simple reader can't follow safely: dollar quoting, E'' strings, backslashes."""
     out, i, n = [], 0, len(sql)
@@ -55,19 +55,23 @@ def _bare(sql):
             raise ReadOnlyRefused("dollar quotes and backslashes aren't sent: %r" % sql[:60])
         if ch in "eE" and i + 1 < n and sql[i + 1] == "'" and (i == 0 or not (sql[i - 1].isalnum() or sql[i - 1] == "_")):
             raise ReadOnlyRefused("E'' strings aren't sent: %r" % sql[:60])
-        if ch == "'" or ch == '"':
+        if ch in ("'", '"') or (sqlite and ch in "[`"):
+            end = "]" if ch == "[" else ch
             j = i + 1
             while True:
-                k = sql.find(ch, j)
+                k = sql.find(end, j)
                 if k < 0:
                     raise ReadOnlyRefused("unterminated quote: %r" % sql[:60])
-                if k + 1 < n and sql[k + 1] == ch:
+                if ch != "[" and k + 1 < n and sql[k + 1] == ch:
                     j = k + 2
                     continue
                 break
-            if ch == '"' and _DENY_FN.fullmatch(sql[i+1:k] + "("):
-                raise ReadOnlyRefused("reserved function identifier")
-            out.append(" '' " if ch == "'" else ' "" ')
+            # Preserve only reserved names so guard can check for a call after comments.
+            ident = sql[i+1:k]
+            if ch != "'" and _DENY_FN.fullmatch(ident + "("):
+                out.append(" " + ident + " ")
+            else:
+                out.append(" '' " if ch == "'" else ' "" ')
             i = k + 1
         elif sql.startswith("--", i):
             k = sql.find("\n", i)
@@ -87,11 +91,11 @@ def _bare(sql):
     return "".join(out).strip()
 
 
-def guard(sql):
+def guard(sql, *, sqlite=True):
     """One read-only statement: starts with SELECT or WITH, no second statement, no write keyword or risky function
     outside quotes. A lock against the module's own mistakes; the database's read-only session is the second lock, and
     a SELECT-only role (README) is the one that holds whatever this misses."""
-    bare = _bare(sql)
+    bare = _bare(sql, sqlite)
     bare = bare[:-1].rstrip() if bare.endswith(";") else bare
     if not re.match(r"(?is)^(select|with)\b", bare):
         raise ReadOnlyRefused("only SELECT or WITH is sent: %r" % sql[:60])
@@ -211,7 +215,7 @@ class Postgres:
         return list(csv.DictReader(io.StringIO(p.stdout)))
 
     def query(self, sql):
-        return self._run(guard(sql))
+        return self._run(guard(sql, sqlite=False))
 
     def _raw(self, sql):          # for the test that proves the server itself refuses writes
         return self._run(sql)
@@ -238,7 +242,7 @@ class DuckDB:
         self.con = duckdb.connect(self.path, read_only=True)
 
     def query(self, sql):
-        cur = self.con.execute(guard(sql))
+        cur = self.con.execute(guard(sql, sqlite=False))
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 
@@ -272,7 +276,10 @@ def safe_url(url):
     except ValueError:
         return "[invalid database URL]"
     q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k.lower() not in _SECRET_KEYS]
-    return urllib.parse.urlunsplit((u.scheme, netloc, u.path, urllib.parse.urlencode(q), ""))
+    query = urllib.parse.urlencode(q)
+    if u.scheme in ("sqlite", "duckdb") and not netloc and url.startswith(u.scheme + ":///"):
+        return u.scheme + "://" + u.path + ("?" + query if query else "")
+    return urllib.parse.urlunsplit((u.scheme, netloc, u.path, query, ""))
 
 
 # ------------------------------------------------------------------------------------------------ catalog
@@ -351,7 +358,7 @@ def catalog(db):
     if db.dialect in ("sqlite", "duckdb") and any(t["name"] == "_derpy_comments" and
             {"tbl", "col", "comment"} <= {c["name"] for c in t["columns"]} for t in tables):
         tables = [t for t in tables if t["name"] != "_derpy_comments"]
-        for r in db.query('SELECT tbl, col, "comment" FROM main._derpy_comments'):
+        for r in db.query('SELECT tbl, col, "comment" FROM ' + db.rel("_derpy_comments")):
             for t in tables:
                 if t["name"] == r["tbl"]:
                     if not r["col"]:

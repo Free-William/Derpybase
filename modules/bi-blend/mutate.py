@@ -1,4 +1,7 @@
 import subprocess, shutil, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
 M = [
  ("dbconnect.py", 'hit = _WRITE.search(bare)', 'hit = None'),
  ("dbconnect.py", 'if ";" in bare:', 'if False:'),
@@ -45,18 +48,19 @@ M = [
  ("blend.py", '                os.remove(os.path.join(out, name))', '                pass'),
 ]
 suite = [sys.executable, "-m", "unittest", "test_blend"]
-baseline = subprocess.run(suite, capture_output=True, text=True)
+baseline = subprocess.run(suite, cwd=HERE, capture_output=True, text=True)
 if baseline.returncode or "skipped=" in baseline.stderr or "Ran 0 tests" in baseline.stderr:
     sys.exit("Refusing to score mutations without a complete green baseline.\n" + baseline.stderr)
 caught = 0
 for f, old, new in M:
+    f = str(HERE / f)
     src = open(f, encoding="utf-8").read()
     assert src.count(old) == 1, (f, old)
     shutil.copy(f, f + ".bak")
     try:
         with open(f, "w", encoding="utf-8") as dest:
             dest.write(src.replace(old, new))
-        r = subprocess.run(suite, capture_output=True, text=True)
+        r = subprocess.run(suite, cwd=HERE, capture_output=True, text=True)
     finally:
         shutil.move(f + ".bak", f)
     ok = r.returncode != 0

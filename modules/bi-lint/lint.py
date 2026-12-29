@@ -65,34 +65,47 @@ def _strip(formula):
     return re.sub(token, " ", formula or "", flags=re.S)
 
 
-def calls(text):
+def calls(text, *, positions=False):
     """Yield function names and arguments, matching nested parentheses once."""
     stack = []
     for match in re.finditer(r"(\w+)\s*\(|[(),]|\[[^\]]*\]", text):
         if match[0].endswith("("):
-            stack.append(((match[1] or "").upper(), match.end(), []))
+            stack.append(((match[1] or "").upper(), match.start(), match.end(), []))
         elif stack and match[0] in (",", ")"):
-            name, start, args = stack.pop()
+            name, pos, start, args = stack.pop()
             args.append(text[start:match.start()].strip())
             if match[0] == ",":
-                stack.append((name, match.end(), args))
+                stack.append((name, pos, match.end(), args))
             elif name:
-                yield name, args
+                yield (name, args, pos, match.end()) if positions else (name, args)
 
 
 def fills_zero(text):
-    if re.search(r"\bIF\s+ISNULL\s*\(.*?\)\s+THEN\s+0(?:\.0+)?(?=\s|$)", text, re.I | re.S):
-        return True
-    for name, args in calls(text):
+    zero = r"0(?:\.0+)?"
+    for name, args, pos, end in calls(text, positions=True):
         if name == "ZN":
             return True
-        if len(args) >= 2 and re.fullmatch(r"0(?:\.0+)?", args[1]):
-            if name == "IFNULL" or (name == "IIF" and re.match(r"ISNULL\s*\(", args[0], re.I)):
+        if name == "IFNULL" and len(args) == 2 and re.fullmatch(zero, args[1]):
+            return True
+        if name == "ISNULL":
+            tail = text[end:]
+            # Only the THEN immediately after this closing parenthesis belongs to this test.
+            if re.match(r"\s+THEN\b", tail, re.I):
+                prefix = re.search(r"\bIF\s+(NOT\s+)?$", text[:pos], re.I)
+                if prefix:
+                    branch = r"\s+THEN\s+" + zero + r"\s+(?:ELSEIF|ELSE|END)\b"
+                    if prefix[1]:
+                        branch = r"\s+THEN\s+(?:(?!\b(?:IF|ELSEIF|ELSE|END)\b).)+?\s+ELSE\s+" + zero + r"\s+END\b"
+                    if re.match(branch, tail, re.I | re.S):
+                        return True
+        if name == "IIF" and len(args) >= 3:
+            cond = re.fullmatch(r"(NOT\s+)?ISNULL\s*\((?:[^()]|\([^()]*\))*\)", args[0], re.I)
+            if cond and re.fullmatch(zero, args[2 if cond[1] else 1]):
                 return True
     return False
 
 
-CONVERT = re.compile(r"(?:fx|exchange|currency)(?:[ _]rate)?|rate|factor|conversion|multiplier|scale|"
+CONVERT = re.compile(r"(?:[a-z]{3}[ _])?(?:fx|exchange|currency)(?:[ _](?:rate|multiplier))?|conversion[ _]factor|unit[ _]conversion|rate|factor|conversion|multiplier|scale|"
                      r"\w+[ _]per[ _]\w+(?: rate)?|(?:days|hours)_in_\w+|uom|divisor|denominator_const", re.I)
 NUM = r"(?:-?\(?\s*-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?\s*\)?)"
 
@@ -275,12 +288,13 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
             cap = c["caption"] if c else caption_of(root, dsn, col)
             tc = next((x for x in ci if _base(x.tag) == "table-calc"), None)
             ex = _expand(c["formula"], dsn, cs) if c else ""
-            if c and der in ("Sum", "Avg") and row_ratio(ex, {f for d, f in dims if d == dsn},
-                                                       {f: caption_of(root, dsn, f) for f in re.findall(r"\[[^\]]+\]", ex)}):
+            dimensions = {f for d, f in dims if d == dsn}
+            names = {f: caption_of(root, dsn, f) for f in set(re.findall(r"\[[^\]]+\]", ex))}
+            if c and der in ("Sum", "Avg") and row_ratio(ex, dimensions, names):
                 out.append(("L1" if der == "Sum" else "L1a", name, cap, "%s(%s) where %s = %s" % (der.upper(), cap, cap, c["formula"].strip())))
             clean = _strip(ex)
             for fn, args in calls(clean):
-                if fn in ("SUM", "AVG") and len(args) == 1 and row_ratio(args[0], {f for d, f in dims if d == dsn}):
+                if fn in ("SUM", "AVG") and len(args) == 1 and row_ratio(args[0], dimensions, names):
                     out.append(("L1" if fn == "SUM" else "L1a", name, cap, clean.strip()))
             calculated_pct = re.search(r"\bCOUNTD\s*\([^()]*\)\s*/\s*TOTAL\s*\(\s*COUNTD\s*\(", clean, re.I)
             if part_whole and (calculated_pct or (der == "CountD" and tc is not None and tc.get("type") == "PctTotal")):
@@ -296,11 +310,15 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
             cap = caption_of(root, dsn, "[%s]" % re.sub(r"^\[\w+:|:\w+\]$", "", inst).strip("[]"))
             if e.get("scale") in ("log", "symlog"):
                 out.append(("L3", name, cap, "value axis on a %s scale" % e.get("scale")))
+                continue
             if e.get("include-zero") == "false":
                 out.append(("L3", name, cap, "value axis excludes zero"))
+                continue
+            rt = e.get("range-type") or ""
             try:
-                if (e.get("range-type") or "").startswith("fixed") and float(e.get("max")) < 0:
+                if (rt == "fixed" or rt.endswith("fixedmax")) and float(e.get("max")) < 0:
                     out.append(("L3", name, cap, "value axis fixed to " + e.get("max")))
+                    continue
             except (TypeError, ValueError):
                 pass
             if e.get("range-type") not in ("fixed", "fixedmin", "fixedminindependentmax", "fixedminuniformmax"):

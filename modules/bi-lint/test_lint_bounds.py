@@ -2,6 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import lint
 
 
@@ -52,3 +56,28 @@ class LintBounds(unittest.TestCase):
             p.write_text("<workbook/>")
             lint.main([str(p), "--out", d])
             self.assertEqual([c.kwargs.get("encoding") for c in files.call_args_list], ["utf-8"] * 2)
+
+    def test_caption(self):
+        ds = '<datasource name="d"><column name="[Calculation_123]" caption="FX Rate"/></datasource>'
+        for fn in ("SUM", "AVG"):
+            self.assertEqual(rules(fn + "([paid_amt]/[Calculation_123])", extra=ds), [])
+
+    def test_conversions(self):
+        for field in ("conversion_factor", "usd_fx_rate", "currency_multiplier", "unit_conversion"):
+            self.assertFalse(lint.row_ratio("[paid_amt]/[" + field + "]"))
+
+    def test_null_branches(self):
+        self.assertFalse(lint.fills_zero("IF ISNULL([a]) THEN 1 ELSEIF ([b] = 1) THEN 0 ELSE 2 END"))
+        self.assertFalse(lint.fills_zero("IF ISNULL([a]) THEN 0 + 1 ELSE 2 END"))
+        for expr in ("IIF(NOT ISNULL([a]), [a], 0)", "IF NOT ISNULL([a]) THEN [a] ELSE 0 END",
+                     "IF ISNULL(SUM([a])) THEN 0 ELSE 1 END"):
+            self.assertTrue(lint.fills_zero(expr))
+
+    def test_axis(self):
+        for attr in ('include-zero="false" range-type="fixed" min="100"',
+                     'range-type="independentminfixedmax" max="-10"'):
+            self.assertEqual(rules("1", extra=f'<encoding attr="space" field="[d].[i]" {attr}/>'), ["L3"])
+
+
+if __name__ == "__main__":
+    unittest.main()

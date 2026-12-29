@@ -186,10 +186,11 @@ class Client:
         cred = r.find("t:credentials", NS) if r is not None else None
         if cred is None or not cred.get("token"):
             raise TableauError("sign-in answered without a token")
+        self.token = cred.get("token")
         site = cred.find("t:site", NS)
         if site is None or not re.fullmatch(r"[a-zA-Z0-9_-]+", site.get("id", "")):
             raise TableauError("missing or invalid site id")
-        self.token, self.site_id = cred.get("token"), site.get("id")
+        self.site_id = site.get("id")
         return self.site_id
 
     def sign_out(self):
@@ -267,7 +268,11 @@ def _error(text, code):
 def run(server, site, project, files, overwrite=False, dry_run=False, embed_user=None, api=API, env=None, opener=None,
         allow_insecure=False, project_id=None):
     env = os.environ if env is None else env
-    url = urllib.parse.urlsplit(server)
+    try:
+        url = urllib.parse.urlsplit(server)
+        _ = url.port  # urlsplit defers port validation
+    except ValueError as exc:
+        raise TableauError("invalid server address") from exc
     local = allow_insecure and url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"}
     if not url.hostname or url.username is not None or url.query or url.fragment or (url.scheme != "https" and not local):
         raise TableauError("%s isn't https: the token and any database password would cross the network in the clear "
@@ -289,8 +294,8 @@ def run(server, site, project, files, overwrite=False, dry_run=False, embed_user
         embed = (embed_user, env["DERPY_DB_PASSWORD"])
     c = Client(server, site, api, opener)
     rec["api"] = c.negotiate()
-    c.sign_in(name, secret)
     try:
+        c.sign_in(name, secret)
         pid = project_id or c.project_id(project)
         for p in steps:
             got = c.publish(p, pid, embed)

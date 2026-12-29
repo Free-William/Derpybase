@@ -5,6 +5,10 @@ import urllib.request
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import publish_tableau as p
 
 
@@ -65,3 +69,26 @@ class PublishBounds(unittest.TestCase):
         c._req.assert_called_once()
         with self.assertRaises(p.TableauError):
             p._x("bad\x01")
+
+    def test_invalid_site_cleanup(self):
+        for site in ("", '<site id="bad/id"/>'):
+            client = p.Client("https://example.invalid", "")
+            response = p.ET.fromstring(f'<r xmlns="http://tableau.com/api"><credentials token="test">{site}</credentials></r>')
+            calls = []
+            def request(method, path, body):
+                calls.append((path, client.token))
+                return response
+            client._req = request
+            client.negotiate = Mock(return_value="3.1")
+            with patch.object(p, "Client", return_value=client), self.assertRaisesRegex(p.TableauError, "site id"):
+                p.run("https://example.invalid", "", "p", [], env=dict(TABLEAU_PAT_NAME="test", TABLEAU_PAT_SECRET="test"))
+            self.assertEqual(calls[1:], [("/auth/signout", "test")])
+            self.assertIsNone(client.token)
+
+    def test_invalid_port(self):
+        with self.assertRaises(p.TableauError):
+            p.run("https://example.invalid:badport", "", "", [], dry_run=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,10 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import blend
 import dbconnect as db
-
-HERE = Path(__file__).parent
 
 
 class BlendBounds(unittest.TestCase):
@@ -67,7 +68,35 @@ class BlendBounds(unittest.TestCase):
     def test_baseline(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, "test_blend.py").write_text("raise RuntimeError('broken baseline')")
-            r = subprocess.run([sys.executable, str(HERE.resolve() / "mutate.py")], cwd=d, capture_output=True, text=True)
+            script = Path(d, "mutate.py")
+            script.write_bytes((HERE / "mutate.py").read_bytes())
+            r = subprocess.run([sys.executable, str(script)], cwd=HERE.parent, capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0)
-            self.assertIn("baseline", r.stderr.lower())
+            self.assertIn("broken baseline", r.stderr)
             self.assertNotIn("CAUGHT", r.stdout)
+
+    def test_identifier_context(self):
+        conn = self.database('CREATE TABLE t("glob"); INSERT INTO t VALUES (7);')
+        for field in ('[glob]', '`glob`', '"glob"'):
+            with self.assertRaises(db.ReadOnlyRefused):
+                db.guard("SELECT " + field + " /* comment */ (1)")
+            self.assertEqual(conn.query("SELECT " + field + " AS v FROM t"), [{"v": 7}])
+
+    def test_comment_relation(self):
+        conn = self.database("CREATE TABLE t(x); CREATE TABLE _derpy_comments(tbl,col,comment);"
+                             "INSERT INTO _derpy_comments VALUES ('t',NULL,'note');")
+        with patch.object(conn, "rel", wraps=conn.rel) as rel:
+            self.assertEqual(db.catalog(conn)["tables"][0]["comment"], "note")
+            rel.assert_any_call("_derpy_comments")
+
+    def test_file_urls(self):
+        for url in ("sqlite:///C:/example.db", "sqlite:////tmp/example.db", "duckdb:///example.db"):
+            self.assertEqual(db.safe_url(url + "?password=x&mode=ro"), url + "?mode=ro")
+        conn = self.database("CREATE TABLE t(x);")
+        reopened = db.connect(db.safe_url("sqlite:///" + str(conn.path)))
+        self.addCleanup(reopened.con.close)
+        self.assertEqual(reopened.query("SELECT * FROM t"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

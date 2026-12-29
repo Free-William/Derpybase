@@ -3407,12 +3407,20 @@ class _TableSQL:
         cond = self._rel_cond(rel, alias, extra)
         return (base + " WHERE " + cond) if cond else base
 
-    def _check_order_kinds(self, rel, source, key):
+    def _check_order_kinds(self, rel, source, key, held_expr=None):
         """Compare kinds within the filtered group. Integer and real share one order."""
         kind = ("CASE typeof(%s) WHEN 'null' THEN NULL WHEN 'text' THEN 1 "
                 "WHEN 'blob' THEN 2 ELSE 3 END") % key
-        issue = ("(SELECT CASE WHEN COUNT(DISTINCT %s) > 1 THEN 'incomparable list values' END "
-                 "FROM %s)") % (kind, source)
+        if held_expr is not None:
+            # in order of compares every non-held key. A lone None needs no comparison.
+            # Extrema handle missing values separately with their own hold reason.
+            kind = "CASE WHEN (%s) IS NULL THEN %s END" % (held_expr, kind)
+            count = "COUNT(CASE WHEN (%s) IS NULL THEN 1 END)" % held_expr
+            missing = " OR (%s > 1 AND COUNT(%s) < %s)" % (count, kind, count)
+        else:
+            missing = ""
+        issue = ("(SELECT CASE WHEN COUNT(DISTINCT %s) > 1%s THEN 'incomparable list values' END "
+                 "FROM %s)") % (kind, missing, source)
         reason = self._bind_scalar(issue, None, None, None, False).val
         state = self._wrap_rel_hold(rel, "NULL", reason, reason, None, False)
         return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
@@ -4307,7 +4315,7 @@ class _TableSQL:
             scoped = from_sql
             if self.gid:
                 scoped += (" AND " if cur_where else " WHERE ") + '%s."derpish gid" = s."derpish gid"' % alias
-            rel = self._check_order_kinds(rel, scoped, key_sc.val)
+            rel = self._check_order_kinds(rel, scoped, key_sc.val, kh_expr)
             kv_ord_expr = _sql_unicode_key("kv")
             if rel.kind == "scalar":
                 gid_out = '"derpish gid", ' if self.gid else ""

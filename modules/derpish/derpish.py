@@ -1311,7 +1311,7 @@ def held_last(xs, key=None):
     contract (break-it round, 2026-12-18), where sorting a mix of texts and a hold used to raise."""
     key = key or (lambda x: x)
     ks = [(x, key(x)) for x in xs]
-    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: (p[1] is not None, p[1]))]
+    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: p[1])]
             + [x for x, k in ks if isinstance(k, Held)])
 
 

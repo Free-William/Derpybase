@@ -85,16 +85,24 @@ class Parity(unittest.TestCase):
                              [(None, None), (None, None)])
 
     def test_key_order(self):
-        for steps, values, expected in [
-            ([("xs", "each", "rows|read a"), ("z", "without repeats", "xs")],
-             [b"x", "a", 1, None, 1], [None, 1, "a", b"x"]),
-            ([("xs", "in order of", "rows|read a"), ("z", "each", "xs|read a")],
-             [1, None, 0], [None, 0, 1]),
-        ]:
-            rows = [dict(a=v) for v in values]
-            self.assertEqual(self.sql(steps, rows, "rows"), [(v, None) for v in expected])
-            self.assertEqual(dl.run(self.t, "probe", "", dict(rows=rows)), expected)
-            self.assertEqual(cp.load_python(self.t, "probe", "")(rows), expected)
+        steps = [("xs", "each", "rows|read a"), ("z", "without repeats", "xs")]
+        rows = [dict(a=v) for v in [b"x", "a", 1, None, 1]]
+        expected = [None, 1, "a", b"x"]
+        self.assertEqual(self.sql(steps, rows, "rows"), [(v, None) for v in expected])
+        self.assertEqual(dl.run(self.t, "probe", "", dict(rows=rows)), expected)
+        self.assertEqual(cp.load_python(self.t, "probe", "")(rows), expected)
+
+    def test_missing_order_keys(self):
+        steps = [("xs", "in order of", "rows|read a"), ("z", "each", "xs|read a")]
+        for values in ([1, None, 0], [None, None]):
+            with self.subTest(values=values):
+                rows = [dict(a=v) for v in values]
+                self.assertEqual(self.sql(steps, rows, "rows"), [(None, "incomparable list values")])
+                with self.assertRaises(TypeError):
+                    dl.run(self.t, "probe", "", dict(rows=rows))
+                with self.assertRaises(TypeError):
+                    cp.load_python(self.t, "probe", "")(rows)
+        self.assertEqual(self.sql(steps, [dict(a=None)], "rows"), [(None, None)])
 
     def lanes(self, steps, rows, expected):
         self.add("probe", steps)

@@ -80,7 +80,7 @@ add up,python,add_up({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"unsure_as({1}, {2})",,
 your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
-in order of,python,"held_last({1}, {2})",,Python: missing keys first and held keys last in input order
+in order of,python,"held_last({1}, {2})",,Compare only non-held keys. A missing key cannot be compared even to another missing key. Held keys stay last in input order.
 first of,python,"({1} if isinstance({1}, Held) else (({1})[0] if ({1}) else Held('nothing to take the first of')))",,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,"({1} if isinstance({1}, Held) else (({1})[-1] if ({1}) else Held('nothing to take the last of')))",,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,

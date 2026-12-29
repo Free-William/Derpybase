@@ -417,7 +417,16 @@ ROW_MUTATIONS = [
 
 
 # Second replacements for mutations that need two edits.
-EXTRA = {"v0.3.2: the backdating check reads admissions only": [
+EXTRA = {
+    # C91 adds a second line of defence to both cases. Recreate the original failures
+    # by removing the fallback as well as the first check, leaving other retries alone.
+    "review: a retried proposal waits beside a newer approved value": [
+        ('        if not later:\n            for newer in conn.execute(',
+         '        if approved and not later:\n            for newer in conn.execute(')],
+    "C91: retry_holds() stages rows before refusing an auto-approving policy": [
+        ('        conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))',
+         '        pass')],
+    "v0.3.2: the backdating check reads admissions only": [
     ('" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT MAX(decided_at) FROM decisions"',
      '" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT NULL FROM decisions"')],
     "Corroborate by a shared run label": [

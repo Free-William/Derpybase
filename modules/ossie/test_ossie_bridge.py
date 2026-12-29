@@ -370,6 +370,37 @@ class C97Round6(unittest.TestCase):
                 self.assertIn("copy of %s on tall is sent as %s" % (n, m["name"]), mapped.get("tall." + m["name"], ""), n)
         self.assertEqual(sorted(k_[5:] for k_ in mapped), sorted(m["name"] for n, m in copies.items() if m["name"] != n))
 
+    def test_renamed_tall_copies_answer_by_their_sent_names(self):
+        # PR125 R6 (Codex): a copy sent to tall as fact_count_2 answered with tall's own count or raised
+        # StopIteration when asked for by the name an Ossie consumer sees; with and without a preoccupied suffix
+        for names in (["fact_count", "entity_count", "paid_control"],
+                      ["fact_count", "entity_count", "paid_control", "fact_count_2"]):
+            c, d = ob.demo_store()
+            at = d.LATER_AT
+            c.create_function("CONCAT", -1, lambda *a: "".join(str(x) for x in a if x is not None))
+            sl.admit_rows(c, "tall-check", [("field:" + n, kk, v) for n in names for kk, v in dict(
+                entity_kind="hwclm", label=n, role="measure", aggregation="sum", additivity="additive",
+                sensitivity="internal", source_attr="paid_delta", transform="none").items()], at)
+            sl.build_star(c, "hwclm", "member", "service_from", "member_key", at, audience="restricted")
+            sl.witness(c, "surface:star", d.WITNESS_REQUESTS, at)
+            doc, _ = ob.export(c, at)
+            tall = next(s for s in doc["datasets"] if s["name"] == "tall")
+            n_facts, n_ents = c.execute("SELECT COUNT(*), COUNT(DISTINCT entity) FROM (%s)" % tall["source"]).fetchone()
+            paid = c.execute(ob.ossie_query(doc, "paid_control", dataset="hwclm")).fetchone()[0]
+            renamed = [m["name"] for m in tall["metrics"] if (ob._ours(m) or {}).get("copy_of") in names
+                       and m["name"] != ob._ours(m)["copy_of"]]
+            self.assertIn("entity_count_2", renamed, names)   # tall's own fact_count and entity_count hold the plain names
+            self.assertTrue(any(n.startswith("fact_count_") for n in renamed), (names, renamed))
+            for flip in (False, True):
+                if flip:
+                    tall["metrics"].reverse()
+                for n in renamed:
+                    self.assertEqual(c.execute(ob.ossie_query(doc, n, dataset="tall")).fetchone()[0], paid, (names, n, flip))
+                got = {n: c.execute(ob.ossie_query(doc, n, dataset="tall")).fetchone()[0] for n in ("fact_count", "entity_count")}
+                self.assertEqual(got, {"fact_count": n_facts, "entity_count": n_ents}, (names, flip))
+            with self.assertRaises(KeyError):
+                ob.ossie_query(doc, "no_such_metric", dataset="tall")
+
 
 class Export(unittest.TestCase):
     @classmethod

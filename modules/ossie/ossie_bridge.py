@@ -1389,8 +1389,15 @@ def ossie_query(doc, metric, dims=(), filters=None, dataset=None):
                            any(_semname(m) == metric and not ((_ours(m) or {}).get("copy_of")) for m in d.get("metrics") or []))
     # A dataset's own metric before a copy of the same name (C97 tall metrics, Codex: a measure named fact_count
     # rode on tall as fact_count_2 with copy_of fact_count, and whichever came first answered for tall's own count).
-    named = [x for x in dss[home]["metrics"] if _semname(x) == metric]
-    m = next((x for x in named if not (_ours(x) or {}).get("copy_of")), None) or next(iter(named))
+    # Then the name a metric was sent under, which is what an Ossie consumer reads (PR125 R6, Codex: tall's
+    # fact_count_2, the copy of a measure named fact_count, answered with tall's own count or raised StopIteration).
+    # A copy's DERPYBase name comes last.
+    mets = dss[home].get("metrics") or []
+    m = (next((x for x in mets if _semname(x) == metric and not (_ours(x) or {}).get("copy_of")), None)
+         or next((x for x in mets if x["name"] == metric), None)
+         or next((x for x in mets if _semname(x) == metric), None))
+    if m is None:
+        raise KeyError("dataset %s has no metric %s" % (home, metric))
     alias, joins = {home: "d0"}, []
     queue = [home]
     while queue:

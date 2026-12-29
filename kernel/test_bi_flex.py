@@ -476,6 +476,25 @@ class C97Round3(unittest.TestCase):
         self.assertIsNone(b.holds_table(ir))
         self.assertEqual(py.state({0: "BB"}), "confirmed")
 
+    def test_mixed_signs_never_overflow_the_sheet(self):
+        """PR 130 review (Codex CB04): January IP +500 and OP -200 total 300; scaled by 300 the IP node ran 916.67 units
+        down a 560-unit sheet and OP got a negative height. A same-category cancellation (the control) still draws."""
+        for bill_kind, note in (("OP", True), ("IP", False)):
+            ir = self._ir()
+            ir["tables"][2]["rows"][1]["bill_kind"] = bill_kind
+            sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+            P = f.layout(sk, f.Py(sk, "2026-01"))
+            front = P[[i for i, p in enumerate(P) if p[0] == "open"][-1]:]
+            for p in front:
+                if p[0] == "node" and p[-1]:
+                    self.assertLessEqual(p[2] + p[4], f.SY0 + f.SH + 1e-6, (bill_kind, p))
+                    self.assertGreaterEqual(p[4], 0)
+            notes = [p for p in P if p[0] == "note" and p[-1]]
+            self.assertEqual(bool(notes), note, bill_kind)
+            self.assertEqual("negative" in f.svg(sk, "2026-01"), note, bill_kind)   # the SVG says why, as the note does
+            f.tableau_geometry(sk)
+            self.assertEqual("negative" in f.dax_measure(sk), True)   # the DAX carries the note, shown on its condition
+
 
 if __name__ == "__main__":
     unittest.main()

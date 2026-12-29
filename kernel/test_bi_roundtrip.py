@@ -2352,5 +2352,134 @@ class C97Round3(unittest.TestCase):
         self.assertEqual(cols["bucket_dim"].get("value_labels"), {"Hi": "High"})
 
 
+def _without(ir, keep):
+    """A copy of `ir` holding only the relationships `keep` says yes to (what the export audience's file holds)."""
+    out = json.loads(json.dumps(ir, default=str))
+    out["relationships"] = [r for r in out["relationships"] if keep(r)]
+    return out
+
+
+class C97Round3Review(unittest.TestCase):
+    """PR 130 review (Antigravity PR130-AG-01..06, Codex CB01..03) on e88d178a: written from their replays before the fix."""
+
+    def test_ag01_an_all_member_denominator_keeps_the_scale(self):
+        ir = b.ir_from_studio(studio_model())
+        claim = b.table(ir, "Claim")
+        claim["measures"].append({"name": "per_1000_allmm", "caption": "Per 1000 all", "formula": "ratio([claim_events], [mm_any], 12000)",
+                                  "den_all": True})
+        self.assertIn("* 12000", b.measure_dax(ir, claim["measures"][-1]))
+        self.assertIn("* 12000", b.measure_dax(ir, b._find_measure(ir, "per_1000")[1]))   # control: no den_all
+
+    def test_ag02_scaled_ratios_read_back_from_dax_and_tableau(self):
+        ir = b.ir_from_studio(studio_model())
+        tree = b.parse_formula(ir, "ratio([claim_events], [mm_any], 12000)")
+        self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, tree)), ("ratio([claim_events], [mm_any], 12000)", "recognized"))
+        self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, b.parse_formula(ir, "ratio([claim_events], [mm_any], 2.5)")))[0],
+                         "ratio([claim_events], [mm_any], 2.5)")
+        names = {b.tableau_measure_name(ir, t["name"], m["name"]): (b.MEASURE, m["name"]) for t, m in b._all_measures(ir)}
+        self.assertEqual(b.tableau_calc_to_formula(ir, b.to_tableau_calc(ir, tree), names),
+                         ("ratio([claim_events], [mm_any], 12000)", "recognized"))
+        plain = b.parse_formula(ir, "ratio([claim_events], [mm_any])")   # control
+        self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, plain))[0], "ratio([claim_events], [mm_any])")
+        self.assertEqual(b.tableau_calc_to_formula(ir, b.to_tableau_calc(ir, plain), names)[0], "ratio([claim_events], [mm_any])")
+        # a product that isn't a scale stays opaque
+        self.assertIsNone(b.dax_to_formula(ir, "DIVIDE(CONVERT(([Claim events] + 0) * [Claim events], DOUBLE), CONVERT([mm_any], DOUBLE))")[0])
+
+    def test_ag05_a_scale_is_finite(self):
+        ir = b.ir_from_studio(studio_model())
+        with self.assertRaises(ValueError):
+            b.parse_formula(ir, "ratio([claim_events], [mm_any], %s)" % ("9" * 400))
+
+    def test_ag03_the_receipt_blocks_what_the_file_leaves_out(self):
+        ir = _r3_aud_ir()
+        for target in ("powerbi", "tableau"):
+            st = {i["item"]: i["status"] for i in b.receipt(ir, target)["items"]}
+            for m in ("Claim.[Leaked Col Measure]", "Claim.[Leaked Meas Ratio]"):
+                self.assertEqual(st.get(m), "blocked", (target, m))
+            self.assertEqual(st.get("Claim.[Safe Paid]"), "native", target)   # control
+
+    def test_cb02_a_row_count_never_names_a_left_out_column(self):
+        ir = _r3_aud_ir()
+        claim = b.table(ir, "Claim")
+        claim["columns"].insert(0, {"name": "secret_key", "caption": "Secret Key", "datatype": "string", "derpy": {"sensitivity": "restricted"}})
+        claim["measures"].append({"name": "events", "caption": "Events", "formula": "count_rows(Claim)"})
+        ir["tables"].append({"name": "Secret", "columns": [{"name": "only", "caption": "Only Secret", "datatype": "string",
+                                                             "derpy": {"sensitivity": "restricted"}}],
+                             "measures": [{"name": "secret_rows", "caption": "Secret Rows", "formula": "count_rows(Secret)"}], "hierarchies": []})
+        text = "".join(b.to_tableau_sources(ir).values())
+        self.assertIn("Events", text)
+        for secret in ("secret_key", "Secret Key", "Only Secret", "Secret Rows"):
+            self.assertNotIn(secret, text)
+        st = {i["item"]: i["status"] for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(st.get("Secret.[Secret Rows]"), "blocked")
+
+    def test_ag04_graph_helpers_read_the_files_relationships(self):
+        """Every graph helper answers on the audience's model as it does on a model without the left-out relationship."""
+        ir = _r3_snow_ir()
+        b.column(b.table(ir, "Claim"), "member_id")["derpy"] = {"sensitivity": "restricted"}
+        ir["tables"][0]["measures"].append({"name": "pmpm_all", "formula": "ratio([paid_sum], [mm_sum])", "den_all": True})
+        cut = _without(ir, lambda r: not (r["from_table"] == "Claim" and r["to_table"] == "Member"))
+        self.assertEqual(len(b.visible_relationships(ir)), len(cut["relationships"]))
+        self.assertEqual(b.is_tree(ir), b.is_tree(cut))
+        self.assertEqual(b._facts(ir), b._facts(cut))
+        self.assertEqual(b._reach(ir, ["Claim"]), b._reach(cut, ["Claim"]))
+        self.assertEqual(sorted(sorted(t["name"] for t in p["tables"]) for p in b.tableau_split(ir)),
+                         sorted(sorted(t["name"] for t in p["tables"]) for p in b.tableau_split(cut)))
+        for name in ("pmpm", "pmpm_all"):
+            m = b._find_measure(ir, name)[1]
+            self.assertEqual(b.chasm_tables(ir, m), b.chasm_tables(cut, m), name)
+            self.assertEqual(b.measure_dax(ir, m), b.measure_dax(cut, m), name)
+            self.assertEqual(b.unplaced_dims(ir, m), b.unplaced_dims(cut, m), name)
+        mf_ir, mf_cut = (b.tableau_split(b.with_split(x, "multi-fact"))[0] for x in (ir, cut))
+        pm = lambda x: next(m for m in b.table(x, "Claim")["measures"] if m["name"] == "pmpm")
+        self.assertEqual(b.mf_ratio_sides(mf_ir, pm(mf_ir)), b.mf_ratio_sides(mf_cut, pm(mf_cut)))
+        # two tables whose only relationship is on restricted keys: no Tableau source holds both without a relationship
+        ir2 = _r3_aud_ir()
+        ir2["tables"] = [t for t in ir2["tables"] if t["name"] in ("Claim", "Member")]
+        ir2["relationships"] = ir2["relationships"][:1]
+        self.assertFalse(b.is_tree(ir2))
+        for p in b.tableau_split(ir2):
+            self.assertEqual(len(p["tables"]), 1, [t["name"] for t in p["tables"]])
+
+    def test_ag06_cycles_standalone_tables_held_measures_and_hierarchies(self):
+        ir = b.new_ir("Emp")
+        ir["tables"] = [{"name": "Emp", "columns": [{"name": "id", "datatype": "string"}, {"name": "mgr_id", "datatype": "string"}],
+                         "measures": [{"name": "n", "formula": "count_rows(Emp)"}], "hierarchies": []},
+                        {"name": "Dept", "columns": [{"name": "d", "datatype": "string"}], "measures": [], "hierarchies": []}]
+        ir["relationships"] = [{"from_table": "Emp", "from_column": "mgr_id", "to_table": "Emp", "to_column": "id", "active": True}]
+        self.assertEqual(b._facts(ir), ["Emp"])
+        b.to_twb(ir)                                   # StopIteration before
+        st = {i["item"]: (i["status"], i["why"]) for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(st.get("Dept", ("",))[0], "blocked", st)   # the standalone table is named, not dropped in silence
+        ir = _r3_aud_ir()
+        claim = b.table(ir, "Claim")
+        claim["measures"].append({"name": "held_secret", "caption": "Held Secret", "formula": "sum(Claim.paid)",
+                                  "derpy": {"sensitivity": "restricted", "holds": 1, "hold_attr": "secret_chain"}})
+        ir["holds"].append({"attr": "secret_chain", "code": "H9", "reason": "chain secret reason", "keys": {"month": "2026-01"}})
+        self.assertNotIn("secret_chain", json.dumps(b.holds_table(ir)))
+        b.table(ir, "Member")["hierarchies"] = [{"name": "Tier > SSN", "levels": ["tier", "ssn"]},
+                                                {"name": "Tier only", "levels": ["tier"]}]
+        for target in ("powerbi", "tableau"):
+            st = {i["item"]: i["status"] for i in b.receipt(ir, target)["items"]}
+            self.assertEqual(st.get("Member hierarchy Tier > SSN"), "blocked", target)
+            self.assertEqual(st.get("Member hierarchy Tier only"), "native", target)   # control
+
+    def test_cb03_a_shared_source_takes_one_sensitivity_in_any_order(self):
+        rnd = C97Round5("test_holds_stay_on_their_kind")
+        conn, sl = rnd._store([("m_public", "claim", "amount", "measure", "sum"), ("m_restricted", "claim", "amount", "measure", "sum")],
+                              [("claim:1", "amount", "10")], [("amount", "decimal")])
+        exp = sl.export_model(conn, rnd.AT, audience="restricted")
+        for f in exp["fields"]:
+            f["sensitivity"] = {"m_public": "public", "m_restricted": "restricted"}.get(f["field"], f["sensitivity"])
+        seen = []
+        for order in (1, -1):
+            e = dict(exp, fields=sorted(exp["fields"], key=lambda f: f["field"])[::order])
+            ir = b.ir_from_semantic(e, audience="public")
+            t = b.table(ir, "claim")
+            seen.append(([c["name"] for c in b.visible_columns(ir, t)], [m["name"] for m in b.visible_measures(ir, t)]))
+        self.assertEqual(seen[0], seen[1])
+        self.assertNotIn("m_restricted", seen[0][1])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

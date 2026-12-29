@@ -3055,3 +3055,25 @@ at,by,item,attr,value
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,says,"Two gate attributes naming a kind were read only when another attribute forced them: a flag's flag_kind through an attribute-named flag field, a mart's mart_scope_kind beside a mart_scope. A flag with no fields or only field names, or an unscoped mart, passed with any kind or none, and a pending kind showed its batch's label or subject at internal"
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,decision,fork:nb63-name-leaks
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,found_by,Antigravity round-16 hostile review (3b67b3c29)
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,ask,Savant identifies the context and loads the right packages and support rows for everyone (Will 2026-12-29)
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,where,branch:claude/savant-context
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,stakes,reversible
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,status,open
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,label,Savant guesses the packs from the task words alone
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,depth,tried
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,label,"Savant guesses, then revises after the first real step and flags premature rows"
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,label,Plain rule: pack names in the task plus what recent work touched
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,label,Dialect packs by exact shelf words only (pull_in today)
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,evidence,modules/savant/context/out/dialect.csv
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,label,Packs declare their clashes themselves
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,depth,tried
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,evidence,modules/savant/context/out/clashes.csv
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,label,"Savant spots shared names, a row check confirms, the confirmed rows become what packs declare"
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,depth,tried
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,evidence,modules/savant/context/out/clashes.csv

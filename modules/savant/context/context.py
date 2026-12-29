@@ -15,6 +15,7 @@ holds installs for the gate.
     python context.py score      every arm on the test slice -> out/results.csv
     python context.py dialect    the sealed Dialect trial -> out/dialect.csv
     python context.py propose "task text" [--shelf repo|dialect]   a manifest, as CSV on stdout
+    python context.py load manifest.csv   what the plain loader reads, and the installs it holds
 """
 import collections
 import csv
@@ -117,8 +118,15 @@ def card_tokens(pack):
 
 
 def needs(pack):
-    """Outside packages a pack's Python imports (not the standard library, not the repo's own files)."""
+    """Outside packages a pack needs. Its own module.csv `needs` row wins (the pack declares it); only a pack that
+    declares nothing gets a scan of its Python imports, which overreaches (optional kits count too)."""
     d = os.path.join(REPO, pack)
+    mc = os.path.join(d, "module.csv")
+    if os.path.exists(mc):
+        with open(mc, newline="", encoding="utf-8") as f:
+            for row in csv.reader(f):
+                if len(row) >= 2 and row[0] == "needs":
+                    return sorted(row[1].replace(",", " ").split())
     if not os.path.isdir(d):
         return []
     local = set()
@@ -131,8 +139,9 @@ def needs(pack):
     for root, _ds, fs in os.walk(d):
         for f in fs:
             if f.endswith(".py"):
-                for m in re.findall(r"^\s*(?:import|from)\s+([A-Za-z_][\w]*)", open(os.path.join(root, f), encoding="utf-8",
+                for m in re.findall(r"^\s*(?:import\s+([A-Za-z_]\w*)|from\s+([A-Za-z_]\w*)[\w.]*\s+import\s)", open(os.path.join(root, f), encoding="utf-8",
                                                                                      errors="replace").read(), re.M):
+                    m = m[0] or m[1]
                     if m not in sys.stdlib_module_names and m not in local:
                         out.add(m)
     return sorted(out)
@@ -324,6 +333,22 @@ def first_look(c):
     return need[int(c["id"], 16) % len(need)]
 
 
+def check_and_revise(manifest_rows, need, co, floor, looks):
+    """The honest version of the first look: the work opens Savant's own picks, most confident first, up to `looks`
+    of them, and each open says only whether that pack turned out to be needed (an agent reading it and finding it
+    relevant or not). A needed pick pulls in what usually comes with it; an unneeded one is dropped as premature.
+    Nothing outside Savant's own picks is ever handed over."""
+    order = [r["item"] for r in sorted(manifest_rows, key=lambda r: -float(r["confidence"]))]
+    keep, dropped = set(order), set()
+    for it in order[:looks]:
+        if it in need:
+            keep |= {b for (a, b), v in co.items() if a == it and v >= floor}
+        else:
+            keep.discard(it)
+            dropped.add(it)
+    return keep, dropped
+
+
 def load_model(kind="repo"):
     assoc = {(r["word"], r["item"]): float(r["score"]) for r in read(os.path.join(HERE, "assoc.csv"))}
     prior = {r["item"]: float(r["score"]) for r in read(os.path.join(HERE, "prior.csv"))}
@@ -404,9 +429,14 @@ def score():
     co = {(r["item"], r["with"]): float(r["share"]) for r in read(os.path.join(HERE, "co.csv"))}
     cf = float(setting("co_floor"))
     sav = arm_savant(shelf, w)
-    arms.append(("savant, revised after first look", lambda c, rec: revise(sav(c, rec), first_look(c), co, cf)[0]))
-    arms.append(("first look alone + co", lambda c, rec: revise(set(), first_look(c), co, cf)[0]))
-    arms.append(("savant, revised, premature dropped",
+    looks = int(setting("looks"))
+    wide = dict(floor=float(setting("look_floor")), cap=int(setting("look_cap")))
+    arms.append(("savant, opens its own picks and revises",
+                 lambda c, rec: check_and_revise(propose(c["task"], shelf, w, rec, **wide), set(c["needs"].split()),
+                                                 co, cf, looks)[0]))
+    arms.append(("ORACLE savant, revised after a free first look", lambda c, rec: revise(sav(c, rec), first_look(c), co, cf)[0]))
+    arms.append(("ORACLE first look alone + co", lambda c, rec: revise(set(), first_look(c), co, cf)[0]))
+    arms.append(("ORACLE savant, revised, premature dropped",
                  lambda c, rec: (lambda r: r[0] - r[1])(revise(sav(c, rec), first_look(c), co, cf))))
     rows = []
     for slice_name, cases in (("validation", va), ("test", te)):
@@ -444,6 +474,27 @@ def dialect():
         print("%s: %d of %d exactly right" % (arm, right, len(rows)))
 
 
+def load(manifest, approve_reads=True):
+    """The plain loader: no guessing here. Each manifest row becomes files to read (the pack's card) and, for a
+    Python package the pack imports that this machine lacks, an install row that is held for a person or the gate.
+    Reads are approved by the rule in rows/load-rules.csv; nothing is installed from here."""
+    import importlib.util
+    rules = {r["action"]: r for r in read(os.path.join(ROWS, "load-rules.csv"))}
+    items = {r["item"]: r for r in read(os.path.join(ROWS, "items-repo.csv"))}
+    out = []
+    for m in manifest:
+        it = items.get(m["item"], {})
+        status = rules["read"]["status"] if approve_reads else "proposed"
+        for f in card_files(m["item"]) or [m["item"] + "/"]:
+            out.append({"item": m["item"], "action": "read", "what": f, "status": status, "why": m["why"]})
+        for pkg in (it.get("needs") or "").split():
+            have = importlib.util.find_spec(pkg) is not None
+            r = rules["install"]
+            out.append({"item": m["item"], "action": "install", "what": pkg,
+                        "status": "present" if have else r["status"], "why": "present already" if have else r["why"]})
+    return out
+
+
 def main(argv):
     cmd = argv[0] if argv else "score"
     if cmd == "build":
@@ -460,6 +511,11 @@ def main(argv):
         rows = propose(argv[1], shelf, w)
         wr = csv.DictWriter(sys.stdout, ["task", "item", "action", "why", "confidence", "tokens", "origin", "status"],
                             lineterminator="\n")
+        wr.writeheader()
+        wr.writerows(rows)
+    elif cmd == "load":
+        rows = load(read(argv[1]))
+        wr = csv.DictWriter(sys.stdout, ["item", "action", "what", "status", "why"], lineterminator="\n")
         wr.writeheader()
         wr.writerows(rows)
     else:

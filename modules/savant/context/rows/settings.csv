@@ -6,3 +6,6 @@ floor,0.6,"Confidence a pack needs to go in the manifest (picked on the validati
 cap,3,"Most packs one manifest may load (validation slice)"
 dialect_floor,0.15,"Card overlap a Dialect pack needs, set before the sealed trial ran"
 co_floor,0.4,"Share of changes two packs were needed together before the first look pulls the second in (set before the run)"
+looks,2,"How many of its own picks the work opens before Savant revises (set before the run)"
+look_floor,0.3,"A wider first manifest for the check-and-revise arm, since opening a wrong pick drops it (set before the run)"
+look_cap,4,"Most packs in that wider first manifest (set before the run)"

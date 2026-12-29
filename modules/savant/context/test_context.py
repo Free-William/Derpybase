@@ -49,6 +49,13 @@ class Context(unittest.TestCase):
         self.assertEqual(out, {"a", "b", "c", "d"})
         self.assertEqual(premature, {"b"})
 
+    def test_honest_revise_hands_nothing_over(self):
+        picks = [{"item": "a", "confidence": "0.9"}, {"item": "b", "confidence": "0.8"}, {"item": "c", "confidence": "0.4"}]
+        keep, dropped = C.check_and_revise(picks, {"b", "z"}, {("b", "d"): 0.5}, 0.4, 2)
+        self.assertEqual(keep, {"b", "c", "d"})
+        self.assertEqual(dropped, {"a"})
+        self.assertNotIn("z", keep, "a needed pack Savant never picked is not handed over")
+
     def test_clash_check_tells_agreement_from_clash(self):
         defs = clash.definitions()
         shared = {k: v for k, v in defs.items() if len(v) > 1}

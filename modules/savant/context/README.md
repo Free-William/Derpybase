@@ -18,15 +18,17 @@ The truth was written by nobody: for each of 720 merged changes on master, the p
 | Load everything | 0.03 | 1.00 | 1.00 | 100% |
 | Names in the task + what recent work touched | 0.10 | 0.65 | 0.65 | 27% |
 | Savant from the title alone | 0.34 | 0.32 | 0.31 | 7.4% |
-| Savant, revised after the first look | 0.42 | 0.55 | 0.60 | 8.9% |
-| Savant, revised, premature rows dropped | 0.74 | 0.47 | 0.52 | 4.5% |
-| First look alone, plus packs usually needed with it | 0.76 | 0.43 | 0.43 | 3.6% |
+| **Savant opens its own top 2 picks and revises** (honest) | 0.33 | 0.37 | 0.39 | 8.0% |
+| ORACLE: Savant, revised after a free first look | 0.42 | 0.55 | 0.60 | 8.9% |
+| ORACLE: revised, premature rows dropped | 0.74 | 0.47 | 0.52 | 4.5% |
+| ORACLE: first look alone, plus packs usually needed with it | 0.76 | 0.43 | 0.43 | 3.6% |
 
 What it says:
 
 - **A guess from the title alone is weak.** Titles are short; recall 0.32. Context loading can't be a one-shot guess at the start.
-- **Revising after the first real step is the big lever.** Once the work has opened one pack, Savant adds the packs usually needed with it and flags its own earlier rows the look didn't back as premature. That nearly doubles recall at under a tenth of the tokens. Caveat: the "first look" is one needed pack picked by a hash of the change id, a stand-in for an agent's first real step, and it is handed over for free, so these arms are optimistic until an agent's real first steps are logged.
-- **Names + recent work catches more but costs three times as much and is mostly noise** (precision 0.10). Combining it with the revise step is the obvious next arm.
+- **Revising honestly helps a little, not a lot.** In the honest arm the work opens Savant's own two most confident picks; each open says only whether that pick was needed. A needed pick pulls in its usual companions, an unneeded one is dropped as premature. Nothing outside Savant's picks is handed over. That moves "all needed" from 0.31 to 0.39 at about the same cost.
+- **The ORACLE arms show what a good first step is worth, not what Savant does.** They are handed one needed pack for free (picked by a hash of the change id). The gap between 0.39 and 0.60 is the value of the work's own first real step, so the next test is logging real agents' first opens and revising from those.
+- **Names + recent work catches more but costs three times as much and is mostly noise** (precision 0.10). Feeding the recent-work signal into the honest revise loop is the obvious next arm.
 
 ## Trial 2: Dialect packs from everyday words
 
@@ -54,7 +56,7 @@ So on who should do it: **both**, in a loop. Savant spots, a plain row check con
 
 ## Premature decisions
 
-Two pieces, both already rows: the revise step above flags manifest rows the work didn't back, and [`modules/forks/revival`](../../forks/revival/README.md) watches saved fork options' `revisit_if` triggers. Its blind trials found structured preconditions as rows (the blocker graph) gave reviewers about 8 times the useful revivals per hour of browsing, and a small model on that structure kept 100% precision. So the packages and forks should declare their triggers as rows, and Savant watches them.
+Two pieces, both already rows: the revise step above drops or flags manifest rows the work didn't back, and [`modules/forks/revival`](../../forks/revival/README.md) watches saved fork options' `revisit_if` triggers. Its blind trials found structured preconditions as rows (the blocker graph) gave reviewers about 8 times the useful revivals per hour of browsing, and a small model on that structure kept 100% precision. So the packages and forks should declare their triggers as rows, and Savant watches them.
 
 ## Known limits
 

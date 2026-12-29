@@ -451,3 +451,9 @@ fifo-days,newest,Charge elapsed days and fill newest orders first,tried,data,,Ch
 fifo-days,elapsed,Integrate backlog across dates and subtract pending ages,built,chosen,,Matched a unit queue on 18081 histories in three modes.,modules/derpish/test_fifo_days.py,,2026-12-27T06:40:52Z,codex/fifo-days
 b35-desk-entry,direct,Read entry before partitioning,tried,data,,KeyError before either review list was returned,test_desk_audit.py test_missing on the unguarded desk rows,1,2026-12-27T06:52:26Z,codex-derpy
 b35-desk-entry,guarded,Attach a missing hold before partitioning once,built,chosen,,Both review lists preserve the source and identify the missing field in all three Python modes,modules/derpish/test_desk_audit.py,4,2026-12-27T06:52:26Z,codex-derpy
+savant-context,guess-upfront,Savant guesses the packs from the task words alone,tried,,,,modules/savant/context/out/results.csv,,2026-12-29T22:09:47Z,claude/savant-context
+savant-context,revise-after-look,"Savant guesses, then revises after the first real step and flags premature rows",tried,,,,modules/savant/context/out/results.csv,,2026-12-29T22:09:48Z,claude/savant-context
+savant-context,names-plus-recent,Plain rule: pack names in the task plus what recent work touched,tried,,,,modules/savant/context/out/results.csv,,2026-12-29T22:09:48Z,claude/savant-context
+savant-context,word-lookup,Dialect packs by exact shelf words only (pull_in today),tried,,,,modules/savant/context/out/dialect.csv,,2026-12-29T22:09:48Z,claude/savant-context
+savant-context,clash-packs-declare,Packs declare their clashes themselves,tried,,,,modules/savant/context/out/clashes.csv,,2026-12-29T22:09:49Z,claude/savant-context
+savant-context,clash-both,"Savant spots shared names, a row check confirms, the confirmed rows become what packs declare",tried,,,,modules/savant/context/out/clashes.csv,,2026-12-29T22:09:49Z,claude/savant-context

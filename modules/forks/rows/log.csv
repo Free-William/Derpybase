@@ -3055,3 +3055,22 @@ at,by,item,attr,value
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,says,"Two gate attributes naming a kind were read only when another attribute forced them: a flag's flag_kind through an attribute-named flag field, a mart's mart_scope_kind beside a mart_scope. A flag with no fields or only field names, or an unscoped mart, passed with any kind or none, and a pending kind showed its batch's label or subject at internal"
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,decision,fork:nb63-name-leaks
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,found_by,Antigravity round-16 hostile review (3b67b3c29)
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,ask,Which days can a retried hold keep after a newer approval?
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,where,kernel/test_c91.py
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,area,kernel
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,stakes,reversible
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,origin,live
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,status,open
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,label,Match the stated start alone
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,depth,tried
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,evidence,commit:228d5b7731
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,result,Both fully covered retries survived when the later approval began earlier.
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,verdict,data
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,label,Subtract newer approved spans across sources after checking same-start supersession
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,depth,built
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,evidence,kernel/test_c91.py
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,result,Both fully covered retries became history. The partial case kept March and June with the original approval.
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,chose,subtract
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,why,Preserve uncovered days while protecting newer approvals and keeping inferred pieces proposed.
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,status,chosen
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,verdict,chosen

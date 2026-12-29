@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-29T06:22Z from commit `58c4178` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-29T09:48Z from commit `228d5b77` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -44,7 +44,7 @@ e8fedb1364d027b5578d63229d99e62456e2790c33a8329682102f91e66f1c06  docs/08-who-is
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
-ff2e49db058eb4c95ca9161eda6a3b346049233dcd6ebe6ea465dfd440c9cc51  kernel/README.md
+9a75873bec25175f1254c748c801687985bb3c9c4ed5a17999608e5f0cd76abf  kernel/README.md
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 aaff0a18056b9eac79c7fa9aa053a930d40d0e93adda309b9194fe4708f10752  starters/two-meanings.md
@@ -1802,7 +1802,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 88 tests, 402 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 88 tests, 403 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -1840,7 +1840,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 88 tests, 402 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 88 tests, 403 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 171 deliberate breaks (162 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)

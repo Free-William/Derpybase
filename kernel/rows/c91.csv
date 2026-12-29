@@ -1,0 +1,14 @@
+finding,test,rule
+F01,test_f01,Refused retries retain receipts but no generated intake
+F02,test_f02,Newer approved words block overlapping proposals across starts
+F03,test_f03,Newer approved spans across sources take precedence over retries
+F04,test_f04,Check dated facts at every dictionary boundary and undated proposals on their effective day
+F05,test_f05,An absent start covers the first calendar day for type tightening
+F06,test_f06,Only seed fields and structural edge parts bypass dictionary revalidation
+F07,test_f07_trim,Trim records supplement outcomes and can belong to approval decisions
+F07,test_f07_lock,Take the writer lock before staging reads
+F07,test_f07_upgrade,Restore hold order before stamping a legacy intake store
+F09,test_f09,Decisions and batches use disjoint identifiers
+F10,test_f10,Only structural fields contribute to edge approval
+F11,test_f11,Ignore reversed spans in conflicts and withdraw a same-source disagreement on agreement
+F12,test_f12,Parse hold IDs as ASCII digits and compare numeric replay values with SQLite TEXT affinity

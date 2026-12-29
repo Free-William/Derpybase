@@ -1,0 +1,212 @@
+# SPDX-License-License-Identifier: Apache-2.0
+"""C91 round two. Run with python3 kernel/test_c91.py from the repository root."""
+import sqlite3
+import sys
+from unittest.mock import patch
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import derpybase_mini as db
+import durability
+
+IO = Path(__file__).resolve().parents[1] / "modules" / "data-io"
+sys.path.insert(0, str(IO))
+import io_core
+import bring_in
+
+
+def fact(value, attr="tier", start=None, end=None, source="crm", origin="observed", entity="cust:1"):
+    return dict(entity=entity, attr=attr, value=value, source=source, origin=origin,
+                valid_from=start, valid_to=end)
+
+
+def term(attr, field, value, start=None, end=None, origin="supplied"):
+    return fact(value, field, start, end, "owner", origin, "term:" + attr)
+
+
+class KernelCases(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = str(Path(folder.name) / "test.sqlite")
+        self.c = db.connect(self.path, real_clock=False)
+        self.addCleanup(self.c.close)
+        self.put(1, term("tier", "meaning", "tier"), term("tier", "type", "text"),
+                 term("status", "meaning", "status"), term("status", "type", "code"),
+                 term("status", "allowed", "A"))
+
+    def put(self, day, *rows):
+        batch = "b%d" % day
+        db.stage(self.c, batch, [dict(row, source_row=str(i)) for i, row in enumerate(rows)])
+        return db.admit(self.c, batch, "2026-01-%02dT00:00Z" % day)
+
+    def release(self):
+        db.decide(self.c, "release", "term:status", "release", "checked", "owner",
+                  "2026-01-10T00:00Z", effect="release")
+        return db.retry_holds(self.c, "retry", "2026-01-11T00:00Z", "release")
+
+    def test_f01(self):
+        self.put(2, fact("B", "status"))
+        self.put(3, term("status", "type", "integer"))
+        with self.assertRaises(db.Refusal):
+            self.release()
+        self.assertTrue(db.receipts(self.c, "run:retry"))
+        self.assertEqual([], self.c.execute("SELECT * FROM intake WHERE batch_id='retry'").fetchall())
+        self.assertEqual([(None, None)], self.c.execute("SELECT released_by, carried_to FROM holds").fetchall())
+
+    def test_f02(self):
+        self.put(2, fact("silver", "tier", "2026-01-01", "2026-12-31", "ai", "inferred"))
+        self.put(3, fact("gold", "tier", "2026-03-01", "2026-06-30"))
+        with self.assertRaises(db.Refusal):
+            db.approve(self.c, "cust:1", "owner", "D", "2026-01-04T00:00Z")
+        self.assertFalse(self.c.execute("SELECT 1 FROM decisions").fetchall())
+
+    def test_f03(self):
+        self.put(2, *[fact("B", "status", "2026-03-01", "2026-06-30", "crm", origin, ent)
+                       for origin, ent in [("observed", "cust:1"), ("inferred", "cust:2")]])
+        self.put(3, *[fact("A", "status", "2026-01-01", "2026-12-31", "erp", entity=ent)
+                       for ent in ("cust:1", "cust:2")])
+        self.put(4, term("status", "allowed", "A|B"))
+        self.assertEqual(2, self.release()["overtaken"])
+        self.assertFalse(self.c.execute("SELECT 1 FROM current WHERE value='B'").fetchall())
+
+    def test_f04(self):
+        self.put(2, term("tier", "type", "integer", "2026-07-01", "2026-07-31"))
+        with self.assertRaises(db.Refusal):
+            self.put(3, fact("blue", "tier", "2026-03-01", "2026-12-31"))
+
+    def test_f05(self):
+        self.put(2, fact("blue"))
+        with self.assertRaises(db.Refusal):
+            self.put(3, term("tier", "type", "integer", "2025-01-01", "2025-12-31"))
+
+    def test_f06(self):
+        self.put(2, term("tag", "meaning", "tag", None, "2026-01-05"),
+                 term("tag", "type", "text", None, "2026-01-05"))
+        self.put(3, fact("blue", "tag", origin="inferred", entity="term:tier"))
+        with self.assertRaises(db.Refusal):
+            db.approve(self.c, "term:tier", "owner", "D", "2026-01-06T00:00Z", attr="tag")
+
+    def test_f07_trim(self):
+        self.put(2, fact("silver", "tier", "2026-01-01"))
+        self.put(3, fact("gold", "tier", "2026-06-01"))
+        self.put(4, fact("blue", "tier", "2026-03-01", "2026-04-30", "ai", "inferred"))
+        db.approve(self.c, "cust:1", "owner", "D", "2026-01-05T00:00Z")
+        self.c.close()
+        self.assertEqual([], durability.check_invariants(self.path, positive_control=False))
+
+    def test_f07_lock(self):
+        trace = []
+        self.c.execute("PRAGMA journal_mode=WAL")
+        self.c.set_trace_callback(trace.append)
+        self.c.execute("CREATE TABLE sem_fields(id)")
+        with patch.object(db, "admit", side_effect=db.Refusal(["stop after staging"])):
+            with self.assertRaises(db.Refusal):
+                bring_in._commit_stream(self.c, ("stage", dict(stream=None, batch="staged", staged=[])))
+            with self.assertRaises(db.Refusal):
+                bring_in._field_row(self.c, "cust", dict(attr="tier", column="Tier"),
+                                    "dimension", None, None, "owner", "public", None, None, None)
+        self.assertEqual(["BEGIN IMMEDIATE"] * 2, [q for q in trace if q.startswith("BEGIN")])
+
+    def test_f07_upgrade(self):
+        self.put(2, fact("B", "status"))
+        self.release()
+        legacy = self.path + ".legacy"
+        old = sqlite3.connect(legacy, isolation_level=None)
+        old.executescript(db.SCHEMA + io_core.INDEXES)
+        old.executemany("INSERT INTO holds VALUES (" + ",".join("?" * len(self.c.execute(
+            "SELECT * FROM holds").description)) + ")", self.c.execute("SELECT * FROM holds"))
+        old.execute("UPDATE holds SET origin_batch=NULL, origin_hold=NULL, after_stmt=NULL")
+        old.close()
+        upgraded = io_core.open_store(legacy)
+        self.addCleanup(upgraded.close)
+        rows = upgraded.execute("SELECT origin_batch,origin_hold,after_stmt FROM holds ORDER BY hold_id").fetchall()
+        self.assertEqual(2, len(rows))
+        self.assertEqual(rows[0], rows[1])
+        self.assertEqual("b2", rows[0][0])
+        self.assertIsNotNone(rows[0][2])
+
+
+    def test_f01_expired_retry(self):
+        self.put(2, term("temp", "meaning", "temp", None, "2026-01-05"),
+                 term("temp", "type", "code", None, "2026-01-05"),
+                 term("temp", "allowed", "A", None, "2026-01-05"))
+        self.put(3, fact("B", "temp"))
+        db.decide(self.c, "release", "term:temp", "release", "ok", "owner",
+                  "2026-01-10T00:00Z", effect="release")
+        with self.assertRaises(db.Refusal):
+            db.retry_holds(self.c, "retry", "2026-01-11T00:00Z", "release")
+        with self.assertRaises(db.Refusal):
+            db.admit(self.c, "retry", "2026-01-12T00:00Z")
+
+    def test_f03_partial(self):
+        self.put(2, *[fact("B", "status", "2026-03-01", "2026-06-30", "crm", origin, ent)
+                       for origin, ent in [("observed", "cust:1"), ("inferred", "cust:2")]])
+        self.put(3, *[fact("A", "status", "2026-04-01", "2026-05-31", "erp", entity=ent)
+                       for ent in ("cust:1", "cust:2")])
+        self.put(4, term("status", "allowed", "A|B"))
+        self.assertEqual(0, self.release()["overtaken"])
+        for entity, expected in [("cust:1", "approved"), ("cust:2", "proposed")]:
+            spans = self.c.execute("SELECT valid_from,valid_to,approval FROM current"
+                                   " WHERE entity=? AND value='B' ORDER BY valid_from", (entity,)).fetchall()
+            self.assertEqual([("2026-03-01", "2026-03-31", expected),
+                              ("2026-06-01", "2026-06-30", expected)], spans)
+
+    def test_f04_expiry(self):
+        self.put(2, term("tag", "meaning", "tag", None, "2026-01-05"),
+                 term("tag", "type", "text", None, "2026-01-05"))
+        self.put(3, fact("ok", "tag", "2026-01-01", "2026-01-05"))
+        with self.assertRaises(db.Refusal):
+            self.put(4, fact("expired", "tag", "2026-01-01"))
+
+    def test_f05_approval(self):
+        self.put(2, term("tier", "type", "integer", "2025-01-01", "2025-12-31", "inferred"))
+        self.put(3, fact("blue"))
+        with self.assertRaisesRegex(db.Refusal, "stored value"):
+            db.approve(self.c, "term:tier", "owner", "D", "2026-01-04T00:00Z")
+
+    def test_f09(self):
+        db.decide(self.c, "b2", "tier", "note", "ok", "owner", "2026-01-02T00:00Z")
+        with self.assertRaises(db.Refusal):
+            self.put(2, fact("blue"))
+        with self.assertRaises(db.Refusal):
+            db.decide(self.c, "b1", "tier", "note", "ok", "owner", "2026-01-03T00:00Z")
+
+    def test_f10(self):
+        self.put(2, *[fact(v, a, entity="edge:x") for a, v in
+                       [("from", "cust:1"), ("kind", "owns"), ("to", "cust:2"), ("rule", "manual")]])
+        self.put(3, fact("note", origin="inferred", entity="edge:x"))
+        self.assertEqual("approved", db.why(self.c, "cust:1")[0][5])
+        self.c.execute("DROP VIEW relationships")
+        self.c.execute(db.LEGACY_RELATIONSHIPS)
+        self.c.close()
+        reopened = db.connect(self.path)
+        self.addCleanup(reopened.close)
+        self.assertEqual("approved", db.why(reopened, "cust:1")[0][5])
+
+    def test_f11(self):
+        res = self.put(2, fact("bad", "tier", "2026-06-01", "2026-05-31"),
+                       fact("ok", "tier", "2026-06-01", "2026-06-30"))
+        self.assertEqual((1, 1), (res["held"], res["admitted"]))
+        self.put(3, fact("A", entity="cust:2"))
+        self.put(4, fact("B", source="ai", origin="inferred", entity="cust:2"))
+        self.put(5, fact("A", source="ai", origin="inferred", entity="cust:2"))
+        self.assertEqual([("A",)], self.c.execute("SELECT value FROM current WHERE entity='cust:2'").fetchall())
+
+    def test_f12(self):
+        self.assertIsNone(db._decision_scope("holds:²"))
+        for _ in range(2):
+            db.stage(self.c, "number", [dict(fact(42), source_row="1")])
+        self.assertEqual([("42",)], self.c.execute("SELECT value FROM intake WHERE batch_id='number'").fetchall())
+
+    def test_rules(self):
+        rules = db._rows("c91.csv")
+        self.assertEqual({"F%02d" % n for n in range(1, 13) if n != 8}, {r["finding"] for r in rules})
+        for rule in rules:
+            self.assertTrue(rule["rule"] and callable(getattr(self, rule["test"])))
+
+
+if __name__ == "__main__":
+    unittest.main()

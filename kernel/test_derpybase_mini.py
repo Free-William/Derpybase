@@ -2262,8 +2262,8 @@ def test_review_v039_agreeing_and_stale():
         db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", march_end)])
         db.admit(conn, "c", "2026-02-02T00:00Z")
         err = refused(db.approve, conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
-        check("an April proposal is approvable whether March ends on %s (a piece's start is no statement)" % march_end[-2:],
-              err is None, str(err))
+        check("an April proposal predating the OPEN year stays stale whether March ends on %s" % march_end[-2:],
+              err and "older" in err, str(err))
     conn = fresh()   # fifth pass (Codex derpy): a later September restatement cut the newer April word into a piece
     span = ("2026-04-01", "2026-12-31")
     for i, (b, value, source, origin) in enumerate([("a1", "OPEN", "crm", "observed"), ("p", "CLOSED", "ai", "inferred"),
@@ -2408,20 +2408,22 @@ def test_c91_02_dated_type_tightening():
 # 36.3 Challenge C91 (Antigravity): a stale retried hold stays overtaken when the newer same-start approved word
 # from another source was later trimmed into a piece (mirrors approve()'s _stated_start check).
 def test_c91_03_stale_retry_trimmed_cross_source():
-    conn = fresh()
-    db.stage(conn, "h", [row("1", "cust:aster", "status", "LATE", "crm", "observed", "2026-01-01", "2026-12-31")])
-    db.admit(conn, "h", "2026-02-01T00:00Z")
-    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "billing", "observed", "2026-01-01", "2026-12-31")])
-    db.admit(conn, "b1", "2026-02-02T00:00Z")
-    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-06-01", "2026-12-31")])
-    db.admit(conn, "b2", "2026-02-03T00:00Z")
-    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|LATE", "owner", "supplied")])
-    db.admit(conn, "d", "2026-02-04T00:00Z")
-    db.decide(conn, "D", "term:status", "allow", "ok", "owner", "2026-02-04T00:01Z", effect="release")
-    res = db.retry_holds(conn, "r1", "2026-02-04T00:02Z", "D")
-    check("a stale retried hold is still overtaken after a newer same-start cross-source row was cut into a piece",
-          res["overtaken"] == 1 and "LATE" not in [v for _, _, v, _ in _spans(conn)],
-          "%s | %s" % (res, _spans(conn)))
+    # An extra day distinguishes same-start supersession from full coverage by newer spans.
+    for held_end in ("2026-12-31", "2027-01-01"):
+        conn = fresh()
+        db.stage(conn, "h", [row("1", "cust:aster", "status", "LATE", "crm", "observed", "2026-01-01", held_end)])
+        db.admit(conn, "h", "2026-02-01T00:00Z")
+        db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "billing", "observed", "2026-01-01", "2026-12-31")])
+        db.admit(conn, "b1", "2026-02-02T00:00Z")
+        db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-06-01", "2026-12-31")])
+        db.admit(conn, "b2", "2026-02-03T00:00Z")
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|LATE", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-04T00:00Z")
+        db.decide(conn, "D", "term:status", "allow", "ok", "owner", "2026-02-04T00:01Z", effect="release")
+        res = db.retry_holds(conn, "r1", "2026-02-04T00:02Z", "D")
+        check("a stale retried hold is still overtaken after a newer same-start cross-source row was cut into a piece",
+              res["overtaken"] == 1 and "LATE" not in [v for _, _, v, _ in _spans(conn)],
+              "%s | %s" % (res, _spans(conn)))
 
 
 # 36.4 Challenge C91 (Antigravity): approval='person' refusal writes a receipt in admit() and leaves no leaked

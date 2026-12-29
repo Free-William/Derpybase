@@ -1,6 +1,6 @@
 # History (generated from modules/history/rows; change the rows, not this file)
 
-339 register records shown (339 proposed), 13 held by the public-safety screen. 705 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
+339 register records shown (339 proposed), 13 held by the public-safety screen. 706 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
 
 ## Our process is our hardening
 

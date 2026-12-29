@@ -1,0 +1,43 @@
+arm,chain
+duo,ember skye
+duo,ember wick
+duo,ember bramble
+duo,ember rivet
+duo,skye ember
+duo,skye wick
+duo,skye bramble
+duo,skye rivet
+duo,wick ember
+duo,wick skye
+duo,wick bramble
+duo,wick rivet
+duo,bramble ember
+duo,bramble skye
+duo,bramble wick
+duo,bramble rivet
+duo,rivet ember
+duo,rivet skye
+duo,rivet wick
+duo,rivet bramble
+similar-triple,rivet wick ember
+similar-triple,ember rivet wick
+different-triple,ember bramble skye
+similar-triple,skye bramble ember
+different-triple,skye rivet wick
+similar-triple,wick rivet ember
+different-triple,wick bramble skye
+similar-triple,bramble skye ember
+different-triple,bramble rivet wick
+different-triple,rivet bramble skye
+duo-plus-hearth,skye wick ember
+duo-plus-hearth,skye bramble ember
+duo-plus-hearth,skye rivet ember
+duo-plus-hearth,wick skye ember
+duo-plus-hearth,wick bramble ember
+duo-plus-hearth,wick rivet ember
+duo-plus-hearth,bramble skye ember
+duo-plus-hearth,bramble wick ember
+duo-plus-hearth,bramble rivet ember
+duo-plus-hearth,rivet skye ember
+duo-plus-hearth,rivet wick ember
+duo-plus-hearth,rivet bramble ember

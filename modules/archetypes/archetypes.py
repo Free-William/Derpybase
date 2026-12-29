@@ -5,6 +5,8 @@
     python archetypes.py default        # the default-voice card used as a trial baseline
     python archetypes.py duos SET       # ordered duos of a set in rows/sets.csv (lead,second)
     python archetypes.py duo LEAD SECOND TASKFILE  # one-agent duo packet (lead turn then second turn)
+    python archetypes.py chain A B [C] TASKFILE      # same for any chain; the last writes the final
+    python archetypes.py arms SET       # writes out/similarity-SET.csv and out/arms-SET.csv from rows
 """
 import csv, re, sys
 from pathlib import Path
@@ -72,11 +74,74 @@ def duos(set_name):
 
 
 def duo_packet(lead, second, task):
+    return chain_packet([lead, second], task)
+
+
+def chain_packet(names, task):
     proto = {r["step"]: r["does"] for r in rows("duo-protocol.csv")}
-    return (f"You will play two archetypes in turn on one task.\n\nTURN 1 (lead). {card(lead)}\nDo: {proto['1']}.\n\n"
-            f"TURN 2 (second). {card(second)}\nDo: {proto['2']}.\n\n"
-            "Write TURN 1 under a heading 'Lead', then TURN 2 under 'Final'. Only 'Final' is scored, at most 4 points, one line each.\n\n"
-            f"TASK:\n{task}")
+    parts = [f"You will play {len(names)} archetypes in turn on one task."]
+    for i, n in enumerate(names):
+        last = i == len(names) - 1
+        does = proto["1"] if i == 0 else proto["2"].replace("the lead's points", "the points so far")
+        if not last and i > 0:
+            does = "Wearing its own card, reads the points so far and adds or replaces up to 4 points from its own lens"
+        head = "Final" if last else ("Lead" if i == 0 else f"Turn {i + 1}")
+        parts.append(f"TURN {i + 1} ({head}). {card(n)}\nDo: {does}.")
+    parts.append("Write each turn under its heading (Lead, Turn 2, ..., Final). Only 'Final' is scored, "
+                 "at most 4 points, one line each.")
+    parts.append(f"TASK: Review the pull request below.\n{task}" if task.startswith("# PR") else f"TASK:\n{task}")
+    return "\n\n".join(parts)
+
+
+WORD = re.compile(r"[a-z]+")
+STOP = set("a an the and or of to in on it its is what who how does do can we this that with for from by as be at "
+           "if one me you your their they them there people person thing things".split())
+
+
+def _words(text):
+    return {w for w in WORD.findall(text.lower()) if w not in STOP and len(w) > 2}
+
+
+def similarity():
+    arch = rows("archetypes.csv")
+    feats = rows("similarity.csv")
+    out = {}
+    for a in arch:
+        for b in arch:
+            if a["archetype"] >= b["archetype"]:
+                continue
+            score = total = 0.0
+            for f in feats:
+                w = float(f["weight"]); total += w
+                if f["how"].startswith("same"):
+                    score += w * (a[f["column"]] == b[f["column"]])
+                else:
+                    x, y = _words(a[f["column"]]), _words(b[f["column"]])
+                    score += w * (len(x & y) / len(x | y) if x | y else 0)
+            out[(a["archetype"], b["archetype"])] = out[(b["archetype"], a["archetype"])] = round(score / total, 3)
+    return out
+
+
+def arms(set_name):
+    members = {r["set"]: r["members"].split() for r in rows("sets.csv")}[set_name]
+    sim = similarity()
+    s = lambda a, b: sim[(a, b)]
+    built = [("duo", a, b, "") for a, b in duos(set_name)]
+    from itertools import combinations
+    best = max(combinations(members, 3), key=lambda t: s(t[0], t[1]) + s(t[0], t[2]) + s(t[1], t[2]))
+    built.append(("similar-triple", *sorted(best, key=lambda m: -sum(s(m, o) for o in best if o != m)), ))
+    for p in members:
+        near = sorted((o for o in members if o != p), key=lambda o: (-s(p, o), o))
+        built.append(("similar-triple", p, near[0], near[1]))
+        built.append(("different-triple", p, near[-2], near[-1]))
+    if "ember" in members:
+        built += [("duo-plus-hearth", a, b, "ember") for a, b in duos(set_name) if "ember" not in (a, b)]
+    seen, arm_rows = set(), []
+    for arm, *names in built:
+        key = (arm, tuple(n for n in names if n))
+        if key not in seen:
+            seen.add(key); arm_rows.append(key)
+    return sim, members, arm_rows
 
 
 DEFAULT = ("You are a careful, experienced reviewer. Give the points you see, most important first.")
@@ -92,5 +157,22 @@ if __name__ == "__main__":
             print(f"{a},{b}")
     elif cmd == "duo":
         print(duo_packet(sys.argv[2], sys.argv[3], Path(sys.argv[4]).read_text(encoding="utf-8")))
+    elif cmd == "chain":
+        print(chain_packet(sys.argv[2:-1], Path(sys.argv[-1]).read_text(encoding="utf-8")))
+    elif cmd == "arms":
+        sim, members, arm_rows = arms(sys.argv[2])
+        outd = HERE / "out"; outd.mkdir(exist_ok=True)
+        with open(outd / f"similarity-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f); w.writerow(["a", "b", "similarity"])
+            for a in members:
+                for b in members:
+                    if a < b:
+                        w.writerow([a, b, sim[(a, b)]])
+        with open(outd / f"arms-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f); w.writerow(["arm", "chain"])
+            for arm, names in arm_rows:
+                w.writerow([arm, " ".join(names)])
+        from collections import Counter
+        print(dict(Counter(a for a, _ in arm_rows)))
     elif cmd == "default":
         print(DEFAULT)

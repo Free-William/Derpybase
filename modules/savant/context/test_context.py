@@ -36,7 +36,7 @@ class Context(unittest.TestCase):
         self.assertTrue(all(r["status"] == "proposed" and r["origin"] == "savant" for r in m))
 
     def test_installs_are_held(self):
-        rows = C.load([{"item": "modules/bi-plugin", "why": "test"}])
+        rows = C.load([{"item": "modules/savant", "why": "test"}])
         inst = [r for r in rows if r["action"] == "install"]
         self.assertTrue(inst and all(r["status"] in ("held", "present") for r in inst))
         self.assertFalse(any(r["status"] == "approved" for r in inst), "the loader never approves an install")

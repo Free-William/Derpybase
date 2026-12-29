@@ -101,9 +101,14 @@ M = [
  ('if slugs.setdefault(g, role) != role:', 'if False:'),   # P2-2
  # fold recheck (antigravity 12-29): each fix put back the way it was
  ('return named_level is not None and i > named_level\n', 'return wild_level is not None and i > wild_level\n'),
- ('if heads != len(tables) or nones != placed or not _even_indent(body):', 'if heads != len(tables):'),
+ ('if heads != len(tables) or nones != placed or strays or not _even_indent(body):', 'if heads != len(tables):'),
  ('return all(not w or set(w) == {"\\t"} or (set(w) == {" "} and len(w) % unit == 0) for w in leads)', 'return True'),
  ('if spaces and any(w and set(w) != {" "} for w in leads):', 'if False:'),   # head recheck: tabs and spaces in one role
+ # PR122-F3-01 (antigravity 12-29): a continuation on the head's own depth
+ ('or nones != placed or strays or not', 'or nones != placed or not'),
+ ('text.split()[0] in ("member", "annotation")', 'False'),
+ ('if strays is not None and owner != "member":', 'if False:'),
+ ('            continue   # a comment closes nothing', '            pass   # a comment closes nothing'),
 ]
 caught = 0
 for old, new in M:

@@ -805,7 +805,8 @@ def _even_indent(body):
     """Every line indented with tabs only, or every line with spaces only in whole levels of the role's smallest space
     indent. Never both in one role: a tab head and a four-space continuation both read as depth 1, so the filter's
     second clause was dropped and the first went over as an allow (PR 122 head recheck, claude on derpy 12-29)."""
-    leads = [line[:len(line) - len(line.lstrip(" \t"))] for line in body.split("\n") if line.strip()]
+    # lstrip() with no argument, so a no-break space lead fails the all() below (PR122-F3-01; strays also catch it)
+    leads = [line[:len(line) - len(line.lstrip())] for line in body.split("\n") if line.strip()]
     spaces = [len(w) for w in leads if w and set(w) == {" "}]
     if spaces and any(w and set(w) != {" "} for w in leads):
         return False
@@ -818,28 +819,45 @@ def _none_prop(text):
     return re.sub(r"\s+", "", text).lower() == "metadatapermission:none"
 
 
-def _tmdl_tables(body):
+def _tmdl_known_top(text, depth):
+    """A line a role may hold at depth 1 that isn't a tablePermission: a property, a member or an annotation.
+    Anything else at depth 0 or 1 (a filter continuation on the head's own depth) is a stray."""
+    return depth == 1 and (PROP_RE.fullmatch(text) is not None or text.split()[0] in ("member", "annotation"))
+
+
+def _tmdl_tables(body, strays=None):
     """The tablePermission blocks of one role, read by indentation: (table, filter expression or None, table-level
     metadataPermission none?, [columns with metadataPermission none]). A filter that goes on over more lines is joined,
-    never cut at the first line, and a property can sit between columnPermission and its metadataPermission (C86 RT-03)."""
+    never cut at the first line, and a property can sit between columnPermission and its metadataPermission (C86 RT-03).
+    A line at depth 0 or 1 that is none of those goes into strays, so the caller holds the role instead of dropping it
+    (PR122-F3-01: '&& [VIP] <> "yes"' on the head's own depth was dropped and the filter went over as East alone)."""
     out, cur, col = [], None, None
     lines = [line for line in body.split("\n") if line.strip()]
     # TMDL is written with tabs, but a file saved through an editor may use spaces: one level is then the smallest
     # space indent in the role (PR 122 review F06: four spaces read as depth 0 and every block was dropped).
     lead = lambda line: line[:len(line) - len(line.lstrip(" \t"))]  # noqa: E731
     unit = min((len(lead(line)) for line in lines if lead(line) and set(lead(line)) == {" "}), default=1)
+    owner = None   # what a depth-2 line outside a tablePermission belongs to: only a member's own lines are expected
     for line in lines:
         ws = lead(line)
         depth = ws.count("\t") + ws.count(" ") // unit
         text = line.strip()
+        if text.startswith("//"):
+            continue   # a comment closes nothing: one between a head and its continuation dropped the continuation
         if depth <= 1:
-            cur = col = None
+            cur = col = owner = None
             m = TP_HEAD_RE.match(text) if depth == 1 else None
             if m:
                 cur = {"table": m.group(1), "expr": [m.group(2)] if m.group(2) else [], "none": False, "cols": []}
                 out.append(cur)
+            elif _tmdl_known_top(text, depth):
+                owner = text.split()[0]
+            elif strays is not None:
+                strays.append(text)
             continue
         if cur is None:
+            if strays is not None and owner != "member":   # an annotation is one line; a member has its own
+                strays.append(text)   # e.g. a continuation after an annotation closed the tablePermission
             continue
         if depth == 2 and text.startswith("columnPermission"):
             col = text[len("columnPermission"):].strip().strip("'")
@@ -874,13 +892,14 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
         add(g, "rights.kind", "group")
         add(g, "rights.label", "Power BI role " + role)
         n = 0
-        tables = _tmdl_tables(body)
+        strays = []
+        tables = _tmdl_tables(body, strays)
         # Every tablePermission line must land in a block; if the layout hid one, the whole role is held, never read
         # as granting less or hiding less than it says (PR 122 review F06: fail closed, not 0 translated and 0 held).
         heads = sum(1 for line in body.split("\n") if line.strip().startswith("tablePermission"))
         nones = sum(1 for line in body.split("\n") if _none_prop(line.strip()))
         placed = sum(1 for t in tables if t[2]) + sum(len(t[3]) for t in tables)
-        if heads != len(tables) or nones != placed or not _even_indent(body):
+        if heads != len(tables) or nones != placed or strays or not _even_indent(body):
             # every tablePermission and every metadataPermission none must land where it belongs, on an indent that
             # is all tabs or whole levels of spaces; otherwise the whole role is held (fold recheck F2-01: an uneven
             # indent dropped a column hide and a table's none while its filter still went over as an allow)

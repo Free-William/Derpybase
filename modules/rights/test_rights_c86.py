@@ -344,7 +344,27 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
                      # no none line at all: the uneven continuation would be dropped and the filter read as East alone
                      '    tablePermission Claims = [Region] = "East"\n      && [VIP] <> "yes"\n',
                      # each line even on its own, but a tab head and a four-space continuation are both depth 1
-                     '\ttablePermission Claims = [Region] = "East"\n    && [VIP] <> "yes"\n'):
+                     '\ttablePermission Claims = [Region] = "East"\n    && [VIP] <> "yes"\n',
+                     # PR122-F3-01 (antigravity): the rest of the mixed shapes ...
+                     '\ttablePermission Claims = [Region] = "East"\n  && [VIP] <> "yes"\n',
+                     '    tablePermission Claims = [Region] = "East"\n\t&& [VIP] <> "yes"\n',
+                     '  modelPermission: read\n\ttablePermission Claims = [Region] = "East"\n  && [VIP] <> "yes"\n',
+                     # ... a continuation on the head's own depth, spaces or tabs ...
+                     '    tablePermission Claims = [Region] = "East"\n    && [VIP] <> "yes"\n',
+                     '\ttablePermission Claims = [Region] = "East"\n\t&& [VIP] <> "yes"\n',
+                     # ... and one indented with no-break spaces, which lstrip(" \\t") reads as depth 0
+                     '    tablePermission Claims = [Region] = "East"\n' + ' ' * 8 + '&& [VIP] <> "yes"\n',
+                     # an annotation or a comment between the head and its continuation closed the block
+                     '\ttablePermission Claims = [Region] = "East"\n\tannotation Owner = ops\n\t\t&& [VIP] <> "yes"\n',
+                     '\ttablePermission Claims = [Region] = "East"\n\t// note\n\t\t&& [VIP] <> "yes"\n',
+                     # a tablePermission indented under a member is read as the member's own line: only the head
+                     # count sees it
+                     '\tmember pat@example.com\n\t\ttablePermission Claims = [Region] = "East"\n',
+                     # only the indent check sees these: a table's none read as a column hide by one stray space,
+                     # or by a two-space comment setting the level for a tab-indented role
+                     '\ttablePermission SecretNotes\n\t\tcolumnPermission dx\n\t\t metadataPermission: none\n',
+                     '\ttablePermission SecretNotes\n  // note\n\t\tcolumnPermission dx\n'
+                     '          metadataPermission: none\n'):
             rows, rep = self.imp(body)
             self.assertEqual(rep["translated"], [], body)
             self.assertTrue(rep["held"], body)
@@ -353,6 +373,14 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
         rows, rep = self.imp('    modelPermission: read\n    tablePermission Claims = [Region] = "East"\n'
                              '        columnPermission dx\n            metadataPermission: none\n')
         self.assertEqual(sorted(t["op"] for t in rep["translated"]), ["eq", "hide"])
+        self.assertEqual(rep["held"], [])
+
+    def test_f3_01_known_role_lines_are_not_strays(self):
+        # members, annotations and comments sit beside tablePermission; only an unknown line holds the role
+        rows, rep = self.imp('\t// who sees East\n\tmodelPermission: read\n\tmember pat@example.com\n'
+                             '\t\tmemberType: user\n\tannotation Owner = ops\n'
+                             '\ttablePermission Claims = [Region] = "East"\n')
+        self.assertEqual([t["op"] for t in rep["translated"]], ["eq"])
         self.assertEqual(rep["held"], [])
 
     def setup_rule(self, c, principal_rule, group, group_rule, attr, treatment):

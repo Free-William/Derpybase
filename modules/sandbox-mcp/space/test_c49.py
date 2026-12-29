@@ -21,27 +21,7 @@ sys.path.insert(0, HERE)
 import gateway  # noqa: E402
 serve = gateway.serve
 
-FORWARDED = []
-
-
-class FakeModel(BaseHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-    def do_GET(self):
-        self.reply({"data": [{"id": "qwen3-1.7b"}]})
-
-    def do_POST(self):
-        FORWARDED.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-        self.reply({"choices": [{"message": {"role": "assistant", "content": "ok"}}]})
-
-    def reply(self, body):
-        data = json.dumps(body).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+from test_gateway import SEEN as FORWARDED, FakeModel  # noqa: E402  (the same stand-in model)
 
 
 def start(handler):
@@ -73,6 +53,9 @@ def raw(port, head, body=b""):
         return int(data.split(b" ", 2)[1]) if data else 0
     except (IndexError, ValueError):
         return 0
+
+
+HI = {"messages": [{"role": "user", "content": "hi"}]}
 
 
 class Clock:
@@ -172,7 +155,7 @@ class F02_ModelCaps(Base):
 
 class F03_Visitor(Base):
     def test_rotating_the_leftmost_forwarded_address_does_not_reset_the_limit(self):
-        codes = [self.req("/v1/chat/completions", {"messages": []}, {"X-Forwarded-For": "spoof-%d, 203.0.113.55" % i})[0]
+        codes = [self.req("/v1/chat/completions", HI, {"X-Forwarded-For": "spoof-%d, 203.0.113.55" % i})[0]
                  for i in range(6)]
         self.assertEqual(codes[:3], [200, 200, 200])
         self.assertEqual(codes[3:], [429, 429, 429])
@@ -200,15 +183,15 @@ class F03_Visitor(Base):
 class F04_Origin(Base):
     def test_a_web_page_elsewhere_cannot_post_to_the_model(self):
         FORWARDED.clear()
-        st, _, _ = self.req("/v1/chat/completions", data=b'{"messages":[]}',
+        st, _, _ = self.req("/v1/chat/completions", data=json.dumps(HI).encode(),
                             headers={"Origin": "https://evil.example", "Content-Type": "text/plain", "X-Forwarded-For": "192.0.2.40"})
         self.assertIn(st, (403, 415))
-        st, _, _ = self.req("/v1/chat/completions", {"messages": []}, {"Origin": "https://evil.example", "X-Forwarded-For": "192.0.2.41"})
+        st, _, _ = self.req("/v1/chat/completions", HI, {"Origin": "https://evil.example", "X-Forwarded-For": "192.0.2.41"})
         self.assertEqual(st, 403)
         self.assertEqual(FORWARDED, [])
 
     def test_text_plain_without_origin_is_refused(self):
-        st, _, _ = self.req("/v1/chat/completions", data=b'{"messages":[]}', headers={"Content-Type": "text/plain", "X-Forwarded-For": "192.0.2.42"})
+        st, _, _ = self.req("/v1/chat/completions", data=json.dumps(HI).encode(), headers={"Content-Type": "text/plain", "X-Forwarded-For": "192.0.2.42"})
         self.assertEqual(st, 415)
 
     def test_rebinding_host_cannot_read_models(self):
@@ -217,9 +200,9 @@ class F04_Origin(Base):
 
     def test_studio_on_its_own_origin_still_works(self):
         host = "127.0.0.1:%d" % self.port
-        st, _, _ = self.req("/v1/chat/completions", {"messages": []}, {"Origin": "http://" + host, "X-Forwarded-For": "192.0.2.43"})
+        st, _, _ = self.req("/v1/chat/completions", HI, {"Origin": "http://" + host, "X-Forwarded-For": "192.0.2.43"})
         self.assertEqual(st, 200)
-        st, _, _ = self.req("/v1/chat/completions", {"messages": []},
+        st, _, _ = self.req("/v1/chat/completions", HI,
                             {"Origin": "https://" + host, "X-Forwarded-Proto": "https", "X-Forwarded-For": "192.0.2.44"})
         self.assertEqual(st, 200)
 

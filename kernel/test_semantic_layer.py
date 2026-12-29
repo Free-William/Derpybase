@@ -9889,6 +9889,663 @@ def t100_c97r2_pr125_ag01_a_proposed_assumes_never_drops_a_shape_check():
                                                                          _c97r2_rows(auto, "plan")), _c97r2_rows(auto, "plan") == tall)
     check("PR125-AG-01: a proposed assumes changes nothing (%s)" % seen, seen[False] == seen[True])
 
+
+def _c100_base():
+    """C100 (Antigravity audience-gate audit) fixture: one claim, one member, a restricted secret_kind."""
+    conn = k.connect(":memory:")
+    sl.install(conn, "2026-01-01T00:00Z")
+    terms = [
+        ("term:paid_cents", "meaning", "Paid amount in cents"),
+        ("term:paid_cents", "type", "decimal"),
+        ("term:paid_cents", "unit", "USD"),
+        ("term:paid_cents", "grain", "claim"),
+        ("term:paid_cents", "period_anchor", "service_date"),
+        ("term:paid_cents", "owner", "Finance"),
+        ("term:service_date", "meaning", "Service date"),
+        ("term:service_date", "type", "date"),
+        ("term:service_date", "owner", "Claims"),
+        ("term:member_key", "meaning", "Member key"),
+        ("term:member_key", "type", "name"),
+        ("term:member_key", "owner", "Claims"),
+        ("term:plan_code", "meaning", "Plan code"),
+        ("term:plan_code", "type", "text"),
+        ("term:plan_code", "owner", "Eligibility"),
+        ("term:secret_attr", "meaning", "Secret clinical flag"),
+        ("term:secret_attr", "type", "text"),
+        ("term:secret_attr", "owner", "SecretTeam"),
+        ("term:secret_date", "meaning", "Secret audit date"),
+        ("term:secret_date", "type", "date"),
+        ("term:secret_date", "owner", "SecretTeam"),
+        ("term:diag_code", "meaning", "Diagnosis code"),
+        ("term:diag_code", "type", "text"),
+        ("term:diag_code", "owner", "Clinical"),
+        ("term:ref_date", "meaning", "Reference date"),
+        ("term:ref_date", "type", "date"),
+        ("term:ref_date", "owner", "Ops"),
+        ("term:m_eff", "meaning", "Member effective date"),
+        ("term:m_eff", "type", "date"),
+        ("term:unmapped_term", "meaning", "Unmapped dictionary term"),
+        ("term:unmapped_term", "type", "text"),
+        ("term:unmapped_term", "owner", "UnmappedOwner"),
+        ("term:shared_fk", "meaning", "Shared key"),
+        ("term:shared_fk", "type", "name"),
+        ("term:sec_link_a", "meaning", "Secret link from"),
+        ("term:sec_link_a", "type", "name"),
+        ("term:sec_link_b", "meaning", "Secret link to"),
+        ("term:sec_link_b", "type", "name"),
+        ("term:member_count", "meaning", "Member count"),
+        ("term:member_count", "type", "integer"),
+        ("term:member_count", "unit", "members"),
+        ("term:member_count", "grain", "member"),
+        ("term:member_count", "period_anchor", "m_eff"),
+        ("term:paid", "meaning", "Total paid"),
+        ("term:paid", "type", "decimal"),
+        ("term:paid", "unit", "USD"),
+        ("term:paid", "grain", "claim"),
+        ("term:paid", "period_anchor", "service_date"),
+        ("term:pmpm", "meaning", "Paid per member"),
+        ("term:pmpm", "type", "decimal"),
+        ("term:pmpm", "unit", "USD per member"),
+        ("term:pmpm", "grain", "member"),
+        ("term:pmpm", "period_anchor", "service_date"),
+        ("term:diag_group", "meaning", "Diagnosis group"),
+        ("term:diag_group", "type", "text"),
+        ("term:code_secret", "meaning", "Secret diag code"),
+        ("term:code_secret", "type", "text"),
+        ("term:secret_field", "meaning", "Secret field"),
+        ("term:secret_field", "type", "text"),
+        ("term:member_ref_date", "meaning", "Member ref date"),
+        ("term:member_ref_date", "type", "date"),
+        ("term:sec_kind_f", "meaning", "Secret kind field"),
+        ("term:sec_kind_f", "type", "text"),
+    ]
+    sl.admit_rows(conn, "b-terms", terms, "2026-01-01T00:01Z")
+
+    fields = [
+        ("field:paid", "role", "measure"),
+        ("field:paid", "label", "Paid"),
+        ("field:paid", "entity_kind", "claim"),
+        ("field:paid", "source_attr", "paid_cents"),
+        ("field:paid", "aggregation", "sum"),
+        ("field:paid", "additivity", "additive"),
+        ("field:paid", "sensitivity", "public"),
+        ("field:service_date", "role", "dimension"),
+        ("field:service_date", "label", "Service Date"),
+        ("field:service_date", "entity_kind", "claim"),
+        ("field:service_date", "source_attr", "service_date"),
+        ("field:service_date", "transform", "none"),
+        ("field:service_date", "sensitivity", "public"),
+        ("field:member_key", "role", "dimension"),
+        ("field:member_key", "label", "Member Key"),
+        ("field:member_key", "entity_kind", "claim"),
+        ("field:member_key", "source_attr", "member_key"),
+        ("field:member_key", "transform", "none"),
+        ("field:member_key", "sensitivity", "public"),
+        ("field:plan_code", "role", "dimension"),
+        ("field:plan_code", "label", "Plan Code"),
+        ("field:plan_code", "entity_kind", "member"),
+        ("field:plan_code", "source_attr", "plan_code"),
+        ("field:plan_code", "transform", "none"),
+        ("field:plan_code", "sensitivity", "public"),
+        ("field:member_count", "role", "measure"),
+        ("field:member_count", "label", "Member Count"),
+        ("field:member_count", "entity_kind", "member"),
+        ("field:member_count", "source_attr", "plan_code"),
+        ("field:member_count", "aggregation", "count_distinct"),
+        ("field:member_count", "additivity", "non_additive"),
+        ("field:member_count", "locality", "member"),
+        ("field:member_count", "sensitivity", "public"),
+        ("field:pmpm", "role", "measure"),
+        ("field:pmpm", "label", "PMPM"),
+        ("field:pmpm", "entity_kind", "claim"),
+        ("field:pmpm", "source_attr", "@ratio"),
+        ("field:pmpm", "aggregation", "ratio"),
+        ("field:pmpm", "additivity", "non_additive"),
+        ("field:pmpm", "ratio_of", "paid|member_count"),
+        ("field:pmpm", "sensitivity", "public"),
+        ("field:secret_field", "role", "dimension"),
+        ("field:secret_field", "label", "Secret Field"),
+        ("field:secret_field", "entity_kind", "member"),
+        ("field:secret_field", "source_attr", "secret_attr"),
+        ("field:secret_field", "transform", "none"),
+        ("field:secret_field", "sensitivity", "restricted"),
+        ("field:sec_kind_f", "role", "dimension"),
+        ("field:sec_kind_f", "label", "Secret Kind Field"),
+        ("field:sec_kind_f", "entity_kind", "secret_kind"),
+        ("field:sec_kind_f", "source_attr", "secret_attr"),
+        ("field:sec_kind_f", "transform", "none"),
+        ("field:sec_kind_f", "sensitivity", "restricted"),
+        ("surface:tall", "tier", "S0"),
+        ("surface:tall", "form", "tall"),
+        ("surface:tall", "sql_object", "store"),
+        ("surface:tall", "covers", "*"),
+        ("surface:tall", "covers_kinds", "*"),
+        ("surface:tall", "built_at", "live"),
+        ("surface:tall", "clocks", "both"),
+        ("surface:tall", "approval_filter", "approved"),
+        ("surface:tall", "keeps_holds", "yes"),
+        ("surface:tall", "audience", "restricted"),
+        ("surface:tall", "assumes", ""),
+        ("surface:tall", "witness", "passed"),
+        ("edge:claim_member", "from", "kind:claim"),
+        ("edge:claim_member", "kind", sl.P + "joins"),
+        ("edge:claim_member", "to", "kind:member"),
+        ("edge:claim_member", "rule", "claim belongs to member"),
+        ("edge:claim_member", "join_from", "member_key"),
+        ("edge:claim_member", "cardinality", "many_to_one"),
+    ]
+    sl.admit_rows(conn, "b-model", fields, "2026-01-01T00:02Z")
+
+    data = [
+        ("member:M1", "plan_code", "GOLD"),
+        ("member:M1", "m_eff", "2026-01-01"),
+        ("member:M1", "secret_attr", "TOP_SECRET_M1"),
+        ("claim:C1", "member_key", "member:M1"),
+        ("claim:C1", "paid_cents", "100"),
+        ("claim:C1", "service_date", "2026-01-15"),
+        ("claim:C1", "diag_code", "DX1"),
+        ("secret_kind:SK1", "secret_attr", "SECRET_ONLY_VAL"),
+    ]
+    sl.admit_rows(conn, "b-data", data, "2026-01-01T00:03Z")
+    return conn
+
+
+def t102_c100_01_an_unlisted_mart_reads_as_unknown_everywhere():
+    """C100-01 (Antigravity): _mart_denied let three unlisted marts through. A mart scoped to a kind the audience can't
+    read answered in plan and stitch; a scope refused for any reason but 'deny by default' named the mart's hidden flag;
+    and a mart read as of an earlier time skipped the gate, serving a restricted-era subject. Each now reads as a mart
+    that doesn't exist."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-1a", [
+        ("mart:m_sk", "mart_subject", "SECRET_MART_SUBJECT_1A"),
+        ("mart:m_sk", "mart_fields", "pmpm|paid|member_count"),
+        ("mart:m_sk", "mart_surfaces", "surface:tall"),
+        ("mart:m_sk", "mart_scope_kind", "secret_kind"),
+        ("mart:m_ref_pub", "mart_subject", "Restricted Field Mart"),
+        ("mart:m_ref_pub", "mart_fields", "paid|secret_field"),
+        ("mart:m_ref_pub", "mart_surfaces", "surface:tall"),
+    ], "2026-01-02T00:00Z")
+    missing = sl.plan(c, {"measures": ["paid"], "mart": "m_nonexistent", "audience": "public"}, record=False)["status"]
+    st_missing = sl.stitch(c, {"measures": ["pmpm"], "mart": "m_nonexistent", "audience": "public"}, record=False)["status"]
+    pl = sl.plan(c, {"measures": ["paid"], "mart": "m_sk", "audience": "public"}, record=False)
+    st = sl.stitch(c, {"measures": ["pmpm"], "mart": "m_sk", "audience": "public"}, record=False)
+    check("C100-01a: control: a mart with a restricted field is an unknown mart (%s)" % missing, missing == "refused: unknown mart")
+    check("C100-01a: plan on a mart scoped to an unreadable kind reads as unknown (%s)" % pl["status"], pl["status"] == missing)
+    check("C100-01a: stitch on it reads as unknown too (%s vs %s)" % (st["status"], st_missing), st["status"] == st_missing)
+    check("C100-01a: restricted can still use it (%s)" % sl.plan(c, {"measures": ["paid"], "mart": "m_sk", "audience": "restricted"}, record=False)["status"],
+          sl.plan(c, {"measures": ["paid"], "mart": "m_sk", "audience": "restricted"}, record=False)["status"] == "answered")
+    c = _c100_base()
+    sl.admit_rows(c, "b-1b", [
+        ("member:M_SEC_ONLY", "secret_attr", "ONLY_RESTRICTED"),
+        ("flag:f_secret_named_1b", "flag_label", "Secret Flag"),
+        ("flag:f_secret_named_1b", "flag_kind", "member"),
+        ("flag:f_secret_named_1b", "flag_sensitivity", "public"),
+        ("flag:f_secret_named_1b", "flag_keys", "member:M_SEC_ONLY"),
+        ("mart:m_1b", "mart_subject", "Mart 1B"),
+        ("mart:m_1b", "mart_fields", "paid"),
+        ("mart:m_1b", "mart_surfaces", "surface:tall"),
+        ("mart:m_1b", "mart_scope_kind", "member"),
+        ("mart:m_1b", "mart_scope", "flag(f_secret_named_1b)"),
+    ], "2026-01-02T00:00Z")
+    pl = sl.plan(c, {"measures": ["paid"], "mart": "m_1b", "audience": "public"}, record=False)
+    check("C100-01b: a scope refused for an unreadable flag reads as unknown, naming nothing (%s)" % pl["status"],
+          pl["status"] == "refused: unknown mart" and "f_secret_named_1b" not in json.dumps(pl, default=str))
+    c = _c100_base()
+    sl.admit_rows(c, "b-1c-t1", [
+        ("flag:f_res_1c", "flag_label", "Restricted 1C"),
+        ("flag:f_res_1c", "flag_kind", "member"),
+        ("flag:f_res_1c", "flag_sensitivity", "restricted"),
+        ("flag:f_res_1c", "flag_keys", "member:M1"),
+        ("mart:m_hist_scope", "mart_subject", "SECRET_HIST_SCOPE_SUBJECT"),
+        ("mart:m_hist_scope", "mart_fields", "paid|secret_field"),
+        ("mart:m_hist_scope", "mart_surfaces", "surface:tall"),
+        ("mart:m_hist_scope", "mart_scope_kind", "member"),
+        ("mart:m_hist_scope", "mart_scope", "flag(f_res_1c)"),
+        ("mart:m_hist_subj", "mart_subject", "TOP_SECRET_MART_SUBJECT_T1"),
+        ("mart:m_hist_subj", "mart_fields", "paid|secret_field"),
+        ("mart:m_hist_subj", "mart_surfaces", "surface:tall"),
+    ], "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-1c-t2", [
+        ("mart:m_hist_scope", "mart_subject", "Public Scope Mart Now"),
+        ("mart:m_hist_scope", "mart_fields", "paid"),
+        ("mart:m_hist_scope", "mart_scope", "has(plan_code)"),
+        ("mart:m_hist_subj", "mart_subject", "Public Subj Mart Now"),
+        ("mart:m_hist_subj", "mart_fields", "paid"),
+    ], "2026-01-03T00:00Z")
+    for m in ("m_hist_scope", "m_hist_subj"):
+        pl = sl.plan(c, {"measures": ["paid"], "mart": m, "known_at": "2026-01-02T01:00Z", "audience": "public"}, record=False)
+        check("C100-01c: %s as of t1, when it was restricted, reads as unknown (%s)" % (m, pl["status"]),
+              pl["status"] == "refused: unknown mart" and "TOP_SECRET" not in json.dumps(pl, default=str) and "SECRET_HIST" not in json.dumps(pl, default=str))
+        now = sl.plan(c, {"measures": ["paid"], "mart": m, "audience": "public"}, record=False)
+        check("C100-01c: %s today, public, still answers (%s)" % (m, now["status"]), now["status"] == "answered")
+
+
+def t102_c100_02_a_parent_group_of_a_restricted_field_stays_hidden():
+    """C100-02 (Antigravity): transform 'parent' read dimval parent_value rows of its group_of field without asking
+    whether the audience may read that field, so a public plan, profile and synthetic preview served a restricted
+    field's parent groups. The group_of link is now gated like the field itself, and recorded in the compiled refs."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-2", [
+        ("field:code_secret", "role", "dimension"),
+        ("field:code_secret", "label", "Secret Code"),
+        ("field:code_secret", "entity_kind", "claim"),
+        ("field:code_secret", "source_attr", "diag_code"),
+        ("field:code_secret", "transform", "none"),
+        ("field:code_secret", "sensitivity", "restricted"),
+        ("field:diag_group", "role", "dimension"),
+        ("field:diag_group", "label", "Diag Group"),
+        ("field:diag_group", "entity_kind", "claim"),
+        ("field:diag_group", "source_attr", "diag_code"),
+        ("field:diag_group", "transform", "parent"),
+        ("field:diag_group", "group_of", "code_secret"),
+        ("field:diag_group", "sensitivity", "public"),
+        ("dimval:dv_sec1", "dim_field", "code_secret"),
+        ("dimval:dv_sec1", "dim_value", "DX1"),
+        ("dimval:dv_sec1", "label", "DX1"),
+        ("dimval:dv_sec1", "value_meaning", "Secret diagnosis 1"),
+        ("dimval:dv_sec1", "parent_value", "SECRET_PARENT_GROUP_777"),
+    ], "2026-01-02T00:00Z")
+    q = {"measures": ["paid"], "dimensions": ["diag_group"], "audience": "public"}
+    pl = sl.plan(c, q, record=False)
+    pr = sl.profile(c, audience="public")
+    sp = sl.synthetic_preview(c, q)
+    for what, r in (("plan", pl), ("profile", pr), ("synthetic_preview", sp)):
+        check("C100-02: public %s never shows the restricted parent group" % what, "SECRET_PARENT_GROUP_777" not in json.dumps(r, default=str))
+    check("C100-02: public plan by the parent of a restricted field is refused (%s)" % pl["status"], pl["status"] == "refused: audience")
+    rp = sl.plan(c, dict(q, audience="restricted"), record=False)
+    check("C100-02: restricted still sees the group (%s)" % rp.get("rows"), rp["status"] == "answered" and rp["rows"][0]["diag_group"] == "SECRET_PARENT_GROUP_777")
+
+def _c100_build_3a(with_secret_anchor):
+    cc = _c100_base()
+    sl.admit_rows(cc, "b-3a", [
+        ("edge:member_claim", "from", "kind:member"),
+        ("edge:member_claim", "kind", sl.P + "joins"),
+        ("edge:member_claim", "to", "kind:claim"),
+        ("edge:member_claim", "rule", "member has claims"),
+        ("edge:member_claim", "join_from", "member_key"),
+        ("edge:member_claim", "cardinality", "one_to_many"),
+        ("claim:C1", "member_key", "member:M1", "2026-01-01", "2026-12-31"),
+        ("claim:C1", "secret_date", "2026-01-15"),
+    ], "2026-01-02T00:00Z")
+    if with_secret_anchor:
+        sl.admit_rows(cc, "b-3a-sec", [
+            ("term:sec_meas", "meaning", "Secret measure"),
+            ("term:sec_meas", "type", "decimal"),
+            ("term:sec_meas", "unit", "USD"),
+            ("term:sec_meas", "grain", "claim"),
+            ("term:sec_meas", "period_anchor", "secret_date"),
+            ("field:sec_meas", "role", "measure"),
+            ("field:sec_meas", "label", "Sec Meas"),
+            ("field:sec_meas", "entity_kind", "claim"),
+            ("field:sec_meas", "source_attr", "paid_cents"),
+            ("field:sec_meas", "aggregation", "sum"),
+            ("field:sec_meas", "additivity", "additive"),
+            ("field:sec_meas", "sensitivity", "restricted"),
+        ], "2026-01-02T01:00Z")
+    return cc
+
+
+def _c100_build_3c(secret_day):
+    cc = _c100_base()
+    sl.admit_rows(cc, "b-3c", [
+        ("term:ev_code", "meaning", "Event code"),
+        ("term:ev_code", "type", "text"),
+        ("term:ev_mkey", "meaning", "Event member key"),
+        ("term:ev_mkey", "type", "name"),
+        ("term:ev_sec_meas", "meaning", "Event secret measure"),
+        ("term:ev_sec_meas", "type", "decimal"),
+        ("term:ev_sec_meas", "unit", "USD"),
+        ("term:ev_sec_meas", "grain", "event"),
+        ("term:ev_sec_meas", "period_anchor", "secret_date"),
+        ("field:ev_code", "role", "dimension"),
+        ("field:ev_code", "label", "Event Code"),
+        ("field:ev_code", "entity_kind", "event"),
+        ("field:ev_code", "source_attr", "ev_code"),
+        ("field:ev_code", "transform", "none"),
+        ("field:ev_code", "sensitivity", "public"),
+        ("field:ev_mkey", "role", "dimension"),
+        ("field:ev_mkey", "label", "Event Member Key"),
+        ("field:ev_mkey", "entity_kind", "event"),
+        ("field:ev_mkey", "source_attr", "ev_mkey"),
+        ("field:ev_mkey", "transform", "none"),
+        ("field:ev_mkey", "sensitivity", "public"),
+        ("field:ev_sec_meas", "role", "measure"),
+        ("field:ev_sec_meas", "label", "Event Sec Meas"),
+        ("field:ev_sec_meas", "entity_kind", "event"),
+        ("field:ev_sec_meas", "source_attr", "secret_date"),
+        ("field:ev_sec_meas", "aggregation", "count_distinct"),
+        ("field:ev_sec_meas", "additivity", "non_additive"),
+        ("field:ev_sec_meas", "sensitivity", "restricted"),
+        ("edge:member_event", "from", "kind:member"),
+        ("edge:member_event", "kind", sl.P + "joins"),
+        ("edge:member_event", "to", "kind:event"),
+        ("edge:member_event", "rule", "member has events"),
+        ("edge:member_event", "join_from", "ev_mkey"),
+        ("edge:member_event", "cardinality", "one_to_many"),
+        ("member:M2", "plan_code", "SILVER"),
+        ("member:M2", "m_eff", "2026-01-01"),
+        ("event:E1", "ev_code", "EV_A"),
+        ("event:E1", "secret_date", secret_day),
+        ("event:E1", "ev_mkey", "member:M1", "2026-01-01", "2026-06-30"),
+    ], "2026-01-02T00:00Z")
+    # Second overlapping approved ev_mkey from a second source (normal multi-source conflict, zero raw SQL)
+    sl.admit_rows(cc, "b-3c-ovl", [
+        ("event:E1", "ev_mkey", "member:M2", "2026-02-01", "2026-04-30"),
+    ], "2026-01-02T01:00Z", source="src-2")
+    return cc
+
+
+def t102_c100_03_a_restricted_date_anchor_changes_no_public_answer():
+    """C100-03 (Antigravity): three ways a restricted date reached a public answer. A restricted measure's period_anchor
+    made a public locality query ambiguous and named the anchor; a public member.ref_date cleared the 'unlisted - given'
+    check for a restricted event.ref_date because the check compared bare attribute names; and the single-owner reverse
+    link check ran before that audience check, so its refusal told whether a restricted date fell in an overlap."""
+    q = {"measures": ["member_count"], "dimensions": ["service_date"], "audience": "public"}
+    clean = sl.plan(_c100_build_3a(False), q, record=False)
+    dirty = sl.plan(_c100_build_3a(True), q, record=False)
+    check("C100-03a: control: the clean twin answers (%s)" % clean["status"], clean["status"] == "answered")
+    check("C100-03a: a restricted measure's anchor changes nothing public (%s, %s)" % (dirty["status"], dirty.get("rows")),
+          dirty["status"] == clean["status"] and dirty.get("rows") == clean.get("rows"))
+    check("C100-03a: and is never named to public", "secret_date" not in json.dumps(dirty, default=str))
+    rr = sl.plan(_c100_build_3a(True), dict(q, audience="restricted"), record=False)
+    check("C100-03a: restricted still sees the ambiguity (%s)" % rr["status"], rr["status"] == "refused: ambiguous date anchor")
+    c = _c100_base()
+    sl.admit_rows(c, "b-3b", [
+        ("field:member_ref_date", "role", "dimension"),
+        ("field:member_ref_date", "label", "Member Ref Date"),
+        ("field:member_ref_date", "entity_kind", "member"),
+        ("field:member_ref_date", "source_attr", "ref_date"),
+        ("field:member_ref_date", "transform", "none"),
+        ("field:member_ref_date", "sensitivity", "public"),
+        ("term:ev_code", "meaning", "Event code"),
+        ("term:ev_code", "type", "text"),
+        ("term:ev_mkey", "meaning", "Event member key"),
+        ("term:ev_mkey", "type", "name"),
+        ("term:ev_sec_meas", "meaning", "Event secret measure"),
+        ("term:ev_sec_meas", "type", "decimal"),
+        ("term:ev_sec_meas", "unit", "USD"),
+        ("term:ev_sec_meas", "grain", "event"),
+        ("term:ev_sec_meas", "period_anchor", "ref_date"),
+        ("field:ev_code", "role", "dimension"),
+        ("field:ev_code", "label", "Event Code"),
+        ("field:ev_code", "entity_kind", "event"),
+        ("field:ev_code", "source_attr", "ev_code"),
+        ("field:ev_code", "transform", "none"),
+        ("field:ev_code", "sensitivity", "public"),
+        ("field:ev_mkey", "role", "dimension"),
+        ("field:ev_mkey", "label", "Event Member Key"),
+        ("field:ev_mkey", "entity_kind", "event"),
+        ("field:ev_mkey", "source_attr", "ev_mkey"),
+        ("field:ev_mkey", "transform", "none"),
+        ("field:ev_mkey", "sensitivity", "public"),
+        ("field:ev_sec_meas", "role", "measure"),
+        ("field:ev_sec_meas", "label", "Event Sec Meas"),
+        ("field:ev_sec_meas", "entity_kind", "event"),
+        ("field:ev_sec_meas", "source_attr", "ref_date"),
+        ("field:ev_sec_meas", "aggregation", "count_distinct"),
+        ("field:ev_sec_meas", "additivity", "non_additive"),
+        ("field:ev_sec_meas", "sensitivity", "restricted"),
+        ("edge:member_event", "from", "kind:member"),
+        ("edge:member_event", "kind", sl.P + "joins"),
+        ("edge:member_event", "to", "kind:event"),
+        ("edge:member_event", "rule", "member has events"),
+        ("edge:member_event", "join_from", "ev_mkey"),
+        ("edge:member_event", "cardinality", "one_to_many"),
+        ("member:M1", "ref_date", "2026-01-15"),
+        ("event:E1", "ev_code", "EV_A"),
+        ("event:E1", "ev_mkey", "member:M1", "2026-01-01", "2026-06-30"),
+        ("event:E1", "ref_date", "2026-02-01"),
+    ], "2026-01-02T00:00Z")
+    ctrl = sl.plan(c, {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "public"}, record=False)
+    byp = sl.plan(c, {"measures": ["member_count"], "dimensions": ["ev_code", "member_ref_date"], "audience": "public"}, record=False)
+    check("C100-03b: control: event.ref_date is a restricted anchor (%s)" % ctrl["status"], ctrl["status"] == "refused: audience")
+    check("C100-03b: a public member.ref_date doesn't clear event.ref_date (%s)" % byp["status"], byp["status"] == "refused: audience")
+    q = {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "public"}
+    r_in = sl.plan(_c100_build_3c("2026-03-01"), q, record=False)
+    r_out = sl.plan(_c100_build_3c("2026-05-15"), q, record=False)
+    check("C100-03c: public reads the same refusal wherever the restricted date falls (%s vs %s)" % (r_in["status"], r_out["status"]),
+          r_in["status"] == r_out["status"] == "refused: audience")
+    rr = sl.plan(_c100_build_3c("2026-03-01"), dict(q, audience="restricted"), record=False)
+    check("C100-03c: restricted still sees the reverse-link conflict (%s)" % rr["status"], rr["status"] == "refused: conflicting single-owner reverse link")
+
+
+def t102_c100_04_a_receipt_is_shown_only_when_its_whole_batch_is_readable():
+    """C100-04 (Antigravity): _batch_readable deduplicated on (kind, attr), so a batch touching an open and an unlisted
+    surface on the same attribute read as open; it never passed a held value to _attr_readable, so a held gate value
+    the audience can't read didn't close the batch; and _attr_readable had no surface case, so trace served an
+    unlisted surface."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-4-init", [
+        ("surface:s_open", "tier", "S3"),
+        ("surface:s_open", "form", "materialized"),
+        ("surface:s_open", "sql_object", "sm_open"),
+        ("surface:s_open", "covers", "paid_cents"),
+        ("surface:s_open", "covers_kinds", "claim"),
+        ("surface:s_secret", "tier", "S3"),
+        ("surface:s_secret", "form", "materialized"),
+        ("surface:s_secret", "sql_object", "sm_secret"),
+        ("surface:s_secret", "covers", "secret_attr"),
+        ("surface:s_secret", "covers_kinds", "secret_kind"),
+    ], "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-4-collide", [
+        ("surface:s_open", "tier", "S2"),
+        ("surface:s_secret", "tier", "S4"),
+    ], "2026-01-02T01:00Z", finalize=lambda _c: "SECRET_RECEIPT_SURFACE_DETAIL_404")
+    sl.admit_rows(c, "b-4-ctrl", [
+        ("surface:s_open", "tier", "S3"),
+        ("surface:s_secret", "witness", "passed"),
+    ], "2026-01-02T02:00Z", finalize=lambda _c: "SECRET_RECEIPT_CTRL_OK")
+    sl.admit_rows(c, "b-4-held", [
+        ("field:paid", "label", "PaidUpdated"),
+        ("field:paid", "sensitivity", "INVALID_SECRET_SENS"),
+    ], "2026-01-02T03:00Z", finalize=lambda _c: "SECRET_HELD_GATE_DETAIL_405")
+
+    tr = sl.trace(c, "surface:s_open", sl.P + "tier", audience="public")
+    det = [r["detail"] for v in tr["versions"] for r in v["receipt"]]
+    check("C100-04a: an open surface's receipt from a batch that also touched an unlisted surface is withheld",
+          "SECRET_RECEIPT_SURFACE_DETAIL_404" not in det)
+    check("C100-04: control: the batch on distinct attributes is withheld too", "SECRET_RECEIPT_CTRL_OK" not in det)
+    tr = sl.trace(c, "field:paid", sl.P + "label", audience="public")
+    det = [r["detail"] for v in tr["versions"] for r in v["receipt"]]
+    check("C100-04b: a batch holding a gate value public can't read is withheld", "SECRET_HELD_GATE_DETAIL_405" not in det)
+    s = sl.trace(c, "surface:s_secret", sl.P + "sql_object", audience="public")
+    f = sl.trace(c, "field:secret_field", sl.P + "label", audience="public")
+    check("C100-04c: trace of an unlisted surface is refused like a restricted field (%s vs %s)" % (s["status"], f["status"]),
+          s["status"] == f["status"] == "refused: audience")
+    check("C100-04c: restricted can trace it (%s)" % sl.trace(c, "surface:s_secret", sl.P + "sql_object", audience="restricted")["status"],
+          sl.trace(c, "surface:s_secret", sl.P + "sql_object", audience="restricted")["status"] == "ok")
+
+
+def t102_c100_05_a_one_to_many_edge_is_listed_only_when_its_key_is_readable():
+    """C100-05 (Antigravity): for one_to_many, join_from lives on the 'to' kind, but _listable read it on 'from' only.
+    A public member.shared_fk listed an edge whose key is the restricted claim.shared_fk, rule and all."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-5", [
+        ("term:m_sfk", "meaning", "Member shared fk"),
+        ("term:m_sfk", "type", "name"),
+        ("term:c_sfk", "meaning", "Claim secret fk"),
+        ("term:c_sfk", "type", "name"),
+        ("field:m_sfk", "role", "dimension"),
+        ("field:m_sfk", "label", "Member SFK"),
+        ("field:m_sfk", "entity_kind", "member"),
+        ("field:m_sfk", "source_attr", "shared_fk"),
+        ("field:m_sfk", "transform", "none"),
+        ("field:m_sfk", "sensitivity", "public"),
+        ("field:c_sfk", "role", "dimension"),
+        ("field:c_sfk", "label", "Claim Secret SFK"),
+        ("field:c_sfk", "entity_kind", "claim"),
+        ("field:c_sfk", "source_attr", "shared_fk"),
+        ("field:c_sfk", "transform", "none"),
+        ("field:c_sfk", "sensitivity", "restricted"),
+        ("edge:m_to_c_o2m", "from", "kind:member"),
+        ("edge:m_to_c_o2m", "kind", sl.P + "joins"),
+        ("edge:m_to_c_o2m", "to", "kind:claim"),
+        ("edge:m_to_c_o2m", "rule", "SECRET_O2M_RULE_666"),
+        ("edge:m_to_c_o2m", "join_from", "shared_fk"),
+        ("edge:m_to_c_o2m", "cardinality", "one_to_many"),
+        ("edge:c_to_m_m2o", "from", "kind:claim"),
+        ("edge:c_to_m_m2o", "kind", sl.P + "joins"),
+        ("edge:c_to_m_m2o", "to", "kind:member"),
+        ("edge:c_to_m_m2o", "rule", "SECRET_M2O_RULE"),
+        ("edge:c_to_m_m2o", "join_from", "shared_fk"),
+        ("edge:c_to_m_m2o", "cardinality", "many_to_one"),
+    ], "2026-01-02T00:00Z")
+    exp = sl.export_model(c, "2026-01-02T01:00Z", audience="public")
+    rels = {r["edge"] for r in exp["relationships"]}
+    check("C100-05: control: the many_to_one edge on the restricted key is hidden", "edge:c_to_m_m2o" not in rels)
+    check("C100-05: the one_to_many edge on the restricted key is hidden (%s)" % sorted(rels), "edge:m_to_c_o2m" not in rels)
+    check("C100-05: its rule never reaches public", "SECRET_O2M_RULE_666" not in json.dumps(exp, default=str))
+    check("C100-05: restricted lists it", sl._listable(c, "edge:m_to_c_o2m", "restricted"))
+
+
+def t102_c100_06_a_scope_expression_is_shown_as_its_mart_kind_reads_it():
+    """C100-06 (Antigravity): _ref_shown checked a mart_scope expression's terms with the term gate, not as attributes
+    of the mart's scope kind, and _anyattr_shown matched any term (other kinds' and local.sem.* meta-terms). keyset
+    refused each with 'deny by default' while trace, object_page and export_model showed it verbatim."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-6", [
+        ("mart:m_pub", "mart_subject", "Public member mart"),
+        ("mart:m_pub", "mart_fields", "member_count|plan_code"),
+        ("mart:m_pub", "mart_surfaces", "surface:tall"),
+        ("mart:m_pub", "mart_scope_kind", "member"),
+    ], "2026-01-02T00:00Z")
+    p_unm = sl.propose(c, "mart:m_pub", sl.P + "mart_scope", "unmapped_term = 'SECRET_UNMAPPED_5A'", "ai", "2026-01-02T01:00Z")
+    p_xk = sl.propose(c, "mart:m_pub", sl.P + "mart_scope", "paid_cents = 'SECRET_CROSS_KIND_5A'", "ai", "2026-01-02T01:01Z")
+    p_usd = sl.propose(c, "mart:m_pub", sl.P + "mart_scope", "anyattr(unit=USD)", "ai", "2026-01-02T01:02Z")
+    p_meta = sl.propose(c, "mart:m_pub", sl.P + "mart_scope", "anyattr(type=code)", "ai", "2026-01-02T01:03Z")
+    p_ctrl = sl.propose(c, "mart:m_pub", sl.P + "mart_scope", "secret_attr = 'SECRET_CTRL'", "ai", "2026-01-02T01:04Z")
+
+    for sub, pid, expr in (("06a", p_unm, "unmapped_term = 'SECRET_UNMAPPED_5A'"), ("06b", p_xk, "paid_cents = 'SECRET_CROSS_KIND_5A'"),
+                           ("06c", p_usd, "anyattr(unit=USD)"), ("06d", p_meta, "anyattr(type=code)")):
+        ks = sl.keyset(c, expr, "member", audience="public")
+        sl._drop_keyset(c, ks)
+        tv = sl.trace(c, pid, sl.P + "proposed_value", audience="public")["versions"][0]["value"]
+        check("C100-%s: keyset refuses %s for public (%s)" % (sub, expr, ks["status"]), "deny by default" in ks["status"])
+        check("C100-%s: so trace doesn't show it (%s)" % (sub, tv), tv != expr and "SECRET_" not in tv)
+        page = sl.object_page(c, pid, audience="public")
+        check("C100-%s: nor object_page" % sub, expr not in page)
+    tv = sl.trace(c, p_ctrl, sl.P + "proposed_value", audience="public")["versions"][0]["value"]
+    check("C100-06: control: a restricted attribute stays redacted (%s)" % tv, "not readable by 'public'" in tv)
+    ok = sl.propose(c, "mart:m_pub", sl.P + "mart_scope", "plan_code = 'GOLD'", "ai", "2026-01-02T01:05Z")
+    tv = sl.trace(c, ok, sl.P + "proposed_value", audience="public")["versions"][0]["value"]
+    check("C100-06: a scope public can read is still shown (%s)" % tv, tv == "plan_code = 'GOLD'")
+
+
+def t102_c100_07_a_pending_restriction_closes_what_reads_the_field():
+    """C100-07 (Antigravity): a pending batch restricting field:paid hid the field's own pending rows but not pending
+    rows of entities that read it: the term behind it and an edge from it, shown by trace and export_model."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-7-edge", [
+        ("edge:e_open", "from", "field:paid"),
+        ("edge:e_open", "kind", sl.P + "use_with"),
+        ("edge:e_open", "to", "field:plan_code"),
+    ], "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-7-pend", [
+        ("field:paid", "sensitivity", "restricted"),
+        ("field:paid", "additivity_note", "SECRET_FIELD_NOTE_10"),
+        ("term:paid_cents", "blank_meaning", "SECRET_TERM_PAYLOAD_10"),
+        ("edge:e_open", "rule", "SECRET_EDGE_RULE_10"),
+    ], "2026-01-02T01:00Z", policy={"name": "p", "auto_approve": ()})
+    t_fn = sl.trace(c, "field:paid", sl.P + "additivity_note", audience="public")
+    t_tb = sl.trace(c, "term:paid_cents", "blank_meaning", audience="public")
+    t_er = sl.trace(c, "edge:e_open", "rule", audience="public")
+    exp = sl.export_model(c, "2026-01-02T02:00Z", audience="public")
+    check("C100-07: control: the field's own pending note is hidden", len(t_fn["versions"]) == 0)
+    check("C100-07: the pending term row behind the field is hidden", "SECRET_TERM_PAYLOAD_10" not in json.dumps(t_tb, default=str))
+    check("C100-07: the pending edge row from the field is hidden", "SECRET_EDGE_RULE_10" not in json.dumps(t_er, default=str))
+    check("C100-07: and export_model's pairings don't carry it", "SECRET_EDGE_RULE_10" not in json.dumps(exp, default=str))
+    rt = sl.trace(c, "edge:e_open", "rule", audience="restricted")
+    check("C100-07: restricted sees the pending edge rule", "SECRET_EDGE_RULE_10" in json.dumps(rt, default=str))
+
+
+def t102_c100_08_unreadable_kinds_and_labels_read_as_missing():
+    """C100-08 (Antigravity, P2): four oracles. network told a declared restricted link kind from a missing one; stitch
+    walked join paths before the key set's audience check; profile counted holds on a field's source without the
+    field gate; and a restricted approved field sharing a label turned a public draft refusal into 'audience'."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-8a", [
+        ("field:sl_from", "role", "dimension"),
+        ("field:sl_from", "label", "SL From"),
+        ("field:sl_from", "entity_kind", "secret_link"),
+        ("field:sl_from", "source_attr", "sec_link_a"),
+        ("field:sl_from", "transform", "none"),
+        ("field:sl_from", "sensitivity", "restricted"),
+        ("field:sl_to", "role", "dimension"),
+        ("field:sl_to", "label", "SL To"),
+        ("field:sl_to", "entity_kind", "secret_link"),
+        ("field:sl_to", "source_attr", "sec_link_b"),
+        ("field:sl_to", "transform", "none"),
+        ("field:sl_to", "sensitivity", "restricted"),
+        ("edge:m_to_sk", "from", "kind:member"),
+        ("edge:m_to_sk", "kind", sl.P + "joins"),
+        ("edge:m_to_sk", "to", "kind:secret_kind"),
+        ("edge:m_to_sk", "rule", "member to secret"),
+        ("edge:m_to_sk", "join_from", "secret_attr"),
+        ("edge:m_to_sk", "cardinality", "many_to_one"),
+    ], "2026-01-02T00:00Z")
+    n_sec = sl.network(c, "has(plan_code)", "member", "secret_link", "sec_link_a", "sec_link_b", audience="public")
+    n_miss = sl.network(c, "has(plan_code)", "member", "missing_link", "sec_link_a", "sec_link_b", audience="public")
+    check("C100-08a: a restricted-only link kind reads as missing (%s vs %s)" % (n_sec["status"], n_miss["status"]), n_sec["status"] == n_miss["status"])
+    st_sec = sl.stitch(c, {"measures": ["pmpm"], "keyset": {"kind": "secret_kind", "expr": "has(secret_attr)"}, "audience": "public"}, record=False)
+    st_miss = sl.stitch(c, {"measures": ["pmpm"], "keyset": {"kind": "missing_kind", "expr": "has(secret_attr)"}, "audience": "public"}, record=False)
+    check("C100-08b: a restricted-only key set kind reads as missing (%s vs %s)" % (st_sec["status"], st_miss["status"]), st_sec["status"] == st_miss["status"])
+    c = _c100_base()
+    sl.admit_rows(c, "b-8c", [
+        ("term:risk_code", "meaning", "Risk code"),
+        ("term:risk_code", "type", "code"),
+        ("term:risk_code", "allowed", "LOW|HIGH"),
+        ("term:risk_pub", "meaning", "Risk public"),
+        ("term:risk_pub", "type", "text"),
+        ("term:risk_sec", "meaning", "Risk restricted"),
+        ("term:risk_sec", "type", "code"),
+        ("field:risk_pub", "role", "dimension"),
+        ("field:risk_pub", "label", "Risk Tier"),
+        ("field:risk_pub", "entity_kind", "member"),
+        ("field:risk_pub", "source_attr", "risk_code"),
+        ("field:risk_pub", "transform", "left3"),
+        ("field:risk_pub", "sensitivity", "public"),
+        ("field:risk_sec", "role", "dimension"),
+        ("field:risk_sec", "label", "Risk Exact"),
+        ("field:risk_sec", "entity_kind", "member"),
+        ("field:risk_sec", "source_attr", "risk_code"),
+        ("field:risk_sec", "transform", "none"),
+        ("field:risk_sec", "sensitivity", "restricted"),
+        ("member:M1", "risk_code", "LOW"),
+        ("member:M2", "risk_code", "UNKNOWN_CODE"),
+    ], "2026-01-02T00:00Z")
+    exp = sl.export_model(c, "2026-01-02T01:00Z", audience="public")
+    f_hc = [f for f in exp["fields"] if f["field"] == "risk_pub"][0]["hold_count"]
+    p_hc = exp["profile"]["fields"]["risk_pub"]["held"]
+    check("C100-08c: profile's held agrees with the field's hold_count (%s vs %s)" % (p_hc, f_hc), p_hc == f_hc == 0)
+    c = _c100_base()
+    sl.admit_rows(c, "b-8d-draft", [
+        ("term:draft_m", "meaning", "Draft metric"),
+        ("term:draft_m", "type", "decimal"),
+        ("field:draft_m", "role", "measure"),
+        ("field:draft_m", "label", "Shared Label 99"),
+        ("field:draft_m", "entity_kind", "claim"),
+        ("field:draft_m", "source_attr", "paid_cents"),
+        ("field:draft_m", "aggregation", "sum"),
+        ("field:draft_m", "additivity", "additive"),
+        ("field:draft_m", "sensitivity", "public"),
+    ], "2026-01-02T00:00Z", policy={"name": "p", "auto_approve": ()})
+    r_before = sl.plan(c, {"measures": ["Shared Label 99"], "audience": "public"}, record=False)
+    sl.admit_rows(c, "b-8d-sec", [
+        ("term:sec_m9", "meaning", "Secret metric"),
+        ("term:sec_m9", "type", "decimal"),
+        ("field:sec_m9", "role", "measure"),
+        ("field:sec_m9", "label", "Shared Label 99"),
+        ("field:sec_m9", "entity_kind", "claim"),
+        ("field:sec_m9", "source_attr", "paid_cents"),
+        ("field:sec_m9", "aggregation", "sum"),
+        ("field:sec_m9", "additivity", "additive"),
+        ("field:sec_m9", "sensitivity", "restricted"),
+    ], "2026-01-02T01:00Z")
+    r_after = sl.plan(c, {"measures": ["Shared Label 99"], "audience": "public"}, record=False)
+    check("C100-08d: control: the draft is refused as unapproved (%s)" % r_before["status"], r_before["status"] == "refused: unapproved definition")
+    check("C100-08d: a restricted field with the same label changes nothing public (%s)" % r_after["status"], r_after["status"] == r_before["status"])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

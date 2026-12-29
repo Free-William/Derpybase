@@ -43,6 +43,12 @@ class KernelCases(unittest.TestCase):
 
     def test_r4_newer(self):
         self.split_retry("ai")
+        # Approval can hide overlapping proposals. Check the pending days first.
+        self.assertEqual([("B", "crm", "2026-03-01", "2026-03-31"),
+                          ("C", "ai", "2026-06-01", "2026-06-15"),
+                          ("B", "crm", "2026-06-16", "2026-06-30")], self.c.execute(
+            "SELECT value,source,valid_from,valid_to FROM current WHERE entity='cust:1'"
+            " AND attr='status' AND approval='proposed' ORDER BY valid_from,source").fetchall())
         db.approve(self.c, "cust:1", "owner", "D", "2026-01-12T00:00Z")
         self.assert_june()
 

@@ -25,6 +25,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -464,7 +465,7 @@ def _upgrade_io_store(path):
         old.execute("BEGIN IMMEDIATE")
         version = old.execute("PRAGMA user_version").fetchone()[0]
         if version != 0:
-            return version == k.STORE_VERSION  # Another opener may have finished the upgrade.
+            return version == k.STORE_VERSION  # Another opener may have upgraded while we waited.
         model.executescript(k.SCHEMA + INDEXES)
         query = "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL"
         expected = set(model.execute(query))
@@ -500,7 +501,16 @@ def open_store(path):
     try:
         conn.execute("PRAGMA case_sensitive_like=ON")
         if path != ":memory:":
-            conn.execute("PRAGMA journal_mode=WAL")
+            # Competing journal mode changes can return BUSY without waiting.
+            deadline = time.monotonic() + k.BUSY_MS / 1000
+            while True:
+                try:
+                    conn.execute("PRAGMA journal_mode=WAL")
+                    break
+                except sqlite3.OperationalError as exc:
+                    if getattr(exc, "sqlite_errorcode", None) != sqlite3.SQLITE_BUSY or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.01)
         conn.executescript(INDEXES)
         return conn
     except BaseException:

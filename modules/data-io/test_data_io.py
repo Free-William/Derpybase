@@ -912,27 +912,46 @@ class BringIn(Base):
         ioc.open_store(self.store_path).close()
         k.connect(self.store_path).close()
 
-    def test_io_legacy_upgrade_race(self):
-        c = sqlite3.connect(self.store_path)
-        c.executescript(k.SCHEMA + ioc.INDEXES)
-        c.close()
+    def test_io_legacy_upgrade_lost_race(self):
+        with contextlib.closing(sqlite3.connect(self.store_path)) as c:
+            c.executescript(k.SCHEMA + ioc.INDEXES)
         upgrade = ioc._upgrade_io_store
 
-        def second_opener(path):
-            # The first opener finishes after our v0 refusal but before we take the lock.
+        def other_opener_wins(path):
+            # Both saw v0. Let the other connection commit before we take the lock.
             self.assertTrue(upgrade(path))
             return upgrade(path)
 
-        with mock.patch.object(ioc, "_upgrade_io_store", side_effect=second_opener) as retry:
-            ioc.open_store(self.store_path).close()
-            retry.assert_called_once_with(self.store_path)
-        k.connect(self.store_path).close()
+        with mock.patch.object(ioc, "_upgrade_io_store", side_effect=other_opener_wins) as attempt:
+            with contextlib.closing(ioc.open_store(self.store_path)) as c:
+                self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+            attempt.assert_called_once_with(self.store_path)
 
-    def test_io_legacy_other_version(self):
-        c = sqlite3.connect(self.store_path)
-        c.execute("PRAGMA user_version = 99")
-        c.close()
-        self.assertFalse(ioc._upgrade_io_store(self.store_path))
+    def test_io_wal_busy_on_reopen(self):
+        with contextlib.closing(k.connect(self.store_path)) as real:
+            conn = mock.Mock(wraps=real)
+            busy = sqlite3.OperationalError("database is locked")
+            busy.sqlite_errorcode = sqlite3.SQLITE_BUSY
+            attempts = []
+
+            def execute(sql):
+                if sql == "PRAGMA journal_mode=WAL":
+                    attempts.append(sql)
+                    if len(attempts) == 1:
+                        raise busy
+                return real.execute(sql)
+
+            conn.execute.side_effect = execute
+            with mock.patch.object(k, "connect", return_value=conn):
+                ioc.open_store(self.store_path)
+            self.assertEqual(len(attempts), 2)
+            self.assertEqual(real.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+
+    def test_io_legacy_future_version(self):
+        with contextlib.closing(sqlite3.connect(self.store_path)) as c:
+            c.executescript(k.SCHEMA + ioc.INDEXES + "PRAGMA user_version = 999;")
+        with self.assertRaises(ioc.IORefused):
+            ioc.open_store(self.store_path).close()
 
     def test_io_legacy_unknown_table(self):
         for missing_rules in (False, True):

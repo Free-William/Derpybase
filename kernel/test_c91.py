@@ -66,6 +66,8 @@ class KernelCases(unittest.TestCase):
                   "2026-01-09T00:00Z", effect="release")
         result = db.retry_holds(self.c, "retry2", "2026-01-10T00:00Z", "rel2")
         self.assertEqual(0, result["overtaken"])
+        self.assertEqual([("D1",)], self.c.execute(
+            "SELECT approved_by FROM current WHERE entity='cust:1' AND value='B'").fetchall())
         self.assertEqual([("B", "crm", "2026-06-01", "2026-06-15" if trim else "2026-06-30", "approved"),
                           ("C", source, remaining or start, end, "proposed" if origin == "inferred" else "approved")],
                          self.c.execute("SELECT value,source,valid_from,valid_to,approval FROM current"

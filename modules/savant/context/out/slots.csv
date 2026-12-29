@@ -1,5 +1,5 @@
 package,slot,state,name,url,search
-bi,interchange,gap,,,bi data interchange format standard
+bi,interchange,own,The RDF Data Cube Vocabulary,https://www.w3.org/TR/vocab-data-cube/,
 bi,terminology,gap,,,bi controlled vocabulary or code set
 bi,evidence,gap,,,bi guidance body or quality measures
 bi,regulator,gap,,,bi regulator or code of practice
@@ -32,7 +32,7 @@ bike-station,canon,gap,,,bike station open licensed reference text
 bike-station,pipelines,gap,,,bike station production pipeline workflow tools
 bike-station,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 bike-station,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-booking,interchange,own,RFC 5545 iCalendar,https://rfc-editor.org/rfc/rfc5545,
+booking,interchange,own,RFC 5545 iCalendar,https://www.rfc-editor.org/rfc/rfc5545.html,
 booking,terminology,gap,,,booking controlled vocabulary or code set
 booking,evidence,gap,,,booking guidance body or quality measures
 booking,regulator,gap,,,booking regulator or code of practice
@@ -43,8 +43,8 @@ booking,canon,gap,,,booking open licensed reference text
 booking,pipelines,gap,,,booking production pipeline workflow tools
 booking,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 booking,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-booking,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
-electronic-music,interchange,own,MIDI 2.0 specifications,https://midi.org/the-mma-adopts-8-new-midi-2-0-specifications,
+booking,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
+electronic-music,interchange,own,MIDI 2.0 adoption announcement,https://midi.org/the-mma-adopts-8-new-midi-2-0-specifications,
 electronic-music,terminology,gap,,,electronic music controlled vocabulary or code set
 electronic-music,evidence,gap,,,electronic music guidance body or quality measures
 electronic-music,regulator,gap,,,electronic music regulator or code of practice
@@ -56,11 +56,11 @@ electronic-music,pipelines,gap,,,electronic music production pipeline workflow t
 electronic-music,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 electronic-music,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 electronic-music,accessibility,shared,Understanding SC 2.3.1 Three flashes or below threshold,https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html,
-food-safety,interchange,own,General Principles of Food Hygiene (CXC 1-1969),https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/,
+food-safety,interchange,own,General Principles of Food Hygiene (CXC 1-1969),https://codex.fao.org/docs/codexlibraries/standardsdocument/cxc_001e-pdf-23.pdf,
 food-safety,terminology,gap,,,food safety controlled vocabulary or code set
 food-safety,evidence,gap,,,food safety guidance body or quality measures
 food-safety,regulator,own,FDA Food Code 2022,https://www.fda.gov/food/fda-food-code/food-code-2022,
-food-safety,regulator,own,Chilling food correctly in your business,https://www.food.gov.uk/business-guidance/chilling-food-correctly-in-your-business,
+food-safety,regulator,own,Food hygiene for businesses: Chilling and freezing,https://www.gov.uk/food-hygiene-businesses/chilling-and-freezing,
 food-safety,safety,gap,,,food safety safety guidance standard
 food-safety,professional,gap,,,food safety professional society standards
 food-safety,open data,gap,,,food safety open dataset portal
@@ -68,11 +68,11 @@ food-safety,canon,gap,,,food safety open licensed reference text
 food-safety,pipelines,gap,,,food safety production pipeline workflow tools
 food-safety,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 food-safety,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-food-safety-inspector,interchange,own,General Principles of Food Hygiene (CXC 1-1969),https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/,
+food-safety-inspector,interchange,own,General Principles of Food Hygiene (CXC 1-1969),https://codex.fao.org/docs/codexlibraries/standardsdocument/cxc_001e-pdf-23.pdf,
 food-safety-inspector,terminology,gap,,,"food safety, as an inspector sees it controlled vocabulary or code set"
 food-safety-inspector,evidence,gap,,,"food safety, as an inspector sees it guidance body or quality measures"
 food-safety-inspector,regulator,own,FDA Food Code 2022,https://www.fda.gov/food/fda-food-code/food-code-2022,
-food-safety-inspector,regulator,own,Chilling food correctly in your business,https://www.food.gov.uk/business-guidance/chilling-food-correctly-in-your-business,
+food-safety-inspector,regulator,own,Food hygiene for businesses: Chilling and freezing,https://www.gov.uk/food-hygiene-businesses/chilling-and-freezing,
 food-safety-inspector,safety,gap,,,"food safety, as an inspector sees it safety guidance standard"
 food-safety-inspector,professional,gap,,,"food safety, as an inspector sees it professional society standards"
 food-safety-inspector,open data,gap,,,"food safety, as an inspector sees it open dataset portal"
@@ -82,6 +82,7 @@ food-safety-inspector,project,shared,"ISO 21500:2021 project, programme and port
 food-safety-inspector,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 healthcare,interchange,own,FHIR,https://hl7.org/fhir/,
 healthcare,interchange,own,X12 health care transactions (837 claim and others),https://x12.org/flow/health-care,
+healthcare,interchange,own,FHIR R5 Claim,https://hl7.org/fhir/claim.html,
 healthcare,terminology,own,ICD-11,https://icd.who.int/en,
 healthcare,evidence,gap,,,healthcare guidance body or quality measures
 healthcare,regulator,gap,,,healthcare regulator or code of practice
@@ -92,9 +93,10 @@ healthcare,canon,gap,,,healthcare open licensed reference text
 healthcare,pipelines,gap,,,healthcare production pipeline workflow tools
 healthcare,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 healthcare,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-healthcare,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
+healthcare,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
 healthcare-developer,interchange,own,FHIR,https://hl7.org/fhir/,
 healthcare-developer,interchange,own,X12 health care transactions (837 claim and others),https://x12.org/flow/health-care,
+healthcare-developer,interchange,own,FHIR R5 Claim,https://hl7.org/fhir/claim.html,
 healthcare-developer,terminology,own,ICD-11,https://icd.who.int/en,
 healthcare-developer,evidence,gap,,,"health plan files, as the developer loading them sees it guidance body or quality measures"
 healthcare-developer,regulator,gap,,,"health plan files, as the developer loading them sees it regulator or code of practice"
@@ -105,7 +107,7 @@ healthcare-developer,canon,gap,,,"health plan files, as the developer loading th
 healthcare-developer,pipelines,gap,,,"health plan files, as the developer loading them sees it production pipeline workflow tools"
 healthcare-developer,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 healthcare-developer,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-healthcare-developer,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
+healthcare-developer,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
 ironsworn,interchange,gap,,,ironsworn data interchange format standard
 ironsworn,terminology,gap,,,ironsworn controlled vocabulary or code set
 ironsworn,evidence,gap,,,ironsworn guidance body or quality measures
@@ -124,7 +126,7 @@ judged-events,regulator,gap,,,judged events regulator or code of practice
 judged-events,safety,gap,,,judged events safety guidance standard
 judged-events,professional,gap,,,judged events professional society standards
 judged-events,open data,gap,,,judged events open dataset portal
-judged-events,canon,own,ISU Judging System,https://www.isu.org/judging-system-fs,
+judged-events,canon,own,Figure Skating: Everything you need to know,https://isu-skating.com/en/figure-skating/news/figure-skating-everything-you-need-to-know/,
 judged-events,pipelines,gap,,,judged events production pipeline workflow tools
 judged-events,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 judged-events,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
@@ -135,6 +137,7 @@ kitchen,regulator,gap,,,kitchen regulator or code of practice
 kitchen,safety,gap,,,kitchen safety guidance standard
 kitchen,professional,gap,,,kitchen professional society standards
 kitchen,open data,own,FoodData Central,https://fdc.nal.usda.gov/download-datasets.html,
+kitchen,open data,own,Food composition tables and databases,https://www.fao.org/food-composition/tables-and-databases/en,
 kitchen,canon,gap,,,kitchen open licensed reference text
 kitchen,pipelines,gap,,,kitchen production pipeline workflow tools
 kitchen,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
@@ -151,7 +154,7 @@ ledger,canon,gap,,,ledger open licensed reference text
 ledger,pipelines,gap,,,ledger production pipeline workflow tools
 ledger,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 ledger,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-ledger,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
+ledger,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
 library-circulation,interchange,own,NCIP (Z39.83),https://www.niso.org/schemas/ncip,
 library-circulation,interchange,own,MARC 21 Format for Bibliographic Data,https://loc.gov/marc/bibliographic/,
 library-circulation,terminology,gap,,,library circulation controlled vocabulary or code set
@@ -164,15 +167,15 @@ library-circulation,canon,gap,,,library circulation open licensed reference text
 library-circulation,pipelines,gap,,,library circulation production pipeline workflow tools
 library-circulation,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 library-circulation,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-library-circulation,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
-music-production,interchange,own,MIDI 2.0 specifications,https://midi.org/the-mma-adopts-8-new-midi-2-0-specifications,
+library-circulation,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
+music-production,interchange,own,MIDI 2.0 adoption announcement,https://midi.org/the-mma-adopts-8-new-midi-2-0-specifications,
 music-production,interchange,own,MusicXML 4.0,https://www.w3.org/2021/06/musicxml40,
 music-production,terminology,gap,,,music production controlled vocabulary or code set
 music-production,evidence,own,EBU R 128 loudness,https://tech.ebu.ch/loudness,
 music-production,regulator,gap,,,music production regulator or code of practice
-music-production,safety,own,Safe listening devices and systems: a WHO-ITU standard,https://www.who.int/publications-detail/safe-listening-devices-and-systems-a-who-itu-standard,
+music-production,safety,own,Safe listening devices and systems: a WHO-ITU standard,https://www.who.int/publications/i/item/9789241515276,
 music-production,professional,own,AES standards,https://www.aes.org/standards/,
-music-production,open data,own,Freesound,https://freesound.org/help/tos_api,
+music-production,open data,own,Freesound API terms,https://freesound.org/help/tos_api,
 music-production,canon,gap,,,music production open licensed reference text
 music-production,pipelines,own,stems -> mix -> master -> loudness check -> deliver,,
 music-production,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
@@ -215,8 +218,9 @@ pm-status,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 population-health,interchange,gap,,,population health data interchange format standard
 population-health,terminology,own,ICD-11,https://icd.who.int/en,
 population-health,evidence,own,AHRQ Quality Indicators (Prevention Quality Indicators),https://qualityindicators.ahrq.gov/measures/pqi_resources,
-population-health,evidence,own,HEDIS Plan All-Cause Readmissions,https://ncqa.org/hedis/measures/plan-all-cause-readmissions,
-population-health,evidence,own,NICE guidance and reuse terms,https://www.nice.org.uk/reusing-our-content,
+population-health,evidence,own,HEDIS measure library: Plan All-Cause Readmissions,https://ncqa.org/hedis/measures/plan-all-cause-readmissions,
+population-health,evidence,own,Reusing NICE content,https://www.nice.org.uk/reusing-our-content,
+population-health,evidence,own,Global Health Observatory,https://www.who.int/data/gho,
 population-health,regulator,gap,,,population health regulator or code of practice
 population-health,safety,gap,,,population health safety guidance standard
 population-health,professional,gap,,,population health professional society standards
@@ -225,7 +229,7 @@ population-health,canon,gap,,,population health open licensed reference text
 population-health,pipelines,gap,,,population health production pipeline workflow tools
 population-health,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 population-health,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-population-health,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
+population-health,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
 rain-tank,interchange,own,EN 16941-1 Rainwater systems,https://knowledge.bsigroup.com/products/on-site-non-potable-water-systems-systems-for-the-use-of-rainwater-2,
 rain-tank,terminology,gap,,,rain tank controlled vocabulary or code set
 rain-tank,evidence,gap,,,rain tank guidance body or quality measures
@@ -260,7 +264,7 @@ receipt-scope,pipelines,gap,,,receipt scope production pipeline workflow tools
 receipt-scope,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 receipt-scope,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 reviewer-receipts,interchange,gap,,,reviewer receipts data interchange format standard
-reviewer-receipts,terminology,gap,,,reviewer receipts controlled vocabulary or code set
+reviewer-receipts,terminology,own,PROV-O: The PROV Ontology,https://www.w3.org/TR/prov-o/,
 reviewer-receipts,evidence,gap,,,reviewer receipts guidance body or quality measures
 reviewer-receipts,regulator,gap,,,reviewer receipts regulator or code of practice
 reviewer-receipts,safety,gap,,,reviewer receipts safety guidance standard
@@ -270,7 +274,7 @@ reviewer-receipts,canon,gap,,,reviewer receipts open licensed reference text
 reviewer-receipts,pipelines,gap,,,reviewer receipts production pipeline workflow tools
 reviewer-receipts,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 reviewer-receipts,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-service-hours,interchange,own,DLMS/COSEM (IEC 62056),https://webstore.iec.ch/publication/67915,
+service-hours,interchange,own,IEC 62056-5-3:2023 DLMS/COSEM application layer,https://webstore.iec.ch/en/publication/67915,
 service-hours,terminology,gap,,,service hours controlled vocabulary or code set
 service-hours,evidence,gap,,,service hours guidance body or quality measures
 service-hours,regulator,gap,,,service hours regulator or code of practice
@@ -281,7 +285,7 @@ service-hours,canon,gap,,,service hours open licensed reference text
 service-hours,pipelines,gap,,,service hours production pipeline workflow tools
 service-hours,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 service-hours,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-solar,interchange,own,IEC 61724-1 Photovoltaic system performance: monitoring,https://ses.jrc.ec.europa.eu/eirie/en/standard-regulations/photovoltaic-system-performance-part-1-monitoring,
+solar,interchange,own,IEC 61724-1:2021 Photovoltaic system performance: monitoring,https://webstore.iec.ch/en/publication/65561,
 solar,terminology,gap,,,solar controlled vocabulary or code set
 solar,evidence,gap,,,solar guidance body or quality measures
 solar,regulator,gap,,,solar regulator or code of practice
@@ -294,7 +298,7 @@ solar,project,shared,"ISO 21500:2021 project, programme and portfolio management
 solar,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 studio-suite,interchange,gap,,,studio suite data interchange format standard
 studio-suite,terminology,gap,,,studio suite controlled vocabulary or code set
-studio-suite,evidence,gap,,,studio suite guidance body or quality measures
+studio-suite,evidence,own,Treegrid Pattern,https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/,
 studio-suite,regulator,gap,,,studio suite regulator or code of practice
 studio-suite,safety,gap,,,studio suite safety guidance standard
 studio-suite,professional,gap,,,studio suite professional society standards
@@ -315,7 +319,7 @@ tabletop,canon,own,SRD v5.2.1,https://dndbeyond.com/srd,
 tabletop,pipelines,gap,,,tabletop production pipeline workflow tools
 tabletop,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 tabletop,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-tester-breaks,interchange,own,ISO/IEC/IEEE 29119 software testing,https://en.wikipedia.org/wiki/ISO/IEC_29119,
+tester-breaks,interchange,own,ISO/IEC/IEEE 29119-1:2022 Software testing: General concepts,https://www.iso.org/standard/81291.html,
 tester-breaks,terminology,gap,,,testing controlled vocabulary or code set
 tester-breaks,evidence,gap,,,testing guidance body or quality measures
 tester-breaks,regulator,gap,,,testing regulator or code of practice
@@ -327,7 +331,7 @@ tester-breaks,pipelines,gap,,,testing production pipeline workflow tools
 tester-breaks,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 tester-breaks,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 ticketing,interchange,gap,,,ticketing data interchange format standard
-ticketing,terminology,gap,,,ticketing controlled vocabulary or code set
+ticketing,terminology,own,EventReservation,https://schema.org/EventReservation,
 ticketing,evidence,gap,,,ticketing guidance body or quality measures
 ticketing,regulator,gap,,,ticketing regulator or code of practice
 ticketing,safety,gap,,,ticketing safety guidance standard
@@ -337,15 +341,15 @@ ticketing,canon,gap,,,ticketing open licensed reference text
 ticketing,pipelines,gap,,,ticketing production pipeline workflow tools
 ticketing,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 ticketing,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-ticketing,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng,
+ticketing,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
 video-editing,interchange,own,OpenTimelineIO,https://opentimelineio.readthedocs.io/en/latest/,
-video-editing,interchange,own,ST 12-1 timecode,https://www.smpte.org/blog/understanding-standards-time-code,
+video-editing,interchange,own,Understanding Standards: Time Code,https://www.smpte.org/blog/understanding-standards-time-code,
 video-editing,interchange,own,ITU-R BT.709,https://www.itu.int/rec/R-REC-BT.709,
 video-editing,terminology,gap,,,video editing controlled vocabulary or code set
 video-editing,evidence,own,EBU R 128 loudness,https://tech.ebu.ch/loudness,
 video-editing,regulator,gap,,,video editing regulator or code of practice
 video-editing,safety,own,Understanding SC 2.3.1 Three flashes or below threshold,https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html,
-video-editing,professional,own,ACES,https://www.oscars.org/aces,
+video-editing,professional,own,ACES documentation,https://docs.acescentral.com/,
 video-editing,open data,own,Commons free media (video and sound),https://commons.wikimedia.org/wiki/Commons:Welcome,
 video-editing,canon,gap,,,video editing open licensed reference text
 video-editing,pipelines,own,"ingest -> edit (timeline) -> sound (SFX, music, loudness) -> colour -> captions -> render -> deliver",,
@@ -360,6 +364,7 @@ willows,safety,gap,,,willows safety guidance standard
 willows,professional,gap,,,willows professional society standards
 willows,open data,gap,,,willows open dataset portal
 willows,canon,own,The Wind in the Willows (Kenneth Grahame),https://www.gutenberg.org/ebooks/289,
+willows,canon,own,The Wind in the Willows (1908),https://en.wikisource.org/wiki/The_Wind_in_the_Willows_(1908),
 willows,pipelines,gap,,,willows production pipeline workflow tools
 willows,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 willows,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,

@@ -1,2 +1,2 @@
 slot,body,name,url,region,licence,access,why,checked
-,,no trusted reference yet,,,,,gap,
+interchange,W3C,The RDF Data Cube Vocabulary,https://www.w3.org/TR/vocab-data-cube/,international,"W3C Document License, preserve notices, no general derivative grant",point-only,"Dimensions and measures for reporting, independent of vendor UI",2026-12-29: W3C page and scope checked.

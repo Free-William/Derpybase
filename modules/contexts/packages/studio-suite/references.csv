@@ -1,2 +1,2 @@
 slot,body,name,url,region,licence,access,why,checked
-,,no trusted reference yet,,,,,gap,
+evidence,W3C WAI,Treegrid Pattern,https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/,international,"W3C Software and Document License, retain notices and identify modifications",open,"Row and cell focus, selection and expansion into child rows",2026-12-29: W3C WAI page and scope checked.

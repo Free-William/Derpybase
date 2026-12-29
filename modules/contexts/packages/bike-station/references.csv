@@ -1,2 +1,2 @@
 slot,body,name,url,region,licence,access,why,checked
-interchange,MobilityData,GBFS (General Bikeshare Feed Specification),https://github.com/MobilityData/gbfs/blob/master/gbfs.md,international,see repository licence,open,"Station status, docks and free vehicles as open feeds",url seen in a search 2026-12-29; content not reviewed
+interchange,MobilityData,GBFS (General Bikeshare Feed Specification),https://github.com/MobilityData/gbfs/blob/master/gbfs.md,international,CC BY 3.0 Unported (https://raw.githubusercontent.com/MobilityData/gbfs/master/LICENSE),open,"Station status, docks and free vehicles as open feeds",2026-12-29: MobilityData specification. Feed data have separate licences.

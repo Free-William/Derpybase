@@ -319,6 +319,9 @@ def check_memory_key(key):
     k = (key or "").strip()
     if not k or k != key or k.startswith(".") or ".." in k or any(c in k for c in ("/", "\\", ":", "\0")):
         raise ValueError("unsafe memory key: %r" % (key,))
+    # P71 HO-WIN-01: NTFS refuses these and control characters in a file name, so build() would crash on Windows
+    if any(c in k for c in WINDOWS_BAD_CHARS) or any(ord(c) < 32 for c in k):
+        raise ValueError("unsafe memory key: %r" % (key,))
     # P71 HO-04: "index" would overwrite the kit's memory/index.md; Windows device names (CON, NUL, COM1...)
     # can't be files there, with or without an extension; a trailing dot or space is silently dropped by Windows.
     base = k.split(".")[0].upper()
@@ -327,6 +330,7 @@ def check_memory_key(key):
     return k
 
 
+WINDOWS_BAD_CHARS = '<>"|?*'
 WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {"%s%d" % (p, i) for p in ("COM", "LPT") for i in range(1, 10)}
 
 

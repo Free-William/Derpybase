@@ -138,6 +138,11 @@ def test_anchors_and_quotes():
               "source": "counts.csv", "columns": "tests|checks"}]
         why = [w for _, w in truth.quote_problems(q, root=tmp)]
         ok(len(why) == 2 and "tests 42" in why[0], "quotes: a number that drifted from its row fails (%s)" % why)
+        write(os.path.join(tmp, "counts.csv"), ["tests", "checks"], [["88", "1402"]])
+        ok(truth.sync_quotes(q, root=tmp) == ["docs/b.md"] and not truth.quote_problems(q, root=tmp)
+           and "runs 88 tests and 1,402 checks" in open(os.path.join(tmp, "docs", "b.md"), encoding="utf-8").read(),
+           "quotes: --sync rewrites a drifted number to its row")
+        write(os.path.join(tmp, "counts.csv"), ["tests", "checks"], [["88", "402"]])
         with open(os.path.join(tmp, "docs", "b.md"), "w", encoding="utf-8") as f:
             f.write("It runs 88 tests and 402 checks.\n")
         ok(not truth.quote_problems(q, root=tmp), "quotes: a number equal to its row passes")

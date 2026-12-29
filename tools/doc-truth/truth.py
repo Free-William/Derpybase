@@ -11,6 +11,7 @@ Everything this checks is rows in tools/doc-truth/rows:
 
   python tools/doc-truth/truth.py            # check; exit 1 on any enforced hit, broken tie or bad register row
   python tools/doc-truth/truth.py --watch    # also list the watch hits
+  python tools/doc-truth/truth.py --sync    # rewrite quoted numbers (rows/quotes.csv) to their rows
   python tools/doc-truth/truth.py --unlink FILE...   # turn old pull request links into plain "PR N" text
 
 Standard library only.
@@ -274,8 +275,38 @@ def quote_problems(quotes, root=ROOT):
                 continue
             for col, got in zip(q["columns"].split("|"), m.groups()):
                 if got.replace(",", "") != row.get(col, "").replace(",", ""):
-                    out.append((q["id"], "%s says %s %s; %s has %s" % (q["file"], col, got, q["source"], row.get(col))))
+                    out.append((q["id"], "%s says %s %s; %s has %s (run truth.py --sync)" % (q["file"], col, got, q["source"], row.get(col))))
     return out
+
+
+def sync_quotes(quotes, root=ROOT):
+    """Rewrite each quoted number to its row's value, written with thousands commas. Returns the files changed."""
+    changed = []
+    for q in quotes:
+        src, doc = os.path.join(root, q["source"]), os.path.join(root, q["file"])
+        with open(src, newline="", encoding="utf-8") as f:
+            row = next(csv.DictReader(f), {})
+        with open(doc, encoding="utf-8") as f:
+            text = f.read()
+        cols = q["columns"].split("|")
+
+        def fix(m):
+            if len(m.groups()) != len(cols):
+                return m.group(0)
+            out, last = [], m.start()
+            for i, col in enumerate(cols, 1):
+                want = row.get(col, "")
+                if want.isdigit():
+                    want = "{:,}".format(int(want))
+                out.append(text[last:m.start(i)] + want)
+                last = m.end(i)
+            return "".join(out) + text[last:m.end()]
+        new = re.sub(q["pattern"], fix, text)
+        if new != text:
+            with open(doc, "w", encoding="utf-8") as f:
+                f.write(new)
+            changed.append(q["file"])
+    return sorted(set(changed))
 
 
 def check(show_watch=False, root=ROOT, rows_dir=ROWS):
@@ -316,6 +347,10 @@ def main(argv):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(new)
                 print("unlinked", path)
+        return 0
+    if argv[:1] == ["--sync"]:
+        for path in sync_quotes(rows("quotes.csv")):
+            print("synced", path)
         return 0
     return 1 if check(show_watch="--watch" in argv) else 0
 

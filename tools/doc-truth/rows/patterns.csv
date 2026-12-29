@@ -4,7 +4,7 @@ P02,DT02,enforced,"High Derpish\W{0,4} (adds the words|is the full shelf)","High
 P03,DT02,enforced,"\b(Fancy Derpish|fancy tier|on the tiny or mid word tier)\b","the tiny/mid/fancy split was replaced on 2026-12-16"
 P04,DT03,enforced,"every Derpish conversation should look right spoken by","the tiny kaiju barometer was replaced by the registers"
 P05,DT04,enforced,"plus every (home|community)'s own words","home words live in each home's core, not in High Derpish"
-P06,DT06,watch,"engines (we|it) (currently )?stands? on,? is open to being rebuilt","DuckDB is the default host; the database underneath is not ours to replace (PR 1 changes these lines)"
+P06,DT06,enforced,"engines (we|it) (currently )?stands? on,? is open to being rebuilt","DuckDB is the default host; the database underneath is not ours to replace (decided 2026-12-27; PR 1 merged)"
 P07,DT06,enforced,"SQLite is the store engine","DuckDB is the default host engine; SQLite is the kernel's reference"
 P08,DT08,enforced,"(?i)data first, code last(?!, never code alone)(?=[)\]'""]| \(|\.)","the mantra is 'data first, code last, never code alone'"
 P09,DT09,enforced,"(?i)like a mind palace, but for us","the Brain Carnival's tagline is 'together, we are a whole smart person'"

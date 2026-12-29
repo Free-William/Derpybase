@@ -39,7 +39,7 @@ F037,modules/enterprise/README.md,0,PR links to the old repository,DT14,claude,f
 F038,pages/enterprise.md,0,PR links to the old repository,DT14,claude,fixed,truth.py --unlink
 F039,pages/studio.md,0,PR links to the old repository,DT14,claude,fixed,truth.py --unlink
 F040,docs/23-drawn-from-rows.md,0,PR links to the old repository,DT14,claude,fixed,truth.py --unlink
-F041,pages/core.md,38,engines it currently stands on is open to being rebuilt,DT06,claude,routed,Host-engine PR 1 rewrites this with DuckDB as the default; pattern P06 is on watch until it merges
+F041,pages/core.md,38,engines it currently stands on is open to being rebuilt,DT06,claude,fixed,PR 1 rewrote pages/core.md; the spec line followed on 12-29 and P06 is enforced
 F042,README.md,115,What hasn't been run: the Python gate at hundreds of millions of rows,DT06,claude,routed,The Billions of rows paragraph is held for host-engine PR 1
 F043,STATUS.md,0,flagship succession rows (modules/enterprise/rows/succession.csv) missing,DT10,claude,routed,The succession rows were in an old-repository PR that never merged; DT10 points at STATUS.md
 F044,docs/22-the-story-so-far.md,0,older names and counts,DT09,claude,frozen,Dated record; refreshed by its own schedule

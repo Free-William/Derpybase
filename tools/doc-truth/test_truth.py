@@ -27,6 +27,7 @@ CASES = {
     "P01": ("with two tiers and Dialect packs", "in three registers with Dialect packs"),
     "P03": ("Fancy Derpish is the top tier", "High Derpish is the butler register"),
     "P05": ("High holds plus every home's own words", "a home's words live in its core"),
+    "P06": ("and the engines it currently stands on, is open to being rebuilt", "the database underneath is the host's, DuckDB by default"),
     "P08": ("the mantra (data first, code last) paying off", "the mantra (data first, code last, never code alone)"),
     "P10": ("Core, Mind Palace, Derpish", "Core, Brain Carnival, Derpish"),
     "P11": ("the team lives in five communities", "the team lives in seven homes"),

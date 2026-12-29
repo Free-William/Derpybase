@@ -557,6 +557,19 @@ class ReviewGroups(unittest.TestCase):
                         f.write("attr,kind\nfolder,pane\n" + extra)
                     I.bi_review.groups(("folder", "hidden"), path)
 
+    def test_only_the_attr_kind_header_is_read(self):
+        # C26 judge probe 11 (C26-F1): an extra named column used to pass, since only unnamed extra cells were refused.
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "groups.csv")
+            for header in ("attr,kind,bypass", "attr,kind,kind", "kind,attr", "attr", "Attr,Kind"):
+                with self.subTest(header=header), self.assertRaisesRegex(ValueError, "groups.csv:1: header"):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(header + "\nfolder,pane,x\nhidden,hides,x\n")
+                    I.bi_review.groups(("folder", "hidden"), path)
+            with open(path, "w", encoding="utf-8-sig") as f:  # a BOM is still fine
+                f.write("attr,kind\nfolder,pane\nhidden,hides\n")
+            self.assertEqual(I.bi_review.groups(("folder", "hidden"), path)[0], {"folder": "pane", "hidden": "hides"})
+
 
 if __name__ == "__main__":
     unittest.main()

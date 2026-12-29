@@ -158,6 +158,7 @@ def test_dictionary_coverage():
             try:
                 args = c, "b", "2026-01-02T00:00Z"
                 result = D.admit(*args, rung=rung) if rung else K.admit(*args)
+                result = result["admitted"], result["held"]
             except K.Refusal as exc:
                 result = exc.reasons
             return result, snapshot(c)

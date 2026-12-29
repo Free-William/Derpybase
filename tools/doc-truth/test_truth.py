@@ -34,6 +34,13 @@ CASES = {
     "P12": ("a system for people and AIs.", "For People and AI that make mistakes"),
     "P13": ("Not yet run: the healthcare flagship end to end", "The flagship comparison was retired"),
     "P14": ("corrected as found (the C88 audit found three more)", "corrected as they are found."),
+    "P02": ("High Derpish adds the words for how things act", "High Derpish is the butler register"),
+    "P04": ("every Derpish conversation should look right spoken by tiny kaiju", "the registers set the voice"),
+    "P07": ("SQLite is the store engine", "DuckDB is the default host engine"),
+    "P08b": ("the mantra taken literally: data first, code last, and the model", "data first, code last, never code alone, and the model"),
+    "P09": ("Brain Carnival: like a mind palace, but for us", "together, we are a whole smart person"),
+    "P15": ("(compiled; no real hardware run yet)", "(compiled and run on 2 machines)"),
+    "P16b": ("[x](https://GitHub.com/Free-William/Derpybase/pull/12)", "x (PR 12)"),
     "P17": ("68 lower today. Fixes are in progress.", "89 lower and all 89 agree."),
 }
 
@@ -41,10 +48,10 @@ CASES = {
 def test_patterns():
     pats = {p["id"]: p for p in truth.rows("patterns.csv")}
     for pid, (stale, current) in CASES.items():
-        rx = re.compile(pats[pid]["pattern"])
+        rx = re.compile(pats[pid.rstrip("b")]["pattern"])
         ok(rx.search(stale) and not rx.search(current), "%s catches %r and passes %r" % (pid, stale, current))
     enforced = {p["id"] for p in pats.values() if p["status"] == "enforced" and p["truth"] != "DT14"}
-    missing = sorted(enforced - set(CASES) - {"P02", "P04", "P07", "P09", "P15"})
+    missing = sorted(enforced - {c.rstrip("b") for c in CASES})
     ok(not missing, "every enforced pattern has a known-bad case here or below: %s" % (missing or "all"))
     ok(not truth.pattern_problems(list(pats.values()), truth.rows("truths.csv")), "pattern rows name real truths")
 
@@ -55,6 +62,8 @@ def test_unlink():
     ok(truth.unlink("[PR 514](%s514)" % url) == "PR 514", "a link that names its number keeps only its text")
     ok(truth.unlink("see %s518 now" % url) == "see PR 518 now", "a bare link becomes PR N")
     ok(truth.unlink("[x](%s7)" % url, allowed={"7"}) == "[x](%s7)" % url, "a listed number keeps its link")
+    ok(truth.unlink("[Y](%s9)" % url.replace("github", "GitHub")) == "Y (PR 9)", "a link's letter case doesn't hide it")
+    ok(truth.BLOB.match("https://GitHub.com/Free-William/DERPYBase/blob/master/README.md"), "blob links match in any case")
 
 
 def write(path, header, rows):
@@ -75,9 +84,12 @@ def test_ties_and_register():
             {"id": "D", "rows": "r.csv", "where": "voice=little", "expect": "layer!~der"},
             {"id": "E", "rows": "gone.csv", "where": "", "expect": "layer=x"},
             {"id": "F", "rows": "r.csv", "where": "voice=kaiju", "expect": "layer=high"},
+            {"id": "G", "rows": "r.csv", "where": "", "expect": "layer!~high"},
+            {"id": "H", "rows": "r.csv", "where": "voice=little", "expect": "layer=https://x/~user"},
+            {"id": "I", "rows": "r.csv", "where": "", "expect": "nothing to compare"},
         ]
         bad = {i for i, _ in truth.tie_problems(ties, root=tmp)}
-        ok(bad == {"B", "D", "E", "F"}, "ties: a met tie passes, a broken, missing or empty one fails (%s)" % sorted(bad))
+        ok(bad == {"B", "D", "E", "F", "G", "H", "I"}, "ties: a met tie passes, a broken, missing or empty one fails (%s)" % sorted(bad))
         truths = [{"id": "DT01"}]
         reg = [
             {"id": "F1", "file": "r.csv", "line": "1", "claim": "x", "truth": "DT01", "found_by": "a", "status": "fixed", "note": ""},
@@ -113,6 +125,11 @@ def test_anchors_and_quotes():
         bad = [t for _, _, t in truth.anchor_problems(["README.md"], root=tmp)]
         ok(bad == ["docs/a.md#a-second-lens-the-timeline-where-curation-won", "docs/a.md#not-a-heading"],
            "anchors: real and repeated headings pass, a renamed or fenced one fails (%s)" % bad)
+        with open(os.path.join(tmp, "docs", "c.md"), "w", encoding="utf-8") as f:
+            f.write("[up](../docs/a.md#same) [root](/docs/a.md#title) [gone](gone.md#x) [rootbad](/docs/a.md#nope)\n")
+        bad = [t for _, _, t in truth.anchor_problems(["docs/c.md"], root=tmp)]
+        ok(bad == ["docs/gone.md#x (no such file)", "docs/a.md#nope"],
+           "anchors: forward slashes on every system, root paths followed, a missing file fails (%s)" % bad)
         write(os.path.join(tmp, "counts.csv"), ["tests", "checks"], [["88", "402"]])
         with open(os.path.join(tmp, "docs", "b.md"), "w", encoding="utf-8") as f:
             f.write("It runs 42 tests and 1,402 checks.\n")
@@ -123,6 +140,9 @@ def test_anchors_and_quotes():
         with open(os.path.join(tmp, "docs", "b.md"), "w", encoding="utf-8") as f:
             f.write("It runs 88 tests and 402 checks.\n")
         ok(not truth.quote_problems(q, root=tmp), "quotes: a number equal to its row passes")
+        q[0]["columns"] = "tests|checks|mutations"
+        why = [w for _, w in truth.quote_problems(q, root=tmp)]
+        ok(len(why) == 1 and "columns name 3" in why[0], "quotes: a pattern and columns that don't line up fail (%s)" % why)
     finally:
         shutil.rmtree(tmp)
 

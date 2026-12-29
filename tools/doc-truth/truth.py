@@ -18,6 +18,7 @@ Standard library only.
 import csv
 import fnmatch
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -70,7 +71,10 @@ def _match(row, cond):
     if not cond:
         return True
     col, val = cond.split("=", 1)
-    return row.get(col, "") == val
+    return row.get(col.strip(), "") == val
+
+
+EXPECT = re.compile(r"^([^=~!]+?)(!~|~|=)(.*)$")
 
 
 def tie_problems(ties, root=ROOT):
@@ -86,18 +90,20 @@ def tie_problems(ties, root=ROOT):
             data = list(csv.DictReader(f))
         picked = [r for r in data if _match(r, t["where"])]
         exp = t["expect"]
-        if "!~" in exp:
-            col, text = exp.split("!~", 1)
+        parsed = EXPECT.match(exp)
+        if not parsed:
+            out.append((t["id"], "expectation %r is not col=value, col~text or col!~text" % exp))
+            continue
+        col, op, text = parsed.groups()
+        if op == "!~":
             good = lambda r: text not in r.get(col, "")  # noqa: E731
-        elif "~" in exp:
-            col, text = exp.split("~", 1)
+        elif op == "~":
             good = lambda r: text in r.get(col, "")  # noqa: E731
         else:
-            col, text = exp.split("=", 1)
             good = lambda r: r.get(col, "") == text  # noqa: E731
         if not picked:
             out.append((t["id"], "no row in %s where %s" % (t["rows"], t["where"] or "(any)")))
-        elif t["where"] and not all(good(r) for r in picked):
+        elif (t["where"] or op == "!~") and not all(good(r) for r in picked):
             out.append((t["id"], "%s: %s is not %s" % (t["rows"], t["where"], exp)))
         elif not t["where"] and not any(good(r) for r in picked):
             out.append((t["id"], "%s: no row has %s" % (t["rows"], exp)))
@@ -151,8 +157,8 @@ def truth_problems(truths):
     return out
 
 
-PR_LINK = re.compile(r"\[([^\]]*)\]\(https://github\.com/Free-William/Derpybase/pull/([0-9]+)\)")
-PR_BARE = re.compile(r"https://github\.com/Free-William/Derpybase/pull/([0-9]+)")
+PR_LINK = re.compile(r"\[([^\]]*)\]\(https://github\.com/Free-William/Derpybase/pull/([0-9]+)\)", re.I)
+PR_BARE = re.compile(r"https://github\.com/Free-William/Derpybase/pull/([0-9]+)", re.I)
 
 
 def unlink(text, allowed=()):
@@ -170,7 +176,7 @@ def unlink(text, allowed=()):
 
 
 LINK = re.compile(r"\]\(([^)\s]*)\)|href=\"([^\"]+)\"")
-BLOB = re.compile(r"^https://github\.com/Free-William/Derpybase/blob/[^/]+/(.*)$")
+BLOB = re.compile(r"^https://github\.com/Free-William/Derpybase/blob/[^/]+/(.*)$", re.I)
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 EXPLICIT = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"")
 
@@ -220,14 +226,17 @@ def anchor_problems(paths, root=ROOT):
                     dest = blob.group(1)
                 elif file_part.startswith(("http://", "https://", "mailto:")):
                     continue
+                elif file_part.startswith("/"):
+                    dest = posixpath.normpath(file_part.lstrip("/"))
                 elif file_part:
-                    dest = os.path.normpath(os.path.join(os.path.dirname(path), file_part))
+                    dest = posixpath.normpath(posixpath.join(posixpath.dirname(path), file_part))
                 else:
                     dest = path
                 if not dest.endswith(".md") or not frag:
                     continue
-                full = os.path.join(root, dest)
+                full = os.path.join(root, *dest.split("/"))
                 if not os.path.exists(full):
+                    out.append((path, n, "%s#%s (no such file)" % (dest, frag)))
                     continue
                 if dest not in cache:
                     cache[dest] = anchors(full)
@@ -253,7 +262,11 @@ def quote_problems(quotes, root=ROOT):
         hits = list(re.finditer(q["pattern"], text))
         if not hits:
             out.append((q["id"], "%s no longer quotes %s" % (q["file"], q["pattern"])))
+        cols = q["columns"].split("|")
         for m in hits:
+            if len(m.groups()) != len(cols):
+                out.append((q["id"], "pattern has %d numbers but columns name %d" % (len(m.groups()), len(cols))))
+                continue
             for col, got in zip(q["columns"].split("|"), m.groups()):
                 if got.replace(",", "") != row.get(col, "").replace(",", ""):
                     out.append((q["id"], "%s says %s %s; %s has %s" % (q["file"], col, got, q["source"], row.get(col))))
@@ -272,7 +285,7 @@ def check(show_watch=False, root=ROOT, rows_dir=ROWS):
             print("STALE %s %s:%d %s (%s: %s)" % (p["id"], path, n, text[:80], p["truth"], p["why"]))
         elif show_watch:
             print("watch %s %s:%d %s (%s)" % (p["id"], path, n, text[:80], p["truth"]))
-    for path, n, target in anchor_problems(paths + [p for p in tracked(root) if p.startswith("site/") and p.endswith(".html")], root):
+    for path, n, target in anchor_problems(sorted(set(paths) | {p for p in tracked(root) if p.startswith("site/") and p.endswith(".html")}), root):
         bad += 1
         print("ANCHOR %s:%d %s has no such heading" % (path, n, target))
     for tid, why in tie_problems(rows("ties.csv", rows_dir), root):

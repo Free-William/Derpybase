@@ -17,3 +17,4 @@ semantic-layer/**/README.md,Studio
 installer/*.md,the installer
 starters/*.md,the starters
 team/*.md,the team pages
+site/*.html,the web page (pages and links in it)

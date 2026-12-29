@@ -3362,6 +3362,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     args = {"k": known_at, "v": valid_on}
     attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, flag_refs, served = set(), [], {}, [], [], [], set(), [], {"tall"}
     any_pairs = set()   # each anyattr()'s (key, value), read only by the parser (SIB-05)
+    own_pairs = set()   # C100-06: the anyattr() pairs of this expression's own atoms, read on `kind` (not a hop filter's)
     graph = not _parse_only and ((_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on, kind) is not None))
     index = not _parse_only and ((_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on, kind) is not None))
     if valid_on:
@@ -3470,6 +3471,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 # closed an open expression once any restricted term shared the key and value (BYP-03).
                 if _parse_only:
                     any_pairs.add((key, val))
+                    own_pairs.add((key, val))
                 matched = [] if _parse_only else sorted(r[0][5:] for r in conn.execute(
                     "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
                     " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
@@ -3820,7 +3822,8 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     except (ValueError, IndexError, OverflowError, OSError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if _parse_only:
-        return {"status": "parsed", "anyattrs": sorted(any_pairs), "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs}
+        return {"status": "parsed", "anyattrs": sorted(any_pairs), "own_attrs": sorted(attrs), "own_anyattrs": sorted(own_pairs),
+                "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs}
                                                     | {ent for _t, ent, _p in flag_refs} | set(hop_named)
                                                     | {n for t, root in trees for n in (root, "kind:" + t)}),
                 "trees": sorted(set(trees))}
@@ -5947,11 +5950,14 @@ def _ref_shown(conn, entity, attr, value, audience, row=None, _seen=()):
         # the term gate alone (an unmapped term, or one read on another kind, was shown while keyset() refused it)
         r = _expr_parse(conn, value)
         kinds = held("mart_scope_kind") | ({row["mart_scope_kind"]} if row.get("mart_scope_kind") else set())
-        terms = [x[1] for x in (_ref_parse(e) for e in (r or {}).get("names", ())) if x and x[0] == "term"]
-        on_kind = widest or (bool(kinds) and all(_readable(conn, t, kk, audience) for t in terms for kk in kinds))
+        # (a hop filter's own atoms run on the kind the hop reaches, which the store decides: they keep the term gate)
+        own = (r or {}).get("own_anyattrs", ())
+        mine = (r or {}).get("own_attrs", ())
+        on_kind = widest or ((bool(kinds) or not (mine or own)) and all(_readable(conn, a, kk, audience) for a in mine for kk in kinds))
         return (value if r is not None and all(_listable(conn, e, audience) for e in r["names"])
                 and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"]) and on_kind
-                and (widest or all(_anyattr_shown(conn, kk, vv, audience, kinds) for kk, vv in r.get("anyattrs", ())))
+                and (widest or all(_anyattr_shown(conn, kk, vv, audience, kinds if (kk, vv) in own else ())
+                                   for kk, vv in r.get("anyattrs", ())))
                 else _placeholder("keyset:x", audience))
     if ref == "shape":
         # NB63 round 16, Antigravity R15-B4: a surface's assumes, read as _assumption_broken reads it (_shape_tokens). Whole

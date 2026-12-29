@@ -4871,8 +4871,9 @@ def t84_nb63r6_b3_field_rows_name_fields_through_the_gate():
                               (G, "label", "Group"), (G, "role", "dimension"), (G, "entity_kind", "member"), (G, "source_attr", "zip3"),
                               (G, "transform", "parent"), (G, "group_of", "birth_year"), (G, "sensitivity", "internal")], AT5(3))
     r = sl.plan(conn, {"measures": ["member_months"], "dimensions": ["pgroup"], "audience": "internal"}, record=False)
+    # C100-02: a parent level whose group_of the audience can't read is refused at resolve, as a field it can't read is
     check("NB63r6 B3: a broken group_of chain's refusal (%s) names no restricted field" % r["status"],
-          r["status"] == "refused: broken group_of chain" and "birth_year" not in json.dumps(r, default=str))
+          r["status"] == "refused: audience" and "birth_year" not in json.dumps(r, default=str))
     r = sl.plan(conn, {"measures": ["member_months"], "dimensions": ["pgroup"], "audience": "restricted"}, record=False)
     check("NB63r6 B3: ... the restricted audience reads it", "birth_year" in json.dumps(r["steps"], default=str))
     full = ex("restricted")["plan_code"]
@@ -7039,7 +7040,9 @@ def t88_nb63r10_b2_generated_sql_and_compile_refusals_pass_the_gate():
     r = sl.plan(conn, dict(req, audience="internal"), record=False)
     check("NB63r10 B2: a locality child's restricted date anchor is named nowhere at internal (%s)" % r["status"],
           "zq_cdate" not in _r9_text(r))
-    check("NB63r10 B2: ... and the question is refused for the audience (%s)" % r["status"], r["status"] == "refused: audience")
+    # C100-03a: an anchor only a restricted field declares is no anchor to internal: the question reads as the one with
+    # no anchor at all (below), never as a refusal that says a restricted anchor exists
+    check("NB63r10 B2: ... and the question is refused as if no anchor existed (%s)" % r["status"], r["status"] == "refused: ambiguous date anchor")
     r = sl.plan(conn, dict(req, audience="restricted"), record=False)
     check("NB63r10 B2: ... the restricted audience is answered (%s)" % r["status"], r["status"] == "answered" and "zq_cdate" in r["sql"])
     conn = _r10_locality()
@@ -8874,7 +8877,7 @@ R15_PENDING_CLOSED = {("field", "sensitivity"): "restricted", ("note", "subject"
                       ("mart", "mart_scope_kind"): "zq_secret_vault2", ("flag", "flag_sensitivity"): "restricted",
                       ("flag", "flag_kind"): "zq_secret_vault2", ("flag", "flag_fields"): "zq_snt_fld",
                       ("flag", "flag_keys"): '["zq_secret_vault2:V2"]', ("edge", "from"): "field:zq_snt_fld",
-                      ("edge", "to"): "field:zq_snt_fld", ("edge", "join_from"): "zq_snt_attr",
+                      ("edge", "to"): "field:zq_snt_fld", ("edge", "join_from"): "zq_snt_attr", ("edge", "cardinality"): "one_to_many",
                       ("surface", "covers_kinds"): "zq_secret_vault2", ("surface", "covers"): "zq_snt_attr"}
 R15_PENDING_DISPLAY = {"field": "label", "note": "note_text", "proposal": "proposed_by", "dimval": "label", "mart": "mart_subject",
                        "flag": "flag_label", "edge": "rule", "surface": "tier"}
@@ -9282,7 +9285,7 @@ R16_PAIR_VALUES = {
     ("flag", "flag_sensitivity"): ("public", "internal"), ("flag", "flag_kind"): ("member", "hwclm"),
     ("flag", "flag_fields"): ("plan_code", "zq_shared_x"), ("flag", "flag_keys"): ("member:P002", "hwclm:HW-0500006#1"),
     ("edge", "from"): ("kind:hwclm", "kind:member"), ("edge", "to"): ("kind:member", "kind:hwclm"),
-    ("edge", "join_from"): ("member_key", "plan_code"),
+    ("edge", "join_from"): ("member_key", "plan_code"), ("edge", "cardinality"): ("many_to_one", "one_to_one"),
     ("surface", "covers_kinds"): ("member", "*"), ("surface", "covers"): ("plan_code", "*"),
 }
 
@@ -10152,6 +10155,8 @@ def t102_c100_02_a_parent_group_of_a_restricted_field_stays_hidden():
     for what, r in (("plan", pl), ("profile", pr), ("synthetic_preview", sp)):
         check("C100-02: public %s never shows the restricted parent group" % what, "SECRET_PARENT_GROUP_777" not in json.dumps(r, default=str))
     check("C100-02: public plan by the parent of a restricted field is refused (%s)" % pl["status"], pl["status"] == "refused: audience")
+    check("C100-02: ... at resolve, before anything is compiled (%s)" % [x["joint"] for x in pl["steps"] if x["result"] == "refused"],
+          [x["joint"] for x in pl["steps"] if x["result"] == "refused"] == ["Q1 resolve"])
     rp = sl.plan(c, dict(q, audience="restricted"), record=False)
     check("C100-02: restricted still sees the group (%s)" % rp.get("rows"), rp["status"] == "answered" and rp["rows"][0]["diag_group"] == "SECRET_PARENT_GROUP_777")
 
@@ -10298,13 +10303,17 @@ def t102_c100_03_a_restricted_date_anchor_changes_no_public_answer():
     ], "2026-01-02T00:00Z")
     ctrl = sl.plan(c, {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "public"}, record=False)
     byp = sl.plan(c, {"measures": ["member_count"], "dimensions": ["ev_code", "member_ref_date"], "audience": "public"}, record=False)
-    check("C100-03b: control: event.ref_date is a restricted anchor (%s)" % ctrl["status"], ctrl["status"] == "refused: audience")
-    check("C100-03b: a public member.ref_date doesn't clear event.ref_date (%s)" % byp["status"], byp["status"] == "refused: audience")
+    check("C100-03b: public never reads the restricted event.ref_date anchor, with or without member.ref_date (%s, %s)"
+          % (ctrl["status"], byp["status"]), ctrl["status"] == byp["status"] == "answered"
+          and [r["member_count"] for r in ctrl["rows"]] == [sum(r["member_count"] for r in byp["rows"])])
+    rr = sl.plan(c, {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "restricted"}, record=False)
+    check("C100-03b: restricted reads event.ref_date as the event anchor (%s)" % rr["status"], rr["status"] == "answered")
     q = {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "public"}
     r_in = sl.plan(_c100_build_3c("2026-03-01"), q, record=False)
     r_out = sl.plan(_c100_build_3c("2026-05-15"), q, record=False)
-    check("C100-03c: public reads the same refusal wherever the restricted date falls (%s vs %s)" % (r_in["status"], r_out["status"]),
-          r_in["status"] == r_out["status"] == "refused: audience")
+    check("C100-03c: public reads the same answer wherever the restricted date falls (%s %s vs %s %s)"
+          % (r_in["status"], r_in.get("rows"), r_out["status"], r_out.get("rows")),
+          (r_in["status"], r_in.get("rows")) == (r_out["status"], r_out.get("rows")) and "secret_date" not in json.dumps([r_in, r_out], default=str))
     rr = sl.plan(_c100_build_3c("2026-03-01"), dict(q, audience="restricted"), record=False)
     check("C100-03c: restricted still sees the reverse-link conflict (%s)" % rr["status"], rr["status"] == "refused: conflicting single-owner reverse link")
 

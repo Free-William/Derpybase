@@ -4,3 +4,7 @@ max_sessions,200,"Oldest sandboxes go first past this, so a busy day can't fill 
 max_rows_per_stage,500,"Enough to try real work, small enough that nobody hosts data here."
 max_body_kb,256,"Requests bigger than this are refused before they're read."
 allowed_origins,,"Browser origins allowed to call (| between). Empty: requests that carry an Origin header are refused, which stops a web page from driving a local sandbox (DNS rebinding). AI apps call from their servers and send none."
+max_rows_per_session,5000,"All the rows one conversation may stage, across batches (C49-F06): ten full batches, then the store says it's full. Keeps one kept-alive session from growing memory without end."
+new_sessions_per_minute,10,"New sandboxes one visitor address may open in a minute (C49-F05). Enough for an AI reconnecting; a flood of initialize calls is refused with 429."
+evict_idle_minutes,5,"Past max_sessions, only a sandbox idle this long may be dropped to make room (C49-F05). If every sandbox is in use, a new one is refused (503) rather than evicting someone mid-conversation."
+max_sessions_per_visitor,20,"Sandboxes one visitor address may hold at once (PR 103 recheck B04): a tenth of max_sessions. Without it one address could keep every sandbox alive with pings and lock everyone else out. Not lower, because a classroom behind one school address shares it."

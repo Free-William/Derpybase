@@ -1,7 +1,7 @@
 key,value,why
 port,7860,Hugging Face Spaces sends traffic to this port.
 model,Qwen/Qwen3-1.7B-GGUF:Q8_0,"Qwen's own GGUF build (1.8 GB). Small enough for the free CPU Basic box (2 vCPU, 16 GB); answers take tens of seconds there, faster on paid hardware."
-model_file,Qwen3-1.7B-Q8_0.gguf,"Baked into the image at build time (Dockerfile), so a restart never waits on a 1.8 GB download. If it is missing, llama-server downloads the model row instead."
+model_file,Qwen3-1.7B-Q8_0.gguf,"Baked into the image at build time (Dockerfile), so a restart never waits on a 1.8 GB download. If it is missing the model does not start (/v1 answers 503): nothing unchecked is ever downloaded at run time (C49-F09)."
 model_sha256,061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a,The build refuses a file that doesn't match (Hugging Face's own LFS hash for that file).
 model_dir,~/models,Where the build puts model_file.
 model_restarts,5,"If llama-server stops, start it again this many times (pausing 5, 10, 15... seconds) before /v1 says it has stopped for good."
@@ -17,3 +17,13 @@ pages,pipeline.html|explain.html|architecture.html|tall_table.html,"Studio's oth
 mirror,yes,"The Space holds exactly what this upload stages: a file we stop shipping is deleted there too."
 squash_history,yes,"Before and after each upload the Space is squashed to one commit (before, because a full Space refuses the upload itself). Hugging Face caps a free Space at 1 GB, and every upload's old files used to count against it (the 12-28 deploy stopped on ""Storage limit reached"")."
 prune_lfs,yes,"Before each upload, delete the large files the Space still stores but this upload doesn't carry. Squashing drops old commits, yet their large files keep counting against the 1 GB until deleted."
+v1_fields,model|messages|temperature|top_p|max_tokens|stop|response_format,"The only fields of a chat request passed to the model (C49-F02); n_predict, n, grammar and the rest are dropped. max_tokens must be a whole number from 1 up; above the max_tokens row it is cut to it."
+v1_origins,https://freewilliam-derpybase-sandbox.hf.space,"Studio's own address, in case the proxy rewrites Host; plus web pages on other sites that may call /v1 from a browser, separated by |. Empty: only Studio on this Space's own address (an Origin that names another site gets 403, C49-F04). Tools with no Origin header (curl, an MCP client) are unaffected."
+trusted_proxy_hops,1,"How many proxies in front of the gateway add to X-Forwarded-For. The visitor is the entry that many places from the right, the one Hugging Face's own proxy wrote; anything a visitor writes further left is ignored (C49-F03)."
+limiter_max_keys,5000,"Most visitor addresses the asks limiter remembers. Addresses quiet for a minute are forgotten; past this many, the quietest go first (C49-F03)."
+never_serve,test_|record_|smoke_|verify_|mutations|mutate|mutants,"File name starts an app folder never serves, even on a plain checkout with no staged _apps/ (C49-F08)."
+never_serve_dirs,proposals|runs|clips|__pycache__,"Folders inside an app folder that are never served (C49-F08)."
+v1_hosts,freewilliam-derpybase-sandbox.hf.space|localhost|127.0.0.1,"The names a browser page may reach /v1 by (any port). A page whose Origin names another host is refused even when Host matches it, so a name rebound to this box's address gets nothing (PR 103 recheck B01)."
+v1_max_stops,4,"Most stop strings a chat request may carry (PR 103 recheck B05)."
+v1_formats,text|json_object,"The response_format types passed to the model (PR 103 recheck B05). Others, such as a full JSON schema, are refused."
+v1_max_stop_chars,32,"Longest stop string a chat request may carry; an empty one is refused too (PR 103 recheck round 2)."

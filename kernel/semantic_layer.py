@@ -3291,12 +3291,13 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     operations (INTERSECT, UNION, EXCEPT), so 'lacks' and 'not' are exact on a tall store. Every attribute an atom
     reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
     count for each atom, for an interface to draw.
-    With _parse_only (NB63 round 11, Antigravity R10-B2), the same parser reads the expression and nothing runs: no store
-    read, no audience check, no clock. It returns {"status": "parsed", "names": [...], "anyattrs": [(key, value)...]}, every attribute (term:) and flag
+    With _parse_only (NB63 round 11, Antigravity R10-B2), the same parser reads the expression and nothing runs: no
+    audience check, no clock, and no store read to resolve an anyattr() (typed comparisons may still read term metadata
+    to type their value; Codex, PR 87). It returns {"status": "parsed", "names": [...], "anyattrs": [(key, value)...]}, every attribute (term:) and flag
     (flag:) the text names, hop filters included: the names _expr_entities gives every gate of a stored expression, and
     "trees": the (tree, node) pairs under() walks, which the gate clears as keyset() does (_tree_readable; NB63 round 14, H6). Each anyattr()'s key and
     value are only recorded: the gate reads the dictionary for them later (_anyattr_shown). At 71c4cf9b the parser itself
-    ran a dictionary SELECT per anyattr(), so this docstring was wrong there (Codex, PR 87); now it holds again."""
+    ran a dictionary SELECT per anyattr() (Codex, PR 87)."""
     if _parse_only:
         kind = kind or "x"
     else:
@@ -3411,6 +3412,8 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 return key_flag_atom(tok, arg)
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
+                if re.search(r"\{#\d+\}", key + val):   # ANY-02 on PR 87: a {...} here was lifted as a hop filter; no anyattr() reads one
+                    raise ValueError("anyattr() takes a plain key and value, not a {...} filter")
                 # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
                 # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too.
                 # The text names a dictionary key and value, no attribute: parsing reads nothing (NB63 round 11)
@@ -3578,6 +3581,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 raise ValueError("hop %s: %s" % (label, sub["status"]))
             hop_named.extend(sub["names"])
             trees.extend(sub["trees"])   # NB63 round 15, Antigravity R14-B3: and the trees it walks, nested hops' included
+            any_pairs.update(sub.get("anyattrs") or ())   # Antigravity ANY-01 on PR 87: and its anyattr() pairs, nested hops' included
             return "SELECT entity FROM temp.parsed"
         sub = keyset(conn, text, on_kind, known_at=known_at, audience=audience, valid_on=valid_on, _use="tall")
         if sub["status"] != "ok":

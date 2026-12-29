@@ -9639,6 +9639,37 @@ def t98_pr87_recheck_stored_anyattr_reads_as_run():
         seen.add((d["status"], json.dumps([st for st in d["steps"] if st["joint"] == "D1 audience"], sort_keys=True, default=str)))
     check("BYP-04: document() refuses the same way for a restricted group, chain or anchor attribute (%d ways)" % len(seen), len(seen) == 1)
 
+
+def t99_pr87_hop_filters_carry_their_anyattr():
+    """Antigravity's recheck of PR 87 at cd7be162: a hop filter's own expression was parsed with its names and trees
+    carried up, but not its anyattr() pairs (ANY-01, R14-B3 again), so via(...{anyattr(...)}) and its count/sum/min/max
+    forms were shown whole at internal whatever the pair; and a {...} inside an anyattr() value was lifted to {#0}, which
+    the gate then read as the value (ANY-02). The pairs now travel up; a {#n} left in an anyattr() is a parse error."""
+    at = "2099-01-01T00:00:00Z"
+
+    def fld(name, kind, src, sens):
+        F = "field:" + name
+        return [(F, "label", name), (F, "role", "dimension"), (F, "entity_kind", kind), (F, "source_attr", src), (F, "transform", "none"), (F, "sensitivity", sens)]
+
+    def term(name, owner):
+        return [("term:" + name, "meaning", name), ("term:" + name, "type", "text"), ("term:" + name, "owner", owner)]
+
+    conn, _ = fresh()
+    sl.admit_rows(conn, "s99-m", term("pub_a", "open_team") + fld("pub_a", "hwclm", "pub_a", "internal")
+                  + term("sec_x", "stealth_owner") + fld("sec_x", "hwclm", "sec_x", "restricted")
+                  + term("zz_brace", "{#0}") + fld("zz_brace", "hwclm", "zz_brace", "internal"), at)
+    M, A = "mart:s99", sl.P + "mart_scope"
+    for hop in ("via(~member_key{%s})", "count_via(~member_key{%s}) >= 1", "via(~member_key{via(member_key{%s})})"):
+        for inner, why in (("anyattr(owner=stealth_owner)", "a restricted term's owner"), ("anyattr(local.sem.owner=stealth_owner)", "a local.sem. spelling"),
+                           ("anyattr(local.sem.deprecated_by=sec_x)", "an undeclared key")):
+            e = hop % inner
+            check("ANY-01: %s inside %s isn't shown at internal" % (why, hop % "..."), sl._ref_shown(conn, M, A, e, "internal") != e)
+        e = hop % "anyattr(owner=open_team)"
+        check("ANY-01 control: an open anyattr() inside %s is shown at internal" % (hop % "..."), sl._ref_shown(conn, M, A, e, "internal") == e)
+    e = "anyattr(owner={x})"
+    check("ANY-02: a {...} in an anyattr() value is a parse error, not a {#0} value", sl._expr_parse(conn, e) is None)
+    check("ANY-02: ... so it isn't shown at internal though a term holds {#0}", sl._ref_shown(conn, M, A, e, "internal") != e)
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

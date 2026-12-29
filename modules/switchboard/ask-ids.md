@@ -29,5 +29,10 @@ Reconcile it with the worker or receipt and use `finish` or `fail` with that att
 number and an evidence reference. This avoids an automatic duplicate launch when the
 worker may already have produced an effect.
 
+Each claim requires the current attempt number. When the worker has stopped and you have
+verified that it left no result, record that evidence with
+`recover ASK_ID RECIPIENT ATTEMPT RESULT_REF`. Recovery marks the attempt failed.
+A separate retry advances the attempt number and fences late receipts.
+
 This fork exercises a local runner and CSV export. The installed host tick, sender-side ID
 issuance and automatic receipt reconciliation still need integration.

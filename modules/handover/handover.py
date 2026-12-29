@@ -57,7 +57,7 @@ def read_bytes(path):
 
 
 def read_csv(path):
-    with open(path, newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:  # P71 HO-04: a BOM (Excel, Notepad) is not part of the first header
         return list(csv.DictReader(f))
 
 
@@ -68,6 +68,8 @@ FRONT = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.S)
 def parse_memory_file(name, text):
     """A memory file with YAML-ish front matter (name, description, type or metadata.type) -> one row."""
     key = os.path.splitext(name)[0]
+    # P71 HO-04: a BOM or Windows line endings used to make FRONT miss, so the front matter landed in the body.
+    text = text.lstrip(chr(0xFEFF)).replace("\r\n", "\n")
     row = {"key": key, "name": key, "description": "", "mem_type": "", "updated": "", "body": text.strip()}
     m = FRONT.match(text)
     if m:
@@ -285,7 +287,15 @@ def check_memory_key(key):
     k = (key or "").strip()
     if not k or k != key or k.startswith(".") or ".." in k or any(c in k for c in ("/", "\\", ":", "\0")):
         raise ValueError("unsafe memory key: %r" % (key,))
+    # P71 HO-04: "index" would overwrite the kit's memory/index.md; Windows device names (CON, NUL, COM1...)
+    # can't be files there, with or without an extension; a trailing dot or space is silently dropped by Windows.
+    base = k.split(".")[0].upper()
+    if k.lower() == "index" or base in WINDOWS_RESERVED or k[-1] in ". ":
+        raise ValueError("reserved memory key: %r" % (key,))
     return k
+
+
+WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {"%s%d" % (p, i) for p in ("COM", "LPT") for i in range(1, 10)}
 
 
 def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=None):
@@ -296,8 +306,12 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     footer = "\n\n---\nGenerated %s by modules/handover/handover.py from rows. Don't edit: change the rows and rebuild.\n" % stamp
 
     # --- memory
+    seen = {}
     for m in memory:
-        check_memory_key(m["key"])
+        k = check_memory_key(m["key"]).lower()
+        if k in seen:  # P71 HO-04: Foo and foo are one file on Windows and macOS; the second would clobber the first
+            raise ValueError("memory keys collide ignoring case: %r and %r" % (seen[k], m["key"]))
+        seen[k] = m["key"]
     idx = next((m for m in memory if m["key"].upper() == "MEMORY"), None)
     rest = [m for m in memory if m is not idx]
     lines = ["# Project memory", "",
@@ -617,7 +631,10 @@ def inbox(v, writer):
                   key=lambda e: e["id"])
     work, menu = next_items(v, writer, limit=10)
     to_check = sorted((e for e in v["work"] if e.get("status") == "done" and e.get("owner") != me), key=lambda e: e["id"])
-    msgs = [e for e in v["messages"] if e.get("to") == me or e.get("community") in (m.get("home"), "community:green")]
+    # P71 HO-01: a writer with no home (or no membership) has home None, and a direct message has community
+    # None, so `None in (None, green)` leaked every DM. Only a real community this writer belongs to counts.
+    rooms = {c for c in (m.get("home"), "community:green") if c}
+    msgs = [e for e in v["messages"] if e.get("to") == me or (e.get("community") and e.get("community") in rooms)]
     out = ["Inbox for %s (%s), bus digest %s" % (writer, m.get("name", "not a member yet"), v["digest"][:12])]
     out += ["", "Yours:"] + (["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
                               for e in mine] or ["  none"])

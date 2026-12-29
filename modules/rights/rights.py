@@ -52,6 +52,9 @@ def _incomplete(rule):
     return need is None or any(rule.get(f) in (None, "") for f in need)
 
 
+OWN_PREFIXES = tuple(PREFIX) + ("edge:", "ent:", "rule:", "col:", "grant:", "setting:")
+
+
 def read_csv(name):
     with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -83,6 +86,31 @@ def install(conn, at, owner="owner"):
         k.approve(conn, ent, owner, "bootstrap:" + ent, at)
 
 
+def believed_in_order(conn, known_at, on=None):
+    """k.believed, in the order the rows were recorded (learned_at, then statement id), so folding them lets the later
+    decision win: a dated "active" and a later undated "closed" are both valid on a day, even in one minute (ACCT-01)."""
+    rows = k.believed(conn, known_at, valid_on=on)
+    # keyed on everything believed() returns that tells rows apart (approval and both dates too), so an unapproved
+    # proposal that repeats an approved value can't lift that value's place in the order (recheck of PR 1096)
+    order = {}
+    q = ("SELECT stmt_id, entity, attr, value, approval, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?")
+    for sid, *key in conn.execute(q, (k._read_time(conn, known_at),)):
+        order[tuple(key)] = max(sid, order.get(tuple(key), 0))
+    return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))
+
+
+def proposers_since_decision(conn, entity):
+    """Follow each pending row back through its proposals. A decision on another
+    attribute cannot end this chain, even when every change has the same timestamp."""
+    return {r[0] for r in conn.execute("""
+        WITH RECURSIVE pending(id, source) AS (
+            SELECT stmt_id, source FROM current WHERE entity=? AND approval='proposed'
+            UNION
+            SELECT s.stmt_id, s.source FROM store s JOIN pending p ON s.superseded_by=p.id
+            WHERE s.entity=? AND s.approval='proposed'
+        ) SELECT DISTINCT source FROM pending""", (entity, entity))}
+
+
 def propose(conn, batch, rows, at, by):
     """Rights rows from a person or agent: admitted through the gate, all proposed. `by` is recorded as the source."""
     return _stage_admit(conn, batch, rows, at, by, STRICT)
@@ -93,10 +121,13 @@ def load_data(conn, batch, rows, at, source="demo warehouse"):
 
 
 def approve(conn, entity, by, decision_id, at):
-    """Four-eyes approval of a proposed rights entity: `by` must hold set_rights now and must not have proposed it."""
-    snap = Rights(conn, known_at=at)
-    proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM current WHERE entity=? AND approval='proposed'",
-                                            (entity,))}
+    """Four-eyes approval of a proposed rights entity: `by` must hold set_rights on the day and must not have proposed
+    it. Only rights entities: an account or anything else has its own approver (break-it ACCT-05)."""
+    if not entity.startswith(OWN_PREFIXES):
+        raise k.Refusal(["%s isn't a rights entity; set_rights can't approve it" % entity])
+    snap = Rights(conn, known_at=at, on=at[:10])
+    # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08)
+    proposers = proposers_since_decision(conn, entity)
     problems = []
     if snap.setting("four_eyes") == "yes" and by in proposers:
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
@@ -119,13 +150,17 @@ class Rights:
     def __init__(self, conn, known_at=EVER, on=None):
         self.conn, self.known_at, self.on = conn, known_at, on
         approved, proposed = {}, {}
-        for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):
+        # latest recorded wins: a dated row and a later undated one are both valid on a day, and the later decision
+        # must count (break-it ACCT-01), so fold rows in the order they were learned
+        for (e, a, v, appr, _o, vf, vt, _l) in believed_in_order(conn, known_at, on):
             if appr == "rejected":
                 continue
             key = a[7:] if a.startswith("rights.") else a
             (approved if appr == "approved" else proposed).setdefault(e, {})[key] = v
         approved_ents = {e: dict(d, _approved=True) for e, d in approved.items()}
         pending_ents = {e: dict(approved.get(e, {}), **d, _approved=False) for e, d in proposed.items()}
+        self.inactive = {d.get("acct.principal") for e, d in approved_ents.items()
+                         if e.startswith("acct:") and d.get("acct.status") != "active"}
         self.ents = dict(pending_ents)
         self.ents.update(approved_ents)
         self.settings = {e[8:]: d.get("setting") for e, d in approved_ents.items() if e.startswith("setting:")}
@@ -336,14 +371,28 @@ def _read_cap(snap, p):
     return "ai_read" if snap.kind(p) == "agent" else "view"
 
 
+def _access(snap, p, obj):
+    if p in snap.inactive:
+        return {"allowed": False, "by": ["inactive account"]}
+    return snap.can(p, _read_cap(snap, p), obj)
+
+
+def _export_users(snap, kind):
+    objects = [r["object"] for r in read_csv("export-objects.csv") if r["kind"] == kind]
+    if len(objects) != 1:
+        raise k.Refusal(["expected one export object for %s" % kind])
+    return [p for p in snap.principals() if _access(snap, p, objects[0])["allowed"]]
+
+
 def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
     """Rows of `kind` as principal p sees them. An agent acting for a person gets the intersection of both: the rows
     both may see, each column at the stricter treatment of the two."""
+    on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
     who = [p] + ([on_behalf_of] if on_behalf_of else [])
     steps, out = [], {"rows": [], "columns": {}, "refused": None}
     for w in who:
-        c = snap.can(w, _read_cap(snap, w), obj)
+        c = _access(snap, w, obj)
         steps.append(("capability", "grant rows", "", "%s %s on %s" % (w, _read_cap(snap, w), obj),
                       "pass" if c["allowed"] else "refused", ",".join(c["by"])))
         if not c["allowed"]:
@@ -400,8 +449,9 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     smallest goes too, so the total can't give it away (complementary suppression). If the suppressed cells together
     still hold fewer than min_cell rows, the total is suppressed as well. A row whose measure can't be read (missing,
     held at the gate, not a number) is counted in `unread`, and its cell's sum is None rather than a guess."""
+    on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
-    c = snap.can(p, _read_cap(snap, p), obj)
+    c = _access(snap, p, obj)
     if not c["allowed"]:
         return {"refused": "%s may not %s %s" % (p, _read_cap(snap, p), obj)}
     for a in (measure, by):
@@ -420,16 +470,19 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
             else:
                 g["sum"] += amt
     n = int(snap.setting("min_cell") or 11)
-    small = sorted(g for g, v in cells.items() if v["rows"] < n)
+    def group_key(g):
+        return (g is not None, g)
+    small = sorted((g for g, v in cells.items() if v["rows"] < n), key=group_key)
     if len(small) == 1 and len(cells) > 1:
-        rest = sorted((v["rows"], g) for g, v in cells.items() if g not in small)
+        rest = sorted(((v["rows"], g) for g, v in cells.items() if g not in small),
+                      key=lambda pair: (pair[0], group_key(pair[1])))
         small.append(rest[0][1])
-    out = {"cells": {}, "suppressed": sorted(small), "min_cell": n,
+    out = {"cells": {}, "suppressed": sorted(small, key=group_key), "min_cell": n,
            "total": _agg_cell(sum(v["rows"] for v in cells.values()), sum(v["sum"] for v in cells.values()),
                               sum(v["unread"] for v in cells.values()))}
-    if small and sum(cells[g]["rows"] for g in small) < n:
+    if small and (len(small) == len(cells) or sum(cells[g]["rows"] for g in small) < n):
         out["total"] = None   # the total minus the cells shown would give back fewer than min_cell rows (C93 K10)
-    for g, v in sorted(cells.items()):
+    for g, v in sorted(cells.items(), key=lambda item: group_key(item[0])):
         out["cells"][g] = None if g in small else _agg_cell(v["rows"], v["sum"], v["unread"])
     if record:
         run = "rights-agg:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([measure, by, obj, at, on]).encode()).hexdigest()[:10])
@@ -453,12 +506,12 @@ def view_as(conn, p, q, kind, at, on=None):
 
 
 # ----------------------------------------------------------------- out to the BI tools
-def native_entitlements(snap, kind):
+def native_entitlements(snap, kind, principals=None):
     """The rules as an entitlement table a BI tool can filter by: (login, key, value, effect) per user or agent.
     Key '*' means every row. Groups, nesting, the management tree and `unless` are flattened here, so the tool's side
     is one simple test. Rules that can't flatten (held) give the principal no rows at all (fail closed)."""
     out, closed = [], set()
-    for p in snap.principals():
+    for p in snap.principals() if principals is None else principals:
         login = (snap.ents.get(p) or {}).get("login")
         if not login:
             continue
@@ -502,12 +555,14 @@ def _dax_str(s):
     return '"%s"' % str(s).replace('"', '""')
 
 
-def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
+def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     """A Power BI role per column profile (OLS can't vary per user inside one role), all sharing one dynamic RLS
     filter over the Entitlements table. Masks and aggregate-only columns have no native form: they go over as hidden
     (stricter), and the receipt says so."""
-    snap = Rights(conn, known_at=at)
-    table, closed = native_entitlements(snap, kind)
+    on = k._read_time(conn, at)[:10] if on is None else on
+    snap = Rights(conn, known_at=at, on=on)
+    users = _export_users(snap, kind)
+    table, closed = native_entitlements(snap, kind, users)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
     keys = sorted({t["key"] for t in table if t["key"] != "*"})
     columns = columns or {a: a.split(".", 1)[1] for a in keys}
@@ -518,7 +573,7 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
            "\t\t\t\t&& ISEMPTY(FILTER(mine, Entitlements[Effect] = \"deny\" && (%s)))") % (test, test)
     attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
     profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}}
-    for p in snap.principals():
+    for p in users:
         login = (snap.ents.get(p) or {}).get("login")
         if not login:
             continue
@@ -543,15 +598,17 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
     return receipt
 
 
-def write_tableau(conn, kind, key_attr, out_dir, at):
+def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     """Tableau's textbook entitlement pattern, exact: one row per (login, row key) a user may see, related to the
     data on the key, with a data source filter USERNAME() = [Login]. Exact pairs carry deny rules and the management
     tree, which a single calculated field can't. Columns other than show are listed for hiding (Tableau has no column
     security), so the receipt names each one."""
-    snap = Rights(conn, known_at=at)
+    on = k._read_time(conn, at)[:10] if on is None else on
+    snap = Rights(conn, known_at=at, on=on)
+    users = _export_users(snap, kind)
     os.makedirs(out_dir, exist_ok=True)
     pairs = []
-    for p in snap.principals():
+    for p in users:
         login = (snap.ents.get(p) or {}).get("login")
         if login:
             for ent, d in snap.visible(p, kind).items():
@@ -567,7 +624,7 @@ def write_tableau(conn, kind, key_attr, out_dir, at):
         f.write(calc)
     attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
     receipt = {"pairs": len(pairs), "filter": calc.strip().splitlines()[-1], "columns": {}}
-    for p in snap.principals():
+    for p in users:
         login = (snap.ents.get(p) or {}).get("login")
         if login:
             receipt["columns"][login] = {a: snap.column(p, kind, a)["treatment"] for a in attrs
@@ -685,13 +742,13 @@ def kit(out_dir, conn=None, at="2026-12-12T06:00Z", on="2026-12-12"):
         w.writerow(["id"] + [a.split(".", 1)[1] for a in attrs])
         for ent, row in sorted(snap.data["claim"].items()):
             w.writerow([ent] + [row.get(a, "") for a in attrs])
-    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at)
-    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at)
+    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at, on=on)
+    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at, on=on)
     _model_tmdl(os.path.join(out_dir, "power-bi"), ["id"] + [a.split(".", 1)[1] for a in attrs])
     with open(os.path.join(out_dir, "expected.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["login", "rows", "amount_total", "hidden_or_stricter_columns"])
-        for p in snap.principals():
+        for p in _export_users(snap, "claim"):
             login = (snap.ents.get(p) or {}).get("login")
             vis = [e for e, d in snap.visible(p, "claim").items() if d["visible"]]
             hid = [a.split(".", 1)[1] for a in attrs if snap.column(p, "claim", a)["treatment"] != "show"]

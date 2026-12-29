@@ -93,8 +93,8 @@ class SQLTableError(ValueError):
     """A SQLite table or view violates the Derpish SQL parity boundary."""
 
 
-def _check_sql_program_gate(T, program, scope, data="unstated", seen=None):
-    """Refuse to emit compiled SQLite if `program` or any reachable dependency fails `T.gate(p, data)`."""
+def _check_program_gate(T, program, scope, data="unstated", seen=None):
+    """Refuse to emit Python or SQLite if `program` or any reachable dependency fails `T.gate(p, data)`."""
     seen = set() if seen is None else seen
     p = T.program(program, scope)
     if p is None:
@@ -109,13 +109,13 @@ def _check_sql_program_gate(T, program, scope, data="unstated", seen=None):
     for s in T.steps.get(key, []):
         word = s["word"]
         if T.program(word, scope) is not None:
-            _check_sql_program_gate(T, word, scope, data, seen)
+            _check_program_gate(T, word, scope, data, seen)
         args = s["args"].split("|") if s["args"] else []
         if word in T.words or T.program(word, scope) is not None:
             slots, _ = T.slots(word, scope)
             for arg, slot in zip(args, slots):
                 if slot == "program" and T.program(arg, scope) is not None:
-                    _check_sql_program_gate(T, arg, scope, data, seen)
+                    _check_program_gate(T, arg, scope, data, seen)
 
 
 def templates(T, lang, *, same_column=False):
@@ -191,8 +191,9 @@ def _docstring(text):
     return '"""%s"""' % text
 
 
-def to_python(T, program, scope):
+def to_python(T, program, scope, *, data="unstated"):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
+    _check_program_gate(T, program, scope, data)
     tpl = templates(T, "python")
     title = "%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."
     out = [_docstring(title % (program, scope)), "",
@@ -214,12 +215,12 @@ def to_python(T, program, scope):
                 ", ".join(refs), tpl[word])
     out += _py_def(T, tpl, program, scope, 0, [])
     if any(line.lstrip().startswith("def ___apply(") for line in out):
-        out += _option_dispatch(T, tpl, scope)
+        out += _option_dispatch(T, tpl, scope, data)
     out += ["", "", "answer = %s" % _outer_name(program), ""]
     return "\n".join(out)
 
 
-def _option_dispatch(T, tpl, scope):
+def _option_dispatch(T, tpl, scope, data):
     """Emit visible unary choices once. Even an option containing another choice
     can reuse the dispatcher. Never turn runtime strings into Python source."""
     lines = ["", "", "def ___dispatch(___name, ___value, ___caller):"]
@@ -232,7 +233,11 @@ def _option_dispatch(T, tpl, scope):
         lines.append("    if ___name == %r:" % name)
         if program:
             try:
+                _check_program_gate(T, name, scope, data)
                 body = _py_def(T, tpl, name, scope, 2, [{"dynamic": True}])
+            except ProgramGateError as exc:
+                # Only the selected option should stop the call. Never export its body.
+                lines.append("        raise PermissionError(%r)" % exc.waits.note)
             except (ValueError, KeyError) as exc:
                 # Unavailable context in one option must not disable other choices.
                 lines.append("        raise %s(%r)" % ("KeyError" if isinstance(exc, KeyError) else "ValueError", exc.args[0]))
@@ -365,12 +370,12 @@ def _py_expr(T, tpl, s, scope, frames):
     return code
 
 
-def load_python(T, program, scope):
+def load_python(T, program, scope, *, data="unstated"):
     """Compile and load the generated module; returns its function for `program`."""
     ns = {}
     # compile rejects NUL in filenames. Keep traceback labels on one line.
     label = program if program.isprintable() else repr(program)
-    exec(compile(to_python(T, program, scope), "<derpish %s>" % label, "exec"), ns)
+    exec(compile(to_python(T, program, scope, data=data), "<derpish %s>" % label, "exec"), ns)
     # Loaded functions exchange holds with the interpreter and each other.
     # Their helpers resolve Held at call time. Standalone exports keep their own class.
     ns["Held"] = dl.Held
@@ -586,7 +591,7 @@ def _sql_unicode_key(expr):
 
 
 def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, *, table_cols=None, explicit_order=False, data="unstated"):
-    _check_sql_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data)
     try:
         sql, fields = _compile_row_sql(
             T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, explicit_order=explicit_order, data=data,
@@ -611,7 +616,7 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
 def load_sql(conn, T, program, scope, table, *, data="unstated"):
     """Bind a row recipe to declared names and order the scan explicitly by its primary key (in Unicode code-point
     order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, or `oid`)."""
-    _check_sql_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data)
     resolved_schema, _resolved_name, obj_type, is_wr, _is_strict = _sql_table_meta(conn, table)
     if resolved_schema is None:
         _mm_sc, mm_name = _sql_table_case_mismatch(conn, table)
@@ -933,7 +938,7 @@ def _raw_view_problem(con, schema, view, fields, view_columns):
 
 def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
     """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields, table_cols)`."""
-    _check_sql_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data)
     if schema is not None and (not isinstance(schema, str) or not schema):
         _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col, data=data)
         return ["schema must be a non-empty schema name"], None, None, fields, None
@@ -1240,7 +1245,7 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None, *, data="
 def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, table_cols=None, explicit_order=False,
                      rowid_alias="rowid", pk_tie_rowid=None, data="unstated"):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
-    _check_sql_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data)
     p = T.program(program, scope)
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
@@ -4775,7 +4780,7 @@ class _TableSQL:
         return self._compile_with_kind(program)[0]
 
     def _compile_with_kind(self, program):
-        _check_sql_program_gate(self.T, program, self.scope, self.data)
+        _check_program_gate(self.T, program, self.scope, self.data)
         p = self.T.program(program, self.scope)
         takes = p["takes"].split("|")
         if len(takes) != 1 or "|" in p["gives"]:
@@ -4870,7 +4875,7 @@ def coverage(T, *, data="unstated"):
             if T.program(n, s) is not T.programs[(n, d)]:
                 continue
             try:
-                to_python(T, n, s)
+                to_python(T, n, s, data=data)
                 py = "yes"
             except NeedsCaller as e:
                 users = sorted({k[0] for k, rows in T.steps.items() for r in rows if n in r["args"].split("|")})
@@ -4900,7 +4905,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     T = dl.Language(packs=a.pack)
     if a.lang == "python":
-        print(to_python(T, a.program, a.scope))
+        print(to_python(T, a.program, a.scope, data=a.data))
     elif a.lang == "sql":
         try:
             print(to_sql(T, a.program, a.scope, a.table, order_col=a.order_col, schema=a.schema, data=a.data))

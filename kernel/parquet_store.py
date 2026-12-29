@@ -21,6 +21,7 @@ code last, never code alone).
 """
 import argparse
 import csv
+import errno
 import hashlib
 import json
 import os
@@ -69,7 +70,9 @@ GENERATIONS_DIR = SPEC["generations_dir"]
 STAGING_DIR = SPEC["staging_dir"]
 LOCK_FILE = SPEC["lock_file"]
 READER_PINS_DIR = SPEC["reader_pins_dir"]
+REQUIRE_READER_PIN_DEFAULT = SPEC["require_reader_pin_default"].strip().lower() == "true"
 LOCK_SCOPE = SPEC["lock_scope"]
+REQUIRE_COMMITTED_SOURCE = SPEC["require_committed_source"].strip().lower() == "true"
 DEFAULT_PRUNE_OLD = SPEC["prune_old_default"].strip().lower() == "true"
 REQUIRE_NON_EMPTY_PROBES = SPEC["require_non_empty_probes"].strip().lower() == "true"
 DEFAULT_BOUNDARY_PROBES_CAP = int(SPEC["default_boundary_probes_cap"])
@@ -195,6 +198,29 @@ def _install_macros(dcon):
         "CREATE OR REPLACE MACRO hold_is_open(held_at, closed_at, k_at) AS "
         "(held_at <= k_at AND (closed_at IS NULL OR closed_at > k_at))"
     )
+
+
+def _sqlite_main_db_path(conn):
+    """Return the filesystem path of `conn`'s main SQLite database, or `None` for in-memory/temporary DBs."""
+    try:
+        rows = conn.execute("PRAGMA database_list").fetchall()
+    except sqlite3.Error:
+        return None
+    for _seq, name, filename in rows:
+        if name == "main":
+            if not filename or filename == ":memory:":
+                return None
+            return filename
+    return None
+
+
+def _refuse_open_transaction(conn):
+    """Fail closed if a caller passes a SQLite connection with an open transaction (never commit or roll back)."""
+    if REQUIRE_COMMITTED_SOURCE and getattr(conn, "in_transaction", False):
+        raise ParquetStoreError([
+            "cannot export from a SQLite connection with an open transaction: "
+            "commit or roll back first, or pass the database file path"
+        ])
 
 
 def _snapshot_sqlite(conn):
@@ -511,26 +537,46 @@ def _acquire_reader_pin_file(gen_dir):
 
     Because the OS automatically releases byte-range/flock locks if a reader process crashes,
     `prune_generations()` in another process can distinguish live local readers from crashed ones.
-    Returns `(fd, pin_path)` or `None` if `gen_dir` is on a read-only filesystem.
+    Fails closed with `ParquetStoreError` on any mkdir, open, write or lock error and cleans up
+    partial state so transient I/O errors never silently leave a reader unprotected.
     """
     pins_dir = Path(gen_dir) / READER_PINS_DIR
     try:
         pins_dir.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        return None
+    except OSError as exc:
+        raise ParquetStoreError([
+            "failed to create reader pin directory %s: %s "
+            "(pass allow_unpinned=True only for explicitly offline read-only stores)" % (pins_dir, exc)
+        ])
     pin_path = pins_dir / ("pin-%d-%s.lock" % (os.getpid(), uuid.uuid4().hex[:12]))
     try:
         fd = os.open(str(pin_path), os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o644)
-    except OSError:
-        return None
+    except OSError as exc:
+        raise ParquetStoreError([
+            "failed to create reader pin file %s: %s "
+            "(pass allow_unpinned=True only for explicitly offline read-only stores)" % (pin_path, exc)
+        ])
+    locked = False
     try:
-        os.write(fd, b"1")
+        written = os.write(fd, b"1")
+        if written != 1:
+            raise OSError(errno.ENOSPC, "short write on reader pin file")
         os.lseek(fd, 0, os.SEEK_SET)
         if os.name == "nt":
             msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
         else:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
+        locked = True
+    except BaseException as exc:
+        if locked:
+            try:
+                if os.name == "nt":
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
         try:
             os.close(fd)
         finally:
@@ -538,7 +584,12 @@ def _acquire_reader_pin_file(gen_dir):
                 pin_path.unlink(missing_ok=True)
             except OSError:
                 pass
-        return None
+        if isinstance(exc, OSError):
+            raise ParquetStoreError([
+                "failed to write or lock reader pin file %s: %s "
+                "(pass allow_unpinned=True only for explicitly offline read-only stores)" % (pin_path, exc)
+            ])
+        raise
     return (fd, pin_path)
 
 
@@ -743,14 +794,30 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
         # Fail closed before creating out_dir or acquiring .publish.lock if the SQLite source is missing/invalid.
         probe_conn = _open_sqlite_readonly(conn_or_path)
         probe_conn.close()
+    else:
+        # Fail closed before creating out_dir or touching manifest.json if caller holds an open SQLite transaction.
+        _refuse_open_transaction(conn_or_path)
 
     out_root = Path(out_dir).resolve()
     with _PublishLock(out_root, timeout=lock_timeout):
-        conn = _open_sqlite_readonly(conn_or_path) if own_conn else conn_or_path
+        if own_conn:
+            conn = _open_sqlite_readonly(conn_or_path)
+            close_conn = True
+        else:
+            _refuse_open_transaction(conn_or_path)
+            db_file = _sqlite_main_db_path(conn_or_path)
+            if db_file and os.path.isfile(db_file):
+                # Open a fresh read-only connection under the publish lock so even an unconsumed cursor on a
+                # file-backed WAL connection cannot publish a stale snapshot.
+                conn = _open_sqlite_readonly(db_file)
+                close_conn = True
+            else:
+                conn = conn_or_path
+                close_conn = False
         try:
             approved_rows, holds_rows, dictionary, revision = _snapshot_sqlite(conn)
         finally:
-            if own_conn:
+            if close_conn:
                 conn.close()
 
         dict_digest = _sha256_bytes(_canonical_json(dictionary).encode("utf-8"))
@@ -997,10 +1064,12 @@ def _normalize_read_time(recorded_at, max_time):
 class ParquetStore:
     """Verified read-only DuckDB handle over a sorted Parquet store snapshot."""
 
-    def __init__(self, out_dir, *, verify_digests=True):
+    def __init__(self, out_dir, *, verify_digests=True, allow_unpinned=not REQUIRE_READER_PIN_DEFAULT):
         duckdb = _import_duckdb()
         self.root = Path(out_dir).resolve()
         self.con = None
+        self.allow_unpinned = bool(allow_unpinned)
+        self.pinned = False
         self._pinned_dirs = ()
         self._pin_handles = []
         self.manifest = load_manifest(self.root, verify_digests=False)
@@ -1023,11 +1092,18 @@ class ParquetStore:
         _pin_generations(self._pinned_dirs)
 
         try:
-            for gen_dir in self._pinned_dirs:
-                if gen_dir.is_dir():
+            if not self.allow_unpinned:
+                if not self._pinned_dirs:
+                    raise ParquetStoreError([
+                        "manifest references no generation directory to pin "
+                        "(pass allow_unpinned=True only for explicitly offline read-only stores)"
+                    ])
+                for gen_dir in self._pinned_dirs:
+                    if not gen_dir.is_dir():
+                        raise ParquetStoreError(["generation directory missing for reader pin: %s" % (gen_dir,)])
                     handle = _acquire_reader_pin_file(gen_dir)
-                    if handle is not None:
-                        self._pin_handles.append(handle)
+                    self._pin_handles.append(handle)
+                self.pinned = True
             _verify_manifest_files(self.root, self.manifest, verify_digests=verify_digests)
             self.con = duckdb.connect()
             _install_macros(self.con)
@@ -1169,9 +1245,14 @@ class ParquetStore:
         return stats
 
 
-def open_parquet_store(out_dir, *, verify_digests=True):
-    """Open a verified `ParquetStore` over `out_dir`."""
-    return ParquetStore(out_dir, verify_digests=verify_digests)
+def open_parquet_store(out_dir, *, verify_digests=True, allow_unpinned=not REQUIRE_READER_PIN_DEFAULT):
+    """Open a verified `ParquetStore` over `out_dir`.
+
+    By default (`allow_unpinned=False`), opening fails closed if OS-locked cross-process reader pins cannot
+    be created/locked in `generations/<id>/.readers/`. Pass `allow_unpinned=True` only when intentionally
+    reading an offline or read-only snapshot where pruning is coordinated externally.
+    """
+    return ParquetStore(out_dir, verify_digests=verify_digests, allow_unpinned=allow_unpinned)
 
 
 def _sample_ordered(values, cap):
@@ -1231,7 +1312,10 @@ def _derive_hold_probes(holds_rows):
     return tuple(dict.fromkeys(probes))
 
 
-def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=None, hold_probes=None, verify_digests=True):
+def verify_against_sqlite(
+    conn_or_path, out_dir, *, boundary_probes=None, hold_probes=None, verify_digests=True,
+    allow_unpinned=not REQUIRE_READER_PIN_DEFAULT,
+):
     """Gate check: run full-table `EXCEPT ALL` in BOTH directions between SQLite and the Parquet store.
 
     Checks:
@@ -1296,7 +1380,7 @@ def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=None, hold_p
         if own_conn:
             conn.close()
 
-    with open_parquet_store(out_dir, verify_digests=verify_digests) as ps:
+    with open_parquet_store(out_dir, verify_digests=verify_digests, allow_unpinned=allow_unpinned) as ps:
         ps.verify_sort_order()
         _load_rows(ps.con, "_sq_approved", APPROVED_SCHEMA, approved_rows)
         _load_rows(ps.con, "_sq_holds", HOLDS_SCHEMA, holds_rows)
@@ -1442,6 +1526,10 @@ def main(argv=None):
 
     p_ins = sub.add_parser("inspect", help="inspect manifest, sort order and KV_METADATA")
     p_ins.add_argument("--out", required=True, help="Parquet snapshot directory")
+    p_ins.add_argument(
+        "--allow-unpinned", action="store_true",
+        help="open an offline/read-only snapshot without creating OS-locked reader pin files",
+    )
 
     p_prn = sub.add_parser(
         "prune",
@@ -1465,7 +1553,7 @@ def main(argv=None):
             print(json.dumps(res, indent=2, sort_keys=True))
             return 0 if res["ok"] else 1
         if args.cmd == "inspect":
-            with open_parquet_store(args.out) as ps:
+            with open_parquet_store(args.out, allow_unpinned=args.allow_unpinned) as ps:
                 ps.verify_sort_order()
                 info = {
                     "manifest": ps.manifest,

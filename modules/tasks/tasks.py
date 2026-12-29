@@ -175,6 +175,7 @@ def fold(T):
                 why = 'only %s can answer this' % it['needs']
             else:
                 it['answer'], it['needs'], it['answered'] = v, '', r['at']
+                it.pop('asked_again', None)     # TSK-S5-01: the count belonged to the ask just answered
         elif a == 'owner' and it.get('owner') and v != it['owner'] and by not in (it['owner'], human):
             why = 'only the owner or our human hands an item on'
         elif a in MULTI:

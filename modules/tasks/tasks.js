@@ -51,7 +51,7 @@ function fold(log){
     } else if (a === 'answer'){
       if (!it.needs) why = 'nobody asked';
       else if (who !== it.needs) why = 'only ' + it.needs + ' can answer this';
-      else { it.answer = v; it.needs = ''; it.answered = r.at; }
+      else { it.answer = v; it.needs = ''; it.answered = r.at; delete it.asked_again; }
     } else if (a === 'owner' && it.owner && v !== it.owner && who !== it.owner && who !== APP.human){
       why = 'only the owner or our human hands an item on';
     } else if (MULTI.has(a)){

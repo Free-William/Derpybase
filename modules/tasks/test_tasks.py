@@ -98,6 +98,11 @@ ok(tasks.check(dict(T, sweeps=T['sweeps'] + [{'id': 'X', 'rule': 'P1', 'match': 
 ask2 = base + [['claude', 'n', 'needs', 'will'], ['will', 'n', 'answer', 'Yes'], ['claude', 'n', 'needs', 'will']]
 i, h = run(ask2);                                                  ok(h == [] and not i['n'].get('answer') and i['n']['needs'] == 'will', 'a new ask clears the answer to the last one', i['n'].get('answer'))
 ok(('S5', 'n') in swept(ask2 + [['claude', 'n', 'asked_again', '2']], '2026-12-08T01:00:00Z'), 'an ask repeated after an older answer is still flagged')
+# antigravity TSK-S5-01: the repeat count belongs to the ask it counted, so a fresh ask after an answer starts at none
+fresh = base + [['claude', 'n', 'needs', 'will'], ['claude', 'n', 'asked_again', '2'], ['will', 'n', 'answer', 'Yes'], ['claude', 'n', 'needs', 'will']]
+i, h = run(fresh);                                                 ok(h == [] and not i['n'].get('asked_again'), 'an answer clears the repeat count of its ask', i['n'].get('asked_again'))
+ok(('S5', 'n') not in swept(fresh, '2026-12-08T01:00:00Z'), 'a fresh ask after an answered, repeated one is not flagged as repeated')
+ok(('S5', 'n') in swept(fresh + [['claude', 'n', 'asked_again', '2']], '2026-12-08T01:00:00Z'), 'and is flagged once it is itself repeated twice')
 rb = w + [['claude', 'n', 'rechecked', 'still open'], ['codex', 'n', 'status', 'running']]
 i, h = run(rb);                                                    ok(h == [] and not i['n'].get('rechecked') and not i['n'].get('found'), 'leaving blocked clears the re-check of that wait', i['n'].get('rechecked'))
 sticky = rb + [['claude', 'n', 'needs', 'will'], ['will', 'n', 'answer', 'Yes'], ['codex', 'n', 'blocked_on', 'new'], ['codex', 'n', 'status', 'blocked'], ['codex', 'n', 'needs', 'will']]

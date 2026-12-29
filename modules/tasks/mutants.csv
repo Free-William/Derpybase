@@ -32,3 +32,4 @@ tasks.py,if not when(r['at']):,if not WHEN.match(r['at']):,if not when(r['at']):
 tasks.py,while iid in items:,while False:,while iid in items:
 tasks.py,"if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):",if False:,"if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):"
 tasks.py,"encoding='utf-8-sig') as fh:          #","encoding='utf-8') as fh:          #","encoding='utf-8-sig') as fh:          #"
+tasks.py,"it.pop('asked_again', None)     #",pass     #,TSK-S5-01: an answer clears the repeat count

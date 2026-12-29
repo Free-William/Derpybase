@@ -1,0 +1,17 @@
+slice,arm,cases,precision,recall,f1,all_needed,avg_tokens,share_of_everything
+validation,savant,100,0.28,0.34,0.31,0.32,13151,0.073
+validation,names rule,100,0.14,0.13,0.13,0.10,2344,0.013
+validation,recent rule,100,0.11,0.62,0.18,0.59,36604,0.204
+validation,names + recent,100,0.11,0.72,0.19,0.70,38705,0.216
+validation,load everything,100,0.02,1.00,0.04,1.00,179569,1.000
+validation,"savant, revised after first look",100,0.38,0.73,0.50,0.74,18631,0.104
+validation,first look alone + co,100,0.68,0.66,0.67,0.69,9794,0.055
+validation,"savant, revised, premature dropped",100,0.67,0.69,0.68,0.70,10174,0.057
+test,savant,150,0.34,0.32,0.33,0.31,13213,0.074
+test,names rule,150,0.27,0.18,0.22,0.16,4113,0.023
+test,recent rule,150,0.09,0.56,0.16,0.53,46993,0.262
+test,names + recent,150,0.10,0.65,0.17,0.65,48739,0.271
+test,load everything,150,0.03,1.00,0.05,1.00,179569,1.000
+test,"savant, revised after first look",150,0.42,0.55,0.47,0.60,16063,0.089
+test,first look alone + co,150,0.76,0.43,0.55,0.43,6421,0.036
+test,"savant, revised, premature dropped",150,0.74,0.47,0.57,0.52,8002,0.045

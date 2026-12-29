@@ -1,0 +1,8 @@
+key,value,why
+test_cases,150,"The newest 150 merged changes are the test; nothing in them is read while building"
+val_cases,100,"The 100 changes before the test tune floor and cap"
+recent_window,10,"How many earlier changes count as what the work has been on lately"
+floor,0.6,"Confidence a pack needs to go in the manifest (picked on the validation slice: best F1 under a tenth of the tokens)"
+cap,3,"Most packs one manifest may load (validation slice)"
+dialect_floor,0.15,"Card overlap a Dialect pack needs, set before the sealed trial ran"
+co_floor,0.4,"Share of changes two packs were needed together before the first look pulls the second in (set before the run)"

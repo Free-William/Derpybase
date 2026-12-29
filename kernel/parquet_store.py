@@ -69,10 +69,12 @@ MANIFEST_FILE = SPEC["manifest_file"]
 GENERATIONS_DIR = SPEC["generations_dir"]
 STAGING_DIR = SPEC["staging_dir"]
 LOCK_FILE = SPEC["lock_file"]
+PRUNE_LOCK_FILE = SPEC["prune_lock_file"]
 READER_PINS_DIR = SPEC["reader_pins_dir"]
 REQUIRE_READER_PIN_DEFAULT = SPEC["require_reader_pin_default"].strip().lower() == "true"
 LOCK_SCOPE = SPEC["lock_scope"]
 REQUIRE_COMMITTED_SOURCE = SPEC["require_committed_source"].strip().lower() == "true"
+REQUIRE_VERIFIED_SOURCE_PATH = SPEC["require_verified_source_path"].strip().lower() == "true"
 DEFAULT_PRUNE_OLD = SPEC["prune_old_default"].strip().lower() == "true"
 REQUIRE_NON_EMPTY_PROBES = SPEC["require_non_empty_probes"].strip().lower() == "true"
 DEFAULT_BOUNDARY_PROBES_CAP = int(SPEC["default_boundary_probes_cap"])
@@ -200,18 +202,39 @@ def _install_macros(dcon):
     )
 
 
-def _sqlite_main_db_path(conn):
-    """Return the filesystem path of `conn`'s main SQLite database, or `None` for in-memory/temporary DBs."""
+def _inspect_sqlite_main_db(conn):
+    """Positively identify whether `conn`'s main SQLite database is a file path or a confirmed in-memory/temp DB.
+
+    Fails closed with `ParquetStoreError` if `PRAGMA database_list` fails (e.g., denied by an authorizer),
+    if no `'main'` database row is returned, or if a reported file path is not an accessible regular file.
+    """
     try:
         rows = conn.execute("PRAGMA database_list").fetchall()
-    except sqlite3.Error:
-        return None
-    for _seq, name, filename in rows:
-        if name == "main":
-            if not filename or filename == ":memory:":
-                return None
-            return filename
-    return None
+    except sqlite3.Error as exc:
+        raise ParquetStoreError([
+            "cannot inspect SQLite main database path via PRAGMA database_list (%s): "
+            "refusing to export without knowing whether the connection is file-backed" % exc
+        ])
+    main_found = False
+    main_filename = None
+    for row in rows:
+        if len(row) >= 3 and row[1] == "main":
+            main_found = True
+            main_filename = row[2]
+            break
+    if not main_found:
+        raise ParquetStoreError([
+            "PRAGMA database_list returned no 'main' database entry: "
+            "refusing to export from an unverified SQLite connection"
+        ])
+    if main_filename == "" or main_filename == ":memory:":
+        return ("memory", None)
+    if not isinstance(main_filename, str) or not os.path.isfile(main_filename):
+        raise ParquetStoreError([
+            "SQLite main database path %r is not an accessible regular file: "
+            "refusing to fall back to the caller's connection" % (main_filename,)
+        ])
+    return ("file", main_filename)
 
 
 def _refuse_open_transaction(conn):
@@ -431,45 +454,110 @@ def _open_sqlite_readonly(path):
     return conn
 
 
-class _PublishLock:
-    """Exclusive cross-thread and cross-process lock serializing snapshot promotion, manifest swap and pruning."""
+def _ensure_lock_file(lock_path):
+    """Create a 1-byte advisory lock file if it does not yet exist (avoids first-open writes on Windows)."""
+    p = Path(lock_path)
+    try:
+        if p.is_file() and p.stat().st_size > 0:
+            return
+    except OSError:
+        pass
+    try:
+        fd = os.open(str(p), os.O_CREAT | os.O_RDWR, 0o644)
+    except OSError:
+        return
+    try:
+        if os.fstat(fd).st_size == 0:
+            os.write(fd, b"0")
+    except OSError:
+        pass
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
 
-    def __init__(self, out_root, timeout=30.0):
+
+def _replace_file(src, dst):
+    """Atomically replace `dst` with `src`, tolerating brief Windows sharing transients from unpinned readers."""
+    if os.name != "nt":
+        os.replace(src, dst)
+        return
+    for attempt in range(25):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == 24:
+                raise
+            time.sleep(0.02)
+
+
+class _FileLock:
+    """Exclusive cross-thread and cross-process advisory lock backed by an OS-locked file."""
+
+    def __init__(self, out_root, lock_filename, *, label, timeout=30.0, create_root=True, error_hint=""):
         self.root = Path(out_root).resolve()
-        self.lock_path = self.root / LOCK_FILE
+        self.lock_path = self.root / lock_filename
+        self.label = label
         self.timeout = float(timeout)
+        self.create_root = bool(create_root)
+        self.error_hint = error_hint
         self._tlock = None
         self._fd = None
 
     def __enter__(self):
         tid = threading.get_ident()
+        lock_key = self.lock_path
         with _LOCK_GUARD:
-            if _THREAD_LOCK_OWNER.get(self.root) == tid:
-                raise ParquetStoreError(["concurrent re-entrant publish in progress for %s" % self.root])
-            tlock = _PATH_LOCKS.get(self.root)
+            if _THREAD_LOCK_OWNER.get(lock_key) == tid:
+                raise ParquetStoreError(["concurrent re-entrant %s in progress for %s" % (self.label, self.root)])
+            tlock = _PATH_LOCKS.get(lock_key)
             if tlock is None:
                 tlock = threading.Lock()
-                _PATH_LOCKS[self.root] = tlock
+                _PATH_LOCKS[lock_key] = tlock
         deadline = time.monotonic() + self.timeout
         acquired = tlock.acquire(timeout=max(0.0, self.timeout))
         if not acquired:
-            raise ParquetStoreError(["timed out waiting for publish lock on %s" % self.root])
+            raise ParquetStoreError(["timed out waiting for %s on %s" % (self.label, self.root)])
         self._tlock = tlock
         try:
-            self.root.mkdir(parents=True, exist_ok=True)
-            fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+            if self.create_root:
+                try:
+                    self.root.mkdir(parents=True, exist_ok=True)
+                except OSError as exc:
+                    raise ParquetStoreError([
+                        "failed to create directory for %s at %s: %s%s"
+                        % (self.label, self.root, exc, self.error_hint)
+                    ])
+            try:
+                fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+            except OSError as exc:
+                raise ParquetStoreError([
+                    "failed to open %s file %s: %s%s"
+                    % (self.label, self.lock_path, exc, self.error_hint)
+                ])
             try:
                 if os.name == "nt":
                     if os.fstat(fd).st_size == 0:
-                        os.write(fd, b"0")
+                        written = os.write(fd, b"0")
+                        if written != 1:
+                            raise OSError(errno.ENOSPC, "short write on lock file")
                     while True:
                         try:
                             os.lseek(fd, 0, os.SEEK_SET)
                             msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
                             break
-                        except OSError:
+                        except OSError as exc:
+                            if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                                raise ParquetStoreError([
+                                    "failed to acquire cross-process %s on %s: %s%s"
+                                    % (self.label, self.root, exc, self.error_hint)
+                                ])
                             if time.monotonic() >= deadline:
-                                raise ParquetStoreError(["timed out waiting for cross-process publish lock on %s" % self.root])
+                                raise ParquetStoreError([
+                                    "timed out waiting for cross-process %s on %s" % (self.label, self.root)
+                                ])
                             time.sleep(0.02)
                 else:
                     while True:
@@ -478,14 +566,37 @@ class _PublishLock:
                             break
                         except BlockingIOError:
                             if time.monotonic() >= deadline:
-                                raise ParquetStoreError(["timed out waiting for cross-process publish lock on %s" % self.root])
+                                raise ParquetStoreError([
+                                    "timed out waiting for cross-process %s on %s" % (self.label, self.root)
+                                ])
                             time.sleep(0.02)
+                        except OSError as exc:
+                            if exc.errno in (errno.EAGAIN, errno.EACCES, errno.EWOULDBLOCK):
+                                if time.monotonic() >= deadline:
+                                    raise ParquetStoreError([
+                                        "timed out waiting for cross-process %s on %s" % (self.label, self.root)
+                                    ])
+                                time.sleep(0.02)
+                                continue
+                            raise ParquetStoreError([
+                                "failed to acquire cross-process %s on %s: %s%s"
+                                % (self.label, self.root, exc, self.error_hint)
+                            ])
+            except ParquetStoreError:
+                os.close(fd)
+                raise
+            except OSError as exc:
+                os.close(fd)
+                raise ParquetStoreError([
+                    "failed to initialize cross-process %s on %s: %s%s"
+                    % (self.label, self.root, exc, self.error_hint)
+                ])
             except BaseException:
                 os.close(fd)
                 raise
             self._fd = fd
             with _LOCK_GUARD:
-                _THREAD_LOCK_OWNER[self.root] = tid
+                _THREAD_LOCK_OWNER[lock_key] = tid
         except BaseException:
             self._tlock.release()
             self._tlock = None
@@ -495,8 +606,8 @@ class _PublishLock:
     def __exit__(self, *_exc):
         try:
             with _LOCK_GUARD:
-                if _THREAD_LOCK_OWNER.get(self.root) == threading.get_ident():
-                    _THREAD_LOCK_OWNER.pop(self.root, None)
+                if _THREAD_LOCK_OWNER.get(self.lock_path) == threading.get_ident():
+                    _THREAD_LOCK_OWNER.pop(self.lock_path, None)
             if self._fd is not None:
                 try:
                     if os.name == "nt":
@@ -514,6 +625,33 @@ class _PublishLock:
             if self._tlock is not None:
                 self._tlock.release()
                 self._tlock = None
+
+
+class _PublishLock(_FileLock):
+    """Exclusive cross-thread and cross-process lock serializing snapshot promotion, manifest swap and pruning."""
+
+    def __init__(self, out_root, timeout=30.0):
+        super().__init__(out_root, LOCK_FILE, label="publish lock", timeout=timeout, create_root=True)
+
+
+class _PruneLock(_FileLock):
+    """Exclusive cross-thread and cross-process lock serializing reader manifest-select-through-pin against pruning.
+
+    Lock hierarchy: `_PublishLock` (outer) -> `_PruneLock` (inner). Readers acquire only `_PruneLock`
+    briefly while selecting `manifest.json` and registering their OS-locked pin files, so publishers
+    never block readers during SQLite read / Parquet write and pruners can never delete a generation
+    between manifest selection and pin acquisition.
+    """
+
+    def __init__(self, out_root, timeout=30.0, *, create_root=False, error_hint=""):
+        super().__init__(
+            out_root,
+            PRUNE_LOCK_FILE,
+            label="reader/prune lock",
+            timeout=timeout,
+            create_root=create_root,
+            error_hint=error_hint,
+        )
 
 
 def _pin_generations(gen_dirs):
@@ -695,60 +833,64 @@ def _fsync_dir(path):
         os.close(dfd)
 
 
-def _prune_generations_locked(out_root, *, keep_generations=1):
-    """Prune unreferenced generations under an already-held `_PublishLock`. Never touches active staging or pinned readers."""
+def _prune_generations_locked(out_root, *, keep_generations=1, lock_timeout=30.0):
+    """Prune unreferenced generations under `_PublishLock` + `_PruneLock`. Never touches staging or pinned readers."""
     if keep_generations < 1:
         raise ParquetStoreError(["keep_generations must be >= 1, got %r" % (keep_generations,)])
-    manifest = load_manifest(out_root, verify_digests=False)
-    live_gen = manifest.get("generation")
-    gens_root = (Path(out_root).resolve() / GENERATIONS_DIR)
-    if not gens_root.is_dir():
-        return {"live": live_gen, "kept": [live_gen] if live_gen else [], "removed": [], "skipped_pinned": []}
+    root = Path(out_root).resolve()
+    if not (root / MANIFEST_FILE).is_file():
+        raise ParquetStoreError(["missing manifest %s" % (root / MANIFEST_FILE)])
+    with _PruneLock(root, timeout=lock_timeout, create_root=False):
+        manifest = load_manifest(root, verify_digests=False)
+        live_gen = manifest.get("generation")
+        gens_root = root / GENERATIONS_DIR
+        if not gens_root.is_dir():
+            return {"live": live_gen, "kept": [live_gen] if live_gen else [], "removed": [], "skipped_pinned": []}
 
-    live_dirs = set()
-    for entry in list(manifest["approved_files"]) + [manifest["holds_file"]]:
-        full = _resolve_under(out_root, entry["path"])
-        try:
-            rel_parts = full.relative_to(gens_root.resolve()).parts
-            if rel_parts:
-                live_dirs.add(rel_parts[0])
-        except ValueError:
-            pass
-    if live_gen:
-        live_dirs.add(live_gen)
+        live_dirs = set()
+        for entry in list(manifest["approved_files"]) + [manifest["holds_file"]]:
+            full = _resolve_under(root, entry["path"])
+            try:
+                rel_parts = full.relative_to(gens_root.resolve()).parts
+                if rel_parts:
+                    live_dirs.add(rel_parts[0])
+            except ValueError:
+                pass
+        if live_gen:
+            live_dirs.add(live_gen)
 
-    candidates = []
-    for child in gens_root.iterdir():
-        if not child.is_dir():
-            continue
-        if child.name in live_dirs:
-            continue
-        try:
-            mtime = child.stat().st_mtime_ns
-        except OSError:
-            mtime = 0
-        candidates.append((mtime, child.name, child))
+        candidates = []
+        for child in gens_root.iterdir():
+            if not child.is_dir():
+                continue
+            if child.name in live_dirs:
+                continue
+            try:
+                mtime = child.stat().st_mtime_ns
+            except OSError:
+                mtime = 0
+            candidates.append((mtime, child.name, child))
 
-    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
-    extra_keep = max(0, int(keep_generations) - 1)
-    kept = sorted(live_dirs)
-    removed = []
-    skipped_pinned = []
-    for idx, (_mtime, name, child) in enumerate(candidates):
-        if idx < extra_keep:
-            kept.append(name)
-            continue
-        if _is_generation_pinned(child):
-            skipped_pinned.append(name)
-            kept.append(name)
-            continue
-        try:
-            shutil.rmtree(child)
-            removed.append(name)
-        except OSError:
-            skipped_pinned.append(name)
-            kept.append(name)
-    return {"live": live_gen, "kept": kept, "removed": removed, "skipped_pinned": skipped_pinned}
+        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        extra_keep = max(0, int(keep_generations) - 1)
+        kept = sorted(live_dirs)
+        removed = []
+        skipped_pinned = []
+        for idx, (_mtime, name, child) in enumerate(candidates):
+            if idx < extra_keep:
+                kept.append(name)
+                continue
+            if _is_generation_pinned(child):
+                skipped_pinned.append(name)
+                kept.append(name)
+                continue
+            try:
+                shutil.rmtree(child)
+                removed.append(name)
+            except OSError:
+                skipped_pinned.append(name)
+                kept.append(name)
+        return {"live": live_gen, "kept": kept, "removed": removed, "skipped_pinned": skipped_pinned}
 
 
 def prune_generations(out_dir, *, keep_generations=1, lock_timeout=30.0):
@@ -757,12 +899,13 @@ def prune_generations(out_dir, *, keep_generations=1, lock_timeout=30.0):
     Retains the live generation in `manifest.json`, the newest `keep_generations - 1` prior generations,
     any generation currently pinned by an open `ParquetStore` handle in this or another local process
     (via OS-locked files in `generations/<id>/.readers/`), and never touches active `staging/`
-    directories. For read-only or shared network mounts where readers cannot write local pin files,
+    directories. Serializes generation checks and deletion against concurrent reader opens via
+    `.prune.lock`. For read-only or shared network mounts where readers cannot write local pin files,
     run explicit pruning offline after readers have closed.
     """
     out_root = Path(out_dir).resolve()
     with _PublishLock(out_root, timeout=lock_timeout):
-        return _prune_generations_locked(out_root, keep_generations=keep_generations)
+        return _prune_generations_locked(out_root, keep_generations=keep_generations, lock_timeout=lock_timeout)
 
 
 def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None, bloom_fpr=None,
@@ -795,8 +938,13 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
         probe_conn = _open_sqlite_readonly(conn_or_path)
         probe_conn.close()
     else:
-        # Fail closed before creating out_dir or touching manifest.json if caller holds an open SQLite transaction.
+        # Fail closed before creating out_dir or touching manifest.json on open tx or unverified source path.
         _refuse_open_transaction(conn_or_path)
+        if REQUIRE_VERIFIED_SOURCE_PATH:
+            src_kind, src_file = _inspect_sqlite_main_db(conn_or_path)
+            if src_kind == "file":
+                probe_conn = _open_sqlite_readonly(src_file)
+                probe_conn.close()
 
     out_root = Path(out_dir).resolve()
     with _PublishLock(out_root, timeout=lock_timeout):
@@ -805,8 +953,8 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
             close_conn = True
         else:
             _refuse_open_transaction(conn_or_path)
-            db_file = _sqlite_main_db_path(conn_or_path)
-            if db_file and os.path.isfile(db_file):
+            src_kind, db_file = _inspect_sqlite_main_db(conn_or_path)
+            if src_kind == "file":
                 # Open a fresh read-only connection under the publish lock so even an unconsumed cursor on a
                 # file-backed WAL connection cannot publish a stale snapshot.
                 conn = _open_sqlite_readonly(db_file)
@@ -822,6 +970,7 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
 
         dict_digest = _sha256_bytes(_canonical_json(dictionary).encode("utf-8"))
         out_root.mkdir(parents=True, exist_ok=True)
+        _ensure_lock_file(out_root / PRUNE_LOCK_FILE)
         gen_id = "gen-%08d-%s" % (revision["max_stmt_id"], uuid.uuid4().hex[:12])
         gen_rel = "%s/%s" % (GENERATIONS_DIR, gen_id)
         stage_dir = out_root / STAGING_DIR / gen_id
@@ -983,12 +1132,12 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
 
             # Once os.replace begins, never delete gen_dir on BaseException: the swap may have committed.
             replacing = True
-            os.replace(tmp_manifest, out_root / MANIFEST_FILE)
+            _replace_file(tmp_manifest, out_root / MANIFEST_FILE)
             published = True
             _fsync_dir(out_root)
 
             if prune_old:
-                _prune_generations_locked(out_root, keep_generations=1)
+                _prune_generations_locked(out_root, keep_generations=1, lock_timeout=lock_timeout)
         except BaseException:
             if tmp_manifest is not None and not published:
                 try:
@@ -1029,8 +1178,16 @@ def load_manifest(out_dir, *, verify_digests=True):
     if not mpath.is_file():
         raise ParquetStoreError(["missing manifest %s" % mpath])
     try:
-        with open(mpath, encoding="utf-8") as f:
-            manifest = json.load(f)
+        manifest = None
+        for attempt in range(25 if os.name == "nt" else 1):
+            try:
+                with open(mpath, encoding="utf-8") as f:
+                    manifest = json.load(f)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 24:
+                    raise
+                time.sleep(0.02)
     except (OSError, ValueError) as e:
         raise ParquetStoreError(["unreadable manifest %s: %s" % (mpath, e)])
     if not isinstance(manifest, dict):
@@ -1064,7 +1221,8 @@ def _normalize_read_time(recorded_at, max_time):
 class ParquetStore:
     """Verified read-only DuckDB handle over a sorted Parquet store snapshot."""
 
-    def __init__(self, out_dir, *, verify_digests=True, allow_unpinned=not REQUIRE_READER_PIN_DEFAULT):
+    def __init__(self, out_dir, *, verify_digests=True, allow_unpinned=not REQUIRE_READER_PIN_DEFAULT,
+                 lock_timeout=30.0):
         duckdb = _import_duckdb()
         self.root = Path(out_dir).resolve()
         self.con = None
@@ -1072,26 +1230,33 @@ class ParquetStore:
         self.pinned = False
         self._pinned_dirs = ()
         self._pin_handles = []
-        self.manifest = load_manifest(self.root, verify_digests=False)
-        self.approved_paths = [_resolve_under(self.root, e["path"]) for e in self.manifest["approved_files"]]
-        self.holds_path = _resolve_under(self.root, self.manifest["holds_file"]["path"])
+        self.manifest = None
+        self.approved_paths = []
+        self.holds_path = None
 
-        gens_root = (self.root / GENERATIONS_DIR).resolve()
-        pinned = set()
-        for p in list(self.approved_paths) + [self.holds_path]:
-            try:
-                rel_parts = p.resolve().relative_to(gens_root).parts
-                if rel_parts:
-                    pinned.add((gens_root / rel_parts[0]).resolve())
-            except ValueError:
-                pass
-        gen_name = self.manifest.get("generation")
-        if isinstance(gen_name, str) and gen_name:
-            pinned.add((gens_root / gen_name).resolve())
-        self._pinned_dirs = tuple(sorted(pinned))
-        _pin_generations(self._pinned_dirs)
+        if not (self.root / MANIFEST_FILE).is_file():
+            raise ParquetStoreError(["missing manifest %s" % (self.root / MANIFEST_FILE)])
 
-        try:
+        def _select_and_pin_manifest():
+            self.manifest = load_manifest(self.root, verify_digests=False)
+            self.approved_paths = [_resolve_under(self.root, e["path"]) for e in self.manifest["approved_files"]]
+            self.holds_path = _resolve_under(self.root, self.manifest["holds_file"]["path"])
+
+            gens_root = (self.root / GENERATIONS_DIR).resolve()
+            pinned = set()
+            for p in list(self.approved_paths) + [self.holds_path]:
+                try:
+                    rel_parts = p.resolve().relative_to(gens_root).parts
+                    if rel_parts:
+                        pinned.add((gens_root / rel_parts[0]).resolve())
+                except ValueError:
+                    pass
+            gen_name = self.manifest.get("generation")
+            if isinstance(gen_name, str) and gen_name:
+                pinned.add((gens_root / gen_name).resolve())
+            self._pinned_dirs = tuple(sorted(pinned))
+            _pin_generations(self._pinned_dirs)
+
             if not self.allow_unpinned:
                 if not self._pinned_dirs:
                     raise ParquetStoreError([
@@ -1104,6 +1269,18 @@ class ParquetStore:
                     handle = _acquire_reader_pin_file(gen_dir)
                     self._pin_handles.append(handle)
                 self.pinned = True
+
+        try:
+            if not self.allow_unpinned:
+                with _PruneLock(
+                    self.root,
+                    timeout=lock_timeout,
+                    create_root=False,
+                    error_hint=" (pass allow_unpinned=True only for explicitly offline read-only stores)",
+                ):
+                    _select_and_pin_manifest()
+            else:
+                _select_and_pin_manifest()
             _verify_manifest_files(self.root, self.manifest, verify_digests=verify_digests)
             self.con = duckdb.connect()
             _install_macros(self.con)
@@ -1245,14 +1422,21 @@ class ParquetStore:
         return stats
 
 
-def open_parquet_store(out_dir, *, verify_digests=True, allow_unpinned=not REQUIRE_READER_PIN_DEFAULT):
+def open_parquet_store(out_dir, *, verify_digests=True, allow_unpinned=not REQUIRE_READER_PIN_DEFAULT,
+                       lock_timeout=30.0):
     """Open a verified `ParquetStore` over `out_dir`.
 
-    By default (`allow_unpinned=False`), opening fails closed if OS-locked cross-process reader pins cannot
-    be created/locked in `generations/<id>/.readers/`. Pass `allow_unpinned=True` only when intentionally
-    reading an offline or read-only snapshot where pruning is coordinated externally.
+    By default (`allow_unpinned=False`), opening serializes manifest selection through OS-locked
+    cross-process reader pin acquisition against `prune_generations()` via `.prune.lock`, and fails
+    closed if pins cannot be created/locked in `generations/<id>/.readers/`. Pass `allow_unpinned=True`
+    only when intentionally reading an offline or read-only snapshot where pruning is coordinated externally.
     """
-    return ParquetStore(out_dir, verify_digests=verify_digests, allow_unpinned=allow_unpinned)
+    return ParquetStore(
+        out_dir,
+        verify_digests=verify_digests,
+        allow_unpinned=allow_unpinned,
+        lock_timeout=lock_timeout,
+    )
 
 
 def _sample_ordered(values, cap):

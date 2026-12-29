@@ -173,6 +173,8 @@ class ContractRowsTest(unittest.TestCase):
         self.assertEqual(ps.HOLDS_COLUMNS, holds_cols)
         self.assertEqual(ps.SORT_COLUMNS, ("attr", "entity", "valid_from", "learned_at", "stmt_id"))
         self.assertEqual(ps.LOCK_SCOPE, "source_read_to_publish")
+        self.assertEqual(ps.PRUNE_LOCK_FILE, ".prune.lock")
+        self.assertTrue(ps.REQUIRE_VERIFIED_SOURCE_PATH)
         self.assertTrue(ps.REQUIRE_NON_EMPTY_PROBES)
         self.assertGreaterEqual(ps.DEFAULT_BOUNDARY_PROBES_CAP, 1)
         self.assertGreaterEqual(ps.DEFAULT_HOLD_PROBES_CAP, 1)
@@ -1265,6 +1267,395 @@ class ParquetStoreTest(unittest.TestCase):
                 self.assertEqual(ps.main(["inspect", "--out", str(out_dir), "--allow-unpinned"]), 0)
         finally:
             conn.close()
+
+    def test_failed_sqlite_path_discovery_refused_without_touching_destination(self):
+        """PR 97 Fold 5 P1: denied PRAGMA database_list, missing main row, or unavailable path must refuse export."""
+        db_path = os.path.join(self.tmp, "wal-auth.sqlite")
+        out_dir = Path(self.tmp) / "pq-wal-auth"
+        a = _build_rich_store(db_path)
+        try:
+            self.assertEqual(a.execute("PRAGMA journal_mode=wal").fetchone()[0].lower(), "wal")
+            base_count = a.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0]
+
+            # Hold a partially consumed WAL SELECT cursor on A (in_transaction stays False).
+            cur = a.execute("SELECT stmt_id FROM store WHERE approval='approved'")
+            first_row = cur.fetchone()
+            self.assertIsNotNone(first_row)
+            self.assertFalse(a.in_transaction)
+
+            # Commit the 44th approved row on B and publish by path.
+            b = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(b, "later-auth", [_row("la1", "cust:later-auth", "flag", "ok")])
+                k.admit(b, "later-auth", "2026-04-01T00:00Z")
+            finally:
+                b.close()
+
+            m_44 = ps.export_store(db_path, out_dir)
+            self.assertEqual(m_44["store_revision"]["approved_row_count"], base_count + 1)
+            mpath = out_dir / ps.MANIFEST_FILE
+            bytes_44 = mpath.read_bytes()
+
+            # (a) Deny ONLY PRAGMA database_list on A: export_store must fail closed, keep 44-row manifest & cursor.
+            def deny_db_list(op, arg, *rest):
+                if op == sqlite3.SQLITE_PRAGMA and arg == "database_list":
+                    return sqlite3.SQLITE_DENY
+                return sqlite3.SQLITE_OK
+
+            a.set_authorizer(deny_db_list)
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.export_store(a, out_dir)
+            self.assertEqual(mpath.read_bytes(), bytes_44, "manifest must remain byte-identical on denied database_list")
+
+            # Also verify a virgin destination is not created when discovery fails.
+            virgin_out = Path(self.tmp) / "pq-wal-auth-virgin"
+            with self.assertRaises(ps.ParquetStoreError):
+                ps.export_store(a, virgin_out)
+            self.assertFalse(virgin_out.exists(), "refused export must not create virgin destination")
+
+            # Caller can still consume the rest of its cursor cleanly.
+            remaining = cur.fetchall()
+            self.assertEqual(1 + len(remaining), base_count)
+            cur.close()
+            self.assertTrue(ps.verify_against_sqlite(db_path, out_dir)["ok"])
+
+            # (b) Ordinary idle WAL control with authorizer restored still publishes committed state.
+            a.set_authorizer(None)
+            cur2 = a.execute("SELECT stmt_id FROM store WHERE approval='approved'")
+            self.assertIsNotNone(cur2.fetchone())
+            self.assertFalse(a.in_transaction)
+            b2 = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(b2, "later-auth2", [_row("la2", "cust:later-auth2", "flag", "ok2")])
+                k.admit(b2, "later-auth2", "2026-04-02T00:00Z")
+            finally:
+                b2.close()
+            m_45 = ps.export_store(a, out_dir)
+            cur2.close()
+            self.assertEqual(m_45["store_revision"]["approved_row_count"], base_count + 2)
+            bytes_45 = mpath.read_bytes()
+            self.assertTrue(ps.verify_against_sqlite(db_path, out_dir)["ok"])
+
+            # (c) Missing 'main' entry or unavailable file path in PRAGMA database_list must also refuse cleanly.
+            class _FakeDbListConn:
+                def __init__(self, real_conn, db_list_rows):
+                    self._real = real_conn
+                    self._db_list_rows = db_list_rows
+
+                @property
+                def in_transaction(self):
+                    return self._real.in_transaction
+
+                def execute(self, sql, *args, **kwargs):
+                    if sql.strip().upper() == "PRAGMA DATABASE_LIST":
+                        rows = self._db_list_rows
+                        return type("_Cur", (), {"fetchall": staticmethod(lambda: list(rows))})()
+                    return self._real.execute(sql, *args, **kwargs)
+
+            for bad_rows in ([], [(2, "temp", "")], [(0, "main", os.path.join(self.tmp, "missing-unlinked.sqlite"))]):
+                fake = _FakeDbListConn(a, bad_rows)
+                with self.assertRaises(ps.ParquetStoreError):
+                    ps.export_store(fake, out_dir)
+                self.assertEqual(mpath.read_bytes(), bytes_45)
+        finally:
+            a.close()
+
+        # (d) Positive controls: confirmed in-memory and unnamed temporary SQLite databases still export cleanly.
+        for label, target in (("memory", ":memory:"), ("temp", "")):
+            mem = _build_rich_store(target)
+            try:
+                out_mem = Path(self.tmp) / ("pq-ctrl-" + label)
+                m_mem = ps.export_store(mem, out_mem)
+                self.assertGreater(m_mem["store_revision"]["approved_row_count"], 0)
+                self.assertTrue(ps.verify_against_sqlite(mem, out_mem)["ok"])
+            finally:
+                mem.close()
+
+    def test_reader_open_serialized_with_prune_and_concurrent_publication(self):
+        """PR 97 Fold 5 P1: manifest selection through pin acquisition is serialized with prune across threads/processes."""
+        import shutil
+        import threading
+        from unittest.mock import patch
+
+        db_path = os.path.join(self.tmp, "open-prune-race.sqlite")
+        out_dir = Path(self.tmp) / "pq-open-prune-race"
+        conn = _build_rich_store(db_path)
+        base_count = conn.execute("SELECT COUNT(*) FROM store WHERE approval='approved'").fetchone()[0]
+        conn.close()
+
+        # (a) Exact codex-derpy barrier schedule:
+        #   1. Pause reader immediately before _pin_generations after selecting G1.
+        #   2. Publish G2. Start prune(keep_generations=1).
+        #   3. Let reader finish opening (pinned=True, 1 handle, COUNT succeeds).
+        #   4. Let prune finish: G1 must be skipped_pinned (NOT removed) and reader COUNT must still succeed.
+        m1 = ps.export_store(db_path, out_dir)
+        gen1 = m1["generation"]
+
+        orig_pin_gens = ps._pin_generations
+        orig_is_pinned = ps._is_generation_pinned
+        reader_at_pin = threading.Event()
+        release_reader = threading.Event()
+        prune_checked_g1 = threading.Event()
+        prune_done = threading.Event()
+        reader_box = {}
+        prune_box = {}
+        errors = []
+
+        def paused_pin_gens(gen_dirs):
+            reader_at_pin.set()
+            release_reader.wait(timeout=10)
+            return orig_pin_gens(gen_dirs)
+
+        def spy_is_pinned(gen_dir):
+            res = orig_is_pinned(gen_dir)
+            if Path(gen_dir).name == gen1:
+                prune_checked_g1.set()
+            return res
+
+        def run_reader():
+            try:
+                reader_box["store"] = ps.open_parquet_store(out_dir)
+            except BaseException as exc:
+                errors.append(("reader", exc))
+
+        def run_prune():
+            try:
+                prune_box["res"] = ps.prune_generations(out_dir, keep_generations=1)
+            except BaseException as exc:
+                errors.append(("prune", exc))
+            finally:
+                prune_done.set()
+
+        with patch.object(ps, "_pin_generations", paused_pin_gens), \
+             patch.object(ps, "_is_generation_pinned", spy_is_pinned):
+            t_r = threading.Thread(target=run_reader)
+            t_r.start()
+            self.assertTrue(reader_at_pin.wait(timeout=10), "reader did not reach _pin_generations barrier")
+
+            # Publish G2 while reader is paused after selecting G1.
+            wconn = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(wconn, "g2-race", [_row("g2r", "cust:g2r", "flag", "v2")])
+                k.admit(wconn, "g2-race", "2026-04-01T00:00Z")
+            finally:
+                wconn.close()
+            m2 = ps.export_store(db_path, out_dir)
+            self.assertNotEqual(m2["generation"], gen1)
+
+            # Start prune while reader is still paused before _pin_generations.
+            t_p = threading.Thread(target=run_prune)
+            t_p.start()
+            # Prune must NOT check/remove G1 while reader is inside manifest-select -> pin!
+            self.assertFalse(prune_checked_g1.wait(timeout=0.3), "prune bypassed reader manifest-select-through-pin lock")
+
+            release_reader.set()
+            t_r.join(timeout=20)
+            t_p.join(timeout=20)
+
+        self.assertEqual(errors, [])
+        reader = reader_box["store"]
+        try:
+            self.assertTrue(reader.pinned)
+            self.assertEqual(len(reader._pin_handles), 1)
+            self.assertEqual(reader.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], base_count)
+            pr = prune_box["res"]
+            self.assertIn(gen1, pr["skipped_pinned"])
+            self.assertNotIn(gen1, pr["removed"])
+            # Still-open reader must continue querying cleanly after prune finished.
+            self.assertEqual(reader.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], base_count)
+        finally:
+            reader.close()
+
+        # After reader closes, prune reclaims G1 cleanly.
+        pr_after = ps.prune_generations(out_dir, keep_generations=1)
+        self.assertIn(gen1, pr_after["removed"])
+
+        # (b) Reverse schedule: prune pauses after _is_generation_pinned returns False, before rmtree.
+        # A reader starting now must wait for prune and open the live generation (G3), never the deleted G2.
+        wconn2 = k.connect(db_path, real_clock=False)
+        try:
+            k.stage(wconn2, "g3-race", [_row("g3r", "cust:g3r", "flag", "v3")])
+            k.admit(wconn2, "g3-race", "2026-04-02T00:00Z")
+        finally:
+            wconn2.close()
+        m3 = ps.export_store(db_path, out_dir)
+        gen2 = m2["generation"]
+        gen3 = m3["generation"]
+
+        orig_rmtree = shutil.rmtree
+        prune_before_rm = threading.Event()
+        release_prune = threading.Event()
+        reader2_done = threading.Event()
+        reader2_box = {}
+        errors2 = []
+
+        def paused_rmtree(path, *args, **kwargs):
+            if Path(path).name == gen2:
+                prune_before_rm.set()
+                release_prune.wait(timeout=10)
+            return orig_rmtree(path, *args, **kwargs)
+
+        def run_prune2():
+            try:
+                ps.prune_generations(out_dir, keep_generations=1)
+            except BaseException as exc:
+                errors2.append(("prune2", exc))
+
+        def run_reader2():
+            try:
+                reader2_box["store"] = ps.open_parquet_store(out_dir)
+            except BaseException as exc:
+                errors2.append(("reader2", exc))
+            finally:
+                reader2_done.set()
+
+        with patch.object(shutil, "rmtree", paused_rmtree):
+            t_p2 = threading.Thread(target=run_prune2)
+            t_p2.start()
+            self.assertTrue(prune_before_rm.wait(timeout=10), "prune did not reach rmtree barrier")
+
+            t_r2 = threading.Thread(target=run_reader2)
+            t_r2.start()
+            self.assertFalse(reader2_done.wait(timeout=0.3), "reader bypassed active prune lock")
+            release_prune.set()
+            t_p2.join(timeout=20)
+            t_r2.join(timeout=20)
+
+        self.assertEqual(errors2, [])
+        with reader2_box["store"] as r2:
+            self.assertTrue(r2.pinned)
+            self.assertEqual(r2.manifest["generation"], gen3)
+            self.assertEqual(r2.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], base_count + 2)
+
+        # (c) Reader starting DURING publication (export_store with prune_old=True):
+        # Reader opens G3 without deadlocking on the publisher, pins G3, and survives publisher's post-swap prune.
+        wconn3 = k.connect(db_path, real_clock=False)
+        try:
+            k.stage(wconn3, "g4-race", [_row("g4r", "cust:g4r", "flag", "v4")])
+            k.admit(wconn3, "g4-race", "2026-04-03T00:00Z")
+        finally:
+            wconn3.close()
+
+        orig_snap = ps._snapshot_sqlite
+        pub_in_snapshot = threading.Event()
+        release_pub = threading.Event()
+        pub_box = {}
+        errors3 = []
+
+        def paused_snap(c):
+            snap = orig_snap(c)
+            pub_in_snapshot.set()
+            release_pub.wait(timeout=10)
+            return snap
+
+        def run_pub():
+            try:
+                pub_box["m4"] = ps.export_store(db_path, out_dir, prune_old=True)
+            except BaseException as exc:
+                errors3.append(("pub", exc))
+
+        with patch.object(ps, "_snapshot_sqlite", paused_snap):
+            t_pub = threading.Thread(target=run_pub)
+            t_pub.start()
+            self.assertTrue(pub_in_snapshot.wait(timeout=10), "publisher did not reach snapshot barrier")
+
+            # Reader starts mid-publication while live manifest is still G3.
+            r_mid = ps.open_parquet_store(out_dir)
+            try:
+                self.assertTrue(r_mid.pinned)
+                self.assertEqual(r_mid.manifest["generation"], gen3)
+                self.assertEqual(r_mid.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], base_count + 2)
+
+                # Now let publisher finish publishing G4 AND running prune_old=True.
+                release_pub.set()
+                t_pub.join(timeout=30)
+                self.assertEqual(errors3, [])
+                self.assertEqual(pub_box["m4"]["store_revision"]["approved_row_count"], base_count + 3)
+
+                # G3 must still be intact for r_mid!
+                self.assertEqual(r_mid.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], base_count + 2)
+            finally:
+                r_mid.close()
+
+        # Once r_mid closes, explicit prune reclaims G3 and leaves G4 live.
+        pr_final = ps.prune_generations(out_dir, keep_generations=1)
+        self.assertIn(gen3, pr_final["removed"])
+        self.assertTrue(ps.verify_against_sqlite(db_path, out_dir)["ok"])
+
+        # (d) Cross-process serialization: child process prune_generations blocks while parent reader is
+        # between manifest selection and pin acquisition, then sees the OS pin and spares G4.
+        import subprocess
+        env = dict(os.environ)
+        env["PYTHONPATH"] = HERE + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        gen4 = pub_box["m4"]["generation"]
+        x_at_pin = threading.Event()
+        x_release = threading.Event()
+        x_reader_box = {}
+        x_errors = []
+
+        def x_paused_pin(gen_dirs):
+            x_at_pin.set()
+            x_release.wait(timeout=10)
+            return orig_pin_gens(gen_dirs)
+
+        def run_x_reader():
+            try:
+                x_reader_box["store"] = ps.open_parquet_store(out_dir)
+            except BaseException as exc:
+                x_errors.append(exc)
+
+        with patch.object(ps, "_pin_generations", x_paused_pin):
+            t_xr = threading.Thread(target=run_x_reader)
+            t_xr.start()
+            self.assertTrue(x_at_pin.wait(timeout=10), "cross-process reader did not reach pin barrier")
+
+            # Publish G5 while parent reader holds .prune.lock on G4.
+            wconn4 = k.connect(db_path, real_clock=False)
+            try:
+                k.stage(wconn4, "g5-xproc", [_row("g5x", "cust:g5x", "flag", "v5")])
+                k.admit(wconn4, "g5-xproc", "2026-04-04T00:00Z")
+            finally:
+                wconn4.close()
+            m5 = ps.export_store(db_path, out_dir)
+            self.assertNotEqual(m5["generation"], gen4)
+
+            child_prune = subprocess.Popen(
+                [sys.executable, "-c",
+                 "import json, parquet_store as p, sys; print(json.dumps(p.prune_generations(sys.argv[1], keep_generations=1)))",
+                 str(out_dir)],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+            )
+            try:
+                # Child prune must block on OS .prune.lock until parent finishes pinning G4.
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    child_prune.wait(timeout=0.5)
+                x_release.set()
+                out_s, err_s = child_prune.communicate(timeout=20)
+                self.assertEqual(child_prune.returncode, 0, err_s)
+            finally:
+                x_release.set()
+                if child_prune.poll() is None:
+                    child_prune.kill()
+                    child_prune.wait(timeout=5)
+            t_xr.join(timeout=20)
+
+        self.assertEqual(x_errors, [])
+        pr_x = json.loads(out_s)
+        self.assertIn(gen4, pr_x["skipped_pinned"])
+        self.assertNotIn(gen4, pr_x["removed"])
+        with x_reader_box["store"] as xr:
+            self.assertTrue(xr.pinned)
+            self.assertEqual(xr.manifest["generation"], gen4)
+            self.assertEqual(xr.con.execute("SELECT COUNT(*) FROM store_approved").fetchone()[0], base_count + 3)
+
+        pr_x_after = json.loads(subprocess.check_output(
+            [sys.executable, "-c",
+             "import json, parquet_store as p, sys; print(json.dumps(p.prune_generations(sys.argv[1], keep_generations=1)))",
+             str(out_dir)],
+            text=True, env=env,
+        ))
+        self.assertIn(gen4, pr_x_after["removed"])
+        self.assertTrue(ps.verify_against_sqlite(db_path, out_dir)["ok"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+role,body,name,url,region,licence,access,why,checked
+regulator,US FDA,FDA Food Code 2022,https://www.fda.gov/food/fda-food-code/food-code-2022,US,US federal work,open,"Model code for retail and food service, including cold holding",url seen in a search 2026-12-29; content not reviewed
+standard,FAO/WHO Codex Alimentarius,General Principles of Food Hygiene (CXC 1-1969),https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/,international,see FAO terms,open,The international baseline for food hygiene,url seen in a search 2026-12-29; content not reviewed
+regulator,UK Food Standards Agency,Chilling food correctly in your business,https://www.food.gov.uk/business-guidance/chilling-food-correctly-in-your-business,UK,Open Government Licence (to confirm),open,Plain guidance on chilled storage,url seen in a search 2026-12-29; content not reviewed

@@ -58,7 +58,7 @@ class Context(unittest.TestCase):
 
     def test_every_context_package_has_its_parts(self):
         for name in os.listdir(C.CONTEXTS):
-            for part in ("package.csv", "detect.csv", "samples.csv"):
+            for part in ("package.csv", "detect.csv", "samples.csv", "references.csv"):
                 self.assertTrue(os.path.exists(os.path.join(C.CONTEXTS, name, part)), "%s lacks %s" % (name, part))
             info = C.package(name)
             if info.get("derpish"):

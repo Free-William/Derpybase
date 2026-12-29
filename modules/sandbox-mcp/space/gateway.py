@@ -245,8 +245,9 @@ def field_shapes(out):
         return "top_p must be a number from 0 to 1"
     if "stop" in out:
         st = [out["stop"]] if isinstance(out["stop"], str) else out["stop"]
-        if not isinstance(st, list) or len(st) > int(S["v1_max_stops"]) or not all(isinstance(x, str) for x in st):
-            return "stop must be text or up to %s texts" % S["v1_max_stops"]
+        cap = int(S["v1_max_stop_chars"])
+        if not isinstance(st, list) or len(st) > int(S["v1_max_stops"]) or not all(isinstance(x, str) and 1 <= len(x) <= cap for x in st):
+            return "stop must be text or up to %s texts, each 1 to %d characters" % (S["v1_max_stops"], cap)
     if "response_format" in out:
         rf = out["response_format"]
         if not isinstance(rf, dict) or set(rf) != {"type"} or rf["type"] not in S["v1_formats"].split("|"):
@@ -260,10 +261,11 @@ def chat_request(body):
     if not isinstance(body, dict):
         return "Not a chat request"
     msgs = body.get("messages")
-    if not isinstance(msgs, list) or not all(isinstance(m, dict) and isinstance(m.get("role"), str)
+    if not isinstance(msgs, list) or not msgs or not all(isinstance(m, dict) and isinstance(m.get("role"), str)
                                              and isinstance(m.get("content"), str) for m in msgs):
         return "messages must be a list of {role, content} with text in both"
     out = {k: body[k] for k in S["v1_fields"].split("|") if k in body}
+    out["messages"] = [{"role": m["role"], "content": m["content"]} for m in msgs]   # nothing else reaches the template
     why = field_shapes(out)
     if why:
         return why
@@ -306,6 +308,8 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                 o = urllib.parse.urlsplit(origin)
                 name = (o.hostname or "").lower()
             except ValueError:
+                return False
+            if "@" in o.netloc:   # userinfo has no place in an Origin (recheck round 2)
                 return False
             return (o.scheme in ("http", "https") and name in set(S["v1_hosts"].split("|"))
                     and o.netloc.lower() == (self.headers.get("Host") or "").lower())

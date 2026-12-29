@@ -419,3 +419,69 @@ class B06_RowKeys(Base):
         st, body, _ = self.tool(sid, "stage_rows", {"batch": "b", "rows": [row]})
         self.assertTrue(body["result"]["isError"])
         self.assertIn("source_row", body["result"]["content"][0]["text"])
+
+
+# Round 2 of the recheck (Antigravity on DERPY at 7511b4af; Discussions/2026-12-29-pr103-c49-r2-recheck-antigravity-derpy.md).
+
+class R2_ClassroomSeats(unittest.TestCase):
+    def setUp(self):
+        self.keep = dict(serve.LIMITS)
+        serve.LIMITS.update(max_sessions="200", new_sessions_per_minute="10", max_sessions_per_visitor="3", evict_idle_minutes="5")
+        self.clock = Clock()
+        self.boxes = serve.Sandboxes(self.clock)
+
+    def tearDown(self):
+        serve.LIMITS.clear()
+        serve.LIMITS.update(self.keep)
+
+    def test_a_school_s_own_idle_seat_is_freed_for_the_next_student(self):
+        old = [self.boxes.new("school") for _ in range(3)]
+        self.clock.t = 15 * 60
+        new = self.boxes.new("school")
+        self.assertNotIn(new, (self.boxes.FULL, self.boxes.TOO_MANY, self.boxes.HELD))
+        self.assertIsNone(self.boxes.get(old[0]))
+        self.assertEqual(len(self.boxes.s), 3)
+
+    def test_all_seats_in_use_says_so_honestly(self):
+        for _ in range(3):
+            self.boxes.new("school")
+        self.clock.t = 61
+        self.assertEqual(self.boxes.new("school"), self.boxes.HELD)
+        reply, _, status = serve.handle(self.boxes, {"jsonrpc": "2.0", "id": 1, "method": "initialize"}, None, "school")
+        self.assertEqual(status, 429)
+        self.assertNotIn("this minute", reply["error"]["message"])
+
+
+class R2_BlankHeaders(Base):
+    def test_a_blank_first_transfer_encoding_still_refuses_chunked(self):
+        for path in ("/mcp", "/v1/chat/completions"):
+            st = raw(self.port, "POST %s HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nTransfer-Encoding: \r\n"
+                                "Transfer-Encoding: chunked\r\n" % path, b"2\r\n{}\r\n0\r\n\r\n")
+            self.assertEqual(st, 411, path)
+
+    def test_a_blank_first_origin_cannot_hide_a_foreign_one(self):
+        body = b'{"jsonrpc":"2.0","id":1,"method":"ping"}'
+        for origins in (("", "https://evil.example"), ("",)):
+            head = "POST /mcp HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: %d\r\n" % len(body)
+            head += "".join("Origin: %s\r\n" % o for o in origins)
+            self.assertEqual(raw(self.port, head, body), 403, origins)
+
+    def test_userinfo_in_an_origin_is_refused(self):
+        host = "127.0.0.1:%d" % self.port
+        for i, o in enumerate(("http://evil@" + host, "http://u:p@" + host, "http://@" + host)):
+            self.assertEqual(self.req("/v1/models", headers={"Origin": o})[0], 403, o)
+            self.assertEqual(self.req("/v1/chat/completions", HI, {"Origin": o, "X-Forwarded-For": "192.0.2.%d" % (230 + i)})[0], 403, o)
+
+
+class R2_Messages(Base):
+    def test_messages_reach_the_model_as_role_and_content_only(self):
+        FORWARDED.clear()
+        b = {"messages": [{"role": "user", "content": "hi", "tool_calls": [{"x": 1}], "reasoning_content": "secret"}]}
+        self.assertEqual(self.req("/v1/chat/completions", b, {"X-Forwarded-For": "192.0.2.240"})[0], 200)
+        self.assertEqual(FORWARDED[-1]["messages"], [{"role": "user", "content": "hi"}])
+
+    def test_no_messages_or_empty_stops_are_refused(self):
+        self.assertEqual(self.req("/v1/chat/completions", {"messages": []}, {"X-Forwarded-For": "192.0.2.241"})[0], 400)
+        for i, stop in enumerate(("", ["x" * (int(gateway.S["v1_max_stop_chars"]) + 1)])):
+            b = dict(HI, stop=stop)
+            self.assertEqual(self.req("/v1/chat/completions", b, {"X-Forwarded-For": "192.0.2.%d" % (242 + i)})[0], 400, stop)

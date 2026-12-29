@@ -129,7 +129,7 @@ class Gateway(unittest.TestCase):
         t.join()
 
     def test_no_model_answers_503_so_studio_falls_back(self):
-        st, body, _ = self.req("/v1/chat/completions", {"messages": []}, base="http://127.0.0.1:%d" % self.bare.server_port)
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]}, base="http://127.0.0.1:%d" % self.bare.server_port)
         self.assertEqual(st, 503)
         self.assertIn("fall", body)
 
@@ -257,7 +257,7 @@ class WatchedModel(unittest.TestCase):
         base = "http://127.0.0.1:%d" % gw.server_port
         with urllib.request.urlopen(base + "/health", timeout=5) as r:
             self.assertEqual(json.loads(r.read())["model"]["state"], "loading")
-        r = urllib.request.Request(base + "/v1/chat/completions", data=b'{"messages":[]}', headers={"Content-Type": "application/json"})
+        r = urllib.request.Request(base + "/v1/chat/completions", data=b'{"messages":[{"role":"user","content":"hi"}]}', headers={"Content-Type": "application/json"})
         with self.assertRaises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(r, timeout=5)
         self.assertEqual(e.exception.code, 503)

@@ -80,7 +80,7 @@ def parse_json(raw, empty):
 def read_body(handler, limit_kb):
     """The request body, or (status, message) to refuse with. Content-Length must be a whole number from 0 to the
     limit (C49-F01: -1 used to read without end, "abc" dropped the connection); chunked bodies are refused."""
-    if handler.headers.get("Transfer-Encoding"):
+    if handler.headers.get_all("Transfer-Encoding"):   # any, even blank first (recheck round 2)
         return 411, "Send a Content-Length, not a chunked body"
     cls = handler.headers.get_all("Content-Length") or ["0"]
     if len(cls) > 1:
@@ -187,7 +187,7 @@ def run_tool(conn, name, a):
 class Sandboxes:
     """One store per MCP session, in memory, gone after session_minutes idle; the oldest go first past max_sessions."""
 
-    FULL, TOO_MANY = "full", "too many"
+    FULL, TOO_MANY, HELD = "full", "too many", "held"
 
     def __init__(self, clock=time.monotonic):
         self.clock, self.s, self.opened = clock, {}, {}
@@ -198,7 +198,7 @@ class Sandboxes:
             self.drop(sid)
 
     def new(self, who=""):
-        """A new sandbox's id, or FULL / TOO_MANY. Making room drops only a sandbox idle evict_idle_minutes; nobody
+        """A new sandbox's id, or FULL / TOO_MANY / HELD (this address already holds its share, all in use). Making room drops only a sandbox idle evict_idle_minutes; nobody
         in use is evicted, and one visitor opens at most new_sessions_per_minute (C49-F05)."""
         self.sweep()
         t = self.clock()
@@ -207,10 +207,16 @@ class Sandboxes:
         mine = [x for x in self.opened.get(who, []) if t - x < 60]
         if len(mine) >= int(LIMITS["new_sessions_per_minute"]):
             return self.TOO_MANY
-        if sum(1 for v in self.s.values() if v[2] == who) >= int(LIMITS["max_sessions_per_visitor"]):
-            return self.TOO_MANY   # one address holds only its share of the box, however it keeps them alive (recheck B04)
+        idle = float(LIMITS["evict_idle_minutes"]) * 60
+        held = [k for k, v in self.s.items() if v[2] == who]
+        if len(held) >= int(LIMITS["max_sessions_per_visitor"]):
+            # one address holds only its share of the box (recheck B04); its own oldest idle seat makes room, so a
+            # classroom's abandoned tabs don't lock the next student out for an hour (recheck round 2)
+            own = min(held, key=lambda k: self.s[k][1])
+            if t - self.s[own][1] < idle:
+                return self.HELD
+            self.drop(own)
         if len(self.s) >= int(LIMITS["max_sessions"]):
-            idle = float(LIMITS["evict_idle_minutes"]) * 60
             oldest = min(self.s, key=lambda k: self.s[k][1])
             if t - self.s[oldest][1] < idle:
                 return self.FULL
@@ -243,6 +249,8 @@ def handle(boxes, msg, sid, who=""):
         new = boxes.new(who)
         if new == boxes.TOO_MANY:
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32002, "message": "Too many new sandboxes from here this minute"}}, None, 429
+        if new == boxes.HELD:
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32004, "message": "Your address already has %s sandboxes in use; one frees up after %s idle minutes" % (LIMITS["max_sessions_per_visitor"], LIMITS["evict_idle_minutes"])}}, None, 429
         if new == boxes.FULL:
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32003, "message": "Every sandbox is in use; try again in a few minutes"}}, None, 503
         return {"jsonrpc": "2.0", "id": mid, "result": {
@@ -300,8 +308,8 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
             return self.client_address[0]
 
         def guard(self):
-            o = self.headers.get("Origin")
-            if o and o not in origins:
+            given = self.headers.get_all("Origin") or []   # every Origin, even a blank first one (recheck round 2)
+            if given and (len(given) > 1 or given[0] not in origins):
                 self.send(403, {"error": "This origin may not call the sandbox"})
                 return False
             if self.path.split("?")[0] != "/mcp":

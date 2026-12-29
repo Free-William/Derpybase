@@ -26,3 +26,4 @@ never_serve_dirs,proposals|runs|clips|__pycache__,"Folders inside an app folder 
 v1_hosts,freewilliam-derpybase-sandbox.hf.space|localhost|127.0.0.1,"The names a browser page may reach /v1 by (any port). A page whose Origin names another host is refused even when Host matches it, so a name rebound to this box's address gets nothing (PR 103 recheck B01)."
 v1_max_stops,4,"Most stop strings a chat request may carry (PR 103 recheck B05)."
 v1_formats,text|json_object,"The response_format types passed to the model (PR 103 recheck B05). Others, such as a full JSON schema, are refused."
+v1_max_stop_chars,32,"Longest stop string a chat request may carry; an empty one is refused too (PR 103 recheck round 2)."

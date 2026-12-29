@@ -27,6 +27,50 @@ def term(attr, field, value, start=None, end=None, origin="supplied"):
 
 
 class KernelCases(unittest.TestCase):
+    def test_r6_observed(self):
+        self.check_june_scope()
+
+    def test_r6_inferred(self):
+        self.check_june_scope(origin="inferred")
+
+    def test_r6_other_source(self):
+        self.check_june_scope(source="erp")
+
+    def test_r6_different_start(self):
+        self.check_june_scope(proposal_start="2026-02-28")
+
+    def test_r6_after_trim(self):
+        self.check_june_scope(trim=True)
+
+    def test_r6_open_start(self):
+        self.check_june_scope(start=None)
+
+    def test_r6_cut_boundary(self):
+        self.check_june_scope(start="2026-06-01", end="2026-07-31", remaining="2026-07-01")
+
+    def check_june_scope(self, source="crm", origin="observed", start="2026-03-01", end="2026-03-31",
+                         remaining=None, proposal_start="2026-03-01", trim=False):
+        self.put(2, fact("B", "status", proposal_start, "2026-06-30", origin="inferred"))
+        self.put(3, fact("A", "status", "2026-02-01", "2026-05-31"))
+        self.put(4, fact("C", "status", start, end, source, origin))
+        self.put(5, term("status", "allowed", "A|B|C"))
+        first, second = self.c.execute("SELECT hold_id FROM holds ORDER BY hold_id")
+        db.decide(self.c, "rel1", "holds:%d" % first, "release", "ok", "owner",
+                  "2026-01-06T00:00Z", effect="release")
+        db.retry_holds(self.c, "retry1", "2026-01-07T00:00Z", "rel1")
+        db.approve(self.c, "cust:1", "owner", "D1", "2026-01-08T00:00Z",
+                   reviewed={"status": ("B", "2026-06-01", "2026-06-30")})
+        if trim:
+            self.put(8, fact("A", "status", "2026-06-16", "2026-06-30"))
+        db.decide(self.c, "rel2", "holds:%d" % second, "release", "ok", "owner",
+                  "2026-01-09T00:00Z", effect="release")
+        result = db.retry_holds(self.c, "retry2", "2026-01-10T00:00Z", "rel2")
+        self.assertEqual(0, result["overtaken"])
+        self.assertEqual([("B", "crm", "2026-06-01", "2026-06-15" if trim else "2026-06-30", "approved"),
+                          ("C", source, remaining or start, end, "proposed" if origin == "inferred" else "approved")],
+                         self.c.execute("SELECT value,source,valid_from,valid_to,approval FROM current"
+                                        " WHERE entity='cust:1' AND value IN ('B','C') ORDER BY value").fetchall())
+
     def test_r5_observed(self):
         self.check_approval_order("observed")
 

@@ -1026,12 +1026,27 @@ def _piece_of(conn, stmt_id, admitted_in):
     return int(t[0].rsplit(" (trims #", 1)[1].split(",", 1)[0]) if t else None
 
 
+def _approval_boundary(conn, stmt_id, src):
+    """Did a decision approve a proposed piece, starting a new write in its trim history?"""
+    return conn.execute(
+            "SELECT 1 FROM store parent JOIN store child ON child.stmt_id=?"
+            " WHERE parent.stmt_id=? AND parent.approval='proposed' AND child.approval='approved'",
+            (stmt_id, src)).fetchone() is not None
+
+
+_NO_STATED_START = object()  # None is a real start for an open-ended interval.
+
+
 def _stated_start(conn, stmt_id, admitted_in):
-    """The start of the word stored row stmt_id says: its own, or for a piece a trim wrote again, the start of the word
-    it was cut from (a piece's own start may be only where a trim ended; fifth pass on v0.3.9, Codex)."""
+    """Follow ordinary trims to the stated start. Approval of a piece covers only
+    its reviewed days, with no same-start claim at either the original or cut date."""
+    child = stmt_id
     src = _piece_of(conn, stmt_id, admitted_in)
     while src is not None:
         stmt_id, admitted_in = src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0]
+        if _approval_boundary(conn, child, stmt_id):
+            return _NO_STATED_START
+        child = stmt_id
         src = _piece_of(conn, stmt_id, admitted_in)
     return conn.execute("SELECT valid_from FROM store WHERE stmt_id=?", (stmt_id,)).fetchone()[0] or None
 
@@ -1115,10 +1130,7 @@ def _word_pos(conn, stmt_id, admitted_in):
     src = _piece_of(conn, stmt_id, admitted_in)
     # A decision keeps the proposal's interval lineage, but starts a new write.
     # Ordinary trims preserve approval state and still inherit their parent's order.
-    if src is not None and conn.execute(
-            "SELECT 1 FROM store parent JOIN store child ON child.stmt_id=?"
-            " WHERE parent.stmt_id=? AND parent.approval='proposed' AND child.approval='approved'",
-            (stmt_id, src)).fetchone():
+    if src is not None and _approval_boundary(conn, stmt_id, src):
         return (stmt_id, 0)
     if src is not None:
         return _word_pos(conn, src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0])

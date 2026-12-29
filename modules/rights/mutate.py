@@ -103,6 +103,7 @@ M = [
  ('return named_level is not None and i > named_level\n', 'return wild_level is not None and i > wild_level\n'),
  ('if heads != len(tables) or nones != placed or not _even_indent(body):', 'if heads != len(tables):'),
  ('return all(not w or set(w) == {"\\t"} or (set(w) == {" "} and len(w) % unit == 0) for w in leads)', 'return True'),
+ ('if spaces and any(w and set(w) != {" "} for w in leads):', 'if False:'),   # head recheck: tabs and spaces in one role
 ]
 caught = 0
 for old, new in M:

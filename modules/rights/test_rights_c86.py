@@ -342,7 +342,9 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
                      '    tablePermission Claims = [Region] = "East"\n    tablePermission SecretNotes\n'
                      '      metadataPermission: none\n',
                      # no none line at all: the uneven continuation would be dropped and the filter read as East alone
-                     '    tablePermission Claims = [Region] = "East"\n      && [VIP] <> "yes"\n'):
+                     '    tablePermission Claims = [Region] = "East"\n      && [VIP] <> "yes"\n',
+                     # each line even on its own, but a tab head and a four-space continuation are both depth 1
+                     '\ttablePermission Claims = [Region] = "East"\n    && [VIP] <> "yes"\n'):
             rows, rep = self.imp(body)
             self.assertEqual(rep["translated"], [], body)
             self.assertTrue(rep["held"], body)

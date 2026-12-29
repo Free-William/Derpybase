@@ -802,9 +802,13 @@ def _in_values(body):
 
 
 def _even_indent(body):
-    """Every line indented with tabs only, or with spaces only in whole levels of the role's smallest space indent."""
+    """Every line indented with tabs only, or every line with spaces only in whole levels of the role's smallest space
+    indent. Never both in one role: a tab head and a four-space continuation both read as depth 1, so the filter's
+    second clause was dropped and the first went over as an allow (PR 122 head recheck, claude on derpy 12-29)."""
     leads = [line[:len(line) - len(line.lstrip(" \t"))] for line in body.split("\n") if line.strip()]
     spaces = [len(w) for w in leads if w and set(w) == {" "}]
+    if spaces and any(w and set(w) != {" "} for w in leads):
+        return False
     unit = min(spaces, default=1)
     return all(not w or set(w) == {"\t"} or (set(w) == {" "} and len(w) % unit == 0) for w in leads)
 

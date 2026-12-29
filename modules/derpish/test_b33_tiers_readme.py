@@ -11,7 +11,7 @@ class TierReadme(unittest.TestCase):
     def test_regenerate_only_one_line(self):
         t = d.Language()
         text = Path(d.HERE, "README.md").read_text(encoding="utf-8")
-        old = next(x for x in text.splitlines() if x.startswith("- **Two tiers"))
+        old = next(x for x in text.splitlines() if x.startswith("- **Shortcut words"))
         stale = old.split("** (")[0] + "** stale"
         source = "before\r\n" + stale + "\r\nafter"
         expected = source.replace(stale, old)

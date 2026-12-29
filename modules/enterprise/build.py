@@ -36,7 +36,7 @@ def problems(root=ROOT):
         if c["ruling"] != "stands" and not c["next"]:
             out.append("%s is %s but names no next step" % (c["id"], c["ruling"]))
         ev = c["evidence"]
-        if ev and not ev.startswith(("https://", "job ")) and not os.path.exists(os.path.join(root, ev)):
+        if ev and not ev.startswith(("https://", "job ", "PR ")) and not os.path.exists(os.path.join(root, ev)):
             out.append("%s: evidence path not found: %s" % (c["id"], ev))
     for s in stages:
         for p in s["parts"].split():
@@ -51,8 +51,8 @@ def problems(root=ROOT):
 def _link(ev):
     if ev.startswith("https://github.com/") and "/pull/" in ev:
         return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
-    if ev.startswith("job "):
-        return ev
+    if ev.startswith("job ") or ev.startswith("PR "):
+        return ev  # PR numbers from before the history cleanup are plain text (tools/doc-truth DT14)
     return "[%s](../%s)" % (os.path.basename(ev), ev)
 
 

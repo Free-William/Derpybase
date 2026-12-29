@@ -704,3 +704,4 @@ at,kind,ref,title
 2026-12-27T06:40:51Z,fork,fork:fifo-days,How should inventory waiting accrue across postings?
 2026-12-27T06:52:26Z,fork,fork:b35-desk-entry,How should the desk retain a row without an entry field?
 2026-12-28,rule,process:61 P68,"New rule: DuckDB unless it can't. Database work goes to the host engine (DuckDB by default, Parquet files, other databases through adapters); stop SQLite-only a"
+2026-12-29,rule,process:63 P69,"New rule: claim only what passes, scoped exactly, and keep known gaps in STATUS or tracking rows rather than beside the claim; when a gap's cause is fixed, meas"

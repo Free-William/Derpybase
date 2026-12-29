@@ -1,0 +1,14 @@
+id,truth,rows,where,expect,why
+R01,DT01,modules/derpish/rows/registers.csv,voice=little,layer=derpish,plain Derpish is the little voice
+R02,DT01,modules/derpish/rows/registers.csv,voice=little,words=core,plain Derpish uses core words only
+R03,DT02,modules/derpish/rows/registers.csv,voice=butler,layer=high,High Derpish is the butler voice
+R04,DT02,modules/derpish/rows/registers.csv,voice=butler,words=open,High Derpish may use any English word
+R05,DT02,modules/derpish/rows/layers.csv,layer=high,may add~butler register,the layers row says what High Derpish is now
+R06,DT04,modules/derpish/rows/layers.csv,layer=high,may not add~a home's own words,home words are not High Derpish
+R07,DT04,modules/derpish/rows/layers.csv,layer=home,may add~core,home words live in the home's core
+R08,DT03,modules/derpish/rows/most-defaults.csv,setting=default,skin=most-kid-high-gentle,gentle childlike wording over High Derpish is the default
+R09,DT03,modules/derpish/rows/most-defaults.csv,setting=kid words on,skin=most-kid-high,kid words are a switch
+R10,DT08,modules/handover/rows/playbook.csv,id=U6,rule~never code alone,the playbook carries the full mantra
+R12,DT09,pages/rows/pages.csv,id=brain-carnival,id=brain-carnival,the Brain Carnival is a page of its own
+R13,DT11,modules/derpish/rows/expansions.csv,,expansion~green,the seven homes each have an expansion row
+R14,DT16,pages/rows/pages.csv,id=home,one_line!~letter,the front page's menu line names no letter

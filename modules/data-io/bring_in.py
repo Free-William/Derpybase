@@ -346,7 +346,7 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
 # ------------------------------------------------------------------------------------------------ load
 
 KIND = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
-RESERVED_KINDS = ("term",)     # plus anything starting derpy_ (our own tables)
+RESERVED_KINDS = ("term", "edge")     # plus anything starting derpy_ (our own tables)
 
 
 def kind_problem(kind):
@@ -758,7 +758,8 @@ def view(mapping_path, stream, which="approved"):
 FIELD_ROLES = ("dimension", "attribute", "measure")
 
 
-def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW, field=None, aggregation=None, **changes):
+def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW, field=None, aggregation=None,
+            sensitivity="restricted", grain=None, period_anchor=None, additivity=None, **changes):
     """"I need that": approve one left-out column and admit it from every recorded delivery of its stream, alone (the
     key and valid-time columns come along to place it; nothing already admitted is restated). With field=ROLE, the
     column also gets its field: row, so the semantic layer can answer with it. One call, one person's approval."""
@@ -769,6 +770,11 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
         raise ioc.IORefused("field role %r is not one of %s" % (field, ", ".join(FIELD_ROLES)))
     if field == "measure" and aggregation not in ("sum", "count_distinct"):
         raise ioc.IORefused("a measure needs --aggregation sum or count_distinct")
+    if field and sensitivity not in ("public", "internal", "restricted"):
+        raise ioc.IORefused("unknown field sensitivity")
+    if field == "measure" and (not (grain or "").strip() or not (period_anchor or "").strip()
+                               or additivity not in ("additive", "non_additive")):
+        raise ioc.IORefused("a measure needs --grain, --period-anchor and --additivity")
     ds = [d for d in read_deliveries(mapping_path) if d["stream"] == stream]
     if not ds:
         raise ioc.IORefused("%s: no recorded delivery to promote from; load it once first" % stream)
@@ -802,7 +808,8 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
         out.append(rec)
     if field:
         try:
-            out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by))
+            out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by,
+                                  sensitivity, grain, period_anchor, additivity))
         except (ioc.IORefused, k.Refusal) as exc:
             done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"])
                              for r in out if r.get("batch"))
@@ -843,21 +850,25 @@ def column_levels(mapping_path, store_path=None):
     return out
 
 
-def _field_row(conn, kind, mine, role, aggregation, learned_at, by):
+def _field_row(conn, kind, mine, role, aggregation, learned_at, by,
+               sensitivity, grain, period_anchor, additivity):
     """Give a promoted column its field: row (role, entity_kind, source_attr, label[, aggregation]) through the gate."""
     if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
         return {"field": None, "note": "no semantic layer in this store yet; the column is loaded, its field row waits"}
     name = mine["attr"]
     ent, p = "field:" + name, "local.sem."
     rows = [(p + "role", role), (p + "entity_kind", kind), (p + "source_attr", name), (p + "label", mine["column"])]
+    rows.append((p + "sensitivity", sensitivity))
+    rows = [(ent, at, value) for at, value in rows]
     if role == "measure":
-        rows.append((p + "aggregation", aggregation))
+        rows.extend([(ent, p + "aggregation", aggregation), (ent, p + "additivity", additivity),
+                     ("term:" + name, "grain", grain), ("term:" + name, "period_anchor", period_anchor)])
     batch = "field:%s:%s" % (name, hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:12])
     if not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone():
         conn.execute("BEGIN")
         try:
             k.stage(conn, batch, [{"source_row": "%s-%d" % (batch, i), "entity": ent, "attr": at, "value": v,
-                                   "source": "promote by %s" % by, "origin": "supplied"} for i, (at, v) in enumerate(rows)])
+                                   "source": "promote by %s" % by, "origin": "supplied"} for i, (ent, at, v) in enumerate(rows)])
             conn.execute("COMMIT")
         except Exception:
             conn.execute("ROLLBACK")
@@ -910,6 +921,10 @@ def main(argv=None):
     pr.add_argument("--by", default="a person")
     pr.add_argument("--learned-at", default=ioc.NOW)
     pr.add_argument("--field", choices=FIELD_ROLES)
+    pr.add_argument("--sensitivity", choices=("public", "internal", "restricted"), default="restricted")
+    pr.add_argument("--grain")
+    pr.add_argument("--period-anchor")
+    pr.add_argument("--additivity", choices=("additive", "non_additive"))
     pr.add_argument("--aggregation", choices=("sum", "count_distinct"))
     for opt in ("attr", "meaning", "type", "allowed", "blank-meaning"):
         pr.add_argument("--" + opt)
@@ -952,7 +967,8 @@ def main(argv=None):
             ch = {"attr": args.attr, "meaning": args.meaning, "type": args.type, "allowed": args.allowed,
                   "blank_meaning": args.blank_meaning}
             for r in promote(args.mapping, args.target, args.store, by=args.by, learned_at=args.learned_at,
-                             field=args.field, aggregation=args.aggregation, **ch):
+                             field=args.field, aggregation=args.aggregation, sensitivity=args.sensitivity,
+                             grain=args.grain, period_anchor=args.period_anchor, additivity=args.additivity, **ch):
                 if "stream" in r:
                     print("%-24s %6d admitted  %4d held  from the delivery of %s" % (r["stream"], r["admitted"], r["held"], r["from_delivery"]))
                 else:

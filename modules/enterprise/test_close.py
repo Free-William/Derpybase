@@ -164,6 +164,15 @@ class Close(unittest.TestCase):
         s = close.run(self.root, self.month)
         self.assertEqual([m[0] for m in s["matched"]], ["M1", "M2"])
 
+    def test_late_payment_follows_coverage_month(self):
+        self.cap.append("r8,M1,2025-02,2025-01,A,10.00,")
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["matched"], [("M2", "20.01", "A")])
+        ticket, = [t for t in s["tickets"] if t["member"] == "M1"]
+        self.assertEqual(ticket["held"], ["820:8"])
+        self.assertEqual(ticket["payments"], [2])
+
     def test_empty_and_runout(self):
         self.cap = self.cap[:1]
         self.drop()

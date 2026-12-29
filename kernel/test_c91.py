@@ -27,6 +27,31 @@ def term(attr, field, value, start=None, end=None, origin="supplied"):
 
 
 class KernelCases(unittest.TestCase):
+    def test_r5_observed(self):
+        self.check_approval_order("observed")
+
+    def test_r5_inferred(self):
+        self.check_approval_order("inferred")
+
+    def check_approval_order(self, origin):
+        self.put(2, fact("A", "status", "2026-06-01", "2026-12-31"))
+        self.put(3, fact("B", "status", "2026-03-01", "2026-06-30", origin="inferred"))
+        self.put(4, fact("A", "status", "2026-04-01", "2026-05-31"))
+        self.put(5, fact("C", "status", "2026-06-01", "2026-06-30", origin=origin))
+        self.put(6, term("status", "allowed", "A|B|C"))
+        first, second = self.c.execute("SELECT hold_id FROM holds ORDER BY hold_id")
+        db.decide(self.c, "rel1", "holds:%d" % first, "release", "ok", "owner",
+                  "2026-01-07T00:00Z", effect="release")
+        db.retry_holds(self.c, "retry1", "2026-01-08T00:00Z", "rel1")
+        db.approve(self.c, "cust:1", "owner", "D1", "2026-01-09T00:00Z")
+        db.decide(self.c, "rel2", "holds:%d" % second, "release", "ok", "owner",
+                  "2026-01-10T00:00Z", effect="release")
+        result = db.retry_holds(self.c, "retry2", "2026-01-11T00:00Z", "rel2")
+        self.assertEqual([("B", "D1", "2026-06-30")], self.c.execute(
+            "SELECT value,approved_by,valid_to FROM current WHERE entity='cust:1'"
+            " AND attr='status' AND valid_from='2026-06-01'").fetchall())
+        self.assertEqual(1, result["overtaken"])
+
     def test_r4_second_approval(self):
         self.split_retry()
         db.approve(self.c, "cust:1", "owner", "D", "2026-01-12T00:00Z")

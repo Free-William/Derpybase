@@ -1113,6 +1113,13 @@ def _word_pos(conn, stmt_id, admitted_in):
     held (just after the hold's watermark, then by first hold), so an old word stored late still counts as old. A piece
     a trim wrote again sits where the row it comes from sat (cross-family review of v0.3.9)."""
     src = _piece_of(conn, stmt_id, admitted_in)
+    # A decision keeps the proposal's interval lineage, but starts a new write.
+    # Ordinary trims preserve approval state and still inherit their parent's order.
+    if src is not None and conn.execute(
+            "SELECT 1 FROM store parent JOIN store child ON child.stmt_id=?"
+            " WHERE parent.stmt_id=? AND parent.approval='proposed' AND child.approval='approved'",
+            (stmt_id, src)).fetchone():
+        return (stmt_id, 0)
     if src is not None:
         return _word_pos(conn, src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0])
     o = conn.execute("SELECT source_row FROM outcomes WHERE batch_id=? AND ref=? AND outcome IN ('admitted', 'overtaken')"

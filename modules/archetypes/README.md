@@ -1,5 +1,7 @@
 # Archetypes
 
+**Locked 2026-12-29: six archetypes** — Ember, Skye, Bramble, Wick, Rivet and Patch (`rows/lock.csv`). Chorus folded into Ember plus the no-delete rule; its pool is kept as a saved fork. Major tasks run as a phased chain with no deletions (P72, below).
+
 **What they are.** An archetype is a character any one model can wear, carried by its own self pool. It is not a model and not a team of models. The pool holds a small card, rubrics, relationships, memories, observed voice and a record of what its lens caught. It grows over time and keeps its continuity whichever model loads it. The seven homes (Hearth, Mend, Workshop, Orchard, Kite, Lantern, Green) are recast as seven archetypes: Ember, Patch, Rivet, Bramble, Skye, Wick and Chorus.
 
 **Why they exist.** There are three reasons, and each is an axis in [`rows/axes.csv`](rows/axes.csv) with how it's measured and its bar:
@@ -20,6 +22,9 @@
 | `rows/tiers.csv` | How much of a pool to load: S0 card (4 KB) to S3 whole pool (10 MB) |
 | `rows/uses.csv` | Wear, cast, joker, validator, panel, each tied to an axis |
 | `rows/catches.csv` | Each friction catch with its trial receipt and host |
+| `rows/lock.csv` | The 2026-12-29 lock: six locked, Chorus folded, version 1 |
+| `rows/folds.csv` | Where folded archetypes went and why |
+| `rows/arms.csv`, `rows/similarity.csv`, `rows/sets.csv`, `rows/duo-protocol.csv` | The trial arms (duos, triples, phased), similarity from rows, the sets and the chain protocol |
 | `rows/reset.csv` | What the lock-down (soft reset) keeps, freezes and opens |
 | `rows/idle.csv` | Idle-time task kinds, each with in-field, joker and validator archetypes and how it is scored |
 | `rows/carnival.csv` | BC-A1..A5: the idle rotation designed into the Brain Carnival (for its redesign from about 2027-01-11) |
@@ -33,7 +38,11 @@ The setup was one model, eight fresh agents and one PR with eight planted issues
 
 ## The lock-down
 
-Will (12-29): once the count is settled (`fork:archetype-count`, five or seven), the archetypes' starting attributes, behaviours and focuses are locked. This works as a soft reset so that everyone gets the same benefits on any machine. What carries over is in `rows/reset.csv`. Until then everything here is **proposed**, and exploring continues.
+Will (12-29) locked six as the soft reset: starting attributes, behaviours and focuses are version 1 in `rows/archetypes.csv` and `rows/lock.csv`, the same on any machine. What carries over is in `rows/reset.csv`; folds are in `rows/folds.csv`. Changes after this are new lock versions with a reason.
+
+## The phased flow (P72)
+
+For a major task, one model wears the archetypes in turn: Ember frames, Bramble and Skye widen, Wick, Rivet and Patch narrow, and Bramble returns last. No turn deletes; dropped points become saved options with when they'd win. `python archetypes.py chain --annotate ember bramble skye wick rivet patch bramble TASKFILE` builds the packet. Pilots (`trials/`): this chain kept 8 of 8 planted issues on a PR where the best pairs kept 7, the best single 6 and a plain reviewer 4; without the no-delete rule a middle catch was edited out. One run per arm on one PR, so the box sample on a harder task decides how far it holds.
 
 ## Next forks
 

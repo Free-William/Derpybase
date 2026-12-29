@@ -3090,3 +3090,11 @@ at,by,item,attr,value
 2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,evidence,modules/archetypes/rows/folds.csv
 2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/five,result,"Phased-annotate pilot: five scored 8/8 like seven; Patch folds into Wick (12-03 precedent), Chorus into Ember + annotate rule; pools kept as saved forks"
 2026-12-29T23:12:01Z,claude/archetypes,fork:archetype-count/six,result,Phased-annotate pilot: 8/8; Patch's turn added two meaning catches no other chain raised
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,chose,six
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,why,"Our human picked six (prefer row); five + Patch, Chorus folded into Ember + annotate rule"
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,status,chosen
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count/six,verdict,chosen
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,picked_by,will
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLHApuRmAMXmcPvYa5XAVhWm
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_pick,six
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_why,Will 12-29 23:15Z: I like six. Make it so.

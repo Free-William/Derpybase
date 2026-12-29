@@ -51,10 +51,25 @@ def check():
     budgets = [int(t["budget_kb"]) for t in tiers]
     if budgets != sorted(set(budgets)):
         bad.append("A7 tier budgets must strictly grow")
+    lock = rows("lock.csv")
+    if sorted(r["archetype"] for r in lock) != sorted(a["archetype"] for a in arch):
+        bad.append("A8 lock.csv must cover every archetype exactly once")
+    six = {r["set"]: set(r["members"].split()) for r in rows("sets.csv")}.get("six", set())
+    if {r["archetype"] for r in lock if r["status"] == "locked"} != six:
+        bad.append("A8 locked archetypes must equal the six-set")
+    for r in lock:
+        if r["status"] == "folded" and "into" not in r["note"]:
+            bad.append(f"A8 folded {r['archetype']} must say where it went")
     for b in bad:
         print("FAIL", b)
     print(f"{len(arch)} archetypes, {len(rows('checks.csv'))} checks, {len(bad)} failures")
     return 1 if bad else 0
+
+
+def locked():
+    """Live archetypes after the 2026-12-29 lock, in rows order."""
+    live = {r["archetype"] for r in rows("lock.csv") if r["status"] == "locked"}
+    return [a for a in rows("archetypes.csv") if a["archetype"] in live]
 
 
 def card(name):

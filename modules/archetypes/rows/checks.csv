@@ -6,3 +6,4 @@ A4,"Every off_field_move is a question ending in ? and names no model, vendor or
 A5,"No archetype row names a model, vendor or box anywhere",Hosts are metadata on pool rows only (pool.csv host)
 A6,Every axis in uses.csv exists in axes.csv,Each use must serve a named axis
 A7,Tier budgets strictly grow,Smaller tiers nest inside larger ones
+A8,"lock.csv covers every archetype once; locked ones equal the six-set in sets.csv; a folded one names where it went",The soft reset must say exactly which archetypes are live and where folded pools went

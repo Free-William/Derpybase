@@ -47,6 +47,173 @@ class UnrunTests(unittest.TestCase):
             metal_wf = f.read()
         self.assertTrue(unrun.named_in_workflows("modules/derpish/findings/kernel/test_dkernel.py", metal_wf))
 
+    def test_pytest_subtest_reports_separated_and_fail_closed(self):
+        # PR 82 fold 12 (CI pytest 9.x red on Gearwell unittest.TestCase.subTest files: test_capitation 4 vs 6,
+        # test_clinician_spans 1 vs 21, test_ip_days 1 vs 33): subtest reports (SubtestReport / SubTestReport)
+        # must be tracked separately from top-level collected item counts without crediting finished/passed, while
+        # any failed subtest report still fails closed even if a hook forces session.exitstatus to 0 or 5.
+
+        # 1. Real unittest.TestCase.subTest suite (4 collected tests, 1 with 2 subTests — exact test_capitation shape).
+        ut_pass_src = (
+            "import unittest\n"
+            "class SubPass(unittest.TestCase):\n"
+            "    def test_a(self): self.assertEqual(1, 1)\n"
+            "    def test_b(self): self.assertEqual(2, 2)\n"
+            "    def test_c(self): self.assertEqual(3, 3)\n"
+            "    def test_d(self):\n"
+            "        for v in (10, 20):\n"
+            "            with self.subTest(v=v):\n"
+            "                self.assertGreater(v, 0)\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "test_ut_sub.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(ut_pass_src)
+            res = unrun.attempt("test_ut_sub.py", d, 60, repo=d, script_only=[])
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertEqual(res.receipt["collected"], 4)
+            self.assertEqual(res.receipt["passed"], 4)
+            self.assertEqual(res.receipt["finished"], 4)
+            self.assertEqual(res.receipt["failed"], 0)
+            self.assertEqual(res.receipt["subtests_failed"], 0)
+            try:
+                import _pytest.subtests  # noqa: F401
+                has_native_subtests = True
+            except Exception:
+                has_native_subtests = False
+            if has_native_subtests:
+                self.assertEqual(res.receipt["subtests_passed"], 2)
+
+        # 2. Real unittest.TestCase.subTest failure + rogue exitstatus=0 hook must fail closed on pytest 8 & 9.
+        ut_fail_src = (
+            "import unittest\n"
+            "class SubFail(unittest.TestCase):\n"
+            "    def test_sub_boom(self):\n"
+            "        with self.subTest(case='bad'):\n"
+            "            self.assertEqual(1, 2)\n"
+            "        with self.subTest(case='good'):\n"
+            "            self.assertEqual(2, 2)\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "test_ut_sub_fail.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(ut_fail_src)
+            with open(os.path.join(d, "conftest.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("def pytest_sessionfinish(session):\n    session.exitstatus = 0\n")
+            res = unrun.attempt("test_ut_sub_fail.py", d, 60, repo=d, script_only=[])
+            self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+            self.assertGreater(res.receipt["failed"] + res.receipt["subtests_failed"], 0, res.receipt)
+
+        # 3. Deterministic SubtestReport / SubTestReport hook tests (identical on pytest 8 and pytest 9).
+        def run_subtest_fixture(test_src, conftest_src, script_only=()):
+            with tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "test_sub_hook.py"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(test_src)
+                with open(os.path.join(d, "conftest.py"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(conftest_src)
+                return unrun.attempt("test_sub_hook.py", d, 60, repo=d, script_only=list(script_only))
+
+        # 3a. 4 tests + 2 passing SubtestReports on test_d (reproduces exact 4 vs 6 CI failure before fix).
+        four_tests = (
+            "def test_a(): pass\n"
+            "def test_b(): pass\n"
+            "def test_c(): pass\n"
+            "def test_d(): pass\n"
+        )
+        conftest_pass = (
+            "import pytest\n"
+            "class SubtestReport(pytest.TestReport):\n"
+            "    pass\n"
+            "def pytest_runtest_call(item):\n"
+            "    if item.name == 'test_d':\n"
+            "        for _ in range(2):\n"
+            "            rep = SubtestReport(item.nodeid, item.location, {}, 'passed', None, 'call')\n"
+            "            item.ihook.pytest_runtest_logreport(report=rep)\n"
+        )
+        res_4v6 = run_subtest_fixture(four_tests, conftest_pass)
+        self.assertEqual(res_4v6.returncode, 0, res_4v6.stdout + res_4v6.stderr)
+        self.assertEqual(res_4v6.receipt["collected"], 4)
+        self.assertEqual(res_4v6.receipt["passed"], 4)
+        self.assertEqual(res_4v6.receipt["finished"], 4)
+        self.assertEqual(res_4v6.receipt["subtests_passed"], 2)
+        self.assertEqual(res_4v6.receipt["subtests_failed"], 0)
+        self.assertIn("subtests_passed=2", unrun.format_receipt(res_4v6.receipt))
+
+        # 3b. External pytest-subtests SubTestReport casing + mixed skipped/xfailed/xpassed subtest outcomes.
+        conftest_mixed = (
+            "import pytest\n"
+            "class SubTestReport(pytest.TestReport):\n"
+            "    pass\n"
+            "def pytest_runtest_call(item):\n"
+            "    for outcome, xfail in (('passed', False), ('passed', False), ('skipped', False), ('skipped', True), ('passed', True)):\n"
+            "        rep = SubTestReport(item.nodeid, item.location, {}, outcome, None, 'call')\n"
+            "        if xfail:\n"
+            "            rep.wasxfail = 'expected'\n"
+            "        item.ihook.pytest_runtest_logreport(report=rep)\n"
+        )
+        res_mixed = run_subtest_fixture("def test_one(): pass\n", conftest_mixed)
+        self.assertEqual(res_mixed.returncode, 0, res_mixed.stdout + res_mixed.stderr)
+        self.assertEqual(res_mixed.receipt["collected"], 1)
+        self.assertEqual(res_mixed.receipt["passed"], 1)
+        self.assertEqual(res_mixed.receipt["skipped"], 0)
+        self.assertEqual(res_mixed.receipt["xfailed"], 0)
+        self.assertEqual(res_mixed.receipt["xpassed"], 0)
+        self.assertEqual(res_mixed.receipt["subtests_passed"], 2)
+        self.assertEqual(res_mixed.receipt["subtests_skipped"], 1)
+        self.assertEqual(res_mixed.receipt["subtests_xfailed"], 1)
+        self.assertEqual(res_mixed.receipt["subtests_xpassed"], 1)
+        self.assertEqual(res_mixed.receipt["subtests_failed"], 0)
+
+        # 3c. Adversarial: failing SubtestReport (call, setup, or teardown) + exitstatus=0 override must fail closed.
+        for phase in ("call", "setup", "teardown"):
+            conftest_fail0 = (
+                "import pytest\n"
+                "class SubtestReport(pytest.TestReport):\n"
+                "    pass\n"
+                "def pytest_runtest_call(item):\n"
+                f"    rep = SubtestReport(item.nodeid, item.location, {{}}, 'failed', 'sub boom', {phase!r})\n"
+                "    item.ihook.pytest_runtest_logreport(report=rep)\n"
+                "def pytest_sessionfinish(session):\n"
+                "    session.exitstatus = 0\n"
+            )
+            res_fail0 = run_subtest_fixture("def test_one(): pass\n", conftest_fail0)
+            self.assertEqual(res_fail0.returncode, 1, f"{phase}: {res_fail0.stdout + res_fail0.stderr}")
+            self.assertEqual(res_fail0.receipt["rc"], 0)
+            self.assertEqual(res_fail0.receipt["subtests_failed"], 1)
+            self.assertIn("subtests_failed=1", res_fail0.stderr)
+
+        # 3d. Adversarial: passing SubtestReport before pytest.exit(returncode=0) must NOT credit finished.
+        conftest_trunc = (
+            "import pytest\n"
+            "class SubtestReport(pytest.TestReport):\n"
+            "    pass\n"
+            "@pytest.hookimpl(tryfirst=True)\n"
+            "def pytest_runtest_call(item):\n"
+            "    rep = SubtestReport(item.nodeid, item.location, {}, 'passed', None, 'call')\n"
+            "    item.ihook.pytest_runtest_logreport(report=rep)\n"
+        )
+        res_trunc = run_subtest_fixture("import pytest\ndef test_one(): pytest.exit('stop', returncode=0)\n", conftest_trunc)
+        self.assertEqual(res_trunc.returncode, 1, res_trunc.stdout + res_trunc.stderr)
+        self.assertEqual(res_trunc.receipt["finished"], 0)
+        self.assertEqual(res_trunc.receipt["passed"], 0)
+        self.assertEqual(res_trunc.receipt["subtests_passed"], 1)
+        self.assertTrue(res_trunc.receipt["interrupted"])
+
+        # 3e. Adversarial: failing SubtestReport + exitstatus=5 override on rostered main_only must fail closed.
+        conftest_fail5 = (
+            "import pytest\n"
+            "class SubtestReport(pytest.TestReport):\n"
+            "    pass\n"
+            "def pytest_collection_finish(session):\n"
+            "    rep = SubtestReport('test_sub_hook.py::fake', ('test_sub_hook.py', 1, 'fake'), {}, 'failed', 'sub boom', 'call')\n"
+            "    session.config.hook.pytest_runtest_logreport(report=rep)\n"
+            "def pytest_sessionfinish(session):\n"
+            "    session.exitstatus = 5\n"
+        )
+        mo_row = [{"path": "test_sub_hook.py", "kind": "main_only", "why": "main only", "until": "convert"}]
+        res_fail5 = run_subtest_fixture("if __name__ == '__main__':\n    pass\n", conftest_fail5, script_only=mo_row)
+        self.assertEqual(res_fail5.returncode, 5, res_fail5.stdout + res_fail5.stderr)
+        self.assertEqual(res_fail5.receipt["subtests_failed"], 1)
+        self.assertIn("subtests_failed=1", res_fail5.stderr)
+
     def test_named_by_full_path_or_by_folder_and_file(self):
         text = "- run: python modules/fleet/test_fleet.py\n- run: cd kernel && python ux/test_ux.py\n"
         self.assertTrue(unrun.named_in_workflows("modules/fleet/test_fleet.py", text))
@@ -760,6 +927,7 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["async_test_discovery"]["value"], unrun.PYTEST_ASYNC_WARNING_FILTER)
         self.assertEqual(by_rule["zero_collected_requires_row"]["value"], str(unrun.PYTEST_ZERO_COLLECTED_REQUIRES_ROW))
         self.assertEqual(by_rule["pytest_receipt_integrity"]["value"], str(unrun.PYTEST_RECEIPT_REQUIRED))
+        self.assertEqual(by_rule["pytest_subtests_separated"]["value"], str(unrun.PYTEST_SUBTESTS_SEPARATED))
         self.assertEqual(by_rule["pytest_zero_deselected"]["value"], str(unrun.PYTEST_ZERO_DESELECTED_REQUIRED))
         self.assertEqual(by_rule["pytest_module_skip_fails_closed"]["value"], str(unrun.PYTEST_MODULE_SKIP_FAILS_CLOSED))
         self.assertEqual(by_rule["pytest_addopts_stripped"]["value"], str(unrun.PYTEST_ADDOPTS_STRIPPED))
@@ -774,6 +942,7 @@ class UnrunTests(unittest.TestCase):
             "script_only_kinds",
             "explicit_run_from_folder_rows",
             "ast_lint_advisory",
+            "pytest_subtests_separated",
             "pytest_zero_deselected",
             "pytest_addopts_stripped",
             "workflow_condition_check",

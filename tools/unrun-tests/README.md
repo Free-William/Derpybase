@@ -55,10 +55,14 @@ or mask a first-run failure).
     `deselected == 0`, `collection_skipped == 0`, `failed == 0`, `errors == 0`, and `interrupted == False`. A stale
     `main_only` row (missing `__main__` guard, `import_time_exit`, or pytest tests collected) fails `--lint` and CI.
 - **Receipt integrity:** exit 0 requires a complete, unfiltered, clean receipt where `receipt["rc"] == 0`,
-  `deselected == 0`, `collection_skipped == 0`, `finished >= collected`, `failed == 0`, `errors == 0`,
-  `interrupted == False`, `collected == passed + skipped + xfailed + xpassed`, and `collected > 0` (unless rostered
-  `main_only` after a passing script run). `"collected 0"` (whether pytest exit 5 or a hook-overridden exit 0) fails
-  closed unless a `rows/skip.csv` or `rows/script-only.csv` (`kind=main_only`) row explicitly authorizes it.
+  `deselected == 0`, `collection_skipped == 0`, `finished >= collected`, `failed == 0`, `subtests_failed == 0`,
+  `errors == 0`, `interrupted == False`, `collected == passed + skipped + xfailed + xpassed`, and `collected > 0`
+  (unless rostered `main_only` after a passing script run). Pytest 9+ `SubtestReport` and `pytest-subtests`
+  `SubTestReport` outcomes are tallied separately (`subtests_passed`, `subtests_failed`, `subtests_skipped`,
+  `subtests_xfailed`, `subtests_xpassed`) so subtests never inflate top-level `passed` or `finished` counts, while any
+  failed subtest (`subtests_failed > 0`) still fails closed on both exit 0 and exit 5. `"collected 0"` (whether pytest
+  exit 5 or a hook-overridden exit 0) fails closed unless a `rows/skip.csv` or `rows/script-only.csv` (`kind=main_only`)
+  row explicitly authorizes it.
 
 Every run line and the final summary print per-file and total `collected` / `passed` counts (and any `deselected` /
 `collection_skipped` / `interrupted`) so shrinking suites are visible even when green. An advisory AST lint (`--lint`)

@@ -668,6 +668,7 @@ def working_dir_for(path, repo=REPO, run_from_folder=None):
 PYTEST_ASYNC_WARNING_FILTER = "error:async def functions are not natively supported"
 PYTEST_ZERO_COLLECTED_REQUIRES_ROW = True
 PYTEST_RECEIPT_REQUIRED = True
+PYTEST_SUBTESTS_SEPARATED = True
 PYTEST_ZERO_DESELECTED_REQUIRED = True
 PYTEST_MODULE_SKIP_FAILS_CLOSED = True
 PYTEST_ADDOPTS_STRIPPED = True
@@ -866,6 +867,21 @@ def _unrun_main():
     target = args[-1] if args else ""
     sys.argv = [target] if target else [""]
 
+    _subtest_types = []
+    for _mod_name, _attr in (("_pytest.subtests", "SubtestReport"), ("pytest", "SubtestReport")):
+        try:
+            _cls = getattr(__import__(_mod_name, fromlist=[_attr]), _attr, None)
+            if isinstance(_cls, type) and _cls not in _subtest_types:
+                _subtest_types.append(_cls)
+        except Exception:
+            pass
+    _subtest_types = tuple(_subtest_types)
+
+    def _is_subtest_report(report):
+        if _subtest_types and isinstance(report, _subtest_types):
+            return True
+        return type(report).__name__ in ("SubtestReport", "SubTestReport")
+
     class _ReceiptPlugin:
         def __init__(self):
             self.collected = None
@@ -878,6 +894,11 @@ def _unrun_main():
             self.errors = 0
             self.xfailed = 0
             self.xpassed = 0
+            self.subtests_passed = 0
+            self.subtests_failed = 0
+            self.subtests_skipped = 0
+            self.subtests_xfailed = 0
+            self.subtests_xpassed = 0
             self._finished = set()
 
         def pytest_keyboard_interrupt(self, excinfo):
@@ -896,6 +917,21 @@ def _unrun_main():
             self.collected = len(session.items)
 
         def pytest_runtest_logreport(self, report):
+            if _is_subtest_report(report):
+                wasxfail = hasattr(report, "wasxfail")
+                if report.failed:
+                    self.subtests_failed += 1
+                elif report.skipped:
+                    if wasxfail:
+                        self.subtests_xfailed += 1
+                    else:
+                        self.subtests_skipped += 1
+                elif report.passed:
+                    if wasxfail:
+                        self.subtests_xpassed += 1
+                    else:
+                        self.subtests_passed += 1
+                return
             if report.when == "call":
                 self._finished.add(report.nodeid)
                 wasxfail = hasattr(report, "wasxfail")
@@ -940,6 +976,11 @@ def _unrun_main():
             "errors": plugin.errors,
             "xfailed": plugin.xfailed,
             "xpassed": plugin.xpassed,
+            "subtests_passed": plugin.subtests_passed,
+            "subtests_failed": plugin.subtests_failed,
+            "subtests_skipped": plugin.subtests_skipped,
+            "subtests_xfailed": plugin.subtests_xfailed,
+            "subtests_xpassed": plugin.subtests_xpassed,
         }
         with open(receipt_path, "w", encoding="utf-8") as _f:
             json.dump(payload, _f)
@@ -1000,6 +1041,7 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=False):
     errors_count = receipt.get("errors") if isinstance(receipt, dict) else None
     xfailed_count = receipt.get("xfailed") if isinstance(receipt, dict) else None
     xpassed_count = receipt.get("xpassed") if isinstance(receipt, dict) else None
+    subtests_failed = receipt.get("subtests_failed") if isinstance(receipt, dict) else None
     interrupted = receipt.get("interrupted") if isinstance(receipt, dict) else None
 
     if rc == 5:
@@ -1013,6 +1055,7 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=False):
             and (not PYTEST_ZERO_DESELECTED_REQUIRED or (type(deselected) is int and deselected == 0))
             and (not PYTEST_MODULE_SKIP_FAILS_CLOSED or (type(collection_skipped) is int and collection_skipped == 0))
             and type(failed_count) is int and failed_count == 0
+            and (not PYTEST_SUBTESTS_SEPARATED or (type(subtests_failed) is int and subtests_failed == 0))
             and type(errors_count) is int and errors_count == 0
             and interrupted is False
         ):
@@ -1027,9 +1070,14 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=False):
                 collection_skipped, collected, allow_zero_collected,
             )
             stderr = (stderr + "\n" + note).lstrip("\n")
-        elif interrupted is True or (isinstance(failed_count, int) and failed_count > 0) or (isinstance(errors_count, int) and errors_count > 0):
-            note = "[unrun] pytest exited 5 with failed=%r errors=%r interrupted=%r (collected=%r, allow_zero_collected=%s)" % (
-                failed_count, errors_count, interrupted, collected, allow_zero_collected,
+        elif (
+            interrupted is True
+            or (isinstance(failed_count, int) and failed_count > 0)
+            or (isinstance(subtests_failed, int) and subtests_failed > 0)
+            or (isinstance(errors_count, int) and errors_count > 0)
+        ):
+            note = "[unrun] pytest exited 5 with failed=%r subtests_failed=%r errors=%r interrupted=%r (collected=%r, allow_zero_collected=%s)" % (
+                failed_count, subtests_failed, errors_count, interrupted, collected, allow_zero_collected,
             )
             stderr = (stderr + "\n" + note).lstrip("\n")
         elif type(collected) is int and collected == 0 and not allow_zero_collected:
@@ -1062,6 +1110,7 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=False):
             stderr = (stderr + "\n" + note).lstrip("\n")
         elif (
             type(failed_count) is not int
+            or (PYTEST_SUBTESTS_SEPARATED and (type(subtests_failed) is not int or subtests_failed > 0))
             or type(errors_count) is not int
             or type(interrupted) is not bool
             or failed_count > 0
@@ -1069,8 +1118,8 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, allow_zero_collected=False):
             or interrupted
         ):
             rc = 1
-            note = "[unrun] pytest exited 0 with failed=%r errors=%r interrupted=%r" % (
-                failed_count, errors_count, interrupted,
+            note = "[unrun] pytest exited 0 with failed=%r subtests_failed=%r errors=%r interrupted=%r" % (
+                failed_count, subtests_failed, errors_count, interrupted,
             )
             stderr = (stderr + "\n" + note).lstrip("\n")
         elif PYTEST_ZERO_COLLECTED_REQUIRES_ROW and collected == 0 and not allow_zero_collected:
@@ -1103,7 +1152,10 @@ def format_receipt(receipt):
         return "[script-only]"
     c = receipt.get("collected")
     parts = ["collected=%s" % ("?" if c is None else c), "passed=%d" % receipt.get("passed", 0)]
-    for k in ("failed", "skipped", "errors", "xfailed", "xpassed", "deselected", "collection_skipped"):
+    for k in (
+        "failed", "skipped", "errors", "xfailed", "xpassed", "deselected", "collection_skipped",
+        "subtests_passed", "subtests_failed", "subtests_skipped", "subtests_xfailed", "subtests_xpassed",
+    ):
         v = receipt.get(k, 0)
         if v:
             parts.append("%s=%d" % (k, v))
@@ -1239,7 +1291,7 @@ def main(argv=None):
     failed = []
     totals = {
         "collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0,
-        "deselected": 0, "collection_skipped": 0, "script_only": 0,
+        "deselected": 0, "collection_skipped": 0, "subtests_passed": 0, "subtests_failed": 0, "script_only": 0,
     }
     for p in run:
         t0 = time.time()
@@ -1259,7 +1311,7 @@ def main(argv=None):
                     totals["collected"] += rec["collected"]
                     if so is not None and so.get("kind") == "main_only" and rec["collected"] > 0:
                         print("WARN  stale rows/script-only.csv main_only entry %s (collected=%d; remove row)" % (p, rec["collected"]))
-                for k in ("passed", "failed", "skipped", "errors", "deselected", "collection_skipped"):
+                for k in ("passed", "failed", "skipped", "errors", "deselected", "collection_skipped", "subtests_passed", "subtests_failed"):
                     totals[k] += rec.get(k, 0)
         tail = (res.stdout + res.stderr).strip().splitlines()[-1:] or [""]
         print(
@@ -1275,6 +1327,10 @@ def main(argv=None):
         extra += " deselected=%d" % totals["deselected"]
     if totals["collection_skipped"]:
         extra += " collection_skipped=%d" % totals["collection_skipped"]
+    if totals["subtests_passed"]:
+        extra += " subtests_passed=%d" % totals["subtests_passed"]
+    if totals["subtests_failed"]:
+        extra += " subtests_failed=%d" % totals["subtests_failed"]
     print(
         "\n%d run, %d failed, %d skipped by rows/skip.csv (%d script-only; pytest totals: collected=%d passed=%d skipped=%d failed=%d errors=%d%s)"
         % (

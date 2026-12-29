@@ -257,11 +257,22 @@ def _ident(name):
     return name if plain else sl._qi(name)
 
 
-def _view_columns(attrs, reserved=("entity",)):
+def _view_reserved():
+    import csv
+    with open(os.path.join(HERE, "rows", "view-reserved.csv"), newline="", encoding="utf-8") as fh:
+        return tuple(r["name"] for r in csv.DictReader(fh))
+
+
+VIEW_RESERVED = _view_reserved()   # rows/view-reserved.csv
+
+
+def _view_columns(attrs, reserved=None):
     """One distinct column per attribute of a generated view, compared the way SQL compares names (case-insensitively;
     casefold is the stricter reading): 'paid' and 'PAID', or an attribute named 'entity' beside the view's key, were
-    one column to SQLite, so a measure silently read its neighbour's value or the key (125, Codex). A clash
-    takes the first free '_2', '_3', ... suffix."""
+    one column to SQLite, so a measure silently read its neighbour's value or the key (125, Codex). Names
+    SQLite won't keep as a view column ('true', 'false': PR125-R6-AG-01) are reserved too (rows/view-reserved.csv). A
+    clash takes the first free '_2', '_3', ... suffix."""
+    reserved = VIEW_RESERVED if reserved is None else reserved
     used, out = {r.casefold() for r in reserved}, {}
     for a in attrs:
         name, n = a, 2

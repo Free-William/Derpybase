@@ -402,6 +402,50 @@ class C97Round6(unittest.TestCase):
                 ob.ossie_query(doc, "no_such_metric", dataset="tall")
 
 
+class C97Round10(unittest.TestCase):
+    """PR125-R6-AG-01 (Antigravity, R6-R9 recheck on 4265b929): SQLite drops a subquery alias "true" or "false"
+    (any case) and names the column columnN, so a dimension over attribute 'true' read the string 'true' and a measure
+    over 'false' failed with no such column. Written from the replay before the fix."""
+    t0 = "2026-01-01T00:00:00Z"
+    store = C97Round2.store
+
+    def _tf_store(self, dim_attr, meas_attr):
+        money = {"unit": "USD", "grain": "claim", "period_anchor": "day"}
+        c = self.store([("day", "date", {}), ("amt", "decimal", money), (dim_attr, "text", {}), (meas_attr, "decimal", money),
+                        ("flag_t", "text", {}), ("sum_f", "decimal", money)],
+                       [("day", "dimension", "claim", "day", {}),
+                        ("amt", "measure", "claim", "amt", {"aggregation": "sum", "additivity": "additive"}),
+                        ("flag_t", "dimension", "claim", dim_attr, {}),
+                        ("sum_f", "measure", "claim", meas_attr, {"aggregation": "sum", "additivity": "additive"})])
+        sl.admit_rows(c, "surf-tall", [("surface:tall", a, v) for a, v in (
+            ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"),
+            ("built_at", "live"), ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"),
+            ("audience", "restricted"), ("assumes", ""), ("witness", "passed"))], self.t0, origin="observed",
+            source="surface-generator")
+        sl.admit_rows(c, "d1", [("claim:1", "day", "2026-01-01"), ("claim:1", "amt", "100"),
+                                ("claim:1", dim_attr, "YES_VAL"), ("claim:1", meas_attr, "42")], self.t0)
+        return c
+
+    def test_attributes_named_true_and_false_read_their_values(self):
+        for dim_attr, meas_attr in (("true", "false"), ("TRUE", "FALSE"), ("order", "select")):   # the last is the control
+            c = self._tf_store(dim_attr, meas_attr)
+            doc, _ = ob.export(c, self.t0, audience="public")
+            claim = next(d for d in doc["datasets"] if d["name"] == "claim")
+            self.assertEqual([r[0] for r in c.execute("SELECT * FROM (%s) LIMIT 0" % claim["source"]).description
+                              if r[0].startswith("column")], [], dim_attr)
+            w = ob.witness(c, doc, [{"measures": ["amt"], "dimensions": ["flag_t"], "audience": "public"},
+                                    {"measures": ["sum_f"], "dimensions": ["day"], "audience": "public"}],
+                           audience="public", known_at=self.t0)
+            self.assertEqual([x["result"] for x in w], ["match", "match"], (dim_attr, w))
+            self.assertEqual(c.execute(ob.ossie_query(doc, "amt", ["flag_t"])).fetchall(), [("YES_VAL", 100)], dim_attr)
+            self.assertEqual(c.execute(ob.ossie_query(doc, "sum_f", ["day"])).fetchall(), [("2026-01-01", 42)], dim_attr)
+
+    def test_the_reserved_view_names_are_rows(self):
+        self.assertTrue({"entity", "true", "false"} <= {n.casefold() for n in ob.VIEW_RESERVED})
+        self.assertEqual(ob._view_columns(["True", "x", "FALSE", "Entity"]),
+                         {"True": "True_2", "x": "x", "FALSE": "FALSE_2", "Entity": "Entity_2"})
+
+
 class Export(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

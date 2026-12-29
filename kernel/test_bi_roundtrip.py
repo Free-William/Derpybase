@@ -2106,5 +2106,64 @@ class C97Round9(unittest.TestCase):
         self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
 
 
+class C97Round10(unittest.TestCase):
+    """PR 125 R9: Codex's replay notes (a relation named 'east]].csv' went
+    out as object-id '[east]].csv_X]', read back as 'east].csv_X', missed the graph and became a third table the join
+    moved to, with nothing unresolved) and antigravity's PR125-R9-AG-01 (Tableau twin field names compared by exact
+    case). Written from the replays before the fix."""
+    NAMES = ["plain.csv", "east].csv", "east]].csv", "east]]west.csv", "east&west.csv", "east]]]].csv"]
+
+    def _tds(self, relation):
+        ir = mf.three_state()
+        ir["tables"][0]["source"]["tableau_relation"] = relation
+        return ir, b.to_tds(ir)
+
+    def _check(self, ir, back, relation):
+        counts = {t["name"]: len(t["columns"]) for t in back["tables"]}
+        self.assertEqual(counts, {"Region": 2, "Repair cost": 4}, relation)
+        self.assertEqual(back["relationships"], ir["relationships"], relation)
+        self.assertEqual(back["inventory"]["unresolved"], [], relation)
+
+    @staticmethod
+    def _legacy(tds):
+        """The same file with each object-id written the old way: the raw ID in brackets, ']' left single."""
+        root = ET.fromstring(tds)
+        for el in root.iter("object-id"):
+            el.text = "[%s]" % b._unbr(el.text)
+        return ET.tostring(root, encoding="unicode")
+
+    def test_a_relation_with_brackets_keeps_its_table_and_join(self):
+        for relation in self.NAMES:
+            ir, tds = self._tds(relation)
+            self._check(ir, b.import_tableau(tds), relation)
+
+    def test_a_file_written_before_the_fix_still_reads(self):
+        for relation in self.NAMES:
+            ir, tds = self._tds(relation)
+            self._check(ir, b.import_tableau(self._legacy(tds)), relation)
+
+    def test_an_object_id_two_objects_answer_to_is_held(self):
+        ir, tds = self._tds("east]].csv")
+        root = ET.fromstring(self._legacy(tds))
+        objects = root.find(".//object-graph/objects")
+        real = next(o for o in objects.findall("object") if "]]" in o.get("id"))
+        ghost = ET.fromstring(ET.tostring(real))
+        ghost.set("id", real.get("id").replace("]]", "]"))   # the decoded reading names this one, the literal the real one
+        ghost.set("caption", "Ghost")
+        objects.append(ghost)
+        back = b.import_tableau(ET.tostring(root, encoding="unicode"))
+        held = [u for u in back["inventory"]["unresolved"] if "names two objects" in u["why"]]
+        self.assertEqual(len(held), 2, back["inventory"]["unresolved"])
+        self.assertEqual({t["name"]: len(t["columns"]) for t in back["tables"]}.get("Region"), 0)
+
+    def test_tableau_twin_field_names_compare_without_case(self):
+        tds = b.to_tds(C97Round9()._ir([("odd", "odd", "odd")]))
+        for twin in ("member_id", "MEMBER_ID", "Member_Id"):
+            back = b.import_tableau(tds.replace("<local-name>[odd]</local-name>", "<local-name>[%s]</local-name>" % twin))
+            self.assertEqual(back["relationships"], [], twin)
+            self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), twin)
+        self.assertEqual(len(b.import_tableau(tds)["relationships"]), 1)   # control
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

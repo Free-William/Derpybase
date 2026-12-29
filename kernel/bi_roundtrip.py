@@ -1947,7 +1947,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
                 ET.SubElement(rec, tag).text = val
             if c["datatype"] == "string":
                 ET.SubElement(rec, "collation", {"flag": "0", "name": "LEN_RUS"})
-            ET.SubElement(rec, "object-id").text = "[%s]" % objs[t["name"]]
+            ET.SubElement(rec, "object-id").text = _tab_br(objs[t["name"]])   # C97 (Codex): 'east]].csv'
     ET.SubElement(ds, "aliases", {"enabled": "yes"})
     for t in sorted(order, key=lambda x: _rel_name(x).lower()):
         tc = {"caption": t["name"], "datatype": "table", "name": "[__tableau_internal_object_id__].[%s]" % objs[t["name"]],
@@ -2878,14 +2878,24 @@ def import_tableau(path_or_text, path=None):
              "source": _tab_source(r)}
         tables[oid] = t
         ir["tables"].append(t)
-    names, twin_locals = {}, set()   # PR125-R7: a field name two metadata records carry is never a relationship's end
+    names, twin_locals, seen_locals = {}, set(), set()   # PR125-R7: a field name two records carry is never a join's end
     local_types = {}
     mr = conn.findall("metadata-records/metadata-record") if conn is not None else []
     for rec in mr:
         if rec.get("class") != "column":
             continue
         g = lambda tag: (rec.find(tag).text if rec.find(tag) is not None else None)
-        oid = _unbr(g("object-id") or "")
+        # C97 (Codex): an object named 'east]].csv' went out as '[east]].csv_X]', decoded to 'east].csv_X',
+        # missed the graph and became a third table. Read the decoded ID, and the literal interior (files written
+        # before ']' was doubled); when both name different objects, the record is held, not guessed.
+        raw_oid = g("object-id") or ""
+        cands = {x for x in (_unbr(raw_oid), raw_oid[1:-1] if raw_oid.startswith("[") and raw_oid.endswith("]") else None)
+                 if x is not None and x in objects}
+        if len(cands) > 1:
+            ir["inventory"]["unresolved"].append({"item": "column %s" % (g("local-name") or g("remote-name")),
+                                                  "why": "its object-id names two objects; the column is not guessed"})
+            continue
+        oid = cands.pop() if cands else _unbr(raw_oid)
         parent = g("parent-name")
         t = tables.get(oid)
         if t is None:
@@ -2900,8 +2910,9 @@ def import_tableau(path_or_text, path=None):
         c = {"name": g("remote-name") or local, "source_column": g("remote-name"),
              "datatype": _FROM_TAB.get(local_types[local], "string")}
         t["columns"].append(c)
-        if local in names:
-            twin_locals.add(local)
+        if local.casefold() in seen_locals:   # PR125-R9-AG-01 (antigravity): casefold, as the export and BIM import do
+            twin_locals.add(local.casefold())
+        seen_locals.add(local.casefold())
         names[local] = (t["name"], c["name"])
         ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
     if not ir["tables"]:
@@ -3017,7 +3028,7 @@ def import_tableau(path_or_text, path=None):
             if ex is None or ex.get("op") != "=" or len(ends) != 2:
                 ir["inventory"]["opaque"].append({"item": "relationship", "why": "not a single equality; kept out"})
                 continue
-            if twin_locals & {_unbr(e) for e in ends}:
+            if twin_locals & {_unbr(e).casefold() for e in ends}:
                 ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends),
                                                       "why": "more than one field has that name; the relationship is not guessed"})
                 continue

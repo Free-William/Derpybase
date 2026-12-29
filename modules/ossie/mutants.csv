@@ -37,7 +37,8 @@ ossie_bridge.py,"            fcol, tcol, how = ""dim_sk"", ""dim_sk"",","       
 ossie_bridge.py,    return name if plain else sl._qi(name),    return name,C97R2-07: write a name that needs quotes bare
 ossie_bridge.py,"and name.upper() not in SQL_KEYWORDS",,125-02: write a reserved word bare
 ossie_bridge.py,        while name.casefold() in used:,        while name in used:,PR125 (Codex): paid and PAID share one column
-ossie_bridge.py,"def _view_columns(attrs, reserved=(""entity"",)):","def _view_columns(attrs, reserved=()):",PR125 (Codex): an attribute named entity reads the key
+ossie_bridge.py,    reserved = VIEW_RESERVED if reserved is None else reserved,    reserved = (),PR125 (Codex): an attribute named entity reads the key
+ossie_bridge.py,"        return tuple(r[""name""] for r in csv.DictReader(fh))","        return (""entity"",)",PR125-R6-AG-01: a view column named true or false is dropped by SQLite
 ossie_bridge.py,"            attrs = sorted({a for kd, a in readable if kd == kind})","            attrs = [a for a in _kind_attrs(conn, kind, known_at) if (kind, a) in readable]",125-01: a field not yet populated has no column
 ossie_bridge.py,"        elif not _dated(conn, kind, known_at) and _one_value_each(conn, kind, known_at) and","        elif not _dated(conn, kind) and","C97R2-07: read the dating as of now, not the cutoff"
 ossie_bridge.py,"        for h in sl._gated(conn, ""hold_counts"", audience, known_at=known_at, kinds=[kd]):","        for h in sl._gated(conn, ""hold_counts"", audience, known_at=known_at):",C97R2-08: count another kind's holds on this field

@@ -14,6 +14,7 @@ def copy_root():
     d, stages, kinds, parts, targets = build.load()
     names = {t['file'] for t in targets} | {p['where'] for p in parts} | {c for p in parts for c in p['check'].split('|') if c}
     names |= {build.HERE + '/rows/' + n for n in os.listdir(os.path.join(build.ROOT, build.HERE, 'rows'))}
+    names |= {r['evidence'] for r in d['_hosts'] + d['_own'] + d['_security'] if r['evidence']}
     for n in names:
         os.makedirs(os.path.join(tmp, os.path.dirname(n)), exist_ok=True)
         shutil.copy(os.path.join(build.ROOT, n), os.path.join(tmp, n))
@@ -107,7 +108,7 @@ class Footprint(unittest.TestCase):
 
     def test_ground_names_real_parts_sides_and_tries(self):
         root = copy_root()
-        edit(root, 'ground.csv', 'foundation,deliveries|dashboards', 'bedrock,deliveries|dashboardz')
+        edit(root, 'ground.csv', 'host,deliveries|dashboards', 'bedrock,deliveries|dashboardz')
         bad = build.render(root)[1]
         self.assertTrue(any('unknown side bedrock' in b for b in bad), bad)
         self.assertTrue(any('unknown part dashboardz' in b for b in bad), bad)
@@ -125,6 +126,47 @@ class Footprint(unittest.TestCase):
         open(p, 'w', encoding='utf-8').write(t.replace('What a DERPYBase holds', 'What a DERPYBase is, roughly', 1))
         files, _ = build.render(root)
         self.assertNotEqual(open(p, encoding='utf-8').read(), files['llms.txt'])
+
+    def test_duckdb_is_the_one_default_host(self):
+        d, *_ = build.load()
+        self.assertEqual([h['id'] for h in d['_hosts'] if h['role'] == 'default'], ['duckdb'])
+        self.assertIn('DuckDB by default', d['host'])
+        root = copy_root()
+        edit(root, 'hosts.csv', 'duckdb,DuckDB,default', 'duckdb,DuckDB,option')
+        edit(root, 'hosts.csv', 'sqlite,SQLite,reference', 'sqlite,SQLite,default')
+        bad = build.render(root)[1]
+        self.assertTrue(any('exactly one default host, and it is DuckDB' in b for b in bad), bad)
+
+    def test_own_engines_say_their_gap_and_verdict(self):
+        root = copy_root()
+        edit(root, 'own-engines.csv', 'gap-filler,"Dashboard moves at a billion rows"', 'gap-filler,""')
+        edit(root, 'own-engines.csv', 'engine,built,gap-filler,"Arrow', 'engine,built,replace-duckdb,"Arrow')
+        edit(root, 'own-engines.csv', 'warm-answers,Answers kept warm through an append,engine,proposed,research,""', 'warm-answers,Answers kept warm through an append,engine,proposed,gap-filler,"appends"')
+        bad = build.render(root)[1]
+        self.assertTrue(any('rollups: a gap-filler names the gap' in b for b in bad), bad)
+        self.assertTrue(any('bitflag-planes: unknown verdict replace-duckdb' in b for b in bad), bad)
+        self.assertTrue(any('warm-answers: a proposed engine is research' in b for b in bad), bad)
+        d, *_ = build.load()
+        v = {o['id']: o['verdict'] for o in d['_own']}
+        self.assertEqual((v['holds'], v['two-clocks'], v['receipts']), ('guarantee',) * 3)
+
+    def test_host_evidence_must_exist(self):
+        root = copy_root()
+        edit(root, 'hosts.csv', 'docs/20-data-in-and-out.md', 'docs/nope.md')
+        bad = build.render(root)[1]
+        self.assertTrue(any('host parquet: evidence docs/nope.md does not exist' in b for b in bad), bad)
+
+    def test_security_goes_to_the_host_and_the_provider(self):
+        d, *_ = build.load()
+        v = {s['id']: s['verdict'] for s in d['_security']}
+        self.assertEqual((v['row-rules'], v['column-rules'], v['read-log'], v['sign-in'], v['evaluator']), ('host', 'host', 'host', 'standard', 'reference'))
+        self.assertEqual((v['column-masks'], v['governance-receipts']), ('gap-filler', 'gap-filler'))
+        root = copy_root()
+        edit(root, 'security.csv', 'row-rules,Row-level security,host', 'row-rules,Row-level security,ours')
+        edit(root, 'security.csv', 'column-rules,Column security: show or hide,host', 'column-rules,Column security: show or hide,gap-filler')
+        bad = build.render(root)[1]
+        self.assertTrue(any('row-rules: unknown verdict ours' in b for b in bad), bad)
+        self.assertTrue(any('go to the host, the way everyone does it' in b for b in bad), bad)
 
 
 if __name__ == '__main__':

@@ -28,6 +28,17 @@ lower,population health pack
 separate,population health pack
 split,population health pack
 unclassified,population health pack
+facility,population health facility counts (B35)
+roster,population health facility counts (B35)
+blank,population health facility counts (B35)
+null,population health facility counts (B35)
+present,population health facility counts (B35)
+absent,population health facility counts (B35)
+flag,population health facility counts (B35)
+flagged,population health facility counts (B35)
+unflagged,population health facility counts (B35)
+known,population health facility counts (B35)
+reason,population health facility counts (B35)
 pharmacy,population health pharmacy scope
 prescription,population health pharmacy scope
 medication,population health pharmacy scope

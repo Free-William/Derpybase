@@ -20,6 +20,76 @@ checked high risk members,healthcare/population health,1,split,set aside,years|i
 checked high risk members,healthcare/population health,2,unclassified,field,"split|""set aside"""
 checked high risk members,healthcare/population health,3,classified,field,"split|""rest"""
 checked high risk members,healthcare/population health,4,high risk,high risk members,classified
+has kind field,healthcare/population health,1,fields,keys of,row
+has kind field,healthcare/population health,2,answer,is one of,@kind field|fields
+is roster row,healthcare/population health,1,kind,field,row|@kind field
+is roster row,healthcare/population health,2,answer,is,kind|@roster kind
+is stay row,healthcare/population health,1,kind,field,row|@kind field
+is stay row,healthcare/population health,2,answer,is,kind|@stay kind
+has prevention field,healthcare/population health,1,fields,keys of,stay
+has prevention field,healthcare/population health,2,answer,is one of,@prevention field|fields
+is blank prevention,healthcare/population health,1,value,field,stay|@prevention field
+is blank prevention,healthcare/population health,2,answer,is empty,value
+missing prevention note,healthcare/population health,1,first,new row,"""stay""|stay"
+missing prevention note,healthcare/population health,2,answer,with,"first|""reason""|""missing pqi"""
+odd prevention note,healthcare/population health,1,first,new row,"""stay""|stay"
+odd prevention note,healthcare/population health,2,answer,with,"first|""reason""|""pqi is not text"""
+facility counts,healthcare/population health,1,kinded,keep,rows|has kind field
+facility counts,healthcare/population health,2,roster rows,keep,kinded|is roster row
+facility counts,healthcare/population health,3,stays,keep,kinded|is stay row
+facility counts,healthcare/population health,4,present split,set aside,stays|has prevention field
+facility counts,healthcare/population health,5,ready,field,"present split|""set aside"""
+facility counts,healthcare/population health,6,absent,field,"present split|""rest"""
+facility counts,healthcare/population health,7,flag split,set aside,ready|could have been prevented
+facility counts,healthcare/population health,8,flagged rows,field,"flag split|""set aside"""
+facility counts,healthcare/population health,9,unflagged,field,"flag split|""rest"""
+facility counts,healthcare/population health,10,blank split,set aside,unflagged|is blank prevention
+facility counts,healthcare/population health,11,blank rows,field,"blank split|""set aside"""
+facility counts,healthcare/population health,12,odd rows,field,"blank split|""rest"""
+facility counts,healthcare/population health,13,missing notes,each,absent|missing prevention note
+facility counts,healthcare/population health,14,odd notes,each,odd rows|odd prevention note
+facility counts,healthcare/population health,15,total,count,stays
+facility counts,healthcare/population health,16,flagged,count,flagged rows
+facility counts,healthcare/population health,17,blank,count,blank rows
+facility counts,healthcare/population health,18,missing count,count,absent
+facility counts,healthcare/population health,19,odd count,count,odd rows
+facility counts,healthcare/population health,20,held,plus,missing count|odd count
+facility counts,healthcare/population health,21,roster,count,roster rows
+facility counts,healthcare/population health,22,size,count,rows
+facility counts,healthcare/population health,23,known,plus,roster|total
+facility counts,healthcare/population health,24,unknown,minus,size|known
+facility counts,healthcare/population health,25,with stays,new row,"""stays""|total"
+facility counts,healthcare/population health,26,with flagged,with,"with stays|""flagged""|flagged"
+facility counts,healthcare/population health,27,with blank,with,"with flagged|""blank""|blank"
+facility counts,healthcare/population health,28,with held,with,"with blank|""held""|held"
+facility counts,healthcare/population health,29,with roster,with,"with held|""roster""|roster"
+facility counts,healthcare/population health,30,with unknown,with,"with roster|""unknown""|unknown"
+facility counts,healthcare/population health,31,with missing,with,"with unknown|""missing""|missing notes"
+facility counts,healthcare/population health,32,answer,with,"with missing|""invalid""|odd notes"
+facility of,healthcare/population health,1,answer,field,row|@facility field
+facility report,healthcare/population health,1,piles,group,rows|facility of
+facility report,healthcare/population health,2,answer,each pile,piles|facility counts
+has facility field,healthcare/population health,1,fields,keys of,row
+has facility field,healthcare/population health,2,answer,is one of,@facility field|fields
+has named facility,healthcare/population health,1,value,field,row|@facility field
+has named facility,healthcare/population health,2,empty,is empty,value
+has named facility,healthcare/population health,3,answer,not,empty
+is blank facility,healthcare/population health,1,value,field,row|@facility field
+is blank facility,healthcare/population health,2,answer,is empty,value
+checked facility report,healthcare/population health,1,present split,set aside,rows|has facility field
+checked facility report,healthcare/population health,2,present rows,field,"present split|""set aside"""
+checked facility report,healthcare/population health,3,absent rows,field,"present split|""rest"""
+checked facility report,healthcare/population health,4,named split,set aside,present rows|has named facility
+checked facility report,healthcare/population health,5,named rows,field,"named split|""set aside"""
+checked facility report,healthcare/population health,6,others,field,"named split|""rest"""
+checked facility report,healthcare/population health,7,blank split,set aside,others|is blank facility
+checked facility report,healthcare/population health,8,blank rows,field,"blank split|""set aside"""
+checked facility report,healthcare/population health,9,odd rows,field,"blank split|""rest"""
+checked facility report,healthcare/population health,10,counts,facility report,named rows
+checked facility report,healthcare/population health,11,with counts,new row,"""counts""|counts"
+checked facility report,healthcare/population health,12,with blank,with,"with counts|""blank""|blank rows"
+checked facility report,healthcare/population health,13,with odd,with,"with blank|""invalid""|odd rows"
+checked facility report,healthcare/population health,14,answer,with,"with odd|""missing""|absent rows"
 fill supply,healthcare/population health/pharmacy,1,supply,whole number field,"fill|""days_supply"""
 fill supply,healthcare/population health/pharmacy,2,too small,less than,supply|1
 fill supply,healthcare/population health/pharmacy,3,checked,held when,"too small|supply|""days supply must be positive"""

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-30T03:25Z from commit `cd7eab40` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-30T03:47Z from commit `d239a727` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,12 +26,12 @@
 ## Sources (path and SHA-256)
 
 ```
-80b270a859afb26358f24d271fe65dd2bb386a523b46bfa2b9a7698556c372a1  AGENTS.md
-49cc6e88f85b5b2cea258e552020c080941031af7dd8ff05f9445f371a163ad5  README.md
-da5472fde9109fc7d52d58d403adecb7f13190cd6acb0cc7b5c22ae4b959c7b6  EVIDENCE.md
+bf1daa5e581b69da9f1c537f05ccea16cade8bb3d42a84de2827073421f3d453  AGENTS.md
+abe243e4cf8449b7001a56033779c76ae079dfd768a61e600d366e6d7715a763  README.md
+3ae32ad1c866c2fb6574ab3b2e4c5dedef94267e1b223665e5f104b91a89c8d3  EVIDENCE.md
 f82e5cb3edec2024d97551f464198bdf52eca2679aa7ac505d136a8735cb797c  docs/24-studio-in-depth.md
 39c6c87c500e575434fb381f20182531aad122c907379b24646d53706ba6e5ef  DERPYBASE-IN-BRIEF.md
-2dd31544751bd3f379ae259e17374424d449cd52e5e7f10c2dc08e247ca3e5de  STATUS.md
+a3bed59cde48ace890be4da762bbffcbaae4c4a83967430e85bec016034cc658  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
@@ -44,7 +44,7 @@ e8fedb1364d027b5578d63229d99e62456e2790c33a8329682102f91e66f1c06  docs/08-who-is
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
-a1e34234c5c171be899288e9c84664204ca3afde1b28d758db937dae5bb8c5cc  kernel/README.md
+3035021c6ae32e45d25d038d280c3e0ddbea99a678d7a6d1439c392300f77ef5  kernel/README.md
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 aaff0a18056b9eac79c7fa9aa053a930d40d0e93adda309b9194fe4708f10752  starters/two-meanings.md
@@ -142,7 +142,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). Its answer key is hash-committed and sealed. The planned three-way comparison of builds against it was retired on 2026-12-18; how a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,500 lines of Python and SQLite (v0.3.9), with its own rules kept as rows in `kernel/rows/`, 88 tests, 402 witness checks and 171 deliberate breaks (162 in the code, 9 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (72 tests, 335 checks, 137 mutations, all caught), approved by Codex (both boxes) and Antigravity; v0.3.9 answers four items from Antigravity's blind read: C8 binds unit, grain and the other settings marked in `rows/term-attrs.csv`, a source's later period trims its own overlapping one, an opt-in store where a person approves every row, and receipts that say when a past-time question reads today's definitions (80 tests, 381 checks, 160 mutations, all caught; its first cross-family review found seven more edges, fixed with failing tests first). It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,500 lines of Python and SQLite (v0.3.9), with its own rules kept as rows in `kernel/rows/`, 88 tests, 404 witness checks and 171 deliberate breaks (162 in the code, 9 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (72 tests, 335 checks, 137 mutations, all caught), approved by Codex (both boxes) and Antigravity; v0.3.9 answers four items from Antigravity's blind read: C8 binds unit, grain and the other settings marked in `rows/term-attrs.csv`, a source's later period trims its own overlapping one, an opt-in store where a person approves every row, and receipts that say when a past-time question reads today's definitions (80 tests, 381 checks, 160 mutations, all caught; its first cross-family review found seven more edges, fixed with failing tests first). It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -226,7 +226,7 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 88 tests, 402 checks, a few seconds
+python3 test_derpybase_mini.py   # 88 tests, 404 checks, a few seconds
 python3 mutations.py             # breaks the kernel 160 ways on purpose (151 in code, 9 in rows) and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
@@ -320,7 +320,7 @@ Counts in the tables are as of master `ad6b9482` (24 December 2026). Records add
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
 | "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 368 programs in the shipped packs, the compiler takes 95 and refuses the other 273 rather than guess; all 95 give the interpreter's answer on every sampled row, in their lowered form and as C (measured 29 December). | [Any language, one answer](#any-language-one-answer), [the regression checks](modules/derpish/findings/metal/test_c53_fixes.py) |
 | "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
-| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.9: about 1,500 lines plus its rule files in `kernel/rows/`, 88 tests and 402 checks, 171 of 171 deliberate breaks caught. The semantic layer suite has 210 tests and 1,895 checks. Both sets of numbers are rows ([`modules/determinism/rows/counts.csv`](modules/determinism/rows/counts.csv)) that the kernel workflow refreshes and checks on every run. Copies that still disagree are corrected as they are found. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
+| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.9: about 1,500 lines plus its rule files in `kernel/rows/`, 88 tests and 404 checks, 171 of 171 deliberate breaks caught. The semantic layer suite has 210 tests and 1,895 checks. Both sets of numbers are rows ([`modules/determinism/rows/counts.csv`](modules/determinism/rows/counts.csv)) that the kernel workflow refreshes and checks on every run. Copies that still disagree are corrected as they are found. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
 | "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
 
 ## Any language, one answer
@@ -841,7 +841,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 # Status, honestly (first written 2026-12-03, last updated 2026-12-24, UTC)
 
-**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.9: 88 tests, 402 checks, 171 of 171 deliberate breaks caught, 9 of them in the rules it keeps as rows (2026-12-25).
+**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.9: 88 tests, 404 checks, 171 of 171 deliberate breaks caught, 9 of them in the rules it keeps as rows (2026-12-25).
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with PR 4 (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
 
@@ -1802,7 +1802,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 88 tests, 402 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 88 tests, 404 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -1840,7 +1840,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 88 tests, 402 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 88 tests, 404 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 171 deliberate breaks (162 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)

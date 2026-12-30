@@ -3098,3 +3098,22 @@ at,by,item,attr,value
 2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLHApuRmAMXmcPvYa5XAVhWm
 2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_pick,six
 2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_why,Will 12-29 23:15Z: I like six. Make it so.
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,ask,Which days can a retried hold keep after a newer approval?
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,where,kernel/test_c91.py
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,area,kernel
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,stakes,reversible
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,origin,live
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,status,open
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,label,Match the stated start alone
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,depth,tried
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,evidence,commit:228d5b7731
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,result,Both fully covered retries survived when the later approval began earlier.
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,verdict,data
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,label,Subtract newer approved spans across sources after checking same-start supersession
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,depth,built
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,evidence,kernel/test_c91.py
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,result,Both fully covered retries became history. The partial case kept March and June with the original approval.
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,chose,subtract
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,why,Preserve uncovered days while protecting newer approvals and keeping inferred pieces proposed.
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,status,chosen
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,verdict,chosen

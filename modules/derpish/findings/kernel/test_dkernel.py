@@ -145,6 +145,33 @@ def test_chain_is_the_table():
     check(all(g["when"] in names or g["when"] == "always" for g in gate), "every gate row's condition is a step")
 
 
+def test_dictionary_coverage():
+    start, end, past = "2026-01-01", "2026-06-30", "2025-12-31"
+
+    def trial(rung):
+        with contextlib.closing(K.connect(real_clock=False)) as c:
+            if terms:
+                K.stage(c, "dict", [dict(r, valid_from=lo, valid_to=hi) for r in dictionary()[:2]])
+                K.admit(c, "dict", "2026-01-01T00:00Z")
+            K.stage(c, "b", [dict(source_row="1", entity="cust:y", attr="name", value="abc",
+                                  source="crm", origin="observed", valid_from=vf, valid_to=vt)])
+            try:
+                args = c, "b", "2026-01-02T00:00Z"
+                result = D.admit(*args, rung=rung) if rung else K.admit(*args)
+                result = result["admitted"], result["held"]
+            except K.Refusal as exc:
+                result = exc.reasons
+            return result, snapshot(c)
+
+    for terms, lo, hi, vf, vt in [
+            (False, None, None, None, None), (True, None, past, None, past),
+            (True, start, None, None, None), (True, None, end, start, None),
+            (True, None, end, start, end), (True, start, None, start, None)]:
+        expected = trial(None)
+        for rung in ("interpret", "c"):
+            check(trial(rung) == expected, f"{rung} dictionary {terms} {lo}..{hi}, fact {vf}..{vt}")
+
+
 def test_same_as_kernel(n):
     for rung, seed in (("interpret", 3), ("c", 4)):
         t = run_pair(n, seed, rung)
@@ -364,7 +391,7 @@ def test_fact_guarantees():
 
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
-    for t in (test_chain_is_the_table, test_fact_guarantees, lambda: test_same_as_kernel(n), test_rungs_agree,
+    for t in (test_chain_is_the_table, test_fact_guarantees, test_dictionary_coverage, lambda: test_same_as_kernel(n), test_rungs_agree,
               test_a_changed_row_changes_every_rung, test_k2_cases, test_subname_after_prefix, test_person_approved_store,
               test_c91_fresh_overlapping_and_origin, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))

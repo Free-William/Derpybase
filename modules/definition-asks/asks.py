@@ -32,7 +32,7 @@ import math
 import os
 import sqlite3
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -140,7 +140,7 @@ def load_store(rows_dir=None):
 
 def validate_rule(rule):
     rid = rule.get("rule_id", "")
-    if not rid:
+    if not rid.strip():
         raise HoldError("bad_rule", "rule_id is required")
     if rule.get("grain") not in VALID_GRAINS:
         raise HoldError("bad_rule", f"{rid}: grain {rule.get('grain')!r} must be in {VALID_GRAINS}")
@@ -177,7 +177,7 @@ def validate_store(store):
     asks = {}
     for a in store["asks"]:
         aid = a.get("ask_id", "")
-        if not aid or aid in asks:
+        if not aid.strip() or aid in asks:
             raise HoldError("bad_ask", f"missing or duplicate ask_id {aid!r}")
         start = parse_iso_date(a.get("window_start", ""), f"{aid}.window_start")
         stop = parse_iso_date(a.get("window_stop_exclusive", ""), f"{aid}.window_stop_exclusive")
@@ -192,7 +192,7 @@ def validate_store(store):
         aid, eid = e.get("ask_id", ""), e.get("entity_id", "")
         if aid not in asks:
             raise HoldError("unknown_ask", f"entity {eid!r} references unknown ask {aid!r}")
-        if not eid or eid in entities_by_ask[aid]:
+        if not eid.strip() or eid in entities_by_ask[aid]:
             raise HoldError("bad_entity", f"{aid}: missing or duplicate entity_id {eid!r}")
         entities_by_ask[aid].add(eid)
 
@@ -203,7 +203,7 @@ def validate_store(store):
             raise HoldError("unknown_ask", f"event {vid!r} references unknown ask {aid!r}")
         if eid not in entities_by_ask[aid]:
             raise HoldError("unknown_entity", f"{aid}: event {vid!r} references unlisted entity {eid!r}")
-        if not vid:
+        if not vid.strip():
             raise HoldError("bad_event_key", f"{aid}/{eid}: empty event_id")
         key = (aid, eid, vid)
         if key in seen_events:
@@ -224,8 +224,10 @@ def validate_store(store):
     seen_decs = set()
     for d in store["decisions"]:
         did = d.get("decision_id", "")
-        if not did or did in seen_decs:
+        if not did.strip() or did in seen_decs:
             raise HoldError("bad_decision", f"missing or duplicate decision_id {did!r}")
+        if d.get("supersedes") and d["supersedes"] not in seen_decs:
+            raise HoldError("bad_decision", f"{did}: missing predecessor")
         seen_decs.add(did)
         if d.get("ask_id") not in asks:
             raise HoldError("unknown_ask", f"decision {did} references unknown ask {d.get('ask_id')!r}")
@@ -242,7 +244,21 @@ def validate_store(store):
             ans = json.loads(d.get("answers_json") or "{}")
         except json.JSONDecodeError as exc:
             raise HoldError("bad_decision", f"decision {did} has invalid answers_json") from exc
+        if not isinstance(ans, dict) or not str(d.get("revision", "")).isdigit():
+            raise HoldError("bad_decision", f"{did}: invalid answers or revision")
+        analysis = analyze_revision(store, d["ask_id"], d["revision"])
+        if d.get("spec_sha256") != analysis["spec_sha256"]:
+            raise HoldError("bad_decision", f"{did}: specification changed")
+        if d["status"] == "settled":
+            contacts = analysis["members"].get(chosen)
+            if (contacts is None or d["contact_list"] != "|".join(sorted(contacts))
+                    or str(len(contacts)) != d["contact_count"] or d.get("holdout_ok", "").startswith("mismatch")):
+                raise HoldError("bad_decision", f"{did}: inconsistent settled decision")
         for k, v in ans.items():
+            if k not in {e["entity_id"] for e in analysis["entities"]}:
+                raise HoldError("bad_decision", f"{did}: unlisted entity")
+            if d["status"] == "settled" and v != "unsure" and (k in contacts) != (v == "include"):
+                raise HoldError("bad_decision", f"{did}: answer conflicts with contacts")
             if v not in VALID_ANSWERS:
                 raise HoldError("bad_decision", f"decision {did}: invalid answer {v!r} for {k!r}")
 
@@ -475,7 +491,11 @@ def find_equal_total_swaps(rule_members):
 
 def distinguish_pair(rule_a, rule_b, ask, dates=None):
     """Construct the smallest synthetic single-entity history distinguishing two interpretations."""
-    dates = dates or ["2026-04-30", "2026-05-01", "2026-05-02", "2026-05-03", "2026-05-31", "2026-06-01"]
+    if dates is None:
+        start = date.fromisoformat(ask["window_start"])
+        stop = date.fromisoformat(ask["window_stop_exclusive"])
+        dates = sorted({(start + timedelta(days=i)).isoformat() for i in range(-1, min(7, (stop - start).days))}
+                       | {(stop - timedelta(days=1)).isoformat(), stop.isoformat()})
     entities = [{"entity_id": "witness"}]
     layers = sorted({x for x in (rule_a["layer_filter"], rule_b["layer_filter"]) if x} or {"register"})
     for k in range(1, 5):
@@ -550,7 +570,12 @@ def resolve_answers(analysis, answers, none_fit=False, rejected_rules=None,
                     require_review=False, accept_rule="", legacy_review=False,
                     prior_rule_ids=None):
     """Filter candidate rules by reviewer answers; preserve explicit rejection and adaptive pivots."""
-    answers = dict(answers or {})
+    if not isinstance(answers, dict):
+        raise HoldError("bad_answer", "expected answers by entity")
+    unknown = set(answers) - {e["entity_id"] for e in analysis["entities"]}
+    if unknown:
+        raise HoldError("bad_answer", f"unknown entities: {sorted(unknown)}")
+    answers = dict(answers)
     for k, v in answers.items():
         if v not in VALID_ANSWERS:
             raise HoldError("bad_answer", f"invalid answer {v!r} for {k!r}")
@@ -769,6 +794,8 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     """Replay a saved decision row when a new interpretation arrives; preserve explicit rejections."""
     ask_id = prior_decision["ask_id"]
     prior_rev = int(prior_decision["revision"])
+    if int(target_rev) < prior_rev:
+        raise HoldError("bad_revision", "cannot replay backwards")
     prior_status = prior_decision.get("status", "")
     prior_none_fit_reason = (prior_decision.get("none_fit_reason") or "").strip()
     prior_rejected = parse_rule_list(prior_decision.get("rejected_rules") or "", "prior.rejected_rules")
@@ -794,7 +821,8 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         if r["rule_id"] not in set(review_rule_ids)
     ]
 
-    before_require_review = bool(prior_had_explicit_rejection and not prior_rule)
+    conflict = prior_none_fit_reason == "conflicting_answers"
+    before_require_review = bool((prior_had_explicit_rejection or conflict) and not prior_rule)
     replay_before = resolve_answers(
         analysis_new,
         prior_answers,
@@ -809,6 +837,8 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     if prior_is_legacy_ambiguous:
         rerun_state = "needs_review_legacy_none_fit"
         witness = replay_before["next_separating_cases"][0] if replay_before["next_separating_cases"] else ""
+    elif conflict:
+        rerun_state = "needs_review_after_conflict" if replay_before["compatible_rules"] else "invalidated_no_match"
     elif before_require_review:
         if replay_before["compatible_rules"]:
             rerun_state = "reopened_new_candidate_after_rejection"
@@ -859,7 +889,8 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         reconsidered_effective = []
 
     after_legacy = bool(prior_is_legacy_ambiguous and not lifted_any and not none_fit)
-    after_require_review = bool(before_require_review and not lifted_any and not none_fit)
+    after_require_review = bool(before_require_review
+                                and not lifted_any and not none_fit)
 
     merged_answers = dict(prior_answers)
     if new_answers:
@@ -1176,7 +1207,9 @@ def main(argv=None):
             an = analyze_revision(store, args.ask, args.rev)
             res = resolve_answers(an, ans, none_fit=args.none_fit)
             pred = res["holdout_predictions"].get(h_case)
-            h_ok = "match" if pred == h_verdict else f"mismatch(predicted={pred},reviewer={h_verdict})"
+            if pred is None or pred != h_verdict:
+                raise HoldError("holdout_mismatch", f"{h_case}: predicted {pred}, reviewer {h_verdict}")
+            h_ok = "match"
         row = build_decision_row(
             store, args.ask, args.rev, args.by, ans,
             holdout_case=h_case, holdout_ok=h_ok, note=args.note,

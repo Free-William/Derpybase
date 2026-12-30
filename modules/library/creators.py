@@ -40,18 +40,26 @@ class Book:
     def num(self, k): return float(self.set[k])
 
 
+def valid_day(value):
+    try:
+        return datetime.date.fromisoformat(value).isoformat() == value
+    except (TypeError, ValueError):
+        return False
+
+
 def gate(book, c):
     """'' or why the creator row is refused."""
     miss = [k for k in ('creator', 'name', 'kind', 'size', 'homepage', 'licence', 'welcome', 'welcome_evidence', 'ai_ok', 'found_by', 'checked_at') if not (c.get(k) or '').strip()]
     if miss: return f'missing {", ".join(miss)}'
+    if not valid_day(c['checked_at']): return 'checked_at must be a date'
     if c['kind'] not in book.set.get('art_kinds', '').split('|'): return f'kind {c["kind"]!r} is not one of art_kinds'
     if c['size'] not in SIZES: return f'size must be one of {sorted(SIZES)}'
     urls = [c['homepage'], c['thumbnail'], c['support']] + [u for u in c['links'].split('|') if u]
     if any(u and not u.startswith('https://') for u in urls): return 'every link and the thumbnail must be https'
     if c['welcome'] not in WELCOME: return f'welcome must be one of {sorted(WELCOME)}'
     if c['ai_ok'] not in AI_OK: return f'ai_ok must be one of {sorted(AI_OK)}'
-    if c['welcome'] != 'unknown' and 'https://' not in c['welcome_evidence']: return 'welcome evidence must cite the page it came from'
-    if c['ai_ok'] in ('yes', 'no', 'concerned') and 'https://' not in c['ai_evidence']: return 'an AI yes or no must cite the page it came from'
+    if c['welcome'] != 'unknown' and not re.search(r'https://[^/\s]+', c['welcome_evidence']): return 'welcome evidence must cite the page it came from'
+    if c['ai_ok'] in ('yes', 'no', 'concerned') and not re.search(r'https://[^/\s]+', c['ai_evidence']): return 'an AI yes or no must cite the page it came from'
     if c['licence'] not in {l['licence'] for l in book.lib.t['licences']}: return f'licence {c["licence"]!r} has no row in licences.csv'
     if c['thumbnail'] and not c['thumbnail_from'].strip(): return 'a thumbnail must say where it comes from'
     if c.get('status') not in L.STATUSES: return f'status must be one of {sorted(L.STATUSES)}'
@@ -63,10 +71,10 @@ def gate_obs(book, o):
     if o['creator'] not in {c['creator'] for c in book.creators}: return f'no creator {o["creator"]!r}'
     if o['signal'] not in {s['signal'] for s in book.signals}: return f'no signal {o["signal"]!r}'
     try:
-        if float(o['value']) < 0: return 'a count cannot be negative'
+        if not math.isfinite(float(o['value'])) or float(o['value']) < 0: return 'a count cannot be negative'
     except ValueError: return f'value {o["value"]!r} is not a number'
     if not o['source'].startswith('https://'): return 'every count cites the https page it came from'
-    if not re.match(r'^\d{4}-\d{2}-\d{2}$', o['observed_at']): return 'observed_at must be a date'
+    if not valid_day(o['observed_at']): return 'observed_at must be a date'
     return ''
 
 
@@ -95,13 +103,15 @@ def check(book):
 
 def featured(book, c):
     """'' when the creator can be featured, else the reason (in their words where we have them)."""
+    reason = gate(book, c)
+    if reason: return reason
     if c['status'] != 'approved': return 'waiting for a person to approve the row'
     if c['ai_ok'] == 'no': return c['ai_evidence']
     if c['ai_ok'] == 'concerned': return 'spoke up about AI, so we wait until we know we are welcome (Will, 2026-12-07): ' + c['ai_evidence']
     if c['welcome'] == 'reserved': return c['welcome_evidence']
     if c['welcome'] == 'unknown': return 'no word yet on whether they want this; ask first'
     use = {l['licence']: l['use'] for l in book.lib.t['licences']}.get(c['licence'])
-    if use == 'refuse': return f'licence {c["licence"]} is refused'
+    if use not in ('derive', 'derive-share'): return f'licence {c["licence"]} is refused'
     k = next((k for k in book.checks if k['creator'] == c['creator']), None)
     if not k: return 'no neighbour check yet (rule C2): search for anything that demeans people, and record what was found'
     if k['result'] == 'fail': return 'fails the Mister Rogers test (rule C2): ' + k['finding']
@@ -113,6 +123,7 @@ def scores(book, creator):
     """love: mean over love signals of log(v+1)/log(loved_at+1), capped at 1. reach: the largest reach count, or None."""
     S = {s['signal']: s for s in book.signals}; love, reach = [], None
     for o in (o for o in book.obs if o['creator'] == creator):
+        if gate_obs(book, o): continue
         s, v = S[o['signal']], float(o['value'])
         if s['kind'] == 'love': love.append(min(1.0, math.log(v + 1) / math.log(float(s['loved_at']) + 1)))
         elif s['kind'] == 'reach': reach = max(reach or 0, v)
@@ -152,8 +163,9 @@ def gate_track(book, t):
     if t['length'] and not re.match(r'^\d{1,2}:\d{2}$', t['length']): return 'length must be m:ss'
     use = {l['licence']: l['use'] for l in book.lib.t['licences']}.get(t['licence'])
     if use not in ('derive', 'derive-share'): return f'licence {t["licence"]!r} does not let us use the track'
-    c = next((c for c in book.creators if c['creator'] == t['creator']), None)
+    c = next((c for c in book.creators if c['creator'].casefold() == t['creator'].strip().casefold()), None)
     if c:
+        if c['creator'] != t['creator']: return 'use the exact creator id'
         why = featured(book, c)
         if why: return f'{c["name"]} is not featured: {why}'
         if t['licence'] != c['licence']: return f'licence {t["licence"]} differs from the creator row ({c["licence"]}): cite it in a creator row first'

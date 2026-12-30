@@ -160,6 +160,8 @@ def packet_text(suite, level, cs):
 
 
 def tag(suite, level):
+    if any(not re.fullmatch(r"[A-Za-z0-9_.-]+", x) for x in (suite, level) if x):
+        raise ValueError("invalid packet name")
     return suite + (("-" + level) if level else "")
 
 
@@ -180,6 +182,14 @@ def read_replies(path):
     with open(path, encoding="utf-8") as f:
         text = f.read()
     got = {}
+    if text.lstrip().startswith(("[", "{")):
+        try:
+            entries = json.loads(text)
+        except ValueError:
+            pass
+        else:
+            if isinstance(entries, dict): entries = [entries]
+            text = "\n".join(json.dumps(entry) for entry in entries)
     for line in text.splitlines():
         line = line.strip().rstrip(",")
         if not line.startswith("{"):
@@ -190,6 +200,8 @@ def read_replies(path):
             continue
         if isinstance(o, dict) and "id" in o and str(o["id"]) not in got:
             got[str(o["id"])] = o.get("reply")
+    if text.strip() and not got:
+        raise ValueError("no reply ids in input")
     return got
 
 
@@ -220,7 +232,7 @@ def score(suite, level, replies):
         bench()
         import faithful  # noqa: E402  (on the path once bench is imported)
         st = sets.setdefault("sample_proposals", {"right": 0, "of": 0, "not_json": 0, "invented": 0})
-        words = 0
+        words = answered = 0
         for c in explain_cases():
             content = as_text(replies.get(c["id"]))
             ok, bad = faithful.check(content, c["rows"])
@@ -228,10 +240,11 @@ def score(suite, level, replies):
             st["right"] += ok
             st["of"] += 1
             words += len(content.split())
+            answered += bool(content.strip())
             items.append({"set": "sample_proposals", "id": c["id"], "ok": int(ok),
                           "why": "no reply" if c["id"] not in replies else "; ".join("%s %s" % b for b in bad),
                           "reply": content[:400]})
-        st["note"] = "%d words per explanation" % round(words / max(1, st["of"]))
+        st["note"] = "%d words per explanation" % round(words / max(1, answered))
     elif suite == "derpish-pip":
         Q = derpish()
         rep = {k: (as_text(v), 0) for k, v in replies.items()}
@@ -252,6 +265,7 @@ def score(suite, level, replies):
 
 
 def record(suite, level, sets, items, run, agent, model, family, mode, note, out_dir):
+    tag(agent, level)
     at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "items-%s-%s.csv" % (agent, tag(suite, level))), "w", newline="", encoding="utf-8") as f:
@@ -273,8 +287,12 @@ def current_results(records):
     def key(r):
         return tuple(r[k] for k in ("round", "agent", "suite", "level", "set"))
 
-    latest = {key(r): i for i, r in enumerate(records) if r["mode"] == "rescore"}
-    return [r for i, r in enumerate(records) if i >= latest.get(key(r), 0)]
+    latest = {}
+    for r in records:
+        k = key(r)
+        if k not in latest or r["mode"] == "rescore" or latest[k]["mode"] != "rescore":
+            latest[k] = r
+    return list(latest.values())
 
 
 def table(path=RESULTS):

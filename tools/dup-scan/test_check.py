@@ -28,6 +28,8 @@ class Tree(unittest.TestCase):
         os.makedirs(os.path.join(self.root, "tools", "dup-scan"))
         for name in ("patterns.csv", "skip.csv"):
             shutil.copy(os.path.join(HERE, name), os.path.join(self.root, "tools", "dup-scan", name))
+        self.put("mod/page_src.html", "")
+        self.put("mod/build.py", "")
         self.put("tools/dup-scan/generated.csv", "output,built_from,builder\nmod/page.html,mod/page_src.html,mod/build.py\n")
 
     def tearDown(self):

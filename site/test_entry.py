@@ -67,13 +67,17 @@ while todo:
 ok('every stop can be reached from start', seen == {g['id'] for g in guide})
 ok('every part has a stop', all(any(g['part'] == p['id'] for g in guide) for p in parts))
 h = entry.html()
-ok('the page gets every block', set(h) == {'<!--ENTRY:NAV-->', '<!--ENTRY:HERO-->', '<!--ENTRY:PARTS-->', '<!--ENTRY:GUIDE-->'})
+ok('the page gets every block', set(h) == {'<!--ENTRY:NAV-->', '<!--ENTRY:HERO-->', '<!--ENTRY:PARTS-->', '<!--ENTRY:GUIDE-->', '<!--ENTRY:RELAY-->'})
 ok('the guide data cannot close its script tag', '</script' not in h['<!--ENTRY:GUIDE-->'][len('<script'):-len('</script>')])
 txt = entry.files()['guide.txt']
 ok('guide.txt has every stop', all('## %s:' % g['id'] in txt for g in guide))
 ok('guide.txt tells the guide not to guess', 'not covered here' in txt)
 page = open(os.path.join(HERE, 'index.html'), encoding='utf-8').read()
 ok('index.html holds every entry marker', all(m in page for m in h))
+sites, task = entry.relay_rows()
+ok('the guide offers every AI chat row as a button', all(('data-ai="%s"' % x['id']) in h['<!--ENTRY:RELAY-->'] for x in sites))
+ok('the relay rows cannot close their script tag', '</script' not in h['<!--ENTRY:RELAY-->'].split('<script', 1)[1][len(' id="relay-data" type="application/json">'):-len('</script>')])
+ok('the guide task has its opening words', bool(task['lead']))
 ok('index.html links synthetic data to how it is made', 'docs/33-how-we-make-synthetic-data.md' in page)
 ok('index.html respects reduced motion', 'prefers-reduced-motion' in page)
 

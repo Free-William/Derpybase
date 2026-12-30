@@ -3150,3 +3150,5 @@ at,by,item,attr,value
 2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: 23 -> 22 alone, 30 -> 27 with the new cue rows"
 2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,verdict,data
 2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,revisit_if,a fresh blind set where phrase cues are most of the hits
+2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)"
+2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157"

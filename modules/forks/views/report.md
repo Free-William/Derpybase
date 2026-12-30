@@ -1551,8 +1551,8 @@ _reversible · open · live · where: branch:claude/savant-context_
 - `word-lookup` Dialect packs by exact shelf words only (pull_in today) — tried, undecided (modules/savant/context/out/dialect.csv)
 - `clash-packs-declare` Packs declare their clashes themselves — tried, undecided (modules/savant/context/out/clashes.csv)
 - `clash-both` Savant spots shared names, a row check confirms, the confirmed rows become what packs declare — tried, undecided (modules/savant/context/out/clashes.csv)
-- `no-pack-floor` Detectors need 1.5 points (two cues, or a cue and the asker's role) before picking a pack — tried, saved (modules/savant/context/out/detect-floor.csv). blind set 1: 21 -> 23 of 38, no-pack asks 4 -> 6 of 8; loses 2 single-cue asks
-- `phrase-weight` A cue of two or more words counts 1.5 — tried, data (modules/savant/context/out/detect-floor.csv). blind set 1: 23 -> 22 alone, 30 -> 27 with the new cue rows
+- `no-pack-floor` Detectors need 1.5 points (two cues, or a cue and the asker's role) before picking a pack — tried, saved (modules/savant/context/out/detect-floor.csv). blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)
+- `phrase-weight` A cue of two or more words counts 1.5 — tried, data (modules/savant/context/out/detect-floor.csv). blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157
 
 ### fork:archetype-identity — What is a community: a set of agents bound to models, or an archetype any model can wear from its own self pool?
 

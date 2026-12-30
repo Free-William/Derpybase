@@ -154,6 +154,29 @@ def test_anchors_and_quotes():
         shutil.rmtree(tmp)
 
 
+def test_headlines():
+    tmp = tempfile.mkdtemp()
+    try:
+        with open(os.path.join(tmp, "E.md"), "w", encoding="utf-8") as f:
+            f.write("# E\n\n## Scale\n\nIt admitted 992,506 rows in about nine seconds.\n")
+        rules = [{"key": "min_gap", "value": "2"}, {"key": "max_gap", "value": "1000"}]
+        base = {"id": "H", "headline": "Admits a million rows in under a minute.", "direction": "lower", "floor": "60",
+                "measured": "9", "receipt": "E.md#scale", "measured_text": "992,506 rows in about nine seconds"}
+        ok(not truth.headline_problems([base], rules, root=tmp), "headlines: a floor beaten 6x with a live receipt passes")
+        for change, want, what in (
+                ({"floor": "5"}, "overclaims", "a floor the measured figure doesn't beat fails"),
+                ({"floor": "12"}, "min_gap", "a gap under two times isn't an underclaim"),
+                ({"floor": "60000"}, "max_gap", "a floor so low it stops describing the work fails"),
+                ({"direction": "higher", "floor": "100", "measured": "171", "headline": "Catches 171 breaks."}, "quotes the measured", "a headline that quotes the measured figure fails"),
+                ({"measured_text": "a million rows in three seconds"}, "no longer says", "a receipt that stopped saying the figure fails"),
+                ({"receipt": "E.md#gone"}, "no heading", "a receipt heading that moved fails")):
+            h = dict(base, **change)
+            why = [w for _, w in truth.headline_problems([h], rules, root=tmp)]
+            ok(any(want in w for w in why), "headlines: %s (%s)" % (what, why))
+    finally:
+        shutil.rmtree(tmp)
+
+
 def test_live_tree():
     try:
         subprocess.run(["git", "rev-parse"], cwd=truth.ROOT, check=True, capture_output=True)
@@ -164,7 +187,7 @@ def test_live_tree():
 
 
 if __name__ == "__main__":
-    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_live_tree):
+    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_headlines, test_live_tree):
         t()
     failed = sum(1 for good, _ in RESULTS if not good)
     print("%d checks, %d failed" % (len(RESULTS), failed))

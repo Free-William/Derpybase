@@ -1,0 +1,16 @@
+flyaway,ring,id,kind,label,src,x,y,w,h,blurb,receipt
+attendance,0,chart,start,Absences by school,,2978,2039,944,571,,
+attendance,1,suite,frame,DERPYBase Studio,../suite/suite.html?ds=gb-attendance&viz=bar&look=desk&enc=x%3Dshort_name%3By%3Ddays,2960,1850,1280,800,"The real tool, not a picture: hover, right-click, drag a field.",semantic-layer/ux/suite/README.md
+attendance,2,held,card,"Held, not counted",,2300,1450,600,330,"{holds_n} absences were dated on a Sunday ({hold_reason}). The gate holds them with that reason instead of counting them.",semantic-layer/ux/suite/rows/holds-examples.csv
+attendance,2,fields,card,Every field knows where it came from,,4300,1450,600,330,"All {fields_n} fields carry their kind, unit, source column and a synthetic flag; the Source tab names the licence and credit.",semantic-layer/ux/suite/rows/fields-examples.csv
+attendance,2,engine,card,The engine picks itself,,4300,2320,600,330,"GPU, WebAssembly or plain JavaScript, chosen per job; the badge in the corner says which one drew this chart.",semantic-layer/ux/engines/README.md
+attendance,2,datasets,card,"Same tool, other worlds",,2300,2320,600,330,"{datasets_n} datasets and {gallery_n} ready-made demos open in the same tool, from CO2 by fuel to every mammal species as a tree.",semantic-layer/ux/suite/rows/gallery.csv
+attendance,3,journeys,frame,Patient journeys,../journeys/journeys.html,1840,500,1120,700,Invented members moving through care as flows.,semantic-layer/ux/journeys
+attendance,3,workouts,frame,Tableau workouts rebuilt,../workouts/index.html,3040,500,1120,700,Twelve Workout Wednesday challenges rebuilt by three AI families.,modules/workouts
+attendance,3,mistakes,frame,The mistake catalogue,../mistakes/index.html,4240,500,1120,700,Every kind of mistake the team has made and who caught it.,modules/mistakes
+attendance,3,pocket,frame,Derpy Pocket,../pocket/index.html#demo,1840,3500,1120,700,"Your PC's Derpy from your phone: what needs you, PIN approvals.",modules/pocket
+attendance,3,voice,frame,Talk by voice,../voice/demo.html?practice=1,3040,3500,1120,700,Hold to talk to a home; nothing leaves the page.,semantic-layer/ux/voice
+attendance,3,bills,frame,A million bills in your tab,../bills/index.html,4240,3500,1120,700,Six rules compiled to WebAssembly cross-filter a million bills and check their own answers.,modules/derpish/findings/browser
+attendance,4,wreck,launch,Wrecking Ball,../wreck/index.html,400,1900,1120,700,"A C engine in WebAssembly makes over 20 million claim lines in your tab, then a node map and journeys work on them live.",semantic-layer/ux/wreck
+attendance,4,bonkers,launch,A century of robot care,../bonkers/index.html,5680,1900,1120,700,"Four million claim lines over 100 years; charts inside tooltips are filters.",semantic-layer/ux/bonkers
+attendance,5,receipts,receipts,The receipts,,400,4450,6400,420,,tools/doc-truth/rows/headlines.csv

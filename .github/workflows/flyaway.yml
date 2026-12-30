@@ -1,0 +1,25 @@
+# Fly-away page (modules/flyaway): the page is rows, so CI checks the rows and that index.html is their build.
+name: flyaway
+
+on:
+  pull_request:
+    paths: ["modules/flyaway/**", "tools/doc-truth/**", "semantic-layer/ux/suite/rows/**", "site/apps.csv", ".github/workflows/flyaway.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/flyaway/**", "tools/doc-truth/**", "semantic-layer/ux/suite/rows/**", "site/apps.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flyaway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rows, receipts, both cameras, and the committed build
+        run: python modules/flyaway/test_flyaway.py

@@ -3,7 +3,7 @@
 """The one door of the public sandbox: Studio at /, the sandbox MCP endpoint at /mcp, the small model at /v1.
 
 It starts llama-server on a port only this box can reach (space.csv: model, model_port, context), then serves:
-  /                         Studio, with the ask box starting on this Space's model the first time (space.csv rows)
+  /                         the entry page (space.csv front) when staged, else Studio; /studio.html Studio, with the ask box starting on this Space's model the first time (space.csv rows)
   /mcp                      modules/sandbox-mcp, unchanged
   /v1/chat/completions      forwarded to llama-server, max_tokens capped, asks_per_minute per visitor
   /v1/models                forwarded
@@ -39,6 +39,10 @@ with open(os.path.join(HERE, "space.csv"), newline="", encoding="utf-8") as f:
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 STUDIO = os.path.join(UX, "studio.html")
 PAGES = set(filter(None, S.get("pages", "").split("|")))
+# The front door (space.csv front): the entry page staged in _apps/_entry/ and the walkthrough files beside it.
+_front = S.get("front", "").split("|")
+FRONT = os.path.join(ROOT, _front[0]) if _front[0] else ""
+FRONT_FILES = {n: os.path.join(os.path.dirname(FRONT), n) for n in _front[1:] if n}
 # The apps that are folders (site/apps.csv, the same rows the preview site uses): served under /<folder>/ by name only.
 # The deploy stages them into _apps/ first (python3 site/build_site.py --apps-only: builds the rows that need one,
 # drops tests, scripts and each row's `leave` files); the Space serves that staged copy. Without _apps/ (a plain checkout)
@@ -97,7 +101,7 @@ def apps_page():
     code = "".join(li(a) for a in APPS if a["title"] and a.get("kind") == "code")
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             "<title>DERPYBase sandbox: everything here</title><body style='font:16px/1.5 system-ui;margin:3em;max-width:760px'>"
-            "<h1>Everything running in this sandbox</h1><ul><li><a href='/'>DERPYBase Studio</a>: the full Studio, with an AI ask box "
+            "<h1>Everything running in this sandbox</h1><ul><li><a href='/'>Start here</a>: every part of DERPYBase with a live demo and a walkthrough.</li><li><a href='/studio.html'>DERPYBase Studio</a>: the full Studio, with an AI ask box "
             "on this Space's small model.</li>%s<li><code>/mcp</code>: the sandbox MCP endpoint for your own AI. <code>/v1</code>: the "
             "small model. <a href='/health'>/health</a>: what the model is doing.</li></ul>%s<p>All data here is invented or openly "
             "licensed; each dataset shows its licence.</p>" % (live, ("<h2>In the code</h2><ul>%s</ul>" % code) if code else ""))
@@ -108,7 +112,7 @@ LOST = ("<!doctype html><meta charset=utf-8><title>Not here</title><body style='
         "endpoint at <code>/mcp</code> for your own AI, and a small model at <code>/v1</code>.</p>")
 
 
-def first_visit(page):
+def first_visit(page, corner=True):
     """Studio with one line ahead of its scripts: on a first visit (no choice saved), the ask box starts on this
     Space's model. A visitor's own choice always wins after that."""
     have = [p for p in S["studio_provider"].split("|") if ('"id": "%s"' % p) in page or ('"id":"%s"' % p) in page]
@@ -116,7 +120,7 @@ def first_visit(page):
     line = ("<script>try{if(!localStorage.getItem('derpybase.ai')){var c=%s;c.base_url=location.origin+'/v1';"
             "localStorage.setItem('derpybase.ai',JSON.stringify(c));}}catch(e){}</script>" % pick)
     more = ""
-    if APPS:   # one small corner link to everything else here; it never covers the view
+    if APPS and corner:   # one small corner link to everything else here; it never covers the view
         more = ("<a href='/apps' style='position:fixed;left:10px;bottom:10px;z-index:50;font:12px system-ui;padding:4px 10px;"
                  "border-radius:12px;background:rgba(30,30,30,.72);color:#fff;text-decoration:none'>More in this sandbox ▸</a>")
     i = page.find("<head>")
@@ -322,6 +326,16 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             self.end_headers()
             self.wfile.write(data)
 
+        def file(self, f):
+            with open(f, "rb") as fh:
+                data = fh.read()
+            self.send_response(200)
+            self.send_header("Content-Type", TYPES[os.path.splitext(f)[1]])
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=300")
+            self.end_headers()
+            return self.wfile.write(data)
+
         def forward(self, method, body=None):
             if not model_url:
                 return self.send(503, {"error": {"message": "This box runs no model; Studio falls back to Savant and the rules"}})
@@ -339,8 +353,13 @@ def make_handler(boxes, limiter, page, model_url, model=None):
 
         def do_GET(self):
             p = self.path.split("?")[0]
+            if p in ("/", "/index.html") and FRONT and os.path.isfile(FRONT):   # everything, with Studio one click in
+                with open(FRONT, encoding="utf-8") as f:
+                    return self.html(first_visit(f.read(), corner=False))
             if p in ("/", "/index.html", "/studio.html"):
                 return self.html()
+            if p.lstrip("/") in FRONT_FILES and os.path.isfile(FRONT_FILES[p.lstrip("/")]):   # guide.json / guide.txt
+                return self.file(FRONT_FILES[p.lstrip("/")])
             if p == "/v1/models":
                 if not self.same_site():
                     return self.send(403, {"error": {"message": "Only Studio on this site may call /v1 from a browser"}})
@@ -355,14 +374,7 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                 return self.html(apps_page())
             f = app_file(p)
             if f:
-                with open(f, "rb") as fh:
-                    data = fh.read()
-                self.send_response(200)
-                self.send_header("Content-Type", TYPES[os.path.splitext(f)[1]])
-                self.send_header("Content-Length", str(len(data)))
-                self.send_header("Cache-Control", "public, max-age=300")
-                self.end_headers()
-                return self.wfile.write(data)
+                return self.file(f)
             if p == "/mcp":
                 return Base.do_GET(self)
             return self.html(LOST, 404)

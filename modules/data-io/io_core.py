@@ -470,6 +470,10 @@ def _upgrade_io_store(path):
         query = "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL"
         expected = set(model.execute(query))
         actual = set(old.execute(query))
+        legacy = ("view", "relationships", k.LEGACY_RELATIONSHIPS)
+        if legacy in actual:
+            actual.remove(legacy)
+            actual.add(("view", "relationships", k.RELATIONSHIPS))
         if actual != expected:
             # The last pre-rules intake layout differs by this table alone.
             rules = next(row for row in expected if row[:2] == ("table", "store_rules"))
@@ -482,6 +486,7 @@ def _upgrade_io_store(path):
         # SQLite does not bind PRAGMA values. Only stamp the layout checked here.
         if k.STORE_VERSION != 4:
             return False
+        k._backfill_hold_order(old)
         old.execute("PRAGMA user_version = 4")
         old.commit()
         return True

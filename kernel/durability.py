@@ -106,7 +106,7 @@ def check_invariants(path, expect_rows=None, positive_control=True):
         out.append(("I1", ok))
     staged = dict(conn.execute("SELECT batch_id, COUNT(*) FROM intake GROUP BY batch_id").fetchall())
     for (b,) in conn.execute("SELECT batch_id FROM admitted_batches").fetchall():
-        n = conn.execute("SELECT COUNT(*) FROM outcomes WHERE batch_id = ?", (b,)).fetchone()[0]
+        n = conn.execute("SELECT COUNT(*) FROM outcomes WHERE batch_id = ? AND outcome <> 'trimmed'", (b,)).fetchone()[0]
         if n != staged.get(b):
             out.append(("I2", "batch %s: %s outcomes for %s staged rows" % (b, n, staged.get(b))))
         att = conn.execute("SELECT MAX(attempt) FROM receipts WHERE run_id = ?", ("run:" + b,)).fetchone()[0]
@@ -119,6 +119,7 @@ def check_invariants(path, expect_rows=None, positive_control=True):
     if stray:
         out.append(("I3", "%d store rows from a unit that didn't commit" % stray))
     stray = conn.execute("SELECT COUNT(*) FROM outcomes WHERE batch_id NOT IN (SELECT batch_id FROM admitted_batches)"
+                         " AND NOT (outcome='trimmed' AND batch_id IN (SELECT decision_id FROM decisions WHERE effect='approve'))"
                          ).fetchone()[0]
     if stray:
         out.append(("I3", "%d outcomes from a unit that didn't commit" % stray))

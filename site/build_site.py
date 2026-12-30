@@ -260,8 +260,7 @@ def main(out):
     # The entry page's parts, live windows and walkthrough come from rows (site/entry/*.csv, drawn by site/entry.py).
     problems = entry.check(pages=set(PAGES) | {a["link"].split("/")[0] for a in rows if a["link"]} | {"suite"})
     assert not problems, "\n".join(problems)
-    for marker, block in entry.html().items():
-        page = page.replace(marker, block)
+    page = entry.pagekit.fill(page, entry.html(), "site/index.html")
     for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--MORE-->", "<!--ENTRY:"):
         assert marker not in page, marker
     if os.path.exists(out):

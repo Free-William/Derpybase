@@ -82,7 +82,8 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=wd-year&layers=gearwell'); await settle(2500);
   const ly = await p.evaluate(() => ({ chips: document.querySelectorAll('.lychip').length, on: [...document.querySelectorAll('.lychip.on')].map(c => c.textContent), tables: document.querySelectorAll('.lylayer .lytable').length, meet: [...document.querySelectorAll('.lybridge')].map(x => x.textContent), n: SUITE.R.layers.length }));
   ok(ly.chips === ly.n && ly.on.length === 2, 'L-09a every layer has a chip; ?layers= turns Gearwell on beside World (' + ly.on.join(' + ') + ')');
-  ok(ly.tables === 7, 'L-09b the other layer shows its seven tables with their grain (' + ly.tables + ')');
+  const gwn = await p.evaluate(() => SUITE_LAYERS.tablesOf(SUITE_LAYERS.all().filter(l => l.id === 'gearwell')[0]).length);   /* the Gearwell layer's tables, from its rows (seven, plus the trail and its summary) */
+  ok(ly.tables === gwn && gwn >= 7, 'L-09b the other layer shows every one of its tables with their grain (' + ly.tables + ' of ' + gwn + ')');
   ok(ly.meet.length === 1 && /calendar year/.test(ly.meet[0]), 'L-09c the bridge row names where the layers meet (' + ly.meet.join('; ') + ')');
   await p.locator('.lyside').click(); await settle(3500);
   const dsh = await p.evaluate(() => { const d = SUITE_APP.st.ext.dash; return { on: d.on, ds: d.sheets.map(s => s.ds), layers: SUITE_APP.st.ext.layers }; });

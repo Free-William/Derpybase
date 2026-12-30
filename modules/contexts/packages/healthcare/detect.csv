@@ -1,0 +1,12 @@
+kind,text,instead,roles,origin,status
+cue,claim,,analyst|developer,claude/savant-context,proposed
+cue,member,,analyst|developer,claude/savant-context,proposed
+cue,provider,,analyst|developer,claude/savant-context,proposed
+cue,diagnosis,,analyst|developer,claude/savant-context,proposed
+cue,health plan,,analyst|developer,claude/savant-context,proposed
+cue,eligibility,,analyst|developer,claude/savant-context,proposed
+cue,file layout,,analyst|developer,claude/savant-context,proposed
+cue,feed,,analyst|developer,claude/savant-context,proposed
+cue,robot patient,,analyst|developer,claude/savant-context,proposed
+not,readmit,population-health,,claude/savant-context,proposed
+not,most at risk,population-health,,claude/savant-context,proposed

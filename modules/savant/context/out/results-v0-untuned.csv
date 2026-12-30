@@ -1,0 +1,11 @@
+slice,arm,cases,precision,recall,f1,all_needed,avg_tokens,share_of_everything
+validation,savant,100,0.21,0.37,0.27,0.35,16958,0.094
+validation,names rule,100,0.14,0.13,0.13,0.10,2344,0.013
+validation,recent rule,100,0.11,0.62,0.18,0.59,36604,0.204
+validation,names + recent,100,0.11,0.72,0.19,0.70,38705,0.216
+validation,load everything,100,0.02,1.00,0.04,1.00,179569,1.000
+test,savant,150,0.26,0.33,0.29,0.33,16498,0.092
+test,names rule,150,0.27,0.18,0.22,0.16,4113,0.023
+test,recent rule,150,0.09,0.56,0.16,0.53,46993,0.262
+test,names + recent,150,0.10,0.65,0.17,0.65,48739,0.271
+test,load everything,150,0.03,1.00,0.05,1.00,179569,1.000

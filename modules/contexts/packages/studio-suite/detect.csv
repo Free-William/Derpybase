@@ -1,0 +1,8 @@
+kind,text,instead,roles,origin,status
+cue,click,,analyst|developer,claude/savant-context,proposed
+cue,drill,,analyst|developer,claude/savant-context,proposed
+cue,one level down,,analyst|developer,claude/savant-context,proposed
+cue,suite,,analyst|developer,claude/savant-context,proposed
+cue,bar chart,,analyst|developer,claude/savant-context,proposed
+cue,what shows up,,analyst|developer,claude/savant-context,proposed
+not,dashboard,bi,,claude/savant-context,proposed

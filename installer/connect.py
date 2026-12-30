@@ -1097,7 +1097,14 @@ def _team_made(cfg, rows, root, local, work, on_skip=None):
             return
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if not dest.exists() or dest.read_bytes() != data:
+            current = dest.read_bytes() if dest.exists() else None
+            if r["part"] == "process" and current is not None:
+                # A box awaiting an update must not roll back the shared process log.
+                marker = rb"Latest: \*\*#([0-9]+)\*\*"
+                old, new = re.search(marker, current), re.search(marker, data)
+                if old and (not new or int(old[1]) > int(new[1])):
+                    return
+            if current != data:
                 dest.write_bytes(data)
                 made.append(dest.relative_to(root if place == "shared" else local).as_posix())
         except OSError as e:

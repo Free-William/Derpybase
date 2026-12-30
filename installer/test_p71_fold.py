@@ -19,6 +19,25 @@ class Review(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
+    def test_process_log_keeps_the_higher_number(self):
+        rows = connect.team_rows()
+        installed = self.root / "modules/process-log/PROCESS.md"
+        installed.parent.mkdir(parents=True)
+        team = self.root / "team"
+        team.mkdir()
+        dest = team / "PROCESS.md"
+        with patch.object(connect, "REPO", self.root), patch.object(connect, "team_talk", return_value="summary"):
+            for source, shared, replace in [(63, 66, False), (99, 100, False), (100, 99, True),
+                                            (66, 66, True), (None, 66, False)]:
+                with self.subTest(source=source, shared=shared):
+                    installed.write_bytes(b"unknown" if source is None else
+                                          f"Log. Latest: **#{source}** (installed)".encode())
+                    before = f"Log. Latest: **#{shared}** (shared)\r\n".encode()
+                    dest.write_bytes(before)
+                    made = connect._team_made({}, rows, team, self.root, self.root)
+                    self.assertEqual(dest.read_bytes(), installed.read_bytes() if replace else before)
+                    self.assertEqual("PROCESS.md" in made, replace)
+
     def test_shared(self):
         src, dst = self.root / "src", self.root / "team"
         for folder in ("Process", "Shared/derpybase", "Shared/selves", "Process/wakes", "Process/majordomo"):

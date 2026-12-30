@@ -16,3 +16,5 @@ card_fallback_floor,0.4,"When the detectors are silent, the card score may pick 
 route_floor,0.5,"Meaning router: lowest cosine that may pick a package. Swept on blind set 1 and our own asks only (meaning/sweep.csv); floors 0.3 to 0.65 all tie once the margin is 0.08"
 route_margin,0.08,"Meaning router: the top package must beat the next by this much. With spaCy word vectors, any smaller margin lost asks on both tuning sets, so the router almost never fires: a result, kept as data"
 route_band,0,"Meaning router: packages this close to the top come along too (0.02 changed nothing in the sweep)"
+route_floor:nomic-embed-text,0.20,Minimum cosine from the Ollama sweep on blind set 1 and our own asks only (60 correct with margin 0.03).
+route_margin:nomic-embed-text,0.03,Minimum lead from the same sweep with floor 0.20 and band 0. Frozen before blind set 2.

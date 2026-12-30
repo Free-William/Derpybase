@@ -16,7 +16,7 @@ why. The brief is a row in `rows/briefs.csv`; everything that follows is rows in
 4. **Terrain.** Name the likely next asks a few levels ahead with p and a forecast, seal them (`terrain.py seal`),
    then walk the likely ones and the rich-looking ones with fresh agents. Every walk logs `looks` rows as it goes:
    `read` (a file or doc), `search` (a query), `listen` (a render it heard), `try` (a change sent to the gate),
-   `reject` (a change it threw away or the gate refused), each with `kept`, a short `why`, the `voice` (the archetype it wore, or blank when plain) and the `tokens` that step spent, so the trees, the agents, when each voice was used and what it cost can all be drawn.
+   `reject` (a change it threw away or the gate refused), each with `kept`, a short `why`, a `bubble` (the stated reason for the decision as a short plain-English caption anyone gets at a glance, drawn as a thought bubble over the tree), the `voice` (the archetype it wore, or blank when plain) and the `tokens` that step spent, so the trees, the agents, when each voice was used and what it cost can all be drawn.
 5. **Compare.** The same brief is run twice: once with the trees and the voices in Derpy's head (the archetypes) and
    once plain. Both synths are judged blind by another family; a voice is credited by name where its run won.
 

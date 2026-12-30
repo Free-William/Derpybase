@@ -974,10 +974,28 @@ def _pbi_duplicate_columns(ir):
     return out
 
 
-def tmdl_files(ir):
-    """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model)."""
+def _check_tmdl_source_columns(ir):
+    """C97 leftover (Codex, TMDL whitespace P1): a TMDL property value is trimmed when it is read, so a
+    sourceColumn 'region ' (or ' region', or one ending in a no-break space) came back as 'region', and a join
+    on it moved to the other region column with nothing unresolved. We have no TOM-verified way to write the space,
+    so the TMDL export is refused with the table and column named. The .bim export keeps the name exactly."""
+    bad = ["table %r column %r (source column %r)" % (t["name"], c["name"], c.get("source_column") or c["name"])
+           for t in ir["tables"] for c in visible_columns(ir, t)
+           if exportable(c, "dax") and not c.get("calc")
+           and (c.get("source_column") or c["name"]) != (c.get("source_column") or c["name"]).strip()]
+    if bad:
+        raise ValueError("Power BI TMDL export refused: TMDL trims spaces at the start or end of a sourceColumn, so the "
+                         "column would read back from a different source column and a relationship on it could move: "
+                         + "; ".join(bad) + ". The .bim export keeps the name as it is.")
+
+
+def tmdl_files(ir, for_bim=False):
+    """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model). to_bim
+    borrows the holds table's text with for_bim=True, which skips the TMDL-only sourceColumn check."""
     _check_pbi_names(ir)
     ir = _with_data_files(_scrub(ir))
+    if not for_bim:
+        _check_tmdl_source_columns(ir)
     files = {}
     fname = _table_files(ir)
     db = ["database %s" % _q(ir["name"]), "\tcompatibilityLevel: 1601", ""]
@@ -1069,9 +1087,8 @@ def tmdl_files(ir):
                 if c.get("sort_by"):
                     lines.append("\t\tsortByColumn: %s" % _q(caption(column(t, c["sort_by"]))))
                 lines += ["", "\t\tannotation DERPY_LabelFor = %s" % c["name"], ""]
-        names = {c["name"] for c in cols}
         for h in t.get("hierarchies", []):
-            if not all(l in names for l in h["levels"]):
+            if hierarchy_left_out(ir, t, h, "dax"):
                 continue
             lines.append("\thierarchy %s" % _q(h["name"]))
             if h.get("folder"):
@@ -1207,8 +1224,8 @@ def _with_data_files(ir):
                             for t in ir["tables"]])
 
 
-def write_tmdl(ir, folder):
-    files = tmdl_files(ir)
+def write_tmdl(ir, folder, files=None):
+    files = files if files is not None else tmdl_files(ir)
     for rel, text in files.items():
         p = os.path.join(folder, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -1223,6 +1240,7 @@ def write_pbip(ir, out_dir, report=None):
     ir = _with_data_files(ir)   # the partitions and the CSVs below name the same files
     name = _safe_file(ir["name"])
     sm, rp = name + ".SemanticModel", name + ".Report"
+    tmdl = tmdl_files(ir)   # built (and any refusal raised) before a file is written (C97L note: no orphan .pbip)
     os.makedirs(out_dir, exist_ok=True)
     _wjson(os.path.join(out_dir, name + ".pbip"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
@@ -1230,7 +1248,7 @@ def write_pbip(ir, out_dir, report=None):
     _wjson(os.path.join(out_dir, sm, "definition.pbism"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
         "version": "4.2", "settings": {}})
-    write_tmdl(ir, os.path.join(out_dir, sm, "definition"))
+    write_tmdl(ir, os.path.join(out_dir, sm, "definition"), tmdl)
     for rel, obj in pbir_files(ir, rp, sm, report).items():
         _wjson(os.path.join(out_dir, rp, rel), obj)
     if pbi_data_folder(ir) is not None:   # folder mode: the CSVs the model reads (embedded rows need none)
@@ -1437,9 +1455,8 @@ def to_bim(ir):
         if ms:
             tj["measures"] = ms
         hs = []
-        names = {c["name"] for c in visible_columns(ir, t)}
         for h in t.get("hierarchies", []):
-            if all(l in names for l in h["levels"]):
+            if not hierarchy_left_out(ir, t, h, "dax"):   # C97L-AG-02b: as TMDL and the receipt decide
                 hj = {"name": h["name"], "levels": [{"name": caption(column(t, l)), "ordinal": i, "column": caption(column(t, l))}
                                                     for i, l in enumerate(h["levels"])]}
                 if h.get("folder"):
@@ -1455,7 +1472,7 @@ def to_bim(ir):
         tables.append(tj)
     ht = holds_table(ir)
     if ht:
-        files = tmdl_files(ir)   # reuse the DATATABLE text
+        files = tmdl_files(ir, for_bim=True)   # reuse the DATATABLE text (the .bim keeps a spaced sourceColumn)
         dax = files["tables/%s.tmdl" % _table_files(ir)[ht["name"]]].split("source =\n", 1)[1]
         dax = "\n".join(x[4:] if x.startswith("\t\t\t\t") else x for x in dax.rstrip().split("\n"))
         cols = ["attr", "code", "reason"] + ht["keys"]
@@ -1827,11 +1844,23 @@ def tableau_names(ir):
             out[(t["name"], c["name"])] = (c.get("source_column") or c["name"]) if key not in seen \
                 else "%s (%s)" % (c.get("source_column") or c["name"], _rel_name(t))
             seen.add(key)
-            given.setdefault(out[(t["name"], c["name"])].casefold(), []).append((t["name"], c["name"]))
+            given.setdefault(out[(t["name"], c["name"])].casefold(), []).append(("%s.%s" % (t["name"], c["name"]), out[(t["name"], c["name"])]))
+    # C97 leftover (Codex, calc-id P2): a measure is written as a calculation field named by its generated
+    # ID, and a tableau calculated column by its own name. A physical column with that same name made two fields of
+    # one name; the reader then put the measure's settings on the column and lost the measure. Checked with the rest.
+    for t in tableau_order(ir):
+        for c in visible_columns(ir, t):
+            if c.get("calc") and exportable(c, "tableau"):
+                given.setdefault(c["name"].casefold(), []).append(("%s.%s (calculated)" % (t["name"], c["name"]), c["name"]))
+        for m in visible_measures(ir, t):
+            if not (m.get("_tableau") or m.get("formula") or (m.get("expression") or {}).get("tableau")):
+                continue   # C97L-AG-04b: tds_element writes no field for it, so its ID can't collide
+            nm = tableau_measure_name(ir, t["name"], m["name"])
+            given.setdefault(nm.casefold(), []).append(("%s measure [%s]" % (t["name"], caption(m)), nm))
     # PR125-R7 (Codex): a column whose own name is 'entity (member.csv)' and Member's entity, renamed by the
     # rule above, would share one field name, and the relationship would land on whichever Desktop read last. We don't
     # know Desktop's rule for that, so the export is refused with both columns named, never written ambiguous.
-    dup = ["%s as %r" % (" and ".join("%s.%s" % k for k in v), out[v[0]]) for v in given.values() if len(v) > 1]
+    dup = ["%s as %r" % (" and ".join(k for k, _f in v), v[0][1]) for v in given.values() if len(v) > 1]
     if dup:
         raise ValueError("Tableau export refused: two columns would get the same Tableau field name, so a relationship or "
                          "reference to one could land on the other: " + "; ".join(dup))
@@ -1896,6 +1925,54 @@ def _calc_type(ir, m):
     if tree["op"] in ("sum", "min", "max") and column(table(ir, tree["table"]), tree["column"])["datatype"] == "int64":
         return "integer"
     return "real"
+
+
+def hierarchy_left_out(ir, t, h, dialect):
+    """Why hierarchy h of table t can't be written for the target ('dax' or 'tableau'), or None. The one rule the
+    writers (TMDL, .bim, .tds) and the receipt share (C97L-AG-02, Antigravity: the receipt called a hierarchy native
+    while the writer left it out, or wrote it through a column the file didn't carry)."""
+    kind = "hierarchy" if dialect == "dax" else "drill path"
+    cols = {c["name"]: c for c in t["columns"]}
+    vis = {c["name"] for c in visible_columns(ir, t)}
+    if not h.get("levels"):
+        return "the %s has no levels; left out of the file" % kind
+    missing = [l for l in h["levels"] if l not in cols]
+    if missing:
+        return "level %s is not a column of this table, so the %s is left out of the file" % (", ".join(missing), kind)
+    hidden = [l for l in h["levels"] if l not in vis]
+    if hidden:
+        return "level %s is left out of the file for this audience, so the %s is too" % (", ".join(hidden), kind)
+    foreign = [l for l in h["levels"] if not exportable(cols[l], dialect)]
+    if foreign:
+        return ("level %s is calculated in a language %s can't carry, so it is left out of the file and the %s is too"
+                % (", ".join(foreign), "Power BI" if dialect == "dax" else "Tableau", kind))
+    calc = [l for l in h["levels"] if cols[l].get("calc")] if dialect == "tableau" else []
+    if calc:   # C97L-AG-04c: a calculation isn't owned by a table in a .tds, so the path couldn't be read back here
+        return ("level %s is a Tableau calculation, which no table owns in the file, so the drill path couldn't be read "
+                "back onto this table; left out of the file" % ", ".join(calc))
+    return None
+
+
+def tableau_drill_paths(ir):
+    """The one choice of which hierarchies become Tableau drill paths, shared by the writer and the receipt (C97
+    leftover, Codex's shared-level P2: the writer skipped a second path through a field already used while
+    the receipt called every hierarchy native). A field sits in one drill path only, so in table order the first
+    hierarchy through a field keeps it; a later one is left out. Returns (kept, left_out): kept is [(table, hierarchy)];
+    left_out is [(table, hierarchy, why)], each why naming the reason (and the field and the path that kept it)."""
+    kept, left_out, used = [], [], {}
+    for t in tableau_order(ir):
+        for h in t.get("hierarchies", []):
+            why = hierarchy_left_out(ir, t, h, "tableau")   # before `used`, so a path left out claims no field (C97L-AG-02)
+            clash = [] if why else [l for l in h["levels"] if (t["name"], l) in used]
+            if why:
+                left_out.append((t["name"], h, why))
+            elif clash:   # C97L-AG-04a: each field names the path that kept it
+                left_out.append((t["name"], h, "a Tableau field sits in one drill path only, and %s; left out of the file"
+                                 % "; ".join("%s is already in drill path %r" % (l, used[(t["name"], l)]) for l in clash)))
+            else:
+                used.update({(t["name"], l): h["name"] for l in h["levels"]})
+                kept.append((t["name"], h))
+    return kept, left_out
 
 
 def tds_element(ir, ds_name=None, flavor="modern"):
@@ -2011,15 +2088,8 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             _desc(col, describe(m, "tableau", omitted_names(ir)))
             if m.get("folder"):
                 folders.setdefault(tableau_folder(m["folder"]), []).append(nm)
-    paths = []
-    used = set()
-    for t in order:
-        vis = {c["name"] for c in visible_columns(ir, t)}
-        for h in t.get("hierarchies", []):
-            levels = [names[(t["name"], l)] for l in h["levels"] if l in vis]
-            if len(levels) == len(h["levels"]) and not used & set(levels):
-                used |= set(levels)
-                paths.append((h["name"], levels))
+    paths = [(h["name"], [names[(tn, l)] for l in h["levels"]]) for tn, h in tableau_drill_paths(ir)[0]]
+    used = {l for _n, levels in paths for l in levels}
     if paths:
         dp = ET.SubElement(ds, "drill-paths")
         for name, levels in paths:
@@ -2250,6 +2320,7 @@ def receipt(ir, target):
 
     pbi = target == "powerbi"
     lvl = AUDIENCE[ir.get("audience", "internal")]
+    drill_left_out = [] if pbi else tableau_drill_paths(ir)[1]   # Power BI asks hierarchy_left_out per hierarchy below
     for t in ir["tables"]:
         for c in t["columns"]:
             name = "%s.%s" % (t["name"], c["name"])
@@ -2307,7 +2378,10 @@ def receipt(ir, target):
                 else:
                     add(name + " result states", "fallback", "Tableau shows NULL vs 0 natively; 'partial' is in the description only")
         for h in t.get("hierarchies", []):
-            add("%s hierarchy %s" % (t["name"], h["name"]), "native", "Power BI hierarchy" if pbi else "Tableau drill path")
+            why = hierarchy_left_out(ir, t, h, "dax") if pbi else \
+                next((w for tn, hh, w in drill_left_out if tn == t["name"] and hh is h), None)
+            add("%s hierarchy %s" % (t["name"], h["name"]), "blocked" if why else "native",
+                why or ("Power BI hierarchy" if pbi else "Tableau drill path"))
     for r in ir["relationships"]:
         name = "%s.%s -> %s.%s" % (r["from_table"], r["from_column"], r["to_table"], r["to_column"])
         if not r.get("active", True) and not pbi:
@@ -2930,8 +3004,40 @@ def import_tableau(path_or_text, path=None):
     if not ir["tables"]:
         ir["tables"].append({"name": name, "columns": [], "measures": [], "hierarchies": [], "source": {"kind": "unknown"}})
     calcs = []
+    # C97 leftover (Codex, calc-id P2): two <column> fields of one name (a physical column and a calculation
+    # whose generated ID it matches) put the calculation's settings on the column, lost the measure and crashed the
+    # folder step. Both are held before either's settings apply; the name is dropped, so nothing refers to it by guess.
+    # C97L-AG-01 (Antigravity): Desktop writes no <column> for a physical column nobody edited, only its metadata
+    # record, so a calculation of that name is a twin too. C97L-AG-03: names are compared casefolded, as the export and
+    # the metadata-record twins are, and a <column> without a name is held on its own, never compared.
+    fields = [col for col in ds.findall("column") if col.get("datatype") != "table"]
+    spelled, twin_fields = {}, set()
+    for col in fields:
+        if col.get("name"):
+            spelled.setdefault(_unbr(col.get("name")).casefold(), []).append(_unbr(col.get("name")))
+    for col in fields:
+        if col.get("name") and col.find("calculation") is not None:
+            key = _unbr(col.get("name")).casefold()
+            local = [k for k in names if k.casefold() == key]
+            if local:   # a calculation and a physical column (with or without its own <column>)
+                twin_fields.add(key)
+                spelled[key] += local
+    twin_fields |= {key for key, v in spelled.items() if len(v) > 1}
+    for key in sorted(twin_fields):
+        for k in [k for k in names if k.casefold() == key]:
+            names.pop(k)
+        ir["inventory"]["unresolved"].append({"item": "field [%s]" % " / ".join(sorted(set(spelled[key]))),
+                                              "why": "two fields in the file share this name (a column and a calculation, or "
+                                              "two of either; case doesn't count); neither one's settings are applied and "
+                                              "references to it are not guessed"})
     for col in ds.findall("column"):
+        if not col.get("name"):
+            ir["inventory"]["unresolved"].append({"item": "column without a name", "why": "a <column> in the file has no "
+                                                  "name, so nothing can refer to it; left out"})
+            continue
         nm = _unbr(col.get("name"))
+        if nm.casefold() in twin_fields:
+            continue
         pay = json.loads(col.get("{http://www.tableausoftware.com/xml/user}derpy")) if col.get("{http://www.tableausoftware.com/xml/user}derpy") else None
         desc = "".join(r.text or "" for r in col.iter("run")) if col.find("desc") is not None else None
         calc = col.find("calculation")

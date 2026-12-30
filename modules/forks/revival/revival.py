@@ -176,7 +176,7 @@ def extract_corpus(forks_dir=FORKS_DIR, rows_dir=ROWS, as_of=CORPUS_AS_OF):
         with open(p, encoding="utf-8") as fh:
             body = fh.read()
         for tok in FORBIDDEN_LEAK_TOKENS:
-            if tok in body:
+            if tok.casefold() in body.casefold():
                 raise ValueError("Leakage check failed: %r found in %s" % (tok, p))
 
     return len(pool), len(ordered_focal)
@@ -193,7 +193,12 @@ def compute_seal(rows_dir=ROWS):
         combined.update((fn + ":" + digest + "\n").encode("utf-8"))
     combined_hex = combined.hexdigest()
     seal_rows.append({"file": "COMBINED", "sha256": combined_hex})
-    write_csv(os.path.join(rows_dir, "seal.csv"), ["file", "sha256"], seal_rows)
+    path = os.path.join(rows_dir, "seal.csv")
+    if os.path.exists(path):
+        if read_csv(path) != seal_rows:
+            raise ValueError("sealed inputs changed")
+    else:
+        write_csv(path, ["file", "sha256"], seal_rows)
     return combined_hex, seal_rows
 
 
@@ -282,9 +287,11 @@ def match_blocker(rows_dir=ROWS):
         req = b["required_state"].strip()
         guard = b["negation_guard"].strip()
         matches = by_artifact.get(art, [])
+        if guard and any(e["new_state"].strip() == guard for e in matches):
+            continue
         for e in matches:
             st = e["new_state"].strip()
-            if st == req and (not guard or st != guard):
+            if st == req:
                 cost_min = float(b["replay_cost_min"])
                 val = float(b["value_score"])
                 cri = round(val / (cost_min / 60.0), 2)
@@ -309,6 +316,11 @@ def build_packet(arm, rows_dir=ROWS):
     """Render a strictly blind reviewer prompt packet for arm in {unguided, text, blocker}."""
     pool = read_csv(os.path.join(rows_dir, "pool_64.csv"))
     events = read_csv(os.path.join(rows_dir, "assumptions.csv"))
+    # Sealed event summaries include citations. Strip them only in the reviewer copy.
+    for event in events:
+        for token in FORBIDDEN_LEAK_TOKENS:
+            mask = " ".join("[redacted]" for _ in token.split())
+            event["summary"] = re.sub(re.escape(token), mask, event["summary"], flags=re.I)
     lines = [
         "# Blind Fork Revival Review Packet (%s arm)" % arm,
         "",
@@ -332,7 +344,7 @@ def build_packet(arm, rows_dir=ROWS):
         for e in events:
             lines.append("- **%s** (%s): %s" % (e["event_id"], e["date"], e["summary"]))
         lines.append("")
-        lines.append("## All 64 Dormant Saved Forks (Outcome-Redacted)")
+        lines.append("## All %d Dormant Saved Forks (Outcome-Redacted)" % len(pool))
         lines.append("")
         for i, f in enumerate(pool, 1):
             lines.append("%02d. `%s` (%s, depth=%s, area=%s)" % (i, f["fork_item"], f["opened"], f["depth"], f["area"] or "general"))
@@ -345,7 +357,7 @@ def build_packet(arm, rows_dir=ROWS):
         cands = match_text(rows_dir)
         pool_map = {r["fork_item"]: r for r in pool}
         ev_map = {e["event_id"]: e for e in events}
-        lines.append("## Candidate Shortlist from Conventional Text Matcher (%d of 64 dormant forks)" % len(cands))
+        lines.append("## Candidate Shortlist from Conventional Text Matcher (%d of %d dormant forks)" % (len(cands), len(pool)))
         lines.append("")
         for i, c in enumerate(cands, 1):
             f = pool_map[c["fork_item"]]
@@ -359,7 +371,7 @@ def build_packet(arm, rows_dir=ROWS):
         cands = match_blocker(rows_dir)
         pool_map = {r["fork_item"]: r for r in pool}
         ev_map = {e["event_id"]: e for e in events}
-        lines.append("## Candidate Shortlist from Blocker-Precondition Graph (%d of 64 dormant forks, ranked by cheap-replay value/hr)" % len(cands))
+        lines.append("## Candidate Shortlist from Blocker-Precondition Graph (%d of %d dormant forks, ranked by cheap-replay value/hr)" % (len(cands), len(pool)))
         lines.append("")
         for i, c in enumerate(cands, 1):
             f = pool_map[c["fork_item"]]
@@ -374,8 +386,8 @@ def build_packet(arm, rows_dir=ROWS):
         raise ValueError("Unknown arm: %s" % arm)
 
     text = "\n".join(lines) + "\n"
-    for tok in FORBIDDEN_LEAK_TOKENS[:3]:
-        if tok in text:
+    for tok in FORBIDDEN_LEAK_TOKENS:
+        if tok.casefold() in text.casefold():
             raise ValueError("Blind packet leaked forbidden token %r" % tok)
     return text
 
@@ -447,11 +459,12 @@ def score_trials(rows_dir=ROWS, views_dir=VIEWS):
 
     # Compute per-trial and per-arm metrics
     packet_words = {}
+    pool_size = len(read_csv(os.path.join(rows_dir, "pool_64.csv")))
     packet_items = {
-        "unguided": 64,
+        "unguided": pool_size,
         "text": len(text_cands),
         "blocker": len(blocker_cands),
-        "small_drafter": 64,
+        "small_drafter": pool_size,
         "small_text": len(text_cands),
         "small_blocker": len(blocker_cands),
     }
@@ -472,7 +485,7 @@ def score_trials(rows_dir=ROWS, views_dir=VIEWS):
         fn = len(tp_set - revived)
         tn = len(tn_set - revived)
         sec = float(t["elapsed_sec"])
-        prec = tp / (tp + fp) if (tp + fp) else 1.0
+        prec = tp / (tp + fp) if (tp + fp) else 0.0
         rec = tp / len(tp_set) if tp_set else 0.0
         f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
         useful_per_hr = tp / (sec / 3600.0) if sec > 0 else 0.0

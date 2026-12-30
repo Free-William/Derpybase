@@ -17,6 +17,7 @@ timers are rows (duty-kinds.csv) and the witness test is rows (witness.csv). Thi
   entry or scheduled task is needed.
 """
 import csv
+from datetime import datetime
 import hashlib
 import json
 import re
@@ -81,6 +82,7 @@ CHECKS = {
 
 class Majordomo:
     def __init__(self, path, box="box", clock=time.time):
+        self.test_faults = False
         self.path, self.box, self.clock = str(path), box, clock
         self.db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
         self.db.row_factory = sqlite3.Row
@@ -129,6 +131,8 @@ class Majordomo:
             if not roles:
                 raise Refused("unknown_event", 400)
             raise Refused("%s_only" % "_or_".join(roles), 403)
+        if "cp" in cmd and (not re.fullmatch(r"[0-9]{1,19}", cmd["cp"]) or int(cmd["cp"]) >= 2**63):
+            raise Refused("invalid_cp", 422)
         payload = canon({k: v for k, v in cmd.items() if k != "cmd_id"})
         now = now if now is not None else self.clock()
         db = self.db
@@ -153,7 +157,7 @@ class Majordomo:
             receipt = self._transition(t, d, cmd, now, mode, role)
             db.execute("insert into receipt values(?,?,?,?,?,?)", (cmd["sender"], cmd["duty"], cmd["cmd_id"],
                                                                      payload, json.dumps(receipt), now))
-            if cmd.get("fail_before_commit") == "yes":          # tests: an injected fault rolls everything back
+            if self.test_faults and cmd.get("fail_before_commit") == "yes":          # tests: an injected fault rolls everything back
                 raise Refused("injected_fault", 500)
             db.execute("commit")
             return receipt
@@ -197,6 +201,9 @@ class Majordomo:
             ex = json.loads(d["exhausted"] or "{}")
             if cmd.get("reason") == "exhausted" and cmd.get("allowance"):
                 ex[cmd["allowance"]] = cmd.get("reset", "unknown")
+            elif old_holder:
+                # Block until retry, reappointment or handback, like an expired offer.
+                d["blocked"] = json.dumps(sorted(set(json.loads(d["blocked"])) | {old_holder}))
             d.update(exhausted=json.dumps(ex), reason=cmd.get("reason", "disconnect"), holder="", since=now,
                      last_verified="")                 # a lost holder's progress never shows as current
             info["old"] = old_holder or cmd.get("old", "")
@@ -230,12 +237,15 @@ class Majordomo:
         elif ev == "available":
             d["cooled_at"] = d["cooled_at"] or 0
         elif ev == "keep_cover":
-            lead_allowance = {r["app"]: r["allowance"] for r in rows("candidates.csv")}.get(d["lead"])
-            d["exhausted"] = json.dumps({k: v for k, v in json.loads(d["exhausted"] or "{}").items()
-                                         if k != lead_allowance})
             d["cooled_at"] = now + int(self.kind(d)["cooldown_s"])
         elif ev == "handback":
             d.update(holder=d["lead"], since=now, last_cp_at=now, blocked="[]")
+        if ev in ("resume", "reconcile"):
+            d["since"] = now
+        if ev in ("keep_cover", "appoint", "reassign", "handback"):
+            lead_allowance = {r["app"]: r["allowance"] for r in rows("candidates.csv")}.get(d["lead"])
+            d["exhausted"] = json.dumps({k: v for k, v in json.loads(d["exhausted"] or "{}").items()
+                                         if k != lead_allowance})
         if ev in ("lost", "offer", "handback", "appoint", "reassign"):
             d["cooled_at"] = now + int(self.kind(d)["cooldown_s"]) if ev == "offer" else d["cooled_at"]
         text = ""
@@ -314,11 +324,16 @@ class Majordomo:
 
         for d in self.duties():
             k = self.kind(d)
+            if d["paused"] or d["risk"]:
+                continue
             forced = (inject or {}).get(d["duty"])
             if forced == "expired" and d["state"] == "offered":
                 go(d, "expired", "SIMULATED")
                 continue
             sig = signals.get(d["holder"]) if d["holder"] else None
+            reset = "unknown"
+            if isinstance(sig, dict):
+                sig, reset = sig["meaning"], sig["reset"]
             ex = json.loads(d["exhausted"] or "{}")
             back = [a for a, reset in ex.items() if _passed(reset, now)]
             if forced == "available" or (d["state"] == "covering" and allowance.get(d["lead"]) in back
@@ -330,9 +345,9 @@ class Majordomo:
                 go(d, "retry", cleared="|".join(back), why="allowance %s reset" % ", ".join(back))
                 continue
             if d["state"] in ("active", "loaded", "covering", "returning", "accepted") and not d["paused"]:
-                stale = now - (d["last_cp_at"] or d["since"]) > int(k["grace_s"]) * (int(k["retries"]) + 1)
+                stale = now - max(d["last_cp_at"] or 0, d["since"]) > int(k["grace_s"]) * (int(k["retries"]) + 1)
                 if sig == "exhausted":
-                    go(d, "lost", reason="exhausted", allowance=allowance.get(d["holder"], ""))
+                    go(d, "lost", reason="exhausted", reset=reset, allowance=allowance.get(d["holder"], ""))
                 elif stale:
                     go(d, "lost", reason="disconnect past %ss grace and %s retries" % (k["grace_s"], k["retries"]))
                 else:
@@ -379,13 +394,14 @@ class Majordomo:
 def _passed(reset, now):
     """True when a recorded reset time (ISO 8601 UTC) has passed. Unknown stays unknown (A1): never True."""
     try:
-        return time.mktime(time.strptime(reset[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone <= now
-    except (TypeError, ValueError):
+        stamp = datetime.fromisoformat(reset.replace("Z", "+00:00"))
+        return stamp.tzinfo is not None and stamp.timestamp() <= now
+    except (AttributeError, TypeError, ValueError, OverflowError, OSError):
         return False
 
 
 def read_signals(home, apps, since):
-    """{app: meaning} from each agent's wake log written after `since` (capacity-signals.csv). Exhausted beats
+    """{app: meaning or a dict with meaning and reset} from each agent's wake log written after `since` (capacity-signals.csv). Exhausted beats
     disconnect beats transient."""
     order = {"exhausted": 3, "disconnect": 2, "transient": 1}
     out = {}
@@ -394,10 +410,20 @@ def read_signals(home, apps, since):
         if not log.exists() or log.stat().st_mtime < since:
             continue
         text = log.read_bytes()[-20000:].decode("utf-8", "replace")
+        headers = list(re.finditer(r"(?im)^(?:\d{4}-\d{2}-\d{2}\S*\s+)?wake\b", text))
+        if headers:
+            text = text[headers[-1].start():]
+        reset = None
         for r in rows("capacity-signals.csv"):
+            if r["app"] in ("*", app) and r["meaning"] == "reset_hint":
+                match = re.search(r["pattern"], text, re.I)
+                if match and _passed(match.group(2).strip(), float("inf")):
+                    reset = match.group(2).strip()
             if r["app"] in ("*", app) and r["meaning"] in order and re.search(r["pattern"], text, re.I):
                 if order[r["meaning"]] > order.get(out.get(app), 0):
                     out[app] = r["meaning"]
+        if reset and out.get(app) == "exhausted":
+            out[app] = {"meaning": "exhausted", "reset": reset}
     return out
 
 
@@ -409,8 +435,10 @@ def read_inbox(md, inbox, done_dir=None):
     if not inbox.is_dir():
         return out
     for f in sorted(inbox.glob("*.json")):
+        if not f.is_file():
+            continue
         try:
-            cmd = json.loads(f.read_text("utf-8"))
+            cmd = json.loads(f.read_text("utf-8-sig"))
             if cmd.get("role") in ("owner", "monitor"):
                 raise Refused("owner_and_monitor_commands_never_come_from_the_inbox", 403)
             cmd.pop("role", None)
@@ -424,8 +452,13 @@ def read_inbox(md, inbox, done_dir=None):
             res, sub = {"ok": False, "refused": "unreadable: %s" % e}, "refused"
         dest = inbox / sub
         dest.mkdir(exist_ok=True)
-        f.replace(dest / f.name)
-        (dest / (f.stem + ".receipt.json")).write_text(json.dumps(res, indent=1), "utf-8")
+        stem = f.stem
+        n = 0
+        while (dest / (stem + ".json")).exists() or (dest / (stem + ".receipt.json")).exists():
+            n += 1
+            stem = "%s-%d" % (f.stem, n)
+        f.rename(dest / (stem + ".json"))
+        (dest / (stem + ".receipt.json")).write_text(json.dumps(res, indent=1), "utf-8")
         out.append((f.name, res))
     return out
 

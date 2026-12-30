@@ -54,6 +54,32 @@ class Tmp(unittest.TestCase):
 
 
 class GateTest(Tmp):
+    def test_custom_build_stays_beside_rows(self):
+        root = os.path.join(self.tmp, "custom")
+        data = os.path.join(root, "rows")
+        shutil.copytree(self.tmp, data, ignore=shutil.ignore_patterns("custom"))
+        _, _, _, outputs = forks.build(data, at=AT)
+        for rel in outputs:
+            self.assertTrue(os.path.isfile(os.path.join(root, rel)))
+
+    def test_closed_origin_and_pick(self):
+        options = [row("fork:x/a", "label", "A"), row("fork:x/b", "label", "B")]
+        self.refuse(options + pick("a") + [row("fork:x", "human_pick", "b")], "fresh")
+        self.refuse(options + pick("a") + pick("b"), "receipt")
+        self.refuse(options + [row("fork:x", "origin", "reconstructed")], "origin")
+        self.refuse([row("fork:x", "status", "closed"), row("fork:x", "ask", "Again?")], "closed")
+
+    def test_invalid_rows_and_seals(self):
+        with self.assertRaises(forks.Refused):
+            forks.check_log([row("fork:x/a", "depth", "unknown")])
+        with self.assertRaises(forks.Refused):
+            forks.check_seals([], [{"rows": "abc"}])
+
+    def test_upgrade(self):
+        forks.append([row("fork:x/a", "label", "A"), row("fork:x", "chose", "a"),
+                      row("fork:x", "stakes", "irreversible")], self.tmp)
+        self.assertTrue({"K2", "K7"} <= {f["check"] for f in self.flags()[1]})
+
     def refuse(self, rows, words):
         with self.assertRaises(forks.Refused) as e:
             forks.append(rows, self.tmp)
@@ -579,7 +605,8 @@ class HistoryTest(Helpers):
         self.assertNotIn("K2", {f["check"] for f in self.flags()[1]})
         forks.append([row("fork:x", "stakes", "costly", "2026-12-08T11:00Z"), row("fork:x", "chose", "b", "2026-12-08T11:00Z"),
                       row("fork:x", "why", "w2", "2026-12-08T11:00Z")], self.tmp)
-        self.assertIn(("K2", "fork:x"), self.ids(self.flags()[1]))
+        details = [f["detail"] for f in self.flags()[1] if (f["check"], f["item"]) == ("K2", "fork:x")]
+        self.assertIn("when b was chosen", " ".join(details))
 
     def test_k1_every_choice(self):
         self.opened()
@@ -779,9 +806,12 @@ class AnalysisTest(Helpers):
     def test_origin_changed_after_pick_keeps_readiness(self):
         self.good()
         forks.append(pick("b", "2026-12-08T12:00Z"), self.tmp)
-        forks.append([row("fork:x", "origin", "reconstructed", "2026-12-08T13:00Z")], self.tmp)
+        with self.assertRaises(forks.Refused):
+            forks.append([row("fork:x", "origin", "reconstructed", "2026-12-08T13:00Z")], self.tmp)
         st, fl = self.flags()
-        a = forks.analyse(st, self.depths, fl, self.log)
+        # Preserve replay of historical rows written before origin was frozen.
+        self.log.append(row("fork:x", "origin", "reconstructed", "2026-12-08T13:00Z"))
+        a = forks.analyse(forks.fold(self.log), self.depths, fl, self.log)
         self.assertEqual((a["swaps_ready"], a["swaps_unknown"]), (["x"], []))
 
     def test_choice_after_pick_is_not_a_swap(self):
@@ -803,8 +833,12 @@ class AnalysisTest(Helpers):
 
     def test_reconstructed_readiness_unknown(self):
         self.good()
-        forks.append([row("fork:x", "origin", "reconstructed"), *pick("b", "2026-12-08T12:00Z")], self.tmp)
-        st, fl = self.flags()
+        # A historical reconstruction declares origin at opening.
+        log = forks.load_log(self.tmp)
+        log.insert(1, row("fork:x", "origin", "reconstructed"))
+        log.extend(pick("b", "2026-12-08T12:00Z"))
+        self.log = log
+        st, fl = forks.fold(log), forks.run_checks(log, self.depths, self.checks, AT)
         a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps_ready"], a["swaps_unknown"]), ([], ["x"]))
 

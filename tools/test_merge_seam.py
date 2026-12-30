@@ -23,6 +23,12 @@ class Merge(unittest.TestCase):
                 seam.append([base, one, bad], 'id')
 
     def test_git(self):
+        self.merge_fixture(False)
+
+    def test_divergent_seals_refuse_before_writes(self):
+        self.merge_fixture(True)
+
+    def merge_fixture(self, divergent):
         with tempfile.TemporaryDirectory(dir=seam.ROOT) as tmp:
             root = Path(tmp)
             def run(*args, ok=True):
@@ -65,6 +71,8 @@ class Merge(unittest.TestCase):
                 with (mod / 'rows/log.csv').open('a') as f:
                     f.write(f'2026-12-24T00:00:00Z,test,fork:{branch},ask,Why?\n')
                 run(sys.executable, 'modules/forks/forks.py', 'build')
+                if branch == "incoming" and not divergent:
+                    git("restore", "modules/forks/rows/seals.csv")
                 for bundle in root.glob("DERPYBASE-*.md"):
                     bundle.write_text(bundle.read_text().replace("initial", branch))
                 for f in (unknown, manifest):
@@ -77,6 +85,10 @@ class Merge(unittest.TestCase):
             self.assertEqual(path.read_bytes(), before)
             git('checkout', '--ours', 'other')
             git('add', 'other')
+            if divergent:
+                run(*cmd, "--write", ok=False)
+                self.assertEqual(path.read_bytes(), before)
+                return
             run(*cmd)
             self.assertEqual(path.read_bytes(), before)
             run(*cmd, '--write')

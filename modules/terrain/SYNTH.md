@@ -27,3 +27,17 @@ off no node. Studio draws it all as the Brain Carnival layer (`data/examples/ins
 
 Anyone can walk a branch with their own AI, or a small one such as Qwen: give it the run folder's ASK.md and this
 page. What it writes comes back through the same gate and lands in the same tree, credited to it.
+
+## Plain words, tested
+
+Every bubble and every sound description has to land with a person who has never seen the rows.
+
+- `rows/calls.csv` holds the call made on each branch (walked, tabled, dropped), its reason, what was preferred
+  instead, what would bring it back, and the bubble. Rows written as the call is made are `recorded`; rows worked out
+  afterwards from the record (`calls.py`) are `reconstructed`, with the evidence named.
+- `rows/sound-words.csv` turns studio settings into what you'd hear ("cutoff low: dark, muffled, as if behind a
+  door"), so a bubble says "a slow, dark pad that breathes" rather than numbers. It is built from Groovy's control rows.
+- `rows/words-tests.csv` is the scoreboard: a reader (a fresh model of a given size, or a person) reads only the text
+  and says back what was decided and why, or what the sound is like; the verdict and any word they didn't know are
+  kept. The same subjects are written by small and large models at growing context lengths (one branch, a tree, a
+  long project), so where a small model is enough and where a bigger one is needed is measured, not assumed.

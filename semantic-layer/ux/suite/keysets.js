@@ -45,12 +45,14 @@
   function plural(w, n) { return n === 1 ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'; }
   function onNow(k) { return (st.filters || []).some(function (f) { return f[0] === 'key' && f[2] === k.id; }); }
   function reaches(k, ds) { return !!S.fieldOf(ds, k.key); }
-  function apply(k) {
+  function apply(k, say) {
+    var ds0 = st.ds;
     keysOf(k).then(function (keys) {
+      if (st.ds !== ds0 && !reaches(k, st.ds)) return;   /* the person moved to a table this flag can't reach while its keys loaded (Codex, PR 102) */
       A.push();
       st.filters = (st.filters || []).filter(function (f) { return !(f[0] === 'key' && f[2] === k.id); });
       st.filters.push(['key', k.key, k.id, keys, k.label]);
-      A.paint('Key flag on: ' + k.label + ' (' + keys.length + ')');
+      A.paint(say || ('Key flag on: ' + k.label + ' (' + keys.length + ')'));
       if (window.FEEL) try { FEEL.play('snap'); } catch (e) { }
     });
   }
@@ -58,13 +60,12 @@
   /* a person's own flag: the keys left on this table after its filters, saved as a proposed row */
   function makeFromHere() {
     var s = srcOf(st.ds), key = (forSource(st.ds)[0] || {}).key; if (!s || !key || !S.fieldOf(st.ds, key)) return;
-    var outs = (st.filters || []).filter(function (f) { return f[0] !== 'key'; });
-    var rows = window.SUITE_FILTERS ? SUITE_FILTERS.apply(S.D[st.ds], outs.filter(function (f) { return f.length !== 2; })) : S.D[st.ds];
-    rows = rows.filter(function (r) { return outs.filter(function (f) { return f.length === 2; }).every(function (f) { return r[f[0]] === f[1]; }); });
+    var outs = st.filters || [], shown = A.last && A.last();
+    var rows = shown && shown.rows ? shown.rows : S.D[st.ds];   /* exactly the rows the view draws: every filter, key flags included, in the view's own order (Antigravity PR102-AG-02) */
     var keys = S.kit.uniq(rows.map(function (r) { return r[key]; })).filter(function (v) { return v != null && v !== ''; });
-    var lab = outs.map(function (f) { return window.SUITE_FILTERS ? SUITE_FILTERS.label(f) : String(f); }).join('; ') || 'Everything on ' + S.byId('datasets', st.ds).title;
+    var lab = outs.filter(function (f) { return f && f[0] !== 'rid'; }).map(function (f) { return f[0] === 'key' ? f[4] : window.SUITE_FILTERS ? SUITE_FILTERS.label(f) : String(f); }).join('; ') || 'Everything on ' + S.byId('datasets', st.ds).title;
     var k = { id: 'mine-' + Date.now().toString(36), source: srcId(s), label: lab, from: st.ds, key: key, where: '', about: 'Made by you from ' + S.byId('datasets', st.ds).title + '; kept in this browser as a proposed flag', origin: 'proposed', keys: keys };
-    saveMine(mine().concat([k])); apply(k);
+    saveMine(mine().concat([k])); apply(k, 'Saved your flag: ' + keys.length + ' ' + plural(key, keys.length) + ' (' + lab + ')');
   }
   /* the block in the Fields pane: every flag of this source as a card with its share of keys as a little bar */
   var counts = {};

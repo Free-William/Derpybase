@@ -522,7 +522,7 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 #panel .chip .nm{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;line-height:1.2}#panel .chip .unit{display:none}   /* the name gets the room; its unit sits in the tooltip */
 /* the rich tooltip takes over from the old dark hover note */
 #panel .chip:hover .about,#panel .chip:focus .about{display:none}
-.ftip{position:fixed;z-index:99;width:250px;padding:12px 12px 10px;border-radius:12px;background:var(--panel,#fff);color:var(--ink,#1b1e28);border:1px solid var(--line,#d9dbe3);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:12px;line-height:1.35;animation:ftin .16s ease-out}
+.ftip{position:fixed;z-index:99;width:250px;padding:12px 12px 10px;border-radius:12px;background:var(--card,#fff);color:var(--ink,#1b1e28);border:1px solid var(--line,#d9dbe3);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:12px;line-height:1.35;animation:ftin .16s ease-out}
 .ftip .srcband{left:10px;right:10px;height:4px}
 @keyframes ftin{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
 .fth{display:flex;gap:6px;align-items:baseline}.fth b{font-size:13.5px}.ftu,.ftk{font-size:10.5px;opacity:.65}.ftk{margin-left:auto;text-transform:uppercase;letter-spacing:.06em}
@@ -531,7 +531,7 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 .ftg{display:block;opacity:.7;margin-bottom:6px}
 .fts,.ftgr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}.ftl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;width:44px}
 .ftchip{padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--oc) 16%,transparent);border:1px solid var(--oc);font-size:11px}
-.ftsyn{padding:1px 7px;border-radius:99px;border:1px dashed #8a3ffc;color:#8a3ffc;font-size:11px}
+.ftsyn{padding:1px 7px;border-radius:99px;border:1px dashed #8a3ffc;color:var(--ink,#1b1e28);background:color-mix(in srgb,#8a3ffc 14%,transparent);font-size:11px}   /* text in the look's ink: readable on light and dark */
 .ftfrom{margin-top:4px;font-family:ui-monospace,monospace;font-size:10.5px;opacity:.7;overflow-wrap:anywhere}
 .ftgr .nub{position:static;overflow:visible}
 @media (prefers-reduced-motion:reduce){.ftip{animation:none}}
@@ -565,3 +565,7 @@ body[data-calm="1"] .zone-lit,body[data-calm="1"] .czt{animation:none;transition
 .ctx.radial .ctitle .czone.hub.peeking{font-style:italic}
 @media (prefers-reduced-motion:reduce){.ctx,.ctx .citem,.ctx .czt{transition:none}}
 .ctx.radial.zoned .ctitle{flex-direction:column}
+/* the save-a-flag button answers the press (Codex gamer check, PR 102): fill on hover, a squeeze on press; the toast carries the count and Undo */
+.ksmake{transition:background .15s,transform .1s}.ksmake:hover{background:color-mix(in srgb,var(--acc,#2f5bd3) 12%,transparent)}.ksmake:active{transform:scale(.97);background:color-mix(in srgb,var(--acc,#2f5bd3) 22%,transparent)}
+.kscard.mine.on{animation:ksnew .5s ease-out}@keyframes ksnew{from{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#2f5bd3) 45%,transparent)}to{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.ksmake,.kscard.mine.on{transition:none;animation:none}.ksmake:active{transform:none}}

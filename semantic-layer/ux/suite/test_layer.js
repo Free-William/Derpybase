@@ -46,6 +46,37 @@ module.exports = async function (p, ok, go, settle, errs) {
   await p.mouse.move(600, 500); await settle(200); ok(await p.locator('.ftip').count() === 0, 'L-05e the tooltip leaves with the pointer');
   await go('?ds=gw-month'); await settle(1500);
   ok(await p.evaluate(() => [...document.querySelectorAll('#pane-fields .chip .srcband')].every(b => b.classList.contains('synth'))), 'L-05f synthetic fields show a hatched band, not a badge on each');
+  // ---- L-06: "flag what's left" keeps exactly the keys the view shows, key flags and one-value filters included (PR102 reviews: Codex, Antigravity AG-02)
+  await go('?ds=wd-year&viz=line&flag=wd-women-top'); await settle(2500);
+  await p.locator('#pane-fields .ksmake').click(); await settle(800);
+  const m1 = await p.evaluate(() => { const f = SUITE_APP.st.filters.filter(x => x[0] === 'key' && /^mine-/.test(x[2])); return f.length ? f[f.length - 1][3].length : -1; });
+  ok(m1 === 36, 'L-06a flagging what is left after a 36-country flag keeps 36 countries (' + m1 + ')');
+  const lab1 = await p.evaluate(() => { const f = SUITE_APP.st.filters.filter(x => x[0] === 'key' && /^mine-/.test(x[2])); return f.length ? f[f.length - 1][4] : ''; });
+  ok(/women in parliament/i.test(lab1) && !/^Everything/.test(lab1), 'L-06c the saved flag is named after what made it (' + lab1 + ')');
+  await p.evaluate(() => { SUITE_APP.st.filters = SUITE_APP.st.filters.filter(x => x[2] !== 'wd-women-top'); SUITE_APP.paint(); }); await settle(500);
+  const k6 = await p.evaluate(() => { const s = SUITE_APP.st, rows = SUITE.D[s.ds]; return new Set(SUITE_FILTERS.apply(rows, s.filters.filter(f => f.length !== 2)).map(r => r.country)).size; });
+  ok(k6 === 36, 'L-06d the saved flag still holds the 36 after the original flag is taken off (' + k6 + ')');
+  await p.evaluate(() => localStorage.removeItem('suite.keysets.mine')); await go('?ds=wd-year&viz=line&flag=wd-women-top'); await settle(2500);
+  await p.evaluate(() => { SUITE_APP.st.filters.push(['region', 'Europe']); SUITE_APP.paint(); }); await settle(800);
+  const want = await p.evaluate(() => new Set(SUITE_APP.last().rows.map(r => r.country)).size);
+  await p.locator('#pane-fields .ksmake').click(); await settle(800);
+  const m2 = await p.evaluate(() => { const f = SUITE_APP.st.filters.filter(x => x[0] === 'key' && /^mine-/.test(x[2])); return f.length ? f[f.length - 1][3].length : -1; });
+  ok(want > 0 && want < 36 && m2 === want, 'L-06b with Europe on top of the flag it keeps the ' + want + ' countries on screen (' + m2 + ')');
+  await p.evaluate(() => localStorage.removeItem('suite.keysets.mine'));
+
+  // ---- L-07: network hover lights a node's own links only, never a name inside another name (AG-03); a node's colour counts its reverse rows (AG-04)
+  await go('?ds=wd-borders&viz=network&enc=' + encodeURIComponent('from=country;to=neighbour;size=borders;color=region')); await settle(2500);
+  const hv = await p.evaluate(() => { const n = [...document.querySelectorAll('#view .netnode')].find(c => c.__net && c.__net.name === 'Sudan'); n.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+    const on = [...document.querySelectorAll('#view .netlink.on')].map(l => l.__info.say); return { on, bad: on.filter(t => !/(^|[↔→] )Sudan( [↔→]|$|:)/.test(t)) }; });
+  ok(hv.on.length > 0 && hv.bad.length === 0, 'L-07a hovering Sudan lights only Sudan\'s own borders (' + hv.on.length + ' lit, stray: ' + hv.bad.join(' | ') + ')');
+  const pal = await p.evaluate(() => { const rows = SUITE.D['wd-borders'] || []; const mine = [...new Set(rows.filter(r => r.country === 'Palestine').map(r => r.region))]; const n = [...document.querySelectorAll('#view .netnode')].find(c => c.__net && c.__net.name === 'Palestine'); return { mine, cat: n && n.__info.cat }; });
+  ok(!pal.mine.length || (pal.mine.length === 1 && pal.cat === pal.mine[0]), 'L-07b a node takes its own region (Palestine: ' + JSON.stringify(pal) + ')');
+
+  // ---- L-08: the tooltip is solid in the dark look (AG-01)
+  await go('?ds=gw-month&look=arcade'); await settle(1500);
+  await p.locator('#pane-fields .chip', { hasText: 'Paid' }).first().hover(); await settle(800);
+  const bg = await p.evaluate(() => { const t = document.querySelector('.ftip'); return t ? getComputedStyle(t).backgroundColor : 'none'; });
+  ok(bg !== 'none' && !/rgba\([^)]*,\s*0\)$/.test(bg) && bg !== 'transparent', 'L-08 the Arcade tooltip has a solid background (' + bg + ')')
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

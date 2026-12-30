@@ -2203,6 +2203,331 @@ class C97Round11(unittest.TestCase):
         self.assertEqual(b.tableau_calc_to_formula(None, "SUM([Total])", names)[0], None)
 
 
+class C97Leftovers(unittest.TestCase):
+    """The three C97 findings that reproduced on master outside PR 125: Codex's TMDL whitespace P1,
+    its shared-level drill P2 and its calc-id P2. Written from the replays before the fix."""
+    SPACED = ["region ", " region", "region "]
+
+    def _spaced(self, src, as_source=False):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        col = {"name": "area", "source_column": src} if as_source else {"name": src}
+        cost["columns"].append(dict(col, caption="Area", datatype="string"))
+        ir["relationships"][0]["from_column"] = col["name"]
+        return ir
+
+    def test_tmdl_refuses_a_source_column_with_boundary_space(self):
+        for src in self.SPACED:
+            for as_source in (False, True):
+                with tempfile.TemporaryDirectory() as d:
+                    with self.assertRaisesRegex(ValueError, "TMDL export refused.*'Repair cost'.*" + re.escape(repr(src))) as cm:
+                        b.write_tmdl(self._spaced(src, as_source), d)
+                    self.assertIn(".bim export keeps", str(cm.exception))
+
+    def test_bim_keeps_the_spaced_source_column_and_its_join(self):
+        for src in self.SPACED:
+            ir = self._spaced(src)
+            back = b.import_bim(b.to_bim(ir))
+            fc = b.column(b.table(back, "Repair cost"), back["relationships"][0]["from_column"])
+            self.assertEqual(fc.get("source_column") or fc["name"], src, repr(src))
+            again = b.to_bim(back)["model"]["relationships"][0]   # the second export's endpoint
+            self.assertEqual(again["fromColumn"], "Area", repr(src))
+
+    def test_tmdl_control_without_boundary_space_still_writes(self):
+        for src in ("region2", "re gion", "region.(x)"):
+            with tempfile.TemporaryDirectory() as d:
+                b.write_tmdl(self._spaced(src), d)
+                back = b.import_tmdl(d)
+                fc = b.column(b.table(back, "Repair cost"), back["relationships"][0]["from_column"])
+                self.assertEqual(fc.get("source_column") or fc["name"], src)
+
+    @staticmethod
+    def _shared(order):
+        ir = mf.three_state()
+        region = b.table(ir, "Region")
+        region["columns"] += [{"name": n, "datatype": "string"} for n in ("area", "site", "worker")]
+        hs = {"A": {"name": "A", "levels": ["area", "site"]}, "B": {"name": "B", "levels": ["area", "worker"]}}
+        region["hierarchies"] = [hs[k] for k in order]
+        return ir
+
+    @staticmethod
+    def _drill_paths(tds):
+        return [p.get("name") for p in ET.fromstring(tds).iter("drill-path")]
+
+    def test_tableau_receipt_never_calls_a_missing_drill_path_native(self):
+        for order in ("AB", "BA"):
+            ir = self._shared(order)
+            items = {i["item"]: i for i in b.receipt(ir, "tableau")["items"]}
+            paths = self._drill_paths(b.to_tds(ir))
+            self.assertEqual(paths, [order[0]], order)
+            for h in "AB":
+                it = items["Region hierarchy %s" % h]
+                self.assertEqual(it["status"] == "native", h in paths, (order, it))
+            left = items["Region hierarchy %s" % order[1]]
+            self.assertEqual(left["status"], "blocked")
+            self.assertIn("area", left["why"])
+            self.assertIn(repr(order[0]), left["why"])
+
+    def test_power_bi_keeps_both_shared_level_hierarchies(self):
+        ir = self._shared("AB")
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "powerbi")["items"]}
+        self.assertEqual((items["Region hierarchy A"], items["Region hierarchy B"]), ("native", "native"))
+
+    def test_disjoint_drill_paths_both_stay_native(self):
+        ir = self._shared("AB")
+        b.table(ir, "Region")["hierarchies"][1]["levels"] = ["worker", "site"]
+        b.table(ir, "Region")["hierarchies"][0]["levels"] = ["area", "region"]
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(sorted(self._drill_paths(b.to_tds(ir))), ["A", "B"])
+        self.assertEqual((items["Region hierarchy A"], items["Region hierarchy B"]), ("native", "native"))
+
+    def test_tableau_refuses_a_column_named_like_a_generated_calculation(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": calc, "datatype": "string"})
+        with self.assertRaisesRegex(ValueError, "Repair cost.%s and Repair cost measure \\[Approved cost\\]" % calc):
+            b.to_tds(ir)
+
+    def test_tableau_import_holds_a_column_and_calculation_of_one_name(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        tds = b.to_tds(ir)
+        for flat in (False, True):
+            text = tds.replace("physx", calc)
+            if flat:   # without folders, the measure was missing silently
+                root = ET.fromstring(text)
+                for fc in list(root.iter("folders-common")):
+                    root.remove(fc)
+                text = ET.tostring(root, encoding="unicode")
+            back = b.import_tableau(text)
+            held = [u for u in back["inventory"]["unresolved"] if u["item"] == "field [%s]" % calc]
+            self.assertEqual(len(held), 1, back["inventory"]["unresolved"])
+            col = b.column(b.table(back, "Repair cost"), calc)
+            self.assertNotIn("formula", col)
+            self.assertNotEqual(col.get("caption"), "Approved cost")
+            self.assertNotIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+            self.assertEqual(back["relationships"], ir["relationships"])
+
+    def test_tableau_import_without_a_twin_keeps_the_measure(self):
+        ir = mf.three_state()
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+        self.assertEqual(back["inventory"]["unresolved"], [])
+
+
+class C97LeftoversBreakIt(unittest.TestCase):
+    """Antigravity's break-it pass on the C97 leftovers patch: C97L-AG-01..04 and the write_pbip note, ported from the
+    replay, each with a paired control.
+    Written before the fix."""
+
+    @staticmethod
+    def _held(back, nm):
+        return [u for u in back["inventory"]["unresolved"] if u["item"] == "field [%s]" % nm]
+
+    @staticmethod
+    def _metadata_only(ir, phys, target, folders=True, derpy=True):
+        """Desktop writes no <column> for a physical column nobody edited: only its metadata record names it."""
+        root = ET.fromstring(b.to_tds(ir))
+        for col in list(root.findall("column")):
+            if col.get("name") == "[%s]" % phys:
+                root.remove(col)
+        if not folders:
+            for fc in list(root.iter("folders-common")):
+                root.remove(fc)
+        if not derpy:
+            for el in root.iter():
+                el.attrib.pop("{http://www.tableausoftware.com/xml/user}derpy", None)
+        return ET.tostring(root, encoding="unicode").replace(phys, target) if target else ET.tostring(root, encoding="unicode")
+
+    # C97L-AG-01 (P1): a calculation whose name matches a physical column that has only a metadata record
+    def test_import_holds_a_calculation_named_like_a_metadata_only_column(self):
+        for folders, derpy in ((True, True), (False, True), (False, False)):
+            ir = mf.three_state()
+            calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+            b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+            back = b.import_tableau(self._metadata_only(ir, "physx", calc, folders, derpy))   # was a KeyError with folders
+            self.assertEqual(len(self._held(back, calc)), 1, (folders, derpy, back["inventory"]["unresolved"]))
+            col = b.column(b.table(back, "Repair cost"), calc)
+            self.assertNotIn("formula", col)
+            self.assertIsNone(col.get("caption"))
+            self.assertNotIn(col.get("summarize"), ("sum",))
+            self.assertNotIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+            self.assertNotIn("Approved cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+
+    def test_import_holds_a_calculated_dimension_named_like_a_metadata_only_column(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["columns"] += [{"name": "physx", "datatype": "string"},
+                            {"name": "calc_dim", "datatype": "string", "calc": {"dialect": "tableau", "text": "UPPER([region])"}}]
+        back = b.import_tableau(self._metadata_only(ir, "physx", "calc_dim", folders=False))
+        self.assertEqual(len(self._held(back, "calc_dim")), 1, back["inventory"]["unresolved"])
+        self.assertFalse([c for t in back["tables"] for c in t["columns"] if c["name"] == "calc_dim" and c.get("calc")])
+
+    def test_control_a_metadata_only_column_without_a_twin_keeps_everything(self):
+        ir = mf.three_state()
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        back = b.import_tableau(self._metadata_only(ir, "physx", None))
+        self.assertEqual(back["inventory"]["unresolved"], [])
+        self.assertIn("physx", [c["name"] for c in b.table(back, "Repair cost")["columns"]])
+        self.assertIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+
+    # C97L-AG-03 (P2): twins that differ only in case, and nameless <column> elements
+    def test_import_holds_twins_that_differ_only_in_case(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        back = b.import_tableau(b.to_tds(ir).replace("physx", calc.lower()))
+        self.assertTrue([u for u in back["inventory"]["unresolved"] if u["item"].startswith("field [")], back["inventory"])
+        self.assertNotIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+        # two calculations whose names differ only in case
+        root = ET.fromstring(b.to_tds(mf.three_state()))
+        mcol = next(c for c in root.findall("column") if c.get("name") == "[%s]" % calc)
+        twin = ET.fromstring(ET.tostring(mcol))
+        twin.set("name", "[%s]" % calc.lower())
+        twin.set("caption", "Approved cost twin")
+        root.append(twin)
+        back = b.import_tableau(ET.tostring(root, encoding="unicode"))
+        self.assertTrue([u for u in back["inventory"]["unresolved"] if u["item"].startswith("field [")], back["inventory"])
+        ms = [m["name"] for t in back["tables"] for m in t["measures"]]
+        self.assertNotIn("Approved cost twin", ms)
+        self.assertNotIn("approved_cost", ms)
+
+    def test_import_survives_nameless_columns(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        for text in (b.to_tds(ir).replace("physx", calc), b.to_tds(ir)):
+            root = ET.fromstring(text)
+            ET.SubElement(root, "column", {"datatype": "string"})
+            ET.SubElement(root, "column", {"datatype": "string"})
+            back = b.import_tableau(ET.tostring(root, encoding="unicode"))   # was TypeError / AttributeError
+            nameless = [u for u in back["inventory"]["unresolved"] if u["item"] == "column without a name"]
+            self.assertEqual(len(nameless), 2, back["inventory"]["unresolved"])
+
+    def test_control_case_distinct_calculations_both_import(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["measures"].append({"name": "approved_cost_2", "caption": "Approved cost 2", "formula": "sum(Repair cost.cost_cents)"})
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertEqual([u for u in back["inventory"]["unresolved"] if u["item"].startswith("field [")], [])
+        captions = [b.caption(m) for t in back["tables"] for m in t["measures"]]
+        self.assertIn("Approved cost 2", captions)
+
+    # C97L-AG-02 (P1) and C97L-AG-04c (P2): drill paths through levels Tableau can't place
+    @staticmethod
+    def _dax_level_ir():
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"] += [{"name": "dax_tier", "datatype": "string", "calc": {"dialect": "dax", "text": "'Region'[region]"}},
+                           {"name": "area", "datatype": "string"}]
+        reg["hierarchies"] = [{"name": "H_DAX", "levels": ["dax_tier", "region"]},
+                              {"name": "H_VALID", "levels": ["region", "area"]}]
+        return ir
+
+    def test_a_drill_path_through_an_unexportable_level_is_blocked_without_collateral(self):
+        ir = self._dax_level_ir()
+        items = {i["item"]: i for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(items["Region hierarchy H_DAX"]["status"], "blocked")
+        self.assertIn("dax_tier", items["Region hierarchy H_DAX"]["why"])
+        self.assertEqual(items["Region hierarchy H_VALID"]["status"], "native", items["Region hierarchy H_VALID"])
+        tds = b.to_tds(ir)
+        self.assertEqual([p.get("name") for p in ET.fromstring(tds).iter("drill-path")], ["H_VALID"])
+        self.assertNotIn("[dax_tier]", tds)
+        back = b.import_tableau(tds)
+        self.assertEqual([h["name"] for h in b.table(back, "Region")["hierarchies"]], ["H_VALID"])
+
+    def test_control_power_bi_keeps_a_hierarchy_through_a_dax_column(self):
+        ir = self._dax_level_ir()
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "powerbi")["items"]}
+        self.assertEqual((items["Region hierarchy H_DAX"], items["Region hierarchy H_VALID"]), ("native", "native"))
+        bim = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Region")
+        self.assertEqual([h["name"] for h in bim["hierarchies"]], ["H_DAX", "H_VALID"])
+        self.assertIn('hierarchy H_DAX', b.tmdl_files(ir)["tables/Region.tmdl"])
+
+    def test_power_bi_receipt_and_bim_agree_with_tmdl_on_left_out_hierarchies(self):
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"].append({"name": "tab_tier", "datatype": "string", "calc": {"dialect": "tableau", "text": "UPPER([region])"}})
+        reg["hierarchies"] = [{"name": "H_TABCALC", "levels": ["tab_tier", "region"]}, {"name": "H_EMPTY", "levels": []}]
+        items = {i["item"]: i for i in b.receipt(ir, "powerbi")["items"]}
+        bim = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Region")
+        tmdl = b.tmdl_files(ir)["tables/Region.tmdl"]
+        for h in ("H_TABCALC", "H_EMPTY"):
+            self.assertEqual(items["Region hierarchy %s" % h]["status"], "blocked", items["Region hierarchy %s" % h])
+            self.assertNotIn(h, [x["name"] for x in bim.get("hierarchies", [])])
+            self.assertNotIn(h, tmdl)
+        self.assertIn("tab_tier", items["Region hierarchy H_TABCALC"]["why"])
+        # audience-hidden level
+        ir = mf.three_state()
+        ir["audience"] = "public"
+        reg = b.table(ir, "Region")
+        for c in reg["columns"]:
+            c.setdefault("derpy", {})["sensitivity"] = "public"
+        reg["columns"].append({"name": "secret_area", "datatype": "string", "derpy": {"sensitivity": "internal"}})
+        reg["hierarchies"] = [{"name": "H_SECRET", "levels": ["secret_area", "region"]}, {"name": "H_OPEN", "levels": ["region"]}]
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "powerbi")["items"]}
+        self.assertEqual((items["Region hierarchy H_SECRET"], items["Region hierarchy H_OPEN"]), ("blocked", "native"))
+        bim = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Region")
+        self.assertEqual([h["name"] for h in bim["hierarchies"]], ["H_OPEN"])
+
+    def test_tableau_blocks_drill_paths_it_cannot_read_back(self):
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"] += [{"name": "tab_tier", "datatype": "string", "calc": {"dialect": "tableau", "text": "UPPER([region])"}},
+                           {"name": "area", "datatype": "string"}]
+        reg["hierarchies"] = [{"name": "H_TAB", "levels": ["tab_tier", "region"]}, {"name": "H_EMPTY", "levels": []},
+                              {"name": "H_OK", "levels": ["region", "area"]}]
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual((items["Region hierarchy H_TAB"], items["Region hierarchy H_EMPTY"], items["Region hierarchy H_OK"]),
+                         ("blocked", "blocked", "native"))
+        tds = b.to_tds(ir)
+        self.assertEqual([p.get("name") for p in ET.fromstring(tds).iter("drill-path")], ["H_OK"])
+        back = b.import_tableau(tds)   # the receipt and the round trip agree
+        self.assertEqual([h["name"] for h in b.table(back, "Region")["hierarchies"]], ["H_OK"])
+        self.assertFalse([u for u in back["inventory"]["unresolved"] if u["item"].startswith("drill path")])
+
+    # C97L-AG-04a (P2): each clashing field names the path that kept it
+    def test_a_multi_clash_names_each_fields_own_path(self):
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"] += [{"name": n, "datatype": "string"} for n in ("area", "site", "worker", "zone")]
+        reg["hierarchies"] = [{"name": "PathA", "levels": ["area", "site"]}, {"name": "PathB", "levels": ["worker", "zone"]},
+                              {"name": "PathC", "levels": ["area", "worker"]}]
+        why = {i["item"]: i for i in b.receipt(ir, "tableau")["items"]}["Region hierarchy PathC"]["why"]
+        self.assertRegex(why, r"area is already in drill path 'PathA'")
+        self.assertRegex(why, r"worker is already in drill path 'PathB'")
+
+    # C97L-AG-04b (P2): a measure the .tds never writes can't collide
+    def test_a_dax_only_measure_does_not_block_a_column_with_its_id(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["measures"].append({"name": "dax_only", "expression": {"dax": "SUM('Repair cost'[paid])"}})
+        cid = b.tableau_measure_name(ir, "Repair cost", "dax_only")
+        cost["columns"].append({"name": cid, "datatype": "string"})
+        self.assertIn("[%s]" % cid, b.to_tds(ir))
+
+    def test_control_a_tableau_expression_measure_still_blocks_its_id(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["measures"].append({"name": "tab_only", "expression": {"tableau": "SUM([paid])"}})
+        cid = b.tableau_measure_name(ir, "Repair cost", "tab_only")
+        cost["columns"].append({"name": cid, "datatype": "string"})
+        with self.assertRaisesRegex(ValueError, "Tableau export refused"):
+            b.to_tds(ir)
+
+    # NOTE-PBIP-ATOM: a refused TMDL export leaves nothing behind
+    def test_write_pbip_refusal_writes_nothing(self):
+        ir = C97Leftovers()._spaced("region ")
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "pbip")
+            with self.assertRaisesRegex(ValueError, "TMDL export refused"):
+                b.write_pbip(ir, out)
+            left = [os.path.join(r, f) for r, _d, fs in os.walk(d) for f in fs]
+            self.assertEqual(left, [])
+
+
 def _r3_aud_ir():
     """C97R3-02's model: internal export of a model with restricted columns, a restricted measure, measures over them,
     a sort-by column, a relationship on restricted keys, and a hold on a restricted column's source attribute."""

@@ -13,6 +13,8 @@ proposed rows only:
   python ollama_route.py embed MODEL asks.csv [--sweep]   --sweep: choose settings on blind set 1 + our asks only
   python ollama_route.py choose MODEL asks.csv
   python ollama_route.py combine MODEL asks.csv   detectors plus the model's picks (union), from the choose output
+  python ollama_route.py cascade MODEL EMBED asks.csv   the chat model decides; when it says none, the embedding
+                                                     model's pick fills in (from the choose and embed outputs)
 
 Writes out/route-<model>-<arm>-<asks>.csv (id, needs, detectors, model, detectors_then_model, raw, origin, status).
 Set OLLAMA_HOST if Ollama isn't on localhost:11434.
@@ -138,7 +140,24 @@ def combine(model, path):
     return rows
 
 
+def cascade(model, embed_model, path):
+    """The chat model decides; the embedding model fills in only when the chat model says none. On blind sets 2 and 3
+    this scored 26 and 23 against Qwen alone's 27 and 24 (trials/dialect/plan-blind-4.csv)."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    slug = lambda m: re.sub(r"[^a-z0-9]+", "-", m.lower())  # noqa: E731
+    emb = {r["id"]: r for r in C.read(os.path.join(C.OUT, "route-%s-embed-%s.csv" % (slug(embed_model), stem)))}
+    rows = []
+    for r in C.read(os.path.join(C.OUT, "route-%s-choose-%s.csv" % (slug(model), stem))):
+        pick = r["model"] if r["model"] != "none" else emb[r["id"]]["model"]
+        rows.append(dict(r, detectors_then_model=pick, origin="meaning-router %s then %s" % (model, embed_model)))
+    return rows
+
+
 def main(argv):
+    if len(argv) >= 4 and argv[0] == "cascade":
+        report(cascade(argv[1], argv[2], argv[3]))
+        print("(the detectors_then_model line above is the chat model, then the embedding model when it says none)")
+        return
     if len(argv) >= 3 and argv[0] == "combine":
         rows = combine(argv[1], argv[2])
         report(rows)

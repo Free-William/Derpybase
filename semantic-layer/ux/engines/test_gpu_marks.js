@@ -128,6 +128,8 @@ async function openSuiteView(p, look, viz) {
   for (const look of ['desk', 'arcade']) {
     await openSuiteView(p, look, 'bar');
     await p.waitForTimeout(260);
+    /* bars measured mid-grow put the scrub beside them on a slow runner (left behind=1): let every animation end, 4 s at most */
+    await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
     const barBoxes = await p.evaluate(() => [...document.querySelectorAll('#view rect.mk.grow')].slice(0, 5).map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }));
     // (a) Per-mark trailing hover wake while scrubbing across consecutive bars (each bar left behind is counted, so a slow
     //     runner whose earlier wakes already faded still shows them; maxWake is the bar still under the cursor)
@@ -135,6 +137,8 @@ async function openSuiteView(p, look, viz) {
     for (let bi = 0; bi < Math.min(3, barBoxes.length); bi++) {
       await p.mouse.move(barBoxes[bi].x + barBoxes[bi].w / 2, barBoxes[bi].y + barBoxes[bi].h * 0.4);
       await p.waitForTimeout(55);
+      /* a busy browser coalesces moves (left behind=0 under load): wait until this bar really has the cursor, 1.5 s at most */
+      await p.waitForFunction(bi => { const st = document.getElementById('view').__derpyGpuMarks; return st && st.hovered === document.querySelectorAll('#view rect.mk.grow')[bi]; }, bi, { timeout: 1500 }).catch(() => 0);
     }
     const wakeSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
     const trailed = wakeSnap.firedWakes - wake0;

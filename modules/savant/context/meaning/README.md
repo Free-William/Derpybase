@@ -94,3 +94,21 @@ Four model families each wrote 38 asks blind: Antigravity (Gemini), Codex (OpenA
 - **The detectors add nothing on top of Qwen,** but they are cheap and run with no model at all. They stay as the floor for a machine without one.
 
 Proposed shape: the detectors run first everywhere. Where a box has Qwen 3.5 4B, Qwen proposes the packages, its picks are written as proposed rows, and the loader applies them under the usual rules. Nomic is a fallback for a box that can run an embedding model but not a chat model.
+
+## Size ladder (12-30, Codex on BEAST, settings frozen)
+
+The same `choose` prompt on blind sets 2, 3 and 4 (38 asks each, 114 in all). The rows are `ladder.csv`, and each run is in `out/route-<model>-choose-<set>.csv`.
+
+| Model | Quant | GB | Set 2 | Set 3 | Set 4 | Total /114 | No-pack right /24 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Qwen 3.5 0.8B | Q8_0 | 1.3 | 7 | 16 | 16 | 39 | 14 |
+| Qwen 3.5 2B | Q8_0 | 2.7 | 10 | 20 | 21 | 51 | 3 |
+| Qwen 3.5 4B | Q4_K_M | 3.3 | 27 | 24 | 29 | 80 | 23 |
+| Qwen 3.5 9B | Q4_K_M | 6.6 | 25 | 27 | 30 | 82 | 24 |
+| Gemma 4 E2B | Q4_K_M | 4.6 | 14 | 21 | 22 | 57 | 10 |
+| Phi-4 mini | Q4_K_M | 2.5 | 3 | 10 | 13 | 26 | 2 |
+
+- 4B is the knee: 9B adds 2 of 114 at twice the size. Below 4B, scores drop fast, and 2B almost never says "no package".
+- Time on CPU (`cpu.csv`): 4B Q4 with 2 threads on BEAST takes about 20 s a warm ask and holds 3.7 GB. On the sandbox Space's own 2 vCPUs, one ask to its Qwen3 1.7B Q8 took 202 s (through `ROUTE_V1`), and it answered with ids that aren't packages. Space CPUs are much slower than BEAST's, so 4B there would likely take several minutes an ask.
+- Not yet run: Qwen3 1.7B (the Space's model) and Qwen 3.5 4B Q8. Sizes and quants vary together, and sets 3 and 4 were written by the Qwen and Phi families.
+- Qwen publishes no GGUF for 3.5 4B. The ggml-org conversion exists, but switching publisher for the Space's pinned file is its own decision.

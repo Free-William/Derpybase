@@ -1,3 +1,5 @@
+import contextlib
+import io
 import csv, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -54,6 +56,33 @@ class T(unittest.TestCase):
                 A.duos("x")
         finally:
             A.rows = old
+
+    def test_three_member_set_has_one_triple(self):
+        old = A.rows
+        A.rows = lambda n: [{"set": "x", "members": "wick rivet patch", "source": ""}] if n == "sets.csv" else old(n)
+        try:
+            _, _, arm_rows = A.arms("x")
+        finally:
+            A.rows = old
+        triples = [frozenset(n) for a, n in arm_rows if a.endswith("triple")]
+        self.assertEqual(len(triples), 1)
+
+    def test_lock_rows_refused_when_wrong(self):
+        old = A.rows
+        cases = {
+            "archetypes.csv": lambda r: r + [dict(r[0])],
+            "lock.csv": lambda r: [dict(x, status="zombie") if x["archetype"] == "chorus" else x for x in r],
+            "folds.csv": lambda r: [dict(x, status="proposed") for x in r],
+        }
+        for name, bend in cases.items():
+            A.rows = lambda n, name=name, bend=bend: bend(old(n)) if n == name else old(n)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    rc = A.check()
+            finally:
+                A.rows = old
+            self.assertEqual(rc, 1, name)
+            self.assertIn("A11", out.getvalue(), name)
 
     def test_idle_has_only_locked(self):
         live = {a["archetype"] for a in A.locked()}

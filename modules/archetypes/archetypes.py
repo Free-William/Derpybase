@@ -59,6 +59,16 @@ def check():
         if set(m) - {a["archetype"] for a in arch}:
             bad.append(f"A9 set {r['set']} names an unknown archetype")
     lock = rows("lock.csv")
+    for name, ids in (("archetypes.csv", [a["archetype"] for a in arch]), ("lock.csv", [r["archetype"] for r in lock])):
+        for v in sorted({x for x in ids if ids.count(x) > 1}):
+            bad.append(f"A11 {name} lists {v} more than once")
+    for r in lock:
+        if r["status"] not in ("locked", "folded"):
+            bad.append(f"A11 lock.csv {r['archetype']}: status {r['status']!r} is not locked or folded")
+    for r in rows("folds.csv"):
+        want = "chosen" if r["in_set"] == "six" else "not-chosen"
+        if r["status"] != want:
+            bad.append(f"A11 folds.csv {r['archetype']}/{r['in_set']}: status {r['status']!r}, want {want} after the six-lock")
     if sorted(r["archetype"] for r in lock) != sorted(a["archetype"] for a in arch):
         bad.append("A8 lock.csv must cover every archetype exactly once")
     six = {r["set"]: set(r["members"].split()) for r in rows("sets.csv")}.get("six", set())
@@ -174,7 +184,7 @@ def arms(set_name):
     if len(members) >= 3:
         best = max(combinations(members, 3), key=lambda t: s(t[0], t[1]) + s(t[0], t[2]) + s(t[1], t[2]))
         built.append(("similar-triple", *sorted(best, key=lambda m: -sum(s(m, o) for o in best if o != m)), ))
-        for p in members:
+        for p in (members if len(members) >= 4 else []):   # with three, every triple is the whole set
             near = sorted((o for o in members if o != p), key=lambda o: (-s(p, o), o))
             built.append(("similar-triple", p, near[0], near[1]))
             built.append(("different-triple", p, near[-2], near[-1]))
@@ -218,8 +228,8 @@ if __name__ == "__main__":
         outd = HERE / "out"; outd.mkdir(exist_ok=True)
         with open(outd / f"similarity-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f); w.writerow(["a", "b", "similarity"])
-            for a in members:
-                for b in members:
+            for a in sorted(members):
+                for b in sorted(members):
                     if a < b:
                         w.writerow([a, b, sim[(a, b)]])
         with open(outd / f"arms-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:

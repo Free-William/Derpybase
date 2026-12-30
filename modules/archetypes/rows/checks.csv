@@ -9,3 +9,4 @@ A7,Tier budgets strictly grow,Smaller tiers nest inside larger ones
 A8,"lock.csv covers every archetype once; locked ones equal the six-set in sets.csv; a folded one names where it went",The soft reset must say exactly which archetypes are live and where folded pools went
 A9,"A set in sets.csv repeats no member and names only known archetypes",A repeated member made arm generation crash (Codex review of PR 141)
 A10,"idle.csv assigns only locked archetypes",The idle rotation still assigned the folded Chorus after the lock (Codex review of PR 141)
+A11,"archetypes.csv and lock.csv list each archetype once; lock status is locked or folded; folds.csv matches the six-lock","Duplicate ids passed the check and clobbered card(), and a stray lock status or a still-proposed fold passed silently (Antigravity recheck of PR 144)"

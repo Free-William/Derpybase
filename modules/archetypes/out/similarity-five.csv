@@ -1,11 +1,11 @@
 a,b,similarity
-ember,skye,0.042
-ember,wick,0.191
-ember,rivet,0.192
-skye,wick,0.02
 bramble,ember,0.043
+bramble,rivet,0.022
 bramble,skye,0.188
 bramble,wick,0.021
-bramble,rivet,0.022
+ember,rivet,0.192
+ember,skye,0.042
+ember,wick,0.191
 rivet,skye,0.021
 rivet,wick,0.198
+skye,wick,0.02

@@ -51,7 +51,6 @@ FAILED = re.compile(r"^(FAIL: |FAIL )", re.M)
 ERRORED = re.compile(r"^ERROR: ", re.M)
 RAN = re.compile(r"^Ran (\d+) tests?", re.M)
 NO_TESTS = re.compile(r"(?:^Ran 0 tests?\b|\bno tests ran\b|\bcollected 0 items\b)", re.M)
-NOT_RUN = re.compile(r"Failed to import test module|ImportError: |SyntaxError|IndentationError|ModuleNotFoundError")
 COUNTED = ("caught", "error")
 IGNORE = shutil.ignore_patterns("__pycache__", "node_modules", ".git")
 
@@ -93,10 +92,12 @@ def verdict(rc, out):
         return "timeout"
     if rc == 0:
         return "survived"
-    if FAILED.search(out):
+    if NO_TESTS.search(out) or "Failed to import test module" in out or "_FailedTest" in out:
+        return "crash"
+    if FAILED.search(out) or re.search(r"^FAILED .+::", out, re.M):
         return "caught"
     ran = RAN.search(out)
-    if ERRORED.search(out) and ran and int(ran.group(1)) > 0 and not NOT_RUN.search(out):
+    if ERRORED.search(out) and ran and int(ran.group(1)) > 0:
         return "error"
     return "crash"
 
@@ -189,21 +190,26 @@ def build_tree(root, folder_rel, targets, tmp):
         if name != ".git":
             link(os.path.join(root, name), os.path.join(tmp, name))
     done = []
-    for rel in [folder_rel] + sorted({os.path.dirname(t) for t in targets}):
+    for rel in sorted({folder_rel, *(os.path.dirname(t) for t in targets)}, key=len):
         rel = os.path.normpath(rel)
         if rel.startswith("..") or any(rel == d or rel.startswith(d + os.sep) for d in done):
             continue
         if rel == ".":
-            raise ValueError("the repository root itself can't be the mutated folder")
+            continue
         materialize(root, tmp, rel)
         done.append(rel)
+    for target in targets:
+        dst = os.path.join(tmp, target)
+        if is_link(dst):
+            unlink(dst)
+            shutil.copy2(os.path.join(root, target), dst)
 
 
 def run_suite(cwd, suite, timeout):
     cmd = [sys.executable if w == "python" else w for w in shlex.split(suite)]
     try:
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+                           env=dict(os.environ, PYTHONPATH="", PYTHONDONTWRITEBYTECODE="1"))
         return r.returncode, r.stdout + "\n" + r.stderr
     except subprocess.TimeoutExpired:
         return None, "over %ss" % timeout
@@ -464,23 +470,30 @@ def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None, snapshot=N
     if target_rel.startswith("..") or os.path.isabs(target_rel) or \
             os.path.commonpath([real_root, os.path.realpath(os.path.join(root, target_rel))]) != real_root:
         return "stale", "file is outside the repository"
-    with open(os.path.join(root, target_rel), encoding="utf-8") as f:
+    path = os.path.join(root, target_rel)
+    if not os.path.isfile(path):
+        return "stale", "missing target file"
+    with open(path, encoding="utf-8", newline="") as f:
         src = f.read()
-    n = src.count(m["old"])
+    sep = "\r\n" if "\r\n" in src else "\n"
+    old, new = (m[k].replace("\r\n", "\n").replace("\n", sep) for k in ("old", "new"))
+    n = src.count(old)
     if n != 1:
         return "stale", "old text found %d times (must be exactly once)" % n
     if shared_tmp is None:
         with mirror(root, folder_rel, [target_rel]) as tmp:
-            with open(os.path.join(tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
-                f.write(src.replace(m["old"], m["new"]))
+            dest = os.path.realpath(os.path.join(tmp, target_rel))
+            if os.path.commonpath([os.path.realpath(tmp), dest]) != os.path.realpath(tmp):
+                return "stale", "target is not a private copy"
+            with open(dest, "w", encoding="utf-8", newline="\n") as f:
+                f.write(src.replace(old, new))
             rc, out = run_suite(os.path.join(tmp, folder_rel), suite, timeout)
         return verdict(rc, out), _why(out)
-    target_dir = os.path.normpath(os.path.dirname(target_rel))
-    if target_dir == ".":
-        raise ValueError("the repository root itself can't be the mutated folder")
+    if os.path.commonpath([os.path.realpath(shared_tmp), os.path.realpath(os.path.join(shared_tmp, target_rel))]) != os.path.realpath(shared_tmp):
+        return _run_one_in(root, folder_rel, m, suite, timeout)
     try:
         with open(os.path.join(shared_tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
-            f.write(src.replace(m["old"], m["new"]))
+            f.write(src.replace(old, new))
         rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
     finally:
         _reset_tree(root, shared_tmp, snapshot, force=(target_rel,))
@@ -500,7 +513,9 @@ def baseline(folder, suite, timeout, root=None):
 
 def skipped(out):
     """How many tests the suite skipped, from unittest's "skipped=N" or pytest's "N skipped"."""
-    return sum(int(a or b) for a, b in SKIPS.findall(out))
+    return sum(int(a or b) for line in out.splitlines()
+               if re.match(r"^(?:OK |FAILED |={2,}|[0-9]+ .* in [0-9.]+s)", line)
+               for a, b in SKIPS.findall(line))
 
 
 def _skip_lines(out):
@@ -528,6 +543,9 @@ def main(argv=None):
     rows = load(os.path.join(a.folder, "mutants.csv"))
     if a.only:
         rows = [m for m in rows if any(o in m["why"] or o in m["old"] for o in a.only)]
+    if not rows:
+        print("no matching mutants")
+        return 2
     if s["needs"]:
         print("needs: " + s["needs"])
     root, folder_rel = _paths(a.folder, None)

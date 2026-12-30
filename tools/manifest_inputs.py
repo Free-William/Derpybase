@@ -9,7 +9,7 @@ def tracked_files(root):
     left out of PUBLISHED-FILES.sha256 without a word): add it, or ignore it, first."""
     others = subprocess.check_output(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=root)
     untracked = sorted(n.decode("utf-8", "replace") for n in others.split(b"\0")
-                       if n and b"__pycache__" not in n.split(b"/"))   # the interpreter's own by-products (importing this file writes one)
+                       if n and not (b"__pycache__" in n.split(b"/") and n.endswith((b".pyc", b".pyo"))))   # the interpreter's own by-products (importing this file writes one)
     if untracked:
         raise ValueError("untracked input: %s (git add it, or ignore it, before regenerating)" % ", ".join(untracked[:10]))
     raw = subprocess.check_output(["git", "ls-files", "-z", "--deduplicate"], cwd=root)
@@ -24,3 +24,7 @@ def tracked_files(root):
             raise ValueError(f"missing tracked input: {path}")
         paths.append(path)
     return paths
+
+
+# Only a Part heading immediately introducing a file belongs to the template.
+BUNDLE_END = r"(?=\n\n---\n\n# Part [^\n]+\n\n<!-- FILE: |\n\n\n<!-- FILE: |\Z)"

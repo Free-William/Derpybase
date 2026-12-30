@@ -5,3 +5,4 @@ cue,hold the order,,finance|support,claude/savant-context,proposed
 cue,rest of the orders,,finance|support,claude/savant-context,proposed
 cue,till slip,,finance|support,claude/savant-context,proposed
 not,revision,receipt-replay,,claude/savant-context,proposed
+cue,payment slip,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed

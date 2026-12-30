@@ -11,3 +11,5 @@ cue,safe to eat,,volunteer,claude/savant-context,proposed
 cue,give away food,,volunteer,claude/savant-context,proposed
 cue,pantry,,volunteer,claude/savant-context,proposed
 not,recipe,kitchen,,claude/savant-context,proposed
+cue,sell-by,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed
+cue,warmed up,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed

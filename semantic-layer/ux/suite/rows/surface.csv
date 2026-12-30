@@ -1,0 +1,19 @@
+feature,asked,lives_in,in_studio,entry,next,home
+Rewind where it came from,Will 12-30: pick someone or an event that looks suspicious and see the entire origin of the data going back in time,suite/trace.js + data/examples/gearwell/trail,yes,suite.html?ds=gw-member&trace=GW006210,Second source with a road (World: Fast Track file and sha per value),both
+Spin out a custom layer,Will 12-30: spin out custom analytic layers with the relevant supporting data,suite/trace.js + rows/spinsheets.csv,yes,suite.html?spinout=GW006210&scope=family,"Save a spun layer as a named layer row, not only a browser flag",both
+Look closer (who deserves a rewind),Will 12-30: someone who looks interesting or suspicious,suite/trace.js (Fields pane),yes,suite.html?ds=gw-member,"Rank by the reality checks alone, without the planted answer key, as a second take",both
+Derpish beside every action,Will 12-25 U6: Derpish beside the code; visible-trainer 12-24: a non-UX view of the code the UX writes,suite/actions.js sayDerpish + modules/derpish,partly,Right-click any mark: Pip says the Derpish after the action,"A Derpish strip that keeps the whole session's program, exportable as text (the coach's step ledger)",both
+Write to the metal (engines),"engine room: rows compiled to C and WebAssembly, GPU drawing",engines/ + suite/enginehost.js,partly,Look › Engines… in the Detail tab; chip in the view's corner,"Say which engine answered on every tile, not only big scatters",both
+HUD and voice,HUD conversations; voice homes,voice/ + suite/voicehost.js (orb),partly,The orb in the view's top right,The HUD kit (archive PR 892) is not in this repository: bring it over,studio
+Visible trainer (coach and step ledger),"Will 12-24: AI as trainer, fast-forward and rewind its steps, pilot doors",archive PR 1112 (suite/trainer),no,,Not in this repository: port from the archive,both
+Present mode,"Studio can leave the screen: one tile at a time, full screen",present/ (classic studio.html only),no,studio.html,Mount present.js on the suite's dashboard,enterprise
+Ask box with your own model,byom: the ask box sends words to a model you choose,byom/ (classic studio.html only),no,studio.html,Mount on the suite's search box,both
+Flows tab,where members go between care settings,flow/ (classic studio.html only),no,studio.html,A flow viz in the suite on gw-stays,both
+Hybrids (network beside a chart),network and ordinary chart in one space,hybrids/ + hybtab/ (classic studio.html only),no,studio.html,Suite viz rows for the hybrid scenes,both
+Adaptive workspace,Will 12-07: opens with one good workspace that adapts to the task,adapt/ (classic studio.html only),no,studio.html,Suite zones and likely-next already adapt menus; fold adapt's placements as rows,studio
+Forms (the interface changes shape),Will 12-12: dynamic unified interface,forms/ (not in either Studio),no,,Pick one form per screen zone as a take,studio
+Blocks (hands on rows),a studio or planner lets you put your hands on rows,blocks/ (demo page only),no,blocks/blocks_demo.html,,studio
+Bonkers (100 years of claims),a flex at absurd scale,bonkers/ (own page),no,bonkers/bonkers.html,Open from the suite as a source,studio
+Wreck (WebAssembly dashboard),Will 12-19: WebAssembly and C dashboard on a hybrid semantic layer,wreck/ (own page),no,,Open from the suite as a source,studio
+Hiding menus and dynamic navigation,"Will 12-30: Studio's typical menus tend to hide and be dynamic; other parts of the UX do more of the navigation",suite (auto-hide menu bar exists),partly,suite.html,"Navigate from the objects and vizzes themselves (zones, likely-next, trace) so the menu bar can stay hidden",studio
+Familiar corporate layout,"Will 12-30: Enterprise defaults to the typical corporate experience, menus where people expect them, our enhancements where BI tools had nothing",modules/enterprise,partly,,"Enterprise keeps fixed menus; vizzes inside semantic-layer objects are the enhancement it shows",enterprise

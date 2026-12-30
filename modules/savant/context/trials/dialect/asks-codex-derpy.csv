@@ -1,0 +1,39 @@
+id,ask,needs,role
+cd01,Why does the grand total for distinct shoppers fall short of adding up the regions?,bi,analyst
+cd02,In Studio I duplicated a layer and changed its colour field. Should the original layer change too?,studio-suite,tester
+cd03,The walk-in fridge log has a three-hour gap. Which batches need to be held for a temperature check?,food-safety,tester
+cd04,Scale the soup recipe from twelve portions to ninety and give the prep crew a shopping list.,kitchen,pm
+cd05,Can we link this discharge to the patient's next hospital admission even though the attending changed?,healthcare,analyst
+cd06,Which neighbourhoods have the widest gap in vaccination coverage between age groups?,population-health,analyst
+cd07,Can I duck the synth pad each time the kick hits without turning down the whole mix?,electronic-music,player
+cd08,I rolled a weak hit on Swear an Iron Vow. What do I mark on my character sheet?,ironsworn,player
+cd09,Our wizard acts last this round. Can the GM move her ahead of the goblin in initiative?,tabletop,player
+cd10,Recompute the skating standings after dropping the highest and lowest marks for each routine.,judged-events,analyst
+cd11,Which journal entries leave debits and credits out of balance at month end?,ledger,analyst
+cd12,Someone else reserved the paperback I have on loan. Can I still renew it?,library-circulation,pm
+cd13,The buyer says the box came with two mugs instead of four. How do I contest the partial refund?,order-disputes,tester
+cd14,My return label scanned at the locker but the warehouse never checked the parcel in. Where is it?,parcel-returns,tester
+cd15,How many dry days can the garden run on the water left in the roof catchment cistern?,rain-tank,analyst
+cd16,Show me how much power the rooftop array exported after the battery filled yesterday.,solar,analyst
+cd17,Can I move the room reservation to Friday without losing the deposit?,booking,pm
+cd18,Which docking points ran out of hire bikes before the morning commute ended?,bike-station,analyst
+cd19,At the rental counter the rider brought the bike back without its key. Can the clerk close the hire?,bike-desk,tester
+cd20,My concert ticket barcode was scanned twice at the gate. Which scan counted as entry?,ticketing,player
+cd21,Is the help desk open on the observed holiday or do weekend hours apply?,service-hours,pm
+cd22,Run yesterday's saved receipt against the same input again and compare the two outputs.,receipt-replay,developer
+cd23,Does this receipt cover every row in the batch or just the three selected records?,receipt-scope,tester
+cd24,Which reviewer signed off on the change and where is the receipt for that decision?,reviewer-receipts,developer
+cd25,How do I make the hi-hats swing while keeping the bass drum on straight eighths?,electronic-music,player
+cd26,Build a drill-down dashboard of unbalanced journal entries by account and fiscal quarter.,"bi,ledger",analyst
+cd27,Overlay daily photovoltaic generation with litres collected in the rainwater tank to size a pump.,"solar,rain-tank",analyst
+cd28,Split the stew recipe across two prep shifts and add a cooling temperature checkpoint for each pot.,"kitchen,food-safety",tester
+cd29,Put our Ironsworn vow progress tracks on the shared virtual tabletop beside the party tokens.,"tabletop,ironsworn",player
+cd30,Link repeat inpatient visits by patient and compare readmission rates across county populations.,"healthcare,population-health",analyst
+cd31,Rewrite this paragraph in the past tense.,none,
+cd32,How many minutes are there in eleven and a half hours?,none,
+cd33,Give me a rhyme for orange that sounds deliberately silly.,none,
+cd34,Sort these surnames alphabetically and keep the accents.,none,
+cd35,Rename the loop variable so it explains what we're iterating over.,none,developer
+cd36,Check whether the cancel button takes keyboard focus.,none,tester
+cd37,Why is my text editor inserting tabs when I press Enter?,none,developer
+cd38,Can you turn my meeting notes into three short questions for tomorrow?,none,analyst

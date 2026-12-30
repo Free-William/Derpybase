@@ -1,0 +1,7 @@
+order,ds,viz,enc,title,why
+1,gw-month,line,x=month;y=paid;color=member,Paid every month,"The money, month by month: the star's main fact on the picked robots only"
+2,gw-trail,heat,x=learned;y=stage;color=events,The road behind it,"Supporting data with its lineage: every file line, hold, correction and flag for the same robots, by drop"
+3,gw-stays,bar,x=reason;y=paid;color=member,Hospital stays,The events the money came from
+4,gw-facts,bar,x=kind;y=facts;color=member,Everything known (tall side),"Conditions, risk factors, shots and screenings: the tall side, keyed the same way"
+5,gw-family,network,from=member;to=relative;color=relationship,Who they are linked to,The network the scope walked
+6,gw-suspects,bar,x=member;y=look_closer,How much to look closer,The look-closer score for each robot in the layer

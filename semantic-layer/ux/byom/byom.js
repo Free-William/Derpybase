@@ -65,8 +65,13 @@ function prompt(){
 const BM = R.browser_models || [];
 const GPU = {has: () => !!navigator.gpu};
 const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
+// import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
+// names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
+// no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
+const MODULES = PROV.filter(p => p.api === 'webllm' && /^https:\/\/[^/]+\/.+@\d+\.\d+\.\d+$/.test(p.base_url || '')).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
+  if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
   if (ENG.key === key && (ENG.engine || ENG.promise)) return ENG;
   if (!GPU.has()) throw new Error("This browser has no WebGPU, so it can't run a model in the tab. Chrome or Edge, Safari 26, or Firefox on Windows can");
   Object.assign(ENG, {key, engine: null, pct: 0, error: ''});

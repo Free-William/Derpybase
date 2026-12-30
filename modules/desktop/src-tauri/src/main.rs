@@ -270,12 +270,25 @@ fn port_of<R: Runtime>(app: &AppHandle<R>) -> Option<u16> {
     app.state::<State>().0.lock().ok()?.addr.as_ref().map(|a| a.0)
 }
 
+/// Where a window may go (shell.csv link,navigate = app-and-home): this app's own pages and Derpy Home on its port.
+/// A page that tries to go anywhere else stays put (AG-P1-13c); an https link goes to the browser when link,other says so.
+fn nav_ok(u: &tauri::Url, port: Option<u16>) -> bool {
+    match (u.scheme(), u.host_str()) {
+        ("tauri", Some("localhost")) => true,                                // this app's pages on macOS and Linux
+        ("http" | "https", Some("tauri.localhost")) => true,                 // ... and on Windows
+        ("http", Some("127.0.0.1")) => port.is_some() && u.port() == port,   // Derpy Home, once it answered
+        ("about", None) => u.path() == "blank",
+        _ => false,
+    }
+}
+
 /// One window, built the same way for the first page and for every "open in a new tab" from Home.
 fn home_window<R: Runtime>(app: &AppHandle<R>, url: WebviewUrl) -> tauri::Result<tauri::WebviewWindow<R>> {
     let s = shell();
     let n = WINDOWS.fetch_add(1, Ordering::SeqCst);
     let label = if n == 1 { "main".to_string() } else { format!("page{n}") };
     let handle = app.clone();
+    let nav = app.clone();
     let save = user_dir().join(if safe_segment(&s.save_folder) { s.save_folder.as_str() } else { "Downloads" });
     let mut b = WebviewWindowBuilder::new(app, label, url);
     if !cfg!(target_os = "macos") { if let Ok(m) = app_menu(app) { b = b.menu(m); } }
@@ -284,6 +297,11 @@ fn home_window<R: Runtime>(app: &AppHandle<R>, url: WebviewUrl) -> tauri::Result
             // Only Home's pages name the window; the local starting page leaves the face's own title alone.
             let local = w.url().map(|u| u.host_str() != Some("127.0.0.1")).unwrap_or(true);
             if !local && !t.trim().is_empty() { let _ = w.set_title(&t); }
+        })
+        .on_navigation(move |u| {
+            let ok = nav_ok(u, port_of(&nav));
+            if !ok && s.links.other == "browser" && u.scheme() == "https" { open_external(u.as_str()); }
+            ok
         })
         .on_new_window(move |u, _features| {
             let port = port_of(&handle);
@@ -332,7 +350,9 @@ fn open_receipt<R: Runtime>(app: &AppHandle<R>, title: &str, what: &str, text: &
     let n = WINDOWS.fetch_add(1, Ordering::SeqCst);
     let url = WebviewUrl::App(format!("receipt.html#{}", enc(&body)).into());
     WebviewWindowBuilder::new(app, format!("receipt{n}"), url).title(format!("{title} · {}", shell().title))
-        .inner_size(760.0, 560.0).min_inner_size(420.0, 300.0).build().ok()
+        .inner_size(760.0, 560.0).min_inner_size(420.0, 300.0)
+        .on_navigation(|u| nav_ok(u, None))   // a receipt only ever shows receipt.html
+        .build().ok()
 }
 
 /// Hands a running receipt its result. Sent twice, a moment apart, in case the page was still loading the first time.

@@ -127,22 +127,38 @@ async function openSuiteView(p, look, viz) {
   report.subtle = {};
   for (const look of ['desk', 'arcade']) {
     await openSuiteView(p, look, 'bar');
-    await p.waitForTimeout(260);
-    /* bars measured mid-grow put the scrub beside them on a slow runner (left behind=1): let every animation end, 4 s at most */
-    await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
-    const barBoxes = await p.evaluate(() => [...document.querySelectorAll('#view rect.mk.grow')].slice(0, 5).map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }));
-    // (a) Per-mark trailing hover wake while scrubbing across consecutive bars (each bar left behind is counted, so a slow
-    //     runner whose earlier wakes already faded still shows them; maxWake is the bar still under the cursor)
-    const wake0 = (await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect())).firedWakes;
-    for (let bi = 0; bi < Math.min(3, barBoxes.length); bi++) {
-      await p.mouse.move(barBoxes[bi].x + barBoxes[bi].w / 2, barBoxes[bi].y + barBoxes[bi].h * 0.4);
-      await p.waitForTimeout(55);
-      /* a busy browser coalesces moves (left behind=0 under load): wait until this bar really has the cursor, 1.5 s at most */
-      await p.waitForFunction(bi => { const st = document.getElementById('view').__derpyGpuMarks; return st && st.hovered === document.querySelectorAll('#view rect.mk.grow')[bi]; }, bi, { timeout: 1500 }).catch(() => 0);
-    }
-    const wakeSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
-    const trailed = wakeSnap.firedWakes - wake0;
-    ok(trailed >= 2 && wakeSnap.wakes >= 1 && wakeSnap.maxWake > 0.25, `subtle (${look}): scrub leaves independent per-mark hover wake (left behind=${trailed}, live=${wakeSnap.wakes}, maxWake=${wakeSnap.maxWake})`);
+    // The opening menu shifts #stage by 38 px. Its ResizeObserver repaints the
+    // chart, replacing the marks. Leave the top-edge trigger and wait for layout
+    // before measuring any targets, including on fast machines.
+    await p.mouse.move(2, 400);
+    // (a) Wait for the actual hit targets, then drive one scrub in the same
+    // browser task. A protocol round trip can outlast a wake or a chart redraw.
+    const scrub = await p.waitForFunction(() => {
+      const stage = document.getElementById('stage'), view = document.getElementById('view');
+      const st = view.__derpyGpuMarks;
+      if (!SUITE_APP.st.pin && document.body.classList.contains('menu-on')) return false;
+      if (!st?.frames || stage.getAnimations().some(a => a.playState === 'running')) return false;
+      const bars = [...view.querySelectorAll('rect.mk.grow')].slice(0, 5);
+      if (bars.length < 4 || bars.some(el => el.getAnimations().some(a => a.playState === 'running'))) return false;
+      const barBoxes = bars.map(el => {
+        const b = el.getBoundingClientRect();
+        return { x: b.x, y: b.y, w: b.width, h: b.height };
+      });
+      const points = barBoxes.slice(0, 3).map(b => ({
+        bubbles: true, pointerType: 'mouse', clientX: b.x + b.w / 2, clientY: b.y + b.h * 0.4
+      }));
+      if (!points.every((pt, i) => st.byEl.has(bars[i]) &&
+          document.elementFromPoint(pt.clientX, pt.clientY) === bars[i])) return false;
+      points.forEach((pt, i) => {
+        if (i) bars[i - 1].dispatchEvent(new PointerEvent('pointerout', { ...pt, relatedTarget: bars[i] }));
+        bars[i].dispatchEvent(new PointerEvent('pointerover', { ...pt, relatedTarget: bars[i - 1] }));
+        bars[i].dispatchEvent(new PointerEvent('pointermove', pt));
+      });
+      return { barBoxes, wakeSnap: st.inspect() };
+    }, null, { timeout: 15000 });
+    const { barBoxes, wakeSnap } = await scrub.jsonValue();
+    await scrub.dispose();
+    ok(wakeSnap.wakes >= 2 && wakeSnap.maxWake > 0.25, `subtle (${look}): scrub leaves independent per-mark hover wake (wakes=${wakeSnap.wakes}, maxWake=${wakeSnap.maxWake})`);
 
     // (b) Cursor-tracked micro-specular shifts GPU pixels inside hovered mark as pointer glides across it
     const b0 = barBoxes[0];
@@ -190,33 +206,40 @@ async function openSuiteView(p, look, viz) {
 
     // (d) Simultaneous mouse hover on bar 0 + distinct keyboard focus frame on bar 3 + 0 text-box hits with alignment sightline
     /* the click above can open the look's menu over the chart (Arcade's ring): close it, then measure the first bar again */
-    await p.keyboard.press('Escape'); await p.mouse.move(2, 2); await p.waitForTimeout(120);
+    await p.keyboard.press('Escape'); await p.mouse.move(2, 400);
     /* and let a redraw the click caused finish growing its bars (a slow runner measured a bar mid-grow) */
     await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
     const nb0 = await p.evaluate(() => { const r = document.querySelector('#view rect.mk.grow').getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width * .5, r.top + r.height * .4); return { x: r.left, y: r.top, w: r.width, h: r.height, top: top ? top.tagName + '.' + (top.getAttribute('class') || '') : 'none' }; });
     await p.mouse.move(nb0.x + nb0.w * 0.5, nb0.y + nb0.h * 0.4);
-    await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); if (mks[3]) mks[3].focus(); });
-    await p.waitForTimeout(160);
-    const dualSnap = await p.evaluate(() => {
+    const startFrame = await p.evaluate(() => {
+      const view = document.getElementById('view');
+      view.querySelectorAll('rect.mk.grow')[3].focus();
+      return view.__derpyGpuMarks.frames;
+    });
+    // Capture the first ready frame, including the keyboard transition, before
+    // a queued chart repaint can detach the focused mark between protocol calls.
+    const sample = await p.waitForFunction(frame => {
       const svg = document.getElementById('view'), st = svg.__derpyGpuMarks, cv = document.querySelector('canvas.derpy-gpu-marks');
+      if (st.frames <= frame || !st.focused || !st.hovered || st.inspect().guideAlpha <= 0.05) return false;
       const g = cv.getContext('2d'), cr = cv.getBoundingClientRect(), sx = cv.width / cr.width, sy = cv.height / cr.height;
       const px = (x, y) => g.getImageData(Math.round((x - cr.left) * sx), Math.round((y - cr.top) * sy), 1, 1).data[3];
       let textHits = 0, texts = 0;
       svg.querySelectorAll('text').forEach(t => { const b = t.getBoundingClientRect(); if (b.width < 2 || b.right < cr.left || b.left > cr.right) return; texts++; for (const [fx, fy] of [[.5, .5], [.2, .5], [.8, .5]]) if (px(b.left + b.width * fx, b.top + b.height * fy) > 6) { textHits++; break; } });
-      return Object.assign({ texts, textHits }, st.inspect());
-    });
-    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (top=${nb0.top}, hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
+      const dualSnap = Object.assign({ texts, textHits }, st.inspect());
 
-    // (e) Keyboard Enter press & release on focused mark triggers ripple
-    /* counted, not timed (as the pointer release above): a slow runner can let the ripple's light fade before it looks */
-    /* and press on a mark that has focus now: a late redraw can replace the marks after (d) focused one (seen on a slow
-       runner as released=0), so focus it again and say what had focus if the press still doesn't land */
-    const kbFocus = await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); const m = mks[3] || mks[0]; if (m && document.activeElement !== m) m.focus(); const a = document.activeElement; return a ? a.tagName + '.' + (a.getAttribute('class') || '') : 'none'; });
-    const kb0 = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
-    await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.waitForTimeout(40);
-    const kbSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
-    const kbFired = kbSnap.firedRipples - kb0.firedRipples, kbReleased = kbSnap.firedReleases - kb0.firedReleases;
-    ok(kbReleased === 1 && kbFired >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (focus=${kbFocus}, released=${kbReleased}, ripples fired=${kbFired}, pressed=${kbSnap.pressed})`);
+      // (e) Enter also opens the actions menu. Keep both edges in this task.
+      const mark = document.activeElement;
+      if (!svg.contains(mark) || mark !== st.focused) throw Error('Expected a focused chart mark');
+      const enter = type => new KeyboardEvent(type, { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+      mark.dispatchEvent(enter('keydown'));
+      const before = st.inspect();
+      document.activeElement.dispatchEvent(enter('keyup'));
+      return { dualSnap, before, kbSnap: st.inspect() };
+    }, startFrame, { timeout: 10000 });
+    const { dualSnap, before, kbSnap } = await sample.jsonValue();
+    await sample.dispose();
+    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (top=${nb0.top}, hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
+    ok(before.pressed && kbSnap.firedRipples > before.firedRipples && kbSnap.ripples >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (ripples=${kbSnap.ripples}, pressed=${kbSnap.pressed})`);
     await p.keyboard.press('Escape'); await p.waitForTimeout(40);
 
     // (f) Legend hover sympathy (when legend is present)
@@ -358,8 +381,6 @@ async function openSuiteView(p, look, viz) {
   for (const look of ['desk', 'arcade']) for (const viz of ['bar', 'line', 'area', 'bubble']) {
     await openSuiteView(sp, look, viz);
     await sp.waitForTimeout(700);   /* marks and labels finish growing in */
-    /* on a slow machine they may still be growing after 700 ms (0 bars measured): wait for every animation to end, 4 s at most */
-    await sp.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
     const r = await sp.evaluate(async (look) => {
       const svg = document.getElementById('view'), cv = document.querySelector('canvas.derpy-gpu-marks');
       if (!cv) return { none: true };

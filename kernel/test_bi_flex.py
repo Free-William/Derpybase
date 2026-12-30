@@ -524,6 +524,34 @@ class C97Round3(unittest.TestCase):
             if row[0] == "2026-01" and row[2] in ("node", "ribbon"):
                 self.assertGreaterEqual(row[6], f.H - (f.SY0 + f.SH) - 1e-6, row)
 
+    def test_a_never_positive_pair_still_shows_the_note(self):
+        """PR130-R3-AG-01 (Antigravity, c0308b57): AA IP +500 / OP -200 and BB IP -200 / OP +500 with no positive month
+        for AA-OP or BB-IP: those pairs aren't drawn, so their negatives weren't read, and the note was missing though
+        the sheet is sized to 1000 for a 600 total. The note shows whenever the drawn total runs past the net total."""
+        ir = self._ir()
+        ir["tables"][0]["rows"] = [{"payer": "AA"}, {"payer": "BB"}]
+        ir["tables"][2]["rows"] = [{"payer": "AA", "month": "2026-01", "bill_kind": "IP", "paid_v": 500.0},
+                                   {"payer": "AA", "month": "2026-01", "bill_kind": "OP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "OP", "paid_v": 500.0}]
+        ir["holds"] = []
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        P = f.layout(sk, f.Py(sk, "2026-01"))
+        self.assertTrue([p for p in P if p[0] == "note" and p[-1]])
+        self.assertIn("negative", f.svg(sk, "2026-01"))
+        dax = f.dax_measure(sk)
+        cond = re.search(r'IF\(([^,]*?), "<text[^"]*negative', dax)
+        self.assertTrue(cond, "note condition not found")
+        expr, seen = cond.group(1), set()
+        while re.search(r"_v\d+", expr) and len(seen) < 50:   # unfold the VARs the condition reads
+            for v in set(re.findall(r"_v\d+", expr)) - seen:
+                seen.add(v)
+                m = re.search(r"VAR %s = (.*)" % v, dax)
+                expr = expr.replace(v, "(%s)" % m.group(1)) if m else expr
+            if not set(re.findall(r"_v\d+", expr)) - seen:
+                break
+        self.assertIn("+ 0.000000001", expr)   # the DAX reads the drawn total against the net, with tolerance
+
     def test_the_dax_note_needs_a_real_negative(self):
         """PR 130 recheck (Codex): the DAX compared two equal totals exactly and showed the note where Python, with
         its tolerance, did not. The note's DAX condition reads negative flows directly, with the same tolerance."""

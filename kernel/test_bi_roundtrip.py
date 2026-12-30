@@ -2498,7 +2498,7 @@ class C97Round3Review(unittest.TestCase):
     def test_r2_ag03_a_small_scale_round_trips(self):
         """PR130-R2-AG-03 (Antigravity): ratio(a, b, 0.00001) printed as 1e-05, which parse_formula refused."""
         ir = b.ir_from_studio(studio_model())
-        for sc in ("0.00001", "2.5", "12000"):
+        for sc in ("0.00001", "2.5", "12000", "0.0000000000000001", "1234.5678"):   # + PR130-R3-AG-02
             f = "ratio([claim_events], [mm_any], %s)" % sc
             tree = b.parse_formula(ir, f)
             self.assertEqual(b.formula_text(tree), f)

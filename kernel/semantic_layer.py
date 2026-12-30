@@ -6542,18 +6542,30 @@ def _batch_readable(conn, batch, audience):
             return False
         # PR136-R3-03 (Antigravity): a row the batch left unapproved is read as an unapproved display row is, through the
         # whole history (_pending_row_readable): another pending batch restricting the entity, or a field its chain reads,
-        # closed the row itself but not this batch's receipt. PR136-R4-01: unapproved as _gate_row reads it, so a
-        # rejected row and an engine hold (in holds, never in the store) count too
-        if kind in MODEL_ENTITY_KINDS and conn.execute(
-                "SELECT 1 FROM store WHERE admitted_in = ? AND entity = ? AND approval != 'approved'"
-                " UNION ALL SELECT 1 FROM holds WHERE batch_id = ? AND entity = ? LIMIT 1", (batch, ent, batch, ent)).fetchone() \
-                and not _pending_row_readable(conn, ent, audience):
+        # closed the row itself but not this batch's receipt. PR136-R4-01 / R5-01: which rows count is said positively:
+        # the batch's rows on the entity read as approved only when every one landed on an approved store row (its
+        # outcome's ref, re-sent unchanged rows included). A hold, a rejected or proposed row, a row re-sent onto an
+        # earlier proposed one, or a refused batch's rows that never landed all pass the pending gate
+        if kind in MODEL_ENTITY_KINDS and not _batch_rows_approved(conn, batch, ent) and not _pending_row_readable(conn, ent, audience):
             return False
         # PR136-AG-04b (Antigravity): a reference value (audience-refs.csv) the audience would see as a placeholder is a
         # name the receipt would quote: a batch carrying field:paid deprecated_by=secret_field showed it
         if (kind, _attr_name(attr)) in AUDIENCE_REFS and _ref_shown(conn, ent, attr, val, audience) != val:
             return False
     return True
+
+
+def _batch_rows_approved(conn, batch, entity):
+    """Did every row batch delivered on entity land on an approved store row (PR136-R5-01)? A yes or no, no value."""
+    if conn.execute("SELECT 1 FROM holds WHERE batch_id = ? AND entity = ? UNION ALL"
+                    " SELECT 1 FROM store WHERE admitted_in = ? AND entity = ? AND approval != 'approved' LIMIT 1",
+                    (batch, entity, batch, entity)).fetchone():
+        return False
+    return not conn.execute(
+        "SELECT 1 FROM intake i WHERE i.batch_id = ? AND i.entity = ? AND NOT EXISTS (SELECT 1 FROM outcomes o"
+        " JOIN store s ON s.stmt_id = o.ref WHERE o.batch_id = i.batch_id AND o.source_row = i.source_row"
+        " AND o.entity = i.entity AND o.attr = i.attr"
+        " AND s.approval = 'approved') LIMIT 1", (batch, entity)).fetchone()
 
 
 def _pending_row_readable(conn, entity, audience):

@@ -562,18 +562,30 @@ def _lit(s):
 
 def write_sqlite(tables, path):
     import sqlite3
+    try:
+        return _write_sqlite(tables, path)
+    except sqlite3.DatabaseError as exc:
+        raise ioc.IORefused("cannot write SQLite destination: %s" % exc) from exc
+
+
+def _write_sqlite(tables, path):
+    import sqlite3
+    # SQLite folds ASCII alone for identifiers, including in COLLATE NOCASE.
+    def identifier(name):
+        return name.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+
     with contextlib.closing(sqlite3.connect(path)) as con, con:
         con.execute("BEGIN IMMEDIATE")
-        existing = {r[0].casefold() for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
+        existing = {identifier(r[0]) for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
         marker = 0x44525059  # DRPY, plus a per-table entry in the export catalog
         app = con.execute("PRAGMA application_id").fetchone()[0]
         if existing or app:
             if app != marker or "_derpy_comments" not in existing:
                 raise ioc.IORefused("SQLite destination is not a send_out export; choose a new file")
-            owned = {r[0].casefold() for r in con.execute("SELECT tbl FROM _derpy_comments WHERE col IS NULL")}
-            if any(t.name.casefold() in existing - owned for t in tables):
+            owned = {identifier(r[0]) for r in con.execute("SELECT tbl FROM _derpy_comments WHERE col IS NULL")}
+            if any(identifier(t.name) in existing - owned for t in tables):
                 raise ioc.IORefused("SQLite destination contains a table send_out does not own")
-        if any(t.name.casefold() == "_derpy_comments" for t in tables):
+        if any(identifier(t.name) == "_derpy_comments" for t in tables):
             raise ioc.IORefused("reserved SQLite export catalog name")
         con.execute("PRAGMA application_id = %d" % marker)
         for t in tables:
@@ -586,7 +598,7 @@ def write_sqlite(tables, path):
         # SQLite has no COMMENT ON; T1's dbconnect reads this table as the owners' comments
         con.execute("CREATE TABLE IF NOT EXISTS _derpy_comments (tbl text, col text, \"comment\" text)")
         for t in tables:
-            con.execute("DELETE FROM _derpy_comments WHERE tbl = ?", (t.name,))
+            con.execute("DELETE FROM _derpy_comments WHERE tbl = ? COLLATE NOCASE", (t.name,))
             con.executemany("INSERT INTO _derpy_comments VALUES (?,?,?)",
                             [(t.name, None, t.comment)] +
                             [(t.name, c, _col_comment(t, c)) for c, _it in t.columns if _col_comment(t, c)])
@@ -750,8 +762,10 @@ CONNECTOR = {"csv": ["csv-stdlib", "csvw"], "jsonl": ["jsonl-stdlib"], "parquet"
 
 def send(store_path, target, shape="wide", as_of=None, approved_only=False, kinds=None, out=None):
     kind, where = target_kind(target)
-    if kind == "sqlite" and os.path.exists(where) and os.path.samefile(where, store_path):
-        raise ioc.IORefused("cannot export over the source store")
+    if kind == "sqlite":
+        db_path = where[len("sqlite:///"):]
+        if os.path.exists(db_path) and os.path.exists(store_path) and os.path.samefile(db_path, store_path):
+            raise ioc.IORefused("cannot export over the source store")
     with contextlib.closing(ioc.open_store(store_path)) as conn:
         tables = select(conn, shape, as_of, approved_only, kinds)
     expected = {t.name: checks(t) for t in tables}
@@ -772,7 +786,7 @@ def send(store_path, target, shape="wide", as_of=None, approved_only=False, kind
             where = os.path.join(where, stem + ".xlsx")
         files = write_xlsx(tables, where)
     elif kind == "sqlite":
-        files = write_sqlite(tables, where[len("sqlite:///"):])
+        files = write_sqlite(tables, db_path)
     elif kind == "postgres":
         files = write_postgres(tables, where, workdir)
     elif kind == "singer":

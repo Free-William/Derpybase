@@ -864,6 +864,54 @@ class IntakeExportRules(Base):
             with self.assertRaisesRegex(ioc.IORefused, "term:id"):
                 send_out.select(None, approved_only=True)
 
+    def test_sqlite_destination_preflight(self):
+        tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
+        path = os.path.join(self.tmp, "export.db")
+        send_out.write_sqlite([tab], path)
+        with self.subTest("alias"), self.assertRaisesRegex(ioc.IORefused, "over the source store"):
+            send_out.send(path, "sqlite:///" + path)
+        tab.name = "Doc"
+        send_out.write_sqlite([tab], path)
+        with self.subTest("case"), contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT DISTINCT tbl FROM _derpy_comments").fetchall(), [("Doc",)])
+        tab.name = "Straße"
+        send_out.write_sqlite([tab], path)
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.execute("CREATE TABLE STRASSE (original TEXT)")
+        tab.name = "STRASSE"
+        with self.assertRaisesRegex(ioc.IORefused, "does not own"):
+            send_out.write_sqlite([tab], path)
+        with open(path, "wb") as f:
+            f.write(b"plain text" * 50)
+        with self.assertRaises(ioc.IORefused):
+            send_out.write_sqlite([tab], path)
+        with open(path, "rb") as f:
+            self.assertEqual(f.read(), b"plain text" * 50)
+
+    def test_repeat_person_decision(self):
+        s = ioc.Stream("visits", [dict(name="status", type="string", declared_type=True,
+                                       comment="Vendor status")], [{"status": "open"}])
+        path = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(path, bring_in.plan([s]))
+        bring_in.approve_codes(path, "visits.status", [dict(code="open"), dict(code="closed")],
+                               meaning="Clinic status")
+        previous = ioc.read_mapping(path)
+        row, = bring_in.plan([s], previous=previous)
+        self.assertEqual((row["status"], row["meaning"], row["allowed"]),
+                         ("approved", "Clinic status", "open|closed"))
+        legacy = dict(previous["visits", "status"])
+        legacy.pop("source_declaration")
+        migrated, = bring_in.plan([s], previous={("visits", "status"): legacy})
+        self.assertEqual(migrated, row)
+        s.columns[0]["comment"] = "Revised vendor status"
+        changed, = bring_in.plan([s], previous=previous)
+        self.assertEqual(changed["status"], "proposed")
+        s.columns[0].update(comment="Vendor status", type="boolean")
+        for _ in range(2):
+            row, = bring_in.plan([s], previous=previous)
+            self.assertEqual((row["status"], row["type"], row["allowed"]), ("proposed", "code", "false|true"))
+            previous = {("visits", "status"): row}
+
     def test_destination_ownership(self):
         tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
         path = os.path.join(self.tmp, "export.db")

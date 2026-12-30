@@ -9,3 +9,5 @@ DIO-07,Review changed declarations and reject duplicate time roles and propose t
 DIO-08,Resolve dotted names uniquely and reject duplicate streams or conflicting catalogs or empty nested objects,test_stream_identity
 DIO-09,Close stores opened by intake and export and scope loaded values by entity kind and attribute,test_scoped_levels
 DIO-10,Redact URL passwords and refuse malformed mappings or CSVW or schemaless empty JSONL at intake,test_input_errors
+DIO-11,Compare source declarations separately from person decisions and retain boolean domains on review,test_repeat_person_decision
+DIO-12,Check SQLite source aliases before selection and replace case aliases in the catalog and refuse invalid files,test_sqlite_destination_preflight

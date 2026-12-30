@@ -154,7 +154,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
             rows += [{"stream": s.name, "column": c["name"], "attr": "", "type": "", "role": "skip", "meaning": "", "allowed": "",
                       "blank_meaning": "", "status": "approved", "origin": "declared", "learned_at": learned_at, "key_order": "",
                       "requires_entity_id": "",
-                      "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
+                      "source_declaration": "", "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
                      for c in s.columns]
             continue
         key_pos = {c: str(i + 1) for i, c in enumerate(key_cols)}
@@ -163,20 +163,23 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
         for c in s.columns:
             old = previous.get((s.name, c["name"]))
             drift = "source declaration changed; review type, meaning and key"
-            if old and old["status"] == "proposed" and old["note"] == drift:
-                rows.append(dict(old, type=ioc.KERNEL_TYPE[c["type"]], meaning=(c.get("comment") or "").strip()))
-                continue
+            said = (c.get("comment") or "").strip()
+            boolean = c["type"] == "boolean"
+            incoming = "code" if boolean else ioc.KERNEL_TYPE[c["type"]]
+            # A reviewed meaning or code list is not evidence of the vendor's declaration.
+            declaration = json.dumps([said, c["type"] if said or c.get("declared_type") else None])
+            if old and old["role"] == "value":
+                baseline = old.get("source_declaration")
+                changed = (baseline != declaration if baseline else
+                           old["origin"] == "declared" and (said != old["meaning"] or incoming != old["type"]))
+                if ((old["status"] == "proposed" and old["note"] == drift) or
+                        (old["status"] == "approved" and (changed or c["name"] in declared_keys))):
+                    rows.append(dict(old, status="proposed", origin="inferred", learned_at=learned_at,
+                                     type=incoming, meaning=said, allowed="false|true" if boolean else "",
+                                     blank_meaning="", source_declaration=declaration, note=drift))
+                    continue
             if old and old["status"] in ("approved", "rejected") and old["origin"] in ("person", "store", "declared"):
-                if old["status"] == "approved" and old["role"] == "value":
-                    said = (c.get("comment") or "").strip()
-                    incoming = "code" if c["type"] == "boolean" else ioc.KERNEL_TYPE[c["type"]]
-                    if (((said or old["origin"] == "declared") and said != old["meaning"]) or
-                            ((said or old["origin"] == "declared" or c.get("declared_type"))
-                             and incoming != old["type"]) or c["name"] in declared_keys):
-                        rows.append(dict(old, status="proposed", origin="inferred", learned_at=learned_at,
-                                         type=incoming, meaning=said, allowed="", blank_meaning="",
-                                         note=drift))
-                        continue
+                old = dict(old, source_declaration=declaration)
                 rows.append(dict(old, note=old["note"] if old["note"].startswith("kept from") else
                                  "kept from the earlier mapping (%s %s)" % (old["status"], old["learned_at"]), learned_at=old["learned_at"]))
                 continue
@@ -250,7 +253,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                              status="proposed", origin="inferred",
                              note="meaning drafted from the column name; write a better one before approving" +
                                   ("; datetime kept as ISO text" if c["type"] == "datetime" else ""))
-            rows.append(r)
+            rows.append(dict(r, source_declaration=declaration))
     return rows
 
 

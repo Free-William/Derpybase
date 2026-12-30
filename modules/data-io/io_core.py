@@ -37,7 +37,7 @@ sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder
 import derpybase_mini as k  # noqa: E402
 
 MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
-                  "note", "learned_at", "key_order", "requires_entity_id")
+                  "note", "learned_at", "key_order", "requires_entity_id", "source_declaration")
 ROLES = ("key", "entity_id", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
 ENTITY_ID_MARK = "[derpybase entity_id]"
@@ -367,7 +367,7 @@ def read_mapping(path):
         with open(path, newline="", encoding="utf-8") as f:
             rd = csv.DictReader(f)
             header = rd.fieldnames or []
-            if len(set(header)) != len(header) or not set(MAPPING_FIELDS[:-2]).issubset(header):
+            if len(set(header)) != len(header) or not set(MAPPING_FIELDS[:12]).issubset(header):
                 raise IORefused("%s: invalid mapping header" % path)
             for r in rd:
                 if None in r or None in r.values() or not r["stream"] or not r["column"]:

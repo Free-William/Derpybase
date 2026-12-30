@@ -3117,3 +3117,25 @@ at,by,item,attr,value
 2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,why,Preserve uncovered days while protecting newer approvals and keeping inferred pieces proposed.
 2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,status,chosen
 2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,verdict,chosen
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,ask,Savant identifies the context and loads the right packages and support rows for everyone (Will 2026-12-29)
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,where,branch:claude/savant-context
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,stakes,reversible
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,status,open
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,label,Savant guesses the packs from the task words alone
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,depth,tried
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,label,"Savant guesses, then revises after the first real step and flags premature rows"
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,label,Plain rule: pack names in the task plus what recent work touched
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,label,Dialect packs by exact shelf words only (pull_in today)
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,evidence,modules/savant/context/out/dialect.csv
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,label,Packs declare their clashes themselves
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,depth,tried
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,evidence,modules/savant/context/out/clashes.csv
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,label,"Savant spots shared names, a row check confirms, the confirmed rows become what packs declare"
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,depth,tried
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,evidence,modules/savant/context/out/clashes.csv

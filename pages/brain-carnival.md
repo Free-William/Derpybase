@@ -61,6 +61,7 @@ We don't need any more data centers making models until we know what to make. It
 | [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Derpish](derpish.md) |
 | [Cloud trials](../modules/cloud-trials/README.md) | The tests our small local models take, handed to cloud agents as one paste-in packet per chat and scored by each tool's own scorer, every week |  |
 | [Carry](../modules/carry/README.md) | Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said |  |
+| [Context packages](../modules/contexts/README.md) | One small package per context (a field, a role, a setting): its own detector rows and sample data, with Derpish only where it fits, so the core never holds any field's words |  |
 | [Ask it anyway](../modules/ask-anyway/ASK-ANYWAY.md) | The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches |  |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |

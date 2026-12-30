@@ -597,3 +597,6 @@ body[data-look=arcade] .lyside{background:linear-gradient(90deg,var(--acc),var(-
 @keyframes lypulse{50%{transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.lychip,.lychip .lydot{transition:none;animation:none!important}.lychip:hover{transform:none}}
 body[data-calm="1"] .lychip .lydot{animation:none!important}
+/* the session's Derpish program (actions.js sayDerpish) */
+.dsession{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}
+.dsession summary{cursor:pointer;font-weight:600}.dsession ol{margin:6px 0;padding-left:20px}.dsession li{margin:0 0 6px}.dsession li small{color:var(--sub)}

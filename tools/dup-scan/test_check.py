@@ -127,6 +127,13 @@ class Identical(Tree):
 
 
 class Patterns(Tree):
+    def test_comments_are_not_guards(self):
+        self.put("m/doc.py", '"""TODO pagekit"""\njson.dumps(d).replace("</", "")')
+        self.put("m/mutations_bad.js", "// mut_verdict\n/* NO VERDICT */ if (r.status === 0) caught++;")
+        f = self.found()
+        self.assertIn(("P", "page-fill::m/doc.py"), f)
+        self.assertIn(("P", "mutation-runner-js-loose::m/mutations_bad.js"), f)
+
     def test_hand_copied_python_runner(self):
         self.put("modules/m/mutate.py", RUNNER)
         f = self.found()

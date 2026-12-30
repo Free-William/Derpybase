@@ -1,0 +1,79 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+gw-member,member,dim,Member,,"The robot's name and model, the key every other table meets on",members.first_name + last_name + model,1,
+gw-member,member_id,label,Member id,,The plan's own member id,members.member_id,1,
+gw-member,sex,dim,Sex,,From the roster,members.sex,1,
+gw-member,age_band,dim,Age band,,Age in November 2026 by ten years,members.dob,1,
+gw-member,county,dim,County,,Ohio county (real county codes; places inside are invented),members.county_fips,1,
+gw-member,segment,dim,Segment,,Latest eligibility segment (rate cell),members.segment_last,1,
+gw-member,first_segment,dim,First segment,,Segment when they joined,members.segment_first,1,
+gw-member,status,dim,Status,,Living or died,members.death_date,1,
+gw-member,death_year,time,Year died,,Blank while living,members.death_date,1,
+gw-member,pcp,dim,Primary care doctor,,Assigned primary care clinician,members.pcp_clinician,1,
+gw-member,home_hospital,dim,Home hospital,,The hospital they usually use,members.home_hospital,1,
+gw-member,nursing_facility,dim,Nursing home,,Blank for robots living at home,members.nursing_facility,1,
+gw-member,conditions,measure,Conditions at entry,conditions,How many chronic conditions they joined with,members.conditions,1,mean
+gw-member,risk_tier,dim,Risk tier,,Newest year's tier by risk score,member_year.risk_tier,1,
+gw-member,risk_score,measure,Risk score,,Newest year's blended CMS-HCC score (1.0 is average),member_year.risk_score,1,mean
+gw-member,frailty,dim,Frailty,,Newest year's Hospital Frailty Risk Score band,member_year.hfrs_band,1,
+gw-member,member_months,measure,Member months,months,Months covered 2022 to 2026,member_year.member_months,1,sum
+gw-member,paid,measure,Paid,USD,Everything paid 2022 to 2026,member_year.total_paid,1,sum
+gw-member,relatives,measure,Relatives in the plan,people,Relatives who are also members,relationships,1,sum
+gw-month,member,dim,Member,,The robot (meets gw-member),members,1,
+gw-month,month,time,Month,,Month of coverage,member_month.month,1,
+gw-month,year,time,Year,,Year of the month,member_month.month,1,
+gw-month,segment,dim,Segment that month,,Rate cell that month,member_month.segment,1,
+gw-month,living,dim,Living,,At home or in a facility that month,member_month.institutional,1,
+gw-month,dual,dim,Dual status,,Medicare-Medicaid dual status that month,member_month.dual_status,1,
+gw-month,paid,measure,Paid,USD,Everything the plan paid that month (the settings add up to it; drugs are not in it),member_month.total_paid,1,sum
+gw-month,member_month,measure,Member months,months,One per covered month: the denominator of per-member-per-month,(built),1,sum
+gw-month,inpatient,measure,Hospital,USD,Inpatient paid,member_month.inpatient,1,sum
+gw-month,nursing_home,measure,Nursing home (Medicare),USD,Skilled nursing paid,member_month.snf,1,sum
+gw-month,emergency,measure,Emergency,USD,ED and observation paid,member_month.ed_obs,1,sum
+gw-month,outpatient,measure,Outpatient,USD,Outpatient and dialysis paid,member_month.outpatient + dialysis,1,sum
+gw-month,doctors,measure,Doctors,USD,Professional claims paid,member_month.professional,1,sum
+gw-month,long_term_care,measure,Long-term care,USD,"Medicaid waiver services, custodial nursing home and home health",member_month.medicaid_ltss + medicaid_nf + home_health,1,sum
+gw-month,other,measure,Other,USD,"Equipment, hospice, crossover and transport",member_month.dme + hospice + medicaid_crossover + medicaid_transport,1,sum
+gw-month,drugs,measure,"Drugs (Part D, context)",USD,"Part D drug cost, paid by the drug plan: shown for context and not part of Paid",member_month.part_d,1,sum
+gw-year,member,dim,Member,,The robot (meets gw-member),members,1,
+gw-year,year,time,Year,,Calendar year,member_year.year,1,
+gw-year,risk_score,measure,Risk score,,Blended CMS-HCC score (1.0 is average),member_year.risk_score,1,mean
+gw-year,pmpm,measure,Paid per member month,USD,That year's paid divided by its member months,member_year.pmpm,1,mean
+gw-year,member_months,measure,Member months,months,Months covered that year,member_year.member_months,1,sum
+gw-year,risk_tier,dim,Risk tier,,Tier by risk score that year,member_year.risk_tier,1,
+gw-year,frailty,dim,Frailty,,Hospital Frailty Risk Score band,member_year.hfrs_band,1,
+gw-year,charlson,measure,Charlson index,points,Charlson comorbidity index,member_year.charlson,1,mean
+gw-year,chronic_conditions,measure,Chronic conditions,conditions,CMS chronic condition count,member_year.ccw_count,1,mean
+gw-year,admissions,measure,Admissions,stays,Hospital admissions that year,member_year.ip_admits,1,sum
+gw-year,ed_visits,measure,ED visits,visits,Emergency visits that year,member_year.ed_visits,1,sum
+gw-year,nursing_stays,measure,Nursing home stays,stays,Skilled nursing stays that year,member_year.snf_stays,1,sum
+gw-stays,member,dim,Member,,The robot (meets gw-member),members,1,
+gw-stays,admitted,time,Admitted,,Admission date,discharges.admit_date,1,
+gw-stays,month,time,Month,,Month admitted,discharges.admit_date,1,
+gw-stays,hospital,dim,Hospital,,Where the stay began,discharges.facilities,1,
+gw-stays,reason,dim,Reason,,Why they were admitted,discharges.reason,1,
+gw-stays,paid,measure,Paid,USD,Paid for the stay,discharges.paid,1,sum
+gw-stays,days,measure,Days,days,Length of stay,discharges.los_days,1,mean
+gw-stays,way_in,dim,Way in,,Through the emergency department or planned,discharges.via_ed,1,
+gw-stays,readmitted,dim,Readmitted,,Back in hospital within 30 days,discharges.readmit_30d,1,
+gw-stays,lace,measure,LACE score,points,Readmission risk score at discharge,discharges.lace,1,mean
+gw-stays,stays,measure,Stays,stays,One per stay,(built),1,sum
+gw-facts,member,dim,Member,,The robot (meets gw-member),members,1,
+gw-facts,kind,dim,Kind of fact,,"Chronic condition, risk factor, care event, risk tier or frailty",(built),1,
+gw-facts,fact,dim,Fact,,What is known,"ccw.label, hcc_detail.label, measure_events.event, member_year",1,
+gw-facts,first_seen,time,First seen,,First year the fact was seen,(built),1,
+gw-facts,last_seen,time,Last seen,,Latest year the fact was seen,(built),1,
+gw-facts,years,measure,Years seen,years,In how many years it was seen,(built),1,sum
+gw-facts,recency,dim,Recency,,Current (seen 2025 or later) or earlier,(built),1,
+gw-facts,facts,measure,Facts,facts,One per fact (add up to count members with it),(built),1,sum
+gw-family,member,dim,Member,,One end (meets gw-member),members,1,
+gw-family,relative,dim,Relative,,"The relative, also a member (meets gw-member in a second role)",relatives + households,1,
+gw-family,relationship,dim,Relationship,,"Sibling, cousin or former spouse",relatives.relationship,1,
+gw-family,state,dim,State,,"Active, or the day it ended",relatives.valid_to,1,
+gw-family,relative_hospital,dim,Relative's hospital history,,Whether the relative ever had a hospital stay,discharges,1,
+gw-family,relative_segment,dim,Relative's segment,,The relative's latest segment,members.segment_last,1,
+gw-family,links,measure,Links,links,One per member and relative (each pair is listed both ways),(built),1,sum
+gw-care,member,dim,Member,,The robot (meets gw-member),members,1,
+gw-care,care_team,dim,Care team,,"The doctor, hospital or nursing home",members.pcp_clinician / home_hospital / nursing_facility,1,
+gw-care,role,dim,Role,,"Primary care doctor, home hospital or nursing home",(built),1,
+gw-care,county,dim,County,,The member's county,members.county_fips,1,
+gw-care,links,measure,Links,links,One per member and role,(built),1,sum

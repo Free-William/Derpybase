@@ -1,5 +1,5 @@
 file,old,new,why
-check.py,"if n and not (pat[""unless""] and re.search(pat[""unless""], text)):","if n:",unless ignored
+check.py,"if n and not (pat[""unless""] and re.search(pat[""unless""], guard)):","if n:",unless ignored
 check.py,"            if pat.get(""tests"", ""yes"") == ""no"" and TESTISH.search(p):\n                continue","            pass",tests counted for UI patterns
 check.py,"for a in (pat.get(""allowed_in"") or """").split(""|"") if a):","for a in () if a):",shared home not allowed
 check.py,"found[(""P"", ""vendored-deps::"" + v)] = 1","pass",node_modules missed

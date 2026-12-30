@@ -90,6 +90,16 @@ class Context(unittest.TestCase):
         self.assertEqual(scores(a), scores(b))
         self.assertEqual(scores(a), [(1.0, "x")])
 
+    def test_one_lone_word_is_not_enough(self):
+        dets = {"a": [{"kind": "cue", "text": "feed", "instead": "", "roles": "", "origin": "", "status": "proposed"},
+                      {"kind": "cue", "text": "claims", "instead": "", "roles": "", "origin": "", "status": "proposed"}]}
+        self.assertEqual(C.detect_pick("should I feed my sourdough starter", None, dets), set())
+        self.assertEqual(C.detect_pick("feed the claims file", None, dets), {"a"})
+
+    def test_hyphenated_cue_is_a_phrase(self):
+        self.assertFalse(C._hit("roll the dice", C.tokens("roll the dice"), "b-roll"))
+        self.assertTrue(C._hit("cut the b-roll", C.tokens("cut the b-roll"), "b-roll"))
+
     def test_core_holds_no_field_words(self):
         src = open(os.path.join(HERE, "context.py")).read().lower()
         cues = {r["text"] for rows in C.detectors().values() for r in rows if len(r["text"]) > 6 and " " in r["text"]}

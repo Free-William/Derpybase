@@ -201,6 +201,47 @@ def admit_dataset(objects, attrs):
     return {'cols': list(attrs), 'rows': records}, {k: v['admitted'] for k, v in receipt.items()}
 
 
+def layer_tables(layer, sources):
+    """A semantic layer's tables: its own `tables`, else its source row's (rows/layers.csv, rows/sources-*.csv)."""
+    t = layer.get('tables') or next((s['tables'] for s in sources if s['id'].replace('source:', '') == layer.get('source')), '')
+    return [x.replace('dataset:', '') for x in t.split('|') if x]
+
+
+def layer_bridge_check(plain, R, fields, data):
+    """rows/layers.csv: every dataset sits in exactly one semantic layer, so Studio's layer picker reaches all of them.
+    rows/bridges.csv: a field shared across layers must be on every table it names, with one kind, and every pair of
+    tables must share values, or a pick on one sheet would quietly filter another to nothing."""
+    sources = R.get('sources', []) or plain.get('sources', [])
+    ids = [d['id'] for d in R['datasets']]
+    seen, bad = {}, []
+    for lay in plain.get('layers', []):
+        ts = layer_tables(lay, sources)
+        if not ts:
+            bad.append('layer %s has no tables' % lay['id'])
+        for t in ts:
+            if t not in ids:
+                bad.append('layer %s names %s, which is not a dataset' % (lay['id'], t))
+            seen.setdefault(t, []).append(lay['id'])
+    bad += ['dataset %s is in no layer' % d for d in ids if d not in seen]
+    bad += ['dataset %s is in %d layers' % (d, len(ls)) for d, ls in seen.items() if len(ls) > 1]
+    for b in plain.get('bridges', []):
+        ts, f, vals = [t for t in b['tables'].split('|') if t], b['field'], []
+        kinds = {next((x['kind'] for x in fields.get(t, []) if x['field'] == f), None) for t in ts}
+        if None in kinds or len(kinds) != 1:
+            bad.append('bridge %s: %s is missing or of mixed kinds on %s' % (b['id'], f, ', '.join(ts)))
+            continue
+        if len({seen.get(t, ['?'])[0] for t in ts}) < 2:
+            bad.append('bridge %s joins only one layer' % b['id'])
+        for t in ts:
+            cols = data[t]['cols']
+            i = cols.index(f) if f in cols else -1
+            vals.append({r[i] for r in data[t]['rows'] if i >= 0 and r[i] not in (None, '')})
+        bad += ['bridge %s: %s and %s share no %s' % (b['id'], ts[i], ts[j], f)
+                for i in range(len(ts)) for j in range(i + 1, len(ts)) if not vals[i] & vals[j]]
+    if bad:
+        raise SystemExit('Semantic layers or bridges do not hold (rows/layers.csv, rows/bridges.csv):\n  ' + '\n  '.join(bad))
+
+
 def main():
     rows0, claimed = objects()
     plain = {}
@@ -278,6 +319,7 @@ def main():
             thin.append('%s (%d spare)' % (d['id'], extra))
     if thin:
         raise SystemExit('Too thin to play with (rules.csv spare_fields=%d): %s' % (spare, ', '.join(thin)))
+    layer_bridge_check(plain, R, fields, data)
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'feel'))
     import feel_rows   # the shared sound cues, so the suite plays feel.js's sounds under its one remembered switch
     plain['derpish'] = derpish(R, data)

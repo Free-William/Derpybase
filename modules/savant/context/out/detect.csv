@@ -1,14 +1,14 @@
 id,needs,word_lookup,card,detectors,detectors_then_card
-d01,food-safety,none,willows,bike-desk food-safety,bike-desk food-safety
-d02,population-health,healthcare,healthcare,healthcare population-health,healthcare population-health
+d01,food-safety,none,willows,food-safety,food-safety
+d02,population-health,healthcare,healthcare,none,healthcare
 d03,electronic-music,electronic-music,electronic-music,electronic-music,electronic-music
-d04,booking,none,booking,service-hours,service-hours
+d04,booking,none,booking,none,booking
 d05,parcel-returns,none,ironsworn,parcel-returns,parcel-returns
 d06,ledger,none,ledger,ledger,ledger
 d07,kitchen,none,none,kitchen,kitchen
 d08,judged-events,none,judged-events,judged-events,judged-events
 d09,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn
-d10,willows,willows,willows,willows,willows
+d10,willows,willows,willows,none,willows
 d11,ticketing,none,ticketing,ticketing,ticketing
 d12,rain-tank,none,ironsworn,rain-tank,rain-tank
 d13,bike-desk,none,population-health,bike-desk,bike-desk
@@ -24,8 +24,8 @@ d22,receipt-scope,receipt-scope,none,receipt-scope,receipt-scope
 d23,receipt-replay,none,population-health,receipt-replay,receipt-replay
 d24,studio-suite,none,studio-suite,studio-suite,studio-suite
 d25,bike-station,none,bike-station,bike-station,bike-station
-d26,none,none,none,healthcare,healthcare
+d26,none,none,none,none,none
 d27,none,none,none,none,none
-d28,population-health,none,population-health,healthcare population-health,healthcare population-health
+d28,population-health,none,population-health,none,population-health
 d29,food-safety,none,food-safety,food-safety,food-safety
 d30,electronic-music,none,electronic-music,electronic-music,electronic-music

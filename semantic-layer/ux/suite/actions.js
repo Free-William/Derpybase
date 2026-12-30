@@ -377,6 +377,7 @@
 
   /* ---- Derpish: a tiny agent (Pip) says what the answer did, asks the big one about words it hasn't been taught,
      and says it again once taught. Rows: modules/derpish/packs/studio-suite, rendered and run by build.py. ---- */
+  var SESSION = [];   /* every Derpish program said this session, in order */
   function sayDerpish(name, c) {
     var D = R.derpish && R.derpish.programs[name]; if (!D) return;
     var info = c && c.info, f = info && info.filt ? info.filt[0] : '', v = info && info.filt ? String(info.filt[1]) : '', nd = info ? nextDim(c) : null;
@@ -388,6 +389,14 @@
     D.asks.forEach(function (w) { say('bigone', 'Big one, on “' + w + '”', R.derpish.helpers[w].big); });
     if (D.asks.length) say('tiny', 'Pip, taught', D.taught);
     var ck = h('p', 'dsub', 'The words are the program: build.py runs it on real rows and checks it against a plain count (' + R.derpish.checked + ').', box);
+    /* the whole session as one Derpish program: every step said so far, in order, as plain text anyone can copy */
+    var plain = function (t) { return put(t).replace(/<\/?i>/g, ''); };
+    SESSION.push({ name: name, at: new Date().toTimeString().slice(0, 5), lines: D.pip.map(plain) });
+    var sess = h('details', 'dsession', null, box); sess.open = SESSION.length > 1;
+    h('summary', null, 'This session in Derpish · ' + SESSION.length + ' step' + (SESSION.length > 1 ? 's' : ''), sess);
+    var ol2 = h('ol', null, null, sess); SESSION.forEach(function (s) { var li = h('li', null, null, ol2); h('small', null, s.at + ' · ' + s.name, li); s.lines.forEach(function (l) { h('div', null, l, li); }); });
+    var cp = h('button', 'dchip', 'Copy as text', sess); cp.type = 'button';
+    cp.onclick = function () { var txt = SESSION.map(function (s, i) { return (i + 1) + '. ' + s.name + '\n' + s.lines.map(function (l) { return '   ' + l; }).join('\n'); }).join('\n'); try { navigator.clipboard.writeText(txt); A.toast('The session\u2019s Derpish is on your clipboard'); } catch (e) { A.toast(txt.slice(0, 200)); } };
     var tab = document.querySelector('#tabs [data-t=detail]'); if (tab && st.tab !== 'detail') tab.classList.add('news');
   }
 
@@ -891,7 +900,7 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { zones: { list: ZONES, by: ZBY, at: zoneAt, cues: CUES, cue: zcue, setCue: function (q) { ZQ = null; store.set('suite.zonecue', q); } }, card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
+  window.SUITE_ACTIONS = { session: function () { return SESSION; }, zones: { list: ZONES, by: ZBY, at: zoneAt, cues: CUES, cue: zcue, setCue: function (q) { ZQ = null; store.set('suite.zonecue', q); } }, card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

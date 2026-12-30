@@ -1,0 +1,5 @@
+id,order,label,via,about
+me,1,Just this robot,,The traced robot alone
+family,2,Plus relatives in the plan,family,"Everyone linked to the robot in gw-family (siblings, cousins, a former spouse)"
+care,3,Plus robots sharing their doctor,care,Everyone whose primary care doctor is the robot's (gw-care)
+alike,4,Plus robots with the same warnings,suspects,Every robot whose look-closer reasons include one of this robot's (gw-suspects.why)

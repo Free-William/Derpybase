@@ -4,8 +4,12 @@ import csv, glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 def rows(name):
-    with open(os.path.join(HERE, 'rows', name), newline='') as f:
-        return list(csv.DictReader(f))
+    # build.py merges rows/<name>-*.csv into rows/<name>.csv (written by other exporters, e.g. data/examples/inside), so read them the same way
+    out = []
+    for p in [os.path.join(HERE, 'rows', name)] + sorted(glob.glob(os.path.join(HERE, 'rows', name[:-4] + '-*.csv'))):
+        with open(p, newline='') as f:
+            out += list(csv.DictReader(f))
+    return out
 
 
 def run():

@@ -82,7 +82,14 @@ dossier.new(mine, example=True)
 _, held = dossier.save(mine, dossier.proposed(dossier.build(mine)[1], "achievement:ai-oncall"), "approved by me")
 c3, d3, _ = dossier.build(mine)
 e3 = rowapp.state(c3)[0]
-check(not held and "cross-functional" in json.dumps(d3["docs"]["resume"]), "once approved, the bullet can be used")
+check("cross-functional" not in json.dumps(d3["docs"]["resume"]), "the role link is still proposed")
+_, held = dossier.save(mine, dossier.proposed(d3, "edge:achievement:ai-oncall:at:role:analyst"), "approved by me")
+c3, d3, _ = dossier.build(mine)
+check(not held and "cross-functional" in json.dumps(d3["docs"]["resume"]), "the approved role link places the bullet")
+check(dossier.proposed(d3, "edge:achievement:ai-oncall:shows:skill:powerbi"), "a link needs its own approval")
+dossier.save(mine, dossier.proposed(d3, "edge:achievement:ai-oncall:shows:skill:powerbi"), "approved by me")
+c3, d3, _ = dossier.build(mine)
+e3 = rowapp.state(c3)[0]
 check(rowapp.compute(e3, dict(zip(("today", "ents", "incoming", "outgoing"), (d3["today"], e3) + rowapp.state(c3)[1:])),
                      d3["computed"])[("skill:powerbi", "evidence")] == 1, "and its link now counts")
 

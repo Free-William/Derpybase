@@ -10,5 +10,5 @@ R08,DT03,modules/derpish/rows/most-defaults.csv,setting=default,skin=most-kid-hi
 R09,DT03,modules/derpish/rows/most-defaults.csv,setting=kid words on,skin=most-kid-high,kid words are a switch
 R10,DT08,modules/handover/rows/playbook.csv,id=U6,rule~never code alone,the playbook carries the full mantra
 R12,DT09,pages/rows/pages.csv,id=brain-carnival,id=brain-carnival,the Brain Carnival is a page of its own
-R13,DT11,modules/derpish/rows/expansions.csv,,expansion~green,the seven homes each have an expansion row
+R13,DT11,modules/archetypes/rows/lock.csv,archetype=chorus,status=folded,Chorus is folded (the six locked archetypes are the rest of lock.csv)
 R14,DT16,pages/rows/pages.csv,id=home,one_line!~letter,the front page's menu line names no letter

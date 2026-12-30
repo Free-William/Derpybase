@@ -1,6 +1,6 @@
 id,file,pattern,source,columns,why
 Q01,pages/core.md,"runs ([0-9,]+) tests and ([0-9,]+) checks",modules/determinism/rows/counts.csv,tests|checks,the kernel suite's size is a row the kernel workflow measures
-Q02,EVIDENCE.md,"([0-9,]+) tests and ([0-9,]+) checks, ([0-9,]+) of [0-9,]+ deliberate breaks",modules/determinism/rows/counts.csv,tests|checks|mutations,the kernel suite's size is a row the kernel workflow measures
+Q02,EVIDENCE.md,"([0-9,]+) tests and ([0-9,]+) checks, ([0-9,]+) of ([0-9,]+) deliberate breaks",modules/determinism/rows/counts.csv,tests|checks|mutations|mutations,the kernel suite's size is a row the kernel workflow measures
 Q03,EVIDENCE.md,"semantic layer suite has ([0-9,]+) tests and ([0-9,]+) checks",modules/determinism/rows/counts.csv,semantic_tests|semantic_checks,the semantic suite's size is a row the kernel workflow measures
 Q04,README.md,"# ([0-9,]+) tests, ([0-9,]+) checks",modules/determinism/rows/counts.csv,tests|checks,the README's run line
 Q05,README.md,"against ([0-9,]+) deliberately broken",modules/determinism/rows/counts.csv,mutations,the README's mutation line
@@ -8,4 +8,4 @@ Q06,AGENTS.md,"([0-9,]+) tests, ([0-9,]+) witness checks and ([0-9,]+) deliberat
 Q07,llms.txt,"([0-9,]+) tests \(([0-9,]+) witness checks\) and ([0-9,]+) scripted",modules/determinism/rows/counts.csv,tests|checks|mutations,the language-model index
 Q08,pages/proof.md,"\(([0-9,]+) tests, ([0-9,]+) checks\), its ([0-9,]+) deliberate",modules/determinism/rows/counts.csv,tests|checks|mutations,the proof page
 Q09,pages/rows/things.csv,"([0-9,]+) witness checks, ([0-9,]+) deliberate breaks all caught",modules/determinism/rows/counts.csv,checks|mutations,"the kernel row every page table draws from"
-Q10,STATUS.md,"([0-9,]+) tests, ([0-9,]+) checks, ([0-9,]+) of [0-9,]+ deliberate breaks caught, ([0-9,]+) of them in the rules",modules/determinism/rows/counts.csv,tests|checks|mutations|rows,the status page
+Q10,STATUS.md,"([0-9,]+) tests, ([0-9,]+) checks, ([0-9,]+) of ([0-9,]+) deliberate breaks caught, ([0-9,]+) of them in the rules",modules/determinism/rows/counts.csv,tests|checks|mutations|mutations|rows,the status page

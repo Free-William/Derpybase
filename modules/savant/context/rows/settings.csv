@@ -9,5 +9,6 @@ co_floor,0.4,"Share of changes two packs were needed together before the first l
 looks,2,"How many of its own picks the work opens before Savant revises (set before the run)"
 look_floor,0.3,"A wider first manifest for the check-and-revise arm, since opening a wrong pick drops it (set before the run)"
 look_cap,4,"Most packs in that wider first manifest (set before the run)"
-detect_floor,1,"A pack's detectors must score at least this to be picked (set before any blind run)"
+detect_floor,1.5,"A pack's detectors must score at least this to be picked, so one lone word is not enough and an ask can get no pack (raised from 1 after blind set 1, where single generic words pulled in packs for unrelated asks)"
 detect_band,1,"Packs within half of this of the top score come along too, for asks that need two (set before any blind run)"
+phrase_weight,1,"How much a cue of two or more words (or a hyphenated one) counts. Tried 1.5 after blind set 1: it cost one ask alone and four with the new cue rows, so it stays at 1 (out/detect-floor.csv)"

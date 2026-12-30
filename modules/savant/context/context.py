@@ -17,6 +17,7 @@ holds installs for the gate.
     python context.py propose "task text" [--shelf repo|dialect]   a manifest, as CSV on stdout
     python context.py detect "ask" [--role pm]   the packs whose own detectors fire
     python context.py detect asks.csv   every arm on a sealed ask file -> out/detect[-family].csv
+    python context.py detect floor   the no-pack floor and new cue rows, on and off -> out/detect-floor.csv
     python context.py cards     one line per pack for small models -> out/pack-cards.csv
     python context.py slots [package]   fill the shared reference slots; gaps carry a search -> out/slots.csv
     python context.py load manifest.csv   what the plain loader reads, and the installs it holds
@@ -538,27 +539,30 @@ def _hit(text, toks, phrase):
     pt = tokens(phrase)
     if not pt:
         return False
-    if len(pt) == 1:
+    if len(pt) == 1 and not re.search(r"[\s-]", phrase.strip()):
         return pt[0] in toks
     return re.search(r"(?<![a-z])%s(?![a-z])" % re.escape(phrase.lower()), text) is not None or \
-        " ".join(pt) in " ".join(toks)
+        (len(pt) > 1 and " ".join(pt) in " ".join(toks))
 
 
 def detect(ask, role=None, dets=None):
-    """[(score, pack, why)] best first. A cue adds 1, a "not" cue takes 1 from its pack and gives half to the pack it
+    """[(score, pack, why)] best first. A cue adds 1 (a phrase adds phrase_weight), a "not" cue takes 1 from its pack and gives half to the pack it
     names, and an asker whose role the pack serves adds half. Nothing here knows any field's words."""
     dets = dets if dets is not None else detectors()
     text, toks = ask.lower(), tokens(ask)
+    pw = float(setting("phrase_weight"))
     score, why = collections.Counter(), collections.defaultdict(list)
     for pack, rows in dets.items():
         for r in rows:
             if r["status"] == "refused" or not _hit(text, toks, r["text"]):
                 continue
             if r["kind"] == "cue":
-                score[pack] += 1
+                score[pack] += pw if re.search(r"[\s-]", r["text"].strip()) else 1
                 why[pack].append(r["text"])
             elif r["kind"] == "not":
                 score[pack] -= 1
+                if not r["instead"]:  # "not this, and nothing else either": the word means something outside every pack
+                    continue
                 score[r["instead"]] += 0.5
                 why[r["instead"]].append("not %s: %s" % (pack, r["text"]))
     # The role bonus comes after every cue is counted, so a later package's "not" cue can't change it (Codex, PR 140).
@@ -606,6 +610,35 @@ def detect_trial(asks_path):
                                                                                        100 * det_bytes / all_bytes))
     for arm in ("word_lookup", "card", "detectors", "detectors_then_card"):
         print("%s: %d of %d exactly right" % (arm, sum(r[arm] == r["needs"] for r in rows), len(rows)))
+
+
+def floor_trial():
+    """The floor, the phrase weight and the cue rows added after blind set 1, each switched on in turn, on both ask
+    sets. Rows from that set's misses carry it in their origin, so the arms without them show what the settings alone
+    do. Writes out/detect-floor.csv."""
+    base = detectors()
+    without = {p: [r for r in rows if "blind set 1" not in r["origin"]] for p, rows in base.items()}
+    real = setting
+    arms = [("floor 1, phrase 1, no new cue rows (before)", without, 1, 1), ("floor 1.5", without, 1.5, 1),
+            ("floor 1.5, phrase 1.5", without, 1.5, 1.5), ("floor 1.5, phrase 1.5, new cue rows", base, 1.5, 1.5),
+            ("floor 1.5, new cue rows (kept)", base, 1.5, 1)]
+    out = []
+    try:
+        for name, dets, floor, pw in arms:
+            globals()["setting"] = lambda k, f=floor, p=pw: {"detect_floor": str(f), "phrase_weight": str(p)}.get(k) or real(k)
+            for path in ("asks-antigravity.csv", "asks.csv"):
+                ok = n = none_ok = none_n = 0
+                for a in read(os.path.join(HERE, "trials", "dialect", path)):
+                    truth = set() if a["needs"] in ("none", "") else set(a["needs"].replace(",", " ").split())
+                    got = as_derpish(detect_pick(a["ask"], a.get("role") or None, dets))
+                    n, ok = n + 1, ok + (got == truth)
+                    if not truth:
+                        none_n, none_ok = none_n + 1, none_ok + (not got)
+                out.append({"arm": name, "asks": path, "right": ok, "of": n, "no_pack_right": none_ok, "no_pack_of": none_n})
+    finally:
+        globals()["setting"] = real
+    write(os.path.join(OUT, "detect-floor.csv"), out, ["arm", "asks", "right", "of", "no_pack_right", "no_pack_of"])
+    return out
 
 
 def cards():
@@ -681,7 +714,11 @@ def main(argv):
         wr.writeheader()
         wr.writerows(rows)
     elif cmd == "detect":
-        if len(argv) > 1 and argv[1].endswith(".csv"):
+        if len(argv) > 1 and argv[1] == "floor":
+            for r in floor_trial():
+                print("%-45s %-22s %d/%d  no pack %d/%d" % (r["arm"], r["asks"], r["right"], r["of"], r["no_pack_right"],
+                                                            r["no_pack_of"]))
+        elif len(argv) > 1 and argv[1].endswith(".csv"):
             detect_trial(argv[1])
         else:
             role = argv[argv.index("--role") + 1] if "--role" in argv else None

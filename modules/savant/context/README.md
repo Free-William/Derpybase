@@ -67,6 +67,20 @@ Detectors beat the other arms blind, but by far less than the contaminated 25 of
 
 A wrong pick here costs a load, not a wrong answer, but a "no pack" floor and per-package `not` rows are the next work.
 
+**After blind set 1: a no-pack floor and new cue rows** (`python context.py detect floor`, [`out/detect-floor.csv`](out/detect-floor.csv)). Each change on and off, on both ask sets:
+
+| Arm | Blind set 1 (38) | No-pack asks (8) | Own asks (30) |
+|---|---|---|---|
+| Before: floor 1 | 21 | 4 | 25 |
+| Floor 1.5: one lone word is no longer enough | 23 | 6 | 26 |
+| Floor 1.5, a phrase counts 1.5 | 22 | 6 | 26 |
+| **Floor 1.5, plus cue rows from the misses (kept)** | **30** | 6 | 26 |
+
+- **The floor** (`detect_floor` 1.5 in [`rows/settings.csv`](rows/settings.csv)) is one number chosen after seeing blind set 1, so the gain from 21 to 23 is lightly tuned. It fixes the sourdough and software-licence asks, but it also loses two that a single cue used to get right (a bike hand-out ask and one of our own asks), so it is a trade, not a free win.
+- **Counting phrases more** helped nothing and cost one ask, so `phrase_weight` stays at 1. The setting is kept with its result.
+- **The new cue and `not` rows** (14 rows, for example `patron` and `barcode` for library loans, or `cistern` for the rain tank, and "play-by-post means tabletop, not The Willows") were written from blind set 1's misses. Their origin says so, which is why the arms above can switch them off. The rise from 23 to 30 is tuned on that set, so **it is not evidence**. Blind set 1 is now spent for detectors, and the next real measure is a fresh blind set.
+- A hyphenated cue is now matched as a phrase: `b-roll` no longer fires on "roll the dice".
+
 Also found: Derpish's `pull_in` re-checks the whole language each time it loads a pack, so one blind trial takes about 2.5 minutes. That's a speed issue for the Derpish module, not a scoring one.
 
 ## Clashes between packs, three ways

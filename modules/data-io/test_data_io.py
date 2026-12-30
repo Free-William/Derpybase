@@ -3636,6 +3636,103 @@ class Postgres(Base):
             send_out.send(self.store_path, "dlt:postgres?dataset=public", out=os.path.join(self.tmp, "r"))
 
 
+class C97Round2(Base):
+    """C97R2-09 (Antigravity, master 228d5b77), written from its replay before the fix."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+
+    def store(self):
+        import semantic_layer as sl
+        c = ioc.open_store(self.store_path)
+        sl.install(c, self.t0)
+        for i, (name, typ) in enumerate((("claim_paid_amt", "decimal"), ("id", "text"), ("plan", "text"), ("derpy_status", "text"))):
+            sl.admit_rows(c, "t%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", typ),
+                                         ("term:" + name, "owner", "test")] + ([("term:" + name, "unit", "USD")] if typ == "decimal" else []), self.t0)
+        return c, sl
+
+    def test_kinds_keeps_the_dictionary_rows_of_shortened_columns(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "claim_paid_amt", "100")], self.t0, origin="observed", source="s1")
+        tabs = send_out.select(c, shape="wide", kinds=["claim"])
+        claim = next(t for t in tabs if t.name == "claim")
+        self.assertIn("paid_amt", claim.names)
+        self.assertIn("claim_paid_amt", [r["attr"] for r in next(t for t in tabs if t.name == "derpy_dictionary").rows])
+
+    def test_an_attribute_named_id_or_derpy_status_keeps_its_value(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("item:1", "id", "ATTR_ID_VAL"), ("item:1", "derpy_status", "mine")], self.t0, origin="observed", source="s1")
+        item = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(item.names), len(set(item.names)), item.names)
+        row = item.rows[0]
+        self.assertEqual(row["id"], "1")
+        self.assertIn("ATTR_ID_VAL", row.values())
+        self.assertIn("mine", row.values())
+        self.assertIsNone(row["derpy_status"])
+        out = os.path.join(self.tmp, "out.sqlite")
+        send_out.write_sqlite(send_out.select(c, shape="wide", kinds=["item"]), out)
+        os.remove(out)   # the handle is closed (on Windows an open one refuses this)
+
+    def test_a_failed_sqlite_write_closes_its_handle(self):
+        out = os.path.join(self.tmp, "bad.sqlite")
+        bad = send_out.Table("t", [("a", "string"), ("a", "string")], [{"a": 1}])
+        with self.assertRaises(sqlite3.Error):
+            send_out.write_sqlite([bad], out)
+        opened = []
+        real = sqlite3.connect
+
+        def spy(*a, **kw):
+            opened.append(real(*a, **kw))
+            return opened[-1]
+        with mock.patch.object(sqlite3, "connect", spy):
+            with self.assertRaises(sqlite3.Error):
+                send_out.write_sqlite([bad], out)
+        with self.assertRaises(sqlite3.ProgrammingError):   # closed
+            opened[0].execute("SELECT 1")
+
+    def test_an_undated_value_does_not_silently_replace_a_dated_one(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "plan", "DatedPlan", "2026-06-01", "2026-06-30")], self.t0, origin="observed", source="s1")
+        sl.admit_rows(c, "d2", [("claim:1", "plan", "UndatedPlan", None, None)], self.t1, origin="observed", source="s2")
+        claim = next(t for t in send_out.select(c, shape="wide", kinds=["claim"]) if t.name == "claim")
+        row = claim.rows[0]
+        self.assertIn("plan", row["derpy_status"] or "", row)
+        with self.assertRaises(ioc.IORefused):
+            send_out.select(c, shape="wide", kinds=["claim"], approved_only=True)
+
+    def _terms(self, c, sl, names):
+        for i, name in enumerate(names):
+            sl.admit_rows(c, "tx%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", "text"),
+                                          ("term:" + name, "owner", "test")], self.t0)
+
+    def test_pr125_ag02_names_compare_as_the_destination_compares_them(self):
+        # PR125-AG-02 (Antigravity; Codex): 'ID', 'DERPY_STATUS', 'item_Id' or 'plan' beside 'PLAN' went out as a
+        # second column SQLite reads as the same name: duplicate column name
+        for kind, pairs in (("a", [("ID", "v1")]), ("b", [("DERPY_STATUS", "v2")]), ("item", [("item_Id", "v3")]),
+                            ("c", [("plan", "Gold"), ("PLAN", "GOLD")])):
+            self.store_path = os.path.join(self.tmp, "store-%s.db" % kind)   # a fresh store per case
+            c, sl = self.store()
+            self._terms(c, sl, [n for n, _ in pairs])
+            sl.admit_rows(c, "d-" + kind, [(kind + ":1", n, v) for n, v in pairs], self.t0, origin="observed", source="s1")
+            tab = next(t for t in send_out.select(c, shape="wide", kinds=[kind]) if t.name == kind)
+            folded = [n.casefold() for n in tab.names]
+            self.assertEqual(len(folded), len(set(folded)), tab.names)
+            for _, v in pairs:
+                self.assertIn(v, tab.rows[0].values())
+            out = os.path.join(self.tmp, kind + ".sqlite")
+            send_out.write_sqlite([tab], out)
+            os.remove(out)
+            c.close()
+
+    def test_pr125_ag03_suffixes_go_on_until_one_is_free(self):
+        # PR125-AG-03: id, item_id and item_id_2..item_id_99 used every numbered name range(2, 100) offered: KeyError 'id'
+        c, sl = self.store()
+        names = ["id", "item_id"] + ["item_id_%d" % n for n in range(2, 100)]
+        self._terms(c, sl, names)
+        sl.admit_rows(c, "d1", [("item:1", n, "v" + n) for n in names], self.t0, origin="observed", source="s1")
+        tab = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(tab.names), len(set(n.casefold() for n in tab.names)))
+        self.assertEqual(sorted(v for kk, v in tab.rows[0].items() if kk not in ("id", "derpy_status")), sorted("v" + n for n in names))
+
+
 class UTF8LocaleSafety(Base):
     """Non-ASCII UTF-8 round-trips cleanly even when Python's default locale encoding is ASCII or cp1252."""
 

@@ -34,9 +34,9 @@ class TankCheck(unittest.TestCase):
     def setUpClass(cls):
         cls.lang = d.Language(packs=["rain-tank"])
         ns = {}
-        exec(compiler.to_python(cls.lang, *KEY), ns)
+        exec(compiler.to_python(cls.lang, *KEY, data="sandbox"), ns)
         cls.engines = (lambda row: d.run(cls.lang, *KEY, {"line": row}, data="sandbox"),
-                       compiler.load_python(cls.lang, *KEY), ns["answer"])
+                       compiler.load_python(cls.lang, *KEY, data="sandbox"), ns["answer"])
 
     def compare(self, cases):
         rows = [dict(zip(FIELDS, values)) for values, _ in cases]

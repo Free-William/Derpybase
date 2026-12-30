@@ -5005,7 +5005,7 @@ def _r7_sentinel_store():
     for f, kind, attr in (("zq_snt_fld", "member", "zq_snt_attr"), ("zq_snt_keyfld", "zqk", "zq_snt_key")):
         rows += [("field:" + f, "label", "L"), ("field:" + f, "role", "dimension"), ("field:" + f, "entity_kind", kind),
                  ("field:" + f, "source_attr", attr), ("field:" + f, "transform", "none"), ("field:" + f, "sensitivity", "restricted")]
-    rows += [("member:P008", "zq_snt_attr", "v1"), ("zqk:Z1", "zq_snt_key", "P008"), ("zqk:Z1", "zq_day", "2024-01-01"),
+    rows += [("member:P008", "zq_snt_attr", "v1", "2024-08-01", "9999-12-31"), ("zqk:Z1", "zq_snt_key", "P008"), ("zqk:Z1", "zq_day", "2024-01-01"),
              ("edge:zq_snt_edge", "from", "kind:zqk"), ("edge:zq_snt_edge", "kind", sl.P + "joins"), ("edge:zq_snt_edge", "to", "kind:member"),
              ("edge:zq_snt_edge", "join_from", "zq_snt_key"), ("edge:zq_snt_edge", "cardinality", "many_to_one"),
              ("flag:zq_snt_flag", "flag_label", "ZQ_SNT_LABEL"), ("flag:zq_snt_flag", "flag_kind", "member"),
@@ -9196,7 +9196,7 @@ def t94_nb63r16_b3_shape_breaks_name_nothing_the_audience_cant_read():
     broken = {"kind": "zq_secret_vault2", "shape": "*", "entity": "zq_secret_vault2:V2", "attrs": ["zq_v2_attr"], "count": 2}
     text = sl._shape_text(conn, broken, "internal")
     check("NB63r16 B3: a break on a kind the audience reads nothing of doesn't name the kind (%r)" % text, "zq_secret_vault2" not in text)
-    for shape in ("*", "undated", "~spans"):
+    for shape in sl.SHAPES:
         for aud in ("internal", "restricted"):
             try:
                 text = sl._shape_text(conn, {"kind": "hwclm", "shape": shape, "entity": "hwclm:HW-0500006#1", "attrs": [], "count": 2}, aud)
@@ -9669,6 +9669,225 @@ def t99_pr87_hop_filters_carry_their_anyattr():
     e = "anyattr(owner={x})"
     check("ANY-02: a {...} in an anyattr() value is a parse error, not a {#0} value", sl._expr_parse(conn, e) is None)
     check("ANY-02: ... so it isn't shown at internal though a term holds {#0}", sl._ref_shown(conn, M, A, e, "internal") != e)
+
+
+# ---------------------------------------------------------------- C97 round 2 (Antigravity, master 228d5b77)
+def _c97r2_store(t0="2026-01-01T00:00:00Z"):
+    conn = k.connect(":memory:")
+    sl.install(conn, t0)
+    sl.admit_rows(conn, "surf-tall", [("surface:tall", a, v) for a, v in (
+        ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"), ("built_at", "live"),
+        ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", "restricted"), ("assumes", ""),
+        ("witness", "passed"))], t0, origin="observed", source="surface-generator")
+    return conn
+
+
+def _c97r2_term(conn, name, typ="text", at="2026-01-01T00:00:00Z", **kw):
+    rows = [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", typ), ("term:" + name, "owner", "test")]
+    rows += [("term:" + name, a, v) for a, v in kw.items() if v]
+    sl.admit_rows(conn, "t-" + name, rows, at)
+
+
+def _c97r2_field(conn, name, role, kind, src, sens="public", agg=None, add=None, at="2026-01-01T00:00:00Z"):
+    F = "field:" + name
+    rows = [(F, "role", role), (F, "label", name), (F, "entity_kind", kind), (F, "source_attr", src), (F, "sensitivity", sens)]
+    rows += [(F, "aggregation", agg)] if agg else []
+    rows += [(F, "additivity", add)] if add else []
+    sl.admit_rows(conn, "f-" + name, rows, at)
+
+
+def _c97r2_join(conn, edge, fk, tk, join_from, at="2026-01-01T00:00:00Z"):
+    E = "edge:" + edge
+    sl.admit_rows(conn, "j-" + edge, [(E, "from", "kind:" + fk), (E, "to", "kind:" + tk), (E, "kind", sl.P + "joins"),
+                                      (E, "rule", "%s joins %s" % (fk, tk)), (E, "join_from", join_from), (E, "cardinality", "many_to_one")], at)
+
+
+def _c97r2_claims(conn, dims, at="2026-01-01T00:00:00Z"):
+    _c97r2_term(conn, "paid", "decimal", at, unit="USD", grain="claim", period_anchor="svc_date")
+    _c97r2_term(conn, "cnt", "integer", at, unit="claims", grain="claim", period_anchor="svc_date")
+    _c97r2_term(conn, "svc_date", "date", at)
+    _c97r2_term(conn, "member_key", "text", at)
+    _c97r2_field(conn, "paid", "measure", "claim", "paid", agg="sum", add="additive", at=at)
+    _c97r2_field(conn, "cnt", "measure", "claim", "cnt", agg="sum", add="additive", at=at)
+    _c97r2_field(conn, "svc_date", "dimension", "claim", "svc_date", at=at)
+    _c97r2_field(conn, "member_key", "dimension", "claim", "member_key", at=at)
+    for d in dims:
+        _c97r2_term(conn, d, "text", at)
+        _c97r2_field(conn, d, "dimension", "member", d, at=at)
+    _c97r2_join(conn, "c-m", "claim", "member", "member_key", at)
+
+
+def _c97r2_rows(r, dim):
+    return sorted(((x[dim], x[[c for c in x if c != dim][0]]) for x in r.get("rows") or []), key=str)
+
+
+def t100_c97r2_01_02_snapshots_read_every_shape_they_assume():
+    """C97 round 2, Antigravity C97R2-01 and 02: a snapshot surface was eligible at its own build revision without
+    reading its assumptions (_eligible), and _record_build looked only at fact.undated. So a member whose plan held all
+    year beside two region spans came back as a false (conflict) from star and wide_table, a dated region came back
+    from snowflake as the wrong span, and an overlapping region conflict the tall table shows was answered as one value
+    (MAX). Every surface now answers as tall does, or isn't used."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+    conn = _c97r2_store(t0)
+    _c97r2_claims(conn, ("plan", "region"), t0)
+    sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-12-31"), ("member:1", "region", "East", "2026-01-01", "2026-06-30"),
+                               ("member:2", "plan", "Bronze", "2026-01-01", "2026-12-31"), ("member:2", "region", "West", "2026-01-01", "2026-12-31")]
+                  + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                     for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-06-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+    sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-07-01", "2026-12-31")], t1, origin="observed", source="srcA")
+    sl.build_surfaces(conn, "claim", "member", ("r1", "paid", ["svc_date"]), t1, audience="public")
+    sl.build_star(conn, "claim", "member", "svc_date", "member_key", t1, audience="public")
+    sl.build_snowflake(conn, "claim", ["member"], t1, audience="public")
+    reqs = [{"measures": ["paid"], "dimensions": [], "audience": "public"}, {"measures": ["paid"], "dimensions": ["svc_date"], "audience": "public"}]
+    for s in ("surface:star", "surface:wide_table", "surface:snowflake"):
+        sl.witness(conn, s, reqs, t1)
+    for dim in ("plan", "region"):
+        q = {"measures": ["paid"], "dimensions": [dim], "audience": "public"}
+        tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), dim)
+        check("C97R2-01: the tall table answers paid by %s from the clean member (%s)" % (dim, tall), tall and "(conflict)" not in str(tall))
+        auto = sl.plan(conn, q, record=False)
+        check("C97R2-01: paid by %s answers as tall does, whichever surface serves it (%s: %s)" % (dim, auto["served_by"]["surface"], _c97r2_rows(auto, dim)),
+              _c97r2_rows(auto, dim) == tall)
+        for s in ("surface:star", "surface:wide_table", "surface:snowflake"):
+            r = sl.plan(conn, dict(q, force_surface=s), record=False)
+            check("C97R2-01: %s forced for paid by %s answers as tall or not at all (%s, %s)" % (s, dim, r["status"], _c97r2_rows(r, dim)),
+                  r["status"] != "answered" or _c97r2_rows(r, dim) == tall)
+    # C97R2-02: an overlapping approved region conflict
+    conn = _c97r2_store(t0)
+    _c97r2_claims(conn, ("region",), t0)
+    sl.admit_rows(conn, "d1", [("member:1", "region", "East", None, None), ("member:2", "region", "West", None, None)]
+                  + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                     for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-06-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+    sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-01-01", "2026-12-31")], t1, origin="observed", source="srcB")
+    sl.build_surfaces(conn, "claim", "member", ("r1", "cnt", ["svc_date"]), t1, audience="public")
+    sl.build_snowflake(conn, "claim", ["member"], t1, audience="public")
+    reqs = [{"measures": ["cnt"], "dimensions": [], "audience": "public"}, {"measures": ["cnt"], "dimensions": ["svc_date"], "audience": "public"}]
+    for s in ("surface:snowflake", "surface:wide_table"):
+        sl.witness(conn, s, reqs, t1)
+    q = {"measures": ["paid"], "dimensions": ["region"], "audience": "public"}
+    tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), "region")
+    check("C97R2-02: the tall table shows member:1's region as a conflict (%s)" % tall, "(conflict)" in str(tall))
+    auto = sl.plan(conn, q, record=False)
+    check("C97R2-02: ... and so does the surface chosen (%s: %s)" % (auto["served_by"]["surface"], _c97r2_rows(auto, "region")), _c97r2_rows(auto, "region") == tall)
+    for s in ("surface:snowflake", "surface:wide_table"):
+        r = sl.plan(conn, dict(q, force_surface=s), record=False)
+        check("C97R2-02: %s forced answers as tall or not at all (%s, %s)" % (s, r["status"], _c97r2_rows(r, "region")),
+              r["status"] != "answered" or _c97r2_rows(r, "region") == tall)
+
+
+def t100_c97r2_03_an_average_over_a_conflict_refuses():
+    """C97R2-03: _DecimalAvg counted the X'05' conflict marker its parent class skipped, so finalize raised and SQLite
+    surfaced 'finalize method not defined' before plan() could refuse the conflicting measure."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+    conn = _c97r2_store(t0)
+    _c97r2_term(conn, "paid", "decimal", t0, unit="USD", grain="claim", period_anchor="svc_date")
+    _c97r2_term(conn, "svc_date", "date", t0)
+    _c97r2_term(conn, "avg_paid", "decimal", t0, unit="USD", grain="claim", period_anchor="svc_date")
+    _c97r2_field(conn, "avg_paid", "measure", "claim", "paid", agg="avg", add="non_additive", at=t0)
+    _c97r2_field(conn, "svc_date", "dimension", "claim", "svc_date", at=t0)
+    sl.admit_rows(conn, "d1", [("claim:1", "paid", "100"), ("claim:1", "svc_date", "2026-06-15")], t0, origin="observed", source="s1")
+    sl.admit_rows(conn, "d2", [("claim:1", "paid", "90", "2026-01-01", "2026-12-31")], t1, origin="observed", source="s2")
+    try:
+        r = sl.plan(conn, {"measures": ["avg_paid"], "audience": "public"}, record=False)
+        got = r["status"]
+    except Exception as e:
+        got = "%s: %s" % (type(e).__name__, e)
+    check("C97R2-03: an average over a conflicting measure refuses (%s)" % got, got == "refused: conflicting measure values")
+
+
+def t100_c97r2_04_network_and_tree_closure_read_the_one_cutoff():
+    """C97R2-04: network() and tree_closure() compared learned_at with the cutoff as given (NB66's class), so a
+    seconds store leaked an edge learned at 00:00:30Z into a 00:00Z question, a minutes store lost one at 00:00:30Z,
+    and tree_closure read known_at='' as now. Both read _cutoff."""
+    def build(t0, t_edges):
+        conn = _c97r2_store(t0)
+        for nm in ("name", "src", "dst", "parent"):
+            _c97r2_term(conn, nm, "text", t0)
+        _c97r2_field(conn, "name", "dimension", "person", "name", at=t0)
+        _c97r2_field(conn, "src", "dimension", "link", "src", at=t0)
+        _c97r2_field(conn, "dst", "dimension", "link", "dst", at=t0)
+        sl.admit_rows(conn, "d1", [("person:1", "name", "Alice"), ("person:2", "name", "Bob"), ("org:root", "name", "Root"), ("org:child", "name", "Child")], t0)
+        sl.admit_rows(conn, "d2", [("link:1", "src", "person:1"), ("link:1", "dst", "person:2"), ("org:child", "parent", "org:root")], t_edges)
+        return conn
+
+    def closure(conn, at):
+        t = sl.tree_closure(conn, "org", known_at=at)
+        return conn.execute("SELECT ancestor, descendant, depth FROM %s WHERE depth > 0" % t).fetchall()
+
+    conn = build("2026-01-01T00:00:00Z", "2026-01-01T00:00:30Z")
+    n = sl.network(conn, "name=Alice", "person", "link", "src", "dst", known_at="2026-01-01T00:00Z", audience="public")
+    check("C97R2-04: a seconds store's edge learned 00:00:30Z isn't in network() at 00:00Z (%s)" % n.get("edges"), not n.get("edges"))
+    check("C97R2-04: ... nor in tree_closure() at 00:00Z", closure(conn, "2026-01-01T00:00Z") == [])
+    conn = build("2026-01-01T00:00Z", "2026-01-01T00:00Z")
+    n = sl.network(conn, "name=Alice", "person", "link", "src", "dst", known_at="2026-01-01T00:00:30Z", audience="public")
+    check("C97R2-04: a minutes store's edge learned 00:00Z is in network() at 00:00:30Z (%s)" % n.get("edges"), len(n.get("edges") or []) == 1)
+    check("C97R2-04: ... and in tree_closure() at 00:00:30Z", closure(conn, "2026-01-01T00:00:30Z") == [("org:root", "org:child", 1)])
+    try:
+        closure(conn, "")
+        refused = False
+    except Exception:
+        refused = True
+    check("C97R2-04: tree_closure() refuses known_at='' rather than reading it as now", refused)
+
+
+def t100_c97r2_08_holds_count_on_their_own_kind():
+    """C97R2-08: plan() matched open holds by attribute name alone, so member.tier_code's two holds were reported on a
+    question that read claim.tier_code (no holds) and member.plan. Holds are matched by (kind, attribute)."""
+    t0 = "2026-01-01T00:00:00Z"
+    conn = _c97r2_store(t0)
+    _c97r2_claims(conn, ("plan",), t0)
+    _c97r2_term(conn, "tier_code", "code", t0, allowed="A|B")
+    _c97r2_term(conn, "claim_tier", "code", t0, allowed="A|B")
+    _c97r2_term(conn, "member_tier", "code", t0, allowed="A|B")
+    _c97r2_field(conn, "claim_tier", "dimension", "claim", "tier_code", at=t0)
+    _c97r2_field(conn, "member_tier", "dimension", "member", "tier_code", at=t0)
+    sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold"), ("member:1", "tier_code", "ZZ"), ("member:2", "plan", "Silver"), ("member:2", "tier_code", "ZZ"),
+                               ("claim:1", "paid", "100"), ("claim:1", "svc_date", "2026-06-15"), ("claim:1", "member_key", "member:1"),
+                               ("claim:1", "tier_code", "A")], t0, origin="observed", source="src")
+    r = sl.plan(conn, {"measures": ["paid"], "dimensions": ["claim_tier", "plan"], "audience": "public"}, record=False)
+    check("C97R2-08: member.tier_code's holds aren't reported on a question reading claim.tier_code (%s, %s)" % (r["status"], r.get("holds")),
+          r["status"] == "answered" and not r.get("holds"))
+    r = sl.plan(conn, {"measures": ["paid"], "dimensions": ["member_tier"], "audience": "public"}, record=False)
+    check("C97R2-08: ... and are reported where member.tier_code is read (%s)" % r.get("holds"),
+          sum(h["n"] for h in r.get("holds") or [] if h["attr"] == "tier_code") == 2)
+
+
+def t100_c97r2_pr125_ag01_a_proposed_assumes_never_drops_a_shape_check():
+    """PR125-AG-01 (Antigravity; Codex confirmed): _record_build read the surface's newest assumes row whatever
+    its approval, so a proposed 'claim.*' learned between two star builds sat above the approved 'claim.*|member.~spans'
+    and the rebuild recorded no shape issue: the star was eligible and answered (conflict) where tall answers Gold. Run
+    both histories, with and without the proposal: the build records the same shape issue and plan answers as tall."""
+    t0, t1, t2 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"
+    seen = {}
+    for proposed in (False, True):
+        conn = _c97r2_store(t0)
+        _c97r2_claims(conn, ("plan", "region"), t0)
+        sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-12-31"), ("member:1", "region", "East", "2026-01-01", "2026-12-31"),
+                                   ("member:2", "plan", "Bronze", "2026-01-01", "2026-12-31"), ("member:2", "region", "West", "2026-01-01", "2026-12-31")]
+                      + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                         for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-08-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+        sl.build_star(conn, "claim", "member", "svc_date", "member_key", t0, audience="public")
+        if proposed:
+            k.stage(conn, "prop", [{"entity": "surface:star", "attr": sl.P + "assumes", "value": "claim.*",
+                                    "origin": "observed", "source": "draft", "source_row": "1"}])
+            k.admit(conn, "prop", t1, policy={"name": "manual", "auto_approve": []})
+            check("PR125-AG-01: the proposal is in the store and not approved",
+                  conn.execute("SELECT approval FROM store WHERE entity='surface:star' AND attr=? ORDER BY stmt_id DESC LIMIT 1",
+                               (sl.P + "assumes",)).fetchone()[0] != "approved")
+        sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-07-01", "2026-12-31")], t2, origin="observed", source="srcB")
+        sl.build_star(conn, "claim", "member", "svc_date", "member_key", t2, audience="public")
+        sl.witness(conn, "surface:star", [{"measures": ["paid"], "dimensions": [], "audience": "public"},
+                                          {"measures": ["paid"], "dimensions": ["svc_date"], "audience": "public"}], t2)
+        issue = conn.execute("SELECT shape_issue FROM sem_builds WHERE entity='surface:star'").fetchone()[0]
+        q = {"measures": ["paid"], "dimensions": ["plan"], "audience": "public"}
+        tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), "plan")
+        auto = sl.plan(conn, q, record=False)
+        seen[proposed] = (bool(issue), _c97r2_rows(auto, "plan"))
+        check("PR125-AG-01: tall answers Gold 100 for member:1 (%s)" % tall, ("Gold", 100.0) in tall and "(conflict)" not in str(tall))
+        check("PR125-AG-01: %s: the rebuild records the ~spans shape issue (%s)" % ("with proposal" if proposed else "control", issue), bool(issue))
+        check("PR125-AG-01: %s: paid by plan answers as tall (%s: %s)" % ("with proposal" if proposed else "control", auto["served_by"]["surface"],
+                                                                         _c97r2_rows(auto, "plan")), _c97r2_rows(auto, "plan") == tall)
+    check("PR125-AG-01: a proposed assumes changes nothing (%s)" % seen, seen[False] == seen[True])
 
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]

@@ -1,0 +1,66 @@
+/* Relay: your own AI chat does the page's AI part, by copy and paste (relay/relay.js). Two looks: card and baton. */
+.relay{position:fixed;z-index:9100;color:#22223a;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:rgba(255,255,255,.97);border:1px solid #d4d4e2;box-shadow:0 14px 36px rgba(20,20,50,.24)}
+.relay .btn{font:inherit;cursor:pointer}
+.relay button:focus-visible,.relay textarea:focus-visible{outline:3px solid #3b6fd8;outline-offset:2px}
+.relay-status{margin:8px 0 0;min-height:1em;font-size:13px;color:#4a4a62}
+.relay-status.bad{color:#a8321f;font-weight:600}
+.relay-mark{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#ececf6;color:#33335a;font-weight:700;font-size:12px;margin-right:8px;flex:none}
+.relay-x{border:0;background:none;font-size:16px;line-height:1;padding:6px;border-radius:6px;color:#5a5a72;cursor:pointer}
+.relay-x:hover{background:#ececf6}
+
+/* look 1: three steps, a panel on the right that leaves the work visible */
+.relay-card{top:72px;right:14px;width:350px;max-width:calc(100vw - 28px);max-height:calc(100vh - 96px);overflow:auto;border-radius:14px;padding:14px 16px 12px;animation:relay-slide .22s cubic-bezier(.2,.8,.2,1)}
+.relay-card .relay-head{display:flex;align-items:center;justify-content:space-between}
+.relay-card h4{margin:0;font-size:16px}
+.relay-steps{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.relay-step{display:flex;gap:12px;position:relative;padding:0 0 14px;opacity:.55;transition:opacity .2s}
+.relay-step.is-now,.relay-step.is-done{opacity:1}
+.relay-step:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:3px;border-radius:2px;background:linear-gradient(#2e9e6a,#2e9e6a) top/100% 0 no-repeat,#e2e2ee;transition:background-size .5s ease-out}
+.relay-step.is-done::after{background-size:100% 100%}
+.relay-n{flex:none;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:#ececf6;color:#33335a;transition:background .2s,transform .2s}
+.relay-step.is-now .relay-n{background:#3b6fd8;color:#fff;box-shadow:0 0 0 0 rgba(59,111,216,.5);animation:relay-breathe 2.2s ease-in-out infinite}
+.relay-step.is-done .relay-n{background:#2e9e6a;color:#fff;animation:relay-pop .3s ease-out}
+.relay-step b{font-size:15px}
+.relay-step p{margin:2px 0 6px;color:#45455e}
+.relay-sites{display:grid;gap:6px}
+.relay-site{display:flex;align-items:center;flex-wrap:wrap;text-align:left;width:100%;padding:9px 10px;border:1px solid #d4d4e2;border-radius:10px;background:#fff;font:inherit;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.relay-site small{flex-basis:100%;margin-left:34px;font-weight:400;color:#6a6a82;font-size:12px}
+.relay-site:hover{transform:translateY(-1px);border-color:#3b6fd8;box-shadow:0 4px 12px rgba(59,111,216,.18)}
+.relay-site:active{transform:translateY(1px)}
+.relay-site.is-mine{border-color:#2e9e6a}
+.relay-link{border:0;background:none;padding:0;color:#2f5fc4;text-decoration:underline;font:inherit;cursor:pointer}
+.relay-said{font-weight:600;color:#1d7a50 !important}
+.relay-in{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:2px dashed #a9a9c4;border-radius:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:#fafaff}
+.relay-in:focus{border-style:solid;border-color:#3b6fd8}
+.relay-row{display:flex;justify-content:flex-end}
+.relay-paste{padding:8px 18px;font-size:15px;font-weight:700}
+.relay-what{margin-top:8px;font-size:12px;color:#5a5a72}
+.relay-what pre{white-space:pre-wrap;max-height:160px;overflow:auto;background:#f4f4fa;padding:8px;border-radius:8px;font-size:11px}
+.relay-back{animation:relay-hello .8s ease-out}
+
+/* look 2: one pill in the corner, out of the way */
+.relay-baton{right:18px;bottom:18px;max-width:min(520px,calc(100vw - 36px));border-radius:999px;padding:6px 6px 6px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;animation:relay-rise .2s cubic-bezier(.2,.8,.2,1);background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+.relay-baton .relay-go{display:flex;align-items:center;border-radius:999px;padding:6px 14px 6px 6px;font-weight:700}
+.relay-baton .relay-more{border:0;background:#ececf6;border-radius:999px;width:30px;height:30px;cursor:pointer}
+.relay-baton .relay-menu{position:absolute;bottom:calc(100% + 8px);right:0;background:#fff;border:1px solid #d4d4e2;border-radius:12px;padding:6px;box-shadow:0 10px 28px rgba(20,20,50,.2);display:grid;gap:4px;width:220px}
+.relay-baton .relay-menu[hidden]{display:none}
+.relay-baton .relay-status{flex-basis:100%;margin:0 10px;font-size:12px}
+.relay-baton .relay-status:empty{display:none}
+.relay-baton .relay-wait{display:flex;flex-direction:column;padding:0 4px;min-width:0}
+.relay-baton .relay-wait small{color:#5a5a72;font-size:12px}
+.relay-ring{width:22px;height:22px;margin-left:4px;border-radius:50%;border:3px solid #3b6fd8;border-right-color:transparent;animation:relay-spin 1.4s linear infinite;flex:none}
+.relay-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.relay-baton.at-ask .relay-paste{border-radius:999px}
+
+.relay.relay-done{animation:relay-out .6s ease-in forwards}
+.relay.relay-shake{animation:relay-shake .35s ease-out}
+@keyframes relay-slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes relay-rise{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes relay-breathe{0%,100%{box-shadow:0 0 0 0 rgba(59,111,216,.45)}50%{box-shadow:0 0 0 8px rgba(59,111,216,0)}}
+@keyframes relay-pop{0%{transform:scale(.7)}70%{transform:scale(1.15)}100%{transform:none}}
+@keyframes relay-spin{to{transform:rotate(360deg)}}
+@keyframes relay-hello{0%{box-shadow:0 0 0 0 rgba(46,158,106,.6)}100%{box-shadow:0 0 0 18px rgba(46,158,106,0)}}
+@keyframes relay-shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes relay-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@media (prefers-reduced-motion: reduce){.relay,.relay *{animation:none !important;transition:none !important}.relay-step.is-now .relay-n{outline:3px solid #3b6fd8;outline-offset:2px}.relay-ring{border-style:dashed}}
+.feel-calm .relay,.feel-calm .relay *{animation:none !important;transition:none !important}

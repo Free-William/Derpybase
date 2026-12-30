@@ -172,6 +172,12 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
 .gnext button:hover{transform:translateX(3px)}
 .gfoot{border-top:1px solid var(--line);padding:12px 14px;font-size:13.5px;color:var(--ink2)}
 .gfoot button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 6px 6px 0}
+.gais{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.gfoot .gai{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}
+.gai span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:6px;background:var(--line);font-size:11px;font-weight:800}
+.gfoot .gai:hover{transform:translateY(-1px);border-color:currentColor;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.gfoot .gai:active{transform:translateY(1px)}
+@media (prefers-reduced-motion: reduce){.gfoot .gai{transition:none}.gfoot .gai:hover{transform:none}}
 .toast.on{opacity:1}
 @media(min-width:1600px){body.gopen{padding-right:min(420px,92vw)}body.gopen .guidetab{display:none}body{transition:padding-right .28s cubic-bezier(.2,.8,.2,1)}}
 @media(max-width:700px){.guidetab{writing-mode:horizontal-tb;transform:none;top:auto;bottom:14px;right:14px;border-radius:999px;padding:12px 16px}}
@@ -251,8 +257,9 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
   <div class="ghead"><b>Guide</b><button type="button" id="gback" disabled>&#8592; Back</button><button type="button" id="gclose" aria-label="Close the guide">Close</button></div>
   <div class="gbody" id="gbody" aria-live="polite"></div>
   <div class="gfoot">
-    <p style="margin:0 0 8px">Rather ask your own AI? Hand it the walkthrough: any model can follow it, small ones too.</p>
-    <button type="button" id="gcopy">Copy a prompt for your AI</button><a href="guide.txt" target="_blank" rel="noopener">guide.txt</a>
+    <p style="margin:0 0 8px">Rather ask your own AI? Press the one you use: it opens in a new tab with the walkthrough handed over. If the chat box is empty, paste (Ctrl+V).</p>
+    <!--ENTRY:RELAY-->
+    <button type="button" id="gcopy">Just copy it</button><a href="guide.txt" target="_blank" rel="noopener">guide.txt</a>
   </div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
@@ -386,11 +393,34 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
   D.getElementById('gclose').addEventListener('click', closeGuide);
   D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && gd.classList.contains('open')) closeGuide(); });
   D.addEventListener('click', function(e){ var t = e.target.closest('[data-guide],[data-stop]'); if (!t) return; blip(1); go(t.dataset.stop || t.dataset.guide); });
-  D.getElementById('gcopy').addEventListener('click', function(){
+  /* ---- your own AI as the guide: the chats are rows (semantic-layer/ux/relay/sites.csv). The short ask (with the link to
+     guide.txt) is typed into the chat where the site takes it from the link; the whole walkthrough is copied either way,
+     for a chat that can't open links. ---- */
+  var RL = JSON.parse((D.getElementById('relay-data') || {}).textContent || '{"sites":[]}');
+  function guideAsk(){
     var url = new URL('guide.txt', location.href).href;
-    var msg = 'Be my guide to DERPYBase. Read ' + url + ' (walkthrough stops, each with a question, a short answer, a page to show and the likely next questions). Start at the stop "start", answer in your own words, tell me which page to open, offer two or three next questions, and say "not covered here" rather than guess.';
-    (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function(){ toast('Copied. Paste it into any AI chat.'); }, function(){ toast('Open guide.txt and paste it into your AI.'); });
+    return [RL.lead, 'Read ' + url + ' (walkthrough stops, each with a question, a short answer, a page to show and the likely next questions). Start at the stop "start", answer in your own words, tell me which page to open, offer two or three next questions, and say "not covered here" rather than guess. If you can\'t open links, ask me to paste the walkthrough: it is on my clipboard.', RL.tail].filter(Boolean).join('\n\n');
+  }
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return false; });
+    var ta = D.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px'; D.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = D.execCommand('copy'); } catch (e) {} ta.remove(); return Promise.resolve(ok);
+  }
+  /* the whole walkthrough is fetched ahead, so a press copies at once, while this tab still has focus */
+  var GT = ''; if (RL.sites.length) fetch('guide.txt').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ GT = t; }, function(){});
+  function handOver(){ var ask = guideAsk(); return {ask: ask, copying: copyText(ask + (GT ? '\n\n' + GT : ''))}; }
+  D.getElementById('gcopy').addEventListener('click', function(){
+    handOver().copying.then(function(ok){ toast(ok ? 'Copied. Paste it into any AI chat.' : 'Open guide.txt and paste it into your AI.'); });
   });
+  Array.prototype.forEach.call(D.querySelectorAll('.gai'), function(b){ b.addEventListener('click', function(){
+    var s = RL.sites.filter(function(x){ return x.id === b.dataset.ai; })[0]; if (!s) return;
+    var h = handOver(), url = s.prefill_url && h.ask.length <= +s.prefill_max ? s.prefill_url.replace('{q}', encodeURIComponent(h.ask)) : s.open_url;
+    if (url) window.open(url, '_blank', 'noopener');   /* inside the press, so no pop-up blocker stops it */
+    blip(1);
+    h.copying.then(function(ok){
+      toast(url ? (url !== s.open_url ? s.name + ' opened with the ask typed in. Press Enter there.' : s.name + ' opened. Paste with Ctrl+V, then press Enter.') : (ok ? 'Copied. Paste it into your AI with Ctrl+V.' : 'Open guide.txt and paste it into your AI.'));
+    });
+  }); });
   if (qs.get('guide')) go(qs.get('guide'));
   /* ---- the GPU tier: a WebGL2 field of rows behind the hero when the machine can draw it and motion is welcome ---- */
   var cv = D.getElementById('field'), gl = null, prog, t0 = performance.now(), raf = 0, N = 2400;

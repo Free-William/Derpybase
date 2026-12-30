@@ -2,7 +2,7 @@ dataset,field,kind,label,unit,about,source_field,agg
 bc-rules,n,label,Number,,The change's number in the process log,modules/process-log/rows/changes.csv n,
 bc-rules,day,time,Day,,The day the change came in,modules/process-log/rows/changes.csv date,
 bc-rules,month,time,Month,,The month the change came in,modules/process-log/rows/changes.csv date,
-bc-rules,rule,dim,Rule,,The rule's id (P for process, U for universal),modules/process-log/rows/changes.csv rule,
+bc-rules,rule,dim,Rule,,"The rule's id (P for process, U for universal)",modules/process-log/rows/changes.csv rule,
 bc-rules,rule_kind,dim,Kind of rule,,"Universal (every agent, every family), process, or the baseline playbook",(derived) rule,
 bc-rules,affects,dim,Affects,,Who the change applies to,modules/process-log/rows/changes.csv affects,
 bc-rules,source,dim,Came from,,Where the change came from (a pull request or a team post),modules/process-log/rows/changes.csv source,
@@ -60,7 +60,7 @@ dp-programs,words_used,measure,Distinct words,words,Different words the program 
 dp-programs,programs,measure,Programs,programs,Counts programs,(count),sum
 dp-targets,word,dim,Word,,A core Derpish word,modules/derpish/rows/targets.csv word,
 dp-targets,language,dim,Language,,The language the word has a template for,modules/derpish/rows/targets.csv lang,
-dp-targets,gives,dim,Gives,,What the word hands back (a number, text, a day, an answer...),modules/derpish/rows/words.csv gives,
+dp-targets,gives,dim,Gives,,"What the word hands back (a number, text, a day, an answer...)",modules/derpish/rows/words.csv gives,
 dp-targets,says,label,Reads as,,The word as a plain-English sentence with its slots,modules/derpish/rows/words.csv says,
 dp-targets,in_use,dim,Used in the packs?,,Whether any shipped program uses the word,(derived) modules/derpish/packs/*/steps.csv,
 dp-targets,steps_using,measure,Steps using it,steps,Program steps in the packs that use the word,(count) modules/derpish/packs/*/steps.csv,max
@@ -73,7 +73,7 @@ gm-feeds,columns,measure,Columns,columns,Columns in the feed's layout,(count) da
 gm-feeds,columns_added_later,measure,Columns added midstream,columns,Columns that start partway through the history,(count) data/examples/gearwell/spec/layouts.csv from_month,sum
 gm-feeds,busters_aimed,measure,Busters aimed at it,busters,Planted busters whose feed matches this one,(count) data/examples/gearwell/spec/busters.csv,sum
 gm-feeds,feeds,measure,Feeds,feeds,Counts feeds,(count),sum
-gm-busters,id,label,Buster id,,The buster's id (B for the spec's own, C or D for blind ones),data/examples/gearwell/spec/busters.csv id,
+gm-busters,id,label,Buster id,,"The buster's id (B for the spec's own, C or D for blind ones)",data/examples/gearwell/spec/busters.csv id,
 gm-busters,theme,dim,Theme,,What kind of trouble it is,data/examples/gearwell/spec/busters.csv family,
 gm-busters,buster,label,Buster,,The buster in a line,data/examples/gearwell/spec/busters.csv label,
 gm-busters,feed,dim,Feed,,The feed it is planted in,data/examples/gearwell/spec/busters.csv feed,
@@ -95,3 +95,28 @@ gm-lineage,about,label,What the step makes,,The step in a sentence,data/examples
 gm-lineage,writes,dim,Writes,,The table or view the step creates,(derived) data/examples/gearwell/lite/rows/steps.csv sql,
 gm-lineage,reads,dim,Reads,,A table the step reads,(derived) data/examples/gearwell/lite/rows/steps.csv sql,
 gm-lineage,links,measure,Links,links,Counts read-to-write links,(count),sum
+bc-tree,node,label,Next ask,,"The branch id: its parent id, a dot and its number",modules/terrain/rows/nodes.csv id,
+bc-tree,parent,dim,Comes after,,The ask it follows (the trunk for a tree's first step),modules/terrain/rows/nodes.csv parent,
+bc-tree,tree,dim,Tree,,"Which build the tree grew from (groovy, studio, curation-won, why-hard)",modules/terrain/rows/nodes.csv tree,
+bc-tree,depth,dim,Levels ahead,,How many asks past the trunk,modules/terrain/rows/nodes.csv depth,
+bc-tree,persona,dim,Who asks,,"The person imagined asking it (newcomer, tinkerer, teacher, officer)",modules/terrain/rows/nodes.csv persona,
+bc-tree,move,dim,Kind of move,,"The human move it is (vague, add, correct, undo, leap...)",modules/terrain/rows/nodes.csv move,
+bc-tree,p,measure,Likelihood,share,"How likely a person asks it next, named before any walk",modules/terrain/rows/nodes.csv p,avg
+bc-tree,ask,label,The ask,,The next ask in the person's own words,modules/terrain/rows/nodes.csv ask,
+bc-tree,forecast,label,Forecast,,"What we expected the branch to turn up, sealed before walking",modules/terrain/rows/nodes.csv expect,
+bc-tree,walked,dim,Walked?,,Whether a fresh agent walked the branch or it was named and left,modules/terrain/rows/walks.csv node,
+bc-tree,answerer,dim,Walked by,,The fresh agent that walked it,modules/terrain/rows/walks.csv answerer,
+bc-tree,named_by,dim,Named by,,Who named the branch,modules/terrain/rows/nodes.csv by,
+bc-tree,finds,measure,Finds,finds,What the walk turned up,(count of finds.csv),sum
+bc-tree,late,measure,Late finds,finds,Finds no forecast above it saw coming,modules/terrain/rows/finds.csv late,sum
+bc-tree,asks,measure,Next asks,asks,Counts next asks,(count),sum
+bc-finds,node,dim,Branch,,The branch that turned it up,modules/terrain/rows/finds.csv node,
+bc-finds,tree,dim,Tree,,Which build the tree grew from,modules/terrain/rows/nodes.csv tree,
+bc-finds,kind,dim,Kind of find,,"capability, quirk, failure, enhancement or none",modules/terrain/rows/finds.csv kind,
+bc-finds,said,label,What it found,,The find in a sentence,modules/terrain/rows/finds.csv said,
+bc-finds,late,dim,Seen coming?,,Late when no forecast above it saw it coming,modules/terrain/rows/finds.csv late,
+bc-finds,persona,dim,Who asked,,The person imagined asking the branch,modules/terrain/rows/nodes.csv persona,
+bc-finds,move,dim,Kind of move,,The human move of the branch,modules/terrain/rows/nodes.csv move,
+bc-finds,answerer,dim,Walked by,,The fresh agent that walked it,modules/terrain/rows/walks.csv answerer,
+bc-finds,evidence,label,Evidence,,"Where the find shows (a step file, a gate output)",modules/terrain/rows/finds.csv evidence,
+bc-finds,finds,measure,Finds,finds,Counts finds,(count),sum

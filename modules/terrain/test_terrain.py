@@ -6,8 +6,21 @@ import terrain
 
 
 class Terrain(unittest.TestCase):
+    def test_brief_led_walks_log_where_they_looked(self):
+        real = terrain.rd
+        rows = {'briefs': [{'tree': 'groovy'}], 'looks': [{'node': 'nowhere'}]}
+        terrain.rd = lambda name: rows.get(name, real(name))
+        try:
+            found = terrain.checks()
+        finally:
+            terrain.rd = real
+        walked = {w['node'] for w in real('walks')}
+        groovy = {r['id'] for r in real('nodes') if r['tree'] == 'groovy' and r['id'] in walked}
+        self.assertEqual({n for c, n, _ in found if c == 'T6'}, groovy)   # a brief-led tree with no looks rows is flagged
+        self.assertIn(('T7', 'nowhere', 'unknown node'), found)           # a look that hangs off nothing is refused
+
     def test_checks_clear(self):
-        self.assertEqual([c for c in terrain.checks() if c[0] in ('T2', 'T4')], [])
+        self.assertEqual([c for c in terrain.checks() if c[0] in ('T2', 'T4', 'T7')], [])
 
     def test_every_walk_names_a_node_and_a_seal_covering_it(self):
         order = [r['id'] for r in terrain.rd('nodes')]

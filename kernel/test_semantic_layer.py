@@ -10557,10 +10557,11 @@ def t102_c100_08_unreadable_kinds_and_labels_read_as_missing():
     check("C100-08d: a restricted field with the same label changes nothing public (%s)" % r_after["status"], r_after["status"] == r_before["status"])
 
 
-def _pr136_build_ag01(secret_day, measure_sens="public", sec_term=False):
+def _pr136_build_ag01(secret_day, measure_sens="public", sec_term=False, reader="restricted", overlap=True):
     """PR136-AG-01 fixture (Antigravity): a public event measure anchored on event.ref_date, which a restricted field
     reads (an incomplete definition, as Antigravity's; with sec_term an approved one); a public member.ref_date; an
-    event whose member link overlaps two members in Feb-Apr."""
+    event whose member link overlaps two members in Feb-Apr. PR136-R2-01: reader=None reads event.ref_date with no
+    field at all (unmapped), reader="public" with a public one; overlap=False leaves the second member link out."""
     c = _c100_base()
     rows = [("term:ev_sec_date", "meaning", "Event secret date"), ("term:ev_sec_date", "type", "date")] if sec_term else []
     rows += [("field:member_ref_date", "role", "dimension"), ("field:member_ref_date", "label", "Member Ref Date"),
@@ -10571,7 +10572,9 @@ def _pr136_build_ag01(secret_day, measure_sens="public", sec_term=False):
             ("term:ev_pub_m", "meaning", "Event pub meas"), ("term:ev_pub_m", "type", "integer"),
             ("term:ev_pub_m", "grain", "event"), ("term:ev_pub_m", "period_anchor", "ref_date")]
     for name, role, src, sens in (("ev_code", "dimension", "ev_code", "public"), ("ev_mkey", "dimension", "ev_mkey", "public"),
-                                  ("ev_pub_m", "measure", "ev_code", measure_sens), ("ev_sec_date", "dimension", "ref_date", "restricted")):
+                                  ("ev_pub_m", "measure", "ev_code", measure_sens), ("ev_sec_date", "dimension", "ref_date", reader)):
+        if sens is None:
+            continue
         rows += [("field:" + name, "role", role), ("field:" + name, "label", name.upper()), ("field:" + name, "entity_kind", "event"),
                  ("field:" + name, "source_attr", src), ("field:" + name, "sensitivity", sens)]
         rows += [("field:" + name, "aggregation", "count_distinct"), ("field:" + name, "additivity", "non_additive")] if role == "measure" \
@@ -10583,7 +10586,8 @@ def _pr136_build_ag01(secret_day, measure_sens="public", sec_term=False):
              ("event:E1", "ev_code", "EV_A"), ("event:E1", "ref_date", secret_day),
              ("event:E1", "ev_mkey", "member:M1", "2026-01-01", "2026-06-30")]
     sl.admit_rows(c, "b-ag01", rows, "2026-01-02T00:00Z")
-    sl.admit_rows(c, "b-ag01-ovl", [("event:E1", "ev_mkey", "member:M2", "2026-02-01", "2026-04-30")], "2026-01-02T01:00Z", source="src-2")
+    if overlap:
+        sl.admit_rows(c, "b-ag01-ovl", [("event:E1", "ev_mkey", "member:M2", "2026-02-01", "2026-04-30")], "2026-01-02T01:00Z", source="src-2")
     return c
 
 
@@ -10795,6 +10799,144 @@ def t103_pr136_ag06_a_parent_level_reads_its_group_of_chain_everywhere():
           not any(f["field"] == "diag_group" for f in exp["fields"]) and "diag_group" not in exp["profile"]["fields"])
     rr = sl.plan(c, {"measures": ["paid"], "mart": "m_parent", "audience": "restricted"}, record=False)
     check("AG-06: restricted reads the mart (%s)" % rr["status"], rr["status"] == "answered")
+
+
+def t104_pr136_r2_01_an_unmapped_intermediate_anchor_is_never_chosen():
+    """PR136-R2-01 (Antigravity, P1): _anchor_open was all() over the fields reading the anchor on its kind, True over
+    none, so a public measure anchored on event.ref_date, which no field reads (deny by default), made a public locality
+    question read it: rows moved with it even with no date in the question, the reverse-link conflict check answered for
+    it, and on claim an unmapped secret_date made a public question ambiguous. An intermediate anchor needs an approved
+    field the audience reads (_readable) as well."""
+    q1 = {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "public"}
+    a_in = sl.plan(_pr136_build_ag01("2026-05-15", reader=None, overlap=False), q1, record=False)
+    a_out = sl.plan(_pr136_build_ag01("2026-08-15", reader=None, overlap=False), q1, record=False)
+    check("R2-01a: public reads the same answer wherever the unmapped event date falls (%s %s vs %s %s)"
+          % (a_in["status"], a_in.get("rows"), a_out["status"], a_out.get("rows")),
+          (a_in["status"], a_in.get("rows")) == (a_out["status"], a_out.get("rows")))
+    b_in = sl.plan(_pr136_build_ag01("2026-03-01", reader=None), q1, record=False)
+    b_out = sl.plan(_pr136_build_ag01("2026-05-15", reader=None), q1, record=False)
+    check("R2-01b: the reverse-link conflict check doesn't read it (%s vs %s)" % (b_in["status"], b_out["status"]),
+          (b_in["status"], b_in.get("rows")) == (b_out["status"], b_out.get("rows")))
+    widest = max(sl.AUDIENCE, key=sl.AUDIENCE.get)
+    for aud, want in (("internal", "answered"), (widest, "refused: conflicting single-owner reverse link")):
+        got = sl.plan(_pr136_build_ag01("2026-03-01", reader=None), dict(q1, audience=aud), record=False)["status"]
+        check("R2-01b: closed below the widest audience: %s gets %s (%s)" % (aud, want, got), got == want)
+    p_in = sl.plan(_pr136_build_ag01("2026-05-15", reader="public", sec_term=True, overlap=False), q1, record=False)
+    p_out = sl.plan(_pr136_build_ag01("2026-08-15", reader="public", sec_term=True, overlap=False), q1, record=False)
+    check("R2-01: control: an approved public field reading event.ref_date still anchors the join (%s vs %s)" % (p_in.get("rows"), p_out.get("rows")),
+          p_in["status"] == p_out["status"] == "answered" and p_in["rows"] != p_out["rows"])
+    pc = sl.plan(_pr136_build_ag01("2026-03-01", reader="public", sec_term=True), q1, record=False)
+    check("R2-01: control: and its conflict check (%s)" % pc["status"], pc["status"] == "refused: conflicting single-owner reverse link")
+
+    def amb(with_measure):
+        c = _c100_base()
+        rows = [("edge:member_claim", "from", "kind:member"), ("edge:member_claim", "kind", sl.P + "joins"),
+                ("edge:member_claim", "to", "kind:claim"), ("edge:member_claim", "rule", "member has claims"),
+                ("edge:member_claim", "join_from", "member_key"), ("edge:member_claim", "cardinality", "one_to_many"),
+                ("claim:C1", "member_key", "member:M1", "2026-01-01", "2026-12-31"), ("claim:C1", "secret_date", "2026-01-15")]
+        if with_measure:
+            rows += [("term:pub_m_unmap", "meaning", "Pub m unmap"), ("term:pub_m_unmap", "type", "decimal"),
+                     ("term:pub_m_unmap", "period_anchor", "secret_date"),
+                     ("field:pub_m_unmap", "role", "measure"), ("field:pub_m_unmap", "label", "Pub M Unmap"),
+                     ("field:pub_m_unmap", "entity_kind", "claim"), ("field:pub_m_unmap", "source_attr", "paid_cents"),
+                     ("field:pub_m_unmap", "aggregation", "sum"), ("field:pub_m_unmap", "additivity", "additive"),
+                     ("field:pub_m_unmap", "sensitivity", "public")]
+        sl.admit_rows(c, "b-r2-01-amb", rows, "2026-01-02T00:00Z")
+        return c
+    q = {"measures": ["member_count"], "dimensions": ["service_date"], "audience": "public"}
+    clean, dirty = sl.plan(amb(False), q, record=False), sl.plan(amb(True), q, record=False)
+    check("R2-01c: a public measure on an unmapped anchor makes nothing ambiguous (%s vs %s)" % (dirty["status"], clean["status"]),
+          (dirty["status"], dirty.get("rows")) == (clean["status"], clean.get("rows")) and "secret_date" not in json.dumps(dirty, default=str))
+
+
+def _pr136_code_pub_rows(group_of, label="Diag Group", sens_pub="public"):
+    return [("term:code_pub", "meaning", "Public diag code"), ("term:code_pub", "type", "text"),
+            ("field:code_pub", "role", "dimension"), ("field:code_pub", "label", "Public Code"),
+            ("field:code_pub", "entity_kind", "claim"), ("field:code_pub", "source_attr", "diag_code"),
+            ("field:code_pub", "transform", "none"), ("field:code_pub", "sensitivity", sens_pub),
+            ("field:code_secret", "role", "dimension"), ("field:code_secret", "label", "Secret Code"),
+            ("field:code_secret", "entity_kind", "claim"), ("field:code_secret", "source_attr", "diag_code"),
+            ("field:code_secret", "transform", "none"), ("field:code_secret", "sensitivity", "restricted"),
+            ("field:diag_group", "role", "dimension"), ("field:diag_group", "label", label),
+            ("field:diag_group", "entity_kind", "claim"), ("field:diag_group", "source_attr", "diag_code"),
+            ("field:diag_group", "transform", "parent"), ("field:diag_group", "group_of", group_of),
+            ("field:diag_group", "sensitivity", "public")]
+
+
+def t104_pr136_r2_02_a_parent_chain_is_read_pending_and_historical():
+    """PR136-R2-02 (Antigravity, P1): the pending field gate (PENDING_READINGS['entity']) never read the parent chain;
+    _chain_readable read field()'s current approved chain only. A pending batch restricting a parent's group_of field,
+    or pointing group_of at a restricted field, showed the parent's pending label and a mart's pending subject; a parent
+    that grouped a restricted code at t1 and a public one at t2 showed its t1 label and answered a mart read at t1."""
+    pub = "public"
+    # (a) a pending batch restricts the group_of field
+    c = _c100_base()
+    sl.admit_rows(c, "b-2a", _pr136_code_pub_rows("code_pub"), "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-2a-pend", [("field:code_pub", "sensitivity", "restricted"), ("field:diag_group", "label", "SECRET_PENDING_PARENT_LABEL_801")],
+                  "2026-01-02T01:00Z", policy={"name": "p", "auto_approve": ()})
+    out = json.dumps([sl.trace(c, "field:diag_group", sl.P + "label", audience=pub), sl.object_page(c, "field:diag_group", audience=pub)], default=str)
+    check("R2-02a: a pending restriction of the group_of field hides the parent's pending label", "SECRET_" not in out)
+    check("R2-02a: restricted sees it", "SECRET_PENDING_PARENT_LABEL_801" in json.dumps(
+        sl.trace(c, "field:diag_group", sl.P + "label", audience="restricted"), default=str))
+    check("R2-02a: the approved parent stays listed (its approved chain is public)", sl._listable(c, "field:diag_group", pub))
+    # (b) a pending batch repoints group_of at the restricted field
+    c = _c100_base()
+    sl.admit_rows(c, "b-2b", _pr136_code_pub_rows("code_pub") + [
+        ("mart:m_dg", "mart_subject", "Public DG Mart"), ("mart:m_dg", "mart_fields", "paid|diag_group"), ("mart:m_dg", "mart_surfaces", "surface:tall"),
+    ], "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-2b-pend", [("field:diag_group", "group_of", "code_secret"), ("field:diag_group", "label", "SECRET_PENDING_GROUPOF_LABEL_803"),
+                                   ("mart:m_dg", "mart_subject", "SECRET_PENDING_GROUPOF_MART_804")],
+                  "2026-01-02T01:00Z", policy={"name": "p", "auto_approve": ()})
+    out = json.dumps([sl.trace(c, "field:diag_group", sl.P + "label", audience=pub), sl.trace(c, "mart:m_dg", sl.P + "mart_subject", audience=pub),
+                      sl.object_page(c, "field:diag_group", audience=pub), sl.object_page(c, "mart:m_dg", audience=pub)], default=str)
+    check("R2-02b: a pending group_of switch hides the parent's pending label and the mart's pending subject", "SECRET_" not in out)
+    check("R2-02b: control: the approved mart still answers public (%s)" % sl.plan(c, {"measures": ["paid"], "mart": "m_dg", "audience": pub}, record=False)["status"],
+          sl.plan(c, {"measures": ["paid"], "mart": "m_dg", "audience": pub}, record=False)["status"] == "answered")
+    # (c) group_of was the restricted field at t1, the public one at t2
+    c = _c100_base()
+    sl.admit_rows(c, "b-2c-t1", _pr136_code_pub_rows("code_secret", label="SECRET_HIST_PARENT_LABEL_805") + [
+        ("mart:m_hist_dg", "mart_subject", "SECRET_HIST_PARENT_MART_806"), ("mart:m_hist_dg", "mart_fields", "paid|diag_group"),
+        ("mart:m_hist_dg", "mart_surfaces", "surface:tall"),
+    ], "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-2c-t2", [("field:diag_group", "label", "Public DG Now"), ("field:diag_group", "group_of", "code_pub"),
+                                 ("mart:m_hist_dg", "mart_subject", "Public Mart Now")], "2026-01-03T00:00Z")
+    p1 = sl.plan(c, {"measures": ["paid"], "mart": "m_hist_dg", "known_at": "2026-01-02T01:00Z", "audience": pub}, record=False)
+    out = json.dumps([sl.trace(c, "field:diag_group", sl.P + "label", audience=pub), p1, sl.object_page(c, "field:diag_group", audience=pub)], default=str)
+    check("R2-02c: the parent's restricted-era label and mart stay hidden after it is repointed (%s)" % p1["status"],
+          "SECRET_" not in out and p1["status"] == "refused: unknown mart")
+    check("R2-02c: so the parent stays unlisted, as plan reads it", not sl._listable(c, "field:diag_group", pub) and sl.plan(
+        c, {"measures": ["paid"], "dimensions": ["diag_group"], "audience": pub}, record=False)["status"] != "answered")
+    rr = sl.plan(c, {"measures": ["paid"], "mart": "m_hist_dg", "known_at": "2026-01-02T01:00Z", "audience": "restricted"}, record=False)
+    check("R2-02c: restricted reads the t1 mart (%s)" % rr["status"], rr["status"] == "answered")
+    # control: a parent that only ever grouped public fields is listed and answers
+    c = _c100_base()
+    sl.admit_rows(c, "b-2-ctrl", _pr136_code_pub_rows("code_pub"), "2026-01-02T00:00Z")
+    pc = sl.plan(c, {"measures": ["paid"], "dimensions": ["diag_group"], "audience": pub}, record=False)
+    check("R2-02: control: a public-only parent is listed (%s)" % pc["status"], sl._listable(c, "field:diag_group", pub) and pc["status"] != "refused: audience")
+
+
+def t104_pr136_r2_03_a_held_code_on_any_model_entity_closes_its_batch():
+    """PR136-R2-03 (Antigravity, P2): the code check (a value outside its term's list closes below the widest audience)
+    ran for edges and surfaces only, so a held field aggregation or note kind showed its batch's receipt."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-r2-03-f", [("field:paid", "label", "Paid v2"), ("field:paid", "aggregation", "INVALID_SECRET_AGG")],
+                  "2026-01-02T01:00Z", finalize=lambda _c: "SECRET_FIELD_HELD_RECEIPT_902")
+    sl.admit_rows(c, "b-r2-03-n0", [("note:n_pub", "subject", "field:paid"), ("note:n_pub", "note_kind", "caveat"),
+                                    ("note:n_pub", "note_text", "Public note")], "2026-01-02T01:01Z")
+    sl.admit_rows(c, "b-r2-03-n", [("note:n_pub", "note_text", "Public note v2"), ("note:n_pub", "note_kind", "INVALID_SECRET_NOTE_KIND")],
+                  "2026-01-02T01:02Z", finalize=lambda _c: "SECRET_NOTE_HELD_RECEIPT_905")
+    sl.admit_rows(c, "b-r2-03-ok", [("field:paid", "label", "Paid v3"), ("field:paid", "aggregation", "sum")],
+                  "2026-01-02T01:03Z", finalize=lambda _c: "OPEN_FIELD_RECEIPT_906")
+    widest = max(sl.AUDIENCE, key=sl.AUDIENCE.get)
+    for batch, aud, want in (("b-r2-03-f", "public", False), ("b-r2-03-n", "public", False), ("b-r2-03-ok", "public", True),
+                             ("b-r2-03-f", widest, True), ("b-r2-03-n", widest, True)):
+        got = sl._batch_readable(c, batch, aud)
+        check("R2-03: %s is %sreadable by %s (%s)" % (batch, "" if want else "not ", aud, got), got is want)
+    out = json.dumps([sl.trace(c, "field:paid", sl.P + "label", audience="public"), sl.trace(c, "note:n_pub", sl.P + "note_text", audience="public")], default=str)
+    check("R2-03: no held receipt reaches public", "SECRET_" not in out)
+    check("R2-03: control: the valid batch's receipt is shown", "OPEN_FIELD_RECEIPT_906" in out)
+    check("R2-03: a data attribute named like a code attribute isn't code-checked",
+          sl._attr_readable(c, "member:M1", "status", "public", value="active") == sl._attr_readable(c, "member:M1", "status", "public"))
 
 
 if __name__ == "__main__":

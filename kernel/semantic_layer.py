@@ -1748,8 +1748,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return False
         # C100-02 (Antigravity): a parent level reads its group_of fields' dimension values; each passes the gate too
         # (field() walks the whole chain, loops cut, so each link is checked on its own gate only)
+        # PR136-R2-02: and every link it ever held (_chain_readable), so plan and the listing agree
         return all(_field_sensitivity(conn, x) is not None and AUDIENCE[_field_sensitivity(conn, x)] <= AUDIENCE[req["audience"]]
-                   for x in (field(conn, h) or {}).get("_chain") or [])
+                   for x in (field(conn, h) or {}).get("_chain") or []) and _chain_readable(conn, "field:" + h, req["audience"])
 
     def _resolve_one(name):
         allh = _resolve(conn, name)
@@ -2693,12 +2694,20 @@ def _compile(conn, s, req, fields, joins, known_at):
             # event.ref_date, which a restricted field reads, chose it, so a public member.ref_date in the question let Q8's
             # attribute-name check pass while the join read the restricted date (and its conflicts and ambiguity answered
             # for it). Every field reading it counts, approved or not (an incomplete restricted definition still says the
-            # attribute is restricted; fail closed). An anchor no field reads stays the measure's own, as Q8 gives it.
+            # attribute is restricted; fail closed). PR136-R2-01 (Antigravity): and an anchor no field reads on this kind is
+            # closed too (deny by default): all() over no fields was True, so a public measure anchored on an unmapped
+            # event.ref_date made the join read it (rows that moved with it, a conflict and an ambiguity oracle), even with
+            # no date in the question. Closed below the widest audience, as an unknown name is (the widest keeps the
+            # steward's conflict and ambiguity diagnostics). A field still being defined counts as a reader, as above, so
+            # a restricted audience keeps the anchor its own incomplete restricted field reads. This is an intermediate
+            # kind's anchor only: the fact's own anchor stays the measure's, as Q8 gives it.
             aud = req["audience"]
+            widest = aud == max(AUDIENCE, key=AUDIENCE.get)
 
             def _anchor_open(a):
-                return all(_readable_field(conn, n, aud) for (n,) in conn.execute(
-                    "SELECT field FROM sem_fields WHERE entity_kind = ? AND source_attr = ?", (base_kind, a)))
+                readers = [n for (n,) in conn.execute(
+                    "SELECT field FROM sem_fields WHERE entity_kind = ? AND source_attr = ?", (base_kind, a))]
+                return (bool(readers) or widest) and all(_readable_field(conn, n, aud) for n in readers)
             mod_anchors = sorted({r[0] for r in conn.execute(
                 "SELECT DISTINCT period_anchor, field FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
                 " AND period_anchor IS NOT NULL", (base_kind,))
@@ -5421,6 +5430,10 @@ def _attr_readable(conn, entity, attr, audience, known_at=None, value=None):
     if ref is None:
         return audience == max(AUDIENCE, key=AUDIENCE.get)
     kind = ref[0]
+    # PR136-R2-03 (Antigravity): a held code outside its term's list closes below the widest audience on every model
+    # entity, not only edges and surfaces (_model_value_open): a held field aggregation or note kind showed its receipt
+    if value is not None and kind in MODEL_ENTITY_KINDS and not _code_listed(attr, value):
+        return audience == max(AUDIENCE, key=AUDIENCE.get)
     if kind in GATE_ATTRS:
         return _entity_readable(conn, entity, audience, attr=attr, value=value)
     if kind == "flag":
@@ -5434,6 +5447,13 @@ def _attr_readable(conn, entity, attr, audience, known_at=None, value=None):
     return _readable(conn, attr, kind, audience)
 
 
+def _code_listed(attr, value):
+    """Is `value` one of its attribute's codes (SEM_TERMS), or not a coded attribute at all? A code outside the list is
+    a held row no gate knows how to read."""
+    term = SEM_TERMS.get(_attr_name(attr))
+    return not (term and term[1] == "code" and term[2] and str(value) not in term[2].split("|"))
+
+
 @_gate_cycle
 def _model_value_open(conn, entity, attr, value, audience):
     """One row's own value on an edge or a surface, read as its gate would read it (PR136-AG-04a, Antigravity: these
@@ -5444,8 +5464,7 @@ def _model_value_open(conn, entity, attr, value, audience):
     (_covers_open)."""
     a = _attr_name(attr)
     widest = audience == max(AUDIENCE, key=AUDIENCE.get)
-    term = SEM_TERMS.get(a)
-    if term and term[1] == "code" and term[2] and str(value) not in term[2].split("|"):
+    if not _code_listed(attr, value):
         return widest
     kind = _ref_kind(entity)
     if kind == "edge" and a in ("from", "to"):
@@ -6565,9 +6584,12 @@ def _named_by_gate(conn, entity):
 # combination of its attributes' values (_gate_readings, widen="*"), the flag gate every combination of its rows and keys
 # (_flag_readable, widen), the edge gate every endpoint and join key it ever held together (_listable), the surface gate
 # every kind it ever covered (_listable) and each covers value it holds as its own any-of reading (_covers_open).
+# PR136-R2-02a (Antigravity): a field's entity gate reads its parent chain too (_chain_readable), as _entity_readable does:
+# a pending batch restricting a parent's group_of field showed the parent's pending label.
 PENDING_READINGS = {
     "entity": lambda conn, e, aud: all(_gate_reading(conn, _ref_kind(e), r, aud)
-                                       for r in _gate_readings(conn, e, GATE_ATTRS[_ref_kind(e)], widen="*")),
+                                       for r in _gate_readings(conn, e, GATE_ATTRS[_ref_kind(e)], widen="*"))
+    and (_ref_kind(e) != "field" or _chain_readable(conn, e, aud)),
     "flag": lambda conn, e, aud: _flag_readable(conn, e, aud, widen=True),
     "flag_keys": lambda conn, e, aud: _flag_readable(conn, e, aud, widen=True),
     "edge": lambda conn, e, aud: _listable(conn, e, aud),
@@ -6655,19 +6677,36 @@ def _chain_readable(conn, entity, audience):
     its chain (field() walks it, loops cut) passes the field gate's sensitivity reading, as plan's _sens_ok reads it: a
     mart publishing a public parent of a restricted code answered, and export_model listed the parent profile left out.
     A field of another transform shows nothing through group_of (its reference is gated as a reference); a link that
-    isn't a field is the planner's broken-chain diagnostic, and shows nothing either."""
+    isn't a field is the planner's broken-chain diagnostic, and shows nothing either.
+
+    PR136-R2-02 (Antigravity): the chain is read from the store, not from field()'s current approved chain. Every
+    group_of value a link ever held as approved counts, superseded ones too (b-2c: a parent of a restricted code at t1,
+    repointed at a public one at t2, showed its t1 label and answered a mart read at t1); inside _widened() pending
+    values count as well (b-2b: a pending switch to a restricted code showed the pending label and a mart's pending
+    subject). Walked link by link, loops cut, through every field that ever held transform=parent. The cost is on
+    purpose: a parent once grouping a restricted code stays closed below that code's audience after it is repointed."""
     ref = _ref_parse(entity)
-    # the field gate runs on every listing: walk the chain only where the field ever held transform=parent
-    if not ref or not conn.execute("SELECT 1 FROM store WHERE entity = ? AND attr = ? AND value = 'parent' LIMIT 1",
-                                   ("%s:%s" % ref, P + "transform")).fetchone():
+    if not ref:
         return True
-    f = field(conn, ref[1])
-    for x in (f or {}).get("_chain") or []:
-        if field(conn, x) is None:
+    appr = "" if _widened_on() else " AND approval = 'approved'"
+    seen, todo = {ref[1]}, [ref[1]]
+    while todo:
+        cur = todo.pop()
+        # the field gate runs on every listing: walk a link only where it ever held transform=parent
+        if not conn.execute("SELECT 1 FROM store WHERE entity = ? AND attr = ? AND value = 'parent' LIMIT 1",
+                            ("field:" + cur, P + "transform")).fetchone():
             continue
-        s = _field_sensitivity(conn, x)
-        if s is None or AUDIENCE[s] > AUDIENCE[audience]:
-            return False
+        for (x,) in conn.execute("SELECT DISTINCT value FROM store WHERE entity = ? AND attr = ?%s" % appr,
+                                 ("field:" + cur, P + "group_of")).fetchall():
+            if not x or x in seen:
+                continue
+            seen.add(x)
+            if not conn.execute("SELECT 1 FROM store WHERE entity = ? LIMIT 1", ("field:" + x,)).fetchone():
+                continue
+            s = _field_sensitivity(conn, x)
+            if s is None or AUDIENCE[s] > AUDIENCE[audience]:
+                return False
+            todo.append(x)
     return True
 
 

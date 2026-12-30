@@ -92,6 +92,11 @@ async function suiteRun(b, label, init, look) {
   /* a pick is kept and used */
   await p.locator('#pane-detail .eng-job[data-job=tally] .eng-opt', { hasText: 'Typed-array columns' }).click(); await p.waitForTimeout(100);
   ok((await sameAsRows(p, ['region'], 'cost')).engine === 'columns' && await p.evaluate(() => JSON.parse(localStorage.getItem('derpy.engines')).picks.tally === 'columns'), `${label}: picking an engine uses it and keeps the pick in this browser`);
+  /* the video card (rows/share.csv): giving it to a local AI moves dots to the CPU picture, keeps the mode, and is undone by Auto */
+  await p.locator('#pane-detail .eng-card .eng-opt', { hasText: 'The local AI has the card' }).click(); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => DERPY_ENGINES.choose('draw', 1e6).engine === 'density' && localStorage.getItem('derpy.card') === 'ai_holds' && (!(DERPY_ENGINES.caps.webgpu || DERPY_ENGINES.caps.webgl2) || /set aside/.test(document.querySelector('#pane-detail .eng-job[data-job=draw] .eng-why').textContent))), `${label}: the local AI takes the card: dots go to the CPU and the panel says why`);
+  await p.locator('#pane-detail .eng-card .eng-opt', { hasText: 'Auto (Studio first)' }).click(); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => DERPY_ENGINES.card.mode === '' && !localStorage.getItem('derpy.card')), `${label}: Auto gives the card back to Studio`);
   ok(!errs.length, `${label}: no page errors ${errs.join(' | ')}`);
   results.runs[label] = run;
   await ctx.close();

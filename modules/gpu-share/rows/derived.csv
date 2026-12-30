@@ -1,0 +1,2 @@
+id,formula,why
+room_mb,vram_total_mb - ai_need_mb - desktop_mb,"What is left on the card after the wanted model and the desktop's own share"

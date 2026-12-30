@@ -1,0 +1,11 @@
+id,source,unit,how,why
+gpu_present,probe,0/1,"nvidia-smi answers, --vram MB is given, or --gpu on","Every other rule assumes a real card"
+vram_total_mb,probe,MB,"nvidia-smi --query-gpu=memory.total, or --vram MB on AMD and Intel cards (no portable probe yet)","How much room the card has"
+vram_used_mb,probe,MB,nvidia-smi --query-gpu=memory.used,"Shown in the status; the rules use the planned sizes instead, so a busy moment doesn't flip the mode"
+ai_vram_mb,probe,MB,"Ollama GET /api/ps, size_vram summed over loaded models","How much of the card local models hold right now"
+ai_loaded,probe,count,"Ollama GET /api/ps, models listed","Whether anything local is loaded at all"
+ai_wanted,setting,0/1,"--ai on/off or --model NAME; otherwise on when Ollama has a model loaded (it unloads after keep_alive, 5 minutes by default, so loaded means asked for recently), and off when --outside on","Whether someone wants the local AI now"
+ai_need_mb,setting,MB,"--model NAME: its size from Ollama /api/show or rows/sizes.csv; else what /api/ps says is loaded","How much card the wanted model takes"
+heavy_app,probe,0/1,"A running process matches rows/heavy-apps.csv (tasklist on Windows, ps elsewhere), or --heavy on","Someone is gaming, rendering, editing video or modelling in 3-D"
+outside_ai,setting,0/1,"--outside on: a cloud agent or the other box's model is doing the AI work","The local card isn't needed for AI"
+studio_heavy,setting,0/1,"--studio-heavy on: a scene past the tier's dots, or GPU light wanted on many marks","Studio itself wants the card. No rule reads it yet: when both want the card and won't fit, the AI keeps it (rule 6). Saved fork F2 flips that"

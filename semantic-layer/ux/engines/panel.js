@@ -33,6 +33,16 @@
       var bad = c.id === 'software_gl', on = bad ? !v : !!v, ch = h('span', 'eng-cap' + (on ? ' on' : '') + (bad && v ? ' warn' : ''), (bad ? (v ? 'GPU is software' : 'Real GPU') : c.label), chips);
       ch.title = c.why + (E.why[c.id] ? ' Here: ' + E.why[c.id] + '.' : ''); ch.setAttribute('role', 'note');
     });
+    /* the video card: who has it (rows/share.csv; modules/gpu-share picks it from the machine, or the person here) */
+    var cardBox = h('div', 'eng-card', null, wrap), cr = E.card.row;
+    h('b', null, 'Video card', cardBox);
+    h('small', 'eng-why', cr ? cr.why : 'Studio uses the card first. If a local AI or a game needs it, pick who has it, and Studio\'s answers stay the same.', cardBox);
+    var cseg = h('div', 'eng-seg', null, cardBox); cseg.setAttribute('role', 'radiogroup'); cseg.setAttribute('aria-label', 'Who has the video card');
+    [{ mode: '', label: 'Auto (Studio first)', why: 'GPU first, unless a mode is set' }].concat(E.shareModes()).forEach(function (m) {
+      var on = (E.card.mode || '') === m.mode, b = h('button', 'eng-opt' + (on ? ' on' : ''), m.label, cseg); b.type = 'button';
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.title = m.why;
+      b.addEventListener('click', function () { E.share(m.mode); cue('toggle'); render(host, o); if (o.onChange) o.onChange('card', m.mode); });
+    });
     var jobs = h('div', 'eng-jobs', null, wrap);
     E.summary().forEach(function (j) {
       var meta = JOB[j.job] || { label: j.job, icon: '•', about: '' }, row = h('section', 'eng-job', null, jobs); row.dataset.job = j.job;

@@ -1,0 +1,4 @@
+id,who,ask,why
+A1,a box with a real card (BEAST: RTX 5060 8 GB),"Time qwen3.5:4b and qwen3.5:2b on GPU and with num_gpu 0 on the same 20 asks; record seconds per answer in runs/",ai_on_cpu prefers a smaller model on a guess; measure it
+A2,BEAST,"Record nvidia-smi memory.used with Studio's million-dot scene open, idle, and with GPU light on; set policy studio_mb and desktop_mb from it",The 1024 and 1536 MB shares are estimates
+A3,both boxes,"Run gpushare.py status and watch for a day of normal use and post runs/<box>.csv",See which modes really happen and how often they flip

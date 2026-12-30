@@ -159,6 +159,29 @@ class FacilityCountsTest(unittest.TestCase):
                           want["counts"]["A"]["stays"]), (2, 3, 0))
         self._agree("checked facility report", rows, want)
 
+    def test_balanced_roster_trap_every_order(self):
+        # codex on beast's balanced fixture (Discussions/2026-12-30-b35-facility-roster-codex-beast.*): A is listed
+        # twice, B never, one stay each. Both aggregate checks pass, so only per-facility pairs catch it.
+        base = [_row("roster", "A", ABSENT), _row("roster", "A", ABSENT),
+                _row("stay", "A", "X"), _row("stay", "B", "X")]
+        roster_rows = sum(1 for r in base if r["kind"] == "roster")
+        sites = {r["facility"] for r in base}
+        joined = sum(1 for s in base if s["kind"] == "stay" for r in base
+                     if r["kind"] == "roster" and r["facility"] == s["facility"])
+        self.assertEqual((roster_rows, len(sites), joined), (2, 2, 2), "the trap: both totals look right")
+        orders = sorted({tuple(_enc(base[i]) for i in p): p for p in itertools.permutations(range(4))}.values())
+        self.assertEqual(len(orders), 12)
+        for p in orders:
+            rows = [base[i] for i in p]
+            want = ref_checked(rows)
+            pairs = {k: (v["roster"], v["stays"]) for k, v in want["counts"].items()}
+            self.assertEqual(pairs, {"A": (2, 1), "B": (0, 1)}, p)
+            for name, run in self.engines["checked facility report"].items():
+                got = run([dict(r) for r in rows])
+                self.assertEqual({k: (v["roster"], v["stays"]) for k, v in got["counts"].items()},
+                                 {"A": (2, 1), "B": (0, 1)}, "%s %r" % (name, p))
+            self._agree("checked facility report", rows, want)
+
     def test_every_single_row(self):
         n = 0
         for kind, facility, pqi in itertools.product(KIND, FACILITY, PQI):

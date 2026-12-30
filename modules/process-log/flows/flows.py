@@ -293,6 +293,18 @@ def build_views(data, engine=None):
     md.append('**%d lint hits** from %d SQL lint rows. **%d break findings** in [`rows/findings.csv`](../rows/findings.csv).'
               % (len(found), len(read('lints')), len(findings)))
     md.append('**Playbook:** %d rules; %d carry a tool check, %d an agent check, %d neither.' % (total, cov['run'], cov['ask'], cov['none']))
+    slips_path = os.path.join(ROWS, 'audit-slips.csv')
+    if os.path.exists(slips_path):
+        slips = read('audit-slips')
+        by = {}
+        for r in slips:
+            by[r['class']] = by.get(r['class'], 0) + 1
+        real = by.get('didnt_know', 0) + by.get('knew_missed', 0)
+        md.append('**Outside audits** ([`rows/audit-slips.csv`](../rows/audit-slips.csv)): %d findings; of %d real slips, '
+                  '%d broke a rule we already had and %d had no rule, requirement or check at all '
+                  '(%d were documented, misread or roadmap; %d duplicates).'
+                  % (len(slips), real, by.get('knew_missed', 0), by.get('didnt_know', 0),
+                     by.get('not_a_slip', 0), by.get('duplicate', 0)))
     md.append('')
     md.append('## Findings')
     md.append('')

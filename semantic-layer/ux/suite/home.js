@@ -3,7 +3,7 @@
    Rows: rows/homesections.csv (the sections), rows/homecards.csv (each door: a suite address, do:<action> or
    link:<page>), rows/hometakes.csv (two takes: a start page, or a quest log beside the view). The "Start with a layer"
    section is drawn from rows/layers.csv, so a new layer shows up here with no new row.
-   Opens when the address carries no view of its own; ?home=1 forces it, ?home=0 skips it, ?hometake=board|quest. */
+   Opens on a bare address; ?home=1 forces it, ?home=0 skips it, ?hometake=board|quest. */
 (function () {
   'use strict';
   var S = window.SUITE, A = window.SUITE_APP, R = S.R, h = A.h;
@@ -49,8 +49,8 @@
   function wanted() {
     if (qs.get('home') === '1') return true;
     if (qs.get('home') === '0') return false;
-    var keys = []; qs.forEach(function (v, k) { if (k !== 'look' && k !== 'hometake' && k !== 'zonecue') keys.push(k); });
-    return keys.length === 0;   /* an address with a view of its own opens that view */
+    var keys = []; qs.forEach(function (v, k) { if (k !== 'hometake') keys.push(k); });
+    return keys.length === 0;   /* only a bare address opens home: any other address (a view, a look, a link from a page) opens as asked; ?home=1 adds it */
   }
 
   function go(c) {
@@ -127,7 +127,9 @@
   var once = false;
   function afterPaint() {
     button();
-    if (!once) { once = true; if (wanted()) open(); }
+    if (!once) { once = true; if (wanted()) { ui.ds = A.st.ds; open(); } return; }
+    if (ui.el && ui.ds && A.st.ds !== ui.ds) close();   /* something else opened a dataset (a dropped file, a link): get out of its way */
+    ui.ds = A.st.ds;
   }
   window.SUITE_HOME = { afterPaint: afterPaint, open: open, close: close, state: function () { return ui; }, cards: cards, sections: sections, wanted: wanted };
 })();

@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+cd01,bi,none,bi ledger,bi ledger,"bi, ledger [6.0s]",meaning-router choose phi4-mini,proposed
+cd02,studio-suite,none,studio-suite,studio-suite,"studio-suite, none [0.1s]",meaning-router choose phi4-mini,proposed
+cd03,food-safety,food-safety,bi food-safety,food-safety,"bi, food-safety, food-safety-inspector [0.1s]",meaning-router choose phi4-mini,proposed
+cd04,kitchen,kitchen,none,kitchen,"recipe, shopping list [0.1s]",meaning-router choose phi4-mini,proposed
+cd05,healthcare,none,bi healthcare,bi healthcare,"bi, healthcare, healthcare-developer [0.1s]",meaning-router choose phi4-mini,proposed
+cd06,population-health,none,bi population-health,bi population-health,"bi, health-care, population-health [0.1s]",meaning-router choose phi4-mini,proposed
+cd07,electronic-music,electronic-music,bi electronic-music,electronic-music,"bi, electronic-music [0.1s]",meaning-router choose phi4-mini,proposed
+cd08,ironsworn,ironsworn,ironsworn judged-events,ironsworn,"ironsworn, judged-events [0.1s]",meaning-router choose phi4-mini,proposed
+cd09,tabletop,ironsworn,bi ironsworn,ironsworn,"bi, ironsworn [0.1s]",meaning-router choose phi4-mini,proposed
+cd10,judged-events,none,bi judged-events,bi judged-events,"bi, judged-events [0.1s]",meaning-router choose phi4-mini,proposed
+cd11,ledger,none,ledger,ledger,"ledger, review-receipts [0.1s]",meaning-router choose phi4-mini,proposed
+cd12,library-circulation,none,booking library-circulation,booking library-circulation,"booking, library-circulation [0.1s]",meaning-router choose phi4-mini,proposed
+cd13,order-disputes,none,bi,bi,"bi, customer-service, returns, inventory, order-fulfillment, quality-control, packaging, shipping, customer-reports, none. [0.3s]",meaning-router choose phi4-mini,proposed
+cd14,parcel-returns,none,parcel-returns receipt-replay,parcel-returns receipt-replay,"parcel-returns, receipt-replay [0.1s]",meaning-router choose phi4-mini,proposed
+cd15,rain-tank,none,bi rain-tank,bi rain-tank,"bi, rain-tank [0.1s]",meaning-router choose phi4-mini,proposed
+cd16,solar,none,bi solar,bi solar,"bi, solar [0.1s]",meaning-router choose phi4-mini,proposed
+cd17,booking,none,booking ledger,booking ledger,"booking, ledger [0.1s]",meaning-router choose phi4-mini,proposed
+cd18,bike-station,none,bike-desk bike-station,bike-desk bike-station,"bike-desk, bike-station [0.1s]",meaning-router choose phi4-mini,proposed
+cd19,bike-desk,bike-desk,bike-desk bike-station booking,bike-desk,"bike-desk, bike-station, booking [0.1s]",meaning-router choose phi4-mini,proposed
+cd20,ticketing,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope [0.1s]",meaning-router choose phi4-mini,proposed
+cd21,service-hours,none,bi,bi,"bi, none [0.1s]",meaning-router choose phi4-mini,proposed
+cd22,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope [0.1s]",meaning-router choose phi4-mini,proposed
+cd23,receipt-scope,none,bi,bi,"bi, none [0.1s]",meaning-router choose phi4-mini,proposed
+cd24,reviewer-receipts,none,receipt-scope reviewer-receipts,receipt-scope reviewer-receipts,"reviewer-receipts, receipt-scope [0.1s]",meaning-router choose phi4-mini,proposed
+cd25,electronic-music,electronic-music,bi electronic-music,electronic-music,"bi, electronic-music [0.1s]",meaning-router choose phi4-mini,proposed
+cd26,bi ledger,bi,bi healthcare ledger population-health solar studio-suite,bi,"bi, healthcare, ledger, population-health, solar, studio-suite [0.2s]",meaning-router choose phi4-mini,proposed
+cd27,rain-tank solar,rain-tank,bi rain-tank solar,rain-tank,"bi, rain-tank, solar [0.1s]",meaning-router choose phi4-mini,proposed
+cd28,food-safety kitchen,kitchen,none,kitchen,"recipe, how many can i make, ingredients, cooling temperature checkpoint [0.2s]",meaning-router choose phi4-mini,proposed
+cd29,ironsworn tabletop,ironsworn,ironsworn tabletop,ironsworn,"ironsworn,tabletop [0.1s]",meaning-router choose phi4-mini,proposed
+cd30,healthcare population-health,none,bi healthcare population-health,bi healthcare population-health,"bi, healthcare, population-health [0.1s]",meaning-router choose phi4-mini,proposed
+cd31,none,none,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen,"bi, bike-desk, bike-station, booking, electronic-music, food-safety, food-safety-inspector, healthcare, healthcare-developer, ironsworn, judged-events, kitchen [0.4s]",meaning-router choose phi4-mini,proposed
+cd32,none,none,bi,bi,"bi, time, math, none [0.1s]",meaning-router choose phi4-mini,proposed
+cd33,none,none,bi electronic-music food-safety healthcare ironsworn judged-events kitchen ledger library-circulation order-disputes pm-status,bi electronic-music food-safety healthcare ironsworn judged-events kitchen ledger library-circulation order-disputes pm-status,"bi, electronic-music, food-safety, healthcare, ironsworn, judged-events, kitchen, ledger, library-circulation, music-production, order-disputes, pm-status, [0.4s]",meaning-router choose phi4-mini,proposed
+cd34,none,none,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen,bi bike-desk bike-station booking electronic-music food-safety healthcare ironsworn judged-events kitchen,"bi, bike-desk, bike-station, booking, electronic-music, food-safety, food-safety-inspector, healthcare, healthcare-developer, ironsworn, judged-events, kitchen [0.4s]",meaning-router choose phi4-mini,proposed
+cd35,none,none,bi electronic-music kitchen ledger library-circulation receipt-replay studio-suite video-editing willows,bi electronic-music kitchen ledger library-circulation receipt-replay studio-suite video-editing willows,"bi, electronic-music, music-production, kitchen, ledger, library-circulation, music-production, receipt-replay, studio-suite, video-editing, willows [0.3s]",meaning-router choose phi4-mini,proposed
+cd36,none,none,bi electronic-music video-editing,bi electronic-music video-editing,"bi, electronic-music, video-editing [0.1s]",meaning-router choose phi4-mini,proposed
+cd37,none,none,bi electronic-music video-editing,bi electronic-music video-editing,"bi, electronic-music, video-editing [0.1s]",meaning-router choose phi4-mini,proposed
+cd38,none,none,bi ticketing video-editing,bi ticketing video-editing,"bi, ticketing, video-editing [0.1s]",meaning-router choose phi4-mini,proposed

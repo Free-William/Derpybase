@@ -2,6 +2,19 @@
 
 Load the `population-health` pack in `healthcare/population health` (readmissions, PQI, risk/frailty) or `healthcare/population health/pharmacy` (medication adherence PDC).
 
+## Facility counts with field presence checks (`healthcare/population health`)
+
+Folds codex on derpy's three B35 asks of 2026-12-30 (facility counts, pqi presence, facility keys; `team/Discussions/2026-12-30-b35-{facility-counts,pqi-presence,facility-keys}-codex-derpy.*`). Before this, a stay without a `pqi` field stopped the whole report, valid facilities included.
+
+* **Input:** tagged rows. `kind` is `roster` (one per expected facility) or `stay`. Each row has a `facility`, and stays have a `pqi`. The field names and kind values are context rows (`facility field`, `kind field`, `roster kind`, `stay kind`, `prevention field`).
+* **checked facility report** first splits rows by the facility field: named (nonblank text), `blank` (null or blank text), `invalid` (any other value) and `missing` (no facility field at all). Rows come back in input order. Only named rows are counted.
+* **facility counts** (per facility) returns `stays`, `flagged`, `blank`, `held`, `roster` and `unknown`. Unknown covers rows whose kind is neither roster nor stay, including rows with no kind field. It also returns two lists. `missing` holds stays without the pqi field, as `{stay, reason: "missing pqi"}`. `invalid` holds stays whose pqi is neither text nor blank, as `{stay, reason: "pqi is not text"}`. `held` is the length of those two lists, counted directly rather than worked out by subtraction. The stay row is kept whole, so a reason the source already gave survives.
+* **Presence before value:** `keys of` / `is one of` decide presence (the food-safety `check box` pattern), so a present null is `blank`, never `missing`.
+* **Still open:** a facility absent from both the roster and the stays can't be named from these inputs (it needs an expected-facility list). SQL lowering of the report is not attempted; the row tests (`is roster row`, `is blank facility`, ...) lower and are in `findings/metal/expected-lowering/baseline.csv`.
+* **Approval gate (R8):** all ship `proposed` / `inferred` and hold on approved or unstated rows until a person approves them.
+
+Run `python3 modules/derpish/test_b35_facility_counts.py` from the repository root.
+
 ## Pharmacy PDC shift-forward carryover (`healthcare/population health/pharmacy`)
 
 * **Core-word freeze note:** Built strictly with the 132 frozen core words (`whole number field`, `field`, `is empty`, `read date`, `is one of`, `not`, `held when`, `days between`, `days after`, `in order of`, `keep`, `each`, `numbered from`, `first n of`, `add up`, `largest of`, `larger of`, `smaller of`, `plus`, `minus`, `times`, `out of`, `less than`, `more than`, `at least`, `is`, `either`).

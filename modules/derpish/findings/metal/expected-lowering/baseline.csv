@@ -15,23 +15,29 @@ counts as cover,calendar
 counts as cover,healthcare/east calder/eligibility
 counts as cover,healthcare/gearwell/roster
 did you mean,more/mend
+facility of,healthcare/population health
 families served,business/food pantry
 free end,calendar/booking
 free start,calendar/booking
 goes past the cap,games/ironsworn/lantern
 goes to,music/groovy
 has key,business/reporting
+has named facility,healthcare/population health
 is a fair roll,games/ironsworn/workshop
 is a hospital stay,healthcare/gearwell/stays
 is a match,games/ironsworn
 is a nursing home stay,healthcare/gearwell/stays
 is a six,games/tabletop/rules
+is blank facility,healthcare/population health
+is blank prevention,healthcare/population health
 is ended,healthcare/gearwell/roster
 is frail,healthcare/population health
 is high risk,healthcare/population health
 is middling,games/tabletop/rules
 is risky,games/river bank
+is roster row,healthcare/population health
 is scored,games/tabletop/in character
+is stay row,healthcare/population health
 is the picked one,studio/suite
 known units,business/order disputes
 money spent,business/food pantry

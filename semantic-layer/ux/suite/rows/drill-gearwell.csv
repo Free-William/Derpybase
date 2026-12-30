@@ -1,0 +1,6 @@
+dataset,hierarchy,from_field,to_field
+gw-member,Plan,segment,county
+gw-member,Plan,county,member
+gw-month,Calendar,year,month
+gw-facts,Facts,kind,fact
+gw-care,Care team,role,care_team

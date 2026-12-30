@@ -1,0 +1,33 @@
+dataset,grain_kind,short
+wd-country,one,per country
+wd-year,time,per country × year
+wd-facts,tall,per country × fact
+wd-indicators,one,per series
+wd-borders,pair,per border side
+gw-member,one,per member
+gw-month,time,per member × month
+gw-year,time,per member × year
+gw-stays,event,per stay
+gw-facts,tall,per member × fact
+gw-family,pair,per relative link
+gw-care,pair,per care-team link
+world,time,per country × 5 years
+energy,summary,per flow × year
+tree,summary,per clade
+music,event,per track
+school,summary,per school × subject × period
+gb-attendance,event,per absence or tardy
+gb-grades,summary,per school × subject × period
+gb-students,one,per student
+co2-map,time,per country × 5 years
+co2-sources,summary,per region × year × source
+mammal-tree,one,per species
+cv-pop-health,summary,per group
+cv-claims,event,per claim line
+ou-students,one,per student
+ou-weekly,summary,per course × week
+tree-of-life,one,per family
+groovy-song,event,per note
+journeys-steps,event,per step of care
+gw-trail,event,per thing that happened to a robot's data
+gw-suspects,one,per member (road summary)

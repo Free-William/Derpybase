@@ -67,6 +67,41 @@ Detectors beat the other arms blind, but by far less than the contaminated 25 of
 
 A wrong pick here costs a load, not a wrong answer, but a "no pack" floor and per-package `not` rows are the next work.
 
+**After blind set 1: a no-pack floor and new cue rows** (`python context.py detect floor`, [`out/detect-floor.csv`](out/detect-floor.csv)). Each change on and off, on both ask sets:
+
+| Arm | Blind set 1 (38) | No-pack asks (8) | Own asks (30) |
+|---|---|---|---|
+| Before: floor 1 | 21 | 4 | 25 |
+| Floor 1.5: one lone word is no longer enough | 22 | 6 | 26 |
+| Floor 1.5, a phrase counts 1.5 | 22 | 6 | 26 |
+| Floor 1.5, a phrase counts 1.5, plus the new cue rows | 30 | 6 | 26 |
+| **Floor 1.5, plus cue rows from the misses (kept)** | **30** | 6 | 26 |
+
+- **The floor** (`detect_floor` 1.5 in [`rows/settings.csv`](rows/settings.csv)) is one number chosen after seeing blind set 1, so the gain from 21 to 22 is lightly tuned. On blind set 1 it fixes the sourdough and software-licence asks and loses a bike hand-out ask that one cue used to get right; on our own asks it gains two and loses the Toad ask. It is a trade, not a free win.
+- **Counting phrases more** changed nothing (22 without the new rows, 30 with them), so `phrase_weight` stays at 1, the simpler choice. The setting is kept with its result.
+- **The new cue and `not` rows** (14 rows, for example `patron` and `barcode` for library loans, or `cistern` for the rain tank, and "play-by-post means tabletop, not The Willows") were written from blind set 1's misses. Their origin says so, which is why the arms above can switch them off. The rise from 22 to 30 is tuned on that set, so **it is not evidence**. Blind set 1 is now spent for detectors, and the next real measure is a fresh blind set.
+- A hyphenated cue is now matched as a phrase: `b-roll` no longer fires on "roll the dice".
+
+**Blind set 2: Codex (DERPY), 38 asks.** Sealed before Codex read any detector code or package ([`trials/dialect/seal-codex-derpy.csv`](trials/dialect/seal-codex-derpy.csv), sha256 `99744b81...`, matched here); 25 need one pack, 5 need two, 8 need none. The `card_fallback_floor` was chosen on blind set 1 and our own asks and committed before this run. Results in [`out/detect-codex-derpy.csv`](out/detect-codex-derpy.csv); Codex's own run got the same counts.
+
+| Arm | Exactly right (of 38) | One-pack asks (25) | Two-pack (5) | No-pack (8) |
+|---|---|---|---|---|
+| Derpish word lookup | 10 | 2 | 0 | 8 |
+| Savant card score | 11 | 8 | 0 | 3 |
+| Context detectors (floor 1.5, with blind set 1's cue rows) | 14 | 6 | 0 | **8** |
+| Detectors, then the card | **16** | **13** | 0 | 3 |
+| Detectors, then the card only when it's sure (0.4) | **16** | 11 | 0 | 5 |
+
+What this says, without tuning on it:
+
+- **On fresh wording, hand-written cues find the right pack for only 6 of 25 one-pack asks.** Blind set 1's 30 of 38 was the cues learning that set's words. The 14 cue rows written from blind set 1 changed none of blind set 2's answers (Codex checked each).
+- **The floor is a real trade.** Codex reran it: at floor 1 the detectors get 9 one-pack asks and 5 of 8 no-pack asks; at 1.5 they get 6 and 8. Same total.
+- **The card fills gaps the cues miss, but over-routes.** The sure-card floor sits between the two, as expected, and doesn't beat either on the total.
+- **No arm gets a two-pack ask right.**
+- **Some labels may be wider than the packs** (Codex's note: opening hours vs equipment meters, gate scans vs seat allocation). Those are scope questions to settle before anyone tunes on this set.
+
+So a context router built from words alone tops out around 16 of 38 on asks it has never seen. The next fork is not more cue rows. It is a router that reads meaning: a small embedding or a small model over the pack cards, scored on a third blind set, with the detectors kept as the cheap first pass because they never route a no-pack ask.
+
 Also found: Derpish's `pull_in` re-checks the whole language each time it loads a pack, so one blind trial takes about 2.5 minutes. That's a speed issue for the Derpish module, not a scoring one.
 
 ## Clashes between packs, three ways

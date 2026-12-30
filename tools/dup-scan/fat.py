@@ -85,8 +85,6 @@ def main(argv=None):
         if p.endswith(CODE):
             ls = lines(root, p)
             n = len(ls)
-            if n > 3000 and p.endswith(".html"):
-                continue                       # a page holding its data inline: counted as neither
             if check.TESTISH.search(p):
                 s["test"] += n
             else:
@@ -95,7 +93,12 @@ def main(argv=None):
                 if n > s["big"][1]:
                     s["big"] = (p, n)
         elif p.endswith(ROWS):
-            s["rows"] += max(0, len(lines(root, p)) - 1)
+            try:
+                with open(os.path.join(root, p), encoding="utf-8-sig", newline="") as stream:
+                    records = csv.reader(stream, delimiter="\t" if p.endswith(".tsv") else ",")
+                    s["rows"] += max(0, sum(1 for _ in records) - 1)
+            except FileNotFoundError:
+                continue
     copies = {}
     for (c, key) in found:
         path = key.split("::", 1)[1] if c == "P" else key.split("::", 1)[0]

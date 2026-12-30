@@ -1,0 +1,6 @@
+id,order,name,mark,open_url,prefill_url,prefill_max,prefill_tried,account,about
+chatgpt,1,ChatGPT,C,https://chatgpt.com/,https://chatgpt.com/?q={q},3500,no,A free account works,"OpenAI's chat. Opens in a new tab with your question typed in when it fits, and it is copied for you either way."
+claude,2,Claude,Cl,https://claude.ai/new,https://claude.ai/new?q={q},3500,no,A free account works,"Anthropic's chat. Opens a new chat in a new tab with your question typed in when it fits, and it is copied for you either way."
+gemini,3,Gemini,G,https://gemini.google.com/app,,0,no,A Google account works,"Google's chat. It can't take a typed-in question from a link, so paste it with Ctrl+V (or press and hold, then Paste, on a phone)."
+copilot,4,Copilot,Co,https://copilot.microsoft.com/,,0,no,A free Microsoft account works,"Microsoft's chat, also built into Windows and Edge. Paste the question with Ctrl+V."
+other,9,Another AI,?,,,0,yes,,"Any chat you already use: Le Chat, Perplexity, DeepSeek, Meta AI, an AI on your phone. The question is copied; paste it there."

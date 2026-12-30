@@ -1,0 +1,79 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+wd-country,country,dim,Country,,The country's name as Gapminder writes it; the key every other table meets on,geo.name,0,
+wd-country,iso3,label,ISO code,,Three-letter ISO 3166 code,geo.iso3166_1_alpha3,0,
+wd-country,region,dim,Region,,"Gapminder's four world regions: Africa, Americas, Asia, Europe",geo.world_4region,0,
+wd-country,region_6,dim,Region (six),,Gapminder's six regions (the World Bank's split),geo.world_6region,0,
+wd-country,subregion,dim,Subregion,,UN geoscheme subregion,mledoze.subregion,0,
+wd-country,income_group,dim,Income group,,World Bank income group,geo.income_groups,0,
+wd-country,sea,dim,Sea access,,Landlocked or with a coastline,geo.landlocked,0,
+wd-country,main_religion,dim,Main religion (2008),,Largest religion in 2008,geo.main_religion_2008,0,
+wd-country,bloc,dim,Bloc,,"OECD member, G77 member, or neither",geo.g77_and_oecd_countries,0,
+wd-country,un_member,dim,UN member,,Whether the country is a UN member state,geo.un_state,0,
+wd-country,latitude,geo,Latitude,degrees,Rough centre of the country,geo.latitude,0,mean
+wd-country,longitude,geo,Longitude,degrees,Rough centre of the country,geo.longitude,0,mean
+wd-country,area_km2,measure,Area,km²,Land and water area,mledoze.area,0,sum
+wd-country,neighbours,measure,Land neighbours,countries,How many kept countries it shares a land border with,mledoze.borders (counted),0,sum
+wd-country,population_now,measure,Population now,people,Population in the latest observed year,fasttrack:pop,0,sum
+wd-country,life_expectancy_now,measure,Life expectancy now,years,Life expectancy in the latest observed year,fasttrack:lex,0,mean
+wd-country,income_now,measure,Income per person now,PPP $ (2021),GDP per person in the latest observed year,fasttrack:gdp_pcap,0,mean
+wd-year,country,dim,Country,,The country (meets wd-country),geo.name,0,
+wd-year,year,time,Year,,Calendar year,time,0,
+wd-year,decade,time,Decade,,The year's decade,(built),0,
+wd-year,region,dim,Region,,"The country's world region, carried from World: countries so a year can be coloured by it",geo.world_4region (via wd-country),0,
+wd-year,income_group,dim,Income group,,"The country's income group today, carried from World: countries",geo.income_groups (via wd-country),0,
+wd-facts,country,dim,Country,,The country (meets wd-country),geo.name,0,
+wd-facts,indicator,dim,Series,,Which of the 116 series this row is about (meets wd-indicators),concepts.name,0,
+wd-facts,topic,dim,Topic,,The series' topic in Fast Track's tag tree,tags.name,0,
+wd-facts,topic_group,dim,Topic group,,The topic's parent in the tag tree,tags.parent,0,
+wd-facts,as_of,time,As of,,The latest year this country reports this series (up to 2025),max(time),0,
+wd-facts,value,measure,Value,,The latest observed value (units differ by series: filter to one series before adding up),datapoints,0,mean
+wd-facts,value_then,measure,Value in 2000,,The value in 2000 when reported,datapoints,0,mean
+wd-facts,since,time,Reported since,,The first year from 1960 this country reports this series,min(time),0,
+wd-facts,change,measure,Change since first reported,,Latest value minus the first observed value (from 1960 on),(built),0,mean
+wd-facts,percentile,measure,Percentile,,"Where the latest value sits among reporting countries: 0 lowest, 100 highest",(built),0,mean
+wd-facts,band,dim,Band,,"Top fifth, middle or bottom fifth of reporting countries",(built),0,
+wd-facts,unit,label,Unit,,The series' unit,indicators.csv unit,0,
+wd-indicators,indicator,dim,Series,,The series' name,concepts.name,0,
+wd-indicators,concept,label,Fast Track id,,The series' id in Fast Track,concepts.concept,0,
+wd-indicators,topic_group,dim,Topic group,,Top of Fast Track's tag tree,tags.parent,0,
+wd-indicators,topic,dim,Topic,,The series' first tag,tags.name,0,
+wd-indicators,unit,dim,Unit,,What one unit of the series is,concepts.unit,0,
+wd-indicators,where_used,dim,Where used,,Whether it is also a column of the yearly table,indicators.csv star,0,
+wd-indicators,countries,measure,Countries reporting,countries,How many kept countries have at least one observed value,(built),0,sum
+wd-indicators,first_year,measure,First year,,Earliest observed year from 1960,(built),0,min
+wd-indicators,last_year,measure,Last year,,Latest observed year up to 2025,(built),0,max
+wd-indicators,meaning,label,Meaning,,Fast Track's description of the series,concepts.description,0,
+wd-indicators,source_url,label,Source page,,Gapminder's page for the series,concepts.source_url,0,
+wd-borders,country,dim,Country,,One side of the border (meets wd-country),geo.name,0,
+wd-borders,neighbour,dim,Neighbour,,The other side of the border (meets wd-country as a second role),mledoze.borders,0,
+wd-borders,region,dim,Region,,The country's region,geo.world_4region,0,
+wd-borders,neighbour_region,dim,Neighbour's region,,The neighbour's region,geo.world_4region,0,
+wd-borders,crossing,dim,Crossing,,Whether the border stays inside one region,(built),0,
+wd-borders,borders,measure,Borders,borders,One per border side (add up to count them),(built),0,sum
+wd-borders,life_gap,measure,Life expectancy gap,years,Country's life expectancy minus the neighbour's today,fasttrack:lex,0,mean
+wd-borders,income_ratio,measure,Income ratio,times,Country's income per person divided by the neighbour's today,fasttrack:gdp_pcap,0,mean
+wd-year,life_expectancy,measure,Life expectancy,years,The number of years a newborn infant would live if the current mortality rates at different ages were to stay the same throughout its life.,fasttrack:lex,0,mean
+wd-year,population,measure,Population,people,Total population counts the number of inhabitants in the territory.,fasttrack:pop,0,sum
+wd-year,income_per_person,measure,Income per person,PPP $ (2021),"Gross domestic product per person adjusted for differences in purchasing power (in international dollars, fixed 2021 prices, PPP based on 2021 ICP).",fasttrack:gdp_pcap,0,mean
+wd-year,babies_per_woman,measure,Babies per woman,babies,This is the number of children that  would be born to a woman if she were to live to the end of her childbearing years and bear children in accordance  with age-specific fertility rates of the specified year. It expresses the statisctical indicator total fertility rate.,fasttrack:children_per_woman_total_fertility,0,mean
+wd-year,child_deaths,measure,Child deaths per 1000 born,per 1000,This is the probability of dying between birth and exactly five years of age expressed per 1000 live births,fasttrack:child_mortality_0_5_year_olds_dying_per_1000_born,0,mean
+wd-year,co2_per_person,measure,CO2 per person (consumption),tonnes,Carbondioxide per Capita (Consumption based) from GM Long Series in Tonnes of CO2 per capita,fasttrack:co2_pcap_cons,0,mean
+wd-year,internet_share,measure,People online,%,"The proportion of people  who used internet (from any location) in the last 3 months, calculated as a percentage of the total population.",fasttrack:net_users_prc,0,mean
+wd-year,extreme_poverty,measure,Extreme poverty,%,"Extreme poverty rate ($2.15/day, Gapminder data) long series 1800 to 2100",fasttrack:gm_epov_rate,0,mean
+wd-year,inequality,measure,Inequality (Gini),index,Gini shows income inequality in a society. A higher number means more inequality.,fasttrack:gini,0,mean
+wd-year,democracy,measure,Democracy index (EIU),%,"This democracy index is using the data from the Economist Inteligence Unit to express the quality of democracies as a number between 0 and 100. It's based on 60 different aspects of societies that are relevant to democracy universal suffrage for all adults, voter participation, perception of human rights protection and freedom to form organizations and parties.
+The democracy index is calculated from the 60 indicators, divided into five ""sub indexes"", which are:
+1. Electoral pluralism index;
+2. Government index;
+3. Political participation indexm;
+4. Political culture index;
+5. Civil liberty index.
+The sub-indexes are based on the sum of scores on roughly 12 indicators per sub-index, converted into a score between 0 and 100.
+(The Economist publishes the index with a scale from 0 to 10, but Gapminder has converted it to 0 to 100 to make it easier to communicate as a percentage.)",fasttrack:demox_eiu,0,mean
+wd-year,happiness,measure,Happiness (WHR),%,"This is the national average response to the question of life evaluations asking the following “Please imagine a ladder, with steps numbered from 0 at the bottom to 10 at the top. The top of the ladder represents the best possible life for you and the bottom of the ladder represents the worst possible life for you. On which step of the ladder would you say you personally feel you stand at this time?” This measure is also referred to as Cantril life ladder. Gapminder has converted this indicator's scale from 0 to 100 to easly communicate it in terms of percentage.",fasttrack:hapiscore_whr,0,mean
+wd-year,measles_vaccinated,measure,Measles vaccine (first dose),%,"The percentage of children under one year of age who have received at least one dose of measles-containing vaccine in a given year. For countries recommending the first dose of measles vaccine in children over 12 months of age, the indicator is calculated as the proportion of children less than 12-23 months of age receiving one dose of measles-containing vaccine.",fasttrack:mcv1_vacc,0,mean
+wd-year,women_in_parliament,measure,Women in parliament,%,Percentage of national parliamentary seats held by women. Lower and upper houses combined,fasttrack:wn_bothhouses_c,0,mean
+wd-year,aged_65_plus,measure,Aged 65 and over,%,Number of both sexes aged above 65 years divided by total population,fasttrack:population_aged_65plus_years_both_sexes_percent,0,mean
+wd-year,immigrant_share,measure,Immigrant share,%,This is the proportional of international migrants stock in the country of residence; calculated as the percentage of the total population.,fasttrack:immigrant_pc,0,mean
+wd-year,corruption_index,measure,Corruption Perception Index,index,"This index ranks countries/territories based on how corrupt their public sector is perceived to be. The Corruption Perception Index by TI is the most widely used indicator of corruption worldwide. It's scaled on a range of 0 to 100, where 0 is highly corrupt and 100 is very clean.",fasttrack:corruption_perception_index_cpi,0,mean
+wd-year,maternal_deaths,measure,Maternal deaths per 100000 births,per 100000,"Maternal mortality ratio is the number of women who die from pregnancy-related causes while pregnant or within 42 days of pregnancy termination per 100,000 live births. The data are estimated with a regression model using information on the proportion of maternal deaths among non-AIDS deaths in women ages 15-49, fertility, birth attendants, and GDP measured using purchasing power parities (PPPs).",fasttrack:mmr_who,0,mean

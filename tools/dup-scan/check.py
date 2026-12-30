@@ -57,11 +57,11 @@ def rows(root, name):
 
 
 def tracked(root):
-    """Paths the repository holds: git's list when there is one (so untracked scratch doesn't count), else a walk."""
+    """Paths the repository holds: git's list when there is one (including unignored additions), else a walk."""
     try:
-        out = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, check=True).stdout
+        out = subprocess.run(["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard", "-z"], capture_output=True, check=True).stdout
         if out:
-            return sorted(p for p in out.decode("utf-8", "replace").split("\0") if p)
+            return sorted(p for p in out.decode("utf-8", "replace").split("\0") if p and os.path.isfile(os.path.join(root, p)))
     except (OSError, subprocess.CalledProcessError):
         pass
     paths = []
@@ -94,7 +94,7 @@ def applies(pattern, path):
     return any(fnmatch.fnmatch(name, g) for g in pattern["applies_to"].split("|"))
 
 
-TESTISH = re.compile(r"(^|/)(test_[^/]*|[^/]*[._]test\.[a-z]+|mutat[^/]*|e2e\.js)$")
+TESTISH = re.compile(r"(^|/)(test_[^/]*|[^/]*[._]test\.[a-z]+|mutat(?:e|ions?)(?:[._-][^/]*)?|e2e\.js)$")
 
 
 def check_patterns(root, paths, patterns, skips, outputs=()):
@@ -119,7 +119,17 @@ def check_patterns(root, paths, patterns, skips, outputs=()):
                 continue
             text = read(root, p) if text is None else text
             n = len(re.findall(pat["match"], text))
-            if n and not (pat["unless"] and re.search(pat["unless"], text)):
+            guard = text
+            if n and pat["unless"] and p.endswith(".py"):
+                try:
+                    guard = tokenize.untokenize(t for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                                                if t.type != tokenize.COMMENT and
+                                                (t.type != tokenize.STRING or pat["id"] == "mutation-runner-py"))
+                except (tokenize.TokenError, IndentationError):
+                    guard = ""
+            elif n and pat["unless"] and p.endswith((".js", ".html")):
+                guard = JS_LITERAL.sub(lambda m: " " if m.group("comment") else m.group(), js_source(p, text))
+            if n and not (pat["unless"] and re.search(pat["unless"], guard)):
                 found[("P", "%s::%s" % (pat["id"], p))] = n
     if any(pat["id"] == "vendored-deps" for pat in patterns):
         for v in vendored:
@@ -139,7 +149,7 @@ def check_identical(root, paths):
     for p in paths:
         try:
             with open(os.path.join(root, p), "rb") as f:
-                data = f.read()
+                data = f.read().replace(b"\r\n", b"\n")
         except OSError:
             continue
         if len(data) >= MIN_BYTES:
@@ -171,17 +181,35 @@ def py_functions(src):
     except (SyntaxError, ValueError):
         return []
     found = []
+    # AST columns are UTF-8 byte offsets. Split once per source, not per statement.
+    lines = src.encode("utf-8").splitlines(keepends=True)
+
+    def segment(node):
+        start, stop = node.lineno - 1, node.end_lineno - 1
+        if start == stop:
+            raw = lines[start][node.col_offset:node.end_col_offset]
+        else:
+            raw = lines[start][node.col_offset:] + b"".join(lines[start + 1:stop]) + lines[stop][:node.end_col_offset]
+        return raw.decode("utf-8")
+
     for n in ast.walk(tree):
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.end_lineno - n.lineno + 1 >= MIN_LINES:
             body = n.body[1:] if (n.body and isinstance(n.body[0], ast.Expr)
                                   and isinstance(getattr(n.body[0], "value", None), ast.Constant)
                                   and isinstance(n.body[0].value.value, str) and len(n.body) > 1) else n.body
-            seg = "\n".join(ast.get_source_segment(src, b) or "" for b in body)
+            seg = "\n".join(segment(b) for b in body)
             found.append((n.name, _strip_py(seg)))
     return found
 
 
-JS_FN = re.compile(r"function\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{")
+JS_FN = re.compile(r"(?:function\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)|(?:const|let|var)\s+([\w$]+)\s*=\s*(?:\([^)]*\)|[\w$]+)\s*=>)\s*\{")
+# A slash can start a regexp after an expression introducer, but not after an operand.
+JS_LITERAL = re.compile(r"""
+    (?P<comment>/\*.*?\*/|//[^\n]*|<!--[^\n]*)
+    |"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`
+    |(?:^|(?<=[=(:,!&|?;{\[])|(?<=\breturn)|(?<==>))\s*
+        /(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\r\n])+/[a-z]*
+    """, re.S | re.X | re.M)
 JS_COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\\"'])//[^\n]*", re.S)
 
 
@@ -193,14 +221,15 @@ def js_source(path, text):
 
 def js_functions(src):
     found = []
-    for m in JS_FN.finditer(src):
+    mask = JS_LITERAL.sub(lambda m: " " * len(m.group()), src)
+    for m in JS_FN.finditer(mask):
         i, depth = m.end(), 1
         while i < len(src) and depth:
-            depth += (src[i] == "{") - (src[i] == "}")
+            depth += (mask[i] == "{") - (mask[i] == "}")
             i += 1
         body = src[m.end():i - 1]
         if body.count("\n") + 1 >= MIN_LINES:
-            found.append((m.group(1), re.sub(r"\s+", "", JS_COMMENT.sub("", body))))
+            found.append((m.group(1) or m.group(2), re.sub(r"\s+", "", JS_COMMENT.sub("", body))))
     return found
 
 
@@ -230,7 +259,9 @@ def check_functions(root, paths):
 def scan(root):
     paths = tracked(root)
     skips = [r["path"] for r in rows(root, "skip.csv")]
-    generated = rows(root, "generated.csv")
+    files = set(paths)
+    generated = [g for g in rows(root, "generated.csv")
+                 if g["built_from"] in files and g["builder"] in files]
     found = check_patterns(root, paths, rows(root, "patterns.csv"), skips, {g["output"] for g in generated})
     cands = candidates(paths, skips, generated)
     ident, igroups = check_identical(root, cands)
@@ -241,7 +272,13 @@ def scan(root):
 
 
 def load_baseline(root):
-    return {(r["check"], r["key"]): (int(r["count"]), r["reason"]) for r in rows(root, "baseline.csv")}
+    records = rows(root, "baseline.csv")
+    base = {(r["check"], r["key"]): (int(r["count"]), r["reason"]) for r in records}
+    if len(base) != len(records):
+        raise ValueError("duplicate baseline key")
+    if any(n < 0 for n, _ in base.values()):
+        raise ValueError("negative baseline count")
+    return base
 
 
 def compare(found, base):

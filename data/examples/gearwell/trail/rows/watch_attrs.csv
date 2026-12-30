@@ -1,0 +1,9 @@
+attr,label,about
+gw_paid,paid,what the plan paid on a claim version
+gw_claim_member,claim's member,who a claim belongs to (changes when an id is replaced)
+gw_principal_dx,principal diagnosis,the main reason on a claim
+gw_service_from,service start,first service day on a claim
+gw_rate_cell,rate cell,the state's payment group for the member
+gw_mbi,Medicare id,the member's Medicare id
+gw_death_date,death date,when the member died
+gw_county,county,where the member lives

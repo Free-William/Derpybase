@@ -29,7 +29,7 @@ Where the table says "our policy", it's stricter than the licence. ELv2 (most Ai
 | Step | Command | Reads | Writes | Check (known-bad input in `test_data_io.py`) |
 |---|---|---|---|---|
 | 1. Read | (inside plan and load) | A source spec (below) | Streams: typed columns, a key, rows | A header, no repeated or ragged columns, nested objects flattened as `a__b` and lists refused, Singer SCHEMA before RECORD, exact decimals |
-| 2. Plan | `bring_in.py plan SOURCE OUT [--store S]` | Streams, and the store's dictionary | `mapping.csv`, `review.md` | What the source declares (a primary key, a column comment, a Singer `description`, our own meanings in a Parquet file or CSVW sidecar) is approved under policy **P-SOURCE-DECLARED**. Everything inferred starts *proposed*. A column that only shares a name with a store key gets its own key until a person merges them (C8). Ids that are already store entities join their kind. A known feed keeps every earlier decision |
+| 2. Plan | `bring_in.py plan SOURCE OUT [--store S]` | Streams, and the store's dictionary | `mapping.csv`, `review.md` | What the source declares (a primary key, a column comment, a Singer `description`, our own meanings in a Parquet file or CSVW sidecar) is approved under policy **P-SOURCE-DECLARED**. Everything inferred starts *proposed*. A column that only shares a name with a store key gets its own key until a person merges them (C8). Ids that are already store entities join their kind. A known feed keeps decisions subject to declaration review |
 | 3. Approve | `bring_in.py approve mapping.csv TARGET [--attr --meaning --type --allowed --blank-meaning --role]` | `mapping.csv` | A row appended | A row a person approves is complete (role, kernel type, meaning) |
 | 4. Load | `bring_in.py load SOURCE mapping.csv STORE` | Approved rows only | Tall rows through the kernel's `stage()` and `admit()`; `receipt-<stream>.json` | Every record has a key. Then the kernel's own gate: types, domains, blanks and conflicts held, one meaning per key, all or nothing. An identical reload admits nothing |
 
@@ -123,3 +123,11 @@ The core is standard library only, on the reference kernel, unchanged. Optional:
 ### Explicit code lists
 
 Repetition in a delivery never defines a code list. For a controlled identifier such as the retention report's person column, use a separately approved CSV with one `code` per row. Pass its `csv.DictReader` to `bring_in.approve_codes(mapping_path, "visits.person", rows)` as the column approval. The mapping keeps the list across refreshes. Unknown spellings receive HOLD-UNKNOWN-CODE. The mapping format reserves pipes as separators, so a literal pipe or surrounding whitespace in a code row blocks approval. Never split or trim the source ID. Ordinary text columns remain open. Review legacy inferred lists against their original sources before reuse.
+
+### Reviewing changed deliveries
+
+The [intake and export rules](intake-export-rules.csv) link each decision to a regression test. A changed declared type or meaning needs a new review. A file's CSVW sidecar contributes to its delivery digest. Record a fresh delivery if an earlier digest omitted that sidecar. Intake refuses an empty JSONL file without a schema. The low-level reader still returns an empty stream for callers that inspect files.
+
+For stores initialized with person approval, use `bring_in.propose_terms(conn, stream, mapping, connector, learned_at)` with the approved mapping from `io_core.read_mapping`. This stages dictionary proposals alone. Review each proposed term and its statement IDs, then use the kernel's `approve` with the person's decision and the reviewed IDs. Load the delivery at a later recorded time. Its facts remain subject to the store's approval policy.
+
+Use a new file for the first SQLite export after upgrading. Repeat exports require the export application ID and a matching table entry in the comments catalog. A PostgreSQL COPY data line equal to the end marker stops the export before psql runs.

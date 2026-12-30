@@ -1,0 +1,28 @@
+dataset,field,kind,label,unit,about,source_field,agg
+gw-trail,member,dim,Member,,"The robot whose data this is, the key every Gearwell lite table meets on",ids.member,
+gw-trail,member_id,label,Member id,,The plan's own member id,members.member_id,
+gw-trail,learned,time,Learned in drop,,"The monthly drop the event came in or was worked out in (YYYY-MM); blank for things worked out across the whole load",ev.at,
+gw-trail,day,time,Service or event day,,The day the event is about (a service date or an eligibility start),ev.day,
+gw-trail,stage,dim,Stage on the road,,"Which stage of the load road it happened in: stage (a file line arrived), gate (held or noted), conform (claim versions, merged ids), admit (what the store believed before a change), analytic (stays), risk, reality (impossible together), planted (a test the build planted), layer (Studio's row)",pipeline/stages.csv,
+gw-trail,kind,dim,What happened,,"Arrived, roster changed, coverage ended, held, noted, claim cancelled, claim replaced, believed then, stay built, merged id, risk differs, flagged, planted test, in Studio",ev.kind,
+gw-trail,what,label,In plain words,,What happened to the robot's data in one sentence,ev.what,
+gw-trail,feed,dim,Feed,,The feed the line came in (state roster 834, Medicare CCLF files, the plan's Medicaid claims),gearwell spec/feeds.csv,
+gw-trail,file,label,File,,The file name exactly as it arrived,raw_<feed>._file,
+gw-trail,line,label,Line,,The line in that file,raw_<feed>._line,
+gw-trail,before,label,Before,,The value before the change (blank when nothing was replaced),ev.before,
+gw-trail,after,label,After,,The value after the change,ev.after,
+gw-trail,status,dim,Status,,"kept, held, note, cancelled, superseded, merged, flagged, planted",ev.status,
+gw-trail,ref,label,Reference,,"The claim chain, store entity, hold code, flag id or buster this row is about",ev.ref,
+gw-trail,events,measure,Events,events,One per row,,sum
+gw-suspects,member,dim,Member,,The robot,ids.member,
+gw-suspects,member_id,label,Member id,,The plan's own member id,members.member_id,
+gw-suspects,reality_flags,measure,Reality flags,flags,Records fine alone and impossible together,ev stage reality,sum
+gw-suspects,gate_holds,measure,Held or noted at the gate,lines,Lines the gate held or noted,ev stage gate,sum
+gw-suspects,changed_after_the_fact,measure,Changed after the fact,values,Values the store held until a later drop replaced them,ev stage admit,sum
+gw-suspects,cancels_and_replacements,measure,Cancels and replacements,versions,Claim versions that cancelled or replaced an earlier one,ev kind claim cancelled/replaced,sum
+gw-suspects,planted_tests,measure,Planted test cases,cases,Algorithm busters the build planted on this robot (from the answer key),ev stage planted,sum
+gw-suspects,merged_ids,measure,Merged ids,ids,The same robot sent under a second Medicaid id,ev kind merged id,sum
+gw-suspects,risk_disagreements,measure,Risk disagreements,years,Payment years where our risk score and CMS's differ by 0.1 or more,ev stage risk,sum
+gw-suspects,events,measure,Events on the road,events,Everything in the trail for this robot,ev,sum
+gw-suspects,look_closer,measure,Look-closer score,points,"50 per reality flag, 30 per merged id, 5 per held line, 3 per risk disagreement, then up to 15 for changes after the fact and up to 15 for cancels and replacements, so a busy but ordinary road never outranks an impossible one",ev,max
+gw-suspects,why,label,Why look closer,,The reasons behind the score in plain words,ev,

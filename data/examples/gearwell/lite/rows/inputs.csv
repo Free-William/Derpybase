@@ -1,0 +1,15 @@
+table,file,from
+members,answer_key/members.csv.gz,gearwell build
+member_month,answer_key/member_month.csv.gz,gearwell build
+member_year,answer_key/member_year.csv.gz,gearwell build
+discharges,answer_key/discharges.csv.gz,gearwell build
+ccw,answer_key/ccw.csv.gz,gearwell build
+hcc_detail,answer_key/hcc_detail.csv.gz,gearwell build
+measure_events,answer_key/measure_events.csv.gz,gearwell build
+facilities,answer_key/facilities.csv.gz,gearwell build
+clinicians,answer_key/clinicians.csv.gz,gearwell build
+relatives,relationships/relatives.csv,gearwell build
+households,relationships/households.csv,gearwell build
+counties,spec/counties.csv,spec rows
+segments,spec/segments.csv,spec rows
+acute,spec/acute.csv,spec rows

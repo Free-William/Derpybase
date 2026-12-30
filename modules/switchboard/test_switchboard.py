@@ -743,6 +743,33 @@ class BadFiles(unittest.TestCase):
 
 
 class SharedSelves(unittest.TestCase):
+    def test_self_guard_reasons(self):
+        bus, clock = new_bus()
+        head = b"entity,attr,value,origin,from_source,from_learned_at\n"
+        row = b",supplied,member:will,2026-12-04T03:00:00Z\n"
+        with self.assertRaisesRegex(ValueError, "isn't a colour"):
+            sb.import_self(bus, "will", head + b"community:kite,colour,red" + row)
+        sb.publish(bus, "will", [("member:localwriter", "home", "community:kite", "supplied"),
+                                 ("member:localwriter", "writer", "yes", "supplied"),
+                                 ("member:localwriter", "kind", "member", "supplied")], written_at=clock.at(1))
+        self.assertEqual(sb.current(sb.fold_bus(bus))["member:localwriter"]["writer"], "yes")
+        with self.assertRaisesRegex(ValueError, "already belongs here"):
+            sb.import_self(bus, "will", head + b"community:kite,kind,community" + row
+                           + b"member:localwriter,home,community:kite" + row)
+
+    def test_impossible_date_in_complete_batch(self):
+        bus, clock = new_bus()
+        name, data = sb.encode("zed", 1, "genesis", "0000-00-00T00:00:00Z",
+                               [("msg:zed/1", "body", "hi", "supplied")])
+        bus.write(name, data)
+        self.assertEqual(sb.order_key(dict(name=name, data=data))[0], 0)
+        try:
+            result = sb.fold(bus.entries())
+        except ValueError as exc:
+            self.fail(f"bad batch poisoned the fold: {exc}")
+        self.assertEqual(ledger(result, name)["state"], "waiting")
+        self.assertIn("member:will", sb.current(result))
+
     def test_a_self_travels_to_another_derpybase_and_back(self):
         a, ca = new_bus()
         sb.keep(a, "argon", "kite", "chess", "Kite's chess openings", "memory", written_at=ca.at(1))

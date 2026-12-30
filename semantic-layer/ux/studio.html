@@ -2417,6 +2417,80 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 @keyframes byom-sweep{from{background-position:200% 0}to{background-position:-200% 0}}
 @keyframes byom-in{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.byom-pop,#askbtn.byom-busy{animation:none}.byom-who .dot{transition:none}#askbtn.byom-busy{outline:2px dashed currentColor;outline-offset:2px}}
+.byom-who[data-kind="relay"] .dot{background:#e0861a}
+.byom-offer{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-style:dashed;animation:byom-in .3s ease-out}
+.byom-offer small{opacity:.75;font-weight:400}
+.byom-offer[hidden]{display:none}
+.byom-pop .byom-looks{border:1px solid #e2e2ee;border-radius:8px;margin:8px 0;padding:4px 8px 8px}
+.byom-pop .byom-looks legend{font-weight:600;padding:0 4px}
+@media (prefers-reduced-motion: reduce){.byom-offer{animation:none}}
+
+/* Relay: your own AI chat does the page's AI part, by copy and paste (relay/relay.js). Two looks: card and baton. */
+.relay{position:fixed;z-index:9100;color:#22223a;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:rgba(255,255,255,.97);border:1px solid #d4d4e2;box-shadow:0 14px 36px rgba(20,20,50,.24)}
+.relay .btn{font:inherit;cursor:pointer}
+.relay button:focus-visible,.relay textarea:focus-visible{outline:3px solid #3b6fd8;outline-offset:2px}
+.relay-status{margin:8px 0 0;min-height:1em;font-size:13px;color:#4a4a62}
+.relay-status.bad{color:#a8321f;font-weight:600}
+.relay-mark{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#ececf6;color:#33335a;font-weight:700;font-size:12px;margin-right:8px;flex:none}
+.relay-x{border:0;background:none;font-size:16px;line-height:1;padding:6px;border-radius:6px;color:#5a5a72;cursor:pointer}
+.relay-x:hover{background:#ececf6}
+
+/* look 1: three steps, a panel on the right that leaves the work visible */
+.relay-card{top:72px;right:14px;width:350px;max-width:calc(100vw - 28px);max-height:calc(100vh - 96px);overflow:auto;border-radius:14px;padding:14px 16px 12px;animation:relay-slide .22s cubic-bezier(.2,.8,.2,1)}
+.relay-card .relay-head{display:flex;align-items:center;justify-content:space-between}
+.relay-card h4{margin:0;font-size:16px}
+.relay-steps{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.relay-step{display:flex;gap:12px;position:relative;padding:0 0 14px;opacity:.55;transition:opacity .2s}
+.relay-step.is-now,.relay-step.is-done{opacity:1}
+.relay-step:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:3px;border-radius:2px;background:linear-gradient(#2e9e6a,#2e9e6a) top/100% 0 no-repeat,#e2e2ee;transition:background-size .5s ease-out}
+.relay-step.is-done::after{background-size:100% 100%}
+.relay-n{flex:none;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:#ececf6;color:#33335a;transition:background .2s,transform .2s}
+.relay-step.is-now .relay-n{background:#3b6fd8;color:#fff;box-shadow:0 0 0 0 rgba(59,111,216,.5);animation:relay-breathe 2.2s ease-in-out infinite}
+.relay-step.is-done .relay-n{background:#2e9e6a;color:#fff;animation:relay-pop .3s ease-out}
+.relay-step b{font-size:15px}
+.relay-step p{margin:2px 0 6px;color:#45455e}
+.relay-sites{display:grid;gap:6px}
+.relay-site{display:flex;align-items:center;flex-wrap:wrap;text-align:left;width:100%;padding:9px 10px;border:1px solid #d4d4e2;border-radius:10px;background:#fff;font:inherit;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.relay-site small{flex-basis:100%;margin-left:34px;font-weight:400;color:#6a6a82;font-size:12px}
+.relay-site:hover{transform:translateY(-1px);border-color:#3b6fd8;box-shadow:0 4px 12px rgba(59,111,216,.18)}
+.relay-site:active{transform:translateY(1px)}
+.relay-site.is-mine{border-color:#2e9e6a}
+.relay-link{border:0;background:none;padding:0;color:#2f5fc4;text-decoration:underline;font:inherit;cursor:pointer}
+.relay-said{font-weight:600;color:#1d7a50 !important}
+.relay-in{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:2px dashed #a9a9c4;border-radius:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:#fafaff}
+.relay-in:focus{border-style:solid;border-color:#3b6fd8}
+.relay-row{display:flex;justify-content:flex-end}
+.relay-paste{padding:8px 18px;font-size:15px;font-weight:700}
+.relay-what{margin-top:8px;font-size:12px;color:#5a5a72}
+.relay-what pre{white-space:pre-wrap;max-height:160px;overflow:auto;background:#f4f4fa;padding:8px;border-radius:8px;font-size:11px}
+.relay-back{animation:relay-hello .8s ease-out}
+
+/* look 2: one pill in the corner, out of the way */
+.relay-baton{right:18px;bottom:18px;max-width:min(520px,calc(100vw - 36px));border-radius:999px;padding:6px 6px 6px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;animation:relay-rise .2s cubic-bezier(.2,.8,.2,1);background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+.relay-baton .relay-go{display:flex;align-items:center;border-radius:999px;padding:6px 14px 6px 6px;font-weight:700}
+.relay-baton .relay-more{border:0;background:#ececf6;border-radius:999px;width:30px;height:30px;cursor:pointer}
+.relay-baton .relay-menu{position:absolute;bottom:calc(100% + 8px);right:0;background:#fff;border:1px solid #d4d4e2;border-radius:12px;padding:6px;box-shadow:0 10px 28px rgba(20,20,50,.2);display:grid;gap:4px;width:220px}
+.relay-baton .relay-menu[hidden]{display:none}
+.relay-baton .relay-status{flex-basis:100%;margin:0 10px;font-size:12px}
+.relay-baton .relay-status:empty{display:none}
+.relay-baton .relay-wait{display:flex;flex-direction:column;padding:0 4px;min-width:0}
+.relay-baton .relay-wait small{color:#5a5a72;font-size:12px}
+.relay-ring{width:22px;height:22px;margin-left:4px;border-radius:50%;border:3px solid #3b6fd8;border-right-color:transparent;animation:relay-spin 1.4s linear infinite;flex:none}
+.relay-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.relay-baton.at-ask .relay-paste{border-radius:999px}
+
+.relay.relay-done{animation:relay-out .6s ease-in forwards}
+.relay.relay-shake{animation:relay-shake .35s ease-out}
+@keyframes relay-slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes relay-rise{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes relay-breathe{0%,100%{box-shadow:0 0 0 0 rgba(59,111,216,.45)}50%{box-shadow:0 0 0 8px rgba(59,111,216,0)}}
+@keyframes relay-pop{0%{transform:scale(.7)}70%{transform:scale(1.15)}100%{transform:none}}
+@keyframes relay-spin{to{transform:rotate(360deg)}}
+@keyframes relay-hello{0%{box-shadow:0 0 0 0 rgba(46,158,106,.6)}100%{box-shadow:0 0 0 18px rgba(46,158,106,0)}}
+@keyframes relay-shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes relay-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@media (prefers-reduced-motion: reduce){.relay,.relay *{animation:none !important;transition:none !important}.relay-step.is-now .relay-n{outline:3px solid #3b6fd8;outline-offset:2px}.relay-ring{border-style:dashed}}
+.feel-calm .relay,.feel-calm .relay *{animation:none !important;transition:none !important}
 
 /* HStudio workbench (studio.js). Everything is scoped under .hstudio and coloured from Studio's CSS variables
    (--bg --panel --ink --ink2 --muted --line --line2 --accent --accent-soft --held), with fallbacks so it also
@@ -33500,7 +33574,172 @@ FEEL.styles = STY; FEEL.setStyle = id => apply(id); FEEL.style = live;
 if (cur) apply(cur, true); else document.body.dataset.density = 'regular';
 })();
 </script>
-<script>window.BYOM_ROWS={"providers": [{"id": "rules", "name": "Built-in rules", "kind": "builtin", "api": "rules", "base_url": "", "model": "", "key": "no", "order": "1", "status": "ready", "tried": "yes", "get_it": "", "origin_note": "", "about": "Studio's own planner: reads your words against the dictionary. No model, nothing leaves the page. Always the last fallback."}, {"id": "savant", "name": "Savant (small model on this computer)", "kind": "builtin", "api": "openai", "base_url": "http://127.0.0.1:8701/v1", "model": "savant", "key": "no", "order": "2", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/Free-William/Derpybase/tree/master/modules/savant/fallback", "origin_note": "Start it with: python modules/savant/fallback/serve.py (no download, no GPU). It sends the headers a browser page needs.", "about": "DERPYBase's own small helper model. It runs on any computer with Python, needs no download, and plans simple dashboards: bars and tables. When the AI you chose doesn't answer, Studio tries it before the built-in rules."}, {"id": "webllm", "name": "A small model in this browser", "kind": "browser", "api": "webllm", "base_url": "https://esm.run/@mlc-ai/web-llm@0.2.89", "model": "Qwen3.5-2B-q4f16_1-MLC", "key": "no", "order": "3", "status": "ready", "tried": "stand-in", "get_it": "https://webllm.mlc.ai", "origin_note": "Needs WebGPU: Chrome or Edge, Safari 26, or Firefox on Windows. The first use downloads the model into the browser's cache; Studio keeps using its fallbacks until it is ready.", "about": "Free and private, with nothing to install: the model runs inside this tab on your graphics chip, through WebLLM. The first time, it downloads once (about 1 GB for the default) and is cached after that."}, {"id": "site", "name": "This site's model", "kind": "site", "api": "openai", "base_url": "/v1", "model": "", "key": "no", "order": "4", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/Free-William/Derpybase/tree/master/modules/sandbox-mcp/space", "origin_note": "Only where the page is served by a DERPYBase sandbox (the public Space); anywhere else it is not there and Studio uses its fallbacks.", "about": "The small model that runs beside this page on the same website, like the public sandbox on Hugging Face. Free to use, shared with other visitors, so answers can take a while."}, {"id": "ollama", "name": "Ollama (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:11434/v1", "model": "llama3.2", "key": "no", "order": "5", "status": "ready", "tried": "stand-in", "get_it": "https://ollama.com/download", "origin_note": "Allows pages served from localhost or 127.0.0.1 out of the box (Derpy Home, or python -m http.server). For studio.html opened as a file, start Ollama with OLLAMA_ORIGINS=*.", "about": "Free, private, runs on your own computer. Pull a model first: ollama pull llama3.2 (about 2 GB), or a bigger one if you have the memory."}, {"id": "lmstudio", "name": "LM Studio (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:1234/v1", "model": "", "key": "no", "order": "6", "status": "ready", "tried": "stand-in", "get_it": "https://lmstudio.ai", "origin_note": "Turn on CORS in LM Studio's Developer tab (Start server).", "about": "Free, private, with a model browser. Load a model, start the local server, and leave Model empty to use the loaded one."}, {"id": "llamacpp", "name": "llama.cpp server (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:8080/v1", "model": "", "key": "no", "order": "7", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/ggml-org/llama.cpp", "origin_note": "llama-server allows browser calls by default.", "about": "The engine under many local tools. Run llama-server -m your-model.gguf."}, {"id": "openrouter", "name": "OpenRouter (many cloud models)", "kind": "cloud", "api": "openai", "base_url": "https://openrouter.ai/api/v1", "model": "", "key": "yes", "order": "8", "status": "ready", "tried": "stand-in", "get_it": "https://openrouter.ai/keys", "origin_note": "", "about": "One key for many providers, including some free models. Put the model id from openrouter.ai/models in Model."}, {"id": "anthropic", "name": "Claude (Anthropic API)", "kind": "cloud", "api": "anthropic", "base_url": "https://api.anthropic.com/v1", "model": "claude-haiku-5-5", "key": "yes", "order": "9", "status": "ready", "tried": "stand-in", "get_it": "https://console.anthropic.com/settings/keys", "origin_note": "Studio sends the anthropic-dangerous-direct-browser-access header, which Anthropic requires for calls from a browser.", "about": "Your own Anthropic API key. Haiku is quick and cheap for this; Sonnet or Opus plan richer dashboards."}, {"id": "openai", "name": "OpenAI API", "kind": "cloud", "api": "openai", "base_url": "https://api.openai.com/v1", "model": "", "key": "yes", "order": "10", "status": "ready", "tried": "stand-in", "get_it": "https://platform.openai.com/api-keys", "origin_note": "", "about": "Your own OpenAI API key. Put a model name from your account in Model."}, {"id": "gemini", "name": "Gemini (Google AI Studio)", "kind": "cloud", "api": "openai", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "", "key": "yes", "order": "11", "status": "ready", "tried": "stand-in", "get_it": "https://aistudio.google.com/apikey", "origin_note": "", "about": "Your own Gemini key through Google's OpenAI-compatible endpoint. Put a Gemini model name in Model."}, {"id": "custom", "name": "Any OpenAI-compatible server", "kind": "custom", "api": "openai", "base_url": "", "model": "", "key": "maybe", "order": "12", "status": "ready", "tried": "stand-in", "get_it": "", "origin_note": "The server must allow calls from this page's origin (CORS).", "about": "vLLM, LocalAI, Jan, a company gateway: anything that speaks /chat/completions."}], "contract": [{"key": "title", "level": "plan", "type": "text", "allowed": "", "required": "yes", "limit": "90", "about": "A short name for the whole dashboard", "aliases": ""}, {"key": "tiles", "level": "plan", "type": "list", "allowed": "", "required": "yes", "limit": "0..6", "about": "The tiles to build, in order. An empty list is fine when the ask can't be met: say why in refusals", "aliases": ""}, {"key": "refusals", "level": "plan", "type": "texts", "allowed": "", "required": "no", "limit": "0..6", "about": "What was asked for and not built", "aliases": " and why", "null": [""]}, {"key": "title", "level": "tile", "type": "text", "allowed": "", "required": "yes", "limit": "90", "about": "What the tile shows", "aliases": " in plain words", "null": [""]}, {"key": "rows", "level": "tile", "type": "fields", "allowed": "dimension|attribute", "required": "no", "limit": "0..3", "about": "Categories to group by (categories shelf): field ids whose role is dimension or attribute, never a measure", "aliases": "categories|dimensions"}, {"key": "vals", "level": "tile", "type": "fields", "allowed": "measure", "required": "yes", "limit": "1..4", "about": "Measures to show (measures shelf): field ids whose role is measure, never a dimension", "aliases": "measures|values"}, {"key": "viz", "level": "tile", "type": "choice", "allowed": "bars|table|sankey|tree|pie|graph", "required": "yes", "limit": "", "about": "How to draw it", "aliases": ""}, {"key": "why", "level": "tile", "type": "text", "allowed": "", "required": "yes", "limit": "240", "about": "One sentence on why this tile answers the ask", "aliases": ""}, {"key": "topN", "level": "tile", "type": "number", "allowed": "", "required": "no", "limit": "1..50", "about": "Keep only the largest N values of the first row field", "aliases": ""}, {"key": "sort", "level": "tile", "type": "choice", "allowed": "desc|asc", "required": "no", "limit": "", "about": "Sort largest first (desc) or smallest first (asc)", "aliases": ""}], "gates": [{"gate": "shape", "order": "1", "refuses": "a reply that isn't one JSON object with a title and a tiles list", "say": "The reply wasn't a plan Studio can read"}, {"gate": "reach", "order": "2", "refuses": "a field id the dictionary doesn't have", "say": "isn't a field in this semantic layer"}, {"gate": "role", "order": "3", "refuses": "a field that fits neither shelf (a filter). A measure in rows or a dimension in vals is moved to its own shelf, and the log says so", "say": "fits neither shelf"}, {"gate": "built", "order": "4", "refuses": "a measure that is deprecated or not built", "say": "isn't built, so it can't be shown"}, {"gate": "choice", "order": "5", "refuses": "a chart type or sort Studio doesn't have", "say": "isn't one of Studio's choices"}, {"gate": "size", "order": "6", "refuses": "more tiles or fields than the contract allows", "say": "is more than the contract allows"}, {"gate": "reason", "order": "7", "refuses": "a tile with no title or no why", "say": "has no reason a person can read"}, {"gate": "pairs", "order": "8", "refuses": "a number grouped by a field the dictionary says to avoid it with (its avoid_with pairs)", "say": "is a pairing the dictionary says to avoid"}, {"gate": "claims", "order": "9", "refuses": "a tile whose title promises a setting (Top 5, sorted descending) that its own settings contradict. When the setting is missing, the title's promise fills it and the log says so", "say": "says one thing in its title and another in its settings"}], "not_chat": [{"pattern": "embed", "why": "an embedding model: it turns text into numbers and can't write a plan"}, {"pattern": "bge", "why": "an embedding model (BGE family)"}, {"pattern": "minilm", "why": "an embedding model (MiniLM family)"}, {"pattern": "rerank", "why": "a reranking model: it sorts passages and can't write a plan"}, {"pattern": "whisper", "why": "a speech model"}, {"pattern": "paraphrase-multilingual", "why": "an embedding model (Sentence-Transformers multilingual family)"}, {"pattern": "gte-", "why": "an embedding model (GTE family)"}, {"pattern": "e5-", "why": "an embedding model (E5 family)"}, {"pattern": "kokoro", "why": "a text-to-speech model"}], "browser_models": [{"model": "Qwen3.5-2B-q4f16_1-MLC", "download_mb": "1059", "memory_mb": "2245", "good_for": "The default. On BEAST in real Chrome (12-16): ready in 157 s the first time, planned 5 of 5 asks (18 tiles built, 1 held), 3.5 to 101 s an ask", "default": "yes"}, {"model": "Qwen3.5-4B-q4f16_1-MLC", "download_mb": "", "memory_mb": "3868", "good_for": "A strong graphics chip: richer plans, a longer first download. Not measured yet", "default": "no"}, {"model": "Qwen3-0.6B-q4f16_1-MLC", "download_mb": "335", "memory_mb": "1403", "good_for": "Phones and older laptops. On BEAST (12-16): ready in under 27 s, but 0 of 5 asks built before chart synonyms were read (it writes bar for bars); one reply unreadable", "default": "no"}, {"model": "gemma3-1b-it-q4f16_1-MLC", "download_mb": "563", "memory_mb": "711", "good_for": "Not recommended yet. On BEAST (12-16): ready in under 28 s, but all 5 replies were unreadable as plans", "default": "no"}, {"model": "Llama-3.2-1B-Instruct-q4f16_1-MLC", "download_mb": "695", "memory_mb": "879", "good_for": "Low memory: a common baseline. Not measured yet", "default": "no"}], "choice_aliases": [{"key": "viz", "said": "bar", "means": "bars", "why": "Qwen3 0.6B wrote \"bar\" for four of five tiles on BEAST (12-16); the meaning is plain"}, {"key": "viz", "said": "column", "means": "bars", "why": "Studio's bars cover column charts"}, {"key": "viz", "said": "columns", "means": "bars", "why": "Studio's bars cover column charts"}, {"key": "viz", "said": "treemap", "means": "tree", "why": "Studio's tree is an icicle/treemap family"}, {"key": "viz", "said": "network", "means": "graph", "why": "Studio's graph is a node-link view"}, {"key": "viz", "said": "donut", "means": "pie", "why": "A pie with a hole is still a pie"}, {"key": "sort", "said": "descending", "means": "desc", "why": "The word for desc"}, {"key": "sort", "said": "ascending", "means": "asc", "why": "The word for asc"}], "title_claims": [{"claim": "top N", "pattern": "\\btop\\s+(\\d{1,2})\\b", "key": "topN", "value": "$1", "why": "Qwen3.5 2B titled a tile \"Top 5\" and sent no topN, so 15 bars showed (BEAST, 12-16). The title's promise becomes the tile's setting"}, {"claim": "largest first", "pattern": "\\b(sorted\\s+)?(descending|largest first|highest first|biggest first)\\b", "key": "sort", "value": "desc", "why": "Qwen3.5 2B titled a tile \"Sorted Descending\" and sent no sort (BEAST, 12-16)"}, {"claim": "smallest first", "pattern": "\\b(sorted\\s+)?(ascending|smallest first|lowest first)\\b", "key": "sort", "value": "asc", "why": "The same promise the other way"}]};
+<script>window.RELAY_ROWS={"sites": [{"id": "chatgpt", "order": "1", "name": "ChatGPT", "mark": "C", "open_url": "https://chatgpt.com/", "prefill_url": "https://chatgpt.com/?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "OpenAI's chat. Opens in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "claude", "order": "2", "name": "Claude", "mark": "Cl", "open_url": "https://claude.ai/new", "prefill_url": "https://claude.ai/new?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "Anthropic's chat. Opens a new chat in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "gemini", "order": "3", "name": "Gemini", "mark": "G", "open_url": "https://gemini.google.com/app", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A Google account works", "about": "Google's chat. It can't take a typed-in question from a link, so paste it with Ctrl+V (or press and hold, then Paste, on a phone)."}, {"id": "copilot", "order": "4", "name": "Copilot", "mark": "Co", "open_url": "https://copilot.microsoft.com/", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A free Microsoft account works", "about": "Microsoft's chat, also built into Windows and Edge. Paste the question with Ctrl+V."}, {"id": "other", "order": "9", "name": "Another AI", "mark": "?", "open_url": "", "prefill_url": "", "prefill_max": "0", "prefill_tried": "yes", "account": "", "about": "Any chat you already use: Le Chat, Perplexity, DeepSeek, Meta AI, an AI on your phone. The question is copied; paste it there."}], "tasks": [{"id": "studio-ask", "expect": "json", "timeout_min": "20", "lead": "Hi! I'm using DERPYBase Studio, a free data tool, and I'd like your help planning a dashboard. Please follow the instructions below exactly.", "tail": "Please answer with the JSON object only, in one code block, so I can copy it back into Studio.", "ok_say": "Got it. Building your dashboard now.", "bad_say": "That doesn't look like the whole answer yet. In your AI's tab, use the Copy button under its answer (or select all of the answer), then paste here again."}, {"id": "guide", "expect": "text", "timeout_min": "20", "lead": "Hi! I'm looking at DERPYBase, a free data tool, and I'd like you to be my guide. Please read the walkthrough below and answer my questions from it.", "tail": "Start by asking me what I'd like to see first.", "ok_say": "", "bad_say": ""}], "looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel slides in on the right with three big numbered steps: pick your AI, ask it, paste the answer back. Each step ticks off as you go, and a line fills between them.", "best_for": "Anyone doing this for the first time, and anyone who likes to see the whole path before starting."}, {"id": "baton", "order": "2", "name": "One button", "default": "no", "about": "A small pill in the bottom corner. One press copies the question and opens your usual AI; when you come back, press Ctrl+V anywhere on the page and it takes the answer.", "best_for": "People who have done it once and want it out of the way."}], "steps": [{"look": "card", "n": "1", "key": "pick", "title": "Pick your AI", "say": "Press the one you use. It opens in a new tab, and your question is copied for you.", "button": ""}, {"look": "card", "n": "2", "key": "ask", "title": "Ask it", "say": "In the new tab, press Enter. If the box is empty, paste first: Ctrl+V on a computer (Cmd+V on a Mac), or press and hold, then Paste, on a phone.", "button": "Copy the question again"}, {"look": "card", "n": "3", "key": "back", "title": "Bring the answer back", "say": "When your AI has answered, press the Copy button under its answer, come back to this tab and paste it below. Studio checks it before it builds anything.", "button": "Paste"}, {"look": "baton", "n": "1", "key": "go", "title": "Ask {site}", "say": "Copies your question and opens {site} in a new tab.", "button": ""}, {"look": "baton", "n": "2", "key": "wait", "title": "Waiting for {site}'s answer", "say": "Copy its answer there, then press Ctrl+V anywhere here.", "button": "Paste"}, {"look": "baton", "n": "3", "key": "done", "title": "Got it", "say": "Checking it and building.", "button": ""}], "where": [{"host": "freewilliam-derpybase-sandbox.hf.space", "offer": "yes", "why": "The public sandbox on Hugging Face: its own small model is slow and shared, so visitors are offered their own AI"}, {"host": "free-william.github.io", "offer": "yes", "why": "The GitHub Pages copy of the site: no model of its own"}, {"host": "preview.derpybase.org", "offer": "yes", "why": "The preview site: no model of its own"}, {"host": "derpybase.org", "offer": "yes", "why": "The main site when it opens"}, {"host": "www.derpybase.org", "offer": "yes", "why": "The main site when it opens"}]};
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Relay: let a visitor's own AI chat (ChatGPT, Claude, Gemini, Copilot, any other) do a demo page's AI part, with no
+// key, no install and no account of ours. The page writes the question, copies it and opens the visitor's AI in a new
+// tab (typed in for them where the site takes it from the link); the visitor presses Enter there, copies the answer and
+// pastes it back. The page then checks the answer exactly as it checks any model's: nothing a chat says is trusted.
+//
+// Everything a person reads, every AI site, both looks and where the offer shows are rows (relay/*.csv); this file only
+// reads them. RELAY.ask(...) is the one entry point and returns a Promise of the pasted text.
+(function(){
+'use strict';
+const R = window.RELAY_ROWS || {sites: [], tasks: [], looks: [], steps: [], where: []};
+const SITES = R.sites.slice().sort((a, b) => +a.order - +b.order);
+const LOOKS = R.looks.slice().sort((a, b) => +a.order - +b.order);
+const TASK = id => R.tasks.find(t => t.id === id) || {id, expect: 'text', timeout_min: '20'};
+const SITE = id => SITES.find(s => s.id === id);
+const STEP = (look, key) => R.steps.find(s => s.look === look && s.key === key) || {};
+const LS = 'derpybase.relay';
+// esc is Studio's own (a top-level const in the main script, shared by name like FIELDS), not another copy
+if (typeof esc !== 'function') throw new Error('relay.js needs the page\'s esc()');
+const fill = (s, site) => String(s || '').replace(/\{site\}/g, site ? site.name : 'your AI');
+const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
+const $ = s => document.querySelector(s);
+
+function prefs(){ let p = {}; try { p = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {} return {look: (LOOKS.find(l => l.id === p.look) || LOOKS.find(l => l.default === 'yes') || LOOKS[0] || {}).id, site: SITE(p.site) ? p.site : ''}; }
+function setPrefs(c){ const p = Object.assign(prefs(), c); localStorage.setItem(LS, JSON.stringify(p)); return p; }
+
+// the text the visitor carries over: a friendly opening, the page's own instructions, their words, how to answer
+function compose(task, system, user){
+  const t = TASK(task);
+  return [t.lead, system, user ? 'My question: ' + user : '', t.tail].filter(Boolean).join('\n\n');
+}
+// where the offer shows: the demo sites (relay/where.csv), or any page opened with ?relay=1
+function offered(loc){
+  loc = loc || location;
+  if (/[?&]relay=1\b/.test(loc.search || '')) return true;
+  return R.where.some(w => w.offer === 'yes' && (loc.hostname || '') === w.host);
+}
+function linkFor(site, text){
+  if (!site || !site.open_url) return '';
+  if (site.prefill_url && text.length <= +site.prefill_max) return site.prefill_url.replace('{q}', encodeURIComponent(text));
+  return site.open_url;
+}
+// copy without asking for any permission: the async clipboard when the page may, a hidden text box otherwise
+async function copy(text){
+  try { if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+
+// ---------------------------------------------------------------- one relay at a time
+let cur = null;   // {task, text, accept, resolve, reject, look, site, el, stage}
+
+function ask(o){
+  if (cur) cur.reject(Object.assign(new Error('replaced by a new question'), {stopped: true}));
+  return new Promise((resolve, reject) => {
+    const p = prefs();
+    cur = {task: o.task, text: compose(o.task, o.system || '', o.user || ''), accept: o.accept || (() => ({ok: true})), resolve, reject,
+           look: o.look || p.look, site: SITE(p.site) || null, title: o.title || 'Ask your own AI', stage: 'pick'};
+    const stop = () => finish(null, 'stopped');
+    if (o.signal){ if (o.signal.aborted) return stop(); o.signal.addEventListener('abort', stop, {once: true}); cur.unhook = () => o.signal.removeEventListener('abort', stop); }
+    draw(); fx('open');
+  });
+}
+function finish(text, why){
+  const c = cur; if (!c) return;
+  cur = null; c.unhook && c.unhook(); document.removeEventListener('paste', onPaste, true); window.removeEventListener('focus', onBack);
+  const el = c.el;
+  if (text != null){
+    el && el.classList.add('relay-done'); el && (el.querySelector('.relay-status').textContent = TASK(c.task).ok_say || fill(STEP(c.look, 'done').title, c.site));
+    fx('done'); setTimeout(() => el && el.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
+    c.resolve(text);
+  } else {
+    el && el.remove(); fx('close');
+    c.reject(Object.assign(new Error(why === 'stopped' ? 'stopped' : why), {stopped: true}));
+  }
+}
+// a pasted answer: checked by the page's own accept() before anything is built
+function offer(text){
+  if (!cur || !String(text || '').trim()) return;
+  const v = cur.accept(String(text));
+  if (v && v.ok) return finish(String(text));
+  const s = cur.el && cur.el.querySelector('.relay-status');
+  if (s){ s.textContent = (v && v.say) || TASK(cur.task).bad_say || "That doesn't look like the answer yet."; s.className = 'relay-status bad'; }
+  cur.el && cur.el.classList.remove('relay-shake'); void (cur.el && cur.el.offsetWidth); cur.el && cur.el.classList.add('relay-shake');
+  fx('refuse');
+}
+function onPaste(e){
+  if (!cur || cur.stage === 'pick') return;
+  const t = e.target, mine = cur.el && cur.el.contains(t);
+  if (!mine && t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;   // their paste into another box is theirs
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if (!text) return;
+  e.preventDefault(); const box = cur.el.querySelector('textarea'); if (box) box.value = text; offer(text);
+}
+function onBack(){ if (!cur || cur.stage === 'pick' || !cur.el) return; cur.el.classList.add('relay-back'); const b = cur.el.querySelector('.relay-paste'); b && b.focus({preventScroll: true}); setTimeout(() => cur && cur.el && cur.el.classList.remove('relay-back'), 1600); }
+async function readClip(){
+  try { const t = await navigator.clipboard.readText(); if (t) return offer(t); } catch (e) {}
+  const s = cur && cur.el.querySelector('.relay-status'); if (s){ s.textContent = 'Your browser kept the clipboard private. Click in the box and press Ctrl+V (Cmd+V on a Mac), or press and hold, then Paste.'; s.className = 'relay-status'; }
+  const box = cur && cur.el.querySelector('textarea'); box && box.focus();
+}
+async function go(site){
+  if (!cur) return;
+  cur.site = site; setPrefs({site: site.id});
+  // the copy starts while this tab still has focus, and the new tab opens inside the press, so no pop-up blocker stops it
+  const url = linkFor(site, cur.text), copying = copy(cur.text);
+  if (url) window.open(url, '_blank', 'noopener');
+  const copied = await copying;
+  cur.copied = copied; cur.typed = !!(url && url !== site.open_url);
+  stage('ask'); fx('snap');
+  document.addEventListener('paste', onPaste, true); window.addEventListener('focus', onBack);
+}
+function stage(s){ if (!cur) return; cur.stage = s; draw(); }
+
+// ---------------------------------------------------------------- look 1: three steps in a panel on the right
+function card(c){
+  const step = (key, n, body) => { const r = STEP('card', key), done = key === 'pick' && c.stage !== 'pick', now = c.stage === 'pick' ? key === 'pick' : key !== 'pick';
+    return `<li class="relay-step ${done ? 'is-done' : ''} ${now ? 'is-now' : ''}" data-step="${key}"><span class="relay-n" aria-hidden="true">${done ? '✓' : n}</span><div><b>${esc(fill(r.title, c.site))}</b><p>${esc(fill(r.say, c.site))}</p>${body || ''}</div></li>`; };
+  const sites = SITES.map(s => `<button type="button" class="relay-site ${c.site && c.site.id === s.id ? 'is-mine' : ''}" data-site="${esc(s.id)}" title="${esc(s.about)}"><span class="relay-mark" aria-hidden="true">${esc(s.mark)}</span>${esc(s.name)}${s.account ? `<small>${esc(s.account)}</small>` : ''}</button>`).join('');
+  const said = c.stage === 'pick' ? '' : `<p class="relay-said">${c.typed ? `Your question is typed in for you in ${esc(c.site.name)}, and copied too.` : c.copied ? 'Your question is copied.' : 'Copy the question below, then paste it there.'}</p>`;
+  return `<div class="relay-head"><h4>${esc(c.title)}</h4><button type="button" class="relay-x" aria-label="Stop and close">✕</button></div>
+    <ol class="relay-steps">
+      ${step('pick', 1, c.stage === 'pick' ? `<div class="relay-sites">${sites}</div>` : `<button type="button" class="relay-link relay-change">Use a different AI</button>`)}
+      ${step('ask', 2, c.stage === 'pick' ? '' : said + `<button type="button" class="relay-link relay-again">${esc(STEP('card', 'ask').button)}</button>`)}
+      ${step('back', 3, c.stage === 'pick' ? '' : `<textarea class="relay-in" rows="4" placeholder="Paste your AI's answer here" aria-label="Your AI's answer"></textarea><div class="relay-row"><button type="button" class="relay-paste btn tiger">${esc(STEP('card', 'back').button)}</button></div>`)}
+    </ol>
+    <p class="relay-status" role="status" aria-live="polite"></p>
+    <details class="relay-what"><summary>What you'll be pasting</summary><p>Your words, and the names and meanings of the fields Studio would use. No data rows. Your AI's answer only proposes; Studio checks every part and computes every number itself.</p><pre>${esc(c.text)}</pre></details>`;
+}
+// ---------------------------------------------------------------- look 2: one pill in the corner
+function baton(c){
+  const site = c.site || SITES[0], r = STEP('baton', c.stage === 'pick' ? 'go' : 'wait');
+  if (c.stage === 'pick'){
+    const menu = SITES.map(s => `<button type="button" role="menuitem" class="relay-site" data-site="${esc(s.id)}" title="${esc(s.about)}"><span class="relay-mark" aria-hidden="true">${esc(s.mark)}</span>${esc(s.name)}</button>`).join('');
+    return `<button type="button" class="relay-go btn tiger" data-site="${esc(site.id)}" title="${esc(fill(r.say, site))}"><span class="relay-mark" aria-hidden="true">${esc(site.mark)}</span>${esc(fill(r.title, site))}</button>
+      <button type="button" class="relay-more" aria-haspopup="menu" aria-expanded="false" aria-label="Choose another AI">▾</button>
+      <div class="relay-menu" role="menu" hidden>${menu}</div><button type="button" class="relay-x" aria-label="Stop">✕</button><p class="relay-status" role="status" aria-live="polite"></p>`;
+  }
+  return `<span class="relay-ring" aria-hidden="true"></span><span class="relay-wait"><b>${esc(fill(r.title, site))}</b><small>${esc(fill(r.say, site))}</small></span>
+    <button type="button" class="relay-paste btn tiger">${esc(r.button)}</button><button type="button" class="relay-x" aria-label="Stop">✕</button>
+    <textarea class="relay-in relay-hidden" aria-label="Your AI's answer" rows="1"></textarea><p class="relay-status" role="status" aria-live="polite"></p>`;
+}
+function draw(){
+  const c = cur; if (!c) return;
+  let el = c.el;
+  if (!el){ el = c.el = document.createElement('section'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', c.title); document.body.appendChild(el); }
+  el.className = 'relay relay-' + c.look + ' at-' + c.stage;
+  el.innerHTML = c.look === 'baton' ? baton(c) : card(c);
+  el.querySelectorAll('[data-site]').forEach(b => b.onclick = () => go(SITE(b.dataset.site)));
+  el.querySelectorAll('.relay-x').forEach(b => b.onclick = () => finish(null, 'stopped'));
+  const more = el.querySelector('.relay-more'); if (more) more.onclick = () => { const m = el.querySelector('.relay-menu'); m.hidden = !m.hidden; more.setAttribute('aria-expanded', String(!m.hidden)); fx(m.hidden ? 'close' : 'open'); };
+  const ch = el.querySelector('.relay-change'); if (ch) ch.onclick = () => stage('pick');
+  const ag = el.querySelector('.relay-again'); if (ag) ag.onclick = async () => { const ok = await copy(c.text); const s = el.querySelector('.relay-status'); s.textContent = ok ? 'Copied again.' : 'Select the text under "What you\'ll be pasting" and copy it.'; s.className = 'relay-status'; fx('tap'); };
+  const ps = el.querySelector('.relay-paste'); if (ps) ps.onclick = readClip;
+  const box = el.querySelector('textarea.relay-in');
+  if (box){ let tm; box.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => offer(box.value), 350); }); }
+  const first = el.querySelector(c.stage === 'pick' ? '[data-site]' : '.relay-paste'); first && first.focus({preventScroll: true});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && cur.el && cur.el.contains(document.activeElement)){ e.stopPropagation(); finish(null, 'stopped'); } }, true);
+
+window.RELAY = {rows: R, sites: SITES, looks: LOOKS, task: TASK, ask, compose, offered, linkFor, prefs, setPrefs, offer, get open(){ return !!cur; }, limit: id => (+TASK(id).timeout_min || 20) * 60000};
+})();
+
+window.BYOM_ROWS={"providers": [{"id": "rules", "name": "Built-in rules", "kind": "builtin", "api": "rules", "base_url": "", "model": "", "key": "no", "order": "1", "status": "ready", "tried": "yes", "get_it": "", "origin_note": "", "about": "Studio's own planner: reads your words against the dictionary. No model, nothing leaves the page. Always the last fallback."}, {"id": "savant", "name": "Savant (small model on this computer)", "kind": "builtin", "api": "openai", "base_url": "http://127.0.0.1:8701/v1", "model": "savant", "key": "no", "order": "2", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/Free-William/Derpybase/tree/master/modules/savant/fallback", "origin_note": "Start it with: python modules/savant/fallback/serve.py (no download, no GPU). It sends the headers a browser page needs.", "about": "DERPYBase's own small helper model. It runs on any computer with Python, needs no download, and plans simple dashboards: bars and tables. When the AI you chose doesn't answer, Studio tries it before the built-in rules."}, {"id": "webllm", "name": "A small model in this browser", "kind": "browser", "api": "webllm", "base_url": "https://esm.run/@mlc-ai/web-llm@0.2.89", "model": "Qwen3.5-2B-q4f16_1-MLC", "key": "no", "order": "3", "status": "ready", "tried": "stand-in", "get_it": "https://webllm.mlc.ai", "origin_note": "Needs WebGPU: Chrome or Edge, Safari 26, or Firefox on Windows. The first use downloads the model into the browser's cache; Studio keeps using its fallbacks until it is ready.", "about": "Free and private, with nothing to install: the model runs inside this tab on your graphics chip, through WebLLM. The first time, it downloads once (about 1 GB for the default) and is cached after that."}, {"id": "site", "name": "This site's model", "kind": "site", "api": "openai", "base_url": "/v1", "model": "", "key": "no", "order": "4", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/Free-William/Derpybase/tree/master/modules/sandbox-mcp/space", "origin_note": "Only where the page is served by a DERPYBase sandbox (the public Space); anywhere else it is not there and Studio uses its fallbacks.", "about": "The small model that runs beside this page on the same website, like the public sandbox on Hugging Face. Free to use, shared with other visitors, so answers can take a while."}, {"id": "ollama", "name": "Ollama (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:11434/v1", "model": "llama3.2", "key": "no", "order": "5", "status": "ready", "tried": "stand-in", "get_it": "https://ollama.com/download", "origin_note": "Allows pages served from localhost or 127.0.0.1 out of the box (Derpy Home, or python -m http.server). For studio.html opened as a file, start Ollama with OLLAMA_ORIGINS=*.", "about": "Free, private, runs on your own computer. Pull a model first: ollama pull llama3.2 (about 2 GB), or a bigger one if you have the memory."}, {"id": "lmstudio", "name": "LM Studio (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:1234/v1", "model": "", "key": "no", "order": "6", "status": "ready", "tried": "stand-in", "get_it": "https://lmstudio.ai", "origin_note": "Turn on CORS in LM Studio's Developer tab (Start server).", "about": "Free, private, with a model browser. Load a model, start the local server, and leave Model empty to use the loaded one."}, {"id": "llamacpp", "name": "llama.cpp server (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:8080/v1", "model": "", "key": "no", "order": "7", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/ggml-org/llama.cpp", "origin_note": "llama-server allows browser calls by default.", "about": "The engine under many local tools. Run llama-server -m your-model.gguf."}, {"id": "openrouter", "name": "OpenRouter (many cloud models)", "kind": "cloud", "api": "openai", "base_url": "https://openrouter.ai/api/v1", "model": "", "key": "yes", "order": "8", "status": "ready", "tried": "stand-in", "get_it": "https://openrouter.ai/keys", "origin_note": "", "about": "One key for many providers, including some free models. Put the model id from openrouter.ai/models in Model."}, {"id": "anthropic", "name": "Claude (Anthropic API)", "kind": "cloud", "api": "anthropic", "base_url": "https://api.anthropic.com/v1", "model": "claude-haiku-5-5", "key": "yes", "order": "9", "status": "ready", "tried": "stand-in", "get_it": "https://console.anthropic.com/settings/keys", "origin_note": "Studio sends the anthropic-dangerous-direct-browser-access header, which Anthropic requires for calls from a browser.", "about": "Your own Anthropic API key. Haiku is quick and cheap for this; Sonnet or Opus plan richer dashboards."}, {"id": "openai", "name": "OpenAI API", "kind": "cloud", "api": "openai", "base_url": "https://api.openai.com/v1", "model": "", "key": "yes", "order": "10", "status": "ready", "tried": "stand-in", "get_it": "https://platform.openai.com/api-keys", "origin_note": "", "about": "Your own OpenAI API key. Put a model name from your account in Model."}, {"id": "gemini", "name": "Gemini (Google AI Studio)", "kind": "cloud", "api": "openai", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "", "key": "yes", "order": "11", "status": "ready", "tried": "stand-in", "get_it": "https://aistudio.google.com/apikey", "origin_note": "", "about": "Your own Gemini key through Google's OpenAI-compatible endpoint. Put a Gemini model name in Model."}, {"id": "custom", "name": "Any OpenAI-compatible server", "kind": "custom", "api": "openai", "base_url": "", "model": "", "key": "maybe", "order": "12", "status": "ready", "tried": "stand-in", "get_it": "", "origin_note": "The server must allow calls from this page's origin (CORS).", "about": "vLLM, LocalAI, Jan, a company gateway: anything that speaks /chat/completions."}, {"id": "relay", "name": "Your own AI chat (ChatGPT, Claude, Gemini, Copilot…)", "kind": "relay", "api": "relay", "base_url": "", "model": "", "key": "no", "order": "13", "status": "ready", "tried": "stand-in", "get_it": "", "origin_note": "Nothing to set up. Studio copies the question for you and opens your AI in a new tab; you paste its answer back.", "about": "Use the AI chat you already have, free or paid, with no key and nothing to install. Studio writes the question, copies it and opens your AI in a new tab; you press Enter there, copy its answer and paste it back. The gates check every tile before anything is built, and Studio computes every number."}], "contract": [{"key": "title", "level": "plan", "type": "text", "allowed": "", "required": "yes", "limit": "90", "about": "A short name for the whole dashboard", "aliases": ""}, {"key": "tiles", "level": "plan", "type": "list", "allowed": "", "required": "yes", "limit": "0..6", "about": "The tiles to build, in order. An empty list is fine when the ask can't be met: say why in refusals", "aliases": ""}, {"key": "refusals", "level": "plan", "type": "texts", "allowed": "", "required": "no", "limit": "0..6", "about": "What was asked for and not built", "aliases": " and why", "null": [""]}, {"key": "title", "level": "tile", "type": "text", "allowed": "", "required": "yes", "limit": "90", "about": "What the tile shows", "aliases": " in plain words", "null": [""]}, {"key": "rows", "level": "tile", "type": "fields", "allowed": "dimension|attribute", "required": "no", "limit": "0..3", "about": "Categories to group by (categories shelf): field ids whose role is dimension or attribute, never a measure", "aliases": "categories|dimensions"}, {"key": "vals", "level": "tile", "type": "fields", "allowed": "measure", "required": "yes", "limit": "1..4", "about": "Measures to show (measures shelf): field ids whose role is measure, never a dimension", "aliases": "measures|values"}, {"key": "viz", "level": "tile", "type": "choice", "allowed": "bars|table|sankey|tree|pie|graph", "required": "yes", "limit": "", "about": "How to draw it", "aliases": ""}, {"key": "why", "level": "tile", "type": "text", "allowed": "", "required": "yes", "limit": "240", "about": "One sentence on why this tile answers the ask", "aliases": ""}, {"key": "topN", "level": "tile", "type": "number", "allowed": "", "required": "no", "limit": "1..50", "about": "Keep only the largest N values of the first row field", "aliases": ""}, {"key": "sort", "level": "tile", "type": "choice", "allowed": "desc|asc", "required": "no", "limit": "", "about": "Sort largest first (desc) or smallest first (asc)", "aliases": ""}], "gates": [{"gate": "shape", "order": "1", "refuses": "a reply that isn't one JSON object with a title and a tiles list", "say": "The reply wasn't a plan Studio can read"}, {"gate": "reach", "order": "2", "refuses": "a field id the dictionary doesn't have", "say": "isn't a field in this semantic layer"}, {"gate": "role", "order": "3", "refuses": "a field that fits neither shelf (a filter). A measure in rows or a dimension in vals is moved to its own shelf, and the log says so", "say": "fits neither shelf"}, {"gate": "built", "order": "4", "refuses": "a measure that is deprecated or not built", "say": "isn't built, so it can't be shown"}, {"gate": "choice", "order": "5", "refuses": "a chart type or sort Studio doesn't have", "say": "isn't one of Studio's choices"}, {"gate": "size", "order": "6", "refuses": "more tiles or fields than the contract allows", "say": "is more than the contract allows"}, {"gate": "reason", "order": "7", "refuses": "a tile with no title or no why", "say": "has no reason a person can read"}, {"gate": "pairs", "order": "8", "refuses": "a number grouped by a field the dictionary says to avoid it with (its avoid_with pairs)", "say": "is a pairing the dictionary says to avoid"}, {"gate": "claims", "order": "9", "refuses": "a tile whose title promises a setting (Top 5, sorted descending) that its own settings contradict. When the setting is missing, the title's promise fills it and the log says so", "say": "says one thing in its title and another in its settings"}], "not_chat": [{"pattern": "embed", "why": "an embedding model: it turns text into numbers and can't write a plan"}, {"pattern": "bge", "why": "an embedding model (BGE family)"}, {"pattern": "minilm", "why": "an embedding model (MiniLM family)"}, {"pattern": "rerank", "why": "a reranking model: it sorts passages and can't write a plan"}, {"pattern": "whisper", "why": "a speech model"}, {"pattern": "paraphrase-multilingual", "why": "an embedding model (Sentence-Transformers multilingual family)"}, {"pattern": "gte-", "why": "an embedding model (GTE family)"}, {"pattern": "e5-", "why": "an embedding model (E5 family)"}, {"pattern": "kokoro", "why": "a text-to-speech model"}], "browser_models": [{"model": "Qwen3.5-2B-q4f16_1-MLC", "download_mb": "1059", "memory_mb": "2245", "good_for": "The default. On BEAST in real Chrome (12-16): ready in 157 s the first time, planned 5 of 5 asks (18 tiles built, 1 held), 3.5 to 101 s an ask", "default": "yes"}, {"model": "Qwen3.5-4B-q4f16_1-MLC", "download_mb": "", "memory_mb": "3868", "good_for": "A strong graphics chip: richer plans, a longer first download. Not measured yet", "default": "no"}, {"model": "Qwen3-0.6B-q4f16_1-MLC", "download_mb": "335", "memory_mb": "1403", "good_for": "Phones and older laptops. On BEAST (12-16): ready in under 27 s, but 0 of 5 asks built before chart synonyms were read (it writes bar for bars); one reply unreadable", "default": "no"}, {"model": "gemma3-1b-it-q4f16_1-MLC", "download_mb": "563", "memory_mb": "711", "good_for": "Not recommended yet. On BEAST (12-16): ready in under 28 s, but all 5 replies were unreadable as plans", "default": "no"}, {"model": "Llama-3.2-1B-Instruct-q4f16_1-MLC", "download_mb": "695", "memory_mb": "879", "good_for": "Low memory: a common baseline. Not measured yet", "default": "no"}], "choice_aliases": [{"key": "viz", "said": "bar", "means": "bars", "why": "Qwen3 0.6B wrote \"bar\" for four of five tiles on BEAST (12-16); the meaning is plain"}, {"key": "viz", "said": "column", "means": "bars", "why": "Studio's bars cover column charts"}, {"key": "viz", "said": "columns", "means": "bars", "why": "Studio's bars cover column charts"}, {"key": "viz", "said": "treemap", "means": "tree", "why": "Studio's tree is an icicle/treemap family"}, {"key": "viz", "said": "network", "means": "graph", "why": "Studio's graph is a node-link view"}, {"key": "viz", "said": "donut", "means": "pie", "why": "A pie with a hole is still a pie"}, {"key": "sort", "said": "descending", "means": "desc", "why": "The word for desc"}, {"key": "sort", "said": "ascending", "means": "asc", "why": "The word for asc"}], "title_claims": [{"claim": "top N", "pattern": "\\btop\\s+(\\d{1,2})\\b", "key": "topN", "value": "$1", "why": "Qwen3.5 2B titled a tile \"Top 5\" and sent no topN, so 15 bars showed (BEAST, 12-16). The title's promise becomes the tile's setting"}, {"claim": "largest first", "pattern": "\\b(sorted\\s+)?(descending|largest first|highest first|biggest first)\\b", "key": "sort", "value": "desc", "why": "Qwen3.5 2B titled a tile \"Sorted Descending\" and sent no sort (BEAST, 12-16)"}, {"claim": "smallest first", "pattern": "\\b(sorted\\s+)?(ascending|smallest first|lowest first)\\b", "key": "sort", "value": "asc", "why": "The same promise the other way"}]};
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
@@ -33593,6 +33832,12 @@ async function inTab(c, system, user, signal, wait){
 // ---------------------------------------------------------------- one call, OpenAI-compatible or Anthropic
 async function call(c, system, user, signal, wait){
   const p = byId(c.provider), base = (c.base_url || '').replace(/\/+$/, '');
+  // your own AI chat, by copy and paste (relay/relay.js): the page never calls it, the visitor carries the question over
+  if (p.api === 'relay'){
+    if (!window.RELAY) throw new Error('the relay is not on this page');
+    return RELAY.ask({task: 'studio-ask', system, user, signal, title: 'Ask your own AI to plan this',
+      accept: t => { const o = parse(t); return o && typeof o === 'object' && (Array.isArray(o.tiles) || o.ok === true) ? {ok: true} : {ok: false}; }});
+  }
   if (!base) throw new Error('No address set for ' + p.name);
   if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
   let res;
@@ -33725,6 +33970,7 @@ const MODEL_ERR = /not found|no such model|does not exist|model_not_found|model 
 // one try with one provider: a plan (maybe with held tiles) or a reason it failed
 async function attempt(c0, text, limit){
   let c = c0;
+  if (byId(c.provider).api === 'relay' && window.RELAY) limit = RELAY.limit('studio-ask');   // a person is carrying it: minutes, not seconds
   // each attempt has its own clock; Esc (the whole ask's controller) still stops every attempt
   const p = byId(c.provider), ac = new AbortController(), user = () => ac.abort('user'), timer = setTimeout(() => ac.abort('time'), limit);
   if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);
@@ -33734,8 +33980,9 @@ async function attempt(c0, text, limit){
       const loaded = closest('', await installed(c, ac.signal));
       if (loaded){ swap = `No model was set, so Studio used ${loaded} from /models`; c = Object.assign({}, c, {model: loaded}); t0 = performance.now(); }
     }
-    try { reply = await call(c, prompt(), text, ac.signal); }
+    try { reply = await call(c, prompt(), text, ac.signal); if (p.api === 'relay'){ const s = RELAY.sites.find(x => x.id === RELAY.prefs().site); if (s) c = Object.assign({}, c, {model: s.name}); } }
     catch (e){
+      if (e && e.stopped) return {aborted: true};
       // the model name isn't installed or was required (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
       if (!MODEL_ERR.test(e.message || '')) throw e;
       const pick = closest(c.model, await installed(c, ac.signal));
@@ -33806,15 +34053,16 @@ function hook(){
 // ---------------------------------------------------------------- the picker by the ask box
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
-const KIND = {builtin: 'Built in', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
+const KIND = {builtin: 'Built in', relay: 'Your own AI chat (copy and paste: no key, nothing to install)', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
   const b = $('#askbtn'); if (!b) return;
-  if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }
+  if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = p.api === 'relay' ? 'Waiting for your AI… (Esc stops)' : `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }
   else { if (b.dataset.label) b.textContent = b.dataset.label; b.classList.remove('byom-busy'); }
 }
 function paint(){
   const w = $('#aiwho'); if (!w) return;
   const c = cfg(), p = byId(c.provider);
+  const off = $('#relayoffer'); if (off) off.hidden = p.id !== 'rules';
   w.dataset.kind = p.kind; w.querySelector('.who').textContent = p.id === 'rules' ? 'Built-in rules' : p.name.replace(/ \(.*/, '') + (c.model ? ' · ' + c.model : '');
   w.title = 'Which AI plans your dashboards: ' + p.name;
   if (p.api === 'webllm' && ENG.key === c.base_url + ' ' + c.model && !ENG.engine){
@@ -33826,6 +34074,10 @@ function ui(){
   const ask = $('#askbtn'); if (!ask || $('#aiwho')) return;
   ask.insertAdjacentHTML('afterend', '<button class="btn byom-who" id="aiwho" aria-haspopup="dialog" aria-expanded="false"><span class="dot" aria-hidden="true"></span><span class="who"></span> ▾</button>');
   document.body.insertAdjacentHTML('beforeend', '<div id="aipop" class="byom-pop" role="dialog" aria-label="Your AI" hidden></div>');
+  if (window.RELAY && RELAY.offered() && byId('relay')){
+    $('#aiwho').insertAdjacentHTML('afterend', `<button type="button" class="btn byom-offer" id="relayoffer" title="${esc(byId('relay').about)}">✨ Use your own AI <small>ChatGPT, Claude, Gemini…</small></button>`);
+    $('#relayoffer').onclick = () => { save(Object.assign(cfg(), {provider: 'relay', base_url: '', model: ''})); fx('done'); window.toast && toast('Your own AI plans the next ask. Type what you want to see and press Ask.'); const q = $('#askq'); q && q.focus(); };
+  }
   $('#aiwho').onclick = e => { e.stopPropagation(); $('#aipop').hidden ? open() : close(); };
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ctl){ ctl.abort('user'); fx('close'); } else if (!$('#aipop').hidden) close(true); });
   document.addEventListener('pointerdown', e => { const pop = $('#aipop'); if (!pop.hidden && !pop.contains(e.target) && e.target.id !== 'aiwho') close(); });
@@ -33836,10 +34088,11 @@ function form(c){
     const ps = PROV.filter(x => x.kind === k); if (!ps.length) return '';
     return `<optgroup label="${esc(label)}">` + ps.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''} ${usable(x) ? '' : 'disabled'}>${esc(x.name)}${usable(x) ? '' : ' (coming)'}</option>`).join('') + '</optgroup>';
   }).join('');
-  const net = p.api !== 'rules' && p.api !== 'savant';
+  const net = p.api !== 'rules' && p.api !== 'savant' && p.api !== 'relay';
   return `<h4>Which AI plans your dashboards?</h4>
     <label>AI <select id="ai_p">${opts}</select></label>
     <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
+    ${p.api === 'relay' && window.RELAY ? relayForm() : ''}
     ${net ? `<label>Address <input id="ai_u" value="${esc(c.base_url)}" placeholder="http://localhost:11434/v1" spellcheck="false"></label>
     <label>Model <input id="ai_m" list="ai_ml" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"><datalist id="ai_ml"></datalist></label>
     ${p.key !== 'no' ? `<label>Key <input id="ai_k" type="password" value="${esc(c.key)}" placeholder="${p.key === 'maybe' ? 'if your server needs one' : 'your own API key'}" autocomplete="off"></label>
@@ -33848,6 +34101,12 @@ function form(c){
     ${p.kind === 'browser' ? `<p class="sent"><b>Nothing leaves the page:</b> the model runs in this tab. The first use downloads it from Hugging Face (${esc(sizeOf(c.model))}) and the browser keeps it.${GPU.has() ? '' : ' <b>This browser has no WebGPU</b>, so Studio will use its fallbacks.'}</p>` : `<p class="sent"><b>What is sent:</b> your words and the names and meanings of the ${sent().length} fields in your project set, to ${esc((c.base_url || '').replace(/^https?:\/\//, '').split('/')[0] || 'the address above')} only. No data rows. The gates check every tile it proposes, and Studio computes every number.</p>`}` : `<p class="sent">Nothing leaves the page.</p>`}
     <div class="row"><span id="ai_s" role="status" aria-live="polite"></span>${net ? '<button class="btn" id="ai_t">Test</button>' : ''}<button class="btn tiger" id="ai_ok">Done</button></div>
     <p class="more"><a href="https://github.com/Free-William/Derpybase/blob/master/docs/32-bring-your-own-ai.md" target="_blank" rel="noopener">How to set up each one</a></p>`;
+}
+// the relay's own choices: which look, and which AI it opens first (relay/looks.csv, relay/sites.csv)
+function relayForm(){
+  const rp = RELAY.prefs();
+  return `<fieldset class="byom-looks"><legend>How it looks</legend>` + RELAY.looks.map(l => `<label class="chk"><input type="radio" name="ai_look" value="${esc(l.id)}" ${rp.look === l.id ? 'checked' : ''}> <span><b>${esc(l.name)}</b>: ${esc(l.about)}</span></label>`).join('') + `</fieldset>
+    <p class="sent"><b>Nothing is sent by this page.</b> When you ask, Studio copies a question for you (your words and the names and meanings of the ${sent().length} fields in your project set, no data rows) and opens your AI in a new tab. You paste its answer back, and the gates check every tile before anything is built.</p>`;
 }
 function sizeOf(model){ const m = BM.find(x => x.model === model); return m && m.download_mb ? 'about ' + (m.download_mb >= 1000 ? (m.download_mb / 1000).toFixed(1) + ' GB' : m.download_mb + ' MB') : 'size not measured yet'; }
 function read(){
@@ -33859,7 +34118,7 @@ function open(){
   const draw = c => {
     pop.innerHTML = form(c);
     $('#ai_p').onchange = e => { const p = byId(e.target.value); draw({provider: p.id, base_url: p.base_url, model: p.model, key: '', remember: false}); fx('toggle'); };
-    $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); const c = cfg(), p = byId(c.provider); window.toast && toast('Dashboards are planned by ' + p.name + (p.api === 'webllm' ? ': downloading the model now' : ''));
+    $('#ai_ok').onclick = () => { const lk = document.querySelector('input[name=ai_look]:checked'); if (lk && window.RELAY) RELAY.setPrefs({look: lk.value}); save(read()); close(true); fx('done'); const c = cfg(), p = byId(c.provider); window.toast && toast('Dashboards are planned by ' + p.name + (p.api === 'webllm' ? ': downloading the model now' : ''));
       if (p.api === 'webllm') try { load(c); } catch (e) { window.toast && toast(e.message); } };
     const t = $('#ai_t'); if (t) t.onclick = () => test(read());
     const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; const mi = $('#ai_m'); if (mi && !mi.value && ms.length) mi.placeholder = `empty: ${ms[0]} (from /models)`; });

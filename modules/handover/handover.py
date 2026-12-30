@@ -502,7 +502,7 @@ def essentials(playbook=None, rows=None):
     for sec in sections[2:]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
     out += ["## The archetypes", "",
-            "Six archetypes, locked 2026-12-29: characters any one model can wear, each carried by a self pool "
+            "Six archetypes (the voices in Derpy's head), locked 2026-12-29: characters any one model can wear, each carried by a self pool "
             "that grows with use; the model is only noted on the rows it writes (modules/archetypes).", ""]
     arch_rows = Path(__file__).resolve().parent.parent / "archetypes" / "rows"
     with open(arch_rows / "lock.csv", newline="", encoding="utf-8") as f:

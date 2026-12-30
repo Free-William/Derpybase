@@ -1,0 +1,108 @@
+step,for_each,about,sql
+ids,,"who is who: each robot's member id, Medicaid id and the label Studio shows","CREATE TABLE ids AS SELECT m.member_id, lpad(m.medicaid_id, 12, '0') AS mid,
+  coalesce(l.member, m.first_name || ' ' || m.last_name || ' (' || m.model || ')') AS member
+FROM members m LEFT JOIN lite_member l ON l.member_id = m.member_id"
+ev,,"the trail: one row per thing that happened to a robot's data, oldest first","CREATE TABLE ev (mid VARCHAR, learned VARCHAR, day VARCHAR, stage VARCHAR, kind VARCHAR, what VARCHAR, feed VARCHAR,
+  file VARCHAR, line INTEGER, before VARCHAR, after VARCHAR, status VARCHAR, ref VARCHAR)"
+roster,,"the state roster: the first line that named each robot, then only the lines that changed something","INSERT INTO ev SELECT lpad(medicaid_id, 12, '0'), _drop, coalesce(nullif(death_date, ''), eligibility_start), 'stage',
+  CASE WHEN n = 1 THEN 'arrived' WHEN maintenance_type = '024' THEN 'coverage ended' ELSE 'roster changed' END,
+  CASE WHEN n = 1 THEN 'First seen on the state roster (834): rate cell ' || rate_cell || ', eligible from ' || eligibility_start
+       WHEN maintenance_type = '024' THEN 'The roster ended coverage (' || lower(maintenance_reason) || CASE WHEN death_date <> '' THEN ', died ' || death_date ELSE '' END || '), last day ' || eligibility_end
+       ELSE 'The roster changed: ' || concat_ws('; ',
+         CASE WHEN rate_cell <> p_rate THEN 'rate cell ' || p_rate || ' to ' || rate_cell END,
+         CASE WHEN eligibility_end <> p_end THEN 'eligible until ' || coalesce(nullif(p_end, ''), 'open') || ' to ' || coalesce(nullif(eligibility_end, ''), 'open') END,
+         CASE WHEN county_fips <> p_cty THEN 'county ' || p_cty || ' to ' || county_fips END,
+         CASE WHEN dual_code <> p_dual THEN 'dual code ' || p_dual || ' to ' || dual_code END,
+         CASE WHEN ltc_flag <> p_ltc THEN 'long-term care flag ' || p_ltc || ' to ' || ltc_flag END,
+         CASE WHEN death_date <> p_death THEN 'death date ' || coalesce(nullif(p_death, ''), 'none') || ' to ' || death_date END,
+         CASE WHEN medicaid_id <> p_id THEN 'Medicaid id sent as ' || medicaid_id END) END,
+  'MCD_ROSTER', _file, TRY_CAST(_line AS INTEGER), '', '', CASE WHEN coalesce(_held, '') <> '' THEN 'held' ELSE 'kept' END, ''
+FROM (SELECT *, row_number() OVER w AS n, lag(rate_cell) OVER w AS p_rate, lag(eligibility_end) OVER w AS p_end,
+        lag(county_fips) OVER w AS p_cty, lag(dual_code) OVER w AS p_dual, lag(ltc_flag) OVER w AS p_ltc,
+        lag(death_date) OVER w AS p_death, lag(medicaid_id) OVER w AS p_id
+      FROM raw_roster WINDOW w AS (PARTITION BY lpad(medicaid_id, 12, '0') ORDER BY _drop, TRY_CAST(_line AS INTEGER)))
+WHERE n = 1 OR maintenance_type = '024' OR rate_cell <> p_rate OR eligibility_end <> p_end OR county_fips <> p_cty
+   OR dual_code <> p_dual OR ltc_flag <> p_ltc OR death_date <> p_death OR medicaid_id <> p_id"
+holds,member_feeds,"every line the gate held or noted, placed on its robot through the line's own member column","INSERT INTO ev SELECT coalesce(x.member, lpad(r.{col}, 12, '0')), h.drop_month, '', 'gate',
+  CASE h.level WHEN 'note' THEN 'noted' ELSE 'held' END,
+  CASE h.level WHEN 'note' THEN 'The gate noted this line and let it through: ' ELSE 'The gate held this line out of every number: ' END || h.reason,
+  '{feed}', h.file, TRY_CAST(h.line AS INTEGER), '', '', h.level, h.code
+FROM holds h JOIN {raw} r ON r._file = h.file AND r._line = h.line LEFT JOIN c_mbi x ON x.mbi = r.{col}
+WHERE h.feed = '{feed}' AND h.level <> 'file'"
+file_holds,member_feeds,a whole file held at the gate (one month of Medicaid claims sent in cents): every robot with a line in it,"INSERT INTO ev SELECT DISTINCT coalesce(x.member, lpad(r.{col}, 12, '0')), h.drop_month, '', 'gate', 'file held',
+  'The gate held the whole file this robot''s claims came in: ' || h.reason, '{feed}', h.file, NULL, '', '', 'file', h.code
+FROM holds h JOIN {raw} r ON r._file = h.file LEFT JOIN c_mbi x ON x.mbi = r.{col}
+WHERE h.feed = '{feed}' AND h.level = 'file'"
+chains,,"claim chains with more than one version, so the trail shows each original, cancel and replacement",CREATE TABLE multi AS SELECT chain FROM c_ver GROUP BY chain HAVING count(*) > 1
+versions,claim_feeds,"each version of a multi-version claim, with the file and first line it came in on","INSERT INTO ev SELECT coalesce(nullif(lpad(v.medicaid_id, 12, '0'), '000000000000'), x.member), v.drop_month, v.from_dt, 'conform',
+  CASE v.adj WHEN '0' THEN 'claim arrived' WHEN '1' THEN 'claim cancelled' ELSE 'claim replaced' END,
+  CASE v.adj WHEN '0' THEN 'Claim ' || v.chain || ' arrived (service ' || v.from_dt || ', paid ' || printf('%.2f', TRY_CAST(v.paid AS DOUBLE)) || '); later versions change it'
+       WHEN '1' THEN 'A cancel for claim ' || v.chain || ' arrived: the earlier version stops counting'
+       ELSE 'A replacement for claim ' || v.chain || ' arrived: paid is now ' || printf('%.2f', TRY_CAST(v.paid AS DOUBLE)) END,
+  '{feed}', f.file, f.line, '', printf('%.2f', TRY_CAST(v.paid AS DOUBLE)), CASE v.adj WHEN '1' THEN 'cancelled' ELSE 'kept' END, v.chain
+FROM c_ver v JOIN multi m ON m.chain = v.chain LEFT JOIN c_mbi x ON x.mbi = v.mbi
+LEFT JOIN (SELECT {id_col} AS id, arg_min(_file, _drop || lpad(_line, 8, '0')) AS file,
+             TRY_CAST(arg_min(_line, _drop || lpad(_line, 8, '0')) AS INTEGER) AS line FROM {raw} GROUP BY 1) f ON f.id = v.ver
+WHERE v.src = '{src}'"
+believed,,"what the store believed before a later drop changed it (the kernel archives the old value, so any earlier day can still be read)","INSERT INTO ev SELECT CASE WHEN s.entity LIKE 'member:%' THEN substr(s.entity, 8) ELSE ow.value END,
+  substr(n.admitted_in, 4), '', 'admit', 'believed then',
+  'Until ' || substr(n.learned_at, 1, 10) || ' the store said ' || w.label || ' was ' || coalesce(nullif(s.value, ''), 'blank')
+    || '. The ' || substr(n.admitted_in, 4) || ' drop changed it to ' || coalesce(nullif(n.value, ''), 'blank') || ', and the old value stays readable as of any earlier day',
+  '', '', NULL, s.value, n.value, 'superseded', s.entity
+FROM store s JOIN store n ON n.stmt_id = s.superseded_by JOIN watch_attrs w ON w.attr = s.attr
+LEFT JOIN (SELECT entity, any_value(value) AS value FROM store WHERE attr = 'gw_claim_member' GROUP BY 1) ow ON ow.entity = s.entity
+WHERE s.value IS DISTINCT FROM n.value"
+stays,,"stays built from more than one bill, or with a transfer merged in","INSERT INTO ev SELECT member, substr(discharge, 1, 7), admit, 'analytic', 'stay built',
+  'One ' || CASE kind WHEN 'IP' THEN 'hospital' WHEN 'SNF' THEN 'nursing home' ELSE kind END || ' stay, ' || admit || ' to ' || discharge
+    || ', built from ' || claims || ' bills' || CASE WHEN TRY_CAST(transfers AS INTEGER) > 0 THEN ' with ' || transfers || ' transfer(s) between ' || replace(facilities, ' ', ' and ') ELSE '' END,
+  '', '', NULL, '', printf('%.2f', TRY_CAST(paid AS DOUBLE)), 'kept', admit
+FROM a_stay WHERE TRY_CAST(claims AS INTEGER) > 1 OR TRY_CAST(transfers AS INTEGER) > 0"
+aliases,,"the same robot sent under two Medicaid ids, merged with the reason kept","INSERT INTO ev SELECT lpad(member, 12, '0'), '', '', 'conform', 'merged id',
+  'The same robot also came as Medicaid id ' || alias || ' and was merged: ' || reason, 'MCD_ROSTER', '', NULL, alias, member, 'merged', alias
+FROM c_alias"
+risk,,where our blended risk score and the one CMS reported disagree by 0.1 or more,"INSERT INTO ev SELECT member, py || '-01', '', 'risk', 'risk differs',
+  'Our blended risk score for payment year ' || py || ' is ' || printf('%.3f', TRY_CAST(risk AS DOUBLE)) || '; CMS reported ' || printf('%.3f', TRY_CAST(cms_raf AS DOUBLE)),
+  'CMS_RISK', '', NULL, cms_raf, risk, 'note', py
+FROM a_risk WHERE abs(TRY_CAST(risk AS DOUBLE) - TRY_CAST(cms_raf AS DOUBLE)) >= 0.1"
+reality,,"reality flags: two records each fine alone and impossible together, beside the data, never changing it","INSERT INTO ev SELECT member, found_drop, day, 'reality', 'flagged',
+  'Reality check ' || rule || ' (' || kind || '): ' || detail, '', '', NULL, a_chain, b_chain, status, flag
+FROM r_flag"
+planted,,"where the build planted an algorithm buster, placed on its robot (from the answer key, so the trail can show what the road caught)","CREATE TABLE planted AS SELECT b.buster, b.feed, b.delivery_month, b.key, b.detail,
+  coalesce(CASE WHEN b.key LIKE 'GW%' THEN b.key END, cv.member_id, cv2.member_id, i.member_id) AS member_id
+FROM busters_planted b
+LEFT JOIN (SELECT claim_id, any_value(member_id) AS member_id FROM claim_versions GROUP BY 1) cv ON cv.claim_id = b.key
+LEFT JOIN (SELECT cur_clm_uniq_id, any_value(member_id) AS member_id FROM claim_versions GROUP BY 1) cv2 ON cv2.cur_clm_uniq_id = b.key
+LEFT JOIN (SELECT claim_id, any_value(lpad(medicaid_id, 12, '0')) AS mid FROM raw_mcd GROUP BY 1) mc ON mc.claim_id = b.key
+LEFT JOIN ids i ON i.mid = mc.mid"
+planted_ev,,planted busters and planted impossible-together cases as trail rows of their own,"INSERT INTO ev SELECT i.mid, p.delivery_month, '', 'planted', 'planted test',
+  'A planted test case, ' || p.buster || ': ' || coalesce(bu.label, p.buster) || ' (' || p.detail || ')', p.feed, '', NULL, '', '', 'planted', p.buster
+FROM planted p JOIN ids i ON i.member_id = p.member_id LEFT JOIN busters bu ON bu.id = p.buster
+UNION ALL SELECT i.mid, substr(r.first_day, 1, 7), r.first_day, 'planted', 'planted test',
+  'A planted impossible-together case, ' || r.buster || ': ' || r.label || ' (' || r.first_day || ' to ' || r.last_day || ')', '', '', NULL, '', '', 'planted', r.buster
+FROM reality_planted r JOIN ids i ON i.member_id = r.member_id"
+layer,,the end of the road: the member row Studio shows,"INSERT INTO ev SELECT i.mid, '2026-12', '', 'layer', 'in Studio',
+  'Ended up in Studio as one member row: ' || l.segment || ', ' || l.risk_tier || ' risk tier, paid ' || l.paid || ' over ' || l.member_months || ' member months',
+  'gw-member', 'data/gw-member.csv', NULL, '', l.paid, 'kept', l.member_id
+FROM lite_member l JOIN ids i ON i.member_id = l.member_id"
+v_trail,,"the trail table: every event with its robot, oldest first","CREATE VIEW v_trail AS SELECT i.member, i.member_id, e.learned, e.day, e.stage, e.kind, e.what, e.feed, e.file, e.line, e.before, e.after, e.status, e.ref, 1 AS events
+FROM ev e JOIN ids i ON i.mid = e.mid
+ORDER BY i.member, nullif(e.learned, '') NULLS FIRST, e.day, e.stage"
+v_suspects,,one row per robot: how much happened to its data and why it might deserve a closer look,"CREATE VIEW v_suspects AS SELECT i.member, i.member_id,
+  count(*) FILTER (WHERE e.stage = 'reality') AS reality_flags,
+  count(*) FILTER (WHERE e.stage = 'gate') AS gate_holds,
+  count(*) FILTER (WHERE e.stage = 'admit') AS changed_after_the_fact,
+  count(*) FILTER (WHERE e.kind IN ('claim cancelled', 'claim replaced')) AS cancels_and_replacements,
+  count(*) FILTER (WHERE e.stage = 'planted') AS planted_tests,
+  count(*) FILTER (WHERE e.kind = 'merged id') AS merged_ids,
+  count(*) FILTER (WHERE e.stage = 'risk') AS risk_disagreements,
+  count(*) AS events,
+  50 * count(*) FILTER (WHERE e.stage = 'reality') + 30 * count(*) FILTER (WHERE e.kind = 'merged id')
+    + 5 * count(*) FILTER (WHERE e.stage = 'gate' AND e.status <> 'note') + 3 * count(*) FILTER (WHERE e.stage = 'risk')
+    + least(15, count(*) FILTER (WHERE e.stage = 'admit')) + least(15, count(*) FILTER (WHERE e.kind IN ('claim cancelled', 'claim replaced'))) AS look_closer,
+  concat_ws(', ',
+    CASE WHEN count(*) FILTER (WHERE e.stage = 'reality') > 0 THEN 'impossible together' END,
+    CASE WHEN count(*) FILTER (WHERE e.kind = 'merged id') > 0 THEN 'two Medicaid ids' END,
+    CASE WHEN count(*) FILTER (WHERE e.stage = 'gate' AND e.status <> 'note') > 0 THEN 'held at the gate' END,
+    CASE WHEN count(*) FILTER (WHERE e.stage = 'risk') > 0 THEN 'risk score disagrees with CMS' END,
+    CASE WHEN count(*) FILTER (WHERE e.stage = 'admit') >= 5 THEN 'changed after the fact' END) AS why
+FROM ids i JOIN ev e ON e.mid = i.mid GROUP BY ALL ORDER BY look_closer DESC"

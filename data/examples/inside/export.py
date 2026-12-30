@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 LICENCE, CREDIT = 'CC BY 4.0 (text) / Apache-2.0 (code)', 'Team DERPY: the repository\'s own rows'
 ORIGINS = [('gearwell-pipeline', 'Gearwell spec and pipeline rows', '#5F3DC4', 'data/examples/gearwell/'),
-           ('carnival-rows', 'The team\'s own rows', '#0B7285', 'modules/process-log/|modules/history/|modules/forks/|modules/mistakes/|modules/archetypes/'),
+           ('carnival-rows', 'The team\'s own rows', '#0B7285', 'modules/process-log/|modules/history/|modules/forks/|modules/mistakes/|modules/archetypes/|modules/terrain/'),
            ('derpish-rows', 'Derpish packs and words', '#E67700', 'modules/derpish/')]
 
 

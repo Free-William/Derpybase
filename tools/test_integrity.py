@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / d) for d in ("tools/mutate", "modules/claims")]
+sys.path[:0] = [str(ROOT / d) for d in ("tools/mutate", "modules/claims", "tools")]
 import claims
 import run
 import merge_seam

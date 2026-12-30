@@ -51,7 +51,6 @@ FAILED = re.compile(r"^(FAIL: |FAIL )", re.M)
 ERRORED = re.compile(r"^ERROR: ", re.M)
 RAN = re.compile(r"^Ran (\d+) tests?", re.M)
 NO_TESTS = re.compile(r"(?:^Ran 0 tests?\b|\bno tests ran\b|\bcollected 0 items\b)", re.M)
-NOT_RUN = re.compile(r"Failed to import test module|ImportError: |SyntaxError|IndentationError|ModuleNotFoundError")
 COUNTED = ("caught", "error")
 IGNORE = shutil.ignore_patterns("__pycache__", "node_modules", ".git")
 

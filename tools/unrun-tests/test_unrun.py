@@ -18,6 +18,14 @@ SKIPS = [{"path": "apps/rowapp/blind2/", "kind": "frozen", "why": "sealed"},
 
 
 class UnrunTests(unittest.TestCase):
+    def test_heredoc_coverage(self):
+        with open(os.path.join(unrun.HERE, "rows", "heredoc-cases.csv"), encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                with self.subTest(case=row["case"]):
+                    text = yaml.safe_dump({"run": row["script"].replace("\\n", "\n")})
+                    want = [] if row["ran"] == "1" else ["test_x.py"]
+                    self.assertEqual(unrun.plan(["test_x.py"], text, []), (want, []))
+
     def test_optimized_python_may_omit_assertions(self):
         # C96 review finding (codex on derpy, Discussions/2026-12-29-c96-optimized-codex-derpy):
         # -O / -OO strip assert statements, so workflows running python -O/-OO must not receive credit.

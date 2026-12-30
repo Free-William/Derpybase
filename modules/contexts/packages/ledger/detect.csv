@@ -1,0 +1,9 @@
+kind,text,instead,roles,origin,status
+cue,balance,,finance,claude/savant-context,proposed
+cue,account,,finance,claude/savant-context,proposed
+cue,overdraft,,finance,claude/savant-context,proposed
+cue,negative,,finance,claude/savant-context,proposed
+cue,deposit,,finance,claude/savant-context,proposed
+cue,withdrawal,,finance,claude/savant-context,proposed
+cue,running total,,finance,claude/savant-context,proposed
+cue,bank,,finance,claude/savant-context,proposed

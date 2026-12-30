@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,status,,pm,claude/savant-context,proposed
+cue,blocked,,pm,claude/savant-context,proposed
+cue,blocker,,pm,claude/savant-context,proposed
+cue,decision,,pm,claude/savant-context,proposed
+cue,milestone,,pm,claude/savant-context,proposed
+cue,roadmap,,pm,claude/savant-context,proposed
+cue,priority,,pm,claude/savant-context,proposed
+cue,what moved,,pm,claude/savant-context,proposed
+cue,stakeholder,,pm,claude/savant-context,proposed

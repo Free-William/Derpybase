@@ -1,0 +1,4 @@
+item,why
+root,"Root files (README, bundles, AGENTS.md) change with almost everything; they are the always-on spine, not a guess"
+.github,"Workflows ride along with the module they test"
+modules,"The modules index changes when any module is added"

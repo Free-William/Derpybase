@@ -1,0 +1,10 @@
+suffix,replace,min_stem,note
+ies,y,3,countries -> country
+sses,ss,2,
+ches,ch,2,
+shes,sh,2,
+xes,x,2,
+ied,y,3,
+ing,,4,running -> runn is fine: both sides stem the same way
+ed,,4,approached -> approach; canceled -> cancel
+s,,3,not after s (see code)

@@ -6,6 +6,8 @@ It is small on purpose. Four logistic regressions and a learned word table: **2,
 
 **Status:** EXPERIMENT, proposed. Written and run by one Claude session (Opus) on 2026-12-06 in a Claude Code cloud container, not the team's sandbox. Two outside reviews so far (Habitat 569): Antigravity on a fresh Windows host found three from_sqlite bugs and an eval-file clash, all fixed with a test; Web ChatGPT reproduced the Ossie result (11 joins right, 0 extra, 2 missed). Nothing here is wired into Studio. The language half (descriptions) is a LoRA kit for BEAST, not yet run.
 
+**New role, being tried:** Savant as the context loader, proposing which packs, Dialect packs and packages a task needs, as rows a plain loader applies: [`context/`](context/README.md).
+
 ## Where it helps, and where it doesn't
 
 Scores against the plain-rules baseline ([`rules.py`](rules.py): declared keys believed, a date type is a date, a number that isn't an id is a measure, `_id`/`_code` names link to the table that owns them, captions from bi-improve's own `pretty()`). Every number is in [`results.csv`](results.csv); `python run_all.py` rebuilds all of it in about 20 seconds on four CPU cores, byte for byte.

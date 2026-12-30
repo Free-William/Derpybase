@@ -1,0 +1,8 @@
+kind,text,instead,roles,origin,status
+cue,dock,,operator,claude/savant-context,proposed
+cue,station,,operator,claude/savant-context,proposed
+cue,bay,,operator,claude/savant-context,proposed
+cue,next in line,,operator,claude/savant-context,proposed
+cue,waiting rider,,operator,claude/savant-context,proposed
+cue,free slot,,operator,claude/savant-context,proposed
+not,lend,bike-desk,,claude/savant-context,proposed

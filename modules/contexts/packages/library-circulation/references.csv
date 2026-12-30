@@ -1,0 +1,3 @@
+slot,body,name,url,region,licence,access,why,checked
+interchange,NISO,NCIP (Z39.83),https://www.niso.org/schemas/ncip,US/international,"NISO standards copyrighted, no separate schema redistribution grant verified",point-only,Circulation messages between library systems,"2026-12-29: NISO schema index, separate from standard text."
+interchange,Library of Congress,MARC 21 Format for Bibliographic Data,https://loc.gov/marc/bibliographic/,international,"US federal works public domain in US, verify contributed material separately",open,How catalogue records are written,2026-12-29: Library of Congress bibliographic format table of contents.

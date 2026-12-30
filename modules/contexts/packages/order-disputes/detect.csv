@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,shipment,,finance|support,claude/savant-context,proposed
+cue,quantity,,finance|support,claude/savant-context,proposed
+cue,disagree,,finance|support,claude/savant-context,proposed
+cue,invoice,,finance|support,claude/savant-context,proposed
+cue,dispute,,finance|support,claude/savant-context,proposed
+cue,freeze the total,,finance|support,claude/savant-context,proposed
+cue,order total,,finance|support,claude/savant-context,proposed
+not,courier,parcel-returns,,claude/savant-context,proposed
+not,till slip,receipt-scope,,claude/savant-context,proposed

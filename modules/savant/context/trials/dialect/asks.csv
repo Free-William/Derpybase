@@ -1,0 +1,31 @@
+id,ask,needs
+d01,Can we still hand out the yogurt that sat in the back fridge overnight?,food-safety
+d02,Which of our robot patients keep bouncing back to hospital within a month?,population-health
+d03,Make a little drum loop with a kick on every beat and a hi-hat between.,electronic-music
+d04,Find a half hour when all four of us are free next Tuesday.,booking
+d05,The two newest courier scans for this box say different things. What do we tell the customer?,parcel-returns
+d06,Running total for my checking account and warn me before I go negative.,ledger
+d07,How many pancakes can I make with two eggs and a cup of flour?,kitchen
+d08,Five people scored the ice dancing. Add up each pair's marks.,judged-events
+d09,I rolled and got a weak hit. What happens to my character now?,ironsworn
+d10,Talk to me as Toad about his new motor car.,willows
+d11,Give the theatre seats to the families on the waiting list.,ticketing
+d12,The water butt filled up after Monday's storm. How much is left for the garden by Thursday?,rain-tank
+d13,Before lending a bike out check when it came back and when it leaves.,bike-desk
+d14,Turn this sales table into a dashboard with a filter for region.,bi
+d15,Which loans at the branch were scanned on days the building was shut?,library-circulation
+d16,A customer says the last two shipments disagree on quantity. Freeze the invoice total.,order-disputes
+d17,Keep a list for each reviewer of what they passed and failed.,reviewer-receipts
+d18,What did the meter say at the latest hour and did every inspector agree?,service-hours
+d19,Log each sunrise panel output event one at a time in the order it was recorded.,solar
+d20,Our play-by-post campaign needs the house rules written up for new players.,tabletop
+d21,Which of the robot health plan's claim files have the wrong date layout?,healthcare
+d22,One order is missing its till slip. What do we do with the rest of that customer's orders?,receipt-scope
+d23,The same till slip came back with revision 3 after revision 5. Which one stands?,receipt-replay
+d24,In the suite when I click a bar what shows up one level down?,studio-suite
+d25,Docks at the station free up in waves. Who gets the next bike in each window?,bike-station
+d26,Add up the numbers in this column.,none
+d27,Sort these names alphabetically.,none
+d28,Which members are most likely to land in hospital next year?,population-health
+d29,Is the chicken in the cool box still okay to give away tomorrow?,food-safety
+d30,Mute the bass channel for the breakdown and bring it back for the last bar.,electronic-music

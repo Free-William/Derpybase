@@ -12,3 +12,4 @@ set_accounts,approve changes to accounts and sign-in methods (modules/accounts),
 handle_requests,answer a person's requests about their own data (see export correct forget),(no equivalent),(no equivalent; Microsoft Purview data subject requests)
 erase_data,approve erasing a person's values from every version of the store,(no equivalent),(no equivalent; Purview DSR deletion)
 audit_rights,read the history of rights changes and ask what a change would do,Site Administrator (admin insights),Fabric administrator (audit log)
+correct_data,decide a correction a person asked for to their own records (modules/accounts),(no equivalent),(no equivalent; Purview DSR rectification)

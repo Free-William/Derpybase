@@ -1,0 +1,13 @@
+slot,kind,what,search,health_example
+interchange,field,Formats and protocols the field exchanges data in,{field} data interchange format standard,"HL7 FHIR, X12"
+terminology,field,Shared codes and vocabularies,{field} controlled vocabulary or code set,ICD-11
+evidence,field,"Bodies that publish evidence, guidance or measures",{field} guidance body or quality measures,"AHRQ, NCQA HEDIS, NICE"
+regulator,field,Who sets the rules people must follow,{field} regulator or code of practice,"FDA, FSA"
+safety,field,Harms specific to the field and the guidance against them,{field} safety guidance standard,WHO-ITU safe listening (music)
+professional,field,The professional or engineering body and its standards,{field} professional society standards,"AES (audio), SMPTE (video)"
+open data,field,Open datasets and portals to try the context on,{field} open dataset portal,OECD Health Statistics
+canon,field,"Texts the context quotes or plays in, with their licence",{field} open licensed reference text,"Ironsworn SRD, Project Gutenberg"
+pipelines,field,The common workflows and tools people in the field run,{field} production pipeline workflow tools,claims staging pipeline
+project,shared,"How work is planned and reported, the same in every field",,ISO 21500
+accessibility,shared,"Making the outputs usable by everyone, the same in every field",,WCAG 2.2
+privacy,shared,"Data about people, wherever a package holds it",,GDPR

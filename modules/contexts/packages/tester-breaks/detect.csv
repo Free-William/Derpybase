@@ -1,0 +1,9 @@
+kind,text,instead,roles,origin,status
+cue,test,,tester,claude/savant-context,proposed
+cue,break,,tester,claude/savant-context,proposed
+cue,mutation,,tester,claude/savant-context,proposed
+cue,regression,,tester,claude/savant-context,proposed
+cue,edge case,,tester,claude/savant-context,proposed
+cue,known bad,,tester,claude/savant-context,proposed
+cue,reproduce,,tester,claude/savant-context,proposed
+cue,flaky,,tester,claude/savant-context,proposed

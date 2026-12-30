@@ -43,7 +43,7 @@ NEW_PROGRAMS = (
 
 
 def _exec_standalone(T, program, scope):
-    src = cp.to_python(T, program, scope)
+    src = cp.to_python(T, program, scope, data="sandbox")
     ns = {}
     exec(compile(src, f"<derpish:{program}>", "exec"), ns, ns)
     return ns[cp.ident(program)]
@@ -136,7 +136,7 @@ class PdcCarryTest(unittest.TestCase):
         cls.T = dl.Language(packs=["population-health"])
 
     def _compile_three(self, T, scope, program):
-        loaded = cp.load_python(T, program, scope)
+        loaded = cp.load_python(T, program, scope, data="sandbox")
         standalone = _exec_standalone(T, program, scope)
         return loaded, standalone
 

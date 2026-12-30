@@ -63,9 +63,9 @@ class CheckedTotal(unittest.TestCase):
             self.assertTrue(ok, (label, detail))
         key = 'sales total', 'business/ticketing'
         ns = {}
-        exec(cp.to_python(lang, *key), ns)
+        exec(cp.to_python(lang, *key, data="sandbox"), ns)
         engines = [('run', lambda **kw: dl.run(lang, *key, kw, data='sandbox'), dl.Held),
-                   ('loaded', cp.load_python(lang, *key), dl.Held),
+                   ('loaded', cp.load_python(lang, *key, data="sandbox"), dl.Held),
                    ('standalone', ns['answer'], ns['Held'])]
         for xs, expected in [([2, 1], 3), ([2, -1], 'line 2: negative sale'),
                              ([0, None], 'line 2: sold is blank'),

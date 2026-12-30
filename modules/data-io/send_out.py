@@ -41,6 +41,7 @@ import decimal
 import contextlib
 import hashlib
 import io
+import itertools
 import re
 import json
 import os
@@ -133,14 +134,23 @@ def wide_tables(conn, as_of=None, kinds=None):
     holds = _open_holds(conn, as_of)
     by_kind = defaultdict(lambda: defaultdict(dict))
     attrs = defaultdict(list)
+    mixed = defaultdict(set)    # (kind, ident) -> attrs holding both a dated and an undated value
     for r in rows:
         if ":" not in r["entity"]:
             continue
         kind, ident = r["entity"].split(":", 1)
         cell = by_kind[kind][ident]
-        if r["attr"] in cell:
-            # several valid-time versions of one attribute: wide keeps the latest valid one; tall keeps them all
-            if (cell[r["attr"]]["valid_from"] or "") > (r["valid_from"] or ""):
+        prev = cell.get(r["attr"])
+        if prev is not None:
+            was_dated, is_dated = bool(prev["valid_from"] or prev["valid_to"]), bool(r["valid_from"] or r["valid_to"])
+            if was_dated != is_dated:
+                # C97R2-09 (Antigravity): an undated value silently replaced a dated one. One cell can't hold both:
+                # wide keeps the dated one and says so in derpy_status (so --approved-only refuses); tall keeps both
+                mixed[(kind, ident)].add(r["attr"])
+                if was_dated:
+                    continue
+            elif is_dated and (prev["valid_from"] or "") > (r["valid_from"] or ""):
+                # several valid-time versions of one attribute: wide keeps the latest valid one; tall keeps them all
                 continue
         cell[r["attr"]] = r
         if r["attr"] not in attrs[kind]:
@@ -160,19 +170,27 @@ def wide_tables(conn, as_of=None, kinds=None):
             continue
         # a key named after its kind (pharmacy_fill_paid_amt in pharmacy_fill) is written as paid_amt, unless that
         # would collide; the meaning travels with the column either way
+        idents = list(by_kind[kind])
+        keyless = bool(idents) and all(HASH_ID.match(i) for i in idents)
+        idc = RECORD_ID if keyless else "id"
+        # C97R2-09 (Antigravity): an attribute named id or derpy_status went out as a second column of that name, and
+        # the record's own id overwrote its value; it takes a kind-prefixed name instead
+        # PR125-AG-02/03 (Antigravity, Codex): names are compared the way a destination compares them
+        # (case-insensitively; casefold is the stricter reading), so 'ID', 'item_Id' or 'plan' beside 'PLAN' no longer
+        # make a duplicate column, and the numbered suffixes go on until one is free (a hundred clashes raised KeyError)
+        used = {"id", RECORD_ID.casefold(), "derpy_status"}     # both id names stay reserved whichever one this kind uses (PR 142)
+        others = defaultdict(set)
+        for x in attrs[kind]:
+            others[x.casefold()].add(x)
         col_of = {}
-        reserved = {"id", RECORD_ID, "derpy_status"}
-        original = {a.casefold() for a in attrs[kind]}
-        taken = set(reserved)
         for a in attrs[kind]:
             short = a[len(kind) + 1:] if a.startswith(kind + "_") and len(a) > len(kind) + 1 else a
-            name = short if short.casefold() not in original | taken else a
-            if name.casefold() in taken:
-                name = "value_" + a
-                while name.casefold() in original | taken:
-                    name = "value_" + name
-            col_of[a] = name
-            taken.add(name.casefold())
+            for cand in itertools.chain((short, a, "%s_%s" % (kind, a)), ("%s_%s_%d" % (kind, a, n) for n in itertools.count(2))):
+                cf = cand.casefold()
+                if cf not in used and (cand == a or not (others[cf] - {a})):
+                    col_of[a] = cand
+                    used.add(cf)
+                    break
         far = float("inf")
         attr_at = defaultdict(lambda: far)
         for ident in by_kind[kind]:
@@ -180,9 +198,6 @@ def wide_tables(conn, as_of=None, kinds=None):
                 attr_at[a] = min(attr_at[a], first_attr.get(("%s:%s" % (kind, ident), a), far))
         attrs[kind].sort(key=lambda a: attr_at[a])          # stable: attrs never staged keep store order, at the end
         # records keyed by their content (the source had no key) carry a hash id: it goes last, named for what it is
-        idents = list(by_kind[kind])
-        keyless = bool(idents) and all(HASH_ID.match(i) for i in idents)
-        idc = RECORD_ID if keyless else "id"
         values = [(col_of[a], ITYPE.get((d.get(a) or {}).get("type") or "text", ITYPE.fallback)) for a in attrs[kind]]
         cols = (values + [(idc, "string")]) if keyless else ([(idc, "string")] + values)
         cols.append(("derpy_status", "string"))
@@ -195,6 +210,9 @@ def wide_tables(conn, as_of=None, kinds=None):
                 rec[col_of[a]] = _typed(r["value"], ITYPE.get((d.get(a) or {}).get("type") or "text", ITYPE.fallback)) if r else None
                 if r and r["approval"] != "approved":
                     flags.append("%s:%s" % (col_of[a], r["approval"]))
+            for a in attrs[kind]:
+                if a in mixed.get((kind, ident), ()):
+                    flags.append("%s:dated and undated values (this is the dated one; derpy_tall has both)" % col_of[a])
             for h in held[kind].get(ident, []):
                 f = "%s:held %s%s" % (col_of.get(h["attr"], h["attr"]), h["code"], " (newer value; stored value kept)" if h["attr"] in cell else "")
                 if f not in flags:
@@ -206,9 +224,10 @@ def wide_tables(conn, as_of=None, kinds=None):
                          "(entity %s:<id>)" % (kind, kind)) if keyless else \
             "the %s's key, as its source declared it (entity %s:<id>)" % (kind, kind)
         meanings["derpy_status"] = "cells in this row that are proposed or held, with the hold code; blank means every value is approved"
-        out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind,
-                         entity_id=idc))
-        out[-1].source_attrs = set(attrs[kind])
+        t = Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind, entity_id=idc)
+        t.attrs = list(attrs[kind])     # the dictionary keys behind the columns (a column may carry a shorter name)
+        t.source_attrs = set(attrs[kind])
+        out.append(t)
     return out
 
 
@@ -252,7 +271,8 @@ def select(conn, shape="wide", as_of=None, approved_only=False, kinds=None):
     if not tables:
         raise ioc.IORefused("the store has nothing to send%s" % (" for kinds %s" % ", ".join(kinds) if kinds else ""))
     if kinds:
-        used = {c for t in tables if t.name != "derpy_tall" for c in t.source_attrs} | \
+        # by the keys behind the columns: claim_paid_amt goes out as paid_amt, and its dictionary row went missing (C97R2-09)
+        used = {c for t in tables if t.name != "derpy_tall" for c in getattr(t, "attrs", t.names)} | \
                {r["attr"] for t in tables if t.name == "derpy_tall" for r in t.rows}
         dt_ = dictionary_table(conn)
         dt_.rows = [r for r in dt_.rows if r["attr"] in used]

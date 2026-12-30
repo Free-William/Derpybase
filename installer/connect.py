@@ -42,6 +42,73 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(REPO / "modules" / "switchboard"))
 
+def _is_link(p):
+    """A symlink, or on Windows a junction (Path.is_junction, Python 3.12+), which a sandbox could plant too."""
+    p = Path(p)
+    return p.is_symlink() or bool(getattr(p, "is_junction", lambda: False)())
+
+
+def in_work(work, p):
+    """True when p sits under work and no folder or file between them is a link (AG-P0-6c, audit3). The workspace
+    is writable from every sandbox, so a host-side read or write through a planted link could reach the person's
+    own files (~/.ssh, ~/.derpybase/config.json). Components that don't exist yet are fine: nothing to follow."""
+    base = Path(os.path.abspath(work))
+    target = Path(os.path.abspath(p))
+    try:
+        rel = target.relative_to(base)
+    except ValueError:
+        return False
+    cur = base
+    for part in rel.parts:
+        if part in ("..", ""):
+            return False
+        cur = cur / part
+        if _is_link(cur):
+            return False
+    if target.exists():
+        try:
+            target.resolve().relative_to(base.resolve())
+        except ValueError:
+            return False
+    return True
+
+
+def read_in_work(work, p, text=True):
+    """Read a file a sandbox may have written, refusing links and anything that resolves outside work."""
+    if not in_work(work, p):
+        raise OSError("refused: %s is a link or outside the workspace" % p)
+    return Path(p).read_text("utf-8", "replace") if text else Path(p).read_bytes()
+
+
+def write_in_work(work, path, data, mode=None):
+    """Write bytes to a workspace file without ever following a link a sandbox planted: refuse links on the way,
+    write a fresh temp file (O_EXCL) beside it, then rename over the name (a planted link is replaced, not
+    followed)."""
+    path = Path(path)
+    if not in_work(work, path.parent):
+        raise OSError("refused: %s is under a link or outside the workspace" % path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not in_work(work, path.parent):
+        raise OSError("refused: %s is under a link or outside the workspace" % path)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix="." + path.name + ".")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        if mode is not None:
+            try:
+                os.chmod(tmp, mode)
+            except OSError:
+                pass
+        os.replace(tmp, str(path))
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    return path
+
+
 LINK_NAMES = ("Switchboard Bus", "Switchboard bus", "DERPYBase Link")   # joined in this order; the last is made
 NEW_LINK = LINK_NAMES[-1]
 TASK = "DERPYBase link"
@@ -178,6 +245,17 @@ def _read_crontab():
     raise RuntimeError((r.stderr or r.stdout or ("crontab -l failed (exit %d)" % r.returncode)).strip())
 
 
+def launchd_plist(cmd, minutes):
+    """The LaunchAgent that runs cmd every few minutes. Each argument is XML-escaped (AG-P1-13a): a folder name
+    holding </string> or & stays one argument."""
+    from xml.sax.saxutils import escape
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+            '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>'
+            '<key>Label</key><string>com.derpybase.link</string><key>ProgramArguments</key><array>%s</array>'
+            '<key>StartInterval</key><integer>%d</integer><key>RunAtLoad</key><true/></dict></plist>\n'
+            % ("".join("<string>%s</string>" % escape(str(c)) for c in cmd), minutes * 60))
+
+
 def schedule(derpy_home, minutes=5, dry=False):
     """Run `derpy link-tick` every few minutes while you're signed in. No administrator needed."""
     cmd = _task_command(derpy_home)
@@ -187,11 +265,7 @@ def schedule(derpy_home, minutes=5, dry=False):
         args = ["schtasks", "/Create", "/F", "/SC", "MINUTE", "/MO", str(minutes), "/TN", TASK, "/TR", tr]
     elif s == "darwin":
         plist = Path.home() / "Library" / "LaunchAgents" / "com.derpybase.link.plist"
-        body = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
-                '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>'
-                '<key>Label</key><string>com.derpybase.link</string><key>ProgramArguments</key><array>%s</array>'
-                '<key>StartInterval</key><integer>%d</integer><key>RunAtLoad</key><true/></dict></plist>\n'
-                % ("".join("<string>%s</string>" % html.escape(c) for c in cmd), minutes * 60))
+        body = launchd_plist(cmd, minutes)
         if dry:
             return ["launchd", str(plist)] + cmd   # what the plist would run
         plist.parent.mkdir(parents=True, exist_ok=True)
@@ -1635,8 +1709,29 @@ def say(cfg, derpy_home, text, sender="", to="", work=None, now=None):
     item = {"text": text, "sender": sender, "to": to, "at": S.utc(now)}
     name = "%020d-%s.json" % (_stamp(), _s.token_hex(3))   # sorts in the order they were said
     (box / name).write_text(json.dumps(item), "utf-8")
-    sent = flush(cfg, derpy_home, work, now=now)
+    sent = flush(cfg, derpy_home, work, now=now, own={name: item})
     return sent.get(name)
+
+
+OUTBOX_SENDERS_HOST = ("front",)   # host-side callers that name themselves (derpy front's hello)
+
+
+def outbox_refusal(item):
+    """Why an item from the workspace's link-outbox may not go out, or "" (AG-P0-6c/AG-P0-10, audit3 round 2).
+    Every sandbox can write that folder, so what a file says about who is speaking is only a claim: the sender must
+    be empty (this computer) or an agent app from agent-runners.csv, the same line owner-only.csv draws for
+    `derpy say --from`, and a community's voice (speaks_for) never comes from it: the voices send from the host."""
+    if not isinstance(item, dict) or not isinstance(item.get("text"), str):
+        return "not a message: no text"
+    if item.get("speaks_for"):
+        return "speaks_for never comes from the outbox: only the voices, on the host, speak for a community"
+    for k in ("sender", "to"):                    # null, 0, [] and {} too: _send reads them as text (round 3b)
+        if k in item and not isinstance(item[k], str):
+            return "%s isn't text" % k
+    sender = item.get("sender") or ""
+    if sender and sender not in OUTBOX_SENDERS_HOST and sender not in {x["app"] for x in runners(retired=True)}:
+        return "sender %r isn't an agent app (agent-runners.csv): nobody signs as the person or another writer" % sender
+    return ""
 
 
 def _send(cfg, derpy_home, item, now=None):
@@ -1665,16 +1760,20 @@ def _queue_entry(path, directory=False, optional=False):
         return False
 
 
-def flush(cfg, derpy_home, work, now=None):
+def flush(cfg, derpy_home, work, now=None, own=None):
     """Send what's waiting in the workspace's link-outbox, oldest first. Stops at the first one this process
     isn't allowed to send (a sandboxed agent), leaving it and the rest for the scheduled check.
     Returns {outbox file name: message id} for what went.
 
     Two flushes can run at once (an agent's `derpy say` and the scheduled check), so each file is claimed by
     renaming it before it is sent: the rename succeeds for exactly one process, and the other skips the file.
-    A claim left behind by a process that died is handed back after CLAIM_STALE_SECONDS."""
+    A claim left behind by a process that died is handed back after CLAIM_STALE_SECONDS.
+
+    The folder is writable from every sandbox, so a file's sender is checked (outbox_refusal) unless this process
+    wrote it a moment ago: own maps those names to what was written, and that copy is sent, never the file."""
+    own = own or {}
+    sent = _flush_voices(cfg, derpy_home, now=now)
     box = Path(work) / "link-outbox"
-    sent = {}
     if not _queue_entry(box, directory=True):
         return sent
     _reclaim_stale(box)
@@ -1691,7 +1790,7 @@ def flush(cfg, derpy_home, work, now=None):
             if not _queue_entry(claim):
                 continue
             os.utime(claim)                       # the claim's age, for _reclaim_stale
-            item = json.loads(claim.read_text("utf-8"))
+            item = own[f.name] if f.name in own else json.loads(claim.read_text("utf-8"))
             if (not isinstance(item, dict) or not isinstance(item.get("text"), str)
                     or any(not isinstance(item.get(k, ""), str) for k in ("sender", "to", "speaks_for"))):
                 raise ValueError("invalid link outbox row")
@@ -1701,15 +1800,59 @@ def flush(cfg, derpy_home, work, now=None):
         except OSError:
             _unclaim(claim, f)
             continue
+        why = "" if f.name in own else outbox_refusal(item)
+        if why:
+            _refuse_outbox(box, claim, why, name=f.name)
+            continue
         try:
             sent[f.name] = _send(cfg, derpy_home, item, now=now)
         except OSError:
             _unclaim(claim, f)
             break
+        except (TypeError, ValueError, AttributeError, KeyError) as e:   # a shape no check foresaw: set it aside
+            _refuse_outbox(box, claim, "couldn't send: %s" % type(e).__name__, name=f.name)
+            continue
         try:
             claim.unlink()
         except FileNotFoundError:
             pass
+    return sent
+
+
+def _refuse_outbox(box, f, why, name=None):
+    """Move a file the outbox won't send into link-outbox/refused/ with its reason beside it, so the agent can read
+    what happened (a planted link is moved as a link, never read)."""
+    d = box / "refused"
+    try:
+        if _is_link(d):
+            d.unlink()
+        d.mkdir(exist_ok=True)
+        n = name or f.name
+        os.replace(str(f), str(d / n))            # an older refusal of the same name is replaced (Windows too)
+        write_in_work(box, d / (n + ".why.txt"), (why + "\n").encode("utf-8"))   # a planted .why.txt link is replaced
+    except OSError:
+        pass
+
+
+def _voice_box(derpy_home):
+    return Path(derpy_home) / "voice-outbox"
+
+
+def _flush_voices(cfg, derpy_home, now=None):
+    """Send what the voices queued on the host (in DERPY_HOME, not the workspace) when the link was out of reach."""
+    box, sent = _voice_box(derpy_home), {}
+    if not box.is_dir():
+        return sent
+    for f in sorted(box.glob("*.json")):
+        try:
+            item = json.loads(f.read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        try:
+            sent[f.name] = _send(cfg, derpy_home, item, now=now)
+        except OSError:
+            break
+        f.unlink()
     return sent
 
 
@@ -2690,6 +2833,7 @@ def post_replies(cfg, derpy_home, work, alive=None):
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
     alive = alive or _alive
     posted = []
+    apps = {r["app"] for r in runners(retired=True)}
     for f in sorted(f for d in dirs for f in d.glob("*.txt")):
         app = f.stem.rsplit("-", 1)[0]
         if f.is_symlink():
@@ -2702,6 +2846,12 @@ def post_replies(cfg, derpy_home, work, alive=None):
         pid = wake.get("pid")
         if pid and f.stem == "%s-%s" % (app, state.get(app, {}).get("reply_of", "")) and alive(pid):
             continue                                       # still working: it writes the file when it ends
+        # The workspace folder is sandbox-writable: a link is never read, and a reply is posted only under an
+        # agent app's own name from agent-runners.csv, never as "will" or another writer (AG-P0-6c, audit3).
+        in_workspace = Path(os.path.abspath(f)).is_relative_to(Path(os.path.abspath(work)))
+        if app not in apps or _is_link(f) or (in_workspace and not in_work(work, f)):
+            f.unlink()
+            continue
         text = f.read_text("utf-8", "replace").strip()
         if f.parent == Path(work) / ".sandbox" / "replies":
             wake.pop("sandbox_reply")
@@ -2725,6 +2875,7 @@ def wake_env(derpy_home, base=None):
     bins.append(str(Path.home() / ".local" / "bin"))
     env["PATH"] = os.pathsep.join(bins + [env.get("PATH", "")])
     env["DERPY_HOME"] = str(derpy_home)
+    env["DERPY_HEADLESS"] = "1"     # nobody is there: derpy refuses the person's commands (owner-only.csv, audit3)
     return env
 
 
@@ -2929,7 +3080,7 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
         c = "community:" + community
         item = {"text": text, "sender": who, "at": S.utc(now),
                 "speaks_for": c if S.belongs(mine, c, ents) else ""}
-        box = Path(work) / "link-outbox"
+        box = _voice_box(derpy_home)          # the host's own queue: the workspace outbox never carries speaks_for
         box.mkdir(parents=True, exist_ok=True)
         (box / ("%020d-voice.json" % _stamp())).write_text(json.dumps(item), "utf-8")
         flush(cfg, derpy_home, work, now=now)
@@ -2997,11 +3148,17 @@ def voices_try(cfg, community, duty, ask=None, ram=None, installed=False, log=pr
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 
+def ref_ok(ref):
+    """A branch name git and the shell take as a name, never an option or a climb: no leading - . or /, no .."""
+    return bool(re.fullmatch(r"[A-Za-z0-9._/-]+", ref or "") and not ref.startswith(("-", ".", "/"))
+                and ".." not in ref and "//" not in ref and not ref.endswith(("/", ".lock")))
+
+
 def make_publish(clone, work, agent, name, title="", base="master", body=""):
     """derpy publish, for an agent whose shell has git but no push rights (or no network): write
     WORK/publish-outbox/NAME/ (request.csv, changes.bundle, changes.patch, body.md) from the clone's HEAD. The
     same files publish.sh writes inside a container. Returns the folder."""
-    if not (NAME_OK.fullmatch(name) and NAME_OK.fullmatch(agent) and re.fullmatch(r"[A-Za-z0-9._/-]+", base)):
+    if not (NAME_OK.fullmatch(name) and NAME_OK.fullmatch(agent) and ref_ok(base)):
         raise ValueError("NAME and AGENT: letters, digits, . _ - only")
 
     def g(*a):
@@ -3108,9 +3265,10 @@ def _open_pr(repo, branch, base, title, body):
     return None, (r.stdout + r.stderr).strip()[:300]
 
 
-def _handoff_pair(request, hand, stem, note):
+def _handoff_pair(request, hand, stem, note, work=None):
     """Stage both files outside team-out. Only announce a complete, byte-checked pair."""
-    patch = (request / "changes.patch").read_bytes()
+    patch = read_in_work(work, request / "changes.patch", text=False) if work is not None else \
+        (request / "changes.patch").read_bytes()
     if not patch.strip():
         raise OSError("empty changes.patch")
     hand.mkdir(parents=True, exist_ok=True)
@@ -3149,22 +3307,32 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
     t = now if now is not None else time.time()
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
     done = []
+    if not in_work(work, out):
+        return [("publish-outbox", "refused: publish-outbox is a link")]
     for d in sorted(p for p in out.iterdir() if not p.name.startswith(".")):
+        # Everything here was written by a sandbox: never follow a link it planted to the person's own files
+        # (AG-P0-6c, audit3). The folder stays for a person to look at.
+        planted = [f.name for f in (d, d / "request.csv", d / "body.md", d / "changes.patch", d / "changes.bundle")
+                   if not in_work(work, f)]
+        if planted:
+            done.append((d.name, "refused: %s is a link or outside the workspace" % ", ".join(planted)))
+            continue
         if not _queue_entry(d, directory=True) or not _queue_entry(d / "request.csv"):
             continue
         if not all(_queue_entry(d / name, optional=True) for name in ("body.md", "changes.patch", "changes.bundle")):
             continue
         try:
-            with open(d / "request.csv", newline="", encoding="utf-8") as fh:
-                req = {r["key"]: r["value"] or "" for r in csv.DictReader(fh)}
+            req = {r["key"]: r["value"] or "" for r in csv.DictReader(io.StringIO(read_in_work(work, d / "request.csv", text=False).decode("utf-8")))}
         except (OSError, KeyError, UnicodeError, csv.Error):
             continue
         agent, name, base, sha = (req.get(k, "") for k in ("agent", "name", "base", "sha"))
         title = req.get("title") or name
-        body = (d / "body.md").read_text("utf-8", "replace") if (d / "body.md").exists() else ""
+        body = read_in_work(work, d / "body.md") if (d / "body.md").exists() else ""
         rule = push_rule(cfg, agent)
+        # Every name is checked before anything is written on any path (AG-P0-6b): the handoff file names and the
+        # branch are built from agent and name only after this.
         bad = not (NAME_OK.fullmatch(agent) and NAME_OK.fullmatch(name) and name == d.name
-                   and re.fullmatch(r"[0-9a-f]{40}", sha) and re.fullmatch(r"[A-Za-z0-9._/-]+", base or "x"))
+                   and re.fullmatch(r"[0-9a-f]{40}", sha) and ref_ok(base or "x"))
         if bad:
             done.append((d.name, "queued: malformed request"))
             continue
@@ -3216,9 +3384,11 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
                 "Apply with `git am %s.patch` on %s, push, and open a pull request.\n\n%s\n"
                 % (title, agent, cfg.get("link_name", ""), base, sha, why, stem, base, body))
             try:
-                _handoff_pair(d, hand, stem, note)
+                if not in_work(work, hand):
+                    raise OSError("refused: team-out/Process/handoffs is a link or outside the workspace")
+                _handoff_pair(d, hand, stem, note, work)
             except OSError as exc:
-                done.append((name, "queued: handoff failed: %s" % exc))
+                done.append((name, ("%s" if str(exc).startswith("refused") else "queued: handoff failed: %s") % exc))
                 continue
             say(cfg, derpy_home, "needs a pusher: %s from %s (%s). Patch: Process/handoffs/%s.patch"
                 % (name, agent, why, stem), sender=agent, work=work)
@@ -3263,15 +3433,9 @@ def mirror_script_path(work):
 def stage_mirror_bridge(work):
     """Copy installer/mirror.py into WORK/.derpy/mirror.py so agents without the derpy CLI can clone/fetch offline."""
     dst = mirror_script_path(work)
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    src = HERE / "mirror.py"
-    text = src.read_text("utf-8")
-    if not dst.exists() or dst.read_text("utf-8") != text:
-        dst.write_text(text, "utf-8", newline="\n")
-        try:
-            dst.chmod(0o755)
-        except OSError:
-            pass
+    text = (HERE / "mirror.py").read_text("utf-8")
+    if not in_work(work, dst) or not dst.exists() or read_in_work(work, dst) != text:
+        write_in_work(work, dst, text.encode("utf-8"), mode=0o755)   # replaces a planted link, never follows it
     return dst
 
 
@@ -3312,20 +3476,19 @@ def _match_mirror_ref(branch, rows):
     return 0 if 0 in ages else max(ages)
 
 
-def _write_ro_mirror_guard(mirror):
-    """Guard the bare mirror against accidental pushes from sandboxed agents (publish.sh is the only write door)."""
-    (mirror / "description").write_text("DERPYBase host-synced read-only mirror (do not push; use publish.sh)\n", "utf-8")
-    _git_safe("config", "receive.denyDeletes", "true", cwd=mirror)
-    _git_safe("config", "receive.denyNonFastForwards", "true", cwd=mirror)
-    hooks = mirror / "hooks"
-    hooks.mkdir(exist_ok=True)
-    hook = hooks / "pre-receive"
-    hook.write_text("#!/bin/sh\necho 'repo-mirror.git is read-only; publish via publish.sh' >&2\nexit 1\n",
-                    encoding="utf-8", newline="\n")
-    try:
-        hook.chmod(0o755)
-    except OSError:
-        pass
+MIRROR_CONFIG = ("[core]\n\trepositoryformatversion = 0\n\tbare = true\n"
+                 "[receive]\n\tdenyDeletes = true\n\tdenyNonFastForwards = true\n")
+
+
+def _write_ro_mirror_guard(mirror, work):
+    """The workspace mirror's own files, written by the host as plain files (never by running git in it): a config
+    with nothing in it but the read-only guard, the description, and a pre-receive hook that refuses pushes from
+    sandboxed agents (publish.sh is the only write door). Whatever a sandbox planted there is replaced."""
+    write_in_work(work, mirror / "config", MIRROR_CONFIG.encode("ascii"))
+    write_in_work(work, mirror / "description",
+                  b"DERPYBase host-synced read-only mirror (do not push; use publish.sh)\n")
+    write_in_work(work, mirror / "hooks" / "pre-receive",
+                  b"#!/bin/sh\necho 'repo-mirror.git is read-only; publish via publish.sh' >&2\nexit 1\n", mode=0o755)
 
 
 def _read_mirror_state(path):
@@ -3338,25 +3501,67 @@ def _read_mirror_state(path):
         return {}
 
 
-def _write_mirror_state(path, rows):
+def _write_mirror_state(path, rows, work=None):
     path = Path(path)
-    tmp = path.with_suffix(".csv.tmp")
     cols = ["ref", "sha", "committer_unix", "status", "checked_at"]
-    with open(tmp, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
-        w.writeheader()
-        for r in sorted(rows, key=lambda x: x["ref"]):
-            w.writerow({k: r.get(k, "") for k in cols})
-    os.replace(tmp, path)
+    fh = io.StringIO()
+    w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+    w.writeheader()
+    for r in sorted(rows, key=lambda x: x["ref"]):
+        w.writerow({k: r.get(k, "") for k in cols})
+    write_in_work(work if work is not None else path.parent, path, fh.getvalue().encode("utf-8"))
 
 
 def _mirror_heads(repo_dir):
     return _mirror_mod().mirror_heads(repo_dir)
 
 
-def _ls_remote_heads(url):
+# AG-P0-6a (audit3): WORK/.derpy/repo-mirror.git is writable by every sandboxed agent, and git always reads the
+# config (and objects/info/alternates) of the repository it runs in; no environment variable turns repo-local
+# config off. So the host never runs git with the workspace mirror as its git folder. Its refs and config live in
+# a host-only folder, DERPY_HOME/repo-mirror-host.git; git runs there with GIT_OBJECT_DIRECTORY pointing at the
+# workspace mirror's objects (data, not config), and the host then writes the workspace mirror's refs, HEAD and
+# config as plain files. The -c overrides below are a second belt for anything else git might consult.
+HOST_GIT_OVERRIDES = ("core.hooksPath=" + os.devnull, "protocol.ext.allow=never", "core.fsmonitor=false",
+                      "credential.helper=", "core.askPass=", "gc.auto=0", "maintenance.auto=false")
+HOST_GIT_DROP = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+                 "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+                 "GIT_NAMESPACE", "GIT_CEILING_DIRECTORIES")
+
+
+def host_mirror_dir(derpy_home):
+    """The host-only git folder that holds the mirror's refs and config (never inside the workspace)."""
+    return Path(derpy_home) / "repo-mirror-host.git"
+
+
+def _host_git(gitdir, objects, *a, cwd=None):
+    env = {k: v for k, v in os.environ.items() if k not in HOST_GIT_DROP}
+    env.update(GIT_DIR=str(gitdir), GIT_OBJECT_DIRECTORY=str(objects), GIT_TERMINAL_PROMPT="0")
+    cmd = ["git"]
+    for o in HOST_GIT_OVERRIDES:
+        cmd += ["-c", o]
+    r = subprocess.run(cmd + list(a), cwd=str(cwd or gitdir), env=env, capture_output=True,
+                       creationflags=NO_WINDOW, text=True)
+    return r.returncode, r.stdout, r.stderr
+
+
+def _host_heads(gitdir, objects):
+    rc, out, _err = _host_git(gitdir, objects, "for-each-ref",
+                              "--format=%(refname:short)\t%(objectname)\t%(committerdate:unix)", "refs/heads")
+    heads = {}
+    for line in out.splitlines() if rc == 0 else []:
+        parts = line.split("\t")
+        if len(parts) == 3:
+            try:
+                heads[parts[0]] = (parts[1], int(parts[2]))
+            except ValueError:
+                pass
+    return heads
+
+
+def _ls_remote_heads(url, git=None):
     """List upstream refs/heads/* -> {branch: sha}. Falls back to for-each-ref for local dirs if sh.exe fails."""
-    rc, out, err = _git_safe("ls-remote", "--heads", url)
+    rc, out, err = (git or _git_safe)("ls-remote", "--heads", url)
     if rc != 0 and os.path.isdir(url):
         rc, out, err = _git_safe("for-each-ref", "--format=%(objectname)\t%(refname)", "refs/heads", cwd=url)
     if rc != 0:
@@ -3369,25 +3574,26 @@ def _ls_remote_heads(url):
     return heads, ""
 
 
-def _fetch_refspecs(src_url, dst_repo, branches):
-    """Fetch branches from src_url into dst_repo's refs/heads/*. Falls back to bundle bridge for local dirs."""
+def _fetch_refspecs(src_url, dst_git, branches, tmp_dir):
+    """Fetch branches from src_url into the destination's refs/heads/* (dst_git runs git there). Falls back to
+    bundle bridge for local dirs."""
     chunk_size = 50
     for i in range(0, len(branches), chunk_size):
         chunk = branches[i:i + chunk_size]
         specs = ["+refs/heads/%s:refs/heads/%s" % (b, b) for b in chunk]
-        rc, out, err = _git_safe("fetch", "-q", "--no-tags", src_url, *specs, cwd=dst_repo)
+        rc, out, err = dst_git("fetch", "-q", "--no-tags", src_url, *specs)
         if rc == 0:
             continue
         if not os.path.isdir(src_url):
             return False, (err or out).strip()
         # Local-directory fallback when Windows AppContainer blocks MSYS2 sh.exe in git-upload-pack
-        tmp_bundle = Path(dst_repo) / (".mirror-sync-%d.bundle" % os.getpid())
+        tmp_bundle = Path(tmp_dir) / (".mirror-sync-%d.bundle" % os.getpid())
         try:
             ref_args = ["refs/heads/" + b for b in chunk]
             rc_b, out_b, err_b = _git_safe("bundle", "create", "-q", str(tmp_bundle), *ref_args, cwd=src_url)
             if rc_b != 0:
                 return False, (err_b or out_b).strip()
-            rc_f, out_f, err_f = _git_safe("fetch", "-q", "--no-tags", str(tmp_bundle), *specs, cwd=dst_repo)
+            rc_f, out_f, err_f = dst_git("fetch", "-q", "--no-tags", str(tmp_bundle), *specs)
             if rc_f != 0:
                 return False, (err_f or out_f).strip()
         finally:
@@ -3398,10 +3604,43 @@ def _fetch_refspecs(src_url, dst_repo, branches):
     return True, ""
 
 
+def _seed_host_refs(git, state_p):
+    """A host folder made fresh beside an existing workspace mirror starts from the refs the last check recorded,
+    so the next fetch negotiates from them instead of downloading the whole history again. Only well-formed rows
+    whose commit is already in the objects are taken; they're data, and git checks the commit exists."""
+    validate = _mirror_mod().validate_ref
+    for r in _read_mirror_state(state_p).values():
+        ref, sha = r.get("ref", ""), r.get("sha", "")
+        try:
+            validate(ref)
+        except ValueError:
+            continue
+        if r.get("status") == "mirrored" and re.fullmatch(r"[0-9a-f]{40}", sha) and \
+                git("cat-file", "-e", sha + "^{commit}")[0] == 0:
+            git("update-ref", "refs/heads/" + ref, sha)
+
+
+def _publish_refs(work, mirror, heads):
+    """Write the workspace mirror's refs as plain files: packed-refs first, then clear loose refs (old mirrors
+    and anything a sandbox planted would shadow packed-refs), then HEAD."""
+    lines = ["# pack-refs with: peeled fully-peeled sorted"]
+    lines += ["%s refs/heads/%s" % (heads[b][0], b) for b in sorted(heads)]
+    write_in_work(work, mirror / "packed-refs", ("\n".join(lines) + "\n").encode("ascii"))
+    for sub in ("heads", "tags"):
+        d = mirror / "refs" / sub
+        if d.is_symlink() or d.is_file():
+            d.unlink()
+        elif d.is_dir():
+            shutil.rmtree(d)
+        d.mkdir(parents=True, exist_ok=True)
+    write_in_work(work, mirror / "HEAD", b"ref: refs/heads/master\n")
+
+
 def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=None):
     """Keep WORK/.derpy/repo-mirror.git fresh from installer/mirror-refs.csv (ref_pattern, max_age_days, why).
     Runs on the host tick outside any sandbox; sandboxed agents fetch only from this local bare mirror.
-    On offline or transient network failure, preserves the existing mirror intact."""
+    On offline or transient network failure, preserves the existing mirror intact. Git runs in the host-only
+    folder (host_mirror_dir), never in the workspace mirror (AG-P0-6a)."""
     if cfg.get("mirror_enabled") is False:
         return {"skipped": "disabled"}
     if not shutil.which("git"):
@@ -3413,21 +3652,41 @@ def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=N
     url = cfg.get("mirror_url") or (url_for or (lambda r: "https://github.com/%s.git" % r))(repo_slug)
     mirror = mirror_path(work)
     state_p = mirror_state_path(work)
-    mirror.parent.mkdir(parents=True, exist_ok=True)
-    stage_mirror_bridge(work)
-    if not (mirror / "HEAD").exists():
-        rc, out, err = _git_safe("init", "-q", "--bare", str(mirror))
-        if rc != 0:
-            return {"ok": False, "error": (err or out).strip()[:200]}
-    _write_ro_mirror_guard(mirror)
+    objects = mirror / "objects"
+    try:
+        for d in (objects / "pack", objects / "info", mirror / "refs" / "heads", mirror / "refs" / "tags",
+                  mirror / "hooks"):
+            if not in_work(work, d):
+                raise OSError("a link inside the workspace mirror: %s" % d)
+            d.mkdir(parents=True, exist_ok=True)
+        if not in_work(work, objects / "pack"):
+            raise OSError("a link inside the workspace mirror: %s" % objects)
+        for planted in ("alternates", "http-alternates"):     # never read another folder's objects on the host
+            (objects / "info" / planted).unlink(missing_ok=True)
+        stage_mirror_bridge(work)
+        _write_ro_mirror_guard(mirror, work)
+    except OSError as e:
+        return {"ok": False, "error": "workspace mirror refused: %s" % e}
+    gitdir = host_mirror_dir(derpy_home)
 
-    remote_heads, err = _ls_remote_heads(url)
+    def git(*a):
+        return _host_git(gitdir, objects, *a)
+    if not (gitdir / "HEAD").exists():
+        gitdir.parent.mkdir(parents=True, exist_ok=True)
+        r = subprocess.run(["git", "init", "-q", "--bare", str(gitdir)], cwd=str(gitdir.parent), capture_output=True,
+                           creationflags=NO_WINDOW, text=True,
+                           env={k: v for k, v in os.environ.items() if k not in HOST_GIT_DROP})
+        if r.returncode != 0:
+            return {"ok": False, "error": (r.stderr or r.stdout).strip()[:200]}
+        _seed_host_refs(git, state_p)
+
+    remote_heads, err = _ls_remote_heads(url, git=git)
     if remote_heads is None:
         return {"ok": False, "error": err.splitlines()[-1][:200] if err else "ls-remote failed",
-                "mirrored": len(_mirror_heads(mirror))}
+                "mirrored": len(_host_heads(gitdir, objects))}
 
     prev = _read_mirror_state(state_p)
-    local = _mirror_heads(mirror)
+    local = _host_heads(gitdir, objects)
     wanted = {}
     to_fetch = []
     expired_cached = []
@@ -3449,22 +3708,22 @@ def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=N
             to_fetch.append(branch)
 
     if to_fetch:
-        ok_f, err_f = _fetch_refspecs(url, mirror, to_fetch)
+        ok_f, err_f = _fetch_refspecs(url, git, to_fetch, gitdir)
         if not ok_f:
             return {"ok": False, "error": err_f.splitlines()[-1][:200] if err_f else "fetch failed",
-                    "mirrored": len(_mirror_heads(mirror))}
+                    "mirrored": len(_host_heads(gitdir, objects))}
 
-    after = _mirror_heads(mirror)
+    after = _host_heads(gitdir, objects)
     pruned, expired = 0, 0
     state_rows = list(expired_cached)
     for branch, (sha, ctime) in sorted(after.items()):
         if branch not in wanted:
-            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror)
+            git("update-ref", "-d", "refs/heads/" + branch)
             pruned += 1
             continue
         max_days = wanted[branch][1]
         if max_days > 0 and (t - ctime) > max_days * 86400:
-            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror)
+            git("update-ref", "-d", "refs/heads/" + branch)
             expired += 1
             state_rows.append({"ref": branch, "sha": sha, "committer_unix": str(ctime),
                                "status": "expired", "checked_at": stamp})
@@ -3472,9 +3731,11 @@ def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=N
             state_rows.append({"ref": branch, "sha": sha, "committer_unix": str(ctime),
                                "status": "mirrored", "checked_at": stamp})
 
-    if "master" in _mirror_heads(mirror):
-        _git_safe("symbolic-ref", "HEAD", "refs/heads/master", cwd=mirror)
-    _write_mirror_state(state_p, state_rows)
+    try:
+        _publish_refs(work, mirror, _host_heads(gitdir, objects))
+        _write_mirror_state(state_p, state_rows, work=work)
+    except OSError as e:
+        return {"ok": False, "error": "workspace mirror refused: %s" % e}
     mirrored = sum(1 for r in state_rows if r["status"] == "mirrored")
     return {"ok": True, "path": str(mirror), "mirrored": mirrored, "fetched": len(to_fetch),
             "pruned": pruned, "expired": expired + len(expired_cached)}

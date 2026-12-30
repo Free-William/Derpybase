@@ -3152,3 +3152,12 @@ at,by,item,attr,value
 2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,revisit_if,a fresh blind set where phrase cues are most of the hits
 2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)"
 2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157"
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,label,Route by meaning with general word vectors (spaCy md) when the detectors are silent
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,depth,tried
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,evidence,modules/savant/context/meaning/README.md
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,result,"top pick for one-pack asks: blind set 1 15/25, blind set 2 7/25 (card 9/25); as fallback 14 -> 15 of 38"
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,verdict,data
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,revisit_if,a domain-tuned or sentence-level embedding
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,label,Route by meaning with a sentence-embedding or small chat model on a box (Ollama)
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,built
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,evidence,modules/savant/context/meaning/ollama_route.py

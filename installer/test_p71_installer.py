@@ -39,6 +39,57 @@ class Boundaries(unittest.TestCase):
             update.assert_not_called()
             start.assert_not_called()
 
+    def test_windows_timer_closed_home_two_cycles(self):
+        cfg = dict(home_pid=999999, home_token="fixture")
+        def run(cmd, **kw):
+            if cmd[0] == "taskkill":
+                return Mock(returncode=128)
+            self.assertEqual(cmd[:3], ["tasklist", "/FI", "PID eq 999999"])
+            return Mock(returncode=0, stdout=b"INFO: No tasks")
+        with patch.object(derpy, "WINDOWS", True), patch.object(derpy, "load_config", return_value=cfg), \
+             patch.object(derpy, "_home_running", return_value=False), patch.object(derpy, "save_config") as save, \
+             patch.object(derpy.subprocess, "run", side_effect=run) as commands, \
+             patch.object(derpy, "update", return_value=0) as update, patch.object(derpy, "start_background") as start:
+            self.assertEqual([derpy.self_update() for _ in range(2)], [0, 0])
+            self.assertNotIn("home_pid", cfg)
+            save.assert_called_once()
+            self.assertEqual([c.args[0][0] for c in commands.call_args_list], ["tasklist"])
+            self.assertEqual(update.call_count, 2)
+            start.assert_not_called()
+
+    def test_windows_timer_keeps_uncertain_pid(self):
+        for code, output in [(0, b'"python.exe","999999"'), (1, b"error"), (0, b"")]:
+            cfg = dict(home_pid=999999, home_token="fixture")
+            with self.subTest(output=output), patch.object(derpy, "WINDOWS", True), \
+                 patch.object(derpy, "load_config", return_value=cfg), patch.object(derpy, "save_config") as save, \
+                 patch.object(derpy, "_home_running", return_value=False), patch.object(derpy, "update") as update, \
+                 patch.object(derpy.subprocess, "run", return_value=Mock(returncode=code, stdout=output)) as run, \
+                 patch.object(derpy, "start_background") as start:
+                self.assertEqual(derpy.self_update(), 1)
+                self.assertEqual(run.call_args.args[0][0], "tasklist")
+                self.assertEqual(cfg["home_pid"], 999999)
+                save.assert_not_called()
+                update.assert_not_called()
+                start.assert_not_called()
+
+    def test_windows_stop_race_requires_confirmed_exit(self):
+        for listed in (True, False):
+            cfg = dict(home_pid=999999, home_token="fixture")
+            listing = b'"python.exe","999999"' if listed else b"INFO: No tasks"
+            def run(cmd, **kw):
+                if cmd[0] == "taskkill":
+                    return Mock(returncode=128)
+                return Mock(returncode=0, stdout=listing)
+            with self.subTest(listed=listed), patch.object(derpy, "WINDOWS", True), \
+                 patch.object(derpy, "load_config", return_value=cfg), patch.object(derpy, "save_config") as save, \
+                 patch.object(derpy, "_home_running", side_effect=[True, False]), \
+                 patch.object(derpy.subprocess, "run", side_effect=run), \
+                 patch.object(derpy, "update", return_value=0) as update, patch.object(derpy, "start_background") as start:
+                self.assertEqual(derpy.self_update(), int(listed))
+                self.assertEqual("home_pid" in cfg, listed)
+                for action in (save, update, start):
+                    self.assertEqual(action.call_count, int(not listed))
+
     def test_refresh_waits_for_home(self):
         for win in (True, False):
             for case in ("failed", "still answering", "still running", "delayed"):

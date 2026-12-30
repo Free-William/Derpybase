@@ -1708,7 +1708,7 @@ def stop_background():
         if WINDOWS:
             result = subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True,
                                     creationflags=NO_WINDOW, timeout=10)
-            if result.returncode:
+            if result.returncode and not _home_pid_gone(pid):
                 raise OSError("taskkill exited with code %d" % result.returncode)
         else:
             import signal
@@ -1975,6 +1975,23 @@ def self_update():
     new agent rows, fixes and command lines arrive with no one typing."""
     cfg = load_config()
     was = bool(cfg.get("home_pid"))
+    if was and WINDOWS:
+        # Closing the console can leave a PID behind. Never kill a possibly
+        # reassigned PID or reopen a Home the user already closed.
+        try:
+            pid = int(cfg["home_pid"])
+            if pid <= 0:
+                raise ValueError("invalid Home PID")
+            port = int(cfg.get("home_live_port") or cfg.get("home_port") or 8765)
+            if not cfg.get("home_token") or not _home_running(port, cfg["home_token"]):
+                if not _home_pid_gone(pid):
+                    raise OSError("saved PID still exists but Home is not answering")
+                cfg.pop("home_pid")
+                save_config(cfg)
+                was = False
+        except (OSError, TypeError, ValueError, OverflowError, subprocess.TimeoutExpired) as exc:
+            bad("Could not confirm Derpy Home state (%s). Close it and try again." % exc)
+            return 1
     if was and stop_background():
         return 1
     rc = update(quiet=True)

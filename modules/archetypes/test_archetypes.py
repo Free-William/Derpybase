@@ -1,3 +1,5 @@
+import contextlib
+import io
 import csv, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -18,6 +20,75 @@ class T(unittest.TestCase):
         self.assertEqual(len(A.duos("five")), 20)
         self.assertEqual(len(A.duos("seven")), 42)
         self.assertTrue(set(A.duos("five")) <= set(A.duos("seven")))
+
+    def test_host_tags_caught(self):
+        for tag in ("gemma4:26b", "qwen3.5", "gpt4o", "Llama3.3", "deepseek-r1"):
+            self.assertIsNotNone(A.HOST_WORDS.search("runs on " + tag), tag)
+
+    def test_annotate_never_says_replace(self):
+        text = A.chain_packet(["ember", "bramble", "wick"], "TASK", annotate=True)
+        turns = text.split("TURN ")[2:]
+        for t in turns:
+            do = t.split("Do:")[1].split("\n")[0]
+            self.assertNotIn("replaces up to", do)
+            self.assertIn("never replaces or deletes" if "Final" not in t.split(".")[0] else "Saved options", do)
+        self.assertIn("at most 6 points", A.chain_packet(["ember", "bramble"], "T", True, cap=6))
+
+    def test_chain_cli_flag_anywhere(self):
+        task = str(HERE / "trials" / "friction-1" / "artifact.md")
+        for argv in (["--annotate", "ember", "bramble", task], ["ember", "bramble", task, "--annotate"],
+                     ["ember", "--cap", "6", "bramble", task, "--annotate"]):
+            r = subprocess.run([sys.executable, str(HERE / "archetypes.py"), "chain", *argv], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("Saved options", r.stdout)
+
+    def test_small_and_repeated_sets(self):
+        old = A.rows
+        def fake(name, members):
+            return lambda n: [{"set": "x", "members": members, "source": ""}] if n == "sets.csv" else old(n)
+        try:
+            A.rows = fake("sets.csv", "wick rivet")
+            _, _, arm_rows = A.arms("x")
+            self.assertTrue(all(a == "duo" for a, _ in arm_rows))
+            self.assertTrue(all(set(n) <= {"wick", "rivet"} for _, n in arm_rows))
+            A.rows = fake("sets.csv", "wick wick rivet")
+            with self.assertRaises(ValueError):
+                A.duos("x")
+        finally:
+            A.rows = old
+
+    def test_three_member_set_has_one_triple(self):
+        old = A.rows
+        A.rows = lambda n: [{"set": "x", "members": "wick rivet patch", "source": ""}] if n == "sets.csv" else old(n)
+        try:
+            _, _, arm_rows = A.arms("x")
+        finally:
+            A.rows = old
+        triples = [frozenset(n) for a, n in arm_rows if a.endswith("triple")]
+        self.assertEqual(len(triples), 1)
+
+    def test_lock_rows_refused_when_wrong(self):
+        old = A.rows
+        cases = {
+            "archetypes.csv": lambda r: r + [dict(r[0])],
+            "lock.csv": lambda r: [dict(x, status="zombie") if x["archetype"] == "chorus" else x for x in r],
+            "folds.csv": lambda r: [dict(x, status="proposed") for x in r],
+        }
+        for name, bend in cases.items():
+            A.rows = lambda n, name=name, bend=bend: bend(old(n)) if n == name else old(n)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    rc = A.check()
+            finally:
+                A.rows = old
+            self.assertEqual(rc, 1, name)
+            self.assertIn("A11", out.getvalue(), name)
+
+    def test_idle_has_only_locked(self):
+        live = {a["archetype"] for a in A.locked()}
+        for r in A.rows("idle.csv"):
+            for col in ("in_field", "joker_off_field", "validator_off_field"):
+                self.assertLessEqual({x.strip() for x in r[col].split(",") if x.strip()}, live, r["task_kind"])
 
     def _broken(self, edit):
         tmp = Path(tempfile.mkdtemp())

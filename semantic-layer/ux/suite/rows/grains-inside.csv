@@ -11,3 +11,5 @@ gm-feeds,one,per feed
 gm-busters,one,per buster
 gm-stages,pair,per stage
 gm-lineage,pair,per step × table read
+bc-tree,pair,per next ask
+bc-finds,category,per find

@@ -30,6 +30,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import entry  # noqa: E402  the entry page drawn from site/entry/*.csv
+
 import evidence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -204,14 +207,6 @@ def evidence_html(ev):
     return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/tree/master/site/evidence">Every suite, its command and its full output</a>.</p>'
 
 
-def hero_html():
-    if os.path.exists(os.path.join(ROOT, "docs", "images", "studio-hero.mp4")):
-        return ('<video src="images/studio-hero.mp4" poster="images/studio-hero.png" autoplay muted loop playsinline '
-                'aria-label="A walk through DERPYBase Studio"></video>'
-                '<img class="still" src="images/studio-hero.png" alt="DERPYBase Studio">')
-    return '<img src="images/semantic-motion-ai-builds.gif" alt="An AI pointer builds a dashboard tile in Studio from a typed request.">'
-
-
 def scope():
     """Paths under semantic-layer/ and kernel/ that no suite and no page builder loads (site/evidence_scope.csv).
     A change to one of them cannot change a suite's result, so it does not make the figures stale.
@@ -260,14 +255,21 @@ def main(out):
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
     panel = evidence_panel("--allow-stale" in sys.argv)
     rows = stage_apps()
-    line, more = apps_html(rows)
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()).replace("<!--APPS-->", line).replace("<!--MORE-->", more))
-    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->", "<!--APPS-->", "<!--MORE-->"):
+    _, more = apps_html(rows)
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--MORE-->", more))
+    # The entry page's parts, live windows and walkthrough come from rows (site/entry/*.csv, drawn by site/entry.py).
+    problems = entry.check(pages=set(PAGES) | {a["link"].split("/")[0] for a in rows if a["link"]} | {"suite"})
+    assert not problems, "\n".join(problems)
+    for marker, block in entry.html().items():
+        page = page.replace(marker, block)
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--MORE-->", "<!--ENTRY:"):
         assert marker not in page, marker
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "images"))
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
+    for name, text in entry.files().items():   # the walkthrough as JSON and plain text, for any AI guide
+        open(os.path.join(out, name), "w", encoding="utf-8").write(text)
     for p in PAGES:
         shutil.copy(os.path.join(UX, p), os.path.join(out, p))
     for name in os.listdir(STAGE):

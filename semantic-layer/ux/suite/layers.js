@@ -5,7 +5,7 @@
    of rows/bridges.csv (a field both carry with the same meaning, such as the calendar year), and "Side by side" opens a
    dashboard with one sheet per layer, so a pick on the bridge field of one sheet filters the others (dash.js matches a
    field of the same name and kind). Layers that share no bridge still sit side by side; the dashboard says a pick
-   can't reach them. Kept in st.ext.layers, so undo, saved views and links carry it; ?layers=world,gearwell turns them on. */
+   can't reach them. Kept in st.ext.layers, so undo, saved views and links carry it; ?layers=world,gearwell turns them on, &side=1 also opens them side by side. */
 (function () {
   'use strict';
   var S = window.SUITE, A = window.SUITE_APP, R = S.R, st = A.st, h = A.h;
@@ -66,9 +66,10 @@
         : 'Side by side: ' + list.length + ' layers. They share no field, so a pick on one leaves the others as they are');
     });
   }
-  var fromLink = (function () { try { return new URLSearchParams(location.search).get('layers'); } catch (e) { return null; } })();
+  var qs = (function () { try { return new URLSearchParams(A.search0 != null ? A.search0 : location.search); } catch (e) { return { get: function () { return null; } }; } })();
+  var fromLink = qs.get('layers'), sideLink = qs.get('side') === '1';   /* ?layers=world,gearwell&side=1 opens them side by side */
   function afterPaint() {
-    if (fromLink) { var want = fromLink.split(',').filter(byId); fromLink = null; if (want.length) { set(S.kit.uniq(active().concat(want))); return A.paint(); } }
+    if (fromLink) { var want = fromLink.split(',').filter(byId); fromLink = null; if (want.length) { set(S.kit.uniq(active().concat(want))); if (sideLink) { sideLink = false; return sideBySide(); } return A.paint(); } }
     var fl = document.querySelector('#pane-fields'); if (!fl) return;
     var old = fl.querySelector('.layers'); if (old) old.remove();
     var list = active(), cur = layerOf(st.ds); if (!all().length) return;

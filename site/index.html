@@ -3,261 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYBase Studio: For People and AI that make mistakes.</title>
+<title>DERPYBase: For People and AI that make mistakes.</title>
 <!-- hojak:icon --><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%20role=%22img%22%20aria-label=%22DERPYBase%20favicon%20(seal)%22%3E%3Ctitle%3EDERPYBase%20favicon%20(seal)%3C/title%3E%3Cstyle%3Esvg%7B--paper:%23efe2c4;--paper_edge:%23d9c7a0;--ink:%231f1a17;--line:%231f1a17;--coat:%23d99a3a;--coat_shade:%23b9772a;--stripe:%232a211c;--cream:%23f6ecd6;--eye:%23f6c400;--cinnabar:%23c4392b;--pupil:%2314100e;--gleam:%23ffffff;--magpie:%2316181d;--magpie_sheen:%232c4a7a;--magpie_white:%23fbfaf6;--pine:%233f6b46;--bark:%236b4a2e;--pine_dark:%232e5136;--rock:%238d9c97;--tongue:%23ef8f86%7D%40media%20(prefers-color-scheme:dark)%7Bsvg%7B--paper:%231e1a15;--paper_edge:%233a3128;--ink:%23f1e6cc;--line:%231f1a17;--coat:%23e0a64a;--coat_shade:%23c7893a;--stripe:%23120f0c;--cream:%23f3e7cc;--eye:%23ffd21f;--cinnabar:%23e0523f;--pupil:%2314100e;--gleam:%23ffffff;--magpie:%230e1014;--magpie_sheen:%235b86c9;--magpie_white:%23fbfaf6;--pine:%236fa476;--bark:%23a07a55;--pine_dark:%234f7f57;--rock:%235d6b67;--tongue:%23f29a90%7D%7D%3C/style%3E%3Cg%20transform=%22translate(0%200)%20scale(1)%22%3E%3Ccircle%20cx=%2250%22%20cy=%2250%22%20r=%2247%22%20fill=%22var(--paper)%22%20stroke=%22var(--cinnabar)%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg%20transform=%22translate(13%2011)%20scale(0.74)%22%3E%3Ccircle%20cx=%2222%22%20cy=%2222%22%20r=%2212%22%20fill=%22var(--coat)%22%20stroke=%22var(--ink)%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2279%22%20cy=%2216%22%20r=%229.5%22%20fill=%22var(--coat)%22%20stroke=%22var(--ink)%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M52%2012%20C76%2011%2092%2027%2092%2046%20C92%2066%2080%2086%2054%2088%20C26%2090%207%2072%208%2050%20C9%2028%2026%2013%2052%2012%20Z%22%20fill=%22var(--coat)%22%20stroke=%22var(--ink)%22%20stroke-width=%222.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cellipse%20cx=%2253%22%20cy=%2269%22%20rx=%2221%22%20ry=%2214%22%20fill=%22var(--cream)%22%20transform=%22rotate(-6%2053%2069)%22/%3E%3Cpath%20d=%22M13%2031%20Q27%2013%2046%2026%20Q30%2021%2016%2035%20Z%22%20fill=%22var(--stripe)%22/%3E%3Cpath%20d=%22M58%2025%20Q72%2027%2086%2035%20Q72%2031%2060%2029.5%20Z%22%20fill=%22var(--stripe)%22/%3E%3Cpath%20d=%22M7%2052%20Q18%2050%2025%2059%20Q16%2056%207.5%2058.5%20Z%22%20fill=%22var(--stripe)%22/%3E%3Cpath%20d=%22M92%2049%20Q84%2049%2080%2055%20Q85%2053%2091.5%2054.5%20Z%22%20fill=%22var(--stripe)%22/%3E%3Ccircle%20cx=%2231%22%20cy=%2247%22%20r=%2217%22%20fill=%22var(--cinnabar)%22/%3E%3Ccircle%20cx=%2270%22%20cy=%2243%22%20r=%2213.5%22%20fill=%22var(--cinnabar)%22/%3E%3Ccircle%20cx=%2231%22%20cy=%2247%22%20r=%2214%22%20fill=%22var(--eye)%22%20stroke=%22var(--line)%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2270%22%20cy=%2243%22%20r=%2211%22%20fill=%22var(--eye)%22%20stroke=%22var(--line)%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2235%22%20cy=%2241.5%22%20r=%224.2%22%20fill=%22var(--pupil)%22/%3E%3Ccircle%20cx=%2266.5%22%20cy=%2246%22%20r=%223.4%22%20fill=%22var(--pupil)%22/%3E%3Cpath%20d=%22M47%2058%20Q54%2054%2061%2057.5%20Q58%2064%2054%2064.5%20Q50%2064.5%2047%2058%20Z%22%20fill=%22var(--stripe)%22/%3E%3Cpath%20d=%22M36%2070%20Q53%2075%2071%2066%20Q64%2084%2053%2084.5%20Q42%2084%2036%2070%20Z%22%20fill=%22var(--cinnabar)%22%20stroke=%22var(--line)%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M55%2079.5%20Q57%2092%2064%2091%20Q70%2089.5%2066.5%2077.5%20Q61%2081%2055%2079.5%20Z%22%20fill=%22var(--tongue)%22%20stroke=%22var(--line)%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E%0A">
-<meta name="description" content="A semantic layer and dashboard builder where every number keeps its meaning, its joins and its gaps, and exports to native Power BI and Tableau files.">
-<meta property="og:title" content="DERPYBase Studio">
-<meta property="og:description" content="Build dashboards from pieces that only fit when the numbers are right. Export native Power BI and Tableau files.">
+<meta name="description" content="A Universal Data Curation System: every fact, meaning and decision as a row, and every tool a view of them. Five parts, each running live in your browser, with a guide you or any AI can walk.">
+<meta property="og:title" content="DERPYBase">
+<meta property="og:description" content="Five parts, each running live in your browser, with a guide you or any AI can walk.">
 <meta property="og:image" content="images/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* VOICE work, launch: a product page for BI practitioners, data engineers, designers and skeptics
-   IDEA Studio's own header and canvas: the page is drawn in the product's palette, and the product is the picture
-   PICTURE the hero clip of Studio itself, large, in a dark band like Studio's header
-   COLOUR Studio ink #16161c band, white below, Studio accent #4b3fd1, payer colours only inside charts
-   TYPE system UI (Inter where installed), heavy display weight, 16px body
-   LAYOUT laptop: title and actions across the top of the dark band, clip full width beneath; phone: title, clip, actions */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111116);--ink:light-dark(#16161c,#ececf1);--ink2:light-dark(#45454d,#b9b9c4);--line:light-dark(#e4e2dc,#2b2b35);--soft:light-dark(#f6f5f2,#1a1a21);--accent:light-dark(#4b3fd1,#9d94ff);--band:#16161c;--bandink:#f2f2f5;--held:#b4372b;--ok:light-dark(#1d7a4f,#5fd39b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE an open front door: say what it is in one line, then let every part show itself working
+   IDEA the page is a gallery of live windows: one hero window with the best scenes, then one window per part,
+        each with a guide anyone (or any AI) can walk; the pages inside the windows are the real tools, not clips
+   LOOKS two heavily varied looks for the same page, remembered and passed into every window:
+        Desk (quiet paper, ink, thin rules) and Arcade (night cabinet, neon edges, chunky tabs, glow)
+   GPU   a WebGL2 field of rows drifts behind the hero when the machine can draw it and motion is welcome;
+        otherwise a still gradient. A chip says which one this machine got.
+   LAYOUT text on the left, live window on the right, alternating; the guide pops out on the right and never covers
+        more than a third of a wide screen */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#101014);--ink:light-dark(#17171d,#ececf1);--ink2:light-dark(#4a4a53,#b4b4c0);--line:light-dark(#e2dfd6,#2a2a34);--soft:light-dark(#f2f0ea,#18181f);--band:#14141b;--bandink:#f4f4f8;--accent:#5b4ee0;--ok:light-dark(#1e7a3c,#5cc27f);--r:12px;--glow:none;--tabr:8px}
+:root[data-look=arcade]{color-scheme:dark;--bg:#0b0b16;--ink:#f1f0ff;--ink2:#b9b6e0;--line:#2c2a52;--soft:#13122a;--band:#07070f;--accent:#ff4fd8;--r:4px;--tabr:2px;--glow:0 0 0 1px var(--pc,var(--accent)),0 0 18px color-mix(in srgb,var(--pc,var(--accent)) 55%,transparent)}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+:root[data-look=arcade] body{font-family:"Space Grotesk",ui-rounded,"Segoe UI",system-ui,sans-serif}
 a{color:var(--accent)}
-img,video{max-width:100%;display:block}
-.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-nav.top{padding:14px max(5vw,16px);background:var(--band);color:var(--bandink)}
-nav.top .wrap{display:flex;align-items:center;gap:18px}
-nav.top b{font-weight:700;letter-spacing:.2px}
-nav.top .sp{flex:1}
-nav.top a{color:#c9c9d6;text-decoration:none;font-size:15px}
-nav.top a:hover{color:#fff}
-.hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
-.hero .head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
-h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
-.hero p.lede{font-size:clamp(17px,1.5vw,19px);color:#c9c9d6;margin:0 0 18px}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.codelink{margin:12px 0 0;font-size:15px}.codelink a{color:#c9c9d6}.codelink a:hover{color:#fff}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:16px}
-.btn.primary{background:#4b3fd1;color:#fff}
-.btn.primary:hover{background:#5a4fe0}
-.btn.ghost{border:1px solid #3a3a48;color:#f2f2f5}
-.btn.ghost:hover{border-color:#6a6a7c}
-.shot{margin-top:clamp(24px,3vw,40px);border-radius:12px 12px 0 0;overflow:hidden;border:1px solid #2c2c38;border-bottom:0;background:#0d0d11;box-shadow:0 -1px 0 #2c2c38}
-.shot video,.shot img{width:100%;height:auto}
-.cap{font-size:14px;color:var(--ink2);margin:10px 0 0}
-h2{font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
-h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
-.lead2{font-size:18px;color:var(--ink2);max-width:62ch;margin:0 0 28px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.5vw,32px)}
-.three figure{margin:0}
-.three img{border:1px solid var(--line);border-radius:10px;aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%;background:var(--soft);margin-bottom:16px}
-.three p{margin:6px 0 0;color:var(--ink2)}
-.soft{background:var(--soft)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;background:var(--soft);position:sticky;top:0}
-td.lv{white-space:nowrap;font-weight:600}
-.lv-native{color:var(--ok)}
-.lv-extension{color:light-dark(#8a5a00,#e0a640)}
-.lv-drawn{color:var(--accent)}
-tr.grp td{background:var(--soft);font-weight:700;font-size:13.5px;color:var(--ink2)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 24px}
-.figs div{background:var(--bg);padding:16px 18px}
-.figs b{display:block;font-size:clamp(28px,3vw,38px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.figs span{font-size:14px;color:var(--ink2)}
-ul.plain{padding-left:20px;margin:0}
-ul.plain li{margin:0 0 8px}
-pre{overflow-x:auto;white-space:pre;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.cta{background:var(--band);color:var(--bandink);text-align:left}
-.cta p{color:#c9c9d6;max-width:60ch}
-footer{padding:24px max(5vw,16px);font-size:14px;color:var(--ink2);border-top:1px solid var(--line)}
-footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
-@media(max-width:900px){.hero .head,.split{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}nav.top .hide-sm{display:none}nav.top .wrap{gap:14px}td.lv{white-space:normal}}
-.cmp:not(.all) tr.same{display:none}
-.cmpbtn{margin:12px 0 0;font:inherit;font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-@media(prefers-reduced-motion:reduce){.shot video{display:none}.shot .still{display:block}}
-.shot .still{display:none}
-.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:14px}
-.apps a.app{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,border-color .16s}
-.apps a.app b{font-size:17px}.apps a.app span{font-size:14.5px;color:var(--ink2)}
-.apps a.app:hover,.apps a.app:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,20,40,.12);border-color:var(--accent)}
-.apps a.app:active{transform:translateY(0) scale(.99)}
-.apps a.app:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.apps.code a.app{border-left-color:var(--ok)}
-.apps.code a.app b::after{content:" \2197";font-weight:400;color:var(--ink2)}
-@media(prefers-reduced-motion:reduce){.apps a.app{transition:none}.apps a.app:hover,.apps a.app:focus-visible,.apps a.app:active{transform:none}}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Curation-first band: document-first beside curation-first; a row lifts toward the reader on hover or focus */
-.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:22px 0 10px}
-.tl h3{margin:0;padding:12px 16px;font-size:15px;letter-spacing:.02em}
-.tl .ours{background:var(--soft);color:var(--ink2)}
-.tl .won{background:var(--accent);color:var(--bg)}
-.tl p{margin:0;padding:12px 16px;border-top:1px solid var(--line);transition:background .18s ease-out,transform .18s ease-out}
-.tl p.ours{color:var(--ink2)}
-.tl p.won{background:transparent;color:var(--ink);border-left:3px solid var(--accent)}
-.tl p.won:hover,.tl p.won:focus-visible{background:var(--soft);transform:translateX(3px);outline:none}
-.tl p.won:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
-@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr)}.tl h3{display:none}.tl p:first-of-type{border-top:0}.tl .vh{position:static;width:auto;height:auto;clip:auto;display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}.tl p.won .vh{color:var(--accent)}}
-@media(prefers-reduced-motion:reduce){.tl p{transition:none}.tl p.won:hover,.tl p.won:focus-visible{transform:none}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+/* top bar: the five parts in their colours, then the look, sound and guide switches */
+nav.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--band) 92%,transparent);backdrop-filter:blur(8px);color:var(--bandink);border-bottom:1px solid #26263a}
+nav.top .wrap{display:flex;align-items:center;gap:6px;min-height:54px;flex-wrap:wrap}
+nav.top .brand{font-weight:800;letter-spacing:.2px;margin-right:12px;color:#fff;text-decoration:none}
+nav.top .parts{display:flex;gap:4px;flex-wrap:wrap}
+nav.top .parts a{color:#d6d6e4;text-decoration:none;font-size:14.5px;padding:6px 10px;border-radius:999px;border:1px solid transparent;transition:background .15s,border-color .15s}
+nav.top .parts a::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pc);margin-right:7px;vertical-align:1px}
+nav.top .parts a:hover,nav.top .parts a.here{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 22%,transparent);color:#fff}
+nav.top .sp{flex:1}
+.sw{display:inline-flex;border:1px solid #3a3a50;border-radius:999px;overflow:hidden}
+.sw button{background:none;border:0;color:#cfcfe0;padding:6px 11px;font-size:13.5px;min-height:34px}
+.sw button[aria-pressed=true]{background:#f4f4f8;color:#14141b;font-weight:700}
+:root[data-look=arcade] .sw button[aria-pressed=true]{background:var(--accent);color:#0b0b16}
+.iconbtn{background:none;border:1px solid #3a3a50;border-radius:999px;color:#e8e8f2;padding:6px 12px;font-size:13.5px;min-height:34px}
+.iconbtn:hover{border-color:#8a8aa6}
+/* hero */
+.hero{position:relative;background:var(--band);color:var(--bandink);padding:clamp(22px,3vw,40px) 0 clamp(28px,4vw,56px);overflow:hidden;isolation:isolate}
+.hero canvas,.hero .still{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero .still{background:radial-gradient(60% 80% at 80% 10%,#3b2f9a55,transparent 60%),radial-gradient(50% 70% at 10% 90%,#0b728555,transparent 60%)}
+:root[data-look=arcade] .hero .still{background:radial-gradient(60% 80% at 80% 10%,#ff4fd855,transparent 60%),radial-gradient(50% 70% at 10% 90%,#00e5ff44,transparent 60%),repeating-linear-gradient(0deg,#ffffff06 0 2px,transparent 2px 4px)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(18px,3vw,44px);align-items:start}
+.tagline{margin:0 0 10px;font-weight:600;color:#cfcfe0}
+h1{font-size:clamp(30px,3.3vw,46px);line-height:1.04;letter-spacing:-.025em;margin:0 0 14px;font-weight:850}
+:root[data-look=arcade] h1{text-shadow:0 0 22px #ff4fd866}
+.lede{font-size:clamp(16.5px,1.35vw,18.5px);color:#d0d0de;margin:0 0 18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:calc(var(--r) - 3px);font-weight:650;text-decoration:none;font-size:16px;border:1px solid transparent;transition:transform .12s,box-shadow .15s,background .15s}
+.btn.primary{background:var(--accent);color:#fff}
+:root[data-look=arcade] .btn.primary{color:#0b0b16;box-shadow:0 0 22px #ff4fd877}
+.btn.ghost{border-color:#454560;color:#f2f2f5;background:none}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px) scale(.99)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:#b9b9cb}
+.chip{border:1px solid #39394e;border-radius:999px;padding:3px 10px}
+.chip b{color:#fff;font-weight:650}
+.heroparts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:6px}
+.heroparts a{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-decoration:none;color:#e6e6f0;padding:8px 10px;border-radius:var(--r);border:1px solid #2a2a3c;transition:border-color .15s,background .15s,transform .15s}
+.heroparts a::before{content:"";grid-row:span 2;width:6px;border-radius:3px;background:var(--pc)}
+.heroparts a b{font-size:15px}.heroparts a span{font-size:13.5px;color:#a9a9bd}
+.heroparts a:hover{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);transform:translateX(3px)}
+/* the live window: tabs over one frame, the frame loads when it comes into view */
+.win{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--soft);box-shadow:0 18px 50px -22px #0008,var(--glow)}
+.hero .win{border-color:#2c2c40;background:#0d0d12}
+.wbar{display:flex;gap:4px;padding:6px;align-items:center;overflow-x:auto;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--soft) 70%,var(--bg))}
+.hero .wbar{background:#121219;border-color:#2a2a3a}
+.wtab{flex:none;background:none;border:1px solid transparent;border-radius:var(--tabr);padding:7px 12px;font-size:14px;white-space:nowrap;color:var(--ink2);min-height:36px;transition:background .15s,color .15s,border-color .15s}
+.hero .wtab{color:#b7b7c9}
+.wtab:hover{color:var(--ink);border-color:var(--line)}
+.hero .wtab:hover{color:#fff;border-color:#3a3a50}
+.wtab.on{background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:650;box-shadow:inset 0 -3px 0 var(--pc,var(--accent))}
+.hero .wtab.on{background:#1d1d29;color:#fff;border-color:#3a3a50}
+:root[data-look=arcade] .wtab{text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}
+:root[data-look=arcade] .wtab.on{box-shadow:inset 0 -3px 0 var(--pc,var(--accent)),0 0 14px color-mix(in srgb,var(--pc,var(--accent)) 50%,transparent)}
+.wopen{flex:none;margin-left:auto;font-size:13px;white-space:nowrap;padding:6px 10px;color:var(--ink2);text-decoration:none}
+.hero .wopen{color:#a9a9c0}
+.wframe{position:relative;aspect-ratio:16/10;max-height:78vh;background:var(--bg)}
+.hero .wframe{aspect-ratio:auto;height:min(70vh,640px);background:#fff}
+.wframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.wrun{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--pc,var(--accent)) 26%,var(--soft)),var(--soft));color:var(--ink);text-align:center;padding:24px}
+.wrun b{font-size:20px}.wrun span{max-width:46ch;color:var(--ink2);font-size:14.5px}
+.wrun i{font-style:normal;margin-top:6px;padding:9px 18px;border-radius:999px;background:var(--pc,var(--accent));color:#fff;font-weight:700}
+.wrun[hidden]{display:none}
+.wabout{margin:0;padding:10px 14px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);min-height:3.2em}
+.hero .wabout{color:#b5b5c8;border-color:#2a2a3a;background:#101017}
+/* part bands */
+.part{padding:clamp(36px,5vw,72px) 0;border-top:1px solid var(--line);scroll-margin-top:60px}
+.part:nth-of-type(even){background:var(--soft)}
+.part>.wrap{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:clamp(18px,3.5vw,52px);align-items:start}
+.part.flip>.wrap>.win{order:-1}
+.part.flip>.wrap{grid-template-columns:minmax(0,1.6fr) minmax(0,.75fr)}
+.pnum{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pc)}
+.part h2{font-size:clamp(28px,3vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:850}
+.part h2 small{display:block;font-size:15px;font-weight:600;color:var(--ink2);letter-spacing:0;margin-top:4px}
+.pline{font-size:18px;margin:0 0 18px}
+.part h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:16px 0 4px}
+.part h3+p{margin:0}
+.stand{color:var(--ink2)}
+.asks{display:flex;flex-direction:column;gap:6px;margin:18px 0 14px}
+.asks span{font-size:13px;font-weight:700;color:var(--pc)}
+.ask{text-align:left;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:calc(var(--r) - 4px);padding:8px 12px;font-size:14.5px;transition:transform .12s,border-color .15s,box-shadow .15s}
+.ask:hover{transform:translateX(3px);border-color:var(--pc);box-shadow:var(--glow)}
+.more{font-weight:650;color:var(--pc);text-decoration:none}
+.part .win{--pc:inherit}
+.native{padding:clamp(28px,4vw,56px) 0;border-top:1px solid var(--line)}
+.native details{border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.native summary{padding:14px 18px;font-weight:700;cursor:pointer}
+.scroll{overflow-x:auto;max-height:70vh}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;background:var(--soft);position:sticky;top:0}
+td.lv{white-space:nowrap;font-weight:600}
+.lv-native{color:var(--ok)}.lv-extension{color:light-dark(#8a5a00,#e0a640)}.lv-drawn{color:var(--accent)}
+tr.grp td{background:var(--soft);font-weight:700;font-size:13px;color:var(--ink2)}
+.cmp:not(.all) tr.same{display:none}
+.cmpbtn{margin:12px 18px 16px;font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 0 24px}
+.figs div{background:var(--bg);padding:16px 18px}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--ink2)}
+.cap{font-size:14px;color:var(--ink2)}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(16em,1fr));gap:12px}
+.apps a.app{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.apps a.app b{font-size:16.5px}.apps a.app span{font-size:14px;color:var(--ink2)}
+.apps a.app:hover{transform:translateY(-2px);box-shadow:0 6px 18px #14142820,var(--glow)}
+.apps.code a.app{border-left-color:var(--ok)}
+.band{padding:clamp(32px,4vw,60px) 0;border-top:1px solid var(--line)}
+.band h2{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.02em;margin:0 0 10px}
+.lead2{font-size:17px;color:var(--ink2);max-width:70ch;margin:0 0 22px}
+footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(--line)}
+/* the guide: pops out on the right, the page stays visible beside it */
+.guidetab{position:fixed;right:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;z-index:25;background:var(--accent);color:#fff;border:0;border-radius:0 10px 10px 0;padding:16px 9px;font-weight:750;letter-spacing:.04em;box-shadow:0 0 0 1px #0002,var(--glow)}
+:root[data-look=arcade] .guidetab{color:#0b0b16}
+.guide{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);z-index:40;background:var(--bg);color:var(--ink);border-left:1px solid var(--line);box-shadow:-20px 0 50px -20px #0007;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.guide.open{transform:none;visibility:visible}
+.ghead{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ghead b{flex:1}
+.ghead button{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13.5px;min-height:34px}
+.gbody{flex:1;overflow:auto;padding:16px 18px}
+.gpart{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pc,var(--accent));margin-bottom:6px}
+.gbody h2{font-size:22px;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+.gbody p{margin:0 0 12px}
+.gshow{display:inline-flex;gap:6px;align-items:center;background:var(--pc,var(--accent));color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;margin:4px 0 14px}
+.grows{font-size:13px;color:var(--ink2);margin:0 0 16px}
+.grows a{color:var(--ink2)}
+.gnext{display:flex;flex-direction:column;gap:6px}
+.gnext button{text-align:left;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--pc,var(--accent));border-radius:8px;padding:9px 12px;font-size:14.5px;transition:transform .12s}
+.gnext button:hover{transform:translateX(3px)}
+.gfoot{border-top:1px solid var(--line);padding:12px 14px;font-size:13.5px;color:var(--ink2)}
+.gfoot button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 6px 6px 0}
+.toast.on{opacity:1}
+@media(min-width:1600px){body.gopen{padding-right:min(420px,92vw)}body.gopen .guidetab{display:none}body{transition:padding-right .28s cubic-bezier(.2,.8,.2,1)}}
+@media(max-width:700px){.guidetab{writing-mode:horizontal-tb;transform:none;top:auto;bottom:14px;right:14px;border-radius:999px;padding:12px 16px}}
+.gtrail{font-size:12.5px;color:var(--ink2);margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.pulse{animation:pulse 1.1s ease-out 1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc,var(--accent)) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@media(max-width:980px){.hero .grid,.part>.wrap,.part.flip>.wrap{grid-template-columns:minmax(0,1fr)}.part.flip>.wrap>.win{order:0}nav.top .parts{display:none}.wframe{aspect-ratio:4/5}.hero .wframe{aspect-ratio:4/5}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<a class="vh" href="#main">Skip to the demos</a>
 <nav class="top" aria-label="Site"><div class="wrap">
-  <b>DERPYBase Studio</b><span class="sp"></span>
-  <a href="#curation-won" class="hide-sm">Curation first</a>
-  <a href="#pieces" class="hide-sm">What's different</a>
-  <a href="#targets" class="hide-sm">Power BI and Tableau</a>
-  <a href="#more" class="hide-sm">More apps</a>
-  <a href="#checked">How it's checked</a>
-  <a href="https://github.com/Free-William/Derpybase">GitHub</a>
+  <a class="brand" href="#top">DERPYBase</a>
+  <div class="parts"><!--ENTRY:NAV--></div>
+  <span class="sp"></span>
+  <div class="sw" role="group" aria-label="Look"><button type="button" data-look="desk" aria-pressed="true">Desk</button><button type="button" data-look="arcade" aria-pressed="false">Arcade</button></div>
+  <button type="button" class="iconbtn" id="sound" aria-pressed="false" title="Short sounds on presses. Off until you turn them on.">Sound off</button>
+  <a class="iconbtn" href="https://github.com/Free-William/Derpybase" style="text-decoration:none">GitHub</a>
 </div></nav>
 
-<header class="hero band" style="padding-bottom:0">
-  <div class="wrap">
-    <p class="tagline" style="margin:0 0 .5em;font-weight:600;letter-spacing:.01em">For People and AI that make mistakes.</p>
-    <div class="head">
-      <h1>Build dashboards from pieces that only fit when the numbers are right.</h1>
-      <div>
-        <p class="lede">DERPYBase Studio is a semantic layer and dashboard builder. Define a measure once, and it carries its meaning, its joins and its gaps into every chart, and as far as each tool allows into native Power BI and Tableau files, with a receipt for what didn't make it.</p>
-        <div class="acts">
-          <a class="btn primary" href="studio.html">Open Studio in your browser</a>
-          <a class="btn ghost" href="studio.html#build">Snap a view together</a>
-          <a class="btn ghost" href="groovy.html?groovy">Watch Groovy get built</a>
-          <a class="btn ghost" href="https://github.com/Free-William/Derpybase/blob/master/docs/gallery/README.md">See every feature move</a>
-        </div>
-        <!--APPS-->
-        <p class="codelink"><a href="https://github.com/Free-William/Derpybase">Read the code on GitHub</a></p>
+<header class="hero" id="top">
+  <div class="still" aria-hidden="true"></div>
+  <canvas id="field" aria-hidden="true" hidden></canvas>
+  <div class="wrap grid">
+    <div>
+      <p class="tagline">For People and AI that make mistakes.</p>
+      <h1>Every fact, meaning and decision as a row. Every tool, a view of them.</h1>
+      <p class="lede">DERPYBase is a Universal Data Curation System. Each window on this page is the real thing running in your browser, not a recording. Pick a part, or let the guide walk you through it, and ask it anything along the way.</p>
+      <div class="acts">
+        <button type="button" class="btn primary" data-guide="start">Start the guide</button>
+        <a class="btn ghost" href="suite/suite.html">Open Studio</a>
       </div>
+      <div class="chips"><span class="chip" id="gpuchip">Checking this machine&#8230;</span><span class="chip"><b>Data:</b> open data and <a href="https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md" style="color:inherit">invented data</a></span></div>
+      <ol class="heroparts" id="heroparts"></ol>
     </div>
-    <div class="shot">
-      <!--HERO-->
-    </div>
+    <!--ENTRY:HERO-->
   </div>
 </header>
 
-<section class="band" id="curation-won">
-  <div class="wrap">
-    <h2>A curation-first perspective</h2>
-    <p class="lead2"><b>Sales counts 3 active customers. Support counts 3. Which customers get the email?</b> Both totals are right, from different customers, and nothing in the reports says which rule each used. Most information work is document-first: what people need to look up later is scattered across policies, procedures, spreadsheets, meeting notes, dashboards and code, which is one more form of documentation, all kept in step by hand. Curation-first curates the facts, their meaning, the rules and the decisions first, and treats tables, pages, models and code as views of that record.</p>
-    <div class="tl">
-      <h3 class="ours" aria-hidden="true">Document-first</h3><h3 class="won" aria-hidden="true">Curation-first</h3>
-      <p class="ours"><span class="vh">Document-first: </span>A definition lives in a dashboard, a SQL file and someone's head, and they drift apart.</p><p class="won" tabindex="0"><span class="vh">Curation-first: </span>A definition is a row with an owner and an approval, and every dashboard, model and brief is generated from it.</p>
-      <p class="ours"><span class="vh">Document-first: </span>A blank quietly becomes a zero, and a bad code is found months later, if ever.</p><p class="won" tabindex="0"><span class="vh">Curation-first: </span>Every value is admitted, held with its evidence, or refused at the door, and the reason is kept.</p>
-      <p class="ours"><span class="vh">Document-first: </span>Data is overwritten in place, so nobody can say what the numbers were believed to be last spring.</p><p class="won" tabindex="0"><span class="vh">Curation-first: </span>Every fact has two clocks, when it was true and when it was learned, and corrections sit beside the original.</p>
-      <p class="ours"><span class="vh">Document-first: </span>AI assistants guess what a column means, and each prompt tells a different story.</p><p class="won" tabindex="0"><span class="vh">Curation-first: </span>AI assistants read the same curated rows as everyone else, and say what they checked, guessed or left open.</p>
-      <p class="ours"><span class="vh">Document-first: </span>The procedure manual says one thing, the code does another, and the spreadsheet has the real numbers.</p><p class="won" tabindex="0"><span class="vh">Curation-first: </span>Tables, wiki pages, BI models and code are views of the same curated record, and a generated view that drifts fails its check.</p>
-    </div>
-    <p><b>DERPYBase is that perspective put to work.</b> It doesn't replace your code, documents or BI tools. It curates what they're built from, and its standards are tracked as rows, with a measure each. <a href="https://github.com/Free-William/Derpybase/blob/master/modules/timelines/why-hard/README.md#a-second-lens-a-curation-first-perspective">See the standards and how each is measured</a>.</p>
-  </div>
-</section>
+<main id="main">
+<!--ENTRY:PARTS-->
 
-<section class="band" id="pieces">
+<section class="native" id="native">
   <div class="wrap">
-    <h2>Three things Studio makes explicit that BI tools leave to the author</h2>
-    <p class="lead2">Studio covers the everyday chart catalogue of Tableau and Power BI to set the bar. These three are why it exists.</p>
-    <div class="three">
-      <figure>
-        <img src="images/card-snap.png" alt="PMPM won't snap in beside Specialty: member months don't record a specialty, so Studio refuses and offers a swap, or PMPM contribution over all member months." loading="lazy">
-        <h3>Pieces that only fit when the join is right</h3>
-        <p>Each measure's teeth are the facts it reads, and each dimension's sockets are the facts it reaches, both taken from the join graph. A piece that would fan out or chasm-trap a total doesn't snap in. Studio says why and offers the piece that does fit.</p>
-      </figure>
-      <figure>
-        <img src="images/card-states.png" alt="A crosstab of paid amount and PMPM by payer and year: incomplete periods are hatched, totals with held claims left out carry a pause badge, and the PMPM total is re-divided, not summed." loading="lazy">
-        <h3>Every number says how sure it is</h3>
-        <p>A month with no eligible fact is a hollow ring under the axis, not a zero; a month with members and no claims is a real $0. A total with held claims left out carries a ⏸ badge and the count. An unfinished period is hatched, and a ratio's total is re-divided, never summed. The export panel says which of these states each tool keeps, changes or loses.</p>
-      </figure>
-      <figure>
-        <img src="images/card-export.png" alt="The Power BI export card: a .pbip project with a receipt of 59 items, 34 native, 25 written as fallbacks and none blocked, each fallback named." loading="lazy">
-        <h3>One model, three targets</h3>
-        <p>Pick Advanced, Tableau native or Power BI native. Studio greys anything the target can't build and names what it would take. Exports are real .pbip and .twb files. With the latest export files, Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened the Studio sample in two runs, and every checked value matched. Ratios such as PMPM go into Power BI as measures, and into Tableau through the multi-fact module.</p>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="band soft" id="targets">
-  <div class="wrap split">
-    <div>
-      <h2>Built for people who already know Tableau and Power BI</h2>
-      <p>The table is generated from the same list Studio's picker reads, so it can't drift from what Studio's own picker offers. The Tableau and Power BI levels are our reading of each tool, with a note on every cell. <b class="lv-native">Built in</b> means the tool does it out of the box. <b class="lv-extension">Add-on or extra file</b> means an official viz extension, an AppSource visual, or a file the tool can't make itself, such as ZIP3 shapes. <b class="lv-drawn">Drawn by us</b> means only DERPYBase draws it. Hover a cell for how that tool would build it.</p>
-      <p>Switch Studio to a native target and it shows what a Tableau or Power BI developer could build from the export, as our estimate, and greys the rest. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
-      <p>We tested a live Postgres connection in Tableau Desktop. Automated publishing passed local tests with a stand-in server. We still need to verify publishing and viewer permissions on Tableau Server or Tableau Cloud. For Power BI, Studio writes a .pbip project you open in Desktop and publish as usual.</p>
-      <p>Already have a Tableau data source or a Power BI model? Bring it in as it is. Studio reads its fields, folders and descriptions, shows the layer as pictures you can fill in, lets you build a dashboard on it, and saves the dashboard back as a .twbx or a .pbip that opens in Desktop. Both files have been opened in Tableau and Power BI Desktop. <a href="https://github.com/Free-William/Derpybase/blob/master/docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out">Watch it</a> or <a href="https://github.com/Free-William/Derpybase/tree/master/modules/bi-your-layer">read the module</a>.</p>
-    </div>
-    <div>
-      <div class="scroll cmp" id="cmp">
-        <!--NATIVE-->
-      </div>
+    <details>
+      <summary>Side by side with Tableau and Power BI: every view, calculation and feature</summary>
+      <p class="cap" style="padding:0 18px">Generated from the same list Studio's picker reads. The Tableau and Power BI levels are our reading of each tool, with a note on every cell.</p>
+      <div class="scroll cmp" id="cmp"><!--NATIVE--></div>
       <button type="button" class="cmpbtn" aria-controls="cmp" aria-expanded="false" onclick="var c=document.getElementById('cmp'),on=c.classList.toggle('all');this.setAttribute('aria-expanded',on);this.textContent=on?'Show only where they differ':this.dataset.all">Show all</button>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap split">
-    <div>
-      <h2>For data engineers: it's all rows underneath</h2>
-      <p>Studio is one piece of <a href="https://github.com/Free-William/Derpybase">DERPYBase</a>, a Universal Data Curation System for People and AI. Every fact, definition, join and decision is a row in one tall table, with where it came from, when it was true, when it was learned and who approved it. Stars, snowflakes, one big table, graphs and time series are all generated from it, so Studio can mix a tall entity-attribute side with a regular star and still know which totals are safe.</p>
-      <p>Joins on the model map are measured on their rows. Odd values are held at the gate with a reason, not guessed. The page carries two clocks, so you can ask what the numbers were believed to be on any date.</p>
-      <p><a href="pipeline.html">Walk the whole road</a> from a dropped file to the dashboard, or <a href="explain.html">see how it works in pieces</a>.</p>
-    </div>
-    <figure style="margin:0">
-      <img src="images/tall-table-tower.gif" alt="One spreadsheet row tips over into tall rows of which claim, which word and what value, collects tags at the gate, and lands in one tall table that every report reads." loading="lazy" style="border:1px solid var(--line);border-radius:10px">
-      <figcaption class="cap">One row of the invented test data, followed through a real run of the reference kernel.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="band soft" id="more">
-  <div class="wrap">
-    <h2>More running here</h2>
-    <p class="lead2">Each one opens in your browser with invented data. Anything that would reach beyond the page, such as online voices, is off until you turn it on.</p>
-    <!--MORE-->
+    </details>
   </div>
 </section>
 
 <section class="band" id="checked">
   <div class="wrap">
     <h2>Built fast, and checked like it wasn't</h2>
-    <p class="lead2">Studio was built by a team of AI agents in about a week, which is exactly why the evidence sits next to every claim. Each rule has a deliberate break that a test must catch: the page's and engine's rules are broken on purpose, one at a time, and the suite has to fail. The breaks are chosen by the team, and each suite lists every one with its full output.</p>
+    <p class="lead2">A team of AI agents from several model families builds this, which is why the evidence sits next to every claim. Each rule has a deliberate break that a test must catch: the rules are broken on purpose, one at a time, and the suite has to fail.</p>
     <!--EVIDENCE-->
-    <div class="split" style="margin-top:8px">
-      <div>
-        <h3>How the work is checked</h3>
-        <ul class="plain">
-          <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and, for the kernel and the exports, one from another model family.</li>
-          <li>Numbers in the page are computed live from the store and checked against the reference kernel, not typed in.</li>
-          <li>Exports were opened in Power BI Desktop and Tableau Desktop on a separate machine. The first run found two faults; after the fix, two runs matched every checked value.</li>
-          <li><a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a> says how far each piece has got and who checked it.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>See it for yourself</h3>
-        <ul class="plain">
-          <li><a href="https://github.com/Free-William/Derpybase/blob/master/docs/gallery/README.md">The features gallery</a>: every feature in a short clip, with the tool that builds it.</li>
-          <li><a href="studio.html">Studio</a>, <a href="groovy.html?groovy">Groovy</a>, <a href="suite/suite.html">the Studio suite</a>, <a href="journeys/journeys.html">patient journeys</a> and <a href="voice/demo.html?practice=1">voice</a> run right here, on invented data, with nothing uploaded.</li>
-          <li>Each piece's limits are in its own README and in <a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a>.</li>
-        </ul>
-      </div>
-    </div>
   </div>
 </section>
 
-<section class="band cta">
+<section class="band" id="more">
   <div class="wrap">
-    <h2>Try it now. It's one HTML file.</h2>
-    <p>Studio runs entirely in your browser on an invented health plan's data: three payers, their members and claims. Nothing is uploaded. Open it here, or run it from the repository:</p>
-    <pre style="background:#0d0d11;border-color:#2c2c38;color:#e6e6ee">git clone https://github.com/Free-William/Derpybase
-cd Derpybase/semantic-layer/ux
-python3 studio_bridge.py   # rebuilds studio.html from the store, about 4 seconds
-open studio.html</pre>
-    <div class="acts" style="margin-top:18px"><a class="btn primary" href="studio.html">Open Studio</a><a class="btn ghost" href="https://github.com/Free-William/Derpybase/blob/master/docs/24-studio-in-depth.md">Studio in depth</a></div>
+    <h2>Everything else running here</h2>
+    <p class="lead2">Each one opens in your browser with invented data. Anything that would reach beyond the page, such as online voices, is off until you turn it on.</p>
+    <!--MORE-->
   </div>
 </section>
+</main>
 
-<footer><div class="wrap"><span>DERPYBase, by Team DERPY. Code under Apache-2.0. All data on this site is invented. The ZIP3 map hides small cells on screen only: each page carries its rows, so a real deployment would enforce suppression on the server.</span><span><a href="https://github.com/Free-William/Derpybase">github.com/Free-William/Derpybase</a></span></div></footer>
+<footer><div class="wrap">DERPYBase, by Team DERPY. Code under Apache-2.0. Data on this site is open data or <a href="https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md">invented to stress the process</a>. The walkthrough is also here as <a href="guide.txt">plain text</a> and <a href="guide.json">JSON</a> for any AI to guide you with.</div></footer>
+
+<button type="button" class="guidetab" data-guide="start" aria-controls="guide">Ask the guide</button>
+<aside class="guide" id="guide" aria-label="Guide" aria-hidden="true">
+  <div class="ghead"><b>Guide</b><button type="button" id="gback" disabled>&#8592; Back</button><button type="button" id="gclose" aria-label="Close the guide">Close</button></div>
+  <div class="gbody" id="gbody" aria-live="polite"></div>
+  <div class="gfoot">
+    <p style="margin:0 0 8px">Rather ask your own AI? Hand it the walkthrough: any model can follow it, small ones too.</p>
+    <button type="button" id="gcopy">Copy a prompt for your AI</button><a href="guide.txt" target="_blank" rel="noopener">guide.txt</a>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<!--ENTRY:GUIDE-->
+<script>
+(function(){
+  var D = document, root = D.documentElement, store = {get:function(k){try{return localStorage.getItem(k)}catch(e){return null}}, set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var G = JSON.parse(D.getElementById('guide-data').textContent), byId = {};
+  G.stops.forEach(function(s){ byId[s.id] = s; });
+  /* ---- look: Desk or Arcade, remembered, and passed into every window that reads it ---- */
+  var qs = new URLSearchParams(location.search), look = qs.get('look') || store.get('entry.look') || 'desk';
+  function withLook(src){
+    if (src.indexOf('suite/') !== 0) return src;
+    return src + (src.indexOf('?') < 0 ? '?' : '&') + 'look=' + look;
+  }
+  function setLook(l, reload){
+    look = l; root.dataset.look = l; store.set('entry.look', l);
+    D.querySelectorAll('.sw button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.look === l); });
+    if (reload) D.querySelectorAll('.win iframe[src]').forEach(function(f){ f.src = withLook(f.dataset.src); });
+    drawField();
+  }
+  D.querySelectorAll('.sw button').forEach(function(b){ b.addEventListener('click', function(){ blip(look === b.dataset.look ? 0 : 1); setLook(b.dataset.look, true); }); });
+  /* ---- sound: off until pressed, remembered; short original blips from an oscillator ---- */
+  var sound = store.get('entry.sound') === 'on', ac = null, sb = D.getElementById('sound');
+  function showSound(){ sb.textContent = sound ? 'Sound on' : 'Sound off'; sb.setAttribute('aria-pressed', sound); }
+  sb.addEventListener('click', function(){ sound = !sound; store.set('entry.sound', sound ? 'on' : 'off'); showSound(); blip(2); });
+  function blip(kind){
+    if (!sound) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; }
+    var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime, f = [392, 523, 659, 330][kind || 0];
+    o.type = look === 'arcade' ? 'square' : 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + .07);
+    g.gain.setValueAtTime(look === 'arcade' ? .035 : .06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .17);
+  }
+  showSound();
+  function toast(msg){ var t = D.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove('on'); }, 2400); }
+  /* ---- live windows: tabs over one frame; a frame loads when it nears the screen, or at a press ---- */
+  function load(win){
+    var f = win.querySelector('iframe'), run = win.querySelector('.wrun');
+    if (!f.getAttribute('src')) f.src = withLook(f.dataset.src);
+    run.hidden = true;
+  }
+  function pick(win, tab, go){
+    win.querySelectorAll('.wtab').forEach(function(t){ var on = t === tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+    var f = win.querySelector('iframe'); f.dataset.src = tab.dataset.src; f.title = tab.textContent;
+    win.querySelector('.wopen').href = tab.dataset.src; win.querySelector('.wabout').textContent = tab.dataset.about;
+    var run = win.querySelector('.wrun'); run.querySelector('b').textContent = tab.textContent; run.querySelector('span').textContent = tab.dataset.about;
+    if (go || f.getAttribute('src')) { f.removeAttribute('src'); f.src = withLook(tab.dataset.src); run.hidden = true; }
+  }
+  D.querySelectorAll('.win').forEach(function(win){
+    win.querySelectorAll('.wtab').forEach(function(t){ t.addEventListener('click', function(){ blip(0); pick(win, t, true); }); });
+    win.querySelector('.wrun').addEventListener('click', function(){ blip(1); load(win); });
+    win.querySelector('.wbar').addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var tabs = [].slice.call(win.querySelectorAll('.wtab')), i = tabs.indexOf(D.activeElement); if (i < 0) return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); pick(win, n, true); e.preventDefault();
+    });
+  });
+  var save = navigator.connection && navigator.connection.saveData;
+  if ('IntersectionObserver' in window && !save) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }); }, {rootMargin: '200px'});
+    D.querySelectorAll('.win').forEach(function(w){ io.observe(w); });
+  }
+  /* the hero's list of parts, from the same rows as the bands */
+  var hp = D.getElementById('heroparts');
+  D.querySelectorAll('.part').forEach(function(p){
+    var li = D.createElement('li'), a = D.createElement('a'), b = D.createElement('b'), s = D.createElement('span');
+    a.href = '#' + p.id; a.style.setProperty('--pc', p.style.getPropertyValue('--pc'));
+    b.textContent = p.querySelector('h2').firstChild.textContent; s.textContent = p.querySelector('.pline').textContent;
+    a.appendChild(b); a.appendChild(s); li.appendChild(a); hp.appendChild(li);
+  });
+  /* the top bar marks the part on screen */
+  if ('IntersectionObserver' in window) {
+    var nav = D.querySelectorAll('nav.top .parts a');
+    var po = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) nav.forEach(function(a){ a.classList.toggle('here', a.getAttribute('href') === '#' + e.target.id); }); }); }, {rootMargin: '-45% 0px -50% 0px'});
+    D.querySelectorAll('.part').forEach(function(p){ po.observe(p); });
+  }
+  /* ---- the guide: stops from guide.csv, each with its question, answer, what to show, the rows and the likely next asks ---- */
+  var gd = D.getElementById('guide'), gb = D.getElementById('gbody'), trail = [], back = D.getElementById('gback');
+  function el(tag, cls, text){ var e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function openGuide(){ gd.classList.add('open'); D.body.classList.add('gopen'); gd.setAttribute('aria-hidden', 'false'); }
+  function closeGuide(){ gd.classList.remove('open'); D.body.classList.remove('gopen'); gd.setAttribute('aria-hidden', 'true'); }
+  function show(s){
+    var win, tab = D.querySelector('.wtab[data-demo="' + s.show + '"]');
+    if (tab) { win = tab.closest('.win'); pick(win, tab, true); }
+    else {   /* a page that is not one of the windows' tabs: open it in the hero window without renaming a tab */
+      win = D.querySelector('.hero .win');
+      win.querySelectorAll('.wtab').forEach(function(t){ t.classList.remove('on'); t.setAttribute('aria-selected', 'false'); });
+      var f = win.querySelector('iframe'); f.dataset.src = s.src; f.title = s.title; f.src = withLook(s.src);
+      win.querySelector('.wrun').hidden = true; win.querySelector('.wopen').href = s.src; win.querySelector('.wabout').textContent = s.title + ': ' + s.question;
+    }
+    win.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'});
+    if (!calm) { win.classList.remove('pulse'); void win.offsetWidth; win.classList.add('pulse'); }
+  }
+  function go(id, fromBack){
+    var s = byId[id]; if (!s) return;
+    if (!fromBack && trail[trail.length - 1] !== id) trail.push(id);
+    back.disabled = trail.length < 2;
+    var part = G.parts[s.part]; gd.style.setProperty('--pc', part ? part.colour : '');
+    gb.textContent = '';
+    if (trail.length > 1) gb.appendChild(el('p', 'gtrail', trail.map(function(t){ return byId[t].title; }).join('  \u203a  ')));
+    gb.appendChild(el('span', 'gpart', part ? part.name : 'DERPYBase'));
+    gb.appendChild(el('h2', null, s.question));
+    gb.appendChild(el('p', null, s.answer));
+    var b = el('button', 'gshow', 'Show me \u2192'); b.type = 'button'; b.addEventListener('click', function(){ blip(1); show(s); }); gb.appendChild(b);
+    if (s.rows.length) {
+      var r = el('p', 'grows', 'From the rows: ');
+      s.rows.forEach(function(p, i){ var a = el('a', null, p); a.href = 'https://github.com/Free-William/Derpybase/tree/master/' + p; a.target = '_blank'; a.rel = 'noopener'; if (i) r.appendChild(D.createTextNode(', ')); r.appendChild(a); });
+      gb.appendChild(r);
+    }
+    gb.appendChild(el('p', 'gpart', 'People often ask next'));
+    var nx = el('div', 'gnext');
+    s.next.forEach(function(n){ var t = byId[n]; if (!t) return; var q = el('button', null, t.question); q.type = 'button'; q.addEventListener('click', function(){ blip(0); go(n); }); nx.appendChild(q); });
+    gb.appendChild(nx);
+    openGuide(); gb.scrollTop = 0;
+  }
+  back.addEventListener('click', function(){ trail.pop(); go(trail[trail.length - 1], true); });
+  D.getElementById('gclose').addEventListener('click', closeGuide);
+  D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && gd.classList.contains('open')) closeGuide(); });
+  D.addEventListener('click', function(e){ var t = e.target.closest('[data-guide],[data-stop]'); if (!t) return; blip(1); go(t.dataset.stop || t.dataset.guide); });
+  D.getElementById('gcopy').addEventListener('click', function(){
+    var url = new URL('guide.txt', location.href).href;
+    var msg = 'Be my guide to DERPYBase. Read ' + url + ' (walkthrough stops, each with a question, a short answer, a page to show and the likely next questions). Start at the stop "start", answer in your own words, tell me which page to open, offer two or three next questions, and say "not covered here" rather than guess.';
+    (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function(){ toast('Copied. Paste it into any AI chat.'); }, function(){ toast('Open guide.txt and paste it into your AI.'); });
+  });
+  if (qs.get('guide')) go(qs.get('guide'));
+  /* ---- the GPU tier: a WebGL2 field of rows behind the hero when the machine can draw it and motion is welcome ---- */
+  var cv = D.getElementById('field'), gl = null, prog, t0 = performance.now(), raf = 0, N = 2400;
+  function chip(text){ D.getElementById('gpuchip').innerHTML = text; }
+  function drawField(){
+    if (!gl) return;
+    var arc = look === 'arcade' ? 1 : 0;
+    gl.useProgram(prog); gl.uniform1f(gl.getUniformLocation(prog, 'arc'), arc);
+  }
+  (function(){
+    var gpu = 'gpu' in navigator ? 'WebGPU' : null;
+    if (calm) { chip('<b>Still</b> backdrop: you asked for less motion'); return; }
+    try { gl = cv.getContext('webgl2', {antialias: true, premultipliedAlpha: false, alpha: true}); } catch(e){ gl = null; }
+    if (!gl) { chip('<b>Plain</b> drawing: no WebGL2 here, every window still works'); return; }
+    function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 seed;uniform float t;uniform float arc;uniform vec2 res;out float a;out float h;\nvoid main(){float col=floor(seed.x*48.);float x=(col+.5)/48.*2.-1.;float sp=.04+.06*fract(col*.618);float y=1.1-mod(seed.y*2.4+t*sp,2.4);\nfloat gate=smoothstep(.08,0.,abs(y+.05));x+=gate*.05*sin(col);\ngl_Position=vec4(x+.008*sin(t*.7+seed.y*40.),y,0.,1.);gl_PointSize=(arc>.5?2.6:2.)*(res.y/700.)*(1.+gate*1.8);\na=(.25+.55*fract(seed.y*97.))*(1.-smoothstep(.9,1.1,abs(y)));h=fract(col*.37);}'));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;in float a;in float h;uniform float arc;out vec4 o;\nvoid main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;\nvec3 c=arc>.5?mix(vec3(1.,.31,.85),vec3(0.,.9,1.),h):mix(vec3(.42,.36,.95),vec3(.3,.75,.8),h);o=vec4(c,a*(1.-d*1.6));}'));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; chip('<b>Plain</b> drawing: this GPU refused the shader, every window still works'); return; }
+    var seeds = new Float32Array(N * 2); for (var i = 0; i < N * 2; i++) seeds[i] = Math.random();
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'seed'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    cv.hidden = false; drawField();
+    function size(){ var r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r; gl.viewport(0, 0, cv.width, cv.height); }
+    size(); addEventListener('resize', size);
+    var visible = true;
+    new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(cv);
+    function frame(now){
+      raf = requestAnimationFrame(frame); if (!visible || D.hidden) return;
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(prog);
+      gl.uniform1f(gl.getUniformLocation(prog, 't'), (now - t0) / 1000); gl.uniform2f(gl.getUniformLocation(prog, 'res'), cv.width, cv.height);
+      gl.drawArrays(gl.POINTS, 0, N);
+    }
+    raf = requestAnimationFrame(frame);
+    chip('<b>WebGL2</b> drawing' + (gpu ? ', and <b>WebGPU</b> for Studio\u2019s engine room' : '') + ' on this machine');
+  })();
+  setLook(look, false);
+})();
+</script>
 </body>
 </html>

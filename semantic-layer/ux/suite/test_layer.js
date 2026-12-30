@@ -92,6 +92,9 @@ module.exports = async function (p, ok, go, settle, errs) {
   const s6 = await st(); ok(s6.ds === 'gw-stays' && (await p.evaluate(() => SUITE_LAYERS.active())).join() === 'gearwell,world', 'L-09f a table of another layer opens with one press and both layers stay on');
   await p.locator('.lychip', { hasText: 'World in numbers' }).click(); await settle(800);
   ok((await p.evaluate(() => SUITE_LAYERS.active())).join() === 'gearwell', 'L-09g pressing a layer chip turns it off again');
+  await go('?ds=wd-year&layers=gearwell&side=1'); await settle(3500);   // the entry page's "Two layers meet" link, after another visit
+  const sd = await p.evaluate(() => { const d = SUITE_APP.st.ext.dash || {}; return { on: d.on, ds: (d.sheets || []).map(s => s.ds) }; });
+  ok(sd.on && sd.ds.join() === 'wd-year,gw-year', 'L-09h a link with &side=1 opens the layers side by side, even after the address was rewritten (' + sd.ds.join(', ') + ')');
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

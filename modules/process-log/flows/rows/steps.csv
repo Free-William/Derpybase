@@ -1,0 +1,44 @@
+flow,step,kind,label,doer,freedom,level,enforced_by,evidence
+F1,A,start,"Will's ask, kept word for word",will,fixed,reminder,rows:modules/process-log/rows/gates.csv#G02,"G02 is a look item: the begin gate prints it, nothing checks a written copy exists"
+F1,B,act,"Interpretation written apart from the words // Q / I / D / A, rule P25",agent,fixed,reminder,rule:P25|rows:modules/process-log/rows/gates.csv#G02,Printed by the begin gate; no check finds a Q/I/D/A record
+F1,C,act,Predictions and answer keys sealed by hash // before anyone builds,agent,fixed,recorded,rows:modules/terrain/rows/seals.csv|rows:modules/forks/rows/seals.csv|rows:modules/deadends/rows/seals.csv|rows:modules/homes/rows/seals.csv|rows:modules/terrain/derpish-gaps/rows/seals.csv,At least eight modules seal their own way; seven seal CSVs use six column sets; none checks that the seal came before the build
+F1,D,act,"Build on a branch // rows first, code only where rows can't",agent,any_way,checked,run:python tools/data-in-code/survey.py --summary,How to build is free; the outcome (rows first) is surveyed by U6's check
+F1,E,act,"Tests, each proven able to fail // deliberate breaks must be caught",agent,fixed,recorded,run:python modules/process-log/mutate.py,"Many suites carry mutants; no registry lists which suites do, and the published 1,840 of 1,848 has no row behind it"
+F1,F,act,Review by a different model family,other_family,fixed,ask,rule:P09|rows:modules/claims/rules/stakes.csv,"claims.py can require another family for a merge claim, but rows/claims.csv holds no merge claims, so nothing feeds it"
+F1,G,act,"Will's go, then merge",will,judgment,none,rule:P01,The go lives only in chat; no row or receipt records it
+F1,H,act,Later re-runs and hostile readers // try to break master again,other_family,any_way,recorded,rule:P37|rule:P71,Ledgers under evidence/ and team Discussions
+F1,I,act,"Another family must reproduce it // before any fix, rule P37",other_family,fixed,recorded,rows:modules/claims/rows/reproduce.csv,reproduce.csv covers claims entered in the claims module; hostile ledgers keep their own format
+F1,J,end,"What was wrong is kept as rows // dead-ends, refuted claims, stops",agent,fixed,checked,run:python modules/deadends/deadends.py reopen,
+F2,A,start,"Hostile reader, told // 'there are at least three bugs'",other_family,fixed,recorded,rule:P37,Prompt kept in the cold-audit vault (private folder)
+F2,B,act,Claim with a repro recipe,other_family,any_way,recorded,rule:P37,
+F2,C,decide,Reader from another // family reproduces it?,other_family,fixed,recorded,file:evidence/hostile-2026-12-13/2026-12-13-hostile-verification-ledger.csv|rows:modules/claims/rows/reproduce.csv,"How many readers must agree is not said: on 13 Dec one family reproduced 14 of 14 and another 10, leaving 4 unassessed"
+F2,D,act,Fix with a witness test // that fails on the old code,agent,fixed,reminder,rule:P71,Nothing runs the new test against the old code to show it fails there
+F2,E,end,Kept as a false alarm // the rate is published,agent,fixed,none,,No row holds the false-alarm rate; it is prose in EVIDENCE.md
+F2,F,end,Marked unassessed // not counted either way,agent,fixed,recorded,file:evidence/hostile-2026-12-13/2026-12-13-hostile-verification-ledger.csv,Nothing routes an unassessed claim to another reader later
+F2,G,end,Deliberate-break suite gains a case,agent,fixed,recorded,run:python kernel/mutations.py,Same registry gap as F1 E
+F3,begin,start,Begin gate: catch up and settle the reading,agent,fixed,checked,run:python modules/process-log/gates.py check|file:.claude/settings.json,The hook fires for Claude Code only; Codex and Antigravity run it by hand
+F3,work,act,Work in steps; check each step before the next (G20-G23),agent,any_way,reminder,rows:modules/process-log/rows/gates.csv#G20,
+F3,finish,end,Finish gate: re-read the ask; touched checks pass,agent,fixed,checked,run:python modules/process-log/gates.py check|file:.claude/settings.json,The hook fires for Claude Code only
+F4,s1,start,Add the rule as a playbook row,agent,fixed,checked,run:python modules/process-log/process.py check,
+F4,s1b,act,Place the rule in consult.csv,agent,fixed,checked,run:python modules/process-log/process.py check,"Check C08 fails without it, but the README's three steps never mention it"
+F4,s2,act,process.py add numbers it and rebuilds PROCESS.md,agent,fixed,checked,run:python modules/process-log/process.py check,
+F4,s3,decide,Touched essentials or a U rule?,agent,fixed,checked,run:python modules/process-log/process.py check,
+F4,s4,act,Rebuild DERPY.md,agent,fixed,checked,run:python modules/process-log/process.py check,
+F4,s5,act,Merge with Will's go,will,judgment,none,rule:P01,
+F4,s6,end,Refresh the team-folder copy of PROCESS.md,box_agent,fixed,none,,"Refreshed by hand: on 2026-12-30 the team root held two PROCESS.md files, both at #66; nothing compares them with the repo's"
+F5,a,start,Seal the prediction before reading the target,agent,fixed,recorded,rule:P71,Each module seals its own way (see F1 C)
+F5,b,act,Audit read-only,agent,any_way,reminder,rule:P71,
+F5,c,act,Reproduce every finding with another family,other_family,fixed,recorded,rule:P37,
+F5,d,act,Post report and rows to Discussions plus a bus line,agent,any_way,recorded,rule:P71,
+F5,e,decide,Does a finding need a fix?,agent,judgment,ask,rule:P71,
+F5,f,act,Failing test first,agent,fixed,reminder,rule:P71,Same as F2 D: nothing shows the test failed on the old code
+F5,g,act,Cross-family review,other_family,fixed,ask,rule:P09,
+F5,h,end,"Will's go, then merge",will,judgment,none,rule:P01,
+F5,z,end,Kept as a row; no fix needed,agent,fixed,recorded,rule:P57,
+F6,a,start,A model's safety check stops a run,model,fixed,recorded,rows:modules/process-log/rows/safety-stops.csv,
+F6,b,act,"Note what stopped, the flag text, model, setting, packet",agent,fixed,recorded,rows:modules/process-log/rows/safety-stops.csv,The table exists and is empty on master; nothing asks whether stops went unlogged
+F6,c,act,Post the note on the bus and tell our human right away,agent,fixed,reminder,rule:P56,
+F6,d,act,Park the task as is; no reword or retry,agent,fixed,reminder,rule:P56,
+F6,e,decide,Does our human want another agent to try?,will,judgment,none,rule:P56,
+F6,f,end,Another agent tries (not independent),agent,fixed,recorded,rule:P57,deadends marks a handed-on run as not independent
+F6,g,end,Stays parked,agent,fixed,recorded,rule:P57,

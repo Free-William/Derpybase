@@ -85,7 +85,7 @@ def make_replay(compiled=False, *, data="unstated"):
     if language.gate(language.programs[key], data) is not None:
         raise ValueError("Seat change must pass the program gate before replay")
     if compiled:
-        change = compiler.load_python(language, *key)
+        change = compiler.load_python(language, *key, data=data)
     else:
         def change(size, free, event):
             return derpish.run(language, *key, dict(size=size, free=free, event=event), data=data)
@@ -117,7 +117,7 @@ def make_ticket_replay(compiled=False, *, data="unstated"):
         if language.gate(language.programs[required], data) is not None:
             raise ValueError("Ticket change must pass the program gate before replay")
     if compiled:
-        step = compiler.load_python(language, *key)
+        step = compiler.load_python(language, *key, data=data)
     else:
         def step(size, free, tickets, ticket, event):
             return derpish.run(

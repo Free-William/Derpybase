@@ -31,7 +31,7 @@ class BikeGuard(unittest.TestCase):
             self.assertTrue(ok, (label, why))
 
         key = "thing list", "business"
-        loaded = compiler.load_python(lang, *key)
+        loaded = compiler.load_python(lang, *key, data="sandbox")
         loans = [dict(bike=2, start=s, due=d, back=b) for s in range(1, 4)
                  for d in range(s, 5) for b in [0, *range(s + 1, 6)]]
         held = clear = 0

@@ -14,9 +14,9 @@ def engines(lang, name):
     assert lang.programs[key]["approval"] == "proposed"
     assert not d.round_trip(lang, *key)
     ns = {}
-    exec(compiler.to_python(lang, *key), ns)
+    exec(compiler.to_python(lang, *key, data="sandbox"), ns)
     return (lambda rows: d.run(lang, *key, {"it": rows}, data="sandbox"),
-            compiler.load_python(lang, *key), ns["answer"])
+            compiler.load_python(lang, *key, data="sandbox"), ns["answer"])
 
 
 def test_parcel_returns():

@@ -34,6 +34,13 @@ def rows(name, root=ROWS):
         return list(csv.DictReader(f))
 
 
+def inside(root, rel):
+    """The real path of rel under root, or None when it leaves root (../, an absolute path, a link out)."""
+    base = os.path.realpath(root)
+    full = os.path.realpath(os.path.join(base, rel))
+    return full if full == base or full.startswith(base + os.sep) else None
+
+
 def _glob(pattern):
     """fnmatch with ** spanning folders and a leading **/ matching the top level too."""
     rx = re.escape(pattern).replace(r"\*\*/", "(?:.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
@@ -48,22 +55,31 @@ def tracked(root=ROOT):
 def in_scope(files, scope, frozen):
     keep = [_glob(r["glob"]) for r in scope]
     skip = [_glob(r["glob"]) for r in frozen]
+    files = [f.replace("\\", "/") for f in files]
     return sorted(f for f in files if any(k.match(f) for k in keep) and not any(s.match(f) for s in skip))
 
 
 def pattern_hits(paths, patterns, allowed_prs, root=ROOT):
-    """Yield (pattern row, path, line number, matched text) for every hit."""
+    """Yield (pattern row, path, line number, matched text) for every hit. A claim wrapped onto the next line
+    of the same paragraph is caught too, reported on the line where it starts."""
     compiled = [(p, re.compile(p["pattern"])) for p in patterns]
     for path in paths:
+        full = inside(root, path)
         try:
-            with open(os.path.join(root, path), encoding="utf-8") as f:
+            with open(full or "", encoding="utf-8") as f:
                 lines = f.read().splitlines()
         except (OSError, UnicodeDecodeError):
             continue
         for n, line in enumerate(lines, 1):
+            nxt = lines[n] if n < len(lines) else ""
+            joined = line.rstrip() + " " + nxt.lstrip() if line.strip() and nxt.strip() else None
             for p, rx in compiled:
-                for m in rx.finditer(line):
-                    if p["truth"] == "DT14" and m.group(1) in allowed_prs:
+                found = [m for m in rx.finditer(line)]
+                if joined:
+                    cut = len(line.rstrip())
+                    found += [m for m in rx.finditer(joined) if m.start() < cut < m.end()]
+                for m in found:
+                    if p["truth"] == "DT14" and m.lastindex and m.group(1) in allowed_prs:
                         continue
                     yield p, path, n, m.group(0)
 
@@ -75,27 +91,53 @@ def _match(row, cond):
     return row.get(col.strip(), "") == val
 
 
+def _dupes(items, what="id"):
+    seen, out = set(), []
+    for r in items:
+        if r[what] in seen:
+            out.append((r[what], "duplicate %s" % what))
+        seen.add(r[what])
+    return out
+
+
 EXPECT = re.compile(r"^([^=~!]+?)(!~|~|=)(.*)$")
 
 
-def tie_problems(ties, root=ROOT):
+def tie_problems(ties, root=ROOT, truths=None):
     """Each tie names a rows file, an optional row selector (col=value) and an expectation:
     col=value, col~text (contains) or col!~text (doesn't contain). Every selected row must meet it."""
-    out = []
+    out = _dupes(ties)
+    ids = {t["id"] for t in truths} if truths is not None else None
     for t in ties:
-        path = os.path.join(root, t["rows"])
+        if ids is not None and t.get("truth") not in ids:
+            out.append((t["id"], "unknown truth %s" % t.get("truth")))
+        path = inside(root, t["rows"])
+        if path is None:
+            out.append((t["id"], "%s is outside the repository" % t["rows"]))
+            continue
         if not os.path.exists(path):
             out.append((t["id"], "%s is missing" % t["rows"]))
             continue
         with open(path, newline="", encoding="utf-8") as f:
-            data = list(csv.DictReader(f))
-        picked = [r for r in data if _match(r, t["where"])]
+            reader = csv.DictReader(f)
+            data = list(reader)
+            header = set(reader.fieldnames or [])
+        if t["where"] and "=" not in t["where"]:
+            out.append((t["id"], "selector %r is not col=value" % t["where"]))
+            continue
+        if t["where"] and t["where"].split("=", 1)[0].strip() not in header:
+            out.append((t["id"], "%s has no column %s" % (t["rows"], t["where"].split("=", 1)[0].strip())))
+            continue
         exp = t["expect"]
         parsed = EXPECT.match(exp)
         if not parsed:
             out.append((t["id"], "expectation %r is not col=value, col~text or col!~text" % exp))
             continue
         col, op, text = parsed.groups()
+        if col not in header:
+            out.append((t["id"], "%s has no column %s" % (t["rows"], col)))
+            continue
+        picked = [r for r in data if _match(r, t["where"])]
         if op == "!~":
             good = lambda r: text not in r.get(col, "")  # noqa: E731
         elif op == "~":
@@ -118,6 +160,9 @@ def register_problems(register, truths, root=ROOT):
     ids = {t["id"] for t in truths}
     out, seen = [], set()
     for r in register:
+        if inside(root, r["file"]) is None:
+            out.append((r["id"], "%s is outside the repository" % r["file"]))
+            continue
         if r["id"] in seen:
             out.append((r["id"], "duplicate id"))
         seen.add(r["id"])
@@ -136,21 +181,24 @@ def register_problems(register, truths, root=ROOT):
 
 def pattern_problems(patterns, truths):
     ids = {t["id"] for t in truths}
-    out = []
+    out = _dupes(patterns)
     for p in patterns:
         if p["truth"] not in ids:
             out.append((p["id"], "unknown truth %s" % p["truth"]))
         if p["status"] not in ("enforced", "watch"):
             out.append((p["id"], "status must be enforced or watch"))
         try:
-            re.compile(p["pattern"])
+            rx = re.compile(p["pattern"])
         except re.error as e:
             out.append((p["id"], "pattern doesn't compile: %s" % e))
+            continue
+        if p["truth"] == "DT14" and rx.groups < 1:
+            out.append((p["id"], "a pull-link pattern needs a group around the number (allowed links are by number)"))
     return out
 
 
 def truth_problems(truths):
-    out = []
+    out = _dupes(truths)
     for t in truths:
         for col in ("id", "topic", "truth", "decided", "source"):
             if not t[col].strip():
@@ -158,8 +206,9 @@ def truth_problems(truths):
     return out
 
 
-PR_LINK = re.compile(r"\[([^\]]*)\]\(https://github\.com/Free-William/Derpybase/pull/([0-9]+)\)", re.I)
-PR_BARE = re.compile(r"https://github\.com/Free-William/Derpybase/pull/([0-9]+)", re.I)
+_PR = r"https?://github\.com/Free-William/Derpybase/pull/([0-9]+)(?:/[^\s)#]*)?(?:#[^\s)]*)?"
+PR_LINK = re.compile(r"\[([^\]]*)\]\(" + _PR + r"\)", re.I)
+PR_BARE = re.compile(_PR, re.I)
 
 
 def unlink(text, allowed=()):
@@ -190,22 +239,42 @@ def slug(text):
     return text.replace(" ", "-")
 
 
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1")
+
+
+def fenced(lines):
+    """Yield (line number, line, inside a fence) with GitHub's rules: ``` or ~~~, closed by the same mark
+    at least as long."""
+    open_mark = None
+    for n, line in enumerate(lines, 1):
+        m = FENCE.match(line)
+        if open_mark is None and m:
+            open_mark = m.group(1)
+            yield n, line, True
+        elif open_mark is not None:
+            if m and m.group(1)[0] == open_mark[0] and len(m.group(1)) >= len(open_mark) and not line.strip()[len(m.group(1)):].strip():
+                open_mark = None
+            yield n, line, True
+        else:
+            yield n, line, False
+
+
 def anchors(path):
     """Every anchor a markdown file offers, with GitHub's -1, -2 suffixes for repeated headings."""
-    seen, out, fence = {}, set(), False
+    seen, out = {}, set()
     with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.lstrip().startswith("```"):
-                fence = not fence
-            if fence:
-                continue
-            out.update(EXPLICIT.findall(line))
-            m = HEADING.match(line)
-            if m:
-                s = slug(m.group(2))
-                n = seen.get(s, 0)
-                out.add(s if n == 0 else "%s-%d" % (s, n))
-                seen[s] = n + 1
+        lines = f.read().splitlines()
+    for _, line, in_fence in fenced(lines):
+        if in_fence:
+            continue
+        out.update(EXPLICIT.findall(line))
+        m = HEADING.match(line)
+        if m:
+            s = slug(m.group(2))
+            n = seen.get(s, 0)
+            out.add(s if n == 0 else "%s-%d" % (s, n))
+            seen[s] = n + 1
     return out
 
 
@@ -214,17 +283,14 @@ def anchor_problems(paths, root=ROOT):
     cache, out = {}, []
     for path in paths:
         try:
-            with open(os.path.join(root, path), encoding="utf-8") as f:
+            with open(inside(root, path) or "", encoding="utf-8") as f:
                 lines = f.read().splitlines()
         except (OSError, UnicodeDecodeError):
             continue
-        fence = False
-        for n, line in enumerate(lines, 1):
-            if line.lstrip().startswith("```"):
-                fence = not fence
-            if fence:
+        for n, line, in_fence in fenced(lines):
+            if in_fence:
                 continue
-            for m in LINK.finditer(line):
+            for m in LINK.finditer(CODE_SPAN.sub("", line)):
                 target = m.group(1) or m.group(2) or ""
                 if "#" not in target:
                     continue
@@ -242,7 +308,10 @@ def anchor_problems(paths, root=ROOT):
                     dest = path
                 if not dest.endswith(".md") or not frag:
                     continue
-                full = os.path.join(root, *dest.split("/"))
+                full = inside(root, dest)
+                if full is None:
+                    out.append((path, n, "%s#%s (outside the repository)" % (dest, frag)))
+                    continue
                 if not os.path.exists(full):
                     out.append((path, n, "%s#%s (no such file)" % (dest, frag)))
                     continue
@@ -253,24 +322,71 @@ def anchor_problems(paths, root=ROOT):
     return out
 
 
+NUMBER = re.compile(r"\[0-9|\\d")
+
+
+def uncaptured(pattern):
+    """How many number classes ([0-9...] or \\d) in a pattern sit outside every capturing group."""
+    depth, stack, count, i = 0, [], 0, 0
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "\\":
+            if pattern[i + 1:i + 2] == "d" and depth == 0:
+                count += 1
+            i += 2
+            continue
+        if c == "(":
+            cap = not pattern.startswith("(?", i) or pattern.startswith("(?P<", i)
+            stack.append(cap)
+            depth += cap
+        elif c == ")" and stack:
+            depth -= stack.pop()
+        elif c == "[":
+            end = pattern.find("]", i + 2)
+            if pattern.startswith("[0-9", i) and depth == 0:
+                count += 1
+            i = end + 1 if end > 0 else i + 1
+            continue
+        i += 1
+    return count
+
+
+def _source_row(q, root):
+    src = inside(root, q["source"])
+    if src is None or not os.path.exists(src):
+        return None, None
+    with open(src, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        return next(reader, {}), set(reader.fieldnames or [])
+
+
 def quote_problems(quotes, root=ROOT):
     """A number a doc quotes from measured rows must equal the row: file, a pattern whose groups are the
-    numbers, and the source columns they come from (first row of the source file)."""
-    out = []
+    numbers, and the source columns they come from (first row of the source file). Every number in the
+    pattern is captured, so 'N of M' can't keep a stale M."""
+    out = _dupes(quotes)
     for q in quotes:
-        src = os.path.join(root, q["source"])
-        doc = os.path.join(root, q["file"])
-        if not (os.path.exists(src) and os.path.exists(doc)):
+        doc = inside(root, q["file"])
+        if doc is None or inside(root, q["source"]) is None:
+            out.append((q["id"], "%s or %s is outside the repository" % (q["file"], q["source"])))
+            continue
+        row, header = _source_row(q, root)
+        if row is None or not os.path.exists(doc):
             out.append((q["id"], "%s or %s is missing" % (q["file"], q["source"])))
             continue
-        with open(src, newline="", encoding="utf-8") as f:
-            row = next(csv.DictReader(f), {})
+        cols = q["columns"].split("|")
+        unknown = [c for c in cols if c not in header]
+        if unknown:
+            out.append((q["id"], "%s has no column %s" % (q["source"], ", ".join(unknown))))
+            continue
+        if uncaptured(q["pattern"]):
+            out.append((q["id"], "a number in the pattern is not captured, so it can't be checked or synced"))
+            continue
         with open(doc, encoding="utf-8") as f:
             text = f.read()
         hits = list(re.finditer(q["pattern"], text))
         if not hits:
             out.append((q["id"], "%s no longer quotes %s" % (q["file"], q["pattern"])))
-        cols = q["columns"].split("|")
         for m in hits:
             if len(m.groups()) != len(cols):
                 out.append((q["id"], "pattern has %d numbers but columns name %d" % (len(m.groups()), len(cols))))
@@ -282,28 +398,40 @@ def quote_problems(quotes, root=ROOT):
 
 
 def sync_quotes(quotes, root=ROOT):
-    """Rewrite each quoted number to its row's value, written with thousands commas. Returns the files changed."""
-    changed = []
+    """Rewrite each quoted number to its row's value, written with thousands commas. Returns the files changed.
+    Refuses (ValueError, nothing written) when any quote row can't be synced safely: a file outside the
+    repository, a column the source doesn't have or leaves blank, or a number the pattern doesn't capture."""
+    plans, refuse = [], []
     for q in quotes:
-        src, doc = os.path.join(root, q["source"]), os.path.join(root, q["file"])
-        with open(src, newline="", encoding="utf-8") as f:
-            row = next(csv.DictReader(f), {})
+        doc = inside(root, q["file"])
+        row, header = _source_row(q, root) if inside(root, q["source"]) else (None, None)
+        if doc is None or row is None or not os.path.exists(doc):
+            refuse.append("%s: %s or %s is missing or outside the repository" % (q["id"], q["file"], q["source"]))
+            continue
+        cols = q["columns"].split("|")
+        bad = [c for c in cols if c not in header or not row.get(c, "").replace(",", "").isdigit()]
+        if bad:
+            refuse.append("%s: %s has no whole number in %s" % (q["id"], q["source"], ", ".join(bad)))
+            continue
+        rx = re.compile(q["pattern"])
+        if uncaptured(q["pattern"]) or rx.groups != len(cols):
+            refuse.append("%s: the pattern's groups don't match its columns one for one" % q["id"])
+            continue
+        plans.append((q, doc, rx, ["{:,}".format(int(row[c].replace(",", ""))) for c in cols]))
+    if refuse:
+        raise ValueError("not synced: " + "; ".join(refuse))
+    changed = []
+    for q, doc, rx, wants in plans:
         with open(doc, encoding="utf-8") as f:
             text = f.read()
-        cols = q["columns"].split("|")
 
         def fix(m):
-            if len(m.groups()) != len(cols):
-                return m.group(0)
             out, last = [], m.start()
-            for i, col in enumerate(cols, 1):
-                want = row.get(col, "")
-                if want.isdigit():
-                    want = "{:,}".format(int(want))
+            for i, want in enumerate(wants, 1):
                 out.append(text[last:m.start(i)] + want)
                 last = m.end(i)
             return "".join(out) + text[last:m.end()]
-        new = re.sub(q["pattern"], fix, text)
+        new = rx.sub(fix, text)
         if new != text:
             with open(doc, "w", encoding="utf-8") as f:
                 f.write(new)
@@ -326,7 +454,7 @@ def check(show_watch=False, root=ROOT, rows_dir=ROWS):
     for path, n, target in anchor_problems(sorted(set(paths) | {p for p in tracked(root) if p.startswith("site/") and p.endswith(".html")}), root):
         bad += 1
         print("ANCHOR %s:%d %s has no such heading" % (path, n, target))
-    for tid, why in tie_problems(rows("ties.csv", rows_dir), root):
+    for tid, why in tie_problems(rows("ties.csv", rows_dir), root, truths):
         bad += 1
         print("TIE %s %s" % (tid, why))
     found = quote_problems(rows("quotes.csv", rows_dir), root) + register_problems(rows("register.csv", rows_dir), truths, root) + truth_problems(truths)
@@ -351,7 +479,12 @@ def main(argv):
                 print("unlinked", path)
         return 0
     if argv[:1] == ["--sync"]:
-        for path in sync_quotes(rows("quotes.csv")):
+        try:
+            changed = sync_quotes(rows("quotes.csv"))
+        except ValueError as e:
+            print(e)
+            return 1
+        for path in changed:
             print("synced", path)
         return 0
     return 1 if check(show_watch="--watch" in argv) else 0

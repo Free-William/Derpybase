@@ -16,10 +16,10 @@ python3 tools/doc-truth/test_truth.py       # the checker's own tests, then the 
 | File | One row is | Checked by |
 |---|---|---|
 | [`rows/truths.csv`](rows/truths.csv) | a decision that holds today: what it says, what it replaced, when, who decided, and the rows it lives in | every row has its text, date and source |
-| [`rows/patterns.csv`](rows/patterns.csv) | wording the decision replaced, as a regular expression; `enforced` fails the run, `watch` waits on an open change | each names a real truth and compiles; tests hold a stale and a current line for each |
+| [`rows/patterns.csv`](rows/patterns.csv) | wording the decision replaced, as a regular expression; `enforced` fails the run, `watch` waits on an open change | each names a real truth and compiles; a claim wrapped onto the next line of a paragraph is caught too; tests hold a stale and a current line for each |
 | [`rows/ties.csv`](rows/ties.csv) | a claim tied to the rows it rests on: a rows file, a row selector and what the row must say | the selected rows meet it |
 | [`rows/register.csv`](rows/register.csv) | one stale claim found: file, line, claim, the truth it broke, who found it, and what happened (`fixed`, `rows-fixed`, `routed`, `kept`, `frozen`, `open`) | ids are unique; a routed, kept, frozen or open row says why or where it went |
-| [`rows/quotes.csv`](rows/quotes.csv) | a number a doc quotes from measured rows (the kernel suite's tests, checks and breaks): file, pattern, source rows and columns | the quoted number equals the row; when a suite grows, `truth.py --sync` rewrites the quotes from the rows |
+| [`rows/quotes.csv`](rows/quotes.csv) | a number a doc quotes from measured rows (the kernel suite's tests, checks and breaks): file, pattern, source rows and columns | every number in the pattern is captured and equals its row; when a suite grows, `truth.py --sync` rewrites the quotes from the rows, and refuses (changing nothing) if a quote row is unsafe |
 | [`rows/scope.csv`](rows/scope.csv) | a glob of docs that must agree: front pages, pages, docs, module READMEs, spec, installer | |
 | [`rows/frozen.csv`](rows/frozen.csv) | a glob of records left exactly as written: evidence, findings, runs, dated stories, bundles built elsewhere | |
 | [`rows/pr-links.csv`](rows/pr-links.csv) | a pull request number on this repository that a doc may link to | |

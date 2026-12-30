@@ -546,7 +546,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     for kind, attrs, dated in ((fact_kind, fa, False), (dim_kind, da, True)):
         # The fact kind pivots to one row per entity; the dimension kind to one row per entity and validity span
         # (a dated, "type 2" shape), which is only right while every attribute of an entity shares its spans.
-        cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in attrs)
+        cols = ", ".join("MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_qs(a), _qi(a)) for a in attrs)
         span = ", valid_from, valid_to" if dated else ""
         conn.execute("DROP VIEW IF EXISTS " + _qi("sv_wide_" + kind))
         conn.execute("CREATE VIEW %s AS SELECT entity%s, %s FROM current WHERE entity GLOB %s AND approval='approved'"
@@ -4119,7 +4119,7 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
         raise k.Refusal(["star: %s has no %s" % (fact_kind, " or ".join(missing))])
     for t in (ft, dt):
         conn.execute("DROP TABLE IF EXISTS " + _qi(t))
-    cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in da)
+    cols = ", ".join("MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_qs(a), _qi(a)) for a in da)
     conn.execute("CREATE TABLE %s AS SELECT ROW_NUMBER() OVER (ORDER BY entity, valid_from) AS dim_sk, entity, valid_from, valid_to, %s"
                  " FROM current WHERE entity GLOB %s AND approval='approved' GROUP BY entity, valid_from, valid_to"
                  % (_qi(dt), cols, _kind_like(dim_kind)))
@@ -4259,7 +4259,7 @@ def type3_keys(conn, kind, attr, prior_day, current_day, slot, value, audience):
 
 def _pivot_table(conn, table, kind):
     attrs = _kind_attrs(conn, kind)
-    cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in attrs)
+    cols = ", ".join("MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_qs(a), _qi(a)) for a in attrs)
     conn.execute("DROP TABLE IF EXISTS " + _qi(table))
     conn.execute("CREATE TABLE %s AS SELECT entity, %s FROM current WHERE entity GLOB %s AND approval='approved' GROUP BY entity"
                  % (_qi(table), cols, _kind_like(kind)))
@@ -5096,7 +5096,7 @@ def profile(conn, audience="internal", top=12):
     full = {f["field"]: f for f in fields}
     tf = lambda f, col="value": transform_sql(full.get(f["field"], f), col)
     for f in fields:
-        base = "FROM current WHERE entity GLOB %s AND attr = '%s' AND approval = 'approved'" % (_kind_like(f["entity_kind"]), f["source_attr"])
+        base = "FROM current WHERE entity GLOB %s AND attr = %s AND approval = 'approved'" % (_kind_like(f["entity_kind"]), _qs(f["source_attr"]))
         n, nd = conn.execute("SELECT COUNT(*), COUNT(DISTINCT %s) %s" % (tf(f), base)).fetchone()
         # C100-08c (Antigravity): holds counted through the hold gate, as the field's own hold_count is, never raw
         held = sum(h["n"] for h in _gated(conn, "hold_counts", audience, known_at="9999-12-31T23:59:59Z", kinds=[f["entity_kind"]])
@@ -5119,10 +5119,10 @@ def profile(conn, audience="internal", top=12):
             if a["entity_kind"] != b["entity_kind"]:
                 continue
             rows = conn.execute(
-                "SELECT %s, %s, COUNT(*) FROM current x JOIN current y ON y.entity = x.entity AND y.attr = '%s' AND y.approval='approved'"
-                " WHERE x.entity GLOB %s AND x.attr = '%s' AND x.approval='approved' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT %d"
+                "SELECT %s, %s, COUNT(*) FROM current x JOIN current y ON y.entity = x.entity AND y.attr = %s AND y.approval='approved'"
+                " WHERE x.entity GLOB %s AND x.attr = %s AND x.approval='approved' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT %d"
                 % (tf(a, "x.value"), tf(b, "y.value"),
-                   b["source_attr"], _kind_like(a["entity_kind"]), a["source_attr"], top * 3)).fetchall()
+                   _qs(b["source_attr"]), _kind_like(a["entity_kind"]), _qs(a["source_attr"]), top * 3)).fetchall()
             out["pairs"]["%s|%s" % (a["field"], b["field"])] = [{"a": _dimension_label(r[0]), "b": _dimension_label(r[1]), "count": r[2]} for r in rows]
     return out
 

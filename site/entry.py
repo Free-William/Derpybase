@@ -22,6 +22,7 @@ import pagekit  # noqa: E402  one way to fill a page
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, 'entry')
+RELAY = os.path.join(os.path.dirname(HERE), 'semantic-layer', 'ux', 'relay')   # the AI chats a visitor may already use
 
 
 def rows(name):
@@ -112,7 +113,30 @@ def html():
                esc(p['more']), esc(p['name']), window(p['id'], demos, p['name'] + ' demos', p.get('look', ''))))
     return {'<!--ENTRY:NAV-->': nav, '<!--ENTRY:HERO-->': window('hero', demos, 'Best of DERPYBase, live'),
             '<!--ENTRY:PARTS-->': '\n'.join(bands),
-            '<!--ENTRY:GUIDE-->': '<script id="guide-data" type="application/json">%s</script>' % pagekit.js(guide_json(), ensure_ascii=False)}
+            '<!--ENTRY:GUIDE-->': '<script id="guide-data" type="application/json">%s</script>' % pagekit.js(guide_json(), ensure_ascii=False),
+            '<!--ENTRY:RELAY-->': relay_html()}
+
+
+def relay_rows():
+    """The AI chats from semantic-layer/ux/relay/sites.csv and the guide task's words from its tasks.csv: the same rows
+    Studio's ask box reads, so a new AI site is one row for both."""
+    def read(name):
+        with open(os.path.join(RELAY, name), newline='', encoding='utf-8') as f:
+            return list(csv.DictReader(f))
+    sites = sorted(read('sites.csv'), key=lambda r: int(r['order']))
+    task = next(t for t in read('tasks.csv') if t['id'] == 'guide')
+    return sites, task
+
+
+def relay_html():
+    """One button per AI chat in the guide's footer, and the rows its script reads to copy and open."""
+    sites, task = relay_rows()
+    btns = ''.join('<button type="button" class="gai" data-ai="%s" title="%s"><span aria-hidden="true">%s</span>%s</button>'
+                   % (esc(s['id']), esc(s['about']), esc(s['mark']), esc(s['name'])) for s in sites)
+    data = {'sites': [{k: s[k] for k in ('id', 'name', 'open_url', 'prefill_url', 'prefill_max')} for s in sites],
+            'lead': task['lead'], 'tail': task['tail']}
+    return ('<div class="gais" role="group" aria-label="Open the guide in your own AI">%s</div>'
+            '<script id="relay-data" type="application/json">%s</script>' % (btns, pagekit.js(data, ensure_ascii=False)))
 
 
 def guide_json():

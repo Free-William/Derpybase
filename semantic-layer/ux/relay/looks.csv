@@ -1,0 +1,3 @@
+id,order,name,default,about,best_for
+card,1,Three steps,yes,"A panel slides in on the right with three big numbered steps: pick your AI, ask it, paste the answer back. Each step ticks off as you go, and a line fills between them.","Anyone doing this for the first time, and anyone who likes to see the whole path before starting."
+baton,2,One button,no,"A small pill in the bottom corner. One press copies the question and opens your usual AI; when you come back, press Ctrl+V anywhere on the page and it takes the answer.",People who have done it once and want it out of the way.

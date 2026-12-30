@@ -205,11 +205,14 @@ async function openSuiteView(p, look, viz) {
 
     // (e) Keyboard Enter press & release on focused mark triggers ripple
     /* counted, not timed (as the pointer release above): a slow runner can let the ripple's light fade before it looks */
+    /* and press on a mark that has focus now: a late redraw can replace the marks after (d) focused one (seen on a slow
+       runner as released=0), so focus it again and say what had focus if the press still doesn't land */
+    const kbFocus = await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); const m = mks[3] || mks[0]; if (m && document.activeElement !== m) m.focus(); const a = document.activeElement; return a ? a.tagName + '.' + (a.getAttribute('class') || '') : 'none'; });
     const kb0 = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
     await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.waitForTimeout(40);
     const kbSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
     const kbFired = kbSnap.firedRipples - kb0.firedRipples, kbReleased = kbSnap.firedReleases - kb0.firedReleases;
-    ok(kbReleased === 1 && kbFired >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (released=${kbReleased}, ripples fired=${kbFired}, pressed=${kbSnap.pressed})`);
+    ok(kbReleased === 1 && kbFired >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (focus=${kbFocus}, released=${kbReleased}, ripples fired=${kbFired}, pressed=${kbSnap.pressed})`);
     await p.keyboard.press('Escape'); await p.waitForTimeout(40);
 
     // (f) Legend hover sympathy (when legend is present)
@@ -351,6 +354,8 @@ async function openSuiteView(p, look, viz) {
   for (const look of ['desk', 'arcade']) for (const viz of ['bar', 'line', 'area', 'bubble']) {
     await openSuiteView(sp, look, viz);
     await sp.waitForTimeout(700);   /* marks and labels finish growing in */
+    /* on a slow machine they may still be growing after 700 ms (0 bars measured): wait for every animation to end, 4 s at most */
+    await sp.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
     const r = await sp.evaluate(async (look) => {
       const svg = document.getElementById('view'), cv = document.querySelector('canvas.derpy-gpu-marks');
       if (!cv) return { none: true };

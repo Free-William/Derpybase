@@ -48,12 +48,15 @@ PRESENCE = {'active', 'away'}
 SINCE = {'touched', 'posted', 'asked', 'rechecked', 'updated'}
 MULTI = {'link', 'after', 'step', 'stepdone'}          # these attrs gather values; '-value' takes one away
 ATTRS = {'title', 'area', 'guild', 'status', 'owner', 'needs', 'ask', 'options', 'answer', 'result', 'blocked_on',
-         'note', 'due', 'rechecked', 'revisit_if', 'fix_local', 'pushed', 'asked_again'} | MULTI
+         'note', 'due', 'rechecked', 'revisit_if', 'wake_on', 'fix_local', 'pushed', 'asked_again'} | MULTI
 START = {'open', 'claimed', 'running'}                  # the statuses a new item may start in
 FORMS = {'inbox', 'board', 'list', 'tree', 'timeline'}
 WHO = {'anyone', 'owner', 'not-owner', 'poster', 'human'}
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 WHEN = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+# What a parked item waits for, in a form the sweep can test (Will 12-30: work tabled "until X" sat after X landed):
+# pr:N (PR N is no longer open), date:YYYY-MM-DD, item:ID=status|status, file:path (exists in the repo).
+WAKE = re.compile(r'^(pr:\d+|date:\d{4}-\d\d-\d\d|item:[\w.-]+=[a-z|]+|file:[\w./ -]+)$')
 
 
 def when(s):
@@ -117,6 +120,7 @@ def check(T):
         if r['attr'] == 'area' and r['value'] not in areas: bad.append('log line %d: area %r is not in areas.csv' % (n, r['value']))
         if r['attr'] in ('owner', 'needs', 'guild') and r['value'] and r['value'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['value']))
         if r['attr'] == 'status' and r['value'] not in lanes: bad.append('log line %d: status %r is not a lane' % (n, r['value']))
+        if r['attr'] == 'wake_on' and r['value'] and not WAKE.match(r['value']): bad.append('log line %d: wake_on %r is not pr:N, date:YYYY-MM-DD, item:ID=status or file:path' % (n, r['value']))
     return bad
 
 
@@ -231,7 +235,7 @@ def build():
     print('wrote %s: %d items, %d rows, 0 held' % (os.path.relpath(OUT), len(items), len(T['log'])))
 
 
-MATCH = re.compile(r'^(lane=[a-z|]+|area=[a-z|]+|has=[a-z_]+|missing=[a-z_]+|owner=away|num:[a-z_]+>=\d+|pr=draft)$')
+MATCH = re.compile(r'^(lane=[a-z|]+|area=[a-z|]+|has=[a-z_]+|missing=[a-z_]+|owner=away|num:[a-z_]+>=\d+|pr=draft|woke)$')
 
 
 def hours(a, b):
@@ -239,7 +243,21 @@ def hours(a, b):
     return (p(b) - p(a)).total_seconds() / 3600
 
 
-def matches(term, it, away):
+def woke(cond, ctx):
+    """True when what a parked item waits for has happened. A PR condition is only judged when the open PR list was given."""
+    if not cond: return False
+    k, _, v = cond.partition(':')
+    if k == 'pr': return ctx['open'] is not None and int(v) not in ctx['open']
+    if k == 'date': return ctx['at'][:10] >= v
+    if k == 'item':
+        i, _, sts = v.partition('=')
+        return ctx['items'].get(i, {}).get('status') in sts.split('|')
+    if k == 'file': return os.path.exists(os.path.join(REPO, v))
+    return False
+
+
+def matches(term, it, away, ctx=None):
+    if term == 'woke': return woke(it.get('wake_on'), ctx)
     k, _, v = term.partition('=')
     if k == 'lane': return it.get('status') in v.split('|')
     if k == 'area': return it.get('area') in v.split('|')
@@ -252,9 +270,12 @@ def matches(term, it, away):
     except ValueError: return False
 
 
-def sweep(T, at, prs=()):
-    """Every loose end the sweep rows find at time `at`: (rule, row id, item id, title, flag), oldest rule first."""
+def sweep(T, at, prs=None):
+    """Every loose end the sweep rows find at time `at`: (rule, row id, item id, title, flag), oldest rule first.
+    prs is the open PR list (None when not fetched, so pr: wake conditions are left untested)."""
     items, _ = fold(T)
+    ctx = {'at': at, 'items': items, 'open': None if prs is None else {p['number'] for p in prs}}
+    prs = prs or ()
     away = {r['who'] for r in T['presence'] if r['state'] == 'away'}
     pool = list(items.values()) + [{'id': 'pr-%s' % p['number'], 'title': p['title'], 'draft': p.get('draft'),
                                     'updated': p['updated_at'], 'posted': p['created_at'], 'touched': p['updated_at']}
@@ -262,7 +283,7 @@ def sweep(T, at, prs=()):
     out = []
     for r in T['sweeps']:
         for it in pool:
-            if not all(matches(c, it, away) for c in r['match'].split(';')): continue
+            if not all(matches(c, it, away, ctx) for c in r['match'].split(';')): continue
             t = it.get(r['since']) or it.get('touched') or it.get('posted')
             if t and hours(t, at) >= int(r['max_hours']):
                 out.append((r['rule'], r['id'], it['id'], it.get('title', ''), r['flag']))
@@ -319,7 +340,7 @@ def main(argv=None):
     if o.cmd == 'sweep':
         T = load(); bad = check(T)
         if bad: raise SystemExit('\n'.join(bad))
-        prs = json.load(open(o.prs, encoding='utf-8')) if o.prs else []
+        prs = json.load(open(o.prs, encoding='utf-8')) if o.prs else None
         if o.at and not when(o.at): raise SystemExit('--at %r is not YYYY-MM-DDTHH:MM:SSZ' % o.at)
         found = sweep(T, o.at or now(), prs)
         for f in found: print('%-4s %-4s %-14s %s\n               -> %s' % f)

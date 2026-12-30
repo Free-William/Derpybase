@@ -194,6 +194,25 @@ def test_p71_audit():
         nogroup = [{"id": "P", "truth": "DT14", "status": "enforced", "pattern": "pull/[0-9]+"}]
         why = [w for _, w in truth.pattern_problems(nogroup, [{"id": "DT14"}])]
         ok(any("group" in w for w in why), "DT-01c: a DT14 pattern without a number group is a row problem (%s)" % why)
+        url = "https://github.com/Free-William/Derpybase/pull/"
+        # Codex's recheck (143-CD-1..3): bracketed \\d is a number too; paragraphs, not line pairs; URLs keep prose.
+        with open(doc, "w", encoding="utf-8") as f:
+            f.write("88 of 22 breaks\n")
+        sneaky = [dict(tight[0], pattern=r"([0-9]+) of [\d,]+ breaks", columns="tests")]
+        ok(any("not captured" in w for _, w in truth.quote_problems(sneaky, root=tmp)), "143-CD-1: [\\d,]+ outside a group is uncaptured")
+        try:
+            truth.sync_quotes(sneaky, root=tmp)
+            refused = False
+        except ValueError:
+            refused = True
+        ok(refused and open(doc, encoding="utf-8").read() == "88 of 22 breaks\n", "143-CD-1: --sync refuses it and writes nothing")
+        p8 = [p for p in truth.rows("patterns.csv") if p["id"] in ("P07", "P08")]
+        with open(os.path.join(tmp, "docs", "w3.md"), "w", encoding="utf-8") as f:
+            f.write("SQLite is\nthe store\nengine here.\n\ndata first, code\nlast,\nnever code alone\n\n- SQLite is the\n- store engine\n")
+        hits = [(p["id"], n) for p, _, n, _ in truth.pattern_hits(["docs/w3.md"], p8, set(), root=tmp)]
+        ok(hits == [("P07", 1)], "143-CD-2: a claim over three lines is caught once; current wording and list items aren't flagged (%s)" % hits)
+        got = truth.unlink("See %s511/files. Next. See <%s512#discussion_r9>." % (url, url))
+        ok(got == "See PR 511. Next. See <PR 512>.", "143-CD-3: an unlinked URL keeps the prose around it (%s)" % got)
         # DT-02a: ties name real columns, stay inside the repository, and a bad selector is a problem, not a crash.
         write(os.path.join(tmp, "r.csv"), ["voice", "layer"], [["little", "derpish"]])
         write(os.path.join(os.path.dirname(tmp), "outside-%s.csv" % os.path.basename(tmp)), ["voice"], [["x"]])
@@ -210,7 +229,6 @@ def test_p71_audit():
         # DT-02b: Windows paths are in scope; every old pull link form becomes plain text.
         ok(truth.in_scope(["docs\\a.md", "pages\\b.md"], [{"glob": "docs/*.md"}, {"glob": "pages/*.md"}], []) == ["docs/a.md", "pages/b.md"],
            "DT-02b: backslash paths are matched as forward-slash paths")
-        url = "https://github.com/Free-William/Derpybase/pull/"
         got = truth.unlink("[diff](%s511/files) [c](%s512#issuecomment-1) [h](%s513) %s514/files" % (url, url, url.replace("https", "http"), url))
         ok(got == "diff (PR 511) c (PR 512) h (PR 513) PR 514", "DT-02b: suffixed and http pull links unlink cleanly (%s)" % got)
         # DT-02c: inline code and ~~~ fences are examples; ids are unique; ties name a real truth.

@@ -59,6 +59,28 @@ def in_scope(files, scope, frozen):
     return sorted(f for f in files if any(k.match(f) for k in keep) and not any(s.match(f) for s in skip))
 
 
+BLOCK_START = re.compile(r"^\s*([-*+]\s|[0-9]+[.)]\s|#|\||>|`{3}|~{3}|<)")
+
+
+def paragraphs(lines):
+    """Yield (text, [(line number, offset in text)]) for each paragraph: lines joined by one space, broken at
+    blank lines and before a list item, heading, table row, quote, fence or HTML line."""
+    text, starts = "", []
+    for n, line in enumerate(lines, 1):
+        if not line.strip() or BLOCK_START.match(line):
+            if starts:
+                yield text, starts
+            text, starts = "", []
+            if not line.strip():
+                continue
+        if starts:
+            text += " "
+        starts.append((n, len(text)))
+        text += line.strip()
+    if starts:
+        yield text, starts
+
+
 def pattern_hits(paths, patterns, allowed_prs, root=ROOT):
     """Yield (pattern row, path, line number, matched text) for every hit. A claim wrapped onto the next line
     of the same paragraph is caught too, reported on the line where it starts."""
@@ -70,18 +92,13 @@ def pattern_hits(paths, patterns, allowed_prs, root=ROOT):
                 lines = f.read().splitlines()
         except (OSError, UnicodeDecodeError):
             continue
-        for n, line in enumerate(lines, 1):
-            nxt = lines[n] if n < len(lines) else ""
-            joined = line.rstrip() + " " + nxt.lstrip() if line.strip() and nxt.strip() else None
+        for text, starts in paragraphs(lines):
             for p, rx in compiled:
-                found = [m for m in rx.finditer(line)]
-                if joined:
-                    cut = len(line.rstrip())
-                    found += [m for m in rx.finditer(joined) if m.start() < cut < m.end()]
-                for m in found:
+                for m in rx.finditer(text):
                     if p["truth"] == "DT14" and m.lastindex and m.group(1) in allowed_prs:
                         continue
-                    yield p, path, n, m.group(0)
+                    n = max(i for i, (_, at) in enumerate(starts) if at <= m.start())
+                    yield p, path, starts[n][0], m.group(0)
 
 
 def _match(row, cond):
@@ -206,7 +223,7 @@ def truth_problems(truths):
     return out
 
 
-_PR = r"https?://github\.com/Free-William/Derpybase/pull/([0-9]+)(?:/[^\s)#]*)?(?:#[^\s)]*)?"
+_PR = r"https?://github\.com/Free-William/Derpybase/pull/([0-9]+)(?:/[\w-]+)*(?:#[\w-]+)?"
 PR_LINK = re.compile(r"\[([^\]]*)\]\(" + _PR + r"\)", re.I)
 PR_BARE = re.compile(_PR, re.I)
 
@@ -343,9 +360,10 @@ def uncaptured(pattern):
             depth -= stack.pop()
         elif c == "[":
             end = pattern.find("]", i + 2)
-            if pattern.startswith("[0-9", i) and depth == 0:
+            cls = pattern[i:end + 1] if end > 0 else pattern[i:]
+            if depth == 0 and ("0-9" in cls or "\\d" in cls):
                 count += 1
-            i = end + 1 if end > 0 else i + 1
+            i = end + 1 if end > 0 else len(pattern)
             continue
         i += 1
     return count

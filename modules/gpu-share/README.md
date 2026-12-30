@@ -68,6 +68,8 @@ unless `--outside on` or `--ai off` says otherwise.
 
 ## Not measured yet
 
-The desktop's 1,024 MB and Studio's 1,536 MB shares are estimates, and how much slower a model answers from the CPU
-is not measured: `rows/asks.csv` asks the boxes with real cards for both. Studio does not watch Ollama itself yet
+The desktop's 1,024 MB and Studio's 1,536 MB shares are estimates: `rows/asks.csv` asks a box with a real card to
+measure them. CPU speed is measured (BEAST, RTX 5060, 20 short asks each, warm, `runs/beast-asks.csv`): Qwen 3.5 4B
+answers in 0.31 s on the card and 1.99 s on the CPU; 2B in 0.24 s and 1.44 s. The CPU costs about six times, and the
+smaller model wins back about a quarter of that. Studio does not watch Ollama itself yet
 (fork F5: a page can read `/api/ps` only where Ollama allows its origin).

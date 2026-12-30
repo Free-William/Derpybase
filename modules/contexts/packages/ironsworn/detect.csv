@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,roll,,player,claude/savant-context,proposed
+cue,dice,,player,claude/savant-context,proposed
+cue,weak hit,,player,claude/savant-context,proposed
+cue,strong hit,,player,claude/savant-context,proposed
+cue,miss,,player,claude/savant-context,proposed
+cue,vow,,player,claude/savant-context,proposed
+cue,move,,player,claude/savant-context,proposed
+cue,my character,,player,claude/savant-context,proposed
+not,campaign,tabletop,,claude/savant-context,proposed

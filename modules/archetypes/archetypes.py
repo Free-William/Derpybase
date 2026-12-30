@@ -227,13 +227,13 @@ if __name__ == "__main__":
         sim, members, arm_rows = arms(sys.argv[2])
         outd = HERE / "out"; outd.mkdir(exist_ok=True)
         with open(outd / f"similarity-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["a", "b", "similarity"])
+            w = csv.writer(f, lineterminator="\n"); w.writerow(["a", "b", "similarity"])
             for a in sorted(members):
                 for b in sorted(members):
                     if a < b:
                         w.writerow([a, b, sim[(a, b)]])
         with open(outd / f"arms-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["arm", "chain"])
+            w = csv.writer(f, lineterminator="\n"); w.writerow(["arm", "chain"])
             for arm, names in arm_rows:
                 w.writerow([arm, " ".join(names)])
         from collections import Counter

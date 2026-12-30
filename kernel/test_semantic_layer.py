@@ -10998,6 +10998,37 @@ def t105_pr136_r3_03_a_pending_row_under_another_batchs_restriction_closes_its_b
     check("R3-03: control: the open pending batch's receipt is shown", "OPEN_PENDING_RECEIPT_308" in out)
 
 
+
+def t106_pr136_r4_01_a_held_or_rejected_row_under_a_pending_restriction_closes_its_batch():
+    """PR136-R4-01 (Antigravity, P2): _batch_readable ran the pending gate only on rows the batch left proposed, so an
+    engine hold, or a rejected row, on field:code_pub (restricted by another pending batch) showed its batch's receipt
+    while _gate_row hid the row itself."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-r4-0", _pr136_code_pub_rows("code_pub"), "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-r4-restrict", [("field:code_pub", "sensitivity", "restricted")], "2026-01-03T00:00Z", policy=_R3_NO_AUTO)
+    sl.k.stage(c, "b-r4-held", [{"source_row": "r1", "entity": "field:paid", "attr": sl.P + "label", "value": "Paid held",
+                                 "source": "src", "origin": "supplied"}])
+    sl.k.admit(c, "b-r4-held", "2026-01-03T01:00Z",
+               engine_holds=[{"source_row": "e1", "entity": "field:code_pub", "attr": sl.P + "label", "value": "SECRET_HELD_401",
+                              "source": "src", "origin": "supplied", "code": "H_ENGINE", "reason": "engine hold"}],
+               finalize=lambda _c: "SECRET_HELD_RECEIPT_402")
+    sl.admit_rows(c, "b-r4-rej", [("field:paid", "label", "Paid rej"), ("field:code_pub", "label", "SECRET_REJ_403")],
+                  "2026-01-03T02:00Z", policy=_R3_NO_AUTO, finalize=lambda _c: "SECRET_REJ_RECEIPT_404")
+    sl.k.approve(c, "field:paid", "steward", "d-app", "2026-01-03T02:10Z")
+    sid = c.execute("SELECT stmt_id FROM store WHERE admitted_in = 'b-r4-rej' AND entity = 'field:code_pub'").fetchone()[0]
+    c.execute("UPDATE store SET approval = 'rejected' WHERE stmt_id = ?", (sid,))
+    c.commit()
+    sl.admit_rows(c, "b-r4-ctrl", [("field:paid", "label", "Paid ctrl"), ("field:code_pub", "label", "Approved label")],
+                  "2026-01-03T03:00Z", finalize=lambda _c: "CTRL_APPROVED_RECEIPT_405")
+    widest = max(sl.AUDIENCE, key=sl.AUDIENCE.get)
+    for batch in ("b-r4-held", "b-r4-rej"):
+        check("R4-01: %s is not readable by public" % batch, sl._batch_readable(c, batch, "public") is False)
+        check("R4-01: control: %s is readable by the widest audience" % batch, sl._batch_readable(c, batch, widest) is True)
+    check("R4-01: control: an approved row on the field keeps its batch readable", sl._batch_readable(c, "b-r4-ctrl", "public") is True)
+    out = json.dumps(sl.trace(c, "field:paid", sl.P + "label", audience="public"), default=str)
+    check("R4-01: no held or rejected batch's receipt reaches public", "SECRET_" not in out)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

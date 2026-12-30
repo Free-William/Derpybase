@@ -1,0 +1,36 @@
+step,step_no,about,writes,reads,links
+m,1,members of the sample with their labels,m,members,1
+last_year,2,each member's newest year in the member-year table,ly,member_year,1
+rel,3,"relatives as member-to-member links, both ways (households map each relative to the member they are)",rel,households,1
+rel,3,"relatives as member-to-member links, both ways (households map each relative to the member they are)",rel,relatives,1
+facts,4,"every dated fact about a member as tall rows: chronic conditions by year, risk factors (HCCs) by payment year, shots and screenings",facts,ccw,1
+facts,4,"every dated fact about a member as tall rows: chronic conditions by year, risk factors (HCCs) by payment year, shots and screenings",facts,hcc_detail,1
+facts,4,"every dated fact about a member as tall rows: chronic conditions by year, risk factors (HCCs) by payment year, shots and screenings",facts,measure_events,1
+facts,4,"every dated fact about a member as tall rows: chronic conditions by year, risk factors (HCCs) by payment year, shots and screenings",facts,member_year,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,clinicians,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,counties,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,facilities,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,ly,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,m,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,member_year,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,rel,1
+v_member,5,one row per member: the dimension every other table meets on,v_member,segments,1
+v_month,6,"one row per member and month covered: what the plan paid, by setting (the main fact); the settings add up to paid, and Part D drug cost sits beside it for context because the drug plan pays it",v_month,m,1
+v_month,6,"one row per member and month covered: what the plan paid, by setting (the main fact); the settings add up to paid, and Part D drug cost sits beside it for context because the drug plan pays it",v_month,member_month,1
+v_month,6,"one row per member and month covered: what the plan paid, by setting (the main fact); the settings add up to paid, and Part D drug cost sits beside it for context because the drug plan pays it",v_month,segments,1
+v_year,7,"one row per member and year: risk, frailty and use (a second fact at its own grain: never added to months)",v_year,m,1
+v_year,7,"one row per member and year: risk, frailty and use (a second fact at its own grain: never added to months)",v_year,member_year,1
+v_stays,8,"one row per hospital stay (transfers merged): why, how long, whether it came back in 30 days",v_stays,acute,1
+v_stays,8,"one row per hospital stay (transfers merged): why, how long, whether it came back in 30 days",v_stays,discharges,1
+v_stays,8,"one row per hospital stay (transfers merged): why, how long, whether it came back in 30 days",v_stays,facilities,1
+v_stays,8,"one row per hospital stay (transfers merged): why, how long, whether it came back in 30 days",v_stays,m,1
+v_facts,9,"the tall side: one row per member and fact, any number of them, so any fact filters the members without a new column",v_facts,facts,1
+v_facts,9,"the tall side: one row per member and fact, any number of them, so any fact filters the members without a new column",v_facts,m,1
+v_family,10,"the relatives network: member to member, both ways, with whether the other end was ever in hospital",v_family,discharges,1
+v_family,10,"the relatives network: member to member, both ways, with whether the other end was ever in hospital",v_family,m,1
+v_family,10,"the relatives network: member to member, both ways, with whether the other end was ever in hospital",v_family,rel,1
+v_family,10,"the relatives network: member to member, both ways, with whether the other end was ever in hospital",v_family,segments,1
+v_care,11,"each member's care team as a network: member to primary care doctor, home hospital and nursing home",v_care,clinicians,1
+v_care,11,"each member's care team as a network: member to primary care doctor, home hospital and nursing home",v_care,counties,1
+v_care,11,"each member's care team as a network: member to primary care doctor, home hospital and nursing home",v_care,facilities,1
+v_care,11,"each member's care team as a network: member to primary care doctor, home hospital and nursing home",v_care,m,1

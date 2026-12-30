@@ -13,7 +13,7 @@
     var t = L.tables || ((R.sources || []).filter(function (s) { return String(s.id).replace(/^source:/, '') === L.source; })[0] || {}).tables || '';
     return String(t).split('|').map(function (x) { return x.replace(/^dataset:/, ''); }).filter(function (x) { return x && S.byId('datasets', x); });
   }
-  function all() { return (R.layers || []).filter(function (L) { return tablesOf(L).length; }); }
+  function all() { return (R.layers || []).filter(function (L) { return tablesOf(L).length; }).sort(function (a, b) { return (+a.order || 999) - (+b.order || 999); }); }   /* rows/layers*.csv order */
   function layerOf(ds) { return all().filter(function (L) { return tablesOf(L).indexOf(ds) >= 0; })[0]; }
   function colourOf(L) {
     var t = tablesOf(L), o = (R.origins || []).filter(function (o) { var ds = String(o.datasets || '').split('|'); return t.some(function (x) { return ds.indexOf(x) >= 0; }); })[0];

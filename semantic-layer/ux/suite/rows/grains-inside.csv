@@ -1,0 +1,13 @@
+dataset,grain_kind,short
+bc-rules,time,per change
+bc-prs,time,per pull request
+bc-forks,time,per option
+bc-mistakes,one,per kind
+bc-catches,pair,per catch
+dp-steps,pair,per step
+dp-programs,one,per program
+dp-targets,pair,per word × language
+gm-feeds,one,per feed
+gm-busters,one,per buster
+gm-stages,pair,per stage
+gm-lineage,pair,per step × table read

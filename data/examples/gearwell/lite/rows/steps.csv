@@ -1,0 +1,70 @@
+step,about,sql
+m,members of the sample with their labels,"CREATE TABLE m AS SELECT mb.*, mb.first_name || ' ' || mb.last_name || ' (' || mb.model || ')' AS robot FROM members mb"
+last_year,each member's newest year in the member-year table,CREATE TABLE ly AS SELECT * FROM member_year QUALIFY row_number() OVER (PARTITION BY member_id ORDER BY year DESC) = 1
+rel,"relatives as member-to-member links, both ways (households map each relative to the member they are)","CREATE TABLE rel AS SELECT r.member_id AS a, h.member_id AS b, r.relationship, r.valid_from, coalesce(r.valid_to, '') AS valid_to
+FROM relatives r JOIN households h ON h.person_id = r.relative_id WHERE h.member_id <> r.member_id
+UNION SELECT h.member_id, r.member_id, r.relationship, r.valid_from, coalesce(r.valid_to, '')
+FROM relatives r JOIN households h ON h.person_id = r.relative_id WHERE h.member_id <> r.member_id"
+facts,"every dated fact about a member as tall rows: chronic conditions by year, risk factors (HCCs) by payment year, shots and screenings","CREATE TABLE facts AS
+SELECT member_id, 'Chronic condition' AS kind, label AS fact, min(year) AS first_seen, max(year) AS last_seen, count(*) AS years FROM ccw GROUP BY ALL
+UNION ALL SELECT member_id, 'Risk factor (HCC)', label, min(payment_year), max(payment_year), count(DISTINCT payment_year) FROM hcc_detail WHERE factor_kind = 'hcc' AND label <> '' GROUP BY ALL
+UNION ALL SELECT member_id, 'Care event', CASE event WHEN 'FLU' THEN 'Flu shot' WHEN 'DEPSCR' THEN 'Depression screening' ELSE event END, min(substr(day, 1, 4)), max(substr(day, 1, 4)), count(*) FROM measure_events GROUP BY ALL
+UNION ALL SELECT member_id, 'Risk tier', risk_tier, min(year), max(year), count(*) FROM member_year GROUP BY ALL
+UNION ALL SELECT member_id, 'Frailty', hfrs_band, min(year), max(year), count(*) FROM member_year WHERE hfrs_band <> '' GROUP BY ALL"
+v_member,one row per member: the dimension every other table meets on,"CREATE VIEW v_member AS SELECT m.robot AS member, m.member_id,
+  CASE m.sex WHEN '1' THEN 'Male' WHEN '2' THEN 'Female' ELSE '' END AS sex,
+  (date_diff('year', CAST(m.dob AS DATE), DATE '2026-11-30') // 10 * 10)::VARCHAR || 's' AS age_band,
+  co.county, sl.label AS segment, sf.label AS first_segment,
+  CASE WHEN m.death_date IS NOT NULL AND m.death_date <> '' THEN 'Died' ELSE 'Living' END AS status,
+  coalesce(substr(m.death_date, 1, 4), '') AS death_year,
+  cl.first_name || ' ' || cl.last_name || ', ' || cl.credential AS pcp,
+  coalesce(fh.name, '') AS home_hospital, coalesce(fn.name, '') AS nursing_facility,
+  len(string_split(coalesce(m.conditions, ''), ' ')) AS conditions,
+  ly.risk_tier AS risk_tier, TRY_CAST(ly.risk_score AS DOUBLE) AS risk_score, ly.hfrs_band AS frailty,
+  (SELECT sum(TRY_CAST(member_months AS INTEGER)) FROM member_year y WHERE y.member_id = m.member_id) AS member_months,
+  (SELECT round(sum(TRY_CAST(total_paid AS DOUBLE)), 2) FROM member_year y WHERE y.member_id = m.member_id) AS paid,
+  (SELECT count(*) FROM rel r WHERE r.a = m.member_id) AS relatives
+FROM m LEFT JOIN counties co ON co.fips = m.county_fips LEFT JOIN segments sl ON sl.segment = m.segment_last
+LEFT JOIN segments sf ON sf.segment = m.segment_first LEFT JOIN clinicians cl ON cl.clinician_id = m.pcp_clinician
+LEFT JOIN facilities fh ON fh.facility_id = m.home_hospital LEFT JOIN facilities fn ON fn.facility_id = m.nursing_facility
+LEFT JOIN ly ON ly.member_id = m.member_id ORDER BY 1"
+v_month,"one row per member and month covered: what the plan paid, by setting (the main fact); the settings add up to paid, and Part D drug cost sits beside it for context because the drug plan pays it","CREATE VIEW v_month AS SELECT m.robot AS member, mm.month, substr(mm.month, 1, 4) AS year, sg.label AS segment,
+  CASE mm.institutional WHEN '1' THEN 'In a facility' ELSE 'At home' END AS living,
+  CASE mm.dual_status WHEN '02' THEN 'Full dual' WHEN '' THEN '' ELSE 'Dual ' || mm.dual_status END AS dual,
+  1 AS member_month,
+  round(CAST(mm.inpatient AS DOUBLE), 2) AS inpatient, round(CAST(mm.snf AS DOUBLE), 2) AS nursing_home,
+  round(CAST(mm.ed_obs AS DOUBLE), 2) AS emergency, round(CAST(mm.outpatient AS DOUBLE) + CAST(mm.dialysis AS DOUBLE), 2) AS outpatient,
+  round(CAST(mm.professional AS DOUBLE), 2) AS doctors,
+  round(CAST(mm.medicaid_ltss AS DOUBLE) + CAST(mm.medicaid_nf AS DOUBLE) + CAST(mm.home_health AS DOUBLE), 2) AS long_term_care,
+  round(CAST(mm.dme AS DOUBLE) + CAST(mm.hospice AS DOUBLE) + CAST(mm.medicaid_crossover AS DOUBLE) + CAST(mm.medicaid_transport AS DOUBLE), 2) AS other,
+  round(CAST(mm.total_paid AS DOUBLE), 2) AS paid,
+  round(CAST(mm.part_d AS DOUBLE), 2) AS drugs
+FROM member_month mm JOIN m ON m.member_id = mm.member_id LEFT JOIN segments sg ON sg.segment = mm.segment ORDER BY 1, 2"
+v_year,"one row per member and year: risk, frailty and use (a second fact at its own grain: never added to months)","CREATE VIEW v_year AS SELECT m.robot AS member, y.year, TRY_CAST(y.member_months AS INTEGER) AS member_months,
+  TRY_CAST(y.risk_score AS DOUBLE) AS risk_score, y.risk_tier, y.hfrs_band AS frailty,
+  TRY_CAST(y.charlson AS INTEGER) AS charlson, TRY_CAST(y.ccw_count AS INTEGER) AS chronic_conditions,
+  TRY_CAST(y.ip_admits AS INTEGER) AS admissions, TRY_CAST(y.ed_visits AS INTEGER) AS ed_visits,
+  TRY_CAST(y.snf_stays AS INTEGER) AS nursing_stays, round(TRY_CAST(y.pmpm AS DOUBLE), 2) AS pmpm
+FROM member_year y JOIN m ON m.member_id = y.member_id ORDER BY 1, 2"
+v_stays,"one row per hospital stay (transfers merged): why, how long, whether it came back in 30 days","CREATE VIEW v_stays AS SELECT m.robot AS member, d.admit_date AS admitted, substr(d.admit_date, 1, 7) AS month,
+  coalesce(f.name, d.facilities) AS hospital, coalesce(ac.reason_label, d.reason) AS reason,
+  TRY_CAST(d.los_days AS INTEGER) AS days, CASE d.via_ed WHEN '1' THEN 'Through the ED' ELSE 'Planned or direct' END AS way_in,
+  CASE d.readmit_30d WHEN '1' THEN 'Back within 30 days' WHEN '0' THEN 'Not back' ELSE '' END AS readmitted,
+  TRY_CAST(d.lace AS INTEGER) AS lace, round(TRY_CAST(d.paid AS DOUBLE), 2) AS paid, 1 AS stays
+FROM discharges d JOIN m ON m.member_id = d.member_id LEFT JOIN facilities f ON f.facility_id = split_part(d.facilities, ' ', 1)
+LEFT JOIN (SELECT DISTINCT reason, label AS reason_label FROM acute) ac ON ac.reason = d.reason ORDER BY 1, 2"
+v_facts,"the tall side: one row per member and fact, any number of them, so any fact filters the members without a new column","CREATE VIEW v_facts AS SELECT m.robot AS member, f.kind, f.fact, f.first_seen, f.last_seen, f.years,
+  CASE WHEN f.last_seen >= '2025' THEN 'Current' ELSE 'Earlier' END AS recency, 1 AS facts
+FROM facts f JOIN m ON m.member_id = f.member_id ORDER BY 1, 2, 3"
+v_family,"the relatives network: member to member, both ways, with whether the other end was ever in hospital","CREATE VIEW v_family AS SELECT a.robot AS member, b.robot AS relative, rel.relationship,
+  CASE WHEN rel.valid_to = '' THEN 'Active' ELSE 'Ended ' || rel.valid_to END AS state,
+  CASE WHEN EXISTS (SELECT 1 FROM discharges d WHERE d.member_id = rel.b) THEN 'Was in hospital' ELSE 'No hospital stay' END AS relative_hospital,
+  coalesce(sb.label, '') AS relative_segment, 1 AS links
+FROM rel JOIN m a ON a.member_id = rel.a JOIN m b ON b.member_id = rel.b LEFT JOIN segments sb ON sb.segment = b.segment_last
+ORDER BY 1, 2"
+v_care,"each member's care team as a network: member to primary care doctor, home hospital and nursing home","CREATE VIEW v_care AS
+SELECT m.robot AS member, cl.first_name || ' ' || cl.last_name || ', ' || cl.credential AS care_team, 'Primary care doctor' AS role, co.county, 1 AS links
+FROM m JOIN clinicians cl ON cl.clinician_id = m.pcp_clinician LEFT JOIN counties co ON co.fips = m.county_fips
+UNION ALL SELECT m.robot, f.name, 'Home hospital', co.county, 1 FROM m JOIN facilities f ON f.facility_id = m.home_hospital LEFT JOIN counties co ON co.fips = m.county_fips
+UNION ALL SELECT m.robot, f.name, 'Nursing home', co.county, 1 FROM m JOIN facilities f ON f.facility_id = m.nursing_facility LEFT JOIN counties co ON co.fips = m.county_fips
+ORDER BY 1, 3"

@@ -19,3 +19,5 @@ body.gallery{overflow:auto;padding:22px 28px 60px}
 .every a{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px;color:var(--ink);text-decoration:none;font-size:12px}
 .every a:hover{border-color:var(--acc);box-shadow:var(--glow)}
 .every svg{width:100%;height:auto;display:block}
+.meta .k-flag{background:color-mix(in srgb,#CC79A7 18%,transparent);border:1px solid #CC79A7;color:inherit}
+.meta .synlink{font-size:11px;color:var(--acc)}

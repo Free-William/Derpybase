@@ -10,3 +10,9 @@ kind,geo,twin,#F0E442,a place: latitude or longitude
 origin,observed,round,#0072B2,observed: as the source recorded it
 origin,synthetic,triangle,#CC79A7,"synthetic: seeded, invented values"
 none,,round,,no nub
+grain,one,round,#0072B2,"one row per thing (a country, a member): the key itself"
+grain,time,square,#56B4E9,"one row per thing per period, such as member months or country-years"
+grain,event,triangle,#E69F00,"one row per thing that happened, such as a hospital stay"
+grain,pair,dovetail,#D55E00,one row per link between two things: an edge of a network
+grain,tall,twin,#CC79A7,"one row per thing per fact: the tall side, any number of facts without new columns"
+grain,summary,round,#999999,"already added up: one row per group, not per thing"

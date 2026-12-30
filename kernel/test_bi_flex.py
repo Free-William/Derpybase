@@ -444,5 +444,124 @@ class EscLens(unittest.TestCase):
             self.assertNotIn("#", enc)
             self.assertEqual(unquote(enc).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"), text, enc)
 
+class C97Round3(unittest.TestCase):
+    """C97R3-07 (Antigravity): the reference (Py) clamped a negative adjustment to 0 where the DAX sums it, and read raw
+    ir['holds'] where the file carries only the audience's holds."""
+
+    def _ir(self):
+        ir = b.new_ir("FlexNeg", audience="internal")
+        ir["tables"] = [
+            {"name": "Payer", "columns": [{"name": "payer", "datatype": "string"}], "measures": [], "hierarchies": [], "rows": [{"payer": "BB"}]},
+            {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}, {"name": "maturity", "datatype": "string"}],
+             "measures": [], "hierarchies": [], "rows": [{"month": "2026-01", "maturity": "complete"}, {"month": "2026-02", "maturity": "complete"}]},
+            {"name": "Claim", "columns": [{"name": "payer", "datatype": "string"}, {"name": "month", "datatype": "string"},
+                                          {"name": "bill_kind", "datatype": "string"}, {"name": "paid_v", "datatype": "decimal"},
+                                          {"name": "secret_attr", "datatype": "string", "derpy": {"sensitivity": "restricted"}}],
+             "measures": [{"name": "paid", "caption": "Paid", "formula": "sum(Claim.paid_v)", "derpy": {"holds": 1, "hold_attr": "secret_attr"}}],
+             "hierarchies": [],
+             "rows": [{"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": 500.0},
+                      {"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": -200.0},
+                      {"payer": "BB", "month": "2026-02", "bill_kind": "IP", "paid_v": 400.0}]}]
+        ir["relationships"] = [{"from_table": "Claim", "from_column": "payer", "to_table": "Payer", "to_column": "payer", "active": True},
+                               {"from_table": "Claim", "from_column": "month", "to_table": "Calendar", "to_column": "month", "active": True}]
+        ir["holds"] = [{"attr": "secret_attr", "code": "H1", "reason": "secret", "keys": {"payer": "BB", "month": "2026-01"}}]
+        return ir
+
+    def test_the_reference_sums_as_the_dax_does_and_reads_the_files_holds(self):
+        ir = self._ir()
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        py = f.Py(sk, "2026-01")
+        self.assertEqual(py.total_m("2026-01"), b.evaluate(ir, "paid", "Calendar.month")["2026-01"]["value"])
+        self.assertEqual(py.measure(0, {0: "BB"}), 300.0)
+        self.assertIsNone(b.holds_table(ir))
+        self.assertEqual(py.state({0: "BB"}), "confirmed")
+
+    def test_mixed_signs_never_overflow_the_sheet(self):
+        """PR 130 review (Codex CB04): January IP +500 and OP -200 total 300; scaled by 300 the IP node ran 916.67 units
+        down a 560-unit sheet and OP got a negative height. A same-category cancellation (the control) still draws."""
+        for bill_kind, note in (("OP", True), ("IP", False)):
+            ir = self._ir()
+            ir["tables"][2]["rows"][1]["bill_kind"] = bill_kind
+            sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+            P = f.layout(sk, f.Py(sk, "2026-01"))
+            front = P[[i for i, p in enumerate(P) if p[0] == "open"][-1]:]
+            for p in front:
+                if p[0] == "node" and p[-1]:
+                    self.assertLessEqual(p[2] + p[4], f.SY0 + f.SH + 1e-6, (bill_kind, p))
+                    self.assertGreaterEqual(p[4], 0)
+            notes = [p for p in P if p[0] == "note" and p[-1]]
+            self.assertEqual(bool(notes), note, bill_kind)
+            self.assertEqual("negative" in f.svg(sk, "2026-01"), note, bill_kind)   # the SVG says why, as the note does
+            f.tableau_geometry(sk)
+            self.assertEqual("negative" in f.dax_measure(sk), True)   # the DAX carries the note, shown on its condition
+
+
+    def test_offsetting_mixed_sign_flows_stay_on_the_sheet(self):
+        """PR130-R2-AG-02 (Antigravity, e5161959): AA IP +500 / OP -200 and BB IP -200 / OP +500 net to positive nodes
+        (TD == T == 600), but the positive ribbons out of each payer ran past its node and off the sheet, with no note."""
+        ir = self._ir()
+        ir["tables"][0]["rows"] = [{"payer": "AA"}, {"payer": "BB"}]
+        ir["tables"][2]["rows"] = [{"payer": "AA", "month": "2026-01", "bill_kind": "IP", "paid_v": 500.0},
+                                   {"payer": "AA", "month": "2026-01", "bill_kind": "OP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "OP", "paid_v": 500.0},
+                                   {"payer": "BB", "month": "2026-02", "bill_kind": "IP", "paid_v": 400.0}]
+        ir["holds"] = []
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        P = f.layout(sk, f.Py(sk, "2026-01"))
+        front = P[[i for i, p in enumerate(P) if p[0] == "open"][-1]:]
+        nodes = {(p[1], p[2]): p for p in front if p[0] == "node"}
+        for p in front:
+            if p[0] == "node" and p[-1]:
+                self.assertLessEqual(p[2] + p[4], f.SY0 + f.SH + 1e-6, p)
+            if p[0] == "ribbon" and p[-1]:
+                self.assertLessEqual(p[2] + p[3], f.SY0 + f.SH + 1e-6, p)
+                self.assertLessEqual(p[5] + p[6], f.SY0 + f.SH + 1e-6, p)
+        self.assertTrue([p for p in P if p[0] == "note" and p[-1]])
+        self.assertIn("negative", f.svg(sk, "2026-01"))
+        self.assertNotIn("negative", f.svg(sk, "2026-02"))   # a month with no negative flow says nothing
+        for row in f.tableau_geometry(sk):
+            if row[0] == "2026-01" and row[2] in ("node", "ribbon"):
+                self.assertGreaterEqual(row[6], f.H - (f.SY0 + f.SH) - 1e-6, row)
+
+    def test_a_never_positive_pair_still_shows_the_note(self):
+        """PR130-R3-AG-01 (Antigravity, c0308b57): AA IP +500 / OP -200 and BB IP -200 / OP +500 with no positive month
+        for AA-OP or BB-IP: those pairs aren't drawn, so their negatives weren't read, and the note was missing though
+        the sheet is sized to 1000 for a 600 total. The note shows whenever the drawn total runs past the net total."""
+        ir = self._ir()
+        ir["tables"][0]["rows"] = [{"payer": "AA"}, {"payer": "BB"}]
+        ir["tables"][2]["rows"] = [{"payer": "AA", "month": "2026-01", "bill_kind": "IP", "paid_v": 500.0},
+                                   {"payer": "AA", "month": "2026-01", "bill_kind": "OP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "OP", "paid_v": 500.0}]
+        ir["holds"] = []
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        P = f.layout(sk, f.Py(sk, "2026-01"))
+        self.assertTrue([p for p in P if p[0] == "note" and p[-1]])
+        self.assertIn("negative", f.svg(sk, "2026-01"))
+        dax = f.dax_measure(sk)
+        cond = re.search(r'IF\(([^,]*?), "<text[^"]*negative', dax)
+        self.assertTrue(cond, "note condition not found")
+        expr, seen = cond.group(1), set()
+        while re.search(r"_v\d+", expr) and len(seen) < 50:   # unfold the VARs the condition reads
+            for v in set(re.findall(r"_v\d+", expr)) - seen:
+                seen.add(v)
+                m = re.search(r"VAR %s = (.*)" % v, dax)
+                expr = expr.replace(v, "(%s)" % m.group(1)) if m else expr
+            if not set(re.findall(r"_v\d+", expr)) - seen:
+                break
+        self.assertIn("+ 0.000000001", expr)   # the DAX reads the drawn total against the net, with tolerance
+
+    def test_the_dax_note_needs_a_real_negative(self):
+        """PR 130 recheck (Codex): the DAX compared two equal totals exactly and showed the note where Python, with
+        its tolerance, did not. The note's DAX condition reads negative flows directly, with the same tolerance."""
+        ir = self._ir()
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        dax = f.dax_measure(sk)
+        cond = re.search(r'IF\(([^,]*?), "<text[^"]*negative', dax)
+        self.assertTrue(cond, "note condition not found")
+        self.assertNotRegex(cond.group(1), r"^\(?_v\d+ > _v\d+\)?$")
+
+
 if __name__ == "__main__":
     unittest.main()

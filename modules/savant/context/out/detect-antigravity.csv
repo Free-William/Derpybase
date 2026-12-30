@@ -1,0 +1,39 @@
+id,needs,word_lookup,card,detectors,detectors_then_card
+AG01,bi,none,studio-suite,bi,bi
+AG02,bike-desk,none,booking,bike-desk,bike-desk
+AG03,bike-station,none,booking,bike-desk bike-station pm-status,bike-desk bike-station pm-status
+AG04,booking,booking,booking,booking,booking
+AG05,electronic-music,electronic-music,electronic-music,electronic-music,electronic-music
+AG06,food-safety,electronic-music,willows,food-safety,food-safety
+AG07,healthcare,healthcare,healthcare,healthcare,healthcare
+AG08,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn
+AG09,judged-events,population-health,ironsworn,judged-events,judged-events
+AG10,kitchen,none,population-health,kitchen,kitchen
+AG11,ledger,none,population-health,ledger,ledger
+AG12,library-circulation,none,library-circulation,none,library-circulation
+AG13,order-disputes,ironsworn,order-disputes,order-disputes,order-disputes
+AG14,parcel-returns,none,population-health,judged-events parcel-returns,judged-events parcel-returns
+AG15,population-health,none,population-health,population-health,population-health
+AG16,rain-tank,none,rain-tank,electronic-music parcel-returns rain-tank,electronic-music parcel-returns rain-tank
+AG17,receipt-replay,none,receipt-replay,receipt-replay,receipt-replay
+AG18,receipt-scope,none,order-disputes,kitchen pm-status,kitchen pm-status
+AG19,reviewer-receipts,none,reviewer-receipts,reviewer-receipts,reviewer-receipts
+AG20,service-hours,none,willows,bike-desk judged-events service-hours,bike-desk judged-events service-hours
+AG21,solar,none,none,solar,solar
+AG22,studio-suite,studio-suite,studio-suite,bi studio-suite,bi studio-suite
+AG23,tabletop,tabletop,tabletop,tabletop willows,tabletop willows
+AG24,ticketing,none,booking,pm-status,pm-status
+AG25,willows,willows,willows,willows,willows
+AG26,healthcare population-health,none,population-health,healthcare,healthcare
+AG27,bi studio-suite,bi,studio-suite,bi,bi
+AG28,ironsworn tabletop,ironsworn tabletop,ironsworn,ironsworn tabletop,ironsworn tabletop
+AG29,order-disputes receipt-scope,none,library-circulation,none,library-circulation
+AG30,food-safety kitchen,bi,food-safety,bi,bi
+AG31,none,none,none,none,none
+AG32,none,none,electronic-music,none,electronic-music
+AG33,none,none,population-health,healthcare,healthcare
+AG34,none,none,none,library-circulation,library-circulation
+AG35,none,none,healthcare,pm-status,pm-status
+AG36,none,ironsworn,ironsworn,tester-breaks,tester-breaks
+AG37,none,none,ironsworn,none,ironsworn
+AG38,none,none,none,none,none

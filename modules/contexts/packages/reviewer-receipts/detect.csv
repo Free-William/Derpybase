@@ -1,0 +1,7 @@
+kind,text,instead,roles,origin,status
+cue,reviewer,,tester|pm,claude/savant-context,proposed
+cue,passed,,tester|pm,claude/savant-context,proposed
+cue,failed,,tester|pm,claude/savant-context,proposed
+cue,verdict,,tester|pm,claude/savant-context,proposed
+cue,review list,,tester|pm,claude/savant-context,proposed
+cue,who approved,,tester|pm,claude/savant-context,proposed

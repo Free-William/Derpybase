@@ -148,6 +148,7 @@ const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s),
     const f = await open(b, {}, '?fly=1&dots=8000');
     await f.p.waitForTimeout(1500);
     ok(await f.p.evaluate(() => DASH.state() === 'pre' && document.body.classList.contains('pre')), 'fly=1 opens on the flow alone');
+    { const t1 = await f.p.evaluate(() => WRECK.J.t); await f.p.waitForTimeout(1200); const t2 = await f.p.evaluate(() => WRECK.J.t); ok(t2 > t1, 'the flow keeps playing after the referral web warms up (day ' + Math.round(t1) + ' → ' + Math.round(t2) + ')'); }
     const pre = await f.p.evaluate(() => [[...document.querySelectorAll('#lsvg .obj.far')].map(g => g.dataset.id).sort().join(' '), WRECK_ROWS.dash.find(r => r.board === 'flow' && r.key === 'pre_hidden').value.split(' ').sort().join(' ')]);
     ok(pre[0] === pre[1], 'before the zoom only the enhanced layer objects are hidden: ' + pre[0]);
     ok(await f.p.evaluate(() => document.querySelectorAll('.jkpi .kp').length >= 5 && !!document.querySelector('canvas.census')), 'the flow has the Patient journeys low bar: band tiles, clock, census');

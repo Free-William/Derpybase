@@ -1292,7 +1292,7 @@ void main() {
     J.u = vToU(0); J.jump = true;
     if (!calm()) setTimeout(() => setPlay(true), 600);
     // warm the referral web quietly so the layer's third graph has its data
-    setTimeout(async () => { if (!WB3.data) { const was = S.tab; S.tab = 'web'; sizeWeb(); await refreshWeb(); S.tab = was; drawLayer(); } }, 1500);
+    setTimeout(async () => { if (!WB3.data) { const was = S.tab; S.tab = 'web'; sizeWeb(); await refreshWeb(); S.tab = was; drawLayer(); J.last = 0; kick(); } }, 1500);
   }
   window.WRECK = { W, S, J, CACHE, T, WB3, R, HOOK, money, robotName, CC, DX, ST, JN, NS, fmt, h, s, clear, play, calm, tip, untip, afterFilter, refreshMap, redrawAll, drawMap, drawJBg, paintCard, drawLayer, focusObj, kick, setPlay, toggleSheet, refreshTab, stepRobot, nodeXY: n => nodeXY(n), jdpr: () => DPR, ux: () => ux, counts: () => counts, map: () => MAP, drawNow: () => { J.last = 0; frame(performance.now()); const gl = jgl.getContext("webgl2"); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, switchTab, setDx, pickRobot, applyUX, setLayer, runFilter, profile };
   window.dispatchEvent(new Event('wreck-ready'));

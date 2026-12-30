@@ -10,7 +10,7 @@
   'use strict';
   const R = window.WRECK_ROWS, K = window.WRECK_KIT, $ = q => document.querySelector(q);
   const { h, s, clear, fmt, play, calm } = K;
-  const Q = new URLSearchParams(location.search);
+  const Q = new URLSearchParams(location.search || window.WRECK_Q || '');   // WRECK_Q: a copy of the page can open as a fly-away without a query string
   const D = R.dash, CAMS = D.filter(r => r.kind === 'cam'), TALL = R.tall, ASK = R.asks;
   const fly = Q.has('fly') && Q.get('fly') !== '0', dash = fly || (Q.has('dash') && Q.get('dash') !== '0');
   let B = (Q.get('fly') || Q.get('dash')) === 'board' ? 'board' : 'flow';   // which board: the flow one, or the classic one
@@ -603,7 +603,7 @@
 
   // the flow re-draws while the unfold camera reshapes its tile
   let roT = 0;
-  new ResizeObserver(() => { if (!window.WRECK || roT) return; roT = requestAnimationFrame(() => { roT = 0; WRECK.drawJBg(); WRECK.kick(); paintCensus(); }); }).observe(jwrap);
+  new ResizeObserver(() => { if (!window.WRECK || roT) return; roT = requestAnimationFrame(() => { roT = 0; WRECK.drawJBg(); WRECK.drawNow(); paintCensus(); }); }).observe(jwrap);
   window.addEventListener('resize', () => { if (state === 'pre') enterPre(); setTimeout(() => { paintBoard(); drawLinks(); }, 200); });
 
   if (dash) buildDash();

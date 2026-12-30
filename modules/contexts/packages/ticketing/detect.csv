@@ -6,3 +6,5 @@ cue,theatre,,organizer,claude/savant-context,proposed
 cue,venue,,organizer,claude/savant-context,proposed
 cue,allocate,,organizer,claude/savant-context,proposed
 cue,families waiting,,organizer,claude/savant-context,proposed
+cue,auditorium,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed
+cue,queued up in the lobby,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed

@@ -1,0 +1,39 @@
+id,needs,word_lookup,card,detectors,detectors_then_card,detectors_then_sure_card
+cd01,bi,none,rain-tank,none,rain-tank,none
+cd02,studio-suite,none,studio-suite,none,studio-suite,none
+cd03,food-safety,none,population-health,food-safety,food-safety,food-safety
+cd04,kitchen,none,healthcare,kitchen,kitchen,kitchen
+cd05,healthcare,none,healthcare,none,healthcare,healthcare
+cd06,population-health,none,population-health,none,population-health,population-health
+cd07,electronic-music,electronic-music,ironsworn,electronic-music,electronic-music,electronic-music
+cd08,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn
+cd09,tabletop,none,bi,ironsworn,ironsworn,ironsworn
+cd10,judged-events,none,none,none,none,none
+cd11,ledger,none,healthcare,none,healthcare,healthcare
+cd12,library-circulation,none,library-circulation,none,library-circulation,none
+cd13,order-disputes,none,population-health,none,population-health,none
+cd14,parcel-returns,none,order-disputes,none,order-disputes,order-disputes
+cd15,rain-tank,none,rain-tank,none,rain-tank,rain-tank
+cd16,solar,none,ironsworn,none,ironsworn,ironsworn
+cd17,booking,none,booking,none,booking,booking
+cd18,bike-station,none,bike-station,none,bike-station,bike-station
+cd19,bike-desk,tabletop,library-circulation,bike-desk,bike-desk,bike-desk
+cd20,ticketing,population-health,library-circulation,none,library-circulation,library-circulation
+cd21,service-hours,none,booking,none,booking,none
+cd22,receipt-replay,none,booking,none,booking,none
+cd23,receipt-scope,none,order-disputes,none,order-disputes,order-disputes
+cd24,reviewer-receipts,none,none,none,none,none
+cd25,electronic-music,none,none,electronic-music,electronic-music,electronic-music
+cd26,bi ledger,none,none,bi,bi,bi
+cd27,rain-tank solar,none,rain-tank,rain-tank,rain-tank,rain-tank
+cd28,food-safety kitchen,none,population-health,kitchen,kitchen,kitchen
+cd29,ironsworn tabletop,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn
+cd30,healthcare population-health,none,bi,none,bi,bi
+cd31,none,none,none,none,none,none
+cd32,none,none,booking,none,booking,none
+cd33,none,none,electronic-music,none,electronic-music,electronic-music
+cd34,none,none,none,none,none,none
+cd35,none,none,booking,none,booking,booking
+cd36,none,none,none,none,none,none
+cd37,none,none,ironsworn,none,ironsworn,ironsworn
+cd38,none,none,population-health,none,population-health,none

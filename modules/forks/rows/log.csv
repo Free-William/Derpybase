@@ -3139,3 +3139,16 @@ at,by,item,attr,value
 2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,label,"Savant spots shared names, a row check confirms, the confirmed rows become what packs declare"
 2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,depth,tried
 2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,evidence,modules/savant/context/out/clashes.csv
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,label,"Detectors need 1.5 points (two cues, or a cue and the asker's role) before picking a pack"
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,depth,tried
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,evidence,modules/savant/context/out/detect-floor.csv
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 23 of 38, no-pack asks 4 -> 6 of 8; loses 2 single-cue asks"
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,verdict,saved
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,label,A cue of two or more words counts 1.5
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,depth,tried
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,evidence,modules/savant/context/out/detect-floor.csv
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: 23 -> 22 alone, 30 -> 27 with the new cue rows"
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,verdict,data
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,revisit_if,a fresh blind set where phrase cues are most of the hits
+2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)"
+2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157"

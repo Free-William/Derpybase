@@ -5,3 +5,6 @@ card,3,back,Bring the answer back,"When your AI has answered, press the Copy but
 baton,1,go,Ask {site},"Copies your question and opens {site} in a new tab.",
 baton,2,wait,Waiting for {site}'s answer,"Copy its answer there, then press Ctrl+V anywhere here.",Paste
 baton,3,done,Got it,Checking it and building.,
+link,1,connector,Add this sandbox to your AI,"Once only. In Claude: Settings, then Connectors, then Add custom connector; paste the address below. In ChatGPT: Settings, then Connectors (with developer mode on), then Create; paste the same address.",Copy the address
+link,2,tell,Tell your AI the code,"Paste this message to your AI. It can then see your board and fields and build on them. The code works only for this page and stops working when you disconnect or after a while.",Copy the message
+link,3,watch,Watch it work here,"Every change your AI makes builds here in front of you, through Studio's own checks. Ask it for anything in your chat. Press Disconnect any time.",Disconnect

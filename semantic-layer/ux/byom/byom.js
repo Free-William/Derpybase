@@ -305,7 +305,25 @@ function hook(){
     BYOM.last = r;
     try { return await orig(text, replay); } finally { window.agentPlan = rules; }
   };
-  wrapped.byom = true; window.runAgent = wrapped;
+  wrapped.byom = true; window.runAgent = wrapped; ORIG = orig;
+}
+// a plan from outside the ask box (the visitor's own AI through a Studio link, relay/link.js): the same gates, then the
+// same visible build as the rules, so the visitor watches every step. Returns what was built and what was held.
+let ORIG = null;
+async function build(raw, text, who){
+  const {plan, held} = check(raw);
+  const out = {built: [], held: held.map(h => ({gate: h.gate, why: h.say}))};
+  if (!plan){ out.why = "That wasn't a plan Studio can read: one JSON object with a title and a tiles list"; fx('refuse'); return out; }
+  while ((typeof AG !== 'undefined' && AG.running) || ctl) await new Promise(r => setTimeout(r, 200));
+  plan.planner = `Planned by ${who}, from your words and the field list. Every tile it proposed went through the gates, and Studio computes every number.`;
+  plan.preface = [`${who} sent ${plan.tiles.length + held.length} tile${plan.tiles.length + held.length === 1 ? '' : 's'}: ${plan.tiles.length} passed the gates${held.length ? ', ' + held.length + ' held' : ''}.`, ...(plan.moved || []).map(m => m.charAt(0).toUpperCase() + m.slice(1) + '.')];
+  plan.refusals = [...plan.refusals, ...held.map(h => `Held by the ${h.gate} gate: ${h.say}.`)];
+  const before = (typeof state !== 'undefined' ? state.dash : []).slice(), rules = window.agentPlan;
+  window.agentPlan = () => Object.assign({}, plan);
+  try { await (ORIG || window.runAgent)(text || plan.title); } finally { window.agentPlan = rules; }
+  out.built = state.dash.filter(t => !before.includes(t)).map(t => t.title);
+  fx(held.length ? 'refuse' : 'done');
+  return out;
 }
 
 // ---------------------------------------------------------------- the picker by the ask box
@@ -336,6 +354,7 @@ function ui(){
     $('#aiwho').insertAdjacentHTML('afterend', `<button type="button" class="btn byom-offer" id="relayoffer" title="${esc(byId('relay').about)}">✨ Use your own AI <small>ChatGPT, Claude, Gemini…</small></button>`);
     $('#relayoffer').onclick = () => { save(Object.assign(cfg(), {provider: 'relay', base_url: '', model: ''})); fx('done'); window.toast && toast('Your own AI plans the next ask. Type what you want to see and press Ask.'); const q = $('#askq'); q && q.focus(); };
   }
+  window.LINK && LINK.offer();   // relay/link.js: on a site that serves /link, the visitor's AI can drive this page
   $('#aiwho').onclick = e => { e.stopPropagation(); $('#aipop').hidden ? open() : close(); };
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ctl){ ctl.abort('user'); fx('close'); } else if (!$('#aipop').hidden) close(true); });
   document.addEventListener('pointerdown', e => { const pop = $('#aipop'); if (!pop.hidden && !pop.contains(e.target) && e.target.id !== 'aiwho') close(); });
@@ -403,6 +422,6 @@ async function test(c){
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, build, last: null};
 hook(); ui();
 })();

@@ -1,0 +1,5 @@
+action,needs,about
+plan,plan,"Build a dashboard from a plan (the studio_plan tool). Every tile goes through Studio's gates; passing tiles are built in front of the visitor."
+remove_tile,tile,Take one tile off the board by its title.
+clear_board,,Take every tile off the board.
+say,text,"Show the visitor a short note on the page (at most 280 characters), for example what you are about to do."

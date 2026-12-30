@@ -27,9 +27,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
 import derpybase_mini as db  # noqa: E402
+sys.path.insert(0, HERE)
+import link  # noqa: E402  Studio links: a visitor's AI drives their open Studio page
 
 PROTOCOL = "2025-06-18"
-TYPES = {"string": "string", "array": "array", "boolean": "boolean"}
+TYPES = {"string": "string", "array": "array", "boolean": "boolean", "object": "object"}
 REQUIRED_ROW_KEYS = ("source_row", "entity", "attr", "source")
 ROW_KEYS = ("source_row", "entity", "attr", "value", "source", "origin", "valid_from", "valid_to")
 
@@ -118,7 +120,7 @@ def run_tool(conn, name, a):
         raise Refused("Missing argument(s): " + ", ".join(missing))
     for name, v in a.items():   # each argument has the type its tools.csv row says (C49-F07: "false" read as True)
         want = props[name]["type"]
-        ok = {"string": isinstance(v, str), "array": isinstance(v, list), "boolean": isinstance(v, bool)}[want]
+        ok = {"string": isinstance(v, str), "array": isinstance(v, list), "boolean": isinstance(v, bool), "object": isinstance(v, dict)}[want]
         if not ok and v is not None:
             raise Refused("%s must be a %s" % (name, want))
     k = t["kernel"]
@@ -181,6 +183,16 @@ def run_tool(conn, name, a):
         return out
     if k == "receipts":
         return table(("step", "name", "check", "result", "detail"), db.receipts(conn, a["run"]))
+    if k.startswith("studio_"):   # the visitor's open Studio page, through its pairing code (link.py); no store involved
+        try:
+            if k == "studio_look":
+                return link.LINKS.look(a["code"])
+            if k == "studio_plan":
+                return link.LINKS.send(a["code"], {"action": "plan", "plan": a["plan"], "ask": a.get("ask") or ""})
+            if k == "studio_do":
+                return link.LINKS.send(a["code"], {x: a[x] for x in ("action", "tile", "text") if a.get(x) is not None})
+        except link.Refused as e:
+            raise Refused(str(e))
     raise Refused("Tool row %r names no kernel call this server knows" % name)
 
 

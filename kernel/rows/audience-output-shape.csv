@@ -271,6 +271,7 @@ export_model,pairings[*].kind,none,,"use_with, needs or avoid_with"
 export_model,pairings[*].approval,none,,approved or proposed
 export_model,hold_counts[*].attr,term,,An attribute with open holds (Antigravity R8-N2; the hold gate read it on its kind)
 export_model,hold_counts[*].code,none,,A hold code
+export_model,hold_counts[*].kind,none,,"The entity kind the holds sit on: the hold gate passed the attribute on this kind, so a kind sharing the attribute name never takes its count (C97R3-04)"
 trace,entity,echo,,The caller's entity
 trace,attr,echo,,The caller's attribute
 trace,status,message,,ok or refused: audience

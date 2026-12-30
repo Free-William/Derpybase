@@ -22,9 +22,9 @@ class Parcels(unittest.TestCase):
         cls.lang = lang
         assert lang.programs[KEY]['approval'] == 'proposed'
         ns = {}
-        exec(c.to_python(lang, *KEY), ns)
+        exec(c.to_python(lang, *KEY, data="sandbox"), ns)
         cls.engines = [lambda it: d.run(lang, *KEY, dict(it=it), data='sandbox'),
-                       c.load_python(lang, *KEY), ns['answer']]
+                       c.load_python(lang, *KEY, data="sandbox"), ns['answer']]
 
     def test_contract(self):
         for label, ok, why in d.check(self.lang):

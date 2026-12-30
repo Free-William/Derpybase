@@ -1580,13 +1580,13 @@ The person (will, receipt chat:cmsg_016xNmGAQMb4prbZVRNVYvsLHApuRmAMXmcPvYa5XAVh
 - warn K1 `fork:sankey-at-launch`: Fewer than two options were on the table when a choice was made (any choice, as it stood then; or now, if not chosen yet). (1 option(s) when ship was chosen (row 43))
 - warn K1 `fork:dash-arrange-leap`: Fewer than two options were on the table when a choice was made (any choice, as it stood then; or now, if not chosen yet). (1 option(s) so far)
 - warn K1 `fork:dic-vocab`: Fewer than two options were on the table when a choice was made (any choice, as it stood then; or now, if not chosen yet). (1 option(s) when one-vocabulary was chosen (row 1096))
-- warn K2 `fork:sankey-at-launch`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when ship was chosen (row 43))
-- warn K2 `fork:phone-approvals`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (0 explored when shared-page was chosen (row 95))
-- warn K2 `fork:community-count`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when five was chosen (row 123))
-- warn K2 `fork:rights-proposed`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when fail-closed was chosen (row 373))
-- warn K2 `fork:tongue-context`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when scope-chain was chosen (row 872))
-- warn K2 `fork:door-pass-signature`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when host-hmac was chosen (row 1223))
-- warn K2 `fork:door-move-primitive`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when link-unlink was chosen (row 1257))
+- warn K2 `fork:sankey-at-launch`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (1 explored when ship was chosen (row 43))
+- warn K2 `fork:phone-approvals`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (0 explored when shared-page was chosen (row 95))
+- warn K2 `fork:community-count`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (1 explored when five was chosen (row 123))
+- warn K2 `fork:rights-proposed`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (1 explored when fail-closed was chosen (row 373))
+- warn K2 `fork:tongue-context`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (1 explored when scope-chain was chosen (row 872))
+- warn K2 `fork:door-pass-signature`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (1 explored when host-hmac was chosen (row 1223))
+- warn K2 `fork:door-move-primitive`: Fewer than two options had been tried when a choice was made and the stakes then or now require exploration. (1 explored when link-unlink was chosen (row 1257))
 - warn K3 `fork:tongue-rpg-setting`: The latest choice has no why written with or after it.
 - warn K3 `fork:tongue-high-shelf`: The latest choice has no why written with or after it.
 - warn K3 `fork:tongue-dialect-cuts`: The latest choice has no why written with or after it.

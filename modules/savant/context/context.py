@@ -589,6 +589,7 @@ def detect_trial(asks_path):
     import derpish as lang  # noqa: E402
     shelf, _w = load_model("dialect")
     T, dets = lang.Language(), detectors()
+    sure = float(setting("card_fallback_floor"))
     rows = []
     for a in read(asks_path):
         truth = set() if a["needs"] == "none" else set(a["needs"].replace(",", " ").split())
@@ -599,7 +600,8 @@ def detect_trial(asks_path):
         rows.append({"id": a["id"], "needs": " ".join(sorted(truth)) or "none",
                      "word_lookup": " ".join(sorted(wl)) or "none", "card": " ".join(sorted(card)) or "none",
                      "detectors": " ".join(sorted(det)) or "none",
-                     "detectors_then_card": " ".join(sorted(det or card)) or "none"})
+                     "detectors_then_card": " ".join(sorted(det or card)) or "none",
+                     "detectors_then_sure_card": " ".join(sorted(det or (card if sc[0][0] >= sure else set()))) or "none"})
     name = os.path.splitext(os.path.basename(asks_path))[0].replace("asks", "detect", 1)
     write(os.path.join(OUT, name + ".csv"), rows, list(rows[0]))
     det_bytes = sum(os.path.getsize(os.path.join(CONTEXTS, p, "detect.csv")) for p in dets)
@@ -608,7 +610,7 @@ def detect_trial(asks_path):
                                 for f in os.listdir(os.path.join(PACKS, p)))
     print("router reads %d bytes of detector rows; the packs hold %d bytes (%.1f%%)" % (det_bytes, all_bytes,
                                                                                        100 * det_bytes / all_bytes))
-    for arm in ("word_lookup", "card", "detectors", "detectors_then_card"):
+    for arm in ("word_lookup", "card", "detectors", "detectors_then_card", "detectors_then_sure_card"):
         print("%s: %d of %d exactly right" % (arm, sum(r[arm] == r["needs"] for r in rows), len(rows)))
 
 

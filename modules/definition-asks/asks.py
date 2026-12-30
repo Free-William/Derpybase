@@ -254,6 +254,8 @@ def validate_store(store):
             if (contacts is None or d["contact_list"] != "|".join(sorted(contacts))
                     or str(len(contacts)) != d["contact_count"] or d.get("holdout_ok", "").startswith("mismatch")):
                 raise HoldError("bad_decision", f"{did}: inconsistent settled decision")
+        elif chosen or d["contact_list"] or d["contact_count"] not in ("", "0"):
+            raise HoldError("bad_decision", f"{did}: unsettled decision carries a result")
         for k, v in ans.items():
             if k not in {e["entity_id"] for e in analysis["entities"]}:
                 raise HoldError("bad_decision", f"{did}: unlisted entity")

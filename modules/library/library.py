@@ -68,8 +68,18 @@ def gate_fields(lib, r):
     return f'missing {", ".join(miss)}' if miss else ''
 
 
+def valid_https(url):
+    from urllib.parse import urlsplit
+    if not url.startswith("https://") or any(c.isspace() or ord(c) < 32 for c in url):
+        return False
+    try:
+        return bool(urlsplit(url).hostname)
+    except ValueError:
+        return False
+
+
 def gate_https(lib, r):
-    return '' if all(re.match(r'https://[^/\s]+', u) for u in [r['url'], r.get('landing') or r['url']]) else 'the url must be https'
+    return '' if all(valid_https(u) for u in [r['url'], r.get('landing') or r['url']]) else 'the url must be https'
 
 
 def gate_licence(lib, r):

@@ -184,11 +184,17 @@ def read_replies(path):
     got = {}
     if text.lstrip().startswith(("[", "{")):
         try:
-            entries = json.loads(text)
+            decoder = json.JSONDecoder()
+            entries, pos = [], 0
+            while pos < len(text):
+                if text[pos].isspace():
+                    pos += 1
+                    continue
+                value, pos = decoder.raw_decode(text, pos)
+                entries.extend(value if isinstance(value, list) else [value])
         except ValueError:
-            pass
+            pass  # keep the tolerant line reader for pasted prose
         else:
-            if isinstance(entries, dict): entries = [entries]
             text = "\n".join(json.dumps(entry) for entry in entries)
     for line in text.splitlines():
         line = line.strip().rstrip(",")

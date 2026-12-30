@@ -35,6 +35,7 @@ class Book:
         self.creators, self.signals, self.obs = L.rows('creators', b), L.rows('signals', b), L.rows('observations', b)
         self.rules, self.checks = L.rows('creator_rules', b), L.rows('neighbour_checks', b)
         self.tracks = L.rows('tracks', b)
+        self.composers = L.rows('historical_composers', b)
         self.set = {s['key']: s['value'] for s in self.lib.t['settings']}
 
     def num(self, k): return float(self.set[k])
@@ -55,7 +56,7 @@ def gate(book, c):
     if c['kind'] not in book.set.get('art_kinds', '').split('|'): return f'kind {c["kind"]!r} is not one of art_kinds'
     if c['size'] not in SIZES: return f'size must be one of {sorted(SIZES)}'
     urls = [c['homepage'], c['thumbnail'], c['support']] + [u for u in c['links'].split('|') if u]
-    if any(u and not u.startswith('https://') for u in urls): return 'every link and the thumbnail must be https'
+    if any(u and not L.valid_https(u) for u in urls): return 'every link and the thumbnail must be https'
     if c['welcome'] not in WELCOME: return f'welcome must be one of {sorted(WELCOME)}'
     if c['ai_ok'] not in AI_OK: return f'ai_ok must be one of {sorted(AI_OK)}'
     if c['welcome'] != 'unknown' and not re.search(r'https://[^/\s]+', c['welcome_evidence']): return 'welcome evidence must cite the page it came from'
@@ -73,7 +74,7 @@ def gate_obs(book, o):
     try:
         if not math.isfinite(float(o['value'])) or float(o['value']) < 0: return 'a count cannot be negative'
     except ValueError: return f'value {o["value"]!r} is not a number'
-    if not o['source'].startswith('https://'): return 'every count cites the https page it came from'
+    if not L.valid_https(o['source']): return 'every count cites the https page it came from'
     if not valid_day(o['observed_at']): return 'observed_at must be a date'
     return ''
 
@@ -85,7 +86,7 @@ def gate_check(book, k):
     if not k['searched'].strip(): return 'say what was searched, even when nothing was found'
     if not re.match(r'^\d{4}-\d{2}-\d{2}$', k['checked_at']): return 'checked_at must be a date'
     srcs = [u for u in k['sources'].split('|') if u]
-    if any(not u.startswith('https://') for u in srcs): return 'every source must be https'
+    if any(not L.valid_https(u) for u in srcs): return 'every source must be https'
     if k['result'] == 'fail':
         if not srcs: return 'a fail must cite the page that shows it'
         lens = {x for r in book.rules if r['rule'] == 'C2' for x in r['lens'].split('|')}
@@ -158,7 +159,7 @@ def gate_track(book, t):
     miss = [k for k in ('track', 'creator', 'credit', 'title', 'kind', 'page', 'licence', 'set') if not (t.get(k) or '').strip()]
     if miss: return f'missing {", ".join(miss)}'
     if t['kind'] not in KINDS: return f'kind must be one of {sorted(KINDS)}'
-    if not t['page'].startswith('https://') and not t['page'].startswith('dataset:'): return 'page must be https, or dataset:<id> for a library dataset'
+    if not L.valid_https(t['page']) and not t['page'].startswith('dataset:'): return 'page must be https, or dataset:<id> for a library dataset'
     if t['page'].startswith('dataset:') and t['page'][8:] not in {d['dataset'] for d in book.lib.t['datasets']}: return f'no library dataset {t["page"][8:]!r}'
     if t['length'] and not re.match(r'^\d{1,2}:\d{2}$', t['length']): return 'length must be m:ss'
     use = {l['licence']: l['use'] for l in book.lib.t['licences']}.get(t['licence'])
@@ -169,6 +170,12 @@ def gate_track(book, t):
         why = featured(book, c)
         if why: return f'{c["name"]} is not featured: {why}'
         if t['licence'] != c['licence']: return f'licence {t["licence"]} differs from the creator row ({c["licence"]}): cite it in a creator row first'
+    else:
+        allowed = any(t['creator'] == row['creator'] and t['kind'] == row['kind']
+                      and t['licence'] == row['licence'] and t['page'] == 'dataset:' + row['dataset']
+                      for row in book.composers)
+        if not allowed or book.lib.ds(t['page'][8:])['status'] != 'approved':
+            return 'track needs a featured creator or an approved historical score'
     if sum(x['track'] == t['track'] for x in book.tracks) > 1: return f'track {t["track"]!r} appears twice'
     return ''
 

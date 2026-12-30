@@ -61,7 +61,7 @@ def tracked(root):
     try:
         out = subprocess.run(["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard", "-z"], capture_output=True, check=True).stdout
         if out:
-            return sorted(p for p in out.decode("utf-8", "replace").split("\0") if p)
+            return sorted(p for p in out.decode("utf-8", "replace").split("\0") if p and os.path.isfile(os.path.join(root, p)))
     except (OSError, subprocess.CalledProcessError):
         pass
     paths = []
@@ -123,9 +123,12 @@ def check_patterns(root, paths, patterns, skips, outputs=()):
             if n and pat["unless"] and p.endswith(".py"):
                 try:
                     guard = tokenize.untokenize(t for t in tokenize.generate_tokens(io.StringIO(text).readline)
-                                                if t.type != tokenize.COMMENT)
+                                                if t.type != tokenize.COMMENT and
+                                                (t.type != tokenize.STRING or pat["id"] == "mutation-runner-py"))
                 except (tokenize.TokenError, IndentationError):
                     guard = ""
+            elif n and pat["unless"] and p.endswith((".js", ".html")):
+                guard = JS_LITERAL.sub(lambda m: " " if m.group("comment") else m.group(), js_source(p, text))
             if n and not (pat["unless"] and re.search(pat["unless"], guard)):
                 found[("P", "%s::%s" % (pat["id"], p))] = n
     if any(pat["id"] == "vendored-deps" for pat in patterns):
@@ -200,7 +203,13 @@ def py_functions(src):
 
 
 JS_FN = re.compile(r"(?:function\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)|(?:const|let|var)\s+([\w$]+)\s*=\s*(?:\([^)]*\)|[\w$]+)\s*=>)\s*\{")
-JS_LITERAL = re.compile(r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|/\*.*?\*/|//[^\n]*)""", re.S)
+# A slash can start a regexp after an expression introducer, but not after an operand.
+JS_LITERAL = re.compile(r"""
+    (?P<comment>/\*.*?\*/|//[^\n]*|<!--[^\n]*)
+    |"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`
+    |(?:^|(?<=[=(:,!&|?;{\[])|(?<=\breturn)|(?<==>))\s*
+        /(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\r\n])+/[a-z]*
+    """, re.S | re.X | re.M)
 JS_COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\\"'])//[^\n]*", re.S)
 
 
@@ -267,6 +276,8 @@ def load_baseline(root):
     base = {(r["check"], r["key"]): (int(r["count"]), r["reason"]) for r in records}
     if len(base) != len(records):
         raise ValueError("duplicate baseline key")
+    if any(n < 0 for n, _ in base.values()):
+        raise ValueError("negative baseline count")
     return base
 
 

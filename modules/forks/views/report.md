@@ -1554,7 +1554,7 @@ _reversible · open · live · where: branch:claude/savant-context_
 - `no-pack-floor` Detectors need 1.5 points (two cues, or a cue and the asker's role) before picking a pack — tried, saved (modules/savant/context/out/detect-floor.csv). blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)
 - `phrase-weight` A cue of two or more words counts 1.5 — tried, data (modules/savant/context/out/detect-floor.csv). blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157
 - `meaning-word-vectors` Route by meaning with general word vectors (spaCy md) when the detectors are silent — tried, data (modules/savant/context/meaning/README.md). top pick for one-pack asks: blind set 1 15/25, blind set 2 7/25 (card 9/25); as fallback 14 -> 15 of 38
-- `meaning-box-model` Route by meaning with a sentence-embedding or small chat model on a box (Ollama) — tried, undecided (modules/savant/context/meaning/ollama_route.py). blind set 2: qwen3.5:4b 27/38, nomic 23, detectors 14; blind set 3 (pre-registered): detectors plus qwen 23, qwen 24, nomic 23, detectors 12
+- `meaning-box-model` Route by meaning with a sentence-embedding or small chat model on a box (Ollama) — tried, undecided (modules/savant/context/meaning/ollama_route.py). Qwen 3.5 4B reading pack cards: 27, 24, 29 of 38 on blind sets 2-4 (Codex, Qwen, Phi); words 8-17; Nomic 21-23; Llama 3.2 3B 14, Gemma 3 4B 5
 
 ### fork:archetype-identity — What is a community: a set of agents bound to models, or an archetype any model can wear from its own self pool?
 

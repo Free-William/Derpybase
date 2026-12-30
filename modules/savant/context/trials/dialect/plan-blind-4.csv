@@ -6,3 +6,4 @@ qwen,yes,ollama_route.py choose qwen3.5:4b FILE (model column),"27 and 24 on set
 qwen then nomic,no,ollama_route.py cascade qwen3.5:4b nomic-embed-text FILE,"the 'Qwen decides, Nomic backs up' idea: 26 and 23 on sets 2 and 3 (Nomic's fills on Qwen's nones cost no-pack answers)"
 detectors plus qwen,no,ollama_route.py combine qwen3.5:4b FILE,27 and 23; primary on set 3
 other chat model,no,ollama_route.py choose MODEL FILE for any other chat model already on the box (for example phi4-mini or llama3.2:3b),"checks whether Qwen's result is Qwen or any small chat model; Gemma 3 4B scored 5 on set 2"
+result,,"blind set 4 (Phi 4): detectors 10, card 14, nomic 21, qwen 29 (primary), detectors plus qwen 29, qwen then nomic 26, llama3.2:3b 14",scored after the plan was committed at fd722e25

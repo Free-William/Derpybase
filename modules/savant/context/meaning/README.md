@@ -69,3 +69,28 @@ Codex on BEAST ran the model arms at `ef95033b`, the commit that fixed the plan.
 - **Qwen writing the asks didn't give Qwen much of an edge.** Nomic, from another model family, scored 23 against Qwen's 24. Across sets 2 and 3, the two model arms sit at 23 to 27 of 38, while word-based arms sit at 12 to 17.
 - **Each model arm has a strength.** Nomic finds the single package best (17 to 18 of 25). Qwen is the only arm that gets two-package asks (5 of 5, then 3 of 5) and says "none" most reliably.
 - **The detectors still fire wrongly on their own sometimes,** and the union inherits that. The next pre-registered idea: Qwen decides, Nomic fills in when Qwen says none on an ask the detectors flagged. Choose on sets 2 and 3, then score a fourth blind set.
+
+### Blind set 4 results (written by Phi 4, seal `ca00f7ee`, matched; plan fixed at `fd722e25`)
+
+| Arm | Exactly right (38) | One-pack (25) | Two-pack (5) | No-pack (8) |
+|---|---|---|---|---|
+| Derpish word lookup | 8 | | | |
+| Context detectors | 10 | | | |
+| Savant card score | 14 | | | |
+| Detectors, then card | 14 | | | |
+| Nomic embeddings | 21 | 16 | 0 | 5 |
+| **Qwen 3.5 4B (pre-registered primary)** | **29** | 16 | 5 | 8 |
+| Detectors plus Qwen | 29 | 16 | 5 | 8 |
+| Qwen, then Nomic when Qwen says none | 26 | 16 | 5 | 5 |
+| Llama 3.2 3B reads the pack cards | 14 | 9 | 4 | 1 |
+
+## What four blind sets say
+
+Four model families each wrote 38 asks blind: Antigravity (Gemini), Codex (OpenAI), Qwen and Phi.
+
+- **Qwen 3.5 4B reading one line per package is the best router on every fresh set it has seen:** 27, 24 and 29 of 38. Word-based arms sit at 8 to 17. It is the only arm that reliably gets two-package asks right, and it says "no package" correctly 7 or 8 times out of 8.
+- **"Qwen decides, Nomic fills in" was worse on all three sets** (26, 23, 26): Nomic's fill-ins undo Qwen's correct "none" answers.
+- **It isn't small chat models in general.** Gemma 3 4B scored 5 and Llama 3.2 3B scored 14, and both said "none" badly.
+- **The detectors add nothing on top of Qwen,** but they are cheap and run with no model at all. They stay as the floor for a machine without one.
+
+Proposed shape: the detectors run first everywhere. Where a box has Qwen 3.5 4B, Qwen proposes the packages, its picks are written as proposed rows, and the loader applies them under the usual rules. Nomic is a fallback for a box that can run an embedding model but not a chat model.

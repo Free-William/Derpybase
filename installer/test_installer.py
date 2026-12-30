@@ -829,6 +829,25 @@ class Link(unittest.TestCase):
         self.assertNotIn("skipped", self.c.tick(a, self.d / "a"))
         self.assertFalse(lock.exists())
 
+    def test_team_sync_never_downgrades_process_log(self):
+        cfg = self.join("a", "beast")
+        work = self.d / "wt"
+        log = self.c.team_path(cfg) / "PROCESS.md"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        installed = (REPO / "modules" / "process-log" / "PROCESS.md").read_bytes()
+        number = int(re.search(rb"Latest: \*\*#(\d+)\*\*", installed)[1])
+        newer = b"# Process log\r\n\r\nLatest: **#%d**\r\n" % (10 ** len(str(number)))
+        log.write_bytes(newer)
+        for _ in range(2):
+            result = self.c.team_sync(cfg, work)
+            self.assertEqual(log.read_bytes(), newer)
+            self.assertNotIn("PROCESS.md", result["made"])
+            self.assertEqual((work / "team" / "PROCESS.md").read_bytes(), newer)
+        for n in (number - 1, number):
+            log.write_bytes(b"Latest: **#%d**\n" % n)
+            self.c.team_sync(cfg, work)
+            self.assertEqual(log.read_bytes(), installed)
+
     def test_the_team_root_keeps_the_current_process_log_and_old_bus_files_go_to_history(self):
         a = self.join("a", "beast")
         work = self.d / "wt"

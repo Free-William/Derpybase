@@ -251,14 +251,15 @@ def evidence_panel(allow_stale=False):
             'Updated results are pending.</p>')
 
 
-def entry_page(rows, allow_stale):
-    """The entry page, filled: the site's index.html, and the Space's front door (staged as _apps/_entry/)."""
+def entry_page(rows, allow_stale, ships=None):
+    """The entry page, filled: the site's index.html, and the Space's front door (staged as _apps/_entry/).
+    ships: the app rows its windows may open (default: the rows staged; a --no-build check passes every row)."""
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
     panel = evidence_panel(allow_stale)
     _, more = apps_html(rows)
     page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--MORE-->", more))
     # The entry page's parts, live windows and walkthrough come from rows (site/entry/*.csv, drawn by site/entry.py).
-    problems = entry.check(pages=set(PAGES) | {a["link"].split("/")[0] for a in rows if a["link"]} | {"suite"})
+    problems = entry.check(pages=set(PAGES) | {a["link"].split("/")[0] for a in (rows if ships is None else ships) if a["link"]} | {"suite"})
     assert not problems, "\n".join(problems)
     page = entry.pagekit.fill(page, entry.html(), "site/index.html")
     for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--MORE-->", "<!--ENTRY:"):
@@ -330,7 +331,7 @@ if __name__ == "__main__":
         # (not an app row, so /_entry/... is never served; the gateway serves it at / and Studio at /studio.html)
         door = os.path.join(STAGE, "_entry")
         os.makedirs(door, exist_ok=True)
-        open(os.path.join(door, "index.html"), "w", encoding="utf-8").write(entry_page(rows, True))
+        open(os.path.join(door, "index.html"), "w", encoding="utf-8").write(entry_page(rows, True, ships=None if "--no-build" not in sys.argv else apps()))
         for name, text in entry.files().items():
             open(os.path.join(door, name), "w", encoding="utf-8").write(text)
         print("staged the entry page in _apps/_entry/")

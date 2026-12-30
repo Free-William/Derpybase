@@ -1,0 +1,885 @@
+member,care_team,role,county,links
+Ada Alloyson (GM-971),Copperbrook General Repair Hospital,Home hospital,Franklin,1
+Ada Alloyson (GM-971),"Widget Cathode, PA",Primary care doctor,Franklin,1
+Ada Bellweather (XR-830),Ratchet Bend General Repair Hospital,Home hospital,Hamilton,1
+Ada Bellweather (XR-830),Ironwood Oil and Ease Care Home,Nursing home,Hamilton,1
+Ada Bellweather (XR-830),"Axle Nickelby, NP",Primary care doctor,Hamilton,1
+Ada Circuitson (TB-709),Wireford General Repair Hospital,Home hospital,Franklin,1
+Ada Circuitson (TB-709),Circuit Creek Oil and Ease Care Home,Nursing home,Franklin,1
+Ada Circuitson (TB-709),"Kilo Alloyson, MD",Primary care doctor,Franklin,1
+Ada Cogburn (RP-147),Pulley Hill Regional Circuit Hospital,Home hospital,Montgomery,1
+Ada Cogburn (RP-147),"Widget Solderman, MD",Primary care doctor,Montgomery,1
+Ada Gyrowitz (V6-652),Brasston Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Ada Gyrowitz (V6-652),"Whirr Boltwood, MD",Primary care doctor,Cuyahoga,1
+Ada Springfield-Coil (VE-858),Saint Babbage Medical Works,Home hospital,Stark,1
+Ada Springfield-Coil (VE-858),Sprocket Falls Oil and Ease Care Home,Nursing home,Stark,1
+Ada Springfield-Coil (VE-858),"Pixel Alloyson, MD",Primary care doctor,Stark,1
+Ada Voltaire (TG-652),Saint Hopper Medical Works,Home hospital,Mahoning,1
+Ada Voltaire (TG-652),"Joule Hydraulix, NP",Primary care doctor,Mahoning,1
+Axle Bellweather (AH-757),Circuit Creek Regional Circuit Hospital,Home hospital,Lucas,1
+Axle Bellweather (AH-757),"Vector Transistor, DO",Primary care doctor,Lucas,1
+Axle Coilworth (AP-174),Gaskette General Repair Hospital,Home hospital,Stark,1
+Axle Coilworth (AP-174),Cogsworth Oil and Ease Care Home,Nursing home,Stark,1
+Axle Coilworth (AP-174),"Ember-9 Sparkman, NP",Primary care doctor,Stark,1
+Axle Coilworth (VJ-71),Saint Ada Medical Works,Home hospital,Cuyahoga,1
+Axle Coilworth (VJ-71),"Cobalt Rotorford, MD",Primary care doctor,Cuyahoga,1
+Axle Pistonberg (GN-414),Circuit Creek Regional Circuit Hospital,Home hospital,Franklin,1
+Axle Pistonberg (GN-414),"Axle Nickelby, NP",Primary care doctor,Franklin,1
+Beeper Alloyson (G6-616),Saint Babbage Medical Works,Home hospital,Franklin,1
+Beeper Alloyson (G6-616),"Hertz Chromewell, MD",Primary care doctor,Franklin,1
+Beeper Bellweather (ME-933),Gaskette General Repair Hospital,Home hospital,Mahoning,1
+Beeper Bellweather (ME-933),"Cog Solderman, DO",Primary care doctor,Mahoning,1
+Beeper Boltwood (C9-679),Wireford General Repair Hospital,Home hospital,Lucas,1
+Beeper Boltwood (C9-679),"Relay Lockridge, DO",Primary care doctor,Lucas,1
+Beeper Boltwood (HK-779),Copperbrook General Repair Hospital,Home hospital,Lucas,1
+Beeper Boltwood (HK-779),"Widget O'Gearity, MD",Primary care doctor,Lucas,1
+Beeper Cathode (R7-147),Saint Turing Medical Works,Home hospital,Butler,1
+Beeper Cathode (R7-147),"Whirr Tinsley, NP",Primary care doctor,Butler,1
+Beeper Chromewell (XJ-712),Saint Turing Medical Works,Home hospital,Franklin,1
+Beeper Chromewell (XJ-712),"Widget Circuitson, NP",Primary care doctor,Franklin,1
+Beeper Sparkman (PC-270),Brasston Regional Circuit Hospital,Home hospital,Lucas,1
+Beeper Sparkman (PC-270),"Servo Brassington, NP",Primary care doctor,Lucas,1
+Beeper Tinsley (E0-512),Saint Tesla Medical Works,Home hospital,Summit,1
+Beeper Tinsley (E0-512),"Unit Brassington, NP",Primary care doctor,Summit,1
+Beeper Tinsley (KC-549),Saint Babbage Medical Works,Home hospital,Summit,1
+Beeper Tinsley (KC-549),"Ion Pistonberg, MD",Primary care doctor,Summit,1
+Bolt Bellweather (TR-315),Saint Ada Medical Works,Home hospital,Cuyahoga,1
+Bolt Bellweather (TR-315),"Relay Magnusson, NP",Primary care doctor,Cuyahoga,1
+Bolt Capacitor (ME-411),Saint Tesla Medical Works,Home hospital,Licking,1
+Bolt Capacitor (ME-411),"Ada Ferrous, MD",Primary care doctor,Licking,1
+Bolt Circuitson (P5-109),Ratchet Bend General Repair Hospital,Home hospital,Hamilton,1
+Bolt Circuitson (P5-109),"Ion Pistonberg, MD",Primary care doctor,Hamilton,1
+Bolt Diodé (GN-638),Wireford General Repair Hospital,Home hospital,Lucas,1
+Bolt Diodé (GN-638),"Torque Diodé, DO",Primary care doctor,Lucas,1
+Bolt Diodé (X3-270),Saint Hopper Medical Works,Home hospital,Franklin,1
+Bolt Diodé (X3-270),"Zinc Sparkman, NP",Primary care doctor,Franklin,1
+Bolt Gaskell (KP-49),Circuit Creek Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Bolt Gaskell (KP-49),"Joule Ironsides, DO",Primary care doctor,Cuyahoga,1
+Bolt Gaskell (ZN-435),Nickel Grove General Repair Hospital,Home hospital,Franklin,1
+Bolt Gaskell (ZN-435),"Unit Brassington, NP",Primary care doctor,Franklin,1
+Bolt Magnusson (M2-708),Copperbrook General Repair Hospital,Home hospital,Lucas,1
+Bolt Magnusson (M2-708),Ironwood Skilled Maintenance and Recharge Center,Nursing home,Lucas,1
+Bolt Magnusson (M2-708),"Volt Gyrowitz, MD",Primary care doctor,Lucas,1
+Bolt O'Gearity (EG-941),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Bolt O'Gearity (EG-941),Brasston Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Bolt O'Gearity (EG-941),"Volt Gyrowitz, MD",Primary care doctor,Cuyahoga,1
+Bolt Tinsley (CG-716),Brasston Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Bolt Tinsley (CG-716),"Vector Torquemada, PA",Primary care doctor,Cuyahoga,1
+Bolt Tinsley (CN-742),Pulley Hill Regional Circuit Hospital,Home hospital,Hamilton,1
+Bolt Tinsley (CN-742),Brasston Oil and Ease Care Home,Nursing home,Hamilton,1
+Bolt Tinsley (CN-742),"Ada Capacitor, MD",Primary care doctor,Hamilton,1
+Clank Ferrous (TC-211),Copperbrook General Repair Hospital,Home hospital,Franklin,1
+Clank Ferrous (TC-211),"Magneto Bellweather, DO",Primary care doctor,Franklin,1
+Clank Gearhart (A0-47),Wireford General Repair Hospital,Home hospital,Summit,1
+Clank Gearhart (A0-47),"Volt Gyrowitz, MD",Primary care doctor,Summit,1
+Clank Gyrowitz (VG-984),Copperbrook General Repair Hospital,Home hospital,Lucas,1
+Clank Gyrowitz (VG-984),Tinmouth Oil and Ease Care Home,Nursing home,Lucas,1
+Clank Gyrowitz (VG-984),"Cog Solderman, DO",Primary care doctor,Lucas,1
+Clank O'Gearity (DZ-615),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Clank O'Gearity (DZ-615),"Volt Ampleforth, MD",Primary care doctor,Cuyahoga,1
+Clank Pistonberg (PG-271),Nickel Grove General Repair Hospital,Home hospital,Lorain,1
+Clank Pistonberg (PG-271),"Vector Transistor, DO",Primary care doctor,Lorain,1
+Clank Springfield-Coil (NE-88),Brasston Regional Circuit Hospital,Home hospital,Mahoning,1
+Clank Springfield-Coil (NE-88),"Joule Hydraulix, NP",Primary care doctor,Mahoning,1
+Clank Steelman (HZ-237),Saint Hopper Medical Works,Home hospital,Mahoning,1
+Clank Steelman (HZ-237),"Ion Capacitor, NP",Primary care doctor,Mahoning,1
+Clank Steelman (P5-239),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Clank Steelman (P5-239),"Dyna Boltwood, NP",Primary care doctor,Cuyahoga,1
+Clank Torquemada (RE-777),Wireford General Repair Hospital,Home hospital,Franklin,1
+Clank Torquemada (RE-777),"Ion Pistonberg, MD",Primary care doctor,Franklin,1
+Cobalt Alloyson (HN-50),Pulley Hill Regional Circuit Hospital,Home hospital,Mahoning,1
+Cobalt Alloyson (HN-50),Gaskette Oil and Ease Care Home,Nursing home,Mahoning,1
+Cobalt Alloyson (HN-50),"Vector Transistor, DO",Primary care doctor,Mahoning,1
+Cobalt Ampleforth (K6-940),Circuit Creek Regional Circuit Hospital,Home hospital,Hamilton,1
+Cobalt Ampleforth (K6-940),Lugnut Landing Skilled Maintenance and Recharge Center,Nursing home,Hamilton,1
+Cobalt Ampleforth (K6-940),"Ohm Ferrous, DO",Primary care doctor,Hamilton,1
+Cobalt Boltwood (H4-609),Pulley Hill Regional Circuit Hospital,Home hospital,Summit,1
+Cobalt Boltwood (H4-609),"Vector Chromewell, DO",Primary care doctor,Summit,1
+Cobalt Gearhart (GH-851),Copperbrook General Repair Hospital,Home hospital,Greene,1
+Cobalt Gearhart (GH-851),"Joule Hydraulix, NP",Primary care doctor,Greene,1
+Cobalt Ironsides (B2-609),Gaskette General Repair Hospital,Home hospital,Franklin,1
+Cobalt Ironsides (B2-609),"Yotta Bellweather, DO",Primary care doctor,Franklin,1
+Cog Alloyson (GH-721),Gaskette General Repair Hospital,Home hospital,Hamilton,1
+Cog Alloyson (GH-721),"Nimbus Gearhart, NP",Primary care doctor,Hamilton,1
+Cog Boltwood (VP-619),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Cog Boltwood (VP-619),"Torque Anodyne, NP",Primary care doctor,Cuyahoga,1
+Cog Capacitor (NT-669),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Cog Capacitor (NT-669),Alloy Point Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Cog Capacitor (NT-669),"Axle Torquemada, MD",Primary care doctor,Cuyahoga,1
+Cog Pistonberg (X4-654),Copperbrook General Repair Hospital,Home hospital,Franklin,1
+Cog Pistonberg (X4-654),"Dynamo Widgeworth, NP",Primary care doctor,Franklin,1
+Cog Sprocketti (XM-201),Wireford General Repair Hospital,Home hospital,Franklin,1
+Cog Sprocketti (XM-201),"Magneto Platewright, MD",Primary care doctor,Franklin,1
+Cog Tinsley (Z4-772),Nickel Grove General Repair Hospital,Home hospital,Summit,1
+Cog Tinsley (Z4-772),Ironwood Oil and Ease Care Home,Nursing home,Summit,1
+Cog Tinsley (Z4-772),"Kilo Springfield-Coil, MD",Primary care doctor,Summit,1
+Cogsley Anodyne (DV-396),Saint Turing Medical Works,Home hospital,Franklin,1
+Cogsley Anodyne (DV-396),"Cobalt Boltwood, DO",Primary care doctor,Franklin,1
+Cogsley Brassington (VC-531),Saint Babbage Medical Works,Home hospital,Lucas,1
+Cogsley Brassington (VC-531),"Cobalt Alloyson, DO",Primary care doctor,Lucas,1
+Cogsley Diodé (PH-775),Brasston Regional Circuit Hospital,Home hospital,Franklin,1
+Cogsley Diodé (PH-775),Silver Gear Rehabilitation and Nursing,Nursing home,Franklin,1
+Cogsley Diodé (PH-775),"Whirr Tinsley, NP",Primary care doctor,Franklin,1
+Cogsley Nickelby (VD-243),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Cogsley Nickelby (VD-243),"Relay Nickelby, NP",Primary care doctor,Cuyahoga,1
+Cogsley Pistonberg (DP-881),Copperbrook General Repair Hospital,Home hospital,Stark,1
+Cogsley Pistonberg (DP-881),"Joule Hydraulix, NP",Primary care doctor,Stark,1
+Cogsley Pistonberg (VG-848),Copperbrook General Repair Hospital,Home hospital,Montgomery,1
+Cogsley Pistonberg (VG-848),"Zephyr Wireman, NP",Primary care doctor,Montgomery,1
+Cogsley Platewright (R3-820),Gaskette General Repair Hospital,Home hospital,Franklin,1
+Cogsley Platewright (R3-820),"Bolt Ångström, NP",Primary care doctor,Franklin,1
+Cogsley Servomann (RK-923),Wireford General Repair Hospital,Home hospital,Franklin,1
+Cogsley Servomann (RK-923),"Dynamo Wireman, DO",Primary care doctor,Franklin,1
+Cogsley Widgeworth (D6-363),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Cogsley Widgeworth (D6-363),Ironwood Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Cogsley Widgeworth (D6-363),"Widget Solderman, MD",Primary care doctor,Cuyahoga,1
+Coil Ampleforth (MN-780),Saint Ada Medical Works,Home hospital,Hamilton,1
+Coil Ampleforth (MN-780),"Whirr Tinsley, NP",Primary care doctor,Hamilton,1
+Coil Bellweather (TE-98),Saint Babbage Medical Works,Home hospital,Licking,1
+Coil Bellweather (TE-98),"Flux Gyrowitz, MD",Primary care doctor,Licking,1
+Coil Bellweather (X7-479),Nickel Grove General Repair Hospital,Home hospital,Mahoning,1
+Coil Bellweather (X7-479),"Nimbus Pistonberg, NP",Primary care doctor,Mahoning,1
+Coil Coilworth (X1-193),Saint Babbage Medical Works,Home hospital,Butler,1
+Coil Coilworth (X1-193),"Nimbus Pistonberg, NP",Primary care doctor,Butler,1
+Coil Nickelby (JZ-890),Saint Hopper Medical Works,Home hospital,Lucas,1
+Coil Nickelby (JZ-890),"Joule Hydraulix, NP",Primary care doctor,Lucas,1
+Coil Rotorford (T9-285),Ratchet Bend General Repair Hospital,Home hospital,Stark,1
+Coil Rotorford (T9-285),"Coil Sparkman, PA",Primary care doctor,Stark,1
+Coil Sparkman (PT-898),Circuit Creek Regional Circuit Hospital,Home hospital,Stark,1
+Coil Sparkman (PT-898),"Vector Transistor, DO",Primary care doctor,Stark,1
+Coil Widgeworth (P3-66),Wireford General Repair Hospital,Home hospital,Cuyahoga,1
+Coil Widgeworth (P3-66),"Relay Hydraulix, DO",Primary care doctor,Cuyahoga,1
+Coil Wireman (EG-706),Saint Ada Medical Works,Home hospital,Franklin,1
+Coil Wireman (EG-706),"Watt Wireman, DO",Primary care doctor,Franklin,1
+Coil Wireman (TD-631),Brasston Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Coil Wireman (TD-631),Lugnut Landing Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Coil Wireman (TD-631),"Nova Sparkman, NP",Primary care doctor,Cuyahoga,1
+Diode Anodyne (AK-934),Pulley Hill Regional Circuit Hospital,Home hospital,Summit,1
+Diode Anodyne (AK-934),"Nova Sparkman, NP",Primary care doctor,Summit,1
+Diode Boltwood (D2-83),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Diode Boltwood (D2-83),"Hertz Chromewell, MD",Primary care doctor,Cuyahoga,1
+Diode Brassington (HJ-21),Saint Babbage Medical Works,Home hospital,Licking,1
+Diode Brassington (HJ-21),Tinmouth Oil and Ease Care Home,Nursing home,Licking,1
+Diode Brassington (HJ-21),"Hertz Boltwood, NP",Primary care doctor,Licking,1
+Diode Copperfield (KV-694),Brasston Regional Circuit Hospital,Home hospital,Summit,1
+Diode Copperfield (KV-694),"Cobalt Rotorford, MD",Primary care doctor,Summit,1
+Diode Diodé (Z5-283),Pulley Hill Regional Circuit Hospital,Home hospital,Montgomery,1
+Diode Diodé (Z5-283),Voltage Valley Oil and Ease Care Home,Nursing home,Montgomery,1
+Diode Diodé (Z5-283),"Axle Torquemada, MD",Primary care doctor,Montgomery,1
+Diode Gyrowitz (X5-720),Wireford General Repair Hospital,Home hospital,Cuyahoga,1
+Diode Gyrowitz (X5-720),"Pixel Alloyson, MD",Primary care doctor,Cuyahoga,1
+Diode Hydraulix (KX-839),Ratchet Bend General Repair Hospital,Home hospital,Cuyahoga,1
+Diode Hydraulix (KX-839),"Electra Voltaire, MD",Primary care doctor,Cuyahoga,1
+Diode Platewright (P0-811),Pulley Hill Regional Circuit Hospital,Home hospital,Greene,1
+Diode Platewright (P0-811),"Clank Alloyson, DO",Primary care doctor,Greene,1
+Diode Rotorford (ZN-346),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Diode Rotorford (ZN-346),Ironwood Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Diode Rotorford (ZN-346),"Dyna Boltwood, NP",Primary care doctor,Cuyahoga,1
+Diode Transistor (JX-687),Pulley Hill Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Diode Transistor (JX-687),"Vector Springfield-Coil, MD",Primary care doctor,Cuyahoga,1
+Diode Widgeworth (TG-704),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Diode Widgeworth (TG-704),"Diode Transistor, NP",Primary care doctor,Hamilton,1
+Dyna Bellweather (MM-272),Ratchet Bend General Repair Hospital,Home hospital,Montgomery,1
+Dyna Bellweather (MM-272),"Ferris Ironsides, PA",Primary care doctor,Montgomery,1
+Dyna Brassington (M4-164),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Dyna Brassington (M4-164),"Hertz Chromewell, MD",Primary care doctor,Cuyahoga,1
+Dyna Chromewell (H5-510),Saint Hopper Medical Works,Home hospital,Franklin,1
+Dyna Chromewell (H5-510),"Gadget Alloyson, PA",Primary care doctor,Franklin,1
+Dyna Hydraulix (TT-773),Ratchet Bend General Repair Hospital,Home hospital,Greene,1
+Dyna Hydraulix (TT-773),Sprocket Falls Oil and Ease Care Home,Nursing home,Greene,1
+Dyna Hydraulix (TT-773),"Magneto Gaskell, PA",Primary care doctor,Greene,1
+Dyna Ironsides (BR-416),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Dyna Ironsides (BR-416),Wireford Skilled Maintenance and Recharge Center,Nursing home,Hamilton,1
+Dyna Ironsides (BR-416),"Unit Brassington, NP",Primary care doctor,Hamilton,1
+Dyna Magnusson (H8-453),Wireford General Repair Hospital,Home hospital,Mahoning,1
+Dyna Magnusson (H8-453),Silver Gear Rehabilitation and Nursing,Nursing home,Mahoning,1
+Dyna Magnusson (H8-453),"Pixel Rotorford, NP",Primary care doctor,Mahoning,1
+Dyna Wireman (BK-844),Saint Ada Medical Works,Home hospital,Lucas,1
+Dyna Wireman (BK-844),"Nova Sparkman, NP",Primary care doctor,Lucas,1
+Dynamo Brassington (MK-655),Wireford General Repair Hospital,Home hospital,Stark,1
+Dynamo Brassington (MK-655),"Axle Torquemada, MD",Primary care doctor,Stark,1
+Dynamo Cathode (JM-823),Saint Tesla Medical Works,Home hospital,Hamilton,1
+Dynamo Cathode (JM-823),Ratchet Bend Skilled Maintenance and Recharge Center,Nursing home,Hamilton,1
+Dynamo Cathode (JM-823),"Coil Coilworth, MD",Primary care doctor,Hamilton,1
+Dynamo Chromewell (E6-973),Boltwick General Repair Hospital,Home hospital,Cuyahoga,1
+Dynamo Chromewell (E6-973),Voltage Valley Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Dynamo Chromewell (E6-973),"Bolt Coilworth, MD",Primary care doctor,Cuyahoga,1
+Dynamo Coilworth (CG-317),Saint Turing Medical Works,Home hospital,Cuyahoga,1
+Dynamo Coilworth (CG-317),Alloy Point Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Dynamo Coilworth (CG-317),"Whirr Tinsley, NP",Primary care doctor,Cuyahoga,1
+Dynamo Gaskell (H1-27),Pulley Hill Regional Circuit Hospital,Home hospital,Franklin,1
+Dynamo Gaskell (H1-27),"Vector Transistor, DO",Primary care doctor,Franklin,1
+Dynamo Gaskell (RX-984),Saint Hopper Medical Works,Home hospital,Franklin,1
+Dynamo Gaskell (RX-984),Piston Park Oil and Ease Care Home,Nursing home,Franklin,1
+Dynamo Gaskell (RX-984),"Widget Solderman, MD",Primary care doctor,Franklin,1
+Dynamo Nickelby (EN-877),Saint Turing Medical Works,Home hospital,Franklin,1
+Dynamo Nickelby (EN-877),Willow Gear Rehabilitation and Nursing,Nursing home,Franklin,1
+Dynamo Nickelby (EN-877),"Magneto Sparkman, DO",Primary care doctor,Franklin,1
+Dynamo Nickelby (VV-440),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Dynamo Nickelby (VV-440),"Dyna Voltaire, NP",Primary care doctor,Cuyahoga,1
+Dynamo Platewright (XX-41),Pulley Hill Regional Circuit Hospital,Home hospital,Lorain,1
+Dynamo Platewright (XX-41),"Pixel Alloyson, MD",Primary care doctor,Lorain,1
+Dynamo Transistor (XA-849),Wireford General Repair Hospital,Home hospital,Montgomery,1
+Dynamo Transistor (XA-849),Bright Gear Rehabilitation and Nursing,Nursing home,Montgomery,1
+Dynamo Transistor (XA-849),"Joule Hydraulix, NP",Primary care doctor,Montgomery,1
+Dynamo Ångström (VC-801),Copperbrook General Repair Hospital,Home hospital,Montgomery,1
+Dynamo Ångström (VC-801),Brasston Oil and Ease Care Home,Nursing home,Montgomery,1
+Dynamo Ångström (VC-801),"Widget Solderman, MD",Primary care doctor,Montgomery,1
+Electra Alloyson (ZN-251),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Electra Alloyson (ZN-251),"Whirr Tinsley, NP",Primary care doctor,Cuyahoga,1
+Electra Ampleforth (X1-731),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Electra Ampleforth (X1-731),"Widget Solderman, MD",Primary care doctor,Cuyahoga,1
+Electra Bellweather (C8-434),Boltwick General Repair Hospital,Home hospital,Montgomery,1
+Electra Bellweather (C8-434),"Volt Gyrowitz, MD",Primary care doctor,Montgomery,1
+Electra Brassington (K1-115),Gaskette General Repair Hospital,Home hospital,Cuyahoga,1
+Electra Brassington (K1-115),"Ion Pistonberg, MD",Primary care doctor,Cuyahoga,1
+Electra Gaskell (GA-353),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Electra Gaskell (GA-353),"Gadget Alloyson, PA",Primary care doctor,Cuyahoga,1
+Electra Gearhart (A5-690),Circuit Creek Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Electra Gearhart (A5-690),"Whirr Boltwood, MD",Primary care doctor,Cuyahoga,1
+Electra Servomann (AD-482),Gaskette General Repair Hospital,Home hospital,Cuyahoga,1
+Electra Servomann (AD-482),"Cobalt Rotorford, MD",Primary care doctor,Cuyahoga,1
+Electra Transistor (GD-141),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Electra Transistor (GD-141),"Pixel Alloyson, MD",Primary care doctor,Cuyahoga,1
+Ember-9 Alloyson (CD-565),Saint Turing Medical Works,Home hospital,Lucas,1
+Ember-9 Alloyson (CD-565),"Hertz Hydraulix, NP",Primary care doctor,Lucas,1
+Ember-9 Ampleforth (C8-252),Boltwick General Repair Hospital,Home hospital,Summit,1
+Ember-9 Ampleforth (C8-252),"Magneto Boltwood, MD",Primary care doctor,Summit,1
+Ember-9 Hydraulix (Z6-520),Pulley Hill Regional Circuit Hospital,Home hospital,Lucas,1
+Ember-9 Hydraulix (Z6-520),Willow Gear Rehabilitation and Nursing,Nursing home,Lucas,1
+Ember-9 Hydraulix (Z6-520),"Cobalt Alloyson, DO",Primary care doctor,Lucas,1
+Ember-9 Nickelby (D6-968),Saint Ada Medical Works,Home hospital,Franklin,1
+Ember-9 Nickelby (D6-968),"Widget Solderman, MD",Primary care doctor,Franklin,1
+Ember-9 Pistonberg (KX-23),Pulley Hill Regional Circuit Hospital,Home hospital,Greene,1
+Ember-9 Pistonberg (KX-23),"Vector Transistor, DO",Primary care doctor,Greene,1
+Ferris Brassington (BH-315),Boltwick General Repair Hospital,Home hospital,Hamilton,1
+Ferris Brassington (BH-315),Voltage Valley Oil and Ease Care Home,Nursing home,Hamilton,1
+Ferris Brassington (BH-315),"Clank Anodyne, MD",Primary care doctor,Hamilton,1
+Ferris Cogburn (CE-198),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Ferris Cogburn (CE-198),"Whirr Tinsley, NP",Primary care doctor,Cuyahoga,1
+Ferris Copperfield (H9-790),Saint Hopper Medical Works,Home hospital,Lucas,1
+Ferris Copperfield (H9-790),"Ada Capacitor, MD",Primary care doctor,Lucas,1
+Ferris Copperfield (XN-400),Brasston Regional Circuit Hospital,Home hospital,Lucas,1
+Ferris Copperfield (XN-400),"Piston Sprocketti, NP",Primary care doctor,Lucas,1
+Ferris Magnusson (MT-830),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Ferris Magnusson (MT-830),"Zephyr Wireman, NP",Primary care doctor,Hamilton,1
+Ferris Pistonberg (JM-120),Saint Babbage Medical Works,Home hospital,Summit,1
+Ferris Pistonberg (JM-120),"Coil Sparkman, MD",Primary care doctor,Summit,1
+Ferris Torquemada (GE-237),Saint Babbage Medical Works,Home hospital,Montgomery,1
+Ferris Torquemada (GE-237),"Dynamo Widgeworth, NP",Primary care doctor,Montgomery,1
+Ferris Voltaire (PM-206),Ratchet Bend General Repair Hospital,Home hospital,Licking,1
+Ferris Voltaire (PM-206),"Cobalt Lockridge, PA",Primary care doctor,Licking,1
+Ferris Widgeworth (H0-653),Boltwick General Repair Hospital,Home hospital,Hamilton,1
+Ferris Widgeworth (H0-653),"Axle Circuitson, NP",Primary care doctor,Hamilton,1
+Ferris Widgeworth (VP-400),Copperbrook General Repair Hospital,Home hospital,Franklin,1
+Ferris Widgeworth (VP-400),"Axle Torquemada, MD",Primary care doctor,Franklin,1
+Flux Anodyne (MB-718),Saint Tesla Medical Works,Home hospital,Greene,1
+Flux Anodyne (MB-718),"Whirr Tinsley, NP",Primary care doctor,Greene,1
+Flux Anodyne (NN-28),Wireford General Repair Hospital,Home hospital,Montgomery,1
+Flux Anodyne (NN-28),"Nova Ironsides, DO",Primary care doctor,Montgomery,1
+Flux Bellweather (VR-729),Saint Tesla Medical Works,Home hospital,Franklin,1
+Flux Bellweather (VR-729),"Relay Hydraulix, DO",Primary care doctor,Franklin,1
+Flux Boltwood (KA-699),Wireford General Repair Hospital,Home hospital,Franklin,1
+Flux Boltwood (KA-699),"Axle Cogburn, NP",Primary care doctor,Franklin,1
+Flux Servomann (ER-356),Circuit Creek Regional Circuit Hospital,Home hospital,Licking,1
+Flux Servomann (ER-356),"Vector Transistor, DO",Primary care doctor,Licking,1
+Flux Servomann (J5-877),Saint Hopper Medical Works,Home hospital,Franklin,1
+Flux Servomann (J5-877),"Ember-9 Sparkman, NP",Primary care doctor,Franklin,1
+Flux Springfield-Coil (C6-841),Copperbrook General Repair Hospital,Home hospital,Hamilton,1
+Flux Springfield-Coil (C6-841),"Piston Hydraulix, MD",Primary care doctor,Hamilton,1
+Gadget Bellweather (CR-205),Boltwick General Repair Hospital,Home hospital,Licking,1
+Gadget Bellweather (CR-205),"Bolt Diodé, DO",Primary care doctor,Licking,1
+Gadget Boltwood (BB-123),Copperbrook General Repair Hospital,Home hospital,Mahoning,1
+Gadget Boltwood (BB-123),Solder Springs Skilled Maintenance and Recharge Center,Nursing home,Mahoning,1
+Gadget Boltwood (BB-123),"Flux Gyrowitz, MD",Primary care doctor,Mahoning,1
+Gadget Circuitson (E0-604),Ratchet Bend General Repair Hospital,Home hospital,Montgomery,1
+Gadget Circuitson (E0-604),"Torque Anodyne, NP",Primary care doctor,Montgomery,1
+Gadget Circuitson (EX-433),Brasston Regional Circuit Hospital,Home hospital,Stark,1
+Gadget Circuitson (EX-433),"Nova Sparkman, NP",Primary care doctor,Stark,1
+Gadget Gaskell (B0-640),Boltwick General Repair Hospital,Home hospital,Montgomery,1
+Gadget Gaskell (B0-640),"Servo O'Gearity, NP",Primary care doctor,Montgomery,1
+Gadget Gyrowitz (K5-402),Ratchet Bend General Repair Hospital,Home hospital,Lucas,1
+Gadget Gyrowitz (K5-402),"Volt Gyrowitz, MD",Primary care doctor,Lucas,1
+Gadget Hydraulix (J4-803),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Gadget Hydraulix (J4-803),"Electra Ångström, MD",Primary care doctor,Cuyahoga,1
+Gadget Lockridge (VZ-226),Boltwick General Repair Hospital,Home hospital,Franklin,1
+Gadget Lockridge (VZ-226),"Ohm Ferrous, DO",Primary care doctor,Franklin,1
+Gadget Pistonberg (BC-690),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Gadget Pistonberg (BC-690),Circuit Creek Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Gadget Pistonberg (BC-690),"Nova Sparkman, NP",Primary care doctor,Cuyahoga,1
+Gadget Sprocketti (G6-318),Saint Turing Medical Works,Home hospital,Butler,1
+Gadget Sprocketti (G6-318),"Ratchet Sprocketti, DO",Primary care doctor,Butler,1
+Gadget Widgeworth (EP-381),Circuit Creek Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Gadget Widgeworth (EP-381),Copperbrook Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Gadget Widgeworth (EP-381),"Coil Coilworth, MD",Primary care doctor,Cuyahoga,1
+Gauge Ampleforth (D5-599),Saint Ada Medical Works,Home hospital,Lorain,1
+Gauge Ampleforth (D5-599),"Nova Magnusson, MD",Primary care doctor,Lorain,1
+Gauge Brassington (ND-884),Pulley Hill Regional Circuit Hospital,Home hospital,Greene,1
+Gauge Brassington (ND-884),"Coil Ironsides, MD",Primary care doctor,Greene,1
+Gauge Coilworth (V0-410),Copperbrook General Repair Hospital,Home hospital,Butler,1
+Gauge Coilworth (V0-410),"Servo Chromewell, DO",Primary care doctor,Butler,1
+Gauge Gyrowitz (RD-735),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Gauge Gyrowitz (RD-735),"Widget Circuitson, NP",Primary care doctor,Cuyahoga,1
+Gauge Platewright (NM-607),Gaskette General Repair Hospital,Home hospital,Cuyahoga,1
+Gauge Platewright (NM-607),"Hertz Ampleforth, MD",Primary care doctor,Cuyahoga,1
+Gauge Servomann (AJ-814),Saint Hopper Medical Works,Home hospital,Hamilton,1
+Gauge Servomann (AJ-814),"Nova Ironsides, DO",Primary care doctor,Hamilton,1
+Gauge Sprocketti (J4-699),Ratchet Bend General Repair Hospital,Home hospital,Lorain,1
+Gauge Sprocketti (J4-699),"Ion Pistonberg, MD",Primary care doctor,Lorain,1
+Gizmo Anodyne (M0-889),Saint Turing Medical Works,Home hospital,Lorain,1
+Gizmo Anodyne (M0-889),Wireford Skilled Maintenance and Recharge Center,Nursing home,Lorain,1
+Gizmo Anodyne (M0-889),"Unit Brassington, NP",Primary care doctor,Lorain,1
+Gizmo Coilworth (ET-133),Gaskette General Repair Hospital,Home hospital,Lorain,1
+Gizmo Coilworth (ET-133),"Whirr Tinsley, NP",Primary care doctor,Lorain,1
+Gizmo Copperfield (KX-863),Saint Babbage Medical Works,Home hospital,Franklin,1
+Gizmo Copperfield (KX-863),"Clank Ironsides, DO",Primary care doctor,Franklin,1
+Gizmo Pistonberg (ZH-330),Saint Turing Medical Works,Home hospital,Hamilton,1
+Gizmo Pistonberg (ZH-330),"Unit Brassington, NP",Primary care doctor,Hamilton,1
+Gizmo Platewright (N2-706),Saint Ada Medical Works,Home hospital,Montgomery,1
+Gizmo Platewright (N2-706),"Bolt Diodé, DO",Primary care doctor,Montgomery,1
+Gizmo Torquemada (NJ-737),Saint Turing Medical Works,Home hospital,Hamilton,1
+Gizmo Torquemada (NJ-737),"Yotta Cogburn, PA",Primary care doctor,Hamilton,1
+Gizmo Ångström (A5-887),Saint Turing Medical Works,Home hospital,Hamilton,1
+Gizmo Ångström (A5-887),"Axle Torquemada, MD",Primary care doctor,Hamilton,1
+Gizmo Ångström (D3-608),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Gizmo Ångström (D3-608),Cogsworth Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Gizmo Ångström (D3-608),"Axle Gyrowitz, DO",Primary care doctor,Cuyahoga,1
+Hertz Coilworth (X0-362),Brasston Regional Circuit Hospital,Home hospital,Lucas,1
+Hertz Coilworth (X0-362),"Ion Pistonberg, MD",Primary care doctor,Lucas,1
+Hertz Ferrous (DT-878),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Hertz Ferrous (DT-878),Boltwick Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Hertz Ferrous (DT-878),"Cog Solderman, DO",Primary care doctor,Cuyahoga,1
+Hertz Ferrous (HA-766),Gaskette General Repair Hospital,Home hospital,Hamilton,1
+Hertz Ferrous (HA-766),"Gadget Alloyson, PA",Primary care doctor,Hamilton,1
+Hertz Servomann (AG-805),Brasston Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Hertz Servomann (AG-805),"Hertz Chromewell, MD",Primary care doctor,Cuyahoga,1
+Hertz Solderman (AD-37),Gaskette General Repair Hospital,Home hospital,Cuyahoga,1
+Hertz Solderman (AD-37),"Ratchet Gaskell, NP",Primary care doctor,Cuyahoga,1
+Hertz Steelman (DN-700),Wireford General Repair Hospital,Home hospital,Mahoning,1
+Hertz Steelman (DN-700),Patient Gear Rehabilitation and Nursing,Nursing home,Mahoning,1
+Hertz Steelman (DN-700),"Bolt Diodé, DO",Primary care doctor,Mahoning,1
+Hertz Torquemada (AD-605),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Hertz Torquemada (AD-605),"Ion Pistonberg, MD",Primary care doctor,Hamilton,1
+Hertz Widgeworth (NP-184),Copperbrook General Repair Hospital,Home hospital,Stark,1
+Hertz Widgeworth (NP-184),"Nimbus Pistonberg, NP",Primary care doctor,Stark,1
+Hertz Widgeworth (TC-780),Saint Babbage Medical Works,Home hospital,Franklin,1
+Hertz Widgeworth (TC-780),"Dynamo Widgeworth, NP",Primary care doctor,Franklin,1
+Ion Alloyson (AG-675),Boltwick General Repair Hospital,Home hospital,Summit,1
+Ion Alloyson (AG-675),"Cobalt Rotorford, MD",Primary care doctor,Summit,1
+Ion Cathode (EJ-278),Brasston Regional Circuit Hospital,Home hospital,Hamilton,1
+Ion Cathode (EJ-278),Boltwick Skilled Maintenance and Recharge Center,Nursing home,Hamilton,1
+Ion Cathode (EJ-278),"Widget Solderman, MD",Primary care doctor,Hamilton,1
+Ion Diodé (N5-365),Saint Ada Medical Works,Home hospital,Franklin,1
+Ion Diodé (N5-365),"Flux Gearhart, NP",Primary care doctor,Franklin,1
+Ion Gyrowitz (JG-570),Copperbrook General Repair Hospital,Home hospital,Licking,1
+Ion Gyrowitz (JG-570),"Ion Pistonberg, MD",Primary care doctor,Licking,1
+Ion Gyrowitz (VM-406),Wireford General Repair Hospital,Home hospital,Cuyahoga,1
+Ion Gyrowitz (VM-406),"Ada Capacitor, MD",Primary care doctor,Cuyahoga,1
+Ion Solderman (E8-111),Circuit Creek Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Ion Solderman (E8-111),Ironwood Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Ion Solderman (E8-111),"Dyna Boltwood, NP",Primary care doctor,Cuyahoga,1
+Ion Springfield-Coil (X9-281),Wireford General Repair Hospital,Home hospital,Stark,1
+Ion Springfield-Coil (X9-281),Circuit Creek Oil and Ease Care Home,Nursing home,Stark,1
+Ion Springfield-Coil (X9-281),"Piston Hydraulix, MD",Primary care doctor,Stark,1
+Ion Tinsley (ZX-70),Saint Babbage Medical Works,Home hospital,Lucas,1
+Ion Tinsley (ZX-70),"Magneto Chromewell, NP",Primary care doctor,Lucas,1
+Ion Torquemada (RH-545),Copperbrook General Repair Hospital,Home hospital,Hamilton,1
+Ion Torquemada (RH-545),"Whirr Boltwood, MD",Primary care doctor,Hamilton,1
+Ion Transistor (NJ-863),Copperbrook General Repair Hospital,Home hospital,Montgomery,1
+Ion Transistor (NJ-863),"Joule Hydraulix, NP",Primary care doctor,Montgomery,1
+Joule Bellweather (P5-477),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Joule Bellweather (P5-477),"Nimbus Pistonberg, NP",Primary care doctor,Cuyahoga,1
+Joule Lockridge (EP-326),Saint Tesla Medical Works,Home hospital,Lucas,1
+Joule Lockridge (EP-326),"Joule Hydraulix, NP",Primary care doctor,Lucas,1
+Joule Tinsley (EJ-913),Saint Turing Medical Works,Home hospital,Butler,1
+Joule Tinsley (EJ-913),"Unit Brassington, NP",Primary care doctor,Butler,1
+Joule Transistor (G6-834),Saint Babbage Medical Works,Home hospital,Lucas,1
+Joule Transistor (G6-834),"Relay Hydraulix, DO",Primary care doctor,Lucas,1
+Kilo Ampleforth (GG-904),Saint Turing Medical Works,Home hospital,Licking,1
+Kilo Ampleforth (GG-904),Piston Park Oil and Ease Care Home,Nursing home,Licking,1
+Kilo Ampleforth (GG-904),"Dynamo Wireman, DO",Primary care doctor,Licking,1
+Kilo Brassington (G4-393),Pulley Hill Regional Circuit Hospital,Home hospital,Montgomery,1
+Kilo Brassington (G4-393),"Volt Ampleforth, NP",Primary care doctor,Montgomery,1
+Kilo Cogburn (PX-546),Circuit Creek Regional Circuit Hospital,Home hospital,Mahoning,1
+Kilo Cogburn (PX-546),"Cog Solderman, DO",Primary care doctor,Mahoning,1
+Kilo Gaskell (GR-986),Brasston Regional Circuit Hospital,Home hospital,Mahoning,1
+Kilo Gaskell (GR-986),Ratchet Bend Skilled Maintenance and Recharge Center,Nursing home,Mahoning,1
+Kilo Gaskell (GR-986),"Flux Gyrowitz, MD",Primary care doctor,Mahoning,1
+Kilo Gearhart (E3-852),Saint Hopper Medical Works,Home hospital,Hamilton,1
+Kilo Gearhart (E3-852),"Dynamo Alloyson, MD",Primary care doctor,Hamilton,1
+Kilo Ironsides (TP-640),Boltwick General Repair Hospital,Home hospital,Montgomery,1
+Kilo Ironsides (TP-640),"Coil Magnusson, DO",Primary care doctor,Montgomery,1
+Kilo Servomann (NK-802),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Kilo Servomann (NK-802),Steady Gear Rehabilitation and Nursing,Nursing home,Cuyahoga,1
+Kilo Servomann (NK-802),"Bolt Diodé, DO",Primary care doctor,Cuyahoga,1
+Kilo Springfield-Coil (CA-695),Nickel Grove General Repair Hospital,Home hospital,Summit,1
+Kilo Springfield-Coil (CA-695),Lugnut Landing Skilled Maintenance and Recharge Center,Nursing home,Summit,1
+Kilo Springfield-Coil (CA-695),"Xenon Nickelby, DO",Primary care doctor,Summit,1
+Kilo Voltaire (BP-599),Circuit Creek Regional Circuit Hospital,Home hospital,Greene,1
+Kilo Voltaire (BP-599),Boltwick Skilled Maintenance and Recharge Center,Nursing home,Greene,1
+Kilo Voltaire (BP-599),"Hertz Chromewell, MD",Primary care doctor,Greene,1
+Kilo Widgeworth (HE-637),Copperbrook General Repair Hospital,Home hospital,Lucas,1
+Kilo Widgeworth (HE-637),"Magneto Sparkman, DO",Primary care doctor,Lucas,1
+Lumen Alloyson (AG-536),Copperbrook General Repair Hospital,Home hospital,Montgomery,1
+Lumen Alloyson (AG-536),"Torque Anodyne, NP",Primary care doctor,Montgomery,1
+Lumen Bellweather (VZ-608),Wireford General Repair Hospital,Home hospital,Lucas,1
+Lumen Bellweather (VZ-608),"Axle Torquemada, MD",Primary care doctor,Lucas,1
+Lumen Cathode (G2-136),Boltwick General Repair Hospital,Home hospital,Licking,1
+Lumen Cathode (G2-136),"Flux Gyrowitz, MD",Primary care doctor,Licking,1
+Lumen Chromewell (XJ-198),Brasston Regional Circuit Hospital,Home hospital,Lucas,1
+Lumen Chromewell (XJ-198),"Pixel Rotorford, NP",Primary care doctor,Lucas,1
+Lumen Copperfield (T6-507),Boltwick General Repair Hospital,Home hospital,Cuyahoga,1
+Lumen Copperfield (T6-507),"Ion Pistonberg, MD",Primary care doctor,Cuyahoga,1
+Lumen Gearhart (DN-496),Pulley Hill Regional Circuit Hospital,Home hospital,Franklin,1
+Lumen Gearhart (DN-496),Alloy Point Oil and Ease Care Home,Nursing home,Franklin,1
+Lumen Gearhart (DN-496),"Axle Nickelby, NP",Primary care doctor,Franklin,1
+Lumen Gearhart (HX-993),Saint Turing Medical Works,Home hospital,Mahoning,1
+Lumen Gearhart (HX-993),"Pixel Rotorford, NP",Primary care doctor,Mahoning,1
+Lumen Pistonberg (RP-469),Ratchet Bend General Repair Hospital,Home hospital,Franklin,1
+Lumen Pistonberg (RP-469),"Torque Anodyne, NP",Primary care doctor,Franklin,1
+Lumen Servomann (VD-523),Brasston Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Lumen Servomann (VD-523),"Volt Gyrowitz, MD",Primary care doctor,Cuyahoga,1
+Lumen Steelman (KV-2),Boltwick General Repair Hospital,Home hospital,Mahoning,1
+Lumen Steelman (KV-2),"Sprocket Ferrous, DO",Primary care doctor,Mahoning,1
+Lumen Voltaire (AG-313),Copperbrook General Repair Hospital,Home hospital,Lucas,1
+Lumen Voltaire (AG-313),"Joule Hydraulix, NP",Primary care doctor,Lucas,1
+Lumen Ångström (B9-122),Saint Turing Medical Works,Home hospital,Franklin,1
+Lumen Ångström (B9-122),"Gadget Bellweather, MD",Primary care doctor,Franklin,1
+Lumen Ångström (C9-22),Brasston Regional Circuit Hospital,Home hospital,Licking,1
+Lumen Ångström (C9-22),"Unit Brassington, NP",Primary care doctor,Licking,1
+Magneto Ampleforth (KB-60),Saint Turing Medical Works,Home hospital,Lucas,1
+Magneto Ampleforth (KB-60),"Torque Anodyne, NP",Primary care doctor,Lucas,1
+Magneto Bellweather (NV-141),Circuit Creek Regional Circuit Hospital,Home hospital,Lorain,1
+Magneto Bellweather (NV-141),Gaskette Oil and Ease Care Home,Nursing home,Lorain,1
+Magneto Bellweather (NV-141),"Unit Brassington, NP",Primary care doctor,Lorain,1
+Magneto Cogburn (AP-114),Saint Turing Medical Works,Home hospital,Stark,1
+Magneto Cogburn (AP-114),Gaskette Oil and Ease Care Home,Nursing home,Stark,1
+Magneto Cogburn (AP-114),"Flux Wireman, PA",Primary care doctor,Stark,1
+Magneto Copperfield (E9-851),Circuit Creek Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Magneto Copperfield (E9-851),"Pixel Alloyson, MD",Primary care doctor,Cuyahoga,1
+Magneto Ferrous (BM-553),Ratchet Bend General Repair Hospital,Home hospital,Montgomery,1
+Magneto Ferrous (BM-553),"Unit Brassington, NP",Primary care doctor,Montgomery,1
+Magneto Gaskell (PH-984),Saint Turing Medical Works,Home hospital,Summit,1
+Magneto Gaskell (PH-984),"Nova Sparkman, NP",Primary care doctor,Summit,1
+Magneto Lockridge (MG-855),Brasston Regional Circuit Hospital,Home hospital,Lucas,1
+Magneto Lockridge (MG-855),"Hertz Chromewell, MD",Primary care doctor,Lucas,1
+Magneto Magnusson (B3-654),Nickel Grove General Repair Hospital,Home hospital,Greene,1
+Magneto Magnusson (B3-654),"Pixel Alloyson, MD",Primary care doctor,Greene,1
+Magneto Magnusson (JZ-499),Saint Turing Medical Works,Home hospital,Licking,1
+Magneto Magnusson (JZ-499),"Kilo Anodyne, DO",Primary care doctor,Licking,1
+Magneto Servomann (VN-210),Saint Turing Medical Works,Home hospital,Summit,1
+Magneto Servomann (VN-210),"Pixel Alloyson, MD",Primary care doctor,Summit,1
+Magneto Sprocketti (B5-37),Ratchet Bend General Repair Hospital,Home hospital,Summit,1
+Magneto Sprocketti (B5-37),Pulley Hill Oil and Ease Care Home,Nursing home,Summit,1
+Magneto Sprocketti (B5-37),"Ion Pistonberg, MD",Primary care doctor,Summit,1
+Magneto Transistor (GP-352),Saint Babbage Medical Works,Home hospital,Lucas,1
+Magneto Transistor (GP-352),"Beeper Torquemada, PA",Primary care doctor,Lucas,1
+Magneto Voltaire (KE-697),Saint Turing Medical Works,Home hospital,Cuyahoga,1
+Magneto Voltaire (KE-697),"Coil Sparkman, MD",Primary care doctor,Cuyahoga,1
+Magneto Widgeworth (DE-658),Saint Ada Medical Works,Home hospital,Stark,1
+Magneto Widgeworth (DE-658),"Torque Anodyne, NP",Primary care doctor,Stark,1
+Nimbus Boltwood (J3-769),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Nimbus Boltwood (J3-769),"Ada Capacitor, MD",Primary care doctor,Cuyahoga,1
+Nimbus Circuitson (HH-493),Saint Ada Medical Works,Home hospital,Butler,1
+Nimbus Circuitson (HH-493),"Joule Hydraulix, NP",Primary care doctor,Butler,1
+Nimbus Ironsides (V9-463),Saint Turing Medical Works,Home hospital,Stark,1
+Nimbus Ironsides (V9-463),"Ember-9 Sparkman, NP",Primary care doctor,Stark,1
+Nimbus Servomann (DM-54),Pulley Hill Regional Circuit Hospital,Home hospital,Lucas,1
+Nimbus Servomann (DM-54),"Beeper Pistonberg, PA",Primary care doctor,Lucas,1
+Nimbus Solderman (A0-118),Saint Hopper Medical Works,Home hospital,Lucas,1
+Nimbus Solderman (A0-118),"Volt Gyrowitz, MD",Primary care doctor,Lucas,1
+Nimbus Sparkman (K7-621),Saint Tesla Medical Works,Home hospital,Mahoning,1
+Nimbus Sparkman (K7-621),Gentle Gear Rehabilitation and Nursing,Nursing home,Mahoning,1
+Nimbus Sparkman (K7-621),"Torque Anodyne, NP",Primary care doctor,Mahoning,1
+Nova Gyrowitz (AH-67),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Nova Gyrowitz (AH-67),"Dyna Boltwood, NP",Primary care doctor,Cuyahoga,1
+Nova Nickelby (NA-4),Brasston Regional Circuit Hospital,Home hospital,Summit,1
+Nova Nickelby (NA-4),"Relay Nickelby, NP",Primary care doctor,Summit,1
+Nova Wireman (HZ-5),Gaskette General Repair Hospital,Home hospital,Stark,1
+Nova Wireman (HZ-5),Pulley Hill Oil and Ease Care Home,Nursing home,Stark,1
+Nova Wireman (HZ-5),"Nimbus Gearhart, NP",Primary care doctor,Stark,1
+Nova Wireman (RT-991),Gaskette General Repair Hospital,Home hospital,Mahoning,1
+Nova Wireman (RT-991),"Whirr Hydraulix, DO",Primary care doctor,Mahoning,1
+Ohm Bellweather (X8-760),Nickel Grove General Repair Hospital,Home hospital,Greene,1
+Ohm Bellweather (X8-760),"Bolt Diodé, DO",Primary care doctor,Greene,1
+Ohm Capacitor (J9-802),Ratchet Bend General Repair Hospital,Home hospital,Cuyahoga,1
+Ohm Capacitor (J9-802),"Dyna Boltwood, NP",Primary care doctor,Cuyahoga,1
+Ohm Chromewell (G9-920),Saint Turing Medical Works,Home hospital,Franklin,1
+Ohm Chromewell (G9-920),"Flux Gyrowitz, MD",Primary care doctor,Franklin,1
+Ohm Cogburn (VD-325),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Ohm Cogburn (VD-325),"Nova Sparkman, NP",Primary care doctor,Cuyahoga,1
+Ohm Coilworth (D0-268),Boltwick General Repair Hospital,Home hospital,Lucas,1
+Ohm Coilworth (D0-268),"Pixel Rotorford, NP",Primary care doctor,Lucas,1
+Ohm Copperfield (NC-850),Brasston Regional Circuit Hospital,Home hospital,Montgomery,1
+Ohm Copperfield (NC-850),"Vector Transistor, DO",Primary care doctor,Montgomery,1
+Ohm Hydraulix (PR-322),Saint Ada Medical Works,Home hospital,Stark,1
+Ohm Hydraulix (PR-322),"Clank Pistonberg, MD",Primary care doctor,Stark,1
+Piston Cathode (K8-59),Gaskette General Repair Hospital,Home hospital,Montgomery,1
+Piston Cathode (K8-59),"Vector Torquemada, PA",Primary care doctor,Montgomery,1
+Piston Chromewell (R0-943),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Piston Chromewell (R0-943),Voltage Valley Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Piston Chromewell (R0-943),"Ion Pistonberg, MD",Primary care doctor,Cuyahoga,1
+Piston Ironsides (Z8-447),Circuit Creek Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Piston Ironsides (Z8-447),"Unit Brassington, NP",Primary care doctor,Cuyahoga,1
+Piston Nickelby (R3-251),Pulley Hill Regional Circuit Hospital,Home hospital,Montgomery,1
+Piston Nickelby (R3-251),Nickel Grove Oil and Ease Care Home,Nursing home,Montgomery,1
+Piston Nickelby (R3-251),"Axle Torquemada, MD",Primary care doctor,Montgomery,1
+Piston O'Gearity (C2-8),Wireford General Repair Hospital,Home hospital,Hamilton,1
+Piston O'Gearity (C2-8),"Ember-9 Sparkman, NP",Primary care doctor,Hamilton,1
+Piston Rotorford (EK-976),Saint Hopper Medical Works,Home hospital,Montgomery,1
+Piston Rotorford (EK-976),"Zephyr Nickelby, MD",Primary care doctor,Montgomery,1
+Piston Servomann (P9-376),Saint Tesla Medical Works,Home hospital,Franklin,1
+Piston Servomann (P9-376),"Hertz Chromewell, MD",Primary care doctor,Franklin,1
+Piston Sprocketti (HK-172),Wireford General Repair Hospital,Home hospital,Lucas,1
+Piston Sprocketti (HK-172),"Dyna Boltwood, NP",Primary care doctor,Lucas,1
+Piston Sprocketti (TD-42),Wireford General Repair Hospital,Home hospital,Summit,1
+Piston Sprocketti (TD-42),Ratchet Bend Skilled Maintenance and Recharge Center,Nursing home,Summit,1
+Piston Sprocketti (TD-42),"Magneto Chromewell, NP",Primary care doctor,Summit,1
+Pixel Ampleforth (G3-836),Boltwick General Repair Hospital,Home hospital,Summit,1
+Pixel Ampleforth (G3-836),Piston Park Oil and Ease Care Home,Nursing home,Summit,1
+Pixel Ampleforth (G3-836),"Beeper Nickelby, PA",Primary care doctor,Summit,1
+Pixel Gearhart (MV-866),Saint Hopper Medical Works,Home hospital,Hamilton,1
+Pixel Gearhart (MV-866),"Flux Rotorford, MD",Primary care doctor,Hamilton,1
+Pixel Voltaire (TP-462),Gaskette General Repair Hospital,Home hospital,Mahoning,1
+Pixel Voltaire (TP-462),Bright Gear Rehabilitation and Nursing,Nursing home,Mahoning,1
+Pixel Voltaire (TP-462),"Lumen Gearhart, DO",Primary care doctor,Mahoning,1
+Quartz Ampleforth (DR-23),Pulley Hill Regional Circuit Hospital,Home hospital,Cuyahoga,1
+Quartz Ampleforth (DR-23),"Whirr Boltwood, MD",Primary care doctor,Cuyahoga,1
+Quartz Brassington (BK-747),Circuit Creek Regional Circuit Hospital,Home hospital,Greene,1
+Quartz Brassington (BK-747),"Vector Torquemada, PA",Primary care doctor,Greene,1
+Quartz Hydraulix (GG-674),Ratchet Bend General Repair Hospital,Home hospital,Lucas,1
+Quartz Hydraulix (GG-674),"Cobalt Alloyson, DO",Primary care doctor,Lucas,1
+Quartz Ironsides (RB-584),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Quartz Ironsides (RB-584),Rivet Ridge Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Quartz Ironsides (RB-584),"Sparky Brassington, MD",Primary care doctor,Cuyahoga,1
+Quartz Rotorford (VA-242),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Quartz Rotorford (VA-242),"Dyna Voltaire, NP",Primary care doctor,Cuyahoga,1
+Quartz Steelman (KN-893),Saint Turing Medical Works,Home hospital,Greene,1
+Quartz Steelman (KN-893),"Cobalt Boltwood, DO",Primary care doctor,Greene,1
+Ratchet Capacitor (V1-30),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Ratchet Capacitor (V1-30),Magnet Lake Skilled Maintenance and Recharge Center,Nursing home,Hamilton,1
+Ratchet Capacitor (V1-30),"Nimbus Sparkman, NP",Primary care doctor,Hamilton,1
+Ratchet Cogburn (NP-915),Saint Ada Medical Works,Home hospital,Hamilton,1
+Ratchet Cogburn (NP-915),"Cobalt Rotorford, MD",Primary care doctor,Hamilton,1
+Ratchet Hydraulix (B5-454),Brasston Regional Circuit Hospital,Home hospital,Franklin,1
+Ratchet Hydraulix (B5-454),Steady Gear Rehabilitation and Nursing,Nursing home,Franklin,1
+Ratchet Hydraulix (B5-454),"Vector Transistor, DO",Primary care doctor,Franklin,1
+Ratchet Hydraulix (M6-569),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Ratchet Hydraulix (M6-569),"Flux Gyrowitz, MD",Primary care doctor,Cuyahoga,1
+Ratchet Servomann (NG-866),Saint Turing Medical Works,Home hospital,Franklin,1
+Ratchet Servomann (NG-866),"Whirr Tinsley, NP",Primary care doctor,Franklin,1
+Relay Capacitor (B4-502),Gaskette General Repair Hospital,Home hospital,Lucas,1
+Relay Capacitor (B4-502),"Bolt Diodé, DO",Primary care doctor,Lucas,1
+Relay Chromewell (TB-83),Copperbrook General Repair Hospital,Home hospital,Hamilton,1
+Relay Chromewell (TB-83),"Dyna Transistor, MD",Primary care doctor,Hamilton,1
+Relay Gaskell (B9-922),Saint Babbage Medical Works,Home hospital,Stark,1
+Relay Gaskell (B9-922),"Torque Diodé, DO",Primary care doctor,Stark,1
+Relay Lockridge (B1-659),Saint Tesla Medical Works,Home hospital,Summit,1
+Relay Lockridge (B1-659),"Pixel Alloyson, MD",Primary care doctor,Summit,1
+Relay Magnusson (E8-779),Copperbrook General Repair Hospital,Home hospital,Licking,1
+Relay Magnusson (E8-779),"Axle Nickelby, NP",Primary care doctor,Licking,1
+Relay O'Gearity (MX-489),Saint Ada Medical Works,Home hospital,Cuyahoga,1
+Relay O'Gearity (MX-489),"Nimbus Sparkman, NP",Primary care doctor,Cuyahoga,1
+Relay Sparkman (EE-247),Ratchet Bend General Repair Hospital,Home hospital,Lucas,1
+Relay Sparkman (EE-247),"Beeper Cogburn, NP",Primary care doctor,Lucas,1
+Relay Sparkman (EP-346),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Relay Sparkman (EP-346),"Cobalt Rotorford, NP",Primary care doctor,Cuyahoga,1
+Relay Sprocketti (JG-302),Gaskette General Repair Hospital,Home hospital,Summit,1
+Relay Sprocketti (JG-302),Lugnut Landing Oil and Ease Care Home,Nursing home,Summit,1
+Relay Sprocketti (JG-302),"Zinc Nickelby, MD",Primary care doctor,Summit,1
+Relay Torquemada (G0-393),Saint Hopper Medical Works,Home hospital,Hamilton,1
+Relay Torquemada (G0-393),"Widget Platewright, NP",Primary care doctor,Hamilton,1
+Rivet Chromewell (T2-52),Circuit Creek Regional Circuit Hospital,Home hospital,Franklin,1
+Rivet Chromewell (T2-52),"Bolt Diodé, DO",Primary care doctor,Franklin,1
+Rivet Copperfield (NG-239),Ratchet Bend General Repair Hospital,Home hospital,Hamilton,1
+Rivet Copperfield (NG-239),"Quartz Ferrous, PA",Primary care doctor,Hamilton,1
+Rivet Gyrowitz (E0-330),Boltwick General Repair Hospital,Home hospital,Stark,1
+Rivet Gyrowitz (E0-330),"Nova Ironsides, DO",Primary care doctor,Stark,1
+Rivet O'Gearity (D5-127),Pulley Hill Regional Circuit Hospital,Home hospital,Hamilton,1
+Rivet O'Gearity (D5-127),"Joule Hydraulix, NP",Primary care doctor,Hamilton,1
+Rivet Servomann (Z3-822),Brasston Regional Circuit Hospital,Home hospital,Lucas,1
+Rivet Servomann (Z3-822),"Whirr Tinsley, NP",Primary care doctor,Lucas,1
+Rivet Sprocketti (C0-217),Pulley Hill Regional Circuit Hospital,Home hospital,Lucas,1
+Rivet Sprocketti (C0-217),"Dyna Anodyne, NP",Primary care doctor,Lucas,1
+Rivet Steelman (B8-772),Circuit Creek Regional Circuit Hospital,Home hospital,Lorain,1
+Rivet Steelman (B8-772),"Nova Magnusson, MD",Primary care doctor,Lorain,1
+Servo Alloyson (AB-273),Wireford General Repair Hospital,Home hospital,Summit,1
+Servo Alloyson (AB-273),Solder Springs Skilled Maintenance and Recharge Center,Nursing home,Summit,1
+Servo Alloyson (AB-273),"Axle Torquemada, MD",Primary care doctor,Summit,1
+Servo Capacitor (ZT-434),Gaskette General Repair Hospital,Home hospital,Lorain,1
+Servo Capacitor (ZT-434),Lugnut Landing Skilled Maintenance and Recharge Center,Nursing home,Lorain,1
+Servo Capacitor (ZT-434),"Bolt Diodé, DO",Primary care doctor,Lorain,1
+Servo Cathode (XV-401),Wireford General Repair Hospital,Home hospital,Stark,1
+Servo Cathode (XV-401),Pulley Hill Oil and Ease Care Home,Nursing home,Stark,1
+Servo Cathode (XV-401),"Ratchet Pistonberg, MD",Primary care doctor,Stark,1
+Servo Chromewell (HE-621),Nickel Grove General Repair Hospital,Home hospital,Franklin,1
+Servo Chromewell (HE-621),"Pixel Rotorford, NP",Primary care doctor,Franklin,1
+Servo Cogburn (H0-163),Nickel Grove General Repair Hospital,Home hospital,Stark,1
+Servo Cogburn (H0-163),Magnet Lake Oil and Ease Care Home,Nursing home,Stark,1
+Servo Cogburn (H0-163),"Vector Transistor, DO",Primary care doctor,Stark,1
+Servo Coilworth (DC-426),Boltwick General Repair Hospital,Home hospital,Butler,1
+Servo Coilworth (DC-426),"Pixel Alloyson, MD",Primary care doctor,Butler,1
+Servo Coilworth (ZM-855),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Servo Coilworth (ZM-855),"Nova Sparkman, NP",Primary care doctor,Cuyahoga,1
+Servo Diodé (GG-664),Gaskette General Repair Hospital,Home hospital,Franklin,1
+Servo Diodé (GG-664),"Whirr Tinsley, NP",Primary care doctor,Franklin,1
+Servo Rotorford (EG-595),Gaskette General Repair Hospital,Home hospital,Butler,1
+Servo Rotorford (EG-595),"Gadget Alloyson, PA",Primary care doctor,Butler,1
+Servo Springfield-Coil (X6-447),Copperbrook General Repair Hospital,Home hospital,Mahoning,1
+Servo Springfield-Coil (X6-447),"Dyna Boltwood, NP",Primary care doctor,Mahoning,1
+Servo Transistor (CZ-629),Circuit Creek Regional Circuit Hospital,Home hospital,Franklin,1
+Servo Transistor (CZ-629),"Widget Solderman, MD",Primary care doctor,Franklin,1
+Servo Transistor (MX-148),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Servo Transistor (MX-148),"Nimbus Torquemada, MD",Primary care doctor,Hamilton,1
+Servo Widgeworth (RG-582),Saint Hopper Medical Works,Home hospital,Butler,1
+Servo Widgeworth (RG-582),"Relay Lockridge, DO",Primary care doctor,Butler,1
+Sparky Boltwood (VZ-414),Gaskette General Repair Hospital,Home hospital,Hamilton,1
+Sparky Boltwood (VZ-414),"Torque Anodyne, NP",Primary care doctor,Hamilton,1
+Sparky Capacitor (J9-3),Wireford General Repair Hospital,Home hospital,Cuyahoga,1
+Sparky Capacitor (J9-3),"Nova Tinsley, DO",Primary care doctor,Cuyahoga,1
+Sparky Copperfield (CJ-371),Boltwick General Repair Hospital,Home hospital,Stark,1
+Sparky Copperfield (CJ-371),"Axle Torquemada, MD",Primary care doctor,Stark,1
+Sparky Diodé (HR-344),Gaskette General Repair Hospital,Home hospital,Hamilton,1
+Sparky Diodé (HR-344),"Torque Anodyne, NP",Primary care doctor,Hamilton,1
+Sparky Diodé (T4-204),Saint Ada Medical Works,Home hospital,Cuyahoga,1
+Sparky Diodé (T4-204),"Servo Brassington, NP",Primary care doctor,Cuyahoga,1
+Sparky Magnusson (MX-699),Saint Hopper Medical Works,Home hospital,Hamilton,1
+Sparky Magnusson (MX-699),Wireford Skilled Maintenance and Recharge Center,Nursing home,Hamilton,1
+Sparky Magnusson (MX-699),"Watt Wireman, DO",Primary care doctor,Hamilton,1
+Sparky Torquemada (HG-514),Copperbrook General Repair Hospital,Home hospital,Hamilton,1
+Sparky Torquemada (HG-514),"Joule Hydraulix, NP",Primary care doctor,Hamilton,1
+Sparky Transistor (AD-693),Pulley Hill Regional Circuit Hospital,Home hospital,Licking,1
+Sparky Transistor (AD-693),"Whirr Boltwood, MD",Primary care doctor,Licking,1
+Sprocket Alloyson (RC-780),Copperbrook General Repair Hospital,Home hospital,Greene,1
+Sprocket Alloyson (RC-780),"Clank Sparkman, MD",Primary care doctor,Greene,1
+Sprocket Boltwood (A6-317),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Sprocket Boltwood (A6-317),"Vector Transistor, DO",Primary care doctor,Cuyahoga,1
+Sprocket Brassington (MK-387),Circuit Creek Regional Circuit Hospital,Home hospital,Mahoning,1
+Sprocket Brassington (MK-387),"Cobalt Rotorford, NP",Primary care doctor,Mahoning,1
+Sprocket Ironsides (EH-264),Saint Babbage Medical Works,Home hospital,Lucas,1
+Sprocket Ironsides (EH-264),"Volt Gyrowitz, MD",Primary care doctor,Lucas,1
+Sprocket Tinsley (VV-235),Wireford General Repair Hospital,Home hospital,Franklin,1
+Sprocket Tinsley (VV-235),"Joule Hydraulix, NP",Primary care doctor,Franklin,1
+Tinker Brassington (ZZ-889),Nickel Grove General Repair Hospital,Home hospital,Butler,1
+Tinker Brassington (ZZ-889),"Whirr Boltwood, MD",Primary care doctor,Butler,1
+Tinker Capacitor (XN-779),Copperbrook General Repair Hospital,Home hospital,Lucas,1
+Tinker Capacitor (XN-779),"Cobalt Rotorford, MD",Primary care doctor,Lucas,1
+Tinker Cogburn (A9-290),Circuit Creek Regional Circuit Hospital,Home hospital,Lucas,1
+Tinker Cogburn (A9-290),"Torque Anodyne, NP",Primary care doctor,Lucas,1
+Tinker Coilworth (DZ-411),Saint Ada Medical Works,Home hospital,Lucas,1
+Tinker Coilworth (DZ-411),"Axle Gyrowitz, DO",Primary care doctor,Lucas,1
+Tinker Hydraulix (D2-272),Ratchet Bend General Repair Hospital,Home hospital,Hamilton,1
+Tinker Hydraulix (D2-272),"Cobalt Alloyson, DO",Primary care doctor,Hamilton,1
+Tinker Magnusson (NH-450),Saint Turing Medical Works,Home hospital,Licking,1
+Tinker Magnusson (NH-450),"Torque Anodyne, NP",Primary care doctor,Licking,1
+Tinker Springfield-Coil (GB-823),Saint Hopper Medical Works,Home hospital,Franklin,1
+Tinker Springfield-Coil (GB-823),"Pixel Rotorford, NP",Primary care doctor,Franklin,1
+Tinker Tinsley (PX-520),Saint Ada Medical Works,Home hospital,Butler,1
+Tinker Tinsley (PX-520),Copperbrook Skilled Maintenance and Recharge Center,Nursing home,Butler,1
+Tinker Tinsley (PX-520),"Widget Solderman, MD",Primary care doctor,Butler,1
+Torque Alloyson (XN-124),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Torque Alloyson (XN-124),"Volt Gyrowitz, MD",Primary care doctor,Cuyahoga,1
+Torque Ampleforth (VD-294),Boltwick General Repair Hospital,Home hospital,Cuyahoga,1
+Torque Ampleforth (VD-294),"Unit Brassington, NP",Primary care doctor,Cuyahoga,1
+Torque Anodyne (DM-715),Saint Turing Medical Works,Home hospital,Hamilton,1
+Torque Anodyne (DM-715),"Nova Sparkman, NP",Primary care doctor,Hamilton,1
+Torque Servomann (K7-551),Nickel Grove General Repair Hospital,Home hospital,Butler,1
+Torque Servomann (K7-551),"Axle Torquemada, MD",Primary care doctor,Butler,1
+Tungsten Ampleforth (B2-853),Saint Ada Medical Works,Home hospital,Montgomery,1
+Tungsten Ampleforth (B2-853),"Nova Magnusson, MD",Primary care doctor,Montgomery,1
+Tungsten Boltwood (X2-717),Brasston Regional Circuit Hospital,Home hospital,Butler,1
+Tungsten Boltwood (X2-717),Circuit Creek Skilled Maintenance and Recharge Center,Nursing home,Butler,1
+Tungsten Boltwood (X2-717),"Whirr Boltwood, MD",Primary care doctor,Butler,1
+Tungsten Coilworth (DG-290),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Tungsten Coilworth (DG-290),"Nova Sparkman, NP",Primary care doctor,Cuyahoga,1
+Tungsten Coilworth (R4-314),Saint Ada Medical Works,Home hospital,Lucas,1
+Tungsten Coilworth (R4-314),"Ion Pistonberg, MD",Primary care doctor,Lucas,1
+Tungsten Nickelby (P1-724),Brasston Regional Circuit Hospital,Home hospital,Montgomery,1
+Tungsten Nickelby (P1-724),Voltage Valley Oil and Ease Care Home,Nursing home,Montgomery,1
+Tungsten Nickelby (P1-724),"Bolt Diodé, DO",Primary care doctor,Montgomery,1
+Tungsten Torquemada (VM-411),Copperbrook General Repair Hospital,Home hospital,Hamilton,1
+Tungsten Torquemada (VM-411),"Ratchet Servomann, DO",Primary care doctor,Hamilton,1
+Tungsten Voltaire (KN-391),Saint Babbage Medical Works,Home hospital,Licking,1
+Tungsten Voltaire (KN-391),"Volt Gyrowitz, MD",Primary care doctor,Licking,1
+Tungsten Widgeworth (KN-80),Saint Babbage Medical Works,Home hospital,Summit,1
+Tungsten Widgeworth (KN-80),"Pixel Alloyson, MD",Primary care doctor,Summit,1
+Unit Bellweather (K3-27),Circuit Creek Regional Circuit Hospital,Home hospital,Summit,1
+Unit Bellweather (K3-27),"Zephyr Nickelby, MD",Primary care doctor,Summit,1
+Unit Sprocketti (GR-265),Saint Babbage Medical Works,Home hospital,Franklin,1
+Unit Sprocketti (GR-265),"Volt Lockridge, NP",Primary care doctor,Franklin,1
+Unit Voltaire (B7-641),Boltwick General Repair Hospital,Home hospital,Cuyahoga,1
+Unit Voltaire (B7-641),"Axle Torquemada, MD",Primary care doctor,Cuyahoga,1
+Vector Bellweather (VT-6),Saint Ada Medical Works,Home hospital,Stark,1
+Vector Bellweather (VT-6),"Magneto Platewright, MD",Primary care doctor,Stark,1
+Vector Ferrous (N2-367),Brasston Regional Circuit Hospital,Home hospital,Franklin,1
+Vector Ferrous (N2-367),"Nova Circuitson, MD",Primary care doctor,Franklin,1
+Vector Gyrowitz (TP-953),Pulley Hill Regional Circuit Hospital,Home hospital,Franklin,1
+Vector Gyrowitz (TP-953),"Hertz Nickelby, NP",Primary care doctor,Franklin,1
+Vector Lockridge (A2-748),Saint Tesla Medical Works,Home hospital,Hamilton,1
+Vector Lockridge (A2-748),"Joule Hydraulix, NP",Primary care doctor,Hamilton,1
+Vector Pistonberg (T4-925),Pulley Hill Regional Circuit Hospital,Home hospital,Summit,1
+Vector Pistonberg (T4-925),"Unit Diodé, MD",Primary care doctor,Summit,1
+Vector Servomann (XZ-155),Boltwick General Repair Hospital,Home hospital,Franklin,1
+Vector Servomann (XZ-155),Rivet Ridge Oil and Ease Care Home,Nursing home,Franklin,1
+Vector Servomann (XZ-155),"Unit Brassington, NP",Primary care doctor,Franklin,1
+Volt Capacitor (HV-632),Ratchet Bend General Repair Hospital,Home hospital,Cuyahoga,1
+Volt Capacitor (HV-632),Willow Gear Rehabilitation and Nursing,Nursing home,Cuyahoga,1
+Volt Capacitor (HV-632),"Vector Transistor, DO",Primary care doctor,Cuyahoga,1
+Volt Chromewell (X3-536),Saint Hopper Medical Works,Home hospital,Mahoning,1
+Volt Chromewell (X3-536),"Rivet Solderman, MD",Primary care doctor,Mahoning,1
+Volt Coilworth (PM-201),Saint Hopper Medical Works,Home hospital,Stark,1
+Volt Coilworth (PM-201),"Torque Anodyne, NP",Primary care doctor,Stark,1
+Volt O'Gearity (G2-753),Gaskette General Repair Hospital,Home hospital,Mahoning,1
+Volt O'Gearity (G2-753),"Axle Torquemada, MD",Primary care doctor,Mahoning,1
+Volt Pistonberg (TJ-95),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Volt Pistonberg (TJ-95),Magnet Lake Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Volt Pistonberg (TJ-95),"Ion Pistonberg, MD",Primary care doctor,Cuyahoga,1
+Volt Sprocketti (XX-352),Gaskette General Repair Hospital,Home hospital,Cuyahoga,1
+Volt Sprocketti (XX-352),"Cobalt Rotorford, MD",Primary care doctor,Cuyahoga,1
+Volt Transistor (AB-59),Boltwick General Repair Hospital,Home hospital,Mahoning,1
+Volt Transistor (AB-59),"Clank Alloyson, DO",Primary care doctor,Mahoning,1
+Volt Transistor (JD-408),Saint Turing Medical Works,Home hospital,Franklin,1
+Volt Transistor (JD-408),Ratchet Bend Skilled Maintenance and Recharge Center,Nursing home,Franklin,1
+Volt Transistor (JD-408),"Clank Ironsides, DO",Primary care doctor,Franklin,1
+Watt Brassington (TH-934),Boltwick General Repair Hospital,Home hospital,Lorain,1
+Watt Brassington (TH-934),"Volt Gyrowitz, MD",Primary care doctor,Lorain,1
+Watt Capacitor (C7-7),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Watt Capacitor (C7-7),"Joule Hydraulix, NP",Primary care doctor,Cuyahoga,1
+Watt Hydraulix (HM-921),Wireford General Repair Hospital,Home hospital,Summit,1
+Watt Hydraulix (HM-921),"Magneto Rotorford, DO",Primary care doctor,Summit,1
+Watt Hydraulix (Z1-937),Pulley Hill Regional Circuit Hospital,Home hospital,Summit,1
+Watt Hydraulix (Z1-937),"Pixel Alloyson, MD",Primary care doctor,Summit,1
+Watt Solderman (K6-336),Copperbrook General Repair Hospital,Home hospital,Mahoning,1
+Watt Solderman (K6-336),"Sparky Brassington, MD",Primary care doctor,Mahoning,1
+Watt Springfield-Coil (MH-889),Pulley Hill Regional Circuit Hospital,Home hospital,Hamilton,1
+Watt Springfield-Coil (MH-889),"Torque Anodyne, NP",Primary care doctor,Hamilton,1
+Watt Tinsley (ZT-445),Ratchet Bend General Repair Hospital,Home hospital,Lorain,1
+Watt Tinsley (ZT-445),"Dyna Lockridge, MD",Primary care doctor,Lorain,1
+Whirr Bellweather (GA-952),Circuit Creek Regional Circuit Hospital,Home hospital,Greene,1
+Whirr Bellweather (GA-952),Boltwick Oil and Ease Care Home,Nursing home,Greene,1
+Whirr Bellweather (GA-952),"Bolt Diodé, DO",Primary care doctor,Greene,1
+Whirr Coilworth (K8-988),Saint Tesla Medical Works,Home hospital,Franklin,1
+Whirr Coilworth (K8-988),"Volt Gyrowitz, MD",Primary care doctor,Franklin,1
+Whirr Gyrowitz (ZC-690),Brasston Regional Circuit Hospital,Home hospital,Stark,1
+Whirr Gyrowitz (ZC-690),Magnet Lake Oil and Ease Care Home,Nursing home,Stark,1
+Whirr Gyrowitz (ZC-690),"Vector Transistor, DO",Primary care doctor,Stark,1
+Whirr Lockridge (M8-494),Ratchet Bend General Repair Hospital,Home hospital,Cuyahoga,1
+Whirr Lockridge (M8-494),"Bolt Diodé, DO",Primary care doctor,Cuyahoga,1
+Whirr O'Gearity (MK-771),Nickel Grove General Repair Hospital,Home hospital,Hamilton,1
+Whirr O'Gearity (MK-771),"Bolt Diodé, DO",Primary care doctor,Hamilton,1
+Whirr O'Gearity (NV-847),Gaskette General Repair Hospital,Home hospital,Hamilton,1
+Whirr O'Gearity (NV-847),"Joule Hydraulix, NP",Primary care doctor,Hamilton,1
+Whirr Solderman (T8-453),Gaskette General Repair Hospital,Home hospital,Cuyahoga,1
+Whirr Solderman (T8-453),"Axle Gyrowitz, DO",Primary care doctor,Cuyahoga,1
+Whirr Voltaire (B4-40),Brasston Regional Circuit Hospital,Home hospital,Hamilton,1
+Whirr Voltaire (B4-40),"Hertz Boltwood, NP",Primary care doctor,Hamilton,1
+Whirr Voltaire (DM-309),Saint Hopper Medical Works,Home hospital,Montgomery,1
+Whirr Voltaire (DM-309),"Watt Servomann, DO",Primary care doctor,Montgomery,1
+Whirr Widgeworth (E9-940),Saint Tesla Medical Works,Home hospital,Butler,1
+Whirr Widgeworth (E9-940),Alloy Point Oil and Ease Care Home,Nursing home,Butler,1
+Whirr Widgeworth (E9-940),"Widget Solderman, MD",Primary care doctor,Butler,1
+Whirr Widgeworth (RE-720),Pulley Hill Regional Circuit Hospital,Home hospital,Butler,1
+Whirr Widgeworth (RE-720),"Widget Solderman, MD",Primary care doctor,Butler,1
+Widget Boltwood (KJ-494),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Widget Boltwood (KJ-494),Magnet Lake Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Widget Boltwood (KJ-494),"Sparky Brassington, MD",Primary care doctor,Cuyahoga,1
+Widget Diodé (B4-390),Nickel Grove General Repair Hospital,Home hospital,Montgomery,1
+Widget Diodé (B4-390),"Electra Voltaire, MD",Primary care doctor,Montgomery,1
+Widget Gearhart (GZ-335),Saint Turing Medical Works,Home hospital,Franklin,1
+Widget Gearhart (GZ-335),"Flux Gyrowitz, MD",Primary care doctor,Franklin,1
+Widget Hydraulix (NG-650),Circuit Creek Regional Circuit Hospital,Home hospital,Lorain,1
+Widget Hydraulix (NG-650),"Bolt Diodé, DO",Primary care doctor,Lorain,1
+Widget Springfield-Coil (EG-635),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Widget Springfield-Coil (EG-635),"Joule Hydraulix, NP",Primary care doctor,Hamilton,1
+Widget Sprocketti (VT-726),Saint Turing Medical Works,Home hospital,Hamilton,1
+Widget Sprocketti (VT-726),Tinmouth Oil and Ease Care Home,Nursing home,Hamilton,1
+Widget Sprocketti (VT-726),"Zinc Cathode, NP",Primary care doctor,Hamilton,1
+Widget Voltaire (G7-467),Ratchet Bend General Repair Hospital,Home hospital,Greene,1
+Widget Voltaire (G7-467),"Diode Transistor, NP",Primary care doctor,Greene,1
+Widget Ångström (D7-814),Saint Babbage Medical Works,Home hospital,Licking,1
+Widget Ångström (D7-814),"Dyna Boltwood, NP",Primary care doctor,Licking,1
+Xenon Bellweather (HV-20),Saint Ada Medical Works,Home hospital,Hamilton,1
+Xenon Bellweather (HV-20),"Flux Gyrowitz, MD",Primary care doctor,Hamilton,1
+Xenon Capacitor (XG-172),Nickel Grove General Repair Hospital,Home hospital,Stark,1
+Xenon Capacitor (XG-172),"Bolt Diodé, DO",Primary care doctor,Stark,1
+Xenon Circuitson (H4-422),Saint Babbage Medical Works,Home hospital,Hamilton,1
+Xenon Circuitson (H4-422),"Widget Cathode, PA",Primary care doctor,Hamilton,1
+Xenon Copperfield (CD-397),Saint Babbage Medical Works,Home hospital,Montgomery,1
+Xenon Copperfield (CD-397),"Volt Gyrowitz, MD",Primary care doctor,Montgomery,1
+Xenon Ferrous (P0-988),Nickel Grove General Repair Hospital,Home hospital,Summit,1
+Xenon Ferrous (P0-988),"Nova Sparkman, NP",Primary care doctor,Summit,1
+Xenon Gearhart (R5-559),Ratchet Bend General Repair Hospital,Home hospital,Cuyahoga,1
+Xenon Gearhart (R5-559),Rivet Ridge Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Xenon Gearhart (R5-559),"Torque Anodyne, NP",Primary care doctor,Cuyahoga,1
+Xenon Lockridge (DM-113),Pulley Hill Regional Circuit Hospital,Home hospital,Franklin,1
+Xenon Lockridge (DM-113),"Ion Pistonberg, MD",Primary care doctor,Franklin,1
+Xenon Platewright (NJ-760),Nickel Grove General Repair Hospital,Home hospital,Franklin,1
+Xenon Platewright (NJ-760),"Flux Lockridge, MD",Primary care doctor,Franklin,1
+Xenon Sparkman (JZ-905),Brasston Regional Circuit Hospital,Home hospital,Licking,1
+Xenon Sparkman (JZ-905),"Vector Transistor, DO",Primary care doctor,Licking,1
+Xenon Sparkman (MX-542),Saint Babbage Medical Works,Home hospital,Cuyahoga,1
+Xenon Sparkman (MX-542),"Hertz Wireman, NP",Primary care doctor,Cuyahoga,1
+Xenon Voltaire (CJ-771),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Xenon Voltaire (CJ-771),"Flux Wireman, PA",Primary care doctor,Cuyahoga,1
+Yotta Anodyne (TN-388),Saint Babbage Medical Works,Home hospital,Mahoning,1
+Yotta Anodyne (TN-388),"Flux Gyrowitz, MD",Primary care doctor,Mahoning,1
+Yotta Boltwood (XB-133),Brasston Regional Circuit Hospital,Home hospital,Franklin,1
+Yotta Boltwood (XB-133),"Axle Torquemada, MD",Primary care doctor,Franklin,1
+Yotta Cogburn (KC-340),Pulley Hill Regional Circuit Hospital,Home hospital,Franklin,1
+Yotta Cogburn (KC-340),Gentle Gear Rehabilitation and Nursing,Nursing home,Franklin,1
+Yotta Cogburn (KC-340),"Dyna Boltwood, NP",Primary care doctor,Franklin,1
+Yotta Ferrous (KG-423),Copperbrook General Repair Hospital,Home hospital,Cuyahoga,1
+Yotta Ferrous (KG-423),"Bolt Coilworth, MD",Primary care doctor,Cuyahoga,1
+Yotta Gaskell (DZ-259),Saint Hopper Medical Works,Home hospital,Mahoning,1
+Yotta Gaskell (DZ-259),"Widget Sprocketti, MD",Primary care doctor,Mahoning,1
+Yotta Magnusson (VE-461),Gaskette General Repair Hospital,Home hospital,Summit,1
+Yotta Magnusson (VE-461),"Coil Coilworth, MD",Primary care doctor,Summit,1
+Yotta Pistonberg (T6-877),Nickel Grove General Repair Hospital,Home hospital,Licking,1
+Yotta Pistonberg (T6-877),"Bolt Coilworth, MD",Primary care doctor,Licking,1
+Yotta Springfield-Coil (P3-104),Nickel Grove General Repair Hospital,Home hospital,Cuyahoga,1
+Yotta Springfield-Coil (P3-104),Magnet Lake Skilled Maintenance and Recharge Center,Nursing home,Cuyahoga,1
+Yotta Springfield-Coil (P3-104),"Vector Transistor, DO",Primary care doctor,Cuyahoga,1
+Yotta Transistor (M5-478),Saint Babbage Medical Works,Home hospital,Greene,1
+Yotta Transistor (M5-478),"Nova Circuitson, MD",Primary care doctor,Greene,1
+Zephyr Anodyne (Z2-443),Saint Tesla Medical Works,Home hospital,Cuyahoga,1
+Zephyr Anodyne (Z2-443),"Torque Anodyne, NP",Primary care doctor,Cuyahoga,1
+Zephyr Bellweather (E4-642),Circuit Creek Regional Circuit Hospital,Home hospital,Franklin,1
+Zephyr Bellweather (E4-642),"Clank Pistonberg, MD",Primary care doctor,Franklin,1
+Zephyr Boltwood (ZT-571),Wireford General Repair Hospital,Home hospital,Cuyahoga,1
+Zephyr Boltwood (ZT-571),"Bolt Diodé, DO",Primary care doctor,Cuyahoga,1
+Zephyr Copperfield (PD-138),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Zephyr Copperfield (PD-138),Sprocket Falls Oil and Ease Care Home,Nursing home,Cuyahoga,1
+Zephyr Copperfield (PD-138),"Dyna Boltwood, NP",Primary care doctor,Cuyahoga,1
+Zephyr Gearhart (VH-345),Nickel Grove General Repair Hospital,Home hospital,Mahoning,1
+Zephyr Gearhart (VH-345),"Ion Pistonberg, MD",Primary care doctor,Mahoning,1
+Zephyr Nickelby (MT-630),Saint Babbage Medical Works,Home hospital,Stark,1
+Zephyr Nickelby (MT-630),"Vector Transistor, DO",Primary care doctor,Stark,1
+Zephyr Platewright (ZM-386),Saint Ada Medical Works,Home hospital,Lucas,1
+Zephyr Platewright (ZM-386),"Vector Transistor, DO",Primary care doctor,Lucas,1
+Zephyr Springfield-Coil (BH-521),Boltwick General Repair Hospital,Home hospital,Cuyahoga,1
+Zephyr Springfield-Coil (BH-521),"Cobalt Rotorford, NP",Primary care doctor,Cuyahoga,1
+Zephyr Transistor (XZ-874),Saint Ada Medical Works,Home hospital,Cuyahoga,1
+Zephyr Transistor (XZ-874),"Whirr Tinsley, NP",Primary care doctor,Cuyahoga,1
+Zephyr Widgeworth (M8-549),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Zephyr Widgeworth (M8-549),"Nova Tinsley, DO",Primary care doctor,Cuyahoga,1
+Zinc Alloyson (XD-125),Boltwick General Repair Hospital,Home hospital,Franklin,1
+Zinc Alloyson (XD-125),Ratchet Bend Oil and Ease Care Home,Nursing home,Franklin,1
+Zinc Alloyson (XD-125),"Cobalt Rotorford, MD",Primary care doctor,Franklin,1
+Zinc Brassington (A4-460),Gaskette General Repair Hospital,Home hospital,Stark,1
+Zinc Brassington (A4-460),Wireford Skilled Maintenance and Recharge Center,Nursing home,Stark,1
+Zinc Brassington (A4-460),"Yotta Cogburn, PA",Primary care doctor,Stark,1
+Zinc Brassington (C0-962),Saint Hopper Medical Works,Home hospital,Cuyahoga,1
+Zinc Brassington (C0-962),"Pixel Alloyson, MD",Primary care doctor,Cuyahoga,1
+Zinc Cathode (A2-257),Saint Turing Medical Works,Home hospital,Summit,1
+Zinc Cathode (A2-257),Lugnut Landing Oil and Ease Care Home,Nursing home,Summit,1
+Zinc Cathode (A2-257),"Widget Sprocketti, MD",Primary care doctor,Summit,1
+Zinc Nickelby (NT-439),Wireford General Repair Hospital,Home hospital,Franklin,1
+Zinc Nickelby (NT-439),"Whirr Boltwood, MD",Primary care doctor,Franklin,1
+Zinc Springfield-Coil (TZ-344),Gaskette General Repair Hospital,Home hospital,Lorain,1
+Zinc Springfield-Coil (TZ-344),"Nimbus Pistonberg, NP",Primary care doctor,Lorain,1
+Zinc Torquemada (PA-96),Wireford General Repair Hospital,Home hospital,Lucas,1
+Zinc Torquemada (PA-96),"Axle Torquemada, MD",Primary care doctor,Lucas,1
+Zinc Wireman (RN-155),Saint Turing Medical Works,Home hospital,Cuyahoga,1
+Zinc Wireman (RN-155),"Cobalt Alloyson, DO",Primary care doctor,Cuyahoga,1
+Zinc Ångström (M2-211),Saint Hopper Medical Works,Home hospital,Franklin,1
+Zinc Ångström (M2-211),"Hertz Nickelby, MD",Primary care doctor,Franklin,1

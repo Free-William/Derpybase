@@ -1,0 +1,7 @@
+script,path,credit
+cd absent && python ../test_red.py; echo done,test_red.py,0
+false && cd sub; python test_same.py,sub/test_same.py,0
+cd absent && echo ok; python ../test_red.py,test_red.py,0
+cd sub && python test_same.py,sub/test_same.py,1
+cd sub; python test_same.py; echo done,sub/test_same.py,1
+false && echo ok; python test_red.py,test_red.py,1

@@ -33,12 +33,14 @@
         if (!g.dataset) { var a = h('a', 'go', 'Open ▸', card); a.href = (g.hosted && location.protocol !== 'file:') ? g.hosted : g.href; return; }   /* hosted: where the card points when this page is served from a site (Pages, preview, Space) that doesn't carry the repo path in href */
         var pair = h('div', 'pair', null, card);
         [g.look_a, g.look_b].forEach(function (l) {
-          var a = h('a', null, null, pair); a.href = 'suite.html?ds=' + g.dataset + '&viz=' + g.viz + '&look=' + l + (g.enc ? '&enc=' + encodeURIComponent(g.enc) : '');
+          var a = h('a', null, null, pair); a.href = 'suite.html?ds=' + g.dataset + '&viz=' + g.viz + '&look=' + l + (g.enc ? '&enc=' + encodeURIComponent(g.enc) : '') + (g.flag ? '&flag=' + encodeURIComponent(g.flag) : '');   /* a key flag rides along */
           a.style.background = bg(l); var s = svg(a); schedule(card, s, g.dataset, g.viz, encOf(g.enc), { mini: true, W: 260, H: 150, look: l });
           h('span', null, S.byId('looks', l).title, a); a.setAttribute('aria-label', g.title + ', ' + S.byId('looks', l).title + ' look');
         });
         var d = S.byId('datasets', g.dataset), meta = h('div', 'meta', null, card);
         h('span', 'badge k-' + d.kind, d.kind, meta); h('span', null, d.title + ' · ' + d.licence, meta);
+        if (d.kind === 'synthetic') { var sl = h('a', 'synlink', 'how we make it', meta); sl.href = S.rule('synthetic_page', ''); sl.target = '_blank'; sl.rel = 'noopener'; }
+        if (g.flag) { var kf = (R.keysets || []).filter(function (k) { return k.id === g.flag; })[0]; if (kf) h('span', 'badge k-flag', 'key flag: ' + kf.label, meta); }
       });
     });
     var sec = h('section', 'gshelf', null, root); h('h2', null, 'Every view of every dataset', sec); var ev = h('div', 'every', null, sec);

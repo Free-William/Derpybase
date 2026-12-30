@@ -41,3 +41,12 @@ Every bubble and every sound description has to land with a person who has never
   and says back what was decided and why, or what the sound is like; the verdict and any word they didn't know are
   kept. The same subjects are written by small and large models at growing context lengths (one branch, a tree, a
   long project), so where a small model is enough and where a bigger one is needed is measured, not assumed.
+
+## Journeys as rows
+
+`rows/uses.csv` names ways people might use the Brain Carnival, sized big or small on the data side, plus real tasks
+from the record; `rows/journeys.csv` holds each one as a tree of steps (ask, frame, branch, find, answer) with the call,
+the reason, the bubble and the voice. Studio draws them as `bc-journeys`. First conversion (2026-12-30): labelled by id
+the trees were unreadable, so the table carries each step's parent bubble (`after_said`) and the view draws bubble to
+bubble; sized by rows of data, a 20-million-row journey dwarfed a 120-row one, so the default view sizes by steps and
+data size stays a column to filter or colour by.

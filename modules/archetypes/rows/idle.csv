@@ -1,9 +1,9 @@
 task_kind,example,in_field,joker_off_field,validator_off_field,scored_by
-code-review,A PR with planted issues from another family,"rivet, wick, patch","bramble, skye, chorus",ember,Sealed planted list + blind judge from a family that didn't plant
-plan-review,A rollout or migration plan,"ember, chorus","bramble, skye","rivet, wick, patch",Sealed planted gaps + blind judge
-dashboard-critique,A Studio dashboard screenshot plus its rows,skye,"bramble, chorus","wick, patch, rivet, ember",Planted misleading marks + blind judge
-data-mapping,Two sources with a field that changes meaning,"patch, wick","bramble, skye","rivet, ember, chorus",Planted meaning shifts + blind judge
-release-note,A draft announcement,"ember, skye","bramble, chorus","wick, patch, rivet",Planted overclaims + blind judge
-research-question,A claim with two rival explanations,"bramble, wick","skye, chorus","rivet, patch, ember",Sealed rival list + blind judge
-incident,A short incident log,"rivet, chorus","bramble, skye","wick, patch, ember",Sealed root causes + blind judge
-play,A tabletop turn or world newspaper item,"skye, bramble","chorus, ember","wick, rivet, patch",Blind placement by personality (axis human)
+code-review,A PR with planted issues from another family,"rivet, wick, patch","bramble, skye",ember,Sealed planted list + blind judge from a family that didn't plant
+plan-review,A rollout or migration plan,ember,"bramble, skye","rivet, wick, patch",Sealed planted gaps + blind judge
+dashboard-critique,A Studio dashboard screenshot plus its rows,skye,bramble,"wick, patch, rivet, ember",Planted misleading marks + blind judge
+data-mapping,Two sources with a field that changes meaning,"patch, wick","bramble, skye","rivet, ember",Planted meaning shifts + blind judge
+release-note,A draft announcement,"ember, skye",bramble,"wick, patch, rivet",Planted overclaims + blind judge
+research-question,A claim with two rival explanations,"bramble, wick",skye,"rivet, patch, ember",Sealed rival list + blind judge
+incident,A short incident log,rivet,"bramble, skye","wick, patch, ember",Sealed root causes + blind judge
+play,A tabletop turn or world newspaper item,"skye, bramble",ember,"wick, rivet, patch",Blind placement by personality (axis human)

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-30T09:30Z from commit `9f988e5e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-30T11:19Z from commit `8dd1a0ff` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -38,7 +38,7 @@ a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-th
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
 14324420ff83b9d87866a6fb671895e03375e5d88f82a99351eb6c3d7115e357  docs/03-how-we-work.md
 e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-the-odd-parts-are-there.md
-e8fedb1364d027b5578d63229d99e62456e2790c33a8329682102f91e66f1c06  docs/08-who-is-team-derpy.md
+a63e7db564dfdb3a3ad306858e4b82f0ef9425aa3cd81c076e8291ff1fce384f  docs/08-who-is-team-derpy.md
 1c1b9c44ee14da484dd3260fef760f9a1d6678fecd73ff868883aabd1bf19f8b  team/field-notes/README.md
 89fdc4de071a8bab16a1947eb4b5ae7fc62e531f202a9635734217d311260b79  team/field-notes/claude-derpy-claude.md
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
@@ -1537,7 +1537,7 @@ The homes are invitations to a style, not jobs. Any home can plan, make art, cod
 
 ## The teams
 
-When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose.
+When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose. Six homes also give the team its [archetypes](../modules/archetypes/README.md), locked 29 December; the Green's Chorus folded into Ember and the rule that no turn deletes a point.
 
 ### Hearth
 

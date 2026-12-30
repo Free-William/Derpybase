@@ -13,8 +13,9 @@ comments, operators). The shell comes from the step, its job's or the workflow's
 (bash on a plain non-Windows `runs-on`, or one such leg of a `matrix.os`), and the folder the same way; a value
 it can't know (an expression, or YAML's `off` read as false) leaves the step out. A command counts only when a green
 step proves it ran and passed under bash's `-e`: no `||` or `&` in its list, not early in a pipe unless the step says
-`shell: bash` (pipefail), and in an `&&` list either the script's last list or the final command after nothing but
-plain `cd`s. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
+`shell: bash` (pipefail), and in an `&&` chain only when the chain ends the script. A failed or skipped
+`cd` in an earlier chain leaves the following working directory unknown. Interpreter flags `-O` and `-OO`
+are excluded from workflow credit because optimized Python strips `assert` statements. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
 backslash-newline joins words as bash does, here-document bodies are data, and a list with a redirect credits
 nothing. Control flow, functions, subshells or anything unparseable anywhere in a step leave the whole step out.
 `-p no:cacheprovider` is the one pytest option with a value it accepts. One here-document shape counts: a lone

@@ -20,6 +20,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 SKIP = os.path.join(HERE, "rows", "skip.csv")
 SCRIPT_ONLY = os.path.join(HERE, "rows", "script-only.csv")
 RUN_FROM_FOLDER = os.path.join(HERE, "rows", "run-from-folder.csv")
+WORKFLOW_CD_CASES = os.path.join(HERE, "rows", "workflow-cd-cases.csv")
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 
 
@@ -67,7 +68,7 @@ SAFE_FLAGS = {"pytest": {"-q", "-qq", "-v", "-vv", "-x", "-ra", "-rA", "--no-hea
               "unittest": {"-v", "-q", "-f", "-b", "-c", "--verbose", "--quiet", "--failfast", "--buffer"},
               "script": set()}
 ENV = re.compile(r"[A-Za-z_]\w*=\S*$")
-PY_FLAGS = {"-u", "-B", "-I", "-O", "-OO", "-E", "-s", "-S", "-P"}
+PY_FLAGS = {"-u", "-B", "-I", "-E", "-s", "-S", "-P"}
 PY_VALUE_FLAGS = {"-W", "-X"}
 TEST_FILE = re.compile(r"(?:[\w.-]+/)*test_\w*\.py")
 # Only a bare module name: a dotted one may be pkg.test_mod or test_mod.Case.test_method (part of a file).
@@ -543,18 +544,14 @@ def workflow_runners(path, text):
                 if any(_sets_pytest_addopts_in_shell(w) for _, p in members for w in p):
                     pytest_env_dirty = True
                 continue  # || or a background job: a failure may be swallowed or never seen
-            # Under bash -e a failure inside an && list stops the step only in its final pipeline, or anywhere in
-            # it when it is the script's last list (its status becomes the script's). A pipeline's status is its
-            # last command's unless the step says shell: bash (pipefail).
-            # A green step means every member ran only on the script's last list; elsewhere only a final pipeline
-            # after nothing but plain cds (an earlier member that fails would skip it silently).
-            heads_cd = all(len(p) == 1 and p[0] and plain_cd(p[0]) for _, p in members[:-1])
-            for i, (_, pipe) in enumerate(members):
-                decides = last or (i == len(members) - 1 and heads_cd)
+            # A failed && prefix (even cd) can skip the rest without triggering
+            # errexit. Only a final list must succeed for the step to pass.
+            decides = last or len(members) == 1
+            for _, pipe in members:
                 if any(_sets_pytest_addopts_in_shell(w) for w in pipe if w):
                     pytest_env_dirty = True
                 if len(pipe) == 1 and pipe[0] and pipe[0][0] in ("cd", "pushd", "popd"):
-                    here = posixpath.normpath(posixpath.join(here, pipe[0][1])) if here is not None and plain_cd(pipe[0]) else None
+                    here = posixpath.normpath(posixpath.join(here, pipe[0][1])) if decides and here is not None and plain_cd(pipe[0]) else None
                     continue
                 if any(w and (w[0] in KEYWORDS) for w in pipe):
                     here = None

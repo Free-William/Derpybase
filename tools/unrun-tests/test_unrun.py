@@ -1153,6 +1153,8 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["workflow_condition_check"]["value"], str(unrun.WORKFLOW_CONDITION_CHECK))
         self.assertEqual(by_rule["direct_script_no_trailing_args"]["value"], str(unrun.DIRECT_SCRIPT_NO_ARGS))
         self.assertEqual(by_rule["unittest_credit_requires_pure_testcase"]["value"], str(unrun.UNITTEST_CREDIT_REQUIRES_PURE_TESTCASE))
+        self.assertEqual(by_rule["no_optimized_python_credit"]["value"], "|".join(sorted(unrun.PY_FLAGS)))
+        self.assertEqual(os.path.basename(unrun.WORKFLOW_CD_CASES), os.path.basename(by_rule["nonfinal_and_cd_credit"]["value"]))
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
@@ -1168,6 +1170,8 @@ class UnrunTests(unittest.TestCase):
             "workflow_condition_check",
             "direct_script_no_trailing_args",
             "unittest_credit_requires_pure_testcase",
+            "no_optimized_python_credit",
+            "nonfinal_and_cd_credit",
         }
         self.assertEqual(used_rules | direct_rules, set(by_rule))
 

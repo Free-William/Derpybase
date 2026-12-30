@@ -281,7 +281,7 @@ class TestDefinitionAsks(unittest.TestCase):
         self.assertEqual(rr_none["replay_after_new_answer"]["none_fit_reason"], "conflicting_answers")
         self.assertEqual(rr_none["replay_after_new_answer"]["rejected_rules"], [])
 
-        # If a new Rev 2 rule genuinely matches Bo=include, Cy=exclude, Dee=include, it can settle because no rule was rejected
+        # If a new Rev 2 rule genuinely matches Bo=include, Cy=exclude, Dee=include, it needs a fresh decision
         mod = copy.deepcopy(self.store)
         mod["events"].append({
             "ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "v-special-a",
@@ -307,9 +307,10 @@ class TestDefinitionAsks(unittest.TestCase):
             "arrived_rev": "2",
         }]
         rr_match = asks.rerun_decision(mod, conflict, 2, extra_rules=vip_rule)
-        self.assertEqual(rr_match["rerun_state"], "settled_by_new_interpretation")
-        self.assertEqual(rr_match["replay_before_new_answer"]["status"], "settled")
-        self.assertEqual(rr_match["replay_before_new_answer"]["chosen_rule_id"], "vip_layer_any")
+        self.assertEqual(rr_match["rerun_state"], "needs_review_after_conflict")
+        self.assertEqual(rr_match["replay_before_new_answer"]["status"], "reopened")
+        self.assertEqual(rr_match["replay_before_new_answer"]["chosen_rule_id"], "")
+        self.assertTrue(rr_match["replay_after_new_answer"]["review_required"])
 
     def test_legacy_review_follows_only_complete_supersedes_chains(self):
         answers = {"Bo": "exclude", "Cy": "exclude"}

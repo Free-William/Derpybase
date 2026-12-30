@@ -1,0 +1,13 @@
+origin,label,colour,datasets,field_prefix,about
+gapminder,Gapminder Fast Track,#E8590C,world|wd-year|wd-facts|wd-indicators|wd-country,fasttrack:|geo.|concepts.|tags.|datapoints|gapminder,"Based on free material from GAPMINDER.ORG, CC-BY LICENSE"
+mledoze,World countries (mledoze),#0CA678,wd-borders,mledoze.,"Area, subregion and land borders from mledoze/countries, ODbL"
+built,Worked out here,#868E96,,(built)|(count)|(derived)|min(time)|max(time)|indicators.csv|(series),"Added up, counted or derived by the build from the other columns; its lineage is in the field's From"
+gearwell,Gearwell (synthetic plan),#7048E8,gw-member|gw-month|gw-year|gw-stays|gw-facts|gw-family|gw-care,members.|member_month.|member_year.|discharges.|relatives|households|ccw.|hcc_detail.|measure_events.|relationships,"Invented robot health plan, seed 1217"
+edfi,Ed-Fi Grand Bend sample,#1C7ED6,gb-attendance|gb-grades|gb-students|school,,Ed-Fi Alliance sample district (Apache 2.0)
+owid,Our World in Data,#C2255C,co2-map|co2-sources,,OWID CO2 and greenhouse gas data (CC BY 4.0)
+oulad,Open University (OULAD),#F59F00,ou-students|ou-weekly,studentInfo.|studentVle|courses.,Open University Learning Analytics Dataset (CC BY 4.0)
+eia,US Energy Information Administration,#2B8A3E,energy,,EIA Monthly Energy Review (public domain)
+mdd,Mammal Diversity Database,#A61E4D,mammal-tree,,American Society of Mammalogists (CC BY 4.0)
+tol,Open Tree of Life + Catalogue of Life,#5C940D,tree-of-life|tree,,OTT (CC0) and COL estimates (CC BY)
+cedar,Cedar Valley (synthetic plan),#1098AD,cv-claims|cv-pop-health,,Invented health plan from spec rows
+invented,Invented for the demo,#BE4BDB,music|journeys-steps|groovy-song,spec (invented),Seeded synthetic rows made for the suite

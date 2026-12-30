@@ -62,12 +62,24 @@ STATUSES = {'proposed', 'approved', 'retired'}
 
 
 def gate_fields(lib, r):
+    if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', r.get('dataset', '')) or not re.fullmatch(r'[a-z0-9-]+', r.get('format', '')):
+        return 'invalid dataset or format'
     miss = [k for k in ('dataset', 'title', 'url', 'licence', 'credit', 'about', 'found_by') if not (r.get(k) or '').strip()]
     return f'missing {", ".join(miss)}' if miss else ''
 
 
+def valid_https(url):
+    from urllib.parse import urlsplit
+    if not url.startswith("https://") or any(c.isspace() or ord(c) < 32 for c in url):
+        return False
+    try:
+        return bool(urlsplit(url).hostname)
+    except ValueError:
+        return False
+
+
 def gate_https(lib, r):
-    return '' if r['url'].startswith('https://') else 'the url must be https'
+    return '' if all(valid_https(u) for u in [r['url'], r.get('landing') or r['url']]) else 'the url must be https'
 
 
 def gate_licence(lib, r):
@@ -78,9 +90,9 @@ def gate_licence(lib, r):
 
 
 def gate_topic(lib, r):
-    text = ' '.join(r.get(k, '') for k in ('title', 'about', 'url')).lower()
+    text = ' '.join(r.get(k, '') for k in ('dataset', 'title', 'about', 'url', 'publisher', 'landing')).lower()
     for x in lib.t['refuse']:
-        if x['pattern'] in text: return x['why']
+        if x['pattern'].lower() in text: return x['why']
     return ''
 
 
@@ -152,6 +164,8 @@ def http_get(url):
 
 def op_fetch(lib, d, state, s):
     r = lib.ds(d)
+    if gate_fields(lib, r) or d != r['dataset']:
+        raise ValueError('invalid cache name')
     path = os.path.join(CACHE, d + '.' + (r['format'].split('-')[0] or 'bin'))  # zip, csv, json
     if lib.fetcher is http_get and os.path.exists(path) and r['sha256']:
         data = open(path, 'rb').read()
@@ -167,8 +181,9 @@ def op_fetch(lib, d, state, s):
 
 def op_csv(lib, d, state, s):
     text = state.pop('bytes').decode('utf-8-sig')
-    state['table'] = list(csv.DictReader(io.StringIO(text)))
-    state['header'] = list(state['table'][0].keys()) if state['table'] else []
+    reader = csv.DictReader(io.StringIO(text))
+    state['header'] = reader.fieldnames or []
+    state['table'] = list(reader)
 
 
 def op_replace(lib, d, state, s):
@@ -232,6 +247,7 @@ def propose(lib, row, columns=(), recipe=()):
     row = {k: (row.get(k) or '') for k in DATASET_FIELDS}
     row['status'] = 'proposed'; row['sha256'] = row['bytes'] = row['fetched_at'] = ''
     pid = f'P{len(lib.t["proposals"]) + 1}'
+    lengths = {k: len(lib.t[k]) for k in ('datasets', 'columns', 'recipes')}
     lib.t['datasets'].append(row); lib.t['columns'] += list(columns)
     lib.t['recipes'] += list(recipe) or [{'dataset': row['dataset'], 'step': '1', 'op': 'fetch', 'arg': '', 'arg2': '', 'about': ''},
                                          {'dataset': row['dataset'], 'step': '2', 'op': 'csv', 'arg': '', 'arg2': '', 'about': ''}]
@@ -253,9 +269,8 @@ def propose(lib, row, columns=(), recipe=()):
            'status': 'refused' if g else 'proposed', 'gate': g, 'why': why or note}
     lib.t['proposals'].append(rec)
     if g:  # a refused row leaves nothing behind but its line in the ledger
-        lib.t['datasets'].remove(row)
-        lib.t['columns'] = [c for c in lib.t['columns'] if c['dataset'] != row['dataset'] or c not in columns]
-        lib.t['recipes'] = [s for s in lib.t['recipes'] if s['dataset'] != row['dataset']]
+        for key, length in lengths.items():
+            del lib.t[key][length:]
     return rec
 
 
@@ -314,7 +329,7 @@ LINK_FIELDS = ['source', 'code', 'name', 'taxonomy', 'taxon', 'suggest', 'rule',
 def lineage(lib, tax_ds, table, keep=None):
     """Nodes {id, name, rank, parent}. keep: a set of leaf names; None keeps every row."""
     ranks = sorted(lib.cols(tax_ds, 'rank'), key=lambda c: int(c['level']))
-    nodes, seen = [], set()
+    nodes, seen = [], {}
     for r in table:
         if keep is not None and r[ranks[-1]['column']] not in keep: continue
         parent = ''
@@ -323,8 +338,11 @@ def lineage(lib, tax_ds, table, keep=None):
             if not v: continue
             rank = 'species' if c is ranks[-1] else c['column']
             nid = rank + ':' + v
+            if nid in seen and seen[nid] != parent:
+                nid += '@' + parent
             if nid not in seen:
-                seen.add(nid); nodes.append({'id': nid, 'name': v, 'rank': rank, 'parent': parent})
+                seen[nid] = parent
+                nodes.append({'id': nid, 'name': v, 'rank': rank, 'parent': parent})
             parent = nid
     return nodes
 

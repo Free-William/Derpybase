@@ -42,6 +42,7 @@ CASES = {
     "P15": ("(compiled; no real hardware run yet)", "(compiled and run on 2 machines)"),
     "P16b": ("[x](https://GitHub.com/Free-William/Derpybase/pull/12)", "x (PR 12)"),
     "P17": ("68 lower today. Fixes are in progress.", "89 lower and all 89 agree."),
+    "P19": ("our seven archetypes are Ember to Chorus", "six archetypes, locked 29 December"),
 }
 
 

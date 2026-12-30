@@ -15,5 +15,6 @@ flag,flag_keys,flag_keys,"Every key a flag holds passes the gate as itself (_fla
 edge,from,edge,"An edge's gate reads every endpoint it ever named (_listable), pending ones included"
 edge,to,edge,The same gate
 edge,join_from,edge,"A join's key attribute passes the attribute gate on every kind it joined from (_listable)"
+edge,cardinality,edge,"While a join ever held one_to_many or many_to_many, its key passes the attribute gate on its 'to' kinds too (C100-05)"
 surface,covers_kinds,surface,"A surface's gate reads every kind it ever covered (_surface_listable), pending ones included"
 surface,covers,surface,"A surface is listed where the audience may list some attribute it covers ('*': the store); a pending covers is read as its own reading (_covers_open)"

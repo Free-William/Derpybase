@@ -1,0 +1,5 @@
+id,source,label,relations,about
+star,gearwell,The star: members and their months,gw_month_member,Paid per member per month by any member attribute
+grains,gearwell,Two facts at their own grains,gw_month_member|gw_year_member,"Months and years each meet the member first, each added up to the member before they meet: no fan, no chasm"
+tall,gearwell,Tall facts filter the star,gw_facts_member|gw_month_member,"A key set from the tall side (heart failure, a risk factor present in 2026) semi-joins on the member key"
+network,gearwell,Relatives in the plan,gw_family_member|gw_family_relative,Both ends of a relative link reach the member table

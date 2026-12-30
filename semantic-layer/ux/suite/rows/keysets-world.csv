@@ -1,0 +1,7 @@
+id,source,label,from,key,where,about
+wd-women-top,world,Top fifth for women in parliament,wd-facts,country,indicator=Women in parliament; band=Top fifth,"A fact from the tall side: no column for it exists in the country table, yet it filters every yearly number"
+wd-democracy-up,world,Democracy index higher than when first reported,wd-facts,country,indicator=Democracy index (EIU); change>0,Countries whose democracy index is higher now than in the first year it was reported (the series starts in 2006)
+wd-online-low,world,Under a third of people online,wd-facts,country,indicator=People online; value<33,Countries where most people are still offline
+wd-landlocked-low,world,Landlocked and low income,wd-country,country,sea=Landlocked; income_group=Low,"A plain attribute filter from the dimension, the same shape as the tall ones"
+wd-big-gap-border,world,Borders a neighbour who lives 10+ years longer,wd-borders,country,life_gap<=-10,From the network: countries whose life expectancy is at least ten years below a neighbour's
+wd-crosses,world,Has a border that crosses regions,wd-borders,country,crossing=Crosses regions,From the network: countries on a regional edge

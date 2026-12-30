@@ -1,0 +1,185 @@
+country,iso3,region,region_6,subregion,income_group,sea,main_religion,bloc,un_member,latitude,longitude,area_km2,neighbours,population_now,life_expectancy_now,income_now
+Afghanistan,AFG,Asia,South Asia,Southern Asia,Low,Landlocked,Muslim,G77,Yes,33,66,652230,6,43844111,69.02,2093
+Albania,ALB,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Coastline,Muslim,Neither,Yes,41,20,28748,3,2771508,80,20362
+Algeria,DZA,Africa,Middle East and North Africa,Northern Africa,Upper middle,Coastline,Muslim,G77,Yes,28,3,2381741,6,47435312,76.4,16189
+Angola,AGO,Africa,Sub-Saharan Africa,Middle Africa,Lower middle,Coastline,Christian,G77,Yes,-12.5,18.5,1246700,4,39040039,64.7,7457
+Argentina,ARG,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,-34,-64,2780400,5,45851378,77.9,28467
+Armenia,ARM,Europe,Europe and Central Asia,Western Asia,Upper middle,Landlocked,Christian,Neither,Yes,40.25,45,29743,4,2952365,79.92,21539
+Australia,AUS,Asia,East Asia and Pacific,Australia and New Zealand,High,Coastline,Christian,OECD,Yes,-25,135,7692024,0,26974026,84.2,61943
+Austria,AUT,Europe,Europe and Central Asia,Central Europe,High,Landlocked,Christian,OECD,Yes,47.33,13.33,83871,7,9113574,82.2,64665
+Azerbaijan,AZE,Europe,Europe and Central Asia,Western Asia,Upper middle,Landlocked,Muslim,Neither,Yes,40.5,47.5,86600,5,10397713,72.89,23178
+Bahamas,BHS,Americas,America,Caribbean,High,Coastline,Christian,G77,Yes,25.04,-77.37,13943,0,403033,73.09,37464
+Bahrain,BHR,Asia,Middle East and North Africa,Western Asia,High,Coastline,Muslim,G77,Yes,26.03,50.55,765,0,1643332,77.48,60839
+Bangladesh,BGD,Asia,South Asia,Southern Asia,Lower middle,Coastline,Muslim,G77,Yes,24,90,147570,2,175686899,71.58,8950
+Barbados,BRB,Americas,America,Caribbean,High,Coastline,Christian,G77,Yes,13.17,-59.53,430,0,282623,77,21036
+Belarus,BLR,Europe,Europe and Central Asia,Eastern Europe,Upper middle,Landlocked,Christian,Neither,Yes,53,28,207600,5,8997603,74.9,28457
+Belgium,BEL,Europe,Europe and Central Asia,Western Europe,High,Coastline,Christian,OECD,Yes,50.75,4.5,30528,4,11758603,82.4,65096
+Belize,BLZ,Americas,America,Central America,Upper middle,Coastline,Christian,G77,Yes,17.5,-88.2,22966,2,422924,75.51,13848
+Benin,BEN,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,,G77,Yes,9.5,2.25,112622,4,14814460,66.53,4143
+Bhutan,BTN,Asia,South Asia,Southern Asia,Lower middle,Landlocked,Eastern religions,G77,Yes,27.5,90.5,38394,2,796682,73.1,16921
+Bolivia,BOL,Americas,America,South America,Lower middle,Landlocked,Christian,G77,Yes,-17,-65,1098581,5,12581843,72.21,10090
+Bosnia and Herzegovina,BIH,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Coastline,,G77,Yes,44.25,17.83,51209,3,3140095,78,21621
+Botswana,BWA,Africa,Sub-Saharan Africa,Southern Africa,Upper middle,Landlocked,Christian,G77,Yes,-22,24,582000,4,2562122,70.3,18189
+Brazil,BRA,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,-10,-55,8515767,9,212812405,77.31,20500
+Brunei,BRN,Asia,East Asia and Pacific,South-Eastern Asia,High,Coastline,Muslim,G77,Yes,4.5,114.7,5765,1,466330,78.51,82693
+Bulgaria,BGR,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Coastline,Christian,Neither,Yes,42.67,25.25,110879,5,6714560,76.3,36211
+Burkina Faso,BFA,Africa,Sub-Saharan Africa,Western Africa,Low,Landlocked,Muslim,G77,Yes,12.5,-1.667,272967,6,24074580,68.14,2661
+Burundi,BDI,Africa,Sub-Saharan Africa,Eastern Africa,Low,Landlocked,Christian,G77,Yes,-3.5,30,27834,3,14390003,62.09,848.4
+Cambodia,KHM,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Coastline,Eastern religions,G77,Yes,13,105,181035,3,17847982,73.41,7412
+Cameroon,CMR,Africa,Sub-Saharan Africa,Middle Africa,Lower middle,Coastline,Christian,G77,Yes,6,12.5,475442,6,29879337,62.49,5107
+Canada,CAN,Americas,America,North America,High,Coastline,Christian,OECD,Yes,60.11,-113.6,9984670,1,40126723,82.2,58422
+Cape Verde,CPV,Africa,Sub-Saharan Africa,Western Africa,Lower middle,Coastline,Christian,G77,Yes,16,-24,4033,0,527326,76,10625
+Central African Republic,CAF,Africa,Sub-Saharan Africa,Middle Africa,Low,Landlocked,,G77,Yes,7,21,622984,6,5513282,55.48,1136
+Chad,TCD,Africa,Sub-Saharan Africa,Middle Africa,Low,Landlocked,Muslim,G77,Yes,15,19,1284000,6,21003705,58.32,2646
+Chile,CHL,Americas,America,South America,High,Coastline,Christian,G77,Yes,-33.46,-70.65,756102,3,19859921,81.1,31425
+China,CHN,Asia,East Asia and Pacific,Eastern Asia,Upper middle,Coastline,Eastern religions,G77,Yes,35,105,9706961,15,1416096094,80.51,25505
+Colombia,COL,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,4,-73.25,1141748,5,53425635,80.51,19302
+Comoros,COM,Africa,Sub-Saharan Africa,Eastern Africa,Lower middle,Coastline,Muslim,G77,Yes,-12.23,44.45,1862,0,882847,76.76,3718
+"Congo, Dem. Rep.",COD,Africa,Sub-Saharan Africa,Middle Africa,Low,Landlocked,Christian,G77,Yes,-2.5,23.5,2344858,9,112832473,61.6,1566
+"Congo, Rep.",COG,Africa,Sub-Saharan Africa,Middle Africa,Lower middle,Coastline,Christian,G77,Yes,-1,15.5,342000,5,6484437,64.09,6377
+Costa Rica,CRI,Americas,America,Central America,Upper middle,Coastline,Christian,G77,Yes,10,-84,51100,2,5152950,79.79,28390
+Cote d'Ivoire,CIV,Africa,Sub-Saharan Africa,Western Africa,Lower middle,Coastline,,G77,Yes,8,-5.5,322463,5,32711547,64.72,7143
+Croatia,HRV,Europe,Europe and Central Asia,Southeast Europe,High,Coastline,Christian,Neither,Yes,45.17,15.5,56594,5,3848160,78.9,45156
+Cuba,CUB,Americas,America,Caribbean,Upper middle,Coastline,Christian,G77,Yes,22,-79.5,109884,0,10937203,78.4,15296
+Cyprus,CYP,Europe,Europe and Central Asia,Southern Europe,High,Coastline,Christian,Neither,Yes,35,33,9251,0,1370754,80.89,55720
+Czech Republic,CZE,Europe,Europe and Central Asia,Central Europe,High,Landlocked,Christian,OECD,Yes,49.75,15,78865,4,10609239,80.2,50180
+Denmark,DNK,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,56,10,43094,1,6002507,81.8,77337
+Djibouti,DJI,Africa,Middle East and North Africa,Eastern Africa,Lower middle,Coastline,Muslim,G77,Yes,11.59,43.15,23200,3,1184076,68.81,7353
+Dominican Republic,DOM,Americas,America,Caribbean,Upper middle,Coastline,Christian,G77,Yes,19,-70.67,48671,1,11520487,73.3,25663
+Ecuador,ECU,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,-1.25,-78.25,276841,2,18289896,77.1,14443
+Egypt,EGY,Africa,Middle East and North Africa,Northern Africa,Lower middle,Coastline,Muslim,G77,Yes,27,30,1002450,4,118365995,70.39,17541
+El Salvador,SLV,Americas,America,Central America,Lower middle,Coastline,Christian,G77,Yes,13.83,-88.92,21041,2,6365503,73.51,12221
+Equatorial Guinea,GNQ,Africa,Sub-Saharan Africa,Middle Africa,Upper middle,Coastline,Christian,G77,Yes,1.7,10.5,28051,2,1938431,61.68,14768
+Eritrea,ERI,Africa,Sub-Saharan Africa,Eastern Africa,Low,Coastline,Muslim,G77,Yes,15,39,117600,3,3607003,63.45,2442
+Estonia,EST,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,Neither,Yes,59,26,45227,2,1344232,79,42892
+Eswatini,SWZ,Africa,Sub-Saharan Africa,Southern Africa,Lower middle,Landlocked,Christian,G77,Yes,-26.5,31.5,17364,2,1256174,61.08,11070
+Ethiopia,ETH,Africa,Sub-Saharan Africa,Eastern Africa,Low,Coastline,Christian,G77,Yes,9,39.5,1104300,6,135472051,65.28,3107
+Fiji,FJI,Asia,East Asia and Pacific,Melanesia,Upper middle,Coastline,Christian,G77,Yes,-18,178,18272,0,933154,68,14766
+Finland,FIN,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,64,26,338424,3,5623329,82,57574
+France,FRA,Europe,Europe and Central Asia,Western Europe,High,Coastline,Christian,OECD,Yes,46,2,551695,6,66650804,82.9,56113
+Gabon,GAB,Africa,Sub-Saharan Africa,Middle Africa,Upper middle,Coastline,Christian,G77,Yes,-1,11.75,267668,3,2593130,67.39,19543
+Gambia,GMB,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,Muslim,G77,Yes,13.5,-15.5,10689,1,2822093,67.71,3199
+Georgia,GEO,Europe,Europe and Central Asia,Western Asia,Upper middle,Coastline,Christian,Neither,Yes,42,43.5,69700,4,3806671,75,27205
+Germany,DEU,Europe,Europe and Central Asia,Western Europe,High,Coastline,Christian,OECD,Yes,51.5,10.5,357114,9,84075075,81.2,64355
+Ghana,GHA,Africa,Sub-Saharan Africa,Western Africa,Lower middle,Coastline,Christian,G77,Yes,8.1,-1.2,238533,3,35064272,65.8,7404
+Greece,GRC,Europe,Europe and Central Asia,Southern Europe,High,Coastline,Christian,OECD,Yes,39,22,131990,4,9938844,81.3,39621
+Grenada,GRD,Americas,America,Caribbean,Upper middle,Coastline,Christian,G77,Yes,12.12,-61.67,344,0,117303,75.5,18821
+Guatemala,GTM,Americas,America,Central America,Upper middle,Coastline,Christian,G77,Yes,14.64,-90.51,108889,4,18687881,73.5,13329
+Guinea,GIN,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,Muslim,G77,Yes,10.83,-10.67,245857,6,15099727,62.91,4321
+Guinea-Bissau,GNB,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,,G77,Yes,12,-15,36125,2,2249515,61.49,2838
+Guyana,GUY,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,5,-59,214969,3,835986,69.2,79371
+Haiti,HTI,Americas,America,Caribbean,Low,Coastline,Christian,G77,Yes,19,-72.42,27750,1,11906095,61.38,2809
+Honduras,HND,Americas,America,Central America,Lower middle,Coastline,Christian,G77,Yes,15,-86.5,112492,3,11005850,76.41,6863
+"Hong Kong, China",HKG,Asia,East Asia and Pacific,Eastern Asia,High,Coastline,Eastern religions,Neither,No,22.29,114.2,1104,1,7396076,83.9,68662
+Hungary,HUN,Europe,Europe and Central Asia,Central Europe,High,Landlocked,Christian,OECD,Yes,47,20,93028,7,9632287,77.1,42499
+Iceland,ISL,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,65,-18,103000,0,398266,83,67444
+India,IND,Asia,South Asia,Southern Asia,Lower middle,Coastline,Eastern religions,G77,Yes,22,79,3287590,6,1463865525,72.1,10608
+Indonesia,IDN,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Coastline,Muslim,G77,Yes,-5,120,1904569,3,285721236,72.81,15391
+Iran,IRN,Asia,Middle East and North Africa,Southern Asia,Upper middle,Coastline,Muslim,G77,Yes,32,53,1648195,7,92417681,79.21,16540
+Iraq,IRQ,Asia,Middle East and North Africa,Western Asia,Upper middle,Coastline,Muslim,G77,Yes,33,44,438317,6,47020774,71.3,12554
+Ireland,IRL,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,53,-8,70273,1,5308039,82.8,119406
+Israel,ISR,Asia,Middle East and North Africa,Western Asia,High,Coastline,,OECD,Yes,31.5,34.75,20770,5,9517181,83.7,49539
+Italy,ITA,Europe,Europe and Central Asia,Southern Europe,High,Coastline,Christian,OECD,Yes,42.83,12.83,301336,4,59146260,83.3,54774
+Jamaica,JAM,Americas,America,Caribbean,Upper middle,Coastline,Christian,G77,Yes,18.17,-77.25,10991,0,2837077,76.31,10741
+Japan,JPN,Asia,East Asia and Pacific,Eastern Asia,High,Coastline,Eastern religions,OECD,Yes,35.69,139.8,377930,0,123103479,84.4,47815
+Jordan,JOR,Asia,Middle East and North Africa,Western Asia,Upper middle,Coastline,Muslim,G77,Yes,31,36,89342,5,11520684,78.8,9977
+Kazakhstan,KAZ,Asia,Europe and Central Asia,Central Asia,Upper middle,Landlocked,Muslim,Neither,Yes,48,68,2724900,5,20843754,75.2,38238
+Kenya,KEN,Africa,Sub-Saharan Africa,Eastern Africa,Lower middle,Coastline,Christian,G77,Yes,1,38,580367,5,57532493,70.34,6159
+Kiribati,KIR,Asia,East Asia and Pacific,Micronesia,Lower middle,Coastline,Christian,Neither,Yes,1.421,173,811,0,136488,71.41,3421
+Kuwait,KWT,Asia,Middle East and North Africa,Western Asia,High,Coastline,Muslim,G77,Yes,29.37,47.98,17818,2,5026078,81.5,46572
+Kyrgyz Republic,KGZ,Asia,Europe and Central Asia,Central Asia,Lower middle,Landlocked,Muslim,Neither,Yes,41.5,75,199951,4,7295034,75.51,7567
+Lao,LAO,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Landlocked,Eastern religions,G77,Yes,18,105,236800,5,7873046,66.58,8944
+Latvia,LVA,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,Neither,Yes,57,25,64559,4,1853559,76.1,40852
+Lebanon,LBN,Asia,Middle East and North Africa,Western Asia,Upper middle,Coastline,,G77,Yes,33.83,35.83,10452,2,5849421,79.2,10820
+Lesotho,LSO,Africa,Sub-Saharan Africa,Southern Africa,Lower middle,Landlocked,Christian,G77,Yes,-29.5,28.25,30355,1,2363325,58.71,2716
+Liberia,LBR,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,,G77,Yes,6.5,-9.5,111369,3,5731206,61.8,1752
+Libya,LBY,Africa,Middle East and North Africa,Northern Africa,Upper middle,Coastline,Muslim,G77,Yes,28,17,1759540,6,7458555,74.05,14636
+Lithuania,LTU,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,Neither,Yes,55.42,24,65300,4,2830144,76.9,49761
+Luxembourg,LUX,Europe,Europe and Central Asia,Western Europe,High,Landlocked,Christian,OECD,Yes,49.61,6.13,2586,3,680453,83.5,131038
+Madagascar,MDG,Africa,Sub-Saharan Africa,Eastern Africa,Low,Coastline,,G77,Yes,-20,47,587041,0,32740678,62.89,1720
+Malawi,MWI,Africa,Sub-Saharan Africa,Eastern Africa,Low,Landlocked,Christian,G77,Yes,-13.5,34,118484,3,22216120,62.28,1689
+Malaysia,MYS,Asia,East Asia and Pacific,South-Eastern Asia,Upper middle,Coastline,Muslim,G77,Yes,2.5,112.5,330803,3,35977838,76.7,35990
+Maldives,MDV,Asia,South Asia,Southern Asia,Upper middle,Coastline,Muslim,G77,Yes,3.2,73,300,0,529676,76.57,24629
+Mali,MLI,Africa,Sub-Saharan Africa,Western Africa,Low,Landlocked,Muslim,G77,Yes,18,-2,1240192,7,25198821,64.13,3038
+Malta,MLT,Europe,Europe and Central Asia,Southern Europe,High,Coastline,Christian,Neither,Yes,35.92,14.43,316,0,545405,83.3,63314
+Mauritania,MRT,Africa,Sub-Saharan Africa,Western Africa,Lower middle,Coastline,Muslim,G77,Yes,20.25,-10.5,1030700,3,5315065,68.5,6710
+Mauritius,MUS,Africa,Sub-Saharan Africa,Eastern Africa,Upper middle,Coastline,,G77,Yes,-20.3,57.58,2040,0,1268280,74.19,28927
+Mexico,MEX,Americas,America,North America,Upper middle,Coastline,Christian,OECD,Yes,19.43,-99.13,1964375,3,131946900,76.6,22375
+"Micronesia, Fed. Sts.",FSM,Asia,East Asia and Pacific,Micronesia,Lower middle,Coastline,Christian,G77,Yes,6.924,158.2,702,0,113683,67.3,3968
+Moldova,MDA,Europe,Europe and Central Asia,Eastern Europe,Lower middle,Landlocked,Christian,Neither,Yes,47.25,28.58,33846,2,2996106,76.32,17489
+Mongolia,MNG,Asia,East Asia and Pacific,Eastern Asia,Lower middle,Landlocked,,G77,Yes,46,105,1564110,2,3517100,73.61,18092
+Montenegro,MNE,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Coastline,Christian,Neither,Yes,42.75,19.25,13812,4,632729,77.4,29492
+Morocco,MAR,Africa,Middle East and North Africa,Northern Africa,Lower middle,Coastline,Muslim,G77,Yes,32,-6,446550,2,38430770,73.39,9583
+Mozambique,MOZ,Africa,Sub-Saharan Africa,Eastern Africa,Low,Coastline,Christian,G77,Yes,-18.25,35,801590,6,35631653,65.31,1531
+Myanmar,MMR,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Coastline,Eastern religions,G77,Yes,21,96,676578,5,54850648,65.79,5494
+Namibia,NAM,Africa,Sub-Saharan Africa,Southern Africa,Upper middle,Coastline,Christian,G77,Yes,-22,17,825615,4,3092816,66.7,10740
+Nepal,NPL,Asia,South Asia,Southern Asia,Low,Landlocked,Eastern religions,G77,Yes,28,84,147181,2,29618118,74.02,5330
+Netherlands,NLD,Europe,Europe and Central Asia,Western Europe,High,Coastline,Christian,OECD,Yes,52.25,5.75,41850,2,18346819,82.2,73384
+New Zealand,NZL,Asia,East Asia and Pacific,Australia and New Zealand,High,Coastline,Christian,OECD,Yes,-42,174,270467,0,5251899,81.9,49598
+Nicaragua,NIC,Americas,America,Central America,Lower middle,Coastline,Christian,G77,Yes,13,-85,130373,2,7007502,77.11,8023
+Niger,NER,Africa,Sub-Saharan Africa,Western Africa,Low,Landlocked,Muslim,G77,Yes,18,9,1267000,7,27917831,59.68,1870
+Nigeria,NGA,Africa,Sub-Saharan Africa,Western Africa,Lower middle,Coastline,,G77,Yes,10,8,923768,4,237527782,64.86,5848
+North Korea,PRK,Asia,East Asia and Pacific,Eastern Asia,Low,Coastline,,G77,Yes,40,127,120538,3,26571036,74,1543
+North Macedonia,MKD,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Landlocked,Christian,Neither,Yes,41.67,21.75,25713,4,1813791,77.3,26049
+Norway,NOR,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,62,10,323802,3,5623071,83.3,94896
+Oman,OMN,Asia,Middle East and North Africa,Western Asia,High,Coastline,Muslim,G77,Yes,21,57,309500,3,5494691,77.48,37311
+Pakistan,PAK,Asia,South Asia,Southern Asia,Lower middle,Coastline,Muslim,G77,Yes,30,70,881912,4,255219554,70.31,5717
+Palestine,PSE,Asia,Middle East and North Africa,Western Asia,Lower middle,Coastline,Muslim,G77,Yes,31.92,35.2,6220,3,5589623,73.88,3909
+Panama,PAN,Americas,America,Central America,High,Coastline,Christian,G77,Yes,8.994,-79.52,75417,2,4571189,79.6,38412
+Papua New Guinea,PNG,Asia,East Asia and Pacific,Melanesia,Lower middle,Coastline,Christian,G77,Yes,-6,147,462840,1,10762817,66.6,4522
+Paraguay,PRY,Americas,America,South America,Upper middle,Landlocked,Christian,G77,Yes,-23.33,-58,406752,3,7013078,73.3,17154
+Peru,PER,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,-10,-75.25,1285216,5,34576665,77.5,16371
+Philippines,PHL,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Coastline,Christian,G77,Yes,13,122,342353,0,116786962,72.41,11117
+Poland,POL,Europe,Europe and Central Asia,Central Europe,High,Coastline,Christian,OECD,Yes,52,20,312679,7,38140910,79,47892
+Portugal,PRT,Europe,Europe and Central Asia,Southern Europe,High,Coastline,Christian,OECD,Yes,39.69,-8.131,92090,1,10411834,82.3,43664
+Qatar,QAT,Asia,Middle East and North Africa,Western Asia,High,Coastline,Muslim,G77,Yes,25.28,51.52,11586,1,3115889,81.7,116057
+Romania,ROU,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Coastline,Christian,Neither,Yes,46,25,238391,5,18908650,76.6,42605
+Russia,RUS,Europe,Europe and Central Asia,Eastern Europe,Upper middle,Coastline,Christian,Neither,Yes,60,100,17098242,14,143997393,73.5,40871
+Rwanda,RWA,Africa,Sub-Saharan Africa,Eastern Africa,Low,Landlocked,Christian,G77,Yes,-2,30,26338,4,14569341,65.08,3512
+Samoa,WSM,Asia,East Asia and Pacific,Polynesia,Upper middle,Coastline,Christian,G77,Yes,-13.8,-172.1,2842,0,219306,72.8,7413
+Sao Tome and Principe,STP,Africa,Sub-Saharan Africa,Middle Africa,Lower middle,Coastline,Christian,G77,Yes,1,7,964,0,240254,70.7,5682
+Saudi Arabia,SAU,Asia,Middle East and North Africa,Western Asia,High,Coastline,Muslim,G77,Yes,25,45,2149690,7,34566328,74.97,64966
+Senegal,SEN,Africa,Sub-Saharan Africa,Western Africa,Lower middle,Coastline,Muslim,G77,Yes,14.5,-14.25,196722,5,18931966,70.61,4871
+Serbia,SRB,Europe,Europe and Central Asia,Southeast Europe,Upper middle,Landlocked,Christian,Neither,Yes,44.82,20.46,88361,7,6689039,76.3,28758
+Seychelles,SYC,Africa,Sub-Saharan Africa,Eastern Africa,High,Coastline,Christian,G77,Yes,-4.583,55.67,452,0,132779,75.31,30803
+Sierra Leone,SLE,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,,G77,Yes,8.5,-11.5,71740,2,8819794,59.28,3256
+Singapore,SGP,Asia,East Asia and Pacific,South-Eastern Asia,High,Coastline,Eastern religions,G77,Yes,1.29,103.9,710,0,5870750,85.71,137906
+Slovak Republic,SVK,Europe,Europe and Central Asia,Central Europe,High,Landlocked,Christian,OECD,Yes,48.67,19.5,49037,5,5474881,78.6,41978
+Slovenia,SVN,Europe,Europe and Central Asia,Central Europe,High,Coastline,Christian,Neither,Yes,46.08,15,20273,4,2117072,81.9,50559
+Solomon Islands,SLB,Asia,East Asia and Pacific,Melanesia,Lower middle,Coastline,Christian,G77,Yes,-8,159,28896,0,838645,63.97,2615
+Somalia,SOM,Africa,Sub-Saharan Africa,Eastern Africa,Low,Coastline,Muslim,G77,Yes,6,48,637657,3,19654739,65.13,1463
+South Africa,ZAF,Africa,Sub-Saharan Africa,Southern Africa,Upper middle,Coastline,Christian,G77,Yes,-29,24,1221037,6,64747319,66.9,13889
+South Korea,KOR,Asia,East Asia and Pacific,Eastern Asia,High,Coastline,,OECD,Yes,36.5,127.8,100210,1,51667029,83.6,54667
+South Sudan,SSD,Africa,Sub-Saharan Africa,Middle Africa,Low,Landlocked,,Neither,Yes,7.5,30,619745,6,12188788,56.69,716.2
+Spain,ESP,Europe,Europe and Central Asia,Southern Europe,High,Coastline,Christian,OECD,Yes,40,-4,505992,3,47889958,83.5,50242
+Sri Lanka,LKA,Asia,South Asia,Southern Asia,Upper middle,Coastline,Eastern religions,G77,Yes,7.75,80.75,65610,0,23229470,77,14380
+St. Lucia,LCA,Americas,America,Caribbean,Upper middle,Coastline,Christian,G77,Yes,13.88,-60.97,616,0,180149,77.72,25492
+Sudan,SDN,Africa,Sub-Saharan Africa,Northern Africa,Lower middle,Coastline,Muslim,G77,Yes,16,30,1886068,7,51662147,69.32,1866
+Suriname,SUR,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,4,-56,163820,2,639850,73.4,20257
+Sweden,SWE,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,62,15,450295,2,10656633,83.6,65597
+Switzerland,CHE,Europe,Europe and Central Asia,Western Europe,High,Landlocked,Christian,OECD,Yes,47,8.014,41284,4,8967407,84.6,84311
+Syria,SYR,Asia,Middle East and North Africa,Western Asia,Low,Coastline,Muslim,G77,Yes,35,38,185180,5,25620427,76.34,4086
+Taiwan,TWN,Asia,East Asia and Pacific,Eastern Asia,High,Coastline,Eastern religions,Neither,No,24,121,36193,0,23112793,80.5,84082
+Tajikistan,TJK,Asia,Europe and Central Asia,Central Asia,Low,Landlocked,Muslim,Neither,Yes,39,71,143100,4,10786734,72.1,5122
+Tanzania,TZA,Africa,Sub-Saharan Africa,Eastern Africa,Low,Coastline,Christian,G77,Yes,-6,35,945087,8,70545865,69.81,3924
+Thailand,THA,Asia,East Asia and Pacific,South-Eastern Asia,Upper middle,Coastline,Eastern religions,G77,Yes,15.5,101,513120,4,71619863,77.91,22696
+Timor-Leste,TLS,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Coastline,Christian,G77,Yes,-8.833,125.8,14874,1,1418517,70.31,4353
+Togo,TGO,Africa,Sub-Saharan Africa,Western Africa,Low,Coastline,,G77,Yes,8.667,1.083,56785,3,9721608,64.91,3008
+Tonga,TON,Asia,East Asia and Pacific,Polynesia,Upper middle,Coastline,Christian,G77,Yes,-20,-175,747,0,103742,72,7839
+Trinidad and Tobago,TTO,Americas,America,Caribbean,High,Coastline,Christian,G77,Yes,11,-61,5130,0,1511155,73.4,33145
+Tunisia,TUN,Africa,Middle East and North Africa,Northern Africa,Lower middle,Coastline,Muslim,G77,Yes,34,9,163610,2,12348573,76,13136
+Turkey,TUR,Europe,Europe and Central Asia,Western Asia,Upper middle,Coastline,Muslim,OECD,Yes,39,35,783562,8,87685426,76.69,36993
+Turkmenistan,TKM,Asia,Europe and Central Asia,Central Asia,Upper middle,Landlocked,Muslim,G77,Yes,39.75,59.67,488100,4,7618847,71.3,18624
+UAE,ARE,Asia,Middle East and North Africa,Western Asia,High,Coastline,Muslim,G77,Yes,23.75,54.5,83600,2,11346000,80.39,72660
+UK,GBR,Europe,Europe and Central Asia,Northern Europe,High,Coastline,Christian,OECD,Yes,54.76,-2.695,242900,1,69551332,81.3,53993
+USA,USA,Americas,America,North America,High,Coastline,Christian,OECD,Yes,39.76,-98.5,9372610,2,347275807,78.8,78389
+Uganda,UGA,Africa,Sub-Saharan Africa,Eastern Africa,Low,Landlocked,Christian,G77,Yes,1.25,32.5,241550,5,51384894,65.98,3048
+Ukraine,UKR,Europe,Europe and Central Asia,Eastern Europe,Lower middle,Coastline,Christian,Neither,Yes,49,32,603500,7,38980376,73.98,15014
+Uruguay,URY,Americas,America,South America,High,Coastline,Christian,G77,Yes,-33,-56,181034,2,3384688,77.8,33758
+Uzbekistan,UZB,Asia,Europe and Central Asia,Central Asia,Lower middle,Landlocked,Muslim,Neither,Yes,41.67,63.83,447400,5,37053428,72.8,11127
+Vanuatu,VUT,Asia,East Asia and Pacific,Melanesia,Lower middle,Coastline,Christian,G77,Yes,-16,167,12189,0,335169,70.59,3189
+Venezuela,VEN,Americas,America,South America,Upper middle,Coastline,Christian,G77,Yes,8,-66,916445,3,28516896,72.1,8899
+Vietnam,VNM,Asia,East Asia and Pacific,South-Eastern Asia,Lower middle,Coastline,Eastern religions,G77,Yes,16.17,107.8,331212,3,101598527,76.41,15429
+Yemen,YEM,Asia,Middle East and North Africa,Western Asia,Low,Coastline,Muslim,G77,Yes,15.5,47.5,527968,2,41773878,72.01,1722
+Zambia,ZMB,Africa,Sub-Saharan Africa,Eastern Africa,Lower middle,Landlocked,Christian,G77,Yes,-14.33,28.5,752612,8,21913874,61.87,3944
+Zimbabwe,ZWE,Africa,Sub-Saharan Africa,Eastern Africa,Lower middle,Landlocked,Christian,G77,Yes,-19,29.75,390757,4,16950795,66.83,3676

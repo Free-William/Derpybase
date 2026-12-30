@@ -10,4 +10,4 @@ flow,sankey
 hierarchy,sunburst|treemap|tree
 spatial,dotmap
 small-multiples,small
-network,sankey
+network,network|sankey

@@ -11,12 +11,12 @@ Tableau and Power BI both answer "who may see which rows, which columns, and do 
 | Admins and authors | Power BI RLS and OLS "don't apply to workspace Admin, Member, or Contributor roles"; Tableau admins and owners hold every capability | No bypass. The site admin approves rights changes and sees no claims at all (S09, S20) |
 | AI agents | Service principals can't be in Power BI RLS roles | Agents are principals like people. An agent acting for a person gets the intersection: rows both may see, each column at the stricter treatment (S10) |
 | Deny | Power BI roles add up; no deny | Allow and deny rules, deny wins, with a named exception (`unless`): staff members' claims are seen only by the privacy office (S07) |
-| Columns | Visible or gone (OLS); Tableau has none in the model | show, mask, aggregate_only, hide per user, group or everyone; user beats group beats everyone, and deny wins among groups (S14, S16) |
+| Columns | Visible or gone (OLS); Tableau has none in the model | show, mask, aggregate_only, hide per user, group or everyone; user beats group beats everyone, and deny wins among groups; a rule naming the column beats a `*` rule, and a `*` rule can tighten it but never relax it (S14, S16) |
 | Small numbers | Shown | Cells under `min_cell` suppressed, plus a complementary cell so the total can't give one away (S17) |
 | Changes | One admin clicks save | Every rights row starts proposed. Proposed allows grant nothing; proposed denies already deny. Approval is four-eyes: someone with `set_rights` who didn't propose it (S22, S23) |
 | Expiry | Access lasts until removed | Entitlements and memberships carry valid dates: Bob's November cover for North ends by itself (S24) |
 | Audit | Logs say who opened what | Two clocks: "who could see claim c07 on 3 November, and by which rule?" is a query. Every read writes a receipt with the rules applied (S25) |
-| Testing | Test as role uses your own UPN for dynamic rules | `view_as()` uses each real identity; `explain()` names the rule behind every row; `who_can_see()` answers the reverse (S12, S13) |
+| Testing | Test as role uses your own UPN for dynamic rules | `view_as()` uses each real identity, for someone who may audit or set rights, with a receipt; `explain()` names the rule behind every row; `who_can_see()` answers the reverse (S12, S13) |
 | Bad input | A typo in a role applies as written | The gate holds unknown operators, effects and codes; a held row never grants; a Power BI rule we can't translate denies until a person translates it (S27, S28) |
 
 ## The rows
@@ -46,7 +46,7 @@ python modules/rights/mutate.py                # 28 deliberate breaks, each must
 
 - **Power BI** (`write_powerbi`): an `Entitlements` table (login, key, value, effect) with groups, nesting, the management tree and exceptions already flattened, and one dynamic RLS filter that tests it with `USERPRINCIPALNAME()`, deny included. Because OLS can't vary per person inside one role, and Microsoft forbids mixing RLS and OLS across roles, there is one role per column profile and every person is in exactly one. Mask and aggregate-only have no native form, so they go over as hidden (stricter) and the receipt names each one. Microsoft's TOM loads the five roles; a dangling column is refused.
 - **Tableau** (`write_tableau`): the textbook entitlement pattern, exact: one row per (login, claim) a person may see, related on the key, with the data source filter `USERNAME() = [Login]`. Exact pairs carry deny and the tree, which one calculated field can't. Columns other than shown are listed per login for hiding.
-- **Back from Power BI** (`import_powerbi_roles`): each role becomes a group; `[col] = "x"`, `IN {...}` and `[col] = USERPRINCIPALNAME()` become rules; `columnPermission ... none` becomes hide; anything else is kept verbatim as a held rule that denies its members until a person translates it.
+- **Back from Power BI** (`import_powerbi_roles`): each role becomes a group; `[col] = "x"`, `IN {...}` and `[col] = USERPRINCIPALNAME()` become rules; `columnPermission ... none` becomes hide, whatever properties sit between them; a filter over several lines or clauses, and a whole table set to `metadataPermission: none`, are kept verbatim as a held rule that denies its members until a person translates it, like anything else it can't read.
 - **The twin:** both exports are checked against the evaluator with an independent reading of what the tool-side filter does, for every person in the demo and in 12 random worlds with deny rules, nested groups and trees.
 
 ## Decisions weighed

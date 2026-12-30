@@ -1,0 +1,5 @@
+top,depth,why
+modules,2,"Each module is its own pack"
+apps,2,"Each app is its own pack"
+tools,2,"Each tool is its own pack"
+testing,2,"Each test kit is its own pack"

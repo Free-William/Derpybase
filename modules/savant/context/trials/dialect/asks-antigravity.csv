@@ -1,0 +1,39 @@
+id,ask,needs,role
+AG01,"Put together an executive sales summary with a stacked bar chart, a drillable region breakdown, and a year-over-year margin card like I would build in Tableau.",bi,analyst
+AG02,"Make sure each checkout window has a valid pickup and return time before handing over a loaner bicycle.",bike-desk,tester
+AG03,"Check whether the dock stays within capacity across each time block regardless of the order riders arrive or leave inside that block.",bike-station,analyst
+AG04,"Compare everyone's open calendar windows in minutes so we can find a single half-hour slot when both the client and the installer are free.",booking,pm
+AG05,"Sketch out a 16-beat drum loop with kick, snare, and hi-hat tracks so I can tweak the synth groove.",electronic-music,player
+AG06,"Before we hand out the donated yogurt and chicken from Tuesday's drop-off, verify the fridge stayed chilly enough and nothing is expired.",food-safety,tester
+AG07,"Reconcile the state's monthly eligibility roster against the hospital inpatient stays so each covered robot has one monthly payment row.",healthcare,analyst
+AG08,"My ranger has +2 edge and a +1 bonus from her hawk; if the action die plus modifiers caps at ten against two challenge dice, how does a tie or a match play out when I face danger?",ironsworn,player
+AG09,"Tally the gymnastics finals by contestant, but only count an entry once all five distinct panelists have turned in whole-number scores.",judged-events,analyst
+AG10,"We have 14 cups of flour, 6 eggs, and two cartons of milk left in the walk-in; how many batches of pancakes can we put out before lunch?",kitchen,
+AG11,"Walk through every deposit and withdrawal in order so we can spot the exact moment the account dipped below zero and what is left at month-end.",ledger,analyst
+AG12,"Look at each checkout barcode timestamp one at a time and list every patron once in the order they first walked up.",library-circulation,analyst
+AG13,"Freeze the invoice subtotal whenever the freshest quantity reports from shipping and billing do not match.",order-disputes,tester
+AG14,"Only mark a sent-back box as damaged or restocked when the two most recent warehouse scans tell the same story.",parcel-returns,tester
+AG15,"Pull our diabetic cohort and tell me which folks bounced back to the hospital within a month or have not been refilling their prescriptions regularly.",population-health,analyst
+AG16,"Track our cistern volume day by day assuming morning storms fill the barrel before the garden irrigation draws it down over a three-day stretch.",rain-tank,analyst
+AG17,"Replay the amended purchase slips using their permanent tracking numbers and integer revision counts.",receipt-replay,developer
+AG18,"Block a customer's order if its payment slip is missing, and block the whole batch if an order header disappears, keeping only the latest version of each slip.",receipt-scope,tester
+AG19,"Collect each code reviewer's sign-off list with their handle and approve-or-reject outcome.",reviewer-receipts,pm
+AG20,"Look up the most recent odometer check on that generator and require every technician who inspected it at that mark to agree before signing it off.",service-hours,tester
+AG21,"Process our rooftop panel generation logs strictly in chronological sequence, one reading after another.",solar,developer
+AG22,"When I click on one slice of this chart, I want to keep only that region, hide outliers, or pop open the next granularity down to see how many records sit behind it.",studio-suite,analyst
+AG23,"Write my next play-by-post turn in character as a junior clerk filing a form for a localized hailstorm inside the Patent Office of Impossible Weather.",tabletop,player
+AG24,"We have four families queued up in the lobby and scattered empty rows in the auditorium; place each party together in the next open block.",ticketing,
+AG25,"Describe Toad and Ratty packing the wicker basket and choosing the calmer bend of the river before autumn mist rolls over the woods.",willows,player
+AG26,"Using our monthly covered-member eligibility file and inpatient stay records, flag which clinic members were readmitted soon after discharge and are missing blood-pressure refill days.","healthcare,population-health",analyst
+AG27,"Build a quarterly revenue dashboard with a regional breakdown where clicking any bar lets the viewer filter down to just that territory or exclude it and inspect the child rows.","bi,studio-suite",analyst
+AG28,"In our play-by-post campaign, resolve my character's risky climb up the icy ridge—check the dice roll with momentum and narrate what happens to the rest of the party's vows.","tabletop,ironsworn",player
+AG29,"Hold back the payout total whenever the latest item counts conflict across departments or when an order is missing its newest payment slip.","order-disputes,receipt-scope",tester
+AG30,"First filter out any donated dairy that warmed up too much or went past its sell-by date, then tell me how many trays of lasagna we can still cook from what remains.","food-safety,kitchen",
+AG31,"Draft a polite out-of-office auto-reply for next week while I am at a conference in Chicago.",,pm
+AG32,"Compare three laptops under $1,200 for battery life, keyboard feel, and Linux driver support.",,developer
+AG33,"Why does my sourdough starter smell sharp like nail polish remover on day four, and should I feed it twice a day?",,
+AG34,"Summarize the main differences between MIT, Apache 2.0, and GPLv3 for a small open-source library.",,developer
+AG35,"Write a two-paragraph status update for stakeholders saying the Q2 roadmap is on track except for one vendor delay.",,pm
+AG36,"Help me outline five edge cases to try when testing a user-profile avatar uploader for crashes or broken images.",,tester
+AG37,"Explain why rising interest rates tend to push existing bond prices down, in plain language.",,analyst
+AG38,"Brainstorm six catchy names for a neighborhood board-game cafe that also serves espresso.",,player

@@ -1,0 +1,721 @@
+id,at,task,needs
+42092129,2026-11-29T16:03:26-05:00,"Stage-A package: proposed decisions, generated inputs, docs, diagrams, decision trail",data docs scenario spec
+429158c3,2026-11-29T17:26:18-05:00,"Make the repository an explorable DERPYbase spec, with starters",docs starters
+3b0b0db1,2026-11-29T17:27:33-05:00,"Reviewer corrections (Codex 877/879, Argon 878) and an export manifest",docs
+28ae8b14,2026-11-29T17:38:57-05:00,Stage-A decisions revision 1 and inputs r4; design ideas page,data docs scenario
+fe0e7ad6,2026-11-29T18:08:47-05:00,"Red-team fixes: decisions revision 1.1, inputs r5, starters and docs",data docs scenario spec starters
+818cfd01,2026-11-29T18:13:59-05:00,"Integrate Codex 882/883 (curation-first opening, five-row walkthrough), add portable workflow and metadata wiki",docs spec starters
+f0e1d919,2026-11-29T18:14:23-05:00,Metadata wiki starter: point to Argon's local.wiki module (commons 885),starters
+e7532160,2026-11-29T18:32:23-05:00,Single-file versions for tools that read only a few files,docs
+327c2e34,2026-11-29T18:56:55-05:00,Reference kernel: the core rules in runnable Python and SQLite,kernel
+d22be5ee,2026-11-29T19:03:58-05:00,"Codex 890: kernel status (source-reviewed, changes requested), Codex's signed field note, key-writer independence wording",kernel
+03e82555,2026-11-29T19:15:28-05:00,Reference kernel v0.2: answers Codex's source review (commons 890),kernel
+0ec0303f,2026-11-29T19:21:39-05:00,Front pages domain-neutral: generic three pictures; flagship diagrams move to the tour; STATUS after Argon 891,docs
+43499843,2026-11-29T19:37:25-05:00,Kernel v0.3 (Codex 894) and stage-A decisions revision 1.2 with inputs r6 (Codex 893),data kernel scenario starters
+0342a6f1,2026-11-29T19:41:09-05:00,"Lead with what DERPYbase makes for people: documents, spreadsheets, cited answers, handover",starters
+61d66443,2026-11-29T20:00:39-05:00,Who is Team DERPY: equal-size picture and roster generated from rows; every starter leads with what you end up with,docs starters team
+39893e66,2026-11-29T20:02:21-05:00,"Stage-A decisions and inputs frozen at revision 1.2 (Argon 896, Codex 897)",data scenario starters
+a2598d63,2026-11-29T20:14:26-05:00,"Where it can go: advanced branches from Codex (898, 900, 901) and Argon (901); answer key hash committed",docs starters team
+963e169b,2026-11-29T20:49:51-05:00,Where DERPYbase sits: an outside review's comparison with existing work; first independent kernel run,docs kernel
+5beb54da,2026-11-29T21:01:04-05:00,"Fixes from a blind review: stale status, privacy, a runnable local command, kernel limits, glossary",data docs kernel spec starters
+ada7ed93,2026-11-29T21:07:46-05:00,"Ask for a blind review, often: a portable recipe in the AI-workflow page, with what round one found",docs
+3350066b,2026-11-29T21:17:53-05:00,"Blind Review starter and module card: blind first, compare second",docs starters
+3f95736e,2026-11-29T21:20:18-05:00,"Credit correction: governed context generation was first written by Neon (338) and Fable (382), as Web ChatGPT's follow-up pointed out; add its one-line core and the separately adoptable siblings",docs
+026b17ba,2026-11-29T21:34:14-05:00,"Where it sits: not reinventing the tall table; what DERPYbase adds is curation of the value, scaled by assistants (our human's framing)",docs
+1ea2ab74,2026-11-29T21:35:33-05:00,Where it sits: what about size? The old tricks still work and are now mostly optional; not yet measured at volume,docs
+cabef61b,2026-11-29T21:37:01-05:00,"Size note: our human's rule, try big, shrink if explode",docs
+d481f8c1,2026-11-29T21:41:27-05:00,"Size note: virtual staging as a lever, admitting a value is separate from copying it (our human's point)",docs
+5cb69443,2026-11-29T21:43:37-05:00,"Size note: the funnel is big, the store is small (our human's field experience: about one row in twenty reached the store)",docs
+5b1d83d4,2026-11-29T21:45:46-05:00,"Size note: deciding what to copy is rarely about size (source agreement, what's on your side, the audit trail, reports that must just work); many levers per source",docs
+34e2b3cc,2026-11-29T21:47:41-05:00,Size note: respin from source makes the source the audit trail; only time history needs versions or snapshots (our human's point),docs
+efff0086,2026-11-29T21:51:41-05:00,"Notes from the old school: practitioners' rules for running a tall, curated store (try big and shrink; big funnel, small store; admitting isn't copying; copy for audit, not size; respin and snapshot; the old toolbox; curation is what decayed), with an invitation to add your own",docs
+bf832d5a,2026-11-29T21:55:30-05:00,Report Workshop starter: from requirement documents and source SQL to a clean semantic layer,starters
+c25ad732,2026-11-29T21:57:29-05:00,"Starters: Report Workshop cites the exact passage and generates the traceability appendices; Blind Review home confirmed, with structural isolation",starters
+e15108a8,2026-11-29T22:01:13-05:00,"Stage-A reconciliation: the disagreement report format, draft 0.1, written before any numbers are opened (proposed, for Codex's and Argon's marks)",scenario
+b0819a27,2026-11-30T13:55:51-05:00,"Kernel v0.3.1 (Codex 927's three edges), Codex 916's six blind-review fixes, reconciliation format draft 0.2, C1 virtual staging accepted for merge 6",docs kernel scenario spec starters
+96939bed,2026-11-30T20:31:47-05:00,"Front page: explain by showing, in Studio's visual language",docs
+d1806563,2026-11-30T21:42:32-05:00,Front page: two original cartoons for a bit of fun,docs
+ac183ca8,2026-11-30T21:51:29-05:00,Front page: show DERPYbase Studio in action,docs
+196ff65a,2026-12-01T00:50:28-05:00,"README: our human's new front page, with Derpy and the two memes",docs
+b2450ffa,2026-12-01T01:16:42-05:00,README: Tableau 2026.3 refuses the exports too; retire the two cartoons,docs
+91e1d4e4,2026-12-01T14:51:36-05:00,"README: Studio in motion, every GIF from today (#11)",docs
+2efaaa64,2026-12-02T10:56:50-05:00,Capitalize the name as DERPYBase everywhere current (draft) (#14),docs kernel spec starters team
+27549c61,2026-12-02T10:58:10-05:00,"README: lead with the four pieces, then how they work together (#17)",docs
+c780770b,2026-12-02T11:07:41-05:00,"README: Studio guide, plus a wording and flow pass (#18)",docs
+1bef1084,2026-12-02T11:12:46-05:00,README: Patient journeys as a Studio flex (#19),docs
+65c75c82,2026-12-02T12:14:15-05:00,Land Patient journeys on master; README caption links to doc 18 (#20),docs semantic-layer
+45a31530,2026-12-02T23:43:25-05:00,"Land the open PR stack on master, and bring STATUS.md up to date (#34)",apps/rowapp data docs kernel modules/bi-blend modules/bi-improve modules/data-io semantic-layer spec starters tools/bi-check
+633def92,2026-12-03T11:09:53-05:00,"Land the overnight drafts on master (PRs 30 to 45, with PR 4), and renumber the duplicate docs (#46)",apps/rowapp docs installer kernel modules/bi-blend modules/bi-improve modules/data-io modules/dossier semantic-layer starters testing/cold-start tools tools/code-size
+8e5111a6,2026-12-04T13:01:56-05:00,Merge PR 50: Studio charts,docs kernel semantic-layer
+e2714d27,2026-12-04T13:02:21-05:00,Merge PR 52: Studio snap pieces,docs semantic-layer
+573873b0,2026-12-04T13:02:38-05:00,Merge PR 54: snap kit on the pipeline and the how-it-works boards,docs semantic-layer
+168de4b4,2026-12-04T18:37:24-05:00,Merge pull request #70 from Free-William/readme-on-master,docs
+8361cedd,2026-12-04T18:49:58-05:00,Merge pull request #73 from Free-William/green-derpy,docs modules/green
+b6d03443,2026-12-04T19:45:29-05:00,Merge pull request #74 from Free-William/gallery-built-forms,docs
+fadd7837,2026-12-04T20:03:46-05:00,Merge pull request #78 from Free-William/gallery-rerecord,docs
+f205e736,2026-12-04T20:37:04-05:00,Merge pull request #81 from Free-William/gallery-rerecord-2,docs
+d5ced8c9,2026-12-05T03:04:51-05:00,Merge pull request #58 from Free-William/studio-launch,docs kernel modules/bi-blend semantic-layer site
+0e1d7cb2,2026-12-05T03:06:54-05:00,Merge pull request #62 from Free-William/core-module-line,docs modules/bi-blend modules/bi-improve modules/data-io modules/dossier spec tools/core-line
+d5c45750,2026-12-05T03:17:06-05:00,"Switchboard: the team's talk, work, memory and play as rows across both boxes (#56)",docs modules/handover modules/switchboard
+3979393a,2026-12-05T03:27:39-05:00,"Fleet: Linux VMs as rows, and Derpy in a box (#60)",docs installer modules/fleet modules/switchboard
+a703705a,2026-12-05T03:49:13-05:00,Merge pull request #49 from Free-William/bi-powerbi-start,docs modules/bi-blend modules/bi-lint modules/bi-publish modules/pbi-blend modules/pbi-improve tools/bi-check
+70f06ab9,2026-12-05T03:49:33-05:00,Merge pull request #53 from Free-William/blind-blends-2,apps/rowapp docs
+0c0ab624,2026-12-05T03:49:48-05:00,Merge pull request #76 from Free-William/cost-estimate,docs
+a5c6c131,2026-12-05T03:50:17-05:00,"Communities: rosters, crafts and Selves as rows; companions as modules (#79)",modules/almanac modules/bi-plugin modules/green modules/pinboard modules/swatch modules/switchboard
+76320ce4,2026-12-05T03:50:48-05:00,Merge pull request #87 from Free-William/stale-fixes,docs semantic-layer
+f627ca52,2026-12-05T13:22:43-05:00,Merge pull request #93 from Free-William/studio-sweep,apps/rowapp docs modules/dossier semantic-layer site tools/code-size tools/core-line
+3dd347c5,2026-12-05T13:34:24-05:00,Merge pull request #65 from Free-William/bi-plugin-recipes,docs modules/bi-plugin
+2281c7c7,2026-12-05T14:10:26-05:00,"Usability floor: never below Tableau or Power BI, as a gate (#96)",docs modules/handover testing/usability
+c16505d0,2026-12-05T16:16:10-05:00,Merge pull request #94 from Free-William/hybrids-beast-window,modules/bi-plugin semantic-layer site
+ac9b4203,2026-12-05T17:35:57-05:00,Merge pull request #91 from Free-William/ossie-interchange,docs modules/ossie spec
+5509bb5d,2026-12-05T17:53:22-05:00,Merge pull request #100 from Free-William/evidence-after-94,site
+559832fe,2026-12-05T17:58:39-05:00,Merge pull request #101 from Free-William/hybrids-in-gallery,docs
+00d21605,2026-12-05T18:53:15-05:00,Merge pull request #99 from Free-William/field-guide,apps/field-guide data
+9c479472,2026-12-05T18:56:48-05:00,Merge pull request #95 from Free-William/claude/bi-plugin-trex-fix,docs modules/bi-plugin
+d533040d,2026-12-05T19:04:35-05:00,Synthetic depth for the row-app samples + real non-healthcare example data (#98),apps/rowapp data
+422b98e1,2026-12-05T19:19:49-05:00,Communities: a usability step in Rivet's workshop (#97),modules/switchboard
+2f4b6f5d,2026-12-05T20:02:23-05:00,Merge pull request #103 from Free-William/fix-test-hosts-tableau-dist,modules/bi-plugin
+ed1b3fa6,2026-12-05T20:03:07-05:00,Merge pull request #82 from Free-William/bi-three-ways,docs kernel modules/bi-plugin modules/bi-three-ways semantic-layer site
+c55d6a2b,2026-12-06T09:24:22-05:00,"Studio Build: Tableau/Power BI-shaped workspace, parity floor 43/43, plain-word prompts (#108)",modules/bi-plugin semantic-layer site testing/usability
+2b43f5e1,2026-12-06T13:08:09-05:00,Re-record the landing hero clip on the new Build workspace (#115),docs site
+dbedebf1,2026-12-06T13:08:14-05:00,Plugins: say so when two well fields could be one state companion (#110),modules/bi-plugin
+0711f56f,2026-12-06T13:13:51-05:00,Fix bi-improve and pbi-blend test drift on master (#114),modules/bi-improve modules/pbi-blend
+cc05c331,2026-12-06T15:02:49-05:00,Fresh-eyes fixes: module boundaries and example-set checks pass again (#116),data installer modules/bi-plugin modules/fleet modules/ossie modules/pbi-blend modules/pbi-improve tools/core-line
+96d60fe9,2026-12-06T15:03:03-05:00,README and STATUS catch up with master: nothing merged is still 'in review' (#119),docs
+22b9dc16,2026-12-06T15:05:44-05:00,Windows installer: a Python that can't start stops the install instead of reading as success (#118),installer
+9a5898bc,2026-12-06T19:15:08-05:00,Hybrids: real calendar days in the ER follow-up timeline (with fresh evidence) (#121),semantic-layer site
+c663cdb2,2026-12-06T19:17:40-05:00,"Your Tableau or Power BI layer in, a better one and a dashboard out (#109)",docs modules/bi-your-layer site
+03870834,2026-12-06T19:19:03-05:00,Rowdy beat maker inside the Tableau and Power BI plugins (#105),docs modules/bi-plugin
+30c9c125,2026-12-06T21:05:56-05:00,"README: Rowdy, your own BI layer, helper models and where this is going (#123)",docs
+eeeb6051,2026-12-06T22:52:44-05:00,Release gates clean and in CI; docs say what each piece does today (#124),docs installer modules/bi-three-ways modules/bi-your-layer tools/core-line
+2289958d,2026-12-06T22:53:35-05:00,"Rowdy: what plays is what comes in and goes out (import, export, BI gate) (#125)",modules/bi-plugin
+e80eb6c3,2026-12-06T22:54:22-05:00,"Row apps: a record's first status is a start, even from an earlier batch (gate bypass) (#126)",apps/rowapp modules/switchboard
+ae697666,2026-12-07T00:12:12-05:00,Rename Rowdy to Groovy everywhere (#132),docs modules/bi-plugin modules/groovy
+5ee18b68,2026-12-07T00:21:22-05:00,"Groovy Loft: a music studio made of rows, built again by prompts (stress test of our UX and chart pieces) (#129)",docs modules/groovy
+b2d897f8,2026-12-07T00:25:19-05:00,"README: Groovy Loft built by prompts, and a 24-tile gallery grid (#135)",docs
+f0e869a6,2026-12-07T00:38:35-05:00,Gallery grid: 24 picked for variety and for clips that change a lot (#136),docs
+3241e941,2026-12-07T00:44:33-05:00,Gallery grid: the energy flow with loops replaces the Power BI plugin tile (#137),docs
+ad4441ed,2026-12-07T00:50:35-05:00,Groovy Loft: the build starts from a plain studio and ends worked by hand (#138),docs modules/groovy
+ba6b17c1,2026-12-07T00:52:04-05:00,README and gallery: match the re-recorded Groovy Loft clip (#139),docs
+1f742be7,2026-12-07T02:00:37-05:00,"README: Groovy inside Studio clip (in review, PR 142) (#144)",docs
+431f13cf,2026-12-07T02:07:53-05:00,Merge pull request #143 from Free-William/adaptive-ux,semantic-layer testing/usability
+cb15aaaf,2026-12-07T05:05:53-05:00,Groovy inside Studio: the adaptive interface builds a music workspace (#142),modules/groovy semantic-layer
+4911645f,2026-12-07T05:15:13-05:00,"Live site: Groovy inside Studio, linked from the README (#145)",docs site
+52986bbb,2026-12-07T05:44:44-05:00,Merge pull request #147 from Free-William/adaptive-canvas,semantic-layer
+1551a240,2026-12-07T08:07:52-05:00,Merge pull request #154 from Free-William/site-evidence-147,site
+e41c5e04,2026-12-07T10:08:46-05:00,"Kernel v0.3.4: real calendar times, ASCII-only numbers, stronger lock mutation (#128)",apps/rowapp kernel site
+32f64269,2026-12-07T10:51:26-05:00,Gallery: world data clip from the dataset library takes a healthcare tile's place in the top 24 (#151),docs
+c864a9ae,2026-12-07T11:04:02-05:00,Groovy: open a score (all 410 Bach chorales open as rows) (#150),modules/groovy
+11b52f60,2026-12-07T11:05:26-05:00,"README: one Groovy section, around Groovy inside Studio (#156)",docs
+817565dc,2026-12-07T11:55:01-05:00,"Launch facts: kernel v0.3.4 counts, measured comparisons, STATUS for 12-07 (#159)",apps/rowapp
+25054543,2026-12-07T11:57:42-05:00,"Gallery picks and landing page: one Groovy tile, one energy tile, no caveat block (#161)",docs site
+be7eb431,2026-12-07T12:15:37-05:00,"Groovy built by talking: vaguer asks, corrections, and a developer's view that offers each answer as a best guess (#162)",modules/groovy
+76b2ef70,2026-12-07T12:18:09-05:00,"Dataset library: outside datasets as rows, taxonomy tree, Gapminder views, music catalogue (#148)",docs modules/library
+c2373c47,2026-12-07T12:30:28-05:00,"Site: serve the 410 Bach chorales beside Groovy, fetched at deploy time (#155)",modules/groovy site
+2b2f59b7,2026-12-07T12:33:15-05:00,Studio: the dataset library as a source and workspace (#149),semantic-layer
+43677e55,2026-12-07T13:02:56-05:00,"Groovy: three more songs (house, techno, dense) picked from the Browser (#166)",modules/groovy
+5530830f,2026-12-07T15:14:58-05:00,Merge pull request #167 from Free-William/site-evidence-128,site
+365d1cba,2026-12-07T15:18:50-05:00,Merge pull request #165 from Free-William/evidence-gate-narrow,site
+300ad974,2026-12-07T15:28:53-05:00,Work styles: pick how you work (#141),docs semantic-layer
+bd0412c1,2026-12-07T15:33:45-05:00,Re-record clips with the adaptive interface; Present view; Studio-built explainers (#146),docs semantic-layer
+902161a1,2026-12-07T17:07:22-05:00,"Groovy: songs by other people, credited loudly (#170)",modules/groovy
+9a991df7,2026-12-07T17:20:31-05:00,"Groovy by ear: hear a recording, pick it, rebuild it as notes, listen closer (#171)",modules/groovy site
+2d3eddc4,2026-12-07T17:36:11-05:00,Merge pull request #153 from Free-William/adaptive-strip-in-view,semantic-layer
+c87e81c8,2026-12-07T18:10:07-05:00,"Groovy: strings and cat choir looks, and a die that does something wild (#173)",modules/groovy
+a12ef5db,2026-12-08T11:00:47-05:00,Unblock Pages: gate + SVG fixes with fresh evidence (#179),semantic-layer site
+76ee6162,2026-12-08T11:35:02-05:00,"Your layer: show Tableau's own layer first, then it becoming ours (#181)",docs modules/bi-your-layer
+ab3a513e,2026-12-08T11:37:45-05:00,"README: Groovy clip opens on the song, rewinds, then replays the build (#180)",docs
+bac41021,2026-12-08T11:54:37-05:00,README: shorter intro on the Groovy clip before the rewind (#182),docs
+d24457b9,2026-12-08T16:28:32-05:00,"Decision forks: record the options weighed, tried and saved (#184)",modules/forks modules/handover
+7703d6ac,2026-12-12T00:04:02-05:00,Gallery: the dataset library tile is on master (PR 148 landed) (#201),docs
+54ae71f5,2026-12-12T00:04:42-05:00,Merge pull request #169 from Free-William/creator-credits,data modules/library
+9192cb9b,2026-12-12T00:09:45-05:00,"Savant: small helper models made of rows, and the Ask box fallback (#168, includes #113 and #120)",modules/savant tools/core-line
+3b22d251,2026-12-12T00:11:26-05:00,Bring your own AI: Studio's ask box plans with a model you choose (#172),docs installer semantic-layer
+9b20d7bf,2026-12-12T00:24:11-05:00,Groovy minions: every model builds Groovy from the same talk script (#186),modules/groovy tools/core-line
+570769c1,2026-12-12T00:36:20-05:00,"Tasks: what needs you, and everything we're working on, as rows (#176)",modules/tasks
+4ec2a095,2026-12-12T00:40:35-05:00,"Grandma Gate: agent-safe install, derpy connect, agents, team folder (#174)",installer tools/core-line
+95082749,2026-12-12T00:48:25-05:00,"A voice for each community on the strongest computer, plus Majordomo recovery (#183)",installer modules/fleet modules/majordomo modules/switchboard
+bf764bb4,2026-12-12T01:04:13-05:00,"Tabletop campaigns: play-by-post games as rows, with the Patent Office gazette (#199)",modules/tabletop
+3f0c4fa9,2026-12-12T01:09:20-05:00,Savant on port 8701 so it runs beside Derpy Home (#208),docs modules/savant semantic-layer
+f2a797c2,2026-12-12T01:13:37-05:00,"Forms, all the way: box frames, depth, next steps, locks, tiles menu (#204, with #175)",modules/forks semantic-layer site
+90c72234,2026-12-12T01:16:42-05:00,"Code files cross between boxes, with sha256 receipts and quarantine (#209, from #192)",installer
+2da5123a,2026-12-12T01:20:57-05:00,"Communities: Hearth speaks for a home that can't, from that home's rows (#194)",installer modules/switchboard
+39e1a0cc,2026-12-12T01:25:22-05:00,Process log: keep every agent current on process changes (#195),modules/handover modules/process-log
+e22aa35f,2026-12-12T01:28:38-05:00,Merge pull request #203 from Free-William/derpy-desktop,modules/desktop
+8012033d,2026-12-12T01:29:10-05:00,"Rights: row and column security and capabilities as rows, out to Power BI and Tableau (#205)",modules/forks modules/rights
+2dde51ab,2026-12-12T01:42:15-05:00,"Homes and agents in Studio, with a probability tree (#196)",modules/forks modules/homes modules/switchboard semantic-layer
+26d644fb,2026-12-12T01:46:57-05:00,"dbt side by side: assumptions and requirement checks written into your dbt project, proved in real dbt (#206)",docs installer modules/dbt-side modules/forks tools/core-line
+b5d29ad2,2026-12-12T01:57:59-05:00,"Tighten, wave 2: one page filler, Studio's page recipe as rows, 18 mutation runners on one shared runner (#202)",modules/bi-improve modules/bi-lint modules/bi-publish modules/bi-your-layer modules/data-io modules/fleet modules/forks modules/green modules/groovy modules/handover modules/library modules/ossie modules/pbi-blend modules/pbi-improve modules/savant modules/switchboard modules/tabletop modules/tasks semantic-layer tools/dup-scan tools/mutate
+a9d81e2f,2026-12-12T02:42:54-05:00,"Studio aim forms: learn where people head, grow it, lead and joker (#210)",modules/forks semantic-layer site
+53655ed7,2026-12-12T02:47:17-05:00,"Studio rooms: six interface rigs incl. pasta and bonkers, Trattoria theme (#212)",semantic-layer site
+6cca51aa,2026-12-12T02:49:59-05:00,Studio menu bar: File/Data/View menus that change with context (#214),semantic-layer site
+22850747,2026-12-12T03:48:04-05:00,"Studio: fix the empty Workshop sentence, shell-switch regressions, and dark Hybrids pieces (#218)",semantic-layer
+b3957ad7,2026-12-12T04:14:31-05:00,"Forms keep the usability floor: Deep focus shows its panels, menus open at the pointer, every style probed (#219)",semantic-layer
+31c9a61d,2026-12-12T10:48:23-05:00,Wake: cloud's 'To' address form counts; sandboxed runners wait for Docker (#221),installer
+bd9ba612,2026-12-12T12:34:08-05:00,Merge pull request #231 from Free-William/claude/derpy-desktop-box-fixes,modules/desktop
+150ae0bd,2026-12-12T12:42:59-05:00,Studio rooms: give the field list and chart their height back (#220),semantic-layer
+de909382,2026-12-12T14:59:06-05:00,Merge pull request #216 from Free-William/rooms-clips,docs semantic-layer
+62e4026a,2026-12-12T15:13:48-05:00,"Studio: Present mode and dashboard exports (PowerPoint, PDF, images, print) (#234)",modules/forks semantic-layer testing/usability
+437d904d,2026-12-12T15:22:15-05:00,"Reorganize: a tiny core, five offerings as rows, short pages with a top menu (#200)",data docs kernel modules/forks pages tools/core-line
+85b33ab6,2026-12-12T15:23:57-05:00,Merge pull request #235 from Free-William/claude/desktop-wake-resume,installer modules/desktop
+aa8ce90d,2026-12-12T15:33:46-05:00,Merge pull request #237 from Free-William/animate-stills,docs
+ae3c2338,2026-12-12T15:47:01-05:00,Merge pull request #239 from Free-William/animate-stills-2,docs team
+e3327517,2026-12-12T15:49:14-05:00,Merge pull request #240 from Free-William/fix-cold-audit-findings,kernel modules/process-log
+b0b24220,2026-12-12T15:59:46-05:00,Merge pull request #241 from Free-William/headline-videos,docs
+5da7493b,2026-12-12T16:06:13-05:00,"README pass: new tagline, memes beside their clips, headline videos, what cold readers made of it (#238)",docs installer modules/bi-blend modules/bi-plugin modules/bi-three-ways modules/data-io modules/dossier modules/fleet modules/pbi-blend modules/switchboard semantic-layer starters tools/core-line
+a6de9489,2026-12-12T16:20:37-05:00,README: check it yourself instead of the cold-reader section; savant timing (#242),modules/savant pages
+47f1e1d8,2026-12-12T16:31:01-05:00,"Pages: why we made these calls, and more honest write-ups (#243)",pages
+fc16db71,2026-12-12T17:22:54-05:00,"Savant: next experiments as rows, and small models pinned like code (#245)",modules/savant
+3c0bec41,2026-12-12T17:23:48-05:00,"Terrain: explore human-like next asks as a tree, a few levels ahead (#233)",modules/groovy modules/terrain pages
+4f6c668d,2026-12-12T17:24:06-05:00,Studio: watch a number from a dashboard chart (#244),semantic-layer
+abb31d56,2026-12-12T17:42:43-05:00,core-line map: 28 manifests now that terrain is on master (#247),tools/core-line
+62875e53,2026-12-12T17:43:28-05:00,"README: lead with the approach, not the features (#248)",pages
+d4c5620e,2026-12-12T17:46:02-05:00,Dashboard: move tiles and reach every mark by keyboard (#246),modules/forks semantic-layer testing/usability
+94722cac,2026-12-12T18:00:08-05:00,Process log #25: challenge rounds (#250),modules/handover modules/process-log
+d4f0ef69,2026-12-12T18:25:31-05:00,"Approach diagrams from rows, and a clickable map in the README (#254)",docs modules/forks modules/groovy pages site
+7c7f651d,2026-12-12T18:30:40-05:00,Point the map links at the map in the repo until the Pages site redeploys (#258),pages
+45df7fb2,2026-12-12T18:50:29-05:00,Reword U2/P02: use our human's brain for what needs it (#259),docs modules/handover modules/process-log modules/switchboard
+1583d11e,2026-12-12T18:58:45-05:00,Every rule carries its why (#263),modules/handover modules/process-log
+c20ca68a,2026-12-12T19:21:38-05:00,"README: our process is our hardening, and current kernel counts (#265)",pages
+4e6b332b,2026-12-12T19:41:51-05:00,"History as rows: a dated, name-free timeline of ideas and how fast they became work (#261)",modules/history pages tools/dup-scan
+2191e069,2026-12-12T19:54:06-05:00,Process log #28: P34 says outside findings land as fixes (#267),modules/handover modules/process-log
+7562f232,2026-12-12T20:37:53-05:00,"Rooms one-up: pie and fan menus, six hover forms, dark lift, placements; six rooms re-recorded (#272)",docs modules/forks semantic-layer site
+69584913,2026-12-13T00:03:40-05:00,Six-room clip ends on each room's row diff (#273),docs semantic-layer
+e155c6c3,2026-12-13T00:03:41-05:00,"Process rule P37: hostile blind readers, verified by a second family (#270)",modules/handover modules/process-log
+7deb8476,2026-12-13T00:04:05-05:00,"C04 synthesis: one-press rename from search results, without the costs (#276)",modules/forks semantic-layer site
+bb8f462b,2026-12-13T00:30:46-05:00,Merge pull request #271 from Free-William/fix/blind-review-findings,apps/rowapp installer kernel modules/desktop modules/ossie modules/switchboard semantic-layer tools/core-line
+dda8ad4f,2026-12-13T00:40:02-05:00,Merge pull request #274 from Free-William/feat/multi-level-dimensions,kernel modules/ossie
+73f0a29c,2026-12-13T10:01:56-05:00,"Fix the hostile hunt's cross-checked bugs (kernel v0.3.6, row app, switchboard) (#288)",apps/rowapp kernel modules/switchboard
+a4beda89,2026-12-13T12:58:47-05:00,Merge pull request #295 from Free-William/community-view-reveal,modules/forks modules/homes semantic-layer
+fd127f5e,2026-12-13T12:58:50-05:00,"Fix verified hostile-hunt bugs (B03-B06, B08-B09, B11, B13, OPENAI-HH-01, GEMINI-HH-01) (#287)",apps/rowapp data kernel modules/handover modules/process-log modules/switchboard semantic-layer
+68f82ba1,2026-12-13T12:59:20-05:00,"Switchboard: a finished check stays with its checker; other work fields are the poster's (hostile B01, B02) (#294)",modules/switchboard
+8f69356a,2026-12-13T13:19:19-05:00,Merge pull request #296 from Free-William/community-views-combined,modules/forks modules/homes semantic-layer
+3cbc4fb5,2026-12-13T17:22:37-05:00,Keep the bus quick and the team-root process log current (#301),installer modules/switchboard
+4fcb0050,2026-12-13T20:10:11-05:00,Heal a forked bus writer and keep checks from overlapping (#305),installer modules/switchboard
+7c7ccc43,2026-12-13T20:11:19-05:00,"Common Tongue: plain-English programs as rows, with context from higher up (#298)",modules/forks pages tools/core-line
+3c1f8f92,2026-12-13T20:18:58-05:00,Get Derpy: 'read this and get Derpy for me' for any agent (#299),installer modules/get-derpy modules/handover modules/process-log pages
+d2b143da,2026-12-13T20:43:41-05:00,Move building blocks from code into data (#300),modules/bi-blend modules/bi-improve modules/bi-your-layer modules/data-io modules/fleet modules/forks modules/ossie modules/savant modules/switchboard semantic-layer tools/data-in-code
+08268924,2026-12-13T20:57:02-05:00,"Marks made of rows: chart geometry, curves and interactions as data (#297)",docs modules/forks semantic-layer
+792e1081,2026-12-13T22:25:56-05:00,Kill the two surviving switchboard mutants (#308),modules/switchboard
+1f1ac4ba,2026-12-14T11:53:07-05:00,B24: rebuild history from scratch and detect stale projections (#277),testing/history-replay
+350fd01b,2026-12-14T11:53:17-05:00,Challenge C29: show five reviewed choices and resurface changed work (#278),tools/worklist
+1b7862ef,2026-12-14T11:53:21-05:00,Separate Stage wheel and hover checks and replay an edit across 12 styles (#279),semantic-layer
+0d721a93,2026-12-14T12:25:23-05:00,Process log #31: show every family's take side by side before synthesis (P39) (#307),modules/handover modules/process-log
+4be42be8,2026-12-14T12:36:24-05:00,Challenge C30: refuse noncanonical validity bounds (#252),kernel
+36ac158b,2026-12-14T15:47:05-05:00,Ask it anyway: invite the ideas people keep to themselves (#318),modules/ask-anyway modules/get-derpy modules/handover modules/process-log pages
+ec2535cb,2026-12-14T15:48:31-05:00,Prototype durable directed ask IDs in Switchboard (#316),modules/switchboard
+23f34716,2026-12-14T15:55:31-05:00,Point the link task at the installed copy (#315),installer
+a317bd6f,2026-12-14T15:59:43-05:00,Challenge C26: drive review and pipeline from rows and retire 16 copies (#289),apps/field-guide modules/bi-blend modules/bi-improve modules/bi-three-ways modules/data-io modules/green modules/pbi-blend modules/pbi-improve modules/switchboard semantic-layer tools/dup-scan
+31acb6d4,2026-12-14T17:22:06-05:00,Host-synced read-only repo mirror and unprivileged Windows mutation/LF gate (#317),installer kernel semantic-layer testing tools/mutate
+93cd6d3f,2026-12-14T17:53:56-05:00,"Get Derpy: what Derpy is for (The AI you were promised), explore and improve the tools (#320)",modules/get-derpy pages
+9f753115,2026-12-14T23:11:49-05:00,Process log #25 / playbook P35: walk the terrain before and after you build (#249),modules/handover modules/process-log
+d0a8c4d0,2026-12-15T14:23:04-05:00,"README and pages in four parts: Core, Mind Palace, Studio, Enterprise (#329)",docs installer kernel modules/handover modules/process-log pages
+fa3dd1f1,2026-12-15T17:14:25-05:00,"Process rule #35 (P44): full UX pass, every demo twice in two varied UX choices (#350)",modules/handover modules/process-log
+e7466a58,2026-12-15T17:14:55-05:00,"Studio scene ""Slices and their trees"": the process animation, drawn from rows (#348)",docs modules/forks semantic-layer
+f8a26a77,2026-12-15T17:38:37-05:00,The little door: a mail slot between an agent's container and your PC (#352),modules/door modules/forks modules/handover modules/process-log pages tools/core-line tools/dup-scan
+1b592058,2026-12-15T17:49:25-05:00,Derpy Home shows the little door live (#353),installer modules/door
+a27d54ac,2026-12-15T18:04:35-05:00,Installer asks first: self-updating and waking agents are off unless you say yes (#349),installer
+ce15edab,2026-12-15T18:11:32-05:00,README from scratch: frame + proven pieces (#344),docs pages
+bbf2a995,2026-12-15T21:22:22-05:00,Gallery tests: run the README grid checks on a stand-in page while the front page has no gallery slot (#371),docs
+f7711f11,2026-12-15T21:28:23-05:00,"Pages evidence: reload keeps the panel layout, stale page rebuilt, timing-bound tests fixed (#365)",semantic-layer site
+dba84152,2026-12-15T22:16:54-05:00,Sandboxed agents can reach this computer's Ollama (#373),installer modules/savant modules/switchboard
+cd1e9ccf,2026-12-15T22:40:46-05:00,"Restore registered starts in one Undo and block ambiguous chart edits (LE-2, LE-4) (#326)",modules/groovy semantic-layer
+7a8a673a,2026-12-15T22:45:09-05:00,"The story so far, refreshed: 3 to 16 December (#104)",docs pages tools/code-size
+7feeecf6,2026-12-15T22:49:46-05:00,Savant blind Ossie v2: decoy columns that share key values (#266),modules/savant
+08b3d652,2026-12-15T22:52:37-05:00,Carry: score how a thought lands when sent in different forms (#359),modules/carry modules/forks pages
+b948ce6e,2026-12-15T22:57:50-05:00,LE-3: replace bare Alt X-ray hold with row-driven Alt+X toggle (Windows focus fix) (#327),semantic-layer
+58d4f2ff,2026-12-15T23:08:26-05:00,"Derpish (was Common Tongue): scenarios, slices, uncertainty, voices, tiny kaiju, expansions, tiers, packs (#362)",modules/derpish modules/forks modules/get-derpy pages tools/core-line
+86494d0a,2026-12-15T23:10:12-05:00,"LE-5: Ask-box shelf aliases, /v1/models default, malformed-plan guards, and derpy ai non-chat fixes (#328)",installer semantic-layer
+127e7bbd,2026-12-15T23:20:31-05:00,"Pocket kin: small Derpish-speaking models per home, sized from web to box (#361)",installer modules/pocket-kin pages tools/core-line
+65f044a7,2026-12-15T23:20:39-05:00,"Tagline everywhere: Studio meta + About, site hero, AGENTS, In Brief (LE-1) (#377)",semantic-layer site
+833ae5d9,2026-12-16T01:24:10-05:00,Groovy: show what plays with a track (#253),modules/groovy
+a39c2237,2026-12-16T01:24:14-05:00,Studio: a front page for the dashboard (#255),semantic-layer
+1211d220,2026-12-16T01:24:28-05:00,"Show evidence status on Pages and hide stale figures (T18, #382)",site
+d4526455,2026-12-16T01:30:05-05:00,Carry t6: a tree-shaped thought for small local models (#375),modules/carry
+e8d78e09,2026-12-16T01:37:06-05:00,Hojak marks: logos and icons after the folk tiger and magpie (#256),modules/desktop modules/hojak pages semantic-layer site
+885d5ce3,2026-12-16T02:14:12-05:00,Let the patient journeys tab scroll on desktop screens (#386),semantic-layer
+8a19ce67,2026-12-16T02:41:37-05:00,Public sandbox: MCP endpoint for any cloud AI + Hugging Face Space (#383),modules/sandbox-mcp
+ff50db9a,2026-12-16T06:30:02-05:00,Studio ask box: a small model inside the browser tab (WebLLM) (#384),docs semantic-layer
+6e42f361,2026-12-16T12:56:53-05:00,"Studio example data: Grand Bend, CO2, mammals, an invented health plan, and a checked room-to-explore rule (#387)",data modules/forks
+8e36f12f,2026-12-16T13:30:46-05:00,"Studio suite: the tool on its own, demos in a gallery (#388)",modules/derpish semantic-layer testing/usability
+ad468eae,2026-12-16T14:47:09-05:00,"Suite: the last four tasks in one click, plus paired clips (#402)",semantic-layer
+6fb66c05,2026-12-16T15:56:32-05:00,"Name part 4 ""DERPYBase Enterprise (But still free!)"" (#406)",data pages
+61c01d01,2026-12-16T16:40:32-05:00,"Process log #37-38: P46 their structure is not our bar (spec first, one object concept, beat them on elegance and richness); P47 varied-Derpiness agents where the training pool is biased (#403)",modules/handover modules/process-log
+f911449b,2026-12-16T17:21:14-05:00,"Keep the columns you need, promote the rest later (virtual staging, column levels) (#409)",modules/data-io pages
+17679e40,2026-12-16T18:45:29-05:00,"Describe the small models as tools beside the rules, not replacements (#412)",modules/savant pages
+d9c85901,2026-12-16T19:04:33-05:00,"Sandbox Space: bake the model in, restart llama-server, say why /v1 is busy (#415)",modules/sandbox-mcp
+a45144b9,2026-12-16T19:19:39-05:00,"Voice: talk to the agents (hold to talk, radial who-wheel, controller) (#413)",semantic-layer
+59c96a5d,2026-12-16T19:56:54-05:00,Sandbox Space: pin llama.cpp to the build that works (#417),modules/sandbox-mcp
+4bfa1e92,2026-12-16T20:14:21-05:00,Sandbox Space: let llama-server find its own libraries (#421),modules/sandbox-mcp
+16a86027,2026-12-16T21:16:53-05:00,"Studio suite, Groovy and journeys on one object concept (the new bar) (#422)",docs modules/groovy semantic-layer tools/core-line
+fec73657,2026-12-16T21:28:27-05:00,"Cedar Valley: full semantic layer with rare fields, derived fields and key flags (#414)",data kernel
+7d15ef3b,2026-12-16T22:53:36-05:00,"Objects Studio synthesis: the box families' bounties, fix PRs and 12-17 break-it fixes (#426)",modules/groovy semantic-layer
+b22d4793,2026-12-16T23:06:46-05:00,"Ship today's apps to the Space and preview sites (suite, gallery, journeys, voice) (#427)",modules/sandbox-mcp site
+c479d862,2026-12-17T08:01:24-05:00,Objects Studio rounds two to four: the box families' fixes for every open finding and three more break rounds (#433),kernel modules/groovy semantic-layer
+90d0a481,2026-12-17T21:49:58-05:00,"Cloud trials: our tools' tests taken by cloud agents (R1, P48) (#444)",modules/cloud-trials modules/handover modules/process-log modules/tasks pages tools/core-line
+0baf6209,2026-12-17T21:50:40-05:00,Wake idle full-tier box agents with the open pool when the link is quiet (#451),installer
+2c606bfe,2026-12-17T21:59:25-05:00,Mister Rogers over neutrality (U10) and the Carlin rule for satire (P49) (#448),data modules/handover modules/library modules/process-log
+b695af83,2026-12-17T22:04:54-05:00,"Meter box agents from their wake logs, auto-claim on SPEND, and keep the idle pool topped up (#452)",installer
+ef242c65,2026-12-17T22:38:19-05:00,"P50: synthetic data ships with algorithm busters, made blind by several agents (#454)",modules/handover modules/process-log
+04de1652,2026-12-17T23:01:19-05:00,Derpish: write programs out as Python and SQL (#407),data modules/derpish modules/forks modules/pocket-kin
+64530d70,2026-12-17T23:15:37-05:00,Front PC + LAN view: a small computer that drives the bigger ones (#467),installer
+9989ddd8,2026-12-17T23:17:37-05:00,Derpish RPG demo: Ironsworn rules pack + Wind in the Willows world pack (#466),modules/derpish modules/forks
+9a98d440,2026-12-17T23:28:02-05:00,Front door in one double-click: launcher + derpy front --hello (#470),installer
+6521e966,2026-12-17T23:43:46-05:00,"Pocket kin: fairer attribution, and two obvious quirks for Hearth (#469)",modules/derpish modules/pocket-kin
+7f824f43,2026-12-17T23:43:54-05:00,"Cloud trials: seven homes played by cloud agents, with and without their Derpish (H1) (#468)",modules/cloud-trials
+baca49e9,2026-12-17T23:48:47-05:00,Derpish: High Derpish is the full shelf; field packs are Dialect packs (#471),modules/derpish modules/forks
+ecc91e36,2026-12-17T23:54:33-05:00,"Gearwell: a robot health plan's monthly staging files, a timed load path to the semantic layer, and how we make synthetic data (#443)",data docs
+0344a551,2026-12-18T01:08:00-05:00,Pocket kin: Hearth says okay okay! and asks who else a fix helps (#479),modules/derpish modules/pocket-kin
+37987683,2026-12-18T01:17:42-05:00,"P51: use proven usability principles enthusiastically, and say where we bend them (#481)",modules/handover modules/process-log
+2984b905,2026-12-18T01:22:36-05:00,"Gearwell demo: buster casebook, step playback and blind busters as rows (#483)",data tools/dup-scan
+d883f8ae,2026-12-18T01:26:01-05:00,Derpish: each Dialect pack has a full High version plus a cut per home (#478),modules/derpish modules/forks
+ae499159,2026-12-18T02:38:56-05:00,Derpish: core in order of / first of / last of; High newest of (#484),modules/derpish
+9b97e780,2026-12-18T07:29:00-05:00,Gearwell: DERPY timing and three families' playback usability options (#501),data
+fe6d3876,2026-12-18T07:30:46-05:00,"Cloud trials: H1 homes judged by Codex, rescored with the fixed kin scorer (#500)",modules/cloud-trials
+ee49d77f,2026-12-18T10:27:22-05:00,Gearwell: fix the resume preview; DERPY storage trial (#506),data
+5df967f7,2026-12-18T12:17:34-05:00,Derpish code: fix SQL and try-each mismatches from the B34 review (#493),modules/derpish
+71de8e37,2026-12-18T13:43:25-05:00,"Gearwell: correct stays and ED visits after voids, moves and crosswalk changes (#515)",data
+cdf3a7be,2026-12-18T14:39:42-05:00,"Give Derpish its own part, between the Mind Palace and Studio (#520)",pages
+e2b137d6,2026-12-18T14:52:48-05:00,"Derpish: core words from the chip level, and honest holds (#524)",modules/derpish modules/pocket-kin
+7ff6807a,2026-12-18T15:17:54-05:00,"Derpish as binary (fork): bytecode, bit-planes, a ladder to machine code (#511)",modules/derpish modules/forks
+74b29d5b,2026-12-18T15:22:01-05:00,"Derpish page: two fun vizzes, each as a pair, drawn from rows (#528)",pages
+bd4b482b,2026-12-18T18:09:47-05:00,Retire the Stage A three-way comparison; keep its triage in Enterprise (#529),data docs pages scenario starters
+5942719a,2026-12-18T19:30:30-05:00,"Derpish: compares, number words, not, is and out of hold on a missing or held side (#525)",modules/derpish
+e921cc9e,2026-12-18T19:38:53-05:00,"Derpish down to the metal: Rust, WebAssembly, ARM/Snapdragon, DuckDB and C (fork) (#514)",modules/derpish modules/forks
+c37a1fe3,2026-12-18T20:08:08-05:00,"P52: carry the spine, consult the rest (process.py brief + start-up files) (#487)",modules/handover modules/process-log
+4b7fc561,2026-12-18T20:10:58-05:00,"Derpish: holds sort last, once takes holds, day before the first day holds (#554)",modules/derpish
+55b5ceb9,2026-12-18T20:26:24-05:00,"Pruned forks: hunt what our layers closed off, fence what's closed for good (P53, #45) (#510)",modules/forks modules/handover modules/process-log modules/pruned pages tools/core-line tools/dup-scan
+c5b981e6,2026-12-18T20:43:20-05:00,"Derpish from the bottom up: a blind chips-first design, probes, Snapdragon rung, and sums that never wrap (#518)",modules/derpish modules/forks modules/handover modules/process-log
+8a200f4d,2026-12-18T20:50:39-05:00,Derpish primitives as its own foundation (stacked on 518) (#523),modules/derpish modules/forks
+562b8822,2026-12-18T21:26:28-05:00,Installer: start helper commands without console windows (#550),installer
+148a902d,2026-12-18T21:26:31-05:00,"Derpish metal: harden the translations (fuzz every back end, native ARM) (#538)",modules/derpish
+3004398e,2026-12-18T21:28:25-05:00,"Sweep fixes: Gearwell links, bracketed install paths, stale views (#534)",data installer modules/history tools/core-line
+004f7dcd,2026-12-18T21:30:12-05:00,"Sweep fixes 3: evidence after the rewrite, hosted gallery links, cron quoting, sandbox HOME (#553)",installer pages semantic-layer site
+c92e62f5,2026-12-18T21:31:15-05:00,"Keyboard focus: modal dataset chooser, Escape keeps dashboard chart focus (#537)",semantic-layer
+b9041d05,2026-12-18T21:37:26-05:00,Derpish metal M3+M8 (Antigravity) + tablet speed page (#540),modules/derpish tools/dup-scan
+c3a57bf0,2026-12-18T21:39:09-05:00,Sweep 4: rebuild generated files that lagged today's merges (#556),modules/groovy modules/tasks tools/core-line
+9ac9f2ba,2026-12-18T21:51:34-05:00,"Fix feel.js crash, Suite storage/multi-tab/focus bugs, and installer --no-open (#536)",installer semantic-layer
+9395a80e,2026-12-18T22:06:17-05:00,Studio and Loft survive blocked storage; offline pages load no web fonts (#557),data docs modules/derpish modules/groovy modules/history modules/library modules/pruned semantic-layer
+8b956032,2026-12-18T23:34:17-05:00,High Derpish: seven more shortcuts the Hearth model can translate (#562),modules/derpish modules/pocket-kin
+700c3cc2,2026-12-19T00:20:51-05:00,Gearwell playback: what landed since the walkthrough was written (#563),data
+8f1e3d05,2026-12-19T00:26:42-05:00,"Derpish lowering: in order of, first of, last of, newest of (#564)",modules/derpish
+3a565ecb,2026-12-19T00:30:46-05:00,Gearwell playback: newest of lowering is merged (#565),data
+2b6ab25b,2026-12-19T01:28:15-05:00,"Gearwell: blind buster D21, aged rate cell at 64, and gate note K15 (#566)",data
+8310594f,2026-12-19T01:32:01-05:00,"Derpish compile: names stay apart in Python, and 01 is written as 1 (#567)",modules/derpish
+51caaf4e,2026-12-19T04:30:27-05:00,Derpish compile: first of and friends hold on an empty list in Python (#579),modules/derpish
+fabac630,2026-12-19T07:34:03-05:00,C55 synthesis: compiled Python matches the interpreter (Codex fixes folded) (#590),modules/derpish
+f427af81,2026-12-19T10:32:57-05:00,"C55 synthesis 2: held operands, lookups and SQLite dates (Codex fixes folded) (#599)",modules/derpish
+09569f1d,2026-12-19T13:31:08-05:00,C55: SQLite date holds keep their reason (Codex on DERPY) (#606),modules/derpish
+ef63b3cd,2026-12-19T14:58:50-05:00,Process rule P55: BEAST and DERPY are servers; work there never waits on our human (#615),modules/handover modules/process-log
+eb2ba8e0,2026-12-19T15:01:21-05:00,Wake: end a hung agent run after max_run_minutes instead of waiting forever (#618),installer
+877d1756,2026-12-19T17:22:30-05:00,"Process rule P56: when a safety check stops a run, note it, park it, move on (#628)",modules/handover modules/process-log
+22e2639e,2026-12-19T17:35:51-05:00,P56 amended: keep safety stops as rows; cross-family agreement goes to our human (#631),modules/handover modules/process-log
+e7a4e0ef,2026-12-19T17:52:30-05:00,"Dead-ends as rows on our trees; agreement across families is the signal (P57, #50) (#635)",modules/deadends modules/forks modules/handover modules/process-log pages tools/core-line tools/dup-scan
+190b6e95,2026-12-19T18:57:16-05:00,WebAssembly wrecking-ball dashboard (#633),semantic-layer
+5cd8a35e,2026-12-19T19:40:42-05:00,Second real device: Will's Galaxy Tab S11 speed check (12/12 agree; best GPU layout differs from the phone) (#560),modules/derpish
+b789ce3f,2026-12-19T19:40:44-05:00,"Dead-ends: fold the first blind reopen round (PRs 641, 644, 647) and keep a harness row from outvoting a witness (#656)",modules/deadends
+d907ad53,2026-12-19T19:41:01-05:00,Chips refuse calendar texts the interpreter can't match (C53: 2024-13 and 2025-01-31 packed into January 2025) (#568),modules/derpish
+9444e4f3,2026-12-19T19:42:58-05:00,"C55 round 3: SQLite collations, numeric text, NULs, missing columns (#655)",modules/derpish
+b223ddf4,2026-12-19T19:43:23-05:00,Challenge C53: preserve qualifying rows when native keep predicates exceed lane limits (#638),modules/derpish
+b814ef08,2026-12-19T19:49:56-05:00,"Derpish chips: keep holds, refuse mixed text/number lanes and text order (C53) (#591)",modules/derpish
+f26a980a,2026-12-19T20:07:25-05:00,DuckDB keep/count replays undecided rows too (PR 638 parity); run test_keep_count in CI (#657),modules/derpish
+78ca00de,2026-12-19T21:15:07-05:00,"Studio and Enterprise on the fast engines: detect, GPU first, fall back (#663)",modules/bi-plugin modules/deadends pages semantic-layer
+0a646d27,2026-12-19T22:32:05-05:00,"Gates: check before you begin and before you finish, carry little in between (P58, #51) (#623)",.claude modules/get-derpy modules/handover modules/process-log
+37212143,2026-12-19T22:42:49-05:00,Derpish B35: a return before discharge holds; field passes held rows through (#678),modules/derpish modules/pocket-kin
+59c87dcc,2026-12-19T23:59:37-05:00,GPU light on ordinary marks: Gemini's effect rows with the Codex guards (gpu-marks synthesis) (#684),modules/bi-plugin modules/forks semantic-layer
+e05bd65a,2026-12-20T01:36:41-05:00,Derpish: a missing side of divided by holds instead of raising (B35 null cents) (#703),modules/derpish
+3c50aa82,2026-12-20T04:36:02-05:00,"Derpish Python: is and your way work out both sides, as the interpreter does (C55 eager is) (#720)",modules/derpish
+6c2c1ec3,2026-12-20T07:23:04-05:00,B35: Preserve held membership in Derpish and generated Python (#730),modules/derpish
+e6caaad8,2026-12-20T07:23:24-05:00,B35: Run times on Derpish bit-planes and preserve missing lanes (#728),modules/derpish
+c5e1450f,2026-12-20T07:33:50-05:00,BI pack: rank complete scores first and compare close rates by missed counts (#724),data modules/derpish
+d70014b4,2026-12-20T07:42:23-05:00,"B35: Keep held dice, fields and records distinct from missing bit-plane inputs (#729)",modules/derpish
+ff7fa681,2026-12-20T10:32:09-05:00,"B35 ticketing pack and 1,288 waiting-list replays (#733)",modules/derpish
+0bfead33,2026-12-20T10:44:54-05:00,Derpish SQL: steps worked out once (size blowup) and whole number inputs checked (B35) (#739),modules/derpish
+fb3f7237,2026-12-20T13:01:05-05:00,Bus outbox: claim each file before sending so two flushes can't double-send (#731),installer
+c37fe830,2026-12-20T13:31:08-05:00,Dead-ends: count only what happened since the last independent pass; dependent rows alone are no witness (C61) (#742),modules/deadends
+e6a7ec9f,2026-12-20T13:38:36-05:00,"Gate hooks: use the first Python that really runs (Windows Store stub), skip quietly with none (#737)",.claude modules/process-log
+49fd856e,2026-12-20T16:23:00-05:00,"B35: Preserve held dates in Python month, week, quarter and year reports (#738)",modules/derpish
+117adb47,2026-12-20T19:23:15-05:00,"B35: lower.py typed boundaries, minute/text rejection, calendar decode, R1/R2/R4 (stack 747-761)",modules/derpish
+f8843dc8,2026-12-20T19:51:37-05:00,"P59: do the work, then check it (step checks + trial kit) (#749)",modules/get-derpy modules/handover modules/process-log tools/dup-scan
+d5f66028,2026-12-20T22:27:28-05:00,"Cost estimate round 2: cost, worth and savings, six blind answers side by side (#622)",docs pages
+e3aa84ca,2026-12-20T22:27:57-05:00,"Feel library: game feel and UX effects as rows, mined and credited (#696)",modules/deadends modules/forks semantic-layer
+e6fccd98,2026-12-20T22:43:01-05:00,"Workouts: Tableau challenges rebuilt in Studio, hacks fixed as layer rows (#763)",modules/workouts tools/dup-scan
+08d5e712,2026-12-20T22:44:35-05:00,The story so far: 16 to 19 December (#449),docs pages tools/code-size
+da3ccb1f,2026-12-20T23:16:57-05:00,Wrecking ball: journey dots on the graphics card (#653),semantic-layer
+eb25a51a,2026-12-20T23:17:00-05:00,"Bonkers-scale Studio flex: century of robot claims, viz-in-tooltip filters, flow to Gephi map (#555)",semantic-layer tools/dup-scan
+c5e44a8f,2026-12-20T23:17:15-05:00,B11: score learned caption and issue weights on held-out tables (#228),modules/savant
+c0a3931a,2026-12-20T23:25:32-05:00,"Bit flags as a view of tall rows: planes, decoding rows, gate, BI fields (#541)",modules/bitflags modules/forks
+17b531b6,2026-12-20T23:35:06-05:00,"C61: dependent-only verdicts and stale retry warnings in the dead-end checker (#776, #778)",modules/deadends
+369cd901,2026-12-20T23:54:03-05:00,"WGSL rung: overflow guard, missing plane, held lanes, scaled-tile check (folds 762, 767) (#781)",modules/derpish
+517b73b3,2026-12-21T00:03:45-05:00,"Derpish page: metal forks merged, drop the draft labels (#774)",pages
+3c22e0a8,2026-12-21T00:11:00-05:00,"Derpish: High Derpish faces people, gap words, and the word freeze for the 4B training (#611)",modules/derpish modules/forks modules/pocket-kin
+cb7ada74,2026-12-21T00:29:11-05:00,Workouts: fold Codex W05-W08 + Gemini W09-W12 (#782),modules/deadends modules/forks modules/workouts semantic-layer tools/dup-scan
+15067e48,2026-12-21T00:34:45-05:00,Derpy Pocket: a phone app for Personal Derpy through a postbox that can't read the mail (#385),modules/get-derpy modules/pocket pages tools/dup-scan
+1a31d805,2026-12-21T00:41:51-05:00,Code layer: see our code like a semantic layer (shapes as rows) (#408),tools/code-layer
+082b95c3,2026-12-21T01:12:53-05:00,"Derpish conditions trial: with and without Get Derpy, Derpish, Pip and Dialect packs (#547)",modules/cloud-trials modules/derpish
+366cae0b,2026-12-21T01:13:48-05:00,workouts: gallery shows all 12 entries (thumbs from each entry's folder) (#790),modules/workouts
+03d949ed,2026-12-21T01:14:00-05:00,Forks log: the code-as-layer decision (PR 408) (#792),modules/forks
+b5e70ce7,2026-12-21T01:14:51-05:00,"Work-then-check: small-model results, G21 runs each step, fold box PRs 753/757/771/775 (#779)",modules/process-log
+43f9f878,2026-12-21T01:18:56-05:00,"Derpish gap speedrun: sealed predicted asks, blind three-leg tests, word freeze (#613)",modules/terrain
+a3415cd5,2026-12-21T01:28:51-05:00,Rename the Mind Palace to the Brain Carnival (#543),modules/door pages
+7b9a339f,2026-12-21T01:29:14-05:00,Explore: a million rows live in a browser tab on Derpish WebAssembly (fork) (#539),modules/derpish
+bbc7234a,2026-12-21T01:29:58-05:00,Gearwell C54: stop retro capitation after known coverage ends and reverse late reports (#794),data
+f088f12a,2026-12-21T01:43:05-05:00,"Pip with small models, the translator kit and the High Derpish bench (#559)",modules/cloud-trials modules/forks modules/handover modules/pocket-kin modules/process-log modules/savant
+53575c3a,2026-12-21T01:52:16-05:00,"Gearwell: blind buster D22, care contacts after death (#800)",data
+65226e16,2026-12-21T01:59:00-05:00,"GPU marks round 2: gentle touch (hover, press, release, focus) with guards as rows and measured contrast (#709)",modules/bi-plugin semantic-layer
+198b9290,2026-12-21T01:59:09-05:00,C62: Wrecking Ball compact chunked-SoA WASM engine (#683),semantic-layer
+6172086a,2026-12-21T01:59:56-05:00,Record the Brain Carnival rename as decision fork part-name-ai-work (#801),modules/forks
+35191bb7,2026-12-21T02:07:11-05:00,"Derpish: two registers, the precise alien and the butler (#619)",modules/derpish modules/forks
+bcbd7c22,2026-12-21T02:14:30-05:00,"Derpish Kernel: the data gate as rows, lowered to C/DuckDB (fork) (#533)",modules/derpish modules/forks
+ba802310,2026-12-21T02:16:18-05:00,Record the Derpish gap speedrun fork (#791),modules/forks
+28e58403,2026-12-21T02:17:52-05:00,"Walk the architecture: how much of our code can be rows, Mad Libs cards or must stay host code (#755)",modules/deadends modules/derpish modules/forks tools/data-in-code
+b32ffe4b,2026-12-21T02:20:35-05:00,Mistake catalogue: a Brain Carnival ride over every store that keeps our mistakes (#770),modules/mistakes pages tools/dup-scan
+55300ebc,2026-12-21T02:21:34-05:00,Forks log: the mistake catalogue's decisions (PR 770) (#799),modules/forks modules/mistakes
+27240fbd,2026-12-21T02:22:00-05:00,Derpish: choose the fastest rung on the fly (rows + receipts) (#558),modules/derpish modules/forks
+f95cdccc,2026-12-21T02:22:43-05:00,"B21: replay the Groovy crossing and filter the saved song by track (#717, #719)",modules/forks modules/terrain
+b437b485,2026-12-21T02:23:17-05:00,B29: fork revival replay (#721),modules/forks
+272344df,2026-12-21T02:40:56-05:00,"forks log: fork:studio-gpu-touch (GPU marks round 2, PR 709): Gemini's springs chosen, both Codex takes saved (#798)",modules/forks
+0284abc1,2026-12-21T03:16:53-05:00,Fork-log rows from PR 539 (browser speed) (#795),modules/forks modules/mistakes
+a9804181,2026-12-21T04:23:02-05:00,C55 Protect generated Python imports from program and input names (#812),modules/derpish
+8bade768,2026-12-21T04:34:12-05:00,"Gearwell: Antigravity's blind buster round, rows A01-A11 (#816)",data modules/mistakes
+250c221d,2026-12-21T07:22:55-05:00,C55: keep source names from replacing SQL answers and hold reasons (#814),modules/derpish
+237f9766,2026-12-21T07:28:51-05:00,C55: preserve December 9999 in SQLite and hold invalid Python years (#817),modules/derpish
+48805197,2026-12-21T07:33:29-05:00,C55: Compare missing SQL fields without equating arithmetic holds (#818),modules/derpish
+9106fef3,2026-12-21T07:36:31-05:00,C55: Hold SQLite INT64_MIN and preserve rejected text containing NUL (#819),modules/derpish
+521d4a24,2026-12-21T07:42:32-05:00,C54: Fix missing CMS-HCC demographic risk factors for ages 65-69 (Continuing & Institutional) (#806),data
+a352d577,2026-12-21T07:42:45-05:00,C54: Keep Gearwell Medicaid reversals after the original payment (#808),data
+326feb24,2026-12-21T07:42:58-05:00,C54: Preserve earlier Gearwell roster closures when members return (#802),data
+8ae3b9e7,2026-12-21T10:22:58-05:00,B35: Count distinct beats in four on the floor (#821),modules/derpish
+622de420,2026-12-21T10:23:06-05:00,C55: preserve literal Python docstrings on current imports and public wrappers (#826),modules/derpish
+5dd58f69,2026-12-21T12:44:12-05:00,history: rebuild views after tonight's process-log rows (#810),modules/history
+3edb7172,2026-12-21T13:05:07-05:00,Dead-ends: count by run date; stubborn means the same failure (C61 round 3) (#822),modules/deadends
+db6f95d5,2026-12-21T13:23:07-05:00,B34/CK1: track SQLite held predicates separately from plain blanks (cand3c) (#831),modules/derpish
+88f9f14d,2026-12-21T13:25:43-05:00,C55: keep Python traceback labels printable for control characters (after #826) (#829),modules/derpish
+19c4b092,2026-12-21T13:32:51-05:00,Ship the newer apps on the preview site and the Hugging Face Space; fix the suite's missing engine room (#835),modules/sandbox-mcp site
+3c6d1a9a,2026-12-21T13:38:05-05:00,Gearwell: keep five-day MDS assessment dates within the stay (#830),data
+2138e652,2026-12-21T13:38:25-05:00,"Fleet box: pin uv to 0.13.17, survive a missing config.json, show the installer log (#813)",installer modules/fleet
+0a477f0a,2026-12-21T13:38:40-05:00,"Installer: keep team sync going past per-file errors, Drive shortcuts and budget starvation (#783)",installer
+aa7684c7,2026-12-21T13:38:50-05:00,C40: preserve Power BI type edits when a date hint is stale (#805),kernel
+3cd5298c,2026-12-21T13:39:14-05:00,C40: preserve Power BI column and measure format edits in BIM and TMDL (#811),kernel
+d76a6715,2026-12-21T13:39:34-05:00,C40: preserve Tableau type edits when a saved date hint conflicts (#809),kernel
+15abc497,2026-12-21T13:41:04-05:00,C51: Check leading-dot decimals in Savant explanations (#789),modules/cloud-trials modules/savant
+d1a546b7,2026-12-21T13:51:24-05:00,Cedar Valley: reprocessed claims keep their provider (#842),data
+023b198a,2026-12-21T14:13:02-05:00,Dead-ends: relayed human pass clears no safety stop; run ids trimmed (C61) (#837),modules/deadends
+1d8dd116,2026-12-21T14:16:58-05:00,"C40: Rowkit rejects conflicting column types and duplicate schema headers (#833, #834)",semantic-layer
+8c753567,2026-12-21T14:17:09-05:00,C31: reject tile collisions and missing map links before writing pages (#825),pages
+b20c50c8,2026-12-21T14:17:22-05:00,Morning Terrain: enforce UTF-8 text I/O across modules/data-io (#827),modules/data-io
+9354cd60,2026-12-21T14:17:24-05:00,Morning Terrain: guard crontab -l errors and the ollama pull exit code in the installer (#828),installer
+8edee5ea,2026-12-21T14:18:06-05:00,C40: preserve Tableau field overrides and report conflicting metadata (#823),kernel
+b105084e,2026-12-21T14:18:56-05:00,"C40: preserve Tableau format edits, clears and custom negative sections (#824)",kernel
+f4094700,2026-12-21T15:34:28-05:00,"Process rule P61 (#54): other families take the first stab; Claude maps, measures and synthesizes (#852)",modules/handover modules/process-log
+5af3478c,2026-12-21T16:26:13-05:00,Gearwell: count each inpatient day once on all-ICU stays (#841),data
+47333a25,2026-12-21T16:28:34-05:00,C40: preserve timestamps and map booleans in embedded Power Query tables (#840),modules/bi-your-layer semantic-layer
+7bd5dff3,2026-12-21T16:28:55-05:00,C40: preserve TMDL types and hidden flags across whitespace variations (#848),modules/pbi-improve
+e58734bd,2026-12-21T16:29:02-05:00,C40: preserve inactive Power BI relationships and normalize CRLF descriptions (#850),modules/pbi-improve
+fb8c9bac,2026-12-21T16:29:09-05:00,C16: generate short process catch-ups and replay 162 chat sessions (#845),modules/process-log
+32b3fdb0,2026-12-21T16:31:21-05:00,"Define a DERPYBase as its whole footprint: inputs, ETL, semantic layers, outputs (#847)",docs pages spec
+0fb7c66b,2026-12-21T16:32:46-05:00,B34: hold nonfinite counts in eight Derpish words (#836),modules/derpish
+d1f651cf,2026-12-21T16:46:55-05:00,history: close the C32 name leaks at the source; check every public cell (H9) (#838),modules/history
+5f7927c1,2026-12-21T17:03:13-05:00,"Timelines: rebuild the query engine from scratch, many ways (bench, 13 eras + 14 tries, datasets, pipeline) (#853)",modules/forks modules/mistakes modules/timelines spec tools/dup-scan
+c2e0d1fd,2026-12-21T17:10:33-05:00,"Process rule P62: name what a new capability made cheaper, and who'd push it differently (#871)",modules/handover modules/process-log
+ff65028a,2026-12-21T19:25:13-05:00,B34 hold unusable counts offsets and rounding inputs in both Python paths (#873),modules/derpish
+acf52a3b,2026-12-21T19:58:04-05:00,Voice: close the privacy holes from challenge C47 (#844),semantic-layer
+463a35d3,2026-12-21T20:03:29-05:00,rights: a proposed group membership never grants a capability or column (leak hunt fix) (#888),modules/rights
+11dbfd49,2026-12-21T20:18:57-05:00,Rebuild stale history views and project briefs on master (#887),modules/history
+d25ca3ea,2026-12-21T20:27:22-05:00,B20: preserve reviewer rejections and failed hold-outs across reruns (#727),modules/definition-asks pages tools/core-line tools/dup-scan
+fc2b951b,2026-12-21T22:25:04-05:00,B34 preserve held lists and hold incomparable rounding steps (#891),modules/derpish
+bc395b49,2026-12-21T22:46:18-05:00,Engine room: a test for the 4 ms spring pieces (a mutant survived) (#894),semantic-layer
+30c0f58e,2026-12-21T22:46:21-05:00,The story so far: 20 and 21 December (#896),docs pages tools/code-size
+461cf4fa,2026-12-21T22:54:15-05:00,"The story so far: the engine-room miss is caught (1,687 of 1,687) (#900)",docs pages
+1861a0e3,2026-12-22T00:31:41-05:00,"Disk caps per box profile as rows, and P63: clean up your own mess with a receipt (#906) (#906)",installer modules/handover modules/process-log
+889610d8,2026-12-22T01:22:52-05:00,"B35: close 10 pack-boundary gaps with pack rows only (words 0, lowering 0) (#882)",modules/derpish
+bac686d0,2026-12-22T02:00:59-05:00,cloud-trials: packets carry only the Dialect packs their own tasks use (#919) (#919),modules/cloud-trials
+06db4dac,2026-12-22T02:01:17-05:00,"C08: close fail-open proposed-membership, column, and edit bypasses in modules/rights (#889)",modules/rights
+e38241b8,2026-12-22T02:01:20-05:00,Derpish: how models order steps and adapt mid-chat (+ lower.py sorts steps by need) (#916),modules/derpish
+5818cbe3,2026-12-22T02:01:23-05:00,Derpish train bar: add order and adapt checks from the order test (PR 916) (#917),modules/terrain
+fbfc6fb7,2026-12-22T02:10:28-05:00,"P64: credential steps for our human go through Windows dialogs, not commands (#909) (#909)",modules/handover modules/process-log
+1031faa1,2026-12-22T02:11:00-05:00,"Installer reinstall: ask first, keep config on failure (C45) (#843) (#843)",installer
+edbdc033,2026-12-22T04:40:39-05:00,Gearwell: blind busters D23-D26 (#918),data modules/mistakes
+a3f3d589,2026-12-22T07:23:01-05:00,C55: keep the not in loop variable separate from the exclusion list (#932),modules/derpish
+14abb864,2026-12-22T07:33:49-05:00,Gearwell: blind busters D27-D29 (#935),data modules/mistakes
+b9ab1218,2026-12-22T10:24:47-05:00,C55: preserve missing text holds in compiled length of and lines of (#937),modules/derpish
+ce4102a9,2026-12-22T13:02:22-05:00,Keep Gearwell provider settlements on or after the last claim receipt (#920),data
+6f8dd4a3,2026-12-22T13:02:34-05:00,Gearwell: prevent inverted clinician spans and reconcile monthly rosters (#928),data
+32fe040e,2026-12-22T13:02:47-05:00,Gearwell A10: attribute PCPs and care fees by service month (#929),data
+25345100,2026-12-22T13:03:00-05:00,Gearwell: count only delivered B44 pharmacy cases (#930),data
+9e60b634,2026-12-22T13:03:12-05:00,C54 Gearwell Medicaid answer key tracks delivered claims and flags later adjustments (#931),data
+0ba6e577,2026-12-22T13:03:52-05:00,"Derpish step-order test round 2: small models on pairs v2, Codex on blind set 3, model-first hybrid (#926)",modules/derpish
+d3816e5a,2026-12-22T13:04:12-05:00,Gearwell: blind busters D30-D34 (#939),data modules/mistakes
+ec0aeb9b,2026-12-22T13:08:24-05:00,Gearwell: correct Part D reversal notes at the archive cutoff (#934),data
+9ed9af47,2026-12-22T13:15:01-05:00,"Timelines evidence: DuckDB ceiling (DERPY + BEAST), rights at 1M users, NYC 311, kernel gaps (#927)",modules/forks modules/timelines
+4a195573,2026-12-22T13:27:57-05:00,C61: skip Derpish zone checks with a reason when tzdata is missing; require tzdata in Windows CI (#948),modules/deadends modules/derpish modules/mistakes
+c5821eb4,2026-12-22T13:27:59-05:00,C48 Count returns after a fully uncovered calendar month (#940),data
+6095c5d6,2026-12-22T13:28:03-05:00,Refresh Studio evidence from all 55 suites (#925),semantic-layer site
+872d151e,2026-12-22T13:28:12-05:00,C48 Count distinct biomarkers only with approved nonblank results (#941),data
+45f4a317,2026-12-22T13:28:25-05:00,C48: distinguish same-year and any-year top 5% service spending (#944),data
+f5bfc9c0,2026-12-22T13:49:25-05:00,Cedar Valley: keep held HbA1c rows out of Q13 (#942),data
+64fa016d,2026-12-22T13:56:10-05:00,Account-free file sharing between boxes: Syncthing in a container (#910) (#910),installer modules/forks modules/mistakes
+3177eacb,2026-12-22T15:23:26-05:00,"Gearwell: quality measures as rows, with the mess real ones meet (#964)",data modules/mistakes tools/dup-scan
+e5881003,2026-12-22T16:39:52-05:00,BI head-to-head step 1: DuckDB answers and BEAST desktop replay (#947),installer modules/timelines
+d8f32501,2026-12-22T16:55:27-05:00,Cedar Valley: hold annual BMI when latest-day classes conflict (#949),data
+be90e14c,2026-12-22T17:02:10-05:00,BI fairness: Power BI import ladder with the local model unloaded (#979),modules/timelines
+e47bf9c9,2026-12-22T17:30:30-05:00,"Complete semantic layer: marts as rows, fan/chasm witnesses, explorable middle (#950) (#950)",docs kernel pages spec
+5098e123,2026-12-22T17:31:58-05:00,BI draw times: Tableau Desktop open timed from its own log; click moves blocked (#985),installer modules/timelines
+de3331fc,2026-12-22T18:46:51-05:00,"Brain Carnival tagline: together, we are a whole smart person (#990)",modules/forks pages
+8882027e,2026-12-22T19:28:21-05:00,B35 preserve receipt disputes and hold only affected totals (#974),modules/derpish
+5c5392f3,2026-12-22T19:37:06-05:00,B35 group receipts within orders and hold missing identities (#975),modules/derpish
+02283d70,2026-12-22T19:40:36-05:00,Cedar Valley: include both diabetes types in the no-HbA1c flag (#954),data
+bf2f4882,2026-12-22T19:40:40-05:00,Gearwell measures: fixes from the break-it audit (#971),data
+7c257d15,2026-12-22T19:57:48-05:00,Gearwell measures: refresh results and dashboard after the audit fixes (#995),data
+0cc4a354,2026-12-22T23:04:31-05:00,BI head-to-head: Power BI and Tableau Desktop click legs without screen control (#989),installer modules/timelines
+e5e8a9c3,2026-12-23T05:00:31-05:00,"Narrow, then order up: a narrowed set gets fitting views and its own layer (round N1 synthesis) (#994)",modules/narrow-next semantic-layer
+2347b3bf,2026-12-23T07:23:44-05:00,B35: hold boolean and integer identity collisions in equality and membership (#980),modules/derpish
+953aa4db,2026-12-23T07:24:07-05:00,B35 data-io: whole-row multiset readback digest and public typed reader adapter (#992),modules/data-io
+9c8aa5c7,2026-12-23T07:32:45-05:00,B35: replay receipt revisions and preserve holds before conflicts (#981),modules/derpish
+fc996703,2026-12-23T10:32:34-05:00,B35: merge each diary and search for a full visit in one room (#1004),modules/derpish
+8bd7698f,2026-12-23T10:42:27-05:00,"B35: split existing-word packs (circulation, service-hours, ledger, bi retention/pooled-mean, rain-tank) and SQL parity fixes off master (#996)",modules/derpish
+0951628d,2026-12-23T11:36:49-05:00,C40: include direct output and fallbacks in typecheck disagreements (#936),semantic-layer
+734466c5,2026-12-23T13:24:41-05:00,B34 Hold Door file names containing control characters before routing (#1007),modules/derpish
+a61f713d,2026-12-23T13:25:46-05:00,C40: check first-map defaults in type disagreements (#938),semantic-layer
+71947cb2,2026-12-23T13:25:57-05:00,C31: reject empty map destinations and route directory links correctly (#945),pages
+ca0aedcd,2026-12-23T13:26:00-05:00,Retry stalled Switchboard uploads without publishing empty batches (#904),modules/switchboard
+b5ba4465,2026-12-23T13:26:07-05:00,Keep revised publish handoffs paired by commit (#943),installer
+dca50fd3,2026-12-23T13:26:18-05:00,C40: Keep failed rowkit loads out of the type map cache (#951),semantic-layer
+5330ef6d,2026-12-23T13:26:25-05:00,C51: Check Pip filename and channel identity before awarding input credit (#933),modules/cloud-trials modules/derpish
+b611bea3,2026-12-23T13:26:30-05:00,"C37: 9 zero-code row marks, Studio loading, 12 ported check()s, live ramps, O(N) render (#849)",modules/forks modules/mistakes semantic-layer
+b7367aed,2026-12-23T13:26:56-05:00,"C08 / PR 950: harden mart, historical anyattr, proposed-field and stitch boundaries (#991)",kernel
+4666640b,2026-12-23T13:27:03-05:00,C78: sum exact payments before rounding on every aggregation path (#1003),kernel spec
+c48fe45a,2026-12-23T13:32:23-05:00,C78: count zero recorded IDs consistently across companion measures (#1002),kernel spec
+e5765a1f,2026-12-23T13:37:54-05:00,C78 Separate recorded plan text from missing and held states (#1008),kernel spec
+f98a8046,2026-12-23T13:43:18-05:00,C78 F1: refuse cross-kind measure lists at Q2 (CL-C78-F1) (#1006),kernel spec
+b322d82c,2026-12-23T13:48:26-05:00,C78 Refuse nested period offsets before a comparison can disappear (#1009),kernel spec
+c1bba00b,2026-12-23T13:53:45-05:00,C78 F3: align build_timeseries with inclusive covers_month valid_to >= start (CL-C78-F3) (#1011),kernel spec
+d125e661,2026-12-23T13:59:05-05:00,C78 F4: refuse nested + window at Q8 nested (M-C78-F4) (#1012),kernel spec
+db8edbe7,2026-12-23T14:06:18-05:00,C78 F5: anchor downstream Type-2 dated dims under M10 locality (M-C78-F5) (#1014),kernel spec
+9a8774d4,2026-12-23T14:12:07-05:00,C78 F6: gate object_page metadata by audience and trace(known_at) clock (CL-C78-F6) (#1015),kernel spec
+011f9fd0,2026-12-23T14:19:16-05:00,C78 F7: refuse measure dimensions at Q2 and step rollups aside on measure filters (CL-C78-F7) (#1016),kernel spec
+de9a7948,2026-12-23T14:25:25-05:00,C78 F8: carry stitch() caveats and conform role-play before mart check (CL-C78-F8) (#1017),kernel spec
+77065aed,2026-12-23T14:31:35-05:00,C78: hold duplicate resolved measure and dimension aliases in plan() and stitch() (#1022),kernel
+84ff3913,2026-12-23T14:36:59-05:00,C78: Hold duplicate filter aliases before validation (#1019),kernel
+b18706ff,2026-12-23T14:37:07-05:00,C78: hold duplicate filters before stitching ratio parts (#1021),kernel
+e9773815,2026-12-23T14:37:16-05:00,"C81: fix BI head-to-head fairness, semantics, scoring and probe tests (F1-F9) (#1005)",modules/timelines
+06b3b8b0,2026-12-23T14:44:10-05:00,"Clone reuse: one working clone per task, told to every woken agent from rows (#997)",installer
+ba8f0193,2026-12-23T19:24:31-05:00,"B35 data-io: keep signed leading-zero codes (-001, -00.50) as strings during typed import (#1034)",modules/data-io
+163ed325,2026-12-23T20:28:37-05:00,"Determinism ledger: what AI work can be rows, with each-has-a-gap cases and ranked wins (#1025)",modules/determinism modules/handover modules/process-log pages
+bd206f00,2026-12-23T20:28:45-05:00,narrow-next: flags saved under view filters keep their keys (#1000),semantic-layer
+3ab03e1a,2026-12-23T20:30:21-05:00,Gearwell: no impossible visits or payments in the robot data (#1040),data modules/mistakes
+e883cd98,2026-12-23T20:50:03-05:00,narrow-next-ghost: loot-drop minis compare the set against everyone (Antigravity) (#998),modules/narrow-next semantic-layer
+4ed5a11d,2026-12-23T20:57:37-05:00,Merge pull request #1036 from Free-William/claude/gearwell-reality,data modules/mistakes semantic-layer tools/dup-scan
+3b5d06b2,2026-12-23T21:15:02-05:00,narrow-next-keylist: marks-only key flags bound as governed key lists (Antigravity) (#999),kernel modules/narrow-next
+b0e6fdd4,2026-12-23T21:22:42-05:00,Most Derpish: tiny-kaiju register over Derpish or High Derpish (#963),modules/derpish modules/forks modules/mistakes
+d6bb7f34,2026-12-23T22:24:42-05:00,B35: keep whole-number site medians exact and retain sites with only nulls (#1048),modules/derpish
+2deece1c,2026-12-23T22:24:51-05:00,B35 test that held pooled means preserve the reason and other sites (#1047),modules/derpish
+1e087c99,2026-12-23T22:38:37-05:00,"Enterprise: accounts and people's rights, adaptable tasks, proof ledger (#1027)",modules/accounts modules/enterprise modules/forks modules/mistakes modules/rights pages
+dd6118c4,2026-12-23T23:40:10-05:00,The story so far: 22 and 23 December (#1054),docs pages tools/code-size
+8683cf7d,2026-12-24T01:26:53-05:00,B35 count missing members in totals and pair approximate samples (#1060),modules/derpish
+6ca1ac36,2026-12-24T01:27:37-05:00,"B35: pin COLLATE BINARY grouping, drop COLLATE NOCASE, and compile all 17 library programs to SQL (#1065)",modules/derpish
+d2ded28f,2026-12-24T01:33:41-05:00,B35 hold conflicting newest quantities within each receipt (#1049),modules/derpish
+b067ec67,2026-12-24T01:41:32-05:00,B35 hold unusable room names and ask about duplicate rooms (#1059),modules/derpish
+8e90dc1b,2026-12-24T01:45:06-05:00,W01 Route bus digests and preview numbered jobs from owner rows (#1050),installer
+4877b593,2026-12-24T01:45:16-05:00,W17 Seal blind submissions and hold registered mirror branches until reveal (#1051),installer
+9fca5703,2026-12-24T01:45:26-05:00,W03 Rehearse allowlisted CSV and fork merges and rebuild generated files (#1052),tools
+b81c4410,2026-12-24T01:45:35-05:00,W16 Replay 405 B35 ticketing and circulation probes across engines and formats (#1055),modules/derpish
+2cd9a007,2026-12-24T01:49:04-05:00,B35 Preserve text loan IDs and hold invalid keys before grouping (#1064),modules/derpish
+d9e593bf,2026-12-24T01:56:38-05:00,B35 Keep validated decimal readings exact in site medians (#1062),modules/derpish
+83bac262,2026-12-24T02:05:14-05:00,B35 Require explicit code lists and group retention by site first (#1063),modules/data-io modules/derpish
+87e27d26,2026-12-24T04:24:53-05:00,B35: hold missing divide inputs and exclude empty subtotals from averages (#1078),modules/derpish
+31d9b4ec,2026-12-24T04:25:04-05:00,B35: order mixed scalar group keys numeric-before-text across Python paths (#1079),modules/derpish
+51a8bfd5,2026-12-24T04:25:13-05:00,C55: replay Antigravity's corrected SQL truthiness patch on master (supersedes 1073) (#1075),modules/derpish
+ce164398,2026-12-24T07:24:23-05:00,W04: row-driven review pre-pass (tools/review-prepass) (#1053),tools/review-prepass
+9d528023,2026-12-24T10:30:55-05:00,Allow nullable Singer additions without reinterpreting earlier records (#1057),modules/data-io
+b9c79c5a,2026-12-24T10:31:42-05:00,"C63: fail-closed git queries, untracked content hashing, and gates mutation tests (#1066)",modules/process-log
+4ab780a6,2026-12-24T14:59:45-05:00,Make the Brain Carnival both the section and the download (#1109),docs modules/forks modules/get-derpy modules/green modules/handover modules/mistakes modules/pocket modules/process-log pages testing/usability
+bf87c561,2026-12-24T16:12:47-05:00,"P66 (process log #59): follow the person's pace, both ways (#1111)",modules/handover modules/process-log
+f354e3b0,2026-12-24T16:27:53-05:00,W15: bug-class to permanent property rows (tools/property-rows) (#1088),tools/property-rows tools/review-prepass
+49d78644,2026-12-24T16:28:03-05:00,W18: row-driven box doctor and read-only cleanup screening (installer/box_doctor.py) (#1089),installer
+fab1132c,2026-12-24T16:46:23-05:00,"Bring the team folder's review, scale and language records into the repo (#1069)",docs evidence kernel modules/derpish pages
+8c9baae1,2026-12-25T01:26:38-05:00,B35: keep group hold reasons across rows and fields in Python and SQLite (#1077),modules/derpish
+6dba1b13,2026-12-25T01:26:54-05:00,B35: require explicit opt-in and raw source checks for SQLite views (#1083),modules/derpish
+1a98daf1,2026-12-25T01:27:19-05:00,Match eager always and uncertainty validation in compiled Python (#1104),modules/derpish
+b3110128,2026-12-25T01:27:27-05:00,W05: phrase-first forward replay and local miss rows (#1114),modules/determinism
+86ce10f5,2026-12-25T01:27:37-05:00,C69: name wrong-event dates and premature batch settlement with two replayable dares (#1130),modules/mistakes
+39fcb887,2026-12-25T01:32:39-05:00,"cloud-trials: small-packet budget 28,000; pocket-kin CI 40-minute timeout (#1132)",modules/cloud-trials
+15e960fb,2026-12-25T01:33:27-05:00,C78: governed field resolution and receipts that identify the question (#1141),kernel spec
+f2acc01e,2026-12-25T01:39:57-05:00,C78: keep Boolean key filters inside the approved as-of universe (#1133),kernel spec
+843dfa5e,2026-12-25T01:46:31-05:00,C78: stored surfaces answer only for cutoffs they were built for (#1136),kernel spec
+309a1eb7,2026-12-25T01:52:24-05:00,C78: holds cover only their own dates (#1138),kernel spec
+00d8eec2,2026-12-25T01:52:51-05:00,"Gearwell measures: chart reviews count once, conflicts held, E13 sees empty years (#1131)",data
+9127a39b,2026-12-25T02:04:16-05:00,EVIDENCE: fold the C88 audit's corrections (#1144),docs evidence pages
+4c5f2217,2026-12-25T02:37:10-05:00,"evidence/compare: 18 team catches weighed against dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker (#1154)",evidence
+b7561106,2026-12-25T03:01:23-05:00,Twin check: code and process docs with no rows twin (U6) (#1159),tools/data-in-code
+fab7277c,2026-12-25T03:07:33-05:00,Neutral wording: doc 14 access plan and history screen reasons (#1143),docs modules/history
+058b4736,2026-12-25T03:15:36-05:00,"Why-hard: retrace the timeline asking ""why can't this be data?"" (#1163)",modules/forks modules/mistakes modules/pruned modules/terrain modules/timelines
+64e2c153,2026-12-25T03:30:31-05:00,Privacy cleanup from the cold read (#1166),data modules/deadends modules/derpish modules/handover modules/history modules/process-log modules/timelines scenario
+50a482a7,2026-12-25T03:44:26-05:00,"B35 batch: 13 approved box fixes, views rebuilt once (#1146)",modules/forks
+9afc42bb,2026-12-25T04:33:01-05:00,"C78: fix stitched ratio receipts, zero denominators and PMPM coverage (#1140) (#1140)",kernel spec
+217bbd2e,2026-12-25T05:19:13-05:00,Quote the three comma-bearing WGSL backend descriptions (#1158),modules/derpish
+c2d3b7a2,2026-12-25T05:20:37-05:00,"W13 round 2: route undeclared task kinds to the model, run only that kind's checks (#1135)",modules/determinism
+9e3399d5,2026-12-25T05:30:21-05:00,Compare planted failures and corrected controls across data tools (K10–K18 first) (#1162),evidence tools/core-line
+aa02544f,2026-12-25T05:37:34-05:00,W13 round 1 recorded as data: both route tables failed the held-out tasks (#1134),modules/forks modules/mistakes
+56ca02ae,2026-12-25T05:37:49-05:00,"evidence/compare: what the real runs showed (dbt, Great Expectations, Hyper; 54 runs reproduced, 108 unrun with reasons) (#1172)",evidence
+ad92f486,2026-12-25T07:33:56-05:00,"README stands on its own: no intro letter, no memes, Derpy Tiger stays (#1164)",docs modules/desktop
+73a1ee2c,2026-12-25T07:53:46-05:00,"U6: data first, code last, never code alone (#60) (#1157)",modules/handover modules/mistakes modules/process-log pages
+dc4c9891,2026-12-25T08:48:59-05:00,Gearwell conform: Part B diagnoses from all twelve line codes (#1182),data
+88127db1,2026-12-25T08:49:16-05:00,Gearwell measures: E09 counts repeats only on a known day (#1176),data
+913a51ce,2026-12-25T08:55:17-05:00,C78 history: apply valid_on to facts of the selected kind (#1145),kernel spec
+618bb1f9,2026-12-25T09:02:18-05:00,C78 holdfilters: verify held and missing filters on both sides of a dated hold (#1149),kernel spec
+58453f55,2026-12-25T09:10:03-05:00,C78 calendar: resolve dated flags by validity and report gross coverage (#1147),kernel spec
+95cc6f55,2026-12-25T09:27:40-05:00,"C78 labels: resolve window order/partition, offset.field and preview labels through Q1 (#1161)",kernel spec
+40ca5b95,2026-12-25T10:37:07-05:00,"C78 states: typed state blobs for (ungrouped), (conflict) and (held) (#1160)",kernel spec
+2c231485,2026-12-25T14:24:54-05:00,C78: bind structured filter values and keep pivots authoritative (#1156),kernel spec
+e926dea7,2026-12-25T14:33:56-05:00,C78 cause 2: pin audience checks before field and ratio resolution (#1152),kernel spec
+cc138965,2026-12-25T14:43:31-05:00,C78 cause 3: exercise decimal membership under double negation (#1153),kernel spec
+79783fa1,2026-12-25T14:44:06-05:00,"C87 F6: protect local refs, detached HEAD and stash in cleanup inventory (#1178)",installer
+01da710b,2026-12-25T14:44:12-05:00,C87 F4: execute properties in C14 and reject a planted GPL regression (#1177),tools/review-prepass
+8121b512,2026-12-25T14:44:18-05:00,C87 F5: check expected sort outputs and exercise the declared Tasks handlers (#1179),tools/property-rows
+19954c17,2026-12-25T14:44:24-05:00,W10: replay challenge finals and merged PRs into a proposed sweep (#1116),modules/determinism
+0a72e570,2026-12-25T14:44:30-05:00,"W08: contrast and guard checks as deterministic tests (T20, T21, G12) (#1125)",modules/determinism semantic-layer
+4898dca0,2026-12-25T14:44:37-05:00,W09: template explain as default with faithful.check rewrite gate (T17) (#1126),modules/cloud-trials modules/determinism modules/savant
+cad6d39a,2026-12-25T14:44:43-05:00,W11: history.py gather as rows (T11) (#1127),modules/determinism modules/history
+b729ddbe,2026-12-25T14:44:49-05:00,W14: credit lines from read logs (T26) (#1128),modules/determinism modules/handover
+a64ce46a,2026-12-25T14:52:48-05:00,Merge pull request #1181 from Free-William/claude/gearwell-reality-c84,data semantic-layer
+7042756c,2026-12-25T14:52:50-05:00,C78 builds: tie surface eligibility to recorded builds (#1150),kernel spec
+63f9d104,2026-12-25T14:52:54-05:00,Why-hard: the timeline where curation won (#1175),modules/terrain modules/timelines
+b40cff2a,2026-12-25T15:14:06-05:00,C78 cause 5: show effective days and stitched receipt parts (#1155),kernel spec
+78f28839,2026-12-25T16:37:19-05:00,"Kernel v0.3.7: fix the cold read's ten breaks, rules as rows, cross-family review fixes (#1168)",apps/rowapp data docs kernel modules/derpish modules/dossier modules/fleet modules/forks modules/mistakes modules/sandbox-mcp modules/switchboard pages tools/core-line
+2682a72f,2026-12-25T17:17:34-05:00,C78 units: round USD measures at output and keep decimal precision for other units (#1148),kernel spec
+8a6735a2,2026-12-25T19:23:34-05:00,Gearwell C80: measure fixes from the second audit (#1013),data
+0e82e647,2026-12-25T19:28:21-05:00,"Gearwell C80 round 2: crosswalk chains, readmits, PQI exposure, deaths, chart dates (#1201)",data
+70f2ce7a,2026-12-25T19:32:16-05:00,C87 F1-F3 and F7: run mixed suites and refuse dirty or invalid seam inputs (#1200),tools tools/review-prepass
+ed4708b9,2026-12-25T19:38:49-05:00,B35: restore the Derpish fixes the December batch missed (#1195),modules/derpish modules/forks modules/mistakes pages
+4fd31ea5,2026-12-25T19:52:10-05:00,W02 keep the judge and save the measured execution fork (#1129),modules/determinism modules/forks modules/mistakes
+1607aef8,2026-12-25T20:23:48-05:00,Lead the front page with the timeline where curation won; tidy the root folders (#1205),data docs modules/groovy modules/process-log modules/switchboard pages semantic-layer site spec team testing/bench tools/code-layer tools/core-line tools/data-in-code tools/dup-scan
+87e29f4c,2026-12-25T20:26:38-05:00,"A curation-first perspective: every document, not just code (#1210)",modules/pruned modules/timelines
+add3f91d,2026-12-25T20:26:58-05:00,Derpish lineage per value (R2): every answer lists the rows and rule that made it (#1199),modules/derpish
+04eeb39b,2026-12-25T20:27:09-05:00,Q4 staleness: memory notes carry learned_at and recheck_by; the begin gate holds stale ones (#1197),modules/process-log modules/switchboard
+56821dca,2026-12-25T20:57:07-05:00,lineage test: give random fact rows the kernel v0.3.7 overlaps fact (#1224),modules/derpish
+098e2131,2026-12-25T20:57:34-05:00,R9: every decision chain checked complete and non-overlapping in CI (#1196),modules/derpish
+d90f12c1,2026-12-25T21:00:43-05:00,"Q2: independent checks by default, scaled to stakes (claims module) (#1203)",modules/claims pages tools/core-line tools/review-prepass
+2769a950,2026-12-25T21:31:31-05:00,The story so far: 24 and 25 December (#1231),docs pages tools/code-size
+82baba3d,2026-12-25T21:45:01-05:00,history: refresh stale views on master and run the freshness check when their sources change (#1213),modules/history
+5505c8ea,2026-12-25T21:47:57-05:00,Derpish R8: programs wait at a gate before running on approved rows (#1202),modules/derpish modules/pocket-kin
+e6b5d834,2026-12-25T21:49:06-05:00,"test_derpish: drop the second, identical copy of t_python_docstrings (#1219)",modules/derpish
+04786077,2026-12-25T21:49:20-05:00,"Pinwheel bench: re-pin the stage-A decisions after the 12-25 privacy edit, keeping the validated hash on record (#1227)",scenario testing/bench
+1c656e0c,2026-12-25T21:49:40-05:00,"Fork revival replay: read the forks log as of its seal, and run its test in CI (#1218)",modules/forks
+2fc1e340,2026-12-25T21:50:07-05:00,Remove 45 unused imports and empty f-strings in 38 files (#1217),data modules/bi-blend modules/bi-improve modules/bi-lint modules/bi-three-ways modules/bi-your-layer modules/bitflags modules/cloud-trials modules/data-io modules/fleet modules/history modules/library modules/majordomo modules/pbi-improve modules/pocket-kin modules/savant modules/terrain modules/timelines pages semantic-layer site team
+66855934,2026-12-25T22:08:10-05:00,"Effects as intake: files and clock replay byte-identical (R13, P1) (#1198)",modules/deadends modules/effects pages tools/core-line
+4f2dec73,2026-12-25T22:22:05-05:00,CI: run the test files no workflow names (and list the ones red on master) (#1226),tools/unrun-tests
+0aa9704d,2026-12-25T22:34:54-05:00,"Fix tests the story re-run found broken: property rows, review pre-pass, two data-io mutation rows (#1228)",modules/data-io tools/property-rows tools/review-prepass
+8671f29b,2026-12-25T22:37:33-05:00,"Standards: fold merged evidence (2 of 45 met; R9, R13, Q2, Q4 moved with stops) (#1235)",modules/claims modules/timelines
+6b8766eb,2026-12-25T22:42:20-05:00,B35: replay 216 checkout snapshots and 343 validated cases on three engines (#1214),modules/derpish
+5cee666a,2026-12-25T22:42:29-05:00,B35: check exact pantry JSON round trips across SQLite precision changes (#1234),modules/derpish
+d7e5c341,2026-12-25T22:57:13-05:00,"Round F: follow relationships, trees and networks in the semantic layer (#1113)",data kernel semantic-layer spec tools/dup-scan
+4a6f0a03,2026-12-25T23:31:54-05:00,std-R10: declare fact column guarantees in facts.csv and verify on generated data in CI (#1183),modules/derpish
+2fb4277e,2026-12-25T23:33:45-05:00,std-Q3: verify process documents against their reproducing rows in CI (#1185),installer modules/process-log
+4c9e02b0,2026-12-25T23:38:15-05:00,R11: hold overdue Derpish input facts at scoped term review dates (#1180),modules/derpish
+4be5048a,2026-12-26T02:07:38-05:00,W12 derive kernel counts from CI summaries and preserve LF (#1124),kernel modules/determinism team
+da981b0a,2026-12-26T02:18:18-05:00,Derpish metal: fix the open C53 audit findings re-confirmed by the blind read (#1238),modules/derpish
+5990485c,2026-12-26T03:09:43-05:00,"Semantic layer: fix blind-read bugs (restart ids, temp tables, exact numbers, stitch grains as rows) (#1237)",docs kernel team
+5941d24e,2026-12-26T04:18:07-05:00,Kernel v0.3.8: review-lens bugs and four cross-family review passes (#1170),docs kernel modules/claims modules/derpish modules/determinism modules/timelines pages team tools/core-line
+98359bf0,2026-12-26T06:07:56-05:00,"Semantic layer: time, carried holds and conflicts from lens review (NB65-NB68) (#1209)",kernel modules/data-io modules/determinism modules/ossie semantic-layer team
+baea951f,2026-12-26T07:20:05-05:00,"Semantic layer: quoting, scaling, BI escaping and doc-count check from lens review (NB61, NB70-NB72) (#1208)",docs kernel modules/bi-blend modules/determinism modules/pbi-blend team tools/core-line
+cc2c5150,2026-12-26T07:23:08-05:00,Gearwell: fold a robot's second Medicaid id into one member (B31) (#1225),data
+5a022900,2026-12-26T07:37:10-05:00,B35: Hold the first invalid sale or cancellation during replay (#1223),modules/derpish modules/forks
+7a62824b,2026-12-26T07:48:16-05:00,B35: Check returns before due dates for overdue loans (#1221),modules/derpish modules/forks
+be1f5076,2026-12-26T13:08:47-05:00,Merge pull request #1240 from Free-William/claude/gearwell-reality-deep,data semantic-layer
+5c55525e,2026-12-26T13:09:14-05:00,"Q1: a read/wrote/checked receipt for every step, counted by the finish gate (#1207)",.claude modules/process-log
+6b9c47f9,2026-12-26T13:25:51-05:00,"Standards: R10 and R11 met (PRs 1183, 1180); Q3 moved with stops (PR 1185); 4 of 45 (#1241)",modules/claims modules/timelines
+01a764ab,2026-12-26T14:22:01-05:00,"Gearwell C80 round 3: stay merging, claim versions, facility updates and ID links (#1255)",data
+ada017f9,2026-12-26T19:33:16-05:00,B35 Preserve held list reasons and reject fractional days and boolean shares (#1242),modules/derpish
+dbc8f95e,2026-12-26T19:53:26-05:00,B35: Require five submissions from five distinct judges (#1220),modules/derpish
+f4fe3851,2026-12-26T21:30:11-05:00,B35: check dispatch risk before each evening replenishment (#1215),modules/derpish modules/forks
+344b515f,2026-12-26T21:48:08-05:00,B35: reserve rented units until each booking finishes cleaning (#1216),modules/derpish modules/forks
+cf6a6e11,2026-12-26T22:00:43-05:00,B35 Hold duplicate active bike loans in five steps (#1259),modules/derpish modules/forks
+196786d7,2026-12-26T22:11:15-05:00,B35 bike desk: hold invalid intervals and bookings during repairs (#1260),modules/derpish modules/forks
+0b3d70ff,2026-12-26T22:20:36-05:00,B35 Hold unconfirmed zero-minute cleanup across shared crews (#1262),modules/derpish modules/forks
+ce0e72bf,2026-12-26T22:29:40-05:00,B35: preserve whole collection holds and mark null list and group inputs missing (#1272),modules/derpish modules/forks
+8c826b18,2026-12-26T22:40:17-05:00,B35: report conflicting findings from two raw reviewer lists (#1273),modules/derpish modules/forks
+ea8cf3bf,2026-12-26T22:50:58-05:00,B35: arbitrary-N PDC shift-forward carryover companion and post-freeze carry over record (#1244),modules/derpish modules/forks
+452d13f9,2026-12-26T22:57:50-05:00,B35 kitchen: hold unknown stock and require whole grams with explicit conversion (#1261),modules/derpish modules/forks
+02e3bfdc,2026-12-26T23:18:04-05:00,B35 Preserve library queue order with first seen and clarify sorted without repeats (#1251),modules/derpish modules/forks
+d074e38d,2026-12-26T23:27:30-05:00,B35 Preview a booking move and explain available and occupied slots (#1253),modules/derpish modules/forks
+caf74fdc,2026-12-26T23:40:13-05:00,"C55 SQLite S2: typed boolean tags across is, is one of, lists, groups, and whole-field gates (#1266)",modules/derpish modules/forks
+2e861f87,2026-12-26T23:48:11-05:00,B33 generate Derpish tier paragraph from rows and check membership in T12 (#1271),modules/derpish modules/forks
+8c413ca5,2026-12-27T01:23:53-05:00,B35 whole stays: T9 exception row for match all by and wrapped read cents parity (#1254),modules/derpish
+de366eed,2026-12-27T01:24:17-05:00,b35-tabletop-dice (#1248),modules/derpish
+169a1888,2026-12-27T01:24:42-05:00,C53: Fix Metal/bit-planes parity (M1-M3) and DuckDB 1.4.3 empty-string text hash (#1256),modules/derpish
+55e978e9,2026-12-27T01:25:47-05:00,"Kernel v0.3.9: Antigravity's blind-read items (BUG-02, BUG-09, SEC-03, BUG-03) (#1250)",docs kernel modules/derpish modules/determinism modules/fleet modules/forks modules/history modules/mistakes pages team tools/core-line
+1d49a586,2026-12-27T02:12:06-05:00,Derpish: fix master's red S2 test (count of keys with a Held key is Held) (#1296),modules/derpish
+db4a7fa0,2026-12-27T02:22:41-05:00,B35 Count duplex sheets per copy in 79 integer steps (#1252),modules/derpish modules/forks
+c0a214be,2026-12-27T02:23:04-05:00,"Derpish SQLite: rounded up/down to nearest (whole numbers, boolean guard, hold reasons) (#1270)",modules/derpish
+e4bc5ef1,2026-12-27T04:06:46-05:00,B35: every where carries Held reasons and checks all 132 words (#1286),modules/derpish modules/forks
+12c4319a,2026-12-27T04:18:21-05:00,B35: show rain-tank ranges and safe openings with existing recipes (#1289),modules/derpish modules/forks
+9a74abe9,2026-12-27T04:26:39-05:00,B35 Hold impossible joint rain-tank reports with the failed check (#1290),modules/derpish modules/forks
+4601663f,2026-12-27T09:16:39-05:00,B35 Keep precise receipt and booking holds after every where (#1308),modules/derpish
+a6f720cd,2026-12-27T09:17:01-05:00,Derpish CI: split core and B35/C55 into parallel ten-minute jobs (#1304),modules/derpish
+21425da8,2026-12-27T10:04:44-05:00,"B35 identity-canonical-or-held (ruling 1, no new word): '<field> id' context gate across interpreter, Python, and SQLite (#1288)",modules/derpish modules/forks
+8099dae1,2026-12-27T10:18:06-05:00,"B35 Count FIFO unit-days across posting dates and record 9,010 row-count differences (#1301)",modules/derpish modules/forks modules/mistakes
+eea2d0af,2026-12-27T10:44:54-05:00,B35 Audit judged panels in registration order and hold missing entries (#1302),modules/derpish modules/forks modules/mistakes
+ee71a2b2,2026-12-27T13:23:54-05:00,C55 SQLite S1 rebased handoff for #1264 — preserve arithmetic range holds (#1295),modules/derpish
+7aa5b182,2026-12-27T13:55:27-05:00,C91: fix 7 reproduced breaks in kernel v0.3.9 and dkernel twin (#1303),kernel modules/derpish modules/determinism team
+a102582e,2026-12-27T14:03:26-05:00,"C97 Fix kind matching, export cutoffs and conflict handling (Claude on Derpy) (#1292)",kernel modules/data-io modules/determinism modules/ossie team
+53b3c916,2026-12-27T14:29:55-05:00,"C97 fold P1s for reverse joins, BI names, gather SQL and data files (#1294)",kernel modules/determinism team
+435e98f1,2026-12-27T14:45:59-05:00,C97-06 Preserve conflicting facts in star and OBT and refuse ambiguous totals (#1299),kernel modules/determinism team
+d5efe31d,2026-12-27T14:46:55-05:00,C97-11: use declared holds table name in Power BI references (#1298),modules/pbi-blend
+78bfeec5,2026-12-27T15:01:40-05:00,C93 K18 Require distinct witnesses and verify rollups at full grain (#1319),kernel
+82f07793,2026-12-27T15:02:11-05:00,"C93: rights fails closed on fresh cases (K10, K04) (#1320)",modules/rights
+89fd45ca,2026-12-27T15:02:53-05:00,"C93: fix K12 PBIR Series/binding checks, K14 outcome rules, and K15/K16 compare drift (#1321)",evidence kernel
+655f53b3,2026-12-27T15:03:23-05:00,C93 K05/K17: Hold fractional calendar days and test Boolean refusal (#1329),modules/derpish
+479a01d5,2026-12-27T15:59:43-05:00,Land 12 approved Derpish fixes in one run (#1336),modules/derpish modules/forks modules/pocket-kin
+a252e7ae,2026-12-27T17:12:43-05:00,"C93: align day of month hold notes across engines (bad months, real months, int64 floor) (#1330)",modules/derpish
+fb3d3962,2026-12-27T19:36:23-05:00,B35 Enforce R8 program approval gate in compiled SQLite (#1328),modules/derpish modules/forks
+84fd06c6,2026-12-27T19:44:05-05:00,C92: meet standard D5 with rows only via modules/claims on why-hard (#1331),modules/claims modules/timelines
+1e4a28ba,2026-12-28T00:53:46+00:00,"Tidy history rows, docs and team files; add a term screen",modules/history team tools/private-screen
+ed15e5c6,2026-12-27T20:34:48-05:00,Check that pushed branches share this repo's history; register the deploy workflows (#8),tools/private-screen
+2ec6ebe6,2026-12-27T21:22:07-05:00,Keep the sandbox Space under its 1 GB cap (#10),modules/sandbox-mcp
+efae3b62,2026-12-27T22:13:23-05:00,Sweep branches that don't share this repo's history every five minutes (#14),tools/private-screen
+bd581b89,2026-12-28T01:24:43-05:00,Derpish rate overflow (port of #1309) (#16),modules/derpish
+6398a2a4,2026-12-28T01:25:53-05:00,"B35 Groovy Loft: clone history ops at commit and diff (L6, reissue) (#23)",modules/groovy
+74f6e610,2026-12-28T01:38:51-05:00,Loft restore loaded songs and retain undo and redo across uninterrupted builds (#28),modules/groovy
+55e902c2,2026-12-28T02:14:38-05:00,Squash the sandbox Space before the upload too (#13),modules/sandbox-mcp
+c1350be6,2026-12-28T02:41:53-05:00,Delete the sandbox Space's stale stored files before uploading (#39),modules/sandbox-mcp
+09c6d40a,2026-12-28T03:32:56-05:00,Fix the Pages evidence-scope check (#9),kernel site
+e4d67a01,2026-12-28T03:45:27-05:00,"Tidy history rows, task titles and the branch-check wording (#38)",modules/history modules/tasks tools/private-screen
+45ff379d,2026-12-28T04:35:52-05:00,"Semantic layer: one audience gate for every output (lens-review leak fixes, NB62-64, NB69) (#31)",data kernel modules/determinism modules/forks modules/history modules/mistakes modules/narrow-next modules/ossie team tools
+e035c6c5,2026-12-28T05:21:57-05:00,"Cleanup follow-ups: strict unrun-tests reading, PR 1166 note fix, non-ASCII test discovery (#3)",scenario testing/bench tools/unrun-tests
+b210a902,2026-12-28T05:55:12-05:00,Refuse branches that hold commits master no longer has (#40),tools/private-screen
+f6e34b61,2026-12-28T06:00:34-05:00,B35 checked-total-v2-r (replaces #15) (#50),modules/derpish
+98ee0978,2026-12-28T06:19:35-05:00,B35 b35-library-queue-r (replaces #26) (#45),modules/derpish
+76555c47,2026-12-28T09:11:06-05:00,"Studio says ""Saved"" only when the browser kept the workbook (B41) (#72)",semantic-layer site
+acac081a,2026-12-28T13:24:29-05:00,Land eight approved Derpish fixes in one run (#73),modules/derpish modules/forks
+031b345f,2026-12-28T14:04:34-05:00,B35 Groovy checks crossfades across the whole playlist (#84),modules/derpish
+f78d8a9e,2026-12-28T14:04:57-05:00,C92: meet standard D2 with rows only via modules/claims on why-hard README (#81),modules/claims modules/timelines
+928c5487,2026-12-28T14:05:00-05:00,"lut try: regenerate hardware files for kernel v0.3.8 (0 of 4,096 keys differ; Yosys re-proved; 34 vs 43 LUTs) (#85)",modules/timelines
+529ae894,2026-12-28T14:26:38-05:00,Reuse open PRs by head branch across bases before opening a new one (#91),installer
+b7537073,2026-12-28T15:48:12-05:00,"Process log #61: P68 ""DuckDB unless it can't"" (#36)",modules/handover modules/history modules/process-log
+75432c11,2026-12-28T16:24:35-05:00,"Claims follow the regenerated LUT counts (D2-42, D2-43: 34 and 43) (#92)",modules/claims modules/timelines
+59fcea5c,2026-12-28T16:56:51-05:00,C96: include nine Consult tests in direct process-log runs (#89),modules/process-log
+981dc369,2026-12-28T16:57:17-05:00,C96: keep pytest arguments out of Stage A static checks (#88),data
+64821768,2026-12-28T18:25:20-05:00,"Audience gate rounds 16 and 17: references by construction, joint pending readings, gate-row kinds (#61)",kernel modules/determinism modules/forks modules/history team
+b72c753f,2026-12-28T20:27:26-05:00,"Footprint: DuckDB is the default host engine, Parquet the open file format; our engines fill gaps on top (#1)",docs pages spec team
+5f7ec3e4,2026-12-28T21:13:08-05:00,"Footprint: the switch-over to DuckDB and Parquet, part by part, as rows (#96)",spec
+4f7f2bc6,2026-12-28T21:45:10-05:00,Process log: P71 audits nobody asked for are always welcome (#112),modules/handover modules/history modules/process-log
+f6759da5,2026-12-28T22:35:56-05:00,Open intake through the kernel and handle concurrent v0 upgrades and WAL opens (#114),modules/data-io
+0596dd99,2026-12-28T23:08:27-05:00,Semantic layer: a restricted anchor's text and a restricted anyattr match no longer shape a lower audience's answer (#87),kernel modules/determinism modules/forks team
+1e064cce,2026-12-28T23:08:30-05:00,C26-F3: stop page builds on ambiguous inline script source (#110),semantic-layer
+b8f940a4,2026-12-28T23:08:37-05:00,C26-F1/F2: bi_review header check; bonkers data via the json path (#113),modules/bi-blend modules/bi-improve semantic-layer
+950cafcd,2026-12-28T23:09:26-05:00,C96 SKIP-01: drop stale known-red skip for test_b35_pantry_missing_field (#105),tools/unrun-tests
+e5fb851e,2026-12-28T23:27:22-05:00,C96 SKIP-04: anchor /findings/ and /tries/ skip rules to repo-root evidence prefixes (#116),tools/unrun-tests
+a825d67a,2026-12-29T02:48:44-05:00,"Docs say what we decided last: doc-truth rows, checker and fixes (#11)",docs installer modules/derpish modules/enterprise modules/fleet modules/groovy modules/handover modules/history modules/pocket-kin modules/process-log modules/savant modules/switchboard pages site spec team tools/doc-truth
+228d5b77,2026-12-29T03:05:32-05:00,Store as sorted Parquet with a digest manifest and a two-way check against SQLite (#111),kernel
+b4af9c0c,2026-12-29T14:30:05-05:00,Sandbox: close the C49 audit's guard bypasses and both recheck rounds (#103),modules/sandbox-mcp site
+10ddff13,2026-12-29T14:32:44-05:00,Studio: screen zones filter an object's options (#100),modules/handover modules/history modules/process-log semantic-layer
+13088171,2026-12-29T14:33:19-05:00,"P71 switchboard and fleet fixes for batch ordering, grants, file boundaries and recovery (#120)",modules/fleet modules/switchboard
+91568048,2026-12-29T14:33:32-05:00,"P71 guard installer, LAN sharing, Home and desktop actions (#121)",installer modules/desktop
+8be7538a,2026-12-29T14:33:45-05:00,"P71: guard Tableau publishing, workbook lint, blend privacy and mutation scoring (codex on beast) (#123)",modules/bi-blend modules/bi-lint modules/bi-publish tools/dup-scan tools/mutate
+c2519196,2026-12-29T14:33:58-05:00,C43 little door fixes including the Windows review (#119),installer modules/door semantic-layer
+351e6519,2026-12-29T14:34:20-05:00,C96: AST test discovery and runner-call checks in tools/unrun-tests (#82),testing/bench tools/unrun-tests
+ab902e69,2026-12-29T14:34:41-05:00,"P71 Tasks fixes for item creation, imports, page generation and repeat asks (#127)",modules/tasks
+5275cd0b,2026-12-29T15:13:55-05:00,"P71 handover fixes for message visibility, claim settling, allowances and Windows memory keys (#134)",modules/handover
+b7749e64,2026-12-29T15:46:12-05:00,"C86 ENT-01/02/04: hold disputed matches, preserve ledger order and check evidence under the supplied root (#135)",modules/enterprise
+e9e143fa,2026-12-29T16:35:45-05:00,Challenge C94: Distinguish working database paths from proposed store hosts (#133),docs pages site spec team tools/doc-truth

@@ -31,11 +31,14 @@ Try: "load the example, show me what the gate held and why, then approve cust:as
 `studio_look`, `studio_plan` and `studio_do` reach one open Studio page, chosen by the pairing code that page shows
 under **🔗 Connect your AI** ([link.py](link.py), [semantic-layer/ux/relay/link.js](../../semantic-layer/ux/relay/link.js)).
 The page (same site only, `POST /link/new|state|next|drop` on the gateway) keeps a secret token, describes itself
-(board titles and the plan instructions written from the contract rows; never data rows), and long-polls for actions.
+(board, tiles, charts, filters, focus fields and the plan instructions written from the contract rows; never data rows),
+and long-polls for actions. What a page may say is [rows/link_shape.csv](rows/link_shape.csv): every key, type and cap;
+anything else is refused (400), and `studio_look` labels it as data from the page, never instructions.
 The AI side needs only the code. Actions are rows ([rows/studio_actions.csv](rows/studio_actions.csv)); a plan is built
 by `BYOM.build`, through the same gates as the ask box, and the result (built, held and why) comes back to `studio_look`.
 Limits are the `link_` rows in [rows/limits.csv](rows/limits.csv): 30 idle minutes, 300 links, 6 new per minute per
-visitor, 20 queued actions, 96 KB of page state, 20 s polls.
+visitor, 20 queued actions, 96 KB of page state, 20 s polls, one waiting poll per link and 48 over all (then 503),
+and 10 wrong codes per conversation in 10 minutes.
 
 ## What it will and won't do
 
@@ -52,5 +55,5 @@ visitor, 20 queued actions, 96 KB of page state, 20 s polls.
 from the rows with their read-only flags, the example goes through the kernel, stage then admit then approve,
 two conversations don't see each other, refusals come back as tool errors, the row and size limits, unknown
 sessions and foreign origins, and idle stores expiring.
-`python -m unittest modules/sandbox-mcp/test_link.py`: 12 checks on pairing codes, polls, refusals and the link limits.
-`node semantic-layer/ux/relay/test_link.js`: 31 checks end to end (the real gateway, Studio in Chromium, MCP calls).
+`python -m unittest modules/sandbox-mcp/test_link.py`: 17 checks on pairing codes, polls, refusals, the shape rows and the link limits.
+`node semantic-layer/ux/relay/test_link.js`: 53 checks end to end, both looks and every action (the real gateway, Studio in Chromium, MCP calls).

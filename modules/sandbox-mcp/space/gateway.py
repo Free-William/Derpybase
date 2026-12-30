@@ -443,6 +443,10 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                     return self.send(200, {"action": link.LINKS.next_action(code, token)})
                 link.LINKS.drop(code, token)
                 return self.send(200, {"ok": True})
+            except link.Bad as e:
+                return self.send(400, {"error": str(e)})
+            except link.Busy as e:
+                return self.send(503, {"error": str(e)})
             except link.Refused as e:
                 return self.send(429 if "Too many" in str(e) else 404, {"error": str(e)})
 

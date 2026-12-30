@@ -8,3 +8,6 @@ baton,3,done,Got it,Checking it and building.,
 link,1,connector,Add this sandbox to your AI,"Once only. In Claude: Settings, then Connectors, then Add custom connector; paste the address below. In ChatGPT: Settings, then Connectors (with developer mode on), then Create; paste the same address.",Copy the address
 link,2,tell,Tell your AI the code,"Paste this message to your AI. It can then see your board and fields and build on them. The code works only for this page and stops working when you disconnect or after a while.",Copy the message
 link,3,watch,Watch it work here,"Every change your AI makes builds here in front of you, through Studio's own checks. Ask it for anything in your chat. Press Disconnect any time.",Disconnect
+pill,1,setup,Your AI works here,"One message sets it up: it carries the connector address and this page's code. Paste it into your AI.",Copy setup
+pill,2,more,,,Show steps
+pill,3,off,,,Disconnect

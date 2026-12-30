@@ -104,7 +104,7 @@ def table(header, data):
     return [dict(zip(header, r)) for r in data]
 
 
-def run_tool(conn, name, a):
+def run_tool(conn, name, a, who=""):
     t = next((x for x in TOOLS if x["name"] == name), None)
     if not t:
         raise Refused("No tool named %r" % name)
@@ -186,11 +186,11 @@ def run_tool(conn, name, a):
     if k.startswith("studio_"):   # the visitor's open Studio page, through its pairing code (link.py); no store involved
         try:
             if k == "studio_look":
-                return link.LINKS.look(a["code"])
+                return link.LINKS.look(a["code"], who)
             if k == "studio_plan":
-                return link.LINKS.send(a["code"], {"action": "plan", "plan": a["plan"], "ask": a.get("ask") or ""})
+                return link.LINKS.send(a["code"], {"action": "plan", "plan": a["plan"], "ask": a.get("ask") or ""}, who)
             if k == "studio_do":
-                return link.LINKS.send(a["code"], {x: a[x] for x in ("action", "tile", "text") if a.get(x) is not None})
+                return link.LINKS.send(a["code"], {x: a[x] for x in ("action", "tile", "text", "viz", "filter", "field", "value") if a.get(x) is not None}, who)
         except link.Refused as e:
             raise Refused(str(e))
     raise Refused("Tool row %r names no kernel call this server knows" % name)
@@ -283,7 +283,7 @@ def handle(boxes, msg, sid, who=""):
         if not isinstance(p, dict) or not isinstance(p.get("name"), str):
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": "params must be an object with a tool name"}}, None, 200
         try:
-            out = run_tool(conn, p["name"], p.get("arguments") if p.get("arguments") is not None else {})
+            out = run_tool(conn, p["name"], p.get("arguments") if p.get("arguments") is not None else {}, sid)
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
                                                             "structuredContent": {"result": out}, "isError": False}}, None, 200
         except (Refused, db.Refusal) as e:

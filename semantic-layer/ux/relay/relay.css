@@ -72,3 +72,22 @@
 .relay-pair .link-log{list-style:none;margin:6px 0 0;padding:0;font-size:12px;color:#45455e;max-height:120px;overflow:auto}
 .relay-pair .link-log li{padding:3px 0;border-top:1px solid #ececf6;animation:relay-rise .25s ease-out}
 .relay-pair.link-live .link-code{animation:relay-hello 1.2s ease-out}
+/* Studio link, second look: a dark pill at the bottom centre; each action pops a bubble above it and the changed tile glows */
+.relay.link-pill{left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);bottom:16px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(24,24,44,.94);color:#f2f2ff;border-color:#3a3a5e;box-shadow:0 10px 30px rgba(10,10,30,.4);backdrop-filter:blur(6px);animation:relay-rise .22s cubic-bezier(.2,.8,.2,1)}
+.link-pill .link-code{font:800 16px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#c9d6ff}
+.link-pill .link-dot{width:10px;height:10px;border-radius:50%;background:#4ad991;box-shadow:0 0 0 0 rgba(74,217,145,.6)}
+.link-pill.link-live .link-dot{background:#ffcf4a;animation:link-ping 1s ease-out infinite}
+.link-pill .link-cs{border-radius:999px;padding:6px 14px;background:#4f5bff;color:#fff;border:0;font-weight:700;cursor:pointer}
+.link-pill .link-cs:hover{filter:brightness(1.12)}.link-pill .link-cs:active{transform:scale(.96)}
+.link-pill .link-more,.link-pill .link-off{border:0;background:#33335a;color:#e6e6ff;border-radius:999px;width:30px;height:30px;cursor:pointer}
+.link-pill .link-more:hover,.link-pill .link-off:hover{background:#45457a}
+.link-pill .link-bubble{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,6px);width:max-content;max-width:min(460px,calc(100vw - 40px));margin:0;padding:8px 12px;border-radius:12px;background:#fff;color:#22223a;box-shadow:0 8px 24px rgba(20,20,50,.25);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.link-pill .link-bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
+.link-pill .link-bubble.is-on{opacity:1;transform:translate(-50%,0)}
+.link-pill .sr,.relay .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.relay-pair .link-less{margin-left:auto;margin-right:6px;border:0;background:#ececf6;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.tile.link-glow{animation:link-glow 1.8s ease-out}
+@keyframes link-ping{0%{box-shadow:0 0 0 0 rgba(255,207,74,.7)}100%{box-shadow:0 0 0 10px rgba(255,207,74,0)}}
+@keyframes link-glow{0%{box-shadow:0 0 0 0 rgba(79,91,255,.0)}25%{box-shadow:0 0 0 4px rgba(79,91,255,.55),0 0 24px rgba(79,91,255,.35)}100%{box-shadow:0 0 0 0 rgba(79,91,255,0)}}
+@media (prefers-reduced-motion: reduce){.tile.link-glow{animation:none;outline:3px solid #4f5bff;outline-offset:2px}.link-pill .link-bubble{transition:none}}
+.feel-calm .tile.link-glow{animation:none;outline:3px solid #4f5bff;outline-offset:2px}

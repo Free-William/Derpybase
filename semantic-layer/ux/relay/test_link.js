@@ -59,7 +59,7 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     check('the studio tools are listed', ['studio_look', 'studio_plan', 'studio_do'].every(x => names.includes(x)), names);
     const look = await until(async () => { const r = await tool('studio_look', {code}); return r.out && r.out.page ? r : null; }, 10000);
     check('studio_look reads the page', look && Array.isArray(look.out.page.board) && look.out.page.how_to_plan.includes('pmpm |'), look && look.text.slice(0, 300));
-    check('studio_look lists the actions from rows', look && look.out.actions.map(a => a.action).join() === 'plan,remove_tile,clear_board,say');
+    check('studio_look lists the actions from rows', look && look.out.actions.map(a => a.action).join() === require('fs').readFileSync(path.join(ROOT, 'modules/sandbox-mcp/rows/studio_actions.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')[0]).join());
     check('a lower-case code without the dash still works', !(await tool('studio_look', {code: code.toLowerCase().replace('-', '')})).err);
     check('an unknown code is refused', (await tool('studio_look', {code: 'ZZZZ-ZZZZ'})).err);
     const before = look.out.page.board.length;
@@ -76,6 +76,47 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     await tool('studio_do', {code, action: 'say', text: 'Hello from your AI'});
     await until(async () => (await p.textContent('.link-log')).includes('Hello from your AI'), 10000);
     check('say shows on the page', (await p.textContent('.link-log')).includes('Your AI says: Hello from your AI'));
+    const result = async (sent) => until(async () => { const r = await tool('studio_look', {code}); const x = r.out.your_last_results.slice(-1)[0]; return x && x.id === sent.out.id ? x : null; }, 15000);
+    const tileOf = async t => (await tool('studio_look', {code})).out.page.tiles.find(x => x.title === t);
+    check('studio_look shows each tile: chart, fields, layers', (await tileOf('PMPM by payer')).chart === 'bars' && (await tileOf('PMPM by payer')).layers.length >= 1);
+    check('studio_look lists charts, filters and focus fields', await (async () => { const pg = (await tool('studio_look', {code})).out.page; return pg.charts.includes('pie') && pg.filters.some(f => f.id === 'f_mature') && pg.focus_fields.some(f => f.id === 'payer') && !pg.focus_fields.some(f => f.id === 'dx'); })());
+    let r1 = await result(await tool('studio_do', {code, action: 'change_chart', tile: 'PMPM by payer', viz: 'table'}));
+    check('change_chart redraws the tile', r1 && r1.done && (await tileOf('PMPM by payer')).chart === 'table', r1);
+    check('the changed tile glows', await p.evaluate(() => !!document.querySelector('#tiles .tile.link-glow')));
+    r1 = await result(await tool('studio_do', {code, action: 'change_chart', tile: 'PMPM by payer', viz: 'radar'}));
+    check('a chart Studio does not draw is refused with the list', r1 && r1.done === false && r1.charts.includes('bars'), r1);
+    r1 = await result(await tool('studio_do', {code, action: 'change_chart', tile: 'PMPM by payer', viz: 'pie'}));
+    check("a chart the chart menu won't draw for these fields is refused with its reason (no donut of a ratio)", r1 && r1.done === false && /won't draw/.test(r1.why) && (await tileOf('PMPM by payer')).chart === 'table', r1);
+    r1 = await result(await tool('studio_do', {code, action: 'filter_tile', tile: 'pmpm by payer', filter: 'f_paid_only'}));
+    check('filter_tile switches a filter on (title matched without case)', r1 && r1.done && r1.on === true && (await tileOf('PMPM by payer')).filters.includes('f_paid_only'), r1);
+    r1 = await result(await tool('studio_do', {code, action: 'filter_tile', tile: 'PMPM by payer', filter: 'f_paid_only'}));
+    check('and off again', r1 && r1.on === false && !(await tileOf('PMPM by payer')).filters.includes('f_paid_only'), r1);
+    r1 = await result(await tool('studio_do', {code, action: 'filter_tile', tile: 'PMPM by payer', filter: 'f_made_up'}));
+    check('an unknown filter is refused', r1 && r1.done === false, r1);
+    r1 = await result(await tool('studio_do', {code, action: 'focus_board', field: 'payer', value: 'Heronwood Advantage'}));
+    check('focus_board cross-filters the board (payer by name)', r1 && r1.done && await p.evaluate(() => state.dashFocus && state.dashFocus.value === 'HW' && /Cross-filter/.test(document.getElementById('dashfocus').innerText)), r1);
+    check('studio_look reports the focus', JSON.stringify((await tool('studio_look', {code})).out.page.focus) === JSON.stringify({field: 'payer', value: 'Heronwood Advantage'}));
+    r1 = await result(await tool('studio_do', {code, action: 'focus_board', field: 'payer', value: 'Nobody Mutual'}));
+    check('a value no member has is refused', r1 && r1.done === false && /No member/.test(r1.why), r1);
+    r1 = await result(await tool('studio_do', {code, action: 'focus_board', field: 'dx', value: 'E11'}));
+    check('a field the board cannot focus on is refused', r1 && r1.done === false, r1);
+    r1 = await result(await tool('studio_do', {code, action: 'clear_focus'}));
+    check('clear_focus takes it off', r1 && r1.done && await p.evaluate(() => !state.dashFocus));
+    // the second look
+    await p.evaluate(() => LINK.setLook('pill'));
+    const pill = await p.evaluate(() => { const el = document.querySelector('.link-pill'); if (!el) return null; const r = el.getBoundingClientRect(); return {mid: r.left + r.width / 2, w: innerWidth, bottom: innerHeight - r.bottom, h: r.height, code: el.querySelector('.link-code').textContent, card: !!document.querySelector('.relay-pair')}; });
+    check('the pill look: a small bar at the bottom centre, same code, no panel', pill && Math.abs(pill.mid - pill.w / 2) < 4 && pill.bottom < 40 && pill.h < 70 && pill.code === code && !pill.card, pill);
+    await tool('studio_do', {code, action: 'say', text: 'Pill hello'});
+    check('a note pops up in the pill bubble', !!(await until(async () => p.evaluate(() => { const b = document.querySelector('.link-bubble'); return b && b.classList.contains('is-on') && b.textContent.includes('Pill hello'); }), 10000)));
+    await p.click('.link-cs');
+    const setup = await p.evaluate(() => navigator.clipboard.readText());
+    check('Copy setup copies one message with the address and the code', setup.includes(code) && setup.includes(BASE + '/mcp'), setup.slice(0, 200));
+    check('the look is remembered', await p.evaluate(() => localStorage.getItem('derpy.link.look')) === 'pill');
+    await p.click('.link-more');
+    check('Show steps brings the card back with the history', await p.evaluate(() => !!document.querySelector('.relay-pair') && !document.querySelector('.link-pill') && /Pill hello/.test(document.querySelector('.link-log').innerText)));
+    // a page can't inject markup through a plan title
+    await result(await tool('studio_plan', {code, plan: {title: '<img src=x onerror="window.__x=1">', tiles: [{title: '<img src=x onerror="window.__x=1">', rows: ['payer'], vals: ['paid'], viz: 'bars', why: 'markup test'}]}}));
+    check('plan titles are shown as text, never markup', await p.evaluate(() => !window.__x && !document.querySelector('#tiles img, #agentlog img, .relay img')));
     await tool('studio_do', {code, action: 'remove_tile', tile: 'PMPM by payer'});
     const gone = await until(async () => { const r = await tool('studio_look', {code}); return !r.out.page.board.includes('PMPM by payer') ? r : null; }, 10000);
     check('remove_tile takes it off', !!gone);
@@ -92,6 +133,7 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     check('a foreign page may not link', (await req('/link/new', {}, {origin: 'https://evil.example'})).status === 403);
     check('text/plain is refused', (await new Promise(res => { const r = http.request(BASE + '/link/new', {method: 'POST', headers: {'content-type': 'text/plain', origin: BASE}}, rs => res(rs.statusCode)); r.end('{}'); })) === 415);
     check('a wrong token reads nothing', (await req('/link/next', {code, token: 'nope'}, {origin: BASE})).status === 404);
+    check('a page may only send the keys and sizes the shape rows allow', (await req('/link/state', {code, token: 'x', state: {orders: 'hi'}}, {origin: BASE})).status === 400);
     check('a wrong token can not answer for the page', (await req('/link/state', {code, token: 'nope', state: {board: ['fake']}}, {origin: BASE})).status === 404);
 
     await p.click('.link-off');

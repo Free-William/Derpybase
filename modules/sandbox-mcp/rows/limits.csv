@@ -14,3 +14,6 @@ links_per_minute,6,"New Studio links one visitor address may open in a minute."
 link_queue,20,"Actions an AI may queue for one page before the page takes them; more are refused until it catches up."
 link_state_kb,96,"Largest board-and-fields summary a page may post for its AI to read."
 link_wait_seconds,20,"How long a page's request for its next action waits before answering 'nothing yet' (a long poll)."
+link_waits,48,"Studio pages waiting for an action at once, over all links; past it a poll is answered 503 (one waiting poll per link: a new one ends the old)"
+link_misses,10,"Wrong pairing codes one MCP conversation may try in link_miss_minutes before studio_ tools refuse it"
+link_miss_minutes,10,Window for link_misses

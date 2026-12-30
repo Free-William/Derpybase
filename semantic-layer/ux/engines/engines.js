@@ -801,7 +801,7 @@
         st = {
           svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], byEl: new Map(), mstate: new Map(),
           look: 'desk', raf: 0, animating: false, hovered: null, focused: null, pressed: null, pressHit: null,
-          legendCat: null, spring: 0, vel: 0, ripples: [], impulses: [], nudges: [], fired: { releases: 0, ripples: 0, impulses: 0 }, distinctColors: 1,
+          legendCat: null, spring: 0, vel: 0, ripples: [], impulses: [], nudges: [], fired: { releases: 0, ripples: 0, impulses: 0, wakes: 0 }, distinctColors: 1,
           plot: { x0: 0, y0: 0, x1: 800, y1: 500 }, t0: now(), lastT: now(), frames: 0,
           obs: null, mq: null, listeners: [], visible: true
         };
@@ -943,7 +943,7 @@
           if (t && st.hovered === t) {
             var ms = getMS(t);
             ms.hasCursor = false;
-            if (!E.isCalm()) ms.wake = Math.max(ms.wake, Math.min(1, Math.max(ms.hover, 0.72)));
+            if (!E.isCalm()) { ms.wake = Math.max(ms.wake, Math.min(1, Math.max(ms.hover, 0.72))); st.fired.wakes++; }   /* counted: a slow machine's wake can fade before a test looks */
             st.hovered = null;
             st.wake();
           }
@@ -1454,7 +1454,7 @@
         return {
           look: st.look, calm: E.isCalm(), animating: st.animating, mode: svg.dataset.gpuMarks || '',
           hovered: !!st.hovered, focused: !!st.focused, pressed: !!st.pressed, legendCat: st.legendCat,
-          ripples: st.ripples.length, impulses: st.impulses.length, pendingNudges: st.nudges.length, firedReleases: st.fired.releases, firedRipples: st.fired.ripples, firedImpulses: st.fired.impulses,
+          ripples: st.ripples.length, impulses: st.impulses.length, pendingNudges: st.nudges.length, firedReleases: st.fired.releases, firedRipples: st.fired.ripples, firedImpulses: st.fired.impulses, firedWakes: st.fired.wakes,
           wakes: wakes, symps: symps, nudged: nudged,
           maxHover: +maxH.toFixed(3), maxPress: +maxP.toFixed(3), maxWake: +maxW.toFixed(3),
           maxSympathy: +maxS.toFixed(3), maxNudge: +maxN.toFixed(3),

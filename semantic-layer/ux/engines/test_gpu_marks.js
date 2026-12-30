@@ -129,13 +129,16 @@ async function openSuiteView(p, look, viz) {
     await openSuiteView(p, look, 'bar');
     await p.waitForTimeout(260);
     const barBoxes = await p.evaluate(() => [...document.querySelectorAll('#view rect.mk.grow')].slice(0, 5).map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }));
-    // (a) Per-mark trailing hover wake while scrubbing across consecutive bars
+    // (a) Per-mark trailing hover wake while scrubbing across consecutive bars (each bar left behind is counted, so a slow
+    //     runner whose earlier wakes already faded still shows them; maxWake is the bar still under the cursor)
+    const wake0 = (await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect())).firedWakes;
     for (let bi = 0; bi < Math.min(3, barBoxes.length); bi++) {
       await p.mouse.move(barBoxes[bi].x + barBoxes[bi].w / 2, barBoxes[bi].y + barBoxes[bi].h * 0.4);
       await p.waitForTimeout(55);
     }
     const wakeSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
-    ok(wakeSnap.wakes >= 2 && wakeSnap.maxWake > 0.25, `subtle (${look}): scrub leaves independent per-mark hover wake (wakes=${wakeSnap.wakes}, maxWake=${wakeSnap.maxWake})`);
+    const trailed = wakeSnap.firedWakes - wake0;
+    ok(trailed >= 2 && wakeSnap.wakes >= 1 && wakeSnap.maxWake > 0.25, `subtle (${look}): scrub leaves independent per-mark hover wake (left behind=${trailed}, live=${wakeSnap.wakes}, maxWake=${wakeSnap.maxWake})`);
 
     // (b) Cursor-tracked micro-specular shifts GPU pixels inside hovered mark as pointer glides across it
     const b0 = barBoxes[0];

@@ -121,7 +121,7 @@ SEM_TERMS = {
     "approval_filter": ("which rows a surface holds", "code", "approved|approved_and_proposed|unvalidated"),
     "keeps_holds": ("whether held facts stay visible in a surface", "code", "yes|no"),
     "audience": ("widest audience a surface was built for", "code", "public|internal|restricted"),
-    "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.undated (no validity spans)", "text", None),
+    "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.~once (one value per entity and attribute on any day), kind.undated (no validity spans)", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
     "witness_of": ("the build a witness verdict belongs to: built_at|distinct answered request count[|grain-v1 for verified rollups]", "text", None),
     "comparison_days": ("prior and current type 3 calendar days separated by a pipe", "text", None),
@@ -533,7 +533,8 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
         conn.execute("DROP TABLE IF EXISTS " + _qi("sm_wide_" + kind))
         conn.execute("CREATE TABLE %s AS SELECT * FROM %s" % (_qi("sm_wide_" + kind), _qi("sv_wide_" + kind)))
     conn.execute("CREATE INDEX %s ON %s (entity)" % (_qi("sm_wide_%s_e" % dim_kind), _qi("sm_wide_" + dim_kind)))
-    single = "%s.*|%s.~spans|%s.undated" % (fact_kind, dim_kind, fact_kind)
+    # C97R2-02: a wide row picks one value per dimension attribute and span (MAX), so two valid on one day break it
+    single = "%s.*|%s.~once|%s.~spans|%s.undated" % (fact_kind, dim_kind, dim_kind, fact_kind)
     both = "%s|%s" % (fact_kind, dim_kind)
     surf = [
         ("surface:tall", "S0", "tall", "store", "*", "*", "live", "both", "approved", "yes", "restricted", "", "passed"),
@@ -653,7 +654,7 @@ def witness(conn, surface, requests, learned_at):
 
 # ---------------------------------------------------------------- the output gate
 
-SHAPES = ("*", "undated", "~spans")
+SHAPES = ("*", "undated", "~spans", "~once")
 
 
 def _shape_tokens(value):
@@ -673,6 +674,7 @@ def _shape_tokens(value):
 def _assumption_broken(conn, assumes, audiences=(), keep=None):
     """Check the shape a surface baked in against the store now. 'kind.*': one value per entity and attribute.
     'kind.~spans': every attribute of an entity shares the same validity spans, so a dated wide row is exact.
+    'kind.~once': no entity holds two approved values of one attribute valid on a common day (C97R2-02).
     'kind.undated': no row of the kind carries a validity span. Returns the first break as parts, never as text (NB63
     round 15, Antigravity R14-B1): {kind, shape, entity, attrs, count}, or None. _shape_text writes it for a reader's
     audience. NB63 round 16, Antigravity R15-B3: `attrs` is every attribute the break involves (a ~spans break: every
@@ -696,6 +698,19 @@ def _assumption_broken(conn, assumes, audiences=(), keep=None):
             sql = ("SELECT entity, attr FROM current WHERE entity GLOB ? AND approval='approved'"
                    " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL)")
             for e, a in conn.execute(sql + (" ORDER BY entity, attr" if keep else " LIMIT 1"), (_kind_glob(kind),)):
+                if keep is None or keep(kind, a):
+                    got = {"kind": kind, "shape": what, "entity": e, "attrs": [a], "count": None}
+                    break
+        elif what == "~once":
+            # C97R2-02 (Antigravity): no entity holds two approved values of one attribute valid on a common day (open
+            # ends cover every day, as covers_day reads them), so a wide row's MAX() per entity and span picks the one
+            # value; spans that follow each other are fine
+            sql = ("SELECT a.entity, a.attr FROM current a JOIN current b ON b.entity = a.entity AND b.attr = a.attr"
+                   " AND b.stmt_id > a.stmt_id AND b.approval = 'approved'"
+                   " WHERE a.entity GLOB ? AND a.approval = 'approved'"
+                   " AND (a.valid_from IS NULL OR b.valid_to IS NULL OR a.valid_from <= b.valid_to)"
+                   " AND (b.valid_from IS NULL OR a.valid_to IS NULL OR b.valid_from <= a.valid_to)")
+            for e, a in conn.execute(sql + (" ORDER BY a.entity, a.attr" if keep else " LIMIT 1"), (_kind_glob(kind),)):
                 if keep is None or keep(kind, a):
                     got = {"kind": kind, "shape": what, "entity": e, "attrs": [a], "count": None}
                     break
@@ -735,7 +750,8 @@ def _shape_keep(conn, audience):
 # not even a placeholder, so the words are the same whatever attribute, entity, count or date broke it
 SHAPE_FIXED = {"*": "assumes one value per %(kind)s attribute, but some attribute now holds more than one",
                "undated": "assumes %(kind)s rows carry no validity spans, but some row now has one",
-               "~spans": "assumes each %(kind)s's attributes share validity spans, but some %(kind)s's attributes changed on their own dates"}
+               "~spans": "assumes each %(kind)s's attributes share validity spans, but some %(kind)s's attributes changed on their own dates",
+               "~once": "assumes one value per %(kind)s attribute on any day, but some attribute now holds two on one day"}
 # The audiences a stored break is worded for besides the widest, each from what it reads (_record_build)
 SHAPE_AUDIENCES = tuple(a for a in sorted(AUDIENCE, key=AUDIENCE.get) if a != max(AUDIENCE, key=AUDIENCE.get))
 
@@ -776,6 +792,8 @@ def _shape_named(conn, view, audience):
         return "assumes one %s per %s, but %s has %d" % (attrs[0], kind, ent, view.get("count") or 0)
     if shape == "undated":
         return "assumes %s rows carry no validity spans, but %s's %s now has one" % (kind, ent, attrs[0])
+    if shape == "~once":
+        return "assumes one %s per %s on any day, but %s has two on one day" % (attrs[0], kind, ent)
     return "assumes each %s's attributes share validity spans, but %s's %s changed on its own date" % (
         kind, ent, ", ".join(view.get("odd") or []) or "attributes")
 
@@ -788,7 +806,17 @@ def _record_build(conn, entity, revision, learned_at, fact=None):
     is kept as parts (JSON), never as words: whoever reads it later names it for their own audience (_shape_text)."""
     conn.execute("CREATE TABLE IF NOT EXISTS sem_builds (entity TEXT PRIMARY KEY, revision TEXT,"
                  " built_on TEXT, through_stmt INTEGER, shape_issue TEXT)")
-    broken = _assumption_broken(conn, fact + ".undated", audiences=SHAPE_AUDIENCES) if fact else None
+    # C97R2-01/02 (Antigravity): a snapshot of its own cutoff skips _assumption_broken in _eligible, so the build records
+    # every shape token the surface assumes (its newest assumes row), not fact.undated alone: a dated or multi-span
+    # dimension, or two values on one dimension attribute, broke star, wide_table and snowflake answers unseen.
+    # PR125-AG-01 (Antigravity, Codex): only the approved assumes in effect at the build's own cutoff counts;
+    # a proposed 'claim.*' row learned later sat at a higher stmt_id and silently dropped the '~spans' shape check
+    k_ = _cutoff(conn, learned_at)
+    r = conn.execute("SELECT value FROM store WHERE entity = ? AND attr = ? AND approval = 'approved' AND learned_at <= ?"
+                     " AND (superseded_at IS NULL OR superseded_at > ?) ORDER BY stmt_id DESC LIMIT 1",
+                     (entity, P + "assumes", k_, k_)).fetchone()
+    tokens = [t for t in ((r[0] if r else "") or "").split("|") if t] + ([fact + ".undated"] if fact else [])
+    broken = _assumption_broken(conn, "|".join(dict.fromkeys(tokens)), audiences=SHAPE_AUDIENCES) if tokens else None
     conn.execute("INSERT OR REPLACE INTO sem_builds SELECT ?, ?, ?, MAX(stmt_id), ? FROM store",
                  (entity, str(revision), learned_at, json.dumps(broken, sort_keys=True) if broken else None))
 
@@ -1237,10 +1265,10 @@ class _DecimalAvg(_DecimalSum):
 
     def step(self, value):
         super().step(value)
-        self.count += value is not None
+        self.count += value is not None and not isinstance(value, bytes)   # C97R2-03: a conflict marker is no observation
 
     def finalize(self):
-        return str(_mean(self.total, self.count)) if self.count else None
+        return str(_mean(self.total, self.count)) if self.count and self.total is not None else None
 
 
 def _decimal_sum(values):
@@ -2357,7 +2385,15 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                     row[m] = _output(row[m], fields[m]["unit"])
     step("Q8 compile and run", "pass", "%d rows from %s" % (len(rows), _named(conn, s["entity"], req["audience"], s["sql_object"])),
          s["sql_object"], "typed operators only")   # the table a listable surface owns
-    hc = [h for h in _gated(conn, "hold_counts", req["audience"], known_at=known_at, kinds=kinds) if h["attr"] in {f["source_attr"] for f in fields.values()}]
+    # C97R2-08 (Antigravity): holds are matched by (kind, attribute), never by attribute alone: member.tier_code's holds
+    # aren't claim.tier_code's. Each kind is gated on its own, then shown per (attribute, code) as before
+    merged = {}
+    for kk in sorted(kinds or ()):
+        attrs = {f["source_attr"] for f in fields.values() if f.get("entity_kind") == kk}
+        for h in _gated(conn, "hold_counts", req["audience"], known_at=known_at, kinds=[kk]):
+            if h["attr"] in attrs:
+                merged[(h["attr"], h["code"])] = merged.get((h["attr"], h["code"]), 0) + h["n"]
+    hc = [{"attr": a, "code": c, "n": n} for (a, c), n in sorted(merged.items())]
     out["holds"] = hc
     out["holds_scope"] = ("open holds on %s for the fields asked, as known at the cutoff; not yet narrowed to filters, key sets "
                           "or validity windows, so treat the held slice as possibly wider than this question" % ", ".join(sorted(kinds)))
@@ -3188,7 +3224,7 @@ def tree_closure(conn, tree, known_at=None, valid_on=None):
     """Build a connection-local snapshot of approved parent edges, including depth zero.
     Internal metadata surface. The caller owns the returned temp table and drops it after use.
     """
-    k_at = known_at or "9999-12-31T23:59:59Z"
+    k_at = _cutoff(conn, known_at)   # C97R2-04: the one cutoff (NB66), and '' is refused, not read as now
     parents = _tree_parents(conn, tree, k_at, valid_on)
     # Break-it B2 (Antigravity): every node of the tree is in the closure at depth zero, also a lone root and a node
     # whose parent link has ended on this date, so the closure agrees with under()
@@ -5374,7 +5410,7 @@ def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None,
     ent = _entity_of("flag:", entity) or "flag:"
     held = {P + a: set() for a in FLAG_GATE}
     ever = " OR 1" if widen else ""
-    for k_at in {"9999-12-31T23:59:59Z", known_at or "9999-12-31T23:59:59Z"}:
+    for k_at in {_cutoff(conn, None), _cutoff(conn, known_at)}:
         for a, v in conn.execute("SELECT attr, value FROM store WHERE entity = ? AND attr IN (%s) AND (approval = 'approved'"
                                  " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)%s)"
                                  % (",".join("?" * len(held)), ever), (ent, *held, k_at, k_at)):
@@ -5387,7 +5423,7 @@ def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None,
         return False
     # NB63 round 11, R10-B3: the keys a flag ever held, read as the evaluator reads them (_flag_key_items), name entities
     # of their kinds: a flag holding a key of a kind the audience reads nothing of is not listed to it
-    keys = {v for k_at in {"9999-12-31T23:59:59Z", known_at or "9999-12-31T23:59:59Z"} for (v,) in conn.execute(
+    keys = {v for k_at in {_cutoff(conn, None), _cutoff(conn, known_at)} for (v,) in conn.execute(
         "SELECT value FROM store WHERE entity = ? AND attr = ? AND (approval = 'approved' AND learned_at <= ?"
         " AND (superseded_at IS NULL OR superseded_at > ?)%s)" % ever, (ent, P + "flag_keys", k_at, k_at))}
     if value is not None and attr and an == P + "flag_keys":
@@ -6315,11 +6351,12 @@ def _gated(conn, source, audience, sql=None, args=(), **bind):
     gate = SOURCE_GATES[spec["gate"]]
     out = [x for x in (gate(conn, spec, r, dict(bind, **{c: v for c, v in r.items() if v is not None or c not in bind}), audience)
                        for r in rows) if x is not None]
-    if spec["gate"] == "hold":   # counted per (kind, attribute) to gate, shown per (attribute, code) as hold_counts gives
-        merged = {}
+    if spec["gate"] == "hold":   # counted per (kind, attribute) to gate, and shown per (kind, attribute, code): one kind's
+        merged = {}              # holds never read as another's that shares the attribute name (C97R3-04)
         for h in out:
-            merged[(h["attr"], h["code"])] = merged.get((h["attr"], h["code"]), 0) + h["n"]
-        out = [{"attr": a, "code": c, "n": n} for (a, c), n in sorted(merged.items())]
+            key = (h["attr"], h.get("kind") or "", h["code"])
+            merged[key] = merged.get(key, 0) + h["n"]
+        out = [{"attr": a, "kind": kd, "code": c, "n": n} for (a, kd, c), n in sorted(merged.items())]
     return out
 
 
@@ -6595,7 +6632,7 @@ def network(conn, expr, kind, link_kind, from_attr, to_attr, label_attr=None, kn
         out["nodes"] = [{"id": m, "matched": True} for m in matched]
         return out
     show_label = bool(label_attr) and _attr_readable(conn, probe, label_attr, audience)
-    k_at = known_at or "9999-12-31T23:59:59Z"
+    k_at = _cutoff(conn, known_at)   # C97R2-04: the one cutoff (NB66)
     asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k) AND approval = 'approved'"
     if valid_on:
         asof += " AND " + covers_day("", ":v")

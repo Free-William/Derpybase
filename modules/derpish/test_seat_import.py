@@ -11,7 +11,7 @@ class SeatImport(unittest.TestCase):
         import seat_import
         lang = derpish.Language(packs=["ticketing"])
         key = "seat counts", ticketing.SCOPE
-        compiled = compiler.load_python(lang, *key)
+        compiled = compiler.load_python(lang, *key, data="sandbox")
         fields = ("size", "booked", "cancelled")
         cases = []
         for n in (5, 2**53, 2**63 - 2):

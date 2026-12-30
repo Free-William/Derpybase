@@ -59,7 +59,7 @@ def srd_blades_0d(d1, d2):
 
 
 def compile_standalone(T, prog, scope):
-    src = cp.to_python(T, prog, scope)
+    src = cp.to_python(T, prog, scope, data="sandbox")
     ns = {}
     exec(compile(src, f"<derpish:{prog}>", "exec"), ns)
     return ns[cp.ident(prog)], ns["Held"]
@@ -168,7 +168,7 @@ class B35TabletopDice(unittest.TestCase):
         all_rows = bad_rolls + good_rolls
 
         for prog in ("action roll", "face danger"):
-            fn_load = cp.load_python(self.T, prog, S_IS)
+            fn_load = cp.load_python(self.T, prog, S_IS, data="sandbox")
             fn_solo, solo_held = compile_standalone(self.T, prog, S_IS)
             sql_got = run_sqlite_rows(self.T, prog, S_IS, roll_cols, all_rows)
             for idx, r in enumerate(all_rows):
@@ -205,7 +205,7 @@ class B35TabletopDice(unittest.TestCase):
             {"challenge one": 7, "challenge two": 3},
         ]
         match_rows = match_bad + match_good
-        fn_m = cp.load_python(self.T, "is a match", S_IS)
+        fn_m = cp.load_python(self.T, "is a match", S_IS, data="sandbox")
         fn_ms, m_held = compile_standalone(self.T, "is a match", S_IS)
         sql_m = run_sqlite_rows(self.T, "is a match", S_IS, match_cols, match_rows)
         for idx, r in enumerate(match_rows):
@@ -230,7 +230,7 @@ class B35TabletopDice(unittest.TestCase):
     def test_03_ironsworn_negative_momentum_all_600_rolls_against_srd(self):
         prog = "action roll with momentum"
         cols = ["action die", "stat", "adds", "challenge one", "challenge two", "momentum"]
-        fn_load = cp.load_python(self.T, prog, S_IS)
+        fn_load = cp.load_python(self.T, prog, S_IS, data="sandbox")
         fn_solo, solo_held = compile_standalone(self.T, prog, S_IS)
 
         # 1. All 600 canceled rolls (action_die 1..6, c1 1..10, c2 1..10, momentum = -action_die) at stat=2, adds=0
@@ -303,7 +303,7 @@ class B35TabletopDice(unittest.TestCase):
 
     def test_04_blades_0d_all_36_pairs_and_invalid_pools(self):
         prog = "zero die action roll"
-        fn_load = cp.load_python(self.T, prog, S_TT)
+        fn_load = cp.load_python(self.T, prog, S_TT, data="sandbox")
         fn_solo, solo_held = compile_standalone(self.T, prog, S_TT)
 
         counts = {"full success": 0, "partial success": 0, "bad outcome": 0}
@@ -371,7 +371,7 @@ class B35TabletopDice(unittest.TestCase):
         held_input = dl.Held("missing")
 
         prog = "zero die action roll"
-        fn_load = cp.load_python(self.T, prog, S_TT)
+        fn_load = cp.load_python(self.T, prog, S_TT, data="sandbox")
         fn_solo, solo_held = compile_standalone(self.T, prog, S_TT)
 
         for bad in whole_bad:
@@ -542,7 +542,7 @@ class B35TabletopDice(unittest.TestCase):
         while preserving plain face danger unchanged for callers without momentum."""
         prog = "face danger with momentum"
         cols = ["action die", "stat", "adds", "challenge one", "challenge two", "momentum"]
-        fn_load = cp.load_python(self.T, prog, S_IS)
+        fn_load = cp.load_python(self.T, prog, S_IS, data="sandbox")
         fn_solo, solo_held = compile_standalone(self.T, prog, S_IS)
 
         canceled_600 = [

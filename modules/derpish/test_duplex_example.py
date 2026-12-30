@@ -32,9 +32,9 @@ class Duplex(unittest.TestCase):
         for label, ok, why in derpish.check(lang):
             self.assertTrue(ok, (label, why))
 
-        loaded = compiler.load_python(lang, *key)
+        loaded = compiler.load_python(lang, *key, data="sandbox")
         namespace = {}
-        exec(compiler.to_python(lang, *key), namespace)
+        exec(compiler.to_python(lang, *key, data="sandbox"), namespace)
         cases = [tuple(map(int, row.values())) for row in read_rows("orders.csv")]
         for power in range(15):
             for pages in (2**power - 1, 2**power, 2**power + 1):

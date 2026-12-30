@@ -13,7 +13,7 @@ class Dispatch(unittest.TestCase):
         key = "dispatch risk", "business/ledger"
         for state in ("unstated", "approved"):
             self.assertIsInstance(dl.run(lang, *key, {"rows": []}, data=state), dl.Held)
-        generated = cp.load_python(lang, *key)
+        generated = cp.load_python(lang, *key, data="sandbox")
         moves = list(itertools.product(range(3), (-2, -1, 1, 2)))
         total = shortages = hidden = 0
         for length in range(4):

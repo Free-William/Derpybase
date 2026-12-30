@@ -238,6 +238,8 @@ class Planes:
         names = dict(self.k, all=self.b.all)
         for i, a in enumerate(st["args"].split("|"), 1):
             x, k, y = self.val(a)
+            if i == 1 and st["word"] in ("held when", "either") and y is None:
+                raise NotImplementedError("%r needs a yes/no condition" % st["word"])
             if st["word"] in ("is", "is one of") and x is None and y is not None:
                 x = [bool(y >> j & 1) for j in range(self.b.n)]
             if a == self.arg and k != self.b.all:
@@ -250,6 +252,12 @@ class Planes:
                 x = [None if isinstance(value, dl.Held) else value for value in x]
             names.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y if y is not None else 0,
                           "m%d" % i: missing})
+        if st["word"] == "field":
+            col = names["x2"]
+            rule = self.T.ctx(col + " id", self.scope) if isinstance(col, str) else None
+            if rule is not None:
+                mode = str(dl.ctx_value(rule))
+                names["load"] = lambda rows, key: [dl.id_gate(v, mode) for v in self.k["load"](rows, key)]
         if st["word"] == "whole number field":
             def checked(rows, col):
                 values = [dl.whole_field(row, col) for row in rows]
@@ -279,6 +287,8 @@ class Planes:
             res = ("col", ev(row["value"]), known)
         if st["word"] == "field":
             self.missing_of[st["name"]] = sum(1 << j for j, value in enumerate(res[1]) if value is None)
+        elif st["word"] == "held when":
+            self.missing_of[st["name"]] = ~names["y1"] & names["k1"] & names["m2"]
         elif st["word"] == "either":
             self.missing_of[st["name"]] = (names["y1"] & names["m2"]) | ((~names["y1"] & self.b.all) & names["k1"] & names["m3"])
         else:

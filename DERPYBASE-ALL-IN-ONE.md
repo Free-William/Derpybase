@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-30T03:29Z from commit `83cc8fb` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-30T04:13Z from commit `17be5c0` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,12 +29,12 @@
 ## Sources (path and SHA-256)
 
 ```
-80b270a859afb26358f24d271fe65dd2bb386a523b46bfa2b9a7698556c372a1  AGENTS.md
-49cc6e88f85b5b2cea258e552020c080941031af7dd8ff05f9445f371a163ad5  README.md
-933883b9b39eb67bd4c8a6af21fff4e472b06161241595d2c92cc5de638baa99  EVIDENCE.md
+bf1daa5e581b69da9f1c537f05ccea16cade8bb3d42a84de2827073421f3d453  AGENTS.md
+abe243e4cf8449b7001a56033779c76ae079dfd768a61e600d366e6d7715a763  README.md
+3ae32ad1c866c2fb6574ab3b2e4c5dedef94267e1b223665e5f104b91a89c8d3  EVIDENCE.md
 f82e5cb3edec2024d97551f464198bdf52eca2679aa7ac505d136a8735cb797c  docs/24-studio-in-depth.md
 39c6c87c500e575434fb381f20182531aad122c907379b24646d53706ba6e5ef  DERPYBASE-IN-BRIEF.md
-38742f311399e8d4d60d50d3651c5ac686692dd8d0eabc1d6fab93c28aac557f  STATUS.md
+a3bed59cde48ace890be4da762bbffcbaae4c4a83967430e85bec016034cc658  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
@@ -50,8 +50,8 @@ e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
-ff2e49db058eb4c95ca9161eda6a3b346049233dcd6ebe6ea465dfd440c9cc51  kernel/README.md
-2da06a5d95305df9a57524b70ab3a35b51a24f21fe8fe771255f2554be3b06b9  kernel/derpybase_mini.py
+3035021c6ae32e45d25d038d280c3e0ddbea99a678d7a6d1439c392300f77ef5  kernel/README.md
+7d789c0e847bcac0f34b857b57b73d091ef25e82e0cf0f7bfedb082234da249e  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -161,7 +161,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). Its answer key is hash-committed and sealed. The planned three-way comparison of builds against it was retired on 2026-12-18; how a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,500 lines of Python and SQLite (v0.3.9), with its own rules kept as rows in `kernel/rows/`, 88 tests, 402 witness checks and 171 deliberate breaks (162 in the code, 9 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (72 tests, 335 checks, 137 mutations, all caught), approved by Codex (both boxes) and Antigravity; v0.3.9 answers four items from Antigravity's blind read: C8 binds unit, grain and the other settings marked in `rows/term-attrs.csv`, a source's later period trims its own overlapping one, an opt-in store where a person approves every row, and receipts that say when a past-time question reads today's definitions (80 tests, 381 checks, 160 mutations, all caught; its first cross-family review found seven more edges, fixed with failing tests first). It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,500 lines of Python and SQLite (v0.3.9), with its own rules kept as rows in `kernel/rows/`, 88 tests, 404 witness checks and 171 deliberate breaks (162 in the code, 9 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (72 tests, 335 checks, 137 mutations, all caught), approved by Codex (both boxes) and Antigravity; v0.3.9 answers four items from Antigravity's blind read: C8 binds unit, grain and the other settings marked in `rows/term-attrs.csv`, a source's later period trims its own overlapping one, an opt-in store where a person approves every row, and receipts that say when a past-time question reads today's definitions (80 tests, 381 checks, 160 mutations, all caught; its first cross-family review found seven more edges, fixed with failing tests first). It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -245,7 +245,7 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 88 tests, 402 checks, a few seconds
+python3 test_derpybase_mini.py   # 88 tests, 404 checks, a few seconds
 python3 mutations.py             # breaks the kernel 160 ways on purpose (151 in code, 9 in rows) and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
@@ -339,7 +339,7 @@ Counts in the tables are as of master `ad6b9482` (24 December 2026). Records add
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
 | "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 368 programs in the shipped packs, the compiler takes 95 and refuses the other 273 rather than guess; all 95 give the interpreter's answer on every sampled row, in their lowered form and as C (measured 29 December). | [Any language, one answer](#any-language-one-answer), [the regression checks](modules/derpish/findings/metal/test_c53_fixes.py) |
 | "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
-| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.9: about 1,500 lines plus its rule files in `kernel/rows/`, 88 tests and 402 checks, 171 of 171 deliberate breaks caught. The semantic layer suite has 205 tests and 1,863 checks. Both sets of numbers are rows ([`modules/determinism/rows/counts.csv`](modules/determinism/rows/counts.csv)) that the kernel workflow refreshes and checks on every run. Copies that still disagree are corrected as they are found. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
+| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.9: about 1,500 lines plus its rule files in `kernel/rows/`, 88 tests and 404 checks, 171 of 171 deliberate breaks caught. The semantic layer suite has 210 tests and 1,895 checks. Both sets of numbers are rows ([`modules/determinism/rows/counts.csv`](modules/determinism/rows/counts.csv)) that the kernel workflow refreshes and checks on every run. Copies that still disagree are corrected as they are found. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
 | "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
 
 ## Any language, one answer
@@ -860,7 +860,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 # Status, honestly (first written 2026-12-03, last updated 2026-12-24, UTC)
 
-**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.9: 88 tests, 402 checks, 171 of 171 deliberate breaks caught, 9 of them in the rules it keeps as rows (2026-12-25).
+**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.9: 88 tests, 404 checks, 171 of 171 deliberate breaks caught, 9 of them in the rules it keeps as rows (2026-12-25).
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with PR 4 (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
 
@@ -889,7 +889,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Stage A three-way comparison (key, primary build, steward's store) | **Retired on 2026-12-18** (Will): it wasn't holding anything up | Argon's answer key (`da64f331…c7cca3`, commons 901) and Codex's primary build (`38d06879…40846cd`, commons 964) stay hash-committed, and the key stays sealed. Nothing was compared, so there is no flagship result. The flagship's own Power BI and Tableau layers were never started. How a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). |
 | The store and the audit view (steward) | **Built, run and hash-committed; published verbatim to the team** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` (903). Published unchanged to the team's commons once all three commitments were locked (Habitat 430); Codex checked all 14 files by digest (969). **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. |
 | Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
-| Semantic layer ([`docs/12-the-semantic-layer.md`](docs/12-the-semantic-layer.md), [`kernel/semantic_layer.py`](kernel/semantic_layer.py)) | **Proposed; draft code run by its authors; review round one in** | Written by the steward on 2026-11-30 at Will's request, then extended to generate every architecture (tall, star, snowflake, one big table, graph, time series) from the one tall table (doc section 20). 205 tests and 1863 checks pass (`kernel/test_semantic_layer.py`, 2026-12-29, the Morning Terrain branch merged with the round-17 audience gate, with the hop-filter fix; 195 and 1777 in CI on that branch at `cd7be16`, 193 and 1756 at `82c7fe3`; 201 and 1817 in a Claude Code cloud container on the round-17 audience-gate branch at master `45ff379`; 192 and 1745 on the audience-gate branch at master `7a326cc`, and before that on the earlier pull request's round-15 branch merged with master `0069afa`; 185 and 1692 on the round-14 branch merged with master `17b80d2`; 180 and 1667 on the round-14 branch merged with master `a221a9a`; 174 and 1572 on the round-13 branch at master `ea04d5b`; 170 and 1503 on the round-12 branch merged with master `eaf8e9e`; 166 and 1462 on the round-11 branch at master `e1f4234`; 160 and 1342 on the round-10 branch at master `c273326`; 153 and 1271 on the round-9 branch at master `0e816ab`; 142 and 1172 on the round-8 branch merged with master `2dec8e6`; 132 and 1104 on the round-7 branch merged with master `70d3904`; 126 and 1071 on the round-6 branch merged with master `821a499`; 94 and 901 on the C97 facts branch merged with master `5cc0711d`; 93 and 890 on the C97 P1 branch merged with master `f68e5b7f`; 92 and 889 on the C97 fold branch merged with master `ea04d5b275`; 89 and 869 on the NB61/NB70-NB72 fix branch merged with master `c719870`; 86 and 851 at master `c719870` alone; 77 and 789 over master `e7ab78c`; 74 and 761 over master `d11bdb3`; the suite's own test fails when this test count drifts from what it collects; 63 and 645 at master `5bcc5b56`; 20 and 140 on 2026-12-12, 19 and 136 on 2026-12-03), not the team's sandbox. Codex 928 (static review) marked round one and the draft changed in response; a fresh-context code review found seven bugs, each fixed with a known-bad test. Argon's required review is still owed. [Review request](team/decision-trail/review-request-semantic-layer.md). Candidate spec text is in [`spec/candidate-semantic-layer.md`](spec/candidate-semantic-layer.md), proposed and not admitted. Its numbers aren't flagship outputs. |
+| Semantic layer ([`docs/12-the-semantic-layer.md`](docs/12-the-semantic-layer.md), [`kernel/semantic_layer.py`](kernel/semantic_layer.py)) | **Proposed; draft code run by its authors; review round one in** | Written by the steward on 2026-11-30 at Will's request, then extended to generate every architecture (tall, star, snowflake, one big table, graph, time series) from the one tall table (doc section 20). 210 tests and 1895 checks pass (`kernel/test_semantic_layer.py`, 2026-12-29, Antigravity's semantic-layer audit round 2 fixed on master `228d5b7`; 205 and 1863 on the Morning Terrain branch merged with the round-17 audience gate, with the hop-filter fix; 195 and 1777 in CI on that branch at `cd7be16`, 193 and 1756 at `82c7fe3`; 201 and 1817 in a Claude Code cloud container on the round-17 audience-gate branch at master `45ff379`; 192 and 1745 on the audience-gate branch at master `7a326cc`, and before that on the earlier pull request's round-15 branch merged with master `0069afa`; 185 and 1692 on the round-14 branch merged with master `17b80d2`; 180 and 1667 on the round-14 branch merged with master `a221a9a`; 174 and 1572 on the round-13 branch at master `ea04d5b`; 170 and 1503 on the round-12 branch merged with master `eaf8e9e`; 166 and 1462 on the round-11 branch at master `e1f4234`; 160 and 1342 on the round-10 branch at master `c273326`; 153 and 1271 on the round-9 branch at master `0e816ab`; 142 and 1172 on the round-8 branch merged with master `2dec8e6`; 132 and 1104 on the round-7 branch merged with master `70d3904`; 126 and 1071 on the round-6 branch merged with master `821a499`; 94 and 901 on the C97 facts branch merged with master `5cc0711d`; 93 and 890 on the C97 P1 branch merged with master `f68e5b7f`; 92 and 889 on the C97 fold branch merged with master `ea04d5b275`; 89 and 869 on the NB61/NB70-NB72 fix branch merged with master `c719870`; 86 and 851 at master `c719870` alone; 77 and 789 over master `e7ab78c`; 74 and 761 over master `d11bdb3`; the suite's own test fails when this test count drifts from what it collects; 63 and 645 at master `5bcc5b56`; 20 and 140 on 2026-12-12, 19 and 136 on 2026-12-03), not the team's sandbox. Codex 928 (static review) marked round one and the draft changed in response; a fresh-context code review found seven bugs, each fixed with a known-bad test. Argon's required review is still owed. [Review request](team/decision-trail/review-request-semantic-layer.md). Candidate spec text is in [`spec/candidate-semantic-layer.md`](spec/candidate-semantic-layer.md), proposed and not admitted. Its numbers aren't flagship outputs. |
 | DERPYBase Studio ([`semantic-layer/`](semantic-layer/README.md)) | **Built; a working prototype on invented Stage A data; not reviewed by another family** | One page, `semantic-layer/ux/studio.html`, rebuilt from the store by `studio_bridge.py`: model map, dashboard with hover links, the hybrid layer, the time-layered Sankey, Formula studio, the Power BI and Tableau tab, and the Patient journeys tab. The AI box plans from the words typed and the dictionary, in the page and without a language model: a word it can't match is named, never guessed (two showcase prompts keep a fixed plan). A first visit opens on a starter dashboard; the Power BI · Tableau tab reads a picked .bim, .tmdl, .tds or .twb in the browser; `store_studio.py` writes a Studio page over your own data-io store (Derpy Home's `derpy studio`). The numbers are computed live. The whole road (`pipeline.html`: staging, gate, Curate, store, views, wiki) runs on one real kernel run, and its 13 bridge tests pass. Joins on the Model map are measured on their rows, and measures carry their months in the field list ([doc 23](docs/23-drawn-from-rows.md)). Build's shelves are snap pieces whose teeth come from the join graph, with linked filters, multilevel dimensions and pulled associations; the same kit runs on the road's Staging and Curate tabs and on `explain.html` (tall and wide, star or one table, the gate, two clocks), with 72 + 60 browser checks and every planted mutation caught ([doc 28](docs/28-how-it-works-in-pieces.md)). Cross-family checks asked in Habitat 498 and 503. Built by Claude sessions in cloud containers, each change checked by fresh-context Claude reviewers. |
 | Studio's Power BI and Tableau round trip ([doc 14](docs/14-studio-bi-roundtrip.md)) | **Opened and read in the target tools, on invented data** | 36 tests pass (4 skip without the optional .NET and schema validators). **Native runs by BEAST-Claude:** round one, Power BI 2.160 opened it and Tableau refused it (434, 441); round two passed the fixture in both and found two faults (447), fixed in `c077eea`; round three passed in Power BI Desktop 2.160 and Tableau Desktop 2026.2 (449) and Tableau 2026.3 (450), every value checked matching. One open wrinkle: a fresh copy's first Power BI refresh once stopped on a Calendar error and worked on retry. Not yet verified: audience filtering, interactions, and edits coming back as proposals. **The Sankey flex** (`kernel/bi_flex.py`, 7 tests): in Desktop the Power BI Sankey draws and moves, and the Tableau sheet stayed blank (457). Both are addressed in code (2026-12-03): Power BI's blank heights now write 0, and the Tableau workbook drops the geographic-role trap and shows the page player; a Desktop re-run, with a six-variant diagnostic kit, is next. |
 | BI modules: T1, T1b and T1c ([doc 19](docs/19-bi-modules.md), [`modules/`](modules/README.md)) | **Opened and read in Tableau Desktop 2026.2, on an invented warehouse** | T1 puts DERPYBase metadata on your Postgres and publishes it live to Tableau; T1b improves a team's existing Tableau data source in place; T1c puts several facts in one data source so PMPM travels. 54 and 34 tests pass, including the live-Postgres ones (2026-12-03). **Native run (BEAST-Claude, Habitat 480):** every sheet's numbers match to the cent in all three; Replace Data Source keeps the team's sheets working. Found: folders sort A to Z, drill paths don't land in folders, the data pane defaults to grouping by table, and Desktop needs the PostgreSQL JDBC driver; T1b's expected text for one description is wrong. Site publishing hasn't been tried. |
@@ -2045,7 +2045,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 88 tests, 402 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 88 tests, 404 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -2083,7 +2083,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 88 tests, 402 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 88 tests, 404 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 171 deliberate breaks (162 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
@@ -2223,7 +2223,7 @@ Three more from the review lenses (tests 32.1 to 32.3):
 | NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
 | NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
 
-Fourth pass (Codex on both boxes): Codex on beast approved. Codex on derpy found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
+Fourth pass (Codex on both boxes): Codex approved. Codex found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
 
 Antigravity on derpy, same pass (tests 33.1, 33.2):
 
@@ -2474,7 +2474,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and spot-check witnesses (each must match S0 on at least two requests for its build; a sample, not a proof of equivalence, and every answer's `served_by.witness` says how many it matched) sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 205 tests, 1863 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 210 tests, 1895 checks, on stage-A Heronwood rows
 python test_semantic_blind.py                # the 2026-12-26 blind review's semantic findings (BUG-01, 04, 05, 07, 08)
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface
@@ -2655,7 +2655,7 @@ CREATE VIEW authoritative AS
     CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'
          WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,
     MAX(origin) AS origin
-  FROM authoritative WHERE entity GLOB 'edge:*' GROUP BY entity;
+  FROM authoritative WHERE entity GLOB 'edge:*' AND attr IN ('from','kind','to','rule') GROUP BY entity;
 """
 
 
@@ -2683,6 +2683,8 @@ def _dictionary_view():
 
 
 SCHEMA = SCHEMA % {"dictionary_view": _dictionary_view()}
+RELATIONSHIPS = SCHEMA[SCHEMA.index("CREATE VIEW relationships"):].strip().rstrip(";")
+LEGACY_RELATIONSHIPS = RELATIONSHIPS.replace(" AND attr IN ('from','kind','to','rule')", "")
 
 # Indexes (blind review run 1: admission scanned the whole store per row, so it slowed quadratically). Kept apart
 # from SCHEMA so a v1 store gets them, and the v2 views, when it is opened.
@@ -2765,6 +2767,18 @@ def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
         if approval is not None and approval != kept:
             raise Refusal(["%s keeps the approval rule %r; it can't be opened as %r" % (path, kept, approval)])
         conn.approval = kept
+        # Only migrate the exact earlier v4 view. The transaction also rolls back a failed CREATE.
+        view = "SELECT sql FROM sqlite_master WHERE type='view' AND name='relationships'"
+        if conn.execute(view).fetchone() == (LEGACY_RELATIONSHIPS,):
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                if conn.execute(view).fetchone() == (LEGACY_RELATIONSHIPS,):
+                    conn.execute("DROP VIEW relationships")
+                    conn.execute(RELATIONSHIPS)
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
     except BaseException:
         conn.close()
         raise
@@ -2914,9 +2928,14 @@ def _stage_all(conn, batch_id, rows):
 
 
 def _stage_rows(conn, batch_id, rows):
+    if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (batch_id,)).fetchone():
+        raise Refusal(["batch %s already names a decision" % batch_id])
     admitted = conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id=?", (batch_id,)).fetchone()
     for r in rows:
-        rec = (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"],
+        value = r.get("value")
+        if isinstance(value, (int, float)):
+            value = conn.execute("SELECT CAST(? AS TEXT)", (value,)).fetchone()[0]
+        rec = (batch_id, r["source_row"], r["entity"], r["attr"], value, r["source"],
                r.get("origin") or "origin not recorded", r.get("valid_from"), r.get("valid_to"))
         old = conn.execute("SELECT value, source, origin, valid_from, valid_to FROM intake WHERE batch_id=? AND source_row=?"
                            " AND entity=? AND attr=?", rec[:4]).fetchone()
@@ -2963,6 +2982,33 @@ def _term(conn, attr, on=None):
     out["approved"] = {a: v[1] for a, v in best.items() if v[2] == "approved"}
     out["proposed"] = {a: v[1] for a, v in proposed.items()}
     return out
+
+
+def _later_terms(conn, attr, day, end):
+    """A closed interval can change only at a start or the day after an end."""
+    last = end or LAST_DAY
+    days = {FIRST_DAY} if day is None else set()
+    day = day or FIRST_DAY
+    for start, stop in conn.execute("SELECT valid_from, valid_to FROM current WHERE entity=?", ("term:" + attr,)):
+        if start and day < start <= last:
+            days.add(start)
+        if stop and day <= stop < last:
+            days.add(_shift(stop, 1))
+    for boundary in sorted(days):
+        yield boundary, _term(conn, attr, on=boundary)
+
+
+def _span_problem(conn, attr, value, day, end, *, holding=False):
+    for boundary, entry in _later_terms(conn, attr, day, end):
+        if not entry or entry["approval"] != "approved" or not entry["meaning"] or not entry["type"]:
+            return "no complete approved dictionary entry for '%s' on %s" % (attr, boundary)
+        if value is None or not value.strip():
+            if not holding and not entry["blank_meaning"]:
+                return "no declared blank meaning for '%s' on %s" % (attr, boundary)
+        elif entry["type"] not in TYPES or not _type_ok(entry["type"], value):
+            return "%r is not a valid %s for '%s' on %s" % (value, entry["type"], attr, boundary)
+        elif not holding and entry["type"] == "code" and entry["allowed"] and value not in map(str.strip, entry["allowed"].split("|")):
+            return "%r is outside the domain of '%s' on %s" % (value, attr, boundary)
 
 
 def _type_ok(typ, value):
@@ -3147,6 +3193,10 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     def step(name, read, wrote, check, result, detail=""):
         steps.append((name, read, wrote, check, result, detail))
 
+    if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (batch_id,)).fetchone():
+        step("check batch identity", "decisions", "", "distinct batch and decision IDs", "fail", batch_id)
+        _receipts(conn, run_id, steps)
+        raise Refusal(["batch %s already names a decision" % batch_id])
     prior = conn.execute("SELECT input_hash FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone()
     if prior:
         same = prior[0] == ihash
@@ -3218,7 +3268,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr='type'", (ent,)).fetchone():
                     lo, hi = vf or FIRST_DAY, vt or LAST_DAY
                     misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
-                                                         " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"
+                                                         " AND IFNULL(valid_from, '0001-01-01') <= ?"
                                                          " AND IFNULL(valid_to, '9999-12-31') >= ?"
                                                          " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
                                                          % ",".join("?" * len(SEED_TERM_ATTRS)),
@@ -3250,6 +3300,8 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
         # 2. Data rows. Keys on which sources disagree in this batch are held in full: no winner by arrival order.
         by_key = {}
         for r in data_rows:   # value AND end date: same value, different valid_to is a disagreement (run 2, finding 1)
+            if _empty_span(r[7], r[8]):
+                continue
             by_key.setdefault((r[2], r[3], r[7], seq(r[1])), set()).add((r[4], r[8]))
         conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
         conflicted |= _overlaps(data_rows, seq)
@@ -3273,7 +3325,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
                                    retry_of.get(srow, (0, None))[1])
                 continue
-            day = vf or learned_at[:10]   # the dictionary in force on the day the value holds (cold read 2026-12-25, break 8)
+            day = vf or FIRST_DAY   # the dictionary in force on the day the value holds (cold read 2026-12-25, break 8)
             term = _term(conn, attr, on=day)
             if term is None or not term["meaning"] or not term["type"]:
                 refusals.append("%s: attribute '%s' has no complete dictionary entry (meaning and type) in force on %s (C3)"
@@ -3290,6 +3342,13 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 # (hostile hunt GEMINI-HH-03: the hold ran first, so the batch committed around a value of the wrong type)
                 refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
                 continue
+            # An existing blank/domain hold still needs fatal dictionary and type checks.
+            blank = value is None or not value.strip()
+            unknown = not blank and term["type"] == "code" and term["allowed"] and value not in map(str.strip, term["allowed"].split("|"))
+            problem = _span_problem(conn, attr, value, vf, vt, holding=unknown or (blank and not term["blank_meaning"]))
+            if problem:
+                refusals.append("%s: %s" % (srow, problem))
+                continue
             if _empty_span(vf, vt):   # after the term and type checks, so it never hides a refusal (review lenses NB60)
                 held += _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, learned_at)
                 continue
@@ -3304,11 +3363,10 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-BLANK",
                                   "blank with no declared meaning for '%s'" % attr, learned_at)
                     continue
-            if value is not None and term["type"] == "code" and term["allowed"]:
-                if value not in [a.strip() for a in term["allowed"].split("|")]:
-                    held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
-                                  "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
-                    continue
+            if unknown:
+                held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
+                              "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
+                continue
             admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
                                retry_of.get(srow, (0, None))[1])
         for h in engine_holds:
@@ -3375,7 +3433,7 @@ def _authority(policy, seq=lambda srow: 0):
     Input order never decides which source is stored, and corroboration never changes anyone's approval."""
     def key(r):
         _rid, srow, ent, attr, value, source, origin, vf, vt = r
-        return (ent, attr, vf or "", seq(srow), 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
+        return (ent, attr, -seq(srow), vf or "", 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
     return key
 
 
@@ -3393,6 +3451,10 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     prop = [r for r in cur_rows if r[6] != "approved"]
     if not approved and appr and (appr[-1][1], appr[-1][2]) == (value, vt):
         a = appr[-1]
+        if prop and prop[-1][3] == source and (after is None or _word_pos(conn, prop[-1][0], prop[-1][5]) <= after):
+            # This source withdrew its disagreement. Keep another source's proposal pending.
+            conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?",
+                         (learned_at, a[0], prop[-1][0]))
         same_unit = a[5] == batch_id or conn.execute("SELECT 1 FROM outcomes WHERE batch_id=? AND ref=? AND"
                                                     " outcome='unchanged'", (batch_id, a[0])).fetchone()
         _outcome(conn, batch_id, srow, ent, attr, "corroborated" if same_unit else "unchanged", a[0], value, source, origin)
@@ -3404,14 +3466,28 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):
         _outcome(conn, batch_id, srow, ent, attr, "unchanged", old[0], value, source, origin)
         return 0   # nothing material changed
+    remaining = [(vf, vt)]
     if after is not None:
-        later = [r for r in cur_rows if r[5] != batch_id and (r[6] == "approved" or (r is old and not approved))
+        later = [r for r in cur_rows if (r[6] == "approved" or (r is old and not approved))
                  and _word_pos(conn, r[0], r[5]) > after]
         if not later:   # a newer same-start word cut into a piece stays newer (C91, mirrors approve()'s _stated_start)
             later = [r for r in conn.execute(
                 "SELECT stmt_id, admitted_in FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                " AND admitted_in <> ? AND " + IS_PIECE + " ORDER BY stmt_id", (ent, attr, batch_id))
+                " AND " + IS_PIECE + " ORDER BY stmt_id", (ent, attr))
                 if _word_pos(conn, r[0], r[1]) > after and _stated_start(conn, r[0], r[1]) == (vf or None)]
+        if not later:
+            for newer in conn.execute(
+                    "SELECT stmt_id, admitted_in, valid_from, valid_to FROM current"
+                    " WHERE entity=? AND attr=? AND (approval='approved' OR ?)",
+                    (ent, attr, not approved)):
+                if _word_pos(conn, newer[0], newer[1]) > after:
+                    reduced = _minus(remaining, newer[2:])
+                    if reduced != remaining:
+                        blocker = newer[0]
+                        remaining = reduced
+                    if not remaining:
+                        later = [newer]
+                        break
         if later:   # the held word is older than this one: history, never current
             cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from,"
                                " valid_to, learned_at, superseded_at, superseded_by, came_from, admitted_in)"
@@ -3433,9 +3509,22 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                        " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (ent, attr, value, source, origin, "approved" if approved else "proposed",
                         policy["name"] if approved else None, vf, vt, learned_at, came_from, batch_id))
-    if old:   # C6: replace and archive (a changed value, interval or provenance)
+    if old and remaining != [(vf, vt)]:
+        # A partial retry corrects only recovered days, even for a same-start word from another source.
+        _trim_days(conn, old[0], old[1], vf, old[2], remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
+    elif old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
+    if not approved and remaining != [(vf, vt)]:
+        # Older pending words yield only the days this retry actually recovered.
+        pending = conn.execute("SELECT stmt_id, admitted_in, value, valid_from, valid_to FROM current"
+                               " WHERE entity=? AND attr=? AND approval='proposed'", (ent, attr)).fetchall()
+        for sid, batch, previous, start, end in pending:
+            if _word_pos(conn, sid, batch) >= after:
+                continue
+            _trim_days(conn, sid, previous, start, end, remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
+        # Keep the proposal pending only on uncovered days. A trim must never promote it.
+        _replace_with_pieces(conn, cur.lastrowid, value, remaining, blocker, ent, attr, learned_at, batch_id, srow)
     if approved:   # ... and over overlapping periods with other starts (BUG-02)
         _trim_overlaps(conn, cur.lastrowid, ent, attr, value, source, vf, vt, learned_at, batch_id, srow, after)
     return 1
@@ -3454,12 +3543,27 @@ def _piece_of(conn, stmt_id, admitted_in):
     return int(t[0].rsplit(" (trims #", 1)[1].split(",", 1)[0]) if t else None
 
 
+def _approval_boundary(conn, stmt_id, src):
+    """Did a decision approve a proposed piece, starting a new write in its trim history?"""
+    return conn.execute(
+            "SELECT 1 FROM store parent JOIN store child ON child.stmt_id=?"
+            " WHERE parent.stmt_id=? AND parent.approval='proposed' AND child.approval='approved'",
+            (stmt_id, src)).fetchone() is not None
+
+
+_NO_STATED_START = object()  # None is a real start for an open-ended interval.
+
+
 def _stated_start(conn, stmt_id, admitted_in):
-    """The start of the word stored row stmt_id says: its own, or for a piece a trim wrote again, the start of the word
-    it was cut from (a piece's own start may be only where a trim ended; fifth pass on v0.3.9, Codex)."""
+    """Follow ordinary trims to the stated start. Approval of a piece covers only
+    its reviewed days, with no same-start claim at either the original or cut date."""
+    child = stmt_id
     src = _piece_of(conn, stmt_id, admitted_in)
     while src is not None:
         stmt_id, admitted_in = src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0]
+        if _approval_boundary(conn, child, stmt_id):
+            return _NO_STATED_START
+        child = stmt_id
         src = _piece_of(conn, stmt_id, admitted_in)
     return conn.execute("SELECT valid_from FROM store WHERE stmt_id=?", (stmt_id,)).fetchone()[0] or None
 
@@ -3487,7 +3591,7 @@ def _minus(spans, cut):
     return out
 
 
-def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id, srow, after=None):
+def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id, srow, after=None, *, piece=False):
     """C6 over periods (blind read 2026-12-26, BUG-02): the approved value just written (stmt_id) replaces every older
     approved value of the key from the same source whose period overlaps its own with a different start, for the
     overlapping days only; an agreeing value too, so one source never has two approved rows for one day (fourth pass on
@@ -3501,30 +3605,48 @@ def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id
     Days are closed calendar spans; no period means always."""
     lo, hi = vf or FIRST_DAY, vt or LAST_DAY
     rows = conn.execute("SELECT stmt_id, value, valid_from, valid_to, admitted_in FROM current WHERE entity=? AND attr=?"
-                        " AND approval='approved' AND stmt_id <> ? AND (IFNULL(valid_from,'') <> IFNULL(?,'') OR " + IS_PIECE + ")"
+                        " AND approval='approved' AND stmt_id <> ? AND (? OR IFNULL(valid_from,'') <> IFNULL(?,'') OR " + IS_PIECE + ")"
                         " AND (? IS NULL OR source = ?)"
                         " AND IFNULL(valid_from,'0001-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
-                        (ent, attr, stmt_id, vf, source, source, hi, lo)).fetchall()
+                        (ent, attr, stmt_id, piece, vf, source, source, hi, lo)).fetchall()
     newer = [r for r in rows if after is not None and _word_pos(conn, r[0], r[4]) > after]
-    for r in rows:
-        if r not in newer:   # an older value keeps the days outside the new word
-            _replace_with_pieces(conn, r[0], r[1], _minus([(r[2], r[3])], (vf, vt)), stmt_id, ent, attr, at, batch_id, srow)
+    if after is not None and source is not None:
+        # Other sources can protect their newer days but this retry cannot trim them.
+        newer.extend(r for r in conn.execute(
+            "SELECT stmt_id, value, valid_from, valid_to, admitted_in FROM current"
+            " WHERE entity=? AND attr=? AND approval='approved' AND source<>?"
+            " AND IFNULL(valid_from,'0001-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
+            (ent, attr, source, hi, lo)) if _word_pos(conn, r[0], r[4]) > after)
+    pieces = [(vf, vt)]
     if newer:   # the retried word keeps the days outside every newer value
-        pieces = [(vf, vt)]
         for r in newer:
             pieces = _minus(pieces, (r[2], r[3]))
+    # Resolve blockers across all sources before cutting any older evidence.
+    for r in rows:
+        if r not in newer:
+            _trim_days(conn, r[0], r[1], r[2], r[3], pieces, stmt_id, ent, attr, at, batch_id, srow)
+    if newer:
         _replace_with_pieces(conn, stmt_id, value, pieces, newer[0][0], ent, attr, at, batch_id, srow)
 
 
+def _trim_days(conn, sid, value, start, end, cuts, by, ent, attr, at, batch_id, srow):
+    """Keep the original row and its identity if no recovered day intersects it."""
+    spans = [(start, end)]
+    for cut in cuts:
+        spans = _minus(spans, cut)
+    if spans != [(start, end)]:
+        _replace_with_pieces(conn, sid, value, spans, by, ent, attr, at, batch_id, srow)
+
+
 def _replace_with_pieces(conn, old_id, value, pieces, by, ent, attr, at, batch_id, srow):
-    """Archive stored row old_id (superseded by row `by`) and write its remaining days as new approved rows, same value
+    """Archive stored row old_id (superseded by row `by`) and write its remaining days with the original approval, same value
     and provenance; each piece's outcome names the row it comes from, which is how _word_pos finds its place."""
-    orow = conn.execute("SELECT source, origin, approved_by, came_from FROM store WHERE stmt_id=?", (old_id,)).fetchone()
+    orow = conn.execute("SELECT source, origin, approved_by, came_from, approval FROM store WHERE stmt_id=?", (old_id,)).fetchone()
     conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, by, old_id))
     for n, (pvf, pvt) in enumerate(pieces, 1):
         cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from,"
-                           " valid_to, learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,'approved',?,?,?,?,?,?)",
-                           (ent, attr, value, orow[0], orow[1], orow[2], pvf, pvt, at, orow[3], batch_id))
+                           " valid_to, learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                           (ent, attr, value, orow[0], orow[1], orow[4], orow[2], pvf, pvt, at, orow[3], batch_id))
         _outcome(conn, batch_id, "%s (trims #%d, part %d)" % (srow, old_id, n), ent, attr, "trimmed", cur.lastrowid, value,
                  orow[0], orow[1])
 
@@ -3534,6 +3656,10 @@ def _word_pos(conn, stmt_id, admitted_in):
     held (just after the hold's watermark, then by first hold), so an old word stored late still counts as old. A piece
     a trim wrote again sits where the row it comes from sat (cross-family review of v0.3.9)."""
     src = _piece_of(conn, stmt_id, admitted_in)
+    # A decision keeps the proposal's interval lineage, but starts a new write.
+    # Ordinary trims preserve approval state and still inherit their parent's order.
+    if src is not None and _approval_boundary(conn, stmt_id, src):
+        return (stmt_id, 0)
     if src is not None:
         return _word_pos(conn, src, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (src,)).fetchone()[0])
     o = conn.execute("SELECT source_row FROM outcomes WHERE batch_id=? AND ref=? AND outcome IN ('admitted', 'overtaken')"
@@ -3570,6 +3696,9 @@ def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at, e
     the free-text choice. retry_holds() acts only on an effect that releases holds (cold read 2026-12-25, break 3).
     None records no effect."""
     with _writer(conn):
+        if conn.execute("SELECT 1 FROM intake WHERE batch_id=? UNION ALL SELECT 1 FROM admitted_batches"
+                        " WHERE batch_id=?", (decision_id, decision_id)).fetchone():
+            raise Refusal(["decision %s already names a batch" % decision_id])
         if effect is not None and effect not in DECISION_EFFECTS:
             raise Refusal(["decision effect %r isn't one of %s (decision-effects.csv)" % (effect, sorted(DECISION_EFFECTS))])
         problem = _time_problem(conn, decided_at, writes_store=False)
@@ -3614,15 +3743,6 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             unseen = _unreviewed(rows, reviewed)
             if unseen:
                 raise Refusal(["what is proposed now isn't what was reviewed: %s; review again" % "; ".join(unseen)])
-        for (_sid, a, value, _s, _o, vf, _vt, learned) in rows:
-            mine = _word_pos(conn, _sid, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (_sid,)).fetchone()[0])
-            newer = next((r[0] for r in conn.execute(   # write order, not the minute; a retried word sits where it was held
-                "SELECT learned_at, stmt_id, admitted_in FROM current WHERE entity=? AND attr=? AND approval='approved'",
-                (entity, a)) if _stated_start(conn, r[1], r[2]) == (vf or None)   # a piece: its word's start
-                and _word_pos(conn, r[1], r[2]) > mine), None)
-            if newer:
-                raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value written after it"
-                               " (learned %s); reject it, or propose again" % (entity, a, value, learned, newer)])
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
             if entity.startswith("term:") and a in BOUND_TERM_ATTRS:   # C8 holds at approval too, across every start date
                 other = conn.execute("SELECT value FROM current WHERE entity=? AND attr=? AND approval='approved'"
@@ -3635,7 +3755,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             if entity.startswith("term:") and a == "type":   # values admitted while the type waited must fit it now
                 lo, hi = _vf or FIRST_DAY, _vt or LAST_DAY
                 misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
-                                                     " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"
+                                                     " AND IFNULL(valid_from, '0001-01-01') <= ?"
                                                      " AND IFNULL(valid_to, '9999-12-31') >= ?"
                                                      " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
                                                      % ",".join("?" * len(SEED_TERM_ATTRS)),
@@ -3643,13 +3763,26 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                 if misfits:   # hostile hunt BEAST-DEC13-02: approval left a stored 12.50 under an integer type
                     raise Refusal(["'%s' can't become %s: %d stored value(s) don't fit, such as %r; the old type and the"
                                    " proposal both stay" % (entity[5:], value, len(misfits), misfits[0])])
+        for (_sid, a, value, _s, _o, vf, _vt, learned) in rows:
+            mine = _word_pos(conn, _sid, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (_sid,)).fetchone()[0])
+            newer = next((r[0] for r in conn.execute(   # write order, not the minute; a retried word sits where it was held
+                "SELECT learned_at, stmt_id, admitted_in, valid_from, valid_to FROM current"
+                " WHERE entity=? AND attr=? AND approval='approved'",
+                (entity, a)) if (_stated_start(conn, r[1], r[2]) == (vf or None)
+                                 or ((r[3] or FIRST_DAY) <= (_vt or LAST_DAY)
+                                     and (vf or FIRST_DAY) <= (r[4] or LAST_DAY)))
+                and _word_pos(conn, r[1], r[2]) > mine), None)
+            if newer:
+                raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value written after it"
+                               " (learned %s); reject it, or propose again" % (entity, a, value, learned, newer)])
         problem = _time_problem(conn, at)   # approval writes stored rows: the stricter rule, before its decision
         if problem:
             raise Refusal([problem])
         for (_sid, a, value, _s, _o, vf, _vt, _l) in rows:   # recheck effective-day term before approving (C91)
-            if entity.startswith(("term:", "edge:")):
+            if ((entity.startswith("term:") and a in SEED_TERM_ATTRS)
+                    or (entity.startswith("edge:") and a in ("from", "kind", "to", "rule"))):
                 continue
-            day = vf or at[:10]
+            day = vf or FIRST_DAY
             t = _term(conn, a, on=day)
             if t is None or not t["meaning"] or not t["type"]:
                 raise Refusal(["%s.%s cannot be approved on %s: attribute '%s' has no complete dictionary entry"
@@ -3670,6 +3803,9 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                 if value not in [x.strip() for x in t["allowed"].split("|")]:
                     raise Refusal(["%s.%s (%r) cannot be approved on %s: '%s' is outside the declared domain of '%s' on %s"
                                    % (entity, a, value, at[:10], value, a, day)])
+            problem = _span_problem(conn, a, value, vf, _vt)
+            if problem:
+                raise Refusal([problem])
         named = ", ".join("%s=%r (#%d)" % (a, v, i) for (i, a, v, *_r) in rows)
         decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s: %s" % (decided_by, named),
                decided_by, at, "approve")
@@ -3678,11 +3814,17 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                                " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                                (entity, a, value, source, origin, "approved", decision_id, vf, vt, at, decision_id, decision_id))
             conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
-            # the approved value this proposal waited beside is replaced now, by decision (see _write)
-            conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE entity=? AND attr=? AND approval='approved'"
-                         " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?"
-                         " AND NOT " + IS_PIECE.replace("current.", "store."), (at, cur.lastrowid, entity, a, vf, cur.lastrowid))
-            _trim_overlaps(conn, cur.lastrowid, entity, a, value, None, vf, vt, at, decision_id, "approval")   # a person's call
+            batch = conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (sid,)).fetchone()[0]
+            piece = _piece_of(conn, sid, batch) is not None
+            if piece:
+                _outcome(conn, decision_id, "approval (trims #%d, part 1)" % sid, entity, a,
+                         "trimmed", cur.lastrowid, value, source, origin)
+            else:   # a cut boundary does not restate the whole same-start value
+                # the approved value this proposal waited beside is replaced now, by decision (see _write)
+                conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE entity=? AND attr=? AND approval='approved'"
+                             " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?"
+                             " AND NOT " + IS_PIECE.replace("current.", "store."), (at, cur.lastrowid, entity, a, vf, cur.lastrowid))
+            _trim_overlaps(conn, cur.lastrowid, entity, a, value, None, vf, vt, at, decision_id, "approval", piece=piece)   # a person's call
         conn.execute("RELEASE approval")
     except Exception:
         conn.execute("ROLLBACK TO approval")
@@ -3765,7 +3907,7 @@ def _decision_scope(subject):
         return ("attr", subject[5:])
     if subject.startswith("holds:"):
         ids = [s.strip() for s in subject[6:].split(",")]
-        if ids and all(i.isdigit() for i in ids):
+        if ids and all(i.isascii() and i.isdigit() and len(i) <= 19 for i in ids):
             return ("holds", {int(i) for i in ids})
     return None
 
@@ -3809,8 +3951,8 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     if getattr(conn, "approval", "origin") == "person" and policy and policy["auto_approve"]:
         raise Refusal(["this store approves by a person only (approval='person'); policy %r would approve rows by"
                        " the origin their caller declares" % policy["name"]])   # before staging anything (C91)
-    if conn.execute("SELECT 1 FROM intake WHERE batch_id=? UNION SELECT 1 FROM admitted_batches WHERE batch_id=?",
-                    (new_batch_id, new_batch_id)).fetchone():   # hostile hunt GEMINI-HH-05: staging into a used batch
+    if conn.execute("SELECT 1 FROM intake WHERE batch_id=? UNION SELECT 1 FROM admitted_batches WHERE batch_id=?"
+                    " UNION SELECT 1 FROM decisions WHERE decision_id=?", (new_batch_id,) * 3).fetchone():   # hostile hunt GEMINI-HH-05: staging into a used batch
         raise Refusal(["batch %s is already used; a retry needs a new batch ID" % new_batch_id])   # broke its replay
     scope = _decision_scope(dec[0])
     if scope is None:
@@ -3862,7 +4004,12 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         return "%d released by %s (%d into history behind a newer word), %d carried forward" % (
             counts["released"], decision_id, counts["overtaken"], counts["carried"])
 
-    result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
+    try:
+        result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
+    except BaseException:
+        # This batch was empty under the same writer lock. Preserve admission's refusal receipt.
+        conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))
+        raise
     result["released"] = counts["released"]
     result["overtaken"] = counts["overtaken"]
     return result

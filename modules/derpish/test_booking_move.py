@@ -24,9 +24,9 @@ class BookingMove(unittest.TestCase):
             self.assertEqual((row["approval"], row["origin"], row["approved_by"]),
                              ("proposed", "inferred", ""))
             standalone = {}
-            exec(compiler.to_python(lang, *key), standalone)
+            exec(compiler.to_python(lang, *key, data="sandbox"), standalone)
             for run in (lambda **kw: d.run(lang, *key, kw, data="sandbox"),
-                        compiler.load_python(lang, *key), standalone["answer"]):
+                        compiler.load_python(lang, *key, data="sandbox"), standalone["answer"]):
                 for example in examples:
                     inputs = json.loads(example["inputs"])
                     expected = json.loads(example["preview"]) if column == "preview" else example[column]
@@ -85,9 +85,9 @@ class BookingMove(unittest.TestCase):
         for name in ("safe move", "move reason"):
             key = name, "calendar/booking"
             standalone = {}
-            exec(compiler.to_python(lang, *key), standalone)
+            exec(compiler.to_python(lang, *key, data="sandbox"), standalone)
             for run in (lambda **kw: d.run(lang, *key, kw, data="sandbox"),
-                        compiler.load_python(lang, *key), standalone["answer"]):
+                        compiler.load_python(lang, *key, data="sandbox"), standalone["answer"]):
                 for schedule, proposal, reason, note in cases + [([blank], blank, "invalid proposal", None)]:
                     inputs = dict(schedule=schedule, original=schedule[0], proposal=proposal)
                     before = json.dumps(inputs)

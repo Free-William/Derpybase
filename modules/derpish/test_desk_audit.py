@@ -24,9 +24,9 @@ class Desk(unittest.TestCase):
     def engines(self):
         key = "desk audit", SCOPE
         yield lambda r, m: d.run(self.lang, *key, dict(roster=r, rows=m), data="sandbox")
-        yield compiler.load_python(self.lang, *key)
+        yield compiler.load_python(self.lang, *key, data="sandbox")
         namespace = {}
-        exec(compiler.to_python(self.lang, *key), namespace)
+        exec(compiler.to_python(self.lang, *key, data="sandbox"), namespace)
         yield namespace["answer"]
 
     def test_missing(self):

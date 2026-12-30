@@ -81,6 +81,38 @@ class ModelReferences(unittest.TestCase):
                 self.assertIn("table 'DERPY Holds'", files["tables/%s.tmdl" % b._table_files(ir)["DERPY Holds"]].splitlines())
 
 
+class C97Round2(unittest.TestCase):
+    """C97R2-13 (Antigravity, master 228d5b77): written from its replay before the fix."""
+
+    def test_parameters_escape_like_every_m_literal(self):
+        text = pb.parameters_tmdl({"kind": "postgres", "server": "db", "dbname": "x"}, server='evil"\n\tannotation Injected = true\n//')
+        self.assertNotIn("\n\tannotation Injected", text)
+        self.assertEqual(len([l for l in text.split("\n") if l.startswith("expression ")]), 2)
+
+    def _ir(self):
+        ir = b.new_ir("DotModel")
+        ir["tables"] = [
+            {"name": "Sales", "source": {"kind": "m", "db_table": "sales", "m": "let\n    Source = 1,\ntable fake = 2\nin\n    Source"},
+             "columns": [{"name": "member_id", "caption": "member.id", "source_column": "member_id", "datatype": "string"}],
+             "measures": [], "hierarchies": []},
+            {"name": "Dim", "source": {"kind": "m", "db_table": "dim", "m": "let x = 1 in x"},
+             "columns": [{"name": "member_id", "caption": "member.id", "source_column": "member_id", "datatype": "string"}],
+             "measures": [], "hierarchies": []}]
+        ir["relationships"] = [{"from_table": "Sales", "from_column": "member_id", "to_table": "Dim", "to_column": "member_id", "active": True}]
+        cat = {"tables": [{"name": "sales", "columns": [{"name": "member_id", "nullable": False}],
+                           "foreign_keys": [{"columns": ["member_id"], "ref_table": "dim", "ref_columns": ["member_id"]}]},
+                          {"name": "dim", "columns": [{"name": "member_id", "nullable": False}], "foreign_keys": []}]}
+        return pb.tmdl_files(ir, {"kind": "sqlite", "file": "a.db"}, "import", cat=cat)
+
+    def test_a_declared_key_with_a_dotted_caption_is_relied_on(self):
+        self.assertIn("relyOnReferentialIntegrity", self._ir()["relationships.tmdl"])
+
+    def test_lineage_tags_stay_out_of_m_expressions(self):
+        sales = self._ir()["tables/Sales.tmdl"]
+        self.assertNotIn("table fake = 2\n\t\t\t\t\tlineageTag:", sales)
+        self.assertEqual(sum(1 for l in sales.split("\n") if l.strip().startswith("lineageTag:")), 2)   # the table and its one column
+
+
 class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

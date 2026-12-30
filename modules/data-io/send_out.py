@@ -38,6 +38,7 @@ import argparse
 import csv
 import datetime as dt
 import decimal
+import contextlib
 import hashlib
 import io
 import itertools
@@ -156,7 +157,7 @@ def wide_tables(conn, as_of=None, kinds=None):
             attrs[kind].append(r["attr"])
     held = defaultdict(lambda: defaultdict(list))
     for h in holds:
-        if ":" not in h["entity"]:
+        if ":" not in h["entity"] or h["entity"].startswith(("term:", "edge:")):
             continue
         kind, ident = h["entity"].split(":", 1)
         by_kind[kind].setdefault(ident, {})
@@ -177,7 +178,7 @@ def wide_tables(conn, as_of=None, kinds=None):
         # PR125-AG-02/03 (Antigravity, Codex): names are compared the way a destination compares them
         # (case-insensitively; casefold is the stricter reading), so 'ID', 'item_Id' or 'plan' beside 'PLAN' no longer
         # make a duplicate column, and the numbered suffixes go on until one is free (a hundred clashes raised KeyError)
-        used = {idc.casefold(), "derpy_status"}
+        used = {"id", RECORD_ID.casefold(), "derpy_status"}     # both id names stay reserved whichever one this kind uses (PR 142)
         others = defaultdict(set)
         for x in attrs[kind]:
             others[x.casefold()].add(x)
@@ -225,6 +226,7 @@ def wide_tables(conn, as_of=None, kinds=None):
         meanings["derpy_status"] = "cells in this row that are proposed or held, with the hold code; blank means every value is approved"
         t = Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind, entity_id=idc)
         t.attrs = list(attrs[kind])     # the dictionary keys behind the columns (a column may carry a shorter name)
+        t.source_attrs = set(attrs[kind])
         out.append(t)
     return out
 
@@ -287,6 +289,8 @@ def select(conn, shape="wide", as_of=None, approved_only=False, kinds=None):
             if t.name == "derpy_tall":
                 bad += ["%s.%s is %s" % (r["entity"], r["attr"], r["approval"]) for r in t.rows
                         if r["approval"] != "approved" and not r["superseded_at"]]
+            elif t.name == "derpy_dictionary":
+                bad += ["term:%s is %s" % (r["attr"], r["approval"]) for r in t.rows if r["approval"] != "approved"]
             elif "derpy_status" in t.names:
                 bad += ["%s %s: %s" % (t.name, r[t.key[0]], r["derpy_status"]) for r in t.rows if r["derpy_status"]]
         if bad:
@@ -578,16 +582,32 @@ def _lit(s):
 
 def write_sqlite(tables, path):
     import sqlite3
-    con = sqlite3.connect(path)
     try:
-        _write_sqlite(con, tables)
-    finally:
-        con.close()     # also when a write fails: an open handle keeps the file locked on Windows (C97R2-09)
-    return [path]
+        return _write_sqlite(tables, path)
+    except sqlite3.DatabaseError as exc:
+        raise ioc.IORefused("cannot write SQLite destination: %s" % exc) from exc
 
 
-def _write_sqlite(con, tables):
-    with con:
+def _write_sqlite(tables, path):
+    import sqlite3
+    # SQLite folds ASCII alone for identifiers, including in COLLATE NOCASE.
+    def identifier(name):
+        return name.translate(str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"))
+
+    with contextlib.closing(sqlite3.connect(path)) as con, con:
+        con.execute("BEGIN IMMEDIATE")
+        existing = {identifier(r[0]) for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
+        marker = 0x44525059  # DRPY, plus a per-table entry in the export catalog
+        app = con.execute("PRAGMA application_id").fetchone()[0]
+        if existing or app:
+            if app != marker or "_derpy_comments" not in existing:
+                raise ioc.IORefused("SQLite destination is not a send_out export; choose a new file")
+            owned = {identifier(r[0]) for r in con.execute("SELECT tbl FROM _derpy_comments WHERE col IS NULL")}
+            if any(identifier(t.name) in existing - owned for t in tables):
+                raise ioc.IORefused("SQLite destination contains a table send_out does not own")
+        if any(identifier(t.name) == "_derpy_comments" for t in tables):
+            raise ioc.IORefused("reserved SQLite export catalog name")
+        con.execute("PRAGMA application_id = %d" % marker)
         for t in tables:
             con.execute("DROP TABLE IF EXISTS %s" % _qi(t.name))
             pk = ", PRIMARY KEY (%s)" % ", ".join(map(_qi, t.key)) if t.key else ""
@@ -598,10 +618,11 @@ def _write_sqlite(con, tables):
         # SQLite has no COMMENT ON; T1's dbconnect reads this table as the owners' comments
         con.execute("CREATE TABLE IF NOT EXISTS _derpy_comments (tbl text, col text, \"comment\" text)")
         for t in tables:
-            con.execute("DELETE FROM _derpy_comments WHERE tbl = ?", (t.name,))
+            con.execute("DELETE FROM _derpy_comments WHERE tbl = ? COLLATE NOCASE", (t.name,))
             con.executemany("INSERT INTO _derpy_comments VALUES (?,?,?)",
                             [(t.name, None, t.comment)] +
                             [(t.name, c, _col_comment(t, c)) for c, _it in t.columns if _col_comment(t, c)])
+    return [path]
 
 
 def _pg_env_and_url(url):
@@ -675,6 +696,8 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
         buf = io.StringIO()
         for r in t.rows:
             _write_csv_row(buf, [None if r.get(c) is None else _text(r.get(c)) for c in t.names], null_marker=r"\N")
+        if any(line == r"\." for line in buf.getvalue().splitlines()):
+            raise ioc.IORefused("a PostgreSQL COPY data line equals the end marker")
         sql.append("COPY %s FROM STDIN WITH (FORMAT csv, NULL '\\N');" % rel)
         sql.append(buf.getvalue() + "\\.")
     # one transaction, all tables or none; the script (which holds the data) goes over stdin and never touches disk
@@ -758,9 +781,13 @@ CONNECTOR = {"csv": ["csv-stdlib", "csvw"], "jsonl": ["jsonl-stdlib"], "parquet"
 
 
 def send(store_path, target, shape="wide", as_of=None, approved_only=False, kinds=None, out=None):
-    conn = ioc.open_store(store_path)
     kind, where = target_kind(target)
-    tables = select(conn, shape, as_of, approved_only, kinds)
+    if kind == "sqlite":
+        db_path = where[len("sqlite:///"):]
+        if os.path.exists(db_path) and os.path.exists(store_path) and os.path.samefile(db_path, store_path):
+            raise ioc.IORefused("cannot export over the source store")
+    with contextlib.closing(ioc.open_store(store_path)) as conn:
+        tables = select(conn, shape, as_of, approved_only, kinds)
     expected = {t.name: checks(t) for t in tables}
     workdir = out or (where if kind in ("csv", "jsonl", "parquet", "arrow") else os.path.dirname(os.path.abspath(store_path)))
     os.makedirs(workdir, exist_ok=True)
@@ -779,7 +806,7 @@ def send(store_path, target, shape="wide", as_of=None, approved_only=False, kind
             where = os.path.join(where, stem + ".xlsx")
         files = write_xlsx(tables, where)
     elif kind == "sqlite":
-        files = write_sqlite(tables, where[len("sqlite:///"):])
+        files = write_sqlite(tables, db_path)
     elif kind == "postgres":
         files = write_postgres(tables, where, workdir)
     elif kind == "singer":

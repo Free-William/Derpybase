@@ -149,6 +149,13 @@ def checks():
     for f in finds:
         if f['node'] not in ids:
             out.append(('T4', f['node'], 'unknown node'))
+    looks, led = rd('looks'), {b['tree'] for b in rd('briefs')}
+    for r in nodes:   # a brief-led tree logs where each walk looked, what it tried and what it threw away
+        if r['tree'] in led and r['id'] in walked and not any(x['node'] == r['id'] for x in looks):
+            out.append(('T6', r['id'], 'no looks rows'))
+    for x in looks:
+        if x['node'] not in ids:
+            out.append(('T7', x['node'], 'unknown node'))
     return out
 
 

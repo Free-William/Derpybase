@@ -1,0 +1,10 @@
+stage,order,label,colour,about,pipeline_stage
+stage,1,Arrived in a file,#5b7fa6,"A line of a monthly file, exactly as sent, with its drop, file and line",stage
+gate,2,Held or noted at the gate,#c4392b,"A check in pipeline/checks.csv failed: held lines stay out of every number with their reason, notes go on",gate
+conform,3,Claim versions and ids,#7a5aa6,"Originals, cancels and replacements folded per chain; the same robot under two ids merged",conform
+admit,4,What we believed then,#d99a3a,"The kernel archives an old value when a later drop changes it, so any earlier day can still be read",admit
+analytic,5,Worked out,#3f6b46,Stays built from several bills and transfers,analytic
+risk,6,Risk score,#2c4a7a,Our blended score beside the one CMS reported,risk
+reality,7,Impossible together,#e0523f,"Two records each fine alone, flagged beside the data, never changing it",reality
+planted,8,Planted test case,#8d9c97,"An algorithm buster the build planted (answer key), so you can see what the road caught",
+layer,9,In Studio,#1f1a17,The member row the semantic layer shows,layer

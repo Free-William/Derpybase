@@ -486,14 +486,56 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 .sronly{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;border:0;padding:0}
 .dsbtn{font:inherit;color:inherit;background:transparent;border:1px solid var(--line,#8884);border-radius:var(--r,4px);max-width:280px;padding:1px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsbtn:hover,.dsbtn[aria-expanded=true],.dsbtn:focus-visible{border-color:var(--acc);background:var(--card)}
-.dslist{position:fixed;z-index:97;display:flex;flex-direction:column;max-height:70vh;overflow:auto;background:var(--card);color:var(--fg,inherit);border:1px solid var(--line);border-radius:var(--r);padding:3px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.dsitem{font:inherit;color:inherit;text-align:left;background:transparent;border:0;border-radius:var(--r);padding:5px 10px;cursor:pointer;white-space:nowrap}
+.dslist{position:fixed;z-index:97;display:flex;flex-direction:column;max-height:84vh;overflow:auto;background:var(--card);color:var(--fg,inherit);border:1px solid var(--line);border-radius:var(--r);padding:3px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dsitem{font:inherit;color:inherit;text-align:left;background:transparent;border:0;border-radius:var(--r);padding:3px 10px;line-height:1.25;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .dsitem:hover,.dsitem:focus-visible{background:var(--acc);color:var(--bg);outline:none}.dsitem.cur{font-weight:700}
 .chip .chipfilt{margin-left:4px;font:inherit;font-size:11px;line-height:1;width:22px;height:22px;padding:0;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--r);cursor:pointer;opacity:.45}
 .chip:hover .chipfilt,.chip:focus .chipfilt,.chip .chipfilt:focus-visible{opacity:1;border-color:var(--line)}.chip .chipfilt:hover{background:var(--acc);color:var(--bg);opacity:1}
 .chip .nmedit{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--acc);border-radius:var(--r);width:100%;padding:1px 4px;box-sizing:border-box}
 .shelf.filters .sname::before{content:'⏷ '}
 /* objects-spec: the objects view (objview.js) */
+/* network view: lines fade except the hovered node's own (fade the lines), names stay readable over lines */
+.netlink{transition:stroke-opacity .18s ease,stroke-width .18s ease}
+.netfocus .netlink{stroke-opacity:.06}
+.netfocus .netlink.on{stroke-opacity:.95;stroke-width:2.4}
+.plot:hover .mk.netlink:not(:hover){opacity:1}
+.netl{font-size:11px;paint-order:stroke;stroke:var(--bg,#fff);stroke-width:3px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.netlink{transition:none}}
+/* key flags (keysets.js): one card per flag, a bar for its share of the keys, lit when on */
+.keysets{margin:6px 0 12px;padding:8px;border:1px solid var(--line,#d9dbe3);border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,var(--acc,#2f5bd3) 8%)}
+.kshead{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px}.kshead .kst{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.kshead small{opacity:.7;font-size:11px}
+.kscard{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;margin:3px 0;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:var(--panel,#fff);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.kscard:hover{border-color:var(--acc,#2f5bd3);transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.kscard:active{transform:translateY(0) scale(.99)}
+.kscard.on{border-color:var(--acc,#2f5bd3);box-shadow:inset 3px 0 0 var(--acc,#2f5bd3)}
+.kscard.off{opacity:.45;cursor:not-allowed}
+.kscard.mine .kstop b{font-style:italic}
+.kstop{grid-column:1/3;display:flex;gap:6px;align-items:baseline;font-size:12.5px}.ksdot{color:var(--acc,#2f5bd3)}
+.ksbar{grid-column:1;align-self:center;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.ksbar i{display:block;height:100%;background:var(--acc,#2f5bd3);transition:width .4s ease}
+.ksn{grid-column:2;font-size:11px;opacity:.75}.ksfrom{grid-column:1/3;font-size:10.5px;opacity:.6}
+.ksmake{margin-top:4px;width:100%;padding:5px;border:1px dashed var(--acc,#2f5bd3);border-radius:8px;background:none;color:var(--acc,#2f5bd3);font:inherit;font-size:12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.kscard,.ksbar i{transition:none}.kscard:hover{transform:none}}
+/* source colour on top of every object (rows/origins.csv), hatched when its values are synthetic; grain tab on the bottom */
+.chip .srcband,.ftip .srcband{position:absolute;left:6px;right:6px;top:0;height:3px;border-radius:0 0 3px 3px;pointer-events:none;background:var(--line)}
+.srcband.synth{-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,rgba(0,0,0,.35) 5px 7px);mask:repeating-linear-gradient(90deg,#000 0 5px,rgba(0,0,0,.35) 5px 7px)}
+.chip .nub.grain{left:auto;right:14px}
+#panel .chip .nm{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;line-height:1.2}#panel .chip .unit{display:none}   /* the name gets the room; its unit sits in the tooltip */
+/* the rich tooltip takes over from the old dark hover note */
+#panel .chip:hover .about,#panel .chip:focus .about{display:none}
+.ftip{position:fixed;z-index:99;width:250px;padding:12px 12px 10px;border-radius:12px;background:var(--card,#fff);color:var(--ink,#1b1e28);border:1px solid var(--line,#d9dbe3);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:12px;line-height:1.35;animation:ftin .16s ease-out}
+.ftip .srcband{left:10px;right:10px;height:4px}
+@keyframes ftin{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.fth{display:flex;gap:6px;align-items:baseline}.fth b{font-size:13.5px}.ftu,.ftk{font-size:10.5px;opacity:.65}.ftk{margin-left:auto;text-transform:uppercase;letter-spacing:.06em}
+.fta{margin:4px 0 6px;opacity:.85}
+.ftip svg.big{display:block;width:100%;margin:2px 0}.ftip svg.big rect{fill:var(--acc,#2f5bd3);opacity:.75}.ftip svg.big .ln{stroke:var(--acc,#2f5bd3);stroke-width:1.6;fill:none}
+.ftg{display:block;opacity:.7;margin-bottom:6px}
+.fts,.ftgr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}.ftl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;width:44px}
+.ftchip{padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--oc) 16%,transparent);border:1px solid var(--oc);font-size:11px}
+.ftsyn{padding:1px 7px;border-radius:99px;border:1px dashed #8a3ffc;color:var(--ink,#1b1e28);background:color-mix(in srgb,#8a3ffc 14%,transparent);font-size:11px}   /* text in the look's ink: readable on light and dark */
+.ftfrom{margin-top:4px;font-family:ui-monospace,monospace;font-size:10.5px;opacity:.7;overflow-wrap:anywhere}
+.ftgr .nub{position:static;overflow:visible}
+@media (prefers-reduced-motion:reduce){.ftip{animation:none}}
+#sub .synlink{color:var(--acc);text-decoration:underline dotted}
 /* screen zones (Will 12-28): a menu wears the zone it was opened in; take A is a colour band, take B is lens tabs */
 .ctx.zoned.list{border-top:3px solid var(--zc)}
 .ctx.radial.zoned .ctitle{border-color:var(--zc);box-shadow:0 0 0 3px color-mix(in srgb,var(--zc) 35%,transparent),var(--glow)}
@@ -523,3 +565,38 @@ body[data-calm="1"] .zone-lit,body[data-calm="1"] .czt{animation:none;transition
 .ctx.radial .ctitle .czone.hub.peeking{font-style:italic}
 @media (prefers-reduced-motion:reduce){.ctx,.ctx .citem,.ctx .czt{transition:none}}
 .ctx.radial.zoned .ctitle{flex-direction:column}
+/* the save-a-flag button answers the press (Codex gamer check, PR 102): fill on hover, a squeeze on press; the toast carries the count and Undo */
+.ksmake{transition:background .15s,transform .1s}.ksmake:hover{background:color-mix(in srgb,var(--acc,#2f5bd3) 12%,transparent)}.ksmake:active{transform:scale(.97);background:color-mix(in srgb,var(--acc,#2f5bd3) 22%,transparent)}
+.kscard.mine.on{animation:ksnew .5s ease-out}@keyframes ksnew{from{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#2f5bd3) 45%,transparent)}to{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.ksmake,.kscard.mine.on{transition:none;animation:none}.ksmake:active{transform:none}}
+/* layers.js: several semantic layers at once. Desk: quiet chips with a colour dot. Arcade: lit cartridges with a glow trail. */
+.layers{margin:6px 0 12px;padding:8px;border:1px solid var(--line,#d9dbe3);border-radius:var(--r,6px);background:var(--card,#fff)}
+.lyhead{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.lyt{font-weight:700}.lyhead small{color:var(--sub)}
+.lychips{display:flex;flex-wrap:wrap;gap:5px}
+.lychip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.lychip small{color:var(--sub);font-size:10px}.lychip .lydot{width:9px;height:9px;border-radius:50%;background:var(--ly);opacity:.45}
+.lychip:hover{border-color:var(--ly);transform:translateY(-1px)}.lychip:active{transform:scale(.97)}
+.lychip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lychip.on{border-color:var(--ly);background:color-mix(in srgb,var(--ly) 14%,transparent)}.lychip.on .lydot{opacity:1}
+.lychip.cur{box-shadow:inset 0 -2px 0 var(--ly)}
+.lylayer{margin-top:8px;padding:6px 6px 6px 10px;border-left:4px solid var(--ly);border-radius:0 var(--r,6px) var(--r,6px) 0;background:color-mix(in srgb,var(--ly) 6%,transparent)}
+.lylayer>b{display:block;font-size:12px;margin-bottom:3px}
+.lytable{display:flex;justify-content:space-between;gap:8px;width:100%;padding:3px 6px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.lytable small{color:var(--sub);white-space:nowrap}.lytable:hover,.lytable:focus-visible{background:color-mix(in srgb,var(--ly) 16%,transparent)}
+.lymeet{margin-top:8px;display:flex;flex-direction:column;gap:3px}.lybridge{font-size:12px;padding:3px 6px;border-radius:4px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.lybridge.none{background:transparent;color:var(--sub)}
+.lyside{margin-top:8px;width:100%;padding:6px;border:1px solid var(--acc);border-radius:var(--r,6px);background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.lyside:hover{filter:brightness(1.08)}.lyside:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body[data-look=arcade] .layers{background:var(--panelbg);backdrop-filter:blur(var(--blur));border-color:var(--line)}
+body[data-look=arcade] .lychip{border-radius:8px 2px 8px 2px;text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+body[data-look=arcade] .lychip.on{box-shadow:0 0 12px color-mix(in srgb,var(--ly) 60%,transparent),inset 0 0 0 1px var(--ly)}
+body[data-look=arcade] .lychip.on .lydot{box-shadow:0 0 8px var(--ly);animation:lypulse 2.4s ease-in-out infinite}
+body[data-look=arcade] .lylayer{border-left:0;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--ly) 22%,transparent),transparent 70%)}
+body[data-look=arcade] .lybridge{background:none;border:1px dashed var(--acc2);color:var(--ink)}
+body[data-look=arcade] .lyside{background:linear-gradient(90deg,var(--acc),var(--acc2));border:0;color:#0d0f1e;box-shadow:var(--glow)}
+@keyframes lypulse{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.lychip,.lychip .lydot{transition:none;animation:none!important}.lychip:hover{transform:none}}
+body[data-calm="1"] .lychip .lydot{animation:none!important}
+/* the session's Derpish program (actions.js sayDerpish) */
+.dsession{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}
+.dsession summary{cursor:pointer;font-weight:600}.dsession ol{margin:6px 0;padding-left:20px}.dsession li{margin:0 0 6px}.dsession li small{color:var(--sub)}

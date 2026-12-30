@@ -28,6 +28,8 @@ class Tree(unittest.TestCase):
         os.makedirs(os.path.join(self.root, "tools", "dup-scan"))
         for name in ("patterns.csv", "skip.csv"):
             shutil.copy(os.path.join(HERE, name), os.path.join(self.root, "tools", "dup-scan", name))
+        self.put("mod/page_src.html", "")
+        self.put("mod/build.py", "")
         self.put("tools/dup-scan/generated.csv", "output,built_from,builder\nmod/page.html,mod/page_src.html,mod/build.py\n")
 
     def tearDown(self):
@@ -125,6 +127,13 @@ class Identical(Tree):
 
 
 class Patterns(Tree):
+    def test_comments_are_not_guards(self):
+        self.put("m/doc.py", '"""TODO pagekit"""\njson.dumps(d).replace("</", "")')
+        self.put("m/mutations_bad.js", "// mut_verdict\n/* NO VERDICT */ if (r.status === 0) caught++;")
+        f = self.found()
+        self.assertIn(("P", "page-fill::m/doc.py"), f)
+        self.assertIn(("P", "mutation-runner-js-loose::m/mutations_bad.js"), f)
+
     def test_hand_copied_python_runner(self):
         self.put("modules/m/mutate.py", RUNNER)
         f = self.found()

@@ -5,7 +5,7 @@
     python archetypes.py default        # the default-voice card used as a trial baseline
     python archetypes.py duos SET       # ordered duos of a set in rows/sets.csv (lead,second)
     python archetypes.py duo LEAD SECOND TASKFILE  # one-agent duo packet (lead turn then second turn)
-    python archetypes.py chain A B [C] TASKFILE      # same for any chain; the last writes the final
+    python archetypes.py chain [--annotate] [--cap N] A B [C ...] TASKFILE  # any chain; the last writes the final
     python archetypes.py arms SET       # writes out/similarity-SET.csv and out/arms-SET.csv from rows
 """
 import csv, re, sys
@@ -15,8 +15,9 @@ HERE = Path(__file__).resolve().parent
 ROWS = HERE / "rows"
 HOMES = HERE.parent / "switchboard" / "communities" / "rows" / "homes.csv"
 # Words that would bind an archetype to a host. Kept here and in checks.csv A5's text.
-HOST_WORDS = re.compile(r"\b(claude|gpt|chatgpt|codex|gemini|antigravity|llama|qwen|mistral|gemma|deepseek|"
-                        r"opus|sonnet|haiku|fable|ollama|beast|anthropic|openai|google)\b", re.I)
+# Prefixes, no closing \b, so tags like gemma4:26b, qwen3.5 and gpt4o are caught too.
+HOST_WORDS = re.compile(r"\b(claude|gpt|chatgpt|codex|gemini|antigravity|llama|qwen|mistral|gemma|deepseek|grok|copilot|"
+                        r"opus|sonnet|haiku|fable|ollama|beast|anthropic|openai|google)", re.I)
 
 
 def rows(name):
@@ -51,7 +52,23 @@ def check():
     budgets = [int(t["budget_kb"]) for t in tiers]
     if budgets != sorted(set(budgets)):
         bad.append("A7 tier budgets must strictly grow")
+    for r in rows("sets.csv"):
+        m = r["members"].split()
+        if len(set(m)) != len(m):
+            bad.append(f"A9 set {r['set']} repeats a member")
+        if set(m) - {a["archetype"] for a in arch}:
+            bad.append(f"A9 set {r['set']} names an unknown archetype")
     lock = rows("lock.csv")
+    for name, ids in (("archetypes.csv", [a["archetype"] for a in arch]), ("lock.csv", [r["archetype"] for r in lock])):
+        for v in sorted({x for x in ids if ids.count(x) > 1}):
+            bad.append(f"A11 {name} lists {v} more than once")
+    for r in lock:
+        if r["status"] not in ("locked", "folded"):
+            bad.append(f"A11 lock.csv {r['archetype']}: status {r['status']!r} is not locked or folded")
+    for r in rows("folds.csv"):
+        want = "chosen" if r["in_set"] == "six" else "not-chosen"
+        if r["status"] != want:
+            bad.append(f"A11 folds.csv {r['archetype']}/{r['in_set']}: status {r['status']!r}, want {want} after the six-lock")
     if sorted(r["archetype"] for r in lock) != sorted(a["archetype"] for a in arch):
         bad.append("A8 lock.csv must cover every archetype exactly once")
     six = {r["set"]: set(r["members"].split()) for r in rows("sets.csv")}.get("six", set())
@@ -60,6 +77,12 @@ def check():
     for r in lock:
         if r["status"] == "folded" and "into" not in r["note"]:
             bad.append(f"A8 folded {r['archetype']} must say where it went")
+    live = {r["archetype"] for r in lock if r["status"] == "locked"}
+    for r in rows("idle.csv"):
+        for col in ("in_field", "joker_off_field", "validator_off_field"):
+            for n in (x.strip() for x in r[col].split(",") if x.strip()):
+                if n not in live:
+                    bad.append(f"A10 idle {r['task_kind']}.{col} names {n}, which is not a locked archetype")
     for b in bad:
         print("FAIL", b)
     print(f"{len(arch)} archetypes, {len(rows('checks.csv'))} checks, {len(bad)} failures")
@@ -83,8 +106,15 @@ def card(name):
             f"Answer as this archetype: give the points your lens sees, most important first.")
 
 
-def duos(set_name):
+def members_of(set_name):
     members = {r["set"]: r["members"].split() for r in rows("sets.csv")}[set_name]
+    if len(set(members)) != len(members):
+        raise ValueError(f"set {set_name} repeats a member: {members}")
+    return members
+
+
+def duos(set_name):
+    members = members_of(set_name)
     return [(a, b) for a in members for b in members if a != b]
 
 
@@ -92,20 +122,25 @@ def duo_packet(lead, second, task):
     return chain_packet([lead, second], task)
 
 
-def chain_packet(names, task, annotate=False):
+def chain_packet(names, task, annotate=False, cap=4):
+    """One agent plays each card in turn; the last writes the final (at most `cap` points).
+    With annotate, no turn replaces or deletes: dropped points become saved options (P72)."""
     proto = {r["step"]: r["does"] for r in rows("duo-protocol.csv")}
     parts = [f"You will play {len(names)} archetypes in turn on one task."]
     for i, n in enumerate(names):
         last = i == len(names) - 1
-        does = proto["1"] if i == 0 else proto["2"].replace("the lead's points", "the points so far")
-        if not last and i > 0:
-            does = "Wearing its own card, reads the points so far and adds or replaces up to 4 points from its own lens"
+        if i == 0:
+            does = proto["1"].replace("up to 4", f"up to {cap}")
+        elif annotate:
+            does = proto["annotate-final" if last else "annotate-middle"]
+        elif last:
+            does = proto["2"].replace("the lead's points", "the points so far").replace("final 4", f"final {cap}")
+        else:
+            does = f"Wearing its own card, reads the points so far and adds or replaces up to {cap} points from its own lens"
         head = "Final" if last else ("Lead" if i == 0 else f"Turn {i + 1}")
-        if annotate and i > 0:
-            does += ". " + proto["annotate"]
         parts.append(f"TURN {i + 1} ({head}). {card(n)}\nDo: {does}.")
-    parts.append("Write each turn under its heading (Lead, Turn 2, ..., Final). Only 'Final' is scored, "
-                 "at most 4 points, one line each." + (" After the Final, list 'Saved options': every earlier point "
+    parts.append(f"Write each turn under its heading (Lead, Turn 2, ..., Final). Only 'Final' is scored, "
+                 f"at most {cap} points, one line each." + (" After the Final, list 'Saved options': every earlier point "
                  "not in the Final, one line each." if annotate else ""))
     parts.append(f"TASK: Review the pull request below.\n{task}" if task.startswith("# PR") else f"TASK:\n{task}")
     return "\n\n".join(parts)
@@ -141,19 +176,21 @@ def similarity():
 
 
 def arms(set_name):
-    members = {r["set"]: r["members"].split() for r in rows("sets.csv")}[set_name]
+    members = members_of(set_name)
     sim = similarity()
     s = lambda a, b: sim[(a, b)]
     built = [("duo", a, b, "") for a, b in duos(set_name)]
     from itertools import combinations
-    best = max(combinations(members, 3), key=lambda t: s(t[0], t[1]) + s(t[0], t[2]) + s(t[1], t[2]))
-    built.append(("similar-triple", *sorted(best, key=lambda m: -sum(s(m, o) for o in best if o != m)), ))
-    for p in members:
-        near = sorted((o for o in members if o != p), key=lambda o: (-s(p, o), o))
-        built.append(("similar-triple", p, near[0], near[1]))
-        built.append(("different-triple", p, near[-2], near[-1]))
-    phased = ["ember"] + [m for m in ("bramble", "skye", "chorus", "wick", "rivet", "patch") if m in members] + ["bramble"]
-    built += [("phased", *phased), ("phased-annotate", *phased)]
+    if len(members) >= 3:
+        best = max(combinations(members, 3), key=lambda t: s(t[0], t[1]) + s(t[0], t[2]) + s(t[1], t[2]))
+        built.append(("similar-triple", *sorted(best, key=lambda m: -sum(s(m, o) for o in best if o != m)), ))
+        for p in (members if len(members) >= 4 else []):   # with three, every triple is the whole set
+            near = sorted((o for o in members if o != p), key=lambda o: (-s(p, o), o))
+            built.append(("similar-triple", p, near[0], near[1]))
+            built.append(("different-triple", p, near[-2], near[-1]))
+    if {"ember", "bramble"} <= set(members):   # the phased chain needs its framer and its returning joker
+        phased = ["ember"] + [m for m in ("bramble", "skye", "chorus", "wick", "rivet", "patch") if m in members] + ["bramble"]
+        built += [("phased", *phased), ("phased-annotate", *phased)]
     if "ember" in members:
         built += [("duo-plus-hearth", a, b, "ember") for a, b in duos(set_name) if "ember" not in (a, b)]
     seen, arm_rows = set(), []
@@ -178,19 +215,25 @@ if __name__ == "__main__":
     elif cmd == "duo":
         print(duo_packet(sys.argv[2], sys.argv[3], Path(sys.argv[4]).read_text(encoding="utf-8")))
     elif cmd == "chain":
-        names = [a for a in sys.argv[2:-1] if a != "--annotate"]
-        print(chain_packet(names, Path(sys.argv[-1]).read_text(encoding="utf-8"), "--annotate" in sys.argv))
+        args, cap, annotate = sys.argv[2:], 4, False
+        if "--cap" in args:
+            k = args.index("--cap"); cap = int(args[k + 1]); del args[k:k + 2]
+        if "--annotate" in args:
+            annotate = True; args = [x for x in args if x != "--annotate"]
+        if len(args) < 2:
+            sys.exit("usage: chain [--annotate] [--cap N] A [B ...] TASKFILE")
+        print(chain_packet(args[:-1], Path(args[-1]).read_text(encoding="utf-8"), annotate, cap))
     elif cmd == "arms":
         sim, members, arm_rows = arms(sys.argv[2])
         outd = HERE / "out"; outd.mkdir(exist_ok=True)
         with open(outd / f"similarity-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["a", "b", "similarity"])
-            for a in members:
-                for b in members:
+            w = csv.writer(f, lineterminator="\n"); w.writerow(["a", "b", "similarity"])
+            for a in sorted(members):
+                for b in sorted(members):
                     if a < b:
                         w.writerow([a, b, sim[(a, b)]])
         with open(outd / f"arms-{sys.argv[2]}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["arm", "chain"])
+            w = csv.writer(f, lineterminator="\n"); w.writerow(["arm", "chain"])
             for arm, names in arm_rows:
                 w.writerow([arm, " ".join(names)])
         from collections import Counter

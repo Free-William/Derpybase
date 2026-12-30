@@ -82,6 +82,15 @@ def resume(state, tools, receipt, person_fn=None, **decision):
         ok, detail = person_fn(state["ctx"], **decision)
     else:
         ok, detail = bool(decision.get("ok")), decision.get("detail", "done by a person")
+        if ok and s["tool"]:
+            # a tool step handed to a person: the person vouches, and the step's own check still runs and still fills
+            # what later steps need, so a handoff can add a pair of eyes but never skip a check (break-it DSAR-04)
+            fn = tools.get(s["tool"])
+            if fn is None:
+                ok, detail = False, "tool %s isn't registered" % s["tool"]
+            else:
+                checked, why = fn(state["ctx"])
+                ok, detail = checked, "%s; check: %s" % (detail, why)
     receipt(s, "pass" if ok else "fail", detail)
     state.setdefault("log", []).append((s["step"], "person", ok, detail))
     if not ok:

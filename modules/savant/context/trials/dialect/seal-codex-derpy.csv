@@ -1,0 +1,2 @@
+asks_file,sha256,total_asks,single_pack,two_pack,no_pack,with_role,savant_or_contexts_read_before_seal,created_at_utc
+asks-codex-derpy.csv,99744b819c157cd14fc952997d2302f4340cf0ac402c1d2bf991c92f301c6faa,38,25,5,8,34,false,2026-12-30T07:51:05Z

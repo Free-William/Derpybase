@@ -112,9 +112,9 @@ D2-50,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation
 D2-51,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 12:25Z timestamp
 D2-52,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 21:02Z timestamp matching rows/documents.csv and whyhard.py W12
 D2-53,count,modules/timelines/why-hard/rows/responsible.csv,,layer,documents,6,rows/responsible.csv has 6 rows in layer documents (D1-D6)
-D2-54,value,tools/data-in-code/twins/out/summary.csv,units,kind,doc,124,tools/data-in-code/twins/out/summary.csv doc all units is 124
+D2-54,value,tools/data-in-code/twins/out/summary.csv,units,kind|layer,doc|all,124,tools/data-in-code/twins/out/summary.csv doc all units is 124
 D2-55,value,modules/timelines/why-hard/rows/documents.csv,note,kind,module and design docs,"1,404 tracked markdown files (recorded 2026-12-25); 124 are in the twin check's scope","rows/documents.csv records the 2026-12-25 baseline of 1,404 tracked markdown files"
-D2-56,value,modules/terrain/rows/seals.csv,tree,tree,curation-won,curation-won,modules/terrain/rows/seals.csv has the curation-won tree seal
+D2-56,value,modules/terrain/rows/seals.csv,tree,tree|rows,curation-won|156,curation-won,modules/terrain/rows/seals.csv has the curation-won tree seal
 D2-57,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,curation_only_steps,7,doc_facts.csv records 7 curation-only steps (24 total minus 17 shared eras)
 D2-58,count,modules/timelines/why-hard/rows/curation_steps.csv,,,,24,rows/curation_steps.csv has 24 rows
 D2-59,count,modules/timelines/why-hard/rows/lens.csv,,kind,gap,15,rows/lens.csv has 15 rows with kind=gap

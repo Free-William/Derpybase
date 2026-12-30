@@ -114,6 +114,20 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
 - **Query a file before it loads** (OS04, `qfile.js`): only the header is read; Run streams the file and keeps only the rows
   that pass the query filters and the columns picked. Bundled datasets are already in the page, and the Query tab says so.
 
+## Several semantic layers at once (`layers.js`, rows/layers.csv, rows/bridges.csv)
+
+A semantic layer is a row of `rows/layers.csv`: World in numbers, Gearwell lite, Cedar Valley, Grand Bend, CO2 and the
+rest, each with its tables (its own `tables`, or its source row's). The Fields pane opens with a **Semantic layers** strip:
+a chip per layer in its source colour (`rows/origins.csv`). Turn on as many as you like; each other layer lists its
+tables with their grain, and one press opens any of them while every layer stays on. Where layers meet is a row of
+`rows/bridges.csv` (today: the calendar year across World, Gearwell, Cedar Valley and CO2), named under the chips.
+**Side by side** opens a dashboard with one sheet per layer, each on its table that carries the bridge, so a year picked
+on one sheet filters the others; layers that share nothing still sit side by side and the dashboard says a pick can't
+reach them. Kept in `st.ext.layers` (undo, saved views, links); `?layers=world,gearwell` turns layers on.
+Desk shows quiet chips with a colour dot; Arcade shows lit cartridges with a pulsing dot and a glow (still under reduced motion).
+`build.py` refuses a dataset in no layer or in two, a bridge whose field is missing or of mixed kinds, and a bridge
+where two tables share no values. Checks: `L-06a`-`L-06g` in `test_layer.js`.
+
 ## Screen zones: where an object sits filters its options (`zone:*` rows)
 
 Any object on screen carries one universal list of behaviours (the same list right-click, click, hover and `/` show).

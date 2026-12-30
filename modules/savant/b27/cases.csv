@@ -1,0 +1,13 @@
+column,expected,meaning
+zephyr_kwh,sum,Energy consumed per interval
+moraine_price,avg,Quoted unit price per visit
+sundog_ratio,avg,Conversion fraction per equal size batch
+thistle_litres,sum,Water drawn per visit
+larkspur_celsius,avg,Temperature at equal intervals
+kestrel_dose,sum,Material dispensed per cycle
+fenland_rate,avg,Flow per second at equal intervals
+moonbow_toll,sum,Toll collected per crossing
+rillstone_percent,avg,Fill percentage across identical vessels
+bracken_hertz,avg,Frequency at equal intervals
+puffin_per_crate,avg,Weight per crate with one observation each
+jasper_receipts,sum,Cash received per shift

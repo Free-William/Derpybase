@@ -1,0 +1,7 @@
+unit,name,about
+drive,Drive,Pushes the sound into a soft curve: denser and hotter
+filter,Filter,"Lets the lows, the highs or a band through"
+chorus,Chorus,"A second, slowly wandering copy that thickens the sound"
+delay,Echo,"Repeats that follow the tempo, each one darker"
+reverb,Room,The ring of a room
+limit,Limiter,Holds the loudest peaks down

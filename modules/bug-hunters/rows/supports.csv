@@ -1,0 +1,8 @@
+support,what,cost,why,source
+bare,The excerpt and the one-line ask only,none,The control every other support is measured against,lenses R1
+brief,"A short brief of what the code is for and its promise (rows/briefs.csv), before the excerpt",~150 words,"Small models lack our context; a brief may be what turns a read into a find",our human 12-30 (how to support them)
+kinds,The bug kinds list (rows/kinds.csv) as a checklist to walk,~200 words,A checklist may widen what a small model looks for,lenses axes
+card,An archetype card (modules/archetypes S0) worn for the read,~120 words,Rivet/Wick/Patch cards widened what a default reviewer caught in friction-1,archetypes friction-1
+chunk,The excerpt split into pieces of at most 15 lines; one call per piece,more calls,Small context windows lose the middle; short pieces may help,small-model lore; to test
+nocomments,The excerpt with comments stripped,none,Comments can explain a bug away (T01 documents its own bug as intended); does the model read the code or the comment?,this module
+twopass,"First list suspects, then for each say how to show it with one input; keep only shown ones",2 calls,Run-the-fix verification halved false rejections in the literature (arXiv 2508.12358),lenses R2

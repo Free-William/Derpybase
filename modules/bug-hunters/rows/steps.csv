@@ -1,0 +1,7 @@
+step,who,does,why
+1,planting family,"Seeds new targets for the round (code, a plan, a UI page, a chart spec) with 4-12 planted bugs across kinds, and seals the truths (sha256 of truths.csv rows) before anyone reads the target",A target nobody planted only tests what we already found; usability and accessibility need planted UI targets
+2,cloud thread,"Adds real misses since the last round: any finding a later round caught that an earlier reviewer approved, with the pre-fix excerpt and its truth",Real misses are the bugs bigger reviewers actually missed; our human's ask
+3,box (Ollama),"Runs hunters.py card for every model x support x target cell the round names, at temperature 0, three seeds for the cheapest models; saves raw replies and timings",Raw replies are the receipt; seeds show how stable a find is
+4,judge (a family that neither planted nor ran),"Reads each claim beside the sealed truths and writes catches.csv rows with a verdict (verdicts.csv); new-real claims get a one-input repro or a code reading",Blind judging by another family; P37 reproduce before counting
+5,cloud thread,"Runs hunters.py score, adds the round's summary to rounds.csv, and hunters.py next picks the next round's cells",Results as rows; the next round goes where we know least
+6,cloud thread,"Routes every new-real finding on live code as a bug row and a failing test to the owner",A found bug goes to a fix without waiting on our human

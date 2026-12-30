@@ -1,0 +1,9 @@
+model,family,size_b,runner_tag,status,why
+qwen3.5-0.8b,qwen,0.8,qwen3.5:0.8b,candidate,Smallest Qwen 3.5 on the boxes; the floor for what a phone-class model catches
+qwen3-1.7b,qwen,1.7,qwen3:1.7b,candidate,Previous Qwen generation at a small size; tells a generation effect from a size effect
+qwen3.5-4b,qwen,4,qwen3.5:4b,candidate,Best small model at picking context in Savant's routing tests (12-30); does that carry over to reading code?
+qwen3.5-9b,qwen,9,qwen3.5:9b,candidate,Largest Qwen on the boxes; the ceiling of the small tier
+phi4-mini,phi,3.8,phi4-mini,candidate,Different training family (Microsoft); its misses should differ from Qwen's
+gemma3-4b,gemma,4,gemma3:4b,candidate,Google family at the Qwen 4B size; a fair same-size comparison
+gemma4-e2b,gemma,2,gemma4:e2b,candidate,Newer Gemma edge model; cheap enough to run every target several times
+llama3.2-3b,llama,3,llama3.2:3b,candidate,Meta family; a fourth training lineage at the 3-4B size

@@ -1,0 +1,4 @@
+brief,text
+audience-gate,"This is part of a semantic layer that answers questions for readers at different audience levels (public < internal < restricted). Rows arrive in batches; a batch can hold rows that are approved, proposed (pending), rejected, or held. Nothing a reader can't see may reach them, directly or through a receipt, a count, a refusal message or which answer comes back. A function that returns True means 'this reader may see it'. Fail closed: when unsure, hide."
+bi-export,"This writes numbers into Power BI (DAX) and Tableau formulas as text, and reads them back. A number must round-trip exactly: what is written must parse back to the same value."
+sankey,"This draws a Sankey flow chart from rows of (from, to, value) per month. Values can be negative (adjustments). Negative flows are not drawn as ribbons, so the chart must tell the reader when it leaves some out; the sheet is sized for the drawn flows."

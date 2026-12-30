@@ -1,0 +1,8 @@
+target,kind,file,lang,origin,brief,source,found_by,missed_by,seal
+T01,leak,targets/T01-anchor-empty.py,python,real-miss,audience-gate,"PR 136 at 0a117185, kernel/semantic_layer.py _compile",antigravity (PR136-R2-01),claude (author of the round),-
+T02,leak,targets/T02-anchor-proposed.py,python,real-miss,audience-gate,"PR 136 at 2d4d75b0, kernel/semantic_layer.py _compile",antigravity (PR136-R3-01),claude (author of the round),-
+T03,leak,targets/T03-batch-kinds-pending.py,python,real-miss,audience-gate,"PR 136 at 2d4d75b0, kernel/semantic_layer.py _batch_readable",antigravity (PR136-R3-02 and R3-03),claude (author of the round),-
+T04,leak,targets/T04-batch-held-rejected.py,python,real-miss,audience-gate,"PR 136 at 1a8f012d, kernel/semantic_layer.py _batch_readable",antigravity (PR136-R4-01),"claude (author), codex (passed the round's anchor change)",-
+T05,leak,targets/T05-batch-negative-list.py,python,real-miss,audience-gate,"PR 136 at d8fa0ed7, kernel/semantic_layer.py _batch_readable",antigravity (PR136-R5-01),claude (author of the round),-
+T06,numeric,targets/T06-num-text.py,python,real-miss,bi-export,"PR 130 at c0308b57, kernel/bi_roundtrip.py _num_text",antigravity (PR130-R3-AG-01/02),claude (author of the round),-
+T07,usability,targets/T07-sankey-note.py,python,real-miss,sankey,"PR 130 at c0308b57, kernel/bi_flex.py Sankey and layout",antigravity (PR130-R3-AG-01),claude (author of the round),-

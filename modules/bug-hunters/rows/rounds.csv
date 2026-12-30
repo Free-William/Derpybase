@@ -1,0 +1,2 @@
+round,date,host,models,targets,supports,judge,status,summary
+R1,2026-12-30,a box with Ollama,all candidates,T01-T07 + seeded S-targets,"bare, brief, kinds, nocomments, twopass",a family that didn't plant,planned,-

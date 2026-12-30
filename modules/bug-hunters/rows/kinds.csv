@@ -1,0 +1,10 @@
+kind,what,example,why
+leak,Something reaches a reader who should not see it,A receipt for a batch a public reader can't read is shown,Most of the audience-gate rounds; the bugs that cost trust
+logic,The code does a different thing than it says,"all() over an empty list is True, so nothing counts as everything",The commonest real miss: a quiet edge case
+numeric,"Numbers that round, overflow, lose digits or change units","1e-16 printed as 0",Silent and wrong is worse than loud
+data-meaning,A value changes meaning on the way through,A spaced column name trimmed on import,DERPYBase's core promise is that meaning survives the journey
+usability,"A person is misled, stuck or slowed by what they see",A chart hides negative flows and says nothing,Our human asked for usability bugs by name (12-30)
+accessibility,Someone can't perceive or operate it,Colour alone carries a state; no keyboard path,Part of usability; small models may read markup well
+docs-truth,The words disagree with what the code does,A README count that drifted,Cheap to check; often missed because it reads fine
+concurrency,Order or timing breaks it,A stale approval replayed after a newer one,Rare but costly; a known blind spot for cold reads
+perf,It works but costs too much,A query per row inside a loop,One reviewer lens found seven of these alone in round 1 of the lenses

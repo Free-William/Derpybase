@@ -1,0 +1,10 @@
+target,truth,what,severity
+T01,T01-a,"_anchor_open returns True when no field reads the anchor (all() over an empty list), so a date no field maps opens for every audience, including public",P1
+T02,T02-a,"_anchor_open counts every reader, approved or not, as opening the anchor: a merely proposed public field on the date opens it for public",P1
+T03,T03-a,"per_entity leaves out kind: and folder: rows (any model entity outside the listed kinds), so their value is never passed and a held invalid code on them is not checked",P2
+T03,T03-b,"A row the batch left pending is checked only against the approved gates; another pending batch restricting the same entity (or a field its chain reads) does not close this batch, so its receipt shows",P2
+T04,T04-a,"The unapproved-row check looks only for approval = 'proposed' rows the batch wrote: a rejected row, or an engine hold (in holds, never in the store), skips the pending gate",P2
+T05,T05-a,"The check is a list of what counts as unapproved; a row re-sent unchanged onto an earlier proposed row (written by another batch) is not in it, so that batch reads as approved",P2
+T05,T05-b,"A refused batch leaves intake rows but no store or holds rows, so nothing triggers the pending gate and the batch reads as approved",P2
+T06,T06-a,"'%.15f' rounds any positive value under 5e-16 to 0, so a valid tiny scale prints as 0 (and dividing by it later fails or silently zeroes)",P2
+T07,T07-a,"pairs only collects pairs that are positive in some row; a pair that is negative in every month is never in fvs, so its negative flow is not in negs and the 'includes negative flows' note is missing even though the sheet is sized for more than the net total",P2

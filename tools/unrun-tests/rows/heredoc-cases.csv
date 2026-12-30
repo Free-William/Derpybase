@@ -1,0 +1,13 @@
+case,script,bash_exit,ran
+double,cat <<A <<B\na\nA\npython3 test_x.py\nB,0,0
+quoted_double,cat <<'A' <<'B'\na\nA\npython3 test_x.py\nB,0,0
+delimiter_prefix,cat <<END-DOC\nEND\npython3 test_x.py\nEND-DOC,0,0
+quoted_punctuation,cat <<'END-DOC'\npython3 test_x.py\nEND-DOC,0,0
+data,cat <<'A'\npython3 test_x.py\nA,0,0
+after,cat <<'A'\nhello\nA\npython3 test_x.py,0,1
+xargs,xargs -n1 python3 <<'A'\ntest_x.py\nA,0,1
+direct,python3 test_x.py,0,1
+backslash_delimiter,cat <<\A\npython3 test_x.py\nA,0,0
+herestring_exit,cat <<<A\nexit 0\nA\npython3 test_x.py,0,0
+herestring_false,cat <<<A\nfalse\nA\npython3 test_x.py,1,0
+herestring_spaced,cat <<< A\nexit 0\nA\npython3 test_x.py,0,0

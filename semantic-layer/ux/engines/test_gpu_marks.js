@@ -131,33 +131,33 @@ async function openSuiteView(p, look, viz) {
     // chart, replacing the marks. Leave the top-edge trigger and wait for layout
     // before measuring any targets, including on fast machines.
     await p.mouse.move(2, 400);
-    await p.waitForFunction(() => {
-      const stage = document.getElementById('stage');
-      const menuSettled = SUITE_APP.st.pin || !document.body.classList.contains('menu-on');
-      return menuSettled && !stage.getAnimations().some(a => a.playState === 'running') &&
-        document.querySelectorAll('#view rect.mk.grow').length >= 4 &&
-        document.getElementById('view').__derpyGpuMarks?.frames > 0;
+    // (a) Wait for the actual hit targets, then drive one scrub in the same
+    // browser task. A protocol round trip can outlast a wake or a chart redraw.
+    const scrub = await p.waitForFunction(() => {
+      const stage = document.getElementById('stage'), view = document.getElementById('view');
+      const st = view.__derpyGpuMarks;
+      if (!SUITE_APP.st.pin && document.body.classList.contains('menu-on')) return false;
+      if (!st?.frames || stage.getAnimations().some(a => a.playState === 'running')) return false;
+      const bars = [...view.querySelectorAll('rect.mk.grow')].slice(0, 5);
+      if (bars.length < 4 || bars.some(el => el.getAnimations().some(a => a.playState === 'running'))) return false;
+      const barBoxes = bars.map(el => {
+        const b = el.getBoundingClientRect();
+        return { x: b.x, y: b.y, w: b.width, h: b.height };
+      });
+      const points = barBoxes.slice(0, 3).map(b => ({
+        bubbles: true, pointerType: 'mouse', clientX: b.x + b.w / 2, clientY: b.y + b.h * 0.4
+      }));
+      if (!points.every((pt, i) => st.byEl.has(bars[i]) &&
+          document.elementFromPoint(pt.clientX, pt.clientY) === bars[i])) return false;
+      points.forEach((pt, i) => {
+        if (i) bars[i - 1].dispatchEvent(new PointerEvent('pointerout', { ...pt, relatedTarget: bars[i] }));
+        bars[i].dispatchEvent(new PointerEvent('pointerover', { ...pt, relatedTarget: bars[i - 1] }));
+        bars[i].dispatchEvent(new PointerEvent('pointermove', pt));
+      });
+      return { barBoxes, wakeSnap: st.inspect() };
     }, null, { timeout: 15000 });
-    const barBoxes = await p.evaluate(() => [...document.querySelectorAll('#view rect.mk.grow')].slice(0, 5).map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }));
-    // (a) Per-mark trailing hover wake while scrubbing across consecutive bars
-    // Drive one scrub in a single browser task. Hit-test the same screen coordinates
-    // so a busy runner cannot insert seconds of wake decay between pointer events.
-    const wakeSnap = await p.evaluate(boxes => {
-      const view = document.getElementById('view');
-      let last;
-      for (const box of boxes.slice(0, 3)) {
-        const clientX = box.x + box.w / 2, clientY = box.y + box.h * 0.4;
-        const target = document.elementFromPoint(clientX, clientY);
-        const opts = { bubbles: true, pointerType: 'mouse', clientX, clientY };
-        if (last !== target) {
-          if (last) last.dispatchEvent(new PointerEvent('pointerout', { ...opts, relatedTarget: target }));
-          target.dispatchEvent(new PointerEvent('pointerover', { ...opts, relatedTarget: last }));
-        }
-        target.dispatchEvent(new PointerEvent('pointermove', opts));
-        last = target;
-      }
-      return view.__derpyGpuMarks.inspect();
-    }, barBoxes);
+    const { barBoxes, wakeSnap } = await scrub.jsonValue();
+    await scrub.dispose();
     ok(wakeSnap.wakes >= 2 && wakeSnap.maxWake > 0.25, `subtle (${look}): scrub leaves independent per-mark hover wake (wakes=${wakeSnap.wakes}, maxWake=${wakeSnap.maxWake})`);
 
     // (b) Cursor-tracked micro-specular shifts GPU pixels inside hovered mark as pointer glides across it

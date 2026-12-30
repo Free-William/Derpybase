@@ -12,7 +12,7 @@ class RawFields(unittest.TestCase):
                 continue
             cols = compiler.sql_fields(lang, *key, data="sandbox")
             row = dict.fromkeys(cols, 2)
-            run = compiler.load_python(lang, *key)
+            run = compiler.load_python(lang, *key, data="sandbox")
             self.assertEqual(compiler.run_sql_rows(lang, *key, [row], data="sandbox"), [(run(row), None)])
             for field in cols:
                 for bad in ("01", b"1", 1.0, None, -2**63, "1\0tail"):
@@ -39,7 +39,7 @@ class RawFields(unittest.TestCase):
                 with self.assertRaisesRegex(compiler.SQLTableError, "upstream" if isinstance(bad, d.Held) else field):
                     compiler.run_sql_rows(lang, name, scope, [{field: bad}])
             for value in ("1", b"1", 1, None):
-                py = compiler.load_python(lang, name, scope)({field: value})
+                py = compiler.load_python(lang, name, scope, data="sandbox")({field: value})
                 [(answer, *notes)] = compiler.run_sql_rows(lang, name, scope, [{field: value}])
                 reason = notes[0] if notes else None
                 if isinstance(py, d.Held):

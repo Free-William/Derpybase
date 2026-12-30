@@ -32,9 +32,9 @@ class Deadlines(unittest.TestCase):
             self.assertFalse(d.round_trip(lang, row["program"], row["scope"]))
         key = "late units", "business"
         ns = {}
-        exec(compiler.to_python(lang, *key), ns)
+        exec(compiler.to_python(lang, *key, data="sandbox"), ns)
         runs = [lambda a: d.run(lang, *key, {"a": a}, data="sandbox"),
-                compiler.load_python(lang, *key), ns["answer"]]
+                compiler.load_python(lang, *key, data="sandbox"), ns["answer"]]
         close = date(2024, 3, 1)
 
         def check(seq, expected):

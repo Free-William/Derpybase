@@ -342,6 +342,18 @@ def anchor_problems(paths, root=ROOT):
 NUMBER = re.compile(r"\[0-9|\\d")
 
 
+def _digit_class(cls):
+    """A positive character class that matches any digit, however it is spelled ([0-9], [\\d,], [0123456789],
+    [1-9]). A negated class ([^)]) is ordinary punctuation handling and doesn't count."""
+    if cls.startswith("[^"):
+        return False
+    try:
+        rx = re.compile(cls)
+    except re.error:
+        return True
+    return any(rx.fullmatch(d) for d in "0123456789")
+
+
 def uncaptured(pattern):
     """How many number classes ([0-9...] or \\d) in a pattern sit outside every capturing group."""
     depth, stack, count, i = 0, [], 0, 0
@@ -361,7 +373,7 @@ def uncaptured(pattern):
         elif c == "[":
             end = pattern.find("]", i + 2)
             cls = pattern[i:end + 1] if end > 0 else pattern[i:]
-            if depth == 0 and ("0-9" in cls or "\\d" in cls):
+            if depth == 0 and _digit_class(cls):
                 count += 1
             i = end + 1 if end > 0 else len(pattern)
             continue

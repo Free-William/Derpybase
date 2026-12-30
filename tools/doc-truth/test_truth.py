@@ -200,6 +200,10 @@ def test_p71_audit():
             f.write("88 of 22 breaks\n")
         sneaky = [dict(tight[0], pattern=r"([0-9]+) of [\d,]+ breaks", columns="tests")]
         ok(any("not captured" in w for _, w in truth.quote_problems(sneaky, root=tmp)), "143-CD-1: [\\d,]+ outside a group is uncaptured")
+        for spelled in ("[0123456789]+", "[1-9][0-8]*", "[,0-9]+"):
+            q2 = [dict(sneaky[0], pattern="([0-9]+) of %s breaks" % spelled)]
+            ok(any("not captured" in w for _, w in truth.quote_problems(q2, root=tmp)), "143-CD-1: %s outside a group is uncaptured" % spelled)
+        ok(truth.uncaptured(r"([0-9,]+) checks[^)]*\(([0-9]+)\)") == 0, "143-CD-1: a negated punctuation class is not a number")
         try:
             truth.sync_quotes(sneaky, root=tmp)
             refused = False

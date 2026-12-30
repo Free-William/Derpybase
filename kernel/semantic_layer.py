@@ -2705,9 +2705,12 @@ def _compile(conn, s, req, fields, joins, known_at):
             widest = aud == max(AUDIENCE, key=AUDIENCE.get)
 
             def _anchor_open(a):
-                readers = [n for (n,) in conn.execute(
-                    "SELECT field FROM sem_fields WHERE entity_kind = ? AND source_attr = ?", (base_kind, a))]
-                return (bool(readers) or widest) and all(_readable_field(conn, n, aud) for n in readers)
+                # PR136-R3-01 (Antigravity): every reader still counts against the anchor (fail closed), but only an
+                # approved one opens it: a proposed public field on an unmapped anchor opened it for public
+                readers = conn.execute("SELECT field, approval FROM sem_fields WHERE entity_kind = ? AND source_attr = ?",
+                                       (base_kind, a)).fetchall()
+                return ((widest or any(ap == "approved" for _n, ap in readers))
+                        and all(_readable_field(conn, n, aud) for n, _ap in readers))
             mod_anchors = sorted({r[0] for r in conn.execute(
                 "SELECT DISTINCT period_anchor, field FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
                 " AND period_anchor IS NOT NULL", (base_kind,))
@@ -6528,12 +6531,21 @@ def _batch_readable(conn, batch, audience):
     for ent, attr, val in conn.execute("SELECT DISTINCT entity, attr, value FROM intake WHERE batch_id = ? UNION"
                                        " SELECT DISTINCT entity, attr, value FROM holds WHERE batch_id = ?", (batch, batch)).fetchall():
         kind = _ref_kind(ent)
-        per_entity = kind in GATE_ATTRS or kind in ("flag", "term", "edge", "surface")
+        # PR136-R3-02 (Antigravity): every model entity is read with its row's value, so a held code on a kind: or a
+        # folder: row reaches R2-03's code check
+        per_entity = kind in GATE_ATTRS or kind in ("flag", "term", "edge", "surface") or kind in MODEL_ENTITY_KINDS
         key = (ent, attr, val) if per_entity else (kind, attr)
         if key in seen:
             continue
         seen.add(key)
         if not (_listable(conn, ent, audience) and _attr_readable(conn, ent, attr, audience, value=val if per_entity else None)):
+            return False
+        # PR136-R3-03 (Antigravity): a row the batch left pending is read as a pending display row is, through the whole
+        # history (_pending_row_readable): another pending batch restricting the entity, or a field its chain reads,
+        # closed the row itself but not this batch's receipt
+        if kind in MODEL_ENTITY_KINDS and conn.execute(
+                "SELECT 1 FROM store WHERE admitted_in = ? AND entity = ? AND approval = 'proposed' LIMIT 1", (batch, ent)).fetchone() \
+                and not _pending_row_readable(conn, ent, audience):
             return False
         # PR136-AG-04b (Antigravity): a reference value (audience-refs.csv) the audience would see as a placeholder is a
         # name the receipt would quote: a batch carrying field:paid deprecated_by=secret_field showed it

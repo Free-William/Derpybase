@@ -201,9 +201,12 @@ async function openSuiteView(p, look, viz) {
     ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (top=${nb0.top}, hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
 
     // (e) Keyboard Enter press & release on focused mark triggers ripple
+    /* counted, not timed (as the pointer release above): a slow runner can let the ripple's light fade before it looks */
+    const kb0 = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
     await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.waitForTimeout(40);
     const kbSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
-    ok(kbSnap.ripples >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (ripples=${kbSnap.ripples}, pressed=${kbSnap.pressed})`);
+    const kbFired = kbSnap.firedRipples - kb0.firedRipples, kbReleased = kbSnap.firedReleases - kb0.firedReleases;
+    ok(kbReleased === 1 && kbFired >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (released=${kbReleased}, ripples fired=${kbFired}, pressed=${kbSnap.pressed})`);
     await p.keyboard.press('Escape'); await p.waitForTimeout(40);
 
     // (f) Legend hover sympathy (when legend is present)

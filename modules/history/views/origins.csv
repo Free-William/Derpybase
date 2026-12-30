@@ -707,3 +707,5 @@ at,kind,ref,title
 2026-12-28,rule,process:64 P70,"New rule: screen zones filter an object's options. The same object keeps one universal list of behaviours; the zone it sits in (rows zone:*: object pane, semant"
 2026-12-29,rule,process:63 P69,"New rule: claim only what passes, scoped exactly, and keep known gaps in STATUS or tracking rows rather than beside the claim; when a gap's cause is fixed, meas"
 2026-12-29T09:47:30Z,fork,fork:c91-retry-days,Which days can a retried hold keep after a newer approval?
+2026-12-29T22:46:50Z,fork,fork:archetype-identity,"What is a community: a set of agents bound to models, or an archetype any model can wear from its own self pool?"
+2026-12-29T22:47:03Z,fork,fork:archetype-count,How many archetypes do we lock at the soft reset?

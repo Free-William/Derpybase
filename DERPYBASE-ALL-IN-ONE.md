@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-29T21:27Z from commit `3dc6af6e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-30T00:31Z from commit `a1f78688` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,11 +29,11 @@
 ## Sources (path and SHA-256)
 
 ```
-fcbd8e4928cb5ed01b9fab55589d5db6a918c0930800b09c6227f8839b8818f4  AGENTS.md
-7a739dd7c8d03265fa631724bb6f2c55a19d662d89e3f76a55d9efd60d31c5c6  README.md
+bf1daa5e581b69da9f1c537f05ccea16cade8bb3d42a84de2827073421f3d453  AGENTS.md
+abe243e4cf8449b7001a56033779c76ae079dfd768a61e600d366e6d7715a763  README.md
 8ff92c8016b18237da3dc965abfc33dbdc798458fcf0ac5c16bf4c2a4314eb6f  EVIDENCE.md
 f82e5cb3edec2024d97551f464198bdf52eca2679aa7ac505d136a8735cb797c  docs/24-studio-in-depth.md
-b223a7925a74888f87329d0c63ce01c7e56d14c157e4095b637679b6c47e3db7  DERPYBASE-IN-BRIEF.md
+39c6c87c500e575434fb381f20182531aad122c907379b24646d53706ba6e5ef  DERPYBASE-IN-BRIEF.md
 7fddb9bdb203867c81ae479504a59d278c4f4c3bcda908f91e03d571566cb503  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
@@ -76,11 +76,11 @@ ba86f7a7db2d5115852ed60895e05a829b46cabb347000ec641c014ffd1a6bb4  docs/04-readin
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  team/cast/README.md
 4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681  scenario/freeze-decisions-stage-a.md
 7505cc7f4d0e4a5cf04749ec22695bccf058aa70ed2193107a90afe0150fbb32  team/decision-trail/README.md
-9b387a7d719d75d2da164dd353aa7896645f2ff2b233f4f868b9a849d3445d33  docs/05-glossary.md
+3f92ec3d5150bb7f0c62dcdcaa0957722dda4aeb3a71ba79e8aa273d2088933e  docs/05-glossary.md
 92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 b64c44eaeb7625bee3bc2331f6675c1ad4614ce52521c9dfd084e494782e5684  docs/notebooklm/README.md
 863a51d9a98836b4333ca792be72137cf6fbbcfd845ddf0a282ddfc5432f44ed  docs/notebooklm/prompts.md
-000d08f906c2ed9481adb0cb8764bccf2bca35c17fc18d73ae0d5405dcb891df  spec/DERPYbase-spec-draft-0.1-merge-5.md
+b0117c4c5becf38a0b7130c9625b09d01169e55cda9872b6d8e090f83ba00f77  spec/DERPYbase-spec-draft-0.1-merge-5.md
 ```
 
 ---
@@ -113,7 +113,7 @@ A Universal Data Curation System for people and AI: a way of keeping information
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
+**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
 <!-- footprint:end -->
 
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
@@ -207,7 +207,7 @@ Curation-first turns that around. Facts, what they mean, the rules that use them
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**More than a tall table.** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer. [Every part, how far each is built, and what it stands on](spec/footprint/README.md).
+**More than a tall table.** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer. [Every part, how far each is built, and what it stands on](spec/footprint/README.md).
 <!-- footprint:end -->
 
 **Five parts, one record.**
@@ -752,7 +752,7 @@ Apart from the adapters, which talk to outside tools we don't control and stay t
 
 That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace.
 
-It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer.
+DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer.
 
 Security works the way it does everywhere else: people sign in through your identity provider, and the host database or BI tool enforces who sees which rows and columns with its own policies, written out from our rights rows. Our own rights evaluator stays as the check those policies must agree with, and the extras (four-eyes changes, who-could-see audits, an AI acting for a person, people's requests) sit on top as options.
 
@@ -6521,7 +6521,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**DERPYBase (a DERPYBase).** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Each artifact belongs in one of three ways, and one part can hold all three: rows the DERPYBase owns; a generated artifact whose recipe, version and receipt it owns, never replaced while it is marked diverged until its edits come home and are decided; or a description of something that lives in someone else's system. The design is that any number can be walked back to the source cell it came from and any part rebuilt, retired or handed on without losing its history; the parts table says how far each part does that today. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace. It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer. See [the footprint](../spec/footprint/README.md) for every part.
+**DERPYBase (a DERPYBase).** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Each artifact belongs in one of three ways, and one part can hold all three: rows the DERPYBase owns; a generated artifact whose recipe, version and receipt it owns, never replaced while it is marked diverged until its edits come home and are decided; or a description of something that lives in someone else's system. The design is that any number can be walked back to the source cell it came from and any part rebuilt, retired or handed on without losing its history; the parts table says how far each part does that today. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace. DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer. See [the footprint](../spec/footprint/README.md) for every part.
 <!-- footprint:end -->
 
 <!-- complete-layer:terms:start -->
@@ -7064,7 +7064,7 @@ Apart from the adapters, which talk to outside tools we don't control and stay t
 
 That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace.
 
-It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer.
+DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer.
 
 Security works the way it does everywhere else: people sign in through your identity provider, and the host database or BI tool enforces who sees which rows and columns with its own policies, written out from our rights rows. Our own rights evaluator stays as the check those policies must agree with, and the extras (four-eyes changes, who-could-see audits, an AI acting for a person, people's requests) sit on top as options.
 

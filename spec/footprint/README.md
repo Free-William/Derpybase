@@ -64,7 +64,7 @@ That makes a DERPYBase a suite that takes plugins. The core and the modules are 
 
 31 parts: 24 built, each naming a test that uses it, 5 partly built, 2 proposed. Every row is checked in CI: its files exist, a part called built names a test that uses it by name, and every part says what its tests reach. That is a floor, not proof of coverage: read the column.
 
-**What it stands on.** **Foundation**: A runtime the suite stands on that isn't a database, such as the browser or Python's standard library; open to being rebuilt and kept only where it keeps winning. **Host engine**: The database the store and every query run on. DuckDB comes bundled as the default, and the database you already run (Postgres, Snowflake, SQLite and others) plugs in through a thin adapter. We build on the host and never try to replace it. **Plugin slot**: An outside tool, format or system people already run; we speak to it through a thin adapter and don't try to replace it.
+**What it stands on.** **Foundation**: A runtime the suite stands on that isn't a database, such as the browser or Python's standard library; open to being rebuilt and kept only where it keeps winning. **Host engine**: The database that runs the store and its queries. SQLite hosts the reference kernel. DuckDB is the default for large queries. Postgres supports data exchange today. Store adapters for Postgres and Snowflake are proposed. We build on the host and never try to replace it. **Plugin slot**: An outside tool, format or system people already run; we speak to it through a thin adapter and don't try to replace it.
 
 | Stands on | Kind | Side | Used by | Our tries so far | Note |
 |---|---|---|---|---|---|
@@ -80,7 +80,7 @@ That makes a DERPYBase a suite that takes plugins. The core and the modules are 
 | Power BI | tool | Plugin slot | Layers people already have, Models for other tools, Plugin files, An overlay on a layer you don't own | none yet | Their app and formats; only the adapter is ours |
 | dbt | tool | Plugin slot | Transforms beside a pipeline | none yet | Their project; we read it as rows and write checks back |
 
-**Which database it runs on.** It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer.
+**Which database it runs on.** DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer.
 
 | Host | Role | Adapter | Today | What runs on it | Evidence | Note |
 |---|---|---|---|---|---|---|

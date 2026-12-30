@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+cd01,bi,none,bi,bi,bi,meaning-router choose qwen3.5:4b,proposed
+cd02,studio-suite,none,studio-suite,studio-suite,studio-suite,meaning-router choose qwen3.5:4b,proposed
+cd03,food-safety,food-safety,food-safety,food-safety,"food-safety, food-safety-inspector",meaning-router choose qwen3.5:4b,proposed
+cd04,kitchen,kitchen,kitchen,kitchen,kitchen,meaning-router choose qwen3.5:4b,proposed
+cd05,healthcare,none,healthcare,healthcare,"healthcare, healthcare-developer",meaning-router choose qwen3.5:4b,proposed
+cd06,population-health,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd07,electronic-music,electronic-music,electronic-music,electronic-music,"electronic-music, music-production",meaning-router choose qwen3.5:4b,proposed
+cd08,ironsworn,ironsworn,ironsworn,ironsworn,ironsworn,meaning-router choose qwen3.5:4b,proposed
+cd09,tabletop,ironsworn,ironsworn,ironsworn,ironsworn,meaning-router choose qwen3.5:4b,proposed
+cd10,judged-events,none,judged-events,judged-events,judged-events,meaning-router choose qwen3.5:4b,proposed
+cd11,ledger,none,ledger,ledger,ledger,meaning-router choose qwen3.5:4b,proposed
+cd12,library-circulation,none,library-circulation,library-circulation,library-circulation,meaning-router choose qwen3.5:4b,proposed
+cd13,order-disputes,none,order-disputes receipt-replay,order-disputes receipt-replay,"order-disputes, receipt-replay",meaning-router choose qwen3.5:4b,proposed
+cd14,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns,meaning-router choose qwen3.5:4b,proposed
+cd15,rain-tank,none,rain-tank,rain-tank,rain-tank,meaning-router choose qwen3.5:4b,proposed
+cd16,solar,none,solar,solar,solar,meaning-router choose qwen3.5:4b,proposed
+cd17,booking,none,booking pm-status,booking pm-status,"pm-status, booking",meaning-router choose qwen3.5:4b,proposed
+cd18,bike-station,none,bike-desk bike-station,bike-desk bike-station,"bike-station, bike-desk",meaning-router choose qwen3.5:4b,proposed
+cd19,bike-desk,bike-desk,bike-station food-safety,bike-desk,"bike-station, food-safety",meaning-router choose qwen3.5:4b,proposed
+cd20,ticketing,none,receipt-replay ticketing,receipt-replay ticketing,"ticketing, receipt-replay",meaning-router choose qwen3.5:4b,proposed
+cd21,service-hours,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd22,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope",meaning-router choose qwen3.5:4b,proposed
+cd23,receipt-scope,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope",meaning-router choose qwen3.5:4b,proposed
+cd24,reviewer-receipts,none,reviewer-receipts,reviewer-receipts,reviewer-receipts,meaning-router choose qwen3.5:4b,proposed
+cd25,electronic-music,electronic-music,electronic-music,electronic-music,electronic-music,meaning-router choose qwen3.5:4b,proposed
+cd26,bi ledger,bi,bi ledger,bi,"ledger, bi",meaning-router choose qwen3.5:4b,proposed
+cd27,rain-tank solar,rain-tank,rain-tank solar,rain-tank,"solar, rain-tank",meaning-router choose qwen3.5:4b,proposed
+cd28,food-safety kitchen,kitchen,food-safety kitchen,kitchen,"kitchen, food-safety",meaning-router choose qwen3.5:4b,proposed
+cd29,ironsworn tabletop,ironsworn,ironsworn tabletop,ironsworn,"ironsworn, tabletop",meaning-router choose qwen3.5:4b,proposed
+cd30,healthcare population-health,none,healthcare population-health,healthcare population-health,"population-health, healthcare",meaning-router choose qwen3.5:4b,proposed
+cd31,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd32,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd33,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd34,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd35,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd36,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd37,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+cd38,none,none,booking,booking,booking,meaning-router choose qwen3.5:4b,proposed

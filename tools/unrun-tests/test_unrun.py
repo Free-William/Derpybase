@@ -18,6 +18,14 @@ SKIPS = [{"path": "apps/rowapp/blind2/", "kind": "frozen", "why": "sealed"},
 
 
 class UnrunTests(unittest.TestCase):
+    def test_heredoc_coverage(self):
+        with open(os.path.join(unrun.HERE, "rows", "heredoc-cases.csv"), encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                with self.subTest(case=row["case"]):
+                    text = yaml.safe_dump({"run": row["script"].replace("\\n", "\n")})
+                    want = [] if row["ran"] == "1" else ["test_x.py"]
+                    self.assertEqual(unrun.plan(["test_x.py"], text, []), (want, []))
+
     def test_direct_script_selectors_leave_file_to_runner(self):
         # PR 82 fold 11 (codex on derpy C96 finding): direct Python script invocations with any trailing
         # arguments (e.g. -k, Suite.test_one, --fast, positional counts, empty args) may run a subset or zero

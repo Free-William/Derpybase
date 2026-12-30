@@ -336,7 +336,12 @@ def lists(script):
             continue
         if hash_unclear(line):
             return [None]
-        m = HEREDOC.search(re.sub(SHELL_COMMENT, "", line))
+        code = re.sub(SHELL_COMMENT, "", line)
+        m = HEREDOC.search(code)
+        # Only one simple delimiter at line end is understood. A partial
+        # match can turn data into commands, or a here-string can hide an exit.
+        if "<<" in code and ("<<<" in code or code.count("<<") != 1 or not m or code[m.end():].strip()):
+            return [None]
         if m:
             if pending:
                 return [None]  # a here-document inside a continued line: keep it simple

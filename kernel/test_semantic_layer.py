@@ -11029,6 +11029,43 @@ def t106_pr136_r4_01_a_held_or_rejected_row_under_a_pending_restriction_closes_i
     check("R4-01: no held or rejected batch's receipt reaches public", "SECRET_" not in out)
 
 
+
+def t107_pr136_r5_01_a_batch_reads_as_approved_only_when_every_row_landed_approved():
+    """PR136-R5-01 (Antigravity, P2): _batch_readable listed what counts as unapproved (a proposed or rejected row the
+    batch wrote, a hold), so a row the batch re-sent unchanged onto an earlier proposed row, and a refused batch whose
+    rows never landed, showed the receipt under another pending batch's restriction. Now a batch's rows read as approved
+    only when each landed on an approved row; anything else passes the pending gate."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-r5-0", _pr136_code_pub_rows("code_pub"), "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-r5-restrict", [("field:code_pub", "sensitivity", "restricted")], "2026-01-03T00:00Z", policy=_R3_NO_AUTO)
+    sl.admit_rows(c, "b-r5-prop1", [("field:code_pub", "label", "SECRET_DUP_506")], "2026-01-03T04:00Z", policy=_R3_NO_AUTO)
+    sl.admit_rows(c, "b-r5-prop2", [("field:paid", "label", "Paid dup"), ("field:code_pub", "label", "SECRET_DUP_506")],
+                  "2026-01-03T05:00Z", policy=_R3_NO_AUTO, finalize=lambda _c: "SECRET_DUP_RECEIPT_507")
+    sl.k.approve(c, "field:paid", "steward", "d-app2", "2026-01-03T05:10Z")
+    sl.k.stage(c, "b-r5-refused", [{"source_row": "r1", "entity": "field:paid", "attr": sl.P + "label", "value": "Paid ref",
+                                    "source": "src", "origin": "supplied"},
+                                   {"source_row": "r2", "entity": "field:code_pub", "attr": sl.P + "label",
+                                    "value": "SECRET_REFUSED_508", "source": "src", "origin": "supplied"}])
+    refused = False
+    try:
+        sl.k.admit(c, "b-r5-refused", "2020-01-01T00:00Z")
+    except sl.k.Refusal:
+        refused = True
+    sl.admit_rows(c, "b-r5-app1", [("field:code_pub", "label", "APPROVED_LBL_509")], "2026-01-03T06:00Z")
+    sl.admit_rows(c, "b-r5-app2", [("field:paid", "label", "Paid app2"), ("field:code_pub", "label", "APPROVED_LBL_509")],
+                  "2026-01-03T07:00Z", finalize=lambda _c: "CTRL_UNCHANGED_APP_510")
+    widest = max(sl.AUDIENCE, key=sl.AUDIENCE.get)
+    check("R5-01: the refused batch was refused", refused)
+    for batch in ("b-r5-prop2", "b-r5-refused"):
+        check("R5-01: %s is not readable by public" % batch, sl._batch_readable(c, batch, "public") is False)
+        check("R5-01: control: %s is readable by the widest audience" % batch, sl._batch_readable(c, batch, widest) is True)
+    check("R5-01: control: a row re-sent unchanged onto an approved row keeps its batch readable",
+          sl._batch_readable(c, "b-r5-app2", "public") is True)
+    out = json.dumps(sl.trace(c, "field:paid", sl.P + "label", audience="public"), default=str)
+    check("R5-01: no re-sent batch's receipt reaches public", "SECRET_" not in out)
+    check("R5-01: control: the approved re-send's receipt is shown", "CTRL_UNCHANGED_APP_510" in out)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

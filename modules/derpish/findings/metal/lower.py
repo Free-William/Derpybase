@@ -158,6 +158,7 @@ class Program:
         self.units, self.gives, self.field_col = {}, {}, {}
         self.step_args = {}   # each step's own arguments, so 'either' can say what its two branches hold   # unit of each input column (from the data) and each step's 'gives' row
         self.whole_columns = set()
+        self.id_modes = {}
         self.direct = set()   # the argument itself used as a value (not a column of it): LOW-5
         raw_columns = set()
         for st in by_need(T.steps[key]):
@@ -199,6 +200,9 @@ class Program:
                 if col not in self.inputs:
                     self.inputs.append(col)
                 self.gives[st["name"]] = ("input", col)
+                mode = self.T.ctx(col + " id", self.scope)
+                if mode is not None and st["word"] == "field":
+                    self.id_modes[col] = str(dl.ctx_value(mode))
                 self.field_col[st["name"]] = col
                 self.steps.append({"name": st["name"], "word": "field", "kind": "col", "col": col,
                                    "yes": None, "known": ("valid", col), "value": ("input", col)})
@@ -216,8 +220,8 @@ class Program:
             if st["word"] in ("is", "is one of"):
                 self.same_kind(st["word"], args, leaves, kinds)
                 self.checks.append((st["word"], args, leaves, dict(kinds)))
-            if st["word"] == "either" and kinds.get(args[0]) != "bits":
-                raise NotImplementedError("'either' picks with a yes/no; %r isn't one on the chips" % args[0])
+            if st["word"] in ("either", "held when") and kinds.get(args[0]) != "bits":
+                raise NotImplementedError("%r needs a yes/no condition, got %r" % (st["word"], args[0]))
             if st["word"] == "either" and (leaves["x2"] is None) != (leaves["x3"] is None):
                 raise NotImplementedError("'either' cannot combine a yes/no and a value")
             if st["word"] in self.REQUIRES or self.ORDERS & set(row["lanes"].split("|")):
@@ -362,6 +366,8 @@ class Program:
         if col and col not in self.whole_columns:
             return ("missing", col)
         st = next((s for s in self.steps if s["name"] == a), None)
+        if st and st["word"] == "held when" and st["leaves"].get("m2"):
+            return ("tree", parse("~y1 & k1 & m2"), {n: st["leaves"][n] for n in ("y1", "k1", "m2")})
         if st and st["word"] == "either" and (st["leaves"].get("m2") or st["leaves"].get("m3")):
             L = st["leaves"]
             return ("tree", parse(self.EITHER_MISSING), {n: L.get(n) for n in ("y1", "k1", "m2", "m3")})
@@ -438,6 +444,12 @@ class Program:
                     vals.append(1)
                     continue
                 v = r[c] if is_field else r   # LOW-5: a direct argument is the value itself, dict or not
+                if c in self.id_modes:
+                    v = dl.id_gate(v, self.id_modes[c])
+                    if isinstance(v, dl.Held):
+                        ok.append(False)
+                        vals.append(1)
+                        continue
                 if c in self.whole_columns and v is not None and type(v) is not int:   # a whole-number field holds a yes/no too, as the interpreter does
                     ok.append(False)
                     vals.append(1)

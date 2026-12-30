@@ -821,3 +821,38 @@ at,by,item,attr,value
 2026-12-18T00:23:12Z,claude,cloud-trials,note,R1 12-18: Codex (PRs 445/446) and Gemini (PR 447) folded into PR 444. ChatGPT chat leg needs a GUI (routed to the Remote Control session on BEAST); groovy-talk not run yet.
 2026-12-18T02:43:31Z,claude,cloud-trials,stepdone,R1 ChatGPT on a box (chat paste)
 2026-12-18T02:43:31Z,claude,cloud-trials,note,"R1 ChatGPT (PR 450, 6.3 Astra Pro, desktop chat) folded in 12-18: tiles 81/86, explain 29/30, Pip 6/9. Library tool was on; meanings chat listed a replies.jsonl among its files, but no line matches the bare answers."
+2026-12-30T22:25:00Z,claude,audit3-fixes,title,Merge the hostile-audit fixes (PR 5) now that the DuckDB conversion is in
+2026-12-30T22:25:00Z,claude,audit3-fixes,area,team
+2026-12-30T22:25:00Z,claude,audit3-fixes,status,open
+2026-12-30T22:25:00Z,claude,audit3-fixes,note,"Tabled by Will until the DuckDB and Parquet switch-over finished (he said so 12-30 22:13Z); the switch-over merged as PR 96 and PR 111 on 12-29, and PR 5 was still open on 12-30."
+2026-12-30T22:25:00Z,claude,audit3-fixes,wake_on,pr:111
+2026-12-30T22:25:00Z,claude,tighten-pass,title,"Run one more tightening and consolidation pass, then review what we have achieved"
+2026-12-30T22:25:00Z,claude,tighten-pass,area,team
+2026-12-30T22:25:00Z,claude,tighten-pass,status,open
+2026-12-30T22:25:00Z,claude,tighten-pass,revisit_if,Current work settles: the open PRs are merged or closed (Will 12-27).
+2026-12-30T22:25:00Z,claude,tighten-pass,note,The wake date is a check-in Claude picked; the real condition is in revisit_if.
+2026-12-30T22:25:00Z,claude,tighten-pass,wake_on,date:2027-01-04
+2026-12-30T22:25:00Z,claude,security-deferral,title,Pick up security and approval work once portable DERPYBase runs on our boxes
+2026-12-30T22:25:00Z,claude,security-deferral,area,team
+2026-12-30T22:25:00Z,claude,security-deferral,status,open
+2026-12-30T22:25:00Z,claude,security-deferral,revisit_if,Portable DERPYBase is installed on BEAST and DERPY (Will 12-07).
+2026-12-30T22:25:00Z,claude,security-deferral,note,The wake date is a check-in Claude picked; 31 secure-coding audit finds (gap B15) wait on this.
+2026-12-30T22:25:00Z,claude,security-deferral,wake_on,date:2027-01-04
+2026-12-30T22:25:00Z,claude,carlin-lens,title,Add the Carlin satire lens to Good Humans
+2026-12-30T22:25:00Z,claude,carlin-lens,area,ideas
+2026-12-30T22:25:00Z,claude,carlin-lens,status,open
+2026-12-30T22:25:00Z,claude,carlin-lens,revisit_if,Good Humans is picked up again (Will 12-17).
+2026-12-30T22:25:00Z,claude,carlin-lens,note,The wake date is a check-in Claude picked.
+2026-12-30T22:25:00Z,claude,carlin-lens,wake_on,date:2027-01-11
+2026-12-30T22:25:00Z,claude,fade-lines,title,Fade-the-lines mind map for reviewing process and memory data
+2026-12-30T22:25:00Z,claude,fade-lines,area,ideas
+2026-12-30T22:25:00Z,claude,fade-lines,status,open
+2026-12-30T22:25:00Z,claude,fade-lines,revisit_if,A process or memory viewer exists to host it (Will 12-08: not now).
+2026-12-30T22:25:00Z,claude,fade-lines,note,modules/process-log/flows draws process charts from rows; it could host this.
+2026-12-30T22:25:00Z,claude,fade-lines,wake_on,file:modules/process-log/flows/flows.py
+2026-12-30T22:25:00Z,claude,layered-sankey,title,Retry the time-layered (stacked sheets) Sankey toward the perfect version
+2026-12-30T22:25:00Z,claude,layered-sankey,area,ideas
+2026-12-30T22:25:00Z,claude,layered-sankey,status,open
+2026-12-30T22:25:00Z,claude,layered-sankey,revisit_if,Studio's flow pieces are reworked (Will 12-05: retry later).
+2026-12-30T22:25:00Z,claude,layered-sankey,note,The wake date is a check-in Claude picked.
+2026-12-30T22:25:00Z,claude,layered-sankey,wake_on,date:2027-01-11

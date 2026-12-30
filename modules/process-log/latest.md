@@ -1,9 +1,9 @@
-Tip #66@193f8eafe928d8ea base #61@af45d2b090bf6d4b
+Tip #67@d8319635f763594f base #62@3750d25a994783cc
+#67@d8319635f763594f P30 (all) Reworded: anything parked 'until X' goes into the tasks log when it is parked, with wake_on naming X in a form the sweep can test (pr:N, date:, item:ID=status, file:path); the daily sweep raises it the day X happens (S9) and flags a block with nothing to wake it (S10).
 #66@193f8eafe928d8ea P72 (all) New rule: run major tasks as a phased archetype chain (Ember frames, jokers widen, validators narrow, Bramble returns last) where no turn deletes; dropped points become saved options.
 #65@fb291a211d1a6410 P60 (all) Reworded: communities are now archetypes, six locked 2026-12-29 (Ember, Skye, Bramble, Wick, Rivet, Patch; Chorus folded into Ember plus the no-delete rule). Each is a self pool any model can wear; the model is only metadata on pool rows.
 #64@2d215b8c8ae762f5 P70 (all) New rule: screen zones filter an object's options. The same object keeps one universal list of behaviours; the zone it sits in (rows zone:*: object pane, semantic layer, shelves, visualization, query, format, detail, top menu) leads, folds under More, or brings Edit options into Using. New UX parts get a zone row before any menu code.
 #63@ea1193d71edd1ce7 P69 (all) New rule: claim only what passes, scoped exactly, and keep known gaps in STATUS or tracking rows rather than beside the claim; when a gap's cause is fixed, measure again and state the result. Where a gap is shared across the field (Tableau, plain SQL, business process tools), say first that we meet their capabilities, then name the gap as field-wide and being worked on. tools/doc-truth enforces both in the docs (DT13, DT15) and CI runs it.
-#62@3750d25a994783cc P71 (all) New rule: audits nobody asked for are always welcome. Any agent may run an unrequested audit, break-it round or cold read at any time it has capacity, without asking. Seal the prediction first, keep it read-only, reproduce findings, and post them to Discussions and the bus so the cloud routes them. Fixes still need a failing test, cross-family review and our human's go to merge or deploy. Probe local copies, never live public services.
-From #51 https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/catch-15.md
-From #36 https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/catch-30.md
+From #52 https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/catch-15.md
+From #37 https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/catch-30.md
 From #0 https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/catch-all.md

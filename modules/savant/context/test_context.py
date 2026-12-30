@@ -82,6 +82,14 @@ class Context(unittest.TestCase):
         gaps = [r for r in rows if r["state"] == "gap"]
         self.assertTrue(gaps and all(r["search"] and r["status"] == "proposed" for r in gaps))
 
+    def test_role_bonus_ignores_package_order(self):
+        a = {"x": [{"kind": "cue", "text": "oven", "instead": "", "roles": "pm", "status": "proposed"}],
+             "y": [{"kind": "not", "text": "fridge", "instead": "x", "roles": "", "status": "proposed"}]}
+        b = dict(reversed(list(a.items())))
+        scores = lambda d: sorted((v, p) for v, p, _w in C.detect("fridge", "pm", d))
+        self.assertEqual(scores(a), scores(b))
+        self.assertEqual(scores(a), [(1.0, "x")])
+
     def test_core_holds_no_field_words(self):
         src = open(os.path.join(HERE, "context.py")).read().lower()
         cues = {r["text"] for rows in C.detectors().values() for r in rows if len(r["text"]) > 6 and " " in r["text"]}

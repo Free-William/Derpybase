@@ -11,14 +11,15 @@
 
 ## Trial 1: which repo packs does a change need?
 
-The truth was written by nobody: for each of 720 merged changes on master, the packs (a module, a tool, `kernel`, `docs`...) its files touched. Root files, workflows and the modules index change with nearly everything, so they are the always-on spine ([`rows/spine.csv`](rows/spine.csv)), not a guess. Savant trained on the oldest 470, floor and cap were picked on the next 100, and the newest 150 are the test. Only the change's title is the task text. Results in [`out/results.csv`](out/results.csv); "all needed" is the share of changes where every needed pack was loaded, and "tokens" is the share of the cost of loading every pack card.
+The truth was written by nobody: for each of 720 merged changes on master, the packs (a module, a tool, `kernel`, `docs`...) its files touched. Root files, workflows and the modules index change with nearly everything, so they are the always-on spine ([`rows/spine.csv`](rows/spine.csv)), not a guess. Savant trained on the oldest 470, floor and cap were picked on the next 100, and the newest 150 are the test. Only the change's title is the task text. Changes that touched nothing outside the spine are left out (36 of them, by Codex's count). The title-only Savant arm also uses what the last 10 changes touched (the `recent` feature), so it is not a pure title baseline. Results in [`out/results.csv`](out/results.csv); "all needed" is the share of changes where every needed pack was loaded, and "tokens" is the share of the cost of loading every pack card.
 
 | Arm (test, 150 newest changes) | Precision | Recall | All needed | Tokens |
 |---|---|---|---|---|
 | Load everything | 0.03 | 1.00 | 1.00 | 100% |
 | Names in the task + what recent work touched | 0.10 | 0.65 | 0.65 | 27% |
 | Savant from the title alone | 0.34 | 0.32 | 0.31 | 7.4% |
-| **Savant opens its own top 2 picks and revises** (honest) | 0.33 | 0.37 | 0.39 | 8.0% |
+| Savant, widened first picks (floor 0.3, cap 4), no revise | 0.23 | 0.37 | 0.39 | 11.1% |
+| Savant opens its own top 2 picks and revises (counts the dropped reads) | 0.33 | 0.37 | 0.39 | 11.3% |
 | ORACLE: Savant, revised after a free first look | 0.42 | 0.55 | 0.60 | 8.9% |
 | ORACLE: revised, premature rows dropped | 0.74 | 0.47 | 0.52 | 4.5% |
 | ORACLE: first look alone, plus packs usually needed with it | 0.76 | 0.43 | 0.43 | 3.6% |
@@ -26,7 +27,7 @@ The truth was written by nobody: for each of 720 merged changes on master, the p
 What it says:
 
 - **A guess from the title alone is weak.** Titles are short; recall 0.32. Context loading can't be a one-shot guess at the start.
-- **Revising honestly helps a little, not a lot.** In the honest arm the work opens Savant's own two most confident picks; each open says only whether that pick was needed. A needed pick pulls in its usual companions, an unneeded one is dropped as premature. Nothing outside Savant's picks is handed over. That moves "all needed" from 0.31 to 0.39 at about the same cost.
+- **Revising honestly adds nothing over picking wider.** In the revise arm the work opens Savant's own two most confident picks; each open says only whether that pick was needed (read from the held-out answer, standing in for an agent reading the pack). A needed pick pulls in its usual companions, an unneeded one is dropped. Codex's cross-family review (BEAST, 2026-12-29) showed that widening the first picks alone reaches the same 0.39, and that a dropped pack was still read, so it still costs: counted, revise costs 11.3%, not the 8.0% first reported. What revising buys is a cleaner set left loaded (precision 0.33 against 0.23), not more coverage.
 - **The ORACLE arms show what a good first step is worth, not what Savant does.** They are handed one needed pack for free (picked by a hash of the change id). The gap between 0.39 and 0.60 is the value of the work's own first real step, so the next test is logging real agents' first opens and revising from those.
 - **Names + recent work catches more but costs three times as much and is mostly noise** (precision 0.10). Feeding the recent-work signal into the honest revise loop is the obvious next arm.
 
@@ -56,7 +57,7 @@ On the 30 asks above the detectors get 25 right, but their cues were written aft
 |---|---|
 | Packs declare their own clashes | 0: no pack declares any today ([`rows/declared-clashes.csv`](rows/declared-clashes.csv) is empty) |
 | Savant spots every name two packs share | 18 shared names |
-| Both: spotted, then compared row for row | 9 real clashes (`action roll` in Ironsworn vs the tabletop pack, `scan state` in parcel returns vs order disputes...), 9 that agree |
+| Both: spotted, then compared row for row | 9 names that mean different things in different packs (`action roll` in Ironsworn vs the tabletop pack, `scan state` in parcel returns vs order disputes...), 9 that agree. Codex (BEAST) checked all 9: each sits in packs with different scopes, so none is yet a contradiction inside one scope. They matter only when one ask loads both packs |
 
 So on who should do it: **both**, in a loop. Savant spots, a plain row check confirms, and a confirmed clash becomes a row the packs carry, so the packages-only arm gets better every round. Scopes already keep most of these apart; a clash matters when one ask pulls in both packs, which word lookup did on 1 of 30 asks (healthcare + tabletop).
 

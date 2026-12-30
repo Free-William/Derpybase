@@ -413,11 +413,14 @@ def evaluate(cases, allc, arm, shelf):
     for c in cases:
         need = set(c["needs"].split())
         got = arm(c, recent_of(allc, idx[c["id"]], k))
+        read_too = set()
+        if isinstance(got, tuple):  # (kept, opened and dropped): a dropped pack was still read, so it still costs
+            got, read_too = got
         tp += len(need & got)
         fp += len(got - need)
         fn += len(need - got)
         full += need <= got
-        toks.append(sum(shelf.tok.get(i, 0) for i in got))
+        toks.append(sum(shelf.tok.get(i, 0) for i in got | read_too))
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
     return {"precision": "%.2f" % p, "recall": "%.2f" % r, "f1": "%.2f" % (2 * p * r / (p + r) if p + r else 0),
@@ -437,7 +440,11 @@ def score():
     wide = dict(floor=float(setting("look_floor")), cap=int(setting("look_cap")))
     arms.append(("savant, opens its own picks and revises",
                  lambda c, rec: check_and_revise(propose(c["task"], shelf, w, rec, **wide), set(c["needs"].split()),
-                                                 co, cf, looks)[0]))
+                                                 co, cf, looks)))
+    # Codex (BEAST) review of PR 140: widening the first picks alone reaches the same full coverage, so the revise
+    # step has to beat this arm, not the narrow one.
+    arms.append(("savant, widened picks, no revise",
+                 lambda c, rec: {r["item"] for r in propose(c["task"], shelf, w, rec, **wide)}))
     arms.append(("ORACLE savant, revised after a free first look", lambda c, rec: revise(sav(c, rec), first_look(c), co, cf)[0]))
     arms.append(("ORACLE first look alone + co", lambda c, rec: revise(set(), first_look(c), co, cf)[0]))
     arms.append(("ORACLE savant, revised, premature dropped",
@@ -554,6 +561,8 @@ def detect(ask, role=None, dets=None):
                 score[pack] -= 1
                 score[r["instead"]] += 0.5
                 why[r["instead"]].append("not %s: %s" % (pack, r["text"]))
+    # The role bonus comes after every cue is counted, so a later package's "not" cue can't change it (Codex, PR 140).
+    for pack, rows in dets.items():
         roles = {x for r in rows for x in r.get("roles", "").split("|") if x}
         if role and role in roles and score[pack] > 0:
             score[pack] += 0.5

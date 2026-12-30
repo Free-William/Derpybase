@@ -565,3 +565,31 @@ body[data-calm="1"] .zone-lit,body[data-calm="1"] .czt{animation:none;transition
 .ctx.radial .ctitle .czone.hub.peeking{font-style:italic}
 @media (prefers-reduced-motion:reduce){.ctx,.ctx .citem,.ctx .czt{transition:none}}
 .ctx.radial.zoned .ctitle{flex-direction:column}
+/* layers.js: several semantic layers at once. Desk: quiet chips with a colour dot. Arcade: lit cartridges with a glow trail. */
+.layers{margin:6px 0 12px;padding:8px;border:1px solid var(--line,#d9dbe3);border-radius:var(--r,6px);background:var(--card,#fff)}
+.lyhead{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.lyt{font-weight:700}.lyhead small{color:var(--sub)}
+.lychips{display:flex;flex-wrap:wrap;gap:5px}
+.lychip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.lychip small{color:var(--sub);font-size:10px}.lychip .lydot{width:9px;height:9px;border-radius:50%;background:var(--ly);opacity:.45}
+.lychip:hover{border-color:var(--ly);transform:translateY(-1px)}.lychip:active{transform:scale(.97)}
+.lychip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lychip.on{border-color:var(--ly);background:color-mix(in srgb,var(--ly) 14%,transparent)}.lychip.on .lydot{opacity:1}
+.lychip.cur{box-shadow:inset 0 -2px 0 var(--ly)}
+.lylayer{margin-top:8px;padding:6px 6px 6px 10px;border-left:4px solid var(--ly);border-radius:0 var(--r,6px) var(--r,6px) 0;background:color-mix(in srgb,var(--ly) 6%,transparent)}
+.lylayer>b{display:block;font-size:12px;margin-bottom:3px}
+.lytable{display:flex;justify-content:space-between;gap:8px;width:100%;padding:3px 6px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.lytable small{color:var(--sub);white-space:nowrap}.lytable:hover,.lytable:focus-visible{background:color-mix(in srgb,var(--ly) 16%,transparent)}
+.lymeet{margin-top:8px;display:flex;flex-direction:column;gap:3px}.lybridge{font-size:12px;padding:3px 6px;border-radius:4px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.lybridge.none{background:transparent;color:var(--sub)}
+.lyside{margin-top:8px;width:100%;padding:6px;border:1px solid var(--acc);border-radius:var(--r,6px);background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.lyside:hover{filter:brightness(1.08)}.lyside:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body[data-look=arcade] .layers{background:var(--panelbg);backdrop-filter:blur(var(--blur));border-color:var(--line)}
+body[data-look=arcade] .lychip{border-radius:8px 2px 8px 2px;text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+body[data-look=arcade] .lychip.on{box-shadow:0 0 12px color-mix(in srgb,var(--ly) 60%,transparent),inset 0 0 0 1px var(--ly)}
+body[data-look=arcade] .lychip.on .lydot{box-shadow:0 0 8px var(--ly);animation:lypulse 2.4s ease-in-out infinite}
+body[data-look=arcade] .lylayer{border-left:0;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--ly) 22%,transparent),transparent 70%)}
+body[data-look=arcade] .lybridge{background:none;border:1px dashed var(--acc2);color:var(--ink)}
+body[data-look=arcade] .lyside{background:linear-gradient(90deg,var(--acc),var(--acc2));border:0;color:#0d0f1e;box-shadow:var(--glow)}
+@keyframes lypulse{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.lychip,.lychip .lydot{transition:none;animation:none!important}.lychip:hover{transform:none}}
+body[data-calm="1"] .lychip .lydot{animation:none!important}

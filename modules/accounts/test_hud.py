@@ -707,7 +707,7 @@ async function realClick(send, x, y) {
           }
           return { count: nodes.length, misses, badLabels, overlaps };
         })()`);
-        assert.strictEqual(openCheck.count, 30, tag + ": expected 30 graph nodes");
+        assert.strictEqual(openCheck.count, __NODES__, tag + ": expected __NODES__ graph nodes (every principal, group and capability)");
         assert.deepStrictEqual(openCheck.misses, [], tag + ": drawer/rail intercepted nodes");
         assert.deepStrictEqual(openCheck.badLabels, [], tag + ": labels clipped or covered");
         assert.strictEqual(openCheck.overlaps, 0, tag + ": overlapping labels");
@@ -763,8 +763,12 @@ async function realClick(send, x, y) {
             p_js = os.path.join(td, "browser_probe.js")
             prof = os.path.join(td, "profiles")
             os.makedirs(prof, exist_ok=True)
+            with open(p_tac, encoding="utf-8") as f:
+                built = json.loads(re.search(r'<script id="hud-data" type="application/json">(.*?)</script>',
+                                             f.read(), re.S).group(1))
+            nodes = sum(len(built[k]) for k in ("principals", "groups", "capabilities"))
             with open(p_js, "w", encoding="utf-8", newline="\n") as f:
-                f.write(cdp_probe)
+                f.write(cdp_probe.replace("__NODES__", str(nodes)))
             r = subprocess.run(
                 ["node", p_js, chrome, p_tac, p_ate, prof],
                 capture_output=True, text=True, timeout=90,

@@ -80,7 +80,7 @@ bring_in.py,"    opened = [_open_recorded(d) for d in ds]          # every deliv
 ",virtual staging: a promotion approves before checking the delivery
 bring_in.py,"                record_delivery(mapping_path, source, s, rec, learned_at)
 ",,virtual staging: a load records no delivery
-bring_in.py,"                lvl = ""field"" if r[""attr""] in fields else ""loaded""","                lvl = ""loaded""",levels: a column with a field row is reported as only loaded
+bring_in.py,"                lvl = ""field"" if pair in fields else ""loaded""","                lvl = ""loaded""",levels: a column with a field row is reported as only loaded
 send_out.py,"a[""row_digest""] == b.get(""row_digest"") and",,"B35 readback: dropping whole-row multiset digest lets cross-row swaps pass"
 io_core.py,"        if isinstance(v, bool):\n            return v, ""boolean is not a whole number""","        if False:\n            return v, ""boolean is not a whole number""","B35 typed reader: bool must never pass as int64"
 io_core.py,"        if isinstance(v, float):\n            return v, ""float is not allowed for exact int64""","        if isinstance(v, float):\n            return int(v), None","B35 typed reader: float must never coerce to int64"
@@ -106,7 +106,7 @@ readers.py,"        check_namespace(name, stream, where)","        pass","B35 Ai
 readers.py,"        if previous != signature:","        if False:","B35 Airbyte catalog: conflicting stream definitions must be refused"
 readers.py,"        fields = {n: (origins[n], json_schema_type(p), p.get(""description""), bool(p.get(""x-derpybase-entity-id""))) for n, p in props.items()}","        fields = {n: (None, json_schema_type(p), p.get(""description""), bool(p.get(""x-derpybase-entity-id""))) for n, p in props.items()}","B35 Airbyte catalog: flat-vs-nested path changes across catalogs must be refused"
 readers.py,"        fields = {n: (origins[n], json_schema_type(p), p.get(""description""), bool(p.get(""x-derpybase-entity-id""))) for n, p in props.items()}","        fields = {n: (origins[n], json_schema_type(p), None, bool(p.get(""x-derpybase-entity-id""))) for n, p in props.items()}","B35 Airbyte catalog: description changes across catalogs must be refused"
-readers.py,"        signature = (fields, [] if pk is None else pk)","        signature = (fields, [])","B35 Airbyte catalog: primary key changes across catalogs must be refused"
+readers.py,"        signature = (fields, [] if pk is None else pk, stream.get(""json_schema"") or {})","        signature = (fields, [], stream.get(""json_schema"") or {})","B35 Airbyte catalog: primary key changes across catalogs must be refused"
 readers.py,"        streams.setdefault(name, stream)","        streams[name] = stream","B35 Airbyte catalog: first compatible catalog order must be retained"
 readers.py,"            meta = json.load(f, object_pairs_hook=_no_dup_pairs(side))","            meta = json.load(f)","B35 CSVW metadata: duplicate JSON members in sidecar must be refused"
 readers.py,"    if len(set(col_order)) != len(col_order):","    if False:","B35 CSVW metadata: duplicate column names in tableSchema.columns must be refused"

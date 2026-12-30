@@ -10939,6 +10939,65 @@ def t104_pr136_r2_03_a_held_code_on_any_model_entity_closes_its_batch():
           sl._attr_readable(c, "member:M1", "status", "public", value="active") == sl._attr_readable(c, "member:M1", "status", "public"))
 
 
+
+_R3_NO_AUTO = {"name": "p", "auto_approve": ()}
+
+
+def t105_pr136_r3_01_an_anchor_only_an_unapproved_field_reads_is_never_chosen():
+    """PR136-R3-01 (Antigravity, P1): _anchor_open counted a proposed public field on event.ref_date as a reader, so an
+    unmapped anchor opened for public: the live date moved the answer and drove the overlap conflict oracle."""
+    def build(day, overlap):
+        c = _pr136_build_ag01(day, reader=None, overlap=overlap)
+        sl.admit_rows(c, "b-r3-01", [("field:ev_unappr_date", "role", "dimension"), ("field:ev_unappr_date", "label", "Event Unapproved Date"),
+                                     ("field:ev_unappr_date", "entity_kind", "event"), ("field:ev_unappr_date", "source_attr", "ref_date"),
+                                     ("field:ev_unappr_date", "sensitivity", "public")], "2026-01-03T00:00Z", policy=_R3_NO_AUTO)
+        return c
+    q = {"measures": ["member_count"], "dimensions": ["ev_code"], "audience": "public"}
+    a, b2 = sl.plan(build("2026-05-15", False), q, record=False), sl.plan(build("2026-08-15", False), q, record=False)
+    check("R3-01a: the unapproved reader doesn't open the anchor (%s / %s)" % (a.get("rows"), b2.get("rows")),
+          (a["status"], a.get("rows")) == (b2["status"], b2.get("rows")))
+    a, b2 = sl.plan(build("2026-03-01", True), q, record=False), sl.plan(build("2026-05-15", True), q, record=False)
+    check("R3-01b: no overlap oracle through it (%s / %s)" % (a["status"], b2["status"]), a["status"] == b2["status"])
+
+
+def t105_pr136_r3_02_a_held_code_on_a_kind_or_folder_closes_its_batch():
+    """PR136-R3-02 (Antigravity, P2): _batch_readable passed value=None for kind: and folder: rows, so R2-03's code check
+    never saw them and the batch's receipt reached public."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-r3-kind", [("field:paid", "label", "Paid kind-held"), ("kind:claim", "aggregation", "INVALID_CODE_ON_KIND")],
+                  "2026-01-03T02:00Z", finalize=lambda _c: "SECRET_KIND_CODE_RECEIPT_301")
+    sl.admit_rows(c, "b-r3-folder", [("field:paid", "label", "Paid folder-held"), ("folder:f1", "aggregation", "INVALID_CODE_ON_FOLDER")],
+                  "2026-01-03T02:01Z", finalize=lambda _c: "SECRET_FOLDER_CODE_RECEIPT_302")
+    widest = max(sl.AUDIENCE, key=sl.AUDIENCE.get)
+    for batch in ("b-r3-kind", "b-r3-folder"):
+        check("R3-02: %s is not readable by public" % batch, sl._batch_readable(c, batch, "public") is False)
+        check("R3-02: control: %s is readable by the widest audience" % batch, sl._batch_readable(c, batch, widest) is True)
+    out = json.dumps(sl.trace(c, "field:paid", sl.P + "label", audience="public"), default=str)
+    check("R3-02: no held receipt reaches public", "SECRET_" not in out)
+
+
+def t105_pr136_r3_03_a_pending_row_under_another_batchs_restriction_closes_its_batch():
+    """PR136-R3-03 (Antigravity, P2): _batch_readable read a pending row through the approved gates, so a pending label on
+    field:code_pub (restricted by another pending batch), or on its parent diag_group, showed its batch's receipt."""
+    c = _c100_base()
+    sl.admit_rows(c, "b-cb-0", _pr136_code_pub_rows("code_pub"), "2026-01-02T00:00Z")
+    sl.admit_rows(c, "b-cb-restrict", [("field:code_pub", "sensitivity", "restricted")], "2026-01-03T00:00Z", policy=_R3_NO_AUTO)
+    sl.admit_rows(c, "b-cb-direct", [("field:code_pub", "label", "SECRET_CP_LABEL_303"), ("field:paid", "label", "Paid cb1")],
+                  "2026-01-03T01:00Z", policy=_R3_NO_AUTO, finalize=lambda _c: "SECRET_DIRECT_CROSS_RECEIPT_304")
+    sl.admit_rows(c, "b-cb-parent", [("field:diag_group", "label", "SECRET_DG_LABEL_305"), ("field:paid", "label", "Paid cb2")],
+                  "2026-01-03T02:00Z", policy=_R3_NO_AUTO, finalize=lambda _c: "SECRET_PARENT_CROSS_RECEIPT_306")
+    sl.admit_rows(c, "b-cb-open", [("field:paid", "label", "Paid cb4")], "2026-01-03T03:00Z", policy=_R3_NO_AUTO,
+                  finalize=lambda _c: "OPEN_PENDING_RECEIPT_308")
+    widest = max(sl.AUDIENCE, key=sl.AUDIENCE.get)
+    for batch in ("b-cb-direct", "b-cb-parent"):
+        check("R3-03: %s is not readable by public" % batch, sl._batch_readable(c, batch, "public") is False)
+        check("R3-03: control: %s is readable by the widest audience" % batch, sl._batch_readable(c, batch, widest) is True)
+    check("R3-03: control: a pending batch touching nothing restricted stays readable", sl._batch_readable(c, "b-cb-open", "public") is True)
+    out = json.dumps(sl.trace(c, "field:paid", sl.P + "label", audience="public"), default=str)
+    check("R3-03: no cross-batch receipt reaches public", "SECRET_" not in out)
+    check("R3-03: control: the open pending batch's receipt is shown", "OPEN_PENDING_RECEIPT_308" in out)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

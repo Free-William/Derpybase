@@ -34177,7 +34177,7 @@ async function build(raw, text, who){
   plan.refusals = [...plan.refusals, ...held.map(h => `Held by the ${h.gate} gate: ${h.say}.`)];
   const before = (typeof state !== 'undefined' ? state.dash : []).slice(), rules = window.agentPlan;
   window.agentPlan = () => Object.assign({}, plan);
-  try { await (ORIG || window.runAgent)(text || plan.title); } finally { window.agentPlan = rules; }
+  try { await (ORIG || window.runAgent)(text || plan.title); } finally { window.agentPlan = rules }   // put the rules planner back after a linked plan
   out.built = state.dash.filter(t => !before.includes(t)).map(t => t.title);
   fx(held.length ? 'refuse' : 'done');
   return out;

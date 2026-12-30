@@ -79,6 +79,8 @@ ok('index.html respects reduced motion', 'prefers-reduced-motion' in page)
 
 broken('a next stop that does not exist', set_field('guide.csv', 'start', 'next', 'gw-feeds|nowhere'), 'nowhere')
 broken('a stop that shows nothing known', set_field('guide.csv', 'start', 'show', 'no-such-demo'), 'no-such-demo')
+broken('a part pinned to a look that does not exist', set_field('parts.csv', 'enterprise', 'look', 'boardroom'), 'boardroom')
+ok('Enterprise windows stay on the Desk look whatever the switch says', 'data-where="enterprise" data-look="desk"' in entry.html()['<!--ENTRY:PARTS-->'])
 broken('a demo in no part', set_field('demos.csv', 'core-tall', 'where', 'attic'), 'attic')
 broken('a part with no demo', lambda d: rewrite(d, 'demos.csv', lambda rs: [r for r in rs if r['where'] != 'derpish']), 'part derpish has no demo')
 broken('a cited row file that is gone', set_field('guide.csv', 'start', 'rows', 'no/such/file.csv'), 'no/such/file.csv')

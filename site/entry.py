@@ -40,6 +40,9 @@ def check(pages=None):
     parts, demos, guide = load()
     bad, ids, dids = [], {g['id'] for g in guide}, {d['id'] for d in demos}
     wheres = {'hero'} | {p['id'] for p in parts}
+    for p in parts:
+        if p.get('look', '') not in ('', 'desk', 'arcade'):
+            bad.append('part %s pins look %r; use desk, arcade or leave it blank' % (p['id'], p['look']))
     for d in demos:
         if d['where'] not in wheres:
             bad.append('demo %s sits in %s, which is neither the hero nor a part' % (d['id'], d['where']))
@@ -70,19 +73,20 @@ def esc(s):
     return H.escape(s or '', quote=True)
 
 
-def window(where, demos, label):
+def window(where, demos, label, look=''):
     """A live window: tabs, one per demo, over one frame that loads when it scrolls into view (or at once for the hero)."""
     ds = [d for d in demos if d['where'] == where]
     tabs = ''.join('<button role="tab" class="wtab%s" aria-selected="%s" data-demo="%s" data-src="%s" data-about="%s">%s</button>'
                    % (' on' if i == 0 else '', 'true' if i == 0 else 'false', esc(d['id']), esc(d['src']), esc(d['about']), esc(d['title']))
                    for i, d in enumerate(ds))
     first = ds[0]
-    return ('<div class="win" data-where="%s"><div class="wbar" role="tablist" aria-label="%s">%s'
+    pin = ' data-look="%s"' % esc(look) if look else ''
+    return ('<div class="win" data-where="%s"%s><div class="wbar" role="tablist" aria-label="%s">%s'
             '<a class="wopen" href="%s" target="_blank" rel="noopener" title="Open it full size in a new tab">Open full size &#8599;</a></div>'
             '<div class="wframe"><iframe title="%s" data-src="%s" loading="lazy" allow="fullscreen"></iframe>'
             '<button class="wrun" type="button"><b>%s</b><span>%s</span><i>Run it here</i></button></div>'
             '<p class="wabout">%s</p></div>'
-            % (esc(where), esc(label), tabs, esc(first['src']), esc(first['title']), esc(first['src']), esc(first['title']),
+            % (esc(where), pin, esc(label), tabs, esc(first['src']), esc(first['title']), esc(first['src']), esc(first['title']),
                esc(first['about']), esc(first['about'])))
 
 
@@ -102,7 +106,7 @@ def html():
             '<a class="more" href="https://github.com/Free-William/Derpybase/blob/master/%s">More about %s &#8594;</a></div>%s</div></section>'
             % (' flip' if i % 2 else '', esc(p['id']), esc(p['colour']), esc(p['id']), i + 1, len(parts), esc(p['id']), esc(p['name']),
                (' <small>%s</small>' % esc(p['aside'])) if p['aside'] else '', esc(p['line']), esc(p['inside']), esc(p['stand']), asks,
-               esc(p['more']), esc(p['name']), window(p['id'], demos, p['name'] + ' demos')))
+               esc(p['more']), esc(p['name']), window(p['id'], demos, p['name'] + ' demos', p.get('look', ''))))
     return {'<!--ENTRY:NAV-->': nav, '<!--ENTRY:HERO-->': window('hero', demos, 'Best of DERPYBase, live'),
             '<!--ENTRY:PARTS-->': '\n'.join(bands),
             '<!--ENTRY:GUIDE-->': '<script id="guide-data" type="application/json">%s</script>' % pagekit.js(guide_json(), ensure_ascii=False)}

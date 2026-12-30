@@ -22,6 +22,9 @@ Only `approved` enrich rows are written. The team's SQL is never edited: a chang
 dbt itself is run as a separate program (dbt Core is Apache-2.0); set DBT to its path, or have `dbt` on PATH.
 """
 import csv
+import re
+from datetime import datetime
+from pathlib import Path, PureWindowsPath
 import hashlib
 import io
 import json
@@ -40,7 +43,7 @@ class Refused(Exception):
 
 
 def rows(name, base=None):
-    with open(os.path.join(base or ROWS, name), newline="") as f:
+    with open(os.path.join(base or ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -59,7 +62,7 @@ def read_artifacts(target):
     for name in ("manifest.json", "catalog.json", "run_results.json"):
         p = os.path.join(target, name)
         if os.path.exists(p):
-            with open(p) as f:
+            with open(p, encoding="utf-8") as f:
                 found[name] = json.load(f)
     if "manifest.json" not in found:
         raise Refused("%s has no manifest.json: run `dbt parse` (or build) first" % target)
@@ -88,6 +91,8 @@ def to_rows(art):
         coll = doc.get(m["collection"]) or {}
         items = coll.items() if isinstance(coll, dict) else ((r.get("unique_id"), r) for r in coll)
         for uid, item in items:
+            if not uid:
+                continue
             ent = "dbt:" + uid
             if m["scope"] in ("node", "result"):
                 add(ent, m["attr"], dig(item, m["path"]), src)
@@ -128,7 +133,7 @@ def coverage(art):
 
 def write_csv(path, recs, fields=None):
     fields = fields or (list(recs[0]) if recs else ["empty"])
-    with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(recs)
@@ -248,16 +253,42 @@ def keep_gap_last(m):
             _put_gap(m, tok)
 
 
+def confined(root, rel):
+    base = Path(root).resolve()
+    win = PureWindowsPath(rel)
+    target = (base / rel).resolve()
+    if win.anchor or ".." in win.parts or base not in target.parents:
+        raise Refused("expected a path inside the project")
+    return str(target)
+
+
+def identifier(name):
+    if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", name):
+        raise Refused("expected an identifier")
+    return name
+
+
+def check_config(check_id, severity):
+    identifier(check_id)
+    if severity not in ("warn", "error"):
+        raise Refused("unsupported severity")
+
+
 def generic_test(spec, check_id, severity):
     name, _, arg = spec.partition(":")
     name, arg = name.strip(), arg.strip()
+    check_config(check_id, severity)
     cfg = {"severity": severity, "meta": {"derpy_check": check_id}}
     if name == "not_null" or name == "unique":
         return {name: {"config": cfg}}
     if name == "accepted_values":
+        if any(not v.strip() or "{" in v or "}" in v for v in arg.split("|")):
+            raise Refused("expected nonempty literal values")
         return {name: {"arguments": {"values": arg.split("|")}, "config": cfg}}
     if name == "relationships":
         model, _, field = arg.partition(".")
+        identifier(model)
+        identifier(field)
         return {name: {"arguments": {"to": "ref('%s')" % model, "field": field}, "config": cfg}}
     raise Refused("check %s: generic test %r isn't one this module writes" % (check_id, name))
 
@@ -276,12 +307,15 @@ def write(project, out, manifest):
         if n is None:
             raise Refused("%s is not in the project's manifest" % uid)
         rel = (n.get("patch_path") or "").split("://", 1)[-1]
+        identifier(n["name"])
+        if n.get("original_file_path"):
+            confined(out, n["original_file_path"])
         if not rel:   # no properties entry yet: our own file beside the model, which nothing else describes
             rel = os.path.join(os.path.dirname(n["original_file_path"]), "_derpy_%s.yml" % n["name"])
         if rel not in docs:
-            p = os.path.join(out, rel)
+            p = confined(out, rel)
             if os.path.exists(p):
-                with open(p) as f:
+                with open(p, encoding="utf-8") as f:
                     docs[rel] = y.load(f)
             else:
                 docs[rel] = {"version": 2, "models": []}
@@ -311,12 +345,14 @@ def write(project, out, manifest):
             col.setdefault("data_tests", []).append(generic_test(c["test"], c["id"], c["severity"]))
             receipt.append(("check", c["node"], c["column"], c["id"], "generic test written to " + rel))
         else:
+            identifier(c["test"])
+            check_config(c["id"], c["severity"])
             os.makedirs(tests_dir, exist_ok=True)
-            with open(os.path.join(ROWS, "tests", c["test"] + ".sql")) as f:
+            with open(os.path.join(ROWS, "tests", c["test"] + ".sql"), encoding="utf-8") as f:
                 body = f.read()
-            head = "{{ config(severity='%s', meta={'derpy_check': '%s', 'requirement': '%s'}) }}\n" % (
-                c["severity"], c["id"], c["requirement"])
-            with open(os.path.join(tests_dir, c["test"] + ".sql"), "w") as f:
+            meta = json.dumps({"derpy_check": c["id"], "requirement": c["requirement"]})
+            head = "{{ config(severity=%s, meta=%s) }}\n" % (json.dumps(c["severity"]), meta)
+            with open(confined(out, os.path.join("tests", "derpy", c["test"] + ".sql")), "w", encoding="utf-8") as f:
                 f.write(head + body)
             receipt.append(("check", c["node"], c["column"], c["id"], "singular test tests/derpy/%s.sql" % c["test"]))
 
@@ -324,10 +360,10 @@ def write(project, out, manifest):
         for kind in ("models", "seeds", "snapshots"):
             for e in doc.get(kind) or []:
                 keep_gap_last(e)
-        p = os.path.join(out, rel)
+        p = confined(out, rel)
         buf = io.StringIO()
         y.dump(doc, buf)
-        with open(p, "w") as f:
+        with open(p, "w", encoding="utf-8") as f:
             f.write(buf.getvalue())
 
     pdir = os.path.join(out, "derpy_proposals")
@@ -340,7 +376,7 @@ def write(project, out, manifest):
              "model changes are proposals in `derpy_proposals/`. Every line names the row it came from.", "",
              "| what | node | column | row | where |", "|---|---|---|---|---|"]
     lines += ["| %s |" % " | ".join(x) for x in receipt]
-    with open(os.path.join(out, "DERPY-RECEIPT.md"), "w") as f:
+    with open(os.path.join(out, "DERPY-RECEIPT.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     return receipt
 
@@ -350,11 +386,23 @@ def write(project, out, manifest):
 def lineage_rows(events):
     """OpenLineage run events (one JSON object per line) -> tall rows, as rows/openlineage_map.csv says. The same
     reader serves every tool that emits OpenLineage; the dbt twin's events come from `dbt-ol build`."""
+    def event_key(e):
+        stamp = datetime.fromisoformat(e["eventTime"].replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            raise Refused("eventTime needs a time zone")
+        rank = {"START": 0, "RUNNING": 1, "COMPLETE": 2, "FAIL": 2, "ABORT": 2}
+        return stamp, rank.get(e.get("eventType"), -1), json.dumps(e, sort_keys=True)
+
     latest = {}
-    for e in events:   # the newest event per job decides its state; order of lines doesn't
+    for e in sorted(events, key=event_key, reverse=True):
         j = e["job"]["namespace"] + "/" + e["job"]["name"]
-        if j not in latest or e["eventTime"] >= latest[j]["eventTime"]:
-            latest[j] = e
+        run_id = dig(e, "run.runId")
+        if j not in latest:
+            latest[j] = dict(e)
+        elif isinstance(run_id, str) and run_id.strip() and run_id == dig(latest[j], "run.runId"):
+            # Newer attributes win in add(), while earlier events can supply missing facets.
+            for side in ("inputs", "outputs"):
+                latest[j][side] = (latest[j].get(side) or []) + (e.get(side) or [])
     out, seen = [], set()
 
     def add(ent, attr, value, src):
@@ -407,9 +455,15 @@ def osi_upgrade(doc):
     out = {"version": moves[0]["to_version"], "name": sm.get("name")}
 
     def expr(e):
-        ds = (e or {}).get("dialects") or []
+        if not isinstance(e, dict) or "dialects" not in e:
+            return e
+        ds = e["dialects"] or []
+        for key in sorted(set(e) - {"dialects"}):
+            notes.append("unmapped expression." + key)
         ansi = [d["expression"] for d in ds if d.get("dialect") == "ANSI_SQL"]
         other = [{"dialect": d["dialect"], "sql": d["expression"]} for d in ds if d.get("dialect") != "ANSI_SQL"]
+        if len(ansi) > 1:
+            raise Refused("multiple ANSI_SQL expressions")
         new = {"sql": ansi[0]} if ansi else {}
         if other:
             new["nonportable_dialects"] = other
@@ -427,6 +481,10 @@ def osi_upgrade(doc):
             out[m["to_path"]] = walk(sm[m["to_path"]])
         elif m["rule"] == "drop" and doc.get(m["from_path"]):
             notes.append("%s %s: %s" % (m["from_path"], doc[m["from_path"]], m["why"]))
+    for key in sorted(set(doc) - {"semantic_model", "version"} - {m["from_path"] for m in moves if m["rule"] == "drop"}):
+        notes.append("unmapped " + key)
+    for key in sorted(set(sm) - {"name"} - {m["to_path"] for m in moves if m["rule"] == "copy"}):
+        notes.append("unmapped semantic_model." + key)
     return out, notes
 
 
@@ -443,7 +501,7 @@ def dbt(project, *args, db=None):
     res = {}
     rr = os.path.join(project, "target", "run_results.json")
     if os.path.exists(rr) and args[0] in ("build", "test", "run", "seed"):
-        with open(rr) as f:
+        with open(rr, encoding="utf-8") as f:
             for x in json.load(f)["results"]:
                 res[x["unique_id"]] = (x["status"], x.get("failures"))
     return r.returncode, res, r.stdout + r.stderr
@@ -463,37 +521,37 @@ def apply_proposals(project):
     """In a scratch copy only: swap each proposed model in and its unit test for ours."""
     y = yaml_rt()
     for p in rows("proposals.csv"):
-        shutil.copy(os.path.join(ROWS, p["file"]), os.path.join(project, p["replaces"]))
+        shutil.copyfile(confined(ROWS, p["file"]), confined(project, p["replaces"]))
         for dirpath, _, files in os.walk(os.path.join(project, "models")):
             for fn in files:
                 if not fn.endswith(".yml"):
                     continue
-                fp = os.path.join(dirpath, fn)
-                with open(fp) as f:
+                fp = confined(project, os.path.relpath(os.path.join(dirpath, fn), project))
+                with open(fp, encoding="utf-8") as f:
                     doc = y.load(f)
                 uts = (doc or {}).get("unit_tests") or []
                 keep = [u for u in uts if u.get("name") != p["supersedes_unit_test"]]
                 if len(keep) != len(uts):
                     model = p["node"].rsplit(".", 1)[-1]
                     keep.append({"name": "derpy_%s_policy" % p["id"].lower(), "model": model,
-                                 "given": [{"input": "ref('%s')" % k.strip(), "rows": y.load(v)}
+                                 "given": [{"input": "ref('%s')" % identifier(k.strip()), "rows": y.load(v)}
                                            for k, v in (part.split(":", 1) for part in p["unit_test_given"].split("; "))],
                                  "expect": {"rows": y.load(p["unit_test_expect"])}})
                     doc["unit_tests"] = keep
-                    with open(fp, "w") as f:
+                    with open(fp, "w", encoding="utf-8") as f:
                         y.dump(doc, f)
 
 
 def append_row(project, seed, row):
-    p = os.path.join(project, "seeds", seed + ".csv")
-    with open(p, newline="") as f:
+    p = confined(project, os.path.join("seeds", identifier(seed) + ".csv"))
+    with open(p, newline="", encoding="utf-8") as f:
         head = next(csv.reader(f))
-    with open(p, "a", newline="") as f:
+    with open(p, "a", newline="", encoding="utf-8") as f:
         csv.DictWriter(f, fieldnames=head, lineterminator="\n").writerow(row)
 
 
 def scratch(src, tag):
-    d = src.rstrip("/") + ".scratch-" + tag
+    d = os.path.normpath(src) + ".scratch-" + identifier(tag)
     if os.path.exists(d):
         shutil.rmtree(d)
     shutil.copytree(src, d, ignore=shutil.ignore_patterns("target", "logs", "*.duckdb"))
@@ -514,7 +572,7 @@ def prove(out, keep=False):
     failed = [u for u, (s, _) in res.items() if s in ("fail", "error")]
     step("1 dbt build on the written project", code == 0 and not failed,
          "%d nodes, %d failed%s" % (len(res), len(failed), (": " + ", ".join(failed)) if failed else ""))
-    with open(os.path.join(out, "target", "manifest.json")) as f:
+    with open(os.path.join(out, "target", "manifest.json"), encoding="utf-8") as f:
         man = json.load(f)
 
     missing = []
@@ -562,7 +620,7 @@ def prove(out, keep=False):
             step("6 every check catches its known-bad row", False, "%s did not catch its break (%s)" % (c["id"], s[0]))
         caught.append("%s %s %s row(s)" % (c["id"], s[0], s[1]))
     step("6 every check catches its known-bad row", True, "; ".join(caught))
-    with open(os.path.join(out, "DERPY-PROVE.json"), "w") as f:
+    with open(os.path.join(out, "DERPY-PROVE.json"), "w", encoding="utf-8") as f:
         json.dump({"dbt_version": dig(man, "metadata.dbt_version"), "steps": steps}, f, indent=1)
     return steps
 
@@ -591,12 +649,12 @@ def main(argv):
             code, _, log = dbt(project, "parse", db=os.path.join(project, "derpy_parse.duckdb"))
             if code:
                 raise Refused("dbt parse failed on the team's project:\n" + log[-2000:])
-            with open(os.path.join(project, "target", "manifest.json")) as f:
+            with open(os.path.join(project, "target", "manifest.json"), encoding="utf-8") as f:
                 man = json.load(f)
             rec = write(project, out, man)
             print("%d rows written beside %s; receipt %s" % (len(rec), project, os.path.join(out, "DERPY-RECEIPT.md")))
         elif argv[0] == "lineage":
-            with open(argv[1]) as f:
+            with open(argv[1], encoding="utf-8") as f:
                 recs = lineage_rows(json.loads(l) for l in f if l.strip())
             write_csv(argv[2], recs)
             kinds = {}
@@ -605,9 +663,9 @@ def main(argv):
                     kinds[r["value"]] = kinds.get(r["value"], 0) + 1
             print("%d rows; edges: %s" % (len(recs), ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
         elif argv[0] == "osi":
-            with open(argv[1]) as f:
+            with open(argv[1], encoding="utf-8") as f:
                 doc, notes = osi_upgrade(json.load(f))
-            with open(argv[2], "w") as f:
+            with open(argv[2], "w", encoding="utf-8") as f:
                 json.dump(doc, f, indent=1)
             print("Ossie %s document: %d datasets, %d metrics%s" % (doc["version"], len(doc.get("datasets") or []),
                   len(doc.get("metrics") or []), "".join("\n  note: " + n for n in notes)))

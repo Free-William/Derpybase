@@ -35,6 +35,7 @@ from copy import deepcopy
 import json
 import re
 import calendar
+import contextlib
 import csv
 import datetime
 import functools
@@ -62,7 +63,7 @@ def _gate_cycle(fn):
         on = getattr(_GATES, "on", None)
         if on is None:
             on = _GATES.on = set()
-        key = (fn.__name__, id(conn), repr(args), repr(sorted(kwargs.items())))
+        key = (fn.__name__, id(conn), repr(args), repr(sorted(kwargs.items())), _widened_on())
         if key in on:
             return False
         on.add(key)
@@ -71,6 +72,27 @@ def _gate_cycle(fn):
         finally:
             on.discard(key)
     return run
+
+
+def _widened_on():
+    """Is a pending row's gate being read (PR136-AG-03, _widened)?"""
+    return bool(getattr(_GATES, "widen", False))
+
+
+@contextlib.contextmanager
+def _widened():
+    """The pending gate's reading of everything it reaches (PR136-AG-03, Antigravity). A pending row is shown only where
+    the entity could be after any batch, so every gate it reaches reads every value each gate attribute ever held, pending
+    ones included (_gate_readings widen="*", _flag_readable widen, pending fields in _attr_sensitivity), not only the
+    entity's own: a batch restricting field:paid showed pending rows of a note, value page, mart, flag and proposal about
+    the field, and of edges whose join key or term or flag endpoint it gates, each read through the field's approved
+    gate. The output memo (kind and surface readings) is set aside while it runs: it holds approved readings."""
+    was, memo = _widened_on(), getattr(_OUTPUT, "memo", None)
+    _GATES.widen, _OUTPUT.memo = True, None
+    try:
+        yield
+    finally:
+        _GATES.widen, _OUTPUT.memo = was, memo
 
 
 P = "local.sem."
@@ -2666,13 +2688,23 @@ def _compile(conn, s, req, fields, joins, known_at):
 
         def _kind_date_anchor(base_kind):
             # C100-03a (Antigravity): only the anchors of fields the audience reads: a restricted measure's anchor made a
-            # public locality question ambiguous, and named the anchor in the refusal
+            # public locality question ambiguous, and named the anchor in the refusal. PR136-AG-01 (Antigravity): and only an
+            # anchor no field the audience can't read reads on this kind (_anchor_open): a public measure anchored on
+            # event.ref_date, which a restricted field reads, chose it, so a public member.ref_date in the question let Q8's
+            # attribute-name check pass while the join read the restricted date (and its conflicts and ambiguity answered
+            # for it). Every field reading it counts, approved or not (an incomplete restricted definition still says the
+            # attribute is restricted; fail closed). An anchor no field reads stays the measure's own, as Q8 gives it.
+            aud = req["audience"]
+
+            def _anchor_open(a):
+                return all(_readable_field(conn, n, aud) for (n,) in conn.execute(
+                    "SELECT field FROM sem_fields WHERE entity_kind = ? AND source_attr = ?", (base_kind, a)))
             mod_anchors = sorted({r[0] for r in conn.execute(
                 "SELECT DISTINCT period_anchor, field FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
                 " AND period_anchor IS NOT NULL", (base_kind,))
-                if r[0] and _source_type(conn, r[0]) == "date" and _readable_field(conn, r[1], req["audience"])})
+                if r[0] and _source_type(conn, r[0]) == "date" and _readable_field(conn, r[1], aud) and _anchor_open(r[0])})
             chosen = req.get("anchor")
-            if chosen and _source_type(conn, chosen) == "date" and conn.execute(
+            if chosen and _source_type(conn, chosen) == "date" and _anchor_open(chosen) and conn.execute(
                     "SELECT 1 FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
                     " AND (source_attr = ? OR period_anchor = ?) LIMIT 1", (base_kind, chosen, chosen)).fetchone():
                 return chosen
@@ -5027,7 +5059,8 @@ def _field_sensitivity(conn, name):
 
 def _attr_sensitivity(conn, attr, kind, approved_only=True):
     """The strictest _field_sensitivity over the fields reading (kind, attr) (approved ones only by default), or None when
-    no field reads it or one has no gate sensitivity (deny by default)."""
+    no field reads it or one has no gate sensitivity (deny by default). Inside _widened() pending fields count too."""
+    approved_only = approved_only and not _widened_on()
     names = [r[0] for r in conn.execute("SELECT field FROM sem_fields WHERE source_attr = ? AND entity_kind = ?"
                                         + (" AND approval = 'approved'" if approved_only else ""), (attr, kind))]
     sens = [_field_sensitivity(conn, n) for n in names]
@@ -5393,10 +5426,38 @@ def _attr_readable(conn, entity, attr, audience, known_at=None, value=None):
     if kind == "flag":
         return _flag_readable(conn, entity, audience, known_at, attr, value)
     if kind in ("term", "edge", "surface"):   # C100-04c (Antigravity): a surface follows its own gate, as term and edge do
+        if value is not None and kind in ("edge", "surface") and not _model_value_open(conn, entity, attr, value, audience):
+            return False
         return _listable(conn, entity, audience)
     if kind not in _kinds_declared(conn):
         return True
     return _readable(conn, attr, kind, audience)
+
+
+@_gate_cycle
+def _model_value_open(conn, entity, attr, value, audience):
+    """One row's own value on an edge or a surface, read as its gate would read it (PR136-AG-04a, Antigravity: these
+    passed on the entity's gate alone, so a held value's receipt was shown). A code outside its term's allowed list (a
+    held cardinality or form) is no reading any gate knows: closed below the widest audience, as an unknown name is. An
+    endpoint passes _listable; a join key, and the join keys under a cardinality, the edge gate's attribute reading with
+    the row in its place (_edge_key_open); covers_kinds the kind gate on each kind; covers the surface gate's any-of
+    (_covers_open)."""
+    a = _attr_name(attr)
+    widest = audience == max(AUDIENCE, key=AUDIENCE.get)
+    term = SEM_TERMS.get(a)
+    if term and term[1] == "code" and term[2] and str(value) not in term[2].split("|"):
+        return widest
+    kind = _ref_kind(entity)
+    if kind == "edge" and a in ("from", "to"):
+        return _listable(conn, value, audience)
+    if kind == "edge" and a in ("join_from", "cardinality"):
+        return widest or _edge_key_open(conn, entity, audience, (P + a, value))
+    if kind == "surface" and a == "covers_kinds":
+        kinds = _ref_list(value)
+        return bool(kinds) and (kinds == ["*"] or all(_kind_readable(conn, kk, audience) for kk in kinds))
+    if kind == "surface" and a == "covers":
+        return _covers_open(conn, [value], audience)
+    return True
 
 
 def _entity_gate_rows():
@@ -5427,7 +5488,7 @@ def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None,
     the batch's fields, never each beside the approved other."""
     ent = _entity_of("flag:", entity) or "flag:"
     held = {P + a: set() for a in FLAG_GATE}
-    ever = " OR 1" if widen else ""
+    ever = " OR 1" if widen or _widened_on() else ""
     for k_at in {_cutoff(conn, None), _cutoff(conn, known_at)}:
         for a, v in conn.execute("SELECT attr, value FROM store WHERE entity = ? AND attr IN (%s) AND (approval = 'approved'"
                                  " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)%s)"
@@ -5518,20 +5579,28 @@ def _listable(conn, entity, audience):
         ends = {v for a, v in held if a in ("from", "to") and v}
         if not ends or not all(_listable(conn, e, audience) for e in ends):   # no endpoint: closed
             return False
-        # NB63 round 5, R4-B4: a join names its key attribute; every one it ever held passes the attribute gate on every
-        # kind it ever joined from (Ossie layer_rows' rule). A join attribute with no kind to read it on is closed.
-        joins = {v for a, v in held if a == P + "join_from" and v}
-        froms = {r[1] for r in (_ref(conn, e) for a, e in held if a == "from") if r and r[0] == "kind"}
-        # C100-05 (Antigravity): a one_to_many join's key lives on its 'to' kind (claim.member_key joins member to its
-        # claims), so while the edge ever held a cardinality that puts it there, every 'to' kind reads the key too
-        if any(a == P + "cardinality" and v in ("one_to_many", "many_to_many") for a, v in held):
-            froms |= {r[1] for r in (_ref(conn, e) for a, e in held if a == "to") if r and r[0] == "kind"}
-        return not joins or (bool(froms) and all(_readable(conn, j, fk, audience) for j in joins for fk in froms))
+        return _edge_key_open(conn, entity, audience)
     if kind == "surface":   # NB63 round 7, R6-B3: a surface follows the kinds it covers
         return _surface_listable(conn, entity, audience)
     if kind in _kinds_declared(conn):   # NB63 round 5, R4-B4: a data entity names a key of its kind
         return _kind_readable(conn, kind, audience)
     return True   # a kind or folder row (kind listability is open), or an entity of a kind no field declares (a code list)
+
+
+def _edge_key_open(conn, entity, audience, extra=None):
+    """The edge gate's attribute reading (_listable). NB63 round 5, R4-B4: a join names its key attribute; every one it
+    ever held passes the attribute gate on every kind it ever joined from (Ossie layer_rows' rule). A join attribute with
+    no kind to read it on is closed. C100-05 (Antigravity): a one_to_many join's key lives on its 'to' kind
+    (claim.member_key joins member to its claims), so while the edge ever held a cardinality that puts it there, every
+    'to' kind reads the key too. PR136-AG-04a: `extra` = (attr, value), a row not in the store (a held one), read beside
+    the rest; a cardinality outside the allowed codes is read as one that puts the key on the 'to' kind (fail closed)."""
+    held = conn.execute("SELECT attr, value FROM store WHERE entity = ? AND attr IN ('from', 'to', ?, ?)",
+                        (entity, P + "join_from", P + "cardinality")).fetchall() + ([extra] if extra else [])
+    joins = {v for a, v in held if a == P + "join_from" and v}
+    froms = {r[1] for r in (_ref(conn, e) for a, e in held if a == "from") if r and r[0] == "kind"}
+    if any(a == P + "cardinality" and v not in ("many_to_one", "one_to_one") for a, v in held):
+        froms |= {r[1] for r in (_ref(conn, e) for a, e in held if a == "to") if r and r[0] == "kind"}
+    return not joins or (bool(froms) and all(_readable(conn, j, fk, audience) for j in joins for fk in froms))
 
 
 def _kind_gate(conn, kind, audience):
@@ -5741,6 +5810,11 @@ def _mart_denied(conn, mart_rows, audience, known_at=None):
             wide = keyset(conn, r["mart_scope"], r["mart_scope_kind"], known_at=at, audience=widest)
             _drop_keyset(conn, wide)
             if wide.get("status") == "ok":
+                return True
+            # PR136-AG-02 (Antigravity): refused for another reason too is not the steward's own broken mart unless it is
+            # the same refusal. A scope failing on a hidden flag for the audience and on a missing key for the widest one
+            # named the hidden flag: only the one refusal every audience gets keeps its diagnostic
+            if ks.get("status", "").replace("'%s'" % audience, "'%s'" % widest) != wide.get("status", ""):
                 return True
     return False
 
@@ -5954,9 +6028,15 @@ def _ref_shown(conn, entity, attr, value, audience, row=None, _seen=()):
         own = (r or {}).get("own_anyattrs", ())
         mine = (r or {}).get("own_attrs", ())
         on_kind = widest or ((bool(kinds) or not (mine or own)) and all(_readable(conn, a, kk, audience) for a in mine for kk in kinds))
+        # PR136-AG-05 (Antigravity): but a hop's or a via() path's attribute is still read on some kind, so it must be
+        # readable on at least one declared kind (an unmapped term or a local.sem.* meta-term no field reads anywhere,
+        # which keyset() refuses on every kind, was shown); a hop's anyattr() likewise matches a term read on some kind
+        declared = _kinds_declared(conn) if not widest and r is not None else ()
+        read = [x for x in (_ref_parse(e) for e in (r or {}).get("names", ())) if x and x[0] == "term"]
+        some_kind = widest or r is None or all(any(_readable(conn, x[1], kk, audience) for kk in declared) for x in read)
         return (value if r is not None and all(_listable(conn, e, audience) for e in r["names"])
-                and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"]) and on_kind
-                and (widest or all(_anyattr_shown(conn, kk, vv, audience, kinds if (kk, vv) in own else ())
+                and all(_tree_readable(conn, t, root, audience) for t, root in r["trees"]) and on_kind and some_kind
+                and (widest or all(_anyattr_shown(conn, kk, vv, audience, kinds if (kk, vv) in own else declared, any_kind=(kk, vv) not in own)
                                    for kk, vv in r.get("anyattrs", ())))
                 else _placeholder("keyset:x", audience))
     if ref == "shape":
@@ -6039,7 +6119,7 @@ def _expr_entities(conn, expr):
     return list(r["names"]) if r else None
 
 
-def _anyattr_shown(conn, key, val, audience, kinds=()):
+def _anyattr_shown(conn, key, val, audience, kinds=(), any_kind=False):
     """May `audience` see a stored anyattr(key=val) (Antigravity's PR 87 recheck, BYP-01 to 03): the key is a declared
     term attribute (MODEL_ATTRS), a reference value passes _ref_shown, and some term the audience may list holds that
     key and value, read under every spelling of the key. Nothing listable matching: closed (BYP-02b/c, fail closed), and
@@ -6048,7 +6128,8 @@ def _anyattr_shown(conn, key, val, audience, kinds=()):
     a term once holding the key and value counts. Run-time matching (keyset) still reads approved terms at the time asked.
     C100-06 (Antigravity): with `kinds` (the kinds the expression runs on), the matching term's attribute must also be
     readable on each of them, as keyset() matches it: a term of another kind, or a local.sem.* meta-term no field reads,
-    matched here while keyset() refused it."""
+    matched here while keyset() refused it. PR136-AG-05: with `any_kind` (a hop's anyattr(), whose kind the store
+    decides), on at least one of `kinds` (the declared kinds) instead of on each."""
     a = _attr_name(key)
     if a not in MODEL_ATTRS.get("term", ()):
         return False
@@ -6057,6 +6138,8 @@ def _anyattr_shown(conn, key, val, audience, kinds=()):
     terms = [e for (e,) in conn.execute(
         "SELECT DISTINCT entity FROM store WHERE entity GLOB 'term:*' AND attr IN (?, ?) AND value = ?", (a, P + a, val))
         if _listable(conn, e, audience)]
+    if any_kind:
+        return any(_readable(conn, _ref_parse(e)[1], kk, audience) for e in terms for kk in kinds)
     return bool(terms) and all(any(_readable(conn, _ref_parse(e)[1], kk, audience) for e in terms) for kk in kinds)
 
 
@@ -6432,6 +6515,10 @@ def _batch_readable(conn, batch, audience):
         seen.add(key)
         if not (_listable(conn, ent, audience) and _attr_readable(conn, ent, attr, audience, value=val if per_entity else None)):
             return False
+        # PR136-AG-04b (Antigravity): a reference value (audience-refs.csv) the audience would see as a placeholder is a
+        # name the receipt would quote: a batch carrying field:paid deprecated_by=secret_field showed it
+        if (kind, _attr_name(attr)) in AUDIENCE_REFS and _ref_shown(conn, ent, attr, val, audience) != val:
+            return False
     return True
 
 
@@ -6444,12 +6531,17 @@ def _pending_row_readable(conn, entity, audience):
     entity could be after any batch (round 15 read a flag's pending kind beside its approved fields and its pending fields
     beside its approved kind, each open alone, so a batch restricted only together showed its label)."""
     kind = _ref_kind(entity)
-    if not all(PENDING_READINGS[gate](conn, entity, audience) for gate in dict.fromkeys(g for _a, g in ENTITY_GATES.get(kind, ()))):
-        return False
-    # C100-07 (Antigravity): a term's and an edge's gates are the gates of the entities they name (the fields reading the
-    # term, the edge's endpoints), so a pending row on one passes those entities' pending readings too: a batch
-    # restricting field:paid hid the field's own pending rows but showed a pending row on its term and on an edge from it
-    return all(_pending_row_readable(conn, e, audience) for e in _named_by_gate(conn, entity) if _ref_kind(e) in GATE_ATTRS)
+    # PR136-AG-03 (Antigravity): every gate the entity's gate reaches reads the whole history too (_widened): a note's
+    # subject, a value page's field, a mart's or flag's fields, a proposal's subject, an edge's join key and its term
+    # and flag endpoints were read through their approved gates, so a batch restricting a field showed their pending rows
+    with _widened():
+        if not all(PENDING_READINGS[gate](conn, entity, audience) for gate in dict.fromkeys(g for _a, g in ENTITY_GATES.get(kind, ()))):
+            return False
+        # C100-07 (Antigravity): a term's and an edge's gates are the gates of the entities they name (the fields reading
+        # the term, the edge's endpoints), so a pending row on one passes those entities' pending readings too: a batch
+        # restricting field:paid hid the field's own pending rows but showed a pending row on its term and on an edge
+        # from it. PR136-AG-03: an endpoint of any kind (a term, a flag), not only a metadata entity
+        return all(_listable(conn, e, audience) for e in _named_by_gate(conn, entity))
 
 
 def _named_by_gate(conn, entity):
@@ -6523,7 +6615,9 @@ def _gate_readings(conn, entity, gate, widen=None, fix=None):
     While the entity has approved rows, the approved reading alone (pending-only attributes missing) must pass too: that
     is the gate of the page itself. `widen` reads one attribute's whole history even beside approved rows; `fix` =
     (attr, value) is one shown row's own reading, the row in place of its attribute's values (the page gate is separate).
-    widen="*" reads every attribute's whole history (_pending_row_readable)."""
+    widen="*" reads every attribute's whole history (_pending_row_readable), as does every reading inside _widened()."""
+    if _widened_on():
+        widen = "*"
     rows = conn.execute("SELECT attr, value, approval, superseded_at FROM store WHERE entity = ? AND attr IN (%s)"
                         % ",".join("?" * len(gate)), (entity, *(P + a for a in gate))).fetchall()
     approved = {a: sorted({v for at, v, ap, sup in rows if at == P + a and ap == "approved" and sup is None}) for a in gate}
@@ -6550,7 +6644,30 @@ def _entity_readable(conn, entity, audience, attr=None, value=None):
         return True
     a = _attr_name(attr)
     readings = _gate_readings(conn, entity, gate, widen=a if value is None else None, fix=(a, value) if value is not None else None)
-    return all(_gate_reading(conn, kind, r, audience) for r in readings)
+    if not all(_gate_reading(conn, kind, r, audience) for r in readings):
+        return False
+    return kind != "field" or _chain_readable(conn, entity, audience)
+
+
+def _chain_readable(conn, entity, audience):
+    """PR136-AG-06 (Antigravity): a parent level (transform=parent) shows its group_of fields' values, so every link of
+    its chain (field() walks it, loops cut) passes the field gate's sensitivity reading, as plan's _sens_ok reads it: a
+    mart publishing a public parent of a restricted code answered, and export_model listed the parent profile left out.
+    A field of another transform shows nothing through group_of (its reference is gated as a reference); a link that
+    isn't a field is the planner's broken-chain diagnostic, and shows nothing either."""
+    ref = _ref_parse(entity)
+    # the field gate runs on every listing: walk the chain only where the field ever held transform=parent
+    if not ref or not conn.execute("SELECT 1 FROM store WHERE entity = ? AND attr = ? AND value = 'parent' LIMIT 1",
+                                   ("%s:%s" % ref, P + "transform")).fetchone():
+        return True
+    f = field(conn, ref[1])
+    for x in (f or {}).get("_chain") or []:
+        if field(conn, x) is None:
+            continue
+        s = _field_sensitivity(conn, x)
+        if s is None or AUDIENCE[s] > AUDIENCE[audience]:
+            return False
+    return True
 
 
 @_gate_cycle

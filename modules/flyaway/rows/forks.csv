@@ -1,0 +1,11 @@
+id,by,option,status,why
+F01,claude,"Wide fly-away: one chart, then the whole tool, what it keeps, six more apps, two giants, receipts",kept,"Shows breadth: the bar chart is one small piece of everything that runs"
+F02,codex,"Deep fly-away 'One country, twice': one bar, the observations behind it, Region to Country, the same rows through time and per region, the gallery",kept,"Shows depth on one data set; built as the second fly-away (country)"
+F03,codex;antigravity,Keep the original chart readable in a corner while the camera pulls back,kept,"Two of three families asked for it blind; the start shrank to an unreadable speck in Claude's take"
+F04,codex,Say plainly that each window is its own live view and no shared filter is implied,kept,"Flow lines can read as one cross-filter; the country caption says so"
+F05,antigravity,"Ad 'Click a bar to filter': the reveal follows one click rippling across tiles",saved,"Needs a real cross-page filter between frames; Studio's dashboards cross-filter inside one page, not across apps. Reopen when a shared filter bus exists"
+F06,antigravity,"Camera B 'exploded isometric stack': layer 1 stays full size in front, the rest slide out on stepped rails",saved,"A third camera; the Powers of Ten jumps cover the stepped feel for now. Good candidate for the next variant pair"
+F07,codex,"Camera B 'paper masks': a still lens, a hand lifts paper masks off a monitor",saved,"Needs recorded footage or a paper-texture layer; kept for a filmed version"
+F08,antigravity,"A Power BI and Tableau round-trip layer (the same model inside both Desktops)",saved,"Runs today in the Desktop tools, not in a browser frame; belongs on a card with its receipt in a later ring"
+F09,codex,"Headline: compiles more than 20 shipped Derpish programs",dropped,"Reads as coverage (95 of 368) rather than a floor beaten; invites 'only a quarter'"
+F10,antigravity,"Headline: over 100 automated checks guard the semantic layer",dropped,"Its figure is rewritten by truth.py --sync whenever the suite grows, so the receipt line would break on unrelated PRs"

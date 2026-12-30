@@ -77,6 +77,13 @@ body.cam-dolly #ladder i.now { box-shadow: 0 0 0 2px var(--accent); }
 #cap.on { opacity: 1; transform: translate(-50%, 0); }
 #cap h2 { margin: 0; font-size: clamp(24px, 3.2vw, 44px); letter-spacing: -.02em; text-shadow: 0 0 24px var(--bg), 0 0 8px var(--bg); }
 #cap p { margin: 6px 0 0; color: var(--soft); text-shadow: 0 0 12px var(--bg); }
+#pin { position: fixed; left: 22px; top: 56px; z-index: 21; margin: 0; width: 240px; background: var(--card); border: 2px solid var(--accent); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.14); opacity: 0; transform: translateY(-6px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
+body.flying #pin, body.landed #pin { opacity: 1; transform: none; }
+body.focus #pin { opacity: 0; }
+#pin .win { position: relative; height: 145px; overflow: hidden; }
+#pin iframe { position: absolute; border: 0; width: 1280px; height: 800px; transform-origin: 0 0; pointer-events: none; }
+#pin figcaption { font-size: 11px; color: var(--soft); padding: 3px 8px; text-transform: uppercase; letter-spacing: .06em; }
+body.cam-powers #pin { border-radius: 2px; border-width: 3px; }
 #back { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 30; display: none; font: 600 14px system-ui; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
 body.focus #back { display: block; }
 body.focus #cap, body.focus #ladder, body.focus #hud { opacity: 0; pointer-events: none; }
@@ -89,13 +96,16 @@ body.focus #cap, body.focus #ladder, body.focus #hud { opacity: 0; pointer-event
 <div id="ad" aria-live="polite"><h1></h1><p></p></div>
 <aside id="rail" class="min" aria-label="Camera controls">
   <button id="play" class="primary always" type="button" title="Space">Fly away ▸</button>
-  <div class="seg" role="group" aria-label="Camera"></div>
+  <div class="seg" id="picks" role="group" aria-label="Which fly-away"></div>
+  <div class="seg" id="cams" role="group" aria-label="Camera"></div>
+  <span class="hint" id="credit"></span>
   <button id="skip" type="button" title="Esc">Skip to the whole board</button>
   <span class="hint">Space plays, 1 or 2 picks the camera, Esc skips or backs out. Click any piece to go in.</span>
   <button id="fold" class="always" type="button" aria-expanded="false" title="Cameras and keys">◂ more</button>
 </aside>
 <button id="back" type="button">◂ Back out to the board (Esc)</button>
 <div id="ladder" aria-hidden="true"></div>
+<figure id="pin" aria-label="Where we started"><div class="win"></div><figcaption>where we started</figcaption></figure>
 <div id="cap" role="status"><h2></h2><p></p></div>
 <section id="hud" aria-label="The receipts"></section>
 <script src="../feel/feel.js"></script>
@@ -104,7 +114,9 @@ body.focus #cap, body.focus #ladder, body.focus #hud { opacity: 0; pointer-event
 'use strict';
 var D = /*ROWS*/null;
 var $ = function (s, r) { return (r || document).querySelector(s); };
-var FA = D.flyaways[0], LAYERS = D.layers.filter(function (l) { return l.flyaway === FA.id; });
+var store0 = (function () { try { return localStorage.getItem('flyaway-pick'); } catch (e) { return null; } })();
+var FPICK = new URLSearchParams(location.search).get('f') || store0;
+var FA = D.flyaways.filter(function (f) { return f.id === FPICK; })[0] || D.flyaways[0], LAYERS = D.layers.filter(function (l) { return l.flyaway === FA.id; });
 var RINGS = D.rings.filter(function (r) { return r.flyaway === FA.id; }).map(function (r) { return r.name; });
 var CAMS = {}; D.cameras.forEach(function (c) { CAMS[c.id] = c; });
 var qs = new URLSearchParams(location.search);
@@ -119,7 +131,9 @@ var cur = { s: 1, tx: 0, ty: 0 }, run = 0, ringOn = -1, focused = null;
 $('#ad h1').textContent = FA.ad; $('#ad p').textContent = 'The same as ' + FA.equals;
 $('#cap h2').textContent = FA.caption; $('#cap p').textContent = FA.after;
 RINGS.forEach(function (n, i) { var e = document.createElement('i'); e.textContent = n; e.dataset.ring = i; $('#ladder').appendChild(e); });
-Object.keys(CAMS).forEach(function (id) { var b = document.createElement('button'); b.type = 'button'; b.textContent = CAMS[id].name; b.title = CAMS[id].about; b.dataset.cam = id; $('#rail .seg').appendChild(b); });
+Object.keys(CAMS).forEach(function (id) { var b = document.createElement('button'); b.type = 'button'; b.textContent = CAMS[id].name; b.title = CAMS[id].about; b.dataset.cam = id; $('#cams').appendChild(b); });
+D.flyaways.forEach(function (f) { var b = el('button', null, f.id === 'attendance' ? 'Wide' : 'Deep'); b.type = 'button'; b.title = f.ad + ' (' + f.by + ')'; b.dataset.pick = f.id; b.setAttribute('aria-pressed', f.id === FA.id ? 'true' : 'false'); $('#picks').appendChild(b); });
+$('#credit').textContent = 'This one: ' + FA.by + '. Picked from a blind round of three AI families; what we left out is kept in rows/forks.csv.';
 
 /* Build the layers from rows. */
 var EL = {};
@@ -134,7 +148,8 @@ LAYERS.forEach(function (l) {
   if (l.kind === 'launch') { lab(); var po = el('div', 'poster'); po.appendChild(el('h3', null, l.label)); po.appendChild(el('p', null, l.blurb)); var go = el('button', null, 'Run it here ▸'); go.type = 'button'; po.appendChild(go); po.appendChild(link(l.src, 'or open it in its own tab ↗', 'color:#fff;font-size:26px')); e.appendChild(po); }
   if (l.kind === 'receipts') {
     var hud = $('#hud'); hud.appendChild(el('h4', null, l.label));
-    D.headlines.forEach(function (h) {
+    var want = FA.receipts.split('|');
+    D.headlines.filter(function (h) { return want.indexOf(h.id) >= 0; }).sort(function (a, b) { return want.indexOf(a.id) - want.indexOf(b.id); }).forEach(function (h) {
       var c = el('div', 'rc'), sp = el('span'); c.appendChild(el('b', null, h.headline));
       sp.appendChild(document.createTextNode('Measured: ')); sp.appendChild(el('em', null, h.shown)); sp.appendChild(el('br'));
       sp.appendChild(document.createTextNode('beats the headline ' + h.gap + '× · ')); sp.appendChild(link(h.receipt_url, 'receipt ↗'));
@@ -147,6 +162,13 @@ LAYERS.forEach(function (l) {
   var c = e.querySelector('.catch'); if (c) c.addEventListener('click', function () { focusOn(l); });
 });
 var suite = LAYERS.filter(function (l) { return l.id === 'suite'; })[0];
+(function () {   /* the first shot stays readable in a corner while the camera pulls back (asked for blind by two of three families) */
+  var st = LAYERS.filter(function (l) { return l.kind === 'start'; })[0]; if (!st || !suite) return;
+  var k = 240 / st.w, f = document.createElement('iframe'); f.title = 'Where we started'; f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true');
+  f.style.transform = 'scale(' + k + ')'; f.style.left = -(st.x - suite.x) * k + 'px'; f.style.top = -(st.y - suite.y) * k + 'px';
+  $('#pin .win').style.height = Math.round(st.h * k) + 'px';
+  var put = function () { if (!f.src) f.src = suite.src; }; document.body.addEventListener('flyaway:go', put); window.__pin = put; $('#pin .win').appendChild(f);
+})();
 LAYERS.forEach(function (l) {   /* flow lines from the tool out to everything it connects to */
   if (l.ring < 2 || !suite) return;
   var x1 = suite.x + suite.w / 2, y1 = suite.y + suite.h / 2, x2 = l.x + l.w / 2, y2 = l.y + (l.kind === 'receipts' ? 0 : l.h / 2);
@@ -174,9 +196,9 @@ function bbox(upto) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 function fit(r, pad, end) {
-  var W = vp.clientWidth - (document.body.classList.contains('railmin') ? 40 : 240), H = vp.clientHeight - (end ? 270 : 120), p = pad == null ? 1.08 : pad;
+  var W = vp.clientWidth - (document.body.classList.contains('railmin') ? 40 : 240), H = vp.clientHeight - (end ? 310 : 120), p = pad == null ? 1.08 : pad;
   var s = Math.min(W / (r.w * p), H / (r.h * p));
-  return { s: s, tx: W / 2 + 10 - (r.x + r.w / 2) * s, ty: (end ? 130 : 70) + H / 2 - (r.y + r.h / 2) * s };
+  return { s: s, tx: W / 2 + 10 - (r.x + r.w / 2) * s, ty: (end ? 175 : 70) + H / 2 - (r.y + r.h / 2) * s };
 }
 function apply(c) { cur = c; world.style.transform = 'translate(' + c.tx + 'px,' + c.ty + 'px) scale(' + c.s + ')'; }
 function reveal(n) {
@@ -238,10 +260,11 @@ function flyCalm(id) {   /* reduced motion: no camera move; rings cross-fade in 
   (function next() { if (id !== run) return; if (i >= RINGS.length) return land(); reveal(i++); setTimeout(next, 700); })();
 }
 function fly() {
-  reset(); var id = run; document.body.classList.add('flying'); $('#ad').classList.add('gone');
+  reset(); var id = run; if (window.__pin) window.__pin(); document.body.classList.add('flying'); $('#ad').classList.add('gone');
   setTimeout(function () { if (id !== run) return; if (calm()) flyCalm(id); else if (CAMS[cam].mode === 'steps') flySteps(id); else flyDolly(id); }, calm() ? 0 : 350);
 }
 function skip() {
+  if (window.__pin) window.__pin();
   if (focused) return backOut();
   run++; world.classList.remove('steps'); $('#ad').classList.add('gone'); reveal(RINGS.length - 1); apply(fit(bbox(RINGS.length - 1), null, true)); land();
 }
@@ -259,13 +282,14 @@ function backOut() {
 }
 function setCam(id) {
   cam = id; store.set('flyaway-cam', id); document.body.classList.toggle('cam-dolly', id === 'dolly'); document.body.classList.toggle('cam-powers', id === 'powers');
-  $('#rail .seg').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cam === id ? 'true' : 'false'); });
+  $('#cams').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cam === id ? 'true' : 'false'); });
 }
 $('#play').addEventListener('click', fly);
 $('#skip').addEventListener('click', skip);
 $('#back').addEventListener('click', backOut);
 $('#fold').addEventListener('click', function () { var m = $('#rail').classList.toggle('min'); document.body.classList.toggle('railmin', m); this.textContent = m ? '◂ more' : '▸ fold'; this.setAttribute('aria-expanded', String(!m)); });
-$('#rail .seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { setCam(b.dataset.cam); play('toggle'); } });
+$('#cams').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { setCam(b.dataset.cam); play('toggle'); } });
+$('#picks').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.dataset.pick === FA.id) return; try { localStorage.setItem('flyaway-pick', b.dataset.pick); } catch (err) {} var q = new URLSearchParams(location.search); q.set('f', b.dataset.pick); location.search = q.toString(); });
 addEventListener('keydown', function (e) {
   if (e.target.closest && e.target.closest('input,textarea,select')) return;
   if (e.key === 'Escape') { e.preventDefault(); skip(); }

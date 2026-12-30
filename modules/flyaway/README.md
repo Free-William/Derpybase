@@ -15,10 +15,12 @@ measured. Then: "That's it. That's the bar chart." Click any piece to go in and 
 
 | Rows | What they hold |
 |---|---|
-| `rows/flyaways.csv` | the ordinary ad, what it equals elsewhere, the caption |
+| `rows/flyaways.csv` | each fly-away: the ordinary ad, what it equals elsewhere, the caption, its look, its receipts, who designed it |
 | `rows/rings.csv` | the rings the camera passes, in order |
 | `rows/layers.csv` | every piece: ring, kind (`start`, `frame` live, `card`, `launch` on click, `receipts`), where it runs, where it sits, its receipt |
 | `rows/cameras.csv` | the two cameras |
+| `rows/forks.csv` | every option from the blind round, by family: kept, saved or dropped, and why |
+| `rows/forks.csv` | every option from the blind round, by family: kept, saved or dropped, and why |
 | `../../tools/doc-truth/rows/headlines.csv` | the receipts strip (doc-truth checks each floor is beaten 2x-1000x and that its receipt still says so, DT17) |
 
 The cards' numbers are counted by `build.py` from Studio's own rows (holds, fields, datasets, demos), so a card
@@ -50,8 +52,28 @@ posters.
 overlaps, the opening shot sits inside the tool, the cards' facts come from Studio's rows, the cameras differ, the
 headlines pass doc-truth, `index.html` is the build of the rows, and the page's script parses. CI: `flyaway.yml`.
 
-## The blind round
+## The blind round and its synthesis
 
-Will asked (2026-12-30) for fly-aways and underclaim headlines as blind team challenges. This page is Claude's entry,
-sealed before the other families' (`flyaway-claude.md`, `headlines-claude.csv`). Codex and Antigravity pitch their own
-blind; the synthesis credits each family and keeps the options not taken as fork rows.
+Will asked (2026-12-30) for fly-aways and underclaim headlines as blind team challenges. Each family sealed its take
+(SHA-256) before seeing the others; all seals were checked against the files before synthesis.
+
+| Family | Fly-away | Caption | Cameras | Headlines |
+|---|---|---|---|---|
+| Claude | Wide: an attendance bar chart pulls back to the whole tool, what it keeps, six live apps, two giants, receipts | "That's it. That's the bar chart." | dolly out; Powers of Ten jumps | 7 |
+| Codex (BEAST) | Deep, "One country, twice": one bar, the observations behind it, Region to Country, the same rows through time and per region, the gallery | "We needed one bar." | overhead dolly with the first chart kept in a corner; a still lens with paper masks lifted off a monitor | 7 |
+| Antigravity (DERPY) | "Click a bar to filter": one click ripples out through the engine room, the datasets, bills and Wrecking Ball, the Power BI and Tableau round trip, the gate, voice and phone | "Anyway, click a bar to filter." | continuous strategic zoom; an exploded isometric stack where layer 1 stays full size | 9 |
+
+What the synthesis kept, with credit (every option is a row in `rows/forks.csv`, kept, saved or dropped with a why):
+
+- **Two fly-aways, picked in the panel:** Wide (Claude's) and Deep (Codex's "One country, twice", on the real Gapminder
+  rows with Codex's caption and its honest line that each window is its own view, not one shared filter).
+- **"Where we started" stays readable in a corner** while the camera pulls back: Codex and Antigravity both asked for
+  it blind; in Claude's take the first shot shrank to a speck.
+- **Five more headlines** from the other two families (`by` column in `headlines.csv`): the 1,840 breaks caught
+  across the suites, the 300-kill durability run, single-row admission time, the full NYC 311 set, and compiled
+  targets agreeing with the interpreter. Each fly-away picks its own seven for the receipts strip.
+- **Saved for later:** Antigravity's click-to-filter ripple (needs a filter that crosses apps), its isometric stack and
+  Codex's paper-mask camera (the next variant pair), and the Power BI / Tableau round-trip layer (runs in the Desktop
+  tools, so it belongs on a card).
+- **Dropped:** a compiler-coverage headline (reads as "only a quarter") and a semantic-check count that `truth.py
+  --sync` rewrites whenever the suite grows.

@@ -33,7 +33,8 @@ def facts(dataset="gb-attendance"):
         sets.update(r["id"] for r in rows(p))
     return {"holds_n": len(holds), "hold_reason": holds[0]["reason"] if holds else "",
             "fields_n": len(fields), "datasets_n": len(sets),
-            "gallery_n": len(rows(os.path.join(SUITE, "gallery.csv")))}
+            "gallery_n": len(rows(os.path.join(SUITE, "gallery.csv"))),
+            "world_rows": "{:,}".format(len(rows(os.path.join(os.path.dirname(SUITE), "data", "world.csv"))))}
 
 
 def data():
@@ -50,7 +51,7 @@ def data():
         h["receipt_url"] = REPO + path + ("#" + frag if frag else "")
         fl, got = float(h["floor"]), float(h["measured"])
         h["gap"] = round(got / fl if h["direction"] == "higher" else fl / got, 1)
-    return {"flyaways": rows(os.path.join(HERE, "rows", "flyaways.csv")),
+    return {"flyaways": rows(os.path.join(HERE, "rows", "flyaways.csv")), "forks": rows(os.path.join(HERE, "rows", "forks.csv")),
             "rings": rows(os.path.join(HERE, "rows", "rings.csv")),
             "cameras": rows(os.path.join(HERE, "rows", "cameras.csv")),
             "layers": layers, "headlines": heads, "facts": f}

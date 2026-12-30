@@ -39,9 +39,6 @@ def test_rows():
         for a in csv.DictReader(f):
             if a["link"] and not a["link"].startswith("http"):
                 apps[a["link"].split("/")[0]] = a
-    rings = {int(r["ring"]) for r in rows("rings.csv")}
-    used = {l["ring"] for l in d["layers"]}
-    ok(rings == used and min(rings) == 0, "every ring has at least one piece and every piece a named ring (%s)" % sorted(used))
     for l in d["layers"]:
         if l["kind"] in ("frame", "launch"):
             m = re.match(r"\.\./([^/]+)/", l["src"])
@@ -51,12 +48,21 @@ def test_rows():
         ok("{" not in l["blurb"], "%s's text has every number filled from rows" % l["id"])
     world = [l for l in d["layers"] if l["kind"] not in ("start", "receipts")]
     clash = [(a["id"], b["id"]) for i, a in enumerate(world) for b in world[i + 1:]
-             if a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] - 80 < b["y"] + b["h"] and b["y"] - 80 < a["y"] + a["h"]]
+             if a["flyaway"] == b["flyaway"] and a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] - 80 < b["y"] + b["h"] and b["y"] - 80 < a["y"] + a["h"]]
     ok(not clash, "no two pieces (with their labels) overlap on the board (%s)" % clash)
-    start = [l for l in d["layers"] if l["kind"] == "start"][0]
-    host = [l for l in d["layers"] if l["ring"] == 1][0]
-    ok(host["x"] <= start["x"] and start["x"] + start["w"] <= host["x"] + host["w"] and host["y"] <= start["y"] and start["y"] + start["h"] <= host["y"] + host["h"],
-       "the opening shot sits inside the tool it pulls back from")
+    for fa in d["flyaways"]:
+        mine = [l for l in d["layers"] if l["flyaway"] == fa["id"]]
+        start = [l for l in mine if l["kind"] == "start"][0]
+        host = [l for l in mine if l["ring"] == 1][0]
+        ok(host["x"] <= start["x"] and start["x"] + start["w"] <= host["x"] + host["w"] and host["y"] <= start["y"] and start["y"] + start["h"] <= host["y"] + host["h"],
+           "%s: the opening shot sits inside the tool it pulls back from" % fa["id"])
+        ids = fa["receipts"].split("|")
+        ok(ids and set(ids) <= {h["id"] for h in d["headlines"]}, "%s: its receipts strip names headlines that exist (%s)" % (fa["id"], ids))
+        rings = {int(r["ring"]) for r in rows("rings.csv") if r["flyaway"] == fa["id"]}
+        ok(rings == {l["ring"] for l in mine}, "%s: every ring has a piece and a name" % fa["id"])
+    forks = rows("forks.csv")
+    ok(len({f["by"].split(";")[0] for f in forks}) >= 3 and all(f["status"] in ("kept", "saved", "dropped") and f["why"] for f in forks),
+       "the blind round's options are rows: every family credited, each kept, saved or dropped with a why")
     f = d["facts"]
     ok(f["holds_n"] > 0 and f["fields_n"] > 0 and f["datasets_n"] > 1 and f["gallery_n"] > 0, "the cards' facts are counted from Studio's rows (%s)" % f)
     cams = d["cameras"]

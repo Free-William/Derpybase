@@ -14,3 +14,11 @@ attendance,3,bills,frame,A million bills in your tab,../bills/index.html,4240,35
 attendance,4,wreck,launch,Wrecking Ball,../wreck/index.html,400,1900,1120,700,"A C engine in WebAssembly makes over 20 million claim lines in your tab, then a node map and journeys work on them live.",semantic-layer/ux/wreck
 attendance,4,bonkers,launch,A century of robot care,../bonkers/index.html,5680,1900,1120,700,"Four million claim lines over 100 years; charts inside tooltips are filters.",semantic-layer/ux/bonkers
 attendance,5,receipts,receipts,The receipts,,400,4450,6400,420,,tools/doc-truth/rows/headlines.csv
+country,0,chart,start,Life expectancy by region,,2978,2039,944,571,,
+country,1,suite,frame,DERPYBase Studio,../suite/suite.html?ds=world&viz=bar&look=desk,2960,1850,1280,800,"Real public data, not a picture: hover a bar, open Describe on any field.",semantic-layer/ux/suite/README.md
+country,2,rows,card,One bar stands on rows,,2960,1380,600,330,"{world_rows} real rows from Gapminder (CC-BY), one per country and year. Describe on any field shows the observations behind its number.",semantic-layer/ux/suite/data/world.csv
+country,2,source,card,Region holds Country,,3640,1380,600,330,"The Source tab follows Region to Country in the rows themselves, so a bar can open into the countries it sums.",semantic-layer/ux/suite/rows/fields-examples.csv
+country,3,bubble,frame,The same rows through time,../suite/suite.html?ds=world&viz=bubble&look=desk,1520,1850,1280,800,Drag the year: every country moves through income and life expectancy.,semantic-layer/ux/suite/rows/gallery.csv
+country,3,small,frame,"The same rows, one panel per region",../suite/suite.html?ds=world&viz=small&look=desk,4400,1850,1280,800,The relationship the bar hid has become the layout.,semantic-layer/ux/suite/rows/gallery.csv
+country,4,gallery,frame,Every demo on the same tool,../suite/gallery.html,2960,2780,1280,800,"{gallery_n} ready-made demos, each a live link.",semantic-layer/ux/suite/rows/gallery.csv
+country,5,receipts,receipts,The receipts,,400,4450,6400,420,,tools/doc-truth/rows/headlines.csv

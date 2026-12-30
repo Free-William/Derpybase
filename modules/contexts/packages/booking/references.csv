@@ -1,2 +1,2 @@
 slot,body,name,url,region,licence,access,why,checked
-interchange,IETF,RFC 5545 iCalendar,https://rfc-editor.org/rfc/rfc5545,international,IETF Trust licence,open,"Events, free/busy time and recurrence",url seen in a search 2026-12-29; content not reviewed
+interchange,IETF,RFC 5545 iCalendar,https://www.rfc-editor.org/rfc/rfc5545.html,international,"IETF Trust BCP 78, pre-2008 material may restrict derivatives",point-only,"Events, free/busy time and recurrence",2026-12-29: RFC Editor redirects to the record. Linked full iCalendar text.

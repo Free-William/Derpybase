@@ -1,2 +1,3 @@
 slot,body,name,url,region,licence,access,why,checked
-canon,Project Gutenberg,The Wind in the Willows (Kenneth Grahame),https://www.gutenberg.org/ebooks/289,international,public domain in the US; check local law,open,The source text for in-character play,url seen in a search 2026-12-29; content not reviewed
+canon,Project Gutenberg,The Wind in the Willows (Kenneth Grahame),https://www.gutenberg.org/ebooks/289,US,US public domain only confirmed. Check local law and Gutenberg trademark terms,open in US,The source text for in-character play,2026-12-29: Gutenberg record 289 matches author and title.
+canon,Wikisource,The Wind in the Willows (1908),https://en.wikisource.org/wiki/The_Wind_in_the_Willows_(1908),international,Check local copyright term for original and separate rights in editorial additions,point-only,Compare the 1908 edition with Gutenberg,2026-12-29: Author and edition confirmed. Do not rely on the worldwide public-domain banner.

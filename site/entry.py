@@ -46,6 +46,8 @@ def check(pages=None):
     for d in demos:
         if d['where'] not in wheres:
             bad.append('demo %s sits in %s, which is neither the hero nor a part' % (d['id'], d['where']))
+        if d.get('compare') and (d['compare'] != 'gpu' or not d['src'].startswith('suite/')):
+            bad.append('demo %s compares %r; only a Studio view (suite/) can compare plain and gpu' % (d['id'], d['compare']))
         if pages is not None and d['src'].split('?')[0].split('/')[0] not in pages and d['src'].split('?')[0] not in pages:
             bad.append('demo %s opens %s, which the site does not ship' % (d['id'], d['src']))
     for p in parts:
@@ -76,12 +78,13 @@ def esc(s):
 def window(where, demos, label, look=''):
     """A live window: tabs, one per demo, over one frame that loads when it scrolls into view (or at once for the hero)."""
     ds = [d for d in demos if d['where'] == where]
-    tabs = ''.join('<button role="tab" class="wtab%s" aria-selected="%s" data-demo="%s" data-src="%s" data-about="%s">%s</button>'
-                   % (' on' if i == 0 else '', 'true' if i == 0 else 'false', esc(d['id']), esc(d['src']), esc(d['about']), esc(d['title']))
+    tabs = ''.join('<button role="tab" class="wtab%s" aria-selected="%s" data-demo="%s" data-src="%s" data-about="%s" data-compare="%s">%s</button>'
+                   % (' on' if i == 0 else '', 'true' if i == 0 else 'false', esc(d['id']), esc(d['src']), esc(d['about']), esc(d.get('compare', '')), esc(d['title']))
                    for i, d in enumerate(ds))
     first = ds[0]
     pin = ' data-look="%s"' % esc(look) if look else ''
     return ('<div class="win" data-where="%s"%s><div class="wbar" role="tablist" aria-label="%s">%s'
+            '<button class="wcmp" type="button" aria-pressed="false" title="Drag a curtain across the view: plain SVG on the left, the GPU tier on the right (idea: Antigravity)">Plain | GPU</button>'
             '<a class="wopen" href="%s" target="_blank" rel="noopener" title="Open it full size in a new tab">Open full size &#8599;</a></div>'
             '<div class="wframe"><iframe title="%s" data-src="%s" loading="lazy" allow="fullscreen"></iframe>'
             '<button class="wrun" type="button"><b>%s</b><span>%s</span><i>Run it here</i></button></div>'

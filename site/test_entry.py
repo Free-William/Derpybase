@@ -79,6 +79,7 @@ ok('index.html respects reduced motion', 'prefers-reduced-motion' in page)
 
 broken('a next stop that does not exist', set_field('guide.csv', 'start', 'next', 'gw-feeds|nowhere'), 'nowhere')
 broken('a stop that shows nothing known', set_field('guide.csv', 'start', 'show', 'no-such-demo'), 'no-such-demo')
+broken('a curtain on a page that is not a Studio view', set_field('demos.csv', 'enterprise-wreck', 'compare', 'gpu'), 'enterprise-wreck')
 broken('a part pinned to a look that does not exist', set_field('parts.csv', 'enterprise', 'look', 'boardroom'), 'boardroom')
 ok('Enterprise windows stay on the Desk look whatever the switch says', 'data-where="enterprise" data-look="desk"' in entry.html()['<!--ENTRY:PARTS-->'])
 broken('a demo in no part', set_field('demos.csv', 'core-tall', 'where', 'attic'), 'attic')

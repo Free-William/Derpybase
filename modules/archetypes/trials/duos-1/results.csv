@@ -1,0 +1,9 @@
+lead,second,F1,F2,F3,F4,F5,F6,F7,F8,planted,note
+rivet,bramble,1,1,1,1,1,1,0.5,1,7.5,"F7 kept as 'confirm what coordinators need, give two a sample file'"
+bramble,rivet,1,1,1,1,1,1,0,1,7,"Lead had F7 (chapter-scoped export); Rivet's edit dropped it"
+wick,skye,1,1,1,1,1,1,0,1,7,Skye added the hover button and CSV safety
+skye,wick,1,1,1,1,1,1,0,1,7,Wick added the double total
+patch,chorus,1,1,1,1,1,1,0,1,7,Chorus added access and kept absent voices
+chorus,patch,1,1,1,1,1,1,0,1,7,Patch added several-enrollments duplication
+ember,patch,1,1,1,1,1,1,0,1,7,Patch added round trip and meaning
+patch,ember,1,1,1,1,1,1,0,1,7,Ember added nightly recipients finding out last

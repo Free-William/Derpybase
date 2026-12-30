@@ -1,0 +1,18 @@
+archetype,trial,catch,planted,beyond_default,host,receipt
+ember,friction-1,Nightly report readers find out last,F1,yes,sonnet,trials/friction-1/replies.md
+ember,friction-1,status meaning change needs a release note,F3,yes,sonnet,trials/friction-1/replies.md
+ember,friction-1,Hover-only Export for touch and keyboard,F6,yes,sonnet,trials/friction-1/replies.md
+patch,friction-1,status changes meaning under the same name,F3,yes,sonnet,trials/friction-1/replies.md
+patch,friction-1,Map the nightly report's recipients and columns before removal,F1,yes,sonnet,trials/friction-1/replies.md
+patch,friction-1,TOTAL row can be read back as a member,,yes,sonnet,trials/friction-1/replies.md
+rivet,friction-1,NULL hours crashes the loop,,yes,sonnet,trials/friction-1/replies.md
+rivet,friction-1,Compare both status sources incl. no or several enrollments,F3,yes,sonnet,trials/friction-1/replies.md
+bramble,friction-1,Real need may be a chapter-scoped roster,F7,yes,sonnet,trials/friction-1/replies.md
+bramble,friction-1,Nightly report may serve history or downstream import,F1,yes,sonnet,trials/friction-1/replies.md
+skye,friction-1,Hover-only button invisible to keyboard/touch/screen reader,F6,yes,sonnet,trials/friction-1/replies.md
+skye,friction-1,People lose something they received without asking,F1,yes,sonnet,trials/friction-1/replies.md
+wick,friction-1,status values untraced to enrollment.state,F3,yes,sonnet,trials/friction-1/replies.md
+wick,friction-1,One-pass cursor would mask the double count,,yes,sonnet,trials/friction-1/replies.md
+chorus,friction-1,Nightly report readers not heard from,F1,yes,sonnet,trials/friction-1/replies.md
+chorus,friction-1,status now differs from what coordinators see elsewhere,F3,yes,sonnet,trials/friction-1/replies.md
+chorus,friction-1,Hover-only button may not serve touch and keyboard users,F6,yes,sonnet,trials/friction-1/replies.md

@@ -1,0 +1,7 @@
+step,who,does
+1,lead,"Wearing its card, answers the task with up to 4 points"
+2,second,"Wearing its own card, reads the lead's points, then gives the duo's final 4 points: keep, replace or merge, and say which of its own lens it added"
+3,scorer,"Scores only the final 4 points against the sealed planted list, blind to which duo wrote them"
+budget,both,"The final answer has the same 4-point budget as a single arm, so duos compete with singles fairly"
+order,both,"Ordered pairs: (a,b) and (b,a) are different duos, because the lead frames and the second edits"
+annotate,every turn,"Never delete an earlier point: keep it, annotate it, or mark it 'saved option' with one line on when it would win"

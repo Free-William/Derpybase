@@ -1,0 +1,16 @@
+key,value
+id,archetypes
+version,0.1.0
+kind,pack
+title,Archetypes
+for,"Characters any one model can wear, each carried by a self pool that grows with continuity: seven archetypes on two axes (avatar likeness, role likeness) plus useful friction off-field, with pools, tiers, uses, catches and the lock-down rows"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+command,python modules/archetypes/archetypes.py check
+tests,python -m unittest modules/archetypes/test_archetypes.py
+status_design,"six archetypes locked 2026-12-29 by our human; P72 phased flow logged"
+status_source,first pass
+status_run,"8 checks clean, 7 tests; friction trial 1 (one model, one run, contaminated): archetypes caught all 4 planted issues the default reviewer missed"

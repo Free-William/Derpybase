@@ -16,7 +16,11 @@ handover.py,    if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_WIND
 handover.py,if left_min is not None and left_min <= SPEND_WITHIN_MIN and 100 - wu >= SPEND_HEADROOM:,if left_min is not None and left_min <= SPEND_WITHIN_MIN:,the budget: if left_min is not None and left_min <= SPEND_WITHIN_MIN and
 handover.py,        if ku < elapsed - PACE_SLACK and 100 - wu >= SPEND_HEADROOM:,        if False:,the budget: if ku < elapsed - PACE_SLACK and 100 - wu >= SPEND_HEADROOM:
 handover.py,        if ku > elapsed + PACE_SLACK:,        if False:,the budget: if ku > elapsed + PACE_SLACK:
-handover.py,        if k in ALLOW_KEYS:\n            out[k] = v.strip(),        out[k] = v.strip(),the budget: if k in ALLOW_KEYS: out[k] = v.strip()
+handover.py,        if k in ALLOW_KEYS and k not in out:   # first wins: a later copy of a key can't overwrite it\n            out[k] = v.strip(),        out[k] = v.strip(),the budget: if k in ALLOW_KEYS and k not in out: out[k] = v.strip()
+handover.py,        if k in ALLOW_KEYS and k not in out:,        if k in ALLOW_KEYS:,the budget: P71 HO-02 first copy of a key wins
+handover.py,"    if sb.claim_state(f, ent) != ""settling"":",    if False:,P71 HO-03 waiting_on asks claim_state
+handover.py,"    if any(c in k for c in WINDOWS_BAD_CHARS) or any(ord(c) < 32 for c in k):","    if any(c in k for c in WINDOWS_BAD_CHARS):",P71 HO-WIN-01 control characters can't be file names
+handover.py,"WINDOWS_BAD_CHARS = '<>""|?*'","WINDOWS_BAD_CHARS = ''",P71 HO-WIN-01 NTFS refuses these characters
 handover.py,"            r[""hand_to""] = ranked[0][""agent""] if ranked and ranked[0][""agent""] != r[""agent""] else """"","            r[""hand_to""] = """"","the budget: r[""hand_to""] = ranked[0][""agent""] if ranked and ranked[0][""a"
 handover.py,"        if a.get(""window"") in (""none"", """"):\n            continue",        pass,"the budget: if a.get(""window"") in (""none"", """"): continue"
 handover.py,"                        and e.get(""needs_box"") in (""any"", box, """")), key=lambda e: e[""id""])","                        ), key=lambda e: e[""id""])","the budget: and e.get(""needs_box"") in (""any"", box, """")), key=lambda e: e"

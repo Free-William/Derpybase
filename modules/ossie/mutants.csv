@@ -37,7 +37,8 @@ ossie_bridge.py,"            fcol, tcol, how = ""dim_sk"", ""dim_sk"",","       
 ossie_bridge.py,    return name if plain else sl._qi(name),    return name,C97R2-07: write a name that needs quotes bare
 ossie_bridge.py,"and name.upper() not in SQL_KEYWORDS",,125-02: write a reserved word bare
 ossie_bridge.py,        while name.casefold() in used:,        while name in used:,PR125 (Codex): paid and PAID share one column
-ossie_bridge.py,"def _view_columns(attrs, reserved=(""entity"",)):","def _view_columns(attrs, reserved=()):",PR125 (Codex): an attribute named entity reads the key
+ossie_bridge.py,    reserved = VIEW_RESERVED if reserved is None else reserved,    reserved = (),PR125 (Codex): an attribute named entity reads the key
+ossie_bridge.py,"        return tuple(r[""name""] for r in csv.DictReader(fh))","        return (""entity"",)",PR125-R6-AG-01: a view column named true or false is dropped by SQLite
 ossie_bridge.py,"            attrs = sorted({a for kd, a in readable if kd == kind})","            attrs = [a for a in _kind_attrs(conn, kind, known_at) if (kind, a) in readable]",125-01: a field not yet populated has no column
 ossie_bridge.py,"        elif not _dated(conn, kind, known_at) and _one_value_each(conn, kind, known_at) and","        elif not _dated(conn, kind) and","C97R2-07: read the dating as of now, not the cutoff"
 ossie_bridge.py,"        for h in sl._gated(conn, ""hold_counts"", audience, known_at=known_at, kinds=[kd]):","        for h in sl._gated(conn, ""hold_counts"", audience, known_at=known_at):",C97R2-08: count another kind's holds on this field
@@ -48,3 +49,7 @@ ossie_bridge.py,"            fcol, fsql = ""dim_sk"", ""dim_sk""   # the relatio
 ossie_bridge.py,"        same = [x for x in ds[""fields""] + ds[""metrics""] if x[""name""].casefold() == f.casefold()]","        same = [x for x in ds[""fields""] + ds[""metrics""] if x[""name""] == f]",C97 star helpers: DIM_SK beside dim_sk
 ossie_bridge.py,"        name = _semname(obj)\n        subject","        name = obj[""name""]\n        subject",C97 star helpers: propose an edit against the sent name
 ossie_bridge.py,"if _semname(x) == f and not (_ours(x) or {}).get(""helper"")), None)","if x[""name""] == f and not (_ours(x) or {}).get(""helper"")), None)",C97 star helpers: the witness reads a renamed field by its sent name
+ossie_bridge.py,"            return colname(fk, a[""join_from""]), colsql(fk, a[""join_from""])","            return colname(fk, a[""join_from""]), colname(fk, a[""join_from""])",PR125-R3-AG-02: a snowflake join column named order goes out bare
+ossie_bridge.py,"                or any(r[5] != ""approved"" for r in rows if r[0] == e):",                or False:,PR125-R4-AG-01: a proposed join edge reserves its column's name
+ossie_bridge.py,"    m = (next((x for x in mets if _semname(x) == metric and not (_ours(x) or {}).get(""copy_of"")), None)","    m = (next((x for x in mets if _semname(x) == metric), None)",C97 tall metrics: a copy named fact_count answers for tall's own count
+ossie_bridge.py,"         or next((x for x in mets if x[""name""] == metric), None)\n",,PR125-R6: a copy sent to tall as fact_count_2 is not found by the name it was sent under

@@ -1,0 +1,6 @@
+finding,regression,expected
+P71R1-F05,test_caption,Use conversion captions in nested SUM and AVG
+P71R1-F06,test_conversions,Recognize compound conversion names without substring matches
+P71R1-F07,test_null_branches,Bind the zero branch to the matching null condition
+P71R1-F08,test_axis,Report one warning per truncated axis including fixed negative maxima
+P71R1-N3,test_lint_bounds.py,Run tests directly and by module path

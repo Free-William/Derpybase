@@ -209,6 +209,7 @@ function postEnvelope(state){if(document.body.classList.contains('porch'))return
 
 /* ---------- one event through all three views ---------- */
 let expires=null, who=null;
+/*SHARED_ESCAPE*/
 function describe(ev){
  const it=itemOf(ev);const name=it?(shared?`item-${ev.n}`:(it[2]==='mkdir'?`folder ${it[1]}`:it[0]+' → '+it[1])):'';
  if(ev.state==='stop'||ev.state==='go')return C[ev.state].plain;
@@ -223,7 +224,7 @@ function step1(ev,quiet){
  // history (Work), always written
  const row=document.createElement('div');row.className='ev';const st=S[ev.state]||{color:ev.state==='stop'?'#ff8569':'#d7d2c4',glyph:'•'};
  const who_=ev.agent==='owner'?'you':(ev.agent||'door');
- row.innerHTML=`<span class="chip" style="background:${st.color||'#ddd'}">${ev.state}</span><span>${describe(ev)}</span><small>${ev.at.slice(11,19)} · ${who_}${ev.code?' · '+ev.code:''}</small>`;
+ row.innerHTML=`<span class="chip" style="background:${esc(st.color||'#ddd')}">${esc(ev.state)}</span><span>${esc(describe(ev))}</span><small>${esc(ev.at.slice(11,19))} · ${esc(who_)}${esc(ev.code?' · '+ev.code:'')}</small>`;
  $('#history').prepend(row);
  apply(ev,quiet);
  const id=crewFor(ev.agent);
@@ -265,7 +266,7 @@ function passState(ev){if(ev.state==='granted')pstate='LIVE';if(ev.state==='revo
  const b=$('#scope b.ps');if(b)b.textContent=pstate||'NOT USED YET'}
 function legend(){$('#legend').innerHTML=DATA.rows.states.map(s=>`<span class="chip" style="background:${s.color}" title="${s.plain}">${s.state}</span>`).join('')}
 function scope(){const sd=sceneData();const p=DATA.live?sd.passes[sd.passes.length-1]:sd.passes[0];
- pstate=p?stateOf(p.pass):'';$('#scope').innerHTML=p?`<b class="ps">${pstate||'NOT USED YET'}</b> · <b>Pass</b> ${p.pass} · <b>for</b> ${p.person} · <b>agent</b> ${p.agent} · <b>folder</b> "${p.target}" · <b>steps</b> ${p.steps} · <b>until</b> ${p.expires.slice(11,16)} UTC. Moves and new folders only: no deletes, no overwrites, nothing outside the folder, no screen.`:'No pass.'}
+ pstate=p?stateOf(p.pass):'';$('#scope').innerHTML=p?`<b class="ps">${esc(pstate||'NOT USED YET')}</b> · <b>Pass</b> ${esc(p.pass)} · <b>for</b> ${esc(p.person)} · <b>agent</b> ${esc(p.agent)} · <b>folder</b> "${esc(p.target)}" · <b>steps</b> ${esc(p.steps)} · <b>until</b> ${esc(p.expires.slice(11,16))} UTC. Moves and new folders only: no deletes, no overwrites, nothing outside the folder, no screen.`:'No pass.'}
 
 /* ---------- replay clock ---------- */
 function reset(){clearTimeout(timer);step=0;inFolder={};who=null;expires=null;$('#history').innerHTML='';initDesk();drawStage();scope();setStop(false,true);$('#live').textContent='REPLAY';
@@ -302,11 +303,13 @@ if(DATA.live){
   function pull(st){
     if(!st.installed){$('#status').textContent="The little door isn't installed on this PC (a client install, or not set up yet). Agents keep working in their containers.";$('#stop').disabled=true;return}
     Object.assign(LIVE.items,st.items);LIVE.passes=st.passes;
-    if(st.events.length<seen)seen=0;
-    const fresh=st.events.slice(seen);seen=st.events.length;
+    // Home sends the newest 300 events and events_total; count by the total so the feed never stalls at 300
+    const total=st.events_total==null?st.events.length:st.events_total;
+    if(total<seen)seen=0;
+    const fresh=st.events.slice(Math.max(0,st.events.length-(total-seen)));seen=total;
     LIVE.events=st.events;if(fresh.length)scope();
     fresh.forEach((ev,i)=>setTimeout(()=>{step1(ev,fresh.length>6);$('#live').textContent=ev.source&&ev.source!=='slot'?'PILOT · REPORTED':'LIVE'},i*(fresh.length>6?0:500)));
-    if(st.offer)$('#scope').insertAdjacentHTML('afterbegin',`<div style="opacity:.75">This PC: ${st.offer.profile} · door ${st.offer.enabled?'switched on':'switched off'} · folders: ${st.offer.targets.join(', ')||'none named'}</div>`.repeat(fresh.length?1:0));
+    if(st.offer)$('#scope').insertAdjacentHTML('afterbegin',`<div style="opacity:.75">This PC: ${esc(st.offer.profile)} · door ${esc(st.offer.enabled?'switched on':'switched off')} · folders: ${esc(st.offer.targets.join(', ')||'none named')}</div>`.repeat(fresh.length?1:0));
   }
   const loop=()=>api('/api/door').then(pull).catch(()=>{$('#live').textContent='HOME OFFLINE'}).finally(()=>setTimeout(loop,2000));
   loop();

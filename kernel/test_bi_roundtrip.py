@@ -1903,5 +1903,305 @@ class C97Round2(unittest.TestCase):
         self.assertEqual(home, "Sales")
 
 
+class C97Round5(unittest.TestCase):
+    """C97R3-04 (Antigravity, master 228d5b77 and PR 125 R3): the semantic export to BI seam. Hold counts keep their
+    kind, a dimension and a measure over one attribute share its column whichever sorts first, and nothing doubles
+    or silently replaces the key column. Written from Antigravity's replay before the fix."""
+    T0, AT = "2026-01-01T00:00:00Z", "2026-01-03T00:00:00Z"
+
+    def _store(self, fields, data, terms):
+        import derpybase_mini as k
+        import semantic_layer as sl
+        conn = k.connect(":memory:")
+        sl.install(conn, self.T0)
+        types = {name: typ for name, typ, *_a in terms}   # a field is approved once its own name has a term too
+        terms = list(terms) + [(f[0], types[f[2]]) for f in fields if f[0] not in types]
+        sl.admit_rows(conn, "b0", [r for name, typ, *allowed in terms for r in
+                                   [("term:" + name, "meaning", name), ("term:" + name, "type", typ)] +
+                                   [("term:" + name, "allowed", a) for a in allowed]], self.T0)
+        rows = []
+        for name, kind, src, role, *agg in fields:
+            rows += [("field:" + name, "entity_kind", kind), ("field:" + name, "source_attr", src), ("field:" + name, "role", role),
+                     ("field:" + name, "sensitivity", "internal"), ("field:" + name, "label", name.replace("_", " ").title())]
+            if agg:
+                rows += [("field:" + name, "aggregation", agg[0]), ("field:" + name, "additivity", "additive")]
+        sl.admit_rows(conn, "b1", rows + data, self.T0)
+        return conn, sl
+
+    def _ir(self, conn, sl, at=None):
+        exp = sl.export_model(conn, at or self.AT, audience="internal")
+        return exp, b.ir_from_semantic(exp, audience="internal")
+
+    def test_holds_stay_on_their_kind(self):
+        conn, sl = self._store([("claim_stage", "claim", "stage_code", "dimension"), ("member_stage", "member", "stage_code", "dimension"),
+                                ("claim_clean", "claim", "clean_code", "dimension")],
+                               [("claim:1", "stage_code", "A"), ("claim:1", "clean_code", "A"), ("member:1", "stage_code", "A")],
+                               [("stage_code", "code", "A|B"), ("clean_code", "code", "A|B")])
+        sl.admit_rows(conn, "b2", [("member:%d" % i, "stage_code", "ZZZ") for i in (2, 3, 4)], "2026-01-02T00:00:00Z")
+        exp, ir = self._ir(conn, sl)
+        self.assertEqual([(h["kind"], h["attr"], h["n"]) for h in exp["hold_counts"]], [("member", "stage_code", 3)])
+        self.assertEqual(b.column(b.table(ir, "member"), "member_stage")["derpy"]["holds"], 3)
+        self.assertIsNone(b.column(b.table(ir, "claim"), "claim_stage")["derpy"]["holds"])     # member's holds aren't claim's
+        self.assertIsNone(b.column(b.table(ir, "claim"), "claim_clean")["derpy"]["holds"])     # control
+        # an older export's rows carry no kind: they still count, for every kind
+        self.assertEqual(b._semantic_holds({"hold_counts": [{"attr": "x", "code": "H", "n": 2}]}, "claim"), {"x": 2})
+
+    def _shared(self, dim, measure):
+        conn, sl = self._store([(dim, "claim", "paid", "dimension"), (measure, "claim", "paid", "measure", "sum")],
+                               [("claim:1", "paid", "100")], [("paid", "decimal")])
+        ir = self._ir(conn, sl)[1]
+        t = b.table(ir, "claim")
+        self.assertEqual([c["name"] for c in t["columns"]], ["entity", dim])             # one column for the attribute
+        self.assertEqual(b.column(t, dim)["source_column"], "paid")
+        self.assertEqual(t["measures"][0]["name"], measure)
+        self.assertEqual(t["measures"][0]["formula"], "sum(claim.%s)" % dim)            # the measure sums that column
+        self.assertIn("'claim'[%s]" % b.column(t, dim).get("caption", dim), b.tmdl_files(ir)["tables/claim.tmdl"])
+        b.to_bim(ir)
+        b.to_tds(ir)
+        self.assertEqual(ir["inventory"]["unresolved"], [])
+
+    def test_dimension_before_measure_on_one_attribute(self):
+        self._shared("paid_dim", "paid_sum")          # crashed: unresolved column claim.paid
+
+    def test_measure_before_dimension_on_one_attribute(self):
+        self._shared("z_paid_dim", "a_paid_sum")      # the dimension was dropped without a word
+
+    def test_entity_never_doubles_the_key(self):
+        conn, sl = self._store([("entity", "claim", "entity", "dimension"), ("Entity_name", "claim", "label", "dimension"),
+                                ("ENTITY", "claim", "code", "dimension"), ("paid", "claim", "paid", "measure", "sum")],
+                               [("claim:1", "entity", "E1"), ("claim:1", "label", "L"), ("claim:1", "code", "C"), ("claim:1", "paid", "5")],
+                               [("entity", "text"), ("label", "text"), ("code", "text"), ("paid", "decimal")])
+        ir = self._ir(conn, sl)[1]
+        t = b.table(ir, "claim")
+        names = [c["name"] for c in t["columns"]]
+        self.assertEqual(len({n.casefold() for n in names}), len(names), names)
+        self.assertEqual([c for c in t["columns"] if c["name"] == "entity"][0].get("source_column"), None)   # the key, untouched
+        renamed = next(c for c in t["columns"] if c.get("source_column") == "code")
+        self.assertEqual((renamed["name"], renamed["derpy"]["field"]), ("ENTITY_2", "ENTITY"))
+        self.assertEqual([u["item"] for u in ir["inventory"]["unresolved"]], ["field claim.entity"])   # listed, not doubled
+        b.tmdl_files(ir)
+        b.to_bim(ir)
+
+
+class C97Round7(unittest.TestCase):
+    """PR125-R5-AG-01 (Antigravity, PR 125 R5): ir_from_semantic's relationship loop matched join_from by exact case and
+    by column name, so a field MEMBER_ID over another attribute and join_from member_id gave two casefold-equal columns,
+    and a field named member_id over another attribute would have carried the join. Written from the replay."""
+
+    @staticmethod
+    def _exp(fields, join_from="member_id"):
+        fs = [{"entity_kind": k, "field": f, "source_attr": s, "role": "dimension", "datatype": "text",
+               "sensitivity": "internal", "label": f} for k, f, s in fields + [("member", "plan", "plan")]]
+        return {"generated_from": "test", "fields": fs, "relationships": [{"from_kind": "claim", "to_kind": "member", "join_from": join_from}],
+                "display_paths": [], "context": [], "dimension_values": [], "pairings": [], "hold_counts": []}
+
+    def _join(self, fields):
+        ir = b.ir_from_semantic(self._exp(fields), audience="internal")
+        t = b.table(ir, "claim")
+        names = [c["name"] for c in t["columns"]]
+        self.assertEqual(len({n.casefold() for n in names}), len(names), names)
+        rel = ir["relationships"][0]
+        jc = b.column(t, rel["from_column"])
+        self.assertEqual(jc.get("source_column") or jc["name"], "member_id")       # the join reads the join attribute
+        b.tmdl_files(ir)
+        b.to_bim(ir)
+        b.to_tds(ir)
+        return names, rel["from_column"]
+
+    def test_case_only_twin_gets_its_own_name(self):
+        self.assertEqual(self._join([("claim", "MEMBER_ID", "other_col")]), (["entity", "MEMBER_ID", "member_id_2"], "member_id_2"))
+
+    def test_same_named_field_over_another_attribute_is_not_the_join(self):
+        self.assertEqual(self._join([("claim", "member_id", "other_col")]), (["entity", "member_id", "member_id_2"], "member_id_2"))
+
+    def test_field_over_the_join_attribute_carries_it(self):            # control: reused, nothing added
+        self.assertEqual(self._join([("claim", "member_ref", "member_id")]), (["entity", "member_ref"], "member_ref"))
+
+    def test_no_field_adds_the_bare_column(self):                        # control: the old shape, unchanged
+        self.assertEqual(self._join([("claim", "stage", "stage")]), (["entity", "stage", "member_id"], "member_id"))
+
+
+class C97Round9(unittest.TestCase):
+    """PR 125 R7 (Codex, the team's replay notes): Power BI names
+    a column by its caption, so a label 'member_id_2' beside a join column member_id_2, or two fields labelled 'Ref',
+    wrote two same-named columns and reimport joined other_col; and a column whose own name is 'entity (member.csv)'
+    took the Tableau field name Member's entity gets. Written from the replays."""
+
+    def _ir(self, attrs):
+        e = C97Round7._exp([("claim", n, s) for n, s, _ in attrs])
+        for f, (_, _, label) in zip(e["fields"], attrs):
+            f["label"] = label
+        return b.ir_from_semantic(e, audience="internal")
+
+    def _sources(self, ir):
+        """The join's source attribute after a BIM, a reversed-column BIM and a TMDL round trip."""
+        out = []
+        model = b.to_bim(ir)["model"]
+        caps = [c["name"].casefold() for c in next(t for t in model["tables"] if t["name"] == "claim")["columns"]]
+        self.assertEqual(len(caps), len(set(caps)), caps)
+        backs = [b.import_bim({"model": model})]
+        rev = json.loads(json.dumps(model))
+        next(t for t in rev["tables"] if t["name"] == "claim")["columns"].reverse()
+        backs.append(b.import_bim({"model": rev}))
+        with tempfile.TemporaryDirectory() as folder:
+            b.write_tmdl(ir, folder)
+            backs.append(b.import_tmdl(folder))
+        for back in backs:
+            fc = b.column(b.table(back, "claim"), back["relationships"][0]["from_column"])
+            out.append(fc.get("source_column") or fc["name"])
+        return out
+
+    def test_label_holding_the_join_name_keeps_the_join(self):
+        self.assertEqual(self._sources(self._ir([("member_id", "other_col", "member_id_2")])), ["member_id"] * 3)
+
+    def test_two_fields_with_one_label_keep_the_join_in_both_orders(self):
+        for attrs in ([("a", "member_id", "Ref"), ("b", "other_col", "Ref")], [("b", "other_col", "Ref"), ("a", "member_id", "Ref")]):
+            ir = self._ir(attrs)
+            caps = sorted(b.caption(c) for c in b.table(ir, "claim")["columns"] if b.caption(c).startswith("Ref"))
+            self.assertEqual(caps, ["Ref", "Ref_2"])
+            self.assertEqual(self._sources(ir), ["member_id"] * 3)
+
+    def test_distinct_labels_are_unchanged(self):                       # control
+        ir = self._ir([("a", "member_id", "Ref"), ("b", "other_col", "Other")])
+        self.assertEqual(sorted(b.caption(c) for c in b.table(ir, "claim")["columns"]), ["Other", "Ref", "claim key"])
+        self.assertEqual(self._sources(ir), ["member_id"] * 3)
+
+    def test_export_refuses_two_columns_with_one_power_bi_name(self):
+        ir = self._ir([("a", "member_id", "Ref"), ("b", "other_col", "Other")])
+        b.column(b.table(ir, "claim"), "b")["caption"] = "REF"
+        for write in (b.to_bim, b.tmdl_files):
+            with self.assertRaisesRegex(ValueError, "table 'claim': a and b"):
+                write(ir)
+
+    def test_import_holds_a_relationship_two_columns_answer_to(self):
+        ir = self._ir([("member_id", "other_col", "member_id_2")])
+        model = b.to_bim(ir)["model"]
+        cols = next(t for t in model["tables"] if t["name"] == "claim")["columns"]
+        end = model["relationships"][0]["fromColumn"]
+        twin = next(c for c in cols if c["name"] != end and c["name"] != "entity")
+        twin["name"] = end.upper()
+        back = b.import_bim({"model": model})
+        self.assertEqual(back["relationships"], [])
+        self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
+
+    def test_tableau_refuses_a_literal_name_that_doubles_a_generated_one(self):
+        ir = self._ir([("odd", "entity (member.csv)", "odd")])
+        with self.assertRaisesRegex(ValueError, "claim.odd and member.entity as 'entity \\(member.csv\\)'"):
+            b.to_tds(ir)
+        # codex's case: the literal sits in Member itself; and a case variant, since Desktop's renaming rule ignores case
+        for attr in ("entity (member.csv)", "ENTITY (member.csv)"):
+            e = C97Round7._exp([("claim", "x", "other"), ("member", "a", attr)])
+            with self.assertRaisesRegex(ValueError, "member.entity and member.a|member.a and member.entity"):
+                b.to_tds(b.ir_from_semantic(e, audience="internal"))
+        ok = self._ir([("odd", "entity (claim.csv)", "odd")])             # control: no field gets that name
+        back = b.import_tableau(b.to_tds(ok))
+        fc = b.column(b.table(back, "claim"), back["relationships"][0]["from_column"])
+        self.assertEqual(fc.get("source_column") or fc["name"], "member_id")
+
+    def test_tableau_import_holds_a_relationship_two_fields_answer_to(self):
+        tds = b.to_tds(self._ir([("odd", "odd", "odd")]))
+        self.assertEqual(tds.count("<local-name>[odd]</local-name>"), 1)
+        back = b.import_tableau(tds.replace("<local-name>[odd]</local-name>", "<local-name>[member_id]</local-name>"))
+        self.assertEqual(back["relationships"], [])
+        self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
+
+
+class C97Round10(unittest.TestCase):
+    """PR 125 R9: Codex's replay notes (a relation named 'east]].csv' went
+    out as object-id '[east]].csv_X]', read back as 'east].csv_X', missed the graph and became a third table the join
+    moved to, with nothing unresolved) and antigravity's PR125-R9-AG-01 (Tableau twin field names compared by exact
+    case). Written from the replays before the fix."""
+    NAMES = ["plain.csv", "east].csv", "east]].csv", "east]]west.csv", "east&west.csv", "east]]]].csv"]
+
+    def _tds(self, relation):
+        ir = mf.three_state()
+        ir["tables"][0]["source"]["tableau_relation"] = relation
+        return ir, b.to_tds(ir)
+
+    def _check(self, ir, back, relation):
+        counts = {t["name"]: len(t["columns"]) for t in back["tables"]}
+        self.assertEqual(counts, {"Region": 2, "Repair cost": 4}, relation)
+        self.assertEqual(back["relationships"], ir["relationships"], relation)
+        self.assertEqual(back["inventory"]["unresolved"], [], relation)
+
+    @staticmethod
+    def _legacy(tds):
+        """The same file with each object-id written the old way: the raw ID in brackets, ']' left single."""
+        root = ET.fromstring(tds)
+        for el in root.iter("object-id"):
+            el.text = "[%s]" % b._unbr(el.text)
+        return ET.tostring(root, encoding="unicode")
+
+    def test_a_relation_with_brackets_keeps_its_table_and_join(self):
+        for relation in self.NAMES:
+            ir, tds = self._tds(relation)
+            self._check(ir, b.import_tableau(tds), relation)
+
+    def test_a_file_written_before_the_fix_still_reads(self):
+        for relation in self.NAMES:
+            ir, tds = self._tds(relation)
+            self._check(ir, b.import_tableau(self._legacy(tds)), relation)
+
+    def test_an_object_id_two_objects_answer_to_is_held(self):
+        ir, tds = self._tds("east]].csv")
+        root = ET.fromstring(self._legacy(tds))
+        objects = root.find(".//object-graph/objects")
+        real = next(o for o in objects.findall("object") if "]]" in o.get("id"))
+        ghost = ET.fromstring(ET.tostring(real))
+        ghost.set("id", real.get("id").replace("]]", "]"))   # the decoded reading names this one, the literal the real one
+        ghost.set("caption", "Ghost")
+        objects.append(ghost)
+        back = b.import_tableau(ET.tostring(root, encoding="unicode"))
+        held = [u for u in back["inventory"]["unresolved"] if "names two objects" in u["why"]]
+        self.assertEqual(len(held), 2, back["inventory"]["unresolved"])
+        self.assertEqual({t["name"]: len(t["columns"]) for t in back["tables"]}.get("Region"), 0)
+
+    def test_tableau_twin_field_names_compare_without_case(self):
+        tds = b.to_tds(C97Round9()._ir([("odd", "odd", "odd")]))
+        for twin in ("member_id", "MEMBER_ID", "Member_Id"):
+            back = b.import_tableau(tds.replace("<local-name>[odd]</local-name>", "<local-name>[%s]</local-name>" % twin))
+            self.assertEqual(back["relationships"], [], twin)
+            self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), twin)
+        self.assertEqual(len(b.import_tableau(tds)["relationships"]), 1)   # control
+
+
+class C97Round11(unittest.TestCase):
+    """PR 125 R10: Codex's replay notes. The Tableau importer tagged
+    measure references with the string 'measure' in the table slot, so a table named 'measure' lost its column folders
+    and drill path and its columns parsed as measure references. Written from the replay before the fix."""
+    NAMES = ["Region", "measure", "Measure", "measures"]
+
+    def _back(self, name, path=False):
+        ir = mf.three_state()
+        ir["tables"][0]["name"] = ir["relationships"][0]["to_table"] = name
+        if path:
+            ir["tables"][0]["hierarchies"] = [{"name": "Geo", "levels": ["region", "region_order"]}]
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertEqual(back["relationships"], ir["relationships"], name)
+        self.assertEqual(back["inventory"]["unresolved"], [], name)
+        return back, b.table(back, name)
+
+    def test_a_table_named_measure_keeps_its_column_folder(self):
+        for name in self.NAMES:
+            self.assertEqual(self._back(name)[1]["columns"][0].get("folder"), "Places", name)
+
+    def test_a_table_named_measure_keeps_its_drill_path(self):
+        for name in self.NAMES:
+            self.assertEqual([h["name"] for h in self._back(name, path=True)[1]["hierarchies"]], ["Geo"], name)
+
+    def test_a_column_of_a_table_named_measure_is_not_a_measure_reference(self):
+        for name in self.NAMES:
+            back = self._back(name)[0]
+            names = {"region_order": (name, "region_order")}
+            self.assertEqual(b.tableau_calc_to_formula(back, "SUM([region_order])", names),
+                             ("sum(%s.region_order)" % name, "recognized"), name)
+            self.assertEqual(b.tableau_calc_to_formula(back, "[region_order]", names)[0], None, name)
+
+    def test_a_measure_reference_still_reads_as_one(self):
+        names = {"Total": (b.MEASURE, "Total")}
+        self.assertEqual(b.tableau_calc_to_formula(None, "[Total]", names), ("[Total]", "recognized"))
+        self.assertEqual(b.tableau_calc_to_formula(None, "SUM([Total])", names)[0], None)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

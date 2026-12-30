@@ -257,11 +257,22 @@ def _ident(name):
     return name if plain else sl._qi(name)
 
 
-def _view_columns(attrs, reserved=("entity",)):
+def _view_reserved():
+    import csv
+    with open(os.path.join(HERE, "rows", "view-reserved.csv"), newline="", encoding="utf-8") as fh:
+        return tuple(r["name"] for r in csv.DictReader(fh))
+
+
+VIEW_RESERVED = _view_reserved()   # rows/view-reserved.csv
+
+
+def _view_columns(attrs, reserved=None):
     """One distinct column per attribute of a generated view, compared the way SQL compares names (case-insensitively;
     casefold is the stricter reading): 'paid' and 'PAID', or an attribute named 'entity' beside the view's key, were
-    one column to SQLite, so a measure silently read its neighbour's value or the key (125, Codex). A clash
-    takes the first free '_2', '_3', ... suffix."""
+    one column to SQLite, so a measure silently read its neighbour's value or the key (125, Codex). Names
+    SQLite won't keep as a view column ('true', 'false': PR125-R6-AG-01) are reserved too (rows/view-reserved.csv). A
+    clash takes the first free '_2', '_3', ... suffix."""
+    reserved = VIEW_RESERVED if reserved is None else reserved
     used, out = {r.casefold() for r in reserved}, {}
     for a in attrs:
         name, n = a, 2
@@ -511,19 +522,25 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
 
     # The columns each relationship below will join on: a semantic field may not take one of these names unless it reads
     # the very same column (C97 star helpers, Codex: a field named for a helper replaced it and was lost).
+    # Only edges the relationship loop below will send reserve a name (PR125-R4-AG-01, Antigravity: a proposed
+    # edge renamed a field for a join that never went out), and the column's SQL is colsql's, the same SQL a field over
+    # it gets (PR125-R3-AG-02: a snowflake join_from 'order' went out bare and the export or witness failed to parse).
+    def join_col(e, a):
+        fk, tk = a["from"][5:], a["to"][5:]
+        if fk not in ds_of_kind or tk not in ds_of_kind or not a.get("join_from") \
+                or any(r[5] != "approved" for r in rows if r[0] == e):
+            return None
+        if star and fk == star_kinds[0] and tk == star_kinds[1] and a.get("join_from") == _star_join(conn, star):
+            return "dim_sk", "dim_sk"   # the relationships below join the star on the fact's dim_sk
+        if key_of_kind.get(tk) == "entity":
+            return colname(fk, a["join_from"]), colsql(fk, a["join_from"])
+        return None
+
     join_cols = {}
     for e, a in joins:
-        fk, tk = a["from"][5:], a["to"][5:]
-        if fk not in ds_of_kind or not a.get("join_from"):
-            continue
-        if star and fk == star_kinds[0] and tk == star_kinds[1] and a.get("join_from") == _star_join(conn, star):
-            fcol, fsql = "dim_sk", "dim_sk"   # the relationships below join the star on the fact's dim_sk
-        elif key_of_kind.get(tk) == "entity":
-            fcol = colname(fk, a["join_from"])
-            fsql = sl._qi(fcol) if fk in view_cols else fcol
-        else:
-            continue
-        join_cols.setdefault(ds_of_kind[fk]["name"], {})[fcol.casefold()] = (fcol, fsql)
+        jc = join_col(e, a)
+        if jc:
+            join_cols.setdefault(ds_of_kind[a["from"][5:]]["name"], {})[jc[0].casefold()] = jc
 
     def place(ds, f, obj, metric):
         """The name obj travels under in ds. A helper of exactly this name over exactly this SQL is replaced in place
@@ -680,7 +697,11 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
         if coll is d["metrics"] and not src.startswith("@"):
             agg = a.get("aggregation")
             sql = ("SUM(CAST(source.value AS DECIMAL))" if agg == "sum" else "COUNT(DISTINCT source.value)")
-            tall["metrics"].append({"name": free_name(tall, f), "display_name": obj["display_name"], "datatype": obj["datatype"],
+            tname = free_name(tall, f)
+            if tname != f:   # report the mapping: tall's own counts and earlier copies keep their names
+                rc.add("tall." + tname, "metric", "fallback", "the copy of %s on tall is sent as %s: %s already names "
+                       "another metric there; copy_of in its extension names %s" % (f, tname, f, f))
+            tall["metrics"].append({"name": tname, "display_name": obj["display_name"], "datatype": obj["datatype"],
                                     "expression": {"sql": "%s FILTER (WHERE attr = %s AND kind = %s)" % (sql, _q(src), _q(kind))},
                                     "description": "The same measure read straight off the tall table, for totals and attribute filters. To group "
                                                    "by another kind's attribute, use %s.%s: it follows the joins and validity "
@@ -728,14 +749,15 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
                 own(r, "model")
             rc.add(e, "relationship", "blocked", "joining into a dated dimension needs the star's anchor date")
             continue
-        helper(fd, fcol, sl._qi(fcol) if fk in view_cols else None)
+        fsql = (join_col(e, a) or (None, None))[1]   # the SQL join_cols reserved: a same-named field and this helper agree
+        helper(fd, fcol, fsql)
         helper(td, tcol)
         for r in edge_rows:
             own(r, "rel:" + e)
         card, fell_back = CARD_OUT.get(a.get("cardinality"), "ManyToOne"), None
         if card == "OneToOne" and [fcol] != list(fd.get("primary_key") or []):
             # Ossie asks a one-to-one's from side to be a key. Declare it only when the data holds it right now.
-            expr = next(((x.get("expression") or {}).get("sql") for x in fd["fields"] if x["name"] == fcol), fcol)
+            expr = next(((x.get("expression") or {}).get("sql") for x in fd["fields"] if x["name"] == fcol), fsql)
             dup = conn.execute("SELECT COUNT(*) FROM (SELECT %s AS v FROM (%s) AS src WHERE %s IS NOT NULL GROUP BY v "
                                "HAVING COUNT(*) > 1)" % (expr, fd["source"], expr)).fetchone()[0]
             if dup:
@@ -1376,7 +1398,17 @@ def ossie_query(doc, metric, dims=(), filters=None, dataset=None):
     dss = {d["name"]: d for d in doc["datasets"]}
     home = dataset or next(d["name"] for d in doc["datasets"] if d["name"] not in ("tall",) and
                            any(_semname(m) == metric and not ((_ours(m) or {}).get("copy_of")) for m in d.get("metrics") or []))
-    m = next(x for x in dss[home]["metrics"] if _semname(x) == metric)
+    # A dataset's own metric before a copy of the same name (C97 tall metrics, Codex: a measure named fact_count
+    # rode on tall as fact_count_2 with copy_of fact_count, and whichever came first answered for tall's own count).
+    # Then the name a metric was sent under, which is what an Ossie consumer reads (PR125 R6, Codex: tall's
+    # fact_count_2, the copy of a measure named fact_count, answered with tall's own count or raised StopIteration).
+    # A copy's DERPYBase name comes last.
+    mets = dss[home].get("metrics") or []
+    m = (next((x for x in mets if _semname(x) == metric and not (_ours(x) or {}).get("copy_of")), None)
+         or next((x for x in mets if x["name"] == metric), None)
+         or next((x for x in mets if _semname(x) == metric), None))
+    if m is None:
+        raise KeyError("dataset %s has no metric %s" % (home, metric))
     alias, joins = {home: "d0"}, []
     queue = [home]
     while queue:

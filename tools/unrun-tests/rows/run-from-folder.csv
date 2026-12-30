@@ -1,0 +1,3 @@
+path,why,until
+semantic-layer/ux/suite/test_aliases.py,"Opens rows/objects.csv and runs node require('./rows.js')/require('./objects.js') relative to cwd","Resolve paths from objects_lib.HERE instead of cwd"
+semantic-layer/ux/suite/test_drill.py,"Opens rows/objects.csv and runs node require('./rows.js')/require('./objects.js') relative to cwd","Resolve paths from objects_lib.HERE instead of cwd"

@@ -43,6 +43,7 @@ GROOVY = "groovy.html"
 APPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps.csv")
 STAGE = os.path.join(ROOT, "_apps")
 SKIP = ("test_*", "record_*", "smoke_*", "*.py", "*.sh", "__pycache__", "proposals", "clips", "mutants.csv", "mutate.csv",
+        "mutations*.js", "verify_*",
         "*.mp4", "*.gif", ".cache", "out", "runs")
 
 

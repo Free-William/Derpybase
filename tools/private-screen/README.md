@@ -10,7 +10,7 @@ DERPY_PRIVATE_SCREEN=/path/to/private-screen.csv python3 tools/private-screen/sc
 ```
 
 Every git-tracked text file (generated views, bundles and pages included) and, with `--branches`, every remote
-branch name is scanned. A hit prints path, line and rule id only, so a CI log never repeats a term. The same file
+branch name is scanned. A matched path is redacted for every hit. A hit prints path, line and rule id only, so a CI log never repeats a term. The same file
 feeds the history module's screen (`modules/history`, `rd('screen')`), so a re-import of the idea register holds any
 record that matches, and the handover and process-log tests honour it too.
 
@@ -18,8 +18,8 @@ record that matches, and the handover and process-log tests honour it too.
 
 [`rows/roots.csv`](rows/roots.csv) names this repository's first commit, and
 [`rows/replaced.csv`](rows/replaced.csv) lists commits that master no longer has. `roots.py` checks that a ref's
-history starts at the first commit and holds none of the replaced ones. The `roots` workflow runs it on every push.
-A branch that fails is deleted, unless it has an open pull request, and the run fails either way. To fix a branch,
+history starts at the first commit and holds none of the replaced ones. The check walks the full history of the ref. Replaced commits outside that history can be absent from the checkout. Shallow or unreadable histories stop verification with exit 2. The `roots` workflow runs it on every push.
+An inconclusive check stops without deletion. A confirmed mismatch is deleted, unless it has an open pull request, and the run fails either way. To fix a branch,
 start a fresh branch from master and cherry-pick only your own commits onto it. Merging master into it won't help,
 because the old commits stay in the branch.
 

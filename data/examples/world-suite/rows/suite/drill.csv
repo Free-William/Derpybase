@@ -1,0 +1,8 @@
+dataset,hierarchy,from_field,to_field
+wd-country,World,region,region_6
+wd-country,World,region_6,subregion
+wd-country,World,subregion,country
+wd-indicators,Topic tree,topic_group,topic
+wd-indicators,Topic tree,topic,indicator
+wd-facts,Topic tree,topic_group,topic
+wd-facts,Topic tree,topic,indicator

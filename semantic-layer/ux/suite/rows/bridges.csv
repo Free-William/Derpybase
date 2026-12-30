@@ -1,0 +1,2 @@
+id,field,tables,meaning,about
+calendar-year,year,wd-year|gw-year|cv-pop-health|co2-map,calendar year,"Every layer here counts the same calendar years, so a year picked on one sheet filters the others. Nothing else is shared: no robot member is a country"

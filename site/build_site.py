@@ -30,6 +30,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import entry  # noqa: E402  the entry page drawn from site/entry/*.csv
+
 import evidence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -204,14 +207,6 @@ def evidence_html(ev):
     return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/tree/master/site/evidence">Every suite, its command and its full output</a>.</p>'
 
 
-def hero_html():
-    if os.path.exists(os.path.join(ROOT, "docs", "images", "studio-hero.mp4")):
-        return ('<video src="images/studio-hero.mp4" poster="images/studio-hero.png" autoplay muted loop playsinline '
-                'aria-label="A walk through DERPYBase Studio"></video>'
-                '<img class="still" src="images/studio-hero.png" alt="DERPYBase Studio">')
-    return '<img src="images/semantic-motion-ai-builds.gif" alt="An AI pointer builds a dashboard tile in Studio from a typed request.">'
-
-
 def scope():
     """Paths under semantic-layer/ and kernel/ that no suite and no page builder loads (site/evidence_scope.csv).
     A change to one of them cannot change a suite's result, so it does not make the figures stale.
@@ -256,18 +251,31 @@ def evidence_panel(allow_stale=False):
             'Updated results are pending.</p>')
 
 
-def main(out):
+def entry_page(rows, allow_stale, ships=None):
+    """The entry page, filled: the site's index.html, and the Space's front door (staged as _apps/_entry/).
+    ships: the app rows its windows may open (default: the rows staged; a --no-build check passes every row)."""
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
-    panel = evidence_panel("--allow-stale" in sys.argv)
-    rows = stage_apps()
-    line, more = apps_html(rows)
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()).replace("<!--APPS-->", line).replace("<!--MORE-->", more))
-    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->", "<!--APPS-->", "<!--MORE-->"):
+    panel = evidence_panel(allow_stale)
+    _, more = apps_html(rows)
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--MORE-->", more))
+    # The entry page's parts, live windows and walkthrough come from rows (site/entry/*.csv, drawn by site/entry.py).
+    problems = entry.check(pages=set(PAGES) | {a["link"].split("/")[0] for a in (rows if ships is None else ships) if a["link"]} | {"suite"})
+    assert not problems, "\n".join(problems)
+    page = entry.pagekit.fill(page, entry.html(), "site/index.html")
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--MORE-->", "<!--ENTRY:"):
         assert marker not in page, marker
+    return page
+
+
+def main(out):
+    rows = stage_apps()
+    page = entry_page(rows, "--allow-stale" in sys.argv)
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "images"))
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
+    for name, text in entry.files().items():   # the walkthrough as JSON and plain text, for any AI guide
+        open(os.path.join(out, name), "w", encoding="utf-8").write(text)
     for p in PAGES:
         shutil.copy(os.path.join(UX, p), os.path.join(out, p))
     for name in os.listdir(STAGE):
@@ -317,7 +325,16 @@ def main(out):
 if __name__ == "__main__":
     if "--apps-only" in sys.argv:   # the Space deploy: build and stage _apps/ only (the Dockerfile copies it)
         # --no-build stages only the rows that need no build (the sandbox check of what the Space upload holds)
-        print("staged in _apps/:", ", ".join(a["key"] for a in stage_apps(build="--no-build" not in sys.argv) if a["dir"]))
+        rows = stage_apps(build="--no-build" not in sys.argv)
+        print("staged in _apps/:", ", ".join(a["key"] for a in rows if a["dir"]))
+        # the Space's front door: the same entry page as the site, with its walkthrough files, in _apps/_entry/
+        # (not an app row, so /_entry/... is never served; the gateway serves it at / and Studio at /studio.html)
+        door = os.path.join(STAGE, "_entry")
+        os.makedirs(door, exist_ok=True)
+        open(os.path.join(door, "index.html"), "w", encoding="utf-8").write(entry_page(rows, True, ships=None if "--no-build" not in sys.argv else apps()))
+        for name, text in entry.files().items():
+            open(os.path.join(door, name), "w", encoding="utf-8").write(text)
+        print("staged the entry page in _apps/_entry/")
         sys.exit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args[0] if args else os.path.join(ROOT, "_site"))

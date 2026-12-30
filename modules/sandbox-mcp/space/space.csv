@@ -13,6 +13,7 @@ asks_per_minute,6,"Per visitor address, for the model only. Studio falls back to
 studio_provider,site|custom,"The ask box row a first visit starts on: the first of these that the page has (site = ""This site's model"", from PR 384; custom = any OpenAI-compatible server)."
 studio_model,qwen3-1.7b,The name the ask box shows; llama-server answers with the one model it has.
 space_id,FreeWilliam/derpybase-sandbox,"Where the deploy workflow (space-deploy.yml) pushes on every merge to master that touches what the Space ships."
+front,_apps/_entry/index.html|guide.json|guide.txt,"The Space's front door: the same entry page as the site (all five parts, live demos, the walkthrough), staged by site/build_site.py --apps-only with the walkthrough files beside it. Served at / and /index.html; Studio stays at /studio.html. Without the staged copy (a plain checkout), / serves Studio as before."
 pages,pipeline.html|explain.html|architecture.html|tall_table.html,"Studio's other pages, served beside it so its links (The whole road, How it works) open here. Each must also be in the Dockerfile's COPY."
 mirror,yes,"The Space holds exactly what this upload stages: a file we stop shipping is deleted there too."
 squash_history,yes,"Before and after each upload the Space is squashed to one commit (before, because a full Space refuses the upload itself). Hugging Face caps a free Space at 1 GB, and every upload's old files used to count against it (the 12-28 deploy stopped on ""Storage limit reached"")."

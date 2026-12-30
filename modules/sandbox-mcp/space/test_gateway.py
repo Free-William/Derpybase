@@ -80,6 +80,35 @@ class Gateway(unittest.TestCase):
         self.assertIn("if(!localStorage.getItem('derpybase.ai'))", page)   # a visitor's own choice wins
         self.assertLess(page.index("derpybase.ai"), page.index("<title>"))
 
+    def test_front_door_is_the_entry_page_and_studio_stays_one_click_in(self):
+        d = tempfile.mkdtemp()
+        keep = gateway.FRONT, gateway.FRONT_FILES
+        try:
+            with open(os.path.join(d, "index.html"), "w") as f:
+                f.write("<html><head><title>Entry</title></head><body>five parts</body></html>")
+            with open(os.path.join(d, "guide.txt"), "w") as f:
+                f.write("stop 1")
+            gateway.FRONT, gateway.FRONT_FILES = os.path.join(d, "index.html"), {"guide.txt": os.path.join(d, "guide.txt")}
+            for path in ("/", "/index.html"):
+                st, page, _ = self.req(path)
+                self.assertEqual(st, 200)
+                self.assertIn("five parts", page)
+                self.assertIn("location.origin+'/v1'", page)   # the windows' ask boxes still start on this model
+                self.assertNotIn("More in this sandbox", page)  # the entry page is already the map
+            st, page, _ = self.req("/studio.html")
+            self.assertIn("studio", page)
+            self.assertNotIn("five parts", page)
+            st, body, h = self.req("/guide.txt")
+            self.assertEqual((st, body), (200, "stop 1"))
+            self.assertEqual(self.req("/guide.json")[0], 404)   # named in the row but not staged: not served
+        finally:
+            gateway.FRONT, gateway.FRONT_FILES = keep
+            shutil.rmtree(d)
+
+    def test_front_row_names_the_staged_entry_page(self):
+        self.assertTrue(gateway.FRONT.endswith(os.path.join("_apps", "_entry", "index.html")))
+        self.assertEqual(sorted(gateway.FRONT_FILES), ["guide.json", "guide.txt"])
+
     def test_mcp_is_the_sandbox(self):
         st, body, h = self.req("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
         self.assertEqual(st, 200)

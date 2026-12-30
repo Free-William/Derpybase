@@ -1,0 +1,303 @@
+pack,program,approval,step_count,words_used,programs
+bi,before line,approved,2,2,1
+bi,checked before people,approved,5,4,1
+bi,checked now people,approved,5,4,1
+bi,checked people,approved,13,11,1
+bi,checked people in both,approved,9,7,1
+bi,checked people only before,approved,8,7,1
+bi,checked people only now,approved,8,7,1
+bi,checked periods ready,approved,10,10,1
+bi,checked rate order,approved,4,4,1
+bi,checked retention by subtraction,approved,10,8,1
+bi,checked score order,approved,4,3,1
+bi,decimal middle,approved,3,3,1
+bi,exact sample,approved,2,2,1
+bi,has key,approved,2,2,1
+bi,has period,approved,2,2,1
+bi,has person,approved,2,2,1
+bi,missing period,approved,2,2,1
+bi,missing person,approved,2,2,1
+bi,missing score field,approved,5,4,1
+bi,now line,approved,2,2,1
+bi,paired sample size,approved,4,4,1
+bi,points key,approved,4,2,1
+bi,pooled mean,approved,14,10,1
+bi,rate at least as high,approved,9,4,1
+bi,rate check,approved,13,4,1
+bi,raw period,approved,1,1,1
+bi,raw person,approved,1,1,1
+bi,reading present,approved,1,1,1
+bi,sample mean,approved,1,1,1
+bi,sample middle,approved,3,3,1
+bi,sample size,approved,1,1,1
+bi,sample total,approved,3,3,1
+bi,sample value,approved,1,1,1
+bi,score order,approved,2,1,1
+bi,site approximate means,approved,4,3,1
+bi,site checked people in both,approved,2,2,1
+bi,site checked people only before,approved,2,2,1
+bi,site checked people only now,approved,2,2,1
+bi,site checked retention by subtraction,approved,2,2,1
+bi,site decimal medians,approved,2,2,1
+bi,site medians,approved,2,2,1
+bi,site name,approved,1,1,1
+bi,site pooled means,approved,2,2,1
+bi,tagged period,approved,3,3,1
+bi,tagged person,approved,3,3,1
+bi,valid sample,approved,2,2,1
+bi,wins key,approved,4,2,1
+bike-desk,free time,proposed,9,7,1
+bike-desk,thing busy,proposed,11,6,1
+bike-desk,thing ready,proposed,10,8,1
+bike-desk,time in order,proposed,5,4,1
+bike-station,bikes left after pairing,proposed,50,8,1
+bike-station,fewest missed hires,proposed,54,8,1
+bike-station,fewest refused returns,proposed,52,8,1
+booking,after free start,approved,1,1,1
+booking,apply move,proposed,1,1,1
+booking,blocks move,proposed,8,6,1
+booking,book one room,approved,35,18,1
+booking,book with buffers,approved,15,8,1
+booking,check passed,approved,1,1,1
+booking,checked slot end,approved,18,9,1
+booking,checked slot start,approved,18,9,1
+booking,clinician,approved,1,1,1
+booking,common free slot,approved,7,7,1
+booking,covers visit,approved,6,5,1
+booking,everyone free,approved,3,3,1
+booking,extends left,approved,5,5,1
+booking,extends right,approved,5,5,1
+booking,free end,approved,1,1,1
+booking,free start,approved,1,1,1
+booking,has offer,approved,2,2,1
+booking,maximal free span,approved,3,3,1
+booking,merge free intervals,approved,10,6,1
+booking,move entry,proposed,2,2,1
+booking,move reason,proposed,24,13,1
+booking,old copy,proposed,1,1,1
+booking,open left boundary,approved,2,2,1
+booking,open right boundary,approved,2,2,1
+booking,overlap slot,approved,10,4,1
+booking,overlap window,approved,9,6,1
+booking,pair fits,approved,36,10,1
+booking,pair move entry,proposed,4,2,1
+booking,pair move reason,proposed,37,10,1
+booking,pair slot,approved,9,8,1
+booking,pair start,approved,3,2,1
+booking,positive free span,approved,3,3,1
+booking,rental active,proposed,7,5,1
+booking,rental load,proposed,4,4,1
+booking,rental summary,proposed,11,10,1
+booking,rental units,proposed,1,1,1
+booking,room diary valid,approved,2,2,1
+booking,room name,approved,1,1,1
+booking,room name valid,approved,3,3,1
+booking,room offer,approved,12,10,1
+booking,safe move,proposed,5,5,1
+booking,safe pair move,proposed,8,6,1
+booking,same ticket,proposed,2,2,1
+booking,trim room diary,approved,9,7,1
+booking,trim room span,approved,4,4,1
+booking,valid booking,proposed,9,5,1
+booking,venue,approved,1,1,1
+booking,visitor,approved,1,1,1
+electronic-music,four on the floor,approved,6,6,1
+electronic-music,in bar,approved,4,4,1
+electronic-music,on the beat,approved,1,1,1
+electronic-music,valid bar hits,approved,4,3,1
+food-safety,check box,approved,14,7,1
+food-safety,cold enough,approved,2,2,1
+food-safety,safe to give,approved,4,4,1
+healthcare,checked hospital stays,approved,5,4,1
+healthcare,counts as cover,approved,1,1,1
+healthcare,hospital stays,approved,1,1,1
+healthcare,is a hospital stay,approved,2,2,1
+healthcare,is a nursing home stay,approved,2,2,1
+healthcare,is ended,approved,2,2,1
+healthcare,last covered day,approved,9,6,1
+healthcare,missing stay kind,approved,6,6,1
+healthcare,moved to another hospital,approved,2,2,1
+healthcare,rejected stay,approved,2,2,1
+healthcare,went on to a nursing home,approved,2,2,1
+ironsworn,action roll,approved,28,8,1
+ironsworn,action roll with momentum,proposed,39,11,1
+ironsworn,companion can help,approved,2,2,1
+ironsworn,face danger,approved,5,3,1
+ironsworn,face danger with momentum,proposed,5,3,1
+ironsworn,goes past the cap,approved,7,3,1
+ironsworn,is a fair roll,approved,14,3,1
+ironsworn,is a match,approved,12,6,1
+judged-events,arrival list,proposed,3,2,1
+judged-events,blank entry,proposed,2,2,1
+judged-events,checked results,proposed,2,2,1
+judged-events,complete submission,proposed,6,4,1
+judged-events,desk audit,proposed,11,5,1
+judged-events,desk row,proposed,15,11,1
+judged-events,initial registration,proposed,1,1,1
+judged-events,named entry,proposed,2,2,1
+judged-events,ordered audit,proposed,15,11,1
+judged-events,panel entry,proposed,1,1,1
+judged-events,panel judge,proposed,1,1,1
+judged-events,panel mark,proposed,1,1,1
+judged-events,registered twice or more,proposed,2,2,1
+judged-events,registration id,proposed,1,1,1
+judged-events,registration place,proposed,1,1,1
+judged-events,trim panel,proposed,7,6,1
+judged-events,usable label,proposed,2,2,1
+judged-events,verify panel,proposed,9,8,1
+kitchen,count all,proposed,3,3,1
+kitchen,count for,proposed,16,12,1
+kitchen,count one,proposed,1,1,1
+kitchen,enough left,proposed,7,6,1
+kitchen,whole amount,proposed,9,6,1
+ledger,closing balance,approved,14,10,1
+ledger,dispatch delta,proposed,1,1,1
+ledger,dispatch included,proposed,7,5,1
+ledger,dispatch risk,proposed,12,11,1
+ledger,dispatch trough,proposed,5,5,1
+ledger,ever overdrawn,approved,9,7,1
+ledger,ordered total,approved,1,1,1
+ledger,posting amount,approved,1,1,1
+ledger,posting sequence,approved,1,1,1
+ledger,prefix total,approved,3,3,1
+ledger,running balances,approved,15,10,1
+library-circulation,circulation report,approved,9,8,1
+library-circulation,day is blank,approved,6,5,1
+library-circulation,day ready,approved,2,2,1
+library-circulation,due is blank,approved,6,5,1
+library-circulation,due ready,approved,2,2,1
+library-circulation,first entry,proposed,1,1,1
+library-circulation,first seen,proposed,6,5,1
+library-circulation,has day field,approved,2,2,1
+library-circulation,has due field,approved,2,2,1
+library-circulation,live ticket,proposed,2,2,1
+library-circulation,loan status,approved,62,14,1
+library-circulation,missing day field,approved,2,2,1
+library-circulation,missing due field,approved,2,2,1
+library-circulation,overdue at close,proposed,11,5,1
+library-circulation,queue item,proposed,1,1,1
+library-circulation,queue place,proposed,1,1,1
+library-circulation,scan day,approved,2,2,1
+library-circulation,scan due,approved,2,2,1
+library-circulation,scan is back,approved,2,2,1
+library-circulation,scan is out,approved,2,2,1
+library-circulation,scan kind,approved,1,1,1
+library-circulation,scan loan,approved,1,1,1
+library-circulation,scan visible,approved,3,3,1
+library-circulation,ticket number,proposed,1,1,1
+library-circulation,ticket reader,proposed,1,1,1
+library-circulation,valid scan loan,approved,6,6,1
+library-circulation,waiting readers,proposed,10,7,1
+order-disputes,agreed units,approved,18,9,1
+order-disputes,invoice batch,approved,9,7,1
+order-disputes,known revision,approved,2,2,1
+order-disputes,known units,approved,1,1,1
+order-disputes,latest row,approved,4,4,1
+order-disputes,latest scan,proposed,2,2,1
+order-disputes,one invoice,approved,14,11,1
+order-disputes,parcel key,proposed,7,6,1
+order-disputes,parcel outcome,proposed,19,10,1
+order-disputes,parcel results,proposed,2,2,1
+order-disputes,read order,approved,1,1,1
+order-disputes,read receipt,approved,1,1,1
+order-disputes,read revision,approved,1,1,1
+order-disputes,read units,approved,1,1,1
+order-disputes,scan conflict,proposed,11,4,1
+order-disputes,scan minute,proposed,1,1,1
+order-disputes,scan state,proposed,7,5,1
+parcel-returns,latest scan,proposed,2,2,1
+parcel-returns,latest scans,proposed,4,4,1
+parcel-returns,parcel outcome,proposed,17,9,1
+parcel-returns,scan minute,proposed,1,1,1
+parcel-returns,scan state,proposed,1,1,1
+population-health,came back within 30 days,approved,1,1,1
+population-health,came through the er,approved,2,2,1
+population-health,checked high risk members,approved,4,3,1
+population-health,could have been prevented,approved,3,3,1
+population-health,fill carry base,proposed,7,5,1
+population-health,fill checked,proposed,8,8,1
+population-health,fill offset,proposed,2,2,1
+population-health,fill shifted days,proposed,16,8,1
+population-health,fill shifted end,proposed,8,7,1
+population-health,fill start,proposed,4,4,1
+population-health,fill status,proposed,4,4,1
+population-health,fill supply,proposed,5,4,1
+population-health,high risk members,approved,1,1,1
+population-health,is frail,approved,2,2,1
+population-health,is high risk,approved,2,2,1
+population-health,is paid fill,proposed,2,2,1
+population-health,is unclassified year,approved,6,6,1
+population-health,pdc shifted adherent,proposed,6,5,1
+population-health,pdc shifted days,proposed,16,10,1
+population-health,pdc shifted end dates,proposed,10,7,1
+population-health,pdc shifted ratio,proposed,4,4,1
+rain-tank,check tank report,proposed,46,10,1
+rain-tank,three day overflow,approved,43,8,1
+rain-tank,water left after three days,approved,41,8,1
+rain-tank,water left after use,approved,19,8,1
+rain-tank,water over full,approved,17,7,1
+rain-tank,water short over three days,approved,45,8,1
+rain-tank,water still short,approved,19,8,1
+receipt-replay,at newest,approved,4,4,1
+receipt-replay,known revision,approved,2,2,1
+receipt-replay,receipt key,approved,1,1,1
+receipt-replay,receipt report,approved,2,2,1
+receipt-replay,receipt rev,approved,1,1,1
+receipt-replay,receipt units,approved,1,1,1
+receipt-replay,resolve receipt,approved,17,8,1
+receipt-scope,group receipts,approved,9,7,1
+receipt-scope,known revision,approved,2,2,1
+receipt-scope,latest row,approved,4,4,1
+receipt-scope,latest units,approved,18,9,1
+receipt-scope,one order,approved,6,6,1
+receipt-scope,read order,approved,1,1,1
+receipt-scope,read receipt,approved,1,1,1
+receipt-scope,read revision,approved,1,1,1
+receipt-scope,read units,approved,1,1,1
+reviewer-receipts,complete vote,proposed,6,5,1
+reviewer-receipts,conflicting findings,proposed,26,10,1
+reviewer-receipts,different votes,proposed,4,3,1
+reviewer-receipts,finding id,proposed,4,4,1
+reviewer-receipts,first vote,proposed,2,2,1
+reviewer-receipts,one vote,proposed,3,3,1
+reviewer-receipts,plain id,proposed,7,6,1
+reviewer-receipts,review verdict,proposed,4,4,1
+service-hours,meter hour,approved,6,5,1
+service-hours,service status,approved,31,15,1
+service-hours,service verdict,approved,6,5,1
+solar,generation over capacity,proposed,29,10,1
+solar,load still short,proposed,29,10,1
+solar,stored energy left,proposed,29,10,1
+studio-suite,checked keep only,approved,4,3,1
+studio-suite,checked leave out,approved,4,3,1
+studio-suite,how many are like it,approved,5,4,1
+studio-suite,is not the picked one,approved,2,2,1
+studio-suite,is the picked one,approved,2,2,1
+studio-suite,keep only,approved,1,1,1
+studio-suite,leave out,approved,2,2,1
+studio-suite,look one level down,approved,3,3,1
+studio-suite,missing picked field,approved,3,3,1
+studio-suite,next level of,approved,1,1,1
+studio-suite,picked value ready,approved,6,5,1
+tabletop,action roll,approved,13,7,1
+tabletop,is a six,approved,1,1,1
+tabletop,is a valid die,approved,4,4,1
+tabletop,is a valid pool,approved,6,5,1
+tabletop,is middling,approved,1,1,1
+tabletop,is scored,approved,2,2,1
+tabletop,zero die action roll,proposed,11,8,1
+ticketing,cancel offer,proposed,5,3,1
+ticketing,offer seats,approved,16,9,1
+ticketing,seat change,proposed,12,7,1
+ticketing,seat counts,proposed,4,2,1
+ticketing,seats free,approved,25,8,1
+ticketing,ticket change,proposed,49,17,1
+ticketing,ticket id,proposed,1,1,1
+ticketing,ticket is active,proposed,2,2,1
+ticketing,ticket is retired,proposed,2,2,1
+ticketing,ticket status,proposed,1,1,1
+ticketing,waiting line,approved,1,1,1
+ticketing,waiting rank,approved,1,1,1
+willows,is risky,approved,1,1,1
+willows,is safe,approved,3,3,1
+willows,place status,approved,4,3,1

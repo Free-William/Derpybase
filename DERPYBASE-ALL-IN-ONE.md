@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-30T08:38Z from commit `bea70dfa` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-30T09:44Z from commit `664377a` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -42,7 +42,7 @@ ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-
 14324420ff83b9d87866a6fb671895e03375e5d88f82a99351eb6c3d7115e357  docs/03-how-we-work.md
 e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-the-odd-parts-are-there.md
 9c2b4caeccbf50f46264f924d70a67c62a2037c45f6c76fba8aadd063fb80b26  team/decision-trail/validation-request-stage-a.md
-e8fedb1364d027b5578d63229d99e62456e2790c33a8329682102f91e66f1c06  docs/08-who-is-team-derpy.md
+a63e7db564dfdb3a3ad306858e4b82f0ef9425aa3cd81c076e8291ff1fce384f  docs/08-who-is-team-derpy.md
 e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
 64a74e7d4dc3b8be9c6c848fbfae26026455238bb98580a5b10f34bf5add79de  team/ROSTER.md
 1c1b9c44ee14da484dd3260fef760f9a1d6678fecd73ff868883aabd1bf19f8b  team/field-notes/README.md
@@ -1638,7 +1638,7 @@ The homes are invitations to a style, not jobs. Any home can plan, make art, cod
 
 ## The teams
 
-When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose.
+When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose. Six homes also give the team its [archetypes](../modules/archetypes/README.md), locked 29 December; the Green's Chorus folded into Ember and the rule that no turn deletes a point.
 
 ### Hearth
 

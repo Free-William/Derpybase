@@ -64,7 +64,7 @@ def make_offers(compiled=False, *, data="unstated"):
         raise ValueError("Cancel offer must pass the program gate")
     queue = ticketing.make_queue(compiled)
     if compiled:
-        release = compiler.load_python(language, *key)
+        release = compiler.load_python(language, *key, data=data)
     else:
         def release(it, event):
             return derpish.run(language, *key, dict(it=it, event=event), data=data)

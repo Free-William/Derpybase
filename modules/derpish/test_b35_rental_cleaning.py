@@ -14,7 +14,7 @@ class RentalCleaning(unittest.TestCase):
         key = "rental summary", "calendar/booking"
         for state in ("unstated", "approved"):
             self.assertIsInstance(dl.run(lang, *key, {"rows": []}, data=state), dl.Held)
-        generated = cp.load_python(lang, *key)
+        generated = cp.load_python(lang, *key, data="sandbox")
 
         def check(rows):
             def peak(cleaning):

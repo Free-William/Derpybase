@@ -13,6 +13,45 @@ VIEWS = os.path.join(HERE, "views")
 
 
 class RevivalTests(unittest.TestCase):
+    def test_empty_trial_counts_actual_pool(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(ROWS, tmp, dirs_exist_ok=True)
+            path = os.path.join(tmp, "pool_64.csv")
+            focal = {item for _, item in revival.FOCAL_IDS}
+            pool = [r for r in revival.read_csv(path) if r["fork_item"] in focal]
+            revival.write_csv(path, list(pool[0]), pool)
+            path = os.path.join(tmp, "trials.csv")
+            trial = dict(revival.read_csv(path)[0], revived_items="", arm="unguided")
+            revival.write_csv(path, list(trial), [trial])
+            _, metrics = revival.score_trials(tmp, tmp)
+            self.assertEqual(len(pool), metrics[0]["items_reviewed"])
+            self.assertEqual(0, metrics[0]["precision"])
+
+    def test_existing_seal_and_packet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(ROWS, tmp, dirs_exist_ok=True)
+            with open(os.path.join(tmp, "ground_truth.csv"), "a") as f:
+                f.write("\n")
+            with self.assertRaises(ValueError):
+                revival.compute_seal(tmp)
+            path = os.path.join(tmp, "pool_64.csv")
+            data = revival.read_csv(path)[:10]
+            data[0]["ask"] = "pr 633"
+            revival.write_csv(path, list(data[0]), data)
+            with self.assertRaises(ValueError):
+                revival.build_packet("unguided", tmp)
+
+    def test_guard_overrides_positive_event(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(ROWS, tmp, dirs_exist_ok=True)
+            item = revival.match_blocker(tmp)[0]["fork_item"]
+            b = next(b for b in revival.read_csv(os.path.join(tmp, "blockers.csv")) if b["fork_item"] == item)
+            path = os.path.join(tmp, "assumptions.csv")
+            events = revival.read_csv(path)
+            events.append(dict(events[0], artifact=b["target_artifact"], new_state=b["negation_guard"]))
+            revival.write_csv(path, list(events[0]), events)
+            self.assertNotIn(item, {c["fork_item"] for c in revival.match_blocker(tmp)})
+
     def test_extract_matches_committed_corpus_and_has_no_leakage(self):
         with tempfile.TemporaryDirectory() as tmp:
             for fn in ("assumptions.csv", "blockers.csv", "match_rules.csv", "ground_truth.csv"):

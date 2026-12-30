@@ -171,9 +171,16 @@ def upto(log, i, strict=False, many=("where", "evidence")):
     return fold(log[:i] if strict else log[:i + 1], many)
 
 
-def check_log(log):
+def check_log(log, attrs=None, depths=None):
     """Refuse a log that can't be folded, naming the row (a hand edit could put a bad time in)."""
+    if attrs is None:
+        attrs, depths, _ = load_rules()
     for n, r in enumerate(log, start=2):
+        rule = attrs.get((kind_of(r.get("item") or ""), r.get("attr")))
+        if rule is None:
+            raise Refused("log.csv line %d: invalid item or attribute %r" % (n, r.get("attr")))
+        if r["attr"] == "depth" and r.get("value") not in (depths or rule["values"].split("|")):
+            raise Refused("log.csv line %d: invalid depth" % n)
         try:
             ts(r.get("at"))
         except ValueError as e:
@@ -207,7 +214,10 @@ def check_seals(log, seals):
     so moving or editing a sealed row is refused even where the base branch has no log yet."""
     last = 0
     for n, s in enumerate(seals, start=2):
-        k = int(s["rows"])
+        try:
+            k = int(s["rows"])
+        except (ValueError, TypeError, KeyError):
+            raise Refused("seals.csv line %d: invalid row count" % n)
         if k < last:
             raise Refused("seals.csv line %d: seals only grow (%d after %d)" % (n, k, last))
         if k > len(log):
@@ -244,7 +254,7 @@ def gate(new_rows, log, attrs, people=None, receipts=None):
     if people is None or receipts is None:
         people, receipts = load_people(), load_receipts()
     many = many_attrs(attrs)
-    check_log(log)
+    check_log(log, attrs)
     trial = list(log)
     state = fold(trial, many)
     for r in new_rows:
@@ -258,6 +268,12 @@ def gate(new_rows, log, attrs, people=None, receipts=None):
         k = kind_of(item)
         if not k:
             raise Refused("item %r is not fork:<id>, fork:<id>/<option> or incident:<id>" % item)
+        if k in ("decision", "option"):
+            prior = state["decisions"].get(ITEM_RE[k].match(item).group(1), {})
+            if prior.get("status") == "closed":
+                raise Refused("closed decision")
+            if attr == "origin" and ("origin" in prior or prior.get("options") or prior.get("opened_i", len(log)) < len(log)):
+                raise Refused("origin is fixed when opening a decision")
         rule = attrs.get((k, attr))
         if not rule:
             raise Refused("%s has no attribute %r (rows/attrs.csv)" % (k, attr))
@@ -297,6 +313,13 @@ def gate(new_rows, log, attrs, people=None, receipts=None):
             d = state["decisions"][ITEM_RE[k].match(item).group(1)]
             if not d.get("picked_by") or not d.get("pick_receipt"):
                 raise Refused("fork:%s human_pick needs picked_by and pick_receipt written first" % d["id"])
+            previous = d["_last"].get("human_pick", -1)
+            if previous >= 0:
+                if min(d["_last"]["picked_by"], d["_last"]["pick_receipt"]) <= previous:
+                    raise Refused("each pick needs fresh attribution and receipt")
+                if any(x["item"] == item and x["attr"] == "pick_receipt" and x["value"] == d["pick_receipt"]
+                       for x in trial[:previous]):
+                    raise Refused("pick receipt already used")
         if k == "incident" and attr == "decision":
             m = ITEM_RE["decision"].match(value)
             if not m or m.group(1) not in state["decisions"]:
@@ -394,7 +417,7 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
             first_choice = d.get("_first", {}).get("chose")
             at_choice = snap(first_choice)["decisions"][d["id"]] if first_choice is not None else d
             in_scope = at_choice.get("stakes", "reversible") in stakes  # stakes as they were at the original choice
-            # every choice, as it stood when it was made (stakes included); an unchosen fork is judged as it is now
+            # K2 and K7 also apply if current stakes require a stronger decision.
             at_each = [(ci, snap(ci)["decisions"][d["id"]]) for ci in d.get("_all", {}).get("chose", [])]
             if kind == "min_options":
                 bad = [(ci, t) for ci, t in (at_each or [(None, d)])
@@ -404,7 +427,7 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
                                          if ci is not None else "so far") for ci, t in bad))
             elif kind == "min_explored":
                 bad = [(ci, t) for ci, t in at_each
-                       if t.get("stakes", "reversible") in stakes and n_explored(depths, t) < n]
+                       if (t.get("stakes", "reversible") in stakes or d.get("stakes") in stakes) and n_explored(depths, t) < n]
                 if bad:
                     flag(item, "; ".join("%d explored when %s was chosen (row %d)" % (n_explored(depths, t), t["chose"], ci + 2)
                                          for ci, t in bad))
@@ -429,7 +452,7 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
                 # with a receipt strong enough (n) and verifiable here, already in the log
                 for ci in d.get("_all", {}).get("chose", []):
                     then = snap(ci)["decisions"][d["id"]]
-                    if then.get("stakes", "reversible") not in stakes:
+                    if then.get("stakes", "reversible") not in stakes and d.get("stakes") not in stakes:
                         continue
                     ps = pick_strength(then, receipts)
                     if not ps:
@@ -607,7 +630,7 @@ def build(rows=ROWS, at=None, write=True):
     attrs, depths, checks = load_rules(rows)
     many = many_attrs(attrs)
     log = load_log(rows)
-    check_log(log)
+    check_log(log, attrs, depths)
     check_seals(log, load_seals(rows))
     if write:
         seal(rows)
@@ -619,9 +642,10 @@ def build(rows=ROWS, at=None, write=True):
     out.update(wide(shown))
     out["views/built-at.txt"] = at + "\n"  # the time K9 measured against, so a rebuild is reproducible
     if write:
-        os.makedirs(os.path.join(HERE, "views"), exist_ok=True)
+        target = os.path.dirname(os.path.abspath(rows))
+        os.makedirs(os.path.join(target, "views"), exist_ok=True)
         for p, text in out.items():
-            with open(os.path.join(HERE, p), "w", encoding="utf-8", newline="\n") as f:
+            with open(os.path.join(target, p), "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
     return state, a, flags, out
 

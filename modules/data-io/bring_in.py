@@ -167,11 +167,13 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
             boolean = c["type"] == "boolean"
             incoming = "code" if boolean else ioc.KERNEL_TYPE[c["type"]]
             # A reviewed meaning or code list is not evidence of the vendor's declaration.
-            declaration = json.dumps([said, c["type"] if said or c.get("declared_type") else None])
+            declaration = json.dumps([said, c["type"] if c.get("declared_type") else None])
             if old and old["role"] == "value":
                 baseline = old.get("source_declaration")
+                # Old exports carried approved code domains over a string wire.
+                code_wire = old["type"] == "code" and c["type"] == "string" and bool(said)
                 changed = (baseline != declaration if baseline else
-                           old["origin"] == "declared" and (said != old["meaning"] or incoming != old["type"]))
+                           old["origin"] == "declared" and (said != old["meaning"].strip() or (incoming != old["type"] and not code_wire)))
                 if ((old["status"] == "proposed" and old["note"] == drift) or
                         (old["status"] == "approved" and (changed or c["name"] in declared_keys))):
                     rows.append(dict(old, status="proposed", origin="inferred", learned_at=learned_at,

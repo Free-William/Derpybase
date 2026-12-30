@@ -448,7 +448,7 @@ def read_arrow(path):
     cols = []
     for f in table.schema:
         fm = {kk.decode(): v.decode() for kk, v in (f.metadata or {}).items()}
-        cols.append({"name": f.name, "type": _arrow_type(f.type), "comment": fm.get("derpybase.meaning") or fm.get("description")})
+        cols.append({"name": f.name, "declared_type": True, "type": _arrow_type(f.type), "comment": fm.get("derpybase.meaning") or fm.get("description")})
     entity_id = info.get("entity_id")
     raw_key = info.get("key")
     if raw_key is None:
@@ -492,7 +492,7 @@ def read_with_duckdb(path):
         t = str(typ).upper()
         it = back.get(t) or ("int64" if "INT" in t else "decimal" if t.startswith("DECIMAL") else
                              "datetime" if t.startswith("TIMESTAMP") else "string")
-        cols.append({"name": name, "type": it, "comment": None})
+        cols.append({"name": name, "declared_type": True, "type": it, "comment": None})
     rows = [{c["name"]: kernel_value(v, c["type"]) for c, v in zip(cols, r)} for r in rel.fetchall()]
     return ["duckdb-files"], [Stream(stem(path), cols, rows, source=os.path.basename(path))]
 
@@ -549,7 +549,7 @@ def read_database(url):
     out = []
     for t in cat["tables"]:
         # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
-        cols = [{"name": c["name"], "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
+        cols = [{"name": c["name"], "declared_type": True, "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
                  "comment": c["comment"]} for c in t["columns"]]
         entity_id = _extract_entity_id_mark(cols, t["primary_key"], "%s %s" % (dbc.safe_url(url), t["name"]))
         rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
@@ -752,7 +752,7 @@ def read_singer(path):
     out = []
     for s in order:
         fields, key = schemas[s]
-        cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note, _eid, *_) in fields.items()]
+        cols = [{"name": n, "declared_type": True, "type": typ, "comment": note} for n, (typ, note, _eid, *_) in fields.items()]
         entity_id = next((n for n, (_typ, _note, eid, *_) in fields.items() if eid), None)
         cols = _with_extras(cols, rows.get(s, []))
         col_names = {c["name"] for c in cols}
@@ -843,7 +843,7 @@ def read_airbyte(spec):
             props = _flat_props((s.get("json_schema") or {}).get("properties") or {},
                                 where="%s stream %r" % (catalog_path or path or "stdin", name),
                                 _seen=paths.get(name))
-            cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
+            cols = [{"name": n, "declared_type": True, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
             entity_id = next((n for n, p in props.items() if p.get("x-derpybase-entity-id")), None)
             pk = s.get("source_defined_primary_key")
             pk = [] if pk is None else pk

@@ -11,3 +11,5 @@ DIO-09,Close stores opened by intake and export and scope loaded values by entit
 DIO-10,Redact URL passwords and refuse malformed mappings or CSVW or schemaless empty JSONL at intake,test_input_errors
 DIO-11,Compare source declarations separately from person decisions and retain boolean domains on review,test_repeat_person_decision
 DIO-12,Check SQLite source aliases before selection and replace case aliases in the catalog and refuse invalid files,test_sqlite_destination_preflight
+DIO-13,Keep approved code domains on unchanged string exports and compare only declared source types,test_upgrade_declared_code_and_inferred_comment
+DIO-14,Track schema types even when the source supplies no description,test_sqlite_type_is_declared

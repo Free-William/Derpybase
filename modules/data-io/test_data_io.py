@@ -888,6 +888,24 @@ class IntakeExportRules(Base):
         with open(path, "rb") as f:
             self.assertEqual(f.read(), b"plain text" * 50)
 
+    def test_upgrade_declared_code_and_inferred_comment(self):
+        c = dict(name="status", type="string", comment="Vendor status")
+        stream = ioc.Stream("visits", [c], [{"status": "open"}])
+        row, = bring_in.plan([stream])
+        old = dict(row, type="code", status="approved", origin="declared",
+                   allowed="open|closed", source_declaration="")
+        upgraded, = bring_in.plan([stream], previous={("visits", "status"): old})
+        self.assertEqual((upgraded["status"], upgraded["allowed"]), ("approved", "open|closed"))
+        c.update(type="int64")
+        self.assertEqual(bring_in.plan([stream])[0]["source_declaration"], row["source_declaration"])
+
+    def test_sqlite_type_is_declared(self):
+        path = os.path.join(self.tmp, "typed.sqlite")
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.execute("create table visits (amount INTEGER)")
+        stream, = readers.read_database("sqlite:///" + path)[1]
+        self.assertTrue(stream.columns[0].get("declared_type"))
+
     def test_repeat_person_decision(self):
         s = ioc.Stream("visits", [dict(name="status", type="string", declared_type=True,
                                        comment="Vendor status")], [{"status": "open"}])

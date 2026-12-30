@@ -16,7 +16,7 @@ forks.py,"        trial.append(r)\n        state = fold(trial, many, state)",   
 forks.py,        if attr in many:\n,        if False:\n,multi becomes single
 forks.py,if value[1:] in vals:\n                    vals.remove(value[1:]),if False:\n                    pass,removal ignored
 forks.py,"if t.get(""stakes"", ""reversible"") in stakes and len(t[""options""]) < n]","if t.get(""stakes"", ""reversible"") in stakes and len(t[""options""]) < n - 1]",K1 off by one
-forks.py,"if t.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]","if n_explored(depths, t) < n]",stakes filter off
+forks.py,"if (t.get(""stakes"", ""reversible"") in stakes or d.get(""stakes"") in stakes) and n_explored(depths, t) < n]","if n_explored(depths, t) < n]",stakes filter off
 forks.py,"return depths.get(o.get(""depth"", ""named""), {}).get(""counts_as_explored"") == ""yes""",return True,explored ignores rows
 forks.py,"if not d.get(""why"") or d[""_last""][""why""] < d[""_last""][""chose""]:",if False:,K3 off
 forks.py,"if o.get(""verdict"") == ""saved"" and not o.get(""revisit_if""):",if False:,K4 off
@@ -36,7 +36,7 @@ forks.py,"or (getattr(args, ""strict"", False) and f[""severity""] == ""warn"")"
 forks.py,if not math.isfinite(x) or x < 0:,if x < 0:,NaN minutes
 forks.py,"""%Y-%m-%dT%H:%M:%SZ"" if s.count("":"") == 2 else ""%Y-%m-%dT%H:%MZ"")","""%Y-%m-%dT%H:%M:%SZ"" if False else ""%Y-%m-%dT%H:%MZ"")",seconds dropped
 forks.py,"raise ValueError(""time %r is not a real UTC date and time"" % s)","return dt.datetime(2000, 1, 1)",bad dates crash
-forks.py,    check_log(log)\n    trial = list(log),    trial = list(log),log rows unchecked
+forks.py,"    check_log(log, attrs)\n    trial = list(log)",    trial = list(log),log rows unchecked
 forks.py,"for ci, t in (at_each or [(None, d)])","for ci, t in [(None, d)]",K1 uses today
 forks.py,"then = snap(ci)[""decisions""][d[""id""]]",then = d,K7 uses today
 forks.py,"then = snap(li)[""decisions""].get(m.group(1)) if m else None","then = fold(log, many)[""decisions""].get(m.group(1)) if m else None",K8 uses today
@@ -50,9 +50,9 @@ forks.py,"        if (r[""on""], r[""attr""]) in attrs:\n",        if False:\n,d
 forks.py,"return {a for (on, a), r in attrs.items() if r[""many""] == ""yes""}","return {""where"", ""evidence""}",many hard-coded
 forks.py,"    return fold(log[:i] if strict else log[:i + 1], many)","    t = ts(log[i][""at""])\n    return fold([r for r in log if (ts(r[""at""]) < t if strict else ts(r[""at""]) <= t)], many)",history by time
 forks.py,"if o[""added_i""] > first_choice:","if o[""added""] > ts(log[first_choice][""at""]):",K6 by time
-forks.py,"if t.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]","if d.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]",stakes from today
+forks.py,"if (t.get(""stakes"", ""reversible"") in stakes or d.get(""stakes"") in stakes) and n_explored(depths, t) < n]","if d.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]",stakes from today
 forks.py,"for ci in d.get(""_all"", {}).get(""chose"", []):","for ci in d.get(""_all"", {}).get(""chose"", [])[-1:]:",K7 only latest choice
-forks.py,"                    if then.get(""stakes"", ""reversible"") not in stakes:\n                        continue","                    if d.get(""stakes"", ""reversible"") not in stakes:\n                        continue",K7 stakes from today
+forks.py,"                    if then.get(""stakes"", ""reversible"") not in stakes and d.get(""stakes"") not in stakes:\n                        continue","                    if d.get(""stakes"", ""reversible"") not in stakes:\n                        continue",K7 stakes from today
 forks.py,"elif ps[""strength""] < n or not ps[""verifiable""]:",elif False:,K7 any receipt
 forks.py,"elif ps[""strength""] < n or not ps[""verifiable""]:","elif ps[""strength""] < n:",K7 unverified ok
 forks.py,"elif then[""human_pick""] != then[""chose""]:",elif False:,K7 pick mismatch ok

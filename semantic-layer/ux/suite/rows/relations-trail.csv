@@ -1,0 +1,3 @@
+id,left,right,keys,cardinality,about
+gw_trail_member,gw-trail,gw-member,member=member,many to one,"Every trail row belongs to one robot, so a pick anywhere in the star rewinds through here"
+gw_suspects_member,gw-suspects,gw-member,member=member,one to one,The look-closer summary sits beside the member dimension on the same key

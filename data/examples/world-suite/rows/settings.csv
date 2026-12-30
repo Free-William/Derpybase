@@ -1,0 +1,5 @@
+setting,value,why
+first_year,1960,most series are thin before 1960
+last_year,2025,observed years only: Fast Track runs several series on as projections past today
+then_year,2000,the tall side's 'then' value for change since
+min_pop,100000,very small territories make every per-person chart jumpy

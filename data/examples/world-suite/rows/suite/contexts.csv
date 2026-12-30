@@ -1,0 +1,4 @@
+id,source,label,relations,about
+star,world,The star: country and year,wd_year_country,Yearly numbers by any country attribute
+tall,world,Tall facts filter the star,wd_facts_country|wd_year_country,"A key set from the tall side (say, countries in the top fifth for women in parliament) semi-joins onto the country key, so the yearly numbers are never fanned out"
+network,world,Across borders,wd_borders_country|wd_borders_neighbour,Both ends of a border reach the country table; each end in its own role

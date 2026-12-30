@@ -1,0 +1,611 @@
+country,neighbour,region,neighbour_region,crossing,life_gap,income_ratio,borders
+Afghanistan,China,Asia,Asia,Same region,-11.5,0.08,1
+Afghanistan,Iran,Asia,Asia,Same region,-10.2,0.13,1
+Afghanistan,Pakistan,Asia,Asia,Same region,-1.3,0.37,1
+Afghanistan,Tajikistan,Asia,Asia,Same region,-3.1,0.41,1
+Afghanistan,Turkmenistan,Asia,Asia,Same region,-2.3,0.11,1
+Afghanistan,Uzbekistan,Asia,Asia,Same region,-3.8,0.19,1
+Albania,Greece,Europe,Europe,Same region,-1.3,0.51,1
+Albania,Montenegro,Europe,Europe,Same region,2.6,0.69,1
+Albania,North Macedonia,Europe,Europe,Same region,2.7,0.78,1
+Algeria,Libya,Africa,Africa,Same region,2.4,1.11,1
+Algeria,Mali,Africa,Africa,Same region,12.3,5.33,1
+Algeria,Mauritania,Africa,Africa,Same region,7.9,2.41,1
+Algeria,Morocco,Africa,Africa,Same region,3,1.69,1
+Algeria,Niger,Africa,Africa,Same region,16.7,8.66,1
+Algeria,Tunisia,Africa,Africa,Same region,0.4,1.23,1
+Angola,"Congo, Dem. Rep.",Africa,Africa,Same region,3.1,4.76,1
+Angola,"Congo, Rep.",Africa,Africa,Same region,0.6,1.17,1
+Angola,Namibia,Africa,Africa,Same region,-2,0.69,1
+Angola,Zambia,Africa,Africa,Same region,2.8,1.89,1
+Argentina,Bolivia,Americas,Americas,Same region,5.7,2.82,1
+Argentina,Brazil,Americas,Americas,Same region,0.6,1.39,1
+Argentina,Chile,Americas,Americas,Same region,-3.2,0.91,1
+Argentina,Paraguay,Americas,Americas,Same region,4.6,1.66,1
+Argentina,Uruguay,Americas,Americas,Same region,0.1,0.84,1
+Armenia,Azerbaijan,Europe,Europe,Same region,7,0.93,1
+Armenia,Georgia,Europe,Europe,Same region,4.9,0.79,1
+Armenia,Iran,Europe,Asia,Crosses regions,0.7,1.3,1
+Armenia,Turkey,Europe,Europe,Same region,3.2,0.58,1
+Austria,Czech Republic,Europe,Europe,Same region,2,1.29,1
+Austria,Germany,Europe,Europe,Same region,1,1,1
+Austria,Hungary,Europe,Europe,Same region,5.1,1.52,1
+Austria,Italy,Europe,Europe,Same region,-1.1,1.18,1
+Austria,Slovak Republic,Europe,Europe,Same region,3.6,1.54,1
+Austria,Slovenia,Europe,Europe,Same region,0.3,1.28,1
+Austria,Switzerland,Europe,Europe,Same region,-2.4,0.77,1
+Azerbaijan,Armenia,Europe,Europe,Same region,-7,1.08,1
+Azerbaijan,Georgia,Europe,Europe,Same region,-2.1,0.85,1
+Azerbaijan,Iran,Europe,Asia,Crosses regions,-6.3,1.4,1
+Azerbaijan,Russia,Europe,Europe,Same region,-0.6,0.57,1
+Azerbaijan,Turkey,Europe,Europe,Same region,-3.8,0.63,1
+Bangladesh,India,Asia,Asia,Same region,-0.5,0.84,1
+Bangladesh,Myanmar,Asia,Asia,Same region,5.8,1.63,1
+Belarus,Latvia,Europe,Europe,Same region,-1.2,0.7,1
+Belarus,Lithuania,Europe,Europe,Same region,-2,0.57,1
+Belarus,Poland,Europe,Europe,Same region,-4.1,0.59,1
+Belarus,Russia,Europe,Europe,Same region,1.4,0.7,1
+Belarus,Ukraine,Europe,Europe,Same region,0.9,1.9,1
+Belgium,France,Europe,Europe,Same region,-0.5,1.16,1
+Belgium,Germany,Europe,Europe,Same region,1.2,1.01,1
+Belgium,Luxembourg,Europe,Europe,Same region,-1.1,0.5,1
+Belgium,Netherlands,Europe,Europe,Same region,0.2,0.89,1
+Belize,Guatemala,Americas,Americas,Same region,2,1.04,1
+Belize,Mexico,Americas,Americas,Same region,-1.1,0.62,1
+Benin,Burkina Faso,Africa,Africa,Same region,-1.6,1.56,1
+Benin,Niger,Africa,Africa,Same region,6.9,2.22,1
+Benin,Nigeria,Africa,Africa,Same region,1.7,0.71,1
+Benin,Togo,Africa,Africa,Same region,1.6,1.38,1
+Bhutan,China,Asia,Asia,Same region,-7.4,0.66,1
+Bhutan,India,Asia,Asia,Same region,1,1.6,1
+Bolivia,Argentina,Americas,Americas,Same region,-5.7,0.35,1
+Bolivia,Brazil,Americas,Americas,Same region,-5.1,0.49,1
+Bolivia,Chile,Americas,Americas,Same region,-8.9,0.32,1
+Bolivia,Paraguay,Americas,Americas,Same region,-1.1,0.59,1
+Bolivia,Peru,Americas,Americas,Same region,-5.3,0.62,1
+Bosnia and Herzegovina,Croatia,Europe,Europe,Same region,-0.9,0.48,1
+Bosnia and Herzegovina,Montenegro,Europe,Europe,Same region,0.6,0.73,1
+Bosnia and Herzegovina,Serbia,Europe,Europe,Same region,1.7,0.75,1
+Botswana,Namibia,Africa,Africa,Same region,3.6,1.69,1
+Botswana,South Africa,Africa,Africa,Same region,3.4,1.31,1
+Botswana,Zambia,Africa,Africa,Same region,8.4,4.61,1
+Botswana,Zimbabwe,Africa,Africa,Same region,3.5,4.95,1
+Brazil,Argentina,Americas,Americas,Same region,-0.6,0.72,1
+Brazil,Bolivia,Americas,Americas,Same region,5.1,2.03,1
+Brazil,Colombia,Americas,Americas,Same region,-3.2,1.06,1
+Brazil,Guyana,Americas,Americas,Same region,8.1,0.26,1
+Brazil,Paraguay,Americas,Americas,Same region,4,1.2,1
+Brazil,Peru,Americas,Americas,Same region,-0.2,1.25,1
+Brazil,Suriname,Americas,Americas,Same region,3.9,1.01,1
+Brazil,Uruguay,Americas,Americas,Same region,-0.5,0.61,1
+Brazil,Venezuela,Americas,Americas,Same region,5.2,2.3,1
+Brunei,Malaysia,Asia,Asia,Same region,1.8,2.3,1
+Bulgaria,Greece,Europe,Europe,Same region,-5,0.91,1
+Bulgaria,North Macedonia,Europe,Europe,Same region,-1,1.39,1
+Bulgaria,Romania,Europe,Europe,Same region,-0.3,0.85,1
+Bulgaria,Serbia,Europe,Europe,Same region,0,1.26,1
+Bulgaria,Turkey,Europe,Europe,Same region,-0.4,0.98,1
+Burkina Faso,Benin,Africa,Africa,Same region,1.6,0.64,1
+Burkina Faso,Cote d'Ivoire,Africa,Africa,Same region,3.4,0.37,1
+Burkina Faso,Ghana,Africa,Africa,Same region,2.3,0.36,1
+Burkina Faso,Mali,Africa,Africa,Same region,4,0.88,1
+Burkina Faso,Niger,Africa,Africa,Same region,8.5,1.42,1
+Burkina Faso,Togo,Africa,Africa,Same region,3.2,0.88,1
+Burundi,"Congo, Dem. Rep.",Africa,Africa,Same region,0.5,0.54,1
+Burundi,Rwanda,Africa,Africa,Same region,-3,0.24,1
+Burundi,Tanzania,Africa,Africa,Same region,-7.7,0.22,1
+Cambodia,Lao,Asia,Asia,Same region,6.8,0.83,1
+Cambodia,Thailand,Asia,Asia,Same region,-4.5,0.33,1
+Cambodia,Vietnam,Asia,Asia,Same region,-3,0.48,1
+Cameroon,Central African Republic,Africa,Africa,Same region,7,4.5,1
+Cameroon,Chad,Africa,Africa,Same region,4.2,1.93,1
+Cameroon,"Congo, Rep.",Africa,Africa,Same region,-1.6,0.8,1
+Cameroon,Equatorial Guinea,Africa,Africa,Same region,0.8,0.35,1
+Cameroon,Gabon,Africa,Africa,Same region,-4.9,0.26,1
+Cameroon,Nigeria,Africa,Africa,Same region,-2.4,0.87,1
+Canada,USA,Americas,Americas,Same region,3.4,0.75,1
+Central African Republic,Cameroon,Africa,Africa,Same region,-7,0.22,1
+Central African Republic,Chad,Africa,Africa,Same region,-2.8,0.43,1
+Central African Republic,"Congo, Dem. Rep.",Africa,Africa,Same region,-6.1,0.73,1
+Central African Republic,"Congo, Rep.",Africa,Africa,Same region,-8.6,0.18,1
+Central African Republic,South Sudan,Africa,Africa,Same region,-1.2,1.59,1
+Central African Republic,Sudan,Africa,Africa,Same region,-13.8,0.61,1
+Chad,Cameroon,Africa,Africa,Same region,-4.2,0.52,1
+Chad,Central African Republic,Africa,Africa,Same region,2.8,2.33,1
+Chad,Libya,Africa,Africa,Same region,-15.7,0.18,1
+Chad,Niger,Africa,Africa,Same region,-1.4,1.41,1
+Chad,Nigeria,Africa,Africa,Same region,-6.5,0.45,1
+Chad,Sudan,Africa,Africa,Same region,-11,1.42,1
+Chile,Argentina,Americas,Americas,Same region,3.2,1.1,1
+Chile,Bolivia,Americas,Americas,Same region,8.9,3.11,1
+Chile,Peru,Americas,Americas,Same region,3.6,1.92,1
+China,Afghanistan,Asia,Asia,Same region,11.5,12.19,1
+China,Bhutan,Asia,Asia,Same region,7.4,1.51,1
+China,"Hong Kong, China",Asia,Asia,Same region,-3.4,0.37,1
+China,India,Asia,Asia,Same region,8.4,2.4,1
+China,Kazakhstan,Asia,Asia,Same region,5.3,0.67,1
+China,Kyrgyz Republic,Asia,Asia,Same region,5,3.37,1
+China,Lao,Asia,Asia,Same region,13.9,2.85,1
+China,Mongolia,Asia,Asia,Same region,6.9,1.41,1
+China,Myanmar,Asia,Asia,Same region,14.7,4.64,1
+China,Nepal,Asia,Asia,Same region,6.5,4.79,1
+China,North Korea,Asia,Asia,Same region,6.5,16.53,1
+China,Pakistan,Asia,Asia,Same region,10.2,4.46,1
+China,Russia,Asia,Europe,Crosses regions,7,0.62,1
+China,Tajikistan,Asia,Asia,Same region,8.4,4.98,1
+China,Vietnam,Asia,Asia,Same region,4.1,1.65,1
+Colombia,Brazil,Americas,Americas,Same region,3.2,0.94,1
+Colombia,Ecuador,Americas,Americas,Same region,3.4,1.34,1
+Colombia,Panama,Americas,Americas,Same region,0.9,0.5,1
+Colombia,Peru,Americas,Americas,Same region,3,1.18,1
+Colombia,Venezuela,Americas,Americas,Same region,8.4,2.17,1
+"Congo, Dem. Rep.",Angola,Africa,Africa,Same region,-3.1,0.21,1
+"Congo, Dem. Rep.",Burundi,Africa,Africa,Same region,-0.5,1.85,1
+"Congo, Dem. Rep.",Central African Republic,Africa,Africa,Same region,6.1,1.38,1
+"Congo, Dem. Rep.","Congo, Rep.",Africa,Africa,Same region,-2.5,0.25,1
+"Congo, Dem. Rep.",Rwanda,Africa,Africa,Same region,-3.5,0.45,1
+"Congo, Dem. Rep.",South Sudan,Africa,Africa,Same region,4.9,2.19,1
+"Congo, Dem. Rep.",Tanzania,Africa,Africa,Same region,-8.2,0.4,1
+"Congo, Dem. Rep.",Uganda,Africa,Africa,Same region,-4.4,0.51,1
+"Congo, Dem. Rep.",Zambia,Africa,Africa,Same region,-0.3,0.4,1
+"Congo, Rep.",Angola,Africa,Africa,Same region,-0.6,0.86,1
+"Congo, Rep.",Cameroon,Africa,Africa,Same region,1.6,1.25,1
+"Congo, Rep.",Central African Republic,Africa,Africa,Same region,8.6,5.61,1
+"Congo, Rep.","Congo, Dem. Rep.",Africa,Africa,Same region,2.5,4.07,1
+"Congo, Rep.",Gabon,Africa,Africa,Same region,-3.3,0.33,1
+Costa Rica,Nicaragua,Americas,Americas,Same region,2.7,3.54,1
+Costa Rica,Panama,Americas,Americas,Same region,0.2,0.74,1
+Cote d'Ivoire,Burkina Faso,Africa,Africa,Same region,-3.4,2.68,1
+Cote d'Ivoire,Ghana,Africa,Africa,Same region,-1.1,0.96,1
+Cote d'Ivoire,Guinea,Africa,Africa,Same region,1.8,1.65,1
+Cote d'Ivoire,Liberia,Africa,Africa,Same region,2.9,4.08,1
+Cote d'Ivoire,Mali,Africa,Africa,Same region,0.6,2.35,1
+Croatia,Bosnia and Herzegovina,Europe,Europe,Same region,0.9,2.09,1
+Croatia,Hungary,Europe,Europe,Same region,1.8,1.06,1
+Croatia,Montenegro,Europe,Europe,Same region,1.5,1.53,1
+Croatia,Serbia,Europe,Europe,Same region,2.6,1.57,1
+Croatia,Slovenia,Europe,Europe,Same region,-3,0.89,1
+Czech Republic,Austria,Europe,Europe,Same region,-2,0.78,1
+Czech Republic,Germany,Europe,Europe,Same region,-1,0.78,1
+Czech Republic,Poland,Europe,Europe,Same region,1.2,1.05,1
+Czech Republic,Slovak Republic,Europe,Europe,Same region,1.6,1.2,1
+Denmark,Germany,Europe,Europe,Same region,0.6,1.2,1
+Djibouti,Eritrea,Africa,Africa,Same region,5.4,3.01,1
+Djibouti,Ethiopia,Africa,Africa,Same region,3.5,2.37,1
+Djibouti,Somalia,Africa,Africa,Same region,3.7,5.03,1
+Dominican Republic,Haiti,Americas,Americas,Same region,11.9,9.14,1
+Ecuador,Colombia,Americas,Americas,Same region,-3.4,0.75,1
+Ecuador,Peru,Americas,Americas,Same region,-0.4,0.88,1
+Egypt,Israel,Africa,Asia,Crosses regions,-13.3,0.35,1
+Egypt,Libya,Africa,Africa,Same region,-3.7,1.2,1
+Egypt,Palestine,Africa,Asia,Crosses regions,-3.5,4.49,1
+Egypt,Sudan,Africa,Africa,Same region,1.1,9.4,1
+El Salvador,Guatemala,Americas,Americas,Same region,0,0.92,1
+El Salvador,Honduras,Americas,Americas,Same region,-2.9,1.78,1
+Equatorial Guinea,Cameroon,Africa,Africa,Same region,-0.8,2.89,1
+Equatorial Guinea,Gabon,Africa,Africa,Same region,-5.7,0.76,1
+Eritrea,Djibouti,Africa,Africa,Same region,-5.4,0.33,1
+Eritrea,Ethiopia,Africa,Africa,Same region,-1.8,0.79,1
+Eritrea,Sudan,Africa,Africa,Same region,-5.9,1.31,1
+Estonia,Latvia,Europe,Europe,Same region,2.9,1.05,1
+Estonia,Russia,Europe,Europe,Same region,5.5,1.05,1
+Eswatini,Mozambique,Africa,Africa,Same region,-4.2,7.23,1
+Eswatini,South Africa,Africa,Africa,Same region,-5.8,0.8,1
+Ethiopia,Djibouti,Africa,Africa,Same region,-3.5,0.42,1
+Ethiopia,Eritrea,Africa,Africa,Same region,1.8,1.27,1
+Ethiopia,Kenya,Africa,Africa,Same region,-5.1,0.5,1
+Ethiopia,Somalia,Africa,Africa,Same region,0.2,2.12,1
+Ethiopia,South Sudan,Africa,Africa,Same region,8.6,4.34,1
+Ethiopia,Sudan,Africa,Africa,Same region,-4,1.67,1
+Finland,Norway,Europe,Europe,Same region,-1.3,0.61,1
+Finland,Russia,Europe,Europe,Same region,8.5,1.41,1
+Finland,Sweden,Europe,Europe,Same region,-1.6,0.88,1
+France,Belgium,Europe,Europe,Same region,0.5,0.86,1
+France,Germany,Europe,Europe,Same region,1.7,0.87,1
+France,Italy,Europe,Europe,Same region,-0.4,1.02,1
+France,Luxembourg,Europe,Europe,Same region,-0.6,0.43,1
+France,Spain,Europe,Europe,Same region,-0.6,1.12,1
+France,Switzerland,Europe,Europe,Same region,-1.7,0.67,1
+Gabon,Cameroon,Africa,Africa,Same region,4.9,3.83,1
+Gabon,"Congo, Rep.",Africa,Africa,Same region,3.3,3.06,1
+Gabon,Equatorial Guinea,Africa,Africa,Same region,5.7,1.32,1
+Gambia,Senegal,Africa,Africa,Same region,-2.9,0.66,1
+Georgia,Armenia,Europe,Europe,Same region,-4.9,1.26,1
+Georgia,Azerbaijan,Europe,Europe,Same region,2.1,1.17,1
+Georgia,Russia,Europe,Europe,Same region,1.5,0.67,1
+Georgia,Turkey,Europe,Europe,Same region,-1.7,0.74,1
+Germany,Austria,Europe,Europe,Same region,-1,1,1
+Germany,Belgium,Europe,Europe,Same region,-1.2,0.99,1
+Germany,Czech Republic,Europe,Europe,Same region,1,1.28,1
+Germany,Denmark,Europe,Europe,Same region,-0.6,0.83,1
+Germany,France,Europe,Europe,Same region,-1.7,1.15,1
+Germany,Luxembourg,Europe,Europe,Same region,-2.3,0.49,1
+Germany,Netherlands,Europe,Europe,Same region,-1,0.88,1
+Germany,Poland,Europe,Europe,Same region,2.2,1.34,1
+Germany,Switzerland,Europe,Europe,Same region,-3.4,0.76,1
+Ghana,Burkina Faso,Africa,Africa,Same region,-2.3,2.78,1
+Ghana,Cote d'Ivoire,Africa,Africa,Same region,1.1,1.04,1
+Ghana,Togo,Africa,Africa,Same region,0.9,2.46,1
+Greece,Albania,Europe,Europe,Same region,1.3,1.95,1
+Greece,Bulgaria,Europe,Europe,Same region,5,1.09,1
+Greece,North Macedonia,Europe,Europe,Same region,4,1.52,1
+Greece,Turkey,Europe,Europe,Same region,4.6,1.07,1
+Guatemala,Belize,Americas,Americas,Same region,-2,0.96,1
+Guatemala,El Salvador,Americas,Americas,Same region,-0,1.09,1
+Guatemala,Honduras,Americas,Americas,Same region,-2.9,1.94,1
+Guatemala,Mexico,Americas,Americas,Same region,-3.1,0.6,1
+Guinea,Cote d'Ivoire,Africa,Africa,Same region,-1.8,0.6,1
+Guinea,Guinea-Bissau,Africa,Africa,Same region,1.4,1.52,1
+Guinea,Liberia,Africa,Africa,Same region,1.1,2.47,1
+Guinea,Mali,Africa,Africa,Same region,-1.2,1.42,1
+Guinea,Senegal,Africa,Africa,Same region,-7.7,0.89,1
+Guinea,Sierra Leone,Africa,Africa,Same region,3.6,1.33,1
+Guinea-Bissau,Guinea,Africa,Africa,Same region,-1.4,0.66,1
+Guinea-Bissau,Senegal,Africa,Africa,Same region,-9.1,0.58,1
+Guyana,Brazil,Americas,Americas,Same region,-8.1,3.87,1
+Guyana,Suriname,Americas,Americas,Same region,-4.2,3.92,1
+Guyana,Venezuela,Americas,Americas,Same region,-2.9,8.92,1
+Haiti,Dominican Republic,Americas,Americas,Same region,-11.9,0.11,1
+Honduras,El Salvador,Americas,Americas,Same region,2.9,0.56,1
+Honduras,Guatemala,Americas,Americas,Same region,2.9,0.51,1
+Honduras,Nicaragua,Americas,Americas,Same region,-0.7,0.86,1
+"Hong Kong, China",China,Asia,Asia,Same region,3.4,2.69,1
+Hungary,Austria,Europe,Europe,Same region,-5.1,0.66,1
+Hungary,Croatia,Europe,Europe,Same region,-1.8,0.94,1
+Hungary,Romania,Europe,Europe,Same region,0.5,1,1
+Hungary,Serbia,Europe,Europe,Same region,0.8,1.48,1
+Hungary,Slovak Republic,Europe,Europe,Same region,-1.5,1.01,1
+Hungary,Slovenia,Europe,Europe,Same region,-4.8,0.84,1
+Hungary,Ukraine,Europe,Europe,Same region,3.1,2.83,1
+India,Bangladesh,Asia,Asia,Same region,0.5,1.19,1
+India,Bhutan,Asia,Asia,Same region,-1,0.63,1
+India,China,Asia,Asia,Same region,-8.4,0.42,1
+India,Myanmar,Asia,Asia,Same region,6.3,1.93,1
+India,Nepal,Asia,Asia,Same region,-1.9,1.99,1
+India,Pakistan,Asia,Asia,Same region,1.8,1.86,1
+Indonesia,Malaysia,Asia,Asia,Same region,-3.9,0.43,1
+Indonesia,Papua New Guinea,Asia,Asia,Same region,6.2,3.4,1
+Indonesia,Timor-Leste,Asia,Asia,Same region,2.5,3.54,1
+Iran,Afghanistan,Asia,Asia,Same region,10.2,7.9,1
+Iran,Armenia,Asia,Europe,Crosses regions,-0.7,0.77,1
+Iran,Azerbaijan,Asia,Europe,Crosses regions,6.3,0.71,1
+Iran,Iraq,Asia,Asia,Same region,7.9,1.32,1
+Iran,Pakistan,Asia,Asia,Same region,8.9,2.89,1
+Iran,Turkey,Asia,Europe,Crosses regions,2.5,0.45,1
+Iran,Turkmenistan,Asia,Asia,Same region,7.9,0.89,1
+Iraq,Iran,Asia,Asia,Same region,-7.9,0.76,1
+Iraq,Jordan,Asia,Asia,Same region,-7.5,1.26,1
+Iraq,Kuwait,Asia,Asia,Same region,-10.2,0.27,1
+Iraq,Saudi Arabia,Asia,Asia,Same region,-3.7,0.19,1
+Iraq,Syria,Asia,Asia,Same region,-5,3.07,1
+Iraq,Turkey,Asia,Europe,Crosses regions,-5.4,0.34,1
+Ireland,UK,Europe,Europe,Same region,1.5,2.21,1
+Israel,Egypt,Asia,Africa,Crosses regions,13.3,2.82,1
+Israel,Jordan,Asia,Asia,Same region,4.9,4.97,1
+Israel,Lebanon,Asia,Asia,Same region,4.5,4.58,1
+Israel,Palestine,Asia,Asia,Same region,9.8,12.67,1
+Israel,Syria,Asia,Asia,Same region,7.4,12.13,1
+Italy,Austria,Europe,Europe,Same region,1.1,0.85,1
+Italy,France,Europe,Europe,Same region,0.4,0.98,1
+Italy,Slovenia,Europe,Europe,Same region,1.4,1.08,1
+Italy,Switzerland,Europe,Europe,Same region,-1.3,0.65,1
+Jordan,Iraq,Asia,Asia,Same region,7.5,0.79,1
+Jordan,Israel,Asia,Asia,Same region,-4.9,0.2,1
+Jordan,Palestine,Asia,Asia,Same region,4.9,2.55,1
+Jordan,Saudi Arabia,Asia,Asia,Same region,3.8,0.15,1
+Jordan,Syria,Asia,Asia,Same region,2.5,2.44,1
+Kazakhstan,China,Asia,Asia,Same region,-5.3,1.5,1
+Kazakhstan,Kyrgyz Republic,Asia,Asia,Same region,-0.3,5.05,1
+Kazakhstan,Russia,Asia,Europe,Crosses regions,1.7,0.94,1
+Kazakhstan,Turkmenistan,Asia,Asia,Same region,3.9,2.05,1
+Kazakhstan,Uzbekistan,Asia,Asia,Same region,2.4,3.44,1
+Kenya,Ethiopia,Africa,Africa,Same region,5.1,1.98,1
+Kenya,Somalia,Africa,Africa,Same region,5.2,4.21,1
+Kenya,South Sudan,Africa,Africa,Same region,13.7,8.6,1
+Kenya,Tanzania,Africa,Africa,Same region,0.5,1.57,1
+Kenya,Uganda,Africa,Africa,Same region,4.4,2.02,1
+Kuwait,Iraq,Asia,Asia,Same region,10.2,3.71,1
+Kuwait,Saudi Arabia,Asia,Asia,Same region,6.5,0.72,1
+Kyrgyz Republic,China,Asia,Asia,Same region,-5,0.3,1
+Kyrgyz Republic,Kazakhstan,Asia,Asia,Same region,0.3,0.2,1
+Kyrgyz Republic,Tajikistan,Asia,Asia,Same region,3.4,1.48,1
+Kyrgyz Republic,Uzbekistan,Asia,Asia,Same region,2.7,0.68,1
+Lao,Cambodia,Asia,Asia,Same region,-6.8,1.21,1
+Lao,China,Asia,Asia,Same region,-13.9,0.35,1
+Lao,Myanmar,Asia,Asia,Same region,0.8,1.63,1
+Lao,Thailand,Asia,Asia,Same region,-11.3,0.39,1
+Lao,Vietnam,Asia,Asia,Same region,-9.8,0.58,1
+Latvia,Belarus,Europe,Europe,Same region,1.2,1.44,1
+Latvia,Estonia,Europe,Europe,Same region,-2.9,0.95,1
+Latvia,Lithuania,Europe,Europe,Same region,-0.8,0.82,1
+Latvia,Russia,Europe,Europe,Same region,2.6,1,1
+Lebanon,Israel,Asia,Asia,Same region,-4.5,0.22,1
+Lebanon,Syria,Asia,Asia,Same region,2.9,2.65,1
+Lesotho,South Africa,Africa,Africa,Same region,-8.2,0.2,1
+Liberia,Cote d'Ivoire,Africa,Africa,Same region,-2.9,0.25,1
+Liberia,Guinea,Africa,Africa,Same region,-1.1,0.41,1
+Liberia,Sierra Leone,Africa,Africa,Same region,2.5,0.54,1
+Libya,Algeria,Africa,Africa,Same region,-2.4,0.9,1
+Libya,Chad,Africa,Africa,Same region,15.7,5.53,1
+Libya,Egypt,Africa,Africa,Same region,3.7,0.83,1
+Libya,Niger,Africa,Africa,Same region,14.4,7.83,1
+Libya,Sudan,Africa,Africa,Same region,4.7,7.85,1
+Libya,Tunisia,Africa,Africa,Same region,-2,1.11,1
+Lithuania,Belarus,Europe,Europe,Same region,2,1.75,1
+Lithuania,Latvia,Europe,Europe,Same region,0.8,1.22,1
+Lithuania,Poland,Europe,Europe,Same region,-2.1,1.04,1
+Lithuania,Russia,Europe,Europe,Same region,3.4,1.22,1
+Luxembourg,Belgium,Europe,Europe,Same region,1.1,2.01,1
+Luxembourg,France,Europe,Europe,Same region,0.6,2.34,1
+Luxembourg,Germany,Europe,Europe,Same region,2.3,2.04,1
+Malawi,Mozambique,Africa,Africa,Same region,-3,1.1,1
+Malawi,Tanzania,Africa,Africa,Same region,-7.5,0.43,1
+Malawi,Zambia,Africa,Africa,Same region,0.4,0.43,1
+Malaysia,Brunei,Asia,Asia,Same region,-1.8,0.44,1
+Malaysia,Indonesia,Asia,Asia,Same region,3.9,2.34,1
+Malaysia,Thailand,Asia,Asia,Same region,-1.2,1.59,1
+Mali,Algeria,Africa,Africa,Same region,-12.3,0.19,1
+Mali,Burkina Faso,Africa,Africa,Same region,-4,1.14,1
+Mali,Cote d'Ivoire,Africa,Africa,Same region,-0.6,0.43,1
+Mali,Guinea,Africa,Africa,Same region,1.2,0.7,1
+Mali,Mauritania,Africa,Africa,Same region,-4.4,0.45,1
+Mali,Niger,Africa,Africa,Same region,4.4,1.62,1
+Mali,Senegal,Africa,Africa,Same region,-6.5,0.62,1
+Mauritania,Algeria,Africa,Africa,Same region,-7.9,0.41,1
+Mauritania,Mali,Africa,Africa,Same region,4.4,2.21,1
+Mauritania,Senegal,Africa,Africa,Same region,-2.1,1.38,1
+Mexico,Belize,Americas,Americas,Same region,1.1,1.62,1
+Mexico,Guatemala,Americas,Americas,Same region,3.1,1.68,1
+Mexico,USA,Americas,Americas,Same region,-2.2,0.29,1
+Moldova,Romania,Europe,Europe,Same region,-0.3,0.41,1
+Moldova,Ukraine,Europe,Europe,Same region,2.3,1.16,1
+Mongolia,China,Asia,Asia,Same region,-6.9,0.71,1
+Mongolia,Russia,Asia,Europe,Crosses regions,0.1,0.44,1
+Montenegro,Albania,Europe,Europe,Same region,-2.6,1.45,1
+Montenegro,Bosnia and Herzegovina,Europe,Europe,Same region,-0.6,1.36,1
+Montenegro,Croatia,Europe,Europe,Same region,-1.5,0.65,1
+Montenegro,Serbia,Europe,Europe,Same region,1.1,1.03,1
+Morocco,Algeria,Africa,Africa,Same region,-3,0.59,1
+Morocco,Spain,Africa,Europe,Crosses regions,-10.1,0.19,1
+Mozambique,Eswatini,Africa,Africa,Same region,4.2,0.14,1
+Mozambique,Malawi,Africa,Africa,Same region,3,0.91,1
+Mozambique,South Africa,Africa,Africa,Same region,-1.6,0.11,1
+Mozambique,Tanzania,Africa,Africa,Same region,-4.5,0.39,1
+Mozambique,Zambia,Africa,Africa,Same region,3.4,0.39,1
+Mozambique,Zimbabwe,Africa,Africa,Same region,-1.5,0.42,1
+Myanmar,Bangladesh,Asia,Asia,Same region,-5.8,0.61,1
+Myanmar,China,Asia,Asia,Same region,-14.7,0.22,1
+Myanmar,India,Asia,Asia,Same region,-6.3,0.52,1
+Myanmar,Lao,Asia,Asia,Same region,-0.8,0.61,1
+Myanmar,Thailand,Asia,Asia,Same region,-12.1,0.24,1
+Namibia,Angola,Africa,Africa,Same region,2,1.44,1
+Namibia,Botswana,Africa,Africa,Same region,-3.6,0.59,1
+Namibia,South Africa,Africa,Africa,Same region,-0.2,0.77,1
+Namibia,Zambia,Africa,Africa,Same region,4.8,2.72,1
+Nepal,China,Asia,Asia,Same region,-6.5,0.21,1
+Nepal,India,Asia,Asia,Same region,1.9,0.5,1
+Netherlands,Belgium,Europe,Europe,Same region,-0.2,1.13,1
+Netherlands,Germany,Europe,Europe,Same region,1,1.14,1
+Nicaragua,Costa Rica,Americas,Americas,Same region,-2.7,0.28,1
+Nicaragua,Honduras,Americas,Americas,Same region,0.7,1.17,1
+Niger,Algeria,Africa,Africa,Same region,-16.7,0.12,1
+Niger,Benin,Africa,Africa,Same region,-6.9,0.45,1
+Niger,Burkina Faso,Africa,Africa,Same region,-8.5,0.7,1
+Niger,Chad,Africa,Africa,Same region,1.4,0.71,1
+Niger,Libya,Africa,Africa,Same region,-14.4,0.13,1
+Niger,Mali,Africa,Africa,Same region,-4.4,0.62,1
+Niger,Nigeria,Africa,Africa,Same region,-5.2,0.32,1
+Nigeria,Benin,Africa,Africa,Same region,-1.7,1.41,1
+Nigeria,Cameroon,Africa,Africa,Same region,2.4,1.15,1
+Nigeria,Chad,Africa,Africa,Same region,6.5,2.21,1
+Nigeria,Niger,Africa,Africa,Same region,5.2,3.13,1
+North Korea,China,Asia,Asia,Same region,-6.5,0.06,1
+North Korea,Russia,Asia,Europe,Crosses regions,0.5,0.04,1
+North Korea,South Korea,Asia,Asia,Same region,-9.6,0.03,1
+North Macedonia,Albania,Europe,Europe,Same region,-2.7,1.28,1
+North Macedonia,Bulgaria,Europe,Europe,Same region,1,0.72,1
+North Macedonia,Greece,Europe,Europe,Same region,-4,0.66,1
+North Macedonia,Serbia,Europe,Europe,Same region,1,0.91,1
+Norway,Finland,Europe,Europe,Same region,1.3,1.65,1
+Norway,Russia,Europe,Europe,Same region,9.8,2.32,1
+Norway,Sweden,Europe,Europe,Same region,-0.3,1.45,1
+Oman,Saudi Arabia,Asia,Asia,Same region,2.5,0.57,1
+Oman,UAE,Asia,Asia,Same region,-2.9,0.51,1
+Oman,Yemen,Asia,Asia,Same region,5.5,21.67,1
+Pakistan,Afghanistan,Asia,Asia,Same region,1.3,2.73,1
+Pakistan,China,Asia,Asia,Same region,-10.2,0.22,1
+Pakistan,India,Asia,Asia,Same region,-1.8,0.54,1
+Pakistan,Iran,Asia,Asia,Same region,-8.9,0.35,1
+Palestine,Egypt,Asia,Africa,Crosses regions,3.5,0.22,1
+Palestine,Israel,Asia,Asia,Same region,-9.8,0.08,1
+Palestine,Jordan,Asia,Asia,Same region,-4.9,0.39,1
+Panama,Colombia,Americas,Americas,Same region,-0.9,1.99,1
+Panama,Costa Rica,Americas,Americas,Same region,-0.2,1.35,1
+Papua New Guinea,Indonesia,Asia,Asia,Same region,-6.2,0.29,1
+Paraguay,Argentina,Americas,Americas,Same region,-4.6,0.6,1
+Paraguay,Bolivia,Americas,Americas,Same region,1.1,1.7,1
+Paraguay,Brazil,Americas,Americas,Same region,-4,0.84,1
+Peru,Bolivia,Americas,Americas,Same region,5.3,1.62,1
+Peru,Brazil,Americas,Americas,Same region,0.2,0.8,1
+Peru,Chile,Americas,Americas,Same region,-3.6,0.52,1
+Peru,Colombia,Americas,Americas,Same region,-3,0.85,1
+Peru,Ecuador,Americas,Americas,Same region,0.4,1.13,1
+Poland,Belarus,Europe,Europe,Same region,4.1,1.68,1
+Poland,Czech Republic,Europe,Europe,Same region,-1.2,0.95,1
+Poland,Germany,Europe,Europe,Same region,-2.2,0.74,1
+Poland,Lithuania,Europe,Europe,Same region,2.1,0.96,1
+Poland,Russia,Europe,Europe,Same region,5.5,1.17,1
+Poland,Slovak Republic,Europe,Europe,Same region,0.4,1.14,1
+Poland,Ukraine,Europe,Europe,Same region,5,3.19,1
+Portugal,Spain,Europe,Europe,Same region,-1.2,0.87,1
+Qatar,Saudi Arabia,Asia,Asia,Same region,6.7,1.79,1
+Romania,Bulgaria,Europe,Europe,Same region,0.3,1.18,1
+Romania,Hungary,Europe,Europe,Same region,-0.5,1,1
+Romania,Moldova,Europe,Europe,Same region,0.3,2.44,1
+Romania,Serbia,Europe,Europe,Same region,0.3,1.48,1
+Romania,Ukraine,Europe,Europe,Same region,2.6,2.84,1
+Russia,Azerbaijan,Europe,Europe,Same region,0.6,1.76,1
+Russia,Belarus,Europe,Europe,Same region,-1.4,1.44,1
+Russia,China,Europe,Asia,Crosses regions,-7,1.6,1
+Russia,Estonia,Europe,Europe,Same region,-5.5,0.95,1
+Russia,Finland,Europe,Europe,Same region,-8.5,0.71,1
+Russia,Georgia,Europe,Europe,Same region,-1.5,1.5,1
+Russia,Kazakhstan,Europe,Asia,Crosses regions,-1.7,1.07,1
+Russia,Latvia,Europe,Europe,Same region,-2.6,1,1
+Russia,Lithuania,Europe,Europe,Same region,-3.4,0.82,1
+Russia,Mongolia,Europe,Asia,Crosses regions,-0.1,2.26,1
+Russia,North Korea,Europe,Asia,Crosses regions,-0.5,26.49,1
+Russia,Norway,Europe,Europe,Same region,-9.8,0.43,1
+Russia,Poland,Europe,Europe,Same region,-5.5,0.85,1
+Russia,Ukraine,Europe,Europe,Same region,-0.5,2.72,1
+Rwanda,Burundi,Africa,Africa,Same region,3,4.14,1
+Rwanda,"Congo, Dem. Rep.",Africa,Africa,Same region,3.5,2.24,1
+Rwanda,Tanzania,Africa,Africa,Same region,-4.7,0.89,1
+Rwanda,Uganda,Africa,Africa,Same region,-0.9,1.15,1
+Saudi Arabia,Iraq,Asia,Asia,Same region,3.7,5.17,1
+Saudi Arabia,Jordan,Asia,Asia,Same region,-3.8,6.51,1
+Saudi Arabia,Kuwait,Asia,Asia,Same region,-6.5,1.39,1
+Saudi Arabia,Oman,Asia,Asia,Same region,-2.5,1.74,1
+Saudi Arabia,Qatar,Asia,Asia,Same region,-6.7,0.56,1
+Saudi Arabia,UAE,Asia,Asia,Same region,-5.4,0.89,1
+Saudi Arabia,Yemen,Asia,Asia,Same region,3,37.73,1
+Senegal,Gambia,Africa,Africa,Same region,2.9,1.52,1
+Senegal,Guinea,Africa,Africa,Same region,7.7,1.13,1
+Senegal,Guinea-Bissau,Africa,Africa,Same region,9.1,1.72,1
+Senegal,Mali,Africa,Africa,Same region,6.5,1.6,1
+Senegal,Mauritania,Africa,Africa,Same region,2.1,0.73,1
+Serbia,Bosnia and Herzegovina,Europe,Europe,Same region,-1.7,1.33,1
+Serbia,Bulgaria,Europe,Europe,Same region,0,0.79,1
+Serbia,Croatia,Europe,Europe,Same region,-2.6,0.64,1
+Serbia,Hungary,Europe,Europe,Same region,-0.8,0.68,1
+Serbia,Montenegro,Europe,Europe,Same region,-1.1,0.98,1
+Serbia,North Macedonia,Europe,Europe,Same region,-1,1.1,1
+Serbia,Romania,Europe,Europe,Same region,-0.3,0.67,1
+Sierra Leone,Guinea,Africa,Africa,Same region,-3.6,0.75,1
+Sierra Leone,Liberia,Africa,Africa,Same region,-2.5,1.86,1
+Slovak Republic,Austria,Europe,Europe,Same region,-3.6,0.65,1
+Slovak Republic,Czech Republic,Europe,Europe,Same region,-1.6,0.84,1
+Slovak Republic,Hungary,Europe,Europe,Same region,1.5,0.99,1
+Slovak Republic,Poland,Europe,Europe,Same region,-0.4,0.88,1
+Slovak Republic,Ukraine,Europe,Europe,Same region,4.6,2.8,1
+Slovenia,Austria,Europe,Europe,Same region,-0.3,0.78,1
+Slovenia,Croatia,Europe,Europe,Same region,3,1.12,1
+Slovenia,Hungary,Europe,Europe,Same region,4.8,1.19,1
+Slovenia,Italy,Europe,Europe,Same region,-1.4,0.92,1
+Somalia,Djibouti,Africa,Africa,Same region,-3.7,0.2,1
+Somalia,Ethiopia,Africa,Africa,Same region,-0.2,0.47,1
+Somalia,Kenya,Africa,Africa,Same region,-5.2,0.24,1
+South Africa,Botswana,Africa,Africa,Same region,-3.4,0.76,1
+South Africa,Eswatini,Africa,Africa,Same region,5.8,1.25,1
+South Africa,Lesotho,Africa,Africa,Same region,8.2,5.11,1
+South Africa,Mozambique,Africa,Africa,Same region,1.6,9.07,1
+South Africa,Namibia,Africa,Africa,Same region,0.2,1.29,1
+South Africa,Zimbabwe,Africa,Africa,Same region,0.1,3.78,1
+South Korea,North Korea,Asia,Asia,Same region,9.6,35.43,1
+South Sudan,Central African Republic,Africa,Africa,Same region,1.2,0.63,1
+South Sudan,"Congo, Dem. Rep.",Africa,Africa,Same region,-4.9,0.46,1
+South Sudan,Ethiopia,Africa,Africa,Same region,-8.6,0.23,1
+South Sudan,Kenya,Africa,Africa,Same region,-13.7,0.12,1
+South Sudan,Sudan,Africa,Africa,Same region,-12.6,0.38,1
+South Sudan,Uganda,Africa,Africa,Same region,-9.3,0.23,1
+Spain,France,Europe,Europe,Same region,0.6,0.9,1
+Spain,Morocco,Europe,Africa,Crosses regions,10.1,5.24,1
+Spain,Portugal,Europe,Europe,Same region,1.2,1.15,1
+Sudan,Central African Republic,Africa,Africa,Same region,13.8,1.64,1
+Sudan,Chad,Africa,Africa,Same region,11,0.71,1
+Sudan,Egypt,Africa,Africa,Same region,-1.1,0.11,1
+Sudan,Eritrea,Africa,Africa,Same region,5.9,0.76,1
+Sudan,Ethiopia,Africa,Africa,Same region,4,0.6,1
+Sudan,Libya,Africa,Africa,Same region,-4.7,0.13,1
+Sudan,South Sudan,Africa,Africa,Same region,12.6,2.6,1
+Suriname,Brazil,Americas,Americas,Same region,-3.9,0.99,1
+Suriname,Guyana,Americas,Americas,Same region,4.2,0.26,1
+Sweden,Finland,Europe,Europe,Same region,1.6,1.14,1
+Sweden,Norway,Europe,Europe,Same region,0.3,0.69,1
+Switzerland,Austria,Europe,Europe,Same region,2.4,1.3,1
+Switzerland,France,Europe,Europe,Same region,1.7,1.5,1
+Switzerland,Germany,Europe,Europe,Same region,3.4,1.31,1
+Switzerland,Italy,Europe,Europe,Same region,1.3,1.54,1
+Syria,Iraq,Asia,Asia,Same region,5,0.33,1
+Syria,Israel,Asia,Asia,Same region,-7.4,0.08,1
+Syria,Jordan,Asia,Asia,Same region,-2.5,0.41,1
+Syria,Lebanon,Asia,Asia,Same region,-2.9,0.38,1
+Syria,Turkey,Asia,Europe,Crosses regions,-0.3,0.11,1
+Tajikistan,Afghanistan,Asia,Asia,Same region,3.1,2.45,1
+Tajikistan,China,Asia,Asia,Same region,-8.4,0.2,1
+Tajikistan,Kyrgyz Republic,Asia,Asia,Same region,-3.4,0.68,1
+Tajikistan,Uzbekistan,Asia,Asia,Same region,-0.7,0.46,1
+Tanzania,Burundi,Africa,Africa,Same region,7.7,4.63,1
+Tanzania,"Congo, Dem. Rep.",Africa,Africa,Same region,8.2,2.51,1
+Tanzania,Kenya,Africa,Africa,Same region,-0.5,0.64,1
+Tanzania,Malawi,Africa,Africa,Same region,7.5,2.32,1
+Tanzania,Mozambique,Africa,Africa,Same region,4.5,2.56,1
+Tanzania,Rwanda,Africa,Africa,Same region,4.7,1.12,1
+Tanzania,Uganda,Africa,Africa,Same region,3.8,1.29,1
+Tanzania,Zambia,Africa,Africa,Same region,7.9,0.99,1
+Thailand,Cambodia,Asia,Asia,Same region,4.5,3.06,1
+Thailand,Lao,Asia,Asia,Same region,11.3,2.54,1
+Thailand,Malaysia,Asia,Asia,Same region,1.2,0.63,1
+Thailand,Myanmar,Asia,Asia,Same region,12.1,4.13,1
+Timor-Leste,Indonesia,Asia,Asia,Same region,-2.5,0.28,1
+Togo,Benin,Africa,Africa,Same region,-1.6,0.73,1
+Togo,Burkina Faso,Africa,Africa,Same region,-3.2,1.13,1
+Togo,Ghana,Africa,Africa,Same region,-0.9,0.41,1
+Tunisia,Algeria,Africa,Africa,Same region,-0.4,0.81,1
+Tunisia,Libya,Africa,Africa,Same region,2,0.9,1
+Turkey,Armenia,Europe,Europe,Same region,-3.2,1.72,1
+Turkey,Azerbaijan,Europe,Europe,Same region,3.8,1.6,1
+Turkey,Bulgaria,Europe,Europe,Same region,0.4,1.02,1
+Turkey,Georgia,Europe,Europe,Same region,1.7,1.36,1
+Turkey,Greece,Europe,Europe,Same region,-4.6,0.93,1
+Turkey,Iran,Europe,Asia,Crosses regions,-2.5,2.24,1
+Turkey,Iraq,Europe,Asia,Crosses regions,5.4,2.95,1
+Turkey,Syria,Europe,Asia,Crosses regions,0.3,9.05,1
+Turkmenistan,Afghanistan,Asia,Asia,Same region,2.3,8.9,1
+Turkmenistan,Iran,Asia,Asia,Same region,-7.9,1.13,1
+Turkmenistan,Kazakhstan,Asia,Asia,Same region,-3.9,0.49,1
+Turkmenistan,Uzbekistan,Asia,Asia,Same region,-1.5,1.67,1
+UAE,Oman,Asia,Asia,Same region,2.9,1.95,1
+UAE,Saudi Arabia,Asia,Asia,Same region,5.4,1.12,1
+UK,Ireland,Europe,Europe,Same region,-1.5,0.45,1
+USA,Canada,Americas,Americas,Same region,-3.4,1.34,1
+USA,Mexico,Americas,Americas,Same region,2.2,3.5,1
+Uganda,"Congo, Dem. Rep.",Africa,Africa,Same region,4.4,1.95,1
+Uganda,Kenya,Africa,Africa,Same region,-4.4,0.49,1
+Uganda,Rwanda,Africa,Africa,Same region,0.9,0.87,1
+Uganda,South Sudan,Africa,Africa,Same region,9.3,4.26,1
+Uganda,Tanzania,Africa,Africa,Same region,-3.8,0.78,1
+Ukraine,Belarus,Europe,Europe,Same region,-0.9,0.53,1
+Ukraine,Hungary,Europe,Europe,Same region,-3.1,0.35,1
+Ukraine,Moldova,Europe,Europe,Same region,-2.3,0.86,1
+Ukraine,Poland,Europe,Europe,Same region,-5,0.31,1
+Ukraine,Romania,Europe,Europe,Same region,-2.6,0.35,1
+Ukraine,Russia,Europe,Europe,Same region,0.5,0.37,1
+Ukraine,Slovak Republic,Europe,Europe,Same region,-4.6,0.36,1
+Uruguay,Argentina,Americas,Americas,Same region,-0.1,1.19,1
+Uruguay,Brazil,Americas,Americas,Same region,0.5,1.65,1
+Uzbekistan,Afghanistan,Asia,Asia,Same region,3.8,5.32,1
+Uzbekistan,Kazakhstan,Asia,Asia,Same region,-2.4,0.29,1
+Uzbekistan,Kyrgyz Republic,Asia,Asia,Same region,-2.7,1.47,1
+Uzbekistan,Tajikistan,Asia,Asia,Same region,0.7,2.17,1
+Uzbekistan,Turkmenistan,Asia,Asia,Same region,1.5,0.6,1
+Venezuela,Brazil,Americas,Americas,Same region,-5.2,0.43,1
+Venezuela,Colombia,Americas,Americas,Same region,-8.4,0.46,1
+Venezuela,Guyana,Americas,Americas,Same region,2.9,0.11,1
+Vietnam,Cambodia,Asia,Asia,Same region,3,2.08,1
+Vietnam,China,Asia,Asia,Same region,-4.1,0.6,1
+Vietnam,Lao,Asia,Asia,Same region,9.8,1.73,1
+Yemen,Oman,Asia,Asia,Same region,-5.5,0.05,1
+Yemen,Saudi Arabia,Asia,Asia,Same region,-3,0.03,1
+Zambia,Angola,Africa,Africa,Same region,-2.8,0.53,1
+Zambia,Botswana,Africa,Africa,Same region,-8.4,0.22,1
+Zambia,"Congo, Dem. Rep.",Africa,Africa,Same region,0.3,2.52,1
+Zambia,Malawi,Africa,Africa,Same region,-0.4,2.33,1
+Zambia,Mozambique,Africa,Africa,Same region,-3.4,2.58,1
+Zambia,Namibia,Africa,Africa,Same region,-4.8,0.37,1
+Zambia,Tanzania,Africa,Africa,Same region,-7.9,1.01,1
+Zambia,Zimbabwe,Africa,Africa,Same region,-5,1.07,1
+Zimbabwe,Botswana,Africa,Africa,Same region,-3.5,0.2,1
+Zimbabwe,Mozambique,Africa,Africa,Same region,1.5,2.4,1
+Zimbabwe,South Africa,Africa,Africa,Same region,-0.1,0.26,1
+Zimbabwe,Zambia,Africa,Africa,Same region,5,0.93,1

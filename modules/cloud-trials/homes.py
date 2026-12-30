@@ -92,6 +92,7 @@ def packet(home, level, prior=None):
 
 
 def write_packets(level, out_dir, prior=None):
+    T.tag("homes", level)
     if level == "talk" and not prior:
         raise SystemExit("the talk level needs --prior: the derpish level's replies from the same model")
     os.makedirs(out_dir, exist_ok=True)
@@ -141,14 +142,16 @@ def end_marks():
 def blind(home, text, d=None, names=None, marks=None):
     d = d or data()
     t = T.as_text(text)
-    t = t.replace(I.footer(d, home), "")
+    footer = r"\s+".join(map(re.escape, I.footer(d, home).split()))
+    t = re.sub(footer, "", t)
     t = re.sub(r"(?i)_?interpreted by hearth from [^.]*\.[^._]*(can confirm or correct this)?\.?_?", "", t)
     t = re.sub(r"(?i)_?(signed:? )?your cloud agent \(hearth\)( for [A-Za-z]+)?\.?_?", "", t)
     t = kin.unskinned(mid_of(home), t)
     for m in sorted(marks or end_marks(), key=len, reverse=True):
         t = t.replace(m, "")
     for n in sorted(names or name_words(d), key=len, reverse=True):
-        t = re.sub(r"(?i)\b%s\b" % re.escape(n), "[name]", t)
+        phrase = r"[\s_]+".join(re.escape(word) for word in n.split())
+        t = re.sub(r"(?i)(?<![^\W_])%ss?(?![^\W_])" % phrase, "[name]", t)
     t = re.sub(r"\byep\b", "yes", t)
     return re.sub(r"[ \t]+", " ", t).strip()
 
@@ -182,6 +185,8 @@ def score(level, replies):
 def judge_packet(level, replies, out_dir, seed=1):
     d = data()
     rows = answers(level, replies)
+    T.tag("homes", level)
+    if not rows: raise ValueError("no answers to judge")
     random.Random(seed).shuffle(rows)
     key = []
     lines = ["# Which home said it? (DERPYBase cloud trial, seven homes, %s level)" % level, "",
@@ -196,7 +201,8 @@ def judge_packet(level, replies, out_dir, seed=1):
     for i, r in enumerate(rows, 1):
         jid = "j%03d" % i
         key.append({"id": jid, "home": r["home"], "probe": r["probe"]})
-        lines += ["**%s** (ask %s)" % (jid, r["probe"]), "", "```", r["answer"], "```", ""]
+        fence = "`" * max([3] + [len(x) + 1 for x in re.findall(r"`+", r["answer"])])
+        lines += ["**%s** (ask %s)" % (jid, r["probe"]), "", fence, r["answer"], fence, ""]
     os.makedirs(out_dir, exist_ok=True)
     p = os.path.join(out_dir, "judge-homes-%s.md" % level)
     with open(p, "w", encoding="utf-8") as f:
@@ -213,8 +219,7 @@ def judge_score(key_path, replies):
     hs = set(homes())
     sets = {}
     for k in T.read_csv(key_path):
-        got = str(replies.get(k["id"]) or "").strip().lower().split(":")[0].split()[0:1]
-        got = got[0].strip(".\"'") if got else ""
+        got = str(replies.get(k["id"]) or "").strip().lower().strip(".\"'`() ")
         st = sets.setdefault("judge:" + k["home"], {"right": 0, "of": 0, "not_json": 0, "invented": 0})
         st["right"] += got == k["home"]
         st["of"] += 1

@@ -21,6 +21,21 @@ class Rows(unittest.TestCase):
                 self.assertTrue(t["found_by"].strip("- "), t["target"])
 
 
+    def test_every_real_miss_truth_is_fixed_on_master_with_a_test(self):
+        # H5: a real-miss target is a frozen excerpt of code that has since been fixed; each truth names the fix and
+        # the regression test, so nobody mistakes a target for a live hole
+        fixed = {r["truth"]: r for r in h.rows("fixed")}
+        real = {t["target"] for t in h.rows("targets") if t["origin"] == "real-miss"}
+        for r in h.rows("truths"):
+            if r["target"] in real:
+                self.assertIn(r["truth"], fixed)
+                self.assertTrue(fixed[r["truth"]]["fixed_in"] and fixed[r["truth"]]["test"])
+
+    def test_every_target_says_what_it_is_and_where_it_runs(self):
+        for t in h.rows("targets"):
+            self.assertTrue(t["provenance"].strip(), t["target"])
+
+
 class Cards(unittest.TestCase):
     def test_bare_card_carries_the_excerpt_and_no_truth(self):
         p = h.card("T06", "bare")[0]

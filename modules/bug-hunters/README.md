@@ -28,6 +28,8 @@ python modules/bug-hunters/hunters.py next              # the cells we know leas
 
 Seven real misses from the C97 and C100 review rounds (PRs 130 and 136): five audience-gate leaks, a number that printed as 0, and a Sankey chart that hid its negative-flow note. In each case the author and at least one approving reviewer missed the bug, and Antigravity's next break-it round found it. Usability and accessibility targets come from seeded pages, since our real misses so far are mostly code.
 
+Every target is a frozen excerpt of our own code, never a live hole. Each one says what it is and where it runs ([targets.csv](rows/targets.csv) provenance: local SQLite test store or pure formatting, no network, accounts or credentials), and each real miss names the merged fix and the regression test that now guards it ([fixed.csv](rows/fixed.csv)). Check H5 refuses a real-miss truth that is still live on master: fix it first, then it may become a target.
+
 ## Rules it keeps
 
 - A model's claim counts only once a judge from another family has read it beside the sealed truths. A new claim counts only when it is shown from the code or a one-line input (P37).

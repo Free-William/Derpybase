@@ -63,6 +63,17 @@ def check():
             for i in every:
                 if i in text:
                     bad.append("H4 %s: names truth %s" % (t["target"], i))
+    fixed = by("fixed", "truth")
+    for t in targets.values():
+        if not t.get("provenance", "").strip():
+            bad.append("H5 %s: no provenance (what it is, where it runs)" % t["target"])
+    for r in truths:
+        if targets.get(r["target"], {}).get("origin") == "real-miss":
+            f = fixed.get(r["truth"])
+            if not f or not f["fixed_in"] or not f["test"]:
+                bad.append("H5 truth %s: a real miss with no fix and regression test in fixed.csv" % r["truth"])
+            elif f["live"] != "no":
+                bad.append("H5 truth %s: still live on master; fix it before it is a target" % r["truth"])
     return bad
 
 

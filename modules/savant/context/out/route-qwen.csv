@@ -1,0 +1,39 @@
+id,needs,detectors,router,detectors_then_router,top,origin,status
+q01,none,none,none,none,pm-status 0.458,meaning-router,proposed
+q02,none,none,none,none,rain-tank 0.611,meaning-router,proposed
+q03,none,none,none,none,receipt-scope 0.783,meaning-router,proposed
+q04,none,none,none,none,willows 0.601,meaning-router,proposed
+q05,none,none,none,none,parcel-returns 0.755,meaning-router,proposed
+q06,none,none,none,none,rain-tank 0.809,meaning-router,proposed
+q07,none,none,none,none,tester-breaks 0.715,meaning-router,proposed
+q08,none,bike-station,none,bike-station,bi 0.654,meaning-router,proposed
+q09,ledger parcel-returns,none,none,none,parcel-returns 0.846,meaning-router,proposed
+q10,rain-tank solar,rain-tank,none,rain-tank,rain-tank 0.852,meaning-router,proposed
+q11,electronic-music studio-suite,none,none,none,healthcare-developer 0.767,meaning-router,proposed
+q12,food-safety-inspector kitchen,none,none,none,food-safety-inspector 0.861,meaning-router,proposed
+q13,healthcare-developer willows,none,none,none,population-health 0.815,meaning-router,proposed
+q14,bi,none,none,none,solar 0.638,meaning-router,proposed
+q15,solar,none,none,none,solar 0.664,meaning-router,proposed
+q16,parcel-returns,parcel-returns,none,parcel-returns,booking 0.694,meaning-router,proposed
+q17,pm-status,none,none,none,pm-status 0.792,meaning-router,proposed
+q18,order-disputes,none,none,none,order-disputes 0.802,meaning-router,proposed
+q19,library-circulation,none,none,none,library-circulation 0.850,meaning-router,proposed
+q20,food-safety-inspector,none,none,none,food-safety-inspector 0.822,meaning-router,proposed
+q21,healthcare-developer,none,none,none,population-health 0.711,meaning-router,proposed
+q22,receipt-replay,none,none,none,parcel-returns 0.860,meaning-router,proposed
+q23,kitchen,none,none,none,food-safety-inspector 0.822,meaning-router,proposed
+q24,tester-breaks,tester-breaks,none,tester-breaks,food-safety-inspector 0.707,meaning-router,proposed
+q25,tabletop,none,none,none,tabletop 0.783,meaning-router,proposed
+q26,judged-events,none,none,none,pm-status 0.706,meaning-router,proposed
+q27,electronic-music,none,none,none,electronic-music 0.582,meaning-router,proposed
+q28,service-hours,none,none,none,studio-suite 0.706,meaning-router,proposed
+q29,rain-tank,rain-tank,rain-tank,rain-tank,rain-tank 0.865,meaning-router,proposed
+q30,bike-station,bike-station,none,bike-station,music-production 0.722,meaning-router,proposed
+q31,bike-desk,none,none,none,bike-desk 0.716,meaning-router,proposed
+q32,willows,none,none,none,kitchen 0.698,meaning-router,proposed
+q33,booking,none,library-circulation,library-circulation,library-circulation 0.615,meaning-router,proposed
+q34,food-safety,none,none,none,food-safety-inspector 0.834,meaning-router,proposed
+q35,healthcare-developer,none,none,none,healthcare 0.733,meaning-router,proposed
+q36,ironsworn,none,none,none,healthcare-developer 0.801,meaning-router,proposed
+q37,population-health,none,none,none,population-health 0.741,meaning-router,proposed
+q38,video-editing,video-editing,video-editing,video-editing,video-editing 0.609,meaning-router,proposed

@@ -3161,3 +3161,5 @@ at,by,item,attr,value
 2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,label,Route by meaning with a sentence-embedding or small chat model on a box (Ollama)
 2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,built
 2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,evidence,modules/savant/context/meaning/ollama_route.py
+2026-12-30T15:23:34Z,claude/context-meaning,fork:savant-context/meaning-box-model,result,"blind set 2: qwen3.5:4b 27/38, nomic 23, detectors 14; blind set 3 (pre-registered): detectors plus qwen 23, qwen 24, nomic 23, detectors 12"
+2026-12-30T15:23:34Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,tried

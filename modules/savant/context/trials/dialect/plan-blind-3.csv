@@ -6,3 +6,4 @@ nomic,no,meaning/ollama_route.py embed nomic-embed-text FILE (model column),sett
 qwen,no,meaning/ollama_route.py choose qwen3.5:4b FILE (model column),27 of 38 on blind set 2
 detectors then qwen,no,ollama_route.py choose output (detectors_then_model column),the precedence PR 159 shipped with; lost four Qwen pairs on set 2
 detectors plus qwen,yes,ollama_route.py combine (union of detector and Qwen picks),"chosen on blind set 2 (27 of 38, ties Qwen alone, keeps detector hits); set 3 is written by Qwen, so Qwen arms may be favoured: nomic and detectors are the cross-family checks"
+result,,"blind set 3: detectors 12, card 14, detectors then card 17, word vectors 12, nomic 23, qwen 24, detectors then qwen 23, detectors plus qwen 23 (primary)",scored after the plan was committed at ef95033b

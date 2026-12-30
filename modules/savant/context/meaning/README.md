@@ -1,6 +1,6 @@
 # Meaning router (fork, 2026-12-30)
 
-**Status: tried. Word vectors lost; a small chat model on a box won blind set 2; blind set 3 pre-registered.** Blind set 2 showed that the context detectors' word cues find the right package for only 6 of 25 fresh one-pack asks. This fork tests whether reading meaning does better. The detectors stay as the cheap first pass because they never routed a no-pack ask on either blind set. The router is asked only when they're silent, and it only proposes rows (`origin` meaning-router, `status` proposed).
+**Status: tried on three blind sets. Models that read meaning (an embedding model or a small chat model) roughly double the word cues on fresh asks; general word vectors don't help.** Blind set 2 showed that the context detectors' word cues find the right package for only 6 of 25 fresh one-pack asks. This fork tests whether reading meaning does better. The detectors stay as the cheap first pass because they never routed a no-pack ask on either blind set. The router is asked only when they're silent, and it only proposes rows (`origin` meaning-router, `status` proposed).
 
 ## Arm 1: general word vectors (spaCy `en_core_web_md`), in this container
 
@@ -48,3 +48,24 @@ A 4-billion-parameter model reading one line per package nearly doubles the word
 ## Blind set 3 (Qwen-written), pre-registered
 
 The arms and the primary arm are fixed in [`../trials/dialect/plan-blind-3.csv`](../trials/dialect/plan-blind-3.csv) before any arm sees set 3. The primary is **detectors plus Qwen (union)**, chosen on blind set 2. Set 3 was written by a Qwen model, so the Qwen arms may be favoured there. Nomic and the detectors are the checks from other model families.
+
+### Blind set 3 results (Qwen-written, seal `d929a61b`, matched)
+
+Codex on BEAST ran the model arms at `ef95033b`, the commit that fixed the plan. The other arms were scored here. The rows are in `../out/*-asks-qwen.csv` and `../out/route-*-asks-qwen.csv`.
+
+| Arm | Exactly right (38) | One-pack (25) | Two-pack (5) | No-pack (8) |
+|---|---|---|---|---|
+| Derpish word lookup | 8 | | | |
+| Context detectors | 12 | 5 | 0 | 7 |
+| Savant card score | 14 | | | |
+| Detectors, then card | 17 | | | |
+| Word vectors (spaCy), behind detectors | 12 | 5 | 0 | 7 |
+| Nomic embeddings | 23 | **18** | 0 | 5 |
+| Qwen 3.5 4B | **24** | 13 | 3 | **8** |
+| Detectors, then Qwen | 23 | 14 | 2 | 7 |
+| **Detectors plus Qwen (pre-registered primary)** | 23 | 13 | 3 | 7 |
+
+- **The primary arm scored 23 of 38, against 12 for the detectors alone.** The union cost one ask against Qwen alone: a detector sent a gas-station question to the bike-station package, where Qwen rightly said none.
+- **Qwen writing the asks didn't give Qwen much of an edge.** Nomic, from another model family, scored 23 against Qwen's 24. Across sets 2 and 3, the two model arms sit at 23 to 27 of 38, while word-based arms sit at 12 to 17.
+- **Each model arm has a strength.** Nomic finds the single package best (17 to 18 of 25). Qwen is the only arm that gets two-package asks (5 of 5, then 3 of 5) and says "none" most reliably.
+- **The detectors still fire wrongly on their own sometimes,** and the union inherits that. The next pre-registered idea: Qwen decides, Nomic fills in when Qwen says none on an ask the detectors flagged. Choose on sets 2 and 3, then score a fourth blind set.

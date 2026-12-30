@@ -48,6 +48,7 @@ import io
 import json
 import os
 import random
+import decimal
 import re
 import uuid
 import zipfile
@@ -433,7 +434,9 @@ def _num_text(v):
     readers don't take (PR130-R2-AG-03, Antigravity)."""
     if float(v).is_integer():
         return str(int(v))
-    return ("%.15f" % v).rstrip("0").rstrip(".")
+    # repr's shortest round-trip digits, written out in full: "%.15f" printed 1e-16 as 0 (PR130-R3-AG-02, Antigravity)
+    t = format(decimal.Decimal(repr(float(v))), "f")
+    return t.rstrip("0").rstrip(".") if "." in t else t
 
 
 def _q(name):

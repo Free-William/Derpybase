@@ -235,6 +235,9 @@ class Py:
     def anyneg(self, xs):
         return any(x is not None and x < -1e-9 for x in xs)
 
+    def either(self, a, c):
+        return bool(a or c)
+
     def gap(self, v, g):
         return g if v > 0 else 0
 
@@ -347,6 +350,9 @@ class Dax:
         showed the note on equal totals)."""
         return self.var(None, " || ".join("(%s < -0.000000001)" % x for x in xs) or "FALSE()")
 
+    def either(self, a, c):
+        return self.var(None, "(%s || %s)" % (a, c))
+
     def gap(self, v, g):
         return self.var(None, "IF(%s > 0, %d, 0)" % (v, g))
 
@@ -401,6 +407,8 @@ def layout(sk, cx):
         TD = T
         for i, order in enumerate(sk.order):
             TD = cx.top(TD, cx.add(*[dv[(i, k)] for k in order]) if order else 0)
+        # a pair that is never positive isn't drawn, so its negatives aren't in fvs; the sheet then runs past the net
+        # total (TD > T), and that says so too (PR130-R3-AG-01, Antigravity)
         negs = list(nv.values()) + [v for f in fvs for v in f.values()]
         P.append(("open", dx, dy, GOP[age], cx.pos(T)))
         P.append(("sheet", SX0 - 18, SY0 - 18, SX1 - SX0 + 300, SH + 36, front))
@@ -441,7 +449,7 @@ def layout(sk, cx):
         if front:
             tot = cx.measure(0, {})
             P.append(("title", cx.month(0), cx.money(tot)))
-            P.append(("note", "Includes negative flows; they are not drawn, and the total nets them.", cx.anyneg(negs)))
+            P.append(("note", "Includes negative flows; they are not drawn, and the total nets them.", cx.either(cx.anyneg(negs), cx.more(TD, T))))
         P.append(("close",))
     # time ruler: every month's total on the shared scale, the selected one in indigo, incomplete ones hatched
     n = len(sk.months)

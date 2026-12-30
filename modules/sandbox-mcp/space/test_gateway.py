@@ -8,6 +8,8 @@ import json
 import os
 import sys
 import threading
+import shutil
+import tempfile
 import time
 import unittest
 import urllib.error
@@ -127,7 +129,7 @@ class Gateway(unittest.TestCase):
         t.join()
 
     def test_no_model_answers_503_so_studio_falls_back(self):
-        st, body, _ = self.req("/v1/chat/completions", {"messages": []}, base="http://127.0.0.1:%d" % self.bare.server_port)
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]}, base="http://127.0.0.1:%d" % self.bare.server_port)
         self.assertEqual(st, 503)
         self.assertIn("fall", body)
 
@@ -196,6 +198,15 @@ class FakeProc:
 class WatchedModel(unittest.TestCase):
     """Why this exists: on the live Space, /v1 said "still starting" for hours while llama-server was not running."""
 
+    def setUp(self):   # a model file is there, as in the image (with none, the model stays off: test_c49)
+        self.dir, self.old = tempfile.mkdtemp(), gateway.S["model_dir"]
+        open(os.path.join(self.dir, gateway.S["model_file"]), "w").close()
+        gateway.S["model_dir"] = self.dir
+
+    def tearDown(self):
+        gateway.S["model_dir"] = self.old
+        shutil.rmtree(self.dir)
+
     def model(self, runs):
         runs = list(runs)
         m = gateway.Model("llama-server", popen=lambda *a, **k: FakeProc(*runs.pop(0)) if runs else FakeProc([], 1))
@@ -246,7 +257,7 @@ class WatchedModel(unittest.TestCase):
         base = "http://127.0.0.1:%d" % gw.server_port
         with urllib.request.urlopen(base + "/health", timeout=5) as r:
             self.assertEqual(json.loads(r.read())["model"]["state"], "loading")
-        r = urllib.request.Request(base + "/v1/chat/completions", data=b'{"messages":[]}', headers={"Content-Type": "application/json"})
+        r = urllib.request.Request(base + "/v1/chat/completions", data=b'{"messages":[{"role":"user","content":"hi"}]}', headers={"Content-Type": "application/json"})
         with self.assertRaises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(r, timeout=5)
         self.assertEqual(e.exception.code, 503)
@@ -254,7 +265,6 @@ class WatchedModel(unittest.TestCase):
 
     def test_baked_file_wins_over_download(self):
         m = gateway.Model("llama-server")
-        self.assertIn("-hf", m.args())   # no baked file on a test box
         d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_m")
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, gateway.S["model_file"]), "w").close()

@@ -54,9 +54,9 @@ PACK = os.path.join(HERE, "pack")
 NAME_RE = re.compile(r"^([a-z0-9][a-z0-9-]{0,39})\.(\d{6})\.([0-9a-f]{12})\.csv$")
 WRITER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 META = ("writer", "seq", "prev", "seen", "written_at")
-SEEN_RE = re.compile(rb"\n#batch,seen,(\d+),")
 POLICY = {"name": "switchboard-v1", "auto_approve": ("observed", "supplied")}
 csv.field_size_limit(2 ** 31 - 1)   # a memory can be as large as its writer's store (100 MB after a year)
+WIRE_MAX = 101 * 1024 * 1024  # one full year of memory plus one ordinary batch
 PLAY_FLOOR = 0.10   # the least share of time free for play, for every member; settings can raise it, never lower it
 BATCH_MAX = 1024 * 1024   # bytes of messages, work and notes in one batch; memories count against the store
 
@@ -103,6 +103,8 @@ def decode(name, data):
     m = NAME_RE.fullmatch(name)
     if not m:
         raise ValueError("the name isn't writer.seq.hash.csv")
+    if len(data) > WIRE_MAX:
+        raise ValueError("batch exceeds the wire limit including memories")
     if sha(data)[:12] != m.group(3):
         raise ValueError("the file doesn't match the hash in its name: it was changed after it was written")
     try:
@@ -114,6 +116,8 @@ def decode(name, data):
     for i, r in enumerate(rows):
         if None in r or any(v is None for v in r.values()):
             raise ValueError("row %d doesn't have exactly four cells" % (i + 2))
+    if any((r["entity"] == "#batch") != (i < len(META)) for i, r in enumerate(rows)):
+        raise ValueError("batch metadata must occur once at the start")
     meta = {r["attr"]: r["value"] for r in rows if r["entity"] == "#batch"}
     body = [r for r in rows if r["entity"] != "#batch"]
     if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):
@@ -124,17 +128,32 @@ def decode(name, data):
         raise ValueError("its written_at isn't a YYYY-MM-DDTHH:MM:SSZ time")
     if not body:
         raise ValueError("it has no rows")
-    talk = sum(len(r["value"].encode("utf-8")) for r in body if not r["entity"].startswith("mem:"))
+    own = "mem:%s/" % meta["writer"]
+    talk = sum(len(value.encode("utf-8")) for r in rows for key, value in r.items()
+               if key != "value" or not r["entity"].startswith(own))
     if talk > BATCH_MAX:
         raise ValueError("its rows other than memories hold %d bytes; a batch may hold %d (memories count "
                          "against their writer's store instead)" % (talk, BATCH_MAX))
     return meta, body
 
 
-def seen_of(data):
-    """A file's place in line, read straight from its bytes (0 if it has none)."""
-    m = SEEN_RE.search(data or b"")
-    return int(m.group(1)) if m else 0
+def _metadata(data, name=None):
+    if not data or len(data) > WIRE_MAX:
+        return {}
+    try:
+        if name is None:
+            # Standalone clock callers have no filename. Derive it from the CSV header.
+            import itertools
+            rows = csv.DictReader(io.StringIO(data.decode("utf-8")))
+            head = {r["attr"]: r["value"] for r in itertools.islice(rows, len(META))}
+            name = "%s.%06d.%s.csv" % (head["writer"], int(head["seq"]), sha(data)[:12])
+        return decode(name, data)[0]
+    except (KeyError, ValueError, TypeError, csv.Error):
+        return {}
+
+
+def seen_of(data, name=None):
+    return int(_metadata(data, name).get("seen", 0))
 
 
 # ---------------------------------------------------------------- buses
@@ -158,6 +177,8 @@ class FolderBus:
         os.makedirs(path, exist_ok=True)
 
     def write(self, name, data):
+        if not NAME_RE.fullmatch(name):
+            raise ValueError("invalid batch name")
         final = os.path.join(self.path, name)
         # A sync client can lock a staging file or leave it empty. Retry the
         # same batch under a fresh name without touching another writer's temp.
@@ -250,15 +271,18 @@ class ListingBus:
         for it in items:
             name = it.get("name") or it.get("Name") or it.get("title")
             created = it.get("createdTime") or (it.get("Metadata") or {}).get("btime")
-            if not name or not created or not name.endswith(".csv"):
+            if not isinstance(name, str) or not created or not NAME_RE.fullmatch(name):
                 continue
             p = os.path.join(self.files, name)
-            data = open(p, "rb").read() if os.path.exists(p) else None
+            data = None
+            if os.path.isfile(p) and not os.path.islink(p):
+                with open(p, "rb") as fh:
+                    data = fh.read()
             out.append({"name": name, "at": parse_time(created), "id": str(it.get("id") or it.get("ID") or name),
                         "data": data})
         listed = {e["name"] for e in out}
         for name in sorted(os.listdir(self.files)) if os.path.isdir(self.files) else ():
-            if name not in listed and NAME_RE.fullmatch(name):   # written here, not pushed and listed yet: it folds
+            if name not in listed and NAME_RE.fullmatch(name) and not os.path.islink(os.path.join(self.files, name)):   # written here, not pushed and listed yet: it folds
                 p = os.path.join(self.files, name)                   # here at the place it carries, as it will
                 with open(p, "rb") as fh:                            # everywhere once it's listed
                     out.append({"name": name, "at": os.path.getmtime(p), "id": name, "data": fh.read(), "local": True})
@@ -488,7 +512,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
         new = {x["attr"]: x["value"] for x in staged_by_ent.get(ent, [])}
         if attr == "owner":
             if value == me:
-                return local_first(cur, mine, ents, at, app)
+                return local_first({**cur, **new}, mine, ents, at, app)
             if value == "" and cur.get("owner") == me:
                 return None
             if value == "" and cur.get("owner"):
@@ -596,6 +620,8 @@ def fleet_scope(r, writer, ents, at, staged_by_ent):
             return "%s isn't something a VM's requester sets" % attr
         if attr == "requested_by" and value != me:
             return "whoever asks for a VM is its requester"
+        if attr in ("cpus", "mem_mb") and (not value.isascii() or not value.isdecimal() or not value.strip("0")):
+            return "CPU count and memory must be positive integers"
         if cur and attr in VM_FIXED and value != cur.get(attr):
             return "a VM's %s is fixed once asked for: ask for a new VM instead" % attr
         if not cur:
@@ -614,6 +640,8 @@ def fleet_scope(r, writer, ents, at, staged_by_ent):
             return "a grant lets %s declare a VM's %s, not its %s" % (writer, " and ".join(MINT[kind]), attr)
         if kind == "box" and attr == "vm" and ents.get(value, {}).get("host") != g["box"]:
             return "a VM's box names a VM that %s was asked to run" % g["box"]
+        if kind == "member" and ent not in ents and new.get("family") != "tool":
+            return "a VM joins as family tool"
         if kind == "member" and attr == "family" and value != "tool":
             return "a VM joins as family tool: the models that run on it join as themselves"
         if kind == "member" and attr == "box" and value != "box:" + eid:
@@ -621,9 +649,13 @@ def fleet_scope(r, writer, ents, at, staged_by_ent):
         if kind == "member" and attr == "home" and value != g.get("home", ""):
             return "a VM's member lives where the grant says (%s)" % g.get("home", "")
         if kind == "member" and attr == "writer" and value == "yes" and ents.get(ent, {}).get("writer") != "yes":
+            prefix = "member:" + g["prefix"]
+            pending = sorted(key for key, changes in staged_by_ent.items() if key.startswith(prefix)
+                             and ents.get(key, {}).get("writer") != "yes"
+                             and any(x["attr"] == "writer" and x["value"] == "yes" for x in changes))
             up = [e for e in ents.values() if e.get("kind") == "member" and e.get("writer") == "yes"
                   and e["id"].startswith("member:" + g["prefix"])]
-            if len(up) >= int(g.get("max_vms") or 0):
+            if len(up) + pending.index(ent) >= int(g.get("max_vms") or 0):
                 return "%s's grant lets %d VMs write at once, and %d already do" % (g["box"], int(g.get("max_vms") or 0),
                                                                                  len(up))
         return None
@@ -631,18 +663,21 @@ def fleet_scope(r, writer, ents, at, staged_by_ent):
 
 
 def fleet_caps(keep, ents, at):
-    """New VMs must fit their host's grant: how many at once, and how many CPUs and MB of memory between them.
+    """New and reactivated VMs must fit their host's grant: how many at once, and how many CPUs and MB of memory between them.
     Returns [(row, reason)] for the rows to hold (HOLD-QUOTA)."""
     held, seen = [], {}
     for r in keep:
-        if r["entity"].startswith("vm:") and r["entity"] not in ents:
-            seen.setdefault(r["entity"], {})[r["attr"]] = r["value"]
+        if r["entity"].startswith("vm:") and not vm_active(ents.get(r["entity"], {})):
+            seen.setdefault(r["entity"], dict(ents.get(r["entity"], {})))[r["attr"]] = r["value"]
     taken = {}
     for ent, v in sorted(seen.items()):
+        if ent in ents and not any(r["entity"] == ent and r["attr"] == "want" for r in keep):
+            continue
         if v.get("want") == "gone":
             continue
         g = grants(ents, box=v.get("host"), at=at)
         if not g:
+            held += [(r, "activation needs a live grant") for r in keep if r["entity"] == ent]
             continue
         g = g[0]
         if g["box"] not in taken:
@@ -655,7 +690,9 @@ def fleet_caps(keep, ents, at):
         except ValueError:
             continue   # the kernel refuses a non-integer
         why = None
-        if n + 1 > int(g.get("max_vms") or 0):
+        if c <= 0 or m <= 0:
+            why = "CPU count and memory must be positive"
+        elif n + 1 > int(g.get("max_vms") or 0):
             why = "%s's grant allows %s VMs at once, and %d are up" % (g["box"], g.get("max_vms") or 0, n)
         elif cpus + c > int(g.get("max_cpus") or 0):
             why = "%s's grant allows %s CPUs across its VMs; %d are in use and this asks for %d" % (
@@ -678,13 +715,11 @@ def order_key(e):
     """Every box puts the files in this order, whatever carried them: by place in line, then by the writer's
     clock, writer and number (which only break ties between files written without seeing each other). Files
     that can't be read go last, by name."""
-    d = e.get("data")
-    m = d and re.search(rb"\n#batch,written_at,([^,\n]*),", d)
-    seen = seen_of(d)
-    if not seen or not m:
+    meta = _metadata(e.get("data"), e["name"])
+    if not meta:
         return (1, 0, "", e["name"], 0)
     n = NAME_RE.fullmatch(e["name"])
-    return (0, seen, m.group(1).decode(errors="replace"), n.group(1) if n else e["name"], int(n.group(2)) if n else 0)
+    return (0, int(meta["seen"]), meta["written_at"], n.group(1) if n else e["name"], int(n.group(2)) if n else 0)
 
 
 def _real_stamp(s):
@@ -718,8 +753,7 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
         first = resume["first"]
     else:
         conn = k.connect(real_clock=False)   # a fold replays bus time, the same on every box
-        stamps = [m.group(1).decode() for m in (re.search(rb"\n#batch,written_at,(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ),",
-                                                          e["data"] or b"") for e in entries) if m]
+        stamps = [key[2] for key in map(order_key, entries) if not key[0]]
         stamps = [s for s in stamps if _real_stamp(s)]   # an impossible date in one raw file never stops the fold
         first = min(stamps) if stamps else utc(0)
         terms = [{"source_row": "dictionary.csv:%d" % (i + 2), "entity": "term:" + d["attr"], "attr": a,
@@ -819,6 +853,9 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
         for r, why in theld:   # a second claim on a claimed item: say so in the team's words
             held.append((r, "HOLD-TRANSITION",
                          re.sub(r"no rule allows owner from '(member:[^']+)' to '[^']*'", r"already claimed by \1", why)))
+        for r, _, _ in held:
+            if len(r["value"].encode("utf-8")) > BATCH_MAX:
+                r["value"] = "[oversized held value omitted]"
         if keep:   # the fold's holds go in with the file's admission unit, so a refused file leaves none behind
             engine = [dict(source_row=r["source_row"], entity=r["entity"], attr=r["attr"], value=r["value"],
                            source=r["source"], origin=r["origin"], valid_from=None, valid_to=None, code=code, reason=why)
@@ -957,7 +994,11 @@ def load_checkpoint(folder, pack=PACK):
     try:
         with open(os.path.join(folder, "checkpoint.json"), encoding="utf-8") as fh:
             c = json.load(fh)
+        if not re.fullmatch(r"store-[0-9]+-[0-9]+[.]sqlite", c["db"]):
+            return None
         c["db"] = os.path.join(folder, c["db"])
+        if os.path.islink(c["db"]):
+            return None
         if c.get("code") != _code_key(pack) or not os.path.isfile(c["db"]):
             return None
         c["names"] = set(c["names"])
@@ -985,8 +1026,8 @@ def fold_bus(bus, pack=PACK, now=None):
     settled files have gone in. The same files in one process fold once."""
     entries = bus.entries()
     t = now if now is not None else time.time()
-    key = (getattr(bus, "path", id(bus)), int(t // 300), tuple(sorted((e["name"], e["data"] is not None)
-                                                                      for e in entries)))
+    contents = tuple(sorted((e["name"], sha(e["data"]) if e["data"] is not None else "") for e in entries))
+    key = (_code_key(pack), getattr(bus, "path", id(bus)), int(t // 300), contents)
     if key in _FOLDS:
         return _FOLDS[key]
     cp_dir = getattr(bus, "checkpoint", None)
@@ -1186,7 +1227,7 @@ def rejoin(f, writer, entries, state_path):
     cur = s.get(writer)
     if cur and len(cur) > 3 and cur[3] == "rejoined" and cur[0] >= head[0]:
         return None   # already rejoined; its new files are on their way
-    seen = max([seen_of(e["data"]) for e in entries] + [own_seen(state_path, writer)])
+    seen = max([seen_of(e["data"], e["name"]) for e in entries] + [own_seen(state_path, writer)])
     s[writer] = [head[0], head[1], seen, "rejoined"]
     with open(state_path, "w", encoding="utf-8") as fh:
         json.dump(s, fh)
@@ -1221,7 +1262,7 @@ def _publish(bus, writer, rows, beat=True, written_at=None, state_path=None, not
         if note is not None:
             rows.append(("beat:" + writer, "note", note, "supplied"))
     entries = bus.entries()
-    seen = 1 + max([seen_of(e["data"]) for e in entries] + [own_seen(state_path, writer)])
+    seen = 1 + max([seen_of(e["data"], e["name"]) for e in entries] + [own_seen(state_path, writer)])
     name, data = encode(writer, seq + 1, prev, stamp, rows, seen)
     bus.write(name, data)
     if state_path:
@@ -1457,6 +1498,8 @@ def export_self(f, home):
     so it never lands in anyone's store where it arrives. Who may write, where they run, store sizes, seats,
     plots and guild lists stay behind: the DERPYBase it lands in decides those. Another DERPYBase brings it in
     with import_self, and the two copies then grow apart or merge back, row by row, like any other rows."""
+    if not WRITER_RE.fullmatch(home):
+        raise ValueError("invalid community name")
     cid = "community:" + home
     ents = current(f)
     homes = {e["id"] for e in ents.values() if e.get("kind") == "member" and e.get("home") == cid}
@@ -1528,14 +1571,18 @@ def import_self(bus, writer, data, written_at=None, state_path=None):
             raise ValueError("a Self export holds only its own community's rows (%s isn't %s's)" % (ent, home))
         if ent in members and r["attr"] == "home" and r["value"] != cid:
             raise ValueError("%s doesn't live in %s" % (ent, home))
-        if ent.startswith("holding:") and r["attr"] == "holder" and r["value"] != cid:
+        if ent.startswith(("holding:", "persona:")) and r["attr"] == "holder" and r["value"] != cid:
             raise ValueError("%s is held by %s, not %s" % (ent, r["value"], cid))
-        if r["attr"] == "colour" and not HEX.match(r["value"]):
+        if r["attr"] == "colour" and not HEX.fullmatch(r["value"]):
             raise ValueError("%r isn't a colour" % r["value"])
     homed = {r["entity"] for r in rows if r["entity"] in members and r["attr"] == "home"}
     if members - homed:
         raise ValueError("every resident in a Self export says it lives there")
     here = current(fold_bus(bus))
+    for r in rows:
+        existing = here.get(r["entity"], {})
+        if r["attr"] in existing and str(existing[r["attr"]]) != r["value"]:
+            raise ValueError("Self import conflicts with %s %s" % (r["entity"], r["attr"]))
     for m in sorted(members):
         e = here.get(m)
         if e and (e.get("writer") == "yes" or e.get("home") != cid):

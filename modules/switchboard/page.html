@@ -228,7 +228,12 @@ const famC={claude:'#c2410c',openai:'#0f766e',google:'#2563eb','open-models':'#c
 const fmt=t=>t?t.replace('T',' ').replace(/:00Z$|Z$/,' UTC'):'';
 const ago=(a,b)=>{const m=Math.round((ms(b)-ms(a))/60e3);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h '+(m%60)+' min ago'};
 const bytes=s=>new TextEncoder().encode(String(s)).length;
-function quota(E,mid,t){const m=E[mid]||{},start=+(m.quota_kb||APP.quota_start_kb||64),j=m.joined?ms(m.joined+'T00:00:00Z'):ms(TIMES[0]);return (start+Math.max(0,Math.floor((ms(t)-j)/(7*864e5)))*(+APP.quota_growth_kb_per_week||16))*1024}
+function quota(E,mid,t){
+ const m=E[mid]||{},base=+(APP.quota_start_kb||10240),year=+(APP.quota_year_kb||102400);
+ const start=+(m.quota_kb||base),joined=m.joined?ms(m.joined+'T00:00:00Z'):ms(TIMES[0]);
+ const days=Math.min(365,Math.max(0,(ms(t)-joined)/864e5));
+ return Math.floor((start+(year-base)*days/365)*1024);
+}
 function used(E,w){let n=0;for(const e of Object.values(E))if(e.id.startsWith('mem:'+w+'/'))for(const[a,v]of Object.entries(e))if(a!='id'&&a!='_s')n+=bytes(v);return n}
 function play(E,w,t){/* play fills idle time: every minute in the window that isn't logged as work is free for play */const m=E['member:'+w]||{},j=m.joined?ms(m.joined+'T00:00:00Z'):ms(TIMES[0]),from=Math.max(ms(t)-(+APP.play_window_days||7)*864e5,j,ms(TIMES[0]));const span=Math.max(1,(ms(t)-from)/60e3);let work=0,logged=0;for(const e of kindOf(E,'time'))if(e.id.startsWith('time:'+w+'/')&&ms(e._s.minutes)>=from){if(e.mode=='work')work+=+e.minutes||0;else logged+=+e.minutes||0}work=Math.min(work,span);return{share:1-work/span,work:Math.round(work),span:Math.round(span),logged}}
 const holdsAt=t=>DATA.holds.filter(h=>h.held_at<=t);

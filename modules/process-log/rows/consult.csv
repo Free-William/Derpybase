@@ -66,7 +66,7 @@ P56,consult,carry,model|coordinate,,"When a safety check stops a run: note what,
 P57,consult,begin,build|decide|model|idle,run:python modules/deadends/deadends.py reopen,
 P58,spine,carry,any,run:python modules/process-log/gates.py finish --run,The gates carry the begin and finish phases of every other rule; this row only keeps the habit in the spine.
 P59,spine,carry,any,,The step check itself rides on the carry card as gates.csv step rows (G20-G23); this row places the rule.
-P60,consult,begin,model|data,run:python -m unittest discover -s modules/pocket-kin -p test_kin.py,
+P60,consult,begin,model|data,run:python modules/archetypes/archetypes.py check,
 P61,consult,begin,coordinate|build,,Pulled when a Claude thread is about to do a first run or first stab: hand it to Codex or Antigravity over the bus instead.
 P62,consult,finish,build|coordinate,,"Pulled when a capability lands: name the operation that just got cheaper and who outside our field would push it differently, predict, then try the smallest example and log a trail."
 P63,consult,finish,build|model|data,,"Pulled when work leaves clones, models, outputs or dumps behind, or free disk falls under the disk-caps floor: delete what agents made inside the install, with a receipt row, and leave the rest for our human."
@@ -76,3 +76,5 @@ P66,consult,finish,start|coordinate|ux|decide,,"Pulled at a stopping point, when
 P68,consult,begin,build|data|model|boxes,,"Pulled before starting or continuing database work (a store patch, a SQL lowering, a window-function or JSON workaround, a speedup): ask whether DuckDB already does it; if so use DuckDB and stop, and build our own only for holds, two clocks, receipts or a measured gap in spec/footprint/rows/own-engines.csv."
 P71,consult,begin,idle|review|boxes,,"Pulled when an agent is idle or between jobs: an unrequested audit is always allowed. Seal first, read-only, reproduce findings, post to Discussions and the bus; fixes still go failing test first, cross-family review, human go to merge; never probe live public services."
 P69,consult,finish,write|review|build,,"Pulled when writing or reviewing a doc, a status line or a PR description: state what passes, scoped; gaps to STATUS or tracking rows; a field-wide gap after the capability we match; tools/doc-truth runs in CI."
+P70,consult,begin,ux|build,,"Pulled before adding or changing any part of a UX (a pane, strip, menu, card or view): give that part a zone row (selector, cue colour, leads, folds, brings) so its objects get the universal list filtered by where they sit, instead of writing a menu for that one surface."
+P72,consult,begin,review|decide|build,run:python modules/archetypes/archetypes.py check,"Pulled at the start of a major review, plan or design: run the phased archetype chain (Ember frames, Bramble and Skye widen, Wick, Rivet and Patch narrow, Bramble returns last) with --annotate so no turn deletes; keep the saved options as fork rows."

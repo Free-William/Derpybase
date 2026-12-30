@@ -93,5 +93,78 @@ pr = {'number': 9, 'title': 'x', 'draft': True, 'created_at': '2026-12-01T00:00:
 ok(('S8', 'pr-9') in swept([], '2026-12-08T01:00:00Z', prs=[pr]), 'a draft PR untouched for a week is flagged')
 ok(('S8', 'pr-9') not in swept([], '2026-12-08T01:00:00Z', prs=[dict(pr, draft=False)]), 'a ready PR is not')
 ok(tasks.check(dict(T, sweeps=T['sweeps'] + [{'id': 'X', 'rule': 'P1', 'match': 'lane=open;bogus', 'since': 'touched', 'max_hours': '1', 'flag': 'f'}])) != [], 'a sweep row with an unknown match term is refused')
+
+# P71 TSK-03: a new ask or a new wait starts clean, so old answers and old re-checks don't speak for it
+ask2 = base + [['claude', 'n', 'needs', 'will'], ['will', 'n', 'answer', 'Yes'], ['claude', 'n', 'needs', 'will']]
+i, h = run(ask2);                                                  ok(h == [] and not i['n'].get('answer') and i['n']['needs'] == 'will', 'a new ask clears the answer to the last one', i['n'].get('answer'))
+ok(('S5', 'n') in swept(ask2 + [['claude', 'n', 'asked_again', '2']], '2026-12-08T01:00:00Z'), 'an ask repeated after an older answer is still flagged')
+# antigravity TSK-S5-01: the repeat count belongs to the ask it counted, so a fresh ask after an answer starts at none
+fresh = base + [['claude', 'n', 'needs', 'will'], ['claude', 'n', 'asked_again', '2'], ['will', 'n', 'answer', 'Yes'], ['claude', 'n', 'needs', 'will']]
+i, h = run(fresh);                                                 ok(h == [] and not i['n'].get('asked_again'), 'an answer clears the repeat count of its ask', i['n'].get('asked_again'))
+ok(('S5', 'n') not in swept(fresh, '2026-12-08T01:00:00Z'), 'a fresh ask after an answered, repeated one is not flagged as repeated')
+ok(('S5', 'n') in swept(fresh + [['claude', 'n', 'asked_again', '2']], '2026-12-08T01:00:00Z'), 'and is flagged once it is itself repeated twice')
+rb = w + [['claude', 'n', 'rechecked', 'still open'], ['codex', 'n', 'status', 'running']]
+i, h = run(rb);                                                    ok(h == [] and not i['n'].get('rechecked') and not i['n'].get('found'), 'leaving blocked clears the re-check of that wait', i['n'].get('rechecked'))
+sticky = rb + [['claude', 'n', 'needs', 'will'], ['will', 'n', 'answer', 'Yes'], ['codex', 'n', 'blocked_on', 'new'], ['codex', 'n', 'status', 'blocked'], ['codex', 'n', 'needs', 'will']]
+got = swept(sticky, '2026-12-08T01:00:00Z')
+ok(('S2', 'n') not in got and ('S1', 'n') not in got, 'a fresh wait with a fresh ask is neither answered nor stale', got)
+ok(('S1', 'n') in swept(sticky, '2026-12-10T01:00:00Z'), 'and it goes stale 48 hours on, with no old re-check to hide it')
+bad_t = dict(T, log=T['log'] + [{'at': '2026-02-30T99:99:99Z', 'by': 'will', 'item': 'n', 'attr': 'note', 'value': 'x'}])
+ok(any('2026-02-30T99:99:99Z' in b for b in tasks.check(bad_t)), 'a time with the right shape but no such date is refused')
+ok(any('item id is empty' in b for b in tasks.check(dict(T, log=T['log'] + [{'at': '2026-12-08T00:00:00Z', 'by': 'will', 'item': '', 'attr': 'note', 'value': 'x'}]))), 'an empty item id is refused')
+# P71 TSK-02: the PR link base is an http(s) address, never a javascript: one
+ok(any('pr_url' in b for b in tasks.check(dict(T, app=[r if r['key'] != 'pr_url' else dict(r, value='javascript:alert(1)//') for r in T['app']]))), 'a javascript: pr_url is refused')
+
+# P71 TSK-02/03/04, on a copy of the rows: the build, append, add and import
+import csv, io, json, re, shutil, tempfile, contextlib
+tmp = tempfile.mkdtemp(prefix='tasks-test-')
+try:
+    rows = os.path.join(tmp, 'rows'); shutil.copytree(tasks.ROWS, rows)
+    tasks.ROWS, tasks.OUT = rows, os.path.join(tmp, 'tasks.html')
+    def cli(*argv):
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out): rc = tasks.main(list(argv))
+        except SystemExit as e: return 'refused', str(e)
+        return rc or 0, out.getvalue()
+    with open(os.path.join(rows, 'log.csv'), 'a', newline='', encoding='utf-8') as fh:
+        csv.writer(fh, lineterminator='\n').writerows([['2026-12-08T00:00:00Z', 'will', 'inj', 'title', 'Say /*JS*/ and /*ROWS*/ here'],
+                                                        ['2026-12-08T00:00:00Z', 'will', 'inj', 'area', 'team'], ['2026-12-08T00:00:00Z', 'will', 'inj', 'status', 'open']])
+    with contextlib.redirect_stdout(io.StringIO()): tasks.build()
+    page = open(tasks.OUT, encoding='utf-8').read()
+    js = re.search(r'<script>window\.TASKS_ROWS=(.*?);</script>', page, re.S)
+    ok(js and 'const R = window.TASKS_ROWS' not in js.group(1) and json.loads(js.group(1).replace('<\\/', '</'))['log'][-3]['value'] == 'Say /*JS*/ and /*ROWS*/ here',
+       'a title that says /*JS*/ is built as text, not a second copy of the script')
+    ok(page.count('const R = window.TASKS_ROWS') == 1, 'the script is in the page once')
+    # append: a row the same as one already held is new, and held
+    with open(os.path.join(rows, 'log.csv'), 'a', newline='', encoding='utf-8') as fh:
+        csv.writer(fh, lineterminator='\n').writerow(['2026-12-08T00:00:01Z', 'will', 'inj', 'status', 'checked'])
+    n0 = len(tasks.load()['log'])
+    dup = os.path.join(tmp, 'dup.csv')
+    with open(dup, 'w', newline='', encoding='utf-8') as fh: fh.write('at,by,item,attr,value\n2026-12-08T00:00:01Z,will,inj,status,checked\n')
+    rc, msg = cli('import', dup)
+    ok(rc == 'refused' and 'held' in msg and len(tasks.load()['log']) == n0, 'importing a copy of an already-held row is held, nothing written', (rc, msg))
+    # BOM: a spreadsheet-saved CSV imports, and a BOM log reads
+    bom = os.path.join(tmp, 'bom.csv')
+    with open(bom, 'wb') as fh: fh.write(b'\xef\xbb\xbfat,by,item,attr,value\r\n2026-12-08T00:00:02Z,will,inj,note,from a spreadsheet\r\n')
+    rc, msg = cli('import', bom)
+    ok(rc == 0 and tasks.load()['log'][-1]['value'] == 'from a spreadsheet', 'a CSV with a BOM imports', (rc, msg))
+    lp = os.path.join(rows, 'log.csv'); body = open(lp, 'rb').read()
+    with open(lp, 'wb') as fh: fh.write(b'\xef\xbb\xbf' + body)
+    try: got = len(tasks.read('log'))
+    except SystemExit as e: got = str(e)
+    ok(got == n0 + 1, 'a log.csv with a BOM reads', got)
+    # add: an empty slug and a slug we already have both make a new item, never touch an old one
+    rc, msg = cli('add', '!!!', '--area', 'team', '--by', 'will')
+    items, _ = tasks.fold(tasks.load())
+    ok(rc == 0 and '' not in items and items.get('item', {}).get('title') == '!!!', 'a title with no letters gets an id, not an empty one', (rc, msg))
+    rc, msg = cli('add', 'inj', '--area', 'studio', '--by', 'will')
+    items, _ = tasks.fold(tasks.load())
+    ok(rc == 0 and items['inj']['area'] == 'team' and items.get('inj-2', {}).get('area') == 'studio', 'a title whose id is taken becomes a new item', (rc, msg))
+    ok(cli('add', 'x', '--area', 'team', '--id', 'inj')[0] == 'refused', 'an --id that is taken is refused')
+    ok(cli('add', 'x', '--area', 'team', '--id', '')[0] == 'refused', 'an empty --id is refused')
+    ok(cli('sweep', '--at', '2026-02-30T00:00:00Z')[0] == 'refused', 'a sweep at an impossible time is refused, not a traceback')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
 print('tasks gate: %d checks, %d failed' % (total, fails))
 sys.exit(1 if fails else 0)

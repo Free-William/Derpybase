@@ -71,6 +71,381 @@ def key_coverage_warnings(doc):
     return out
 
 
+class C97Round2(unittest.TestCase):
+    """C97R2-07 and C97R2-08 (Antigravity, master 228d5b77), written from its replay before the fix."""
+    t0, t1, t2 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"
+
+    def store(self, terms, fields):
+        c = k.connect()
+        sl.install(c, self.t0)
+        ob.install(c, self.t0)
+        for name, typ, extra in terms:
+            sl.admit_rows(c, "t-" + name, [("term:" + name, "meaning", name), ("term:" + name, "type", typ), ("term:" + name, "owner", "t")]
+                          + [("term:" + name, a, v) for a, v in extra.items()], self.t0)
+        for name, role, kind, src, extra in fields:
+            F = "field:" + name
+            sl.admit_rows(c, "f-" + name, [(F, "role", role), (F, "label", name), (F, "entity_kind", kind), (F, "source_attr", src),
+                                           (F, "sensitivity", "public")] + [(F, a, v) for a, v in extra.items()], self.t0)
+        return c
+
+    def test_07_a_name_needing_quotes_runs(self):
+        c = self.store([("paid-amt", "decimal", {"unit": "USD", "grain": "claim"}), ("svc_date", "date", {})],
+                       [("paid-amt", "measure", "claim", "paid-amt", {"aggregation": "sum", "additivity": "additive"}),
+                        ("svc_date", "dimension", "claim", "svc_date", {})])
+        sl.admit_rows(c, "d1", [("claim:1", "paid-amt", "100"), ("claim:1", "svc_date", "2026-06-15")], self.t0)
+        doc, _ = ob.export(c, self.t0, audience="public")
+        ds = next(d for d in doc["datasets"] if d["name"] == "claim")
+        self.assertEqual(len(c.execute(ds["source"]).fetchall()), 1)
+        m = next(f for f in ds["metrics"] if f["name"] == "paid-amt")
+        self.assertIn('"paid-amt"', m["expression"]["sql"])
+        c.execute("SELECT %s FROM (%s) AS source" % (m["expression"]["sql"], ds["source"])).fetchall()
+
+    def _metrics_at(self, names, values):
+        """Each named USD measure reads its own source attribute; day on t0, amounts on t2. Returns {cutoff: {metric: result}}."""
+        c = self.store([("day", "date", {})] + [(n, "decimal", {"unit": "USD", "grain": "claim"}) for n in names],
+                       [("day", "dimension", "claim", "day", {})]
+                       + [(n, "measure", "claim", n, {"aggregation": "sum", "additivity": "additive"}) for n in names])
+        sl.admit_rows(c, "d1", [("claim:1", "day", "2026-01-01")], self.t0)
+        sl.admit_rows(c, "d2", [("claim:1", n, v) for n, v in zip(names, values)], self.t2)
+        out = {}
+        for at in (self.t0, self.t2):
+            doc, _ = ob.export(c, at, audience="public")
+            ds = next(d for d in doc["datasets"] if d["name"] == "claim")
+            # by the field's own name: one that shares a column's name under casefold is sent as name_2 (C97 star helpers)
+            out[at] = {ob._semname(m): c.execute("SELECT %s FROM (%s) AS source" % (m["expression"]["sql"], ds["source"])).fetchone()[0]
+                       for m in ds["metrics"] if ob._semname(m) in names}
+            self.assertEqual([f["name"] for f in ds["fields"] if f["name"] == "entity"], ["entity"])   # the key stays
+        return out
+
+    def test_pr125_names_sql_reads_as_one_column_each_read_their_own_value(self):
+        # Codex, bd71f71d: 'paid' and 'PAID' were one column to SQLite (both metrics read 11); 'Paid' too
+        got = self._metrics_at(["paid", "PAID"], ["10", "11"])
+        self.assertEqual(got[self.t2], {"paid": 10, "PAID": 11})
+        self.assertEqual(got[self.t0], {"paid": None, "PAID": None})
+        got = self._metrics_at(["Paid", "PAID"], ["10", "11"])   # neither name is the folded one
+        self.assertEqual(got[self.t2], {"Paid": 10, "PAID": 11})
+
+    def test_pr125_an_attribute_named_entity_never_reads_the_key(self):
+        # Codex: a measure over attribute 'entity' read the row key 'claim:1' and cast it to 0
+        got = self._metrics_at(["entity"], ["10"])
+        self.assertEqual(got[self.t2], {"entity": 10})
+        self.assertEqual(got[self.t0], {"entity": None})
+
+    def test_pr125_01_a_column_not_yet_populated_is_null_at_the_cutoff(self):
+        # 125-01: exported at t0, before paid's first row, the metric failed with 'no such column source.paid'
+        got = self._metrics_at(["paid"], ["10"])
+        self.assertEqual(got, {self.t0: {"paid": None}, self.t2: {"paid": 10}})
+
+    def test_pr125_02_a_reserved_word_is_a_column(self):
+        # 125-02: a measure named 'order' went out bare: syntax error near order
+        got = self._metrics_at(["order", "paid-amt"], ["10", "12"])
+        self.assertEqual(got[self.t2], {"order": 10, "paid-amt": 12})
+        self.assertEqual(ob._ident("order"), '"order"')
+        self.assertEqual(ob._ident("hw_claim_id"), "hw_claim_id")   # a plain name stays bare
+
+    def test_07_a_kind_dated_at_the_cutoff_is_read_at_the_cutoff(self):
+        c = self.store([("paid", "decimal", {"unit": "USD", "grain": "claim"}), ("plan", "text", {})],
+                       [("paid", "measure", "claim", "paid", {"aggregation": "sum", "additivity": "additive"}),
+                        ("plan", "dimension", "member", "plan", {})])
+        sl.admit_rows(c, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-06-30"), ("member:1", "plan", "Silver", "2026-07-01", "2026-12-31"),
+                                ("claim:1", "paid", "100")], self.t0, origin="observed", source="s1")
+        sl.admit_rows(c, "d3", [("member:1", "plan", "Flat", None, None)], self.t2, origin="observed", source="s1")
+        doc, _ = ob.export(c, self.t0, audience="public")
+        mem = [d for d in doc["datasets"] if d["name"] == "member"]
+        # at t0 member was dated (two spans): one row per entity would collapse them, so it doesn't travel as a view
+        self.assertEqual(mem, [], mem and c.execute(mem[0]["source"]).fetchall())
+
+    def test_08_holds_count_on_their_own_kind(self):
+        c = self.store([("paid", "decimal", {"unit": "USD", "grain": "claim"}), ("member_key", "text", {}), ("plan", "text", {}),
+                        ("tier_code", "code", {"allowed": "A|B"}), ("claim_tier", "code", {"allowed": "A|B"}), ("member_tier", "code", {"allowed": "A|B"})],
+                       [("paid", "measure", "claim", "paid", {"aggregation": "sum", "additivity": "additive"}),
+                        ("member_key", "dimension", "claim", "member_key", {}), ("plan", "dimension", "member", "plan", {}),
+                        ("claim_tier", "dimension", "claim", "tier_code", {}), ("member_tier", "dimension", "member", "tier_code", {})])
+        sl.admit_rows(c, "d1", [("member:1", "plan", "Gold"), ("member:1", "tier_code", "ZZ"), ("member:2", "plan", "Silver"),
+                                ("member:2", "tier_code", "ZZ"), ("claim:1", "paid", "100"), ("claim:1", "member_key", "member:1"),
+                                ("claim:1", "tier_code", "A")], self.t0, origin="observed", source="src")
+        doc, _ = ob.export(c, self.t0, audience="public")
+        desc = {f["name"]: f.get("description") or "" for d in doc["datasets"] for f in d.get("fields", [])}
+        self.assertNotIn("Held:", desc["claim_tier"])
+        self.assertIn("Held: 2 value(s)", desc["member_tier"])
+
+
+class C97Round4(unittest.TestCase):
+    """C97 star helpers (Codex, master 228d5b7731): member dimensions named dim_sk, valid_from and valid_to lost
+    all 15 definition rows on the round trip, each receipted native, with no import warning."""
+    # name, kind, role: the member's star helpers (and a casefold twin), the fact's provider join column (casefold) and,
+    # as a measure, the fact's star join column; ordinary_alias is the control; month reads the time series' own month
+    # column, so it takes the helper's place (the in-place path)
+    CLASH = [("dim_sk", "member", "dimension"), ("valid_from", "member", "dimension"), ("valid_to", "member", "dimension"),
+             ("entity", "member", "dimension"), ("DIM_SK", "member", "dimension"), ("ordinary_alias", "member", "dimension"),
+             ("PROVIDER_KEY", "hwclm", "dimension"), ("Dim_Sk", "hwclm", "measure"), ("month", "member_month", "dimension")]
+    names = [n for n, _, _ in CLASH]
+
+    @classmethod
+    def setUpClass(cls):
+        conn, d = ob.demo_store()
+        at = d.LATER_AT
+        rows = []
+        for name, kind, role in cls.CLASH:
+            src = {"member": "plan_code", "hwclm": "adj_type", "member_month": "@month"}[kind]
+            kind = "member" if kind == "member_month" else kind
+            rows += [("field:" + name, a, v) for a, v in (("entity_kind", kind), ("label", name), ("role", role),
+                                                          ("sensitivity", "internal"), ("source_attr", src))]
+            if role == "measure":
+                rows.append(("field:" + name, "aggregation", "count_distinct"))
+        sl.admit_rows(conn, "alias-check", rows, at)
+        sl.build_star(conn, "hwclm", "member", "service_from", "member_key", at, audience="restricted")
+        sl.build_snowflake(conn, "hwclm", ["provider", "practice"], at, audience="restricted")
+        sl.build_timeseries(conn, "member", at, audience="restricted")
+        for s in ("surface:star", "surface:snowflake", "surface:timeseries_member"):
+            sl.witness(conn, s, d.WITNESS_REQUESTS, at)
+        cls.conn, cls.d, cls.at = conn, d, at
+        cls.doc, cls.receipt = ob.export(conn, at)
+
+    def test_every_definition_row_comes_back_exactly(self):
+        before = ob.layer_rows(self.conn, "internal")[0]
+        after, imp = ob.import_doc(rt(self.doc))
+        for n in self.names:
+            want = sorted(tuple(r) for r in before if r[0] == "field:" + n)
+            got = sorted(tuple(r)[:len(want[0])] for r in after if r[0] == "field:" + n)
+            self.assertEqual(len(want), 5 + (n == "Dim_Sk"), n)
+            self.assertEqual(got, want, n)
+        self.assertEqual([i for i in imp["items"] if i["status"] in ("refused", "not applied")], [])
+
+    def test_the_helpers_and_keys_stay_as_they_were(self):
+        ds = {d["name"]: d for d in self.doc["datasets"]}
+        mem = ds["member"]
+        self.assertEqual(mem["primary_key"], ["dim_sk"])
+        for col in ("dim_sk", "entity", "valid_from", "valid_to"):
+            got = [f for f in mem["fields"] if f["name"] == col]
+            self.assertEqual(len(got), 1, col)
+            self.assertEqual(got[0]["expression"]["sql"], col)
+            self.assertTrue(ob._ours(got[0]).get("helper"), col)
+        for d in self.doc["datasets"]:   # one name per column, as SQL reads names
+            names = [x["name"].casefold() for x in d["fields"] + d["metrics"]]
+            self.assertEqual(len(names), len(set(names)), d["name"])
+        for r in self.doc["relationships"]:   # every join column is the helper, not a field that borrowed its name
+            for side, cols in (("from", r["from_columns"]), ("to", r["to_columns"])):
+                for col in cols:
+                    f = next(x for x in ds[r[side]]["fields"] if x["name"] == col)
+                    self.assertNotIn("field", ob._ours(f) or {}, (r["name"], col))
+                    self.assertNotIn("plan_code", f["expression"]["sql"], (r["name"], col))
+                    self.assertNotIn("adj_type", f["expression"]["sql"], (r["name"], col))
+        self.assertEqual(key_coverage_warnings(self.doc), [])
+        month = [f for f in ds["member_month"]["fields"] if f["name"] == "month"]   # the field took the helper's place
+        self.assertEqual([(f["expression"]["sql"], ob._semname(f)) for f in month], [("month", "month")])
+        self.assertFalse(ob._ours(month[0]).get("helper"))
+
+    def test_a_renamed_field_says_so_and_keeps_its_name(self):
+        items = {i["item"]: i for i in self.receipt["items"] if i["kind"] in ("field", "metric")}
+        home = {n: kind for n, kind, _ in self.CLASH}
+        sent = {(d["name"], ob._semname(x)): x["name"] for d in self.doc["datasets"] for x in d["fields"] + d["metrics"]
+                if not (ob._ours(x) or {}).get("helper") and not (ob._ours(x) or {}).get("copy_of")}
+        for n in self.names:
+            self.assertIn((home[n], n), sent, n)
+            renamed = n not in ("ordinary_alias", "month")
+            self.assertEqual(items[n]["status"], "fallback" if renamed else "native", n)
+            self.assertEqual(sent[home[n], n] != n, renamed, (n, sent[home[n], n]))
+            if renamed:
+                self.assertIn("sent as %s" % sent[home[n], n], items[n]["detail"])
+        self.assertNotEqual(sent["member", "dim_sk"].casefold(), sent["member", "DIM_SK"].casefold())
+
+    def test_the_ossie_sql_reads_a_renamed_field_by_its_own_name(self):
+        # the new fields aren't approved, so plan() won't answer them: each reads plan_code, so it must group like plan_code
+        def run(dim):
+            return sorted(self.conn.execute(ob.ossie_query(self.doc, "claim_count", [dim])).fetchall(), key=str)
+        want = run("plan_code")
+        self.assertTrue(want)
+        for n in ("dim_sk", "valid_from", "valid_to", "entity", "DIM_SK", "ordinary_alias"):
+            self.assertEqual(run(n), want, n)
+        self.assertIn('"f__%s"' % next(x["name"] for d in self.doc["datasets"] if d["name"] == "member" for x in d["fields"]
+                                       if ob._semname(x) == "dim_sk" and not ob._ours(x).get("helper")),
+                      ob.ossie_query(self.doc, "claim_count", ["dim_sk"]))
+
+    def test_an_edit_to_a_renamed_field_proposes_against_its_own_name(self):
+        doc = rt(self.doc)
+        f = next(x for d in doc["datasets"] if d["name"] == "member" for x in d["fields"]
+                 if ob._semname(x) == "dim_sk" and not ob._ours(x).get("helper"))
+        self.assertNotEqual(f["name"], "dim_sk")
+        f["display_name"] = "Surrogate, edited"
+        rows, _ = ob.import_doc(doc)
+        subj = [r[2] for r in rows if r[1] == sl.P + "subject" and r[0].startswith("proposal:ossie")]
+        self.assertEqual(subj, ["field:dim_sk"])
+
+
+class C97Round6(unittest.TestCase):
+    """PR 125 round 6: Antigravity's PR125-R3-AG-02, R4-AG-01 and R3-AG-03 (r4 recheck on b6b8d5149e6e), and
+    Codex's C97 tall metrics (master 228d5b7731), each written from its replay before the fix."""
+    t0 = "2026-01-01T00:00:00Z"
+    store = C97Round2.store
+
+    def _join_store(self, field_name, card, edge_policy=None, snowflake=True):
+        c = self.store([("day", "date", {}), ("amt", "decimal", {"unit": "USD", "grain": "claim", "period_anchor": "day"}),
+                        ("order", "text", {}), ("member_ref", "text", {}), ("plan", "text", {})],
+                       [("day", "dimension", "claim", "day", {}),
+                        ("amt", "measure", "claim", "amt", {"aggregation": "sum", "additivity": "additive"}),
+                        (field_name, "dimension", "claim", "order", {"transform": "left3"} if not snowflake else {}),
+                        ("plan", "dimension", "member", "plan", {})])
+        sl.admit_rows(c, "j", [("edge:c-m", "from", "kind:claim"), ("edge:c-m", "kind", sl.P + "joins"),
+                               ("edge:c-m", "to", "kind:member"), ("edge:c-m", "rule", "c to m"),
+                               ("edge:c-m", sl.P + "join_from", "order"), ("edge:c-m", sl.P + "cardinality", card)],
+                      self.t0, **({"policy": edge_policy} if edge_policy else {}))
+        sl.admit_rows(c, "d1", [("member:1", "plan", "Gold"), ("claim:1", "day", "2026-01-01"), ("claim:1", "amt", "100"),
+                                ("claim:1", "order", "member:1")], self.t0)
+        if snowflake:
+            sl.admit_rows(c, "surf-tall", [("surface:tall", a, v) for a, v in (
+                ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"),
+                ("built_at", "live"), ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"),
+                ("audience", "restricted"), ("assumes", ""), ("witness", "passed"))], self.t0, origin="observed",
+                source="surface-generator")
+            sl.build_snowflake(c, "claim", ["member"], self.t0, audience="public")
+            sl.witness(c, "surface:snowflake", [{"measures": ["amt"], "dimensions": [], "audience": "public"},
+                                                {"measures": ["amt"], "dimensions": ["plan"], "audience": "public"}], self.t0)
+        return c
+
+    def test_ag02_a_snowflake_join_on_a_reserved_word_parses(self):
+        # export (one_to_one) and witness (many_to_one) failed: near "order": syntax error; a field named 'order' over the
+        # join column itself went out as order_2
+        for field_name in ("member_ref", "order"):
+            for card in ("one_to_one", "many_to_one"):
+                c = self._join_store(field_name, card)
+                doc, rec = ob.export(c, self.t0, audience="public")
+                claim = next(d for d in doc["datasets"] if d["name"] == "claim")
+                cols = {f["name"]: f["expression"]["sql"] for f in claim["fields"]}
+                self.assertEqual(cols.get("order"), '"order"', (field_name, card, cols))
+                self.assertEqual(ob._semname(next(f for f in claim["fields"] if f["name"] == "order")), "order")
+                status = [i["status"] for i in rec["items"] if i["item"] == field_name]
+                self.assertEqual(status, ["native"], (field_name, card))
+                w = ob.witness(c, doc, [{"measures": ["amt"], "dimensions": ["plan"], "audience": "public"}],
+                               audience="public", known_at=self.t0)
+                self.assertEqual([x["result"] for x in w], ["match"], (field_name, card, w))
+
+    def test_r4_ag01_an_unapproved_edge_reserves_no_name(self):
+        # a proposed join edge sends no relationship, yet renamed the field over its column to ref_key_2 (fallback)
+        c = self._join_store("order", "many_to_one", edge_policy={"name": "hold", "auto_approve": ()}, snowflake=False)
+        doc, rec = ob.export(c, self.t0, audience="public")
+        self.assertEqual(doc["relationships"], [])
+        claim = next(d for d in doc["datasets"] if d["name"] == "claim")
+        self.assertEqual([f["name"] for f in claim["fields"] if ob._semname(f) == "order"], ["order"])
+        self.assertEqual([i["status"] for i in rec["items"] if i["item"] == "order"], ["native"])
+
+    def test_r3_ag03_true_and_false_are_columns(self):
+        # a bare true or false is SQLite's literal 1 or 0 when no column of that name is in scope
+        self.assertEqual((ob._ident("true"), ob._ident("FALSE")), ('"true"', '"FALSE"'))
+
+    def test_tall_counts_answer_for_themselves_in_any_order(self):
+        # three sums over paid_delta named fact_count, entity_count and paid_control: on tall, fact_count answered 3095 and
+        # entity_count 377 or the sum, by metric order; fact_count_2 is a measure's own name too (a preoccupied suffix)
+        c, d = ob.demo_store()
+        at = d.LATER_AT
+        c.create_function("CONCAT", -1, lambda *a: "".join(str(x) for x in a if x is not None))
+        names = ["fact_count", "entity_count", "paid_control", "fact_count_2"]
+        sl.admit_rows(c, "tall-check", [("field:" + n, kk, v) for n in names for kk, v in dict(
+            entity_kind="hwclm", label=n, role="measure", aggregation="sum", additivity="additive", sensitivity="internal",
+            source_attr="paid_delta", transform="none").items()], at)
+        sl.build_star(c, "hwclm", "member", "service_from", "member_key", at, audience="restricted")
+        sl.witness(c, "surface:star", d.WITNESS_REQUESTS, at)
+        doc, rec = ob.export(c, at)
+        tall = next(s for s in doc["datasets"] if s["name"] == "tall")
+        n_facts, n_ents = c.execute("SELECT COUNT(*), COUNT(DISTINCT entity) FROM (%s)" % tall["source"]).fetchone()
+        paid = c.execute(ob.ossie_query(doc, "paid_control", dataset="hwclm")).fetchone()[0]
+        self.assertNotIn(paid, (n_facts, n_ents))
+        for d_ in doc["datasets"]:
+            seen = [x["name"].casefold() for x in d_["fields"] + d_["metrics"]]
+            self.assertEqual(len(seen), len(set(seen)), d_["name"])
+        for flip in (False, True):
+            if flip:
+                tall["metrics"].reverse()
+            got = {n: c.execute(ob.ossie_query(doc, n, dataset="tall")).fetchone()[0] for n in ("fact_count", "entity_count")}
+            self.assertEqual(got, {"fact_count": n_facts, "entity_count": n_ents}, flip)
+            copies = {ob._ours(m)["copy_of"]: m for m in tall["metrics"] if (ob._ours(m) or {}).get("copy_of") in names}
+            self.assertEqual(sorted(copies), sorted(names))
+            for n, m in copies.items():
+                self.assertEqual(c.execute("SELECT %s FROM %s AS d0" % (m["expression"]["sql"].replace("source.", "d0."),
+                                                                    ob._ds_sql(tall))).fetchone()[0], paid, n)
+                self.assertEqual(c.execute(ob.ossie_query(doc, n, dataset="hwclm")).fetchone()[0], paid, n)
+        mapped = {i["item"]: i["detail"] for i in rec["items"] if i["item"].startswith("tall.")}
+        for n, m in copies.items():
+            if m["name"] != n:
+                self.assertIn("copy of %s on tall is sent as %s" % (n, m["name"]), mapped.get("tall." + m["name"], ""), n)
+        self.assertEqual(sorted(k_[5:] for k_ in mapped), sorted(m["name"] for n, m in copies.items() if m["name"] != n))
+
+    def test_renamed_tall_copies_answer_by_their_sent_names(self):
+        # PR125 R6 (Codex): a copy sent to tall as fact_count_2 answered with tall's own count or raised
+        # StopIteration when asked for by the name an Ossie consumer sees; with and without a preoccupied suffix
+        for names in (["fact_count", "entity_count", "paid_control"],
+                      ["fact_count", "entity_count", "paid_control", "fact_count_2"]):
+            c, d = ob.demo_store()
+            at = d.LATER_AT
+            c.create_function("CONCAT", -1, lambda *a: "".join(str(x) for x in a if x is not None))
+            sl.admit_rows(c, "tall-check", [("field:" + n, kk, v) for n in names for kk, v in dict(
+                entity_kind="hwclm", label=n, role="measure", aggregation="sum", additivity="additive",
+                sensitivity="internal", source_attr="paid_delta", transform="none").items()], at)
+            sl.build_star(c, "hwclm", "member", "service_from", "member_key", at, audience="restricted")
+            sl.witness(c, "surface:star", d.WITNESS_REQUESTS, at)
+            doc, _ = ob.export(c, at)
+            tall = next(s for s in doc["datasets"] if s["name"] == "tall")
+            n_facts, n_ents = c.execute("SELECT COUNT(*), COUNT(DISTINCT entity) FROM (%s)" % tall["source"]).fetchone()
+            paid = c.execute(ob.ossie_query(doc, "paid_control", dataset="hwclm")).fetchone()[0]
+            renamed = [m["name"] for m in tall["metrics"] if (ob._ours(m) or {}).get("copy_of") in names
+                       and m["name"] != ob._ours(m)["copy_of"]]
+            self.assertIn("entity_count_2", renamed, names)   # tall's own fact_count and entity_count hold the plain names
+            self.assertTrue(any(n.startswith("fact_count_") for n in renamed), (names, renamed))
+            for flip in (False, True):
+                if flip:
+                    tall["metrics"].reverse()
+                for n in renamed:
+                    self.assertEqual(c.execute(ob.ossie_query(doc, n, dataset="tall")).fetchone()[0], paid, (names, n, flip))
+                got = {n: c.execute(ob.ossie_query(doc, n, dataset="tall")).fetchone()[0] for n in ("fact_count", "entity_count")}
+                self.assertEqual(got, {"fact_count": n_facts, "entity_count": n_ents}, (names, flip))
+            with self.assertRaises(KeyError):
+                ob.ossie_query(doc, "no_such_metric", dataset="tall")
+
+
+class C97Round10(unittest.TestCase):
+    """PR125-R6-AG-01 (Antigravity, R6-R9 recheck on 4265b929): SQLite drops a subquery alias "true" or "false"
+    (any case) and names the column columnN, so a dimension over attribute 'true' read the string 'true' and a measure
+    over 'false' failed with no such column. Written from the replay before the fix."""
+    t0 = "2026-01-01T00:00:00Z"
+    store = C97Round2.store
+
+    def _tf_store(self, dim_attr, meas_attr):
+        money = {"unit": "USD", "grain": "claim", "period_anchor": "day"}
+        c = self.store([("day", "date", {}), ("amt", "decimal", money), (dim_attr, "text", {}), (meas_attr, "decimal", money),
+                        ("flag_t", "text", {}), ("sum_f", "decimal", money)],
+                       [("day", "dimension", "claim", "day", {}),
+                        ("amt", "measure", "claim", "amt", {"aggregation": "sum", "additivity": "additive"}),
+                        ("flag_t", "dimension", "claim", dim_attr, {}),
+                        ("sum_f", "measure", "claim", meas_attr, {"aggregation": "sum", "additivity": "additive"})])
+        sl.admit_rows(c, "surf-tall", [("surface:tall", a, v) for a, v in (
+            ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"),
+            ("built_at", "live"), ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"),
+            ("audience", "restricted"), ("assumes", ""), ("witness", "passed"))], self.t0, origin="observed",
+            source="surface-generator")
+        sl.admit_rows(c, "d1", [("claim:1", "day", "2026-01-01"), ("claim:1", "amt", "100"),
+                                ("claim:1", dim_attr, "YES_VAL"), ("claim:1", meas_attr, "42")], self.t0)
+        return c
+
+    def test_attributes_named_true_and_false_read_their_values(self):
+        for dim_attr, meas_attr in (("true", "false"), ("TRUE", "FALSE"), ("order", "select")):   # the last is the control
+            c = self._tf_store(dim_attr, meas_attr)
+            doc, _ = ob.export(c, self.t0, audience="public")
+            claim = next(d for d in doc["datasets"] if d["name"] == "claim")
+            self.assertEqual([r[0] for r in c.execute("SELECT * FROM (%s) LIMIT 0" % claim["source"]).description
+                              if r[0].startswith("column")], [], dim_attr)
+            w = ob.witness(c, doc, [{"measures": ["amt"], "dimensions": ["flag_t"], "audience": "public"},
+                                    {"measures": ["sum_f"], "dimensions": ["day"], "audience": "public"}],
+                           audience="public", known_at=self.t0)
+            self.assertEqual([x["result"] for x in w], ["match", "match"], (dim_attr, w))
+            self.assertEqual(c.execute(ob.ossie_query(doc, "amt", ["flag_t"])).fetchall(), [("YES_VAL", 100)], dim_attr)
+            self.assertEqual(c.execute(ob.ossie_query(doc, "sum_f", ["day"])).fetchall(), [("2026-01-01", 42)], dim_attr)
+
+    def test_the_reserved_view_names_are_rows(self):
+        self.assertTrue({"entity", "true", "false"} <= {n.casefold() for n in ob.VIEW_RESERVED})
+        self.assertEqual(ob._view_columns(["True", "x", "FALSE", "Entity"]),
+                         {"True": "True_2", "x": "x", "FALSE": "FALSE_2", "Entity": "Entity_2"})
+
+
 class Export(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

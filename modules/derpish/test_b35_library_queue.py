@@ -22,9 +22,9 @@ def test_waiting_readers():
         assert not d.round_trip(lang, name, SCOPE)
     problems = [(k, why) for k, ok, why in d.check(lang) if not ok]
     assert not problems, problems
-    loaded = compiler.load_python(lang, *key)
+    loaded = compiler.load_python(lang, *key, data="sandbox")
     ns = {}
-    exec(compiler.to_python(lang, *key), ns)
+    exec(compiler.to_python(lang, *key, data="sandbox"), ns)
     count = cancel_errors = priority_errors = 0
     with (Path(d.PACKS) / PACK / "queue-cases.csv").open() as f:
         for case in csv.DictReader(f):

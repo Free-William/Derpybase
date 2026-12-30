@@ -37,7 +37,7 @@ Apart from the adapters, which talk to outside tools we don't control and stay t
 
 That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line is open to being rebuilt and tried more than one way; the database underneath is not ours to replace.
 
-It runs on DuckDB by default, bundled, or on the database you already run (Postgres, Snowflake, SQLite and others) through a thin adapter, with Parquet as the open file format for data coming in and going out. What we add is the curation on top: the rows, the gate, the semantic layer and the reuse. Holds instead of guesses, two clocks and receipts are guarantees written as SQL on the host; anything faster of our own is optional and checked against the host's answer.
+DERPYBase bundles DuckDB by default for large queries and Studio's big tables. The reference kernel runs the gate, store and semantic layer on SQLite. You can import and export data through Postgres and Parquet. Hosting the store on Postgres or Snowflake is proposed. DERPYBase adds curation on top of the database through reusable rows, the gate and the semantic layer. The design calls for SQL on the host to enforce holds instead of guesses, two clocks and receipts. Any faster implementation we build is optional and must match the host's answer.
 
 Security works the way it does everywhere else: people sign in through your identity provider, and the host database or BI tool enforces who sees which rows and columns with its own policies, written out from our rights rows. Our own rights evaluator stays as the check those policies must agree with, and the extras (four-eyes changes, who-could-see audits, an AI acting for a person, people's requests) sit on top as options.
 
@@ -56,7 +56,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,500 lines of Python and SQLite plus its rules as rows, 402 witness checks, 171 deliberate breaks all caught |  |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,500 lines of Python and SQLite plus its rules as rows, 404 witness checks, 171 deliberate breaks all caught |  |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs |  |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Studio](studio.md), [Enterprise](enterprise.md) |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |
@@ -67,4 +67,4 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 | [Effects as intake](../modules/effects/README.md) | Files, the clock and chance come in as logged rows, so a run replays exactly from its log, byte for byte |  |
 <!-- parts:end -->
 
-**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 88 tests and 402 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.
+**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 88 tests and 404 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

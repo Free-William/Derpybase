@@ -1,0 +1,14 @@
+finding,contract,regression
+SW-01,Clock and admission read one initial CSV metadata block,test_sw01_csv_clock
+SW-02,Positive capacity and live grant limits apply on activation and to all new tool writers,test_sw02_positive_capacity
+SW-02,Resumed requests consume grant capacity,test_sw02_resumption
+SW-02,Writer slots count all staged mints,test_sw02_grant_counts_the_whole_batch
+SW-03,Count all fields except own memory values against 1 MiB and cap raw files at 101 MiB,test_sw03_account_for_labels
+SW-04,Constrain batch names and checkpoint and community filenames before file access,test_sw04_bus_names
+SW-05,Use staged tiers and preserve existing community attributes and holder identity,test_sw05_local_claim
+SW-06,Bind cached folds to pack and content and align daily quota display,test_sw06_cache
+SW-06,Require an attempt for claims and evidence for manual recovery,test_sw06_attempt
+FL-01,Require bearer authorization and one bounded decimal body length,test_fl01_length_contract
+FL-02,Only list valid batch names and tolerate unavailable mirror data,test_fl02_mirror_listing
+FL-03,Release published writers on failed creation and derive suffix from grant prefix,test_fl03_failed_create_releases_slot
+FL-04,Quote guest commands and escape QEMU separators and preserve the tick timestamp,test_fl04_paths

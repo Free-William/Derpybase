@@ -103,7 +103,9 @@ class Step1Connect(Base):
                          "postgresql://db.example/wh?schema=s&sslmode=require")
 
     def test_password_in_the_query_string_stays_off_the_command_line(self):
-        pg = dbc.connect("postgresql://db.example/wh?user=will&password=hunter2&schema=s")
+        from unittest.mock import patch
+        with patch.object(dbc.shutil, "which", return_value="psql"):
+            pg = dbc.connect("postgresql://db.example/wh?user=will&password=hunter2&schema=s")
         self.assertNotIn("hunter2", pg._libpq)
         self.assertEqual(pg._env()["PGPASSWORD"], "hunter2")
 
@@ -676,6 +678,50 @@ class PostgresLive(Step5Publish):
 
     def test_witness_by_sqlite_matches_studio(self):
         pass
+
+
+class C97Round5Witness(unittest.TestCase):
+    """C97R3-06 (Antigravity, master 228d5b77): a ratio whose denominator has rows and whose numerator has none is a
+    real 0, as evaluate(), the DAX ('+ 0') and the multi-fact Tableau calculation (ZN) give it; the witness said 'no
+    eligible result'. Written from Antigravity's replay before the fix."""
+
+    def _witness(self, claims_p2=0):
+        td = tempfile.mkdtemp(prefix="c97r5-w-")
+        self.addCleanup(shutil.rmtree, td, True)
+        path = os.path.join(td, "w.db")
+        con = sqlite3.connect(path)
+        con.executescript("CREATE TABLE dim_payer (payer_code TEXT PRIMARY KEY); CREATE TABLE fct_mm (payer_code TEXT, mm INT);"
+                          " CREATE TABLE fct_claim (payer_code TEXT, paid REAL); INSERT INTO dim_payer VALUES ('P1'), ('P2'), ('P3');")
+        con.executemany("INSERT INTO fct_mm VALUES (?, ?)", [("P1", 1)] * 12 + [("P2", 1)] * 12)
+        con.executemany("INSERT INTO fct_claim VALUES (?, ?)", [("P1", 35.0)] * 12 + [("P2", 5.0)] * claims_p2)
+        con.commit()
+        con.close()
+        ir = b.new_ir("ZeroRatio")
+        ir["tables"] = [
+            {"name": "Payer", "source": {"db_table": "dim_payer"}, "columns": [{"name": "payer_code", "datatype": "string"}],
+             "measures": [], "hierarchies": [], "rows": [{"payer_code": p} for p in ("P1", "P2", "P3")]},
+            {"name": "MM", "source": {"db_table": "fct_mm"}, "columns": [{"name": "payer_code", "datatype": "string"}, {"name": "mm", "datatype": "int64"}],
+             "measures": [{"name": "mm_sum", "formula": "sum(MM.mm)"}], "hierarchies": [],
+             "rows": [{"payer_code": "P1", "mm": 1}] * 12 + [{"payer_code": "P2", "mm": 1}] * 12},
+            {"name": "Claim", "source": {"db_table": "fct_claim"}, "columns": [{"name": "payer_code", "datatype": "string"}, {"name": "paid", "datatype": "decimal"}],
+             "measures": [{"name": "paid_sum", "formula": "sum(Claim.paid)"}, {"name": "pmpm", "formula": "ratio([paid_sum], [mm_sum])"}],
+             "hierarchies": [], "rows": [{"payer_code": "P1", "paid": 35.0}] * 12 + [{"payer_code": "P2", "paid": 5.0}] * claims_p2}]
+        ir["relationships"] = [{"from_table": t, "from_column": "payer_code", "to_table": "Payer", "to_column": "payer_code", "active": True}
+                               for t in ("MM", "Claim")]
+        db = dbc.connect("sqlite:///" + path)
+        return ir, blend.db_witness(db, ir, [("pmpm", "Payer.payer_code")])["checks"][0]["results"]
+
+    def test_zero_numerator_rows_is_a_real_zero(self):
+        ir, res = self._witness()
+        self.assertEqual(res["P2"], {"value": 0.0, "state": "zero"})
+        self.assertEqual(b.evaluate(ir, "pmpm", "Payer.payer_code")["P2"]["value"], 0.0)
+        self.assertEqual(res["P1"], {"value": 35.0, "state": "value"})                    # control
+        self.assertEqual(res["P3"], {"value": None, "state": "no eligible result"})       # no denominator: still nothing
+
+    def test_a_small_numerator_is_still_suppressed(self):
+        _ir, res = self._witness(claims_p2=3)
+        self.assertEqual(res["P2"]["value"], None)
+        self.assertTrue(res["P2"]["state"].startswith("suppressed"), res["P2"])
 
 
 if __name__ == "__main__":

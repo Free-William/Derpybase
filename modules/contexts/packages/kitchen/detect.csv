@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,recipe,,anyone,claude/savant-context,proposed
+cue,how many can i make,,anyone,claude/savant-context,proposed
+cue,ingredients,,anyone,claude/savant-context,proposed
+cue,flour,,anyone,claude/savant-context,proposed
+cue,eggs,,anyone,claude/savant-context,proposed
+cue,cups,,anyone,claude/savant-context,proposed
+cue,batch,,anyone,claude/savant-context,proposed
+cue,servings,,anyone,claude/savant-context,proposed
+not,fridge,food-safety,,claude/savant-context,proposed

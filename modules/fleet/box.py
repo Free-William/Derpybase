@@ -305,6 +305,16 @@ def host_mem_mb():
     try:
         if sys.platform == "darwin":
             return int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout) // 2**20
+        if sys.platform == "win32":
+            import ctypes
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_uint32), ("load", ctypes.c_uint32),
+                            ("total", ctypes.c_uint64), ("remaining", ctypes.c_uint64 * 6)]
+            status = MemoryStatus()
+            status.length = ctypes.sizeof(status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return status.total // 2**20
+            return 0
         with open("/proc/meminfo") as f:
             return int(f.readline().split()[1]) // 1024
     except (OSError, ValueError):
@@ -319,14 +329,14 @@ class Seed:
         self.token, self.port, self.model, self.tar = token, port, model, None
 
     def seed(self, tok):
-        if tok != self.token:
+        if not self.member_for(tok):
             return None
         return {"meta-data": "instance-id: derpy-box\nlocal-hostname: derpy-box\n",
                 "user-data": USER_DATA.format(guest=GUEST, token=self.token, port=self.port, model=self.model),
                 "vendor-data": "", "network-config": ""}
 
     def member_for(self, tok):
-        return "box" if tok == self.token else None
+        return "box" if tok and tok.isascii() and fleet.secrets.compare_digest(tok, self.token) else None
 
 
 class SeedHandler(fleet.RelayHandler):
@@ -385,12 +395,11 @@ def qemu_cmd(s, relay_port):
     disk = os.path.join(BOX, "disk.qcow2")
     net = "user,id=n0,hostfwd=tcp:127.0.0.1:%d-:18765" % s["port"]   # the door: see derpy-forward
     if relay_port:
-        net += ",guestfwd=tcp:%s-cmd:%s %s bridge %s" % (GUEST, sys.executable, os.path.join(HERE, "fleet.py"),
-                                                        relay_port)
+        net += ",guestfwd=tcp:%s-cmd:%s" % (GUEST, fleet.bridge_command(relay_port))
     cmd = [qemu_binary(), "-accel", acc, "-smp", str(s["cpus"]), "-m", str(s["mem_mb"]), "-display", "none",
-           "-drive", "file=%s,if=virtio" % disk, "-netdev", net, "-device", "virtio-net-pci,netdev=n0",
+           "-drive", "file=%s,if=virtio" % disk.replace(",", ",,"), "-netdev", net, "-device", "virtio-net-pci,netdev=n0",
            "-serial", "file:" + os.path.join(BOX, "serial.log"), "-pidfile", os.path.join(BOX, "qemu.pid"),
-           "-monitor", "unix:%s,server,nowait" % os.path.join(BOX, "monitor.sock"), "-daemonize"]
+           "-monitor", "unix:%s,server,nowait" % os.path.join(BOX, "monitor.sock").replace(",", ",,"), "-daemonize"]
     if a == "arm64":
         cmd += ["-M", "virt", "-cpu", "host" if acc != "tcg" else "max", "-bios", firmware()]
     else:

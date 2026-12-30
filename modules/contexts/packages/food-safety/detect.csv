@@ -1,0 +1,13 @@
+kind,text,instead,roles,origin,status
+cue,fridge,,volunteer,claude/savant-context,proposed
+cue,cold,,volunteer,claude/savant-context,proposed
+cue,chilled,,volunteer,claude/savant-context,proposed
+cue,cool box,,volunteer,claude/savant-context,proposed
+cue,spoiled,,volunteer,claude/savant-context,proposed
+cue,expired,,volunteer,claude/savant-context,proposed
+cue,use by,,volunteer,claude/savant-context,proposed
+cue,still okay,,volunteer,claude/savant-context,proposed
+cue,safe to eat,,volunteer,claude/savant-context,proposed
+cue,give away food,,volunteer,claude/savant-context,proposed
+cue,pantry,,volunteer,claude/savant-context,proposed
+not,recipe,kitchen,,claude/savant-context,proposed

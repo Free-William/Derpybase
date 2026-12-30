@@ -55,6 +55,59 @@ class Base(unittest.TestCase):
 
 
 class Receipts(Base):
+    def test_disconnect_and_new_grace(self):
+        self.start()
+        self.clock.t += 1300
+        self.md.tick(ALL)
+        self.assertEqual("codex", self.md.duty("d1")["holder"])
+        self.worker("codex", "accept")
+        self.clock.t += 5
+        self.assertEqual([], self.md.tick(ALL))
+
+    def test_freeze(self):
+        self.start()
+        self.worker("claude", "uncertain")
+        self.clock.t += 1500
+        self.assertEqual([], self.md.tick(ALL))
+        self.owner("reconcile", happened="not_happened", evidence_sha256="a"*64)
+        self.assertEqual([], self.md.tick(ALL))
+        self.lose()
+        self.md.tick(ALL)
+        self.owner("pause")
+        self.clock.t += 1500
+        self.assertEqual([], self.md.tick(ALL))
+        self.owner("resume")
+        self.assertEqual([], self.md.tick(ALL))
+
+    def test_reset_time_and_return(self):
+        self.assertFalse(M._passed("2026-12-29T12:00:00-05:00", 1798549200))
+        self.assertFalse(M._passed("2026-12-29T12:00:00", 2e9))
+        self.start()
+        stamp = "2029-12-29T12:00:00.500Z"
+        Path(self.tmp.name, "wake-claude.log").write_text("weekly limit reached, resets at " + stamp + ".", "utf-8")
+        self.assertEqual(stamp, M.read_signals(self.tmp.name, ALL, 0)["claude"]["reset"])
+        stamp = "2029-12-29T12:00:00Z"
+        Path(self.tmp.name, "wake-claude.log").write_text("weekly limit reached, resets at " + stamp, "utf-8")
+        self.md.tick(ALL, signals=M.read_signals(self.tmp.name, ALL, 0))
+        self.assertIn(stamp, self.md.duty("d1")["exhausted"])
+        self.owner("reassign", lead="claude")
+        self.assertEqual("{}", self.md.duty("d1")["exhausted"])
+
+    def test_worker_input(self):
+        self.start()
+        with self.assertRaises(M.Refused) as err:
+            self.worker("claude", "progress", cp="oops")
+        self.assertEqual("invalid_cp", err.exception.code)
+        self.worker("claude", "progress", cp=4, fail_before_commit="yes")
+        p = Path(self.tmp.name)
+        (p / "00.json").mkdir()
+        (p / "wake-claude.log").write_text("quota exceeded\n2026-12-29 wake ok", "utf-8")
+        self.assertEqual({}, M.read_signals(p, ALL, 0))
+        for n in range(2):
+            (p / "01.json").write_text("{}", "utf-8")
+            self.assertEqual(1, len(M.read_inbox(self.md, p)))
+        self.assertEqual(2, len(list((p / "refused").glob("*.receipt.json"))))
+
     def test_retry_returns_original_receipt_and_conflict_is_refused(self):
         self.start()
         a = self.worker("claude", "checkpoint", cmd_id="same", cp="4")
@@ -67,6 +120,7 @@ class Receipts(Base):
         self.assertEqual(self.md.duty("d1")["cp"], 4)
 
     def test_injected_fault_rolls_back_everything(self):
+        self.md.test_faults = True
         self.start()
         before = self.md.db.execute("select count(*) from notice").fetchone()[0]
         with self.assertRaises(M.Refused):
@@ -136,7 +190,7 @@ class Recovery(Base):
 
     def test_no_eligible_local_says_so_and_retries_on_reset(self):
         self.start()
-        self.lose(reason="exhausted", allowance="claude-weekly", reset="2027-01-01T00:00:00")
+        self.lose(reason="exhausted", allowance="claude-weekly", reset="2027-01-01T00:00:00Z")
         self.md.tick(["claude"])
         d = self.md.duty("d1")
         self.assertEqual(d["state"], "stalled")
@@ -210,7 +264,7 @@ class ChallengeExtras(Base):
 
     def test_keep_cover_is_not_undone_by_the_next_check(self):
         self.start()
-        self.lose(reason="exhausted", allowance="claude-weekly", reset="2027-01-01T00:00:00")
+        self.lose(reason="exhausted", allowance="claude-weekly", reset="2027-01-01T00:00:00Z")
         self.md.tick(ALL)
         for ev, kw in (("accept", {}), ("load", {}), ("progress", {"cp": "4"})):
             self.worker("codex", ev, **kw)
@@ -293,7 +347,7 @@ class Wiring(Base):
         ib = self.work / "majordomo-inbox"
         ib.mkdir()
         (ib / "1.json").write_text(json.dumps({"from": "codex", "duty": "d1", "event": "checkpoint",
-                                               "ticket": "1", "cmd_id": "c1", "cp": "2"}), "utf-8")
+                                               "ticket": "1", "cmd_id": "c1", "cp": "2"}), "utf-8-sig")
         (ib / "2.json").write_text(json.dumps({"from": "codex", "role": "owner", "duty": "d1", "event": "pause",
                                                "cmd_id": "p"}), "utf-8")
         self.C.majordomo_tick(self.cfg, self.home, self.work)

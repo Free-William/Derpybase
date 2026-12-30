@@ -48,6 +48,7 @@
   derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
+  derpy update --refresh     reinstall master with data tools and existing timer and PostgreSQL choices
   derpy update --auto on|off let it update itself from GitHub every six hours (asked at install; default off)
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
 
@@ -1385,8 +1386,8 @@ def restart_home_if_running():
     cfg = load_config()
     if cfg.get("home_pid") and cfg.get("home_token") and _home_running(
             int(cfg.get("home_live_port") or cfg.get("home_port") or 8765), cfg["home_token"]):
-        stop_background()
-        time.sleep(1)
+        if stop_background():
+            return False
         start_background()
         return True
     return False
@@ -1570,10 +1571,10 @@ def record_extra(option):
     save_config(cfg)
 
 
-def update(quiet=False):
+def update(quiet=False, *, refresh=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
-    ref = cfg.get("ref") or "master"
+    ref = "master" if refresh else (cfg.get("ref") or "master")
     if not valid_update_ref(ref):      # "local copy": a zip or folder install updates from master
         ref = "master"
     say("  updating DERPYBase from %s ..." % ref)
@@ -1583,7 +1584,10 @@ def update(quiet=False):
     else:
         cmd = ["sh", str(installer), "--ref", ref, "--yes", "--no-open"]
     extras = cfg.get("extras", [])
-    if "everything" not in extras:
+    if refresh and (not isinstance(cfg.get("work"), str) or not cfg["work"].strip()
+                    or not isinstance(cfg.get("extras"), list)):
+        raise SystemExit("Refresh needs an existing workspace and readable installer choices.")
+    if not refresh and "everything" not in extras:
         cmd.append("-Core" if WINDOWS else "--core")
     if "postgres" in extras:
         cmd += ["-With", "postgres"] if WINDOWS else ["--with", "postgres"]
@@ -1591,10 +1595,27 @@ def update(quiet=False):
         cmd.append("--no-postgres")
     else:
         cmd.append("-NoPostgres")
-    if (PGDATA / "PG_VERSION").exists():
-        pg_stop(note)                   # the binaries are about to be replaced
     kw = {"creationflags": 0x08000000} if quiet and os.name == "nt" else {}   # no console window from the timer
-    return subprocess.call(cmd, **kw)
+    if refresh:
+        # Let the installer read the saved booleans. Ignore stale install-time overrides.
+        env = os.environ.copy()
+        for key in ("DERPY_CORE", "DERPY_WITH", "DERPY_SOURCE", "DERPY_AUTO_UPDATE", "DERPY_WAKE"):
+            env.pop(key, None)
+        env["DERPY_WORK"] = str(cfg.get("work") or WORK)
+        kw["env"] = env
+    # The timer manages Home itself. Never act on a stale PID alone.
+    restart = (not quiet and cfg.get("home_pid") and cfg.get("home_token") and _home_running(
+        int(cfg.get("home_live_port") or cfg.get("home_port") or 8765), cfg["home_token"]))
+    if restart and stop_background():
+        return 1
+    try:
+        if (PGDATA / "PG_VERSION").exists():
+            pg_stop(note)               # the binaries are about to be replaced
+        rc = subprocess.call(cmd, **kw)
+    finally:
+        if restart:
+            home_rc = start_background()
+    return rc or (home_rc if restart else 0)
 
 
 # --------------------------------------------------------------------------------------------- CLI
@@ -1657,20 +1678,57 @@ def start_background(wait=30):
     return 1
 
 
+def _home_pid_gone(pid):
+    if WINDOWS:
+        result = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/FO", "CSV", "/NH"],
+                                capture_output=True, creationflags=NO_WINDOW, timeout=2)
+        if result.returncode or not result.stdout.strip():
+            raise OSError("could not check the Home process")
+        # tasklist emits a localized, unquoted message if no processes match.
+        return not any(row.lstrip().startswith(b'"') for row in result.stdout.splitlines())
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    return False
+
+
 def stop_background():
     cfg = load_config()
     pid = cfg.get("home_pid")
     if not pid:
         note("Derpy Home isn't running in the background")
         return 0
+    token = cfg.get("home_token")
     try:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, creationflags=NO_WINDOW)
+        port = int(cfg.get("home_live_port") or cfg.get("home_port") or 8765)
+        pid = int(pid)
+        if pid <= 0:
+            raise ValueError("invalid Home PID")
+        if WINDOWS:
+            result = subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True,
+                                    creationflags=NO_WINDOW, timeout=10)
+            if result.returncode:
+                raise OSError("taskkill exited with code %d" % result.returncode)
         else:
             import signal
-            os.kill(int(pid), signal.SIGTERM)
-    except (OSError, ProcessLookupError):
-        pass
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        # A signal can return before Home exits. Keep the saved PID on any uncertainty.
+        deadline = time.monotonic() + 5
+        for _ in range(50):
+            if (not token or not _home_running(port, token)) and _home_pid_gone(pid):
+                break
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Home is still running")
+            time.sleep(.1)
+        else:
+            raise TimeoutError("Home is still running")
+    except (OSError, TypeError, ValueError, OverflowError, subprocess.TimeoutExpired) as exc:
+        bad("Could not confirm Derpy Home stopped (%s). Close it and try again." % exc)
+        return 1
     cfg.pop("home_pid", None)
     save_config(cfg)
     ok("Derpy Home stopped")
@@ -1917,8 +1975,8 @@ def self_update():
     new agent rows, fixes and command lines arrive with no one typing."""
     cfg = load_config()
     was = bool(cfg.get("home_pid"))
-    if was:
-        stop_background()
+    if was and stop_background():
+        return 1
     rc = update(quiet=True)
     if rc != 0:                                       # say why where a person or an agent will look
         blocked = [c["name"] for c in network_checks() if not c["ok"]]
@@ -2742,8 +2800,14 @@ def main(argv=None):
                 worst = max(worst, 0 if c["name"] in optional else 1)
         return worst
     if cmd == "update":
-        if argv and argv[0] == "--auto":
+        if argv and argv[0] == "--auto" and (len(argv) == 1 or argv[1:] in (["on"], ["off"], ["status"])):
             return auto_update_cli(argv[1:])
+        if argv and argv != ["--refresh"]:
+            raise SystemExit("Usage: derpy update [--refresh | --auto on|off]")
+        if argv == ["--refresh"]:
+            if under_an_agent():
+                raise SystemExit("Run derpy update --refresh in your own terminal on the host")
+            return update(refresh=True)
         if under_an_agent():
             return request_update()
         return update()

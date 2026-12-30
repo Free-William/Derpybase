@@ -18,6 +18,17 @@ SKIPS = [{"path": "apps/rowapp/blind2/", "kind": "frozen", "why": "sealed"},
 
 
 class UnrunTests(unittest.TestCase):
+    def test_optimized_python_may_omit_assertions(self):
+        # C96 review finding (codex on derpy, Discussions/2026-12-29-c96-optimized-codex-derpy):
+        # -O / -OO strip assert statements, so workflows running python -O/-OO must not receive credit.
+        for flags in ("-O", "-OO", "-X dev -O"):
+            for mode in ("", "-m unittest ", "-m pytest "):
+                cmd = f"python3 {flags} {mode}test_probe.py"
+                self.assertEqual(unrun.plan(["test_probe.py"], "run: " + cmd, []),
+                                 (["test_probe.py"], []), cmd)
+        both = "- run: python3 -O test_probe.py\n- run: python3 -B test_probe.py"
+        self.assertEqual(unrun.plan(["test_probe.py"], both, []), ([], []))
+
     def test_direct_script_selectors_leave_file_to_runner(self):
         # PR 82 fold 11 (codex on derpy C96 finding): direct Python script invocations with any trailing
         # arguments (e.g. -k, Suite.test_one, --fast, positional counts, empty args) may run a subset or zero
@@ -543,6 +554,18 @@ class UnrunTests(unittest.TestCase):
         legs = "jobs: {a: {runs-on: '${{ matrix.os }}', strategy: {matrix: {os: [windows-latest, %s]}}, steps: [{run: python test_x.py}]}}"
         self.assertTrue(unrun.named_in_workflows("test_x.py", legs % "ubuntu-latest"))
         self.assertFalse(unrun.named_in_workflows("test_x.py", legs % "windows-2022"))
+
+    def test_nonfinal_and_list_can_skip_cd_or_test(self):
+        # C96 review finding (codex on beast, Discussions/2026-12-29-c96-cd-codex-beast):
+        # a failed or skipped cd in a non-final && chain leaves following commands skipped or in an unknown folder.
+        with open(os.path.join(unrun.HERE, "rows", "workflow-cd-cases.csv"), encoding="utf-8", newline="") as f:
+            cases = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(cases), 6)
+        for row in cases:
+            script, path, want = row["script"], row["path"], bool(int(row["credit"]))
+            with self.subTest(script=script):
+                wf = {"jobs": {"a": {"runs-on": "ubuntu-latest", "steps": [{"run": script}]}}}
+                self.assertEqual(unrun.named_in_workflows(path, yaml.safe_dump(wf)), want)
 
     def test_only_a_command_whose_failure_fails_the_step_counts(self):
         cases = {"python test_x.py\necho done": True, "python test_x.py && echo ok\necho done": False,

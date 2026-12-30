@@ -1,0 +1,4 @@
+id,order,label,source,tables,about
+carnival,35,"Brain Carnival, inside",,bc-rules|bc-prs|bc-forks|bc-mistakes|bc-catches,"Real: the team's own rows. The process log, every pull request, every fork and option, the mistake catalogue and what each archetype caught, drawn by the same Studio that draws any other layer"
+derpish,36,"Derpish, inside",,dp-steps|dp-programs|dp-targets,"Real: Derpish's own rows. Every step of every program in the shipped packs, the programs, and the templates that carry each word into Python, SQL and the rest"
+gearwell-made,25,"Gearwell, how it's made",,gm-feeds|gm-busters|gm-stages|gm-lineage,"Synthetic plan, real pipeline rows: the feeds a drop brings, every planted buster, the stages a drop goes through and how each lite table is derived, read from Gearwell's own spec and build rows"

@@ -1,0 +1,97 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+bc-rules,n,label,Number,,The change's number in the process log,modules/process-log/rows/changes.csv n,0,
+bc-rules,day,time,Day,,The day the change came in,modules/process-log/rows/changes.csv date,0,
+bc-rules,month,time,Month,,The month the change came in,modules/process-log/rows/changes.csv date,0,
+bc-rules,rule,dim,Rule,,The rule's id (P for process, U for universal),0,modules/process-log/rows/changes.csv rule
+bc-rules,rule_kind,dim,Kind of rule,,"Universal (every agent, every family), process, or the baseline playbook",(derived) rule,0,
+bc-rules,affects,dim,Affects,,Who the change applies to,modules/process-log/rows/changes.csv affects,0,
+bc-rules,source,dim,Came from,,Where the change came from (a pull request or a team post),modules/process-log/rows/changes.csv source,0,
+bc-rules,change,label,The change,,The change in one paragraph,modules/process-log/rows/changes.csv change,0,
+bc-rules,rules,measure,Changes,changes,Counts process changes,(count),0,sum
+bc-prs,pr,label,Pull request,,The pull request's number,modules/history/rows/prs.csv pr,0,
+bc-prs,title,label,Title,,The pull request's title,modules/history/rows/prs.csv title,0,
+bc-prs,day,time,Opened,,The day it opened,modules/history/rows/prs.csv opened,0,
+bc-prs,week,time,Week opened,,The week it opened (Monday),(derived) opened,0,
+bc-prs,state,dim,State,,"Merged, closed without merging, or still open",(derived) merged|closed,0,
+bc-prs,hours_open,measure,Hours open,hours,From opening to merge or close,(derived) opened|merged|closed,0,mean
+bc-prs,tests_cited,measure,Tests cited,tests,Tests the pull request cites,modules/history/rows/prs.csv tests_cited,0,sum
+bc-prs,breaks_caught,measure,Breaks caught,breaks,Deliberate breaks its checks caught,modules/history/rows/prs.csv breaks_caught,0,sum
+bc-prs,ci_passed,measure,CI runs passed,runs,CI runs that passed,modules/history/rows/prs.csv ci_passed,0,sum
+bc-prs,ci_failed,measure,CI runs failed,runs,CI runs that failed,modules/history/rows/prs.csv ci_failed,0,sum
+bc-prs,reviews,measure,Reviews,reviews,Reviews it received,modules/history/rows/prs.csv reviews,0,sum
+bc-prs,prs,measure,Pull requests,pull requests,Counts pull requests,(count),0,sum
+bc-forks,option_id,label,Option id,,The option's row id in the forks log,modules/forks/rows/log.csv item,0,
+bc-forks,decision,dim,Decision,,The question the fork asked,modules/forks/rows/log.csv ask,0,
+bc-forks,area,dim,Area,,The part of the project the fork belongs to,modules/forks/rows/log.csv area,0,
+bc-forks,stakes,dim,Stakes,,Whether the choice can be undone,modules/forks/rows/log.csv stakes,0,
+bc-forks,option,label,Option,,The option as it was named,modules/forks/rows/log.csv label,0,
+bc-forks,depth,dim,How deep it was tried,,"Named, sketched, built, shipped and the steps between",modules/forks/rows/log.csv depth,0,
+bc-forks,verdict,dim,Verdict,,"Chosen, kept for later, dropped, or still open (the latest row wins)",modules/forks/rows/log.csv verdict,0,
+bc-forks,family,dim,Logged by,,The model family whose agent logged the option,(derived) by,0,
+bc-forks,day,time,First logged,,The day the option was first logged,modules/forks/rows/log.csv at,0,
+bc-forks,week,time,Week logged,,The week it was first logged (Monday),(derived) at,0,
+bc-forks,options,measure,Options,options,Counts options,(count),0,sum
+bc-mistakes,kind_id,label,Kind id,,The kind's id in the catalogue,modules/mistakes/rows/kinds.csv id,0,
+bc-mistakes,kind,dim,Kind of mistake,,The kind's name,modules/mistakes/rows/kinds.csv kind,0,
+bc-mistakes,booth,dim,Booth,,The booth the kind sits in,modules/mistakes/rows/phyla.csv booth,0,
+bc-mistakes,phylum,dim,Family of mistakes,,What the kinds in the booth share,modules/mistakes/rows/phyla.csv phylum,0,
+bc-mistakes,says,label,What it looks like,,The kind in a sentence,modules/mistakes/rows/kinds.csv says,0,
+bc-mistakes,caught_by,label,What catches it,,The check that catches it,modules/mistakes/rows/kinds.csv catch,0,
+bc-mistakes,sightings,measure,Sightings,sightings,Times the kind was tagged in the team's records,(count) modules/mistakes/rows/tags.csv,0,sum
+bc-mistakes,kinds,measure,Kinds,kinds,Counts kinds,(count),0,sum
+bc-catches,archetype,dim,Voice,,"The archetype that made the catch (Ember, Skye, Bramble, Wick, Rivet, Patch)",modules/archetypes/rows/catches.csv archetype,0,
+bc-catches,trial,dim,Trial,,The trial it was caught in,modules/archetypes/rows/catches.csv trial,0,
+bc-catches,catch,label,Catch,,What it caught,modules/archetypes/rows/catches.csv catch,0,
+bc-catches,planted,dim,Planted issue,,The sealed planted issue it matched,modules/archetypes/rows/catches.csv planted,0,
+bc-catches,beyond_default,dim,Beyond the default?,,Whether the default reviewer missed it,modules/archetypes/rows/catches.csv beyond_default,0,
+bc-catches,host,dim,Worn by,,The model that wore the archetype for the trial,modules/archetypes/rows/catches.csv host,0,
+bc-catches,catches,measure,Catches,catches,Counts catches,(count),0,sum
+dp-steps,pack,dim,Pack,,The Derpish pack the program ships in,modules/derpish/packs/*/steps.csv (folder),0,
+dp-steps,program,dim,Program,,The program's name,modules/derpish/packs/*/steps.csv program,0,
+dp-steps,step,measure,Step number,,The step's place in its program,modules/derpish/packs/*/steps.csv step,0,max
+dp-steps,word,dim,Word,,The Derpish word the step uses,modules/derpish/packs/*/steps.csv word,0,
+dp-steps,word_kind,dim,Core or pack word,,Whether the word is core Derpish (rows/words.csv) or the pack's own,(derived) modules/derpish/rows/words.csv,0,
+dp-steps,steps,measure,Steps,steps,Counts steps,(count),0,sum
+dp-programs,pack,dim,Pack,,The Derpish pack the program ships in,modules/derpish/packs/*/programs.csv (folder),0,
+dp-programs,program,label,Program,,The program's name,modules/derpish/packs/*/programs.csv program,0,
+dp-programs,approval,dim,Approval,,Whether a person approved the program,modules/derpish/packs/*/programs.csv approval,0,
+dp-programs,step_count,measure,Steps,steps,Step rows in the program,(count) modules/derpish/packs/*/steps.csv,0,sum
+dp-programs,words_used,measure,Distinct words,words,Different words the program uses,(count) modules/derpish/packs/*/steps.csv,0,mean
+dp-programs,programs,measure,Programs,programs,Counts programs,(count),0,sum
+dp-targets,word,dim,Word,,A core Derpish word,modules/derpish/rows/targets.csv word,0,
+dp-targets,language,dim,Language,,The language the word has a template for,modules/derpish/rows/targets.csv lang,0,
+dp-targets,gives,dim,Gives,,What the word hands back (a number, text,0, a day
+dp-targets,says,label,Reads as,,The word as a plain-English sentence with its slots,modules/derpish/rows/words.csv says,0,
+dp-targets,in_use,dim,Used in the packs?,,Whether any shipped program uses the word,(derived) modules/derpish/packs/*/steps.csv,0,
+dp-targets,steps_using,measure,Steps using it,steps,Program steps in the packs that use the word,(count) modules/derpish/packs/*/steps.csv,0,max
+dp-targets,templates,measure,Templates,templates,Counts word-to-language templates,(count),0,sum
+gm-feeds,feed,dim,Feed,,The feed's short name,data/examples/gearwell/spec/feeds.csv feed,0,
+gm-feeds,source,dim,Sent by,,Who sends the feed,data/examples/gearwell/spec/feeds.csv source,0,
+gm-feeds,cadence,dim,How often,,How often a drop of it arrives,data/examples/gearwell/spec/feeds.csv cadence,0,
+gm-feeds,about,label,What it holds,,The feed in a sentence,data/examples/gearwell/spec/feeds.csv about,0,
+gm-feeds,columns,measure,Columns,columns,Columns in the feed's layout,(count) data/examples/gearwell/spec/layouts.csv,0,sum
+gm-feeds,columns_added_later,measure,Columns added midstream,columns,Columns that start partway through the history,(count) data/examples/gearwell/spec/layouts.csv from_month,0,sum
+gm-feeds,busters_aimed,measure,Busters aimed at it,busters,Planted busters whose feed matches this one,(count) data/examples/gearwell/spec/busters.csv,0,sum
+gm-feeds,feeds,measure,Feeds,feeds,Counts feeds,(count),0,sum
+gm-busters,id,label,Buster id,,The buster's id (B for the spec's own, C or D for blind ones),0,data/examples/gearwell/spec/busters.csv id
+gm-busters,theme,dim,Theme,,What kind of trouble it is,data/examples/gearwell/spec/busters.csv family,0,
+gm-busters,buster,label,Buster,,The buster in a line,data/examples/gearwell/spec/busters.csv label,0,
+gm-busters,feed,dim,Feed,,The feed it is planted in,data/examples/gearwell/spec/busters.csv feed,0,
+gm-busters,written_by,dim,Written by,,The spec's own list or a blind round by another model family,data/examples/gearwell/spec/busters-blind.csv from,0,
+gm-busters,breaks,label,What it breaks,,The naive step it trips,data/examples/gearwell/spec/busters.csv breaks,0,
+gm-busters,careful_handling,label,Careful handling,,How the pipeline handles it,data/examples/gearwell/spec/busters.csv careful_handling,0,
+gm-busters,rate,measure,Rate planted,share,How often it is planted (spec busters only),data/examples/gearwell/spec/busters.csv rate,0,mean
+gm-busters,busters,measure,Busters,busters,Counts busters,(count),0,sum
+gm-stages,stage,dim,Stage,,The stage's name,data/examples/gearwell/pipeline/stages.csv stage,0,
+gm-stages,stage_no,measure,Order,,Where the stage runs in a drop,data/examples/gearwell/pipeline/stages.csv order,0,max
+gm-stages,does,label,What it does,,The stage in a sentence,data/examples/gearwell/pipeline/stages.csv does,0,
+gm-stages,reads,dim,Reads,,What the stage reads,data/examples/gearwell/pipeline/stages.csv reads,0,
+gm-stages,writes,dim,Writes,,What the stage writes,data/examples/gearwell/pipeline/stages.csv writes,0,
+gm-stages,about,label,Why it works this way,,The stage's reason,data/examples/gearwell/pipeline/stages.csv about,0,
+gm-stages,stages,measure,Stages,stages,Counts stages,(count),0,sum
+gm-lineage,step,dim,Step,,The SQL step's name in the lite build,data/examples/gearwell/lite/rows/steps.csv step,0,
+gm-lineage,step_no,measure,Step order,,Where the step runs,data/examples/gearwell/lite/rows/steps.csv (row),0,max
+gm-lineage,about,label,What the step makes,,The step in a sentence,data/examples/gearwell/lite/rows/steps.csv about,0,
+gm-lineage,writes,dim,Writes,,The table or view the step creates,(derived) data/examples/gearwell/lite/rows/steps.csv sql,0,
+gm-lineage,reads,dim,Reads,,A table the step reads,(derived) data/examples/gearwell/lite/rows/steps.csv sql,0,
+gm-lineage,links,measure,Links,links,Counts read-to-write links,(count),0,sum

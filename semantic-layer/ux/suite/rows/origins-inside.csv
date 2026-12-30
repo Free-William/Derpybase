@@ -1,0 +1,4 @@
+origin,label,colour,datasets,field_prefix,about
+gearwell-pipeline,Gearwell spec and pipeline rows,#5F3DC4,gm-feeds|gm-busters|gm-stages|gm-lineage,data/examples/gearwell/,Rows kept in the repository and read as they are
+carnival-rows,The team's own rows,#0B7285,bc-rules|bc-prs|bc-forks|bc-mistakes|bc-catches,modules/process-log/|modules/history/|modules/forks/|modules/mistakes/|modules/archetypes/,Rows kept in the repository and read as they are
+derpish-rows,Derpish packs and words,#E67700,dp-steps|dp-programs|dp-targets,modules/derpish/,Rows kept in the repository and read as they are

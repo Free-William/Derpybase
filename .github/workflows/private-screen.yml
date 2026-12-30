@@ -31,4 +31,4 @@ jobs:
             printf '%s\n' "$SCREEN_CSV" > "$RUNNER_TEMP/private-screen.csv"
             export DERPY_PRIVATE_SCREEN="$RUNNER_TEMP/private-screen.csv"
           fi
-          python tools/private-screen/screen.py
+          python tools/private-screen/screen.py --branches

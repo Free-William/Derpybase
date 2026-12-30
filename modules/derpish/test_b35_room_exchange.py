@@ -24,9 +24,9 @@ class Exchange(unittest.TestCase):
             assert lang.programs[key]['approval'] == 'proposed'
             assert not d.round_trip(lang, *key)
             standalone = {}
-            exec(compiler.to_python(lang, *key), standalone)
+            exec(compiler.to_python(lang, *key, data="sandbox"), standalone)
             cls.paths[name] = [lambda key=key, **kw: d.run(lang, *key, kw, data='sandbox'),
-                               compiler.load_python(lang, *key), standalone['answer']]
+                               compiler.load_python(lang, *key, data="sandbox"), standalone['answer']]
 
     def check_pair(self, schedule, a, b, expected, reason):
         args = dict(schedule=schedule, first=a, second=b)

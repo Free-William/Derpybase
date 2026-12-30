@@ -28,7 +28,7 @@ from testkit import norm_held
 
 SC = "tables"
 ARITHMETIC = ["plus", "minus", "times", "distance between"]
-ORDERING = ["at least", "more than", "less than", "smaller of", "larger of"]
+ORDERING = ["at least", "more than", "less than", "smaller of", "larger of", "is before", "earlier of", "later of"]
 NO_SQL = {"distance between"}
 
 
@@ -107,7 +107,8 @@ def test_text_against_a_number_holds_in_ordering():
 
 def test_text_against_text_still_orders():
     T = _language()
-    want = {"at least": False, "more than": False, "less than": True, "smaller of": "apple", "larger of": "pear"}
+    want = {"at least": False, "more than": False, "less than": True, "smaller of": "apple", "larger of": "pear",
+            "is before": True, "earlier of": "apple", "later of": "pear"}
     for word in ORDERING:
         assert _python(T, word, "apple", "pear") == want[word], word
         got = _sql(T, word, "apple", "pear")
@@ -135,7 +136,7 @@ def test_missing_and_held_sides_keep_their_own_hold():
 def test_numbers_are_unchanged():
     T = _language()
     want = {"plus": 5, "minus": 1, "times": 6, "distance between": 1, "at least": True, "more than": True,
-            "less than": False, "smaller of": 2, "larger of": 3}
+            "less than": False, "smaller of": 2, "larger of": 3, "is before": False, "earlier of": 2, "later of": 3}
     for word in ARITHMETIC + ORDERING:
         assert _python(T, word, 3, 2) == want[word], word
         assert _python(T, word, 3.0, 2) == want[word], word
@@ -164,7 +165,7 @@ def test_sql_reason_rows_match_the_python_word_lists():
         rows = [r for r in csv.DictReader(f) if r["lang"] == "sql reason" and "not a number: " in r["template"]]
     assert sorted({r["word"] for r in rows}) == sorted(w for w in ARITHMETIC + ORDERING if w not in NO_SQL)
     # And the other way: _held2's other words (dates, rounding) are left as they were.
-    for word in ("later of", "earlier of", "is before", "days from", "rounded to places"):
+    for word in ("days from", "rounded to places"):
         assert dl._held2(lambda a, b: (a, b), word)(None, "x", 1) == ("x", 1), word
 
 
@@ -173,7 +174,7 @@ def test_order_templates_execute_without_compiler_special_cases():
         templates = {r["word"]: r["template"] for r in csv.DictReader(f) if r["lang"] == "sql"}
     con = sqlite3.connect(":memory:")
     try:
-        for word, expected in zip(ORDERING, [0, 0, 1, 1, 2]):
+        for word, expected in zip(ORDERING, [0, 0, 1, 1, 2, 1, 1, 2]):
             query = "SELECT " + cp.fill(templates[word], ["?1", "?2"])
             assert con.execute(query, (1, 2)).fetchone() == (expected,), word
             assert con.execute(query, ("1", 2)).fetchone() == (None,), word

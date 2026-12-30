@@ -1,0 +1,6 @@
+id,design,when,why
+BC-A1,"The Brain Carnival's idle rotation is the archetypes' gym: each idle slot draws one task kind from idle.csv and runs it in-field, as a joker and as a validator, each blind, on any host",Brain Carnival redesign (from about 2027-01-11),"Will 12-29: have the team try a diversity of tasks during idle time and make that intrinsic to the design of the Brain Carnival"
+BC-A2,Every run appends to the archetype's pool: catches.csv for hits and misses with receipts and host,Same,"Pools grow with continuity from use, not from a model"
+BC-A3,"A ride shows the rotation: which archetype caught what the default missed, by task kind, with the default arm always present",Same,"Friction has to stay measured, or it turns into decoration"
+BC-A4,Task sets and planted lists come from a family other than the one wearing the cards and are sealed before any arm runs,Same,Trial 1 was contaminated because one author wrote both
+BC-A5,Rotation weights favour task kinds where an archetype has the fewest receipts,Same,Keeps every lens exercised outside its comfort zone

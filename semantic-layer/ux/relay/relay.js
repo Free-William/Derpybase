@@ -17,7 +17,8 @@ const TASK = id => R.tasks.find(t => t.id === id) || {id, expect: 'text', timeou
 const SITE = id => SITES.find(s => s.id === id);
 const STEP = (look, key) => R.steps.find(s => s.look === look && s.key === key) || {};
 const LS = 'derpybase.relay';
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
+// esc is Studio's own (a top-level const in the main script, shared by name like FIELDS), not another copy
+if (typeof esc !== 'function') throw new Error('relay.js needs the page\'s esc()');
 const fill = (s, site) => String(s || '').replace(/\{site\}/g, site ? site.name : 'your AI');
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
 const $ = s => document.querySelector(s);

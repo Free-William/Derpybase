@@ -1,0 +1,3 @@
+id,expect,timeout_min,lead,tail,ok_say,bad_say
+studio-ask,json,20,"Hi! I'm using DERPYBase Studio, a free data tool, and I'd like your help planning a dashboard. Please follow the instructions below exactly.","Please answer with the JSON object only, in one code block, so I can copy it back into Studio.",Got it. Building your dashboard now.,"That doesn't look like the whole answer yet. In your AI's tab, use the Copy button under its answer (or select all of the answer), then paste here again."
+guide,text,20,"Hi! I'm looking at DERPYBase, a free data tool, and I'd like you to be my guide. Please read the walkthrough below and answer my questions from it.",Start by asking me what I'd like to see first.,,

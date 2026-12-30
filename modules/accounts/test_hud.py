@@ -71,6 +71,14 @@ class TestAccountsHud(unittest.TestCase):
         for col in ("theme_mode", "layout_mode", "tool_chrome", "bg_canvas", "font_display"):
             self.assertNotEqual(a[col], b[col], "P44 looks must heavily vary on %s" % col)
 
+    def test_hud01_every_capability_gets_a_place(self):
+        # break-it HUD-01 (12-24): the layout took only the first ten capabilities, so an eleventh never showed
+        html_text = hud.build_hud_html(hud.collect_hud_data(self.conn, self.asker, self.at, self.on),
+                                       default_look="tactical-command")
+        layout = re.search(r"function computePositions\(\) \{(.*?)\n  \}", html_text, re.S).group(1)
+        self.assertRegex(layout, r"const C = DATA\.capabilities;")
+        self.assertNotRegex(layout, r"capabilities\.slice\(")
+
     def test_html_build_u4_markers_xss_safety_and_js_syntax(self):
         data = hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
         # Inject an adversarial XSS probe into a principal label to verify safe JSON escaping

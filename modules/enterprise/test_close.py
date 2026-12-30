@@ -247,3 +247,62 @@ class Close(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BreakItRest(Close):
+    """The rest of the 12-24 break-it of the close (ENT-01, ENT-03, ENT-04), each failing on master first."""
+
+    def handoffs(self, rows):
+        from unittest import mock
+        real = close.config
+        return mock.patch.object(close, "config", lambda n: rows if n == "close-handoffs" else real(n))
+
+    def test_ent01_a_blank_rate_cell_is_held_not_matched(self):
+        self.roster[1] = "M1,030,2024-01-01,9999-12-31,   "
+        self.cap[1] = "r1,M1,2025-01,2025-01,   ,10.00,"
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertNotIn("M1", [m[0] for m in s["matched"]])
+        self.assertIn(("834", 2, "missing key, invalid span or termination"), s["holds"])
+        self.assertTrue(any(h[:2] == ("820", 2) for h in s["holds"]), s["holds"])
+
+    def test_ent01_a_padded_rate_cell_matches_its_trimmed_value(self):
+        self.roster[1] = "M1,030,2024-01-01,9999-12-31, A "
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertIn("M1", [m[0] for m in s["matched"]])
+
+    def test_ent03_every_listed_csv_has_its_row_count_checked(self):
+        data = b"a,b\n1,2\n"
+        (self.folder / "EXTRA.csv").write_bytes(data)
+        with (self.folder.parent / "MANIFEST.csv").open("a", newline="") as f:
+            csv.writer(f).writerow([self.month, "EXTRA", "EXTRA.csv", 999999, len(data),
+                                    hashlib.sha256(data).hexdigest()])
+        with self.assertRaisesRegex(ValueError, "receive: row count EXTRA.csv"):
+            close.run(self.root, self.month)
+
+    def test_ent04_an_unknown_task_kind_is_refused(self):
+        typo = [{"task_kind": "clsoe", "step": "refresh", "done_by": "person", "since": "", "why": ""}]
+        with self.handoffs(typo), self.assertRaisesRegex(ValueError, "no such task kind"):
+            close.run(self.root, self.month)
+
+    def test_ent04_two_handoffs_for_one_step_are_refused(self):
+        dup = [{"task_kind": "close", "step": "refresh", "done_by": "person", "since": "", "why": ""},
+               {"task_kind": "close", "step": "refresh", "done_by": "tool", "since": "", "why": ""}]
+        with self.handoffs(dup), self.assertRaisesRegex(ValueError, "more than one handoff"):
+            close.run(self.root, self.month)
+
+    def test_ent04_can_do_reads_like_the_accounts_steps(self):
+        from unittest import mock
+        real = close.config
+        move = [{"task_kind": "close", "step": "refresh", "done_by": "person", "since": "", "why": ""}]
+        for can_do, ok in (("person|tool", True), ("tool|agent", False)):
+            steps = real("close-steps")
+            steps[3]["can_do"] = can_do
+            rows = {"close-steps": steps, "close-handoffs": move}
+            with mock.patch.object(close, "config", lambda n: rows.get(n) or real(n)):
+                if ok:
+                    self.assertEqual(close.run(self.root, self.month)["waiting"]["step"], "refresh")
+                else:
+                    with self.assertRaisesRegex(ValueError, "refresh: assignment refused"):
+                        close.run(self.root, self.month)

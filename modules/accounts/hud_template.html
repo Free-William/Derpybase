@@ -802,7 +802,7 @@ kbd {
     const pos = {};
     const P = DATA.principals;
     const G = DATA.groups;
-    const C = DATA.capabilities.slice(0, 10);
+    const C = DATA.capabilities;   // every capability gets a place (break-it HUD-01: an eleventh was dropped)
 
     if (state.look === "atelier-ledger") {
       // Look B: Stepped Blueprint Constellation (distinct spatial geometry from Look A!)

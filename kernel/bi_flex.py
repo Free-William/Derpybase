@@ -232,6 +232,9 @@ class Py:
     def more(self, a, c):
         return a > c + 1e-9
 
+    def anyneg(self, xs):
+        return any(x is not None and x < -1e-9 for x in xs)
+
     def gap(self, v, g):
         return g if v > 0 else 0
 
@@ -337,7 +340,12 @@ class Dax:
         return self.var(None, "MAX(%s, %s)" % (a, c))
 
     def more(self, a, c):
-        return "(%s > %s)" % (a, c)
+        return "(%s > %s + 0.000000001)" % (a, c)
+
+    def anyneg(self, xs):
+        """True when a flow is below zero, with Py's tolerance (PR 130 recheck, Codex: an exact TD > T comparison
+        showed the note on equal totals)."""
+        return self.var(None, " || ".join("(%s < -0.000000001)" % x for x in xs) or "FALSE()")
 
     def gap(self, v, g):
         return self.var(None, "IF(%s > 0, %d, 0)" % (v, g))
@@ -377,9 +385,23 @@ def layout(sk, cx):
         # +500 beside an OP -200 summed to 300, and scaled by 300 the IP node ran 917 units down a 560-unit sheet). A
         # negative flow isn't drawn (pos), and the sheet says so (note); the title keeps the signed total
         nv = {(i, k): cx.measure(age, {i: k}) for i, order in enumerate(sk.order) for k in order}
+        # and the flows: a node is drawn as tall as its positive flows out or in when they're taller than its net
+        # (PR130-R2-AG-02, Antigravity: AA IP +500 / OP -200 nets to 300, but its +500 ribbon ran off the sheet)
+        fvs = [{ab: cx.measure(age, {i: ab[0], i + 1: ab[1]}) for ab in pairs} for i, pairs in enumerate(sk.pairs_out)]
+        dv = {}
+        for i, order in enumerate(sk.order):
+            for k in order:
+                outs = [cx.mx(v, 0) for (a, _b), v in fvs[i].items() if a == k] if i < len(fvs) else []
+                ins = [cx.mx(v, 0) for (_a, bb), v in fvs[i - 1].items() if bb == k] if i > 0 else []
+                d = cx.mx(nv[(i, k)], 0)
+                for side in (outs, ins):
+                    if side:
+                        d = cx.top(d, cx.add(*side))
+                dv[(i, k)] = d
         TD = T
         for i, order in enumerate(sk.order):
-            TD = cx.top(TD, cx.add(*[cx.mx(nv[(i, k)], 0) for k in order]) if order else 0)
+            TD = cx.top(TD, cx.add(*[dv[(i, k)] for k in order]) if order else 0)
+        negs = list(nv.values()) + [v for f in fvs for v in f.values()]
         P.append(("open", dx, dy, GOP[age], cx.pos(T)))
         P.append(("sheet", SX0 - 18, SY0 - 18, SX1 - SX0 + 300, SH + 36, front))
         # nodes
@@ -388,12 +410,12 @@ def layout(sk, cx):
             y = cx.c(SY0)
             for k in order:
                 v = nv[(i, k)]
-                h = cx.scale(cx.mx(v, 0), avail[i], TD)
-                ny[(i, k)] = [y, h, y, y, v]     # y, h, out offset, in offset, value
-                y = cx.add(y, h, cx.gap(v, GAP))
+                h = cx.scale(dv[(i, k)], avail[i], TD)
+                ny[(i, k)] = [y, h, y, y, v, dv[(i, k)]]     # y, h, out offset, in offset, value, drawn value
+                y = cx.add(y, h, cx.gap(dv[(i, k)], GAP))
         # ribbons, out offsets in target order, in offsets in source order
         for i, pairs in enumerate(sk.pairs_out):
-            fv = {ab: cx.measure(age, {i: ab[0], i + 1: ab[1]}) for ab in pairs}
+            fv = fvs[i]
             ys, yt = {}, {}
             for a, bb in pairs:
                 hs = cx.scale(cx.mx(fv[(a, bb)], 0), avail[i], TD)
@@ -409,8 +431,8 @@ def layout(sk, cx):
         for i, order in enumerate(sk.order):
             L = sk.layers(i)
             for k in order:
-                y, h, _o, _i, v = ny[(i, k)]
-                P.append(("node", colx(i), y, NW, h, sk.color(i, k), L if front else None, cx.pos(v)))
+                y, h, _o, _i, v, d = ny[(i, k)]
+                P.append(("node", colx(i), y, NW, h, sk.color(i, k), L if front else None, cx.pos(d)))
                 if front:
                     st = cx.state({i: k})
                     P.append(("hatch", colx(i), y, NW, h, "held", cx.is_str(st, "partial")))
@@ -419,7 +441,7 @@ def layout(sk, cx):
         if front:
             tot = cx.measure(0, {})
             P.append(("title", cx.month(0), cx.money(tot)))
-            P.append(("note", "Includes negative flows; they are not drawn, and the total nets them.", cx.more(TD, T)))
+            P.append(("note", "Includes negative flows; they are not drawn, and the total nets them.", cx.anyneg(negs)))
         P.append(("close",))
     # time ruler: every month's total on the shared scale, the selected one in indigo, incomplete ones hatched
     n = len(sk.months)

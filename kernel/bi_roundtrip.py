@@ -428,6 +428,14 @@ def parse_formula(ir, text):
     raise ValueError("not in the vocabulary: %s(...)" % op)
 
 
+def _num_text(v):
+    """A scale as every writer prints it: 12000, 2.5, 0.00001; never 1e-05, which the formula, DAX and Tableau
+    readers don't take (PR130-R2-AG-03, Antigravity)."""
+    if float(v).is_integer():
+        return str(int(v))
+    return ("%.15f" % v).rstrip("0").rstrip(".")
+
+
 def _q(name):
     """Quote a TMDL/DAX object name when it isn't a plain identifier."""
     return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else "'" + name.replace("'", "''") + "'"
@@ -473,7 +481,7 @@ def to_dax(ir, tree):
         # claims), the ratio is a real 0, as Studio computes it; with no denominator DIVIDE still returns BLANK
         num = "%s + 0" % to_dax(ir, tree["args"][0])
         if tree.get("scale"):
-            num = "(%s) * %s" % (num, tree["scale"])
+            num = "(%s) * %s" % (num, _num_text(tree["scale"]))
         return "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (num, to_dax(ir, tree["args"][1]))
     t = table(ir, tree["table"])
     if op == "count_rows":
@@ -555,7 +563,7 @@ def measure_dax(ir, m):
             d = "CALCULATE(%s, %s)" % (d, ", ".join(_remove_filters(ir, x) for x in free))
         n = "%s + 0" % to_dax(ir, num)
         if tree.get("scale"):   # as to_dax writes it (PR130-AG-01, Antigravity: the all-member form dropped the scale)
-            n = "(%s) * %s" % (n, tree["scale"])
+            n = "(%s) * %s" % (n, _num_text(tree["scale"]))
         expr = "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (n, d)
     g = chasm_tables(ir, m)
     if g and m.get("formula"):
@@ -587,7 +595,7 @@ def to_tableau_calc(ir, tree, inline=False):
         # SUM over no rows is NULL and x / 0 is NULL in Tableau, as DIVIDE gives BLANK in DAX: same result states
         num = to_tableau_calc(ir, tree["args"][0], inline)
         if tree.get("scale"):
-            num = "(%s) * %s" % (num, tree["scale"])
+            num = "(%s) * %s" % (num, _num_text(tree["scale"]))
         return "(%s) / (%s)" % (num, to_tableau_calc(ir, tree["args"][1], inline))
     if op == "count_rows":
         t = table(ir, tree["table"])
@@ -605,7 +613,7 @@ def formula_text(tree):
         return "[%s]" % tree["measure"]
     if op == "ratio":
         return "ratio(%s, %s%s)" % (formula_text(tree["args"][0]), formula_text(tree["args"][1]),
-                                   ", %s" % tree["scale"] if tree.get("scale") else "")
+                                   ", %s" % _num_text(tree["scale"]) if tree.get("scale") else "")
     if op == "count_rows":
         return "count_rows(%s)" % tree["table"]
     return "%s(%s.%s)" % (op, tree["table"], tree["column"])
@@ -649,7 +657,7 @@ def _scale_text(text):
         return None
     if not 0 < v < float("inf"):
         return None
-    return str(int(v)) if v.is_integer() else repr(v)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
+    return _num_text(v)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
 
 
 _DAX_GUARD = re.compile(r"^IF\(\s*ISFILTERED\('(?:[^']|'')+'\)(?:\s*\|\|\s*ISFILTERED\('(?:[^']|'')+'\))*\s*,\s*BLANK\(\)\s*,\s*(.*)\)$", re.S)
@@ -1930,7 +1938,7 @@ def mf_calc(ir, m):
         value = value.replace("(%s)" % a, "ZN(%s)" % a, 1) if "(%s)" % a in value else value
     else:
         tree = parse_formula(ir, m["formula"])
-        value = "(ZN(%s)%s) / (%s)" % (a, " * %s" % tree["scale"] if tree.get("scale") else "", d)
+        value = "(ZN(%s)%s) / (%s)" % (a, " * %s" % _num_text(tree["scale"]) if tree.get("scale") else "", d)
     conds = []
     if num_only and not m.get("den_all"):
         conds.append(_same_at_grain(a, num_only, zn=True))
@@ -1963,10 +1971,13 @@ def multi_fact_part(ir):
     which fields it can be split by."""
     part = json.loads(json.dumps(ir, default=str))
     part.pop("tableau_split", None)
-    part["relationships"] = [r for r in part["relationships"] if r.get("active", True)]
+    # the file's relationships (PR130-R2-AG-01, Antigravity: the raw list kept one on restricted keys to a table _facts
+    # had dropped, and to_twb raised KeyError 'no table Member')
+    part["relationships"] = [r for r in _rels(part) if r.get("active", True)]
     facts = _facts(part)
     keep = set().union(*(_fact_reach(part, f) for f in facts)) if facts else set()
     part["tables"] = [t for t in part["tables"] if t["name"] in keep]
+    part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep]
     part["_multi_fact"] = True
     for t in part["tables"]:
         for m in t.get("measures", []):
@@ -2544,7 +2555,7 @@ def receipt(ir, target):
                 add("%s hierarchy %s" % (t["name"], h["name"]), "native", "Power BI hierarchy" if pbi else "Tableau drill path")
             else:   # PR130-AG-06: the writers leave a hierarchy with a left-out level out whole
                 add("%s hierarchy %s" % (t["name"], h["name"]), "blocked", "a level is above the export audience; left out")
-    if not pbi and not is_tree(ir) and ir.get("tableau_split", "per-fact") == "per-fact":
+    if not pbi and not is_tree(ir):   # per-fact or multi-fact (PR130-R2-AG-04): whatever the split leaves out is named
         held = {t["name"] for p in tableau_split(ir) for t in p["tables"]}
         for t in ir["tables"]:
             if t["name"] not in held:   # PR130-AG-06 (Antigravity): dropped from every data source with no mention
@@ -3956,15 +3967,22 @@ def ir_from_semantic(export, audience="internal"):
         # A hidden column several measures sum takes the narrowest of their sensitivities, settled before any of them
         # makes it (PR 130 review, Codex CB03: public and restricted sums of one attribute gave the column the first
         # one's, so the list order decided whether the public file showed the attribute)
-        msens = {}
+        msens, dim_of = {}, {}
         for f in fs:
             if f["role"] == "measure":
                 msens.setdefault(f["source_attr"], set()).add(f.get("sensitivity") or "internal")
+            elif f["source_attr"].casefold() != "entity":
+                dim_of.setdefault(f["source_attr"], f)   # the dimension that claims the column (first, as below)
         for src, ss in sorted(msens.items()):
             if len(ss) > 1:
-                ir["inventory"]["unresolved"].append({"item": "column %s.%s sensitivity" % (kind, src), "why":
-                    "the measures that sum it carry different sensitivities (%s); the column takes the narrowest until "
-                    "they agree" % ", ".join(sorted(ss, key=lambda x: AUDIENCE.get(x, 1)))})
+                order = ", ".join(sorted(ss, key=lambda x: AUDIENCE.get(x, 1)))
+                d = dim_of.get(src)
+                # PR130-R2-AG-04 (Antigravity): with a dimension on the attribute, the measures sum ITS column
+                why = ("the measures that sum it carry different sensitivities (%s); they sum dimension %s's column, which "
+                       "keeps that dimension's sensitivity (%s)" % (order, d["field"], d.get("sensitivity") or "internal")) if d else \
+                      ("the measures that sum it carry different sensitivities (%s); the column takes the narrowest until "
+                       "they agree" % order)
+                ir["inventory"]["unresolved"].append({"item": "column %s.%s sensitivity" % (kind, src), "why": why})
         # PR125-R7 (Codex): Power BI names a column by its caption, so captions are casefold-unique too, and a
         # hidden column (whose caption is its name) takes a name no caption holds: two 'Ref' labels, or a label
         # 'member_id_2' beside a join column member_id_2, wrote two same-named columns and reimport joined the wrong one.

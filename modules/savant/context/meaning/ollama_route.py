@@ -18,11 +18,13 @@ proposed rows only:
 
 Writes out/route-<model>-<arm>-<asks>.csv (id, needs, detectors, model, detectors_then_model, raw, origin, status).
 Set OLLAMA_HOST if Ollama isn't on localhost:11434.
+Set ROUTE_V1 to an OpenAI-shaped /v1 base (such as the sandbox Space) to run choose there, and ROUTE_PACE to the seconds to wait between asks.
 """
 import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,10 +34,12 @@ import context as C  # noqa: E402
 import route as R  # noqa: E402
 
 HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+V1 = os.environ.get("ROUTE_V1", "")  # an OpenAI-shaped /v1 base (e.g. the sandbox Space); chat models only
+PACE = float(os.environ.get("ROUTE_PACE", "0"))  # seconds between asks, for rate-limited servers
 
 
-def post(path, body, timeout=300):
-    req = urllib.request.Request(HOST.rstrip("/") + path, data=json.dumps(body).encode(),
+def post(path, body, timeout=300, base=None):
+    req = urllib.request.Request((base or HOST).rstrip("/") + path, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
@@ -62,8 +66,14 @@ def choose_one(model, ask, role, cards, ids):
               "An %s asks: \"%s\"\n\nWhich packages does answering this need? Most asks need one, some need two, and "
               "some need none. Reply with only the ids, comma-separated, or the word none." %
               ("\n".join(cards), role or "anyone", ask))
-    out = post("/api/generate", {"model": model, "prompt": prompt, "stream": False, "think": False,
-                                 "options": {"temperature": 0, "num_predict": 40}})["response"]
+    if V1:  # same prompt; Qwen3's own switch turns thinking off, and any think block is dropped
+        out = post("/chat/completions", {"model": model, "temperature": 0, "max_tokens": 60,
+                                         "messages": [{"role": "user", "content": prompt + " /no_think"}]},
+                   base=V1)["choices"][0]["message"]["content"] or ""
+        out = re.sub(r"(?s)<think>.*?</think>", "", out)
+    else:
+        out = post("/api/generate", {"model": model, "prompt": prompt, "stream": False, "think": False,
+                                     "options": {"temperature": 0, "num_predict": 40}})["response"]
     got = set(re.findall(r"[a-z][a-z0-9-]+", out.lower()))
     return out.strip(), got & ids, got - ids - {"none", "and"}
 
@@ -92,7 +102,11 @@ def run(arm, model, path, floor=None, margin=None, band=None, ranked=None):
         if arm == "embed":
             got, raw = R.pick(ranked[i], floor, margin, band), "%s %.3f" % (ranked[i][0][1], ranked[i][0][0])
         else:
+            if PACE and i:
+                time.sleep(PACE)
+            t0 = time.time()
             raw, got, bad = choose_one(model, a["ask"], a.get("role"), cards, ids)
+            raw = "%s [%.1fs]" % (raw, time.time() - t0)
             invented += len(bad)
         got = C.as_derpish(got)
         rows.append({"id": a["id"], "needs": " ".join(sorted(truth)) or "none",

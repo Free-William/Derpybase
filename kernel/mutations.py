@@ -65,7 +65,7 @@ MUTATIONS = [
      'held_at <= ? AND hold_id', '? IS NOT NULL AND hold_id'),
     ("Run releases and carries after the commit receipt",
      'result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)',
-     'result = admit(conn, new_batch_id, learned_at, policy, retry_of=retry_of)\n    finalize(conn)'),
+     'result = admit(conn, new_batch_id, learned_at, policy, retry_of=retry_of)\n        finalize(conn)'),
     ("Corroborate by a shared run label",
      'if old and (old[5] == batch_id or restated)', 'if old and (old[5] == batch_id or restated or old[7] == came_from)'),
     ("No authority order (input order decides)",
@@ -158,7 +158,7 @@ MUTATIONS = [
     ("hostile BEAST-DEC13-02: approving a type skips stored values",
      '                if misfits:   # hostile hunt BEAST-DEC13-02', '                if False:   # hostile hunt BEAST-DEC13-02'),
     ("hostile GEMINI-HH-05: a retry may stage into a used batch",
-     '                    (new_batch_id, new_batch_id)).fetchone():', '                    (new_batch_id, new_batch_id)).fetchone() and False:'),
+     '(new_batch_id,) * 3).fetchone():', '(new_batch_id,) * 3).fetchone() and False:'),
     ("hostile GEMINI-HH-04: reads compare times in the caller's shape",
      '    if latest and len(latest) != len(recorded_at):', '    if False:'),
     ("hostile GEMINI-HH-04: impossible read times are read as text",
@@ -184,7 +184,7 @@ MUTATIONS = [
     ("blind BUG-02: a later overlapping period leaves the older value whole",
      'if approved:   # ... and over overlapping periods', 'if False:   # ... and over overlapping periods'),
     ("blind BUG-02: approval leaves the older overlapping value whole",
-     '_trim_overlaps(conn, cur.lastrowid, entity, a, value, None, vf, vt, at, decision_id, "approval")', 'None'),
+     '_trim_overlaps(conn, cur.lastrowid, entity, a, value, None, vf, vt, at, decision_id, "approval", piece=piece)', 'None'),
     ("blind BUG-02: a source's later period trims another source's",
      'AND (? IS NULL OR source = ?)"', 'AND (? IS NULL OR ? IS NOT NULL)"'),
     ("blind BUG-02: a retried old word trims a newer value",
@@ -207,8 +207,8 @@ MUTATIONS = [
      '" AND value IS NOT ?", (entity, a, value)).fetchone()', '" AND value <> ?", (entity, a, value)).fetchone()'),
     ("review v0.3.9: an agreeing restatement is left beside the older row",
      '    newer = [r for r in rows if after', '    rows = [r for r in rows if r[1] != value]\n    newer = [r for r in rows if after'),
-    ("review v0.3.9: approve()'s stale check matches a piece by its own start",
-     "if _stated_start(conn, r[1], r[2]) == (vf or None)", "if (conn.execute('SELECT valid_from FROM store WHERE stmt_id=?', (r[1],)).fetchone()[0] or None) == (vf or None)"),
+    ("C91: a newer overlap with another start never makes a proposal stale",
+     "or ((r[3] or FIRST_DAY) <= (_vt or LAST_DAY)", "or (False"),
     ("review v0.3.9: a piece's word starts where the piece starts",
      "    while src is not None:\n        stmt_id, admitted_in = src,", "    while 0:\n        stmt_id, admitted_in = src,"),
     ("blind BUG-02: a split keeps no days after the newer period",
@@ -284,7 +284,7 @@ MUTATIONS = [
      '        conn.same_time = same_time or SETTINGS["same_time_rule"]'),
     # v0.3.8, after the cross-family review (Codex on two boxes, Antigravity), one or more breaks per finding
     ("review: a stale proposal behind a newer approved value is approved anyway",
-     "if _stated_start(conn, r[1], r[2]) == (vf or None)", "if 0"),
+     "and _word_pos(conn, r[1], r[2]) > mine", "and False"),
     ("review: a hold's watermark is taken from minutes",
      "IFNULL(after_stmt, (SELECT", "IFNULL(NULL, (SELECT"),
     ("review: a carried hold takes the retry's time",
@@ -295,8 +295,8 @@ MUTATIONS = [
      "by_key.setdefault((r[2], r[3], r[7], seq(r[1])), set())", "by_key.setdefault((r[2], r[3], r[7], 0), set())"),
     ("review: holds from one batch lose their disagreement",
      "        order.setdefault(h[11], len(order) + 1)", "        order.setdefault(h[0], len(order) + 1)"),
-    ("review: retried rows aren't written in the order they were held",
-     'return (ent, attr, vf or "", seq(srow), 0 if', 'return (ent, attr, vf or "", -seq(srow), 0 if'),
+    ("review: older retries run before newer blockers",
+     'return (ent, attr, -seq(srow), vf or "", 0 if', 'return (ent, attr, vf or "", seq(srow), 0 if'),
     ("review: statement IDs needn't match exactly",
      'for r in rows if r[0] not in want] + \\', 'for r in rows if False] + \\'),
     ("review: a dict may stand for several proposals of one attribute",
@@ -379,7 +379,7 @@ MUTATIONS = [
      '        for (_sid, a, value, _s, _o, vf, _vt, _l) in rows:   # recheck effective-day term before approving (C91)',
      '        for (_sid, a, value, _s, _o, vf, _vt, _l) in ():   # recheck effective-day term before approving (C91)'),
     ("C91: admit() type tightening checks start-in-period (BETWEEN) instead of overlap",
-     '                                                         " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"\n'
+     '                                                         " AND IFNULL(valid_from, \'0001-01-01\') <= ?"\n'
      '                                                         " AND IFNULL(valid_to, \'9999-12-31\') >= ?"\n'
      '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
      '                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
@@ -389,7 +389,7 @@ MUTATIONS = [
      '                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
      '                                                         (ent[5:], lo, hi) + SEED_TERM_ATTRS)'),
     ("C91: approve() type tightening checks start-in-period (BETWEEN) instead of overlap",
-     '                                                     " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"\n'
+     '                                                     " AND IFNULL(valid_from, \'0001-01-01\') <= ?"\n'
      '                                                     " AND IFNULL(valid_to, \'9999-12-31\') >= ?"\n'
      '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
      '                                                     % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
@@ -417,7 +417,16 @@ ROW_MUTATIONS = [
 
 
 # Second replacements for mutations that need two edits.
-EXTRA = {"v0.3.2: the backdating check reads admissions only": [
+EXTRA = {
+    # C91 adds a second line of defence to both cases. Recreate the original failures
+    # by removing the fallback as well as the first check, leaving other retries alone.
+    "review: a retried proposal waits beside a newer approved value": [
+        ('        if not later:\n            for newer in conn.execute(',
+         '        if approved and not later:\n            for newer in conn.execute(')],
+    "C91: retry_holds() stages rows before refusing an auto-approving policy": [
+        ('        conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))',
+         '        pass')],
+    "v0.3.2: the backdating check reads admissions only": [
     ('" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT MAX(decided_at) FROM decisions"',
      '" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT NULL FROM decisions"')],
     "Corroborate by a shared run label": [

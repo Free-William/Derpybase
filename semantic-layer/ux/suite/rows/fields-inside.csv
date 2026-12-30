@@ -109,6 +109,10 @@ bc-tree,answerer,dim,Walked by,,The fresh agent that walked it,modules/terrain/r
 bc-tree,named_by,dim,Named by,,Who named the branch,modules/terrain/rows/nodes.csv by,0,
 bc-tree,finds,measure,Finds,finds,What the walk turned up,(count of finds.csv),0,sum
 bc-tree,late,measure,Late finds,finds,Finds no forecast above it saw coming,modules/terrain/rows/finds.csv late,0,sum
+bc-tree,call,dim,Call,,"What was decided about the branch: walked, tabled or dropped",modules/terrain/rows/calls.csv call,0,
+bc-tree,reason,label,Why,,"The reason for the call, with the evidence it was read from",modules/terrain/rows/calls.csv why,0,
+bc-tree,bubble,label,In plain English,,The call and its reason as a short bubble anyone gets at a glance,modules/terrain/rows/calls.csv bubble,0,
+bc-tree,reason_origin,dim,Reason recorded or reconstructed,,recorded when the call was written as it was made; reconstructed when it was worked out later from the record,modules/terrain/rows/calls.csv origin,0,
 bc-tree,asks,measure,Next asks,asks,Counts next asks,(count),0,sum
 bc-finds,node,dim,Branch,,The branch that turned it up,modules/terrain/rows/finds.csv node,0,
 bc-finds,tree,dim,Tree,,Which build the tree grew from,modules/terrain/rows/nodes.csv tree,0,

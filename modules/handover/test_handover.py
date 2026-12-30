@@ -374,8 +374,11 @@ class Kit(unittest.TestCase):
                      "Explore forks", "brain for what needs it", "never the bottleneck", "gamer check", "compute row", "Local first",
                      "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
             self.assertIn(need.lower(), text.lower(), need)
-        for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis
-            self.assertIn("**%s**" % home.capitalize(), text)
+        import csv as _csv                                # the archetypes come from modules/archetypes rows
+        lock = os.path.join(ho.HERE, "..", "archetypes", "rows", "lock.csv")
+        with open(lock, newline="", encoding="utf-8") as f:
+            for r in _csv.DictReader(f):
+                (self.assertIn if r["status"] == "locked" else self.assertNotIn)("**%s**" % r["archetype"].capitalize(), text)
         self.assertNotIn("On the switchboard: post the fork", text)
         for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c")):   # a name our human keeps private
             self.assertNotIn(word.decode(), text.lower())

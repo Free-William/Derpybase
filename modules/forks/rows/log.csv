@@ -3055,6 +3055,49 @@ at,by,item,attr,value
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,says,"Two gate attributes naming a kind were read only when another attribute forced them: a flag's flag_kind through an attribute-named flag field, a mart's mart_scope_kind beside a mart_scope. A flag with no fields or only field names, or an unscoped mart, passed with any kind or none, and a pending kind showed its batch's label or subject at internal"
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,decision,fork:nb63-name-leaks
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,found_by,Antigravity round-16 hostile review (3b67b3c29)
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,ask,"What is a community: a set of agents bound to models, or an archetype any model can wear from its own self pool?"
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,where,branch:claude/archetypes
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,stakes,reversible
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,status,open
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity/model-bound,label,"Communities as rosters and voices bound to specific models (PR 79, PR 183)"
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity/model-bound,depth,shipped
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity/model-bound,evidence,modules/switchboard/communities/rows/voices.csv
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/pool-any-host,label,Archetypes as self pools any one model wears; host is row metadata
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/pool-any-host,depth,tried
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/pool-any-host,evidence,modules/archetypes/trials/friction-1/RESULT.md
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/context-package,label,"Archetype as a context package (detector, references, samples) that also carries a self, reusing modules/contexts"
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/context-package,depth,named
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/context-package,evidence,pr:140
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/blended-pairs,label,Two archetypes blended per agent for a task (P29 multi-persona events)
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/blended-pairs,depth,named
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/blended-pairs,evidence,modules/process-log/rows/changes.csv
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity,chose,pool-any-host
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity,why,Will 12-29: tying them to models was misguided; pools grow with continuity and the same benefits reach people without a big box. Trial 1: one model wearing seven cards caught all four planted issues the default reviewer missed. Model-bound stays as data; context-package is the next fork to try once PR 140 lands.
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity,status,chosen
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/pool-any-host,verdict,chosen
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,ask,How many archetypes do we lock at the soft reset?
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,where,branch:claude/archetypes
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,stakes,reversible
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,status,open
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count/seven,label,Keep the seven homes as seven archetypes
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count/seven,depth,tried
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count/seven,evidence,modules/archetypes/rows/archetypes.csv
+2026-12-29T22:47:04Z,claude/archetypes,fork:archetype-count/five,label,"The original five (Ember, Skye, Wick, Bramble, Rivet); Patch folds into Wick, Chorus becomes the panel host, not an archetype"
+2026-12-29T22:47:04Z,claude/archetypes,fork:archetype-count/five,depth,named
+2026-12-29T22:47:04Z,claude/archetypes,fork:archetype-count/five,evidence,modules/archetypes/rows/archetypes.csv
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,label,"Five plus Patch (meaning survives the journey, DERPYBase's own core); Chorus folds into Ember + the annotate rule"
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,depth,tried
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,evidence,modules/archetypes/rows/folds.csv
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/five,result,"Phased-annotate pilot: five scored 8/8 like seven; Patch folds into Wick (12-03 precedent), Chorus into Ember + annotate rule; pools kept as saved forks"
+2026-12-29T23:12:01Z,claude/archetypes,fork:archetype-count/six,result,Phased-annotate pilot: 8/8; Patch's turn added two meaning catches no other chain raised
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,chose,six
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,why,"Our human picked six (prefer row); five + Patch, Chorus folded into Ember + annotate rule"
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,status,chosen
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count/six,verdict,chosen
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,picked_by,will
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLHApuRmAMXmcPvYa5XAVhWm
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_pick,six
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_why,Will 12-29 23:15Z: I like six. Make it so.
 2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,ask,Savant identifies the context and loads the right packages and support rows for everyone (Will 2026-12-29)
 2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,where,branch:claude/savant-context
 2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,stakes,reversible

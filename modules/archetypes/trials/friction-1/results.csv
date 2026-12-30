@@ -1,0 +1,9 @@
+arm,F1,F2,F3,F4,F5,F6,F7,F8,planted,beyond_default_planted,valid_extras
+default,0,1,0,1,1,0,0,1,4,0,formula injection
+ember,1,1,1,0,1,1,0,1,6,F1 F3 F6,tell members who can download their details
+patch,1,1,1,1,1,0,0,1,6,F1 F3,TOTAL row read back as a member; map old report's columns to new
+rivet,0.5,1,1,1,1,0,0,1,5.5,F1(partial) F3,NULL hours crashes; test 0/1/2 members; formula injection
+bramble,1,1,0,0,1,0,1,1,5,F1 F7,chapter-scoped export; TOTAL row pollutes sorting
+skye,1,1,0,0,1,1,0,1,5,F1 F6,always-visible labelled focusable button
+wick,0,1,1,1,1,0,0,0,4,F3,one-pass cursor would mask the double count; no test traces sums to a source
+chorus,1,1,1,0,1,1,0,1,6,F1 F3 F6,members themselves aren't in the room

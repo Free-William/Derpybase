@@ -13,14 +13,15 @@ comments, operators). The shell comes from the step, its job's or the workflow's
 (bash on a plain non-Windows `runs-on`, or one such leg of a `matrix.os`), and the folder the same way; a value
 it can't know (an expression, or YAML's `off` read as false) leaves the step out. A command counts only when a green
 step proves it ran and passed under bash's `-e`: no `||` or `&` in its list, not early in a pipe unless the step says
-`shell: bash` (pipefail), and in an `&&` list either the script's last list or the final command after nothing but
-plain `cd`s. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
+`shell: bash` (pipefail), and in an `&&` chain only when the chain ends the script. A failed or skipped
+`cd` in an earlier chain leaves the following working directory unknown. Interpreter flags `-O` and `-OO`
+are excluded from workflow credit because optimized Python strips `assert` statements. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
 backslash-newline joins words as bash does, here-document bodies are data, and a list with a redirect credits
 nothing. Control flow, functions, subshells or anything unparseable anywhere in a step leave the whole step out.
 `-p no:cacheprovider` is the one pytest option with a value it accepts. One here-document shape counts: a lone
 `xargs [-t] [-r] [-P N] -n 1 python <<'LIST'` whose body is one plain path per line (xargs fails if any run fails). Any trailing arguments after a direct `python path/test_x.py` script (such as `-k`, `Suite.test_one`, `--fast`, or positional counts), a `-k` or any other
 option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redirects, a step's title and comments all name
-nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
+nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Runner kind (`pytest`, `unittest`, `script`) is preserved through workflow discovery: when `-m unittest` is the only matching runner for an existing file, coverage credit requires pure `unittest.TestCase` coverage (at least one `TestCase` `test*` method, no standalone `test*` functions, module-level `test_*` bindings/imports, non-`TestCase` or nested `Test*` classes, star imports, or unawaited `async def test*` methods on a plain `TestCase`), so mixed or pytest-only files keep pytest fallback while pure `TestCase` suites and separate complete `pytest` steps still get credit. Reading too little only runs a test twice;
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS.
 
 Workflow/job/step `env`, shell exports/assignments, inline `PYTEST_ADDOPTS`, and earlier-step `GITHUB_ENV` or

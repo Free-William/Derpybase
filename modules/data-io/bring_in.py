@@ -588,7 +588,7 @@ def _commit_stream(conn, prepared, learned_at=ioc.NOW):
     batch, staged = payload["batch"], payload["staged"]
     already = conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone()
     if not already:
-        conn.execute("BEGIN")
+        conn.execute("BEGIN IMMEDIATE")
         try:
             k.stage(conn, batch, staged)
             conn.execute("COMMIT")
@@ -865,7 +865,7 @@ def _field_row(conn, kind, mine, role, aggregation, learned_at, by,
                      ("term:" + name, "grain", grain), ("term:" + name, "period_anchor", period_anchor)])
     batch = "field:%s:%s" % (name, hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:12])
     if not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone():
-        conn.execute("BEGIN")
+        conn.execute("BEGIN IMMEDIATE")
         try:
             k.stage(conn, batch, [{"source_row": "%s-%d" % (batch, i), "entity": ent, "attr": at, "value": v,
                                    "source": "promote by %s" % by, "origin": "supplied"} for i, (ent, at, v) in enumerate(rows)])

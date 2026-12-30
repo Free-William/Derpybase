@@ -27,6 +27,8 @@ jobs:
         working-directory: kernel
         shell: bash
         run: python test_derpybase_mini.py | tee "$RUNNER_TEMP/suite.log"
+      - name: Kernel and intake regression tests (C91)
+        run: python kernel/test_c91.py
       - name: Kernel deliberate breaks (every mutation must be caught)
         working-directory: kernel
         shell: bash

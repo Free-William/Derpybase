@@ -1,6 +1,6 @@
 # Meaning router (fork, 2026-12-30)
 
-**Status: tried; first arm lost; the model arm is waiting on a box.** Blind set 2 showed that the context detectors' word cues find the right package for only 6 of 25 fresh one-pack asks. This fork tests whether reading meaning does better. The detectors stay as the cheap first pass because they never routed a no-pack ask on either blind set. The router is asked only when they're silent, and it only proposes rows (`origin` meaning-router, `status` proposed).
+**Status: tried. Word vectors lost; a small chat model on a box won blind set 2; blind set 3 pre-registered.** Blind set 2 showed that the context detectors' word cues find the right package for only 6 of 25 fresh one-pack asks. This fork tests whether reading meaning does better. The detectors stay as the cheap first pass because they never routed a no-pack ask on either blind set. The router is asked only when they're silent, and it only proposes rows (`origin` meaning-router, `status` proposed).
 
 ## Arm 1: general word vectors (spaCy `en_core_web_md`), in this container
 
@@ -28,3 +28,23 @@ As a fallback behind the detectors, every margin small enough to let the router 
 Both arms write proposed rows to `../out/route-<model>-<arm>-<asks>.csv`. The real score is a third blind set from a model family that hasn't written one yet.
 
 Tests: `python test_route.py` (no weights needed).
+
+## Arm 2 results: blind set 2 (Codex DERPY), run by Codex on BEAST
+
+The Nomic settings were frozen on blind set 1 and our asks before scoring (`route_floor:nomic-embed-text` 0.20, margin 0.03). The rows are in `../out/route-*-asks-codex-derpy.csv`.
+
+| Arm | Exactly right (38) | One-pack (25) | Two-pack (5) | No-pack (8) |
+|---|---|---|---|---|
+| Context detectors | 14 | 6 | 0 | 8 |
+| Nomic embeddings (`nomic-embed-text`) | 23 | 17 | 0 | 6 |
+| Detectors, then Nomic | 24 | 18 | 0 | 6 |
+| **Qwen 3.5 4B reads the pack cards** | **27** | 15 | **5** | 7 |
+| Detectors, then Qwen | 24 | 16 | 1 | 7 |
+| Detectors plus Qwen (union) | 27 | 15 | 5 | 7 |
+| Gemma 3 4B reads the pack cards | 5 | 3 | 1 | 1 (and it invented two ids) |
+
+A 4-billion-parameter model reading one line per package nearly doubles the word cues, and it is the only arm that gets two-pack asks. Model size alone doesn't decide it: Gemma 3 4B, the same size, failed. Putting the detectors first threw away four of Qwen's correct two-pack answers. That points to the union.
+
+## Blind set 3 (Qwen-written), pre-registered
+
+The arms and the primary arm are fixed in [`../trials/dialect/plan-blind-3.csv`](../trials/dialect/plan-blind-3.csv) before any arm sees set 3. The primary is **detectors plus Qwen (union)**, chosen on blind set 2. Set 3 was written by a Qwen model, so the Qwen arms may be favoured there. Nomic and the detectors are the checks from other model families.

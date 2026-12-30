@@ -12,6 +12,7 @@ proposed rows only:
 
   python ollama_route.py embed MODEL asks.csv [--sweep]   --sweep: choose settings on blind set 1 + our asks only
   python ollama_route.py choose MODEL asks.csv
+  python ollama_route.py combine MODEL asks.csv   detectors plus the model's picks (union), from the choose output
 
 Writes out/route-<model>-<arm>-<asks>.csv (id, needs, detectors, model, detectors_then_model, raw, origin, status).
 Set OLLAMA_HOST if Ollama isn't on localhost:11434.
@@ -124,7 +125,25 @@ def sweep(model):
           % (best + (model, model)))
 
 
+def combine(model, path):
+    """Detectors plus the chat model: the union of both sets of picks. Chosen on blind set 2, where it tied the model
+    alone (27 of 38) and, unlike detectors-first, kept the model's two-pack answers (trials/dialect/plan-blind-3.csv)."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    src = os.path.join(C.OUT, "route-%s-choose-%s.csv" % (re.sub(r"[^a-z0-9]+", "-", model.lower()), stem))
+    rows = []
+    for r in C.read(src):
+        both = {x for x in (r["detectors"] + " " + r["model"]).split() if x != "none"}
+        rows.append(dict(r, detectors_then_model=" ".join(sorted(both)) or "none",
+                         origin="meaning-router detectors plus %s" % model))
+    return rows
+
+
 def main(argv):
+    if len(argv) >= 3 and argv[0] == "combine":
+        rows = combine(argv[1], argv[2])
+        report(rows)
+        print("(the detectors_then_model line above is detectors PLUS the model)")
+        return
     if len(argv) < 3:
         print(__doc__)
         return

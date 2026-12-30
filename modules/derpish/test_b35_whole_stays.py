@@ -51,10 +51,10 @@ def _add_prog(T, name, scope, takes, steps, gives="answer"):
 
 def _run_py3(T, prog, scope, arg_name, value):
     r_interp = dl.run(T, prog, scope, {arg_name: value}, data="sandbox")
-    fn_load = cp.load_python(T, prog, scope)
+    fn_load = cp.load_python(T, prog, scope, data="sandbox")
     r_load = fn_load(value)
     ns = {}
-    exec(cp.to_python(T, prog, scope), ns)
+    exec(cp.to_python(T, prog, scope, data="sandbox"), ns)
     r_sa = ns["answer"](value)
     return r_interp, r_load, r_sa
 

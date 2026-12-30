@@ -6540,11 +6540,13 @@ def _batch_readable(conn, batch, audience):
         seen.add(key)
         if not (_listable(conn, ent, audience) and _attr_readable(conn, ent, attr, audience, value=val if per_entity else None)):
             return False
-        # PR136-R3-03 (Antigravity): a row the batch left pending is read as a pending display row is, through the whole
-        # history (_pending_row_readable): another pending batch restricting the entity, or a field its chain reads,
-        # closed the row itself but not this batch's receipt
+        # PR136-R3-03 (Antigravity): a row the batch left unapproved is read as an unapproved display row is, through the
+        # whole history (_pending_row_readable): another pending batch restricting the entity, or a field its chain reads,
+        # closed the row itself but not this batch's receipt. PR136-R4-01: unapproved as _gate_row reads it, so a
+        # rejected row and an engine hold (in holds, never in the store) count too
         if kind in MODEL_ENTITY_KINDS and conn.execute(
-                "SELECT 1 FROM store WHERE admitted_in = ? AND entity = ? AND approval = 'proposed' LIMIT 1", (batch, ent)).fetchone() \
+                "SELECT 1 FROM store WHERE admitted_in = ? AND entity = ? AND approval != 'approved'"
+                " UNION ALL SELECT 1 FROM holds WHERE batch_id = ? AND entity = ? LIMIT 1", (batch, ent, batch, ent)).fetchone() \
                 and not _pending_row_readable(conn, ent, audience):
             return False
         # PR136-AG-04b (Antigravity): a reference value (audience-refs.csv) the audience would see as a placeholder is a

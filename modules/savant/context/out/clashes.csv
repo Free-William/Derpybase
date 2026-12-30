@@ -1,0 +1,19 @@
+name,kind,packs,spotted,checked,declared,origin,status
+action roll,verb,ironsworn tabletop,yes,clash,no,savant,proposed
+amount field,setting,bi healthcare,yes,clash,no,savant,proposed
+date form,setting,bi healthcare population-health,yes,agree,no,savant,noted
+known revision,verb,order-disputes receipt-replay receipt-scope,yes,clash,no,savant,proposed
+latest row,verb,order-disputes receipt-scope,yes,agree,no,savant,noted
+latest scan,verb,order-disputes parcel-returns,yes,agree,no,savant,noted
+parcel outcome,verb,order-disputes parcel-returns,yes,clash,no,savant,proposed
+range end,setting,bi healthcare,yes,agree,no,savant,noted
+range start,setting,bi healthcare,yes,agree,no,savant,noted
+read order,verb,order-disputes receipt-scope,yes,agree,no,savant,noted
+read receipt,verb,order-disputes receipt-scope,yes,agree,no,savant,noted
+read revision,verb,order-disputes receipt-scope,yes,agree,no,savant,noted
+read units,verb,order-disputes receipt-scope,yes,agree,no,savant,noted
+scan minute,verb,order-disputes parcel-returns,yes,clash,no,savant,proposed
+scan state,verb,order-disputes parcel-returns,yes,clash,no,savant,proposed
+slice field,setting,bi healthcare,yes,clash,no,savant,proposed
+window end,setting,healthcare population-health,yes,clash,no,savant,proposed
+window start,setting,healthcare population-health,yes,clash,no,savant,proposed

@@ -1,0 +1,3 @@
+source,kind,about,state
+modules/groovy/rows/notes.csv,invented,Groovy song notes by channel and step,present
+https://freesound.org/help/tos_api,"real, per-sound licences","sound effects and samples, each with its own Creative Commons licence",outside repo

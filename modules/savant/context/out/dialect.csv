@@ -1,0 +1,31 @@
+id,ask,needs,word_lookup,savant,savant_score,runner_up,both
+d01,Can we still hand out the yogurt that sat in the back fridge overnight?,food-safety,none,willows,0.59,ticketing,willows
+d02,Which of our robot patients keep bouncing back to hospital within a month?,population-health,healthcare,healthcare,0.66,population-health,healthcare
+d03,Make a little drum loop with a kick on every beat and a hi-hat between.,electronic-music,electronic-music,electronic-music,0.90,ironsworn,electronic-music
+d04,Find a half hour when all four of us are free next Tuesday.,booking,none,booking,0.53,population-health,booking
+d05,The two newest courier scans for this box say different things. What do we tell the customer?,parcel-returns,none,ironsworn,0.40,willows,ironsworn
+d06,Running total for my checking account and warn me before I go negative.,ledger,none,ledger,0.48,bi,ledger
+d07,How many pancakes can I make with two eggs and a cup of flour?,kitchen,none,none,0.73,kitchen,none
+d08,Five people scored the ice dancing. Add up each pair's marks.,judged-events,none,judged-events,0.59,ironsworn,judged-events
+d09,I rolled and got a weak hit. What happens to my character now?,ironsworn,ironsworn,ironsworn,0.78,tabletop,ironsworn
+d10,Talk to me as Toad about his new motor car.,willows,willows,willows,0.87,tabletop,willows
+d11,Give the theatre seats to the families on the waiting list.,ticketing,none,ticketing,0.74,library-circulation,ticketing
+d12,The water butt filled up after Monday's storm. How much is left for the garden by Thursday?,rain-tank,none,ironsworn,0.46,rain-tank,ironsworn
+d13,Before lending a bike out check when it came back and when it leaves.,bike-desk,none,population-health,0.49,willows,population-health
+d14,Turn this sales table into a dashboard with a filter for region.,bi,bi,bi,0.66,ticketing,bi
+d15,Which loans at the branch were scanned on days the building was shut?,library-circulation,none,none,0.41,bi,none
+d16,A customer says the last two shipments disagree on quantity. Freeze the invoice total.,order-disputes,none,order-disputes,0.49,healthcare,order-disputes
+d17,Keep a list for each reviewer of what they passed and failed.,reviewer-receipts,none,reviewer-receipts,0.39,tabletop,reviewer-receipts
+d18,What did the meter say at the latest hour and did every inspector agree?,service-hours,none,service-hours,0.55,parcel-returns,service-hours
+d19,Log each sunrise panel output event one at a time in the order it was recorded.,solar,none,solar,0.57,ledger,solar
+d20,Our play-by-post campaign needs the house rules written up for new players.,tabletop,none,tabletop,0.63,willows,tabletop
+d21,Which of the robot health plan's claim files have the wrong date layout?,healthcare,healthcare tabletop,healthcare,0.71,population-health,healthcare tabletop
+d22,One order is missing its till slip. What do we do with the rest of that customer's orders?,receipt-scope,receipt-scope,none,0.62,library-circulation,receipt-scope
+d23,The same till slip came back with revision 3 after revision 5. Which one stands?,receipt-replay,none,population-health,0.68,ticketing,population-health
+d24,In the suite when I click a bar what shows up one level down?,studio-suite,none,studio-suite,0.78,electronic-music,studio-suite
+d25,Docks at the station free up in waves. Who gets the next bike in each window?,bike-station,none,bike-station,0.56,booking,bike-station
+d26,Add up the numbers in this column.,none,none,none,0.37,tabletop,none
+d27,Sort these names alphabetically.,none,none,none,0.76,library-circulation,none
+d28,Which members are most likely to land in hospital next year?,population-health,none,population-health,0.91,bi,population-health
+d29,Is the chicken in the cool box still okay to give away tomorrow?,food-safety,none,food-safety,0.88,healthcare,food-safety
+d30,Mute the bass channel for the breakdown and bring it back for the last bar.,electronic-music,none,electronic-music,0.74,healthcare,electronic-music

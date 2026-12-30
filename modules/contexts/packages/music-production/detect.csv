@@ -1,0 +1,15 @@
+kind,text,instead,roles,origin,status
+cue,stem,,creator,claude/savant-context,proposed
+cue,mixdown,,creator,claude/savant-context,proposed
+cue,master,,creator,claude/savant-context,proposed
+cue,mastering,,creator,claude/savant-context,proposed
+cue,loudness,,creator,claude/savant-context,proposed
+cue,lufs,,creator,claude/savant-context,proposed
+cue,sample pack,,creator,claude/savant-context,proposed
+cue,sound effect,,creator,claude/savant-context,proposed
+cue,sfx,,creator,claude/savant-context,proposed
+cue,midi,,creator,claude/savant-context,proposed
+cue,score,,creator,claude/savant-context,proposed
+cue,notation,,creator,claude/savant-context,proposed
+cue,bounce,,creator,claude/savant-context,proposed
+not,kick on every beat,electronic-music,,claude/savant-context,proposed

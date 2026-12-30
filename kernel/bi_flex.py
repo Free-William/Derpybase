@@ -156,7 +156,9 @@ class Py:
         self._tmax = max([self.total_m(m) for m in sk.months] + [0])
 
     def total_m(self, m):
-        return sum(max(0, r["v"]) for r in self.sk.rows if r["t"] == m)
+        # signed, as the DAX's CALCULATE([measure]) sums it (C97R3-07, Antigravity: a -200 adjustment was clamped to 0,
+        # so the reference said 500 where the workbook says 300); the layout's own guards (pos, gap) skip a net <= 0
+        return sum(r["v"] for r in self.sk.rows if r["t"] == m)
 
     def c(self, x):
         return x
@@ -167,7 +169,7 @@ class Py:
             return 0.0
         key = (m, tuple(sorted(filt.items())))
         if key not in self.cache:
-            self.cache[key] = sum(max(0, r["v"]) for r in self.sk.rows if r["t"] == m and all(r["kv"][i] == k for i, k in filt.items()))
+            self.cache[key] = sum(r["v"] for r in self.sk.rows if r["t"] == m and all(r["kv"][i] == k for i, k in filt.items()))
         return self.cache[key]
 
     def month_total(self, j):
@@ -190,7 +192,8 @@ class Py:
         keys = {}
         for i, k in filt.items():
             keys[sk.steps[i][1]["name"]] = k
-        holds = [h for h in ir.get("holds", []) if h.get("attr") in attrs and (h.get("keys") or {}).get("month") == self.sel]
+        # the holds the file carries (holds_table: the audience's), not raw ir['holds'] (C97R3-07)
+        holds = [h for h in (b.holds_table(ir) or {}).get("rows", []) if h.get("attr") in attrs and (h.get("keys") or {}).get("month") == self.sel]
         unplaced = set(b.unplaced_tables(ir, sk.m))
         node_tables = {sk.steps[i][0]["name"] for i in filt}
         placed_on = {t for t, _c in b.hold_dims(ir).values()}
@@ -222,6 +225,18 @@ class Py:
 
     def mx(self, a, c):
         return max(a, c)
+
+    def top(self, a, c):
+        return max(a, c)
+
+    def more(self, a, c):
+        return a > c + 1e-9
+
+    def anyneg(self, xs):
+        return any(x is not None and x < -1e-9 for x in xs)
+
+    def either(self, a, c):
+        return bool(a or c)
 
     def gap(self, v, g):
         return g if v > 0 else 0
@@ -324,6 +339,20 @@ class Dax:
     def mx(self, a, c):
         return self.var(None, "MAX(%s, %s)" % (a, self.c(c)))
 
+    def top(self, a, c):
+        return self.var(None, "MAX(%s, %s)" % (a, c))
+
+    def more(self, a, c):
+        return "(%s > %s + 0.000000001)" % (a, c)
+
+    def anyneg(self, xs):
+        """True when a flow is below zero, with Py's tolerance (PR 130 recheck, Codex: an exact TD > T comparison
+        showed the note on equal totals)."""
+        return self.var(None, " || ".join("(%s < -0.000000001)" % x for x in xs) or "FALSE()")
+
+    def either(self, a, c):
+        return self.var(None, "(%s || %s)" % (a, c))
+
     def gap(self, v, g):
         return self.var(None, "IF(%s > 0, %d, 0)" % (v, g))
 
@@ -358,6 +387,29 @@ def layout(sk, cx):
         dx, dy = GDX * age, GDY * age
         front = age == 0
         T = cx.measure(age, {})   # each sheet on its own scale, so the mix reads in every month; the ruler shows size
+        # node values first: the sheet is drawn on its largest column of positive flows (PR 130 review, Codex CB04: an IP
+        # +500 beside an OP -200 summed to 300, and scaled by 300 the IP node ran 917 units down a 560-unit sheet). A
+        # negative flow isn't drawn (pos), and the sheet says so (note); the title keeps the signed total
+        nv = {(i, k): cx.measure(age, {i: k}) for i, order in enumerate(sk.order) for k in order}
+        # and the flows: a node is drawn as tall as its positive flows out or in when they're taller than its net
+        # (PR130-R2-AG-02, Antigravity: AA IP +500 / OP -200 nets to 300, but its +500 ribbon ran off the sheet)
+        fvs = [{ab: cx.measure(age, {i: ab[0], i + 1: ab[1]}) for ab in pairs} for i, pairs in enumerate(sk.pairs_out)]
+        dv = {}
+        for i, order in enumerate(sk.order):
+            for k in order:
+                outs = [cx.mx(v, 0) for (a, _b), v in fvs[i].items() if a == k] if i < len(fvs) else []
+                ins = [cx.mx(v, 0) for (_a, bb), v in fvs[i - 1].items() if bb == k] if i > 0 else []
+                d = cx.mx(nv[(i, k)], 0)
+                for side in (outs, ins):
+                    if side:
+                        d = cx.top(d, cx.add(*side))
+                dv[(i, k)] = d
+        TD = T
+        for i, order in enumerate(sk.order):
+            TD = cx.top(TD, cx.add(*[dv[(i, k)] for k in order]) if order else 0)
+        # a pair that is never positive isn't drawn, so its negatives aren't in fvs; the sheet then runs past the net
+        # total (TD > T), and that says so too (PR130-R3-AG-01, Antigravity)
+        negs = list(nv.values()) + [v for f in fvs for v in f.values()]
         P.append(("open", dx, dy, GOP[age], cx.pos(T)))
         P.append(("sheet", SX0 - 18, SY0 - 18, SX1 - SX0 + 300, SH + 36, front))
         # nodes
@@ -365,20 +417,20 @@ def layout(sk, cx):
         for i, order in enumerate(sk.order):
             y = cx.c(SY0)
             for k in order:
-                v = cx.measure(age, {i: k})
-                h = cx.scale(v, avail[i], T)
-                ny[(i, k)] = [y, h, y, y, v]     # y, h, out offset, in offset, value
-                y = cx.add(y, h, cx.gap(v, GAP))
+                v = nv[(i, k)]
+                h = cx.scale(dv[(i, k)], avail[i], TD)
+                ny[(i, k)] = [y, h, y, y, v, dv[(i, k)]]     # y, h, out offset, in offset, value, drawn value
+                y = cx.add(y, h, cx.gap(dv[(i, k)], GAP))
         # ribbons, out offsets in target order, in offsets in source order
         for i, pairs in enumerate(sk.pairs_out):
-            fv = {ab: cx.measure(age, {i: ab[0], i + 1: ab[1]}) for ab in pairs}
+            fv = fvs[i]
             ys, yt = {}, {}
             for a, bb in pairs:
-                hs = cx.scale(fv[(a, bb)], avail[i], T)
+                hs = cx.scale(cx.mx(fv[(a, bb)], 0), avail[i], TD)
                 ys[(a, bb)] = (ny[(i, a)][2], hs)
                 ny[(i, a)][2] = cx.add(ny[(i, a)][2], hs)
             for a, bb in sorted(pairs, key=lambda ab: (sk.order[i + 1].index(ab[1]), sk.order[i].index(ab[0]))):
-                ht = cx.scale(fv[(a, bb)], avail[i + 1], T)
+                ht = cx.scale(cx.mx(fv[(a, bb)], 0), avail[i + 1], TD)
                 yt[(a, bb)] = (ny[(i + 1, bb)][3], ht)
                 ny[(i + 1, bb)][3] = cx.add(ny[(i + 1, bb)][3], ht)
             for ab in pairs:
@@ -387,8 +439,8 @@ def layout(sk, cx):
         for i, order in enumerate(sk.order):
             L = sk.layers(i)
             for k in order:
-                y, h, _o, _i, v = ny[(i, k)]
-                P.append(("node", colx(i), y, NW, h, sk.color(i, k), L if front else None, cx.pos(v)))
+                y, h, _o, _i, v, d = ny[(i, k)]
+                P.append(("node", colx(i), y, NW, h, sk.color(i, k), L if front else None, cx.pos(d)))
                 if front:
                     st = cx.state({i: k})
                     P.append(("hatch", colx(i), y, NW, h, "held", cx.is_str(st, "partial")))
@@ -397,6 +449,7 @@ def layout(sk, cx):
         if front:
             tot = cx.measure(0, {})
             P.append(("title", cx.month(0), cx.money(tot)))
+            P.append(("note", "Includes negative flows; they are not drawn, and the total nets them.", cx.either(cx.anyneg(negs), cx.more(TD, T))))
         P.append(("close",))
     # time ruler: every month's total on the shared scale, the selected one in indigo, incomplete ones hatched
     n = len(sk.months)
@@ -502,6 +555,11 @@ def _parts(cx, P):
             lit("' font-size='22' fill='%%23222'>%s <tspan fill='%%23666'>" % esc(text))
             (expr(money) if cx.dax else lit(esc(money)))
             lit("</tspan></text>")
+            cond_close()
+        elif kind == "note":
+            _k, text, cnd = p
+            cond_open(cnd)
+            lit("<text x='%d' y='100' font-size='22' fill='%%23a33'>%s</text>" % (SX0, esc(text)))
             cond_close()
         elif kind == "title":
             _k, month, money = p
@@ -802,6 +860,10 @@ def tableau_geometry(sk):
                 if cnd:
                     t = "%s  %s" % (text, money)
                     label(t, x + len(t) * 5.5, y + dyl - 7)
+            elif k == "note":
+                _k, text, cnd = p
+                if cnd:
+                    label(text, SX0 + len(text) * 5.5, 84)
             elif k == "title":
                 _k, month, money = p
                 t = "%s | %s    %s" % (b.caption(sk.m), month, money)

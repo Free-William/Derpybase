@@ -1,8 +1,10 @@
 # Archetypes
 
+Also called **the voices in Derpy's head** (Will, 2026-12-30).
+
 **Locked 2026-12-29: six archetypes** — Ember, Skye, Bramble, Wick, Rivet and Patch (`rows/lock.csv`). Chorus folded into Ember plus the no-delete rule; its pool is kept as a saved fork. Major tasks run as a phased chain with no deletions (P72, below).
 
-**What they are.** An archetype is a character any one model can wear, carried by its own self pool. It is not a model and not a team of models. The pool holds a small card, rubrics, relationships, memories, observed voice and a record of what its lens caught. It grows over time and keeps its continuity whichever model loads it. The seven homes (Hearth, Mend, Workshop, Orchard, Kite, Lantern, Green) are recast as seven archetypes: Ember, Patch, Rivet, Bramble, Skye, Wick and Chorus.
+**What they are.** An archetype is a character any one model can wear, carried by its own self pool. It is not a model and not a team of models. The pool holds a small card, rubrics, relationships, memories, observed voice and a record of what its lens caught. It grows over time and keeps its continuity whichever model loads it. The homes are recast as archetypes. Seven were tried (Ember, Patch, Rivet, Bramble, Skye, Wick and Chorus), and six are locked: Chorus, from the Green, folded into Ember plus the no-delete rule, and the Green stays the square where they meet.
 
 **Why they exist.** There are three reasons, and each is an axis in [`rows/axes.csv`](rows/axes.csv) with how it's measured and its bar:
 

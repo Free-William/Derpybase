@@ -5,3 +5,5 @@ step,who,does
 budget,both,"The final answer has the same 4-point budget as a single arm, so duos compete with singles fairly"
 order,both,"Ordered pairs: (a,b) and (b,a) are different duos, because the lead frames and the second edits"
 annotate,every turn,"Never delete an earlier point: keep it, annotate it, or mark it 'saved option' with one line on when it would win"
+annotate-middle,middle turns (annotate),"Wearing its own card, reads the points so far and adds points from its own lens; it may merge or annotate earlier points but never replaces or deletes one: a point it would drop becomes a 'saved option' with one line on when it would win"
+annotate-final,final turn (annotate),"Wearing its own card, reads every point so far and gives the final top points (at most the cap) by keeping, merging or annotating; every earlier point not in the final is listed under 'Saved options', so nothing is lost"

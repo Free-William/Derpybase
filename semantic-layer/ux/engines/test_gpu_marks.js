@@ -206,34 +206,29 @@ async function openSuiteView(p, look, viz) {
       view.querySelectorAll('rect.mk.grow')[3].focus();
       return view.__derpyGpuMarks.frames;
     });
-    await p.waitForFunction(frame => {
-      const st = document.getElementById('view').__derpyGpuMarks;
-      return st.frames > frame && st.focused && st.hovered && st.inspect().guideAlpha > 0.05;
-    }, startFrame, { timeout: 10000 });
-    const dualSnap = await p.evaluate(() => {
+    // Capture the first ready frame, including the keyboard transition, before
+    // a queued chart repaint can detach the focused mark between protocol calls.
+    const sample = await p.waitForFunction(frame => {
       const svg = document.getElementById('view'), st = svg.__derpyGpuMarks, cv = document.querySelector('canvas.derpy-gpu-marks');
+      if (st.frames <= frame || !st.focused || !st.hovered || st.inspect().guideAlpha <= 0.05) return false;
       const g = cv.getContext('2d'), cr = cv.getBoundingClientRect(), sx = cv.width / cr.width, sy = cv.height / cr.height;
       const px = (x, y) => g.getImageData(Math.round((x - cr.left) * sx), Math.round((y - cr.top) * sy), 1, 1).data[3];
       let textHits = 0, texts = 0;
       svg.querySelectorAll('text').forEach(t => { const b = t.getBoundingClientRect(); if (b.width < 2 || b.right < cr.left || b.left > cr.right) return; texts++; for (const [fx, fy] of [[.5, .5], [.2, .5], [.8, .5]]) if (px(b.left + b.width * fx, b.top + b.height * fy) > 6) { textHits++; break; } });
-      return Object.assign({ texts, textHits }, st.inspect());
-    });
-    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (top=${nb0.top}, hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
+      const dualSnap = Object.assign({ texts, textHits }, st.inspect());
 
-    // (e) Keyboard Enter press & release on focused mark triggers ripple
-    // Enter also opens the actions menu. Dispatch both edges in one browser task
-    // before an asynchronous repaint can replace the pressed mark, then inspect
-    // immediately, while the ripple is live even on a slow software renderer.
-    const { before, after: kbSnap } = await p.evaluate(() => {
-      const view = document.getElementById('view'), st = view.__derpyGpuMarks;
+      // (e) Enter also opens the actions menu. Keep both edges in this task.
       const mark = document.activeElement;
-      if (!view.contains(mark) || mark !== st.focused) throw Error('Expected a focused chart mark');
+      if (!svg.contains(mark) || mark !== st.focused) throw Error('Expected a focused chart mark');
       const enter = type => new KeyboardEvent(type, { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
       mark.dispatchEvent(enter('keydown'));
       const before = st.inspect();
       document.activeElement.dispatchEvent(enter('keyup'));
-      return { before, after: st.inspect() };
-    });
+      return { dualSnap, before, kbSnap: st.inspect() };
+    }, startFrame, { timeout: 10000 });
+    const { dualSnap, before, kbSnap } = await sample.jsonValue();
+    await sample.dispose();
+    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (top=${nb0.top}, hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
     ok(before.pressed && kbSnap.firedRipples > before.firedRipples && kbSnap.ripples >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (ripples=${kbSnap.ripples}, pressed=${kbSnap.pressed})`);
     await p.keyboard.press('Escape'); await p.waitForTimeout(40);
 

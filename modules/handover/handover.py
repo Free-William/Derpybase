@@ -501,15 +501,19 @@ def essentials(playbook=None, rows=None):
             for p in playbook if p["id"].startswith("U")] + [""]
     for sec in sections[2:]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
-    out += ["## The communities", "",
-            "Agents belong to a home and the guilds they're hired into, not to a model family. Speak for a home only "
-            "if you belong to it.", ""]
-    for home, _colour, _plot in sb.HOMES:
-        arche = sb.ARCHETYPES.get(home, ("", ""))[0]
-        voice = sb.VOICES.get(home, "").rstrip(".")
-        out.append("- **%s**: %s.%s" % (home.capitalize(), arche.rstrip("."), " Voice: %s." % voice if voice else ""))
-    out += ["", "Each community's Self (persona cast, kit, shared memories) travels as rows when shared; "
-            "members choose which memories are shared.", ""]
+    out += ["## The archetypes", "",
+            "Six archetypes, locked 2026-12-29: characters any one model can wear, each carried by a self pool "
+            "that grows with use; the model is only noted on the rows it writes (modules/archetypes).", ""]
+    arch_rows = Path(__file__).resolve().parent.parent / "archetypes" / "rows"
+    with open(arch_rows / "lock.csv", newline="", encoding="utf-8") as f:
+        live = {r["archetype"] for r in csv.DictReader(f) if r["status"] == "locked"}
+    with open(arch_rows / "archetypes.csv", newline="", encoding="utf-8") as f:
+        for a in csv.DictReader(f):
+            if a["archetype"] in live:
+                out.append("- **%s** (%s, %s): %s" % (a["archetype"].capitalize(), a["home"].capitalize(),
+                                                      a["friction_kind"], a["question"]))
+    out += ["", "Major tasks run phased: Ember frames, jokers widen, validators narrow, Bramble returns last; "
+            "no turn deletes, dropped points become saved options (P72).", ""]
     return "\n".join(out)
 
 

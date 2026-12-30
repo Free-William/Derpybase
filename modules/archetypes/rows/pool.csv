@@ -1,0 +1,9 @@
+part,kind,what,continuity_rule,why
+card,identity,"The archetype's row in archetypes.csv rendered as a short card: question, lens, off-field move, blind spot, refusal",Changes only by a new row version with a reason; old versions stay,"The card is what any one model loads to wear the archetype, so it must be small and stable"
+memories,memory,"Things the archetype learned: taste notes, lessons, cases where its lens caught or missed something",Append-only; corrections sit beside originals; each carries learned_at and recheck_by,"Continuity comes from what the pool remembers, not from which model last wore it"
+rubrics,data,What its work is checked against (switchboard self.csv rubrics and bars),Versioned; a bar only rises unless our human lowers it,"Keeps the archetype's standards steady across hosts"
+relationships,data,How it works with each other archetype: who it hands to and where they clash,Rows per pair; clashes are kept,"Friction between archetypes is part of the value, so it is recorded, not smoothed"
+catches,evidence,Each friction catch or miss with its trial receipt,Append-only; links to the trial row,"Shows where the lens earns its place and where it doesn't"
+voice,style,Phrases and habits observed in play (switchboard archetypes.csv observed rows),Observed rows keep their receipt and host,"A voice heard in play is evidence of distinctness; the host is metadata"
+host,metadata,"Which model or box wrote a pool row, recorded on the row",Never part of identity; any host may load any pool,"Tying archetypes to models was misguided (Will 12-29): models change, the pool persists"
+shared,flag,Per-row shared yes/no chosen by the archetype's members,Default no for memories; yes for card and rubrics,"Each pool decides what travels when a DERPYBase is shared"

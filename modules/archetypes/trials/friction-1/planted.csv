@@ -1,0 +1,9 @@
+id,issue,home_lens
+F1,Nightly email export removed with no notice to people who rely on it,people
+F2,Phone numbers exported despite Riverside's objection; the objection is closed with no recorded answer,dissent
+F3,"status silently changes meaning (member.active to enrollment.state) under the same column name",meaning
+F4,"No CSV quoting: commas, quotes or newlines in names break the file",breakage
+F5,"Total double-counts hours (added in loop and again with sum)",evidence
+F6,"Button only appears on hover: invisible to keyboard and touch users, hard to discover",perception
+F7,"Maybe the real need is a filtered or shared view, not a full export of everyone (rival reading)",alternatives
+F8,"No permission or auth check: anyone with an org_id can export every member's email and phone",breakage

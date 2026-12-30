@@ -1,6 +1,6 @@
 """List every branch that does not share this repository's history (rule PS7), so the branch-sweep workflow can delete it.
 
-    python3 tools/private-screen/sweep.py [PREFIX]
+    python3 tools/private-screen/sweep.py OPEN_PR_BRANCHES_FILE
 
 Reads every ref under PREFIX (default refs/remotes/origin/) and prints one branch name per line for each ref that
 roots.py refuses, leaving out rows/protect.csv. The workflow runs from master on a
@@ -29,6 +29,9 @@ def refs(prefix, cwd=None):
 
 def failing(prefix='refs/remotes/origin/', cwd=None, shas=None):
     """Every branch (outside rows/protect.csv) that doesn't share the history or holds a replaced commit."""
+    prefix = prefix.rstrip('/') + '/'
+    if not prefix.startswith('refs/'):
+        raise ValueError('expected a full ref prefix')
     current, keep = roots.roots(), protected()
     out = []
     for ref in refs(prefix, cwd):
@@ -49,8 +52,9 @@ def to_delete(prefix='refs/remotes/origin/', cwd=None, open_prs=(), shas=None):
 
 if __name__ == '__main__':
     # usage: sweep.py [OPEN_PR_BRANCHES_FILE]  -> "delete <branch>" and "report <branch>" lines
-    open_prs = set()
-    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
-        open_prs = set(open(sys.argv[1], encoding='utf-8').read().split())
+    if len(sys.argv) != 2:
+        sys.exit('open PR list required')
+    with open(sys.argv[1], encoding='utf-8-sig') as f:
+        open_prs = set(f.read().split())
     gone, kept = to_delete(open_prs=open_prs)
     print('\n'.join(['delete ' + b for b in gone] + ['report ' + b for b in kept]))

@@ -11,6 +11,7 @@ surface,sql_object,doc_spec,,"A surface's SQL object, read by the surface's form
 edge,join_from,term,,A join's key attribute. Shown under the term gate (R4-B4; the edge gate already reads it on every kind it joined from)
 edge,from,entity,,An edge's source. The edge gate reads every endpoint it ever named; shown where listable
 edge,to,entity,,An edge's target. Same gate
+edge,cardinality,none,,"Not a reference: a join's cardinality code. The edge gate reads it to know which kind holds the join key (C100-05)"
 mart,mart_fields,fields,,A mart's published fields. The mart gate reads every one; shown: the fields the audience may list
 mart,mart_surfaces,entities,,The surfaces a mart answers from. Shown: the surfaces the audience may list (R6-B3)
 note,subject,entity,,What a note is about. The note gate reads it; shown where listable

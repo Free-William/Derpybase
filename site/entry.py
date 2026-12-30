@@ -17,6 +17,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'semantic-layer', 'ux', 'pagekit'))
+import pagekit  # noqa: E402  one way to fill a page
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, 'entry')
 
@@ -102,7 +105,7 @@ def html():
                esc(p['more']), esc(p['name']), window(p['id'], demos, p['name'] + ' demos')))
     return {'<!--ENTRY:NAV-->': nav, '<!--ENTRY:HERO-->': window('hero', demos, 'Best of DERPYBase, live'),
             '<!--ENTRY:PARTS-->': '\n'.join(bands),
-            '<!--ENTRY:GUIDE-->': '<script id="guide-data" type="application/json">%s</script>' % json.dumps(guide_json(), ensure_ascii=False).replace('</', '<\\/')}
+            '<!--ENTRY:GUIDE-->': '<script id="guide-data" type="application/json">%s</script>' % pagekit.js(guide_json(), ensure_ascii=False)}
 
 
 def guide_json():

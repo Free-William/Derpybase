@@ -8,8 +8,6 @@ demos). Writes index.html beside this file (or --out). --check exits 1 if the co
 Standard library only."""
 import csv
 import glob
-import html
-import json
 import os
 import sys
 
@@ -17,6 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SUITE = os.path.join(ROOT, "semantic-layer", "ux", "suite", "rows")
 REPO = "https://github.com/Free-William/Derpybase/blob/master/"
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 
 
 def rows(path):
@@ -56,11 +56,19 @@ def data():
             "layers": layers, "headlines": heads, "facts": f}
 
 
+def look_css(look):
+    """The page's colours and type are a Feel look (semantic-layer/ux/feel/looks.csv), written as its --f-* values."""
+    vals = [r for r in rows(os.path.join(ROOT, "semantic-layer", "ux", "feel", "looks.csv")) if r["look"] == look]
+    if not vals:
+        raise SystemExit("flyaway: no look %r in feel/looks.csv" % look)
+    return ":root { %s }" % " ".join("--%s: %s;" % (r["var"], r["value"]) for r in vals)
+
+
 def page():
-    with open(os.path.join(HERE, "flyaway.html"), encoding="utf-8") as f:
-        tpl = f.read()
-    blob = json.dumps(data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return tpl.replace("/*ROWS*/null", blob)
+    d = data()
+    return pagekit.fill(pagekit.read(os.path.join(HERE, "flyaway.html")),
+                        {"/*LOOK*/": look_css(d["flyaways"][0]["look"]), "/*ROWS*/null": pagekit.js(d, ensure_ascii=False, separators=(",", ":"))},
+                        "flyaway.html")
 
 
 def main(argv):

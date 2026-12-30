@@ -8,9 +8,10 @@
 <title>That's the bar chart · DERPYBase</title>
 <link rel="stylesheet" href="../feel/feel.css">
 <style>
-:root { --bg: #f4f2ec; --ink: #1d1c22; --soft: #5b5966; --line: #d9d5ca; --accent: #3d4fd6; --hold: #c4432a; --card: #ffffff; --glow: rgba(61,79,214,.35); }
+/*LOOK*/
+:root { --bg: var(--f-bg); --ink: var(--f-ink); --soft: var(--f-muted); --line: var(--f-line); --accent: var(--f-accent); --card: var(--f-panel); --hold: #c4432a; --glow: color-mix(in srgb, var(--f-accent) 35%, transparent); }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--f-font, system-ui), system-ui, sans-serif; }
 header { position: fixed; top: 10px; right: 12px; z-index: 30; display: flex; gap: 6px; align-items: center; }
 #viewport { position: fixed; inset: 0; overflow: hidden; background-image: radial-gradient(circle, rgba(0,0,0,.07) 1px, transparent 1.4px); background-size: 22px 22px; }
 #world { position: absolute; left: 0; top: 0; width: 7200px; height: 5000px; transform-origin: 0 0; will-change: transform; }
@@ -112,7 +113,7 @@ var cam = CAMS[qs.get('cam')] ? qs.get('cam') : (CAMS[store.get('flyaway-cam')] 
 var world = $('#world'), vp = $('#viewport'), lines = $('#lines');
 var calm = function () { return window.FEEL ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches; };
 var play = function (c) { if (window.FEEL && c) FEEL.play(c); };
-var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };   /* text goes in as text, never as markup */
 var cur = { s: 1, tx: 0, ty: 0 }, run = 0, ringOn = -1, focused = null;
 
 $('#ad h1').textContent = FA.ad; $('#ad p').textContent = 'The same as ' + FA.equals;
@@ -125,13 +126,20 @@ var EL = {};
 LAYERS.forEach(function (l) {
   var e = document.createElement('div'); e.className = 'layer ' + l.kind; e.id = 'L-' + l.id; e.dataset.ring = l.ring;
   e.style.cssText = 'left:' + l.x + 'px;top:' + l.y + 'px;width:' + l.w + 'px;height:' + l.h + 'px';
-  var lab = l.kind === 'start' || l.kind === 'card' ? '' : '<div class="lab">' + esc(l.label) + (l.blurb && l.kind === 'frame' ? '<small>' + esc(l.blurb) + '</small>' : '') + '</div>';
-  if (l.kind === 'frame') e.innerHTML = lab + '<div class="loading">waiting for the camera…</div><button class="catch" type="button" aria-label="Go into ' + esc(l.label) + '"></button>';
-  if (l.kind === 'card') e.innerHTML = '<h3>' + esc(l.label) + '</h3><p>' + esc(l.blurb) + '</p>' + (l.receipt_url ? '<p style="margin-top:16px;font-size:20px"><a href="' + esc(l.receipt_url) + '" target="_blank" rel="noopener">the rows behind this ↗</a></p>' : '');
-  if (l.kind === 'launch') e.innerHTML = lab + '<div class="poster"><h3>' + esc(l.label) + '</h3><p>' + esc(l.blurb) + '</p><button type="button">Run it here ▸</button><a href="' + esc(l.src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:26px">or open it in its own tab ↗</a></div>';
+  function lab() { var d = el('div', 'lab', l.label); if (l.blurb && l.kind === 'frame') d.appendChild(el('small', null, l.blurb)); e.appendChild(d); }
+  function catcher() { var c = el('button', 'catch'); c.type = 'button'; c.setAttribute('aria-label', 'Go into ' + l.label); e.appendChild(c); }
+  function link(href, text, css) { var a = el('a', null, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; if (css) a.style.cssText = css; return a; }
+  if (l.kind === 'frame') { lab(); e.appendChild(el('div', 'loading', 'waiting for the camera…')); catcher(); }
+  if (l.kind === 'card') { e.appendChild(el('h3', null, l.label)); e.appendChild(el('p', null, l.blurb)); if (l.receipt_url) { var r = el('p'); r.style.cssText = 'margin-top:16px;font-size:20px'; r.appendChild(link(l.receipt_url, 'the rows behind this ↗')); e.appendChild(r); } }
+  if (l.kind === 'launch') { lab(); var po = el('div', 'poster'); po.appendChild(el('h3', null, l.label)); po.appendChild(el('p', null, l.blurb)); var go = el('button', null, 'Run it here ▸'); go.type = 'button'; po.appendChild(go); po.appendChild(link(l.src, 'or open it in its own tab ↗', 'color:#fff;font-size:26px')); e.appendChild(po); }
   if (l.kind === 'receipts') {
-    $('#hud').innerHTML = '<h4>' + esc(l.label) + '</h4>' + D.headlines.map(function (h) {
-      return '<div class="rc"><b>' + esc(h.headline) + '</b><span>Measured: <em>' + esc(h.shown) + '</em><br>beats the headline ' + h.gap + '× · <a href="' + esc(h.receipt_url) + '" target="_blank" rel="noopener">receipt ↗</a></span></div>'; }).join('');
+    var hud = $('#hud'); hud.appendChild(el('h4', null, l.label));
+    D.headlines.forEach(function (h) {
+      var c = el('div', 'rc'), sp = el('span'); c.appendChild(el('b', null, h.headline));
+      sp.appendChild(document.createTextNode('Measured: ')); sp.appendChild(el('em', null, h.shown)); sp.appendChild(el('br'));
+      sp.appendChild(document.createTextNode('beats the headline ' + h.gap + '× · ')); sp.appendChild(link(h.receipt_url, 'receipt ↗'));
+      c.appendChild(sp); hud.appendChild(c);
+    });
     e.style.display = 'none';
   }
   world.appendChild(e); EL[l.id] = e;

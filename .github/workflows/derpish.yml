@@ -38,6 +38,7 @@ jobs:
           modules/derpish/test_ticketing.py
           modules/derpish/findings/kernel/test_fact_guarantees.py
           modules/derpish/findings/lineage/test_lineage.py
+          modules/derpish/findings/teach-qwen/test_qa1.py
           TESTS
       - name: Views are current
         run: |

@@ -1,0 +1,4 @@
+rule,gap,matches,becomes,helper,why
+W1,Q05,"^(?P<n>\d+)\. \*(?P<name>[^*]+)\* is those of \*(?P<list>[^*]+)\* for which \*(?P<col>COL)\* is (?P<val>.+?)\.?$","{n}. *{name}* is those of *{list}* for which *{col} is {val_name}*.",test,"18 of 48 unread lines in the first Qwen pass filter by a column's value inline. Derpish asks for a named program; the table's columns are already known, so the helper can be written for the model."
+W2,Q05,"^(?P<n>\d+)\. \*(?P<name>[^*]+)\* is whether \*(?P<col>COL)\* is (?P<val>.+?)\.?$","read the column into its own step, then test it",test,"9 unread lines test a column by its bare name inside a row program: the column name is used as if it were the value."
+W3,Q06,"^(?P<n>\d+)\. \*(?P<name>[^*]+)\* is the ""(?P<col>COL)"" of each (?:row|of \*(?P<list>[^*]+)\*)\.?$","{n}. *{name}* is *{col} of* for each of *{list_or_input}*.",read,"4 unread lines read one column from every row; Derpish needs each plus a named reader."

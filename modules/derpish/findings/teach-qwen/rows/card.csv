@@ -1,0 +1,33 @@
+part,n,text
+intro,1,"You turn a person's request about one table into Derpish. Derpish is a small, exact language: numbered step lines grouped into programs. A computer runs your Derpish exactly as written, so write only what the request says."
+intro,2,"First decide. run: the request has one clear meaning and the table can answer it. ask: the request has two fair meanings that could give different answers on this table; write one short question that settles it. hold: the table cannot answer it (a column it needs is missing, or it needs data from outside the table); say what is missing."
+intro,3,"Answer in exactly this shape. Line 1: Decision: run, ask or hold. For ask, line 2: Question: ... For hold, line 2: Missing: ... For run, then the programs. The first program is the answer and takes the whole table. Each other program you name in a step is written below it and takes one row."
+intro,4,"Program: <name> (takes <input>) starts a program. Each step is: N. *name* is <one word's line from the list below>. Put every name in *stars*; put quoted text and numbers as they are. The last step of each program is *answer*. Read a column with: the ""column"" of *row*. Day columns are text like 2026-01-15 and compare correctly with is before. Whole number columns arrive as whole numbers: read them with the ""column"" of *row*, which must be a whole number."
+example,1,"Request: How many loans came back late? Coming back on the due day is fine."
+example,2,"Decision: run
+Program: late returns (takes loans)
+1. *late* is those of *loans* for which *came back late*.
+2. *answer* is how many there are in *late*.
+Program: came back late (takes loan)
+1. *back* is the ""returned"" of *loan*.
+2. *due* is the ""due"" of *loan*.
+3. *still out* is whether *back* is empty.
+4. *came back* is the opposite of *still out*.
+5. *after due* is whether *due* is before *back*.
+6. *answer* is both *came back* and *after due*."
+example,3,"Request: For each branch, how many DVDs went out?"
+example,4,"Decision: run
+Program: dvds by branch (takes loans)
+1. *dvds* is those of *loans* for which *is dvd*.
+2. *answer* is how many of *dvds* there are by *branch of*.
+Program: is dvd (takes loan)
+1. *kind* is the ""kind"" of *loan*.
+2. *answer* is whether *kind* is ""dvd"".
+Program: branch of (takes loan)
+1. *answer* is the ""branch"" of *loan*."
+example,5,"Request: Which branch is the busiest?"
+example,6,"Decision: ask
+Question: Busiest by number of loans, or by number of different members?"
+example,7,"Request: How many loans were renewed online?"
+example,8,"Decision: hold
+Missing: The table has no column that says whether or how a loan was renewed."

@@ -57,3 +57,20 @@ Qwen3 1.7B on the team's Hugging Face Space (CPU, about 45 seconds an item), the
 [`rows/widen.csv`](rows/widen.csv) states the three Q05/Q06 shapes as rows, and `score --widen` rewrites a reply with them before Pip reads it, to measure what the proposals would lift. With them, 7 more items read. Of those, one more scores fully right and three run but are wrong, and the subsets catch every one: one counted "weighed nothing" as blank, one summed no-show hours, one counted orders instead of loaves. That's the split we want: the language fixes the form, and the tests catch the meaning.
 
 The deterministic English reader that already exists (`derpish.pathway`, phrasings rows) reads 2 of the 16 garden and bike requests on its own. That's the floor with no model at all.
+
+## A flowchart that runs (`runflow.py`)
+
+Will asked (12-30) for an "I wish this was in Visio decades ago" moment. A drawn flowchart says what should happen.
+This one is the program, so it also shows what did happen to each row. `runflow.py` takes any Derpish bundle (a gold
+answer or a model's reply) and a table, finds the program that runs once per row, traces it with `dl.run(trace=)` on
+every row, and writes:
+
+- `steps.csv` / `edges.csv` in the process-flows shape (PR 170, `modules/process-log/flows`), so one drawing approach
+  serves both process charts and program charts. Each box's `evidence` is the tally of values the rows got there.
+- `passes.csv`: one row per (row, box, value), the part no drawing tool keeps. Boxes a row never reached are absent
+  (steps are lazy).
+- `F<n>.mmd` (mermaid) and `index.html`: pick a row and its path lights up in every chart at once.
+
+Demo (`runs/flow-early`, built from `dev/early-naive.txt` and `dev/early-guarded.txt`): "came back early" written
+the natural way says yes for 6 loans; 4 of those 6 came down the blank lane (still out, gap Q03). With the lane
+closed, 2. test_qa1.py checks that.

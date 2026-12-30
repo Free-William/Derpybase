@@ -77,4 +77,18 @@ sysm, user = qa1.card_text(S, "lib3")
 check("card has request", "Eastside branch collect" in user and '"fine_cents"' in user)
 check("card leaks no expect or note", "900 cents" not in sysm + user)
 
+# 8. the flowchart that runs: the natural "came back early" sends the 4 still-out loans down the blank lane
+import csv, runflow, tempfile  # noqa: E401,E402
+out = tempfile.mkdtemp()
+runflow.main(["--set", os.path.join(HERE, "dev"), "--family", "library",
+              "--bundle", "naive|" + os.path.join(HERE, "dev", "early-naive.txt"),
+              "--bundle", "guarded|" + os.path.join(HERE, "dev", "early-guarded.txt"), "--out", out])
+P = list(csv.DictReader(open(os.path.join(out, "passes.csv"))))
+yes = lambda f: sorted(r["row"] for r in P if r["flow"] == f and r["step"] == "answer" and r["value"] == "yes")
+blank = sorted(r["row"] for r in P if r["flow"] == "F1" and r["step"] == "back" and r["value"] == "blank")
+check("flow: blank lane rows say yes when unguarded", set(blank) <= set(yes("F1")) and len(yes("F1")) == 6)
+check("flow: guarded says yes only for loans back early", yes("F2") == ["L01", "L12"])
+check("flow: step rows in the process-flows shape", list(csv.DictReader(open(os.path.join(out, "steps.csv"))))[0].keys()
+      >= {"flow", "step", "kind", "label", "doer", "freedom", "level", "enforced_by", "evidence"})
+
 print("test_qa1: %d checks ok" % ok)

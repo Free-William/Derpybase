@@ -127,7 +127,17 @@ async function openSuiteView(p, look, viz) {
   report.subtle = {};
   for (const look of ['desk', 'arcade']) {
     await openSuiteView(p, look, 'bar');
-    await p.waitForTimeout(260);
+    // The opening menu shifts #stage by 38 px. Its ResizeObserver repaints the
+    // chart, replacing the marks. Leave the top-edge trigger and wait for layout
+    // before measuring any targets, including on fast machines.
+    await p.mouse.move(2, 400);
+    await p.waitForFunction(() => {
+      const stage = document.getElementById('stage');
+      const menuSettled = SUITE_APP.st.pin || !document.body.classList.contains('menu-on');
+      return menuSettled && !stage.getAnimations().some(a => a.playState === 'running') &&
+        document.querySelectorAll('#view rect.mk.grow').length >= 4 &&
+        document.getElementById('view').__derpyGpuMarks?.frames > 0;
+    }, null, { timeout: 15000 });
     const barBoxes = await p.evaluate(() => [...document.querySelectorAll('#view rect.mk.grow')].slice(0, 5).map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }));
     // (a) Per-mark trailing hover wake while scrubbing across consecutive bars
     // Drive one scrub in a single browser task. Hit-test the same screen coordinates
@@ -196,7 +206,7 @@ async function openSuiteView(p, look, viz) {
 
     // (d) Simultaneous mouse hover on bar 0 + distinct keyboard focus frame on bar 3 + 0 text-box hits with alignment sightline
     /* the click above can open the look's menu over the chart (Arcade's ring): close it, then measure the first bar again */
-    await p.keyboard.press('Escape'); await p.mouse.move(2, 2); await p.waitForTimeout(120);
+    await p.keyboard.press('Escape'); await p.mouse.move(2, 400);
     /* and let a redraw the click caused finish growing its bars (a slow runner measured a bar mid-grow) */
     await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
     const nb0 = await p.evaluate(() => { const r = document.querySelector('#view rect.mk.grow').getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width * .5, r.top + r.height * .4); return { x: r.left, y: r.top, w: r.width, h: r.height, top: top ? top.tagName + '.' + (top.getAttribute('class') || '') : 'none' }; });

@@ -124,3 +124,18 @@ bc-finds,move,dim,Kind of move,,The human move of the branch,modules/terrain/row
 bc-finds,answerer,dim,Walked by,,The fresh agent that walked it,modules/terrain/rows/walks.csv answerer,0,
 bc-finds,evidence,label,Evidence,,"Where the find shows (a step file, a gate output)",modules/terrain/rows/finds.csv evidence,0,
 bc-finds,finds,measure,Finds,finds,Counts finds,(count),0,sum
+bc-journeys,step,label,Step,,"The step id: its journey, then its place in the tree",modules/terrain/rows/journeys.csv step,0,
+bc-journeys,comes_after,dim,Comes after,,The step it follows (the journey itself for the first ask),modules/terrain/rows/journeys.csv parent,0,
+bc-journeys,journey,dim,Journey,,Which use of the Brain Carnival,modules/terrain/rows/uses.csv title,0,
+bc-journeys,size,dim,Data size,,"big, small, or a real task from the record",modules/terrain/rows/uses.csv size,0,
+bc-journeys,who,dim,Who,,The person and the agents in the journey,modules/terrain/rows/uses.csv who,0,
+bc-journeys,kind,dim,Kind of step,,"ask, frame, branch, find or answer",modules/terrain/rows/journeys.csv kind,0,
+bc-journeys,actor,dim,Taken by,,"The person, an agent, or the named model",modules/terrain/rows/journeys.csv actor,0,
+bc-journeys,text,label,What happened,,The step in a sentence,modules/terrain/rows/journeys.csv text,0,
+bc-journeys,call,dim,Call,,"walked, tabled or dropped (asked for the person's own asks)",modules/terrain/rows/journeys.csv call,0,
+bc-journeys,reason,label,Why,,The reason for the call,modules/terrain/rows/journeys.csv why,0,
+bc-journeys,bubble,label,In plain English,,The step as a short bubble anyone gets at a glance,modules/terrain/rows/journeys.csv bubble,0,
+bc-journeys,voice,dim,Voice,,"The archetype that drove the step, if one did",modules/terrain/rows/journeys.csv voice,0,
+bc-journeys,origin,dim,Recorded or proposed,,"recorded from a real run, or proposed as a way someone might use it",modules/terrain/rows/journeys.csv origin,0,
+bc-journeys,data_rows,measure,Rows of data,rows,About how many rows the journey works over,modules/terrain/rows/uses.csv rows_est,0,max
+bc-journeys,steps,measure,Steps,steps,Counts steps,(count),0,sum

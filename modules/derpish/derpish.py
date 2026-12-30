@@ -856,7 +856,8 @@ def _held2(f, what):
     instead of raising or joining ("1" plus "2" is not "12"); plus still joins two lists. The order words hold text against a number the same way;
     text against text still orders. rows/targets.csv's 'sql reason' rows say the same for SQL (test_b35_not_a_number)."""
     arithmetic = what in ("plus", "minus", "times", "distance between")
-    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of")
+    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of",
+                        "is before", "earlier of", "later of")
     texts = (str, bytes, bytearray)
 
     def g(r, a, b):
@@ -1324,7 +1325,7 @@ def day_before(d):
 
 
 def _sort(xs):
-    return held_last(list({(type(x), x): x for x in xs}.values()))
+    return group_keys({(type(x), x): x for x in xs}.values())
 
 
 def _list_holds(*lists):
@@ -1739,29 +1740,30 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-# Two tiers (Will, 2026-12-16): Derpish for every agent, High Derpish for the words that make things act on each
-# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a Dialect pack.
+# Shortcut words (Will, 2026-12-16; High Derpish became the butler register for people and big models on 2026-12-19,
+# rows/registers.csv): each High word in tiers.csv says how it is spelled in core. Field vocabulary is never High: it
+# comes in a Dialect pack.
 TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
 
 
 def tier_readme(T, text):
     """Replace the tier paragraph, preserving surrounding text and line endings."""
-    prefix = "- **Two tiers: Derpish and High Derpish**"
+    prefix = "- **Shortcut words**"
     lines = text.splitlines(keepends=True)
     hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
     if len(hits) != 1:
-        raise ValueError("expected one Two tiers paragraph in README.md")
+        raise ValueError("expected one Shortcut words paragraph in README.md")
     high = [w for w, tier in tiers(T).items() if tier == "high"]
     words = {r["word"] for r in _csv("words.csv", T.rows)}
     plain = len(words.difference(high))
     names = ", ".join("*%s*" % w for w in high)
     i = hits[0]
     ending = lines[i][len(lines[i].rstrip("\r\n")):]
-    lines[i] = (f"{prefix} (Will, 2026-12-16, replacing the earlier tiny/mid/fancy split). "
+    lines[i] = (f"{prefix} (first split on 2026-12-16; High Derpish became the butler register on 2026-12-19). "
                 f"Of the {len(words)} base words, {plain} are plain Derpish. "
                 f"[`rows/tiers.csv`](rows/tiers.csv) lists {len(high)} High Derpish words. "
-                f"These are {names}. An agent that speaks only plain Derpish asks a bigger agent "
-                f"about High words in its own voice. Both tiers use the same step rows.{ending}")
+                f"These are {names}. Each says how it is spelled in core, so an agent that speaks only plain "
+                f"Derpish can ask a bigger agent about one in its own voice, and gets back the same step rows.{ending}")
     return "".join(lines)
 
 

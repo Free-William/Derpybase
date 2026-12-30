@@ -7,7 +7,7 @@ Every page DERPYBase ships opens from disk: a template with its rows, scripts an
 | Piece | What it does |
 |---|---|
 | `js(obj, **kw)` | JSON that is safe inside `<script>` |
-| `script(text)` | JavaScript or JSON text that is safe inside `<script>` |
+| `script(text)` | Escapes closing script tags. Refuses `<!--` followed by `<script` in any case across joined sources. Use `js` for data. |
 | `fill(page, {marker: text}, name)` | Fills each marker in order. A marker that isn't there exactly once stops the build, naming it |
 | `write_data(template, out, data, **options)` | Validates the data slot and writes a self-contained page with UTF-8 and LF line endings. |
 | `build(template, slots.csv, fns)` | Fills the markers defined by each row in the page recipe. |

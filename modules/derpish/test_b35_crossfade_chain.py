@@ -33,9 +33,9 @@ class Example(unittest.TestCase):
             self.assertFalse(d.round_trip(lang, row["program"], row["scope"]))
         key = "deck runtime", "music/groovy"
         namespace = {}
-        exec(compiler.to_python(lang, *key), namespace)
+        exec(compiler.to_python(lang, *key, data="sandbox"), namespace)
         return [(lambda **kw: d.run(lang, *key, kw, data="sandbox"), d.Held),
-                (compiler.load_python(lang, *key), d.Held),
+                (compiler.load_python(lang, *key, data="sandbox"), d.Held),
                 (namespace["answer"], namespace["Held"])]
 
     def test_two_decks(self):

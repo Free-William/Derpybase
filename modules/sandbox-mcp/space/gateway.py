@@ -23,6 +23,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
@@ -81,7 +82,9 @@ def app_file(path):
     name = os.path.basename(f)
     if not f.startswith(base + os.sep) or not os.path.isfile(f) or os.path.splitext(f)[1] not in TYPES:
         return None
-    if name.startswith(("test_", "record_", "smoke_")):
+    if name.startswith(tuple(S["never_serve"].split("|"))):
+        return None
+    if set(os.path.relpath(f, base).split(os.sep)[:-1]) & set(S["never_serve_dirs"].split("|")):
         return None
     return f
 
@@ -135,14 +138,20 @@ class Model:
 
     def args(self):
         f = os.path.join(os.path.expanduser(S["model_dir"]), S["model_file"])
-        src = ["-m", f] if os.path.exists(f) else ["-hf", S["model"]]
-        return [self.exe] + src + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
+        if not os.path.exists(f):   # fail closed: never an unchecked download at run time (C49-F09)
+            return None
+        return [self.exe, "-m", f] + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
                                    "--alias", S["studio_model"], "--jinja"]
 
     def start(self):
         with self.lock:
             self.starts, self.ready, self.since = self.starts + 1, False, self.clock()
-            self.proc = self.popen(self.args(), cwd=os.path.dirname(self.exe) or None, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+            args = self.args()
+            if args is None:
+                self.lines.append("No checked model file at %s; the model stays off (space.csv model_file)" % S["model_file"])
+                self.exits.append("no model file")
+                return
+            self.proc = self.popen(args, cwd=os.path.dirname(self.exe) or None, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         threading.Thread(target=self._watch, args=(self.proc,), daemon=True).start()
 
     def _watch(self, proc):
@@ -192,12 +201,25 @@ def start_model():
 
 
 class Limiter:
+    """asks_per_minute per visitor. Forgets visitors quiet for a minute and never holds more than limiter_max_keys (C49-F03)."""
     def __init__(self, per_minute, clock=time.monotonic):
         self.n, self.clock, self.seen, self.lock = int(per_minute), clock, defaultdict(deque), threading.Lock()
+        self.cap, self.swept = int(S["limiter_max_keys"]), clock()
 
     def ok(self, who):
         with self.lock:
+            self._forget()
             return self._ok(who)
+
+    def _forget(self):
+        t = self.clock()
+        if t - self.swept < 60 and len(self.seen) < self.cap:
+            return
+        self.swept = t
+        for k in [k for k, q in self.seen.items() if not q or t - q[-1] > 60]:
+            del self.seen[k]
+        while len(self.seen) >= self.cap:
+            del self.seen[min(self.seen, key=lambda k: self.seen[k][-1])]
 
     def _ok(self, who):
         q, t = self.seen[who], self.clock()
@@ -209,6 +231,52 @@ class Limiter:
         return True
 
 
+def _number(v, top):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= top
+
+
+def field_shapes(out):
+    """Each passed field in the shape llama-server expects, or why not (recheck B05). The limits are space.csv rows."""
+    if "model" in out and not isinstance(out["model"], str):
+        return "model must be text"
+    if "temperature" in out and not _number(out["temperature"], 2):
+        return "temperature must be a number from 0 to 2"
+    if "top_p" in out and not _number(out["top_p"], 1):
+        return "top_p must be a number from 0 to 1"
+    if "stop" in out:
+        st = [out["stop"]] if isinstance(out["stop"], str) else out["stop"]
+        cap = int(S["v1_max_stop_chars"])
+        if not isinstance(st, list) or len(st) > int(S["v1_max_stops"]) or not all(isinstance(x, str) and 1 <= len(x) <= cap for x in st):
+            return "stop must be text or up to %s texts, each 1 to %d characters" % (S["v1_max_stops"], cap)
+    if "response_format" in out:
+        rf = out["response_format"]
+        if not isinstance(rf, dict) or set(rf) != {"type"} or rf["type"] not in S["v1_formats"].split("|"):
+            return "response_format must be {\"type\": one of %s}" % S["v1_formats"].replace("|", ", ")
+    return None
+
+
+def chat_request(body):
+    """What reaches the model: only the v1_fields rows, max_tokens a whole number from 1, cut to the max_tokens row,
+    never streamed (C49-F02). A string says why the request is refused."""
+    if not isinstance(body, dict):
+        return "Not a chat request"
+    msgs = body.get("messages")
+    if not isinstance(msgs, list) or not msgs or not all(isinstance(m, dict) and isinstance(m.get("role"), str)
+                                             and isinstance(m.get("content"), str) for m in msgs):
+        return "messages must be a list of {role, content} with text in both"
+    out = {k: body[k] for k in S["v1_fields"].split("|") if k in body}
+    out["messages"] = [{"role": m["role"], "content": m["content"]} for m in msgs]   # nothing else reaches the template
+    why = field_shapes(out)
+    if why:
+        return why
+    cap = int(S["max_tokens"])
+    mt = out.get("max_tokens", cap)
+    if isinstance(mt, bool) or not isinstance(mt, int) or mt < 1:
+        return "max_tokens must be a whole number from 1"
+    out["max_tokens"], out["stream"] = min(mt, cap), False
+    return out
+
+
 def make_handler(boxes, limiter, page, model_url, model=None):
     # threaded, so a slow model answer never holds up the page or /mcp; every sandbox call goes to one worker thread
     one = ThreadPoolExecutor(max_workers=1)
@@ -216,8 +284,35 @@ def make_handler(boxes, limiter, page, model_url, model=None):
 
     class H(Base):
         def visitor(self):
-            # Spaces sit behind a proxy that names the visitor first in X-Forwarded-For
-            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            # The proxy in front appends the address it saw: take the entry trusted_proxy_hops from the right. What a
+            # visitor writes to the left of it is theirs to invent, so it is never used (C49-F03).
+            # every X-Forwarded-For header, in order: a second header must not hide the proxy's entry (recheck B03)
+            xff = [x.strip() for h in (self.headers.get_all("X-Forwarded-For") or []) for x in h.split(",") if x.strip()]
+            hops = int(S["trusted_proxy_hops"])
+            if hops and len(xff) >= hops:
+                return xff[-hops]
+            return self.client_address[0]
+
+        def same_site(self):
+            """No Origin (curl, an MCP client); a v1_origins row; or Studio on this box: an http(s) Origin naming the
+            Host it was sent to, by a v1_hosts name (C49-F04; recheck B01: a rebound name, "null" and odd schemes)."""
+            origins = self.headers.get_all("Origin") or []
+            if not origins:
+                return True
+            if len(origins) > 1:
+                return False
+            origin = origins[0]
+            if origin in set(filter(None, S["v1_origins"].split("|"))):
+                return True
+            try:
+                o = urllib.parse.urlsplit(origin)
+                name = (o.hostname or "").lower()
+            except ValueError:
+                return False
+            if "@" in o.netloc:   # userinfo has no place in an Origin (recheck round 2)
+                return False
+            return (o.scheme in ("http", "https") and name in set(S["v1_hosts"].split("|"))
+                    and o.netloc.lower() == (self.headers.get("Host") or "").lower())
 
         def html(self, body=None, status=200):
             data = (page if body is None else body).encode()
@@ -247,9 +342,12 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             if p in ("/", "/index.html", "/studio.html"):
                 return self.html()
             if p == "/v1/models":
+                if not self.same_site():
+                    return self.send(403, {"error": {"message": "Only Studio on this site may call /v1 from a browser"}})
                 return self.forward("GET")
             if p == "/health":   # what the model is doing, with llama-server's last lines: no login needed to see why
-                return self.send(200, {"model": model.status() if model else {"state": "none"}})
+                # "you": the address the limits count you as, so the trusted_proxy_hops row can be checked live
+                return self.send(200, {"model": model.status() if model else {"state": "none"}, "you": self.visitor()})
             if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
                 with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
                     return self.html(f.read())
@@ -280,19 +378,22 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             p = self.path.split("?")[0]
             if p != "/v1/chat/completions":
                 return Base.do_POST(self)
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > int(serve.LIMITS["max_body_kb"]) * 1024:
-                return self.send(413, {"error": {"message": "Request too big"}})
-            if not limiter.ok(self.visitor()):
-                return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
+            raw = serve.read_body(self, serve.LIMITS["max_body_kb"])
+            if isinstance(raw, tuple):
+                return self.send(raw[0], {"error": {"message": raw[1]}})
+            if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+                return self.send(415, {"error": {"message": "Send Content-Type: application/json"}})
+            if not self.same_site():
+                return self.send(403, {"error": {"message": "Only Studio on this site may call /v1 from a browser"}})
             try:
-                body = json.loads(self.rfile.read(n) or b"{}")
+                body = serve.parse_json(raw, b"{}")
             except ValueError:
                 return self.send(400, {"error": {"message": "Not JSON"}})
-            if not isinstance(body, dict):
-                return self.send(400, {"error": {"message": "Not a chat request"}})
-            body["max_tokens"] = min(int(body.get("max_tokens") or S["max_tokens"]), int(S["max_tokens"]))
-            body["stream"] = False
+            body = chat_request(body)
+            if isinstance(body, str):
+                return self.send(400, {"error": {"message": body}})
+            if not limiter.ok(self.visitor()):
+                return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
             return self.forward("POST", json.dumps(body).encode())
 
         def do_OPTIONS(self):

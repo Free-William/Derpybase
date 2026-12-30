@@ -30,6 +30,18 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
+      - name: Check Studio themes, CSS and embedded assets without building the store
+        working-directory: semantic-layer/ux
+        run: >-
+          python -m unittest test_studio_feel.Rows test_studio_feel.Skin
+          test_studio_feel.Feel.test_page_embeds_feel_and_leaves_the_other_sheets_alone
+      - name: Check the chart engine and embedded chart, dashboard and snap assets without building the store
+        working-directory: semantic-layer/ux
+        run: >-
+          python -m unittest test_studio_charts.Engine
+          test_studio_charts.Page.test_page_embeds_engine_not_a_copy
+          test_studio_dash.Dash.test_page_embeds_dash_not_a_copy
+          test_studio_snap.Snap.test_page_embeds_snap_not_a_copy
       - name: The runner's own tests
         run: python tools/unrun-tests/test_unrun.py
       - name: What runs here, and what rows/skip.csv leaves out and why

@@ -899,16 +899,107 @@ class BringIn(Base):
         with self.assertRaises(ioc.IORefused):
             bring_in.promote(mpath, "fills.days_supply", self.store_path, field="measure")         # no aggregation
 
+    def test_io_store_reopens_with_kernel_rules(self):
+        c = ioc.open_store(self.store_path)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+        c.close()
+        k.connect(self.store_path).close()
+
+    def test_io_legacy_reopen(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES)
+        c.close()
+        ioc.open_store(self.store_path).close()
+        k.connect(self.store_path).close()
+
+    def test_io_legacy_upgrade_lost_race(self):
+        with contextlib.closing(sqlite3.connect(self.store_path)) as c:
+            c.executescript(k.SCHEMA + ioc.INDEXES)
+        upgrade = ioc._upgrade_io_store
+
+        def other_opener_wins(path):
+            # Both saw v0. Let the other connection commit before we take the lock.
+            self.assertTrue(upgrade(path))
+            return upgrade(path)
+
+        with mock.patch.object(ioc, "_upgrade_io_store", side_effect=other_opener_wins) as attempt:
+            with contextlib.closing(ioc.open_store(self.store_path)) as c:
+                self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+            attempt.assert_called_once_with(self.store_path)
+
+    def test_io_wal_busy_on_reopen(self):
+        with contextlib.closing(k.connect(self.store_path)) as real:
+            conn = mock.Mock(wraps=real)
+            busy = sqlite3.OperationalError("database is locked")
+            busy.sqlite_errorcode = sqlite3.SQLITE_BUSY
+            attempts = []
+
+            def execute(sql):
+                if sql == "PRAGMA journal_mode=WAL":
+                    attempts.append(sql)
+                    if len(attempts) == 1:
+                        raise busy
+                return real.execute(sql)
+
+            conn.execute.side_effect = execute
+            with mock.patch.object(k, "connect", return_value=conn):
+                ioc.open_store(self.store_path)
+            self.assertEqual(len(attempts), 2)
+            self.assertEqual(real.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+
+    def test_io_legacy_future_version(self):
+        with contextlib.closing(sqlite3.connect(self.store_path)) as c:
+            c.executescript(k.SCHEMA + ioc.INDEXES + "PRAGMA user_version = 999;")
+        with self.assertRaises(ioc.IORefused):
+            ioc.open_store(self.store_path).close()
+
+    def test_io_legacy_unknown_table(self):
+        for missing_rules in (False, True):
+            path = self.store_path + str(missing_rules)
+            c = sqlite3.connect(path)
+            c.executescript(k.SCHEMA + ioc.INDEXES + "CREATE TABLE unexpected(x);")
+            if missing_rules:
+                c.execute("DROP TABLE store_rules")
+            c.close()
+            with open(path, "rb") as f:
+                before = f.read()
+            with self.assertRaises(ioc.IORefused):
+                ioc.open_store(path).close()
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), before)
+
+    def test_io_legacy_before_rules(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES + "DROP TABLE store_rules;")
+        c.close()
+        c = ioc.open_store(self.store_path)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+        self.assertEqual(c.approval, k.SETTINGS["approval_rule"])
+        c.close()
+
+    def test_promote_missing_measure_contract(self):
+        path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        before = ioc.read_mapping(path)
+        with self.assertRaises(ioc.IORefused):
+            bring_in.promote(path, "fills.days_supply", self.store_path, field="measure", aggregation="sum")
+        self.assertEqual(ioc.read_mapping(path), before)
+
     def test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step(self):
         import semantic_layer as sl
         src = self.csv_source()
-        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.fill_date", {})])
         sl.install(ioc.open_store(self.store_path), "2026-12-01T00:00:00Z")
         got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z",
-                               field="measure", aggregation="sum")
+                               field="measure", aggregation="sum", grain="one fill", period_anchor="fill_date",
+                               additivity="additive", sensitivity="internal")
         self.assertEqual(got[-1]["field"], "days_supply")
         self.assertEqual(got[-1]["held"], 0)
-        f = sl.field(ioc.open_store(self.store_path), "days_supply")
+        c = ioc.open_store(self.store_path)
+        f = sl.field(c, "days_supply")
+        plan = sl.plan(c, {"measures": ["days_supply"], "dimensions": [], "audience": "internal"}, record=False)
+        self.assertIn(("Q2 admit", "pass"), [(r["joint"], r["result"]) for r in plan["steps"]])
+        self.assertEqual((f["sensitivity"], f["grain"], f["period_anchor"], f["additivity"]),
+                         ("internal", "one fill", "fill_date", "additive"))
         self.assertEqual((f["role"], f["entity_kind"], f["source_attr"], f["aggregation"]), ("measure", "fills", "days_supply", "sum"))
         self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["days_supply"], "field")
 
@@ -3240,7 +3331,7 @@ class Exactness(Base):
 
     def test_reserved_and_odd_kinds_are_refused_at_load(self):
         src = self.csv_source()
-        for bad in ("derpy_tall", "term", "Fills Table"):
+        for bad in ("derpy_tall", "term", "edge", "Fills Table"):
             with self.subTest(bad=bad), self.assertRaises(ioc.IORefused):
                 self.bring(src, approvals=[("fills", {}), ("fills.fill_id", {"attr": bad})], out="p-" + bad.replace(" ", "_"))
         rows = bring_in.plan(readers.open_source(self.csv_source("id,paid_amt\nA,1\nB,2\n", "Fills-2026 Q1.csv"))[1])
@@ -3543,6 +3634,103 @@ class Postgres(Base):
             send_out.send(self.store_path, "dlt:postgres?dataset=derpy_io_foreign", out=os.path.join(self.tmp, "r"))
         with self.assertRaises(ioc.IORefused):
             send_out.send(self.store_path, "dlt:postgres?dataset=public", out=os.path.join(self.tmp, "r"))
+
+
+class C97Round2(Base):
+    """C97R2-09 (Antigravity, master 228d5b77), written from its replay before the fix."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+
+    def store(self):
+        import semantic_layer as sl
+        c = ioc.open_store(self.store_path)
+        sl.install(c, self.t0)
+        for i, (name, typ) in enumerate((("claim_paid_amt", "decimal"), ("id", "text"), ("plan", "text"), ("derpy_status", "text"))):
+            sl.admit_rows(c, "t%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", typ),
+                                         ("term:" + name, "owner", "test")] + ([("term:" + name, "unit", "USD")] if typ == "decimal" else []), self.t0)
+        return c, sl
+
+    def test_kinds_keeps_the_dictionary_rows_of_shortened_columns(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "claim_paid_amt", "100")], self.t0, origin="observed", source="s1")
+        tabs = send_out.select(c, shape="wide", kinds=["claim"])
+        claim = next(t for t in tabs if t.name == "claim")
+        self.assertIn("paid_amt", claim.names)
+        self.assertIn("claim_paid_amt", [r["attr"] for r in next(t for t in tabs if t.name == "derpy_dictionary").rows])
+
+    def test_an_attribute_named_id_or_derpy_status_keeps_its_value(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("item:1", "id", "ATTR_ID_VAL"), ("item:1", "derpy_status", "mine")], self.t0, origin="observed", source="s1")
+        item = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(item.names), len(set(item.names)), item.names)
+        row = item.rows[0]
+        self.assertEqual(row["id"], "1")
+        self.assertIn("ATTR_ID_VAL", row.values())
+        self.assertIn("mine", row.values())
+        self.assertIsNone(row["derpy_status"])
+        out = os.path.join(self.tmp, "out.sqlite")
+        send_out.write_sqlite(send_out.select(c, shape="wide", kinds=["item"]), out)
+        os.remove(out)   # the handle is closed (on Windows an open one refuses this)
+
+    def test_a_failed_sqlite_write_closes_its_handle(self):
+        out = os.path.join(self.tmp, "bad.sqlite")
+        bad = send_out.Table("t", [("a", "string"), ("a", "string")], [{"a": 1}])
+        with self.assertRaises(sqlite3.Error):
+            send_out.write_sqlite([bad], out)
+        opened = []
+        real = sqlite3.connect
+
+        def spy(*a, **kw):
+            opened.append(real(*a, **kw))
+            return opened[-1]
+        with mock.patch.object(sqlite3, "connect", spy):
+            with self.assertRaises(sqlite3.Error):
+                send_out.write_sqlite([bad], out)
+        with self.assertRaises(sqlite3.ProgrammingError):   # closed
+            opened[0].execute("SELECT 1")
+
+    def test_an_undated_value_does_not_silently_replace_a_dated_one(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "plan", "DatedPlan", "2026-06-01", "2026-06-30")], self.t0, origin="observed", source="s1")
+        sl.admit_rows(c, "d2", [("claim:1", "plan", "UndatedPlan", None, None)], self.t1, origin="observed", source="s2")
+        claim = next(t for t in send_out.select(c, shape="wide", kinds=["claim"]) if t.name == "claim")
+        row = claim.rows[0]
+        self.assertIn("plan", row["derpy_status"] or "", row)
+        with self.assertRaises(ioc.IORefused):
+            send_out.select(c, shape="wide", kinds=["claim"], approved_only=True)
+
+    def _terms(self, c, sl, names):
+        for i, name in enumerate(names):
+            sl.admit_rows(c, "tx%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", "text"),
+                                          ("term:" + name, "owner", "test")], self.t0)
+
+    def test_pr125_ag02_names_compare_as_the_destination_compares_them(self):
+        # PR125-AG-02 (Antigravity; Codex): 'ID', 'DERPY_STATUS', 'item_Id' or 'plan' beside 'PLAN' went out as a
+        # second column SQLite reads as the same name: duplicate column name
+        for kind, pairs in (("a", [("ID", "v1")]), ("b", [("DERPY_STATUS", "v2")]), ("item", [("item_Id", "v3")]),
+                            ("c", [("plan", "Gold"), ("PLAN", "GOLD")])):
+            self.store_path = os.path.join(self.tmp, "store-%s.db" % kind)   # a fresh store per case
+            c, sl = self.store()
+            self._terms(c, sl, [n for n, _ in pairs])
+            sl.admit_rows(c, "d-" + kind, [(kind + ":1", n, v) for n, v in pairs], self.t0, origin="observed", source="s1")
+            tab = next(t for t in send_out.select(c, shape="wide", kinds=[kind]) if t.name == kind)
+            folded = [n.casefold() for n in tab.names]
+            self.assertEqual(len(folded), len(set(folded)), tab.names)
+            for _, v in pairs:
+                self.assertIn(v, tab.rows[0].values())
+            out = os.path.join(self.tmp, kind + ".sqlite")
+            send_out.write_sqlite([tab], out)
+            os.remove(out)
+            c.close()
+
+    def test_pr125_ag03_suffixes_go_on_until_one_is_free(self):
+        # PR125-AG-03: id, item_id and item_id_2..item_id_99 used every numbered name range(2, 100) offered: KeyError 'id'
+        c, sl = self.store()
+        names = ["id", "item_id"] + ["item_id_%d" % n for n in range(2, 100)]
+        self._terms(c, sl, names)
+        sl.admit_rows(c, "d1", [("item:1", n, "v" + n) for n in names], self.t0, origin="observed", source="s1")
+        tab = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(tab.names), len(set(n.casefold() for n in tab.names)))
+        self.assertEqual(sorted(v for kk, v in tab.rows[0].items() if kk not in ("id", "derpy_status")), sorted("v" + n for n in names))
 
 
 class UTF8LocaleSafety(Base):

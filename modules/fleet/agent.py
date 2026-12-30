@@ -168,7 +168,7 @@ def tick(link, writer, state, now=None):
             res = run_job(e.get("needs"))
             if res:
                 sb.change(bus, writer, e["id"], [("result", res[0]), ("receipt", res[1]), ("status", "done")],
-                          state_path=state)
+                          written_at=sb.utc(t), state_path=state)
                 did.append("did " + e["id"])
     return {"writer": writer, "box": box, "did": did, "out": link.up(writer)}
 

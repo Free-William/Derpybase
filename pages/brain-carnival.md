@@ -18,7 +18,7 @@
 
 **Roads not taken are kept.** When a step has more than one plausible road, the agent tries the promising ones a level or two deep and saves the rest as rows ([decision forks](../modules/forks/README.md)), each with what would make it the better pick, so a later step or a person can come back to one. [Terrain](../modules/terrain/README.md) walks the likely next asks a few hops ahead.
 
-**What it isn't.** It doesn't make a model smarter; it makes the model's work checkable and leaves less to remember. There's no controlled measure yet of how much it helps. The main evidence is this repository, which was built this way.
+**What it isn't.** It doesn't make a model smarter; it makes the model's work checkable and leaves less to remember, the same promise other agent workflow and memory tools make. How much any of them helps is something nobody in the field has measured in a controlled trial yet; we're aware of that and it's on our list. The main evidence today is this repository, which was built this way.
 
 **Each piece is its own module.** Someone with one AI in one chat can take just the one-page workflow. A team can add the playbook, decision forks and the switchboard. Nothing here needs Studio or BI.
 

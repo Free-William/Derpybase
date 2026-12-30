@@ -716,7 +716,9 @@ def t19_review_round_one():
     # a kind is never pasted into SQL unchecked, and a key set must read at least one attribute
     bad = "zz' UNION SELECT entity FROM store WHERE attr='birth_date' AND entity LIKE '%"
     check("an undeclared kind is refused", "not a declared entity kind" in sl.keyset(conn, "has(sex)", bad, audience="public")["status"])
-    check("a key set that reads nothing is refused", "reads no attribute" in sl.keyset(conn, "not anyattr(unit=NOPE)", "member")["status"])
+    check("a key set that reads nothing is refused", "reads no attribute" in sl.keyset(conn, "not anyattr(unit=NOPE)", "member", audience="restricted")["status"])
+    check("... below the widest audience it reads as deny by default (Morning Terrain 12-28: as a restricted match does)",
+          sl.keyset(conn, "not anyattr(unit=NOPE)", "member")["status"].endswith("deny by default"))
     # drill-down says nothing to an audience that can't read the claim number, and drops unreadable links
     check("a document is refused when its group can't be read", sl.document(conn, "HW-0500981", audience="public", record=False)["status"]
           == "refused: audience")
@@ -2676,8 +2678,12 @@ def t36_c08_mart_audience_boundary_hardening():
           ks_2c_feb_old["status"] != "ok" and sl._placeholder("term:x", "internal") in ks_2c_feb_old["status"])
     ks_2c_feb_new = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
-    check("2C: historical anyattr(CUR_TAG) does not see March edit in February (0 matches, not restricted)",
-          ks_2c_feb_new["status"] == "ok" and ks_2c_feb_new["count"] == 0)
+    # Morning Terrain 12-28 (R8-N1): below the widest audience, matching no attribute reads as a restricted match does,
+    # deny by default, so internal can't tell the two apart; the restricted audience sees the 0 matches
+    check("2C: historical anyattr(CUR_TAG) does not see March edit in February (no match reads as deny at internal)",
+          ks_2c_feb_new["status"] == ks_2c_feb_old["status"])
+    ks_2c_feb_new_r = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member", known_at="2099-02-15T00:00:00Z", audience="restricted")
+    check("2C: ... and the restricted audience sees it match nothing in February", ks_2c_feb_new_r["status"] == "ok" and ks_2c_feb_new_r["count"] == 0)
     r_2c_unpub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_unpub",
                                 "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
                                 "keyset": {"kind": "member", "expr": "anyattr(owner=HIST_TAG)"}}, record=False)
@@ -2690,9 +2696,12 @@ def t36_c08_mart_audience_boundary_hardening():
           r_2c_pub["status"] == "answered" and bool(r_2c_pub["rows"]))
     ks_2c_cur_new = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member", audience="internal")
     ks_2c_cur_old = sl.keyset(conn, "sex = M and anyattr(owner=HIST_TAG)", "member", audience="internal")
-    check("2C: current anyattr(CUR_TAG) refuses restricted attr while current anyattr(HIST_TAG) matches 0",
+    ks_2c_cur_old_r = sl.keyset(conn, "sex = M and anyattr(owner=HIST_TAG)", "member", audience="restricted")
+    check("2C: current anyattr(CUR_TAG) refuses restricted attr, and current anyattr(HIST_TAG) reads the same at internal",
           ks_2c_cur_new["status"] != "ok" and sl._placeholder("term:x", "internal") in ks_2c_cur_new["status"]
-          and ks_2c_cur_old["status"] == "ok" and ks_2c_cur_old["count"] == 0)
+          and ks_2c_cur_old["status"] == ks_2c_cur_new["status"])
+    check("2C: ... while the restricted audience sees current anyattr(HIST_TAG) match nothing",
+          ks_2c_cur_old_r["status"] == "ok" and ks_2c_cur_old_r["count"] == 0)
 
     # --- 3A: unapproved proposed field never unlocks raw data values ---
     conn, _ = fresh()
@@ -4996,7 +5005,7 @@ def _r7_sentinel_store():
     for f, kind, attr in (("zq_snt_fld", "member", "zq_snt_attr"), ("zq_snt_keyfld", "zqk", "zq_snt_key")):
         rows += [("field:" + f, "label", "L"), ("field:" + f, "role", "dimension"), ("field:" + f, "entity_kind", kind),
                  ("field:" + f, "source_attr", attr), ("field:" + f, "transform", "none"), ("field:" + f, "sensitivity", "restricted")]
-    rows += [("member:P008", "zq_snt_attr", "v1"), ("zqk:Z1", "zq_snt_key", "P008"), ("zqk:Z1", "zq_day", "2024-01-01"),
+    rows += [("member:P008", "zq_snt_attr", "v1", "2024-08-01", "9999-12-31"), ("zqk:Z1", "zq_snt_key", "P008"), ("zqk:Z1", "zq_day", "2024-01-01"),
              ("edge:zq_snt_edge", "from", "kind:zqk"), ("edge:zq_snt_edge", "kind", sl.P + "joins"), ("edge:zq_snt_edge", "to", "kind:member"),
              ("edge:zq_snt_edge", "join_from", "zq_snt_key"), ("edge:zq_snt_edge", "cardinality", "many_to_one"),
              ("flag:zq_snt_flag", "flag_label", "ZQ_SNT_LABEL"), ("flag:zq_snt_flag", "flag_kind", "member"),
@@ -6646,8 +6655,10 @@ def t87_nb63r9_b7_document_names_its_attributes_through_the_gate():
     check("NB63r9 B7: public's D1 refusal names no unreadable attribute (%s)" % r["steps"][0]["detail"],
           r["status"] == "refused: audience" and "hw_claim_id" not in _r9_text(r["steps"]))
     r = sl.document(conn, "HW-0502323", audience="internal", record=False)
-    check("NB63r9 B7: internal's document names no restricted chain attribute (%s)" % (r.get("doc") or {}).get("chain_attr"),
-          r["status"] == "answered" and "zq_snt_chain" not in _r9_text(r))
+    # PR 87, SIB-08: a chain attribute the audience can't read orders the versions, so the document now refuses outright
+    # (it answered with the attribute redacted before); either way it names no restricted chain attribute
+    check("NB63r9 B7: internal's document names no restricted chain attribute (%s)" % r["status"],
+          r["status"] == "refused: audience" and "zq_snt_chain" not in _r9_text(r))
     r = sl.document(conn, "HW-0502323", audience="restricted", record=False)
     check("NB63r9 B7: ... the restricted audience reads it", r["doc"]["chain_attr"] == "zq_snt_chain")
 
@@ -7124,6 +7135,9 @@ def t88_nb63r10_b4_document_related_kinds_and_aux_pass_the_gate():
              (E, "from", "kind:hwclm"), (E, "kind", sl.P + "joins"), (E, "to", "kind:zq_secret_vault2"), (E, "join_from", "zq_open_v2fk"),
              (E, "cardinality", "many_to_one")]
     sl.admit_rows(conn, "r10-b4", rows, AT5(12))
+    # PR 87, SIB-08: _r9_store's chain attribute is restricted, so internal is refused the document; this check is about
+    # related kinds, so the documents are rebuilt on the open chain attribute the demo uses
+    sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", AT5(13))
     r = sl.document(conn, "HW-0502323", audience="internal", record=False)
     rel = [v.get("related") for v in (r.get("doc") or {}).get("versions") or []]
     check("NB63r10 B4: internal's document relates no kind it reads nothing of (%s)" % r["status"],
@@ -7134,7 +7148,7 @@ def t88_nb63r10_b4_document_related_kinds_and_aux_pass_the_gate():
           "zq_secret_vault2" not in sl._placeholder("zq_secret_vault2:V2", "internal"))
     conn = _r9_store()
     sl.admit_rows(conn, "r10-b4d", [("surface:documents", "covers_kinds", "zqk")], AT5(12))
-    sl.build_documents(conn, "hwclm", "hw_claim_id", "zq_snt_chain", "service_from", AT5(13))
+    sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", AT5(13))   # open chain (PR 87, SIB-08)
     sl.witness_aux(conn, "surface:documents", ["HW-0502323", "HW-0500006"], AT5(14))
     check("NB63r10 B4: the document surface is unlistable to internal", not sl._listable(conn, "surface:documents", "internal"))
     r = sl.document(conn, "HW-0502323", audience="internal", record=False)
@@ -7956,6 +7970,10 @@ def _r13_gen():
         # NB63 round 15, R14-B2: a proposed attribute, a restricted attribute's or field's name, every way it is written
         "attr": _r13_bare("zq_snt_attr") + _r13_bare("zq_snt_fld") + [sl.P + "zq_snt_attr", "LOCAL.SEM.zq_snt_attr", " " + sl.P + "zq_snt_fld",
                                                                        "term:zq_snt_attr", "field:zq_snt_fld"],
+        # NB63 round 16, R15-B4: a surface's shape tokens naming a restricted kind, field or attribute, alone or beside open ones
+        "shape": ["zq_secret_vault2.*", "zq_snt_fld.*", "zq_snt_attr.undated", "hwclm.*|zq_secret_vault2.~spans", " zq_secret_vault2.*",
+                  "ZQ_SECRET_VAULT2.*", "zq_secret_vault2:V2.*", "pre_summed|zq_snt_fld.undated", "@zq_secret_vault2.*", "zq_snt_attr",
+                  "member.zq_snt_attr", "hwclm.*||zq_snt_fld.*", "hwclm.*|zq_snt_attr"] + [w + "zq_secret_vault2.*" for w in R13_WS],
     }
 
 
@@ -9043,6 +9061,833 @@ def t93_nb63r15_notes_edge_attributes_and_empty_slots():
     for v in ("sd_hwclm||plan_code|plan_code|plan_code", "sd_hwclm|hwclm||plan_code|plan_code", "sd_hwclm|hwclm|plan_code|plan_code|"):
         got = sl._ref_shown(conn, "surface:documents", sl.P + "sql_object", v, "internal")
         check("NB63r15 notes: a document spec with an empty slot is closed at internal (%r -> %r)" % (v, got), got != v)
+
+
+# ---------------------------------------------------------------- NB63 round 16 (Antigravity R15-B1..B4 and its notes on 984e42b)
+R16_NOTE_SUBJECTS = ("field:plan_code", "surface:tall", "mart:zq_open_mart", "flag:zq_open_f4", "term:plan_code", "edge:join-hwclm-member")
+
+
+def t94_nb63r16_b1_a_notes_proposed_attr_is_a_gated_reference():
+    """NB63 round 16, Antigravity R15-B1: entity-gate-attrs.csv and GATE_ATTRS read a note's proposed_attr, but
+    audience-refs.csv had a row for a proposal's proposed_attr only, so a note's was shown as written. A note about any open
+    model subject (a field, surface, mart, flag, term or edge) whose proposed_attr names a restricted attribute showed the
+    name at internal on object_page and trace, and in Ossie's layer_rows and export. A note's proposed_attr is now the
+    same reference (refers_to attr) as a proposal's."""
+    ob = _r10_ob()
+    conn = _r11_store()
+    notes = []
+    for subj in R16_NOTE_SUBJECTS:
+        n = "note:zq_r16_" + subj.split(":", 1)[0]
+        sl.admit_rows(conn, "r16-b1-" + n, [(n, "subject", subj), (n, "proposed_attr", "zq_snt_attr"), (n, "note_kind", "caveat"),
+                                             (n, "note_text", "t")], AT5(13))
+        notes.append(n)
+        leaked = _r13_leaked(_r12_outputs(conn, [n], "internal", attr=sl.P + "proposed_attr", export=False))
+        check("NB63r16 B1: a note on %s with a restricted proposed_attr names nothing restricted at internal (%s)" % (subj, leaked), not leaked)
+    rows = ob.layer_rows(conn, "internal")[0]
+    leaked = _r13_leaked(_r9_text(rows) + _r9_text(ob.export(conn, K10, audience="internal")))
+    check("NB63r16 B1: ... nor in Ossie's layer_rows and export at internal (%s)" % leaked, not leaked)
+    check("NB63r16 B1: ... the restricted audience reads it",
+          "zq_snt_attr" in _r12_outputs(conn, notes[:1], "restricted", attr=sl.P + "proposed_attr", export=False))
+    n = "note:zq_r16_open"
+    sl.admit_rows(conn, "r16-b1-open", [(n, "subject", "member:P001"), (n, "proposed_attr", "plan_code"), (n, "note_kind", "caveat"),
+                                        (n, "note_text", "t")], AT5(14))
+    check("NB63r16 B1: ... and an open attribute of a data subject is still shown",
+          sl._ref_shown(conn, n, sl.P + "proposed_attr", "plan_code", "internal") == "plan_code")
+    check("NB63r16 B1: a note's proposed_attr is a reference row (refers_to attr)", sl.AUDIENCE_REFS.get(("note", "proposed_attr")) == "attr")
+
+
+def _r16_flag_store():
+    """The round-11 store with an attribute two fields read on two kinds (zq_shared_x: open on member, restricted on hwclm)
+    and an attribute only a member field reads (zq_mem_only_attr, its field named apart from it), as Antigravity's R15-B2."""
+    conn = _r11_store()
+    sl.admit_rows(conn, "r16-flag", _r10_term("zq_shared_x") + _r10_fld("zq_mem_shared", "member", "zq_shared_x", "internal")
+                  + _r10_fld("zq_clm_shared", "hwclm", "zq_shared_x", "restricted")
+                  + _r10_term("zq_mem_only_attr") + _r10_fld("zq_mem_only_f", "member", "zq_mem_only_attr", "internal"), AT5(13))
+    return conn
+
+
+R16_B2 = (("hwclm", "zq_shared_x", "H2B_SECRET_SHARED_LABEL"), ("zq_secret_vault2", "zq_mem_only_attr", "H2A_SECRET_CROSS_ATTR_LABEL"))
+
+
+def t94_nb63r16_b2_a_pending_flag_batch_is_read_as_the_flag_after_it():
+    """NB63 round 16, Antigravity R15-B2: the pending gate read a flag's gate rows one at a time, each pending value beside
+    the approved values of the others. One pending batch setting flag_kind and flag_fields together, each open beside the
+    approved other (hwclm beside plan_code, zq_shared_x beside member), but restricted together (zq_shared_x on hwclm, or a
+    member-only attribute on a kind no field reads it on), showed its pending label at internal on object_page and trace.
+    The pending gate now reads the flag's gate rows together: every value each ever held, in every combination."""
+    O = "flag:zq_open_f4"
+    for kind, flds, label in R16_B2:
+        conn = _r16_flag_store()
+        sl.admit_rows(conn, "r16-b2", [(O, "flag_kind", kind), (O, "flag_fields", flds), (O, "flag_label", label)], AT5(14),
+                      policy={"name": "prop-only", "auto_approve": ()})
+        out = _r9_text([sl.object_page(conn, O, "internal"), sl.trace(conn, O, sl.P + "flag_label", audience="internal"),
+                        sl.trace(conn, O, sl.P + "flag_kind", audience="internal")])
+        leaked = [x for x in (label, "zq_secret_vault2") if x in out]
+        check("NB63r16 B2: a pending batch of flag_kind %s with flag_fields %s shows nothing of it at internal (%s)" % (kind, flds, leaked),
+              not leaked)
+        check("NB63r16 B2: ... the flag stays listable through its approved rows", sl._listable(conn, O, "internal"))
+        # the restricted audience reads zq_shared_x on hwclm; no field reads zq_mem_only_attr on zq_secret_vault2, which
+        # is denied to every audience (deny by default)
+        check("NB63r16 B2: ... the restricted audience reads the label where a field reads it on that kind (%s)" % kind,
+              (label in sl.object_page(conn, O, "restricted")) == (kind == "hwclm"))
+    conn = _r16_flag_store()
+    sl.admit_rows(conn, "r16-b2o", [(O, "flag_kind", "member"), (O, "flag_fields", "zq_shared_x"), (O, "flag_label", "OPEN_JOINT_LABEL")],
+                  AT5(14), policy={"name": "prop-only", "auto_approve": ()})
+    check("NB63r16 B2: a pending batch open together (zq_shared_x on member) is shown", "OPEN_JOINT_LABEL" in sl.object_page(conn, O, "internal"))
+
+
+def _r16_plan(conn, aud="internal"):
+    """plan's answer as text, less its receipt id and hash (new for every call, whatever the store holds)."""
+    r = sl.plan(conn, dict(R15_Q, audience=aud), record=False)
+    return json.dumps({kk: v for kk, v in r.items() if kk not in ("receipt", "receipt_hash")}, sort_keys=True, default=str)
+
+
+def _r16_admit_each(conn, tag, rows, at=14):
+    """Each row in its own batch, one learned_at apart, as _r15_shape_store admits data rows."""
+    for i, r in enumerate(rows):
+        sl.admit_rows(conn, "%s-%d" % (tag, i), [r], AT5(at + i))
+
+
+def _r16_spans_store(where):
+    """H3a: member:P999 holds plan_code and zip3 over the same two spans (open, its shape whole); one span of the
+    restricted zq_snt_attr_sp then goes on `where` (P999: the open attributes are the odd ones; P008: equal span counts)."""
+    conn = _r11_demo()
+    sl.admit_rows(conn, "r16-sp-m", _r10_term("zq_snt_attr_sp") + _r10_fld("zq_snt_attr_sp", "member", "zq_snt_attr_sp", "restricted"), AT5(13))
+    _r16_admit_each(conn, "r16-sp-o", [("member:P999", a, v, f, t) for a in ("plan_code", "zip3")
+                                       for v, f, t in (("A1", "2024-01-01", "2024-06-30"), ("A2", "2024-07-01", None))])
+    _r16_admit_each(conn, "r16-sp-r", [(where, "zq_snt_attr_sp", "v0", "2024-03-01", None)], at=20)
+    return conn
+
+
+def _r16_cross_store(attr, n=2, ent="hwclm:HW-0500006#1"):
+    """H3d/H3e: `n` dated values on a claim of an attribute the audience can't read on hwclm, whose term is listable:
+    zq_unmapped_term (a term, no field) or zq_mem_only (an open field reads it on member only)."""
+    conn = _r11_demo()
+    rows = _r10_term(attr) + (_r10_fld(attr, "member", attr, "internal") if attr == "zq_mem_only" else [])
+    sl.admit_rows(conn, "r16-x-m", rows, AT5(13))
+    _r16_admit_each(conn, "r16-x-d", [(ent, attr, "v%d" % i, "2024-%02d-01" % (i + 1), None) for i in range(n)])
+    return conn
+
+
+def t94_nb63r16_b3_shape_breaks_name_nothing_the_audience_cant_read():
+    """NB63 round 16, Antigravity R15-B3: round 15 worded a shape break through _named on the odd attributes and the entity
+    only. A ~spans break with equal span counts has no odd attribute, and one where a restricted attribute has fewer spans
+    than the open ones has only open odd attributes: both named the entity, and the second the open attributes, at
+    internal. A '*' break on an attribute whose term is listable but that the audience can't read on that kind (an
+    unmapped term; one an open field reads on another kind) named it, its entity and its count. Below the widest audience
+    a break is now worded from the attributes the audience reads on the kind (_readable) alone; with no such break it is one
+    fixed sentence for the kind and shape. A restricted kind is not named either, and a stored break with no attributes
+    reads as the fixed sentence (Antigravity's note: it raised IndexError)."""
+    for where, what in (("member:P008", "equal span counts"), ("member:P999", "a restricted attribute with fewer spans")):
+        conn = _r16_spans_store(where)
+        said = [v for v in _r15_reasons(conn).values() if v.startswith("shape changed")]
+        bad = [v for v in said if "P999" in v or "P008" in v or "plan_code" in v or "zip3" in v or _r13_leaked(v)]
+        check("NB63r16 B3: a ~spans break by %s names no entity or attribute at internal (%s)" % (what, bad), said and not bad)
+    for attr in ("zq_unmapped_term", "zq_mem_only"):
+        conn = _r16_cross_store(attr)
+        check("NB63r16 B3: setup: %s is not readable on hwclm, and its term is listable" % attr,
+              not sl._readable(conn, attr, "hwclm", "internal") and sl._listable(conn, "term:" + attr, "internal"))
+        said = [v for v in _r15_reasons(conn).values() if v.startswith("shape changed")]
+        bad = [v for v in said if attr in v or "HW-0500006" in v or " has 2" in v]
+        check("NB63r16 B3: a '*' break of %s names nothing at internal (%s)" % (attr, bad), said and not bad)
+        check("NB63r16 B3: ... the widest audience reads it",
+              attr in sl._shape_text(conn, sl._assumption_broken(conn, "hwclm.*"), "restricted"))
+    conn = _r11_store()
+    broken = {"kind": "zq_secret_vault2", "shape": "*", "entity": "zq_secret_vault2:V2", "attrs": ["zq_v2_attr"], "count": 2}
+    text = sl._shape_text(conn, broken, "internal")
+    check("NB63r16 B3: a break on a kind the audience reads nothing of doesn't name the kind (%r)" % text, "zq_secret_vault2" not in text)
+    for shape in sl.SHAPES:
+        for aud in ("internal", "restricted"):
+            try:
+                text = sl._shape_text(conn, {"kind": "hwclm", "shape": shape, "entity": "hwclm:HW-0500006#1", "attrs": [], "count": 2}, aud)
+            except Exception as exc:   # Antigravity's note: attrs[0] on an empty list
+                text = "raised %r" % exc
+            check("NB63r16 B3 note: a stored %s break with no attributes is worded at %s (%r)" % (shape, aud, text),
+                  not text.startswith("raised") and "HW-0500006" not in text)
+
+
+R16_B4 = ("zq_secret_vault2.*", "zq_snt_fld.*", "zq_snt_attr.undated")
+
+
+def t94_nb63r16_b4_a_surfaces_assumes_is_a_gated_reference():
+    """NB63 round 16, Antigravity R15-B4: a surface's assumes holds shape tokens, 'pre_summed' or '<kind>.<shape>', which
+    _assumption_broken reads by kind, but audience-refs.csv had no row for it, so a proposal of assumes on an open surface
+    showed a restricted kind's, field's or attribute's name at internal in object_page, trace and export_model. assumes is
+    a reference now (refers_to shape): shown whole where every token is 'pre_summed' or a shape on a data kind the audience
+    reads (the surface gate's reading of a kind), else one placeholder."""
+    conn = _r11_store()
+    pids = [sl.propose(conn, "surface:tall", sl.P + "assumes", v, "steward", AT5(13)) for v in R16_B4]
+    for pid, v in zip(pids, R16_B4):
+        leaked = _r13_leaked(_r12_outputs(conn, [pid], "internal"))
+        check("NB63r16 B4: a proposal of assumes %r on an open surface names nothing restricted at internal (%s)" % (v, leaked), not leaked)
+    check("NB63r16 B4: ... the restricted audience reads them", "zq_snt_fld" in _r12_outputs(conn, pids, "restricted"))
+    open_v = "hwclm.*|member.~spans"
+    p = sl.propose(conn, "surface:tall", sl.P + "assumes", open_v, "steward", AT5(13))
+    check("NB63r16 B4: an open shape is still shown", sl._ref_shown(conn, p, sl.P + "proposed_value", open_v, "internal") == open_v
+          and sl._ref_shown(conn, "surface:star", sl.P + "assumes", "pre_summed", "internal") == "pre_summed")
+    check("NB63r16 B4: assumes is a reference row", sl.AUDIENCE_REFS.get(("surface", "assumes")) not in (None, "none"))
+    rows = [r for r in sl.OUTPUT_SHAPE.get("export_model", []) if r["path"] == "surfaces[*].assumes"]
+    check("NB63r16 B4: ... and export_model's surfaces[*].assumes is a ref position", rows and all(r["as"] == "ref" for r in rows))
+
+
+R16_FIXED_TYPES = ("code", "integer", "decimal")
+
+
+def t94_nb63r16_class_gate_and_model_attributes_have_reference_rows():
+    """NB63 round 16 (class, R15-B1 and R15-B4): audience-refs.csv was a list of the attributes someone thought of, and the
+    two leaks of round 15 were attributes it left out: a note's proposed_attr (a gate attribute) and a surface's assumes
+    (a model attribute the code reads by kind). Every attribute a gate reads (entity-gate-attrs.csv, GATE_ATTRS) and every
+    attribute of a model kind (MODEL_ATTRS) that can hold a reference or an expression now has a row, a reference kind or
+    `none` with its reason. An attribute can't hold one when the dictionary types it as a fixed code or a number (the
+    gate holds any other value); every other attribute can, a gate attribute always."""
+    rows = sl._audience_ref_rows()
+    decided = {(r["kind"], r["attr"]): r for r in rows}
+    types = {a: t for a, (_m, t, _al) in sl.SEM_TERMS.items()}
+    need = {}
+    for r in sl._entity_gate_rows():
+        need.setdefault((r["kind"], r["attr"]), "entity-gate-attrs.csv")
+    for kd, attrs in sl.GATE_ATTRS.items():
+        for a in attrs:
+            need.setdefault((kd, a), "GATE_ATTRS")
+    for kd, attrs in sl.MODEL_ATTRS.items():
+        for a in attrs:
+            if types.get(a) not in R16_FIXED_TYPES:
+                need.setdefault((kd, a), "MODEL_ATTRS (%s)" % (types.get(a) or "no dictionary type"))
+    missing = sorted("%s.%s (%s)" % (kd, a, why) for (kd, a), why in need.items() if (kd, a) not in decided)
+    for m in missing:
+        print("  refs row missing:", m)
+    check("NB63r16 class: every gate attribute and every model attribute that can hold a reference has a row (%d missing)" % len(missing),
+          not missing)
+    undecided = sorted("%s.%s" % kk for kk, r in decided.items() if r["refers_to"] not in sl.REF_KINDS or not r["why"].strip())
+    check("NB63r16 class: ... each row a reference kind the gate knows, or none, with a reason (%s)" % undecided, not undecided)
+    check("NB63r16 class: ... the reader of this test finds a missing row", ("note", "proposed_attr") in need and ("surface", "assumes") in need)
+
+
+def _r16_pair_store():
+    """_r15_pending_store and _r16_flag_store's fields together: the open entity of every gated kind."""
+    conn = _r15_pending_store()
+    sl.admit_rows(conn, "r16-pair", _r10_term("zq_shared_x") + _r10_fld("zq_mem_shared", "member", "zq_shared_x", "internal")
+                  + _r10_fld("zq_clm_shared", "hwclm", "zq_shared_x", "restricted")
+                  + _r10_term("zq_mem_only_attr") + _r10_fld("zq_mem_only_f", "member", "zq_mem_only_attr", "internal"), AT5(13))
+    return conn
+
+
+# Each gate attribute's values for the pair property: an open one, the restricted one round 15 feeds (R15_PENDING_CLOSED),
+# and one that is open beside the entity's approved rows but not beside another pending value (a joint trap)
+R16_PAIR_VALUES = {
+    ("note", "subject"): ("member:P002", "hwclm:HW-0500006#1"), ("note", "proposed_attr"): ("zip3", "claim_form"),
+    ("proposal", "subject"): ("member:P002", "hwclm:HW-0500006#1"), ("proposal", "proposed_attr"): ("zip3", "claim_form"),
+    ("mart", "mart_fields"): ("paid_amount", "plan_code"), ("mart", "mart_scope"): ("plan_code = PPO", "claim_form = PROF"),
+    ("mart", "mart_scope_kind"): ("member", "hwclm"),
+    ("flag", "flag_sensitivity"): ("public", "internal"), ("flag", "flag_kind"): ("member", "hwclm"),
+    ("flag", "flag_fields"): ("plan_code", "zq_shared_x"), ("flag", "flag_keys"): ("member:P002", "hwclm:HW-0500006#1"),
+    ("edge", "from"): ("kind:hwclm", "kind:member"), ("edge", "to"): ("kind:member", "kind:hwclm"),
+    ("edge", "join_from"): ("member_key", "plan_code"),
+    ("surface", "covers_kinds"): ("member", "*"), ("surface", "covers"): ("plan_code", "*"),
+}
+
+
+def t94_nb63r16_property_a_pending_batch_is_judged_as_the_entity_after_it():
+    """NB63 round 16 (property, R15-B2's class; extends round 15's pending property to batches of two gate attributes):
+    for every kind and every pair of its gate attributes (entity-gate-attrs.csv), one pending batch sets both, from each
+    attribute's open, restricted and joint-trap values, with a payload on a display attribute. Where the entity, with the
+    batch approved, is not listable at internal, the pending payload is never shown at internal (object_page, trace). The
+    oracle is the entity after the batch: the same store with the batch approved."""
+    import itertools as it
+    rows = sl._entity_gate_rows()
+    by_kind = {}
+    for r in rows:
+        by_kind.setdefault(r["kind"], []).append(r["attr"])
+    pairs = [(kd, a, b) for kd, attrs in sorted(by_kind.items()) for a, b in it.combinations(attrs, 2)]
+    fed = {(kd, a) for kd, a, b in pairs} | {(kd, b) for kd, a, b in pairs}
+    check("NB63r16 pairs: every gate attribute of a kind with two or more has values to feed (%s)" % sorted(fed - set(R16_PAIR_VALUES)),
+          fed <= set(R16_PAIR_VALUES))
+    bad, closed, n = [], 0, 0
+    for kd, a, b in pairs:
+        va = (R16_PAIR_VALUES[(kd, a)][0], R15_PENDING_CLOSED[(kd, a)], R16_PAIR_VALUES[(kd, a)][1])
+        vb = (R16_PAIR_VALUES[(kd, b)][0], R15_PENDING_CLOSED[(kd, b)], R16_PAIR_VALUES[(kd, b)][1])
+        for x, y in it.product(va, vb):
+            conn = _r16_pair_store()
+            ent = R15_PENDING_OPEN[kd] or sl.propose(conn, "member:P001", "plan_code", "HMO-ADV", "steward", AT5(13))
+            if not sl._listable(conn, ent, "internal"):
+                bad.append("%s %s/%s: setup: %s isn't listable" % (kd, a, b, ent))
+                continue
+            disp = R15_PENDING_DISPLAY[kd]
+            secret = "ZQPAIR_%s_%s_%s" % (kd.upper(), a.upper(), b.upper())
+            sl.admit_rows(conn, "r16-pair-b", [(ent, a, x), (ent, b, y), (ent, disp, secret)], AT5(14),
+                          policy={"name": "prop-only", "auto_approve": ()})
+            out = _r9_text([sl.object_page(conn, ent, "internal"), sl.trace(conn, ent, sl.P + disp, audience="internal"),
+                            sl.trace(conn, ent, disp, audience="internal")])
+            try:   # the entity after the batch: every row of it the gate held back (a code outside its list) stays out
+                k.approve(conn, ent, "steward", "r16-pair-ok", AT5(15))
+            except k.Refusal:
+                pass
+            n += 1
+            if sl._listable(conn, ent, "internal"):
+                continue
+            closed += 1
+            if secret in out:
+                bad.append("%s: %s=%r with %s=%r: the pending %s is shown at internal, and the %s after the batch isn't listable"
+                           % (kd, a, x, b, y, disp, kd))
+    for x in bad:
+        print("  pairs:", x)
+    check("NB63r16 pairs: a pending batch of two gate attributes never shows past the entity after it (%d of %d closed batches shown)"
+          % (len(bad), closed), not bad)
+    check("NB63r16 pairs: ... every pair is fed (%d pairs, %d batches, %d closed after approval)" % (len(pairs), n, closed),
+          n == 9 * len(pairs) and closed)
+
+
+def _r16_twin(build, stored):
+    """plan's answer at internal on a store `build` makes (the store is the demo's): the text it returns, and, with
+    `stored`, again once the star is rebuilt over it, its stored shape issue then read back for the audience. (Only
+    where the break is on the star's fact kind, so the rebuilt star is retired by its stored issue in both twins.)"""
+    conn = build()
+    first = _r16_plan(conn)
+    if not stored:
+        return first, None
+    rev = sl.build_star(conn, "hwclm", "member", "service_from", "member_key", AT5(28))
+    sl.set_witness(conn, "surface:star", "passed", AT5(28), built_at=rev, applicable=sl.MIN_WITNESS)
+    return first, _r16_plan(conn)
+
+
+def _r16_restricted(rows, attr="zq_snt_attr_tw", kind="hwclm"):
+    def build():
+        conn = _r11_demo()
+        sl.admit_rows(conn, "r16-tw-m", _r10_term(attr) + _r10_fld(attr, kind, attr, "restricted"), AT5(13))
+        # each span closed by its own valid_to, so no row closes another and both twins write the same statements
+        _r16_admit_each(conn, "r16-tw", [(e, attr, v, f, f[:8] + "20") for e, v, f in rows])
+        return conn
+    return build
+
+
+# Twin stores: each pair differs only in restricted data (which entity, how many values, which dates), with the same
+# number of rows in the same batches, so plan's answer at internal must be the same text
+R16_TWINS = [
+    ("'*' count and entity", True,
+     _r16_restricted([("hwclm:HW-0500006#1", "a", "2024-01-01"), ("hwclm:HW-0500006#1", "b", "2024-02-01"), ("hwclm:HW-0502323#1", "c", "2024-03-01")]),
+     _r16_restricted([("hwclm:HW-0500006#1", "a", "2024-01-01"), ("hwclm:HW-0500006#1", "b", "2024-02-01"), ("hwclm:HW-0500006#1", "c", "2024-03-01")])),
+    ("~spans entity and date", False, _r16_restricted([("member:P008", "a", "2024-01-01")], kind="member"),
+     _r16_restricted([("member:P012", "a", "2024-05-01")], kind="member")),
+    ("~spans odd attributes", False, lambda: _r16_spans_store("member:P999"), lambda: _r16_spans_store("member:P008")),
+    ("an attribute unreadable on its kind", True, lambda: _r16_cross_store("zq_mem_only", 2),
+     lambda: _r16_cross_store("zq_mem_only", 2, "hwclm:HW-0502323#1")),
+]
+
+
+def t94_nb63r16_property_shape_reasons_dont_vary_with_restricted_data():
+    """NB63 round 16 (class, R15-B3): a reason that names nothing the audience reads must not vary with what it can't read.
+    For each twin pair (stores that differ only in restricted data: the entity, the count, the dates, which attributes are
+    odd, with the same number of statements), plan's whole answer at internal (less its per-call receipt) is the same
+    text, live and, where the break is on the star's fact kind, once the star's build has stored its shape issue."""
+    for what, stored, a, b in R16_TWINS:
+        (a1, a2), (b1, b2) = _r16_twin(a, stored), _r16_twin(b, stored)
+        check("NB63r16 twins: %s: plan at internal is the same text (live)" % what, a1 == b1 and "shape changed" in a1)
+        if stored:
+            check("NB63r16 twins: %s: ... and once the star's build stored its issue" % what, a2 == b2 and "shape changed" in a2)
+
+
+def t94_nb63r16_notes_declassification_is_retroactive_for_flags_and_fields():
+    """NB63 round 16, Antigravity's R15 note (H7a): a flag approved restricted and then approved internal shows its
+    restricted-era label in trace at internal. That is the gate's rule for every metadata entity, not a flag's alone: the
+    gate reads the approved, unsuperseded gate rows, so a restriction applies to the whole history (round 4) and so does an
+    approved declassification. A field reads the same. audience-gaps.csv says so."""
+    import csv
+    import os
+    conn = _r11_store()
+    F, f = "flag:zq_r16_declass", "field:zq_r16_declass"
+    sl.admit_rows(conn, "r16-h7a", [(F, "flag_label", "OLD_FLAG_LABEL"), (F, "flag_kind", "member"), (F, "flag_fields", "plan_code"),
+                                    (F, "flag_keys", "member:P001"), (F, "flag_sensitivity", "restricted")], AT5(13))
+    sl.admit_rows(conn, "r16-h7c", _r10_term("zq_r16_dc") + _r10_fld("zq_r16_declass", "member", "zq_r16_dc", "restricted", label="OLD_FIELD_LABEL"), AT5(13))
+    before = _r9_text([sl.trace(conn, F, sl.P + "flag_label", audience="internal"), sl.trace(conn, f, sl.P + "label", audience="internal")])
+    sl.admit_rows(conn, "r16-h7b", [(F, "flag_label", "NEW"), (F, "flag_sensitivity", "internal"), (f, "label", "NEW"), (f, "sensitivity", "internal")], AT5(14))
+    after = _r9_text([sl.trace(conn, F, sl.P + "flag_label", audience="internal"), sl.trace(conn, f, sl.P + "label", audience="internal")])
+    check("NB63r16 notes: a restricted flag's and field's labels are closed at internal", "OLD_" not in before)
+    check("NB63r16 notes: ... and once each is approved internal, both histories read at internal, alike",
+          "OLD_FLAG_LABEL" in after and "OLD_FIELD_LABEL" in after)
+    with open(os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "rows", "audience-gaps.csv"), encoding="utf-8") as fh:
+        gaps = {r["gap"]: r for r in csv.DictReader(fh)}
+    check("NB63r16 notes: audience-gaps.csv records declassification as by design",
+          gaps.get("declassification history", {}).get("status") == "by design")
+
+
+def t95_nb63r17_a_kind_named_by_a_flag_or_mart_passes_the_kind_gate():
+    """NB63 round 17, Antigravity R16-B1/B2: a flag's flag_kind was read only through a flag field that names an attribute,
+    and a mart's mart_scope_kind only beside a mart_scope. A pending batch setting flag_kind (or, on an unscoped mart,
+    mart_scope_kind) to a kind the audience can't read, or to no kind at all, beside a new label or subject showed both at
+    internal on object_page and trace; approved flags on such kinds, and a public flag on a kind public reads nothing of,
+    were listable. Each kind a flag or mart names now passes the kind gate (_ref_one on kind: and _kind_readable)."""
+    O, M = "flag:zq_open_f4", "mart:zq_unscoped_m"
+    pend = {"name": "prop-only", "auto_approve": ()}
+    for tag, rows in (("H2c", [(O, "flag_kind", "zq_secret_vault2"), (O, "flag_label", "H2C_SECRET")]),
+                      ("H2x", [(O, "flag_kind", "zq_snt_fld"), (O, "flag_label", "H2X_SECRET")]),
+                      ("H2e", [(O, "flag_kind", "zq_secret_vault2"), (O, "flag_fields", ""), (O, "flag_label", "H2E_SECRET")])):
+        conn = _r16_flag_store()
+        sl.admit_rows(conn, "r17-" + tag, rows, AT5(14), policy=pend)
+        out = _r9_text([sl.object_page(conn, O, "internal"), sl.trace(conn, O, sl.P + "flag_label", audience="internal"),
+                        sl.trace(conn, O, sl.P + "flag_kind", audience="internal")])
+        leaked = [x for x in (rows[-1][2], "zq_secret_vault2") if x in out]
+        check("NB63r17 B1 %s: a pending flag_kind batch shows nothing of it at internal (%s)" % (tag, leaked), not leaked)
+        check("NB63r17 B1 %s: ... the flag stays listable through its approved rows" % tag, sl._listable(conn, O, "internal"))
+    conn = _r16_flag_store()
+    for name, kind, flds in (("zq_ap_v2_empty", "zq_secret_vault2", ""), ("zq_ap_v2_fld", "zq_secret_vault2", "plan_code"),
+                             ("zq_ap_badk", "zq_snt_fld", "plan_code"), ("zq_ap_nokind", "", "plan_code")):
+        F = "flag:" + name
+        sl.admit_rows(conn, "r17-" + name, [(F, "flag_label", "SECRET_" + name.upper()), (F, "flag_kind", kind),
+                                            (F, "flag_fields", flds), (F, "flag_sensitivity", "internal")], AT5(15))
+        check("NB63r17 B1: an approved flag on kind %r (fields %r) isn't listable at internal" % (kind, flds),
+              not sl._listable(conn, F, "internal") and "SECRET_" + name.upper() not in _r9_text([sl.object_page(conn, F, "internal")]))
+    F = "flag:zq_pub_nokeys"
+    sl.admit_rows(conn, "r17-pub", [(F, "flag_label", "SECRET_PUBLIC_MEMBER_COHORT"), (F, "flag_kind", "member"),
+                                    (F, "flag_fields", "plan_code"), (F, "flag_sensitivity", "public")], AT5(15))
+    check("NB63r17 B1: a public flag on a kind public reads nothing of isn't listable at public",
+          not sl._listable(conn, F, "public") and "SECRET_PUBLIC" not in _r9_text([sl.object_page(conn, F, "public")]))
+    check("NB63r17 B1: ... and an open flag on a readable kind still is", sl._listable(conn, O, "internal"))
+    for tag, skind in (("vault2", "zq_secret_vault2"), ("snt_fld", "zq_snt_fld")):
+        conn = _r16_flag_store()
+        sl.admit_rows(conn, "r17-m", [(M, "mart_subject", "Open unscoped mart"), (M, "mart_fields", "plan_code"),
+                                      (M, "mart_surfaces", "surface:tall")], AT5(14))
+        check("NB63r17 B2: an open unscoped mart is listable (%s)" % tag, sl._listable(conn, M, "internal"))
+        sl.admit_rows(conn, "r17-mp", [(M, "mart_scope_kind", skind), (M, "mart_subject", "SECRET_MART_" + tag)], AT5(15), policy=pend)
+        out = _r9_text([sl.object_page(conn, M, "internal"), sl.trace(conn, M, sl.P + "mart_subject", audience="internal")])
+        leaked = [x for x in ("SECRET_MART_" + tag, "zq_secret_vault2") if x in out]
+        check("NB63r17 B2: a pending mart_scope_kind %s on an unscoped mart shows nothing of it at internal (%s)" % (skind, leaked), not leaked)
+        sl.admit_rows(conn, "r17-ma", [(M, "mart_scope_kind", skind)], AT5(16))
+        check("NB63r17 B2: ... and approved, the unscoped mart isn't listable at internal", not sl._listable(conn, M, "internal"))
+
+
+def t96_morning_terrain_restricted_data_shapes_no_answer():
+    """Antigravity's non-interference walk (12-28, master 98ee0978): two answers below the widest audience depended on
+    restricted data. (1) A semi-additive measure open to public whose period_anchor attribute only a restricted field
+    reads quoted the stored anchor text ('2026-02-30') in plan's Q8 step. (2) anyattr(owner=X) read 'reads no attribute'
+    when no term had that owner and 'deny by default' when only a restricted attribute did (R8-N1), so public learned
+    whether a restricted attribute had that owner. Both answers now read the same with and without the restricted rows."""
+    at = "2099-01-01T00:00:00Z"
+
+    def store(anchor):
+        conn, _ = fresh()
+        sl.admit_rows(conn, "mt-dict", [
+            ("term:mt_day", "meaning", "snapshot day, as text"), ("term:mt_day", "type", "text"), ("term:mt_day", "owner", "test"),
+            ("term:mt_bal", "meaning", "account balance"), ("term:mt_bal", "type", "decimal"), ("term:mt_bal", "unit", "USD"), ("term:mt_bal", "owner", "test"),
+            ("term:pub_bal", "meaning", "ending balance"), ("term:pub_bal", "type", "decimal"), ("term:pub_bal", "unit", "USD"),
+            ("term:pub_bal", "grain", "acct-day"), ("term:pub_bal", "period_anchor", "mt_day"), ("term:pub_bal", "owner", "test")], at)
+        sl.admit_rows(conn, "mt-fields", [
+            ("field:pub_bal", "label", "Ending balance"), ("field:pub_bal", "role", "measure"), ("field:pub_bal", "entity_kind", "acct"),
+            ("field:pub_bal", "source_attr", "mt_bal"), ("field:pub_bal", "transform", "none"), ("field:pub_bal", "aggregation", "sum"),
+            ("field:pub_bal", "additivity", "semi_additive"), ("field:pub_bal", "period_rule", "last"), ("field:pub_bal", "sensitivity", "public"),
+            ("field:mt_day", "label", "Day"), ("field:mt_day", "role", "dimension"), ("field:mt_day", "entity_kind", "acct"),
+            ("field:mt_day", "source_attr", "mt_day"), ("field:mt_day", "transform", "none"), ("field:mt_day", "sensitivity", "restricted")], at)
+        sl.admit_rows(conn, "mt-data", [("acct:1", "mt_bal", "5.00"), ("acct:1", "mt_day", anchor)], "2099-01-02T00:00:00Z", origin="observed")
+        return conn
+
+    def plan_text(conn):
+        r = sl.plan(conn, {"measures": ["pub_bal"], "dimensions": [], "audience": "public"}, record=False)
+        return json.dumps({kk: v for kk, v in r.items() if kk not in ("receipt", "receipt_hash")}, sort_keys=True, default=str)
+
+    a, b = plan_text(store("2026-02-30")), plan_text(store("2031-04-31"))
+    check("MT1: a public plan never quotes a restricted anchor's stored text", "2026-02-30" not in a and "2031-04-31" not in b)
+    check("MT1: ... and reads the same whatever invalid text the restricted anchor holds", a == b)
+    check("MT1: ... it is still refused at Q8", "invalid period_anchor date" in a)
+
+    def owner_status(extra, expr="anyattr(owner=stealth_owner)", audience="public"):
+        conn, _ = fresh()
+        if extra:
+            sl.admit_rows(conn, "mt-own", extra, at)
+        return sl.keyset(conn, expr, "member", audience=audience)["status"]
+
+    restricted = [("term:mt_secret", "meaning", "restricted"), ("term:mt_secret", "type", "text"), ("term:mt_secret", "owner", "stealth_owner"),
+                  ("field:mt_secret", "label", "S"), ("field:mt_secret", "role", "dimension"), ("field:mt_secret", "entity_kind", "member"),
+                  ("field:mt_secret", "source_attr", "mt_secret"), ("field:mt_secret", "transform", "none"), ("field:mt_secret", "sensitivity", "restricted")]
+    data = [("member:P001", "mt_secret", "x")]
+    none_ = owner_status([("term:mt_other", "meaning", "other"), ("term:mt_other", "type", "text"), ("term:mt_other", "owner", "someone")])
+    with_r = owner_status(restricted + data)
+    check("MT2: anyattr(owner=X) reads the same at public whether or not a restricted attribute has owner X (%r / %r)" % (none_, with_r),
+          none_ == with_r)
+    for expr in ("sex = M and anyattr(owner=stealth_owner)", "sex = M or anyattr(owner=stealth_owner)", "not anyattr(owner=stealth_owner)"):
+        check("MT2: ... inside %r too" % expr, owner_status([], expr) == owner_status(restricted + data, expr))
+    check("MT2: the restricted audience still reads the restricted attribute's keys",
+          owner_status(restricted + data, audience="restricted") == "ok")
+
+
+def t97_pr87_siblings_restricted_data_shapes_no_answer():
+    """Antigravity's sibling hunt on PR 87 (12-28), groups A and B: an anyattr() matched a term whose value for the key
+    names a restricted entity (SIB-01 period_anchor, SIB-02 deprecated_by), or whose term the audience can't list although
+    the attribute is readable on the kind (SIB-03 read restricted on another kind, SIB-04 a pending restricted field);
+    the parser named nothing for anyattr(), so a stored expression holding one was shown whole (SIB-05); Q8 still said
+    which kind of bad text a restricted anchor held (SIB-06) and quoted an unsafe stored name (SIB-07); and a document
+    whose chain or anchor attribute the audience can't read was ordered and picked by it (SIB-08)."""
+    at, at2 = "2099-01-01T00:00:00Z", "2099-01-02T00:00:00Z"
+
+    def fld(name, kind, src, sens, role="dimension"):
+        F = "field:" + name
+        return [(F, "label", name), (F, "role", role), (F, "entity_kind", kind), (F, "source_attr", src), (F, "transform", "none"), (F, "sensitivity", sens)]
+
+    def term(name, **kw):
+        return [("term:" + name, "meaning", name), ("term:" + name, "type", kw.pop("type", "text")), ("term:" + name, "owner", kw.pop("owner", "test"))] + \
+               [("term:" + name, k2.replace("__", "."), v) for k2, v in kw.items()]
+
+    def store(variant):
+        conn, _ = fresh()
+        rows = term("pub_a", owner="open_team") + fld("pub_a", "acct", "pub_a", "public") + term("sec_x") + fld("sec_x", "acct", "sec_x", "restricted")
+        if variant == "anchor":     # SIB-01: pub_a's period_anchor names the restricted sec_x
+            rows += [("term:pub_a", "period_anchor", "sec_x")]
+        if variant == "deprecated":   # SIB-02
+            rows += [("term:pub_a", sl.P + "deprecated_by", "sec_x")]
+        if variant == "crosskind":    # SIB-03: pub_a also read restricted on vault, owned by the secret team
+            rows = [r for r in rows if r[:2] != ("term:pub_a", "owner")] + [("term:pub_a", "owner", "secret_team")] + fld("pub_a_v", "vault", "pub_a", "restricted")
+        sl.admit_rows(conn, "s97-m", rows, at)
+        if variant == "pending":      # SIB-04: a pending restricted field reads pub_a, owned by the secret team
+            sl.admit_rows(conn, "s97-o", [("term:pub_a", "owner", "secret_team")], at2)
+            sl.admit_rows(conn, "s97-p", fld("pub_a_p", "acct", "pub_a", "restricted"), at2, policy={"name": "prop-only", "auto_approve": ()})
+        sl.admit_rows(conn, "s97-d", [("acct:1", "pub_a", "x"), ("acct:1", "sec_x", "y")] + ([("vault:1", "pub_a", "z")] if variant == "crosskind" else []),
+                      "2099-01-03T00:00:00Z", origin="observed")
+        return conn
+
+    for sib, variant, hit, miss in (("SIB-01", "anchor", "anyattr(period_anchor=sec_x)", "anyattr(period_anchor=other_x)"),
+                                    ("SIB-02", "deprecated", "anyattr(local.sem.deprecated_by=sec_x)", "anyattr(local.sem.deprecated_by=other_x)"),
+                                    ("SIB-03", "crosskind", "anyattr(owner=secret_team)", "anyattr(owner=wrong_team)"),
+                                    ("SIB-04", "pending", "anyattr(owner=secret_team)", "anyattr(owner=wrong_team)")):
+        conn = store(variant)
+        a, b = (sl.keyset(conn, e, "acct", audience="public") for e in (hit, miss))
+        check("%s: %s reads as %s does at public (%r / %r)" % (sib, hit, miss, a["status"], b["status"]), a["status"] == b["status"])
+        check("%s: ... and the restricted audience still matches it" % sib, sl.keyset(conn, hit, "acct", audience="restricted")["status"] == "ok")
+    conn = store("open")
+    check("SIB-0x control: anyattr(owner=open_team) still answers at public", sl.keyset(conn, "anyattr(owner=open_team)", "acct", audience="public")["status"] == "ok")
+    # SIB-05: a pending mart_scope holding an anyattr() that names a restricted entity is redacted like one naming it directly
+    conn = store("anchor")
+    M = "mart:s97_m"
+    sl.admit_rows(conn, "s97-mart", [(M, "mart_subject", "open"), (M, "mart_fields", "pub_a"), (M, "mart_surfaces", "surface:tall"),
+                                     (M, "mart_scope_kind", "acct"), (M, "mart_scope", "pub_a = x")], "2099-01-04T00:00:00Z")
+    for e in ("anyattr(period_anchor=sec_x)", "anyattr(owner=open_team) and anyattr(period_anchor=sec_x)"):
+        sl.propose(conn, M, sl.P + "mart_scope", e, "steward", "2099-01-05T00:00:00Z")
+    out = _r9_text([sl.export_model(conn, "2099-01-06T00:00:00Z", audience="public"), sl.object_page(conn, M, "public")])
+    check("SIB-05: a pending mart_scope's anyattr() naming a restricted attribute isn't shown at public", "sec_x" not in out)
+    # SIB-06: one reason for every kind of bad anchor text
+    def anchor_plan(val):
+        c, _ = fresh()
+        sl.admit_rows(c, "s97-a", term("mt_day") + term("mt_bal", type="decimal", unit="USD")
+                      + [("term:pub_bal", "meaning", "b"), ("term:pub_bal", "type", "decimal"), ("term:pub_bal", "unit", "USD"), ("term:pub_bal", "grain", "acct-day"),
+                         ("term:pub_bal", "period_anchor", "mt_day"), ("term:pub_bal", "owner", "test")]
+                      + fld("pub_bal", "acct", "mt_bal", "public", role="measure") + [("field:pub_bal", "aggregation", "sum"), ("field:pub_bal", "additivity", "semi_additive"),
+                                                                                       ("field:pub_bal", "period_rule", "last")]
+                      + fld("mt_day", "acct", "mt_day", "restricted"), at)
+        sl.admit_rows(c, "s97-ad", [("acct:1", "mt_bal", "5.00"), ("acct:1", "mt_day", val)], "2099-01-03T00:00:00Z", origin="observed")
+        return c
+    texts = set()
+    for val in ("2026-02-30", "2026-13-01", "0000-01-01", "SECRET-NOT-A-DATE"):
+        r = sl.plan(anchor_plan(val), {"measures": ["pub_bal"], "dimensions": [], "audience": "public"}, record=False)
+        texts.add(json.dumps({kk: v for kk, v in r.items() if kk not in ("receipt", "receipt_hash")}, sort_keys=True, default=str))
+    check("SIB-06: every kind of bad restricted anchor text gives one plan at public (%d seen)" % len(texts), len(texts) == 1)
+    # SIB-07: an unsafe stored name (a store admitted before the name type) isn't quoted below the widest audience
+    c = anchor_plan("2024-01-01")
+    c.execute("UPDATE store SET value = 'sec;anchor' WHERE entity = 'term:pub_bal' AND attr = 'period_anchor'")
+    r = sl.plan(c, {"measures": ["pub_bal"], "dimensions": [], "audience": "public"}, record=False)
+    check("SIB-07: an unsafe stored name isn't quoted at public", "sec;anchor" not in json.dumps(r, default=str) and r["status"] != "answered")
+    # SIB-08: a document whose chain attribute the audience can't read is refused, as one whose group it can't read is
+    conn, _ = fresh()
+    sl.admit_rows(conn, "s97-doc", term("prior_version_r") + fld("prior_version_r", "hwclm", "prior_version", "restricted"), at)
+    d = sl.document(conn, "HW-0502323", audience="internal", record=False)
+    check("SIB-08: a document is refused at internal once its chain attribute is restricted", d["status"] == "refused: audience")
+    check("SIB-08: ... and still answered for the restricted audience",
+          sl.document(conn, "HW-0502323", audience="restricted", record=False)["status"] == "answered")
+
+
+def t98_pr87_recheck_stored_anyattr_reads_as_run():
+    """Antigravity's recheck of PR 87 (71c4cf9b): a stored anyattr() (a mart_scope, a proposal of one) was shown by what
+    the parser named, the terms its key and value matched, and that differed from the rule keyset() applies: a key
+    spelled local.sem.owner matched nothing and was shown (BYP-01), an undeclared key or a value no term holds named
+    nothing and was shown (BYP-02), and an open expression closed once any restricted term shared its key and value
+    (BYP-03). document() worded its refusal two ways (BYP-04)."""
+    at = "2099-01-01T00:00:00Z"
+
+    def fld(name, kind, src, sens):
+        F = "field:" + name
+        return [(F, "label", name), (F, "role", "dimension"), (F, "entity_kind", kind), (F, "source_attr", src), (F, "transform", "none"), (F, "sensitivity", sens)]
+
+    def term(name, owner):
+        return [("term:" + name, "meaning", name), ("term:" + name, "type", "text"), ("term:" + name, "owner", owner)]
+
+    def store(extra=()):
+        conn, _ = fresh()
+        sl.admit_rows(conn, "s98-m", term("pub_a", "open_team") + fld("pub_a", "acct", "pub_a", "public")
+                      + term("sec_x", "stealth_owner") + fld("sec_x", "acct", "sec_x", "restricted")
+                      + [("term:pub_a", sl.P + "deprecated_by", "sec_x")] + list(extra), at)
+        sl.admit_rows(conn, "s98-d", [("acct:1", "pub_a", "x"), ("acct:1", "sec_x", "y")], "2099-01-02T00:00:00Z", origin="observed")
+        M = "mart:s98_m"
+        sl.admit_rows(conn, "s98-mart", [(M, "mart_subject", "open"), (M, "mart_fields", "pub_a"), (M, "mart_surfaces", "surface:tall"),
+                                         (M, "mart_scope_kind", "acct"), (M, "mart_scope", "anyattr(owner=open_team)")], "2099-01-03T00:00:00Z")
+        return conn, M
+
+    conn, M = store()
+    for i, e in enumerate(("anyattr(local.sem.owner=stealth_owner)", "pub_a = x and anyattr(local.sem.owner=stealth_owner)",
+                           "anyattr(local.sem.deprecated_by=sec_x)", "anyattr(owner=future_secret_team)")):
+        sl.propose(conn, M, sl.P + "mart_scope", e, "steward", "2099-01-04T00:%02d:00Z" % i)
+    out = _r9_text([sl.export_model(conn, "2099-01-05T00:00:00Z", audience="public"), sl.object_page(conn, M, "public")])
+    for x, why in (("stealth_owner", "BYP-01: a local.sem.owner spelling"), ("deprecated_by=sec_x", "BYP-02a: an undeclared key"),
+                   ("future_secret_team", "BYP-02b: a value no term holds")):
+        check("%s in a stored anyattr() isn't shown at public" % why, x not in out)
+    check("BYP-03 control: an open stored anyattr(owner=open_team) is shown at public", "anyattr(owner=open_team)" in sl.object_page(conn, M, "public"))
+    conn2, M2 = store(term("sec_y", "open_team") + fld("sec_y", "acct", "sec_y", "restricted"))
+    check("BYP-03: ... and still is once a restricted term also has owner open_team",
+          sl.object_page(conn, M, "public") == sl.object_page(conn2, M2, "public"))
+    check("BYP-0x: the restricted audience still sees every stored anyattr()", "future_secret_team" in _r9_text([sl.export_model(conn, "2099-01-05T00:00:00Z", audience="restricted")]))
+    # BYP-04: one D1 refusal whichever document attribute the audience can't read
+    seen = set()
+    for src in ("hw_claim_id", "prior_version", "service_from"):
+        c, _ = fresh()
+        sl.admit_rows(c, "s98-doc", term("zz_" + src, "t") + fld("zz_" + src, "hwclm", src, "restricted"), at)
+        d = sl.document(c, "HW-0502323", audience="internal", record=False)
+        seen.add((d["status"], json.dumps([st for st in d["steps"] if st["joint"] == "D1 audience"], sort_keys=True, default=str)))
+    check("BYP-04: document() refuses the same way for a restricted group, chain or anchor attribute (%d ways)" % len(seen), len(seen) == 1)
+
+
+def t99_pr87_hop_filters_carry_their_anyattr():
+    """Antigravity's recheck of PR 87 at cd7be162: a hop filter's own expression was parsed with its names and trees
+    carried up, but not its anyattr() pairs (ANY-01, R14-B3 again), so via(...{anyattr(...)}) and its count/sum/min/max
+    forms were shown whole at internal whatever the pair; and a {...} inside an anyattr() value was lifted to {#0}, which
+    the gate then read as the value (ANY-02). The pairs now travel up; a {#n} left in an anyattr() is a parse error."""
+    at = "2099-01-01T00:00:00Z"
+
+    def fld(name, kind, src, sens):
+        F = "field:" + name
+        return [(F, "label", name), (F, "role", "dimension"), (F, "entity_kind", kind), (F, "source_attr", src), (F, "transform", "none"), (F, "sensitivity", sens)]
+
+    def term(name, owner):
+        return [("term:" + name, "meaning", name), ("term:" + name, "type", "text"), ("term:" + name, "owner", owner)]
+
+    conn, _ = fresh()
+    sl.admit_rows(conn, "s99-m", term("pub_a", "open_team") + fld("pub_a", "hwclm", "pub_a", "internal")
+                  + term("sec_x", "stealth_owner") + fld("sec_x", "hwclm", "sec_x", "restricted")
+                  + term("zz_brace", "{#0}") + fld("zz_brace", "hwclm", "zz_brace", "internal"), at)
+    M, A = "mart:s99", sl.P + "mart_scope"
+    for hop in ("via(~member_key{%s})", "count_via(~member_key{%s}) >= 1", "via(~member_key{via(member_key{%s})})"):
+        for inner, why in (("anyattr(owner=stealth_owner)", "a restricted term's owner"), ("anyattr(local.sem.owner=stealth_owner)", "a local.sem. spelling"),
+                           ("anyattr(local.sem.deprecated_by=sec_x)", "an undeclared key")):
+            e = hop % inner
+            check("ANY-01: %s inside %s isn't shown at internal" % (why, hop % "..."), sl._ref_shown(conn, M, A, e, "internal") != e)
+        e = hop % "anyattr(owner=open_team)"
+        check("ANY-01 control: an open anyattr() inside %s is shown at internal" % (hop % "..."), sl._ref_shown(conn, M, A, e, "internal") == e)
+    e = "anyattr(owner={x})"
+    check("ANY-02: a {...} in an anyattr() value is a parse error, not a {#0} value", sl._expr_parse(conn, e) is None)
+    check("ANY-02: ... so it isn't shown at internal though a term holds {#0}", sl._ref_shown(conn, M, A, e, "internal") != e)
+
+
+# ---------------------------------------------------------------- C97 round 2 (Antigravity, master 228d5b77)
+def _c97r2_store(t0="2026-01-01T00:00:00Z"):
+    conn = k.connect(":memory:")
+    sl.install(conn, t0)
+    sl.admit_rows(conn, "surf-tall", [("surface:tall", a, v) for a, v in (
+        ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"), ("built_at", "live"),
+        ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", "restricted"), ("assumes", ""),
+        ("witness", "passed"))], t0, origin="observed", source="surface-generator")
+    return conn
+
+
+def _c97r2_term(conn, name, typ="text", at="2026-01-01T00:00:00Z", **kw):
+    rows = [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", typ), ("term:" + name, "owner", "test")]
+    rows += [("term:" + name, a, v) for a, v in kw.items() if v]
+    sl.admit_rows(conn, "t-" + name, rows, at)
+
+
+def _c97r2_field(conn, name, role, kind, src, sens="public", agg=None, add=None, at="2026-01-01T00:00:00Z"):
+    F = "field:" + name
+    rows = [(F, "role", role), (F, "label", name), (F, "entity_kind", kind), (F, "source_attr", src), (F, "sensitivity", sens)]
+    rows += [(F, "aggregation", agg)] if agg else []
+    rows += [(F, "additivity", add)] if add else []
+    sl.admit_rows(conn, "f-" + name, rows, at)
+
+
+def _c97r2_join(conn, edge, fk, tk, join_from, at="2026-01-01T00:00:00Z"):
+    E = "edge:" + edge
+    sl.admit_rows(conn, "j-" + edge, [(E, "from", "kind:" + fk), (E, "to", "kind:" + tk), (E, "kind", sl.P + "joins"),
+                                      (E, "rule", "%s joins %s" % (fk, tk)), (E, "join_from", join_from), (E, "cardinality", "many_to_one")], at)
+
+
+def _c97r2_claims(conn, dims, at="2026-01-01T00:00:00Z"):
+    _c97r2_term(conn, "paid", "decimal", at, unit="USD", grain="claim", period_anchor="svc_date")
+    _c97r2_term(conn, "cnt", "integer", at, unit="claims", grain="claim", period_anchor="svc_date")
+    _c97r2_term(conn, "svc_date", "date", at)
+    _c97r2_term(conn, "member_key", "text", at)
+    _c97r2_field(conn, "paid", "measure", "claim", "paid", agg="sum", add="additive", at=at)
+    _c97r2_field(conn, "cnt", "measure", "claim", "cnt", agg="sum", add="additive", at=at)
+    _c97r2_field(conn, "svc_date", "dimension", "claim", "svc_date", at=at)
+    _c97r2_field(conn, "member_key", "dimension", "claim", "member_key", at=at)
+    for d in dims:
+        _c97r2_term(conn, d, "text", at)
+        _c97r2_field(conn, d, "dimension", "member", d, at=at)
+    _c97r2_join(conn, "c-m", "claim", "member", "member_key", at)
+
+
+def _c97r2_rows(r, dim):
+    return sorted(((x[dim], x[[c for c in x if c != dim][0]]) for x in r.get("rows") or []), key=str)
+
+
+def t100_c97r2_01_02_snapshots_read_every_shape_they_assume():
+    """C97 round 2, Antigravity C97R2-01 and 02: a snapshot surface was eligible at its own build revision without
+    reading its assumptions (_eligible), and _record_build looked only at fact.undated. So a member whose plan held all
+    year beside two region spans came back as a false (conflict) from star and wide_table, a dated region came back
+    from snowflake as the wrong span, and an overlapping region conflict the tall table shows was answered as one value
+    (MAX). Every surface now answers as tall does, or isn't used."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+    conn = _c97r2_store(t0)
+    _c97r2_claims(conn, ("plan", "region"), t0)
+    sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-12-31"), ("member:1", "region", "East", "2026-01-01", "2026-06-30"),
+                               ("member:2", "plan", "Bronze", "2026-01-01", "2026-12-31"), ("member:2", "region", "West", "2026-01-01", "2026-12-31")]
+                  + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                     for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-06-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+    sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-07-01", "2026-12-31")], t1, origin="observed", source="srcA")
+    sl.build_surfaces(conn, "claim", "member", ("r1", "paid", ["svc_date"]), t1, audience="public")
+    sl.build_star(conn, "claim", "member", "svc_date", "member_key", t1, audience="public")
+    sl.build_snowflake(conn, "claim", ["member"], t1, audience="public")
+    reqs = [{"measures": ["paid"], "dimensions": [], "audience": "public"}, {"measures": ["paid"], "dimensions": ["svc_date"], "audience": "public"}]
+    for s in ("surface:star", "surface:wide_table", "surface:snowflake"):
+        sl.witness(conn, s, reqs, t1)
+    for dim in ("plan", "region"):
+        q = {"measures": ["paid"], "dimensions": [dim], "audience": "public"}
+        tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), dim)
+        check("C97R2-01: the tall table answers paid by %s from the clean member (%s)" % (dim, tall), tall and "(conflict)" not in str(tall))
+        auto = sl.plan(conn, q, record=False)
+        check("C97R2-01: paid by %s answers as tall does, whichever surface serves it (%s: %s)" % (dim, auto["served_by"]["surface"], _c97r2_rows(auto, dim)),
+              _c97r2_rows(auto, dim) == tall)
+        for s in ("surface:star", "surface:wide_table", "surface:snowflake"):
+            r = sl.plan(conn, dict(q, force_surface=s), record=False)
+            check("C97R2-01: %s forced for paid by %s answers as tall or not at all (%s, %s)" % (s, dim, r["status"], _c97r2_rows(r, dim)),
+                  r["status"] != "answered" or _c97r2_rows(r, dim) == tall)
+    # C97R2-02: an overlapping approved region conflict
+    conn = _c97r2_store(t0)
+    _c97r2_claims(conn, ("region",), t0)
+    sl.admit_rows(conn, "d1", [("member:1", "region", "East", None, None), ("member:2", "region", "West", None, None)]
+                  + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                     for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-06-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+    sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-01-01", "2026-12-31")], t1, origin="observed", source="srcB")
+    sl.build_surfaces(conn, "claim", "member", ("r1", "cnt", ["svc_date"]), t1, audience="public")
+    sl.build_snowflake(conn, "claim", ["member"], t1, audience="public")
+    reqs = [{"measures": ["cnt"], "dimensions": [], "audience": "public"}, {"measures": ["cnt"], "dimensions": ["svc_date"], "audience": "public"}]
+    for s in ("surface:snowflake", "surface:wide_table"):
+        sl.witness(conn, s, reqs, t1)
+    q = {"measures": ["paid"], "dimensions": ["region"], "audience": "public"}
+    tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), "region")
+    check("C97R2-02: the tall table shows member:1's region as a conflict (%s)" % tall, "(conflict)" in str(tall))
+    auto = sl.plan(conn, q, record=False)
+    check("C97R2-02: ... and so does the surface chosen (%s: %s)" % (auto["served_by"]["surface"], _c97r2_rows(auto, "region")), _c97r2_rows(auto, "region") == tall)
+    for s in ("surface:snowflake", "surface:wide_table"):
+        r = sl.plan(conn, dict(q, force_surface=s), record=False)
+        check("C97R2-02: %s forced answers as tall or not at all (%s, %s)" % (s, r["status"], _c97r2_rows(r, "region")),
+              r["status"] != "answered" or _c97r2_rows(r, "region") == tall)
+
+
+def t100_c97r2_03_an_average_over_a_conflict_refuses():
+    """C97R2-03: _DecimalAvg counted the X'05' conflict marker its parent class skipped, so finalize raised and SQLite
+    surfaced 'finalize method not defined' before plan() could refuse the conflicting measure."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+    conn = _c97r2_store(t0)
+    _c97r2_term(conn, "paid", "decimal", t0, unit="USD", grain="claim", period_anchor="svc_date")
+    _c97r2_term(conn, "svc_date", "date", t0)
+    _c97r2_term(conn, "avg_paid", "decimal", t0, unit="USD", grain="claim", period_anchor="svc_date")
+    _c97r2_field(conn, "avg_paid", "measure", "claim", "paid", agg="avg", add="non_additive", at=t0)
+    _c97r2_field(conn, "svc_date", "dimension", "claim", "svc_date", at=t0)
+    sl.admit_rows(conn, "d1", [("claim:1", "paid", "100"), ("claim:1", "svc_date", "2026-06-15")], t0, origin="observed", source="s1")
+    sl.admit_rows(conn, "d2", [("claim:1", "paid", "90", "2026-01-01", "2026-12-31")], t1, origin="observed", source="s2")
+    try:
+        r = sl.plan(conn, {"measures": ["avg_paid"], "audience": "public"}, record=False)
+        got = r["status"]
+    except Exception as e:
+        got = "%s: %s" % (type(e).__name__, e)
+    check("C97R2-03: an average over a conflicting measure refuses (%s)" % got, got == "refused: conflicting measure values")
+
+
+def t100_c97r2_04_network_and_tree_closure_read_the_one_cutoff():
+    """C97R2-04: network() and tree_closure() compared learned_at with the cutoff as given (NB66's class), so a
+    seconds store leaked an edge learned at 00:00:30Z into a 00:00Z question, a minutes store lost one at 00:00:30Z,
+    and tree_closure read known_at='' as now. Both read _cutoff."""
+    def build(t0, t_edges):
+        conn = _c97r2_store(t0)
+        for nm in ("name", "src", "dst", "parent"):
+            _c97r2_term(conn, nm, "text", t0)
+        _c97r2_field(conn, "name", "dimension", "person", "name", at=t0)
+        _c97r2_field(conn, "src", "dimension", "link", "src", at=t0)
+        _c97r2_field(conn, "dst", "dimension", "link", "dst", at=t0)
+        sl.admit_rows(conn, "d1", [("person:1", "name", "Alice"), ("person:2", "name", "Bob"), ("org:root", "name", "Root"), ("org:child", "name", "Child")], t0)
+        sl.admit_rows(conn, "d2", [("link:1", "src", "person:1"), ("link:1", "dst", "person:2"), ("org:child", "parent", "org:root")], t_edges)
+        return conn
+
+    def closure(conn, at):
+        t = sl.tree_closure(conn, "org", known_at=at)
+        return conn.execute("SELECT ancestor, descendant, depth FROM %s WHERE depth > 0" % t).fetchall()
+
+    conn = build("2026-01-01T00:00:00Z", "2026-01-01T00:00:30Z")
+    n = sl.network(conn, "name=Alice", "person", "link", "src", "dst", known_at="2026-01-01T00:00Z", audience="public")
+    check("C97R2-04: a seconds store's edge learned 00:00:30Z isn't in network() at 00:00Z (%s)" % n.get("edges"), not n.get("edges"))
+    check("C97R2-04: ... nor in tree_closure() at 00:00Z", closure(conn, "2026-01-01T00:00Z") == [])
+    conn = build("2026-01-01T00:00Z", "2026-01-01T00:00Z")
+    n = sl.network(conn, "name=Alice", "person", "link", "src", "dst", known_at="2026-01-01T00:00:30Z", audience="public")
+    check("C97R2-04: a minutes store's edge learned 00:00Z is in network() at 00:00:30Z (%s)" % n.get("edges"), len(n.get("edges") or []) == 1)
+    check("C97R2-04: ... and in tree_closure() at 00:00:30Z", closure(conn, "2026-01-01T00:00:30Z") == [("org:root", "org:child", 1)])
+    try:
+        closure(conn, "")
+        refused = False
+    except Exception:
+        refused = True
+    check("C97R2-04: tree_closure() refuses known_at='' rather than reading it as now", refused)
+
+
+def t100_c97r2_08_holds_count_on_their_own_kind():
+    """C97R2-08: plan() matched open holds by attribute name alone, so member.tier_code's two holds were reported on a
+    question that read claim.tier_code (no holds) and member.plan. Holds are matched by (kind, attribute)."""
+    t0 = "2026-01-01T00:00:00Z"
+    conn = _c97r2_store(t0)
+    _c97r2_claims(conn, ("plan",), t0)
+    _c97r2_term(conn, "tier_code", "code", t0, allowed="A|B")
+    _c97r2_term(conn, "claim_tier", "code", t0, allowed="A|B")
+    _c97r2_term(conn, "member_tier", "code", t0, allowed="A|B")
+    _c97r2_field(conn, "claim_tier", "dimension", "claim", "tier_code", at=t0)
+    _c97r2_field(conn, "member_tier", "dimension", "member", "tier_code", at=t0)
+    sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold"), ("member:1", "tier_code", "ZZ"), ("member:2", "plan", "Silver"), ("member:2", "tier_code", "ZZ"),
+                               ("claim:1", "paid", "100"), ("claim:1", "svc_date", "2026-06-15"), ("claim:1", "member_key", "member:1"),
+                               ("claim:1", "tier_code", "A")], t0, origin="observed", source="src")
+    r = sl.plan(conn, {"measures": ["paid"], "dimensions": ["claim_tier", "plan"], "audience": "public"}, record=False)
+    check("C97R2-08: member.tier_code's holds aren't reported on a question reading claim.tier_code (%s, %s)" % (r["status"], r.get("holds")),
+          r["status"] == "answered" and not r.get("holds"))
+    r = sl.plan(conn, {"measures": ["paid"], "dimensions": ["member_tier"], "audience": "public"}, record=False)
+    check("C97R2-08: ... and are reported where member.tier_code is read (%s)" % r.get("holds"),
+          sum(h["n"] for h in r.get("holds") or [] if h["attr"] == "tier_code") == 2)
+
+
+def t100_c97r2_pr125_ag01_a_proposed_assumes_never_drops_a_shape_check():
+    """PR125-AG-01 (Antigravity; Codex confirmed): _record_build read the surface's newest assumes row whatever
+    its approval, so a proposed 'claim.*' learned between two star builds sat above the approved 'claim.*|member.~spans'
+    and the rebuild recorded no shape issue: the star was eligible and answered (conflict) where tall answers Gold. Run
+    both histories, with and without the proposal: the build records the same shape issue and plan answers as tall."""
+    t0, t1, t2 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z"
+    seen = {}
+    for proposed in (False, True):
+        conn = _c97r2_store(t0)
+        _c97r2_claims(conn, ("plan", "region"), t0)
+        sl.admit_rows(conn, "d1", [("member:1", "plan", "Gold", "2026-01-01", "2026-12-31"), ("member:1", "region", "East", "2026-01-01", "2026-12-31"),
+                                   ("member:2", "plan", "Bronze", "2026-01-01", "2026-12-31"), ("member:2", "region", "West", "2026-01-01", "2026-12-31")]
+                      + [(c, a, v, None, None) for c, m, p in (("claim:1", "member:1", "100"), ("claim:2", "member:2", "50"))
+                         for a, v in (("paid", p), ("cnt", "1"), ("svc_date", "2026-08-15"), ("member_key", m))], t0, origin="observed", source="srcA")
+        sl.build_star(conn, "claim", "member", "svc_date", "member_key", t0, audience="public")
+        if proposed:
+            k.stage(conn, "prop", [{"entity": "surface:star", "attr": sl.P + "assumes", "value": "claim.*",
+                                    "origin": "observed", "source": "draft", "source_row": "1"}])
+            k.admit(conn, "prop", t1, policy={"name": "manual", "auto_approve": []})
+            check("PR125-AG-01: the proposal is in the store and not approved",
+                  conn.execute("SELECT approval FROM store WHERE entity='surface:star' AND attr=? ORDER BY stmt_id DESC LIMIT 1",
+                               (sl.P + "assumes",)).fetchone()[0] != "approved")
+        sl.admit_rows(conn, "d2", [("member:1", "region", "North", "2026-07-01", "2026-12-31")], t2, origin="observed", source="srcB")
+        sl.build_star(conn, "claim", "member", "svc_date", "member_key", t2, audience="public")
+        sl.witness(conn, "surface:star", [{"measures": ["paid"], "dimensions": [], "audience": "public"},
+                                          {"measures": ["paid"], "dimensions": ["svc_date"], "audience": "public"}], t2)
+        issue = conn.execute("SELECT shape_issue FROM sem_builds WHERE entity='surface:star'").fetchone()[0]
+        q = {"measures": ["paid"], "dimensions": ["plan"], "audience": "public"}
+        tall = _c97r2_rows(sl.plan(conn, dict(q, force_surface="surface:tall"), record=False), "plan")
+        auto = sl.plan(conn, q, record=False)
+        seen[proposed] = (bool(issue), _c97r2_rows(auto, "plan"))
+        check("PR125-AG-01: tall answers Gold 100 for member:1 (%s)" % tall, ("Gold", 100.0) in tall and "(conflict)" not in str(tall))
+        check("PR125-AG-01: %s: the rebuild records the ~spans shape issue (%s)" % ("with proposal" if proposed else "control", issue), bool(issue))
+        check("PR125-AG-01: %s: paid by plan answers as tall (%s: %s)" % ("with proposal" if proposed else "control", auto["served_by"]["surface"],
+                                                                         _c97r2_rows(auto, "plan")), _c97r2_rows(auto, "plan") == tall)
+    check("PR125-AG-01: a proposed assumes changes nothing (%s)" % seen, seen[False] == seen[True])
 
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]

@@ -50,7 +50,7 @@ SERVER_PARAM, DB_PARAM = "DERPY Server", "DERPY Database"
 # ------------------------------------------------------------------------------------------------ the connection
 
 def _m_str(v):
-    return '"%s"' % str(v).replace('"', '""')
+    return '"%s"' % b._m_esc(str(v))   # C97R2-13 (Antigravity): '"' alone left a newline free to start a TMDL line
 
 
 def m_source(dbfacts, db_table):
@@ -177,10 +177,11 @@ def _add_lineage(text, ir, t):
     lines = text.split("\n")
     out, i, n, hier = [], 0, len(lines), None
     decl = re.compile(r"^(\t*)(table|column|measure|hierarchy|level) ('(?:[^']|'')*'|[^\s=]+)")
+    at_depth = {"table": 0, "column": 1, "measure": 1, "hierarchy": 1, "level": 2}   # C97R2-13: deeper is inside an expression
     while i < n:
         line = lines[i]
         m = decl.match(line)
-        if not m or line.lstrip().startswith("///"):
+        if not m or line.lstrip().startswith("///") or len(m.group(1)) != at_depth[m.group(2)]:
             out.append(line)
             i += 1
             continue
@@ -207,6 +208,14 @@ def _add_lineage(text, ir, t):
             out += lines[j:k] + ["", "\t" * (d + 1) + "annotation SummarizationSetBy = User"]
         i = k
     return "\n".join(out)
+
+
+def _tmdl_ref(val):
+    """Table.Column as TMDL writes it, either part quoted ('a.b'), read as parse_tmdl reads a relationship column."""
+    tname, after = b._tmdl_name(val)
+    if not val.strip().startswith("'") and "." in tname:
+        tname, after = tname.split(".", 1)[0], "." + val.strip().split(".", 1)[1]
+    return tname, b._tmdl_name(after.lstrip("."))[0]
 
 
 def fk_pairs(cat):
@@ -249,11 +258,10 @@ def tmdl_files(ir, dbfacts, mode, server=None, cat=None, dims="dual"):
         col_of = {(t["name"], b.caption(c)): c.get("source_column") or c["name"] for t in ir["tables"] for c in t["columns"]}
         out = []
         for block in files["relationships.tmdl"].split("\n\n"):
-            fm = re.search(r"fromColumn: (.+)\.(.+)", block)
-            tmm = re.search(r"toColumn: (.+)\.(.+)", block)
-            if fm and tmm:
-                ft, fc = [x[1:-1].replace("''", "'") if x.startswith("'") else x for x in fm.groups()]
-                tt, tc = [x[1:-1].replace("''", "'") if x.startswith("'") else x for x in tmm.groups()]
+            fm = re.search(r"fromColumn: (.+)", block)
+            tmm = re.search(r"toColumn: (.+)", block)
+            if fm and tmm:   # C97R2-13: read as TMDL names (a dotted caption split at its last '.' before)
+                (ft, fc), (tt, tc) = _tmdl_ref(fm.group(1)), _tmdl_ref(tmm.group(1))
                 if (db_of.get(ft), col_of.get((ft, fc)), db_of.get(tt), col_of.get((tt, tc))) in fks:
                     block += "\n\trelyOnReferentialIntegrity"
             out.append(block)

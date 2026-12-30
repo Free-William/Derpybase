@@ -109,7 +109,7 @@ agent there, with the person's yes) runs `derpy share on --for smallpc`. It prin
 one port on that computer's home-network address, for the front PC's address only, with its own pairing code, and a
 Windows Firewall rule for that one address on Private networks only. Adding the firewall rule needs an
 administrator: if the shell isn't one, `derpy share on` prints the one `netsh` line to run in an admin PowerShell.
-Then, on the front PC: `derpy view beast` opens it in the browser. `derpy share off` on the bigger computer closes the
+On the front PC run `derpy view beast`. Check the address against the bigger computer and enter its pairing code. `derpy share off` on the bigger computer closes the
 port, removes the rule and retires the pairing code. What it may and may not reach is rows in
 [`share-rows.csv`](share-rows.csv): never the little door, installs or helper sign-ins.
 
@@ -123,7 +123,7 @@ address bar, type `%USERPROFILE%\DERPYBase` (Windows) or `~/DERPYBase` (Mac: pre
 then Select Folder. The folder exists only after the install, so run the install from the app's plain start (in the
 ChatGPT app: **This computer**, no project), then choose the folder.
 
-## 4. The five communities' voices
+## 4. The communities' voices
 
 One resident of each community speaks for it on the link: Tansy for Ember, Delphine for Skye, Rowan for Wick,
 Agatha for Bramble and Barnaby for Rivet. They run on a local model through Ollama, on whichever linked computer

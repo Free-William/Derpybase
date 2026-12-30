@@ -15,3 +15,4 @@ thumbs_later_rows,50000,"A dataset with this many rows or more draws the Views t
 colour_auto_max,12,"An optional colour shelf fills itself only with a field of this many values or fewer, so a legend can name them (400 robots as 400 colours named nothing)"
 start_dataset,wd-year,"Studio opens on real data with depth: every country and year, seventeen series, regions to colour by (was the thin synthetic school set)"
 synthetic_page,https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md,Every mention of synthetic data links to how we make it and the busters it carries (Will 12-18)
+zone_lead,25,"Will (12-28): an object's options depend on the screen zone it sits in. An option whose heading leads in that zone gains this much, so the zone's own options get the big buttons."

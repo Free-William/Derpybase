@@ -62,7 +62,7 @@ Two teams each count 3 active customers and mean different people. The decision 
 
 Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Many worlds, built from a sentence
 
@@ -74,7 +74,7 @@ Six starters and the healthcare flagship put very different things into one row 
 
 Built with: Studio's Hybrids tab, in the Presenter work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Starters: many worlds, one row shape
 
@@ -170,7 +170,7 @@ Your whole DERPYBase can live in a VM of its own. The Linux path has run, Window
 
 Built with: An illustration of box.py, with its real output.
 
-Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
+Read more: PR 60 · added 2026-12-04
 
 ## Fleet: Linux VMs as rows
 
@@ -182,7 +182,7 @@ A VM is a row: someone asks for one, the host's grant says whether it fits, the 
 
 Built with: The switchboard page, replaying its store.
 
-Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
+Read more: PR 60 · added 2026-12-04
 
 ---
 

@@ -1,20 +1,22 @@
 # DERPYBase
 
-> DERPYBase is a Universal Data Curation System for people and AIs. It makes data curation practical with an AI assistant. Give it approved sources, then ask it to draft and source definitions, propose mappings, run declared checks, and surface disagreements for review. Keep the approved decisions beside the data so the next report or assistant can reuse them. What people use is what the store makes: documents (character sheets, recaps, guest lists, meeting explainers), downloadable spreadsheets and tables for their other tools, and answers that cite the rows behind them, with unsettled facts held rather than guessed. A saved store lets any assistant pick the work up later. The repo has a one-page brief, paste-in starters, a reference kernel, DERPYBase Studio with Power BI and Tableau exports opened in both desktop tools on invented data, and an invented healthcare stress test. The spec is proposed, and the flagship hasn't run end to end yet.
+> DERPYBase is a Universal Data Curation System for people and AI. It makes data curation practical with an AI assistant. Give it approved sources, then ask it to draft and source definitions, propose mappings, run declared checks, and surface disagreements for review. Keep the approved decisions beside the data so the next report or assistant can reuse them. What people use is what the store makes: documents (character sheets, recaps, guest lists, meeting explainers), downloadable spreadsheets and tables for their other tools, and answers that cite the rows behind them, with unsettled facts held rather than guessed. A saved store lets any assistant pick the work up later. The repo has a one-page brief, paste-in starters, a reference kernel, DERPYBase Studio with Power BI and Tableau exports opened in both desktop tools on invented data, and an invented healthcare stress test. The spec is proposed, and the flagship hasn't run end to end yet.
 
 If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or DERPYBASE-ESSENTIALS.md (the core). Read AGENTS.md for assistant guidance. To show the idea in one minute, work through the five invented rows in the [active-customer example](starters/two-meanings.md). Both definitions return three, with different members. Explain the rule behind each result, then offer one example suited to the person.
 
 ## Core
-- [Evidence](EVIDENCE.md): how the work is produced and checked (three model families reviewing each other, hostile-claim ledgers, worked review examples, the habits that guard against optimism), logic compiled from rows to C, Rust, WebAssembly, ARM, SQL and GPU shaders and checked against the Python interpreter, with the audit of where that coverage stops and is wrong today, and how far it scales (3.7 million to 1 billion claims queried, every answer matched to a plain SQL reference, plus where it breaks and what is not yet measured, such as gated admission at that size), with the underlying records copied into evidence/
+- [Evidence](EVIDENCE.md): how the work is produced and checked (three model families reviewing each other, hostile-claim ledgers, worked review examples, the habits that guard against optimism), logic compiled from rows to C, Rust, WebAssembly, ARM, SQL and GPU shaders and checked against the Python interpreter, with where that coverage stops (what the compiler doesn't take is refused, never guessed), and how far it scales (3.7 million to 1 billion claims queried, every answer matched to a plain SQL reference, plus where it breaks and what is not yet measured, such as gated admission at that size), with the underlying records copied into evidence/
 - [Everything in one file](DERPYBASE-ALL-IN-ONE.md): generated from the repository files, with a digest for each source
 - [The essentials in one file](DERPYBASE-ESSENTIALS.md): the core, without the healthcare detail and the full spec
 - [Get Derpy](GET-DERPY.md): if your person said "get Derpy for me", follow this page: habits on in the session now, then the options their AI plan and computer allow
 - [AGENTS](AGENTS.md): guidance for AI assistants
+- [Start here](pages/start.md): the short pages behind the top menu and a map of every top-level folder
+- [Derpy Home](installer/README.md): install DERPYBase on a computer, the `derpy` command and the agent kit
 - [Process log](modules/process-log/PROCESS.md): every change to how agents work, numbered; read it from the last number you saw
 - [Project history](modules/history/README.md): the dated timeline of ideas, rules and discoveries, and how fast each ask reached a pull request, beside what slowed it and the CI that re-ran
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-- [What a DERPYBase holds](spec/footprint/README.md): A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. 31 parts: 24 built, each naming a test that uses it, 5 partly built, 2 proposed.
+- [What a DERPYBase holds](spec/footprint/README.md): A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. It runs on DuckDB by default or on the database you already run. 31 parts: 24 built, each naming a test that uses it, 5 partly built, 2 proposed.
 <!-- footprint:end -->
 - [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, the pilot rule, habits to avoid
 - [README](README.md): overview and where to start
@@ -25,7 +27,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Invent your own](starters/invent-your-own.md)
 - [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a local model (Ollama, LM Studio) or a cloud key in Studio's ask box, with the gates every plan passes
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
-- [Reference kernel](kernel/README.md): the core rules in about 1,300 lines of Python and SQLite plus its own rules as rows, with 80 tests (381 witness checks) and 160 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
+- [Reference kernel](kernel/README.md): the core rules in about 1,500 lines of Python and SQLite plus its own rules as rows, with 88 tests (402 witness checks) and 171 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)
 - [Deck-tuning workbench](starters/deck-workbench.md)
 - [Campaign Wiki](starters/campaign-wiki.md)
@@ -54,7 +56,8 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 ## The full design
 - [DERPYBase spec, draft 0.1, merge 5](spec/DERPYbase-spec-draft-0.1-merge-5.md): Part 0.1 "Ways in" says which sections you need
 
-## The healthcare flagship test
+## The healthcare flagship records
+The Stage A comparison was retired on 18 December 2026 ([STATUS.md](STATUS.md)); Gearwell and Enterprise carry the healthcare work on. These are its frozen records.
 - [Starter page](starters/healthcare-flagship.md)
 - [The tour](docs/01-the-tour.md)
 - [The Pinwheel world](docs/02-the-pinwheel-world.md)

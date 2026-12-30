@@ -30,9 +30,9 @@ class SharedCrew(unittest.TestCase):
             self.assertTrue(ok, (label, why))
 
         key = "team list", "calendar/booking"
-        loaded = compiler.load_python(lang, *key)
+        loaded = compiler.load_python(lang, *key, data="sandbox")
         namespace = {}
-        exec(compiler.to_python(lang, *key), namespace)
+        exec(compiler.to_python(lang, *key, data="sandbox"), namespace)
         paths = [loaded, namespace["answer"],
                  lambda **kw: derpish.run(lang, *key, kw, data="sandbox")]
         visit = dict(room="A", start=0, end=1, crew="X", cleanup=3)

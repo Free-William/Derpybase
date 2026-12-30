@@ -4,6 +4,7 @@ The page check needs node and Playwright; a page that won't run is a failure, ne
 The real-VM run is live_run.py (QEMU or WSL); these use the `fake` provider, which runs the real agent
 through the same pipe a WSL VM uses."""
 import json
+from pathlib import Path
 import os
 import shutil
 import subprocess
@@ -367,7 +368,7 @@ class Door(unittest.TestCase):
             req = urllib.request.Request(base + path, data=data, method=method,
                                          headers={"Authorization": "Bearer " + token} if token else {})
             try:
-                with urllib.request.urlopen(req, timeout=5) as resp:
+                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=5) as resp:
                     return resp.status, resp.read()
             except urllib.error.HTTPError as err:
                 return err.code, err.read()
@@ -425,7 +426,7 @@ class Images(unittest.TestCase):
         open(src, "wb").write(b"not the image")
         p = fleet.QemuProvider(d)
         real = fleet.images
-        fleet.images = lambda: {("x", "qemu"): {"url": "file://" + src, "sha256": "0" * 64}}
+        fleet.images = lambda: {("x", "qemu"): {"url": Path(src).resolve().as_uri(), "sha256": "0" * 64}}
         try:
             with self.assertRaisesRegex(RuntimeError, "refused"):
                 p.fetch_image("x")
@@ -483,7 +484,7 @@ class Box(unittest.TestCase):
             for path, hdr, code in (("/box.tar.gz", {}, 404), ("/box.tar.gz", {"X-Token": "wrong"}, 404),
                                     ("/seed/wrong/user-data", {}, 404), ("/seed/tok/meta-data", {}, 200)):
                 try:
-                    with urllib.request.urlopen(urllib.request.Request(base + path, headers=hdr), timeout=5) as r:
+                    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(base + path, headers=hdr), timeout=5) as r:
                         got = r.status
                 except urllib.error.HTTPError as err:
                     got = err.code
@@ -515,7 +516,7 @@ class Box(unittest.TestCase):
         finally:
             box.shutil.which = real
         self.assertEqual(len(todo), 1)
-        self.assertIn("qemu", todo[0][1])
+        self.assertIn("qemu", todo[0][1].lower())
         d = tempfile.mkdtemp()
         box.BOX, old = d, box.BOX
         box.shutil.which, box.needs = (lambda n: None), (lambda: [("why", "the line")])
@@ -548,13 +549,13 @@ class Page(unittest.TestCase):
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
-await p.goto('file://'+process.argv[1]);
+await p.goto(require('url').pathToFileURL(process.argv[1]).href);
 const r=await p.evaluate(()=>({vms:document.querySelectorAll('#fleet .vm').length,grants:document.querySelectorAll('#fleet .stage').length,held:document.querySelectorAll('#fleet .side .code').length,
  failed:document.querySelectorAll('#fleet .vm .err').length,svg:document.querySelectorAll('#fleet svg polygon').length,
  boxes:[...document.querySelectorAll('#boxes .box h3')].map(h=>h.textContent)}));
 console.log(JSON.stringify({r,errs}));await b.close()})();"""
         res = subprocess.run(["node", "-e", js, os.path.join(out, "switchboard.html")], capture_output=True,
-                             text=True, cwd=tempfile.gettempdir())
+                             text=True, cwd=HERE)
         self.assertEqual(res.returncode, 0, res.stderr)
         got = json.loads(res.stdout.strip().splitlines()[-1])
         self.assertEqual(got["errs"], [])

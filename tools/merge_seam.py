@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-from manifest_inputs import tracked_files
+from manifest_inputs import tracked_files, BUNDLE_END
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "modules/forks"))
@@ -74,16 +74,22 @@ def history(logs, seals):
         return [dict(zip(forks.LOG_HEAD, row)) for row in rows]
     attrs, _, _ = forks.load_rules()
     forks.gate(facts_for(ours + theirs), facts_for(logs[0][1:]), attrs)
-    return encode(logs[1] + theirs), encode(seals[1])
+    merged = logs[1] + theirs
+    pins = sorted(seals[1][1:] + [row for row in seals[2][1:] if row not in seals[1]], key=lambda row: int(row[0]))
+    forks.check_seals(facts_for(merged[1:]), [dict(zip(seals[0][0], row)) for row in pins])
+    return encode(merged), encode([seals[0][0]] + pins)
 
 
 def layout(part):
     """Remove only the fields regen_bundles replaces."""
     text = part.decode("utf8")
     text = re.sub(r"Generated \S+ from commit `[0-9a-f]+`", "Generated", text, count=1)
-    text = re.sub(r"^[0-9a-f]{64}  (\S+)$", r"hash  \1", text, flags=re.M)
+    if "## Sources" in text:
+        start = text.index("## Sources")
+        end = text.index("```", text.index("```", start) + 3)
+        text = text[:start] + re.sub(r"^([0-9a-f]{64})  (.+)$", r"hash  \2", text[start:end], flags=re.M) + text[end:]
     template, count = re.subn(
-        r"(^<!-- FILE: ([^\n]+?) -->\n\n## File: `\2`\n\n).*?(?=\n\n\n<!-- FILE: |\n\n---\n\n# Part |\Z)",
+        r"(^<!-- FILE: ([^\n]+?) -->\n\n## File: `\2`\n\n).*?" + BUNDLE_END,
         r"\1", text, flags=re.M | re.S)
     if not count:
         raise ValueError("missing bundle template")

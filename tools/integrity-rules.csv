@@ -1,0 +1,13 @@
+id,rule,check
+IG-01,Materialize target files including root and ancestor paths before writing and hold missing targets,test_target_copy
+IG-02,Empty selections cannot earn credit,test_empty
+IG-03,Distinguish failed assertions and runtime errors from failed discovery,test_results
+IG-04,Use runner summaries and isolate imports and preserve line endings,test_results
+IG-05,Read tracked local bundle sources and delimit only real part headers,test_layout
+IG-06,Check without writing and require committed inputs including paths with spaces,test_manifest_only
+IG-07,Retain compatible seals and refuse divergent sealed histories before writing,test_divergent_seals_refuse_before_writes
+IG-08,Ignore generated digests only inside Sources,test_layout
+IG-09,Recheck standing reproductions regardless of signer,test_once
+IG-10,Read claim and recipe sources inside the checkout,test_recipe
+IG-11,Require unique values and named columns with pipe-separated composite filters,test_recipe
+IG-12,Use claim maker and substantive evidence and report each recipe once,test_once

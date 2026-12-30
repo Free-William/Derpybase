@@ -496,5 +496,44 @@ class C97Round3(unittest.TestCase):
             self.assertEqual("negative" in f.dax_measure(sk), True)   # the DAX carries the note, shown on its condition
 
 
+    def test_offsetting_mixed_sign_flows_stay_on_the_sheet(self):
+        """PR130-R2-AG-02 (Antigravity, e5161959): AA IP +500 / OP -200 and BB IP -200 / OP +500 net to positive nodes
+        (TD == T == 600), but the positive ribbons out of each payer ran past its node and off the sheet, with no note."""
+        ir = self._ir()
+        ir["tables"][0]["rows"] = [{"payer": "AA"}, {"payer": "BB"}]
+        ir["tables"][2]["rows"] = [{"payer": "AA", "month": "2026-01", "bill_kind": "IP", "paid_v": 500.0},
+                                   {"payer": "AA", "month": "2026-01", "bill_kind": "OP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "IP", "paid_v": -200.0},
+                                   {"payer": "BB", "month": "2026-01", "bill_kind": "OP", "paid_v": 500.0},
+                                   {"payer": "BB", "month": "2026-02", "bill_kind": "IP", "paid_v": 400.0}]
+        ir["holds"] = []
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        P = f.layout(sk, f.Py(sk, "2026-01"))
+        front = P[[i for i, p in enumerate(P) if p[0] == "open"][-1]:]
+        nodes = {(p[1], p[2]): p for p in front if p[0] == "node"}
+        for p in front:
+            if p[0] == "node" and p[-1]:
+                self.assertLessEqual(p[2] + p[4], f.SY0 + f.SH + 1e-6, p)
+            if p[0] == "ribbon" and p[-1]:
+                self.assertLessEqual(p[2] + p[3], f.SY0 + f.SH + 1e-6, p)
+                self.assertLessEqual(p[5] + p[6], f.SY0 + f.SH + 1e-6, p)
+        self.assertTrue([p for p in P if p[0] == "note" and p[-1]])
+        self.assertIn("negative", f.svg(sk, "2026-01"))
+        self.assertNotIn("negative", f.svg(sk, "2026-02"))   # a month with no negative flow says nothing
+        for row in f.tableau_geometry(sk):
+            if row[0] == "2026-01" and row[2] in ("node", "ribbon"):
+                self.assertGreaterEqual(row[6], f.H - (f.SY0 + f.SH) - 1e-6, row)
+
+    def test_the_dax_note_needs_a_real_negative(self):
+        """PR 130 recheck (Codex): the DAX compared two equal totals exactly and showed the note where Python, with
+        its tolerance, did not. The note's DAX condition reads negative flows directly, with the same tolerance."""
+        ir = self._ir()
+        sk = f.Sankey(ir, {"name": "Test Flow", "measure": "paid", "steps": ["Payer.payer", "Claim.bill_kind"], "time": "Calendar.month", "ghosts": 1})
+        dax = f.dax_measure(sk)
+        cond = re.search(r'IF\(([^,]*?), "<text[^"]*negative', dax)
+        self.assertTrue(cond, "note condition not found")
+        self.assertNotRegex(cond.group(1), r"^\(?_v\d+ > _v\d+\)?$")
+
+
 if __name__ == "__main__":
     unittest.main()

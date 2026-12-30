@@ -2481,5 +2481,49 @@ class C97Round3Review(unittest.TestCase):
         self.assertNotIn("m_restricted", seen[0][1])
 
 
+    def test_r2_ag01_multi_fact_reads_the_files_relationships(self):
+        """PR130-R2-AG-01 (Antigravity, e5161959): multi_fact_part kept the raw relationships while _facts dropped a
+        table only a restricted relationship reached, so to_twb raised KeyError 'no table Member'."""
+        ir = _r3_snow_ir()
+        b.column(b.table(ir, "Claim"), "member_id")["derpy"] = {"sensitivity": "restricted"}
+        b.column(b.table(ir, "MemberMonth"), "member_id")["derpy"] = {"sensitivity": "restricted"}
+        mf_ir = b.with_split(ir, "multi-fact")
+        part = b.tableau_split(mf_ir)[0]
+        names = {t["name"] for t in part["tables"]}
+        self.assertTrue(all(r["from_table"] in names and r["to_table"] in names for r in part["relationships"]))
+        b.to_twb(mf_ir)
+        st = {i["item"]: i["status"] for i in b.receipt(mf_ir, "tableau")["items"]}
+        self.assertEqual(st.get("Member"), "blocked")   # R2-AG-04: left out of the multi-fact source, and said so
+
+    def test_r2_ag03_a_small_scale_round_trips(self):
+        """PR130-R2-AG-03 (Antigravity): ratio(a, b, 0.00001) printed as 1e-05, which parse_formula refused."""
+        ir = b.ir_from_studio(studio_model())
+        for sc in ("0.00001", "2.5", "12000"):
+            f = "ratio([claim_events], [mm_any], %s)" % sc
+            tree = b.parse_formula(ir, f)
+            self.assertEqual(b.formula_text(tree), f)
+            self.assertEqual(b.formula_text(b.parse_formula(ir, b.formula_text(tree))), f)
+            self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, tree))[0], f)
+            names = {b.tableau_measure_name(ir, t["name"], m["name"]): (b.MEASURE, m["name"]) for t, m in b._all_measures(ir)}
+            self.assertEqual(b.tableau_calc_to_formula(ir, b.to_tableau_calc(ir, tree), names)[0], f)
+            self.assertNotIn("e-", b.to_dax(ir, tree))
+
+    def test_r2_ag04_the_note_says_which_column_a_measure_sums(self):
+        """PR130-R2-AG-04 (Antigravity): with a public dimension on the attribute, the measures sum the dimension's
+        column, so 'the column takes the narrowest' was untrue."""
+        rnd = C97Round5("test_holds_stay_on_their_kind")
+        conn, sl = rnd._store([("amount_dim", "claim", "amount", "dimension"), ("m_public", "claim", "amount", "measure", "sum"),
+                               ("m_restricted", "claim", "amount", "measure", "sum")],
+                              [("claim:1", "amount", "10")], [("amount", "decimal")])
+        exp = sl.export_model(conn, rnd.AT, audience="restricted")
+        for f in exp["fields"]:
+            f["sensitivity"] = {"amount_dim": "public", "m_public": "public", "m_restricted": "restricted"}.get(f["field"], f["sensitivity"])
+        ir = b.ir_from_semantic(exp, audience="public")
+        notes = [u["why"] for u in ir["inventory"]["unresolved"] if "sensitivit" in u["why"]]
+        self.assertTrue(notes)
+        self.assertFalse(any("takes the narrowest" in n for n in notes), notes)
+        self.assertTrue(any("amount_dim" in n for n in notes), notes)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

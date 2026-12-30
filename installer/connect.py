@@ -1080,6 +1080,13 @@ def _team_out(cfg, rows, src, root, local, on_skip=None):
     return moved
 
 
+def _process_number(data):
+    """Compare decimal log numbers by length then digits, even for an oversized number in a shared file."""
+    match = re.search(rb"Latest: \*\*#([0-9]+)\*\*", data)
+    digits = (match[1].lstrip(b"0") or b"0") if match else b""
+    return len(digits), digits
+
+
 def _team_made(cfg, rows, root, local, work, on_skip=None):
     """The parts the check builds from the bus and the folder."""
     made = []
@@ -1097,7 +1104,10 @@ def _team_made(cfg, rows, root, local, work, on_skip=None):
             return
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if not dest.exists() or dest.read_bytes() != data:
+            current = dest.read_bytes() if dest.exists() else None
+            if r["part"] == "process" and current and _process_number(current) > _process_number(data):
+                return  # a newer install already published its log
+            if current != data:
                 dest.write_bytes(data)
                 made.append(dest.relative_to(root if place == "shared" else local).as_posix())
         except OSError as e:

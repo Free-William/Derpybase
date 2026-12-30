@@ -16,7 +16,7 @@ permissions:
 jobs:
   derpish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15   # 12-30: C91 dated-term delegation brought this job to ~9.8 min, and 10 cancelled passing runs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

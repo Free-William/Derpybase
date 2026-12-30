@@ -91,10 +91,10 @@ def facts(conn, data, learned_at=None):
     """The facts facts.csv names, as columns (one list per fact, one entry per data row; data: intake tuples as the
     kernel reads them). Parsing runs once per distinct text; the dictionary once per (attribute, day); versions is a
     group count, overlaps the kernel's interval sweep. Columns, not row dicts: every rung below reads lanes.
-    learned_at: the unit's recorded time, whose day stands in for a missing valid_from (as in the kernel)."""
+    learned_at: the unit's recorded time, independent of the valid interval."""
     links = {r["attr"] for r in rows("link-parts.csv")}
     _rid, _srow, ent, attr, value, _src, _org, vf, vt = (list(c) for c in zip(*data)) if data else ([],) * 9
-    day = [f or (learned_at[:10] if learned_at else None) for f in vf]
+    day = [f or K.FIRST_DAY for f in vf]
     tk = list(zip(attr, day))
     T = {k: term_facts(conn, *k) for k in set(tk)}
     over = {k[:3] for k in K._overlaps(data)}   # the kernel keys overlaps by retry sequence too; outside a retry it is 0
@@ -434,6 +434,12 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                     or (r[2][:5] in ("term:", "edge:") and K._name_problem("name", r[2][5:]))
                     or r[6] not in K.ORIGINS for r in data):
             return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
+        # A single gate lane sees one day. Let the kernel check every change of
+        # meaning, type and domain across the span when a relevant term is dated.
+        if conn.execute("SELECT 1 FROM intake i JOIN current t ON t.entity = 'term:' || i.attr "
+                        "WHERE i.batch_id = ? AND (t.valid_from IS NOT NULL OR t.valid_to IS NOT NULL) "
+                        "LIMIT 1", (batch_id,)).fetchone():
+            return K.admit(conn, batch_id, learned_at)
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
         F = facts(conn, data, learned_at)
@@ -451,7 +457,7 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                 if r[1] in seen_bad:
                     continue
                 seen_bad.add(r[1])
-            day = r[7] or learned_at[:10]
+            day = r[7] or K.FIRST_DAY
             st = term_facts(conn, r[3], day)
             refusals.append(_say(gate[o], r, None, {"state": st[0], "type": st[1], "day": day}))
         if refusals:

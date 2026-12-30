@@ -256,14 +256,16 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
   G.stops.forEach(function(s){ byId[s.id] = s; });
   /* ---- look: Desk or Arcade, remembered, and passed into every window that reads it ---- */
   var qs = new URLSearchParams(location.search), look = qs.get('look') || store.get('entry.look') || 'desk';
-  function withLook(src){
+  function withLook(src, el){
     if (src.indexOf('suite/') !== 0) return src;
-    return src + (src.indexOf('?') < 0 ? '?' : '&') + 'look=' + look;
+    /* a part can pin its windows to one look (parts.csv look): Enterprise stays on Desk, the familiar business face */
+    var w = el && el.closest && el.closest('.win'), l = (w && w.dataset.look) || look;
+    return src + (src.indexOf('?') < 0 ? '?' : '&') + 'look=' + l;
   }
   function setLook(l, reload){
     look = l; root.dataset.look = l; store.set('entry.look', l);
     D.querySelectorAll('.sw button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.look === l); });
-    if (reload) D.querySelectorAll('.win iframe[src]').forEach(function(f){ f.src = withLook(f.dataset.src); });
+    if (reload) D.querySelectorAll('.win iframe[src]').forEach(function(f){ f.src = withLook(f.dataset.src, f); });
     drawField();
   }
   D.querySelectorAll('.sw button').forEach(function(b){ b.addEventListener('click', function(){ blip(look === b.dataset.look ? 0 : 1); setLook(b.dataset.look, true); }); });
@@ -273,7 +275,7 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
   /* ---- live windows: tabs over one frame; a frame loads when it nears the screen, or at a press ---- */
   function load(win){
     var f = win.querySelector('iframe'), run = win.querySelector('.wrun');
-    if (!f.getAttribute('src')) f.src = withLook(f.dataset.src);
+    if (!f.getAttribute('src')) f.src = withLook(f.dataset.src, f);
     run.hidden = true;
   }
   function pick(win, tab, go){
@@ -281,7 +283,7 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
     var f = win.querySelector('iframe'); f.dataset.src = tab.dataset.src; f.title = tab.textContent;
     win.querySelector('.wopen').href = tab.dataset.src; win.querySelector('.wabout').textContent = tab.dataset.about;
     var run = win.querySelector('.wrun'); run.querySelector('b').textContent = tab.textContent; run.querySelector('span').textContent = tab.dataset.about;
-    if (go || f.getAttribute('src')) { f.removeAttribute('src'); f.src = withLook(tab.dataset.src); run.hidden = true; }
+    if (go || f.getAttribute('src')) { f.removeAttribute('src'); f.src = withLook(tab.dataset.src, tab); run.hidden = true; }
   }
   D.querySelectorAll('.win').forEach(function(win){
     win.querySelectorAll('.wtab').forEach(function(t){ t.addEventListener('click', function(){ blip(0); pick(win, t, true); }); });
@@ -322,7 +324,7 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
     else {   /* a page that is not one of the windows' tabs: open it in the hero window without renaming a tab */
       win = D.querySelector('.hero .win');
       win.querySelectorAll('.wtab').forEach(function(t){ t.classList.remove('on'); t.setAttribute('aria-selected', 'false'); });
-      var f = win.querySelector('iframe'); f.dataset.src = s.src; f.title = s.title; f.src = withLook(s.src);
+      var f = win.querySelector('iframe'); f.dataset.src = s.src; f.title = s.title; f.src = withLook(s.src, f);
       win.querySelector('.wrun').hidden = true; win.querySelector('.wopen').href = s.src; win.querySelector('.wabout').textContent = s.title + ': ' + s.question;
     }
     win.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'});

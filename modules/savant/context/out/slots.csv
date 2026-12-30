@@ -1,6 +1,6 @@
 package,slot,state,name,url,search
 bi,interchange,own,The RDF Data Cube Vocabulary,https://www.w3.org/TR/vocab-data-cube/,
-bi,terminology,gap,,,bi controlled vocabulary or code set
+bi,terminology,proposed,SKOS Simple Knowledge Organization System Reference,https://www.w3.org/TR/skos-reference/,bi controlled vocabulary or code set
 bi,evidence,gap,,,bi guidance body or quality measures
 bi,regulator,gap,,,bi regulator or code of practice
 bi,safety,gap,,,bi safety guidance standard
@@ -170,7 +170,7 @@ library-circulation,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
 library-circulation,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32016R0679,
 music-production,interchange,own,MIDI 2.0 adoption announcement,https://midi.org/the-mma-adopts-8-new-midi-2-0-specifications,
 music-production,interchange,own,MusicXML 4.0,https://www.w3.org/2021/06/musicxml40,
-music-production,terminology,gap,,,music production controlled vocabulary or code set
+music-production,terminology,proposed,Ontology for Media Resources 1.0,https://www.w3.org/TR/mediaont-10/,music production controlled vocabulary or code set
 music-production,evidence,own,EBU R 128 loudness,https://tech.ebu.ch/loudness,
 music-production,regulator,gap,,,music production regulator or code of practice
 music-production,safety,own,Safe listening devices and systems: a WHO-ITU standard,https://www.who.int/publications/i/item/9789241515276,
@@ -263,7 +263,7 @@ receipt-scope,canon,gap,,,receipt scope open licensed reference text
 receipt-scope,pipelines,gap,,,receipt scope production pipeline workflow tools
 receipt-scope,project,shared,"ISO 21500:2021 project, programme and portfolio management",https://www.iso.org/standard/75704.html,
 receipt-scope,accessibility,shared,WCAG 2.2,https://www.w3.org/TR/WCAG22/,
-reviewer-receipts,interchange,gap,,,reviewer receipts data interchange format standard
+reviewer-receipts,interchange,proposed,Metadata Vocabulary for Tabular Data,https://www.w3.org/TR/tabular-metadata/,reviewer receipts data interchange format standard
 reviewer-receipts,terminology,own,PROV-O: The PROV Ontology,https://www.w3.org/TR/prov-o/,
 reviewer-receipts,evidence,gap,,,reviewer receipts guidance body or quality measures
 reviewer-receipts,regulator,gap,,,reviewer receipts regulator or code of practice
@@ -345,7 +345,7 @@ ticketing,privacy,shared,"GDPR, Regulation (EU) 2016/679",https://eur-lex.europa
 video-editing,interchange,own,OpenTimelineIO,https://opentimelineio.readthedocs.io/en/latest/,
 video-editing,interchange,own,Understanding Standards: Time Code,https://www.smpte.org/blog/understanding-standards-time-code,
 video-editing,interchange,own,ITU-R BT.709,https://www.itu.int/rec/R-REC-BT.709,
-video-editing,terminology,gap,,,video editing controlled vocabulary or code set
+video-editing,terminology,proposed,Ontology for Media Resources 1.0,https://www.w3.org/TR/mediaont-10/,video editing controlled vocabulary or code set
 video-editing,evidence,own,EBU R 128 loudness,https://tech.ebu.ch/loudness,
 video-editing,regulator,gap,,,video editing regulator or code of practice
 video-editing,safety,own,Understanding SC 2.3.1 Three flashes or below threshold,https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html,

@@ -468,7 +468,7 @@ def dialect(asks_path=None):
     T = lang.Language()
     rows = []
     for a in asks:
-        truth = set() if a["needs"] == "none" else set(a["needs"].split())
+        truth = set() if a["needs"] == "none" else set(a["needs"].replace(",", " ").split())
         _L, added, _ux = lang.pull_in(T, a["ask"])
         words = set(added)
         # savant: the card feature alone transfers to a shelf it never trained on; top pack if it clears the margin
@@ -587,7 +587,7 @@ def detect_trial(asks_path):
     T, dets = lang.Language(), detectors()
     rows = []
     for a in read(asks_path):
-        truth = set() if a["needs"] == "none" else set(a["needs"].split())
+        truth = set() if a["needs"] == "none" else set(a["needs"].replace(",", " ").split())
         wl = set(lang.pull_in(T, a["ask"])[1])
         sc = sorted(((shelf.features(tokens(a["ask"]), it)["card"], it) for it in shelf.names), reverse=True)
         card = {sc[0][1]} if sc[0][0] >= float(setting("dialect_floor")) and sc[0][0] > sc[1][0] else set()
@@ -635,6 +635,7 @@ def slots(name):
     own = read(os.path.join(CONTEXTS, name, "references.csv"))
     parent = read(os.path.join(CONTEXTS, info["variant_of"], "references.csv")) if info.get("variant_of") else []
     shared = [r for r in read(os.path.join(SLOTS, "shared-references.csv")) if r["applies_to"] in tags]
+    proposed = read(os.path.join(SLOTS, "proposed-references.csv"))
     out = []
     for s in read(os.path.join(SLOTS, "slots.csv")):
         for state, rows in (("own", own), ("inherited from " + info.get("variant_of", ""), parent), ("shared", shared)):
@@ -644,7 +645,11 @@ def slots(name):
                          "search": ""} for r in hits]
                 break
         else:
-            if s["kind"] == "field":
+            waiting = [r for r in proposed if r["package"] == name and r["slot"] == s["slot"]]
+            if waiting:  # a fill someone found but nobody has accepted yet: shown, not counted as filled
+                out += [{"package": name, "slot": s["slot"], "state": "proposed", "name": r["name"], "url": r["url"],
+                         "search": r["search"], "status": "proposed"} for r in waiting]
+            elif s["kind"] == "field":
                 out.append({"package": name, "slot": s["slot"], "state": "gap", "name": "", "url": "",
                             "search": s["search"].replace("{field}", info.get("title", name).split(":")[0].lower()),
                             "status": "proposed"})
@@ -690,7 +695,8 @@ def main(argv):
                 print("%-13s %-10s %s" % (r["slot"], r["state"][:10], r["name"] or "search: " + r["search"]))
         else:
             rows = slot_table()
-            print("%d slot rows, %d gaps -> out/slots.csv" % (len(rows), sum(r["state"] == "gap" for r in rows)))
+            print("%d slot rows, %d gaps, %d proposed fills waiting -> out/slots.csv" % (
+                len(rows), sum(r["state"] == "gap" for r in rows), sum(r["state"] == "proposed" for r in rows)))
     elif cmd == "load":
         rows = load(read(argv[1]))
         wr = csv.DictWriter(sys.stdout, ["item", "action", "what", "status", "why"], lineterminator="\n")

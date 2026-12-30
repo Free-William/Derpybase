@@ -47,7 +47,27 @@ Word lookup almost never fires on plain asks ("Can we still hand out the yogurt 
 
 Our human (2026-12-29): each context package should carry its own context-identifying rows (different for PMs, developers and testers, and for languages or business vs code contexts), plus sample data, so the terminology lives outside the core. That's now [`modules/contexts`](../../contexts/README.md). `context.py detect` reads only the packages' `detect.csv` files (2.3% of the bytes of the packs they bind) and never holds a field's words. `context.py cards` writes one line per package that a small model can carry instead of the pack ([`out/pack-cards.csv`](out/pack-cards.csv)).
 
-On the 30 asks above the detectors get 25 right, but their cues were written after those asks were seen, so that is not evidence ([`out/detect.csv`](out/detect.csv)). The real test is the blind ask set from another family: `python context.py detect asks-<family>.csv` scores word lookup, the card score and the detectors side by side.
+On the 30 asks above the detectors get 25 right, but their cues were written after those asks were seen, so that is not evidence ([`out/detect.csv`](out/detect.csv)). The real test is a blind ask set from another family. `python context.py detect asks-<family>.csv` scores word lookup, the card score and the detectors side by side.
+
+**Blind set 1: Antigravity (Gemini, DERPY box), 38 asks.** Written without reading Savant or the context packages, sealed before any run ([`trials/dialect/seal-antigravity.csv`](trials/dialect/seal-antigravity.csv), sha256 `bf9ea7c2...`, matched here). The asks include 8 that need no pack and 4 that need two. Results in [`out/detect-antigravity.csv`](out/detect-antigravity.csv); Antigravity's own run got the same counts.
+
+| Arm | Exactly right (of 38) |
+|---|---|
+| Derpish word lookup | 15 |
+| Savant card score | 16 |
+| Context detectors | **21** |
+| Detectors, then the card when they're silent | 20 |
+
+Detectors beat the other arms blind, but by far less than the contaminated 25 of 30 suggested. Where they miss:
+
+- **Too many packs** (6 asks): the right pack plus a neighbour on one generic cue ("dock", "box", "chart"). A cue shared by neighbours needs a `not` row or a phrase.
+- **Nothing fires** (4): cues didn't cover the asker's words ("checkout barcode", "payment slip", "queued in the lobby").
+- **No-pack asks** (4 of 8 wrong): sourdough pulled in healthcare and a licence question pulled in library loans. Two more are label disagreements, not misses: a PM status update and a tester's edge cases go to `pm-status` and `tester-breaks`, which have no Derpish, so the ask set (written for Derpish packs) says none.
+- **Two-pack asks** (1 of 4): the detectors usually find only the stronger pack.
+
+A wrong pick here costs a load, not a wrong answer, but a "no pack" floor and per-package `not` rows are the next work.
+
+Also found: Derpish's `pull_in` re-checks the whole language each time it loads a pack, so one blind trial takes about 2.5 minutes. That's a speed issue for the Derpish module, not a scoring one.
 
 ## Clashes between packs, three ways
 

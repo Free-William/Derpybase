@@ -77,6 +77,21 @@ module.exports = async function (p, ok, go, settle, errs) {
   await p.locator('#pane-fields .chip', { hasText: 'Paid' }).first().hover(); await settle(800);
   const bg = await p.evaluate(() => { const t = document.querySelector('.ftip'); return t ? getComputedStyle(t).backgroundColor : 'none'; });
   ok(bg !== 'none' && !/rgba\([^)]*,\s*0\)$/.test(bg) && bg !== 'transparent', 'L-08 the Arcade tooltip has a solid background (' + bg + ')')
+
+  // ---- L-09: several semantic layers at once (rows/layers.csv), where they meet (rows/bridges.csv), side by side as one dashboard
+  await go('?ds=wd-year&layers=gearwell'); await settle(2500);
+  const ly = await p.evaluate(() => ({ chips: document.querySelectorAll('.lychip').length, on: [...document.querySelectorAll('.lychip.on')].map(c => c.textContent), tables: document.querySelectorAll('.lylayer .lytable').length, meet: [...document.querySelectorAll('.lybridge')].map(x => x.textContent), n: SUITE.R.layers.length }));
+  ok(ly.chips === ly.n && ly.on.length === 2, 'L-09a every layer has a chip; ?layers= turns Gearwell on beside World (' + ly.on.join(' + ') + ')');
+  ok(ly.tables === 7, 'L-09b the other layer shows its seven tables with their grain (' + ly.tables + ')');
+  ok(ly.meet.length === 1 && /calendar year/.test(ly.meet[0]), 'L-09c the bridge row names where the layers meet (' + ly.meet.join('; ') + ')');
+  await p.locator('.lyside').click(); await settle(3500);
+  const dsh = await p.evaluate(() => { const d = SUITE_APP.st.ext.dash; return { on: d.on, ds: d.sheets.map(s => s.ds), layers: SUITE_APP.st.ext.layers }; });
+  ok(dsh.on && dsh.ds.join() === 'wd-year,gw-year', 'L-09d Side by side opens one sheet per layer, each on its table that carries the bridge (' + dsh.ds.join(', ') + ')');
+  ok(await p.evaluate(() => SUITE_DASH.targetField('wd-year', 'year', 'gw-year') === 'year'), 'L-09e a year picked on the World sheet reaches the Gearwell sheet');
+  await p.locator('.lylayer .lytable', { hasText: 'hospital stays' }).click(); await settle(2500);
+  const s6 = await st(); ok(s6.ds === 'gw-stays' && (await p.evaluate(() => SUITE_LAYERS.active())).join() === 'gearwell,world', 'L-09f a table of another layer opens with one press and both layers stay on');
+  await p.locator('.lychip', { hasText: 'World in numbers' }).click(); await settle(800);
+  ok((await p.evaluate(() => SUITE_LAYERS.active())).join() === 'gearwell', 'L-09g pressing a layer chip turns it off again');
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

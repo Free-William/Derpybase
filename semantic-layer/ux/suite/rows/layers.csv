@@ -1,0 +1,11 @@
+id,label,source,tables,about
+world,World in numbers,world,,"Real: Gapminder Fast Track and mledoze borders. A star on the country key, a tall side of every series, the dictionary and a border network"
+gearwell,Gearwell lite,gearwell,,"Synthetic: 400 robot members of an invented plan. A star on the member key, months and years at their own grain, stays, a tall side and two networks"
+cedar,Cedar Valley health plan,,cv-pop-health|cv-claims,"Synthetic: an invented plan's population health by year and its claims by month and service"
+grandbend,Grand Bend schools,,gb-attendance|gb-grades|gb-students,"The Ed-Fi sample district with seeded synthetic depth: attendance by day, grades by six weeks, students and home internet"
+co2,CO2 since 1900,,co2-map|co2-sources,"Real: Our World in Data. CO2 by country every five years, and by region and fuel"
+oulad,Open University,,ou-students|ou-weekly,"Real: the Open University Learning Analytics Dataset. Students, outcomes and clicks week by week"
+life,Tree of life,,mammal-tree|tree-of-life,"Real: every mammal species, and the tree of life down to order"
+journeys,Patient journeys,,journeys-steps,"Synthetic: invented members moving through care over 30 days"
+groovy,Groovy,,groovy-song,"Synthetic: the first Groovy song, note by note"
+starters,Starter sets,,world|energy|tree|music|school,"The suite's first sets: Gapminder every five years, US energy flows, a rounded tree of life, invented tracks and a seeded school year"

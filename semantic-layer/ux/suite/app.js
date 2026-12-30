@@ -463,6 +463,7 @@
     if (window.SUITE_BOARD) SUITE_BOARD.afterPaint();   /* diagram.js: the board */
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
     if (window.SUITE_NARROW) SUITE_NARROW.afterPaint();   /* narrow.js: saved key flag hand-off & layer banner */
+    if (window.SUITE_LAYERS) SUITE_LAYERS.afterPaint();   /* layers.js: several semantic layers at once, and where they meet */
     if (window.SUITE_KEYSETS) SUITE_KEYSETS.afterPaint();   /* keysets.js: key flags from the tall side across the star */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());

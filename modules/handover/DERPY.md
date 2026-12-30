@@ -49,7 +49,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 
 ## The archetypes
 
-Six archetypes, locked 2026-12-29: characters any one model can wear, each carried by a self pool that grows with use; the model is only noted on the rows it writes (modules/archetypes).
+Six archetypes (the voices in Derpy's head), locked 2026-12-29: characters any one model can wear, each carried by a self pool that grows with use; the model is only noted on the rows it writes (modules/archetypes).
 
 - **Ember** (Hearth, validator): Who needs to know or do what?
 - **Patch** (Mend, validator): Does meaning survive the journey?

@@ -13,3 +13,11 @@ store,Chunked SoA 12-byte claims (u32 lo + u32 hi + exact float32 paid) + compac
 store,Chunked SoA 10-byte claims (split fp23 paid across hi top 7 bits + u16 plo),saved,Pushes ceiling to 15M patients (325M lines) in 3.96 GB with <3.8e-6 paid error (passes all 46 engine + 44 page checks; shifts 14-33/3584 popstats bins by +-1 on bin edges); revisit_if 15M raw lines in one 4 GB wasm heap outweighs bit-exact float32 (-DCOMPACT_10B=1)
 store,Flat 20-byte claims + 10 plane arrays (baseline),saved,Simple direct TypedArray views; capped at 7M patients (152M lines) in 3.82 GB
 sheet-stats,Single-pass fused rstat + CMS-HCC V28 + O(1) generation-stamped provider set,chosen,Replaces two per-patient claim passes and O(n^2) provider scan with one meta-only pass (never touches paid); 1.3x-1.6x faster popstats with bit-exact results
+flyaway-camera,Dolly: a CSS transform pulls back over the finished grid,chosen,"One of two (U5): canvases draw at the zoomed size so the start is sharp, then re-draw once the camera lands"
+flyaway-camera,Unfold: the grid's tracks grow from the start tile and the others slide in,chosen,"The other of two: a layout move, the flow re-draws as its tile shrinks (ResizeObserver)"
+flyaway-camera,Scroll-driven zoom (the wheel sets the scale continuously),saved,"Fights the sheet's own scroll and the claims tab's wheel zoom; the wheel only starts the pull-back"
+flyaway-layer,Hide every layer object the start tile doesn't use,dropped,"Tried first: the layer looked broken (five boxes in a tall empty panel); now the normal layer shows and only the enhanced pieces (rows/dash.csv pre_hidden) arrive with the zoom"
+ask-reader,Phrase rows (rows/asks.csv + rows/tall.csv words) read the ask; other readings one press away,chosen,"Every word it knows is a row, so a wrong reading is fixed by a row; runs in the tab with no model"
+ask-reader,A language model proposes the filter rows,saved,"Better at odd phrasing; it would propose rows for the same reader to check (models only propose rows), not replace it"
+board-pass,One engine pass (wb_board) feeds all five board tiles,chosen,"A single sweep of the selection's claims gives months, counties, places and totals at once; 4-20 ms at 100k patients"
+board-pass,One query per tile,saved,"Simpler per tile but five sweeps; worth it only if a tile needs a grain the pass doesn't keep"

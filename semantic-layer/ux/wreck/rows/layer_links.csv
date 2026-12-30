@@ -7,6 +7,7 @@ t.claim.flag,s.fact,held lines stay out
 t.patient.age,s.patient,attribute
 t.patient.county,s.patient,attribute
 t.patient.chronic,s.patient,packed planes
+t.patient.derived,s.patient,one pass per measure
 s.patient,s.fact,patient key
 s.cond,s.fact,condition key
 s.place,s.fact,place key

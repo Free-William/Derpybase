@@ -25,6 +25,7 @@
     return e;
   }
   const clear = e => { while (e.firstChild) e.removeChild(e.firstChild); return e; };
+  window.WRECK_KIT = { h, s, clear, fmt, play, calm };   // dash.js builds with the same helpers before the engine is up
 
   // ---------- rows ----------
   const DX = R.dx, ST = R.settings, GR = R.groups, JN = R.journey, CT = R.counties, TABS = R.tabs.filter(t => t.tab !== 'layer');
@@ -101,8 +102,10 @@
   const PC = k => UX[ux][k];   // plane colours (rows/ux.csv)
 
   // ---------- state ----------
-  const S = { tab: 'map', dx: W.dIdx.chf, terms: [], side: 4, robot: -1, brushMarked: 0 };
+  const HOOK = { frame: [], filter: [], layer: [] };   // dash.js listens here (every frame, after a filter, after the layer draws)
+  const S = { tab: 'map', dx: W.dIdx.chf, terms: [], tall: [], side: 4, robot: -1, brushMarked: 0 };
   const J = { cal: +(R.clock.find(r => r.key === 'default_clock') || { value: 1 }).value, u: 0, jump: true, last: 0, playing: false, color: 0, acute: 1, speed: 1, who: 0, draw: (R.clock.find(r => r.key === 'default_draw') || { value: 'gpu' }).value, n: +(R.clock.find(r => r.key === 'default_dots') || { value: 8000 }).value, settle: 0, raf: 0, sample: 0, t: 0 };
+  Object.assign(J, window.WRECK_START || {});   // dash.js may start the journey somewhere else (rows/dash.csv)
 
   // ---------- generate ----------
   const scaleSel = $('#scale');
@@ -137,6 +140,11 @@
     const t = now();
     if (S.terms.some(t => t.dx === 'brush')) { E.wb_selmode(S.side); counts = { yes: S.brushMarked, no: 0, unknown: W.np - S.brushMarked, held: 0, brush: true }; }
     else { counts = W.filter(S.terms); E.wb_selmode(S.terms.length ? S.side : 4); }
+    // the tall filter (rows/tall.csv, dash.js) narrows every side: marks AND together, then the sides are counted again
+    if (S.tall.length && !counts.brush) {
+      S.tall.forEach((t, i) => E.wb_tall_mark(t.slot, t.lo, t.hi, i === 0 ? 1 : 0)); E.wb_tall_use(1); E.wb_sidecounts();
+      const o = W.outU(5); counts = { yes: o[0], no: o[1], unknown: o[2], held: o[3], all: o[4] };
+    } else E.wb_tall_use(0);
     const ms = now() - t;
     paintFilter();
     if (!quiet) hud('Filter on the bit planes:', ms);
@@ -151,7 +159,7 @@
     });
     const sd = clear($('#sides'));
     if (!S.terms.length) { sd.append(h('span', { class: 'cap', text: 'everyone · add a condition to split patients by what we know' })); return; }
-    const v = [counts.yes, counts.no, counts.unknown, counts.held, W.np];
+    const v = [counts.yes, counts.no, counts.unknown, counts.held, counts.all != null ? counts.all : W.np];
     for (const [lab, m, col, why] of SIDES()) {
       if (counts.brush && (m === 1 || m === 3)) continue;
       sd.append(h('button', { type: 'button', 'aria-pressed': S.side === m, title: why, on: { click: () => { S.side = m; play('tap'); afterFilter(); } } },
@@ -167,7 +175,7 @@
     if (S.side === 4) S.side = 0;
     play('wave'); afterFilter();
   });
-  function afterFilter() { runFilter(); fillDxPick(); S.robot = -1; refreshTab(true); drawLayer(); }
+  function afterFilter() { runFilter(); fillDxPick(); S.robot = -1; refreshTab(true); drawLayer(); for (const f of HOOK.filter) f(); }
 
   // ---------- tabs ----------
   const tabsEl = $('.tabs');
@@ -203,7 +211,7 @@
   function setDx(d) { if (d === S.dx) return; S.dx = d; dxPick.value = d; S.robot = -1; play('snap'); refreshMap(true); drawLayer(); }
 
   let MAP = null;
-  function mapKey() { return S.dx + '|' + JSON.stringify(S.terms) + '|' + S.side; }
+  function mapKey() { return S.dx + '|' + JSON.stringify([S.terms, S.tall]) + '|' + S.side; }
   async function getMap() {
     const k = mapKey();
     let m = CACHE.map.get(k); if (m) { hud('Diagnosis map', null, 'from memory cache'); return m; }
@@ -506,6 +514,7 @@ void main() {
     const dname = DX[S.dx].label.toLowerCase(), away = J.sample - cnt[W.sIdx.home] - cnt[NS] - cnt[NS + 1];
     $('#jcap').textContent = fmt(J.sample) + ' patients' + (J.who ? '' : ' with ' + dname) + (J.cal ? ', every one on the same calendar day: ' : ', clock from their ' + (J.acute ? 'first trip away from the clinic' : 'first claim') + ', three years on: ') + fmt(away) + ' are in care, ' + fmt(cnt[W.sIdx.home]) + ' at home, ' + fmt(cnt[NS]) + ' have died';
     paintPicked();
+    for (const f of HOOK.frame) f(cnt, J);
     if (J.playing || J.settle-- > 0) J.raf = requestAnimationFrame(frame);
   }
   function kick() { if (!J.raf) J.raf = requestAnimationFrame(frame); }
@@ -594,7 +603,7 @@ void main() {
   // ---------- the robot's card, above the map; it opens down into a full character sheet ----------
   S.sheet = false; S.sheetTab = 'stats';
   const POP = new Map();
-  const popKey = () => dataKey + '|' + S.dx + '|' + JSON.stringify(S.terms) + '|' + S.side;
+  const popKey = () => dataKey + '|' + S.dx + '|' + JSON.stringify([S.terms, S.tall]) + '|' + S.side;
   const NSTAT = R.sheet_stats.length;
   function popStats() {
     const k = popKey();
@@ -893,7 +902,7 @@ void main() {
   function inner() { return { x: PAD.l * DPR, y: 0, w: T.W - PAD.l * DPR, h: T.H - PAD.b * DPR }; }
   function renderTerrain(full) {
     if (!C) return;
-    const key = [T.ax, T.ay, T.col, T.dx, T.win.map(v => v.toFixed(3)).join(','), JSON.stringify(S.terms), S.side, ux, T.W, T.H].join('|');
+    const key = [T.ax, T.ay, T.col, T.dx, T.win.map(v => v.toFixed(3)).join(','), JSON.stringify([S.terms, S.tall]), S.side, ux, T.W, T.H].join('|');
     const g = tcan.getContext('2d');
     const hit = CACHE.claims.get(key);
     if (hit) { g.clearRect(0, 0, T.W, T.H); g.putImageData(hit.img, PAD.l * DPR, 0); axes(); paintTcap(hit); hud('Every claim', null, 'from memory cache'); return; }
@@ -974,7 +983,7 @@ void main() {
     }
     WB3.nodes = nodes; WB3.cx = cx; WB3.cy = cy;
   }
-  function webKey() { return [$('#y0').value, $('#y1').value, $('#gap').value, $('#maxe').value, JSON.stringify(S.terms), S.side].join('|'); }
+  function webKey() { return [$('#y0').value, $('#y1').value, $('#gap').value, $('#maxe').value, JSON.stringify([S.terms, S.tall]), S.side].join('|'); }
   async function refreshWeb() {
     const y0 = Math.min(+$('#y0').value, +$('#y1').value), y1 = Math.max(+$('#y0').value, +$('#y1').value);
     $('#yl').textContent = (2016 + y0) + (y1 !== y0 ? '–' + (2016 + y1) : '');
@@ -1107,7 +1116,7 @@ void main() {
     const t0 = now(); E.wb_profile(); p = Array.from(W.outU(600)); CACHE.layer.set('profile', p, 2400, now() - t0); return p;
   }
   const LPOS = {   // where each object sits in the 400 x 900 drawing; the objects themselves are rows/layer.csv
-    tall: (i) => ({ x: 8, y: 34 + i * 40, w: 262, h: 34 }),
+    tall: (i) => ({ x: 8, y: 32 + i * 36, w: 262, h: 31 }),
     star: { 's.fact': [150, 436, 110, 54], 's.patient': [12, 380, 112, 52], 's.cond': [276, 380, 112, 52], 's.place': [12, 504, 112, 52], 's.prov': [276, 504, 112, 52], 's.day': [150, 540, 110, 50] },
     graph: (i) => ({ x: 8 + i * 130, y: 640, w: 122, h: 122 })
   };
@@ -1165,6 +1174,7 @@ void main() {
       lsvg.append(g);
     });
     markLayerTab();
+    for (const f of HOOK.layer) f(box);
   }
   function markLayerTab() { lsvg.querySelectorAll('[data-tab]').forEach(g => g.querySelector('rect').setAttribute('stroke', g.dataset.tab === S.tab ? 'var(--accent)' : 'var(--line)')); }
   function miniViz(g, o, b, P) {
@@ -1190,7 +1200,8 @@ void main() {
         let yy = y + hh;
         for (const [v, col] of parts) { const hgt = hh * v / W.np; if (hgt <= 0) continue; yy -= hgt; g.append(s('rect', { x: x + d * bw, y: yy, width: Math.max(0.8, bw - 0.6), height: Math.max(hgt, v ? 0.6 : 0), fill: col })); }
       }
-    } else if (stat === 'claims') { g.append(s('text', { x: b.x + b.w / 2, y: b.y + 36, 'text-anchor': 'middle', 'font-size': 15, text: fmt(W.ncl) })); }
+    } else if (stat === 'tall') { const t = HOOK.tallMini && HOOK.tallMini(); if (t) bars(t, new Array(t.length).fill('var(--accent)')); }
+    else if (stat === 'claims') { g.append(s('text', { x: b.x + b.w / 2, y: b.y + 36, 'text-anchor': 'middle', 'font-size': 15, text: fmt(W.ncl) })); }
     else if (stat === 'providers') {
       if (o.kind === 'graph') miniRef(g, b); else g.append(s('text', { x: b.x + b.w / 2, y: b.y + 36, 'text-anchor': 'middle', 'font-size': 15, text: fmt(NPROV) }));
     }
@@ -1283,5 +1294,6 @@ void main() {
     // warm the referral web quietly so the layer's third graph has its data
     setTimeout(async () => { if (!WB3.data) { const was = S.tab; S.tab = 'web'; sizeWeb(); await refreshWeb(); S.tab = was; drawLayer(); } }, 1500);
   }
-  window.WRECK = { W, S, J, CACHE, T, WB3, drawNow: () => { J.last = 0; frame(performance.now()); const gl = jgl.getContext("webgl2"); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, switchTab, setDx, pickRobot, applyUX, setLayer, runFilter, profile };
+  window.WRECK = { W, S, J, CACHE, T, WB3, R, HOOK, money, robotName, CC, DX, ST, JN, NS, fmt, h, s, clear, play, calm, tip, untip, afterFilter, refreshMap, redrawAll, drawMap, drawJBg, paintCard, drawLayer, focusObj, kick, setPlay, toggleSheet, refreshTab, stepRobot, nodeXY: n => nodeXY(n), jdpr: () => DPR, ux: () => ux, counts: () => counts, map: () => MAP, drawNow: () => { J.last = 0; frame(performance.now()); const gl = jgl.getContext("webgl2"); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, switchTab, setDx, pickRobot, applyUX, setLayer, runFilter, profile };
+  window.dispatchEvent(new Event('wreck-ready'));
 })().catch(e => { const l = document.getElementById('ln'); if (l) l.textContent = 'Could not start: ' + e.message; console.error(e); });

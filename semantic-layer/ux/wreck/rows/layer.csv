@@ -7,6 +7,7 @@ t.claim.flag,tall,claim · held,attribute,bars,held,Buster lines held at the gat
 t.patient.age,tall,patient · age,attribute,hist,age,Age when the patient joined (5-year bins)
 t.patient.county,tall,patient · county,attribute,bars,county,Sixteen Ohio counties; patients live in them
 t.patient.chronic,tall,patient · condition flags,attribute,planes,planes,One tall row per patient per condition with four answers; packed as four bit planes (yes known held approved) by PR 541's rules
+t.patient.derived,tall,patient · tall filter,attribute,bars,tall,"Derived per patient from their claims (rows/tall.csv): visits in the busiest year, ER visits, providers, longest gap and more; the tall filter under the flow asks them in words"
 s.fact,star,fact_claim,fact,count,claims,The fact table: one row per claim line; keys to five dimensions and paid as the measure
 s.patient,star,dim_patient,dim,hist,age,Patient: age sex county enrollment span; plus the packed condition planes as four 64-bit columns
 s.cond,star,dim_condition,dim,bars,dx,Condition with its group and ICD-10 family; click a bar to make it the primary diagnosis

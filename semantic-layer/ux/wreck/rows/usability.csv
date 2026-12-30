@@ -9,3 +9,5 @@ Gestalt connectedness,semantic layer,Lines join tall rows to star tables to grap
 WCAG 2.3.3 animation from interactions,journey + drawer,Reduced motion stops autoplay and the 3-D swing; dots jump instead of glide,
 WCAG 1.4.3 contrast,both looks,Text colours checked at 4.5:1 or more against their panel,
 Plain language,captions,"Captions say what you see in words: '1,240 patients are in care on day 30'",
+Nielsen 6 recognition rather than recall,tile heads + data drawer,"Every tile names the layer objects it reads as chips; ≡ data shows every row, the rule and the patients under a row",
+Nielsen 7 flexibility and efficiency,camera HUD + keys,"Z zooms out, F/P/N/T (flow board) and K/B/M (classic) fill the screen with a tile, W widens the tall filter",

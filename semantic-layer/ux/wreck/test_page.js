@@ -9,14 +9,14 @@ const page0 = path.resolve(process.argv[2] || path.join(__dirname, 'out', 'wreck
 let fails = 0, checks = 0;
 const ok = (c, msg) => { checks++; console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
 
-async function open(b, opts) {
+async function open(b, opts, query) {
   const ctx = await b.newContext({ viewport: { width: 1500, height: 920 }, ...(opts || {}) });
   const p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + page0);
+  await p.goto('file://' + page0 + (query || ''));
   await p.evaluate(() => { localStorage.setItem('wreck-scale', 's100k'); localStorage.setItem('wreck-ux', 'glass'); });
   await p.reload();
-  await p.waitForFunction(() => window.WRECK && document.getElementById('loading').hidden && document.querySelectorAll('#dxmap .node').length > 5, null, { timeout: 90000 });
+  await p.waitForFunction(() => window.WRECK && document.getElementById('loading').hidden && document.querySelectorAll('#dxmap .node').length > 5 && (!/dash|fly/.test(location.search) || window.DASH), null, { timeout: 90000 });
   return { p, errs, ctx };
 }
 const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i]) n++; return n; }, sel);
@@ -142,6 +142,55 @@ const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s),
   ok(/memory cache|hits/.test(await p.textContent('#ledger')) || (await p.locator('#ledger tr').count()) > 3, 'the cache ledger lists each tab\'s cache');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' / ') : ''));
   await ctx.close();
+
+  // the fly-away dashboards (rows/dash.csv): the flow board opens zoomed on the flow, zooms out to four tiles in one grid
+  {
+    const f = await open(b, {}, '?fly=1&dots=8000');
+    await f.p.waitForTimeout(1500);
+    ok(await f.p.evaluate(() => DASH.state() === 'pre' && document.body.classList.contains('pre')), 'fly=1 opens on the flow alone');
+    const pre = await f.p.evaluate(() => [[...document.querySelectorAll('#lsvg .obj.far')].map(g => g.dataset.id).sort().join(' '), WRECK_ROWS.dash.find(r => r.board === 'flow' && r.key === 'pre_hidden').value.split(' ').sort().join(' ')]);
+    ok(pre[0] === pre[1], 'before the zoom only the enhanced layer objects are hidden: ' + pre[0]);
+    ok(await f.p.evaluate(() => document.querySelectorAll('.jkpi .kp').length >= 5 && !!document.querySelector('canvas.census')), 'the flow has the Patient journeys low bar: band tiles, clock, census');
+    await f.p.evaluate(() => DASH.zoomOut()); await f.p.waitForTimeout(2600);
+    ok(await f.p.evaluate(() => DASH.state() === 'out' && document.querySelectorAll('#dash .q').length === 4), 'zoom out: four tiles in one grid');
+    ok(await f.p.evaluate(() => document.querySelectorAll('#lsvg .obj.far').length === 0), 'zoom out: every layer object is in view');
+    ok(await f.p.evaluate(() => WRECK.S.robot >= 0 && WRECK.S.sheet && !!document.querySelector('.q-sheet .card.sheet')), 'the patient tile holds a full patient dashboard');
+    // asking in words (rows/asks.csv + rows/tall.csv)
+    const rd = await f.p.evaluate(() => [
+      'what if we only included people with two visits in a year', 'at least 3 ER visits', 'no clinic visits', 'women in Franklin county with diabetes', 'more than 10 providers and without COPD'
+    ].map(q => { const r = DASH.read(q); return r.terms.map(t => DASH.MEAS[t.slot].attr + t.op + t.n).sort().concat(r.conds.map(c => WRECK.DX[c.dx].dx + (c.want ? '+' : '-'))).join(' '); }));
+    ok(rd[0] === 't.patient.visits_yr=2', 'two visits in a year → ' + rd[0]);
+    ok(rd[1] === 't.patient.ed_days>=3', 'at least 3 ER visits → ' + rd[1]);
+    ok(rd[2] === 't.patient.clinic_yr=00', 'no clinic visits → ' + rd[2]);
+    ok(rd[3] === 't.patient.county=1 t.patient.sex=1 t2d+', 'women in Franklin county with diabetes → ' + rd[3]);
+    ok(rd[4] === 't.patient.providers>10 copd-', 'more than 10 providers and without COPD → ' + rd[4]);
+    const before = await f.p.evaluate(() => WRECK.counts().all != null ? WRECK.counts().all : WRECK.W.np);
+    await f.p.fill('.askin', 'what if we only included people with two visits in a year'); await f.p.click('.askgo'); await f.p.waitForTimeout(400);
+    const after = await f.p.evaluate(() => WRECK.counts().all);
+    ok(after > 0 && after < before, 'the ask narrows every tile: ' + before + ' → ' + after);
+    ok(/at least 2/.test(await f.p.textContent('.reading')), 'the other reading (at least 2) is one press away');
+    await f.p.click('.tallf .wide'); ok(await f.p.evaluate(() => document.querySelector('#tallf').classList.contains('wide') && document.getElementById('layer').dataset.open === 'false'), 'the tall filter expands over the left and the layer tucks away');
+    ok(f.errs.length === 0, 'no page errors on the flow board' + (f.errs.length ? ': ' + f.errs.join(' / ') : ''));
+    await f.ctx.close();
+  }
+  {
+    const c = await open(b, {}, '?dash=board&cam=unfold&dots=4000');
+    await c.p.waitForTimeout(600);
+    ok(await c.p.evaluate(() => DASH.board() === 'board' && ['kpis', 'bar', 'line', 'map', 'table', 'tall'].every(k => document.querySelector('#dash .q-' + k))), 'the classic board: cards, bars, trend, map, table, filter');
+    ok(await c.p.evaluate(() => document.querySelectorAll('.q-bar .bbar').length >= 6 && document.querySelectorAll('.q-map .cty').length === WRECK_ROWS.counties.length), 'bars and counties draw');
+    const n0 = await c.p.evaluate(() => +document.querySelector('.kcard b').textContent.replace(/,/g, ''));
+    await c.p.evaluate(() => document.querySelector('.q-bar .bbar').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await c.p.waitForTimeout(300);
+    const n1 = await c.p.evaluate(() => +document.querySelector('.kcard b').textContent.replace(/,/g, ''));
+    ok(n1 > 0 && n1 < n0, 'a bar press filters every tile: patients ' + n0 + ' → ' + n1);
+    await c.p.evaluate(() => DASH.openData('bar')); await c.p.waitForTimeout(500);
+    ok(await c.p.evaluate(() => document.querySelectorAll('.ddraw .dtab tr').length === WRECK.DX.length + 1), 'data behind the bars: every condition, not just the top ones');
+    await c.p.evaluate(() => document.querySelectorAll('.ddraw .dtab tr')[2].click()); await c.p.waitForTimeout(300);
+    ok(await c.p.evaluate(() => document.querySelectorAll('.ddraw .prow').length > 0), 'a row lists the patients under it');
+    await c.p.evaluate(() => document.querySelector('.ddraw .prow').click()); await c.p.waitForTimeout(300);
+    ok(await c.p.evaluate(() => !!document.querySelector('.ddraw .card.sheet')), 'a patient opens their full dashboard inside the drawer');
+    ok(c.errs.length === 0, 'no page errors on the classic board' + (c.errs.length ? ': ' + c.errs.join(' / ') : ''));
+    await c.ctx.close();
+  }
 
   // reduced motion: nothing plays by itself
   const calm = await open(b, { reducedMotion: 'reduce' });

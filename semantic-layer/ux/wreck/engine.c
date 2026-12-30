@@ -570,6 +570,65 @@ EXPORT u32 wb_count(u32 p0, u32 p1, u32 seed) {
   return n;
 }
 
+// ---------- tall attributes: per-patient measures for the tall filter (rows/tall.csv names each one) ----------
+// One pass over a patient's kept claims (they are sorted by day), keeping only places in the row's mask.
+// rows/tall.csv says the same rule in words (column how); test_engine.js checks every measure against a plain
+// JavaScript reading of those rows. Kinds: 0 busiest calendar year (distinct days), 1 distinct days, 2 distinct
+// providers, 3 longest gap in days, 4 kinds of place, 5 conditions on the yes plane, 6 age when they joined, 7 county, 8 sex (1 = female).
+#define TALL_MAX 24
+static u16 *TV[TALL_MAX];
+static u64 *TMARK;
+static u32 tall_on;
+static u32 tall_measure(u32 p, u32 m, u32 mask) {
+  if (m == 5) return (u32)__builtin_popcountll(p_y[p]);
+  if (m == 6) return P_AGE(p_info0[p]);
+  if (m == 7) return P_CTY(p_info1[p]);
+  if (m == 8) return P_SEX(p_info0[p]);
+  u32 c0 = p_first[p], c1 = p_first[p + 1], best = 0, cur = 0, yr = 0xFFFFu, last = 0xFFFFu, sets = 0;
+  u64 seen[32];
+  if (m == 2) for (i32 i = 0; i < 32; i++) seen[i] = 0;
+  for (u32 c = c0; c < c1; c++) {
+    u32 lo = get_lo(c); if (C_FLAG(lo)) continue;
+    u32 hi = get_hi(c), d = C_DAY(lo), st = C_SET(hi);
+    if (!((mask >> st) & 1u)) continue;
+    if (m == 0) {
+      if (d == last) continue;
+      u32 y = (d * 4u) / 1461u;
+      if (y != yr) { yr = y; cur = 0; }
+      if (++cur > best) best = cur;
+      last = d;
+    } else if (m == 1) { if (d != last) { best++; last = d; } }
+    else if (m == 2) { u32 v = C_PROV(hi); if (!((seen[v >> 6] >> (v & 63)) & 1)) { seen[v >> 6] |= 1ull << (v & 63); best++; } }
+    else if (m == 3) { if (last != 0xFFFFu && d - last > best) best = d - last; last = d; }
+    else if (m == 4) { if (!((sets >> st) & 1u)) { sets |= 1u << st; best++; } }
+  }
+  return best;
+}
+// fills a measure into a slot for every patient once (then it is kept); returns the largest value
+EXPORT u32 wb_tall(u32 slot, u32 m, u32 mask) {
+  if (slot >= TALL_MAX) return 0;
+  if (!TV[slot]) {
+    if (!(TV[slot] = (u16 *)alloc(NP * 2u + 8u))) return 0xFFFFFFFFu;
+    for (u32 p = 0; p < NP; p++) { u32 v = tall_measure(p, m, mask); TV[slot][p] = (u16)(v > 65535u ? 65535u : v); }
+  }
+  u32 mx = 0; for (u32 p = 0; p < NP; p++) if (TV[slot][p] > mx) mx = TV[slot][p];
+  return mx;
+}
+EXPORT u16 *wb_tallv(u32 slot) { return slot < TALL_MAX ? TV[slot] : 0; }
+// TMARK = patients whose measure is in [lo, hi]; first = 0 ANDs into the marks already there (every term must hold)
+EXPORT u32 wb_tall_mark(u32 m, u32 lo, u32 hi, u32 first) {
+  if (m >= TALL_MAX || !TV[m]) return 0;
+  u32 n = 0;
+  for (u32 w = 0; w < W64; w++) {
+    u64 b = 0; u32 p0 = w << 6, pe = p0 + 64 > NP ? NP : p0 + 64;
+    for (u32 p = p0; p < pe; p++) { u32 v = TV[m][p]; if (v >= lo && v <= hi) b |= 1ull << (p - p0); }
+    TMARK[w] = first ? b : (TMARK[w] & b);
+    n += (u32)__builtin_popcountll(TMARK[w]);
+  }
+  return n;
+}
+EXPORT void wb_tall_use(u32 on) { tall_on = on; }
+
 static u64 *planes_alloc(void) { return (u64 *)zalloc((u32)ND * W64 * 8u); }
 
 static i32 ensure_claims(u32 need_ncl) {
@@ -596,7 +655,9 @@ EXPORT i32 wb_begin(u32 np, u32 ncl_hint, u32 seed) {
   if (!(F_y = planes_alloc()) || !(F_h = planes_alloc()) || !(F_m1 = planes_alloc())) return 0;
   if (!(P_LONG = (u64 *)zalloc(W64 * 8u))) return 0;
   if (!(SEL = (u64 *)zalloc(W64 * 8u)) || !(SEL_K = (u64 *)zalloc(W64 * 8u)) || !(SEL_H = (u64 *)zalloc(W64 * 8u)) ||
-      !(TMP = (u64 *)zalloc(W64 * 8u)) || !(MARK = (u64 *)zalloc(W64 * 8u))) return 0;
+      !(TMP = (u64 *)zalloc(W64 * 8u)) || !(MARK = (u64 *)zalloc(W64 * 8u)) || !(TMARK = (u64 *)zalloc(W64 * 8u))) return 0;
+  for (i32 i = 0; i < TALL_MAX; i++) TV[i] = 0;
+  tall_on = 0;
   CB = (CBlock *)alloc(0);
   claim_blocks = 0;
   // pre-allocate estimated claim blocks (~22 claims/patient) in one memory.grow() to avoid repeated resizes
@@ -833,8 +894,8 @@ EXPORT void wb_filter(i32 n, const u8 *dx, const u8 *want) {
 
 static u32 selmode = 4;
 EXPORT void wb_selmode(u32 m) { selmode = m; }
-static inline u64 selword(u32 w) {
-  switch (selmode) {
+static inline u64 selside(u32 w, u32 m) {
+  switch (m) {
     case 0: return SEL[w];
     case 1: return SEL_K[w] & ~SEL[w];
     case 2: return ~SEL_K[w] & ~SEL_H[w] & (w == W64 - 1 ? tailmask() : ~0ull);
@@ -842,13 +903,26 @@ static inline u64 selword(u32 w) {
   }
   return w == W64 - 1 ? tailmask() : ~0ull;
 }
+// the tall filter narrows every side at once: a patient outside its marks is in no side
+static inline u64 selword(u32 w) { u64 v = selside(w, selmode); return tall_on ? v & TMARK[w] : v; }
 static inline i32 insel(u32 p) { return (i32)((selword(p >> 6) >> (p & 63)) & 1); }
+// per side (yes, known no, don't know, held, everyone) after the tall filter; and the measure's histogram in the selection
+EXPORT void wb_sidecounts(void) {
+  for (u32 m = 0; m < 5; m++) { u32 c = 0; for (u32 w = 0; w < W64; w++) { u64 v = selside(w, m); if (tall_on) v &= TMARK[w]; c += (u32)__builtin_popcountll(v); } out_u[m] = c; }
+}
+// out_u[0..nb) every patient, out_u[nb..2nb) the patients in the selection; bins of width bin, the last one open
+EXPORT void wb_tall_hist(u32 slot, u32 nb, u32 bin) {
+  if (nb > 256) nb = 256; if (!bin) bin = 1;
+  memset(out_u, 0, nb * 8u);
+  if (slot >= TALL_MAX || !TV[slot]) return;
+  for (u32 p = 0; p < NP; p++) { u32 v = TV[slot][p] / bin; if (v >= nb) v = nb - 1; out_u[v]++; if (insel(p)) out_u[nb + v]++; }
+}
 
 EXPORT void wb_dxcounts(void) {
   for (i32 d = 0; d < ND; d++) {
     const u64 *fm = F_m1 + (u32)d * W64;
     u32 c = 0;
-    if (selmode == 4) {
+    if (selmode == 4 && !tall_on) {
       for (u32 w = 0; w < W64; w++) c += (u32)__builtin_popcountll(fm[w]);
     } else {
       for (u32 w = 0; w < W64; w++) c += (u32)__builtin_popcountll(fm[w] & selword(w));
@@ -1578,6 +1652,40 @@ EXPORT u32 wb_links(u32 d0, u32 d1, u32 gap, u32 maxe, u32 minw) {
   return e;
 }
 
+// ---------- the conventional board (dash.js, rows/dash.csv board tiles): one pass over the selection's kept claims ----------
+// out_f: [0..120) paid per month, [128..248) claim lines per month, [256..288) patients per county, [288..320) paid per
+// county, [320..336) paid per place, [336..352) claim lines per place, [352..368) patients per place, [368..488) ER visit
+// days per month, [496] patients, [497] claim lines, [498] paid, [499] ER visit days, [500] died, [501] female
+EXPORT void wb_board(void) {
+  memset(out_f, 0, 512u * 4u);
+  for (u32 w = 0; w < W64; w++) {
+    for (u64 m = selword(w); m; m &= m - 1) {
+      u32 p = (w << 6) + (u32)__builtin_ctzll(m), i1 = p_info1[p], cty = P_CTY(i1), used = 0, lastEd = 0xFFFFu;
+      out_f[496] += 1.0f; out_f[256 + cty] += 1.0f;
+      if (P_DEAD(i1) != 0xFFFFu) out_f[500] += 1.0f;
+      if (P_SEX(p_info0[p])) out_f[501] += 1.0f;
+      for (u32 c = p_first[p]; c < p_first[p + 1]; c++) {
+        u32 lo = get_lo(c); if (C_FLAG(lo)) continue;
+        u32 hi = get_hi(c), d = C_DAY(lo), st = C_SET(hi), mo = (d * 48u) / 1461u; float pd = get_paid(c);
+        if (mo > 119u) mo = 119u;
+        out_f[mo] += pd; out_f[128 + mo] += 1.0f; out_f[288 + cty] += pd; out_f[320 + st] += pd; out_f[336 + st] += 1.0f;
+        out_f[497] += 1.0f; out_f[498] += pd; used |= 1u << st;
+        if (st == (u32)S_ED && d != lastEd) { out_f[499] += 1.0f; out_f[368 + mo] += 1.0f; lastEd = d; }
+      }
+      for (u32 k = 0; k < 16u; k++) if ((used >> k) & 1u) out_f[352 + k] += 1.0f;
+    }
+  }
+}
+
+// the patients in the selection, in id order from patient p0: up to maxn ids into out_u; returns how many
+EXPORT u32 wb_selpat(u32 p0, u32 maxn) {
+  if (maxn > 8000u) maxn = 8000u;
+  u32 n = 0;
+  for (u32 w = p0 >> 6; w < W64 && n < maxn; w++)
+    for (u64 m = selword(w); m && n < maxn; m &= m - 1) { u32 p = (w << 6) + (u32)__builtin_ctzll(m); if (p >= p0) out_u[n++] = p; }
+  return n;
+}
+
 EXPORT u32 *wb_provstats(u32 d0, u32 d1) {
   u32 n = (u32)NPROV * (u32)(NG + 1);
   if (!PV) PV = (u32 *)alloc(n * 4u);
@@ -1620,7 +1728,7 @@ EXPORT u32 *wb_provstats(u32 d0, u32 d1) {
 
 EXPORT void wb_provmonths(u32 v) {
   for (i32 i = 0; i < 120; i++) { out_u[i] = 0; out_f[i] = 0; }
-  if (selmode == 4) {
+  if (selmode == 4 && !tall_on) {
     // scan ONLY hi[65536] (4 B/claim); only touch lo/paid on the ~0.1% matching claims
     u32 rem = NCL;
     for (u32 blk = 0; rem > 0; blk++) {
@@ -1858,7 +1966,7 @@ EXPORT void wb_popstats(u32 D) {
 
 EXPORT u32 wb_panel(u32 k) {
   u32 a = 0, b = 0;
-  if (selmode == 4) {
+  if (selmode == 4 && !tall_on) {
     for (u32 p = 0; p < NP; p++) if (p_attr[p] == k) a++;
     b = a;
   } else {

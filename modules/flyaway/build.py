@@ -52,7 +52,7 @@ def data():
         fl, got = float(h["floor"]), float(h["measured"])
         h["gap"] = round(got / fl if h["direction"] == "higher" else fl / got, 1)
     return {"flyaways": rows(os.path.join(HERE, "rows", "flyaways.csv")), "forks": rows(os.path.join(HERE, "rows", "forks.csv")),
-            "rings": rows(os.path.join(HERE, "rows", "rings.csv")),
+            "rings": rows(os.path.join(HERE, "rows", "rings.csv")), "live": rows(os.path.join(HERE, "rows", "live.csv")),
             "cameras": rows(os.path.join(HERE, "rows", "cameras.csv")),
             "layers": layers, "headlines": heads, "facts": f}
 

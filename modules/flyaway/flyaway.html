@@ -63,6 +63,7 @@ body.cam-powers #hud { transition: transform .35s steps(4, end); border-radius: 
 #rail .seg { display: flex; gap: 4px; }
 #rail .seg button { flex: 1; font-weight: 500; }
 #rail .seg button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#rail .seg a.live { flex: 1; text-align: center; font-weight: 600; text-decoration: none; color: var(--ink); border: 1px dashed var(--ink); border-radius: inherit; padding: inherit; }
 #rail .hint { color: var(--soft); font-size: 12px; }
 #rail.min > :not(.always) { display: none; }
 #ladder { position: fixed; left: 22px; top: 16px; z-index: 20; display: flex; gap: 0; align-items: flex-end; font-size: 13px; }
@@ -133,6 +134,7 @@ $('#cap h2').textContent = FA.caption; $('#cap p').textContent = FA.after;
 RINGS.forEach(function (n, i) { var e = document.createElement('i'); e.textContent = n; e.dataset.ring = i; $('#ladder').appendChild(e); });
 Object.keys(CAMS).forEach(function (id) { var b = document.createElement('button'); b.type = 'button'; b.textContent = CAMS[id].name; b.title = CAMS[id].about; b.dataset.cam = id; $('#cams').appendChild(b); });
 D.flyaways.forEach(function (f) { var b = el('button', null, f.id === 'attendance' ? 'Wide' : 'Deep'); b.type = 'button'; b.title = f.ad + ' (' + f.by + ')'; b.dataset.pick = f.id; b.setAttribute('aria-pressed', f.id === FA.id ? 'true' : 'false'); $('#picks').appendChild(b); });
+(D.live || []).forEach(function (f) { var a = el('a', 'live', f.label + ' ↗'); a.href = f.href; a.title = f.ad + ' ' + f.why; $('#picks').appendChild(a); });   /* the live fly-aways run in the Wrecking Ball's engine */
 $('#credit').textContent = 'This one: ' + FA.by + '. Picked from a blind round of three AI families; what we left out is kept in rows/forks.csv.';
 
 /* Build the layers from rows. */

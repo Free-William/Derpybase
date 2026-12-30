@@ -104,6 +104,16 @@ cities ([rows/counties.csv](rows/counties.csv) hub, [rows/settings.csv](rows/set
 and line count are controls; click a provider for its ten-year sparkline, conditions, where its patients went next and
 came from.
 
+## The fly-away dashboards ([rows/dash.csv](rows/dash.csv))
+
+Two dashboards built from the same engine, each opening on one ordinary chart and pulling back to everything behind it.
+
+- **Flow board** (`?fly=1`, add `&auto=1` to pull back by itself, `&cam=unfold` for the other camera). It opens on the patient flow with every patient as a dot and a plain semantic layer. The flow starts from the Patient journeys low bar: patients per part of care as tiles you can press, a big clock, and a census strip that fills as it plays and jumps when pressed. Pulling back shows one grid of four tiles: the flow (upper left), a full patient dashboard (upper right), the condition network (lower right) and the tall attribute filter (lower left). The layer objects each tile reads light up in turn, draw their lines to the tile, then the layer folds away.
+- **Classic board** (`?fly=board`): six headline cards, bars by diagnosis, paid per month, a county map, a table of where the money goes, and the same tall filter. Pressing a bar, a county or a table row filters every tile. Each tile's **≡ data** button opens a drawer with the layer objects it reads, its rule, and every row behind it (all 40 conditions, not just the top ones). Pressing a row lists the patients under it, and pressing a patient opens their full patient dashboard.
+- **Tall attribute filter** ([rows/tall.csv](rows/tall.csv)): attributes worked out per patient from their claims, such as visits in their busiest calendar year, ER visits, providers seen, the longest stretch with no care, county and sex. Each one is a single engine pass, about 10 ms at 100,000 patients. Each value is a bar, so pressing it filters. **Ask in words**: "what if we only included people with two visits in a year" becomes `t.patient.visits_yr = 2`, and "at least 2" sits one press away. Every word the reader knows is a row in [rows/asks.csv](rows/asks.csv), and conditions come from [rows/dx.csv](rows/dx.csv). There's no language model in it. **⇤ Expand** spreads the filter over the left side.
+- Two cameras ([rows/forks.csv](rows/forks.csv)): **dolly** pulls a camera back over the finished grid. **unfold** starts with only the first tile's grid tracks open and grows the rest. Reduced motion jumps straight to the end.
+- Checks: `test_engine.js` reads every tall measure back from its row's rule in plain JavaScript, and checks the marks, the sides, the histograms, the board pass and the patient lister. `test_page.js` checks both boards, five asks, the drawer and the patient inside it.
+
 ## The bit-flag planes (PR 541) do the cohorts
 
 Each patient's 40 conditions are four 64-bit planes: **yes, known, held, approved**, folded from its claims by

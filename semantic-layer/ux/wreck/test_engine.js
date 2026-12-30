@@ -277,6 +277,50 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
   // timings
   const time = (fn, reps) => { fn(); const t = performance.now(); for (let i = 0; i < reps; i++) fn(); return (performance.now() - t) / reps; };
   W.filter([]); E.wb_selmode(4);
+  // 9. the tall attributes (rows/tall.csv): every measure against a plain JavaScript reading of the row's rule
+  {
+    const tallV = slot => new Uint16Array(W.mem.buffer, E.wb_tallv(slot) >>> 0, NP);
+    R.tall.forEach((t, slot) => {
+      const k = +t.kind, mask = t.places ? t.places.split(' ').reduce((m, pl) => m | (1 << W.sIdx[pl]), 0) >>> 0 : 0xFFFF;
+      E.wb_tall(slot, k, mask);
+      const tv = tallV(slot); let bad = 0, n = 0;
+      for (let p = 0; p < NP; p += Math.max(1, Math.floor(NP / 3000))) {
+        n++; let v;
+        if (k === 5) { let x = C.y[p], c = 0; while (x) { c += Number(x & 1n); x >>= 1n; } v = c; }
+        else if (k === 6) v = C.age[p]; else if (k === 7) v = C.cty[p]; else if (k === 8) v = C.sex[p];
+        else {
+          const days = [], provs = new Set(), sets = new Set();
+          for (let c = C.first[p]; c < C.first[p + 1]; c++) { if (C.flag[c]) continue; if (!((mask >>> C.set[c]) & 1)) continue; days.push(C.day[c]); provs.add(C.prov[c]); sets.add(C.set[c]); }
+          const ud = [...new Set(days)];
+          if (k === 0) { const per = {}; for (const d of ud) { const y = Math.floor(d * 4 / 1461); per[y] = (per[y] || 0) + 1; } v = Math.max(0, ...Object.values(per)); }
+          else if (k === 1) v = ud.length; else if (k === 2) v = provs.size; else if (k === 4) v = sets.size;
+          else { v = 0; for (let i = 1; i < days.length; i++) v = Math.max(v, days[i] - days[i - 1]); }
+        }
+        if (tv[p] !== Math.min(65535, v)) bad++;
+      }
+      eq(bad, 0, 'tall ' + t.attr + ' follows its rule on ' + n + ' patients');
+    });
+    // marks AND together, every side narrows by them, histograms add up, the board pass and the patient lister agree
+    const slot = a => R.tall.findIndex(t => t.attr === a), sv = slot('t.patient.visits_yr'), se = slot('t.patient.ed_days');
+    W.filter([]); E.wb_selmode(4);
+    E.wb_tall_mark(sv, 2, 2, 1); const nm = E.wb_tall_mark(se, 1, 65535, 0) >>> 0;
+    const tv0 = tallV(sv), tv1 = tallV(se), chf = BigInt(W.dIdx.chf);
+    let ref = 0, ref2 = 0, lines = 0, paid = 0;
+    for (let p = 0; p < NP; p++) if (tv0[p] === 2 && tv1[p] >= 1) {
+      ref++;
+      if ((C.y[p] >> chf) & 1n) { ref2++; for (let c = C.first[p]; c < C.first[p + 1]; c++) if (!C.flag[c]) { lines++; paid += C.paid[c]; } }
+    }
+    eq(nm, ref, 'two visits in the busiest year AND an ER visit: marks');
+    ok(ref > 0 && ref2 > 0, 'the tall test cohort is not empty (' + ref + ', ' + ref2 + ' with heart failure)');
+    E.wb_tall_use(1); E.wb_sidecounts(); eq(W.outU(5)[4], ref, 'the everyone side narrows to the marks');
+    W.filter([{ dx: W.dIdx.chf, want: true }]); E.wb_selmode(0); E.wb_sidecounts(); eq(W.outU(5)[0], ref2, 'the yes side AND the marks');
+    E.wb_tall_hist(sv, 25, 1); { const u = W.outU(50); let a = 0, b = 0; for (let i = 0; i < 25; i++) { a += u[i]; b += u[25 + i]; } eq(a, NP, 'histogram covers everyone'); eq(b, ref2, 'histogram of the selection'); }
+    E.wb_board(); { const F = W.outF(512); eq(F[496], ref2, 'board pass: patients'); eq(F[497], lines, 'board pass: kept claim lines'); ok(Math.abs(F[498] - paid) <= Math.max(1, paid * 1e-4), 'board pass: paid ' + F[498] + ' vs ' + paid); }
+    { const n = E.wb_selpat(0, 8000) >>> 0, ids = Array.from(W.outU(n)); eq(n, Math.min(ref2, 8000), 'patient lister count'); ok(ids.every(p => tv0[p] === 2 && tv1[p] >= 1 && ((C.y[p] >> chf) & 1n)), 'patient lister returns only selected patients'); }
+    E.wb_dxcounts(); { const u = W.outU(ND); ok(u[W.dIdx.chf] <= ref2, 'condition counts respect the tall filter'); }
+    E.wb_tall_use(0); W.filter([]); E.wb_selmode(4);
+  }
+
   const tm = {
     robots: NP, lines: W.ncl, make_ms: Math.round(gen), memory_mb: Math.round(W.mem.buffer.byteLength / 1e6),
     filter_ms: +time(() => W.filter([{ dx: W.dIdx.chf, want: true }, { dx: W.dIdx.t2d, want: false }]), 20).toFixed(3),

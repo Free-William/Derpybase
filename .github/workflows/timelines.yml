@@ -1,10 +1,26 @@
 name: timelines
 on:
   pull_request:
-    paths: ['modules/timelines/**', 'spec/footprint/**', '.github/workflows/timelines.yml']
+    paths:
+      - 'modules/timelines/**'
+      - 'spec/footprint/**'
+      - 'modules/forks/rows/depths.csv'
+      - 'tools/data-in-code/walk/rows/host_reasons.csv'
+      - 'tools/data-in-code/walk/out/host.csv'
+      - 'modules/terrain/rows/nodes.csv'
+      - 'modules/derpish/findings/kernel/**'
+      - '.github/workflows/timelines.yml'
   push:
     branches: [master]
-    paths: ['modules/timelines/**']
+    paths:
+      - 'modules/timelines/**'
+      - 'spec/footprint/**'
+      - 'modules/forks/rows/depths.csv'
+      - 'tools/data-in-code/walk/rows/host_reasons.csv'
+      - 'tools/data-in-code/walk/out/host.csv'
+      - 'modules/terrain/rows/nodes.csv'
+      - 'modules/derpish/findings/kernel/**'
+      - '.github/workflows/timelines.yml'
 permissions:
   contents: read
 

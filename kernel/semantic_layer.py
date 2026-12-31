@@ -47,6 +47,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
 import derpybase_mini as k
 
+_SCOPE_HOOK = None   # audience_scope.install() sets it: the read boundary on the connection (prototype)
 _OUTPUT = threading.local()   # the output pass's call depth, and its memo while it runs (NB63 round 7)
 _GATES = threading.local()   # the gate calls in progress on this thread (NB63 round 14)
 
@@ -1675,7 +1676,8 @@ def _audience_output(fn):
         if not depth:
             _OUTPUT.memo = {}   # the gates' readings of kinds, remembered for the call: the store holds still while it runs
         try:
-            return _redact(conn, fn(conn, *args, **kwargs), name, aud)   # the gates it asks may plan a key set: still inside the call
+            with (_SCOPE_HOOK(conn, aud) if _SCOPE_HOOK and not depth else contextlib.nullcontext()):
+                return _redact(conn, fn(conn, *args, **kwargs), name, aud)   # the gates it asks may plan a key set: still inside the call
         finally:
             _OUTPUT.depth = depth
             if not depth:

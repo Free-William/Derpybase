@@ -1,0 +1,5 @@
+table,source,why
+store,store,"Every stored row: kept when the row gate passes (entity listable, attribute readable with its own value, a pending row's whole history readable), with its references shown as the audience sees them"
+intake,intake,"What each batch delivered: the same row gate, so a refused or held row's value never reaches a reader"
+holds,holds,"Held rows: the same row gate; a hold with no entity or attribute fails closed"
+outcomes,outcomes,"Where each delivered row landed: the same row gate"

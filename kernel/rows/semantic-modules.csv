@@ -1,0 +1,12 @@
+module,lines_now,from_section,reads,order,why
+gate,~1500,the output gate's gate functions (5425-6781) + _readable + _readable_field,main (role gate in scope-readers.csv),1,"Moves first: it is the boundary. Everything else imports it; it imports nothing above it"
+scope,~250,audience_scope.py (new),main,1,"The scoped connection: gated copies of store/intake/holds/outcomes per audience and revision, TEMP views over them, every main view re-made over the shadows"
+integrity,~150,_snapshot_issue + _assumption_broken + definition_revision,main (role integrity),2,"Staleness, shape and revision checks see every row and return a verdict only, named through the gate"
+store_io,~310,writing rows through the gate + reading (214-525),scoped,3,"admit_rows, fields, hold_counts: writes go to main on the writer connection, reads through the scope"
+surfaces,~600,surfaces + _eligible + witness (525-868 + witness),scoped,4,"Builds run at the steward's audience; eligibility reads the scope, staleness asks integrity"
+planner,~2400,the output gate's plan/_compile/_nested/semi-additive (677-3121 minus the gate),scoped,5,"plan() becomes a reader of the scope: the raw_in entries for plan/_compile leave audience-sources.csv"
+keysets,~1000,the hybrid: Boolean key sets and a star (3121-4148),scoped,6,"_keyset/key_filter/network read the scope; the temp key-set tables stay per call"
+polyglot,~930,every architecture generated from the tall table (4148-5082),scoped,7,"stitch, build_obt, document, timeseries"
+profile_formulas_desk,~250,profile + formulas + proposals (5082-5327),scoped,8,"profile, synthetic_preview, compile_formula, propose/accept"
+pages,~850,pages and export + trace/object_page (5327-5425 + 6782-6940),scoped,9,"field_page, export_model, trace, object_page: the output pass stays as a second wall until the replayed leak tests pass on the scope alone"
+semantic_layer,~60,the facade,,10,"Re-exports every public name so the 26 importers keep working; structural tests read the package instead of one file"

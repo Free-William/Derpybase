@@ -435,7 +435,8 @@ def main(argv=None):
     parser.add_argument("--sign")
     parser.add_argument("--refresh")
     parser.add_argument("--accounts", help="the accounts store that holds the sign-in methods (modules/accounts)")
-    parser.add_argument("--issuer", help="your identity provider's issuer, as its sign-in gave it")
+    parser.add_argument("--issuer", help="your identity provider's issuer, as the host verified it (checking the "
+                        "provider's token is the host's job, as for accounts.sign_in)")
     parser.add_argument("--subject", help="your subject at that identity provider")
     args = parser.parse_args(argv)
     decisions = {"sign": args.sign, "refresh": args.refresh}

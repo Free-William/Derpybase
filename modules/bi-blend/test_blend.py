@@ -724,5 +724,76 @@ class C97Round5Witness(unittest.TestCase):
         self.assertTrue(res["P2"]["state"].startswith("suppressed"), res["P2"])
 
 
+class C98DuckDBBlend(unittest.TestCase):
+    """C98-F5 & C98-F6 (Antigravity on BEAST, Fork B): DuckDB profile() uses DOUBLE PRECISION
+    (not float32 REAL), DuckDB constraints use to_json so comma column names survive, and DuckDB closes cleanly."""
+
+    @unittest.skipUnless(_has_duckdb(), "duckdb not installed")
+    def test_c98_f5_duckdb_profile_uses_double_precision(self):
+        import duckdb
+        d = tempfile.mkdtemp(prefix="c98_f5_")
+        try:
+            p = os.path.join(d, "f5.duckdb")
+            con = duckdb.connect(p)
+            con.execute("CREATE TABLE t (amt DECIMAL(18,2));")
+            con.executemany("INSERT INTO t VALUES (?)", [("1234567890.12",)] * 20)
+            con.close()
+            db = dbc.connect("duckdb:///" + p)
+            try:
+                prof = dbc.profile(db, dbc.catalog(db))
+            finally:
+                (db.close if hasattr(db, "close") else db.con.close)()
+            by_metric = {r["metric"]: r["v"] for r in prof if r["tbl"] == "t" and r["col"] == "amt"}
+            self.assertEqual(by_metric["p0"], "1234567890.12")
+            self.assertEqual(by_metric["p1"], "1234567890.12")
+            self.assertEqual(by_metric["mean"], "1234567890.12")
+        finally:
+            shutil.rmtree(d)
+
+    @unittest.skipUnless(_has_duckdb(), "duckdb not installed")
+    def test_c98_f6_duckdb_constraint_names_with_commas(self):
+        import duckdb
+        d = tempfile.mkdtemp(prefix="c98_f6_")
+        try:
+            p = os.path.join(d, "f6.duckdb")
+            con = duckdb.connect(p)
+            con.execute('CREATE TABLE parent ("a,b" INTEGER PRIMARY KEY, label VARCHAR);')
+            con.execute('CREATE TABLE child (id INTEGER PRIMARY KEY, "x,y" INTEGER REFERENCES parent("a,b"));')
+            con.close()
+            db = dbc.connect("duckdb:///" + p)
+            try:
+                cat = dbc.catalog(db)
+            finally:
+                (db.close if hasattr(db, "close") else db.con.close)()
+            by_tbl = {t["name"]: t for t in cat["tables"]}
+            self.assertEqual(by_tbl["parent"]["primary_key"], ["a,b"])
+            self.assertEqual(len(by_tbl["child"]["foreign_keys"]), 1)
+            fk = by_tbl["child"]["foreign_keys"][0]
+            self.assertEqual(fk["columns"], ["x,y"])
+            self.assertEqual(fk["ref_table"], "parent")
+            self.assertEqual(fk["ref_columns"], ["a,b"])
+        finally:
+            shutil.rmtree(d)
+
+    @unittest.skipUnless(_has_duckdb(), "duckdb not installed")
+    def test_c98_f4_duckdb_dbconnect_closes_connection(self):
+        import duckdb
+        d = tempfile.mkdtemp(prefix="c98_close_")
+        try:
+            p = os.path.join(d, "c.duckdb")
+            con = duckdb.connect(p)
+            con.execute("CREATE TABLE t (id INTEGER);")
+            con.close()
+            db = dbc.connect("duckdb:///" + p)
+            self.assertTrue(hasattr(db, "close"), "DuckDB connector must provide close()")
+            db.close()
+            # Closing twice is idempotent and releases Windows file locks
+            db.close()
+            os.remove(p)
+            self.assertFalse(os.path.exists(p))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

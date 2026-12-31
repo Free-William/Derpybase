@@ -4063,5 +4063,407 @@ print("UTF8_OK")
             self.assertIn("UTF8_OK", r.stdout, name)
 
 
+class C98DuckDBDataIO(Base):
+    """C98 (Antigravity on BEAST, Fork B): DuckDB Parquet glob safety, UTC TIMESTAMPTZ without pytz,
+    strict DuckDB type mapping + nested refusal + connection close, duckdb:/// open_source & connector label,
+    and Parquet KV metadata via decode()."""
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_nonfinite_timestamps_are_refused(self):
+        import duckdb
+        for typ in ("TIMESTAMPTZ", "TIMESTAMP", "TIMESTAMP_NS", "TIMESTAMP_S", "TIMESTAMP_MS"):
+            for value in ("infinity", "-infinity"):
+                path = os.path.join(self.tmp, typ + value + ".duckdb")
+                pq = path + ".parquet"
+                with duckdb.connect(path) as db:
+                    db.execute("CREATE TABLE t(v %s)" % typ)
+                    db.execute("INSERT INTO t VALUES (NULL), (?)", [value])
+                    db.execute("COPY t TO ? (FORMAT PARQUET)", [pq])
+                for route, read in [("database", lambda: readers.open_source("duckdb:///" + path)),
+                                    ("parquet", lambda: readers.read_with_duckdb(pq))]:
+                    with self.subTest(route=route, typ=typ, value=value):
+                        with self.assertRaisesRegex(ioc.IORefused, "nonfinite timestamp"):
+                            read()
+                os.remove(path)
+                os.remove(pq)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_timestamp_ns_does_not_collapse(self):
+        import duckdb
+        p = os.path.join(self.tmp, "precise.duckdb")
+        pq = os.path.join(self.tmp, "precise.parquet")
+        values = ["2026-12-31T12:34:56.123456001", "2026-12-31T12:34:56.123456999"]
+        with duckdb.connect(p) as db:
+            db.execute("CREATE TABLE t(v TIMESTAMP_NS)")
+            db.executemany("INSERT INTO t VALUES (?)", [(v,) for v in values])
+            db.execute("COPY t TO ? (FORMAT PARQUET)", [pq])
+            self.assertEqual(db.execute("SELECT count(DISTINCT v) FROM t").fetchone()[0], 2)
+        for route, read in [("database", lambda: readers.open_source("duckdb:///" + p)),
+                            ("parquet", lambda: readers.read_with_duckdb(pq))]:
+            with self.subTest(route=route):
+                _, streams = read()
+                self.assertCountEqual([r["v"] for r in streams[0].rows], values)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_database_nested_types(self):
+        import duckdb
+        for label, expr in [("list", "[1, 2]"), ("array", "[1, 2]::INTEGER[2]"),
+                            ("struct", "{'a': 1}"), ("map", "map(['k'], [1])")]:
+            with self.subTest(kind=label):
+                p = os.path.join(self.tmp, label + ".duckdb")
+                with duckdb.connect(p) as db:
+                    db.execute("CREATE TABLE vals AS SELECT " + expr + " AS val")
+                with self.assertRaises(ioc.IORefused):
+                    readers.open_source("duckdb:///" + p)
+                os.remove(p)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_database_utc(self):
+        import duckdb
+        p = os.path.join(self.tmp, "instant.duckdb")
+        with duckdb.connect(p) as db:
+            db.execute("CREATE TABLE vals AS SELECT TIMESTAMPTZ '2026-06-01 08:34:56-04:00' AS val")
+        _, streams = readers.open_source("duckdb:///" + p)
+        self.assertEqual(streams[0].rows, [{"val": "2026-06-01T12:34:56Z"}])
+        os.remove(p)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_database_union_utc_variants_and_brackets(self):
+        import duckdb
+        # UNION nested type is refused and releases the Windows file lock
+        up = os.path.join(self.tmp, "union.duckdb")
+        with duckdb.connect(up) as db:
+            db.execute("CREATE TABLE vals AS SELECT union_value(num := 1) AS val")
+        with self.assertRaises(ioc.IORefused):
+            readers.open_source("duckdb:///" + up)
+        os.remove(up)
+        # Bracketed directory + TIMESTAMPTZ variants without pytz + exact UBIGINT/DECIMAL controls
+        bdir = os.path.join(self.tmp, "drop[1]")
+        os.makedirs(bdir, exist_ok=True)
+        bp = os.path.join(bdir, "tz[2].duckdb")
+        with duckdb.connect(bp) as db:
+            db.execute(
+                "CREATE TABLE ev AS SELECT * FROM (VALUES "
+                "(1, TIMESTAMPTZ '2026-06-01 12:34:56.789+00', CAST(18446744073709551615 AS UBIGINT), CAST(123.45 AS DECIMAL(18,2))), "
+                "(2, TIMESTAMPTZ '2026-06-01 08:34:56-04:00', CAST(0 AS UBIGINT), CAST(0.00 AS DECIMAL(18,2))), "
+                "(3, CAST(NULL AS TIMESTAMPTZ), CAST(42 AS UBIGINT), CAST(9.50 AS DECIMAL(18,2)))"
+                ") AS t(id, ts, ub, amt)"
+            )
+        real_import = builtins.__import__
+
+        def no_pytz(name, *a, **kw):
+            if name == "pytz" or name.startswith("pytz."):
+                raise ModuleNotFoundError("No module named 'pytz'")
+            return real_import(name, *a, **kw)
+
+        saved_pytz = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "pytz" or k.startswith("pytz.")}
+        builtins.__import__ = no_pytz
+        try:
+            used, streams = readers.open_source("duckdb:///" + bp)
+        finally:
+            builtins.__import__ = real_import
+            sys.modules.update(saved_pytz)
+        self.assertEqual(used, ["duckdb-files"])
+        types = {c["name"]: c["type"] for c in streams[0].columns}
+        self.assertEqual(types["ts"], "datetime")
+        self.assertEqual(types["ub"], "decimal")
+        self.assertEqual(types["amt"], "decimal")
+        self.assertEqual(
+            [(r["ts"], r["ub"], r["amt"]) for r in streams[0].rows],
+            [
+                ("2026-06-01T12:34:56.789Z", "18446744073709551615", "123.45"),
+                ("2026-06-01T12:34:56Z", "0", "0"),
+                (None, "42", "9.50"),
+            ],
+        )
+        os.remove(bp)
+        shutil.rmtree(bdir)
+
+    def _write_parquet(self, path, select_sql, kv=None):
+        import duckdb
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        con = duckdb.connect(":memory:")
+        try:
+            con.execute("SET TimeZone = 'UTC'")
+            lit = path.replace("\\", "/").replace("'", "''")
+            if kv:
+                items = ", ".join(
+                    "%s: '%s'" % (k, v.replace("'", "''")) for k, v in kv.items()
+                )
+                con.execute("COPY (%s) TO '%s' (FORMAT PARQUET, KV_METADATA {%s})" % (select_sql, lit, items))
+            else:
+                con.execute("COPY (%s) TO '%s' (FORMAT PARQUET)" % (select_sql, lit))
+        finally:
+            con.close()
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f2_filename_glob_hijack_e2e(self):
+        real_pq = os.path.join(self.tmp, "claims[1].parquet")
+        sib_pq = os.path.join(self.tmp, "claims1.parquet")
+        self._write_parquet(real_pq, "SELECT 'c1' AS claim_id, '100' AS paid")
+        self._write_parquet(sib_pq, "SELECT 'c9' AS claim_id, '999999' AS paid")
+        used, streams = readers.read_with_duckdb(real_pq)
+        self.assertEqual(used, ["duckdb-files"])
+        self.assertEqual(streams[0].rows, [{"claim_id": "c1", "paid": "100"}])
+        # End-to-end bring_in.load with pyarrow absent: delivery digest and admitted rows must come from claims[1].parquet
+        real_import = builtins.__import__
+
+        def no_arrow(name, *a, **kw):
+            if name.startswith("pyarrow"):
+                raise ImportError(name)
+            return real_import(name, *a, **kw)
+
+        builtins.__import__ = no_arrow
+        try:
+            plan_dir = os.path.join(self.tmp, "f2_plan")
+            self.assertEqual(bring_in.main(["plan", real_pq, plan_dir]), 0)
+            mpath = os.path.join(plan_dir, "mapping.csv")
+            stream_name = streams[0].name
+            bring_in.approve(mpath, "%s.claim_id" % stream_name, by="tester", role="key")
+            bring_in.approve(mpath, "%s.paid" % stream_name, by="tester", attr="paid", meaning="Paid", type="text")
+            out_dir = os.path.join(self.tmp, "f2_out")
+            os.makedirs(out_dir, exist_ok=True)
+            bring_in.load(real_pq, mpath, self.store_path, out_dir=out_dir)
+        finally:
+            builtins.__import__ = real_import
+        with open(real_pq, "rb") as fh:
+            real_sha = hashlib.sha256(fh.read()).hexdigest()
+        deliveries = bring_in.read_deliveries(mpath)
+        self.assertEqual(deliveries[-1]["digest"], real_sha)
+        c = ioc.open_store(self.store_path)
+        try:
+            vals = c.execute("SELECT entity, attr, value FROM current WHERE attr = 'paid'").fetchall()
+        finally:
+            c.close()
+        self.assertEqual([(a, v) for _e, a, v in vals], [("paid", "100")])
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f2_parent_dir_glob_hijack(self):
+        real_pq = os.path.join(self.tmp, "drop[1]", "a.parquet")
+        sib_pq = os.path.join(self.tmp, "drop1", "a.parquet")
+        self._write_parquet(real_pq, "SELECT 'real' AS tag")
+        self._write_parquet(sib_pq, "SELECT 'other' AS tag")
+        _u, streams = readers.read_with_duckdb(real_pq)
+        self.assertEqual(streams[0].rows, [{"tag": "real"}])
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f2_multi_file_glob_merge(self):
+        real_pq = os.path.join(self.tmp, "x[0-9].parquet")
+        self._write_parquet(real_pq, "SELECT '1' AS id")
+        self._write_parquet(os.path.join(self.tmp, "x1.parquet"), "SELECT '2' AS id")
+        self._write_parquet(os.path.join(self.tmp, "x2.parquet"), "SELECT '3' AS id")
+        _u, streams = readers.read_with_duckdb(real_pq)
+        self.assertEqual(streams[0].rows, [{"id": "1"}])
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f2_glob_escape_edge_filenames_and_control(self):
+        names = [
+            "solo[2].parquet",
+            "weird]name.parquet",
+            "nest[[1]].parquet",
+            "a[1-2].parquet",
+            "plain.parquet",
+            "o'neil[1].parquet",
+        ]
+        if os.name != "nt":
+            names += ["star*1.parquet", "q?1.parquet"]
+        for fname in names:
+            p = os.path.join(self.tmp, "edges", fname)
+            self._write_parquet(p, "SELECT '%s' AS src" % fname.replace("'", "''"))
+        for fname in names:
+            p = os.path.join(self.tmp, "edges", fname)
+            _u, streams = readers.read_with_duckdb(p)
+            self.assertEqual(streams[0].rows, [{"src": fname}], fname)
+        self.assertEqual(readers._duckdb_glob_escape("a*b?c[1].parquet"), "a[*]b[?]c[[]1].parquet")
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f3_timestamptz_utc_without_pytz(self):
+        p = os.path.join(self.tmp, "tz.parquet")
+        self._write_parquet(
+            p,
+            "SELECT * FROM (VALUES "
+            "(1, TIMESTAMPTZ '2026-06-01 12:34:56.789+00'), "
+            "(2, TIMESTAMPTZ '2026-06-01 12:34:56+00'), "
+            "(3, TIMESTAMPTZ '2026-06-01 12:34:56.123456+00'), "
+            "(4, TIMESTAMPTZ '2026-06-01 08:34:56-04:00'), "
+            "(5, CAST(NULL AS TIMESTAMPTZ))"
+            ") AS t(id, ts)",
+        )
+        real_import = builtins.__import__
+
+        def no_pytz(name, *a, **kw):
+            if name == "pytz" or name.startswith("pytz."):
+                raise ModuleNotFoundError("No module named 'pytz'")
+            return real_import(name, *a, **kw)
+
+        saved_pytz = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "pytz" or k.startswith("pytz.")}
+        builtins.__import__ = no_pytz
+        try:
+            _u, streams = readers.read_with_duckdb(p)
+        finally:
+            builtins.__import__ = real_import
+            sys.modules.update(saved_pytz)
+        types = {c["name"]: c["type"] for c in streams[0].columns}
+        self.assertEqual(types["ts"], "datetime")
+        self.assertEqual(
+            [r["ts"] for r in streams[0].rows],
+            [
+                "2026-06-01T12:34:56.789Z",
+                "2026-06-01T12:34:56Z",
+                "2026-06-01T12:34:56.123456Z",
+                "2026-06-01T12:34:56Z",
+                None,
+            ],
+        )
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f4_strict_types_ubigint_hugeint_interval(self):
+        import duckdb
+        p = os.path.join(self.tmp, "types.parquet")
+        self._write_parquet(
+            p,
+            "SELECT "
+            "CAST(18446744073709551615 AS UBIGINT) AS ub, "
+            "INTERVAL 5 DAYS AS iv, "
+            "CAST(42 AS BIGINT) AS bi, "
+            "CAST(1.5 AS DOUBLE) AS dbl, "
+            "TRUE AS flg, "
+            "DATE '2026-06-01' AS d, "
+            "CAST(12.34 AS DECIMAL(18,2)) AS amt",
+        )
+        _u, streams = readers.read_with_duckdb(p)
+        types = {c["name"]: c["type"] for c in streams[0].columns}
+        self.assertEqual(types["ub"], "decimal")
+        self.assertEqual(types["iv"], "string")
+        self.assertEqual(types["bi"], "int64")
+        self.assertEqual(types["dbl"], "double")
+        self.assertEqual(types["flg"], "boolean")
+        self.assertEqual(types["d"], "date")
+        self.assertEqual(types["amt"], "decimal")
+        row = streams[0].rows[0]
+        self.assertEqual(row["ub"], "18446744073709551615")
+        self.assertEqual(row["bi"], "42")
+        self.assertEqual(row["flg"], "true")
+        self.assertEqual(row["d"], "2026-06-01")
+        self.assertEqual(row["amt"], "12.34")
+        # Row table + DuckDB database source map HUGEINT / UHUGEINT / UBIGINT to decimal without int64 overflow
+        tmap = ioc.type_map("duckdb.to.interchange")
+        self.assertEqual(tmap.get("UBIGINT"), "decimal")
+        self.assertEqual(tmap.get("HUGEINT"), "decimal")
+        self.assertEqual(tmap.get("UHUGEINT"), "decimal")
+        self.assertEqual(tmap.get("INTERVAL"), "string")
+        db_dir = tempfile.mkdtemp(prefix="c98_huge_", dir=self.tmp)
+        db_path = os.path.join(db_dir, "huge.duckdb")
+        con = duckdb.connect(db_path)
+        con.execute("CREATE TABLE big (ub UBIGINT, hi HUGEINT, iv INTERVAL);")
+        con.execute("INSERT INTO big VALUES (18446744073709551615, 170141183460469231731687303715884105727, INTERVAL 5 DAYS);")
+        con.close()
+        _u2, db_streams = readers.open_source("duckdb:///" + db_path)
+        db_types = {c["name"]: c["type"] for c in db_streams[0].columns}
+        self.assertEqual(db_types["ub"], "decimal")
+        self.assertEqual(db_types["hi"], "decimal")
+        self.assertEqual(db_types["iv"], "string")
+        self.assertEqual(db_streams[0].rows[0]["ub"], "18446744073709551615")
+        self.assertEqual(db_streams[0].rows[0]["hi"], "170141183460469231731687303715884105727")
+        shutil.rmtree(db_dir)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f4_nested_list_struct_map_refused(self):
+        cases = [
+            ("list.parquet", "SELECT [1, 2] AS xs"),
+            ("struct.parquet", "SELECT {'a': 1} AS obj"),
+            ("map.parquet", "SELECT MAP {'k': 1} AS mp"),
+            ("array.parquet", "SELECT [1, 2]::INTEGER[2] AS arr"),
+        ]
+        for fname, sql in cases:
+            p = os.path.join(self.tmp, fname)
+            self._write_parquet(p, sql)
+            with self.subTest(case=fname):
+                with self.assertRaises(ioc.IORefused):
+                    readers.read_with_duckdb(p)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f4_read_with_duckdb_closes_connection(self):
+        import duckdb
+        good = os.path.join(self.tmp, "close_ok.parquet")
+        bad = os.path.join(self.tmp, "close_bad.parquet")
+        self._write_parquet(good, "SELECT 1 AS id")
+        self._write_parquet(bad, "SELECT [1, 2] AS xs")
+        closed = []
+        real_connect = duckdb.connect
+
+        class TrackedConn:
+            def __init__(self, inner):
+                self._inner = inner
+
+            def close(self):
+                closed.append(True)
+                return self._inner.close()
+
+            def __getattr__(self, name):
+                return getattr(self._inner, name)
+
+        def tracked_connect(*a, **kw):
+            return TrackedConn(real_connect(*a, **kw))
+
+        with mock.patch.object(duckdb, "connect", side_effect=tracked_connect):
+            readers.read_with_duckdb(good)
+            with self.assertRaises(ioc.IORefused):
+                readers.read_with_duckdb(bad)
+        self.assertEqual(len(closed), 2)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_f6_open_source_and_read_database_duckdb(self):
+        import duckdb
+        d = tempfile.mkdtemp(prefix="c98_db_", dir=self.tmp)
+        db_path = os.path.join(d, "src.duckdb")
+        con = duckdb.connect(db_path)
+        con.execute('CREATE TABLE items ("a,b" VARCHAR PRIMARY KEY, paid DECIMAL(18,2));')
+        con.execute("INSERT INTO items VALUES ('k1', 12.50), ('k2', 30.00);")
+        con.close()
+        used, streams = readers.open_source("duckdb:///" + db_path)
+        self.assertEqual(used, ["duckdb-files"])
+        self.assertEqual(len(streams), 1)
+        self.assertEqual(streams[0].name, "items")
+        self.assertEqual(streams[0].key, ["a,b"])
+        self.assertEqual(streams[0].rows, [{"a,b": "k1", "paid": "12.50"}, {"a,b": "k2", "paid": "30"}])
+        # Connection must be closed so the file can be removed on Windows
+        shutil.rmtree(d)
+        self.assertFalse(os.path.exists(d))
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_kv_metadata_decode_roundtrip(self):
+        p = os.path.join(self.tmp, "meta[1].parquet")
+        payload = json.dumps({
+            "table": "claims",
+            "key": ["claim_id"],
+            "entity_id": "claim_id",
+            "comment": "O'Neil's claims",
+            "meanings": {"paid": "Paid amount in USD"},
+        })
+        self._write_parquet(
+            p,
+            "SELECT 'c1' AS claim_id, CAST(42.50 AS DECIMAL(18,2)) AS paid",
+            kv={"derpybase": payload},
+        )
+        _u, streams = readers.read_with_duckdb(p)
+        s = streams[0]
+        self.assertEqual(s.name, "claims")
+        self.assertEqual(s.key, ["claim_id"])
+        self.assertEqual(s.entity_id, "claim_id")
+        self.assertEqual(s.comment, "O'Neil's claims")
+        comments = {c["name"]: c["comment"] for c in s.columns}
+        self.assertEqual(comments["paid"], "Paid amount in USD")
+        # Invalid derpybase key metadata is refused just like read_arrow
+        bad_p = os.path.join(self.tmp, "meta_bad.parquet")
+        self._write_parquet(
+            bad_p,
+            "SELECT 'c1' AS claim_id",
+            kv={"derpybase": json.dumps({"key": ["missing_col"]})},
+        )
+        with self.assertRaises(ioc.IORefused):
+            readers.read_with_duckdb(bad_p)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -146,8 +146,8 @@ class Checks(unittest.TestCase):
                  {'source': 's', 'finding': '3', 'family': 'x', 'class': 'didnt_know'},
                  {'source': 't', 'finding': '1', 'family': 'x', 'class': 'didnt_know'}]
         rows = flows.takes_table(ours, takes)
-        self.assertIn('| x | s | 3 | 2 | 1 | 0 | 0 | 1 of 2 |', rows)
-        self.assertIn('| x | t | 1 | 0 | 1 | 0 | 0 |  |', rows)
+        self.assertIn('| x | s | 3 | 2 | 1 | 0 | 0 | 0 | 1 of 2 |', rows)
+        self.assertIn('| x | t | 1 | 0 | 1 | 0 | 0 | 0 |  |', rows)
 
 
 

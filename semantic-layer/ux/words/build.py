@@ -15,6 +15,7 @@ a column no program reads."""
 import argparse
 import base64
 import csv
+import fractions
 import datetime as dt
 import os
 import subprocess
@@ -78,12 +79,12 @@ def trace(T, p, lanes, spaces):
     except (TypeError, KeyError, AttributeError):
         v = "held"
     steps, edge = {}, ""
-    for _, name, out in tr:
+    for _, name, out in tr:   # the first step that passes a lane's edge is where the compiled program stops (C53-F9)
         steps[name] = show(out)
-        if isinstance(out, (int, float)) and not isinstance(out, bool):
-            if isinstance(out, float) and not out.is_integer():
+        if isinstance(out, (int, float, fractions.Fraction)) and not isinstance(out, bool) and not edge:
+            if out != int(out):
                 edge = "fraction"
-            elif abs(out) > 2147483647 and not edge:
+            elif abs(out) > 2147483647:
                 edge = "wide"
     return {"answer": show(v), "steps": steps, "edge": edge}
 
@@ -125,11 +126,13 @@ def data():
                 key = n["nudge"] + ":" + str(d)
                 runs[key] = {"lanes": lanes, "progs": {p: trace(T, p, lanes, k == 10) for p in progs}}
         cast.append({"id": b["id"], "buster": b["buster"], "row": i, "should": b["what the dashboard should do"], "lanes": base, "runs": runs})
+    shows = {r["word"]: r["shows"] for r in rows("shows.csv")}
     programs = []
     for p, prog in progs.items():
         c_src = to_lang.Writer(prog, B.slug(p), "c").source()
         programs.append({"program": p, "export": B.slug(p), "inputs": prog.inputs, "gives": prog.answer,
                          "kind": [x for x in prog.steps if x["name"] == prog.answer][0]["kind"],
+                         "shows": shows.get([x for x in prog.steps if x["name"] == prog.answer][0]["word"], "number"),
                          "says": T.programs[(p, B.SCOPE)]["says"], "about": T.programs[(p, B.SCOPE)]["about"],
                          "steps": [{"name": r["name"], "word": r["word"], "args": r["args"]} for r in T.steps[(p, B.SCOPE)]],
                          "c": c_src[c_src.index("\nvoid ") + 1:]})

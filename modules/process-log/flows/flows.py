@@ -291,14 +291,14 @@ def takes_table(slips, takes):
     groups = {}
     for t in takes:
         groups.setdefault((t['family'], t['source']), []).append(t)
-    out = ['| family | audit | findings | knew_missed | didnt_know | not a slip | duplicate | agrees with Claude |',
-           '|---|---|---|---|---|---|---|---|']
+    out = ['| family | audit | findings | knew_missed | didnt_know | not a slip | duplicate | held | agrees with Claude |',
+           '|---|---|---|---|---|---|---|---|---|']
     for (fam, src), rows in sorted(groups.items(), key=lambda kv: (kv[0][0], -len(kv[1]))):
-        n = {c: sum(1 for r in rows if r['class'] == c) for c in ('knew_missed', 'didnt_know', 'not_a_slip', 'duplicate')}
+        n = {c: sum(1 for r in rows if r['class'] == c) for c in ('knew_missed', 'didnt_know', 'not_a_slip', 'duplicate', 'held')}
         both = [r for r in rows if (src, r['finding']) in ours]
         agree = '%d of %d' % (sum(1 for r in both if ours[(src, r['finding'])] == r['class']), len(both)) if both else ''
-        out.append('| %s | %s | %d | %d | %d | %d | %d | %s |' % (fam, src, len(rows), n['knew_missed'], n['didnt_know'],
-                                                               n['not_a_slip'], n['duplicate'], agree))
+        out.append('| %s | %s | %d | %d | %d | %d | %d | %d | %s |' % (fam, src, len(rows), n['knew_missed'], n['didnt_know'],
+                                                                    n['not_a_slip'], n['duplicate'], n['held'], agree))
     return out
 
 

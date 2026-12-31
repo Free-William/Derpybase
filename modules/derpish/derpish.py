@@ -997,6 +997,8 @@ def same_value(a, b):
 def ending_of(t):
     if isinstance(t, Held):
         return t
+    if not isinstance(t, str):
+        return Held("file name must be text", "cannot judge")
     if any(ord(c) < 32 or ord(c) == 127 for c in t):
         return Held("control character in file name")
     return t.rsplit(".", 1)[1].lower() if "." in t else ""

@@ -35,7 +35,7 @@ select{background:#151937;border:1px solid var(--line);border-radius:8px;padding
 #tip.on{opacity:1}#tip.pin{pointer-events:auto;border-color:var(--gold)}
 #tip .call{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;color:#0a0c1c}
 #tip .bub{margin:6px 0 4px;padding:7px 10px;border-radius:12px 12px 12px 3px;background:rgba(255,255,255,.07);font-style:italic}
-#tip .why{color:var(--sub);font-size:12px}#tip ul{margin:6px 0 0;padding-left:16px;font-size:12px}#tip li.late{color:var(--gold)}
+#tip .why{color:var(--sub);font-size:12px}#tip .gem{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}#tip .gem .v{display:inline-block;border-radius:99px;padding:0 7px;margin:2px 4px 0 0;font-size:11px;font-weight:600;color:#0a0c1c}#tip .gem .risk{color:var(--sub);margin-top:3px}#tip ul{margin:6px 0 0;padding-left:16px;font-size:12px}#tip li.late{color:var(--gold)}
 #side{position:absolute;right:14px;top:66px;width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;z-index:4;backdrop-filter:blur(8px)}
 #side h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--sub)}
 #side .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}#side .row span:first-child{width:96px}
@@ -133,6 +133,8 @@ const D = /*DATA*/null;
     D.trees.forEach(t => { if (t.vis) { const tx = el('text', { class: 'tree', x: t.x, y: t.y, 'text-anchor': Math.cos(t.a) > 0.2 ? 'start' : Math.cos(t.a) < -0.2 ? 'end' : 'middle' }, gt); tx.textContent = t.label; } });
     paint();
   }
+  const GEM = '#c78bff', VERDICT = { yes: '#38e1c4', later: '#ffd166', no: '#ff6b6b' };
+  const gemLean = n => { if (!n.gem || !n.gem.scores.length) return ''; const v = n.gem.scores.map(s => s.build); return v.filter(x => x === 'yes').length * 2 >= v.length ? 'yes' : v.includes('no') && !v.includes('yes') ? 'no' : 'later'; };
   function onPath(n) { const s = new Set(); let p = state.pin; while (p) { s.add(p.id); p = byId[p.parent]; } return s.has(n.id); }
   function paint() {
     const t = state.t, path = state.pin;
@@ -144,7 +146,9 @@ const D = /*DATA*/null;
       n.dot.setAttribute('fill', seen ? c.colour : '#3a3f6e');
       n.dot.setAttribute('fill-opacity', seen ? (n.call === 'walked' || n.call === 'root' ? 1 : 0.55) : 0.5);
       const lost = seen && gone(n);
-      n.dot.setAttribute('stroke', hot ? '#ffd166' : lost ? '#ff4d4d' : 'none'); n.dot.setAttribute('stroke-width', hot || lost ? 2 : 0);
+      const gem = seen && !hot && !lost && n.gem;
+      n.dot.setAttribute('stroke', hot ? '#ffd166' : lost ? '#ff4d4d' : gem ? GEM : 'none'); n.dot.setAttribute('stroke-width', hot || lost ? 2 : gem ? 1.6 : 0);
+      n.dot.setAttribute('stroke-dasharray', gem && gemLean(n) !== 'yes' ? '2 2' : '');
       if (lost) n.dot.setAttribute('fill-opacity', 0.25);
       if (n.edge) {
         n.edge.setAttribute('stroke', seen ? c.colour : '#2a2f5c');
@@ -242,7 +246,9 @@ const D = /*DATA*/null;
     T.replaceChildren(...[h('span', { class: 'call', style: 'background:' + c.colour }, c.label), ' ', h('span', { style: 'color:var(--sub);font-size:12px' }, treeLabel(n.tree) + ' · depth ' + n.depth + (n.p ? ' · forecast ' + Math.round(n.p * 100) + '%' : '')),
       h('div', { style: 'margin-top:6px' }, n.ask), n.bubble && h('div', { class: 'bub' }, n.bubble),
       n.why && h('div', { class: 'why' }, 'Why: ' + n.why + (n.instead ? ' Instead: ' + n.instead + '.' : '') + (n.origin === 'reconstructed' ? ' (written afterwards from the records)' : '')),
-      n.finds.length && h('ul', {}, n.finds.map(f => h('li', { class: f.late ? 'late' : '' }, [h('b', { style: 'color:' + K(f).colour }, K(f).label + (f.late ? ', late' : '') + ':'), ' ' + f.said])))].filter(Boolean));
+      n.finds.length && h('ul', {}, n.finds.map(f => h('li', { class: f.late ? 'late' : '' }, [h('b', { style: 'color:' + K(f).colour }, K(f).label + (f.late ? ', late' : '') + ':'), ' ' + f.said]))),
+      n.gem && h('div', { class: 'gem' }, [h('b', { style: 'color:' + GEM }, '◆ Crossing idea: ' + n.gem.gem), ' (' + n.gem.from + ', reuses ' + n.gem.reuses + ')', h('div', {}, n.gem.scores.map(s => h('span', { class: 'v', style: 'background:' + VERDICT[s.build], title: s.test }, s.by + ': ' + s.build))),
+        n.gem.scores.length && h('div', { class: 'risk' }, 'Break it first: ' + n.gem.scores[n.gem.scores.length - 1].test)].filter(Boolean))].filter(Boolean));
     T.classList.add('on');
     const x = Math.min(innerWidth - 360, (e.clientX || 0) + 14), y = Math.min(innerHeight - T.offsetHeight - 10, (e.clientY || 0) + 14);
     T.style.left = x + 'px'; T.style.top = Math.max(60, y) + 'px';
@@ -259,6 +265,7 @@ const D = /*DATA*/null;
     { id: 'walks', name: 'walks.csv', meta: W + ' walks, each by a fresh agent blind to the others', svg: mini(walked.map(n => n.finds.length), '#38e1c4'), match: n => n.walk >= 0 },
     { id: 'finds', name: 'finds.csv', meta: walked.reduce((s, n) => s + n.finds.length, 0) + ' finds, by kind', svg: mini(D.kinds.map(k => walked.reduce((s, n) => s + n.finds.filter(f => f.kind === k.kind).length, 0)), '#7ae0ff'), match: n => n.finds.length > 0 },
     { id: 'late', name: 'finds.csv · late', meta: 'finds no forecast saw coming', svg: mini(walked.map(n => n.finds.filter(f => f.late).length), '#ffd166'), match: n => n.finds.some(f => f.late) },
+    { id: 'gems', name: 'gem_scores.csv', meta: D.nodes.filter(n => n.gem).length + ' crossing ideas on branches, scored yes, later or no by ' + new Set(D.nodes.flatMap(n => n.gem ? n.gem.scores.map(s => s.by) : [])).size + ' blind scorers', svg: mini(['yes', 'later', 'no'].map(v => D.nodes.reduce((a, n) => a + (n.gem ? n.gem.scores.filter(s => s.build === v).length : 0), 0)), GEM), match: n => !!n.gem },
     { id: 'personas', name: 'personas.csv', meta: D.personas.map(p => p.persona).join(', '), svg: mini(D.personas.map(p => D.nodes.filter(n => n.persona === p.persona).length), '#ff5fa2'), match: () => true }
   ];
   $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', 'data-o': o.id }, [h('b', {}, o.name), h('div', { class: 'meta' }, o.meta)]); d.insertAdjacentHTML('beforeend', o.svg); return d; }));

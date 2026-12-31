@@ -15,3 +15,19 @@
 **Hand-off.** There are eight arms: two stage-1 runs on their own, and six full chains. They are blinded as arm-A to arm-H: archetype names are scrubbed from the text and cards are withheld from the tickets. The text records (summaries and log rows) are in `runs-claude/`. The full folders, with workbooks and pictures, are zipped in the project's shared folder. The arm-to-cast mapping is kept apart from them, and its hash is in `runs-claude/mapping.sha256`. Pictures were not scrubbed and may still name a reviewer. Scoring against `key.sha256` is still to do.
 
 **First reading (not scored).** Neither stage-1 run had the checks for its own re-run tested. The stage-2 and stage-3 reviewers then found a real bug in one shipped workbook: the date-swap check reads the wrong cell. Four of the six reviewers on that trail found it on their own. On the other trail they found that the check limit hides a 2027 date swap. Both plain stage-3 reviewers built the board page as a sheet inside the volunteers' workbook, and one Rivet made the Summary sheet print as the board page. That is a better route for requirements 4 and 5. Rivet broke the workbook 9 to 10 ways and found three silent failures on each trail. Patch found that a month's overdue rate settles only after the next month ends, and proposed counting by due month.
+
+## Scores, Claude arm (scored 2026-12-31 by the "Try a three-pass archetype review chain" thread)
+
+`scores.csv` scores every arm against the sealed key. The key has 9 planted traps and 6 planted better routes. Every stage 1 scored 13. The best chains reached 14.5: Skye then Patch, on both trails. The plain control reached 13 on one trail and 14 on the other.
+
+- **Missed by every arm.** No arm fixed T3: every reviewer kept the swapped-date loans as on time.
+- **Unplanted finds.** Passes 2 and 3 made 28 finds, and 22 of them were unplanted (13 serious).
+- **Shipped defects among them.** Four are defects in a shipped workbook:
+  - C10 reads B11 instead of B10.
+  - "Delete rows" deletes the formula rows too.
+  - The fixed limit of 39 hides a 2027 date swap.
+  - The exports run to 9 Jan 2027, so the mixed cut-off pulls December down.
+- **Pass 3 against pass 2.** Pass 3 found 10 serious items, against 5 for pass 2.
+- **Kin against plain.** The kin reviewers diverged, each by its own lens. Both plain pass-3 reviewers converged on putting the board page in the workbook. Patch found the C10 bug without seeing the logs.
+
+**Limits.** There was one run per arm. The scorer wrote the key and is the same model family as the helpers. The key (`key.csv`, hash in `key.sha256`) stays out of the repo until the Codex/Antigravity run of the same task has been scored, so that run can't see it.

@@ -508,6 +508,9 @@ def _duckdb_interchange_type(typ, back, path, col_name):
 def _duckdb_select_expr(name, typ):
     q = _duckdb_qi(name)
     t = " ".join(str(typ).upper().split())
+    if t == "TIMESTAMP_NS":
+        # Python datetime truncates to microseconds. Keep DuckDB's full fraction.
+        return "replace(CAST(%s AS VARCHAR), ' ', 'T') AS %s" % (q, q)
     if t in ("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE"):
         # Format TIMESTAMPTZ as UTC ISO-8601 text in SQL via timezone('UTC', col) so Python never needs pytz or
         # host-local TZ, even on locked read-only DuckDB connections where SET TimeZone is disallowed (C98-F3)

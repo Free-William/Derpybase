@@ -28,6 +28,13 @@ try { fs.writeFileSync(rows, keep.split('\n').filter(l => !l.startsWith('dropped
   const n = await p.evaluate(() => { const x = WALK.D.nodes.find(n => n.bubble && n.walk >= 0); return [x.x, x.y + 52, x.bubble]; });
   await p.mouse.move(n[0], n[1]); await p.waitForTimeout(200);
   ok(await p.evaluate(b => document.getElementById('tip').classList.contains('on') && document.getElementById('tip').textContent.includes(b), n[2]), 'W-07 hovering a branch shows its thought bubble in plain English');
+  // what if (Gemini): switch an asker off and stop the walks shallower; the missed finds are counted on the same frame
+  const wi = await p.evaluate(() => { const v = document.querySelector('#voices .chip'); const want = WALK.D.nodes.filter(n => n.walk >= 0 && (n.persona || 'asker') === v.dataset.v).reduce((a, n) => a + n.finds.length, 0); v.click(); return [want, document.getElementById('missed').textContent, v.dataset.v]; });
+  ok(wi[0] > 0 && wi[1].startsWith(wi[0] + ' finds missed'), 'W-12 switching off the ' + wi[2] + ' asker counts its ' + wi[0] + ' finds as missed (' + wi[1].slice(0, 40) + ')');
+  await p.evaluate(() => { document.querySelector('#voices .chip').click(); const d = document.getElementById('depth'); d.value = 1; d.dispatchEvent(new Event('input')); });
+  const deep = await p.evaluate(() => [WALK.D.nodes.filter(n => n.walk >= 0 && n.depth > 1).reduce((a, n) => a + n.finds.length, 0), document.getElementById('missed').textContent, [...document.querySelectorAll('#svg circle.node')].filter(c => c.getAttribute('stroke') === '#ff4d4d').length]);
+  ok(deep[1].startsWith(deep[0] + ' finds missed') && deep[2] > 0, 'W-13 stopping at depth 1 misses every deeper find (' + deep[0] + ') and rings the lost walks red (' + deep[2] + ')');
+  await p.evaluate(() => { const d = document.getElementById('depth'); d.value = d.max; d.dispatchEvent(new Event('input')); });
   await p.click('.chip[data-t="groovy"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => WALK.D.nodes.filter(n => n.vis).every(n => n.tree === 'groovy') && document.querySelectorAll('#svg circle.node').length === WALK.D.nodes.filter(n => n.tree === 'groovy').length), 'W-08 a tree chip shows that tree alone');
   await p.click('#dtab'); await p.waitForTimeout(400);

@@ -42,6 +42,10 @@ select{background:#151937;border:1px solid var(--line);border-radius:8px;padding
 #side .track{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}#side .track i{display:block;height:100%;border-radius:5px;width:0;transition:width .35s}
 #side .n{width:26px;text-align:right;font-variant-numeric:tabular-nums}
 #now{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;min-height:72px}#now .ask{color:var(--ink)}#now .bub{color:var(--acc);font-style:italic;margin-top:4px}
+#whatif{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}#whatif small{text-transform:none;letter-spacing:0;font-weight:400}
+#voices{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}#voices .chip{padding:2px 8px;font-size:11.5px}#voices .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.dep{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}.dep input{flex:1;accent-color:var(--acc2)}
+#missed{font-size:12px;margin-top:4px;min-height:34px}#missed b{color:#ff4d4d}
 #legend{display:flex;gap:10px;margin-top:8px;font-size:11px;color:var(--sub);flex-wrap:wrap}#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 @media (max-width:900px){#side{display:none}#clock{min-width:0}}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
@@ -51,7 +55,10 @@ select{background:#151937;border:1px solid var(--line);border-radius:8px;padding
 <div id="stage"><canvas id="gl" aria-hidden="true"></canvas><svg id="svg" role="img" aria-label="Terrain trees: every branch walked, tabled or dropped"></svg></div>
 <aside id="drawer"><div class="in"><h2>What's inside: the rows</h2><p class="sub">Every mark on the stage is a row from modules/terrain. Hover one to light what it feeds.</p><div id="objs"></div></div>
   <div class="tab"><button id="dtab" aria-expanded="false">The rows</button></div></aside>
-<div id="side" aria-live="polite"><h3>What the walks turned up</h3><div id="kinds"></div><div id="legend"></div><div id="now"></div></div>
+<div id="side" aria-live="polite"><h3>What the walks turned up</h3><div id="kinds"></div><div id="legend"></div>
+  <div id="whatif"><h3>What if <small>(an idea from Gemini)</small></h3><div id="voices" role="group" aria-label="Which askers walk"></div>
+  <label class="dep">Stop the walks at depth <b id="depv"></b><input id="depth" type="range" min="1" step="1"></label><div id="missed" aria-live="polite"></div></div>
+  <div id="now"></div></div>
 <div id="tip" role="tooltip"></div>
 <div id="bar"><button id="play" aria-label="Play">▶</button><input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Walk timeline"><div id="clock"></div></div>
 <script>
@@ -70,7 +77,10 @@ const D = /*DATA*/null;
   const shownAt = n => n.walk >= 0 ? n.walk : !n.parent ? -1 : n.parent && byId[n.parent] ? Math.max(-1, reach(byId[n.parent])) : -1;
   function reach(n) { return n.walk >= 0 ? n.walk : !n.parent ? -1 : reach(byId[n.parent]); }
   D.nodes.forEach(n => n.at = shownAt(n));
-  const state = { tree: 'all', t: calm ? W : 0, playing: !calm, speed: 1, pin: null, hover: null };
+  const state = { tree: 'all', t: calm ? W : 0, playing: !calm, speed: 1, pin: null, hover: null, off: {}, stop: 0 };
+  const maxDepth = Math.max(...D.nodes.map(n => n.depth)); state.stop = maxDepth;
+  // what if a voice never asked, or the walks stopped shallower: those walks never happen, and their finds are missed
+  const gone = n => n.walk >= 0 && (state.off[n.persona || 'asker'] || n.depth > state.stop);
 
   // ---- layout: each tree a fan in its own sector; depth is the radius, leaves share the angle in tree order ----
   let cx = 0, cy = 0, R = 0;
@@ -133,7 +143,9 @@ const D = /*DATA*/null;
       n.dot.setAttribute('r', seen ? r : 2);
       n.dot.setAttribute('fill', seen ? c.colour : '#3a3f6e');
       n.dot.setAttribute('fill-opacity', seen ? (n.call === 'walked' || n.call === 'root' ? 1 : 0.55) : 0.5);
-      n.dot.setAttribute('stroke', hot ? '#ffd166' : 'none'); n.dot.setAttribute('stroke-width', hot ? 2 : 0);
+      const lost = seen && gone(n);
+      n.dot.setAttribute('stroke', hot ? '#ffd166' : lost ? '#ff4d4d' : 'none'); n.dot.setAttribute('stroke-width', hot || lost ? 2 : 0);
+      if (lost) n.dot.setAttribute('fill-opacity', 0.25);
       if (n.edge) {
         n.edge.setAttribute('stroke', seen ? c.colour : '#2a2f5c');
         n.edge.setAttribute('stroke-opacity', hot ? 0.95 : seen ? (n.call === 'walked' ? 0.55 : 0.28) : 0.35);
@@ -203,10 +215,13 @@ const D = /*DATA*/null;
   // ---- linked panel: what the walks so far turned up, and the walk in hand in plain English ----
   function side() {
     const t = state.t, count = {}; D.kinds.forEach(k => count[k.kind] = 0);
-    let late = 0; walked.forEach(n => { if (n.walk < t && n.vis) n.finds.forEach(f => { count[f.kind] = (count[f.kind] || 0) + 1; if (f.late) late++; }); });
+    let late = 0; walked.forEach(n => { if (n.walk < t && n.vis && !gone(n)) n.finds.forEach(f => { count[f.kind] = (count[f.kind] || 0) + 1; if (f.late) late++; }); });
     const max = Math.max(1, ...D.nodes.filter(n => n.vis).map(() => 0), ...D.kinds.map(k => walked.filter(n => n.vis).reduce((s, n) => s + n.finds.filter(f => f.kind === k.kind).length, 0)));
     const bar = (label, n, colour, lcol) => h('div', { class: 'row' }, [h('span', lcol ? { style: 'color:' + lcol } : {}, label), h('span', { class: 'track' }, h('i', { style: 'width:' + (100 * n / max) + '%;background:' + colour })), h('span', { class: 'n' }, String(n))]);
     $('kinds').replaceChildren(...D.kinds.map(k => bar(k.label, count[k.kind], k.colour)), bar('Late finds', late, 'var(--gold)', 'var(--gold)'));
+    const lost = walked.filter(n => n.walk < t && n.vis && gone(n)), lf = lost.reduce((a, n) => a + n.finds.length, 0), ll = lost.reduce((a, n) => a + n.finds.filter(f => f.late).length, 0);
+    $('depv').textContent = state.stop === maxDepth ? 'any' : state.stop;
+    $('missed').replaceChildren(...(lost.length ? [h('b', {}, lf + ' finds missed'), ' from ' + lost.length + ' walks that never happen' + (ll ? ', ' + ll + ' of them late finds no forecast saw.' : '.')] : ['Switch off an asker or stop the walks shallower to see which finds would never have turned up.']));
     const i = Math.min(W - 1, Math.floor(t)), n = walked[i];
     $('now').replaceChildren(...(n && t > 0
       ? [h('div', { style: 'color:var(--sub)' }, 'Walk ' + (i + 1) + ' of ' + W + ' · ' + treeLabel(n.tree) + ' · ' + n.persona), h('div', { class: 'ask' }, '“' + n.ask.slice(0, 160) + (n.ask.length > 160 ? '…' : '') + '”'), n.bubble && h('div', { class: 'bub' }, n.bubble)]
@@ -258,6 +273,11 @@ const D = /*DATA*/null;
   const chips = [{ tree: 'all', label: 'All trees' }].concat(D.trees);
   $('trees').replaceChildren(...chips.map(t => h('button', { class: 'chip', 'data-t': t.tree, 'aria-pressed': t.tree === state.tree, title: t.about || 'Every tree at once' }, t.label)));
   $('trees').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.tree = b.dataset.t; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); layout(); });
+  const voices = [...new Set(D.nodes.filter(n => n.walk >= 0).map(n => n.persona || 'asker'))];
+  $('voices').replaceChildren(...voices.map(v => h('button', { class: 'chip', 'data-v': v, 'aria-pressed': 'true', title: ((D.personas.find(p => p.persona === v) || {}).who) || 'The asks the team foresaw' }, v)));
+  $('voices').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.off[b.dataset.v] = !state.off[b.dataset.v]; b.setAttribute('aria-pressed', !state.off[b.dataset.v]); paint(); });
+  $('depth').max = maxDepth; $('depth').value = maxDepth;
+  $('depth').addEventListener('input', e => { state.stop = +e.target.value; paint(); });
   $('legend').replaceChildren(...D.calls.map(c => h('span', {}, [h('i', { style: 'background:' + c.colour }), c.label])), h('span', {}, [h('i', { style: 'background:var(--gold)' }), 'Late find']));
   const setPlay = on => { state.playing = on; $('play').textContent = on ? '❚❚' : '▶'; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   $('play').addEventListener('click', () => { if (state.t >= W) state.t = 0; setPlay(!state.playing); });
@@ -274,7 +294,7 @@ const D = /*DATA*/null;
       const before = Math.floor(state.t);
       state.t = Math.min(W, state.t + dt * state.speed / 0.7);
       const after = Math.floor(state.t);
-      for (let k = before; k < after; k++) if (walked[k] && walked[k].vis) burst(walked[k]);
+      for (let k = before; k < after; k++) if (walked[k] && walked[k].vis && !gone(walked[k])) burst(walked[k]);
       if (after !== before || state.t >= W) paint();
       if (state.t >= W) setPlay(false);
     }

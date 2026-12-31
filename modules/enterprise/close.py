@@ -55,7 +55,17 @@ def receive(s):
         files[name] = r["sha256"]
         # every listed CSV has its row count checked, not only the two feeds the close reads (break-it ENT-03)
         if r["feed"] in ("MCD_ROSTER", "CAP_820") or name.lower().endswith(".csv"):
-            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
+            reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""))
+            names = reader.fieldnames or []
+            rows = []
+            for row in reader:
+                # B43 (spec/busters.csv: strip BOM; drop repeated headers): only an exact repeat of the header line is
+                # dropped, and held with its line so the person sees it. With a repeated column name a row could only
+                # look like the header, so nothing is dropped there (codex on derpy 12-31: Feb 2025 stopped at 112 vs 111)
+                if len(set(names)) == len(names) and None not in row and [row[n] for n in names] == names:
+                    s["holds"].append(("receive", reader.line_num, "repeated header dropped", name))
+                    continue
+                rows.append(row)
             if len(rows) != int(r["rows"]):
                 raise ValueError("row count " + name)
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):

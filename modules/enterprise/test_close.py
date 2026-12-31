@@ -32,14 +32,15 @@ class Close(unittest.TestCase):
                     "r6,M6,2025-01,2025-01,A,40.00,", "r7,M1,2025-01,2024-12,A,-10.00,retro"]
         self.drop()
 
-    def drop(self):
+    def drop(self, rows=None):
         with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow("delivery_month feed file rows bytes sha256".split())
             for name, lines in (("MCD_ROSTER", self.roster), ("CAP_820", self.cap)):
                 data = ("\n".join(lines) + "\n").encode()
                 (self.folder / name).write_bytes(data)
-                w.writerow([self.month, name, name, len(lines)-1, len(data), hashlib.sha256(data).hexdigest()])
+                w.writerow([self.month, name, name, (rows or {}).get(name, len(lines)-1), len(data),
+                            hashlib.sha256(data).hexdigest()])
 
     def test_handoff(self):
         rows = close.config("close-steps")
@@ -284,6 +285,45 @@ class BreakItRest(Close):
             csv.writer(f).writerow([self.month, "EXTRA", "EXTRA.csv", 999999, len(data),
                                     hashlib.sha256(data).hexdigest()])
         with self.assertRaisesRegex(ValueError, "receive: row count EXTRA.csv"):
+            close.run(self.root, self.month)
+
+    def extra(self, name, data, rows):
+        (self.folder / name).write_bytes(data)
+        with (self.folder.parent / "MANIFEST.csv").open("a", newline="") as f:
+            csv.writer(f).writerow([self.month, name.split(".")[0], name, rows, len(data),
+                                    hashlib.sha256(data).hexdigest()])
+
+    def test_b43_a_repeated_header_is_dropped_and_held_not_counted(self):
+        # codex on derpy 12-31: GWIC_FACILITIES_202502.csv (B43: BOM + header twice) stopped the Feb 2025 close at
+        # 112 records vs 111 declared. busters.csv says strip the BOM and drop repeated headers; the person sees it.
+        self.extra("FAC.csv", b"\xef\xbb\xbffacility_id,name\nF1,North\nfacility_id,name\nF2,South\n", 2)
+        s = close.run(self.root, self.month)
+        self.assertIn(("receive", 3, "repeated header dropped", "FAC.csv"), s["holds"])
+
+    def test_b43_a_repeated_header_in_a_read_feed_never_reaches_the_close(self):
+        plain = close.run(self.root, self.month)
+        self.roster.insert(3, self.roster[0])
+        self.cap.insert(2, self.cap[0])
+        self.drop({"MCD_ROSTER": len(self.roster) - 2, "CAP_820": len(self.cap) - 2})   # the records, not the lines
+        s = close.run(self.root, self.month)
+        self.assertEqual((s["matched"], s["tickets"], s["dashboard"]), (plain["matched"], plain["tickets"], plain["dashboard"]))
+        self.assertIn(("receive", 4, "repeated header dropped", "MCD_ROSTER"), s["holds"])
+        self.assertIn(("receive", 3, "repeated header dropped", "CAP_820"), s["holds"])
+
+    def test_b43_only_an_exact_repeat_is_dropped(self):
+        # a near-header is a record: it still counts, so a manifest that left it out is refused
+        for i, near in enumerate(("facility_id,name ", "Facility_id,name", "facility_id,name,", "facility_id")):
+            name = "NEAR%d.csv" % i
+            self.extra(name, ("facility_id,name\nF1,North\n%s\n" % near).encode(), 1)
+            with self.assertRaisesRegex(ValueError, "receive: row count " + name):
+                close.run(self.root, self.month)
+            (self.folder / name).unlink()
+            self.drop()
+
+    def test_b43_a_header_with_a_repeated_name_is_never_dropped(self):
+        # a,b,a reads as {a: last, b}: a row "x,b,a" would look like the header, so with repeated names nothing is dropped
+        self.extra("DUP.csv", b"a,b,a\n1,2,3\nx,b,a\n", 1)
+        with self.assertRaisesRegex(ValueError, "receive: row count DUP.csv"):
             close.run(self.root, self.month)
 
     def test_ent04_an_unknown_task_kind_is_refused(self):

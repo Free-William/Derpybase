@@ -79,6 +79,7 @@ main{padding:1rem;padding-right:3.2rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 .less *,.less *::before,.less *::after{transition:none!important;animation:none!important}
 </style>
+<style>/*FEEL_CSS*/</style>
 </head>
 <body>
 <header>
@@ -90,7 +91,6 @@ main{padding:1rem;padding-right:3.2rem}
   </div>
   <label class="sub">Epic <select id="epic"><option value="">all</option></select></label>
   <button class="btn" id="flat" hidden aria-pressed="false" title="Show what the roads become as Jira sub-tasks">Flatten to Jira</button>
-  <button class="btn" id="snd" aria-pressed="false" title="Sound is off until you turn it on (m)">♪ off</button>
 </header>
 <main id="main"></main>
 <aside id="side" aria-label="Details and what Jira can't hold">
@@ -104,9 +104,10 @@ main{padding:1rem;padding-right:3.2rem}
   </div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>/*FEEL_JS*/</script>
 <script>
 'use strict';
-const D = /*LENS-DATA*/null;
+const D = /*DATA*/null;
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); } for (const k of kids) if (k) e.append(k); return e; };
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -114,17 +115,10 @@ const sv = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for
 const store = {get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
 if (store.get('derpy-motion') === 'less' || /[?&]motion=less/.test(location.search)) document.documentElement.classList.add('less');
 
-// sound: off until turned on, remembered under Studio's own key; every sound also shows as a caption
-let sound = store.get('derpy-sound') === 'on', ac = null;
-function cue(f, caption) {
-  toast(caption);
-  if (!sound) return;
-  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.08, ac.currentTime + .01); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .18);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .2); } catch (e) {}
-}
+// sound: the shared feel layer (feel.js, folded in by jira_lens.py): off by default, one remembered switch for every page.
+// Every cue also shows as a caption here, so nothing is carried by sound alone.
+function cue(name, caption) { toast(caption); if (window.FEEL) FEEL.play(name); }
 let tt; function toast(t) { const n = $('#toast'); n.textContent = t; n.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => n.classList.remove('show'), 1400); }
-function setSound(on) { sound = on; store.set('derpy-sound', on ? 'on' : 'off'); $('#snd').textContent = on ? '♪ on' : '♪ off'; $('#snd').setAttribute('aria-pressed', on); }
 
 const byId = new Map(D.issues.map(x => [x.id, x]));
 const kids = new Map(); for (const x of D.issues) if (x.parent_id) { if (!kids.has(x.parent_id)) kids.set(x.parent_id, []); kids.get(x.parent_id).push(x); }
@@ -205,7 +199,7 @@ function show(x) {
   for (const [t, vs] of x.sections) { d.append(el('strong', {text: t})); const u = el('ul'); for (const v of vs) u.append(el('li', {text: v})); d.append(u); }
   d.append(el('strong', {text: 'Kept in DERPYBase'}));
   const u = el('ul'); u.append(el('li', {text: `${x.rows_left} rows of history, with who and when`})); for (const l of x.lost) u.append(el('li', {text: 'Not carried: ' + l})); d.append(u);
-  openSide(true); cue(660, 'opened ' + x.type.toLowerCase());
+  openSide(true); cue('open', 'opened ' + x.type.toLowerCase());
 }
 function openSide(on) { $('#side').classList.toggle('open', on); $('#tab').setAttribute('aria-expanded', on); }
 function tables() {
@@ -218,18 +212,17 @@ function tables() {
 }
 function take(b) {
   $('#tA').setAttribute('aria-pressed', !b); $('#tB').setAttribute('aria-pressed', b); $('#flat').hidden = !b;
-  (b ? river : board)(); cue(b ? 520 : 440, b ? 'river: our view' : 'board: Jira\'s view');
+  (b ? river : board)(); cue('tab', b ? 'river: our view' : 'board: Jira\'s view');
   history.replaceState(null, '', b ? '?take=river' : '?take=board');
 }
 $('#tA').addEventListener('click', () => take(false));
 $('#tB').addEventListener('click', () => take(true));
 $('#epic').addEventListener('change', () => ($('#tB').getAttribute('aria-pressed') === 'true' ? river : board)());
 $('#flat').addEventListener('click', () => { const on = $('#flat').getAttribute('aria-pressed') !== 'true'; $('#flat').setAttribute('aria-pressed', on);
-  const r = document.querySelector('.river'); if (r) r.classList.toggle('flat', on); cue(on ? 330 : 550, on ? 'flattened: what Jira keeps' : 'unflattened: every road'); });
-$('#snd').addEventListener('click', () => { setSound(!sound); cue(880, sound ? 'sound on' : 'sound off'); });
+  const r = document.querySelector('.river'); if (r) r.classList.toggle('flat', on); cue(on ? 'snap' : 'unsnap', on ? 'flattened: what Jira keeps' : 'unflattened: every road'); });
 $('#tab').addEventListener('click', () => openSide(!$('#side').classList.contains('open')));
-document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT') return; if (e.key === 'm') $('#snd').click(); if (e.key === 'Escape') openSide(false); if (e.key === '1') take(false); if (e.key === '2') take(true); });
-setSound(sound); tables(); take(/take=river/.test(location.search));
+document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT') return; if (e.key === 'm' && window.FEEL) FEEL.setSound(!FEEL.sound); if (e.key === 'Escape') openSide(false); if (e.key === '1') take(false); if (e.key === '2') take(true); });
+tables(); take(/take=river/.test(location.search));
 </script>
 </body>
 </html>

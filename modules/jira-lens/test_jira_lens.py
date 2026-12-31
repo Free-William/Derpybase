@@ -174,7 +174,8 @@ class Views(unittest.TestCase):
             with open(os.path.join(J.HERE, 'index.html'), encoding='utf-8') as fh: page = fh.read()
             blob = page.split('const D = ', 1)[1].split(';\nconst $', 1)[0]
             self.assertNotIn('</script', blob.lower())
-            data = json.loads(blob.replace('<\\/', '</'))
+            data = json.loads(blob)
+            self.assertIn('window.FEEL', page)
             self.assertEqual(len(data['issues']), len(ISSUES))
             with open(os.path.join(d, 'summary.json'), encoding='utf-8') as fh: sm = json.load(fh)
             self.assertEqual(sm['issues'], len(ISSUES))

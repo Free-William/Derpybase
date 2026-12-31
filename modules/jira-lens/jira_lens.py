@@ -402,10 +402,14 @@ def build(rows=None, views=None, repo=REPO):
         data = {'issues': [{k: x[k] for k in ('ref', 'id', 'type', 'kind', 'summary', 'status', 'category', 'resolution', 'our_status',
                                               'labels', 'parent_id', 'rows_left', 'lost', 'links')} | {'sections': x['sections']} for x in issues],
                 'summary': sm, 'fields': L['fields'], 'status': L['status'], 'project': L['app_']['project']}
-        blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+        feel = os.path.join(repo, 'semantic-layer', 'ux', 'feel')
+        def rd(n):
+            with open(os.path.join(feel, n), encoding='utf-8') as fh: return fh.read()
+        pagekit = _mod('pagekit_for_lens', os.path.join(repo, 'semantic-layer', 'ux', 'pagekit', 'pagekit.py'))
         with open(page_path, encoding='utf-8') as fh: page = fh.read()
-        with open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8') as fh:
-            fh.write(page.replace('/*LENS-DATA*/null', blob))
+        page = pagekit.fill(page, {'/*FEEL_CSS*/': rd('feel.css'), '/*DATA*/null': pagekit.js(data, ensure_ascii=False, separators=(',', ':')),
+                                   '/*FEEL_JS*/': pagekit.script(rd('feel.js'))}, 'jira-lens index.html')
+        pagekit.write(os.path.join(HERE, 'index.html'), page)
     print('%d issues (%s); %d rows stay behind in DERPYBase; %d held rows' % (
         sm['issues'], ', '.join('%d %s' % (v, k) for k, v in sorted(sm['types'].items())), sm['rows_left_behind'], sm['held_rows']))
     return issues

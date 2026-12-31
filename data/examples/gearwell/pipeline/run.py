@@ -57,6 +57,8 @@ def measures(db, answer):
     with open(os.path.join(GW, "spec", "layouts.csv"), newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             cols[r["feed"]].append('"%s"' % r["column"])
+    for c in dict.fromkeys(r["column"] for r in rows("fhir_paths.csv")):   # NDJSON feeds: columns from fhir_paths.csv
+        cols["FHIR_HIE"].append('"%s"' % c)
     for feed, cs in cols.items():
         db.execute("CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)" % (feed, ", ".join(cs)))
         have = {r[1] for r in db.execute("PRAGMA table_info(raw_%s)" % feed)}
@@ -413,8 +415,8 @@ class Run:
                 cols.append(r["column"])
         t = "raw_" + feed
         if feed not in self.raw_cols:
-            self.db.execute('CREATE TABLE %s (%s, _drop, _file, _line INTEGER, _held)' % (t, ", ".join('"%s"' % c for c in cols)))
-            self.db.execute("CREATE INDEX ix_%s_drop ON %s (_drop)" % (t, t))
+            self.db.execute('CREATE TABLE IF NOT EXISTS %s (%s, _drop, _file, _line INTEGER, _held)' % (t, ", ".join('"%s"' % c for c in cols)))
+            self.db.execute("CREATE INDEX IF NOT EXISTS ix_%s_drop ON %s (_drop)" % (t, t))
             self.raw_cols[feed] = list(cols)
 
         def walk(obj, path):
@@ -502,7 +504,7 @@ class Run:
                 need.setdefault(r["feed"], []).append(r["column"])
         if "FHIR_HIE" not in self.raw_cols:      # NDJSON feeds take their columns from fhir_paths.csv
             cols = list(dict.fromkeys(r["column"] for r in rows("fhir_paths.csv")))
-            self.db.execute('CREATE TABLE raw_FHIR_HIE (%s, _drop, _file, _line INTEGER, _held)' % ", ".join('"%s"' % c for c in cols))
+            self.db.execute('CREATE TABLE IF NOT EXISTS raw_FHIR_HIE (%s, _drop, _file, _line INTEGER, _held)' % ", ".join('"%s"' % c for c in cols))
             self.raw_cols["FHIR_HIE"] = cols
         for feed in RAW_ALWAYS:
             if feed not in self.raw_cols and feed in need:

@@ -713,3 +713,6 @@ at,kind,ref,title
 2026-12-30,rule,process:68 P30,"Reworded: anything parked 'until X' goes into the tasks log when it is parked, with wake_on naming X in a form the sweep can test (pr:N, date:, item:ID=status, "
 2026-12-31,rule,process:69 P56,"Reworded: any decline or pause, not only a safety stop, says in the same reply exactly what the agent saw (file, line or input) and why; a suspected hole goes o"
 2026-12-31T00:49:13Z,fork,fork:tongue-held-row-test,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"
+2026-12-31T06:27:05Z,fork,fork:enterprise-menus,Which familiar menu should Enterprise open with?
+2026-12-31T06:27:08Z,fork,fork:enterprise-adapt,How much should Enterprise's workspace adapt by itself?
+2026-12-31T06:27:11Z,fork,fork:enterprise-locks,May an Enterprise admin lock interface choices for everyone?

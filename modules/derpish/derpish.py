@@ -937,9 +937,19 @@ def _field(x, name):
     return x[name]
 
 
+def _read_id_ranges():
+    # Default-ignorable marks and fillers outside Cf/Cc, plus the braille blank.
+    rule, = _csv("identity.csv")
+    return tuple(tuple(chr(int(n, 16)) for n in span.split("-"))
+                 for span in rule["extra_ranges_hex"].split())
+
+
+_ID_RANGES = _read_id_ranges()
+
+
 def id_gate(x, mode):
     """Apply a declared '<field> id' rule (rows/identity.csv): 'trim' strips edge str.isspace characters first;
-    then any remaining edge whitespace or any Unicode Cf/Cc character (including NUL, inner CR/LF/tab) is Held.
+    then any remaining edge whitespace or a control, format, line/paragraph separator or listed mark is Held.
     Non-text values pass unchanged."""
     if isinstance(x, Held) or not isinstance(x, str):
         return x
@@ -947,7 +957,9 @@ def id_gate(x, mode):
         x = x.strip()
     elif mode != "as written":
         return Held("unknown id rule %r" % (mode,), "cannot judge")
-    if x != x.strip() or any(unicodedata.category(c) in ("Cf", "Cc") for c in x):
+    if x != x.strip() or any(
+            unicodedata.category(c) in ("Cf", "Cc", "Zl", "Zp")
+            or any(lo <= c <= hi for lo, hi in _ID_RANGES) for c in x):
         return Held("invisible or padded characters in id", "cannot judge")
     return x
 

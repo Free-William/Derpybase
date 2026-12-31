@@ -4,7 +4,7 @@ It never splits silently. rows/identity.csv holds the one rule row. This check s
 invisible variants of one loan ID through circulation report on the interpreter, loaded Python,
 standalone Python and SQLite. The library-circulation pack ships with `loan id = as written`, so
 every padded or invisible variant holds with the rule's reason. Switching `loan id` to `trim`
-canonicalises edge whitespace while still holding Cf/Cc characters (including NUL and inner
+canonicalises edge whitespace while still holding listed marks and controls (including NUL and inner
 CR/LF/tab). Clean IDs that only look alike (inner space, case, fullwidth, decomposed accent,
 emoji) stay separate keys with no hold under both modes.
 """
@@ -23,7 +23,11 @@ CLEAN = ["A", "a", "\uff21", "A B", "\u00e9", "e\u0301", "\U0001f600"]
 PADDED = [
     " A", "A ", "A\t", "A\n", "\u00a0A", "A\u3000",
 ]
-INVISIBLE = [
+EXTRA = [
+    "A\u3164", "A\u115f", "A\u1160", "A\uffa0", "A\u2800", "A\u034f",
+    "A\ufe0f", "A\u180b", "A\U000e0100", "A\u2028B", "A\u2029B",
+]
+INVISIBLE = EXTRA + [
     "\u200bA", "A\u200b", "A\u200bB", "\ufeffA", "A\u2060",
     "A\u200d", "A\u200c", "A\u00ad",
     "A\tB", "A\rB", "A\nB", "A\x00suffix", "A\x00 ",
@@ -39,7 +43,9 @@ def scans(*ids):
 
 
 def unclear(x):
-    return x != x.strip() or any(unicodedata.category(c) in ("Cf", "Cc") for c in x)
+    return x != x.strip() or any(
+        unicodedata.category(c) in ("Cf", "Cc", "Zl", "Zp")
+        or c in "\u3164\u115f\u1160\uffa0\u2800\u034f\ufe0f\u180b\U000e0100" for c in x)
 
 
 def _make_engines(lang):
@@ -96,6 +102,16 @@ class IdentityCanonicalOrHeld(unittest.TestCase):
     def test_sweep_matches_the_rule_marks(self):
         self.assertTrue(all(unclear(x) for x in DIRTY))
         self.assertFalse(any(unclear(x) for x in CLEAN))
+
+    def test_range_boundaries_match_in_python_and_sql(self):
+        pattern = "*[" + cp._SQL_ID_BAD_NO_NUL + "]*"
+        for lo, hi in dl._ID_RANGES:
+            for n in (ord(lo) - 1, ord(lo), ord(hi), ord(hi) + 1):
+                c = chr(n)
+                expected = lo <= c <= hi or unicodedata.category(c) in ("Cf", "Cc", "Zl", "Zp")
+                with self.subTest(code=hex(n)):
+                    self.assertEqual(isinstance(dl.id_gate("A" + c + "B", "as written"), dl.Held), expected)
+                    self.assertEqual(self._con.execute("SELECT ? GLOB ?", (c, pattern)).fetchone()[0], expected)
 
     def test_clean_lookalikes_stay_separate_without_a_hold(self):
         for mode, engines in (("as written", self.engines), ("trim", self.trim_engines)):

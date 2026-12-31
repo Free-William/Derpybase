@@ -81,7 +81,7 @@ const D = /*DATA*/null;
     try {
       const inst = new WebAssembly.Instance(new WebAssembly.Module(bin), {});
       wasm = inst.exports; mem = wasm.memory;
-      for (let i = 0; i < 3; i++) { ptr['v' + i] = wasm.grab(256); ptr['k' + i] = wasm.grab(8); }
+      for (let i = 0; i < Math.max(1, ...D.programs.map(p => p.inputs.length)); i++) { ptr['v' + i] = wasm.grab(256); ptr['k' + i] = wasm.grab(8); }
       ptr.y = wasm.grab(8); ptr.kn = wasm.grab(8); ptr.o = wasm.grab(256);
     } catch (e) { wasm = null; }
   })();
@@ -98,7 +98,7 @@ const D = /*DATA*/null;
     const known = new BigUint64Array(mem.buffer, ptr.kn, 1)[0] & 1n, yes = new BigUint64Array(mem.buffer, ptr.y, 1)[0] & 1n, v = new Int32Array(mem.buffer, ptr.o, 1)[0];
     if (!known) return ['held', ''];
     if (prog.kind === 'bits') return [yes ? 'yes' : 'no', ''];
-    if (prog.gives === 'month') return ['value', Math.floor(v / 12) + '-' + String(v % 12 + 1).padStart(2, '0')];
+    if (prog.shows === 'month') return ['value', String(Math.floor(v / 12)).padStart(4, '0') + '-' + String(v % 12 + 1).padStart(2, '0')];
     return ['value', String(v)];
   }
   const same = (a, b) => a[0] === b[0] && (a[0] !== 'value' || a[1] === b[1]);

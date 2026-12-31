@@ -1,0 +1,16 @@
+flowchart TD
+    S0["each row of the table, one at a time (loan)<br/><i>12 rows</i>"]
+    S1["*back* is the &quot;returned&quot; of *loan*.<br/><i>8 values</i>"]
+    S2["*due* is the &quot;due&quot; of *loan*.<br/><i>12 values</i>"]
+    S3{"*still out* is whether *back* is empty.<br/><i>no 8, yes 4</i>"}
+    S4{"*came back* is the opposite of *still out*.<br/><i>no 4, yes 8</i>"}
+    S5{"*before due* is whether *back* is before *due*.<br/><i>no 6, yes 6</i>"}
+    S6["*answer* is both *came back* and *before due*.<br/><i>no 10, yes 2</i>"]
+    S0 --> S1
+    S0 --> S2
+    S1 --> S3
+    S3 --> S4
+    S1 --> S5
+    S2 --> S5
+    S4 --> S6
+    S5 --> S6

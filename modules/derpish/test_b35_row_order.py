@@ -721,8 +721,9 @@ class TestB35RowOrder(unittest.TestCase):
     def test_nested_correlated_order_ops_stay_linear_and_accurate(self):
         """Nested smaller/larger/less-than inside count where stays linear in SQL length and exact on UTF-16."""
         sql5 = cp.to_sql(self.T, "count nested pred", self.sc, "p")
-        # The mixed-type guard and C55 limits bring the five-step query to 17384 characters.
-        self.assertLess(len(sql5), 18000, "unexpected SQL blowup: %d bytes" % len(sql5))
+        # The mixed-type guard and C55 limits bring the five-step query to 17384 characters; the Q10 row-test hold
+        # (12-31) adds one EXISTS per keep/count where, 18235 characters. Linear growth is checked below.
+        self.assertLess(len(sql5), 19000, "unexpected SQL blowup: %d bytes" % len(sql5))
         # Build a 10-step version to verify strictly linear growth (not exponential blowup)
         T2, sc = _make_lang()
         steps10 = [("a", "field", 'row|"a"'), ("b", "field", 'row|"b"')]
@@ -769,13 +770,14 @@ class TestB35RowOrder(unittest.TestCase):
                 con.execute("CREATE TABLE _u(a ANY COLLATE NOCASE, b ANY COLLATE NOCASE) STRICT")
                 con.executemany("INSERT INTO _u VALUES (:a, :b)", rows)
                 got = cp.run_sql_table(con, "_u", self.T, "count nested pred", self.sc)
-                self.assertEqual(got, [(want,)], (enc, got, want))
+                # the answer can hold now (gap Q10, 12-31), so SQL gives a reason column beside the value
+                self.assertEqual(got, [(want, None)], (enc, got, want))
                 got_any = cp.run_sql_table(con, "_u", self.T, "any nested pred", self.sc)
                 self.assertEqual(bool(got_any[0][0]), dl.run(self.T, "any nested pred", self.sc, {"rows": rows}))
                 got_ev = cp.run_sql_table(con, "_u", self.T, "every nested pred", self.sc)
                 self.assertEqual(bool(got_ev[0][0]), dl.run(self.T, "every nested pred", self.sc, {"rows": rows}))
                 got_kc = cp.run_sql_table(con, "_u", self.T, "keep then count nested", self.sc)
-                self.assertEqual(got_kc, [(dl.run(self.T, "keep then count nested", self.sc, {"rows": rows}),)])
+                self.assertEqual(got_kc, [(dl.run(self.T, "keep then count nested", self.sc, {"rows": rows}), None)])
 
                 con.execute("CREATE TABLE _p(k ANY COLLATE NOCASE, a ANY COLLATE NOCASE, b ANY COLLATE NOCASE) STRICT")
                 con.executemany("INSERT INTO _p VALUES (:k, :a, :b)", g_rows)

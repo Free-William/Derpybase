@@ -95,3 +95,4 @@ e_high,editor,highway,Highway,live.pos,s3-01,l
 e_stage,editor,stage,Stage,live.freq,s3-01,l
 t_look,top,button,Look,act.theme,s3-01,s
 t_card,top,button,Session card,act.card,s3-01,s
+e_credits,editor,credits,Credits,song.credits,s4-01,l

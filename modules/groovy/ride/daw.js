@@ -588,6 +588,18 @@
   const bindOf = p => { const [tab, attr] = p.split('.'); if (tab === 'song') return 'song.' + attr; if (tab === 'master') return 'strip.' + attr;
     return PAR['inst.' + attr] ? 'inst.' + attr : 'strip.' + attr; };
   const GRID = {
+    credits(d) {   // stage 3: makers who said, in their own words, that AI may use their work; each card is built from four row files
+      if (d.dataset.made) return; d.dataset.made = 1; const A = R.artists || [], C = R.consent || [], P = R.presence || [], F = R.facts || [];
+      const link = (u, t) => /^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+      d.innerHTML = `<div class="cap">Music makers who have said AI may use their work: consent receipts (artists, consent, presence, facts rows). Licence alone is not enough here.</div>` +
+        A.map(a => { const cs = C.filter(c => c.artist === a.artist), ps = P.filter(p => p.artist === a.artist), fs = F.filter(f => f.artist === a.artist);
+          const mono = a.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2);
+          return `<div class="cred ${/^kept/.test(a.verdict) ? 'kept' : 'held'}"><div class="logo" title="Logo space: their own artwork goes here once fetched with credit">${esc(mono)}</div>` +
+            `<div class="cbody"><b>${esc(a.name)}</b> <em>${esc(a.verdict)}</em><small>${esc(a.what)}</small><p>${esc(a.why)}</p>` +
+            cs.map(c => `<blockquote>${esc(c.statement)} <span>${link(c.source, 'source')}${c.said_on ? ' · said ' + esc(c.said_on) : ''} · checked ${esc(c.checked_on)}</span></blockquote>`).join('') +
+            (ps.length ? `<div class="pres">${ps.map(p => `<span class="${p.last_seen ? 'seen' : 'owed'}">${esc(p.where)}: ${p.last_seen ? 'active ' + esc(p.last_seen) : esc(p.what_we_saw)}</span>`).join('')}</div>` : '') +
+            (fs.length ? `<div class="facts">${fs.map(f => `<span title="${esc(f.fact)}">${link(f.source, 'i')}</span>`).join('')} <i>${esc(fs[0].fact)}</i></div>` : '') + `</div></div>`; }).join('');
+      d.querySelectorAll('.facts').forEach(x => { const fs = [...x.querySelectorAll('span')].map(s => s.title); let k = 0; if (fs.length > 1 && !reduced()) setInterval(() => { k = (k + 1) % fs.length; x.querySelector('i').textContent = fs[k]; }, 4000); }); },
     sketch(d) {   // draw a line on the pitch grid; each column you cross becomes one note row in the focused clip's pattern
       const c = clipAt(st.focus), p = c && c.pattern, per = spb(), sc = scaleOf(), ns = p ? notesOf(p) : [], t = R.tracks.find(t => t.track === st.focus) || {};
       const mid = ns.length ? ns.map(n => n.pitch).sort((a, b) => a - b)[ns.length >> 1] : 60, pitches = [];

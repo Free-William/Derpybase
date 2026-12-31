@@ -47,3 +47,4 @@ score,grid,Score,none,array,0,0,no,no,Logic,s2-06,The pattern as notes on a staf
 sketch,grid,Sketch pad,draw a line,array,0,0,no,no,neither,s3-01,"Draw-to-music toys: a line becomes note rows snapped to the key",
 highway,plot,Note highway,none,stream,0,0,no,no,neither,s3-01,"Rhythm-game lanes: the focused track's notes fall toward a hit line",
 stage,plot,Stage,none,stream,0,0,no,no,neither,s3-01,"Visualiser stage: rings per band and sparks on the kick",
+credits,grid,Credits,read,array,0,0,no,no,neither,s4-01,"Makers who said AI may use their work, with consent receipts, presence checks and pop-up facts",

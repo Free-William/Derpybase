@@ -1,0 +1,7 @@
+artist,where,link,last_seen,what_we_saw,checked_on,method
+kmac,own site,https://incompetech.com/wordpress/,2026-08,"Archive pages run through ""2026 March to August""; dated posts to October 2025",2026-12-31,fetched the page
+kmac,YouTube,https://www.youtube.com/@incompetech_kmac,,"Channel exists (bio: 2,000+ compositions under CC BY 4.0); its video list could not be read from here",2026-12-31,fetched the page; feed refused to robots
+herndon,X,https://stereogum.com/2485670/holly-herndon-says-bandcamps-ai-ban-is-misguided/news,2026-01-14,"Thread on Bandcamp's AI ban: ""enforcing a hard human / AI binary is not the right way""",2026-12-31,news report of her posts
+grimes,X,https://www.thefader.com/2026/12/18/grimes-new-album-easy-listening-announce-snippet,2026-12-16,Announced a new album with a snippet,2026-12-31,news report of her post
+kmac,Instagram,,,Not checked: Instagram cannot be read from this sandbox; a person or a box agent should look,2026-12-31,owed
+herndon,Instagram,,,Not checked (same reason),2026-12-31,owed

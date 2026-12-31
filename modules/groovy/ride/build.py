@@ -28,7 +28,7 @@ def table(p):
 
 def load():
     rows = {'widgets': table(os.path.join(HERE, 'rows', 'widgets.csv'))}
-    for p in sorted(glob.glob(os.path.join(HERE, 'rows', 'daw', '*.csv'))):
+    for p in sorted(glob.glob(os.path.join(HERE, 'rows', 'daw', '*.csv')) + glob.glob(os.path.join(HERE, 'rows', 'stage3', '*.csv'))):
         rows[os.path.basename(p)[:-4]] = table(p)
     return rows
 
@@ -45,7 +45,7 @@ def check(R):
         if r['kind'] not in kinds: bad.append(f"panel.csv {r['id']}: kind {r['kind']!r} is not a widget row")
         for b in r['binds'].split('|'):
             tab = b.split('.')[0]
-            if tab in ('inst', 'strip', 'song', 'play') and b not in params and not b.startswith(('song.clips', 'song.notes', 'song.automation', 'song.scenes', 'song.routes', 'song.inserts', 'play.pads', 'play.keys', 'play.chords')):
+            if tab in ('inst', 'strip', 'song', 'play') and b not in params and not b.startswith(('song.clips', 'song.notes', 'song.automation', 'song.scenes', 'song.routes', 'song.inserts', 'song.credits', 'play.pads', 'play.keys', 'play.chords')):
                 bad.append(f"panel.csv {r['id']}: binds {b!r} has no params row")
     # numbers that must be numbers, in range (Rivet's breaks B13 to B17)
     def numeric(file, key, row, col, lo=None, hi=None, blank=False):

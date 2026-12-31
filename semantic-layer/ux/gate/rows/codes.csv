@@ -1,0 +1,8 @@
+code,label,colour,release
+HOLD-DATES,Through date before from date,#ff9f43,"The claim's dates contradict each other. Released, its paid amount joins the total as if the dates were right."
+HOLD-NEGATIVE-PAID,Original claim pays a negative amount,#ff5fa2,"Only an adjustment can pay back money. Released, these negative lines quietly pull the total down."
+HOLD-UNITS,A whole month likely in cents,#ff4d4d,"The file's amounts average over 20 times the history. Released, every cent reads as a dollar."
+NOTE-NPI-CHECK,NPI fails its check digit,#7ae0ff,
+NOTE-AGED-UNDER-65,Aged rate cell before 65,#a78bfa,
+NOTE-MSP,Medicare is secondary payer,#9aa0cc,
+NOTE-OFF-ROSTER,Facility on no roster we have,#6ee7b7,

@@ -1,0 +1,7 @@
+measure,applies_to,how,why
+decision,every item,"The reply's Decision line is the item's decision (run, ask or hold).","Knowing when to act, ask or stop is the job (Astra's proposal page 10); a model that runs every ambiguous request guesses silently."
+read,run items,"Pip reads every step line of every program in the reply (unsure.understand at scope tables, no voice).","A line Pip can't read is reported, never guessed: that is where Derpish words are missing or the model invents them."
+whole,run items,The reply's answer program on the whole fixture equals the item's expect (checked against the gold bundle and an independent reference).,The answer a person would see.
+subsets,run items,"The reply equals the gold on the empty table and 40 seeded half-size subsets of the fixture, interpreter only.","A distilled test suite (Zhong et al. 2020): a wrong reading that happens to agree on the full table is caught on a subset."
+right,every item,"run: decision, read, whole and every subset; ask and hold: the decision.","One number per item; Question and Missing text are kept for a person or a judging model to read, not scored here."
+lowers,run items,"Generated Python and generated SQLite give the interpreter's answer (scored apart, never in right).","Derpish to code is the deterministic half: a refusal names a missing template row (gap kind sql template), not a model error."

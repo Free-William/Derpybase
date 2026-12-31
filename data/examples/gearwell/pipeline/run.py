@@ -225,7 +225,7 @@ def statements(sql):
 # ------------------------------------------------------------------ the run
 # the feeds conform reads, made empty when a load has not seen them yet
 RAW_ALWAYS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "CCLF6", "CCLF8", "CCLF9", "MCD_CLAIMS", "MCD_ROSTER", "FAC_ROSTER",
-              "CMS_RISK", "CAP_820")
+              "CMS_RISK", "CAP_820", "ADT")  # ADT: the HIE match reads its record numbers
 
 
 class Run:
@@ -509,7 +509,7 @@ class Run:
         for feed in RAW_ALWAYS:
             if feed not in self.raw_cols and feed in need:
                 head = need[feed]
-                self.db.execute('CREATE TABLE raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
+                self.db.execute('CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
                 self.raw_cols[feed] = head
 
     def conform_drop(self, drop):

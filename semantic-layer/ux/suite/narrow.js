@@ -221,9 +221,10 @@
 
     /* Per-field coverage & distinct stats (used by both signals and mart_rules) */
     fs.forEach(function (f) {
-      var fn = f.field, covS = 0, covA = 0, valsS = {}, valsA = {};
+      var fn = f.field, covS = 0, covA = 0, eligible = 0, valsS = {}, valsA = {};
       set.forEach(function (r) {
         var w = weightOf(r, hasW), v = r[fn];
+        if (f.kind === 'measure' ? num(v) : isFilled(v)) eligible += w;
         if (isFilled(v)) { covS += w; valsS[String(v)] = (valsS[String(v)] || 0) + w; }
       });
       all.forEach(function (r) {
@@ -233,7 +234,7 @@
       var distinctS = Object.keys(valsS).length, distinctA = Object.keys(valsA).length;
       fieldStats[fn] = {
         field: fn, label: flabel(ds, fn), kind: f.kind,
-        coverage_in_set: setN ? covS / setN : 0, coverage_all: covA / allN,
+        filled_keys: eligible, coverage_in_set: setN ? covS / setN : 0, coverage_all: covA / allN,
         distinct_in_set: distinctS, distinct_all: distinctA,
         vals_set: valsS, vals_all: valsA,
         constant: distinctS <= 1,
@@ -253,6 +254,9 @@
     }
 
     var fixed = {}; (flag.fixed_fields || []).forEach(function (x) { fixed[x] = 1; });
+    // Keep coverage for the mart, but every signal (including pairs and levels)
+    // must use only fields with enough contributing keys.
+    fs = fs.filter(function (f) { return fieldStats[f.field].filled_keys >= minKeys; });
     var spanMin = LIM('span', 3);
     var shiftHi = LIM('shift_high', 1.5);
     var shiftLo = LIM('shift_low', 0.67);
@@ -523,16 +527,15 @@
     var fired = {}; prof.signals.forEach(function (s) { if (s.field) fired[s.field] = s; if (s.field2) fired[s.field2] = s; });
     var fixed = {}; (flag.fixed_fields || []).forEach(function (x) { fixed[x] = 1; });
     var narrow = {}; (flag.narrow_fields || []).forEach(function (x) { narrow[x] = 1; });
-    var kept = [], dropped = [], restrictedCount = 0;
+    var tables = window.SUITE_SECURITY && SUITE_SECURITY.report && SUITE_SECURITY.report.tables;
+    var hidden = (tables && tables[ds] && tables[ds].hidden) || [];
+    var kept = [], dropped = [], restrictedCount = hidden.length;
 
     S.fieldsOf(ds).forEach(function (f) {
       var fn = f.field, stF = prof.fields[fn] || { coverage_in_set: 0, distinct_in_set: 0, constant: true, row_id: '' };
       var base = { field: fn, label: flabel(ds, fn), kind: f.kind, coverage: pct(stF.coverage_in_set), distinct: stF.distinct_in_set, row_id: stF.row_id };
       /* Drop rules first: M6 rights, M8 fixed by expr, M4 constant, M5 near-empty */
-      if (window.SUITE_SECURITY && SUITE_SECURITY.isRestricted && SUITE_SECURITY.isRestricted(ds, fn)) {
-        restrictedCount++;
-        return;
-      }
+      if (hidden.indexOf(fn) >= 0) return;
       if (fixed[fn]) {
         dropped.push(Object.assign(base, { rule: 'M8', why: (rules.M8 && rules.M8.why_text) || 'Already decided by the narrowing' }));
         return;

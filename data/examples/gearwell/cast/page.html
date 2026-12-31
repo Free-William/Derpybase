@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The report breakers</title>
+<style>
+:root{--bg:#14161c;--panel:#1b1e26;--panel2:#222632;--line:#2e3340;--ink:#e8e9ee;--mute:#9ba1ae;--faint:#6b7180;
+--held:#ff6b6b;--note:#ffb454;--ok:#5ad19a;--acute:#ff9f7a;--flagged:#e4e6ee;--chronic:#8fb8ff;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:baseline;gap:16px;padding:14px 20px 6px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:650;letter-spacing:.2px}
+.sub{color:var(--mute);font-size:13px}
+.kpis{margin-left:auto;display:flex;gap:14px;color:var(--mute);font-size:12.5px}
+.kpis b{color:var(--ink);font-size:15px}
+#cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;padding:8px 20px 12px}
+.card{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:9px 10px 9px 44px;
+ cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s;min-height:78px;outline:none}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card.on{box-shadow:0 0 0 3px var(--pc) inset,0 8px 22px rgba(0,0,0,.4)}
+.card svg.gl{position:absolute;left:10px;top:12px}
+.card .nm{font-weight:620;font-size:13.5px;line-height:1.2}
+.card .sg{color:var(--mute);font-size:11.5px;margin:2px 0 5px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:11px;color:var(--mute);margin:0 3px 3px 0;white-space:nowrap}
+.chip.flag{color:#111;background:var(--ok);border-color:var(--ok);font-weight:600}
+.chip.noflag{color:var(--note);border-color:var(--note)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;padding:0 20px 20px}
+.col{display:grid;gap:14px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.panel h2{font-size:14px;margin:0 0 2px;font-weight:620}
+.panel .hint{color:var(--mute);font-size:12px;margin:0 0 8px}
+.row2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+aside{position:sticky;top:10px;align-self:start;display:grid;gap:12px}
+aside .panel{padding:10px 12px}
+aside label{display:block;color:var(--mute);font-size:11.5px;margin:6px 0 3px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--mute);border:0;padding:6px 4px;font:inherit;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--panel2);color:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#who{display:flex;flex-wrap:wrap;gap:6px}
+#who button{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;line-height:0}
+#who button.on{border-color:var(--ink)}
+svg text{fill:var(--ink);font-size:11px}
+svg .mute{fill:var(--mute)}
+svg .faint{fill:var(--faint)}
+.cell{cursor:pointer}
+.cell:hover rect.bg{stroke:var(--ink)}
+#tip{position:fixed;pointer-events:none;background:#0d0f14;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;
+ max-width:340px;opacity:0;transition:opacity .1s;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#tip b{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;color:var(--mute);font-weight:550;font-size:11.5px;padding:5px 6px;border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid #252935;vertical-align:top}
+tr:hover td{background:#20242e}
+td.key{font-weight:560;white-space:nowrap}
+td.src{color:var(--mute);font-size:11px;min-width:96px}
+.raw{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.raw s{color:var(--faint)}
+.tag{font-size:10.5px;border-radius:4px;padding:0 5px;margin-left:4px;border:1px solid}
+.tag.acute{color:var(--acute);border-color:var(--acute)}
+.tag.chronic{color:var(--chronic);border-color:var(--chronic)}
+.tag.held{color:var(--held);border-color:var(--held)}
+#tallwrap{max-height:440px;overflow:auto}
+.filters{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;align-items:center}
+.filters button{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:999px;font:inherit;font-size:11.5px;padding:2px 8px;cursor:pointer}
+.filters button.on{color:var(--ink);border-color:var(--ink)}
+.filters input{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 7px;font:inherit;font-size:12px;margin-left:auto;width:150px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--mute);font-size:11.5px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#rows{max-height:260px;overflow:auto;margin-top:8px}
+#rows pre{margin:0;font-size:11px;color:var(--mute);white-space:pre-wrap}
+.story{border-left:3px solid var(--pc);padding:4px 10px;margin:6px 0;color:var(--ink);font-size:12.5px}
+.story b{color:var(--pc)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:900px){main{grid-template-columns:1fr}.row2{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The report breakers</h1>
+  <span class="sub" id="lede"></span>
+  <div class="kpis" id="kpis"></div>
+</header>
+<section id="cast" aria-label="The cast"></section>
+<main>
+  <div class="col">
+    <div class="panel">
+      <h2 id="lin-title">Where their data comes from, and what happens to it</h2>
+      <p class="hint" id="lin-hint"></p>
+      <div id="lineage"></div>
+      <div class="legend" id="lin-legend"></div>
+      <div id="rows"></div>
+    </div>
+    <div class="panel">
+      <h2>Their care path, lit up because the flag is in the data</h2>
+      <p class="hint" id="flow-hint"></p>
+      <div id="flow"></div>
+      <div class="legend" id="flow-legend"></div>
+    </div>
+    <div class="row2">
+      <div class="panel">
+        <h2>When we knew it, and what period it covers</h2>
+        <p class="hint">Each mark is a row: across is the month it is about, up is the monthly drop that brought it. On the diagonal we knew it that month; high above it, history was rewritten later.</p>
+        <div id="retro"></div>
+        <div id="facts"></div>
+      </div>
+      <div class="panel">
+        <h2>Their tall rows, readable</h2>
+        <p class="hint">One fact per row: the attribute key written out (a CCLF diagnosis slot reads "Diagnosis Code 3"), the value as sent and as cleaned, what it means from the crosswalk, and the file and line it came from.</p>
+        <div class="filters" id="tallf"></div>
+        <div id="tallwrap"><table><thead><tr><th>Attribute</th><th>Value</th><th>Means</th><th>From</th></tr></thead><tbody id="tall"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel">
+      <label>Person</label><div id="who" role="group" aria-label="Person"></div>
+      <label>Lineage drawn as</label>
+      <div class="seg" id="look"><button data-v="ribbons" class="on">Ribbons</button><button data-v="ladder">Ladder</button></div>
+      <label>Care path drawn as</label>
+      <div class="seg" id="fmode"><button data-v="lanes" class="on">Lanes</button><button data-v="steps">Steps</button></div>
+      <label>Retro marks</label>
+      <div class="seg" id="rmode"><button data-v="one" class="on">This person</button><button data-v="all">Whole cast</button></div>
+    </div>
+    <div class="panel" id="why"></div>
+  </aside>
+</main>
+<div id="tip" role="tooltip"></div>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById("data").textContent);
+var NS = "http://www.w3.org/2000/svg";
+var S = {p: 0, look: "ribbons", fmode: "lanes", rmode: "one", feed: "", q: ""};
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  for (var k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  (kids || []).forEach(function(c){ if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return e;
+}
+function sv(tag, attrs){
+  var e = document.createElementNS(NS, tag);
+  for (var k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  return e;
+}
+function clear(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+function fmt(n){ return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(n); }
+
+/* glyphs: shape carries identity as well as colour */
+function glyph(kind, size, colour){
+  var s = sv("svg", {width: size, height: size, viewBox: "-10 -10 20 20", "class": "gl", "aria-hidden": "true"});
+  var a = {fill: colour, stroke: "#0d0f14", "stroke-width": 1.4};
+  var shape;
+  if (kind === "circle") shape = sv("circle", Object.assign({r: 8}, a));
+  else if (kind === "square") shape = sv("rect", Object.assign({x: -7, y: -7, width: 14, height: 14, rx: 2}, a));
+  else if (kind === "triangle") shape = sv("path", Object.assign({d: "M0,-8.5 L8.5,7 L-8.5,7Z"}, a));
+  else if (kind === "diamond") shape = sv("path", Object.assign({d: "M0,-9 L9,0 L0,9 L-9,0Z"}, a));
+  else if (kind === "star") shape = sv("path", Object.assign({d: "M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.3 L5.6,8 L0,4.1 L-5.6,8 L-3.9,1.3 L-9,-2.8 L-2.6,-2.8Z"}, a));
+  else if (kind === "hexagon") shape = sv("path", Object.assign({d: "M-4.5,-8 L4.5,-8 L9,0 L4.5,8 L-4.5,8 L-9,0Z"}, a));
+  else if (kind === "cross") shape = sv("path", Object.assign({d: "M-3,-9 H3 V-3 H9 V3 H3 V9 H-3 V3 H-9 V-3 H-3Z"}, a));
+  else shape = sv("circle", {r: 7, fill: "none", stroke: colour, "stroke-width": 3});
+  s.appendChild(shape);
+  return s;
+}
+function mark(kind, x, y, r, colour, hollow){
+  var g = glyph(kind, r * 2, colour);
+  g.setAttribute("x", x - r); g.setAttribute("y", y - r);
+  if (hollow) { var sh = g.firstChild; sh.setAttribute("fill", "none"); sh.setAttribute("stroke", colour); sh.setAttribute("stroke-width", 2.2); }
+  return g;
+}
+
+/* tooltip */
+var tip = document.getElementById("tip");
+function showTip(ev, title, lines){
+  clear(tip);
+  tip.appendChild(el("b", {text: title}));
+  (lines || []).forEach(function(l){ tip.appendChild(el("div", {text: l})); });
+  var x = ev.clientX + 14, y = ev.clientY + 14;
+  tip.style.opacity = 1;
+  var w = tip.offsetWidth, h = tip.offsetHeight;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip(){ tip.style.opacity = 0; }
+function hover(node, title, lines){
+  node.addEventListener("mousemove", function(ev){ showTip(ev, title, typeof lines === "function" ? lines() : lines); });
+  node.addEventListener("mouseleave", hideTip);
+}
+
+var P = D.people;
+function person(){ return P[S.p]; }
+
+/* header */
+function paintHeader(){
+  document.getElementById("lede").textContent =
+    P.length + " synthetic patients who, between them, carry every kind of data problem in our test plan at least twice. Follow one from each file they arrive in to the semantic layer.";
+  var k = document.getElementById("kpis"); clear(k);
+  var caught = P.filter(function(p){ return p.report_breaker; }).length;
+  [["flagged by our own checks", D.flagged + " of " + fmt(D.members)], ["of the cast caught", caught + " of " + P.length],
+   ["signals behind the flag", D.signals.length]].forEach(function(x){
+    k.appendChild(el("span", {}, [el("b", {text: x[1]}), " " + x[0]]));
+  });
+}
+
+/* cast strip */
+function paintCast(){
+  var c = document.getElementById("cast"); clear(c);
+  P.forEach(function(p, i){
+    var card = el("div", {cls: "card" + (i === S.p ? " on" : ""), tabindex: 0, role: "button", "aria-pressed": i === S.p,
+      "aria-label": p.name + ", " + p.busters.length + " busters"});
+    card.style.setProperty("--pc", p.colour);
+    card.style.borderColor = p.colour;
+    card.appendChild(glyph(p.glyph, 24, p.colour));
+    card.appendChild(el("div", {cls: "nm", text: p.name.replace(", model ", " · ")}));
+    var seg = p.segment_first === p.segment_last ? p.segment_last : p.segment_first + " → " + p.segment_last;
+    card.appendChild(el("div", {cls: "sg", text: seg.replace(/_/g, " ").toLowerCase() + (p.death_date ? " · died " + p.death_date : "")}));
+    card.appendChild(el("span", {cls: "chip", text: p.busters.length + " busters"}));
+    card.appendChild(el("span", {cls: "chip", text: Object.keys(p.feeds).length + " feeds"}));
+    card.appendChild(el("span", {cls: "chip " + (p.report_breaker ? "flag" : "noflag"),
+      text: p.report_breaker ? "flag earned · " + p.signals.length : "flag not earned · " + p.signals.length}));
+    hover(card, p.name, function(){ return ["Busters: " + p.busters.map(function(b){ return b.id; }).join(" "),
+      "Signals our checks raised: " + (p.signals.map(function(s){ return s.id; }).join(" ") || "none")]; });
+    function go(){ pick(i); }
+    card.addEventListener("click", go);
+    card.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick((i + (e.key === "ArrowRight" ? 1 : P.length - 1)) % P.length, true); } });
+    c.appendChild(card);
+  });
+  var w = document.getElementById("who"); clear(w);
+  P.forEach(function(p, i){
+    var b = el("button", {cls: i === S.p ? "on" : "", "aria-label": p.name, title: p.name});
+    b.appendChild(glyph(p.glyph, 18, p.colour));
+    b.addEventListener("click", function(){ pick(i); });
+    w.appendChild(b);
+  });
+}
+function pick(i, focus){
+  S.p = i; S.feed = "";
+  paintAll();
+  if (focus) document.querySelectorAll(".card")[i].focus();
+}
+
+/* why panel */
+function paintWhy(){
+  var p = person(), w = document.getElementById("why"); clear(w);
+  w.style.setProperty("--pc", p.colour);
+  w.appendChild(el("h2", {text: "Why " + p.name.split(",")[0] + " breaks reports"}));
+  var byFam = {};
+  p.busters.forEach(function(b){ (byFam[b.family] = byFam[b.family] || []).push(b); });
+  Object.keys(byFam).sort().forEach(function(f){
+    var d = el("div", {cls: "hint"});
+    d.appendChild(el("b", {text: f + ": "}));
+    d.appendChild(document.createTextNode(byFam[f].map(function(b){ return b.id; }).join(", ")));
+    hover(d, f, byFam[f].map(function(b){ return b.id + " " + b.label; }));
+    w.appendChild(d);
+  });
+  w.appendChild(el("p", {cls: "hint", text: p.report_breaker
+    ? "Our checks raised " + p.signals.length + " different signals for this patient, so the report-breaker flag is earned, not just planted."
+    : "Our checks raised " + p.signals.length + " signal(s): below the " + D.flag_min + " it takes to earn the flag. A gap worth knowing."}));
+  p.signals.forEach(function(s){ w.appendChild(el("div", {cls: "hint", text: "• " + s.label})); });
+}
+
+/* lineage */
+var STAGES = ["file", "held", "conformed", "layer"];
+function feedsOrdered(p){
+  var fams = {};
+  Object.keys(p.feeds).forEach(function(f){ var x = p.feeds[f]; (fams[x.family] = fams[x.family] || []).push(f); });
+  var out = [];
+  Object.keys(fams).forEach(function(fm){ fams[fm].sort().forEach(function(f){ out.push(f); }); });
+  return out;
+}
+function layerCount(p, f){ return p.tall.filter(function(t){ return t.feed === f; }).length; }
+function paintLineage(){
+  var p = person(), host = document.getElementById("lineage"); clear(host);
+  var feeds = feedsOrdered(p);
+  document.getElementById("lin-hint").textContent = "Rows for " + p.name.split(",")[0] + " in " + feeds.length +
+    " feeds. Width shows how many rows; red is held at the gate, amber is kept with a note. Click a source to see its rows and filter the tall rows.";
+  var W = Math.max(560, host.clientWidth || 760), rowH = 24, top = 26, left = 170, colW = (W - left - 20) / 4;
+  var H = top + feeds.length * rowH + 10;
+  var svg = sv("svg", {width: W, height: H, role: "img", "aria-label": "Lineage of " + p.name});
+  STAGES.forEach(function(st, i){
+    var lab = D.stages.filter(function(s){ return s.stage === st; })[0];
+    var t = sv("text", {x: left + i * colW + 4, y: 14, "class": "mute", text: lab ? lab.label : st});
+    hover(t, lab ? lab.label : st, [lab ? lab.about : ""]);
+    svg.appendChild(t);
+  });
+  var max = 1;
+  feeds.forEach(function(f){ max = Math.max(max, p.feeds[f].rows); });
+  function bw(n){ return n <= 0 ? 0 : Math.max(3, (colW - 30) * Math.log(1 + n) / Math.log(1 + max)); }
+  var lastFam = "";
+  feeds.forEach(function(f, r){
+    var x = p.feeds[f], y = top + r * rowH;
+    if (x.family !== lastFam) {
+      lastFam = x.family;
+      if (r) svg.appendChild(sv("line", {x1: 6, x2: W - 6, y1: y - 2, y2: y - 2, stroke: "#2a2f3b"}));
+    }
+    var g = sv("g", {"class": "cell", tabindex: 0, role: "button", "aria-label": x.label});
+    g.appendChild(sv("rect", {"class": "bg", x: 2, y: y, width: W - 4, height: rowH - 3, rx: 5,
+      fill: S.feed === f ? "#262b38" : "transparent", stroke: "transparent"}));
+    g.appendChild(sv("text", {x: 10, y: y + 15, text: x.label}));
+    var held = x.held, noted = x.noted;
+    var vals = [x.rows, held + noted, x.conformed ? x.conformed.n : 0, layerCount(p, f)];
+    var xs = vals.map(function(v, i){ return left + i * colW; });
+    if (S.look === "ribbons") {
+      /* two bands: file -> conformed (passing the gate, thinner by what it held), conformed -> tall rows */
+      [[0, 2, vals[0], vals[2] || 0], [2, 3, vals[2] || vals[0], vals[3]]].forEach(function(seg){
+        var from = seg[2], to = seg[3];
+        if (!from || !to) return;
+        var w1 = Math.min(rowH - 8, 3 + 9 * Math.log(1 + from) / Math.log(1 + max));
+        var w2 = Math.min(rowH - 8, 3 + 9 * Math.log(1 + to) / Math.log(1 + max));
+        var x1 = xs[seg[0]] + bw(seg[0] === 2 && !vals[2] ? 0 : from) + (seg[0] === 2 && !vals[2] ? 70 : 34), x2 = xs[seg[1]], cy = y + rowH / 2 - 1, mx = (x1 + x2) / 2;
+        var path = "M" + x1 + "," + (cy - w1 / 2) + " C" + mx + "," + (cy - w1 / 2) + " " + mx + "," + (cy - w2 / 2) + " " + x2 + "," + (cy - w2 / 2) +
+          " L" + x2 + "," + (cy + w2 / 2) + " C" + mx + "," + (cy + w2 / 2) + " " + mx + "," + (cy + w1 / 2) + " " + x1 + "," + (cy + w1 / 2) + "Z";
+        g.appendChild(sv("path", {d: path, fill: p.colour, "fill-opacity": 0.16}));
+      });
+    }
+    vals.forEach(function(v, i){
+      var x0 = xs[i], cy = y + 4;
+      if (i === 1) {
+        var wh = bw(held), wn = bw(noted);
+        if (held) g.appendChild(sv("rect", {x: x0, y: cy, width: wh, height: rowH - 11, rx: 3, fill: "var(--held)"}));
+        if (noted) g.appendChild(sv("rect", {x: x0 + wh + (held ? 2 : 0), y: cy, width: wn, height: rowH - 11, rx: 3, fill: "var(--note)"}));
+        g.appendChild(sv("text", {x: x0 + wh + wn + 6, y: y + 15, "class": held + noted ? "" : "faint",
+          text: held + noted ? (held ? held + " held" : "") + (held && noted ? " · " : "") + (noted ? noted + " noted" : "") : "none"}));
+        return;
+      }
+      if (!v) { g.appendChild(sv("text", {x: x0 + 2, y: y + 15, "class": "faint", text: i === 2 ? "kept as rows" : "–"})); return; }
+      g.appendChild(sv("rect", {x: x0, y: cy, width: bw(v), height: rowH - 11, rx: 3, fill: p.colour, "fill-opacity": S.look === "ladder" ? 0.55 : 0.9}));
+      g.appendChild(sv("text", {x: x0 + bw(v) + 5, y: y + 15, text: fmt(v)}));
+    });
+    hover(g, x.label + " · " + x.family, function(){
+      var drops = Object.keys(x.drops).sort();
+      var l = [x.rows + " rows (" + x.one_row_is + ") in " + drops.length + " drops, " + drops[0] + " to " + drops[drops.length - 1]];
+      Object.keys(x.reasons).forEach(function(c){ l.push(c + ": " + x.reasons[c]); });
+      if (x.conformed) l.push("Conformed: " + x.conformed.n + " " + x.conformed.label);
+      l.push(layerCount(p, f) + " tall rows shown below");
+      return l;
+    });
+    function go(){ S.feed = S.feed === f ? "" : f; paintLineage(); paintRows(); paintTall(); }
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    svg.appendChild(g);
+  });
+  host.appendChild(svg);
+  if (!reduce) { svg.style.opacity = 0; svg.style.transition = "opacity .25s ease"; requestAnimationFrame(function(){ svg.style.opacity = 1; }); }
+  var lg = document.getElementById("lin-legend"); clear(lg);
+  [["Rows", p.colour], ["Held at the gate", "var(--held)"], ["Kept with a note", "var(--note)"]].forEach(function(x){
+    var i = el("i"); i.style.background = x[1]; lg.appendChild(el("span", {}, [i, x[0]]));
+  });
+}
+function paintRows(){
+  var host = document.getElementById("rows"); clear(host);
+  var p = person();
+  if (!S.feed || !p.feeds[S.feed]) return;
+  var x = p.feeds[S.feed];
+  host.appendChild(el("div", {cls: "hint", text: "First " + x.sample.length + " of " + x.rows + " rows from " + x.label + ", as staged (file and line kept):"}));
+  var pre = el("pre");
+  pre.textContent = x.sample.map(function(r){
+    return Object.keys(r).filter(function(k){ return k[0] !== "_"; }).map(function(k){ return k + "=" + r[k]; }).join("  ") +
+      "   ← " + r._file + ":" + r._line;
+  }).join("\n");
+  host.appendChild(pre);
+}
+
+/* retro */
+function ym(s){ var a = s.split("-"); return (+a[0]) * 12 + (+a[1]) - 1; }
+function paintRetro(){
+  var host = document.getElementById("retro"); clear(host);
+  var people = S.rmode === "all" ? P : [person()];
+  var pts = [];
+  people.forEach(function(p){ p.retro.forEach(function(r){ pts.push([p, r]); }); });
+  var lo = ym("2022-01"), hi = ym("2026-12");
+  var W = Math.max(360, host.clientWidth || 420), H = 300, m = {l: 44, r: 10, t: 8, b: 26};
+  var X = function(v){ return m.l + (v - lo) / (hi - lo) * (W - m.l - m.r); };
+  var Y = function(v){ return H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b); };
+  var svg = sv("svg", {width: W, height: H, role: "img", "aria-label": "Period against delivery month"});
+  for (var yr = 2022; yr <= 2026; yr++) {
+    var v = ym(yr + "-01");
+    svg.appendChild(sv("line", {x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "#262a35"}));
+    svg.appendChild(sv("line", {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "#262a35"}));
+    svg.appendChild(sv("text", {x: X(v) + 2, y: H - 8, "class": "mute", text: yr}));
+    svg.appendChild(sv("text", {x: 4, y: Y(v) - 3, "class": "mute", text: yr}));
+  }
+  svg.appendChild(sv("line", {x1: X(lo), y1: Y(lo), x2: X(hi), y2: Y(hi), stroke: "#59606f", "stroke-dasharray": "3 4"}));
+  svg.appendChild(sv("text", {x: X(hi) - 120, y: Y(hi) + 14, "class": "faint", text: "known the same month"}));
+  /* story facts: the band of history rewritten at once */
+  people.forEach(function(p){
+    (p.facts || []).forEach(function(f){
+      if (!f.effective || !f.known) return;
+      var e = ym(f.effective), k = ym(f.known);
+      var band = sv("rect", {x: X(e), y: Y(k) - 4, width: Math.max(2, X(k) - X(e)), height: 8, rx: 4, fill: p.colour, "fill-opacity": 0.25, stroke: p.colour});
+      hover(band, f.fact, ["True from " + f.effective + ", first in the files " + f.known, (k - e) + " months of history rewritten at once"]);
+      svg.appendChild(band);
+    });
+  });
+  var shown = 0;
+  pts.forEach(function(pr){
+    var p = pr[0], r = pr[1];
+    if (!/^\d{4}-\d{2}$/.test(r.period) || !/^\d{4}-\d{2}$/.test(r.known)) return;
+    var a = ym(r.period), b = ym(r.known);
+    if (a < lo || a > hi || b < lo || b > hi) return;
+    var neg = r.amount !== null && r.amount < 0;
+    var late = b - a;
+    var g = mark(p.glyph, X(a) + ((shown * 7) % 5 - 2), Y(b) + ((shown * 3) % 5 - 2), late >= 6 || r.why ? 5 : 3.2, p.colour, neg);
+    g.setAttribute("opacity", late >= 6 || r.why ? 0.95 : 0.45);
+    hover(g, p.name.split(",")[0] + " · " + r.feed, ["About " + r.period + ", arrived " + r.known + (late > 0 ? " (" + late + " months later)" : ""),
+      (r.amount !== null ? "Amount " + r.amount.toFixed(2) : ""), r.why || ""]);
+    svg.appendChild(g); shown++;
+  });
+  host.appendChild(svg);
+  var lg = el("div", {cls: "legend"});
+  lg.appendChild(el("span", {text: "Filled: paid or sent · hollow: taken back · large: a retro or adjustment · band: a fact true long before the files showed it"}));
+  host.appendChild(lg);
+  var f = document.getElementById("facts"); clear(f);
+  var p0 = person();
+  f.style.setProperty("--pc", p0.colour);
+  (p0.facts || []).forEach(function(x){
+    var d = el("div", {cls: "story"});
+    d.appendChild(el("b", {text: x.fact}));
+    d.appendChild(document.createTextNode(": true from " + x.effective + ", first in the files " + x.known + "."));
+    f.appendChild(d);
+  });
+  var lateDeath = p0.death_reported && p0.death_date && p0.death_reported > p0.death_date.slice(0, 7);
+  [[p0.retro_add, "Enrolled retroactively (" + p0.retro_add + ")"], [p0.late_term, "Terminated retroactively (" + p0.late_term + ")"],
+   [lateDeath, "Died " + p0.death_date + ", reported " + p0.death_reported]].forEach(function(x){
+    if (x[0]) { var d = el("div", {cls: "story"}); d.appendChild(el("b", {text: x[1]})); f.appendChild(d); }
+  });
+}
+
+/* tall rows */
+function paintTall(){
+  var p = person();
+  var bar = document.getElementById("tallf"); clear(bar);
+  var feeds = {};
+  p.tall.forEach(function(t){ feeds[t.feed] = (feeds[t.feed] || 0) + 1; });
+  var all = el("button", {cls: S.feed ? "" : "on", text: "All " + p.tall.length});
+  all.addEventListener("click", function(){ S.feed = ""; paintLineage(); paintRows(); paintTall(); });
+  bar.appendChild(all);
+  Object.keys(feeds).sort().forEach(function(f){
+    var b = el("button", {cls: S.feed === f ? "on" : "", text: (p.feeds[f] ? p.feeds[f].label.split(" ")[0] : f) + " " + feeds[f]});
+    b.addEventListener("click", function(){ S.feed = S.feed === f ? "" : f; paintLineage(); paintRows(); paintTall(); });
+    bar.appendChild(b);
+  });
+  var q = el("input", {type: "search", placeholder: "Find a key or value", "aria-label": "Find in tall rows", value: S.q});
+  q.addEventListener("input", function(){ S.q = q.value.toLowerCase(); paintTallBody(); });
+  bar.appendChild(q);
+  paintTallBody();
+}
+function paintTallBody(){
+  var p = person(), body = document.getElementById("tall"); clear(body);
+  var rows = p.tall.filter(function(t){
+    if (S.feed && t.feed !== S.feed) return false;
+    if (!S.q) return true;
+    return (t.key + " " + t.raw + " " + t.desc + " " + t.ccw).toLowerCase().indexOf(S.q) >= 0;
+  }).slice(0, 400);
+  rows.forEach(function(t){
+    var tr = el("tr");
+    tr.appendChild(el("td", {cls: "key", text: t.key}));
+    var v = el("td", {cls: "raw"});
+    var raw = String(t.raw), clean = String(t.clean);
+    if (raw !== clean) { v.appendChild(el("s", {text: raw})); v.appendChild(document.createTextNode(" → " + clean)); }
+    else v.textContent = raw;
+    tr.appendChild(v);
+    var means = el("td", {text: t.desc || ""});
+    if (t.acute) means.appendChild(el("span", {cls: "tag " + t.acute, text: t.acute}));
+    if (t.held) means.appendChild(el("span", {cls: "tag held", text: "held " + t.held}));
+    if (t.ccw || t.hcc) hover(means, t.clean, [t.ccw ? "CMS chronic condition: " + t.ccw : "", t.hcc ? "CMS-HCC V28: " + t.hcc : ""]);
+    tr.appendChild(means);
+    tr.appendChild(el("td", {cls: "src", text: t.feed + " · " + t.drop + " · line " + t.line}));
+    hover(tr.lastChild, t.file, ["Line " + t.line + " of the " + t.drop + " drop", "Entity " + t.entity]);
+    body.appendChild(tr);
+  });
+  if (!rows.length) { var tr = el("tr"); tr.appendChild(el("td", {colspan: 4, cls: "src", text: "No rows match."})); body.appendChild(tr); }
+}
+
+
+/* care path: everyone's ER visits and stays as a grey tide, the flagged as amber, the cast as their own marks */
+function paintFlow(){
+  var host = document.getElementById("flow"); clear(host);
+  var F = D.flow; if (!F) return;
+  var p0 = person();
+  var lo = ym("2022-01"), hi = ym("2026-12");
+  var W = Math.max(560, host.clientWidth || 760), laneH = S.fmode === "steps" ? 44 : 38, left = 120, top = 8;
+  var H = top + F.lanes.length * laneH + 24;
+  var X = function(v){ return left + (v - lo) / (hi - lo + 1) * (W - left - 10); };
+  var cw = (W - left - 10) / (hi - lo + 1);
+  var svg = sv("svg", {width: W, height: H, role: "img", "aria-label": "Care path of the cast against everyone"});
+  var ly = {};
+  var maxAll = 1;
+  F.lanes.forEach(function(l){ Object.keys(F.all[l.lane] || {}).forEach(function(m){ maxAll = Math.max(maxAll, F.all[l.lane][m]); }); });
+  F.lanes.forEach(function(l, i){
+    var y = top + i * laneH; ly[l.lane] = y + laneH / 2;
+    var t = sv("text", {x: 8, y: y + laneH / 2 + 4, text: l.label}); hover(t, l.label, [l.about]); svg.appendChild(t);
+    svg.appendChild(sv("line", {x1: left, x2: W - 10, y1: y + laneH, y2: y + laneH, stroke: "#262a35"}));
+    for (var m = lo; m <= hi; m++) {
+      var key = Math.floor(m / 12) + "-" + ("0" + (m % 12 + 1)).slice(-2);
+      var n = (F.all[l.lane] || {})[key] || 0, f = (F.flagged[l.lane] || {})[key] || 0;
+      if (!n) continue;
+      var cell = sv("rect", {x: X(m), y: y + 3, width: Math.max(1, cw - 1), height: laneH - 6, fill: "#8a90a0",
+        "fill-opacity": (0.05 + 0.4 * Math.sqrt(n / maxAll)).toFixed(3)});
+      svg.appendChild(cell);
+      if (f) svg.appendChild(sv("rect", {x: X(m), y: y + laneH - 3 - Math.max(1.5, (laneH - 6) * f / n), width: Math.max(1, cw - 1),
+        height: Math.max(1.5, (laneH - 6) * f / n), fill: "var(--flagged)", "fill-opacity": 0.8}));
+      (function(cell, l, key, n, f){ hover(cell, l.label + " · " + key, [n + " for everyone", f + " for members our checks flagged (" + Math.round(100 * f / n) + "%)"]); })(cell, l, key, n, f);
+    }
+  });
+  for (var yr = 2022; yr <= 2026; yr++) svg.appendChild(sv("text", {x: X(ym(yr + "-01")) + 2, y: H - 6, "class": "mute", text: yr}));
+  var who = S.fmode === "steps" ? [p0] : P;
+  who.forEach(function(p, k){
+    var path = p.path || [], on = p === p0;
+    var off = S.fmode === "steps" ? 0 : (P.indexOf(p) - (P.length - 1) / 2) * 3;
+    var pts = [];
+    path.forEach(function(e){
+      if (!ly[e.lane]) return;
+      var a = ym(e.start.slice(0, 7)), b = ym(e.end.slice(0, 7));
+      if (a < lo || a > hi) return;
+      var x1 = X(a) + cw * ((+e.start.slice(8, 10) || 1) - 1) / 31, x2 = X(Math.min(b, hi)) + cw * ((+e.end.slice(8, 10) || 1)) / 31;
+      var y = ly[e.lane] + off;
+      pts.push([x1, y]);
+      if (x2 - x1 > 2) svg.appendChild(sv("rect", {x: x1, y: y - 2, width: x2 - x1, height: 4, rx: 2, fill: p.colour, "fill-opacity": on ? 0.9 : 0.5}));
+      var g = mark(p.glyph, x1, y, on ? 5.5 : 3.6, p.colour, false);
+      g.setAttribute("opacity", on ? 1 : 0.7);
+      hover(g, p.name.split(",")[0] + " · " + e.lane, [e.start + (e.end !== e.start ? " to " + e.end : ""), p.report_breaker ? "Report-breaker flag: earned" : "Report-breaker flag: not earned"]);
+      g.style.cursor = "pointer";
+      g.addEventListener("click", function(){ pick(P.indexOf(p)); });
+      svg.appendChild(g);
+    });
+    if (on && pts.length > 1) {
+      var d = pts.map(function(q, i){ return (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
+      var line = sv("path", {d: d, fill: "none", stroke: p.colour, "stroke-width": 1.4, "stroke-opacity": 0.65, "stroke-dasharray": S.fmode === "steps" ? "" : "2 3"});
+      svg.insertBefore(line, svg.firstChild.nextSibling);
+      if (!reduce && S.fmode === "steps") {
+        var len = 0; try { len = line.getTotalLength(); } catch (e) {}
+        if (len) { line.style.strokeDasharray = len; line.style.strokeDashoffset = len; line.style.transition = "stroke-dashoffset 1.2s ease-out";
+          requestAnimationFrame(function(){ requestAnimationFrame(function(){ line.style.strokeDashoffset = 0; }); }); }
+      }
+    }
+  });
+  host.appendChild(svg);
+  var n = (p0.path || []).length;
+  document.getElementById("flow-hint").textContent = "Grey is every member's ER visits and stays by month; amber is the share for the " + D.flagged +
+    " members our checks flagged. " + p0.name.split(",")[0] + " has " + n + " visits and stays here" + (S.fmode === "lanes" ? "; the other cast members ride along in their own colour and shape." : ", joined in order.");
+  var lg = document.getElementById("flow-legend"); clear(lg);
+  var i1 = el("i"); i1.style.background = "#8a90a0"; lg.appendChild(el("span", {}, [i1, "Everyone"]));
+  var i2 = el("i"); i2.style.background = "var(--flagged)"; lg.appendChild(el("span", {}, [i2, "Flagged by our checks"]));
+  P.forEach(function(p){ var s0 = el("span"); var g = glyph(p.glyph, 12, p.colour); g.style.verticalAlign = "-2px"; g.style.marginRight = "4px"; s0.appendChild(g); s0.appendChild(document.createTextNode(p.name.split(",")[0])); lg.appendChild(s0); });
+}
+
+function paintAll(){ paintCast(); paintWhy(); paintLineage(); paintRows(); paintFlow(); paintRetro(); paintTall(); }
+
+function seg(id, key, then){
+  document.querySelectorAll("#" + id + " button").forEach(function(b){
+    b.addEventListener("click", function(){
+      S[key] = b.getAttribute("data-v");
+      document.querySelectorAll("#" + id + " button").forEach(function(x){ x.classList.toggle("on", x === b); });
+      then();
+    });
+  });
+}
+seg("look", "look", paintLineage);
+seg("rmode", "rmode", paintRetro);
+seg("fmode", "fmode", paintFlow);
+var q = new URLSearchParams(location.search);
+if (q.get("p")) { var i = P.findIndex(function(p){ return p.member_id === q.get("p") || p.slot === q.get("p"); }); if (i >= 0) S.p = i; }
+if (q.get("look")) S.look = q.get("look");
+if (q.get("flow")) S.fmode = q.get("flow");
+paintHeader(); paintAll();
+var rt; addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(function(){ paintLineage(); paintFlow(); paintRetro(); }, 120); });
+window.CAST = {state: S, pick: pick, data: D};
+})();
+</script>
+</body>
+</html>

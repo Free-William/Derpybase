@@ -80,6 +80,35 @@ class Gateway(unittest.TestCase):
         self.assertIn("if(!localStorage.getItem('derpybase.ai'))", page)   # a visitor's own choice wins
         self.assertLess(page.index("derpybase.ai"), page.index("<title>"))
 
+    def test_front_door_is_the_entry_page_and_studio_stays_one_click_in(self):
+        d = tempfile.mkdtemp()
+        keep = gateway.FRONT, gateway.FRONT_FILES
+        try:
+            with open(os.path.join(d, "index.html"), "w") as f:
+                f.write("<html><head><title>Entry</title></head><body>five parts</body></html>")
+            with open(os.path.join(d, "guide.txt"), "w") as f:
+                f.write("stop 1")
+            gateway.FRONT, gateway.FRONT_FILES = os.path.join(d, "index.html"), {"guide.txt": os.path.join(d, "guide.txt")}
+            for path in ("/", "/index.html"):
+                st, page, _ = self.req(path)
+                self.assertEqual(st, 200)
+                self.assertIn("five parts", page)
+                self.assertIn("location.origin+'/v1'", page)   # the windows' ask boxes still start on this model
+                self.assertNotIn("More in this sandbox", page)  # the entry page is already the map
+            st, page, _ = self.req("/studio.html")
+            self.assertIn("studio", page)
+            self.assertNotIn("five parts", page)
+            st, body, h = self.req("/guide.txt")
+            self.assertEqual((st, body), (200, "stop 1"))
+            self.assertEqual(self.req("/guide.json")[0], 404)   # named in the row but not staged: not served
+        finally:
+            gateway.FRONT, gateway.FRONT_FILES = keep
+            shutil.rmtree(d)
+
+    def test_front_row_names_the_staged_entry_page(self):
+        self.assertTrue(gateway.FRONT.endswith(os.path.join("_apps", "_entry", "index.html")))
+        self.assertEqual(sorted(gateway.FRONT_FILES), ["guide.json", "guide.txt"])
+
     def test_mcp_is_the_sandbox(self):
         st, body, h = self.req("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
         self.assertEqual(st, 200)
@@ -194,6 +223,49 @@ class FakeProc:
     def terminate(self):
         pass
 
+
+class Bounded(unittest.TestCase):
+    """audit3 CW-P2-2: /v1 used to forward from every server thread at once; now model_workers at a time and model_queue
+    waiting, and the rest are told the model is busy."""
+
+    def test_only_so_many_asks_reach_the_model(self):
+        model = serve(FakeModel)
+        page = gateway.first_visit("<html><head></head><body></body></html>")
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(100), page,
+                                        "http://127.0.0.1:%d" % model.server_port, workers=1, queue=0))
+        url = "http://127.0.0.1:%d/v1/chat/completions" % gw.server_port
+
+        def ask(content, out):
+            r = urllib.request.Request(url, data=json.dumps({"messages": [{"role": "user", "content": content}]}).encode(),
+                                       headers={"Content-Type": "application/json", "X-Forwarded-For": "192.0.2.1"})
+            try:
+                with urllib.request.urlopen(r, timeout=10) as x:
+                    out.append(x.status)
+            except urllib.error.HTTPError as e:
+                out.append((e.code, e.read().decode()))
+        first, second = [], []
+        t = threading.Thread(target=ask, args=("slow", first))
+        t.start()
+        time.sleep(0.3)
+        ask("hi", second)
+        t.join()
+        self.assertEqual(first, [200])
+        self.assertEqual(second[0][0], 503)
+        self.assertIn("busy", second[0][1])
+        after = []
+        ask("hi", after)
+        self.assertEqual(after, [200])
+
+    def test_the_model_runs_as_many_slots_as_the_row_says(self):
+        d, old = tempfile.mkdtemp(), gateway.S["model_dir"]
+        try:
+            open(os.path.join(d, gateway.S["model_file"]), "w").close()
+            gateway.S["model_dir"] = d
+            a = gateway.Model("llama-server").args()
+            self.assertEqual(a[a.index("-np") + 1], gateway.S["model_workers"])
+        finally:
+            gateway.S["model_dir"] = old
+            shutil.rmtree(d)
 
 class WatchedModel(unittest.TestCase):
     """Why this exists: on the live Space, /v1 said "still starting" for hours while llama-server was not running."""

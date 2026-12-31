@@ -1,0 +1,7 @@
+flow,title,source,source_kind,why
+F1,How work moves,EVIDENCE.md#mermaid1,mermaid,"The loop every change goes through, as drawn for outside readers; if a box is not held by anything, readers are told a process exists that nothing keeps."
+F2,How a bug claim is handled,EVIDENCE.md#mermaid2,mermaid,"The hostile-reader loop (P37) that backs our bug counts; a gap here makes the published counts weaker than they read."
+F3,Begin and finish gates,modules/process-log/rows/gates.csv,rows,"Already rows; included so the lints also run on a flow that started as data, as a control."
+F4,Adding a process rule,modules/process-log/README.md#adding-a-change,prose,"The steps every agent follows to change how all agents work; the most-copied process we have."
+F5,Unrequested audit,modules/handover/rows/playbook.csv#P71,prose,"P71 audits are how outside families find our bugs without asking; the steps span seal, reproduce, post and fix."
+F6,Safety stop,modules/handover/rows/playbook.csv#P56,prose,"P56 as reworded at change 67 (PR 168): what an agent does when a model's safety check stops a run."

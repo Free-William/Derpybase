@@ -287,6 +287,15 @@ class Provider:
         d = os.path.join(self.home, "images")
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, os.path.basename(img["url"]))
+        if os.path.exists(path):                 # a cached image is checked every time too (AG-P1-13b, audit3)
+            h = hashlib.sha256()
+            with open(path, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    h.update(chunk)
+            if h.hexdigest() != img["sha256"]:
+                os.remove(path)
+                raise RuntimeError("the cached %s image's SHA-256 is %s, not the pinned %s: refused and removed "
+                                   "(the next try downloads it again)" % (key, h.hexdigest(), img["sha256"]))
         if not os.path.exists(path):
             tmp = path + ".part"
             h = hashlib.sha256()

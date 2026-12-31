@@ -195,7 +195,8 @@ def kernels(block):
     return {"load": load,
             "present": lambda xs: sum(1 << i for i, x in enumerate(lanes(xs)) if x is not None and not isinstance(x, dl.Held)),
             "add": arithmetic("plus", lambda x, y: x + y), "sub": arithmetic("minus", lambda x, y: x - y),
-            "mul": arithmetic("times", lambda x, y: x * y), "min": lane2(min),
+            "mul": arithmetic("times", lambda x, y: x * y), "min": arithmetic("smaller of", min),
+            "max": arithmetic("larger of", max),
             "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: dl.same_value(x, y) is True),
             "member": member, "select": select,
             # Python's lanes never wrap, so integer sums, differences and products fit here; the C and 6502 rungs test their own lane width
@@ -289,7 +290,7 @@ class Planes:
             res = ("bits", ev(row["yes"]), known)
         else:
             values = ev(row["value"])
-            if row["lanes"] in ("add", "sub", "mul"):
+            if row["lanes"] in ("add", "sub", "mul", "min", "max"):
                 for j, value in enumerate(values):
                     if isinstance(value, dl.Held):
                         known &= ~(1 << j)

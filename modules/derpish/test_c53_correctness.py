@@ -64,11 +64,11 @@ class Correctness(unittest.TestCase):
             result = cp.run_sql_rows(self.t, "calc", "", [{"a": v}])
             self.assertIsNone(result[0][0])
             self.assertIn("file name must be text", result[0][1])
-        elif rule in ("plus", "times"):
+        elif rule in ("plus", "times", "smaller of", "larger of"):
             self.install([field, other, ("v", rule, "a|b")])
             rows = [dict(a="ab", b="cd" if rule == "plus" else 3), dict(a=2, b=3)]
             _, values, known = bits.Planes(self.t, "", bits.Block(rows), "r").run("calc")
-            self.assertEqual((known, values[1]), (2, 5 if rule == "plus" else 6))
+            self.assertEqual((known, values[1]), (2, {"plus": 5, "times": 6, "smaller of": 2, "larger of": 3}[rule]))
         else:
             import duckdb
             if rule == "constant":
@@ -86,3 +86,7 @@ class Correctness(unittest.TestCase):
 with (HERE / "rows/c53-correctness.csv").open() as f:
     for case, finding, rule in list(csv.reader(f))[1:]:
         setattr(Correctness, "test_" + case, lambda self, r=rule: self.scenario(r))
+
+
+if __name__ == "__main__":
+    unittest.main()

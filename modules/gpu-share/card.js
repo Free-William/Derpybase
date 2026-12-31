@@ -9,9 +9,12 @@
   var OPS = { '=': function (a, b) { return a === b; }, '!=': function (a, b) { return a !== b; }, '>=': function (a, b) { return a >= b; },
     '<=': function (a, b) { return a <= b; }, '>': function (a, b) { return a > b; }, '<': function (a, b) { return a < b; } };
   function num(x) { var n = Number(x); return isNaN(n) ? 0 : n; }
-  function value(tok, env) { if (/^-?[0-9.]+$/.test(tok)) return Number(tok); return Object.prototype.hasOwnProperty.call(env, tok) ? num(env[tok]) : 0; }
+  var NUM = /^-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/;   /* gpushare.py has the same pattern */
+  function value(tok, env) { if (NUM.test(tok)) return Number(tok); return Object.prototype.hasOwnProperty.call(env, tok) ? num(env[tok]) : 0; }
   function formula(f, env) {
-    var t = String(f).trim().split(/\s+/), v = value(t[0], env);
+    var t = String(f).trim().split(/\s+/);
+    if (!t[0] || t.length % 2 === 0 || !t.every(function (x, i) { return i % 2 ? (x === '+' || x === '-') : /^[\w.-]+$/.test(x); })) throw new Error('bad formula ' + f);
+    var v = value(t[0], env);
     for (var i = 1; i + 1 < t.length; i += 2) { if (t[i] === '+') v += value(t[i + 1], env); else if (t[i] === '-') v -= value(t[i + 1], env); else throw new Error('bad formula ' + f); }
     return v;
   }
@@ -23,7 +26,7 @@
   /* rows: {rules, derived, policy}; signals: {name: number}. Returns {mode, rule, why, env} */
   function decide(rows, signals) {
     var env = {}, k;
-    (rows.policy || []).forEach(function (p) { if (/^-?[0-9.]+$/.test(p.value)) env[p.id] = Number(p.value); });
+    (rows.policy || []).forEach(function (p) { if (NUM.test(p.value)) env[p.id] = Number(p.value); });
     for (k in signals) if (Object.prototype.hasOwnProperty.call(signals, k)) env[k] = num(signals[k]);
     (rows.derived || []).forEach(function (d) { env[d.id] = formula(d.formula, env); });
     var rules = (rows.rules || []).slice().sort(function (a, b) { return num(a.order) - num(b.order); });

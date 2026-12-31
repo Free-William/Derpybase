@@ -30,7 +30,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SHARE = os.path.join(ROOT, "semantic-layer", "ux", "engines", "rows", "share.csv")
 OPS = {"=": lambda a, b: a == b, "!=": lambda a, b: a != b, ">=": lambda a, b: a >= b,
        "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b}
-NUM = re.compile(r"^-?[0-9.]+$")
+NUM = re.compile(r"^-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$")   # card.js has the same pattern
 
 
 def read(name, folder=None):
@@ -65,6 +65,8 @@ def value(tok, env):
 
 def formula(f, env):
     t = str(f).split()
+    if not t or len(t) % 2 == 0 or not all(re.match(r"^[\w.-]+$", x) for x in t[::2]) or not all(x in ("+", "-") for x in t[1::2]):
+        raise ValueError("bad formula " + str(f))
     v = value(t[0], env)
     for i in range(1, len(t) - 1, 2):
         if t[i] == "+":
@@ -98,7 +100,8 @@ def decide(R, signals):
 # ---------------------------------------------------------------- probes
 def sh(cmd):
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0   # no console flash under pythonw
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10, creationflags=flags).stdout
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -115,7 +118,7 @@ def ollama(R, path, body=None):
 def probe(R, args):
     s = {"gpu_present": 0, "vram_total_mb": 0, "vram_used_mb": 0, "ai_vram_mb": 0, "ai_loaded": 0, "ai_wanted": 0,
          "ai_need_mb": 0, "heavy_app": 0, "outside_ai": 0, "studio_heavy": 0}
-    seen = {"gpu": "", "models": [], "heavy": []}
+    seen = {"gpu": "", "models": [], "heavy": [], "notes": []}
     if shutil.which("nvidia-smi"):
         out = sh(["nvidia-smi", "--query-gpu=name,memory.total,memory.used", "--format=csv,noheader,nounits"]).strip()
         if out:
@@ -145,7 +148,16 @@ def probe(R, args):
     sizes = {r["model"]: r for r in R["sizes"]}
     if args.model:
         s["ai_wanted"] = 1
-        s["ai_need_mb"] = num(sizes.get(args.model, {}).get("size_mb")) or s["ai_need_mb"]
+        need = num(sizes.get(args.model, {}).get("size_mb")) or next((x["size_mb"] for x in seen["models"] if x["name"] == args.model), 0)
+        if not need:   # not in rows/sizes.csv and not loaded: ask Ollama what it has on disk
+            try:
+                need = next((round(num(m.get("size")) / 2**20) for m in ollama(R, "/api/tags").get("models", []) if m.get("name") == args.model), 0)
+            except OSError:
+                need = 0
+        if not need:   # still unknown: assume it fills the card, so nothing claims the room it may need
+            need = s["vram_total_mb"]
+            seen["notes"].append("size of %s unknown: counted as the whole card" % args.model)
+        s["ai_need_mb"] = need
     for flag, key in (("ai", "ai_wanted"), ("heavy", "heavy_app"), ("outside", "outside_ai"), ("studio_heavy", "studio_heavy"), ("gpu", "gpu_present")):
         v = getattr(args, flag, None)
         if v is not None:
@@ -182,13 +194,14 @@ def apply(R, p, loaded):
         for m in loaded:
             ollama(R, "/api/generate", {"model": m["name"], "keep_alive": 0})
             done.append("unloaded " + m["name"])
-    elif a["action"] == "load_cpu" and a["model"]:
-        for m in loaded:   # anything already on the card comes off first
+    elif a["action"] == "load_cpu":
+        for m in loaded:   # anything already on the card comes off first, model named or not
             if m["vram_mb"] > 0:
                 ollama(R, "/api/generate", {"model": m["name"], "keep_alive": 0})
                 done.append("unloaded " + m["name"] + " from the card")
-        ollama(R, "/api/generate", {"model": a["model"], "keep_alive": a["keep_alive"], "options": {"num_gpu": int(num(a["num_gpu"]))}})
-        done.append("loaded %s on the CPU (num_gpu 0)" % a["model"])
+        if a["model"]:
+            ollama(R, "/api/generate", {"model": a["model"], "keep_alive": a["keep_alive"], "options": {"num_gpu": int(num(a["num_gpu"]))}})
+            done.append("loaded %s on the CPU (num_gpu 0)" % a["model"])
     return done
 
 
@@ -197,6 +210,8 @@ def show(s, seen, d, p):
     print("local:  %s" % (", ".join("%s (%d MB on card)" % (m["name"], m["vram_mb"]) for m in seen["models"]) or "no model loaded"))
     if seen["heavy"]:
         print("heavy:  " + ", ".join(seen["heavy"]))
+    for n in seen.get("notes", []):
+        print("note:   " + n)
     print("mode:   %s  (rule %s: %s)" % (p["label"], d["rule"], d["why"]))
     a = p["local_ai"]
     words = {"leave": "stays where it is", "unload": "unload every local model", "unload_idle": "unload idle local models",
@@ -226,7 +241,9 @@ def main(argv=None):
     while True:
         s, seen = probe(R, args)
         d = decide(R, s)
-        p = plan(R, d["mode"], args.model)
+        # no --model: the model already loaded (the biggest) is the one to move or shrink
+        model = args.model or max(seen["models"], key=lambda m: m["size_mb"], default={}).get("name")
+        p = plan(R, d["mode"], model)
         if args.json:
             print(json.dumps({"signals": s, "seen": seen, "decision": {k: d[k] for k in ("mode", "rule", "why")}, "plan": p}, indent=1))
         elif d["mode"] != last:

@@ -38,10 +38,22 @@
     h('b', null, 'Video card', cardBox);
     h('small', 'eng-why', cr ? cr.why : 'Studio uses the card first. If a local AI or a game needs it, pick who has it, and Studio\'s answers stay the same.', cardBox);
     var cseg = h('div', 'eng-seg', null, cardBox); cseg.setAttribute('role', 'radiogroup'); cseg.setAttribute('aria-label', 'Who has the video card');
-    [{ mode: '', label: 'Auto (Studio first)', why: 'GPU first, unless a mode is set' }].concat(E.shareModes()).forEach(function (m) {
+    /* a radiogroup the WAI-ARIA way: one tab stop (the chosen mode), arrow keys move and choose, focus survives the redraw */
+    var cmodes = [{ mode: '', label: 'Auto (Studio first)', why: 'GPU first, unless a mode is set' }].concat(E.shareModes());
+    var pickCard = function (mode) {
+      E.share(mode); cue('toggle'); render(host, o);
+      var nb = host.querySelector('.eng-card .eng-opt[data-mode="' + mode + '"]'); if (nb) nb.focus();
+      if (o.onChange) o.onChange('card', mode);
+    };
+    cmodes.forEach(function (m, i) {
       var on = (E.card.mode || '') === m.mode, b = h('button', 'eng-opt' + (on ? ' on' : ''), m.label, cseg); b.type = 'button';
+      b.dataset.mode = m.mode; b.tabIndex = on ? 0 : -1;
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.title = m.why;
-      b.addEventListener('click', function () { E.share(m.mode); cue('toggle'); render(host, o); if (o.onChange) o.onChange('card', m.mode); });
+      b.addEventListener('click', function () { pickCard(m.mode); });
+      b.addEventListener('keydown', function (ev) {
+        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key], to = ev.key === 'Home' ? 0 : ev.key === 'End' ? cmodes.length - 1 : step ? (i + step + cmodes.length) % cmodes.length : -1;
+        if (to < 0) return; ev.preventDefault(); pickCard(cmodes[to].mode);
+      });
     });
     var jobs = h('div', 'eng-jobs', null, wrap);
     E.summary().forEach(function (j) {

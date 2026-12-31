@@ -4,6 +4,7 @@
 """Checks for the video-card rows: the Python and JavaScript readers agree on every case and with its expected mode,
 the rows hang together, deliberate breaks of the rows are caught by the cases, and apply() sends Ollama exactly
 what the rows say (against a stand-in server; no real model is touched). Run: python test_gpushare.py"""
+import argparse
 import copy
 import http.server
 import json
@@ -85,6 +86,19 @@ try:
 except subprocess.CalledProcessError:
     ok(True, "JavaScript refuses a bad term")
 
+# 3b. formulas and numbers read the same in both readers: a dangling operator is refused, a malformed number is a name
+for f in ("vram_total_mb +", "+", ""):
+    try:
+        G.formula(f, {})
+        py_ok = False
+    except ValueError:
+        py_ok = True
+    js = subprocess.run(["node", "-e", "try{require(%s).formula(%s,{});process.exit(1)}catch(e){process.exit(0)}" % (json.dumps(os.path.join(HERE, "card.js")), json.dumps(f))])
+    ok(py_ok and js.returncode == 0, "both readers refuse the formula %r" % f)
+for f in ("1.2.3 + 5", ". + 2", "-3 - .5", "4. + 0"):
+    jsv = float(subprocess.run(["node", "-e", "console.log(require(%s).formula(%s,{}))" % (json.dumps(os.path.join(HERE, "card.js")), json.dumps(f))], capture_output=True, text=True).stdout)
+    ok(G.formula(f, {}) == jsv, "both readers agree on %r (%s vs %s)" % (f, G.formula(f, {}), jsv))
+
 # 4. deliberate breaks of the rows: the cases must notice each one
 MUTANTS = [
     ("drop rule 2 (graphics first)", lambda M: M["rules"].pop(1)),
@@ -105,7 +119,15 @@ for what, f in MUTANTS:
 sent = []
 
 
+ON_DISK = {"models": [{"name": "qwen3.5:9b", "size": 6600 * 2**20}]}   # what the stand-in has "on disk" (/api/tags)
+
+
 class Stub(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(ON_DISK if self.path == "/api/tags" else {"models": []}).encode())
+
     def do_POST(self):
         sent.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
         self.send_response(200)
@@ -132,6 +154,25 @@ ok(len(sent) == 2 and sent[0][1] == {"model": "qwen3.5:4b", "keep_alive": 0}
 sent.clear()
 G.apply(R, G.plan(R, "ai_holds", "qwen3.5:4b"), loaded)
 ok(sent == [], "the AI keeps the card: Ollama is left alone")
+sent.clear()
+G.apply(R, G.plan(R, "ai_on_cpu", None), loaded)
+ok(sent == [("/api/generate", {"model": "qwen3.5:4b", "keep_alive": 0})],
+   "graphics first with no model named (watch --yes): the loaded model still leaves the card %s" % sent)
+
+
+# 6. probing an unnamed size: Ollama's own list first, else count the whole card (never 0, which would read as "fits")
+def probed(model):
+    a = argparse.Namespace(model=model, ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=8192)
+    s, seen = G.probe(R, a)
+    return s, seen, G.decide(R, s)["mode"]
+
+
+s, seen, mode = probed("qwen3.5:9b")
+ok(s["ai_need_mb"] == 6600 and mode == "ai_holds", "a model missing from sizes.csv is sized from Ollama's /api/tags (%s, %s)" % (s["ai_need_mb"], mode))
+s, seen, mode = probed("mystery:70b")
+ok(s["ai_need_mb"] == 8192 and mode == "ai_holds" and seen["notes"], "an unknown model counts as the whole card, not as fitting (%s, %s)" % (s["ai_need_mb"], mode))
+s, seen, mode = probed("qwen3.5:4b")
+ok(s["ai_need_mb"] == 3555 and mode == "shared", "a sized model is read from rows/sizes.csv (%s, %s)" % (s["ai_need_mb"], mode))
 srv.shutdown()
 
 print("%d passed, %d failed" % (passed, failed))

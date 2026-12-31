@@ -409,8 +409,24 @@ def _signer(step, decisions):
     return by
 
 
-if __name__ == "__main__":
+def signed_in(store, issuer, subject, at):
+    """The principal the customer's identity provider signed in, through accounts.sign_in on the accounts store: the
+    command line never takes a principal on its word (Codex on PR 173). A refused sign-in stops the run."""
+    sys.path.insert(0, str(ROOT / "modules" / "accounts"))
+    import accounts
+    conn = k.connect(store)
+    try:
+        out = accounts.sign_in(conn, issuer, subject, at)
+    finally:
+        conn.close()
+    if out["refused"]:
+        raise SystemExit("sign-in refused: " + out["refused"])
+    return out["principal"], out["receipt"]
+
+
+def main(argv=None):
     import argparse
+    from datetime import datetime, timezone
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("month")
@@ -418,15 +434,31 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--sign")
     parser.add_argument("--refresh")
-    parser.add_argument("--by", help="the principal your identity provider signed in (accounts.sign_in) deciding a step")
-    args = parser.parse_args()
-    state = run(args.root, args.month, {"sign": args.sign, "refresh": args.refresh, "by": args.by})
+    parser.add_argument("--accounts", help="the accounts store that holds the sign-in methods (modules/accounts)")
+    parser.add_argument("--issuer", help="your identity provider's issuer, as its sign-in gave it")
+    parser.add_argument("--subject", help="your subject at that identity provider")
+    args = parser.parse_args(argv)
+    decisions = {"sign": args.sign, "refresh": args.refresh}
+    receipt = None
+    if args.sign or args.refresh:
+        if not (args.accounts and args.issuer and args.subject):
+            parser.error("deciding a step needs a sign-in: --accounts, --issuer and --subject")
+        at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+        decisions["by"], receipt = signed_in(args.accounts, args.issuer, args.subject, at)
+    state = run(args.root, args.month, decisions)
+    for d in state.get("decisions", []):
+        d["sign_in"] = receipt   # the sign-in that named who decided, kept beside the decision
+    keep = ("waiting", "signed", "decisions", "dashboard")
     if "dashboard" in state:
         dest = args.output / args.month / args.principal.replace(":", "-")
         print(tracker(state["tickets"], args.principal, dest, state["dashboard"], state["holds"]))
-        (dest / "close.json").write_text(json.dumps({
-            "dashboard": state["dashboard"], "waiting": state.get("waiting"), "signed": state.get("signed"),
-            "holds_by_reason": dict(Counter(h[2] for h in state["holds"]))}, indent=2), encoding="utf-8")
-    print(json.dumps({a: state[a] for a in ("waiting", "signed", "dashboard") if a in state},
-                     indent=2, default=str))
+        (dest / "close.json").write_text(json.dumps(dict(
+            {a: state.get(a) for a in keep}, holds_by_reason=dict(Counter(h[2] for h in state["holds"]))),
+            indent=2), encoding="utf-8")
+    print(json.dumps({a: state[a] for a in keep if a in state}, indent=2, default=str))
     print(len(state["tickets"]), "tickets,", len(state["holds"]), "holds")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

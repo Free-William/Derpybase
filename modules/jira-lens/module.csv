@@ -1,0 +1,18 @@
+key,value
+id,jira-lens
+version,0.1.0
+kind,pack
+title,Jira lens
+for,"Our workflow logs (Tasks items, decision forks and every road, incidents) seen as Jira tickets, with a loss contract for what Jira can't hold; Jira tickets come back only as proposals through the Tasks gate"
+needs,
+python,
+depends,tasks forks
+core_contract,merge-5
+licence,Apache-2.0
+panel,index.html|Jira lens|preview
+command,python3 modules/jira-lens/jira_lens.py build
+tests,python3 modules/jira-lens/test_jira_lens.py && python3 modules/jira-lens/mutate.py
+status_design,proposed
+status_source,first pass
+status_run,"29 checks and 23 of 23 deliberate breaks caught in a cloud container; export not yet imported into a real Jira site"
+audience,user

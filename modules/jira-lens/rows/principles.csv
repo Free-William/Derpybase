@@ -1,0 +1,14 @@
+principle,screen,how,bends,why
+Nielsen 1 visibility of status,both,Header counts how many tickets and how many rows of history stay with us; every card shows its rows; every action plays a caption,,
+Nielsen 2 match the real world,board,Three columns named the way Jira names its status categories so a Jira user reads it at once,yes,"We bend it on the river take on purpose: it shows our roads, which Jira has no picture for"
+Nielsen 3 user control and freedom,both,Esc closes the side panel; the take is in the URL so back and reload keep it,,
+Nielsen 4 consistency,both,One shape per issue type everywhere (hexagon epic; square task; circle sub-task; diamond bug),,
+Nielsen 6 recognition over recall,river,Legend sits above the roads; Flatten labels each road with what Jira calls it,,
+Nielsen 8 minimalist design,both,The side panel is a thin tab until opened so the board or river keeps the screen,,
+Fitts's law,both,Whole cards and whole fork rows are the click target; the side tab runs the full screen height,,
+Hick's law,both,Two takes and one epic filter; the rest waits in the side panel,,
+Gestalt common region,board,Each status category is one tinted region,,
+Gestalt continuity,river,Every road leaves the same trunk and keeps its line so the eye follows it to its end,,
+WCAG 1.4.3 contrast,both,Text and lines are checked on the light and dark palettes; status is never colour alone (line style and labels too),,
+WCAG 2.1.1 keyboard,both,"Cards and forks take focus, open with Enter; 1 and 2 switch takes; m toggles sound",,
+WCAG 2.3.3 animation from interactions,both,The OS reduced-motion setting or ?motion=less stops every animation,,

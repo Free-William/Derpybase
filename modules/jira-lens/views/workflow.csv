@@ -1,0 +1,14 @@
+transition,jira_from,jira_to,who_may,needs_field_first,jira_condition_or_validator,enforced_in_jira
+open -> claimed,To Do (open),To Do (claimed),anyone,,,only if an admin builds it
+open -> running,To Do (open),In Progress (running),anyone,,,only if an admin builds it
+claimed -> running,To Do (claimed),In Progress (running),owner,,only the owner starts a claimed item,only if an admin builds it
+claimed -> open,To Do (claimed),To Do (open),owner,,only the owner lets a claim go,only if an admin builds it
+running -> blocked,In Progress (running),In Progress (blocked),owner,blocked_on,only the owner marks it blocked; say what it waits on first,only if an admin builds it
+blocked -> running,In Progress (blocked),In Progress (running),owner,,only the owner unblocks it,only if an admin builds it
+running -> done,In Progress (running),In Progress (done),owner,result,only the owner finishes it; a finished item needs a result or a link,only if an admin builds it
+blocked -> done,In Progress (blocked),In Progress (done),owner,result,only the owner finishes it; a finished item needs a result or a link,only if an admin builds it
+done -> checked,In Progress (done),Done (checked),not-owner,,the owner can't check their own work,only if an admin builds it
+done -> running,In Progress (done),In Progress (running),not-owner,,only a checker sends work back,only if an admin builds it
+* -> dropped,any,Done (dropped),poster|human,note,only the poster or our human drops an item; say why you're letting it go,only if an admin builds it
+dropped -> open,Done (dropped),To Do (open),human,,only our human reopens a dropped item,only if an admin builds it
+checked -> running,Done (checked),In Progress (running),human,,only our human reopens checked work,only if an admin builds it

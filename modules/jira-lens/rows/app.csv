@@ -1,0 +1,10 @@
+key,value
+project,DERPY
+id_base,900000
+importer,claude
+jira_url,
+import_area,ideas
+summary_max,255
+label_prefix,derpy
+fork_epic,Decision forks
+fork_epic_goal,"Every decision with more than one road: the roads taken, saved and dropped"

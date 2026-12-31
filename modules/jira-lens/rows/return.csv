@@ -1,0 +1,4 @@
+category,propose,needs,value,about
+new,open,,,"Back to To Do in Jira: proposed as released; the gate says whether the owner allows it"
+indeterminate,running,,,"Moved into progress in Jira: proposed as started"
+done,done,result,Marked Done in Jira as {key},"Done in Jira: proposed as done with that as the result; it still waits for a check by someone other than the owner"

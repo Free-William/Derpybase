@@ -1,0 +1,47 @@
+source,attr,target,how,about
+tasks,title,Summary,native,
+tasks,area,Parent,native,The goal becomes the Epic
+tasks,owner,Assignee,person,Through people.csv; a name Jira doesn't know goes into the description instead
+tasks,status,Status,native,Through status.csv
+tasks,guild,Labels,label,guild-<name>
+tasks,result,Description,section,Result
+tasks,step,Description,checklist,Steps; the ones in stepdone are ticked
+tasks,stepdone,Description,checklist,Ticks on the steps
+tasks,after,Blocks,link,What it waits on
+tasks,link,Description,section,Links
+tasks,blocked_on,Description,section,Waiting on
+tasks,needs,Description,section,Asked of
+tasks,ask,Description,section,Question
+tasks,options,Description,section,Choices
+tasks,answer,Description,section,Answer
+tasks,note,Description,section,Note
+tasks,revisit_if,Description,section,Revisit if
+tasks,wake_on,Description,section,Wakes on
+tasks,due,Due Date,date,
+tasks,rechecked,Description,section,Last re-checked
+tasks,fix_local,Description,section,Fixed on a box
+tasks,pushed,Description,section,Pushed
+tasks,asked_again,Description,section,Asked again
+forks,ask,Summary,native,The question becomes the summary
+forks,area,Parent,native,Through the Epic of a matching Tasks area
+forks,status,Status,native,Through status.csv
+forks,where,Description,section,Where it came up
+forks,stakes,Labels,label,stakes-<value>
+forks,origin,Labels,label,origin-<value>
+forks,chose,Description,section,Road taken
+forks,why,Description,section,Why
+forks,picked_by,Description,section,Picked by
+forks,pick_receipt,Description,section,Pick receipt
+forks,human_pick,Labels,flag,human-picked-other when a person preferred another road
+forks,human_why,Description,section,What the person said
+forks,note,Description,section,Note
+forks,label,Summary,native,The option in a few words
+forks,depth,Labels,label,depth-<value>: named sketched tried built shipped
+forks,evidence,Description,section,Evidence
+forks,result,Description,section,What the try showed
+forks,minutes,Description,section,Minutes exploring
+forks,verdict,Status,native,Through status.csv
+forks,revisit_if,Description,section,Revisit if
+forks,says,Summary,native,The incident in a sentence
+forks,decision,Relates,link,The decision it traces back to
+forks,found_by,Description,section,Found by

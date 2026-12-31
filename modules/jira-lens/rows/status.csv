@@ -1,0 +1,18 @@
+source,kind,attr,value,jira_status,category,resolution,label,about
+tasks,area,,,To Do,new,,,A goal stays open in Jira; it has no lane of its own
+tasks,item,status,open,To Do,new,,,Up for grabs
+tasks,item,status,claimed,To Do,new,,claimed,Jira has no claimed lane; the label keeps it
+tasks,item,status,running,In Progress,indeterminate,,,
+tasks,item,status,blocked,In Progress,indeterminate,,blocked,Jira's default workflow has no blocked lane; the label and the Blocks links carry it
+tasks,item,status,done,In Progress,indeterminate,,awaiting-check,Done for us still waits for someone other than the owner to check it; Jira would call it finished too early
+tasks,item,status,checked,Done,done,Done,,Checked by someone other than the owner
+tasks,item,status,dropped,Done,done,Won't Do,dropped,Let go on purpose with a note
+forks,decision,status,open,To Do,new,,,Still deciding
+forks,decision,status,chosen,In Progress,indeterminate,,,Running with one road; the others stay ready
+forks,decision,status,closed,Done,done,Done,,Decision and options frozen
+forks,option,verdict,chosen,Done,done,Done,road-taken,The road run with
+forks,option,verdict,saved,To Do,new,,road-saved,Kept ready in case a person prefers it: open in Jira on purpose so it shows up in backlog analysis
+forks,option,verdict,data,Done,done,Won't Do,road-data,Didn't pan out; kept as evidence
+forks,option,verdict,dropped,Done,done,Won't Do,road-dropped,Not worth keeping
+forks,option,verdict,,To Do,new,,road-unjudged,Named but not judged yet
+forks,incident,,,Done,done,Done,,An incident is a record of something that already happened

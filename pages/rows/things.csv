@@ -55,6 +55,7 @@ gallery,The features gallery,docs/gallery/README.md,"Every feature with its clip
 savant,The semantic layer savant,modules/savant/README.md,"A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve"
 contexts,Context packages,modules/contexts/README.md,"One small package per context (a field, a role, a setting): its own detector rows and sample data, with Derpish only where it fits, so the core never holds any field's words"
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
+jira-lens,Jira lens,modules/jira-lens/README.md,"Our workflow as Jira tickets, compatible but not tethered: every fork road a sub-task, a loss contract for what Jira can't hold, and tickets back only through our gate"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 archetypes,Archetypes,modules/archetypes/README.md,"The voices in Derpy's head: characters any one model can wear, each carried by a self pool that grows with use; six archetypes on avatar and role axes plus useful friction off their own field"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"

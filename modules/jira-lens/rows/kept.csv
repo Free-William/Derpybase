@@ -1,0 +1,7 @@
+what,why_jira_cannot,where_it_stays
+history,"A CSV or API import creates each issue as it is now; Jira's changelog starts at the import, so every earlier row (who moved what, when, in what order) is gone on their side","The append-only log (modules/tasks/rows/log.csv, modules/forks/rows/log.csv); the lens counts the rows each issue leaves behind"
+held rows,"Jira has no idea of a move that was refused and kept with its reason; a refused transition simply doesn't happen","Tasks fold: held rows with their why"
+gate,"Jira enforces a workflow only if an admin builds one; the import can't carry who may make each move or what it needs first","modules/tasks/rows/moves.csv; views/workflow.csv lists it as the workflow an admin could build"
+two clocks,"Jira keeps one time per change; we keep when a fact was true apart from when we learned it","The at column of every row"
+roads not taken,"Jira's sub-tasks have no ladder of how far a road was explored or why it was saved; we keep both","modules/forks/rows (depth, verdict, revisit_if) and the labels depth-* and road-*"
+human picks,"A person preferring another road is a flag on the ticket, not a record linked to the pick and its receipt","forks rows human_pick, picked_by, pick_receipt"

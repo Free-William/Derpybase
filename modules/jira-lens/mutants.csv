@@ -1,0 +1,24 @@
+file,old,new,why
+jira_lens.py,"if ('tasks', a) not in have: bad.append",if False: bad.append,a Tasks attribute with nowhere to go must stop the build
+jira_lens.py,"if ('forks', r['attr']) not in have: bad.append",if False: bad.append,a Forks attribute with nowhere to go must stop the build
+jira_lens.py,"if ('tasks', 'item', r['status']) not in st: bad.append",if False: bad.append,a lane with no Jira status must stop the build
+jira_lens.py,"if ('forks', r['on'], v) not in st: bad.append",if False: bad.append,a verdict with no Jira status must stop the build
+jira_lens.py,"if r['issue_type'] not in LEVEL: bad.append",if False: bad.append,an issue type Jira's hierarchy doesn't have must be refused
+jira_lens.py,summ = full if len(full) <= smax else full[:smax - 1] + '\u2026',summ = full,a summary over Jira's limit must be cut
+jira_lens.py,"lost.append('summary cut to %d characters' % smax); sections = [('Full summary', [full])] + sections",pass,a cut summary must keep the whole text and say so
+jira_lens.py,"labs = [slug_label('%s:%s' % (pre, ref))] + [slug_label(x) for x in labels if x]",labs = [x for x in labels if x],every ticket carries our id so it can come back
+jira_lens.py,"return LABEL_BAD.sub('-', s.strip())",return s,labels can't hold spaces
+jira_lens.py,if st['label']: labs.append(st['label']),pass,the lane Jira lacks must survive as a label
+jira_lens.py,"x['parent_id'] = by_ref[p]['id'] if p in by_ref else ''",x['parent_id'] = '',parents must be carried
+jira_lens.py,"issues.sort(key=lambda x: (LEVEL[x['type']], x['id']))",issues.sort(key=lambda x: -x['id']),parents must come before children
+jira_lens.py,"for a in it['after']: tlinks.append((x, 'task:' + a, links[('tasks', 'after')]))",pass,what an item waits on becomes a Blocks link
+jira_lens.py,"if cat == x['category']: continue",pass,a ticket that didn't change must stay quiet
+jira_lens.py,if x['kind'] == 'item':,if True:,a road changed in Jira is never written back as a Tasks row
+jira_lens.py,"props.append([at, who, iid, r['needs'], r['value'].format(key=j['key'])])",pass,Jira's Done must carry the result our gate needs
+jira_lens.py,"cat = j['category'] if j['category'] in CATEGORIES else names.get(j['status'].lower(), '')",cat = j['category'] or 'done',an unknown status name is named and not guessed
+jira_lens.py,"[at, who, iid, 'status', 'open'],","[at, who, iid, 'status', 'done'],",a new Jira ticket starts open for us
+jira_lens.py,"while iid in taken: iid = '%s-%d' % (base, n); n += 1",pass,a new ticket never overwrites an item we have
+rows/status.csv,"tasks,item,status,done,In Progress,indeterminate,,awaiting-check","tasks,item,status,done,Done,done,Done,",done for us is not done until checked
+rows/status.csv,"forks,option,verdict,saved,To Do,new,,road-saved","forks,option,verdict,saved,Done,done,Won't Do,road-saved",a saved road stays open in Jira on purpose
+rows/status.csv,"tasks,item,status,blocked,In Progress,indeterminate,,blocked",,a lane with no row must stop the build
+rows/types.csv,"forks,option,Sub-task,decision","forks,option,Sub-task,",roads hang off their decision

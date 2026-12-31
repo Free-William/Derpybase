@@ -1113,6 +1113,23 @@ class Review9687(unittest.TestCase):
         with self.assertRaises(k.Refusal):
             ac.rights_audit(self.c, "user:erin", "2026-12-09T10:00Z")
 
+    def test_a4_b2_the_subject_cannot_decide_closing_their_own_account(self):
+        # antigravity-derpy's 0b867f10 recheck: a subject holding set_accounts could refuse the closing and leave
+        # their forgotten account erased but open (DSAR-03, DSAR-04)
+        self.grant("user:member-m06", "grant:m06-accts", "accounts", "set_accounts")
+        ac.ask(self.c, "req:own-close", "acct:m06", "forget", "user:pat", NOW)
+        s = ac.handle(self.c, "req:own-close", "user:pat", NOW, on=TODAY)
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="e",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["waiting_on"], "close", s.get("why"))
+        for approve_it in (False, True):
+            with self.assertRaises(k.Refusal):
+                ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=approve_it,
+                                  decision_id="own-%s" % approve_it)
+        self.assertEqual((s["status"], s["waiting_on"]), ("waiting", "close"))
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="fc")
+        self.assertEqual(s["status"], "done", s.get("why"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -861,6 +861,10 @@ def close_account(ctx, by, approve_it, decision_id):
     """The person step after an erase: a second person with set_accounts approves closing the account (approve()
     checks four eyes and lifecycle.csv). Refusing leaves the erase done and the account as it was."""
     subject = ctx["req"]["req.subject"]
+    # like every other person step, neither the asker nor anyone who has been the subject decides it: the subject
+    # could otherwise veto closing their own forgotten account (C86-A4-B2, antigravity's 0b867f10 recheck)
+    if by == ctx["req"]["req.asked_by"] or by in _subjects(ctx):
+        raise k.Refusal(["%s asked for this erase or is its subject, so can't decide closing %s" % (by, subject)])
     pending = ctx["conn"].execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND value='closed' "
                                   "AND approval='proposed'", (subject,)).fetchone()
     if not pending:

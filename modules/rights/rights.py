@@ -524,11 +524,15 @@ def _overlap(a_from, a_to, b_from, b_to):
 
 def approve_login_clashes(conn, entity):
     """What approving `entity` would make clash: every login row the approval makes true (each proposed one, whatever
-    its dates; else the approved ones) against every approved login another principal holds over a span that shares
+    its dates, and each approved one it doesn't replace) against every approved login another principal holds over a span that shares
     a day with it, not only on the day of approving (R4-B2, R4-B2-future). Its own old login gives way to the new one,
     and clashes between others don't block it. No one may take the erased placeholder as a login (R4-B1)."""
     q = "SELECT value, valid_from, valid_to FROM current WHERE entity=? AND attr='rights.login' AND approval=?"
-    mine = conn.execute(q, (entity, "proposed")).fetchall() or conn.execute(q, (entity, "approved")).fetchall()
+    proposed = conn.execute(q, (entity, "proposed")).fetchall()
+    # an approval replaces only the approved row with the same valid_from (the store key): the others stay true and
+    # count too (R4-B2-surviving, antigravity-beast's 0b867f10 recheck)
+    kept = {vf for _, vf, _ in proposed}
+    mine = proposed + [row for row in conn.execute(q, (entity, "approved")).fetchall() if row[1] not in kept]
     others = conn.execute("SELECT entity, value, valid_from, valid_to FROM current WHERE attr='rights.login' "
                           "AND approval='approved' AND entity<>?", (entity,)).fetchall()
     out = []

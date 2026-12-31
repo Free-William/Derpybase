@@ -40,3 +40,4 @@ accounts.py,"if subj not in owned_ents and subj.split(""."", 1)[0] not in owned_
 accounts.py,<= _moment(at)],"<= _moment(at) + __import__(""datetime"").timedelta(minutes=1)]",C86 ACC-08 audit takes later seconds
 accounts.py,snap.inactive = set()   # the picture,pass   # the picture,what-if blind for suspended people
 accounts.py,"json.dumps(v, ensure_ascii=False)[1:-1], ",,fold recheck F2-04 JSON with non-ASCII kept
+accounts.py,"if by == ctx[""req""][""req.asked_by""] or by in _subjects(ctx):\n        raise k.Refusal([""%s asked for this erase or is its subject","if False:\n        raise k.Refusal([""%s asked for this erase or is its subject",the subject decides closing their own account

@@ -530,6 +530,19 @@ class Review163(unittest.TestCase):   # antigravity's recheck of 163b8fa6 (C86, 
         # control: a login whose spans share no day goes through
         self.person("user:after", [("future@heronwood.example", "2027-01-01", None)], "2026-12-12T07:04Z")
 
+    def test_r4_b2_surviving_an_approved_login_a_new_row_leaves_standing_counts(self):
+        # antigravity-beast's 0b867f10 recheck: a new login from 12-20 leaves the undated borrowed one in the store
+        self.force_login("user:mallory", "alice@heronwood.example", self.AT)
+        r.propose(self.c, "mal-new", [{"entity": "user:mallory", "attr": "rights.login", "value": "mallory@heronwood.example",
+                                       "valid_from": "2026-12-20"}], "2026-12-12T07:02Z", "user:pat")
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:mallory", "user:sam", "ap-mal", "2026-12-12T07:03Z")
+        # control: a row on the same (blank) valid_from replaces the borrowed login, so it goes through
+        r.propose(self.c, "mal-fix", [{"entity": "user:mallory", "attr": "rights.login", "value": "mallory@heronwood.example"}],
+                  "2026-12-12T07:04Z", "user:pat")
+        r.approve(self.c, "user:mallory", "user:sam", "ap-mal-fix", "2026-12-12T07:05Z")
+        self.assertEqual(r.login_clashes(r.Rights(self.c, "2026-12-12T07:06Z", TODAY)), [])
+
     def test_r4_n1_the_kit_writes_nothing_when_logins_clash(self):
         self.force_login("user:frank", "alice@heronwood.example", self.AT)
         with tempfile.TemporaryDirectory() as td:

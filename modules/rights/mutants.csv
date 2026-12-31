@@ -96,10 +96,11 @@ rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n if n >= 1 el
 rights.py,"""treatment""] == ""show"" for a in attrs):   # BI export","""treatment""] in (""show"", ""mask"") for a in attrs):   # BI export",C86 R3-B1: a masked column counts for a BI export again
 rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap","if not any(now.can(asker, cap, ""rights"")[""allowed""] and snap.can(asker, cap, ""rights"")[""allowed""] for cap",C86 A1-R1: view_as asks on both days again
 rights.py,"    problems += approve_login_clashes(conn, entity)",    problems += [],C86-R4: approve() no longer checks logins
-rights.py,"mine = conn.execute(q, (entity, ""proposed"")).fetchall() or","mine = conn.execute(q + "" ORDER BY stmt_id DESC LIMIT 1"", (entity, ""proposed"")).fetchall() or",C86 R4-B2: approve() checks only the latest proposed login row
+rights.py,"proposed = conn.execute(q, (entity, ""proposed"")).fetchall()","proposed = conn.execute(q + "" ORDER BY stmt_id DESC LIMIT 1"", (entity, ""proposed"")).fetchall()",C86 R4-B2: approve() checks only the latest proposed login row
 rights.py,"return (a_from or """") <= (b_to or ""9999-12-31"") and (b_from or """") <= (a_to or ""9999-12-31"")",return True,C86 R4-B2-future: any two spans overlap
 rights.py,"and _overlap(vf, vt, f, t)})","and _overlap(vf, vt, f, t) and _overlap(f, t, ""2026-12-12"", ""2026-12-12"")})",C86 R4-B2-future: others' logins only on the day of approving
 rights.py,        if _erased(login):\n            out.append(,        if False:\n            out.append(,C86 R4-B1: the erased placeholder may be approved as a login
 rights.py,return _login_key(login) == _login_key(ERASED_LOGIN),return login == ERASED_LOGIN,C86 R4-B1: the placeholder compared without strip() and casefold()
 rights.py,            continue   # forgotten: the placeholder signs nobody in,            pass   # forgotten: the placeholder signs nobody in,C86 R4-B1: an erased login is exported
 rights.py,"    _export_users(snap, ""claim"")   # a login clash refuses before any file",    pass   # a login clash refuses before any file,C86 R4-N1: the kit writes Claims.csv before the clash check
+rights.py,if row[1] not in kept],if not proposed],C86 R4-B2-surviving: a new login row hides the approved ones it doesn't replace

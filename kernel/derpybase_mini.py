@@ -55,6 +55,7 @@ import datetime
 import functools
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -386,11 +387,24 @@ def _commit(conn):
 RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
 
 
+def _check_input(row):
+    # Check before SQLite can turn a NaN into NULL, a bool into 0/1 or bytes into a BLOB.
+    key, value = row.get("source_row"), row.get("value")
+    if not isinstance(key, str) or not key.strip() or " (trims #" in key:
+        raise Refusal(["invalid or reserved source row %r" % (key,)])
+    if (isinstance(value, bool) or isinstance(value, float) and not math.isfinite(value)
+            or value is not None and not isinstance(value, (str, int, float))):
+        raise Refusal(["%s: expected text, a finite number or null" % key])
+
+
 def stage(conn, batch_id, rows):
     """Put rows into intake (unvalidated: shape is not trust). Re-staging an identical row is a no-op; staging
     DIFFERENT content under an existing (batch, source_row, entity, attr) key is refused, so a retry can't quietly
     change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to.
     All rows of one call are staged together or not at all."""
+    rows = list(rows)
+    for row in rows:
+        _check_input(row)
     posing = [r["source_row"] for r in rows if str(r["source_row"]).startswith(RETRY_ROW)]
     if posing:   # second cross-family re-review of v0.3.8: a caller's row could pose as a retried hold's
         raise Refusal(["%s: source rows named %s* are kept for retry_holds(); use another name" % (posing[0], RETRY_ROW)])
@@ -851,7 +865,22 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 continue
             admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
                                retry_of.get(srow, (0, None))[1])
+        keys = {(r[1], r[2], r[3]) for r in rows}
         for h in engine_holds:
+            _check_input(h)
+            key = h["source_row"], h.get("entity"), h.get("attr")
+            row, ent, attr = key
+            vf, vt = h.get("valid_from"), h.get("valid_to")
+            if (row.startswith(RETRY_ROW)
+                    or any(not isinstance(x, str) or not x.strip() for x in (ent, attr, h.get("code"), h.get("reason")))
+                    or key in keys or _name_problem("entity ID", ent) or _name_problem("attribute name", attr)
+                    or (ent[:5] in ("term:", "edge:") and _name_problem("name", ent[5:]))
+                    or h.get("origin") not in (None, *ORIGINS)
+                    or any(x is not None and not isinstance(x, str) for x in (vf, vt, h.get("source")))
+                    or _interval_problem(vf, vt) or (vf and vt and vf > vt)):
+                refusals.append("%s: invalid or duplicate engine hold" % row)
+                continue
+            keys.add(key)
             held += _hold(conn, batch_id, h["source_row"], h["entity"], h["attr"], h.get("value"),
                           (h.get("source"), h.get("origin"), h.get("valid_from"), h.get("valid_to")), h["code"], h["reason"],
                           learned_at)
@@ -1394,7 +1423,9 @@ def _decision_scope(subject):
     return None
 
 
-def _in_scope(scope, hold_id, attr):
+def _in_scope(scope, hold_id, attr, entity):
+    if scope[0] == "attr" and entity.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
+        return False
     return attr == scope[1] if scope[0] == "attr" else hold_id in scope[1]
 
 
@@ -1424,6 +1455,8 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         raise Refusal(["decision %s (choice %r) has effect %s; only a decision recorded with an effect that releases holds"
                        " (%s) can retry them" % (decision_id, dec[3], dec[2] or "none",
                                                  "/".join(e for e, r in DECISION_EFFECTS.items() if r))])
+    if not isinstance(learned_at, str):
+        raise Refusal([_time_problem(conn, learned_at)])
     if learned_at < dec[1]:
         raise Refusal(["retry at %s is earlier than decision %s (decided %s); a release cannot precede its decision"
                        % (learned_at, decision_id, dec[1])])
@@ -1445,7 +1478,7 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
                         " IFNULL(after_stmt, (SELECT IFNULL(MAX(s.stmt_id), 0) FROM store s WHERE s.learned_at <= holds.held_at)),"
                         " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
                         % marks, (dec[1], dec[4] if dec[4] is not None else 2 ** 62) + tuple(codes)).fetchall()
-    eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
+    eligible = [h for h in held if _in_scope(scope, h[0], h[3], h[2])]
     if not eligible:
         raise Refusal(["decision %s (%s) covers no open holds of %s held by %s" % (decision_id, dec[0], "/".join(codes), dec[1])])
     # Every hold is retried; none picks a winner. Holds first made in one batch share a sequence (so rows that

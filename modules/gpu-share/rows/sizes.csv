@@ -1,0 +1,6 @@
+model,size_mb,smaller,why
+qwen3.5:4b,3555,qwen3.5:2b,"Savant's context router pick (PR 159); measured on the card on BEAST, RTX 5060 (size_vram 3,727,834,478 bytes, runs/beast-asks.csv)"
+qwen3.5:2b,2549,qwen3.5:0.8b,"Measured on the card on BEAST (size_vram 2,672,348,362 bytes, runs/beast-asks.csv)"
+qwen3.5:0.8b,1000,,"Smallest Qwen 3.5"
+nomic-embed-text,280,,"The embedding fallback router (PR 159); small enough to share any card"
+gemma4:e2b,7200,,"Bench model from the Ask box benchmark; listed size, rounded"

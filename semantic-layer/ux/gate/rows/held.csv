@@ -1,0 +1,530 @@
+drop,feed,file,line,check,code,level,key,paid,said
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,68,K15,NOTE-AGED-UNDER-65,note,295729053877,,rate_cell EBD-AGED-COMM; dob 1957-11-24; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,74,K15,NOTE-AGED-UNDER-65,note,047723653082,,rate_cell EBD-AGED-HCBS; dob 1957-11-06; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,83,K15,NOTE-AGED-UNDER-65,note,139705933747,,rate_cell EBD-AGED-COMM; dob 1957-02-13; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,95,K15,NOTE-AGED-UNDER-65,note,997970964848,,rate_cell EBD-AGED-HCBS; dob 1957-11-05; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,96,K15,NOTE-AGED-UNDER-65,note,017706459447,,rate_cell EBD-AGED-HCBS; dob 1957-07-20; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,99,K15,NOTE-AGED-UNDER-65,note,407220437727,,rate_cell EBD-AGED-COMM; dob 1957-03-19; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,138,K15,NOTE-AGED-UNDER-65,note,434079595704,,rate_cell EBD-AGED-HCBS; dob 1957-03-05; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,175,K15,NOTE-AGED-UNDER-65,note,966923647700,,rate_cell EBD-AGED-HCBS; dob 1957-05-25; eligibility_start 2022-01-01
+2022-01,MCD_ROSTER,GWIC_834_FULL_202201.csv,228,K15,NOTE-AGED-UNDER-65,note,428077571840,,rate_cell EBD-AGED-COMM; dob 1957-12-01; eligibility_start 2022-01-01
+2022-02,CCLF5,P.R0001.ACO.ZC5Y22.D220308.T2310074,57,K06,HOLD-NEGATIVE-PAID,hold,31000000000306,-383.72,clm_from_dt 2022-01-09; clm_thru_dt 2022-01-09; clm_line_cvrd_pd_amt -383.72; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0427
+2022-02,CLIN_ROSTER,GWIC_CLINICIANS_202202.csv,15,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-03,CCLF5,P.R0001.ACO.ZC5Y22.D220408.T2310111,506,K02,HOLD-DATES,hold,31000000002052,76.58,clm_from_dt 2022-03-10; clm_thru_dt 2022-03-07; clm_line_cvrd_pd_amt 76.58; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2022-03,CLIN_ROSTER,GWIC_CLINICIANS_202203.csv,19,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-03,MCD_ROSTER,GWIC_834_FULL_202203.csv,251,K15,NOTE-AGED-UNDER-65,note,174955275748,,rate_cell EBD-AGED-COMM; dob 1957-09-26; eligibility_start 2022-03-01
+2022-04,CCLF5,P.R0001.ACO.ZC5Y22.D220508.T2310148,251,K02,HOLD-DATES,hold,31000000002276,14.92,clm_from_dt 2022-03-16; clm_thru_dt 2022-03-13; clm_line_cvrd_pd_amt 14.92; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0444
+2022-04,CCLF5,P.R0001.ACO.ZC5Y22.D220508.T2310148,585,K06,HOLD-NEGATIVE-PAID,hold,31000000002921,-79.05,clm_from_dt 2022-04-01; clm_thru_dt 2022-04-01; clm_line_cvrd_pd_amt -79.05; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2022-04,CLIN_ROSTER,GWIC_CLINICIANS_202204.csv,22,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-04,CLIN_ROSTER,GWIC_CLINICIANS_202204.csv,30,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-05,CLIN_ROSTER,GWIC_CLINICIANS_202205.csv,24,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-05,CLIN_ROSTER,GWIC_CLINICIANS_202205.csv,32,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-05,CLIN_ROSTER,GWIC_CLINICIANS_202205.csv,128,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2022-06,CCLF5,P.R0001.ACO.ZC5Y22.D220708.T2310222,562,K02,HOLD-DATES,hold,31000000005011,73.30,clm_from_dt 2022-06-08; clm_thru_dt 2022-06-05; clm_line_cvrd_pd_amt 73.30; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM232
+2022-06,CLIN_ROSTER,GWIC_CLINICIANS_202206.csv,31,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-06,CLIN_ROSTER,GWIC_CLINICIANS_202206.csv,40,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-06,CLIN_ROSTER,GWIC_CLINICIANS_202206.csv,163,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2022-07,CCLF5,P.R0001.ACO.ZC5Y22.D220808.T2310259,405,K02,HOLD-DATES,hold,31000000005498,83.41,clm_from_dt 2022-06-28; clm_thru_dt 2022-06-25; clm_line_cvrd_pd_amt 83.41; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM309
+2022-07,CCLF6,P.R0001.ACO.ZC6Y22.D220808.T2310259,81,K07,HOLD-NEGATIVE-PAID,hold,31000000005808,-136.90,clm_from_dt 2022-07-01; clm_thru_dt 2022-07-01; clm_line_cvrd_pd_amt -136.90; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd E1390
+2022-07,CLIN_ROSTER,GWIC_CLINICIANS_202207.csv,41,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-07,CLIN_ROSTER,GWIC_CLINICIANS_202207.csv,53,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-07,CLIN_ROSTER,GWIC_CLINICIANS_202207.csv,202,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2022-07,MCD_ROSTER,GWIC_834_FULL_202207.csv,243,K15,NOTE-AGED-UNDER-65,note,664676191817,,rate_cell EBD-AGED-COMM; dob 1957-08-02; eligibility_start 2022-07-01
+2022-08,CCLF1,P.R0001.ACO.ZC1Y22.D220908.T2310296,97,K14,NOTE-MSP,note,31000000006974,1266.67,clm_from_dt 2022-08-12; clm_thru_dt 2022-08-14; clm_pmt_amt 1266.67; prvdr_oscar_num 360694; clm_nch_prmry_pyr_cd D
+2022-08,CCLF5,P.R0001.ACO.ZC5Y22.D220908.T2310296,71,K06,HOLD-NEGATIVE-PAID,hold,31000000003661,-86.97,clm_from_dt 2022-04-28; clm_thru_dt 2022-04-28; clm_line_cvrd_pd_amt -86.97; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2022-08,CCLF5,P.R0001.ACO.ZC5Y22.D220908.T2310296,291,K06,HOLD-NEGATIVE-PAID,hold,31000000006092,-115.49,clm_from_dt 2022-07-12; clm_thru_dt 2022-07-12; clm_line_cvrd_pd_amt -115.49; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM349
+2022-08,CLIN_ROSTER,GWIC_CLINICIANS_202208.csv,41,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-08,CLIN_ROSTER,GWIC_CLINICIANS_202208.csv,53,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-08,CLIN_ROSTER,GWIC_CLINICIANS_202208.csv,202,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2022-09,CCLF5,P.R0001.ACO.ZC5Y22.D221008.T2310333,253,K02,HOLD-DATES,hold,31000000006830,99.86,clm_from_dt 2022-08-10; clm_thru_dt 2022-08-07; clm_line_cvrd_pd_amt 99.86; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM308
+2022-09,CCLF5,P.R0001.ACO.ZC5Y22.D221008.T2310333,266,K06,HOLD-NEGATIVE-PAID,hold,31000000006862,-139.70,clm_from_dt 2022-08-08; clm_thru_dt 2022-08-08; clm_line_cvrd_pd_amt -139.70; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM222
+2022-09,CCLF5,P.R0001.ACO.ZC5Y22.D221008.T2310333,655,K02,HOLD-DATES,hold,31000000007776,126.87,clm_from_dt 2022-09-11; clm_thru_dt 2022-09-08; clm_line_cvrd_pd_amt 126.87; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2022-09,CCLF5,P.R0001.ACO.ZC5Y22.D221008.T2310333,671,K02,HOLD-DATES,hold,31000000007832,73.32,clm_from_dt 2022-09-13; clm_thru_dt 2022-09-10; clm_line_cvrd_pd_amt 73.32; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2022-09,CLIN_ROSTER,GWIC_CLINICIANS_202209.csv,42,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-09,CLIN_ROSTER,GWIC_CLINICIANS_202209.csv,54,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-09,CLIN_ROSTER,GWIC_CLINICIANS_202209.csv,203,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2022-10,CCLF5,P.R0001.ACO.ZC5Y22.D221108.T2310370,410,K06,HOLD-NEGATIVE-PAID,hold,31000000008150,-72.44,clm_from_dt 2022-09-22; clm_thru_dt 2022-09-22; clm_line_cvrd_pd_amt -72.44; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2022-10,CCLF5,P.R0001.ACO.ZC5Y22.D221108.T2310370,627,K06,HOLD-NEGATIVE-PAID,hold,31000000008681,-12.34,clm_from_dt 2022-10-10; clm_thru_dt 2022-10-10; clm_line_cvrd_pd_amt -12.34; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0008
+2022-10,CLIN_ROSTER,GWIC_CLINICIANS_202210.csv,42,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-10,CLIN_ROSTER,GWIC_CLINICIANS_202210.csv,54,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-10,CLIN_ROSTER,GWIC_CLINICIANS_202210.csv,203,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2022-12,CCLF1,P.R0001.ACO.ZC1Y22.D230108.T2310444,59,K14,NOTE-MSP,note,31000000009125,323.06,clm_from_dt 2022-10-28; clm_thru_dt 2022-10-28; clm_pmt_amt 323.06; prvdr_oscar_num 360052; clm_nch_prmry_pyr_cd E
+2022-12,CCLF6,P.R0001.ACO.ZC6Y22.D230108.T2310444,82,K07,HOLD-NEGATIVE-PAID,hold,31000000010269,-122.71,clm_from_dt 2022-12-01; clm_thru_dt 2022-12-01; clm_line_cvrd_pd_amt -122.71; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd E1390
+2022-12,CLIN_ROSTER,GWIC_CLINICIANS_202212.csv,42,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2022-12,CLIN_ROSTER,GWIC_CLINICIANS_202212.csv,54,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2022-12,CLIN_ROSTER,GWIC_CLINICIANS_202212.csv,203,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-01,CCLF5,P.R0001.ACO.ZC5Y23.D230208.T2310037,406,K06,HOLD-NEGATIVE-PAID,hold,31000000010884,-19.80,clm_from_dt 2022-12-24; clm_thru_dt 2022-12-24; clm_line_cvrd_pd_amt -19.80; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2023-02,CCLF1,P.R0001.ACO.ZC1Y23.D230308.T2310074,70,K13,NOTE-OFF-ROSTER,note,31000000011644,7296.90,clm_from_dt 2023-01-17; clm_thru_dt 2023-01-21; clm_pmt_amt 7296.90; prvdr_oscar_num 520123
+2023-02,CCLF5,P.R0001.ACO.ZC5Y23.D230308.T2310074,297,K06,HOLD-NEGATIVE-PAID,hold,31000000011450,-156.64,clm_from_dt 2023-01-10; clm_thru_dt 2023-01-10; clm_line_cvrd_pd_amt -156.64; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM222
+2023-02,CCLF5,P.R0001.ACO.ZC5Y23.D230308.T2310074,560,K06,HOLD-NEGATIVE-PAID,hold,31000000012169,-71.90,clm_from_dt 2023-02-04; clm_thru_dt 2023-02-04; clm_line_cvrd_pd_amt -71.90; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-02,CLIN_ROSTER,GWIC_CLINICIANS_202302.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-02,CLIN_ROSTER,GWIC_CLINICIANS_202302.csv,55,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-02,CLIN_ROSTER,GWIC_CLINICIANS_202302.csv,204,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-03,CCLF5,P.R0001.ACO.ZC5Y23.D230408.T2310111,551,K06,HOLD-NEGATIVE-PAID,hold,31000000012865,-114.18,clm_from_dt 2023-03-02; clm_thru_dt 2023-03-02; clm_line_cvrd_pd_amt -114.18; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0439
+2023-03,CCLF5,P.R0001.ACO.ZC5Y23.D230408.T2310111,650,K02,HOLD-DATES,hold,31000000013125,69.90,clm_from_dt 2023-03-14; clm_thru_dt 2023-03-11; clm_line_cvrd_pd_amt 69.90; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-03,CLIN_ROSTER,GWIC_CLINICIANS_202303.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-03,CLIN_ROSTER,GWIC_CLINICIANS_202303.csv,55,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-03,CLIN_ROSTER,GWIC_CLINICIANS_202303.csv,205,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-04,CCLF5,P.R0001.ACO.ZC5Y23.D230508.T2310148,211,K06,HOLD-NEGATIVE-PAID,hold,31000000012875,-14.20,clm_from_dt 2023-03-02; clm_thru_dt 2023-03-02; clm_line_cvrd_pd_amt -14.20; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0444
+2023-04,CCLF5,P.R0001.ACO.ZC5Y23.D230508.T2310148,287,K06,HOLD-NEGATIVE-PAID,hold,31000000013122,-129.31,clm_from_dt 2023-03-11; clm_thru_dt 2023-03-11; clm_line_cvrd_pd_amt -129.31; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2023-04,CCLF5,P.R0001.ACO.ZC5Y23.D230508.T2310148,341,K02,HOLD-DATES,hold,31000000013270,126.58,clm_from_dt 2023-03-19; clm_thru_dt 2023-03-16; clm_line_cvrd_pd_amt 126.58; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2023-04,CCLF5,P.R0001.ACO.ZC5Y23.D230508.T2310148,381,K06,HOLD-NEGATIVE-PAID,hold,31000000013353,-139.86,clm_from_dt 2023-03-19; clm_thru_dt 2023-03-19; clm_line_cvrd_pd_amt -139.86; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM222
+2023-04,CCLF5,P.R0001.ACO.ZC5Y23.D230508.T2310148,653,K06,HOLD-NEGATIVE-PAID,hold,31000000014027,-416.97,clm_from_dt 2023-04-10; clm_thru_dt 2023-04-10; clm_line_cvrd_pd_amt -416.97; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0427
+2023-05,CCLF1,P.R0001.ACO.ZC1Y23.D230608.T2310185,33,K14,NOTE-MSP,note,31000000012455,2721.52,clm_from_dt 2023-02-20; clm_thru_dt 2023-02-24; clm_pmt_amt 2721.52; prvdr_oscar_num 360163; clm_nch_prmry_pyr_cd A
+2023-05,CCLF5,P.R0001.ACO.ZC5Y23.D230608.T2310185,431,K02,HOLD-DATES,hold,31000000014341,266.50,clm_from_dt 2023-04-27; clm_thru_dt 2023-04-24; clm_line_cvrd_pd_amt 266.50; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0428
+2023-05,CCLF5,P.R0001.ACO.ZC5Y23.D230608.T2310185,482,K02,HOLD-DATES,hold,31000000014438,53.58,clm_from_dt 2023-05-03; clm_thru_dt 2023-04-30; clm_line_cvrd_pd_amt 53.58; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2023-05,CLIN_ROSTER,GWIC_CLINICIANS_202305.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-05,CLIN_ROSTER,GWIC_CLINICIANS_202305.csv,55,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-05,CLIN_ROSTER,GWIC_CLINICIANS_202305.csv,207,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-06,CCLF5,P.R0001.ACO.ZC5Y23.D230708.T2310222,176,K06,HOLD-NEGATIVE-PAID,hold,31000000014394,-70.34,clm_from_dt 2023-04-29; clm_thru_dt 2023-04-29; clm_line_cvrd_pd_amt -70.34; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-06,CCLF5,P.R0001.ACO.ZC5Y23.D230708.T2310222,484,K06,HOLD-NEGATIVE-PAID,hold,31000000015307,-52.95,clm_from_dt 2023-05-31; clm_thru_dt 2023-05-31; clm_line_cvrd_pd_amt -52.95; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2023-07,CCLF1,P.R0001.ACO.ZC1Y23.D230808.T2310259,8,K01,HOLD-DATES,hold,31000000011612,19346.27,clm_from_dt 2023-01-31; clm_thru_dt 2023-01-15; clm_pmt_amt 19346.27; prvdr_oscar_num 363026
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,254,K06,HOLD-NEGATIVE-PAID,hold,31000000015690,-110.74,clm_from_dt 2023-06-11; clm_thru_dt 2023-06-11; clm_line_cvrd_pd_amt -110.74; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM349
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,259,K06,HOLD-NEGATIVE-PAID,hold,31000000015699,-98.70,clm_from_dt 2023-06-12; clm_thru_dt 2023-06-12; clm_line_cvrd_pd_amt -98.70; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM308
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,359,K06,HOLD-NEGATIVE-PAID,hold,31000000015929,-76.85,clm_from_dt 2023-06-21; clm_thru_dt 2023-06-21; clm_line_cvrd_pd_amt -76.85; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM232
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,420,K06,HOLD-NEGATIVE-PAID,hold,31000000016027,-72.68,clm_from_dt 2023-06-26; clm_thru_dt 2023-06-26; clm_line_cvrd_pd_amt -72.68; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,534,K06,HOLD-NEGATIVE-PAID,hold,31000000016371,-72.02,clm_from_dt 2023-07-04; clm_thru_dt 2023-07-04; clm_line_cvrd_pd_amt -72.02; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,557,K06,HOLD-NEGATIVE-PAID,hold,31000000016431,-137.68,clm_from_dt 2023-07-07; clm_thru_dt 2023-07-07; clm_line_cvrd_pd_amt -137.68; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2023-07,CCLF5,P.R0001.ACO.ZC5Y23.D230808.T2310259,610,K02,HOLD-DATES,hold,31000000016629,78.53,clm_from_dt 2023-07-18; clm_thru_dt 2023-07-15; clm_line_cvrd_pd_amt 78.53; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-07,CLIN_ROSTER,GWIC_CLINICIANS_202307.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-07,CLIN_ROSTER,GWIC_CLINICIANS_202307.csv,56,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-07,CLIN_ROSTER,GWIC_CLINICIANS_202307.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-08,CCLF6,P.R0001.ACO.ZC6Y23.D230908.T2310296,93,K07,HOLD-NEGATIVE-PAID,hold,31000000017074,-37.76,clm_from_dt 2023-08-01; clm_thru_dt 2023-08-01; clm_line_cvrd_pd_amt -37.76; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd E1130
+2023-08,CLIN_ROSTER,GWIC_CLINICIANS_202308.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-08,CLIN_ROSTER,GWIC_CLINICIANS_202308.csv,56,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-08,CLIN_ROSTER,GWIC_CLINICIANS_202308.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-09,CCLF5,P.R0001.ACO.ZC5Y23.D231008.T2310333,260,K06,HOLD-NEGATIVE-PAID,hold,31000000017359,-131.18,clm_from_dt 2023-08-15; clm_thru_dt 2023-08-15; clm_line_cvrd_pd_amt -131.18; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2023-09,CLIN_ROSTER,GWIC_CLINICIANS_202309.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-09,CLIN_ROSTER,GWIC_CLINICIANS_202309.csv,56,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-09,CLIN_ROSTER,GWIC_CLINICIANS_202309.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-10,CCLF1,P.R0001.ACO.ZC1Y23.D231108.T2310370,28,K01,HOLD-DATES,hold,31000000016703,10509.35,clm_from_dt 2023-08-01; clm_thru_dt 2023-07-18; clm_pmt_amt 10509.35; prvdr_oscar_num 366465
+2023-10,CCLF1,P.R0001.ACO.ZC1Y23.D231108.T2310370,86,K14,NOTE-MSP,note,31000000018360,245.96,clm_from_dt 2023-09-21; clm_thru_dt 2023-09-21; clm_pmt_amt 245.96; prvdr_oscar_num 360201; clm_nch_prmry_pyr_cd D
+2023-10,CLIN_ROSTER,GWIC_CLINICIANS_202310.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-10,CLIN_ROSTER,GWIC_CLINICIANS_202310.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-10,CLIN_ROSTER,GWIC_CLINICIANS_202310.csv,212,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-11,CCLF1,P.R0001.ACO.ZC1Y23.D231208.T2310407,41,K01,HOLD-DATES,hold,31000000018086,15882.85,clm_from_dt 2023-10-01; clm_thru_dt 2023-09-10; clm_pmt_amt 15882.85; prvdr_oscar_num 365050
+2023-11,CCLF5,P.R0001.ACO.ZC5Y23.D231208.T2310407,520,K06,HOLD-NEGATIVE-PAID,hold,31000000019583,-70.87,clm_from_dt 2023-11-01; clm_thru_dt 2023-11-01; clm_line_cvrd_pd_amt -70.87; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-11,CCLF5,P.R0001.ACO.ZC5Y23.D231208.T2310407,600,K06,HOLD-NEGATIVE-PAID,hold,31000000019845,-75.68,clm_from_dt 2023-11-08; clm_thru_dt 2023-11-08; clm_line_cvrd_pd_amt -75.68; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2023-11,CLIN_ROSTER,GWIC_CLINICIANS_202311.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-11,CLIN_ROSTER,GWIC_CLINICIANS_202311.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-11,CLIN_ROSTER,GWIC_CLINICIANS_202311.csv,212,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2023-12,CCLF1,P.R0001.ACO.ZC1Y23.D240108.T2310444,35,K13,NOTE-OFF-ROSTER,note,31000000018982,12155.44,clm_from_dt 2023-10-12; clm_thru_dt 2023-10-19; clm_pmt_amt 12155.44; prvdr_oscar_num 520123
+2023-12,CCLF1,P.R0001.ACO.ZC1Y23.D240108.T2310444,61,K14,NOTE-MSP,note,31000000019779,345.18,clm_from_dt 2023-11-05; clm_thru_dt 2023-11-05; clm_pmt_amt 345.18; prvdr_oscar_num 360694; clm_nch_prmry_pyr_cd A
+2023-12,CCLF5,P.R0001.ACO.ZC5Y23.D240108.T2310444,418,K06,HOLD-NEGATIVE-PAID,hold,31000000020194,-75.10,clm_from_dt 2023-11-21; clm_thru_dt 2023-11-21; clm_line_cvrd_pd_amt -75.10; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2023-12,CCLF5,P.R0001.ACO.ZC5Y23.D240108.T2310444,628,K06,HOLD-NEGATIVE-PAID,hold,31000000020729,-85.22,clm_from_dt 2023-12-06; clm_thru_dt 2023-12-06; clm_line_cvrd_pd_amt -85.22; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM309
+2023-12,CCLF5,P.R0001.ACO.ZC5Y23.D240108.T2310444,655,K06,HOLD-NEGATIVE-PAID,hold,31000000020799,-378.94,clm_from_dt 2023-12-08; clm_thru_dt 2023-12-08; clm_line_cvrd_pd_amt -378.94; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0427
+2023-12,CLIN_ROSTER,GWIC_CLINICIANS_202312.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2023-12,CLIN_ROSTER,GWIC_CLINICIANS_202312.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2023-12,CLIN_ROSTER,GWIC_CLINICIANS_202312.csv,213,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-01,CCLF5,P.R0001.ACO.ZC5Y24.D240208.T2310037,6,K06,HOLD-NEGATIVE-PAID,hold,31000000005676,-48.34,clm_from_dt 2022-06-30; clm_thru_dt 2022-06-30; clm_line_cvrd_pd_amt -48.34; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2024-01,CCLF6,P.R0001.ACO.ZC6Y24.D240208.T2310037,48,K07,HOLD-NEGATIVE-PAID,hold,31000000021335,-123.94,clm_from_dt 2024-01-01; clm_thru_dt 2024-01-01; clm_line_cvrd_pd_amt -123.94; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd E1390
+2024-01,CLIN_ROSTER,GWIC_CLINICIANS_202401.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-01,CLIN_ROSTER,GWIC_CLINICIANS_202401.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-01,CLIN_ROSTER,GWIC_CLINICIANS_202401.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-02,CCLF5,P.R0001.ACO.ZC5Y24.D240308.T2310074,6,K06,HOLD-NEGATIVE-PAID,hold,31000000010124,-54.41,clm_from_dt 2022-11-30; clm_thru_dt 2022-11-30; clm_line_cvrd_pd_amt -54.41; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2024-02,CCLF5,P.R0001.ACO.ZC5Y24.D240308.T2310074,68,K06,HOLD-NEGATIVE-PAID,hold,31000000018505,-131.63,clm_from_dt 2023-09-29; clm_thru_dt 2023-09-29; clm_line_cvrd_pd_amt -131.63; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2024-02,CLIN_ROSTER,GWIC_CLINICIANS_202402.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-02,CLIN_ROSTER,GWIC_CLINICIANS_202402.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-02,CLIN_ROSTER,GWIC_CLINICIANS_202402.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-02,MCD_ROSTER,GWIC_834_FULL_202402.csv,238,K15,NOTE-AGED-UNDER-65,note,640011725500,,rate_cell EBD-AGED-COMM; dob 1959-10-10; eligibility_start 2024-02-01
+2024-03,CCLF5,P.R0001.ACO.ZC5Y24.D240408.T2310111,539,K06,HOLD-NEGATIVE-PAID,hold,31000000023081,-45.93,clm_from_dt 2024-03-03; clm_thru_dt 2024-03-03; clm_line_cvrd_pd_amt -45.93; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWPT110
+2024-03,CLIN_ROSTER,GWIC_CLINICIANS_202403.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-03,CLIN_ROSTER,GWIC_CLINICIANS_202403.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-03,CLIN_ROSTER,GWIC_CLINICIANS_202403.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-04,CCLF5,P.R0001.ACO.ZC5Y24.D240508.T2310148,278,K02,HOLD-DATES,hold,31000000023256,67.34,clm_from_dt 2024-03-12; clm_thru_dt 2024-03-09; clm_line_cvrd_pd_amt 67.34; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2024-04,CCLF5,P.R0001.ACO.ZC5Y24.D240508.T2310148,288,K06,HOLD-NEGATIVE-PAID,hold,31000000023289,-13.86,clm_from_dt 2024-03-10; clm_thru_dt 2024-03-10; clm_line_cvrd_pd_amt -13.86; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0444
+2024-04,CCLF5,P.R0001.ACO.ZC5Y24.D240508.T2310148,437,K06,HOLD-NEGATIVE-PAID,hold,31000000023614,-13.83,clm_from_dt 2024-03-20; clm_thru_dt 2024-03-20; clm_line_cvrd_pd_amt -13.83; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0444
+2024-04,CCLF5,P.R0001.ACO.ZC5Y24.D240508.T2310148,640,K06,HOLD-NEGATIVE-PAID,hold,31000000024116,-82.74,clm_from_dt 2024-04-03; clm_thru_dt 2024-04-03; clm_line_cvrd_pd_amt -82.74; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM232
+2024-04,CCLF5,P.R0001.ACO.ZC5Y24.D240508.T2310148,709,K06,HOLD-NEGATIVE-PAID,hold,31000000024302,-26.67,clm_from_dt 2024-04-10; clm_thru_dt 2024-04-10; clm_line_cvrd_pd_amt -26.67; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2024-04,CLIN_ROSTER,GWIC_CLINICIANS_202404.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-04,CLIN_ROSTER,GWIC_CLINICIANS_202404.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-04,CLIN_ROSTER,GWIC_CLINICIANS_202404.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-05,CCLF5,P.R0001.ACO.ZC5Y24.D240608.T2310185,159,K06,HOLD-NEGATIVE-PAID,hold,31000000023641,-71.64,clm_from_dt 2024-03-20; clm_thru_dt 2024-03-20; clm_line_cvrd_pd_amt -71.64; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2024-05,CLIN_ROSTER,GWIC_CLINICIANS_202405.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-05,CLIN_ROSTER,GWIC_CLINICIANS_202405.csv,56,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-05,CLIN_ROSTER,GWIC_CLINICIANS_202405.csv,207,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-06,CCLF5,P.R0001.ACO.ZC5Y24.D240708.T2310222,135,K06,HOLD-NEGATIVE-PAID,hold,31000000024228,-142.18,clm_from_dt 2024-04-07; clm_thru_dt 2024-04-07; clm_line_cvrd_pd_amt -142.18; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2024-06,CCLF5,P.R0001.ACO.ZC5Y24.D240708.T2310222,250,K06,HOLD-NEGATIVE-PAID,hold,31000000025015,-79.48,clm_from_dt 2024-05-09; clm_thru_dt 2024-05-09; clm_line_cvrd_pd_amt -79.48; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2024-06,CCLF5,P.R0001.ACO.ZC5Y24.D240708.T2310222,357,K06,HOLD-NEGATIVE-PAID,hold,31000000025247,-85.67,clm_from_dt 2024-05-20; clm_thru_dt 2024-05-20; clm_line_cvrd_pd_amt -85.67; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM309
+2024-06,CLIN_ROSTER,GWIC_CLINICIANS_202406.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-06,CLIN_ROSTER,GWIC_CLINICIANS_202406.csv,55,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-06,CLIN_ROSTER,GWIC_CLINICIANS_202406.csv,206,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-07,CCLF1,P.R0001.ACO.ZC1Y24.D240808.T2310259,39,K13,NOTE-OFF-ROSTER,note,31000000025316,4424.23,clm_from_dt 2024-05-25; clm_thru_dt 2024-05-29; clm_pmt_amt 4424.23; prvdr_oscar_num 520123
+2024-07,CCLF1,P.R0001.ACO.ZC1Y24.D240808.T2310259,52,K14,NOTE-MSP,note,31000000025530,286.05,clm_from_dt 2024-06-01; clm_thru_dt 2024-06-01; clm_pmt_amt 286.05; prvdr_oscar_num 360694; clm_nch_prmry_pyr_cd E
+2024-07,CCLF5,P.R0001.ACO.ZC5Y24.D240808.T2310259,249,K06,HOLD-NEGATIVE-PAID,hold,31000000025888,-414.89,clm_from_dt 2024-06-12; clm_thru_dt 2024-06-12; clm_line_cvrd_pd_amt -414.89; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0427
+2024-07,CCLF5,P.R0001.ACO.ZC5Y24.D240808.T2310259,335,K06,HOLD-NEGATIVE-PAID,hold,31000000026041,-139.69,clm_from_dt 2024-06-20; clm_thru_dt 2024-06-20; clm_line_cvrd_pd_amt -139.69; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2024-07,CCLF5,P.R0001.ACO.ZC5Y24.D240808.T2310259,574,K02,HOLD-DATES,hold,31000000026640,127.68,clm_from_dt 2024-07-14; clm_thru_dt 2024-07-11; clm_line_cvrd_pd_amt 127.68; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2024-07,CLIN_ROSTER,GWIC_CLINICIANS_202407.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-07,CLIN_ROSTER,GWIC_CLINICIANS_202407.csv,55,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-07,CLIN_ROSTER,GWIC_CLINICIANS_202407.csv,205,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-08,CCLF5,P.R0001.ACO.ZC5Y24.D240908.T2310296,243,K06,HOLD-NEGATIVE-PAID,hold,31000000026499,-98.18,clm_from_dt 2024-07-06; clm_thru_dt 2024-07-06; clm_line_cvrd_pd_amt -98.18; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM308
+2024-08,CCLF5,P.R0001.ACO.ZC5Y24.D240908.T2310296,394,K06,HOLD-NEGATIVE-PAID,hold,31000000026874,-140.91,clm_from_dt 2024-07-19; clm_thru_dt 2024-07-19; clm_line_cvrd_pd_amt -140.91; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2024-08,CCLF5,P.R0001.ACO.ZC5Y24.D240908.T2310296,651,K02,HOLD-DATES,hold,31000000027518,77.66,clm_from_dt 2024-08-16; clm_thru_dt 2024-08-13; clm_line_cvrd_pd_amt 77.66; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2024-08,CLIN_ROSTER,GWIC_CLINICIANS_202408.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-08,CLIN_ROSTER,GWIC_CLINICIANS_202408.csv,55,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-08,CLIN_ROSTER,GWIC_CLINICIANS_202408.csv,204,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-09,CLIN_ROSTER,GWIC_CLINICIANS_202409.csv,43,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-09,CLIN_ROSTER,GWIC_CLINICIANS_202409.csv,57,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-09,CLIN_ROSTER,GWIC_CLINICIANS_202409.csv,206,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-10,CCLF5,P.R0001.ACO.ZC5Y24.D241108.T2310370,450,K02,HOLD-DATES,hold,31000000028620,48.64,clm_from_dt 2024-10-03; clm_thru_dt 2024-09-30; clm_line_cvrd_pd_amt 48.64; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2024-10,CCLF5,P.R0001.ACO.ZC5Y24.D241108.T2310370,615,K06,HOLD-NEGATIVE-PAID,hold,31000000029202,-29.03,clm_from_dt 2024-10-17; clm_thru_dt 2024-10-17; clm_line_cvrd_pd_amt -29.03; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0008
+2024-10,CLIN_ROSTER,GWIC_CLINICIANS_202410.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-10,CLIN_ROSTER,GWIC_CLINICIANS_202410.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-10,CLIN_ROSTER,GWIC_CLINICIANS_202410.csv,106,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2024-10,CLIN_ROSTER,GWIC_CLINICIANS_202410.csv,207,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,2,K09,HOLD-UNITS,file,MC000003398,79910,service_from 2023-01-01; service_to 2023-01-31; allowed_amount 79910; paid_amount 79910; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,3,K09,HOLD-UNITS,file,MC000006792,35990,service_from 2024-03-01; service_to 2024-03-31; allowed_amount 35990; paid_amount 35990; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,4,K09,HOLD-UNITS,file,MC000007395,81600,service_from 2024-08-01; service_to 2024-08-05; allowed_amount 81600; paid_amount 81600
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,5,K09,HOLD-UNITS,file,MC000007558,735000,service_from 2024-06-01; service_to 2024-06-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,6,K09,HOLD-UNITS,file,MC000007580,163200,service_from 2024-06-14; service_to 2024-06-18; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,7,K09,HOLD-UNITS,file,MC000007635,48190,service_from 2024-06-01; service_to 2024-06-30; allowed_amount 48190; paid_amount 48190; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,8,K09,HOLD-UNITS,file,MC000007649,8400,service_from 2024-06-15; service_to 2024-06-15; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,9,K09,HOLD-UNITS,file,MC000007691,408000,service_from 2024-08-01; service_to 2024-08-21; allowed_amount 408000; paid_amount 408000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,10,K09,HOLD-UNITS,file,MC000007715,163200,service_from 2024-07-17; service_to 2024-07-21; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,11,K09,HOLD-UNITS,file,MC000007716,387600,service_from 2024-08-01; service_to 2024-08-28; allowed_amount 387600; paid_amount 387600
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,12,K09,HOLD-UNITS,file,MC000007734,367200,service_from 2024-08-01; service_to 2024-09-01; allowed_amount 367200; paid_amount 367200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,13,K09,HOLD-UNITS,file,MC000007735,346800,service_from 2024-09-01; service_to 2024-09-18; allowed_amount 346800; paid_amount 346800
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,14,K09,HOLD-UNITS,file,MC000007737,22800,service_from 2024-07-01; service_to 2024-07-31; allowed_amount 22800; paid_amount 22800; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,15,K09,HOLD-UNITS,file,MC000007752,244800,service_from 2024-08-01; service_to 2024-08-14; allowed_amount 244800; paid_amount 244800
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,16,K09,HOLD-UNITS,file,MC000007756,107970,service_from 2024-07-01; service_to 2024-07-31; allowed_amount 107970; paid_amount 107970; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,17,K09,HOLD-UNITS,file,MC000007773,163200,service_from 2024-07-03; service_to 2024-07-28; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,18,K09,HOLD-UNITS,file,MC000007808,163200,service_from 2024-07-11; service_to 2024-07-13; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,19,K09,HOLD-UNITS,file,MC000007846,163200,service_from 2024-07-06; service_to 2024-07-11; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,20,K09,HOLD-UNITS,file,MC000007852,759500,service_from 2024-07-01; service_to 2024-07-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,21,K09,HOLD-UNITS,file,MC000007854,163200,service_from 2024-07-15; service_to 2024-07-20; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,22,K09,HOLD-UNITS,file,MC000007935,97600,service_from 2024-07-01; service_to 2024-07-31; allowed_amount 97600; paid_amount 97600; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,23,K09,HOLD-UNITS,file,MC000007939,54900,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 54900; paid_amount 54900; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,24,K09,HOLD-UNITS,file,MC000007942,26460,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 26460; paid_amount 26460; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,25,K09,HOLD-UNITS,file,MC000007944,12600,service_from 2024-08-18; service_to 2024-08-18; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,26,K09,HOLD-UNITS,file,MC000007947,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,27,K09,HOLD-UNITS,file,MC000007948,16800,service_from 2024-08-23; service_to 2024-08-23; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,28,K09,HOLD-UNITS,file,MC000007949,66490,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 66490; paid_amount 66490; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,29,K09,HOLD-UNITS,file,MC000007950,17820,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 17820; paid_amount 17820; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,30,K09,HOLD-UNITS,file,MC000007953,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,31,K09,HOLD-UNITS,file,MC000007954,101260,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 101260; paid_amount 101260; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,32,K09,HOLD-UNITS,file,MC000007955,25650,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 25650; paid_amount 25650; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,33,K09,HOLD-UNITS,file,MC000007959,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,34,K09,HOLD-UNITS,file,MC000007960,19520,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 19520; paid_amount 19520; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,35,K09,HOLD-UNITS,file,MC000007966,81740,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 81740; paid_amount 81740; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,36,K09,HOLD-UNITS,file,MC000007969,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,37,K09,HOLD-UNITS,file,MC000007970,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,38,K09,HOLD-UNITS,file,MC000007973,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,39,K09,HOLD-UNITS,file,MC000007974,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,40,K09,HOLD-UNITS,file,MC000007977,81130,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 81130; paid_amount 81130; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,41,K09,HOLD-UNITS,file,MC000007978,26600,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 26600; paid_amount 26600; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,42,K09,HOLD-UNITS,file,MC000007984,8400,service_from 2024-08-13; service_to 2024-08-13; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,43,K09,HOLD-UNITS,file,MC000007986,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,44,K09,HOLD-UNITS,file,MC000007989,29160,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 29160; paid_amount 29160; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,45,K09,HOLD-UNITS,file,MC000007992,51240,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 51240; paid_amount 51240; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,46,K09,HOLD-UNITS,file,MC000008001,16800,service_from 2024-08-27; service_to 2024-08-27; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,47,K09,HOLD-UNITS,file,MC000008004,93330,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 93330; paid_amount 93330; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,48,K09,HOLD-UNITS,file,MC000008005,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,49,K09,HOLD-UNITS,file,MC000008006,120170,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 120170; paid_amount 120170; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,50,K09,HOLD-UNITS,file,MC000008008,13300,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 13300; paid_amount 13300; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,51,K09,HOLD-UNITS,file,MC000008009,74420,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 74420; paid_amount 74420; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,52,K09,HOLD-UNITS,file,MC000008013,98210,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 98210; paid_amount 98210; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,53,K09,HOLD-UNITS,file,MC000008014,137860,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 137860; paid_amount 137860; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,54,K09,HOLD-UNITS,file,MC000008017,15200,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 15200; paid_amount 15200; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,55,K09,HOLD-UNITS,file,MC000008019,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,56,K09,HOLD-UNITS,file,MC000008024,142740,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 142740; paid_amount 142740; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,57,K09,HOLD-UNITS,file,MC000008026,37210,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 37210; paid_amount 37210; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,58,K09,HOLD-UNITS,file,MC000008027,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,59,K09,HOLD-UNITS,file,MC000008030,92720,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 92720; paid_amount 92720; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,60,K09,HOLD-UNITS,file,MC000008032,16800,service_from 2024-08-28; service_to 2024-08-28; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,61,K09,HOLD-UNITS,file,MC000008034,163200,service_from 2024-08-29; service_to 2024-08-31; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,62,K09,HOLD-UNITS,file,MC000008039,40870,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 40870; paid_amount 40870; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,63,K09,HOLD-UNITS,file,MC000008041,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,64,K09,HOLD-UNITS,file,MC000008043,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,65,K09,HOLD-UNITS,file,MC000008045,22680,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 22680; paid_amount 22680; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,66,K09,HOLD-UNITS,file,MC000008047,102480,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 102480; paid_amount 102480; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,67,K09,HOLD-UNITS,file,MC000008048,38000,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 38000; paid_amount 38000; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,68,K09,HOLD-UNITS,file,MC000008049,163200,service_from 2024-08-11; service_to 2024-08-14; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,69,K09,HOLD-UNITS,file,MC000008051,163200,service_from 2024-08-10; service_to 2024-08-21; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,70,K09,HOLD-UNITS,file,MC000008054,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,71,K09,HOLD-UNITS,file,MC000008055,90890,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 90890; paid_amount 90890; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,72,K09,HOLD-UNITS,file,MC000008059,48800,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 48800; paid_amount 48800; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,73,K09,HOLD-UNITS,file,MC000008061,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,74,K09,HOLD-UNITS,file,MC000008062,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,75,K09,HOLD-UNITS,file,MC000008063,145180,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 145180; paid_amount 145180; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,76,K09,HOLD-UNITS,file,MC000008064,26840,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 26840; paid_amount 26840; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,77,K09,HOLD-UNITS,file,MC000008065,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,78,K09,HOLD-UNITS,file,MC000008073,163200,service_from 2024-08-15; service_to 2024-08-18; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,79,K09,HOLD-UNITS,file,MC000008074,53070,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 53070; paid_amount 53070; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,80,K09,HOLD-UNITS,file,MC000008076,47580,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 47580; paid_amount 47580; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,81,K09,HOLD-UNITS,file,MC000008079,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,82,K09,HOLD-UNITS,file,MC000008081,55510,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 55510; paid_amount 55510; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,83,K09,HOLD-UNITS,file,MC000008082,24300,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 24300; paid_amount 24300; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,84,K09,HOLD-UNITS,file,MC000008085,82350,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 82350; paid_amount 82350; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,85,K09,HOLD-UNITS,file,MC000008086,16800,service_from 2024-08-16; service_to 2024-08-16; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,86,K09,HOLD-UNITS,file,MC000008091,8400,service_from 2024-08-09; service_to 2024-08-09; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,87,K09,HOLD-UNITS,file,MC000008098,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,88,K09,HOLD-UNITS,file,MC000008099,109800,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 109800; paid_amount 109800; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,89,K09,HOLD-UNITS,file,MC000008100,26600,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 26600; paid_amount 26600; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,90,K09,HOLD-UNITS,file,MC000008101,12350,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 12350; paid_amount 12350; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,91,K09,HOLD-UNITS,file,MC000008102,16800,service_from 2024-08-19; service_to 2024-08-19; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,92,K09,HOLD-UNITS,file,MC000008107,19520,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 19520; paid_amount 19520; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,93,K09,HOLD-UNITS,file,MC000008108,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,94,K09,HOLD-UNITS,file,MC000008111,32400,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 32400; paid_amount 32400; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,95,K09,HOLD-UNITS,file,MC000008112,26600,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 26600; paid_amount 26600; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,96,K09,HOLD-UNITS,file,MC000008116,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,97,K09,HOLD-UNITS,file,MC000008117,49410,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 49410; paid_amount 49410; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,98,K09,HOLD-UNITS,file,MC000008121,71370,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 71370; paid_amount 71370; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,99,K09,HOLD-UNITS,file,MC000008123,9500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 9500; paid_amount 9500; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,100,K09,HOLD-UNITS,file,MC000008124,32940,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 32940; paid_amount 32940; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,101,K09,HOLD-UNITS,file,MC000008126,73810,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 73810; paid_amount 73810; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,102,K09,HOLD-UNITS,file,MC000008127,11400,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 11400; paid_amount 11400; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,103,K09,HOLD-UNITS,file,MC000008129,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,104,K09,HOLD-UNITS,file,MC000008133,103090,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 103090; paid_amount 103090; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,105,K09,HOLD-UNITS,file,MC000008140,59170,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 59170; paid_amount 59170; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,106,K09,HOLD-UNITS,file,MC000008147,759500,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 759500; paid_amount 759500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,107,K09,HOLD-UNITS,file,MC000008148,29890,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 29890; paid_amount 29890; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,108,K09,HOLD-UNITS,file,MC000008152,41800,service_from 2024-08-01; service_to 2024-08-31; allowed_amount 41800; paid_amount 41800; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,109,K09,HOLD-UNITS,file,MC000008153,12600,service_from 2024-08-26; service_to 2024-08-26; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,110,K09,HOLD-UNITS,file,MC000008161,12600,service_from 2024-09-14; service_to 2024-09-14; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,111,K09,HOLD-UNITS,file,MC000008163,16800,service_from 2024-09-17; service_to 2024-09-17; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,112,K09,HOLD-UNITS,file,MC000008164,74420,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 74420; paid_amount 74420; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,113,K09,HOLD-UNITS,file,MC000008165,35640,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 35640; paid_amount 35640; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,114,K09,HOLD-UNITS,file,MC000008169,8400,service_from 2024-09-05; service_to 2024-09-05; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,115,K09,HOLD-UNITS,file,MC000008171,121390,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 121390; paid_amount 121390; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,116,K09,HOLD-UNITS,file,MC000008172,26600,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 26600; paid_amount 26600; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,117,K09,HOLD-UNITS,file,MC000008174,8400,service_from 2024-09-19; service_to 2024-09-19; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,118,K09,HOLD-UNITS,file,MC000008175,8400,service_from 2024-09-21; service_to 2024-09-21; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,119,K09,HOLD-UNITS,file,MC000008176,8400,service_from 2024-09-23; service_to 2024-09-23; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,120,K09,HOLD-UNITS,file,MC000008177,8400,service_from 2024-09-25; service_to 2024-09-25; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,121,K09,HOLD-UNITS,file,MC000008178,8400,service_from 2024-09-27; service_to 2024-09-27; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,122,K09,HOLD-UNITS,file,MC000008182,16800,service_from 2024-09-18; service_to 2024-09-18; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,123,K09,HOLD-UNITS,file,MC000008183,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,124,K09,HOLD-UNITS,file,MC000008184,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,125,K09,HOLD-UNITS,file,MC000008185,102480,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 102480; paid_amount 102480; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,126,K09,HOLD-UNITS,file,MC000008186,28500,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 28500; paid_amount 28500; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,127,K09,HOLD-UNITS,file,MC000008188,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,128,K09,HOLD-UNITS,file,MC000008189,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,129,K09,HOLD-UNITS,file,MC000008195,37210,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 37210; paid_amount 37210; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,130,K09,HOLD-UNITS,file,MC000008197,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,131,K09,HOLD-UNITS,file,MC000008199,12200,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 12200; paid_amount 12200; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,132,K09,HOLD-UNITS,file,MC000008200,36180,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 36180; paid_amount 36180; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,133,K09,HOLD-UNITS,file,MC000008201,23750,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 23750; paid_amount 23750; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,134,K09,HOLD-UNITS,file,MC000008202,163200,service_from 2024-09-04; service_to 2024-09-08; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,135,K09,HOLD-UNITS,file,MC000008205,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,136,K09,HOLD-UNITS,file,MC000008210,77470,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 77470; paid_amount 77470; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,137,K09,HOLD-UNITS,file,MC000008213,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,138,K09,HOLD-UNITS,file,MC000008216,65880,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 65880; paid_amount 65880; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,139,K09,HOLD-UNITS,file,MC000008217,27550,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 27550; paid_amount 27550; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,140,K09,HOLD-UNITS,file,MC000008219,8400,service_from 2024-09-17; service_to 2024-09-17; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,141,K09,HOLD-UNITS,file,MC000008220,4200,service_from 2024-09-25; service_to 2024-09-25; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,142,K09,HOLD-UNITS,file,MC000008224,34160,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 34160; paid_amount 34160; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,143,K09,HOLD-UNITS,file,MC000008227,16800,service_from 2024-09-25; service_to 2024-09-25; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,144,K09,HOLD-UNITS,file,MC000008231,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,145,K09,HOLD-UNITS,file,MC000008233,110410,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 110410; paid_amount 110410; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,146,K09,HOLD-UNITS,file,MC000008234,55620,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 55620; paid_amount 55620; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,147,K09,HOLD-UNITS,file,MC000008239,66490,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 66490; paid_amount 66490; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,148,K09,HOLD-UNITS,file,MC000008241,49000,service_from 2024-09-01; service_to 2024-09-02; allowed_amount 49000; paid_amount 49000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,149,K09,HOLD-UNITS,file,MC000008242,4200,service_from 2024-09-05; service_to 2024-09-05; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,150,K09,HOLD-UNITS,file,MC000008243,29890,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 29890; paid_amount 29890; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,151,K09,HOLD-UNITS,file,MC000008247,4200,service_from 2024-09-10; service_to 2024-09-10; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,152,K09,HOLD-UNITS,file,MC000008248,12600,service_from 2024-09-09; service_to 2024-09-09; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,153,K09,HOLD-UNITS,file,MC000008251,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,154,K09,HOLD-UNITS,file,MC000008252,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,155,K09,HOLD-UNITS,file,MC000008253,79910,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 79910; paid_amount 79910; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,156,K09,HOLD-UNITS,file,MC000008254,78080,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 78080; paid_amount 78080; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,157,K09,HOLD-UNITS,file,MC000008263,60800,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 60800; paid_amount 60800; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,158,K09,HOLD-UNITS,file,MC000008266,8400,service_from 2024-09-17; service_to 2024-09-17; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,159,K09,HOLD-UNITS,file,MC000008271,43310,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 43310; paid_amount 43310; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,160,K09,HOLD-UNITS,file,MC000008272,12600,service_from 2024-09-21; service_to 2024-09-21; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,161,K09,HOLD-UNITS,file,MC000008273,539000,service_from 2024-09-01; service_to 2024-09-22; allowed_amount 539000; paid_amount 539000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,162,K09,HOLD-UNITS,file,MC000008275,16800,service_from 2024-09-21; service_to 2024-09-21; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,163,K09,HOLD-UNITS,file,MC000008276,5490,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 5490; paid_amount 5490; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,164,K09,HOLD-UNITS,file,MC000008278,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,165,K09,HOLD-UNITS,file,MC000008281,4200,service_from 2024-09-26; service_to 2024-09-26; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,166,K09,HOLD-UNITS,file,MC000008282,4200,service_from 2024-09-18; service_to 2024-09-18; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,167,K09,HOLD-UNITS,file,MC000008285,4200,service_from 2024-09-01; service_to 2024-09-01; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,168,K09,HOLD-UNITS,file,MC000008286,72590,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 72590; paid_amount 72590; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,169,K09,HOLD-UNITS,file,MC000008288,11400,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 11400; paid_amount 11400; procedure_code S5170
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,170,K09,HOLD-UNITS,file,MC000008290,35380,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 35380; paid_amount 35380; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,171,K09,HOLD-UNITS,file,MC000008292,126270,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 126270; paid_amount 126270; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,172,K09,HOLD-UNITS,file,MC000008295,163200,service_from 2024-09-02; service_to 2024-09-03; allowed_amount 163200; paid_amount 163200
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,173,K09,HOLD-UNITS,file,MC000008297,16800,service_from 2024-09-26; service_to 2024-09-26; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,174,K09,HOLD-UNITS,file,MC000008298,8400,service_from 2024-09-21; service_to 2024-09-21; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,175,K09,HOLD-UNITS,file,MC000008299,8400,service_from 2024-09-01; service_to 2024-09-01; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,176,K09,HOLD-UNITS,file,MC000008300,8400,service_from 2024-09-03; service_to 2024-09-03; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,177,K09,HOLD-UNITS,file,MC000008301,8400,service_from 2024-09-05; service_to 2024-09-05; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,178,K09,HOLD-UNITS,file,MC000008305,4200,service_from 2024-09-14; service_to 2024-09-14; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,179,K09,HOLD-UNITS,file,MC000008308,4200,service_from 2024-09-13; service_to 2024-09-13; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,180,K09,HOLD-UNITS,file,MC000008311,16800,service_from 2024-09-11; service_to 2024-09-11; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,181,K09,HOLD-UNITS,file,MC000008313,26230,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 26230; paid_amount 26230; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,182,K09,HOLD-UNITS,file,MC000008314,8400,service_from 2024-09-07; service_to 2024-09-07; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,183,K09,HOLD-UNITS,file,MC000008315,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,184,K09,HOLD-UNITS,file,MC000008319,4200,service_from 2024-09-02; service_to 2024-09-02; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,185,K09,HOLD-UNITS,file,MC000008320,661500,service_from 2024-09-01; service_to 2024-09-27; allowed_amount 661500; paid_amount 661500
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,186,K09,HOLD-UNITS,file,MC000008321,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,187,K09,HOLD-UNITS,file,MC000008323,37260,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 37260; paid_amount 37260; procedure_code S5125
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,188,K09,HOLD-UNITS,file,MC000008324,88450,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 88450; paid_amount 88450; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,189,K09,HOLD-UNITS,file,MC000008325,12600,service_from 2024-09-20; service_to 2024-09-20; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,190,K09,HOLD-UNITS,file,MC000008327,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,191,K09,HOLD-UNITS,file,MC000008328,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,192,K09,HOLD-UNITS,file,MC000008331,100040,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 100040; paid_amount 100040; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,193,K09,HOLD-UNITS,file,MC000008333,16800,service_from 2024-09-11; service_to 2024-09-11; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,194,K09,HOLD-UNITS,file,MC000008335,12600,service_from 2024-09-10; service_to 2024-09-10; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,195,K09,HOLD-UNITS,file,MC000008336,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,196,K09,HOLD-UNITS,file,MC000008340,8400,service_from 2024-09-07; service_to 2024-09-07; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,197,K09,HOLD-UNITS,file,MC000008342,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,198,K09,HOLD-UNITS,file,MC000008344,30400,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 30400; paid_amount 30400; procedure_code S5101
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,199,K09,HOLD-UNITS,file,MC000008345,12200,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 12200; paid_amount 12200; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,200,K09,HOLD-UNITS,file,MC000008346,4200,service_from 2024-09-05; service_to 2024-09-05; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,201,K09,HOLD-UNITS,file,MC000008349,735000,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 735000; paid_amount 735000
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,202,K09,HOLD-UNITS,file,MC000008351,96990,service_from 2024-09-01; service_to 2024-09-30; allowed_amount 96990; paid_amount 96990; procedure_code T1019
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,203,K09,HOLD-UNITS,file,MC000008355,8400,service_from 2024-09-16; service_to 2024-09-16; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,204,K09,HOLD-UNITS,file,MC000008359,12600,service_from 2024-09-25; service_to 2024-09-25; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,205,K09,HOLD-UNITS,file,MC000008379,8400,service_from 2024-10-03; service_to 2024-10-03; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,206,K09,HOLD-UNITS,file,MC000008381,8400,service_from 2024-10-07; service_to 2024-10-07; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,207,K09,HOLD-UNITS,file,MC000008424,8400,service_from 2024-10-08; service_to 2024-10-08; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,208,K09,HOLD-UNITS,file,MC000008437,12600,service_from 2024-10-09; service_to 2024-10-09; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,209,K09,HOLD-UNITS,file,MC000008462,16800,service_from 2024-10-02; service_to 2024-10-02; allowed_amount 16800; paid_amount 16800; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,210,K09,HOLD-UNITS,file,MC000008472,8400,service_from 2024-10-05; service_to 2024-10-05; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,211,K09,HOLD-UNITS,file,MC000008473,8400,service_from 2024-10-07; service_to 2024-10-07; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,212,K09,HOLD-UNITS,file,MC000008488,12600,service_from 2024-10-09; service_to 2024-10-09; allowed_amount 12600; paid_amount 12600; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,213,K09,HOLD-UNITS,file,MC000008510,8400,service_from 2024-10-01; service_to 2024-10-01; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,214,K09,HOLD-UNITS,file,MC000008545,4200,service_from 2024-10-04; service_to 2024-10-04; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,215,K09,HOLD-UNITS,file,MC000008564,4200,service_from 2024-10-02; service_to 2024-10-02; allowed_amount 4200; paid_amount 4200; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,216,K09,HOLD-UNITS,file,MC000008582,8400,service_from 2024-10-03; service_to 2024-10-03; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,217,K09,HOLD-UNITS,file,MC000008584,8400,service_from 2024-10-07; service_to 2024-10-07; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-10,MCD_CLAIMS,GWIC_MCD_CLAIMS_202410.csv,218,K09,HOLD-UNITS,file,MC000008588,8400,service_from 2024-10-15; service_to 2024-10-15; allowed_amount 8400; paid_amount 8400; procedure_code A0130
+2024-11,CCLF5,P.R0001.ACO.ZC5Y24.D241208.T2310407,203,K02,HOLD-DATES,hold,31000000028822,30.99,clm_from_dt 2024-10-04; clm_thru_dt 2024-10-01; clm_line_cvrd_pd_amt 30.99; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0008
+2024-11,CLIN_ROSTER,GWIC_CLINICIANS_202411.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-11,CLIN_ROSTER,GWIC_CLINICIANS_202411.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-11,CLIN_ROSTER,GWIC_CLINICIANS_202411.csv,106,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2024-11,CLIN_ROSTER,GWIC_CLINICIANS_202411.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2024-12,CCLF5,P.R0001.ACO.ZC5Y24.D250108.T2310444,186,K06,HOLD-NEGATIVE-PAID,hold,31000000029592,-50.18,clm_from_dt 2024-10-31; clm_thru_dt 2024-10-31; clm_line_cvrd_pd_amt -50.18; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2024-12,CCLF5,P.R0001.ACO.ZC5Y24.D250108.T2310444,249,K06,HOLD-NEGATIVE-PAID,hold,31000000029938,-86.97,clm_from_dt 2024-11-09; clm_thru_dt 2024-11-09; clm_line_cvrd_pd_amt -86.97; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2024-12,CCLF5,P.R0001.ACO.ZC5Y24.D250108.T2310444,251,K06,HOLD-NEGATIVE-PAID,hold,31000000029944,-70.98,clm_from_dt 2024-11-09; clm_thru_dt 2024-11-09; clm_line_cvrd_pd_amt -70.98; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2024-12,CCLF5,P.R0001.ACO.ZC5Y24.D250108.T2310444,411,K02,HOLD-DATES,hold,31000000030251,30.09,clm_from_dt 2024-11-25; clm_thru_dt 2024-11-22; clm_line_cvrd_pd_amt 30.09; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0008
+2024-12,CLIN_ROSTER,GWIC_CLINICIANS_202412.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2024-12,CLIN_ROSTER,GWIC_CLINICIANS_202412.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2024-12,CLIN_ROSTER,GWIC_CLINICIANS_202412.csv,107,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2024-12,CLIN_ROSTER,GWIC_CLINICIANS_202412.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-01,CCLF5,P.R0001.ACO.ZC5Y25.D250208.T2310037,2,K06,HOLD-NEGATIVE-PAID,hold,31000000013634,-33.05,clm_from_dt 2023-03-31; clm_thru_dt 2023-03-31; clm_line_cvrd_pd_amt -33.05; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2025-01,CLIN_ROSTER,GWIC_CLINICIANS_202501.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-01,CLIN_ROSTER,GWIC_CLINICIANS_202501.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-01,CLIN_ROSTER,GWIC_CLINICIANS_202501.csv,107,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-01,CLIN_ROSTER,GWIC_CLINICIANS_202501.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-02,CCLF1,P.R0001.ACO.ZC1Y25.D250308.T2310074,15,K14,NOTE-MSP,note,31000000028456,407.81,clm_from_dt 2024-09-22; clm_thru_dt 2024-09-22; clm_pmt_amt 407.81; prvdr_oscar_num 360351; clm_nch_prmry_pyr_cd E
+2025-02,CLIN_ROSTER,GWIC_CLINICIANS_202502.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-02,CLIN_ROSTER,GWIC_CLINICIANS_202502.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-02,CLIN_ROSTER,GWIC_CLINICIANS_202502.csv,106,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-02,CLIN_ROSTER,GWIC_CLINICIANS_202502.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-03,CCLF5,P.R0001.ACO.ZC5Y25.D250408.T2310111,277,K06,HOLD-NEGATIVE-PAID,hold,31000000032303,-78.08,clm_from_dt 2025-02-10; clm_thru_dt 2025-02-10; clm_line_cvrd_pd_amt -78.08; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2025-03,CLIN_ROSTER,GWIC_CLINICIANS_202503.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-03,CLIN_ROSTER,GWIC_CLINICIANS_202503.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-03,CLIN_ROSTER,GWIC_CLINICIANS_202503.csv,106,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-03,CLIN_ROSTER,GWIC_CLINICIANS_202503.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-04,CCLF5,P.R0001.ACO.ZC5Y25.D250508.T2310148,631,K06,HOLD-NEGATIVE-PAID,hold,31000000034116,-133.06,clm_from_dt 2025-04-06; clm_thru_dt 2025-04-06; clm_line_cvrd_pd_amt -133.06; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2025-04,CCLF5,P.R0001.ACO.ZC5Y25.D250508.T2310148,649,K06,HOLD-NEGATIVE-PAID,hold,31000000034162,-136.28,clm_from_dt 2025-04-08; clm_thru_dt 2025-04-08; clm_line_cvrd_pd_amt -136.28; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM222
+2025-04,CLIN_ROSTER,GWIC_CLINICIANS_202504.csv,44,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-04,CLIN_ROSTER,GWIC_CLINICIANS_202504.csv,58,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-04,CLIN_ROSTER,GWIC_CLINICIANS_202504.csv,106,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-04,CLIN_ROSTER,GWIC_CLINICIANS_202504.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-05,CCLF1,P.R0001.ACO.ZC1Y25.D250608.T2310185,36,K14,NOTE-MSP,note,31000000033767,861.00,clm_from_dt 2025-03-31; clm_thru_dt 2025-04-29; clm_pmt_amt 861.00; prvdr_oscar_num 368113; clm_nch_prmry_pyr_cd A
+2025-05,CCLF5,P.R0001.ACO.ZC5Y25.D250608.T2310185,14,K06,HOLD-NEGATIVE-PAID,hold,31000000023914,-51.10,clm_from_dt 2024-03-31; clm_thru_dt 2024-03-31; clm_line_cvrd_pd_amt -51.10; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2025-05,CLIN_ROSTER,GWIC_CLINICIANS_202505.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-05,CLIN_ROSTER,GWIC_CLINICIANS_202505.csv,59,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-05,CLIN_ROSTER,GWIC_CLINICIANS_202505.csv,107,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-05,CLIN_ROSTER,GWIC_CLINICIANS_202505.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-06,CCLF5,P.R0001.ACO.ZC5Y25.D250708.T2310222,73,K06,HOLD-NEGATIVE-PAID,hold,31000000033033,-95.65,clm_from_dt 2025-03-05; clm_thru_dt 2025-03-05; clm_line_cvrd_pd_amt -95.65; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM308
+2025-06,CLIN_ROSTER,GWIC_CLINICIANS_202506.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-06,CLIN_ROSTER,GWIC_CLINICIANS_202506.csv,59,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-06,CLIN_ROSTER,GWIC_CLINICIANS_202506.csv,107,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-06,CLIN_ROSTER,GWIC_CLINICIANS_202506.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-07,CCLF5,P.R0001.ACO.ZC5Y25.D250808.T2310259,215,K06,HOLD-NEGATIVE-PAID,hold,31000000035733,-79.14,clm_from_dt 2025-06-04; clm_thru_dt 2025-06-04; clm_line_cvrd_pd_amt -79.14; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2025-07,CLIN_ROSTER,GWIC_CLINICIANS_202507.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-07,CLIN_ROSTER,GWIC_CLINICIANS_202507.csv,59,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-07,CLIN_ROSTER,GWIC_CLINICIANS_202507.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-07,CLIN_ROSTER,GWIC_CLINICIANS_202507.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-08,CCLF5,P.R0001.ACO.ZC5Y25.D250908.T2310296,184,K02,HOLD-DATES,hold,31000000036516,126.02,clm_from_dt 2025-07-08; clm_thru_dt 2025-07-05; clm_line_cvrd_pd_amt 126.02; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2025-08,CCLF5,P.R0001.ACO.ZC5Y25.D250908.T2310296,336,K02,HOLD-DATES,hold,31000000036898,78.34,clm_from_dt 2025-07-25; clm_thru_dt 2025-07-22; clm_line_cvrd_pd_amt 78.34; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2025-08,CCLF5,P.R0001.ACO.ZC5Y25.D250908.T2310296,481,K06,HOLD-NEGATIVE-PAID,hold,31000000037299,-83.49,clm_from_dt 2025-08-02; clm_thru_dt 2025-08-02; clm_line_cvrd_pd_amt -83.49; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2025-08,CCLF5,P.R0001.ACO.ZC5Y25.D250908.T2310296,570,K06,HOLD-NEGATIVE-PAID,hold,31000000037527,-129.21,clm_from_dt 2025-08-13; clm_thru_dt 2025-08-13; clm_line_cvrd_pd_amt -129.21; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2025-08,CCLF6,P.R0001.ACO.ZC6Y25.D250908.T2310296,99,K07,HOLD-NEGATIVE-PAID,hold,31000000037267,-121.87,clm_from_dt 2025-08-01; clm_thru_dt 2025-08-01; clm_line_cvrd_pd_amt -121.87; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd E1390
+2025-08,CLIN_ROSTER,GWIC_CLINICIANS_202508.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-08,CLIN_ROSTER,GWIC_CLINICIANS_202508.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-08,CLIN_ROSTER,GWIC_CLINICIANS_202508.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-08,CLIN_ROSTER,GWIC_CLINICIANS_202508.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-09,CCLF5,P.R0001.ACO.ZC5Y25.D251008.T2310333,11,K06,HOLD-NEGATIVE-PAID,hold,31000000027032,-72.64,clm_from_dt 2024-07-29; clm_thru_dt 2024-07-29; clm_line_cvrd_pd_amt -72.64; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2025-09,CCLF5,P.R0001.ACO.ZC5Y25.D251008.T2310333,145,K06,HOLD-NEGATIVE-PAID,hold,31000000036451,-75.77,clm_from_dt 2025-07-02; clm_thru_dt 2025-07-02; clm_line_cvrd_pd_amt -75.77; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2025-09,CCLF5,P.R0001.ACO.ZC5Y25.D251008.T2310333,239,K06,HOLD-NEGATIVE-PAID,hold,31000000037154,-53.26,clm_from_dt 2025-07-31; clm_thru_dt 2025-07-31; clm_line_cvrd_pd_amt -53.26; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2025-09,CLIN_ROSTER,GWIC_CLINICIANS_202509.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-09,CLIN_ROSTER,GWIC_CLINICIANS_202509.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-09,CLIN_ROSTER,GWIC_CLINICIANS_202509.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-09,CLIN_ROSTER,GWIC_CLINICIANS_202509.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-10,CCLF1,P.R0001.ACO.ZC1Y25.D251108.T2310370,50,K13,NOTE-OFF-ROSTER,note,31000000037971,10392.47,clm_from_dt 2025-08-31; clm_thru_dt 2025-09-03; clm_pmt_amt 10392.47; prvdr_oscar_num 520123
+2025-10,CCLF5,P.R0001.ACO.ZC5Y25.D251108.T2310370,131,K06,HOLD-NEGATIVE-PAID,hold,31000000037685,-100.46,clm_from_dt 2025-08-19; clm_thru_dt 2025-08-19; clm_line_cvrd_pd_amt -100.46; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM308
+2025-10,CCLF5,P.R0001.ACO.ZC5Y25.D251108.T2310370,188,K06,HOLD-NEGATIVE-PAID,hold,31000000038013,-49.19,clm_from_dt 2025-08-31; clm_thru_dt 2025-08-31; clm_line_cvrd_pd_amt -49.19; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2025-10,CCLF5,P.R0001.ACO.ZC5Y25.D251108.T2310370,543,K06,HOLD-NEGATIVE-PAID,hold,31000000039036,-79.22,clm_from_dt 2025-10-01; clm_thru_dt 2025-10-01; clm_line_cvrd_pd_amt -79.22; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2025-10,CLIN_ROSTER,GWIC_CLINICIANS_202510.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-10,CLIN_ROSTER,GWIC_CLINICIANS_202510.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-10,CLIN_ROSTER,GWIC_CLINICIANS_202510.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-10,CLIN_ROSTER,GWIC_CLINICIANS_202510.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-11,CCLF1,P.R0001.ACO.ZC1Y25.D251208.T2310407,25,K01,HOLD-DATES,hold,31000000037681,2097.51,clm_from_dt 2025-09-16; clm_thru_dt 2025-08-18; clm_pmt_amt 2097.51; prvdr_oscar_num 367712
+2025-11,CCLF5,P.R0001.ACO.ZC5Y25.D251208.T2310407,325,K02,HOLD-DATES,hold,31000000039422,79.04,clm_from_dt 2025-10-19; clm_thru_dt 2025-10-16; clm_line_cvrd_pd_amt 79.04; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM232
+2025-11,CLIN_ROSTER,GWIC_CLINICIANS_202511.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-11,CLIN_ROSTER,GWIC_CLINICIANS_202511.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-11,CLIN_ROSTER,GWIC_CLINICIANS_202511.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-11,CLIN_ROSTER,GWIC_CLINICIANS_202511.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2025-12,CCLF5,P.R0001.ACO.ZC5Y25.D260108.T2310444,37,K06,HOLD-NEGATIVE-PAID,hold,31000000036290,-50.82,clm_from_dt 2025-06-30; clm_thru_dt 2025-06-30; clm_line_cvrd_pd_amt -50.82; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2025-12,CCLF5,P.R0001.ACO.ZC5Y25.D260108.T2310444,238,K06,HOLD-NEGATIVE-PAID,hold,31000000040204,-94.35,clm_from_dt 2025-11-08; clm_thru_dt 2025-11-08; clm_line_cvrd_pd_amt -94.35; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2025-12,CLIN_ROSTER,GWIC_CLINICIANS_202512.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2025-12,CLIN_ROSTER,GWIC_CLINICIANS_202512.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2025-12,CLIN_ROSTER,GWIC_CLINICIANS_202512.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2025-12,CLIN_ROSTER,GWIC_CLINICIANS_202512.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-01,CCLF1,P.R0001.ACO.ZC1Y26.D260208.T2310037,96,K13,NOTE-OFF-ROSTER,note,31000000041508,6175.54,clm_from_dt 2025-12-26; clm_thru_dt 2025-12-29; clm_pmt_amt 6175.54; prvdr_oscar_num 520123
+2026-01,CCLF5,P.R0001.ACO.ZC5Y26.D260208.T2310037,666,K06,HOLD-NEGATIVE-PAID,hold,31000000042166,-134.46,clm_from_dt 2026-01-17; clm_thru_dt 2026-01-17; clm_line_cvrd_pd_amt -134.46; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM222
+2026-01,CLIN_ROSTER,GWIC_CLINICIANS_202601.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-01,CLIN_ROSTER,GWIC_CLINICIANS_202601.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-01,CLIN_ROSTER,GWIC_CLINICIANS_202601.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-01,CLIN_ROSTER,GWIC_CLINICIANS_202601.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-01,MCD_ROSTER,GWIC_834_FULL_202601.csv,248,K15,NOTE-AGED-UNDER-65,note,751895875255,,rate_cell EBD-AGED-COMM; dob 1961-09-25; eligibility_start 2026-01-01
+2026-02,CLIN_ROSTER,GWIC_CLINICIANS_202602.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-02,CLIN_ROSTER,GWIC_CLINICIANS_202602.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-02,CLIN_ROSTER,GWIC_CLINICIANS_202602.csv,108,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-02,CLIN_ROSTER,GWIC_CLINICIANS_202602.csv,207,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-03,CLIN_ROSTER,GWIC_CLINICIANS_202603.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-03,CLIN_ROSTER,GWIC_CLINICIANS_202603.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-03,CLIN_ROSTER,GWIC_CLINICIANS_202603.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-03,CLIN_ROSTER,GWIC_CLINICIANS_202603.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-04,CLIN_ROSTER,GWIC_CLINICIANS_202604.csv,45,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-04,CLIN_ROSTER,GWIC_CLINICIANS_202604.csv,60,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-04,CLIN_ROSTER,GWIC_CLINICIANS_202604.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-04,CLIN_ROSTER,GWIC_CLINICIANS_202604.csv,208,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-05,CCLF1,P.R0001.ACO.ZC1Y26.D260608.T2310185,52,K13,NOTE-OFF-ROSTER,note,31000000044517,9516.09,clm_from_dt 2026-04-02; clm_thru_dt 2026-04-11; clm_pmt_amt 9516.09; prvdr_oscar_num 520123
+2026-05,CCLF5,P.R0001.ACO.ZC5Y26.D260608.T2310185,145,K06,HOLD-NEGATIVE-PAID,hold,31000000043864,-111.75,clm_from_dt 2026-03-13; clm_thru_dt 2026-03-13; clm_line_cvrd_pd_amt -111.75; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd A0425
+2026-05,CCLF5,P.R0001.ACO.ZC5Y26.D260608.T2310185,579,K06,HOLD-NEGATIVE-PAID,hold,31000000045432,-136.22,clm_from_dt 2026-05-07; clm_thru_dt 2026-05-07; clm_line_cvrd_pd_amt -136.22; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM222
+2026-05,CLIN_ROSTER,GWIC_CLINICIANS_202605.csv,47,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-05,CLIN_ROSTER,GWIC_CLINICIANS_202605.csv,62,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-05,CLIN_ROSTER,GWIC_CLINICIANS_202605.csv,111,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-05,CLIN_ROSTER,GWIC_CLINICIANS_202605.csv,210,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-06,CCLF5,P.R0001.ACO.ZC5Y26.D260708.T2310222,300,K02,HOLD-DATES,hold,31000000045625,141.78,clm_from_dt 2026-05-20; clm_thru_dt 2026-05-17; clm_line_cvrd_pd_amt 141.78; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM284
+2026-06,CLIN_ROSTER,GWIC_CLINICIANS_202606.csv,47,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-06,CLIN_ROSTER,GWIC_CLINICIANS_202606.csv,62,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-06,CLIN_ROSTER,GWIC_CLINICIANS_202606.csv,111,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-06,CLIN_ROSTER,GWIC_CLINICIANS_202606.csv,209,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-07,CCLF1,P.R0001.ACO.ZC1Y26.D260808.T2310259,30,K14,NOTE-MSP,note,31000000045419,3777.76,clm_from_dt 2026-05-06; clm_thru_dt 2026-05-21; clm_pmt_amt 3777.76; prvdr_oscar_num 365125; clm_nch_prmry_pyr_cd E
+2026-07,CCLF1,P.R0001.ACO.ZC1Y26.D260808.T2310259,68,K13,NOTE-OFF-ROSTER,note,31000000046412,13583.87,clm_from_dt 2026-06-16; clm_thru_dt 2026-06-24; clm_pmt_amt 13583.87; prvdr_oscar_num 520123
+2026-07,CCLF5,P.R0001.ACO.ZC5Y26.D260808.T2310259,450,K06,HOLD-NEGATIVE-PAID,hold,31000000046646,-12.34,clm_from_dt 2026-06-25; clm_thru_dt 2026-06-25; clm_line_cvrd_pd_amt -12.34; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2026-07,CCLF5,P.R0001.ACO.ZC5Y26.D260808.T2310259,479,K06,HOLD-NEGATIVE-PAID,hold,31000000046690,-75.38,clm_from_dt 2026-06-28; clm_thru_dt 2026-06-28; clm_line_cvrd_pd_amt -75.38; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2026-08,CCLF5,P.R0001.ACO.ZC5Y26.D260908.T2310296,399,K02,HOLD-DATES,hold,31000000047484,75.78,clm_from_dt 2026-07-26; clm_thru_dt 2026-07-23; clm_line_cvrd_pd_amt 75.78; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM232
+2026-08,CCLF5,P.R0001.ACO.ZC5Y26.D260908.T2310296,624,K02,HOLD-DATES,hold,31000000048074,68.63,clm_from_dt 2026-08-14; clm_thru_dt 2026-08-11; clm_line_cvrd_pd_amt 68.63; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd GWEM213
+2026-08,CLIN_ROSTER,GWIC_CLINICIANS_202608.csv,46,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-08,CLIN_ROSTER,GWIC_CLINICIANS_202608.csv,61,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-08,CLIN_ROSTER,GWIC_CLINICIANS_202608.csv,109,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-08,CLIN_ROSTER,GWIC_CLINICIANS_202608.csv,207,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-09,CCLF5,P.R0001.ACO.ZC5Y26.D261008.T2310333,171,K06,HOLD-NEGATIVE-PAID,hold,31000000047638,-52.32,clm_from_dt 2026-07-31; clm_thru_dt 2026-07-31; clm_line_cvrd_pd_amt -52.32; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506
+2026-09,CLIN_ROSTER,GWIC_CLINICIANS_202609.csv,46,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-09,CLIN_ROSTER,GWIC_CLINICIANS_202609.csv,61,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-09,CLIN_ROSTER,GWIC_CLINICIANS_202609.csv,108,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-09,CLIN_ROSTER,GWIC_CLINICIANS_202609.csv,206,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-10,CLIN_ROSTER,GWIC_CLINICIANS_202610.csv,46,K11,NOTE-NPI-CHECK,note,1168512272,,npi 1168512272; specialty Family practice; network_status IN
+2026-10,CLIN_ROSTER,GWIC_CLINICIANS_202610.csv,61,K11,NOTE-NPI-CHECK,note,1533860281,,npi 1533860281; specialty Family practice; network_status IN
+2026-10,CLIN_ROSTER,GWIC_CLINICIANS_202610.csv,108,K11,NOTE-NPI-CHECK,note,1015854505,,npi 1015854505; specialty Internal medicine; network_status IN
+2026-10,CLIN_ROSTER,GWIC_CLINICIANS_202610.csv,205,K11,NOTE-NPI-CHECK,note,1620851284,,npi 1620851284; specialty Physician assistant; network_status IN
+2026-11,CCLF6,P.R0001.ACO.ZC6Y26.D261208.T2310407,66,K07,HOLD-NEGATIVE-PAID,hold,31000000050254,-33.95,clm_from_dt 2026-11-01; clm_thru_dt 2026-11-01; clm_line_cvrd_pd_amt -33.95; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd E1130
+2026-12,CCLF5,P.R0001.ACO.ZC5Y26.D270108.T2310444,336,K02,HOLD-DATES,hold,31000000050650,27.65,clm_from_dt 2026-11-16; clm_thru_dt 2026-11-13; clm_line_cvrd_pd_amt 27.65; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0008
+2026-12,CCLF5,P.R0001.ACO.ZC5Y26.D270108.T2310444,560,K02,HOLD-DATES,hold,31000000051074,52.62,clm_from_dt 2026-12-03; clm_thru_dt 2026-11-30; clm_line_cvrd_pd_amt 52.62; clm_adjsmt_type_cd 0; clm_line_hcpcs_cd G0506

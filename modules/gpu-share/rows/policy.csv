@@ -1,0 +1,6 @@
+id,value,why
+desktop_mb,1024,"What Windows, the browser and the display keep on the card for themselves; measured roughly on an 8 GB card, revisit with real runs"
+studio_mb,1536,"Studio's share for WebGPU dots, the light overlay and textures at the workstation tier (two million dots). Below this the model and Studio would fight"
+poll_s,15,"How often watch re-reads the card"
+ollama_url,http://127.0.0.1:11434,"Ollama's default address. A Studio page opened from disk needs OLLAMA_ORIGINS to read it (Ollama allows 127.0.0.1 and 0.0.0.0 origins by default)"
+cpu_keep_alive,10m,"How long a model loaded onto the CPU stays loaded"

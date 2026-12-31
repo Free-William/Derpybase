@@ -34,6 +34,7 @@ on:
       - "installer/rows/for-chatgpt.csv"
       - "installer/rows/*-doc.csv"
       - "AGENTS.md"
+      - "EVIDENCE.md"
       - "llms.txt"
       - ".claude/settings.json"
       - ".github/workflows/process-log.yml"
@@ -69,6 +70,7 @@ on:
       - "installer/rows/for-chatgpt.csv"
       - "installer/rows/*-doc.csv"
       - "AGENTS.md"
+      - "EVIDENCE.md"
       - "llms.txt"
   workflow_dispatch:
 
@@ -98,6 +100,10 @@ jobs:
         run: python modules/process-log/mutate.py
       - name: Every boot card points at the log; every rule exists; every registered process doc matches its rows
         run: python modules/process-log/process.py check
+      - name: Process flowcharts as rows (lints catch their planted breaks; drawn charts match their rows; views fresh)
+        run: |
+          python -m unittest modules/process-log/flows/test_flows.py
+          python modules/process-log/flows/flows.py check
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
         env:

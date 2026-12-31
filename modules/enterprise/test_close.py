@@ -49,9 +49,14 @@ class Close(unittest.TestCase):
         paused = replay()
         self.assertNotIn("dashboard", paused)
         self.assertEqual(paused["waiting"]["step"], "refresh")
-        approved = {"refresh": paused["waiting"]["digest"]}
+        approved = {"refresh": paused["waiting"]["digest"], "by": "user:lin"}
         result = replay(approved)
-        self.assertEqual(result, close.run(self.root, self.month))
+        plain = close.run(self.root, self.month)
+        for key in ("dashboard", "tickets", "holds", "matched"):   # a handed step gives the same answer
+            self.assertEqual(result[key], plain[key], key)
+        # and who decided it is part of what the signer signs
+        self.assertEqual(result["decisions"], [{"step": "refresh", "digest": approved["refresh"], "by": "user:lin"}])
+        self.assertNotEqual(result["waiting"]["digest"], plain["waiting"]["digest"])
         self.assertEqual(result["waiting"]["step"], "sign")
         approved["sign"] = result["waiting"]["digest"]
         self.assertEqual(replay(approved)["signed"], approved["sign"])
@@ -60,7 +65,7 @@ class Close(unittest.TestCase):
         self.assertEqual(replay(approved)["waiting"]["step"], "refresh")
         rows[-1]["done_by"] = "tool"
         with self.assertRaisesRegex(ValueError, "sign: assignment"):
-            replay({"refresh": replay()["waiting"]["digest"]})
+            replay({"refresh": replay()["waiting"]["digest"], "by": "user:lin"})
 
     def test_digest_is_the_same_on_any_box(self):
         # Box run E4 found the review digest moved between runs: it held the drop's folder path.
@@ -224,7 +229,7 @@ class Close(unittest.TestCase):
         tickets = close.run(self.root, self.month)["tickets"]
         snap = close.policy()
         expected = {"user:cog": {"M3", "M5"}, "user:bolt": {"M4", "M6"},
-                    "user:relay": {"•••"}, "user:sam": set()}
+                    "user:relay": {"•••"}, "user:sam": set(), "user:lin": set()}
         self.assertEqual(set(snap.principals()), set(expected))
         for p in snap.principals():
             output = self.root / p[5:]
@@ -247,3 +252,117 @@ class Close(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BreakItRest(Close):
+    """The rest of the 12-24 break-it of the close (ENT-01, ENT-03, ENT-04), each failing on master first."""
+
+    def handoffs(self, rows):
+        from unittest import mock
+        real = close.config
+        return mock.patch.object(close, "config", lambda n: rows if n == "close-handoffs" else real(n))
+
+    def test_ent01_a_blank_rate_cell_is_held_not_matched(self):
+        self.roster[1] = "M1,030,2024-01-01,9999-12-31,   "
+        self.cap[1] = "r1,M1,2025-01,2025-01,   ,10.00,"
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertNotIn("M1", [m[0] for m in s["matched"]])
+        self.assertIn(("834", 2, "missing key, invalid span or termination"), s["holds"])
+        self.assertTrue(any(h[:2] == ("820", 2) for h in s["holds"]), s["holds"])
+
+    def test_ent01_a_padded_rate_cell_matches_its_trimmed_value(self):
+        self.roster[1] = "M1,030,2024-01-01,9999-12-31, A "
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertIn("M1", [m[0] for m in s["matched"]])
+
+    def test_ent03_every_listed_csv_has_its_row_count_checked(self):
+        data = b"a,b\n1,2\n"
+        (self.folder / "EXTRA.csv").write_bytes(data)
+        with (self.folder.parent / "MANIFEST.csv").open("a", newline="") as f:
+            csv.writer(f).writerow([self.month, "EXTRA", "EXTRA.csv", 999999, len(data),
+                                    hashlib.sha256(data).hexdigest()])
+        with self.assertRaisesRegex(ValueError, "receive: row count EXTRA.csv"):
+            close.run(self.root, self.month)
+
+    def test_ent04_an_unknown_task_kind_is_refused(self):
+        typo = [{"task_kind": "clsoe", "step": "refresh", "done_by": "person", "since": "", "why": ""}]
+        with self.handoffs(typo), self.assertRaisesRegex(ValueError, "no such task kind"):
+            close.run(self.root, self.month)
+
+    def test_ent04_two_handoffs_for_one_step_are_refused(self):
+        dup = [{"task_kind": "close", "step": "refresh", "done_by": "person", "since": "", "why": ""},
+               {"task_kind": "close", "step": "refresh", "done_by": "tool", "since": "", "why": ""}]
+        with self.handoffs(dup), self.assertRaisesRegex(ValueError, "more than one handoff"):
+            close.run(self.root, self.month)
+
+    def test_ent04_can_do_reads_like_the_accounts_steps(self):
+        from unittest import mock
+        real = close.config
+        move = [{"task_kind": "close", "step": "refresh", "done_by": "person", "since": "", "why": ""}]
+        for can_do, ok in (("person|tool", True), ("tool|agent", False)):
+            steps = real("close-steps")
+            steps[3]["can_do"] = can_do
+            rows = {"close-steps": steps, "close-handoffs": move}
+            with mock.patch.object(close, "config", lambda n: rows.get(n) or real(n)):
+                if ok:
+                    self.assertEqual(close.run(self.root, self.month)["waiting"]["step"], "refresh")
+                else:
+                    with self.assertRaisesRegex(ValueError, "refresh: assignment refused"):
+                        close.run(self.root, self.month)
+
+    def test_ent04_a_person_step_is_decided_by_a_named_signer_who_may_sign(self):
+        # P32's fourth part: the sign-off was a digest with no one behind it. The principal comes from the customer's
+        # identity provider through accounts.sign_in; the close checks that principal may sign and records who did.
+        paused = close.run(self.root, self.month)
+        digest = paused["waiting"]["digest"]
+        for by in (None, "user:cog", "user:sam", "user:nobody"):
+            with self.assertRaisesRegex(ValueError, "sign: .*may not sign"):
+                close.run(self.root, self.month, dict(sign=digest, **({"by": by} if by else {})))
+        done = close.run(self.root, self.month, {"sign": digest, "by": "user:lin"})
+        self.assertEqual(done["signed"], digest)
+        self.assertEqual(done["decisions"], [{"step": "sign", "digest": digest, "by": "user:lin"}])
+
+
+class SignInAtTheCommandLine(unittest.TestCase):
+    """Codex's review of PR 173: the command line took --by on its word, and close.json dropped who decided."""
+    month, drop = Close.month, Close.drop
+
+    def setUp(self):
+        Close.setUp(self)
+        sys.path.insert(0, str(Path(close.ROOT) / "modules" / "accounts"))
+        import accounts
+        sys.path.insert(0, str(Path(close.ROOT) / "kernel"))
+        import derpybase_mini as k
+        self.store = str(self.root / "accounts.db")
+        conn = k.connect(self.store)
+        accounts.demo(conn)
+        conn.close()
+        from unittest import mock
+        real = close.config
+        signers = [{"principal": "user:alice", "why": "test signer"}]
+        patch = mock.patch.object(close, "config", lambda n: signers if n == "signers" else real(n))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def cli(self, *extra):
+        out = self.root / "out"
+        return close.main([str(self.root), self.month, "user:relay", str(out), *extra]), out
+
+    def test_the_signer_comes_from_a_sign_in_not_a_name(self):
+        digest = close.run(self.root, self.month)["waiting"]["digest"]
+        idp = "https://login.heronwood.example"
+        for refused in (["--by", "user:alice"],                                                 # a name alone
+                        ["--accounts", self.store, "--issuer", idp, "--subject", "nobody"],     # no such sign-in
+                        ["--accounts", self.store, "--issuer", "urn:contractor-idp.example",     # a suspended account
+                         "--subject", "frank@contractor.example"]):
+            with self.assertRaises(SystemExit, msg=refused):
+                self.cli("--sign", digest, *refused)
+        rc, out = self.cli("--sign", digest, "--accounts", self.store, "--issuer", idp, "--subject", "8f3a-alice")
+        self.assertEqual(rc, 0)
+        saved = json.loads((out / self.month / "user-relay" / "close.json").read_text())
+        self.assertEqual(saved["signed"], digest)
+        self.assertEqual([(d["step"], d["digest"], d["by"]) for d in saved["decisions"]],
+                         [("sign", digest, "user:alice")])
+        self.assertTrue(saved["decisions"][0]["sign_in"].startswith("signin:"))

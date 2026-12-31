@@ -65,8 +65,13 @@ function prompt(){
 const BM = R.browser_models || [];
 const GPU = {has: () => !!navigator.gpu};
 const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
+// import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
+// names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
+// no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
+const MODULES = PROV.filter(p => p.api === 'webllm' && /^https:\/\/[^/]+\/.+@\d+\.\d+\.\d+$/.test(p.base_url || '')).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
+  if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
   if (ENG.key === key && (ENG.engine || ENG.promise)) return ENG;
   if (!GPU.has()) throw new Error("This browser has no WebGPU, so it can't run a model in the tab. Chrome or Edge, Safari 26, or Firefox on Windows can");
   Object.assign(ENG, {key, engine: null, pct: 0, error: ''});
@@ -305,7 +310,25 @@ function hook(){
     BYOM.last = r;
     try { return await orig(text, replay); } finally { window.agentPlan = rules; }
   };
-  wrapped.byom = true; window.runAgent = wrapped;
+  wrapped.byom = true; window.runAgent = wrapped; ORIG = orig;
+}
+// a plan from outside the ask box (the visitor's own AI through a Studio link, relay/link.js): the same gates, then the
+// same visible build as the rules, so the visitor watches every step. Returns what was built and what was held.
+let ORIG = null;
+async function build(raw, text, who){
+  const {plan, held} = check(raw);
+  const out = {built: [], held: held.map(h => ({gate: h.gate, why: h.say}))};
+  if (!plan){ out.why = "That wasn't a plan Studio can read: one JSON object with a title and a tiles list"; fx('refuse'); return out; }
+  while ((typeof AG !== 'undefined' && AG.running) || ctl) await new Promise(r => setTimeout(r, 200));
+  plan.planner = `Planned by ${who}, from your words and the field list. Every tile it proposed went through the gates, and Studio computes every number.`;
+  plan.preface = [`${who} sent ${plan.tiles.length + held.length} tile${plan.tiles.length + held.length === 1 ? '' : 's'}: ${plan.tiles.length} passed the gates${held.length ? ', ' + held.length + ' held' : ''}.`, ...(plan.moved || []).map(m => m.charAt(0).toUpperCase() + m.slice(1) + '.')];
+  plan.refusals = [...plan.refusals, ...held.map(h => `Held by the ${h.gate} gate: ${h.say}.`)];
+  const before = (typeof state !== 'undefined' ? state.dash : []).slice(), rules = window.agentPlan;
+  window.agentPlan = () => Object.assign({}, plan);
+  try { await (ORIG || window.runAgent)(text || plan.title); } finally { window.agentPlan = rules }   // put the rules planner back after a linked plan
+  out.built = state.dash.filter(t => !before.includes(t)).map(t => t.title);
+  fx(held.length ? 'refuse' : 'done');
+  return out;
 }
 
 // ---------------------------------------------------------------- the picker by the ask box
@@ -336,6 +359,7 @@ function ui(){
     $('#aiwho').insertAdjacentHTML('afterend', `<button type="button" class="btn byom-offer" id="relayoffer" title="${esc(byId('relay').about)}">✨ Use your own AI <small>ChatGPT, Claude, Gemini…</small></button>`);
     $('#relayoffer').onclick = () => { save(Object.assign(cfg(), {provider: 'relay', base_url: '', model: ''})); fx('done'); window.toast && toast('Your own AI plans the next ask. Type what you want to see and press Ask.'); const q = $('#askq'); q && q.focus(); };
   }
+  window.LINK && LINK.offer();   // relay/link.js: on a site that serves /link, the visitor's AI can drive this page
   $('#aiwho').onclick = e => { e.stopPropagation(); $('#aipop').hidden ? open() : close(); };
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ctl){ ctl.abort('user'); fx('close'); } else if (!$('#aipop').hidden) close(true); });
   document.addEventListener('pointerdown', e => { const pop = $('#aipop'); if (!pop.hidden && !pop.contains(e.target) && e.target.id !== 'aiwho') close(); });
@@ -403,6 +427,6 @@ async function test(c){
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, build, last: null};
 hook(); ui();
 })();

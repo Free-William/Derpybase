@@ -30,3 +30,5 @@ build.py,"t = max(settle_ms(k, c, 0.0, 0.0), settle_ms(k, c, 1.0, kick))","t = s
 build.py,                if val[cols[0]] > float(lim):,                if val[cols[0]] > float(lim) * 2:,"max guards (flash rate, bloom) allow double"
 build.py,inside = lo <= val[cols[0]] <= hi,inside = lo < val[cols[0]] < hi,range guards refuse their own edges
 engines.js,"gl.uniform1i(FX.u.u_kind, 7); gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], 0);\n            gl.drawArrays(gl.TRIANGLES, 0, 6);","gl.uniform1i(FX.u.u_kind, 7); gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], 0);",a big bubble's light washes over small dots drawn on top of it
+engines.js,return !!E.caps[c] && !E.card.aside[c];,return !!E.caps[c];,a video-card mode that sets the GPU aside is ignored and Studio keeps fighting the local AI for the card
+engines.js,if (r) (r.set_aside || '').split('|'),if (0) (r.set_aside || '').split('|'),share rows read but nothing set aside

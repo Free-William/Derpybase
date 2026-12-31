@@ -1,0 +1,8 @@
+case,id,title,dimension,value,live,pins
+unchanged,1,Paid,region,10,same now,1
+updated,1,Paid,region,25,now $25,1
+distinct_title,2,Other,region,99,same now,2
+duplicate_title,2,Paid,region,99,same now,2
+different_dimension,2,Paid,plan,99,same now,2
+replaced_dimension,1,Paid,plan,99,tile missing or changed,2
+renamed,1,Renamed,region,10,same now,1

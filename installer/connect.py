@@ -16,6 +16,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
 import collections
+import contextlib
 import html
 import csv
 import fnmatch
@@ -2955,10 +2956,12 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         log_p = Path(derpy_home) / ("wake-%s.log" % app)
         log_at = log_p.stat().st_size if log_p.exists() else 0
         if launch:
-            log = open(log_p, "ab")
             kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
-            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                   env=wake_env(derpy_home), **kw).pid
+            # Print-mode runners emit the answer on stdout. Keep diagnostics off the link.
+            capture = r.get("launch") == "stdout:{reply}"
+            with open(log_p, "ab") as log, (open(reply, "xb") if capture else contextlib.nullcontext(log)) as out:
+                pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=out, stderr=log,
+                                       env=wake_env(derpy_home), **kw).pid
         st = state.setdefault(app, {})
         st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new if not m[1].startswith("idle:")})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]

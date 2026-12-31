@@ -1,7 +1,7 @@
 file,old,new,why
 rights.py,"return self.settings.get(""proposed_deny_counts"", ""yes"") == ""yes""",return False,"rights: return self.settings.get(""proposed_deny_counts"", ""yes"") == ""yes"""
 rights.py,"return self.settings.get(""proposed_allow_counts"", ""no"") == ""yes""",return True,"rights: return self.settings.get(""proposed_allow_counts"", ""no"") == ""yes"""
-rights.py,"if snap.setting(""four_eyes"") == ""yes"" and by in proposers:",if False:,"rights: if snap.setting(""four_eyes"") == ""yes"" and by in proposers:"
+rights.py,"if snap.setting(""four_eyes"") != ""no"" and by in proposers:",if False:,"rights: if snap.setting(""four_eyes"") != ""no"" and by in proposers:"
 rights.py,"if not snap.can(by, ""set_rights"", ""rights"")[""allowed""]:",if False:,"rights: if not snap.can(by, ""set_rights"", ""rights"")[""allowed""]:"
 rights.py,"if (e.get(""kind"") == ""member_of"" and e.get(""from"") == x and e.get(""to"") and self._counts(e, effect)","if (e.get(""kind"") == ""member_of"" and e.get(""from"") == x and e.get(""to"") and x == p","rights: if (e.get(""kind"") == ""member_of"" and e.get(""from"") == x and e.get(""to"""
 rights.py,"if (e.get(""kind"") == ""reports_to"" and e.get(""to"") == x and e.get(""from"") and self._counts(e, ""allow"")","if (e.get(""kind"") == ""reports_to"" and e.get(""to"") == x and e.get(""from"") and x == p","rights: if (e.get(""kind"") == ""reports_to"" and e.get(""to"") == x and e.get(""from"
@@ -51,7 +51,7 @@ rights.py,"res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t[""treatm
 rights.py,"if tb.get(""named"") in (""hide"", ""mask""):",if False:,"rights: if tb.get(""named"") in (""hide"", ""mask""):"
 rights.py,if not by_shown and small:,if False:,rights: if not by_shown and small:
 rights.py,"return ""•••"" + v[-2:] if len(v) >= 8 else ""•••""","return ""•••"" + v[-2:]","rights: return ""•••"" + v[-2:] if len(v) >= 8 else ""•••"""
-rights.py,"if not any(snap.can(asker, cap, ""rights"")[""allowed""] for cap in (""audit_rights"", ""set_rights"")):",if False:,"rights: if not any(snap.can(asker, cap, ""rights"")[""allowed""] for cap in (""audi"
+rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap in (""audit_rights"", ""set_rights"")):",if False:,"rights: view_as asks nobody's grant (if not any(now.can(asker, cap, ""rights"")[""allowed"")"
 rights.py,"for e, d in approved_ents.items():   # a proposed claim","for e, d in self.ents.items():   # a proposed claim","rights: for e, d in approved_ents.items(): # a proposed claim"
 rights.py,"if odd:\n        raise k.Refusal([""the Power BI filter","if False:\n        raise k.Refusal([""the Power BI filter","rights: if odd: raise k.Refusal([""the Power BI filter"
 rights.py,if bad:   # names go into DAX,if False:   # names go into DAX,rights: if bad: # names go into DAX
@@ -84,3 +84,23 @@ rights.py,"not (owner == ""member"" and _tmdl_member_line(text))","owner != ""me
 rights.py,"return PROP_RE.fullmatch(text) is not None or text.split()[0] == ""annotation""",return True,"rights: return PROP_RE.fullmatch(text) is not None or text.split()[0] == ""anno"
 rights.py,"or text.split()[0] == ""annotation""",,"rights: or text.split()[0] == ""annotation"""
 rights.py,"ROLE_RE.split(tmdl_text.removeprefix(""\\ufeff""))",ROLE_RE.split(tmdl_text),"rights: ROLE_RE.split(tmdl_text.removeprefix(""\ufeff""))"
+rights.py,"FAIL_CLOSED_SETTINGS = {""untranslated_rule"": ""deny_all"", ""four_eyes"": ""yes""}","FAIL_CLOSED_SETTINGS = {""untranslated_rule"": ""deny_all""}","rights: FAIL_CLOSED_SETTINGS = {""untranslated_rule"": ""deny_all"", ""four_eyes"": ""yes""}"
+rights.py,                    with_acct.add(v)\n,                    pass\n,rights:                     with_acct.add(v) 
+rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n,rights: return n if n >= 2 else MIN_CELL_DEFAULT
+rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap","if not any(snap.can(asker, cap, ""rights"")[""allowed""] for cap","C86-A1: view_as asks on the day asked about, not today"
+rights.py,"if any(snap.column(p, kind, a)[""treatment""] == ""show"" for a in attrs):   # BI export: mask can't be kept\n            out.append(p)",if True:\n            out.append(p),"rights: C86-R3 aggregate-only out of BI exports, put back"
+rights.py,"if clash:\n        raise k.Refusal(clash + [""the BI tool","if False:\n        raise k.Refusal(clash + [""the BI tool",C86-R4: a shared login no longer refuses the BI exports
+rights.py,return str(login).strip().casefold(),return str(login),C86-R4: logins compared without strip() and casefold()
+rights.py,if login and not _erased(login):,if login:,C86 R4-B1: an erased login clashes again
+rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n if n >= 1 else MIN_CELL_DEFAULT,C86 R6-B1: min_cell 1 is taken as a floor again
+rights.py,"""treatment""] == ""show"" for a in attrs):   # BI export","""treatment""] in (""show"", ""mask"") for a in attrs):   # BI export",C86 R3-B1: a masked column counts for a BI export again
+rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap","if not any(now.can(asker, cap, ""rights"")[""allowed""] and snap.can(asker, cap, ""rights"")[""allowed""] for cap",C86 A1-R1: view_as asks on both days again
+rights.py,"    problems += approve_login_clashes(conn, entity)",    problems += [],C86-R4: approve() no longer checks logins
+rights.py,"proposed = conn.execute(q, (entity, ""proposed"")).fetchall()","proposed = conn.execute(q + "" ORDER BY stmt_id DESC LIMIT 1"", (entity, ""proposed"")).fetchall()",C86 R4-B2: approve() checks only the latest proposed login row
+rights.py,"return (a_from or """") <= (b_to or ""9999-12-31"") and (b_from or """") <= (a_to or ""9999-12-31"")",return True,C86 R4-B2-future: any two spans overlap
+rights.py,"and _overlap(vf, vt, f, t)})","and _overlap(vf, vt, f, t) and _overlap(f, t, ""2026-12-12"", ""2026-12-12"")})",C86 R4-B2-future: others' logins only on the day of approving
+rights.py,        if _erased(login):\n            out.append(,        if False:\n            out.append(,C86 R4-B1: the erased placeholder may be approved as a login
+rights.py,return _login_key(login) == _login_key(ERASED_LOGIN),return login == ERASED_LOGIN,C86 R4-B1: the placeholder compared without strip() and casefold()
+rights.py,            continue   # forgotten: the placeholder signs nobody in,            pass   # forgotten: the placeholder signs nobody in,C86 R4-B1: an erased login is exported
+rights.py,"    _export_users(snap, ""claim"")   # a login clash refuses before any file",    pass   # a login clash refuses before any file,C86 R4-N1: the kit writes Claims.csv before the clash check
+rights.py,if row[1] not in kept],if not proposed],C86 R4-B2-surviving: a new login row hides the approved ones it doesn't replace

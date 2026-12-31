@@ -20,7 +20,7 @@ is empty,blank|present,m1 | (blank(x1) & k1),k1 | m1,,yes,"A missing text counts
 month of,day_month,,k1,day_month(x1),month,"Months are whole numbers (year * 12 + month - 1), so they group and compare like any number; they read back as 2026-03."
 quarter of,day_quarter,,k1,day_quarter(x1),quarter,Reads back as 2026-Q1.
 year of,day_year,,k1,day_year(x1),year,Reads back as 2026.
-week of,day_week,,k1,day_week(x1),week,"The Monday that starts the week, read back as its date, as in the interpreter."
+week of,day_week,,k1,day_week(x1),day,"The Monday that starts the week, read back as its date, as in the interpreter."
 always,,all,all,,yes,"Yes for every row, known for every row."
 keep,compress,,all,compress(rows; y_p & k_p),pile,"The rows a program says yes to: its yes plane. A row the program holds is not kept (held counts as no in the interpreter since PR 525), so keep itself never holds; rows the lanes could not decide (a fraction or an overflow on the way) go back to the interpreter before counting (PR 638, C53); the pile primitives (Will 2026-12-18 19:32Z)."
 each,load,,every(k_p),x_p,pile,"A program's value lane, one per row."

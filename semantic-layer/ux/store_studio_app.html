@@ -89,7 +89,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAL = ['#0072B2','#009E73','#D08C00','#CC79A7','#56B4E9','#E69F00','#4b3fd1','#b4372b','#6b8e23','#8a5a00'];
 const S = {t:0, rows:[], vals:[], viz:'bars', filter:null};
 const HOLD_WORDS = {'HOLD-BLANK':'blank, and no rule says what a blank means here', 'HOLD-UNKNOWN-CODE':'a value outside the allowed list', 'HOLD-CONFLICT':'two sources disagree', 'HOLD-TYPE':'not the declared type'};

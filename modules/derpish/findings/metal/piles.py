@@ -90,19 +90,19 @@ class Pile:
     def check_sum_unit(self):
         """Verify after encode() that a summed value lane actually carries numbers, never text or date codes."""
         if self.reduce == "sum":
-            unit = self.inner.unit(self.inner.answer)
+            unit = self.inner.static_unit(self.inner.answer, self.inner.kinds) or self.inner.unit(self.inner.answer)
             if unit != "number":
                 raise NotImplementedError("%r sums %s values, not numbers" % (self.program, unit))
 
     def lane_rows(self, rows):
-        """Explicit holds have no lane encoding. Mask their results (known cleared) and replay the original rows,
-        for every feed (C53 audit PILE-2: keep and each refused such batches). A masked row reads as missing in
-        the lanes, and its known bit is cleared after, so keep replays it and each holds its pile."""
+        """An absent field encodes a hold, distinct from None. Keep other lanes
+        available for lazy choices. Replay still sees the untouched originals."""
         inputs, masked = list(rows), []
         blank = None if self.inner.arg in self.inner.direct else {c: None for c in self.inner.inputs}
         for i, row in enumerate(rows):
-            if isinstance(row, dl.Held) or (isinstance(row, dict) and
-                    any(isinstance(row.get(c), dl.Held) for c in self.inner.inputs)):
+            if isinstance(row, dict) and any(isinstance(row.get(c), dl.Held) for c in self.inner.inputs):
+                inputs[i] = {k: v for k, v in row.items() if not isinstance(v, dl.Held)}
+            elif isinstance(row, dl.Held):
                 inputs[i] = blank
                 masked.append(i)
         return inputs, masked
@@ -121,7 +121,7 @@ class Pile:
                     continue
                 for key, count in extra.items():
                     by[key] = by.get(key, 0) + count
-            answers.append({k: by[k] for k in dl.held_last(by)})
+            answers.append({k: by[k] for k in dl.group_keys(by)})
         return answers
 
     def planes_args(self, piles, yes, known, val):

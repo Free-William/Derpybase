@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-321 sightings from 9 sources, filed under 52 kinds in 9 booths; 432 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 165, openai 112, google 54, human 24, tool 4.
+322 sightings from 9 sources, filed under 52 kinds in 9 booths; 432 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 166, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -67,7 +67,7 @@ A gap filled in quietly: a missing value read as no, a period read as finished, 
 | K20 Missing read as no | 4 | 1 | 3 | 0 | 0 | anthropic:4 | breaks, busters |
 | K21 Odd values let through | 9 | 4 | 5 | 0 | 0 | anthropic:7, google:2, openai:2 | breaks, busters, forks |
 | K22 A hold leaked out | 1 | 1 | 0 | 0 | 0 | anthropic:1 | breaks |
-| K23 Read as finished too soon | 12 | 0 | 12 | 0 | 0 | anthropic:10, openai:2 | blind, busters |
+| K23 Read as finished too soon | 13 | 0 | 13 | 0 | 0 | anthropic:11, openai:2 | blind, busters |
 | K24 A format changed under us | 7 | 0 | 7 | 0 | 0 | anthropic:7 | busters |
 | K25 Assumed nothing changed between check and act | 2 | 1 | 1 | 0 | 0 | anthropic:2 | busters, forks |
 | K26 Announced before it arrived *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |

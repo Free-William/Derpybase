@@ -17,7 +17,7 @@ K15,P2,An episode misread,17,0,17,0,0,anthropic:8|openai:9,2,blind|busters,many
 K20,P3,Missing read as no,4,1,3,0,0,anthropic:4,1,breaks|busters,one-family
 K21,P3,Odd values let through,9,4,5,0,0,anthropic:7|google:2|openai:2,3,breaks|busters|forks,many
 K22,P3,A hold leaked out,1,1,0,0,0,anthropic:1,1,breaks,one-family
-K23,P3,Read as finished too soon,12,0,12,0,0,anthropic:10|openai:2,2,blind|busters,many
+K23,P3,Read as finished too soon,13,0,13,0,0,anthropic:11|openai:2,2,blind|busters,many
 K24,P3,A format changed under us,7,0,7,0,0,anthropic:7,1,busters,one-family
 K25,P3,Assumed nothing changed between check and act,2,1,1,0,0,anthropic:2,1,busters|forks,one-family
 K26,P3,Announced before it arrived,0,0,0,0,0,,0,,empty

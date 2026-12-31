@@ -91,7 +91,7 @@ def build(upto='', out=None):
         print('\n'.join(bad)); sys.exit(1)
     page = open(os.path.join(HERE, 'daw.html'), encoding='utf-8').read()
     css = open(os.path.join(HERE, 'daw.css'), encoding='utf-8').read()
-    js = open(os.path.join(HERE, 'daw.js'), encoding='utf-8').read()
+    js = '\n'.join(open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('daw.js', 'playback.js'))
     data = 'window.DAW_ROWS=' + json.dumps(R, separators=(',', ':')).replace('</', '<\\/') + ';window.DAW_UPTO=' + json.dumps(upto) + ';'
     page = page.replace('/*CSS*/', css).replace('/*ROWS*/', data).replace('/*JS*/', js.replace('</script', '<\\/script'))
     out = out or os.path.join(HERE, 'daw.html'.replace('daw.html', 'groovy-daw.html'))

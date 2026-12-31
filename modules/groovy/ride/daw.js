@@ -143,7 +143,7 @@
   }
 
   // ---------- the sound engine
-  let AC = null;
+  let AC = null, tapDest = null;
   const engine = { nodes: {}, apply() { if (AC && engine.nodes.master) applyAll(engine.nodes, AC, S); }, live() { if (AC && engine.nodes.bend) liveCtl(engine.nodes, AC); } };
   const NOISE = new WeakMap();
   function noiseBuf(ac) { if (NOISE.has(ac)) return NOISE.get(ac); const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); let s = 3;
@@ -173,7 +173,7 @@
     // loudness: K-weighting (a high shelf and a high-pass, as ITU BS.1770 draws them) feeding its own analyser
     n.kA = ac.createBiquadFilter(); n.kA.type = 'highshelf'; n.kA.frequency.value = 1680; n.kA.gain.value = 4; n.kB = ac.createBiquadFilter(); n.kB.type = 'highpass'; n.kB.frequency.value = 38;
     n.kAn = ac.createAnalyser(); n.kAn.fftSize = 2048; n.out.connect(n.kA).connect(n.kB).connect(n.kAn);
-    n.out.connect(ac.destination);
+    n.out.connect(ac.destination); if (tapDest && ac === AC) n.out.connect(tapDest);   // what you hear, for recording the walkthrough
     n.rev = ac.createConvolver(); n.rev.buffer = impulse(ac, s.fx.rev_size || 2.2); n.revSize = s.fx.rev_size; n.revOut = ac.createGain(); n.rev.connect(n.revOut).connect(n.sum);
     n.dly = ac.createDelay(4); n.dlyFb = ac.createGain(); n.dlyOut = ac.createGain(); n.dly.connect(n.dlyFb).connect(n.dly); n.dly.connect(n.dlyOut).connect(n.sum);
     // live controls that reach notes already sounding: bend and vibrato into every oscillator, the ribbon into the focused track's filters
@@ -849,7 +849,7 @@
     edit({ op: 'group', ops: [{ op: 'add', table: 'tracks', row: { track: id, name: 'Synth ' + n, kind: 'synth', color: colors[n % colors.length], bus: 'master', folder: '', step: 's2-02' } },
       { op: 'add', table: 'instruments', row: inst }, { op: 'add', table: 'strips', row: strip }], what: 'tracks' }); rebuildUI();
   }
-  function rebuildUI() { for (const id of ['#a-top', '#a-viz', '#a-editor', '#a-rack', '#a-mixer', '#a-play']) $(id).innerHTML = ''; widgets.length = 0; tabsMade = null; mount(document); rebuild(); }
+  function rebuildUI() { const pbBar = document.getElementById('pb'); for (const id of ['#a-top', '#a-viz', '#a-editor', '#a-rack', '#a-mixer', '#a-play']) $(id).innerHTML = ''; widgets.length = 0; tabsMade = null; mount(document); rebuild(); if (pbBar) $('#a-editor').appendChild(pbBar); }
   function flash(which, p) { if (reduced()) return; lit[which][p] = 1; changed('lit'); setTimeout(() => { delete lit[which][p]; changed('lit'); }, 180); }
   listeners.push((what) => { if (what !== 'pos' || !st.playing) return; const per = spb(), k = Math.round(st.pos * per), bar = Math.floor(k / per), s = k % per;
     for (const e of eventsInBar(bar, st.scene)) if (e.step === s) { if (e.track === 'drums') flash('pads', e.pitch); else if (e.track === st.focus) flash('keys', e.pitch); } });
@@ -858,6 +858,9 @@
 
   window.DAW = { rows: R, S, st, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
     undo, redo, edit, snapshot, restore, midiOut, midiIn, capture, masterIt, seek, tab, say, spb, chords, notesOf, peaks: null,
+    hear() { ensure(); if (!tapDest) { tapDest = AC.createMediaStreamDestination(); engine.nodes.out.connect(tapDest); }   // record what you hear (WebM/Opus)
+      const rec = new MediaRecorder(tapDest.stream), parts = []; rec.ondataavailable = e => parts.push(e.data); rec.start(250);
+      return { stop: () => new Promise(r => { rec.onstop = () => r(new Blob(parts, { type: rec.mimeType })); rec.stop(); }) }; },
     focus(t) { st.focus = t; engine.live(); changed('focus'); }, scene(s) { st.scene = s; changed('scene'); },
     async peaksFromRender() { const b = await render(); const d = b.getChannelData(0), n = 600, out = new Float32Array(n), k = Math.floor(d.length / n);
       for (let i = 0; i < n; i++) { let m = 0; for (let j = 0; j < k; j += 16) m = Math.max(m, Math.abs(d[i * k + j])); out[i] = m; } DAW.peaks = out; DAW.lastRender = b; changed('render'); return b; } };

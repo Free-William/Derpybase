@@ -168,7 +168,7 @@ _PY_IMPORTS = (("collections.abc", "collections.abc"), ("calendar", "calendar"),
 
 
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol in ("groups_by", "collections", "unsure_kinds") or any(symbol == alias for _, alias in _PY_IMPORTS)
+    return (hasattr(builtins, symbol) or symbol in ("groups_by", "collections", "unsure_kinds", "_ID_RANGES") or any(symbol == alias for _, alias in _PY_IMPORTS)
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -199,6 +199,7 @@ def to_python(T, program, scope, *, data="unstated"):
     out = [_docstring(title % (program, scope)), "",
            *["import " + mod + (" as " + alias if mod != alias else "") for mod, alias in _PY_IMPORTS], "",
            "D = dt.date", "ROUND_MODE = %r" % dl.ROUND_MODE, "", ""]
+    out += ["_ID_RANGES = %s" % ascii(dl._ID_RANGES), ""]
     # Standalone exports carry the allowed kinds without needing the source CSV at runtime.
     out += ["def unsure_kinds():", "    return %r" % dl.unsure_kinds(), "", ""]
     for h in HELPERS:
@@ -2042,8 +2043,10 @@ def _id_field_mode(T, scope, col):
 
 _SQL_ID_WS = "".join(chr(i) for i in range(0x110000) if chr(i).isspace())
 _SQL_ID_BAD_NO_NUL = "".join(
-    chr(i) for i in range(1, 0x110000) if unicodedata.category(chr(i)) in ("Cf", "Cc")
+    chr(i) for i in range(1, 0x110000) if unicodedata.category(chr(i)) in ("Cf", "Cc", "Zl", "Zp")
 )
+# Keep the supplementary range compact in each generated GLOB character class.
+_SQL_ID_BAD_NO_NUL += "".join(lo + "-" + hi for lo, hi in dl._ID_RANGES)
 
 
 def _sql_numeric_field(T, program, scope, col):

@@ -707,8 +707,8 @@ class UnrunTests(unittest.TestCase):
         import_exit = [r for r in rows if r["kind"] == "import_exit"]
         main_only = [r for r in rows if r["kind"] == "main_only"]
         self.assertEqual(len(import_exit), 7)
-        self.assertEqual(len(main_only), 4)
-        self.assertEqual(len(rows), 11)
+        self.assertEqual(len(main_only), 5)
+        self.assertEqual(len(rows), 12)
         for r in import_exit:
             full = os.path.join(unrun.REPO, r["path"])
             self.assertTrue(os.path.isfile(full), r["path"])

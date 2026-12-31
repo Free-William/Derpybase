@@ -1,0 +1,25 @@
+name: gate (Core: Gearwell drops through the gate, drawn from rows)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/gate/**", "data/examples/gearwell/pipeline/checks.csv", "data/examples/gearwell/pipeline/stages.csv", "data/examples/gearwell/pipeline/witness.csv", ".github/workflows/gate.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/gate/**", "data/examples/gearwell/pipeline/checks.csv", "data/examples/gearwell/pipeline/stages.csv", "data/examples/gearwell/pipeline/witness.csv", ".github/workflows/gate.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Every held row's code and check has a row; counts agree
+        run: python semantic-layer/ux/gate/build.py --check
+      - name: In a browser, GPU stream, release answers in one frame, held row to file and line, drawer, reduced motion, one deliberate break
+        run: node semantic-layer/ux/gate/test_gate.js

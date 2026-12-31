@@ -239,7 +239,10 @@ class DuckDB:
         if not os.path.exists(self.path):
             raise FileNotFoundError(self.path)
         self.schema = "main"
-        self.con = duckdb.connect(self.path, read_only=True)
+        # C98-F1: guard() reads SQL text, but DuckDB also reads host files from a bare quoted path or table
+        # function, so the engine itself is told never to touch anything but this file, and that can't be undone
+        self.con = duckdb.connect(self.path, read_only=True,
+                                  config={"enable_external_access": False, "lock_configuration": True})
 
     def query(self, sql):
         cur = self.con.execute(guard(sql, sqlite=False))

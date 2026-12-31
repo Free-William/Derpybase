@@ -457,6 +457,12 @@ def _record_end(conn, state, at):
     return state
 
 
+def _ever_closed(conn, req_id):
+    """Whether the request's run has ended at any time on record. A guard against running it again asks this, not
+    _closed_requests(at): an earlier `at` would see it open again (A3-B2, antigravity's f98dd882 review)."""
+    return conn.execute("SELECT 1 FROM decisions WHERE choice='closed' AND subject=?", (req_id,)).fetchone() is not None
+
+
 def due(conn, at, on):
     """Open requests with their deadline from request-kinds.csv; overdue ones first."""
     days = {r["kind"]: int(r["deadline_days"]) for r in read_csv("request-kinds.csv")}
@@ -873,7 +879,7 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     on = on or _iso_date(at)
     _require(_Acting(conn, at, on), by, ("handle_requests",), "requests")   # the handler acts today (C86-A1)
     snap = _rights_on(conn, at, on)
-    if req_id in _closed_requests(conn, at):   # a refused or finished run stays ended: ask again for a new run (C86-A3)
+    if _ever_closed(conn, req_id):   # a refused or finished run stays ended, whatever `at` says: ask again (C86-A3, A3-B2)
         raise k.Refusal(["%s is already closed; a new request is needed to run it again" % req_id])
     accts = Accounts(conn, known_at=at, on=on)
     problems = {}
@@ -903,6 +909,8 @@ def resume_request(conn, state, by, at, **decision):
         problem = "the person can't act at %s, before the request was handled at %s" % (at, ctx["at"])
     if problem:
         raise k.Refusal([problem])
+    if _ever_closed(conn, ctx["req_id"]):   # a saved copy of a waiting run can't finish a request already ended (A3-B1)
+        raise k.Refusal(["%s is already closed; a new request is needed to run it again" % ctx["req_id"]])
     keys = ("at", "on", "rights", "accounts")
     before = {key: ctx.get(key) for key in keys}
     ctx["at"], ctx["on"] = at, max(ctx.get("on") or "", _iso_date(at))

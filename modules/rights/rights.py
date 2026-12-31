@@ -47,13 +47,14 @@ MIN_CELL_DEFAULT = 11
 
 
 def _min_cell(snap):
-    """setting:min_cell as a whole number of at least 1. Missing, not a number, 0 or below falls back to the default
-    instead of turning suppression off or crashing (C86-R6, antigravity 12-31)."""
+    """setting:min_cell as a whole number of at least 2. Missing, not a number, or 1 and below falls back to the
+    default instead of turning suppression off or crashing (C86-R6, antigravity 12-31): no group has fewer than one
+    row, so 1 suppresses nothing, the same as 0 (R6-B1)."""
     try:
         n = int(str(snap.setting("min_cell")).strip())
     except (TypeError, ValueError):
         return MIN_CELL_DEFAULT
-    return n if n >= 1 else MIN_CELL_DEFAULT
+    return n if n >= 2 else MIN_CELL_DEFAULT
 
 
 def _incomplete(rule):

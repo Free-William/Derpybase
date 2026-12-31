@@ -2,6 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Tests for the rights module. Every parity row marked meets or beyond names one of these."""
 import csv
+import json
 import os
 import random
 import re
@@ -16,6 +17,7 @@ import rights as r  # noqa: E402
 k = r.k
 NOW = "2026-12-12T06:00Z"
 TODAY = "2026-12-12"
+KIT_ROLES = {"DERPYBase rights %d" % i for i in range(1, 5)}   # desktop-checks RK-1: dana isn't exported (C86-R3)
 
 
 def rows(*specs):
@@ -450,8 +452,9 @@ class Rights(unittest.TestCase):
         self.assertEqual(out["min_cell"], 7)
 
     def test_min_cell_zero_or_junk_falls_back_closed(self):
-        # C86-R6 (antigravity 12-31): "0" turned suppression off and "oops" raised ValueError
-        for i, bad in enumerate(["0", "-5", "oops", "1.5"]):
+        # C86-R6 (antigravity 12-31): "0" turned suppression off and "oops" raised ValueError; "1" suppresses nothing
+        # either, since no group has fewer than one row (R6-B1, antigravity's f98dd882 review)
+        for i, bad in enumerate(["0", "-5", "oops", "1.5", "1"]):
             at = "2026-12-12T07:%02dZ" % (10 + 3 * i)
             r.propose_and_approve(self.c, "bad%d" % i, rows(("setting:min_cell", "rights.setting", bad)), at,
                                   "user:pat", "user:sam", at)
@@ -811,6 +814,18 @@ class Rights(unittest.TestCase):
         self.assertEqual(visible(self.c, "user:bob", at="2026-12-12T08:00Z"),
                          claims(lambda d: d["claim.region"] in ("East", "West") and d["claim.vip"] == "no"))
 
+    def test_kit_roles_match_what_rk1_asks_desktop_for(self):
+        # the same names the TOM check expects, pinned without TOM so drift shows in every run (codex KIT1)
+        with tempfile.TemporaryDirectory() as out:
+            r.kit(out, conn=self.c)
+            pbi = os.path.join(out, "power-bi")
+            rec = json.load(open(os.path.join(pbi, "receipt-powerbi.json"), encoding="utf-8"))
+            self.assertEqual(set(rec["roles"]), KIT_ROLES)
+            self.assertEqual({f[:-len(".tmdl")] for f in os.listdir(os.path.join(pbi, "roles"))}, KIT_ROLES)
+            self.assertNotIn("dana@heronwood.example", {m for x in rec["roles"].values() for m in x["members"]})
+        rk1 = [x for x in r.read_csv("desktop-checks.csv") if x["id"] == "RK-1"][0]
+        self.assertIn("four roles DERPYBase rights 1-4", rk1["expect"])
+
     @unittest.skipUnless(os.environ.get("DERPY_TOMCHECK"), "set DERPY_TOMCHECK to Microsoft's TOM check (tools/bi-check/tomcheck)")
     def test_tom_loads_the_roles(self):
         import json
@@ -826,7 +841,8 @@ class Rights(unittest.TestCase):
             self.assertEqual(json.loads(p.stdout)["errors"], [])
             bim = json.load(open(os.path.join(out, "m.bim"), encoding="utf-8"))
             roles = {x["name"]: x for x in bim["model"]["roles"]}
-            self.assertEqual(len(roles), 4)      # C86-R3: the aggregate-only reader gets no RLS role
+            # C86-R3: the aggregate-only reader (dana) gets no RLS role, so four (codex KIT1)
+            self.assertEqual(set(roles), KIT_ROLES)
             for role in roles.values():
                 tp = {t["name"]: t for t in role["tablePermissions"]}
                 self.assertIn("USERPRINCIPALNAME", "".join(tp["Claims"]["filterExpression"]))

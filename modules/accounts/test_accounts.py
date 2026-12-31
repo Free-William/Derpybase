@@ -913,6 +913,44 @@ class MasterBreakIt(unittest.TestCase):
             ac.handle(self.c, "req:f-reopen", "user:pat", "2026-12-12T06:15Z")
         self.assertTrue(ac.Accounts(self.c, known_at="2026-12-12T06:20Z", on=TODAY).accounts().get("acct:m06"))
 
+    def refused_forget(self, req):
+        """A forget Dana refuses at 06:10Z, with a copy of the run saved while it waited on her."""
+        import copy
+        ac.ask(self.c, req, "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, req, "user:pat", "2026-12-12T06:05Z")
+        saved = dict(s, ctx=dict(s["ctx"]), steps=copy.deepcopy(s["steps"]))
+        s = ac.resume_request(self.c, s, "user:dana", "2026-12-12T06:10Z", approve_it=False, decision_id="ref-" + req[4:],
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["status"], "failed")
+        return saved
+
+    def assert_m06_kept(self):
+        at = latest(self.c)
+        self.assertTrue(ac.Accounts(self.c, known_at=at, on=TODAY).accounts().get("acct:m06"))
+        data = rt.Rights(self.c, known_at=at, on=TODAY).data["claim"]
+        self.assertEqual({e for e, d in data.items() if d.get("claim.member") == "m06"}, m06_claims())
+
+    def test_a3_b1_a_saved_waiting_run_cannot_finish_a_refused_request(self):
+        # antigravity's f98dd882 review P1: replaying the copy saved before the refusal approved and erased
+        saved = self.refused_forget("req:f-replay")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, saved, "user:dana", "2026-12-12T06:15Z", approve_it=True, decision_id="replay",
+                              digest=saved["ctx"]["erase_digest"])
+        self.assert_m06_kept()
+
+    def test_a3_b2_a_backdated_handle_cannot_reopen_a_refused_request(self):
+        # antigravity's f98dd882 review P6: handle at 06:06Z saw the 06:10Z close as not yet made
+        self.refused_forget("req:f-bd2")
+        for at in ("2026-12-12T06:06Z", "2026-12-12T06:15Z"):
+            with self.assertRaises(k.Refusal):
+                ac.handle(self.c, "req:f-bd2", "user:pat", at)
+        self.assert_m06_kept()
+
+    def test_a3_b2_handle_refuses_a_time_before_the_store(self):
+        ac.ask(self.c, "req:s-bd", "acct:m06", "see", "user:member-m06", "2026-12-12T06:10Z")
+        with self.assertRaises(k.Refusal):
+            ac.handle(self.c, "req:s-bd", "user:pat", "2026-12-12T06:05Z")
+
     def grant(self, grants, **span):
         """Erin's grants (id, object, capability), all approved in one batch, each with the same span."""
         rt.propose_and_approve(self.c, "erin-grants", [dict(span, entity=gid, attr="rights." + a, value=v)

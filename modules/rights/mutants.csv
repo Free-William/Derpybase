@@ -86,7 +86,7 @@ rights.py,"or text.split()[0] == ""annotation""",,"rights: or text.split()[0] ==
 rights.py,"ROLE_RE.split(tmdl_text.removeprefix(""\\ufeff""))",ROLE_RE.split(tmdl_text),"rights: ROLE_RE.split(tmdl_text.removeprefix(""\ufeff""))"
 rights.py,"FAIL_CLOSED_SETTINGS = {""untranslated_rule"": ""deny_all"", ""four_eyes"": ""yes""}","FAIL_CLOSED_SETTINGS = {""untranslated_rule"": ""deny_all""}","rights: FAIL_CLOSED_SETTINGS = {""untranslated_rule"": ""deny_all"", ""four_eyes"": ""yes""}"
 rights.py,                    with_acct.add(v)\n,                    pass\n,rights:                     with_acct.add(v) 
-rights.py,    return n if n >= 1 else MIN_CELL_DEFAULT,    return n,rights:     return n if n >= 1 else MIN_CELL_DEFAULT
+rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n,rights: return n if n >= 2 else MIN_CELL_DEFAULT
 rights.py," and now.can(asker, cap, ""rights"")[""allowed""]\n",\n,"rights:  and now.can(asker, cap, ""rights"")[""allowed""] "
 rights.py,"if any(snap.column(p, kind, a)[""treatment""] in (""show"", ""mask"") for a in attrs):\n            out.append(p)",if True:\n            out.append(p),"rights: if any(snap.column(p, kind, a)[""treatment""] in (""show"", ""mask"") for a in attrs):"
 rights.py,"if clash:\n        raise k.Refusal(clash + [""the BI tool","if False:\n        raise k.Refusal(clash + [""the BI tool",C86-R4: a shared login no longer refuses the BI exports
@@ -95,3 +95,4 @@ rights.py,pending[0] if pending else (snap.approved_ents,(snap.approved_ents,"C8
 rights.py,return str(login).strip().casefold(),return str(login),C86-R4: logins compared without strip() and casefold()
 rights.py,if login and not (extra and p == extra[0]):,if login:,C86-R4: an entity's own old login counts against its new one
 rights.py,if len(ps) > 1 and (not extra or extra[0] in ps)],if len(ps) > 1],C86-R4: an old clash elsewhere blocks the approval
+rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n if n >= 1 else MIN_CELL_DEFAULT,C86 R6-B1: min_cell 1 is taken as a floor again

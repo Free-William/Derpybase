@@ -20,8 +20,8 @@ F3,begin,start,Begin gate: catch up and settle the reading,agent,fixed,checked,r
 F3,work,act,Work in steps; check each step before the next (G20-G23),agent,any_way,reminder,rows:modules/process-log/rows/gates.csv#G20,
 F3,finish,end,Finish gate: re-read the ask; touched checks pass,agent,fixed,checked,run:python modules/process-log/gates.py check|file:.claude/settings.json,The hook fires for Claude Code only
 F4,s1,start,Add the rule as a playbook row,agent,fixed,checked,run:python modules/process-log/process.py check,
-F4,s1b,act,Place the rule in consult.csv,agent,fixed,checked,run:python modules/process-log/process.py check,"Check C08 fails without it, but the README's three steps never mention it"
-F4,s2,act,process.py add numbers it and rebuilds PROCESS.md,agent,fixed,checked,run:python modules/process-log/process.py check,
+F4,s1b,act,Place the rule in consult.csv,agent,fixed,checked,run:python modules/process-log/process.py check,Required by C08
+F4,s2,act,process.py add rebuilds PROCESS.md and latest.md plus continuation pages,agent,fixed,checked,run:python modules/process-log/process.py check,
 F4,s3,decide,Touched essentials or a U rule?,agent,fixed,checked,run:python modules/process-log/process.py check,
 F4,s4,act,Rebuild DERPY.md,agent,fixed,checked,run:python modules/process-log/process.py check,
 F4,s5,act,Merge with Will's go,will,judgment,none,rule:P01,

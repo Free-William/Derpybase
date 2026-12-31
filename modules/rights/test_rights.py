@@ -782,7 +782,7 @@ class Rights(unittest.TestCase):
             self.assertEqual(json.loads(p.stdout)["errors"], [])
             bim = json.load(open(os.path.join(out, "m.bim"), encoding="utf-8"))
             roles = {x["name"]: x for x in bim["model"]["roles"]}
-            self.assertEqual(len(roles), 5)
+            self.assertEqual(len(roles), 4)      # C86-R3: the aggregate-only reader gets no RLS role
             for role in roles.values():
                 tp = {t["name"]: t for t in role["tablePermissions"]}
                 self.assertIn("USERPRINCIPALNAME", "".join(tp["Claims"]["filterExpression"]))

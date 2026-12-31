@@ -61,7 +61,8 @@ def _read_csv(path):
 
 def run(argv):
     p = argparse.ArgumentParser(prog="derpybase_cli.py", description="The reference kernel on a store file.")
-    p.add_argument("--store", required=True, help="the SQLite store file (created if it doesn't exist)")
+    p.add_argument("--backend", choices=("sqlite", "duckdb"), default="sqlite")
+    p.add_argument("--store", required=True, help="the store file (created if it doesn't exist)")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("stage", help="put a CSV's rows into intake for a batch (unvalidated)")
     s.add_argument("batch")
@@ -84,7 +85,7 @@ def run(argv):
     s.add_argument("run")
     a = p.parse_args(argv)
 
-    conn = db.connect(a.store)
+    conn = db.connect(a.store, backend=a.backend)
     try:
         if a.cmd == "stage":
             rows = _read_csv(a.csv)

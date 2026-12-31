@@ -60,8 +60,21 @@ def _row(srow, ent, attr, value, source, origin):
             "valid_from": None, "valid_to": None}
 
 
+def _connect(path):
+    # Only this test harness selects the backend by its own temporary file suffix.
+    return db.connect(path, backend="duckdb" if str(path).endswith(".duckdb") else "sqlite")
+
+
+def _inspect(path):
+    if str(path).endswith(".duckdb"):
+        import duckdb
+        from duck_store import OPEN_CONFIG
+        return duckdb.connect(str(path), config=OPEN_CONFIG)
+    return sqlite3.connect(path)
+
+
 def new_store(path, shape="%Y-%m-%dT%H:%MZ"):
-    conn = db.connect(path)
+    conn = _connect(path)
     db.stage(conn, "dict", [_row(s, e, a, v, "steward", "supplied") for (s, e, a, v) in DICT])
     db.admit(conn, "dict", BASE.strftime(shape))
     conn.close()
@@ -83,7 +96,7 @@ def batch_rows(tag, n):
 def _kill_worker(path):
     """Loop forever: stage a batch, admit it, approve its first proposed customer. Recorded time is one minute past
     the store's latest, so a restarted worker carries on in order."""
-    conn = db.connect(path)
+    conn = _connect(path)
     sys.stdout.write("ready\n")   # the parent starts its kill clock only now, so a slow interpreter start isn't a trial
     sys.stdout.flush()
     while True:
@@ -100,8 +113,14 @@ def _kill_worker(path):
 def check_invariants(path, expect_rows=None, positive_control=True):
     """Return a list of (invariant, problem) for the store at path; empty means all hold."""
     out = []
-    conn = sqlite3.connect(path)
-    ok = conn.execute("PRAGMA integrity_check").fetchone()[0]
+    conn = _inspect(path)
+    if str(path).endswith(".duckdb"):
+        # DuckDB has no SQLite integrity_check. Recover the WAL and decode every base-table row.
+        for table in ("store", "intake", "decisions", "holds", "outcomes", "store_rules", "receipts", "admitted_batches"):
+            conn.execute("SELECT bit_xor(hash(t)) FROM query_table(?) t", [table]).fetchone()
+        ok = "ok"
+    else:
+        ok = conn.execute("PRAGMA integrity_check").fetchone()[0]
     if ok != "ok":
         out.append(("I1", ok))
     staged = dict(conn.execute("SELECT batch_id, COUNT(*) FROM intake GROUP BY batch_id").fetchall())
@@ -145,7 +164,7 @@ def check_invariants(path, expect_rows=None, positive_control=True):
     conn.close()
     if positive_control and not out:
         try:
-            c = db.connect(path)
+            c = _connect(path)
             t = datetime.datetime.strptime(db._latest_time(c), "%Y-%m-%dT%H:%MZ") + datetime.timedelta(minutes=1)
             tag = "pc%d" % int(time.time() * 1e6)
             db.stage(c, tag, batch_rows(tag, 4))
@@ -156,9 +175,9 @@ def check_invariants(path, expect_rows=None, positive_control=True):
     return out
 
 
-def kill_trials(trials, seed, folder, max_delay=0.25):
+def kill_trials(trials, seed, folder, max_delay=0.25, suffix=".sqlite"):
     rng = random.Random(seed)
-    path = os.path.join(folder, "kill.sqlite")
+    path = os.path.join(folder, "kill" + suffix)
     new_store(path)
     stats = {"trials": trials, "seed": seed, "max_delay_s": max_delay, "hot_journal": 0, "staged_not_admitted": 0,
              "batches_committed": 0, "failures": []}
@@ -177,7 +196,7 @@ def kill_trials(trials, seed, folder, max_delay=0.25):
         journal = path + "-journal"
         if os.path.exists(journal) and os.path.getsize(journal) > 0:
             stats["hot_journal"] += 1
-        c = sqlite3.connect(path)   # a plain open: SQLite rolls a hot journal back on first read
+        c = _inspect(path)   # a plain open: SQLite rolls a hot journal back on first read
         if c.execute("SELECT COUNT(*) FROM (SELECT batch_id FROM intake EXCEPT SELECT batch_id FROM admitted_batches)"
                      ).fetchone()[0]:   # this kill's own: the next worker admits any staged batch first
             stats["staged_not_admitted"] += 1
@@ -186,7 +205,7 @@ def kill_trials(trials, seed, folder, max_delay=0.25):
             stats["failures"].append((inv, "trial %d: %s" % (k, problem)))
     for inv, problem in check_invariants(path, expect_rows=None, positive_control=True):
         stats["failures"].append((inv, "after the last trial: %s" % problem))
-    c = sqlite3.connect(path)
+    c = _inspect(path)
     stats["batches_committed"] = c.execute("SELECT COUNT(*) FROM admitted_batches WHERE batch_id LIKE 'k%'").fetchone()[0]
     stats["approvals_committed"] = c.execute("SELECT COUNT(*) FROM decisions").fetchone()[0]
     c.close()
@@ -200,7 +219,7 @@ def _now():
 
 
 def _concurrent_worker(path, name, batches, out):
-    conn = db.connect(path)
+    conn = _connect(path)
     res = {"committed": 0, "approved": 0, "backdated": 0, "approve_backdated": 0, "other_refusals": [], "errors": []}
     for i in range(batches):
         tag = "%s-%d" % (name, i)
@@ -230,20 +249,20 @@ def _concurrent_worker(path, name, batches, out):
 
 
 def _open_worker(path):
-    db.connect(path).close()
+    _connect(path).close()
 
 
-def concurrent_create(processes, folder):
+def concurrent_create(processes, folder, suffix=".sqlite"):
     """Several processes create the same new store file at the same moment; every open must succeed."""
-    path = os.path.join(folder, "created-together.sqlite")
+    path = os.path.join(folder, "created-together" + suffix)
     procs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), "_open_worker", path], stderr=subprocess.PIPE)
              for _ in range(processes)]
     errors = [p.communicate()[1].decode()[-200:] for p in procs if p.wait() != 0]
     return errors
 
 
-def concurrent_writers(writers, batches, folder):
-    path = os.path.join(folder, "concurrent.sqlite")
+def concurrent_writers(writers, batches, folder, suffix=".sqlite"):
+    path = os.path.join(folder, "concurrent" + suffix)
     new_store(path, shape="%Y-%m-%dT%H:%M:%SZ")
     procs = []
     for w in range(writers):
@@ -262,7 +281,7 @@ def concurrent_writers(writers, batches, folder):
             stats[k] += r[k]
         stats["other_refusals"] += r["other_refusals"]
         stats["errors"] += r["errors"]
-    conn = sqlite3.connect(path)
+    conn = _inspect(path)
     times = [r[0] for r in conn.execute("SELECT learned_at FROM store ORDER BY stmt_id").fetchall()]
     conn.close()
     back = sum(1 for a, b in zip(times, times[1:]) if b < a)
@@ -281,7 +300,7 @@ def concurrent_writers(writers, batches, folder):
     # on some runs (a mutation survived 2 of 3 runs on 2026-12-07); 16 rounds of 6 haven't.
     create_errors, rounds, each = [], 16, max(writers, 6)
     for k in range(rounds):
-        create_errors += concurrent_create(each, _subdir(folder, k))
+        create_errors += concurrent_create(each, _subdir(folder, k), suffix)
     stats["create_rounds"] = rounds
     if create_errors:
         stats["failures"].append(("create", "%d of %d simultaneous opens of a new file failed, first: %s"

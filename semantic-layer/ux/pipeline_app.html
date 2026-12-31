@@ -982,7 +982,17 @@ function simulate(list){
     const rows = (IBY[b] || []).map(r => ({...r, v:intakeValue(r, adj)}));
     rows.sort((x, y) => { const kx = [x.e, x.a, x.vf || '', auto(x.o) ? 0 : 1, x.src, x.o, x.sr], ky = [y.e, y.a, y.vf || '', auto(y.o) ? 0 : 1, y.src, y.o, y.sr];
       for (let i = 0; i < 7; i++){ if (kx[i] < ky[i]) return -1; if (kx[i] > ky[i]) return 1; } return 0; });
-    const vals = new Map(); rows.forEach(r => { const k2 = r.e + '|' + r.a + '|' + (r.vf || ''); if (!vals.has(k2)) vals.set(k2, new Set()); vals.get(k2).add(JSON.stringify([r.v, r.vt || null])); });  // value and last valid day, as the kernel compares
+    // keys the kernel holds as HOLD-CONFLICT (derpybase_mini._admit step 2): one start with different values or last
+    // valid days, or periods that overlap with different values and different starts (_overlaps). Reversed spans are
+    // left to their own hold, as the kernel leaves them.
+    const empty = r => r.vf && r.vt && r.vt < r.vf;
+    const vals = new Map(), spans = new Map(), conflicted = new Set();
+    rows.forEach(r => { if (empty(r)) return; const k2 = r.e + '|' + r.a + '|' + (r.vf || ''); if (!vals.has(k2)) vals.set(k2, new Set()); vals.get(k2).add(JSON.stringify([r.v, r.vt || null]));  // value and last valid day, as the kernel compares
+      const ka = r.e + '|' + r.a; if (!spans.has(ka)) spans.set(ka, []); spans.get(ka).push([r.vf || '', r.vt || '9999-12-31', r.v, k2]); });
+    vals.forEach((s, k2) => { if (s.size > 1) conflicted.add(k2); });
+    spans.forEach(sp => { sp.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0);
+      for (let i = 0; i < sp.length; i++) for (let j = i + 1; j < sp.length; j++){ if (sp[j][0] > sp[i][1]) break;
+        if (sp[j][0] !== sp[i][0] && sp[j][2] !== sp[i][2]){ conflicted.add(sp[i][3]); conflicted.add(sp[j][3]); } } });
     const overlay = new Map(), restated = new Set(), hl = [], out = {}, ba = {}, at = [];
     let adm = 0, held = 0, refusals = 0;
     const get = k2 => overlay.has(k2) ? overlay.get(k2) : store.get(k2);
@@ -997,14 +1007,16 @@ function simulate(list){
       };
       const hold = (v, code) => { held++; hl.push({b, sr:r.sr, e:r.e, a:r.a, v, code, src:r.src}); mark(r, v, 'held ' + code); };
       if (r.vf && r.vt && r.vt < r.vf){ hold(r.v, 'HOLD-REVERSED-SPAN'); continue; }  // valid_to is the last valid day (spec 18.6); F-F3
-      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; } write(r.v); continue; }
+      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ if (conflicted.has(k2)){ hold(r.v, 'HOLD-CONFLICT'); continue; } write(r.v); continue; }
       const t = T[r.a];
       if (!t){ refusals++; mark(r, r.v, 'refused'); continue; }
-      if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; }
       let v = r.v;
+      // a wrong type refuses the unit even on a disagreeing key: the kernel checks type before the conflict hold
+      if (v != null && v.trim() !== '' && !typeOk(t.type, v)){ refusals++; mark(r, v, 'refused'); continue; }
+      if (conflicted.has(k2)){ hold(r.v, 'HOLD-CONFLICT'); continue; }
       if (v == null || v.trim() === ''){
         if (t.blank) v = null; else { hold(v, 'HOLD-BLANK'); continue; }
-      } else if (!typeOk(t.type, v)){ refusals++; mark(r, v, 'refused'); continue; }
+      }
       if (v != null && t.type === 'code' && t.allowed && !t.allowed.split('|').map(x => x.trim()).includes(v)){ hold(v, 'HOLD-UNKNOWN-CODE'); continue; }
       write(v);
     }

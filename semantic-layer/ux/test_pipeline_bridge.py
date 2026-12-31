@@ -102,9 +102,14 @@ class PipelineBridge(unittest.TestCase):
     def test_truth_covers_every_choice(self):
         self.assertEqual(set(self.data["truth"]), set(pb.ADJUSTMENTS) | {"all_fixes"})
         allf = self.truth["all_fixes"]
-        # the five fixes release every stage-A hold but the planted reversed span (OCC-011): its last valid day comes
-        # before its first, which no curation choice can fix; F-F3 holds it until the source corrects it
-        self.assertEqual(allf["holds"], {"HOLD-REVERSED-SPAN": 3}, "the five fixes release every other stage-A hold")
+        # the five fixes release every stage-A hold but two that no curation choice can fix:
+        # - the planted reversed span (OCC-011): its last valid day comes before its first; F-F3 holds it until the
+        #   source corrects it
+        # - BBM001063-01's two coverage periods, PPO through 2024-06-20 and HMO from 2024-06-15: they overlap with
+        #   different plans and different starts, which the kernel holds as a conflict since the 2026-12-25 cold read
+        #   (break 7, _overlaps); a person decides which plan held on the shared days
+        self.assertEqual(allf["holds"], {"HOLD-REVERSED-SPAN": 3, "HOLD-CONFLICT": 2},
+                         "the five fixes release every other stage-A hold")
         self.assertEqual(self.truth["strict_policy"]["approved"], 0, "a strict policy approves no data row")
         refused = [b for b, x in self.truth["no_ec_format"]["batches"].items() if not x[0]]
         self.assertTrue(all("EC" in b for b in refused) and len(refused) > 1, refused)

@@ -1,0 +1,55 @@
+buster,scope,sql
+B01,person,"SELECT DISTINCT v.member_id FROM claim_versions v JOIN claims c USING(claim_id) WHERE v.version='0' AND julianday(v.load_date)-julianday(c.thru)>365"
+B02,person,"SELECT DISTINCT c.member_id FROM planted p JOIN claims c ON c.claim_id=p.key WHERE p.buster='B02'"
+B03,person,"SELECT DISTINCT v.member_id FROM planted p JOIN claim_versions v ON v.cur_clm_uniq_id=p.key WHERE p.buster='B03'"
+B04,person,"SELECT DISTINCT member_id FROM episodes WHERE kind='SNF' AND CAST(interim_claims AS INT)>=2"
+B05,person,"SELECT DISTINCT member_id FROM discharges WHERE CAST(transfers AS INT)>0"
+B06,person,"SELECT DISTINCT member_id FROM discharges WHERE via_ed='1'"
+B07,person,"SELECT DISTINCT member_id FROM stays WHERE kind='OBS'"
+B08,person,"SELECT DISTINCT member_id FROM discharges WHERE readmit_30d='1'"
+B09,person,"SELECT DISTINCT member_id FROM episodes WHERE note LIKE '%no 3-day%'"
+B10,person,"SELECT DISTINCT m.member_id FROM planted p JOIN mcd_ids x ON x.claim_id=p.key JOIN members m ON m.medicaid_id=x.medicaid_id WHERE p.buster='B10'"
+B11,person,"SELECT member_id FROM members WHERE mbi_changed<>''"
+B12,person,"SELECT member_id FROM members WHERE death_reported<>'' AND death_reported>substr(death_date,1,7)"
+B13,person,"SELECT member_id FROM members WHERE retro_add<>''"
+B14,person,"SELECT member_id FROM members WHERE late_term<>''"
+B15,person,"SELECT DISTINCT member_id FROM status_changes WHERE kind='dual_status'"
+B16,person,"SELECT DISTINCT member_id FROM member_month WHERE institutional='1'"
+B25,person,"SELECT DISTINCT v.member_id FROM planted p JOIN claim_versions v ON v.cur_clm_uniq_id=p.key WHERE p.buster='B25'"
+B26,person,"SELECT DISTINCT v.member_id FROM planted p JOIN claim_versions v ON v.cur_clm_uniq_id=p.key WHERE p.buster='B26'"
+B30,person,"SELECT DISTINCT key FROM planted WHERE buster='B30'"
+B31,person,"SELECT DISTINCT key FROM planted WHERE buster='B31'"
+B34,person,"SELECT member_id FROM members WHERE substr(dob,6,5)='02-29'"
+B35,person,"SELECT DISTINCT key FROM planted WHERE buster='B35'"
+B37,person,"SELECT DISTINCT m.member_id FROM planted p JOIN adt_ids x ON x.message_id=p.key JOIN members m ON m.medicaid_id=x.medicaid_id WHERE p.buster='B37'"
+B39,person,"SELECT DISTINCT member_id FROM stays WHERE kind='HOSPICE'"
+B42,person,"SELECT DISTINCT key FROM planted WHERE buster='B42'"
+B44,person,"SELECT DISTINCT m.member_id FROM planted p JOIN rx_ids x ON x.claim=p.key JOIN members m ON m.mbi=x.mbi OR m.previous_mbi=x.mbi WHERE p.buster='B44'"
+B45,person,"SELECT DISTINCT v.member_id FROM planted p JOIN claim_versions v ON v.cur_clm_uniq_id=p.key WHERE p.buster='B45'"
+B50,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B50'"
+B51,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B51'"
+B52,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B52'"
+B53,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B53'"
+B54,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B54'"
+B17,weather,
+B19,weather,
+B20,weather,
+B21,weather,
+B22,weather,
+B23,weather,
+B24,weather,
+B33,weather,
+B36,weather,
+B40,weather,
+B43,weather,
+B28,provider,
+B29,provider,
+B41,provider,
+B18,untraced,
+B27,untraced,
+B32,untraced,
+B38,untraced,
+B46,untraced,
+B47,untraced,
+B48,untraced,
+B49,untraced,

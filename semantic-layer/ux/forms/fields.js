@@ -11,7 +11,7 @@
 (function(){
 'use strict';
 const F = window.FORMS; if (!F) return;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const on = () => F.get('fields') === 'card' && F.token('fields', 'meaning', '0') === '1';
 let io = null, mo = null, tree = null;
 const FIELD = id => { try { return (typeof FB !== 'undefined' && FB[id]) || null; } catch (e) { return null; } };

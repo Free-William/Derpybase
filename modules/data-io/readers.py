@@ -662,7 +662,7 @@ def _singer_field(schema, path, prop, where):
         required.append(part in names)
         schema = schema["properties"][part]
     return (json_schema_type(prop), prop.get("description"), bool(prop.get("x-derpybase-entity-id")),
-            tuple(sorted(types)), prop.get("format"), tuple(required))
+            tuple(sorted(types)), prop.get("format"), tuple(required), prop.get("x-derpybase-dlt-type"))
 
 
 def _singer_growth(previous, current, records, where, first):
@@ -679,12 +679,12 @@ def _singer_growth(previous, current, records, where, first):
     for name, field in old.items():
         if name not in fields:
             refuse("dropped or renamed column %r" % name)
-        labels = ("type", "description", "identity", "source type", "format", "required status")
+        labels = ("type", "description", "identity", "source type", "format", "required status", "dlt type")
         for label, before, after in zip(labels, field, fields[name]):
             if before != after:
                 refuse("changed %s of column %r" % (label, name))
     added = {n: f for n, f in fields.items() if n not in old}
-    for name, (_, _, identity, types, _, required) in added.items():
+    for name, (_, _, identity, types, _, required, _) in added.items():
         if identity or name in keys:
             refuse("new identity column %r" % name)
         if any(required):
@@ -745,7 +745,10 @@ def read_singer(path):
         elif t == "BATCH":
             raise IORefused("%s line %d: Singer BATCH for %r is unsupported. Request inline RECORD messages."
                             % (path or "stdin", line, m.get("stream")))
-        elif t in ("STATE", "ACTIVATE_VERSION"):
+        elif t == "ACTIVATE_VERSION":
+            raise IORefused("%s line %d: Singer ACTIVATE_VERSION cannot replace append-only history"
+                            % (path or "stdin", line))
+        elif t == "STATE":
             continue
         else:
             raise IORefused("%s line %d: %r isn't a Singer message type" % (path or "stdin", line, t))

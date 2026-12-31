@@ -128,6 +128,21 @@ class Detect(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_cmd_wrapper_never_gets_a_character_cmd_exe_acts_on(self):
+        """Review of PR 178: Windows runs a .cmd/.bat through cmd.exe even without a shell, and cmd.exe reads & ^ % "
+        inside a quoted argument, so run() refuses those before it starts one."""
+        calls = []
+        real_which, real_run = g.shutil.which, g.subprocess.run
+        g.shutil.which = lambda name: "C:/Users/x/AppData/Local/derpy/derpy.cmd"
+        g.subprocess.run = lambda *a, **k: calls.append(a)
+        try:
+            for arg in ('"x\\" & whoami', "a^b", "%PATH%", "a!b!"):
+                out = g.run("derpy %s" % ("'" + arg + "'"))
+                self.assertIn("refused", out, arg)
+            self.assertEqual(calls, [])
+        finally:
+            g.shutil.which, g.subprocess.run = real_which, real_run
+
     def test_detect_runs_here_and_names_a_band(self):
         r = g.detect()
         self.assertIn(r["os"], ("windows", "mac", "linux"))

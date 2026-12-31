@@ -19,6 +19,17 @@ import semantic_layer as sl  # noqa: E402
 BAD = "claim_form' OR 1=1 OR 'a'='"
 
 
+class ParentChain(unittest.TestCase):
+    def test_parent_chain_link_is_a_quoted_literal(self):
+        """Review of PR 178: transform_sql's dimval chain quoted its link by hand; profile() reaches it outside plan()."""
+        import sqlite3
+        sql = sl.transform_sql({"transform": "parent", "_chain": [BAD]}, "x")
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE sem_dimvals (dim_field, dim_value, parent_value, approval)")
+        con.execute("INSERT INTO sem_dimvals VALUES ('claim_form', 'a', 'P', 'approved')")
+        self.assertEqual(con.execute("SELECT %s FROM (SELECT 'a' AS x)" % sql).fetchone()[0], b"\x04")
+
+
 class UnsafeNames(unittest.TestCase):
     def setUp(self):
         self.conn, _ = demo.build()

@@ -187,6 +187,7 @@ def os_key():
 
 
 SHELL_OPS = set(";&|<>")
+CMD_META = set('"&|<>^%!\r\n')   # what cmd.exe acts on, even inside a quoted argument
 
 
 def argv_of(cmd):
@@ -206,6 +207,9 @@ def run(cmd, timeout=20):
     except ValueError as e:
         return "refused: %s" % e
     exe = shutil.which(argv[0])   # Windows: finds derpy.cmd / wsl.exe on PATH without cmd.exe
+    if exe and exe.lower().endswith((".cmd", ".bat")) and any(set(w) & CMD_META for w in argv[1:]):
+        # Windows starts a .cmd/.bat through cmd.exe even without shell=True, and cmd.exe reads these inside quotes
+        return "refused: an argument to %s holds a character cmd.exe would act on" % os.path.basename(exe)
     try:
         p = subprocess.run([exe or argv[0]] + argv[1:], capture_output=True, text=True, timeout=timeout)
         return (p.stdout or p.stderr or "").strip()

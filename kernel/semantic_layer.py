@@ -517,8 +517,8 @@ def transform_sql(f, raw):
              " (SELECT CASE WHEN COUNT(DISTINCT dv.parent_value) > 1 THEN X'05'"
              " WHEN COUNT(DISTINCT dv.parent_value) = 1 THEN MIN(dv.parent_value)"
              " ELSE X'04' END FROM sem_dimvals dv"
-             " WHERE dv.dim_field = '%s' AND dv.dim_value = %s AND dv.approval = 'approved') END)"
-             % (e, e, link, e))
+             " WHERE dv.dim_field = %s AND dv.dim_value = %s AND dv.approval = 'approved') END)"
+             % (e, e, _qs(link), e))
     return e
 
 

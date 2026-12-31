@@ -9,3 +9,4 @@ C07,has_why,modules/handover/rows/playbook.csv,6,"Every rule says why we have it
 C08,consult,modules/process-log/rows/consult.csv,5000,"Every rule says when it is pulled (spine or a situation) and which tool or agent checks it, and the always-on spine stays under its budget."
 C09,catch_up,modules/process-log,,"The chat handoff pages match the change rows."
 C10,process_docs,modules/process-log/rows/process-docs.csv,,"Every registered process document matches its reproducing rows byte-for-byte, and every stop has a row."
+C11,steps,modules/process-log/README.md,,Adding a change matches the instructions in rows/add-steps.csv.

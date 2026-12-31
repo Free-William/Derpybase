@@ -30,9 +30,11 @@ The handover kit carries the same PROCESS.md, rendered from these rows, so ChatG
 
 ## Adding a change
 
-1. If the rule is new, add it as a row to [`modules/handover/rows/playbook.csv`](../handover/rows/playbook.csv) first (an essential every agent must hold goes in `essentials.csv`, which builds DERPY.md).
-2. `python modules/process-log/process.py add --rule P22 --change "one line: what changed" --source "where it came from" [--affects team]`. It numbers the row, refuses an unknown rule or audience, and rebuilds PROCESS.md.
-3. Rebuild DERPY.md if you touched essentials or a U rule: `python modules/handover/handover.py essentials --out modules/handover/DERPY.md`.
+1. For a new rule, add a row to [playbook.csv](../handover/rows/playbook.csv). Put essentials every agent needs in essentials.csv.
+2. Add the new rule to `modules/process-log/rows/consult.csv` for C08. Specify when it applies and who or what checks it.
+3. Run `python modules/process-log/process.py add --rule P22 --change "what changed" --source "where it came from"` with your rule and source. It numbers the change and rebuilds PROCESS.md, latest.md and the continuation pages defined in rows/catch-up.csv.
+4. If essentials or a U rule changed, run `python modules/handover/handover.py essentials --out modules/handover/DERPY.md`.
+5. Run `python modules/process-log/process.py check`. Commit the changed rows and rebuilt files together.
 
 The log is append-only. To correct a change, add a new row that says "corrects #N". CI refuses a pull request that moves, edits or drops an old row, because agents have already read it.
 

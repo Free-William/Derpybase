@@ -5,6 +5,8 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/gate/**", "data/examples/gearwell/pipeline/checks.csv", "data/examples/gearwell/pipeline/stages.csv", "data/examples/gearwell/pipeline/witness.csv", ".github/workflows/gate.yml"]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest

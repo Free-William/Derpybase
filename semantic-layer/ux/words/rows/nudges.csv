@@ -1,0 +1,6 @@
+nudge,column,label,unit,lo,hi,step,credit
+paid,paid,Paid,day,-5,5,1,Codex: run a scratch copy one day later and flip only what changed
+due,due,Due,day,-5,5,1,
+raise,raise,Raise per visit,cents,0,2000,500,
+line,big line,Big-bill line,cents,10000,90000,20000,
+members,members,Members,count,-1,1,1,

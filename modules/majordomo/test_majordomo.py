@@ -673,5 +673,64 @@ class WitnessFindings(Wiring):
             C.inbox, C.runners, C.find_runner, C._by_tier = saved
 
 
+class Audit3(Base):
+    """AG-P2-3 and AG-P0-6c (audit3): no test hook in a command, the reset clock in UTC, and the inbox never
+    follows a link a sandbox planted."""
+
+    def test_a_command_field_cannot_trigger_the_test_fault(self):
+        self.start()
+        r = self.worker("claude", "checkpoint", cp="4", fail_before_commit="yes")
+        self.assertEqual(self.md.duty("d1")["cp"], 4, r)
+
+    def test_reset_time_is_read_as_utc_in_a_summer_time_zone(self):
+        import calendar
+        import os
+        import time
+        if not hasattr(time, "tzset"):
+            self.skipTest("no tzset here")
+        old = os.environ.get("TZ")
+        os.environ["TZ"] = "America/New_York"
+        time.tzset()
+        try:
+            at = calendar.timegm((2026, 7, 1, 12, 0, 0))
+            self.assertTrue(M._passed("2026-07-01T12:00:00Z", at))
+            self.assertFalse(M._passed("2026-07-01T12:00:00Z", at - 1))
+        finally:
+            if old is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = old
+            time.tzset()
+
+    def _link(self, target, link):
+        import os
+        try:
+            os.symlink(target, link)
+        except (OSError, AttributeError, NotImplementedError):
+            self.skipTest("can't make symlinks here")
+
+    def test_inbox_never_reads_a_linked_command_or_writes_through_a_linked_folder(self):
+        self.start()
+        root = Path(self.tmp.name)
+        inbox = root / "work" / "majordomo-inbox"
+        inbox.mkdir(parents=True)
+        secret = root / "secret.json"
+        secret.write_text(json.dumps({"sender": "claude", "duty": "d1", "event": "checkpoint", "cp": "4",
+                                      "ticket": str(self.md.duty("d1")["gen"]), "cmd_id": "s1"}), "utf-8")
+        self._link(secret, inbox / "a.json")
+        out = M.read_inbox(self.md, inbox)
+        self.assertEqual(out[0][1].get("refused"), "a_link_is_never_followed")
+        self.assertEqual(self.md.duty("d1")["cp"], 3)
+        self.assertTrue(secret.exists())
+        elsewhere = root / "elsewhere"
+        elsewhere.mkdir()
+        self._link(elsewhere, inbox / "done")
+        (inbox / "b.json").write_text(json.dumps({"sender": "claude", "duty": "d1", "event": "checkpoint",
+                                                  "cp": "4", "ticket": str(self.md.duty("d1")["gen"]),
+                                                  "cmd_id": "b1"}), "utf-8")
+        M.read_inbox(self.md, inbox)
+        self.assertEqual(list(elsewhere.iterdir()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

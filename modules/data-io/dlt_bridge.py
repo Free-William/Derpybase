@@ -3,7 +3,7 @@
 """dlt_bridge (DRAFT): DERPYBase on both ends of a dlt pipeline. dlt (dlthub, Apache-2.0) is imported only here,
 only when asked, and never bundled: `pip install dlt` plus the extra for the destination (dlt[postgres], dlt[snowflake]).
 
-In:   landing(DIR) is a dlt destination. Point any dlt source at it (dlt's verified sources, its REST API source, its
+In:   landing(DIR) is a dlt destination. Point an append-only dlt source at it (dlt's verified sources, its REST API source, its
       sql_database source, your own @dlt.resource) and it writes what arrives as Singer messages in DIR, one
       <table>.singer.jsonl per table, keys and types from dlt's schema. Then `bring_in.py plan DIR ...` as usual:
       dlt does the extracting, paging, retries and flattening; the gate does the deciding.
@@ -50,32 +50,112 @@ def _last_schema(path):
     return last
 
 
-def landing(directory):
-    import dlt
+def _require_append(table):
+    mode = table.get("write_disposition", "append")
+    for hint in ("hard_delete", "dedup_sort"):
+        if any(spec.get(hint) for spec in table.get("columns", {}).values()):
+            raise IORefused("dlt landing is append-only. Table %r requests %s with %s" %
+                            (table["name"], mode, hint))
+    if mode != "append":
+        raise IORefused("dlt landing is append-only. Table %r requests %r" % (table["name"], mode))
+
+
+def _landing_sink(directory):
     os.makedirs(directory, exist_ok=True)
     # Compare the complete emitted declaration. Dict order is immaterial, composite key order matters.
     written = {n[: -len(".singer.jsonl")]: _last_schema(os.path.join(directory, n))
                for n in os.listdir(directory) if n.endswith(".singer.jsonl")}
 
     def derpybase_landing(items, table):
+        _require_append(table)
         name = table["name"]
+        if not name or name in (".", "..") or any(c in name for c in "/\\:\0"):
+            raise IORefused("Expected a plain dlt table name, got %r" % name)
         path = os.path.join(directory, name + ".singer.jsonl")
+        if os.path.islink(path):
+            raise IORefused("Refusing a linked landing file for %r" % name)
         cols = {c: spec for c, spec in table.get("columns", {}).items() if not c.startswith("_dlt_")}
-        props = {c: dict(DLT_TO_JSON.get(spec.get("data_type"), DLT_TO_JSON["text"]),
-                         **({"description": spec["description"]} if spec.get("description") else {}))
-                 for c, spec in cols.items()}
+        props, required = {}, []
+        for c, spec in cols.items():
+            dtype = spec.get("data_type")
+            if dtype not in DLT_TO_JSON:
+                raise IORefused("Missing or unsupported dlt type %r for %s.%s" % (dtype, name, c))
+            prop = props[c] = dict(DLT_TO_JSON[dtype])
+            if dtype in ("double", "decimal"):
+                prop["x-derpybase-dlt-type"] = dtype
+            if spec.get("nullable") is False:
+                prop["type"] = prop["type"][0]
+                required.append(c)
+            if spec.get("description"):
+                prop["description"] = spec["description"]
         key = [c for c, spec in cols.items() if spec.get("primary_key")]
-        declaration = {"type": "SCHEMA", "stream": name, "schema": {"type": "object", "properties": props},
-                       "key_properties": key}
-        with open(path, "a", encoding="utf-8") as f:
-            if written.get(name) != declaration:
-                f.write(dumps_exact(declaration) + "\n")
-                written[name] = declaration
-            for it in items:
-                f.write(dumps_exact({"type": "RECORD", "stream": name,
-                                     "record": {c: v for c, v in it.items() if not c.startswith("_dlt_")}}) + "\n")
-    return dlt.destination(derpybase_landing, name="derpybase_landing", batch_size=500,
-                           skip_dlt_columns_and_tables=True, naming_convention="direct")()
+        schema = {"type": "object", "properties": props}
+        if required:
+            schema["required"] = sorted(required)
+        declaration = {"type": "SCHEMA", "stream": name, "schema": schema, "key_properties": key}
+        # Serialize the entire callback before appending even its declaration.
+        lines = [] if written.get(name) == declaration else [dumps_exact(declaration)]
+        for it in items:
+            record = {c: v for c, v in it.items() if not c.startswith("_dlt_")}
+            if any(record.get(c) is None for c in required):
+                raise IORefused("Missing non-nullable value in dlt table %r" % name)
+            lines.append(dumps_exact({"type": "RECORD", "stream": name, "record": record}))
+        if lines:
+            batch = ("\n".join(lines) + "\n").encode("utf-8")
+            with open(path, "ab") as f:
+                f.write(batch)
+            written[name] = declaration
+    return derpybase_landing
+
+
+def landing(directory):
+    import dlt
+    destination = dlt.destination(_landing_sink(directory), name="derpybase_landing", batch_size=500,
+                                  skip_dlt_columns_and_tables=True, naming_convention="direct")()
+
+    # Empty replacements have no batch callback. Check the load before any job writes.
+    class AppendClient(destination.client_class):
+        def drop_storage(self):
+            raise IORefused("dlt landing is append-only. Cannot drop storage.")
+
+        def drop_tables(self, *args, **kwargs):
+            raise IORefused("dlt landing is append-only. Cannot drop tables.")
+
+        def initialize_storage(self, truncate_tables=None):
+            if truncate_tables:
+                raise IORefused("dlt landing is append-only. Cannot truncate tables.")
+            return super().initialize_storage()
+
+        def verify_schema(self, *args, **kwargs):
+            from dlt.common.storages.load_package import load_package_state, CurrentLoadPackageStateNotAvailable
+            try:
+                package = load_package_state()["state"]
+            except CurrentLoadPackageStateNotAvailable:
+                # Direct verification must not inherit another pipeline's dev_mode.
+                package = None
+            if package is not None:
+                refresh = package.get("refresh")
+                if refresh or dlt.current.pipeline().dev_mode:
+                    raise IORefused("dlt landing is append-only. Cannot use %s." % (refresh or "dev_mode"))
+            for name in self.schema.data_table_names(include_incomplete=True):
+                _require_append(self.schema.tables[name])
+            tables = super().verify_schema(*args, **kwargs)
+            for table in tables:
+                if not table["name"].startswith("_dlt_"):
+                    _require_append(table)
+            return tables
+
+    class AppendDestination(type(destination)):
+        @property
+        def destination_type(self):
+            # Preserve the generated destination identity across pipeline restarts.
+            return destination.destination_type
+
+        @property
+        def client_class(self):
+            return AppendClient
+
+    return AppendDestination()
 
 
 # each dlt destination send() may run, and the registry row whose licence must allow importing it

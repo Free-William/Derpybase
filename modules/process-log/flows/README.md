@@ -22,6 +22,7 @@ The drawing is then generated from the rows, with every box coloured by what hol
 | [`rows/lints.csv`](rows/lints.csv) | The structural lints, each a SQL query with what it catches and why. They run on DuckDB when it is installed and on Python's SQLite otherwise; the test checks both agree. |
 | [`rows/lenses.csv`](rows/lenses.csv) | Break lenses for people and agents: follow one real item, the doer is away, two doers disagree, remove a box, draw it blind from the doc, draw it from the code, trace every number, fixed or free, what the drawing could never say. |
 | [`rows/audit-slips.csv`](rows/audit-slips.csv) | Each finding from three outside audits (12-24 enterprise break-it, 12-26 blind read, 12-26 hostile audits), classed as `knew_missed` (a rule, requirement or check already covered it), `didnt_know` (nothing did), `not_a_slip` (documented, misread, roadmap) or `duplicate`, with a theme. Ids only; the finding texts stay in the team folder. |
+| [`rows/takes.csv`](rows/takes.csv) | Each other family's own blind classing of outside-audit findings (Antigravity, Codex on BEAST, Codex on DERPY), ids and classes only. The report shows each family's counts beside ours and, where the findings overlap, how often they agree (P39). |
 | [`rows/findings.csv`](rows/findings.csv) | What the break rounds found, each with evidence, a label (observed or inferred) and the next step. |
 
 ## Run it

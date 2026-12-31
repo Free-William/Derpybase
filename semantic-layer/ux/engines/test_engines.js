@@ -88,6 +88,18 @@ E.detect().ready.then(() => {
   E.caps.wasm = false; ok(E.choose('tally', 1e6).engine === 'columns', 'no WebAssembly: typed-array columns'); E.caps.wasm = true;
   E.pick('tally', 'columns'); ok(E.choose('tally', 1e6).engine === 'columns', 'the person\'s pick wins'); E.pick('tally', null);
   ok(E.choose('draw', 1e6).engine === 'density', 'node has no GPU: density dots');
+  /* sharing the video card (rows/share.csv, modules/gpu-share): a mode sets GPU capabilities aside; answers stay the same engines */
+  E.caps.webgl2 = true; E.caps.webgpu = true;
+  ok(E.choose('draw', 1e6).engine === 'webgpu', 'card: with a GPU, WebGPU draws');
+  ok(E.share('ai_holds').mode === 'ai_holds', 'card: the local AI takes the card');
+  ok(E.choose('draw', 1e6).engine === 'density', 'card: the AI has the card, so dots go to the CPU density picture');
+  ok(/set aside/.test(E.why_pick('draw', 1e6)), 'card: the panel says why the GPU engines were skipped');
+  ok(E.choose('tally', 1e6).engine === 'wasm_simd', 'card: adding up stays on WebAssembly');
+  E.share('card_to_pc'); ok(E.choose('draw', 1e6).engine === 'webgpu', 'card: given back, the GPU draws again');
+  E.share('cpu_only'); ok(E.choose('draw', 1e6).engine === 'density', 'card: no usable card, CPU dots');
+  E.share('no_such_mode'); ok(E.card.mode === '' && E.choose('draw', 1e6).engine === 'webgpu', 'card: an unknown mode clears, GPU first again');
+  ok(E.shareModes().length >= 6 && E.shareModes().every(r => /^(on|off)$/.test(r.gpu_light) && /^(low-power|high-performance)$/.test(r.power_preference)), 'card: every share row is well formed');
+  E.caps.webgl2 = false; E.caps.webgpu = false;
   /* planes */
   const a = new Uint32Array(1000).map(() => rnd() * 4294967296 >>> 0), b = new Uint32Array(1000).map(() => rnd() * 4294967296 >>> 0);
   const and = E.planes.and(a, b), an = E.planes.andNot(a, b), or = E.planes.or(a, b);

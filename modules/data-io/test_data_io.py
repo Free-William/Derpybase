@@ -4069,6 +4069,23 @@ class C98DuckDBDataIO(Base):
     and Parquet KV metadata via decode()."""
 
     @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_timestamp_ns_does_not_collapse(self):
+        import duckdb
+        p = os.path.join(self.tmp, "precise.duckdb")
+        pq = os.path.join(self.tmp, "precise.parquet")
+        values = ["2026-12-31T12:34:56.123456001", "2026-12-31T12:34:56.123456999"]
+        with duckdb.connect(p) as db:
+            db.execute("CREATE TABLE t(v TIMESTAMP_NS)")
+            db.executemany("INSERT INTO t VALUES (?)", [(v,) for v in values])
+            db.execute("COPY t TO ? (FORMAT PARQUET)", [pq])
+            self.assertEqual(db.execute("SELECT count(DISTINCT v) FROM t").fetchone()[0], 2)
+        for route, read in [("database", lambda: readers.open_source("duckdb:///" + p)),
+                            ("parquet", lambda: readers.read_with_duckdb(pq))]:
+            with self.subTest(route=route):
+                _, streams = read()
+                self.assertCountEqual([r["v"] for r in streams[0].rows], values)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
     def test_c98_database_nested_types(self):
         import duckdb
         for label, expr in [("list", "[1, 2]"), ("array", "[1, 2]::INTEGER[2]"),

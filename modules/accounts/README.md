@@ -33,7 +33,7 @@ The demo builds on the rights module's invented Heronwood world (eight people, o
 
 ## Open, said plainly
 
-- **Attacked, and the holes closed.** Antigravity's break-it round (12-24) and audit (12-29) found 37 holes. All are fixed on master, each with a failing test first, and Codex and Antigravity reviewed the fixes. There are 41 deliberate breaks.
+- **Attacked, and the holes closed.** Antigravity's break-it round (12-24) and audit (12-29) found 37 holes. All are fixed on master, each with a failing test first, and Codex and Antigravity reviewed the fixes. There are 42 deliberate breaks.
 - **No real identity provider in the loop.** `sign_in` trusts the (issuer, subject) the host hands it; checking the provider's token signature is the host's job and isn't built here.
 - **A screen, read-only.** [The game-HUD screen](HUD-README.md) shows role admin, what-if and the audit in two looks; proposing a change from it needs a hosted backend.
 - **Retention is a demo.** The two rows in `retention.csv` are invented examples, not legal advice.

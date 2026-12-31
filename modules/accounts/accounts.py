@@ -32,7 +32,7 @@ k = rt.k
 ROWS = os.path.join(HERE, "rows")
 PREFIXES = ("acct:", "signin:", "link:", "req:")
 METHODS = set()   # filled from terms.csv below: the acct.method values we accept
-ERASED = "[erased]"
+ERASED = rt.ERASED_LOGIN   # "[erased]": one placeholder, so the rights module knows an erased login names nobody
 
 
 def read_csv(name):
@@ -56,6 +56,20 @@ def _iso_date(at):
 def _rights_on(conn, at, on=None):
     """The rights as they stand on the day of `at` (or `on`): an expired grant grants nothing (break-it ACCT-06)."""
     return rt.Rights(conn, known_at=at, on=on or _iso_date(at))
+
+
+class _Acting:
+    """Whether someone may act, asked on the day they act and on the day the call names: a capability counts only
+    if both grant it. A grant that ended can't come back through an earlier `on`, and one that hasn't started can't
+    through a later one (C86-A1, antigravity 12-31)."""
+
+    def __init__(self, conn, at, on=None, *more_days):
+        days = {_iso_date(at), on or _iso_date(at)} | {d for d in more_days if d}
+        self.snaps = [_rights_on(conn, at, d) for d in sorted(days)]
+
+    def can(self, who, cap, obj):
+        answers = [s.can(who, cap, obj) for s in self.snaps]
+        return next((a for a in answers if not a["allowed"]), answers[0])
 
 
 # ----------------------------------------------------------------- install, propose, approve
@@ -91,7 +105,7 @@ def approve(conn, entity, by, decision_id, at, on=None):
     a = approver_for(entity)
     if a is None:
         raise k.Refusal(["no approvers row covers %s, so nobody may approve it here" % entity])
-    snap = _rights_on(conn, at, on)
+    snap = _Acting(conn, at, on)
     proposers = _proposers(conn, entity)
     problems = []
     if by in proposers:
@@ -138,6 +152,12 @@ def _lifecycle_problems(conn, entity, at, snap=None, by=None):
     if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND approval='proposed'"
                     " AND value='closed' AND NULLIF(valid_to,'') IS NOT NULL", (entity,)).fetchone():
         return ["a closed account cannot expire and reopen"]
+    # a suspension (or an invite) that ends by date would hand the account back to the status under it with no
+    # approved move: only an active status may carry an end date (C86-A2, antigravity 12-31)
+    dated = conn.execute("SELECT value FROM current WHERE entity=? AND attr='acct.status' AND approval='proposed'"
+                         " AND value NOT IN ('active','closed') AND NULLIF(valid_to,'') IS NOT NULL", (entity,)).fetchone()
+    if dated:
+        return ["a %s status can't end on a date; ending it needs an approved status move" % dated[0]]
     allowed = {(r["from_status"], r["to_status"]) for r in read_csv("lifecycle.csv")}
     statuses = {r["to_status"] for r in read_csv("lifecycle.csv")} | {r["from_status"] for r in read_csv("lifecycle.csv")}
     if len(set(proposed)) > 1:
@@ -315,8 +335,10 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
     """What p would gain and lose if they joined or left groups, before anyone proposes it. Nothing is written to the
     store and no values are shown: only which rows, columns and capabilities change. Only someone who may audit or
     set rights can ask."""
+    # The asker asks today: a grant that ended or hasn't started fails today, so `on` may look back or ahead for an
+    # auditor who holds the grant now (C86-A1; A1-R1, antigravity's 9687ba51 review). Read only, so today alone.
+    _require(_rights_on(conn, at), asker, ("audit_rights", "set_rights"), "rights")
     snap = _rights_on(conn, at, on)
-    _require(snap, asker, ("audit_rights", "set_rights"), "rights")
     if p not in snap.principals() or not snap.ents[p]["_approved"]:
         raise k.Refusal(["%s isn't an approved principal" % p])
     # Whether p's account is active is the rights module's own answer (one active account beside a closed old one is
@@ -438,6 +460,22 @@ def _record_end(conn, state, at):
     return state
 
 
+def _ever_closed(conn, req_id):
+    """Whether the request's run has ended at any time on record. A guard against running it again asks this, not
+    _closed_requests(at): an earlier `at` would see it open again (A3-B2, antigravity's f98dd882 review)."""
+    return conn.execute("SELECT 1 FROM decisions WHERE choice='closed' AND subject=?", (req_id,)).fetchone() is not None
+
+
+def _subject_now(ctx):
+    """The person the request's subject account names in the run's current accounts, or None."""
+    return (ctx["accounts"].accounts().get(ctx["req"].get("req.subject")) or {}).get("acct.principal")
+
+
+def _subjects(ctx):
+    """Everyone who has been the request's subject during the run: none of them may do one of its person steps."""
+    return {p for p in [ctx.get("subject_principal"), *(ctx.get("subject_principals") or ())] if p}
+
+
 def due(conn, at, on):
     """Open requests with their deadline from request-kinds.csv; overdue ones first."""
     days = {r["kind"]: int(r["deadline_days"]) for r in read_csv("request-kinds.csv")}
@@ -456,12 +494,15 @@ def due(conn, at, on):
 
 # The tools step rows may name. A row can only call what is registered here: rows choose, code doesn't import.
 def verify_requester(ctx):
-    snap, req = ctx["rights"], ctx["req"]
+    req = ctx["req"]
     acct = ctx["accounts"].accounts().get(req["req.subject"])
     if not acct:
         return False, "the subject %s isn't an approved account" % req["req.subject"]
     ctx["subject_principal"] = acct.get("acct.principal")
     asked_by = req["req.asked_by"]
+    # Someone asking for another person needs handle_requests on the day they asked, on the day it's handled and on
+    # the day the handler names: an `on` before an expiry or after a start can't lend it (A1-B1, antigravity 9687ba51)
+    snap = _Acting(ctx["conn"], ctx["at"], ctx.get("on"), req.get("req.asked_on"))
     if asked_by == ctx["subject_principal"] or snap.can(asked_by, "handle_requests", "requests")["allowed"]:
         return True, "asked by %s for %s" % (asked_by, req["req.subject"])
     return False, "%s is neither the person nor someone who may handle requests for them" % asked_by
@@ -638,9 +679,9 @@ def decide_correction(ctx, by, approve_it, decision_id):
 
 def _decide_correction_locked(ctx, by, approve_it, decision_id):
     ent, attr = ctx["target"]
-    if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
+    if by == ctx["req"]["req.asked_by"] or by in _subjects(ctx):
         raise k.Refusal(["%s asked for this correction and can't also decide it" % by])
-    if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
+    if not _Acting(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
         raise k.Refusal(["%s doesn't hold correct_data, so can't decide a correction" % by])
     pending = _pending_correction(ctx["conn"], ent, attr)
     if (len(pending) != 1 or (ent, attr, *pending[0]) != ctx.get("correction")
@@ -708,8 +749,8 @@ def _review_matches(ctx, digest):
 def approve_erase(ctx, by, approve_it, decision_id, digest=None):
     """The person step for forget: someone holding erase_data, who didn't ask, approves the exact list they reviewed
     (its digest, from check_retention). A no ends the request."""
-    snap = _rights_on(ctx["conn"], ctx["at"], ctx.get("on"))
-    if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
+    snap = _Acting(ctx["conn"], ctx["at"], ctx.get("on"))
+    if by == ctx["req"]["req.asked_by"] or by in _subjects(ctx):
         raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
     if not snap.can(by, "erase_data", "requests")["allowed"]:
         raise k.Refusal(["%s doesn't hold erase_data" % by])
@@ -820,12 +861,16 @@ def close_account(ctx, by, approve_it, decision_id):
     """The person step after an erase: a second person with set_accounts approves closing the account (approve()
     checks four eyes and lifecycle.csv). Refusing leaves the erase done and the account as it was."""
     subject = ctx["req"]["req.subject"]
+    # like every other person step, neither the asker nor anyone who has been the subject decides it: the subject
+    # could otherwise veto closing their own forgotten account (C86-A4-B2, antigravity's 0b867f10 recheck)
+    if by == ctx["req"]["req.asked_by"] or by in _subjects(ctx):
+        raise k.Refusal(["%s asked for this erase or is its subject, so can't decide closing %s" % (by, subject)])
     pending = ctx["conn"].execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND value='closed' "
                                   "AND approval='proposed'", (subject,)).fetchone()
     if not pending:
         return True, "%s was already closed" % subject
     # deciding either way takes set_accounts and someone other than who proposed the closing (break-it C86 F5)
-    if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "set_accounts", "accounts")["allowed"]:
+    if not _Acting(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "set_accounts", "accounts")["allowed"]:
         raise k.Refusal(["%s doesn't hold set_accounts, so can't decide closing %s" % (by, subject)])
     if by in _proposers(ctx["conn"], subject):
         raise k.Refusal(["%s proposed closing %s and can't also decide it" % (by, subject)])
@@ -851,9 +896,18 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     """Run a request's steps from rows/steps.csv as `by`, who must hold handle_requests. Returns the run state: done,
     waiting on a person step (finish it with resume_request) or failed at a named step."""
     import steps as st
+    k._read_time(conn, at)   # a real UTC time, or a refusal
+    latest = conn.execute(k.LATEST_TIME_SQL).fetchone()[0]
+    # Nothing that happened after `at` may be unseen: a handler whose grant was revoked at 06:10 can't start a run
+    # at 06:06 (A3-B2b, antigravity's 163b8fa6 recheck). Compared as instants, not with k._time_problem, which
+    # also refuses times a read may name (test_minute_means_zero_seconds); the writes still check the shape.
+    if latest and _moment(at) < _moment(latest):
+        raise k.Refusal(["can't handle %s at %s, before the latest recorded time %s" % (req_id, at, latest)])
     on = on or _iso_date(at)
+    _require(_Acting(conn, at, on), by, ("handle_requests",), "requests")   # the handler acts today (C86-A1)
     snap = _rights_on(conn, at, on)
-    _require(snap, by, ("handle_requests",), "requests")
+    if _ever_closed(conn, req_id):   # a refused or finished run stays ended, whatever `at` says: ask again (C86-A3, A3-B2)
+        raise k.Refusal(["%s is already closed; a new request is needed to run it again" % req_id])
     accts = Accounts(conn, known_at=at, on=on)
     problems = {}
     req = accts.requests(problems).get(req_id)
@@ -882,12 +936,24 @@ def resume_request(conn, state, by, at, **decision):
         problem = "the person can't act at %s, before the request was handled at %s" % (at, ctx["at"])
     if problem:
         raise k.Refusal([problem])
-    before = (ctx["at"], ctx.get("on"))
+    if _ever_closed(conn, ctx["req_id"]):   # a saved copy of a waiting run can't finish a request already ended (A3-B1)
+        raise k.Refusal(["%s is already closed; a new request is needed to run it again" % ctx["req_id"]])
+    keys = ("at", "on", "rights", "accounts", "subject_principal", "subject_principals")
+    before = {key: ctx.get(key) for key in keys}
     ctx["at"], ctx["on"] = at, max(ctx.get("on") or "", _iso_date(at))
+    # the steps after this one read the rights and accounts as they stand now, not as they stood when the run began:
+    # a grant that ended or an account suspended in between counts (C86-A4, antigravity 12-31)
+    ctx["rights"] = _rights_on(conn, at, ctx["on"])
+    ctx["accounts"] = Accounts(conn, known_at=at, on=ctx["on"])
+    # and so does the subject: an account approved in between names its person now, and the one it named before
+    # still counts, so neither can do a step of their own request (A4-B1, antigravity's 9687ba51 review)
+    now = _subject_now(ctx)
+    ctx["subject_principals"] = sorted(_subjects(ctx) | ({now} if now else set()))
+    ctx["subject_principal"] = now or ctx.get("subject_principal")
     try:
         return _resume_at(conn, state, by, decision)
     except Exception:   # a refusal or a bad call (Antigravity's note): either way the request stays as it was
-        ctx["at"], ctx["on"] = before
+        ctx.update(before)
         raise
 
 
@@ -900,9 +966,9 @@ def _resume_at(conn, state, by, decision):
         decision["by"] = by
     else:
         # any other step a person does: someone who may handle requests, and neither the asker nor the person (DSAR-04)
-        if by in (ctx["req"].get("req.asked_by"), ctx.get("subject_principal")):
+        if by == ctx["req"].get("req.asked_by") or by in _subjects(ctx):
             raise k.Refusal(["%s asked for this request or is its subject, so can't do its %s step" % (by, s["step"])])
-        _require(_rights_on(conn, ctx["at"], ctx.get("on")), by, ("handle_requests",), "requests")
+        _require(_Acting(conn, ctx["at"], ctx.get("on")), by, ("handle_requests",), "requests")
         decision.setdefault("detail", "done by %s" % by)
     return _record_end(conn, st.resume(state, TOOLS, _receipt(conn, state["ctx"]["req_id"]), fn, **decision), ctx["at"])
 

@@ -137,7 +137,10 @@ def profile(conn, flag):
                " LEFT JOIN nn_keys k ON k.entity=f.claim_member AND k.flag=?"
                " WHERE f._dim_state='ok' ORDER BY f.entity")
         data = conn.execute(sql, (flag,)).fetchall()
-        summarize(data, fields, sql, emit)
+        if any(row[0] for row in data):
+            summarize(data, fields, sql, emit)
+        else:
+            out[0].update(fired=True, no_claims=True, sql=sql)
     conn.execute("CREATE TABLE IF NOT EXISTS nn_profile(flag, id, signal, field, fired, sql, details, PRIMARY KEY(flag,id))")
     conn.execute("DELETE FROM nn_profile WHERE flag=?", (flag,))
     conn.executemany("INSERT INTO nn_profile VALUES (?,?,?,?,?,?,?)",
@@ -149,6 +152,7 @@ def summarize(data, fields, sql, emit):
     # Claim shares describe activity. Distinct member counts protect small cells.
     lim = LIMIT
     dims = {}
+    levels = []
     for i, f in enumerate(fields, 2):
         name, role = f["field"], f["role"]
         def record(signal, fired, **kw):
@@ -179,7 +183,7 @@ def summarize(data, fields, sql, emit):
             def period(v):
                 return int(v[:4])*12 + int(v[5:7])
             span = period(max(sub)) - period(min(sub))
-            record("time_span", span >= lim["span"], span=span, grain="month")
+            record("time_span", distinct >= lim["periods"] and span >= lim["span"], span=span, periods=distinct, grain="month")
             start = period(min(all_v)) + (period(max(all_v)) - period(min(all_v)) + 1)*2//3
             def recent(vs):
                 return sum(period(v) >= start for v in vs)/len(vs)
@@ -193,10 +197,15 @@ def summarize(data, fields, sql, emit):
         elif role == "geo" and sub:
             spread = distinct / len(pop)
             hhi = sum((c/len(sub))**2 for c in counts.values())
-            record("geo_spread", spread <= lim["spread"] or hhi >= lim["hhi"],
-                   n_places=distinct, share=cov, spread=spread, hhi=hhi)
-        elif role == "level":
-            record("hierarchy", distinct >= lim["levels"], n=distinct)
+            baseline = sum((c/len(all_v))**2 for c in pop.values())
+            top = counts.most_common(3)
+            record("geo_spread", spread <= lim["spread"] or hhi/baseline >= lim["geo_hhi_lift"],
+                   n_places=len(top), share=sum(c for _, c in top)/len(sub),
+                   spread=spread, hhi=hhi, baseline=baseline)
+        elif role == "level" and eligible:
+            levels.append(name)
+    if levels:
+        emit("hierarchy", levels[0], len(levels) >= lim["levels"], sql, n=len(levels), levels=levels)
     for a, b in combinations(dims, 2):
         pairs = [(r[0], r[1], (r[dims[a]], r[dims[b]])) for r in data
                  if r[dims[a]] is not None and r[dims[b]] is not None]
@@ -211,11 +220,18 @@ def summarize(data, fields, sql, emit):
             if inside:
                 support.setdefault(v, set()).add(k)
         total_sub, total_pop, best = sum(sub.values()), len(pairs), None
+        # Compute both marginals on the same complete pairs as the joint lift.
+        margins = [(Counter(v[i] for inside, _, v in pairs if inside),
+                    Counter(v[i] for _, _, v in pairs)) for i in (0, 1)]
         for v in sorted(sub):
             keys = len(support[v])
             if keys < lim["min_keys"]:
                 continue
             lift = sub[v]/total_sub / (pop[v]/total_pop)
+            marginal = max(m[v[i]]/total_sub / (p[v[i]]/total_pop)
+                           for i, (m, p) in enumerate(margins))
+            if lift < lim["pair_synergy"] * marginal:
+                continue
             if best is None or lift > best[1]:
                 best = (v, lift, keys)
         if best:
@@ -228,10 +244,17 @@ def picks(profile):
     result = []
     if any(p["signal"] == "size" and p["fired"] for p in profile):
         profile = [p for p in profile if p["signal"] == "size"]
-    for p in profile:
+    seen = set()
+    for p in sorted(profile, key=lambda x: x.get("lift", x.get("share_all", 0)), reverse=True):
         if not p["fired"]:
             continue
         r = rules[p["signal"]]
+        key = (r["rule"], p["field"])
+        if key in seen:
+            continue
+        seen.add(key)
+        if p.get("no_claims"):
+            r = dict(r, why_template="{n} member keys have no matching claims")
         values = {k: (format(v, ".1%") if k.startswith(("cov_", "share")) else
                       round(v, 2) if isinstance(v, float) else v) for k, v in p.items()}
         result.append(dict(r, profile_id=p["id"], field=p["field"], other=p.get("other"),

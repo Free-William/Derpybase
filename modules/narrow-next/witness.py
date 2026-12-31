@@ -83,9 +83,11 @@ def verify_numbers(profile, claims, keys):
             expected = dict(set_med=percentile(x, .5), all_med=percentile(y, .5),
                             iqr=percentile(y, .75)-percentile(y, .25))
         elif sig == "hierarchy":
-            expected = dict(n=len(set(x)))
+            expected = dict(n=len(p["levels"]))
         elif sig == "geo_spread":
-            expected = dict(n_places=len(set(x)), share=len(x)/len(sample), spread=len(set(x))/len(set(y)),
+            top = sorted(Counter(x).values(), reverse=True)[:3]
+            expected = dict(n_places=len(top), share=sum(top)/len(x), spread=len(set(x))/len(set(y)),
+                            baseline=sum(n*n for n in Counter(y).values())/len(y)**2,
                             hhi=sum(n*n for n in Counter(x).values())/len(x)**2)
         elif sig == "gone_value":
             assert p["value"] not in x
@@ -114,6 +116,18 @@ def exercise(c, root):
             raise AssertionError("accepted invalid keys")
     tiny = nn.save_flag(c, "member", keys=["member:M0000001"]*2, label="small", made_by="test", from_view="marks")
     assert [r["rule"] for r in nn.picks(nn.profile(c, tiny))] == ["P0"]
+    inactive = sorted({"member:"+r["member_id"] for r in raw(root, "dim_member")} -
+                      {r["claimants"] for r in claims})
+    assert len(inactive) >= nn.LIMIT["min_keys"]
+    zero = nn.save_flag(c, "member", keys=inactive, label="inactive", made_by="test", from_view="marks")
+    stopped = nn.profile(c, zero)
+    assert [r["rule"] for r in nn.picks(stopped)] == ["P0"]
+    try:
+        nn.make_mart(c, zero, stopped)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("zero-claim set built a mart")
     for name, members in cohorts.items():
         expr = flags[name]
         flag = nn.save_flag(c, "member", expr, name, "test", "Cedar")

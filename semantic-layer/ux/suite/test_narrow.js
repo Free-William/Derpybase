@@ -247,6 +247,15 @@ async function run() {
         sets: sv ? sv.querySelectorAll('.nn-set, .nn-set-line, .nn-zero-dot').length : 0
       };
     });
+    // GBHS alone is a marginal effect. Select one different device per school
+    // to witness a genuinely stronger joint lift in the same dataset.
+    SUITE_NARROW.setTake('A', true);
+    const devices = {GBHS:'Tablet', GBMS:'Laptop Computer', GBES:'Desktop Computer'};
+    const paired = SUITE.D['gb-students'].filter(r => devices[r.short_name] === r.device_away_from_school);
+    SUITE_NARROW.saveFromMark({rows:paired}, 'School and device');
+    const heat = document.querySelector('#narrow-rail .nn-card[data-rule="P7"] svg.nn-mini');
+    const pairCard = heat && {compare:heat.dataset.compare, ghosts:heat.querySelectorAll('.nn-ghost').length,
+                              sets:heat.querySelectorAll('.nn-set').length};
     // Also select GBES + GBMS where P9 (gone_value) fires directly as a Take A card
     SUITE_NARROW.setTake('A', true);
     const gbes = mks.find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'GBES');
@@ -265,10 +274,11 @@ async function run() {
     const p0Mode = SUITE_NARROW.compareModeFor({ rule: 'P0', signal: 'size', slots: 'rows of the set' });
     const allModes = ['time_span', 'time_shift', 'over_value', 'measure_shift', 'rare_field', 'geo_spread', 'pairs', 'hierarchy', 'gone_value', 'size']
       .map(sig => [sig, SUITE_NARROW.compareModeFor({ signal: sig, slots: '' })]);
-    return { takeACards, takeBCards, goneCards, p0Mode, allModes };
+    return { pairCard, takeACards, takeBCards, goneCards, p0Mode, allModes };
   });
   const p3Card = ghostCheck.takeACards.find(c => c.rule === 'P3');
-  const p7Card = ghostCheck.takeACards.find(c => c.rule === 'P7');
+  const p7Card = ghostCheck.pairCard;
+  ok(!ghostCheck.takeACards.some(c => c.rule === 'P7'), 'GBHS alone does not repeat marginal lift as a pair');
   const p9Card = ghostCheck.goneCards.find(c => c.rule === 'P9');
   ok(p3Card && p3Card.compare === 'lift-bar' && p3Card.ghosts >= 2 && p3Card.sets >= 2 && p3Card.refs >= 1 && p3Card.texts.some(t => /×/.test(t)),
     'Take A P3 (over_value) renders lift-bar against everyone ghost + 1x reference line (' + JSON.stringify(p3Card && p3Card.texts.slice(0, 6)) + ')');
@@ -359,7 +369,7 @@ async function run() {
     const out = SUITE_NARROW.saveFromSelection('Modules AAA + GGG Take B');
     return { filterKind: out.flag.filter[0], sigs: out.profile.signals.length };
   });
-  await p.waitForTimeout(120);
+  await p.waitForSelector('#narrow-pins path.nn-flow', {state:'attached', timeout:3000});
   const ridFlowCount = await p.evaluate(() => document.querySelectorAll('#narrow-pins path.nn-flow').length);
   ok(ridFlowSetup.filterKind === 'rid' && ridFlowSetup.sigs >= 2 && ridFlowCount >= 1,
     'Take B flow lines still pin to marks for rid snapshot flags (' + ridFlowCount + ' flow lines on ' + ridFlowSetup.sigs + ' objectives)');

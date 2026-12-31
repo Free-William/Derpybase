@@ -3152,3 +3152,24 @@ at,by,item,attr,value
 2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,revisit_if,a fresh blind set where phrase cues are most of the hits
 2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)"
 2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157"
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,ask,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,where,pr:171
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,stakes,costly
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,open
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,label,"Hold the answer, every reason joined, like every where (gap Q10)"
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,depth,built
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,evidence,"pr:171; BR1 gA1 holds in interpreter, Python and SQL"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,label,Missing counts as no: drop the row (PR 493 policy)
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,depth,shipped
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,evidence,pr:493; Derpish keep/count where/any where until 12-31
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,verdict,saved
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,revisit_if,"A program wants a lenient filter and says so out loud (a post-freeze word, or Studio's plain keep only), or holds swamp real work where a skipped row is known to be harmless"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,label,Keep returns kept rows plus a pile of undecided ones (Studio's checked keep only pattern)
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,depth,sketched
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,evidence,packs/studio-suite checked keep only; set aside
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,verdict,saved
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,revisit_if,"Downstream words learn to carry a pile, so totals can report rows left out instead of holding"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,chose,hold
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,why,"A total all three engines agree on and get wrong is the worst failure (BR1); matches rows/held-policy.csv and every where. Picked on Claude's recommendation, coordinator go 12-31 00:35Z; Will can reverse on PR 171"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,chosen
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,verdict,chosen

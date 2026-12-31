@@ -16,7 +16,13 @@ class Columns(unittest.TestCase):
     def test_missing_and_control_endings(self):
         self.db.execute("CREATE TABLE files(file)")
         sql = cc.to_sql(self.t, "folder for", "door", "files")
-        for name, reason in [(None, None), ("a.É", "needs Unicode case folding"),
+        # C53 C20 applies to a missing source column value as well as a field expression.
+        missing = "file name must be text"
+        key = "folder for", "door"
+        for result in (dl.run(self.t, *key, {"file": None}), cc.load_python(self.t, *key)(None)):
+            self.assertIsInstance(result, dl.Held)
+            self.assertEqual(result.note, missing)
+        for name, reason in [(None, missing), ("a.É", "needs Unicode case folding"),
                              ("a.É\x00", "control character in file name"),
                              ("a\x7f.É", "control character in file name")]:
             self.db.execute("DELETE FROM files")

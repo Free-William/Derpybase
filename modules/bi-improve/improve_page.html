@@ -155,7 +155,7 @@ svg.model text{font-family:var(--sans)}
 <script>const D=/*DATA*/null;</script>
 <script>
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOOP = [
   ['Take your semantic layer', 'built', 'This page: read a published data source (.tds, .tdsx or a workbook), keep it as rows, every field name kept. Or connect to the database itself (T1).', true],
   ['Gather what it needs', 'part', 'A read-only gathering pack the person runs where the data lives: SQL for the source database (run and tested), a Tableau Metadata API query (not yet run against a site), or a field-check workbook on locked-down sources. Every answer comes back in one five-column shape.'],

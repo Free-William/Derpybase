@@ -34,6 +34,18 @@ overrides skipped prerequisites only on a valid acyclic `needs:` graph; missing,
 conservatively excluded). Conditional steps still track possible `GITHUB_ENV` `PYTEST_ADDOPTS` writes for later steps
 while independent unconditional steps keep coverage credit.
 
+Only a workflow that runs on pull requests can vouch for a test, because this runner runs on every pull request: a
+workflow document whose `on:` lacks `pull_request` (push-only, schedule, `workflow_dispatch`, or
+`pull_request_target`, which runs the base branch's code) credits nothing. A `pull_request` `types:` list must keep
+`opened` and `synchronize`, a `branches:` filter must name `master`, `*` or `**` after its last negative pattern (even
+an unrelated exclusion such as `!release/**` withholds credit until one follows), and any `branches-ignore:` withholds
+credit. `paths:` filters still credit: a change outside the paths can break such a test unseen (a known, narrower gap).
+A job or step with `continue-on-error` set to anything but `false` or the constant `${{ false }}` credits nothing
+either, since a failing test there fails nothing; other expressions, strings (even `"false"`), null and 0 leave the test to fallback
+(cases in `rows/continue-on-error.csv`). Steps with tolerated failures still count as possible environment writers. Every committed workflow must declare `on:`; a fixture with no `on:` reads as before.
+These rules are rows in `rows/runner-rules.csv` (`pull_request_event_credit`, `pull_request_branches_credit`,
+`continue_on_error_withholds_credit`).
+
 It leaves out the paths in `rows/skip.csv` (each with its `kind` and `why`) and chooses each file's working directory
 **before** execution: every file runs from the repository root except exact legacy subfolder paths explicitly rostered
 in `rows/run-from-folder.csv` (with `why` and `until`), which run once from their own folder (no blind failure-triggered

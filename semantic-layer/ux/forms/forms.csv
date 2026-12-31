@@ -49,6 +49,8 @@ rig,pasta,Pasta,"Angel hair wiring that wiggles from each field to where it is u
 rig,bonkers,Bonkers,"Rainbow rivers for wiring, googly eyes on every chip, a hand of next steps and a sauce bar. Every piece still works",
 bar,off,Off,"No menu bar: menus open where you right-click",1
 bar,menus,Menus,"A File, Data and View menu bar. An item shows only when it can do something now, and a menu says why new items came in",
+bar,classic,Classic menus,"File, Edit, View, Insert, Format, Data, Window and Help, always in the same places; an item that can't act yet is greyed and says why",
+bar,ribbon,Ribbon,"The same menus as tabs with grouped buttons, as in Office and Power BI; double-click a tab to fold it",
 menu,pie,Pie wheel,"A weapon wheel: the disc around the pointer is cut into wedges, the whole of a direction is its wedge, and the hub names what you point at. Flick and let go to choose",
 menu,arc,Fan of cards,"The choices dealt as a hand of cards fanned over the pointer: point and the card rises, press it to play it",
 lift,soft,Soft,"A light shadow, as Studio used to ship",

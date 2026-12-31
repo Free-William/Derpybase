@@ -3221,3 +3221,14 @@ at,by,item,attr,value
 2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/admin,verdict,chosen
 2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/personal,verdict,saved
 2026-12-31T06:27:13Z,claude/enterprise-profile,fork:enterprise-locks/personal,revisit_if,If Will prefers people always own their interface (Studio's way)
+2026-12-31T07:18:52Z,claude/enterprise-profile,fork:enterprise-menus/classic,label,"Classic File…Help menu bar: every item always in its place, greyed with why (forms bar=classic)"
+2026-12-31T07:18:52Z,claude/enterprise-profile,fork:enterprise-menus/classic,depth,built
+2026-12-31T07:18:52Z,claude/enterprise-profile,fork:enterprise-menus/classic,evidence,branch:claude/enterprise-menus
+2026-12-31T07:18:52Z,claude/enterprise-profile,fork:enterprise-menus/classic,result,forms/test_classicbar.js 99/99; Enterprise opens with it
+2026-12-31T07:18:53Z,claude/enterprise-profile,fork:enterprise-menus/ribbon,depth,built
+2026-12-31T07:18:54Z,claude/enterprise-profile,fork:enterprise-menus/ribbon,evidence,branch:claude/enterprise-menus
+2026-12-31T07:18:54Z,claude/enterprise-profile,fork:enterprise-menus,chose,classic
+2026-12-31T07:18:54Z,claude/enterprise-profile,fork:enterprise-menus,why,"Studio's own menu bar hides items until they can act, which is the opposite of 'things in the usual places'; the classic bar keeps them put and greys them. Ribbon built from the same rows (?form.bar=ribbon); Will can switch"
+2026-12-31T07:18:54Z,claude/enterprise-profile,fork:enterprise-menus,status,chosen
+2026-12-31T07:18:54Z,claude/enterprise-profile,fork:enterprise-menus/classic,verdict,chosen
+2026-12-31T07:18:55Z,claude/enterprise-profile,fork:enterprise-menus/menubar,verdict,data

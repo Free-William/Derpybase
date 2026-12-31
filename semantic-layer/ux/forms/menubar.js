@@ -125,6 +125,6 @@ const was = window.commands;
 if (typeof was === 'function') window.commands = function(){ const out = was.apply(this, arguments); if (on()) out.unshift({k: 'Ask', t: 'Give me more view options', d: 'sizes, auto-arrange, phone and tablet previews', run: () => ask()}); return out; };
 for (const n of ['renderBuild', 'renderAll']){ const w = window[n]; if (typeof w === 'function') window[n] = function(){ const o = w.apply(this, arguments); if (on()) paint(); return o; }; }
 F.on(f => { if (f === 'bar'){ paint(); if (!on()){ frame = ''; size = 0; arranged = false; paintView(); } } });
-F.menubar = {open, ask, shown: m => shown(m).map(r => r.item), sources: () => [...sources().values()], get asked(){ return asked; }, get frame(){ return frame; }, reset(){ asked = false; frame = ''; size = 0; arranged = false; seen = {}; paintView(); paint(); }, do: k => DO[k] && DO[k]()};
+F.menubar = {test: w => !!(TEST[w] && TEST[w]()), open, ask, shown: m => shown(m).map(r => r.item), sources: () => [...sources().values()], get asked(){ return asked; }, get frame(){ return frame; }, reset(){ asked = false; frame = ''; size = 0; arranged = false; seen = {}; paintView(); paint(); }, do: k => DO[k] && DO[k]()};
 if (on()) setTimeout(paint, 0);
 })();

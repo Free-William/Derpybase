@@ -1,6 +1,6 @@
 style,name,theme,workspace,toolbuttons,toolsbar,density,shell,menu,drill,fields,shape,box,depth,lean,hold,aim,rig,lift,hover,deck,bar,adapt,suits
 studio,Studio default,studio,classic,words,guide,regular,desk,list,card,rich,studio,studio,flat,off,free,off,none,deep,tip,home,,,"How Studio ships: every tool at its home, with words"
-enterprise,Enterprise,boardroom,classic,words,guide,regular,desk,list,card,rich,studio,studio,flat,off,free,off,none,deep,tip,home,menus,ask,"Familiar corporate BI: fields on the left, a File and View menu bar, nothing moves or grows by itself, and Adapt asks before any change"
+enterprise,Enterprise,boardroom,classic,words,guide,regular,desk,list,card,rich,studio,studio,flat,off,free,off,none,deep,tip,home,classic,ask,"Familiar corporate BI: fields on the left, a File and View menu bar, nothing moves or grows by itself, and Adapt asks before any change"
 deepfocus,Deep focus,ink,focus,icons,grid,compact,stage,palette,glance,name,line,notch,flat,pull,free,grow,none,deep,tip,home,,,"Heads-down building: the chart fills the page, menus are typed, controls are bare lines"
 cockpit,Cockpit,terminal,classic,both,grid,compact,cockpit,pie,deep,rich,line,notch,block,pull,lock,lead,pilot,neon,hud,side,,,"Power users: every panel in view, actions as buttons beside the thing, details open deep"
 presenter,Presenter,stage,focus,words,guide,roomy,stage,radial,glance,name,pill,glass,lift,peek,lock,off,none,deep,tip,home,,,"Building live in a meeting or a classroom: a stage, big round targets, a ring menu"

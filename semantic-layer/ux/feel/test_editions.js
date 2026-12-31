@@ -33,11 +33,11 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const ent = await state(p);
   ok(ent.edition === 'enterprise', 'the page knows it is Enterprise', ent.edition);
   ok(ent.style === 'enterprise' && ent.theme === 'boardroom' && ent.ws === 'classic', 'Enterprise opens in its work style', ent);
-  const want = {shell: 'desk', menu: 'list', bar: 'menus', lean: 'off', aim: 'off', rig: 'none', hover: 'tip', deck: 'home'};
+  const want = {shell: 'desk', menu: 'list', bar: 'classic', lean: 'off', aim: 'off', rig: 'none', hover: 'tip', deck: 'home'};
   for (const [f, v] of Object.entries(want)) ok(ent.forms[f] === v, `Enterprise: ${f} is ${v}`, ent.forms[f]);
   ok(ent.level === 'ask', 'Enterprise: Adapt asks first', ent.level);
   ok(!ent.saved, 'an edition from the URL saves nothing', ent.saved);
-  ok(await p.evaluate(() => !!document.querySelector('#mbbar')), 'Enterprise shows its menu bar');
+  ok(await p.evaluate(() => !!document.querySelector('#clbar')), 'Enterprise shows its menu bar');
   for (const t of ['dash', 'build', 'flows']){ await p.evaluate(t => switchTab(t), t); await p.waitForTimeout(300);
     const a = await p.evaluate(() => FEEL.audit()); ok(a.length === 0, `Enterprise: no contrast failures on ${t}`, a.slice(0, 3)); }
   ok(p.errs.length === 0, 'Enterprise: no page errors', p.errs);

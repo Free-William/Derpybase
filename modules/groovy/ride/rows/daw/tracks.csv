@@ -1,0 +1,6 @@
+track,name,kind,color,bus,folder,step
+drums,Drums,drums,#ff6b6b,master,Rhythm,s1-01
+bass,Bass,synth,#ffd166,master,Rhythm,s1-01
+keys,Keys,synth,#7ae0ff,synths,Harmony,s1-02
+lead,Lead,synth,#9b8cff,synths,Harmony,s1-04
+chops,Chops,sampler,#5ee38b,master,Harmony,s2-06

@@ -1,0 +1,9 @@
+macro,label,target,from,to
+m1,Brightness,inst:lead.cutoff,600,6000
+m1,Brightness,strip:lead.high,-6,6
+m1,Brightness,inst:keys.cutoff,800,5000
+m2,Space,strip:keys.rev,0,0.8
+m2,Space,strip:lead.rev,0,0.8
+m2,Space,strip:lead.dly,0,0.7
+m3,Pump,strip:bass.duck,0,1
+m3,Pump,strip:keys.duck,0,0.7

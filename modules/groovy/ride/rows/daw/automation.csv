@@ -1,0 +1,10 @@
+param,bar,value
+bass.cutoff,4,300
+bass.cutoff,8,1400
+bass.cutoff,12,600
+bass.cutoff,16,2200
+master.gain,0,0.6
+master.gain,2,0.9
+song.tempo,0,118
+song.tempo,15,118
+song.tempo,16,112

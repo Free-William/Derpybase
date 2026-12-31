@@ -1,0 +1,30 @@
+feature,column,claimed,should_be,reason,source
+f02,ours,built,partial,"Drag and arrows work, but there is no way to type a tempo","daw.js RENDER.number + wire(); headless Chromium run"
+f08,ours,built,partial,"Drag moves the playhead silently; while playing the scheduler overwrites it; wheel and arrow keys do nothing","daw.js wire() jog branch, tick()"
+f16,ours,partial,held,"Scene names have no bar positions; there are no markers or sections on the timeline","rows/daw/scenes.csv; GRID.arrangement"
+f21,ours,partial,held,"st.edits is only an in-memory log; nothing can undo, and there is no control for it","daw.js set()"
+f23,ours,built,partial,"Piano roll is view-only; notes can't be added, moved or deleted","daw.js wire() grid branch"
+f24,ours,built,partial,"Step buttons are drawn but clicking does nothing","daw.js wire(); headless run"
+f25,ours,built,partial,"Velocity is played and shaded but cannot be edited","daw.js GRID.piano_roll"
+f26,ours,partial,held,"There is no quantise operation and no played-in note recording","daw.js (no quantise code)"
+f27,ours,built,partial,"Eight chords hard-coded in JS; ignores song.key and writes nothing to the song; with Drums focused it plays noise","daw.js wire() chord_pad"
+f29,ours,partial,held,"Not wired into this ride at all","feature row's own note"
+f30,ours,built,partial,"render() never calls automate(), so export ignores it; it also overwrites the Master control during playback","daw.js automate(), tick(), render(); headless run"
+f43,ours,built,partial,"Bend and mod are read only when a note is scheduled, so sounding notes don't bend or vibrate","daw.js synth()"
+f44,ours,built,partial,"Relative drag; affects only later notes, and on every synth rather than the focused one","daw.js wire(), synth()"
+f57,ours,built,partial,"A needle drawn on peak x 0.9; no VU averaging or ballistics","daw.js LIVE['live.level']"
+f58,ours,partial,held,"Same peak x 0.9 value as the VU; no K-weighting, no short-term window, no LUFS","daw.js LIVE['live.level']"
+f67,ours,built,held,"Blank canvas: peaksFromRender() is never called; click-to-seek is also absent","daw.js mount; headless run"
+f69,ours,built,partial,"No export button; only the console call, and the render drops automation","rows/daw/panel.csv; daw.js render()"
+f70,ours,partial,held,"MIDI is not wired into this ride","modules/groovy/musicxml.js (grep)"
+f71,ours,built,partial,"Rows are baked in at build time; no save or load, so edits are lost on reload","build.py; daw.js"
+f76,ours,built,partial,"Arrows (and wheel) can't move stepped Wave/Octave because the step rounds back; jog and Browse ignore keys","daw.js wire(), from01(); headless run"
+f77,ours,built,partial,"The CSS rule stops only CSS animation and transitions; canvas visualisers, pad flashes and playhead keep moving","daw.css; daw.js frame()"
+f18,logic,no,yes,"Logic has pattern regions (Step Sequencer) on the timeline","product knowledge, not web-verified"
+f19,fl,no,yes,"FL Playlist Performance Mode triggers clips live in any order",https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_performance.htm
+f20,fl,no,yes,"Performance Mode can record the launched clips into the Playlist",https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/playlist_performance.htm
+f22,fl,no,yes,"FL Playlist tracks can be grouped",https://www.image-line.com/fl-studio-news/fl-studio-2025-2
+f57,fl,no,yes,"Wave Candy's Peak meter mode offers a VU reading (third-party wiki)",https://lynx-share.com/wiki/built-in/fx-wave-candy/
+f57,logic,yes,no,"Level Meter modes are Peak, RMS and True Peak combinations; no VU listed",https://support.apple.com/guide/logicpro/lgcef24f3e79/mac
+f75,logic,no,yes,"Quick Help describes whatever is under the pointer",https://support.apple.com/en-asia/guide/logicpro/lgcpdbfc021c/10.7.3/mac
+f75,fl,no,yes,"The Hint bar describes the control under the pointer",https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/toolbar_panels.htm

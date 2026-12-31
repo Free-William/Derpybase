@@ -706,6 +706,50 @@ class Rights(unittest.TestCase):
             self.assertEqual(rec["columns"]["alice@heronwood.example"], {"claim.dx": "hide", "claim.member": "mask"})
             self.assertEqual(rec["filter"], "USERNAME() = [Login]")
 
+    def test_a_shared_login_refuses_both_exports(self):
+        # C86-R4 (antigravity 12-31): a second principal with alice's login (case and a space aside) raised her Tableau
+        # pairs 8 -> 24 and put her in 2 Power BI roles, whose OLS unions hide into show. It got past r.approve here
+        # (k.approve straight), so the export refuses on its own.
+        at = "2026-12-12T07:00Z"
+        r._stage_admit(self.c, "twin", rows(("user:mallory", "rights.kind", "user"),
+                                            ("user:mallory", "rights.login", " Alice@Heronwood.example"),
+                                            ("grant:mallory-view", "rights.principal", "user:mallory"),
+                                            ("grant:mallory-view", "rights.object", "project:claims"),
+                                            ("grant:mallory-view", "rights.capability", "view"),
+                                            ("grant:mallory-view", "rights.effect", "allow")), at, "user:pat", r.STRICT)
+        for ent in ("user:mallory", "grant:mallory-view"):
+            k.approve(self.c, ent, "user:sam", "twin-" + ent, at)
+        for write in (lambda out: r.write_tableau(self.c, "claim", "claim.id", out, at),
+                      lambda out: r.write_powerbi(self.c, "claim", "Claims", out, at)):
+            with tempfile.TemporaryDirectory() as out:
+                with self.assertRaises(k.Refusal) as e:
+                    write(out)
+                self.assertIn("alice@heronwood.example", str(e.exception))
+                self.assertIn("user:mallory", str(e.exception))
+                self.assertEqual(os.listdir(out), [])   # nothing half-written
+        # the old clash doesn't block a principal with a login of its own, nor the fix of the clash itself
+        at2 = "2026-12-12T07:05Z"
+        r.propose(self.c, "zed", rows(("user:zed", "rights.kind", "user"), ("user:zed", "rights.login", "zed@heronwood.example")),
+                  at2, "user:pat")
+        r.approve(self.c, "user:zed", "user:sam", "zed-ok", at2)
+        r.propose(self.c, "fix", rows(("user:mallory", "rights.login", "mallory@heronwood.example")), at2, "user:pat")
+        r.approve(self.c, "user:mallory", "user:sam", "fix-ok", at2)
+        with tempfile.TemporaryDirectory() as out:
+            rec = r.write_tableau(self.c, "claim", "claim.id", out, at2)
+            self.assertTrue(rec["pairs"])
+
+    def test_approve_refuses_a_login_another_principal_has(self):
+        # C86-R4: the collision is stopped where it would come in; a login of its own approves as before
+        at = "2026-12-12T07:00Z"
+        r.propose(self.c, "twin", rows(("user:mallory", "rights.kind", "user"),
+                                       ("user:mallory", "rights.login", "ALICE@heronwood.example")), at, "user:pat")
+        with self.assertRaises(k.Refusal) as e:
+            r.approve(self.c, "user:mallory", "user:sam", "twin-ok", at)
+        self.assertIn("shared by user:alice, user:mallory", str(e.exception))
+        r.propose(self.c, "own", rows(("user:mallory", "rights.login", "mallory@heronwood.example")), at, "user:pat")
+        r.approve(self.c, "user:mallory", "user:sam", "own-ok", at)
+        self.assertEqual(r.Rights(self.c, known_at=at).approved_ents["user:mallory"]["login"], "mallory@heronwood.example")
+
     def test_random_rule_sets_export_twin_agrees(self):
         """Fork twin: the flattened table + the tool-side filter (simulate_native) and the evaluator agree on random
         worlds, deny rules, nested groups and management trees included."""

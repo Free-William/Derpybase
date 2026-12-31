@@ -151,6 +151,11 @@ def approve(conn, entity, by, decision_id, at):
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
     if not snap.can(by, "set_rights", "rights")["allowed"]:
         problems.append("%s doesn't hold set_rights" % by)
+    # a login another principal already has would make two principals one person to a BI tool (C86-R4)
+    # (the login this approval makes true: the latest proposed one, else the approved one; snap.ents puts approved first)
+    pending = conn.execute("SELECT value FROM current WHERE entity=? AND attr='rights.login' AND approval='proposed' "
+                           "ORDER BY stmt_id DESC LIMIT 1", (entity,)).fetchone()
+    problems += login_clashes(snap, (entity, pending[0] if pending else (snap.approved_ents.get(entity) or {}).get("login")))
     if problems:
         raise k.Refusal(problems)
     return k.approve(conn, entity, by, decision_id, at)
@@ -480,7 +485,33 @@ def _export_users(snap, kind, left_out=None):
         elif left_out is not None:
             left_out.append({"principal": p, "login": (snap.approved_ents.get(p) or {}).get("login"),
                              "why": "no column to show or mask: aggregate only, never row by row"})
+    clash = login_clashes(snap)
+    if clash:
+        raise k.Refusal(clash + ["the BI tool knows a person only by login: export refused"])
     return out
+
+
+def _login_key(login):
+    return str(login).strip().casefold()
+
+
+def login_clashes(snap, extra=None):
+    """Logins two principals share, case and edge spaces aside. Tableau and Power BI know a person only by login, so
+    a shared one hands the union of both principals' rows (and, in Power BI, two roles, whose OLS unions to show) to
+    whoever signs in with it. Every principal counts, not only the exported ones: one left out still makes the login
+    ambiguous (C86-R4, antigravity 12-31). `extra` is a (principal, login) about to be approved: its approved login
+    gives way to the new one, and only clashes with it are named, so an old clash elsewhere can't block the fix."""
+    by = {}
+    for p in snap.principals():
+        login = (snap.approved_ents.get(p) or {}).get("login")
+        if login and not (extra and p == extra[0]):
+            by.setdefault(_login_key(login), set()).add(p)
+    if extra:
+        if not extra[1]:
+            return []
+        by.setdefault(_login_key(extra[1]), set()).add(extra[0])
+    return ["login %r is shared by %s" % (key, ", ".join(sorted(ps))) for key, ps in sorted(by.items())
+            if len(ps) > 1 and (not extra or extra[0] in ps)]
 
 
 def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):

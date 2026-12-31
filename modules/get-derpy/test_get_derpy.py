@@ -139,6 +139,10 @@ class Detect(unittest.TestCase):
             for arg in ('"x\\" & whoami', "a^b", "%PATH%", "a!b!"):
                 out = g.run("derpy %s" % ("'" + arg + "'"))
                 self.assertIn("refused", out, arg)
+            g.shutil.which = lambda name: None          # "probe.cmd." / "probe.cmd ": which finds nothing
+            self.assertIn("not found", g.run("probe.cmd. '\"x\\\" & whoami'"))
+            g.shutil.which = lambda name: "C:/x/probe.cmd. "
+            self.assertIn("refused", g.run("probe '%PATH%'"))
             self.assertEqual(calls, [])
         finally:
             g.shutil.which, g.subprocess.run = real_which, real_run

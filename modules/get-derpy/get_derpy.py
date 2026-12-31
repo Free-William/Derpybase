@@ -207,11 +207,15 @@ def run(cmd, timeout=20):
     except ValueError as e:
         return "refused: %s" % e
     exe = shutil.which(argv[0])   # Windows: finds derpy.cmd / wsl.exe on PATH without cmd.exe
-    if exe and exe.lower().endswith((".cmd", ".bat")) and any(set(w) & CMD_META for w in argv[1:]):
+    if not exe:
+        # never hand an unresolved name to CreateProcess: Windows drops trailing dots and spaces ("x.cmd.") and
+        # would then start a .cmd through cmd.exe with arguments the check below never saw (PR 178 review)
+        return "not found (%s)" % argv[0]
+    if exe.rstrip(" .").lower().endswith((".cmd", ".bat")) and any(set(w) & CMD_META for w in argv[1:]):
         # Windows starts a .cmd/.bat through cmd.exe even without shell=True, and cmd.exe reads these inside quotes
         return "refused: an argument to %s holds a character cmd.exe would act on" % os.path.basename(exe)
     try:
-        p = subprocess.run([exe or argv[0]] + argv[1:], capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run([exe] + argv[1:], capture_output=True, text=True, timeout=timeout)
         return (p.stdout or p.stderr or "").strip()
     except (OSError, subprocess.SubprocessError) as e:
         return "not found (%s)" % e.__class__.__name__

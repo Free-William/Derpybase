@@ -106,6 +106,12 @@ jobs:
           python modules/process-log/flows/flows.py check
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git show "origin/${{ github.base_ref }}:modules/process-log/rows/changes.csv" > /tmp/base-changes.csv 2>/dev/null || : > /tmp/base-changes.csv
+          # The base branch must be there (a missing one used to compare against nothing); a file it doesn't have yet starts empty.
+          git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null || { echo "origin/$BASE_REF isn't fetched" >&2; exit 1; }
+          if git cat-file -e "origin/$BASE_REF:modules/process-log/rows/changes.csv"; then
+            git show "origin/$BASE_REF:modules/process-log/rows/changes.csv" > /tmp/base-changes.csv
+          else : > /tmp/base-changes.csv; fi
           python modules/process-log/process.py append-only --base /tmp/base-changes.csv

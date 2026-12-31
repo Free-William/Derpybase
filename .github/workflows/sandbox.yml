@@ -5,6 +5,9 @@ on:
     paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/rows/**", "kernel/examples/**", "site/apps.csv", "site/build_site.py", ".github/workflows/sandbox.yml"]
   pull_request:
     paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/rows/**", "kernel/examples/**", "site/apps.csv", "site/build_site.py", ".github/workflows/sandbox.yml"]
+permissions:
+  contents: read
+
 jobs:
   sandbox:
     runs-on: ubuntu-latest

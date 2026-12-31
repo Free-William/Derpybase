@@ -1510,10 +1510,25 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         return "%d released by %s (%d into history behind a newer word), %d carried forward" % (
             counts["released"], decision_id, counts["overtaken"], counts["carried"])
 
+    failed_release = False
+
+    def finish(c):
+        nonlocal failed_release
+        try:
+            return finalize(c)
+        except Refusal:
+            raise
+        except Exception:
+            failed_release = True
+            raise
+
     try:
-        result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
+        result = admit(conn, new_batch_id, learned_at, policy, finalize=finish, retry_of=retry_of)
     except BaseException:
-        # This batch was empty under the same writer lock. Preserve admission's refusal receipt.
+        # A failed release needs its staged evidence alongside the rollback receipt.
+        # A refused input (C91) still leaves the batch ID free for correction.
+        if failed_release:
+            raise
         conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))
         raise
     result["released"] = counts["released"]

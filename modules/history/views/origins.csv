@@ -713,3 +713,7 @@ at,kind,ref,title
 2026-12-30,rule,process:68 P30,"Reworded: anything parked 'until X' goes into the tasks log when it is parked, with wake_on naming X in a form the sweep can test (pr:N, date:, item:ID=status, "
 2026-12-31,rule,process:69 P56,"Reworded: any decline or pause, not only a safety stop, says in the same reply exactly what the agent saw (file, line or input) and why; a suspected hole goes o"
 2026-12-31T00:49:13Z,fork,fork:tongue-held-row-test,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"
+2026-12-31T21:27:01Z,fork,fork:ai-extract-format,What shape does an AI extract of the semantic layer take?
+2026-12-31T21:27:04Z,fork,fork:ai-extract-scope,"Task-scoped extract per recipe, or the whole layer every time?"
+2026-12-31T21:27:07Z,fork,fork:ai-extract-budget,"When an extract is over budget, what goes first?"
+2026-12-31T21:29:49Z,fork,fork:layer-pack-format,"What file holds the main semantic layer that every extract (AI, Tableau, Power BI) is a projection of?"

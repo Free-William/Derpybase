@@ -18,6 +18,26 @@ SKIPS = [{"path": "apps/rowapp/blind2/", "kind": "frozen", "why": "sealed"},
 
 
 class UnrunTests(unittest.TestCase):
+    def test_continue_on_error(self):
+        with open(os.path.join(unrun.HERE, "rows", "continue-on-error.csv"), encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                with self.subTest(case=row["case"]):
+                    step = {"run": "python test_x.py"}
+                    job = {"runs-on": "ubuntu-latest", "steps": [step]}
+                    for obj, field in ((job, "job_yaml"), (step, "step_yaml")):
+                        if row[field]:
+                            obj["continue-on-error"] = yaml.safe_load(row[field])
+                    doc = yaml.safe_dump({"on": "pull_request", "jobs": {"check": job}})
+                    self.assertEqual(unrun.named_in_workflows("test_x.py", doc), row["credit"] == "1")
+
+        # A tolerated writer can still change a later pytest invocation.
+        steps = """- run: echo PYTEST_ADDOPTS=-kfoo >> "$GITHUB_ENV"
+  continue-on-error: true
+- run: python -m pytest test_x.py
+- run: python test_y.py
+"""
+        self.assertEqual(unrun.plan(["test_x.py", "test_y.py"], steps, []), (["test_x.py"], []))
+
     def test_heredoc_coverage(self):
         with open(os.path.join(unrun.HERE, "rows", "heredoc-cases.csv"), encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
@@ -1238,14 +1258,15 @@ class UnrunTests(unittest.TestCase):
         # C96 (antigravity-derpy 12-31 trio review): continue-on-error true on a job or step let a failing test
         # pass the workflow while still taking credit. Only absent or provably false values credit.
         path = "test_x.py"
-        for val in (True, "true", "${{ true }}", "${{ matrix.experimental }}", 1, "yes", "", None):
+        for val in (True, "true", "${{ true }}", "${{ matrix.experimental }}", 1, "yes", "", None,
+                    "false", "FALSE", "${{ false }}", "${{  false  }}", 0):
             for scope in ("job", "step"):
                 st = {"run": "python " + path}
                 jb = {"runs-on": "ubuntu-latest", "steps": [st]}
                 (jb if scope == "job" else st)["continue-on-error"] = val
                 doc = {"on": "pull_request", "jobs": {"check": jb}}
                 self.assertEqual(unrun.plan([path], yaml.safe_dump(doc), []), ([path], []), f"{scope} {val!r}")
-        for val in (False, "false", "FALSE", "${{ false }}", "${{  false  }}"):
+        for val in (False,):
             for scope in ("job", "step"):
                 st = {"run": "python " + path}
                 jb = {"runs-on": "ubuntu-latest", "steps": [st]}

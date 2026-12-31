@@ -39,8 +39,9 @@ workflow document whose `on:` lacks `pull_request` (push-only, schedule, `workfl
 `pull_request_target`, which runs the base branch's code) credits nothing. A `pull_request` `types:` list must keep
 `opened` and `synchronize`, a `branches:` filter must name `master`, `*` or `**`, and any `branches-ignore:` withholds
 credit. `paths:` filters still credit: a change outside the paths can break such a test unseen (a known, narrower gap).
-A job or step with `continue-on-error` set to anything but `false` (or `${{ false }}`) credits nothing either, since a
-failing test there fails nothing. Every committed workflow must declare `on:`; a fixture with no `on:` reads as before.
+A job or step with `continue-on-error` set to anything but the literal boolean `false` credits nothing either, since a
+failing test there fails nothing; expressions (even `${{ false }}`), strings, null and 0 leave the test to fallback
+(cases in `rows/continue-on-error.csv`). Steps with tolerated failures still count as possible environment writers. Every committed workflow must declare `on:`; a fixture with no `on:` reads as before.
 These rules are rows in `rows/runner-rules.csv` (`pull_request_event_credit`, `pull_request_branches_credit`,
 `continue_on_error_withholds_credit`).
 

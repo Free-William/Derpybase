@@ -188,18 +188,12 @@ def _runs_on_pull_request(doc):
 
 
 def _continues_on_error(obj):
-    """True unless a job or step omits `continue-on-error` or sets it provably false: with it, a failing test
-    fails nothing, so the step can't vouch for the file. An expression (matrix.experimental, say) may be true."""
-    if not isinstance(obj, dict) or "continue-on-error" not in obj:
+    """True unless a job or step omits `continue-on-error` or sets it to the YAML boolean false: with it, a failing
+    test fails nothing, so the step can't vouch for the file. Any expression or string (matrix.experimental, even
+    `${{ false }}` or a quoted "false") fails closed to the fallback, as does null or 0 (codex-derpy C96 rows)."""
+    if not isinstance(obj, dict):
         return False
-    v = obj["continue-on-error"]
-    if v is False:
-        return False
-    if isinstance(v, str):
-        s = v.strip()
-        m = re.fullmatch(r"\$\{\{\s*(.*?)\s*\}\}", s, re.S)
-        return (m.group(1) if m else s).strip().lower() != "false"
-    return True
+    return obj.get("continue-on-error", False) is not False
 
 
 def _job_needs(job):

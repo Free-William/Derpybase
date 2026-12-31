@@ -32,7 +32,10 @@ NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 def git_safe(*a, cwd=None, stdin_text=None):
     """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
-    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*"] + list(a),
+    # protocol.ext.allow and core.fsmonitor: a second belt against a planted config when a person runs this on
+    # the host (the five-minute check itself never runs git in the workspace mirror: connect.mirror_refs)
+    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*",
+                        "-c", "protocol.ext.allow=never", "-c", "core.fsmonitor=false"] + list(a),
                        cwd=str(cwd) if cwd is not None else None,
                        input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout, r.stderr
@@ -44,7 +47,8 @@ def default_mirror():
 
 
 def validate_ref(ref):
-    if not (MIRROR_REF_OK.fullmatch(ref) and not ref.startswith(("/", ".", "-")) and ".." not in ref and "//" not in ref):
+    if not (MIRROR_REF_OK.fullmatch(ref) and not ref.startswith(("/", ".", "-")) and ".." not in ref
+            and "//" not in ref and not ref.endswith(("/", ".lock"))):
         raise ValueError("invalid ref name: %r" % ref)
 
 

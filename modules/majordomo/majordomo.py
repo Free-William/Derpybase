@@ -16,6 +16,7 @@ timers are rows (duty-kinds.csv) and the witness test is rows (witness.csv). Thi
 - the monitor is the box's five-minute link check (connect.tick), which runs outside every agent; no new startup
   entry or scheduled task is needed.
 """
+import calendar
 import csv
 from datetime import datetime
 import hashlib
@@ -434,7 +435,30 @@ def read_inbox(md, inbox, done_dir=None):
     out = []
     if not inbox.is_dir():
         return out
+    work = inbox.parent
+
+    def linked(p):
+        """A link a sandbox planted (to the person's files) is never read or written through (AG-P0-6c)."""
+        p = Path(p)
+        if p.is_symlink() or getattr(p, "is_junction", lambda: False)():
+            return True
+        if not p.exists():
+            return False
+        try:                                      # relative_to, not a string prefix: /work-secret isn't /work
+            p.resolve().relative_to(work.resolve())
+            return False
+        except ValueError:
+            return True
+    if linked(inbox):
+        return out
     for f in sorted(inbox.glob("*.json")):
+        if linked(f):
+            try:
+                f.unlink()
+            except OSError:
+                f.rmdir()                               # a Windows junction named *.json
+            out.append((f.name, {"ok": False, "refused": "a_link_is_never_followed"}))
+            continue
         if not f.is_file():
             continue
         try:
@@ -451,6 +475,11 @@ def read_inbox(md, inbox, done_dir=None):
         except (ValueError, OSError, AttributeError) as e:
             res, sub = {"ok": False, "refused": "unreadable: %s" % e}, "refused"
         dest = inbox / sub
+        if linked(dest):                                # a planted link goes; the real folder is made below
+            try:
+                dest.unlink()
+            except OSError:
+                dest.rmdir()                            # a Windows junction
         dest.mkdir(exist_ok=True)
         stem = f.stem
         n = 0

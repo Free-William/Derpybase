@@ -356,6 +356,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const anyLabels = await p.evaluate(() => [...document.querySelectorAll('#v-dash svg text')].filter(t => t.getAttribute('visibility') !== 'hidden' && t.textContent.trim()).length);
   check('no visible chart label on the dashboard renders under 11px, and labels are still drawn', !tiny.length && anyLabels > 20, {tiny: tiny.slice(0, 6), anyLabels});
 
+  // 11. a donut's legend names every slice: in a dashboard tile the legend was scaled down, enlarged to 11px, and the
+  // enlarged rows overlapped, so every other name (East Calder Medicaid) was hidden while its swatch stayed
+  const donut = await p.evaluate(async () => {
+    state.dash.push(Object.assign(specOf(), {title: 'Donut legend check', rows: ['payer'], vals: ['paid'], filters: [], viz: 'pie'})); renderDash();
+    await new Promise(r => setTimeout(r, 500));
+    const t = [...document.querySelectorAll('#tiles .tile')].pop();
+    const seen = el => el.getBoundingClientRect().width > 0 && el.getAttribute('visibility') !== 'hidden' && getComputedStyle(el).visibility !== 'hidden';
+    const shown = [...t.querySelectorAll('svg text, .pie-leg *')].filter(seen).map(e => e.textContent.trim());
+    const out = ['Bluebonnet Mutual', 'Heronwood Advantage', 'East Calder Medicaid'].filter(nm => !shown.some(x => x === nm));
+    t.querySelectorAll('.pie-leg span').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) out.push('cut off: ' + e.textContent); });
+    state.dash.pop(); renderDash(); return out;
+  });
+  check("a donut tile's legend shows every slice's name", donut.length === 0, donut);
+
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} dashboard checks passed`);

@@ -77,6 +77,20 @@ sysm, user = qa1.card_text(S, "lib3")
 check("card has request", "Eastside branch collect" in user and '"fine_cents"' in user)
 check("card leaks no expect or note", "900 cents" not in sysm + user)
 
+# 7b. the Q09 widen rows (W4-W7) turn BE1's near-miss shapes into core lines that compute the gold answers
+cols = [c["column"] for c in S.columns]
+near = {"lib3": [{"program": "eastside fines", "takes": ["loans"], "lines": [
+            '1. *east* is those of *loans* for which *branch* is "Eastside".',
+            "2. *cents* is the *fine_cents* of each of *east*.", "3. *total* is all the *cents* added up.",
+            "4. *answer* is *total* divided by 100."]}],
+        "lib4": [{"program": "dvds by branch", "takes": ["loans"], "lines": [
+            '1. *dvds* is those of *loans* for which *kind* is "dvd".',
+            "2. *answer* is how many times each of *branch* appears in *dvds*."]}]}
+for item, progs in near.items():
+    wide, used = qa1.widen(progs, cols)
+    r = qa1.score(S, [reply(item, programs=progs)], widened=True)[0]
+    check("widen %s reads and is right (%s)" % (item, ",".join(used)), r["read"] == "yes" and r["right"])
+
 # 8. the flowchart that runs: the natural "came back early" sends the 4 still-out loans down the blank lane
 import csv, runflow, tempfile  # noqa: E401,E402
 out = tempfile.mkdtemp()

@@ -198,8 +198,10 @@ def widen(programs, columns):
                 if not m:
                     continue
                 d = m.groupdict()
-                col = d["col"]
-                if r["helper"] == "test":
+                col = d.get("col")
+                if r["helper"] == "none":   # a plain reorder into the core wording, no helper
+                    line = r["becomes"].format(**d)
+                elif r["helper"] == "test":
                     body, slug = _val(d["val"])
                     hname = "%s is %s" % (col, slug)
                     if hname not in helpers:
@@ -223,12 +225,17 @@ def widen(programs, columns):
                             line = "%s. *%s* is %s." % (d["n"], d["name"], test)
                     else:
                         line = r["becomes"].format(**d)
-                else:
-                    hname = "%s of" % col
-                    helpers.setdefault(hname, {"program": hname, "takes": ["row"],
-                                               "lines": ['1. *answer* is the "%s" of *row*.' % col]})
+                else:   # "read": every column the rule names gets its own reader, "<col> of"
+                    for k in sorted(d):
+                        if k.startswith("col") and d[k]:
+                            hname = "%s of" % d[k]
+                            helpers.setdefault(hname, {"program": hname, "takes": ["row"],
+                                                       "lines": ['1. *answer* is the "%s" of *row*.' % d[k]]})
                     d["list_or_input"] = d.get("list") or p["takes"][0]
                     line = r["becomes"].format(**d)
+                parts = line.split("\\n")   # a rule may become more than one line (a literal \n in becomes)
+                lines += parts[:-1]
+                line = parts[-1]
                 used.append(r["rule"])
                 break
             lines.append(line)

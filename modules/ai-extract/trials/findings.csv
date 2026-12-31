@@ -1,0 +1,8 @@
+id,run,finding,what_changed,status
+F1,r1,"Without the extract, Haiku got 12/18 and Sonnet 13/18; with the task extract both got 17/18 (full extract the same)",nothing (measurement),kept
+F2,r1,"Both models matched 'Pneumonia' with ILIKE in the extract arms and pulled in 'Aspiration pneumonia'; the schema arm's sample rows happened to show the exact label",S9 Values section + rule R13 (=, not LIKE) with a gate pattern,fixed (tuned on r1)
+F3,r1,"Our own meaning row was wrong: gw-suspects.gate_holds counts every gate event (holds AND notes), not held lines. Sonnet (schema arm) trusted the column and answered 106 instead of 86",trail_fields.csv row reworded,fixed
+F4,r1,"Asked for December 2026, both schema-arm models summed a month that doesn't exist and got NULL instead of saying 'not recorded'; extract arms refused via R07",gate G5 (empty result must refuse),fixed (tuned on r1)
+F5,r1,"Schema-arm models refused answerable questions (Q12 HCC 2026, Q15 held for dates) because nothing told them where those facts live; over-refusal is the mirror of guessing",nothing (the extract's key flags and holds are the fix),kept
+F6,r1,"With the gate checks as first built (G1-G4), the gate caught 0 of 14 wrong answers; after adding G5 and R13 it catches 6 of 14, with 1 false flag (a citation spelled differently). Most misses are wrong filters that only meaning rows prevent",G5 + R13,open: blind set needed to measure the gate honestly
+F7,r2,"After F2-F4, Haiku and Sonnet scored 18/18 on extract and full arms. TUNED-ON: same questions, so this shows the fixes work, not that the extract generalizes",nothing,open: needs a fresh blind question set from another family

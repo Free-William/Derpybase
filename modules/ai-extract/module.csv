@@ -1,0 +1,6 @@
+key,value
+id,ai-extract
+version,0.1.0
+kind,pack
+title,"AI extracts: a task-scoped slice of the complete semantic layer, sized so a small model can read all of it"
+needs,data/examples/gearwell/lite (suite data in semantic-layer/ux/suite/data)

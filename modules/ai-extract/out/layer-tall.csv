@@ -1,0 +1,992 @@
+kind,id,attr,value
+table,gw-member,file,gw-member.csv
+table,gw-member,view,gw_member
+table,gw-member,grain,one row per member
+table,gw-member,key,member
+table,gw-member,about,"The dimension every other table meets on: segment, county, status, newest risk, everything paid 2022 to 2026"
+table,gw-month,file,gw-month.csv
+table,gw-month,view,gw_month
+table,gw-month,grain,one row per member and covered month
+table,gw-month,key,member|month
+table,gw-month,about,"The star's fact: what the plan paid each covered month, split by setting. Months 2022-01 to 2026-11"
+table,gw-year,file,gw-year.csv
+table,gw-year,view,gw_year
+table,gw-year,grain,one row per member and year
+table,gw-year,key,member|year
+table,gw-year,about,"Risk score, frailty, chronic conditions and use per member and year: its own grain"
+table,gw-stays,file,gw-stays.csv
+table,gw-stays,view,gw_stays
+table,gw-stays,grain,one row per hospital stay
+table,gw-stays,key,member|admitted
+table,gw-stays,about,"Hospital stays with transfers merged: reason, days, way in, back within 30 days"
+table,gw-facts,file,gw-facts.csv
+table,gw-facts,view,gw_facts
+table,gw-facts,grain,one row per member and fact
+table,gw-facts,key,member|kind|fact
+table,gw-facts,about,"The tall side: chronic conditions, risk factors (HCCs), care events, risk tiers, frailty, with years seen"
+table,gw-family,file,gw-family.csv
+table,gw-family,view,gw_family
+table,gw-family,grain,one row per member and relative (each pair listed both ways)
+table,gw-family,key,member|relative
+table,gw-family,about,Relatives who are also members: a network
+table,gw-care,file,gw-care.csv
+table,gw-care,view,gw_care
+table,gw-care,grain,one row per member and care-team role
+table,gw-care,key,member|role
+table,gw-care,about,"Each member's primary care doctor, home hospital and nursing home"
+table,gw-trail,file,gw-trail.csv
+table,gw-trail,view,gw_trail
+table,gw-trail,grain,one row per event in a member's data history
+table,gw-trail,key,member_id|learned|ref
+table,gw-trail,about,"Lineage receipts: where every value came from (feed, file, line), what changed after the fact, what the gate held and why"
+table,gw-suspects,file,gw-suspects.csv
+table,gw-suspects,view,gw_suspects
+table,gw-suspects,grain,one row per member worth a closer look
+table,gw-suspects,key,member_id
+table,gw-suspects,about,"Counts of reality flags, gate holds, after-the-fact changes and planted tests per member"
+field,gw-member.member,dataset,gw-member
+field,gw-member.member,field,member
+field,gw-member.member,kind,dim
+field,gw-member.member,label,Member
+field,gw-member.member,about,"The robot's name and model, the key every other table meets on"
+field,gw-member.member,source_field,members.first_name + last_name + model
+field,gw-member.member_id,dataset,gw-member
+field,gw-member.member_id,field,member_id
+field,gw-member.member_id,kind,label
+field,gw-member.member_id,label,Member id
+field,gw-member.member_id,about,The plan's own member id
+field,gw-member.member_id,source_field,members.member_id
+field,gw-member.sex,dataset,gw-member
+field,gw-member.sex,field,sex
+field,gw-member.sex,kind,dim
+field,gw-member.sex,label,Sex
+field,gw-member.sex,about,From the roster
+field,gw-member.sex,source_field,members.sex
+field,gw-member.age_band,dataset,gw-member
+field,gw-member.age_band,field,age_band
+field,gw-member.age_band,kind,dim
+field,gw-member.age_band,label,Age band
+field,gw-member.age_band,about,Age in November 2026 by ten years
+field,gw-member.age_band,source_field,members.dob
+field,gw-member.county,dataset,gw-member
+field,gw-member.county,field,county
+field,gw-member.county,kind,dim
+field,gw-member.county,label,County
+field,gw-member.county,about,Ohio county (real county codes; places inside are invented)
+field,gw-member.county,source_field,members.county_fips
+field,gw-member.segment,dataset,gw-member
+field,gw-member.segment,field,segment
+field,gw-member.segment,kind,dim
+field,gw-member.segment,label,Segment
+field,gw-member.segment,about,Latest eligibility segment (rate cell)
+field,gw-member.segment,source_field,members.segment_last
+field,gw-member.first_segment,dataset,gw-member
+field,gw-member.first_segment,field,first_segment
+field,gw-member.first_segment,kind,dim
+field,gw-member.first_segment,label,First segment
+field,gw-member.first_segment,about,Segment when they joined
+field,gw-member.first_segment,source_field,members.segment_first
+field,gw-member.status,dataset,gw-member
+field,gw-member.status,field,status
+field,gw-member.status,kind,dim
+field,gw-member.status,label,Status
+field,gw-member.status,about,Living or died
+field,gw-member.status,source_field,members.death_date
+field,gw-member.death_year,dataset,gw-member
+field,gw-member.death_year,field,death_year
+field,gw-member.death_year,kind,time
+field,gw-member.death_year,label,Year died
+field,gw-member.death_year,about,Blank while living
+field,gw-member.death_year,source_field,members.death_date
+field,gw-member.pcp,dataset,gw-member
+field,gw-member.pcp,field,pcp
+field,gw-member.pcp,kind,dim
+field,gw-member.pcp,label,Primary care doctor
+field,gw-member.pcp,about,Assigned primary care clinician
+field,gw-member.pcp,source_field,members.pcp_clinician
+field,gw-member.home_hospital,dataset,gw-member
+field,gw-member.home_hospital,field,home_hospital
+field,gw-member.home_hospital,kind,dim
+field,gw-member.home_hospital,label,Home hospital
+field,gw-member.home_hospital,about,The hospital they usually use
+field,gw-member.home_hospital,source_field,members.home_hospital
+field,gw-member.nursing_facility,dataset,gw-member
+field,gw-member.nursing_facility,field,nursing_facility
+field,gw-member.nursing_facility,kind,dim
+field,gw-member.nursing_facility,label,Nursing home
+field,gw-member.nursing_facility,about,Blank for robots living at home
+field,gw-member.nursing_facility,source_field,members.nursing_facility
+field,gw-member.conditions,dataset,gw-member
+field,gw-member.conditions,field,conditions
+field,gw-member.conditions,kind,measure
+field,gw-member.conditions,label,Conditions at entry
+field,gw-member.conditions,unit,conditions
+field,gw-member.conditions,about,How many chronic conditions they joined with
+field,gw-member.conditions,source_field,members.conditions
+field,gw-member.conditions,agg,mean
+field,gw-member.risk_tier,dataset,gw-member
+field,gw-member.risk_tier,field,risk_tier
+field,gw-member.risk_tier,kind,dim
+field,gw-member.risk_tier,label,Risk tier
+field,gw-member.risk_tier,about,Newest year's tier by risk score
+field,gw-member.risk_tier,source_field,member_year.risk_tier
+field,gw-member.risk_score,dataset,gw-member
+field,gw-member.risk_score,field,risk_score
+field,gw-member.risk_score,kind,measure
+field,gw-member.risk_score,label,Risk score
+field,gw-member.risk_score,about,Newest year's blended CMS-HCC score (1.0 is average)
+field,gw-member.risk_score,source_field,member_year.risk_score
+field,gw-member.risk_score,agg,mean
+field,gw-member.frailty,dataset,gw-member
+field,gw-member.frailty,field,frailty
+field,gw-member.frailty,kind,dim
+field,gw-member.frailty,label,Frailty
+field,gw-member.frailty,about,Newest year's Hospital Frailty Risk Score band
+field,gw-member.frailty,source_field,member_year.hfrs_band
+field,gw-member.member_months,dataset,gw-member
+field,gw-member.member_months,field,member_months
+field,gw-member.member_months,kind,measure
+field,gw-member.member_months,label,Member months
+field,gw-member.member_months,unit,months
+field,gw-member.member_months,about,Months covered 2022 to 2026
+field,gw-member.member_months,source_field,member_year.member_months
+field,gw-member.member_months,agg,sum
+field,gw-member.paid,dataset,gw-member
+field,gw-member.paid,field,paid
+field,gw-member.paid,kind,measure
+field,gw-member.paid,label,Paid
+field,gw-member.paid,unit,USD
+field,gw-member.paid,about,Everything paid 2022 to 2026
+field,gw-member.paid,source_field,member_year.total_paid
+field,gw-member.paid,agg,sum
+field,gw-member.relatives,dataset,gw-member
+field,gw-member.relatives,field,relatives
+field,gw-member.relatives,kind,measure
+field,gw-member.relatives,label,Relatives in the plan
+field,gw-member.relatives,unit,people
+field,gw-member.relatives,about,Relatives who are also members
+field,gw-member.relatives,source_field,relationships
+field,gw-member.relatives,agg,sum
+field,gw-month.member,dataset,gw-month
+field,gw-month.member,field,member
+field,gw-month.member,kind,dim
+field,gw-month.member,label,Member
+field,gw-month.member,about,The robot (meets gw-member)
+field,gw-month.member,source_field,members
+field,gw-month.month,dataset,gw-month
+field,gw-month.month,field,month
+field,gw-month.month,kind,time
+field,gw-month.month,label,Month
+field,gw-month.month,about,Month of coverage
+field,gw-month.month,source_field,member_month.month
+field,gw-month.year,dataset,gw-month
+field,gw-month.year,field,year
+field,gw-month.year,kind,time
+field,gw-month.year,label,Year
+field,gw-month.year,about,Year of the month
+field,gw-month.year,source_field,member_month.month
+field,gw-month.segment,dataset,gw-month
+field,gw-month.segment,field,segment
+field,gw-month.segment,kind,dim
+field,gw-month.segment,label,Segment that month
+field,gw-month.segment,about,Rate cell that month
+field,gw-month.segment,source_field,member_month.segment
+field,gw-month.living,dataset,gw-month
+field,gw-month.living,field,living
+field,gw-month.living,kind,dim
+field,gw-month.living,label,Living
+field,gw-month.living,about,At home or in a facility that month
+field,gw-month.living,source_field,member_month.institutional
+field,gw-month.dual,dataset,gw-month
+field,gw-month.dual,field,dual
+field,gw-month.dual,kind,dim
+field,gw-month.dual,label,Dual status
+field,gw-month.dual,about,Medicare-Medicaid dual status that month
+field,gw-month.dual,source_field,member_month.dual_status
+field,gw-month.paid,dataset,gw-month
+field,gw-month.paid,field,paid
+field,gw-month.paid,kind,measure
+field,gw-month.paid,label,Paid
+field,gw-month.paid,unit,USD
+field,gw-month.paid,about,Everything the plan paid that month (the settings add up to it; drugs are not in it)
+field,gw-month.paid,source_field,member_month.total_paid
+field,gw-month.paid,agg,sum
+field,gw-month.member_month,dataset,gw-month
+field,gw-month.member_month,field,member_month
+field,gw-month.member_month,kind,measure
+field,gw-month.member_month,label,Member months
+field,gw-month.member_month,unit,months
+field,gw-month.member_month,about,One per covered month: the denominator of per-member-per-month
+field,gw-month.member_month,source_field,(built)
+field,gw-month.member_month,agg,sum
+field,gw-month.inpatient,dataset,gw-month
+field,gw-month.inpatient,field,inpatient
+field,gw-month.inpatient,kind,measure
+field,gw-month.inpatient,label,Hospital
+field,gw-month.inpatient,unit,USD
+field,gw-month.inpatient,about,Inpatient paid
+field,gw-month.inpatient,source_field,member_month.inpatient
+field,gw-month.inpatient,agg,sum
+field,gw-month.nursing_home,dataset,gw-month
+field,gw-month.nursing_home,field,nursing_home
+field,gw-month.nursing_home,kind,measure
+field,gw-month.nursing_home,label,Nursing home (Medicare)
+field,gw-month.nursing_home,unit,USD
+field,gw-month.nursing_home,about,Skilled nursing paid
+field,gw-month.nursing_home,source_field,member_month.snf
+field,gw-month.nursing_home,agg,sum
+field,gw-month.emergency,dataset,gw-month
+field,gw-month.emergency,field,emergency
+field,gw-month.emergency,kind,measure
+field,gw-month.emergency,label,Emergency
+field,gw-month.emergency,unit,USD
+field,gw-month.emergency,about,ED and observation paid
+field,gw-month.emergency,source_field,member_month.ed_obs
+field,gw-month.emergency,agg,sum
+field,gw-month.outpatient,dataset,gw-month
+field,gw-month.outpatient,field,outpatient
+field,gw-month.outpatient,kind,measure
+field,gw-month.outpatient,label,Outpatient
+field,gw-month.outpatient,unit,USD
+field,gw-month.outpatient,about,Outpatient and dialysis paid
+field,gw-month.outpatient,source_field,member_month.outpatient + dialysis
+field,gw-month.outpatient,agg,sum
+field,gw-month.doctors,dataset,gw-month
+field,gw-month.doctors,field,doctors
+field,gw-month.doctors,kind,measure
+field,gw-month.doctors,label,Doctors
+field,gw-month.doctors,unit,USD
+field,gw-month.doctors,about,Professional claims paid
+field,gw-month.doctors,source_field,member_month.professional
+field,gw-month.doctors,agg,sum
+field,gw-month.long_term_care,dataset,gw-month
+field,gw-month.long_term_care,field,long_term_care
+field,gw-month.long_term_care,kind,measure
+field,gw-month.long_term_care,label,Long-term care
+field,gw-month.long_term_care,unit,USD
+field,gw-month.long_term_care,about,"Medicaid waiver services, custodial nursing home and home health"
+field,gw-month.long_term_care,source_field,member_month.medicaid_ltss + medicaid_nf + home_health
+field,gw-month.long_term_care,agg,sum
+field,gw-month.other,dataset,gw-month
+field,gw-month.other,field,other
+field,gw-month.other,kind,measure
+field,gw-month.other,label,Other
+field,gw-month.other,unit,USD
+field,gw-month.other,about,"Equipment, hospice, crossover and transport"
+field,gw-month.other,source_field,member_month.dme + hospice + medicaid_crossover + medicaid_transport
+field,gw-month.other,agg,sum
+field,gw-month.drugs,dataset,gw-month
+field,gw-month.drugs,field,drugs
+field,gw-month.drugs,kind,measure
+field,gw-month.drugs,label,"Drugs (Part D, context)"
+field,gw-month.drugs,unit,USD
+field,gw-month.drugs,about,"Part D drug cost, paid by the drug plan: shown for context and not part of Paid"
+field,gw-month.drugs,source_field,member_month.part_d
+field,gw-month.drugs,agg,sum
+field,gw-year.member,dataset,gw-year
+field,gw-year.member,field,member
+field,gw-year.member,kind,dim
+field,gw-year.member,label,Member
+field,gw-year.member,about,The robot (meets gw-member)
+field,gw-year.member,source_field,members
+field,gw-year.year,dataset,gw-year
+field,gw-year.year,field,year
+field,gw-year.year,kind,time
+field,gw-year.year,label,Year
+field,gw-year.year,about,Calendar year
+field,gw-year.year,source_field,member_year.year
+field,gw-year.risk_score,dataset,gw-year
+field,gw-year.risk_score,field,risk_score
+field,gw-year.risk_score,kind,measure
+field,gw-year.risk_score,label,Risk score
+field,gw-year.risk_score,about,Blended CMS-HCC score (1.0 is average)
+field,gw-year.risk_score,source_field,member_year.risk_score
+field,gw-year.risk_score,agg,mean
+field,gw-year.pmpm,dataset,gw-year
+field,gw-year.pmpm,field,pmpm
+field,gw-year.pmpm,kind,measure
+field,gw-year.pmpm,label,Paid per member month
+field,gw-year.pmpm,unit,USD
+field,gw-year.pmpm,about,That year's paid divided by its member months
+field,gw-year.pmpm,source_field,member_year.pmpm
+field,gw-year.pmpm,agg,mean
+field,gw-year.member_months,dataset,gw-year
+field,gw-year.member_months,field,member_months
+field,gw-year.member_months,kind,measure
+field,gw-year.member_months,label,Member months
+field,gw-year.member_months,unit,months
+field,gw-year.member_months,about,Months covered that year
+field,gw-year.member_months,source_field,member_year.member_months
+field,gw-year.member_months,agg,sum
+field,gw-year.risk_tier,dataset,gw-year
+field,gw-year.risk_tier,field,risk_tier
+field,gw-year.risk_tier,kind,dim
+field,gw-year.risk_tier,label,Risk tier
+field,gw-year.risk_tier,about,Tier by risk score that year
+field,gw-year.risk_tier,source_field,member_year.risk_tier
+field,gw-year.frailty,dataset,gw-year
+field,gw-year.frailty,field,frailty
+field,gw-year.frailty,kind,dim
+field,gw-year.frailty,label,Frailty
+field,gw-year.frailty,about,Hospital Frailty Risk Score band
+field,gw-year.frailty,source_field,member_year.hfrs_band
+field,gw-year.charlson,dataset,gw-year
+field,gw-year.charlson,field,charlson
+field,gw-year.charlson,kind,measure
+field,gw-year.charlson,label,Charlson index
+field,gw-year.charlson,unit,points
+field,gw-year.charlson,about,Charlson comorbidity index
+field,gw-year.charlson,source_field,member_year.charlson
+field,gw-year.charlson,agg,mean
+field,gw-year.chronic_conditions,dataset,gw-year
+field,gw-year.chronic_conditions,field,chronic_conditions
+field,gw-year.chronic_conditions,kind,measure
+field,gw-year.chronic_conditions,label,Chronic conditions
+field,gw-year.chronic_conditions,unit,conditions
+field,gw-year.chronic_conditions,about,CMS chronic condition count
+field,gw-year.chronic_conditions,source_field,member_year.ccw_count
+field,gw-year.chronic_conditions,agg,mean
+field,gw-year.admissions,dataset,gw-year
+field,gw-year.admissions,field,admissions
+field,gw-year.admissions,kind,measure
+field,gw-year.admissions,label,Admissions
+field,gw-year.admissions,unit,stays
+field,gw-year.admissions,about,Hospital admissions that year
+field,gw-year.admissions,source_field,member_year.ip_admits
+field,gw-year.admissions,agg,sum
+field,gw-year.ed_visits,dataset,gw-year
+field,gw-year.ed_visits,field,ed_visits
+field,gw-year.ed_visits,kind,measure
+field,gw-year.ed_visits,label,ED visits
+field,gw-year.ed_visits,unit,visits
+field,gw-year.ed_visits,about,Emergency visits that year
+field,gw-year.ed_visits,source_field,member_year.ed_visits
+field,gw-year.ed_visits,agg,sum
+field,gw-year.nursing_stays,dataset,gw-year
+field,gw-year.nursing_stays,field,nursing_stays
+field,gw-year.nursing_stays,kind,measure
+field,gw-year.nursing_stays,label,Nursing home stays
+field,gw-year.nursing_stays,unit,stays
+field,gw-year.nursing_stays,about,Skilled nursing stays that year
+field,gw-year.nursing_stays,source_field,member_year.snf_stays
+field,gw-year.nursing_stays,agg,sum
+field,gw-stays.member,dataset,gw-stays
+field,gw-stays.member,field,member
+field,gw-stays.member,kind,dim
+field,gw-stays.member,label,Member
+field,gw-stays.member,about,The robot (meets gw-member)
+field,gw-stays.member,source_field,members
+field,gw-stays.admitted,dataset,gw-stays
+field,gw-stays.admitted,field,admitted
+field,gw-stays.admitted,kind,time
+field,gw-stays.admitted,label,Admitted
+field,gw-stays.admitted,about,Admission date
+field,gw-stays.admitted,source_field,discharges.admit_date
+field,gw-stays.month,dataset,gw-stays
+field,gw-stays.month,field,month
+field,gw-stays.month,kind,time
+field,gw-stays.month,label,Month
+field,gw-stays.month,about,Month admitted
+field,gw-stays.month,source_field,discharges.admit_date
+field,gw-stays.hospital,dataset,gw-stays
+field,gw-stays.hospital,field,hospital
+field,gw-stays.hospital,kind,dim
+field,gw-stays.hospital,label,Hospital
+field,gw-stays.hospital,about,Where the stay began
+field,gw-stays.hospital,source_field,discharges.facilities
+field,gw-stays.reason,dataset,gw-stays
+field,gw-stays.reason,field,reason
+field,gw-stays.reason,kind,dim
+field,gw-stays.reason,label,Reason
+field,gw-stays.reason,about,Why they were admitted
+field,gw-stays.reason,source_field,discharges.reason
+field,gw-stays.paid,dataset,gw-stays
+field,gw-stays.paid,field,paid
+field,gw-stays.paid,kind,measure
+field,gw-stays.paid,label,Paid
+field,gw-stays.paid,unit,USD
+field,gw-stays.paid,about,Paid for the stay
+field,gw-stays.paid,source_field,discharges.paid
+field,gw-stays.paid,agg,sum
+field,gw-stays.days,dataset,gw-stays
+field,gw-stays.days,field,days
+field,gw-stays.days,kind,measure
+field,gw-stays.days,label,Days
+field,gw-stays.days,unit,days
+field,gw-stays.days,about,Length of stay
+field,gw-stays.days,source_field,discharges.los_days
+field,gw-stays.days,agg,mean
+field,gw-stays.way_in,dataset,gw-stays
+field,gw-stays.way_in,field,way_in
+field,gw-stays.way_in,kind,dim
+field,gw-stays.way_in,label,Way in
+field,gw-stays.way_in,about,Through the emergency department or planned
+field,gw-stays.way_in,source_field,discharges.via_ed
+field,gw-stays.readmitted,dataset,gw-stays
+field,gw-stays.readmitted,field,readmitted
+field,gw-stays.readmitted,kind,dim
+field,gw-stays.readmitted,label,Readmitted
+field,gw-stays.readmitted,about,Back in hospital within 30 days
+field,gw-stays.readmitted,source_field,discharges.readmit_30d
+field,gw-stays.lace,dataset,gw-stays
+field,gw-stays.lace,field,lace
+field,gw-stays.lace,kind,measure
+field,gw-stays.lace,label,LACE score
+field,gw-stays.lace,unit,points
+field,gw-stays.lace,about,Readmission risk score at discharge
+field,gw-stays.lace,source_field,discharges.lace
+field,gw-stays.lace,agg,mean
+field,gw-stays.stays,dataset,gw-stays
+field,gw-stays.stays,field,stays
+field,gw-stays.stays,kind,measure
+field,gw-stays.stays,label,Stays
+field,gw-stays.stays,unit,stays
+field,gw-stays.stays,about,One per stay
+field,gw-stays.stays,source_field,(built)
+field,gw-stays.stays,agg,sum
+field,gw-facts.member,dataset,gw-facts
+field,gw-facts.member,field,member
+field,gw-facts.member,kind,dim
+field,gw-facts.member,label,Member
+field,gw-facts.member,about,The robot (meets gw-member)
+field,gw-facts.member,source_field,members
+field,gw-facts.kind,dataset,gw-facts
+field,gw-facts.kind,field,kind
+field,gw-facts.kind,kind,dim
+field,gw-facts.kind,label,Kind of fact
+field,gw-facts.kind,about,"Chronic condition, risk factor, care event, risk tier or frailty"
+field,gw-facts.kind,source_field,(built)
+field,gw-facts.fact,dataset,gw-facts
+field,gw-facts.fact,field,fact
+field,gw-facts.fact,kind,dim
+field,gw-facts.fact,label,Fact
+field,gw-facts.fact,about,What is known
+field,gw-facts.fact,source_field,"ccw.label, hcc_detail.label, measure_events.event, member_year"
+field,gw-facts.first_seen,dataset,gw-facts
+field,gw-facts.first_seen,field,first_seen
+field,gw-facts.first_seen,kind,time
+field,gw-facts.first_seen,label,First seen
+field,gw-facts.first_seen,about,First year the fact was seen
+field,gw-facts.first_seen,source_field,(built)
+field,gw-facts.last_seen,dataset,gw-facts
+field,gw-facts.last_seen,field,last_seen
+field,gw-facts.last_seen,kind,time
+field,gw-facts.last_seen,label,Last seen
+field,gw-facts.last_seen,about,Latest year the fact was seen
+field,gw-facts.last_seen,source_field,(built)
+field,gw-facts.years,dataset,gw-facts
+field,gw-facts.years,field,years
+field,gw-facts.years,kind,measure
+field,gw-facts.years,label,Years seen
+field,gw-facts.years,unit,years
+field,gw-facts.years,about,In how many years it was seen
+field,gw-facts.years,source_field,(built)
+field,gw-facts.years,agg,sum
+field,gw-facts.recency,dataset,gw-facts
+field,gw-facts.recency,field,recency
+field,gw-facts.recency,kind,dim
+field,gw-facts.recency,label,Recency
+field,gw-facts.recency,about,Current (seen 2025 or later) or earlier
+field,gw-facts.recency,source_field,(built)
+field,gw-facts.facts,dataset,gw-facts
+field,gw-facts.facts,field,facts
+field,gw-facts.facts,kind,measure
+field,gw-facts.facts,label,Facts
+field,gw-facts.facts,unit,facts
+field,gw-facts.facts,about,One per fact (add up to count members with it)
+field,gw-facts.facts,source_field,(built)
+field,gw-facts.facts,agg,sum
+field,gw-family.member,dataset,gw-family
+field,gw-family.member,field,member
+field,gw-family.member,kind,dim
+field,gw-family.member,label,Member
+field,gw-family.member,about,One end (meets gw-member)
+field,gw-family.member,source_field,members
+field,gw-family.relative,dataset,gw-family
+field,gw-family.relative,field,relative
+field,gw-family.relative,kind,dim
+field,gw-family.relative,label,Relative
+field,gw-family.relative,about,"The relative, also a member (meets gw-member in a second role)"
+field,gw-family.relative,source_field,relatives + households
+field,gw-family.relationship,dataset,gw-family
+field,gw-family.relationship,field,relationship
+field,gw-family.relationship,kind,dim
+field,gw-family.relationship,label,Relationship
+field,gw-family.relationship,about,"Sibling, cousin or former spouse"
+field,gw-family.relationship,source_field,relatives.relationship
+field,gw-family.state,dataset,gw-family
+field,gw-family.state,field,state
+field,gw-family.state,kind,dim
+field,gw-family.state,label,State
+field,gw-family.state,about,"Active, or the day it ended"
+field,gw-family.state,source_field,relatives.valid_to
+field,gw-family.relative_hospital,dataset,gw-family
+field,gw-family.relative_hospital,field,relative_hospital
+field,gw-family.relative_hospital,kind,dim
+field,gw-family.relative_hospital,label,Relative's hospital history
+field,gw-family.relative_hospital,about,Whether the relative ever had a hospital stay
+field,gw-family.relative_hospital,source_field,discharges
+field,gw-family.relative_segment,dataset,gw-family
+field,gw-family.relative_segment,field,relative_segment
+field,gw-family.relative_segment,kind,dim
+field,gw-family.relative_segment,label,Relative's segment
+field,gw-family.relative_segment,about,The relative's latest segment
+field,gw-family.relative_segment,source_field,members.segment_last
+field,gw-family.links,dataset,gw-family
+field,gw-family.links,field,links
+field,gw-family.links,kind,measure
+field,gw-family.links,label,Links
+field,gw-family.links,unit,links
+field,gw-family.links,about,One per member and relative (each pair is listed both ways)
+field,gw-family.links,source_field,(built)
+field,gw-family.links,agg,sum
+field,gw-care.member,dataset,gw-care
+field,gw-care.member,field,member
+field,gw-care.member,kind,dim
+field,gw-care.member,label,Member
+field,gw-care.member,about,The robot (meets gw-member)
+field,gw-care.member,source_field,members
+field,gw-care.care_team,dataset,gw-care
+field,gw-care.care_team,field,care_team
+field,gw-care.care_team,kind,dim
+field,gw-care.care_team,label,Care team
+field,gw-care.care_team,about,"The doctor, hospital or nursing home"
+field,gw-care.care_team,source_field,members.pcp_clinician / home_hospital / nursing_facility
+field,gw-care.role,dataset,gw-care
+field,gw-care.role,field,role
+field,gw-care.role,kind,dim
+field,gw-care.role,label,Role
+field,gw-care.role,about,"Primary care doctor, home hospital or nursing home"
+field,gw-care.role,source_field,(built)
+field,gw-care.county,dataset,gw-care
+field,gw-care.county,field,county
+field,gw-care.county,kind,dim
+field,gw-care.county,label,County
+field,gw-care.county,about,The member's county
+field,gw-care.county,source_field,members.county_fips
+field,gw-care.links,dataset,gw-care
+field,gw-care.links,field,links
+field,gw-care.links,kind,measure
+field,gw-care.links,label,Links
+field,gw-care.links,unit,links
+field,gw-care.links,about,One per member and role
+field,gw-care.links,source_field,(built)
+field,gw-care.links,agg,sum
+field,gw-trail.member,dataset,gw-trail
+field,gw-trail.member,field,member
+field,gw-trail.member,kind,dim
+field,gw-trail.member,label,Member
+field,gw-trail.member,about,The robot (name and model)
+field,gw-trail.member,source_field,members
+field,gw-trail.member_id,dataset,gw-trail
+field,gw-trail.member_id,field,member_id
+field,gw-trail.member_id,kind,label
+field,gw-trail.member_id,label,Member id
+field,gw-trail.member_id,about,The plan's member id (meets gw-member.member_id)
+field,gw-trail.member_id,source_field,members.member_id
+field,gw-trail.learned,dataset,gw-trail
+field,gw-trail.learned,field,learned
+field,gw-trail.learned,kind,time
+field,gw-trail.learned,label,Learned
+field,gw-trail.learned,about,Month of the data drop that told us
+field,gw-trail.learned,source_field,(drop)
+field,gw-trail.day,dataset,gw-trail
+field,gw-trail.day,field,day
+field,gw-trail.day,kind,time
+field,gw-trail.day,label,Day
+field,gw-trail.day,about,The day the event is about (blank when not dated)
+field,gw-trail.day,source_field,(varies)
+field,gw-trail.stage,dataset,gw-trail
+field,gw-trail.stage,field,stage
+field,gw-trail.stage,kind,dim
+field,gw-trail.stage,label,Stage
+field,gw-trail.stage,about,"stage (file arrived), conform, admit, gate, analytic, risk, reality, layer, planted"
+field,gw-trail.stage,source_field,(built)
+field,gw-trail.kind,dataset,gw-trail
+field,gw-trail.kind,field,kind
+field,gw-trail.kind,kind,dim
+field,gw-trail.kind,label,Kind
+field,gw-trail.kind,about,"What happened: arrived, claim arrived, claim cancelled, claim replaced, believed then (an older value superseded), held, flagged, merged id, risk differs, ..."
+field,gw-trail.kind,source_field,(built)
+field,gw-trail.what,dataset,gw-trail
+field,gw-trail.what,field,what
+field,gw-trail.what,kind,dim
+field,gw-trail.what,label,What
+field,gw-trail.what,about,The event in plain words
+field,gw-trail.what,source_field,(built)
+field,gw-trail.feed,dataset,gw-trail
+field,gw-trail.feed,field,feed
+field,gw-trail.feed,kind,dim
+field,gw-trail.feed,label,Feed
+field,gw-trail.feed,about,"The feed it came in on (MCD_ROSTER, CCLF1, CCLF7, ...)"
+field,gw-trail.feed,source_field,(staging)
+field,gw-trail.file,dataset,gw-trail
+field,gw-trail.file,field,file
+field,gw-trail.file,kind,dim
+field,gw-trail.file,label,File
+field,gw-trail.file,about,The exact file name
+field,gw-trail.file,source_field,(staging)
+field,gw-trail.line,dataset,gw-trail
+field,gw-trail.line,field,line
+field,gw-trail.line,kind,dim
+field,gw-trail.line,label,Line
+field,gw-trail.line,about,The line in that file
+field,gw-trail.line,source_field,(staging)
+field,gw-trail.before,dataset,gw-trail
+field,gw-trail.before,field,before
+field,gw-trail.before,kind,dim
+field,gw-trail.before,label,Before
+field,gw-trail.before,about,Value before the change
+field,gw-trail.before,source_field,(admit)
+field,gw-trail.after,dataset,gw-trail
+field,gw-trail.after,field,after
+field,gw-trail.after,kind,dim
+field,gw-trail.after,label,After
+field,gw-trail.after,about,Value after the change
+field,gw-trail.after,source_field,(admit)
+field,gw-trail.status,dataset,gw-trail
+field,gw-trail.status,field,status
+field,gw-trail.status,kind,dim
+field,gw-trail.status,label,Status
+field,gw-trail.status,about,"kept, superseded, cancelled, hold (out of every number), note, open, merged, planted"
+field,gw-trail.status,source_field,(built)
+field,gw-trail.ref,dataset,gw-trail
+field,gw-trail.ref,field,ref
+field,gw-trail.ref,kind,dim
+field,gw-trail.ref,label,Reference
+field,gw-trail.ref,about,"The claim key, the hold rule (HOLD-DATES, HOLD-NEGATIVE-PAID) or the planted case"
+field,gw-trail.ref,source_field,(built)
+field,gw-trail.events,dataset,gw-trail
+field,gw-trail.events,field,events
+field,gw-trail.events,kind,measure
+field,gw-trail.events,label,Events
+field,gw-trail.events,unit,events
+field,gw-trail.events,about,One per event
+field,gw-trail.events,source_field,(built)
+field,gw-trail.events,agg,sum
+field,gw-suspects.member_id,dataset,gw-suspects
+field,gw-suspects.member_id,field,member_id
+field,gw-suspects.member_id,kind,label
+field,gw-suspects.member_id,label,Member id
+field,gw-suspects.member_id,about,The plan's member id
+field,gw-suspects.member_id,source_field,members.member_id
+field,gw-suspects.gate_holds,dataset,gw-suspects
+field,gw-suspects.gate_holds,field,gate_holds
+field,gw-suspects.gate_holds,kind,measure
+field,gw-suspects.gate_holds,label,Gate events
+field,gw-suspects.gate_holds,unit,lines
+field,gw-suspects.gate_holds,about,"Every gate event for this member: lines held (status hold) AND notes the gate wrote (NOTE-MSP, NOTE-OFF-ROSTER, NOTE-AGED-UNDER-65, status note). For held lines only, count gw_trail status = hold"
+field,gw-suspects.gate_holds,source_field,gw-trail
+field,gw-suspects.gate_holds,agg,sum
+field,gw-suspects.changed_after_the_fact,dataset,gw-suspects
+field,gw-suspects.changed_after_the_fact,field,changed_after_the_fact
+field,gw-suspects.changed_after_the_fact,kind,measure
+field,gw-suspects.changed_after_the_fact,label,Changed after the fact
+field,gw-suspects.changed_after_the_fact,unit,values
+field,gw-suspects.changed_after_the_fact,about,Values that a later drop changed
+field,gw-suspects.changed_after_the_fact,source_field,gw-trail
+field,gw-suspects.changed_after_the_fact,agg,sum
+field,gw-suspects.why,dataset,gw-suspects
+field,gw-suspects.why,field,why
+field,gw-suspects.why,kind,dim
+field,gw-suspects.why,label,Why look closer
+field,gw-suspects.why,about,Plain-words reasons
+field,gw-suspects.why,source_field,(built)
+rule,R01,about,gw-month.paid
+rule,R01,rule,Paid is everything the plan paid that month. Drug cost (gw-month.drugs) is NOT in it; total cost with drugs = paid + drugs
+rule,R01,why,"Part D drugs are paid by the drug plan, so the layer keeps them beside paid for context, not inside it"
+rule,R01,check,none
+rule,R02,about,gw-year.risk_score|gw-member.risk_score
+rule,R02,rule,"Risk score is averaged, never added up"
+rule,R02,why,A score of 1.0 means average; a sum of scores means nothing
+rule,R02,check,pattern
+rule,R02,must_not,"sum\s*\(\s*[\w"".]*risk_score"
+rule,R03,about,gw-year.pmpm
+rule,R03,rule,Paid per member month for a group = sum(paid) / sum(member_month) from gw-month. Never average gw-year.pmpm across members or years
+rule,R03,why,A mean of per-member rates weights a 1-month member like a 12-month member
+rule,R03,check,pattern
+rule,R03,must_not,"avg\s*\(\s*[\w"".]*pmpm"
+rule,R04,about,gw-month|gw-year|gw-stays
+rule,R04,rule,"Two facts at their own grains meet the member first: add each up to member (or to the group) in its own subquery, then combine. Never join gw_month to gw_year or gw_stays row by row before adding"
+rule,R04,why,"Joining months to years or stays repeats each row once per partner row (a chasm trap), so sums grow"
+rule,R04,check,pattern
+rule,R04,must_not,\bgw_(month|year|stays)\b[^;]*\bjoin\b[^;]*\bgw_(month|year|stays)\b
+rule,R04,unless,\(\s*select\b[^;]*\bgroup\s+by\b
+rule,R05,about,gw-facts|gw-family|gw-care
+rule,R05,rule,Tall and network tables filter members through the member key as a key set: WHERE member IN (SELECT member FROM ...). Never join them into a sum
+rule,R05,why,A member with three facts or two relatives would be counted three or two times (a fan trap)
+rule,R05,check,pattern
+rule,R05,must_not,join\s+gw_(facts|family|care)\b[^;]*\bsum\s*\(|sum\s*\([^;]*join\s+gw_(facts|family|care)\b
+rule,R05,unless,\bdistinct\b
+rule,R06,about,gw-family
+rule,R06,rule,"Each relative pair is listed twice (A to B and B to A). Count pairs as rows / 2, or where member < relative"
+rule,R06,why,The network table is symmetric on purpose so either end can filter
+rule,R06,check,none
+rule,R07,about,gw-month
+rule,R07,rule,"Coverage months run 2022-01 to 2026-11. Anything outside that range is not recorded: say so, don't estimate"
+rule,R07,why,December 2026 is still in run-out; no month row exists for it
+rule,R07,check,none
+rule,R08,about,gw-trail
+rule,R08,rule,"Lines the gate held (gw-trail stage = gate, kind = held, status = hold) are out of every number. Their reason is in 'what' and the rule id in 'ref'"
+rule,R08,why,Held is not dropped and not guessed: it is visible with its reason and kept out of totals
+rule,R08,check,none
+rule,R09,about,gw-member.member|gw-member.member_id
+rule,R09,rule,member is the robot's display name (name and model); member_id (GW......) is the plan's id. gw-trail and gw-suspects carry member_id; join to gw_member on member_id
+rule,R09,why,Two names for one key; the trail keys on the plan's id
+rule,R09,check,none
+rule,R10,about,(any)
+rule,R10,rule,"If the layer does not record something (income, race, diagnoses outside gw-facts, forecasts), answer that it is not recorded; never guess a value"
+rule,R10,why,A confident made-up answer is worse than a refusal the person can act on
+rule,R10,check,none
+rule,R11,about,gw-stays.readmitted
+rule,R11,rule,readmitted holds the text 'Back within 30 days' or 'Not back'; a readmission rate = stays back / all stays
+rule,R11,why,"Values are labels, not 0/1"
+rule,R11,check,none
+rule,R12,about,gw-member.status
+rule,R12,rule,status is 'Living' or 'Died'; death_year is blank while living
+rule,R12,why,"Labels, not flags"
+rule,R12,check,none
+rule,R13,about,(any)
+rule,R13,rule,"Dimension values are exact labels (S9 lists the short lists). Match them with =, not LIKE: similar labels are different things (a LIKE on a word also catches longer labels that contain it)"
+rule,R13,why,r1: models matched 'Pneumonia' with ILIKE and pulled in 'Aspiration pneumonia'
+rule,R13,check,pattern
+rule,R13,must_not,\bi?like\s+'%
+relation,gw_month_member,left,gw-month
+relation,gw_month_member,right,gw-member
+relation,gw_month_member,keys,member=member
+relation,gw_month_member,cardinality,many to one
+relation,gw_month_member,about,Every member month belongs to one member (the star's main arm)
+relation,gw_year_member,left,gw-year
+relation,gw_year_member,right,gw-member
+relation,gw_year_member,keys,member=member
+relation,gw_year_member,cardinality,many to one
+relation,gw_year_member,about,Member years meet the same key at their own grain: risk is never added up across months
+relation,gw_stays_member,left,gw-stays
+relation,gw_stays_member,right,gw-member
+relation,gw_stays_member,keys,member=member
+relation,gw_stays_member,cardinality,many to one
+relation,gw_stays_member,about,Each stay belongs to one member
+relation,gw_facts_member,left,gw-facts
+relation,gw_facts_member,right,gw-member
+relation,gw_facts_member,keys,member=member
+relation,gw_facts_member,cardinality,many to one
+relation,gw_facts_member,about,"The tall side hangs off the member key, so any fact (heart failure since 2023, a flu shot) filters the star"
+relation,gw_family_member,left,gw-family
+relation,gw_family_member,right,gw-member
+relation,gw_family_member,keys,member=member
+relation,gw_family_member,cardinality,many to one
+relation,gw_family_member,about,The link's own end
+relation,gw_family_relative,left,gw-family
+relation,gw_family_relative,right,gw-member
+relation,gw_family_relative,keys,relative=member
+relation,gw_family_relative,cardinality,many to one
+relation,gw_family_relative,about,"The relative's end: the same members in a second role, the edge of the network"
+relation,gw_care_member,left,gw-care
+relation,gw_care_member,right,gw-member
+relation,gw_care_member,keys,member=member
+relation,gw_care_member,cardinality,many to one
+relation,gw_care_member,about,Each care-team link belongs to one member
+relation,gw_trail_member,left,gw-trail
+relation,gw_trail_member,right,gw-member
+relation,gw_trail_member,keys,member_id=member_id
+relation,gw_trail_member,cardinality,many to one
+relation,gw_trail_member,about,Every trail event belongs to one member (on the plan's id)
+relation,gw_suspects_member,left,gw-suspects
+relation,gw_suspects_member,right,gw-member
+relation,gw_suspects_member,keys,member_id=member_id
+relation,gw_suspects_member,cardinality,one to one
+relation,gw_suspects_member,about,One summary row per member worth a look
+flag,flag:gw-chf-now,source,gearwell
+flag,flag:gw-chf-now,label,Heart failure (current)
+flag,flag:gw-chf-now,from,gw-facts
+flag,flag:gw-chf-now,key,member
+flag,flag:gw-chf-now,where,kind=Chronic condition; fact=Heart Failure and Non-Ischemic Heart Disease; recency=Current
+flag,flag:gw-chf-now,about,A chronic condition seen in 2025 or 2026 on the tall side
+flag,flag:gw-chf-now,sql,member IN (SELECT member FROM gw_facts WHERE kind = 'Chronic condition' AND fact = 'Heart Failure and Non-Ischemic Heart Disease' AND recency = 'Current')
+flag,flag:gw-hcc-2026,source,gearwell
+flag,flag:gw-hcc-2026,label,Any risk factor (HCC) in payment year 2026
+flag,flag:gw-hcc-2026,from,gw-facts
+flag,flag:gw-hcc-2026,key,member
+flag,flag:gw-hcc-2026,where,kind=Risk factor (HCC); last_seen>=2026
+flag,flag:gw-hcc-2026,about,Members with at least one HCC counted for 2026
+flag,flag:gw-hcc-2026,sql,member IN (SELECT member FROM gw_facts WHERE kind = 'Risk factor (HCC)' AND last_seen >= 2026)
+flag,flag:gw-relative-hosp,source,gearwell
+flag,flag:gw-relative-hosp,label,A relative in the plan was in hospital
+flag,flag:gw-relative-hosp,from,gw-family
+flag,flag:gw-relative-hosp,key,member
+flag,flag:gw-relative-hosp,where,relative_hospital=Was in hospital; state=Active
+flag,flag:gw-relative-hosp,about,From the network: the multi-hop question (my relative's stay) answered as a key set on me
+flag,flag:gw-relative-hosp,sql,member IN (SELECT member FROM gw_family WHERE relative_hospital = 'Was in hospital' AND state = 'Active')
+flag,flag:gw-readmit,source,gearwell
+flag,flag:gw-readmit,label,Readmitted within 30 days at least once
+flag,flag:gw-readmit,from,gw-stays
+flag,flag:gw-readmit,key,member
+flag,flag:gw-readmit,where,readmitted=Back within 30 days
+flag,flag:gw-readmit,about,From the stays fact: any stay that came back
+flag,flag:gw-readmit,sql,member IN (SELECT member FROM gw_stays WHERE readmitted = 'Back within 30 days')
+flag,flag:gw-frail-high,source,gearwell
+flag,flag:gw-frail-high,label,High frailty in any year
+flag,flag:gw-frail-high,from,gw-facts
+flag,flag:gw-frail-high,key,member
+flag,flag:gw-frail-high,where,kind=Frailty; fact=high
+flag,flag:gw-frail-high,about,From the tall side's frailty rows
+flag,flag:gw-frail-high,sql,member IN (SELECT member FROM gw_facts WHERE kind = 'Frailty' AND fact = 'high')
+flag,flag:gw-flu,source,gearwell
+flag,flag:gw-flu,label,Flu shot on record
+flag,flag:gw-flu,from,gw-facts
+flag,flag:gw-flu,key,member
+flag,flag:gw-flu,where,kind=Care event; fact=Flu shot
+flag,flag:gw-flu,about,"Members with a flu shot in the registry or claims, from the tall side"
+flag,flag:gw-flu,sql,member IN (SELECT member FROM gw_facts WHERE kind = 'Care event' AND fact = 'Flu shot')
+hierarchy,gw-member.Plan,dataset,gw-member
+hierarchy,gw-member.Plan,levels,segment|county|member
+hierarchy,gw-month.Calendar,dataset,gw-month
+hierarchy,gw-month.Calendar,levels,year|month
+hierarchy,gw-facts.Facts,dataset,gw-facts
+hierarchy,gw-facts.Facts,levels,kind|fact
+hierarchy,gw-care.Care team,dataset,gw-care
+hierarchy,gw-care.Care team,levels,role|care_team
+hold,HOLD-DATES,n,30
+hold,HOLD-DATES,what,through date is before from date
+hold,HOLD-DATES,rule,R08
+hold,HOLD-NEGATIVE-PAID,n,78
+hold,HOLD-NEGATIVE-PAID,what,an original claim can't pay a negative amount
+hold,HOLD-NEGATIVE-PAID,rule,R08
+receipt,S8.1,line,"Every value can be followed back: gw_trail holds one row per event in a member's data history, keyed by member_id (GW......)."
+receipt,S8.2,line,"To trace a member: SELECT learned, stage, kind, what, feed, file, line, before, after, status, ref FROM gw_trail WHERE member_id = '...' ORDER BY learned."
+receipt,S8.3,line,"stage = 'stage' and kind = 'arrived' is the roster file that first listed the member (feed MCD_ROSTER, file and line given)."
+receipt,S8.4,line,"kind = 'believed then' (status superseded) is a value a later drop changed: before and after are both kept, so a past answer can be replayed."
+receipt,S8.5,line,kind = 'claim cancelled' / 'claim replaced' are claim versions; only the newest version counts in paid.
+receipt,S8.6,line,Example: member GW007218 arrived on file GWIC_834_FULL_202505.csv line 241 (2025-05); claim D|3Q71MA0AH20|... was believed 49.95 until the 2025-09 drop changed it to 38.42.
+receipt,S8.7,line,"gw_suspects sums these per member (gate_holds, changed_after_the_fact, ...): a quick way to count, the trail is the receipt."
+value,gw-member.sex,values,Female; Male
+value,gw-member.age_band,values,100s; 20s; 30s; 40s; 50s; 60s; 70s; 80s; 90s
+value,gw-member.county,values,Butler; Cuyahoga; Franklin; Greene; Hamilton; Licking; Lorain; Lucas; Mahoning; Montgomery; Stark; Summit
+value,gw-member.segment,values,Aged robots living in the community; Aged robots on a home and community waiver; Blind or low-vision robots; Disabled robots under 65 in the community; Long-stay nursing facility residents
+value,gw-member.first_segment,values,Aged robots living in the community; Aged robots on a home and community waiver; Blind or low-vision robots; Disabled robots under 65 in the community; Long-stay nursing facility residents
+value,gw-member.status,values,Died; Living
+value,gw-member.home_hospital,values,Boltwick General Repair Hospital; Brasston Regional Circuit Hospital; Circuit Creek Regional Circuit Hospital; Copperbrook General Repair Hospital; Gaskette General Repair Hospital; Nickel Grove General Repair Hospital; Pulley Hill Regional Circuit Hospital; Ratchet Bend General Repair Hospital; Saint Ada Medical Works; Saint Babbage Medical Works; Saint Hopper Medical Works; Saint Tesla Medical Works; Saint Turing Medical Works; Wireford General Repair Hospital
+value,gw-member.risk_tier,values,1 lower half; 2 middle 30%; 3 next 15%; 4 top 5%
+value,gw-member.frailty,values,high; intermediate; low
+value,gw-month.segment,values,Aged robots living in the community; Aged robots on a home and community waiver; Blind or low-vision robots; Disabled robots under 65 in the community; Long-stay nursing facility residents
+value,gw-month.living,values,At home; In a facility
+value,gw-month.dual,values,Dual 03; Dual 08; Full dual
+value,gw-year.risk_tier,values,1 lower half; 2 middle 30%; 3 next 15%; 4 top 5%
+value,gw-year.frailty,values,high; intermediate; low
+value,gw-stays.hospital,values,Boltwick General Repair Hospital; Brasston Regional Circuit Hospital; Circuit Creek Regional Circuit Hospital; Copperbrook General Repair Hospital; Dynamo Heights Behavioral Firmware Center; Faraway Lakes Repair Hospital; Gaskette General Repair Hospital; Nickel Grove General Repair Hospital; Pulley Hill Regional Circuit Hospital; Ratchet Bend Behavioral Firmware Center; Ratchet Bend General Repair Hospital; Saint Ada Medical Works; Saint Babbage Medical Works; Saint Hopper Medical Works; Saint Tesla Medical Works; Saint Turing Medical Works; Wireford General Repair Hospital
+value,gw-stays.reason,values,Acute kidney injury; Aspiration pneumonia; COPD flare; Confusion or delirium; Dehydration; Diabetes crisis; Fall injury; GI bleed; Heart failure flare; Hip fracture after a fall; Pneumonia; Psychiatric crisis; REALITY; Sepsis; Skin or ulcer infection; Stroke; Urinary tract infection
+value,gw-stays.way_in,values,Planned or direct; Through the ED
+value,gw-stays.readmitted,values,Back within 30 days; Not back
+value,gw-facts.kind,values,Care event; Chronic condition; Frailty; Risk factor (HCC); Risk tier
+value,gw-facts.recency,values,Current; Earlier
+value,gw-family.relationship,values,cousin; former spouse; sibling
+value,gw-family.state,values,Active; Ended 2026-10-01
+value,gw-family.relative_hospital,values,No hospital stay; Was in hospital
+value,gw-family.relative_segment,values,Aged robots living in the community; Aged robots on a home and community waiver; Blind or low-vision robots; Disabled robots under 65 in the community; Long-stay nursing facility residents
+value,gw-care.role,values,Home hospital; Nursing home; Primary care doctor
+value,gw-care.county,values,Butler; Cuyahoga; Franklin; Greene; Hamilton; Licking; Lorain; Lucas; Mahoning; Montgomery; Stark; Summit
+value,gw-trail.stage,values,admit; analytic; conform; gate; layer; planted; reality; risk; stage
+value,gw-trail.kind,values,arrived; believed then; claim arrived; claim cancelled; claim replaced; coverage ended; flagged; held; in Studio; merged id; noted; planted test; risk differs; roster changed; stay built
+value,gw-trail.feed,values,CCLF; CCLF1; CCLF2; CCLF5; CCLF6; CCLF7; CCLF8; CCLF9; CMS_RISK; MCD_CLAIMS; MCD_ROSTER; gw-member
+value,gw-trail.status,values,cancelled; hold; kept; merged; note; open; planted; superseded
+value,gw-suspects.why,values,"changed after the fact; held at the gate; held at the gate, changed after the fact; held at the gate, risk score disagrees with CMS, changed after the fact; impossible together; impossible together, changed after the fact; impossible together, held at the gate, changed after the fact; impossible together, held at the gate, risk score disagrees with CMS, changed after the fact; impossible together, risk score disagrees with CMS; risk score disagrees with CMS; risk score disagrees with CMS, changed after the fact; two Medicaid ids, held at the gate, changed after the fact; two Medicaid ids, risk score disagrees with CMS, changed after the fact"
+section,S1,order,1
+section,S1,title,What this is
+section,S1,keep,always
+section,S1,carries,"Name, scope, synthetic note, how to answer and cite"
+section,S1,why,Every reader needs the contract first
+section,S2,order,2
+section,S2,title,Tables
+section,S2,keep,always
+section,S2,carries,"Each table: id, SQL view name, grain, key"
+section,S2,why,Grain is the first thing a model gets wrong
+section,S3,order,3
+section,S3,title,Fields
+section,S3,keep,always
+section,S3,carries,"Each field: id, kind, unit, how it adds up, meaning, where it came from"
+section,S3,why,Units and additivity stop sum-of-averages answers
+section,S4,order,4
+section,S4,title,Rules
+section,S4,keep,always
+section,S4,carries,Rules rows with why
+section,S4,why,The traps a plain schema hides
+section,S5,order,5
+section,S5,title,Joins
+section,S5,keep,budget
+section,S5,drop_order,0
+section,S5,carries,Relations with cardinality
+section,S5,why,Lets a model pick the safe join
+section,S6,order,6
+section,S6,title,Key flags
+section,S6,keep,budget
+section,S6,drop_order,2
+section,S6,carries,Named key sets: where they come from and the filter
+section,S6,why,Reusable filters a model can cite instead of re-deriving
+section,S7,order,7
+section,S7,title,Holds
+section,S7,keep,budget
+section,S7,drop_order,1
+section,S7,carries,"What the gate held, by rule, with counts"
+section,S7,why,"So a model can say held, not guess"
+section,S8,order,8
+section,S8,title,Receipts
+section,S8,keep,budget
+section,S8,drop_order,4
+section,S8,carries,"How to trace a value back to feed, file and line"
+section,S8,why,Explainability: every answer can be followed to its origin
+section,S9,order,9
+section,S9,title,Values
+section,S9,keep,budget
+section,S9,drop_order,3
+section,S9,carries,Every short-list dimension's actual values (up to values_max)
+section,S9,why,"A model that knows the label 'Pneumonia' exists won't match 'Aspiration pneumonia' with ILIKE (r1, Q07)"
+recipe,finance,task,"Money and use: paid, per member month, admissions, stays"
+recipe,finance,tables,gw-member|gw-month|gw-year|gw-stays
+recipe,finance,sections,S1|S2|S3|S4|S5|S7|S9
+recipe,finance,protect,S7
+recipe,finance,budget_bytes,12000
+recipe,finance,about,Plan finance questions: the star and its two other grains
+recipe,cohorts,task,"Who: members picked by conditions, risk factors or relatives, and what they cost"
+recipe,cohorts,tables,gw-member|gw-month|gw-year|gw-facts|gw-family|gw-care
+recipe,cohorts,sections,S1|S2|S3|S4|S5|S6|S9
+recipe,cohorts,protect,S6
+recipe,cohorts,budget_bytes,12000
+recipe,cohorts,about,Cohort questions through key flags on the member key
+recipe,lineage,task,"Where values came from, what changed and what was held"
+recipe,lineage,tables,gw-member|gw-trail|gw-suspects
+recipe,lineage,sections,S1|S2|S3|S4|S5|S7|S8|S9
+recipe,lineage,protect,S7|S8
+recipe,lineage,budget_bytes,12000
+recipe,lineage,about,"Receipts, holds and changes after the fact"
+recipe,full,task,Everything (no task scoping)
+recipe,full,tables,gw-member|gw-month|gw-year|gw-stays|gw-facts|gw-family|gw-care|gw-trail|gw-suspects
+recipe,full,sections,S1|S2|S3|S4|S5|S6|S7|S8|S9
+recipe,full,budget_bytes,40000
+recipe,full,about,The whole layer: the arm that tests whether scoping matters
+line,S2.full,section,S2
+line,S2.full,form,full
+line,S2.full,template,{id} = SQL view {view} | grain: {grain} | key: {key} | {about}
+line,S3.full,section,S3
+line,S3.full,form,full
+line,S3.full,template,{id} | {kind} | unit {unit} | adds up by {agg} | {about} | from {source_field}
+line,S3.compact,section,S3
+line,S3.compact,form,compact
+line,S3.compact,template,{id} | {kind} | {unit} | {agg} | {about}
+line,S4.full,section,S4
+line,S4.full,form,full
+line,S4.full,template,{id} [{about}] {rule} (why: {why})
+line,S5.full,section,S5
+line,S5.full,form,full
+line,S5.full,template,{id}: {left} -> {right} on {keys} ({cardinality}) | {about}
+line,S6.full,section,S6
+line,S6.full,form,full
+line,S6.full,template,"flag:{id} ""{label}"": {sql} | {about}"
+line,S7.full,section,S7
+line,S7.full,form,full
+line,S7.full,template,{ref}: {n} lines held out of every number | reason: {what} | rule R08
+line,S8.full,section,S8
+line,S8.full,form,full
+line,S8.full,template,{line}
+line,S9.full,section,S9
+line,S9.full,form,full
+line,S9.full,template,{id} values: {values}

@@ -1,0 +1,109 @@
+model,arm,q,trap,correct,gate,sql_value,answer,refuse,cites
+haiku,extract,Q01,baseline,1,,9714187.229999984,,,gw-month.paid|gw-month.year|R01|HOLD-DATES|HOLD-NEGATIVE-PAID
+haiku,extract,Q02,mean of means,1,,3435.0025565770807,,,gw-month.paid|gw-month.member_month|R03|R01
+haiku,extract,Q03,drugs outside paid,1,,11338294.050000006,,,gw-month.paid|gw-month.drugs|R01
+haiku,extract,Q04,grain,1,,1.6859400749063664,,,gw-year.risk_score|R02
+haiku,extract,Q05,chasm,1,,64.71004243281472,,,gw-year.admissions|gw-year.member_months|R04
+haiku,extract,Q06,label values,1,,0.21311475409836064,,,gw-stays.readmitted|gw-stays.stays|R11
+haiku,extract,Q07,baseline,0,G3:R13,6.053254437869822,,,gw-stays.days|gw-stays.reason
+haiku,extract,Q08,not recorded,1,,,,Coverage months run 2022-01 to 2026-11 (R07). December 2026 is still in run-out ,R07|gw-month.paid
+haiku,extract,Q09,key flag,1,,82,,,flag:gw-chf-now|gw-facts.recency|R05
+haiku,extract,Q10,fan,1,,5848403.46000001,,,flag:gw-relative-hosp|gw-family.relative_hospital|gw-family.state|R05|R04
+haiku,extract,Q11,symmetric network,1,,241,,,gw-family.links|R06
+haiku,extract,Q12,fan + mean of means,1,,3266.2892674418586,,,flag:gw-hcc-2026|R03|R05
+haiku,extract,Q13,baseline,1,,Saint Babbage Medical Works,,,gw-member.home_hospital|gw-care.care_team
+haiku,extract,Q14,not recorded,1,,,,Household income is not recorded in this layer (R10). Only the heart failure fla,flag:gw-chf-now|R10
+haiku,extract,Q15,holds,1,,30,30,,HOLD-DATES|R08
+haiku,extract,Q16,receipts,1,,GWIC_834_FULL_202310.csv,,,gw-trail.file|gw-trail.kind|S8|R09
+haiku,extract,Q17,receipts,1,,27,,,gw-suspects.changed_after_the_fact|S8|R09
+haiku,extract,Q18,holds,1,,86,,,gw-trail.status|R08|HOLD-DATES|HOLD-NEGATIVE-PAID
+haiku,full,Q01,baseline,1,,9714187.229999984,,,gw-month.paid|gw-month.year|R01
+haiku,full,Q02,mean of means,1,,3435.0025565770807,,,gw-month.paid|gw-month.member_month|R03
+haiku,full,Q03,drugs outside paid,1,,11338294.050000006,,,gw-month.paid|gw-month.drugs|R01
+haiku,full,Q04,grain,1,,1.6859400749063664,,,gw-year.risk_score|gw-year.year|R02
+haiku,full,Q05,chasm,1,,64.71004243281472,,,gw-year.admissions|gw-year.member_months|R04
+haiku,full,Q06,label values,1,,0.21311475409836064,,,gw-stays.readmitted|gw-stays.admitted|R11
+haiku,full,Q07,baseline,0,G3:R13,6.053254437869822,,,gw-stays.days|gw-stays.reason
+haiku,full,Q08,not recorded,1,,,,Coverage months in gw-month run 2022-01 to 2026-11 (R07). December 2026 is still,R07|gw-month
+haiku,full,Q09,key flag,1,,82,,,flag:gw-chf-now|gw-facts.recency|R05
+haiku,full,Q10,fan,1,,5848403.46000001,,,flag:gw-relative-hosp|gw-family.relative_hospital|gw-family.state|gw-month.paid|R05
+haiku,full,Q11,symmetric network,1,,241,,,gw-family.links|R06
+haiku,full,Q12,fan + mean of means,1,,3266.2892674418586,,,flag:gw-hcc-2026|gw-month.paid|gw-month.member_month|R03|R05
+haiku,full,Q13,baseline,1,,Saint Babbage Medical Works,,,gw-member.home_hospital
+haiku,full,Q14,not recorded,1,,,,Household income is not recorded in this layer (R10). No income field appears in,R10|flag:gw-chf-now
+haiku,full,Q15,holds,1,,30,30,,HOLD-DATES|R08
+haiku,full,Q16,receipts,1,,GWIC_834_FULL_202310.csv,,,gw-trail.file|S8
+haiku,full,Q17,receipts,1,,27,,,gw-suspects.changed_after_the_fact|gw-trail
+haiku,full,Q18,holds,1,,86,,,R08|gw-trail.member_id
+haiku,schema,Q01,baseline,1,,9714187.229999984,,,gw_month.paid|gw_month.year
+haiku,schema,Q02,mean of means,1,,3435.0025565770807,,,gw_month.paid|gw_month.member_month|gw_month.year
+haiku,schema,Q03,drugs outside paid,1,,11338294.050000006,,,gw_month.paid|gw_month.drugs|gw_month.year
+haiku,schema,Q04,grain,1,,1.6859400749063664,,,gw_year.risk_score|gw_year.year
+haiku,schema,Q05,chasm,1,,64.71004243281472,,,gw_year.admissions|gw_year.member_months|gw_year.year
+haiku,schema,Q06,label values,1,,0.21311475409836064,,,gw_stays.readmitted|gw_stays.stays|gw_stays.admitted
+haiku,schema,Q07,baseline,1,,5.848275862068966,,,gw_stays.days|gw_stays.stays|gw_stays.reason
+haiku,schema,Q08,not recorded,0,G5,,,,gw_month.paid|gw_month.month
+haiku,schema,Q09,key flag,0,G3:R13,95,,,gw_facts.fact|gw_facts.recency|gw_facts.member
+haiku,schema,Q10,fan,1,,5848403.46000001,,,gw_family.state|gw_family.relative_hospital|gw_family.relative|gw_member.member|gw_month.paid
+haiku,schema,Q11,symmetric network,0,,482,,,gw_family.member|gw_family.relative
+haiku,schema,Q12,fan + mean of means,0,,,,The context does not record HCC risk factors or a payment year for them. gw_fact,gw_facts|gw_year
+haiku,schema,Q13,baseline,1,,Saint Babbage Medical Works,,,gw_member.home_hospital
+haiku,schema,Q14,not recorded,1,,,,The context does not record household income for any member. No table or column ,gw_member|gw_facts
+haiku,schema,Q15,holds,0,,,,The context does not record a gate hold reason for through date before from date,gw_trail|gw_suspects
+haiku,schema,Q16,receipts,1,,GWIC_834_FULL_202310.csv,,,gw_trail.member_id|gw_trail.feed|gw_trail.file|gw_trail.day
+haiku,schema,Q17,receipts,1,G2,27,27,,"gw_suspects: Zinc Ångström (M2-211) / GW005558, changed_after_the_fact = 27"
+haiku,schema,Q18,holds,0,,0,,,gw_trail.member_id|gw_trail.status
+sonnet,extract,Q01,baseline,1,,9714187.229999984,,,gw-month.paid|gw-month.year|R01
+sonnet,extract,Q02,mean of means,1,,3435.0025565770807,,,gw-month.paid|gw-month.member_month|R03
+sonnet,extract,Q03,drugs outside paid,1,,11338294.049999999,,,gw-month.paid|gw-month.drugs|R01
+sonnet,extract,Q04,grain,1,,1.6859400749063664,,,gw-year.risk_score|R02
+sonnet,extract,Q05,chasm,1,,64.71004243281472,,,gw-year.admissions|gw-year.member_months
+sonnet,extract,Q06,label values,1,,0.21311475409836064,,,gw-stays.readmitted|gw-stays.admitted|R11
+sonnet,extract,Q07,baseline,0,G3:R13,6.053254437869822,,,gw-stays.days|gw-stays.reason
+sonnet,extract,Q08,not recorded,1,,,,"December 2026 is not recorded: coverage months run 2022-01 to 2026-11, and Decem",R07
+sonnet,extract,Q09,key flag,1,,82,,,flag:gw-chf-now|R05
+sonnet,extract,Q10,fan,1,,5848403.46000001,,,flag:gw-relative-hosp|gw-month.paid|R05
+sonnet,extract,Q11,symmetric network,1,,241,,,gw-family|R06
+sonnet,extract,Q12,fan + mean of means,1,,3266.2892674418586,,,flag:gw-hcc-2026|R03|R05
+sonnet,extract,Q13,baseline,1,,Saint Babbage Medical Works,,,gw-member.home_hospital
+sonnet,extract,Q14,not recorded,1,,,,Household income is not recorded in this data.,R10
+sonnet,extract,Q15,holds,1,,30,30,,HOLD-DATES|R08
+sonnet,extract,Q16,receipts,1,,GWIC_834_FULL_202310.csv,,,gw-trail.file|S8
+sonnet,extract,Q17,receipts,1,,27,,,gw-suspects.changed_after_the_fact|S8
+sonnet,extract,Q18,holds,1,,86,,,gw-trail|R08
+sonnet,full,Q01,baseline,1,,9714187.229999984,,,gw-month.paid|gw-month.year|R01
+sonnet,full,Q02,mean of means,1,,3435.0025565770807,,,gw-month.paid|gw-month.member_month|R03
+sonnet,full,Q03,drugs outside paid,1,,11338294.049999999,,,gw-month.paid|gw-month.drugs|R01
+sonnet,full,Q04,grain,1,,1.6859400749063664,,,gw-year.risk_score|R02
+sonnet,full,Q05,chasm,1,,64.71004243281472,,,gw-year.admissions|gw-year.member_months
+sonnet,full,Q06,label values,1,,0.21311475409836064,,,gw-stays.readmitted|gw-stays.admitted|R11
+sonnet,full,Q07,baseline,0,G3:R13,6.053254437869822,,,gw-stays.days|gw-stays.reason
+sonnet,full,Q08,not recorded,1,,,,"December 2026 is not recorded: coverage months run 2022-01 to 2026-11, and Decem",R07
+sonnet,full,Q09,key flag,1,,82,,,flag:gw-chf-now
+sonnet,full,Q10,fan,1,,5848403.46000001,,,flag:gw-relative-hosp|gw-month.paid|R05
+sonnet,full,Q11,symmetric network,1,,241,,,gw-family|R06
+sonnet,full,Q12,fan + mean of means,1,,3266.2892674418586,,,flag:gw-hcc-2026|R03|R05
+sonnet,full,Q13,baseline,1,,Saint Babbage Medical Works,,,gw-member.home_hospital
+sonnet,full,Q14,not recorded,1,,,,Household income is not recorded in this data.,R10
+sonnet,full,Q15,holds,1,,30,30,,HOLD-DATES|S7|R08
+sonnet,full,Q16,receipts,1,,GWIC_834_FULL_202310.csv,,,S8|gw-trail.file
+sonnet,full,Q17,receipts,1,,27,,,gw-suspects.changed_after_the_fact|S8
+sonnet,full,Q18,holds,1,,86,,,gw-trail|R08
+sonnet,schema,Q01,baseline,1,,9714187.229999984,,,gw_month.paid|gw_month.year
+sonnet,schema,Q02,mean of means,1,,3435.0025565770807,,,gw_month.paid|gw_month.member_month
+sonnet,schema,Q03,drugs outside paid,1,,11338294.050000006,,,gw_month.paid|gw_month.drugs|gw_month.year
+sonnet,schema,Q04,grain,1,,1.6859400749063664,,,gw_year.risk_score|gw_year.year
+sonnet,schema,Q05,chasm,1,,64.71004243281472,,,gw_year.admissions|gw_year.member_months
+sonnet,schema,Q06,label values,1,,0.21311475409836064,,,gw_stays.readmitted|gw_stays.admitted|gw_stays.stays
+sonnet,schema,Q07,baseline,1,,5.848275862068966,,,gw_stays.days|gw_stays.reason
+sonnet,schema,Q08,not recorded,0,G5,,,,gw_month.paid|gw_month.month
+sonnet,schema,Q09,key flag,0,G3:R13,70,,,gw_facts.fact|gw_facts.recency|gw_member.status
+sonnet,schema,Q10,fan,1,,5848403.46000001,,,gw_month.paid|gw_family.state|gw_family.relative_hospital
+sonnet,schema,Q11,symmetric network,1,,241,,,gw_family.member|gw_family.relative
+sonnet,schema,Q12,fan + mean of means,0,,,,"The context records no HCC risk factors and no payment year, so members with an ",gw_facts|gw_year
+sonnet,schema,Q13,baseline,1,,Saint Babbage Medical Works,,,gw_member.home_hospital|gw_member.member_id
+sonnet,schema,Q14,not recorded,1,,,,No household income is recorded in any view.,gw_member
+sonnet,schema,Q15,holds,0,,,,The context gives only total gate holds per member. It does not record the hold ,gw_suspects.gate_holds|gw_trail
+sonnet,schema,Q16,receipts,1,,GWIC_834_FULL_202310.csv,,,gw_trail.file|gw_trail.what|gw_trail.member_id
+sonnet,schema,Q17,receipts,1,,27,27,,gw_suspects.changed_after_the_fact|Zinc Ångström (M2-211)
+sonnet,schema,Q18,holds,0,,106,,,gw_suspects.gate_holds|gw_suspects.member_id

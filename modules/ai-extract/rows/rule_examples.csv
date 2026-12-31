@@ -1,0 +1,11 @@
+rule,expect,sql
+R02,flag,SELECT sum(risk_score) FROM gw_year WHERE year = 2026
+R02,pass,SELECT avg(risk_score) FROM gw_year WHERE year = 2026
+R03,flag,SELECT avg(pmpm) FROM gw_year WHERE year = 2025
+R03,pass,SELECT sum(paid) / sum(member_month) FROM gw_month WHERE year = 2025
+R04,flag,SELECT sum(y.admissions) FROM gw_year y JOIN gw_month m ON m.member = y.member AND m.year = y.year WHERE y.year = 2025
+R04,pass,SELECT a.n / b.mm FROM (SELECT sum(admissions) n FROM gw_year WHERE year = 2025 GROUP BY year) a JOIN (SELECT sum(member_month) mm FROM gw_month WHERE year = 2025 GROUP BY year) b ON true
+R05,flag,SELECT sum(m.paid) FROM gw_month m JOIN gw_family f ON f.member = m.member WHERE m.year = 2026
+R05,pass,SELECT sum(paid) FROM gw_month WHERE year = 2026 AND member IN (SELECT member FROM gw_family WHERE state = 'Active')
+R13,flag,SELECT avg(days) FROM gw_stays WHERE reason ILIKE '%pneumonia%'
+R13,pass,SELECT avg(days) FROM gw_stays WHERE reason = 'Pneumonia'

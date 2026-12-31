@@ -1,0 +1,34 @@
+# AI extracts of the semantic layer (modules/ai-extract): tests, and that extracts, truth and trial scores rebuild from the rows.
+name: ai-extract
+
+on:
+  pull_request:
+    paths: ["modules/ai-extract/**", "data/examples/gearwell/lite/rows/**", "semantic-layer/ux/suite/data/gw-*", ".github/workflows/ai-extract.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/ai-extract/**", "data/examples/gearwell/lite/rows/**", "semantic-layer/ux/suite/data/gw-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb==2.0.1
+      - name: Tests
+        run: python modules/ai-extract/test_extract.py
+      - name: Extracts, truth and scores rebuild from the rows
+        run: |
+          python modules/ai-extract/extract.py build
+          python modules/ai-extract/extract.py pack
+          python modules/ai-extract/extract.py truth
+          python modules/ai-extract/extract.py score modules/ai-extract/trials/r1
+          python modules/ai-extract/extract.py score modules/ai-extract/trials/r2
+          git diff --exit-code modules/ai-extract

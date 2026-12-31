@@ -100,7 +100,7 @@ What this says, without tuning on it:
 - **No arm gets a two-pack ask right.**
 - **Some labels may be wider than the packs** (Codex's note: opening hours vs equipment meters, gate scans vs seat allocation). Those are scope questions to settle before anyone tunes on this set.
 
-So a context router built from words alone tops out around 16 of 38 on asks it has never seen. The next fork is not more cue rows. It is a router that reads meaning: a small embedding or a small model over the pack cards, scored on a third blind set, with the detectors kept as the cheap first pass because they never route a no-pack ask. First try: [`meaning/`](meaning/README.md). General word vectors don't beat the card score (blind set 2: 14 to 15 of 38), and a harness for a real model on a box is ready.
+So a context router built from words alone tops out around 16 of 38 on asks it has never seen. The next fork is not more cue rows. It is a router that reads meaning: a small embedding or a small model over the pack cards, scored on a third blind set, with the detectors kept as the cheap first pass. They are not free of false positives: with the floor they stay silent on 6, 8, 7 and 8 of the 8 no-pack asks on blind sets 1 to 4 (see [`meaning/README.md`](meaning/README.md)). First try: [`meaning/`](meaning/README.md). General word vectors don't beat the card score (blind set 2: 14 to 15 of 38), and a harness for a real model on a box is ready.
 
 Also found: Derpish's `pull_in` re-checks the whole language each time it loads a pack, so one blind trial takes about 2.5 minutes. That's a speed issue for the Derpish module, not a scoring one.
 

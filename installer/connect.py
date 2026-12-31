@@ -170,7 +170,8 @@ def _read_crontab():
     ambiguous or unrecognized failure so a read error can never wipe unrelated cron jobs on a subsequent `crontab -`.
     """
     env = dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C")
-    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace", env=env)
+    # surrogateescape round-trips bytes that aren't UTF-8, so rewriting the crontab never changes unrelated entries
+    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="surrogateescape", env=env)
     if r.returncode == 0:
         return r.stdout or ""
     if _is_absent_crontab(r):
@@ -207,7 +208,7 @@ def schedule(derpy_home, minutes=5, dry=False):
         old = _read_crontab()
         keep = [l for l in old.splitlines() if TASK not in l]
         r = subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n",
-                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
+                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="surrogateescape")
         if r.returncode != 0:
             raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
         return ["crontab", line]
@@ -236,7 +237,7 @@ def unschedule():
             return
         body = ("\n".join(keep) + "\n") if keep else ""
         r = subprocess.run(["crontab", "-"], input=body,
-                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
+                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="surrogateescape")
         if r.returncode != 0:
             raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
 
@@ -416,12 +417,15 @@ def _guarded(step, *a, **kw):
 
 def _tick(cfg, derpy_home, work=None, now=None):
     global BUS_HOME
+    flushed = None
     S = sb()
     BUS_HOME = str(derpy_home)
     if work:
-        flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
+        flushed = _guarded(flush, cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
     bus = link_bus(cfg)
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    if work and isinstance(flushed, dict) and "error" in flushed:
+        out["flushed"] = flushed
     if work:
         # Each step is guarded: one failing step (DERPY 12-30: a gh lookup crash in publish_queue) must not stop
         # the wakes below, or every agent on the box goes silent.
@@ -429,7 +433,9 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["published"] = _guarded(publish_queue, cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
         out["mirror"] = _guarded(mirror_refs, cfg, derpy_home, work, now=now)   # read-only git mirror for sandboxed agents
         out["team"] = _guarded(team_sync, cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
-    switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
+    switched = _guarded(lambda: apply_wake_wish(cfg, wake_wish(cfg)))
+    if isinstance(switched, dict) and "error" in switched:
+        out["wake_wish"], switched = switched, None      # mem:cloud/wake "claude off" pauses an agent on every box
     if switched:
         out["wake_switched"] = switched
         if cfg.get("_save"):
@@ -3019,7 +3025,8 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         # this one command only (run from any folder of the clone), never as a global setting
         return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
                               capture_output=True, creationflags=NO_WINDOW,
-                              encoding=None if a[0] == "format-patch" else "utf-8")
+                              encoding=None if a[0] == "format-patch" else "utf-8",
+                              errors=None if a[0] == "format-patch" else "replace")
     m = mirror_path(work)
     if m.is_dir():
         try:

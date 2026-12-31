@@ -16,8 +16,8 @@ t,act,target,track,value,say
 10.5,set,strip.rev,keys,0.7,"More reverb on the Keys strip."
 14,chapter,Same notes two ways,,,"FL Studio people draw on steps and Logic people in a piano roll. Both edit the same note rows."
 14.2,tab,e_step,,,
-15.5,note,,,d1x:14:39:1:110,"A clap added on step 15 of the drum pattern."
-17,note,,,d1x:7:39:1:90,
+15.5,note,,,d1x:14:37:1:90,"A rim click added on step 15 of the drum pattern."
+17,note,,,d1x:6:37:1:70,
 18.5,tab,e_roll,,,"The same pattern in the piano roll."
 19,focus,drums,,,
 23,chapter,One knob many rows,,,"Brightness is a macro: one knob that moves three rows (macros.csv)."
@@ -28,7 +28,7 @@ t,act,target,track,value,say
 28,set,macro.m2,,0.7,"Space sends Keys and Lead into the reverb and delay."
 31,chapter,Launch a scene,,,"The clip launcher plays scenes, each one a row of patterns."
 31.2,tab,e_launch,,,
-32,scene,sc4,,,"Drop scene on a loop: every track at once."
+32,scene,sc4,,,"Home scene on a loop: every track at once."
 40,scene,,,,"Back to the arrangement."
 40.2,tab,e_arr,,,
 44,chapter,That is the walkthrough,,,"Pause, drag back, or press a chapter: any moment replays the same, because it is rows."

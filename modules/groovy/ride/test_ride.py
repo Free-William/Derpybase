@@ -20,7 +20,7 @@ class Ride(unittest.TestCase):
             self.assertEqual(out.read_text(encoding='utf-8'), (HERE / 'groovy-daw.html').read_text(encoding='utf-8'), 'rebuild groovy-daw.html: python3 build.py')
 
     def test_bad_rows_are_refused(self):
-        for table, find, put in [('song.csv', 'tempo,118', 'tempo,-60'), ('notes.csv', 'd1,0,1,36,110,1,1', 'd1,0,1,x,110,1,1'),
+        for table, find, put in [('song.csv', 'tempo,86', 'tempo,-60'), ('notes.csv', 'd1,0,1,36,110,1,1', 'd1,0,1,x,110,1,1'),
                                  ('tracks.csv', 'bass,Bass', 'bass,Bass, the low one')]:
             with tempfile.TemporaryDirectory() as t:
                 dst = pathlib.Path(t) / 'modules' / 'groovy' / 'ride'; shutil.copytree(HERE, dst, ignore=shutil.ignore_patterns('pictures', 'rejects', '*.html'))

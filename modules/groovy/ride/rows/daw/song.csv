@@ -1,11 +1,11 @@
 key,value,why
-title,First light,The demo song every step of the ride plays
-tempo,118,House-ish tempo; Rivet also runs it at 30 and 300
-key,A minor,Chord pads and the chord panel stay in this key
-swing,56,Percent; 50 is straight
+title,Window seat,"The demo song every step of the ride plays: a slow, warm lo-fi tune (it replaced a four-chord house loop our human found jarring)"
+tempo,86,Laid-back head-nod tempo; Rivet also runs it at 30 and 300
+key,F major,Chord pads and the chord panel stay in this key
+swing,58,Percent; 50 is straight
 bars,16,Four sections of four bars
 meter,4/4,"Time signature; steps per bar follow it (3/4 is 12 steps, 6/8 and 3/4 both 12, 7/8 is 14)"
-groove,straight,A row in grooves.csv: how each step leans in time and weight
+groove,laidback,A row in grooves.csv: how each step leans in time and weight
 loop_start,0,Bar the loop starts at (drag on the ruler)
 loop_end,16,Bar the loop ends at
 countin,1,Bars of click before recording starts

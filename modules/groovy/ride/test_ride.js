@@ -12,7 +12,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const a = DAW.rows.automation.find(a => a.param === 'bass.cutoff'); const old = a.value; a.value = '6000'; const b2 = await DAW.render(); a.value = old; ok['automation is heard in the render'] = rms(b2) !== rms(b1);
     DAW.tab('e_step'); const n0 = DAW.rows.notes.length; document.querySelector('.step[data-pitch="36"][data-step="1"]').click();
     ok['a step click adds a note row'] = DAW.rows.notes.length === n0 + 1; DAW.undo(); ok['undo takes it back'] = DAW.rows.notes.length === n0;
-    DAW.set('song.tempo', 0); ok['tempo clamps to its row range'] = DAW.song.tempo === 30; DAW.set('song.tempo', 'x'); ok['a non-number is refused'] = DAW.song.tempo === 30; DAW.set('song.tempo', 118);
+    DAW.set('song.tempo', 0); ok['tempo clamps to its row range'] = DAW.song.tempo === 30; DAW.set('song.tempo', 'x'); ok['a non-number is refused'] = DAW.song.tempo === 30; DAW.set('song.tempo', 86);
     DAW.seek(999); ok['seek clamps to the song'] = DAW.st.pos < DAW.song.bars; DAW.seek(0);
     const mid = DAW.midiOut(); const c0 = DAW.rows.clips.length; DAW.midiIn(mid); ok['MIDI out and back in makes clips'] = DAW.rows.clips.length > c0; DAW.undo(); ok['and undoes as one'] = DAW.rows.clips.length === c0;
     const snap = JSON.stringify(DAW.snapshot()); DAW.restore(JSON.parse(snap)); ok['save and open round-trip'] = JSON.stringify(DAW.snapshot()) === snap;

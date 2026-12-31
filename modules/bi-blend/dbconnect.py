@@ -252,6 +252,19 @@ class DuckDB:
     def facts(self):
         return {"kind": "duckdb", "file": os.path.basename(self.path)}
 
+    def close(self):
+        if getattr(self, "con", None) is not None:
+            try:
+                self.con.close()
+            finally:
+                self.con = None
+
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
+
 
 def connect(url):
     if url.startswith("sqlite:///"):
@@ -298,9 +311,9 @@ def _norm_type(t):
     if base == "date":
         return "date"
     if base in ("smallint", "integer", "int", "bigint", "int2", "int4", "int8", "tinyint", "mediumint", "serial",
-                "bigserial", "smallserial"):
+                "bigserial", "smallserial", "utinyint", "usmallint", "uinteger"):
         return "int64"
-    if base in ("numeric", "decimal", "number"):
+    if base in ("numeric", "decimal", "number", "ubigint", "hugeint", "uhugeint"):
         return "decimal"
     if base in ("real", "double precision", "double", "float", "float4", "float8"):
         return "double"
@@ -329,7 +342,7 @@ def catalog(db):
     schema = None if db.dialect == "sqlite" else db.schema
     rels, cols, cons = (db.query(catalog_sql(db.dialect, p, schema)) for p in ("relations", "columns", "constraints"))
     def names(value):
-        return json.loads(value) if db.dialect == "sqlite" else value.split(",")
+        return json.loads(value) if db.dialect in ("sqlite", "duckdb") else value.split(",")
 
     primary = {k["tbl"].casefold(): names(k["cols"]) for k in cons if k["kind"] == "p"}
     tables = []
@@ -426,7 +439,7 @@ def profile(db, cat, skip=(), small_cell=SMALL_CELL, top=TOP_VALUES, keys=False)
                 add(t["name"], c["name"], "suppressed", "values (fewer than %d non-empty)" % small_cell, "")
                 continue
             if c["datatype"] in NUMERIC:
-                cast = "CAST(%s AS DOUBLE PRECISION)" % col if db.dialect == "postgres" else "CAST(%s AS REAL)" % col
+                cast = "CAST(%s AS DOUBLE PRECISION)" % col if db.dialect in ("postgres", "duckdb") else "CAST(%s AS REAL)" % col
                 r = db.query("SELECT MIN(%s) AS lo, MAX(%s) AS hi, AVG(%s) AS mean, SUM(CASE WHEN %s < 0 THEN 1 ELSE 0 END) AS neg FROM %s"
                              % (col, col, cast, col, rel))[0]
                 # min and max are single values: written only when at least small_cell rows share them

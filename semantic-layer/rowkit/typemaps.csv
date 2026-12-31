@@ -57,10 +57,32 @@ csvw.to.interchange,dateTime,datetime
 csvw.to.interchange,boolean,boolean
 csvw.to.interchange,string,string
 duckdb.to.interchange,BOOLEAN,boolean
+duckdb.to.interchange,TINYINT,int64
+duckdb.to.interchange,SMALLINT,int64
+duckdb.to.interchange,INTEGER,int64
+duckdb.to.interchange,BIGINT,int64
+duckdb.to.interchange,UTINYINT,int64
+duckdb.to.interchange,USMALLINT,int64
+duckdb.to.interchange,UINTEGER,int64
+duckdb.to.interchange,UBIGINT,decimal
+duckdb.to.interchange,HUGEINT,decimal
+duckdb.to.interchange,UHUGEINT,decimal
 duckdb.to.interchange,DATE,date
 duckdb.to.interchange,DOUBLE,double
 duckdb.to.interchange,FLOAT,double
+duckdb.to.interchange,REAL,double
+duckdb.to.interchange,TIMESTAMP,datetime
+duckdb.to.interchange,TIMESTAMP_S,datetime
+duckdb.to.interchange,TIMESTAMP_MS,datetime
+duckdb.to.interchange,TIMESTAMP_NS,datetime
+duckdb.to.interchange,TIMESTAMP WITH TIME ZONE,datetime
+duckdb.to.interchange,TIMESTAMPTZ,datetime
+duckdb.to.interchange,TIME,string
+duckdb.to.interchange,TIME WITH TIME ZONE,string
+duckdb.to.interchange,INTERVAL,string
 duckdb.to.interchange,VARCHAR,string
+duckdb.to.interchange,BLOB,string
+duckdb.to.interchange,UUID,string
 interchange.to.postgres.demo,string,text
 interchange.to.postgres.demo,int64,integer
 interchange.to.postgres.demo,decimal,"numeric(12,2)"

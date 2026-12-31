@@ -7,6 +7,7 @@
   path.parquet | .arrow | .feather arrow-pyarrow     Apache Arrow's reader (pyarrow); duckdb-files if pyarrow is absent
   path.xlsx                        xlsx-openpyxl     every sheet is a stream; the first row is the header
   sqlite:///path.db                sqlite-stdlib     read-only (dbconnect: the same two locks T1 uses)
+  duckdb:///path.duckdb            duckdb-files      read-only (dbconnect)
   postgresql://host/db?schema=s    postgres-psql     read-only (dbconnect)
   singer:path | singer:-           singer-protocol   any Singer tap's output (SCHEMA, RECORD, STATE messages); dlt
                                                      pipelines land here too, through dlt_bridge.landing()
@@ -18,6 +19,7 @@ What a source declares (a primary key, a column comment, a Singer key_properties
 meanings in a Parquet file's metadata or a CSVW sidecar) comes back as `declared`, so the plan can approve it under
 policy P-SOURCE-DECLARED instead of asking a person to retype what the owners already wrote.
 """
+import contextlib
 import csv
 import decimal
 import json
@@ -46,7 +48,7 @@ def open_source(spec):
         return ["singer-protocol"], read_singer(spec[len("singer:"):])
     if spec.startswith("airbyte:"):
         return ["airbyte-protocol"], read_airbyte(spec[len("airbyte:"):])
-    if spec.startswith(("sqlite:///", "postgres://", "postgresql://")):
+    if spec.startswith(("sqlite:///", "postgres://", "postgresql://", "duckdb:///")):
         return read_database(spec)
     if os.path.isdir(spec):
         used, out = [], []
@@ -434,6 +436,30 @@ def _arrow_type(t):
     return "string"
 
 
+def _parse_derpybase_meta(info, col_names, path):
+    if not isinstance(info, dict):
+        raise IORefused("%s has invalid derpybase metadata %r" % (path, info))
+    entity_id = info.get("entity_id")
+    raw_key = info.get("key")
+    if raw_key is None:
+        key = []
+    elif isinstance(raw_key, list) and all(isinstance(k, str) and k for k in raw_key):
+        key = list(raw_key)
+    else:
+        raise IORefused("%s has invalid derpybase key %r" % (path, raw_key))
+    if len(set(key)) != len(key):
+        raise IORefused("%s repeats a column in derpybase key: %s" % (path, key))
+    missing_keys = [k for k in key if k not in col_names]
+    if missing_keys:
+        raise IORefused("%s derpybase key names columns absent from the table: %s" % (path, missing_keys))
+    if entity_id is not None:
+        if not isinstance(entity_id, str) or entity_id not in col_names:
+            raise IORefused("%s has invalid derpybase entity_id %r" % (path, entity_id))
+        if key and list(key) != [entity_id]:
+            raise IORefused("%s derpybase entity_id %r disagrees with key %s" % (path, entity_id, key))
+    return info.get("table") or stem(path), key or ([entity_id] if entity_id else []), entity_id, info.get("comment")
+
+
 def read_arrow(path):
     """Parquet, Arrow IPC or Feather through pyarrow (Apache-2.0); through duckdb (MIT) when pyarrow isn't there."""
     try:
@@ -449,31 +475,34 @@ def read_arrow(path):
     for f in table.schema:
         fm = {kk.decode(): v.decode() for kk, v in (f.metadata or {}).items()}
         cols.append({"name": f.name, "declared_type": True, "type": _arrow_type(f.type), "comment": fm.get("derpybase.meaning") or fm.get("description")})
-    entity_id = info.get("entity_id")
-    raw_key = info.get("key")
-    if raw_key is None:
-        key = []
-    elif isinstance(raw_key, list) and all(isinstance(k, str) and k for k in raw_key):
-        key = list(raw_key)
-    else:
-        raise IORefused("%s has invalid derpybase key %r" % (path, raw_key))
-    if len(set(key)) != len(key):
-        raise IORefused("%s repeats a column in derpybase key: %s" % (path, key))
-    col_names = [c["name"] for c in cols]
-    missing_keys = [k for k in key if k not in col_names]
-    if missing_keys:
-        raise IORefused("%s derpybase key names columns absent from the table: %s" % (path, missing_keys))
-    if entity_id is not None:
-        if not isinstance(entity_id, str) or entity_id not in col_names:
-            raise IORefused("%s has invalid derpybase entity_id %r" % (path, entity_id))
-        if key and list(key) != [entity_id]:
-            raise IORefused("%s derpybase entity_id %r disagrees with key %s" % (path, entity_id, key))
+    table_name, key, entity_id, comment = _parse_derpybase_meta(info, [c["name"] for c in cols], path)
     rows = []
     for r in table.to_pylist():
         rows.append({c["name"]: kernel_value(r[c["name"]], c["type"]) for c in cols})
-    return ["arrow-pyarrow"], [Stream(info.get("table") or stem(path), cols, rows,
-                                      key=key or ([entity_id] if entity_id else []),
-                                      source=os.path.basename(path), comment=info.get("comment"), entity_id=entity_id)]
+    return ["arrow-pyarrow"], [Stream(table_name, cols, rows, key=key,
+                                      source=os.path.basename(path), comment=comment, entity_id=entity_id)]
+
+
+def _duckdb_glob_escape(path):
+    # DuckDB's read_parquet and parquet_kv_metadata expand *, ? and [ as globs; escape them so literal paths stay literal (C98-F2)
+    return "".join("[*]" if c == "*" else "[?]" if c == "?" else "[[]" if c == "[" else c for c in path)
+
+
+def _duckdb_qi(name):
+    return '"' + name.replace('"', '""') + '"'
+
+
+def _duckdb_interchange_type(typ, back, path, col_name):
+    t = str(typ).upper().strip()
+    if t.endswith("]") or t.startswith(("LIST", "STRUCT", "MAP", "UNION")):
+        raise IORefused("%s column %r has nested DuckDB type %s; flatten it before loading" % (path, col_name, t))
+    if t in back:
+        return back[t]
+    if t.startswith(("DECIMAL(", "NUMERIC(")):
+        return "decimal"
+    if t.startswith("TIMESTAMP"):
+        return "datetime"
+    return "string"
 
 
 def read_with_duckdb(path):
@@ -481,20 +510,51 @@ def read_with_duckdb(path):
         import duckdb
     except ImportError:
         raise IORefused("%s needs pyarrow (pip install pyarrow) or duckdb (pip install duckdb)" % path)
-    con = duckdb.connect()
     fn = "read_parquet" if path.lower().endswith(".parquet") else None
     if not fn:
         raise IORefused("duckdb reads Parquet here; Arrow IPC and Feather need pyarrow (pip install pyarrow)")
-    rel = con.sql("SELECT * FROM %s(?)" % fn, params=[path])
+    escaped = _duckdb_glob_escape(path)
     back = ioc.type_map("duckdb.to.interchange")
-    cols = []
-    for name, typ in zip(rel.columns, rel.types):
-        t = str(typ).upper()
-        it = back.get(t) or ("int64" if "INT" in t else "decimal" if t.startswith("DECIMAL") else
-                             "datetime" if t.startswith("TIMESTAMP") else "string")
-        cols.append({"name": name, "declared_type": True, "type": it, "comment": None})
-    rows = [{c["name"]: kernel_value(v, c["type"]) for c, v in zip(cols, r)} for r in rel.fetchall()]
-    return ["duckdb-files"], [Stream(stem(path), cols, rows, source=os.path.basename(path))]
+    with contextlib.closing(duckdb.connect()) as con:
+        con.execute("SET TimeZone = 'UTC'")
+        rel = con.sql("SELECT * FROM %s(?) LIMIT 0" % fn, params=[escaped])
+        cols = []
+        exprs = []
+        for name, typ in zip(rel.columns, rel.types):
+            t = str(typ).upper().strip()
+            it = _duckdb_interchange_type(t, back, path, name)
+            cols.append({"name": name, "declared_type": True, "type": it, "comment": None})
+            q = _duckdb_qi(name)
+            if t in ("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE"):
+                # Format TIMESTAMPTZ as UTC ISO-8601 text in SQL so Python never needs pytz or host-local TZ (C98-F3)
+                exprs.append(
+                    "CASE WHEN %s IS NULL THEN NULL "
+                    "WHEN date_part('microsecond', %s) %% 1000000 = 0 THEN strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%SZ') "
+                    "ELSE rtrim(rtrim(strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%S.%%f'), '0'), '.') || 'Z' END AS %s"
+                    % (q, q, q, q, q)
+                )
+            else:
+                exprs.append(q)
+        kv_rows = con.execute(
+            "SELECT decode(key), decode(value) FROM parquet_kv_metadata(?) WHERE key = encode('derpybase')",
+            [escaped],
+        ).fetchall()
+        info = {}
+        for _k, v in kv_rows:
+            if v is not None:
+                try:
+                    info = json.loads(v)
+                except ValueError:
+                    raise IORefused("%s has invalid derpybase JSON metadata" % path)
+        table_name, key, entity_id, comment = _parse_derpybase_meta(info, [c["name"] for c in cols], path)
+        meanings = info.get("meanings") if isinstance(info.get("meanings"), dict) else {}
+        for c in cols:
+            if c["name"] in meanings and meanings[c["name"]]:
+                c["comment"] = str(meanings[c["name"]])
+        data = con.execute("SELECT %s FROM %s(?)" % (", ".join(exprs), fn), [escaped]).fetchall()
+    rows = [{c["name"]: kernel_value(v, c["type"]) for c, v in zip(cols, r)} for r in data]
+    return ["duckdb-files"], [Stream(table_name, cols, rows, key=key,
+                                     source=os.path.basename(path), comment=comment, entity_id=entity_id)]
 
 
 def read_xlsx(path):
@@ -544,19 +604,23 @@ def read_xlsx(path):
 def read_database(url):
     import dbconnect as dbc   # modules/bi-blend: read-only, two locks
     db = dbc.connect(url)
-    cat = dbc.catalog(db)
-    used = ["sqlite-stdlib" if db.dialect == "sqlite" else "postgres-psql"]
-    out = []
-    for t in cat["tables"]:
-        # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
-        cols = [{"name": c["name"], "declared_type": True, "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
-                 "comment": c["comment"]} for c in t["columns"]]
-        entity_id = _extract_entity_id_mark(cols, t["primary_key"], "%s %s" % (dbc.safe_url(url), t["name"]))
-        rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
-        rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
-        out.append(Stream(t["name"], cols, rows, key=t["primary_key"] or ([entity_id] if entity_id else []),
-                          source="%s %s" % (dbc.safe_url(url), t["name"]), comment=t["comment"], entity_id=entity_id))
-    return used, out
+    try:
+        cat = dbc.catalog(db)
+        used = [{"sqlite": "sqlite-stdlib", "duckdb": "duckdb-files"}.get(db.dialect, "postgres-psql")]
+        out = []
+        for t in cat["tables"]:
+            # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
+            cols = [{"name": c["name"], "declared_type": True, "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
+                     "comment": c["comment"]} for c in t["columns"]]
+            entity_id = _extract_entity_id_mark(cols, t["primary_key"], "%s %s" % (dbc.safe_url(url), t["name"]))
+            rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
+            rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
+            out.append(Stream(t["name"], cols, rows, key=t["primary_key"] or ([entity_id] if entity_id else []),
+                              source="%s %s" % (dbc.safe_url(url), t["name"]), comment=t["comment"], entity_id=entity_id))
+        return used, out
+    finally:
+        if hasattr(db, "close"):
+            db.close()
 
 
 def _pg_value(v):

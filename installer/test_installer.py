@@ -849,6 +849,33 @@ class Link(unittest.TestCase):
         self.assertTrue(self.c.own(a, "claude", mine))
         self.assertFalse(self.c.own(a, "codex", mine))
 
+    def test_agy_stdout_reaches_outbox_without_derpy(self):
+        cfg = self.join("a", "beast")
+        home, work = self.d / "a", self.d / "work-agy"
+        work.mkdir()
+        row = next(r for r in self.c.runners() if r["find"] == "agy")
+        plan = [(row, "agy", [("t", "msg:cloud/1", "news")])]
+
+        def run(cmd, **kw):
+            self.assertEqual(cmd[3:], ["--sandbox", "--mode", "auto"])
+            kw["stderr"].write(b"Access is denied\n")
+            kw["stdout"].write(b"here\n")
+            return type("Child", (), {"pid": 123})()
+
+        with mock_patch.object(self.c, "wake_plan", return_value=plan), \
+                mock_patch.object(subprocess, "Popen", side_effect=run):
+            self.c.wake(cfg, home, work, REPO, now=100, rows=[row])
+        self.assertEqual(self.c.post_replies(cfg, home, work, alive=lambda pid: True), [])
+        with mock_patch.object(self.c, "_send", side_effect=PermissionError("offline")):
+            self.assertEqual(self.c.post_replies(cfg, home, work, alive=lambda pid: False), ["antigravity"])
+            self.assertEqual(self.c.post_replies(cfg, home, work), [])
+        self.assertEqual((home / "wake-antigravity.log").read_bytes(), b"Access is denied\n")
+        queued, = (work / "link-outbox").glob("*.json")
+        item = json.loads(queued.read_text("utf-8"))
+        self.assertEqual((item["sender"], item["text"]), ("antigravity", "here"))
+        self.c.flush(cfg, home, work)
+        self.assertEqual([m[2] for m in self.c.inbox(cfg)].count("antigravity on beast: here"), 1)
+
     def test_a_read_only_agents_last_message_is_posted_for_it(self):
         a = self.join("a", "beast")
         work = self.d / "wr"

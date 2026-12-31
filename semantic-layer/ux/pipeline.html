@@ -1549,7 +1549,7 @@ window.SnapKit = {board, cup, teethSVG, teethOf, esc};
 const D = JSON.parse(document.getElementById('pipeline').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtN = new Intl.NumberFormat('en-US');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SRC_COL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00', ALL:'#9a9aa3', NONE:'#9a9aa3'};

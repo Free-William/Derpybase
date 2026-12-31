@@ -4311,6 +4311,139 @@ class C89DltLanding(Base):
             self.assertEqual([(r["id"], r["amt"]) for r in stream.rows], [("1", "10"), ("3", "30")])
             self.assertFalse(os.path.exists(os.path.join(land, "b.singer.jsonl")))
 
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_commit_retry_delivers_or_refuses(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+
+            def fail_append(path, mode="r", *args, **kwargs):
+                if mode == "ab":
+                    raise OSError("synthetic append failure")
+                return open(path, mode, *args, **kwargs)
+
+            with mock.patch.object(dlt_bridge, "open", fail_append, create=True):
+                with self.assertRaises(PipelineStepFailed):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            try:
+                info = p.load()
+            except PipelineStepFailed:
+                self.assertEqual(self.files(land), before)
+                self.assertEqual(p.list_normalized_load_packages(), pending)
+                return
+            self.assertEqual(info.loads_ids, pending)
+            stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            self.assertEqual([r["id"] for r in stream.rows], ["0", "1", "2"])
+
+    def test_e4_partial_write_restores_current_target(self):
+        import dlt_bridge
+        table = {"name": "t", "columns": {"id": {"data_type": "bigint", "primary_key": True}}}
+
+        def partial(path, mode="r", *args, **kwargs):
+            f = open(path, mode, *args, **kwargs)
+            if mode != "ab":
+                return f
+            write = f.write
+
+            def interrupt(payload):
+                write(payload[:8])
+                raise OSError("interrupted append")
+
+            f.write = interrupt
+            return f
+
+        for existing in (True, False):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                if existing:
+                    self.sink(root)([{"id": 0}], table)
+                before = self.files(root)
+                stage = dlt_bridge._LoadStage(root)
+                stage.add("L", "j", 0, *dlt_bridge._encode_batch([{"id": 1}], table))
+                with mock.patch.object(dlt_bridge, "open", partial, create=True):
+                    with self.assertRaisesRegex(OSError, "interrupted append"):
+                        stage.commit("L")
+                self.assertEqual(self.files(root), before)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_fresh_destination_recovers_pending_package_and_refuses_missing_job(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+
+        def fail_append(path, mode="r", *args, **kwargs):
+            if mode == "ab":
+                raise OSError("synthetic append failure")
+            return open(path, mode, *args, **kwargs)
+
+        with self.subTest("restart recovers multi-batch and sibling table"), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            with mock.patch.object(dlt_bridge, "open", fail_append, create=True):
+                with self.assertRaises(PipelineStepFailed):
+                    p.run([
+                        dlt.resource([{"id": i} for i in range(1, 601)], name="t", primary_key="id"),
+                        dlt.resource([{"id": 10}], name="u", primary_key="id"),
+                    ])
+            self.assertEqual(self.files(land), before)
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            # Brand-new destination and pipeline instance simulating a full process restart.
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            t_stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            u_stream, = readers.read_singer(os.path.join(land, "u.singer.jsonl"))
+            self.assertEqual([r["id"] for r in t_stream.rows], [str(i) for i in range(601)])
+            self.assertEqual([r["id"] for r in u_stream.rows], ["10"])
+
+        with self.subTest("restart refuses when completed job file is missing"), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            with mock.patch.object(dlt_bridge, "open", fail_append, create=True):
+                with self.assertRaises(PipelineStepFailed):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            completed_dir = os.path.join(root, "state", "c89", "load", "normalized", pending[0], "completed_jobs")
+            for fname in os.listdir(completed_dir):
+                if fname.startswith("t."):
+                    os.unlink(os.path.join(completed_dir, fname))
+            p2 = self.pipeline(root)
+            with self.assertRaisesRegex(PipelineStepFailed, "missing staged job data"):
+                p2.load()
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p2.list_normalized_load_packages(), pending)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_genuinely_empty_load_succeeds_without_false_refusal(self):
+        import dlt
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            p.run(dlt.resource([], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p.list_normalized_load_packages(), [])
+            p2 = self.pipeline(root)
+            p2.run(dlt.resource([], name="empty_tbl", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            self.assertFalse(os.path.exists(os.path.join(land, "empty_tbl.singer.jsonl")))
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+
     def test_e4_stage_refuses_failed_load_commit_and_rolls_back_write_error(self):
         import dlt_bridge
         cols = {"id": {"data_type": "bigint", "primary_key": True}}
@@ -4339,6 +4472,13 @@ class C89DltLanding(Base):
                 with self.assertRaises(OSError):
                     stage.commit("L2")
             self.assertEqual(self.files(d), before)
+            # Staged batches survive a failed commit so retrying delivers both tables once.
+            stage.commit("L2")
+            stage.commit("L2")
+            sa, = readers.read_singer(os.path.join(d, "a.singer.jsonl"))
+            sb, = readers.read_singer(os.path.join(d, "b.singer.jsonl"))
+            self.assertEqual([r["id"] for r in sa.rows], ["0", "2"])
+            self.assertEqual([r["id"] for r in sb.rows], ["3"])
 
 
 if __name__ == "__main__":

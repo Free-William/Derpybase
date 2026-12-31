@@ -145,6 +145,30 @@ class _LoadStage:
         self._batches = {}
         self._failed = set()
 
+    def is_failed(self, load_id):
+        with self._lock:
+            return load_id in self._failed
+
+    def has_complete_job(self, load_id, table_name, job_key, expected_records):
+        with self._lock:
+            entries = self._batches.get(load_id, {}).get(table_name, {})
+            batches = sorted((off, len(recs)) for (jk, off), (_decl, recs) in entries.items() if jk == job_key)
+            if not batches:
+                return expected_records == 0
+            pos = 0
+            for off, count in batches:
+                if off != pos:
+                    return False
+                pos += count
+            return pos == expected_records
+
+    def clear_job(self, load_id, table_name, job_key):
+        with self._lock:
+            entries = self._batches.get(load_id, {}).get(table_name)
+            if entries:
+                for key in [k for k in entries if k[0] == job_key]:
+                    del entries[key]
+
     def add(self, load_id, job_key, offset, table_name, declaration, records):
         with self._lock:
             if load_id in self._failed:
@@ -163,7 +187,7 @@ class _LoadStage:
                 self._failed.discard(load_id)
                 self._batches.pop(load_id, None)
                 raise IORefused("Refusing to commit failed dlt load %r" % load_id)
-            tables = self._batches.pop(load_id, None)
+            tables = self._batches.get(load_id)
             if not tables:
                 return
             os.makedirs(self.directory, exist_ok=True)
@@ -187,8 +211,8 @@ class _LoadStage:
             try:
                 for path, existed, old_size, payload in plan:
                     with open(path, "ab") as f:
+                        written.append((path, existed, old_size))
                         f.write(payload)
-                    written.append((path, existed, old_size))
             except BaseException:
                 for path, existed, old_size in reversed(written):
                     if existed:
@@ -197,6 +221,7 @@ class _LoadStage:
                     elif os.path.exists(path):
                         os.unlink(path)
                 raise
+            self._batches.pop(load_id, None)
 
 
 def landing(directory):
@@ -254,7 +279,91 @@ def landing(directory):
                 job._callable = stage_batch
             return job
 
+        def _reconstruct_missing(self, load_id):
+            from dlt.common.configuration.container import Container
+            from dlt.common.schema.utils import is_dlt_table_or_column
+            from dlt.common.storages.load_package import (
+                LoadPackageStateInjectableContext,
+                PackageStorage,
+                destination_state,
+            )
+            from dlt.destinations.job_impl import JsonlFileBatchIterator, ParquetFileBatchIterator
+
+            if stage.is_failed(load_id):
+                return
+            container = Container()
+            if LoadPackageStateInjectableContext not in container:
+                return
+            ctx = container[LoadPackageStateInjectableContext]
+            if ctx is None or ctx.storage is None or ctx.load_id != load_id:
+                return
+            dest_state = destination_state()
+            jobs_by_state = ctx.storage.get_load_package_jobs(load_id)
+            prefix = self.schema._dlt_tables_prefix
+            failed = [jf for jf in jobs_by_state.get(PackageStorage.FAILED_JOBS_FOLDER, [])
+                      if not is_dlt_table_or_column(jf.table_name, prefix)]
+            if failed:
+                stage.fail(load_id)
+                raise IORefused("Refusing to commit dlt load %r with failed jobs" % load_id)
+            completed = sorted(
+                (jf for jf in jobs_by_state.get(PackageStorage.COMPLETED_JOBS_FOLDER, [])
+                 if not is_dlt_table_or_column(jf.table_name, prefix)),
+                key=lambda jf: (jf.table_name, jf.file_id),
+            )
+            completed_keys = set()
+            iterators = {
+                "jsonl": JsonlFileBatchIterator,
+                "typed-jsonl": JsonlFileBatchIterator,
+                "parquet": ParquetFileBatchIterator,
+            }
+            for job_file in completed:
+                job_key = "%s.%s" % (job_file.table_name, job_file.file_id)
+                completed_keys.add(job_key)
+                expected = dest_state.get(job_key)
+                if expected and stage.has_complete_job(load_id, job_file.table_name, job_key, expected):
+                    continue
+                iter_cls = iterators.get(job_file.file_format)
+                if iter_cls is None:
+                    raise IORefused("Cannot recover staged dlt job %r: unsupported format %r"
+                                    % (job_file.file_name(), job_file.file_format))
+                rel_path = ctx.storage.get_job_file_path(
+                    load_id, PackageStorage.COMPLETED_JOBS_FOLDER, job_file.file_name()
+                )
+                full_path = ctx.storage.storage.make_full_path(rel_path)
+                if not os.path.isfile(full_path):
+                    raise IORefused("Cannot recover staged dlt job %r: missing job file" % job_file.file_name())
+                table = self.prepare_load_table(job_file.table_name)
+                stage.clear_job(load_id, job_file.table_name, job_key)
+                offset = 0
+                try:
+                    batch_size = self.config.batch_size or 500
+                    for batch in iter_cls(full_path, batch_size, 0, list(table["columns"].keys())):
+                        items = batch.to_pylist() if hasattr(batch, "to_pylist") else batch
+                        if not items:
+                            continue
+                        name, declaration, records = _encode_batch(items, table)
+                        _table_path(directory, name)
+                        stage.add(load_id, job_key, offset, name, declaration, records)
+                        offset += len(items)
+                except (IORefused, ValueError, TypeError) as exc:
+                    stage.fail(load_id)
+                    raise DestinationTerminalException(str(exc)) from exc
+                if expected and offset != expected:
+                    stage.clear_job(load_id, job_file.table_name, job_key)
+                    raise IORefused("Cannot recover staged dlt job %r: expected %d rows, read %d"
+                                    % (job_file.file_name(), expected, offset))
+            for job_key, expected in sorted(dest_state.items()):
+                if not expected or job_key in completed_keys:
+                    continue
+                table_name = job_key.rsplit(".", 1)[0]
+                if is_dlt_table_or_column(table_name, prefix):
+                    continue
+                if not stage.has_complete_job(load_id, table_name, job_key, expected):
+                    raise IORefused("Cannot complete dlt load %r: missing staged job data for %s"
+                                    % (load_id, job_key))
+
         def complete_load(self, load_id):
+            self._reconstruct_missing(load_id)
             stage.commit(load_id)
             return super().complete_load(load_id)
 

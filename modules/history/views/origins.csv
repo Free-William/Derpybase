@@ -711,3 +711,5 @@ at,kind,ref,title
 2026-12-29T22:46:50Z,fork,fork:archetype-identity,"What is a community: a set of agents bound to models, or an archetype any model can wear from its own self pool?"
 2026-12-29T22:47:03Z,fork,fork:archetype-count,How many archetypes do we lock at the soft reset?
 2026-12-30,rule,process:68 P30,"Reworded: anything parked 'until X' goes into the tasks log when it is parked, with wake_on naming X in a form the sweep can test (pr:N, date:, item:ID=status, "
+2026-12-31,rule,process:69 P56,"Reworded: any decline or pause, not only a safety stop, says in the same reply exactly what the agent saw (file, line or input) and why; a suspected hole goes o"
+2026-12-31T00:49:13Z,fork,fork:tongue-held-row-test,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"

@@ -1,0 +1,9 @@
+family,column,kind,means
+library,loan,id,The loan's own id.
+library,member,id,The member who borrowed it.
+library,branch,name,"The branch it went out from: Eastside, Westside or Northside."
+library,kind,name,"book, dvd or game."
+library,out,day (YYYY-MM-DD),The day it went out.
+library,due,day (YYYY-MM-DD),The day it was due back.
+library,returned,day (YYYY-MM-DD),The day it came back; blank while it is still out.
+library,fine_cents,whole number,"The fine paid on this loan in cents; 0 when none."

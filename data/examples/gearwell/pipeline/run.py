@@ -57,6 +57,8 @@ def measures(db, answer):
     with open(os.path.join(GW, "spec", "layouts.csv"), newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             cols[r["feed"]].append('"%s"' % r["column"])
+    for c in dict.fromkeys(r["column"] for r in rows("fhir_paths.csv")):   # NDJSON feeds: columns from fhir_paths.csv
+        cols["FHIR_HIE"].append('"%s"' % c)
     for feed, cs in cols.items():
         db.execute("CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)" % (feed, ", ".join(cs)))
         have = {r[1] for r in db.execute("PRAGMA table_info(raw_%s)" % feed)}
@@ -223,7 +225,7 @@ def statements(sql):
 # ------------------------------------------------------------------ the run
 # the feeds conform reads, made empty when a load has not seen them yet
 RAW_ALWAYS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "CCLF6", "CCLF8", "CCLF9", "MCD_CLAIMS", "MCD_ROSTER", "FAC_ROSTER",
-              "CMS_RISK", "CAP_820")
+              "CMS_RISK", "CAP_820", "ADT")  # ADT: the HIE match reads its record numbers
 
 
 class Run:
@@ -328,7 +330,7 @@ class Run:
                 self.receipt(drop, "land", m["feed"], m["file"], 0, "held", "file named in the manifest is missing")
                 continue
             data = open(p, "rb").read()
-            n = data.count(b"\n") - 1
+            n = data.count(b"\n") - (0 if p.endswith(".ndjson") else 1)
             problems = []
             if len(data) != int(m["bytes"]):
                 problems.append("bytes %d, manifest says %s" % (len(data), m["bytes"]))
@@ -359,6 +361,9 @@ class Run:
         t0 = time.time()
         total = 0
         for feed, name, p in landed:
+            if name.endswith(".ndjson"):
+                total += self.stage_ndjson(drop, feed, name, p)
+                continue
             with open(p, newline="", encoding="utf-8-sig") as f:
                 rd = csv.reader(f)
                 head = next(rd, None)
@@ -398,6 +403,59 @@ class Run:
                     detail.append("new column(s): " + ", ".join(added))
                 self.receipt(drop, "stage", feed, name, len(batch), "staged", "; ".join(detail))
         self.time(drop, "stage", t0, total)
+
+    def stage_ndjson(self, drop, feed, name, p):
+        """FHIR NDJSON: one resource per line, flattened by the paths in fhir_paths.csv (a path step is a key, a list
+        index, or [field.path=value] to pick the list entry whose field matches). Every column of every resource
+        type goes in one raw table; a resource leaves the others blank."""
+        paths = rows("fhir_paths.csv")
+        cols = []
+        for r in paths:
+            if r["column"] not in cols:
+                cols.append(r["column"])
+        t = "raw_" + feed
+        if feed not in self.raw_cols:
+            self.db.execute('CREATE TABLE IF NOT EXISTS %s (%s, _drop, _file, _line INTEGER, _held)' % (t, ", ".join('"%s"' % c for c in cols)))
+            self.db.execute("CREATE INDEX IF NOT EXISTS ix_%s_drop ON %s (_drop)" % (t, t))
+            self.raw_cols[feed] = list(cols)
+
+        def walk(obj, path):
+            for step in re.findall(r"\[[^\]]*\]|[^.\[]+", path):
+                if obj is None:
+                    return None
+                if step.startswith("["):
+                    k, v = step[1:-1].split("=", 1)
+                    obj = next((x for x in obj if walk(x, k) == v), None) if isinstance(obj, list) else None
+                elif isinstance(obj, list):
+                    obj = obj[int(step)] if step.isdigit() and int(step) < len(obj) else None
+                else:
+                    obj = obj.get(step) if isinstance(obj, dict) else None
+            return obj if not isinstance(obj, (dict, list)) else json.dumps(obj)
+
+        batch, bad = [], 0
+        with open(p, encoding="utf-8") as f:
+            for i, line in enumerate(f, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    res = json.loads(line)
+                except ValueError:
+                    bad += 1
+                    continue
+                rt = res.get("resourceType")
+                val = {c: "" for c in cols}
+                for r in paths:
+                    if r["resource"] in ("*", rt):
+                        v = walk(res, r["path"])
+                        val[r["column"]] = "" if v is None else str(v)
+                batch.append([val[c] for c in cols] + [drop, name, i])
+        sql = "INSERT INTO %s (%s) VALUES (%s)" % (t, ", ".join('"%s"' % c for c in cols + ["_drop", "_file", "_line"]),
+                                                  ", ".join("?" * (len(cols) + 3)))
+        self.db.execute("BEGIN")
+        self.db.executemany(sql, batch)
+        self.db.execute("COMMIT")
+        self.receipt(drop, "stage", feed, name, len(batch), "staged", "%d line(s) not JSON" % bad if bad else "")
+        return len(batch)
 
     # -------------------------------------------------- 3 gate
     def gate(self, drop, landed):
@@ -444,10 +502,14 @@ class Run:
         with open(os.path.join(HERE, "..", "spec", "layouts.csv"), newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 need.setdefault(r["feed"], []).append(r["column"])
+        if "FHIR_HIE" not in self.raw_cols:      # NDJSON feeds take their columns from fhir_paths.csv
+            cols = list(dict.fromkeys(r["column"] for r in rows("fhir_paths.csv")))
+            self.db.execute('CREATE TABLE IF NOT EXISTS raw_FHIR_HIE (%s, _drop, _file, _line INTEGER, _held)' % ", ".join('"%s"' % c for c in cols))
+            self.raw_cols["FHIR_HIE"] = cols
         for feed in RAW_ALWAYS:
             if feed not in self.raw_cols and feed in need:
                 head = need[feed]
-                self.db.execute('CREATE TABLE raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
+                self.db.execute('CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
                 self.raw_cols[feed] = head
 
     def conform_drop(self, drop):

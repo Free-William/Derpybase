@@ -36,3 +36,4 @@ creators.py,"if why: return f'{c[""name""]} is not featured","if False: return f
 creators.py,"if use not in ('derive', 'derive-share'): return",if False: return,track licence unchecked
 creators.py,card['pass'] = 'welcome'; welcome.append(card),card['pass'] = 'welcome',welcome pass dropped
 creators.py,not in {d['dataset'] for d in book.lib.t['datasets']}: return,and False: return,track dataset unchecked
+music.py,if not p.startswith(os.path.realpath(out) + os.sep):,if False:,extract path unchecked (audit3)

@@ -1,0 +1,8 @@
+pattern,label,why
+blender,Blender,"3-D modelling and rendering"
+resolve,DaVinci Resolve,"Video editing and grading on the GPU"
+obs64|obs,OBS Studio,"Streaming and recording encode on the GPU"
+premiere|afterfx,Adobe Premiere / After Effects,"Video editing"
+unrealeditor|ue5editor,Unreal Editor,"Game development"
+unity,Unity Editor,"Game development"
+steam_game|gameoverlayui,A Steam game,"Steam's overlay runs beside a game"

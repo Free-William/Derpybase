@@ -59,9 +59,11 @@ class Correctness(unittest.TestCase):
         elif rule.startswith("ending"):
             self.install([field, ("v", "ending of", "a")])
             v = {"ending_float": 12.34, "ending_blob": b"a.csv", "ending_int": 12345, "ending_null": None}[rule]
+            self.assertIsInstance(dl.ending_of(v), dl.Held)
+            self.assertEqual(dl.ending_of("a.CSV"), "csv")
             result = cp.run_sql_rows(self.t, "calc", "", [{"a": v}])
             self.assertIsNone(result[0][0])
-            self.assertTrue(result[0][1])
+            self.assertIn("file name must be text", result[0][1])
         elif rule in ("plus", "times"):
             self.install([field, other, ("v", rule, "a|b")])
             rows = [dict(a="ab", b="cd" if rule == "plus" else 3), dict(a=2, b=3)]

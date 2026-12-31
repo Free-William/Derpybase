@@ -75,7 +75,12 @@ M = [
  ('if tb.get("named") in ("hide", "mask"):', 'if False:'),
  ('if not by_shown and small:', 'if False:'),
  ('return "•••" + v[-2:] if len(v) >= 8 else "•••"', 'return "•••" + v[-2:]'),
- ('if not any(snap.can(asker, cap, "rights")["allowed"] for cap in ("audit_rights", "set_rights")):', 'if False:'),
+ ('if not any(snap.can(asker, cap, "rights")["allowed"] and now.can(asker, cap, "rights")["allowed"]\n'
+  '               for cap in ("audit_rights", "set_rights")):', 'if False:'),
+ # C86-A1, R3 (antigravity's master break-it, 12-31): each fix put back the way it was
+ (' and now.can(asker, cap, "rights")["allowed"]\n', '\n'),
+ ('if any(snap.column(p, kind, a)["treatment"] in ("show", "mask") for a in attrs):\n            out.append(p)',
+  'if True:\n            out.append(p)'),
  ('for e, d in approved_ents.items():   # a proposed claim', 'for e, d in self.ents.items():   # a proposed claim'),
  ('if odd:\n        raise k.Refusal(["the Power BI filter', 'if False:\n        raise k.Refusal(["the Power BI filter'),
  ('if bad:   # names go into DAX', 'if False:   # names go into DAX'),

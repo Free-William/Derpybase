@@ -157,6 +157,17 @@ class Leftovers(unittest.TestCase):   # RT-05
         r.view_as(self.c, "user:pat", "user:frank", "user:pat", "claim", NOW, TODAY)
         self.assertGreater(self.c.execute("SELECT COUNT(*) FROM receipts").fetchone()[0], before)
 
+    def test_view_as_asks_on_the_day_it_is_asked_too(self):   # C86-A1 (antigravity 12-31)
+        r.propose_and_approve(self.c, "erin-aud", [{"entity": "grant:erin-aud", "attr": "rights." + a, "value": v,
+                                                    "valid_to": "2026-12-08"} for a, v in
+                                                   (("principal", "user:erin"), ("object", "rights"),
+                                                    ("capability", "audit_rights"), ("effect", "allow"))],
+                              NOW, "user:pat", "user:sam", NOW)
+        self.assertTrue(r.Rights(self.c, NOW, "2026-12-07").can("user:erin", "audit_rights", "rights")["allowed"])
+        with self.assertRaises(k.Refusal):   # ended on 12-08: an earlier day doesn't bring it back
+            r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", NOW, on="2026-12-07")
+        r.view_as(self.c, "user:pat", "user:alice", "user:pat", "claim", NOW, on="2026-12-07")   # control
+
     def test_short_values_mask_completely(self):
         for v in ("m06", "TX", "abcd"):
             self.assertNotIn(v[-2:], r._mask(v))

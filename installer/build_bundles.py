@@ -67,7 +67,7 @@ def add(z, full, arc, executable=False):
 def build(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     try:
-        commit = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        commit = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
     except OSError:
         commit = ""
     made = []

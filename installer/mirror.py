@@ -34,7 +34,7 @@ def git_safe(*a, cwd=None, stdin_text=None):
     """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
     r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*"] + list(a),
                        cwd=str(cwd) if cwd is not None else None,
-                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True)
+                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout, r.stderr
 
 

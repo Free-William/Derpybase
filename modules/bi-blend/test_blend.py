@@ -144,6 +144,30 @@ class CatalogAsRows(unittest.TestCase):
         self.assertNotIn(":schema", sql)
 
     @unittest.skipUnless(_has_duckdb(), "duckdb not installed")
+    def test_c98_f1_duckdb_source_never_reads_a_host_file(self):
+        import duckdb
+        d = tempfile.mkdtemp()
+        try:
+            secret = os.path.join(d, "host.csv")
+            with open(secret, "w", encoding="utf-8") as fh:
+                fh.write("k\nHOST-SECRET\n")
+            p = os.path.join(d, "w.duckdb")
+            duckdb.connect(p).close()
+            db = dbc.connect("duckdb:///" + p)
+            lit = secret.replace("'", "''")
+            for sql in ("SELECT * FROM '%s'" % lit, "SELECT * FROM \"%s\"" % secret,
+                        "SELECT * FROM read_text('%s')" % lit, "SET enable_external_access = true"):
+                try:
+                    rows = db.query(sql)
+                except Exception:
+                    continue
+                self.assertNotIn("HOST-SECRET", repr(rows), sql)
+            self.assertEqual(db.con.execute("SELECT current_setting('enable_external_access')").fetchone()[0], False)
+            self.assertEqual(db.query("SELECT 1 AS one"), [{"one": 1}])
+        finally:
+            shutil.rmtree(d)
+
+    @unittest.skipUnless(_has_duckdb(), "duckdb not installed")
     def test_duckdb_catalog_matches_sqlite_from_three_files(self):
         import duckdb
         d = tempfile.mkdtemp()

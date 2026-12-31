@@ -9,3 +9,6 @@ Q07,llms.txt,"([0-9,]+) tests \(([0-9,]+) witness checks\) and ([0-9,]+) scripte
 Q08,pages/proof.md,"\(([0-9,]+) tests, ([0-9,]+) checks\), its ([0-9,]+) deliberate",modules/determinism/rows/counts.csv,tests|checks|mutations,the proof page
 Q09,pages/rows/things.csv,"([0-9,]+) witness checks, ([0-9,]+) deliberate breaks all caught",modules/determinism/rows/counts.csv,checks|mutations,"the kernel row every page table draws from"
 Q10,STATUS.md,"([0-9,]+) tests, ([0-9,]+) checks, ([0-9,]+) of [0-9,]+ deliberate breaks caught, ([0-9,]+) of them in the rules",modules/determinism/rows/counts.csv,tests|checks|mutations|rows,the status page
+Q11,modules/process-log/README.md,"([0-9,]+) tests across the process-log and handover suites and ([0-9,]+) deliberate breaks",modules/process-log/rows/suite-snapshot.csv,tests|breaks,Process workflow inventory at the named revision
+Q12,EVIDENCE.md,"([0-9,]+) of ([0-9,]+) breaks are caught across ([0-9,]+) suites\. The ([0-9,]+) that aren't",tools/doc-truth/rows/mutation-snapshot.csv,caught|total|suites|missed,Reported December rerun including survivors
+Q13,EVIDENCE.md,"Deliberate breaks caught \| ([0-9,]+) of ([0-9,]+)",tools/doc-truth/rows/mutation-snapshot.csv,caught|total,Summary table uses the same rerun

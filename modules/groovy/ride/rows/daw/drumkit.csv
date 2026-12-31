@@ -1,0 +1,9 @@
+pitch,name,tone_from,tone_to,tone_time,tone_level,noise_filter,noise_hz,noise_q,noise_level,dur,why
+36,Kick,120,45,0.09,1,,,,,0.45,"A soft sine thump: starts lower than before (120 Hz, not 150) with a 2 ms fade-in so it does not click"
+45,Tom,180,95,0.18,0.65,,,,,0.32,
+38,Snare,190,160,0.08,0.3,bandpass,1800,0.8,0.42,0.16,"Noise plus a short tonal body, so it sounds like a drum and not a burst of static"
+39,Clap,,,,,bandpass,1100,1.2,0.5,0.12,"Two quick hits 12 ms apart"
+37,Rim,,,,,bandpass,2600,2,0.35,0.03,
+42,Hat,,,,,highpass,8500,0.7,0.26,0.035,"Shorter and quieter than before; it plays the most notes"
+46,Open hat,,,,,highpass,7500,0.7,0.24,0.22,
+49,Crash,,,,,highpass,5000,0.5,0.28,0.9,

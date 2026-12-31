@@ -211,17 +211,15 @@
   function liveCtl(n, ac) { n.bend.offset.setTargetAtTime(play.bend * 100, ac.currentTime, .01); n.vibG.gain.setTargetAtTime(play.mod * 30, ac.currentTime, .02);
     for (const t of tracks()) if (n.strip[t.track]) n.strip[t.track].rib.offset.setTargetAtTime(t.track === st.focus ? play.ribbon * 4000 : 0, ac.currentTime, .02); }
 
-  function drum(ac, out, pitch, t, vel) {
-    const g = ac.createGain(); g.connect(out); const v = vel / 127;
-    if (pitch === 36 || pitch === 45) { const o = ac.createOscillator(), hi = pitch === 36 ? 150 : 220, lo = pitch === 36 ? 42 : 90;
-      o.frequency.setValueAtTime(hi, t); o.frequency.exponentialRampToValueAtTime(lo, t + (pitch === 36 ? .12 : .2));
-      g.gain.setValueAtTime(v * (pitch === 36 ? 1 : .7), t); g.gain.exponentialRampToValueAtTime(.001, t + .33); o.connect(g); o.start(t); o.stop(t + .4); return; }
-    const src = ac.createBufferSource(); src.buffer = noiseBuf(ac); const f = ac.createBiquadFilter(); src.connect(f).connect(g);
-    const dur = { 37: .04, 38: .18, 39: .14, 42: .05, 46: .3, 49: .9 }[pitch] || .1;
-    f.type = [37, 38, 39].includes(pitch) ? 'bandpass' : 'highpass'; f.frequency.value = { 37: 3000, 38: 1800, 39: 1200, 42: 7000, 46: 6500, 49: 5000 }[pitch] || 3000;
-    g.gain.setValueAtTime(v * (pitch === 42 ? .45 : .7), t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    if (pitch === 39) { g.gain.setValueAtTime(v * .7, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + dur); }
-    src.start(t); src.stop(t + dur + .05);
+  function drum(ac, out, pitch, t, vel) {   // each drum is a row in drumkit.csv: a tone that falls in pitch, filtered noise, or both
+    const k = (R.drumkit || []).find(r => +r.pitch === pitch) || (R.drumkit || []).find(r => +r.pitch === 37); if (!k) return;
+    const v = vel / 127, dur = +k.dur || .1, env = (g, lvl, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + .002); g.gain.exponentialRampToValueAtTime(.001, t + d); };
+    if (+k.tone_level) { const g = ac.createGain(), o = ac.createOscillator(); g.connect(out); o.frequency.setValueAtTime(+k.tone_from, t);
+      o.frequency.exponentialRampToValueAtTime(+k.tone_to, t + (+k.tone_time || .1)); env(g, v * +k.tone_level, k.noise_filter ? Math.min(dur, .12) : dur); o.connect(g); o.start(t); o.stop(t + dur + .05); }
+    if (k.noise_filter) { const g = ac.createGain(), src = ac.createBufferSource(), f = ac.createBiquadFilter(); g.connect(out); src.buffer = noiseBuf(ac); src.connect(f).connect(g);
+      f.type = k.noise_filter; f.frequency.value = +k.noise_hz; f.Q.value = +k.noise_q || 1; env(g, v * +k.noise_level, dur);
+      if (pitch === 39) { g.gain.setValueAtTime(v * +k.noise_level, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + dur); }
+      src.start(t); src.stop(t + dur + .05); }
   }
   const hz = p => 440 * Math.pow(2, (p - 69) / 12);
   const WAVES = new WeakMap();

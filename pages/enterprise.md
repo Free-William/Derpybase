@@ -121,6 +121,7 @@
 | [The Enterprise proof ledger](../modules/enterprise/README.md) | Every Enterprise claim as a row with its result, reference, machine, evidence and ruling |  |
 | [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Core](core.md) |
 | [Gearwell robot health plan](../data/examples/gearwell/README.md) | An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key |  |
+| [AI extracts of the semantic layer](../modules/ai-extract/README.md) | A task-scoped slice of the complete semantic layer a small model can read whole, with an answer gate and the main layer as tall Parquet that AI, Tableau and Power BI extracts project from | [Core](core.md) |
 <!-- parts:end -->
 
 ## The proof ledger

@@ -1,0 +1,43 @@
+flow,src,dst,cond
+F1,A,B,
+F1,B,C,
+F1,C,D,
+F1,D,E,
+F1,E,F,
+F1,F,D,changes requested
+F1,F,G,approved
+F1,G,H,
+F1,H,I,a claim
+F1,I,D,
+F1,H,J,
+F2,A,B,
+F2,B,C,
+F2,C,D,yes
+F2,C,E,no
+F2,C,F,not assessed
+F2,D,G,
+F3,begin,work,
+F3,work,work,next step
+F3,work,finish,
+F4,s1,s1b,
+F4,s1b,s2,
+F4,s2,s3,
+F4,s3,s4,yes
+F4,s3,s5,no
+F4,s4,s5,
+F4,s5,s6,
+F5,a,b,
+F5,b,c,
+F5,c,d,
+F5,d,e,
+F5,e,f,yes
+F5,e,z,no
+F5,f,g,
+F5,g,f,changes requested
+F5,g,h,approved
+F6,a,b,
+F6,b,c,
+F6,c,d,
+F6,d,e,
+F6,e,f,yes
+F6,e,g,no

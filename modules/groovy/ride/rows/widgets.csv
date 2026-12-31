@@ -44,3 +44,6 @@ routing,grid,Routing matrix,press crossings,array,0,0,no,no,both,s1-05,Where eac
 macro,rotary,Macro knob,drag up/down or wheel,scalar,300,0,no,no,both,s2-05,One knob turning several rows at once (Smart Controls / FL macros),
 chain,grid,Insert chain,"press to bypass, arrows to reorder",array,0,0,no,no,both,s2-05,Effects in order on a strip; the order is a row,
 score,grid,Score,none,array,0,0,no,no,Logic,s2-06,The pattern as notes on a staff,
+sketch,grid,Sketch pad,draw a line,array,0,0,no,no,neither,s3-01,"Draw-to-music toys: a line becomes note rows snapped to the key",
+highway,plot,Note highway,none,stream,0,0,no,no,neither,s3-01,"Rhythm-game lanes: the focused track's notes fall toward a hit line",
+stage,plot,Stage,none,stream,0,0,no,no,neither,s3-01,"Visualiser stage: rings per band and sparks on the kick",

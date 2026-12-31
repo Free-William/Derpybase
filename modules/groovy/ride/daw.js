@@ -456,6 +456,30 @@
   function canvas(el, w, h) { const c = document.createElement('canvas'), d = window.devicePixelRatio || 1; c.width = w * d; c.height = h * d;
     c.style.width = w + 'px'; c.style.height = h + 'px'; el.appendChild(c); const g = c.getContext('2d'); g.scale(d, d); return [c, g]; }
   const SIZE = { s: [46, 50], m: [86, 86], l: [180, 120] };
+  // stage 2: a note highway (rhythm-game lanes for the focused track) and a stage (a generative picture from the spectrum)
+  function laneOf(pitch, sc) { const pc = ((pitch % 12) + 12) % 12; let best = 0, d = 99; sc.forEach((x, i) => { const dd = Math.min(Math.abs(x - pc), 12 - Math.abs(x - pc)); if (dd < d) { d = dd; best = i; } }); return best; }
+  function highway(g, w, h) {
+    const t = R.tracks.find(t => t.track === st.focus) || {}, c = clipAt(st.focus), ns = c ? notesOf(c.pattern) : [], per = spb(), sc = scaleOf(), L = sc.length, lw = w / L, hit = h - 26, ahead = 8;
+    const cur = (st.pos * per) % per; g.clearRect(0, 0, w, h);
+    for (let i = 0; i < L; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'; g.fillRect(i * lw, 0, lw, h);
+      g.fillStyle = '#9aa3c7'; g.font = '11px system-ui'; g.textAlign = 'center'; g.fillText(NOTE[sc[i]], i * lw + lw / 2, h - 8); }
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, hit, w, 2);
+    for (const n of ns) for (const rep of [0, 1]) { const dt = n.step + rep * per - cur; if (dt < -1 || dt > ahead) continue;
+      const y = hit - dt * (hit / ahead), len = Math.max(6, n.len * hit / ahead), x = laneOf(n.pitch, sc) * lw;
+      g.fillStyle = t.color || '#38e1c4'; g.globalAlpha = dt < 0 ? .4 : .5 + n.vel / 254; g.beginPath(); g.roundRect ? g.roundRect(x + 6, y - len, lw - 12, len, 4) : g.rect(x + 6, y - len, lw - 12, len); g.fill(); g.globalAlpha = 1;
+      if (Math.abs(dt) < .35) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x + 4, hit - 6, lw - 8, 10); } }
+    g.fillStyle = '#9aa3c7'; g.textAlign = 'left'; g.fillText((t.name || '') + ' · ' + (c ? c.pattern : 'no clip'), 6, 14); }
+  function stage(g, w, h, data, parts, prevLow) {
+    g.fillStyle = 'rgba(8,10,22,' + (reduced() ? 1 : .25) + ')'; g.fillRect(0, 0, w, h); if (!data) return;
+    const B = 8, bands = [...Array(B)].map((_, b) => { let m = 0; const a = Math.floor(Math.pow(b / B, 2) * data.length * .7), z = Math.floor(Math.pow((b + 1) / B, 2) * data.length * .7);
+      for (let i = a; i <= z; i++) m = Math.max(m, data[i]); return m / 255; });
+    const cx = w / 2, cy = h / 2, base = R.tracks.map(t => t.color);
+    bands.forEach((v, b) => { g.strokeStyle = base[b % base.length] || '#38e1c4'; g.globalAlpha = .35 + v * .65; g.lineWidth = 2 + v * 6; g.beginPath(); g.ellipse(cx, cy, 14 + b * 12 + v * 22, (14 + b * 12 + v * 22) * .62, 0, 0, 7); g.stroke(); });
+    g.globalAlpha = 1; const low = bands[0];
+    if (!reduced() && low - prevLow.v > .12) for (let i = 0; i < 24; i++) { const a = Math.random() * 7; parts.push({ x: cx, y: cy, vx: Math.cos(a) * (2 + Math.random() * 4), vy: Math.sin(a) * (1.4 + Math.random() * 3), life: 1 }); }
+    prevLow.v = low;
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx; p.y += p.vy; p.life -= .03; if (p.life <= 0) { parts.splice(i, 1); continue; }
+      g.fillStyle = `rgba(255,209,102,${p.life})`; g.fillRect(p.x, p.y, 3, 3); } }
   const RENDER = {
     rotary(el, row, k) {
       const [w, h] = k.kind === 'jog' ? [70, 70] : k.kind === 'vu_needle' ? [96, 64] : SIZE.s;
@@ -466,7 +490,7 @@
       return (u) => { g.clearRect(0, 0, w, h); const acc = css('--acc') || '#38e1c4'; u = +u || 0;
         if (k.kind === 'vu_needle') { g.fillStyle = '#f5ecd2'; g.beginPath(); g.arc(cx, cy, r + 4, Math.PI, 2 * Math.PI); g.fill();
           g.strokeStyle = '#c33'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r - 2, a0 + arc * .75, a0 + arc); g.stroke(); }
-        g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(cx, cy, r, a0, a0 + (full ? 2 * Math.PI : arc)); g.stroke();
+        g.lineWidth = 4; g.strokeStyle = (css('--line') || 'rgba(255,255,255,.12)'); g.beginPath(); g.arc(cx, cy, r, a0, a0 + (full ? 2 * Math.PI : arc)); g.stroke();
         if (k.kind !== 'vu_needle' && !full) { g.strokeStyle = k.kind === 'macro' ? '#ffd166' : acc; g.beginPath(); const from = bi ? a0 + arc / 2 : a0, to = a0 + arc * u;
           g.arc(cx, cy, r, Math.min(from, to), Math.max(from, to)); g.stroke(); }
         if (steps) for (let i = 0; i < steps; i++) { const a = a0 + arc * i / (full ? steps : steps - 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(cx + Math.cos(a) * (r + 5), cy + Math.sin(a) * (r + 5), 1.4, 0, 7); g.fill(); }
@@ -497,7 +521,7 @@
     },
     pad(el, row, k) {
       if (k.kind === 'xy_pad') { const [c, g] = canvas(el, 150, 110);
-        return (u) => { g.clearRect(0, 0, 150, 110); const acc = css('--acc') || '#38e1c4'; g.strokeStyle = 'rgba(255,255,255,.12)';
+        return (u) => { g.clearRect(0, 0, 150, 110); const acc = css('--acc') || '#38e1c4'; g.strokeStyle = (css('--line') || 'rgba(255,255,255,.12)');
           for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * 37.5, 0); g.lineTo(i * 37.5, 110); g.moveTo(0, i * 27.5); g.lineTo(150, i * 27.5); g.stroke(); }
           const [x, y] = u; g.fillStyle = acc; g.globalAlpha = .25; g.beginPath(); g.arc(x * 150, (1 - y) * 110, 16, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(x * 150, (1 - y) * 110, 6, 0, 7); g.fill(); }; }
       if (k.kind === 'drum_pad') { el.classList.add('pads'); const pads = [[36, 'Kick'], [38, 'Snare'], [39, 'Clap'], [42, 'Hat'], [46, 'Open'], [45, 'Tom'], [49, 'Crash'], [37, 'Rim']];
@@ -518,9 +542,11 @@
     number(el, row, k) { const d = document.createElement('div'); d.className = 'num ' + k.kind; el.appendChild(d);
       return (v) => { if (d.isContentEditable) return; d.textContent = k.kind === 'clock' ? clockText(v) : k.kind === 'tap' ? 'TAP' : (typeof v === 'number' ? String(+v.toFixed(1)) : String(v)); }; },
     plot(el, row, k) {
-      const big = row.size === 'l', [w, h] = k.kind === 'goniometer' ? [80, 80] : k.kind === 'eq_curve' ? [130, 36] : k.kind === 'adsr' ? [150, 70] : [big ? 300 : 150, 70];
-      const [c, g] = canvas(el, w, h); let lastGram = 0;
+      const big = row.size === 'l', [w, h] = (k.kind === 'highway' || k.kind === 'stage') ? [560, 210] : k.kind === 'goniometer' ? [80, 80] : k.kind === 'eq_curve' ? [130, 36] : k.kind === 'adsr' ? [150, 70] : [big ? 300 : 150, 70];
+      const [c, g] = canvas(el, w, h); let lastGram = 0; const parts = [], prevLow = { v: 0 };
       return (data) => { const acc = css('--acc') || '#38e1c4';
+        if (k.kind === 'highway') return highway(g, w, h);
+        if (k.kind === 'stage') return stage(g, w, h, data, parts, prevLow);
         if (k.kind === 'spectrogram') { if (!data) return; const now = performance.now(); if (reduced() && now - lastGram < 250) return; lastGram = now;
           const dp = window.devicePixelRatio || 1, img = g.getImageData(dp, 0, c.width - dp, c.height); g.putImageData(img, 0, 0);
           for (let y = 0; y < h; y++) { const i = Math.floor(Math.pow(1 - y / h, 2) * data.length * .7), v = data[i] / 255; g.fillStyle = `hsl(${260 - v * 220},90%,${v * 60}%)`; g.fillRect(w - 1, y, 1, 1); } return; }
@@ -562,6 +588,28 @@
   const bindOf = p => { const [tab, attr] = p.split('.'); if (tab === 'song') return 'song.' + attr; if (tab === 'master') return 'strip.' + attr;
     return PAR['inst.' + attr] ? 'inst.' + attr : 'strip.' + attr; };
   const GRID = {
+    sketch(d) {   // draw a line on the pitch grid; each column you cross becomes one note row in the focused clip's pattern
+      const c = clipAt(st.focus), p = c && c.pattern, per = spb(), sc = scaleOf(), ns = p ? notesOf(p) : [], t = R.tracks.find(t => t.track === st.focus) || {};
+      const mid = ns.length ? ns.map(n => n.pitch).sort((a, b) => a - b)[ns.length >> 1] : 60, pitches = [];
+      for (let q = mid - 14; q <= mid + 14; q++) if (sc.includes(((q % 12) + 12) % 12)) pitches.push(q);
+      if (!d.firstChild) { d.innerHTML = '<div class="cap"></div><canvas></canvas>'; const cv = d.querySelector('canvas'); let down = false;
+        const at = e => { const b = cv.getBoundingClientRect(), P = JSON.parse(cv.dataset.p || '[]'); return [Math.floor((e.clientX - b.left) / b.width * +cv.dataset.per), P[P.length - 1 - Math.floor((e.clientY - b.top) / b.height * P.length)]]; };
+        const put = e => { const pat = cv.dataset.pattern; if (!pat) return; const [step, pitch] = at(e); if (!(step >= 0) || pitch == null) return;
+          const here = notesOf(pat).filter(n => n.step === step); if (here.length === 1 && here[0].pitch === pitch) return;
+          edit({ op: 'group', what: 'notes', ops: [...here.map(n => ({ op: 'del', table: 'notes', row: n.row })), { op: 'add', table: 'notes', row: { pattern: pat, step, len: 1, pitch, vel: 96, prob: 1, ratchet: 1 } }] });
+          if (!st.playing) { ensure(); voice(AC, engine.nodes, S, st.focus, pitch, AC.currentTime, .25, 96); } };
+        cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); put(e); }); cv.addEventListener('pointermove', e => down && put(e));
+        cv.addEventListener('pointerup', () => { down = false; }); }
+      const cv = d.querySelector('canvas'), W = 560, H = 200, dp = window.devicePixelRatio || 1; if (cv.width !== W * dp) { cv.width = W * dp; cv.height = H * dp; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+      cv.dataset.p = JSON.stringify(pitches); cv.dataset.per = per; cv.dataset.pattern = p || '';
+      d.querySelector('.cap').textContent = `${t.name || st.focus} · ${p || 'no clip'} · draw a line: each column becomes one note, snapped to ${S.song.key}`;
+      const g = cv.getContext('2d'); g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, W, H); const cw = W / per, rh = H / pitches.length, cur = Math.floor((st.pos * per) % per);
+      pitches.forEach((q, i) => { g.fillStyle = ((q % 12) + 12) % 12 === sc[0] ? 'rgba(56,225,196,.10)' : i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.05)'; g.fillRect(0, H - (i + 1) * rh, W, rh); });
+      for (let s2 = 0; s2 < per; s2++) { g.fillStyle = s2 % 4 ? 'rgba(255,255,255,.04)' : (css('--line') || 'rgba(255,255,255,.12)'); g.fillRect(s2 * cw, 0, 1, H); }
+      if (st.playing) { g.fillStyle = (css('--line') || 'rgba(255,255,255,.12)'); g.fillRect(cur * cw, 0, cw, H); }
+      g.strokeStyle = t.color || '#38e1c4'; g.lineWidth = 2; g.beginPath(); let first = true;
+      for (const n of [...ns].sort((a, b) => a.step - b.step)) { const i = pitches.indexOf(n.pitch); if (i < 0) continue; const x = n.step * cw + cw / 2, y = H - (i + .5) * rh; first ? g.moveTo(x, y) : g.lineTo(x, y); first = false; } g.stroke();
+      g.fillStyle = t.color || '#38e1c4'; for (const n of ns) { const i = pitches.indexOf(n.pitch); if (i < 0) continue; g.beginPath(); g.arc(n.step * cw + cw / 2, H - (i + .5) * rh, 5, 0, 7); g.fill(); } },
     arrangement(d) { const W = 100 / S.song.bars, trs = tracks(), folders = {}; d.innerHTML = '';
       d.insertAdjacentHTML('beforeend', `<div class="ruler" data-ruler="1" title="Click to move the playhead; drag to set a loop">${[...Array(S.song.bars)].map((_, i) => `<span style="left:${i * W}%">${i + 1}</span>`).join('')}${(R.markers || []).map(m => `<em class="marker" style="left:${+m.bar * W}%">${esc(m.name)}</em>`).join('')}${st.loop ? `<div class="loopband" style="left:${(+S.song.loop_start || 0) * W}%;width:${((+S.song.loop_end || S.song.bars) - (+S.song.loop_start || 0)) * W}%"></div>` : ''}</div>`);
       for (const t of trs) {
@@ -623,7 +671,7 @@
     const busNames = [...new Set(tracks().map(t => t.bus).filter(b => b && b !== 'master' && S.strips[b]))];
     for (const t of [...tracks().map(t => t.track), ...busNames, 'master']) {
       const tr = R.tracks.find(x => x.track === t), s = document.createElement('div'); s.className = 'strip' + (t === 'master' ? ' master' : tr ? '' : ' bus'); s.dataset.track = t;
-      s.innerHTML = `<h4 style="color:${esc(tr ? tr.color : '#fff')}">${esc(tr ? tr.name : t === 'master' ? 'Master' : t[0].toUpperCase() + t.slice(1) + ' bus')}</h4>`; areas.strip.appendChild(s);
+      s.innerHTML = `<h4 style="color:${esc(tr ? tr.color : "var(--ink)")}">${esc(tr ? tr.name : t === 'master' ? 'Master' : t[0].toUpperCase() + t.slice(1) + ' bus')}</h4>`; areas.strip.appendChild(s);
       const mine = rows.filter(r => r.area === 'strip' && (tr ? true : /^s_(fad|met)$/.test(r.id))).concat(t === 'master' ? rows.filter(r => r.area === 'master') : []);
       for (const row of mine) widgets.push(make(s, row, KIND[row.kind], t));
     }
@@ -716,7 +764,7 @@
 
   const ACTS = {
     'act.play': () => st.playing ? stop() : start(), 'act.stop': () => { stop(); st.pos = 0; changed('pos'); },
-    'act.loop': () => { st.loop = !st.loop; changed('loop'); }, 'act.metro': () => { st.metro = !st.metro; changed('m'); },
+    'act.loop': () => { st.loop = !st.loop; changed('loop'); }, 'act.theme': () => DAW.theme && DAW.theme(), 'act.card': () => DAW.card && DAW.card(), 'act.metro': () => { st.metro = !st.metro; changed('m'); },
     'act.rec': () => { st.rec = !st.rec; changed('r'); }, 'act.learn': () => { st.learn = !st.learn; say(st.learn ? 'Turn a dial here, then move a knob on your controller' : 'Learn off'); changed('learn'); },
     'act.undo': undo, 'act.redo': redo,
     'act.save': () => download(new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' }), fileName('.groovy.json')),

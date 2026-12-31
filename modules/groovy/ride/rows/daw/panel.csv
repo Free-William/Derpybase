@@ -90,3 +90,8 @@ p_m1,play,macro,Brightness,macro.m1,s2-05,s
 p_m2,play,macro,Space,macro.m2,s2-05,s
 p_m3,play,macro,Pump,macro.m3,s2-05,s
 e_score,editor,score,Score,song.notes,s2-06,l
+e_sketch,editor,sketch,Sketch,song.notes,s3-01,l
+e_high,editor,highway,Highway,live.pos,s3-01,l
+e_stage,editor,stage,Stage,live.freq,s3-01,l
+t_look,top,button,Look,act.theme,s3-01,s
+t_card,top,button,Session card,act.card,s3-01,s

@@ -3054,7 +3054,7 @@ class StaysCurrent(unittest.TestCase):
         self.assertLess(guard, src.index("New-Item"))
         self.assertLess(guard, src.index("Invoke-WebRequest -"))
         block = src[guard:src.index("\n\n", guard)]
-        for needle in ("'\\.\\.'", "'^[-./]'", "[A-Za-z0-9._/-]", "throw"):
+        for needle in ("'\\.\\.'", "'\\A[A-Za-z0-9]", "\\z'", "throw"):   # first character a letter or digit
             self.assertIn(needle, block)
 
     def test_audit3_owner_only_commands_refuse_an_agent(self):
@@ -3134,6 +3134,51 @@ class StaysCurrent(unittest.TestCase):
             for argv in (["say", "--from", "claude", "--", "hi"], ["say", "hello --from claude"],
                          ["publish", "--from", "codex", "x"], ["push", "--from", "antigravity", "x"]):
                 self.assertEqual(derpy.owner_only(argv[0], argv[1:], headless=False), "", argv)
+
+    def test_pr177_review_sender_always_named_and_refs_mirror_ref_ok(self):
+        """PR 177 review (Antigravity): say/ask with no --from posted as the box; majordomo took any --from; the
+        installers' ref checks let through a trailing newline, a/./b and .lock that ref_ok refuses."""
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"CLAUDECODE": "1"}):
+            os.environ.pop("DERPY_HEADLESS", None)
+            for argv in (["say", "--", "no sender"], ["ask", "beast", "--", "no sender"],
+                         ["majordomo", "--from", "will", "checkpoint", "d1"]):
+                self.assertTrue(derpy.owner_only(argv[0], argv[1:], headless=False), argv)
+            self.assertEqual(derpy.owner_only("majordomo", ["--from", "claude", "checkpoint", "d1"], headless=False), "")
+        sh = (HERE / "install.sh").read_text("utf-8")
+        pat = re.search(r'case "\$REF" in\n\s*(.+?)\)\n', sh).group(1)
+        for ref in ("master", "feature/x", "v1.2", "a/./b", "master.lock", "a/.b", "_x", "x.", "a/-b"):
+            r = subprocess.run(["sh", "-c", 'case "$1" in %s) echo refuse;; *) echo ok;; esac' % pat, "_", ref],
+                               capture_output=True, text=True).stdout.strip()
+            self.assertEqual(r == "ok", derpy.ref_ok(ref), ref)
+        ps = (HERE / "install.ps1").read_text("utf-8")
+        self.assertIn("\\z'", ps)
+        self.assertIn('EndsWith(".lock")', ps)
+
+    @unittest.skipUnless(hasattr(os, "symlink"), "needs links")
+    def test_pr177_review_team_out_never_walks_a_link(self):
+        """PR 177 review: a link planted at team-out/ itself, or a link inside it, is never read on the host."""
+        import connect
+        base = Path(tempfile.mkdtemp())
+        try:
+            secret = base / "secret"
+            secret.mkdir()
+            (secret / "id_rsa").write_text("key", "utf-8")
+            work = base / "work"
+            work.mkdir()
+            try:
+                (work / "team-out").symlink_to(secret, target_is_directory=True)
+            except OSError:
+                self.skipTest("this machine can't make links")
+            self.assertEqual(connect._team_out_candidates(work / "team-out", []), [])
+            (work / "team-out").unlink()
+            (work / "team-out").mkdir()
+            (work / "team-out" / "Discussions").symlink_to(secret, target_is_directory=True)
+            self.assertEqual(connect._team_out_candidates(work / "team-out", []), [])
+            with self.assertRaises(OSError):
+                connect.read_in_work(work / "team-out", work / "team-out" / "Discussions" / "id_rsa", text=False)
+        finally:
+            shutil.rmtree(base, ignore_errors=True)
 
     def test_audit3_round4_ask_sends_exactly_what_owner_only_checked(self):
         """AG-P0-10 round 4 (Antigravity): ask appended --to box-X to argv after owner_only had passed it, so a

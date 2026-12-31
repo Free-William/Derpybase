@@ -48,6 +48,14 @@ def _is_link(p):
     return p.is_symlink() or bool(getattr(p, "is_junction", lambda: False)())
 
 
+def _drop_link(p):
+    """Remove a link without following it: a symlink unlinks; a Windows junction (a directory link) needs rmdir."""
+    try:
+        os.unlink(p)
+    except (IsADirectoryError, PermissionError):
+        os.rmdir(p)
+
+
 def in_work(work, p):
     """True when p sits under work and no folder or file between them is a link (AG-P0-6c, audit3). The workspace
     is writable from every sandbox, so a host-side read or write through a planted link could reach the person's
@@ -1079,8 +1087,8 @@ def _team_out_candidates(src, rows, on_skip=None):
     folder or single file-metadata error never drops other outgoing posts or fails silently."""
     candidates = []
     try:
-        if not src.exists() or not src.is_dir():
-            return candidates
+        if _is_link(src) or not src.exists() or not src.is_dir():
+            return candidates                             # a planted link at team-out/ itself is never walked (AG-P0-6c)
     except OSError as e:
         if on_skip is not None:
             on_skip("team-out", "team-out", "%s: %s" % (type(e).__name__, e))
@@ -1105,7 +1113,7 @@ def _team_out_candidates(src, rows, on_skip=None):
                 p.stat()
                 is_dir = p.is_dir()
                 is_file = False if is_dir else p.is_file()
-                is_link = p.is_symlink()
+                is_link = _is_link(p)                   # junctions too (Windows)
             except OSError as e:
                 if on_skip is not None:
                     r = _part_for(rel, rows)
@@ -1140,7 +1148,7 @@ def _team_out(cfg, rows, src, root, local, on_skip=None):
                     dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
                     n += 1
             dest.parent.mkdir(parents=True, exist_ok=True)
-            data = f.read_bytes()
+            data = read_in_work(src, f, text=False)   # no link between team-out/ and the file (AG-P0-6c)
             if place == "shared" and file_kind(f).get("check") == "hash":   # the receipt goes first, then the file
                 write_receipt(cfg, rows, root, dest.relative_to(base).as_posix(), hashlib.sha256(data).hexdigest(),
                               len(data), "sent")
@@ -1825,7 +1833,7 @@ def _refuse_outbox(box, f, why, name=None):
     d = box / "refused"
     try:
         if _is_link(d):
-            d.unlink()
+            _drop_link(d)
         d.mkdir(exist_ok=True)
         n = name or f.name
         os.replace(str(f), str(d / n))            # an older refusal of the same name is replaced (Windows too)
@@ -3628,7 +3636,9 @@ def _publish_refs(work, mirror, heads):
     write_in_work(work, mirror / "packed-refs", ("\n".join(lines) + "\n").encode("ascii"))
     for sub in ("heads", "tags"):
         d = mirror / "refs" / sub
-        if d.is_symlink() or d.is_file():
+        if _is_link(d):
+            _drop_link(d)
+        elif d.is_file():
             d.unlink()
         elif d.is_dir():
             shutil.rmtree(d)

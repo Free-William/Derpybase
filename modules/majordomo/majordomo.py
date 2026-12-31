@@ -453,8 +453,12 @@ def read_inbox(md, inbox, done_dir=None):
         return out
     for f in sorted(inbox.glob("*.json")):
         if linked(f):
-            f.unlink()
+            try:
+                f.unlink()
+            except OSError:
+                f.rmdir()                               # a Windows junction named *.json
             out.append((f.name, {"ok": False, "refused": "a_link_is_never_followed"}))
+            continue
         if not f.is_file():
             continue
         try:

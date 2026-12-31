@@ -57,7 +57,7 @@ done
 # A ref is a branch, tag or commit of $REPO, never a path or an option (AG-P0-7a, audit3): codeload normalises ..
 # segments, so --ref ../../other/repo/tar.gz/x would download another repository. Checked before anything runs.
 case "$REF" in
-  ""|-*|.*|/*|*..*|*//*|*/|*[!A-Za-z0-9._/-]*)
+  ""|-*|.*|/*|*..*|*//*|*/|*.|*.lock|*/.*|*/-*|*/_*|_*|*[!A-Za-z0-9._/-]*)
     echo "--ref: a branch, tag or commit of $REPO (letters, digits, . _ - /; no .., no leading - . or /)" >&2; exit 2 ;;
 esac
 # These folders are written inside double quotes into the derpy launcher, the .desktop file and your shell's rc,

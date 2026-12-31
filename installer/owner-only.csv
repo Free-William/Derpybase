@@ -12,8 +12,11 @@ self-update,*,any-agent,"replaces DERPYBase on the host; only the five-minute ch
 sandbox,has:--with,any-agent,"mounts a credential file (codex-auth: ~/.codex/auth.json) into a container of the caller's choosing; only the wake launcher, outside any agent, adds it"
 majordomo,lacks:--from,any-agent,"owner commands (team rule T10) run without --from, by the person on the box itself"
 majordomo,from:owner,any-agent,the same owner role named outright
+majordomo,from-not-app,any-agent,"an agent speaks to Majordomo only as its own app (agent-runners.csv), never as another writer (PR 177 review)"
 say,from-not-app,any-agent,"an agent names itself with --from as its app (agent-runners.csv), never as the person or another writer"
 ask,from-not-app,any-agent,the same for derpy ask
+say,lacks:--from,any-agent,"an agent always names itself with --from: a say with no sender would post as the box or the person (PR 177 review)"
+ask,lacks:--from,any-agent,the same for derpy ask
 say,file-outside-work,any-agent,"--file reads a file and posts it on the link: from an agent, only a file inside the workspace"
 ask,file-outside-work,any-agent,the same for derpy ask (audit3 round 3b)
 publish,from-not-app,any-agent,"an agent publishes as its own app (agent-runners.csv); its branch rules follow that name (audit3 round 2)"

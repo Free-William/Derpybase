@@ -42,6 +42,9 @@ class Gen(unittest.TestCase):
         guard = guard[:guard.index("\n}\n")]
         self.assertIn('Some("127.0.0.1")', guard)
         self.assertIn("tauri.localhost", guard)
+        self.assertIn("u.port().is_none()", guard)   # tauri.localhost on its own port only (review of PR 179)
+        nw = src[src.index(".on_new_window("):]
+        self.assertIn('u.scheme() == "http"', nw[:nw.index("\n        })")])
 
     def test_committed_config_matches_rows(self):
         self.assertEqual(gen.main(["--check"]), 0, "run python modules/desktop/gen.py")

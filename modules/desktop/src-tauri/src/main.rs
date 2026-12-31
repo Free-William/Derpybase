@@ -275,7 +275,7 @@ fn port_of<R: Runtime>(app: &AppHandle<R>) -> Option<u16> {
 fn nav_ok(u: &tauri::Url, port: Option<u16>) -> bool {
     match (u.scheme(), u.host_str()) {
         ("tauri", Some("localhost")) => true,                                // this app's pages on macOS and Linux
-        ("http" | "https", Some("tauri.localhost")) => true,                 // ... and on Windows
+        ("http" | "https", Some("tauri.localhost")) => u.port().is_none(),   // ... and on Windows (no other local port)
         ("http", Some("127.0.0.1")) => port.is_some() && u.port() == port,   // Derpy Home, once it answered
         ("about", None) => u.path() == "blank",
         _ => false,
@@ -305,7 +305,7 @@ fn home_window<R: Runtime>(app: &AppHandle<R>, url: WebviewUrl) -> tauri::Result
         })
         .on_new_window(move |u, _features| {
             let port = port_of(&handle);
-            let ours = port.is_some() && u.host_str() == Some("127.0.0.1") && u.port() == port;
+            let ours = port.is_some() && u.scheme() == "http" && u.host_str() == Some("127.0.0.1") && u.port() == port;
             if ours && s.links.home == "window" {
                 // A fresh window (no opener link back), built off this callback so it can't block the page.
                 let h = handle.clone();

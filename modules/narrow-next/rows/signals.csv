@@ -8,4 +8,4 @@ rare_field,any,"field filled for >= 50% of the set but <= 20% of everyone (spars
 geo_spread,geo,"distinct places in set / distinct places overall",<= 0.3 or HHI >= 1.25 times overall HHI,The set clusters in a few places
 pairs,dim,"two dims whose joint top cell has lift >= 2 in the set",lift >= 2 and >= 1.25 times both marginal lifts,Two things go together in this set
 hierarchy,level,count eligible nonconstant level fields,>= 2 fields,The set has a parent/child shape
-size,any,keys in the set,< min_keys (default 11) or no matching claims,Too few to profile: show the rows and stop (small-number rule)
+size,any,keys in the set,< min_keys (default 11) for selected keys or distinct members with matching claims,Too few to profile: show the rows and stop (small-number rule)

@@ -137,10 +137,11 @@ def profile(conn, flag):
                " LEFT JOIN nn_keys k ON k.entity=f.claim_member AND k.flag=?"
                " WHERE f._dim_state='ok' ORDER BY f.entity")
         data = conn.execute(sql, (flag,)).fetchall()
-        if any(row[0] for row in data):
+        active = {row[1] for row in data if row[0]}
+        if len(active) >= LIMIT["min_keys"]:
             summarize(data, fields, sql, emit)
         else:
-            out[0].update(fired=True, no_claims=True, sql=sql)
+            out[0].update(fired=True, no_claims=not active, too_few_claimants=True, sql=sql)
     conn.execute("CREATE TABLE IF NOT EXISTS nn_profile(flag, id, signal, field, fired, sql, details, PRIMARY KEY(flag,id))")
     conn.execute("DELETE FROM nn_profile WHERE flag=?", (flag,))
     conn.executemany("INSERT INTO nn_profile VALUES (?,?,?,?,?,?,?)",
@@ -255,6 +256,8 @@ def picks(profile):
         seen.add(key)
         if p.get("no_claims"):
             r = dict(r, why_template="{n} member keys have no matching claims")
+        elif p.get("too_few_claimants"):
+            r = dict(r, why_template="Too few of the {n} members have matching claims to profile")
         values = {k: (format(v, ".1%") if k.startswith(("cov_", "share")) else
                       round(v, 2) if isinstance(v, float) else v) for k, v in p.items()}
         result.append(dict(r, profile_id=p["id"], field=p["field"], other=p.get("other"),

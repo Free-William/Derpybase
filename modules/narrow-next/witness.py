@@ -119,15 +119,28 @@ def exercise(c, root):
     inactive = sorted({"member:"+r["member_id"] for r in raw(root, "dim_member")} -
                       {r["claimants"] for r in claims})
     assert len(inactive) >= nn.LIMIT["min_keys"]
-    zero = nn.save_flag(c, "member", keys=inactive, label="inactive", made_by="test", from_view="marks")
-    stopped = nn.profile(c, zero)
-    assert [r["rule"] for r in nn.picks(stopped)] == ["P0"]
-    try:
-        nn.make_mart(c, zero, stopped)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("zero-claim set built a mart")
+    # Many claims by one person must still count as just one claimant.
+    active = [k for k, _ in Counter(r["claimants"] for r in claims).most_common()]
+    floor = int(nn.LIMIT["min_keys"])
+    assert len(active) >= floor and sum(r["claimants"] == active[0] for r in claims) >= floor
+    for count in range(floor + 1):
+        mixed = nn.save_flag(c, "member", keys=inactive + active[:count],
+                             label="mixed-%d" % count, made_by="test", from_view="marks")
+        result = nn.profile(c, mixed)
+        if count == floor:
+            assert not result[0]["fired"] and len(result) > 1
+            assert nn.make_mart(c, mixed, result)
+            continue
+        assert len(result) == 1 and result[0]["fired"], count
+        proposals = nn.picks(result)
+        assert [r["rule"] for r in proposals] == ["P0"]
+        assert "claims" in proposals[0]["why"]
+        try:
+            nn.make_mart(c, mixed, result)
+        except ValueError as exc:
+            assert "current profile" in str(exc)
+        else:
+            raise AssertionError("below-floor set built a mart")
     for name, members in cohorts.items():
         expr = flags[name]
         flag = nn.save_flag(c, "member", expr, name, "test", "Cedar")

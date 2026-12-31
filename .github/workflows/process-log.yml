@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "modules/process-log/**"
+      - "modules/deadends/rows/deadends.csv"
       - "modules/handover/**"
       - "modules/switchboard/communities/rows/self.csv"
       - "GET-DERPY.md"
@@ -42,6 +43,7 @@ on:
     branches: [master]
     paths:
       - "modules/process-log/**"
+      - "modules/deadends/rows/deadends.csv"
       - "modules/handover/**"
       - "modules/switchboard/communities/rows/self.csv"
       - "GET-DERPY.md"

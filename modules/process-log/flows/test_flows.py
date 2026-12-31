@@ -150,5 +150,30 @@ class Checks(unittest.TestCase):
         self.assertIn('| x | t | 1 | 0 | 1 | 0 | 0 |  |', rows)
 
 
+
+
+
+class History(unittest.TestCase):
+    def test_missing_stop_and_duplicate_witness(self):
+        row = dict(at='d', family='f', model='m', run='r', branch='task:a', cause='safety-stop')
+        saved = dict(date='d', family='f', model='m', setting='r', task_kind='task:a')
+        self.assertTrue(flows.missing_stops([row], []))
+        self.assertFalse(flows.missing_stops([row], [saved]))
+        self.assertTrue(flows.missing_stops([row, row], [saved]))
+        self.assertTrue(flows.missing_stops([row], [dict(saved, setting='other')]))
+
+    def test_kept_finding_reaches_report(self):
+        from unittest.mock import patch
+        original = flows.read
+        def read(name, *args):
+            if name == 'kept-findings':
+                return [dict(finding='demo-42', reason='already covered', evidence='fixture.md')]
+            return original(name, *args)
+        with patch.object(flows, 'read', read):
+            report = flows.build_views(flows.load())[1]
+        self.assertIn('demo-42', report)
+        self.assertIn('already covered', report)
+
+
 if __name__ == '__main__':
     unittest.main()

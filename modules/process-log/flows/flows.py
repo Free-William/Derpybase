@@ -358,6 +358,12 @@ def build_views(data, engine=None):
         for p in reach:
             md.append('')
             md.append('- %s: `%s` runs by hand only (no CI workflow names it).' % (p['step'], p['pointer']))
+    kept = read('kept-findings')
+    md.extend(['', '## Audit findings kept without a fix', ''])
+    for row in kept:
+        md.append('- {finding} — {reason} ({evidence})'.format(**row))
+    if not kept:
+        md.append('No findings recorded in rows/kept-findings.csv.')
     return lints_csv, '\n'.join(md).rstrip() + '\n'
 
 
@@ -368,8 +374,21 @@ def write_views(data):
     write(os.path.join(VIEWS, 'report.md'), md)
 
 
+def missing_stops(deadends, stops):
+    from collections import Counter
+    def keys(rows, fields):
+        return Counter(tuple(r[f] for f in fields) for r in rows)
+    needed = keys((r for r in deadends if r['cause'] == 'safety-stop'),
+                  ('at', 'family', 'model', 'run', 'branch'))
+    recorded = keys(stops, ('date', 'family', 'model', 'setting', 'task_kind'))
+    return ['missing safety-stops.csv entry for ' + ' / '.join(key)
+            for key in (needed - recorded).elements()]
+
+
 def check(data):
     problems = validate(data)
+    problems += missing_stops(read('deadends', os.path.join(REPO, 'modules/deadends/rows')),
+                              read('safety-stops', os.path.join(HERE, '..', 'rows')))
     problems += ['%s %s: pointer %s: %s' % (p['flow'], p['step'], p['pointer'], p['note'])
                  for p in pointers(data) if not p['ok']]
     problems += drift(data)

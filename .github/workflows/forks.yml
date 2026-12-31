@@ -34,7 +34,12 @@ jobs:
         run: python modules/forks/revival/test_revival.py
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git show "origin/${{ github.base_ref }}:modules/forks/rows/log.csv" > /tmp/base-log.csv 2>/dev/null || : > /tmp/base-log.csv
-          git show "origin/${{ github.base_ref }}:modules/forks/rows/seals.csv" > /tmp/base-seals.csv 2>/dev/null || : > /tmp/base-seals.csv
+          # The base branch must be there (a missing one used to compare against nothing); a file it doesn't have yet starts empty.
+          git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null || { echo "origin/$BASE_REF isn't fetched" >&2; exit 1; }
+          base() { if git cat-file -e "origin/$BASE_REF:$1"; then git show "origin/$BASE_REF:$1"; fi; }
+          base modules/forks/rows/log.csv > /tmp/base-log.csv
+          base modules/forks/rows/seals.csv > /tmp/base-seals.csv
           python modules/forks/forks.py append-only --base /tmp/base-log.csv --base-seals /tmp/base-seals.csv

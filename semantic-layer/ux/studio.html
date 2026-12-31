@@ -11,7 +11,8 @@
 <script>/* An edition (studio.html?edition=enterprise; rows in feel/editions.csv) keeps its own saved settings on this device,
    under "edition:<id>:", so a visit to Enterprise never changes how plain Studio opens, and what someone chooses inside
    Enterprise is kept for Enterprise. Studio itself is the unscoped default. */
-(function () { var m = /[?&]edition=([a-z0-9-]{1,40})(?:&|$)/.exec(location.search), ed = m && m[1]; if (!ed || ed === 'studio') return;
+(function () { var ed = null; try { ed = new URLSearchParams(location.search).get('edition'); } catch (e) { }   // decoded, as styles.js reads it
+  if (!ed || ed === 'studio') return; if (!/^[a-z0-9-]{1,40}$/.test(ed)) ed = 'other';   // an unknown or odd name still gets its own scope
   var real; try { real = window.localStorage; } catch (e) { return; } if (!real) return;
   var pre = 'edition:' + ed + ':', own = function () { var a = []; for (var i = 0; i < real.length; i++) { var x = real.key(i); if (x && x.indexOf(pre) === 0) a.push(x.slice(pre.length)); } return a; };
   var scoped = { getItem: function (x) { return real.getItem(pre + x); }, setItem: function (x, v) { real.setItem(pre + x, v); }, removeItem: function (x) { real.removeItem(pre + x); },
@@ -21,7 +22,7 @@
 </script>
 <script>/* studio.html?style=<id> opens in a work style for this visit only (recordings, demos): reads see what is saved,
    writes stay in memory, so the visit changes nothing the next plain visit opens with. */
-(function () { if (!/[?&]style=/.test(location.search)) return;
+(function () { var has = false; try { has = new URLSearchParams(location.search).has('style'); } catch (e) { } if (!has) return;
   var real; try { real = window.localStorage; } catch (e) { return; } if (!real) return;
   var m = {}, gone = {}, has = function (x) { return Object.prototype.hasOwnProperty.call(m, x); };
   var keys = function () { var a = Object.keys(m); for (var i = 0; i < real.length; i++) { var x = real.key(i); if (x && !has(x) && !gone[x]) a.push(x); } return a; };

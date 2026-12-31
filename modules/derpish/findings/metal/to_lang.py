@@ -14,6 +14,12 @@ ROWS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "rows")
 PRIMS = {r["primitive"]: r for r in csv.DictReader(open(os.path.join(ROWS, "primitives.csv"), encoding="utf-8"))}
 
 
+def safe_comment(step):
+    """Keep labels on one line and neutralize block delimiters in every dialect."""
+    text = "%s: %s" % (step["name"], step["word"])
+    return "".join(c if c.isprintable() else " " for c in text).replace("/*", "/ *").replace("*/", "* /")
+
+
 def templates():
     out = {}
     for r in csv.DictReader(open(os.path.join(HERE, "backends.csv"), encoding="utf-8")):
@@ -128,7 +134,7 @@ class Writer:
         self.emit(self.t("base_all"))
         for st in p.steps:
             v = self.var(st["name"])
-            self.emit(self.t("comment", text="%s: %s" % (st["name"], st["word"])))
+            self.emit(self.t("comment", text=safe_comment(st)))
             if st["word"] == "field":
                 self.emit(self.t("field", v=v, j=p.inputs.index(st["col"])))
                 continue

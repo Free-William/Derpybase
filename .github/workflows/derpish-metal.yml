@@ -29,6 +29,8 @@ jobs:
           clang --version | head -1
           rustc --version
           node --version
+      - name: C53 compiler gates and replay
+        run: python modules/derpish/test_c53_compile.py
       - name: Metal checks
         run: python modules/derpish/findings/metal/test_metal.py
       - name: Keep and count replay the rows the lanes could not decide (C, Rust, DuckDB)

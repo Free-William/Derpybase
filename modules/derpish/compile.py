@@ -93,7 +93,7 @@ class SQLTableError(ValueError):
     """A SQLite table or view violates the Derpish SQL parity boundary."""
 
 
-def _check_program_gate(T, program, scope, data="unstated", seen=None):
+def _check_program_gate(T, program, scope, data="unstated", review_on=None, seen=None):
     """Refuse to emit Python or SQLite if `program` or any reachable dependency fails `T.gate(p, data)`."""
     seen = set() if seen is None else seen
     p = T.program(program, scope)
@@ -103,19 +103,19 @@ def _check_program_gate(T, program, scope, data="unstated", seen=None):
     if key in seen:
         return
     seen.add(key)
-    waits = T.gate(p, data)
+    waits = dl.compile_gate(T, p, scope, data, review_on)
     if waits is not None:
         raise ProgramGateError(waits)
     for s in T.steps.get(key, []):
         word = s["word"]
         if T.program(word, scope) is not None:
-            _check_program_gate(T, word, scope, data, seen)
+            _check_program_gate(T, word, scope, data, review_on, seen)
         args = s["args"].split("|") if s["args"] else []
         if word in T.words or T.program(word, scope) is not None:
             slots, _ = T.slots(word, scope)
             for arg, slot in zip(args, slots):
                 if slot == "program" and T.program(arg, scope) is not None:
-                    _check_program_gate(T, arg, scope, data, seen)
+                    _check_program_gate(T, arg, scope, data, review_on, seen)
 
 
 def templates(T, lang, *, same_column=False):
@@ -191,9 +191,9 @@ def _docstring(text):
     return '"""%s"""' % text
 
 
-def to_python(T, program, scope, *, data="unstated"):
+def to_python(T, program, scope, *, data="unstated", review_on=None):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
-    _check_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data, review_on)
     tpl = templates(T, "python")
     title = "%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."
     out = [_docstring(title % (program, scope)), "",
@@ -215,12 +215,12 @@ def to_python(T, program, scope, *, data="unstated"):
                 ", ".join(refs), tpl[word])
     out += _py_def(T, tpl, program, scope, 0, [])
     if any(line.lstrip().startswith("def ___apply(") for line in out):
-        out += _option_dispatch(T, tpl, scope, data)
+        out += _option_dispatch(T, tpl, scope, data, review_on)
     out += ["", "", "answer = %s" % _outer_name(program), ""]
     return "\n".join(out)
 
 
-def _option_dispatch(T, tpl, scope, data):
+def _option_dispatch(T, tpl, scope, data, review_on):
     """Emit visible unary choices once. Even an option containing another choice
     can reuse the dispatcher. Never turn runtime strings into Python source."""
     lines = ["", "", "def ___dispatch(___name, ___value, ___caller):"]
@@ -233,7 +233,7 @@ def _option_dispatch(T, tpl, scope, data):
         lines.append("    if ___name == %r:" % name)
         if program:
             try:
-                _check_program_gate(T, name, scope, data)
+                _check_program_gate(T, name, scope, data, review_on)
                 body = _py_def(T, tpl, name, scope, 2, [{"dynamic": True}])
             except ProgramGateError as exc:
                 # Only the selected option should stop the call. Never export its body.
@@ -376,12 +376,12 @@ def _py_expr(T, tpl, s, scope, frames):
     return code
 
 
-def load_python(T, program, scope, *, data="unstated"):
+def load_python(T, program, scope, *, data="unstated", review_on=None):
     """Compile and load the generated module; returns its function for `program`."""
     ns = {}
     # compile rejects NUL in filenames. Keep traceback labels on one line.
     label = program if program.isprintable() else repr(program)
-    exec(compile(to_python(T, program, scope, data=data), "<derpish %s>" % label, "exec"), ns)
+    exec(compile(to_python(T, program, scope, data=data, review_on=review_on), "<derpish %s>" % label, "exec"), ns)
     # Loaded functions exchange holds with the interpreter and each other.
     # Their helpers resolve Held at call time. Standalone exports keep their own class.
     ns["Held"] = dl.Held
@@ -596,11 +596,11 @@ def _sql_unicode_key(expr):
     )
 
 
-def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, *, table_cols=None, explicit_order=False, data="unstated"):
-    _check_program_gate(T, program, scope, data)
+def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, *, table_cols=None, explicit_order=False, data="unstated", review_on=None):
+    _check_program_gate(T, program, scope, data, review_on)
     try:
         sql, fields = _compile_row_sql(
-            T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, explicit_order=explicit_order, data=data,
+            T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, explicit_order=explicit_order, data=data, review_on=review_on,
         )
         return sql, fields, "row"
     except ProgramGateError:
@@ -608,7 +608,7 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
     except NoSQL as row_err:
         try:
             sql, fields, kind = _TableSQL(
-                T, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, data=data,
+                T, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, data=data, review_on=review_on,
             ).compile_with_fields(program)
             return sql, fields, kind
         except ProgramGateError:
@@ -619,10 +619,10 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
             raise row_err
 
 
-def load_sql(conn, T, program, scope, table, *, data="unstated"):
+def load_sql(conn, T, program, scope, table, *, data="unstated", review_on=None):
     """Bind a row recipe to declared names and order the scan explicitly by its primary key (in Unicode code-point
     order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, or `oid`)."""
-    _check_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data, review_on)
     resolved_schema, _resolved_name, obj_type, is_wr, _is_strict = _sql_table_meta(conn, table)
     if resolved_schema is None:
         _mm_sc, mm_name = _sql_table_case_mismatch(conn, table)
@@ -672,7 +672,7 @@ def load_sql(conn, T, program, scope, table, *, data="unstated"):
     sql, fields = _compile_row_sql(
         T, program, scope, table,
         keys=keys, table_cols=table_cols, explicit_order=explicit_order, rowid_alias=rowid_alias or "rowid",
-        pk_tie_rowid=pk_tie_rowid, data=data,
+        pk_tie_rowid=pk_tie_rowid, data=data, review_on=review_on,
     )
     for name in fields:
         mismatch = dl.field_spelling(names, name)
@@ -683,7 +683,7 @@ def load_sql(conn, T, program, scope, table, *, data="unstated"):
     return sql
 
 
-def to_sql(T, program, scope, table, *, order_col=None, schema=None, cols=None, data="unstated"):
+def to_sql(T, program, scope, table, *, order_col=None, schema=None, cols=None, data="unstated", review_on=None):
     """One SELECT that works out `program` for `table` (one row per input row for row-level programs, one summary
     row for scalar table-level list programs, or one ordered row per item for scalar-list programs), or NoSQL saying
     why not.
@@ -697,24 +697,24 @@ def to_sql(T, program, scope, table, *, order_col=None, schema=None, cols=None, 
     """
     table_cols = tuple(cols) if cols is not None else None
     return _compile_sql_with_fields(
-        T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, data=data,
+        T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, data=data, review_on=review_on,
     )[0]
 
 
-def sql_kind(T, program, scope, *, data="unstated"):
+def sql_kind(T, program, scope, *, data="unstated", review_on=None):
     """Return 'row' if `to_sql` produces one output row per input row, 'table' if it aggregates the whole table into
     one scalar answer row, 'list' if it returns an ordered list of scalar rows, or None if `to_sql` does not support
     the program yet (including when gated by `rows/program-gate.csv`)."""
     try:
-        return _compile_sql_with_fields(T, program, scope, "rows", data=data)[2]
+        return _compile_sql_with_fields(T, program, scope, "rows", data=data, review_on=review_on)[2]
     except NoSQL:
         return None
 
 
-def sql_fields(T, program, scope, *, cols=None, data="unstated"):
+def sql_fields(T, program, scope, *, cols=None, data="unstated", review_on=None):
     """Return the exact ordered source column names read by `to_sql(T, program, scope, ...)`, or raise NoSQL."""
     table_cols = tuple(cols) if cols is not None else None
-    return _compile_sql_with_fields(T, program, scope, "rows", table_cols=table_cols, data=data)[1]
+    return _compile_sql_with_fields(T, program, scope, "rows", table_cols=table_cols, data=data, review_on=review_on)[1]
 
 
 _SQLITE_ASCII_FOLD = str.maketrans(
@@ -942,11 +942,11 @@ def _raw_view_problem(con, schema, view, fields, view_columns):
     return None
 
 
-def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
+def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated", review_on=None):
     """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields, table_cols)`."""
-    _check_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data, review_on)
     if schema is not None and (not isinstance(schema, str) or not schema):
-        _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col, data=data)
+        _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col, data=data, review_on=review_on)
         return ["schema must be a non-empty schema name"], None, None, fields, None
     resolved_schema, resolved_name, obj_type, is_without_rowid, is_strict = _sql_table_meta(con, table, schema=schema)
     if resolved_schema is not None:
@@ -955,10 +955,10 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_r
         table_cols = tuple(row[1] for row in xinfo if row[6] != 1) if xinfo else None
         _sql, fields, _kind = _compile_sql_with_fields(
             T, program, scope, resolved_name or table,
-            order_col=order_col, schema=resolved_schema, table_cols=table_cols, data=data,
+            order_col=order_col, schema=resolved_schema, table_cols=table_cols, data=data, review_on=review_on,
         )
     else:
-        _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col, data=data)
+        _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col, data=data, review_on=review_on)
         _mm_sc, mm_name = _sql_table_case_mismatch(con, table, schema=schema)
         if mm_name is not None:
             return [
@@ -1084,7 +1084,7 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_r
     return problems, resolved_schema, resolved_name, fields, table_cols
 
 
-def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
+def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated", review_on=None):
     """Check `table` on SQLite connection `con` against the Derpish SQL parity boundary for `(program, scope)`.
 
     Resolves unqualified `table` in SQLite's exact schema lookup order (`temp`, `main`, attached schemas in
@@ -1109,60 +1109,60 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow
     """
     return _sql_table_check(
         con, table, T, program, scope,
-        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data, review_on=review_on,
     )[0]
 
 
-def check_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
+def check_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated", review_on=None):
     """Validate `table` via `sql_table_problems`, raising `SQLTableError` if any boundary check fails."""
     problems, _resolved_schema, _resolved_name, fields, _table_cols = _sql_table_check(
         con, table, T, program, scope,
-        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data, review_on=review_on,
     )
     if problems:
         raise SQLTableError("; ".join(problems))
     return fields
 
 
-def checked_sql(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
+def checked_sql(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated", review_on=None):
     """Validate `table` on `con` and return SQL whose source FROM binds the resolved schema and table as separately
     quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`,
     with explicit `ORDER BY` at every result exit.
     """
     problems, resolved_schema, resolved_name, _fields, table_cols = _sql_table_check(
         con, table, T, program, scope,
-        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data, review_on=review_on,
     )
     if problems:
         raise SQLTableError("; ".join(problems))
     return _compile_sql_with_fields(
         T, program, scope, resolved_name or table,
-        order_col=order_col, schema=resolved_schema, table_cols=table_cols, explicit_order=True, data=data,
+        order_col=order_col, schema=resolved_schema, table_cols=table_cols, explicit_order=True, data=data, review_on=review_on,
     )[0]
 
 
-def stage_sql_rows(T, program, scope, rows, *, data="unstated"):
+def stage_sql_rows(T, program, scope, rows, *, data="unstated", review_on=None):
     """Return SQL tuples or a Held in the original slot of each boolean input.
 
     Use before SQLite binding. Only independent row programs can safely
     leave a row out of the query. Keep run_sql_rows strict for whole batches.
     """
-    _, fields = _compile_row_sql(T, program, scope, "staged", data=data)
+    _, fields = _compile_row_sql(T, program, scope, "staged", data=data, review_on=review_on)
     slots = []
-    answers = iter(_run_bound_rows(T, program, scope, rows, fields, slots, data=data))
+    answers = iter(_run_bound_rows(T, program, scope, rows, fields, slots, data=data, review_on=review_on))
     return [next(answers) if result is None else result for result in slots]
 
 
-def run_sql_rows(T, program, scope, rows, *, data="unstated"):
+def run_sql_rows(T, program, scope, rows, *, data="unstated", review_on=None):
     """Run from Python records before SQLite adapters can erase type information.
 
     Only bind fields used by this program. Reject the batch on lossy bindings,
     including bool (would become 0/1), Held and NaN (would become NULL).
     """
-    return _run_bound_rows(T, program, scope, rows, sql_fields(T, program, scope, data=data), data=data)
+    return _run_bound_rows(T, program, scope, rows, sql_fields(T, program, scope, data=data, review_on=review_on), data=data, review_on=review_on)
 
 
-def _run_bound_rows(T, program, scope, rows, fields, slots=None, *, data="unstated"):
+def _run_bound_rows(T, program, scope, rows, fields, slots=None, *, data="unstated", review_on=None):
     """Validate at source positions. Only row staging supplies result slots."""
     import sqlite3
     from contextlib import closing
@@ -1196,10 +1196,10 @@ def _run_bound_rows(T, program, scope, rows, fields, slots=None, *, data="unstat
     with closing(sqlite3.connect(":memory:")) as con:
         con.execute("CREATE TABLE staged (%s)" % ", ".join(map(_q, fields)))
         con.executemany("INSERT INTO staged VALUES (%s)" % ",".join("?" for _ in fields), bindings())
-        return run_sql_table(con, "staged", T, program, scope, schema="main", data=data)
+        return run_sql_table(con, "staged", T, program, scope, schema="main", data=data, review_on=review_on)
 
 
-def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated"):
+def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None, data="unstated", review_on=None):
     """Validate `table` on `con`, bind the resolved `"schema"."table"` in the source FROM, and execute the query.
 
     Keeps preflight and execution together so connections with `cached_statements > 0` always read the exact table
@@ -1207,7 +1207,7 @@ def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_
     """
     sql = checked_sql(
         con, table, T, program, scope,
-        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema, data=data, review_on=review_on,
     )
     return con.execute(sql).fetchall()
 
@@ -1244,14 +1244,14 @@ def _row_has_reason_channel(T, program, scope, seen=None):
     return False
 
 
-def _to_row_sql(T, program, scope, table, order_col=None, schema=None, *, data="unstated"):
-    return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema, data=data)[0]
+def _to_row_sql(T, program, scope, table, order_col=None, schema=None, *, data="unstated", review_on=None):
+    return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema, data=data, review_on=review_on)[0]
 
 
 def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, table_cols=None, explicit_order=False,
-                     rowid_alias="rowid", pk_tie_rowid=None, data="unstated"):
+                     rowid_alias="rowid", pk_tie_rowid=None, data="unstated", review_on=None):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
-    _check_program_gate(T, program, scope, data)
+    _check_program_gate(T, program, scope, data, review_on)
     p = T.program(program, scope)
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
@@ -3152,14 +3152,14 @@ _GID_COLS = ('"derpish gid"', '"derpish kv"', '"derpish kh"', '"derpish kr"', '"
 class _TableSQL:
     """Compile a table-level (list-taking, scalar/list/group-returning) Derpish program into one SQLite SELECT."""
 
-    def __init__(self, T, scope, table, order_col=None, schema=None, table_cols=None, data="unstated"):
+    def __init__(self, T, scope, table, order_col=None, schema=None, table_cols=None, data="unstated", review_on=None):
         self.T = T
         self.scope = scope
         self.table = table
         self.order_col = order_col
         self.schema = schema
         self.table_cols = tuple(table_cols) if table_cols is not None else None
-        self.data = data
+        self.data, self.review_on = data, review_on
         self.tpl = templates(T, "sql")
         self.reasons = templates(T, "sql reason")
         self.limit_tpl = templates(T, "sql limit")
@@ -3322,7 +3322,7 @@ class _TableSQL:
         p = self.T.program(prog_name, self.scope)
         if p is None:
             raise NoSQL("unknown program %r at %s" % (prog_name, self.scope))
-        waits = self.T.gate(p, self.data)
+        waits = dl.compile_gate(self.T, p, self.scope, self.data, self.review_on)
         if waits is not None:
             raise ProgramGateError(waits)
         if any(f["program"] == prog_name for f in frames):
@@ -4831,7 +4831,7 @@ class _TableSQL:
         return self._compile_with_kind(program)[0]
 
     def _compile_with_kind(self, program):
-        _check_program_gate(self.T, program, self.scope, self.data)
+        _check_program_gate(self.T, program, self.scope, self.data, self.review_on)
         p = self.T.program(program, self.scope)
         takes = p["takes"].split("|")
         if len(takes) != 1 or "|" in p["gives"]:
@@ -4911,11 +4911,11 @@ class _TableSQL:
         return "WITH %s SELECT %s%s" % (", ".join(all_ctes), columns, from_s), "table"
 
 
-def _to_table_sql(T, program, scope, table, order_col=None, schema=None, *, data="unstated"):
-    return _TableSQL(T, scope, table, order_col=order_col, schema=schema, data=data).compile(program)
+def _to_table_sql(T, program, scope, table, order_col=None, schema=None, *, data="unstated", review_on=None):
+    return _TableSQL(T, scope, table, order_col=order_col, schema=schema, data=data, review_on=review_on).compile(program)
 
 
-def coverage(T, *, data="unstated"):
+def coverage(T, *, data="unstated", review_on=None):
     """[(program, scope, python, sql, why)], one line per program row: the place it is written down, or the first
     scope below it where it runs, that compiles best (Python and SQL, then Python alone). A program whose context
     is set lower down (say *start field* per plan) is compiled where it is used, as the interpreter does."""
@@ -4926,7 +4926,7 @@ def coverage(T, *, data="unstated"):
             if T.program(n, s) is not T.programs[(n, d)]:
                 continue
             try:
-                to_python(T, n, s, data=data)
+                to_python(T, n, s, data=data, review_on=review_on)
                 py = "yes"
             except NeedsCaller as e:
                 users = sorted({k[0] for k, rows in T.steps.items() for r in rows if n in r["args"].split("|")})
@@ -4934,7 +4934,7 @@ def coverage(T, *, data="unstated"):
             except Exception as e:   # noqa: BLE001 (reported, not hidden)
                 py = "no: %s" % e
             try:
-                to_sql(T, n, s, "rows", data=data)
+                to_sql(T, n, s, "rows", data=data, review_on=review_on)
                 sql, why = "yes", ""
             except NoSQL as e:
                 sql, why = "not yet", str(e)

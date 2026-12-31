@@ -207,8 +207,9 @@ class Planes:
         self.T, self.scope, self.b, self.arg = T, scope, block, arg_name
         self.low, self.k = lowering(T), kernels(block)
 
-    def run(self, program):
+    def run(self, program, *, data="unstated", review_on=None):
         p = self.T.program(program, self.scope)
+        dl.require_lowerable(self.T, p, self.scope, data, review_on)
         key = (p["program"], p["scope"])
         self.env = {st["name"]: st for st in self.T.steps[key]}
         self.memo, self.missing_of, self.no_from_missing = {}, {}, 0
@@ -232,6 +233,8 @@ class Planes:
         return (None, known, v) if kind == "bits" else (v, known, None)
 
     def step(self, st):
+        if self.T.program(st["word"], self.scope) is not None:
+            raise NotImplementedError("cannot inline program %r" % st["word"])
         row = self.low.get(st["word"])
         if row is None:
             raise NotImplementedError("no lowering row for %r yet" % st["word"])

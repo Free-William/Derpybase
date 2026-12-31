@@ -1,0 +1,11 @@
+case,finding,target,rule
+C01,F1,metal,proposed
+C02,F1,metal,rejected
+C03,F1,planes,rejected
+C04,F1,pile,rejected
+C05,F2,python,review
+C06,F2,sqlite,review
+C07,F2,metal,review
+C14,F6,c,delimiter
+C15,F6,duckdb,line
+C16,F6,rust-wgsl-6502,line

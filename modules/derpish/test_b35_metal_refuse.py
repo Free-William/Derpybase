@@ -37,7 +37,7 @@ class MetalRefuseByNameTest(unittest.TestCase):
         for (prog_name, scope), p in sorted(T.programs.items()):
             arg = p["takes"].split("|")[0] if p["takes"] else "row"
             try:
-                lp = lower.Program(T, prog_name, scope, arg)
+                lp = lower.Program(T, prog_name, scope, arg, data="sandbox")
             except (NotImplementedError, KeyError, TypeError, ValueError):
                 continue
             lowered.add((prog_name, scope))

@@ -392,6 +392,11 @@ def _check_input(row):
     key, value = row.get("source_row"), row.get("value")
     if not isinstance(key, str) or not key.strip() or " (trims #" in key:
         raise Refusal(["invalid or reserved source row %r" % (key,)])
+    for field in ("entity", "attr", "source", "origin", "valid_from", "valid_to"):
+        if row.get(field) is None and field in ("origin", "valid_from", "valid_to"):
+            continue
+        if not isinstance(row.get(field), str):
+            raise Refusal(["%s: expected text for %s" % (key, field)])
     if (isinstance(value, bool) or isinstance(value, float) and not math.isfinite(value)
             or value is not None and not isinstance(value, (str, int, float))):
         raise Refusal(["%s: expected text, a finite number or null" % key])
@@ -867,16 +872,20 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                                retry_of.get(srow, (0, None))[1])
         keys = {(r[1], r[2], r[3]) for r in rows}
         for h in engine_holds:
-            _check_input(h)
+            try:
+                _check_input(h)
+            except Refusal as exc:
+                refusals.extend(exc.reasons)
+                continue
             key = h["source_row"], h.get("entity"), h.get("attr")
             row, ent, attr = key
             vf, vt = h.get("valid_from"), h.get("valid_to")
             if (row.startswith(RETRY_ROW)
-                    or any(not isinstance(x, str) or not x.strip() for x in (ent, attr, h.get("code"), h.get("reason")))
+                    or any(not isinstance(x, str) or not x.strip()
+                           for x in (ent, attr, h["source"], h.get("code"), h.get("reason")))
                     or key in keys or _name_problem("entity ID", ent) or _name_problem("attribute name", attr)
                     or (ent[:5] in ("term:", "edge:") and _name_problem("name", ent[5:]))
                     or h.get("origin") not in (None, *ORIGINS)
-                    or any(x is not None and not isinstance(x, str) for x in (vf, vt, h.get("source")))
                     or _interval_problem(vf, vt) or (vf and vt and vf > vt)):
                 refusals.append("%s: invalid or duplicate engine hold" % row)
                 continue
@@ -1424,6 +1433,8 @@ def _decision_scope(subject):
 
 
 def _in_scope(scope, hold_id, attr, entity):
+    if scope[0] == "attr" and entity.startswith("term:") and attr in SEED_TERM_ATTRS:
+        return False
     if scope[0] == "attr" and entity.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
         return False
     return attr == scope[1] if scope[0] == "attr" else hold_id in scope[1]

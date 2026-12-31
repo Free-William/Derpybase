@@ -154,8 +154,43 @@ def witnesses():
         results['N8d_engine_holds_validated_and_durability_i2_clean'] = str((bad_ref, invs))
         results['N8e_ctrl_valid_engine_holds_only_batch_still_commits'] = str((r_only['held'], rec_only[-1][1] if rec_only else None))
 
-    return results
+    for field in ("entity", "attr", "source", "origin", "valid_from", "valid_to"):
+        bad = [b"blob", float("nan")]
+        if field in ("entity", "attr", "source"):
+            bad.append(None)
+        with db.connect(":memory:", real_clock=False) as c:
+            for value in bad:
+                try:
+                    db.stage(c, "bad", [_fact("ok"), dict(_fact("x", srow="r2"), **{field: value})])
+                except db.Refusal:
+                    continue
+                break
+            else:
+                results["N6_" + field] = str(c.execute("SELECT COUNT(*) FROM intake").fetchone()[0])
+                continue
+            results["N6_" + field] = "accepted invalid metadata"
 
+    for i, source in enumerate((None, "", "  ")):
+        c = fresh_status()
+        hold = dict(_fact("A", source=source), code="HOLD-ENG", reason="rule")
+        try:
+            db.admit(c, "bad", "2026-01-02T00:00Z", engine_holds=[hold])
+        except db.Refusal:
+            pass
+        failed = any(r[1] == "gate data rows" and r[3] == "fail" for r in db.receipts(c, "run:bad"))
+        results[f"N8_source_{i}"] = str((failed, c.execute("SELECT COUNT(*) FROM holds").fetchone()[0]))
+        c.close()
+
+    c = fresh_status()
+    hold = dict(_term("foo", "type", "text"), code="HOLD-ENG", reason="rule")
+    db.admit(c, "seed", "2026-01-02T00:00Z", engine_holds=[hold])
+    db.decide(c, "rel", "term:type", "release", "ok", "owner", "2026-01-03T00:00Z", effect="release")
+    try:
+        db.retry_holds(c, "ret", "2026-01-04T00:00Z", "rel", codes=("HOLD-ENG",))
+    except db.Refusal:
+        pass
+    results["N8_seed_scope"] = str(c.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NULL AND carried_to IS NULL").fetchone()[0])
+    c.close()
     return results
 
 

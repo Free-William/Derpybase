@@ -147,7 +147,7 @@ MUTATIONS = [
     ("run 2.5: a type change isn't checked against stored values",
      '                    if misfits:\n', '                    if False:\n'),
     ("run 2.8: engine holds are written outside the unit's savepoint",
-     '        for h in engine_holds:\n            _check_input(h)', '        for h in ():\n            _check_input(h)'),
+     '        for h in engine_holds:', '        for h in ():'),
     ("run 2.12: the name type accepts anything",
      '        return bool(NAME_RE.fullmatch(value)) and "--" not in value', '        return True'),
     ("hostile BEAST-DEC13-03: engine holds left out of the retry hash",

@@ -133,7 +133,9 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     check('a foreign page may not link', (await req('/link/new', {}, {origin: 'https://evil.example'})).status === 403);
     check('text/plain is refused', (await new Promise(res => { const r = http.request(BASE + '/link/new', {method: 'POST', headers: {'content-type': 'text/plain', origin: BASE}}, rs => res(rs.statusCode)); r.end('{}'); })) === 415);
     check('a wrong token reads nothing', (await req('/link/next', {code, token: 'nope'}, {origin: BASE})).status === 404);
-    check('a page may only send the keys and sizes the shape rows allow', (await req('/link/state', {code, token: 'x', state: {orders: 'hi'}}, {origin: BASE})).status === 400);
+    const own = (await req('/link/new', {}, {origin: BASE})).body;
+    check('a page may only send the keys and sizes the shape rows allow', (await req('/link/state', {code: own.code, token: own.token, state: {orders: 'hi'}}, {origin: BASE})).status === 400);
+    check('a wrong token learns nothing about the shape rows', (await req('/link/state', {code: own.code, token: 'x', state: {orders: 'hi'}}, {origin: BASE})).status === 404);
     check('a wrong token can not answer for the page', (await req('/link/state', {code, token: 'nope', state: {board: ['fake']}}, {origin: BASE})).status === 404);
 
     await p.click('.link-off');

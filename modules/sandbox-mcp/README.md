@@ -37,8 +37,9 @@ anything else is refused (400), and `studio_look` labels it as data from the pag
 The AI side needs only the code. Actions are rows ([rows/studio_actions.csv](rows/studio_actions.csv)); a plan is built
 by `BYOM.build`, through the same gates as the ask box, and the result (built, held and why) comes back to `studio_look`.
 Limits are the `link_` rows in [rows/limits.csv](rows/limits.csv): 30 idle minutes, 300 links, 6 new per minute per
-visitor, 20 queued actions, 96 KB of page state, 20 s polls, one waiting poll per link and 48 over all (then 503),
-and 10 wrong codes per conversation in 10 minutes.
+visitor, 20 queued actions, 96 KB of page state, 20 s polls, one waiting poll per link, 16 per visitor and 96 over all
+(then 503), 20 live links per visitor, only links idle 5 minutes are dropped for new ones, and 10 wrong codes per
+conversation in 10 minutes.
 
 ## What it will and won't do
 
@@ -55,5 +56,5 @@ and 10 wrong codes per conversation in 10 minutes.
 from the rows with their read-only flags, the example goes through the kernel, stage then admit then approve,
 two conversations don't see each other, refusals come back as tool errors, the row and size limits, unknown
 sessions and foreign origins, and idle stores expiring.
-`python -m unittest modules/sandbox-mcp/test_link.py`: 17 checks on pairing codes, polls, refusals, the shape rows and the link limits.
+`python -m unittest modules/sandbox-mcp/test_link.py`: 22 checks on pairing codes, polls, refusals, the shape rows and the link limits.
 `node semantic-layer/ux/relay/test_link.js`: 53 checks end to end, both looks and every action (the real gateway, Studio in Chromium, MCP calls).

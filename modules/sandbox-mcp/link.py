@@ -124,11 +124,21 @@ def norm(code):
     return "".join(ch for ch in str(code or "").upper() if ch in ALPHABET)
 
 
+def _forget(counts, now, window):
+    """Past 5,000 keys, drop every timestamp older than the window and every key left empty, so the counters stay small."""
+    if len(counts) > 5000:
+        for k in list(counts):
+            counts[k] = [x for x in counts[k] if now - x < window]
+            if not counts[k]:
+                del counts[k]
+
+
 class Links:
     def __init__(self, clock=time.monotonic):
         self.clock, self.lock = clock, threading.Condition()
         self.links, self.born = {}, collections.defaultdict(list)
         self.waiting, self.misses = 0, collections.defaultdict(list)
+        self.waits = collections.defaultdict(int)   # waiting polls per visitor address (the one that opened the link)
 
     def _sweep(self):
         life = float(LIMITS["link_minutes"]) * 60
@@ -143,16 +153,20 @@ class Links:
             self.born[who] = [b for b in self.born[who] if t - b < 60]
             if len(self.born[who]) >= int(LIMITS["links_per_minute"]):
                 raise Refused("Too many new links from here this minute")
-            if len(self.born) > 5000:   # forget quiet addresses so the counter can't grow without end
-                for k in [k for k, v in self.born.items() if not v]:
-                    del self.born[k]
-            while len(self.links) >= int(LIMITS["max_links"]):
-                del self.links[min(self.links, key=lambda c: self.links[c]["used"])]
+            _forget(self.born, t, 60)
+            if sum(1 for l in self.links.values() if l["who"] == who) >= int(LIMITS["links_per_visitor"]):
+                raise Refused("Too many open links from here; press Disconnect on a page you're done with")
+            if len(self.links) >= int(LIMITS["max_links"]):
+                floor = float(LIMITS["link_evict_idle_minutes"]) * 60
+                idle = min(self.links, key=lambda c: self.links[c]["used"])
+                if t - self.links[idle]["used"] < floor:
+                    raise Busy("Every link is in use right now; try again in a few minutes")
+                del self.links[idle]
             code = "".join(secrets.choice(ALPHABET) for _ in range(8))
             while code in self.links:
                 code = "".join(secrets.choice(ALPHABET) for _ in range(8))
             token = secrets.token_urlsafe(24)
-            self.links[code] = {"token": token, "used": t, "state": None, "queue": [], "results": [], "n": 0, "poll": 0}
+            self.links[code] = {"token": token, "used": t, "state": None, "queue": [], "results": [], "n": 0, "poll": 0, "who": who}
             self.born[who].append(t)
             return code[:4] + "-" + code[4:], token
 
@@ -173,9 +187,7 @@ class Links:
         l = self.links.get(norm(code))
         if not l:
             self.misses[who].append(t)
-            if len(self.misses) > 5000:
-                for k in [k for k, v in self.misses.items() if not v]:
-                    del self.misses[k]
+            _forget(self.misses, t, win)
             raise Refused("No Studio page has that code (or it expired). Ask the visitor for the code under 'Connect your own AI' on their page.")
         l["used"] = self.clock()
         return l
@@ -183,9 +195,9 @@ class Links:
     # ---------------------------------------------------------------- the page's side (same-site HTTP only)
     def post_state(self, code, token, state, results=None):
         with self.lock:
+            l = self._page(code, token)       # the token first: a stranger learns nothing about the shape rows
             state = clean("state", state)
             results = [clean("result", r) for r in (results or [])[:10]]
-            l = self._page(code, token)
             l["state"] = state
             for r in results:
                 l["results"] = (l["results"] + [r])[-10:]
@@ -199,12 +211,14 @@ class Links:
             l = self._page(code, token)
             if l["queue"]:
                 return l["queue"].pop(0)
-            if self.waiting >= int(LIMITS["link_waits"]):
+            if self.waiting >= int(LIMITS["link_waits"]) or self.waits[l["who"]] >= int(LIMITS["link_waits_per_visitor"]):
                 raise Busy("The sandbox is busy; the page will ask again")
+            owner = l["who"]
             l["poll"] += 1
             mine = l["poll"]          # one waiting poll per link: a newer one ends this one
             self.lock.notify_all()
             self.waiting += 1
+            self.waits[owner] += 1
             try:
                 while True:
                     l = self._page(code, token)
@@ -218,11 +232,15 @@ class Links:
                     self.lock.wait(min(left, 5))
             finally:
                 self.waiting -= 1
+                self.waits[owner] -= 1
+                if not self.waits[owner]:
+                    del self.waits[owner]
 
     def drop(self, code, token):
         with self.lock:
             self._page(code, token)
             self.links.pop(norm(code), None)
+            self.lock.notify_all()            # a poll waiting on this link ends now, not at its timeout
 
     # ---------------------------------------------------------------- the AI's side (MCP tools)
     def look(self, code, who=""):

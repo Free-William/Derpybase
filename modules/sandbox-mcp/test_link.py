@@ -82,12 +82,68 @@ class LinkTest(unittest.TestCase):
         self.clock.t += 61
         self.L.new("x")
 
-    def test_max_links_evicts_oldest(self):
-        for i in range(int(link.LIMITS["max_links"]) + 3):
-            self.clock.t += 0.001
+    def test_max_links_evicts_only_idle_links(self):
+        for i in range(int(link.LIMITS["max_links"]) - 1):
             self.L.new("w%d" % i)
+        with self.assertRaises(link.Busy): self.L.new("late")          # all in use: refused, nobody cut off
+        self.L.look(self.code)
+        self.clock.t += float(link.LIMITS["link_evict_idle_minutes"]) * 60 + 1
+        self.L.look(self.code)                                          # this one stays busy
+        self.L.new("late")                                              # an idle one makes room
         self.assertEqual(len(self.L.links), int(link.LIMITS["max_links"]))
-        with self.assertRaises(link.Refused): self.L.look(self.code)
+        self.L.look(self.code)
+
+    def test_links_per_visitor(self):
+        n = int(link.LIMITS["links_per_visitor"])
+        for i in range(n - 1):
+            self.clock.t += 61 if i % 5 == 4 else 0                       # stay under links_per_minute
+            self.L.new("a")
+        self.clock.t += 61
+        with self.assertRaisesRegex(link.Refused, "Too many open links"): self.L.new("a")
+        self.L.new("b")
+
+    def test_waiting_polls_per_visitor(self):
+        cap = int(link.LIMITS["link_waits_per_visitor"])
+        links = []
+        for i in range(cap + 1):
+            self.clock.t += 61
+            links.append(self.L.new("same"))
+        threads = [threading.Thread(target=self.L.next_action, args=(c, t, 3)) for c, t in links[:cap]]
+        for th in threads: th.start()
+        for _ in range(300):
+            if self.L.waiting == cap: break
+            threading.Event().wait(0.01)
+        with self.assertRaises(link.Busy): self.L.next_action(*links[cap], wait=1)
+        c2, t2 = self.L.new("other")
+        self.assertIsNone(self.L.next_action(c2, t2, wait=0))           # another address still gets a seat
+        for c, t in links[:cap]: self.L.send(c, {"action": "clear_board"})
+        for th in threads: th.join(5)
+        self.assertEqual(self.L.waits, {})
+
+    def test_drop_ends_a_waiting_poll(self):
+        got = {}
+        def poll():
+            try: got["a"] = self.L.next_action(self.code, self.token, wait=30)
+            except link.Refused as e: got["a"] = e
+        th = threading.Thread(target=poll); th.start()
+        for _ in range(100):
+            if self.L.waiting: break
+            threading.Event().wait(0.01)
+        self.L.drop(self.code, self.token)
+        th.join(2)
+        self.assertFalse(th.is_alive())
+        self.assertIsInstance(got["a"], link.Refused)
+
+    def test_token_checked_before_shape(self):
+        with self.assertRaises(link.Refused) as e: self.L.post_state(self.code, "wrong", {"orders": 1})
+        self.assertNotIsInstance(e.exception, link.Bad)
+
+    def test_counters_forget_old_entries(self):
+        for i in range(5001):
+            self.L.misses["s%d" % i] = [self.clock.t]
+        self.clock.t += float(link.LIMITS["link_miss_minutes"]) * 60 + 1
+        with self.assertRaises(link.Refused): self.L.look("ZZZZ-ZZZZ", "fresh")
+        self.assertEqual(list(self.L.misses), ["fresh"])
 
     def test_state_must_fit_the_shape_rows(self):
         B = link.Bad

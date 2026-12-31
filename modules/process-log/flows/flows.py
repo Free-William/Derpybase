@@ -343,19 +343,19 @@ def build_views(data, engine=None):
           '**reminder** (a gate prints it) or **none**. Free steps say so: *any way* (the outcome is fixed, '
           'the method is free) or *judgment* (with whose).',
           '']
-    md.extend(['## Reviews by scope and reader', '',
-               'Only current reproduced and contrary results count toward reproduction coverage.', '',
-               '| Item | Scope | Reader | Target | Reviewed | State | Assessed | Next owner |',
-               '|---|---|---|---|---|---|---|---|'])
-    for r in review_outcomes(read('reviews')):
-        md.append('| {item} | {scope} | {reader} | {head} | {reviewed_head} | {effective} | {assessed} | {next_owner} |'.format(**r))
-    md.append('')
     lv = {l: sum(1 for s in data['steps'] if s['level'] == l) for l in LEVELS}
     md.append('**%d boxes in %d flows:** %s.' % (len(data['steps']), len(data['flows']),
               ', '.join('%d %s' % (lv[l], l) for l in LEVELS)))
     md.append('**%d lint hits** from %d SQL lint rows. **%d break findings** in [`rows/findings.csv`](../rows/findings.csv).'
               % (len(found), len(read('lints')), len(findings)))
     md.append('**Playbook:** %d rules; %d carry a tool check, %d an agent check, %d neither.' % (total, cov['run'], cov['ask'], cov['none']))
+    md.extend(['', '## Reviews by scope and reader', '',
+               'Only current reproduced and contrary results count toward reproduction coverage.', '',
+               '| Item | Scope | Reader | Target | Reviewed | State | Assessed | Next owner |',
+               '|---|---|---|---|---|---|---|---|'])
+    for r in review_outcomes(read('reviews')):
+        md.append('| {item} | {scope} | {reader} | {head} | {reviewed_head} | {effective} | {assessed} | {next_owner} |'.format(**r))
+    md.append('')
     slips_path = os.path.join(ROWS, 'audit-slips.csv')
     if os.path.exists(slips_path):
         slips = read('audit-slips')

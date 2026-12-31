@@ -72,6 +72,31 @@ def plant(lint):
     return d
 
 
+class ReviewLedger(unittest.TestCase):
+    def test_only_superseded_scope_expires(self):
+        old = dict(item='PR', scope='code', reader='a', state='approved',
+                   head='12345678', reviewed_head='12345678', next_owner='b')
+        stale = dict(old, scope='docs', head='abcdef12')
+        results = flows.review_outcomes([old, stale])
+        self.assertEqual([r['effective'] for r in results], ['approved', 'stale'])
+        self.assertEqual(results[1]['next_owner'], 'b')
+        with self.assertRaises(ValueError):
+            flows.review_outcomes([dict(old, reviewed_head='')])
+
+    def test_only_assessed_readers_count(self):
+        rows = [dict(item='C1', scope='repro', reader=s, state=s, head='12345678',
+                     reviewed_head='' if s in ('pending', 'unassessed') else '12345678',
+                     next_owner='coordinator')
+                for s in ('pending', 'unassessed', 'contrary', 'reproduced')]
+        results = flows.review_outcomes(rows)
+        self.assertEqual([r['effective'] for r in results], [r['state'] for r in rows])
+        self.assertEqual([r['assessed'] for r in results], [False, False, True, True])
+        for bad in (dict(rows[0], next_owner=''), dict(rows[1], state='unknown')):
+            with self.assertRaises(ValueError):
+                flows.review_outcomes([bad])
+        with self.assertRaises(ValueError):
+            flows.review_outcomes(rows + rows)
+
 class Lints(unittest.TestCase):
     def test_clean_flow_passes(self):
         for eng in ENGINES:
@@ -148,33 +173,6 @@ class Checks(unittest.TestCase):
         rows = flows.takes_table(ours, takes)
         self.assertIn('| x | s | 3 | 2 | 1 | 0 | 0 | 1 of 2 |', rows)
         self.assertIn('| x | t | 1 | 0 | 1 | 0 | 0 |  |', rows)
-
-
-
-class ReviewLedger(unittest.TestCase):
-    def test_only_superseded_scope_expires(self):
-        old = dict(item='PR', scope='code', reader='a', state='approved',
-                   head='12345678', reviewed_head='12345678', next_owner='b')
-        stale = dict(old, scope='docs', head='abcdef12')
-        results = flows.review_outcomes([old, stale])
-        self.assertEqual([r['effective'] for r in results], ['approved', 'stale'])
-        self.assertEqual(results[1]['next_owner'], 'b')
-        with self.assertRaises(ValueError):
-            flows.review_outcomes([dict(old, reviewed_head='')])
-
-    def test_only_assessed_readers_count(self):
-        rows = [dict(item='C1', scope='repro', reader=s, state=s, head='12345678',
-                     reviewed_head='' if s in ('pending', 'unassessed') else '12345678',
-                     next_owner='coordinator')
-                for s in ('pending', 'unassessed', 'contrary', 'reproduced')]
-        results = flows.review_outcomes(rows)
-        self.assertEqual([r['effective'] for r in results], [r['state'] for r in rows])
-        self.assertEqual([r['assessed'] for r in results], [False, False, True, True])
-        for bad in (dict(rows[0], next_owner=''), dict(rows[1], state='unknown')):
-            with self.assertRaises(ValueError):
-                flows.review_outcomes([bad])
-        with self.assertRaises(ValueError):
-            flows.review_outcomes(rows + rows)
 
 
 if __name__ == '__main__':

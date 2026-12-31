@@ -11,6 +11,12 @@ Each box of a process chart becomes a row that says what a drawing never does:
 
 The drawing is then generated from the rows, with every box coloured by what holds it ([`views/report.md`](views/report.md)), and `flows.py check` fails if a chart drawn in a document (a mermaid block) and its rows disagree. A chart that can tell you which of its boxes are only habit, and that goes red when someone redraws it without changing the process, is the part no diagram tool gave us.
 
+## Reviews and reproduction coverage
+
+In `rows/reviews.csv` keep one row per item, scope and reader. Use the same SHA length in both columns. Record the requested revision in head. Set next_owner to the replacement reader while waiting, or the person who acts on a result. On a fold update head only for affected scopes. Keep reviewed_head and the original verdict until rechecked. The report marks a mismatch stale.
+
+For F1 use pending, approved or changes. For F2 use pending until the reader replies, unassessed when they did not check the claim, or reproduced or contrary for a completed check. Enter reviewed_head for every decision on code. Only current reproductions and contrary results enter the assessed denominator. Run `python flows.py build` and `python flows.py check`. The ledger is maintained by contributors and does not query the hosting service.
+
 ## The rows
 
 | File | What |
@@ -42,9 +48,3 @@ Add a `flows.csv` row, then its boxes, arrows and reads and writes. For a mermai
 ## What is code and what is rows
 
 The lints are rows. The code loads the rows, resolves pointers against the files, parses mermaid and renders the views; none of that decides what counts as a gap.
-
-## Reviews and reproduction coverage
-
-In `rows/reviews.csv` keep one row per item, scope and reader. Use the same SHA length in both columns. Record the requested revision in head. Set next_owner to the replacement reader while waiting, or the person who acts on a result. On a fold update head only for affected scopes. Keep reviewed_head and the original verdict until rechecked. The report marks a mismatch stale.
-
-For F1 use pending, approved or changes. For F2 use pending until the reader replies, unassessed when they did not check the claim, or reproduced or contrary for a completed check. Enter reviewed_head for every decision on code. Only current reproductions and contrary results enter the assessed denominator. Run `python flows.py build` and `python flows.py check`. The ledger is maintained by contributors and does not query the hosting service.

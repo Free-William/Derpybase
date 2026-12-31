@@ -37,7 +37,7 @@ def git_safe(*a, cwd=None, stdin_text=None):
     r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*",
                         "-c", "protocol.ext.allow=never", "-c", "core.fsmonitor=false"] + list(a),
                        cwd=str(cwd) if cwd is not None else None,
-                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True)
+                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout, r.stderr
 
 

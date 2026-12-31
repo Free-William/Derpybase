@@ -516,7 +516,7 @@ DOSSIER_CLI = REPO / "modules" / "dossier" / "dossier.py"
 def dossier(*args, check=True):
     """Run the dossier module on your own folder. Returns (ok, its output)."""
     r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True, creationflags=NO_WINDOW,
-                       text=True, encoding="utf-8", env=py_env())
+                       text=True, encoding="utf-8", errors="replace", env=py_env())
     text = (r.stdout + r.stderr).strip()
     saved = r.returncode == 0 or r.returncode == 1 and "\npage: " in "\n" + r.stdout   # 1: saved, part of it held
     if check and not saved:

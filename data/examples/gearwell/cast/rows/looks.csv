@@ -1,0 +1,9 @@
+slot,colour,glyph,why
+1,#E69F00,circle,Okabe-Ito orange; colour-blind safe set
+2,#56B4E9,square,Okabe-Ito sky blue
+3,#009E73,triangle,Okabe-Ito bluish green
+4,#F0E442,diamond,Okabe-Ito yellow (dark outline on light themes)
+5,#0072B2,star,Okabe-Ito blue
+6,#D55E00,hexagon,Okabe-Ito vermillion
+7,#CC79A7,cross,Okabe-Ito reddish purple
+8,#999999,ring,neutral grey

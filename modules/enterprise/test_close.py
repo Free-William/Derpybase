@@ -49,9 +49,14 @@ class Close(unittest.TestCase):
         paused = replay()
         self.assertNotIn("dashboard", paused)
         self.assertEqual(paused["waiting"]["step"], "refresh")
-        approved = {"refresh": paused["waiting"]["digest"]}
+        approved = {"refresh": paused["waiting"]["digest"], "by": "user:lin"}
         result = replay(approved)
-        self.assertEqual(result, close.run(self.root, self.month))
+        plain = close.run(self.root, self.month)
+        for key in ("dashboard", "tickets", "holds", "matched"):   # a handed step gives the same answer
+            self.assertEqual(result[key], plain[key], key)
+        # and who decided it is part of what the signer signs
+        self.assertEqual(result["decisions"], [{"step": "refresh", "digest": approved["refresh"], "by": "user:lin"}])
+        self.assertNotEqual(result["waiting"]["digest"], plain["waiting"]["digest"])
         self.assertEqual(result["waiting"]["step"], "sign")
         approved["sign"] = result["waiting"]["digest"]
         self.assertEqual(replay(approved)["signed"], approved["sign"])
@@ -60,7 +65,7 @@ class Close(unittest.TestCase):
         self.assertEqual(replay(approved)["waiting"]["step"], "refresh")
         rows[-1]["done_by"] = "tool"
         with self.assertRaisesRegex(ValueError, "sign: assignment"):
-            replay({"refresh": replay()["waiting"]["digest"]})
+            replay({"refresh": replay()["waiting"]["digest"], "by": "user:lin"})
 
     def test_digest_is_the_same_on_any_box(self):
         # Box run E4 found the review digest moved between runs: it held the drop's folder path.
@@ -224,7 +229,7 @@ class Close(unittest.TestCase):
         tickets = close.run(self.root, self.month)["tickets"]
         snap = close.policy()
         expected = {"user:cog": {"M3", "M5"}, "user:bolt": {"M4", "M6"},
-                    "user:relay": {"•••"}, "user:sam": set()}
+                    "user:relay": {"•••"}, "user:sam": set(), "user:lin": set()}
         self.assertEqual(set(snap.principals()), set(expected))
         for p in snap.principals():
             output = self.root / p[5:]
@@ -306,3 +311,15 @@ class BreakItRest(Close):
                 else:
                     with self.assertRaisesRegex(ValueError, "refresh: assignment refused"):
                         close.run(self.root, self.month)
+
+    def test_ent04_a_person_step_is_decided_by_a_named_signer_who_may_sign(self):
+        # P32's fourth part: the sign-off was a digest with no one behind it. The principal comes from the customer's
+        # identity provider through accounts.sign_in; the close checks that principal may sign and records who did.
+        paused = close.run(self.root, self.month)
+        digest = paused["waiting"]["digest"]
+        for by in (None, "user:cog", "user:sam", "user:nobody"):
+            with self.assertRaisesRegex(ValueError, "sign: .*may not sign"):
+                close.run(self.root, self.month, dict(sign=digest, **({"by": by} if by else {})))
+        done = close.run(self.root, self.month, {"sign": digest, "by": "user:lin"})
+        self.assertEqual(done["signed"], digest)
+        self.assertEqual(done["decisions"], [{"step": "sign", "digest": digest, "by": "user:lin"}])

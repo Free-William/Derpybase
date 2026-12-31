@@ -267,6 +267,11 @@ def policy():
         add("rule:" + p[5:], principal=p, applies_to="ticket", effect="allow",
             attr="owner", op=entry["scope"])
         add("col:" + p[5:], principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
+    for entry in config("signers"):   # who may decide a person step of the close (break-it ENT-04)
+        p = entry["principal"]
+        add(p, kind="user")
+        add("grant:sign-" + p[5:], principal=p, object="close", capability="sign_close", effect="allow",
+            why=entry["why"])
     add("col:summary", principal="*", applies_to="ticket", attr="reason", treatment="show")
     rights.propose_and_approve(c, "roles", rows, AT, "user:cog", "user:sam", "2026-12-01T00:01Z")
     return rights.Rights(c)
@@ -381,6 +386,7 @@ def run(root, month, decisions=None, steps=None):
             if (decisions or {}).get(step) != token:
                 s["waiting"] = dict(step=step, check=r["check"], digest=token)
                 return s
+            s.setdefault("decisions", []).append(dict(step=step, digest=token, by=_signer(step, decisions)))
         if r["tool"]:
             try:
                 TOOLS[r["tool"]](s)
@@ -394,6 +400,15 @@ def run(root, month, decisions=None, steps=None):
     return s
 
 
+def _signer(step, decisions):
+    """Who decides a person step: the principal the customer's identity provider signed in (accounts.sign_in gives it to
+    the caller), who must hold sign_close on the close (rows/signers.csv). A digest alone named no one (break-it ENT-04)."""
+    by = (decisions or {}).get("by")
+    if not by or not policy().can(by, "sign_close", "close")["allowed"]:
+        raise ValueError("%s: %s may not sign the close" % (step, by or "an unnamed person"))
+    return by
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
@@ -403,8 +418,9 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--sign")
     parser.add_argument("--refresh")
+    parser.add_argument("--by", help="the principal your identity provider signed in (accounts.sign_in) deciding a step")
     args = parser.parse_args()
-    state = run(args.root, args.month, {"sign": args.sign, "refresh": args.refresh})
+    state = run(args.root, args.month, {"sign": args.sign, "refresh": args.refresh, "by": args.by})
     if "dashboard" in state:
         dest = args.output / args.month / args.principal.replace(":", "-")
         print(tracker(state["tickets"], args.principal, dest, state["dashboard"], state["holds"]))

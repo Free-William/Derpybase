@@ -3232,7 +3232,7 @@ class SubprocessSafety(unittest.TestCase):
             def fake_empty(cmd, **kw):
                 if cmd == ["crontab", "-l"]:
                     return subprocess.CompletedProcess(cmd, 1, stdout="", stderr=absent_err)
-                written.append(kw.get("input", ""))
+                written.append(kw.get("input", b"").decode("utf-8", "surrogateescape"))   # crontab - gets bytes
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
             with self.subTest(absent_err=absent_err), \
@@ -3255,7 +3255,7 @@ class SubprocessSafety(unittest.TestCase):
         def fake_existing(cmd, **kw):
             if cmd == ["crontab", "-l"]:
                 return subprocess.CompletedProcess(cmd, 0, stdout=existing, stderr="")
-            written.append(kw.get("input", ""))
+            written.append(kw.get("input", b"").decode("utf-8", "surrogateescape"))   # crontab - gets bytes
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
         with mock.patch.object(C, "system", return_value="linux"), \
@@ -3352,6 +3352,7 @@ class LinkTickOutputBytes(unittest.TestCase):
         for step in ("flush", "post_replies", "publish_queue", "mirror_refs", "team_sync", "majordomo_tick"):
             self.assertIn("_guarded(%s," % step, tick, step)
         self.assertIn("_guarded(lambda: apply_wake_wish(", tick)
+        self.assertIn('_guarded(cfg["_save"], cfg)', tick)   # a failed config save can't stop the wakes
 
     def test_every_text_mode_run_replaces_bad_bytes(self):
         # text mode is text=True, universal_newlines=True, or any encoding= (PR 180 reviews: make_publish and
@@ -3377,17 +3378,19 @@ class LinkTickOutputBytes(unittest.TestCase):
 
     def test_crontab_rewrite_keeps_other_entries_byte_for_byte(self):
         # PR 180 review (codex on beast): reading with errors="replace" and writing back turned an unrelated
-        # non-UTF-8 cron entry into U+FFFD. The rewrite must keep every other line's bytes exactly. (The fake
-        # crontab stores LF like a POSIX one: on a Windows runner the text-mode pipe writes CRLF.)
+        # non-UTF-8 cron entry into U+FFFD, and splitlines() split lines on CR, U+0085 and U+2028. The rewrite
+        # must keep every other line's bytes exactly, on any runner (bytes in and out, no newline translation).
         import connect
-        other = b"0 3 * * * /opt/caf\xe9/backup.sh  # \xff not utf-8\n"
+        other = (b"0 3 * * * /opt/caf\xe9/backup.sh  # \xff not utf-8\n"
+                 b"5 4 * * * /bin/echo a\rb  # embedded CR\n"
+                 b"6 4 * * * /bin/echo nel\xc2\x85 ls\xe2\x80\xa8 end\n")   # U+0085 and U+2028 inside one line
         with tempfile.TemporaryDirectory() as t:
             store = Path(t) / "tab"
             store.write_bytes(other)
             fake = Path(t) / "fake_crontab.py"
             fake.write_text("import sys\nfrom pathlib import Path\np = Path(%r)\n"
                             "if sys.argv[1] == '-l':\n    sys.stdout.buffer.write(p.read_bytes())\n"
-                            "else:\n    p.write_bytes(sys.stdin.buffer.read().replace(b'\\r\\n', b'\\n'))\n" % str(store), encoding="utf-8")
+                            "else:\n    p.write_bytes(sys.stdin.buffer.read())\n" % str(store), encoding="utf-8")
             real = subprocess.run
 
             def run(args, **kw):

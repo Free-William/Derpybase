@@ -4,8 +4,8 @@ A module proves its tests can fail by breaking its own code on purpose. Here tha
 
 | File in a module | What it holds |
 |---|---|
-| `mutants.csv` | `file, old, new, why`: `old` must occur exactly once in `file` (a path from the module, `../` allowed). In `old` and `new`, `\n` is a newline and `\\` a backslash |
-| `mutate.csv` | `key,value` rows: `suite` (the command, default `python -m unittest`), `timeout` (seconds), `needs` (what a full run wants from the environment), `skips_ok` (skips known to be harmless, such as a check of a vendor's own schema) |
+| `mutants.csv` | `file, old, new, why`, and an optional `suite`: `old` must occur exactly once in `file` (a path from the module, `../` allowed). In `old` and `new`, `\n` is a newline and `\\` a backslash. A row's `suite` runs instead of the folder's, so a folder with several test files runs only the one that covers that row |
+| `mutate.csv` | `key,value` rows: `suite` (the command, default `python -m unittest`), `timeout` (seconds), `needs` (what a full run wants from the environment), `skips_ok` (skips known to be harmless, such as a check of a vendor's own schema), `links` (`no` makes the mirror one real copy of the repository, for suites that refuse paths reached through a link) |
 | `mutate.py` | A short shim, so `python modules/<id>/mutate.py [--only TEXT ...]` still works |
 
 How [`run.py`](run.py) works:
@@ -22,5 +22,7 @@ How [`run.py`](run.py) works:
 python tools/mutate/run.py modules/green
 python tools/mutate/test_run.py
 ```
+
+Every `modules/*/mutate.py` must be a shim over this runner (a test checks it). A runner that edits the real source can leave a mutant behind when killed, or hand one to a commit staged while it runs: on 2026-12-30 that put rule R24's mutant on master through PR 170 (PR 186 put it back).
 
 Standard library only.

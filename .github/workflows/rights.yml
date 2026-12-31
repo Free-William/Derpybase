@@ -3,7 +3,7 @@ name: rights
 
 on:
   pull_request:
-    paths: ["modules/rights/**", "kernel/derpybase_mini.py", ".github/workflows/rights.yml"]
+    paths: ["modules/rights/**", "kernel/derpybase_mini.py", "tools/mutate/**", ".github/workflows/rights.yml"]
   push:
     branches: [master]
     paths: ["modules/rights/**"]

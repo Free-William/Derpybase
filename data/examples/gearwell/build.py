@@ -57,12 +57,14 @@ def main(argv=None):
     w = sim.World(active_target=a.active)
     print("simulating %d active members a month, %s to %s" % (w.active_target, s["first_month"], s["last_month"]))
     w.simulate()
+    w.simulate_stories()
     print("dropped outside visits dated inside hospital stays or repeated that day: %(claims)d claims, %(registry)d "
           "registry shots, %(chart)d chart notes" % w.dropped_in_stays)
     rng = random.Random(int(s["seed"]) + 3)
     ids = [m["mid"] for m in w.members]
     sample = set(rng.sample(ids, min(len(ids), int(s["sample_members"]))))
-    keep = None if a.full else sample
+    stories = [m["mid"] for m in w.story["members"]]
+    keep = None if a.full else sample | set(stories)
     # reality busters B50-B54: planted on sample robots (so both builds carry the same cases), kept out of w.claims
     cases = reality_plant.plant(w, sample)
     if a.blind:
@@ -77,11 +79,15 @@ def main(argv=None):
     an = score.build(w, a.meta)
     # the answer key's truth includes the planted claims: score again with them (the renderer keeps the first scoring,
     # so feeds built from it, such as care management, don't move)
-    base_claims, base_stays = w.claims, w.stays
-    w.claims = sorted(base_claims + w.reality, key=lambda c: (c["from"], c["cid"]))
-    w.stays = base_stays + w.reality_stays
+    # story members (spec/stories.csv) join the truth here too
+    base = {k: getattr(w, k) for k in w.STORY_LISTS}
+    for k in w.STORY_LISTS:
+        setattr(w, k, base[k] + w.story[k])
+    w.claims = sorted(base["claims"] + w.reality + w.story["claims"], key=lambda c: (c["from"], c["cid"]))
+    w.stays = base["stays"] + w.reality_stays + w.story["stays"]
     an_key = score.build(w, a.meta)
-    w.claims, w.stays = base_claims, base_stays
+    for k, v in base.items():
+        setattr(w, k, v)
     if keep is not None:
         an = {k: [r for r in v if r.get("member_id") in keep] for k, v in an.items()}
         an_key = {k: [r for r in v if r.get("member_id") in keep] for k, v in an_key.items()}
@@ -92,7 +98,7 @@ def main(argv=None):
     manifest = rd.run()
     ak = os.path.join(a.out, "answer_key")
     os.makedirs(ak, exist_ok=True)
-    kept = [m for m in w.members if keep is None or m["mid"] in keep]
+    kept = [m for m in w.members + w.story["members"] if keep is None or m["mid"] in keep]
     write_gz(os.path.join(ak, "members.csv.gz"), [{
         "member_id": m["mid"], "mbi": m["mbi"], "previous_mbi": m["mbi_change"][1] if m["mbi_change"] else "",
         "mbi_changed": sim.ym_str(m["mbi_change"][0]) if m["mbi_change"] else "", "medicaid_id": m["medicaid_id"],
@@ -116,6 +122,17 @@ def main(argv=None):
         for m in kept for ym, a_, b_ in m["status_changes"]] + [
         {"member_id": m["mid"], "month": sim.ym_str(ym), "kind": "dual_status", "from": "", "to": code}
         for m in kept for ym, code in m["dual_changes"]], ["member_id", "month", "kind", "from", "to"])
+    write_gz(os.path.join(ak, "story_facts.csv.gz"), [
+        {"member_id": m["mid"], "story": m["story"], "fact": f, "effective": e, "known": k}
+        for m in w.story["members"] for f, e, k in (
+            ("aid category " + w.segments[m["seg_retro"]["old"]]["medicaid_rate_cell"] + " -> " +
+             w.segments[w.seg_at(m, m["seg_retro"]["effective"])]["medicaid_rate_cell"],
+             sim.ym_str(m["seg_retro"]["effective"]), sim.ym_str(m["seg_retro"]["known"])),
+            ("Medicare Part A and B (disability)", sim.ym_str(sim.ym_of(m["medicare_start"])),
+             sim.ym_str(m["medicare_known"])),
+            ("dual status " + m["dual_changes"][0][1] if m["dual_changes"] else "dual status",
+             sim.ym_str(m["dual_changes"][0][0]) if m["dual_changes"] else "", sim.ym_str(m["seg_retro"]["known"])))],
+        ["member_id", "story", "fact", "effective", "known"])
     write_gz(os.path.join(ak, "facilities.csv.gz"), [
         {"facility_id": f["fac_id"], "kind": f["kind"], "name": f["name"], "ccn": f["ccn"], "npi": f["npi"],
          "tin": f["tin"], "county_fips": f["county"], "beds": f["beds"], "ownership": f["ownership"],
@@ -126,7 +143,7 @@ def main(argv=None):
         {"clinician_id": c["clin_id"], "true_npi": c["npi"], "npi_as_sent": rd.clin_npi(c), "first_name": c["first"],
          "last_name": c["last"], "credential": c["cred"], "specialty_code": c["spec_code"], "role": c["role"],
          "group_facility_id": c["group"]} for c in w.clinicians])
-    cl = [c for c in w.claims + w.reality if keep is None or c["mid"] in keep]
+    cl = [c for c in w.claims + w.reality + w.story["claims"] if keep is None or c["mid"] in keep]
     write_gz(os.path.join(ak, "claims.csv.gz"), [
         {"claim_id": c["cid"], "member_id": c["mid"], "type": c["type"], "facility_id": c["fac"] or c.get("fac_ref") or "",
          "clinician_id": c.get("clin") or "", "from": iso(c["from"]), "thru": iso(c["thru"]),
@@ -139,7 +156,7 @@ def main(argv=None):
         {"stay_id": x["stay_id"], "member_id": x["mid"], "kind": x["kind"], "facility_id": x["fac"],
          "from": iso(x["from"]), "thru": iso(x["thru"]), "end_status": x["status"], "part": x["part"],
          "parts": x["parts"], "claim_id": x["cid"], "reason": x["reason"]}
-        for x in w.stays + w.reality_stays if keep is None or x["mid"] in keep])
+        for x in w.stays + w.reality_stays + w.story["stays"] if keep is None or x["mid"] in keep])
     write_gz(os.path.join(ak, "reality_planted.csv.gz"), w.reality_cases,
              ["scenario", "buster", "member_id", "claims", "first_day", "last_day", "label"])
     if getattr(w, "reality_blind_cases", None):

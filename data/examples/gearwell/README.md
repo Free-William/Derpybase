@@ -44,7 +44,7 @@ risk report with its mid-year update in July and the final reconciliation the ne
 
 ## Algorithm busters
 
-54 kinds, B01 to B54, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
+57 kinds, B01 to B57, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
 breaks and the careful way to handle it. They include claims arriving more than a year late, cancel-and-replace
 chains, resent files, nursing home interim bills, hospital-to-hospital transfers, observation stays that look like
 admissions, Medicaid crossovers, member ID changes, deaths reported months late, retro adds and terms, dual status
@@ -71,6 +71,22 @@ A01 corrupted the answer key itself (no age factor for 65 to 69), so it is fixed
 The last six months (June to November 2026) are meant to be loaded one at a time, in order: each changes the past
 (late death reports, retro terms that recoup capitation, the July mid-year risk update, the August final
 reconciliation, claims for service a year or more back).
+
+**A story member and a FHIR feed.** [`spec/stories.csv`](spec/stories.csv) scripts members whose history is
+rewritten long after the fact. The first, Gasket Marlowe (`GW900001`), is a childless adult on expansion Medicaid
+whom SSA finds disabled on appeal: the October 2024 roster and 820 rewrite 27 months of aid category (take back the
+expansion rate, pay the disabled rate), CMS first shows Medicare in November 2024 for an April start, Medicaid recoups
+what it paid as primary, and the risk report pays the months back (B55). Since January 2024 a health information
+exchange sends a monthly FHIR bulk export (`FHIR_HIE`, NDJSON) with resources resent under the same id (B56) and
+patients with no plan id (B57); the pipeline flattens it by [`pipeline/fhir_paths.csv`](pipeline/fhir_paths.csv) and
+matches it by plan id, then the hospital's record number, then name and birth date. Both draw from their own random
+streams and id ranges, so every other row of a build is unchanged.
+
+**The report breakers.** [`cast/`](cast/README.md) picks seven synthetic patients who between them carry every traced
+buster and every family at least twice, earns each a report-breaker flag from the pipeline's own checks, and draws
+them on one page: where each one's rows come from and what the gate and conform steps did to them, their care path
+against everyone's, when each fact arrived against the period it covers, and their tall rows with readable keys and
+crosswalks.
 
 ## Quality measures
 

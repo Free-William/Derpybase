@@ -18,6 +18,7 @@ Out:  send(tables, "DESTINATION[?dataset=D]") runs a dlt pipeline from the store
       (.dlt/secrets.toml or DESTINATION__<NAME>__CREDENTIALS): this module never reads or writes one. Meanings travel as
       column descriptions; keys as primary keys. Check numbers are read back through the pipeline's own SQL client.
 """
+import hashlib
 import json
 import os
 import tempfile
@@ -31,6 +32,8 @@ from io_core import IORefused, dumps_exact
 # dlt sends anonymous usage telemetry by default; a team's data tool shouldn't phone home unless the team says so
 os.environ.setdefault("RUNTIME__DLTHUB_TELEMETRY", "false")
 
+_COMMIT_STATE_KEY = "derpybase_landing_commit"
+
 DLT_TO_JSON = {"bigint": {"type": ["integer", "null"]}, "double": {"type": ["number", "null"]},
                "decimal": {"type": ["number", "null"]}, "bool": {"type": ["boolean", "null"]},
                "date": {"type": ["string", "null"], "format": "date"},
@@ -40,15 +43,89 @@ COMMENTS = ("postgres", "duckdb", "snowflake", "redshift")   # all take COMMENT 
 ITYPE_TO_DLT = ioc.type_map("interchange.to.dlt")
 
 
-def _last_schema(path):
+def _last_schema(path, limit=None):
     last = None
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                message = json.loads(line)
-                if message.get("type") == "SCHEMA":
-                    last = message
+    with open(path, "rb") as f:
+        data = f.read() if limit is None else f.read(limit)
+    if limit is not None and len(data) != limit:
+        raise IORefused("Landing file %r is shorter than expected (%d < %d)" % (path, len(data), limit))
+    for line in data.decode("utf-8").splitlines():
+        if line.strip():
+            message = json.loads(line)
+            if message.get("type") == "SCHEMA":
+                last = message
     return last
+
+
+def _read_slice(path, offset, length):
+    with open(path, "rb") as f:
+        f.seek(offset)
+        return f.read(length)
+
+
+def _rollback_file(path, existed, old_size):
+    if existed:
+        with open(path, "r+b") as f:
+            f.truncate(old_size)
+    elif os.path.exists(path):
+        os.unlink(path)
+
+
+def _render_table_lines(batches, last):
+    lines = []
+    for _key, (declaration, records) in sorted(batches.items()):
+        if last != declaration:
+            lines.append(dumps_exact(declaration))
+            last = declaration
+        lines.extend(records)
+    return lines
+
+
+def _same_dir(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def _validate_intent(load_id, directory, intent):
+    if not isinstance(intent, dict):
+        raise IORefused("Cannot recover dlt load %r: invalid commit intent" % load_id)
+    status = intent.get("status")
+    target_dir = intent.get("directory")
+    files = intent.get("files")
+    if status not in ("committing", "committed") or not isinstance(target_dir, str) or not isinstance(files, dict) or not files:
+        raise IORefused("Cannot recover dlt load %r: invalid commit intent" % load_id)
+    if not _same_dir(directory, target_dir):
+        raise IORefused("Cannot recover dlt load %r: commit intent targets %r, not %r"
+                        % (load_id, target_dir, directory))
+    for name, entry in files.items():
+        if not isinstance(name, str) or not isinstance(entry, dict):
+            raise IORefused("Cannot recover dlt load %r: invalid commit intent entry" % load_id)
+        existed = entry.get("existed")
+        old_size = entry.get("old_size")
+        payload_len = entry.get("payload_len")
+        digest = entry.get("payload_sha256")
+        if (not isinstance(existed, bool)
+                or not isinstance(old_size, int) or isinstance(old_size, bool) or old_size < 0
+                or (not existed and old_size != 0)
+                or not isinstance(payload_len, int) or isinstance(payload_len, bool) or payload_len <= 0
+                or not isinstance(digest, str)):
+            raise IORefused("Cannot recover dlt load %r: invalid commit intent for %r" % (load_id, name))
+    return status, files
+
+
+def _verify_committed_files(load_id, directory, files, allow_trailing=False):
+    for name in sorted(files):
+        entry = files[name]
+        path = _table_path(directory, name)
+        if not os.path.isfile(path):
+            return False
+        cur_size = os.path.getsize(path)
+        end = entry["old_size"] + entry["payload_len"]
+        if cur_size < end or (not allow_trailing and cur_size != end):
+            return False
+        chunk = _read_slice(path, entry["old_size"], entry["payload_len"])
+        if len(chunk) != entry["payload_len"] or hashlib.sha256(chunk).hexdigest() != entry["payload_sha256"]:
+            return False
+    return True
 
 
 def _require_append(table):
@@ -181,47 +258,131 @@ class _LoadStage:
             self._failed.add(load_id)
             self._batches.pop(load_id, None)
 
-    def commit(self, load_id):
+    def discard(self, load_id):
+        with self._lock:
+            self._batches.pop(load_id, None)
+
+    def _assemble_plan(self, load_id, tables, prior_files=None):
+        plan = []
+        for name in sorted(tables):
+            path = _table_path(self.directory, name)
+            if prior_files is not None:
+                entry = prior_files.get(name)
+                if entry is None:
+                    existed = os.path.exists(path)
+                    last = _last_schema(path) if existed else None
+                    if _render_table_lines(tables[name], last):
+                        raise IORefused("Cannot recover dlt load %r: unexpected table %r not in persisted commit intent"
+                                        % (load_id, name))
+                    continue
+                existed = entry["existed"]
+                old_size = entry["old_size"]
+                if existed:
+                    if not os.path.isfile(path) or os.path.getsize(path) < old_size:
+                        raise IORefused("Cannot recover ambiguous dlt load %r: landing file %r is shorter than commit intent"
+                                        % (load_id, name))
+                    last = _last_schema(path, limit=old_size)
+                else:
+                    last = None
+            else:
+                existed = os.path.exists(path)
+                old_size = os.path.getsize(path) if existed else 0
+                last = _last_schema(path) if existed else None
+            lines = _render_table_lines(tables[name], last)
+            if lines:
+                payload = ("\n".join(lines) + "\n").encode("utf-8")
+                plan.append((name, path, existed, old_size, payload))
+        return plan
+
+    def commit(self, load_id, intent=None, save_intent=None):
         with self._lock:
             if load_id in self._failed:
                 self._failed.discard(load_id)
                 self._batches.pop(load_id, None)
                 raise IORefused("Refusing to commit failed dlt load %r" % load_id)
+            prior_files = None
+            if intent is not None:
+                _status, prior_files = _validate_intent(load_id, self.directory, intent)
             tables = self._batches.get(load_id)
             if not tables:
+                if prior_files is not None:
+                    raise IORefused("Cannot recover dlt load %r: missing staged batches for persisted commit intent" % load_id)
                 return
-            os.makedirs(self.directory, exist_ok=True)
             # Validate every target path and assemble complete payloads before writing any file.
-            plan = []
-            for name in sorted(tables):
-                path = _table_path(self.directory, name)
-                existed = os.path.exists(path)
-                last = _last_schema(path) if existed else None
-                lines = []
-                for _key, (declaration, records) in sorted(tables[name].items()):
-                    if last != declaration:
-                        lines.append(dumps_exact(declaration))
-                        last = declaration
-                    lines.extend(records)
-                if lines:
-                    payload = ("\n".join(lines) + "\n").encode("utf-8")
-                    old_size = os.path.getsize(path) if existed else 0
-                    plan.append((path, existed, old_size, payload))
-            written = []
+            plan = self._assemble_plan(load_id, tables, prior_files=prior_files)
+            if not plan:
+                if prior_files is not None:
+                    raise IORefused("Cannot recover dlt load %r: empty staged plan disagrees with persisted commit intent" % load_id)
+                self._batches.pop(load_id, None)
+                return
+            if prior_files is not None:
+                if set(name for name, *_ in plan) != set(prior_files):
+                    raise IORefused("Cannot recover dlt load %r: staged tables disagree with persisted commit intent" % load_id)
+                states = {}
+                for name, path, existed, old_size, payload in plan:
+                    entry = prior_files[name]
+                    if len(payload) != entry["payload_len"] or hashlib.sha256(payload).hexdigest() != entry["payload_sha256"]:
+                        raise IORefused("Cannot recover dlt load %r: staged payload for %r disagrees with persisted commit intent"
+                                        % (load_id, name))
+                    cur_exists = os.path.exists(path)
+                    if cur_exists and not os.path.isfile(path):
+                        raise IORefused("Cannot recover ambiguous dlt load %r: %r is not a file" % (load_id, name))
+                    cur_size = os.path.getsize(path) if cur_exists else 0
+                    end = old_size + len(payload)
+                    if (not existed and not cur_exists) or (existed and cur_exists and cur_size == old_size):
+                        states[name] = "pre"
+                    elif cur_exists and cur_size == end and _read_slice(path, old_size, len(payload)) == payload:
+                        states[name] = "post"
+                    elif (cur_exists and old_size <= cur_size < end
+                          and _read_slice(path, old_size, cur_size - old_size) == payload[: cur_size - old_size]):
+                        states[name] = "partial"
+                    else:
+                        raise IORefused("Cannot recover ambiguous dlt load %r: landing file %r does not match persisted commit intent"
+                                        % (load_id, name))
+                new_intent = dict(intent)
+            else:
+                new_intent = {
+                    "status": "committing",
+                    "directory": os.path.realpath(self.directory),
+                    "files": {
+                        name: {
+                            "existed": existed,
+                            "old_size": old_size,
+                            "payload_len": len(payload),
+                            "payload_sha256": hashlib.sha256(payload).hexdigest(),
+                        }
+                        for name, _path, existed, old_size, payload in plan
+                    },
+                }
+                if save_intent is not None:
+                    save_intent(new_intent)
+                states = {name: "pre" for name, *_ in plan}
+            os.makedirs(self.directory, exist_ok=True)
+            written = [(path, existed, old_size) for name, path, existed, old_size, _payload in plan
+                       if states[name] in ("post", "partial")]
             try:
-                for path, existed, old_size, payload in plan:
+                for name, path, existed, old_size, payload in plan:
+                    state = states[name]
+                    if state == "post":
+                        continue
+                    if state == "partial":
+                        _rollback_file(path, existed, old_size)
+                        written.remove((path, existed, old_size))
                     with open(path, "ab") as f:
                         written.append((path, existed, old_size))
                         f.write(payload)
             except BaseException:
                 for path, existed, old_size in reversed(written):
-                    if existed:
-                        with open(path, "r+b") as f:
-                            f.truncate(old_size)
-                    elif os.path.exists(path):
-                        os.unlink(path)
+                    _rollback_file(path, existed, old_size)
+                if save_intent is not None:
+                    try:
+                        save_intent(None)
+                    except Exception:
+                        pass
                 raise
             self._batches.pop(load_id, None)
+            if save_intent is not None:
+                save_intent(dict(new_intent, status="committed"))
 
 
 def landing(directory):
@@ -279,11 +440,21 @@ def landing(directory):
                 job._callable = stage_batch
             return job
 
-        def _reconstruct_missing(self, load_id):
+        def _package_context(self, load_id):
             from dlt.common.configuration.container import Container
+            from dlt.common.storages.load_package import LoadPackageStateInjectableContext
+
+            container = Container()
+            if LoadPackageStateInjectableContext not in container:
+                return None
+            ctx = container[LoadPackageStateInjectableContext]
+            if ctx is None or ctx.storage is None or ctx.load_id != load_id:
+                return None
+            return ctx
+
+        def _reconstruct_missing(self, load_id):
             from dlt.common.schema.utils import is_dlt_table_or_column
             from dlt.common.storages.load_package import (
-                LoadPackageStateInjectableContext,
                 PackageStorage,
                 destination_state,
             )
@@ -291,11 +462,8 @@ def landing(directory):
 
             if stage.is_failed(load_id):
                 return
-            container = Container()
-            if LoadPackageStateInjectableContext not in container:
-                return
-            ctx = container[LoadPackageStateInjectableContext]
-            if ctx is None or ctx.storage is None or ctx.load_id != load_id:
+            ctx = self._package_context(load_id)
+            if ctx is None:
                 return
             dest_state = destination_state()
             jobs_by_state = ctx.storage.get_load_package_jobs(load_id)
@@ -363,8 +531,37 @@ def landing(directory):
                                     % (load_id, job_key))
 
         def complete_load(self, load_id):
+            if stage.is_failed(load_id):
+                stage.commit(load_id)
+                return super().complete_load(load_id)
+            ctx = self._package_context(load_id)
+            save_intent = None
+            raw_intent = None
+            if ctx is not None:
+                def save_intent(value):
+                    if value is None:
+                        ctx.state.pop(_COMMIT_STATE_KEY, None)
+                    else:
+                        ctx.state[_COMMIT_STATE_KEY] = value
+                    ctx.commit()
+
+                raw_intent = ctx.state.get(_COMMIT_STATE_KEY)
+                if raw_intent is not None:
+                    status, files = _validate_intent(load_id, directory, raw_intent)
+                    if status == "committed":
+                        if not _verify_committed_files(load_id, directory, files, allow_trailing=True):
+                            raise IORefused(
+                                "Cannot verify committed dlt load %r: landing files do not match persisted commit intent"
+                                % load_id
+                            )
+                        stage.discard(load_id)
+                        return super().complete_load(load_id)
+                    if _verify_committed_files(load_id, directory, files, allow_trailing=False):
+                        save_intent(dict(raw_intent, status="committed"))
+                        stage.discard(load_id)
+                        return super().complete_load(load_id)
             self._reconstruct_missing(load_id)
-            stage.commit(load_id)
+            stage.commit(load_id, intent=raw_intent, save_intent=save_intent)
             return super().complete_load(load_id)
 
     class AppendDestination(type(destination)):

@@ -4430,6 +4430,8 @@ class C89DltLanding(Base):
     @unittest.skipUnless(have("dlt"), "needs dlt")
     def test_e4_genuinely_empty_load_succeeds_without_false_refusal(self):
         import dlt
+        from dlt.common.storages.load_storage import LoadStorage
+        from dlt.pipeline.exceptions import PipelineStepFailed
         with tempfile.TemporaryDirectory(dir=self.tmp) as root:
             p = self.pipeline(root)
             land = os.path.join(root, "land")
@@ -4443,6 +4445,265 @@ class C89DltLanding(Base):
             self.assertEqual(self.files(land), before)
             self.assertFalse(os.path.exists(os.path.join(land, "empty_tbl.singer.jsonl")))
             self.assertEqual(p2.list_normalized_load_packages(), [])
+            # State-only empty load actually executes complete_load(load_id) with zero data tables.
+            @dlt.resource(name="t", primary_key="id")
+            def empty_with_state(cursor):
+                dlt.current.resource_state()["cursor"] = cursor
+                if False:
+                    yield {"id": 0}
+
+            p2.run(empty_with_state(1))
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            # Archive failure on a state-only empty load package also recovers cleanly.
+            with mock.patch.object(LoadStorage, "complete_load_package",
+                                   side_effect=OSError("synthetic archive failure")):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic archive failure"):
+                    p2.run(empty_with_state(2))
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            p3 = self.pipeline(root)
+            info = p3.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p3.list_normalized_load_packages(), [])
+            self.assertEqual(self.files(land), before)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_archive_failure_restart_does_not_duplicate_and_distinct_load_appends(self):
+        import dlt
+        from dlt.common.storages.load_package import PackageStorage
+        from dlt.common.storages.load_storage import LoadStorage
+        from dlt.pipeline.exceptions import PipelineStepFailed
+
+        with self.subTest("archive failure after commit does not duplicate on restart"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            with mock.patch.object(LoadStorage, "complete_load_package",
+                                   side_effect=OSError("synthetic archive failure")):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic archive failure"):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            t_path = os.path.join(land, "t.singer.jsonl")
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+            # Brand-new destination and pipeline instance simulating a full process restart.
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+            # A distinct load with identical rows must still append.
+            p2.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2", "1", "2"])
+
+        with self.subTest("post-write state save failure verifies committed files without duplicating"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            real_save = PackageStorage.save_load_package_state
+
+            def fail_committed_save(storage_self, load_id, state):
+                commit = state.get("derpybase_landing_commit")
+                if isinstance(commit, dict) and commit.get("status") == "committed":
+                    raise OSError("synthetic committed-state save failure")
+                return real_save(storage_self, load_id, state)
+
+            with mock.patch.object(PackageStorage, "save_load_package_state", fail_committed_save):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic committed-state save failure"):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            t_path = os.path.join(land, "t.singer.jsonl")
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+
+        with self.subTest("pre-write intent save failure leaves files untouched and recovers cleanly"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            real_save = PackageStorage.save_load_package_state
+
+            def fail_intent_save(storage_self, load_id, state):
+                if "derpybase_landing_commit" in state:
+                    raise OSError("synthetic intent save failure")
+                return real_save(storage_self, load_id, state)
+
+            with mock.patch.object(PackageStorage, "save_load_package_state", fail_intent_save):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic intent save failure"):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            t_path = os.path.join(land, "t.singer.jsonl")
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_restart_between_sibling_writes_and_mid_write_partial(self):
+        import dlt
+        env = dict(os.environ, RUNTIME__DLTHUB_TELEMETRY="false")
+        dlt_root = os.path.dirname(os.path.dirname(dlt.__file__))
+        py_path = os.pathsep.join(p for p in [HERE, dlt_root, env.get("PYTHONPATH", "")] if p)
+        env["PYTHONPATH"] = py_path
+
+        with self.subTest("hard crash between sibling writes with schema growth recovers once"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="a", primary_key="id"))
+            crash_script = (
+                "import os, sys, dlt, dlt_bridge\n"
+                "root = sys.argv[1]\n"
+                "real_open = open\n"
+                "def crash_on_b(path, mode='r', *a, **kw):\n"
+                "    if mode == 'ab' and os.path.basename(path) == 'b.singer.jsonl':\n"
+                "        os._exit(42)\n"
+                "    return real_open(path, mode, *a, **kw)\n"
+                "dlt_bridge.open = crash_on_b\n"
+                "p = dlt.pipeline('c89', destination=dlt_bridge.landing(os.path.join(root, 'land')), "
+                "pipelines_dir=os.path.join(root, 'state'))\n"
+                "p.run([\n"
+                "    dlt.resource([{'id': 1, 'note': 'grown'}, {'id': 2, 'note': 'ok'}], name='a', primary_key='id'),\n"
+                "    dlt.resource([{'id': 10}, {'id': 20}], name='b', primary_key='id'),\n"
+                "])\n"
+            )
+            r = subprocess.run([sys.executable, "-c", crash_script, root], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 42, r.stderr)
+            a_path = os.path.join(land, "a.singer.jsonl")
+            b_path = os.path.join(land, "b.singer.jsonl")
+            self.assertTrue(os.path.isfile(a_path))
+            self.assertFalse(os.path.exists(b_path))
+            self.assertEqual([row["id"] for row in readers.read_singer(a_path)[0].rows], ["0", "1", "2"])
+            p2 = self.pipeline(root)
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            a_stream, = readers.read_singer(a_path)
+            b_stream, = readers.read_singer(b_path)
+            self.assertEqual([(row["id"], row["note"]) for row in a_stream.rows],
+                             [("0", None), ("1", "grown"), ("2", "ok")])
+            self.assertEqual([row["id"] for row in b_stream.rows], ["10", "20"])
+
+        with self.subTest("hard crash mid-write truncates partial prefix and commits cleanly"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            t_path = os.path.join(land, "t.singer.jsonl")
+            old_size = os.path.getsize(t_path)
+            crash_script = (
+                "import os, sys, dlt, dlt_bridge\n"
+                "root = sys.argv[1]\n"
+                "real_open = open\n"
+                "def partial_crash(path, mode='r', *a, **kw):\n"
+                "    f = real_open(path, mode, *a, **kw)\n"
+                "    if mode != 'ab':\n"
+                "        return f\n"
+                "    orig_write = f.write\n"
+                "    def boom(data):\n"
+                "        orig_write(data[:10])\n"
+                "        f.flush()\n"
+                "        os._exit(43)\n"
+                "    f.write = boom\n"
+                "    return f\n"
+                "dlt_bridge.open = partial_crash\n"
+                "p = dlt.pipeline('c89', destination=dlt_bridge.landing(os.path.join(root, 'land')), "
+                "pipelines_dir=os.path.join(root, 'state'))\n"
+                "p.run(dlt.resource([{'id': 1}, {'id': 2}], name='t', primary_key='id'))\n"
+            )
+            r = subprocess.run([sys.executable, "-c", crash_script, root], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 43, r.stderr)
+            self.assertEqual(os.path.getsize(t_path), old_size + 10)
+            p2 = self.pipeline(root)
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([row["id"] for row in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_ambiguous_commit_intent_is_refused_and_retained(self):
+        import dlt
+        from dlt.common.storages.load_storage import LoadStorage
+        from dlt.pipeline.exceptions import PipelineStepFailed
+
+        for tamper in ("same_size_corrupt", "truncated"):
+            with self.subTest("committed intent refuses when landing file was modified", tamper=tamper), \
+                    tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                p = self.pipeline(root)
+                land = os.path.join(root, "land")
+                p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+                with mock.patch.object(LoadStorage, "complete_load_package",
+                                       side_effect=OSError("synthetic archive failure")):
+                    with self.assertRaises(PipelineStepFailed):
+                        p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+                pending = p.list_normalized_load_packages()
+                t_path = os.path.join(land, "t.singer.jsonl")
+                with open(t_path, "r+b") as f:
+                    data = bytearray(f.read())
+                    f.seek(0)
+                    if tamper == "truncated":
+                        f.truncate(len(data) - 4)
+                    else:
+                        data[-2] = ord("9") if data[-2] != ord("9") else ord("8")
+                        f.write(data)
+                before = self.files(land)
+                p2 = self.pipeline(root)
+                with self.assertRaisesRegex(PipelineStepFailed, "persisted commit intent"):
+                    p2.load()
+                self.assertEqual(self.files(land), before)
+                self.assertEqual(p2.list_normalized_load_packages(), pending)
+
+        with self.subTest("committing intent refuses when unexpected bytes were appended"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            t_path = os.path.join(land, "t.singer.jsonl")
+            env = dict(os.environ, RUNTIME__DLTHUB_TELEMETRY="false")
+            dlt_root = os.path.dirname(os.path.dirname(dlt.__file__))
+            env["PYTHONPATH"] = os.pathsep.join(x for x in [HERE, dlt_root, env.get("PYTHONPATH", "")] if x)
+            crash_script = (
+                "import os, sys, dlt, dlt_bridge\n"
+                "root = sys.argv[1]\n"
+                "real_open = open\n"
+                "def crash_before_write(path, mode='r', *a, **kw):\n"
+                "    if mode == 'ab':\n"
+                "        os._exit(44)\n"
+                "    return real_open(path, mode, *a, **kw)\n"
+                "dlt_bridge.open = crash_before_write\n"
+                "p = dlt.pipeline('c89', destination=dlt_bridge.landing(os.path.join(root, 'land')), "
+                "pipelines_dir=os.path.join(root, 'state'))\n"
+                "p.run(dlt.resource([{'id': 1}, {'id': 2}], name='t', primary_key='id'))\n"
+            )
+            r = subprocess.run([sys.executable, "-c", crash_script, root], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 44, r.stderr)
+            with open(t_path, "ab") as f:
+                f.write(b'{"type": "RECORD", "stream": "t", "record": {"id": 999}}\n')
+            before = self.files(land)
+            p2 = self.pipeline(root)
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            with self.assertRaisesRegex(PipelineStepFailed, "ambiguous"):
+                p2.load()
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p2.list_normalized_load_packages(), pending)
 
     def test_e4_stage_refuses_failed_load_commit_and_rolls_back_write_error(self):
         import dlt_bridge

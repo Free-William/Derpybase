@@ -5,6 +5,9 @@ on:
     paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/rows/**", "kernel/examples/**", "site/apps.csv", "site/build_site.py", ".github/workflows/sandbox.yml"]
   pull_request:
     paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/rows/**", "kernel/examples/**", "site/apps.csv", "site/build_site.py", ".github/workflows/sandbox.yml"]
+permissions:
+  contents: read
+
 jobs:
   sandbox:
     runs-on: ubuntu-latest
@@ -17,6 +20,8 @@ jobs:
         run: python -m unittest modules/sandbox-mcp/test_serve.py
       - name: the Space's gateway with a stand-in model
         run: python -m unittest modules/sandbox-mcp/space/test_gateway.py
+      - name: Studio link (pairing codes, the page's long poll, the AI's studio_ tools)
+        run: python -m unittest modules/sandbox-mcp/test_link.py
       - name: the C49 audit's guard bypasses stay closed
         run: python -m unittest modules/sandbox-mcp/space/test_c49.py
       - name: the Space upload holds exactly what the Dockerfile copies

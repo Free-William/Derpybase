@@ -1496,7 +1496,8 @@ def t41_words_from_the_chips():
        "out of is exact (a third times three is one) and out of nothing is held")
     ok(O["look_up"](r, {"a": 1}, "a") == 1 and isinstance(O["look_up"](r, {"a": 1}, "b"), lang.Held), "look up reads one pile; a missing key is held")
     ok(isinstance(O["month_of"](r, None), lang.Held) and isinstance(O["year_of"](r, None), lang.Held), "a missing day is held, not an error")
-    ok(O["keep"](r, [1, 2, 3], lambda x: H if x == 2 else True) == [1, 3], "keep doesn't keep a row whose answer is held")
+    ok(O["keep"](r, [1, 2, 3], lambda x: H if x == 2 else True) == H,
+       "keep holds when a row's answer is held, never drops it as a no (gap Q10, 12-31; was: drop it, PR 493)")
 
 
 def t42_compares_hold():

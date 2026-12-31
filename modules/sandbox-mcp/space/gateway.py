@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 import serve  # noqa: E402
+import link  # noqa: E402  Studio links (the page side is studio_link below)
 
 with open(os.path.join(HERE, "space.csv"), newline="", encoding="utf-8") as f:
     S = {r["key"]: r["value"] for r in csv.DictReader(f)}
@@ -394,6 +395,8 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
 
         def do_POST(self):
             p = self.path.split("?")[0]
+            if p.startswith("/link/"):
+                return self.studio_link(p[len("/link/"):])
             if p != "/v1/chat/completions":
                 return Base.do_POST(self)
             raw = serve.read_body(self, serve.LIMITS["max_body_kb"])
@@ -427,6 +430,45 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
                     slots.release()
             finally:
                 admit.release()
+
+        def studio_link(self, what):
+            """The Studio page's side of a link (modules/sandbox-mcp/link.py): only Studio on this site, JSON only.
+            new: a pairing code + token; state: what the page shows, plus results of actions it ran; next: a long
+            poll for the next action the visitor's AI sent; drop: the visitor pressed Disconnect."""
+            if what not in ("new", "state", "next", "drop"):
+                return self.send(404, {"error": "No such link call"})
+            if not self.same_site():
+                return self.send(403, {"error": "Only Studio on this site may link"})
+            if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+                return self.send(415, {"error": "Send Content-Type: application/json"})
+            raw = serve.read_body(self, int(link.LIMITS["link_state_kb"]))
+            if isinstance(raw, tuple):
+                return self.send(raw[0], {"error": raw[1]})
+            try:
+                body = serve.parse_json(raw, b"{}")
+            except ValueError:
+                return self.send(400, {"error": "Not JSON"})
+            if not isinstance(body, dict):
+                return self.send(400, {"error": "Send one JSON object"})
+            try:
+                if what == "new":
+                    code, token = link.LINKS.new(self.visitor())
+                    return self.send(200, {"code": code, "token": token, "mcp": "/mcp", "minutes": link.LIMITS["link_minutes"]})
+                code, token = body.get("code"), body.get("token")
+                if what == "state":
+                    res = body.get("results") if isinstance(body.get("results"), list) else []
+                    link.LINKS.post_state(code, token, body.get("state"), res[:10])
+                    return self.send(200, {"ok": True})
+                if what == "next":
+                    return self.send(200, {"action": link.LINKS.next_action(code, token)})
+                link.LINKS.drop(code, token)
+                return self.send(200, {"ok": True})
+            except link.Bad as e:
+                return self.send(400, {"error": str(e)})
+            except link.Busy as e:
+                return self.send(503, {"error": str(e)})
+            except link.Refused as e:
+                return self.send(429 if "Too many" in str(e) else 404, {"error": str(e)})
 
         def do_OPTIONS(self):
             self.send_response(204)

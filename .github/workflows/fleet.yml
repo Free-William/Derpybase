@@ -31,6 +31,8 @@ jobs:
           python -W ignore modules/fleet/test_fleet.py
           python modules/fleet/test_p71.py
           python modules/switchboard/test_ask_ids.py
+      - name: The residents' setup, run in a fixture (audit3 CX-05, CX-13)
+        run: python modules/fleet/test_audit3_residents.py
 
   qemu:
     runs-on: ubuntu-latest

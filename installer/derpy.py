@@ -698,7 +698,7 @@ def pg_start(log=print):
             log("creating your database cluster in %s" % PGDATA)
             r = subprocess.run([pg_exe("initdb"), "-D", str(_ascii_path(PGDATA)), "-U", pg["user"], "--pwfile",
                                 str(_ascii_path(pw)), "--auth=scram-sha-256", "-E", "UTF8", "--no-locale"], env=env,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0:
                 shutil.rmtree(PGDATA, ignore_errors=True)       # a half-made cluster would block the next try
                 raise RuntimeError("PostgreSQL couldn't create its database folder:\n%s" % r.stdout.strip())

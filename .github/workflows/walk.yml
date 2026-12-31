@@ -1,0 +1,27 @@
+name: walk (Brain Carnival's terrain walk, drawn from rows)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/walk/**", "modules/terrain/rows/**", ".github/workflows/walk.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/walk/**", "modules/terrain/rows/**", ".github/workflows/walk.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Every node's call and every find's kind has a row
+        run: python semantic-layer/ux/walk/build.py --check
+      - name: In a browser, on the graphics card, linked panel, drawer, reduced motion, one deliberate break
+        run: node semantic-layer/ux/walk/test_walk.js

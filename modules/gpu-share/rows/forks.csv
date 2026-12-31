@@ -1,0 +1,7 @@
+id,option,state,why
+F1,"One decision table read by a Python and a JavaScript evaluator, checked equal on rows/cases.csv",kept,"Data first, never code alone: the rules are rows, and two small readers keep each other honest"
+F2,"When both want the card and won't fit, Studio keeps it and the AI moves to the CPU",saved,"Our human asked for the engine to lean CPU when the local LLM needs the GPU, so the AI wins rule 6. Flip rule 6's mode to ai_on_cpu to try this"
+F3,"Studio asks the browser for the low-power GPU (powerPreference) while the AI holds the discrete card, instead of leaving the GPU",tried,"rows/share.csv in the engine room sets power_preference per mode; on a laptop with two GPUs the integrated one can keep drawing. Browsers treat it as a hint only, and a desktop with one card gets the same adapter, so the CPU set-aside stays"
+F4,"Split one model across GPU and CPU (num_gpu = some layers) so it shares the card",saved,"Ollama does this by itself when a model doesn't fit; asking for it on purpose needs per-model layer sizes we haven't measured (asks.csv A2)"
+F5,"Studio reads Ollama's /api/ps itself and changes mode live",saved,"Works only where Ollama allows the page's origin (OLLAMA_ORIGINS); for now gpushare.py decides and Studio takes ?card=MODE or the Engines panel switch"
+F6,"Watch frame times in Studio and push the AI off the card when drawing stutters",saved,"Needs a measure of stutter that holds across machines; a later round"

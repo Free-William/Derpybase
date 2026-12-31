@@ -11,7 +11,7 @@ quarter of,python,quarter_of({1}),,
 year of,python,year_of({1}),,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
-keep,python,[x for x in {1} if {2}(x)],,
+keep,python,"keep_where({1}, {2})",,"A held test holds the answer (gap Q10), as every where does"
 put together,python,put_together({1}),,B35: A held input list holds the union. Held elements remain in the sorted union.
 without repeats,python,_sort({1}),,Python: use group key order (missing then numbers then text then bytes then holds)
 count,python,list_count({1}),,B35: A held list or member holds the tally with its reasons.
@@ -94,10 +94,10 @@ any of,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) OR CO
 out of,python,"___held2(out_of, 'out of')(None, {1}, {2})",,B35: A flag on either side holds the share. Keep exact fractions.
 look up,python,"({1}[{2}] if isinstance({1}, collections.abc.Mapping) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
-count where,python,len([x for x in {1} if {2}(x)]),,
-any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
+count where,python,"count_where({1}, {2})",,"A held test holds the count (gap Q10)"
+any where,python,"any_where({1}, {2})",,"A held test holds the answer (gap Q10), as every where does"
 every where,python,"every_where({1}, {2})",,"Preserve held items and predicate reasons even after a no. A NULL note becomes held, no reason given"
-share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1}))))",,
+share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else (lambda k: k if isinstance(k, Held) else __import__('fractions').Fraction(len(k), len({1})))(keep_where({1}, {2}))))",,
 average of,python,"counted_total({1}, average=True)",,
 count by,python,"_pile_map((k, len(v)) for k, v in groups_by({1}, {2}).items())",,
 read date,sql reason,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.

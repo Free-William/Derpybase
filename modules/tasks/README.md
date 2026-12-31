@@ -58,6 +58,8 @@ Things slipped through the team for a week in December: waits copied forward aft
 | S6 | A box fix (`fix_local`) with no `pushed` receipt after 48 hours |
 | S7 | An idea with no `revisit_if`, so it can never come back |
 | S8 | A draft PR untouched for a week |
+| S9 | A parked item whose `wake_on` has happened: `pr:N` (PR N no longer open), `date:YYYY-MM-DD`, `item:ID=status` or `file:path` |
+| S10 | A blocked item with no `wake_on`, so nothing will bring it back when its wait ends |
 
 ```
 python3 modules/tasks/tasks.py recheck ID "what you found"     # a wait was looked at today
@@ -65,3 +67,5 @@ python3 modules/tasks/tasks.py sweep [--prs prs.json] [--strict]
 ```
 
 `.github/workflows/tasks-sweep.yml` runs the sweep daily over the log and the repo's open PRs and writes the list to the run summary. The log was seeded on 12 Dec with the 35 loose ends that sweep found: owners for the orphaned steward work, routed review findings, and twelve parked ideas, each with its `revisit_if`.
+
+`revisit_if` says in words why an idea could come back; `wake_on` says it in a form the sweep can test. Will (2026-12-30): approved security fixes were tabled until the DuckDB conversion finished, and nothing brought them back when it did. A park now carries the event it waits for, and S9 raises it the day that event happens.

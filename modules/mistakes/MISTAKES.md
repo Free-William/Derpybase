@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-322 sightings from 9 sources, filed under 52 kinds in 9 booths; 432 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 166, openai 112, google 54, human 24, tool 4.
+324 sightings from 9 sources, filed under 52 kinds in 9 booths; 432 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 168, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -44,8 +44,8 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 | K11 Wrong version kept | 5 | 0 | 5 | 0 | 0 | anthropic:2, openai:3 | blind, busters |
 | K12 Totals hide a move | 4 | 0 | 4 | 0 | 0 | openai:4 | blind |
 | K13 Joined at the wrong grain | 8 | 0 | 8 | 0 | 0 | anthropic:1, openai:7 | blind, busters |
-| K14 One thing as two or two as one | 18 | 0 | 18 | 0 | 0 | anthropic:6, openai:12 | blind, busters |
-| K15 An episode misread | 17 | 0 | 17 | 0 | 0 | anthropic:8, openai:9 | blind, busters |
+| K14 One thing as two or two as one | 19 | 0 | 19 | 0 | 0 | anthropic:7, openai:12 | blind, busters |
+| K15 An episode misread | 18 | 0 | 18 | 0 | 0 | anthropic:9, openai:9 | blind, busters |
 | K83 Right day for the wrong event *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
 | K84 The batch became the bill *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
 

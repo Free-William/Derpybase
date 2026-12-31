@@ -14,6 +14,7 @@ import datetime as dt
 import gzip
 import hashlib
 import io
+import json
 import math
 import os
 import random
@@ -1343,6 +1344,100 @@ class Render:
         self.rng = saved
         return n
 
+    # ------------------------------------------------------------ FHIR: the HIE's monthly bulk export (NDJSON)
+    def fhir_hie(self, seed_offset=31):
+        """The health information exchange's monthly FHIR bulk export (US Core style Patient, Encounter and
+        Condition resources, one JSON object per line), from its first month (spec/feeds.csv cadence
+        'monthly-from-YYYY-MM': the first file backfills the year before). Own random stream, so adding it moves no
+        other row. Busters: a resource sent again with the same id and a newer meta.lastUpdated, an inpatient
+        encounter first sent in-progress and later finished (B56); a Patient with no plan identifier, only the
+        hospital's MRN, name and birth date (B57)."""
+        r = random.Random(int(self.w.s["seed"]) + seed_offset)
+        w = self.w
+        start = sim.parse_ym(self.feeds["FHIR_HIE"]["cadence"].split("-from-")[1])
+        back = sim.add_months(start, -12)
+        by_cid = {c["cid"]: c for c in w.claims}
+        sent_patient = {}
+        cls = {"IP": ("IMP", "inpatient encounter"), "ED": ("EMER", "emergency"), "OBS": ("OBSENC", "observation encounter")}
+        sys_icd = "http://hl7.org/fhir/sid/icd-10-cm"
+
+        def ts(day, h=12):
+            return "%sT%02d:%02d:00-05:00" % (day.isoformat(), h, r.randint(0, 59))
+
+        def patient(m, f, dm):
+            mrn = m["mrn"].setdefault(f["fac_id"], "%s%07d" % (f["fac_id"][1:], r.randint(0, 9999999)))
+            pid = "pat-%s-%s" % (f["fac_id"][1:], mrn)
+            if pid in sent_patient:
+                return pid
+            ident = [{"system": "urn:oid:2.16.840.1.113883.3.%s" % f["ccn"], "value": mrn,
+                      "type": {"coding": [{"code": "MR"}]}}]
+            if r.random() < 0.88:
+                ident.append({"system": "urn:gearwell:medicaid-id", "value": m["medicaid_id"]})
+            else:
+                self.plant("B57", "FHIR_HIE", dm, pid, "Patient with no plan identifier: match on MRN, name and "
+                           "birth date")
+            sent_patient[pid] = dm
+            self.put(dm, "FHIR_HIE", {"resourceType": "Patient", "id": pid,
+                                      "meta": {"lastUpdated": ts(sim.month_start(dm), 2)},
+                                      "identifier": ident,
+                                      "name": [{"family": m["last"], "given": [m["first"], m["model"]]}],
+                                      "gender": "female" if m["sex"] == "2" else "male",
+                                      "birthDate": m["dob"].isoformat(),
+                                      "address": [{"state": "OH", "postalCode": m["zip"]}]})
+            return pid
+
+        n = 0
+        for x in sorted(w.stays, key=lambda x: (x["from"], x.get("stay_id") or "")):
+            if x["kind"] not in cls or not self.kept(x["mid"]):
+                continue
+            dm = sim.ym_of(x["thru"] + dt.timedelta(days=r.randint(0, 9)))
+            if dm < back or dm > self.last_dm:
+                continue
+            dm = max(dm, start)
+            m, f = self.mem[x["mid"]], self.fac.get(x["fac"])
+            if not f:
+                continue
+            pid = patient(m, f, dm)
+            n += 1
+            eid = "enc-%s-%07d" % (f["fac_id"][1:], n + self.id_base // 1000)
+            code, display = cls[x["kind"]]
+            enc = {"resourceType": "Encounter", "id": eid, "meta": {"lastUpdated": ts(x["thru"], 23)},
+                   "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                                                   "code": code, "display": display},
+                   "subject": {"reference": "Patient/" + pid},
+                   "period": {"start": ts(x["from"], 8), "end": ts(x["thru"], 16)},
+                   "serviceProvider": {"display": f["name"],
+                                       "identifier": {"system": "urn:cms:ccn", "value": self.ccn_on(f, x["from"])}},
+                   "hospitalization": {"dischargeDisposition": {"coding": [{"code": x["status"]}]}}}
+            if x["kind"] == "IP" and sim.ym_of(x["from"]) < sim.ym_of(x["thru"]) and r.random() < 0.5:
+                # first export catches the stay while it is still open
+                first = sim.ym_of(x["from"])
+                if first >= start:
+                    early = dict(enc, status="in-progress", meta={"lastUpdated": ts(sim.month_end(first), 23)},
+                                 period={"start": enc["period"]["start"]})
+                    self.put(first, "FHIR_HIE", early)
+                    self.plant("B56", "FHIR_HIE", dm, eid, "sent in-progress in %s, finished in %s" % (
+                        sim.ym_str(first), sim.ym_str(dm)))
+            self.put(dm, "FHIR_HIE", enc)
+            if r.random() < 0.05 and sim.add_months(dm, 1) <= self.last_dm:
+                self.put(sim.add_months(dm, 1), "FHIR_HIE", dict(enc, meta={"lastUpdated": ts(
+                    sim.month_start(sim.add_months(dm, 1)), 3)}))
+                self.plant("B56", "FHIR_HIE", sim.add_months(dm, 1), eid, "same Encounter sent again, newer lastUpdated")
+            c = by_cid.get(x.get("cid"))
+            for k, dx in enumerate((c["dx"] if c else [])[:3]):
+                d = dx.replace(".", "")
+                d = d[:3] + "." + d[3:] if len(d) > 3 else d
+                self.put(dm, "FHIR_HIE", {
+                    "resourceType": "Condition", "id": "%s-dx%d" % (eid, k + 1),
+                    "meta": {"lastUpdated": enc["meta"]["lastUpdated"]},
+                    "clinicalStatus": {"coding": [{"code": "active"}]},
+                    "category": [{"coding": [{"code": "encounter-diagnosis"}]}],
+                    "code": {"coding": [{"system": sys_icd, "code": d}]},
+                    "subject": {"reference": "Patient/" + pid}, "encounter": {"reference": "Encounter/" + eid},
+                    "recordedDate": x["thru"].isoformat()})
+        self.plant("B56", "FHIR_HIE", start, "*", "the first export backfills a year; later exports resend updated "
+                   "resources with the same id")
+
     # ------------------------------------------------------------ story members (spec/stories.csv)
     def story_medicaid(self):
         """Care a story member got before CMS showed their Medicare: the plan paid it as Medicaid primary. Care from
@@ -1417,6 +1512,7 @@ class Render:
         sub.risk_report()
         sub.adt()
         sub.mds_feed()
+        sub.fhir_hie(seed_offset=37)
         self.cnum = sub.cnum
         self.ledger[n0:] = [x for x in self.ledger[n0:] if x["key"] != "*"]
         self.story_members = story["members"]
@@ -1450,6 +1546,7 @@ class Render:
         self.chart_review()
         self.reality_claims()
         self.reality_blind_claims()
+        self.fhir_hie()
         self.story_pass()
         self.stay_ledger()
         return self.write()
@@ -1471,6 +1568,9 @@ class Render:
             for feed in self.feeds:
                 if (dm, feed) in getattr(self, "missing", set()):
                     continue
+                cad = self.feeds[feed]["cadence"]
+                if cad.startswith("monthly-from-") and dm < sim.parse_ym(cad.split("-from-")[1]):
+                    continue
                 if self.feeds[feed]["cadence"] == "quarterly" and dm[1] not in (1, 4, 7, 10):
                     continue
                 if self.feeds[feed]["cadence"].startswith("annual-") and dm[1] != int(self.feeds[feed]["cadence"][7:]):
@@ -1481,7 +1581,10 @@ class Render:
                 cols = [c["column"] for c in self.layouts[feed] if not c["from_month"] or sim.parse_ym(
                     c["from_month"]) <= dm]
                 name = self.file_name(feed, dm)
-                data = self.csv_bytes(cols, rows, bom=(feed == "FAC_ROSTER" and dm == self.bom_dm))
+                if name.endswith(".ndjson"):
+                    data = "".join(json.dumps(x, separators=(",", ":")) + "\n" for x in rows).encode("utf-8")
+                else:
+                    data = self.csv_bytes(cols, rows, bom=(feed == "FAC_ROSTER" and dm == self.bom_dm))
                 self.save(folder, name, data)
                 counts[feed] = (name, len(rows))
                 man.append({"delivery_month": sim.ym_str(dm), "feed": feed, "file": name, "rows": len(rows),

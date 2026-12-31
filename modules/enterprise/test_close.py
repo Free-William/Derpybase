@@ -323,3 +323,46 @@ class BreakItRest(Close):
         done = close.run(self.root, self.month, {"sign": digest, "by": "user:lin"})
         self.assertEqual(done["signed"], digest)
         self.assertEqual(done["decisions"], [{"step": "sign", "digest": digest, "by": "user:lin"}])
+
+
+class SignInAtTheCommandLine(unittest.TestCase):
+    """Codex's review of PR 173: the command line took --by on its word, and close.json dropped who decided."""
+    month, drop = Close.month, Close.drop
+
+    def setUp(self):
+        Close.setUp(self)
+        sys.path.insert(0, str(Path(close.ROOT) / "modules" / "accounts"))
+        import accounts
+        sys.path.insert(0, str(Path(close.ROOT) / "kernel"))
+        import derpybase_mini as k
+        self.store = str(self.root / "accounts.db")
+        conn = k.connect(self.store)
+        accounts.demo(conn)
+        conn.close()
+        from unittest import mock
+        real = close.config
+        signers = [{"principal": "user:alice", "why": "test signer"}]
+        patch = mock.patch.object(close, "config", lambda n: signers if n == "signers" else real(n))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def cli(self, *extra):
+        out = self.root / "out"
+        return close.main([str(self.root), self.month, "user:relay", str(out), *extra]), out
+
+    def test_the_signer_comes_from_a_sign_in_not_a_name(self):
+        digest = close.run(self.root, self.month)["waiting"]["digest"]
+        idp = "https://login.heronwood.example"
+        for refused in (["--by", "user:alice"],                                                 # a name alone
+                        ["--accounts", self.store, "--issuer", idp, "--subject", "nobody"],     # no such sign-in
+                        ["--accounts", self.store, "--issuer", "urn:contractor-idp.example",     # a suspended account
+                         "--subject", "frank@contractor.example"]):
+            with self.assertRaises(SystemExit, msg=refused):
+                self.cli("--sign", digest, *refused)
+        rc, out = self.cli("--sign", digest, "--accounts", self.store, "--issuer", idp, "--subject", "8f3a-alice")
+        self.assertEqual(rc, 0)
+        saved = json.loads((out / self.month / "user-relay" / "close.json").read_text())
+        self.assertEqual(saved["signed"], digest)
+        self.assertEqual([(d["step"], d["digest"], d["by"]) for d in saved["decisions"]],
+                         [("sign", digest, "user:alice")])
+        self.assertTrue(saved["decisions"][0]["sign_in"].startswith("signin:"))

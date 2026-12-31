@@ -5,6 +5,9 @@ on:
     paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
   pull_request:
     paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
+permissions:
+  contents: read
+
 jobs:
   challenge:
     strategy:

@@ -233,6 +233,8 @@ class Planes:
         return (None, known, v) if kind == "bits" else (v, known, None)
 
     def step(self, st):
+        if self.T.program(st["word"], self.scope) is not None:
+            raise NotImplementedError("cannot inline program %r" % st["word"])
         row = self.low.get(st["word"])
         if row is None:
             raise NotImplementedError("no lowering row for %r yet" % st["word"])

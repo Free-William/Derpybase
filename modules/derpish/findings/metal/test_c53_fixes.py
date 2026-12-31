@@ -22,7 +22,7 @@ for _p in (DERPISH, os.path.dirname(HERE), HERE):
 
 import derpish as dl  # noqa: E402
 import lower  # noqa: E402
-from testkit import all_packs  # noqa: E402
+from testkit import all_packs, expected_lowering  # noqa: E402
 from test_b35_lower_trunc import eval_lowered_metal, sample_rows_for_program  # noqa: E402
 
 RESULTS = []
@@ -180,11 +180,12 @@ def sweep():
     T = dl.Language(packs=all_packs())
     counts = {"lowered": 0, "refused": 0, "crashed": 0}
     bad = []
+    lowered = set()
     for (pn, sc), p in sorted(T.programs.items()):
         takes = p["takes"].split("|") if p["takes"] else []
         arg = takes[0] if takes else "row"
         try:
-            lp = lower.Program(T, pn, sc, arg)
+            lp = lower.Program(T, pn, sc, arg, data="sandbox")
         except NotImplementedError:
             counts["refused"] += 1
             continue
@@ -193,6 +194,7 @@ def sweep():
             bad.append("%s::%s lowering crashed %s: %s" % (sc, pn, type(e).__name__, e))
             continue
         counts["lowered"] += 1
+        lowered.add((pn, sc))
         for rows in probes(sample_rows_for_program(T, pn, sc, arg)):
             want = [interp(T, pn, sc, arg, r) for r in rows]
             try:
@@ -205,6 +207,8 @@ def sweep():
             wrong = [(r, g, w) for r, g, w in zip(rows, got, want) if not same(g, w)]
             if wrong:
                 bad.append("%s::%s metal %r vs interpreter %r on %r" % (sc, pn, wrong[0][1], wrong[0][2], wrong[0][0]))
+    if lowered != expected_lowering():
+        bad.append("lowered pack coverage changed: %r" % sorted(lowered ^ expected_lowering()))
     for b in bad[:20]:
         print("     " + b)
     ok(not bad, "LOW-6 sweep over %d shipped programs: %s; %d problems"
@@ -483,7 +487,7 @@ def pile1():
     bad = []
     for (pn, sc) in sorted(T.programs):
         try:
-            piles.Pile(T, pn, sc)
+            piles.Pile(T, pn, sc, data="sandbox")
             counts["lowered"] += 1
         except NotImplementedError:
             counts["refused"] += 1

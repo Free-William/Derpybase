@@ -427,7 +427,7 @@ class ReadCentsParityTest(unittest.TestCase):
     def test_metal_refuses_read_cents_by_name_like_read_date(self):
         T = self._lang_with_cents_prog()
         with self.assertRaises(NotImplementedError) as cm:
-            lower.Program(T, "cents of row", "tables", "row")
+            lower.Program(T, "cents of row", "tables", "row", data="sandbox")
         self.assertIn("read cents", str(cm.exception))
 
         _add_prog(
@@ -442,7 +442,7 @@ class ReadCentsParityTest(unittest.TestCase):
         )
         if piles is not None:
             with self.assertRaises(NotImplementedError) as cm2:
-                piles.Pile(T, "sum cents batch", "tables")
+                piles.Pile(T, "sum cents batch", "tables", data="sandbox")
             self.assertIn("read cents", str(cm2.exception))
 
 

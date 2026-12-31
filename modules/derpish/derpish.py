@@ -1717,10 +1717,10 @@ def compile_gate(T, p, scope, data, review_on):
     wait = review_gate(T, p, scope, review_on)
     if wait is not None:
         return wait
-    # Derpish identifiers may contain spaces between words.
+    # Labels are human text. Keep them printable and free of block comment boundaries.
     for step in T.steps.get((p["program"], p["scope"]), ()):
         name = step.get("name")
-        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?: [A-Za-z0-9_]+)*", name):
+        if not isinstance(name, str) or not name.strip() or not name.isprintable() or "/*" in name or "*/" in name:
             return Waits("invalid step name %r" % name, "cannot judge")
 
 

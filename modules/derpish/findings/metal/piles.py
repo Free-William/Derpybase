@@ -60,6 +60,9 @@ class Pile:
         if len(steps) != 2:
             raise NotImplementedError("a pile program is a maker then a reducer, for now")
         mk, rd = steps
+        for step in steps:
+            if T.program(step["word"], scope) is not None:
+                raise NotImplementedError("cannot inline program %r" % step["word"])
         # C53 audit PILE-1: a two-step program that isn't a maker then a reducer is refused, never a KeyError
         mk_row, rd_row = low.get(mk["word"]), low.get(rd["word"])
         if mk_row is None or mk_row["lanes"] not in MAKERS or mk_row.get("gives") not in ("pile", "piles"):
@@ -88,6 +91,10 @@ class Pile:
             if static is not None and static != "number":
                 raise NotImplementedError("%r sums %s values, not numbers" % (program, static))
         self.program, self.scope = program, scope
+        self.data, self.review_on = data, review_on
+
+    def replay(self, rows):
+        return interpreter(self.inner.T, self.program, self.scope, rows, data=self.data, review_on=self.review_on)
 
     def check_sum_unit(self):
         """Verify after encode() that a summed value lane actually carries numbers, never text or date codes."""
@@ -117,13 +124,13 @@ class Pile:
             pending = [row for i, row in enumerate(pile, offset) if i in unknown]
             offset += len(pile)
             if pending:
-                extra = interpreter(self.inner.T, self.program, self.scope, pending)
+                extra = self.replay(pending)
                 if extra == "held":
                     answers.append("held")
                     continue
                 for key, count in extra.items():
                     by[key] = by.get(key, 0) + count
-            answers.append({k: by[k] for k in dl.held_last(by)})
+            answers.append({k: by[k] for k in dl.group_keys(by)})
         return answers
 
     def planes_args(self, piles, yes, known, val):
@@ -194,7 +201,7 @@ def native(pile_prog, piles, lang):
             for i in np.flatnonzero(valid == 0):
                 pending.setdefault(pile[i], []).append(rows[i])
             for p, subset in pending.items():
-                extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+                extra = pile_prog.replay(subset)
                 if extra != "held":
                     out[p] += extra
                     held[p] = 0
@@ -252,7 +259,7 @@ def duck(pile_prog, piles):
         for i in unknown:
             pending.setdefault(int(pile_of[i]), []).append(rows[i])
         for p, subset in pending.items():
-            extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+            extra = pile_prog.replay(subset)
             if extra != "held":
                 cur = res.setdefault(p, {"held": False, "by": {}, "total": 0})
                 cur["total"] += extra
@@ -267,9 +274,10 @@ def duck(pile_prog, piles):
     return out
 
 
-def interpreter(T, program, scope, pile):
+def interpreter(T, program, scope, pile, *, data="unstated", review_on=None):
     try:
-        v = dl.run(T, program, scope, {T.program(program, scope)["takes"]: pile})
+        v = dl.run(T, program, scope, {T.program(program, scope)["takes"]: pile},
+                   data=data, review_on=review_on)
     except (TypeError, KeyError, AttributeError):
         return "held"
     return "held" if isinstance(v, dl.Held) else v

@@ -23,7 +23,8 @@ class Ride(unittest.TestCase):
         for table, find, put in [('song.csv', 'tempo,118', 'tempo,-60'), ('notes.csv', 'd1,0,1,36,110,1,1', 'd1,0,1,x,110,1,1'),
                                  ('tracks.csv', 'bass,Bass', 'bass,Bass, the low one')]:
             with tempfile.TemporaryDirectory() as t:
-                dst = pathlib.Path(t) / 'ride'; shutil.copytree(HERE, dst, ignore=shutil.ignore_patterns('pictures', 'rejects', '*.html'))
+                dst = pathlib.Path(t) / 'modules' / 'groovy' / 'ride'; shutil.copytree(HERE, dst, ignore=shutil.ignore_patterns('pictures', 'rejects', '*.html'))
+                shutil.copytree(HERE.parents[2] / 'semantic-layer' / 'ux' / 'pagekit', pathlib.Path(t) / 'semantic-layer' / 'ux' / 'pagekit')   # build.py fills the page with the shared pagekit
                 p = dst / 'rows' / 'daw' / table; s = p.read_text(encoding='utf-8'); self.assertIn(find, s, table); p.write_text(s.replace(find, put, 1), encoding='utf-8')
                 r = build(dst, '--check'); self.assertNotEqual(r.returncode, 0, f'{table}: {put} was accepted'); self.assertNotIn('Traceback', r.stdout + r.stderr)
 

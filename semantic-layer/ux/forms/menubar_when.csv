@@ -5,3 +5,7 @@ sources2,"This view now reads {n} sources ({names}), so they can be blended and 
 notasked,,
 asked,You asked for more view options,
 framed,A device preview is on,Only during a phone or tablet preview
+build,,Only in Build
+sortable,,Sorts bars or a treemap in Build; a time axis keeps time order
+canundo,,Nothing to undo yet
+canredo,,Nothing to redo

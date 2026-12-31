@@ -29,7 +29,8 @@ function sources(){
   return out;
 }
 const hasView = () => { const s = st(); return !!((s.vals || []).length || (s.rows || []).length); };
-const TEST = {always: () => true, view: hasView, sources2: () => sources().size >= 2, notasked: () => !asked, asked: () => asked, framed: () => !!frame};
+const tab = () => st().tab || 'build', ready = sel => { const b = $(sel); return !!b && !b.disabled && b.getAttribute('aria-disabled') !== 'true'; };
+const TEST = {always: () => true, build: () => tab() === 'build', sortable: () => tab() === 'build' && ready('#vizbox [data-dsort]'), canundo: () => ready('#undo'), canredo: () => ready('#redo'), view: () => tab() === 'build' && hasView(), sources2: () => sources().size >= 2, notasked: () => !asked, asked: () => asked, framed: () => !!frame};
 const why = w => { let t = WHEN[w] || ''; if (w === 'sources2'){ const S = sources(); t = t.replace('{n}', S.size).replace('{names}', [...S.values()].join(' and ')); } return t; };
 const shown = m => ITEMS.filter(r => r.menu === m && (TEST[r.when] || (() => false))());
 
@@ -51,7 +52,7 @@ const DO = {
   bigger: () => { size = Math.min(3, size + 1); paintView(); },
   smaller: () => { size = Math.max(-2, size - 1); paintView(); },
   arrange: () => { arranged = !arranged; paintView(); },
-  full: () => window.DOCK && DOCK.full(true),
+  full: () => press('#vizbox [data-dfull]'),   // DOCK.full is a getter (is it on?), so press the dock's own button
   phone: () => { frame = 'phone'; paintView(); },
   tablet: () => { frame = 'tablet'; paintView(); },
   desktop: () => { frame = ''; paintView(); },
@@ -124,7 +125,8 @@ document.addEventListener('keydown', ev => {
 const was = window.commands;
 if (typeof was === 'function') window.commands = function(){ const out = was.apply(this, arguments); if (on()) out.unshift({k: 'Ask', t: 'Give me more view options', d: 'sizes, auto-arrange, phone and tablet previews', run: () => ask()}); return out; };
 for (const n of ['renderBuild', 'renderAll']){ const w = window[n]; if (typeof w === 'function') window[n] = function(){ const o = w.apply(this, arguments); if (on()) paint(); return o; }; }
-F.on(f => { if (f === 'bar'){ paint(); if (!on()){ frame = ''; size = 0; arranged = false; paintView(); } } });
+// the classic menus and the ribbon use these view actions too, so the view is put back only when the bar goes off
+F.on(f => { if (f === 'bar'){ paint(); if (F.get('bar') === 'off'){ frame = ''; size = 0; arranged = false; paintView(); } } });
 F.menubar = {test: w => !!(TEST[w] && TEST[w]()), open, ask, shown: m => shown(m).map(r => r.item), sources: () => [...sources().values()], get asked(){ return asked; }, get frame(){ return frame; }, reset(){ asked = false; frame = ''; size = 0; arranged = false; seen = {}; paintView(); paint(); }, do: k => DO[k] && DO[k]()};
 if (on()) setTimeout(paint, 0);
 })();

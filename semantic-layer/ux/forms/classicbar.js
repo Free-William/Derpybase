@@ -22,7 +22,7 @@ const press = sel => { const b = $(sel); if (b){ b.click(); return true; } retur
 const MB = () => F.menubar || {};
 // actions of our own; the rest are the menu bar's (forms/menubar.js), and tab:<id> opens a tab
 const OWN = {
-  undo: () => press('#undo'), redo: () => press('#redo'), sort: () => press('#sort'), feel: () => press('#feelopen'),
+  undo: () => press('#undo'), redo: () => press('#redo'), sort: () => press('#vizbox [data-dsort]'), feel: () => press('#feelopen'),
   palette: () => { const o = G('openCmd'); if (typeof o === 'function') o(); else press('#cmdbtn'); },
   about: () => { const e = window.FEEL && FEEL.edition ? FEEL.edition() : null, row = ((window.FEEL_ROWS || {}).editions || []).find(x => x.edition === (e || 'studio'));
     try { G('toast')(row ? `${row.name}: ${row.about}` : 'DERPYBase Studio'); } catch (err) {} },
@@ -60,7 +60,7 @@ function paintClassic(bar){
 }
 function paintRibbon(bar){
   const rows = ITEMS.filter(r => r.menu === tab), groups = [...new Set(rows.map(r => r.group))];
-  return `<div class="cltabs" role="tablist">${MENUS.map(m => `<button type="button" role="tab" class="clt${m === tab ? ' on' : ''}" data-clt="${esc(m)}" aria-selected="${m === tab}">${esc(m)}</button>`).join('')}</div>`
+  return `<div class="cltabs" role="tablist">${MENUS.map(m => `<button type="button" role="tab" class="clt${m === tab ? ' on' : ''}" data-clt="${esc(m)}" aria-selected="${m === tab}" tabindex="${m === tab ? 0 : -1}">${esc(m)}</button>`).join('')}</div>`
     + (folded ? '' : `<div class="clpanel" role="tabpanel" aria-label="${esc(tab)}">${groups.map(g => `<div class="clgroup" data-clg="${esc(g)}"><div class="clbtns">${rows.filter(r => r.group === g).map(r => item(r, 'clb')).join('')}</div><span class="clgl">${esc(g)}</span></div>`).join('')}</div>`);
 }
 // the page redraws often; the bar's buttons are replaced only when what they say has changed, so they hold still under the pointer
@@ -91,6 +91,17 @@ document.addEventListener('dblclick', ev => {
 });
 document.addEventListener('pointermove', ev => { if (!openM) return; const t = ev.target.closest && ev.target.closest('#clbar [data-clt]'); if (t && t.dataset.clt !== openM) open(t.dataset.clt); });
 document.addEventListener('keydown', ev => {
+  if (form() === 'ribbon'){
+    const t = document.activeElement && document.activeElement.closest && document.activeElement.closest('#clbar [data-clt]');
+    if (ev.key === 'F10' && !ev.shiftKey){ ev.preventDefault(); ev.stopPropagation(); const b = $('#clbar [data-clt][aria-selected=true]'); b && b.focus(); return; }
+    if (t && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End')){
+      ev.preventDefault(); const k = MENUS.indexOf(t.dataset.clt), n = MENUS.length;
+      tab = MENUS[ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : (k + (ev.key === 'ArrowRight' ? 1 : -1) + n) % n]; folded = false; paint(); cue('open');
+      const b = $(`#clbar [data-clt="${CSS.escape(tab)}"]`); b && b.focus(); return;
+    }
+    if (t && ev.key === 'ArrowDown'){ ev.preventDefault(); const b = $('#clbar .clpanel [data-cli]'); b && b.focus(); }
+    return;
+  }
   if (form() !== 'classic') return;
   if (ev.key === 'F10' && !ev.shiftKey){ ev.preventDefault(); ev.stopPropagation(); open(openM ? '' : MENUS[0]); return; }
   if (!openM) return;
@@ -100,7 +111,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){ ev.preventDefault(); const k = MENUS.indexOf(openM), n = MENUS.length; open(MENUS[(k + (ev.key === 'ArrowRight' ? 1 : -1) + n) % n]); }
 }, true);
 for (const n of ['renderBuild', 'renderAll']){ const w = window[n]; if (typeof w === 'function') window[n] = function(){ const o = w.apply(this, arguments); if (on()) paint(); return o; }; }
-F.on(f => { if (f === 'bar') paint(); });
+F.on(f => { if (f === 'bar'){ openM = ''; paint(); } });
 F.classic = {open, paint, actions: () => Object.fromEntries([...Object.keys(OWN), ...SHARED].map(k => [k, true])), get tab(){ return tab; }, get folded(){ return folded; }};
 setTimeout(paint, 0);
 })();

@@ -84,6 +84,58 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(p.errs.length === 0, 'ribbon: no page errors', p.errs);
   await p.close();
 
+  // ---------- every item really acts (the 12-31 reviews: Sort and Full screen were silent no-ops)
+  p = await open('classic');
+  p.cerr = []; p.on('console', m => { if (m.type() === 'error') p.cerr.push(m.text()); });
+  await p.evaluate(() => { state.rows = ['payer']; state.viz = 'bars'; state.vz = Object.assign({}, state.vz, {sort: ''}); renderAll(); });
+  await p.waitForTimeout(300);
+  const sortReady = await p.evaluate(() => { FORMS.classic.open('Format'); const b = document.querySelector('#clbar [data-cli="sort"]'); return b && b.getAttribute('aria-disabled'); });
+  ok(sortReady === 'false', 'Format > Sort is ready on bars by payer', sortReady);
+  await p.click('#clbar [data-cli="sort"]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => (state.vz || {}).sort === 'desc'), 'Format > Sort sorts the chart largest first', await p.evaluate(() => state.vz));
+  await p.evaluate(() => FORMS.classic.open('View')); await p.click('#clbar [data-cli="full"]'); await p.waitForTimeout(300);
+  const fs = await p.evaluate(() => ({on: document.body.classList.contains('dfull'), bar: getComputedStyle(document.querySelector('#clbar')).display}));
+  ok(fs.on && fs.bar === 'none', 'View > Full screen shows the chart alone, menus hidden', fs);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => !document.body.classList.contains('dfull') && getComputedStyle(document.querySelector('#clbar')).display !== 'none'), 'Escape leaves full screen, menus back');
+  const redo = await p.evaluate(() => { FORMS.classic.open('Edit'); const r = document.querySelector('#redo'); const b = document.querySelector('#clbar [data-cli="redo"]'); return {page: !!(r && (r.disabled || r.getAttribute('aria-disabled') === 'true')), menu: b && b.getAttribute('aria-disabled')}; });
+  ok(!redo.page || redo.menu === 'true', 'Redo is greyed whenever the page has nothing to redo', redo);
+  // every ready item runs without an error
+  const ids = await p.evaluate(() => FORMS_ROWS.classic_menus.filter(r => !['full', 'about', 'feel', 'palette', 'source', 'newsheet'].includes(r.do)).map(r => r.item));
+  for (const id of ids){
+    const r = await p.evaluate(id => { switchTab('build'); FORMS.classic.open(FORMS_ROWS.classic_menus.find(x => x.item === id).menu); const b = document.querySelector(`#clbar [data-cli="${id}"]`); if (!b || b.getAttribute('aria-disabled') === 'true') return 'greyed'; b.click(); return 'ran'; }, id);
+    await p.waitForTimeout(60); await p.keyboard.press('Escape');
+  }
+  ok(p.cerr.filter(t => /menu/.test(t)).length === 0 && p.errs.length === 0, 'every ready item runs without an error', [p.cerr, p.errs]);
+  // Build-only items are greyed on other tabs, with the reason
+  await p.evaluate(() => { switchTab('dash'); FORMS.classic.open('View'); }); await p.waitForTimeout(200);
+  const zoom = await p.evaluate(() => { const b = document.querySelector('#clbar [data-cli="bigger"]'); return {off: b.getAttribute('aria-disabled'), why: b.title}; });
+  ok(zoom.off === 'true' && /Build/.test(zoom.why), 'on the Dashboard, View > Zoom in is greyed and says it works in Build', zoom);
+  // switching forms closes an open menu and keeps a phone preview
+  await p.evaluate(() => { switchTab('build'); FORMS.menubar.do('phone'); FORMS.classic.open('File'); FORMS.set('bar', 'ribbon'); FORMS.set('bar', 'classic'); });
+  ok(await p.evaluate(() => !document.querySelector('#clbar .clm.open') && document.body.dataset.mbframe === 'phone'), 'classic to ribbon and back: no menu left open, the phone preview kept');
+  await p.evaluate(() => FORMS.menubar.do('desktop'));
+  await p.close();
+
+  // ---------- ribbon keyboard: F10 to the tabs, arrows between them, down into the buttons
+  p = await open('ribbon');
+  await p.keyboard.press('F10'); await p.waitForTimeout(80);
+  ok(await p.evaluate(() => document.activeElement && document.activeElement.dataset.clt === 'Edit'), 'F10 puts the focus on the ribbon tab');
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(80);
+  ok(await p.evaluate(() => document.activeElement.dataset.clt === 'View' && FORMS.classic.tab === 'View'), 'ArrowRight moves to View and shows it');
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(80);
+  ok(await p.evaluate(() => !!(document.activeElement && document.activeElement.dataset.cli)), 'ArrowDown goes into its buttons');
+  await p.close();
+
+  // ---------- a phone-wide window: the bar fits (wraps), nothing scrolls sideways because of it
+  for (const f of ['classic', 'ribbon']){
+    const q = await browser.newPage({viewport: {width: 390, height: 844}}); await q.goto('file://' + path.resolve(PAGE) + '?form.bar=' + f + '#build');
+    await q.waitForFunction(() => window.FORMS && FORMS.classic); await q.waitForTimeout(300);
+    const w = await q.evaluate(() => { const b = document.querySelector('#clbar'); return {bar: b.getBoundingClientRect().right, sw: b.scrollWidth, cw: b.clientWidth}; });
+    ok(w.bar <= 390 && w.sw <= w.cw + 1, `${f} at 390 px: the bar fits the window`, w);
+    await q.close();
+  }
+
   // ---------- off: nothing drawn
   p = await open('off');
   ok(await p.evaluate(() => !document.querySelector('#clbar')), 'bar off draws no classic bar');

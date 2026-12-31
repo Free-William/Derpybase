@@ -145,7 +145,7 @@
       return { slot: p[0], kinds: p[1].replace(/[?+]$/, '').split('|'), opt: opt, many: many };
     });
   }
-  function fit(ds, vizId, given) {
+  function fit(ds, vizId, given, opts) {
     var viz = byId('viz', vizId), fs = fieldsOf(ds), used = {}, enc = {};
     var slots = slotsOf(viz);
     given = given || {};
@@ -157,13 +157,17 @@
       if ((!slot.many && gp.length > 1) || !gp.every(function (x) {
         var f = fieldOf(ds, x);
         return f && slot.kinds.indexOf(f.kind) >= 0;
-      })) return null;
+      })) {
+        // Saved shelves can be stale after switching views. Narrow needs an exact match.
+        if (opts && opts.strict) return null;
+        continue;
+      }
       enc[k] = given[k];
       gp.forEach(function (x) { used[x] = 1; });
     }
     if (viz.grains) { var gk = ((R.grains || []).filter(function (g) { return g.dataset === ds; })[0] || {}).grain_kind; if (gk && viz.grains.split('|').indexOf(gk) < 0) return null; }   /* objects.csv viz grains: e.g. network only at pair grain */
     var ok = true;
-    slotsOf(viz).forEach(function (s) {
+    slots.forEach(function (s) {
       if (enc[s.slot]) return;
       var cand = fs.filter(function (f) { return s.kinds.indexOf(f.kind) >= 0 && !used[f.field]; }).sort(function (a, b) { return s.kinds.indexOf(a.kind) - s.kinds.indexOf(b.kind); });
       if (s.slot === 'color' && D[ds] && s.kinds.indexOf('measure') < 0) { var cm = +rule('colour_auto_max') || 12; cand = cand.filter(function (f) { return distinctN(ds, f.field) <= cm; }); }   /* an automatic colour fills itself only with a field a legend can name (rules.csv colour_auto_max) */
@@ -201,7 +205,8 @@
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
-  function times(rows, t) { return uniq(rows.map(function (r) { return r[t]; }).filter(function (v) { return v != null && v !== ''; })).sort(function (a, b) { return typeof a === 'number' ? a - b : (a < b ? -1 : a > b ? 1 : 0); }); }
+  function hasTime(v) { return v != null && v !== ''; }
+  function times(rows, t) { return uniq(rows.map(function (r) { return r[t]; }).filter(hasTime)).sort(function (a, b) { return typeof a === 'number' ? a - b : (a < b ? -1 : a > b ? 1 : 0); }); }
   /* a time axis: numbers on a linear scale, text (dates, months) by position */
   function tscale(ts, rng) { if (typeof ts[0] === 'number') return scale(ext(ts), rng); var s = scale([0, Math.max(1, ts.length - 1)], rng), f = function (v) { return s(ts.indexOf(v)); }; f.ticks = function () { return []; }; return f; }
   function tticks(ts) { var n = ts.length, step = Math.max(1, Math.ceil(n / 10)); return ts.filter(function (_, i) { return i % step === 0; }); }
@@ -311,11 +316,13 @@
   };
   function series(c, calc) {
     var e = c.enc, t = e.x, m = e.y, col = e.color, fn = c.fx(m).agg;
-    var cats = col ? uniq(c.rows.map(function (r) { return r[col]; })) : ['All'], s_ts = times(c.rows, t);
-    if (cats.length > 12) cats = agg(c.rows, [col], m, addUp(fn)).sort(function (a, b) { return b.v - a.v; }).slice(0, 12).map(function (a) { return a.key[0]; });
+    // Use the axis population for both the legend and the plotted points.
+    var dated = c.rows.filter(function (r) { return hasTime(r[t]); });
+    var cats = col ? uniq(dated.map(function (r) { return r[col]; })) : ['All'], s_ts = times(dated, t);
+    if (cats.length > 12) cats = agg(dated, [col], m, addUp(fn)).sort(function (a, b) { return b.v - a.v; }).slice(0, 12).map(function (a) { return a.key[0]; });
     c.catList = col ? cats : null;
     return { t: t, m: m, col: col, ts: s_ts, cats: cats, pts: cats.map(function (ct) {
-      var rs = col ? c.rows.filter(function (r) { return r[col] === ct; }) : c.rows;
+      var rs = col ? dated.filter(function (r) { return r[col] === ct; }) : dated;
       var ps = agg(rs, [t], m, fn).filter(function (p) { return !p.empty; }).sort(function (a, b) { return s_ts.indexOf(a.key[0]) - s_ts.indexOf(b.key[0]); });   /* a time with no values is left out, not drawn as 0 */
       if (calc && c.calc) c.calc.run(ps);
       return ps;

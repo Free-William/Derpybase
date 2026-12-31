@@ -465,7 +465,7 @@
       want.x = sig.field;
       if (firstMeasure) want.size = firstMeasure;
     }
-    var enc = S.fit(ds, vizId, want);
+    var enc = S.fit(ds, vizId, want, {strict:true});
     if (enc) return { viz: vizId, enc: enc };
     /* Fallback to a fitting viz in the same family or bar/table */
     var fam = (R.families || []).filter(function (x) { return x.views.split('|').indexOf(vizId) >= 0; })[0];
@@ -483,7 +483,7 @@
           if (want[slot.slot]) fresh[slot.slot] = want[slot.slot];
         });
       }
-      var e2 = S.fit(ds, cands[i], fresh);
+      var e2 = S.fit(ds, cands[i], fresh, {strict:true});
       if (e2) return { viz: cands[i], enc: e2 };
     }
     return { viz: 'table', enc: S.fit(ds, 'table', {}) || {} };

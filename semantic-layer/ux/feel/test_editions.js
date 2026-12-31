@@ -58,6 +58,19 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   await p.close();
   p = await open();
   ok((await state(p)).style === 'cockpit', 'and plain Studio keeps its own', await state(p));
+  // an edition named with percent-encoding (?edition=%65nterprise) is still Enterprise, and still kept apart (Codex, 12-31)
+  p = await open('?edition=%65nterprise');
+  ok((await state(p)).edition === 'enterprise' && await p.evaluate(() => localStorage.edition === 'enterprise'), 'an encoded edition name opens Enterprise in its own scope');
+  await p.close();
+  p = await open('?%65dition=enterprise');
+  ok(await p.evaluate(() => localStorage.edition === 'enterprise'), 'an encoded parameter name is scoped too');
+  await p.close();
+  p = await open();
+  ok((await state(p)).style === 'cockpit', 'plain Studio is untouched by encoded edition visits', await state(p));
+  await p.close();
+  p = await open('?%73tyle=bonkers');
+  ok(await p.evaluate(() => localStorage.visit === true), 'an encoded ?style= visit saves nothing'); await p.close();
+  p = await open();
   // a level picked after the style stays on the next visit
   await p.evaluate(() => { ADAPT.level('off'); }); await p.close();
   p = await open();

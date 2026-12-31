@@ -176,8 +176,8 @@ function table(Q){
 // ------------------------------------------------------------ render
 function render(){
   const t = T();
-  $('#rows').innerHTML = '<div class="lbl">Rows · group by (up to two)</div>' + S.rows.map(id => `<span class="chip">${esc(FB[id].name)}<button data-rm="rows:${id}" title="Remove">×</button></span>`).join('') + (S.rows.length ? '' : '<span class="small">Click a field on the left, or ask above.</span>');
-  $('#vals').innerHTML = '<div class="lbl">Values · what to add up</div>' + S.vals.map(id => `<span class="chip">${FB[id].id === '__count' ? esc(FB[id].name) : `<select data-agg="${id}"><option value="sum"${FB[id].agg !== 'avg' ? ' selected' : ''}>Sum of</option><option value="avg"${FB[id].agg === 'avg' ? ' selected' : ''}>Average</option></select>${esc(FB[id].name)}`}<button data-rm="vals:${id}" title="Remove">×</button></span>`).join('') + (S.vals.length ? '' : '<span class="small">Nothing picked: counting rows.</span>');
+  $('#rows').innerHTML = '<div class="lbl">Rows · group by (up to two)</div>' + S.rows.map(id => `<span class="chip">${esc(FB[id].name)}<button data-rm="rows:${esc(id)}" title="Remove">×</button></span>`).join('') + (S.rows.length ? '' : '<span class="small">Click a field on the left, or ask above.</span>');
+  $('#vals').innerHTML = '<div class="lbl">Values · what to add up</div>' + S.vals.map(id => `<span class="chip">${FB[id].id === '__count' ? esc(FB[id].name) : `<select data-agg="${esc(id)}"><option value="sum"${FB[id].agg !== 'avg' ? ' selected' : ''}>Sum of</option><option value="avg"${FB[id].agg === 'avg' ? ' selected' : ''}>Average</option></select>${esc(FB[id].name)}`}<button data-rm="vals:${esc(id)}" title="Remove">×</button></span>`).join('') + (S.vals.length ? '' : '<span class="small">Nothing picked: counting rows.</span>');
   $$('#vizbar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === S.viz));
   const Q = run();
   $('#viz').innerHTML = (S.viz === 'bars' && Q.rows.length <= 60 ? bars(Q) : table(Q));
@@ -210,7 +210,7 @@ function showCard(id, el){
   if (f.id !== '__count'){
     const vals = t.rows.map(r => r[f.col]).filter(v => v != null && v !== '');
     const blanks = t.rows.length - vals.length, hc = t.rows.filter(r => held(r, f.col)).length;
-    if (f.role === 'meas'){ const nums = vals.map(Number); h += `<div class="small">${nums.length} values · from ${esc(fmt(f, Math.min(...nums)))} to ${esc(fmt(f, Math.max(...nums)))} · total ${esc(fmt(f, nums.reduce((a, b) => a + b, 0)))}</div>`; }
+    if (f.role === 'meas'){ const nums = vals.map(Number), lo = nums.reduce((a, b) => a < b ? a : b, Infinity), hi = nums.reduce((a, b) => a > b ? a : b, -Infinity); h += `<div class="small">${nums.length} values · from ${esc(fmt(f, lo))} to ${esc(fmt(f, hi))} · total ${esc(fmt(f, nums.reduce((a, b) => a + b, 0)))}</div>`; }
     else { const cnt = {}; t.rows.forEach(r => { const k = keyOf(f, r); cnt[k] = (cnt[k] || 0) + 1; }); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5); h += `<div class="small">${Object.keys(cnt).length} distinct</div>` + top.map(([k, n]) => `<div class="bar"><span style="width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><i style="width:${Math.round(120 * n / t.rows.length)}px"></i>${Math.round(100 * n / t.rows.length)}%</div>`).join(''); }
     if (hc) h += `<div class="small" style="color:var(--held)">${hc} held: ${esc([...new Set(t.holds.filter(x => x.col === f.col).map(x => HOLD_WORDS[x.code] || x.code))].join('; '))}</div>`;
     else if (blanks) h += `<div class="small">${blanks} blank</div>`;

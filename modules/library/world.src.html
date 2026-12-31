@@ -97,6 +97,7 @@ th{color:var(--ink2)}.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-si
 <script>
 {
 const W = window.WORLD, $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = s => /^https?:\/\//i.test(String(s == null ? '' : s).trim()) ? String(s).trim() : '#';   // only http(s) links are drawn (AG-P1-15e)
 const cap = s => String(s || '').replace(/^./, c => c.toUpperCase());
 const follow = new Set(), V = {view: 'crossings'};
 const toggle = id => { if (follow.has(id)) follow.delete(id); else follow.add(id); WORLDVIEWS.Sound.play(follow.has(id) ? 783.99 : 392, 0.1); cross.redraw(); spread.redraw(); side(); };
@@ -142,7 +143,7 @@ $('#sound').setAttribute('aria-pressed', String(WORLDVIEWS.Sound.on)); $('#sound
 $('#note').textContent = `${cross.countries.length} countries and territories, observed years only (to ${W.today}). A country counts as across from the first year it stays across; a fall back of up to ${W.milestones[0].forgive} years (a pandemic year, a bad harvest) is a dip and keeps the year; a longer one moves it, the dot gets a dashed edge, and the tooltip says when it was first reached. The share of people uses each year's population.`;
 $('#miles').innerHTML = '<tr><th>milestone</th><th>measure</th><th>line</th><th>title</th></tr>' + W.milestones.map(m => `<tr><td>${esc(m.milestone)}</td><td><code>${esc(m.measure)}</code></td><td>${esc(m.op)} ${esc(m.threshold)}</td><td>${esc(m.title)}</td></tr>`).join('');
 const rows = W.library.map(d => ({dataset: d.dataset, title: d.title, licence: d.licence, sha256: (d.sha256 || '').slice(0, 12), source: d.landing}));
-$('#rows').innerHTML = `<tr>${Object.keys(rows[0]).map(k => `<th>${k}</th>`).join('')}</tr>` + rows.map(r => `<tr>${Object.entries(r).map(([k, v]) => `<td>${k === 'source' ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : k === 'sha256' ? `<code>${esc(v)}</code>` : esc(v)}</td>`).join('')}</tr>`).join('');
+$('#rows').innerHTML = `<tr>${Object.keys(rows[0]).map(k => `<th>${k}</th>`).join('')}</tr>` + rows.map(r => `<tr>${Object.entries(r).map(([k, v]) => `<td>${k === 'source' ? `<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener">${esc(v)}</a>` : k === 'sha256' ? `<code>${esc(v)}</code>` : esc(v)}</td>`).join('')}</tr>`).join('');
 $('#credit').innerHTML = 'Based on free material from <a href="https://www.gapminder.org/data/" target="_blank" rel="noopener">GAPMINDER.ORG</a>, CC-BY LICENSE (Fast Track dataset via open-numbers). The views, milestones and spreads are our own, drawn from the rows by DERPYBase\'s dataset library.';
 preset(W.presets[0].preset);
 window.WORLDPAGE = {cross, spread, follow, preset, show, toggle};

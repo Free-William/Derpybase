@@ -6,7 +6,7 @@ Each context package is described by text it already holds: its title, its cue r
 terms, and what its samples and references are about. The router turns each word into a vector (spaCy's
 en_core_web_md: 20,000 words, 300 numbers each, MIT licence; an optional install, never needed by the core) and
 scores a package by how close the ask's mean word vector comes to the package's (cosine). The detectors still go first: the router
-is asked only when they are silent, because they never routed a no-pack ask on either blind set.
+is asked only when they are silent, because they are cheap and rarely route a no-pack ask (4 of 32 on blind sets 1 to 4).
 
 The router only proposes rows (ask, package, score, origin meaning-router, status proposed). Its settings are rows in
 ../rows/settings.csv (route_*). Picks for each ask file go to ../out/route-<file>.csv.

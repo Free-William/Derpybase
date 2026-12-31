@@ -365,8 +365,12 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
                     return self.html(first_visit(f.read(), corner=False))
             if p in ("/", "/index.html", "/studio.html"):
                 return self.html()
-            if p.lstrip("/") in FRONT_FILES and os.path.isfile(FRONT_FILES[p.lstrip("/")]):   # guide.json / guide.txt
-                return self.file(FRONT_FILES[p.lstrip("/")])
+            if p.lstrip("/") in FRONT_FILES and os.path.isfile(FRONT_FILES[p.lstrip("/")]):   # all.html, guide.json, guide.txt
+                f = FRONT_FILES[p.lstrip("/")]
+                if f.endswith(".html"):   # the long page's windows start their ask boxes on this model too
+                    with open(f, encoding="utf-8") as fh:
+                        return self.html(first_visit(fh.read(), corner=False))
+                return self.file(f)
             if p == "/v1/models":
                 if not self.same_site():
                     return self.send(403, {"error": {"message": "Only Studio on this site may call /v1 from a browser"}})

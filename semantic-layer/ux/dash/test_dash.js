@@ -369,6 +369,18 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     state.dash.pop(); renderDash(); return out;
   });
   check("a donut tile's legend shows every slice's name", donut.length === 0, donut);
+  // a donut with many slices names every one of them (no cap), and its numbers keep 4.5:1 contrast on the tile
+  const many = await p.evaluate(async () => {
+    state.dash.push(Object.assign(specOf(), {title: 'Many slices', rows: ['dx'], vals: ['claim_events'], filters: [], viz: 'pie'})); renderDash();
+    await new Promise(r => setTimeout(r, 500));
+    const t = [...document.querySelectorAll('#tiles .tile')].pop();
+    const slices = t.querySelectorAll('.pie-wrap svg path').length, names = [...t.querySelectorAll('.pie-leg li span')].filter(e => e.getBoundingClientRect().width > 0).length;
+    const rgb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number), lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    let bg = 'rgb(255,255,255)'; for (let e = t; e; e = e.parentElement){ const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*,\s*0\)|transparent/.test(c)){ bg = c; break; } }
+    const fg = getComputedStyle(t.querySelector('.pie-leg b')).color, L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+    state.dash.pop(); renderDash(); return {slices, names, ratio: +ratio.toFixed(2), fg, bg};
+  });
+  check('a donut with more than 12 slices names every slice, and its numbers keep 4.5:1 contrast', many.slices > 12 && many.names === many.slices && many.ratio >= 4.5, many);
 
   check('no page errors', errs.length === 0, errs);
   await b.close();

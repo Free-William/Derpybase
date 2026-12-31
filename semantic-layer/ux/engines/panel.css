@@ -6,6 +6,8 @@
 .eng .eng-sub{color:var(--e-mut);font-size:12px;display:block}
 .eng-dev b{font-size:14px;margin-right:6px}
 .eng-caps{display:flex;flex-wrap:wrap;gap:4px}
+.eng-card{display:flex;flex-direction:column;gap:3px;margin:6px 0;padding:6px 0;border-top:1px solid var(--e-line)}
+.eng-card b{font-size:13px}
 .eng-cap{border:1px solid var(--e-line);border-radius:4px;padding:1px 7px;font-size:11.5px;color:var(--e-mut);background:transparent}
 .eng-cap.on{border-color:var(--e-acc);color:var(--e-ink);background:color-mix(in srgb,var(--e-acc) 10%,transparent)}
 .eng-cap.warn{border-color:#b8860b;color:#7a5a00}

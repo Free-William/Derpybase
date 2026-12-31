@@ -1,0 +1,7 @@
+mode,label,set_aside,power_preference,gpu_light,why
+studio_holds,Studio has the card,,high-performance,on,"GPU first (our human, 2026-12-20)"
+shared,Sharing the card,,high-performance,on,"The local AI and Studio both fit on the card"
+ai_holds,The local AI has the card,webgpu|webgl2,low-power,off,"A local AI needs the card: adding up stays on WebAssembly (same answers), dots are drawn as a canvas density picture on the CPU, and marks stay plain SVG"
+ai_on_cpu,Graphics first,,high-performance,on,"A graphics-heavy app keeps the card and the local AI runs on the CPU; Studio draws as usual"
+card_to_pc,The card is the PC's,,high-performance,on,"An outside AI runs the show, so the local model is unloaded and the card is free"
+cpu_only,No usable card,webgpu|webgl2,low-power,off,"No GPU: CPU engines"

@@ -78,6 +78,14 @@ class TestAccountsHud(unittest.TestCase):
         for col in ("theme_mode", "layout_mode", "tool_chrome", "bg_canvas", "font_display"):
             self.assertNotEqual(a[col], b[col], "P44 looks must heavily vary on %s" % col)
 
+    def test_hud01_every_capability_gets_a_place(self):
+        # break-it HUD-01 (12-24): the layout took only the first ten capabilities, so an eleventh never showed
+        html_text = hud.build_hud_html(hud.collect_hud_data(self.conn, self.asker, self.at, self.on),
+                                       default_look="tactical-command")
+        layout = re.search(r"function computePositions\(\) \{(.*?)\n  \}", html_text, re.S).group(1)
+        self.assertRegex(layout, r"const C = DATA\.capabilities;")
+        self.assertNotRegex(layout, r"capabilities\.slice\(")
+
     def test_html_build_u4_markers_xss_safety_and_js_syntax(self):
         data = hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
         # Inject an adversarial XSS probe into a principal label to verify safe JSON escaping
@@ -699,7 +707,7 @@ async function realClick(send, x, y) {
           }
           return { count: nodes.length, misses, badLabels, overlaps };
         })()`);
-        assert.strictEqual(openCheck.count, 30, tag + ": expected 30 graph nodes");
+        assert.strictEqual(openCheck.count, __NODES__, tag + ": expected __NODES__ graph nodes (every principal, group and capability)");
         assert.deepStrictEqual(openCheck.misses, [], tag + ": drawer/rail intercepted nodes");
         assert.deepStrictEqual(openCheck.badLabels, [], tag + ": labels clipped or covered");
         assert.strictEqual(openCheck.overlaps, 0, tag + ": overlapping labels");
@@ -755,8 +763,12 @@ async function realClick(send, x, y) {
             p_js = os.path.join(td, "browser_probe.js")
             prof = os.path.join(td, "profiles")
             os.makedirs(prof, exist_ok=True)
+            with open(p_tac, encoding="utf-8") as f:
+                built = json.loads(re.search(r'<script id="hud-data" type="application/json">(.*?)</script>',
+                                             f.read(), re.S).group(1))
+            nodes = sum(len(built[k]) for k in ("principals", "groups", "capabilities"))
             with open(p_js, "w", encoding="utf-8", newline="\n") as f:
-                f.write(cdp_probe)
+                f.write(cdp_probe.replace("__NODES__", str(nodes)))
             r = subprocess.run(
                 ["node", p_js, chrome, p_tac, p_ate, prof],
                 capture_output=True, text=True, timeout=90,

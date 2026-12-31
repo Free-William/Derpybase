@@ -1,0 +1,9 @@
+action,needs,about
+plan,plan,"Build a dashboard from a plan (the studio_plan tool). Every tile goes through Studio's gates; passing tiles are built in front of the visitor."
+remove_tile,tile,Take one tile off the board by its title.
+clear_board,,Take every tile off the board.
+say,text,"Show the visitor a short note on the page (at most 280 characters), for example what you are about to do."
+change_chart,tile|viz,"Draw one tile as another chart (viz: one of the chart types studio_look lists). The same gate as a plan's tile checks it; the numbers don't change."
+filter_tile,tile|filter,"Switch one of the dictionary's predefined filters (studio_look lists them) on or off for one tile."
+focus_board,field|value,"Cross-filter the whole board to members with one value (field: one of the focus fields studio_look lists; value: as it shows in the tiles). Every tile keeps only those members, as when the visitor clicks a bar."
+clear_focus,,Take the board's cross-filter off.

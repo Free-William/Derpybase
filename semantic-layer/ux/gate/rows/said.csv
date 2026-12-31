@@ -1,0 +1,7 @@
+feed,key,paid,show
+CCLF1,cur_clm_uniq_id,clm_pmt_amt,clm_from_dt|clm_thru_dt|clm_pmt_amt|prvdr_oscar_num|clm_nch_prmry_pyr_cd
+CCLF5,cur_clm_uniq_id,clm_line_cvrd_pd_amt,clm_from_dt|clm_thru_dt|clm_line_cvrd_pd_amt|clm_adjsmt_type_cd|clm_line_hcpcs_cd
+CCLF6,cur_clm_uniq_id,clm_line_cvrd_pd_amt,clm_from_dt|clm_thru_dt|clm_line_cvrd_pd_amt|clm_adjsmt_type_cd|clm_line_hcpcs_cd
+MCD_CLAIMS,claim_id,paid_amount,service_from|service_to|allowed_amount|paid_amount|procedure_code
+MCD_ROSTER,medicaid_id,,rate_cell|dob|eligibility_start
+CLIN_ROSTER,npi,,npi|specialty|network_status

@@ -33,3 +33,7 @@ tasks.py,while iid in items:,while False:,while iid in items:
 tasks.py,"if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):",if False:,"if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):"
 tasks.py,"encoding='utf-8-sig') as fh:          #","encoding='utf-8') as fh:          #","encoding='utf-8-sig') as fh:          #"
 tasks.py,"it.pop('asked_again', None)     #",pass     #,TSK-S5-01: an answer clears the repeat count
+tasks.py,if k == 'pr': return ctx['open'] is not None and int(v) not in ctx['open'],if k == 'pr': return int(v) not in (ctx['open'] or ()),a pr: wake must not fire when no PR list was fetched
+tasks.py,if k == 'date': return ctx['at'][:10] >= v,if k == 'date': return True,a date wake fires only on or after its day
+tasks.py,"if k == 'file': return os.path.exists(os.path.join(REPO, v))",if k == 'file': return True,a file wake fires only when the file exists
+tasks.py,if r['attr'] == 'wake_on' and r['value'] and not WAKE.match(r['value']):,if False:,a wake_on the sweep cannot test is refused

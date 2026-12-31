@@ -29,6 +29,11 @@ class PickedValue(unittest.TestCase):
                     if run is ns["answer"]:
                         batch = [dict(r, x=ns["Held"]("source")) if r["id"] == 3 else r for r in batch]
                     got = run(batch)
+                    if action == "keep only":
+                        # row 3's test is held, so plain keep only holds the whole answer (gap Q10, 12-31); the
+                        # checked forms set that row aside first and still answer
+                        self.assertIsInstance(got, (dl.Held, ns["Held"]))
+                        continue
                     if isinstance(got, dict):
                         self.assertEqual([r["id"] for r in got["unresolved"]], [1, 6, 3])
                         got = got["kept"]

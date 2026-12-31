@@ -3173,3 +3173,51 @@ at,by,item,attr,value
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,why,"A total all three engines agree on and get wrong is the worst failure (BR1); matches rows/held-policy.csv and every where. Picked on Claude's recommendation, coordinator go 12-31 00:35Z; Will can reverse on PR 171"
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,chosen
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,verdict,chosen
+2026-12-31T06:27:05Z,claude/enterprise-profile,fork:enterprise-menus,ask,Which familiar menu should Enterprise open with?
+2026-12-31T06:27:05Z,claude/enterprise-profile,fork:enterprise-menus,where,pr:enterprise-profile
+2026-12-31T06:27:05Z,claude/enterprise-profile,fork:enterprise-menus,stakes,reversible
+2026-12-31T06:27:05Z,claude/enterprise-profile,fork:enterprise-menus,status,open
+2026-12-31T06:27:06Z,claude/enterprise-profile,fork:enterprise-menus/menubar,label,A fixed File/Edit/View menu bar (forms bar=menus)
+2026-12-31T06:27:06Z,claude/enterprise-profile,fork:enterprise-menus/menubar,depth,built
+2026-12-31T06:27:06Z,claude/enterprise-profile,fork:enterprise-menus/menubar,evidence,branch:claude/enterprise-profile
+2026-12-31T06:27:06Z,claude/enterprise-profile,fork:enterprise-menus/menubar,result,studio.html?edition=enterprise opens with the menu bar; feel/test_editions.js 21/21
+2026-12-31T06:27:06Z,claude/enterprise-profile,fork:enterprise-menus/ribbon,label,An Office-style ribbon
+2026-12-31T06:27:06Z,claude/enterprise-profile,fork:enterprise-menus/ribbon,depth,sketched
+2026-12-31T06:27:07Z,claude/enterprise-profile,fork:enterprise-menus,chose,menubar
+2026-12-31T06:27:07Z,claude/enterprise-profile,fork:enterprise-menus,why,"Most BI tools people move from (Tableau, Power BI's classic menus) keep a menu bar, and Studio already has the menu bar form, so it ships now; plan doc default, coordinator go 12-31 06:23Z while Will is away; Will can switch it"
+2026-12-31T06:27:07Z,claude/enterprise-profile,fork:enterprise-menus,status,chosen
+2026-12-31T06:27:07Z,claude/enterprise-profile,fork:enterprise-menus/menubar,verdict,chosen
+2026-12-31T06:27:07Z,claude/enterprise-profile,fork:enterprise-menus/ribbon,verdict,saved
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-menus/ribbon,revisit_if,If Will or people moving from Power BI find the ribbon more familiar; it's step 2 of the plan
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt,ask,How much should Enterprise's workspace adapt by itself?
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt,where,pr:enterprise-profile
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt,stakes,reversible
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt,status,open
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt/ask,label,Ask first: Adapt shows a card before any change
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt/ask,depth,built
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt/ask,evidence,branch:claude/enterprise-profile
+2026-12-31T06:27:08Z,claude/enterprise-profile,fork:enterprise-adapt/ask,result,work_styles.csv adapt=ask; test_editions.js checks ADAPT.level()==ask
+2026-12-31T06:27:09Z,claude/enterprise-profile,fork:enterprise-adapt/off,label,Off: nothing adapts unless the person does it
+2026-12-31T06:27:09Z,claude/enterprise-profile,fork:enterprise-adapt/off,depth,sketched
+2026-12-31T06:27:09Z,claude/enterprise-profile,fork:enterprise-adapt,chose,ask
+2026-12-31T06:27:09Z,claude/enterprise-profile,fork:enterprise-adapt,why,"Corporate users expect nothing to move by itself, but Off would hide our adaptive work entirely; Ask first keeps both. Plan doc default, coordinator go 12-31 06:23Z; Will can switch it"
+2026-12-31T06:27:09Z,claude/enterprise-profile,fork:enterprise-adapt,status,chosen
+2026-12-31T06:27:09Z,claude/enterprise-profile,fork:enterprise-adapt/ask,verdict,chosen
+2026-12-31T06:27:10Z,claude/enterprise-profile,fork:enterprise-adapt/off,verdict,saved
+2026-12-31T06:27:10Z,claude/enterprise-profile,fork:enterprise-adapt/off,revisit_if,"If Ask-first cards feel noisy in a corporate trial, or an admin wants the layout frozen"
+2026-12-31T06:27:11Z,claude/enterprise-profile,fork:enterprise-locks,ask,May an Enterprise admin lock interface choices for everyone?
+2026-12-31T06:27:11Z,claude/enterprise-profile,fork:enterprise-locks,where,pr:enterprise-profile
+2026-12-31T06:27:11Z,claude/enterprise-profile,fork:enterprise-locks,stakes,reversible
+2026-12-31T06:27:11Z,claude/enterprise-profile,fork:enterprise-locks,status,open
+2026-12-31T06:27:11Z,claude/enterprise-profile,fork:enterprise-locks/admin,label,"Admin locks allowed, each person's own choices otherwise"
+2026-12-31T06:27:11Z,claude/enterprise-profile,fork:enterprise-locks/admin,depth,sketched
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/personal,label,"Per-person choices only, no admin locks"
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/personal,depth,tried
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/personal,evidence,branch:claude/enterprise-profile
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/personal,result,Today's behaviour: a style you chose wins over the edition (test_editions.js)
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks,chose,admin
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks,why,"Corporate rollouts expect an admin to set a standard layout; locks will go through modules/rights like other capabilities. Plan doc default, coordinator go 12-31 06:23Z; built with the admin console step; Will can switch it"
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks,status,chosen
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/admin,verdict,chosen
+2026-12-31T06:27:12Z,claude/enterprise-profile,fork:enterprise-locks/personal,verdict,saved
+2026-12-31T06:27:13Z,claude/enterprise-profile,fork:enterprise-locks/personal,revisit_if,If Will prefers people always own their interface (Studio's way)

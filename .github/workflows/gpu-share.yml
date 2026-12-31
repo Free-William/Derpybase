@@ -1,0 +1,31 @@
+# Sharing the video card (modules/gpu-share): the Python and JavaScript readers agree on every case, the rows hang
+# together, deliberate breaks are caught, and apply() sends a stand-in Ollama what the rows say.
+name: gpu-share
+
+on:
+  pull_request:
+    paths: ["modules/gpu-share/**", "semantic-layer/ux/engines/rows/share.csv", "semantic-layer/ux/engines/rows/caps.csv", ".github/workflows/gpu-share.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/gpu-share/**", "semantic-layer/ux/engines/rows/share.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gpu-share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Both readers, every case, breaks caught, Ollama requests
+        run: python modules/gpu-share/test_gpushare.py
+      - name: The plan for each mode prints
+        run: for m in "gpu_present=0" "gpu_present=1 vram_total_mb=8192 ai_wanted=1 ai_need_mb=7200"; do python modules/gpu-share/gpushare.py plan $(for kv in $m; do echo --set $kv; done); done

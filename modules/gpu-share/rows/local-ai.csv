@@ -1,0 +1,7 @@
+mode,action,num_gpu,keep_alive,prefer_model,why
+studio_holds,unload_idle,,0,,"An idle model holds memory nobody is using; unloading it is undone by the next request"
+shared,leave,,,,"Ollama places it on the GPU by itself"
+ai_holds,leave,,,,"On the GPU"
+ai_on_cpu,load_cpu,0,policy:cpu_keep_alive,smaller,"num_gpu 0 puts no layers on the GPU. Measured on BEAST (RTX 5060, 20 short asks, warm): qwen3.5:4b 0.31 s on the GPU vs 1.99 s on the CPU; qwen3.5:2b 0.24 vs 1.44 s. So the CPU costs about 6x and the smaller model wins back about a quarter of it (runs/beast-asks.csv)"
+card_to_pc,unload,,0,,"keep_alive 0 unloads at once (Ollama FAQ); ollama stop NAME does the same"
+cpu_only,load_cpu,0,policy:cpu_keep_alive,smaller,"No card: CPU it is"

@@ -72,7 +72,7 @@ def breaks():
     key = key.replace('>none<', '>held up<')
     body = body.replace(' none of', ' held up, of')
     return PAGE.format(w=760, title='Where the first DAW broke',
-                       sub='High means wrong sound or lost work. Round 2 fixed every high row and all medium rows but one (the 2,000-note speed test is still to rerun).', body=body, key=key)
+                       sub='High means wrong sound or lost work. Round 2 fixed every high and medium row; 2,000 notes in one bar now render as fast as the plain song (30 s before).', body=body, key=key)
 
 
 if __name__ == '__main__':

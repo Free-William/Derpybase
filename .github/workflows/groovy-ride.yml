@@ -1,0 +1,25 @@
+name: Groovy ride rows and browser checks
+on:
+  pull_request:
+    paths: ["modules/groovy/ride/**", ".github/workflows/groovy-ride.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ride:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Rows, build and receipts
+        run: python -m unittest modules/groovy/ride/test_ride.py
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Exercise the ride in a browser
+        run: node modules/groovy/ride/test_ride.js

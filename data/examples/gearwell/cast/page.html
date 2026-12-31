@@ -275,9 +275,67 @@ function feedsOrdered(p){
   return out;
 }
 function layerCount(p, f){ return p.tall.filter(function(t){ return t.feed === f; }).length; }
+/* the ladder: the same lineage stood on end; one column per feed, the stages as rungs, a bead per stage */
+function paintLadder(p, host, feeds){
+  var W = Math.max(560, host.clientWidth || 760), top = 92, rungH = 54, left = 120;
+  var colW = Math.min(70, (W - left - 10) / feeds.length), H = top + 4 * rungH;
+  var svg = sv("svg", {width: W, height: H, role: "img", "aria-label": "Lineage of " + p.name + " as a ladder"});
+  var max = 1;
+  feeds.forEach(function(f){ max = Math.max(max, p.feeds[f].rows); });
+  function rad(n){ return n <= 0 ? 0 : 3 + 13 * Math.sqrt(Math.log(1 + n) / Math.log(1 + max)); }
+  STAGES.forEach(function(st, i){
+    var lab = D.stages.filter(function(s){ return s.stage === st; })[0];
+    var y = top + i * rungH + rungH / 2;
+    svg.appendChild(sv("line", {x1: left - 6, x2: left + feeds.length * colW, y1: y, y2: y, stroke: "#262a35"}));
+    var t = sv("text", {x: 8, y: y + 4, "class": "mute", text: lab ? lab.label.replace(" (shown here)", "") : st});
+    hover(t, lab ? lab.label : st, [lab ? lab.about : ""]); svg.appendChild(t);
+  });
+  feeds.forEach(function(f, c){
+    var x = p.feeds[f], cx = left + c * colW + colW / 2;
+    var vals = [x.rows, x.held + x.noted, x.conformed ? x.conformed.n : 0, layerCount(p, f)];
+    var g = sv("g", {"class": "cell", tabindex: 0, role: "button", "aria-label": x.label});
+    g.appendChild(sv("rect", {"class": "bg", x: cx - colW / 2 + 2, y: 4, width: colW - 4, height: H - 8, rx: 6,
+      fill: S.feed === f ? "#262b38" : "transparent", stroke: "transparent"}));
+    var lt = sv("text", {x: cx, y: top - 10, transform: "rotate(-50 " + cx + " " + (top - 10) + ")", text: x.label.split(" ")[0] + " " + (x.label.split(" ")[1] || "")});
+    g.appendChild(lt);
+    var prev = null;
+    vals.forEach(function(v, i){
+      var cy = top + i * rungH + rungH / 2;
+      if (i === 1) {
+        if (!v) { g.appendChild(sv("circle", {cx: cx, cy: cy, r: 2, fill: "#3a4050"})); return; }
+        var r1 = rad(v);
+        if (x.held) g.appendChild(sv("circle", {cx: cx, cy: cy, r: r1, fill: "none", stroke: "var(--held)", "stroke-width": 3}));
+        if (x.noted) g.appendChild(sv("circle", {cx: cx, cy: cy, r: Math.max(2, r1 - 4), fill: "none", stroke: "var(--note)", "stroke-width": 2.5}));
+        return;
+      }
+      if (!v) { g.appendChild(sv("circle", {cx: cx, cy: cy, r: 2, fill: "#3a4050"})); return; }
+      if (prev !== null) g.appendChild(sv("line", {x1: cx, x2: cx, y1: prev.y + prev.r, y2: cy - rad(v), stroke: p.colour,
+        "stroke-width": Math.max(1.2, Math.min(prev.r, rad(v)) / 2.2), "stroke-opacity": 0.55}));
+      var bead = mark(p.glyph, cx, cy, rad(v), p.colour, false);
+      if (!reduce) { bead.style.transformOrigin = cx + "px " + cy + "px"; bead.style.transform = "scale(0.2)"; bead.style.transition = "transform .35s cubic-bezier(.2,1.4,.4,1) " + (c * 25 + i * 70) + "ms";
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ bead.style.transform = "scale(1)"; }); }); }
+      g.appendChild(bead);
+      prev = {y: cy, r: rad(v)};
+    });
+    hover(g, x.label + " · " + x.family, [vals[0] + " rows in the file", x.held + " held, " + x.noted + " noted at the gate",
+      x.conformed ? vals[2] + " " + x.conformed.label : "kept as rows (no conformed table)", vals[3] + " tall rows shown below"]);
+    function go(){ S.feed = S.feed === f ? "" : f; paintLineage(); paintRows(); paintTall(); }
+    g.addEventListener("click", go);
+    g.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    svg.appendChild(g);
+  });
+  host.appendChild(svg);
+}
 function paintLineage(){
   var p = person(), host = document.getElementById("lineage"); clear(host);
   var feeds = feedsOrdered(p);
+  if (S.look === "ladder") {
+    document.getElementById("lin-hint").textContent = "Rows for " + p.name.split(",")[0] + " in " + feeds.length +
+      " feeds, read top to bottom: a bead's size is how many rows; a red ring is rows held at the gate, amber is kept with a note. Click a column to see its rows.";
+    paintLadder(p, host, feeds);
+    paintLegend(p);
+    return;
+  }
   document.getElementById("lin-hint").textContent = "Rows for " + p.name.split(",")[0] + " in " + feeds.length +
     " feeds. Width shows how many rows; red is held at the gate, amber is kept with a note. Click a source to see its rows and filter the tall rows.";
   var W = Math.max(560, host.clientWidth || 760), rowH = 24, top = 26, left = 170, colW = (W - left - 20) / 4;
@@ -348,6 +406,9 @@ function paintLineage(){
   });
   host.appendChild(svg);
   if (!reduce) { svg.style.opacity = 0; svg.style.transition = "opacity .25s ease"; requestAnimationFrame(function(){ svg.style.opacity = 1; }); }
+  paintLegend(p);
+}
+function paintLegend(p){
   var lg = document.getElementById("lin-legend"); clear(lg);
   [["Rows", p.colour], ["Held at the gate", "var(--held)"], ["Kept with a note", "var(--note)"]].forEach(function(x){
     var i = el("i"); i.style.background = x[1]; lg.appendChild(el("span", {}, [i, x[0]]));
@@ -543,7 +604,7 @@ function paintFlow(){
   });
   host.appendChild(svg);
   var n = (p0.path || []).length;
-  document.getElementById("flow-hint").textContent = "Grey is every member's ER visits and stays by month; amber is the share for the " + D.flagged +
+  document.getElementById("flow-hint").textContent = "Grey is every member's ER visits and stays by month; the light bar at the foot is the share for the " + D.flagged +
     " members our checks flagged. " + p0.name.split(",")[0] + " has " + n + " visits and stays here" + (S.fmode === "lanes" ? "; the other cast members ride along in their own colour and shape." : ", joined in order.");
   var lg = document.getElementById("flow-legend"); clear(lg);
   var i1 = el("i"); i1.style.background = "#8a90a0"; lg.appendChild(el("span", {}, [i1, "Everyone"]));
@@ -569,6 +630,9 @@ var q = new URLSearchParams(location.search);
 if (q.get("p")) { var i = P.findIndex(function(p){ return p.member_id === q.get("p") || p.slot === q.get("p"); }); if (i >= 0) S.p = i; }
 if (q.get("look")) S.look = q.get("look");
 if (q.get("flow")) S.fmode = q.get("flow");
+[["look", "look"], ["fmode", "fmode"], ["rmode", "rmode"]].forEach(function(x){
+  document.querySelectorAll("#" + x[0] + " button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-v") === S[x[1]]); });
+});
 paintHeader(); paintAll();
 var rt; addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(function(){ paintLineage(); paintFlow(); paintRetro(); }, 120); });
 window.CAST = {state: S, pick: pick, data: D};

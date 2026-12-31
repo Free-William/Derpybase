@@ -270,6 +270,11 @@ def py_env():
     if pgb:                                   # the modules find psql on PATH; this one is the private server's
         env["PATH"] = str(pgb) + os.pathsep + env.get("PATH", "")
     env.setdefault("RUNTIME__DLTHUB_TELEMETRY", "false")
+    pg = load_config().get("postgres") or {}
+    if pg.get("password") and not os.environ.get("DERPY_PG_URL"):
+        # The steps' URLs carry no password (AG-P1-13d). Ours wins over one already set: GitHub's Windows runners
+        # set PGPASSWORD for their own Postgres, and the private server's step then failed to sign in.
+        env["PGPASSWORD"] = pg["password"]
     return env
 
 
@@ -486,7 +491,7 @@ def export_steps(fmt):
     stamp = time.strftime("%Y%m%d-%H%M%S")
     out = WORK / "exports" / ("%s-%s" % (fmt, stamp))
     if fmt == "postgres":
-        url = pg_url(required=True)
+        url = pg_url(required=True, password=False)
         target = url + ("&" if "?" in url else "?") + "schema=derpy_my_store"
         out.mkdir(parents=True, exist_ok=True)
         argv = [sys.executable, str(IO / "send_out.py"), str(STORE), target, "--out", str(out)]
@@ -661,13 +666,16 @@ def pg_running(cfg=None):
         return s.connect_ex(("127.0.0.1", pg["port"])) == 0
 
 
-def pg_url(required=False):
+def pg_url(required=False, password=True):
+    """The local Postgres URL. password=False for a step's argv (anyone can read a command line with `ps`):
+    py_env() hands the password over in PGPASSWORD, which psql, psycopg and send_out all read."""
     if os.environ.get("DERPY_PG_URL"):
         return os.environ["DERPY_PG_URL"]
     cfg = load_config()
     pg = cfg.get("postgres")
     if pg and pg_running(cfg):
-        return "postgresql://%s:%s@127.0.0.1:%d/%s" % (pg["user"], pg["password"], pg["port"], pg["db"])
+        return "postgresql://%s%s@127.0.0.1:%d/%s" % (pg["user"], ":" + pg["password"] if password else "",
+                                                      pg["port"], pg["db"])
     if required:
         raise ValueError("your local Postgres isn't running: derpy postgres start")
     return None
@@ -755,13 +763,13 @@ def demo_steps(which):
     if which == "io":
         out = WORK / "demos" / "data-in-and-out"
         argv = [sys.executable, str(IO / "demo.py"), str(out)]
-        url = pg_url()
+        url = pg_url(password=False)
         if url:
             argv += ["--pg", url]
         return out, [("the whole road: five sources in, one gate, every target read back", argv, IO)]
     if which == "blend":
         out = WORK / "demos" / "tableau-blend"
-        url = pg_url(required=True)
+        url = pg_url(required=True, password=False)
         steps = [("build the invented Heronwood warehouse in your local Postgres",
                   [sys.executable, str(BLEND / "demo_warehouse.py"), "postgres", url, str(out)], BLEND),
                  ("write the Tableau workbook: folders, drill paths and meanings from rows",
@@ -1043,6 +1051,12 @@ class Home(http.server.BaseHTTPRequestHandler):
         if not self._authed(q):
             return self._send(401, STOPPED_PAGE, "text/html; charset=utf-8")
         cookie = {"Set-Cookie": "derpy_t=%s; Path=/; HttpOnly; SameSite=Strict" % self.token}
+        if "t" in q and u.path in ("/", "/index.html", "/dossier", "/dossier/", "/door", "/door/"):
+            # The printed ?t= link is a one-time bootstrap (bookmarks keep working): set the cookie, then send the
+            # browser to the same page without the token, so it isn't kept in history or shown in the address bar.
+            # Scripts and the API use the X-Derpy-Token header; ?t= still works there for older callers.
+            rest = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k != "t"])
+            return self._send(303, b"", "text/plain", dict(cookie, Location=u.path + ("?" + rest if rest else "")))
         if u.path in ("/", "/index.html"):
             page = HOME_PAGE.read_text("utf-8").replace("__DERPY_TOKEN__", self.token)
             return self._send(200, page, "text/html; charset=utf-8", cookie)
@@ -1105,6 +1119,8 @@ class Home(http.server.BaseHTTPRequestHandler):
             if 0 < n <= 64 * 1024:
                 self.rfile.read(n)
             return self._send(401, {"error": "missing token"})
+        if n < 0:   # rfile.read(-1) would wait for the connection to close (AG-P1-03)
+            return self._send(400, {"error": "bad Content-Length"})
         if n > 512 * 1024 * 1024:
             return self._send(413, {"error": "files over 512 MB go through the command line: derpy bring-in FILE"})
         raw = self.rfile.read(n) if n else b""
@@ -1116,12 +1132,12 @@ class Home(http.server.BaseHTTPRequestHandler):
 
 def status():
     cfg = load_config()
-    plans = []
+    plans, unreadable = [], []
     for d in sorted((WORK / "intake").glob("*/mapping.csv"), key=lambda p: p.stat().st_mtime, reverse=True):
         try:
             plans.append(read_plan(d.parent.name))
-        except Exception:
-            pass
+        except Exception as e:   # a corrupt plan is named, never dropped (audit3 CW-P2-7)
+            unreadable.append({"name": d.parent.name, "error": "%s: %s" % (type(e).__name__, e)})
     exports = []
     for d in sorted((p for p in (WORK / "exports").glob("*/receipt.json") if not p.parent.name.startswith("latest-")),
                     key=lambda p: p.stat().st_mtime, reverse=True)[:8]:
@@ -1135,7 +1151,7 @@ def status():
         if d.exists():
             demos[name] = [p.relative_to(d).as_posix() for p in sorted(d.rglob("*")) if p.is_file()][:60]
     return {"version": VERSION, "ref": cfg.get("ref"), "commit": cfg.get("commit"), "work": str(WORK),
-            "home": str(HOME), "user": getpass.getuser(), "tools": tools(), "plans": plans[:6], "exports": exports,
+            "home": str(HOME), "user": getpass.getuser(), "tools": tools(), "plans": plans[:6], "plans_unreadable": unreadable, "exports": exports,
             "demos": demos, "store": store_exists(), "doctor": doctor_checks(probe_ai=False),
             "postgres": {"installed": pg_bin_dir() is not None, "running": pg_running(cfg),
                          "port": (cfg.get("postgres") or {}).get("port"),
@@ -1575,7 +1591,7 @@ def update(quiet=False, *, refresh=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
     ref = "master" if refresh else (cfg.get("ref") or "master")
-    if not valid_update_ref(ref):      # "local copy": a zip or folder install updates from master
+    if not ref_ok(ref):              # "local copy": a zip or folder install updates from master; never a climb
         ref = "master"
     say("  updating DERPYBase from %s ..." % ref)
     if WINDOWS:
@@ -1809,7 +1825,7 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
-    idle = cfg.get("auto_update") is False and not may_wake and not cfg.get("link_path")
+    idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
     if schedule_it is None:
         schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
     want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
@@ -1818,7 +1834,7 @@ def agents_setup(install=None, schedule_it=None):
             link.schedule(HOME)
             cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is not False),
+            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is True),
                                      ("wakes the agents you allowed", bool(on)),
                                      ("links your computers", bool(cfg.get("link_path")))) if yes]
             ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
@@ -1839,7 +1855,7 @@ def ensure_timer(cfg):
     when there's something for it to do, take it away when there's nothing."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    busy = cfg.get("auto_update") is not False or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    busy = cfg.get("auto_update") is True or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
     if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
         save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
         return
@@ -1867,7 +1883,7 @@ def auto_update_cli(argv):
         cfg["auto_update"] = what == "on"
         save_config(cfg)
         ensure_timer(cfg)
-    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is not False else "off"))
+    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is True else "off"))
     return 0
 
 
@@ -1876,6 +1892,17 @@ def auto_update_cli(argv):
 def valid_update_ref(ref):
     return isinstance(ref, str) and ".." not in ref and not ref.endswith(".") and bool(
         re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", ref))
+def updates_on(cfg):
+    """Updating by itself is the person's yes: only a stored true turns it on. A missing key is off, as the help
+    says (CW-P2-5, audit3); both installers always write the key from the person's answer."""
+    return cfg.get("auto_update") is True
+
+
+def ref_ok(ref):
+    """A branch, tag or commit name of this repository, never a path or an option (AG-P0-7a, audit3):
+    codeload.github.com/REPO/tar.gz/REF normalises .. segments, so ../../other/repo/tar.gz/x would fetch another
+    repository, and a leading - reads as an option. install.sh and install.ps1 check the same before anything."""
+    return valid_update_ref(ref) and not ref.endswith(".lock")   # P71's rule plus the .lock git refuses
 
 
 def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
@@ -1889,13 +1916,13 @@ def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
 def wished_update(cfg, wish, launch=None):
     """The bus asked for a version (an update row from our human or the cloud). Act once per ask: switch to the
     asked branch if there is one, and update when this copy isn't already the asked commit."""
-    if not wish or cfg.get("auto_update") is False:
+    if not wish or not updates_on(cfg):
         return "no ask"
     key = "%s|%s|%s" % (wish.get("ref", ""), wish.get("commit", ""), wish.get("at", ""))
     if cfg.get("update_ask_done") == key:
         return "asked before"
     ref, commit = wish.get("ref") or "", wish.get("commit") or ""
-    if ref and not valid_update_ref(ref) or commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+    if ref and not ref_ok(ref) or commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         return "ask ignored (not a branch or commit)"
     cfg["update_ask_done"] = key
     same_ref = not ref or ref == cfg.get("ref")
@@ -1919,6 +1946,73 @@ def under_an_agent():
     return any(os.environ.get(v) for v in AGENT_ENV)
 
 
+def headless_agent():
+    """Started by the five-minute check's wake (connect.wake_env sets DERPY_HEADLESS): nobody is there to say yes."""
+    return os.environ.get("DERPY_HEADLESS") == "1"
+
+
+def owner_only(cmd, argv, rows=None, headless=True):
+    """The row of owner-only.csv that makes `derpy CMD ARGV` the person's command, as its why, or "" (AG-P0-10,
+    audit3). A woken agent's allow list has `derpy *` (agent-allow.csv), so the line is drawn here, from rows.
+    who: headless (refused to an agent the timer woke, with nobody there) or any-agent (refused in any agent's
+    shell). match: * (always), has:TOKEN, seq:A B (consecutive words), lacks:TOKEN, from:NAME (any --from value),
+    from-not-app (a --from isn't an agent app in agent-runners.csv), file-outside-work (--file or --body-file outside
+    WORK)."""
+    if rows is None:
+        with open(HERE / "owner-only.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+    words = [str(w) for w in argv]
+    # Every --from counts, not only the first: the CLIs take the last one (audit3 round 2, Antigravity), and say/ask
+    # also take one back out of a swallowed text word ("hello --from will", _unswallow).
+    senders = [words[i + 1] for i, w in enumerate(words[:-1]) if w == "--from"]
+    if cmd == "majordomo":             # its own parser decides who is speaking: "owner" when no --from was read
+        senders = [majordomo_args(words)[0]]
+    if cmd in ("say", "ask"):          # the very parser link_cli uses, so no shape slips between the two (round 3)
+        a, _, seen = say_args(words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words,
+                              read=False)
+        # only what say_args itself read counts: a "--from x" after "--" or eaten by "--to" is text, not a sender
+        senders = seen + ([a["sender"]] if a["sender"] else [])
+    for r in rows:
+        if r["command"] != cmd or (r["who"] == "headless" and not headless):
+            continue
+        if r["who"] not in ("headless", "any-agent"):
+            raise ValueError("owner-only.csv: unknown who %r" % r["who"])
+        kind, _, val = r["match"].partition(":")
+        if kind == "*":
+            hit = True
+        elif kind == "has":
+            hit = val in words
+        elif kind == "seq":
+            seq = val.split()
+            hit = any(words[i:i + len(seq)] == seq for i in range(len(words)))
+        elif kind == "lacks":
+            # "--from" with nothing after it ("say hi --from") names no one: judge by who was named, not the flag
+            hit = (not senders) if val == "--from" else val not in words
+        elif kind == "from":
+            hit = val in senders
+        elif kind == "from-not-app":
+            sys.path.insert(0, str(HERE))
+            import connect as link
+            apps = {x["app"] for x in link.runners(retired=True)}
+            hit = not senders or any(not x or x not in apps for x in senders)
+        elif kind == "file-outside-work":
+            files = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
+            hit = any(not _inside(WORK, Path(f).expanduser()) for f in files)
+        else:
+            raise ValueError("owner-only.csv: unknown match %r" % r["match"])
+        if hit:
+            return r["why"]
+    return ""
+
+
+def _inside(root, p):
+    try:
+        Path(p).resolve().relative_to(Path(root).resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
 def request_update():
     """An agent asked for derpy update. Its sandbox may have no network (DERPY's agents hit DNS errors), so leave
     a request in the workspace, the one place every sandbox may write; the five-minute check, which runs outside
@@ -1929,14 +2023,15 @@ def request_update():
     return 0
 
 
-def requested_update(launch=None):
-    """The check's side: an agent left an update request in the workspace."""
+def requested_update(launch=None, cfg=None):
+    """The check's side: an agent left an update request in the workspace. Any sandbox can write that file, so
+    it asks; it never overrides the person's no (AG-P0-7b, audit3): with updates off it's dropped and logged."""
     req = WORK / ".derpy-update-request"
-    if not req.exists():
+    if not (req.exists() or req.is_symlink()):
         return ""
     req.unlink()
-    if load_config().get("auto_update") is False:
-        return "off"
+    if not updates_on(cfg if cfg is not None else load_config()):
+        return "an agent asked for an update; updates are off (derpy update --auto on, or derpy update yourself)"
     (launch or _launch_self_update)()
     return "updating, as an agent asked"
 
@@ -1947,7 +2042,7 @@ def maybe_update(cfg, now=None, fetch=None, launch=None):
     a copy installed from a folder never updates itself. Returns what it did, for link.log."""
     now = time.time() if now is None else now
     ref = cfg.get("ref") or ""
-    if cfg.get("auto_update") is False or not valid_update_ref(ref):
+    if not updates_on(cfg) or not ref_ok(ref):
         return "off"
     if now - float(cfg.get("update_checked") or 0) < float(cfg.get("update_every_hours") or 6) * 3600:
         return "not yet"
@@ -2209,6 +2304,33 @@ def agents_cli(argv):
     return 0
 
 
+def say_args(argv, read=True):
+    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen). The last --from wins,
+    and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only() calls this
+    same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves --file
+    unread (owner_only only needs the names)."""
+    argv = list(argv)
+    a, words, seen, files = {"sender": "", "to": ""}, [], [], []
+    while argv:
+        w = argv.pop(0)
+        if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
+            words += argv
+            break
+        if w in ("--from", "--to") and argv:
+            v = argv.pop(0)
+            a["sender" if w == "--from" else "to"] = v
+            if w == "--from":
+                seen.append(v)
+        elif w == "--file" and argv:
+            f = argv.pop(0)
+            files.append(Path(f).read_text("utf-8").strip() if read else "")
+        else:
+            words.append(w)
+    # A file's text is the message, never flags: only the typed words give back a swallowed --from (audit3
+    # round 3b, Antigravity), so reading the file or not can't change who is speaking.
+    return a, [w for w in _unswallow(words, a) + files if w], seen
+
+
 def _unswallow(words, a):
     """PowerShell can hand `derpy say "text" --from claude` over as one word ending in `" --from claude`. Take
     trailing --from/--to back out of the text and drop the stray quotes."""
@@ -2372,7 +2494,8 @@ def link_cli(cmd, argv):
             out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else \
                 {"linked": False, "team": link.team_sync(cfg, WORK)}   # one computer: the same folder, local
             asked = wished_update(load_config(), link.update_wish(cfg)) if cfg.get("link_path") else "no ask"
-            out["update"] = requested_update() or (asked if asked.startswith("updating") else maybe_update(load_config()))
+            out["update"] = requested_update(cfg=load_config()) or (
+                asked if asked.startswith("updating") else maybe_update(load_config()))
             out = json.dumps(out)
         except Exception as e:
             out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
@@ -2391,21 +2514,8 @@ def link_cli(cmd, argv):
         else:
             link.show(st, say=print)
         return 0
-    if cmd == "say":
-        a = {"sender": "", "to": ""}
-        words = []
-        while argv:
-            w = argv.pop(0)
-            if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
-                words += argv
-                break
-            if w in ("--from", "--to") and argv:
-                a["sender" if w == "--from" else "to"] = argv.pop(0)
-            elif w == "--file" and argv:
-                words.append(Path(argv.pop(0)).read_text("utf-8").strip())
-            else:
-                words.append(w)
-        words = _unswallow(words, a)
+    if cmd in ("say", "ask-parsed"):
+        a, words, _ = say_args(argv) if cmd == "say" else argv
         if not words:
             raise SystemExit('derpy say --from codex [--to member] -- text   (or --file note.txt)')
         mid = link.say(cfg, HOME, " ".join(words), work=WORK, **a)
@@ -2423,8 +2533,11 @@ def link_cli(cmd, argv):
             raise SystemExit("There's no box:%s on the link. Linked: %s" % (box, ", ".join(sorted(boxes))))
         if box == cfg.get("link_name"):
             raise SystemExit("box:%s is this computer: ask it here, or name another one" % box)
-        return link_cli("say", argv + ["--to", "box-" + box] if "--" not in argv else
-                        argv[:argv.index("--")] + ["--to", "box-" + box] + argv[argv.index("--"):])
+        # The words owner_only() checked, parsed by the same say_args, with the box as the one "to": never new
+        # words added to argv, which a dangling --from or --file would swallow (audit3 round 4, Antigravity).
+        a, words, _ = say_args(argv)
+        a["to"] = "box-" + box
+        return link_cli("ask-parsed", (a, words, None))
     if cmd == "share":
         return share_cli(cfg, link, argv)
     if cmd == "view":
@@ -2474,6 +2587,26 @@ def link_cli(cmd, argv):
 OWNER_EVENTS = ("appoint", "pause", "resume", "reconcile", "keep_cover", "reassign")
 
 
+def majordomo_args(argv):
+    """How `derpy majordomo` reads its words: (sender, id, kw, other words). --from, --id, --class and --brief each
+    take the next word whatever it is. owner_only() calls this same function, so `--id --from ...` can't look like a
+    --from to one and an --id to the other (audit3 round 5, Antigravity)."""
+    sender, cmd_id, kw = "owner", None, {}
+    args, it = [], iter(argv)
+    for a in it:
+        if a in ("--from", "--id", "--class", "--brief"):
+            v = next(it, "")
+            if a == "--from":
+                sender = v
+            elif a == "--id":
+                cmd_id = v
+            else:
+                kw[{"--class": "task_class", "--brief": "brief"}[a]] = v
+        else:
+            args.append(a)
+    return sender, cmd_id, kw, args
+
+
 def majordomo_cli(link, cfg, argv):
     """derpy majordomo: the installed recovery route (modules/majordomo). Owner commands run only here, on the box
     itself (rows/routes.csv); agents send worker commands with --from or through WORK/majordomo-inbox/."""
@@ -2497,19 +2630,10 @@ def majordomo_cli(link, cfg, argv):
             if age is not None and age > 900:
                 note("the monitor last ran %d minutes ago: is the five-minute check running?" % (age // 60))
             return 0
-        sender, cmd_id, kw = "owner", None, {}
-        args, it = [], iter(argv)
-        for a in it:
-            if a in ("--from", "--id", "--class", "--brief"):
-                v = next(it, "")
-                if a == "--from":
-                    sender = v
-                elif a == "--id":
-                    cmd_id = v
-                else:
-                    kw[{"--class": "task_class", "--brief": "brief"}[a]] = v
-            else:
-                args.append(a)
+        sender, cmd_id, kw, args = majordomo_args(argv)
+        if sender == "owner" and (under_an_agent() or headless_agent()):   # T10, whatever owner_only saw (round 5)
+            raise SystemExit("derpy majordomo: owner commands (team rule T10) are the person's, run on the box "
+                             "itself; an agent sends worker commands with --from APP")
         if len(args) < 2:
             raise SystemExit("derpy majordomo [--from APP] [--id ID] EVENT DUTY [LEAD | key=value ...]  "
                              "(events: modules/majordomo/rows/transitions.csv)")
@@ -2649,6 +2773,11 @@ def main(argv=None):
     if cmd in ("-h", "--help", "help"):
         print(__doc__)
         return 0
+    if under_an_agent() or headless_agent():  # the person's commands stay the person's (owner-only.csv)
+        why = owner_only(cmd, argv, headless=headless_agent())
+        if why:
+            raise SystemExit("derpy %s: that's the person's command, not an agent's (%s). Ask them to run it in "
+                             "their own terminal." % (" ".join([cmd] + argv[:2]), why))
     if cmd in ("-V", "--version", "version"):
         cfg = load_config()
         print("derpy %s · DERPYBase %s%s" % (VERSION, cfg.get("ref", "local copy"),
@@ -2819,13 +2948,13 @@ def main(argv=None):
     if cmd == "update":
         if argv and argv[0] == "--auto" and (len(argv) == 1 or argv[1:] in (["on"], ["off"], ["status"])):
             return auto_update_cli(argv[1:])
-        if argv and argv != ["--refresh"]:
-            raise SystemExit("Usage: derpy update [--refresh | --auto on|off]")
         if argv == ["--refresh"]:
-            if under_an_agent():
+            if under_an_agent() or headless_agent():
                 raise SystemExit("Run derpy update --refresh in your own terminal on the host")
             return update(refresh=True)
-        if under_an_agent():
+        if argv and argv != ["--here"]:
+            raise SystemExit("Usage: derpy update [--refresh | --here | --auto on|off]")
+        if (under_an_agent() or headless_agent()) and "--here" not in argv:   # a woken agent asks too (round 5)
             return request_update()
         return update()
     if cmd == "add":

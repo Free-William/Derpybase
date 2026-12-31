@@ -191,7 +191,28 @@ def catch_pages(rows, windows=None):
     return {name: "\n".join(lines) + "\n" for name, lines in pages.items()}
 
 
+def with_steps(doc):
+    start = "## Adding a change\n"
+    end = "The log is append-only."
+    before, rest = doc.split(start, 1)
+    _, after = rest.split(end, 1)
+    consult, = [c for c in read_csv(os.path.join(ROWS, "checks.csv")) if c["kind"] == "consult"]
+    first = read_csv(os.path.join(ROWS, "catch-up.csv"))[0]
+    instructions = read_csv(os.path.join(ROWS, "add-steps.csv"))
+    lines = ["%d. %s" % (i, row["instruction"].format(check=consult["id"], consult=consult["path"],
+                                                   latest=first["file"]))
+             for i, row in enumerate(instructions, 1)]
+    return before + start + "\n" + "\n".join(lines) + "\n\n" + end + after
+
+
 def build_digest():
+    path = os.path.join(HERE, "README.md")
+    with open(path, encoding="utf-8") as fh:
+        doc = fh.read()
+    updated = with_steps(doc)
+    if updated != doc:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(updated)
     rows = changes()
     pages = catch_pages(rows)
     # Write continuations before the entry page so a mixed snapshot is detectable.
@@ -397,6 +418,14 @@ def run_checks(rows=None, check_rows=None):
                     pass
                 stale.append(name)
             ok, detail = not stale, " ".join(stale)
+        elif c["kind"] == "steps":
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    doc = fh.read()
+                ok = doc == with_steps(doc)
+            except (OSError, ValueError):
+                pass
+            detail = "" if ok else "check README headings and run process.py build"
         elif c["kind"] == "fresh":
             try:
                 with open(path, encoding="utf-8") as fh:

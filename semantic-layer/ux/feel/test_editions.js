@@ -36,21 +36,44 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const want = {shell: 'desk', menu: 'list', bar: 'menus', lean: 'off', aim: 'off', rig: 'none', hover: 'tip', deck: 'home'};
   for (const [f, v] of Object.entries(want)) ok(ent.forms[f] === v, `Enterprise: ${f} is ${v}`, ent.forms[f]);
   ok(ent.level === 'ask', 'Enterprise: Adapt asks first', ent.level);
-  ok(!ent.saved, 'an edition from the URL saves nothing', ent.saved);
+  ok(await p.evaluate(() => localStorage.edition === 'enterprise'), 'Enterprise keeps its settings in its own scope');
   ok(await p.evaluate(() => !!document.querySelector('#mbbar')), 'Enterprise shows its menu bar');
   for (const t of ['dash', 'build', 'flows']){ await p.evaluate(t => switchTab(t), t); await p.waitForTimeout(300);
     const a = await p.evaluate(() => FEEL.audit()); ok(a.length === 0, `Enterprise: no contrast failures on ${t}`, a.slice(0, 3)); }
   ok(p.errs.length === 0, 'Enterprise: no page errors', p.errs);
   await p.close();
 
-  // yours wins: a style the person chose is kept over an edition's default
+  // Enterprise never changes plain Studio (the reviews of 12-31): open it, then plain Studio opens as it ships
   p = await open();
-  await p.evaluate(() => FEEL.setStyle('cockpit'));
-  await p.close();
+  const after = await state(p);
+  ok(after.theme === plain.theme && after.forms.bar === 'off' && after.level === 'suggest' && !after.saved, 'plain Studio after an Enterprise visit opens as it ships', after);
+  // a style chosen inside Enterprise is kept for Enterprise, and plain Studio never sees it
+  await p.evaluate(() => FEEL.setStyle('cockpit')); await p.close();
+  p = await open('?edition=enterprise');
+  ok((await state(p)).style === 'enterprise', 'a style chosen in plain Studio does not reach Enterprise');
+  await p.evaluate(() => FEEL.setStyle('deepfocus')); await p.close();
   p = await open('?edition=enterprise');
   const mine = await state(p);
-  ok(mine.style === 'cockpit' && mine.edition === 'enterprise', 'a style you chose wins over the edition', mine);
+  ok(mine.style === 'deepfocus' && mine.edition === 'enterprise', 'a style chosen inside Enterprise is kept there', mine);
   await p.close();
+  p = await open();
+  ok((await state(p)).style === 'cockpit', 'and plain Studio keeps its own', await state(p));
+  // a level picked after the style stays on the next visit
+  await p.evaluate(() => { ADAPT.level('off'); }); await p.close();
+  p = await open();
+  ok((await state(p)).level === 'off', 'an Adapt level you pick stays (the style does not reset it each visit)');
+  await p.close();
+  // switching from Enterprise to any other style puts its bar and Adapt level back
+  const ctx2 = await browser.newContext({viewport: {width: 1440, height: 900}});
+  for (const s of (await (async () => { const q = await ctx2.newPage(); await q.goto('file://' + path.resolve(PAGE)); await q.waitForFunction(() => window.FEEL && FEEL.styles);
+    const r = await q.evaluate(() => FEEL_ROWS.work_styles.filter(s => s.style !== 'enterprise')); await q.close(); return r; })())){
+    const q = await ctx2.newPage(); await q.goto('file://' + path.resolve(PAGE) + '?edition=enterprise#build'); await q.waitForFunction(() => window.FEEL && FEEL.styles && window.FORMS && window.ADAPT);
+    await q.waitForTimeout(200);
+    const g = await q.evaluate(id => { FEEL.setStyle(id); return {bar: FORMS.get('bar'), level: ADAPT.level(), style: FEEL.style()}; }, s.style);
+    ok(g.bar === s.bar && g.level === s.adapt && g.style === s.style, `Enterprise to ${s.style}: bar ${s.bar}, Adapt ${s.adapt}`, g);
+    await q.evaluate(() => localStorage.clear()); await q.close();
+  }
+  await ctx2.close();
 
   await browser.close();
   console.log(`editions: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

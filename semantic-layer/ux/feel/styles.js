@@ -15,10 +15,10 @@ const q = new URLSearchParams(location.search), ASK = STY[q.get('style')] ? q.ge
 const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const FAMS = window.FORMS ? Object.keys(FORMS.FAM) : ['shell', 'menu', 'drill', 'fields', 'shape'];   // every family in forms/families.csv
-// an edition (feel/editions.csv) names the style it opens with, e.g. studio.html?edition=enterprise; a style you chose
-// yourself still wins, and an edition's style is not saved, so it never becomes yours by accident
+// an edition (feel/editions.csv) names the style it opens with, e.g. studio.html?edition=enterprise. The edition keeps
+// its own saved settings (app.html scopes localStorage to it), so a style chosen inside it wins there, and plain Studio
+// never sees it. The edition's own style is not saved, so a later change to its row still reaches everyone.
 const ED = (ROWS.editions || []).find(e => e.edition === q.get('edition') && STY[e.style]) || null;
-const FROM_ED = !ASK && !STY[get()] && !!ED;
 let busy = false, cur = ASK || (STY[get()] ? get() : (ED ? ED.style : null));
 
 // Adapt cycles a presentation family with its own header button; pressing it until it shows the wanted one keeps
@@ -31,13 +31,13 @@ function present(fam, want){
 }
 function apply(id, quiet){
   const s = STY[id]; if (!s) return false;
-  const keep = !ASK && !(quiet === 'edition');
-  cur = id; if (keep) try { localStorage.setItem(KEY, id); } catch (e) {}
+  cur = id; if (!ASK) try { localStorage.setItem(KEY, id); } catch (e) {}
   document.body.dataset.density = s.density || 'regular';
   if (FEEL.theme !== s.theme) FEEL.setTheme(s.theme);
   const A = window.ADAPT;
   if (A){ try { A.setWorkspace(s.workspace, true); present('toolbuttons', s.toolbuttons); present('toolsbar', s.toolsbar);
-    if (s.adapt && A.level) A.level(s.adapt); } catch (e) {} }   // Enterprise: Adapt asks first
+    // the Adapt level is set when a style is chosen, not at every visit, so a level the person picks afterwards stays
+    if (s.adapt && A.level && quiet !== true) A.level(s.adapt); } catch (e) {} }
   // the forms module owns the shape of the page: a style names one form per family, and FORMS does the rest
   const F = window.FORMS; if (F){ busy = true; try { for (const f of FAMS) if (s[f] && !q.get('form.' + f) && F.get(f) !== s[f]) F.set(f, s[f], true); } finally { busy = false; } }
   if (!quiet) FEEL.announce(`Work style: ${s.name}. ${s.suits}.`);
@@ -70,5 +70,5 @@ document.addEventListener('change', e => { const t = e.target; if (t && t.name =
 // a form changed by hand makes the style "your own": it is no longer put back at the next visit
 if (window.FORMS) FORMS.on(() => { if (busy) return; if (cur && !live()){ cur = null; if (!ASK) try { localStorage.removeItem(KEY); } catch (e) {} } paint(); });
 FEEL.styles = STY; FEEL.setStyle = id => apply(id); FEEL.style = live; FEEL.edition = () => ED ? ED.edition : null;
-if (cur) apply(cur, FROM_ED ? 'edition' : true); else document.body.dataset.density = 'regular';
+if (cur) apply(cur, !ASK && cur === get()); else document.body.dataset.density = 'regular';
 })();

@@ -55,6 +55,7 @@ F5,e,read,reproduction rows
 F5,f,write,failing test
 F5,g,read,failing test
 F5,z,write,kept-finding row
+F5,history,read,kept-finding row
 K05_HOW,H1,read,ext:human_goals
 K05_HOW,H1,write,decision_direction
 K05_HOW,H2,read,decision_direction
@@ -180,4 +181,3 @@ CD5,E,read,work state
 CD5,E,write,result
 CD5,F,read,result
 CD5,F,write,out:verdict
-F5,history,read,kept-finding row

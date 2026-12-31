@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-31T18:27Z from commit `f04ceaa8` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-31T18:28Z from commit `f8868e74` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -51,7 +51,7 @@ acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-not
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
 8733d56fa1a03739ec5d92103a8e50491c876e0a152c88607faa39e4aba8ad2c  kernel/README.md
-2c7766bccc634d83bdaebf3f156f5bc3e73fd252c0e08fd4ad8f4deffc62df6c  kernel/derpybase_mini.py
+d5e76002d956a2243ac9b2ec4c5c5e0ea6b400716f25cffc046b309f18202df8  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -2916,7 +2916,6 @@ def _commit(conn):
 RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
 
 
-<<<<<<< HEAD
 def stage_replay(conn, batch_id, rows):
     """Restore one exported intake batch in original row_id order, independent of Parquet scan order."""
     rows = list(rows)
@@ -2928,7 +2927,8 @@ def stage_replay(conn, batch_id, rows):
     if any(r.get("batch_id") != batch_id for r in rows):
         raise Refusal(["replay requires exactly the requested batch"])
     stage(conn, batch_id, sorted(rows, key=lambda r: r["row_id"]))
-=======
+
+
 def _check_input(row):
     # Check before SQLite can turn a NaN into NULL, a bool into 0/1 or bytes into a BLOB.
     key, value = row.get("source_row"), row.get("value")
@@ -2942,7 +2942,6 @@ def _check_input(row):
     if (isinstance(value, bool) or isinstance(value, float) and not math.isfinite(value)
             or value is not None and not isinstance(value, (str, int, float))):
         raise Refusal(["%s: expected text, a finite number or null" % key])
->>>>>>> origin/master
 
 
 def stage(conn, batch_id, rows):

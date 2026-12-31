@@ -398,7 +398,6 @@ def _commit(conn):
 RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
 
 
-<<<<<<< HEAD
 def stage_replay(conn, batch_id, rows):
     """Restore one exported intake batch in original row_id order, independent of Parquet scan order."""
     rows = list(rows)
@@ -410,7 +409,8 @@ def stage_replay(conn, batch_id, rows):
     if any(r.get("batch_id") != batch_id for r in rows):
         raise Refusal(["replay requires exactly the requested batch"])
     stage(conn, batch_id, sorted(rows, key=lambda r: r["row_id"]))
-=======
+
+
 def _check_input(row):
     # Check before SQLite can turn a NaN into NULL, a bool into 0/1 or bytes into a BLOB.
     key, value = row.get("source_row"), row.get("value")
@@ -424,7 +424,6 @@ def _check_input(row):
     if (isinstance(value, bool) or isinstance(value, float) and not math.isfinite(value)
             or value is not None and not isinstance(value, (str, int, float))):
         raise Refusal(["%s: expected text, a finite number or null" % key])
->>>>>>> origin/master
 
 
 def stage(conn, batch_id, rows):

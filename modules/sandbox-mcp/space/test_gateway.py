@@ -51,6 +51,13 @@ def serve(handler, threaded=True):
     return srv
 
 
+def visitor(test):
+    """One visitor address per test, the same on every run: the asks-per-minute limit counts per visitor, and
+    hash() of a name changes with PYTHONHASHSEED, so two tests could share an address and one would see 429."""
+    names = sorted(n for n in dir(type(test)) if n.startswith("test_"))
+    return 1 + names.index(test._testMethodName)
+
+
 class Gateway(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -62,7 +69,7 @@ class Gateway(unittest.TestCase):
         cls.url = "http://127.0.0.1:%d" % cls.gw.server_port
 
     def req(self, path, body=None, base=None, headers=None):
-        h = {"Content-Type": "application/json", "X-Forwarded-For": "203.0.113.%d" % (hash(self._testMethodName) % 200)}
+        h = {"Content-Type": "application/json", "X-Forwarded-For": "203.0.113.%d" % visitor(self)}
         h.update(headers or {})
         r = urllib.request.Request((base or self.url) + path, data=None if body is None else json.dumps(body).encode(), headers=h,
                                    method="GET" if body is None else "POST")

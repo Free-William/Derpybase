@@ -493,7 +493,7 @@ def _duckdb_qi(name):
 
 
 def _duckdb_interchange_type(typ, back, path, col_name):
-    t = str(typ).upper().strip()
+    t = " ".join(str(typ).upper().split())
     if t.endswith("]") or t.startswith(("LIST", "STRUCT", "MAP", "UNION")):
         raise IORefused("%s column %r has nested DuckDB type %s; flatten it before loading" % (path, col_name, t))
     if t in back:
@@ -503,6 +503,22 @@ def _duckdb_interchange_type(typ, back, path, col_name):
     if t.startswith("TIMESTAMP"):
         return "datetime"
     return "string"
+
+
+def _duckdb_select_expr(name, typ):
+    q = _duckdb_qi(name)
+    t = " ".join(str(typ).upper().split())
+    if t in ("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE"):
+        # Format TIMESTAMPTZ as UTC ISO-8601 text in SQL via timezone('UTC', col) so Python never needs pytz or
+        # host-local TZ, even on locked read-only DuckDB connections where SET TimeZone is disallowed (C98-F3)
+        u = "timezone('UTC', %s)" % q
+        return (
+            "CASE WHEN %s IS NULL THEN NULL "
+            "WHEN date_part('microsecond', %s) %% 1000000 = 0 THEN strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%SZ') "
+            "ELSE rtrim(rtrim(strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%S.%%f'), '0'), '.') || 'Z' END AS %s"
+            % (q, u, u, u, q)
+        )
+    return q
 
 
 def read_with_duckdb(path):
@@ -521,20 +537,9 @@ def read_with_duckdb(path):
         cols = []
         exprs = []
         for name, typ in zip(rel.columns, rel.types):
-            t = str(typ).upper().strip()
-            it = _duckdb_interchange_type(t, back, path, name)
+            it = _duckdb_interchange_type(typ, back, path, name)
             cols.append({"name": name, "declared_type": True, "type": it, "comment": None})
-            q = _duckdb_qi(name)
-            if t in ("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE"):
-                # Format TIMESTAMPTZ as UTC ISO-8601 text in SQL so Python never needs pytz or host-local TZ (C98-F3)
-                exprs.append(
-                    "CASE WHEN %s IS NULL THEN NULL "
-                    "WHEN date_part('microsecond', %s) %% 1000000 = 0 THEN strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%SZ') "
-                    "ELSE rtrim(rtrim(strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%S.%%f'), '0'), '.') || 'Z' END AS %s"
-                    % (q, q, q, q, q)
-                )
-            else:
-                exprs.append(q)
+            exprs.append(_duckdb_select_expr(name, typ))
         kv_rows = con.execute(
             "SELECT decode(key), decode(value) FROM parquet_kv_metadata(?) WHERE key = encode('derpybase')",
             [escaped],
@@ -607,16 +612,25 @@ def read_database(url):
     try:
         cat = dbc.catalog(db)
         used = [{"sqlite": "sqlite-stdlib", "duckdb": "duckdb-files"}.get(db.dialect, "postgres-psql")]
+        duckdb_types = ioc.type_map("duckdb.to.interchange") if db.dialect == "duckdb" else None
         out = []
         for t in cat["tables"]:
-            # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
-            cols = [{"name": c["name"], "declared_type": True, "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
-                     "comment": c["comment"]} for c in t["columns"]]
-            entity_id = _extract_entity_id_mark(cols, t["primary_key"], "%s %s" % (dbc.safe_url(url), t["name"]))
-            rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
+            where = "%s %s" % (dbc.safe_url(url), t["name"])
+            if db.dialect == "duckdb":
+                cols = [{"name": c["name"], "declared_type": True,
+                         "type": _duckdb_interchange_type(c.get("native") or "", duckdb_types, where, c["name"]),
+                         "comment": c["comment"]} for c in t["columns"]]
+                select_list = ", ".join(_duckdb_select_expr(c["name"], c.get("native") or "") for c in t["columns"])
+            else:
+                # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
+                cols = [{"name": c["name"], "declared_type": True, "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
+                         "comment": c["comment"]} for c in t["columns"]]
+                select_list = ", ".join(dbc.qi(c["name"]) for c in cols)
+            entity_id = _extract_entity_id_mark(cols, t["primary_key"], where)
+            rows = db.query("SELECT %s FROM %s" % (select_list, db.rel(t["name"])))
             rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
             out.append(Stream(t["name"], cols, rows, key=t["primary_key"] or ([entity_id] if entity_id else []),
-                              source="%s %s" % (dbc.safe_url(url), t["name"]), comment=t["comment"], entity_id=entity_id))
+                              source=where, comment=t["comment"], entity_id=entity_id))
         return used, out
     finally:
         if hasattr(db, "close"):

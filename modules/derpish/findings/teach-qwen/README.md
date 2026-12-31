@@ -74,3 +74,18 @@ every row, and writes:
 Demo (`runs/flow-early`, built from `dev/early-naive.txt` and `dev/early-guarded.txt`): "came back early" written
 the natural way says yes for 6 loans; 4 of those 6 came down the blank lane (still out, gap Q03). With the lane
 closed, 2. test_qa1.py checks that.
+
+## Box round 1 (12-30): BE1 scores and BR1 breaks
+
+- **BE1** (Codex on BEAST): Qwen3.5 4B scored 9/32, or 12/32 with `--widen`. Qwen3.5 2B scored 5/32 both ways.
+  I rescored both reply files here and got the same numbers (`rows/runs.csv`). The 4B model holds well (8/8) but
+  asks only 1 of 8 times. Its unread lines fall into four near-miss shapes, now gap Q09.
+- **Seals v2.** Codex found that the v1 seal took in all of gold.csv for every family, because gold rows have no
+  family column. So an open-only copy could not reproduce a seal. `seal` now gives a row to a family by its item.
+  `rows/seals.csv` has `sha256` (v2) and keeps `sha256_v1`, which still checks against the full set. The open kit
+  reproduces the v2 seals of its four families. The data did not change.
+- **BR1** (Antigravity and Codex on DERPY, 25 break rows on the code generated for the 16 open run items): gaps
+  Q10-Q16. The worst is Q10: `keep` drops a row whose test is held as if it said no, and all three engines agree on
+  the wrong total. Q16 is a miss in our own set: gold gD1 never checks "in April", and the fixture has no row that
+  would catch that. Set v2 gets algorithm-buster rows.
+- Harness: whole-number typing no longer turns "-0" into 0 (BR1 note).

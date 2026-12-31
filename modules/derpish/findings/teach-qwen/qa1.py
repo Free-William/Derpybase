@@ -256,7 +256,7 @@ class Set:
         whole = {c["column"] for c in self.columns if c["family"] == family and c["kind"] == "whole number"}
         out = []
         for r in rows(os.path.join(self.folder, family + ".csv")):
-            out.append({k: (int(v) if k in whole and re.fullmatch(r"-?(0|[1-9][0-9]*)", v or "") else v)
+            out.append({k: (int(v) if k in whole and re.fullmatch(r"0|-?[1-9][0-9]*", v or "") else v)
                         for k, v in r.items()})
         return out
 
@@ -341,7 +341,11 @@ def seal(S):
         h = hashlib.sha256()
         for name in ("families.csv", "columns.csv", "items.csv", "gold.csv"):
             for r in rows(os.path.join(S.folder, name)):
-                if r.get("family", fam) == fam or S.items.get(r.get("item"), {}).get("family") == fam:
+                # a row belongs to a family by its own family column, else by its item's (gold.csv has no family
+                # column). v1 defaulted a row with no family to every family, so each seal took in all of gold.csv
+                # and an open-only export could not reproduce it (found by Codex on BEAST, 12-30).
+                owner = r.get("family") or S.items.get(r.get("item"), {}).get("family")
+                if owner == fam:
                     h.update(json.dumps(r, sort_keys=True).encode())
         h.update(open(os.path.join(S.folder, fam + ".csv"), "rb").read())
         n = sum(1 for it in S.items.values() if it["family"] == fam)

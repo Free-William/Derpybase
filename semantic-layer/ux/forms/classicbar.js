@@ -77,7 +77,9 @@ document.addEventListener('click', ev => {
   if (!t){ if (openM && !(ev.target.closest && ev.target.closest('#clbar'))) open(''); return; }
   if (t.dataset.clt){
     // same tab, unfolded: draw nothing, so a double-click lands on the same tab and folds it
-    if (form() === 'ribbon'){ if (t.dataset.clt === tab && !folded) return; tab = t.dataset.clt; if (ev.detail === 1) folded = false; paint(); cue('open'); return; }
+    // a click or a key (Enter, Space: detail 0) opens a folded ribbon; only a double-click's second press leaves it folded
+    if (form() === 'ribbon'){ if (t.dataset.clt === tab && !folded) return; tab = t.dataset.clt; if (ev.detail !== 2) folded = false; paint(); cue('open');
+      if (!ev.detail){ const b = $(`#clbar [data-clt="${CSS.escape(tab)}"]`); b && b.focus(); } return; }
     return open(openM === t.dataset.clt ? '' : t.dataset.clt);
   }
   if (t.getAttribute('aria-disabled') === 'true'){ cue('error'); try { G('toast')(t.title.split('. ')[0]); } catch (e) {} return; }
@@ -99,7 +101,7 @@ document.addEventListener('keydown', ev => {
       tab = MENUS[ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : (k + (ev.key === 'ArrowRight' ? 1 : -1) + n) % n]; folded = false; paint(); cue('open');
       const b = $(`#clbar [data-clt="${CSS.escape(tab)}"]`); b && b.focus(); return;
     }
-    if (t && ev.key === 'ArrowDown'){ ev.preventDefault(); const b = $('#clbar .clpanel [data-cli]'); b && b.focus(); }
+    if (t && ev.key === 'ArrowDown'){ ev.preventDefault(); if (folded){ folded = false; paint(); } const b = $('#clbar .clpanel [data-cli]'); b && b.focus(); }
     return;
   }
   if (form() !== 'classic') return;

@@ -125,6 +125,14 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => document.activeElement.dataset.clt === 'View' && FORMS.classic.tab === 'View'), 'ArrowRight moves to View and shows it');
   await p.keyboard.press('ArrowDown'); await p.waitForTimeout(80);
   ok(await p.evaluate(() => !!(document.activeElement && document.activeElement.dataset.cli)), 'ArrowDown goes into its buttons');
+  // folded, the keyboard still opens it (Codex and Antigravity on BEAST, 12-31): Enter, Space and ArrowDown
+  for (const k of ['Enter', ' ', 'ArrowDown']){
+    await p.evaluate(() => { FORMS.classic.paint(); }); await p.dblclick('#clbar [data-clt="View"]'); await p.waitForTimeout(120);
+    ok(await p.evaluate(() => FORMS.classic.folded), `folded before ${k === ' ' ? 'Space' : k}`);
+    await p.keyboard.press('F10'); await p.keyboard.press(k); await p.waitForTimeout(120);
+    const st = await p.evaluate(() => ({folded: FORMS.classic.folded, panel: !!document.querySelector('#clbar .clpanel'), focus: document.activeElement && (document.activeElement.dataset.clt || document.activeElement.dataset.cli)}));
+    ok(!st.folded && st.panel && !!st.focus, `${k === ' ' ? 'Space' : k} on a folded ribbon opens it and keeps the focus in it`, st);
+  }
   await p.close();
 
   // ---------- a phone-wide window: the bar fits (wraps), nothing scrolls sideways because of it

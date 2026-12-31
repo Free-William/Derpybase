@@ -60,7 +60,7 @@ MUTATIONS = [
     ("No corroboration (an agreeing source supersedes)",
      'if old and (old[5] == batch_id or restated) and (old[1], old[2]) == (value, vt):', 'if False:'),
     ("Retry ignores the decision's scope",
-     'eligible = [h for h in held if _in_scope(scope, h[0], h[3])]', 'eligible = list(held)'),
+     'eligible = [h for h in held if _in_scope(scope, h[0], h[3], h[2])]', 'eligible = list(held)'),
     ("Retry ignores the decision's time",
      'held_at <= ? AND hold_id', '? IS NOT NULL AND hold_id'),
     ("Run releases and carries after the commit receipt",
@@ -147,7 +147,7 @@ MUTATIONS = [
     ("run 2.5: a type change isn't checked against stored values",
      '                    if misfits:\n', '                    if False:\n'),
     ("run 2.8: engine holds are written outside the unit's savepoint",
-     '        for h in engine_holds:\n            held += _hold(', '        for h in ():\n            held += _hold('),
+     '        for h in engine_holds:', '        for h in ():'),
     ("run 2.12: the name type accepts anything",
      '        return bool(NAME_RE.fullmatch(value)) and "--" not in value', '        return True'),
     ("hostile BEAST-DEC13-03: engine holds left out of the retry hash",
@@ -194,7 +194,7 @@ MUTATIONS = [
     ("review v0.3.9: a trimmed piece takes a new place in write order",
      '    if src is not None:\n        return _word_pos', '    if False:\n        return _word_pos'),
     ("review v0.3.9: C6's same-start match sees a piece",
-     "IFNULL(valid_from,'')=IFNULL(?,'') AND NOT \" + IS_PIECE +", "IFNULL(valid_from,'')=IFNULL(?,'') AND NOT \" + '0' +"),
+     'if _stated_start(conn, r[0], r[5]) == (vf or None)]', 'if True]'),
     ("review v0.3.9: a piece with the new word's start is left whole",
      'OR " + IS_PIECE + ")"', 'OR 0)"'),
     ("review v0.3.9: approval's same-start match sees a piece",
@@ -295,8 +295,8 @@ MUTATIONS = [
      "by_key.setdefault((r[2], r[3], r[7], seq(r[1])), set())", "by_key.setdefault((r[2], r[3], r[7], 0), set())"),
     ("review: holds from one batch lose their disagreement",
      "        order.setdefault(h[11], len(order) + 1)", "        order.setdefault(h[0], len(order) + 1)"),
-    ("review: older retries run before newer blockers",
-     'return (ent, attr, -seq(srow), vf or "", 0 if', 'return (ent, attr, vf or "", seq(srow), 0 if'),
+    ("review: pending retries run before approved blockers",
+     '(0, rank) if automatic or not rank else (1, -rank)', '(0, rank)'),
     ("review: statement IDs needn't match exactly",
      'for r in rows if r[0] not in want] + \\', 'for r in rows if False] + \\'),
     ("review: a dict may stand for several proposals of one attribute",
@@ -328,7 +328,7 @@ MUTATIONS = [
     ("re-review 2: a carried hold in an upgraded store takes the retry's order",
      '        if hid in parent:   # carried', '        if False:   # carried'),
     ("fourth pass: an upgraded hold-only batch ignores a decision taken before it",
-     '" WHERE seen_hold < ?))"', '" WHERE seen_hold < ? - 1e18))"'),
+     '" WHERE seen_hold IS NULL OR seen_hold < ?))"', '" WHERE seen_hold IS NULL OR seen_hold < ? - 1e18))"'),
     ("fourth pass: a newer proposal overtakes a retried approved word",
      '(r[6] == "approved" or (r is old and not approved))', '(r[6] == "approved" or r is old)'),
     ("fourth pass: a retried approved word replaces a proposal written after it",
@@ -381,21 +381,21 @@ MUTATIONS = [
     ("C91: admit() type tightening checks start-in-period (BETWEEN) instead of overlap",
      '                                                         " AND IFNULL(valid_from, \'0001-01-01\') <= ?"\n'
      '                                                         " AND IFNULL(valid_to, \'9999-12-31\') >= ?"\n'
-     '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s)) AND NOT (entity GLOB \'edge:*\' AND attr IN (\'from\',\'kind\',\'to\',\'rule\'))"\n'
      '                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
      '                                                         (ent[5:], hi, lo) + SEED_TERM_ATTRS)',
      '                                                         " AND IFNULL(valid_from, substr(learned_at, 1, 10)) BETWEEN ? AND ?"\n'
-     '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s)) AND NOT (entity GLOB \'edge:*\' AND attr IN (\'from\',\'kind\',\'to\',\'rule\'))"\n'
      '                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
      '                                                         (ent[5:], lo, hi) + SEED_TERM_ATTRS)'),
     ("C91: approve() type tightening checks start-in-period (BETWEEN) instead of overlap",
      '                                                     " AND IFNULL(valid_from, \'0001-01-01\') <= ?"\n'
      '                                                     " AND IFNULL(valid_to, \'9999-12-31\') >= ?"\n'
-     '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s)) AND NOT (entity GLOB \'edge:*\' AND attr IN (\'from\',\'kind\',\'to\',\'rule\'))"\n'
      '                                                     % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
      '                                                     (entity[5:], hi, lo) + SEED_TERM_ATTRS)',
      '                                                     " AND IFNULL(valid_from, substr(learned_at, 1, 10)) BETWEEN ? AND ?"\n'
-     '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s)) AND NOT (entity GLOB \'edge:*\' AND attr IN (\'from\',\'kind\',\'to\',\'rule\'))"\n'
      '                                                     % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
      '                                                     (entity[5:], lo, hi) + SEED_TERM_ATTRS)'),
 ]
@@ -418,6 +418,14 @@ ROW_MUTATIONS = [
 
 # Second replacements for mutations that need two edits.
 EXTRA = {
+    "C91: stale retried hold ignores a newer same-start cross-source piece": [
+        ('if _stated_start(conn, r[0], r[5]) == (vf or None)]',
+         'if _piece_of(conn, r[0], r[5]) is None]')],
+    # Disable the full-span fallback as well when testing the old tightening bugs.
+    **{name: [('problem = _check_dictionary(conn, name)', 'problem = None')]
+       for name, _, _ in MUTATIONS if name.startswith(("run 2.5:", "C91: dated type", "C91: admit() type"))},
+    **{name: [('problem = _check_dictionary(conn, entity[5:])', 'problem = None')]
+       for name, _, _ in MUTATIONS if name.startswith(("hostile BEAST-DEC13-02:", "C91: approve() type"))},
     # C91 adds a second line of defence to both cases. Recreate the original failures
     # by removing the fallback as well as the first check, leaving other retries alone.
     "review: a retried proposal waits beside a newer approved value": [

@@ -1,0 +1,5 @@
+answer,label,colour
+yes,yes,#38e1c4
+no,no,#ff7a59
+held,held: can't be worked out,#ffd166
+value,a value,#7ab8ff

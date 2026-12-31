@@ -164,8 +164,31 @@ def test_live_tree():
     ok(truth.check() == 0, "the repository's docs agree with the truth rows")
 
 
+def test_process_quotes():
+    quotes = truth.rows("quotes.csv")
+    for qid in ("Q11", "Q12", "Q13"):
+        matches = [q for q in quotes if q["id"] == qid]
+        ok(len(matches) == 1, qid + " registered")
+        if not matches:
+            continue
+        q = matches[0]
+        ok(not truth.quote_problems(matches), qid + " matches the snapshot")
+        with tempfile.TemporaryDirectory() as tmp:
+            for key in ("source", "file"):
+                path = os.path.join(tmp, q[key])
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                shutil.copyfile(os.path.join(truth.ROOT, q[key]), path)
+            with open(path, encoding="utf-8") as f:
+                doc = f.read()
+            hit = re.search(q["pattern"], doc)
+            for i in range(1, len(hit.groups()) + 1):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(doc[:hit.start(i)] + "99999" + doc[hit.end(i):])
+                ok(bool(truth.quote_problems(matches, tmp)), "%s catches group %d drift" % (qid, i))
+
+
 if __name__ == "__main__":
-    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_live_tree):
+    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_process_quotes, test_live_tree):
         t()
     failed = sum(1 for good, _ in RESULTS if not good)
     print("%d checks, %d failed" % (len(RESULTS), failed))

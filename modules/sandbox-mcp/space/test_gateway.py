@@ -224,6 +224,49 @@ class FakeProc:
         pass
 
 
+class Bounded(unittest.TestCase):
+    """audit3 CW-P2-2: /v1 used to forward from every server thread at once; now model_workers at a time and model_queue
+    waiting, and the rest are told the model is busy."""
+
+    def test_only_so_many_asks_reach_the_model(self):
+        model = serve(FakeModel)
+        page = gateway.first_visit("<html><head></head><body></body></html>")
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(100), page,
+                                        "http://127.0.0.1:%d" % model.server_port, workers=1, queue=0))
+        url = "http://127.0.0.1:%d/v1/chat/completions" % gw.server_port
+
+        def ask(content, out):
+            r = urllib.request.Request(url, data=json.dumps({"messages": [{"role": "user", "content": content}]}).encode(),
+                                       headers={"Content-Type": "application/json", "X-Forwarded-For": "192.0.2.1"})
+            try:
+                with urllib.request.urlopen(r, timeout=10) as x:
+                    out.append(x.status)
+            except urllib.error.HTTPError as e:
+                out.append((e.code, e.read().decode()))
+        first, second = [], []
+        t = threading.Thread(target=ask, args=("slow", first))
+        t.start()
+        time.sleep(0.3)
+        ask("hi", second)
+        t.join()
+        self.assertEqual(first, [200])
+        self.assertEqual(second[0][0], 503)
+        self.assertIn("busy", second[0][1])
+        after = []
+        ask("hi", after)
+        self.assertEqual(after, [200])
+
+    def test_the_model_runs_as_many_slots_as_the_row_says(self):
+        d, old = tempfile.mkdtemp(), gateway.S["model_dir"]
+        try:
+            open(os.path.join(d, gateway.S["model_file"]), "w").close()
+            gateway.S["model_dir"] = d
+            a = gateway.Model("llama-server").args()
+            self.assertEqual(a[a.index("-np") + 1], gateway.S["model_workers"])
+        finally:
+            gateway.S["model_dir"] = old
+            shutil.rmtree(d)
+
 class WatchedModel(unittest.TestCase):
     """Why this exists: on the live Space, /v1 said "still starting" for hours while llama-server was not running."""
 

@@ -1,0 +1,3 @@
+source,attr,link_type,column,direction,about
+tasks,after,Blocks,Link: Blocks,inward,"This item waits on the one named: that one blocks this one"
+forks,decision,Relates,Link: Relates,outward,An incident relates to the decision it traces back to

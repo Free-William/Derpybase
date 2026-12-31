@@ -1,0 +1,6 @@
+source,kind,issue_type,parent,about
+tasks,area,Epic,,Jira's top level; our goals have no parent
+tasks,item,Task,area,The item's goal is its Epic
+forks,decision,Task,area,A fork sits under the Epic of its area when Tasks has that area; otherwise under the Decision forks epic
+forks,option,Sub-task,decision,Jira allows one level under a Task; an option is exactly that level
+forks,incident,Bug,area,Filed as a Bug and linked to the decision it traces back to

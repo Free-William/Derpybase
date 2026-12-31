@@ -1,0 +1,6 @@
+source,kind,log,offset,about
+tasks,area,modules/tasks/rows/areas.csv,0,A goal in Tasks: becomes an Epic so its work rolls up
+tasks,item,modules/tasks/rows/log.csv,1000,A Tasks item: one piece of work with its lane and steps
+forks,decision,modules/forks/rows/log.csv,10000,A decision with more than one road
+forks,option,modules/forks/rows/log.csv,20000,"One road of a decision: taken, saved, kept as data or dropped"
+forks,incident,modules/forks/rows/log.csv,50000,"Something that went wrong, traced to a decision"

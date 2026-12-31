@@ -1,0 +1,12 @@
+name,category,about
+To Do,new,Jira default
+Backlog,new,Common in Scrum and Kanban boards
+Selected for Development,new,Jira Software default
+Open,new,Older and service projects
+In Progress,indeterminate,Jira default
+In Review,indeterminate,Common custom status
+Blocked,indeterminate,Common custom status
+Done,done,Jira default
+Closed,done,Older workflows
+Resolved,done,Older and service projects
+Won't Do,done,Jira default resolution often used as a status

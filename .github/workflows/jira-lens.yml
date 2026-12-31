@@ -1,0 +1,30 @@
+# Jira lens (modules/jira-lens): tests and deliberate breaks. It reads the Tasks and Forks rows, so it runs when
+# either changes too: a new lane, verdict or attribute with no lens row must fail here, not vanish on the way to Jira.
+name: jira-lens
+
+on:
+  pull_request:
+    paths: ["modules/jira-lens/**", "modules/tasks/**", "modules/forks/**", ".github/workflows/jira-lens.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/jira-lens/**", "modules/tasks/**", "modules/forks/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jira-lens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lens rows cover every lane, verdict and attribute
+        run: python modules/jira-lens/jira_lens.py check
+      - name: Tests
+        run: python modules/jira-lens/test_jira_lens.py
+      - name: Deliberate breaks (baseline first)
+        run: python modules/jira-lens/mutate.py

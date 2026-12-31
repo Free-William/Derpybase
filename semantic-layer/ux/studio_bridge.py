@@ -128,8 +128,9 @@ def load_into_store(d):
     for i, ent in enumerate(sorted(set(approve))):
         k.approve(conn, ent, APPROVER, "D-STUDIO-%04d" % i, AT)
     if reject:
+        # An approved marker alone would hide the proposed field attributes in sem_field_rows.
         sl.admit_rows(conn, "studio-review", [(e, sl.P + "review", "rejected") for e in reject], AT, origin="supplied",
-                      source="make_dictionary.py")
+                      source="make_dictionary.py", policy=DRAFT_POLICY)
     return conn
 
 

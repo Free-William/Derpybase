@@ -27,3 +27,10 @@
 @keyframes byom-sweep{from{background-position:200% 0}to{background-position:-200% 0}}
 @keyframes byom-in{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.byom-pop,#askbtn.byom-busy{animation:none}.byom-who .dot{transition:none}#askbtn.byom-busy{outline:2px dashed currentColor;outline-offset:2px}}
+.byom-who[data-kind="relay"] .dot{background:#e0861a}
+.byom-offer{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-style:dashed;animation:byom-in .3s ease-out}
+.byom-offer small{opacity:.75;font-weight:400}
+.byom-offer[hidden]{display:none}
+.byom-pop .byom-looks{border:1px solid #e2e2ee;border-radius:8px;margin:8px 0;padding:4px 8px 8px}
+.byom-pop .byom-looks legend{font-weight:600;padding:0 4px}
+@media (prefers-reduced-motion: reduce){.byom-offer{animation:none}}

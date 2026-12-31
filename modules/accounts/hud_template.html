@@ -659,7 +659,7 @@ kbd {
   function defaultActionFor(pid) {
     const m = DATA.what_if[pid] || {};
     const keys = Object.keys(m);
-    const preferred = keys.find(k => (m[k].rows_gained || []).length > 0 || (m[k].capabilities_gained || []).length > 0);
+    const preferred = keys.find(k => (m[k].readable_rows_gained || []).length > 0 || (m[k].capabilities_gained || []).length > 0);
     return preferred || keys[0] || "";
   }
   state.simActionKey = defaultActionFor(state.simPrincipal);
@@ -1138,14 +1138,14 @@ kbd {
       (sim.join || []).forEach(gid => {
         if (pPos && pos[gid]) {
           const gPath = svgEl("path", { d: curvePath(pPos, pos[gid]), class: "conduit conduit-sim-gain" });
-          gPath.appendChild(svgEl("title", null, "WHAT-IF JOIN: " + sim.who + " -> " + gid + " (+" + sim.rows_gained.length + " rows)"));
+          gPath.appendChild(svgEl("title", null, "WHAT-IF JOIN: " + sim.who + " -> " + gid + " (+" + sim.readable_rows_gained.length + " rows)"));
           edgeLayer.appendChild(gPath);
         }
       });
       (sim.leave || []).forEach(gid => {
         if (pPos && pos[gid]) {
           const lPath = svgEl("path", { d: curvePath(pPos, pos[gid]), class: "conduit conduit-sim-loss" });
-          lPath.appendChild(svgEl("title", null, "WHAT-IF LEAVE: " + sim.who + " -/-> " + gid + " (-" + sim.rows_lost.length + " rows)"));
+          lPath.appendChild(svgEl("title", null, "WHAT-IF LEAVE: " + sim.who + " -/-> " + gid + " (-" + sim.readable_rows_lost.length + " rows)"));
           edgeLayer.appendChild(lPath);
         }
       });
@@ -1393,15 +1393,15 @@ kbd {
         const w = opts[k];
         const verb = k.startsWith("join:") ? "JOIN " : "LEAVE ";
         const g = k.split(":").slice(1).join(":");
-        const o = el("option", { value: k }, verb + g + " (+" + w.rows_gained.length + "/-" + w.rows_lost.length + " rows)");
+        const o = el("option", { value: k }, verb + g + " (+" + w.readable_rows_gained.length + "/-" + w.readable_rows_lost.length + " rows)");
         if (k === state.simActionKey) o.selected = true;
         selA.appendChild(o);
       });
       selA.addEventListener("change", () => {
         state.simActionKey = selA.value;
         const w = opts[selA.value];
-        playSfx(w && w.rows_lost.length > w.rows_gained.length ? "loss" : "gain");
-        toast("What-If preview: +" + w.rows_gained.length + " / -" + w.rows_lost.length + " rows (nothing written)");
+        playSfx(w && w.readable_rows_lost.length > w.readable_rows_gained.length ? "loss" : "gain");
+        toast("What-If preview: +" + w.readable_rows_gained.length + " / -" + w.readable_rows_lost.length + " rows (nothing written)");
         renderAll();
       });
       ctrl.appendChild(selA);
@@ -1411,15 +1411,15 @@ kbd {
       if (sim) {
         const dg = el("div", { class: "delta-grid" });
         const gBox = el("div", { class: "delta-box" });
-        gBox.appendChild(el("div", { class: "field-label" }, "ROWS GAINED"));
-        gBox.appendChild(el("div", { class: "delta-num delta-gain" }, "+" + sim.rows_gained.length));
-        gBox.appendChild(el("div", { class: "hover-kv" }, sim.rows_gained.slice(0, 5).join(", ") || "none"));
+        gBox.appendChild(el("div", { class: "field-label" }, "READABLE ROWS GAINED"));
+        gBox.appendChild(el("div", { class: "delta-num delta-gain" }, "+" + sim.readable_rows_gained.length));
+        gBox.appendChild(el("div", { class: "hover-kv" }, sim.readable_rows_gained.slice(0, 5).join(", ") || "none"));
         dg.appendChild(gBox);
 
         const lBox = el("div", { class: "delta-box" });
-        lBox.appendChild(el("div", { class: "field-label" }, "ROWS LOST"));
-        lBox.appendChild(el("div", { class: "delta-num delta-loss" }, "-" + sim.rows_lost.length));
-        lBox.appendChild(el("div", { class: "hover-kv" }, sim.rows_lost.slice(0, 5).join(", ") || "none"));
+        lBox.appendChild(el("div", { class: "field-label" }, "READABLE ROWS LOST"));
+        lBox.appendChild(el("div", { class: "delta-num delta-loss" }, "-" + sim.readable_rows_lost.length));
+        lBox.appendChild(el("div", { class: "hover-kv" }, sim.readable_rows_lost.slice(0, 5).join(", ") || "none"));
         dg.appendChild(lBox);
         body.appendChild(dg);
 
@@ -1430,7 +1430,7 @@ kbd {
           ? colChanges.map(([a, pair]) => a + ": " + pair[0] + " -> " + pair[1]).join("; ") : "none")));
         det.appendChild(el("div", { class: "hover-kv", style: "margin-top:4px" }, "Capabilities gained: " + ((sim.capabilities_gained || []).join(", ") || "none")));
         det.appendChild(el("div", { class: "hover-kv", style: "margin-top:4px" }, "Capabilities lost: " + ((sim.capabilities_lost || []).join(", ") || "none")));
-        det.appendChild(el("div", { class: "hover-kv", style: "margin-top:6px" }, "Receipt: " + sim.receipt + " · written=" + String(sim.written)));
+        det.appendChild(el("div", { class: "hover-kv", style: "margin-top:6px" }, "Read-only preview · no receipt recorded"));
         body.appendChild(det);
       }
     } else if (state.mode === "audit") {

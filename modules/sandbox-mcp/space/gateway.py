@@ -145,7 +145,7 @@ class Model:
         if not os.path.exists(f):   # fail closed: never an unchecked download at run time (C49-F09)
             return None
         return [self.exe, "-m", f] + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
-                                   "--alias", S["studio_model"], "--jinja"]
+                                   "-np", S["model_workers"], "--alias", S["studio_model"], "--jinja"]
 
     def start(self):
         with self.lock:
@@ -281,9 +281,15 @@ def chat_request(body):
     return out
 
 
-def make_handler(boxes, limiter, page, model_url, model=None):
+def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queue=None, wait=None):
     # threaded, so a slow model answer never holds up the page or /mcp; every sandbox call goes to one worker thread
     one = ThreadPoolExecutor(max_workers=1)
+    # the model answers model_workers asks at a time and model_queue more may wait for it; the rest hear it's busy,
+    # so server threads never pile up on llama-server (audit3 CW-P2-2). The numbers are space.csv rows.
+    workers = int(S["model_workers"]) if workers is None else workers
+    queue = int(S["model_queue"]) if queue is None else queue
+    wait = float(S["model_wait_seconds"]) if wait is None else wait
+    admit, slots = threading.BoundedSemaphore(workers + queue), threading.BoundedSemaphore(workers)
     Base = serve.make_handler(boxes, run=lambda f, *a: one.submit(f, *a).result())
 
     class H(Base):
@@ -406,7 +412,21 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                 return self.send(400, {"error": {"message": body}})
             if not limiter.ok(self.visitor()):
                 return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
-            return self.forward("POST", json.dumps(body).encode())
+            return self.bounded(json.dumps(body).encode())
+
+        def bounded(self, data):
+            """Forward one chat ask inside the model's bounds (CW-P2-2): a full queue is a 503 at once, a long wait a 503."""
+            if not admit.acquire(blocking=False):
+                return self.send(503, {"error": {"message": "The model is busy with other visitors' asks; Studio's fallbacks will plan this one"}})
+            try:
+                if not slots.acquire(timeout=wait):
+                    return self.send(503, {"error": {"message": "The model is busy: waited %d s; Studio's fallbacks will plan this one" % wait}})
+                try:
+                    return self.forward("POST", data)
+                finally:
+                    slots.release()
+            finally:
+                admit.release()
 
         def do_OPTIONS(self):
             self.send_response(204)

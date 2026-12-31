@@ -14,6 +14,7 @@ The choices, the reply contract and the gates are rows. `byom.js` only reads the
 | `browser_models.csv` | a model that can run inside the tab (WebLLM): its download and memory size (WebLLM 0.2.89's own figure), what it's good for, and which is the default |
 | `choice_aliases.csv` | a plain synonym a model may write for a choice (`bar` for `bars`), read as what it means and named in the log |
 | `title_claims.csv` | a promise a tile's title can make (Top 5, sorted descending) and the setting it needs: a missing setting takes it, a contradicting one is held by the claims gate |
+| `../relay/*.csv` | the provider row `relay`: a visitor's own AI chat (ChatGPT, Claude, Gemini…) by copy and paste, with its sites, two looks and words as rows ([relay](../relay/README.md)) |
 | `not_chat.csv` | a name pattern for models that can't plan (embedding, reranking, speech), left out of the Model box and `derpy ai` |
 
 How a plan travels: the prompt is written from `contract.csv`, the field list (names, roles, grains, approvals,

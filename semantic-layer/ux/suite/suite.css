@@ -11,7 +11,7 @@ body.loading #view{opacity:.45;transition:opacity 120ms var(--ease)}
 #menubar{position:fixed;top:0;left:0;right:0;height:38px;display:flex;align-items:center;gap:2px;padding:0 10px;z-index:40;background:var(--panelbg);backdrop-filter:blur(var(--blur));border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform var(--ms) var(--ease);box-shadow:0 2px 12px rgba(0,0,0,.08)}
 body.menu-on #menubar,body[data-pin="1"] #menubar{transform:none}
 body.menu-on #lip{opacity:0}
-.brand{font-weight:700;margin-right:10px;letter-spacing:.2px}
+.brand{font-weight:700;margin-right:10px;letter-spacing:.2px;white-space:nowrap}
 .mgroup{position:relative}
 .mbtn{padding:6px 10px;border-radius:var(--r)}
 .mbtn:hover,.mgroup.open .mbtn{background:var(--line)}

@@ -418,5 +418,16 @@ class Consult(unittest.TestCase):
             self.assertIn(frag, bad)
 
 
+class AddingChange(unittest.TestCase):
+    def test_steps_follow_checks_and_preserve_other_sections(self):
+        with open(os.path.join(pl.HERE, 'README.md'), encoding='utf-8') as fh:
+            doc = fh.read()
+        section = doc.split('## Adding a change\n')[1].split('The log is append-only')[0]
+        for name in ('consult.csv', 'C08', 'latest.md', 'catch-up.csv'):
+            self.assertIn(name, section)
+        self.assertEqual(pl.with_steps(doc.replace('consult.csv', 'wrong', 1)), doc)
+        self.assertEqual(pl.with_steps(doc + 'tail'), doc + 'tail')
+
+
 if __name__ == "__main__":
     unittest.main()

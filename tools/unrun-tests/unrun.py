@@ -159,7 +159,8 @@ def _runs_on_pull_request(doc):
     push to it), MISSING when the document declares no `on:` at all (test fixtures; tools/unrun-tests checks that
     every committed workflow declares one), else False. YAML 1.1 reads a bare `on` key as True, so both count.
     pull_request_target runs the base branch's code, not the pull request's, so it never counts. A `types:` list
-    must keep opened and synchronize, `branches:` must name master, `*` or `**`, and `branches-ignore:` leaves
+    must keep opened and synchronize, `branches:` must name master, `*` or `**` after its last negative pattern, and
+    `branches-ignore:` leaves
     nothing plain. `paths:` filters are allowed (a narrower known gap, see README)."""
     keys = [k for k in ("on", True) if k in doc]
     if not keys:
@@ -182,18 +183,33 @@ def _runs_on_pull_request(doc):
             return False
     if "branches" in pr:
         branches = _as_list(pr["branches"])
-        if branches is None or not any(b in PR_BRANCHES_OK for b in branches):
+        if branches is None or not all(isinstance(b, str) for b in branches):
+            return False
+        # GitHub reads branch patterns in order, so a later exclusion can undo a match (["**", "!master"]).
+        # Any negative pattern clears credit until a later master, * or ** restores it; no guessing which globs
+        # match master, so an unrelated trailing exclusion costs one extra fallback run (codex-derpy C96 review).
+        included = False
+        for pattern in branches:
+            if pattern.startswith("!"):
+                included = False
+            elif pattern in PR_BRANCHES_OK:
+                included = True
+        if not included:
             return False
     return True
 
 
 def _continues_on_error(obj):
-    """True unless a job or step omits `continue-on-error` or sets it to the YAML boolean false: with it, a failing
-    test fails nothing, so the step can't vouch for the file. Any expression or string (matrix.experimental, even
-    `${{ false }}` or a quoted "false") fails closed to the fallback, as does null or 0 (codex-derpy C96 rows)."""
+    """True unless a job or step omits `continue-on-error` or sets it to false, either the YAML boolean or the
+    constant expression `${{ false }}` (no input can change it): otherwise a failing test fails nothing, so the
+    step can't vouch for the file. Any other expression (matrix.experimental, inputs.x) or string (even a quoted
+    "false") fails closed to the fallback, as does null or 0 (codex-derpy C96 rows and overlap check)."""
     if not isinstance(obj, dict):
         return False
-    return obj.get("continue-on-error", False) is not False
+    val = obj.get("continue-on-error", False)
+    if val is False:
+        return False
+    return not (isinstance(val, str) and re.fullmatch(r"\$\{\{\s*false\s*\}\}", val, re.I))
 
 
 def _job_needs(job):

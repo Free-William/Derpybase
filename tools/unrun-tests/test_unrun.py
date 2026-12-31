@@ -1234,6 +1234,15 @@ class UnrunTests(unittest.TestCase):
             self.assertEqual(unrun.plan([path], text(on), []), ([], []), on)
         for on in withhold:
             self.assertEqual(unrun.plan([path], text(on), []), ([path], []), on)
+        # GitHub reads branches: in order, so a later exclusion undoes an earlier match (codex-derpy C96 review).
+        for branches, fallback in [
+            (["**", "!master"], True), (["master", "!m*"], True), (["*", "!**"], True),
+            (["**", "!master", "master"], False), (["master", "release/**"], False),
+            (["**", "!release/**"], True),  # conservative when the exclusion is unrelated
+            (["master", 42], True),
+        ]:
+            workflow = text({"pull_request": {"branches": branches}})
+            self.assertEqual(unrun.plan([path], workflow, []), ([path] if fallback else [], []), branches)
         # A bare `on:` key reads as YAML 1.1 True: both spellings count the same.
         self.assertEqual(unrun.plan([path], "on: push\njobs: {a: {runs-on: ubuntu-latest, steps: [{run: python test_x.py}]}}", []),
                          ([path], []))
@@ -1259,14 +1268,15 @@ class UnrunTests(unittest.TestCase):
         # pass the workflow while still taking credit. Only absent or provably false values credit.
         path = "test_x.py"
         for val in (True, "true", "${{ true }}", "${{ matrix.experimental }}", 1, "yes", "", None,
-                    "false", "FALSE", "${{ false }}", "${{  false  }}", 0):
+                    "false", "FALSE", "${{ 'false' }}", "${{ false && true }}", "${{ false }} ", "x ${{ false }}", 0):
             for scope in ("job", "step"):
                 st = {"run": "python " + path}
                 jb = {"runs-on": "ubuntu-latest", "steps": [st]}
                 (jb if scope == "job" else st)["continue-on-error"] = val
                 doc = {"on": "pull_request", "jobs": {"check": jb}}
                 self.assertEqual(unrun.plan([path], yaml.safe_dump(doc), []), ([path], []), f"{scope} {val!r}")
-        for val in (False,):
+        # `${{ false }}` has no input that can change it, so it credits like the boolean (codex-derpy overlap check).
+        for val in (False, "${{ false }}", "${{  false  }}", "${{ FALSE }}"):
             for scope in ("job", "step"):
                 st = {"run": "python " + path}
                 jb = {"runs-on": "ubuntu-latest", "steps": [st]}

@@ -7,3 +7,5 @@ job-expression,${{ matrix.experimental }},,0
 step-expression,,${{ inputs.optional }},0
 job-null,null,,0
 step-zero,,0,0
+job-constant-false,${{ false }},,1
+step-constant-false,,${{ false }},1

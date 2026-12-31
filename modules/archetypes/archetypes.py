@@ -146,6 +146,15 @@ def chain_packet(names, task, annotate=False, cap=4):
     return "\n\n".join(parts)
 
 
+def pass_packet(n, kin, task):
+    """Packet for one pass of the three-pass chain (rows/three-pass.csv). kin 'plain' means no card."""
+    r = {x["pass"]: x for x in rows("three-pass.csv")}[str(n)]
+    who = DEFAULT if kin == "plain" else card(kin)
+    return "\n\n".join([f"PASS {n} of 3: {r['name']}.", who,
+                         f"Read: {r['reads']}.", f"Do: {r['does']}.", f"Write: {r['writes']}.",
+                         f"Why this pass exists: {r['why']}.", f"TASK:\n{task}"])
+
+
 WORD = re.compile(r"[a-z]+")
 STOP = set("a an the and or of to in on it its is what who how does do can we this that with for from by as be at "
            "if one me you your their they them there people person thing things".split())
@@ -223,6 +232,10 @@ if __name__ == "__main__":
         if len(args) < 2:
             sys.exit("usage: chain [--annotate] [--cap N] A [B ...] TASKFILE")
         print(chain_packet(args[:-1], Path(args[-1]).read_text(encoding="utf-8"), annotate, cap))
+    elif cmd == "pass":
+        if len(sys.argv) != 5:
+            sys.exit("usage: pass N KIN|plain TASKFILE")
+        print(pass_packet(int(sys.argv[2]), sys.argv[3], Path(sys.argv[4]).read_text(encoding="utf-8")))
     elif cmd == "arms":
         sim, members, arm_rows = arms(sys.argv[2])
         outd = HERE / "out"; outd.mkdir(exist_ok=True)

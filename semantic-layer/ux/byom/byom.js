@@ -332,7 +332,7 @@ async function build(raw, text, who){
 }
 
 // ---------------------------------------------------------------- the picker by the ask box
-const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
+const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
 const KIND = {builtin: 'Built in', relay: 'Your own AI chat (copy and paste: no key, nothing to install)', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){

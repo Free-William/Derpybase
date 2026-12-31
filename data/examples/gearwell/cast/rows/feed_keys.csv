@@ -1,0 +1,21 @@
+feed,family,key,column,one_row_is,label
+CCLF1,CCLF (Medicare via CMS),mbi,bene_mbi_id,a Part A claim header,CCLF1 Part A headers
+CCLF2,CCLF (Medicare via CMS),mbi,bene_mbi_id,a Part A revenue line,CCLF2 revenue lines
+CCLF3,CCLF (Medicare via CMS),mbi,bene_mbi_id,a Part A procedure,CCLF3 procedures
+CCLF4,CCLF (Medicare via CMS),mbi,bene_mbi_id,a Part A diagnosis,CCLF4 diagnoses
+CCLF5,CCLF (Medicare via CMS),mbi,bene_mbi_id,a Part B physician line,CCLF5 physician lines
+CCLF6,CCLF (Medicare via CMS),mbi,bene_mbi_id,a DME line,CCLF6 equipment
+CCLF7,CCLF (Medicare via CMS),mbi,bene_mbi_id,a Part D fill,CCLF7 pharmacy
+CCLF8,CCLF (Medicare via CMS),mbi,bene_mbi_id,a monthly demographics row,CCLF8 demographics
+CCLF9,CCLF (Medicare via CMS),mbi,crnt_num,an old-to-new Medicare id,CCLF9 id cross-reference
+MCD_ROSTER,State Medicaid (834 / 820),medicaid,medicaid_id,a monthly roster row,834 roster
+CAP_820,State Medicaid (834 / 820),medicaid,medicaid_id,a capitation payment or take-back,820 capitation
+MCD_CLAIMS,Plan claims system,medicaid,medicaid_id,a Medicaid claim line,Medicaid claims
+CMS_RISK,CMS risk report,mbi,mbi,a monthly risk payment,CMS risk report
+ADT,HIE (HL7 v2 ADT),medicaid,plan_member_id,an admit / discharge / transfer message,ADT messages
+FHIR_HIE,HIE (FHIR bulk export),fhir,,a FHIR resource (Patient / Encounter / Condition),FHIR resources
+MDS,Nursing homes (MDS),medicaid,resident_medicaid_id,a nursing home assessment,MDS assessments
+ATTRIB,Plan provider data,medicaid,medicaid_id,a monthly PCP attribution,PCP attribution
+CARE_MGMT,Plan care management,medicaid,member_medicaid_id,a care management contact,Care management
+IMMUNIZ,County immunization registry,medicaid,member_medicaid_id,a registry shot,Immunization registry
+CHART_REVIEW,Plan quality team,medicaid,member_medicaid_id,a chart review finding,Chart review

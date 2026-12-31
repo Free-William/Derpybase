@@ -33,7 +33,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <script>
 const x = document.getElementById('x'), m = document.querySelector('main');
 let d = {}; try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))) } catch (e) {}
-const esc = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function render() {
   document.getElementById('t').textContent = d.title || document.getElementById('t').textContent || 'Derpy';
   document.getElementById('w').textContent = d.what || '';

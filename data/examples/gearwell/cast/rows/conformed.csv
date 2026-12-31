@@ -1,0 +1,11 @@
+feed,label,sql
+CCLF1,current Part A claims,"SELECT count(*) FROM c_claim WHERE src = 'A' AND mbi IN (SELECT mbi FROM c_mbi WHERE member = :m)"
+CCLF5,current Part B claims,"SELECT count(*) FROM c_claim WHERE src = 'B' AND mbi IN (SELECT mbi FROM c_mbi WHERE member = :m)"
+CCLF6,current DME claims,"SELECT count(*) FROM c_claim WHERE src = 'D' AND mbi IN (SELECT mbi FROM c_mbi WHERE member = :m)"
+MCD_CLAIMS,current Medicaid claims,"SELECT count(*) FROM c_claim WHERE src = 'M' AND medicaid_id = :m"
+MCD_ROSTER,coverage spans,"SELECT count(*) FROM c_member_span WHERE medicaid_id = :m"
+CAP_820,capitation months,"SELECT count(*) FROM a_cap_month WHERE member = :m"
+CCLF8,Medicare ids pointed at this member,"SELECT count(*) FROM c_mbi WHERE member = :m"
+ADT,stays and ED visits (merged),"SELECT count(*) FROM a_stay WHERE member = :m"
+FHIR_HIE,HIE encounters (newest version each),"SELECT count(*) FROM c_hie_encounter WHERE member = :m"
+CMS_RISK,risk years recomputed,"SELECT count(*) FROM a_risk WHERE member = :m"

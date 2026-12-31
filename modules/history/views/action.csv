@@ -63,7 +63,7 @@ NQoKtrmU4xWepCTTCcfaQ3,Refresh the README for launch,2026-12-07T01:45:55Z,2026-1
 5PtQayiK4UD8Zw7sqjp7vd,Write daily Habitat histories,2026-12-07T03:23:27Z,,,,,,,0,0,0,0,0,0,0,0,0,0,0,none cited,
 DNXtkAZQwgPyjEUnYB2BrN,Plan modules that turn requirements into dashboards,2026-12-07T03:23:33Z,2026-12-07T03:40:01Z,,,0.27,,,1,0,1,0,0,0,0,0,0,0,0,none cited,127
 8khuyqReAaiasQNWBu1YTS,Find what existing code could serve more broadly,2026-12-07T03:30:54Z,,,,,,,0,0,0,0,0,0,0,0,0,0,0,none cited,
-2V8jpofrFdZg1TTPEWEnaM,Bring credited artists' songs into Groovy,2026-12-07T03:51:14Z,2026-12-07T04:41:07Z,2026-12-07T05:21:23Z,2026-12-07T23:10:08Z,0.83,1.5,5.84,11,10,1,0,0,0,77,0,208,0,0,"CI re-ran 77 checks on the final commit, all green; 208 tests/checks cited",129 138 140 142 150 155 162 166 170 171 173
+2V8jpofrFdZg1TTPEWEnaM,Bring credited artists' songs into Groovy,2026-12-07T03:51:14Z,2026-12-07T04:41:07Z,2026-12-07T05:21:23Z,2026-12-07T23:10:08Z,0.83,1.5,5.84,11,10,1,1,3,2,77,0,208,0,0,"CI re-ran 77 checks on the final commit, all green; 208 tests/checks cited",129 138 140 142 150 155 162 166 170 171 173
 2mtDXa6E84LAUXB1EFP7Ki,Design games built on DERPYBase data,2026-12-07T04:22:14Z,,,,,,,0,0,0,0,0,0,0,0,0,0,0,none cited,
 PzANnLrwGtChTPP7RuHDH2,(title awaits a neutral rewrite),2026-12-07T04:26:41Z,2026-12-07T04:42:33Z,,,0.26,,,4,0,4,0,0,0,28,0,0,0,0,"CI re-ran 28 checks on the final commit, all green",130 131 133 134
 KGjHMxBh6TXoDiNdZmNnyM,Make Studio's UX adapt to the task,2026-12-07T05:54:50Z,2026-12-07T06:56:04Z,2026-12-07T07:07:54Z,2026-12-07T07:07:54Z,1.02,1.22,0.2,1,1,0,0,0,0,8,0,0,0,0,"CI re-ran 8 checks on the final commit, all green",143

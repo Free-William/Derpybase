@@ -89,3 +89,16 @@ closed, 2. test_qa1.py checks that.
   the wrong total. Q16 is a miss in our own set: gold gD1 never checks "in April", and the fixture has no row that
   would catch that. Set v2 gets algorithm-buster rows.
 - Harness: whole-number typing no longer turns "-0" into 0 (BR1 note).
+
+## Gap Q10 fixed (12-31): a held row test holds the answer
+
+Before this change, `keep`, `count where`, `any where` and `share where` dropped a row whose test was held, as if
+it said no. That was Derpish's "missing counts as no" rule from PR 493. Now they hold the whole answer and join
+every reason, as `every where` already did, and the interpreter, generated Python and SQLite agree. BR1's garden
+case (a pantry row with a blank or impossible picked day) used to give 3050 in all three engines. Now all three hold.
+
+The old rule isn't deleted. It is a saved option of decision fork `tongue-held-row-test` (modules/forks), with the
+condition for revisiting it. Nine core tests that pinned the old rule now expect the hold. Two packs that leaned on
+it now say what they mean: the judged-events desk uses `set aside` for labels it can't read, and walk's
+`find measure` checks whether a caption is there before comparing it. Studio's `checked keep only` was already the
+strict form. Its plain `keep only` now holds when a row's test is held.

@@ -675,10 +675,17 @@ class Rights(unittest.TestCase):
             self.assertEqual(len(logins), len(set(logins)))      # each person in exactly one role (no RLS/OLS mixing)
 
     def test_mask_and_aggregate_only_go_out_stricter(self):
+        # one aggregate-only column beside columns alice reads: it goes over hidden. Someone who may only aggregate
+        # every column (dana) gets no role at all, and the receipt says so (C86-R3)
+        r.propose_and_approve(self.c, "alice-agg", [{"entity": "col:alice-amount", "attr": "rights." + a, "value": v} for a, v in
+                                                    (("principal", "user:alice"), ("applies_to", "claim"),
+                                                     ("attr", "claim.amount"), ("treatment", "aggregate_only"))],
+                              NOW, "user:pat", "user:sam", NOW)
         with tempfile.TemporaryDirectory() as out:
             rec = r.write_powerbi(self.c, "claim", "Claims", out, NOW)
             self.assertTrue(any(s["ours"] == "mask" and s["power_bi"] == "hidden (OLS)" for s in rec["stricter"]))
-            self.assertTrue(any(s["ours"] == "aggregate_only" for s in rec["stricter"]))
+            self.assertTrue(any(s["ours"] == "aggregate_only" and s["column"] == "claim.amount" for s in rec["stricter"]))
+            self.assertEqual([x["login"] for x in rec["not_exported"]], ["dana@heronwood.example"])
             alice_role = next(n for n, v in rec["roles"].items() if "alice@heronwood.example" in v["members"])
             text = open(os.path.join(out, "roles", alice_role + ".tmdl"), encoding="utf-8").read()
             self.assertIn("\n\t\tcolumnPermission member\n\t\t\tmetadataPermission: none", text)
@@ -690,9 +697,11 @@ class Rights(unittest.TestCase):
             rec = r.write_tableau(self.c, "claim", "claim.id", out, NOW)
             with open(os.path.join(out, "Entitlements (exact).csv"), encoding="utf-8") as f:
                 pairs = {(x["Login"], x["Key"]) for x in csv.DictReader(f)}
+            left_out = {x["login"] for x in rec["not_exported"]}
+            self.assertEqual(left_out, {"dana@heronwood.example"})   # aggregate only: no row keys (C86-R3)
             for p in snap.principals():
                 login = snap.ents[p]["login"]
-                want = {e for e, d in snap.visible(p, "claim").items() if d["visible"]}
+                want = set() if login in left_out else {e for e, d in snap.visible(p, "claim").items() if d["visible"]}
                 self.assertEqual({key for lg, key in pairs if lg == login}, want, p)
             self.assertEqual(rec["columns"]["alice@heronwood.example"], {"claim.dx": "hide", "claim.member": "mask"})
             self.assertEqual(rec["filter"], "USERNAME() = [Login]")

@@ -58,6 +58,19 @@ def _rights_on(conn, at, on=None):
     return rt.Rights(conn, known_at=at, on=on or _iso_date(at))
 
 
+class _Acting:
+    """Whether someone may act, asked on the day they act and on the day the call names: a capability counts only
+    if both grant it. A grant that ended can't come back through an earlier `on`, and one that hasn't started can't
+    through a later one (C86-A1, antigravity 12-31)."""
+
+    def __init__(self, conn, at, on=None):
+        self.snaps = [_rights_on(conn, at, d) for d in sorted({_iso_date(at), on or _iso_date(at)})]
+
+    def can(self, who, cap, obj):
+        answers = [s.can(who, cap, obj) for s in self.snaps]
+        return next((a for a in answers if not a["allowed"]), answers[0])
+
+
 # ----------------------------------------------------------------- install, propose, approve
 def install(conn, at):
     """The dictionary for acct.* and req.* attributes (the rights module must already be installed)."""
@@ -91,7 +104,7 @@ def approve(conn, entity, by, decision_id, at, on=None):
     a = approver_for(entity)
     if a is None:
         raise k.Refusal(["no approvers row covers %s, so nobody may approve it here" % entity])
-    snap = _rights_on(conn, at, on)
+    snap = _Acting(conn, at, on)
     proposers = _proposers(conn, entity)
     problems = []
     if by in proposers:
@@ -321,8 +334,8 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
     """What p would gain and lose if they joined or left groups, before anyone proposes it. Nothing is written to the
     store and no values are shown: only which rows, columns and capabilities change. Only someone who may audit or
     set rights can ask."""
+    _require(_Acting(conn, at, on), asker, ("audit_rights", "set_rights"), "rights")   # the asker asks today (C86-A1)
     snap = _rights_on(conn, at, on)
-    _require(snap, asker, ("audit_rights", "set_rights"), "rights")
     if p not in snap.principals() or not snap.ents[p]["_approved"]:
         raise k.Refusal(["%s isn't an approved principal" % p])
     # Whether p's account is active is the rights module's own answer (one active account beside a closed old one is
@@ -646,7 +659,7 @@ def _decide_correction_locked(ctx, by, approve_it, decision_id):
     ent, attr = ctx["target"]
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this correction and can't also decide it" % by])
-    if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
+    if not _Acting(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
         raise k.Refusal(["%s doesn't hold correct_data, so can't decide a correction" % by])
     pending = _pending_correction(ctx["conn"], ent, attr)
     if (len(pending) != 1 or (ent, attr, *pending[0]) != ctx.get("correction")
@@ -714,7 +727,7 @@ def _review_matches(ctx, digest):
 def approve_erase(ctx, by, approve_it, decision_id, digest=None):
     """The person step for forget: someone holding erase_data, who didn't ask, approves the exact list they reviewed
     (its digest, from check_retention). A no ends the request."""
-    snap = _rights_on(ctx["conn"], ctx["at"], ctx.get("on"))
+    snap = _Acting(ctx["conn"], ctx["at"], ctx.get("on"))
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
     if not snap.can(by, "erase_data", "requests")["allowed"]:
@@ -831,7 +844,7 @@ def close_account(ctx, by, approve_it, decision_id):
     if not pending:
         return True, "%s was already closed" % subject
     # deciding either way takes set_accounts and someone other than who proposed the closing (break-it C86 F5)
-    if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "set_accounts", "accounts")["allowed"]:
+    if not _Acting(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "set_accounts", "accounts")["allowed"]:
         raise k.Refusal(["%s doesn't hold set_accounts, so can't decide closing %s" % (by, subject)])
     if by in _proposers(ctx["conn"], subject):
         raise k.Refusal(["%s proposed closing %s and can't also decide it" % (by, subject)])
@@ -858,8 +871,8 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     waiting on a person step (finish it with resume_request) or failed at a named step."""
     import steps as st
     on = on or _iso_date(at)
+    _require(_Acting(conn, at, on), by, ("handle_requests",), "requests")   # the handler acts today (C86-A1)
     snap = _rights_on(conn, at, on)
-    _require(snap, by, ("handle_requests",), "requests")
     if req_id in _closed_requests(conn, at):   # a refused or finished run stays ended: ask again for a new run (C86-A3)
         raise k.Refusal(["%s is already closed; a new request is needed to run it again" % req_id])
     accts = Accounts(conn, known_at=at, on=on)
@@ -890,12 +903,17 @@ def resume_request(conn, state, by, at, **decision):
         problem = "the person can't act at %s, before the request was handled at %s" % (at, ctx["at"])
     if problem:
         raise k.Refusal([problem])
-    before = (ctx["at"], ctx.get("on"))
+    keys = ("at", "on", "rights", "accounts")
+    before = {key: ctx.get(key) for key in keys}
     ctx["at"], ctx["on"] = at, max(ctx.get("on") or "", _iso_date(at))
+    # the steps after this one read the rights and accounts as they stand now, not as they stood when the run began:
+    # a grant that ended or an account suspended in between counts (C86-A4, antigravity 12-31)
+    ctx["rights"] = _rights_on(conn, at, ctx["on"])
+    ctx["accounts"] = Accounts(conn, known_at=at, on=ctx["on"])
     try:
         return _resume_at(conn, state, by, decision)
     except Exception:   # a refusal or a bad call (Antigravity's note): either way the request stays as it was
-        ctx["at"], ctx["on"] = before
+        ctx.update(before)
         raise
 
 
@@ -910,7 +928,7 @@ def _resume_at(conn, state, by, decision):
         # any other step a person does: someone who may handle requests, and neither the asker nor the person (DSAR-04)
         if by in (ctx["req"].get("req.asked_by"), ctx.get("subject_principal")):
             raise k.Refusal(["%s asked for this request or is its subject, so can't do its %s step" % (by, s["step"])])
-        _require(_rights_on(conn, ctx["at"], ctx.get("on")), by, ("handle_requests",), "requests")
+        _require(_Acting(conn, ctx["at"], ctx.get("on")), by, ("handle_requests",), "requests")
         decision.setdefault("detail", "done by %s" % by)
     return _record_end(conn, st.resume(state, TOOLS, _receipt(conn, state["ctx"]["req_id"]), fn, **decision), ctx["at"])
 

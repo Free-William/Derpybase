@@ -913,6 +913,82 @@ class MasterBreakIt(unittest.TestCase):
             ac.handle(self.c, "req:f-reopen", "user:pat", "2026-12-12T06:15Z")
         self.assertTrue(ac.Accounts(self.c, known_at="2026-12-12T06:20Z", on=TODAY).accounts().get("acct:m06"))
 
+    def grant(self, grants, **span):
+        """Erin's grants (id, object, capability), all approved in one batch, each with the same span."""
+        rt.propose_and_approve(self.c, "erin-grants", [dict(span, entity=gid, attr="rights." + a, value=v)
+                                                       for gid, obj, cap in grants for a, v in
+                                                       (("principal", "user:erin"), ("object", obj), ("capability", cap),
+                                                        ("effect", "allow"))],
+                               "2026-12-06T09:00Z", "user:pat", "user:sam", "2026-12-06T09:05Z")
+
+    def test_a1_an_earlier_on_does_not_bring_back_an_ended_grant(self):
+        self.grant([("grant:erin-accts", "accounts", "set_accounts"), ("grant:erin-aud", "rights", "audit_rights"),
+                    ("grant:erin-hr", "requests", "handle_requests")], valid_to="2026-12-08")
+        ac.propose(self.c, "evil-si", [{"entity": "signin:backdate", "attr": a, "value": v} for a, v in
+                                       (("acct.account", "acct:alice"), ("acct.method", "oidc"),
+                                        ("acct.issuer", "https://evil.example"), ("acct.subject", "attacker"))],
+                   NOW, "user:sam")
+        at = "2026-12-12T06:05Z"
+        for on in (None, "2026-12-07"):
+            with self.assertRaises(k.Refusal):
+                ac.approve(self.c, "signin:backdate", "user:erin", "ap-%s" % on, at, on=on)
+            with self.assertRaises(k.Refusal):
+                ac.what_if(self.c, "user:erin", "user:alice", at, on or TODAY, join=["grp:west-analysts"], record=False)
+            with self.assertRaises(k.Refusal):
+                rt.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", at, on=on)
+        ac.ask(self.c, "req:bd", "acct:m06", "see", "user:member-m06", NOW)
+        with self.assertRaises(k.Refusal):
+            ac.handle(self.c, "req:bd", "user:erin", at, on="2026-12-07")
+        self.assertIsNone(ac.sign_in(self.c, "https://evil.example", "attacker", "2026-12-12T06:10Z", on=TODAY)["principal"])
+        # control: someone whose grant runs today still asks about an earlier day
+        self.assertIn("only_user:pat", rt.view_as(self.c, "user:dana", "user:alice", "user:pat", "claim", at, on="2026-12-07"))
+
+    def test_a1_a_later_on_does_not_bring_forward_a_grant_not_yet_started(self):
+        self.grant([("grant:erin-aud", "rights", "audit_rights")], valid_from="2026-12-20")
+        with self.assertRaises(k.Refusal):
+            rt.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", NOW, on="2026-12-21")
+        with self.assertRaises(k.Refusal):
+            ac.what_if(self.c, "user:erin", "user:alice", NOW, "2026-12-21", join=["grp:west-analysts"], record=False)
+
+    def test_a4_a_resumed_run_reads_rights_and_accounts_as_they_stand(self):
+        ac.ask(self.c, "req:stale-1", "acct:m06", "see", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:stale-1", "user:pat", "2026-12-12T06:05Z",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        self.assertEqual(s["status"], "waiting")
+        ac.change_status(self.c, "acct:savant", "suspended", "user:sam", "2026-12-13T09:00Z")
+        ac.approve(self.c, "acct:savant", "user:carol", "susp-sav", "2026-12-13T09:05Z")
+        s = ac.resume_request(self.c, s, "user:pat", "2026-12-15T06:00Z", ok=True)
+        self.assertEqual(s["status"], "done", s.get("why"))
+        viewers = s["ctx"]["answer"]["viewers"]
+        self.assertTrue(viewers)
+        self.assertFalse([e for e, who in viewers.items() if "agent:savant" in who])
+        self.assertEqual(s["ctx"]["rights"].on, "2026-12-15")
+
+    def test_a4_a_refused_resume_puts_the_old_snapshots_back(self):
+        ac.ask(self.c, "req:stale-2", "acct:m06", "see", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:stale-2", "user:pat", "2026-12-12T06:05Z",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        before = (s["ctx"]["rights"], s["ctx"]["accounts"])
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:alice", "2026-12-15T06:00Z", ok=True)
+        self.assertIs(s["ctx"]["rights"], before[0])
+        self.assertIs(s["ctx"]["accounts"], before[1])
+
+    def test_r3_an_aggregate_only_reader_gets_no_row_level_export(self):
+        self.assertTrue(rt.read(self.c, "user:dana", "claim", "project:claims", NOW, on=TODAY, record=False)["refused"])
+        import csv
+        with tempfile.TemporaryDirectory() as td:
+            tab = rt.write_tableau(self.c, "claim", "id", os.path.join(td, "t"), NOW, on=TODAY)
+            pbi = rt.write_powerbi(self.c, "claim", "Claims", os.path.join(td, "p"), NOW, on=TODAY)
+            for path in (os.path.join(td, "t", "Entitlements (exact).csv"), os.path.join(td, "p", "Entitlements.csv")):
+                with open(path, newline="", encoding="utf-8") as f:
+                    logins = {row["Login"] for row in csv.DictReader(f)}
+                self.assertNotIn("dana@heronwood.example", logins)
+                self.assertIn("alice@heronwood.example", logins)   # control: a row reader still goes over
+        self.assertFalse([n for n, info in pbi["roles"].items() if "dana@heronwood.example" in info["members"]])
+        for rec in (tab, pbi):
+            self.assertIn("dana@heronwood.example", [x["login"] for x in rec["not_exported"]])
+
 
 if __name__ == "__main__":
     unittest.main()

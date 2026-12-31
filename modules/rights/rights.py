@@ -462,11 +462,25 @@ def _access(snap, p, obj):
     return snap.can(p, _read_cap(snap, p), obj)
 
 
-def _export_users(snap, kind):
+def _export_users(snap, kind, left_out=None):
+    """The principals an export carries: those read() would answer, so the read capability and at least one column
+    to show or mask. Someone who may only aggregate gets no row-level entitlement: Tableau pairs and a Power BI role
+    would hand them the row keys and small counts that aggregate() suppresses (C86-R3, antigravity 12-31). Each one
+    left out that way goes into `left_out`, for the receipt."""
     objects = [r["object"] for r in read_csv("export-objects.csv") if r["kind"] == kind]
     if len(objects) != 1:
         raise k.Refusal(["expected one export object for %s" % kind])
-    return [p for p in snap.principals() if _access(snap, p, objects[0])["allowed"]]
+    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
+    out = []
+    for p in snap.principals():
+        if not _access(snap, p, objects[0])["allowed"]:
+            continue
+        if any(snap.column(p, kind, a)["treatment"] in ("show", "mask") for a in attrs):
+            out.append(p)
+        elif left_out is not None:
+            left_out.append({"principal": p, "login": (snap.approved_ents.get(p) or {}).get("login"),
+                             "why": "no column to show or mask: aggregate only, never row by row"})
+    return out
 
 
 def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
@@ -606,9 +620,13 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
 def view_as(conn, asker, p, q, kind, at, on=None):
     """What q sees that p doesn't, and the other way round, with the real identity of each (no stand-in). Only
     someone who may audit or set rights can ask, and each ask leaves a receipt (C86 RT-05)."""
-    on = k._read_time(conn, at)[:10] if on is None else on
+    today = k._read_time(conn, at)[:10]
+    on = today if on is None else on
     snap = Rights(conn, known_at=at, on=on)
-    if not any(snap.can(asker, cap, "rights")["allowed"] for cap in ("audit_rights", "set_rights")):
+    # the asker asks today: a grant must hold both today and on the day asked about (C86-A1, antigravity 12-31)
+    now = snap if on == today else Rights(conn, known_at=at, on=today)
+    if not any(snap.can(asker, cap, "rights")["allowed"] and now.can(asker, cap, "rights")["allowed"]
+               for cap in ("audit_rights", "set_rights")):
         raise k.Refusal(["%s holds neither audit_rights nor set_rights on rights" % asker])
     a = {e for e, d in snap.visible(p, kind).items() if d["visible"]}
     b = {e for e, d in snap.visible(q, kind).items() if d["visible"]}
@@ -681,7 +699,8 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     if odd:
         raise k.Refusal(["the Power BI filter can't express %s; export refused" % ", ".join(
             "setting:%s=%s" % (n, snap.setting(n)) for n in odd)])
-    users = _export_users(snap, kind)
+    left_out = []
+    users = _export_users(snap, kind, left_out)
     table, closed = native_entitlements(snap, kind, users)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
     keys = sorted({t["key"] for t in table if t["key"] != "*"})
@@ -696,7 +715,7 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     dax = ("VAR u = USERPRINCIPALNAME()\n\t\t\tVAR mine = FILTER(Entitlements, Entitlements[Login] = u)\n\t\t\tRETURN\n"
            "\t\t\t\tNOT ISEMPTY(FILTER(mine, Entitlements[Effect] = \"allow\" && (%s)))\n"
            "\t\t\t\t&& ISEMPTY(FILTER(mine, Entitlements[Effect] = \"deny\" && (%s)))") % (test, test)
-    profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}}
+    profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}, "not_exported": left_out}
     for p in users:
         login = (snap.approved_ents.get(p) or {}).get("login")
         if not login:
@@ -729,7 +748,8 @@ def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     security), so the receipt names each one."""
     on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
-    users = _export_users(snap, kind)
+    left_out = []
+    users = _export_users(snap, kind, left_out)
     os.makedirs(out_dir, exist_ok=True)
     pairs = []
     for p in users:
@@ -747,7 +767,7 @@ def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     with open(os.path.join(out_dir, "data-source-filter.calc"), "w", encoding="utf-8") as f:
         f.write(calc)
     attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
-    receipt = {"pairs": len(pairs), "filter": calc.strip().splitlines()[-1], "columns": {}}
+    receipt = {"pairs": len(pairs), "filter": calc.strip().splitlines()[-1], "columns": {}, "not_exported": left_out}
     for p in users:
         login = (snap.approved_ents.get(p) or {}).get("login")
         if login:

@@ -3314,5 +3314,60 @@ class SubprocessSafety(unittest.TestCase):
             self.assertEqual(derpy.voices_cli(fake_link, {}, ["--pull"]), 0)
 
 
+class LinkTickOutputBytes(unittest.TestCase):
+    """DERPY 12-30: gh printed a byte Windows' cp1252 can't decode (0x9d). The reader thread died, stdout came
+    back None, json.loads raised TypeError inside publish_queue, and the whole link tick crashed every 5 minutes,
+    so no agent on the box woke. Output is read as UTF-8 with replacement, and one failing step no longer ends the tick."""
+
+    def test_open_pr_reads_non_cp1252_bytes(self):
+        import connect
+        with tempfile.TemporaryDirectory() as t:
+            fake = Path(t) / "fake_gh.py"
+            fake.write_text('import sys\nsys.stdout.buffer.write(b\'[{"number": 7, "html_url": "u", "title": "\\x9d \\xe2\\x80\\x9d"}]\')\n',
+                            encoding="utf-8")
+            real = subprocess.run
+
+            def run(args, **kw):
+                return real([sys.executable, str(fake)] + list(args[1:]), **kw)
+            with mock_patch.object(connect.shutil, "which", return_value="gh"), \
+                    mock_patch.object(connect.subprocess, "run", side_effect=run):
+                self.assertEqual(connect._open_pr("o/r", "box/x/y", "master", "t", "b"), (7, "u"))
+
+    def test_open_pr_no_output_is_a_failed_lookup(self):
+        import connect
+        done = subprocess.CompletedProcess(["gh"], 0, stdout=None, stderr=None)
+        with mock_patch.object(connect.shutil, "which", return_value="gh"), \
+                mock_patch.object(connect.subprocess, "run", return_value=done):
+            self.assertEqual(connect._open_pr("o/r", "box/x/y", "master", "t", "b"), (None, "open PR lookup failed"))
+
+    def test_a_failing_step_does_not_end_the_tick(self):
+        import connect
+
+        def boom(*a, **kw):
+            raise TypeError("the JSON object must be str, bytes or bytearray, not NoneType")
+        got = connect._guarded(boom, {}, "home", "work")
+        self.assertIn("TypeError", got["error"])
+        src = (HERE / "connect.py").read_text(encoding="utf-8")
+        tick = src[src.index("def _tick("):src.index("def majordomo_mod(")]
+        for step in ("post_replies", "publish_queue", "mirror_refs", "team_sync", "majordomo_tick"):
+            self.assertIn("_guarded(%s," % step, tick, step)
+
+    def test_every_text_mode_run_replaces_bad_bytes(self):
+        import ast
+        missing = []
+        for py in sorted(HERE.glob("*.py")):
+            if py.name.startswith("test_"):
+                continue
+            for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Call):
+                    kw = {k.arg: k.value for k in node.keywords if k.arg}
+                    text = kw.get("text") or kw.get("universal_newlines")
+                    if isinstance(text, ast.Constant) and text.value is True:
+                        err = kw.get("errors")
+                        if not (isinstance(err, ast.Constant) and err.value == "replace"):
+                            missing.append("%s:%d" % (py.name, node.lineno))
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()

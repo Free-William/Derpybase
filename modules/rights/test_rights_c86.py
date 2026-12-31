@@ -439,5 +439,42 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
         self.assertIn("refused", out)
 
 
+class Review9687(unittest.TestCase):   # antigravity's review of 9687ba51 (C86, 2026-12-31): R3-B1, A1-R1, PC4
+    def setUp(self):
+        self.c = r.demo()
+
+    def test_r3_b1_a_masked_column_is_no_reason_to_export_rows(self):
+        # dana: aggregate only, plus a mask on claim.member; neither BI tool can mask, so both would hide it
+        r.propose_and_approve(self.c, "dana-mask", [{"entity": "col:dana-mask", "attr": "rights." + a, "value": v}
+                                                     for a, v in (("principal", "user:dana"), ("applies_to", "claim"),
+                                                                  ("attr", "claim.member"), ("treatment", "mask"))],
+                              NOW, "user:pat", "user:sam", NOW)
+        self.assertEqual(r.Rights(self.c, NOW, TODAY).column("user:dana", "claim", "claim.member")["treatment"], "mask")
+        import csv
+        with tempfile.TemporaryDirectory() as td:
+            tab = r.write_tableau(self.c, "claim", "id", os.path.join(td, "t"), NOW, on=TODAY)
+            pbi = r.write_powerbi(self.c, "claim", "Claims", os.path.join(td, "p"), NOW, on=TODAY)
+            with open(os.path.join(td, "t", "Entitlements (exact).csv"), newline="", encoding="utf-8") as f:
+                self.assertNotIn("dana@heronwood.example", {row["Login"] for row in csv.DictReader(f)})
+        self.assertFalse([n for n, info in pbi["roles"].items() if "dana@heronwood.example" in info["members"]])
+        for rec in (tab, pbi):
+            why = [x["why"] for x in rec["not_exported"] if x["login"] == "dana@heronwood.example"]
+            self.assertEqual(len(why), 1)
+            self.assertIn("can't mask", why[0])   # PC4: says why for hide-only and mask-only alike
+
+    def grant_aud(self, **span):
+        r.propose_and_approve(self.c, "erin-aud", [dict(span, entity="grant:erin-aud", attr="rights." + a, value=v)
+                                                   for a, v in (("principal", "user:erin"), ("object", "rights"),
+                                                                ("capability", "audit_rights"), ("effect", "allow"))],
+                              NOW, "user:pat", "user:sam", NOW)
+
+    def test_a1_r1_view_as_asks_on_today_alone(self):
+        self.grant_aud(valid_from="2026-12-10", valid_to="2026-12-20")
+        for on in ("2026-12-07", "2026-12-25"):   # hired since, leaving soon: today's grant covers any day asked about
+            r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", NOW, on=on)
+        with self.assertRaises(k.Refusal):
+            r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", "2026-12-21T06:00Z", on=TODAY)
+
+
 if __name__ == "__main__":
     unittest.main()

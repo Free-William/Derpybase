@@ -469,10 +469,11 @@ def _access(snap, p, obj):
 
 
 def _export_users(snap, kind, left_out=None):
-    """The principals an export carries: those read() would answer, so the read capability and at least one column
-    to show or mask. Someone who may only aggregate gets no row-level entitlement: Tableau pairs and a Power BI role
-    would hand them the row keys and small counts that aggregate() suppresses (C86-R3, antigravity 12-31). Each one
-    left out that way goes into `left_out`, for the receipt."""
+    """The principals an export carries: the read capability and at least one column the BI tool can show. Neither
+    tool can mask, so a masked column is hidden there like an aggregate-only one. Someone with nothing shown gets no
+    row-level entitlement: Tableau pairs and a Power BI role would hand them the row keys and small counts that
+    aggregate() suppresses (C86-R3, antigravity 12-31; mask-only R3-B1, antigravity's 9687ba51 review). Each one left
+    out that way goes into `left_out`, for the receipt."""
     objects = [r["object"] for r in read_csv("export-objects.csv") if r["kind"] == kind]
     if len(objects) != 1:
         raise k.Refusal(["expected one export object for %s" % kind])
@@ -481,11 +482,11 @@ def _export_users(snap, kind, left_out=None):
     for p in snap.principals():
         if not _access(snap, p, objects[0])["allowed"]:
             continue
-        if any(snap.column(p, kind, a)["treatment"] in ("show", "mask") for a in attrs):
+        if any(snap.column(p, kind, a)["treatment"] == "show" for a in attrs):   # BI export: mask can't be kept
             out.append(p)
         elif left_out is not None:
             left_out.append({"principal": p, "login": (snap.approved_ents.get(p) or {}).get("login"),
-                             "why": "no column to show or mask: aggregate only, never row by row"})
+                             "why": "no column the BI tool can show (it can't mask): never row by row"})
     clash = login_clashes(snap)
     if clash:
         raise k.Refusal(clash + ["the BI tool knows a person only by login: export refused"])
@@ -655,10 +656,10 @@ def view_as(conn, asker, p, q, kind, at, on=None):
     today = k._read_time(conn, at)[:10]
     on = today if on is None else on
     snap = Rights(conn, known_at=at, on=on)
-    # the asker asks today: a grant must hold both today and on the day asked about (C86-A1, antigravity 12-31)
+    # The asker asks today: a grant that ended or hasn't started fails today, whatever day `on` names (C86-A1). Read
+    # only, so today alone: an auditor hired since may look back, one leaving soon may look ahead (A1-R1, antigravity)
     now = snap if on == today else Rights(conn, known_at=at, on=today)
-    if not any(snap.can(asker, cap, "rights")["allowed"] and now.can(asker, cap, "rights")["allowed"]
-               for cap in ("audit_rights", "set_rights")):
+    if not any(now.can(asker, cap, "rights")["allowed"] for cap in ("audit_rights", "set_rights")):
         raise k.Refusal(["%s holds neither audit_rights nor set_rights on rights" % asker])
     a = {e for e, d in snap.visible(p, kind).items() if d["visible"]}
     b = {e for e, d in snap.visible(q, kind).items() if d["visible"]}

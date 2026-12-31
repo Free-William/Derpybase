@@ -1028,5 +1028,68 @@ class MasterBreakIt(unittest.TestCase):
             self.assertIn("dana@heronwood.example", [x["login"] for x in rec["not_exported"]])
 
 
+class Review9687(unittest.TestCase):
+    """Antigravity's review of 9687ba51 (C86, 2026-12-31): A1-B1, A4-B1, A1-R1."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def grant(self, who, gid, obj, cap, **span):
+        rt.propose_and_approve(self.c, gid, [dict(span, entity=gid, attr="rights." + a, value=v) for a, v in
+                                             (("principal", who), ("object", obj), ("capability", cap),
+                                              ("effect", "allow"))],
+                               "2026-12-06T09:00Z", "user:pat", "user:sam", "2026-12-06T09:05Z")
+
+    def test_a1_b1_an_earlier_on_does_not_lend_the_requester_an_ended_grant(self):
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests", valid_to="2026-12-08")
+        ac.ask(self.c, "req:sneak", "acct:m06", "see", "user:erin", "2026-12-12T06:06Z")
+        s = ac.handle(self.c, "req:sneak", "user:pat", "2026-12-12T06:07Z", on="2026-12-07")
+        self.assertEqual(s["status"], "failed", s.get("why"))
+        self.assertFalse((s["ctx"].get("answer") or {}).get("records"))
+
+    def test_a1_b1_a_later_on_does_not_lend_the_requester_a_grant_not_yet_started(self):
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests", valid_from="2026-12-20")
+        ac.ask(self.c, "req:early", "acct:m06", "see", "user:erin", "2026-12-12T06:06Z")
+        s = ac.handle(self.c, "req:early", "user:pat", "2026-12-12T06:07Z", on="2026-12-21")
+        self.assertEqual(s["status"], "failed", s.get("why"))
+
+    def test_a1_b1_the_requester_needed_the_grant_on_the_day_they_asked(self):
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests", valid_from="2026-12-13")
+        ac.ask(self.c, "req:before", "acct:m06", "see", "user:erin", "2026-12-12T06:06Z")
+        s = ac.handle(self.c, "req:before", "user:pat", "2026-12-14T06:07Z")
+        self.assertEqual(s["status"], "failed", s.get("why"))
+        # control: asked once the grant runs, the same request goes through
+        ac.ask(self.c, "req:after", "acct:m06", "see", "user:erin", "2026-12-14T06:08Z")
+        s = ac.handle(self.c, "req:after", "user:pat", "2026-12-14T06:09Z")
+        self.assertEqual(s["status"], "done", s.get("why"))
+
+    def test_a4_b1_a_resumed_run_knows_the_subject_an_account_names_now(self):
+        self.grant("user:dana", "grant:dana-hr", "requests", "handle_requests")   # so only her being the subject stops her
+        span = {"valid_from": "2026-12-14"}
+        ac.propose(self.c, "dana2", [dict(span, entity="acct:dana2", attr="acct." + a, value=v) for a, v in
+                                     (("principal", "user:dana"), ("status", "active"), ("label", "Dana 2"))],
+                   "2026-12-12T06:01Z", "user:sam")
+        ac.approve(self.c, "acct:dana2", "user:carol", "ap-d2", "2026-12-12T06:02Z")
+        ac.ask(self.c, "req:stale-subj", "acct:dana2", "see", "user:pat", "2026-12-12T06:05Z")
+        s = ac.handle(self.c, "req:stale-subj", "user:pat", "2026-12-12T06:06Z",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        self.assertEqual(s["status"], "waiting", s.get("why"))
+        self.assertIsNone(s["ctx"]["subject_principal"])   # on 12-12 acct:dana2 names nobody yet
+        before = s["ctx"]["rights"]
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:dana", "2026-12-15T06:00Z", ok=True)
+        self.assertIs(s["ctx"]["rights"], before)   # refused: the run is as it was
+        self.assertIsNone(s["ctx"]["subject_principal"])
+
+    def test_a1_r1_what_if_asks_on_today_alone(self):
+        # hired on 12-10: may look back to 12-07; leaving on 12-20: may look ahead to 12-25
+        self.grant("user:erin", "grant:erin-aud", "rights", "audit_rights", valid_from="2026-12-10", valid_to="2026-12-20")
+        for on in ("2026-12-07", "2026-12-25"):
+            ac.what_if(self.c, "user:erin", "user:alice", NOW, on, join=["grp:west-analysts"], record=False)
+        with self.assertRaises(k.Refusal):   # but not once the grant has ended
+            ac.what_if(self.c, "user:erin", "user:alice", "2026-12-21T06:00Z", "2026-12-12", join=["grp:west-analysts"],
+                       record=False)
+
+
 if __name__ == "__main__":
     unittest.main()

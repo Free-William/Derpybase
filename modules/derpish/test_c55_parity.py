@@ -43,7 +43,8 @@ class Parity(unittest.TestCase):
                                   rows, "rows"), [("txt", None)])
         self.assertEqual(self.sql(steps + [("no", "is", "1|0"), ("v", "both", "no|ok")],
                                   rows[1:2]), [(0, None)])
-        self.assertEqual(self.sql([("n", "count where", "rows|text file")], rows, "rows"), [(2, None)])
+        self.assertEqual(self.sql([("n", "count where", "rows|text file")], rows, "rows"),
+                         [(None, "control character in file name")])  # a held row test holds the answer (gap Q10, 12-31; was: counts as no, PR 493)
         self.assertEqual(self.sql([("n", "count where", "rows|text file")], [dict(a="a.É")], "rows"),
                          [(None, "needs Unicode case folding")])
 

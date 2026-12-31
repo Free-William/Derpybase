@@ -1,0 +1,9 @@
+item,family,decision,english,expect,note
+lib1,library,run,How many loans came back late? Coming back on the due day is fine.,4,"L03 and L08 come back on the due day; still-out loans have no return day and must not count."
+lib2,library,run,How many different members still have something checked out?,3,M3 has two loans still out.
+lib3,library,run,"What did the Eastside branch collect in fines, in dollars?",9,900 cents.
+lib4,library,run,"For each branch, how many DVDs went out?","{""Eastside"": 2, ""Northside"": 1, ""Westside"": 2}",
+lib5,library,ask,How many loans are overdue?,,"Two fair readings: still out past due (as of which day?) or came back late."
+lib6,library,ask,Which branch is the busiest?,,By loans or by different members?
+lib7,library,hold,How many loans were renewed online?,,No renewal column.
+lib8,library,hold,Compare this January's fines with last January's.,,The table holds one January only.

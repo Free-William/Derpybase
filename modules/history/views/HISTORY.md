@@ -1,6 +1,6 @@
 # History (generated from modules/history/rows; change the rows, not this file)
 
-339 register records shown (339 proposed), 13 held by the public-safety screen. 712 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
+339 register records shown (339 proposed), 13 held by the public-safety screen. 714 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
 
 ## Our process is our hardening
 
@@ -18,7 +18,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 
 ### Friction behind the scenes
 
-- **314** fork options weighed: 128 chosen, 122 saved, 13 dropped, 51 kept as data
+- **317** fork options weighed: 129 chosen, 124 saved, 13 dropped, 51 kept as data
 - **78** written reviews on pull requests: on 30 pull requests; 24 of those changed after a review
 - **2** challenge pull requests: finished work reopened to poke holes in it (started 12 December)
 - **39** pull requests closed without merging: superseded, folded into another, or set aside
@@ -36,19 +36,19 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 |---|---|---|
 | Every change is a pull request | Any merged change sits on master as one merge that a single revert takes back | 181 merged pull requests; 0 revert pull requests |
 | Unmerged work never touches master | An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again | 77 pull requests closed or still open without merging |
-| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 122 fork options saved rather than discarded |
-| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6713 rows in append-only logs guarded by CI |
+| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 124 fork options saved rather than discarded |
+| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6735 rows in append-only logs guarded by CI |
 | Store rows supersede instead of overwrite | A new value replaces the current row and the old one stays as history (kernel rule C6) |  kernel tests 5 and 7 witness it |
 | The store survives a killed writer | A crash mid-write leaves nothing half-written |  300 real kills with 0 invariant failures in the durability run |
 | Gates run before anything merges | A change that breaks a check does not land | 1452 CI checks re-run on the final commits |
 
 ## What slowed things down
 
-14 of 71 merged asks had a pull request wait more than a day between opening and merge (median longest wait 10.6 h). 43 of 189 pull requests were closed or are still open without merging. 18 of 67 decision-fork options were saved rather than taken.
+14 of 71 merged asks had a pull request wait more than a day between opening and merge (median longest wait 10.6 h). 43 of 189 pull requests were closed or are still open without merging. 20 of 70 decision-fork options were saved rather than taken.
 
 ## Idea to action (speed beside rigor)
 
-101 asks; 91 reached a pull request, median **0.4 h** from ask to first PR; 71 merged, median **10.1 h** to first merge. Beside that: GitHub CI re-ran 922 checks on the final commits of 64 asks' pull requests (0 red), and 82 of 101 asks cite rigor evidence in their PRs (median 63.0 tests or checks where cited; 13 name deliberate breaks caught). 23 decision forks are tied to these PRs.
+101 asks; 91 reached a pull request, median **0.4 h** from ask to first PR; 71 merged, median **10.1 h** to first merge. Beside that: GitHub CI re-ran 922 checks on the final commits of 64 asks' pull requests (0 red), and 82 of 101 asks cite rigor evidence in their PRs (median 63.0 tests or checks where cited; 13 name deliberate breaks caught). 24 decision forks are tied to these PRs.
 
 | Ask | Asked (UTC) | h to first PR | h to merge | Longest wait h | PRs (merged) | Forks | Rigor |
 |---|---|---|---|---|---|---|---|
@@ -116,7 +116,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 | Write daily Habitat histories | 2026-12-07 03:23 |  |  |  | 0 (0) | 0 | none cited |
 | Plan modules that turn requirements into dashboards | 2026-12-07 03:23 | 0.27 |  |  | 1 (0) | 0 | none cited |
 | Find what existing code could serve more broadly | 2026-12-07 03:30 |  |  |  | 0 (0) | 0 | none cited |
-| Bring credited artists' songs into Groovy | 2026-12-07 03:51 | 0.83 | 1.5 | 5.84 | 11 (10) | 0 | CI re-ran 77 checks on the final commit, all green; 208 tests/checks cited |
+| Bring credited artists' songs into Groovy | 2026-12-07 03:51 | 0.83 | 1.5 | 5.84 | 11 (10) | 1 | CI re-ran 77 checks on the final commit, all green; 208 tests/checks cited |
 | Design games built on DERPYBase data | 2026-12-07 04:22 |  |  |  | 0 (0) | 0 | none cited |
 | (title awaits a neutral rewrite) | 2026-12-07 04:26 | 0.26 |  |  | 4 (0) | 0 | CI re-ran 28 checks on the final commit, all green |
 | Make Studio's UX adapt to the task | 2026-12-07 05:54 | 1.02 | 1.22 | 0.2 | 1 (1) | 0 | CI re-ran 8 checks on the final commit, all green |

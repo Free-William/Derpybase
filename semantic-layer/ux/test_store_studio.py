@@ -124,6 +124,48 @@ class StoreStudio(unittest.TestCase):
         conn.close()
         self.assertEqual(held(), [0])
 
+    # ---------------------------------------------------------------- audit3 (2026-12-26)
+    def test_audit3_store_path_with_uri_characters(self):
+        """AG-P2-3: the store path went into a SQLite URI unescaped, so a folder named with ? or # opened the wrong
+        file (or none). Path.as_uri() quotes it."""
+        # ? can't be in a Windows file name; # and %41 still break an unquoted URI there
+        odd = os.path.join(self.tmp, "a#c %41 d" if os.name == "nt" else "a?b#c %41 d")
+        os.makedirs(odd, exist_ok=True)
+        import shutil
+        store = os.path.join(odd, "store")
+        shutil.copy(self.store, store)
+        html = os.path.join(self.tmp, "odd.html")
+        r = run("store_studio.py", store, html)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.page_data(html)["tables"][0]["name"], "budget")
+
+    def test_audit3_hostile_column_and_big_measure_in_a_browser(self):
+        """AG-P0-9c and AG-P2-3 (Math.min spread): see test_audit3_store_studio.js."""
+        import shutil
+        if not shutil.which("node"):
+            self.skipTest("needs node")
+        sys.path.insert(0, HERE)
+        import store_studio as ss
+        evil = 'x"><img src=x onerror="window.__xss=1">'
+        n = 300000
+        data = {"store": "s", "built_at": "now", "tables": [{"name": "t", "holds": [],
+                "cols": [{"name": evil, "type": "text", "meaning": "", "approval": "approved", "unit": ""},
+                         {"name": "big_amount", "type": "decimal", "meaning": "", "approval": "approved", "unit": ""}],
+                "rows": [{evil: "v%d" % (i % 3), "big_amount": i, "__id": str(i), "__held": [], "__proposed": []} for i in range(n)]}]}
+        real = ss.payload
+        ss.payload = lambda store: data
+        try:
+            html = os.path.join(self.tmp, "hostile.html")
+            ss.build("ignored", html)
+        finally:
+            ss.payload = real
+        r = subprocess.run(["node", os.path.join(HERE, "test_audit3_store_studio.js"), html], capture_output=True,
+                           text=True, timeout=300, cwd=HERE)
+        out = (r.stdout + r.stderr).strip()
+        if out.startswith("SKIP"):
+            self.skipTest(out)
+        self.assertEqual(r.returncode, 0, out)
+
 
 if __name__ == "__main__":
     unittest.main()

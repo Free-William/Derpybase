@@ -8,11 +8,13 @@ them; capitation and risk reports carry retro adjustments; one month's ADT is mi
 gains a column, one feed changes its date format. Every planted algorithm buster is written to the answer key's
 ledger (answer_key/busters_planted.csv) with the file and row it touched. spec/busters.csv says what each one breaks."""
 import collections
+import copy
 import csv
 import datetime as dt
 import gzip
 import hashlib
 import io
+import json
 import math
 import os
 import random
@@ -56,6 +58,7 @@ class Render:
         self.clin = {c["clin_id"]: c for c in w.clinicians}
         self.cver = []        # claim version index for the answer key
         self.cnum = 0
+        self.id_base = 0      # where per-feed id counters start (story_pass starts high)
 
     # ------------------------------------------------------------ small helpers
     def plant(self, bid, feed, dm, key, detail):
@@ -92,6 +95,25 @@ class Render:
             return self.clin[c["npi_shared_with"]]["npi"]
         return c.get("npi_bad") or c["npi"]
 
+    # story members (spec/stories.csv): what the feeds show before the state and CMS learn of a retro change. For
+    # every other member these return the truth unchanged, with no random draw.
+    def seg_shown(self, m, ym, dm):
+        rs = m.get("seg_retro")
+        if rs and dm < rs["known"] and ym >= rs["effective"]:
+            return rs["old"]
+        return self.w.seg_at(m, ym)
+
+    def dual_shown(self, m, ym, dm):
+        rs = m.get("seg_retro")
+        if rs and dm < rs["known"]:
+            return m["dual0"]
+        return self.w.dual_at(m, ym)
+
+    def mbi_shown(self, m, day, dm):
+        if m.get("medicare_known") and dm < m.get("seg_retro", {}).get("known", m["medicare_known"]):
+            return ""
+        return self.mbi_on(m, day)
+
     def control(self):
         self.cnum += 1
         return "%014d" % (31000000000000 + self.cnum)
@@ -115,8 +137,13 @@ class Render:
             if not self.kept(c["mid"]):
                 continue
             m = self.mem[c["mid"]]
+            if m.get("medicare_known") and c["from"] < m["medicare_start"]:
+                continue        # before Medicare: the plan paid it as Medicaid primary (story_medicaid)
             part = "B" if c["type"] in ("PB", "DME") else "A"
             ld = c["thru"] + dt.timedelta(days=self.lag_days(part))
+            if m.get("medicare_known"):
+                # providers can bill Medicare only once CMS shows the entitlement (rebilled after Medicaid recoups)
+                ld = max(ld, sim.month_start(m["medicare_known"]) + dt.timedelta(days=self.rng.randint(3, 40)))
             versions = [("0", ld, 1.0)]
             if r.random() < adj_rate:
                 ld2 = ld + dt.timedelta(days=r.randint(25, 200))
@@ -299,7 +326,7 @@ class Render:
 
     def part_d(self):
         r = self.rng
-        n = 0
+        n = self.id_base     # 0, or a high start for the story pass so ids never collide
         for x in self.w.rx:
             if not self.kept(x["mid"]):
                 continue
@@ -370,7 +397,7 @@ class Render:
         r = self.rng
         claims_by_cid = {c["cid"]: c for c in self.w.claims}
         cents_dm = (2024, 10)
-        n = 0
+        n = self.id_base     # 0, or a high start for the story pass so ids never collide
         for x in self.w.mcd:
             if not self.kept(x["mid"]):
                 continue
@@ -384,6 +411,8 @@ class Render:
             if mc:
                 f = self.fac.get(mc["fac"])
                 received = mc["thru"] + dt.timedelta(days=self.lag_days("A") + 10)
+                if m.get("medicare_known"):
+                    received = max(received, sim.month_start(m["medicare_known"]) + dt.timedelta(days=45))
                 paid_day = received + dt.timedelta(days=r.randint(5, 21))
                 dm = self.load_dm(paid_day)
             cat = x["kind"]
@@ -514,7 +543,7 @@ class Render:
                 if not self.kept(m["mid"]):
                     continue
                 st = self.roster_dm(m, dm)
-                seg = w.seg_at(m, ym)
+                seg = self.seg_shown(m, ym, dm)
                 # terms that now show, backdated
                 ended = None
                 closed_start = m["spans"][-1][0]
@@ -545,23 +574,30 @@ class Render:
                 if m.get("roster_twin") and dm >= m["roster_twin"]:
                     pass
                 row = {"maintenance_type": "030" if st else ended[0], "maintenance_reason": "" if st else ended[1],
-                       "medicaid_id": m["medicaid_id"], "mbi": self.mbi_on(m, sim.month_start(ym)),
+                       "medicaid_id": m["medicaid_id"], "mbi": self.mbi_shown(m, sim.month_start(ym), dm),
                        "last_name": last, "first_name": first, "middle_name": m["model"], "dob": iso(m["dob"]),
                        "sex": ("M" if m["sex"] == "1" else "F") if not m.get("sex_mismatch") else
                        ("F" if m["sex"] == "1" else "M"), "race": m["race"], "county_fips": m["county"],
                        "zip": m["zip"], "rate_cell": w.segments[seg]["medicaid_rate_cell"],
                        "eligibility_start": iso(span_start),
                        "eligibility_end": "9999-12-31" if st else iso(ended[2]),
-                       "dual_code": w.dual_at(m, ym), "waiver_flag": "Y" if seg == "AGED_HCBS" else "N",
+                       "dual_code": self.dual_shown(m, ym, dm), "waiver_flag": "Y" if seg == "AGED_HCBS" else "N",
                        "ltc_flag": "Y" if seg == "LTC_NF" else "N",
                        "nursing_facility_npi": m["nf"]["npi"] if (m["nf"] and seg == "LTC_NF") else "",
                        "pcp_npi": self.clin_npi(w.pcp_at(m, ym)), "death_date": iso(m["death"]) if ended and ended[1] ==
                        "DEATH" else "", "file_date": iso(sim.month_start(dm) + dt.timedelta(days=2))}
+                rs = m.get("seg_retro")
+                if rs and st and dm == rs["known"]:
+                    row["maintenance_type"], row["maintenance_reason"] = "001", "AID CATEGORY CHANGE (RETRO TO %s)" % (
+                        iso(sim.month_start(rs["effective"])))
+                    self.plant("B55", "MCD_ROSTER", dm, m["mid"], "aid category %s -> %s back to %s" % (
+                        w.segments[rs["old"]]["medicaid_rate_cell"], w.segments[seg]["medicaid_rate_cell"],
+                        sim.ym_str(rs["effective"])))
                 self.put(dm, "MCD_ROSTER", row)
                 if m.get("sex_mismatch") and dm == self.dms[0]:
                     self.plant("B35", "MCD_ROSTER", dm, m["mid"], "sex differs from CCLF8")
                 # CCLF8 demographics (Medicare side)
-                if st and not m.get("not_in_cclf8"):
+                if st and not m.get("not_in_cclf8") and dm >= m.get("medicare_known", dm):
                     self.cclf8_row(m, dm, ym)
                 if ended and ended[1] == "DEATH" and m["death_reported"] > sim.ym_of(m["death"]):
                     self.plant("B12", "MCD_ROSTER", dm, m["mid"], "death on %s reported %d month(s) late" % (
@@ -626,7 +662,7 @@ class Render:
     def capitation(self):
         """820 capitation from the state: current month plus retro adjustments when the roster changes."""
         w = self.w
-        n = 0
+        n = self.id_base     # 0, or a high start for the story pass so ids never collide
         for m in w.members:
             if not self.kept(m["mid"]):
                 continue
@@ -635,12 +671,12 @@ class Render:
                 ym = min(dm, w.last)
                 shown = self.roster_dm(m, dm)
                 if shown and dm <= w.last:
-                    paid[dm] = self.rate(m, dm)
+                    paid[dm] = self.rate(m, dm, dm)
                     n += 1
                     self.put(dm, "CAP_820", {"remittance_id": "R%09d" % n, "transaction_date": iso(sim.month_start(
                         dm) + dt.timedelta(days=4)), "payment_month": sim.ym_str(dm), "coverage_month":
                         sim.ym_str(dm), "medicaid_id": m["medicaid_id"],
-                        "rate_cell": w.segments[w.seg_at(m, ym)]["medicaid_rate_cell"],
+                        "rate_cell": w.segments[self.seg_shown(m, ym, dm)]["medicaid_rate_cell"],
                         "capitation_amount": money(paid[dm]), "adjustment_reason": ""})
                 # retro: when the roster changes, pay or recoup earlier months
                 if m.get("retro_add") and dm == m["retro_add"][1]:
@@ -656,6 +692,24 @@ class Render:
                             "coverage_month": sim.ym_str(cm), "medicaid_id": m["medicaid_id"],
                             "rate_cell": w.segments[w.seg_at(m, cm)]["medicaid_rate_cell"],
                             "capitation_amount": money(paid[cm]), "adjustment_reason": "RETRO ENROLLMENT"})
+                rs = m.get("seg_retro")
+                if rs and dm == rs["known"]:
+                    # the state rewrites the aid category back to the effective month: take back the old rate, pay
+                    # the new one, month by month
+                    cm = rs["effective"]
+                    while cm < dm:
+                        if cm in paid:
+                            new = self.rate(m, cm, dm)
+                            for amt, cell in ((-paid[cm], w.segments[rs["old"]]["medicaid_rate_cell"]),
+                                              (new, w.segments[w.seg_at(m, cm)]["medicaid_rate_cell"])):
+                                n += 1
+                                self.put(dm, "CAP_820", {"remittance_id": "R%09d" % n, "transaction_date": iso(
+                                    sim.month_start(dm) + dt.timedelta(days=4)), "payment_month": sim.ym_str(dm),
+                                    "coverage_month": sim.ym_str(cm), "medicaid_id": m["medicaid_id"],
+                                    "rate_cell": cell, "capitation_amount": money(amt),
+                                    "adjustment_reason": "RETRO AID CATEGORY CHANGE"})
+                            paid[cm] = new
+                        cm = sim.add_months(cm, 1)
                 recoup_from = None
                 if m["death"] and dm == m["death_reported"] and dm > sim.ym_of(m["death"]):
                     recoup_from, why = sim.add_months(sim.ym_of(m["death"]), 1), "DEATH"
@@ -672,8 +726,8 @@ class Render:
                                 "rate_cell": "", "capitation_amount": money(-paid[cm]), "adjustment_reason": why})
                         cm = sim.add_months(cm, 1)
 
-    def rate(self, m, ym):
-        rc = self.w.rate_cells[self.w.seg_at(m, min(ym, self.w.last))]
+    def rate(self, m, ym, dm=None):
+        rc = self.w.rate_cells[self.seg_shown(m, min(ym, self.w.last), dm) if dm else self.w.seg_at(m, min(ym, self.w.last))]
         yrs = ym[0] - 2022 + (ym[1] - 1) / 12
         return round(float(rc["medicaid_pmpm_2022"]) * (1 + float(rc["trend"])) ** yrs, 2)
 
@@ -728,10 +782,13 @@ class Render:
             if not self.kept(m["mid"]):
                 continue
             cache = {}
+            mk = m.get("medicare_known")
             for dm in self.dms:
                 ym = min(dm, w.last)
                 if not w.active(m, ym) or dm > w.last:
                     continue
+                if mk and (dm < mk or sim.month_start(ym) < m["medicare_start"]):
+                    continue        # CMS pays from entitlement, and only once its files show it (story members)
                 py = dm[0]
                 if (py, "I") not in cache:
                     # sweep dates: initial run sees claims loaded by September of the year before, mid-year
@@ -741,6 +798,14 @@ class Render:
                 raf = cache[(py, "M")] if dm[1] >= 7 else cache[(py, "I")]
                 base = self.base_rate(dm)
                 self.put(dm, "CMS_RISK", self.risk_row(m, dm, dm, raf, "M" if dm[1] >= 7 else "I", "", base))
+                if mk and dm == mk:     # entitlement learned late: pay every month back to its start
+                    cm = sim.ym_of(m["medicare_start"])
+                    while cm < dm:
+                        self.put(dm, "CMS_RISK", self.risk_row(m, dm, cm, raf, "I", "RETRO_ENTITLEMENT",
+                                                               self.base_rate(cm), round(raf * self.base_rate(cm), 2)))
+                        cm = sim.add_months(cm, 1)
+                    self.plant("B55", "CMS_RISK", dm, m["mid"], "Medicare from %s first paid in %s" % (
+                        iso(m["medicare_start"]), sim.ym_str(dm)))
                 if dm[1] == 7:   # mid-year: retro Jan-Jun at the new score
                     for k in range(1, 7):
                         cm = (py, k)
@@ -798,7 +863,7 @@ class Render:
         w = self.w
         miss = (2023, 8)
         fmt_change = (2024, 3)
-        n = 0
+        n = self.id_base     # 0, or a high start for the story pass so ids never collide
         rows_by_dm = collections.defaultdict(list)
         for e in w.adt:
             if not self.kept(e["mid"]):
@@ -862,7 +927,7 @@ class Render:
         r = self.rng
         w = self.w
         empty = (2025, 7)
-        n = 0
+        n = self.id_base     # 0, or a high start for the story pass so ids never collide
         for a in w.mds:
             if not self.kept(a["mid"]):
                 continue
@@ -1279,6 +1344,179 @@ class Render:
         self.rng = saved
         return n
 
+    # ------------------------------------------------------------ FHIR: the HIE's monthly bulk export (NDJSON)
+    def fhir_hie(self, seed_offset=31):
+        """The health information exchange's monthly FHIR bulk export (US Core style Patient, Encounter and
+        Condition resources, one JSON object per line), from its first month (spec/feeds.csv cadence
+        'monthly-from-YYYY-MM': the first file backfills the year before). Own random stream, so adding it moves no
+        other row. Busters: a resource sent again with the same id and a newer meta.lastUpdated, an inpatient
+        encounter first sent in-progress and later finished (B56); a Patient with no plan identifier, only the
+        hospital's MRN, name and birth date (B57)."""
+        r = random.Random(int(self.w.s["seed"]) + seed_offset)
+        w = self.w
+        start = sim.parse_ym(self.feeds["FHIR_HIE"]["cadence"].split("-from-")[1])
+        back = sim.add_months(start, -12)
+        by_cid = {c["cid"]: c for c in w.claims}
+        sent_patient = {}
+        cls = {"IP": ("IMP", "inpatient encounter"), "ED": ("EMER", "emergency"), "OBS": ("OBSENC", "observation encounter")}
+        sys_icd = "http://hl7.org/fhir/sid/icd-10-cm"
+
+        def ts(day, h=12):
+            return "%sT%02d:%02d:00-05:00" % (day.isoformat(), h, r.randint(0, 59))
+
+        def patient(m, f, dm):
+            mrn = m["mrn"].setdefault(f["fac_id"], "%s%07d" % (f["fac_id"][1:], r.randint(0, 9999999)))
+            pid = "pat-%s-%s" % (f["fac_id"][1:], mrn)
+            if pid in sent_patient:
+                return pid
+            ident = [{"system": "urn:oid:2.16.840.1.113883.3.%s" % f["ccn"], "value": mrn,
+                      "type": {"coding": [{"code": "MR"}]}}]
+            if r.random() < 0.88:
+                ident.append({"system": "urn:gearwell:medicaid-id", "value": m["medicaid_id"]})
+            else:
+                self.plant("B57", "FHIR_HIE", dm, pid, "Patient with no plan identifier: match on MRN, name and "
+                           "birth date")
+            sent_patient[pid] = dm
+            self.put(dm, "FHIR_HIE", {"resourceType": "Patient", "id": pid,
+                                      "meta": {"lastUpdated": ts(sim.month_start(dm), 2)},
+                                      "identifier": ident,
+                                      "name": [{"family": m["last"], "given": [m["first"], m["model"]]}],
+                                      "gender": "female" if m["sex"] == "2" else "male",
+                                      "birthDate": m["dob"].isoformat(),
+                                      "address": [{"state": "OH", "postalCode": m["zip"]}]})
+            return pid
+
+        n = 0
+        for x in sorted(w.stays, key=lambda x: (x["from"], x.get("stay_id") or "")):
+            if x["kind"] not in cls or not self.kept(x["mid"]):
+                continue
+            dm = sim.ym_of(x["thru"] + dt.timedelta(days=r.randint(0, 9)))
+            if dm < back or dm > self.last_dm:
+                continue
+            dm = max(dm, start)
+            m, f = self.mem[x["mid"]], self.fac.get(x["fac"])
+            if not f:
+                continue
+            pid = patient(m, f, dm)
+            n += 1
+            eid = "enc-%s-%07d" % (f["fac_id"][1:], n + self.id_base // 1000)
+            code, display = cls[x["kind"]]
+            enc = {"resourceType": "Encounter", "id": eid, "meta": {"lastUpdated": ts(x["thru"], 23)},
+                   "status": "finished", "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                                                   "code": code, "display": display},
+                   "subject": {"reference": "Patient/" + pid},
+                   "period": {"start": ts(x["from"], 8), "end": ts(x["thru"], 16)},
+                   "serviceProvider": {"display": f["name"],
+                                       "identifier": {"system": "urn:cms:ccn", "value": self.ccn_on(f, x["from"])}},
+                   "hospitalization": {"dischargeDisposition": {"coding": [{"code": x["status"]}]}}}
+            if x["kind"] == "IP" and sim.ym_of(x["from"]) < sim.ym_of(x["thru"]) and r.random() < 0.5:
+                # first export catches the stay while it is still open
+                first = sim.ym_of(x["from"])
+                if first >= start:
+                    early = dict(enc, status="in-progress", meta={"lastUpdated": ts(sim.month_end(first), 23)},
+                                 period={"start": enc["period"]["start"]})
+                    self.put(first, "FHIR_HIE", early)
+                    self.plant("B56", "FHIR_HIE", dm, eid, "sent in-progress in %s, finished in %s" % (
+                        sim.ym_str(first), sim.ym_str(dm)))
+            self.put(dm, "FHIR_HIE", enc)
+            if r.random() < 0.05 and sim.add_months(dm, 1) <= self.last_dm:
+                self.put(sim.add_months(dm, 1), "FHIR_HIE", dict(enc, meta={"lastUpdated": ts(
+                    sim.month_start(sim.add_months(dm, 1)), 3)}))
+                self.plant("B56", "FHIR_HIE", sim.add_months(dm, 1), eid, "same Encounter sent again, newer lastUpdated")
+            c = by_cid.get(x.get("cid"))
+            for k, dx in enumerate((c["dx"] if c else [])[:3]):
+                d = dx.replace(".", "")
+                d = d[:3] + "." + d[3:] if len(d) > 3 else d
+                self.put(dm, "FHIR_HIE", {
+                    "resourceType": "Condition", "id": "%s-dx%d" % (eid, k + 1),
+                    "meta": {"lastUpdated": enc["meta"]["lastUpdated"]},
+                    "clinicalStatus": {"coding": [{"code": "active"}]},
+                    "category": [{"coding": [{"code": "encounter-diagnosis"}]}],
+                    "code": {"coding": [{"system": sys_icd, "code": d}]},
+                    "subject": {"reference": "Patient/" + pid}, "encounter": {"reference": "Encounter/" + eid},
+                    "recordedDate": x["thru"].isoformat()})
+        self.plant("B56", "FHIR_HIE", start, "*", "the first export backfills a year; later exports resend updated "
+                   "resources with the same id")
+
+    # ------------------------------------------------------------ story members (spec/stories.csv)
+    def story_medicaid(self):
+        """Care a story member got before CMS showed their Medicare: the plan paid it as Medicaid primary. Care from
+        the (retro) Medicare start is recouped once CMS's files show the entitlement, and the provider rebills
+        Medicare (claims() holds those Medicare claims back until then)."""
+        r = self.rng
+        n = 0
+        for c in self.w.claims:
+            m = self.mem[c["mid"]]
+            mk = m.get("medicare_known")
+            if not mk or c["from"] >= sim.month_start(mk):
+                continue
+            received = c["thru"] + dt.timedelta(days=self.lag_days("M"))
+            paid_day = received + dt.timedelta(days=r.randint(5, 21))
+            dm = self.load_dm(paid_day)
+            f = self.fac.get(c["fac"])
+            n += 1
+            row = {"claim_id": "MP%09d" % n, "line_no": "1", "original_claim_id": "", "claim_status": "P",
+                   "adjustment_type": "0", "denial_reason": "", "medicaid_id": m["medicaid_id"],
+                   "billing_npi": f["npi"] if f else self.clin_npi(self.clin.get(c.get("clin"))),
+                   "rendering_npi": self.clin_npi(self.clin.get(c.get("clin"))) if f else "",
+                   "facility_ccn": self.ccn_on(f, c["from"]) if f else "", "claim_category": "MEDICAL",
+                   "crossover_medicare_claim_id": "", "service_from": iso(c["from"]), "service_to": iso(c["thru"]),
+                   "procedure_code": c.get("code", ""), "revenue_code": "", "units": "1",
+                   "billed_amount": money(c["allowed"] * 1.4), "allowed_amount": money(c["allowed"]),
+                   "paid_amount": money(c["paid"]),
+                   "dx1": c["dx"][0].replace(".", "") if c["dx"] else "",
+                   "dx2": c["dx"][1].replace(".", "") if len(c["dx"]) > 1 else "",
+                   "received_date": iso(received), "paid_date": iso(paid_day),
+                   "check_number": "EFT%07d" % (sh((c.get("fac"), sim.ym_str(dm))) % 10000000)}
+            if dm == (2024, 10):     # the cents month (B40) applies to every Medicaid claim
+                for k in ("billed_amount", "allowed_amount", "paid_amount"):
+                    row[k] = str(int(round(float(row[k]) * 100)))
+            self.put(dm, "MCD_CLAIMS", row)
+            if c["from"] >= m["medicare_start"]:
+                rdm = max(mk, sim.add_months(dm, 1))
+                n += 1
+                self.put(rdm, "MCD_CLAIMS", dict(
+                    row, claim_id="MP%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
+                    claim_status="A", paid_amount=money(-c["paid"]), allowed_amount=money(c["allowed"]),
+                    billed_amount=money(c["allowed"] * 1.4),
+                    denial_reason="RECOUPMENT: MEDICARE PRIMARY (RETRO ENTITLEMENT)",
+                    paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
+                self.plant("B55", "MCD_CLAIMS", rdm, row["claim_id"], "paid as primary for %s, recouped %s: Medicare "
+                           "was retro to %s" % (iso(c["from"]), sim.ym_str(rdm), iso(m["medicare_start"])))
+
+    def story_pass(self):
+        """Render the story members (sim.World.simulate_stories) after everyone else, with their own random stream,
+        into the same files, ledger and claim versions. Every other member's rows are already written and do not
+        move; summary ledger rows ('*') from this pass are dropped (the main pass wrote them)."""
+        story = getattr(self.w, "story", None)
+        if not story or not story["members"]:
+            return
+        wv = copy.copy(self.w)
+        for k, v in story.items():
+            setattr(wv, k, v)
+        sub = Render(wv, self.an, self.hcc, self.out, keep=None, log=lambda *a: None)
+        sub.rng = random.Random(int(self.w.s["seed"]) + 29)
+        sub.id_base = 900000000
+        sub.files, sub.cver, sub.cnum = self.files, self.cver, self.cnum
+        sub.bom_dm = getattr(self, "bom_dm", None)
+        sub.missing = getattr(self, "missing", set())
+        n0 = len(self.ledger)
+        sub.ledger = self.ledger
+        sub.claims()
+        sub.part_d()
+        sub.mcd()
+        sub.story_medicaid()
+        sub.eligibility()
+        sub.xref()
+        sub.capitation()
+        sub.risk_report()
+        sub.adt()
+        sub.mds_feed()
+        sub.fhir_hie(seed_offset=37)
+        self.cnum = sub.cnum
+        self.ledger[n0:] = [x for x in self.ledger[n0:] if x["key"] != "*"]
+        self.story_members = story["members"]
+
     # ------------------------------------------------------------ write
     def run(self):
         self.choose_quirks()
@@ -1308,6 +1546,8 @@ class Render:
         self.chart_review()
         self.reality_claims()
         self.reality_blind_claims()
+        self.fhir_hie()
+        self.story_pass()
         self.stay_ledger()
         return self.write()
 
@@ -1328,6 +1568,9 @@ class Render:
             for feed in self.feeds:
                 if (dm, feed) in getattr(self, "missing", set()):
                     continue
+                cad = self.feeds[feed]["cadence"]
+                if cad.startswith("monthly-from-") and dm < sim.parse_ym(cad.split("-from-")[1]):
+                    continue
                 if self.feeds[feed]["cadence"] == "quarterly" and dm[1] not in (1, 4, 7, 10):
                     continue
                 if self.feeds[feed]["cadence"].startswith("annual-") and dm[1] != int(self.feeds[feed]["cadence"][7:]):
@@ -1338,7 +1581,10 @@ class Render:
                 cols = [c["column"] for c in self.layouts[feed] if not c["from_month"] or sim.parse_ym(
                     c["from_month"]) <= dm]
                 name = self.file_name(feed, dm)
-                data = self.csv_bytes(cols, rows, bom=(feed == "FAC_ROSTER" and dm == self.bom_dm))
+                if name.endswith(".ndjson"):
+                    data = "".join(json.dumps(x, separators=(",", ":")) + "\n" for x in rows).encode("utf-8")
+                else:
+                    data = self.csv_bytes(cols, rows, bom=(feed == "FAC_ROSTER" and dm == self.bom_dm))
                 self.save(folder, name, data)
                 counts[feed] = (name, len(rows))
                 man.append({"delivery_month": sim.ym_str(dm), "feed": feed, "file": name, "rows": len(rows),

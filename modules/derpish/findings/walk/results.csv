@@ -1,6 +1,6 @@
 program,source,cases,parted,result,expected,first_difference
 may see,semantic-layer/campaign/campaign.py visible,8,0,agree,agree,
-headroom,modules/handover/handover.py headroom,81,72,part,part,"window None week '0': python 50.0, rows -1"
+headroom,modules/handover/handover.py headroom,81,72,part,part,"window None week '0': python 50.0, rows held (cannot judge): 0.0 is not text"
 headroom + 'is missing',modules/handover/handover.py headroom,81,0,agree,agree,
 ink for,semantic-layer/ux/feel/skin.py fg_var,400,0,agree,agree,
 find measure,modules/bi-blend/blend.py _measure,200,0,agree,agree,

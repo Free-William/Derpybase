@@ -36,8 +36,66 @@ F5,f,g,
 F5,g,f,changes requested
 F5,g,h,approved
 F6,a,b,
-F6,b,c,
+F6,b,h,
+F6,h,i,yes
+F6,h,c,no
 F6,c,d,
 F6,d,e,
 F6,e,f,yes
 F6,e,g,no
+K05_HOW,H1,H2,goals consequential decisions and permissions set
+K05_HOW,H2,H2s,WebAssembly sandbox produces generator or self-check output
+K05_HOW,H2s,H3,host verified digest and saved files
+K05_HOW,H3,H2,catches found / revisions needed
+K05_HOW,H3,H4,both validators accept Stage A (frozen at rev 1.2)
+K05_HOW,H4,H2,red-team catches require regeneration (row identity kept; earlier digests published)
+K05_HOW,H4,H5,inputs and decisions frozen after red-team pass
+K05_HOW,H5,H6,per-slice answer-key SHA-256 committed before builds start
+K05_HOW,H6,H9,per-slice build outputs exist (pending — nothing has run yet)
+K05_HOW,H9,H10,outside-eyes review notes recorded
+K05_HOW_U5,U1,U2,parity claim submitted for authoring-UX check
+K05_HOW_U5,U2,U3,check_floor.py --gate clean
+K05_HOW_U5,U2,U4,gate fails (parity claim blocked; does not block key release)
+K05_P35,C1,C1b,work landed (forward or retroactively)
+K05_P35,C1b,C2,another family opts to challenge
+K05_P35,C1b,C9_keep,no challenge taken; incumbent stands
+K05_P35,C2,C3,claimed on bus
+K05_P35,C3,C4,expectation sha posted before studying incumbent
+K05_P35,C4,C5,challenger PR shipped via publish queue
+K05_P35,C5,C6,clear measured margin or human taste call
+K05_P35,C5,C6_tie,tie keeps incumbent
+K05_P35,C6_tie,C9_keep,tie fork rows recorded; incumbent retained
+K05_P35,C6,C7,original author takes synthesis turn (not a rebuttal)
+K05_P35,C6,C8,judged winner ready for human merge go
+K05_P35,C7,C5,synthesis judged as a challenge with the highest bar
+K05_P35,C8,C9,human approves merge of winner
+K05_P35,C8,C9_keep,human declines merge; keep incumbent
+K05_P35,C9,C1b,periodic sweep reopens cycle (build every round as high as you can)
+CD1,A,B,
+CD1,B,C,
+CD1,C,A,lost
+CD1,C,D,won
+CD1,D,A,lost
+CD1,D,E,won
+CD1,E,F,
+CD2,A,B,
+CD2,B,B,queued
+CD2,B,A,expired
+CD2,B,C,first
+CD2,C,B,lost
+CD2,C,D,yes
+CD2,D,E,
+CD3,A,B,
+CD4,A,B,
+CD4,B,C,
+CD4,C,D,
+CD4,D,E,
+CD4,E,F,
+CD5,A,B,
+CD5,B,B,held
+CD5,B,C,accepted
+CD5,C,D,blocked
+CD5,D,B,released
+CD5,D,C,retained
+CD5,C,E,done
+CD5,E,F,

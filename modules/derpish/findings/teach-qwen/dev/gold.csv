@@ -1,0 +1,27 @@
+item,program,takes,step,line
+lib1,late returns,loans,1,1. *late* is those of *loans* for which *came back late*.
+lib1,late returns,loans,2,2. *answer* is how many there are in *late*.
+lib1,came back late,loan,1,"1. *back* is the ""returned"" of *loan*."
+lib1,came back late,loan,2,"2. *due* is the ""due"" of *loan*."
+lib1,came back late,loan,3,3. *still out* is whether *back* is empty.
+lib1,came back late,loan,4,4. *came back* is the opposite of *still out*.
+lib1,came back late,loan,5,5. *after due* is whether *due* is before *back*.
+lib1,came back late,loan,6,6. *answer* is both *came back* and *after due*.
+lib2,members still out,loans,1,1. *out now* is those of *loans* for which *still out*.
+lib2,members still out,loans,2,2. *who* is *member of* for each of *out now*.
+lib2,members still out,loans,3,3. *answer* is how many different things there are in *who*.
+lib2,still out,loan,1,"1. *back* is the ""returned"" of *loan*."
+lib2,still out,loan,2,2. *answer* is whether *back* is empty.
+lib2,member of,loan,1,"1. *answer* is the ""member"" of *loan*."
+lib3,eastside fines,loans,1,1. *east* is those of *loans* for which *at eastside*.
+lib3,eastside fines,loans,2,2. *cents* is *fine of* for each of *east*.
+lib3,eastside fines,loans,3,3. *total* is *cents* all added up.
+lib3,eastside fines,loans,4,4. *answer* is *total* divided by 100.
+lib3,at eastside,loan,1,"1. *branch* is the ""branch"" of *loan*."
+lib3,at eastside,loan,2,"2. *answer* is whether *branch* is ""Eastside""."
+lib3,fine of,loan,1,"1. *answer* is the ""fine_cents"" of *loan*, which must be a whole number."
+lib4,dvds by branch,loans,1,1. *dvds* is those of *loans* for which *is dvd*.
+lib4,dvds by branch,loans,2,2. *answer* is how many of *dvds* there are by *branch of*.
+lib4,is dvd,loan,1,"1. *kind* is the ""kind"" of *loan*."
+lib4,is dvd,loan,2,"2. *answer* is whether *kind* is ""dvd""."
+lib4,branch of,loan,1,"1. *answer* is the ""branch"" of *loan*."

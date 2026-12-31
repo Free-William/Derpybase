@@ -1,0 +1,9 @@
+flowchart TD
+    S0["each row of the table, one at a time (loan)<br/><i>12 rows</i>"]
+    S1["*back* is the &quot;returned&quot; of *loan*.<br/><i>8 values</i>"]
+    S2["*due* is the &quot;due&quot; of *loan*.<br/><i>12 values</i>"]
+    S3["*answer* is whether *back* is before *due*.<br/><i>no 6, yes 6</i>"]
+    S0 --> S1
+    S0 --> S2
+    S1 --> S3
+    S2 --> S3

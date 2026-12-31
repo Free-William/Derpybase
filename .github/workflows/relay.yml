@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/relay/**", "semantic-layer/ux/byom/**", ".github/workflows/relay.yml"]
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

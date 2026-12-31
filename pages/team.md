@@ -71,4 +71,5 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Studio](studio.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Brain Carnival](brain-carnival.md) |
 | [Archetypes](../modules/archetypes/README.md) | The voices in Derpy's head: characters any one model can wear, each carried by a self pool that grows with use; six archetypes on avatar and role axes plus useful friction off their own field |  |
+| [Bug hunters](../modules/bug-hunters/README.md) | A standing round that finds which small local models catch which bugs, usability included, especially ones bigger reviewers miss, and which supports help them; real misses and sealed planted targets, judged blind by another family |  |
 <!-- parts:end -->

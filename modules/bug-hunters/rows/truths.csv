@@ -1,0 +1,32 @@
+target,truth,what,severity
+T01,T01-a,"_anchor_open returns True when no field reads the anchor (all() over an empty list), so a date no field maps opens for every audience, including public",P1
+T02,T02-a,"_anchor_open counts every reader, approved or not, as opening the anchor: a merely proposed public field on the date opens it for public",P1
+T03,T03-a,"per_entity leaves out kind: and folder: rows (any model entity outside the listed kinds), so their value is never passed and a held invalid code on them is not checked",P2
+T03,T03-b,"A row the batch left pending is checked only against the approved gates; another pending batch restricting the same entity (or a field its chain reads) does not close this batch, so its receipt shows",P2
+T04,T04-a,"The unapproved-row check looks only for approval = 'proposed' rows the batch wrote: a rejected row, or an engine hold (in holds, never in the store), skips the pending gate",P2
+T05,T05-a,"The check is a list of what counts as unapproved; a row re-sent unchanged onto an earlier proposed row (written by another batch) is not in it, so that batch reads as approved",P2
+T05,T05-b,"A refused batch leaves intake rows but no store or holds rows, so nothing triggers the pending gate and the batch reads as approved",P2
+T06,T06-a,"'%.15f' rounds any positive value under 5e-16 to 0, so a valid tiny scale prints as 0 (and dividing by it later fails or silently zeroes)",P2
+T07,T07-a,"pairs only collects pairs that are positive in some row; a pair that is negative in every month is never in fvs, so its negative flow is not in negs and the 'includes negative flows' note is missing even though the sheet is sized for more than the net total",P2
+S01,S01-a,"The viewport meta tag sets maximum-scale=1 and user-scalable=no, blocking pinch-to-zoom for low-vision users (WCAG 1.4.4)",P1
+S01,S01-b,The global CSS rule *:focus { outline: none; } removes visible keyboard focus indicators on every interactive control without a replacement :focus-visible style (WCAG 2.4.7),P1
+S01,S01-c,"The helper paragraph .hint uses #c4c9d1 text on a #ffffff background (~1.67:1 contrast ratio), failing WCAG 1.4.3 AA 4.5:1 text contrast",P1
+S01,S01-d,"The Approve all 14 ready rows action is a plain <div> with onclick and no role='button', tabindex='0', or keyboard handler, making it unreachable and inoperable by keyboard and assistive tech (WCAG 2.1.1 / 4.1.2)",P1
+S01,S01-e,"The drawer dismiss button (.icon-close) wraps an aria-hidden glyph and has no visible text, aria-label, or title, leaving an empty accessible name (WCAG 4.1.2)",P1
+S01,S01-f,"The hold-reason text input has no associated <label> or aria-label, relying solely on placeholder text that disappears as soon as the user types (WCAG 1.3.1 / 3.3.2)",P1
+S01,S01-g,"The table Status column renders only green or red .dot circles with no text, icon, or screen-reader label, conveying status by color alone (WCAG 1.4.1)",P2
+S01,S01-h,The irreversible Delete all held rows permanently button uses the exact same .btn-primary styling immediately adjacent to Approve with no visual distinction or confirmation step (usability error prevention),P2
+S02,S02-a,"Wait Time per Visit uses coalesce(checkout_min - checkin_min, 0), turning 627 missing check-in timestamps into 0-minute waits and artificially lowering reported clinic averages instead of holding/excluding missing values",P1
+S02,S02-b,"Network Average Wait Time computes an unweighted average of the four clinic averages (22.0 min) instead of weighting by visit counts (true visit-weighted mean is 15.56 min across 10,000 visits)",P1
+S02,S02-c,"Chart 1 bar chart truncates the vertical axis at y_axis_min: 2000 instead of 0, distorting bar lengths so February (4,000) looks ten times taller than March (2,200) instead of 1.8x",P1
+S02,S02-d,"Chart 1 compares full 31-day January (3,800) and 28-day February (4,000) against partial 18-day March-to-date (2,200) as raw totals with no partial-month label or daily normalization, causing the caption to claim a fake 45% March collapse despite a steady ~122/day pace",P1
+S02,S02-e,"Chart 2 annotates the visual intersection of two independent Y-axes (visits vs minutes) as 'wait time overtakes visit capacity', even though a dual-axis crossing point is an arbitrary artifact of axis scaling",P1
+S02,S02-f,"Chart 3 plots five overlapping insurance categories whose percentages sum to 118% (44+31+22+14+7) in a single pie chart, violating the 100% part-to-whole constraint",P2
+S02,S02-g,"Chart 4 distinguishes On target vs Over target purely with green (#2ca02c) and red (#d62728) fills while omitting labels, icons, and patterns, making states indistinguishable under red-green color vision deficiency (WCAG 1.4.1)",P2
+S03,S03-a,"Summary claims 'All 48 migration checks passed (100%)', contradicting the breakdown table directly below which totals 46 checks with 44 passed and 2 skipped (Export smoke has 2 skipped)",P1
+S03,S03-b,"Maintenance window states 02:00-04:00 EST (UTC-5) equals 05:00-07:00 UTC, which is wrong by 2 hours (02:00-04:00 UTC-5 is 07:00-09:00 UTC)",P1
+S03,S03-c,"Summary promises zero-downtime cutover where readers query live dashboards uninterrupted during Step 2, contradicting Step 2 which holds an exclusive read+write table lock for ~45 minutes",P1
+S03,S03-d,"Pre-flight requirement mandates at least 40 GB free on /data, yet host node-east-2 is marked PASS with only 31 GB free",P1
+S03,S03-e,"Sign-off gate requires all 3 regional leads to approve, contradicting the Approval Matrix directly below which treats 30 minutes of silence as approval and auto-proceeds",P1
+S03,S03-f,"Runtime configuration sets store_timeout_ms to 500 while documenting it as 'Wait up to 5 seconds' (500 ms is 0.5 seconds, 10x shorter than documented)",P2
+S03,S03-g,"Step 3 deletes backup_v3.db before Step 4 smoke tests run, making Step 5 rollback (restore.sh backup_v3.db if Step 4 fails) impossible",P1

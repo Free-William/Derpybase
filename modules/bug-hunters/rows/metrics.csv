@@ -1,0 +1,8 @@
+metric,how,why
+recall,hits / sealed truths the model saw,Does it find what we know is there
+unique,"truths only this model (in this round, any support) hit",Our human's ask: the ones the others miss
+missed_by_big,"hits on truths whose targets.csv missed_by names a frontier reviewer",What small models add over our current reviewers
+phantom_rate,phantoms / claims,"A finder that cries wolf costs a reader's time; lenses R2 had 0 phantoms, a bar to keep"
+support_lift,recall with a support minus recall bare (same model and target),Which supports help which model
+per_kind,recall split by the target's kind,Which models suit which kinds (usability vs leak vs numeric)
+cost,"seconds and tokens per target on the box, from the run log",A cheap model that finds a little every night can beat a costly one weekly

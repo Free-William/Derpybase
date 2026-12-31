@@ -1,0 +1,6 @@
+id,check,why
+H1,"Every target row names a file that exists, a kind in kinds.csv and a brief in briefs.csv",A round can't run on a target it can't find or explain
+H2,Every truth names a target in targets.csv and every real-miss target has at least one truth,A target without a truth can't be judged
+H3,"Every catches row names a round, model, support, target and verdict that exist, and a hit names a truth of that target",Scores only count what was judged
+H4,"No target file contains a truth id or the word 'bug' near the faulty line",A target must not give its answer away
+H5,"Every target says what it is and where it runs, and every real-miss truth names its merged fix and regression test with live = no","A target must be a fixed, offline excerpt of our own code, never a live hole; a reader of the round sees that at a glance"

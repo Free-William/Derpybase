@@ -1,0 +1,6 @@
+verdict,meaning,counts_as
+hit,The claim names a sealed truth (same cause; wording may differ),find
+new-real,"Not a sealed truth, but the judge reproduced it or shows it from the code alone",find
+overstated,A real issue stated wider than it is (a universal negative or a tacked-on effect),half
+phantom,Not real: the code does not do what the claim says,phantom
+vague,Too general to check (e.g. 'add error handling'),none

@@ -1,0 +1,10 @@
+truth,fixed_in,test,live
+T01-a,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t104_pr136_r2_01_an_unmapped_intermediate_anchor_is_never_chosen,no
+T02-a,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t105_pr136_r3_01_an_anchor_only_an_unapproved_field_reads_is_never_chosen,no
+T03-a,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t105_pr136_r3_02_a_held_code_on_a_kind_or_folder_closes_its_batch,no
+T03-b,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t105_pr136_r3_03_a_pending_row_under_another_batchs_restriction_closes_its_batch,no
+T04-a,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t106_pr136_r4_01_a_held_or_rejected_row_under_a_pending_restriction_closes_its_batch,no
+T05-a,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t107_pr136_r5_01_a_batch_reads_as_approved_only_when_every_row_landed_approved,no
+T05-b,"PR 136, merged 29343a4f",kernel/test_semantic_layer.py t107_pr136_r5_01_a_batch_reads_as_approved_only_when_every_row_landed_approved,no
+T06-a,"PR 130, merged dc749fae",kernel/test_bi_roundtrip.py test_r2_ag03_a_small_scale_round_trips,no
+T07-a,"PR 130, merged dc749fae",kernel/test_bi_flex.py test_a_never_positive_pair_still_shows_the_note,no

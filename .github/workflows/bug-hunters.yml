@@ -1,0 +1,27 @@
+# Small-model bug hunters (modules/bug-hunters): the rows agree (H1-H4) and the scorer's tests pass.
+name: bug-hunters
+
+on:
+  pull_request:
+    paths: ["modules/bug-hunters/**", ".github/workflows/bug-hunters.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/bug-hunters/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bug-hunters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checks
+        run: python modules/bug-hunters/hunters.py check
+      - name: Tests
+        run: python -m unittest modules/bug-hunters/test_hunters.py

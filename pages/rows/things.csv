@@ -57,6 +57,7 @@ contexts,Context packages,modules/contexts/README.md,"One small package per cont
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 archetypes,Archetypes,modules/archetypes/README.md,"The voices in Derpy's head: characters any one model can wear, each carried by a self pool that grows with use; six archetypes on avatar and role axes plus useful friction off their own field"
+bug-hunters,Bug hunters,modules/bug-hunters/README.md,"A standing round that finds which small local models catch which bugs, usability included, especially ones bigger reviewers miss, and which supports help them; real misses and sealed planted targets, judged blind by another family"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"
 process-log,Process log,modules/process-log/README.md,"Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw"
 dbt-side,Beside your dbt project,modules/dbt-side/README.md,"Reads a dbt project as rows, writes back documented assumptions and checks, and proves every check in real dbt"

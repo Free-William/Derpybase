@@ -1,0 +1,16 @@
+key,value
+id,bug-hunters
+version,0.1.0
+kind,pack
+title,Small-model bug hunters
+for,"A standing round that finds which small local models catch which kinds of bugs (usability included), above all the ones bigger reviewers missed, and which supports (cards, context packs, chunking, checklists) help them; targets, truths, catches and scores are rows"
+needs,
+python,
+depends,archetypes
+core_contract,merge-5
+licence,Apache-2.0
+command,python modules/bug-hunters/hunters.py check
+tests,python -m unittest modules/bug-hunters/test_hunters.py
+status_design,"standing task (our human, 12-30: a forever task)"
+status_source,first pass
+status_run,"rows and scorer only; round 1 not yet run on a box"

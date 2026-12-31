@@ -5,6 +5,8 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/walk/**", "modules/terrain/rows/**", ".github/workflows/walk.yml"]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest

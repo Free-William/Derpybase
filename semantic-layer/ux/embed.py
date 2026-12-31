@@ -125,9 +125,12 @@ def present_js(page):
 
 def dock_js(page):
     """The dock and Watch this number. What a workbook save says, the cue it plays and how its time reads are rows
-    (dock/save_words.csv, save_outcomes.csv, save_rules.csv); dock.js reads them, so a refused write is never "Saved"."""
+    (dock/save_words.csv, save_outcomes.csv, save_rules.csv); dock.js reads them, so a refused write is never "Saved".
+    Watch labels and rebind wording live as rows (dash/watch_words.csv) and load as window.WATCH_WORDS."""
     rows = {'words': csv_rows('dock/save_words.csv'), 'outcomes': csv_rows('dock/save_outcomes.csv'), 'rules': csv_rows('dock/save_rules.csv')}
-    return 'window.DOCK_SAVE_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('dock', 'dock.js')) + '\n' + read(os.path.join('dash', 'watch.js')))
+    watch_words = csv_rows('dash/watch_words.csv')
+    return ('window.DOCK_SAVE_ROWS=' + js(rows, ensure_ascii=False) + ';window.WATCH_WORDS=' + js(watch_words, ensure_ascii=False) + ';\n'
+            + script(read(os.path.join('dock', 'dock.js')) + '\n' + read(os.path.join('dash', 'watch.js'))))
 
 
 def dash_move_js(page):

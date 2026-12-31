@@ -1,0 +1,46 @@
+case,tile_kind,slicers_before,focus_before,slicers_after,focus_after,amount,reload,expected_drift,expect_sub
+rows-enter-10,member,none,rows:A:payer=P1,none,rows:B:payer=P1,10,false,true,Payer filter now applies
+rows-enter-99,member,none,rows:A:payer=P1,none,rows:B:payer=P1,99,false,true,Payer filter now applies
+rows-leave-10,member,none,rows:B:payer=P1,none,rows:A:payer=P1,10,false,true,Payer filter no longer applies
+rows-leave-99,member,none,rows:B:payer=P1,none,rows:A:payer=P1,99,false,true,Payer filter no longer applies
+members-enter-10,member,none,members:A:payer=P1:Cohort,none,members:B:payer=P1:Cohort,10,false,true,Payer member filter now applies
+members-enter-99,member,none,members:A:payer=P1:Cohort,none,members:B:payer=P1:Cohort,99,false,true,Payer member filter now applies
+members-leave-10,member,none,members:B:payer=P1:Cohort,none,members:A:payer=P1:Cohort,10,false,true,Payer member filter no longer applies
+members-leave-99,member,none,members:B:payer=P1:Cohort,none,members:A:payer=P1:Cohort,99,false,true,Payer member filter no longer applies
+same-label-10,member,none,members:B:payer=P1:Cohort,none,members:B:payer=P2:Cohort,10,false,true,Payer member filter changed
+same-label-99,member,none,members:B:payer=P1:Cohort,none,members:B:payer=P2:Cohort,99,false,true,Payer member filter changed
+rename-10,member,none,members:B:payer=P1:Cohort,none,members:B:payer=P1:New name,10,false,false,same now
+rename-99,member,none,members:B:payer=P1:Cohort,none,members:B:payer=P1:New name,99,false,false,now $99
+other-source-10,member,none,rows:B:payer=P1,none,rows:C:payer=P1,10,false,false,same now
+other-source-99,member,none,rows:B:payer=P1,none,rows:C:payer=P1,99,false,false,now $99
+new-pick-10,member,none,rows:B:payer=P1,none,rows:B:payer=P2,10,false,true,Payer filter changed
+new-pick-99,member,none,rows:B:payer=P1,none,rows:B:payer=P2,99,false,true,Payer filter changed
+same-10,member,none,members:B:payer=P1:Cohort,none,members:B:payer=P1:Cohort,10,false,false,same now
+same-99,member,none,members:B:payer=P1:Cohort,none,members:B:payer=P1:Cohort,99,false,false,now $99
+slicer-added-cf-null,member,none,none,payer=P1,none,10,false,true,Payer slicer now applies
+slicer-removed-cf-active,member,plan=Gold,rows:B:payer=P1,none,rows:B:payer=P1,10,false,true,Plan slicer no longer applies
+slicer-changed-cf-same,member,payer=P1,rows:B:plan=Gold,payer=P2,rows:B:plan=Gold,99,false,true,Payer slicer changed
+slicer-range-added,member,none,none,month=2024-01..2024-03,none,10,false,true,Month slicer now applies
+slicer-range-changed,member,month=2024-01..2024-03,none,month=2024-01..2024-06,none,10,false,true,Month slicer changed
+slicer-range-lo-changed,member,month=2024-01..2024-06,none,month=2024-02..2024-06,none,10,false,true,Month slicer changed
+slicer-year-enter,member,none,none,year=2023..2024,none,10,false,true,Year slicer now applies
+slicer-year-shift,member,year=2023..2024,none,year=2024..2025,none,10,false,true,Year slicer changed
+slicer-year-reset-full,member,year=2024..2025,none,year=2023..2025,none,10,false,true,Year slicer no longer applies
+slicer-year-full-inactive,member,none,none,year=2023..2025,none,10,false,false,same now
+slicer-year-same,member,year=2024..2024,none,year=2024..2024,none,10,false,false,same now
+slicer-year-unreachable-intake,intake,year=2023..2024,none,year=2024..2025,none,10,false,false,same now
+reload-year-shift,member,year=2023..2024,none,year=2024..2025,none,10,true,true,Year slicer changed
+slicer-and-cf-both,member,none,rows:A:payer=P1,plan=Gold,rows:B:payer=P1,10,false,true,Plan slicer now applies; Payer filter now applies
+slicer-reordered-values,member,payer=P2|P1,none,payer=P1|P2,none,10,false,false,same now
+slicer-unreachable-intake,intake,none,none,payer=P1,none,10,false,false,same now
+cf-unreachable-intake,intake,none,none,none,members:B:payer=P1:Cohort,10,false,false,same now
+dim-collision-rows,member,none,rows:B:payer=P1,none,rows:B:plan=P1,10,false,true,Payer → Plan filter
+dim-collision-members,member,none,members:B:payer=P1:Same,none,members:B:plan=P1:Same,10,false,true,Payer → Plan filter
+mode-rows-to-members,member,none,rows:B:payer=P1,none,members:B:payer=P1:Cohort,10,false,true,Payer (rows) → Payer (members) filter
+picks-order-invariant,member,none,rows-multi:B:payer=P2&month=2024-02;payer=P1&month=2024-01,none,rows-multi:B:month=2024-01&payer=P1;month=2024-02&payer=P2;month=2024-01&payer=P1,10,false,false,same now
+reload-rows-enter,member,none,rows:A:payer=P1,none,rows:B:payer=P1,10,true,true,Payer filter now applies
+reload-slicer-removed,member,payer=P1,rows:B:plan=Gold,none,rows:B:plan=Gold,10,true,true,Payer slicer no longer applies
+reload-rename-clean,member,payer=P1,members:B:payer=P1:Cohort,payer=P1,members:B:payer=P1:New name,10,true,false,same now
+legacy-no-scope,member,none,rows:A:payer=P1,none,rows:A:payer=P1,10,legacy,true,pinned filter scope unknown
+corrupt-scope-cf,member,none,rows:A:payer=P1,none,rows:A:payer=P1,10,corrupt-cf,true,pinned filter scope unknown
+corrupt-scope-slicers,member,none,rows:A:payer=P1,none,rows:A:payer=P1,10,corrupt-slicers,true,pinned filter scope unknown

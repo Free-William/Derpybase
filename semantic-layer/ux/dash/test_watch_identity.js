@@ -26,13 +26,102 @@ const {chromium} = require('playwright'), assert = require('node:assert/strict')
       checks.update = status().includes('$11') && WATCH.rows()[0].value === '$10';
       const before = state.dashboardId; state.dashboardId = 'other'; WATCH.paint();
       checks.otherDashboard = !status().includes('now'); state.dashboardId = before;
-      localStorage.setItem(WATCH.KEY,JSON.stringify([{id:'old',tile:'Paid',value:'$10',what:'East',key:'East',filters:'',at:'then',cutoff:'CUT-old'}]));
+      state.dash[1].filters = ['inpatient']; WATCH.paint();
+      checks.tileFilter = !status().includes('now'); state.dash[1].filters = [];
+      state.dash[1].id = 'replaced';
+      marks[1].dataset.cfk = 'West'; marks[1].setAttribute('aria-label', 'West: $10');
+      WATCH.paint();
+      document.querySelector('[data-wbind]').click();
+      WATCH.add(marks[1]);
+      checks.crossMarkSameValue = document.querySelector('.watch-what').textContent.includes('Pinned East')
+        && status().includes('Connected to West: $10') && !status().includes('same now');
+      marks[1].setAttribute('aria-label', 'West: $99'); WATCH.paint();
+      checks.crossMarkDiffValue = status().includes('Connected to West: $99') && WATCH.rows()[0].value === '$10';
+      marks[1].setAttribute('aria-label', 'Variance: -$45.00');
+      checks.negativeCurrency = WATCH.read(marks[1]).value === '-$45.00';
+      // Fresh single watch: region East $10 -> replace with plan East $10, then persist across reload
+      for (const w of WATCH.rows()) WATCH.remove(w.id);
+      state.dash = [{id:'orig', rows:['region'], vals:['paid'], title:'Paid'}];
+      host.innerHTML = `<div class="tile" data-ti="0"><h5>Paid</h5><button data-cfk="East" aria-label="East: $10"></button></div>`;
+      WATCH.add(host.querySelector('button'));
+      state.dash = [{id:'rep-plan', rows:['plan'], vals:['paid'], title:'Paid'}];
+      host.innerHTML = `<div class="tile" data-ti="0"><h5>Paid</h5><button data-cfk="East" aria-label="East: $10"></button></div>`;
+      WATCH.paint();
+      document.querySelector('[data-wbind]').click();
+      WATCH.add(host.querySelector('button'));
+      checks.crossDimensionSameCaption = document.querySelector('.watch-what').textContent.includes('Pinned East (region)')
+        && status().includes('Connected to East (plan): $10') && !status().includes('same now') && !!document.querySelector('[data-wbind]');
       return checks;
     });
     console.log(checks); assert.ok(Object.values(checks).every(Boolean));
+    // Reload and verify cross-dimension pin persists, then return to region East and verify restored comparability
+    await p.reload(); await p.waitForSelector('#tiles [data-cfk]');
+    const afterReload = await p.evaluate(() => {
+      const host = document.querySelector('#tiles'), status = () => document.querySelector('.watch-state').textContent;
+      state.dash = [{id:'rep-plan', rows:['plan'], vals:['paid'], title:'Paid'}];
+      host.innerHTML = `<div class="tile" data-ti="0"><h5>Paid</h5><button data-cfk="East" aria-label="East: $10"></button></div>`;
+      WATCH.paint();
+      const keptAfterReload = document.querySelector('.watch-what').textContent.includes('Pinned East (region)')
+        && status().includes('Connected to East (plan): $10') && !status().includes('same now') && !!document.querySelector('[data-wbind]');
+      state.dash = [{id:'rep-region', rows:['region'], vals:['paid'], title:'Paid'}];
+      host.innerHTML = `<div class="tile" data-ti="0"><h5>Paid</h5><button data-cfk="East" aria-label="East: $10"></button></div>`;
+      WATCH.paint();
+      document.querySelector('[data-wbind]').click();
+      WATCH.add(host.querySelector('button'));
+      const returnedOriginal = document.querySelector('.watch-what').textContent.trim() === 'East'
+        && status().includes('same now') && !document.querySelector('[data-wbind]');
+      // Older row with target and no recoverable origin -> unverified connection after reload
+      localStorage.setItem(WATCH.KEY, JSON.stringify([{id:'unv', binding:WATCH.rows()[0].binding, tile:'Paid', value:'$10', what:'East', target:'East', key:'East', filters:'', at:'then', cutoff:'CUT-old'}]));
+      return {keptAfterReload, returnedOriginal};
+    });
+    assert.ok(afterReload.keptAfterReload && afterReload.returnedOriginal);
+    await p.reload(); await p.waitForSelector('#tiles [data-cfk]');
+    const unvOk = await p.evaluate(() => {
+      const host = document.querySelector('#tiles');
+      state.dash = [{id:'rep-region', rows:['region'], vals:['paid'], title:'Paid'}];
+      host.innerHTML = `<div class="tile" data-ti="0"><h5>Paid</h5><button data-cfk="East" aria-label="East: $10"></button></div>`;
+      WATCH.paint();
+      const st = document.querySelector('.watch-state').textContent;
+      const ok = st.includes('Unverified connection to East: $10') && !st.includes('same now')
+        && st.includes('pinned filter scope unknown') && !!document.querySelector('[data-wbind]');
+      localStorage.setItem(WATCH.KEY, JSON.stringify([{id:'old', tile:'Paid', value:'$10', what:'East', key:'East', filters:'', at:'then', cutoff:'CUT-old'}]));
+      return ok;
+    });
+    assert.ok(unvOk);
     await p.reload(); await p.waitForSelector('#tiles [data-cfk]');
     await p.click('[data-wbind]',{timeout:3000});
     const row = await p.evaluate(() => { WATCH.add(document.querySelector('#tiles [data-cfk]')); return WATCH.rows()[0]; });
     assert.ok(row.binding && row.value === '$10' && row.at === 'then' && row.cutoff === 'CUT-old');
+    // B17 r17: per-tile applied cross-filter scope + separate slicer tracking + reload persistence
+    await p.reload(); await p.waitForSelector('#tiles [data-cfk]');
+    const scopeChecks = await p.evaluate(() => {
+      for (const w of WATCH.rows()) WATCH.remove(w.id);
+      const spec = state.dash.find(t => DASH.reach(t, 'payer').ok && DASH.factsOf(t).every(f => ['claim_event','member_month','claim_held'].includes(f)));
+      if (!spec) throw new Error('Need payer-reachable member fact tile');
+      state.slicers = []; state.dash = [spec, {...spec, id:'B'}, {...spec, id:'C'}];
+      const host = document.querySelector('#tiles'), st = () => document.querySelector('.watch-state').textContent;
+      host.innerHTML = state.dash.map((_,i) => `<div class="tile" data-ti="${i}"><h5>Paid</h5><button data-cfk="East" aria-label="East: $10"></button></div>`).join('');
+      const mark = host.querySelector('button');
+      state.dashFocus = {src: spec.id, picks: [{payer: 'P1'}]};
+      WATCH.add(mark);
+      state.dashFocus = {src: 'B', picks: [{payer: 'P1'}]}; WATCH.paint();
+      const rowsEnter = !!document.querySelector('#watchbox .watch-drift') && st().includes('Payer filter now applies');
+      state.dashFocus = {src: 'C', picks: [{payer: 'P1'}]}; WATCH.paint();
+      const stillEnter = !!document.querySelector('#watchbox .watch-drift');
+      state.dashFocus = {src: spec.id, picks: [{payer: 'P1'}]}; WATCH.paint();
+      const backClean = !document.querySelector('#watchbox .watch-drift');
+      state.slicers = [{dim: 'payer', values: ['P1']}]; WATCH.paint();
+      const slicerAdded = !!document.querySelector('#watchbox .watch-drift') && st().includes('Payer slicer now applies');
+      state.slicers = [];
+      for (const w of WATCH.rows()) WATCH.remove(w.id);
+      state.dashFocus = {kind: 'members', src: 'B', attr: 'payer', values: ['P1'], value: 'P1', label: 'Cohort'};
+      WATCH.add(mark);
+      state.dashFocus = {kind: 'members', src: 'B', attr: 'payer', values: ['P1'], value: 'P1', label: 'New name'}; WATCH.paint();
+      const renameClean = !document.querySelector('#watchbox .watch-drift');
+      state.dashFocus = {kind: 'members', src: 'B', attr: 'payer', values: ['P2'], value: 'P2', label: 'Cohort'}; WATCH.paint();
+      const sameLabelDrift = !!document.querySelector('#watchbox .watch-drift') && st().includes('Payer member filter changed');
+      return {rowsEnter, stillEnter, backClean, slicerAdded, renameClean, sameLabelDrift};
+    });
+    console.log(scopeChecks); assert.ok(Object.values(scopeChecks).every(Boolean));
   } finally { await browser.close(); }
 })();

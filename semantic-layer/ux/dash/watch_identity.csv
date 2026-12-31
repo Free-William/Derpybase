@@ -7,4 +7,14 @@ replacedMeasure,change vals,withhold comparison
 rename,change title only,still compare
 update,change live number,show both numbers
 otherDashboard,change dashboard ID,withhold comparison
+tileFilter,change tile filters/vfil/keyset,withhold comparison
+crossMarkSameValue,rebind East $10 to West $10,show Pinned East and Connected to West without same now
+crossMarkDiffValue,rebind East $10 to West $99,show Pinned East and Connected to West: $99
+crossDimensionSameCaption,rebind region East $10 to plan East $10 and reload,show Pinned East (region) and Connected to East (plan) with Rebind retained
+returnOriginalAfterReload,rebind back to region East $10 after reload,restore same now and hide Rebind
+unverifiedOlderRow,load older rebound row with target and no origin,show Unverified connection without same now and retain Rebind
+perTileCrossFilterScope,move payer selection onto and off watched tile plus member label vs value changes and separate slicers,flag Payer filter now applies / no longer applies / slicer changes without false warning on rename or other-source
+legacyScopeUnknown,load older saved watch without per-tile scope field,flag pinned filter scope unknown
+yearRangeSlicerAfterReload,pin under year 2023..2024 reload and slide to 2024..2025,flag Year slicer changed and allow a fresh second pin without false drift on unrelated tiles
+negativeCurrency,read -$45.00 mark,keep minus sign
 legacy,manual Rebind,keep snapshot

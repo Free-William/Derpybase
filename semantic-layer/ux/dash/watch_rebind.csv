@@ -1,0 +1,35 @@
+case,dimension,measure,scope,target,value,phase,expect_label,expect_status,forbid_same_now,rebind_visible
+r16_region_paid_all_east_10,region,paid,all,East,$10,reloaded,East,same now,false,false
+r16_region_paid_all_east_99,region,paid,all,East,$99,reloaded,East,now $99,false,false
+r16_region_paid_all_west_10,region,paid,all,West,$10,reloaded,Pinned East,Connected to West: $10,true,true
+r16_region_paid_all_west_99,region,paid,all,West,$99,reloaded,Pinned East,Connected to West: $99,true,true
+r16_region_paid_inp_east_10,region,paid,inpatient,East,$10,reloaded,Pinned East (all),Connected to East (inpatient): $10,true,true
+r16_region_paid_inp_east_99,region,paid,inpatient,East,$99,reloaded,Pinned East (all),Connected to East (inpatient): $99,true,true
+r16_region_paid_inp_west_10,region,paid,inpatient,West,$10,reloaded,Pinned East (all),Connected to West (inpatient): $10,true,true
+r16_region_paid_inp_west_99,region,paid,inpatient,West,$99,reloaded,Pinned East (all),Connected to West (inpatient): $99,true,true
+r16_region_cost_all_east_10,region,cost,all,East,$10,reloaded,Pinned East (paid),Connected to East (cost): $10,true,true
+r16_region_cost_all_east_99,region,cost,all,East,$99,reloaded,Pinned East (paid),Connected to East (cost): $99,true,true
+r16_region_cost_all_west_10,region,cost,all,West,$10,reloaded,Pinned East (paid),Connected to West (cost): $10,true,true
+r16_region_cost_all_west_99,region,cost,all,West,$99,reloaded,Pinned East (paid),Connected to West (cost): $99,true,true
+r16_region_cost_inp_east_10,region,cost,inpatient,East,$10,reloaded,Pinned East (paid · all),Connected to East (cost · inpatient): $10,true,true
+r16_region_cost_inp_east_99,region,cost,inpatient,East,$99,reloaded,Pinned East (paid · all),Connected to East (cost · inpatient): $99,true,true
+r16_region_cost_inp_west_10,region,cost,inpatient,West,$10,reloaded,Pinned East (paid · all),Connected to West (cost · inpatient): $10,true,true
+r16_region_cost_inp_west_99,region,cost,inpatient,West,$99,reloaded,Pinned East (paid · all),Connected to West (cost · inpatient): $99,true,true
+r16_plan_paid_all_east_10,plan,paid,all,East,$10,reloaded,Pinned East (region),Connected to East (plan): $10,true,true
+r16_plan_paid_all_east_99,plan,paid,all,East,$99,reloaded,Pinned East (region),Connected to East (plan): $99,true,true
+r16_plan_paid_all_west_10,plan,paid,all,West,$10,reloaded,Pinned East (region),Connected to West (plan): $10,true,true
+r16_plan_paid_all_west_99,plan,paid,all,West,$99,reloaded,Pinned East (region),Connected to West (plan): $99,true,true
+r16_plan_paid_inp_east_10,plan,paid,inpatient,East,$10,reloaded,Pinned East (region · all),Connected to East (plan · inpatient): $10,true,true
+r16_plan_paid_inp_east_99,plan,paid,inpatient,East,$99,reloaded,Pinned East (region · all),Connected to East (plan · inpatient): $99,true,true
+r16_plan_paid_inp_west_10,plan,paid,inpatient,West,$10,reloaded,Pinned East (region · all),Connected to West (plan · inpatient): $10,true,true
+r16_plan_paid_inp_west_99,plan,paid,inpatient,West,$99,reloaded,Pinned East (region · all),Connected to West (plan · inpatient): $99,true,true
+r16_plan_cost_all_east_10,plan,cost,all,East,$10,reloaded,Pinned East (region · paid),Connected to East (plan · cost): $10,true,true
+r16_plan_cost_all_east_99,plan,cost,all,East,$99,reloaded,Pinned East (region · paid),Connected to East (plan · cost): $99,true,true
+r16_plan_cost_all_west_10,plan,cost,all,West,$10,reloaded,Pinned East (region · paid),Connected to West (plan · cost): $10,true,true
+r16_plan_cost_all_west_99,plan,cost,all,West,$99,reloaded,Pinned East (region · paid),Connected to West (plan · cost): $99,true,true
+r16_plan_cost_inp_east_10,plan,cost,inpatient,East,$10,reloaded,Pinned East (region · paid · all),Connected to East (plan · cost · inpatient): $10,true,true
+r16_plan_cost_inp_east_99,plan,cost,inpatient,East,$99,reloaded,Pinned East (region · paid · all),Connected to East (plan · cost · inpatient): $99,true,true
+r16_plan_cost_inp_west_10,plan,cost,inpatient,West,$10,reloaded,Pinned East (region · paid · all),Connected to West (plan · cost · inpatient): $10,true,true
+r16_plan_cost_inp_west_99,plan,cost,inpatient,West,$99,reloaded,Pinned East (region · paid · all),Connected to West (plan · cost · inpatient): $99,true,true
+renamed_east_region,region,paid,all,East Region,$12,reloaded,Pinned East,Connected to East Region: $12,true,true
+xss_target_escaped,region,paid,all,<img src=x onerror=1>,$10,rebound,Pinned East,Connected to &lt;img src=x onerror=1&gt;: $10,true,true

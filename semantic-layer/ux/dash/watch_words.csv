@@ -1,0 +1,41 @@
+key,text,why
+same_now,same now,Live value matches the pinned value on the same mark
+now_val,now {value},Live value differs from the pinned value on the same mark
+pinned_prefix,Pinned {what},Keeps the original snapshot label distinct when connected to a different or unverified mark
+connected_to,Connected to {target}: {value},Names the connected mark and its live value without claiming same now across different marks
+connected_gone,Connected to {target}: not drawn under today's filters,Names the connected mark when current dashboard filters hide it
+unverified_to,Unverified connection to {target}: {value},Shown for older rebound or legacy rows whose original mark identity cannot be recovered
+unverified_gone,Unverified connection to {target}: not drawn under today's filters,Shown when an unverified-origin watch's target is hidden by current dashboard filters
+tile_missing,tile missing or changed,Bound tile is missing or its shelves or tile-level filters changed
+not_drawn,not drawn under today's filters,The watched mark is hidden by current dashboard filters
+choose_tile,choose a tile to reconnect,Legacy watch saved before tile bindings requires manual reconnection
+rebind_prompt,Right-click a mark and choose Rebind here,Prompt shown on the watch while waiting for the replacement mark
+rebind_btn,Rebind,Action button to reconnect a missing or cross-identity or unverified watch
+cancel_btn,Cancel,Action button to exit rebind mode without changing the watch
+filters_changed,filters changed,Dashboard slicers or cross-filters differ from when the watch was pinned
+filters_changed_why,filters changed: {reason},Names the specific per-tile slicer or cross-filter scope change while keeping filters changed visible
+scope_unknown,pinned filter scope unknown,Flag shown when an older or malformed saved watch lacks a recorded per-tile filter scope
+slicer_added,{dim} slicer now applies,Reason when a dashboard slicer begins filtering the watched tile
+slicer_removed,{dim} slicer no longer applies,Reason when a dashboard slicer stops filtering the watched tile
+slicer_changed,{dim} slicer changed,Reason when a dashboard slicer value set or range changed on the watched tile
+cf_added,{dim} filter now applies,Reason when a row cross-filter begins applying to the watched tile
+cf_removed,{dim} filter no longer applies,Reason when a row cross-filter stops applying to the watched tile
+cf_changed,{dim} filter changed,Reason when a row cross-filter changed its applied values on the same dimension
+cf_added_members,{dim} member filter now applies,Reason when a member-set focus begins applying to the watched tile
+cf_removed_members,{dim} member filter no longer applies,Reason when a member-set focus stops applying to the watched tile
+cf_changed_members,{dim} member filter changed,Reason when a member-set focus changed its underlying member values
+cf_dim_changed,{from} → {to} filter,Reason when the applied cross-filter switched dimensions
+cf_kind_changed,{from} ({fromKind}) → {to} ({toKind}) filter,Reason when the applied cross-filter switched between row picks and member-set focus
+cutoff_changed,cutoff changed ({cutoff}),Tile knowledge cutoff differs from the pinned cutoff
+rebind_menu,Rebind here ({what}: {value}),Right-click menu label while rebind mode is active
+watch_menu,Watch this number ({value}),Right-click menu label when adding a new watch
+rebound_same,Watch reconnected. Original snapshot kept.,Screen-reader confirmation after reconnecting to the same mark semantics
+rebound_diff,Watch connected to {target}. Pinned {what} ({value}) kept.,Screen-reader confirmation after connecting to a different mark identity
+rebound_unverified,Watch connected to {target}. Origin unverified; pinned {what} ({value}) kept.,Screen-reader confirmation after connecting a watch whose original identity cannot be recovered
+already_watching,Already watching that number,Notice when the chosen mark and filters are already watched
+no_filters,no filters,Metadata text when pinned with no active dashboard filters
+scope_all,all,Short tile-scope label when no tile-level filters are active
+dim_none,no dimension,Short label when a tile has no row dimensions
+measure_none,no measure,Short label when a tile has no value measures
+dash_prefix,dashboard {id},Context qualifier when connected across different dashboards
+key_prefix,key {key},Context qualifier when captions and tile semantics collide but the mark key differs

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-31T12:29Z from commit `7864c303` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-31T15:28Z from commit `e007b8ff` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -51,7 +51,7 @@ acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-not
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
 8733d56fa1a03739ec5d92103a8e50491c876e0a152c88607faa39e4aba8ad2c  kernel/README.md
-4e20a390fa956b7a577e72f6d69386cdf7c30c539111584ebe7abdfeb32819b0  kernel/derpybase_mini.py
+47f6e221182da9e3b8d59375f2df041162fcb1be7e878bd8069ab7b4bda23032  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -4028,10 +4028,25 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         return "%d released by %s (%d into history behind a newer word), %d carried forward" % (
             counts["released"], decision_id, counts["overtaken"], counts["carried"])
 
+    failed_release = False
+
+    def finish(c):
+        nonlocal failed_release
+        try:
+            return finalize(c)
+        except Refusal:
+            raise
+        except Exception:
+            failed_release = True
+            raise
+
     try:
-        result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
+        result = admit(conn, new_batch_id, learned_at, policy, finalize=finish, retry_of=retry_of)
     except BaseException:
-        # This batch was empty under the same writer lock. Preserve admission's refusal receipt.
+        # A failed release needs its staged evidence alongside the rollback receipt.
+        # A refused input (C91) still leaves the batch ID free for correction.
+        if failed_release:
+            raise
         conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))
         raise
     result["released"] = counts["released"]

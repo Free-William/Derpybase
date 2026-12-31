@@ -42,6 +42,13 @@ class DuckStore:
     def close(self):
         self.raw.close()
 
+    def commit(self):
+        # As sqlite3: end an open transaction; outside one, DuckDB has already committed.
+        if self.writing:
+            raise RuntimeError("commit inside a gate unit")
+        if self.in_transaction:
+            self.execute("COMMIT")
+
     @contextlib.contextmanager
     def write_unit(self):
         with _writer:

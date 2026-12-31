@@ -23,9 +23,10 @@ import duckdb
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 LICENCE, CREDIT = 'CC BY 4.0 (text) / Apache-2.0 (code)', 'Team DERPY: the repository\'s own rows'
-ORIGINS = [('gearwell-pipeline', 'Gearwell spec and pipeline rows', '#5F3DC4', 'data/examples/gearwell/'),
-           ('carnival-rows', 'The team\'s own rows', '#0B7285', 'modules/process-log/|modules/history/|modules/forks/|modules/mistakes/|modules/archetypes/|modules/terrain/'),
-           ('derpish-rows', 'Derpish packs and words', '#E67700', 'modules/derpish/')]
+ORIGINS = [('gearwell-pipeline', 'Gearwell spec and pipeline rows', '#5F3DC4', 'data/examples/gearwell/', 'gearwell-made'),
+           ('carnival-rows', 'The team\'s own rows', '#0B7285', 'modules/process-log/|modules/history/|modules/forks/|modules/mistakes/|modules/archetypes/|modules/terrain/', 'carnival'),
+           ('derpish-rows', 'Derpish packs and words', '#E67700', 'modules/derpish/', 'derpish'),
+           ('dbt-side-rows', 'dbt-side rows and its twin', '#E64980', 'modules/dbt-side/', 'dbt-side')]
 
 
 def rows(name):
@@ -67,7 +68,7 @@ def build():
                                          [[l['id'], l['order'], l['label'], '', '|'.join(t['id'] for t in tables if t['layer'] == l['id']), l['about']] for l in rows('layers.csv')])
     lay = {l['id']: [t['id'] for t in tables if t['layer'] == l['id']] for l in rows('layers.csv')}
     out['rows/origins-inside.csv'] = text(['origin', 'label', 'colour', 'datasets', 'field_prefix', 'about'],
-                                          [[o, lab, col, '|'.join(lay[{'carnival-rows': 'carnival', 'derpish-rows': 'derpish', 'gearwell-pipeline': 'gearwell-made'}[o]]), pre, 'Rows kept in the repository and read as they are'] for o, lab, col, pre in ORIGINS])
+                                          [[o, lab, col, '|'.join(lay[layer]), pre, 'Rows kept in the repository and read as they are'] for o, lab, col, pre, layer in ORIGINS])
     return out
 
 

@@ -2247,6 +2247,18 @@ class Link(unittest.TestCase):
         self.assertFalse(any("approve everything" in m for m in said))
         self.assertTrue(secret.exists())
 
+    def test_pr177_recheck_linked_replies_folder_is_never_walked(self):
+        """PR 177 recheck: .sandbox/replies itself linked to a host folder: nothing there is read or deleted."""
+        a = self.join("a", "beast")
+        work = self.d / "wl"
+        (work / ".sandbox").mkdir(parents=True)
+        host = self.d / "host-files"
+        host.mkdir()
+        (host / "claude-1.txt").write_text("HOST FILE", "utf-8")
+        self._link_or_skip(host, work / ".sandbox" / "replies")
+        self.assertEqual(self.c.post_replies(a, self.d / "a", work, alive=lambda pid: False), [])
+        self.assertEqual((host / "claude-1.txt").read_text("utf-8"), "HOST FILE")
+
     def test_only_rows_say_who_may_push_and_never_to_master(self):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
@@ -3145,9 +3157,11 @@ class StaysCurrent(unittest.TestCase):
                          ["majordomo", "--from", "will", "checkpoint", "d1"]):
                 self.assertTrue(derpy.owner_only(argv[0], argv[1:], headless=False), argv)
             self.assertEqual(derpy.owner_only("majordomo", ["--from", "claude", "checkpoint", "d1"], headless=False), "")
+        for argv in (["say", "hello", "--from"], ["say", "--", "hello", "--from"], ["ask", "beast", "q", "--from"]):
+            self.assertTrue(derpy.owner_only(argv[0], argv[1:], headless=False), argv)
         sh = (HERE / "install.sh").read_text("utf-8")
         pat = re.search(r'case "\$REF" in\n\s*(.+?)\)\n', sh).group(1)
-        for ref in ("master", "feature/x", "v1.2", "a/./b", "master.lock", "a/.b", "_x", "x.", "a/-b"):
+        for ref in ([] if not shutil.which("sh") else ("master", "feature/x", "v1.2", "a/./b", "master.lock", "a/.b", "_x", "x.", "a/-b")):
             r = subprocess.run(["sh", "-c", 'case "$1" in %s) echo refuse;; *) echo ok;; esac' % pat, "_", ref],
                                capture_output=True, text=True).stdout.strip()
             self.assertEqual(r == "ok", derpy.ref_ok(ref), ref)

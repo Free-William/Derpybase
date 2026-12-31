@@ -1927,14 +1927,15 @@ def owner_only(cmd, argv, rows=None, headless=True):
             seq = val.split()
             hit = any(words[i:i + len(seq)] == seq for i in range(len(words)))
         elif kind == "lacks":
-            hit = val not in words and not (val == "--from" and senders)
+            # "--from" with nothing after it ("say hi --from") names no one: judge by who was named, not the flag
+            hit = (not senders) if val == "--from" else val not in words
         elif kind == "from":
             hit = val in senders
         elif kind == "from-not-app":
             sys.path.insert(0, str(HERE))
             import connect as link
             apps = {x["app"] for x in link.runners(retired=True)}
-            hit = any(x not in apps for x in senders)
+            hit = not senders or any(not x or x not in apps for x in senders)
         elif kind == "file-outside-work":
             files = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
             hit = any(not _inside(WORK, Path(f).expanduser()) for f in files)

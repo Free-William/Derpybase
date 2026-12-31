@@ -2844,7 +2844,11 @@ def post_replies(cfg, derpy_home, work, alive=None):
     """An agent whose sandbox can't run derpy (Codex on Windows runs read-only) still answers: its runner row
     writes its last message to wake-replies, and the next check posts it for it, signed with its name. A reply
     of NOTHING posts nothing. Returns the apps whose replies went out."""
-    dirs = [d for d in (Path(derpy_home) / "wake-replies", Path(work) / ".sandbox" / "replies") if d.is_dir()]
+    # the workspace replies folder is sandbox-writable: a link there (or a folder outside work) is never walked,
+    # so nothing outside the workspace is read or deleted through it (PR 177 recheck, AG-P0-6c)
+    sand = Path(work) / ".sandbox" / "replies"
+    dirs = [d for d in (Path(derpy_home) / "wake-replies", sand)
+            if d.is_dir() and not _is_link(d) and (d != sand or in_work(work, d))]
     if not dirs:
         return []
     state_p = Path(derpy_home) / "agent-wake.json"
@@ -2868,7 +2872,7 @@ def post_replies(cfg, derpy_home, work, alive=None):
         # agent app's own name from agent-runners.csv, never as "will" or another writer (AG-P0-6c, audit3).
         in_workspace = Path(os.path.abspath(f)).is_relative_to(Path(os.path.abspath(work)))
         if app not in apps or _is_link(f) or (in_workspace and not in_work(work, f)):
-            f.unlink()
+            _drop_link(f) if _is_link(f) else (f.unlink() if not in_workspace or in_work(work, f) else None)
             continue
         text = f.read_text("utf-8", "replace").strip()
         if f.parent == Path(work) / ".sandbox" / "replies":

@@ -61,7 +61,9 @@ class TallTableBridge(unittest.TestCase):
         self.assertIn("learned_at", d["gained"]); self.assertIn("approval", d["gained"])
         # the intake accounting the tower shows: every intake row is admitted, refused, a repeat or held
         self.assertEqual(sum(d["intake_fate"].values()), d["intake_rows"])
-        self.assertEqual(d["intake_fate"]["admitted"], d["store_rows"])
+        # every store row is an admitted intake row, or what's left of one after a later period trimmed it
+        self.assertEqual(d["intake_fate"]["admitted"] + d["trimmed"], d["store_rows"])
+        self.assertEqual(d["trimmed"], len(self.q("SELECT 1 FROM outcomes WHERE outcome = 'trimmed'")))
         self.assertEqual(sum(d["intake_kinds"].values()), d["intake_rows"])
         self.assertEqual(d["intake_fate"].get("held", 0), d["holds"])
         self.assertEqual(d["intake_fate"]["refused unit"], d["refused"]["rows"])

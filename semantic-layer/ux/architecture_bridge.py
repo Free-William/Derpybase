@@ -68,8 +68,11 @@ def build():
     dict_log = [x for x in log if x["kind"] == "dictionary"]
     refused = [x for x in log if not x["ok"]]
     dict_rows = sum(x["admitted"] for x in dict_log)
-    fact_rows = sum(x["admitted"] for x in data_log)
-    assert dict_rows + fact_rows == p["generated"]["store_rows"], "store rows must equal what the gate admitted"
+    # a later period that trims an earlier one archives it and writes back what's left (kernel outcome 'trimmed'):
+    # those pieces are store rows no intake row maps to
+    trimmed = sum(n for _b, _a, outcome, n in p["outcomes"] if outcome == "trimmed")
+    fact_rows = sum(x["admitted"] for x in data_log) + trimmed
+    assert dict_rows + fact_rows == p["generated"]["store_rows"], "store rows must equal what the gate admitted and trimmed"
     gate_holds = sum(x["held"] for x in log)
     assert gate_holds == len(p["holds"])
     refusal = refused[0]
@@ -126,7 +129,7 @@ def build():
                     "rule": rule[0], "rule_text": rule[2]},
         "holds_gate": gate_holds, "holds_intake": len(p["pre_holds"]),
         "hold_codes": sorted({h[6] for h in p["holds"]} | {h["code"] for h in p["pre_holds"]}),
-        "fact_rows": fact_rows, "store_rows": p["generated"]["store_rows"],
+        "fact_rows": fact_rows, "trimmed": trimmed, "store_rows": p["generated"]["store_rows"],
         "surfaces": surfaces, "layers": lay, "fields": len(model["sem_fields"]),
         "outputs": ["People", "Power BI", "Tableau", "AI agents"],
         "payer_files": sum(x["files"] for x in payers), "stage_a_csvs": len(p["files"]),

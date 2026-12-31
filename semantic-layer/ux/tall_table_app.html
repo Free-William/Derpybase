@@ -373,6 +373,7 @@ function sceneTower(t){
     const ak = E(t, ch[4].t + 1.4, ch[4].t + 2) * out(t, OT - .3, OT + .3);
     const F = D.intake_fate, ref = D.refused;
     const lines = [[`${fmt(D.intake_rows)} rows in intake`, INK, 750], [`${fmt(F.admitted)} admitted to the table`, OK, 650], [`${fmt(F['refused unit'] || 0)} refused: East Calder's first file (re-sent, then admitted)`, HELD, 600], [`${fmt(F.unchanged || 0)} repeats of facts already known`, INK2, 600], [`${fmt(F.held || 0)} held for a person`, HELD, 600]];
+    if (D.trimmed) lines.splice(2, 0, [`${fmt(D.trimmed)} written again: a later period trimmed an earlier one`, OK, 600]);
     lines.forEach(([s2, c, w], i) => txt(s2, 900, 132 + i * 21, {px: 12, w, col: c, a: ak, max: 340}));
     txt('What the rows are about', 900, 262, {px: 12.5, w: 750, col: INK, a: ak});
     COMP.forEach((c, i) => {

@@ -90,6 +90,9 @@ def build(conn=None, it=None, log=None):
                           "ELSE 'facts' END, count(*) FROM intake GROUP BY 1"))
     refused = next(((x["batch"], x["rows"]) for x in log if not x["ok"]), None)
     n_store = q("SELECT count(*) FROM store")[0][0]
+    # rows the gate wrote that no intake row maps to: when a later period trims an earlier one, the kernel archives the
+    # earlier row whole and writes back what's left of it (derpybase_mini._trim_days, outcome 'trimmed')
+    n_trimmed = q("SELECT count(*) FROM outcomes WHERE outcome = 'trimmed'")[0][0]
     assert n_store == p["generated"]["store_rows"], "the kernel run must match pipeline.json"
     files = [f for f in p["files"] if f.get("batch") in set(p["intake_batches"])]
 
@@ -107,7 +110,7 @@ def build(conn=None, it=None, log=None):
         "term": [list(r) for r in term],
         "composition": composition, "known": known, "approvals": approvals,
         "dictionary_keys": len(p["terms"]), "wiki_pages": len(p["wiki"]),
-        "intake_fate": intake_fate, "intake_kinds": intake_kinds, "holds_intake": len(p["pre_holds"]),
+        "intake_fate": intake_fate, "trimmed": n_trimmed, "intake_kinds": intake_kinds, "holds_intake": len(p["pre_holds"]),
         "refused": {"batch": refused[0], "rows": refused[1]} if refused else None,
         "null_values": q("SELECT count(*) FROM store WHERE value IS NULL")[0][0],
     }

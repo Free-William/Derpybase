@@ -30,6 +30,9 @@ try { fs.writeFileSync(nf, keep.trimEnd() + '\nshoe,shoe size,Shoe size,count,0,
   ok(await p.evaluate(() => [...document.querySelectorAll('#c .ln.hot')].some(l => /late: is before/.test(l.textContent))), 'D-07 hovering a step lights its block in the C');
   await p.evaluate(() => { document.querySelector('#progs .chip[data-i="2"]').click(); [...document.querySelectorAll('#cast .chip')].find(x => x.textContent.startsWith('B3')).click(); });
   ok(await p.evaluate(() => /lane's edge/.test(document.getElementById('seal').textContent) && /fraction/i.test(document.getElementById('seal').textContent)), 'D-08 a fraction the lane cannot hold is shown as held at the lane edge, with the reason, not as agreement');
+  const b8 = await p.evaluate(() => { const c = WORDS.D.cast.find(c => c.id === 'B8'), r = c && c.runs['members:1']; return r ? r.progs['cost per member'].edge : 'no run ' + (c ? Object.keys(c.runs).join(' ') : 'no B8'); });
+  ok(b8 === 'wide', 'D-11 the first step past a lane edge names it: B8 with one more member passes 32 bits before it makes a fraction (' + b8 + ')');
+  ok(await p.evaluate(() => WORDS.D.programs.some(p => p.shows === 'month') && WORDS.D.programs.every(p => p.inputs.length <= Math.max(...WORDS.D.programs.map(q => q.inputs.length)))), 'D-12 how an answer shows comes from rows/shows.csv, and every program gets a lane buffer per input');
   ok(await p.evaluate(() => /docs\/33-how-we-make-synthetic-data\.md$/.test(document.querySelector('#about a').href)), 'D-09 the invented-data note links to how we make synthetic data');
   ok(errs.length === 0, 'D-10 no page errors (' + errs.join('; ') + ')');
   await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails);

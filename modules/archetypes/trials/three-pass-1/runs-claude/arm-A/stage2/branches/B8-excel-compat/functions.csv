@@ -1,0 +1,34 @@
+formula cells 136796
+function,uses,available_since,excel365_or_2019_only
+AND,30000,Excel 2003 or earlier,no
+COUNTA,2,Excel 2003 or earlier,no
+COUNTIF,24032,Excel 2003 or earlier,no
+COUNTIFS,1,Excel 2007,no
+DATE,36000,Excel 2003 or earlier,no
+DATEVALUE,1,Excel 2003 or earlier,no
+DAY,36000,Excel 2003 or earlier,no
+FALSE,36000,Excel 2003 or earlier,no
+IF,338578,Excel 2003 or earlier,no
+IFERROR,36087,Excel 2007,no
+INDEX,2065,Excel 2003 or earlier,no
+ISNUMBER,126001,Excel 2003 or earlier,no
+LARGE,5,Excel 2003 or earlier,no
+LEFT,54000,Excel 2003 or earlier,no
+LEN,30,Excel 2003 or earlier,no
+LOWER,2000,Excel 2003 or earlier,no
+MATCH,2035,Excel 2003 or earlier,no
+MID,144000,Excel 2003 or earlier,no
+MONTH,42000,Excel 2003 or earlier,no
+NOT,18000,Excel 2003 or earlier,no
+OR,72000,Excel 2003 or earlier,no
+PROPER,500,Excel 2003 or earlier,no
+RIGHT,18000,Excel 2003 or earlier,no
+ROW,30,Excel 2003 or earlier,no
+SUM,31,Excel 2003 or earlier,no
+SUMIFS,224,Excel 2007,no
+SUMPRODUCT,2,Excel 2003 or earlier,no
+TRIM,6500,Excel 2003 or earlier,no
+TRUE,1,Excel 2003 or earlier,no
+VALUE,180000,Excel 2003 or earlier,no
+VLOOKUP,18000,Excel 2003 or earlier,no
+YEAR,12000,Excel 2003 or earlier,no

@@ -1,0 +1,19 @@
+reading,branch,period,overdue,judged,not_yet_due,rate
+"delivered: as of 31 Dec, later returns still used",B1,Dec,4,25,8,0.16
+"delivered: as of 31 Dec, later returns still used",B1,Year,36,322,8,0.1118
+"delivered: as of 31 Dec, later returns still used",B2,Dec,3,25,6,0.12
+"delivered: as of 31 Dec, later returns still used",B2,Year,22,232,6,0.0948
+"delivered: as of 31 Dec, later returns still used",B3,Dec,5,23,3,0.2174
+"delivered: as of 31 Dec, later returns still used",B3,Year,32,259,3,0.1236
+year-end snapshot: only what was known on 31 Dec,B1,Dec,4,17,16,0.2353
+year-end snapshot: only what was known on 31 Dec,B1,Year,36,314,16,0.1146
+year-end snapshot: only what was known on 31 Dec,B2,Dec,3,20,11,0.15
+year-end snapshot: only what was known on 31 Dec,B2,Year,22,227,11,0.0969
+year-end snapshot: only what was known on 31 Dec,B3,Dec,5,16,10,0.3125
+year-end snapshot: only what was known on 31 Dec,B3,Year,32,252,10,0.127
+export date: as of 9 Jan 2027 (newest date in the exports),B1,Dec,9,30,3,0.3
+export date: as of 9 Jan 2027 (newest date in the exports),B1,Year,41,327,3,0.1254
+export date: as of 9 Jan 2027 (newest date in the exports),B2,Dec,7,29,2,0.2414
+export date: as of 9 Jan 2027 (newest date in the exports),B2,Year,26,236,2,0.1102
+export date: as of 9 Jan 2027 (newest date in the exports),B3,Dec,6,24,2,0.25
+export date: as of 9 Jan 2027 (newest date in the exports),B3,Year,33,260,2,0.1269

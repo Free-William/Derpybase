@@ -1,0 +1,25 @@
+month,meaning,rate_first_report,loans_not_yet_known_at_first_report,rate_year_end,move
+1,checkout month (shipped),0.0889,26,0.0704,-0.0185
+1,due month (alternative),0.1176,0,0.1176,0.0
+2,checkout month (shipped),0.1053,23,0.1803,0.0751
+2,due month (alternative),0.0794,0,0.0794,0.0
+3,checkout month (shipped),0.0556,16,0.0962,0.0406
+3,due month (alternative),0.15,0,0.15,0.0
+4,checkout month (shipped),0.0889,14,0.1356,0.0467
+4,due month (alternative),0.1207,0,0.1207,0.0
+5,checkout month (shipped),0.0794,24,0.1264,0.0471
+5,due month (alternative),0.1268,0,0.1268,0.0
+6,checkout month (shipped),0.1207,19,0.1299,0.0092
+6,due month (alternative),0.1494,0,0.1494,0.0
+7,checkout month (shipped),0.0741,23,0.1299,0.0558
+7,due month (alternative),0.0897,1,0.1013,0.0115
+8,checkout month (shipped),0.0698,32,0.0667,-0.0031
+8,due month (alternative),0.125,1,0.1385,0.0135
+9,checkout month (shipped),0.02,16,0.0303,0.0103
+9,due month (alternative),0.025,0,0.025,0.0
+10,checkout month (shipped),0.0847,23,0.1463,0.0616
+10,due month (alternative),0.087,0,0.087,0.0
+11,checkout month (shipped),0.037,19,0.0548,0.0178
+11,due month (alternative),0.1154,0,0.1154,0.0
+12,checkout month (shipped),0.1875,26,0.1875,0.0
+12,due month (alternative),0.1538,1,0.1538,0.0

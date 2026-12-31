@@ -1,0 +1,5 @@
+run,active_cells_off,overdue_cells_off,max_overdue_diff,check_flags,repaired,B3_active
+shipped_clean.xlsx,0,0,0.0,,n/a,22 18 11 15 23 17 20 20 15 16 18 21
+shipped_doubleclick.xlsx,21,20,0.1105,,n/a,21 14 22 16 22 17 18 20 16 20 19 18
+r1_clean.xlsx,0,0,0.0,,0,22 18 11 15 23 17 20 20 15 16 18 21
+r1_doubleclick.xlsx,0,0,0.0,,93,22 18 11 15 23 17 20 20 15 16 18 21

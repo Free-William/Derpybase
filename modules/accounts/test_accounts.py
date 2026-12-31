@@ -374,7 +374,8 @@ class Handoffs(unittest.TestCase):
     def test_one_row_moves_a_tool_step_to_a_person_and_the_result_is_the_same(self):
         ac.ask(self.c, "req:r1", "acct:m06", "see", "user:member-m06", NOW)
         auto = ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY)
-        hand = ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY,
+        ac.ask(self.c, "req:r2", "acct:m06", "see", "user:member-m06", NOW)   # a closed request doesn't rerun (C86-A3)
+        hand = ac.handle(self.c, "req:r2", "user:pat", NOW, on=TODAY,
                          handoffs=[{"task_kind": "see", "step": "others", "done_by": "person", "why": "privacy wants to look"}])
         self.assertEqual((hand["status"], hand["waiting_on"]), ("waiting", "others"))
         hand["ctx"]["shown"] = auto["ctx"]["shown"]   # the person masks by hand and gets what the tool got
@@ -858,6 +859,277 @@ class DeeperBreakIt(unittest.TestCase):
             ac.resume_request(self.c, s, "user:alice", at=latest(self.c), approve_it=False, decision_id="no")
         s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="fc")
         self.assertEqual(s["status"], "done", s.get("why"))
+
+
+class MasterBreakIt(unittest.TestCase):
+    """Antigravity's post-PR187 break-it on master (C86, 2026-12-31): R2, A2, A3."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def test_r2_an_expired_account_keeps_its_principal_inactive(self):
+        rt.propose_and_approve(self.c, "temp-user", [
+            {"entity": "user:temp", "attr": "rights.kind", "value": "user"},
+            {"entity": "user:temp", "attr": "rights.label", "value": "Temp"},
+            {"entity": "user:temp", "attr": "rights.login", "value": "temp@heronwood.example"},
+            {"entity": "edge:member-temp-east", "attr": "from", "value": "user:temp"},
+            {"entity": "edge:member-temp-east", "attr": "kind", "value": "member_of"},
+            {"entity": "edge:member-temp-east", "attr": "to", "value": "grp:east-analysts"},
+        ], "2026-12-06T10:00Z", "user:pat", "user:sam", "2026-12-06T10:05Z")
+        span = {"valid_from": "2026-12-01", "valid_to": "2026-12-10"}
+        ac.propose(self.c, "temp-acct", [
+            dict(span, entity="acct:temp", attr="acct.principal", value="user:temp"),
+            dict(span, entity="acct:temp", attr="acct.status", value="active"),
+            dict(span, entity="acct:temp", attr="acct.label", value="Temp"),
+        ], "2026-12-06T10:10Z", "user:sam")
+        ac.approve(self.c, "acct:temp", "user:carol", "ap-t1", "2026-12-06T10:15Z")
+        before = rt.read(self.c, "user:temp", "claim", "project:claims", "2026-12-08T06:00Z", on="2026-12-08", record=False)
+        self.assertGreater(len(before["rows"]), 0)   # control: while the account runs, it reads
+        snap = rt.Rights(self.c, known_at=NOW, on=TODAY)
+        self.assertIn("user:temp", snap.inactive)
+        after = rt.read(self.c, "user:temp", "claim", "project:claims", NOW, on=TODAY, record=False)
+        self.assertEqual(after["rows"], [])
+        self.assertTrue(after["refused"])
+        with tempfile.TemporaryDirectory() as td:
+            rt.write_tableau(self.c, "claim", "id", td, NOW, on=TODAY)
+            with open(os.path.join(td, "Entitlements (exact).csv"), encoding="utf-8") as f:
+                self.assertNotIn("temp@heronwood.example", f.read())
+
+    def test_a2_a_suspension_cannot_end_on_a_date(self):
+        ac.propose(self.c, "susp-exp", [{"entity": "acct:alice", "attr": "acct.status", "value": "suspended",
+                                         "valid_from": "2026-12-06", "valid_to": "2026-12-10"}],
+                   "2026-12-06T10:00Z", "user:sam")
+        with self.assertRaises(k.Refusal):
+            ac.approve(self.c, "acct:alice", "user:carol", "ap-se", "2026-12-06T10:05Z")
+        self.assertEqual(ac.sign_in(self.c, IDP, "8f3a-alice", "2026-12-12T10:00Z", on=TODAY)["principal"], "user:alice")
+
+    def test_a3_handle_refuses_a_closed_request(self):
+        ac.ask(self.c, "req:f-reopen", "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:f-reopen", "user:pat", "2026-12-12T06:05Z")
+        s = ac.resume_request(self.c, s, "user:dana", "2026-12-12T06:10Z", approve_it=False, decision_id="ref-1",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["status"], "failed")
+        with self.assertRaises(k.Refusal):
+            ac.handle(self.c, "req:f-reopen", "user:pat", "2026-12-12T06:15Z")
+        self.assertTrue(ac.Accounts(self.c, known_at="2026-12-12T06:20Z", on=TODAY).accounts().get("acct:m06"))
+
+    def refused_forget(self, req):
+        """A forget Dana refuses at 06:10Z, with a copy of the run saved while it waited on her."""
+        import copy
+        ac.ask(self.c, req, "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, req, "user:pat", "2026-12-12T06:05Z")
+        saved = dict(s, ctx=dict(s["ctx"]), steps=copy.deepcopy(s["steps"]))
+        s = ac.resume_request(self.c, s, "user:dana", "2026-12-12T06:10Z", approve_it=False, decision_id="ref-" + req[4:],
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["status"], "failed")
+        return saved
+
+    def assert_m06_kept(self):
+        at = latest(self.c)
+        self.assertTrue(ac.Accounts(self.c, known_at=at, on=TODAY).accounts().get("acct:m06"))
+        data = rt.Rights(self.c, known_at=at, on=TODAY).data["claim"]
+        self.assertEqual({e for e, d in data.items() if d.get("claim.member") == "m06"}, m06_claims())
+
+    def test_a3_b1_a_saved_waiting_run_cannot_finish_a_refused_request(self):
+        # antigravity's f98dd882 review P1: replaying the copy saved before the refusal approved and erased
+        saved = self.refused_forget("req:f-replay")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, saved, "user:dana", "2026-12-12T06:15Z", approve_it=True, decision_id="replay",
+                              digest=saved["ctx"]["erase_digest"])
+        self.assert_m06_kept()
+
+    def test_a3_b2_a_backdated_handle_cannot_reopen_a_refused_request(self):
+        # antigravity's f98dd882 review P6: handle at 06:06Z saw the 06:10Z close as not yet made
+        self.refused_forget("req:f-bd2")
+        for at in ("2026-12-12T06:06Z", "2026-12-12T06:15Z"):
+            with self.assertRaises(k.Refusal):
+                ac.handle(self.c, "req:f-bd2", "user:pat", at)
+        self.assert_m06_kept()
+
+    def test_a3_b2_handle_refuses_a_time_before_the_store(self):
+        ac.ask(self.c, "req:s-bd", "acct:m06", "see", "user:member-m06", "2026-12-12T06:10Z")
+        with self.assertRaises(k.Refusal):
+            ac.handle(self.c, "req:s-bd", "user:pat", "2026-12-12T06:05Z")
+
+    def grant(self, grants, **span):
+        """Erin's grants (id, object, capability), all approved in one batch, each with the same span."""
+        rt.propose_and_approve(self.c, "erin-grants", [dict(span, entity=gid, attr="rights." + a, value=v)
+                                                       for gid, obj, cap in grants for a, v in
+                                                       (("principal", "user:erin"), ("object", obj), ("capability", cap),
+                                                        ("effect", "allow"))],
+                               "2026-12-06T09:00Z", "user:pat", "user:sam", "2026-12-06T09:05Z")
+
+    def test_a1_an_earlier_on_does_not_bring_back_an_ended_grant(self):
+        self.grant([("grant:erin-accts", "accounts", "set_accounts"), ("grant:erin-aud", "rights", "audit_rights"),
+                    ("grant:erin-hr", "requests", "handle_requests")], valid_to="2026-12-08")
+        ac.propose(self.c, "evil-si", [{"entity": "signin:backdate", "attr": a, "value": v} for a, v in
+                                       (("acct.account", "acct:alice"), ("acct.method", "oidc"),
+                                        ("acct.issuer", "https://evil.example"), ("acct.subject", "attacker"))],
+                   NOW, "user:sam")
+        at = "2026-12-12T06:05Z"
+        for on in (None, "2026-12-07"):
+            with self.assertRaises(k.Refusal):
+                ac.approve(self.c, "signin:backdate", "user:erin", "ap-%s" % on, at, on=on)
+            with self.assertRaises(k.Refusal):
+                ac.what_if(self.c, "user:erin", "user:alice", at, on or TODAY, join=["grp:west-analysts"], record=False)
+            with self.assertRaises(k.Refusal):
+                rt.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", at, on=on)
+        ac.ask(self.c, "req:bd", "acct:m06", "see", "user:member-m06", NOW)
+        with self.assertRaises(k.Refusal):
+            ac.handle(self.c, "req:bd", "user:erin", at, on="2026-12-07")
+        self.assertIsNone(ac.sign_in(self.c, "https://evil.example", "attacker", "2026-12-12T06:10Z", on=TODAY)["principal"])
+        # control: someone whose grant runs today still asks about an earlier day
+        self.assertIn("only_user:pat", rt.view_as(self.c, "user:dana", "user:alice", "user:pat", "claim", at, on="2026-12-07"))
+
+    def test_a1_a_later_on_does_not_bring_forward_a_grant_not_yet_started(self):
+        self.grant([("grant:erin-aud", "rights", "audit_rights")], valid_from="2026-12-20")
+        with self.assertRaises(k.Refusal):
+            rt.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", NOW, on="2026-12-21")
+        with self.assertRaises(k.Refusal):
+            ac.what_if(self.c, "user:erin", "user:alice", NOW, "2026-12-21", join=["grp:west-analysts"], record=False)
+
+    def test_a4_a_resumed_run_reads_rights_and_accounts_as_they_stand(self):
+        ac.ask(self.c, "req:stale-1", "acct:m06", "see", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:stale-1", "user:pat", "2026-12-12T06:05Z",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        self.assertEqual(s["status"], "waiting")
+        ac.change_status(self.c, "acct:savant", "suspended", "user:sam", "2026-12-13T09:00Z")
+        ac.approve(self.c, "acct:savant", "user:carol", "susp-sav", "2026-12-13T09:05Z")
+        s = ac.resume_request(self.c, s, "user:pat", "2026-12-15T06:00Z", ok=True)
+        self.assertEqual(s["status"], "done", s.get("why"))
+        viewers = s["ctx"]["answer"]["viewers"]
+        self.assertTrue(viewers)
+        self.assertFalse([e for e, who in viewers.items() if "agent:savant" in who])
+        self.assertEqual(s["ctx"]["rights"].on, "2026-12-15")
+
+    def test_a4_a_refused_resume_puts_the_old_snapshots_back(self):
+        ac.ask(self.c, "req:stale-2", "acct:m06", "see", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:stale-2", "user:pat", "2026-12-12T06:05Z",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        before = (s["ctx"]["rights"], s["ctx"]["accounts"])
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:alice", "2026-12-15T06:00Z", ok=True)
+        self.assertIs(s["ctx"]["rights"], before[0])
+        self.assertIs(s["ctx"]["accounts"], before[1])
+
+    def test_r3_an_aggregate_only_reader_gets_no_row_level_export(self):
+        self.assertTrue(rt.read(self.c, "user:dana", "claim", "project:claims", NOW, on=TODAY, record=False)["refused"])
+        import csv
+        with tempfile.TemporaryDirectory() as td:
+            tab = rt.write_tableau(self.c, "claim", "id", os.path.join(td, "t"), NOW, on=TODAY)
+            pbi = rt.write_powerbi(self.c, "claim", "Claims", os.path.join(td, "p"), NOW, on=TODAY)
+            for path in (os.path.join(td, "t", "Entitlements (exact).csv"), os.path.join(td, "p", "Entitlements.csv")):
+                with open(path, newline="", encoding="utf-8") as f:
+                    logins = {row["Login"] for row in csv.DictReader(f)}
+                self.assertNotIn("dana@heronwood.example", logins)
+                self.assertIn("alice@heronwood.example", logins)   # control: a row reader still goes over
+        self.assertFalse([n for n, info in pbi["roles"].items() if "dana@heronwood.example" in info["members"]])
+        for rec in (tab, pbi):
+            self.assertIn("dana@heronwood.example", [x["login"] for x in rec["not_exported"]])
+
+
+class Review9687(unittest.TestCase):
+    """Antigravity's review of 9687ba51 (C86, 2026-12-31): A1-B1, A4-B1, A1-R1."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def grant(self, who, gid, obj, cap, **span):
+        rt.propose_and_approve(self.c, gid, [dict(span, entity=gid, attr="rights." + a, value=v) for a, v in
+                                             (("principal", who), ("object", obj), ("capability", cap),
+                                              ("effect", "allow"))],
+                               "2026-12-06T09:00Z", "user:pat", "user:sam", "2026-12-06T09:05Z")
+
+    def test_a1_b1_an_earlier_on_does_not_lend_the_requester_an_ended_grant(self):
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests", valid_to="2026-12-08")
+        ac.ask(self.c, "req:sneak", "acct:m06", "see", "user:erin", "2026-12-12T06:06Z")
+        s = ac.handle(self.c, "req:sneak", "user:pat", "2026-12-12T06:07Z", on="2026-12-07")
+        self.assertEqual(s["status"], "failed", s.get("why"))
+        self.assertFalse((s["ctx"].get("answer") or {}).get("records"))
+
+    def test_a1_b1_a_later_on_does_not_lend_the_requester_a_grant_not_yet_started(self):
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests", valid_from="2026-12-20")
+        ac.ask(self.c, "req:early", "acct:m06", "see", "user:erin", "2026-12-12T06:06Z")
+        s = ac.handle(self.c, "req:early", "user:pat", "2026-12-12T06:07Z", on="2026-12-21")
+        self.assertEqual(s["status"], "failed", s.get("why"))
+
+    def test_a1_b1_the_requester_needed_the_grant_on_the_day_they_asked(self):
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests", valid_from="2026-12-13")
+        ac.ask(self.c, "req:before", "acct:m06", "see", "user:erin", "2026-12-12T06:06Z")
+        s = ac.handle(self.c, "req:before", "user:pat", "2026-12-14T06:07Z")
+        self.assertEqual(s["status"], "failed", s.get("why"))
+        # control: asked once the grant runs, the same request goes through
+        ac.ask(self.c, "req:after", "acct:m06", "see", "user:erin", "2026-12-14T06:08Z")
+        s = ac.handle(self.c, "req:after", "user:pat", "2026-12-14T06:09Z")
+        self.assertEqual(s["status"], "done", s.get("why"))
+
+    def test_a4_b1_a_resumed_run_knows_the_subject_an_account_names_now(self):
+        self.grant("user:dana", "grant:dana-hr", "requests", "handle_requests")   # so only her being the subject stops her
+        span = {"valid_from": "2026-12-14"}
+        ac.propose(self.c, "dana2", [dict(span, entity="acct:dana2", attr="acct." + a, value=v) for a, v in
+                                     (("principal", "user:dana"), ("status", "active"), ("label", "Dana 2"))],
+                   "2026-12-12T06:01Z", "user:sam")
+        ac.approve(self.c, "acct:dana2", "user:carol", "ap-d2", "2026-12-12T06:02Z")
+        ac.ask(self.c, "req:stale-subj", "acct:dana2", "see", "user:pat", "2026-12-12T06:05Z")
+        s = ac.handle(self.c, "req:stale-subj", "user:pat", "2026-12-12T06:06Z",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        self.assertEqual(s["status"], "waiting", s.get("why"))
+        self.assertIsNone(s["ctx"]["subject_principal"])   # on 12-12 acct:dana2 names nobody yet
+        before = s["ctx"]["rights"]
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:dana", "2026-12-15T06:00Z", ok=True)
+        self.assertIs(s["ctx"]["rights"], before)   # refused: the run is as it was
+        self.assertIsNone(s["ctx"]["subject_principal"])
+
+    def test_a1_r1_what_if_asks_on_today_alone(self):
+        # hired on 12-10: may look back to 12-07; leaving on 12-20: may look ahead to 12-25
+        self.grant("user:erin", "grant:erin-aud", "rights", "audit_rights", valid_from="2026-12-10", valid_to="2026-12-20")
+        for on in ("2026-12-07", "2026-12-25"):
+            ac.what_if(self.c, "user:erin", "user:alice", NOW, on, join=["grp:west-analysts"], record=False)
+        with self.assertRaises(k.Refusal):   # but not once the grant has ended
+            ac.what_if(self.c, "user:erin", "user:alice", "2026-12-21T06:00Z", "2026-12-12", join=["grp:west-analysts"],
+                       record=False)
+
+    def test_a3_b2b_a_revoked_handler_cannot_start_a_run_before_the_revocation(self):
+        # antigravity's 163b8fa6 recheck: handle at 06:06Z read the grant as it stood before the 06:10Z deny
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests")
+        ac.ask(self.c, "req:fgt-open", "acct:m06", "forget", "user:member-m06", "2026-12-12T06:05Z")
+        rt.propose_and_approve(self.c, "erin-deny", [{"entity": "grant:erin-deny", "attr": "rights." + a, "value": v}
+                                                     for a, v in (("principal", "user:erin"), ("object", "requests"),
+                                                                  ("capability", "handle_requests"), ("effect", "deny"))],
+                               "2026-12-12T06:10Z", "user:pat", "user:sam", "2026-12-12T06:11Z")
+        for at in ("2026-12-12T06:06Z", "2026-12-12T06:15Z"):
+            with self.assertRaises(k.Refusal):
+                ac.handle(self.c, "req:fgt-open", "user:erin", at)
+        self.assertTrue(ac.Accounts(self.c, known_at="2026-12-12T06:20Z", on=TODAY).accounts().get("acct:m06"))
+
+    def test_erased_is_one_placeholder(self):
+        self.assertEqual(ac.ERASED, rt.ERASED_LOGIN)
+
+    def test_an_ended_audit_grant_cannot_read_the_rights_audit(self):
+        # cloud/816: _Acting always names a day, so rights_audit is where _rights_on's own default must hold
+        self.grant("user:erin", "grant:erin-aud", "rights", "audit_rights", valid_to="2026-12-08")
+        self.assertTrue(ac.rights_audit(self.c, "user:erin", "2026-12-07T10:00Z")["changes"])   # control: while it ran
+        with self.assertRaises(k.Refusal):
+            ac.rights_audit(self.c, "user:erin", "2026-12-09T10:00Z")
+
+    def test_a4_b2_the_subject_cannot_decide_closing_their_own_account(self):
+        # antigravity-derpy's 0b867f10 recheck: a subject holding set_accounts could refuse the closing and leave
+        # their forgotten account erased but open (DSAR-03, DSAR-04)
+        self.grant("user:member-m06", "grant:m06-accts", "accounts", "set_accounts")
+        ac.ask(self.c, "req:own-close", "acct:m06", "forget", "user:pat", NOW)
+        s = ac.handle(self.c, "req:own-close", "user:pat", NOW, on=TODAY)
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="e",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["waiting_on"], "close", s.get("why"))
+        for approve_it in (False, True):
+            with self.assertRaises(k.Refusal):
+                ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=approve_it,
+                                  decision_id="own-%s" % approve_it)
+        self.assertEqual((s["status"], s["waiting_on"]), ("waiting", "close"))
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="fc")
+        self.assertEqual(s["status"], "done", s.get("why"))
+
 
 if __name__ == "__main__":
     unittest.main()

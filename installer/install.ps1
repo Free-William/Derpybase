@@ -198,14 +198,26 @@ if (Test-Path -LiteralPath $App) {
   if ($cfg.ContainsKey("home_pid") -and $cfg["home_pid"]) {
     # A saved PID can be reused. Only close this installation's Home.
     $homeId = [int]$cfg["home_pid"]
-    $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $homeId" -ErrorAction Stop
-    $entry = [regex]::Escape((Join-Path $App "installer\derpy.py"))
-    if ($proc -and -not $proc.CommandLine) { Die "Could not identify the saved Home process. Close Home and try again." }
-    if ($proc -and $proc.CommandLine -match ($entry + '"?\s+home(\s|$)')) {
-      $homeProcess = Get-Process -Id $homeId -ErrorAction Stop
-      $null = $homeProcess.Handle  # retain the handle so WaitForExit works even on an immediate exit
-      Stop-Process -InputObject $homeProcess -Force -ErrorAction Stop
-      if (-not $homeProcess.WaitForExit(5000)) { Die "Derpy Home is still running. Close it and try again." }
+    # derpy.cmd passes bin\..\ literally. With no subcommand derpy.py opens Home.
+    $rootPath = [IO.Path]::GetFullPath($DHome).TrimEnd('\')
+    $homePattern = '^\s*(?:"(?:[^"]*\\)?pythonw?\.exe"|(?:[^\s"]*\\)?pythonw?(?:\.exe)?)\s+"?{0}\\(?:bin\\\.\.\\)?app\\installer\\derpy\.py"?(?:\s+home(?:\s|$)|\s*$)' -f [regex]::Escape($rootPath)
+    $homeProcess = Get-Process -Id $homeId -ErrorAction SilentlyContinue
+    if ($homeProcess) {
+      try {
+        # Keep the same process object and handle from identification through exit.
+        $null = $homeProcess.Handle
+        $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $homeId" -ErrorAction Stop
+        if ($proc -and -not $proc.CommandLine) { Die "Could not identify the saved Home process. Close Home and try again." }
+        if ($proc -and $proc.CommandLine -match $homePattern) {
+          Stop-Process -InputObject $homeProcess -Force -ErrorAction Stop
+          if (-not $homeProcess.WaitForExit(5000)) { Die "Derpy Home is still running. Close it and try again." }
+        }
+      } catch {
+        # A concurrent clean exit is fine. Keep failures for a process still present.
+        if (Get-Process -Id $homeId -ErrorAction SilentlyContinue) { throw }
+      } finally {
+        $homeProcess.Dispose()
+      }
     }
     $cfg.Remove("home_pid") | Out-Null
   }

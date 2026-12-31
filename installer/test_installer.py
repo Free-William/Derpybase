@@ -96,6 +96,80 @@ class ShellReinstall(unittest.TestCase):
 
 
 class WindowsReinstall(unittest.TestCase):
+    def test_refresh_home_launch_forms(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8-sig")
+        pattern = re.search(r"(?m)^ +\$homePattern = '([^']+)'", src)
+        self.assertIsNotNone(pattern)
+        root = r"C:\My Tools\Derpy (test)"
+        match = re.compile(pattern[1].replace("{0}", re.escape(root)), re.I).match
+        for part in ("", "bin\\..\\"):
+            entry = root + "\\" + part + r"app\installer\derpy.py"
+            cmd = f'"{root}\\venv\\Scripts\\python.exe" "{entry}"'
+            for tail in ("", "  ", " home", " home --no-open"):
+                self.assertTrue(match(cmd + tail), cmd + tail)
+            for other in (cmd + " doctor", cmd + " homes", cmd.replace("Tools", "Other"),
+                          'python other.py ' + cmd, cmd.replace("python.exe", "editor.exe")):
+                self.assertFalse(match(other), other)
+        self.assertTrue(match(fr'pythonw.exe "{root}\app\installer\derpy.py" home'))
+        plain = re.compile(pattern[1].replace("{0}", re.escape(r"C:\Derpy")), re.I)
+        self.assertTrue(plain.match(r"C:\Derpy\venv\Scripts\pythonw.exe C:\Derpy\app\installer\derpy.py home"))
+
+    def test_refresh_pins_process_before_identity_check_and_rechecks_exit(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8-sig")
+        block = src[src.index("$homeId ="):src.index('$cfg.Remove("home_pid")', src.index("$homeId ="))]
+        self.assertLess(block.index("$homeProcess.Handle"), block.index("Get-CimInstance"))
+        self.assertIn("Stop-Process -InputObject $homeProcess", block)
+        self.assertRegex(block, r"(?s)catch\s*\{.*Get-Process -Id \$homeId -ErrorAction SilentlyContinue.*throw")
+
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
+    def test_refresh_home_exit_and_denied_stop(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8-sig")
+        start = src.index('$homeId =')
+        block = src[start:src.index('$cfg.Remove("home_pid")', start)]
+        script = r"""
+$ErrorActionPreference = 'Stop'
+$DHome = Join-Path $PWD 'Derpy (test)'
+$cfg = @{home_pid=123}
+function Die($msg) { throw $msg }
+function Get-Process {
+  if ($script:live) { return $script:obj }
+}
+function Get-CimInstance {
+  [pscustomobject]@{CommandLine=$script:cmd}
+}
+function Stop-Process {
+  $script:stops++
+  if ($script:mode -eq 'denied') { throw 'still live' }
+  $script:live = $false
+  if ($script:mode -eq 'race') { throw 'gone' }
+}
+function Refresh {
+""" + block + r"""
+}
+foreach ($mode in 'normal','race','absent','other','denied') {
+  $live = $mode -ne 'absent'
+  $stops = 0
+  $obj = [pscustomobject]@{Handle=1}
+  $obj | Add-Member ScriptMethod WaitForExit { return $true }
+  $obj | Add-Member ScriptMethod Dispose {}
+  $cmd = '"python.exe" "' + $DHome + '\bin\..\app\installer\derpy.py"'
+  if ($mode -eq 'other') { $cmd += ' doctor' }
+  $denied = $false
+  try { Refresh } catch {
+    if ($_.Exception.Message -ne 'still live') { throw }
+    $denied = $true
+  }
+  if ($denied -ne ($mode -eq 'denied')) { throw "wrong failure: $mode" }
+  if ($stops -ne [int]($mode -notin 'absent','other')) { throw "wrong stop count: $mode" }
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "refresh.ps1"
+            path.write_text(script, encoding="utf-8-sig")
+            subprocess.run([shutil.which("pwsh") or shutil.which("powershell"), "-NoProfile",
+                            "-NonInteractive", *(["-ExecutionPolicy", "Bypass"] if os.name == "nt" else []),
+                            "-File", str(path)], cwd=tmp, check=True)
+
     @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
     def test_unattended_choices(self):
         src = (HERE / "install.ps1").read_text(encoding="utf-8")

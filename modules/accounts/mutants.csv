@@ -6,12 +6,12 @@ accounts.py,if by in proposers:,if False:,four eyes off
 accounts.py,"if not snap.can(by, a[""capability""], a[""object""])[""allowed""]:",if False:,approver capability off
 accounts.py,"if (approved[-1], new) not in allowed:",if False:,any lifecycle move
 accounts.py,"raise k.Refusal([""no approvers row covers","return k.approve(conn, entity, by, decision_id, at)\n        raise k.Refusal([""no approvers row covers",unknown prefix approved
-accounts.py,"_require(_Acting(conn, at, on), asker, (""audit_rights"", ""set_rights""), ""rights"")   # the asker asks today",pass   # the asker asks today,what-if open to all
+accounts.py,"_require(_rights_on(conn, at), asker, (""audit_rights"", ""set_rights""), ""rights"")",pass,what-if open to all
 accounts.py,"e.get(""to"") in leave","e.get(""to"") in ()",what-if ignores leave
 accounts.py,"if asked_by == ctx[""subject_principal""] or",if True or,verify bypass
 accounts.py,"shown[ent][a] = ""[another person]""",shown[ent][a] = v,others not masked
 accounts.py,"if ent not in ctx[""records""] or attr not in ctx[""records""][ent]:",if not ent:,correct anyone's record
-accounts.py,"if by in (ctx[""req""][""req.asked_by""], ctx.get(""subject_principal"")):\n        raise k.Refusal([""%s asked for this correction","if False:\n        raise k.Refusal([""%s asked for this correction",self-approved correction
+accounts.py,"if by == ctx[""req""][""req.asked_by""] or by in _subjects(ctx):\n        raise k.Refusal([""%s asked for this correction","if False:\n        raise k.Refusal([""%s asked for this correction",self-approved correction
 accounts.py,"if not snap.can(by, ""erase_data"", ""requests"")[""allowed""]:",if False:,erase without erase_data
 accounts.py,"for a in r if (e, a) not in ctx[""retained""])",for a in r),retained values erased
 accounts.py,"for table in (""store"", ""intake"", ""holds"", ""outcomes""):\n                n +=","for table in (""store"",):\n                n +=",intake keeps erased values
@@ -26,8 +26,8 @@ accounts.py,"if not _Acting(ctx[""conn""], ctx[""at""], ctx.get(""on"")).can(by,
 accounts.py,"for (e, a, v, appr, _o, _vf, _vt, _l) in rt.believed_in_order(conn, known_at, on):","for (e, a, v, appr, _o, _vf, _vt, _l) in k.believed(conn, known_at, valid_on=on):",an earlier dated status beats a later close
 accounts.py,"if accts.accounts().get(subject, {}).get(""acct.status"") != ""closed"":",if False:,a forgotten account stays open
 steps.py,"checked, why = fn(state[""ctx""])","checked, why = True, ""skipped""",a handed-over step skips its check
-accounts.py,"if by in (ctx[""req""].get(""req.asked_by""), ctx.get(""subject_principal"")):",if False:,the subject does their own handed-over step
-accounts.py,    if problem:\n        raise k.Refusal([problem])\n    keys =,    keys =,a stale resume time is let through
+accounts.py,"if by == ctx[""req""].get(""req.asked_by"") or by in _subjects(ctx):",if False:,the subject does their own handed-over step
+accounts.py,"    if problem:\n        raise k.Refusal([problem])\n    if _ever_closed(conn, ctx[""req_id""]):","    if _ever_closed(conn, ctx[""req_id""]):",a stale resume time is let through
 accounts.py,"ctx[""at""], ctx[""on""] = at, max(ctx.get(""on"") or """", _iso_date(at))","ctx[""at""], ctx[""on""] = at, ctx.get(""on"")","rights read on the request's day, not the day of acting"
 accounts.py,"if not problem and datetime.fromisoformat(at[:-1]) < datetime.fromisoformat(ctx[""at""][:-1]):",if False:,a person acts before the request was handled
 accounts.py,        ctx.update(before)\n        raise,        raise,a refused attempt moves the request's day

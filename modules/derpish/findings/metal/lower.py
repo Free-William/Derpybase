@@ -424,6 +424,8 @@ class Program:
             vals, ok = enc[col]
             cols["c%d" % j] = pd.array([v if o else None for v, o in zip(vals, ok)], dtype="Int32")
             cols["m%d" % j] = pd.array([not o and v == 0 for v, o in zip(vals, ok)], dtype="boolean")
+        if not cols:  # DuckDB needs a column even for programs that read no inputs.
+            cols["_row"] = range(len(rows))
         return pd.DataFrame(cols, index=range(len(rows)))
 
     def encode(self, rows, lo=-2**31, hi=2**31 - 1):

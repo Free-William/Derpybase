@@ -2012,6 +2012,18 @@ def _sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, t
     return _sql_value(T, tpl, reasons, program, scope, a, bindings, layers, table_ctx, call_stack, limit_tpl)
 
 
+def _sql_check_one_of_list(T, scope, program, args):
+    """SQL writes `IN (...)` only for a literal (context) list; anything else is a runtime collection.
+
+    A runtime collection (the program's `it`, a step's answer) would render as a bare column, and
+    SQLite reads `x IN col` as a table name, so the query fails to prepare even on an empty table
+    (B35 shelf-final, scan conflict). Decline it until SQL can represent the collection.
+    """
+    if len(args) == 2 and dl.arg_kind(args[1]) == "ctx" and isinstance(dl.ctx_value(_ctx(T, args[1][1:], scope)), list):
+        return
+    raise NoSQL("%s: is one of needs a written list in SQL; %r is a collection made at run time" % (program, args[1] if len(args) > 1 else None))
+
+
 def _sql_const_text(T, scope, a):
     k = dl.arg_kind(a)
     if k == "text":
@@ -2951,6 +2963,8 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         if layers is not None and not isinstance(out[0], _StaticBool):
             layers.bool_flags[out[0]] = "1"
         return out
+    if word == "is one of":
+        _sql_check_one_of_list(T, scope, program, args)
 
     scs = [_row_as_scalar(ev, layers, program, word) for ev in evaled]
     if word == "not":
@@ -4637,6 +4651,8 @@ class _TableSQL:
             got = self._trow_has_key(evaled[1].row_ref, needle_const, needle, program)
             got.boolean = "1"
             return got
+        if word == "is one of":
+            _sql_check_one_of_list(self.T, self.scope, program, args)
 
         if word == "held when" and (_as_trow(evaled[1]) is not None or isinstance(evaled[1], _TJsonMixed)):
             cond, v_row, note = evaled[0], (_as_trow(evaled[1]) if _as_trow(evaled[1]) is not None else evaled[1]), evaled[2]

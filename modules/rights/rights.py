@@ -153,10 +153,7 @@ def approve(conn, entity, by, decision_id, at):
     if not snap.can(by, "set_rights", "rights")["allowed"]:
         problems.append("%s doesn't hold set_rights" % by)
     # a login another principal already has would make two principals one person to a BI tool (C86-R4)
-    # (the login this approval makes true: the latest proposed one, else the approved one; snap.ents puts approved first)
-    pending = conn.execute("SELECT value FROM current WHERE entity=? AND attr='rights.login' AND approval='proposed' "
-                           "ORDER BY stmt_id DESC LIMIT 1", (entity,)).fetchone()
-    problems += login_clashes(snap, (entity, pending[0] if pending else (snap.approved_ents.get(entity) or {}).get("login")))
+    problems += approve_login_clashes(conn, entity)
     if problems:
         raise k.Refusal(problems)
     return k.approve(conn, entity, by, decision_id, at)
@@ -482,6 +479,8 @@ def _export_users(snap, kind, left_out=None):
     for p in snap.principals():
         if not _access(snap, p, objects[0])["allowed"]:
             continue
+        if _erased((snap.approved_ents.get(p) or {}).get("login") or ""):
+            continue   # forgotten: the placeholder signs nobody in (R4-B1)
         if any(snap.column(p, kind, a)["treatment"] == "show" for a in attrs):   # BI export: mask can't be kept
             out.append(p)
         elif left_out is not None:
@@ -493,27 +492,56 @@ def _export_users(snap, kind, left_out=None):
     return out
 
 
+ERASED_LOGIN = "[erased]"   # what accounts.erase() leaves in place of a forgotten person's login (accounts.ERASED)
+
+
 def _login_key(login):
     return str(login).strip().casefold()
 
 
-def login_clashes(snap, extra=None):
+def _erased(login):
+    return _login_key(login) == _login_key(ERASED_LOGIN)
+
+
+def login_clashes(snap):
     """Logins two principals share, case and edge spaces aside. Tableau and Power BI know a person only by login, so
     a shared one hands the union of both principals' rows (and, in Power BI, two roles, whose OLS unions to show) to
     whoever signs in with it. Every principal counts, not only the exported ones: one left out still makes the login
-    ambiguous (C86-R4, antigravity 12-31). `extra` is a (principal, login) about to be approved: its approved login
-    gives way to the new one, and only clashes with it are named, so an old clash elsewhere can't block the fix."""
+    ambiguous (C86-R4, antigravity 12-31). An erased login names nobody, so two forgotten people don't clash and
+    don't stop every export (R4-B1, antigravity's 163b8fa6 recheck)."""
     by = {}
     for p in snap.principals():
         login = (snap.approved_ents.get(p) or {}).get("login")
-        if login and not (extra and p == extra[0]):
+        if login and not _erased(login):
             by.setdefault(_login_key(login), set()).add(p)
-    if extra:
-        if not extra[1]:
-            return []
-        by.setdefault(_login_key(extra[1]), set()).add(extra[0])
-    return ["login %r is shared by %s" % (key, ", ".join(sorted(ps))) for key, ps in sorted(by.items())
-            if len(ps) > 1 and (not extra or extra[0] in ps)]
+    return ["login %r is shared by %s" % (key, ", ".join(sorted(ps))) for key, ps in sorted(by.items()) if len(ps) > 1]
+
+
+def _overlap(a_from, a_to, b_from, b_to):
+    """Whether two validity spans share a day (blank = open; valid_to is the last day)."""
+    return (a_from or "") <= (b_to or "9999-12-31") and (b_from or "") <= (a_to or "9999-12-31")
+
+
+def approve_login_clashes(conn, entity):
+    """What approving `entity` would make clash: every login row the approval makes true (each proposed one, whatever
+    its dates; else the approved ones) against every approved login another principal holds over a span that shares
+    a day with it, not only on the day of approving (R4-B2, R4-B2-future). Its own old login gives way to the new one,
+    and clashes between others don't block it. No one may take the erased placeholder as a login (R4-B1)."""
+    q = "SELECT value, valid_from, valid_to FROM current WHERE entity=? AND attr='rights.login' AND approval=?"
+    mine = conn.execute(q, (entity, "proposed")).fetchall() or conn.execute(q, (entity, "approved")).fetchall()
+    others = conn.execute("SELECT entity, value, valid_from, valid_to FROM current WHERE attr='rights.login' "
+                          "AND approval='approved' AND entity<>?", (entity,)).fetchall()
+    out = []
+    for login, vf, vt in mine:
+        if not login:
+            continue
+        if _erased(login):
+            out.append("%r is the erased placeholder, not a login" % login)
+            continue
+        hit = sorted({e for e, v, f, t in others if v and _login_key(v) == _login_key(login) and _overlap(vf, vt, f, t)})
+        if hit:
+            out.append("login %r is shared by %s" % (_login_key(login), ", ".join(sorted(hit + [entity]))))
+    return out
 
 
 def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
@@ -1032,6 +1060,7 @@ def kit(out_dir, conn=None, at="2026-12-12T06:00Z", on="2026-12-12"):
     see. Nothing in it is real: invented people, invented claims."""
     conn = conn or demo()
     snap = Rights(conn, known_at=at, on=on)
+    _export_users(snap, "claim")   # a login clash refuses before any file is written, Claims.csv too (R4-N1)
     os.makedirs(out_dir, exist_ok=True)
     attrs = sorted({a for row in snap.data["claim"].values() for a in row if not a.startswith("_")})
     with open(os.path.join(out_dir, "Claims.csv"), "w", newline="", encoding="utf-8") as f:

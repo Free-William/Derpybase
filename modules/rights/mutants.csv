@@ -90,11 +90,16 @@ rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n,rights: retu
 rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap","if not any(snap.can(asker, cap, ""rights"")[""allowed""] for cap","C86-A1: view_as asks on the day asked about, not today"
 rights.py,"if any(snap.column(p, kind, a)[""treatment""] == ""show"" for a in attrs):   # BI export: mask can't be kept\n            out.append(p)",if True:\n            out.append(p),"rights: C86-R3 aggregate-only out of BI exports, put back"
 rights.py,"if clash:\n        raise k.Refusal(clash + [""the BI tool","if False:\n        raise k.Refusal(clash + [""the BI tool",C86-R4: a shared login no longer refuses the BI exports
-rights.py,"    problems += login_clashes(snap, (entity, pending[0] if pending","    problems += [] and len((entity, pending[0] if pending",C86-R4: approve() no longer checks the login it makes true
-rights.py,pending[0] if pending else (snap.approved_ents,(snap.approved_ents,"C86-R4: approve() checks the old approved login, not the proposed one"
 rights.py,return str(login).strip().casefold(),return str(login),C86-R4: logins compared without strip() and casefold()
-rights.py,if login and not (extra and p == extra[0]):,if login:,C86-R4: an entity's own old login counts against its new one
-rights.py,if len(ps) > 1 and (not extra or extra[0] in ps)],if len(ps) > 1],C86-R4: an old clash elsewhere blocks the approval
+rights.py,if login and not _erased(login):,if login:,C86 R4-B1: an erased login clashes again
 rights.py,    return n if n >= 2 else MIN_CELL_DEFAULT,    return n if n >= 1 else MIN_CELL_DEFAULT,C86 R6-B1: min_cell 1 is taken as a floor again
 rights.py,"""treatment""] == ""show"" for a in attrs):   # BI export","""treatment""] in (""show"", ""mask"") for a in attrs):   # BI export",C86 R3-B1: a masked column counts for a BI export again
 rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap","if not any(now.can(asker, cap, ""rights"")[""allowed""] and snap.can(asker, cap, ""rights"")[""allowed""] for cap",C86 A1-R1: view_as asks on both days again
+rights.py,"    problems += approve_login_clashes(conn, entity)",    problems += [],C86-R4: approve() no longer checks logins
+rights.py,"mine = conn.execute(q, (entity, ""proposed"")).fetchall() or","mine = conn.execute(q + "" ORDER BY stmt_id DESC LIMIT 1"", (entity, ""proposed"")).fetchall() or",C86 R4-B2: approve() checks only the latest proposed login row
+rights.py,"return (a_from or """") <= (b_to or ""9999-12-31"") and (b_from or """") <= (a_to or ""9999-12-31"")",return True,C86 R4-B2-future: any two spans overlap
+rights.py,"and _overlap(vf, vt, f, t)})","and _overlap(vf, vt, f, t) and _overlap(f, t, ""2026-12-12"", ""2026-12-12"")})",C86 R4-B2-future: others' logins only on the day of approving
+rights.py,        if _erased(login):\n            out.append(,        if False:\n            out.append(,C86 R4-B1: the erased placeholder may be approved as a login
+rights.py,return _login_key(login) == _login_key(ERASED_LOGIN),return login == ERASED_LOGIN,C86 R4-B1: the placeholder compared without strip() and casefold()
+rights.py,            continue   # forgotten: the placeholder signs nobody in,            pass   # forgotten: the placeholder signs nobody in,C86 R4-B1: an erased login is exported
+rights.py,"    _export_users(snap, ""claim"")   # a login clash refuses before any file",    pass   # a login clash refuses before any file,C86 R4-N1: the kit writes Claims.csv before the clash check

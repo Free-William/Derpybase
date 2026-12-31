@@ -1090,6 +1090,22 @@ class Review9687(unittest.TestCase):
             ac.what_if(self.c, "user:erin", "user:alice", "2026-12-21T06:00Z", "2026-12-12", join=["grp:west-analysts"],
                        record=False)
 
+    def test_a3_b2b_a_revoked_handler_cannot_start_a_run_before_the_revocation(self):
+        # antigravity's 163b8fa6 recheck: handle at 06:06Z read the grant as it stood before the 06:10Z deny
+        self.grant("user:erin", "grant:erin-hr", "requests", "handle_requests")
+        ac.ask(self.c, "req:fgt-open", "acct:m06", "forget", "user:member-m06", "2026-12-12T06:05Z")
+        rt.propose_and_approve(self.c, "erin-deny", [{"entity": "grant:erin-deny", "attr": "rights." + a, "value": v}
+                                                     for a, v in (("principal", "user:erin"), ("object", "requests"),
+                                                                  ("capability", "handle_requests"), ("effect", "deny"))],
+                               "2026-12-12T06:10Z", "user:pat", "user:sam", "2026-12-12T06:11Z")
+        for at in ("2026-12-12T06:06Z", "2026-12-12T06:15Z"):
+            with self.assertRaises(k.Refusal):
+                ac.handle(self.c, "req:fgt-open", "user:erin", at)
+        self.assertTrue(ac.Accounts(self.c, known_at="2026-12-12T06:20Z", on=TODAY).accounts().get("acct:m06"))
+
+    def test_erased_is_one_placeholder(self):
+        self.assertEqual(ac.ERASED, rt.ERASED_LOGIN)
+
 
 if __name__ == "__main__":
     unittest.main()

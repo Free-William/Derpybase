@@ -32,7 +32,7 @@ k = rt.k
 ROWS = os.path.join(HERE, "rows")
 PREFIXES = ("acct:", "signin:", "link:", "req:")
 METHODS = set()   # filled from terms.csv below: the acct.method values we accept
-ERASED = "[erased]"
+ERASED = rt.ERASED_LOGIN   # "[erased]": one placeholder, so the rights module knows an erased login names nobody
 
 
 def read_csv(name):
@@ -892,6 +892,13 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     """Run a request's steps from rows/steps.csv as `by`, who must hold handle_requests. Returns the run state: done,
     waiting on a person step (finish it with resume_request) or failed at a named step."""
     import steps as st
+    k._read_time(conn, at)   # a real UTC time, or a refusal
+    latest = conn.execute(k.LATEST_TIME_SQL).fetchone()[0]
+    # Nothing that happened after `at` may be unseen: a handler whose grant was revoked at 06:10 can't start a run
+    # at 06:06 (A3-B2b, antigravity's 163b8fa6 recheck). Compared as instants, not with k._time_problem, which
+    # also refuses times a read may name (test_minute_means_zero_seconds); the writes still check the shape.
+    if latest and _moment(at) < _moment(latest):
+        raise k.Refusal(["can't handle %s at %s, before the latest recorded time %s" % (req_id, at, latest)])
     on = on or _iso_date(at)
     _require(_Acting(conn, at, on), by, ("handle_requests",), "requests")   # the handler acts today (C86-A1)
     snap = _rights_on(conn, at, on)

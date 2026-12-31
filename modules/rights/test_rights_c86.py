@@ -476,5 +476,68 @@ class Review9687(unittest.TestCase):   # antigravity's review of 9687ba51 (C86, 
             r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", "2026-12-21T06:00Z", on=TODAY)
 
 
+class Review163(unittest.TestCase):   # antigravity's recheck of 163b8fa6 (C86, 2026-12-31): R4-B1, R4-B2, R4-N1
+    AT = "2026-12-12T07:00Z"
+
+    def setUp(self):
+        self.c = r.demo()
+
+    def person(self, ent, logins, at, approve=True):
+        """A new user whose login rows are (value, valid_from, valid_to); approved by Sam unless approve is False."""
+        r.propose(self.c, ent, [{"entity": ent, "attr": "rights.kind", "value": "user"},
+                                {"entity": ent, "attr": "rights.label", "value": ent}] +
+                  [{"entity": ent, "attr": "rights.login", "value": v, "valid_from": f, "valid_to": t} for v, f, t in logins],
+                  at, "user:pat")
+        if approve:
+            r.approve(self.c, ent, "user:sam", "ap-" + ent, at[:-3] + "%02dZ" % (int(at[-3:-1]) + 1))
+
+    def force_login(self, ent, login, at):
+        """A login row approved straight through the kernel, as accounts.erase() and other modules can."""
+        r.propose(self.c, "force-" + ent, [{"entity": ent, "attr": "rights.login", "value": login}], at, "user:pat")
+        k.approve(self.c, ent, "user:sam", "dec-force-" + ent, at[:-3] + "%02dZ" % (int(at[-3:-1]) + 1))
+
+    def test_r4_b1_two_erased_logins_do_not_stop_the_exports(self):
+        self.force_login("user:frank", r.ERASED_LOGIN, "2026-12-12T07:00Z")
+        self.force_login("user:bob", r.ERASED_LOGIN, "2026-12-12T07:02Z")
+        snap = r.Rights(self.c, "2026-12-12T07:04Z", TODAY)
+        self.assertEqual(r.login_clashes(snap), [])
+        with tempfile.TemporaryDirectory() as td:
+            r.write_tableau(self.c, "claim", "id", os.path.join(td, "t"), "2026-12-12T07:04Z", on=TODAY)
+            pbi = r.write_powerbi(self.c, "claim", "Claims", os.path.join(td, "p"), "2026-12-12T07:04Z", on=TODAY)
+        self.assertFalse([n for n, info in pbi["roles"].items() if r.ERASED_LOGIN in info["members"]])
+
+    def test_r4_b1_no_one_may_take_the_erased_placeholder(self):
+        r.propose(self.c, "erin-erased", [{"entity": "user:erin", "attr": "rights.login", "value": " [ERASED] "}],
+                  self.AT, "user:pat")
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:erin", "user:sam", "ap-erased", "2026-12-12T07:01Z")
+
+    def test_r4_b2_every_dated_login_row_is_checked(self):
+        # a borrowed login now, hidden behind a later decoy row (its own batch, so a higher stmt_id)
+        self.person("user:mallory", [("alice@heronwood.example", "2026-12-01", "2026-12-31")], self.AT, approve=False)
+        r.propose(self.c, "decoy", [{"entity": "user:mallory", "attr": "rights.login", "value": "mallory@heronwood.example",
+                                     "valid_from": "2026-12-20", "valid_to": "2026-12-21"}], "2026-12-12T07:01Z", "user:pat")
+        self.assertEqual(self.c.execute("SELECT COUNT(*) FROM current WHERE entity='user:mallory' AND attr='rights.login' "
+                                        "AND approval='proposed'").fetchone()[0], 2)
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:mallory", "user:sam", "ap-mal", "2026-12-12T07:02Z")
+
+    def test_r4_b2_future_a_login_someone_holds_later_clashes_now(self):
+        self.person("user:future", [("future@heronwood.example", "2026-12-20", "2026-12-31")], self.AT)
+        self.person("user:mallory", [("Future@heronwood.example", None, None)], "2026-12-12T07:02Z", approve=False)
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:mallory", "user:sam", "ap-mal", "2026-12-12T07:03Z")
+        # control: a login whose spans share no day goes through
+        self.person("user:after", [("future@heronwood.example", "2027-01-01", None)], "2026-12-12T07:04Z")
+
+    def test_r4_n1_the_kit_writes_nothing_when_logins_clash(self):
+        self.force_login("user:frank", "alice@heronwood.example", self.AT)
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "kit")
+            with self.assertRaises(k.Refusal):
+                r.kit(out, conn=self.c, at="2026-12-12T07:02Z")
+            self.assertFalse(os.path.exists(os.path.join(out, "Claims.csv")))
+
+
 if __name__ == "__main__":
     unittest.main()

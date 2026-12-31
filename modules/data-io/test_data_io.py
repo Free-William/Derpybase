@@ -4068,6 +4068,81 @@ class C98DuckDBDataIO(Base):
     strict DuckDB type mapping + nested refusal + connection close, duckdb:/// open_source & connector label,
     and Parquet KV metadata via decode()."""
 
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_database_nested_types(self):
+        import duckdb
+        for label, expr in [("list", "[1, 2]"), ("array", "[1, 2]::INTEGER[2]"),
+                            ("struct", "{'a': 1}"), ("map", "map(['k'], [1])")]:
+            with self.subTest(kind=label):
+                p = os.path.join(self.tmp, label + ".duckdb")
+                with duckdb.connect(p) as db:
+                    db.execute("CREATE TABLE vals AS SELECT " + expr + " AS val")
+                with self.assertRaises(ioc.IORefused):
+                    readers.open_source("duckdb:///" + p)
+                os.remove(p)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_database_utc(self):
+        import duckdb
+        p = os.path.join(self.tmp, "instant.duckdb")
+        with duckdb.connect(p) as db:
+            db.execute("CREATE TABLE vals AS SELECT TIMESTAMPTZ '2026-06-01 08:34:56-04:00' AS val")
+        _, streams = readers.open_source("duckdb:///" + p)
+        self.assertEqual(streams[0].rows, [{"val": "2026-06-01T12:34:56Z"}])
+        os.remove(p)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_database_union_utc_variants_and_brackets(self):
+        import duckdb
+        # UNION nested type is refused and releases the Windows file lock
+        up = os.path.join(self.tmp, "union.duckdb")
+        with duckdb.connect(up) as db:
+            db.execute("CREATE TABLE vals AS SELECT union_value(num := 1) AS val")
+        with self.assertRaises(ioc.IORefused):
+            readers.open_source("duckdb:///" + up)
+        os.remove(up)
+        # Bracketed directory + TIMESTAMPTZ variants without pytz + exact UBIGINT/DECIMAL controls
+        bdir = os.path.join(self.tmp, "drop[1]")
+        os.makedirs(bdir, exist_ok=True)
+        bp = os.path.join(bdir, "tz[2].duckdb")
+        with duckdb.connect(bp) as db:
+            db.execute(
+                "CREATE TABLE ev AS SELECT * FROM (VALUES "
+                "(1, TIMESTAMPTZ '2026-06-01 12:34:56.789+00', CAST(18446744073709551615 AS UBIGINT), CAST(123.45 AS DECIMAL(18,2))), "
+                "(2, TIMESTAMPTZ '2026-06-01 08:34:56-04:00', CAST(0 AS UBIGINT), CAST(0.00 AS DECIMAL(18,2))), "
+                "(3, CAST(NULL AS TIMESTAMPTZ), CAST(42 AS UBIGINT), CAST(9.50 AS DECIMAL(18,2)))"
+                ") AS t(id, ts, ub, amt)"
+            )
+        real_import = builtins.__import__
+
+        def no_pytz(name, *a, **kw):
+            if name == "pytz" or name.startswith("pytz."):
+                raise ModuleNotFoundError("No module named 'pytz'")
+            return real_import(name, *a, **kw)
+
+        saved_pytz = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "pytz" or k.startswith("pytz.")}
+        builtins.__import__ = no_pytz
+        try:
+            used, streams = readers.open_source("duckdb:///" + bp)
+        finally:
+            builtins.__import__ = real_import
+            sys.modules.update(saved_pytz)
+        self.assertEqual(used, ["duckdb-files"])
+        types = {c["name"]: c["type"] for c in streams[0].columns}
+        self.assertEqual(types["ts"], "datetime")
+        self.assertEqual(types["ub"], "decimal")
+        self.assertEqual(types["amt"], "decimal")
+        self.assertEqual(
+            [(r["ts"], r["ub"], r["amt"]) for r in streams[0].rows],
+            [
+                ("2026-06-01T12:34:56.789Z", "18446744073709551615", "123.45"),
+                ("2026-06-01T12:34:56Z", "0", "0"),
+                (None, "42", "9.50"),
+            ],
+        )
+        os.remove(bp)
+        shutil.rmtree(bdir)
+
     def _write_parquet(self, path, select_sql, kv=None):
         import duckdb
         os.makedirs(os.path.dirname(path), exist_ok=True)

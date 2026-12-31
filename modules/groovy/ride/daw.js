@@ -914,7 +914,7 @@
   listeners.push((what) => { const rack = $('#a-rack'); if (rack) { const t = R.tracks.find(t => t.track === st.focus); rack.dataset.title = 'Instrument: ' + (t ? t.name + ' (' + ((S.inst[t.track] || {}).engine || 'drums') + ')' : ''); }
     if (['undo', 'redo', 'preset', 'macro.m1', 'macro.m2', 'macro.m3', 'tracks', 'inserts'].includes(what) || /^(inst|strip|song|fx|master)\./.test(what)) peaksSoon(); });
 
-  window.DAW = { rows: R, S, st, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
+  window.DAW = { rows: R, S, st, esc, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
     undo, redo, edit, snapshot, restore, midiOut, midiIn, capture, masterIt, seek, tab, say, spb, chords, notesOf, peaks: null,
     hear() { ensure(); if (!tapDest) { tapDest = AC.createMediaStreamDestination(); engine.nodes.out.connect(tapDest); }   // record what you hear (WebM/Opus)
       const rec = new MediaRecorder(tapDest.stream), parts = []; rec.ondataavailable = e => parts.push(e.data); rec.start(250);

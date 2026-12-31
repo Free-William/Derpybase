@@ -8,6 +8,8 @@ Reads rows/widgets.csv (every kind of control) and rows/daw/*.csv (the song, the
 and writes daw.html with everything inside. --upto writes the snapshot of the ride at that step: only tracks and panel
 rows whose step is at or before it. --check stops at the first broken row and names it."""
 import argparse, csv, glob, json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'semantic-layer', 'ux', 'pagekit'))
+import pagekit  # noqa: E402  (the one page filler: safe JSON inside <script>)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -92,7 +94,7 @@ def build(upto='', out=None):
     page = open(os.path.join(HERE, 'daw.html'), encoding='utf-8').read()
     css = open(os.path.join(HERE, 'daw.css'), encoding='utf-8').read()
     js = '\n'.join(open(os.path.join(HERE, f), encoding='utf-8').read() for f in ('daw.js', 'stage2.js', 'playback.js'))
-    data = 'window.DAW_ROWS=' + json.dumps(R, separators=(',', ':')).replace('</', '<\\/') + ';window.DAW_UPTO=' + json.dumps(upto) + ';'
+    data = 'window.DAW_ROWS=' + pagekit.js(R, separators=(',', ':')) + ';window.DAW_UPTO=' + pagekit.js(upto) + ';'
     page = page.replace('/*CSS*/', css).replace('/*ROWS*/', data).replace('/*JS*/', js.replace('</script', '<\\/script'))
     out = out or os.path.join(HERE, 'daw.html'.replace('daw.html', 'groovy-daw.html'))
     with open(out, 'w', encoding='utf-8') as f: f.write(page)

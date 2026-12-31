@@ -2,7 +2,7 @@
 // card.csv. Both are rows: a look is CSS variables, a card line is a named measure over the edit rows.
 (function () {
   const D = window.DAW; if (!D) return;
-  const R = D.rows, root = document.documentElement;
+  const R = D.rows, root = document.documentElement, esc = D.esc;   // the DAW's one escaper
   // looks
   const looks = [...new Set((R.themes || []).map(r => r.theme))];
   function theme(name) {
@@ -40,6 +40,5 @@
       `<p>Every number is counted from this session's edit rows; nothing is guessed.</p><button class="btn" data-x>Close</button></div>`;
     D.cardLines = lines; return lines;
   }
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   D.card = card;
 })();

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-31T10:18Z from commit `091c521` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-31T10:20Z from commit `056a737` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -51,7 +51,7 @@ acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-not
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
 8733d56fa1a03739ec5d92103a8e50491c876e0a152c88607faa39e4aba8ad2c  kernel/README.md
-2198167660639b3d9db2547a1e36828f5f5aa284e3ec133de6bbe2d9c97816d5  kernel/derpybase_mini.py
+dafeccaaf7676847c85f5cb2bc5e704b3ef01f5846df6c673ca915f2bc37f792  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -2844,7 +2844,8 @@ def _backfill_hold_order(conn):
     just before the hold's batch stored anything (fourth pass: exact, so a same-minute approval before it stays before).
     A batch that stored nothing leaves no statement to point at: then it is the last statement learned before the
     hold's minute, in a batch admitted earlier in that minute, or by a decision taken before the hold existed (third
-    and fourth passes: batch order and each decision's last seen hold break the tie minutes can't)."""
+    and fourth passes: batch order and each decision's last seen hold break the tie minutes can't).
+    Pre-v3 decisions lack seen_hold. For a hold-only batch, resolve an otherwise unknown tie decision first."""
     parent = dict(conn.execute("SELECT carried_to, hold_id FROM holds WHERE carried_to IS NOT NULL").fetchall())
     for (hid, bid, at, after, obatch, ohold) in conn.execute(
             "SELECT hold_id, batch_id, held_at, after_stmt, origin_batch, origin_hold FROM holds ORDER BY hold_id").fetchall():
@@ -2859,7 +2860,7 @@ def _backfill_hold_order(conn):
                 "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at < ? OR (learned_at = ? AND admitted_in IN"
                 " (SELECT batch_id FROM admitted_batches WHERE rowid < IFNULL((SELECT rowid FROM admitted_batches"
                 " WHERE batch_id = ?), 1e18))) OR (learned_at = ? AND admitted_in IN (SELECT decision_id FROM decisions"
-                " WHERE seen_hold < ?))", (at, at, bid, at, hid)).fetchone()[0]   # admitted or decided before it
+                " WHERE seen_hold IS NULL OR seen_hold < ?))", (at, at, bid, at, hid)).fetchone()[0]   # admitted or decided before it
             obatch, ohold = bid, hid
         conn.execute("UPDATE holds SET after_stmt=?, origin_batch=?, origin_hold=? WHERE hold_id=?", (after, obatch, ohold, hid))
 
@@ -2998,10 +2999,10 @@ def _term(conn, attr, on=None):
     return out
 
 
-def _later_terms(conn, attr, day, end):
+def _later_terms(conn, attr, day, end, include_start=False):
     """A closed interval can change only at a start or the day after an end."""
     last = end or LAST_DAY
-    days = {FIRST_DAY} if day is None else set()
+    days = {day or FIRST_DAY} if include_start or day is None else set()
     day = day or FIRST_DAY
     for start, stop in conn.execute("SELECT valid_from, valid_to FROM current WHERE entity=?", ("term:" + attr,)):
         if start and day < start <= last:
@@ -3012,8 +3013,21 @@ def _later_terms(conn, attr, day, end):
         yield boundary, _term(conn, attr, on=boundary)
 
 
-def _span_problem(conn, attr, value, day, end, *, holding=False):
-    for boundary, entry in _later_terms(conn, attr, day, end):
+def _check_dictionary(conn, attr):
+    """An edit must leave existing approved facts valid over their whole spans."""
+    rows = conn.execute(
+        "SELECT value, valid_from, valid_to FROM current WHERE attr=? AND approval='approved'"
+        " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
+        " AND NOT (entity GLOB 'edge:*' AND attr IN ('from','kind','to','rule'))"
+        % ",".join("?" * len(SEED_TERM_ATTRS)), (attr,) + SEED_TERM_ATTRS)
+    for value, start, end in rows:
+        problem = _span_problem(conn, attr, value, start, end, include_start=True)
+        if problem:
+            return problem
+
+
+def _span_problem(conn, attr, value, day, end, *, holding=False, include_start=False):
+    for boundary, entry in _later_terms(conn, attr, day, end, include_start):
         if not entry or entry["approval"] != "approved" or not entry["meaning"] or not entry["type"]:
             return "no complete approved dictionary entry for '%s' on %s" % (attr, boundary)
         if value is None or not value.strip():
@@ -3284,7 +3298,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
                                                          " AND IFNULL(valid_from, '0001-01-01') <= ?"
                                                          " AND IFNULL(valid_to, '9999-12-31') >= ?"
-                                                         " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
+                                                         " AND NOT (entity GLOB 'term:*' AND attr IN (%s)) AND NOT (entity GLOB 'edge:*' AND attr IN ('from','kind','to','rule'))"
                                                          % ",".join("?" * len(SEED_TERM_ATTRS)),
                                                          (ent[5:], hi, lo) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
                     if misfits:
@@ -3309,6 +3323,11 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                                     " proposing another (C8)" % (srow, ent[5:], attr.replace("_", " "), draft))
                     continue
             admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        if not refusals:
+            for name in sorted({r[2][5:] for r in term_rows}):
+                problem = _check_dictionary(conn, name)
+                if problem:
+                    refusals.append("term:%s: %s" % (name, problem))
         step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes; supported types; one meaning per key (C8)",
              "fail" if refusals else "pass", "; ".join(refusals))
         # 2. Data rows. Keys on which sources disagree in this batch are held in full: no winner by arrival order.
@@ -3462,7 +3481,11 @@ def _authority(policy, seq=lambda srow: 0):
     Input order never decides which source is stored, and corroboration never changes anyone's approval."""
     def key(r):
         _rid, srow, ent, attr, value, source, origin, vf, vt = r
-        return (ent, attr, -seq(srow), vf or "", 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
+        # Replay approved corrections forward. Pending words then see the actual winners,
+        # newest proposal first, without treating still-held inputs as blockers.
+        rank = seq(srow)
+        automatic = origin in policy["auto_approve"]
+        return (ent, attr, (0, rank) if automatic or not rank else (1, -rank), vf or "", 0 if automatic else 1, source, origin, srow)
     return key
 
 
@@ -3474,8 +3497,10 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     this unit) is newer, so the retried row goes into history behind it instead of replacing it or waiting beside it."""
     approved = origin in policy["auto_approve"]
     cur_rows = conn.execute("SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval FROM current"
-                            " WHERE entity=? AND attr=? AND IFNULL(valid_from,'')=IFNULL(?,'') AND NOT " + IS_PIECE +
-                            " ORDER BY stmt_id", (ent, attr, vf)).fetchall()   # a piece's start isn't a statement
+                            " WHERE entity=? AND attr=? AND IFNULL(valid_from,'')=IFNULL(?,'')"
+                            " ORDER BY stmt_id", (ent, attr, vf)).fetchall()
+    # A tail trim keeps the stated start. A synthetic head cut cannot replace a whole word.
+    cur_rows = [r for r in cur_rows if _stated_start(conn, r[0], r[5]) == (vf or None)]
     appr = [r for r in cur_rows if r[6] == "approved"]
     prop = [r for r in cur_rows if r[6] != "approved"]
     if not approved and appr and (appr[-1][1], appr[-1][2]) == (value, vt):
@@ -3501,9 +3526,16 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                  and _word_pos(conn, r[0], r[5]) > after]
         if not later:   # a newer same-start word cut into a piece stays newer (C91, mirrors approve()'s _stated_start)
             later = [r for r in conn.execute(
-                "SELECT stmt_id, admitted_in FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                " AND " + IS_PIECE + " ORDER BY stmt_id", (ent, attr))
+                "SELECT stmt_id, admitted_in FROM current WHERE entity=? AND attr=? AND (approval='approved' OR ?)"
+                " AND " + IS_PIECE + " ORDER BY stmt_id", (ent, attr, not approved))
                 if _word_pos(conn, r[0], r[1]) > after and _stated_start(conn, r[0], r[1]) == (vf or None)]
+        # A shortening still ended the original span even if it has since been archived.
+        if not later and approved:
+            later = [r for r in conn.execute(
+                "SELECT stmt_id, admitted_in FROM store WHERE entity=? AND attr=? AND source=?"
+                " AND approval='approved' AND superseded_at IS NOT NULL AND valid_from IS ? ORDER BY stmt_id",
+                (ent, attr, source, vf))
+                if _word_pos(conn, *r) > after and _piece_of(conn, *r) is None]
         if not later:
             for newer in conn.execute(
                     "SELECT stmt_id, admitted_in, valid_from, valid_to FROM current"
@@ -3525,6 +3557,16 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                                 policy["name"] if approved else None, vf, vt, learned_at, learned_at, later[-1][0],
                                 came_from, batch_id))
             _outcome(conn, batch_id, srow, ent, attr, "overtaken", cur.lastrowid, value, source, origin)
+            # A same-source shortening cannot restore days this intermediate word removed.
+            if approved and conn.execute("SELECT 1 FROM store WHERE stmt_id=? AND source=? AND valid_from IS ?",
+                                         (later[-1][0], source, vf)).fetchone():
+                older = conn.execute("SELECT stmt_id, admitted_in, value, valid_from, valid_to FROM current"
+                                     " WHERE entity=? AND attr=? AND source=? AND approval='approved'",
+                                     (ent, attr, source)).fetchall()
+                for sid, batch, previous, start, end in older:
+                    if _word_pos(conn, sid, batch) < after:
+                        _trim_days(conn, sid, previous, start, end, [(vf, vt)], cur.lastrowid,
+                                   ent, attr, learned_at, batch_id, srow)
             return 1
         if approved and old and old[6] != "approved" and _word_pos(conn, old[0], old[5]) > after:
             old = None   # a proposal written after the held word keeps waiting beside it (fourth pass, Antigravity)
@@ -3543,6 +3585,12 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         _trim_days(conn, old[0], old[1], vf, old[2], remaining, cur.lastrowid, ent, attr, learned_at, batch_id, srow)
     elif old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
+    if approved:
+        for pending in prop:
+            if (pending is not old and pending[1:4] == (value, vt, source)
+                    and (after is None or _word_pos(conn, pending[0], pending[5]) <= after)):
+                conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?",
+                             (learned_at, cur.lastrowid, pending[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
     if not approved and remaining != [(vf, vt)]:
         # Older pending words yield only the days this retry actually recovered.
@@ -3559,8 +3607,7 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     return 1
 
 
-# A piece a trim wrote again (see _replace_with_pieces): its start is only where a trim ended, not a statement, so C6's
-# same-start match never sees it; it is matched by its days, in _trim_overlaps (third pass on v0.3.9, Codex, Antigravity)
+# A trim can create a synthetic start. Only pieces retaining their stated start participate in C6.
 IS_PIECE = ("EXISTS (SELECT 1 FROM outcomes o WHERE o.batch_id = current.admitted_in AND o.ref = current.stmt_id"
             " AND o.outcome = 'trimmed')")
 
@@ -3786,7 +3833,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                 misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
                                                      " AND IFNULL(valid_from, '0001-01-01') <= ?"
                                                      " AND IFNULL(valid_to, '9999-12-31') >= ?"
-                                                     " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
+                                                     " AND NOT (entity GLOB 'term:*' AND attr IN (%s)) AND NOT (entity GLOB 'edge:*' AND attr IN ('from','kind','to','rule'))"
                                                      % ",".join("?" * len(SEED_TERM_ATTRS)),
                                                      (entity[5:], hi, lo) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
                 if misfits:   # hostile hunt BEAST-DEC13-02: approval left a stored 12.50 under an integer type
@@ -3854,6 +3901,10 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                              " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?"
                              " AND NOT " + IS_PIECE.replace("current.", "store."), (at, cur.lastrowid, entity, a, vf, cur.lastrowid))
             _trim_overlaps(conn, cur.lastrowid, entity, a, value, None, vf, vt, at, decision_id, "approval", piece=piece)   # a person's call
+        if entity.startswith("term:"):
+            problem = _check_dictionary(conn, entity[5:])
+            if problem:
+                raise Refusal([problem])
         conn.execute("RELEASE approval")
     except Exception:
         conn.execute("ROLLBACK TO approval")

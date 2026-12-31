@@ -1,0 +1,20 @@
+case_id,kind,expected
+N1a_retry_reverse_seq_resurrects_tail,bug,"[('B', None, '2026-01-30'), ('B', '2026-01-31', '2026-04-01')]"
+N1b_tail_trimmed_piece_same_start_c6,bug,"[('B', 'erp', '2026-01-01', '2026-06-30'), ('X', 'crm', '2026-11-01', '2026-12-31')]"
+N1c_ctrl_head_cut_piece_stays_conflict,ctrl,"[('A', 'crm', '2026-04-01', '2026-12-31'), ('B', 'erp', '2026-04-01', '2026-04-30')]"
+N2a_overtaken_intermediate_hold_shadows_older,bug,"[('A', '2026-02-01', '2026-02-28')]"
+N2b_archived_same_start_shortening_blocks_retry,bug,[]
+N2c_ctrl_cross_source_overtaken_preserves_older,ctrl,"(1, [('crm', 'A'), ('erp', 'C')])"
+N3a_newer_proposed_piece_overtakes_older_proposal,bug,"(1, [('D', '2026-02-01', '2026-04-30', 'approved'), ('C', '2026-05-01', '2026-06-30', 'proposed')])"
+N3b_ctrl_older_proposal_trimmed_only_on_recovered,ctrl,"[('C', '2026-04-01', '2026-05-31'), ('A', '2026-04-02', '2026-05-31'), ('B', '2026-06-01', '2026-06-01'), ('A', '2026-06-02', '2026-12-31')]"
+N4a_approved_write_supersedes_identical_same_source_proposal,bug,[]
+N4b_retry_obs_then_agreeing_inf_no_redundant_proposal,bug,"[('B', 'crm', 'approved')]"
+N4c_ctrl_different_source_disagreeing_proposal_stays_pending,ctrl,"[('A', 'ai')]"
+N5a_narrow_allowed_refused_with_approved_misfit,bug,Refusal
+N5b_text_to_code_with_allowed_refused_with_misfit,bug,Refusal
+N5c_shorten_term_validity_refused_when_orphaning_approved,bug,Refusal
+N5d_edge_structural_attr_does_not_block_term_from_tighten,bug,admitted
+N5e_ctrl_shorten_term_allowed_when_only_proposed_row_exists,ctrl,"(True, True)"
+N5f_ctrl_narrow_allowed_succeeds_when_all_approved_fit,ctrl,admitted
+N7a_v2_upgrade_same_minute_approval_preserves_hold_order,bug,"(0, [('B',)])"
+N7b_ctrl_v3_upgrade_carried_hold_stays_behind_later_write,ctrl,"(1, [('C',)])"

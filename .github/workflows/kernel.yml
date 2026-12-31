@@ -31,6 +31,7 @@ jobs:
         run: |
           python kernel/test_c91.py
           python kernel/test_c91_gates.py
+          python kernel/test_c91_replay.py
       - name: Kernel deliberate breaks (every mutation must be caught)
         working-directory: kernel
         shell: bash

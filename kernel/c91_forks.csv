@@ -1,0 +1,4 @@
+fork,source,order,bugs_passed,controls_passed,oracle_diffs_391,outcome
+fork_a,antigravity-derpy 2026-12-31,newest first,14/19,10/10,5,data
+fork_b,antigravity-derpy 2026-12-31,forward with future input lookahead,19/19,10/10,3,data
+fork_b_gated,codex-beast 2026-12-31,approved forward then pending newest first using gated winners,19/19,10/10,3,kept

@@ -6,7 +6,7 @@ answer. Uses DuckDB's lateral column aliases (a later column may name an earlier
 import ast
 from string import Template
 
-from to_lang import PRIMS, templates
+from to_lang import PRIMS, templates, safe_comment
 
 
 class SqlWriter:
@@ -80,7 +80,7 @@ def duckdb_sql(prog, keep=None):
             cols += ["(c%d IS NOT NULL) AS %s_k" % (j, v), "c%d AS %s_v" % (j, v)]
             continue
         L = st["leaves"]
-        cols.append("%s AS %s_k  -- %s: %s" % (w.expr(st["known"], L)[1], v, st["name"], st["word"]))
+        cols.append("%s AS %s_k  -- %s" % (w.expr(st["known"], L)[1], v, safe_comment(st)))
         if st["kind"] == "bits":
             cols.append("%s AS %s_y" % (w.expr(st["yes"], L)[1], v))
         else:

@@ -173,7 +173,7 @@ class WGSLWriter:
         for st in p.steps:
             self._cur_step = st
             v = self.var(st["name"])
-            self.emit(self.t("comment", text="%s: %s" % (st["name"], st["word"])))
+            self.emit(self.t("comment", text=to_lang.safe_comment(st)))
             if st["word"] == "field":
                 self.emit(self.t("field", v=v, j=p.inputs.index(st["col"])))
                 continue

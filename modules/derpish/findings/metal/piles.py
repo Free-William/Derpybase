@@ -50,10 +50,11 @@ ALLOWED_PAIRS = {
 
 
 class Pile:
-    def __init__(self, T, program, scope):
+    def __init__(self, T, program, scope, *, data="unstated", review_on=None):
         p = T.program(program, scope)
         if p is None:
             raise KeyError((program, scope))
+        dl.require_lowerable(T, p, scope, data, review_on)
         steps = T.steps.get((p["program"], p["scope"])) or []
         low = lower.lowering_rows(T)
         if len(steps) != 2:
@@ -77,7 +78,8 @@ class Pile:
         if want_kind is None:
             raise NotImplementedError("%r combines %s with %s, which piles.py doesn't lower" % (program, mk["word"], rd["word"]))
         inner = mk["args"].split("|")[1]
-        self.inner = lower.Program(T, inner, scope, T.program(inner, scope)["takes"])
+        self.inner = lower.Program(T, inner, scope, T.program(inner, scope)["takes"],
+                                   data=data, review_on=review_on)
         inner_step = next(s for s in self.inner.steps if s["name"] == self.inner.answer)
         if inner_step["kind"] != want_kind:
             raise NotImplementedError("%r's inner program %r gives %s, not %s" % (program, inner, inner_step["kind"], want_kind))

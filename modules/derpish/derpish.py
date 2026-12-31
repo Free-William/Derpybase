@@ -1686,14 +1686,8 @@ def branch_rows(tried, decision, by, evidence):
              "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
 
 
-def run(T, program, scope, inputs, trace=None, data="unstated", *, review_on=None):
-    """Run a program on inputs. `data` says what state the rows are in (sandbox, proposed or approved); a program
-    the gate does not let run on that state gives a Held with the gate's reason instead of an answer.
-
-    R11: scoped input terms are first checked against an explicit review date. Optional terms.csv review_by is
-    inclusive. Never infer the clock from the host.
-    """
-    p = T.program(program, scope)
+def review_gate(T, p, scope, review_on):
+    """The same inclusive deadline for interpreted and compiled programs."""
     holds = []
     for name in p["takes"].split("|"):
         term = T.term(name, scope)
@@ -1713,6 +1707,40 @@ def run(T, program, scope, inputs, trace=None, data="unstated", *, review_on=Non
         holds.append(Held("%s: %s (review by %s)" % (name, reason, deadline), "cannot judge"))
     if holds:
         return Held.join(holds)
+
+
+def compile_gate(T, p, scope, data, review_on):
+    """Return a hold before any backend consumes a program's steps."""
+    wait = T.gate(p, data)
+    if wait is not None:
+        return wait
+    wait = review_gate(T, p, scope, review_on)
+    if wait is not None:
+        return wait
+    # Derpish identifiers may contain spaces between words.
+    for step in T.steps.get((p["program"], p["scope"]), ()):
+        name = step.get("name")
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?: [A-Za-z0-9_]+)*", name):
+            return Waits("invalid step name %r" % name, "cannot judge")
+
+
+def require_lowerable(T, p, scope, data, review_on):
+    wait = compile_gate(T, p, scope, data, review_on)
+    if wait is not None:
+        raise NotImplementedError(wait.note)
+
+
+def run(T, program, scope, inputs, trace=None, data="unstated", *, review_on=None):
+    """Run a program on inputs. `data` says what state the rows are in (sandbox, proposed or approved); a program
+    the gate does not let run on that state gives a Held with the gate's reason instead of an answer.
+
+    R11: scoped input terms are first checked against an explicit review date. Optional terms.csv review_by is
+    inclusive. Never infer the clock from the host.
+    """
+    p = T.program(program, scope)
+    wait = review_gate(T, p, scope, review_on)
+    if wait is not None:
+        return wait
     return Run(T, scope, trace, data).call(program, [inputs[t] for t in p["takes"].split("|")])
 
 

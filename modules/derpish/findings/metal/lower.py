@@ -139,12 +139,13 @@ class Program:
     .inputs lists the columns read. Leaves: ('const', n), ('list', [n...]), ('input', col), ('lane', step),
     ('valid', col), ('known', step), ('yes', step), ('all',)."""
 
-    def __init__(self, T, program, scope, arg):
+    def __init__(self, T, program, scope, arg, *, data="unstated", review_on=None):
         self.T, self.scope, self.arg = T, scope, arg
         self.words = Words()
         p = T.program(program, scope)
         if p is None:
             raise KeyError((program, scope))
+        dl.require_lowerable(T, p, scope, data, review_on)
         key = (p["program"], p["scope"])
         if not T.steps.get(key):
             raise NotImplementedError("%r has no steps to lower" % program)

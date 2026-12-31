@@ -18,6 +18,8 @@ Memory, laid out the way a C64 programmer would:
 Runs on py65 (a 6502 emulator in Python, BSD licence), and counts the CPU's clock cycles."""
 import ast
 
+from to_lang import safe_comment
+
 from py65.assembler import Assembler
 from py65.devices.mpu6502 import MPU
 
@@ -207,7 +209,7 @@ class Asm6502:
                 self.where[n] = ("ind", None, j)
                 continue
             L = st["leaves"]
-            self.lines.append("; %s: %s" % (n, st["word"]))
+            self.lines.append("; " + safe_comment(st))
             self.masks[("known", n)] = self.expr(st["known"], L)
             if st["kind"] == "bits":
                 self.masks[("yes", n)] = self.expr(st["yes"], L)

@@ -1,0 +1,4 @@
+call,label,colour,glow,about
+walked,Walked,#38e1c4,1,A fresh agent walked this branch and the finds are recorded
+tabled,Tabled,#ffb347,0.45,Looked at and set aside: the reason is kept and it can come back
+dropped,Dropped,#ff5fa2,0.6,Looked at and turned down for a stated reason

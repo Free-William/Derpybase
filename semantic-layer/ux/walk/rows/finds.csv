@@ -1,0 +1,6 @@
+kind,label,colour
+capability,Capability,#7ae0ff
+quirk,Quirk,#ffd166
+failure,Failure,#ff6b6b
+enhancement,Enhancement,#9b8cff
+none,Nothing new,#6c7393

@@ -121,6 +121,9 @@ class WGSLWriter:
             args = [self.expr(a, L, guards) for a in node.args]
             if f in ("cmp_ge", "cmp_eq"):
                 return self.cmp(">=" if f == "cmp_ge" else "==", self.at(args[0][1]), self.at(args[1][1]))
+            if f == "blank":
+                # every blank text has a code of 1 or less (lower.Words), as backends.csv p_blank says for C/Rust/DuckDB
+                return self.cmp("<=", self.at(args[0][1]), self._const_i32(1))
             if f == "member":
                 items = args[1][1][1]
                 if not items:

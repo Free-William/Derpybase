@@ -182,6 +182,10 @@ def kernels(block):
                 out |= 1 << i
         return out
 
+    def blank(a):
+        # is empty's one compare (rows/primitives.csv): a blank text, by the interpreter's own is_empty (C53)
+        return sum(1 << i for i, x in enumerate(lanes(a)) if isinstance(x, str) and dl.is_empty(x) is True)
+
     def select(c, a, b):
         a, b = lanes(a), lanes(b)
         return [a[i] if c >> i & 1 else b[i] for i in range(n)]
@@ -198,7 +202,7 @@ def kernels(block):
             "mul": arithmetic("times", lambda x, y: x * y), "min": arithmetic("smaller of", min),
             "max": arithmetic("larger of", max),
             "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: dl.same_value(x, y) is True),
-            "member": member, "select": select,
+            "member": member, "select": select, "blank": blank,
             # Python's lanes never wrap, so integer sums, differences and products fit here; the C and 6502 rungs test their own lane width
             "fits_add": mask(lambda x, y: True), "fits_sub": mask(lambda x, y: True),
             "fits_mul": mask(lambda x, y: True)}
@@ -278,6 +282,12 @@ class Planes:
                 for j in range(self.b.n):
                     if both_k >> j & 1 and isinstance(dl.same_value(xs1[j], xs2[j]), dl.Held):
                         known &= ~(1 << j)
+        elif st["word"] == "is empty":
+            # A value that is not text holds in the interpreter (dl.is_empty), so it is not known here either.
+            xs1 = names["x1"] if isinstance(names["x1"], list) else [names["x1"]] * self.b.n
+            for j in range(self.b.n):
+                if names["k1"] >> j & 1 and isinstance(dl.is_empty(xs1[j]), dl.Held):
+                    known &= ~(1 << j)
         elif st["word"] == "is one of":
             self.no_from_missing |= names["m1"]
             if names["k1"]:

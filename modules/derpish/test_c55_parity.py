@@ -118,6 +118,23 @@ class Parity(unittest.TestCase):
             self.lanes([self.field(col), ("ok", "is", col + '|"A"')],
                        [{col: s} for s in ("A", " A ", "A\u200b")], [True, padded, "held"])
 
+    def test_is_empty(self):
+        # C53 (antigravity-derpy 12-31): Planes raised NameError (no blank kernel) and WGSL refused is empty.
+        texts = ["", " ", "\t", "\n", "x", None, " ", "​", " a "]
+        want = [dl.is_empty(s) for s in texts]
+        self.assertEqual(want, [True, True, True, True, False, True, True, False, False])
+        self.lanes([self.field("a"), ("s", "is empty", "a")], [dict(a=s) for s in texts], want)
+        for v in (0, 1, True, 2.5):
+            with self.subTest(v=v):
+                kind, yes, known = bits.Planes(self.t, "", bits.Block([dict(a=v), dict(a="")]), "row").run("probe")
+                self.assertIsInstance(dl.is_empty(v), dl.Held)
+                self.assertEqual((known & 1, known >> 1 & 1, yes >> 1 & 1), (0, 1, 1))
+        import to_wgsl
+        prog = lower.Program(self.t, "probe", "", "row")
+        for variant in to_wgsl.VARIANTS:
+            with self.subTest(variant=variant):
+                self.assertIn("<= (1i)", to_wgsl.WGSLWriter(prog, variant).source())
+
     def test_condition(self):
         for word, args in (("held when", 'a|b|"bad"'), ("either", "a|b|b")):
             self.add("probe", [self.field("a"), self.field("b"), ("v", word, args)])

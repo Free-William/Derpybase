@@ -1,4 +1,12 @@
 flow,step,lint,name,kind,detail
+CD1,A,L06,fixed but unheld,process_not_in_code,fixed step held by none
+CD1,C,L06,fixed but unheld,process_not_in_code,fixed step held by none
+CD1,D,L06,fixed but unheld,process_not_in_code,fixed step held by none
+CD2,B,L06,fixed but unheld,process_not_in_code,fixed step held by none
+CD2,C,L06,fixed but unheld,process_not_in_code,fixed step held by none
+CD3,A,L06,fixed but unheld,process_not_in_code,fixed step held by none
+CD5,C,L04,hidden decision,needs_flex,plain box with 2 ways out
+CD5,D,L10,written but never read,process_not_in_code,"writes release decision, which no step reads"
 F1,F,L04,hidden decision,needs_flex,plain box with 2 ways out
 F1,H,L04,hidden decision,needs_flex,plain box with 2 ways out
 F1,A,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
@@ -12,5 +20,7 @@ F2,F,L10,written but never read,process_not_in_code,"writes unassessed mark, whi
 F4,s6,L06,fixed but unheld,process_not_in_code,fixed step held by none
 F5,g,L04,hidden decision,needs_flex,plain box with 2 ways out
 F5,f,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
+F5,z,L10,written but never read,process_not_in_code,"writes kept-finding row, which no step reads"
 F6,c,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
 F6,d,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
+F6,i,L06,fixed but unheld,process_not_in_code,fixed step held by reminder

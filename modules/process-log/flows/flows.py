@@ -33,6 +33,16 @@ def read(name, rows=ROWS):
         return list(csv.DictReader(f))
 
 
+def text(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def write(path, body):
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write(body)
+
+
 def load(rows=ROWS):
     return {t: read(t, rows) for t in TABLES}
 
@@ -69,10 +79,13 @@ def read_header(t):
 def run_lints(data, engine=None, lints=None):
     con, kind = connect(data, engine)
     out = []
-    for lint in lints or read('lints'):
-        for flow, step, detail in con.execute(lint['sql']).fetchall():
-            out.append({'lint': lint['id'], 'name': lint['name'], 'kind': lint['kind'],
-                        'flow': flow, 'step': step, 'detail': detail})
+    try:
+        for lint in lints or read('lints'):
+            for flow, step, detail in con.execute(lint['sql']).fetchall():
+                out.append({'lint': lint['id'], 'name': lint['name'], 'kind': lint['kind'],
+                            'flow': flow, 'step': step, 'detail': detail})
+    finally:
+        con.close()
     out.sort(key=lambda r: (r['flow'], r['lint'], r['step']))
     return out, kind
 
@@ -115,7 +128,7 @@ def workflows_text():
     d = os.path.join(REPO, '.github', 'workflows')
     if not os.path.isdir(d):
         return []
-    return [open(os.path.join(d, n), encoding='utf-8').read() for n in sorted(os.listdir(d))]
+    return [text(os.path.join(d, n)) for n in sorted(os.listdir(d))]
 
 
 def in_ci(path, ci_texts):
@@ -136,7 +149,7 @@ def resolve(pointer, playbook_ids, ci_text):
         full = os.path.join(REPO, path)
         if not os.path.exists(full):
             return False, 'missing file'
-        if row and not re.search(r'(^|\n)%s,' % re.escape(row), open(full, encoding='utf-8').read()):
+        if row and not re.search(r'(^|\n)%s,' % re.escape(row), text(full)):
             return False, 'row %s not in file' % row
         return True, 'exists'
     if kind == 'run':
@@ -199,7 +212,7 @@ def drift(data):
             continue
         path, _, frag = f['source'].partition('#')
         n = int(frag.replace('mermaid', '') or 1)
-        blocks = mermaid_blocks(open(os.path.join(REPO, path), encoding='utf-8').read())
+        blocks = mermaid_blocks(text(os.path.join(REPO, path)))
         if len(blocks) < n:
             out.append('%s: %s has no mermaid block %d' % (f['flow'], path, n))
             continue
@@ -272,6 +285,23 @@ def to_csv(rows, cols):
     return buf.getvalue()
 
 
+def takes_table(slips, takes):
+    """Each family's own classing of outside-audit findings (P39), and where it overlaps ours, how often it agrees."""
+    ours = {(r['source'], r['finding']): r['class'] for r in slips}
+    groups = {}
+    for t in takes:
+        groups.setdefault((t['family'], t['source']), []).append(t)
+    out = ['| family | audit | findings | knew_missed | didnt_know | not a slip | duplicate | agrees with Claude |',
+           '|---|---|---|---|---|---|---|---|']
+    for (fam, src), rows in sorted(groups.items(), key=lambda kv: (kv[0][0], -len(kv[1]))):
+        n = {c: sum(1 for r in rows if r['class'] == c) for c in ('knew_missed', 'didnt_know', 'not_a_slip', 'duplicate')}
+        both = [r for r in rows if (src, r['finding']) in ours]
+        agree = '%d of %d' % (sum(1 for r in both if ours[(src, r['finding'])] == r['class']), len(both)) if both else ''
+        out.append('| %s | %s | %d | %d | %d | %d | %d | %s |' % (fam, src, len(rows), n['knew_missed'], n['didnt_know'],
+                                                               n['not_a_slip'], n['duplicate'], agree))
+    return out
+
+
 def build_views(data, engine=None):
     found, _ = run_lints(data, engine)
     lints_csv = to_csv(found, ['flow', 'step', 'lint', 'name', 'kind', 'detail'])
@@ -305,6 +335,8 @@ def build_views(data, engine=None):
                   '(%d were documented, misread or roadmap; %d duplicates).'
                   % (len(slips), real, by.get('knew_missed', 0), by.get('didnt_know', 0),
                      by.get('not_a_slip', 0), by.get('duplicate', 0)))
+        if os.path.exists(os.path.join(ROWS, 'takes.csv')):
+            md += ['', '**Outside audits by family** ([`rows/takes.csv`](../rows/takes.csv)): each family\'s own blind classing (P39), and where it overlaps ours, how often it agrees.', ''] + takes_table(slips, read('takes'))
     md.append('')
     md.append('## Findings')
     md.append('')
@@ -332,8 +364,8 @@ def build_views(data, engine=None):
 def write_views(data):
     os.makedirs(VIEWS, exist_ok=True)
     lints_csv, md = build_views(data)
-    open(os.path.join(VIEWS, 'lints.csv'), 'w', encoding='utf-8', newline='').write(lints_csv)
-    open(os.path.join(VIEWS, 'report.md'), 'w', encoding='utf-8', newline='').write(md)
+    write(os.path.join(VIEWS, 'lints.csv'), lints_csv)
+    write(os.path.join(VIEWS, 'report.md'), md)
 
 
 def check(data):
@@ -344,7 +376,7 @@ def check(data):
     lints_csv, md = build_views(data)
     for name, want in (('lints.csv', lints_csv), ('report.md', md)):
         path = os.path.join(VIEWS, name)
-        if not os.path.exists(path) or open(path, encoding='utf-8').read() != want:
+        if not os.path.exists(path) or text(path) != want:
             problems.append('views/%s is stale: run python flows.py build' % name)
     return problems
 

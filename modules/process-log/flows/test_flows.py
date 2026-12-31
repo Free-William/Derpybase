@@ -138,6 +138,17 @@ class Checks(unittest.TestCase):
                 s['label'] = 'Quietly dropped'
         self.assertTrue(any('F2 E' in p for p in flows.drift(broken)))
 
+    def test_takes_agreement_counts_only_overlapping_findings(self):
+        ours = [{'source': 's', 'finding': '1', 'class': 'knew_missed'},
+                {'source': 's', 'finding': '2', 'class': 'didnt_know'}]
+        takes = [{'source': 's', 'finding': '1', 'family': 'x', 'class': 'knew_missed'},
+                 {'source': 's', 'finding': '2', 'family': 'x', 'class': 'knew_missed'},
+                 {'source': 's', 'finding': '3', 'family': 'x', 'class': 'didnt_know'},
+                 {'source': 't', 'finding': '1', 'family': 'x', 'class': 'didnt_know'}]
+        rows = flows.takes_table(ours, takes)
+        self.assertIn('| x | s | 3 | 2 | 1 | 0 | 0 | 1 of 2 |', rows)
+        self.assertIn('| x | t | 1 | 0 | 1 | 0 | 0 |  |', rows)
+
 
 if __name__ == '__main__':
     unittest.main()

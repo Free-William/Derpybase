@@ -100,6 +100,80 @@ class ShellReinstall(unittest.TestCase):
 
 
 class WindowsReinstall(unittest.TestCase):
+    def test_refresh_home_launch_forms(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8-sig")
+        pattern = re.search(r"(?m)^ +\$homePattern = '([^']+)'", src)
+        self.assertIsNotNone(pattern)
+        root = r"C:\My Tools\Derpy (test)"
+        match = re.compile(pattern[1].replace("{0}", re.escape(root)), re.I).match
+        for part in ("", "bin\\..\\"):
+            entry = root + "\\" + part + r"app\installer\derpy.py"
+            cmd = f'"{root}\\venv\\Scripts\\python.exe" "{entry}"'
+            for tail in ("", "  ", " home", " home --no-open"):
+                self.assertTrue(match(cmd + tail), cmd + tail)
+            for other in (cmd + " doctor", cmd + " homes", cmd.replace("Tools", "Other"),
+                          'python other.py ' + cmd, cmd.replace("python.exe", "editor.exe")):
+                self.assertFalse(match(other), other)
+        self.assertTrue(match(fr'pythonw.exe "{root}\app\installer\derpy.py" home'))
+        plain = re.compile(pattern[1].replace("{0}", re.escape(r"C:\Derpy")), re.I)
+        self.assertTrue(plain.match(r"C:\Derpy\venv\Scripts\pythonw.exe C:\Derpy\app\installer\derpy.py home"))
+
+    def test_refresh_pins_process_before_identity_check_and_rechecks_exit(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8-sig")
+        block = src[src.index("$homeId ="):src.index('$cfg.Remove("home_pid")', src.index("$homeId ="))]
+        self.assertLess(block.index("$homeProcess.Handle"), block.index("Get-CimInstance"))
+        self.assertIn("Stop-Process -InputObject $homeProcess", block)
+        self.assertRegex(block, r"(?s)catch\s*\{.*Get-Process -Id \$homeId -ErrorAction SilentlyContinue.*throw")
+
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
+    def test_refresh_home_exit_and_denied_stop(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8-sig")
+        start = src.index('$homeId =')
+        block = src[start:src.index('$cfg.Remove("home_pid")', start)]
+        script = r"""
+$ErrorActionPreference = 'Stop'
+$DHome = Join-Path $PWD 'Derpy (test)'
+$cfg = @{home_pid=123}
+function Die($msg) { throw $msg }
+function Get-Process {
+  if ($script:live) { return $script:obj }
+}
+function Get-CimInstance {
+  [pscustomobject]@{CommandLine=$script:cmd}
+}
+function Stop-Process {
+  $script:stops++
+  if ($script:mode -eq 'denied') { throw 'still live' }
+  $script:live = $false
+  if ($script:mode -eq 'race') { throw 'gone' }
+}
+function Refresh {
+""" + block + r"""
+}
+foreach ($mode in 'normal','race','absent','other','denied') {
+  $live = $mode -ne 'absent'
+  $stops = 0
+  $obj = [pscustomobject]@{Handle=1}
+  $obj | Add-Member ScriptMethod WaitForExit { return $true }
+  $obj | Add-Member ScriptMethod Dispose {}
+  $cmd = '"python.exe" "' + $DHome + '\bin\..\app\installer\derpy.py"'
+  if ($mode -eq 'other') { $cmd += ' doctor' }
+  $denied = $false
+  try { Refresh } catch {
+    if ($_.Exception.Message -ne 'still live') { throw }
+    $denied = $true
+  }
+  if ($denied -ne ($mode -eq 'denied')) { throw "wrong failure: $mode" }
+  if ($stops -ne [int]($mode -notin 'absent','other')) { throw "wrong stop count: $mode" }
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "refresh.ps1"
+            path.write_text(script, encoding="utf-8-sig")
+            subprocess.run([shutil.which("pwsh") or shutil.which("powershell"), "-NoProfile",
+                            "-NonInteractive", *(["-ExecutionPolicy", "Bypass"] if os.name == "nt" else []),
+                            "-File", str(path)], cwd=tmp, check=True)
+
     @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
     def test_unattended_choices(self):
         src = (HERE / "install.ps1").read_text(encoding="utf-8")
@@ -154,6 +228,113 @@ if (-not $caught) { throw "malformed input was not rejected" }
                     else:
                         saved = json.loads(data)
                         self.assertEqual((saved["auto_update"], saved["wake_by_timer"]), expected)
+
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
+    def test_reinstall_preserves_postgres_and_work_and_stops_running_home(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8")
+        helpers = src[src.index("function Die("):src.index('\nWrite-Host ""', src.index("function Ask("))]
+        choices = src[src.index("# ---------------------------------------------------------------------------------- choices"):
+                      src.index("\nNew-Item", src.index("$Wake = Pick"))]
+        writer = src[src.index("$cfgPath = "):src.index("$env:DERPY_HOME = $DHome")]
+        script = """$ErrorActionPreference = "Stop"
+$Yes = $true; $Core = $false; $With = @(); $NoPostgres = $false
+$Ref = "master"; $Commit = "test"
+""" + helpers + """
+foreach ($case in (Get-ChildItem -LiteralPath $PSScriptRoot -Directory)) {
+  $DHome = $case.FullName
+  $Work = "C:\\Default\\DERPYBase"
+  $Extras = @()
+""" + choices + "\n" + writer + """
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "with_pg").mkdir()
+            (root / "with_pg" / "config.json").write_text(json.dumps({
+                "extras": ["everything", "postgres"], "work": r"C:\Custom\Work",
+                "auto_update": True, "wake_by_timer": True,
+            }), encoding="utf-8")
+            (root / "core_only").mkdir()
+            (root / "core_only" / "config.json").write_text(json.dumps({
+                "extras": [], "work": r"C:\Custom\CoreWork",
+                "auto_update": False, "wake_by_timer": False,
+            }), encoding="utf-8")
+            (root / "fresh").mkdir()
+            path = root / "test_refresh.ps1"
+            path.write_text(script, encoding="utf-8-sig")
+            env = dict(os.environ, DERPY_AUTO_UPDATE="", DERPY_WAKE="", DERPY_WORK="", DERPY_WITH="")
+            subprocess.run([shutil.which("pwsh") or shutil.which("powershell"), "-NoProfile",
+                            "-NonInteractive", *(["-ExecutionPolicy", "Bypass"] if os.name == "nt" else []),
+                            "-File", str(path)], env=env, check=True)
+            with_pg = json.loads((root / "with_pg" / "config.json").read_text(encoding="utf-8-sig"))
+            core_only = json.loads((root / "core_only" / "config.json").read_text(encoding="utf-8-sig"))
+            fresh = json.loads((root / "fresh" / "config.json").read_text(encoding="utf-8-sig"))
+            self.assertIn("postgres", with_pg["extras"])
+            self.assertIn("everything", with_pg["extras"])
+            self.assertEqual(with_pg["work"], r"C:\Custom\Work")
+            self.assertEqual(core_only["extras"], ["everything"])
+            self.assertEqual(core_only["work"], r"C:\Custom\CoreWork")
+            self.assertEqual(fresh["extras"], ["everything"])
+            self.assertEqual(fresh["work"], r"C:\Default\DERPYBase")
+        # Step 3 must stop a running Derpy Home before renaming app to app.old on Windows.
+        pre_rename = src[:src.index('Rename-Item $App "app.old"')]
+        self.assertIn("home_pid", pre_rename)
+        self.assertIn("WaitForExit(5000)", pre_rename)
+
+    def test_interactive_update_stops_home_and_supports_refresh(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            home, work = root / "home", root / "work"
+            home.mkdir(); work.mkdir()
+            (home / "config.json").write_text(json.dumps({
+                "ref": "master", "extras": [], "home_pid": 999999, "home_token": "test", "work": str(work), "auto_update": True,
+            }), encoding="utf-8")
+            events = []
+            cmds = []
+
+            def fake_call(cmd, **kw):
+                events.append("install")
+                cmds.append(cmd)
+                return 0
+
+            with mock.patch.object(derpy, "HOME", home), mock.patch.object(derpy, "CONFIG", home / "config.json"), \
+                 mock.patch.object(derpy, "WORK", work), mock.patch.object(derpy, "PGDATA", work / "postgres-data"), \
+                 mock.patch.object(derpy, "under_an_agent", return_value=False), \
+                 mock.patch.object(derpy, "_home_running", return_value=True), \
+                 mock.patch.object(derpy, "stop_background", side_effect=lambda: events.append("stop") or 0), \
+                 mock.patch.object(derpy, "start_background", side_effect=lambda: events.append("start") or 0), \
+                 mock.patch.object(derpy.subprocess, "call", side_effect=fake_call):
+                self.assertEqual(derpy.main(["update", "--refresh"]), 0)
+            self.assertEqual(events, ["stop", "install", "start"])
+            self.assertNotIn("-Core", cmds[0])
+            self.assertNotIn("--core", cmds[0])
+            self.assertTrue("-NoPostgres" in cmds[0] or "--no-postgres" in cmds[0])
+
+            # When postgres IS already installed, --with everything keeps postgres too.
+            (home / "config.json").write_text(json.dumps({
+                "ref": "master", "extras": ["postgres"], "home_pid": 999999, "home_token": "test", "work": str(work),
+            }), encoding="utf-8")
+            cmds.clear()
+            with mock.patch.object(derpy, "HOME", home), mock.patch.object(derpy, "CONFIG", home / "config.json"), \
+                 mock.patch.object(derpy, "WORK", work), mock.patch.object(derpy, "PGDATA", work / "postgres-data"), \
+                 mock.patch.object(derpy, "under_an_agent", return_value=False), \
+                 mock.patch.object(derpy, "_home_running", return_value=True), \
+                 mock.patch.object(derpy, "stop_background", return_value=0), \
+                 mock.patch.object(derpy, "start_background", return_value=0), \
+                 mock.patch.object(derpy.subprocess, "call", side_effect=fake_call):
+                self.assertEqual(derpy.main(["update", "--refresh"]), 0)
+            self.assertNotIn("-Core", cmds[0])
+            self.assertNotIn("--core", cmds[0])
+            self.assertIn("postgres", cmds[0])
+
+            # Extra arguments must never fall through to plain update.
+            with mock.patch.object(derpy, "HOME", home), mock.patch.object(derpy, "CONFIG", home / "config.json"), \
+                 mock.patch.object(derpy, "WORK", work), \
+                 mock.patch.object(derpy, "under_an_agent", return_value=False), \
+                 mock.patch.object(derpy, "update") as install, self.assertRaises(SystemExit):
+                derpy.main(["update", "--refresh", "bogus"])
+            install.assert_not_called()
 
 
 class Licences(unittest.TestCase):
@@ -2313,8 +2494,14 @@ class Link(unittest.TestCase):
             rows = list(csv.DictReader(fh))
         self.assertGreaterEqual(len(rows), 12)
         for r in rows:
-            self.assertIn(r["status"], ("removed", "left_for_a_person"), r["id"])
-            self.assertTrue(r["how_it_was_removed"].strip() and r["what_happened"].strip(), r["id"])
+            self.assertTrue(r["what_happened"].strip(), r["id"])
+            if r["status"] == "open":
+                # New reports cannot claim a remedy or reopen a historical resolution.
+                self.assertGreater(int(r["id"].removeprefix("F")), 20)
+                self.assertFalse(r["how_it_was_removed"].strip(), r["id"])
+            else:
+                self.assertIn(r["status"], ("removed", "left_for_a_person"), r["id"])
+                self.assertTrue(r["how_it_was_removed"].strip(), r["id"])
             self.assertTrue((REPO / r["where"]).exists(), (r["id"], r["where"]))
         left = [r["id"] for r in rows if r["status"] == "left_for_a_person"]
         self.assertLessEqual(len(left), 2, left)   # only what a person truly has to do

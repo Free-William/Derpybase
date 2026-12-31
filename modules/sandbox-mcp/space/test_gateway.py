@@ -51,6 +51,13 @@ def serve(handler, threaded=True):
     return srv
 
 
+def visitor(test):
+    """One visitor address per test, the same on every run: the asks-per-minute limit counts per visitor, and
+    hash() of a name changes with PYTHONHASHSEED, so two tests could share an address and one would see 429."""
+    names = sorted(n for n in dir(type(test)) if n.startswith("test_"))
+    return 1 + names.index(test._testMethodName)
+
+
 class Gateway(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -62,7 +69,7 @@ class Gateway(unittest.TestCase):
         cls.url = "http://127.0.0.1:%d" % cls.gw.server_port
 
     def req(self, path, body=None, base=None, headers=None):
-        h = {"Content-Type": "application/json", "X-Forwarded-For": "203.0.113.%d" % (hash(self._testMethodName) % 200)}
+        h = {"Content-Type": "application/json", "X-Forwarded-For": "203.0.113.%d" % visitor(self)}
         h.update(headers or {})
         r = urllib.request.Request((base or self.url) + path, data=None if body is None else json.dumps(body).encode(), headers=h,
                                    method="GET" if body is None else "POST")
@@ -88,7 +95,10 @@ class Gateway(unittest.TestCase):
                 f.write("<html><head><title>Entry</title></head><body>five parts</body></html>")
             with open(os.path.join(d, "guide.txt"), "w") as f:
                 f.write("stop 1")
-            gateway.FRONT, gateway.FRONT_FILES = os.path.join(d, "index.html"), {"guide.txt": os.path.join(d, "guide.txt")}
+            with open(os.path.join(d, "all.html"), "w") as f:
+                f.write("<html><head><title>All</title></head><body>everything on one page</body></html>")
+            gateway.FRONT = os.path.join(d, "index.html")
+            gateway.FRONT_FILES = {"guide.txt": os.path.join(d, "guide.txt"), "all.html": os.path.join(d, "all.html")}
             for path in ("/", "/index.html"):
                 st, page, _ = self.req(path)
                 self.assertEqual(st, 200)
@@ -101,13 +111,17 @@ class Gateway(unittest.TestCase):
             st, body, h = self.req("/guide.txt")
             self.assertEqual((st, body), (200, "stop 1"))
             self.assertEqual(self.req("/guide.json")[0], 404)   # named in the row but not staged: not served
+            st, page, _ = self.req("/all.html")   # the long page beside the house, its ask boxes on this model too
+            self.assertEqual(st, 200)
+            self.assertIn("everything on one page", page)
+            self.assertIn("location.origin+'/v1'", page)
         finally:
             gateway.FRONT, gateway.FRONT_FILES = keep
             shutil.rmtree(d)
 
     def test_front_row_names_the_staged_entry_page(self):
         self.assertTrue(gateway.FRONT.endswith(os.path.join("_apps", "_entry", "index.html")))
-        self.assertEqual(sorted(gateway.FRONT_FILES), ["guide.json", "guide.txt"])
+        self.assertEqual(sorted(gateway.FRONT_FILES), ["all.html", "guide.json", "guide.txt"])
 
     def test_mcp_is_the_sandbox(self):
         st, body, h = self.req("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "initialize"})

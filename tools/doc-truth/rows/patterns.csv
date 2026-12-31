@@ -17,3 +17,4 @@ P15,DT13,enforced,"(?i); no real [^.;)]{1,40} (run|test) yet\)","say what was ru
 P16,DT14,enforced,"(?i)github\.com/Free-William/Derpybase/pull/([0-9]+)","pull request numbers from before 2026-12-28 aren't on this repository; cite them as plain text (allowed links are rows in pr-links.csv)"
 P17,DT13,enforced,"(?i)\b(fixes are in progress|now being fixed|not yet safe|and has a known bug)\b","a claim is stated as what passes; a fix in progress goes to STATUS or tracking rows"
 P18,DT15,watch,"(?i)\bthere's no (controlled )?measure yet\b|\bwe haven't (solved|fixed|measured) [^.]{0,60}(that|which) (Tableau|Power BI|SQL|dbt)","a field-wide gap is named after our matching capability, as field-wide and in progress"
+P19,DT11,enforced,"(?i)\bseven archetypes\b","six archetypes are locked; Chorus folded into Ember"

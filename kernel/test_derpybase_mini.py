@@ -2092,6 +2092,13 @@ def _held_then(conn, held, later, allow):
 
 def test_review_v039_overlap_order():
     conn = fresh()
+    result = _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "ai", "inferred", "2026-01-01", "2026-06-30"),
+                        [[row("1", "cust:aster", "status", "CLOSED", "erp", "observed", "2025-12-01", "2026-01-31")],
+                         [row("1", "cust:aster", "status", "LATE", "erp", "observed", "2026-02-01", "2026-06-30")]],
+                        "OPEN|CLOSED|PAUSED|LATE")
+    check("two newer periods fully cover the older pending retry",
+          result["overtaken"] == 1 and all(v != "PAUSED" for _, _, v, _ in _spans(conn)), str(_spans(conn)))
+    conn = fresh()
     _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-01-01", "2026-12-31"),
                [[row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")],
                 [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-09-01", "2026-09-30")]],
@@ -2270,8 +2277,8 @@ def test_review_v039_agreeing_and_stale():
         db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", march_end)])
         db.admit(conn, "c", "2026-02-02T00:00Z")
         err = refused(db.approve, conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
-        check("an April proposal is approvable whether March ends on %s (a piece's start is no statement)" % march_end[-2:],
-              err is None, str(err))
+        check("an April proposal predating the OPEN year stays stale whether March ends on %s" % march_end[-2:],
+              err and "older" in err, str(err))
     conn = fresh()   # fifth pass (Codex derpy): a later September restatement cut the newer April word into a piece
     span = ("2026-04-01", "2026-12-31")
     for i, (b, value, source, origin) in enumerate([("a1", "OPEN", "crm", "observed"), ("p", "CLOSED", "ai", "inferred"),
@@ -2416,20 +2423,22 @@ def test_c91_02_dated_type_tightening():
 # 36.3 Challenge C91 (Antigravity): a stale retried hold stays overtaken when the newer same-start approved word
 # from another source was later trimmed into a piece (mirrors approve()'s _stated_start check).
 def test_c91_03_stale_retry_trimmed_cross_source():
-    conn = fresh()
-    db.stage(conn, "h", [row("1", "cust:aster", "status", "LATE", "crm", "observed", "2026-01-01", "2026-12-31")])
-    db.admit(conn, "h", "2026-02-01T00:00Z")
-    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "billing", "observed", "2026-01-01", "2026-12-31")])
-    db.admit(conn, "b1", "2026-02-02T00:00Z")
-    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-06-01", "2026-12-31")])
-    db.admit(conn, "b2", "2026-02-03T00:00Z")
-    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|LATE", "owner", "supplied")])
-    db.admit(conn, "d", "2026-02-04T00:00Z")
-    db.decide(conn, "D", "term:status", "allow", "ok", "owner", "2026-02-04T00:01Z", effect="release")
-    res = db.retry_holds(conn, "r1", "2026-02-04T00:02Z", "D")
-    check("a stale retried hold is still overtaken after a newer same-start cross-source row was cut into a piece",
-          res["overtaken"] == 1 and "LATE" not in [v for _, _, v, _ in _spans(conn)],
-          "%s | %s" % (res, _spans(conn)))
+    # An extra day distinguishes same-start supersession from full coverage by newer spans.
+    for held_end in ("2026-12-31", "2027-01-01"):
+        conn = fresh()
+        db.stage(conn, "h", [row("1", "cust:aster", "status", "LATE", "crm", "observed", "2026-01-01", held_end)])
+        db.admit(conn, "h", "2026-02-01T00:00Z")
+        db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "billing", "observed", "2026-01-01", "2026-12-31")])
+        db.admit(conn, "b1", "2026-02-02T00:00Z")
+        db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-06-01", "2026-12-31")])
+        db.admit(conn, "b2", "2026-02-03T00:00Z")
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|LATE", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-04T00:00Z")
+        db.decide(conn, "D", "term:status", "allow", "ok", "owner", "2026-02-04T00:01Z", effect="release")
+        res = db.retry_holds(conn, "r1", "2026-02-04T00:02Z", "D")
+        check("a stale retried hold is still overtaken after a newer same-start cross-source row was cut into a piece",
+              res["overtaken"] == 1 and "LATE" not in [v for _, _, v, _ in _spans(conn)],
+              "%s | %s" % (res, _spans(conn)))
 
 
 # 36.4 Challenge C91 (Antigravity): approval='person' refusal writes a receipt in admit() and leaves no leaked
@@ -2536,16 +2545,21 @@ def test_c91_08_approve_revalidates_effective_day():
         conn = fresh()
         db.stage(conn, "d", [
             row("t1", "term:score", "meaning", "score value", "steward", "supplied"),
-            row("t2", "term:score", "type", "text", "steward", "supplied", "2026-01-01", "2026-06-30"),
+            row("t2", "term:score", "type", "text", "steward", "supplied", None, "2026-06-30"),
             row("t3", "term:score", "type", "integer", "steward", "supplied", "2026-07-01", None),
         ])
         db.admit(conn, "d", "2026-01-02T00:00Z")
         return conn
 
-    # 1. Undated March text proposal approved in August (when score is integer) must refuse atomically
+    # Recreate an undated proposal persisted by the previous kernel, before full-span checks.
+    def legacy_proposal(conn):
+        db.stage(conn, "p", [row("1", "cust:aster", "score", "blue", "ai", "inferred", None, "2026-06-30")])
+        db.admit(conn, "p", "2026-03-01T00:00Z")
+        conn.execute("UPDATE store SET valid_to=NULL WHERE admitted_in='p'")
+        conn.commit()
+
     conn = setup_score()
-    db.stage(conn, "p", [row("1", "cust:aster", "score", "blue", "ai", "inferred")])
-    db.admit(conn, "p", "2026-03-01T00:00Z")
+    legacy_proposal(conn)
     err = refused(db.approve, conn, "cust:aster", "owner", "A-aug", "2026-08-01T00:00Z", attr="score")
     dec = conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-aug'").fetchone()
     cur = conn.execute("SELECT value, approval, learned_at FROM current WHERE entity='cust:aster' AND attr='score'").fetchall()
@@ -2560,14 +2574,12 @@ def test_c91_08_approve_revalidates_effective_day():
           conn.execute("SELECT value FROM current WHERE entity='term:score' AND attr='type' AND valid_from='2026-07-01'").fetchone()
           == ("integer",))
 
-    # 2. Positive control: approving the same undated proposal in April (still text) succeeds
+    # Even in April, an unbounded proposal would be invalid in July.
     conn = setup_score()
-    db.stage(conn, "p", [row("1", "cust:aster", "score", "blue", "ai", "inferred")])
-    db.admit(conn, "p", "2026-03-01T00:00Z")
-    db.approve(conn, "cust:aster", "owner", "A-apr", "2026-04-01T00:00Z", attr="score")
-    cur = conn.execute("SELECT value, approval FROM current WHERE entity='cust:aster' AND attr='score'").fetchall()
-    check("positive control: approving the undated proposal while text is still in force succeeds",
-          cur == [("blue", "approved")], str(cur))
+    legacy_proposal(conn)
+    err = refused(db.approve, conn, "cust:aster", "owner", "A-apr", "2026-04-01T00:00Z", attr="score")
+    check("a legacy proposal cannot outlive its type", bool(err) and "integer" in err
+          and not conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-apr'").fetchone(), str(err))
 
     # 3. Positive control: approving a dated March proposal in August still uses its valid_from (March -> text)
     conn = setup_score()
@@ -2587,8 +2599,10 @@ def test_c91_08_approve_revalidates_effective_day():
         row("t4", "term:tier", "allowed", "GOLD|SILVER", "steward", "supplied", "2026-07-01", None),
     ])
     db.admit(conn, "d", "2026-01-02T00:00Z")
-    db.stage(conn, "p", [row("1", "cust:aster", "tier", "LEGACY", "ai", "inferred")])
+    db.stage(conn, "p", [row("1", "cust:aster", "tier", "LEGACY", "ai", "inferred", None, "2026-06-30")])
     db.admit(conn, "p", "2026-03-01T00:00Z")
+    conn.execute("UPDATE store SET valid_to=NULL WHERE admitted_in='p'")
+    conn.commit()
     err_code = refused(db.approve, conn, "cust:aster", "owner", "A-tier", "2026-08-01T00:00Z", attr="tier")
     dec_code = conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-tier'").fetchone()
     check("approving an undated code proposal outside the decision day's allowed domain refuses atomically",

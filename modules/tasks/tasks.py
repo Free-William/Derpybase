@@ -48,17 +48,27 @@ PRESENCE = {'active', 'away'}
 SINCE = {'touched', 'posted', 'asked', 'rechecked', 'updated'}
 MULTI = {'link', 'after', 'step', 'stepdone'}          # these attrs gather values; '-value' takes one away
 ATTRS = {'title', 'area', 'guild', 'status', 'owner', 'needs', 'ask', 'options', 'answer', 'result', 'blocked_on',
-         'note', 'due', 'rechecked', 'revisit_if', 'fix_local', 'pushed', 'asked_again'} | MULTI
+         'note', 'due', 'rechecked', 'revisit_if', 'wake_on', 'fix_local', 'pushed', 'asked_again'} | MULTI
 START = {'open', 'claimed', 'running'}                  # the statuses a new item may start in
 FORMS = {'inbox', 'board', 'list', 'tree', 'timeline'}
 WHO = {'anyone', 'owner', 'not-owner', 'poster', 'human'}
 HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 WHEN = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+# What a parked item waits for, in a form the sweep can test (Will 12-30: work tabled "until X" sat after X landed):
+# pr:N (PR N is no longer open), date:YYYY-MM-DD, item:ID=status|status, file:path (exists in the repo).
+WAKE = re.compile(r'^(pr:\d+|date:\d{4}-\d\d-\d\d|item:[\w.-]+=[a-z|]+|file:[\w./ -]+)$')
+
+
+def when(s):
+    """A log time as a datetime, or None when it is not a real UTC second (2026-02-30T99:99:99Z has the shape, not the date)."""
+    if not WHEN.match(s or ''): return None
+    try: return datetime.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError: return None
 
 
 def read(table, rows=None):
     path = os.path.join(rows or ROWS, table + '.csv')
-    with open(path, newline='', encoding='utf-8') as fh:
+    with open(path, newline='', encoding='utf-8-sig') as fh:          # a spreadsheet's BOM is not part of the first column
         r = csv.DictReader(fh)
         if r.fieldnames != COLS[table]:
             raise SystemExit('%s.csv: columns should be %s, not %s' % (table, ','.join(COLS[table]), ','.join(r.fieldnames or [])))
@@ -92,6 +102,8 @@ def check(T):
     app = {r['key']: r['value'] for r in T['app']}
     for k in ('you', 'human'):
         if app.get(k) not in people: bad.append('app %s: %r is not in people.csv' % (k, app.get(k)))
+    if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):
+        bad.append('app pr_url: %r is not an http(s) address' % app['pr_url'])    # a javascript: href would run on click
     for r in T['presence']:
         if r['who'] not in people: bad.append('presence %s: not in people.csv' % r['who'])
         if r['state'] not in PRESENCE: bad.append('presence %s: state %r is not one of %s' % (r['who'], r['state'], '|'.join(sorted(PRESENCE))))
@@ -101,12 +113,14 @@ def check(T):
         for c in r['match'].split(';'):
             if not MATCH.match(c): bad.append('sweeps %s: %r is not a match term' % (r['id'], c))
     for n, r in enumerate(T['log'], 2):
-        if not WHEN.match(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
+        if not when(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
+        if not r['item']: bad.append('log line %d: the item id is empty' % n)
         if r['by'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['by']))
         if r['attr'] not in ATTRS: bad.append('log line %d: attribute %r is not one Tasks knows' % (n, r['attr']))
         if r['attr'] == 'area' and r['value'] not in areas: bad.append('log line %d: area %r is not in areas.csv' % (n, r['value']))
         if r['attr'] in ('owner', 'needs', 'guild') and r['value'] and r['value'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['value']))
         if r['attr'] == 'status' and r['value'] not in lanes: bad.append('log line %d: status %r is not a lane' % (n, r['value']))
+        if r['attr'] == 'wake_on' and r['value'] and not WAKE.match(r['value']): bad.append('log line %d: wake_on %r is not pr:N, date:YYYY-MM-DD, item:ID=status or file:path' % (n, r['value']))
     return bad
 
 
@@ -151,6 +165,8 @@ def fold(T):
                     it['result'] = ''
                 if v == 'open':
                     it['owner'] = ''            # a released claim is up for grabs again, with nobody holding it
+                if cur == 'blocked':            # that wait is over: its re-check must not vouch for the next one (S1)
+                    it.pop('rechecked', None); it.pop('found', None)
                 it['status'] = v
                 if v in ('checked', 'dropped'):
                     it['closed'] = r['at']
@@ -163,6 +179,7 @@ def fold(T):
                 why = 'only %s can answer this' % it['needs']
             else:
                 it['answer'], it['needs'], it['answered'] = v, '', r['at']
+                it.pop('asked_again', None)     # TSK-S5-01: the count belonged to the ask just answered
         elif a == 'owner' and it.get('owner') and v != it['owner'] and by not in (it['owner'], human):
             why = 'only the owner or our human hands an item on'
         elif a in MULTI:
@@ -172,7 +189,8 @@ def fold(T):
                 it[a].append(v)
         else:
             it[a] = v
-            if a == 'needs' and v: it['asked'] = r['at']
+            if a == 'needs' and v:              # a new ask: the last answer was to another question (S2, S5)
+                it['asked'] = r['at']; it.pop('answer', None); it.pop('answered', None)
             if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']
         if why:
             held.append({'at': r['at'], 'by': by, 'item': r['item'], 'attr': a, 'value': v, 'why': why})
@@ -208,15 +226,16 @@ def build():
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES)};\n})();',
         '/*JS*/': safe(open(os.path.join(HERE, 'tasks.js'), encoding='utf-8').read()),
     }
-    for k, v in parts.items():
-        if k not in page: raise SystemExit('page.html has no ' + k)
-        page = page.replace(k, v)
+    for k in parts:
+        if page.count(k) != 1: raise SystemExit('page.html should have %s once, not %d times' % (k, page.count(k)))
+    # one pass over page.html only: a title or a script that says /*JS*/ is text, never another marker to expand
+    page = re.sub('|'.join(re.escape(k) for k in parts), lambda m: parts[m.group(0)], page)
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write(page)
     print('wrote %s: %d items, %d rows, 0 held' % (os.path.relpath(OUT), len(items), len(T['log'])))
 
 
-MATCH = re.compile(r'^(lane=[a-z|]+|area=[a-z|]+|has=[a-z_]+|missing=[a-z_]+|owner=away|num:[a-z_]+>=\d+|pr=draft)$')
+MATCH = re.compile(r'^(lane=[a-z|]+|area=[a-z|]+|has=[a-z_]+|missing=[a-z_]+|owner=away|num:[a-z_]+>=\d+|pr=draft|woke)$')
 
 
 def hours(a, b):
@@ -224,7 +243,21 @@ def hours(a, b):
     return (p(b) - p(a)).total_seconds() / 3600
 
 
-def matches(term, it, away):
+def woke(cond, ctx):
+    """True when what a parked item waits for has happened. A PR condition is only judged when the open PR list was given."""
+    if not cond: return False
+    k, _, v = cond.partition(':')
+    if k == 'pr': return ctx['open'] is not None and int(v) not in ctx['open']
+    if k == 'date': return ctx['at'][:10] >= v
+    if k == 'item':
+        i, _, sts = v.partition('=')
+        return ctx['items'].get(i, {}).get('status') in sts.split('|')
+    if k == 'file': return os.path.exists(os.path.join(REPO, v))
+    return False
+
+
+def matches(term, it, away, ctx=None):
+    if term == 'woke': return woke(it.get('wake_on'), ctx)
     k, _, v = term.partition('=')
     if k == 'lane': return it.get('status') in v.split('|')
     if k == 'area': return it.get('area') in v.split('|')
@@ -237,9 +270,12 @@ def matches(term, it, away):
     except ValueError: return False
 
 
-def sweep(T, at, prs=()):
-    """Every loose end the sweep rows find at time `at`: (rule, row id, item id, title, flag), oldest rule first."""
+def sweep(T, at, prs=None):
+    """Every loose end the sweep rows find at time `at`: (rule, row id, item id, title, flag), oldest rule first.
+    prs is the open PR list (None when not fetched, so pr: wake conditions are left untested)."""
     items, _ = fold(T)
+    ctx = {'at': at, 'items': items, 'open': None if prs is None else {p['number'] for p in prs}}
+    prs = prs or ()
     away = {r['who'] for r in T['presence'] if r['state'] == 'away'}
     pool = list(items.values()) + [{'id': 'pr-%s' % p['number'], 'title': p['title'], 'draft': p.get('draft'),
                                     'updated': p['updated_at'], 'posted': p['created_at'], 'touched': p['updated_at']}
@@ -247,7 +283,7 @@ def sweep(T, at, prs=()):
     out = []
     for r in T['sweeps']:
         for it in pool:
-            if not all(matches(c, it, away) for c in r['match'].split(';')): continue
+            if not all(matches(c, it, away, ctx) for c in r['match'].split(';')): continue
             t = it.get(r['since']) or it.get('touched') or it.get('posted')
             if t and hours(t, at) >= int(r['max_hours']):
                 out.append((r['rule'], r['id'], it['id'], it.get('title', ''), r['flag']))
@@ -264,7 +300,8 @@ def append(rows, why_ok=True):
     bad = check(T2)
     if bad: raise SystemExit('\n'.join(bad))
     _, held = fold(T2)
-    new = [h for h in held if h not in fold(T)[1]]
+    # the log only grows, so the old held rows come first; a new row the same as an old held one is still new
+    new = held[len(fold(T)[1]):]
     if new:
         raise SystemExit('held, nothing written:\n  ' + '\n  '.join('%(item)s %(attr)s=%(value)s: %(why)s' % h for h in new))
     with open(os.path.join(ROWS, 'log.csv'), 'a', newline='', encoding='utf-8') as fh:
@@ -303,7 +340,8 @@ def main(argv=None):
     if o.cmd == 'sweep':
         T = load(); bad = check(T)
         if bad: raise SystemExit('\n'.join(bad))
-        prs = json.load(open(o.prs, encoding='utf-8')) if o.prs else []
+        prs = json.load(open(o.prs, encoding='utf-8')) if o.prs else None
+        if o.at and not when(o.at): raise SystemExit('--at %r is not YYYY-MM-DDTHH:MM:SSZ' % o.at)
         found = sweep(T, o.at or now(), prs)
         for f in found: print('%-4s %-4s %-14s %s\n               -> %s' % f)
         print('%d loose end(s)' % len(found))
@@ -312,8 +350,17 @@ def main(argv=None):
     if o.cmd == 'recheck':
         return append([[t, o.by, o.id, 'rechecked', o.found]])
     if o.cmd == 'add':
-        iid = o.id or re.sub(r'[^a-z0-9]+', '-', o.title.lower()).strip('-')[:24]
-        rows = [[t, o.by, iid, 'title', o.title], [t, o.by, iid, 'area', o.area], [t, o.by, iid, 'status', 'open']]
+        items, _ = fold(load())
+        if o.id is not None:
+            iid = o.id.strip()
+            if not iid: raise SystemExit('--id is empty')
+            if iid in items: raise SystemExit('%s is already an item; move it or pick another --id' % iid)
+        else:
+            iid = base = re.sub(r'[^a-z0-9]+', '-', o.title.lower()).strip('-')[:24] or 'item'
+            n = 2
+            while iid in items:                 # same slug as an item we have: a new item, never a rewrite of that one
+                iid = '%s-%d' % (base, n); n += 1
+        rows =[[t, o.by, iid, 'title', o.title], [t, o.by, iid, 'area', o.area], [t, o.by, iid, 'status', 'open']]
         rows += [[t, o.by, iid, 'after', x] for x in o.after]
         if o.needs: rows += [[t, o.by, iid, 'needs', o.needs], [t, o.by, iid, 'ask', o.ask or ''], [t, o.by, iid, 'options', o.options or 'Yes|No']]
         return append(rows)
@@ -323,7 +370,7 @@ def main(argv=None):
     if o.cmd == 'answer':
         return append([[t, o.by, o.id, 'answer', o.option]])
     if o.cmd == 'import':
-        with open(o.file, newline='', encoding='utf-8') as fh:
+        with open(o.file, newline='', encoding='utf-8-sig') as fh:
             r = csv.DictReader(fh)
             if r.fieldnames != COLS['log']: raise SystemExit('%s: columns should be %s' % (o.file, ','.join(COLS['log'])))
             return append([[x[c] for c in COLS['log']] for x in r])

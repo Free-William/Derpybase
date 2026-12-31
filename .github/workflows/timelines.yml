@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ['modules/timelines/**']
+permissions:
+  contents: read
+
 jobs:
   bench:
     runs-on: ubuntu-latest

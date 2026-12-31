@@ -1,0 +1,166 @@
+dataset,field,kind,label,unit,about,source_field,agg
+bc-rules,n,label,Number,,The change's number in the process log,modules/process-log/rows/changes.csv n,
+bc-rules,day,time,Day,,The day the change came in,modules/process-log/rows/changes.csv date,
+bc-rules,month,time,Month,,The month the change came in,modules/process-log/rows/changes.csv date,
+bc-rules,rule,dim,Rule,,"The rule's id (P for process, U for universal)",modules/process-log/rows/changes.csv rule,
+bc-rules,rule_kind,dim,Kind of rule,,"Universal (every agent, every family), process, or the baseline playbook",(derived) rule,
+bc-rules,affects,dim,Affects,,Who the change applies to,modules/process-log/rows/changes.csv affects,
+bc-rules,source,dim,Came from,,Where the change came from (a pull request or a team post),modules/process-log/rows/changes.csv source,
+bc-rules,change,label,The change,,The change in one paragraph,modules/process-log/rows/changes.csv change,
+bc-rules,rules,measure,Changes,changes,Counts process changes,(count),sum
+bc-prs,pr,label,Pull request,,The pull request's number,modules/history/rows/prs.csv pr,
+bc-prs,title,label,Title,,The pull request's title,modules/history/rows/prs.csv title,
+bc-prs,day,time,Opened,,The day it opened,modules/history/rows/prs.csv opened,
+bc-prs,week,time,Week opened,,The week it opened (Monday),(derived) opened,
+bc-prs,state,dim,State,,"Merged, closed without merging, or still open",(derived) merged|closed,
+bc-prs,hours_open,measure,Hours open,hours,From opening to merge or close,(derived) opened|merged|closed,mean
+bc-prs,tests_cited,measure,Tests cited,tests,Tests the pull request cites,modules/history/rows/prs.csv tests_cited,sum
+bc-prs,breaks_caught,measure,Breaks caught,breaks,Deliberate breaks its checks caught,modules/history/rows/prs.csv breaks_caught,sum
+bc-prs,ci_passed,measure,CI runs passed,runs,CI runs that passed,modules/history/rows/prs.csv ci_passed,sum
+bc-prs,ci_failed,measure,CI runs failed,runs,CI runs that failed,modules/history/rows/prs.csv ci_failed,sum
+bc-prs,reviews,measure,Reviews,reviews,Reviews it received,modules/history/rows/prs.csv reviews,sum
+bc-prs,prs,measure,Pull requests,pull requests,Counts pull requests,(count),sum
+bc-forks,option_id,label,Option id,,The option's row id in the forks log,modules/forks/rows/log.csv item,
+bc-forks,decision,dim,Decision,,The question the fork asked,modules/forks/rows/log.csv ask,
+bc-forks,area,dim,Area,,The part of the project the fork belongs to,modules/forks/rows/log.csv area,
+bc-forks,stakes,dim,Stakes,,Whether the choice can be undone,modules/forks/rows/log.csv stakes,
+bc-forks,option,label,Option,,The option as it was named,modules/forks/rows/log.csv label,
+bc-forks,depth,dim,How deep it was tried,,"Named, sketched, built, shipped and the steps between",modules/forks/rows/log.csv depth,
+bc-forks,verdict,dim,Verdict,,"Chosen, kept for later, dropped, or still open (the latest row wins)",modules/forks/rows/log.csv verdict,
+bc-forks,family,dim,Logged by,,The model family whose agent logged the option,(derived) by,
+bc-forks,day,time,First logged,,The day the option was first logged,modules/forks/rows/log.csv at,
+bc-forks,week,time,Week logged,,The week it was first logged (Monday),(derived) at,
+bc-forks,options,measure,Options,options,Counts options,(count),sum
+bc-mistakes,kind_id,label,Kind id,,The kind's id in the catalogue,modules/mistakes/rows/kinds.csv id,
+bc-mistakes,kind,dim,Kind of mistake,,The kind's name,modules/mistakes/rows/kinds.csv kind,
+bc-mistakes,booth,dim,Booth,,The booth the kind sits in,modules/mistakes/rows/phyla.csv booth,
+bc-mistakes,phylum,dim,Family of mistakes,,What the kinds in the booth share,modules/mistakes/rows/phyla.csv phylum,
+bc-mistakes,says,label,What it looks like,,The kind in a sentence,modules/mistakes/rows/kinds.csv says,
+bc-mistakes,caught_by,label,What catches it,,The check that catches it,modules/mistakes/rows/kinds.csv catch,
+bc-mistakes,sightings,measure,Sightings,sightings,Times the kind was tagged in the team's records,(count) modules/mistakes/rows/tags.csv,sum
+bc-mistakes,kinds,measure,Kinds,kinds,Counts kinds,(count),sum
+bc-catches,archetype,dim,Voice,,"The archetype that made the catch (Ember, Skye, Bramble, Wick, Rivet, Patch)",modules/archetypes/rows/catches.csv archetype,
+bc-catches,trial,dim,Trial,,The trial it was caught in,modules/archetypes/rows/catches.csv trial,
+bc-catches,catch,label,Catch,,What it caught,modules/archetypes/rows/catches.csv catch,
+bc-catches,planted,dim,Planted issue,,The sealed planted issue it matched,modules/archetypes/rows/catches.csv planted,
+bc-catches,beyond_default,dim,Beyond the default?,,Whether the default reviewer missed it,modules/archetypes/rows/catches.csv beyond_default,
+bc-catches,host,dim,Worn by,,The model that wore the archetype for the trial,modules/archetypes/rows/catches.csv host,
+bc-catches,catches,measure,Catches,catches,Counts catches,(count),sum
+dp-steps,pack,dim,Pack,,The Derpish pack the program ships in,modules/derpish/packs/*/steps.csv (folder),
+dp-steps,program,dim,Program,,The program's name,modules/derpish/packs/*/steps.csv program,
+dp-steps,step,measure,Step number,,The step's place in its program,modules/derpish/packs/*/steps.csv step,max
+dp-steps,word,dim,Word,,The Derpish word the step uses,modules/derpish/packs/*/steps.csv word,
+dp-steps,word_kind,dim,Core or pack word,,Whether the word is core Derpish (rows/words.csv) or the pack's own,(derived) modules/derpish/rows/words.csv,
+dp-steps,steps,measure,Steps,steps,Counts steps,(count),sum
+dp-programs,pack,dim,Pack,,The Derpish pack the program ships in,modules/derpish/packs/*/programs.csv (folder),
+dp-programs,program,label,Program,,The program's name,modules/derpish/packs/*/programs.csv program,
+dp-programs,approval,dim,Approval,,Whether a person approved the program,modules/derpish/packs/*/programs.csv approval,
+dp-programs,step_count,measure,Steps,steps,Step rows in the program,(count) modules/derpish/packs/*/steps.csv,sum
+dp-programs,words_used,measure,Distinct words,words,Different words the program uses,(count) modules/derpish/packs/*/steps.csv,mean
+dp-programs,programs,measure,Programs,programs,Counts programs,(count),sum
+dp-targets,word,dim,Word,,A core Derpish word,modules/derpish/rows/targets.csv word,
+dp-targets,language,dim,Language,,The language the word has a template for,modules/derpish/rows/targets.csv lang,
+dp-targets,gives,dim,Gives,,"What the word hands back (a number, text, a day, an answer...)",modules/derpish/rows/words.csv gives,
+dp-targets,says,label,Reads as,,The word as a plain-English sentence with its slots,modules/derpish/rows/words.csv says,
+dp-targets,in_use,dim,Used in the packs?,,Whether any shipped program uses the word,(derived) modules/derpish/packs/*/steps.csv,
+dp-targets,steps_using,measure,Steps using it,steps,Program steps in the packs that use the word,(count) modules/derpish/packs/*/steps.csv,max
+dp-targets,templates,measure,Templates,templates,Counts word-to-language templates,(count),sum
+gm-feeds,feed,dim,Feed,,The feed's short name,data/examples/gearwell/spec/feeds.csv feed,
+gm-feeds,source,dim,Sent by,,Who sends the feed,data/examples/gearwell/spec/feeds.csv source,
+gm-feeds,cadence,dim,How often,,How often a drop of it arrives,data/examples/gearwell/spec/feeds.csv cadence,
+gm-feeds,about,label,What it holds,,The feed in a sentence,data/examples/gearwell/spec/feeds.csv about,
+gm-feeds,columns,measure,Columns,columns,Columns in the feed's layout,(count) data/examples/gearwell/spec/layouts.csv,sum
+gm-feeds,columns_added_later,measure,Columns added midstream,columns,Columns that start partway through the history,(count) data/examples/gearwell/spec/layouts.csv from_month,sum
+gm-feeds,busters_aimed,measure,Busters aimed at it,busters,Planted busters whose feed matches this one,(count) data/examples/gearwell/spec/busters.csv,sum
+gm-feeds,feeds,measure,Feeds,feeds,Counts feeds,(count),sum
+gm-busters,id,label,Buster id,,"The buster's id (B for the spec's own, C or D for blind ones)",data/examples/gearwell/spec/busters.csv id,
+gm-busters,theme,dim,Theme,,What kind of trouble it is,data/examples/gearwell/spec/busters.csv family,
+gm-busters,buster,label,Buster,,The buster in a line,data/examples/gearwell/spec/busters.csv label,
+gm-busters,feed,dim,Feed,,The feed it is planted in,data/examples/gearwell/spec/busters.csv feed,
+gm-busters,written_by,dim,Written by,,The spec's own list or a blind round by another model family,data/examples/gearwell/spec/busters-blind.csv from,
+gm-busters,breaks,label,What it breaks,,The naive step it trips,data/examples/gearwell/spec/busters.csv breaks,
+gm-busters,careful_handling,label,Careful handling,,How the pipeline handles it,data/examples/gearwell/spec/busters.csv careful_handling,
+gm-busters,rate,measure,Rate planted,share,How often it is planted (spec busters only),data/examples/gearwell/spec/busters.csv rate,mean
+gm-busters,busters,measure,Busters,busters,Counts busters,(count),sum
+gm-stages,stage,dim,Stage,,The stage's name,data/examples/gearwell/pipeline/stages.csv stage,
+gm-stages,stage_no,measure,Order,,Where the stage runs in a drop,data/examples/gearwell/pipeline/stages.csv order,max
+gm-stages,does,label,What it does,,The stage in a sentence,data/examples/gearwell/pipeline/stages.csv does,
+gm-stages,reads,dim,Reads,,What the stage reads,data/examples/gearwell/pipeline/stages.csv reads,
+gm-stages,writes,dim,Writes,,What the stage writes,data/examples/gearwell/pipeline/stages.csv writes,
+gm-stages,about,label,Why it works this way,,The stage's reason,data/examples/gearwell/pipeline/stages.csv about,
+gm-stages,stages,measure,Stages,stages,Counts stages,(count),sum
+gm-lineage,step,dim,Step,,The SQL step's name in the lite build,data/examples/gearwell/lite/rows/steps.csv step,
+gm-lineage,step_no,measure,Step order,,Where the step runs,data/examples/gearwell/lite/rows/steps.csv (row),max
+gm-lineage,about,label,What the step makes,,The step in a sentence,data/examples/gearwell/lite/rows/steps.csv about,
+gm-lineage,writes,dim,Writes,,The table or view the step creates,(derived) data/examples/gearwell/lite/rows/steps.csv sql,
+gm-lineage,reads,dim,Reads,,A table the step reads,(derived) data/examples/gearwell/lite/rows/steps.csv sql,
+gm-lineage,links,measure,Links,links,Counts read-to-write links,(count),sum
+bc-tree,node,label,Next ask,,"The branch id: its parent id, a dot and its number",modules/terrain/rows/nodes.csv id,
+bc-tree,parent,dim,Comes after,,The ask it follows (the trunk for a tree's first step),modules/terrain/rows/nodes.csv parent,
+bc-tree,tree,dim,Tree,,"Which build the tree grew from (groovy, studio, curation-won, why-hard)",modules/terrain/rows/nodes.csv tree,
+bc-tree,depth,dim,Levels ahead,,How many asks past the trunk,modules/terrain/rows/nodes.csv depth,
+bc-tree,persona,dim,Who asks,,"The person imagined asking it (newcomer, tinkerer, teacher, officer)",modules/terrain/rows/nodes.csv persona,
+bc-tree,move,dim,Kind of move,,"The human move it is (vague, add, correct, undo, leap...)",modules/terrain/rows/nodes.csv move,
+bc-tree,p,measure,Likelihood,share,"How likely a person asks it next, named before any walk",modules/terrain/rows/nodes.csv p,avg
+bc-tree,ask,label,The ask,,The next ask in the person's own words,modules/terrain/rows/nodes.csv ask,
+bc-tree,forecast,label,Forecast,,"What we expected the branch to turn up, sealed before walking",modules/terrain/rows/nodes.csv expect,
+bc-tree,walked,dim,Walked?,,Whether a fresh agent walked the branch or it was named and left,modules/terrain/rows/walks.csv node,
+bc-tree,answerer,dim,Walked by,,The fresh agent that walked it,modules/terrain/rows/walks.csv answerer,
+bc-tree,named_by,dim,Named by,,Who named the branch,modules/terrain/rows/nodes.csv by,
+bc-tree,finds,measure,Finds,finds,What the walk turned up,(count of finds.csv),sum
+bc-tree,late,measure,Late finds,finds,Finds no forecast above it saw coming,modules/terrain/rows/finds.csv late,sum
+bc-tree,call,dim,Call,,"What was decided about the branch: walked, tabled or dropped",modules/terrain/rows/calls.csv call,
+bc-tree,reason,label,Why,,"The reason for the call, with the evidence it was read from",modules/terrain/rows/calls.csv why,
+bc-tree,bubble,label,In plain English,,The call and its reason as a short bubble anyone gets at a glance,modules/terrain/rows/calls.csv bubble,
+bc-tree,reason_origin,dim,Reason recorded or reconstructed,,recorded when the call was written as it was made; reconstructed when it was worked out later from the record,modules/terrain/rows/calls.csv origin,
+bc-tree,asks,measure,Next asks,asks,Counts next asks,(count),sum
+bc-finds,node,dim,Branch,,The branch that turned it up,modules/terrain/rows/finds.csv node,
+bc-finds,tree,dim,Tree,,Which build the tree grew from,modules/terrain/rows/nodes.csv tree,
+bc-finds,kind,dim,Kind of find,,"capability, quirk, failure, enhancement or none",modules/terrain/rows/finds.csv kind,
+bc-finds,said,label,What it found,,The find in a sentence,modules/terrain/rows/finds.csv said,
+bc-finds,late,dim,Seen coming?,,Late when no forecast above it saw it coming,modules/terrain/rows/finds.csv late,
+bc-finds,persona,dim,Who asked,,The person imagined asking the branch,modules/terrain/rows/nodes.csv persona,
+bc-finds,move,dim,Kind of move,,The human move of the branch,modules/terrain/rows/nodes.csv move,
+bc-finds,answerer,dim,Walked by,,The fresh agent that walked it,modules/terrain/rows/walks.csv answerer,
+bc-finds,evidence,label,Evidence,,"Where the find shows (a step file, a gate output)",modules/terrain/rows/finds.csv evidence,
+bc-finds,finds,measure,Finds,finds,Counts finds,(count),sum
+bc-journeys,step,label,Step,,"The step id: its journey, then its place in the tree",modules/terrain/rows/journeys.csv step,
+bc-journeys,comes_after,dim,Comes after,,The step it follows (the journey itself for the first ask),modules/terrain/rows/journeys.csv parent,
+bc-journeys,after_said,dim,"Comes after, in plain English",,"The bubble of the step it follows, so a tree can be read without ids",modules/terrain/rows/journeys.csv bubble,
+bc-journeys,journey,dim,Journey,,Which use of the Brain Carnival,modules/terrain/rows/uses.csv title,
+bc-journeys,size,dim,Data size,,"big, small, or a real task from the record",modules/terrain/rows/uses.csv size,
+bc-journeys,who,dim,Who,,The person and the agents in the journey,modules/terrain/rows/uses.csv who,
+bc-journeys,kind,dim,Kind of step,,"ask, frame, branch, find or answer",modules/terrain/rows/journeys.csv kind,
+bc-journeys,actor,dim,Taken by,,"The person, an agent, or the named model",modules/terrain/rows/journeys.csv actor,
+bc-journeys,text,label,What happened,,The step in a sentence,modules/terrain/rows/journeys.csv text,
+bc-journeys,call,dim,Call,,"walked, tabled or dropped (asked for the person's own asks)",modules/terrain/rows/journeys.csv call,
+bc-journeys,reason,label,Why,,The reason for the call,modules/terrain/rows/journeys.csv why,
+bc-journeys,bubble,dim,In plain English,,The step as a short bubble anyone gets at a glance,modules/terrain/rows/journeys.csv bubble,
+bc-journeys,voice,dim,Voice,,"The archetype that drove the step, if one did",modules/terrain/rows/journeys.csv voice,
+bc-journeys,origin,dim,Recorded or proposed,,"recorded from a real run, or proposed as a way someone might use it",modules/terrain/rows/journeys.csv origin,
+bc-journeys,data_rows,measure,Rows of data,rows,About how many rows the journey works over,modules/terrain/rows/uses.csv rows_est,max
+bc-journeys,steps,measure,Steps,steps,Counts steps,(count),sum
+dbt-assumptions,id,label,Assumption,,The assumption's id,modules/dbt-side/rows/assumptions.csv id,
+dbt-assumptions,model,dim,dbt model,,The dbt model the assumption sits in,modules/dbt-side/rows/assumptions.csv node,
+dbt-assumptions,col,dim,Column,,"The column it is about, or the whole model",modules/dbt-side/rows/assumptions.csv column,
+dbt-assumptions,statement,label,What the SQL assumes,,The assumption in plain words,modules/dbt-side/rows/assumptions.csv statement,
+dbt-assumptions,found_in,dim,Found in,,The file the assumption was read from,modules/dbt-side/rows/assumptions.csv found_in,
+dbt-assumptions,origin,dim,Where it came from,,"observed in the SQL, or supplied by the team",modules/dbt-side/rows/assumptions.csv origin,
+dbt-assumptions,rule,dim,Policy rule,,The written rule it serves or breaks,modules/dbt-side/rows/assumptions.csv against,
+dbt-assumptions,section,dim,Policy section,,Where the rule is in the policy,modules/dbt-side/rows/requirements.csv section,
+dbt-assumptions,rule_text,label,"The rule, quoted",,The policy rule word for word,modules/dbt-side/rows/requirements.csv quote,
+dbt-assumptions,verdict,dim,Verdict,,"agrees, conflicts, two meanings or stated by the team",modules/dbt-side/rows/assumptions.csv verdict,
+dbt-assumptions,dbt_test,dim,dbt test,,"The dbt test written from it, if any",modules/dbt-side/rows/assumptions.csv check,
+dbt-assumptions,assumptions,measure,Assumptions,,One per assumption,modules/dbt-side/rows/assumptions.csv id,sum
+dbt-checks,id,label,Test,,The test's id,modules/dbt-side/rows/checks.csv id,
+dbt-checks,kind,dim,Kind,,generic (schema YAML) or singular (a SQL file),modules/dbt-side/rows/checks.csv kind,
+dbt-checks,model,dim,dbt model,,The model it tests,modules/dbt-side/rows/checks.csv node,
+dbt-checks,col,dim,Column,,The column it tests,modules/dbt-side/rows/checks.csv column,
+dbt-checks,test,dim,dbt test,,The test as dbt names it,modules/dbt-side/rows/checks.csv test,
+dbt-checks,rules,dim,Policy rules,,The rules it checks,modules/dbt-side/rows/checks.csv requirement,
+dbt-checks,severity,dim,Severity,,"warn or error, as dbt runs it",modules/dbt-side/rows/checks.csv severity,
+dbt-checks,on_theirs,dim,On their models,,pass or fail in real dbt on the team's SQL,modules/dbt-side/rows/checks.csv on_theirs,
+dbt-checks,on_proposal,dim,On our proposal,,pass or fail on the proposed change beside it,modules/dbt-side/rows/checks.csv on_proposal,
+dbt-checks,outcome,dim,Outcome,,Whether the two runs differ,"modules/dbt-side/rows/checks.csv on_theirs, on_proposal",
+dbt-checks,why,label,Why,,What the test is for,modules/dbt-side/rows/checks.csv why,
+dbt-checks,checks,measure,Tests,,One per test,modules/dbt-side/rows/checks.csv id,sum

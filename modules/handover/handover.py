@@ -23,6 +23,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -57,7 +58,7 @@ def read_bytes(path):
 
 
 def read_csv(path):
-    with open(path, newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:  # P71 HO-04: a BOM (Excel, Notepad) is not part of the first header
         return list(csv.DictReader(f))
 
 
@@ -68,6 +69,8 @@ FRONT = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.S)
 def parse_memory_file(name, text):
     """A memory file with YAML-ish front matter (name, description, type or metadata.type) -> one row."""
     key = os.path.splitext(name)[0]
+    # P71 HO-04: a BOM or Windows line endings used to make FRONT miss, so the front matter landed in the body.
+    text = text.lstrip(chr(0xFEFF)).replace("\r\n", "\n")
     row = {"key": key, "name": key, "description": "", "mem_type": "", "updated": "", "body": text.strip()}
     m = FRONT.match(text)
     if m:
@@ -134,10 +137,18 @@ def waiting_on(f, ent):
     """Which writers a claim still waits on, with when each last wrote: the same rule as switchboard.claim_state,
     turned round so a waiting worker knows whom to ask. Empty once the claim has settled (a test checks the two
     agree)."""
+    # P71 HO-03: claim_state decides settled or not (box-scoped claims with no rival, a rival's same-second file,
+    # no owner time); this only names whom a settling claim waits on, placed after the claimant's own file.
+    if sb.claim_state(f, ent) != "settling":
+        return []
     at, owner = ent.get("_since", {}).get("owner"), ent.get("owner") or ""
     done = [r for r in f.ledger if r.get("state") == "admitted"]
     claimant = owner.split(":", 1)[-1]
-    place = max([r["seen"] for r in done if r["admitted_at"] == at] or [0])
+    mine = [r["seen"] for r in done if r["writer"] == claimant and r["admitted_at"] == at]
+    mine = mine or [r["seen"] for r in done if r["admitted_at"] == at]   # set by our human on the claimant's behalf
+    if not mine:
+        return []   # the claim's own file isn't admitted yet: nobody to ask
+    place = max(mine)
     stale = float(f.app.get("stale_minutes", 45)) * 60
     claimed = sb.parse_time(at)
     out = []
@@ -151,6 +162,9 @@ def waiting_on(f, ent):
 
 # ---------------------------------------------------------------- allowances and the budget
 def allowance_body(**kw):
+    for k in ALLOW_KEYS:   # P71 HO-02: "check_with=Settings; window_used=0" used to overwrite the real numbers
+        if any(c in str(kw.get(k) or "") for c in ";\r\n"):
+            raise ValueError("%s may not contain ';' or a line break: %r" % (k, kw[k]))
     return "; ".join("%s=%s" % (k, kw[k]) for k in ALLOW_KEYS if kw.get(k) not in (None, ""))
 
 
@@ -158,16 +172,31 @@ def parse_allowance(body):
     out = {}
     for part in body.split(";"):
         k, _, v = part.strip().partition("=")
-        if k in ALLOW_KEYS:
+        if k in ALLOW_KEYS and k not in out:   # first wins: a later copy of a key can't overwrite it
             out[k] = v.strip()
     return out
 
 
 def pct(v):
+    """A percent used, 0..100 (over 100 counts as 100). Anything else, NaN and infinity included, is None."""
     try:
-        return float(str(v).rstrip("%"))
+        x = float(str(v).strip().rstrip("%"))
     except (TypeError, ValueError):
         return None
+    if not math.isfinite(x) or x < 0:   # P71 HO-02: "nan" used to read as STEADY
+        return None
+    return min(x, 100.0)
+
+
+def window_len(v):
+    """The short window's length in hours: 5 when not given, None when given but not a positive finite number."""
+    if v in (None, ""):
+        return 5.0
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) and x > 0 else None
 
 
 def when(v):
@@ -182,14 +211,18 @@ def advise(a, now):
     wu, wr = pct(a.get("window_used")), when(a.get("window_resets"))
     ku, kr = pct(a.get("week_used")), when(a.get("week_resets"))
     rep = when(a.get("reported_at"))
-    hours = float(a.get("window_hours") or 5)
+    hours = window_len(a.get("window_hours"))
     if rep is None or (wu is None and ku is None):
         return "UNKNOWN", "no usage reported yet: run `handover.py allowance` after checking %s" % (
             a.get("check_with") or "your usage")
+    if hours is None:   # P71 HO-02: "abc" used to raise ValueError and stop the whole budget
+        return "UNKNOWN", "window_hours %r is not a positive number: report again" % a.get("window_hours")
     if wu is None:
         return advise_weekly_only(ku, kr, rep, now)
     if wr is not None and now >= wr:
         return "STALE", "the window reported at %s has reset since; report again" % a["reported_at"]
+    if kr is not None and now >= kr:   # P71 HO-02: a week that has reset used to still drive HANDOFF or SPEND
+        return "STALE", "the week reported at %s has reset since; report again" % a["reported_at"]
     if now - rep > hours * 3600:
         return "STALE", "last report is older than one window"
     if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_WINDOW:
@@ -264,8 +297,9 @@ def budget(v, agents=None, now=None):
                     "headroom": round(headroom(al, now), 1), "window_used": al.get("window_used", ""),
                     "window_resets": al.get("window_resets", ""), "week_used": al.get("week_used", ""),
                     "next_work": [e["id"] for e in work], "next_play": [e["id"] for e in menu]})
+    # P71 HO-02: an agent told to SLOW down is the last choice to take handed-off work, whatever its headroom
     ranked = sorted((r for r in out if r["verdict"] not in ("HANDOFF", "UNKNOWN", "STALE")),
-                    key=lambda r: -r["headroom"])
+                    key=lambda r: (r["verdict"] == "SLOW", -r["headroom"]))
     for r in out:
         if r["verdict"] == "HANDOFF":
             r["hand_to"] = ranked[0]["agent"] if ranked and ranked[0]["agent"] != r["agent"] else ""
@@ -285,7 +319,19 @@ def check_memory_key(key):
     k = (key or "").strip()
     if not k or k != key or k.startswith(".") or ".." in k or any(c in k for c in ("/", "\\", ":", "\0")):
         raise ValueError("unsafe memory key: %r" % (key,))
+    # P71 HO-WIN-01: NTFS refuses these and control characters in a file name, so build() would crash on Windows
+    if any(c in k for c in WINDOWS_BAD_CHARS) or any(ord(c) < 32 for c in k):
+        raise ValueError("unsafe memory key: %r" % (key,))
+    # P71 HO-04: "index" would overwrite the kit's memory/index.md; Windows device names (CON, NUL, COM1...)
+    # can't be files there, with or without an extension; a trailing dot or space is silently dropped by Windows.
+    base = k.split(".")[0].upper()
+    if k.lower() == "index" or base in WINDOWS_RESERVED or k[-1] in ". ":
+        raise ValueError("reserved memory key: %r" % (key,))
     return k
+
+
+WINDOWS_BAD_CHARS = '<>"|?*'
+WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {"%s%d" % (p, i) for p in ("COM", "LPT") for i in range(1, 10)}
 
 
 def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=None):
@@ -296,8 +342,12 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     footer = "\n\n---\nGenerated %s by modules/handover/handover.py from rows. Don't edit: change the rows and rebuild.\n" % stamp
 
     # --- memory
+    seen = {}
     for m in memory:
-        check_memory_key(m["key"])
+        k = check_memory_key(m["key"]).lower()
+        if k in seen:  # P71 HO-04: Foo and foo are one file on Windows and macOS; the second would clobber the first
+            raise ValueError("memory keys collide ignoring case: %r and %r" % (seen[k], m["key"]))
+        seen[k] = m["key"]
     idx = next((m for m in memory if m["key"].upper() == "MEMORY"), None)
     rest = [m for m in memory if m is not idx]
     lines = ["# Project memory", "",
@@ -451,15 +501,19 @@ def essentials(playbook=None, rows=None):
             for p in playbook if p["id"].startswith("U")] + [""]
     for sec in sections[2:]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
-    out += ["## The communities", "",
-            "Agents belong to a home and the guilds they're hired into, not to a model family. Speak for a home only "
-            "if you belong to it.", ""]
-    for home, _colour, _plot in sb.HOMES:
-        arche = sb.ARCHETYPES.get(home, ("", ""))[0]
-        voice = sb.VOICES.get(home, "").rstrip(".")
-        out.append("- **%s**: %s.%s" % (home.capitalize(), arche.rstrip("."), " Voice: %s." % voice if voice else ""))
-    out += ["", "Each community's Self (persona cast, kit, shared memories) travels as rows when shared; "
-            "members choose which memories are shared.", ""]
+    out += ["## The archetypes", "",
+            "Six archetypes (the voices in Derpy's head), locked 2026-12-29: characters any one model can wear, each carried by a self pool "
+            "that grows with use; the model is only noted on the rows it writes (modules/archetypes).", ""]
+    arch_rows = Path(__file__).resolve().parent.parent / "archetypes" / "rows"
+    with open(arch_rows / "lock.csv", newline="", encoding="utf-8") as f:
+        live = {r["archetype"] for r in csv.DictReader(f) if r["status"] == "locked"}
+    with open(arch_rows / "archetypes.csv", newline="", encoding="utf-8") as f:
+        for a in csv.DictReader(f):
+            if a["archetype"] in live:
+                out.append("- **%s** (%s, %s): %s" % (a["archetype"].capitalize(), a["home"].capitalize(),
+                                                      a["friction_kind"], a["question"]))
+    out += ["", "Major tasks run phased: Ember frames, jokers widen, validators narrow, Bramble returns last; "
+            "no turn deletes, dropped points become saved options (P72).", ""]
     return "\n".join(out)
 
 
@@ -617,7 +671,10 @@ def inbox(v, writer):
                   key=lambda e: e["id"])
     work, menu = next_items(v, writer, limit=10)
     to_check = sorted((e for e in v["work"] if e.get("status") == "done" and e.get("owner") != me), key=lambda e: e["id"])
-    msgs = [e for e in v["messages"] if e.get("to") == me or e.get("community") in (m.get("home"), "community:green")]
+    # P71 HO-01: a writer with no home (or no membership) has home None, and a direct message has community
+    # None, so `None in (None, green)` leaked every DM. Only a real community this writer belongs to counts.
+    rooms = {c for c in (m.get("home"), "community:green") if c}
+    msgs = [e for e in v["messages"] if e.get("to") == me or (e.get("community") and e.get("community") in rooms)]
     out = ["Inbox for %s (%s), bus digest %s" % (writer, m.get("name", "not a member yet"), v["digest"][:12])]
     out += ["", "Yours:"] + (["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
                               for e in mine] or ["  none"])
@@ -706,9 +763,12 @@ def main(argv=None):
         return
     bus = open_bus(a.bus, a.listing)
     if a.cmd == "allowance":
-        body = allowance_body(plan=a.plan, window_hours=a.window_hours, window_used=a.window_used,
-                              window_resets=a.window_resets, week_used=a.week_used, week_resets=a.week_resets,
-                              check_with=a.check_with, reported_at=sb.utc())
+        try:
+            body = allowance_body(plan=a.plan, window_hours=a.window_hours, window_used=a.window_used,
+                                  window_resets=a.window_resets, week_used=a.week_used, week_resets=a.week_resets,
+                                  check_with=a.check_with, reported_at=sb.utc())
+        except ValueError as err:
+            ap.error(str(err))
         print(sb.remember(bus, a.writer, "allowance", body, "reference",
                           "My usage window, for the handover budget", state_path=a.state))
         return

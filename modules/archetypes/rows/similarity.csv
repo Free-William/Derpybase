@@ -1,0 +1,7 @@
+feature,column,how,weight,why
+question,question,word overlap (Jaccard of content words),1,What each archetype asks first
+role,role,word overlap,1,Axis role: the jobs it maps to
+role_basis,role_basis,word overlap,1,Axis role: what it owns
+human,human_basis,word overlap,1,Axis human: the character people know
+move,off_field_move,word overlap,1,Friction: what it asks outside its field
+stance,friction_kind,same value scores 1,1,Joker or validator

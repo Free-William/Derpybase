@@ -15,7 +15,9 @@
 (function (root) {
   'use strict';
   const DV = {version: '0.1.0'};
+  // BEGIN shared HTML escape (also embedded by Door)
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  // END shared HTML escape
   DV.esc = esc;
   let UID = 0;
   const r1 = x => Math.round(x * 10) / 10;

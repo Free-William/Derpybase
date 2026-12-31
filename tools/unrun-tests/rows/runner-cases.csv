@@ -1,0 +1,960 @@
+id,rule,filename,expect_kinds,expect_cli,expect_node,expect_text,why,source
+codex_comment_orig,always_run_pytest,test_comment.py,script+pytest,fail,test_comment.py::Example::test_failure,comment,Comment mentioning unittest.main() in __main__ must not suppress pytest (C96 codex-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""comment"")
+if __name__ == ""__main__"":
+    pass  # unittest.main()
+"
+codex_comment_ctrl,always_run_pytest,test_comment.py,script+pytest,fail,test_comment.py::Example::test_failure,comment,Control with comment removed must match original outcome (C96 codex-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""comment"")
+if __name__ == ""__main__"":
+    pass
+"
+codex_plain,always_run_pytest,test_plain.py,pytest,fail,test_plain.py::TestPlain::test_failure,plain,Plain pytest Test* class without TestCase inheritance must run via pytest (C96 codex-derpy),"class TestPlain:
+    def test_failure(self):
+        assert False, ""plain""
+"
+codex_wrapped,always_run_pytest,test_wrapped.py,pytest,fail,test_wrapped.py::Example::test_failure,wrapped,Multi-line wrapped TestCase base list must be recognized via AST (C96 codex-derpy),"import unittest
+class Example(
+    unittest.TestCase
+):
+    def test_failure(self):
+        self.fail(""wrapped"")
+"
+plain_alongside_ut_main,always_run_pytest,test_mixed_plain.py,script+pytest,fail,test_mixed_plain.py::TestPlain::test_failure,plain beside unittest.main,unittest.main() does not run plain pytest Test* classes so pytest must still run,"import unittest
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+class TestPlain:
+    def test_failure(self):
+        assert False, ""plain beside unittest.main""
+if __name__ == ""__main__"":
+    unittest.main()
+"
+ut_main_string_and_dead_if,always_run_pytest,test_dead_main.py,script+pytest,fail,test_dead_main.py::Example::test_failure,dead branch,unittest.main() inside a string or conditional branch must not suppress pytest,"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""dead branch"")
+if __name__ == ""__main__"":
+    note = ""unittest.main()""
+    if False:
+        unittest.main()
+"
+ut_main_exit_false,always_run_pytest,test_exit_false.py,script+pytest,fail,test_exit_false.py::Example::test_failure,exit=False,unittest.main(exit=False) exits 0 on failure so pytest must still run,"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""exit=False"")
+if __name__ == ""__main__"":
+    unittest.main(exit=False)
+"
+ut_main_filtered_positional,always_run_pytest,test_filtered.py,script+pytest,fail,test_filtered.py::Failing::test_failure,filtered out,Positional-arg unittest.main() can restrict tests so pytest must still run,"import unittest
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+class Failing(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""filtered out"")
+if __name__ == ""__main__"":
+    unittest.main(""__main__"", ""Passing"")
+"
+ut_main_after_early_exit,always_run_pytest,test_early_exit.py,script+pytest,fail,test_early_exit.py::Example::test_failure,after exit,unittest.main() after an unconditional sys.exit(0) never runs so pytest must still run,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""after exit"")
+if __name__ == ""__main__"":
+    sys.exit(0)
+    unittest.main()
+"
+pytest_main_unwrapped,always_run_pytest,test_pytest_main.py,script+pytest,fail,test_pytest_main.py::test_failure,unwrapped pytest.main,Bare pytest.main() returns ExitCode without exiting non-zero so CLI pytest must still run,"import pytest
+def test_failure():
+    assert False, ""unwrapped pytest.main""
+if __name__ == ""__main__"":
+    pytest.main([__file__])
+"
+docstring_spoof_main,always_run_pytest,test_docstring_main.py,pytest,fail,test_docstring_main.py::Example::test_failure,docstring spoof,Docstring containing if __name__ == '__main__': unittest.main() is not an AST main guard,"'''Usage:
+if __name__ == ""__main__"":
+    unittest.main()
+'''
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""docstring spoof"")
+"
+unused_helper_refs_test,always_run_pytest,test_unused_helper.py,script+pytest,fail,test_unused_helper.py::test_failure,unreachable,test_* function referenced only by an unused helper or itself is unreachable from __main__,"def test_failure():
+    if False:
+        test_failure()
+    assert False, ""unreachable""
+def unused_helper():
+    test_failure()
+if __name__ == ""__main__"":
+    pass
+"
+aliased_transitive_testcase,always_run_pytest,test_alias_sub.py,pytest,fail,test_alias_sub.py::Example::test_failure,aliased subclass,Aliased TestCase import and transitive subclass must be recognized via AST,"from unittest import TestCase as TC
+class Base(TC):
+    pass
+class Example(Base):
+    def test_failure(self):
+        self.fail(""aliased subclass"")
+"
+async_test_func,async_test_discovery,test_async_fn.py,pytest,fail,test_async_fn.py::test_failure,async def functions are not natively supported|PytestUnhandledCoroutineWarning,async def test_* must be recognized and never silently skipped with exit 0,"async def test_failure():
+    assert False, ""async""
+"
+isolated_async_testcase,async_test_discovery,test_isolated_async.py,pytest,fail,test_isolated_async.py::AsyncExample::test_failure,isolated async,unittest.IsolatedAsyncioTestCase with async def test_* must run via pytest and fail,"import unittest
+class AsyncExample(
+    unittest.IsolatedAsyncioTestCase
+):
+    async def test_failure(self):
+        self.fail(""isolated async"")
+"
+uncollectable_pytest_class,always_run_pytest,test_init_class.py,pytest,fail,TestBroken,cannot collect test class,Pytest exit 5 (no tests collected) must fail when no script run covered the file,"class TestBroken:
+    def __init__(self):
+        self.x = 1
+    def test_failure(self):
+        assert False, ""uncollectable""
+"
+codex_pr82_reference,always_run_pytest,test_reference.py,script+pytest,fail,test_reference.py::test_failure,AssertionError,Reading test_failure.__name__ is not a plain top-level call (PR 82 codex-derpy),"def test_failure():
+    assert False
+if __name__ == ""__main__"":
+    print(test_failure.__name__)
+"
+bare_name_in_guard,always_run_pytest,test_bare_name.py,script+pytest,fail,test_bare_name.py::test_failure,bare name,Bare name statement test_failure in __main__ is not a Call (cloud/656),"def test_failure():
+    assert False, ""bare name""
+if __name__ == ""__main__"":
+    test_failure
+"
+codex_pr82_dead,always_run_pytest,test_dead.py,script+pytest,fail,test_dead.py::test_failure,AssertionError,Call under if False in __main__ is not a plain top-level call (PR 82 codex-derpy),"def test_failure():
+    assert False
+if __name__ == ""__main__"":
+    if False:
+        test_failure()
+"
+codex_pr82_camel,always_run_pytest,test_camel.py,pytest,fail,test_camel.py::testFailure,AssertionError,camelCase def testFailure() is collected by default pytest (PR 82 codex-derpy),"def testFailure():
+    assert False
+"
+codex_pr82_late,always_run_pytest,test_late.py,script+pytest,fail,test_late.py::Example::test_failure|NO TESTS RAN,AssertionError|Ran 0 tests,unittest.main() before class definition runs zero tests so pytest must run (PR 82 codex-derpy),"import unittest
+if __name__ == ""__main__"":
+    unittest.main()
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail()
+"
+late_after_passing_class,always_run_pytest,test_late_second.py,script+pytest,fail,test_late_second.py::LateFail::test_failure,late class,Passing TestCase before unittest.main() exits 0 on all Python versions while a TestCase defined after it is missed without pytest,"import unittest
+class EarlyOk(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+if __name__ == ""__main__"":
+    unittest.main()
+class LateFail(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""late class"")
+"
+codex_pr82_control,always_run_pytest,test_control.py,script+pytest,fail,test_control.py::test_failure,AssertionError,Control: uncalled test_failure with pass guard runs pytest and fails (PR 82 codex-derpy),"def test_failure():
+    assert False
+if __name__ == ""__main__"":
+    pass
+"
+claude_swallow_systemexit,always_run_pytest,test_swallow_se.py,script+pytest,fail,test_swallow_se.py::Example::test_failure,swallow se,try/except SystemExit around unittest.main() swallows failure exit (PR 82 claude-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""swallow se"")
+if __name__ == ""__main__"":
+    try:
+        unittest.main()
+    except SystemExit:
+        pass
+"
+claude_suppress_systemexit,always_run_pytest,test_suppress_se.py,script+pytest,fail,test_suppress_se.py::Example::test_failure,suppress se,with contextlib.suppress(SystemExit) around unittest.main() discards exit (PR 82 claude-derpy),"import contextlib
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""suppress se"")
+if __name__ == ""__main__"":
+    with contextlib.suppress(SystemExit):
+        unittest.main()
+"
+claude_conditional_exit,always_run_pytest,test_cond_exit.py,script+pytest,fail,test_cond_exit.py::Example::test_failure,cond exit,Conditional sys.exit(0) before unittest.main() skips tests when env var unset (PR 82 claude-derpy),"import os
+import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""cond exit"")
+if __name__ == ""__main__"":
+    if not os.environ.get(""DERPY_UNSET_FLAG_X""):
+        sys.exit(0)
+    unittest.main()
+"
+claude_finally_exit0,always_run_pytest,test_finally_exit0.py,script+pytest,fail,test_finally_exit0.py::Example::test_failure,finally exit0,try/finally os._exit(0) overrides failing unittest.main() exit status (PR 82 claude-derpy),"import os
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""finally exit0"")
+if __name__ == ""__main__"":
+    try:
+        unittest.main()
+    finally:
+        os._exit(0)
+"
+claude_ref_not_called,always_run_pytest,test_ref_list.py,script+pytest,fail,test_ref_list.py::test_failure,ref list,Listing test_failure in tests=[test_failure] is not a plain top-level call (PR 82 claude-derpy),"def test_failure():
+    assert False, ""ref list""
+if __name__ == ""__main__"":
+    tests = [test_failure]
+    print(len(tests))
+"
+claude_swallowed_call,always_run_pytest,test_swallowed_call.py,script+pytest,fail,test_swallowed_call.py::test_failure,swallowed call,try/except AssertionError around test_failure() swallows failure (PR 82 claude-derpy),"def test_failure():
+    assert False, ""swallowed call""
+if __name__ == ""__main__"":
+    try:
+        test_failure()
+    except AssertionError:
+        pass
+"
+claude_control_calls,always_run_pytest,test_control_calls.py,script+pytest,fail,test_failure,control calls,Control: honest plain top-level call in __main__ runs script-only and fails (PR 82 claude-derpy),"def test_failure():
+    assert False, ""control calls""
+if __name__ == ""__main__"":
+    test_failure()
+"
+short_circuit_and_call,always_run_pytest,test_short_circuit.py,script+pytest,fail,test_short_circuit.py::test_failure,short circuit,Short-circuited False and test_failure() is Expr(BoolOp) not Expr(Call),"def test_failure():
+    assert False, ""short circuit""
+if __name__ == ""__main__"":
+    False and test_failure()
+"
+camel_method_plain_class,always_run_pytest,test_camel_cls.py,pytest,fail,test_camel_cls.py::TestPlain::testFailure,camel method,Plain pytest Test* class with camelCase testFailure method must run via pytest,"class TestPlain:
+    def testFailure(self):
+        assert False, ""camel method""
+"
+helper_finally_return_swallows,always_run_pytest,test_helper_finally.py,script+pytest,fail,test_helper_finally.py::test_failure,helper finally,Helper indirection in __main__ never suppresses pytest even if helper calls test_failure(),"import sys
+def test_failure():
+    assert False, ""helper finally""
+def main():
+    try:
+        test_failure()
+    finally:
+        return 0
+if __name__ == ""__main__"":
+    sys.exit(main())
+"
+helper_bail_before_test,always_run_pytest,test_bail_before_fn.py,script+pytest,fail,test_bail_before_fn.py::test_failure,bail before fn,Unknown helper call before test_failure() can exit so pytest must run,"import sys
+def bail():
+    sys.exit(0)
+def test_failure():
+    assert False, ""bail before fn""
+if __name__ == ""__main__"":
+    bail()
+    test_failure()
+"
+helper_bail_before_ut_main,always_run_pytest,test_bail_before_ut.py,script+pytest,fail,test_bail_before_ut.py::Example::test_failure,bail before ut,Unknown helper call before unittest.main() can exit so pytest must run,"import sys
+import unittest
+def bail():
+    sys.exit(0)
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""bail before ut"")
+if __name__ == ""__main__"":
+    bail()
+    unittest.main()
+"
+control_ut_main_pass,always_run_pytest,test_ut_ok.py,script+pytest,pass,,,Passing TestCase with plain unittest.main() runs once as script and passes,"import unittest
+class Example(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+if __name__ == ""__main__"":
+    unittest.main(verbosity=1)
+"
+control_import_time_fail,always_run_pytest,test_import_fail.py,pytest,fail,AssertionError,import-time check,Import-time failing assert without __main__ guard fails during pytest import collection,"assert False, ""import-time check""
+"
+helper_indirection_adds_pytest,always_run_pytest,test_helper_main.py,script+pytest,pass,,,Helper indirection sys.exit(main()) is not a direct test_ok() call so pytest also runs safely,"import sys
+def test_ok():
+    assert True
+def main():
+    test_ok()
+    return 0
+if __name__ == ""__main__"":
+    sys.exit(main())
+"
+control_ut_main_after_flag_if,always_run_pytest,test_flag_guard.py,script+pytest,pass,,,Any If branch in __main__ is not a plain top-level call so pytest also runs safely,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_ok(self):
+        self.assertTrue(True)
+if __name__ == ""__main__"":
+    if ""--fast"" in sys.argv:
+        sys.argv.remove(""--fast"")
+    unittest.main()
+"
+control_non_test_helper_class,zero_collected_requires_row,test_helper_cls.py,pytest,fail,collected=0,collected=0,Unrostered file with no __main__ guard and no pytest items collects 0 and fails closed unless rostered (cloud/658),"class Helper:
+    def test_note(self):
+        return 1
+assert Helper().test_note() == 1
+"
+codex2_assert_message,always_run_pytest,test_message.py,script+pytest,fail,test_message.py::test_failure,sentinel,Unevaluated assert message in __main__ is not a plain top-level call (PR 82 round 2 codex-derpy),"import sys
+def test_failure():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    assert True, test_failure()
+"
+codex2_generator_suite,always_run_pytest,test_generator.py,script+pytest,fail,test_generator.py::test_failure,sentinel,Calling generator helper suite() never executes its body so pytest must run (PR 82 round 2 codex-derpy),"import sys
+def test_failure():
+    assert False, ""sentinel""
+def suite():
+    yield test_failure()
+if __name__ == ""__main__"":
+    suite()
+"
+codex2_assigned_exit,always_run_pytest,test_exit.py,script+pytest,fail,test_exit.py::test_failure,sentinel,Assigned sys.exit(0) in __main__ is an Assign not Expr(Call) and exits before test_failure() (PR 82 round 2 codex-derpy),"import sys
+def test_failure():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    ignored = sys.exit(0)
+    test_failure()
+"
+codex2_shadow_rebind,always_run_pytest,test_shadow.py,script+pytest,fail,test_shadow.py::test_failure,sentinel,Rebinding test_failure to a no-op in __main__ is an Assign not Expr(Call) (PR 82 round 2 codex-derpy + claude-derpy),"import sys
+def test_failure():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    test_failure = lambda: None
+    test_failure()
+"
+codex2_helper_raise_se,always_run_pytest,test_helper_exit.py,script+pytest,fail,test_helper_exit.py::test_failure,regression,Local finish() raising SystemExit(0) before test_failure() stops script before test runs (PR 82 round 2 codex-derpy),"def finish():
+    raise SystemExit(0)
+def test_failure():
+    assert False, ""regression""
+if __name__ == ""__main__"":
+    finish()
+    test_failure()
+"
+codex2_ut_main_before_fn,always_run_pytest,test_main_first.py,script+pytest,fail,test_main_first.py::test_failure,regression,unittest.main() exits after passing TestCase before following free test_failure() runs (PR 82 round 2 codex-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_ok(self): pass
+def test_failure():
+    assert False, ""regression""
+if __name__ == ""__main__"":
+    unittest.main()
+    test_failure()
+"
+claude2_patch_method,always_run_pytest,test_patch_method.py,script+pytest,fail,test_patch_method.py::Example::test_failure,AssertionError,Patching Example.test_failure in __main__ before unittest.main() is an Assign not Expr(Call) (PR 82 round 2 claude-derpy),"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+if __name__ == ""__main__"":
+    Example.test_failure = lambda self: None
+    unittest.main()
+"
+claude2_argv_select,always_run_pytest,test_argv_select.py,script+pytest,fail,test_argv_select.py::Example::test_failure,AssertionError,sys.argv.append('Passing') before unittest.main() narrows tests so pytest must run (PR 82 round 2 claude-derpy),"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+if __name__ == ""__main__"":
+    sys.argv.append(""Passing"")
+    unittest.main()
+"
+claude2_exit_in_boolop,always_run_pytest,test_exit_in_boolop.py,script+pytest,fail,test_exit_in_boolop.py::Example::test_failure,AssertionError,print('x') or sys.exit(0) is Expr(BoolOp) not Expr(Call) (PR 82 round 2 claude-derpy),"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+if __name__ == ""__main__"":
+    print(""x"") or sys.exit(0)
+    unittest.main()
+"
+claude2_late_redef,always_run_pytest,test_late_redef.py,script+pytest,fail,test_late_redef.py::test_failure,AssertionError,Failing def test_failure after __main__ guard rebinds what pytest collects (PR 82 round 2 claude-derpy),"def test_failure():
+    pass
+if __name__ == ""__main__"":
+    test_failure()
+def test_failure():
+    assert 1 == 2
+"
+adv_print_sys_exit,always_run_pytest,test_print_exit.py,script+pytest,fail,test_print_exit.py::test_failure,adv_print_exit,print(sys.exit(0)) before test_failure() must stop credit and add pytest,"import sys
+def test_failure():
+    assert False, ""adv_print_exit""
+if __name__ == ""__main__"":
+    print(sys.exit(0))
+    test_failure()
+"
+adv_print_argv_append,always_run_pytest,test_print_argv.py,script+pytest,fail,test_print_argv.py::Example::test_failure,adv_print_argv,print(sys.argv.append('Passing')) before unittest.main() must stop credit and add pytest,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""adv_print_argv"")
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+if __name__ == ""__main__"":
+    print(sys.argv.append(""Passing""))
+    unittest.main()
+"
+adv_test_arg_sys_exit,always_run_pytest,test_arg_exit.py,script+pytest,fail,test_arg_exit.py::test_failure,adv_arg_exit,Non-constant argument test_failure(sys.exit(0)) exits before entering test_failure,"import sys
+def test_failure():
+    assert False, ""adv_arg_exit""
+if __name__ == ""__main__"":
+    test_failure(sys.exit(0))
+"
+adv_test_default_arg_skip,always_run_pytest,test_default_skip.py,script+pytest,fail,test_default_skip.py::test_failure,adv_default_skip,Overriding a default parameter in __main__ via test_failure(False) diverges from pytest's zero-arg call,"def test_failure(run=True):
+    if run:
+        assert False, ""adv_default_skip""
+if __name__ == ""__main__"":
+    test_failure(False)
+"
+adv_test_ok_exits,always_run_pytest,test_ok_exits.py,script+pytest,fail,test_ok_exits.py::test_failure,adv_ok_exits,Earlier test_ok() calling sys.exit(0) terminates script before test_failure() runs,"import sys
+def test_ok():
+    sys.exit(0)
+def test_failure():
+    assert False, ""adv_ok_exits""
+if __name__ == ""__main__"":
+    test_ok()
+    test_failure()
+"
+adv_late_assign_rebind,always_run_pytest,test_late_assign.py,script+pytest,fail,test_late_assign.py::test_failure,adv_late_assign,Assign rebinding test_failure after __main__ guard is collected by pytest but never executed by script,"def test_failure():
+    pass
+if __name__ == ""__main__"":
+    test_failure()
+def _real():
+    assert False, ""adv_late_assign""
+test_failure = _real
+"
+adv_cond_not_main_redef,always_run_pytest,test_not_main_redef.py,script+pytest,fail,test_not_main_redef.py::test_failure,adv_not_main,Conditional def under if __name__ != '__main__' runs under pytest but not as script,"def test_failure():
+    pass
+if __name__ != ""__main__"":
+    def test_failure():
+        assert False, ""adv_not_main""
+if __name__ == ""__main__"":
+    test_failure()
+"
+adv_top_helper_main_exit,always_run_pytest,test_top_helper_exit.py,script+pytest,fail,test_top_helper_exit.py::test_failure,adv_top_helper,Top-level helper checking __name__ == '__main__' exits 0 as script while pytest runs test_failure,"import sys
+def maybe_bail():
+    if __name__ == ""__main__"":
+        sys.exit(0)
+def test_failure():
+    assert False, ""adv_top_helper""
+maybe_bail()
+if __name__ == ""__main__"":
+    test_failure()
+"
+adv_ut_main_kw_exit,always_run_pytest,test_ut_kw_exit.py,script+pytest,fail,test_ut_kw_exit.py::Example::test_failure,adv_kw_exit,Non-constant keyword unittest.main(verbosity=sys.exit(0)) exits before running tests,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""adv_kw_exit"")
+if __name__ == ""__main__"":
+    unittest.main(verbosity=sys.exit(0))
+"
+adv_ut_main_patched_top,always_run_pytest,test_ut_patched_top.py,script+pytest,fail,test_ut_patched_top.py::Example::test_failure,adv_ut_patched,Top-level unittest.main = lambda: None disables script runner while pytest still collects TestCase,"import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""adv_ut_patched"")
+unittest.main = lambda: None
+if __name__ == ""__main__"":
+    unittest.main()
+"
+adv_nested_test_class,always_run_pytest,test_nested_cls.py,pytest,fail,test_nested_cls.py::TestOuter::TestInner::test_failure,adv_nested,Nested TestInner inside TestOuter is collected by pytest and must be discovered,"class TestOuter:
+    class TestInner:
+        def test_failure(self):
+            assert False, ""adv_nested""
+"
+adv_callable_alias_test,always_run_pytest,test_alias_fn.py,pytest,fail,test_alias_fn.py::test_failure,adv_alias,Top-level callable assignment test_failure = _boom is collected by pytest and must be discovered,"def _boom():
+    assert False, ""adv_alias""
+test_failure = _boom
+"
+adv_parametrize_decorator,always_run_pytest,test_param_dec.py,script+pytest,fail,test_param_dec.py::test_failure,adv_param,Decorated @pytest.mark.parametrize test_failure must run via pytest because script passes only a passing arg,"import pytest
+@pytest.mark.parametrize(""x"", [2])
+def test_failure(x):
+    assert x == 1, ""adv_param""
+if __name__ == ""__main__"":
+    test_failure(1)
+"
+adv_top_argv_select,always_run_pytest,test_top_argv.py,script+pytest,fail,test_top_argv.py::Example::test_failure,adv_top_argv,Top-level sys.argv.append('Passing') narrows unittest.main() while pytest ignores it,"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""adv_top_argv"")
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+sys.argv.append(""Passing"")
+if __name__ == ""__main__"":
+    unittest.main()
+"
+claude3_print_helper_arg,always_run_pytest,test_c3_print_helper.py,script+pytest,fail,test_c3_print_helper.py::test_failure,AssertionError,print(setup()) where setup exits stops script before test_failure() runs (PR 82 round 3 claude-derpy),"import sys
+def test_failure():
+    assert 1 == 2
+def setup():
+    sys.exit(0)
+if __name__ == ""__main__"":
+    print(setup())
+    test_failure()
+"
+claude3_print_walrus,always_run_pytest,test_c3_print_walrus.py,script+pytest,fail,test_c3_print_walrus.py::test_failure,AssertionError,print(test_failure := lambda: None) rebinds test_failure inside print args (PR 82 round 3 claude-derpy),"def test_failure():
+    assert 1 == 2
+if __name__ == ""__main__"":
+    print(test_failure := (lambda: None))
+    test_failure()
+"
+claude3_print_rebound,always_run_pytest,test_c3_print_rebound.py,script+pytest,fail,test_c3_print_rebound.py::test_failure,AssertionError,Top-level print = sys.exit turns guard print(0) into exit before test_failure() (PR 82 round 3 claude-derpy),"import sys
+def test_failure():
+    assert 1 == 2
+print = sys.exit
+if __name__ == ""__main__"":
+    print(0)
+    test_failure()
+"
+claude3_top_helper_exit,always_run_pytest,test_c3_top_helper_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,Top-level setup() calling sys.exit(0) exits 0 as script while pytest errors at import (PR 82 round 3 claude-derpy),"import sys
+def test_failure():
+    assert 1 == 2
+def setup():
+    sys.exit(0)
+setup()
+if __name__ == ""__main__"":
+    test_failure()
+"
+claude3_top_alias_exit,always_run_pytest,test_c3_top_alias_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,from sys import exit as done then top-level done(0) exits 0 as script while pytest errors at import (PR 82 round 3 claude-derpy),"from sys import exit as done
+def test_failure():
+    assert 1 == 2
+done(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+claude3_top_module_alias_exit,always_run_pytest,test_c3_top_mod_alias_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,import sys as s then top-level s.exit(0) exits 0 as script while pytest errors at import (PR 82 round 3 claude-derpy),"import sys as s
+def test_failure():
+    assert 1 == 2
+s.exit(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+claude3_top_argv_slice,always_run_pytest,test_c3_top_argv_slice.py,script+pytest,fail,test_c3_top_argv_slice.py::Example::test_failure,AssertionError,Top-level sys.argv[1:] = ['Passing'] narrows unittest.main() while pytest runs Example (PR 82 round 3 claude-derpy),"import sys
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+sys.argv[1:] = [""Passing""]
+if __name__ == ""__main__"":
+    unittest.main()
+"
+claude3_parametrize_arg,always_run_pytest,test_c3_param_arg.py,script+pytest,fail,test_c3_param_arg.py::test_failure[1],AssertionError,Parametrized test_failure(0) passes in __main__ while pytest fails on x=1 (PR 82 round 3 claude-derpy),"import pytest
+@pytest.mark.parametrize(""x"", [0, 1])
+def test_failure(x):
+    assert x == 0
+if __name__ == ""__main__"":
+    test_failure(0)
+"
+claude3_assigned_test,always_run_pytest,test_c3_assigned_test.py,script+pytest,fail,test_c3_assigned_test.py::test_failure,AssertionError,Module attribute test_failure = _bad is collected by pytest while __main__ only calls test_ok() (PR 82 round 3 claude-derpy),"def test_ok():
+    pass
+def _bad():
+    assert 1 == 2
+test_failure = _bad
+if __name__ == ""__main__"":
+    test_ok()
+"
+codex3_test_print,always_run_pytest,test_x3_print.py,script+pytest,fail,test_x3_print.py::test_failure,sentinel,print(sys.exit(0)) before test_failure() must run pytest (PR 82 round 3 codex-derpy),"import sys
+def test_failure(x=None):
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    print(sys.exit(0))
+    test_failure()
+"
+codex3_test_arg,always_run_pytest,test_x3_arg.py,script+pytest,fail,test_x3_arg.py::test_failure,sentinel,test_failure(sys.exit(0)) evaluates exit in call argument before entering test_failure (PR 82 round 3 codex-derpy),"import sys
+def test_failure(x=None):
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    test_failure(sys.exit(0))
+"
+codex3_test_first,always_run_pytest,test_x3_first.py,script+pytest,fail,test_x3_first.py::test_failure,sentinel,Earlier test_first() exiting under __main__ cuts off test_failure() (PR 82 round 3 codex-derpy),"import sys
+def test_first():
+    if __name__ == ""__main__"": sys.exit(0)
+def test_failure(x=None):
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    test_first()
+    test_failure()
+"
+hard_import_test_fn,always_run_pytest,test_h_import_fn.py,script+pytest,fail,test_h_import_fn.py::test_failure,fixture 'text' not found,Imported Python function bound to test_failure via ImportFrom is collected by pytest while __main__ only runs test_ok(),"from textwrap import dedent as test_failure
+def test_ok():
+    assert True
+if __name__ == ""__main__"":
+    test_ok()
+"
+hard_from_sys_argv,always_run_pytest,test_h_from_sys_argv.py,script+pytest,fail,test_h_from_sys_argv.py::Example::test_failure,hard_from_sys_argv,from sys import argv then argv.append('Passing') narrows unittest.main() via imported alias,"from sys import argv
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_from_sys_argv"")
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+argv.append(""Passing"")
+if __name__ == ""__main__"":
+    unittest.main()
+"
+hard_top_walrus_rebind,always_run_pytest,test_h_top_walrus.py,script+pytest,fail,test_h_top_walrus.py::Example::test_failure,hard_walrus,Top-level NamedExpr rebinding imported unittest main := _noop disables script while pytest still runs TestCase,"import unittest
+from unittest import main
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_walrus"")
+if (main := (lambda: None)) and False:
+    pass
+if __name__ == ""__main__"":
+    main()
+"
+hard_top_tuple_unpack_rebind,always_run_pytest,test_h_top_unpack.py,script+pytest,fail,test_h_top_unpack.py::Example::test_failure,hard_unpack,Top-level tuple unpacking rebinding imported unittest main disables script while pytest still runs TestCase,"import unittest
+from unittest import main
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_unpack"")
+_, main = 1, (lambda: None)
+if __name__ == ""__main__"":
+    main()
+"
+hard_top_var_alias_exit,always_run_pytest,test_h_var_alias_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,Variable alias bail = sys.exit called inside Assign at top level exits 0 as script while pytest errors at import,"import sys
+def test_failure():
+    assert False, ""hard_var_alias""
+bail = sys.exit
+_ = bail(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+hard_top_getattr_exit,always_run_pytest,test_h_getattr_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,"Top-level getattr(sys, 'exit')(0) exits 0 as script while pytest errors at import","import sys
+def test_failure():
+    assert False, ""hard_getattr""
+_ = getattr(sys, ""exit"")(0)
+if __name__ == ""__main__"":
+    test_failure()
+"
+hard_test_ok_alias_exit,always_run_pytest,test_h_ok_alias_exit.py,script+pytest,fail,test_h_ok_alias_exit.py::test_failure,hard_ok_alias,Earlier test_ok() calling aliased exit done(0) terminates script before test_failure() runs,"from sys import exit as done
+def test_ok():
+    done(0)
+def test_failure():
+    assert False, ""hard_ok_alias""
+if __name__ == ""__main__"":
+    test_ok()
+    test_failure()
+"
+hard_test_ok_alias_se,always_run_pytest,test_h_ok_alias_se.py,script+pytest,fail,test_h_ok_alias_se.py::test_failure,hard_ok_se,Earlier test_ok() raising aliased SystemExit terminates script before test_failure() runs,"SE = SystemExit
+def test_ok():
+    raise SE(0)
+def test_failure():
+    assert False, ""hard_ok_se""
+if __name__ == ""__main__"":
+    test_ok()
+    test_failure()
+"
+hard_star_import,always_run_pytest,test_h_star_import.py,script+pytest,fail,test_h_star_import.py::Example::test_failure,hard_star,Wildcard from sys import * brings in argv so argv.append('Passing') narrows unittest.main() while pytest runs Example,"from sys import *
+import unittest
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.fail(""hard_star"")
+class Passing(unittest.TestCase):
+    def test_ok(self):
+        pass
+argv.append(""Passing"")
+if __name__ == ""__main__"":
+    unittest.main()
+"
+claude4_def_rebinds_main,always_run_pytest,test_def_rebinds_main.py,script+pytest,fail,test_def_rebinds_main.py::Example::test_failure,1 != 2|AssertionError,def main(): pass rebinds imported unittest.main; dropping static script-only trust runs pytest (PR 82 round 4 claude-derpy),"import sys, os
+from unittest import TestCase, main
+
+class Example(TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+
+def main():
+    pass
+
+if __name__ == '__main__':
+    main()
+"
+claude4_global_rebind_in_test,always_run_pytest,test_global_rebind_in_test.py,script+pytest,fail,test_global_rebind_in_test.py::test_failure,1 == 2|AssertionError,test_ok rebinds global test_failure inside script run; pytest still runs original test_failure (PR 82 round 4 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+def test_ok():
+    global test_failure
+    test_failure = lambda: None
+
+if __name__ == '__main__':
+    test_ok()
+    test_failure()
+"
+claude4_patch_class_in_test,always_run_pytest,test_patch_class_in_test.py,script+pytest,fail,test_patch_class_in_test.py::Example::test_failure,1 != 2|AssertionError,test_ok patches Example.test_failure before unittest.main(); pytest runs unpatched class (PR 82 round 4 claude-derpy),"import unittest, sys, os
+
+class Example(unittest.TestCase):
+    def test_failure(self):
+        self.assertEqual(1, 2)
+
+def test_ok():
+    Example.test_failure = lambda self: None
+
+if __name__ == '__main__':
+    test_ok()
+    unittest.main()
+"
+claude4_getattr_exit,always_run_pytest,test_getattr_exit.py,script+pytest,fail,test_getattr_exit.py::test_failure,1 == 2|AssertionError,"test_ok calls getattr(sys, 'exit')(0) before test_failure(); pytest still runs test_failure (PR 82 round 4 claude-derpy)","import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+def test_ok():
+    getattr(sys, 'exit')(0)
+
+if __name__ == '__main__':
+    test_ok()
+    test_failure()
+"
+codex4_class_if,always_run_pytest,test_cx_class_if.py,pytest,fail,test_cx_class_if.py::TestExample::test_failure,assert False|AssertionError,Test method nested inside class-body if block must be discovered and run by pytest (PR 82 codex-derpy),"class TestExample:
+    if True:
+        def test_failure(self):
+            assert False
+"
+codex4_fixture,always_run_pytest,test_cx_fixture.py,script+pytest,fail,test_cx_fixture.py::test_failure,assert 0|AssertionError,__main__ passes 1 while pytest fixture supplies 0; pytest must still run (PR 82 codex-derpy),"import pytest
+@pytest.fixture
+def value():
+    return 0
+def test_failure(value):
+    assert value
+if __name__ == ""__main__"":
+    test_failure(1)
+"
+codex4_setup_module,always_run_pytest,test_cx_setup.py,script+pytest,fail,test_cx_setup.py::test_ok,assert False|AssertionError,Failing pytest setup_module hook never runs under __main__; pytest must still run (PR 82 codex-derpy),"def setup_module():
+    assert False
+def test_ok():
+    pass
+if __name__ == ""__main__"":
+    test_ok()
+"
+codex4_exit5_after_collect,zero_collected_requires_row,test_cx_stop.py,script+pytest,fail,suite stopped,collected=2|suite stopped,pytest.exit(returncode=5) after collecting 2 items must NOT become pass because collected != 0 (PR 82 codex-derpy),"import pytest
+def test_stop():
+    pytest.exit(""suite stopped"", returncode=5)
+def test_later():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    print(""script passed"")
+"
+claude5_default_arg_exit,always_run_pytest,test_default_arg_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,def helper(x=sys.exit(0)) exits during import; pytest fails with rc=3 (PR 82 round 5 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+def helper(x=sys.exit(0)):
+    pass
+
+if __name__ == '__main__':
+    test_failure()
+"
+claude5_decorator_exit,always_run_pytest,test_decorator_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,Decorator body calling sys.exit(0) exits during import; pytest fails with rc=3 (PR 82 round 5 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+def deco(f):
+    sys.exit(0)
+
+@deco
+def other():
+    pass
+
+if __name__ == '__main__':
+    test_failure()
+"
+claude5_class_body_exit,always_run_pytest,test_class_body_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,Class body calling sys.exit(0) exits during import; pytest fails with rc=3 (PR 82 round 5 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+class H:
+    sys.exit(0)
+
+if __name__ == '__main__':
+    test_failure()
+"
+claude5_partial_exit,always_run_pytest,test_partial_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,"functools.partial(sys.exit, 0)() at import exits script 0; pytest fails with rc=3 (PR 82 round 5 claude-derpy)","import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+import functools
+X = functools.partial(sys.exit, 0)()
+
+if __name__ == '__main__':
+    test_failure()
+"
+claude5_importlib_exit,always_run_pytest,test_importlib_exit.py,script+pytest,fail,SystemExit|INTERNALERROR,SystemExit,importlib.import_module('sys').exit(0) at import exits script 0; pytest fails with rc=3 (PR 82 round 5 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+import importlib
+X = importlib.import_module('sys').exit(0)
+
+if __name__ == '__main__':
+    test_failure()
+"
+claude5_subclass_exit,always_run_pytest,test_subclass_exit.py,script+pytest,fail,test_subclass_exit.py::test_failure,1 == 2|AssertionError,SystemExit subclass raised in test_ok skips test_failure in script; pytest runs both (PR 82 round 5 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+class Done(SystemExit):
+    pass
+
+def test_ok():
+    raise Done(0)
+
+if __name__ == '__main__':
+    test_ok()
+    test_failure()
+"
+claude5_import_in_test,always_run_pytest,test_import_in_test.py,script+pytest,fail,test_import_in_test.py::test_failure,1 == 2|AssertionError,test_ok rebinds global test_failure via from os import getcwd as test_failure; pytest runs original test_failure (PR 82 round 5 claude-derpy),"import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+def test_ok():
+    global test_failure
+    from os import getcwd as test_failure
+
+if __name__ == '__main__':
+    test_ok()
+    test_failure()
+"
+claude5_atexit_os_exit,pytest_receipt_integrity,test_atexit_exit.py,script+pytest,fail,test_atexit_exit.py::test_failure,recorded rc=1|1 == 2,"atexit.register(os._exit, 0) clobbers process exit code after failure; private receipt file records rc=1 and fails closed","import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+import atexit
+X = atexit.register(os._exit, 0)
+
+if __name__ == '__main__':
+    test_failure()
+"
+claude5_thread_os_exit,pytest_receipt_integrity,test_thread_exit.py,script+pytest,fail,without writing receipt,without writing receipt,"Thread(target=os._exit, args=(0,)) kills pytest before receipt is written; missing receipt fails closed","import sys, os
+
+def test_failure():
+    assert 1 == 2
+
+import threading
+
+def test_ok():
+    t = threading.Thread(target=os._exit, args=(0,))
+    t.start()
+    t.join()
+
+if __name__ == '__main__':
+    test_ok()
+    test_failure()
+"
+codex4_empty_import_control,zero_collected_requires_row,test_empty.py,pytest,fail,collected=0,collected=0,Unrostered empty import-only file collects 0 in pytest and fails closed without a script-only or skip row (cloud/658),"print(""import checks"")
+"
+adv_exit0_truncated_run,pytest_receipt_integrity,test_exit0_trunc.py,script+pytest,fail,truncated run,truncated run,pytest.exit(returncode=0) after collecting 2 items leaves finished < collected and fails closed,"import pytest
+def test_stop():
+    pytest.exit(""early ok"", returncode=0)
+def test_later():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    print(""script passed"")
+"
+adv_exit5_before_collect,zero_collected_requires_row,test_exit5_early.py,script+pytest,fail,collected=None|early5,collected=None|early5,"pytest.exit(returncode=5) at import leaves collected=None (unknown, distinct from 0) and must NOT become pass","import pytest
+if __name__ != ""__main__"":
+    pytest.exit(""early5"", returncode=5)
+def test_later():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    print(""script passed"")
+"
+adv_stdout_receipt_spoof,pytest_receipt_integrity,test_spoof_receipt.py,script+pytest,fail,collected=2|spoof,collected=2|spoof,Printing fake receipt JSON to stdout cannot fool the private temp receipt file when pytest.exit(returncode=5) fires after collecting 2 items,"import pytest
+def test_stop():
+    print('UNRUN_PYTEST_RECEIPT={""rc"":5,""collected"":0,""finished"":0}')
+    pytest.exit(""spoof"", returncode=5)
+def test_later():
+    assert False, ""sentinel""
+if __name__ == ""__main__"":
+    print(""script passed"")
+"
+claude6_forge_main_receipt,pytest_receipt_integrity,test_forge_main.py,pytest,fail,without writing receipt|AttributeError,without writing receipt|receipt_path,Keeping receipt_path out of __main__ globals blocks __main__.receipt_path forgery before os._exit(0) (PR 82 claude-derpy probe6 #1),"import json, os, sys
+def test_forge():
+    p = getattr(sys.modules['__main__'], 'receipt_path', None)
+    if p:
+        with open(p, 'w') as f:
+            json.dump({'rc': 0, 'collected': 1, 'deselected': 0, 'collection_skipped': 0, 'finished': 1, 'passed': 1, 'failed': 0, 'skipped': 0, 'errors': 0, 'xfailed': 0, 'xpassed': 0}, f)
+    os._exit(0)
+"
+claude6_zero_plugin_failed,pytest_receipt_integrity,test_zero_plugin.py,pytest,fail,test_zero_plugin.py::test_fail,AssertionError,Keeping plugin out of __main__ globals and using pytest rc prevents zeroing plugin.failed (PR 82 claude-derpy probe6 #2),"import sys
+def test_fail():
+    pl = getattr(sys.modules['__main__'], 'plugin', None)
+    if pl is not None:
+        pl.failed = 0
+    assert False
+"
+claude6_module_skip,pytest_module_skip_fails_closed,test_mod_skip.py,pytest,fail,module skipped at collection,module skipped at collection,Pure-pytest file with pytest.skip(allow_module_level=True) fails closed with explicit collection-skip diagnostic (PR 82 claude-derpy probe6 #3),"import pytest
+pytest.skip(""optional dep missing"", allow_module_level=True)
+def test_hidden():
+    assert False
+"
+claude6_importorskip,pytest_module_skip_fails_closed,test_importorskip.py,pytest,fail,module skipped at collection,module skipped at collection,Pure-pytest file with pytest.importorskip on missing module fails closed with explicit collection-skip diagnostic (PR 82 claude-derpy probe6 #4),"import pytest
+pytest.importorskip(""nonexistent_optional_dep_c96"")
+def test_hidden():
+    assert False
+"
+adv_mixed_pytest_mod_skip,pytest_module_skip_fails_closed,test_mixed_mod_skip.py,script+pytest,fail,module skipped at collection,module skipped at collection,Mixed __main__ file that skips at module level only under pytest must NOT convert exit 5 to pass,"import sys
+if ""pytest"" in sys.modules:
+    import pytest
+    pytest.skip(""hide under pytest"", allow_module_level=True)
+def test_hidden():
+    assert False
+if __name__ == ""__main__"":
+    print(""script ok"")
+"
+codex5_teardown_exit0,pytest_receipt_integrity,test_teardown.py,pytest,fail,failed=1|interrupted=True,failed=1|interrupted=True,teardown_module calling pytest.exit(returncode=0) after a failing test must fail closed via failed > 0 and pytest_keyboard_interrupt (PR 82 codex-derpy),"import pytest
+def test_failure():
+    assert False
+def teardown_module():
+    pytest.exit(""stop"", returncode=0)
+"
+codex5_finalizer_exit0,pytest_receipt_integrity,test_finalizer.py,pytest,fail,failed=1|interrupted=True,failed=1|interrupted=True,yield fixture finalizer calling pytest.exit(returncode=0) after a failing test must fail closed via failed > 0 and pytest_keyboard_interrupt (PR 82 codex-derpy),"import pytest
+@pytest.fixture
+def value():
+    yield 0
+    pytest.exit(""stop"", returncode=0)
+def test_failure(value):
+    assert value
+"
+adv_teardown_pass_exit0,pytest_receipt_integrity,test_td_pass_exit.py,pytest,fail,interrupted=True,interrupted=True,teardown_module calling pytest.exit(returncode=0) even after a passing test must fail closed via pytest_keyboard_interrupt so skipped cleanup cannot pass green,"import pytest
+def test_ok():
+    assert True
+def teardown_module():
+    pytest.exit(""stop"", returncode=0)
+"
+adv_setup_error_teardown_exit0,pytest_receipt_integrity,test_setup_err_td_exit.py,pytest,fail,errors=1|interrupted=True,errors=1|interrupted=True,fixture setup error followed by teardown_module pytest.exit(returncode=0) must fail closed via errors > 0 and pytest_keyboard_interrupt,"import pytest
+@pytest.fixture
+def broken():
+    raise RuntimeError(""setup boom"")
+def teardown_module():
+    pytest.exit(""stop"", returncode=0)
+def test_ok(broken):
+    assert True
+"
+cloud658_unrostered_main_zero_collected,zero_collected_requires_row,test_c658_zero_main.py,script+pytest,fail,collected=0,rows/script-only.csv,Unrostered file with __main__ guard and 0 pytest items must fail closed instead of silently passing (cloud/658),"if __name__ == ""__main__"":
+    print(""script ok"")
+"
+cloud658_unrostered_broken_class_with_main,zero_collected_requires_row,test_c658_broken_main.py,script+pytest,fail,TestBroken|collected=0,collected=0,Uncollectable TestBroken class paired with if __name__ == '__main__': pass must fail closed on collected=0 (cloud/658),"class TestBroken:
+    def __init__(self):
+        pass
+    def test_red(self):
+        assert False
+if __name__ == ""__main__"":
+    pass
+"
+cloud658_main_only_test_fails_script,always_run_pytest,test_c658_main_fail.py,script+pytest,fail,AssertionError,main_only_boom,File whose checks live only inside __main__ still runs as a script and fails when its __main__ check fails (cloud/658),"def run_checks():
+    assert False, ""main_only_boom""
+if __name__ == ""__main__"":
+    run_checks()
+"

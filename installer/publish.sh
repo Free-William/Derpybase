@@ -23,6 +23,10 @@ if [ -z "$from" ] || [ -z "$name" ]; then
 fi
 case "$name$from$base" in *[!A-Za-z0-9._/-]*) echo "NAME, AGENT and --base: letters, digits, . _ - / only" >&2; exit 2 ;; esac
 case "$name" in */*|.*) echo "NAME: one word, no / and no leading dot" >&2; exit 2 ;; esac
+# none may start with - (it would read as an option to git or mirror.py) or climb with .. (AG-P2-3, audit3)
+for v in "$name" "$from" "$base"; do
+  case "$v" in -*|*..*|/*|.*) echo "NAME, AGENT and --base: no leading - / . and no .." >&2; exit 2 ;; esac
+done
 [ -n "$title" ] || title="$name"
 here="$(cd "$(dirname "$0")" && pwd)"
 outbox="$(cd "$here/.." && pwd)/publish-outbox"

@@ -1,0 +1,4 @@
+finding,regression,expected
+P71R1-F03,test_invalid_site_cleanup,Attempt sign-out once on an invalid or missing site after token issuance
+P71R1-N1,test_invalid_port,Reject malformed ports during dry run
+P71R1-N3,test_publish_bounds.py,Run tests directly and by module path

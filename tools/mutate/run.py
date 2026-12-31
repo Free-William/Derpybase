@@ -3,13 +3,15 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """One mutation runner for every folder: the mutants are rows, the runner is shared.
 
-A mutant is a row in FOLDER/mutants.csv (file, old, new, why; new may be blank to delete): `old` must occur exactly
+A mutant is a row in FOLDER/mutants.csv (file, old, new, why, and an optional suite; new may be blank to delete): `old` must occur exactly
 once in `file` (a path from FOLDER, `../` allowed), and the folder's suite must fail once it is replaced by `new`.
 In old and new, \\n means a newline and \\\\ a backslash. FOLDER/mutate.csv (key,value rows, optional) says how to run the suite:
   suite     the command, run inside the folder's copy (default: python -m unittest; "python" means this interpreter)
   timeout   seconds per run (default 600)
   needs     what a full run wants from the environment, printed first (for example DERPY_PG_URL for Postgres)
   skips_ok  how many skips are known to be harmless here (a check of an outside vendor's tool, not of our code)
+  links     "no" makes the mirror one real copy of the repository, reset between mutants, for suites that refuse
+            paths reached through a link (process-log's docs check refuses any path that resolves outside the repo)
 
 A skipped test can't catch anything, so the unmutated suite must also run with no skips (unittest "skipped=N",
 pytest "N skipped") beyond `skips_ok`: otherwise the run stops with exit 3 and names the skips, because survivors would mean only that
@@ -17,7 +19,7 @@ a service such as Postgres was missing. --allow-skips runs anyway and labels the
 
 Every mutant runs in a fresh temporary tree that mirrors the repository: the folders it mutates are real copies, and
 everything else is a symbolic link back to the repository, so modules that import their neighbours still find them.
-The real source is never edited, even when a run is killed. The unmutated suite runs first: if it fails, no mutant
+The real source is never edited, even when a run is killed. The unmutated suite runs first: if it fails or runs 0 tests, no mutant
 can be judged and the run stops.
 
 Verdicts, strictest first (as in semantic-layer/ux/mut_verdict.js, a crash is never a catch):
@@ -50,7 +52,7 @@ SKIPS = re.compile(r"skipped=(\d+)|(\d+) skipped")
 FAILED = re.compile(r"^(FAIL: |FAIL )", re.M)
 ERRORED = re.compile(r"^ERROR: ", re.M)
 RAN = re.compile(r"^Ran (\d+) tests?", re.M)
-NOT_RUN = re.compile(r"Failed to import test module|ImportError: |SyntaxError|IndentationError|ModuleNotFoundError")
+NO_TESTS = re.compile(r"(?:^Ran 0 tests?\b|\bno tests ran\b|\bcollected 0 items\b)", re.M)
 COUNTED = ("caught", "error")
 IGNORE = shutil.ignore_patterns("__pycache__", "node_modules", ".git")
 
@@ -81,7 +83,7 @@ def load(path):
 
 def settings(folder):
     p = os.path.join(folder, "mutate.csv")
-    s = {"suite": "python -m unittest", "timeout": "600", "needs": "", "skips_ok": "0"}
+    s = {"suite": "python -m unittest", "timeout": "600", "needs": "", "skips_ok": "0", "links": "yes"}
     if os.path.exists(p):
         s.update({r["key"]: r["value"] for r in read_rows(p)})
     return s
@@ -92,10 +94,12 @@ def verdict(rc, out):
         return "timeout"
     if rc == 0:
         return "survived"
-    if FAILED.search(out):
+    if NO_TESTS.search(out) or "Failed to import test module" in out or "_FailedTest" in out:
+        return "crash"
+    if FAILED.search(out) or re.search(r"^FAILED .+::", out, re.M):
         return "caught"
     ran = RAN.search(out)
-    if ERRORED.search(out) and ran and int(ran.group(1)) > 0 and not NOT_RUN.search(out):
+    if ERRORED.search(out) and ran and int(ran.group(1)) > 0:
         return "error"
     return "crash"
 
@@ -108,17 +112,32 @@ def repo_root(folder):
             return out
     except (OSError, subprocess.CalledProcessError):
         pass
+    here_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    real_folder = os.path.realpath(folder)
+    real_here = os.path.realpath(here_root)
+    try:
+        if os.path.commonpath([real_here, real_folder]) == real_here and real_folder != real_here:
+            return here_root
+    except ValueError:
+        pass
     return os.path.abspath(folder)
+
+
+COPY_ONLY = False  # set by `links,no` in mutate.csv: the mirror is all real copies
 
 
 def link(src, dst):
     """A link from dst to src. Windows without the symlink privilege (WinError 1314): a folder becomes a junction,
     and if junctions are also blocked (e.g. AppContainer WinError 5), falls back to a copy so the mirror still works."""
     try:
+        if COPY_ONLY:
+            raise OSError("links,no: copy instead")
         os.symlink(src, dst)
     except OSError:
         if os.path.isdir(src):
             try:
+                if COPY_ONLY:
+                    raise ImportError("links,no")
                 import _winapi  # only reached on Windows
                 _winapi.CreateJunction(src, dst)
             except (ImportError, AttributeError, OSError):
@@ -180,21 +199,26 @@ def build_tree(root, folder_rel, targets, tmp):
         if name != ".git":
             link(os.path.join(root, name), os.path.join(tmp, name))
     done = []
-    for rel in [folder_rel] + sorted({os.path.dirname(t) for t in targets}):
+    for rel in sorted({folder_rel, *(os.path.dirname(t) for t in targets)}, key=len):
         rel = os.path.normpath(rel)
         if rel.startswith("..") or any(rel == d or rel.startswith(d + os.sep) for d in done):
             continue
         if rel == ".":
-            raise ValueError("the repository root itself can't be the mutated folder")
+            continue
         materialize(root, tmp, rel)
         done.append(rel)
+    for target in targets:
+        dst = os.path.join(tmp, target)
+        if is_link(dst):
+            unlink(dst)
+            shutil.copy2(os.path.join(root, target), dst)
 
 
 def run_suite(cwd, suite, timeout):
     cmd = [sys.executable if w == "python" else w for w in shlex.split(suite)]
     try:
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+                           env=dict(os.environ, PYTHONPATH="", PYTHONDONTWRITEBYTECODE="1"))
         return r.returncode, r.stdout + "\n" + r.stderr
     except subprocess.TimeoutExpired:
         return None, "over %ss" % timeout
@@ -455,23 +479,30 @@ def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None, snapshot=N
     if target_rel.startswith("..") or os.path.isabs(target_rel) or \
             os.path.commonpath([real_root, os.path.realpath(os.path.join(root, target_rel))]) != real_root:
         return "stale", "file is outside the repository"
-    with open(os.path.join(root, target_rel), encoding="utf-8") as f:
+    path = os.path.join(root, target_rel)
+    if not os.path.isfile(path):
+        return "stale", "missing target file"
+    with open(path, encoding="utf-8", newline="") as f:
         src = f.read()
-    n = src.count(m["old"])
+    sep = "\r\n" if "\r\n" in src else "\n"
+    old, new = (m[k].replace("\r\n", "\n").replace("\n", sep) for k in ("old", "new"))
+    n = src.count(old)
     if n != 1:
         return "stale", "old text found %d times (must be exactly once)" % n
     if shared_tmp is None:
         with mirror(root, folder_rel, [target_rel]) as tmp:
-            with open(os.path.join(tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
-                f.write(src.replace(m["old"], m["new"]))
+            dest = os.path.realpath(os.path.join(tmp, target_rel))
+            if os.path.commonpath([os.path.realpath(tmp), dest]) != os.path.realpath(tmp):
+                return "stale", "target is not a private copy"
+            with open(dest, "w", encoding="utf-8", newline="\n") as f:
+                f.write(src.replace(old, new))
             rc, out = run_suite(os.path.join(tmp, folder_rel), suite, timeout)
         return verdict(rc, out), _why(out)
-    target_dir = os.path.normpath(os.path.dirname(target_rel))
-    if target_dir == ".":
-        raise ValueError("the repository root itself can't be the mutated folder")
+    if os.path.commonpath([os.path.realpath(shared_tmp), os.path.realpath(os.path.join(shared_tmp, target_rel))]) != os.path.realpath(shared_tmp):
+        return _run_one_in(root, folder_rel, m, suite, timeout)
     try:
         with open(os.path.join(shared_tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
-            f.write(src.replace(m["old"], m["new"]))
+            f.write(src.replace(old, new))
         rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
     finally:
         _reset_tree(root, shared_tmp, snapshot, force=(target_rel,))
@@ -491,7 +522,9 @@ def baseline(folder, suite, timeout, root=None):
 
 def skipped(out):
     """How many tests the suite skipped, from unittest's "skipped=N" or pytest's "N skipped"."""
-    return sum(int(a or b) for a, b in SKIPS.findall(out))
+    return sum(int(a or b) for line in out.splitlines()
+               if re.match(r"^(?:OK |FAILED |={2,}|[0-9]+ .* in [0-9.]+s)", line)
+               for a, b in SKIPS.findall(line))
 
 
 def _skip_lines(out):
@@ -519,22 +552,38 @@ def main(argv=None):
     rows = load(os.path.join(a.folder, "mutants.csv"))
     if a.only:
         rows = [m for m in rows if any(o in m["why"] or o in m["old"] for o in a.only)]
+    if not rows:
+        print("no matching mutants")
+        return 2
     if s["needs"]:
         print("needs: " + s["needs"])
     root, folder_rel = _paths(a.folder, None)
-    use_shared = not _can_link_dir(root)
+    global COPY_ONLY
+    COPY_ONLY = s["links"] == "no"
+    use_shared = COPY_ONLY or not _can_link_dir(root)
     ctx = mirror(root, folder_rel, []) if use_shared else contextlib.nullcontext(None)
+    # A row may name its own suite (a `suite` column): a folder with several test files runs only the one that
+    # covers that row's file, instead of the whole folder suite for every mutant. --suite overrides every row.
+    for m in rows:
+        m["suite"] = a.suite or (m.get("suite") or "").strip() or suite
     with ctx as shared_tmp:
         snap = _snapshot_tree(shared_tmp) if shared_tmp is not None else None
-        if shared_tmp is not None:
-            rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
-            _reset_tree(root, shared_tmp, snap)
-        else:
-            rc, out = baseline(a.folder, suite, timeout, root=root)
-        if rc != 0:
-            print("the unmutated suite fails, so no mutant can be judged:\n" + out[-2000:])
-            return 2
-        skips = max(0, skipped(out) - int(s["skips_ok"]))
+        skips = 0
+        for each in dict.fromkeys(m["suite"] for m in rows):
+            if shared_tmp is not None:
+                rc, out = run_suite(os.path.join(shared_tmp, folder_rel), each, timeout)
+                _reset_tree(root, shared_tmp, snap)
+            else:
+                rc, out = baseline(a.folder, each, timeout, root=root)
+            if rc != 0:
+                print("the unmutated suite (%s) fails, so no mutant can be judged:\n%s" % (each, out[-2000:]))
+                return 2
+            ran = RAN.search(out)
+            if (ran and int(ran.group(1)) == 0) or NO_TESTS.search(out):
+                print("the unmutated suite (%s) ran 0 tests, so no mutant can be judged:\n%s" % (each, out[-2000:]))
+                return 2
+            skips += skipped(out)
+        skips = max(0, skips - int(s["skips_ok"]))
         if skips and not a.allow_skips:
             print("the unmutated suite skips %d test(s), so survivors would only mean a missing service, not a gap:" % skips)
             for ln in _skip_lines(out):
@@ -543,7 +592,7 @@ def main(argv=None):
             return 3
         tally = {}
         for m in rows:
-            v, why = _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=shared_tmp, snapshot=snap)
+            v, why = _run_one_in(root, folder_rel, m, m["suite"], timeout, shared_tmp=shared_tmp, snapshot=snap)
             tally[v] = tally.get(v, 0) + 1
             print("%-8s %-48s %s" % (v.upper(), m["why"][:48], "" if v == "caught" else why), flush=True)
     counted = sum(tally.get(k, 0) for k in COUNTED)

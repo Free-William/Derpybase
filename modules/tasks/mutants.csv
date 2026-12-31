@@ -25,3 +25,15 @@ tasks.py,if k == 'owner': return it.get('owner') in away,if k == 'owner': return
 tasks.py,return int(it.get(name) or 0) >= int(n),return True,return int(it.get(name) or 0) >= int(n)
 tasks.py,"if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']",pass,"if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']"
 tasks.py,if not MATCH.match(c):,if False:,if not MATCH.match(c):
+tasks.py,if cur == 'blocked':,if False:,if cur == 'blocked':
+tasks.py,"it['asked'] = r['at']; it.pop('answer', None); it.pop('answered', None)",it['asked'] = r['at'],"it['asked'] = r['at']; it.pop('answer', None); it.pop('answered', None)"
+tasks.py,new = held[len(fold(T)[1]):],new = [h for h in held if h not in fold(T)[1]],new = held[len(fold(T)[1]):]
+tasks.py,if not when(r['at']):,if not WHEN.match(r['at']):,if not when(r['at']):
+tasks.py,while iid in items:,while False:,while iid in items:
+tasks.py,"if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):",if False:,"if app.get('pr_url') and not re.match(r'^https?://', app['pr_url']):"
+tasks.py,"encoding='utf-8-sig') as fh:          #","encoding='utf-8') as fh:          #","encoding='utf-8-sig') as fh:          #"
+tasks.py,"it.pop('asked_again', None)     #",pass     #,TSK-S5-01: an answer clears the repeat count
+tasks.py,if k == 'pr': return ctx['open'] is not None and int(v) not in ctx['open'],if k == 'pr': return int(v) not in (ctx['open'] or ()),a pr: wake must not fire when no PR list was fetched
+tasks.py,if k == 'date': return ctx['at'][:10] >= v,if k == 'date': return True,a date wake fires only on or after its day
+tasks.py,"if k == 'file': return os.path.exists(os.path.join(REPO, v))",if k == 'file': return True,a file wake fires only when the file exists
+tasks.py,if r['attr'] == 'wake_on' and r['value'] and not WAKE.match(r['value']):,if False:,a wake_on the sweep cannot test is refused

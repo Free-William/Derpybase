@@ -1,0 +1,9 @@
+kind,text,instead,roles,origin,status
+cue,meter,,operator,claude/savant-context,proposed
+cue,reading,,operator,claude/savant-context,proposed
+cue,hour,,operator,claude/savant-context,proposed
+cue,inspector,,operator,claude/savant-context,proposed
+cue,agree,,operator,claude/savant-context,proposed
+cue,unanimous,,operator,claude/savant-context,proposed
+cue,latest hour,,operator,claude/savant-context,proposed
+cue,odometer,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed

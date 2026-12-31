@@ -24,11 +24,13 @@ If the box can't reach the internet, it still starts Derpy Home with the VM's ow
 library only, and the add-ons wait until it can. Standard library only on your side too, Python 3.9 or later.
 """
 import argparse
+import csv
 import hashlib
 import io
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -36,6 +38,7 @@ import sys
 import tarfile
 import threading
 import time
+import urllib.request
 import webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -212,21 +215,35 @@ write_files:
       fi
       if ! [ -x /usr/bin/ollama ]; then
         A=$(uname -m); case "$A" in aarch64|arm64) A=arm64;; *) A=amd64;; esac
-        curl -fsSL "https://ollama.com/download/ollama-linux-$A.tar.zst" | tar x --zstd -C /usr
+        # pinned and hashed rows (modules/fleet/ollama.csv), never an unpinned download piped into tar as root
+        case "$A" in amd64) U="{ollama_amd64_url}"; S="{ollama_amd64_sha}";; *) U="{ollama_arm64_url}"; S="{ollama_arm64_sha}";; esac
+        if [ -z "$U" ] || [ -z "$S" ]; then
+          echo "Ollama for $A isn't pinned in modules/fleet/ollama.csv yet (on a computer with the internet: python modules/fleet/box.py pin-ollama VERSION)"
+          exit 1
+        fi
+        curl -fsSL "$U" -o /tmp/ollama.tar.zst
+        echo "$S  /tmp/ollama.tar.zst" | sha256sum -c -
+        tar x --zstd -C /usr -f /tmp/ollama.tar.zst
+        rm -f /tmp/ollama.tar.zst
         id ollama >/dev/null 2>&1 || useradd -r -s /bin/false -U -m -d /usr/share/ollama ollama
       fi
       systemctl daemon-reload; systemctl enable --now derpy-ollama.service
       for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; sleep 2; done
       OLLAMA_HOST=127.0.0.1:11434 ollama pull "$M"
-      USE="$M"
-      if [ -f /etc/derpy/DERPY.md ]; then   # who we are and what we keep to, as the residents' standing prompt
-        Q=$(printf '%s%s%s' '"' '"' '"')   # the Modelfile's triple quote, spelled so it can't close this string
-        {{ printf 'FROM %s\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '%s\n' "$Q"; }} > /etc/derpy/Modelfile
-        OLLAMA_HOST=127.0.0.1:11434 ollama create derpy -f /etc/derpy/Modelfile && USE=derpy
-      fi
+      # Ready means the customized model with its standing prompt, never the bare base (audit3 CX-05): a missing
+      # preamble, a failed create, or a model that doesn't carry the prompt stops here with no residents.json, so
+      # derpy-residents.service (ConditionPathExists=!residents.json) tries again on the next boot.
+      [ -s /etc/derpy/DERPY.md ] || {{ echo "no standing prompt at /etc/derpy/DERPY.md"; exit 1; }}
+      Q=$(printf '%s%s%s' '"' '"' '"')   # the Modelfile's triple quote, spelled so it can't close this string
+      # num_ctx: DERPY.md is about 8.7 KB (2,000+ tokens), past Ollama's default context, which would cut it from the front
+      {{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '%s\n' "$Q"; }} > /etc/derpy/Modelfile
+      OLLAMA_HOST=127.0.0.1:11434 ollama create derpy -f /etc/derpy/Modelfile
+      OLLAMA_HOST=127.0.0.1:11434 ollama show derpy --modelfile > /etc/derpy/Modelfile.active
+      grep -q 'num_ctx' /etc/derpy/Modelfile.active && grep -qF "$(head -n 1 /etc/derpy/DERPY.md)" /etc/derpy/Modelfile.active || {{ echo "the derpy model doesn't carry its standing prompt"; exit 1; }}
       mkdir -p ~derpy/.derpybase
-      printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "%s", "base": "%s", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}}\n' "$USE" "$M" > ~derpy/.derpybase/residents.json
-      chown derpy: ~derpy/.derpybase/residents.json
+      printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "%s", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}}\n' "$M" > ~derpy/.derpybase/residents.json.tmp
+      chown derpy: ~derpy/.derpybase/residents.json.tmp
+      mv ~derpy/.derpybase/residents.json.tmp ~derpy/.derpybase/residents.json
       trap - EXIT
       echo "DERPY-BOX-STEP residents ready: $M" > /dev/ttyS0 2>/dev/null || true
   - path: /etc/systemd/system/derpy-ollama.service
@@ -305,10 +322,73 @@ def host_mem_mb():
     try:
         if sys.platform == "darwin":
             return int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout) // 2**20
+        if sys.platform == "win32":
+            import ctypes
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_uint32), ("load", ctypes.c_uint32),
+                            ("total", ctypes.c_uint64), ("remaining", ctypes.c_uint64 * 6)]
+            status = MemoryStatus()
+            status.length = ctypes.sizeof(status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return status.total // 2**20
+            return 0
         with open("/proc/meminfo") as f:
             return int(f.readline().split()[1]) // 1024
     except (OSError, ValueError):
         return 0
+
+
+OLLAMA_CSV = os.path.join(HERE, "ollama.csv")
+OLLAMA_URL = "https://github.com/ollama/ollama/releases/download/v%s/ollama-linux-%s.tar.zst"
+OLLAMA_URL_OK = re.compile(r"https://github\.com/ollama/ollama/releases/download/v[0-9][0-9A-Za-z.-]*/"
+                           r"ollama-linux-(amd64|arm64)\.tar\.zst")
+
+
+def ollama_rows(path=None):
+    """{arch: row} from ollama.csv: the residents' runtime, pinned to a release and its SHA-256 (CW-P2-3, audit3).
+    A blank row means not pinned yet; anything else that isn't a GitHub release URL and a hash is refused."""
+    with open(path or OLLAMA_CSV, newline="", encoding="utf-8") as f:
+        rows = {r["arch"]: r for r in csv.DictReader(f)}
+    for arch, r in rows.items():
+        if (r["url"] or r["sha256"]) and not (OLLAMA_URL_OK.fullmatch(r["url"]) and r["url"].endswith(arch + ".tar.zst")
+                                              and re.fullmatch(r"[0-9a-f]{64}", r["sha256"])):
+            raise ValueError("ollama.csv %s: a GitHub release URL and its SHA-256, or both blank" % arch)
+    return rows
+
+
+def ollama_pins():
+    rows = ollama_rows()
+    return {"ollama_%s_%s" % (a, k): rows.get(a, {}).get(c, "") for a in ("amd64", "arm64")
+            for k, c in (("url", "url"), ("sha", "sha256"))}
+
+
+def _download_chunks(url):
+    with urllib.request.urlopen(url, timeout=600) as r:
+        for chunk in iter(lambda: r.read(1 << 20), b""):
+            yield chunk
+
+
+def pin_ollama(version, path=None, fetch=None):
+    """box.py pin-ollama VERSION: download both Linux builds of that Ollama release, hash them, and write the rows
+    the box checks before it installs anything. Run it on a computer with the internet; commit the rows."""
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+){1,3}(-rc[0-9]+)?", version or ""):
+        raise ValueError("pin-ollama VERSION, like 0.13.5")
+    fetch = fetch or _download_chunks
+    out = []
+    for arch in ("amd64", "arm64"):
+        url = OLLAMA_URL % (version, arch)
+        h = hashlib.sha256()
+        got = fetch(url)
+        for chunk in ([got] if isinstance(got, (bytes, bytearray)) else got):
+            h.update(chunk)
+        out.append({"arch": arch, "url": url, "sha256": h.hexdigest(),
+                    "pinned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "why": "the residents' runtime in the box; checked with sha256sum before tar runs as root"})
+    with open(path or OLLAMA_CSV, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["arch", "url", "sha256", "pinned_at", "why"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
+    return out
 
 
 class Seed:
@@ -319,14 +399,15 @@ class Seed:
         self.token, self.port, self.model, self.tar = token, port, model, None
 
     def seed(self, tok):
-        if tok != self.token:
+        if not self.member_for(tok):
             return None
         return {"meta-data": "instance-id: derpy-box\nlocal-hostname: derpy-box\n",
-                "user-data": USER_DATA.format(guest=GUEST, token=self.token, port=self.port, model=self.model),
+                "user-data": USER_DATA.format(guest=GUEST, token=self.token, port=self.port, model=self.model,
+                                              **ollama_pins()),
                 "vendor-data": "", "network-config": ""}
 
     def member_for(self, tok):
-        return "box" if tok == self.token else None
+        return "box" if tok and tok.isascii() and fleet.secrets.compare_digest(tok, self.token) else None
 
 
 class SeedHandler(fleet.RelayHandler):
@@ -380,17 +461,19 @@ def url(s):
 
 
 def qemu_cmd(s, relay_port):
+    """The box's QEMU line. Unlike a fleet VM (restrict=on: the relay and nothing else), the box needs the internet
+    (apt, the pinned Ollama, models) and Home's one port forward to 127.0.0.1, so its user net isn't restricted;
+    the guest reaches what any program of yours could (AG-P1-13b, audit3, explained)."""
     acc, _hint = accel()
     a = arch()
     disk = os.path.join(BOX, "disk.qcow2")
     net = "user,id=n0,hostfwd=tcp:127.0.0.1:%d-:18765" % s["port"]   # the door: see derpy-forward
     if relay_port:
-        net += ",guestfwd=tcp:%s-cmd:%s %s bridge %s" % (GUEST, sys.executable, os.path.join(HERE, "fleet.py"),
-                                                        relay_port)
+        net += ",guestfwd=tcp:%s-cmd:%s" % (GUEST, fleet.bridge_command(relay_port))
     cmd = [qemu_binary(), "-accel", acc, "-smp", str(s["cpus"]), "-m", str(s["mem_mb"]), "-display", "none",
-           "-drive", "file=%s,if=virtio" % disk, "-netdev", net, "-device", "virtio-net-pci,netdev=n0",
+           "-drive", "file=%s,if=virtio" % disk.replace(",", ",,"), "-netdev", net, "-device", "virtio-net-pci,netdev=n0",
            "-serial", "file:" + os.path.join(BOX, "serial.log"), "-pidfile", os.path.join(BOX, "qemu.pid"),
-           "-monitor", "unix:%s,server,nowait" % os.path.join(BOX, "monitor.sock"), "-daemonize"]
+           "-monitor", "unix:%s,server,nowait" % os.path.join(BOX, "monitor.sock").replace(",", ",,"), "-daemonize"]
     if a == "arm64":
         cmd += ["-M", "virt", "-cpu", "host" if acc != "tcg" else "max", "-bios", firmware()]
     else:
@@ -535,7 +618,13 @@ def main(argv=None):
     sub.add_parser("stop", help="shut the box down; everything in it stays")
     d = sub.add_parser("down", help="delete the box and everything in it")
     d.add_argument("--yes", action="store_true")
+    po = sub.add_parser("pin-ollama", help="pin the residents' runtime: download, hash, write ollama.csv")
+    po.add_argument("version")
     a = ap.parse_args(argv)
+    if a.cmd == "pin-ollama":
+        for r in pin_ollama(a.version):
+            print("%s %s %s" % (r["arch"], r["sha256"], r["url"]))
+        return 0
     if a.cmd == "up":
         return up(a.cpus, a.mem_mb, a.disk_gb, a.port, not a.no_open, residents=a.residents)
     if a.cmd == "url":

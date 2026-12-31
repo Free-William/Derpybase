@@ -14,7 +14,7 @@ Everything that decides anything starts proposed and needs a second person who h
 | **Role admin** (`add_member`, `end_member`, `role_admin`) | Proposes a membership or its last day; the admin screen lists each group's members as approved, waiting to be added or waiting to end | A membership counts only once someone else approves it, and an ending takes effect only once approved and after its last day |
 | **What if** (`what_if`) | What a person would gain or lose by joining or leaving groups: rows, columns, capabilities | Anyone without `audit_rights` or `set_rights`; groups that don't exist. It writes nothing and shows no values |
 | **Rights audit** (`rights_audit`) | Every version of every rights and accounts row: who proposed it, who decided, what it replaced; then every sign-in attempt | Anyone without `audit_rights` or `set_rights` |
-| **People's requests** (`ask`, `handle`, `resume_request`, `due`) | See, export, correct or forget, each run as the step rows in [`rows/steps.csv`](rows/steps.csv), with deadlines from [`rows/request-kinds.csv`](rows/request-kinds.csv) | Someone asking for another person without `handle_requests`; a correction to someone else's record; the requester approving their own correction or erase |
+| **People's requests** (`ask`, `handle`, `resume_request` with the time the person acted, `due`) | See, export, correct or forget, each run as the step rows in [`rows/steps.csv`](rows/steps.csv), with deadlines from [`rows/request-kinds.csv`](rows/request-kinds.csv) | Someone asking for another person without `handle_requests`; a correction to someone else's record; the requester approving their own correction or erase |
 
 **Forget** is the one place a value changes in place. Once someone holding `erase_data` (who didn't ask) approves, the values are overwritten in every version: the store, intake, holds and outcomes. Values a [retention row](rows/retention.csv) says must be kept stay, each with its law named in a receipt. The person's subject link is erased too, so a second request finds nothing, and the outside copies to chase are listed from [`rows/copies.csv`](rows/copies.csv). A law beats our never-overwrite rule, and the decision row says who allowed it.
 
@@ -33,7 +33,7 @@ The demo builds on the rights module's invented Heronwood world (eight people, o
 
 ## Open, said plainly
 
-- **Not attacked by another family.** The tests and the 21 deliberate breaks are ours. A second family's break-it round was declined and is parked, not rerouted.
+- **Attacked, and the holes closed.** Antigravity's break-it round (12-24) and audit (12-29) found 37 holes. All are fixed on master, each with a failing test first, and Codex and Antigravity reviewed the fixes. There are 41 deliberate breaks.
 - **No real identity provider in the loop.** `sign_in` trusts the (issuer, subject) the host hands it; checking the provider's token signature is the host's job and isn't built here.
 - **A screen, read-only.** [The game-HUD screen](HUD-README.md) shows role admin, what-if and the audit in two looks; proposing a change from it needs a hosted backend.
 - **Retention is a demo.** The two rows in `retention.csv` are invented examples, not legal advice.

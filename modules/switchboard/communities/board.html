@@ -101,7 +101,7 @@ const META = {
   workshop:{self:"Rivet",place:"Workshop",arch:"The tester: breaks it kindly, so nobody else does by accident"},
   green:{self:"Chorus",place:"The Green",arch:"The square: where everyone meets and the story gets told"}};
 const MAKER_COL = ["#2563eb","#db2777","#16a34a","#ea580c","#7c3aed","#0891b2","#ca8a04","#dc2626","#4b5563","#059669","#9333ea","#0d9488","#c2410c","#4f46e5","#be123c","#65a30d","#0284c7","#a21caf","#b45309","#475569","#15803d","#e11d48"];
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
 const DARK = matchMedia("(prefers-color-scheme: dark)").matches;
 const col = c => DARK ? c.dark : c.light;

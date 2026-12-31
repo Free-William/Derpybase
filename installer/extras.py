@@ -55,7 +55,8 @@ def check(table=None):
     return bad
 
 
-REFUSED = ("AGPL", "GNU AFFERO", "ELASTIC", "ELV2", "SSPL", "SERVER SIDE PUBLIC", "BUSL", "BUSINESS SOURCE")
+REFUSED = ("AGPL", "GNU AFFERO", "ELASTIC", "ELV2", "SSPL", "SERVER SIDE PUBLIC", "BUSL", "BUSINESS SOURCE",
+           "PROPRIETARY", "COMMERCIAL")     # AG-P2-3: "Other/Proprietary License" used to read as ok
 
 
 def classify(dist):
@@ -96,7 +97,8 @@ def scan():
         (bad if verdict == "refused" else unknown if verdict == "unknown" else []).append(name)
     print("\n%d distributions: %d refused, %d with no licence metadata%s" % (
         len(seen), len(bad), len(unknown), (" (" + ", ".join(unknown) + ")") if unknown else ""))
-    return 1 if bad else 0
+    # No licence metadata and no hand-checked packages.csv row: nobody has read its licence, so it fails (AG-P2-3).
+    return 1 if bad or unknown else 0
 
 
 def main(argv):

@@ -20,9 +20,20 @@ def read(name, root=HERE):
         return list(csv.DictReader(f))
 
 
+def _inside(root, ev):
+    base = os.path.realpath(root)
+    full = os.path.realpath(os.path.join(base, ev))
+    try:
+        return os.path.commonpath([base, full]) == base
+    except ValueError:   # different drives
+        return False
+
+
 def problems(root=ROOT):
     out = []
-    claims, stages = read("claims.csv"), read("stages.csv")
+    # C86 ENT-04: read the rows under the root we were given, not always this file's folder
+    rows = os.path.join(root, "modules", "enterprise")
+    claims, stages = read("claims.csv", rows), read("stages.csv", rows)
     with open(os.path.join(root, "pages", "rows", "things.csv"), newline="", encoding="utf-8") as f:
         things = {t["id"] for t in csv.DictReader(f)}
     ids = [c["id"] for c in claims]
@@ -35,33 +46,57 @@ def problems(root=ROOT):
             out.append("%s %s without a reference, a machine and evidence" % (c["id"], c["ruling"]))
         if c["ruling"] != "stands" and not c["next"]:
             out.append("%s is %s but names no next step" % (c["id"], c["ruling"]))
+        if c["ruling"] != "stands" and not c["why"].strip():
+            out.append("%s is %s but says no why" % (c["id"], c["ruling"]))
         ev = c["evidence"]
-        if ev and not ev.startswith(("https://", "job ", "PR ")) and not os.path.exists(os.path.join(root, ev)):
-            out.append("%s: evidence path not found: %s" % (c["id"], ev))
+        # a link is one of this repo's pull requests, and a job is one plain name (break-it LEDGER-01: any https://
+        # address or "job " text passed unchecked)
+        if ev.startswith(("https://", "job ")):
+            if not (re.fullmatch(r"https://github\.com/Free-William/Derpybase/pull/[0-9]+", ev)
+                    or re.fullmatch(r"job [A-Za-z0-9][A-Za-z0-9._-]*", ev)):
+                out.append("%s: evidence isn't a pull request of this repo, a job name or a file: %s" % (c["id"], ev))
+        elif ev and not re.fullmatch(r"PR [0-9]+", ev):
+            # a file inside the repo: not a folder, not absolute, no step out with ..
+            # C86 review (antigravity): on Windows Python 3.13 isabs("/etc/passwd") is False, so "/Windows/win.ini"
+            # and "\Windows\win.ini" slipped past; any leading slash or backslash, a drive or a UNC share now
+            # leaves the repo, and the resolved path (symlinks too) must still sit under the resolved root.
+            parts = re.split(r"[\\/]", ev)
+            if (ev.startswith(("/", "\\")) or os.path.isabs(ev) or re.match(r"^[A-Za-z]:", ev) or ".." in parts
+                    or not _inside(root, ev)):
+                out.append("%s: evidence path leaves the repo: %s" % (c["id"], ev))
+            elif not os.path.isfile(os.path.join(root, ev)):
+                out.append("%s: evidence file not found: %s" % (c["id"], ev))
     for s in stages:
         for p in s["parts"].split():
             if p not in things:
                 out.append("stage %s names part %s, which pages/rows/things.csv doesn't have" % (s["stage"], p))
-        for ref in re.findall(r"E\d\d", " ".join(s.values())):
+        for ref in re.findall(r"\bE\d+\b", " ".join(s.values())):   # E9 and E105 too (break-it LEDGER-01)
             if ref not in ids:
                 out.append("stage %s cites %s, which claims.csv doesn't have" % (s["stage"], ref))
     return out
 
 
 def _link(ev):
+    if not ev:
+        return "none yet"   # C86 ENT-04: was [](../), a link to the folder above
     if ev.startswith("https://github.com/") and "/pull/" in ev:
         return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
     if ev.startswith("job ") or ev.startswith("PR "):
-        return ev  # PR numbers from before the history cleanup are plain text (tools/doc-truth DT14)
+        return ev  # a plain PR number stays plain text (tools/doc-truth DT14)
     return "[%s](../%s)" % (os.path.basename(ev), ev)
+
+
+def _cell(text):
+    """A table cell: a | inside the text would start a new column (break-it LEDGER-01)."""
+    return text.replace("|", "\\|")
 
 
 def ledger_table():
     lines = ["| | Claim | Result | Checked against | Ruling | Evidence |", "|---|---|---|---|---|---|"]
     for c in read("claims.csv"):
         ruling = "**%s**" % RULINGS[c["ruling"]] + ("" if c["ruling"] == "stands" else ": " + c["why"])
-        lines.append("| %s | %s | %s | %s (%s) | %s | %s |" % (c["id"], c["claim"], c["result"], c["reference"],
-                                                           c["machine"], ruling, _link(c["evidence"])))
+        lines.append("| %s | %s | %s | %s (%s) | %s | %s |" % tuple(_cell(x) for x in (
+            c["id"], c["claim"], c["result"], c["reference"], c["machine"], ruling, _link(c["evidence"]))))
     return "\n".join(lines)
 
 
@@ -72,8 +107,8 @@ def stages_table():
              "|---|---|---|---|---|---|"]
     for s in sorted(read("stages.csv"), key=lambda s: int(s["order"])):
         parts = ", ".join("[%s](../%s)" % (things[p]["title"], things[p]["path"]) for p in s["parts"].split())
-        lines.append("| **%s** | %s | %s | %s | %s | %s |" % (s["stage"], s["what_happens"], parts, s["what_if"],
-                                                          s["safe_fail"], s["reality_check"]))
+        lines.append("| **%s** | %s | %s | %s | %s | %s |" % tuple(_cell(x) for x in (
+            s["stage"], s["what_happens"], parts, s["what_if"], s["safe_fail"], s["reality_check"])))
     return "\n".join(lines)
 
 

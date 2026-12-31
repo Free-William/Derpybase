@@ -1,0 +1,22 @@
+table,from,source,about
+raw_roster,work,raw_MCD_ROSTER,"every line of every state roster (834) file, with the drop, file and line it came in on"
+raw_cclf1,work,raw_CCLF1,Medicare institutional claim headers as they arrived
+raw_cclf5,work,raw_CCLF5,Medicare doctor claim lines as they arrived
+raw_cclf6,work,raw_CCLF6,Medicare equipment claim lines as they arrived
+raw_cclf7,work,raw_CCLF7,Medicare drug claims as they arrived
+raw_mcd,work,raw_MCD_CLAIMS,the plan's own Medicaid claim lines as they arrived
+holds,work,holds,"every line the gate held or noted, with its check, code and reason"
+c_ver,work,c_ver,every claim version the conform stage kept (originals, cancels and replacements)
+c_mbi,work,c_mbi,the Medicare id crosswalk (CCLF9) from Medicare id to member
+c_alias,work,c_member_alias,the same robot sent under two Medicaid ids and merged
+a_stay,work,a_stay,hospital and nursing home stays built from bills (interim bills and transfers merged)
+a_risk,work,a_risk,our blended risk score per member and payment year beside the one CMS reported
+r_flag,work,r_flag,"reality flags: records fine alone and impossible together, kept beside the data"
+store,store,store,"every statement the kernel gate admitted, with when we learned it and when (if ever) a later drop replaced it"
+dictionary,store,dictionary,what each stored attribute means
+members,answer,answer_key/members.csv.gz,"the robots (names for the label, Medicaid id to member id)"
+claim_versions,answer,answer_key/claim_versions.csv.gz,answer-key claim ids to the ids the files carried (to place planted busters)
+busters_planted,answer,answer_key/busters_planted.csv.gz,every algorithm buster the build planted and where
+reality_planted,answer,answer_key/reality_planted.csv.gz,every impossible-together case the build planted
+busters,spec,spec/busters.csv,what each buster is in plain words
+lite_member,lite,data/gw-member.csv,the finished member table Studio shows (the end of the road)

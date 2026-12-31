@@ -4,7 +4,7 @@ name: derpish
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
+    paths: ["modules/derpish/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "semantic-layer/ux/pagekit/**", "modules/cloud-trials/conditions/**", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
   push:
     branches: [master]
     paths: ["modules/derpish/**"]
@@ -16,7 +16,7 @@ permissions:
 jobs:
   derpish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15   # 12-30: C91 dated-term delegation brought this job to ~9.8 min, and 10 cancelled passing runs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,6 +38,7 @@ jobs:
           modules/derpish/test_ticketing.py
           modules/derpish/findings/kernel/test_fact_guarantees.py
           modules/derpish/findings/lineage/test_lineage.py
+          modules/derpish/findings/teach-qwen/test_qa1.py
           TESTS
       - name: Views are current
         run: |

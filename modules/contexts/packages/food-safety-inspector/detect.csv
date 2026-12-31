@@ -1,0 +1,7 @@
+kind,text,instead,roles,origin,status
+cue,inspection,,inspector,claude/savant-context,proposed
+cue,temperature log,,inspector,claude/savant-context,proposed
+cue,violation,,inspector,claude/savant-context,proposed
+cue,audit,,inspector,claude/savant-context,proposed
+cue,cold chain,,inspector,claude/savant-context,proposed
+cue,compliance,,inspector,claude/savant-context,proposed

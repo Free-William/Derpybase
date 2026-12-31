@@ -1,0 +1,8 @@
+order,when,mode,why
+1,gpu_present = 0,cpu_only,"No card to share"
+2,heavy_app = 1 and ai_wanted = 1,ai_on_cpu,"Graphics come first; the AI still answers, from the CPU"
+3,outside_ai = 1 and ai_wanted = 0,card_to_pc,"An outside AI is running the show: unload local models"
+4,heavy_app = 1,card_to_pc,"A graphics-heavy app and no local AI wanted: unload idle models"
+5,ai_wanted = 1 and room_mb >= studio_mb,shared,"Both fit"
+6,ai_wanted = 1,ai_holds,"Both want the card and won't fit: the AI keeps it, Studio leans CPU (same answers, plainer drawing)"
+7,,studio_holds,"Nothing else applies: GPU first"

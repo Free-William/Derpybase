@@ -7,3 +7,4 @@ staged,claim,claimed,0,no
 claimed,finish,done,0,yes
 claimed,fail,failed,0,yes
 failed,retry,awaiting-source,1,no
+claimed,recover,failed,0,yes

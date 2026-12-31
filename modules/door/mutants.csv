@@ -1,18 +1,38 @@
-id,file,find,replace,what_breaks,needs
+id,file,find,replace,what_breaks,needs,caught_by
 M1,door.py,"        if g[""device""] != self.device():
             return ""WRONG-DEVICE""","        if False:
-            return ""WRONG-DEVICE""",device binding dropped (a restored key on a re-imaged PC),
-M2,door.py,"        if g[""agent""] != agent:",        if False:,agent binding dropped,
-M3,door.py,"        if self.clock() >= parse(g[""expires""]):",        if False:,expiry ignored,
-M4,door.py,"        if plan_hash(plan) != g[""plan""]:",        if False:,plan binding dropped,
-M5,door.py,"            code = self.check(g, agent, plan)          # again, at the moment of the step","            code = """"",no re-check per step (revoke mid-run ignored),
-M6,door.py,"        if not hmac.compare_digest(self._sign(body), str(g.get(""sig"", """"))):",        if False:,signature not checked,
-M7,door.py,            if not code and dst.exists():,            if False:,taken name only caught by the move itself (an acting state shows for a refused step),
-M8,door.py,            if cur.is_symlink():,            if False:,links followed,symlinks
-M9,door.py,        if not self.enabled():,        if False:,enabled switch ignored,
-M10,door.py,        if back.exists():,        if False:,undo overwrites a taken name,
-M11,door.py,        if len(done) == len(plan):,        if False:,replay not noticed,
-M12,door.py,"        if self.revoked(g[""id""]):",        if False:,revocation ignored,
-M13,door.py,"        bad = [x for x in verbs if v.get(x, {}).get(""tier"") != ""slot""]",        bad = [],grant hands out never/pilot verbs,
-M15,door.py,"        return (""inside"", None) if have_container else (""queued"", ""NO-ISOLATION"")","        return (""inside"", None)",missing container silently runs anyway,
-M16,door.py,"            os.link(src, dst)","            os.replace(src, dst); return",the move primitive overwrites,
+            return ""WRONG-DEVICE""",device binding dropped (a restored key on a re-imaged PC),,challenge
+M2,door.py,"        if g[""agent""] != agent:",        if False:,agent binding dropped,,challenge
+M3,door.py,"        if self.clock() >= parse(g[""expires""]):",        if False:,expiry ignored,,challenge
+M4,door.py,"        if plan_hash(plan) != g[""plan""]:",        if False:,plan binding dropped,,challenge
+M5,door.py,"            code = self.check(g, agent, plan)          # again, at the moment of the step","            code = """"",no re-check per step (revoke mid-run ignored),,challenge
+M6,door.py,"        if not hmac.compare_digest(self._sign(body), str(g.get(""sig"", """"))):",        if False:,signature not checked,,challenge
+M7,door.py,            if not code and dst.exists():,            if False:,taken name only caught by the move itself (an acting state shows for a refused step),,challenge
+M8,door.py,            if cur.is_symlink():,            if False:,links followed,symlinks,challenge
+M9,door.py,        if not self.enabled():,        if False:,enabled switch ignored,,challenge
+M10,door.py,        if back.exists():,        if False:,undo overwrites a taken name,,challenge
+M11,door.py,        if len(done) == len(plan) or self.finished(pid):,        if False:,replay not noticed,,challenge
+M12,door.py,"        if self.revoked(g[""id""]):",        if False:,revocation ignored,,challenge
+M13,door.py,"        bad = [x for x in verbs if v.get(x, {}).get(""tier"") != ""slot""]",        bad = [],grant hands out never/pilot verbs,,challenge
+M15,door.py,"        return (""inside"", None) if have_container else (""queued"", ""NO-ISOLATION"")","        return (""inside"", None)",missing container silently runs anyway,,challenge
+M16,door.py,"            os.link(src, dst)","            os.replace(src, dst); return",the move primitive overwrites,,challenge
+M17,door.py,"            return ""BAD-SIG""                            # nothing to check against: fail closed, never sign with """"",            pass,"C43 F01: no door key, so an empty signature passes",,breakins
+M18,door.py,"        if self.targets().get(g[""target""]) != g[""folder""]:",        if False:,C43 F04a: a pass follows its folder name wherever the owner points it later,,breakins
+M19,door.py,                if code in halts:,"                if code in (""REVOKED"", ""STOPPED"", ""EXPIRED""):",C43 F05b: switching the door off mid-run only refuses steps instead of halting,,breakins
+M20,door.py,        if len(done) == len(plan) or self.finished(pid):,        if len(done) == len(plan):,C43 F05a: a pass that ended with a refusal runs again later,,breakins
+M21,door.py,            if _junction(cur):,            if False:,C43 F03b: Windows junctions followed like plain folders,,breakins
+M22,door.py,"            return never_path(self._real_rel(root, p))",            return False,C43 F03a: moves into and out of the Recycle Bin,,breakins
+M23,door.py,"    def check(self, g, agent, plan):
+        if not well_formed(g, plan):","    def check(self, g, agent, plan):
+        if False:",C43 F05c/F07: malformed passes and repeated step numbers read as real,,breakins
+M24,door.py,"            if r[""sha256""] and hashlib.sha256(here.read_bytes()).hexdigest() != r[""sha256""]:",            if False:,C43 F04c: undo carries back a file edited since the move,,breakins
+M25,door.py,"                return ""move""","                return op[""verb""]",C43 F08a: a rename that changes folders passes as a rename,,breakins
+M26,door.py,"                if not to.exists():
+                    req.rename(to)","                if True:
+                    req.replace(to)",C43 F07a: setting a request aside replaces the agent's earlier .done (replace clobbers on Windows and Linux alike),,breakins
+M27,door.py,"    return part.rstrip("" ."").casefold()",    return part.casefold(),C43R1-F02: 'Recycle Bin.' with a trailing dot (Windows reads it as Recycle Bin) gets past never_paths,,breakins
+M28,door.py,"            if not code and (self._never_real(root, src) or self._never_real(root, dst)):",            if False:,C43R1-F02: an 8.3 short name (RECYCL~1) for a never folder gets past never_paths,,breakins
+M29,door.py,"        except OSError:                                 # open in Excel or Word with no sharing (Windows)",        except ZeroDivisionError:,C43R1-F03: a file locked with no sharing crashes report and undo,,breakins
+M30,door.py,"        if ""\x00"" in op[""src""] or ""\x00"" in op[""dst""]:",        if False:,C43R1-F04: a NUL in a name reads as a step and stalls it in acting (Windows),,breakins
+M31,door.py,"                leaving.add(path_key(r[""dst""]))","                leaving.add(r[""dst""])",C43R1-F05: report calls an undoable folder CONFLICT when the plan spelled a path differently,,breakins
+M32,door.py,"        if known[pilot][""door_enforces""].startswith(""yes""):",        if False:,C43R1-N1: a witness signed as the slot reads as the door's own run,,breakins

@@ -80,7 +80,7 @@ def outcomes(res):
     return {c["occurrence_id"]: c["outcome"] for c in res["per_case"]}
 
 
-def test_scoring(tmp):
+def check_scoring(tmp):
     key = make(os.path.join(tmp, "key"), MINI_KEY)
     # Positive control: the key's own rows score every case right, pass both gates, composite 1.0.
     res = pb.score(run_sub(tmp, "perfect", perfect()), key)
@@ -191,7 +191,7 @@ def test_scoring(tmp):
     return key
 
 
-def test_refusals(tmp, key):
+def check_refusals(tmp, key):
     s = perfect(); s["G4.csv"] = "cutoff_id,payer,service_month,settled_paid_position_cents\nCUT-X,BB,2024-01,\n"
     check("blank cell refused", "blank" in (refused(pb.validate, make(os.path.join(tmp, "b1"), s)) or ""))
     s = perfect(); s["G5.csv"] = s["G5.csv"].replace("15000/1", "15000.00")
@@ -239,7 +239,7 @@ def test_refusals(tmp, key):
     check("an empty case index refused", "no cases" in (refused(pb.score, ok, make(os.path.join(tmp, "k5"), k5)) or ""))
 
 
-def test_correlate(tmp, key):
+def check_correlate(tmp, key):
     def scored(name, fam, files):
         res = pb.score(run_sub(tmp, name, files), key, {"model_family": fam} if fam else {})
         p = os.path.join(tmp, name + ".json")
@@ -274,7 +274,7 @@ def _rekeyed(tmp, path):
     return p
 
 
-def test_packet(tmp):
+def check_packet(tmp):
     out1, out2 = os.path.join(tmp, "packet1"), os.path.join(tmp, "packet2")
     r1 = pb.build_packet(REPO, out1)
     r2 = pb.build_packet(REPO, out2)
@@ -309,10 +309,10 @@ def test_packet(tmp):
 def main():
     tmp = tempfile.mkdtemp(prefix="pinwheel-bench-")
     try:
-        key = test_scoring(tmp)
-        n0 = len(RESULTS); test_refusals(tmp, key); assert len(RESULTS) > n0, "test_refusals recorded no checks"
-        n0 = len(RESULTS); test_correlate(tmp, key); assert len(RESULTS) > n0, "test_correlate recorded no checks"
-        n0 = len(RESULTS); test_packet(tmp); assert len(RESULTS) > n0, "test_packet recorded no checks"
+        key = check_scoring(tmp)
+        n0 = len(RESULTS); check_refusals(tmp, key); assert len(RESULTS) > n0, "check_refusals recorded no checks"
+        n0 = len(RESULTS); check_correlate(tmp, key); assert len(RESULTS) > n0, "check_correlate recorded no checks"
+        n0 = len(RESULTS); check_packet(tmp); assert len(RESULTS) > n0, "check_packet recorded no checks"
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     failed = [r for r in RESULTS if not r[1]]

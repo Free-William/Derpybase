@@ -1,0 +1,6 @@
+id,left,right,keys,cardinality,about
+wd_year_country,wd-year,wd-country,country=country,many to one,Each country-year belongs to one country (the star's main arm)
+wd_facts_country,wd-facts,wd-country,country=country,many to one,"The tall side hangs off the same key, so any fact about a country filters the star"
+wd_facts_indicators,wd-facts,wd-indicators,indicator=indicator,many to one,Each fact row is one series from the dictionary
+wd_borders_country,wd-borders,wd-country,country=country,many to one,The border's own side
+wd_borders_neighbour,wd-borders,wd-country,neighbour=country,many to one,"The border's far side: the same countries in a second role, the edge of the network"

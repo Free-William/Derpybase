@@ -1,0 +1,29 @@
+id,rule,continue_on_errors,rostered_main_only,sessionfinish,expect_receipt_rc,expect_errors,expect_interrupted,expect_runner_rc,why,source
+codex6_collect_err_continue_plain,pytest_receipt_integrity,True,True,,1,1,False,1,Collection error with --continue-on-collection-errors records errors=1 and fails (PR 82 codex-derpy fold6),"if __name__ == ""__main__"":
+    print(""ok"")
+else:
+    raise ValueError(""collection failed"")
+"
+codex6_collect_err_continue_exit0,pytest_receipt_integrity,True,True,0,0,1,False,1,Collection error with --continue-on-collection-errors and pytest_sessionfinish exitstatus=0 must fail closed via pytest_collectreport report.failed (PR 82 codex-derpy fold6),"if __name__ == ""__main__"":
+    print(""ok"")
+else:
+    raise ValueError(""collection failed"")
+"
+codex6_collect_err_continue_exit5,pytest_receipt_integrity,True,True,5,5,1,False,5,Collection error with --continue-on-collection-errors and pytest_sessionfinish exitstatus=5 must fail closed even on a rostered main_only file via pytest_collectreport report.failed (PR 82 codex-derpy fold6),"if __name__ == ""__main__"":
+    print(""ok"")
+else:
+    raise ValueError(""collection failed"")
+"
+codex6_collect_err_stop_exit0,pytest_receipt_integrity,False,True,0,0,1,True,1,Collection error without --continue-on-collection-errors and pytest_sessionfinish exitstatus=0 fails closed via both errors=1 and interrupted=True (PR 82 codex-derpy fold6),"if __name__ == ""__main__"":
+    print(""ok"")
+else:
+    raise ValueError(""collection failed"")
+"
+codex6_collect_err_stop_exit5,pytest_receipt_integrity,False,True,5,5,1,True,5,Collection error without --continue-on-collection-errors and pytest_sessionfinish exitstatus=5 fails closed via both errors=1 and interrupted=True (PR 82 codex-derpy fold6),"if __name__ == ""__main__"":
+    print(""ok"")
+else:
+    raise ValueError(""collection failed"")
+"
+codex6_collect_plain_script_control,zero_collected_requires_row,True,True,,5,0,False,0,Control: clean main_only script with --continue-on-collection-errors has errors=0 and passes (PR 82 codex-derpy fold6),"if __name__ == ""__main__"":
+    print(""ok"")
+"

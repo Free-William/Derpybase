@@ -19,6 +19,7 @@ installed and asked for, never bundled.
 import csv
 import datetime as dt
 import decimal
+import math
 import hashlib
 import json
 import os
@@ -36,7 +37,7 @@ sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder
 import derpybase_mini as k  # noqa: E402
 
 MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
-                  "note", "learned_at", "key_order", "requires_entity_id")
+                  "note", "learned_at", "key_order", "requires_entity_id", "source_declaration")
 ROLES = ("key", "entity_id", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
 ENTITY_ID_MARK = "[derpybase entity_id]"
@@ -132,16 +133,19 @@ def kernel_value(v, itype):
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, dt.datetime):
+        if itype == "date" and v.tzinfo is None and v.time() == dt.time():
+            return v.date().isoformat()
         return v.isoformat()
     if isinstance(v, dt.date):
         return v.isoformat()
     if isinstance(v, decimal.Decimal):
-        return format(decimal.Context(prec=100).normalize(v) if v == v.to_integral() else v, "f")
+        return format(v.to_integral_value() if v.is_finite() and v == v.to_integral_value() else v, "f")
     if isinstance(v, float):
-        if v != v:
-            return None
-        d = decimal.Decimal(repr(v))
-        return format(d, "f") if itype != "int64" else str(int(v))
+        if not math.isfinite(v):
+            return repr(v)
+        if itype == "int64" and v.is_integer():
+            return str(int(v))
+        return format(decimal.Decimal(repr(v)), "f")
     if isinstance(v, int):
         return str(v)
     s = str(v)
@@ -153,7 +157,7 @@ def kernel_value(v, itype):
             return "false"
     if itype in ("decimal", "double") and re.fullmatch(r"\s*-?[0-9]+(\.[0-9]+)?[eE][-+]?[0-9]+\s*", s):
         return format(decimal.Decimal(s.strip()), "f")
-    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s, re.ASCII):
+    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ]00:00:00(?:\.0+)?", s, re.ASCII):
         return s[:10]
     return s
 
@@ -361,7 +365,13 @@ def read_mapping(path):
     latest = {}
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
+            rd = csv.DictReader(f)
+            header = rd.fieldnames or []
+            if len(set(header)) != len(header) or not set(MAPPING_FIELDS[:12]).issubset(header):
+                raise IORefused("%s: invalid mapping header" % path)
+            for r in rd:
+                if None in r or None in r.values() or not r["stream"] or not r["column"]:
+                    raise IORefused("%s: invalid mapping row %d" % (path, rd.line_num))
                 key = (r["stream"], r["column"])
                 row = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
                 req_eid = row["requires_entity_id"].strip()
@@ -470,6 +480,10 @@ def _upgrade_io_store(path):
         query = "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL"
         expected = set(model.execute(query))
         actual = set(old.execute(query))
+        legacy = ("view", "relationships", k.LEGACY_RELATIONSHIPS)
+        if legacy in actual:
+            actual.remove(legacy)
+            actual.add(("view", "relationships", k.RELATIONSHIPS))
         if actual != expected:
             # The last pre-rules intake layout differs by this table alone.
             rules = next(row for row in expected if row[:2] == ("table", "store_rules"))
@@ -482,6 +496,7 @@ def _upgrade_io_store(path):
         # SQLite does not bind PRAGMA values. Only stamp the layout checked here.
         if k.STORE_VERSION != 4:
             return False
+        k._backfill_hold_order(old)
         old.execute("PRAGMA user_version = 4")
         old.commit()
         return True
@@ -531,7 +546,7 @@ def dictionary(conn):
     return {r[0]: dict(zip(cols, r)) for r in cur.fetchall()}
 
 
-_USERINFO = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*):[^@\s]*@", re.I)
+_USERINFO = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*):[^/?#\s]*@", re.I)
 _QSECRET = re.compile(r"([?&](?:password|sslpassword|passfile)=)[^&\s'\"]*", re.I)
 
 

@@ -1,0 +1,6 @@
+lane,order,label,sql,about
+ED,1,ER visit,"SELECT member, day, day FROM a_ed","an emergency visit with no admission (a_ed, one row per visit day)"
+IP,2,Hospital stay,"SELECT member, admit, discharge FROM a_stay WHERE kind = 'IP'","an inpatient stay after transfers are joined into one (a_stay)"
+IRF,3,Rehab hospital,"SELECT member, admit, discharge FROM a_stay WHERE kind IN ('IRF', 'LTCH')","inpatient rehab or long-term acute care (a_stay)"
+SNF,4,Nursing facility,"SELECT member, admit, discharge FROM a_stay WHERE kind = 'SNF'","a skilled nursing stay (a_stay)"
+HOSPICE,5,Hospice,"SELECT member, admit, discharge FROM a_stay WHERE kind = 'HOSPICE'","hospice care (a_stay)"

@@ -60,8 +60,8 @@ class FifoDays(unittest.TestCase):
                 raise ValueError(row)
         target = "dated wait", "business"
         namespace = {}
-        exec(compiler.to_python(lang, *target), namespace)
-        cls.paths = [compiler.load_python(lang, *target), namespace["answer"],
+        exec(compiler.to_python(lang, *target, data="sandbox"), namespace)
+        cls.paths = [compiler.load_python(lang, *target, data="sandbox"), namespace["answer"],
                      lambda rows: derpish.run(lang, *target, dict(list=rows), data="sandbox")]
 
     def verify(self, rows, expected):

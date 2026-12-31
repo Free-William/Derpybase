@@ -123,7 +123,7 @@ def save(d, facts, source="typed by me", origin="supplied"):
         old = read(d)
         latest = max((r["learned_at"] for r in old), default="")
         now = max(dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"), latest.rstrip("Z"))
-        batch = "%04d-%s" % (len({r["batch"] for r in old}) + 1, re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-"))
+        batch = "%04d-%s" % (max((int(r["batch"].split("-")[0]) for r in old if r["batch"].split("-")[0].isdigit()), default=0) + 1, re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-"))
         scratch = tempfile.mkdtemp(prefix=".save-", dir=d)
         try:
             with open(os.path.join(scratch, "rows.csv"), "w", newline="", encoding="utf-8") as f:
@@ -173,10 +173,9 @@ def new(d, example=False):
 
 
 def proposed(data, entity):
-    """What is still only proposed about an entity: its values, and the links from it."""
+    """What is still only proposed about an entity: its own values. Each link requires its own decision."""
     cur = [r for r in data["store"] if not r["superseded_at"] and r["approval"] == "proposed"]
-    mine = {r["entity"] for r in cur if r["attr"] == "from" and r["value"] == entity}
-    return [(r["entity"], r["attr"], r["value"]) for r in cur if r["entity"] == entity or r["entity"] in mine]
+    return [(r["entity"], r["attr"], r["value"]) for r in cur if r["entity"] == entity]
 
 
 def to_text(lines):
@@ -197,6 +196,21 @@ def missing_profile(conn):
     return out
 
 
+def inside(d, *parts):
+    path = os.path.join(d, *parts)
+    root = os.path.realpath(d)
+    if os.path.commonpath([root, os.path.realpath(path)]) != root or os.path.realpath(path) == root:
+        raise ValueError("output must be inside this dossier")
+    return path
+
+
+def output_id(entity, kind):
+    prefix, sep, name = entity.partition(":")
+    if prefix != kind or not sep or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", name) or name.endswith("."):
+        raise ValueError("invalid output identifier: " + entity)
+    return name
+
+
 def tailor(d, application=None):
     """A resume and a cover letter per open application (or the one named), as Markdown files."""
     conn, data, _ = build(d)
@@ -206,13 +220,13 @@ def tailor(d, application=None):
     ents = rowapp.state(conn, approved=True)[0]
     rowapp.compute(ents, {"today": data["today"], "ents": ents, "incoming": {}, "outgoing": {}},
                    [c for c in data["computed"] if c["name"] == "open"])
-    out = os.path.join(d, "out", "documents")
+    out = inside(d, "out", "documents")
     os.makedirs(out, exist_ok=True)
     wrote = []
     for name in ("resume", "letter"):
         for subject, lines in data["docs"][name]["subjects"].items():
             if application == subject or application is None and ents.get(subject, {}).get("open"):
-                wrote.append(os.path.join(out, "%s-%s.md" % (subject.split(":")[1], name)))
+                wrote.append(inside(out, "%s-%s.md" % (output_id(subject, "application"), name)))
                 with open(wrote[-1], "w", encoding="utf-8") as f:
                     f.write(to_text(lines))
     if not wrote:
@@ -226,6 +240,8 @@ def brief(d, application=None):
     only shape an answer may take. Whatever comes back is loaded as inferred, so the gate keeps it proposed."""
     conn, data, _ = build(d)
     ents, _, outgoing = rowapp.state(conn, approved=True)
+    if application is not None and ents.get(application, {}).get("kind") != "application":
+        raise ValueError("no approved application called %s" % application)
     mine = [e for e in ents.values() if e.get("kind") not in ("example", "trait", None)
             and (e["kind"] != "application" or application in (None, e["id"]))]
     out = ["# A brief for an AI helper", "",
@@ -241,7 +257,7 @@ def brief(d, application=None):
     for e in sorted(mine, key=lambda e: e["id"]):
         out += ['%s,%s,"%s"' % (e["id"], a, str(v).replace('"', '""')) for a, v in e.items() if a not in ("id", "_since")]
         out += ["%s,link:%s,%s" % (e["id"], ed["kind"], ed["to"]) for ed in outgoing.get(e["id"], [])]
-    path = os.path.join(d, "out", "brief%s.md" % ("-" + application.split(":")[1] if application else ""))
+    path = inside(d, "out", "brief%s.md" % ("-" + output_id(application, "application") if application else ""))
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
     return path
@@ -269,7 +285,7 @@ def scaffold(d, idea):
         raise ValueError("no approved idea called %s (ideas: %s)" % (
             idea, ", ".join(sorted(e["id"] for e in ents.values() if e.get("kind") == "idea")) or "none yet"))
     parts = [ed["to"].split(":")[1] for ed in outgoing.get(idea, []) if ed["kind"] == "has"]
-    out = os.path.join(d, "solutions", idea.split(":")[1])
+    out = inside(d, "solutions", output_id(idea, "idea"))
     os.makedirs(out, exist_ok=True)
     today = dt.date.today().isoformat()
     files = {"app.csv": ["key,value", 'title,"%s"' % ents[idea]["name"].replace('"', '""'),
@@ -313,7 +329,7 @@ def scaffold(d, idea):
         "", "    python apps/rowapp/rowapp.py %s" % out, "",
         "from your DERPYBase folder. The closest worked examples are in your dossier's *Blueprint for an idea* view."]
     for name, lines in files.items():
-        with open(os.path.join(out, name), "w", encoding="utf-8", newline="") as f:
+        with open(inside(out, name), "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(lines) + "\n")
     _, built = rowapp.build(out)
     page = rowapp.write_page(out, built)
@@ -346,7 +362,7 @@ def main(argv):
     elif cmd == "add" and args:
         kind, fields = args[0], pairs(args[1:])
         kinds = TERMS["kind"]["allowed"].split("|")
-        if kind not in kinds:
+        if kind not in kinds or kind in ("trait", "example"):
             close = difflib.get_close_matches(kind, kinds, 1)
             raise ValueError("a dossier has no '%s'.%s It keeps: %s" % (kind, " Did you mean '%s'?" % close[0] if close else "",
                                                                        ", ".join(k for k in kinds if k not in ("example", "trait"))))
@@ -367,6 +383,8 @@ def main(argv):
     elif cmd == "take" and args:
         if not os.path.isfile(args[0]):
             raise ValueError("no file %s" % args[0])
+        if "--mine" in flags and "--ai" in flags:
+            raise ValueError("choose only one source for these rows")
         ai, name = "--ai" in flags, os.path.basename(args[0])
         rows = [r for r in rowapp.read_csv(args[0]) if (r.get("entity") or "").strip()]
         page, held = save(d, [(r["entity"].strip(), r["attr"].strip(), r["value"]) for r in rows],

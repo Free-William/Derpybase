@@ -12,3 +12,4 @@ marks_max_pixels,4000000,"A chart bigger than this many device pixels stays plai
 marks_label_pad,2,"Text is cut out of the light with this many pixels of margin, so glow never sits on a label or a value."
 marks_seam_cut,2.6,"Stacked-area seams cut this width out of the WebGL2 light overlay so adjacent bands keep >=3:1 contrast in lit mode."
 marks_flow_case,4.2,"Flow-ribbon casing total extra width (2.1 px each side) cleared from lower ribbons' WebGL2 light at crossings so crossing ribbons keep >=3:1 contrast."
+card_key,derpy.card,"Where the video-card mode (rows/share.csv) is kept in localStorage, so it holds across pages until gpushare.py or the person changes it. ?card=MODE in the address wins"

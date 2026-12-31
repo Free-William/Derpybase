@@ -9,15 +9,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -
 # than add a second user with the same id, which fails the build.
 RUN (id -u 1000 >/dev/null 2>&1 || useradd -m -u 1000 user) && mkdir -p /home/user/app /home/user/.cache && chown -R 1000:1000 /home/user
 WORKDIR /home/user/app
-COPY --chown=1000:1000 kernel/derpybase_mini.py kernel/
-COPY --chown=1000:1000 kernel/rows/ kernel/rows/
-COPY --chown=1000:1000 kernel/examples/ kernel/examples/
-COPY --chown=1000:1000 modules/sandbox-mcp/ modules/sandbox-mcp/
+# The app is copied as root, so the running user (1000) can read it but never change it (C49-F09).
+COPY kernel/derpybase_mini.py kernel/
+COPY kernel/rows/ kernel/rows/
+COPY kernel/examples/ kernel/examples/
+COPY modules/sandbox-mcp/ modules/sandbox-mcp/
 # The apps that are folders, from site/apps.csv (the preview site ships the same ones), as the deploy staged them in
 # _apps/ (python3 site/build_site.py --apps-only builds the ones made from rows and drops tests and scripts): /apps lists them
-COPY --chown=1000:1000 site/apps.csv site/
-COPY --chown=1000:1000 _apps/ _apps/
-COPY --chown=1000:1000 semantic-layer/ux/studio.html semantic-layer/ux/pipeline.html semantic-layer/ux/explain.html semantic-layer/ux/architecture.html semantic-layer/ux/tall_table.html semantic-layer/ux/
+COPY site/apps.csv site/
+COPY _apps/ _apps/
+COPY semantic-layer/ux/studio.html semantic-layer/ux/pipeline.html semantic-layer/ux/explain.html semantic-layer/ux/architecture.html semantic-layer/ux/tall_table.html semantic-layer/ux/
 USER 1000
 # llama-server's own libraries (libllama-server-impl.so and friends) sit beside it in /app; the base image found them only
 # because it ran from /app. /health showed exit 127 "cannot open shared object file" without this.

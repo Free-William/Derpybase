@@ -72,7 +72,7 @@ class Station(unittest.TestCase):
             key = name, 'business/bike station'
             row = lang.programs[key]
             self.assertEqual((row['approval'], row['origin'], row['approved_by']), ('proposed', 'inferred', ''))
-            fn = compiler.load_python(lang, *key)
+            fn = compiler.load_python(lang, *key, data="sandbox")
             sql = compiler.checked_sql(db, 'bikes', lang, *key, data='sandbox', order_col='seq')
             for (values, best), (answer, *holds) in zip(cases, db.execute(sql), strict=True):
                 line = dict(zip(fields, values))

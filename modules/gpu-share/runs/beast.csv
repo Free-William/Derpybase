@@ -1,0 +1,14 @@
+utc,scope,nvidia_smi,ollama,mode,rule
+2026-12-30T19:29:52.603960+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:30:07.639385+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:30:22.674134+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:30:37.704257+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:30:52.713268+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:31:07.735461+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:31:22.744921+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:31:37.752447+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:31:52.760253+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:32:07.767439+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:32:22.776163+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:32:37.828651+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1
+2026-12-30T19:32:52.841271+00:00,container_only,unavailable,unreachable_loopback,cpu_only,1

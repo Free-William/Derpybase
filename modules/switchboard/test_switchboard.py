@@ -53,6 +53,8 @@ def ledger(f, name):
 
 
 class Files(unittest.TestCase):
+    batch_name = "codex.000001.0123456789ab.csv"
+
     def test_empty_stage_and_busy_rename_get_fresh_names(self):
         with tempfile.TemporaryDirectory() as folder:
             bus = sb.FolderBus(folder, clock=Clock())
@@ -73,13 +75,13 @@ class Files(unittest.TestCase):
                 rename(path, final)
 
             with mock.patch.object(os, "utime", sync), mock.patch.object(os, "replace", commit):
-                self.assertEqual(bus.write("batch", b"whole"), "batch")
+                self.assertEqual(bus.write(self.batch_name, b"whole"), self.batch_name)
             self.assertEqual(len(set(staged)), 3)
-            self.assertEqual(os.listdir(folder), ["batch"])
-            final = os.path.join(folder, "batch")
+            self.assertEqual(os.listdir(folder), [self.batch_name])
+            final = os.path.join(folder, self.batch_name)
             self.assertEqual(os.path.getmtime(final), T0)
             with self.assertRaises(FileExistsError):
-                bus.write("batch", b"other")
+                bus.write(self.batch_name, b"other")
             with open(final, "rb") as f:
                 self.assertEqual(f.read(), b"whole")
 
@@ -88,7 +90,7 @@ class Files(unittest.TestCase):
             bus = sb.FolderBus(folder)
             with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename:
                 with self.assertRaisesRegex(PermissionError, "busy"):
-                    bus.write("batch", b"whole")
+                    bus.write(self.batch_name, b"whole")
             self.assertEqual(rename.call_count, 3)
             self.assertEqual(os.listdir(folder), [])
 
@@ -103,10 +105,10 @@ class Files(unittest.TestCase):
                 touch(path, times)
 
             with mock.patch.object(os, "utime", resize), mock.patch.object(sb.time, "sleep") as pause:
-                bus.write("batch", b"whole")
+                bus.write(self.batch_name, b"whole")
             self.assertEqual(pause.call_args_list, [mock.call(0.1), mock.call(0.2)])
-            self.assertEqual(os.listdir(folder), ["batch"])
-            with open(os.path.join(folder, "batch"), "rb") as f:
+            self.assertEqual(os.listdir(folder), [self.batch_name])
+            with open(os.path.join(folder, self.batch_name), "rb") as f:
                 self.assertEqual(f.read(), b"whole")
 
     def test_locked_remnant_invisible_to_both_readers(self):
@@ -139,7 +141,7 @@ class Files(unittest.TestCase):
     def test_final_arriving_during_backoff_survives(self):
         with tempfile.TemporaryDirectory() as folder:
             bus = sb.FolderBus(folder)
-            final = os.path.join(folder, "batch")
+            final = os.path.join(folder, self.batch_name)
 
             def arrive(delay):
                 with open(final, "xb") as f:
@@ -148,7 +150,7 @@ class Files(unittest.TestCase):
             with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename, \
                     mock.patch.object(sb.time, "sleep", arrive):
                 with self.assertRaises(FileExistsError):
-                    bus.write("batch", b"later")
+                    bus.write(self.batch_name, b"later")
             self.assertEqual(rename.call_count, 1)
             with open(final, "rb") as f:
                 self.assertEqual(f.read(), b"earlier")
@@ -741,6 +743,33 @@ class BadFiles(unittest.TestCase):
 
 
 class SharedSelves(unittest.TestCase):
+    def test_self_guard_reasons(self):
+        bus, clock = new_bus()
+        head = b"entity,attr,value,origin,from_source,from_learned_at\n"
+        row = b",supplied,member:will,2026-12-04T03:00:00Z\n"
+        with self.assertRaisesRegex(ValueError, "isn't a colour"):
+            sb.import_self(bus, "will", head + b"community:kite,colour,red" + row)
+        sb.publish(bus, "will", [("member:localwriter", "home", "community:kite", "supplied"),
+                                 ("member:localwriter", "writer", "yes", "supplied"),
+                                 ("member:localwriter", "kind", "member", "supplied")], written_at=clock.at(1))
+        self.assertEqual(sb.current(sb.fold_bus(bus))["member:localwriter"]["writer"], "yes")
+        with self.assertRaisesRegex(ValueError, "already belongs here"):
+            sb.import_self(bus, "will", head + b"community:kite,kind,community" + row
+                           + b"member:localwriter,home,community:kite" + row)
+
+    def test_impossible_date_in_complete_batch(self):
+        bus, clock = new_bus()
+        name, data = sb.encode("zed", 1, "genesis", "0000-00-00T00:00:00Z",
+                               [("msg:zed/1", "body", "hi", "supplied")])
+        bus.write(name, data)
+        self.assertEqual(sb.order_key(dict(name=name, data=data))[0], 0)
+        try:
+            result = sb.fold(bus.entries())
+        except ValueError as exc:
+            self.fail(f"bad batch poisoned the fold: {exc}")
+        self.assertEqual(ledger(result, name)["state"], "waiting")
+        self.assertIn("member:will", sb.current(result))
+
     def test_a_self_travels_to_another_derpybase_and_back(self):
         a, ca = new_bus()
         sb.keep(a, "argon", "kite", "chess", "Kite's chess openings", "memory", written_at=ca.at(1))
@@ -990,6 +1019,65 @@ class Loop(unittest.TestCase):
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "running")
 
 
+class Audit3Listing(unittest.TestCase):
+    """AG-P1-11 (audit3): a listing written by Windows PowerShell 5.1 (UTF-8 with a BOM) folds; a listed name is
+    only ever a file in the downloads folder; one parser reads the #batch rows; a started claim's command never
+    goes through a shell on POSIX, and its title can't carry shell syntax on Windows."""
+
+    def test_a_listing_with_a_bom_folds(self):
+        with tempfile.TemporaryDirectory() as d:
+            name, data = sb.encode("codex", 1, "genesis", "2026-12-04T03:00:00Z", [("beat:codex", "pulse", "x", "supplied")])
+            with open(os.path.join(d, name), "wb") as f:
+                f.write(data)
+            listing = os.path.join(d, "listing.json")
+            with open(listing, "w", encoding="utf-8-sig") as f:
+                json.dump([{"Name": name, "ID": "1", "Metadata": {"btime": "2026-12-04T03:00:00Z"}}], f)
+            self.assertEqual([e["name"] for e in sb.ListingBus(listing, d).entries()], [name])
+
+    def test_a_listed_name_never_leaves_the_downloads_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = os.path.join(root, "files")
+            os.makedirs(d)
+            with open(os.path.join(root, "secret.csv"), "w") as f:
+                f.write("entity,attr,value,origin\nsecret,x,y,supplied\n")
+            listing = os.path.join(root, "listing.json")
+            names = ["../secret.csv", os.path.join(root, "secret.csv"), "sub/../../secret.csv", "..\\secret.csv"]
+            with open(listing, "w", encoding="utf-8") as f:
+                json.dump([{"name": n, "id": n, "createdTime": "2026-12-04T03:00:00Z"} for n in names], f)
+            self.assertEqual(sb.ListingBus(listing, d).entries(), [])
+
+    def test_one_parser_reads_the_batch_rows(self):
+        name, data = sb.encode("codex", 1, "genesis", "2026-12-04T03:00:00Z", [("beat:codex", "pulse", "x", "supplied")])
+        for bad in (data.replace(b"#batch,seen,1,supplied\n", b"#batch,seen,1,supplied\n#batch,seen,99,supplied\n"),
+                    data + b"#batch,seen,99,supplied\n"):
+            n = "codex.000001.%s.csv" % sb.sha(bad)[:12]
+            with self.assertRaisesRegex(ValueError, "batch metadata"):
+                sb.decode(n, bad)
+            self.assertEqual(sb.seen_of(bad, n), 0)
+        # P71 uses the same CSV parser for both reads, including ordinary CSV quoting.
+        quoted = data.replace(b"#batch,written_at,", b'"#batch",written_at,')
+        n = "codex.000001.%s.csv" % sb.sha(quoted)[:12]
+        self.assertEqual(sb.decode(n, quoted)[0], sb.decode(name, data)[0])
+        self.assertEqual(sb.seen_of(quoted, n), 1)
+
+    def test_a_started_claim_runs_without_a_shell(self):
+        bus, c = new_bus()
+        w = sb.post_work(bus, "will", "x; touch /tmp/pwned `id` $(id)", "box:beast", written_at=c.at(1), tier="premium")
+        sb.change(bus, "beast-claude", w, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=c.at(2))
+        c.at(3)
+        sb.tick(bus, "steward", now=c.t)
+        c.at(5)
+        with mock.patch("subprocess.Popen") as popen:
+            r = sb.tick(bus, "beast-claude", run="agent --task \"the work\"", now=c.t)
+        self.assertIn("started " + w, r["did"])
+        args, kw = popen.call_args
+        if os.name != "nt":
+            self.assertEqual(args[0], ["agent", "--task", "the work"])
+            self.assertFalse(kw.get("shell"))
+        self.assertFalse(set("`$;&|<>^%!\"") & set(kw["env"]["SWITCHBOARD_TITLE"]))
+        self.assertIn("touch /tmp/pwned", kw["env"]["SWITCHBOARD_TITLE"])
+
+
 class History(unittest.TestCase):
     """A big bus folds from a checkpoint and keeps its older files in a history folder, with the same result as
     folding every file from the beginning (Antigravity on DERPY found the five-minute check taking an hour at
@@ -1167,18 +1255,18 @@ class Demo(unittest.TestCase):
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
-await p.goto('file://'+process.argv[1]);
+await p.goto(require('url').pathToFileURL(process.argv[1]).href);
 const r=await p.evaluate(()=>({homes:document.querySelectorAll('#gang .home').length,said:document.querySelectorAll('#gang .home:not(.quiet)').length,
  cards:document.querySelectorAll('#board .w').length,selves:document.querySelectorAll('#selves .self').length,itches:document.querySelectorAll('#itches .msg').length,
  people:document.querySelectorAll('#village svg g[data-writer]').length,residents:document.querySelectorAll('#village svg g[data-resident]').length,dots:document.querySelectorAll('#bus circle').length,
  holds:document.querySelectorAll('#holds .h').length}));
 const s=document=>0;await p.evaluate(()=>{const s=document.getElementById('t');s.value=0;s.oninput()});
 const early=await p.evaluate(()=>document.querySelectorAll('#board .w').length);
-await p.goto('file://'+process.argv[2]);
+await p.goto(require('url').pathToFileURL(process.argv[2]).href);
 const app=await p.evaluate(()=>document.body.innerText.length);
 console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
         res = subprocess.run(["node", "-e", js, page, os.path.join(out, "app.html")], capture_output=True, text=True,
-                             cwd=tempfile.gettempdir())
+                             cwd=HERE)
         self.assertEqual(res.returncode, 0, res.stderr)
         got = json.loads(res.stdout.strip().splitlines()[-1])
         self.assertEqual(got["errs"], [])
@@ -1202,7 +1290,7 @@ console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const res={};
 for(const rm of ['no-preference','reduce']){const p=await b.newPage({reducedMotion:rm});p.on('pageerror',e=>errs.push(e.message));
- await p.addInitScript(()=>localStorage.setItem('sb-sound','on'));await p.goto('file://'+process.argv[1]);
+ await p.addInitScript(()=>localStorage.setItem('sb-sound','on'));await p.goto(require('url').pathToFileURL(process.argv[1]).href);
  await p.keyboard.press('Home');const seen=new Set(),caps=[];let rings=0,fx=0;
  for(let i=0;i<80;i++){await p.keyboard.press('ArrowRight');const r=await p.evaluate(()=>({t:[...document.querySelectorAll('#log .toast')].map(t=>t.textContent),
    rings:document.querySelectorAll('#bus .ring').length,fx:document.getElementById('vfx').childElementCount}));r.t.forEach(x=>caps.push(x));rings=Math.max(rings,r.rings);fx=Math.max(fx,r.fx)}
@@ -1210,7 +1298,7 @@ for(const rm of ['no-preference','reduce']){const p=await b.newPage({reducedMoti
  res[rm]={names:[...new Set(log)],caps:[...new Set(caps)].length,rings,fx,wav:wav.length,marks:await p.evaluate(()=>document.querySelectorAll('#marks rect').length),
   keys:await p.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'m',bubbles:true}));return SND.on})};await p.close()}
 console.log(JSON.stringify({res,errs}));await b.close()})();"""
-        r = subprocess.run(["node", "-e", js, page], capture_output=True, text=True, cwd=tempfile.gettempdir())
+        r = subprocess.run(["node", "-e", js, page], capture_output=True, text=True, cwd=HERE)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout.strip().splitlines()[-1])
         self.assertEqual(got["errs"], [])

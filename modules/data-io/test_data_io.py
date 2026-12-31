@@ -826,7 +826,204 @@ class Readers(Base):
 
 # ------------------------------------------------------------------------------------------------ plan, approve, load
 
+class IntakeExportRules(Base):
+    def test_receipt_preflight(self):
+        stream = readers.read_csv(self.csv_source())
+        stream.name = "sub/nested"
+        with mock.patch.object(readers, "open_source", return_value=(["csv"], [stream])):
+            with self.assertRaisesRegex(ioc.IORefused, "receipt"):
+                bring_in.load("source", os.path.join(self.tmp, "mapping.csv"), self.store_path, out_dir=self.tmp)
+        self.assertFalse(os.path.exists(self.store_path))
+
+    def test_replay_metadata(self):
+        src = self.csv_source()
+        path, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        side = write(src + "-metadata.json", "{}")
+        with self.assertRaisesRegex(ioc.IORefused, "changed"):
+            bring_in.view(path, "fills")
+        with self.assertRaisesRegex(ioc.IORefused, "changed"):
+            bring_in.promote(path, "fills.days_supply", self.store_path)
+        os.remove(side)
+        self.assertTrue(bring_in.view(path, "fills")[1])
+
+    def test_export_identity(self):
+        def fact(a, v, start=None):
+            return dict(entity="doc:abc", attr=a, value=v, valid_from=start, valid_to=None, approval="approved")
+        data = [fact("doc_amount", "100", "2026-06-01"), fact("doc_amount", "50"), fact("id", "other")]
+        terms = {a: dict(attr=a, approval="approved", type="text") for a in ("doc_amount", "id")}
+        with mock.patch.object(send_out, "_rows", return_value=data), \
+                mock.patch.object(send_out, "_source_order", return_value=({}, {})), \
+                mock.patch.object(send_out, "_open_holds", return_value=[dict(entity="term:x"), dict(entity="edge:y")]), \
+                mock.patch.object(ioc, "dictionary", return_value=terms):
+            self.assertEqual([t.name for t in send_out.wide_tables(None)], ["doc"])
+            t, d = send_out.select(None, kinds=["doc"])
+            self.assertEqual((t.rows[0]["id"], t.rows[0]["amount"]), ("abc", "100"))
+            self.assertIn("other", t.rows[0].values())
+            self.assertEqual({r["attr"] for r in d.rows}, set(terms))
+            terms["id"]["approval"] = "proposed"
+            with self.assertRaisesRegex(ioc.IORefused, "term:id"):
+                send_out.select(None, approved_only=True)
+
+    def test_sqlite_destination_preflight(self):
+        tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
+        path = os.path.join(self.tmp, "export.db")
+        send_out.write_sqlite([tab], path)
+        with self.subTest("alias"), self.assertRaisesRegex(ioc.IORefused, "over the source store"):
+            send_out.send(path, "sqlite:///" + path)
+        tab.name = "Doc"
+        send_out.write_sqlite([tab], path)
+        with self.subTest("case"), contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT DISTINCT tbl FROM _derpy_comments").fetchall(), [("Doc",)])
+        tab.name = "Straße"
+        send_out.write_sqlite([tab], path)
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.execute("CREATE TABLE STRASSE (original TEXT)")
+        tab.name = "STRASSE"
+        with self.assertRaisesRegex(ioc.IORefused, "does not own"):
+            send_out.write_sqlite([tab], path)
+        with open(path, "wb") as f:
+            f.write(b"plain text" * 50)
+        with self.assertRaises(ioc.IORefused):
+            send_out.write_sqlite([tab], path)
+        with open(path, "rb") as f:
+            self.assertEqual(f.read(), b"plain text" * 50)
+
+    def test_upgrade_declared_code_and_inferred_comment(self):
+        c = dict(name="status", type="string", comment="Vendor status")
+        stream = ioc.Stream("visits", [c], [{"status": "open"}])
+        row, = bring_in.plan([stream])
+        old = dict(row, type="code", status="approved", origin="declared",
+                   allowed="open|closed", source_declaration="")
+        upgraded, = bring_in.plan([stream], previous={("visits", "status"): old})
+        self.assertEqual((upgraded["status"], upgraded["allowed"]), ("approved", "open|closed"))
+        c.update(type="int64")
+        self.assertEqual(bring_in.plan([stream])[0]["source_declaration"], row["source_declaration"])
+
+    def test_sqlite_type_is_declared(self):
+        path = os.path.join(self.tmp, "typed.sqlite")
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.execute("create table visits (amount INTEGER)")
+        stream, = readers.read_database("sqlite:///" + path)[1]
+        self.assertTrue(stream.columns[0].get("declared_type"))
+
+    def test_repeat_person_decision(self):
+        s = ioc.Stream("visits", [dict(name="status", type="string", declared_type=True,
+                                       comment="Vendor status")], [{"status": "open"}])
+        path = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(path, bring_in.plan([s]))
+        bring_in.approve_codes(path, "visits.status", [dict(code="open"), dict(code="closed")],
+                               meaning="Clinic status")
+        previous = ioc.read_mapping(path)
+        row, = bring_in.plan([s], previous=previous)
+        self.assertEqual((row["status"], row["meaning"], row["allowed"]),
+                         ("approved", "Clinic status", "open|closed"))
+        legacy = dict(previous["visits", "status"])
+        legacy.pop("source_declaration")
+        migrated, = bring_in.plan([s], previous={("visits", "status"): legacy})
+        self.assertEqual(migrated, row)
+        s.columns[0]["comment"] = "Revised vendor status"
+        changed, = bring_in.plan([s], previous=previous)
+        self.assertEqual(changed["status"], "proposed")
+        s.columns[0].update(comment="Vendor status", type="boolean")
+        for _ in range(2):
+            row, = bring_in.plan([s], previous=previous)
+            self.assertEqual((row["status"], row["type"], row["allowed"]), ("proposed", "code", "false|true"))
+            previous = {("visits", "status"): row}
+
+    def test_destination_ownership(self):
+        tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
+        path = os.path.join(self.tmp, "export.db")
+        send_out.write_sqlite([tab], path)
+        send_out.write_sqlite([tab], path)
+        with contextlib.closing(sqlite3.connect(self.store_path)) as db:
+            db.execute("CREATE TABLE doc (original TEXT)")
+            with self.assertRaises(ioc.IORefused):
+                send_out.write_sqlite([tab], self.store_path)
+            db.execute("SELECT original FROM doc")
+        tab.rows = [{"v": "one\n\\.\ntwo"}]
+        with mock.patch.object(send_out.shutil, "which", return_value="psql"), \
+                mock.patch.object(send_out.subprocess, "run") as run:
+            with self.assertRaisesRegex(ioc.IORefused, "end marker"):
+                send_out.write_postgres([tab], "postgresql://localhost/test?schema=sample", self.tmp)
+            run.assert_not_called()
+
+    def test_declarations_and_person_review(self):
+        s = ioc.Stream("orders", [dict(name="qty", type="int64", comment="Quantity")], [{"qty": "1"}])
+        mapping = {("orders", "qty"): bring_in.plan([s])[0]}
+        with contextlib.closing(k.connect(approval="person", real_clock=False)) as db:
+            with self.assertRaisesRegex(ioc.IORefused, "dictionary"):
+                bring_in.load_stream(db, s, mapping, "csv")
+            bring_in.propose_terms(db, s, mapping, "csv", "2026-01-01T00:00Z")
+            self.assertEqual(ioc.dictionary(db)["qty"]["approval"], "proposed")
+            self.assertFalse(db.execute("SELECT 1 FROM current WHERE entity LIKE 'orders:%'").fetchone())
+            k.approve(db, "term:qty", "tester", "review1", "2026-01-02T00:00Z")
+            bring_in.load_stream(db, s, mapping, "csv", "2026-01-03T00:00Z")
+        s.columns[0].update(type="string", comment="Other")
+        self.assertEqual(bring_in.plan([s], previous=mapping)[0]["status"], "proposed")
+        s = readers.read_csv(self.csv_source("id,valid_from,effective_date,qty\n1,2026-01-01,2026-02-01,3\n"))
+        rows = {(s.name, r["column"]): dict(r, status="approved") for r in bring_in.plan([s])}
+        with contextlib.closing(k.connect()) as db, self.assertRaisesRegex(ioc.IORefused, "multiple approved"):
+            bring_in.load_stream(db, s, rows, "csv")
+
+    def test_stream_identity(self):
+        src = self.csv_source(name="sales.2026.csv")
+        path, _ = self.bring(src, approvals=[("sales.2026.fill_id", {}), ("sales.2026.paid_amt", {})])
+        bring_in.promote(path, "sales.2026.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z")
+        self.csv_source('{"qty":1}\n', "sales.2026.jsonl")
+        with self.assertRaisesRegex(ioc.IORefused, "duplicate stream"):
+            readers.open_source(os.path.dirname(src))
+        with self.assertRaises(ioc.IORefused):
+            readers._flat({"meta": {}}, "sample")
+        catalogs = [dict(type="CATALOG", catalog=dict(streams=[dict(name="s", json_schema=dict(
+            properties={"qty": {"type": typ}}))])) for typ in ("integer", ["integer", "null"])]
+        source = self.csv_source("\n".join(map(json.dumps, catalogs)), "feed.airbyte.jsonl")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte"):
+            readers.read_airbyte(source)
+
+    def test_scoped_levels(self):
+        path, _ = self.bring(self.csv_source())
+        row = dict(ioc.read_mapping(path)["fills", "paid_amt"], stream="other")
+        ioc.append_mapping(path, [row])
+        delivery = dict(stream="other", columns="paid_amt")
+        with mock.patch.object(bring_in, "read_deliveries", return_value=[delivery]):
+            self.assertEqual(bring_in.column_levels(path, self.store_path), [("other", "paid_amt", "virtual")])
+
+    def test_input_errors(self):
+        self.assertEqual(ioc.redact("postgresql://user:one@two@localhost/db"), "postgresql://user:***@localhost/db")
+        with self.assertRaises(ioc.IORefused):
+            ioc.read_mapping(self.csv_source("bad\nx\n"))
+        with self.assertRaises(ioc.IORefused):
+            readers.open_source(self.csv_source("", "empty.jsonl"))
+        src = self.csv_source()
+        for meta in [dict(dialect=dict(delimiter=",,")), dict(tableSchema=dict(columns=[dict(name="id", datatype="other")]))]:
+            write(src + "-metadata.json", json.dumps(meta))
+            with self.assertRaises(ioc.IORefused):
+                readers.read_csv(src)
+
+
 class BringIn(Base):
+    def test_exact_source_values(self):
+        digits = "1" + "0" * 104 + "7"
+        for value, typ, want in [(1.9, "int64", "1.9"), (2., "int64", "2"),
+                                 (float("nan"), "decimal", "nan"), (float("inf"), "int64", "inf"),
+                                 (decimal.Decimal(digits), "decimal", digits),
+                                 (dt.datetime(2026, 1, 15), "date", "2026-01-15"),
+                                 ("2026-01-15 junk", "date", "2026-01-15 junk"),
+                                 ("2026-01-15T23:59:59-05:00", "date", "2026-01-15T23:59:59-05:00")]:
+            with self.subTest(value=value):
+                self.assertEqual(ioc.kernel_value(value, typ), want)
+
+    def test_refused_promotion_leaves_mapping_unchanged(self):
+        path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        with open(path, "rb") as f:
+            before = f.read()
+        for col, changes in [("fill_id", {}), ("days_supply", dict(attr="paid_amt", type="text"))]:
+            with self.subTest(col=col):
+                with self.assertRaises(ioc.IORefused):
+                    bring_in.promote(path, "fills." + col, self.store_path, **changes)
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
+
     def test_code_lists_are_decisions_not_observations(self):
         src = self.csv_source("id,person\n1,A\n2,A\n3,Z\n4,Z\n", "visits.csv")
         rows = bring_in.plan(readers.open_source(src)[1])
@@ -3634,6 +3831,104 @@ class Postgres(Base):
             send_out.send(self.store_path, "dlt:postgres?dataset=derpy_io_foreign", out=os.path.join(self.tmp, "r"))
         with self.assertRaises(ioc.IORefused):
             send_out.send(self.store_path, "dlt:postgres?dataset=public", out=os.path.join(self.tmp, "r"))
+
+
+class C97Round2(Base):
+    """C97R2-09 (Antigravity, master 228d5b77), written from its replay before the fix."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+
+    def store(self):
+        import semantic_layer as sl
+        c = ioc.open_store(self.store_path)
+        sl.install(c, self.t0)
+        for i, (name, typ) in enumerate((("claim_paid_amt", "decimal"), ("id", "text"), ("plan", "text"), ("derpy_status", "text"))):
+            sl.admit_rows(c, "t%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", typ),
+                                         ("term:" + name, "owner", "test")] + ([("term:" + name, "unit", "USD")] if typ == "decimal" else []), self.t0)
+        return c, sl
+
+    def test_kinds_keeps_the_dictionary_rows_of_shortened_columns(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "claim_paid_amt", "100")], self.t0, origin="observed", source="s1")
+        tabs = send_out.select(c, shape="wide", kinds=["claim"])
+        claim = next(t for t in tabs if t.name == "claim")
+        self.assertIn("paid_amt", claim.names)
+        self.assertIn("claim_paid_amt", [r["attr"] for r in next(t for t in tabs if t.name == "derpy_dictionary").rows])
+
+    def test_an_attribute_named_id_or_derpy_status_keeps_its_value(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("item:1", "id", "ATTR_ID_VAL"), ("item:1", "derpy_status", "mine")], self.t0, origin="observed", source="s1")
+        item = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(item.names), len(set(item.names)), item.names)
+        row = item.rows[0]
+        self.assertEqual(row["id"], "1")
+        self.assertIn("ATTR_ID_VAL", row.values())
+        self.assertIn("mine", row.values())
+        self.assertIsNone(row["derpy_status"])
+        out = os.path.join(self.tmp, "out.sqlite")
+        send_out.write_sqlite(send_out.select(c, shape="wide", kinds=["item"]), out)
+        os.remove(out)   # the handle is closed (on Windows an open one refuses this)
+
+    def test_a_failed_sqlite_write_closes_its_handle(self):
+        out = os.path.join(self.tmp, "bad.sqlite")
+        bad = send_out.Table("t", [("a", "string"), ("a", "string")], [{"a": 1}])
+        # PR 142 turns SQLite errors into a refusal at the boundary; the handle must still close either way
+        with self.assertRaises((sqlite3.Error, ioc.IORefused)):
+            send_out.write_sqlite([bad], out)
+        opened = []
+        real = sqlite3.connect
+
+        def spy(*a, **kw):
+            opened.append(real(*a, **kw))
+            return opened[-1]
+        with mock.patch.object(sqlite3, "connect", spy):
+            with self.assertRaises((sqlite3.Error, ioc.IORefused)):
+                send_out.write_sqlite([bad], out)
+        with self.assertRaises(sqlite3.ProgrammingError):   # closed
+            opened[0].execute("SELECT 1")
+
+    def test_an_undated_value_does_not_silently_replace_a_dated_one(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "plan", "DatedPlan", "2026-06-01", "2026-06-30")], self.t0, origin="observed", source="s1")
+        sl.admit_rows(c, "d2", [("claim:1", "plan", "UndatedPlan", None, None)], self.t1, origin="observed", source="s2")
+        claim = next(t for t in send_out.select(c, shape="wide", kinds=["claim"]) if t.name == "claim")
+        row = claim.rows[0]
+        self.assertIn("plan", row["derpy_status"] or "", row)
+        with self.assertRaises(ioc.IORefused):
+            send_out.select(c, shape="wide", kinds=["claim"], approved_only=True)
+
+    def _terms(self, c, sl, names):
+        for i, name in enumerate(names):
+            sl.admit_rows(c, "tx%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", "text"),
+                                          ("term:" + name, "owner", "test")], self.t0)
+
+    def test_pr125_ag02_names_compare_as_the_destination_compares_them(self):
+        # PR125-AG-02 (Antigravity; Codex): 'ID', 'DERPY_STATUS', 'item_Id' or 'plan' beside 'PLAN' went out as a
+        # second column SQLite reads as the same name: duplicate column name
+        for kind, pairs in (("a", [("ID", "v1")]), ("b", [("DERPY_STATUS", "v2")]), ("item", [("item_Id", "v3")]),
+                            ("c", [("plan", "Gold"), ("PLAN", "GOLD")])):
+            self.store_path = os.path.join(self.tmp, "store-%s.db" % kind)   # a fresh store per case
+            c, sl = self.store()
+            self._terms(c, sl, [n for n, _ in pairs])
+            sl.admit_rows(c, "d-" + kind, [(kind + ":1", n, v) for n, v in pairs], self.t0, origin="observed", source="s1")
+            tab = next(t for t in send_out.select(c, shape="wide", kinds=[kind]) if t.name == kind)
+            folded = [n.casefold() for n in tab.names]
+            self.assertEqual(len(folded), len(set(folded)), tab.names)
+            for _, v in pairs:
+                self.assertIn(v, tab.rows[0].values())
+            out = os.path.join(self.tmp, kind + ".sqlite")
+            send_out.write_sqlite([tab], out)
+            os.remove(out)
+            c.close()
+
+    def test_pr125_ag03_suffixes_go_on_until_one_is_free(self):
+        # PR125-AG-03: id, item_id and item_id_2..item_id_99 used every numbered name range(2, 100) offered: KeyError 'id'
+        c, sl = self.store()
+        names = ["id", "item_id"] + ["item_id_%d" % n for n in range(2, 100)]
+        self._terms(c, sl, names)
+        sl.admit_rows(c, "d1", [("item:1", n, "v" + n) for n in names], self.t0, origin="observed", source="s1")
+        tab = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(tab.names), len(set(n.casefold() for n in tab.names)))
+        self.assertEqual(sorted(v for kk, v in tab.rows[0].items() if kk not in ("id", "derpy_status")), sorted("v" + n for n in names))
 
 
 class UTF8LocaleSafety(Base):

@@ -109,7 +109,7 @@ agent there, with the person's yes) runs `derpy share on --for smallpc`. It prin
 one port on that computer's home-network address, for the front PC's address only, with its own pairing code, and a
 Windows Firewall rule for that one address on Private networks only. Adding the firewall rule needs an
 administrator: if the shell isn't one, `derpy share on` prints the one `netsh` line to run in an admin PowerShell.
-Then, on the front PC: `derpy view beast` opens it in the browser. `derpy share off` on the bigger computer closes the
+On the front PC run `derpy view beast`. Check the address against the bigger computer and enter its pairing code. `derpy share off` on the bigger computer closes the
 port, removes the rule and retires the pairing code. What it may and may not reach is rows in
 [`share-rows.csv`](share-rows.csv): never the little door, installs or helper sign-ins.
 
@@ -171,6 +171,21 @@ agents fetch and clone only from this mirror, never from GitHub directly, and ne
   `python3 /work/.derpy/mirror.py fetch <branch> --clone /work/.sandbox/repos/my-work`
   (tries direct git transport first and falls back to an incremental bundle bridge where local-directory git transport is blocked)
 - With `derpy`: `derpy mirror list`, `derpy mirror clone <dir>`, and `derpy mirror fetch <branch>`
+
+The workspace mirror is writable from every sandbox, so the check never runs git in it: the mirror's refs and config
+live in a host-only folder (`DERPY_HOME/repo-mirror-host.git`), git runs there with only the objects taken from the
+workspace mirror, and the workspace mirror's `config`, `HEAD` and `packed-refs` are rewritten as plain files each
+check. Anything planted in them is replaced, never run (audit3, AG-P0-6a).
+
+## The person's commands
+
+A woken (headless) agent's allow list has `derpy *` ([`agent-allow.csv`](agent-allow.csv)). The commands that stay
+the person's are rows in [`owner-only.csv`](owner-only.csv): `headless` rows (uninstall, installs, `update --here`,
+linking, the LAN view, the voices' settings) are refused to an agent the five-minute check woke, with nobody there
+(the wake sets `DERPY_HEADLESS=1`); `any-agent` rows (`uninstall --everything`, `update --auto`, `agents --wake on`,
+`self-update`, `sandbox --with`, Majordomo owner commands, `say --from` as anyone but an agent app, `say --file`
+outside the workspace) are refused in any agent's shell. `derpy` says the row's reason. An agent's `derpy update`
+leaves a request that the five-minute check runs only when the person turned updates on.
 
 ## Publishing code: one answer
 

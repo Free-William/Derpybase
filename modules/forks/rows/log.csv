@@ -3055,3 +3055,121 @@ at,by,item,attr,value
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,says,"Two gate attributes naming a kind were read only when another attribute forced them: a flag's flag_kind through an attribute-named flag field, a mart's mart_scope_kind beside a mart_scope. A flag with no fields or only field names, or an unscoped mart, passed with any kind or none, and a pending kind showed its batch's label or subject at internal"
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,decision,fork:nb63-name-leaks
 2026-12-28T10:25:51Z,claude/audience-gate-r16b,incident:nb63-r16-unread-gate-kind,found_by,Antigravity round-16 hostile review (3b67b3c29)
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,ask,"What is a community: a set of agents bound to models, or an archetype any model can wear from its own self pool?"
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,where,branch:claude/archetypes
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,stakes,reversible
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity,status,open
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity/model-bound,label,"Communities as rosters and voices bound to specific models (PR 79, PR 183)"
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity/model-bound,depth,shipped
+2026-12-29T22:46:50Z,claude/archetypes,fork:archetype-identity/model-bound,evidence,modules/switchboard/communities/rows/voices.csv
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/pool-any-host,label,Archetypes as self pools any one model wears; host is row metadata
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/pool-any-host,depth,tried
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/pool-any-host,evidence,modules/archetypes/trials/friction-1/RESULT.md
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/context-package,label,"Archetype as a context package (detector, references, samples) that also carries a self, reusing modules/contexts"
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/context-package,depth,named
+2026-12-29T22:46:51Z,claude/archetypes,fork:archetype-identity/context-package,evidence,pr:140
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/blended-pairs,label,Two archetypes blended per agent for a task (P29 multi-persona events)
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/blended-pairs,depth,named
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/blended-pairs,evidence,modules/process-log/rows/changes.csv
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity,chose,pool-any-host
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity,why,Will 12-29: tying them to models was misguided; pools grow with continuity and the same benefits reach people without a big box. Trial 1: one model wearing seven cards caught all four planted issues the default reviewer missed. Model-bound stays as data; context-package is the next fork to try once PR 140 lands.
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity,status,chosen
+2026-12-29T22:46:52Z,claude/archetypes,fork:archetype-identity/pool-any-host,verdict,chosen
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,ask,How many archetypes do we lock at the soft reset?
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,where,branch:claude/archetypes
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,stakes,reversible
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count,status,open
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count/seven,label,Keep the seven homes as seven archetypes
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count/seven,depth,tried
+2026-12-29T22:47:03Z,claude/archetypes,fork:archetype-count/seven,evidence,modules/archetypes/rows/archetypes.csv
+2026-12-29T22:47:04Z,claude/archetypes,fork:archetype-count/five,label,"The original five (Ember, Skye, Wick, Bramble, Rivet); Patch folds into Wick, Chorus becomes the panel host, not an archetype"
+2026-12-29T22:47:04Z,claude/archetypes,fork:archetype-count/five,depth,named
+2026-12-29T22:47:04Z,claude/archetypes,fork:archetype-count/five,evidence,modules/archetypes/rows/archetypes.csv
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,label,"Five plus Patch (meaning survives the journey, DERPYBase's own core); Chorus folds into Ember + the annotate rule"
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,depth,tried
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/six,evidence,modules/archetypes/rows/folds.csv
+2026-12-29T23:12:00Z,claude/archetypes,fork:archetype-count/five,result,"Phased-annotate pilot: five scored 8/8 like seven; Patch folds into Wick (12-03 precedent), Chorus into Ember + annotate rule; pools kept as saved forks"
+2026-12-29T23:12:01Z,claude/archetypes,fork:archetype-count/six,result,Phased-annotate pilot: 8/8; Patch's turn added two meaning catches no other chain raised
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,chose,six
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,why,"Our human picked six (prefer row); five + Patch, Chorus folded into Ember + annotate rule"
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count,status,chosen
+2026-12-29T23:17:23Z,claude/archetypes,fork:archetype-count/six,verdict,chosen
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,picked_by,will
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLHApuRmAMXmcPvYa5XAVhWm
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_pick,six
+2026-12-29T23:17:32Z,claude/archetypes,fork:archetype-count,human_why,Will 12-29 23:15Z: I like six. Make it so.
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,ask,Which days can a retried hold keep after a newer approval?
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,where,kernel/test_c91.py
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,area,kernel
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,stakes,reversible
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,origin,live
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days,status,open
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,label,Match the stated start alone
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,depth,tried
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,evidence,commit:228d5b7731
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,result,Both fully covered retries survived when the later approval began earlier.
+2026-12-29T09:47:30Z,codex-beast/c91,fork:c91-retry-days/start,verdict,data
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,label,Subtract newer approved spans across sources after checking same-start supersession
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,depth,built
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,evidence,kernel/test_c91.py
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,result,Both fully covered retries became history. The partial case kept March and June with the original approval.
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,chose,subtract
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,why,Preserve uncovered days while protecting newer approvals and keeping inferred pieces proposed.
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days,status,chosen
+2026-12-29T09:47:31Z,codex-beast/c91,fork:c91-retry-days/subtract,verdict,chosen
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,ask,Savant identifies the context and loads the right packages and support rows for everyone (Will 2026-12-29)
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,where,branch:claude/savant-context
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,stakes,reversible
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context,status,open
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,label,Savant guesses the packs from the task words alone
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,depth,tried
+2026-12-29T22:09:47Z,claude/savant-context,fork:savant-context/guess-upfront,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,label,"Savant guesses, then revises after the first real step and flags premature rows"
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/revise-after-look,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,label,Plain rule: pack names in the task plus what recent work touched
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/names-plus-recent,evidence,modules/savant/context/out/results.csv
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,label,Dialect packs by exact shelf words only (pull_in today)
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,depth,tried
+2026-12-29T22:09:48Z,claude/savant-context,fork:savant-context/word-lookup,evidence,modules/savant/context/out/dialect.csv
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,label,Packs declare their clashes themselves
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,depth,tried
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-packs-declare,evidence,modules/savant/context/out/clashes.csv
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,label,"Savant spots shared names, a row check confirms, the confirmed rows become what packs declare"
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,depth,tried
+2026-12-29T22:09:49Z,claude/savant-context,fork:savant-context/clash-both,evidence,modules/savant/context/out/clashes.csv
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,label,"Detectors need 1.5 points (two cues, or a cue and the asker's role) before picking a pack"
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,depth,tried
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,evidence,modules/savant/context/out/detect-floor.csv
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 23 of 38, no-pack asks 4 -> 6 of 8; loses 2 single-cue asks"
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/no-pack-floor,verdict,saved
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,label,A cue of two or more words counts 1.5
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,depth,tried
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,evidence,modules/savant/context/out/detect-floor.csv
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: 23 -> 22 alone, 30 -> 27 with the new cue rows"
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,verdict,data
+2026-12-30T07:42:52Z,claude/context-floor,fork:savant-context/phrase-weight,revisit_if,a fresh blind set where phrase cues are most of the hits
+2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/no-pack-floor,result,"blind set 1: 21 -> 22 of 38 (gains the sourdough and licence asks, loses one bike ask), no-pack asks 4 -> 6 of 8; own asks 25 -> 26 (corrected after Codex BEAST review of PR 157: first reported 23)"
+2026-12-30T09:24:14Z,claude/context-floor,fork:savant-context/phrase-weight,result,"blind set 1: no change (22 without the new cue rows, 30 with them); corrected after Codex BEAST review of PR 157"
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,ask,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,where,pr:171
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,stakes,costly
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,open
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,label,"Hold the answer, every reason joined, like every where (gap Q10)"
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,depth,built
+2026-12-31T00:49:13Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,evidence,"pr:171; BR1 gA1 holds in interpreter, Python and SQL"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,label,Missing counts as no: drop the row (PR 493 policy)
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,depth,shipped
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,evidence,pr:493; Derpish keep/count where/any where until 12-31
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,verdict,saved
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/counts-as-no,revisit_if,"A program wants a lenient filter and says so out loud (a post-freeze word, or Studio's plain keep only), or holds swamp real work where a skipped row is known to be harmless"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,label,Keep returns kept rows plus a pile of undecided ones (Studio's checked keep only pattern)
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,depth,sketched
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,evidence,packs/studio-suite checked keep only; set aside
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,verdict,saved
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/unresolved-pile,revisit_if,"Downstream words learn to carry a pile, so totals can report rows left out instead of holding"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,chose,hold
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,why,"A total all three engines agree on and get wrong is the worst failure (BR1); matches rows/held-policy.csv and every where. Picked on Claude's recommendation, coordinator go 12-31 00:35Z; Will can reverse on PR 171"
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,chosen
+2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,verdict,chosen

@@ -1,0 +1,7 @@
+kind,text,instead,roles,origin,status
+cue,solar,,operator,claude/savant-context,proposed
+cue,panel,,operator,claude/savant-context,proposed
+cue,sunrise,,operator,claude/savant-context,proposed
+cue,output,,operator,claude/savant-context,proposed
+cue,generation,,operator,claude/savant-context,proposed
+cue,inverter,,operator,claude/savant-context,proposed

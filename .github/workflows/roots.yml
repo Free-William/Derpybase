@@ -28,7 +28,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if python tools/private-screen/roots.py HEAD; then exit 0; fi
+          if python tools/private-screen/roots.py HEAD; then exit 0; else rc=$?; fi
+          if [ "$rc" != 1 ]; then exit "$rc"; fi
           open=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${GITHUB_REF_NAME}" --jq length)
           if [ "${GITHUB_REF_NAME}" != "master" ] && [ "$open" = "0" ]; then
             git push origin --delete "${GITHUB_REF_NAME}"

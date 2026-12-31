@@ -136,7 +136,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 let M="wh", shown=T.length, timer=null, sound=store.get("green-sound")==="on", ac=null, pinned=null;
 const $=s=>document.querySelector(s), css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const nice=v=>v>=1e6?(v/1e6).toFixed(2)+"M":v>=1e4?(v/1e3).toFixed(1)+"k":v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(1):v.toFixed(2);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = s => /^https?:\/\//i.test(String(s == null ? '' : s).trim()) ? String(s).trim() : '#';   // only http(s) links are drawn (AG-P1-15e)
 if(L.demo) $("#demo").hidden=false;
 

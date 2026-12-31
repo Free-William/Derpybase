@@ -220,7 +220,7 @@ svg#links path{fill:none;stroke-width:1.6}
 <script>const D=/*DATA*/null;</script>
 <script>
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAYER = {BB:['Bluebonnet','var(--BB)'], EC:['East Calder','var(--EC)'], HW:['Heronwood','var(--HW)']};
 const LEDE = [
   n => `Day one, before anyone has described anything: Tableau gets <em>${n.fields} fields</em> under their database names, and <em>${n.prop} proposals</em> wait for a person.`,

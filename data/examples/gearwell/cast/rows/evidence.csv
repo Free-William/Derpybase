@@ -31,6 +31,7 @@ B51,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B51'"
 B52,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B52'"
 B53,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B53'"
 B54,person,"SELECT DISTINCT member_id FROM reality_planted WHERE buster='B54'"
+B55,person,"SELECT DISTINCT member_id FROM story_facts"
 B17,weather,
 B19,weather,
 B20,weather,
@@ -53,3 +54,5 @@ B46,untraced,
 B47,untraced,
 B48,untraced,
 B49,untraced,
+B56,untraced,
+B57,untraced,

@@ -6,3 +6,4 @@ rare_weight,6,how much more a rare buster weighs
 max_cast,8,about six people; stop at eight even if something is still short
 include_dead,1,late-reported deaths are themselves a buster (B12)
 family_only,reality,"busters in these families need only the family covered twice, not each one (B50-B54 each sit on 2-3 members)"
+include_stories,1,"story members (spec/stories.csv, such as the SSA retro) join the cast first; the rest are picked around them"

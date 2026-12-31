@@ -1,0 +1,11 @@
+xwalk,source,key,value,about
+icd10,tuva/tuva-core/1.0.0/terminology/terminology__icd_10_cm.csv.gz,icd_10_cm,short_description,ICD-10-CM short description (codes without dots; dotted or lower-case input is cleaned first)
+chronic_ccw,tuva/data-marts/cms-chronic-conditions/1.0.0/cms_chronic_conditions__cms_chronic_conditions_hierarchy.csv.gz,code,condition,CMS Chronic Conditions Warehouse condition for the code
+chronic_hcc,hccinfhir/ra_dx_to_cc_2026.csv,diagnosis_code,cc,CMS-HCC category for the code (joined to hccinfhir/hcc_is_chronic.csv)
+drg,tuva/tuva-core/1.0.0/terminology/terminology__ms_drg.csv.gz,ms_drg_code,ms_drg_description,
+discharge,tuva/tuva-core/1.0.0/terminology/terminology__discharge_disposition.csv.gz,discharge_disposition_code,discharge_disposition_description,
+revenue,tuva/tuva-core/1.0.0/terminology/terminology__revenue_center.csv.gz,revenue_center_code,revenue_center_description,
+pos,tuva/tuva-core/1.0.0/terminology/terminology__place_of_service.csv.gz,place_of_service_code,place_of_service_description,
+dual,tuva/tuva-core/1.0.0/terminology/terminology__medicare_dual_eligibility.csv.gz,dual_status_code,dual_status_description,
+orec,tuva/tuva-core/1.0.0/terminology/terminology__medicare_orec.csv.gz,original_reason_entitlement_code,original_reason_entitlement_description,
+mstatus,tuva/tuva-core/1.0.0/terminology/terminology__medicare_status.csv.gz,medicare_status_code,medicare_status_description,

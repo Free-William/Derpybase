@@ -31,7 +31,7 @@ def load(gw):
     db = sqlite3.connect(":memory:")
     ak = os.path.join(gw, "answer_key")
     for t in ("members", "claims", "claim_versions", "episodes", "discharges", "stays", "status_changes",
-              "member_month", "reality_planted", "enrollment_spans"):
+              "member_month", "reality_planted", "enrollment_spans", "story_facts"):
         load_csv(db, t, os.path.join(ak, t + ".csv.gz"))
     load_csv(db, "planted", os.path.join(ak, "busters_planted.csv.gz"))
     st = os.path.join(gw, "staging")
@@ -53,7 +53,7 @@ def load(gw):
     return db
 
 
-def pick(carry, settings, people, family):
+def pick(carry, settings, people, family, first=()):
     """Greedy: each step takes the member who adds the most still-needed coverage (each person-level buster once,
     each buster family twice; rare busters weigh more). Ties go to the longest enrolled member, then the id, so the
     pick is the same on every run."""
@@ -72,6 +72,12 @@ def pick(carry, settings, people, family):
         return g
 
     chosen = []
+    for m in first:         # story members are in the cast by design (rows/pick.csv include_stories)
+        chosen.append(m)
+        for b in carry.get(m, ()):
+            need_b[b] = max(0, need_b[b] - 1)
+        for f in {family[b] for b in carry.get(m, ())}:
+            need_f[f] = max(0, need_f[f] - 1)
     while (any(v > 0 for v in need_b.values()) or any(v > 0 for v in need_f.values())) \
             and len(chosen) < int(settings["max_cast"]):
         best = max((m for m in carry if m not in chosen), key=lambda m: (gain(m), people[m]["months"], m))
@@ -113,7 +119,11 @@ def main():
     if not keep_dead:
         dead = {r[0] for r in db.execute("SELECT member_id FROM members WHERE death_date<>''")}
         carry = {m: b for m, b in carry.items() if m not in dead}
-    chosen, need = pick(carry, settings, people, family)
+    first = [r[0] for r in db.execute("SELECT DISTINCT member_id FROM story_facts ORDER BY 1")] \
+        if settings.get("include_stories") == "1" else []
+    for m in first:
+        carry.setdefault(m, set())
+    chosen, need = pick(carry, settings, people, family, first)
     with open(os.path.join(a.out, "person_busters.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["member_id", "buster"])

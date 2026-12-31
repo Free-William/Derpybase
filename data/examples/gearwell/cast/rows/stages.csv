@@ -1,0 +1,5 @@
+stage,order,label,about
+file,1,In the file,rows that arrived for this person in the monthly drops
+held,2,Held or noted at the gate,rows the gate held (kept out) or noted (kept with a note) and why
+conformed,3,Conformed,"what the rows became: one current version per claim chain, one span per coverage period, one encounter per id"
+layer,4,In the semantic layer,"the person's tall rows (one fact per row, with its attribute key, value and source) and the analytic tables built on them"

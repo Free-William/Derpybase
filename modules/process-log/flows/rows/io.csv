@@ -1,0 +1,44 @@
+flow,step,dir,thing
+F1,A,write,ask words
+F1,B,read,ask words
+F1,B,write,reading
+F1,C,read,reading
+F1,C,write,seal
+F1,D,read,reading
+F1,D,write,branch
+F1,E,read,branch
+F1,E,write,caught breaks
+F1,F,read,branch
+F1,F,read,caught breaks
+F1,F,write,review
+F1,G,read,review
+F1,G,write,go
+F1,H,write,claim
+F1,I,read,claim
+F1,I,write,reproduction
+F1,J,write,out:dead-end rows
+F2,A,write,claim
+F2,B,read,claim
+F2,B,write,repro recipe
+F2,C,read,repro recipe
+F2,C,write,verdict
+F2,D,read,verdict
+F2,D,write,witness test
+F2,E,read,verdict
+F2,E,write,false alarm rate
+F2,F,write,unassessed mark
+F2,G,read,witness test
+F2,G,write,out:mutation case
+F4,s1,write,playbook row
+F4,s1b,read,playbook row
+F4,s1b,write,consult row
+F4,s2,read,playbook row
+F4,s2,write,out:PROCESS.md
+F4,s4,write,out:DERPY.md
+F4,s6,read,ext:merged PROCESS.md
+F4,s6,write,out:team-root PROCESS.md
+F6,b,write,stop row
+F6,c,read,stop row
+F6,e,read,stop row
+F1,D,read,reproduction
+F4,s2,read,consult row

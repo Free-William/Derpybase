@@ -263,7 +263,8 @@ class ListingBus:
         self.listing, self.files = listing, files
 
     def entries(self):
-        with open(self.listing, encoding="utf-8") as f:
+        # utf-8-sig: Windows PowerShell 5.1's Set-Content -Encoding UTF8 (fleet-tick.ps1) writes a BOM (AG-P1-11)
+        with open(self.listing, encoding="utf-8-sig") as f:
             items = json.load(f)
         if isinstance(items, dict):
             items = items.get("files") or items.get("items") or []
@@ -272,6 +273,9 @@ class ListingBus:
             name = it.get("name") or it.get("Name") or it.get("title")
             created = it.get("createdTime") or (it.get("Metadata") or {}).get("btime")
             if not isinstance(name, str) or not created or not NAME_RE.fullmatch(name):
+                continue
+            # a listed name is a file in the downloads folder, never a path (AG-P1-11, audit3)
+            if os.path.basename(name) != name or "/" in name or "\\" in name or name.startswith("."):
                 continue
             p = os.path.join(self.files, name)
             data = None
@@ -1633,9 +1637,17 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
     for e in sorted(mine, key=lambda e: e["id"]):
         if not resting and e.get("status") == "claimed" and claim_state(f, e) == "settled":
             if run:
+                import shlex
                 import subprocess
-                subprocess.Popen(run, shell=True, env=dict(os.environ, SWITCHBOARD_WORK=e["id"],
-                                                          SWITCHBOARD_TITLE=e.get("title", "")))
+                # The command is the operator's; the title comes off the bus. No shell on POSIX, and the title
+                # loses every character a shell or cmd.exe reads as syntax (AG-P1-11, audit3). Windows keeps
+                # cmd.exe for .cmd shims (claude.cmd), with the title made inert the same way.
+                env = dict(os.environ, SWITCHBOARD_WORK=e["id"],
+                           SWITCHBOARD_TITLE=re.sub(r"[`$;&|<>^%!\"\r\n]", " ", e.get("title", "")))
+                if os.name == "nt":
+                    subprocess.Popen(run, shell=True, env=env)
+                else:
+                    subprocess.Popen(shlex.split(run), shell=False, env=env)
             change(bus, writer, e["id"], [("status", "running")], written_at=utc(t), state_path=state_path)
             did.append("started " + e["id"])
     box = ents.get(me, {}).get("box", "")

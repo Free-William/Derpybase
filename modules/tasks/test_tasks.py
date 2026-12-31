@@ -68,7 +68,7 @@ i, h = run(base + [['will', 'n', 'owner', 'claude']]);             ok(h == [] an
 i, h = run(base + [['codex', 'n', 'step', 'a'], ['codex', 'n', 'step', 'a'], ['codex', 'n', 'stepdone', 'a'], ['codex', 'n', 'stepdone', '-a']]); ok(i['n']['step'] == ['a'] and i['n']['stepdone'] == [], 'multi values gather once and -value takes one away', i['n'])
 
 # The sweep: each rule in sweeps.csv finds what it should, and stays quiet otherwise.
-def swept(rows, at, presence=None, prs=(), later=()):
+def swept(rows, at, presence=None, prs=None, later=()):
     t = dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-08T00:00:%02dZ' % n] + r)) for n, r in enumerate(rows)]
              + [dict(zip(tasks.COLS['log'], r)) for r in later])
     if presence is not None: t = dict(t, presence=presence)
@@ -92,6 +92,20 @@ ok(('S7', 'n') not in swept(idea + [['will', 'n', 'revisit_if', 'a host can play
 pr = {'number': 9, 'title': 'x', 'draft': True, 'created_at': '2026-12-01T00:00:00Z', 'updated_at': '2026-12-01T00:00:00Z'}
 ok(('S8', 'pr-9') in swept([], '2026-12-08T01:00:00Z', prs=[pr]), 'a draft PR untouched for a week is flagged')
 ok(('S8', 'pr-9') not in swept([], '2026-12-08T01:00:00Z', prs=[dict(pr, draft=False)]), 'a ready PR is not')
+# Will 12-30: work tabled "until X" must come back by itself when X lands (S9), and a park with no trigger is flagged (S10)
+park = base + [['codex', 'n', 'blocked_on', 'the DuckDB conversion'], ['codex', 'n', 'status', 'blocked']]
+ok(('S10', 'n') in swept(park, '2026-12-10T01:00:00Z'), 'a park with no wake_on is flagged after a day')
+ok(('S10', 'n') not in swept(park + [['codex', 'n', 'wake_on', 'pr:7']], '2026-12-10T01:00:00Z'), 'a park with a wake_on is not')
+pr7 = {'number': 7, 'title': 'DuckDB', 'draft': False, 'created_at': '2026-12-01T00:00:00Z', 'updated_at': '2026-12-01T00:00:00Z'}
+waiting = park + [['codex', 'n', 'wake_on', 'pr:7']]
+ok(('S9', 'n') not in swept(waiting, '2026-12-10T01:00:00Z', prs=[pr7]), 'while PR 7 is open the park stays quiet')
+ok(('S9', 'n') in swept(waiting, '2026-12-10T01:00:00Z', prs=[]), 'once PR 7 is no longer open the park wakes')
+ok(('S9', 'n') not in swept(waiting, '2026-12-10T01:00:00Z'), 'with no PR list fetched a pr: wake is not guessed')
+ok(('S9', 'n') in swept(park + [['codex', 'n', 'wake_on', 'date:2026-12-09']], '2026-12-10T01:00:00Z'), 'a date wake fires on its day')
+ok(('S9', 'n') not in swept(park + [['codex', 'n', 'wake_on', 'date:2026-12-11']], '2026-12-10T01:00:00Z'), 'and not before')
+ok(('S9', 'n') in swept(park + [['codex', 'n', 'wake_on', 'file:modules/tasks/tasks.py']], '2026-12-10T01:00:00Z'), 'a file wake fires when the file exists')
+ok(('S9', 'n') not in swept(park + [['codex', 'n', 'wake_on', 'file:no/such/file.csv']], '2026-12-10T01:00:00Z'), 'and not while it is missing')
+ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', 'when it feels right']))])) != [], 'a wake_on the sweep cannot test is refused')
 ok(tasks.check(dict(T, sweeps=T['sweeps'] + [{'id': 'X', 'rule': 'P1', 'match': 'lane=open;bogus', 'since': 'touched', 'max_hours': '1', 'flag': 'f'}])) != [], 'a sweep row with an unknown match term is refused')
 
 # P71 TSK-03: a new ask or a new wait starts clean, so old answers and old re-checks don't speak for it

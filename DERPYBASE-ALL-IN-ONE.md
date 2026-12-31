@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-31T21:05Z from commit `848f8e6f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-31T21:51Z from commit `8c6ae2e8` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 

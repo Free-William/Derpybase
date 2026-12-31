@@ -3,13 +3,15 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """One mutation runner for every folder: the mutants are rows, the runner is shared.
 
-A mutant is a row in FOLDER/mutants.csv (file, old, new, why; new may be blank to delete): `old` must occur exactly
+A mutant is a row in FOLDER/mutants.csv (file, old, new, why, and an optional suite; new may be blank to delete): `old` must occur exactly
 once in `file` (a path from FOLDER, `../` allowed), and the folder's suite must fail once it is replaced by `new`.
 In old and new, \\n means a newline and \\\\ a backslash. FOLDER/mutate.csv (key,value rows, optional) says how to run the suite:
   suite     the command, run inside the folder's copy (default: python -m unittest; "python" means this interpreter)
   timeout   seconds per run (default 600)
   needs     what a full run wants from the environment, printed first (for example DERPY_PG_URL for Postgres)
   skips_ok  how many skips are known to be harmless here (a check of an outside vendor's tool, not of our code)
+  links     "no" makes the mirror one real copy of the repository, reset between mutants, for suites that refuse
+            paths reached through a link (process-log's docs check refuses any path that resolves outside the repo)
 
 A skipped test can't catch anything, so the unmutated suite must also run with no skips (unittest "skipped=N",
 pytest "N skipped") beyond `skips_ok`: otherwise the run stops with exit 3 and names the skips, because survivors would mean only that
@@ -81,7 +83,7 @@ def load(path):
 
 def settings(folder):
     p = os.path.join(folder, "mutate.csv")
-    s = {"suite": "python -m unittest", "timeout": "600", "needs": "", "skips_ok": "0"}
+    s = {"suite": "python -m unittest", "timeout": "600", "needs": "", "skips_ok": "0", "links": "yes"}
     if os.path.exists(p):
         s.update({r["key"]: r["value"] for r in read_rows(p)})
     return s
@@ -121,14 +123,21 @@ def repo_root(folder):
     return os.path.abspath(folder)
 
 
+COPY_ONLY = False  # set by `links,no` in mutate.csv: the mirror is all real copies
+
+
 def link(src, dst):
     """A link from dst to src. Windows without the symlink privilege (WinError 1314): a folder becomes a junction,
     and if junctions are also blocked (e.g. AppContainer WinError 5), falls back to a copy so the mirror still works."""
     try:
+        if COPY_ONLY:
+            raise OSError("links,no: copy instead")
         os.symlink(src, dst)
     except OSError:
         if os.path.isdir(src):
             try:
+                if COPY_ONLY:
+                    raise ImportError("links,no")
                 import _winapi  # only reached on Windows
                 _winapi.CreateJunction(src, dst)
             except (ImportError, AttributeError, OSError):
@@ -549,23 +558,32 @@ def main(argv=None):
     if s["needs"]:
         print("needs: " + s["needs"])
     root, folder_rel = _paths(a.folder, None)
-    use_shared = not _can_link_dir(root)
+    global COPY_ONLY
+    COPY_ONLY = s["links"] == "no"
+    use_shared = COPY_ONLY or not _can_link_dir(root)
     ctx = mirror(root, folder_rel, []) if use_shared else contextlib.nullcontext(None)
+    # A row may name its own suite (a `suite` column): a folder with several test files runs only the one that
+    # covers that row's file, instead of the whole folder suite for every mutant. --suite overrides every row.
+    for m in rows:
+        m["suite"] = a.suite or (m.get("suite") or "").strip() or suite
     with ctx as shared_tmp:
         snap = _snapshot_tree(shared_tmp) if shared_tmp is not None else None
-        if shared_tmp is not None:
-            rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
-            _reset_tree(root, shared_tmp, snap)
-        else:
-            rc, out = baseline(a.folder, suite, timeout, root=root)
-        if rc != 0:
-            print("the unmutated suite fails, so no mutant can be judged:\n" + out[-2000:])
-            return 2
-        ran = RAN.search(out)
-        if (ran and int(ran.group(1)) == 0) or NO_TESTS.search(out):
-            print("the unmutated suite ran 0 tests, so no mutant can be judged:\n" + out[-2000:])
-            return 2
-        skips = max(0, skipped(out) - int(s["skips_ok"]))
+        skips = 0
+        for each in dict.fromkeys(m["suite"] for m in rows):
+            if shared_tmp is not None:
+                rc, out = run_suite(os.path.join(shared_tmp, folder_rel), each, timeout)
+                _reset_tree(root, shared_tmp, snap)
+            else:
+                rc, out = baseline(a.folder, each, timeout, root=root)
+            if rc != 0:
+                print("the unmutated suite (%s) fails, so no mutant can be judged:\n%s" % (each, out[-2000:]))
+                return 2
+            ran = RAN.search(out)
+            if (ran and int(ran.group(1)) == 0) or NO_TESTS.search(out):
+                print("the unmutated suite (%s) ran 0 tests, so no mutant can be judged:\n%s" % (each, out[-2000:]))
+                return 2
+            skips += skipped(out)
+        skips = max(0, skips - int(s["skips_ok"]))
         if skips and not a.allow_skips:
             print("the unmutated suite skips %d test(s), so survivors would only mean a missing service, not a gap:" % skips)
             for ln in _skip_lines(out):
@@ -574,7 +592,7 @@ def main(argv=None):
             return 3
         tally = {}
         for m in rows:
-            v, why = _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=shared_tmp, snapshot=snap)
+            v, why = _run_one_in(root, folder_rel, m, m["suite"], timeout, shared_tmp=shared_tmp, snapshot=snap)
             tally[v] = tally.get(v, 0) + 1
             print("%-8s %-48s %s" % (v.upper(), m["why"][:48], "" if v == "caught" else why), flush=True)
     counted = sum(tally.get(k, 0) for k in COUNTED)

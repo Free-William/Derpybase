@@ -205,13 +205,16 @@ const D = /*DATA*/null;
     const t = state.t, count = {}; D.kinds.forEach(k => count[k.kind] = 0);
     let late = 0; walked.forEach(n => { if (n.walk < t && n.vis) n.finds.forEach(f => { count[f.kind] = (count[f.kind] || 0) + 1; if (f.late) late++; }); });
     const max = Math.max(1, ...D.nodes.filter(n => n.vis).map(() => 0), ...D.kinds.map(k => walked.filter(n => n.vis).reduce((s, n) => s + n.finds.filter(f => f.kind === k.kind).length, 0)));
-    $('kinds').innerHTML = D.kinds.map(k => '<div class="row"><span>' + k.label + '</span><span class="track"><i style="width:' + (100 * count[k.kind] / max) + '%;background:' + k.colour + '"></i></span><span class="n">' + count[k.kind] + '</span></div>').join('') +
-      '<div class="row"><span style="color:var(--gold)">Late finds</span><span class="track"><i style="width:' + (100 * late / max) + '%;background:var(--gold)"></i></span><span class="n">' + late + '</span></div>';
+    const bar = (label, n, colour, lcol) => h('div', { class: 'row' }, [h('span', lcol ? { style: 'color:' + lcol } : {}, label), h('span', { class: 'track' }, h('i', { style: 'width:' + (100 * n / max) + '%;background:' + colour })), h('span', { class: 'n' }, String(n))]);
+    $('kinds').replaceChildren(...D.kinds.map(k => bar(k.label, count[k.kind], k.colour)), bar('Late finds', late, 'var(--gold)', 'var(--gold)'));
     const i = Math.min(W - 1, Math.floor(t)), n = walked[i];
-    $('now').innerHTML = n && t > 0 ? '<div style="color:var(--sub)">Walk ' + (i + 1) + ' of ' + W + ' · ' + esc(treeLabel(n.tree)) + ' · ' + esc(n.persona) + '</div><div class="ask">“' + esc(n.ask.slice(0, 160)) + (n.ask.length > 160 ? '…' : '') + '”</div>' + (n.bubble ? '<div class="bub">' + esc(n.bubble) + '</div>' : '') : '<div style="color:var(--sub)">Press play to watch the agents walk every branch, in the order they did.</div>';
+    $('now').replaceChildren(...(n && t > 0
+      ? [h('div', { style: 'color:var(--sub)' }, 'Walk ' + (i + 1) + ' of ' + W + ' · ' + treeLabel(n.tree) + ' · ' + n.persona), h('div', { class: 'ask' }, '“' + n.ask.slice(0, 160) + (n.ask.length > 160 ? '…' : '') + '”'), n.bubble && h('div', { class: 'bub' }, n.bubble)]
+      : [h('div', { style: 'color:var(--sub)' }, 'Press play to watch the agents walk every branch, in the order they did.')]).filter(Boolean));
   }
   const treeLabel = id => (D.trees.find(t => t.tree === id) || {}).label || id;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // row text only ever goes in as text nodes, never parsed as markup
+  function h(tag, attrs, kids) { const e = document.createElement(tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); [].concat(kids == null ? [] : kids).forEach(c => c != null && c !== false && e.append(c)); return e; }
   function clock() {
     const vis = D.nodes.filter(n => n.vis), seen = vis.filter(n => n.at <= state.t);
     const c = k => seen.filter(n => n.call === k).length;
@@ -220,10 +223,11 @@ const D = /*DATA*/null;
   }
   function tip(n, e) {
     const c = CALL[n.call] || CALL.tabled, T = $('tip');
-    T.innerHTML = '<span class="call" style="background:' + c.colour + '">' + esc(c.label) + '</span> <span style="color:var(--sub);font-size:12px">' + esc(treeLabel(n.tree)) + ' · depth ' + n.depth + (n.p ? ' · forecast ' + Math.round(n.p * 100) + '%' : '') + '</span>' +
-      '<div style="margin-top:6px">' + esc(n.ask) + '</div>' + (n.bubble ? '<div class="bub">' + esc(n.bubble) + '</div>' : '') +
-      (n.why ? '<div class="why">Why: ' + esc(n.why) + (n.instead ? ' Instead: ' + esc(n.instead) + '.' : '') + (n.origin === 'reconstructed' ? ' (written afterwards from the records)' : '') + '</div>' : '') +
-      (n.finds.length ? '<ul>' + n.finds.map(f => '<li class="' + (f.late ? 'late' : '') + '"><b style="color:' + (KIND[f.kind] || KIND.none).colour + '">' + esc((KIND[f.kind] || KIND.none).label) + (f.late ? ', late' : '') + ':</b> ' + esc(f.said) + '</li>').join('') + '</ul>' : '');
+    const K = f => KIND[f.kind] || KIND.none;
+    T.replaceChildren(...[h('span', { class: 'call', style: 'background:' + c.colour }, c.label), ' ', h('span', { style: 'color:var(--sub);font-size:12px' }, treeLabel(n.tree) + ' · depth ' + n.depth + (n.p ? ' · forecast ' + Math.round(n.p * 100) + '%' : '')),
+      h('div', { style: 'margin-top:6px' }, n.ask), n.bubble && h('div', { class: 'bub' }, n.bubble),
+      n.why && h('div', { class: 'why' }, 'Why: ' + n.why + (n.instead ? ' Instead: ' + n.instead + '.' : '') + (n.origin === 'reconstructed' ? ' (written afterwards from the records)' : '')),
+      n.finds.length && h('ul', {}, n.finds.map(f => h('li', { class: f.late ? 'late' : '' }, [h('b', { style: 'color:' + K(f).colour }, K(f).label + (f.late ? ', late' : '') + ':'), ' ' + f.said])))].filter(Boolean));
     T.classList.add('on');
     const x = Math.min(innerWidth - 360, (e.clientX || 0) + 14), y = Math.min(innerHeight - T.offsetHeight - 10, (e.clientY || 0) + 14);
     T.style.left = x + 'px'; T.style.top = Math.max(60, y) + 'px';
@@ -242,7 +246,7 @@ const D = /*DATA*/null;
     { id: 'late', name: 'finds.csv · late', meta: 'finds no forecast saw coming', svg: mini(walked.map(n => n.finds.filter(f => f.late).length), '#ffd166'), match: n => n.finds.some(f => f.late) },
     { id: 'personas', name: 'personas.csv', meta: D.personas.map(p => p.persona).join(', '), svg: mini(D.personas.map(p => D.nodes.filter(n => n.persona === p.persona).length), '#ff5fa2'), match: () => true }
   ];
-  $('objs').innerHTML = OBJ.map(o => '<div class="obj" data-o="' + o.id + '"><b>' + o.name + '</b><div class="meta">' + o.meta + '</div>' + o.svg + '</div>').join('');
+  $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', 'data-o': o.id }, [h('b', {}, o.name), h('div', { class: 'meta' }, o.meta)]); d.insertAdjacentHTML('beforeend', o.svg); return d; }));
   document.querySelectorAll('.obj').forEach(d => {
     const o = OBJ.find(x => x.id === d.dataset.o);
     d.addEventListener('pointerenter', () => D.nodes.forEach(n => { if (n.dot && o.match(n)) { n.dot.setAttribute('stroke', '#fff'); n.dot.setAttribute('stroke-width', 1.5); } }));
@@ -252,9 +256,9 @@ const D = /*DATA*/null;
 
   // ---- tree chips, play, scrub, speed ----
   const chips = [{ tree: 'all', label: 'All trees' }].concat(D.trees);
-  $('trees').innerHTML = chips.map(t => '<button class="chip" data-t="' + t.tree + '" aria-pressed="' + (t.tree === state.tree) + '" title="' + esc(t.about || 'Every tree at once') + '">' + esc(t.label) + '</button>').join('');
+  $('trees').replaceChildren(...chips.map(t => h('button', { class: 'chip', 'data-t': t.tree, 'aria-pressed': t.tree === state.tree, title: t.about || 'Every tree at once' }, t.label)));
   $('trees').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.tree = b.dataset.t; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); layout(); });
-  $('legend').innerHTML = D.calls.map(c => '<span><i style="background:' + c.colour + '"></i>' + esc(c.label) + '</span>').join('') + '<span><i style="background:var(--gold)"></i>Late find</span>';
+  $('legend').replaceChildren(...D.calls.map(c => h('span', {}, [h('i', { style: 'background:' + c.colour }), c.label])), h('span', {}, [h('i', { style: 'background:var(--gold)' }), 'Late find']));
   const setPlay = on => { state.playing = on; $('play').textContent = on ? '❚❚' : '▶'; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   $('play').addEventListener('click', () => { if (state.t >= W) state.t = 0; setPlay(!state.playing); });
   $('scrub').addEventListener('input', e => { state.t = +e.target.value * W; setPlay(false); paint(); });

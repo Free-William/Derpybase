@@ -1106,6 +1106,13 @@ class Review9687(unittest.TestCase):
     def test_erased_is_one_placeholder(self):
         self.assertEqual(ac.ERASED, rt.ERASED_LOGIN)
 
+    def test_an_ended_audit_grant_cannot_read_the_rights_audit(self):
+        # cloud/816: _Acting always names a day, so rights_audit is where _rights_on's own default must hold
+        self.grant("user:erin", "grant:erin-aud", "rights", "audit_rights", valid_to="2026-12-08")
+        self.assertTrue(ac.rights_audit(self.c, "user:erin", "2026-12-07T10:00Z")["changes"])   # control: while it ran
+        with self.assertRaises(k.Refusal):
+            ac.rights_audit(self.c, "user:erin", "2026-12-09T10:00Z")
+
 
 if __name__ == "__main__":
     unittest.main()

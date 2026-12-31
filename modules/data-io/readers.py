@@ -508,20 +508,27 @@ def _duckdb_interchange_type(typ, back, path, col_name):
 def _duckdb_select_expr(name, typ):
     q = _duckdb_qi(name)
     t = " ".join(str(typ).upper().split())
-    if t == "TIMESTAMP_NS":
-        # Python datetime truncates to microseconds. Keep DuckDB's full fraction.
+    if t in ("TIMESTAMP_NS", "TIMESTAMP_S", "TIMESTAMP_MS", "TIMESTAMP"):
+        # Python datetime truncates nanoseconds and maps infinities to finite endpoints.
+        # Keep the source text until the interchange check.
         return "replace(CAST(%s AS VARCHAR), ' ', 'T') AS %s" % (q, q)
     if t in ("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE"):
         # Format TIMESTAMPTZ as UTC ISO-8601 text in SQL via timezone('UTC', col) so Python never needs pytz or
         # host-local TZ, even on locked read-only DuckDB connections where SET TimeZone is disallowed (C98-F3)
         u = "timezone('UTC', %s)" % q
         return (
-            "CASE WHEN %s IS NULL THEN NULL "
+            "CASE WHEN %s IS NULL THEN NULL WHEN NOT isfinite(%s) THEN 'infinity' "
             "WHEN date_part('microsecond', %s) %% 1000000 = 0 THEN strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%SZ') "
             "ELSE rtrim(rtrim(strftime(%s, '%%Y-%%m-%%dT%%H:%%M:%%S.%%f'), '0'), '.') || 'Z' END AS %s"
-            % (q, u, u, u, q)
+            % (q, q, u, u, u, q)
         )
     return q
+
+
+def _duckdb_value(value, column):
+    if column["type"] == "datetime" and value in ("infinity", "-infinity"):
+        raise IORefused("nonfinite timestamp in DuckDB column %r" % column["name"])
+    return kernel_value(value, column["type"])
 
 
 def read_with_duckdb(path):
@@ -560,7 +567,7 @@ def read_with_duckdb(path):
             if c["name"] in meanings and meanings[c["name"]]:
                 c["comment"] = str(meanings[c["name"]])
         data = con.execute("SELECT %s FROM %s(?)" % (", ".join(exprs), fn), [escaped]).fetchall()
-    rows = [{c["name"]: kernel_value(v, c["type"]) for c, v in zip(cols, r)} for r in data]
+    rows = [{c["name"]: _duckdb_value(v, c) for c, v in zip(cols, r)} for r in data]
     return ["duckdb-files"], [Stream(table_name, cols, rows, key=key,
                                      source=os.path.basename(path), comment=comment, entity_id=entity_id)]
 
@@ -631,7 +638,10 @@ def read_database(url):
                 select_list = ", ".join(dbc.qi(c["name"]) for c in cols)
             entity_id = _extract_entity_id_mark(cols, t["primary_key"], where)
             rows = db.query("SELECT %s FROM %s" % (select_list, db.rel(t["name"])))
-            rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
+            if db.dialect == "duckdb":
+                rows = [{c["name"]: _duckdb_value(_pg_value(r.get(c["name"])), c) for c in cols} for r in rows]
+            else:
+                rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
             out.append(Stream(t["name"], cols, rows, key=t["primary_key"] or ([entity_id] if entity_id else []),
                               source=where, comment=t["comment"], entity_id=entity_id))
         return used, out

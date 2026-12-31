@@ -4069,6 +4069,25 @@ class C98DuckDBDataIO(Base):
     and Parquet KV metadata via decode()."""
 
     @unittest.skipUnless(have("duckdb"), "needs duckdb")
+    def test_c98_nonfinite_timestamps_are_refused(self):
+        import duckdb
+        for typ in ("TIMESTAMPTZ", "TIMESTAMP", "TIMESTAMP_NS", "TIMESTAMP_S", "TIMESTAMP_MS"):
+            for value in ("infinity", "-infinity"):
+                path = os.path.join(self.tmp, typ + value + ".duckdb")
+                pq = path + ".parquet"
+                with duckdb.connect(path) as db:
+                    db.execute("CREATE TABLE t(v %s)" % typ)
+                    db.execute("INSERT INTO t VALUES (NULL), (?)", [value])
+                    db.execute("COPY t TO ? (FORMAT PARQUET)", [pq])
+                for route, read in [("database", lambda: readers.open_source("duckdb:///" + path)),
+                                    ("parquet", lambda: readers.read_with_duckdb(pq))]:
+                    with self.subTest(route=route, typ=typ, value=value):
+                        with self.assertRaisesRegex(ioc.IORefused, "nonfinite timestamp"):
+                            read()
+                os.remove(path)
+                os.remove(pq)
+
+    @unittest.skipUnless(have("duckdb"), "needs duckdb")
     def test_c98_timestamp_ns_does_not_collapse(self):
         import duckdb
         p = os.path.join(self.tmp, "precise.duckdb")

@@ -3826,10 +3826,10 @@ b2b40c533c3adaa565ee9fe4e8b0e206847f7a9c08ab4d56534aa3af521c5607 *modules/derpis
 70f2c120b0ea7e24499f280a52180d19a7bfe2c3bd661ce2a0ce33f265efbeed *modules/derpish/findings/metal/asm/action-roll.arm64-sve.s
 d56b3181b0433ce157b7aebb52b71ff753dcd57b4aa1cbec99dbaa5e96ca09f2 *modules/derpish/findings/metal/asm/action-roll.arm64-sve2.s
 fd68f2fcce99822d8a5350c0c78fb7196bbd38ac3b5b000daea720103508a808 *modules/derpish/findings/metal/asm/action-roll.c
-32384cfb314201d2be8c9c3a252d6b83419cc1d93776028ccea98eaeb0a96029 *modules/derpish/findings/metal/asm/action-roll.duckdb.sql
+e124295f60de2fe65db5f38f731b91ce3a51de6ca98e89deabef140efb81eb08 *modules/derpish/findings/metal/asm/action-roll.duckdb.sql
 41559fe05d54e02a9b4fd7fe8df21f2dbf2fc05d7df4d8b9a5187159d327c134 *modules/derpish/findings/metal/asm/action-roll.risc-v-v.s
-1e6b8a225d0d176c5dd156b1cf75e967bc141ef70256e1da6cae066f1d2a1252 *modules/derpish/findings/metal/asm/action-roll.rust.rs
-8a00971e5d8a0836ed5ddbe63edaa9556a83533755ead7b591405c4c02edf59d *modules/derpish/findings/metal/asm/action-roll.wasm.s
+22d4369215894688eac67bd5c5fdee68c025d1aa5353b6f8a1b171cee69e97c6 *modules/derpish/findings/metal/asm/action-roll.rust.rs
+80edbdf45ea0959277025c7c9a514eb47251c698b2ae47540126f8874bcca11f *modules/derpish/findings/metal/asm/action-roll.wasm.s
 27df3c5de9484e278a5ca52924aa61385305943a856e581d8a3096badbc773fd *modules/derpish/findings/metal/asm/action-roll.wgsl-1row.wgsl
 701b4e8a6e3c2535a7f4e0d0bbe0bf3be1d486436de0199bda678fd609fb19dd *modules/derpish/findings/metal/asm/action-roll.wgsl-coop32.wgsl
 963f4edc52827753a853b9c5466391fb1527ff77c5fc7a4f61e7bdd9a5352984 *modules/derpish/findings/metal/asm/action-roll.wgsl-word32.wgsl
@@ -3850,12 +3850,12 @@ a61d9d358b1258b37e9d9dd9b7c3278dfcd6a23b66acc73c949902e84cecb1b7 *modules/derpis
 1c17c1685f916c2e36f241f306912d74f5cbc6edf7b28050bed0674e248e6a27 *modules/derpish/findings/metal/asm/cost-per-member.arm64-sve2.s
 ca9972b012507106752eacc93b07548a48554ab54490bb83b2e53323278a2a71 *modules/derpish/findings/metal/asm/cost-per-member.duckdb.sql
 17a0a2911a9d8a9476e195ea402d38f0270ac526bec9a31d09575792e8045f1a *modules/derpish/findings/metal/asm/cost-per-member.rust.rs
-9bcc1a2d7dc881acb093c82c6600bae8a7b2f7591dc1df3c76d5089c44900d1c *modules/derpish/findings/metal/asm/cost-per-member.wasm.s
+4657e7f463362083bc49e6837957cfd005414a2cdcce79c77cc6e2c9f48ac83a *modules/derpish/findings/metal/asm/cost-per-member.wasm.s
 e1d40205172b218c3a74452a51c8c97418257a9a2890a8119022fdbeb2c29e04 *modules/derpish/findings/metal/asm/grace-day.arm64-neon.s
 1c1045811536efa1816f4a617256a4aa0d1559ffa2d56c3b8e16af222b248159 *modules/derpish/findings/metal/asm/grace-day.arm64-sve2.s
 049055cb21adbd2fb88b7a8f0261d00531b7024bc5aa51e0e5e2fdf97810daf9 *modules/derpish/findings/metal/asm/grace-day.duckdb.sql
 978bb7befdcbc8fbdcfa1f15dee07f561986c1b7159095b87cdb9e11b3bd355d *modules/derpish/findings/metal/asm/grace-day.rust.rs
-deacc3cdd884ee12f862ce5586ed143da9f206ca68881332112b3a1a348a4ec8 *modules/derpish/findings/metal/asm/grace-day.wasm.s
+837ec3583eff63e007a185a25b19459e7d0d750468522d0684f8fc8529467410 *modules/derpish/findings/metal/asm/grace-day.wasm.s
 a3c5ec96d9318df3356a62adb899fe490974acfece7303883f9d2f89fb470927 *modules/derpish/findings/metal/asm/is-a-fair-roll.6502.asm
 e40bf87dfb96434649f714a7faf1cedb5c7de0b85730922949241741b55ddd52 *modules/derpish/findings/metal/asm/is-a-fair-roll.arm64-neon.s
 12a39782833611be092af63f3c36ba1abdb328dadcf9f4517b4bd3645e994cb2 *modules/derpish/findings/metal/asm/is-a-fair-roll.arm64-sve.s
@@ -3864,7 +3864,7 @@ f09ca5f927171eb62c80709ac03ae4590fe845e52e4099593bb4412663ebbd37 *modules/derpis
 37597e08fa79fdeaf6f8957758e6d679fb8b2f57b08e8846c2ebe0a77d655421 *modules/derpish/findings/metal/asm/is-a-fair-roll.duckdb.sql
 7633474de4451e3f8b2c5fa6b4a8c905eb1bd8b4e22b4d85d373c8a902e5969b *modules/derpish/findings/metal/asm/is-a-fair-roll.risc-v-v.s
 acb5ac72549d94d8de8b0f2c5b7ffbb480b2481eeae3d832440a58dd1ce73d33 *modules/derpish/findings/metal/asm/is-a-fair-roll.rust.rs
-97a187dd6b8e00259b2c18120ec5bb65c36891bae1e12ace7176a6d33c24b8b9 *modules/derpish/findings/metal/asm/is-a-fair-roll.wasm.s
+c07dcb9fb80650727ad059333bec272264f5dd97fbe0856d31af25c08a73c055 *modules/derpish/findings/metal/asm/is-a-fair-roll.wasm.s
 a789679a186698828f8bd5cb51492e1f34f20cf4ee4b09909b3ceea9c8b70632 *modules/derpish/findings/metal/asm/is-a-fair-roll.wgsl-1row.wgsl
 e58cf5fb88af50733e16bd696c22f2475b35d8a6d7392e74b45317272cbb80ae *modules/derpish/findings/metal/asm/is-a-fair-roll.wgsl-coop32.wgsl
 df8fa89269e8ce08ac85563de40f113fac889c5f013feda73622cbc71f8eb373 *modules/derpish/findings/metal/asm/is-a-fair-roll.wgsl-word32.wgsl
@@ -3879,7 +3879,7 @@ d88dbecc1e47e8fb85e28177e09365f271d1e56263afa5f37802a36e784beb96 *modules/derpis
 703293b6301002abb2b3ae588beb5a80c485ca162d832ef3ab826bd313e11071 *modules/derpish/findings/metal/asm/is-risky.duckdb.sql
 62b6971f77fad31d80927199edf9cbcbcf9425593a59f33bb51798250e02912c *modules/derpish/findings/metal/asm/is-risky.risc-v-v.s
 488e088b5f13bb3b5c74346abfb500dfef6b05b65a9f8e8ec3fbcbedaaa5c970 *modules/derpish/findings/metal/asm/is-risky.rust.rs
-8779e38aff27d2128a85514ab0a9bc3b2d5d546fb345993b15b253b5e1ad2d7e *modules/derpish/findings/metal/asm/is-risky.wasm.s
+d874680538d943ced753c32b6f847b1defd6160fd56abfb9864fe1ca840f76b1 *modules/derpish/findings/metal/asm/is-risky.wasm.s
 03677ee563abed800361287134d3712169a2d5001c1b2e1335fd4ff1e826c459 *modules/derpish/findings/metal/asm/is-risky.wgsl-1row.wgsl
 0ec1209af8e783f10885830de4824f4cd9d333180901150271b7ac6affc6bfad *modules/derpish/findings/metal/asm/is-risky.wgsl-coop32.wgsl
 4d0b78cfa729f70da024028339e93037bd3df828ae1485ce179c05ac41e9215c *modules/derpish/findings/metal/asm/is-risky.wgsl-word32.wgsl
@@ -3910,7 +3910,7 @@ c45e3ce49d0758c24b5eeb527e25d0001a5ef77b301a9bd2aa65944ebd7abf84 *modules/derpis
 e958c09bb602cfbc1e6d8f21b76dc3a61c685ae7e1df750313ece7f428f3ac1c *modules/derpish/findings/metal/asm/paid-on-time.arm64-sve2.s
 878c16576ced1b2a15150f385a7d2288132ca923ab2c8f6e61824a0dc09380ce *modules/derpish/findings/metal/asm/paid-on-time.duckdb.sql
 59f36bdb1b5da4d430f3539418b22f8bb3bb102b20fb9c343b40eb7fc0de8e95 *modules/derpish/findings/metal/asm/paid-on-time.rust.rs
-d9b3d91941eb8a96de657bab2bcafcb963069b8355377ac20a238819a31fd8b6 *modules/derpish/findings/metal/asm/paid-on-time.wasm.s
+0ccf0d1a04fa596f37613e162e9a2e92559359b7b2eba3ab34b90c94d212eebe *modules/derpish/findings/metal/asm/paid-on-time.wasm.s
 c2009220678978c91f4ccda40c354eebd7e94e07747d9574480b43f34054d7ee *modules/derpish/findings/metal/asm/pay-month.arm64-neon.s
 6ed99772581a15ea3b5f34839fc7c2f2a52ce61218cd3637a77b96367d39f514 *modules/derpish/findings/metal/asm/pay-month.arm64-sve2.s
 70de51c78b7508af0c2fb49b10c634d31058f009c2c4970f03f6d398e0474c28 *modules/derpish/findings/metal/asm/pay-month.duckdb.sql
@@ -4441,7 +4441,7 @@ c6def8a1bf9bd6c8886f28682a1f2c4c7443789ec9ae73675a822d32c9cf7099 *modules/derpis
 e356bb02101ac3dbdd8bdff79c28cd1f0e0e036db4d397217014f8e272a51668 *modules/derpish/test_b35_id_binary.py
 0a0d0d28025418cf8b5a507982e21a079a2e467389ac12f493ebe7cd08d626fa *modules/derpish/test_b35_kitchen.py
 67ed371140ad7572e5762aa8c30a8a3d8ffa1e956eab000b6f33aa37d05b53b7 *modules/derpish/test_b35_library_queue.py
-5bd74bc3d294f9dbfaec539f6992990cc4580cae5924cb5d6d4b1f6e21f332f9 *modules/derpish/test_b35_lower_trunc.py
+fe7373d4b01d8bece9392df3de9b78941b9e8dea6c411a912cb5092374393bc9 *modules/derpish/test_b35_lower_trunc.py
 24f651f585397423a6d26cd0848a89238cee6f88bb033762ef4787107bfb2a7a *modules/derpish/test_b35_metal_refuse.py
 7a4f115aa65690876cb311450413682ecf78fff06d8951004ad343fffa55400b *modules/derpish/test_b35_mixed_keys.py
 91cc673331d15090a42d2e8c3325307f5e772c07aea9bb8fb1de0cbc50cf2e63 *modules/derpish/test_b35_not_a_number.py

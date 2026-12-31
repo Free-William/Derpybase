@@ -335,7 +335,7 @@ def check_all_lowered_programs(run_c=None):
         takes = p["takes"].split("|") if p["takes"] else []
         arg = takes[0] if takes else "row"
         try:
-            lp = lower.Program(T, prog_name, scope, arg)
+            lp = lower.Program(T, prog_name, scope, arg, data="sandbox")
         except (NotImplementedError, KeyError, TypeError, ValueError):
             continue
         lowered.append((prog_name, scope, arg, lp))
@@ -384,7 +384,7 @@ class LowerFieldTruncationTest(unittest.TestCase):
             ("slice of", "tables", "row", ["kind"]),
         ]
         for prog_name, scope, arg, expected_inputs in cases:
-            lp = lower.Program(T, prog_name, scope, arg)
+            lp = lower.Program(T, prog_name, scope, arg, data="sandbox")
             self.assertEqual(lp.inputs, expected_inputs, "%s :: %s" % (scope, prog_name))
 
     def test_dynamic_or_unset_field_names_are_refused(self):

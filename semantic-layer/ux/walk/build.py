@@ -31,6 +31,10 @@ def data():
     finds = {}
     for r in rows(TERRAIN, "finds.csv"):
         finds.setdefault(r["node"], []).append({"kind": r["kind"], "said": r["said"], "late": r["late"] == "yes"})
+    gems = {r["node"]: {"gem": r["gem"], "from": r["from"], "reuses": r["reuses"], "scores": []} for r in rows(TERRAIN, "gems.csv") if r["node"]}
+    for r in rows(TERRAIN, "gem_scores.csv"):
+        if r["gem"] in gems:
+            gems[r["gem"]]["scores"].append({"by": r["by"], "build": r["build"], "test": r["first_step"], "risk": r["risk"]})
     nodes = []
     for r in rows(TERRAIN, "nodes.csv"):
         if r["tree"] not in trees:
@@ -40,7 +44,7 @@ def data():
                       "persona": r["persona"], "move": r["move"], "p": float(r["p"] or 0), "ask": r["ask"],
                       "call": c.get("call", "root" if not r["parent"] else "tabled"), "bubble": c.get("bubble", ""),
                       "why": c.get("why", ""), "instead": c.get("instead", ""), "origin": c.get("origin", ""),
-                      "walk": order.get(r["id"], -1), "finds": finds.get(r["id"], [])})
+                      "walk": order.get(r["id"], -1), "finds": finds.get(r["id"], []), "gem": gems.get(r["id"])})
     return {"nodes": nodes, "trees": list(trees.values()), "calls": rows(HERE, "rows", "calls.csv"),
             "kinds": rows(HERE, "rows", "finds.csv"), "personas": rows(TERRAIN, "personas.csv")}
 
@@ -51,6 +55,7 @@ def check(d):
     bad = ["node %s: call %r has no row in walk/rows/calls.csv" % (n["id"], n["call"]) for n in d["nodes"] if n["call"] not in calls]
     bad += ["node %s: find kind %r has no row in walk/rows/finds.csv" % (n["id"], f["kind"]) for n in d["nodes"] for f in n["finds"] if f["kind"] not in kinds]
     ids = {n["id"] for n in d["nodes"]}
+    bad += ["gem on node %s has a score %r that is not yes, later or no" % (n["id"], s["build"]) for n in d["nodes"] if n["gem"] for s in n["gem"]["scores"] if s["build"] not in ("yes", "later", "no")]
     bad += ["node %s: parent %s is not a node" % (n["id"], n["parent"]) for n in d["nodes"] if n["parent"] and n["parent"] not in ids]
     return bad
 

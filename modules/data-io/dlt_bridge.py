@@ -21,6 +21,7 @@ Out:  send(tables, "DESTINATION[?dataset=D]") runs a dlt pipeline from the store
 import json
 import os
 import tempfile
+import threading
 import re
 import urllib.parse
 
@@ -60,46 +61,73 @@ def _require_append(table):
         raise IORefused("dlt landing is append-only. Table %r requests %r" % (table["name"], mode))
 
 
+def _require_no_variants(table):
+    name = table["name"]
+    for c, spec in table.get("columns", {}).items():
+        if not c.startswith("_dlt_") and spec.get("variant"):
+            raise IORefused("dlt landing refuses variant column %s.%s (type drift); keep column types consistent"
+                            % (name, c))
+
+
+def _table_path(directory, name):
+    if not name or name in (".", "..") or any(c in name for c in "/\\:\0"):
+        raise IORefused("Expected a plain dlt table name, got %r" % name)
+    path = os.path.join(directory, name + ".singer.jsonl")
+    if os.path.islink(path):
+        raise IORefused("Refusing a linked landing file for %r" % name)
+    return path
+
+
+def _encode_batch(items, table):
+    _require_append(table)
+    _require_no_variants(table)
+    name = table["name"]
+    cols = {c: spec for c, spec in table.get("columns", {}).items() if not c.startswith("_dlt_")}
+    props, required = {}, []
+    for c, spec in cols.items():
+        dtype = spec.get("data_type")
+        if dtype not in DLT_TO_JSON:
+            raise IORefused("Missing or unsupported dlt type %r for %s.%s" % (dtype, name, c))
+        prop = props[c] = dict(DLT_TO_JSON[dtype])
+        if dtype in ("double", "decimal"):
+            prop["x-derpybase-dlt-type"] = dtype
+        if spec.get("nullable") is False:
+            prop["type"] = prop["type"][0]
+            required.append(c)
+        if spec.get("description"):
+            prop["description"] = spec["description"]
+    key = [c for c, spec in cols.items() if spec.get("primary_key")]
+    schema = {"type": "object", "properties": props}
+    if required:
+        schema["required"] = sorted(required)
+    declaration = {"type": "SCHEMA", "stream": name, "schema": schema, "key_properties": key}
+    # Encode the full declaration and every record in memory before touching disk.
+    dumps_exact(declaration)
+    records = []
+    for it in items:
+        record = {c: v for c, v in it.items() if not c.startswith("_dlt_")}
+        if any(record.get(c) is None for c in required):
+            raise IORefused("Missing non-nullable value in dlt table %r" % name)
+        records.append(dumps_exact({"type": "RECORD", "stream": name, "record": record}))
+    return name, declaration, records
+
+
 def _landing_sink(directory):
-    os.makedirs(directory, exist_ok=True)
-    # Compare the complete emitted declaration. Dict order is immaterial, composite key order matters.
-    written = {n[: -len(".singer.jsonl")]: _last_schema(os.path.join(directory, n))
-               for n in os.listdir(directory) if n.endswith(".singer.jsonl")}
+    written = None
 
     def derpybase_landing(items, table):
-        _require_append(table)
-        name = table["name"]
-        if not name or name in (".", "..") or any(c in name for c in "/\\:\0"):
-            raise IORefused("Expected a plain dlt table name, got %r" % name)
-        path = os.path.join(directory, name + ".singer.jsonl")
-        if os.path.islink(path):
-            raise IORefused("Refusing a linked landing file for %r" % name)
-        cols = {c: spec for c, spec in table.get("columns", {}).items() if not c.startswith("_dlt_")}
-        props, required = {}, []
-        for c, spec in cols.items():
-            dtype = spec.get("data_type")
-            if dtype not in DLT_TO_JSON:
-                raise IORefused("Missing or unsupported dlt type %r for %s.%s" % (dtype, name, c))
-            prop = props[c] = dict(DLT_TO_JSON[dtype])
-            if dtype in ("double", "decimal"):
-                prop["x-derpybase-dlt-type"] = dtype
-            if spec.get("nullable") is False:
-                prop["type"] = prop["type"][0]
-                required.append(c)
-            if spec.get("description"):
-                prop["description"] = spec["description"]
-        key = [c for c, spec in cols.items() if spec.get("primary_key")]
-        schema = {"type": "object", "properties": props}
-        if required:
-            schema["required"] = sorted(required)
-        declaration = {"type": "SCHEMA", "stream": name, "schema": schema, "key_properties": key}
-        # Serialize the entire callback before appending even its declaration.
-        lines = [] if written.get(name) == declaration else [dumps_exact(declaration)]
-        for it in items:
-            record = {c: v for c, v in it.items() if not c.startswith("_dlt_")}
-            if any(record.get(c) is None for c in required):
-                raise IORefused("Missing non-nullable value in dlt table %r" % name)
-            lines.append(dumps_exact({"type": "RECORD", "stream": name, "record": record}))
+        nonlocal written
+        name, declaration, records = _encode_batch(items, table)
+        path = _table_path(directory, name)
+        if written is None:
+            os.makedirs(directory, exist_ok=True)
+            # Compare the complete emitted declaration. Dict order is immaterial, composite key order matters.
+            written = {n[: -len(".singer.jsonl")]: _last_schema(os.path.join(directory, n))
+                       for n in os.listdir(directory) if n.endswith(".singer.jsonl")}
+        lines = []
+        if written.get(name) != declaration:
+            lines.append(dumps_exact(declaration))
+        lines.extend(records)
         if lines:
             batch = ("\n".join(lines) + "\n").encode("utf-8")
             with open(path, "ab") as f:
@@ -108,12 +136,77 @@ def _landing_sink(directory):
     return derpybase_landing
 
 
+class _LoadStage:
+    """Stages validated Singer batches per dlt load_id and commits every table together in complete_load."""
+
+    def __init__(self, directory):
+        self.directory = directory
+        self._lock = threading.Lock()
+        self._batches = {}
+        self._failed = set()
+
+    def add(self, load_id, job_key, offset, table_name, declaration, records):
+        with self._lock:
+            if load_id in self._failed:
+                return
+            self._batches.setdefault(load_id, {}).setdefault(table_name, {})[(job_key, offset)] = (
+                declaration, records)
+
+    def fail(self, load_id):
+        with self._lock:
+            self._failed.add(load_id)
+            self._batches.pop(load_id, None)
+
+    def commit(self, load_id):
+        with self._lock:
+            if load_id in self._failed:
+                self._failed.discard(load_id)
+                self._batches.pop(load_id, None)
+                raise IORefused("Refusing to commit failed dlt load %r" % load_id)
+            tables = self._batches.pop(load_id, None)
+            if not tables:
+                return
+            os.makedirs(self.directory, exist_ok=True)
+            # Validate every target path and assemble complete payloads before writing any file.
+            plan = []
+            for name in sorted(tables):
+                path = _table_path(self.directory, name)
+                existed = os.path.exists(path)
+                last = _last_schema(path) if existed else None
+                lines = []
+                for _key, (declaration, records) in sorted(tables[name].items()):
+                    if last != declaration:
+                        lines.append(dumps_exact(declaration))
+                        last = declaration
+                    lines.extend(records)
+                if lines:
+                    payload = ("\n".join(lines) + "\n").encode("utf-8")
+                    old_size = os.path.getsize(path) if existed else 0
+                    plan.append((path, existed, old_size, payload))
+            written = []
+            try:
+                for path, existed, old_size, payload in plan:
+                    with open(path, "ab") as f:
+                        f.write(payload)
+                    written.append((path, existed, old_size))
+            except BaseException:
+                for path, existed, old_size in reversed(written):
+                    if existed:
+                        with open(path, "r+b") as f:
+                            f.truncate(old_size)
+                    elif os.path.exists(path):
+                        os.unlink(path)
+                raise
+
+
 def landing(directory):
     import dlt
+    from dlt.common.destination.exceptions import DestinationTerminalException
+    stage = _LoadStage(directory)
     destination = dlt.destination(_landing_sink(directory), name="derpybase_landing", batch_size=500,
                                   skip_dlt_columns_and_tables=True, naming_convention="direct")()
 
-    # Empty replacements have no batch callback. Check the load before any job writes.
+    # Empty replacements have no batch callback; multi-batch and sibling-table loads must commit atomically.
     class AppendClient(destination.client_class):
         def drop_storage(self):
             raise IORefused("dlt landing is append-only. Cannot drop storage.")
@@ -139,11 +232,31 @@ def landing(directory):
                     raise IORefused("dlt landing is append-only. Cannot use %s." % (refresh or "dev_mode"))
             for name in self.schema.data_table_names(include_incomplete=True):
                 _require_append(self.schema.tables[name])
+                _require_no_variants(self.schema.tables[name])
             tables = super().verify_schema(*args, **kwargs)
             for table in tables:
                 if not table["name"].startswith("_dlt_"):
                     _require_append(table)
+                    _require_no_variants(table)
             return tables
+
+        def create_load_job(self, table, file_path, load_id, restore=False):
+            job = super().create_load_job(table, file_path, load_id, restore=restore)
+            if hasattr(job, "_callable"):
+                def stage_batch(items, tbl):
+                    try:
+                        name, declaration, records = _encode_batch(items, tbl)
+                        _table_path(directory, name)
+                    except (IORefused, ValueError, TypeError) as exc:
+                        stage.fail(load_id)
+                        raise DestinationTerminalException(str(exc)) from exc
+                    stage.add(load_id, job._state_key, job._record_offset, name, declaration, records)
+                job._callable = stage_batch
+            return job
+
+        def complete_load(self, load_id):
+            stage.commit(load_id)
+            return super().complete_load(load_id)
 
     class AppendDestination(type(destination)):
         @property

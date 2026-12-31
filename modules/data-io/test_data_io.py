@@ -4220,6 +4220,14 @@ class C89DltLanding(Base):
         return dlt.pipeline("c89", destination=dlt_bridge.landing(os.path.join(root, "land")),
                             pipelines_dir=os.path.join(root, "state"))
 
+    def test_e1_e5_non_append_dispositions_refused_before_writing(self):
+        cols = {"id": {"data_type": "bigint", "primary_key": True}}
+        for mode in ("replace", "merge"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.tmp) as d:
+                with self.assertRaisesRegex(ioc.IORefused, "append-only.*" + mode):
+                    self.sink(d)([{"id": 1}], {"name": "t", "write_disposition": mode, "columns": cols})
+                self.assertEqual(self.files(d), {})
+
     def test_e3_variant_column_is_refused_before_writing(self):
         cols = {"id": {"data_type": "bigint", "primary_key": True, "nullable": False},
                 "amt": {"data_type": "bigint", "nullable": True}}
@@ -4278,6 +4286,59 @@ class C89DltLanding(Base):
             self.pipeline(root).run(dlt.resource(big, name="t", primary_key="id"))
             stream, = readers.read_singer(os.path.join(root, "land", "t.singer.jsonl"))
             self.assertEqual(len(stream.rows), 600)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_failed_load_never_commits_and_subsequent_clean_load_succeeds(self):
+        import dlt
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            p.run(dlt.resource([{"id": 1, "amt": decimal.Decimal(10)}], name="t", primary_key="id"))
+            land = os.path.join(root, "land")
+            before = self.files(land)
+            with self.assertRaises(PipelineStepFailed):
+                p.run([dlt.resource([{"id": 2, "amt": decimal.Decimal(20)}], name="t", primary_key="id"),
+                       dlt.resource([{"id": 1, "blob": b"\x00"}], name="b", primary_key="id")])
+            self.assertEqual(self.files(land), before)
+            # Re-running load on the failed pending package still leaves landing files byte-identical.
+            with self.assertRaises(PipelineStepFailed):
+                p.load()
+            self.assertEqual(self.files(land), before)
+            # Recovery: after aborting the failed pending package, a clean load lands only its own rows.
+            (p.abort_packages if hasattr(p, "abort_packages") else p.drop_pending_packages)()
+            p.run(dlt.resource([{"id": 3, "amt": decimal.Decimal(30)}], name="t", primary_key="id"))
+            stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            self.assertEqual([(r["id"], r["amt"]) for r in stream.rows], [("1", "10"), ("3", "30")])
+            self.assertFalse(os.path.exists(os.path.join(land, "b.singer.jsonl")))
+
+    def test_e4_stage_refuses_failed_load_commit_and_rolls_back_write_error(self):
+        import dlt_bridge
+        cols = {"id": {"data_type": "bigint", "primary_key": True}}
+        with tempfile.TemporaryDirectory(dir=self.tmp) as d:
+            stage = dlt_bridge._LoadStage(d)
+            name, decl, recs = dlt_bridge._encode_batch([{"id": 1}], {"name": "a", "columns": cols})
+            stage.add("L1", "a.1", 0, name, decl, recs)
+            stage.fail("L1")
+            stage.add("L1", "a.2", 0, name, decl, recs)
+            with self.assertRaisesRegex(ioc.IORefused, "failed dlt load"):
+                stage.commit("L1")
+            self.assertEqual(self.files(d), {})
+            # Seed existing table a and stage both existing a and new table b; fail write of b -> roll back a.
+            dlt_bridge._landing_sink(d)([{"id": 0}], {"name": "a", "columns": cols})
+            before = self.files(d)
+            na, da, ra = dlt_bridge._encode_batch([{"id": 2}], {"name": "a", "columns": cols})
+            nb, db, rb = dlt_bridge._encode_batch([{"id": 3}], {"name": "b", "columns": cols})
+            stage.add("L2", "a.1", 0, na, da, ra)
+            stage.add("L2", "b.1", 0, nb, db, rb)
+            real_open = open
+            def fail_on_b(path, mode="r", *args, **kwargs):
+                if mode == "ab" and os.path.basename(path) == "b.singer.jsonl":
+                    raise OSError("disk full")
+                return real_open(path, mode, *args, **kwargs)
+            with mock.patch("builtins.open", side_effect=fail_on_b):
+                with self.assertRaises(OSError):
+                    stage.commit("L2")
+            self.assertEqual(self.files(d), before)
 
 
 if __name__ == "__main__":

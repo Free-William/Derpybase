@@ -95,7 +95,10 @@ class Gateway(unittest.TestCase):
                 f.write("<html><head><title>Entry</title></head><body>five parts</body></html>")
             with open(os.path.join(d, "guide.txt"), "w") as f:
                 f.write("stop 1")
-            gateway.FRONT, gateway.FRONT_FILES = os.path.join(d, "index.html"), {"guide.txt": os.path.join(d, "guide.txt")}
+            with open(os.path.join(d, "all.html"), "w") as f:
+                f.write("<html><head><title>All</title></head><body>everything on one page</body></html>")
+            gateway.FRONT = os.path.join(d, "index.html")
+            gateway.FRONT_FILES = {"guide.txt": os.path.join(d, "guide.txt"), "all.html": os.path.join(d, "all.html")}
             for path in ("/", "/index.html"):
                 st, page, _ = self.req(path)
                 self.assertEqual(st, 200)
@@ -108,13 +111,17 @@ class Gateway(unittest.TestCase):
             st, body, h = self.req("/guide.txt")
             self.assertEqual((st, body), (200, "stop 1"))
             self.assertEqual(self.req("/guide.json")[0], 404)   # named in the row but not staged: not served
+            st, page, _ = self.req("/all.html")   # the long page beside the house, its ask boxes on this model too
+            self.assertEqual(st, 200)
+            self.assertIn("everything on one page", page)
+            self.assertIn("location.origin+'/v1'", page)
         finally:
             gateway.FRONT, gateway.FRONT_FILES = keep
             shutil.rmtree(d)
 
     def test_front_row_names_the_staged_entry_page(self):
         self.assertTrue(gateway.FRONT.endswith(os.path.join("_apps", "_entry", "index.html")))
-        self.assertEqual(sorted(gateway.FRONT_FILES), ["guide.json", "guide.txt"])
+        self.assertEqual(sorted(gateway.FRONT_FILES), ["all.html", "guide.json", "guide.txt"])
 
     def test_mcp_is_the_sandbox(self):
         st, body, h = self.req("/mcp", {"jsonrpc": "2.0", "id": 1, "method": "initialize"})

@@ -4,3 +4,4 @@ AGED_HCBS,Aged robots on a home and community waiver,0.17,65,101,0,02,EBD-AGED-H
 DIS_COMM,Disabled robots under 65 in the community,0.25,21,64,1,08,EBD-DIS-COMM,0,0,0.9,1.6,0.6,0.0045,0.0070,disability entitlement; high ED use; behavioural health heavy
 BLIND,Blind or low-vision robots,0.03,18,99,1,08,EBD-BLIND,0,0,0.8,1.1,0.7,0.0050,0.0040,the B in EBD
 LTC_NF,Long-stay nursing facility residents,0.15,60,104,0,02,EBD-NF,1,1,1.35,0.9,0.4,0.0230,0.0010,custodial residents (Medicaid pays room and board); acute stays go back to the same facility
+EXP_ADULT,Childless adults on expansion Medicaid (group VIII),0,19,64,1,00,GW-EXP-ADULT,0,0,1.1,1.9,0.3,0,0,"never drawn (share 0): only story members (spec/stories.csv) start here; no Medicare, so no CCLF until entitlement"

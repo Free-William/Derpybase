@@ -1,0 +1,8 @@
+slot,member_id,name,colour,glyph,months,busters
+1,GW900001,"Gasket Marlowe, model SS-404",#E69F00,circle,57,B01 B02 B05 B06 B07 B10 B15 B37 B42 B44 B55
+2,GW002718,"Volt Gaskell, model JP-132",#56B4E9,square,58,B01 B02 B03 B04 B06 B07 B10 B11 B12 B25 B26 B37 B39 B44 B45
+3,GW001731,"Nova Servomann, model E4-458",#009E73,triangle,56,B01 B02 B04 B06 B07 B08 B10 B16 B26 B30 B31 B37
+4,GW004821,"Tungsten Voltaire, model KN-391",#F0E442,diamond,59,B02 B03 B07 B15 B35 B37 B51
+5,GW005558,"Zinc Ångström, model M2-211",#0072B2,star,49,B01 B02 B04 B05 B06 B07 B10 B11 B13 B37 B44 B54
+6,GW005236,"Electra Springfield-Coil, model XE-283",#D55E00,hexagon,3,B02 B07 B14 B34 B37
+7,GW004072,"Bolt Anodyne, model AG-250",#CC79A7,cross,59,B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 B26 B37 B44

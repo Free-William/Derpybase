@@ -531,11 +531,16 @@
     var hidden = (tables && tables[ds] && tables[ds].hidden) || [];
     var kept = [], dropped = [], restrictedCount = hidden.length;
 
-    S.fieldsOf(ds).forEach(function (f) {
+    // The rights report includes fields already removed from the catalog.
+    // Skip any still present before applying additional per-field restrictions.
+    S.fieldsOf(ds).filter(function (f) { return hidden.indexOf(f.field) < 0; }).forEach(function (f) {
       var fn = f.field, stF = prof.fields[fn] || { coverage_in_set: 0, distinct_in_set: 0, constant: true, row_id: '' };
       var base = { field: fn, label: flabel(ds, fn), kind: f.kind, coverage: pct(stF.coverage_in_set), distinct: stF.distinct_in_set, row_id: stF.row_id };
       /* Drop rules first: M6 rights, M8 fixed by expr, M4 constant, M5 near-empty */
-      if (hidden.indexOf(fn) >= 0) return;
+      if (window.SUITE_SECURITY && SUITE_SECURITY.isRestricted && SUITE_SECURITY.isRestricted(ds, fn)) {
+        restrictedCount++;
+        return;
+      }
       if (fixed[fn]) {
         dropped.push(Object.assign(base, { rule: 'M8', why: (rules.M8 && rules.M8.why_text) || 'Already decided by the narrowing' }));
         return;

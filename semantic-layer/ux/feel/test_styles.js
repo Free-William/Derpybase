@@ -11,7 +11,8 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
 (async () => {
   const opts = process.env.CHROME ? {executablePath: process.env.CHROME, args: ['--no-sandbox']} : {};
   const browser = await chromium.launch(opts);
-  const open = async q => { const p = await browser.newPage({viewport: {width: 1440, height: 900}}); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});   // one device: what a visit saves, the next one reads
+  const open = async q => { const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.goto('file://' + path.resolve(PAGE) + (q || '') + '#dash'); await p.waitForFunction(() => window.FEEL && FEEL.styles); await p.waitForTimeout(400); return p; };
   let p = await open();
   const R = await p.evaluate(() => ({styles: FEEL_ROWS.work_styles, themes: FEEL_ROWS.themes.map(t => t.theme), ws: ADAPT.ROWS.workspaces.map(w => w.workspace),
@@ -31,12 +32,16 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
     const got = await p.evaluate(() => ({style: FEEL.style(), theme: FEEL.theme, ws: ADAPT.S.ws, pres: ADAPT.S.pres, dens: document.body.dataset.density, saved: localStorage.getItem('derpy-style')}));
     ok(got.style === s.style && got.theme === s.theme && got.ws === s.workspace && got.pres.toolbuttons === s.toolbuttons && got.pres.toolsbar === s.toolsbar && got.dens === s.density, `${s.style}: opening it applies theme, workspace, presentations and density`, got);
     ok(!got.saved, `${s.style}: a style from the URL is not saved`, got.saved);
+    ok(await p.evaluate(() => localStorage.visit === true), `${s.style}: a URL style's visit writes nothing to the device`);
     for (const t of ['dash', 'build', 'flows']){ await p.evaluate(t => switchTab(t), t); await p.waitForTimeout(300);
       const a = await p.evaluate(() => FEEL.audit()); ok(a.length === 0, `${s.style}: no contrast failures on ${t}`, a.slice(0, 3)); }
     ok(p.errs.length === 0, `${s.style}: no page errors`, p.errs);
     await p.close();
   }
+  // after every URL style above, plain Studio still opens as it ships (nothing the visits did was kept)
   p = await open();
+  const fresh = await p.evaluate(() => ({theme: FEEL.theme, bar: FORMS.get('bar'), level: ADAPT.level(), style: FEEL.style()}));
+  ok(fresh.theme === 'studio' && fresh.bar === 'off' && fresh.level === 'suggest' && fresh.style === null, 'URL styles leave plain Studio as it ships', fresh);
   await p.evaluate(() => FEEL.setStyle('cockpit'));
   ok(await p.evaluate(() => localStorage.getItem('derpy-style') === 'cockpit' && FEEL.style() === 'cockpit'), 'a style chosen in the page is saved');
   await p.evaluate(() => FEEL.setTheme('paper'));

@@ -20,7 +20,8 @@ body.dfull.cl-on .app{grid-template-rows:0 0 1fr}
 .cli.off:hover,.cli.off:focus-visible{background:var(--line2);color:var(--muted)}
 .cli.off:hover kbd{color:var(--muted)}
 /* the ribbon: tabs, then one row of grouped buttons with the group's name beneath */
-.clbar.ribbon{flex-direction:column;align-items:stretch;padding:0 10px}
+.clbar.ribbon{flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:0 10px}
+.clbar.ribbon>*{min-width:0;max-width:100%}
 .cltabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:1px;padding-top:2px}
 .cltabs .clt{border-radius:4px 4px 0 0;border-bottom:2px solid transparent}
 .cltabs .clt.on{color:var(--accent);border-bottom-color:var(--accent);background:none;font-weight:600}

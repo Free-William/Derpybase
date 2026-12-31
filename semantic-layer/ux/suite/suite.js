@@ -147,17 +147,26 @@
   }
   function fit(ds, vizId, given) {
     var viz = byId('viz', vizId), fs = fieldsOf(ds), used = {}, enc = {};
+    var slots = slotsOf(viz);
     given = given || {};
     for (var k in given) {
-      if (given[k] === '-') enc[k] = '-';
-      else { var gp = String(given[k]).split(','); if (gp.every(function (x) { return fieldOf(ds, x); })) { enc[k] = given[k]; gp.forEach(function (x) { used[x] = 1; }); } }   /* a list (tree levels) keeps the order it was given in */
+      var slot = slots.find(function (s) { return s.slot === k; });
+      if (!slot) continue; // a different view's shelves cannot reserve fields
+      if (given[k] === '-' && slot.opt) { enc[k] = '-'; continue; }
+      var gp = String(given[k]).split(',');
+      if ((!slot.many && gp.length > 1) || !gp.every(function (x) {
+        var f = fieldOf(ds, x);
+        return f && slot.kinds.indexOf(f.kind) >= 0;
+      })) return null;
+      enc[k] = given[k];
+      gp.forEach(function (x) { used[x] = 1; });
     }
     if (viz.grains) { var gk = ((R.grains || []).filter(function (g) { return g.dataset === ds; })[0] || {}).grain_kind; if (gk && viz.grains.split('|').indexOf(gk) < 0) return null; }   /* objects.csv viz grains: e.g. network only at pair grain */
     var ok = true;
     slotsOf(viz).forEach(function (s) {
       if (enc[s.slot]) return;
       var cand = fs.filter(function (f) { return s.kinds.indexOf(f.kind) >= 0 && !used[f.field]; }).sort(function (a, b) { return s.kinds.indexOf(a.kind) - s.kinds.indexOf(b.kind); });
-      if (s.slot === 'color' && s.opt && D[ds]) { var cm = +rule('colour_auto_max') || 12; cand = cand.filter(function (f) { return distinctN(ds, f.field) <= cm; }); }   /* an optional colour fills itself only with a field a legend can name (rules.csv colour_auto_max) */
+      if (s.slot === 'color' && D[ds] && s.kinds.indexOf('measure') < 0) { var cm = +rule('colour_auto_max') || 12; cand = cand.filter(function (f) { return distinctN(ds, f.field) <= cm; }); }   /* an automatic colour fills itself only with a field a legend can name (rules.csv colour_auto_max) */
       if (s.many) { if (cand.length) { enc[s.slot] = cand.map(function (f) { return f.field; }).join(','); cand.forEach(function (f) { used[f.field] = 1; }); } else ok = false; return; }
       if (cand.length) { enc[s.slot] = cand[0].field; used[cand[0].field] = 1; } else if (!s.opt) ok = false;
     });
@@ -192,7 +201,7 @@
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
-  function times(rows, t) { return uniq(rows.map(function (r) { return r[t]; })).sort(function (a, b) { return typeof a === 'number' ? a - b : (a < b ? -1 : a > b ? 1 : 0); }); }
+  function times(rows, t) { return uniq(rows.map(function (r) { return r[t]; }).filter(function (v) { return v != null && v !== ''; })).sort(function (a, b) { return typeof a === 'number' ? a - b : (a < b ? -1 : a > b ? 1 : 0); }); }
   /* a time axis: numbers on a linear scale, text (dates, months) by position */
   function tscale(ts, rng) { if (typeof ts[0] === 'number') return scale(ext(ts), rng); var s = scale([0, Math.max(1, ts.length - 1)], rng), f = function (v) { return s(ts.indexOf(v)); }; f.ticks = function () { return []; }; return f; }
   function tticks(ts) { var n = ts.length, step = Math.max(1, Math.ceil(n / 10)); return ts.filter(function (_, i) { return i % step === 0; }); }

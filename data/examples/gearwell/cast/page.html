@@ -12,6 +12,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-u
 header{display:flex;align-items:baseline;gap:16px;padding:14px 20px 6px;flex-wrap:wrap}
 h1{font-size:20px;margin:0;font-weight:650;letter-spacing:.2px}
 .sub{color:var(--mute);font-size:13px}
+.sub a{color:var(--ink)}
 .kpis{margin-left:auto;display:flex;gap:14px;color:var(--mute);font-size:12.5px}
 .kpis b{color:var(--ink);font-size:15px}
 #cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;padding:8px 20px 12px}
@@ -198,8 +199,11 @@ function person(){ return P[S.p]; }
 
 /* header */
 function paintHeader(){
-  document.getElementById("lede").textContent =
-    P.length + " synthetic patients who, between them, carry every kind of data problem in our test plan at least twice. Follow one from each file they arrive in to the semantic layer.";
+  var lede = document.getElementById("lede"); clear(lede);
+  lede.appendChild(document.createTextNode(P.length + " "));
+  lede.appendChild(el("a", {href: "https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md",
+    target: "_blank", rel: "noopener", text: "synthetic"}));
+  lede.appendChild(document.createTextNode(" patients who, between them, carry every kind of data problem in our test plan at least twice. Follow one from each file they arrive in to the semantic layer."));
   var k = document.getElementById("kpis"); clear(k);
   var caught = P.filter(function(p){ return p.report_breaker; }).length;
   [["flagged by our own checks", D.flagged + " of " + fmt(D.members)], ["of the cast caught", caught + " of " + P.length],

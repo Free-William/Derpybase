@@ -32,6 +32,7 @@ function ok(cond, what) { n++; if (!cond) { fails++; console.log("FAIL " + what)
   ok(await page.locator("#tall tr").count() === D.people[0].tall.length, "tall rows for the first patient");
   const lede = await page.locator("#lede").textContent();
   ok(/patients/.test(lede) && !/robot/i.test(lede), "the page says patients");
+  ok(/33-how-we-make-synthetic-data\.md$/.test(await page.locator("#lede a").getAttribute("href")), "synthetic links to how it is made");
 
   await page.click("#look button[data-v=ladder]");
   ok(await page.locator("#lineage svg circle, #lineage svg path").count() > 0, "ladder look draws beads");

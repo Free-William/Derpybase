@@ -441,6 +441,54 @@ class Rights(unittest.TestCase):
         self.assertEqual(out["min_cell"], 7)
         self.assertEqual(len(out["suppressed"]), 2)   # North (6 < 7) alone would be back-solvable from the total
 
+    def test_a_pending_setting_edit_keeps_the_approved_value(self):
+        # four_eyes now fails closed on its own, so P8f no longer shows a dropped approved setting: min_cell does
+        r.propose_and_approve(self.c, "min7", rows(("setting:min_cell", "rights.setting", "7")), "2026-12-12T07:00Z",
+                              "user:pat", "user:sam", "2026-12-12T07:01Z")
+        r.propose(self.c, "min3", rows(("setting:min_cell", "rights.setting", "3")), "2026-12-12T07:02Z", "user:pat")
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-12T07:03Z", TODAY)
+        self.assertEqual(out["min_cell"], 7)
+
+    def test_min_cell_zero_or_junk_falls_back_closed(self):
+        # C86-R6 (antigravity 12-31): "0" turned suppression off and "oops" raised ValueError
+        for i, bad in enumerate(["0", "-5", "oops", "1.5"]):
+            at = "2026-12-12T07:%02dZ" % (10 + 3 * i)
+            r.propose_and_approve(self.c, "bad%d" % i, rows(("setting:min_cell", "rights.setting", bad)), at,
+                                  "user:pat", "user:sam", at)
+            out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", at, TODAY)
+            self.assertEqual(out["min_cell"], r.MIN_CELL_DEFAULT, bad)
+            self.assertTrue(out["suppressed"], bad)
+
+    def test_an_ended_account_still_marks_its_principal_inactive(self):
+        # C86-R2 (antigravity 12-31): a dated account that had ended dropped out, and its principal read everything
+        self.assertTrue(r.read(self.c, "user:alice", "claim", "project:claims", NOW, TODAY, record=False)["rows"])
+        span = ("2026-12-01", "2026-12-10")
+        r.load_data(self.c, "acct-terms", rows(*[("term:" + a, f, v) for a in ("acct.principal", "acct.status")
+                                                 for f, v in (("meaning", a), ("type", "text"), ("owner", "test"))]),
+                    "2026-12-12T06:59Z")
+        r._stage_admit(self.c, "acct", rows(("acct:alice-t", "acct.principal", "user:alice", *span),
+                                            ("acct:alice-t", "acct.status", "active", *span)),
+                       "2026-12-12T07:00Z", "user:sam", r.STRICT)
+        k.approve(self.c, "acct:alice-t", "user:carol", "acct-t", "2026-12-12T07:01Z")
+        self.assertNotIn("user:alice", r.Rights(self.c, known_at="2026-12-12T07:02Z", on="2026-12-08").inactive)
+        self.assertIn("user:alice", r.Rights(self.c, known_at="2026-12-12T07:02Z", on=TODAY).inactive)
+        out = r.read(self.c, "user:alice", "claim", "project:claims", "2026-12-12T07:02Z", TODAY, record=False)
+        self.assertEqual(out["rows"], [])
+        self.assertTrue(out["refused"])
+
+    def test_fresh_install_has_four_eyes_on(self):
+        # C86-R1 (antigravity 12-31): bootstrap has no setting:four_eyes row, and == "yes" read that as off
+        c = k.connect()
+        r.install(c, "2026-12-01T09:00Z", owner="user:will")
+        self.assertEqual(r.Rights(c, known_at="2026-12-01T09:01Z").setting("four_eyes"), "yes")
+        r.propose(c, "self-grant", rows(("grant:will-x", "rights.principal", "user:will"),
+                                        ("grant:will-x", "rights.object", "project:claims"),
+                                        ("grant:will-x", "rights.capability", "view"),
+                                        ("grant:will-x", "rights.effect", "allow")), "2026-12-01T09:05Z", "user:will")
+        with self.assertRaises(k.Refusal) as e:
+            r.approve(c, "grant:will-x", "user:will", "self", "2026-12-01T09:10Z")
+        self.assertIn("four eyes", str(e.exception))
+
     # ---------------------------------------------------------------- C93 fresh cases (antigravity on derpy, 12-27)
     def _fresh(self, data=None, extra=()):
         """A fresh install (bootstrap only: no setting:untranslated_rule row) with one user, user:u0, who may view."""

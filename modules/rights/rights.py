@@ -42,7 +42,18 @@ PREFIX = {"user:": "user", "agent:": "agent", "service:": "service", "grp:": "gr
 OP_NEEDS = {"all": (), "eq": ("attr", "arg"), "entitled": ("attr", "arg"), "self": ("attr",), "under": ("attr",)}
 # Settings whose absence must not open anything (C93 K10: a fresh install had no untranslated_rule row, and
 # None != "deny_all" let a held ALLOW show every row). An approved setting row still overrides these.
-FAIL_CLOSED_SETTINGS = {"untranslated_rule": "deny_all"}
+FAIL_CLOSED_SETTINGS = {"untranslated_rule": "deny_all", "four_eyes": "yes"}   # four_eyes: C86-R1 (agy 12-31)
+MIN_CELL_DEFAULT = 11
+
+
+def _min_cell(snap):
+    """setting:min_cell as a whole number of at least 1. Missing, not a number, 0 or below falls back to the default
+    instead of turning suppression off or crashing (C86-R6, antigravity 12-31)."""
+    try:
+        n = int(str(snap.setting("min_cell")).strip())
+    except (TypeError, ValueError):
+        return MIN_CELL_DEFAULT
+    return n if n >= 1 else MIN_CELL_DEFAULT
 
 
 def _incomplete(rule):
@@ -136,7 +147,7 @@ def approve(conn, entity, by, decision_id, at):
     # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08)
     proposers = proposers_since_decision(conn, entity)
     problems = []
-    if snap.setting("four_eyes") == "yes" and by in proposers:
+    if snap.setting("four_eyes") != "no" and by in proposers:   # only an approved "no" turns it off (C86-R1)
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
     if not snap.can(by, "set_rights", "rights")["allowed"]:
         problems.append("%s doesn't hold set_rights" % by)
@@ -175,6 +186,12 @@ class Rights:
                 with_acct.add(d["acct.principal"])
                 if d.get("acct.status") == "active":
                     active.add(d["acct.principal"])
+        if on is not None:
+            # an account whose dated rows have ended still says whose it was: without this, an expired account
+            # dropped out of with_acct and its principal read as one with no accounts at all (C86-R2, agy 12-31)
+            for (e, a, v, appr, *_rest) in k.believed(conn, known_at, valid_on=None):
+                if appr == "approved" and e.startswith("acct:") and a == "acct.principal" and v:
+                    with_acct.add(v)
         self.inactive = with_acct - active
         self.ents = dict(pending_ents)
         self.ents.update(approved_ents)
@@ -541,7 +558,7 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
                 g["unread"] += 1   # counted, never summed as 0 (C93 K04)
             else:
                 g["sum"] += amt
-    n = int(snap.setting("min_cell") or 11)
+    n = _min_cell(snap)
     def group_key(g):
         return (g is not None, g)
     small = sorted((g for g, v in cells.items() if v["rows"] < n), key=group_key)

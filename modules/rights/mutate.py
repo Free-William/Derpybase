@@ -10,7 +10,11 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 M = [
  ('return self.settings.get("proposed_deny_counts", "yes") == "yes"', 'return False'),
  ('return self.settings.get("proposed_allow_counts", "no") == "yes"', 'return True'),
- ('if snap.setting("four_eyes") == "yes" and by in proposers:', 'if False:'),
+ ('if snap.setting("four_eyes") != "no" and by in proposers:', 'if False:'),
+ # C86 master break-it (antigravity 12-31): R1, R2, R6 put back the way they were
+ ('FAIL_CLOSED_SETTINGS = {"untranslated_rule": "deny_all", "four_eyes": "yes"}', 'FAIL_CLOSED_SETTINGS = {"untranslated_rule": "deny_all"}'),
+ ('                    with_acct.add(v)\n', '                    pass\n'),
+ ('    return n if n >= 1 else MIN_CELL_DEFAULT', '    return n'),
  ('if not snap.can(by, "set_rights", "rights")["allowed"]:', 'if False:'),
  ('if (e.get("kind") == "member_of" and e.get("from") == x and e.get("to") and self._counts(e, effect)',
   'if (e.get("kind") == "member_of" and e.get("from") == x and e.get("to") and x == p'),

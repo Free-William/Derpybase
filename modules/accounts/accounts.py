@@ -138,6 +138,12 @@ def _lifecycle_problems(conn, entity, at, snap=None, by=None):
     if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND approval='proposed'"
                     " AND value='closed' AND NULLIF(valid_to,'') IS NOT NULL", (entity,)).fetchone():
         return ["a closed account cannot expire and reopen"]
+    # a suspension (or an invite) that ends by date would hand the account back to the status under it with no
+    # approved move: only an active status may carry an end date (C86-A2, antigravity 12-31)
+    dated = conn.execute("SELECT value FROM current WHERE entity=? AND attr='acct.status' AND approval='proposed'"
+                         " AND value NOT IN ('active','closed') AND NULLIF(valid_to,'') IS NOT NULL", (entity,)).fetchone()
+    if dated:
+        return ["a %s status can't end on a date; ending it needs an approved status move" % dated[0]]
     allowed = {(r["from_status"], r["to_status"]) for r in read_csv("lifecycle.csv")}
     statuses = {r["to_status"] for r in read_csv("lifecycle.csv")} | {r["from_status"] for r in read_csv("lifecycle.csv")}
     if len(set(proposed)) > 1:
@@ -854,6 +860,8 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     on = on or _iso_date(at)
     snap = _rights_on(conn, at, on)
     _require(snap, by, ("handle_requests",), "requests")
+    if req_id in _closed_requests(conn, at):   # a refused or finished run stays ended: ask again for a new run (C86-A3)
+        raise k.Refusal(["%s is already closed; a new request is needed to run it again" % req_id])
     accts = Accounts(conn, known_at=at, on=on)
     problems = {}
     req = accts.requests(problems).get(req_id)

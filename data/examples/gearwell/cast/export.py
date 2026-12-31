@@ -13,8 +13,9 @@ import earn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 rows = earn.rows
-SAMPLE_PER_FEED = 60
-TALL_PER_LABEL = 40
+LIMITS = {r["key"]: int(r["value"]) for r in rows("limits.csv")}
+SAMPLE_PER_FEED = LIMITS["sample_per_feed"]
+TALL_PER_LABEL = LIMITS["tall_per_label"]
 
 
 def gz_rows(path):

@@ -125,4 +125,4 @@ The patterns are a tripwire, not a grade: a fail pattern beats a pass pattern, a
 
 ## Status
 
-First pass. 170 tests across the process-log and handover suites and 113 deliberate breaks (`python mutate.py`); every new receipts break is caught in a cloud container, and CI runs the full set. The probes are written but haven't been run against any agent yet; the first run is a box job.
+At revision `e3d9379fdf` the [suite inventory](rows/suite-snapshot.csv) lists 184 tests across the process-log and handover suites and 113 deliberate breaks (`python mutate.py`); every new receipts break is caught in a cloud container, and CI runs the full set. The probes are written but haven't been run against any agent yet; the first run is a box job.

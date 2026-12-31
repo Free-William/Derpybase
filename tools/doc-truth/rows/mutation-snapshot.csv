@@ -1,0 +1,2 @@
+date,caught,total,suites,missed,source,scope
+2026-12-24,1840,1848,31,8,team/field-notes/claude-in-context.md,Historical report only. No per-suite CI records were available for an independent recount.

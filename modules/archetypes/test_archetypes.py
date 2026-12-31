@@ -132,5 +132,15 @@ def test_three_pass_rows_and_packets():
         assert all(k in locked for k in kins), c
         assert len(kins) == len(set(kins)), c  # passes 2 and 3 are different kin
     p3 = a.pass_packet(3, "rivet", "TASK BODY")
-    assert "never the forks" in p3 and "TASK BODY" in p3 and "Rivet" in p3
+    assert "not the work logs" in p3 and "ticket workflow" in p3 and "TASK BODY" in p3 and "Rivet" in p3
     assert "careful, experienced reviewer" in a.pass_packet(2, "plain", "x")
+
+
+def test_human_side_rows_reach_packets():
+    import archetypes as a
+    kinds = [r for r in a.rows("human-side.csv")]
+    assert {r["gets_human_side"] for r in kinds} <= {"yes", "no"}
+    p = a.pass_packet(1, "plain", "x")
+    for r in kinds:
+        assert (r["step_kind"] + " (") in p if r["gets_human_side"] == "yes" else (r["step_kind"] + " (") not in p
+    assert "human_side" in p and "{kinds}" not in p

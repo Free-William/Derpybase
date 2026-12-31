@@ -147,12 +147,17 @@ def chain_packet(names, task, annotate=False, cap=4):
 
 
 def pass_packet(n, kin, task):
-    """Packet for one pass of the three-pass chain (rows/three-pass.csv). kin 'plain' means no card."""
+    """Packet for one pass of the three-pass chain, framed as ticket workflow
+    (rows/three-pass.csv, rows/three-pass-frame.csv). kin 'plain' means no card."""
     r = {x["pass"]: x for x in rows("three-pass.csv")}[str(n)]
-    who = (DEFAULT if n > 1 else "You are a careful, experienced analyst doing this task.") if kin == "plain" else card(kin)
-    return "\n\n".join([f"PASS {n} of 3: {r['name']}.", who,
-                         f"Read: {r['reads']}.", f"Do: {r['does']}.", f"Write: {r['writes']}.",
-                         f"Why this pass exists: {r['why']}.", f"TASK:\n{task}"])
+    frame = {x["part"]: x["text"] for x in rows("three-pass-frame.csv")}
+    kinds = "; ".join(f"{k['step_kind']} ({k['form']})" for k in rows("human-side.csv") if k["gets_human_side"] == "yes")
+    frame["human"] = frame["human"].format(kinds=kinds)
+    who = (DEFAULT if n > 1 else "You are a careful, experienced analyst working this ticket.") if kin == "plain" else card(kin)
+    return "\n\n".join([frame["opening"], f"TICKET STAGE {n} of 3: {r['name']}.", who,
+                         f"Read: {r['reads']}.", f"Do: {r['does']}.", f"Log and deliver: {r['writes']}.",
+                         frame["log"], frame["human"], frame["handoff"],
+                         f"Why this stage exists: {r['why']}.", f"TICKET:\n{task}"])
 
 
 WORD = re.compile(r"[a-z]+")

@@ -28,6 +28,13 @@ class TestAccountsHud(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
 
+    def test_preview_preserves_transaction_and_receipts(self):
+        before = self.conn.execute("SELECT count(*) FROM receipts").fetchone()
+        self.conn.execute("BEGIN")
+        hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
+        self.assertTrue(self.conn.in_transaction)
+        self.assertEqual(before, self.conn.execute("SELECT count(*) FROM receipts").fetchone())
+
     def test_hud_data_matches_accounts_rows_and_leaks_zero_values(self):
         data = hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
         live_roles = ac.role_admin(self.conn, self.at, self.on)
@@ -45,10 +52,10 @@ class TestAccountsHud(unittest.TestCase):
         si_results = {s["result"] for s in data["rights_audit"]["sign_ins"]}
         self.assertEqual(si_results, {"pass", "refused"})
 
-        # Every What-If result matches accounts.what_if contract: written=False, receipt present, no claim values
+        # Every What-If result matches accounts.what_if contract: written=False, no receipt, no claim values
         bob_east = data["what_if"]["user:bob"]["join:grp:east-analysts"]
         self.assertFalse(bob_east["written"])
-        self.assertTrue(bob_east["receipt"].startswith("whatif:"))
+        self.assertNotIn("receipt", bob_east)
         self.assertGreater(len(bob_east["rows_gained"]), 0)
         # Ensure zero claim diagnosis / amount values leaked into what_if payload
         whatif_blob = json.dumps(data["what_if"])
@@ -76,6 +83,9 @@ class TestAccountsHud(unittest.TestCase):
         # Inject an adversarial XSS probe into a principal label to verify safe JSON escaping
         data["principals"][0]["label"] = "</script><script>alert('xss')</script>"
         html_text = hud.build_hud_html(data, default_look="tactical-command")
+        self.assertIn("sim.readable_rows_gained", html_text)
+        self.assertNotIn("sim.rows_gained", html_text)
+        self.assertNotIn("sim.receipt", html_text)
 
         # Embedded script JSON must never contain raw </script>
         m_json = re.search(r'<script id="hud-data" type="application/json">(.*?)</script>', html_text, re.S)
@@ -448,9 +458,9 @@ function verifyLook(html, lookId) {
   // Reset selection before Audit & Keyboard checks
   doc.getElementById("btn-reset").click();
 
-  // 2. Audit scrubber: press 3 -> check last entry (630/630) then scrub to first entry (1/630)
+  // 2. Audit scrubber: press 3 -> check last entry (640/640) then scrub to first entry (1/640)
   win.dispatchEvent({ type: "keydown", key: "3", target: doc.body });
-  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "630 / 630", lookId + ": initial audit badge");
+  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "640 / 640", lookId + ": initial audit badge");
   const lastHits = doc.querySelectorAll(".node-g.audit-hit").map(n => n.getAttribute("data-node-id")).sort();
   assert.deepStrictEqual(lastHits, ["grp:care-managers", "user:erin"], lookId + ": last audit entry must highlight edge endpoints");
   const lastAuditConduit = doc.querySelectorAll("path.conduit").filter(p => p.classList.contains("conduit-audit-hit"));
@@ -462,7 +472,7 @@ function verifyLook(html, lookId) {
   range.focus();
   range.value = "0";
   range.dispatchEvent({ type: "input" });
-  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "1 / 630", lookId + ": badge must update in place on scrub");
+  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "1 / 640", lookId + ": badge must update in place on scrub");
   assert.strictEqual(doc.activeElement, range, lookId + ": slider must keep focus while scrubbing");
   assert(doc.getElementById("audit-list").textContent.includes("grant:sam-rights"), lookId + ": first entry must show grant:sam-rights");
   const firstHits = doc.querySelectorAll(".node-g.audit-hit").map(n => n.getAttribute("data-node-id")).sort();
@@ -718,7 +728,7 @@ async function realClick(send, x, y) {
         })()`);
         assert.strictEqual(auditState.selected, true, tag + ": real click failed to select capability while audit open");
         assert.strictEqual(auditState.drawerVisible, true, tag + ": audit drawer should remain visible");
-        assert.strictEqual(auditState.badge, "1 / 630", tag + ": audit badge should stay at 1 / 630");
+        assert.strictEqual(auditState.badge, "1 / 640", tag + ": audit badge should stay at 1 / 640");
         assert(auditState.meta.includes("grant:sam-rights"), tag + ": audit meta should stay on grant:sam-rights");
 
         // Also real-click user:sam while audit drawer remains open

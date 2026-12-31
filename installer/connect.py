@@ -170,7 +170,7 @@ def _read_crontab():
     ambiguous or unrecognized failure so a read error can never wipe unrelated cron jobs on a subsequent `crontab -`.
     """
     env = dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C")
-    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, env=env)
+    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace", env=env)
     if r.returncode == 0:
         return r.stdout or ""
     if _is_absent_crontab(r):
@@ -207,13 +207,13 @@ def schedule(derpy_home, minutes=5, dry=False):
         old = _read_crontab()
         keep = [l for l in old.splitlines() if TASK not in l]
         r = subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n",
-                           capture_output=True, creationflags=NO_WINDOW, text=True)
+                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
         return ["crontab", line]
     if dry:
         return args
-    r = subprocess.run(args, capture_output=True, creationflags=NO_WINDOW, text=True)
+    r = subprocess.run(args, capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip())
     return args
@@ -236,7 +236,7 @@ def unschedule():
             return
         body = ("\n".join(keep) + "\n") if keep else ""
         r = subprocess.run(["crontab", "-"], input=body,
-                           capture_output=True, creationflags=NO_WINDOW, text=True)
+                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
 
@@ -406,6 +406,14 @@ def tick(cfg, derpy_home, work=None, now=None):
         return {"did": [], "skipped": "another check is still running"}
 
 
+def _guarded(step, *a, **kw):
+    """Run one tick step; a crash becomes {"error": ...} in the tick's output instead of ending the tick."""
+    try:
+        return step(*a, **kw)
+    except Exception as e:   # noqa: BLE001 - the tick must reach the wakes whatever one step does
+        return {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
+
+
 def _tick(cfg, derpy_home, work=None, now=None):
     global BUS_HOME
     S = sb()
@@ -415,17 +423,19 @@ def _tick(cfg, derpy_home, work=None, now=None):
     bus = link_bus(cfg)
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
     if work:
-        out["replied"] = post_replies(cfg, derpy_home, work)
-        out["published"] = publish_queue(cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
-        out["mirror"] = mirror_refs(cfg, derpy_home, work, now=now)   # read-only git mirror for sandboxed agents
-        out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
+        # Each step is guarded: one failing step (DERPY 12-30: a gh lookup crash in publish_queue) must not stop
+        # the wakes below, or every agent on the box goes silent.
+        out["replied"] = _guarded(post_replies, cfg, derpy_home, work)
+        out["published"] = _guarded(publish_queue, cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
+        out["mirror"] = _guarded(mirror_refs, cfg, derpy_home, work, now=now)   # read-only git mirror for sandboxed agents
+        out["team"] = _guarded(team_sync, cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
     switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
     if switched:
         out["wake_switched"] = switched
         if cfg.get("_save"):
             cfg["_save"](cfg)
     if work:      # before the wakes, so an offer posted now wakes its agent in this same check (DERPY witness 12-11)
-        out["majordomo"] = majordomo_tick(cfg, derpy_home, work, now=now)
+        out["majordomo"] = _guarded(majordomo_tick, cfg, derpy_home, work, now=now)
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
@@ -2535,7 +2545,7 @@ def _end_tree(pid):
 def _alive(pid):
     try:
         if os.name == "nt":
-            out = subprocess.run(["tasklist", "/FI", "PID eq %d" % int(pid), "/NH"], capture_output=True, creationflags=NO_WINDOW, text=True)
+            out = subprocess.run(["tasklist", "/FI", "PID eq %d" % int(pid), "/NH"], capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
             return str(pid) in out.stdout
         os.kill(int(pid), 0)
         return True
@@ -3070,7 +3080,7 @@ def _receipt(derpy_home, row):
 
 def _git(*a, cwd=None):
     r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, capture_output=True, creationflags=NO_WINDOW,
-                       text=True)
+                       text=True, encoding="utf-8", errors="replace")
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
@@ -3083,10 +3093,10 @@ def _open_pr(repo, branch, base, title, body):
     endpoint = "repos/%s/pulls" % repo
     lookup = subprocess.run([gh, "api", endpoint, "-X", "GET", "-f", "state=open",
                              "-f", "head=" + repo.split("/")[0] + ":" + branch],
-                            capture_output=True, creationflags=NO_WINDOW, text=True)
+                            capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     try:
-        existing = json.loads(lookup.stdout)
-    except ValueError:
+        existing = json.loads(lookup.stdout or "")
+    except (TypeError, ValueError):   # no output at all (a dead reader thread on DERPY 12-30) is a failed lookup
         existing = None
     if lookup.returncode or not isinstance(existing, list):
         return None, "open PR lookup failed"
@@ -3096,16 +3106,16 @@ def _open_pr(repo, branch, base, title, body):
         return existing[0]["number"], existing[0].get("html_url", "")
     r = subprocess.run([gh, "api", endpoint, "-X", "POST", "-f", "head=" + branch, "-f", "base=" + base,
                         "-f", "title=" + title, "-f", "body=" + body, "-F", "draft=true"],
-                       capture_output=True, creationflags=NO_WINDOW, text=True)
+                       capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     try:
         got = json.loads(r.stdout or "{}")
-    except ValueError:
+    except (TypeError, ValueError):
         got = {}
     if got.get("number"):
         return got["number"], got.get("html_url", "")
-    if "already exists" in (r.stdout + r.stderr):
+    if "already exists" in ((r.stdout or "") + (r.stderr or "")):
         return "open", "a pull request for this branch was already open; the push updated it"
-    return None, (r.stdout + r.stderr).strip()[:300]
+    return None, ((r.stdout or "") + (r.stderr or "")).strip()[:300]
 
 
 def _handoff_pair(request, hand, stem, note):

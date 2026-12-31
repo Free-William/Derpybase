@@ -52,6 +52,16 @@ def _incomplete(rule):
     return need is None or any(rule.get(f) in (None, "") for f in need)
 
 
+OWN_PREFIXES = tuple(PREFIX) + ("edge:", "ent:", "rule:", "col:", "grant:", "setting:")
+
+
+def _canonical_path(obj):
+    """project:x/workbook:y: no empty, '.' or '..' segment, no backslash, no surrounding spaces, each segment kind:name."""
+    if not isinstance(obj, str) or "\\" in obj or obj != obj.strip():
+        return False
+    return all(seg and seg == seg.strip() and seg not in (".", "..") for seg in obj.split("/"))
+
+
 def read_csv(name):
     with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -83,6 +93,31 @@ def install(conn, at, owner="owner"):
         k.approve(conn, ent, owner, "bootstrap:" + ent, at)
 
 
+def believed_in_order(conn, known_at, on=None):
+    """k.believed, in the order the rows were recorded (learned_at, then statement id), so folding them lets the later
+    decision win: a dated "active" and a later undated "closed" are both valid on a day, even in one minute (ACCT-01)."""
+    rows = k.believed(conn, known_at, valid_on=on)
+    # keyed on everything believed() returns that tells rows apart (approval and both dates too), so an unapproved
+    # proposal that repeats an approved value can't lift that value's place in the order (recheck of PR 1096)
+    order = {}
+    q = ("SELECT stmt_id, entity, attr, value, approval, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?")
+    for sid, *key in conn.execute(q, (k._read_time(conn, known_at),)):
+        order[tuple(key)] = max(sid, order.get(tuple(key), 0))
+    return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))
+
+
+def proposers_since_decision(conn, entity):
+    """Follow each pending row back through its proposals. A decision on another
+    attribute cannot end this chain, even when every change has the same timestamp."""
+    return {r[0] for r in conn.execute("""
+        WITH RECURSIVE pending(id, source) AS (
+            SELECT stmt_id, source FROM current WHERE entity=? AND approval='proposed'
+            UNION
+            SELECT s.stmt_id, s.source FROM store s JOIN pending p ON s.superseded_by=p.id
+            WHERE s.entity=? AND s.approval='proposed'
+        ) SELECT DISTINCT source FROM pending""", (entity, entity))}
+
+
 def propose(conn, batch, rows, at, by):
     """Rights rows from a person or agent: admitted through the gate, all proposed. `by` is recorded as the source."""
     return _stage_admit(conn, batch, rows, at, by, STRICT)
@@ -93,10 +128,13 @@ def load_data(conn, batch, rows, at, source="demo warehouse"):
 
 
 def approve(conn, entity, by, decision_id, at):
-    """Four-eyes approval of a proposed rights entity: `by` must hold set_rights now and must not have proposed it."""
-    snap = Rights(conn, known_at=at)
-    proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM current WHERE entity=? AND approval='proposed'",
-                                            (entity,))}
+    """Four-eyes approval of a proposed rights entity: `by` must hold set_rights on the day and must not have proposed
+    it. Only rights entities: an account or anything else has its own approver (break-it ACCT-05)."""
+    if not entity.startswith(OWN_PREFIXES):
+        raise k.Refusal(["%s isn't a rights entity; set_rights can't approve it" % entity])
+    snap = Rights(conn, known_at=at, on=at[:10])
+    # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08)
+    proposers = proposers_since_decision(conn, entity)
     problems = []
     if snap.setting("four_eyes") == "yes" and by in proposers:
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
@@ -119,15 +157,28 @@ class Rights:
     def __init__(self, conn, known_at=EVER, on=None):
         self.conn, self.known_at, self.on = conn, known_at, on
         approved, proposed = {}, {}
-        for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):
+        # latest recorded wins: a dated row and a later undated one are both valid on a day, and the later decision
+        # must count (break-it ACCT-01), so fold rows in the order they were learned
+        for (e, a, v, appr, _o, vf, vt, _l) in believed_in_order(conn, known_at, on):
             if appr == "rejected":
                 continue
             key = a[7:] if a.startswith("rights.") else a
             (approved if appr == "approved" else proposed).setdefault(e, {})[key] = v
         approved_ents = {e: dict(d, _approved=True) for e, d in approved.items()}
         pending_ents = {e: dict(approved.get(e, {}), **d, _approved=False) for e, d in proposed.items()}
+        # A principal is inactive when it has accounts and none of them is active: a closed old account beside an
+        # active one blocks nothing (C86 F6 note), and one active account beside it doesn't reopen a suspended one only
+        # because the suspended one is listed second.
+        with_acct, active = set(), set()
+        for e, d in approved_ents.items():
+            if e.startswith("acct:") and d.get("acct.principal"):
+                with_acct.add(d["acct.principal"])
+                if d.get("acct.status") == "active":
+                    active.add(d["acct.principal"])
+        self.inactive = with_acct - active
         self.ents = dict(pending_ents)
         self.ents.update(approved_ents)
+        self.approved_ents = approved_ents   # who a principal is (kind, login) comes only from here (PR 122 F07)
         self.settings = {e[8:]: d.get("setting") for e, d in approved_ents.items() if e.startswith("setting:")}
 
         def _pairs(prefix):
@@ -150,7 +201,7 @@ class Rights:
         self.grants = {e: d for e, d in self.ents.items() if e.startswith("grant:")}
         self.ent_rows = {e: d for e, d in self.ents.items() if e.startswith("ent:")}
         self.data = {}
-        for e, d in self.ents.items():
+        for e, d in approved_ents.items():   # a proposed claim, or a proposed value on one, is not data yet (C86 RT-05)
             if ":" in e and e.split(":")[0] not in ("edge", "rule", "col", "grant", "ent", "setting", "term", "user", "grp",
                                                      "agent", "service"):
                 self.data.setdefault(e.split(":")[0], {})[e] = d
@@ -171,7 +222,9 @@ class Rights:
     def kind(self, p):
         if p == "*":
             return "everyone"
-        d = self.ents.get(p)
+        # A proposed "rights.kind user" on agent:rogue mustn't turn it into a user (no ai_read check): an unapproved
+        # principal is what its prefix says (PR 122 review F07, RIGHTS-09).
+        d = self.approved_ents.get(p)
         return (d or {}).get("kind") or next((v for pre, v in PREFIX.items() if p.startswith(pre)), "unknown")
 
     def principals(self, kinds=("user", "agent", "service")):
@@ -183,7 +236,8 @@ class Rights:
         while todo:
             x = todo.pop()
             for e in self.edges:
-                if e.get("kind") == "member_of" and e.get("from") == x and self._counts(e, effect) and e["to"] not in out:
+                if (e.get("kind") == "member_of" and e.get("from") == x and e.get("to") and self._counts(e, effect)
+                        and e["to"] not in out):   # an edge missing its other end joins nothing (R11b)
                     out.add(e["to"])
                     todo.append(e["to"])
         return out
@@ -201,7 +255,8 @@ class Rights:
         while todo:
             x = todo.pop()
             for e in self.edges:
-                if e.get("kind") == "reports_to" and e.get("to") == x and self._counts(e, "allow") and e["from"] not in out:
+                if (e.get("kind") == "reports_to" and e.get("to") == x and e.get("from") and self._counts(e, "allow")
+                        and e["from"] not in out):
                     out.add(e["from"])
                     todo.append(e["from"])
         return out
@@ -224,7 +279,7 @@ class Rights:
         if op == "entitled":
             return val is not None and val in self.entitled(p, arg)
         if op == "self":
-            return val is not None and val in (p, (self.ents.get(p) or {}).get("login"))
+            return val is not None and val in (p, (self.approved_ents.get(p) or {}).get("login"))
         if op == "under":
             return val is not None and val in self.under(p)
         if op == "held":
@@ -267,30 +322,74 @@ class Rights:
         allow_levels = self.levels(p, "allow")
         res = {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
         base_level = len(allow_levels)
-        for i, lv in enumerate(allow_levels):
-            hits = [(rid, c) for rid, c in self._col_items
-                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
-                    and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
-            if hits:
-                rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
-                res, base_level = {"treatment": c["treatment"], "by": rid}, i
-                break
+        found = {}   # the most specific level with a rule naming this column, and the same for wildcard rules
+        for which in (attr, "*"):
+            for i, lv in enumerate(allow_levels):
+                hits = [(rid, c) for rid, c in self._col_items
+                        if c.get("applies_to") == kind and c.get("attr") == which and c.get("principal") in lv
+                        and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
+                if hits:
+                    rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
+                    found[which] = (i, {"treatment": c["treatment"], "by": rid})
+                    break
+        if found:
+            # A rule naming the column wins at its level or above. A wildcard at a more specific level may tighten it
+            # but never relax it: a group's "*: aggregate_only" can't turn everyone's "claim.dx: hide" into a group-by
+            # key (C86 RT-01, antigravity 12-29).
+            # At the same level the two meet as equals and the stricter wins (deny wins within a level: PR 122 F03).
+            named, wild = found.get(attr), found.get("*")
+            if named and (not wild or named[0] < wild[0]):
+                base_level, res = named
+            elif wild and named:
+                base_level = wild[0]
+                res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t["treatment"]]))
+            if named:
+                res = dict(res, named=named[1]["treatment"])   # what the rules naming this column say on their own
+            else:
+                base_level, res = wild
+        named_t = res.get("named")
+        named_level = found[attr][0] if attr in found else None
+        wild_level = found["*"][0] if "*" in found else None
+
+        def outranked(which, i):
+            # Would approving the membership change the answer? A rule naming the column is outranked only by a more
+            # specific named rule; a "*" rule by a more specific "*" rule or named rule. Measuring a named rule against
+            # a wildcard's level let a group's "claim.dx: hide" wait behind a user's "*: show" (fold recheck F2-02).
+            if which == attr:
+                return named_level is not None and i > named_level
+            return (wild_level is not None and i > wild_level) or (named_level is not None and i > named_level)
+
         if self.settings.get("proposed_deny_counts", "yes") == "yes":
             deny_levels = self.levels(p, "deny")
-            for i in range(min(base_level + 1, len(deny_levels))):
-                lv = deny_levels[i]
+            for i, lv in enumerate(deny_levels):
                 for rid, c in self._col_items:
-                    if (c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
-                            and (not c["_approved"] or c.get("principal") not in allow_levels[i])
-                            and c.get("treatment") in RESTRICT and self._counts(c, "deny")
-                            and RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]):
+                    if not (c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
+                            and c.get("treatment") in RESTRICT and self._counts(c, "deny")):
+                        continue
+                    if c["_approved"] and (c.get("principal") in allow_levels[i] or outranked(c.get("attr"), i)):
+                        # already counted above; or reaching p only through a proposed membership at a level the
+                        # approved rules outrank, where approving the membership would change nothing
+                        continue
+                    # A proposed rule tightens at any level until someone decides it: an emergency "*: hide" must
+                    # not wait behind a group's show (PR 122 review F04). Fail closed.
+                    if c.get("attr") == attr and c["treatment"] in ("mask", "hide") and (
+                            named_t is None or RESTRICT[c["treatment"]] > RESTRICT[named_t]):
+                        named_t = c["treatment"]   # aggregate() reads this: a masked key can't be a group (P2-1)
+                    if RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]:
                         res = {"treatment": c["treatment"], "by": rid}
+        if named_t is not None:
+            res = dict(res, named=named_t)
         return res
 
     # ------------------------------------------------------------- capabilities
     def can(self, p, capability, obj):
         """Most specific object level with a rule for this principal decides (content over project); at that level the
-        principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny."""
+        principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny. An inactive
+        account's principal holds nothing, and an object path that isn't canonical matches nothing (C86 RT-02)."""
+        if p in self.inactive:
+            return {"allowed": False, "by": ["inactive account"], "level": None}
+        if not _canonical_path(obj):
+            return {"allowed": False, "by": ["object path %r isn't canonical" % (obj,)], "level": None}
         parts = obj.split("/")
         allow_levels = self.levels(p, "allow")
         deny_levels = self.levels(p, "deny")
@@ -329,21 +428,39 @@ class Rights:
 
 # ----------------------------------------------------------------- reads
 def _mask(v):
-    return None if v is None else "•••" + str(v)[-2:]
+    """The last two characters, and only when they are a small part of the value (C86 RT-05: m06 gave away 06)."""
+    if v is None:
+        return None
+    v = str(v)
+    return "•••" + v[-2:] if len(v) >= 8 else "•••"
 
 
 def _read_cap(snap, p):
     return "ai_read" if snap.kind(p) == "agent" else "view"
 
 
+def _access(snap, p, obj):
+    if p in snap.inactive:
+        return {"allowed": False, "by": ["inactive account"]}
+    return snap.can(p, _read_cap(snap, p), obj)
+
+
+def _export_users(snap, kind):
+    objects = [r["object"] for r in read_csv("export-objects.csv") if r["kind"] == kind]
+    if len(objects) != 1:
+        raise k.Refusal(["expected one export object for %s" % kind])
+    return [p for p in snap.principals() if _access(snap, p, objects[0])["allowed"]]
+
+
 def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
     """Rows of `kind` as principal p sees them. An agent acting for a person gets the intersection of both: the rows
     both may see, each column at the stricter treatment of the two."""
+    on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
     who = [p] + ([on_behalf_of] if on_behalf_of else [])
     steps, out = [], {"rows": [], "columns": {}, "refused": None}
     for w in who:
-        c = snap.can(w, _read_cap(snap, w), obj)
+        c = _access(snap, w, obj)
         steps.append(("capability", "grant rows", "", "%s %s on %s" % (w, _read_cap(snap, w), obj),
                       "pass" if c["allowed"] else "refused", ",".join(c["by"])))
         if not c["allowed"]:
@@ -400,14 +517,19 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     smallest goes too, so the total can't give it away (complementary suppression). If the suppressed cells together
     still hold fewer than min_cell rows, the total is suppressed as well. A row whose measure can't be read (missing,
     held at the gate, not a number) is counted in `unread`, and its cell's sum is None rather than a guess."""
+    on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
-    c = snap.can(p, _read_cap(snap, p), obj)
+    c = _access(snap, p, obj)
     if not c["allowed"]:
         return {"refused": "%s may not %s %s" % (p, _read_cap(snap, p), obj)}
     for a in (measure, by):
         t = snap.column(p, kind, a)["treatment"]
         if t in ("hide", "mask"):
             return {"refused": "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", p)}
+    tb = snap.column(p, kind, by)
+    if tb.get("named") in ("hide", "mask"):   # a group key is the value itself, so a masked column can't be one (C86 RT-01)
+        return {"refused": "%s is %s for %s by its own rule, so it can't be a group" % (by, tb["named"], p)}
+    by_shown = tb["treatment"] == "show"
     vis = snap.visible(p, kind)
     cells = {}
     for ent, row in snap.data.get(kind, {}).items():
@@ -420,17 +542,37 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
             else:
                 g["sum"] += amt
     n = int(snap.setting("min_cell") or 11)
-    small = sorted(g for g, v in cells.items() if v["rows"] < n)
+    def group_key(g):
+        return (g is not None, g)
+    small = sorted((g for g, v in cells.items() if v["rows"] < n), key=group_key)
     if len(small) == 1 and len(cells) > 1:
-        rest = sorted((v["rows"], g) for g, v in cells.items() if g not in small)
+        rest = sorted(((v["rows"], g) for g, v in cells.items() if g not in small),
+                      key=lambda pair: (pair[0], group_key(pair[1])))
         small.append(rest[0][1])
-    out = {"cells": {}, "suppressed": sorted(small), "min_cell": n,
+    out = {"cells": {}, "suppressed": sorted(small, key=group_key), "min_cell": n,
            "total": _agg_cell(sum(v["rows"] for v in cells.values()), sum(v["sum"] for v in cells.values()),
                               sum(v["unread"] for v in cells.values()))}
-    if small and sum(cells[g]["rows"] for g in small) < n:
+    if small and (len(small) == len(cells) or sum(cells[g]["rows"] for g in small) < n):
         out["total"] = None   # the total minus the cells shown would give back fewer than min_cell rows (C93 K10)
-    for g, v in sorted(cells.items()):
+    for g, v in sorted(cells.items(), key=lambda item: group_key(item[0])):
         out["cells"][g] = None if g in small else _agg_cell(v["rows"], v["sum"], v["unread"])
+    if not by_shown and small:
+        # p may not read `by` row by row, so a suppressed cell's key would be the very value it hides (one member, one
+        # exact amount): suppressed cells keep their place but not their name (C86 RT-01, antigravity 12-29)
+        # a placeholder never takes a shown group's key (or an earlier placeholder's): PR 122 review F3
+        taken, names, i = {g for g in cells if g not in small}, {}, 0
+        for g in out["suppressed"]:
+            i += 1
+            while "(suppressed %d)" % i in taken:
+                i += 1
+            names[g] = "(suppressed %d)" % i
+            taken.add(names[g])
+        # shown groups in their order, then the placeholders: a placeholder sitting between East and West would say
+        # where its hidden key sorts (PR 122 review P2-1)
+        out["cells"] = dict([(g, v) for g, v in out["cells"].items() if g not in names]
+                            + [(names[g], out["cells"][g]) for g in out["suppressed"]])
+        out["suppressed"] = [names[g] for g in out["suppressed"]]
+        small = out["suppressed"]
     if record:
         run = "rights-agg:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([measure, by, obj, at, on]).encode()).hexdigest()[:10])
         unread = sum(v["unread"] for v in cells.values())
@@ -444,22 +586,30 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     return out
 
 
-def view_as(conn, p, q, kind, at, on=None):
-    """What q sees that p doesn't, and the other way round, with the real identity of each (no stand-in)."""
+def view_as(conn, asker, p, q, kind, at, on=None):
+    """What q sees that p doesn't, and the other way round, with the real identity of each (no stand-in). Only
+    someone who may audit or set rights can ask, and each ask leaves a receipt (C86 RT-05)."""
+    on = k._read_time(conn, at)[:10] if on is None else on
     snap = Rights(conn, known_at=at, on=on)
+    if not any(snap.can(asker, cap, "rights")["allowed"] for cap in ("audit_rights", "set_rights")):
+        raise k.Refusal(["%s holds neither audit_rights nor set_rights on rights" % asker])
     a = {e for e, d in snap.visible(p, kind).items() if d["visible"]}
     b = {e for e, d in snap.visible(q, kind).items() if d["visible"]}
-    return {"only_" + p: sorted(a - b), "only_" + q: sorted(b - a), "both": len(a & b)}
+    run = "rights-view-as:%s:%s" % (asker, hashlib.sha256(json.dumps([p, q, kind, at, on]).encode()).hexdigest()[:10])
+    k._receipts(conn, run, [("view as", "rule rows", "", "%s compared %s with %s" % (asker, p, q), "pass",
+                             "%d only %s, %d only %s" % (len(a - b), p, len(b - a), q))])
+    conn.commit()
+    return {"only_" + p: sorted(a - b), "only_" + q: sorted(b - a), "both": len(a & b), "receipt": run}
 
 
 # ----------------------------------------------------------------- out to the BI tools
-def native_entitlements(snap, kind):
+def native_entitlements(snap, kind, principals=None):
     """The rules as an entitlement table a BI tool can filter by: (login, key, value, effect) per user or agent.
     Key '*' means every row. Groups, nesting, the management tree and `unless` are flattened here, so the tool's side
     is one simple test. Rules that can't flatten (held) give the principal no rows at all (fail closed)."""
     out, closed = [], set()
-    for p in snap.principals():
-        login = (snap.ents.get(p) or {}).get("login")
+    for p in snap.principals() if principals is None else principals:
+        login = (snap.approved_ents.get(p) or {}).get("login")
         if not login:
             continue
         for rid, r in snap._rule_items:
@@ -502,24 +652,36 @@ def _dax_str(s):
     return '"%s"' % str(s).replace('"', '""')
 
 
-def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
+def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     """A Power BI role per column profile (OLS can't vary per user inside one role), all sharing one dynamic RLS
     filter over the Entitlements table. Masks and aggregate-only columns have no native form: they go over as hidden
     (stricter), and the receipt says so."""
-    snap = Rights(conn, known_at=at)
-    table, closed = native_entitlements(snap, kind)
+    on = k._read_time(conn, at)[:10] if on is None else on
+    snap = Rights(conn, known_at=at, on=on)
+    # The filter below is "some allow and no deny, else nothing": settings that mean anything else can't go over, so
+    # the export is refused rather than made to disagree with Rights (C86 RT-04).
+    odd = [n for n, safe in (("default_effect", ("deny", None)), ("deny_wins", ("yes", None))) if snap.setting(n) not in safe]
+    if odd:
+        raise k.Refusal(["the Power BI filter can't express %s; export refused" % ", ".join(
+            "setting:%s=%s" % (n, snap.setting(n)) for n in odd)])
+    users = _export_users(snap, kind)
+    table, closed = native_entitlements(snap, kind, users)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
     keys = sorted({t["key"] for t in table if t["key"] != "*"})
     columns = columns or {a: a.split(".", 1)[1] for a in keys}
+    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
+    bad = [n for n in [table_name] + [columns.get(a, a.split(".", 1)[-1]) for a in set(keys) | set(attrs)]
+           if not PBI_NAME_RE.fullmatch(str(n))]
+    if bad:   # names go into DAX and TMDL as they are: anything but a plain name could rewrite the filter (C86 RT-04)
+        raise k.Refusal(["%r isn't a plain table or column name (letters, digits, underscore)" % b for b in sorted(map(str, bad))])
     test = " || ".join(['Entitlements[Key] = "*"'] + ['(Entitlements[Key] = %s && Entitlements[Value] = %s[%s])'
                                                       % (_dax_str(a), table_name, columns.get(a, a.split(".", 1)[-1])) for a in keys])
     dax = ("VAR u = USERPRINCIPALNAME()\n\t\t\tVAR mine = FILTER(Entitlements, Entitlements[Login] = u)\n\t\t\tRETURN\n"
            "\t\t\t\tNOT ISEMPTY(FILTER(mine, Entitlements[Effect] = \"allow\" && (%s)))\n"
            "\t\t\t\t&& ISEMPTY(FILTER(mine, Entitlements[Effect] = \"deny\" && (%s)))") % (test, test)
-    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
     profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}}
-    for p in snap.principals():
-        login = (snap.ents.get(p) or {}).get("login")
+    for p in users:
+        login = (snap.approved_ents.get(p) or {}).get("login")
         if not login:
             continue
         prof = tuple((a, snap.column(p, kind, a)["treatment"]) for a in attrs)
@@ -543,16 +705,18 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
     return receipt
 
 
-def write_tableau(conn, kind, key_attr, out_dir, at):
+def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     """Tableau's textbook entitlement pattern, exact: one row per (login, row key) a user may see, related to the
     data on the key, with a data source filter USERNAME() = [Login]. Exact pairs carry deny rules and the management
     tree, which a single calculated field can't. Columns other than show are listed for hiding (Tableau has no column
     security), so the receipt names each one."""
-    snap = Rights(conn, known_at=at)
+    on = k._read_time(conn, at)[:10] if on is None else on
+    snap = Rights(conn, known_at=at, on=on)
+    users = _export_users(snap, kind)
     os.makedirs(out_dir, exist_ok=True)
     pairs = []
-    for p in snap.principals():
-        login = (snap.ents.get(p) or {}).get("login")
+    for p in users:
+        login = (snap.approved_ents.get(p) or {}).get("login")
         if login:
             for ent, d in snap.visible(p, kind).items():
                 if d["visible"]:
@@ -567,8 +731,8 @@ def write_tableau(conn, kind, key_attr, out_dir, at):
         f.write(calc)
     attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
     receipt = {"pairs": len(pairs), "filter": calc.strip().splitlines()[-1], "columns": {}}
-    for p in snap.principals():
-        login = (snap.ents.get(p) or {}).get("login")
+    for p in users:
+        login = (snap.approved_ents.get(p) or {}).get("login")
         if login:
             receipt["columns"][login] = {a: snap.column(p, kind, a)["treatment"] for a in attrs
                                          if snap.column(p, kind, a)["treatment"] != "show"}
@@ -614,52 +778,172 @@ def _write_table(out_dir, table):
 
 
 # ----------------------------------------------------------------- in from Power BI
+PBI_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 ROLE_RE = re.compile(r"^role\s+'?([^'\n]+?)'?\s*$", re.M)
-TP_RE = re.compile(r"^\ttablePermission\s+'?([^'=\n]+?)'?\s*=\s*(.+)$", re.M)
-CP_RE = re.compile(r"^\t\tcolumnPermission\s+'?([^'\n]+?)'?\s*\n\t\t\tmetadataPermission:\s*none", re.M)
+TP_HEAD_RE = re.compile(r"tablePermission\s+'?([^'=]+?)'?\s*(?:=\s*(.*?))?\s*$")
+PROP_RE = re.compile(r"[A-Za-z]\w*\s*:\s*\S.*")
 EQ_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*=\s*\"([^\"]*)\"$")
-IN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*IN\s*\{(.+)\}$")
+IN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*IN\s*\{([^{}]+)\}$")
 UPN_RE = re.compile(r"^(?:'?[\w ]+'?)?\[([^\]]+)\]\s*=\s*(?:USERPRINCIPALNAME|USERNAME)\(\)$")
+IN_ITEM_RE = re.compile(r'\s*(?:"((?:[^"]|"")*)"|(-?\d+(?:\.\d+)?))\s*(,|\Z)')
+
+
+def _in_values(body):
+    """The values of a DAX IN list, exactly: a quoted literal keeps its commas and turns "" into ", a bare number stays
+    as written. Anything else gives None, so the whole filter is held rather than guessed (PR 122 review F2)."""
+    vals, pos, sep = [], 0, ","
+    while sep == ",":
+        m = IN_ITEM_RE.match(body, pos)
+        if not m:
+            return None   # an empty item, a trailing comma, a measure or a column: not a plain literal
+        vals.append(m.group(1).replace('""', '"') if m.group(1) is not None else m.group(2))
+        pos, sep = m.end(), m.group(3)
+    return vals
+
+
+def _even_indent(body):
+    """Every line indented with tabs only, or every line with spaces only in whole levels of the role's smallest space
+    indent. Never both in one role: a tab head and a four-space continuation both read as depth 1, so the filter's
+    second clause was dropped and the first went over as an allow (PR 122 head recheck, claude on derpy 12-29)."""
+    # lstrip() with no argument, so a no-break space lead fails the all() below (PR122-F3-01; strays also catch it)
+    leads = [line[:len(line) - len(line.lstrip())] for line in body.split("\n") if line.strip()]
+    spaces = [len(w) for w in leads if w and set(w) == {" "}]
+    if spaces and any(w and set(w) != {" "} for w in leads):
+        return False
+    unit = min(spaces, default=1)
+    return all(not w or set(w) == {"\t"} or (set(w) == {" "} and len(w) % unit == 0) for w in leads)
+
+
+def _none_prop(text):
+    """metadataPermission: none, whatever whitespace sits around the colon (a tab too: PR 122 review F06)."""
+    return re.sub(r"\s+", "", text).lower() == "metadatapermission:none"
+
+
+def _tmdl_known_top(text, depth):
+    """A line a role may hold at depth 1 that isn't a tablePermission: a property, a member or an annotation.
+    Anything else at depth 0 or 1 (a filter continuation on the head's own depth) is a stray."""
+    return depth == 1 and (PROP_RE.fullmatch(text) is not None or text.split()[0] in ("member", "annotation"))
+
+
+def _tmdl_member_line(text):
+    """A line a member may hold: a property (memberType: group, identityProvider: AzureAD) or an annotation."""
+    return PROP_RE.fullmatch(text) is not None or text.split()[0] == "annotation"
+
+
+def _tmdl_tables(body, strays=None):
+    """The tablePermission blocks of one role, read by indentation: (table, filter expression or None, table-level
+    metadataPermission none?, [columns with metadataPermission none]). A filter that goes on over more lines is joined,
+    never cut at the first line, and a property can sit between columnPermission and its metadataPermission (C86 RT-03).
+    A line at depth 0 or 1 that is none of those goes into strays, so the caller holds the role instead of dropping it
+    (PR122-F3-01: '&& [VIP] <> "yes"' on the head's own depth was dropped and the filter went over as East alone)."""
+    out, cur, col = [], None, None
+    lines = [line for line in body.split("\n") if line.strip()]
+    # TMDL is written with tabs, but a file saved through an editor may use spaces: one level is then the smallest
+    # space indent in the role (PR 122 review F06: four spaces read as depth 0 and every block was dropped).
+    lead = lambda line: line[:len(line) - len(line.lstrip(" \t"))]  # noqa: E731
+    unit = min((len(lead(line)) for line in lines if lead(line) and set(lead(line)) == {" "}), default=1)
+    owner = None   # what a depth-2 line outside a tablePermission belongs to: only a member's own lines are expected
+    for line in lines:
+        ws = lead(line)
+        depth = ws.count("\t") + ws.count(" ") // unit
+        text = line.strip()
+        if text.startswith("//"):
+            continue   # a comment closes nothing: one between a head and its continuation dropped the continuation
+        if depth <= 1:
+            cur = col = owner = None
+            m = TP_HEAD_RE.match(text) if depth == 1 else None
+            if m:
+                cur = {"table": m.group(1), "expr": [m.group(2)] if m.group(2) else [], "none": False, "cols": []}
+                out.append(cur)
+            elif _tmdl_known_top(text, depth):
+                owner = text.split()[0]
+            elif strays is not None:
+                strays.append(text)
+            continue
+        if cur is None:
+            # an annotation is one line; a member's own lines are properties (memberType:) or annotations. Anything
+            # else, e.g. a continuation after an annotation or a member closed the tablePermission, is a stray
+            # (NOTE-MEMBER-CHILD, antigravity on ed3400c: '&& [VIP]' under a member was skipped as the member's)
+            if strays is not None and not (owner == "member" and _tmdl_member_line(text)):
+                strays.append(text)
+            continue
+        if depth == 2 and text.startswith("columnPermission"):
+            col = text[len("columnPermission"):].strip().strip("'")
+            continue
+        if col is not None and depth >= 3:
+            if PROP_RE.fullmatch(text) and _none_prop(text):
+                cur["cols"].append(col)
+            continue
+        col = None
+        if depth == 2 and PROP_RE.fullmatch(text):
+            if _none_prop(text):
+                cur["none"] = True
+            continue
+        cur["expr"].append(text)   # a continuation of the filter
+    return [(t["table"], " ".join(t["expr"]) or None, t["none"], t["cols"]) for t in out]
 
 
 def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
     """Power BI roles (TMDL) to proposed rights rows: each role a group, static filters eq rules, IN lists one rule per
-    value, [col] = USERPRINCIPALNAME() a self rule, columnPermission none a hide. Anything else is kept verbatim as a
-    held rule, which denies until a person translates it (fail closed), and the import says which."""
+    value, [col] = USERPRINCIPALNAME() a self rule, columnPermission none a hide. Anything else (a filter over several
+    clauses, a whole table set to none) is kept verbatim as a held rule, which denies until a person translates it
+    (fail closed), and the import says which."""
     rows, report = [], {"translated": [], "held": []}
     add = lambda e, a, v: rows.append({"entity": e, "attr": a, "value": v})  # noqa: E731
-    blocks = ROLE_RE.split(tmdl_text)
+    # a file saved on Windows may start with a UTF-8 BOM, which hid the first role from ROLE_RE (NOTE-WIN-BOM)
+    blocks, slugs = ROLE_RE.split(tmdl_text.removeprefix("\ufeff")), {}
     for i in range(1, len(blocks), 2):
         role, body = blocks[i].strip(), blocks[i + 1]
         g = "grp:pbi-" + re.sub(r"[^a-z0-9]+", "-", role.lower()).strip("-")
+        if slugs.setdefault(g, role) != role:   # East/West and East-West are two roles, never one group (P2-2)
+            g += "-" + hashlib.sha256(role.encode()).hexdigest()[:6]
+            slugs[g] = role
         add(g, "rights.kind", "group")
         add(g, "rights.label", "Power BI role " + role)
         n = 0
-        for table, expr in TP_RE.findall(body):
-            expr = expr.strip()
-            m_eq, m_in, m_upn = EQ_RE.match(expr), IN_RE.match(expr), UPN_RE.match(expr)
+        strays = []
+        tables = _tmdl_tables(body, strays)
+        # Every tablePermission line must land in a block; if the layout hid one, the whole role is held, never read
+        # as granting less or hiding less than it says (PR 122 review F06: fail closed, not 0 translated and 0 held).
+        heads = sum(1 for line in body.split("\n") if line.strip().startswith("tablePermission"))
+        nones = sum(1 for line in body.split("\n") if _none_prop(line.strip()))
+        placed = sum(1 for t in tables if t[2]) + sum(len(t[3]) for t in tables)
+        if heads != len(tables) or nones != placed or strays or not _even_indent(body):
+            # every tablePermission and every metadataPermission none must land where it belongs, on an indent that
+            # is all tabs or whole levels of spaces; otherwise the whole role is held (fold recheck F2-01: an uneven
+            # indent dropped a column hide and a table's none while its filter still went over as an allow)
+            tables = [(None, "role body not read (%d tablePermission lines, %d placed; %d none, %d placed)"
+                       % (heads, len(tables), nones, placed), None, [])]
+        for table, expr, none, cols in tables:
             specs = []
-            if m_eq:
-                specs = [("eq", attr_for(table, m_eq.group(1)), m_eq.group(2))]
-            elif m_in:
-                specs = [("eq", attr_for(table, m_in.group(1)), v.strip().strip('"')) for v in m_in.group(2).split(",")]
-            elif m_upn:
-                specs = [("self", attr_for(table, m_upn.group(1)), "")]
-            else:
-                specs = [("held", "*", expr)]
+            if none is None:   # the role's layout wasn't read
+                specs = [("held", "*", expr or "")]
+            elif none:
+                specs = [("held", "*", "metadataPermission: none" + (" with filter " + expr if expr else ""))]
+            elif expr:
+                m_eq, m_in, m_upn = EQ_RE.match(expr), IN_RE.match(expr), UPN_RE.match(expr)
+                if m_eq:
+                    specs = [("eq", attr_for(table, m_eq.group(1)), m_eq.group(2))]
+                elif m_in and _in_values(m_in.group(2)) is not None:
+                    specs = [("eq", attr_for(table, m_in.group(1)), v) for v in _in_values(m_in.group(2))]
+                elif m_upn:
+                    specs = [("self", attr_for(table, m_upn.group(1)), "")]
+                else:
+                    specs = [("held", "*", expr)]
             for op, attr, arg in specs:
                 n += 1
                 rid = "rule:%s-%d" % (g[4:], n)
                 for a, v in [("principal", g), ("applies_to", kind), ("effect", "allow"), ("attr", attr), ("op", op),
                              ("arg", arg), ("why", "imported from Power BI role %s, table %s" % (role, table))]:
                     add(rid, "rights." + a, v)
-                report["held" if op == "held" else "translated"].append({"role": role, "table": table, "op": op, "expr": expr})
-        for col in CP_RE.findall(body):
-            n += 1
-            cid = "col:%s-%d" % (g[4:], n)
-            for a, v in [("principal", g), ("applies_to", kind), ("attr", attr_for(None, col)), ("treatment", "hide")]:
-                add(cid, "rights." + a, v)
-            report["translated"].append({"role": role, "column": col, "op": "hide"})
+                report["held" if op == "held" else "translated"].append(
+                    {"role": role, "table": table, "op": op, "expr": arg if op == "held" else expr})
+            for col in cols:
+                n += 1
+                cid = "col:%s-%d" % (g[4:], n)
+                for a, v in [("principal", g), ("applies_to", kind), ("attr", attr_for(None, col)), ("treatment", "hide")]:
+                    add(cid, "rights." + a, v)
+                report["translated"].append({"role": role, "column": col, "op": "hide"})
     return rows, report
 
 
@@ -685,14 +969,14 @@ def kit(out_dir, conn=None, at="2026-12-12T06:00Z", on="2026-12-12"):
         w.writerow(["id"] + [a.split(".", 1)[1] for a in attrs])
         for ent, row in sorted(snap.data["claim"].items()):
             w.writerow([ent] + [row.get(a, "") for a in attrs])
-    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at)
-    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at)
+    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at, on=on)
+    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at, on=on)
     _model_tmdl(os.path.join(out_dir, "power-bi"), ["id"] + [a.split(".", 1)[1] for a in attrs])
     with open(os.path.join(out_dir, "expected.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["login", "rows", "amount_total", "hidden_or_stricter_columns"])
-        for p in snap.principals():
-            login = (snap.ents.get(p) or {}).get("login")
+        for p in _export_users(snap, "claim"):
+            login = (snap.approved_ents.get(p) or {}).get("login")
             vis = [e for e, d in snap.visible(p, "claim").items() if d["visible"]]
             hid = [a.split(".", 1)[1] for a in attrs if snap.column(p, "claim", a)["treatment"] != "show"]
             w.writerow([login, len(vis), "%.2f" % sum(float(snap.data["claim"][e]["claim.amount"]) for e in vis), " ".join(hid)])

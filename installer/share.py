@@ -142,7 +142,7 @@ def apply_firewall(share, on=True, run=subprocess.run):
         return True, []          # Mac/Linux: no firewall rule is ours to add; the address check still holds
     done = True
     for c in cmds:
-        r = run(c, capture_output=True, text=True)
+        r = run(c, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0 and not (not on and "No rules match" in (r.stdout or "")):
             done = False
     return done, cmds

@@ -1,0 +1,3 @@
+key,value,about
+sample_per_feed,12,"staged rows shown per source when a lineage row is clicked (blank columns left out)"
+tall_per_label,40,"tall rows kept per attribute label for each patient"

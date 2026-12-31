@@ -266,9 +266,9 @@ class World:
                              rng.randint(1, 999))
         return rng.choice(self.names["first"]), model, rng.choice(self.names["last"])
 
-    def new_member(self, ym, initial):
+    def new_member(self, ym, initial, seg=None):
         rng = self.rng
-        seg = wchoice(rng, list(self.segments), [float(v["share"]) for v in self.segments.values()])
+        seg = seg or wchoice(rng, list(self.segments), [float(v["share"]) for v in self.segments.values()])
         sg = self.segments[seg]
         lo, hi = int(sg["age_lo"]), int(sg["age_hi"])
         if lo >= 60:
@@ -832,6 +832,56 @@ class World:
                 self.ed_visit(m, day)
         self.routine_month(m, ym, ms, me)
 
+    # ------------------------------------------------------------ story members (spec/stories.csv)
+    STORY_LISTS = ("members", "claims", "rx", "mcd", "adt", "mds", "stays", "events", "imm", "chart")
+
+    def simulate_stories(self, log=print):
+        """Scripted members whose history is rewritten long after the fact (spec/stories.csv), such as a childless
+        adult whom SSA later finds disabled. Run after simulate(): each story draws from its own random stream and
+        fills its own lists (self.story[...]), so every other member's rows stay exactly as they were. The renderer
+        and the answer key add them back in."""
+        saved = {k: getattr(self, k) for k in self.STORY_LISTS + ("rng", "mrng", "dropped_in_stays")}
+        self.story = {k: [] for k in self.STORY_LISTS}
+        for st in rows("stories.csv"):
+            r = random.Random(int(self.s["seed"]) * 7 + 23 + int(st["seed"]))
+            self.rng = self.mrng = r
+            for k in self.STORY_LISTS:
+                setattr(self, k, [])
+            start = parse_ym(st["enrol_month"])
+            m = self.new_member(start, False, seg=st["start_segment"])
+            m.update({"mid": st["member_id"], "first": st["first"], "model": st["model"], "last": st["last"],
+                      "dob": D.fromisoformat(st["dob"]), "sex": st["sex"], "county": st["county_fips"],
+                      "medicaid_id": st["medicaid_id"], "orec": "1", "dual": "00", "dual0": "00",
+                      "medicare_start": D.fromisoformat(st["medicare_start"]), "new_member": True,
+                      "conds": {c: start for c in st["conditions"].split()}, "story": st["story"],
+                      "seg_retro": {"effective": parse_ym(st["effective_month"]), "known": parse_ym(st["known_month"]),
+                                    "old": st["start_segment"]},
+                      "medicare_known": parse_ym(st["medicare_known"])})
+            m["zip"] = next(c["zip3"] for c in self.counties if c["fips"] == m["county"]) + "%02d" % r.randint(1, 99)
+            eff, med = parse_ym(st["effective_month"]), ym_of(m["medicare_start"])
+            for k, ym in enumerate(self.months):
+                if ym < start:
+                    continue
+                if ym == eff:
+                    m["status_changes"].append((ym, m["seg"], st["segment_after"]))
+                    m["seg"] = st["segment_after"]
+                if ym == med:
+                    m["dual_changes"].append((ym, st["dual_after"]))
+                    m["dual"] = st["dual_after"]
+                if self.active(m, ym):
+                    self.member_month(m, ym, month_start(ym), month_end(ym), k)
+            self.finish()
+            # no Medicare yet: what the simulator bills as Medicare before entitlement is the Medicaid plan's to pay
+            # (render writes it to MCD_CLAIMS), so it carries no crossover and no Part D
+            self.mcd = [x for x in self.mcd if not (x.get("kind") == "CROSSOVER" and x["from"] < m["medicare_start"])]
+            self.rx = [x for x in self.rx if x["day"] >= m["medicare_start"]]
+            for k in self.STORY_LISTS:
+                self.story[k].extend(getattr(self, k))
+            log("  story %s: %s, %d claims, %d Medicaid lines, died %s" % (
+                st["story"], m["mid"], len(self.claims), len(self.mcd), m["death"]))
+        for k, v in saved.items():
+            setattr(self, k, v)
+
     def free_days(self, m, ms, me):
         return [ms + dt.timedelta(days=i) for i in range((me - ms).days + 1)]
 
@@ -843,7 +893,7 @@ class World:
         seg = m["seg"]
         # primary care and specialists
         visits = poisson(rng, {"LTC_NF": 1.1, "AGED_HCBS": 0.9, "AGED_COMM": 0.75, "DIS_COMM": 0.8,
-                               "BLIND": 0.6}[seg])
+                               "BLIND": 0.6, "EXP_ADULT": 0.7}[seg])
         for _ in range(visits):
             day = ms + dt.timedelta(days=rng.randint(0, max(0, (end - ms).days)))
             if day <= m["busy_until"] and day >= ms and rng.random() < 0.8:

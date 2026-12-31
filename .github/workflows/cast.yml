@@ -1,0 +1,33 @@
+name: "cast (Gearwell's report breakers: pick, story member, FHIR, page)"
+on:
+  pull_request:
+    paths: ["data/examples/gearwell/cast/**", "data/examples/gearwell/sim.py", "data/examples/gearwell/render.py",
+            "data/examples/gearwell/spec/**", "data/examples/gearwell/pipeline/run.py",
+            "data/examples/gearwell/pipeline/fhir_paths.csv", "semantic-layer/ux/pagekit/**", ".github/workflows/cast.yml"]
+  push:
+    branches: [master]
+    paths: ["data/examples/gearwell/cast/**", "data/examples/gearwell/sim.py", "data/examples/gearwell/render.py",
+            "data/examples/gearwell/spec/**", "data/examples/gearwell/pipeline/run.py",
+            "data/examples/gearwell/pipeline/fhir_paths.csv", "semantic-layer/ux/pagekit/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: The pick covers its rows, the story member, FHIR paths, the flag rows
+        run: python data/examples/gearwell/cast/test_cast.py
+      - name: The page builds from its data and draws both looks, keyboard, reduced motion
+        run: node data/examples/gearwell/cast/test_page.js
+      - name: The shipped page builds from the committed export
+        run: python data/examples/gearwell/cast/build_page.py --out /tmp/cast.html

@@ -23,3 +23,4 @@ PAYMENTS,Gearwell finance,GWIC_PROVIDER_PAYMENTS_{ym}.csv,monthly,Payments Gearw
 CARE_MGMT,Gearwell care management,GWIC_CARE_MGMT_{ym}.csv,monthly,Care management contacts and the plan's own risk tier
 IMMUNIZ,County immunization registries via the state,GWIC_IMMUNIZ_{ym}.csv,quarterly,Immunizations reported to public health registries for plan members (flu only here); vaccine codes are real CDC CVX codes
 CHART_REVIEW,Gearwell quality team,GWIC_CHART_REVIEW_{ym}.csv,annual-05,"Each May: results of reviewing medical records for a random sample of members, for last year's screening measure"
+FHIR_HIE,Health information exchange (FHIR bulk export),GWIC_HIE_FHIR_{ym}.ndjson,monthly-from-2024-01,"US Core style Patient, Encounter and Condition resources as NDJSON (one JSON object per line); the first file backfills 2023; resources are resent with the same id when they change"

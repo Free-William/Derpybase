@@ -3157,8 +3157,11 @@ class StaysCurrent(unittest.TestCase):
                          ["majordomo", "--from", "will", "checkpoint", "d1"]):
                 self.assertTrue(derpy.owner_only(argv[0], argv[1:], headless=False), argv)
             self.assertEqual(derpy.owner_only("majordomo", ["--from", "claude", "checkpoint", "d1"], headless=False), "")
-        for argv in (["say", "hello", "--from"], ["say", "--", "hello", "--from"], ["ask", "beast", "q", "--from"]):
-            self.assertTrue(derpy.owner_only(argv[0], argv[1:], headless=False), argv)
+        for argv in (["say", "hello", "--from"], ["say", "--", "hello", "--from"], ["ask", "beast", "q", "--from"],
+                     ["say", "--", "--from", "claude", "hello"], ["ask", "beast", "--", "--from", "claude", "q"],
+                     ["say", "--to", "--from", "claude", "hello"]):
+            for headless in (False, True):
+                self.assertTrue(derpy.owner_only(argv[0], argv[1:], headless=headless), (argv, headless))
         sh = (HERE / "install.sh").read_text("utf-8")
         pat = re.search(r'case "\$REF" in\n\s*(.+?)\)\n', sh).group(1)
         for ref in ([] if not shutil.which("sh") else ("master", "feature/x", "v1.2", "a/./b", "master.lock", "a/.b", "_x", "x.", "a/-b")):

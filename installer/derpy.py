@@ -1912,7 +1912,8 @@ def owner_only(cmd, argv, rows=None, headless=True):
     if cmd in ("say", "ask"):          # the very parser link_cli uses, so no shape slips between the two (round 3)
         a, _, seen = say_args(words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words,
                               read=False)
-        senders += seen + ([a["sender"]] if a["sender"] else [])
+        # only what say_args itself read counts: a "--from x" after "--" or eaten by "--to" is text, not a sender
+        senders = seen + ([a["sender"]] if a["sender"] else [])
     for r in rows:
         if r["command"] != cmd or (r["who"] == "headless" and not headless):
             continue

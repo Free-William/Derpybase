@@ -175,7 +175,7 @@ Source: `modules/process-log/README.md#adding-a-change` (prose). The steps every
 flowchart TD
     s1["Add the rule as a playbook row<br/><i>checked</i>"]
     s1b["Place the rule in consult.csv<br/><i>checked</i>"]
-    s2["process.py add numbers it and rebuilds PROCESS.md<br/><i>checked</i>"]
+    s2["process.py add rebuilds PROCESS.md and latest.md plus continuation pages<br/><i>checked</i>"]
     s3{"Touched essentials or a U rule?<br/><i>checked</i>"}
     s4["Rebuild DERPY.md<br/><i>checked</i>"]
     s5["Merge with Will's go<br/><i>none (judgment: will)</i>"]

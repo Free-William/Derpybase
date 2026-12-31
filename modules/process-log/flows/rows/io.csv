@@ -181,3 +181,6 @@ CD5,E,read,work state
 CD5,E,write,result
 CD5,F,read,result
 CD5,F,write,out:verdict
+F4,s2,read,ext:rows/catch-up.csv
+F4,s2,write,out:latest.md
+F4,s2,write,out:continuation pages

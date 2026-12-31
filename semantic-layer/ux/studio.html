@@ -8416,7 +8416,7 @@ var Kr=function(e){if(!(this instanceof Kr))return new Kr(e);this.id="Thenable/1
 const M = JSON.parse(document.getElementById('model').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC_COL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00', RF:'#CC79A7', NONE:'#9a9aa3'};
 const SRC_NAME = {BB:'Bluebonnet Mutual', HW:'Heronwood Advantage', EC:'East Calder Medicaid', RF:'Reference', NONE:'Calendar'};
 const PAYERS = ['BB','HW','EC'];
@@ -10350,7 +10350,7 @@ function drawWires(list){
 // ------------------------------------------------------------ wiki
 function ctxHTML(c){
   const icon = {how_to_use:'How to use', caveat:'Caveat', breaks:'What breaks it', demo:'Demo', template:'Template'}[c.kind];
-  return `<div class="ctx ${c.kind}">${esc(c.text)}${c.link?` <a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${icon} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${c.origin}, ${c.approval}</span></span></div>`;
+  return `<div class="ctx ${c.kind}">${esc(c.text)}${/^https?:\/\//i.test(String(c.link || '').trim())?` <a class="link" href="${esc(String(c.link).trim())}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${icon} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${c.origin}, ${c.approval}</span></span></div>`;
 }
 function valuePage(f){
   if (f.id==='claim_status'){
@@ -22975,7 +22975,7 @@ window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick
 const ROWS = window.ADAPT_ROWS, FLOOR = window.ADAPT_FLOOR || {};
 if (!ROWS || typeof renderBuild !== 'function') return;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const body = document.body, KEY = 'derpy-adapt';
 const TOOLS = Object.fromEntries(ROWS.tools.map(t => [t.tool, t])), PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const WS = Object.fromEntries(ROWS.workspaces.map(w => [w.workspace, w]));
@@ -23469,7 +23469,7 @@ try { paint(); if (S.ws !== 'classic') redraw(); resting.soon(); } catch (e) {}
 const A = window.ADAPT; if (!A || !A.ROWS || !A.ROWS.peeks) return;
 const {ROWS, TOOLS, S} = A, FLOOR = window.ADAPT_FLOOR || {};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const body = document.body, PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const STRIP = ROWS.places.find(p => p.kind === 'strip'), BAR = ROWS.places.find(p => p.kind === 'popout'), CAP = +STRIP.capacity || 5;
 const still = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -23750,7 +23750,7 @@ try { A.paint(); } catch (e) {}
 const A = window.ADAPT; if (!A || !A.ROWS || !A.ROWS.starts || typeof FB === 'undefined' || typeof ENT === 'undefined' || typeof dimOK !== 'function') return;
 const {ROWS, S} = A, STEP = Object.fromEntries(ROWS.starts.map(r => [r.step, r.value]));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const body = document.body, TD = typeof TIME_DIMS !== 'undefined' ? TIME_DIMS : ['month', 'year'];
 const sound = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const nm = id => (FB[id] && (FB[id].caption || FB[id].name)) || id;
@@ -30248,7 +30248,7 @@ FEEL.wav = async function(from, to){
 FEEL.now = () => (performance.now() - FEEL.t0) / 1000;
 
 // ------------------------------------------------------------------ the header: a sound button and the Feel menu
-const escH = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const escH = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 function setSound(on){ FEEL.sound = !!on; store.set('derpy-sound', on ? 'on' : 'off'); store.set('derpy-snap-sound', on ? 'on' : 'off'); if (window.SNAP) window.SNAP.sound = !!on; paintCtl(); if (on) FEEL.play('toggle', {on: true, force: true}); announce(on ? 'Sound on.' : 'Sound off.'); }
 function setLess(on){ FEEL.less = !!on; store.set('derpy-motion', on ? 'less' : 'full'); paintBody(); paintCtl(); movePill(true); if (on) clearFx(); FEEL.play('toggle', {on: !on}); announce(on ? 'Less motion: lines, pulses and slides are off.' : 'Full motion.'); }
 FEEL.setSound = setSound; FEEL.setLess = setLess;
@@ -30599,7 +30599,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 const FEEL = window.FEEL, R = window.FEEL_ROWS || {}, FC = window.FlowCore;
 if (!FEEL || !FC || !(R.toy_pads || []).length || !(R.toy_patterns || []).length) return;
 const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const PADS = R.toy_pads.map((r, i) => ({pad: r.pad, player: r.player, label: r.label, voice: r.voice, hz: +r.hz, x: +r.x, y: +r.y, i}));
 const PAD = {}; PADS.forEach(p => { PAD[p.pad] = p; });
 const PLAYERS = [...new Set(PADS.map(p => p.player))];
@@ -30768,7 +30768,7 @@ const KEY = 'derpy-forms', body = document.body;
 const FAM = Object.fromEntries(ROWS.families.map(f => [f.family, f]));
 const OF = f => ROWS.forms.filter(r => r.family === f), ROW = (f, v) => ROWS.forms.find(r => r.family === f && r.form === v);
 const DEF = f => (OF(f).find(r => +r.default) || OF(f)[0] || {}).form;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const q = new URLSearchParams(location.search);
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
 const ASKED = {};   // ?form.<family>=<form> opens in a form without saving (recorders and checks)
@@ -31060,7 +31060,7 @@ F.depth = {clear, at: () => on};
 'use strict';
 const F = window.FORMS; if (!F) return;
 const $ = s => document.querySelector(s);
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const tok = (n, d) => F.token('drill', n, d);
 const num = (n, d) => { const v = parseFloat(tok(n, d)); return isFinite(v) ? v : d; };
 const path = n => String(tok(n, '') || '').split('>').map(s => s.trim()).filter(Boolean);
@@ -31209,7 +31209,7 @@ F.drill = {mode, more, wrapped: () => !!orig};
 (function(){
 'use strict';
 const F = window.FORMS; if (!F) return;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const on = () => F.get('fields') === 'card' && F.token('fields', 'meaning', '0') === '1';
 let io = null, mo = null, tree = null;
 const FIELD = id => { try { return (typeof FB !== 'undefined' && FB[id]) || null; } catch (e) { return null; } };
@@ -31312,7 +31312,7 @@ window.addEventListener('load', start);
 const F = window.FORMS; if (!F) return;
 const ROWS = F.ROWS.hold_locks || [], BY = Object.fromEntries(ROWS.map(r => [r.id, r]));
 const KEY = 'derpy-locks', body = document.body;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce && FEEL.announce(t); } catch (e) {} try { typeof toast === 'function' && toast(t); } catch (e) {} };
 let locks = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { return new Set(); } })();
@@ -31546,7 +31546,7 @@ F.hover = {show: el => { over = el; show(el); }, clear, nameOf};
 const F = window.FORMS; if (!F) return;
 const ROWS = (F.ROWS.lean_next || []).map(r => Object.assign({}, r, {w: +r.weight || 1}));
 const KEY = 'derpy-lean', el = () => document.getElementById('ctxmenu');
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce ? FEEL.announce(t) : (typeof toast === 'function' && toast(t)); } catch (e) {} };
 // an item's own words, without its key hint (Enter, F2) or its submenu arrow
@@ -32080,7 +32080,7 @@ const M = Object.fromEntries(MOV.map(m => [m.id, m]));
 const BL = 'beside-left', BR = 'beside-right', DOCKS = ['top', 'bottom', BL, BR];
 const EDGE = MOV.filter(m => m.host === 'main'), PAGE = MOV.filter(m => m.host === 'build');
 const typing = t => !!(t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea,select,[contenteditable]'));
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const OFF = new URLSearchParams(location.search).get('move') === 'off';
 const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const play = n => { if (window.FEEL && FEEL.play) try { FEEL.play(n); } catch (e) {} };
@@ -33370,7 +33370,7 @@ if (rig() !== 'none') setTimeout(paint, 0);
 const F = window.FORMS; if (!F) return;
 const R = F.ROWS, body = document.body, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const STEPS = R.shell_steps || [], EDGES = R.shell_edges || [], WAS = 'derpy-shell-was';
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const form = () => F.get('shell');
 // a form is live only on Build's own surface (another tab, or an Adapt workspace with its own kit, keeps its layout)
 const live = f => form() === f && body.classList.contains('on-build') && !body.classList.contains('adkit');
@@ -33547,7 +33547,7 @@ if (!ROWS || !ROWS.work_styles || !FEEL) return;
 const STY = Object.fromEntries(ROWS.work_styles.map(r => [r.style, r])), KEY = 'derpy-style';
 const q = new URLSearchParams(location.search), ASK = STY[q.get('style')] ? q.get('style') : null;
 const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const FAMS = window.FORMS ? Object.keys(FORMS.FAM) : ['shell', 'menu', 'drill', 'fields', 'shape'];   // every family in forms/families.csv
 let busy = false, cur = ASK || (STY[get()] ? get() : null);
 
@@ -34296,7 +34296,7 @@ async function build(raw, text, who){
 }
 
 // ---------------------------------------------------------------- the picker by the ask box
-const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
+const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
 const KIND = {builtin: 'Built in', relay: 'Your own AI chat (copy and paste: no key, nothing to install)', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
@@ -34414,7 +34414,7 @@ hook(); ui();
   const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
   const play = (c, o) => { try { if (window.FEEL && FEEL.play) FEEL.play(c, o); } catch (e) { /* sound is optional */ } };
   const tone = t => (TONE[t] || {}).hex || '#1f1f2e';
-  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]));
+  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]));
   let live; const say = t => { if (!live){ live = document.createElement('div'); live.className = 'pr-sr'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); } live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
 
   // ------------------------------------------------------------ what a slide says, from the tile's own rows
@@ -34663,7 +34663,7 @@ hook(); ui();
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
     return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type: 'application/zip'});
   }
-  const X = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const X = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
   const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const RELS = list => HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + list.map(([id, type, target]) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`).join('') + '</Relationships>';
@@ -34849,7 +34849,7 @@ hook(); ui();
 (function(){
   if (!window.PRESENT) return;
   const P = window.PRESENT, R = P.rows || {}, F = Object.fromEntries((R.front || []).map(r => [r.key, r.value]));
-  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]));
+  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]));
   const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
   const play = c => { try { if (window.FEEL && FEEL.play) FEEL.play(c); } catch (e) { /* sound is optional */ } };
   const FR = {on: false, back: null, stories: []};
@@ -34994,7 +34994,7 @@ hook(); ui();
 @media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}.dfv .dfv-lay button{min-height:34px}}
 `;
   function injectCSS() { if (document.getElementById('dfv-css')) return; const s = document.createElement('style'); s.id = 'dfv-css'; s.textContent = css; document.head.appendChild(s); }
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 

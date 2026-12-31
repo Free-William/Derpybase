@@ -25,3 +25,5 @@ bodies,"feed,body,file",,hash of each landed file's rows (to spot a resend)
 risk_dirty,"member,dx_year",,member-years whose diagnoses changed but CMS hasn't sent their status yet
 r_flag,"flag PRIMARY KEY,rule,kind,member,day,a_chain,a_what,a_day,b_chain,b_what,detail,found_drop,status,first_run,last_run",member|rule,"reality-check flags: kept beside the data, never a change to it (reality stage)"
 r_flag_log,"run,flag,status,note",flag,"every change of a flag's status, by run (open, evidence changed, answered)"
+c_hie_encounter,"id PRIMARY KEY,member,patient,class,start,end,status,ccn,last_updated,matched_by,first_drop,versions",member,"one row per HIE FHIR Encounter: its newest version (B56), the member it belongs to and how we knew (plan id on the Patient, the MRN from ADT, or name and birth date on the roster: B57)"
+c_hie_held,"id PRIMARY KEY,patient,reason",,"HIE encounters whose Patient matches no member"

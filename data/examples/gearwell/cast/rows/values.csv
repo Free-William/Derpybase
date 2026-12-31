@@ -1,0 +1,16 @@
+adjust,adt,fhirclass,desc
+0,,,Original claim
+1,,,Cancel (reverses an earlier claim)
+2,,,Replacement (corrects an earlier claim)
+,A01,,Admit an inpatient
+,A02,,Transfer a patient
+,A03,,Discharge a patient
+,A04,,Register an outpatient or ER patient
+,A06,,Change outpatient to inpatient
+,A08,,Update patient information
+,A11,,Cancel admit
+,A13,,Cancel discharge
+,,IMP,Inpatient encounter
+,,EMER,Emergency
+,,OBSENC,Observation encounter
+,,AMB,Ambulatory

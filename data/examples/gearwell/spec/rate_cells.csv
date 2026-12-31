@@ -4,3 +4,4 @@ AGED_HCBS,3850,1120,0.045,
 DIS_COMM,1980,1120,0.045,
 BLIND,1520,1120,0.045,
 LTC_NF,6300,1120,0.045,
+EXP_ADULT,640,0,0.04,"expansion adults: lower Medicaid rate, no Medicare base"

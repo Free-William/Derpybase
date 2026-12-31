@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 from pathlib import Path
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a console per child otherwise, over whoever is at the PC
@@ -168,14 +169,38 @@ def _read_crontab():
 
     Runs `crontab -l` under the POSIX C locale so localized systems emit canonical diagnostics, and raises on any
     ambiguous or unrecognized failure so a read error can never wipe unrelated cron jobs on a subsequent `crontab -`.
+    Reads bytes and decodes with surrogateescape, so every byte of other entries (non-UTF-8, CR, U+0085, U+2028)
+    comes back unchanged when the crontab is rewritten (PR 180/183 reviews).
     """
     env = dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C")
-    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace", env=env)
+    raw = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, env=env)
+    r = types.SimpleNamespace(returncode=raw.returncode, stdout=_text(raw.stdout, "surrogateescape"),
+                              stderr=_text(raw.stderr, "replace"))
     if r.returncode == 0:
-        return r.stdout or ""
+        return r.stdout
     if _is_absent_crontab(r):
         return ""
     raise RuntimeError((r.stderr or r.stdout or ("crontab -l failed (exit %d)" % r.returncode)).strip())
+
+
+def _text(out, errors):
+    """Output bytes as text (str passes through)."""
+    return out.decode("utf-8", errors) if isinstance(out, bytes) else (out or "")
+
+
+def _cron_lines(text):
+    """The crontab's lines, split on LF only: str.splitlines() would also split on CR, U+0085 and U+2028."""
+    lines = text.split("\n")
+    return lines[:-1] if lines and lines[-1] == "" else lines
+
+
+def _write_crontab(text):
+    """Install TEXT as the crontab, byte for byte (surrogateescape gives back any bytes that weren't UTF-8)."""
+    r = subprocess.run(["crontab", "-"], input=text.encode("utf-8", "surrogateescape"),
+                       capture_output=True, creationflags=NO_WINDOW)
+    if r.returncode != 0:
+        msg = (_text(r.stderr, "replace") or _text(r.stdout, "replace")).strip()
+        raise RuntimeError(msg or ("crontab - failed (exit %d)" % r.returncode))
 
 
 def schedule(derpy_home, minutes=5, dry=False):
@@ -205,11 +230,8 @@ def schedule(derpy_home, minutes=5, dry=False):
         if dry:
             return ["crontab", line]
         old = _read_crontab()
-        keep = [l for l in old.splitlines() if TASK not in l]
-        r = subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n",
-                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
-        if r.returncode != 0:
-            raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
+        keep = [l for l in _cron_lines(old) if TASK not in l]
+        _write_crontab("\n".join(keep + [line]) + "\n")
         return ["crontab", line]
     if dry:
         return args
@@ -230,15 +252,11 @@ def unschedule():
             plist.unlink()
     elif shutil.which("crontab"):
         old = _read_crontab()
-        lines = old.splitlines()
+        lines = _cron_lines(old)
         keep = [l for l in lines if TASK not in l]
         if len(keep) == len(lines):
             return
-        body = ("\n".join(keep) + "\n") if keep else ""
-        r = subprocess.run(["crontab", "-"], input=body,
-                           capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
-        if r.returncode != 0:
-            raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
+        _write_crontab(("\n".join(keep) + "\n") if keep else "")
 
 
 # ---------------------------------------------------------------------------------------------- the commands
@@ -416,12 +434,15 @@ def _guarded(step, *a, **kw):
 
 def _tick(cfg, derpy_home, work=None, now=None):
     global BUS_HOME
+    flushed = None
     S = sb()
     BUS_HOME = str(derpy_home)
     if work:
-        flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
+        flushed = _guarded(flush, cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
     bus = link_bus(cfg)
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    if work and isinstance(flushed, dict) and "error" in flushed:
+        out["flushed"] = flushed
     if work:
         # Each step is guarded: one failing step (DERPY 12-30: a gh lookup crash in publish_queue) must not stop
         # the wakes below, or every agent on the box goes silent.
@@ -429,11 +450,15 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["published"] = _guarded(publish_queue, cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
         out["mirror"] = _guarded(mirror_refs, cfg, derpy_home, work, now=now)   # read-only git mirror for sandboxed agents
         out["team"] = _guarded(team_sync, cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
-    switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
+    switched = _guarded(lambda: apply_wake_wish(cfg, wake_wish(cfg)))
+    if isinstance(switched, dict) and "error" in switched:
+        out["wake_wish"], switched = switched, None      # mem:cloud/wake "claude off" pauses an agent on every box
     if switched:
         out["wake_switched"] = switched
         if cfg.get("_save"):
-            cfg["_save"](cfg)
+            saved = _guarded(cfg["_save"], cfg)     # a config that can't be saved must not stop the wakes either
+            if isinstance(saved, dict) and "error" in saved:
+                out["save"] = saved
     if work:      # before the wakes, so an offer posted now wakes its agent in this same check (DERPY witness 12-11)
         out["majordomo"] = _guarded(majordomo_tick, cfg, derpy_home, work, now=now)
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
@@ -3019,7 +3044,8 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         # this one command only (run from any folder of the clone), never as a global setting
         return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
                               capture_output=True, creationflags=NO_WINDOW,
-                              encoding=None if a[0] == "format-patch" else "utf-8")
+                              encoding=None if a[0] == "format-patch" else "utf-8",
+                              errors=None if a[0] == "format-patch" else "replace")
     m = mirror_path(work)
     if m.is_dir():
         try:

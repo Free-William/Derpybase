@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Monthly Intake Review — Studio</title>
+  <style>
+    body { font-family: system-ui, sans-serif; color: #111827; background: #ffffff; margin: 24px; }
+    *:focus { outline: none; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .hint { color: #c4c9d1; background: #ffffff; font-size: 14px; margin: 4px 0 16px; }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-primary {
+      display: inline-block; padding: 10px 16px; border: 0; border-radius: 6px;
+      background: #1d4ed8; color: #ffffff; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .icon-close {
+      width: 32px; height: 32px; border: 1px solid #d1d5db; border-radius: 6px;
+      background: #ffffff; color: #111827; cursor: pointer;
+    }
+    .field-input {
+      width: 360px; padding: 8px 10px; border: 1px solid #6b7280; border-radius: 6px; font-size: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+    .dot-ok { background: #16a34a; }
+    .dot-hold { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <h1>Monthly Intake Review</h1>
+      <button type="button" class="icon-close" onclick="closeDrawer()">
+        <span aria-hidden="true">&#10005;</span>
+      </button>
+    </div>
+
+    <p class="hint">Check every row before moving July clinic records into the approved store.</p>
+
+    <section aria-labelledby="batch-heading">
+      <h2 id="batch-heading">Incoming batches</h2>
+      <table>
+        <caption>July 2026 clinic intake batches awaiting review</caption>
+        <thead>
+          <tr>
+            <th scope="col">Batch</th>
+            <th scope="col">Rows</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>july-north-01.csv</td>
+            <td>14</td>
+            <td><span class="dot dot-ok"></span></td>
+          </tr>
+          <tr>
+            <td>july-south-02.csv</td>
+            <td>3</td>
+            <td><span class="dot dot-hold"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="note-heading">
+      <h2 id="note-heading">Reviewer note</h2>
+      <input id="hold-reason" class="field-input" type="text" placeholder="Reason for holding rows (required)">
+      <div class="actions">
+        <div class="btn-primary" onclick="approveAll()">Approve all 14 ready rows</div>
+        <button type="button" class="btn-primary" onclick="deleteAllHeld()">Delete all held rows permanently</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

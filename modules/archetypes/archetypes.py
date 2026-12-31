@@ -149,7 +149,7 @@ def chain_packet(names, task, annotate=False, cap=4):
 def pass_packet(n, kin, task):
     """Packet for one pass of the three-pass chain (rows/three-pass.csv). kin 'plain' means no card."""
     r = {x["pass"]: x for x in rows("three-pass.csv")}[str(n)]
-    who = DEFAULT if kin == "plain" else card(kin)
+    who = (DEFAULT if n > 1 else "You are a careful, experienced analyst doing this task.") if kin == "plain" else card(kin)
     return "\n\n".join([f"PASS {n} of 3: {r['name']}.", who,
                          f"Read: {r['reads']}.", f"Do: {r['does']}.", f"Write: {r['writes']}.",
                          f"Why this pass exists: {r['why']}.", f"TASK:\n{task}"])

@@ -158,6 +158,10 @@ def kernels(block):
     def lane2(f):
         return lambda a, b: [None if x is None or y is None else f(x, y) for x, y in zip(lanes(a), lanes(b))]
 
+    def arithmetic(word, op):
+        checked = dl._held2(op, word)
+        return lane2(lambda x, y: checked(None, x, y))
+
     def mask(f):
         def m(a, b):
             out = 0
@@ -190,8 +194,9 @@ def kernels(block):
 
     return {"load": load,
             "present": lambda xs: sum(1 << i for i, x in enumerate(lanes(xs)) if x is not None and not isinstance(x, dl.Held)),
-            "add": lane2(lambda x, y: x + y), "sub": lane2(lambda x, y: x - y),
-            "mul": lane2(lambda x, y: x * y), "min": lane2(min),
+            "add": arithmetic("plus", lambda x, y: x + y), "sub": arithmetic("minus", lambda x, y: x - y),
+            "mul": arithmetic("times", lambda x, y: x * y), "min": arithmetic("smaller of", min),
+            "max": arithmetic("larger of", max),
             "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: dl.same_value(x, y) is True),
             "member": member, "select": select,
             # Python's lanes never wrap, so integer sums, differences and products fit here; the C and 6502 rungs test their own lane width
@@ -284,7 +289,13 @@ class Planes:
         if row["yes"] and not (row["value"] and names.get("x2") is not None):   # either picks values when its branches are values
             res = ("bits", ev(row["yes"]), known)
         else:
-            res = ("col", ev(row["value"]), known)
+            values = ev(row["value"])
+            if row["lanes"] in ("add", "sub", "mul", "min", "max"):
+                for j, value in enumerate(values):
+                    if isinstance(value, dl.Held):
+                        known &= ~(1 << j)
+                        values[j] = None
+            res = ("col", values, known)
         if st["word"] == "field":
             self.missing_of[st["name"]] = sum(1 << j for j, value in enumerate(res[1]) if value is None)
         elif st["word"] == "held when":

@@ -42,3 +42,141 @@ F6,c,read,stop row
 F6,e,read,stop row
 F1,D,read,reproduction
 F4,s2,read,consult row
+F5,a,write,seal
+F5,b,read,seal
+F5,b,read,ext:audited code
+F5,b,write,audit rows
+F5,c,read,audit rows
+F5,c,write,reproduction rows
+F5,d,read,reproduction rows
+F5,d,write,out:Discussions report
+F5,d,write,out:bus line
+F5,e,read,reproduction rows
+F5,f,write,failing test
+F5,g,read,failing test
+F5,z,write,kept-finding row
+K05_HOW,H1,read,ext:human_goals
+K05_HOW,H1,write,decision_direction
+K05_HOW,H2,read,decision_direction
+K05_HOW,H2,write,sandbox_generated_artifacts
+K05_HOW,H2s,read,sandbox_generated_artifacts
+K05_HOW,H2s,write,saved_catalogue_and_inputs
+K05_HOW,H3,read,saved_catalogue_and_inputs
+K05_HOW,H3,write,stage_a_frozen_decisions
+K05_HOW,H4,read,stage_a_frozen_decisions
+K05_HOW,H4,read,saved_catalogue_and_inputs
+K05_HOW,H4,write,red_team_clearance
+K05_HOW,H5,read,stage_a_frozen_decisions
+K05_HOW,H5,read,saved_catalogue_and_inputs
+K05_HOW,H5,read,red_team_clearance
+K05_HOW,H5,write,answer_key_sha256
+K05_HOW,H5,write,answer_key_contents
+K05_HOW,H6,read,stage_a_frozen_decisions
+K05_HOW,H6,read,saved_catalogue_and_inputs
+K05_HOW,H6,read,answer_key_sha256
+K05_HOW,H6,write,per_slice_build_outputs
+K05_HOW,H9,read,per_slice_build_outputs
+K05_HOW,H9,write,outside_review_notes
+K05_HOW,H10,read,answer_key_contents
+K05_HOW,H10,read,answer_key_sha256
+K05_HOW,H10,read,per_slice_build_outputs
+K05_HOW,H10,read,outside_review_notes
+K05_HOW,H10,write,out:published_key_and_manifest
+K05_HOW_U5,U1,read,ext:studio_authoring_change
+K05_HOW_U5,U1,write,proposed_parity_claim
+K05_HOW_U5,U2,read,proposed_parity_claim
+K05_HOW_U5,U2,write,parity_floor_gate_result
+K05_HOW_U5,U3,read,parity_floor_gate_result
+K05_HOW_U5,U3,write,out:verified_parity_claim
+K05_HOW_U5,U4,read,parity_floor_gate_result
+K05_HOW_U5,U4,write,out:withheld_parity_claim
+K05_P35,C1,read,ext:landed_work
+K05_P35,C1,write,challenge_candidate
+K05_P35,C1b,read,challenge_candidate
+K05_P35,C1b,write,challenge_choice
+K05_P35,C2,read,challenge_choice
+K05_P35,C2,write,bus_claim
+K05_P35,C3,read,bus_claim
+K05_P35,C3,write,expectation_seal_sha256
+K05_P35,C4,read,expectation_seal_sha256
+K05_P35,C4,write,submission_branch
+K05_P35,C5,read,expectation_seal_sha256
+K05_P35,C5,read,submission_branch
+K05_P35,C5,write,judge_verdict
+K05_P35,C6_tie,read,judge_verdict
+K05_P35,C6_tie,write,tie_fork_rows
+K05_P35,C6,read,judge_verdict
+K05_P35,C6,write,decision_fork_rows
+K05_P35,C7,read,decision_fork_rows
+K05_P35,C7,read,submission_branch
+K05_P35,C7,write,submission_branch
+K05_P35,C8,read,decision_fork_rows
+K05_P35,C8,write,human_merge_decision
+K05_P35,C9,read,human_merge_decision
+K05_P35,C9,write,out:merged_bar_raise
+K05_P35,C9_keep,read,challenge_choice
+K05_P35,C9_keep,read,tie_fork_rows
+K05_P35,C9_keep,read,human_merge_decision
+K05_P35,C9_keep,write,out:incumbent_retained
+CD1,A,read,ext:series listings
+CD1,A,write,candidate
+CD1,B,read,candidate
+CD1,B,write,claim file
+CD1,C,read,claim file
+CD1,C,read,ext:all contenders
+CD1,C,write,initial winner
+CD1,D,read,initial winner
+CD1,D,read,ext:current contenders
+CD1,D,write,verified number
+CD1,E,read,verified number
+CD1,E,write,post
+CD1,F,read,post
+CD1,F,read,ext:late listings
+CD1,F,write,out:stable citation
+CD2,A,read,ext:desk
+CD2,A,write,lease
+CD2,B,read,lease
+CD2,B,read,ext:listings
+CD2,B,write,holder
+CD2,C,read,holder
+CD2,C,read,ext:listings
+CD2,C,write,permission
+CD2,D,read,permission
+CD2,D,write,finished
+CD2,E,read,finished
+CD2,E,read,lease
+CD2,E,write,out:release
+CD3,A,read,ext:file
+CD3,A,write,bytes
+CD3,B,read,bytes
+CD3,B,read,ext:source
+CD3,B,write,out:receipt
+CD4,A,read,ext:feature
+CD4,A,write,tree
+CD4,B,read,tree
+CD4,B,write,forecast
+CD4,C,read,forecast
+CD4,C,write,sealed forecast
+CD4,D,read,ext:allowed branches
+CD4,D,read,ext:real feature
+CD4,D,write,observations
+CD4,E,read,observations
+CD4,E,write,extra observations
+CD4,F,read,observations
+CD4,F,read,extra observations
+CD4,F,read,sealed forecast
+CD4,F,write,out:finds
+CD5,A,read,ext:ask
+CD5,A,write,work
+CD5,B,read,work
+CD5,B,read,ext:claims
+CD5,B,write,owner
+CD5,C,read,owner
+CD5,C,write,work state
+CD5,D,read,work state
+CD5,D,read,ext:beat
+CD5,D,write,release decision
+CD5,E,read,work state
+CD5,E,write,result
+CD5,F,read,result
+CD5,F,write,out:verdict

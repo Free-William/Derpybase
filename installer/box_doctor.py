@@ -31,7 +31,6 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROWS = os.path.join(HERE, "rows")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-GB = float(1024 ** 3)
 
 CHECK_HEADER = [
     "id", "order", "category", "kind", "metric", "warn_threshold", "fail_threshold",
@@ -40,7 +39,9 @@ CHECK_HEADER = [
 REMED_HEADER = [
     "code", "severity", "catalogued", "wake_model", "owner_approval_needed", "action", "why",
 ]
+UNITS_HEADER = ["unit", "bytes", "rule", "why"]
 VALID_KINDS = {"disk_free", "repos_total", "clone_each", "clone_retention", "dir_age", "mirror_lag", "zero_byte", "platform_caps"}
+BYTE_CAP_KINDS = {"disk_free", "repos_total", "clone_each"}
 VALID_YN = {"yes", "no"}
 VALID_SEV = {"warn", "fail", "info"}
 
@@ -82,6 +83,28 @@ def _read_csv_checked(path, expected_header, key_col):
     return rows, errors
 
 
+def load_disk_units(rows_dir=DEFAULT_ROWS):
+    """Bytes per disk unit from installer/rows/disk-units.csv (shared with connect.py)."""
+    units = {}
+    path = os.path.join(rows_dir, "disk-units.csv")
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            name = (r.get("unit") or "").strip()
+            if name:
+                units[name] = float(int(r["bytes"]))
+    return units
+
+
+def bytes_per_unit(unit="GB", rows_dir=DEFAULT_ROWS):
+    units = load_disk_units(rows_dir)
+    if unit not in units or units[unit] <= 0:
+        raise ValueError("unknown or invalid disk unit %r in disk-units.csv" % unit)
+    return units[unit]
+
+
+GB = bytes_per_unit("GB")
+
+
 def load_disk_caps(rows_dir=DEFAULT_ROWS):
     caps = {}
     path = os.path.join(rows_dir, "disk-caps.csv")
@@ -92,6 +115,18 @@ def load_disk_caps(rows_dir=DEFAULT_ROWS):
             if prof and item:
                 caps.setdefault(prof, {})[item] = float(r["cap"])
     return caps
+
+
+def load_disk_cap_units(rows_dir=DEFAULT_ROWS):
+    cap_units = {}
+    path = os.path.join(rows_dir, "disk-caps.csv")
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            prof = (r.get("profile") or "").strip()
+            item = (r.get("item") or "").strip()
+            if prof and item:
+                cap_units.setdefault(prof, {})[item] = (r.get("unit") or "").strip()
+    return cap_units
 
 
 def load_box_profiles(rows_dir=DEFAULT_ROWS):
@@ -121,8 +156,22 @@ def validate_rows(rows_dir=DEFAULT_ROWS):
     """Validate W18 health check and remediation rows against disk-caps.csv and box-disk-profiles.csv."""
     checks, errs = _read_csv_checked(os.path.join(rows_dir, "box-doctor-checks.csv"), CHECK_HEADER, "id")
     remeds, r_errs = _read_csv_checked(os.path.join(rows_dir, "box-doctor-remediation.csv"), REMED_HEADER, "code")
-    errors = errs + r_errs
+    unit_rows, u_errs = _read_csv_checked(os.path.join(rows_dir, "disk-units.csv"), UNITS_HEADER, "unit")
+    errors = errs + r_errs + u_errs
     if errors:
+        return errors
+
+    units = {}
+    for ur in unit_rows:
+        try:
+            val = int(ur["bytes"])
+            if val <= 0:
+                raise ValueError
+            units[ur["unit"].strip()] = float(val)
+        except ValueError:
+            errors.append("disk-units.csv unit %r has non-positive integer bytes %r" % (ur["unit"], ur["bytes"]))
+    if not units:
+        errors.append("disk-units.csv is empty")
         return errors
 
     remed_map = {r["code"]: r for r in remeds}
@@ -141,6 +190,7 @@ def validate_rows(rows_dir=DEFAULT_ROWS):
             errors.append("remediation %s is catalogued=yes so wake_model must be no (W18)" % code)
 
     caps = load_disk_caps(rows_dir)
+    cap_units = load_disk_cap_units(rows_dir)
     profiles = load_box_profiles(rows_dir)
     if not caps or not profiles:
         errors.append("disk-caps.csv or box-disk-profiles.csv is empty")
@@ -162,12 +212,20 @@ def validate_rows(rows_dir=DEFAULT_ROWS):
             code = (chk[col] or "").strip()
             if code and code not in remed_map:
                 errors.append("check %s %s %r not in box-doctor-remediation.csv" % (cid, col, code))
+        if chk["kind"] in BYTE_CAP_KINDS and chk["unit"] not in units:
+            errors.append("check %s unit %r missing from disk-units.csv" % (cid, chk["unit"]))
         if chk["cap_item"]:
             for item in chk["cap_item"].split("|"):
                 item = item.strip()
                 for prof, prof_caps in caps.items():
                     if item not in prof_caps:
                         errors.append("check %s cap_item %r missing for profile %r in disk-caps.csv" % (cid, item, prof))
+                    elif chk["kind"] in BYTE_CAP_KINDS:
+                        c_unit = cap_units.get(prof, {}).get(item, "")
+                        if c_unit not in units:
+                            errors.append("disk-caps.csv %s/%s unit %r missing from disk-units.csv" % (prof, item, c_unit))
+                        elif c_unit != chk["unit"]:
+                            errors.append("check %s unit %r != disk-caps.csv %s/%s unit %r" % (cid, chk["unit"], prof, item, c_unit))
         else:
             for col in ("warn_threshold", "fail_threshold"):
                 try:
@@ -277,8 +335,9 @@ def _clone_entries(work_dir):
             yield rel_name, entry.path
 
 
-def inventory_clones(work_dir, now_ts, retention_days, clone_cap_gb):
+def inventory_clones(work_dir, now_ts, retention_days, clone_cap_gb, unit_bytes=None):
     """Read-only inventory of git clones in work_dir and .sandbox/repos (size, age, branch, dirty, unique commits)."""
+    divisor = GB if unit_bytes is None else float(unit_bytes)
     candidates = []
     if not os.path.isdir(work_dir):
         return candidates
@@ -300,7 +359,7 @@ def inventory_clones(work_dir, now_ts, retention_days, clone_cap_gb):
         if rc_c == 0 and cnt_s.isdigit():
             unique_commits = int(cnt_s)
 
-        size_gb = size_bytes / GB
+        size_gb = size_bytes / divisor
         if dirty != "no" or unique_commits == "unknown" or (isinstance(unique_commits, int) and unique_commits > 0):
             rec = "keep_or_ask_owner"
             owner_needed = "yes"
@@ -454,20 +513,30 @@ def diagnose(work_dir, box_name="unknown", rows_dir=DEFAULT_ROWS, now_ts=None, d
     remeds, _ = _read_csv_checked(os.path.join(rows_dir, "box-doctor-remediation.csv"), REMED_HEADER, "code")
     remed_map = {r["code"]: r for r in remeds}
     caps_all = load_disk_caps(rows_dir)
+    cap_units_all = load_disk_cap_units(rows_dir)
+    disk_units = load_disk_units(rows_dir)
     profile, bench_drive = resolve_profile(box_name, rows_dir)
     prof_caps = caps_all[profile]
+    prof_units = cap_units_all[profile]
+    free_unit = prof_units["free_floor"]
+    free_divisor = disk_units[free_unit]
+    repos_unit = prof_units["repos_total"]
+    repos_divisor = disk_units[repos_unit]
+    clone_unit = prof_units["clone_each"]
+    clone_divisor = disk_units[clone_unit]
     overrides = probe_overrides or {}
 
     clones = inventory_clones(
         work_dir, now_ts,
         retention_days=prof_caps["clone_retention"],
         clone_cap_gb=prof_caps["clone_each"],
+        unit_bytes=clone_divisor,
     )
 
     if disk_free_gb is None:
         try:
             target = work_dir if os.path.isdir(work_dir) else os.path.dirname(os.path.abspath(work_dir))
-            free_gb = shutil.disk_usage(target).free / GB
+            free_gb = shutil.disk_usage(target).free / free_divisor
         except OSError:
             free_gb = -1.0
     else:
@@ -506,44 +575,44 @@ def diagnose(work_dir, box_name="unknown", rows_dir=DEFAULT_ROWS, now_ts=None, d
                 elif free_gb < alarm_gb:
                     status = "FAIL"
                     code = chk["fail_code"]
-                    detail = "%.2f GB free < alarm %.0f GB" % (free_gb, alarm_gb)
+                    detail = "%.2f %s free < alarm %.0f %s" % (free_gb, free_unit, alarm_gb, free_unit)
                 elif free_gb < floor_gb:
                     status = "WARN"
                     code = chk["warn_code"]
-                    detail = "%.2f GB free < floor %.0f GB (bench: %s)" % (free_gb, floor_gb, bench_drive)
+                    detail = "%.2f %s free < floor %.0f %s (bench: %s)" % (free_gb, free_unit, floor_gb, free_unit, bench_drive)
                 else:
-                    detail = "%.2f GB free (>= %.0f GB floor)" % (free_gb, floor_gb)
+                    detail = "%.2f %s free (>= %.0f %s floor)" % (free_gb, free_unit, floor_gb, free_unit)
             elif kind == "repos_total":
                 cap_gb = prof_caps["repos_total"]
-                total_gb = sum(c["bytes"] for c in clones) / GB
+                total_gb = sum(c["bytes"] for c in clones) / repos_divisor
                 measured = round(total_gb, 3)
                 warn_gb = cap_gb * float(chk["warn_threshold"])
                 fail_gb = cap_gb * float(chk["fail_threshold"])
                 threshold_str = "warn=%g/fail=%g" % (warn_gb, fail_gb)
                 if total_gb >= fail_gb:
                     status, code = "FAIL", chk["fail_code"]
-                    detail = "%.2f GB across %d clones >= %.0f GB cap" % (total_gb, len(clones), fail_gb)
+                    detail = "%.2f %s across %d clones >= %.0f %s cap" % (total_gb, repos_unit, len(clones), fail_gb, repos_unit)
                 elif total_gb >= warn_gb:
                     status, code = "WARN", chk["warn_code"]
-                    detail = "%.2f GB across %d clones >= %.0f GB warn" % (total_gb, len(clones), warn_gb)
+                    detail = "%.2f %s across %d clones >= %.0f %s warn" % (total_gb, repos_unit, len(clones), warn_gb, repos_unit)
                 else:
-                    detail = "%.2f GB across %d clones" % (total_gb, len(clones))
+                    detail = "%.2f %s across %d clones" % (total_gb, repos_unit, len(clones))
             elif kind == "clone_each":
                 cap_gb = prof_caps["clone_each"]
-                max_gb = max((c["bytes"] / GB for c in clones), default=0.0)
+                max_gb = max((c["bytes"] / clone_divisor for c in clones), default=0.0)
                 measured = round(max_gb, 3)
                 warn_gb = cap_gb * float(chk["warn_threshold"])
                 fail_gb = cap_gb * float(chk["fail_threshold"])
                 threshold_str = "warn=%g/fail=%g" % (warn_gb, fail_gb)
-                over = [c["name"] for c in clones if (c["bytes"] / GB) > warn_gb]
+                over = [c["name"] for c in clones if (c["bytes"] / clone_divisor) > warn_gb]
                 if max_gb > fail_gb:
                     status, code = "FAIL", chk["fail_code"]
-                    detail = "max clone %.2f GB > %.2f GB (%s)" % (max_gb, fail_gb, ", ".join(over))
+                    detail = "max clone %.2f %s > %.2f %s (%s)" % (max_gb, clone_unit, fail_gb, clone_unit, ", ".join(over))
                 elif max_gb > warn_gb:
                     status, code = "WARN", chk["warn_code"]
-                    detail = "clones over %.2f GB cap: %s" % (warn_gb, ", ".join(over))
+                    detail = "clones over %.2f %s cap: %s" % (warn_gb, clone_unit, ", ".join(over))
                 else:
-                    detail = "max clone %.2f GB (<= %.2f GB)" % (max_gb, warn_gb)
+                    detail = "max clone %.2f %s (<= %.2f %s)" % (max_gb, clone_unit, warn_gb, clone_unit)
             elif kind == "clone_retention":
                 cap_days = prof_caps["clone_retention"]
                 clean_clones = [c for c in clones if c["dirty"] == "no" and c["unique_commits"] == 0]

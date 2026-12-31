@@ -1,0 +1,3 @@
+unit,bytes,rule,why
+GB,1000000000,"decimal gigabyte (1000^3 bytes); the single unit for disk-caps.csv and box-doctor-checks.csv","One row-driven divisor read by both connect.py and box_doctor.py so the same byte count always gives the same floor verdict (fixes the 1e9 vs 1024^3 split)"
+GiB,1073741824,"binary gibibyte (1024^3 bytes)","Explicit binary unit if a disk-caps.csv row chooses GiB; never silently substituted for GB"

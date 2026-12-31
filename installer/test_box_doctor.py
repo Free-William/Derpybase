@@ -22,8 +22,10 @@ import box_doctor as bd
 
 def _copy_rows(dst):
     os.makedirs(dst, exist_ok=True)
-    for name in ("disk-caps.csv", "box-disk-profiles.csv", "box-doctor-checks.csv", "box-doctor-remediation.csv"):
-        shutil.copyfile(os.path.join(bd.DEFAULT_ROWS, name), os.path.join(dst, name))
+    for name in ("disk-caps.csv", "disk-units.csv", "box-disk-profiles.csv", "box-doctor-checks.csv", "box-doctor-remediation.csv"):
+        src = os.path.join(bd.DEFAULT_ROWS, name)
+        if os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(dst, name))
 
 
 def _make_git_clone(parent, name, dirty=False, extra_commit=False):
@@ -296,6 +298,94 @@ class TestBoxDoctor(unittest.TestCase):
                 self.assertEqual(rc_fail, 1)
             finally:
                 sys.stdout = old
+
+    def test_connect_and_box_doctor_agree_on_disk_unit_for_same_bytes(self):
+        """Regression for the 1e9 vs 1024**3 split: same free bytes must give the same floor verdict in
+        connect.py and box_doctor.py, both driven by installer/rows/disk-units.csv."""
+        from unittest import mock
+        import connect
+
+        # 105,000,000,000 bytes is 105.00 GB (10^9) but 97.79 GiB (2^30): old connect.py (1e9) cleared
+        # DERPY's 100 GB floor while old box_doctor.py (1024**3) flagged DISK_BELOW_FLOOR on the exact same bytes.
+        usage = shutil._ntuple_diskusage(2_000_000_000_000, 1_895_000_000_000, 105_000_000_000)
+        cfg = {"link_name": "derpy"}
+        with tempfile.TemporaryDirectory() as work:
+            os.makedirs(os.path.join(work, ".derpy", "repo-mirror.git"), exist_ok=True)
+            with open(os.path.join(work, ".derpy", "repo-mirror.git", "HEAD"), "w", encoding="utf-8", newline="") as fh:
+                fh.write("ref: refs/heads/master\n")
+            with mock.patch.object(shutil, "disk_usage", return_value=usage):
+                rep = bd.diagnose(work, box_name="derpy", now_ts=time.time())
+                disk = connect.disk_space(work)
+                lines = connect.clone_lines("claude", cfg, False, disk)
+
+        bd01 = next(r for r in rep["status_rows"] if r["check_id"] == "BD01")
+        connect_below = any("under this box's line" in line for line in lines)
+        doctor_below = bd01["status"] != "OK"
+        self.assertEqual(
+            doctor_below, connect_below,
+            "verdict mismatch on %d free bytes: box_doctor=%s (%.2f) vs connect free=%.2f (below=%s)"
+            % (usage.free, bd01["status"], bd01["measured"], disk[0], connect_below),
+        )
+        self.assertAlmostEqual(bd01["measured"], round(disk[0], 2), places=2)
+        self.assertEqual(bd01["status"], "OK")
+        self.assertFalse(connect_below)
+
+        # Boundary checks: below floor (99.5 GB), exact floor (100 GB), and above binary 100 GiB (108 GB).
+        for free_b, want_below in ((99_500_000_000, True), (100_000_000_000, False), (108_000_000_000, False)):
+            u = shutil._ntuple_diskusage(2_000_000_000_000, 2_000_000_000_000 - free_b, free_b)
+            with tempfile.TemporaryDirectory() as work, mock.patch.object(shutil, "disk_usage", return_value=u):
+                os.makedirs(os.path.join(work, ".derpy", "repo-mirror.git"), exist_ok=True)
+                rep2 = bd.diagnose(work, box_name="derpy", now_ts=time.time())
+                disk2 = connect.disk_space(work)
+                lines2 = connect.clone_lines("claude", cfg, False, disk2)
+            row = next(r for r in rep2["status_rows"] if r["check_id"] == "BD01")
+            self.assertEqual(row["status"] != "OK", want_below, free_b)
+            self.assertEqual(any("under this box's line" in line for line in lines2), want_below, free_b)
+
+    def test_disk_unit_row_drives_both_files_and_validates_mismatches(self):
+        """Switching the cap unit row from GB to GiB changes both box_doctor and connect together,
+        and validate_rows rejects unknown or mismatched units."""
+        from unittest import mock
+        import connect
+
+        self.assertEqual(bd.bytes_per_unit("GB"), 1_000_000_000.0)
+        self.assertEqual(connect.disk_unit_bytes("GB"), 1_000_000_000.0)
+        self.assertEqual(bd.bytes_per_unit("GiB"), float(1024 ** 3))
+        self.assertEqual(connect.disk_unit_bytes("GiB"), float(1024 ** 3))
+
+        # Switching free_floor / free_alarm / BD01 to GiB flips 105,000,000,000 bytes (97.79 GiB) to BELOW in both.
+        usage = shutil._ntuple_diskusage(2_000_000_000_000, 1_895_000_000_000, 105_000_000_000)
+        with tempfile.TemporaryDirectory() as rows_dir, tempfile.TemporaryDirectory() as work:
+            _copy_rows(rows_dir)
+            for fname, old, new in (
+                ("disk-caps.csv", ",free_floor,100,GB,", ",free_floor,100,GiB,"),
+                ("disk-caps.csv", ",free_alarm,50,GB,", ",free_alarm,50,GiB,"),
+                ("box-doctor-checks.csv", ",GB,free_floor|free_alarm,", ",GiB,free_floor|free_alarm,"),
+            ):
+                p = os.path.join(rows_dir, fname)
+                txt = open(p, encoding="utf-8", newline="").read()
+                with open(p, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(txt.replace(old, new))
+            self.assertEqual(bd.validate_rows(rows_dir), [])
+            os.makedirs(os.path.join(work, ".derpy", "repo-mirror.git"), exist_ok=True)
+            with mock.patch.object(shutil, "disk_usage", return_value=usage):
+                rep = bd.diagnose(work, box_name="derpy", rows_dir=rows_dir, now_ts=time.time())
+                disk = connect.disk_space(work)
+                with mock.patch.object(connect, "disk_cap", return_value=(100.0, "GiB")):
+                    lines = connect.clone_lines("claude", {"link_name": "derpy"}, False, disk)
+            bd01 = next(r for r in rep["status_rows"] if r["check_id"] == "BD01")
+            self.assertEqual(bd01["status"], "WARN")
+            self.assertEqual(bd01["code"], "DISK_BELOW_FLOOR")
+            self.assertIn("GiB", bd01["detail"])
+            self.assertTrue(any("under this box's line of 100 GiB" in line for line in lines))
+
+            # Mismatched unit between box-doctor-checks.csv and disk-caps.csv is caught by validate_rows.
+            chk_p = os.path.join(rows_dir, "box-doctor-checks.csv")
+            txt = open(chk_p, encoding="utf-8", newline="").read()
+            with open(chk_p, "w", encoding="utf-8", newline="") as fh:
+                fh.write(txt.replace(",GiB,free_floor|free_alarm,", ",GB,free_floor|free_alarm,"))
+            errs = bd.validate_rows(rows_dir)
+            self.assertTrue(any("unit 'GB' != disk-caps.csv" in e for e in errs), errs)
 
 
 if __name__ == "__main__":

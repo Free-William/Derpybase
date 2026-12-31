@@ -2562,6 +2562,17 @@ def disk_profile(cfg):
     return dict(r, profile=cfg.get("disk_profile") or r["profile"])
 
 
+def disk_unit_bytes(unit="GB"):
+    """Bytes per disk unit from rows/disk-units.csv (shared with box_doctor.py so floors never split)."""
+    r = next((x for x in _rows("rows/disk-units.csv") if x["unit"] == unit), None)
+    if not r:
+        raise ValueError("unknown disk unit %r in rows/disk-units.csv" % unit)
+    val = int(r["bytes"])
+    if val <= 0:
+        raise ValueError("non-positive bytes for disk unit %r in rows/disk-units.csv" % unit)
+    return float(val)
+
+
 def disk_cap(profile, item):
     """(cap, unit) for this profile's disk-caps.csv row, or None."""
     r = next((x for x in _rows("rows/disk-caps.csv") if x["profile"] == profile and x["item"] == item), None)
@@ -2571,7 +2582,7 @@ def disk_cap(profile, item):
 def clone_lines(app, cfg, sandboxed, disk):
     """The wake note's clone and disk lines, from rows (wake-note-lines.csv): each row applies to agents in a
     container (sandbox), on the host (host) or both (any), always or only while the disk is under one of this
-    box's disk-caps.csv rows (below:ITEM), in that row's own unit (GB or percent of the disk). disk is
+    box's disk-caps.csv rows (below:ITEM), in that row's own unit (from rows/disk-units.csv or percent). disk is
     (free GB, total GB) or None when it can't be read."""
     prof = disk_profile(cfg)
     free, total = disk if disk else (None, None)
@@ -2588,9 +2599,10 @@ def clone_lines(app, cfg, sandboxed, disk):
                 if not total or 100.0 * free / total >= cap[0]:
                     continue
                 limit = "%g%% of the disk" % cap[0]
-            elif free >= cap[0]:
-                continue
             else:
+                free_in_unit = free * (disk_unit_bytes("GB") / disk_unit_bytes(cap[1]))
+                if free_in_unit >= cap[0]:
+                    continue
                 limit = "%g %s" % cap
         text = r["line"]
         for k, v in (("{app}", app), ("{box}", cfg.get("link_name", "")), ("{profile}", prof["profile"]),
@@ -2602,11 +2614,12 @@ def clone_lines(app, cfg, sandboxed, disk):
     return ["## Clones and disk", ""] + out + [""] if out else []
 
 
-def disk_space(path):
-    """(free GB, total GB) of the disk that holds path, or None if it can't be read."""
+def disk_space(path, unit="GB"):
+    """(free, total) in UNIT (rows/disk-units.csv, default GB) of the disk that holds path, or None if it can't be read."""
     try:
         u = shutil.disk_usage(str(path))
-        return u.free / 1e9, u.total / 1e9
+        divisor = disk_unit_bytes(unit)
+        return u.free / divisor, u.total / divisor
     except OSError:
         return None
 

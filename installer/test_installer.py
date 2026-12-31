@@ -3377,7 +3377,8 @@ class LinkTickOutputBytes(unittest.TestCase):
 
     def test_crontab_rewrite_keeps_other_entries_byte_for_byte(self):
         # PR 180 review (codex on beast): reading with errors="replace" and writing back turned an unrelated
-        # non-UTF-8 cron entry into U+FFFD. The rewrite must keep every other line's bytes exactly.
+        # non-UTF-8 cron entry into U+FFFD. The rewrite must keep every other line's bytes exactly. (The fake
+        # crontab stores LF like a POSIX one: on a Windows runner the text-mode pipe writes CRLF.)
         import connect
         other = b"0 3 * * * /opt/caf\xe9/backup.sh  # \xff not utf-8\n"
         with tempfile.TemporaryDirectory() as t:
@@ -3386,7 +3387,7 @@ class LinkTickOutputBytes(unittest.TestCase):
             fake = Path(t) / "fake_crontab.py"
             fake.write_text("import sys\nfrom pathlib import Path\np = Path(%r)\n"
                             "if sys.argv[1] == '-l':\n    sys.stdout.buffer.write(p.read_bytes())\n"
-                            "else:\n    p.write_bytes(sys.stdin.buffer.read())\n" % str(store), encoding="utf-8")
+                            "else:\n    p.write_bytes(sys.stdin.buffer.read().replace(b'\\r\\n', b'\\n'))\n" % str(store), encoding="utf-8")
             real = subprocess.run
 
             def run(args, **kw):

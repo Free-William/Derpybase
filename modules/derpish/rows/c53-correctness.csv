@@ -1,0 +1,17 @@
+case,finding,rule
+C08,F3,sum_text
+C09,F3,sum_day
+C10,F4,group_text
+C11,F4,group_int
+C12,F4,group_day
+C13,F5,sum_lazy
+C17,F7,ending_float
+C18,F7,ending_blob
+C19,F7,ending_int
+C20,F7,ending_null
+C21,F8,plus
+C22,F8,times
+C25,F10,constant
+C26,F10,week
+C27,F8,smaller of
+C28,F8,larger of

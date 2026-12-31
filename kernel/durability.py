@@ -124,10 +124,16 @@ def check_invariants(path, expect_rows=None, positive_control=True):
     if ok != "ok":
         out.append(("I1", ok))
     staged = dict(conn.execute("SELECT batch_id, COUNT(*) FROM intake GROUP BY batch_id").fetchall())
+    # Engine holds bypass intake. Count only unmatched keys so a staged hold counts once.
+    engine = dict(conn.execute(
+        "SELECT batch_id, COUNT(*) FROM holds h WHERE NOT EXISTS (SELECT 1 FROM intake i"
+        " WHERE i.batch_id=h.batch_id AND i.source_row=h.source_row AND i.entity=h.entity AND i.attr=h.attr)"
+        " GROUP BY batch_id"))
     for (b,) in conn.execute("SELECT batch_id FROM admitted_batches").fetchall():
         n = conn.execute("SELECT COUNT(*) FROM outcomes WHERE batch_id = ? AND outcome <> 'trimmed'", (b,)).fetchone()[0]
-        if n != staged.get(b):
-            out.append(("I2", "batch %s: %s outcomes for %s staged rows" % (b, n, staged.get(b))))
+        expected = staged.get(b, 0) + engine.get(b, 0)
+        if n != expected:
+            out.append(("I2", "batch %s: %s outcomes for %s staged or engine-held rows" % (b, n, expected)))
         att = conn.execute("SELECT MAX(attempt) FROM receipts WHERE run_id = ?", ("run:" + b,)).fetchone()[0]
         last = conn.execute("SELECT name FROM receipts WHERE run_id = ? AND attempt = ? ORDER BY step DESC LIMIT 1",
                             ("run:" + b, att)).fetchone()

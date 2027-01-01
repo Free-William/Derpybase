@@ -333,13 +333,14 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     else if (state.demo !== i) state.pick(i, true);
     if (location.hash !== hashFor(q[0], i)) history.replaceState(null, '', hashFor(q[0], i));
   }
-  function swap(fn) { if (document.startViewTransition && !calm()) document.startViewTransition(fn); else fn(); }
+  // a newer swap skips the one in flight; its ready promise then rejects, which is expected, not a page error
+  function swap(fn) { if (document.startViewTransition && !calm()) document.startViewTransition(fn).ready.catch(() => {}); else fn(); }
   // which demo an address asks for: a whole number inside the room's list, else the first (C103-F03)
   function demoAt(r, i) { i = Number(i); return Number.isInteger(i) && i >= 0 && i < r.demos.length ? i : 0; }
   function hashFor(id, i) { return '#' + id + '/' + i; }
   function open(id, i, fromAddress) {
     const r = byId[id]; if (!r) return;
-    i = demoAt(r, i);
+    i = demoAt(r, i); clearTimeout(preview);
     swap(() => {
       state.open = id; document.body.classList.add('open'); document.body.dataset.room = id;
       R.forEach(x => x.el.classList.toggle('near', x.room === id));

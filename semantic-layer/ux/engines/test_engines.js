@@ -99,6 +99,17 @@ E.detect().ready.then(() => {
   E.share('cpu_only'); ok(E.choose('draw', 1e6).engine === 'density', 'card: no usable card, CPU dots');
   E.share('no_such_mode'); ok(E.card.mode === '' && E.choose('draw', 1e6).engine === 'webgpu', 'card: an unknown mode clears, GPU first again');
   ok(E.shareModes().length >= 6 && E.shareModes().every(r => /^(on|off)$/.test(r.gpu_light) && /^(low-power|high-performance)$/.test(r.power_preference)), 'card: every share row is well formed');
+  /* C117: invalid ?card= query param must not wipe a valid saved card mode in localStorage */
+  {
+    const mem = { 'derpy.card': 'ai_holds' };
+    const prevLS = global.localStorage, prevLoc = global.location;
+    global.localStorage = { getItem: k => mem[k] || null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+    global.location = { search: '?card=ai_hold_typo' };
+    E.detect();
+    ok(E.card.mode === 'ai_holds' && mem['derpy.card'] === 'ai_holds', 'card: typo in ?card= keeps saved localStorage mode instead of failing open');
+    global.localStorage = prevLS; global.location = prevLoc;
+    E.share('');
+  }
   E.caps.webgl2 = false; E.caps.webgpu = false;
   /* planes */
   const a = new Uint32Array(1000).map(() => rnd() * 4294967296 >>> 0), b = new Uint32Array(1000).map(() => rnd() * 4294967296 >>> 0);

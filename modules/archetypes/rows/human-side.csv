@@ -1,0 +1,8 @@
+step_kind,gets_human_side,form,why,seeded_from
+endpoint,yes,plain sentence + picture,"Start and finish are where a person checks the ticket did what was asked","Will 2026-12-31 22:40Z: endpoints"
+decision-fork,yes,plain sentence + picture of the options,"Will reliably zooms in on where the work could have gone another way","decision forks (P-forks, modules/forks), pruned-fork hunt"
+data-trap,yes,plain sentence + before/after picture,"A surprise in the data changes the numbers people will quote","history rows and audits: traps are what reviewers ask about first"
+definition,yes,plain sentence,"What counts (active, overdue, member) decides every figure; people must be able to argue with it","Will's semantic-layer focus: meaning and definitions"
+headline-number,yes,plain sentence + small chart,"Numbers a person will repeat to others need their source and caveat in words","board pages, story-so-far"
+route-change,yes,plain sentence + short animation of old vs new route,"A better route proposed by review is the terrain people want to walk","Will 2026-12-31 22:20Z: journeys, trees, terrain"
+routine,no,,"Reading files, setting up, re-running: the hand-off row alone is enough","Will 2026-12-31 22:41Z: not every step needs a human side"

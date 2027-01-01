@@ -1,0 +1,10 @@
+scenario,what_a_volunteer_or_desk_might_do,effect_on_numbers_v2,v2_checks,v3_checks,v2_recalc_s,v3_recalc_s
+S0_baseline,normal Dec 2026 refresh,matches check/ref_active + board page exactly,all OK,all OK (Summary cell-for-cell identical to v2),9.1,3.3
+S1_double_paste,pastes new export below the old rows instead of replacing,loans 870->1740 and top-5 counts doubled (Garden 232->464); active and overdue rate unchanged,all OK - silent,CHECK: 913 loan IDs repeated,3.7,12.7
+S3_new_branch_B4,a 4th branch starts lending (25 loans coded B4),845 of 870 loans in branch table; B1-B3 actives shift; All-branches active/overdue rows still include B4 so rows no longer add up,all OK - silent,CHECK: 25 loans missing from branch table,12.7,3.4
+S9_trailing_space_branch,desk export writes 'B1 ' with a trailing space (30 rows),Northgate loans 330->301 and Northgate actives drop; All-branches rows still include them,all OK - silent,CHECK: 29 loans missing from branch table,7.2,8.8
+S4_zero_loans,pastes nothing / wrong sheet,all zeros,CHECK (loans pasted = 0),not rerun (unchanged logic),28.8,
+S11_header_row_pasted,pastes the header row too,numbers unchanged,CHECK x3 (unknown member/tool + unreadable date),not rerun (unchanged logic),8.9,
+S6_new_category_bikes,adds 'cargo bike' tool with category ' bikes' (300 loans),Top 5 updates correctly to Bikes 300 (tidied),OK - correct behaviour,not rerun,20.2,
+S7_year_2027,sets Report year 2027 with 60 Jan-2027 loans added,Jan 2027 column fills; 2026 rows reported as outside year (info),OK - correct behaviour,not rerun,8.4,
+S5_scale_5990,a full year at ~6x today's volume (5990 loans),Top 5 and checks compute; no errors,OK,OK,8.9,11.5

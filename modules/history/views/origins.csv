@@ -714,3 +714,5 @@ at,kind,ref,title
 2026-12-31,rule,process:69 P56,"Reworded: any decline or pause, not only a safety stop, says in the same reply exactly what the agent saw (file, line or input) and why; a suspected hole goes o"
 2026-12-31,rule,process:70 P75,"New: pull requests leave the three generated bundle files alone; a workflow regenerates them on master after each merge, only when they are stale."
 2026-12-31T00:49:13Z,fork,fork:tongue-held-row-test,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"
+2027-01-01,rule,process:71 P74,"New rule: brief and log multi-agent work as ordinary ticket workflow (pick up, do, log steps and decisions as rows, hand on; never ask for private reasoning), w"
+2027-01-01,rule,process:72 P78,New default: non-trivial Derpy work runs as the three-pass ticket chain (work the ticket; a second archetype opens and works branch tickets off the log; a third

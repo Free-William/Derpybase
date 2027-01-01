@@ -1,0 +1,49 @@
+tool_id,tool_name,category,home_branch_id
+T001,drill,Power Tools,B1
+T002,drill,Power Tools,B2
+T003,drill,Power Tools,B3
+T004,circular saw,Power Tools,B1
+T005,circular saw,Power Tools,B2
+T006,circular saw,Power tools,B3
+T007,sander,Power Tools,B1
+T008,sander,Power Tools,B2
+T009,sander,Power Tools,B3
+T010,jigsaw,Power Tools,B1
+T011,jigsaw,Power Tools,B2
+T012,jigsaw,Power tools,B3
+T013,hedge trimmer,Garden,B1
+T014,hedge trimmer,Garden,B2
+T015,hedge trimmer,Garden,B3
+T016,tiller,Garden,B1
+T017,tiller,Garden,B2
+T018,tiller,Garden,B3
+T019,pole saw,Garden,B1
+T020,pole saw,Garden,B2
+T021,pole saw,Garden,B3
+T022,wheelbarrow,Garden,B1
+T023,wheelbarrow,Garden,B2
+T024,wheelbarrow,Garden,B3
+T025,socket set,Hand Tools,B1
+T026,socket set,Hand Tools,B2
+T027,socket set,Hand Tools,B3
+T028,clamps,Hand Tools,B1
+T029,clamps,Hand Tools,B2
+T030,clamps,Hand Tools,B3
+T031,level,Hand Tools,B1
+T032,level,Hand Tools,B2
+T033,level,Hand Tools,B3
+T034,dehydrator,Kitchen,B1
+T035,dehydrator,Kitchen,B2
+T036,dehydrator,Kitchen,B3
+T037,stand mixer,Kitchen,B1
+T038,stand mixer,Kitchen,B2
+T039,stand mixer,Kitchen,B3
+T040,canner,Kitchen,B1
+T041,canner,Kitchen,B2
+T042,canner,Kitchen,B3
+T043,6ft ladder,Ladders,B1
+T044,6ft ladder,Ladders,B2
+T045,6ft ladder,Ladders,B3
+T046,12ft ladder,Ladders,B1
+T047,12ft ladder,Ladders,B2
+T048,12ft ladder,Ladders,B3

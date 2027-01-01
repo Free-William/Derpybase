@@ -34,7 +34,7 @@ F5,e,decide,Does a finding need a fix?,agent,judgment,ask,rule:P71,"No tie-break
 F5,f,act,Failing test first,agent,fixed,reminder,rule:P71,Same as F2 D: nothing shows the test failed on the old code
 F5,g,act,Cross-family review,other_family,fixed,ask,rule:P09,
 F5,h,end,"Will's go, then merge",will,judgment,none,rule:P01,
-F5,z,end,Kept as a row; no fix needed,agent,fixed,recorded,rule:P57,
+F5,z,act,Keep finding and reason in kept-findings.csv,agent,fixed,recorded,rule:P57,
 F6,a,start,A model's safety check stops a run,model,fixed,recorded,rows:modules/process-log/rows/safety-stops.csv,
 F6,b,act,"Note what stopped, the flag text, model, setting, packet",agent,fixed,recorded,rows:modules/process-log/rows/safety-stops.csv,The table exists and is empty on master; nothing asks whether stops went unlogged
 F6,h,decide,Is it a suspected hole in our own code?,agent,judgment,none,rule:P56,P56 clause (Will 2026-12-30 21:36Z); AG-PF-03
@@ -94,3 +94,4 @@ CD5,C,act,Start work or report block with reason,owner,any_way,recorded,file:mod
 CD5,D,decide,Owner or human can release. Others require stale owner heartbeat,owner or steward,fixed,checked,file:modules/switchboard/README.md,modules/switchboard/README.md
 CD5,E,act,Finish with result and receipt. On fork mark kept or data,owner,fixed,checked,file:modules/switchboard/README.md,modules/switchboard/README.md
 CD5,F,end,Check result as designated non-owner and record verdict,independent checker,judgment,checked,file:modules/switchboard/README.md,modules/switchboard/README.md
+F5,history,end,Include kept findings in the flow report,agent,fixed,checked,run:python modules/process-log/flows/flows.py check,

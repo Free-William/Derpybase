@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "modules/process-log/**"
+      - "modules/deadends/rows/deadends.csv"
       - "tools/mutate/**"
       - "modules/handover/**"
       - "modules/switchboard/communities/rows/self.csv"
@@ -43,6 +44,7 @@ on:
     branches: [master]
     paths:
       - "modules/process-log/**"
+      - "modules/deadends/rows/deadends.csv"
       - "tools/mutate/**"
       - "modules/handover/**"
       - "modules/switchboard/communities/rows/self.csv"

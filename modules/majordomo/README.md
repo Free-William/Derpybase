@@ -58,7 +58,11 @@ With separate approval and restart set to yes, a flagged sweep permits one
 restart per due sweep and one verification sweep. Escalate only on a confirmed
 repeat failure. A refused restart records restart_failed. The Windows helper
 requires an unelevated current-session user install running standalone ollama
-serve on 127.0.0.1 port 11434. A live parent, active children or a local
+serve on 127.0.0.1 port 11434. With restart enabled, initial prompts request
+a five-second keep_alive even on healthy runs. This can shorten residency for
+shared models. Monitor-only runs and reprobes retain server defaults. Before
+restart the helper waits up to ten seconds for children to exit on their own
+and checks again before stopping the listener. A live parent, active children or a local
 script policy refusal prevents restart. Persistent machine and user OLLAMA_*
 settings replace tick overrides. The listener stays pinned to loopback. Wrapper-only
 settings cannot be recovered. Stderr goes to a new serve-health-*.log under

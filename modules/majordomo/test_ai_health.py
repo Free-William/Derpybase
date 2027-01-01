@@ -33,6 +33,26 @@ class Health(unittest.TestCase):
         self.assertEqual([e['flag'] for e in self.events], ['scrambled', 'http_500', 'server'])
         self.restart.assert_not_called()
 
+    def test_runner_residency(self):
+        self.assertEqual(self.check(*self.good), 'ok')
+        for call in self.api.call_args_list[1:]:
+            self.assertNotIn('keep_alive', call.args[1])
+        self.assertEqual(self.check(failure(), failure(), *self.good, enabled=True), 'recovered')
+        calls = self.api.call_args_list[1:]
+        self.assertEqual([c.args[1].get('keep_alive') for c in calls], ['5s', '5s', None, None])
+        self.assertEqual(h.policy()['initial_keep_alive'], '5s')
+
+    def test_oversize(self):
+        with patch.object(h.http.client, 'HTTPConnection') as client:
+            conn = client.return_value
+            response = conn.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{}' + b' ' * (4 * 1024 * 1024 - 1)
+            with self.assertRaisesRegex(ValueError, 'Oversize'):
+                h.local('tags', None, 1)
+            response.read.assert_called_once_with(4 * 1024 * 1024 + 1)
+            conn.close.assert_called_once_with()
+
     def test_once(self):
         self.assertEqual(self.check(failure(), failure(), *self.good, enabled=True), 'recovered')
         self.restart.assert_called_once_with()
@@ -85,7 +105,7 @@ class Health(unittest.TestCase):
 
     def test_bad_policy(self):
         for change in [dict(repeat_500='1'), dict(remedy='other'), dict(timeout_seconds='-1'),
-                       dict(interval_seconds='0'), dict(restart='maybe')]:
+                       dict(interval_seconds='0'), dict(restart='maybe'), dict(initial_keep_alive='1h'), dict(notify='escalte')]:
             with patch.object(h, 'rows', return_value=[dict(h.policy(), **change)]):
                 with self.assertRaises(ValueError):
                     h.policy()

@@ -21,6 +21,8 @@ def policy():
     if ((rule['remedy'], rule['reprobes']) != ('user-ollama-serve', '1')
             or int(rule['repeat_500']) < 2 or int(rule['timeout_seconds']) <= 0
             or int(rule['interval_seconds']) <= 0
+            or rule['initial_keep_alive'] != '5s'
+            or not set(rule['notify'].split('|')) <= {'escalate', 'restart_failed', 'inconclusive', 'flagged'}
             or any(rule[k] not in ('yes', 'no') for k in ('monitor', 'restart'))):
         raise ValueError('Invalid health policy')
     return rule
@@ -50,7 +52,7 @@ def restart_user():
         raise OSError('Windows user install required')
     shell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
     subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-File', str(HERE / 'restart-user.ps1')],
-                   check=True, timeout=35, stdout=subprocess.DEVNULL)
+                   check=True, timeout=50, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def matches(answer, row):
@@ -115,6 +117,8 @@ def check(home, api=None, restart=None, rule=None):
                     continue
                 body = dict(model=model, prompt=probe['prompt'], stream=False, think=False,
                             options=dict(temperature=0, num_predict=16, num_ctx=4096))
+                if phase == 'initial' and rule['restart'] == 'yes':
+                    body['keep_alive'] = rule['initial_keep_alive']
                 _, flag = request('generate', body, model, probe, phase)
                 flags.add(flag)
                 if flag == 'server':

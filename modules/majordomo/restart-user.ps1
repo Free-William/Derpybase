@@ -26,8 +26,13 @@ if ($owner.ReturnValue -ne 0 -or $owner.Sid -ne $me.User.Value -or
 if (!$info.ParentProcessId -or (Get-CimInstance Win32_Process -Filter "ProcessId=$($info.ParentProcessId)")) {
     throw 'Standalone launch not established'
 }
-if (Get-CimInstance Win32_Process -Filter "ParentProcessId=$($proc.Id)") {
-    throw 'Refuse restart with active children'
+# Let the initial probes' short leases expire. Never stop a child.
+$drain = [Diagnostics.Stopwatch]::StartNew()
+while (Get-CimInstance Win32_Process -Filter "ParentProcessId=$($proc.Id)") {
+    if ($proc.HasExited -or $drain.ElapsedMilliseconds -ge 10000) {
+        throw 'Refuse restart with active children'
+    }
+    Start-Sleep -Milliseconds 500
 }
 # Reconstruct persistent Ollama settings, with user values taking precedence.
 foreach ($item in @(Get-ChildItem Env:OLLAMA_*)) {
@@ -42,11 +47,15 @@ foreach ($scope in @('Machine', 'User')) {
 }
 $env:OLLAMA_HOST = '127.0.0.1:11434'
 $log = Join-Path $env:LOCALAPPDATA ('Ollama\serve-health-' + [guid]::NewGuid() + '.log')
-$null = New-Item -ItemType File -Path $log
+[void][IO.Directory]::CreateDirectory((Split-Path -Parent $log))
 $owners = @(Listener)
 if ($proc.HasExited -or $owners.Count -ne 1 -or $owners[0] -ne $proc.Id) {
     throw 'Listener changed'
 }
+if (Get-CimInstance Win32_Process -Filter "ParentProcessId=$($proc.Id)") {
+    throw 'Refuse restart with active children'
+}
+$null = New-Item -ItemType File -Path $log
 $proc.Kill()
 if (!$proc.WaitForExit(5000)) { throw 'Old listener did not exit' }
 $new = Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden -RedirectStandardError $log -PassThru

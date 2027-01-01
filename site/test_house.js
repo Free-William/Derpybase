@@ -33,6 +33,9 @@ refuses('takes.csv', t => t.replace(/\nzoom,[^\n]*/, ''), 'two takes', 'H-18i br
 refuses('entry/parts.csv', t => t.replace('#2a5bd7', '#25d'), '#rrggbb', 'H-18h break caught: a room colour the motes cannot read stops the build');
 refuses('scenery.csv', t => t.replace(',cloud,', ',blimp,'), 'blimp', 'H-25a break caught: scenery the page cannot draw stops the build');
 refuses('scenery.csv', t => t.replace('night,back,moon', 'dusk,back,moon'), 'dusk', 'H-25b break caught: scenery for a look that does not exist stops the build');
+refuses('rooms.csv', t => t.replace('"rect 946 336 214 164"', '"rect 920 336 214 164"'), 'stand apart', 'H-26a break caught: a workshop built against the house stops the build');
+refuses('shapes.csv', t => t.replace(',232,orb,', ',150,orb,'), 'floor', 'H-27a break caught: a look\'s redrawn room with a floor off its bottom edge stops the build');
+refuses('shapes.csv', t => t.replace(',232,orb,', ',232,cauldron,'), 'cauldron', 'H-27b break caught: a redrawn room naming a prop the page cannot draw stops the build');
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 async function checkCard(p, look, zoom) {
   const cdp = look.startsWith('night') && process.env.HOUSE_CPU_RATE && await p.context().newCDPSession(p);
@@ -70,7 +73,7 @@ async function checkCard(p, look, zoom) {
 
 (async () => {
   const b = await chromium.launch({ args: ARGS });
-  for (const look of ['paper', 'night', 'pixel']) {
+  for (const look of ['paper', 'night', 'pixel', 'castle']) {
     const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + out + '?look=' + look); await p.waitForTimeout(400);
     const a = await p.evaluate(() => ({ rooms: document.querySelectorAll('.room').length, rows: HOUSE.D.rooms.length, look: document.documentElement.dataset.look, gpu: document.body.dataset.gpu,
@@ -111,9 +114,23 @@ async function checkCard(p, look, zoom) {
       ok(sc.shown.every(l => l === look) && (sc.rows === 0 || sc.shown.length === 1), `H-25c ${look}: only this look's scenery shows (${sc.shown.join(',') || 'none'}; ${sc.rows} rows)`);
       if (look !== 'pixel') ok(sc.sky && sc.ground, `H-25d ${look}: sky and ground reach the stage's edges, no letterbox (sky ${sc.sky}, ground ${sc.ground})`);
     }
+    { // the workshop stands apart, fed by a line from each of the other four parts
+      const w = await p.evaluate(() => { const gb = HOUSE.D.rooms.find(r => r.place === 'garage').box, shell = document.querySelector('.shell').getBBox();
+        return { gap: gb.x - (shell.x + shell.width), lines: document.querySelectorAll('.feed line').length, feeders: HOUSE.D.rooms.filter(r => r.place !== 'garage').length }; });
+      ok(w.gap >= 20 && w.lines === w.feeders && w.lines === 4, `H-26b ${look}: the workshop stands ${w.gap} apart, fed by ${w.lines} lines (one per other part)`);
+    }
     ok(errs.length === 0, `H-12 ${look}: no page errors (${errs.join('; ').slice(0, 120)})`);
     await p.close();
   }
+  { // the castle redraws the attic as a wizard's tower, and switching back restores the rows' own attic
+    const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=castle'); await p.waitForTimeout(300);
+    const at = () => p.evaluate(() => { const r = HOUSE.D.rooms.find(x => x.room === 'attic'), w = document.querySelector('.room[data-room="attic"] .wall');
+      return { tag: w.tagName, hint: document.querySelector('.room[data-room="attic"] .hint').textContent, cone: getComputedStyle(document.querySelector('.sc-cone')).display !== 'none', box: r.box.w + 'x' + r.box.h }; });
+    const c = await at(); await p.click('.looks button[data-look="paper"]'); await p.waitForTimeout(900); const q = await at();
+    ok(c.tag === 'rect' && /wizard/.test(c.hint) && c.cone && q.tag === 'polygon' && /attic/.test(q.hint), `H-27c castle: the attic is a wizard's tower (${c.box}, ${c.hint}); back in paper it is the attic again (${q.box})`);
+    await p.hover('.room[data-room="attic"] .wall'); const h = await p.evaluate(() => document.querySelector('#card h2').textContent);
+    ok(/Brain Carnival/.test(h), 'H-27d the rebuilt attic still explains itself on hover (' + h + ')');
+    await p.close(); }
   // the 8-bit look honours the game it tributes, by name and with a link, in its own words
   { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=paper'); await p.waitForTimeout(200);
     const none = await p.evaluate(() => !!document.querySelector('#card .tribute'));
@@ -175,7 +192,7 @@ async function checkCard(p, look, zoom) {
     ok(Math.hypot(z.x - a.x, z.y - a.y) === 0 && z.gpu === 'still', `H-22 Feel's Less Motion keeps the tiger still and the motes off (${z.gpu})`);
     await c.close(); }
   // the zoom take (takes.csv): the house fills the stage; pointing zooms into the room and puts its story on the wall
-  for (const look of ['paper', 'night', 'pixel']) {
+  for (const look of ['paper', 'night', 'pixel', 'castle']) {
     const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + out + '?look=' + look + '&take=zoom'); await p.waitForFunction(() => window.HOUSE && !HOUSE.state.zooming);
     const home = await p.evaluate(() => ({ vb: document.getElementById('house').getAttribute('viewBox'), take: document.documentElement.dataset.take, pressed: document.querySelector('.takes button[aria-pressed=true]').dataset.take,
@@ -224,7 +241,7 @@ async function checkCard(p, look, zoom) {
   ok(moved > 20, 'H-13 the tiger wanders the rooms when nobody is pointing (' + Math.round(moved) + ' px in 4.5 s)');
   ok(still === 0, 'H-14 with reduced motion the tiger stays put (' + Math.round(still) + ' px)');
   // a phone and a narrow window still get one screen with nothing sideways
-  for (const [w, hgt, look] of [[390, 844, 'paper'], [390, 844, 'pixel'], [1000, 900, 'night'], [2560, 1080, 'paper']]) {
+  for (const [w, hgt, look] of [[390, 844, 'paper'], [390, 844, 'pixel'], [390, 844, 'castle'], [1000, 900, 'night'], [2560, 1080, 'castle']]) {
     const p = await b.newPage({ viewport: { width: w, height: hgt } }); await p.goto('file://' + out + '?look=' + look); await p.waitForTimeout(300);
     const f = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight }));
     ok(f.sw <= f.iw + 1 && f.sh <= f.ih + 1, `H-15 ${w}x${hgt} ${look}: one screen, nothing sideways (${f.sw}x${f.sh})`);

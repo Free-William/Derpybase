@@ -32,6 +32,40 @@ refuses('sprite.csv', t => t.trimEnd() + '\n""\n', 'equal widths', 'H-18g break 
 refuses('takes.csv', t => t.replace(/\nzoom,[^\n]*/, ''), 'two takes', 'H-18i break caught: a house without both takes stops the build');
 refuses('entry/parts.csv', t => t.replace('#2a5bd7', '#25d'), '#rrggbb', 'H-18h break caught: a room colour the motes cannot read stops the build');
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+async function checkCard(p, look, zoom) {
+  const cdp = look.startsWith('night') && process.env.HOUSE_CPU_RATE && await p.context().newCDPSession(p);
+  if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.HOUSE_CPU_RATE) });
+  // H-24: use the original link coordinates so a replaced card cannot send the click elsewhere.
+  const link = p.locator('#card a[data-open="derpish"][data-i="1"]');
+  await link.scrollIntoViewIfNeeded();
+  const box = await link.boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+  const kept = await p.locator('#card a[data-open="derpish"]').count();
+  const expected = await p.evaluate(() => HOUSE.D.rooms.find(r => r.room === 'derpish').demos.length);
+  if (kept === expected) {
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await p.waitForFunction(() => HOUSE.state.open === 'derpish' && HOUSE.state.demo === 1 && location.hash === '#derpish/1');
+  }
+  ok(kept === expected && await p.evaluate(() => location.hash === '#derpish/1' && HOUSE.state.demo === 1),
+    `H-24 ${look}: crossing to the card keeps ${kept}/${expected} links and opens the chosen demo`);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !HOUSE.state.open && HOUSE.state.near === 'derpish' && !HOUSE.state.zooming);
+  if (!zoom) {
+    await p.hover('.room[data-room="studio"] .wall');
+    await p.waitForFunction(() => HOUSE.state.near === 'studio' && document.querySelector('#card [data-open="studio"]'));
+    ok(await p.evaluate(() => HOUSE.state.near === 'studio'), `H-24 ${look}: pausing on a new room switches the preview`);
+  }
+  await p.click('#card [data-intro]');
+  await p.waitForFunction(() => !HOUSE.state.near && !HOUSE.state.zooming && document.querySelector('#card a[href="all.html"]'));
+  // Zoom's compact introduction shows only the heading and summary in the sky.
+  const restored = zoom
+    ? await p.locator('#card.intro h2').isVisible() && await p.locator('#card.intro .big').isVisible()
+      && await p.evaluate(() => !HOUSE.state.zoom && document.getElementById('house').viewBox.baseVal.width === 1040)
+    : await p.locator('#card a[href="all.html"]').isVisible();
+  ok(restored, `H-24 ${look}: Front door restores the introduction`);
+  if (cdp) await cdp.detach();
+}
+
 (async () => {
   const b = await chromium.launch({ args: ARGS });
   for (const look of ['paper', 'night', 'pixel']) {
@@ -46,27 +80,10 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
     await p.hover('.room[data-room="derpish"] .wall');
     const hov = await p.evaluate(() => ({ h: document.querySelector('#card h2').textContent, links: document.querySelectorAll('#card a').length, near: document.querySelector('nav#parts button.near')?.dataset.room }));
     ok(/Derpish/.test(hov.h) && hov.links >= 2 && hov.near === 'derpish', `H-07 ${look}: pointing at a room fills the big card with it and its links (${hov.h}, ${hov.links} links) and lights its menu entry`);
-    // H-24: use the original link coordinates so a replaced card cannot send the click elsewhere.
-    const link = p.locator('#card a[data-open="derpish"][data-i="1"]');
-    await link.scrollIntoViewIfNeeded();
-    const box = await link.boundingBox();
-    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
-    const kept = await p.locator('#card a[data-open="derpish"]').count();
-    const expected = await p.evaluate(() => HOUSE.D.rooms.find(r => r.room === 'derpish').demos.length);
-    if (kept === expected) {
-      await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      await p.waitForTimeout(150);
-    }
-    ok(kept === expected && await p.evaluate(() => location.hash === '#derpish/1' && HOUSE.state.demo === 1),
-      `H-24 ${look}: crossing to the card keeps ${kept}/${expected} links and opens the chosen demo`);
-    if (await p.evaluate(() => HOUSE.state.open)) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
-    await p.hover('.room[data-room="studio"] .wall');
-    await p.waitForTimeout(await p.evaluate(() => +HOUSE.D.card.switch_ms + 100));
-    ok(await p.evaluate(() => HOUSE.state.near === 'studio'), `H-24 ${look}: pausing on a new room switches the preview`);
-    await p.click('#card [data-intro]');
-    ok(await p.locator('#card a[href="all.html"]').isVisible(), `H-24 ${look}: Front door restores the introduction`);
+    await checkCard(p, look, false);
     const before = await p.evaluate(() => document.getElementById('house').getBoundingClientRect().width);
-    await p.click('.room[data-room="studio"] .wall'); await p.waitForTimeout(500);
+    await p.click('.room[data-room="studio"] .wall');
+    await p.waitForFunction(() => HOUSE.state.open === 'studio' && document.querySelector('#room iframe'));
     const op = await p.evaluate(() => ({ open: HOUSE.state.open, src: document.querySelector('#room iframe')?.getAttribute('src'), on: document.querySelector('nav#parts button.on')?.dataset.room,
       cur: document.querySelector('nav#parts button[aria-current=true]')?.dataset.room, w: document.getElementById('house').getBoundingClientRect().width, hash: location.hash }));
     ok(op.open === 'studio' && op.src && op.on === 'studio' && op.cur === 'studio' && op.hash === '#studio/0', `H-08 ${look}: clicking a room opens its first demo (${op.src}) and selects it in the top menu`);
@@ -74,7 +91,7 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
     await p.click('#room .tabs button[data-i="1"]'); await p.waitForTimeout(150);
     const tab = await p.evaluate(() => ({ src: document.querySelector('#room iframe').getAttribute('src'), want: HOUSE.D.rooms.find(r => r.room === 'studio').demos[1].src }));
     ok(tab.src === tab.want, `H-10 ${look}: a demo tab swaps the window (${tab.src})`);
-    await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !HOUSE.state.open);
     const back = await p.evaluate(() => ({ open: HOUSE.state.open, on: document.querySelectorAll('nav#parts button.on').length, card: getComputedStyle(document.getElementById('card')).display }));
     ok(back.open === null && back.on === 0 && back.card !== 'none', `H-11 ${look}: Escape folds the room away and brings the house and card back`);
     { // the chalkboard's words read on its board in every look (contrast of text fill on board fill)
@@ -149,36 +166,40 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
   // the zoom take (takes.csv): the house fills the stage; pointing zooms into the room and puts its story on the wall
   for (const look of ['paper', 'night', 'pixel']) {
     const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + out + '?look=' + look + '&take=zoom'); await p.waitForTimeout(300);
+    await p.goto('file://' + out + '?look=' + look + '&take=zoom'); await p.waitForFunction(() => window.HOUSE && !HOUSE.state.zooming);
     const home = await p.evaluate(() => ({ vb: document.getElementById('house').getAttribute('viewBox'), take: document.documentElement.dataset.take, pressed: document.querySelector('.takes button[aria-pressed=true]').dataset.take,
       hw: document.getElementById('housewrap').getBoundingClientRect().width, iw: innerWidth }));
     ok(home.take === 'zoom' && home.pressed === 'zoom' && home.hw > home.iw * 0.9, `H-24a ${look} zoom: the house fills the stage (${Math.round(home.hw)} of ${home.iw} px)`);
-    await p.hover('.room[data-room="studio"] .wall', { position: { x: 15, y: 40 } }); await p.waitForTimeout(700);
+    await p.hover('.room[data-room="studio"] .wall', { position: { x: 15, y: 40 } }); await p.waitForFunction(() => HOUSE.state.zoom === 'studio' && !HOUSE.state.zooming);
     const z = await p.evaluate(() => { const v = document.getElementById('house').viewBox.baseVal, c = document.getElementById('card').getBoundingClientRect(), w = document.getElementById('housewrap').getBoundingClientRect();
       return { w: v.width, cx: v.x + v.width / 2, h2: document.querySelector('#card h2').textContent, inside: c.left >= w.left - 1 && c.right <= w.right + 1 && c.top >= w.top - 1 && c.bottom <= w.bottom + 1, cw: c.width }; });
     ok(z.w < 700 && Math.abs(z.cx - 790) < 60 && /Studio/.test(z.h2) && z.inside && z.cw >= 280, `H-24b ${look} zoom: pointing zooms into the room (${Math.round(z.w)} units wide) and its story sits on the wall (${z.h2})`);
-     await p.hover('#card'); await p.waitForTimeout(500);
+    await p.hover('#card'); await p.waitForFunction(() => document.querySelector('#card:hover') && !HOUSE.state.zooming);
     ok(await p.evaluate(() => HOUSE.state.near === 'studio' && document.getElementById('house').viewBox.baseVal.width < 700), `H-24c ${look} zoom: moving onto the wall card keeps the room`);
-    await p.mouse.move(700, 20); await p.waitForTimeout(700);
+    await p.mouse.move(700, 20); await p.waitForFunction(() => !HOUSE.state.zoom && !HOUSE.state.zooming);
     const out2 = await p.evaluate(() => document.getElementById('house').getAttribute('viewBox'));
     ok(out2.split(' ').map(Number).every((n, i) => Math.abs(n - [140, 40, 1040, 480][i]) < 0.5), `H-24d ${look} zoom: leaving the house zooms back out (${out2})`);
-    await p.hover('.room[data-room="core"] .wall', { position: { x: 15, y: 40 } }); await p.waitForTimeout(500); await p.click('.room[data-room="core"] .wall', { position: { x: 15, y: 40 } }); await p.waitForTimeout(500);
+    await p.hover('.room[data-room="derpish"] .wall', { position: { x: 15, y: 40 } });
+    await p.waitForFunction(() => HOUSE.state.zoom === 'derpish' && !HOUSE.state.zooming);
+    await checkCard(p, look + ' zoom', true);
+    await p.hover('.room[data-room="core"] .wall', { position: { x: 15, y: 40 } }); await p.waitForFunction(() => HOUSE.state.zoom === 'core' && !HOUSE.state.zooming);
+    await p.click('.room[data-room="core"] .wall', { position: { x: 15, y: 40 } }); await p.waitForFunction(() => HOUSE.state.open === 'core');
     const op = await p.evaluate(() => ({ open: HOUSE.state.open, vb: document.getElementById('house').getAttribute('viewBox'), card: getComputedStyle(document.getElementById('card')).display }));
     ok(op.open === 'core' && op.vb.startsWith('140') && op.card === 'none', `H-24e ${look} zoom: clicking opens the room as in the card take, the house whole again as its map`);
-    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !HOUSE.state.open && !HOUSE.state.zooming);
     const fit = await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1);
     ok(fit && errs.length === 0, `H-24f ${look} zoom: one screen and no page errors (${errs.join('; ').slice(0, 100)})`);
     await p.close();
   }
   { // switching takes is remembered, and less motion jumps straight to the room
-    const c = await b.newContext({ viewport: { width: 1440, height: 860 }, reducedMotion: 'reduce' }); const p = await c.newPage(); await p.goto('file://' + out + '?look=paper'); await p.waitForTimeout(200);
-    await p.click('.takes button[data-take="zoom"]'); await p.reload(); await p.waitForTimeout(200);
+    const c = await b.newContext({ viewport: { width: 1440, height: 860 }, reducedMotion: 'reduce' }); const p = await c.newPage(); await p.goto('file://' + out + '?look=paper'); await p.waitForFunction(() => window.HOUSE);
+    await p.click('.takes button[data-take="zoom"]'); await p.reload(); await p.waitForFunction(() => window.HOUSE);
     const kept = await p.evaluate(() => document.documentElement.dataset.take);
-    await p.hover('.room[data-room="derpish"] .wall', { position: { x: 15, y: 40 } }); await p.waitForTimeout(60);
+    await p.hover('.room[data-room="derpish"] .wall', { position: { x: 15, y: 40 } });
     const w = await p.evaluate(() => document.getElementById('house').viewBox.baseVal.width);
     ok(kept === 'zoom' && w < 700, `H-24g the zoom take is remembered, and with less motion it jumps to the room at once (${kept}, ${Math.round(w)})`);
     for (const [vw, vh] of [[390, 844], [1000, 900]]) {
-      await p.setViewportSize({ width: vw, height: vh }); await p.waitForTimeout(150); await p.hover('nav#parts button[data-room="core"]'); await p.waitForTimeout(80);
+      await p.setViewportSize({ width: vw, height: vh }); await p.hover('nav#parts button[data-room="core"]'); await p.waitForFunction(() => HOUSE.state.zoom === 'core');
       const f = await p.evaluate(() => ({ fit: document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.scrollHeight <= innerHeight + 1, c: document.getElementById('card').getBoundingClientRect().right <= innerWidth + 1, core: HOUSE.state.zoom === 'core' }));
       ok(f.fit && f.c && f.core, `H-24h zoom at ${vw}x${vh}: one screen, the wall card on screen`);
     }

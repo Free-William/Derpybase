@@ -461,12 +461,16 @@ async function refresh() {
   if (S.first_run && !sessionStorage.getItem('coached')) coach();
 }
 
+function safeHref(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  return (/^https?:\/\//i.test(s) || (s.startsWith('/') && !s.startsWith('//'))) ? s : '#';
+}
 function renderTiles() {
   $('#tiles').innerHTML = S.tools.map(t => `
     <article class="tile">
-      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${esc(t.thumb)}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
+      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${encodeURI(String(t.thumb)).replace(/['"()]/g, '')}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
       <div class="body"><h3>${esc(t.title)}</h3><p>${esc(t.blurb)}</p>
-        <div class="acts"><a class="btn go" href="${esc(t.href || '/app/' + t.page)}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
+        <div class="acts"><a class="btn go" href="${esc(safeHref(t.href || '/app/' + t.page))}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
         ${t.rebuild ? `<button class="btn" data-rebuild="${esc(t.key)}" title="Regenerate this page from its rows">Rebuild from rows</button>` : ''}</div></div>
     </article>`).join('');
   document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { got('explorer'); }));

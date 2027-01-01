@@ -18,7 +18,7 @@ const LS = 'derpybase.ai', KS = 'derpybase.ai.key';
 const usable = p => p && p.status === 'ready';
 // Studio's FIELDS and FB are top-level let/const in the main script: shared by name, not on window
 const fields = () => (typeof FIELDS !== 'undefined' ? FIELDS : window.FIELDS) || [];
-const field = id => ((typeof FB !== 'undefined' ? FB : window.FB) || {})[id];
+const field = id => { const m = (typeof FB !== 'undefined' ? FB : window.FB) || {}; return Object.prototype.hasOwnProperty.call(m, id) ? m[id] : undefined; };
 // what the model is told: the usable fields of your project set (the field list's "N of M"), so a small local model's
 // context isn't filled with a whole layer it wasn't asked about
 const sent = () => fields().filter(f => (f.role !== 'measure' || okMeasure(f)) && (!window.PICKER || PICKER.shows(f.id)));
@@ -65,8 +65,22 @@ function prompt(){
 const BM = R.browser_models || [];
 const GPU = {has: () => !!navigator.gpu};
 const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
+// import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
+// names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
+// no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
+const pinnedModuleUrl = raw => {
+  const s = String(raw || '');
+  if (!s || /\s/.test(s)) return false;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.search && !u.hash
+      && !u.pathname.split('/').includes('..') && /@\d+\.\d+\.\d+$/.test(u.pathname);
+  } catch (e) { return false; }
+};
+const MODULES = PROV.filter(p => p.api === 'webllm' && pinnedModuleUrl(p.base_url)).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
+  if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
   if (ENG.key === key && (ENG.engine || ENG.promise)) return ENG;
   if (!GPU.has()) throw new Error("This browser has no WebGPU, so it can't run a model in the tab. Chrome or Edge, Safari 26, or Firefox on Windows can");
   Object.assign(ENG, {key, engine: null, pct: 0, error: ''});
@@ -90,6 +104,12 @@ async function inTab(c, system, user, signal, wait){
 // ---------------------------------------------------------------- one call, OpenAI-compatible or Anthropic
 async function call(c, system, user, signal, wait){
   const p = byId(c.provider), base = (c.base_url || '').replace(/\/+$/, '');
+  // your own AI chat, by copy and paste (relay/relay.js): the page never calls it, the visitor carries the question over
+  if (p.api === 'relay'){
+    if (!window.RELAY) throw new Error('the relay is not on this page');
+    return RELAY.ask({task: 'studio-ask', system, user, signal, title: 'Ask your own AI to plan this',
+      accept: t => { const o = parse(t); return o && typeof o === 'object' && (Array.isArray(o.tiles) || o.ok === true) ? {ok: true} : {ok: false}; }});
+  }
   if (!base) throw new Error('No address set for ' + p.name);
   if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
   let res;
@@ -190,13 +210,19 @@ function check(obj){
       }
     }
     // a title must not promise what the tile won't show (byom/title_claims.csv): a missing setting takes the title's
-    // promise; a setting that contradicts it is held
+    // promise (checked against the contract's own limit/allowed values); a setting that contradicts it is held
     for (const c of TITLE_CLAIMS){
       const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
       const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
-      if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      if (out[c.key] == null){
+        const lim = range(row.limit);
+        if (row.type === 'number' && lim && !(typed >= lim[0] && typed <= lim[1])){ hold('size', `${name}: the title says “${m[0]}” (${c.key} ${typed})`); }
+        else if (row.type === 'choice' && row.allowed && !row.allowed.split('|').includes(String(typed))){ hold('choice', `${name}: the title says “${m[0]}” (${c.key} “${typed}”)`); }
+        else { out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      }
       else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
+    if (out.topN && !(out.rows && out.rows.length)) hold('claims', `${name}: topN (${out.topN}) needs at least one category in rows, so it`);
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));
   });
@@ -222,6 +248,7 @@ const MODEL_ERR = /not found|no such model|does not exist|model_not_found|model 
 // one try with one provider: a plan (maybe with held tiles) or a reason it failed
 async function attempt(c0, text, limit){
   let c = c0;
+  if (byId(c.provider).api === 'relay' && window.RELAY) limit = RELAY.limit('studio-ask');   // a person is carrying it: minutes, not seconds
   // each attempt has its own clock; Esc (the whole ask's controller) still stops every attempt
   const p = byId(c.provider), ac = new AbortController(), user = () => ac.abort('user'), timer = setTimeout(() => ac.abort('time'), limit);
   if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);
@@ -231,8 +258,9 @@ async function attempt(c0, text, limit){
       const loaded = closest('', await installed(c, ac.signal));
       if (loaded){ swap = `No model was set, so Studio used ${loaded} from /models`; c = Object.assign({}, c, {model: loaded}); t0 = performance.now(); }
     }
-    try { reply = await call(c, prompt(), text, ac.signal); }
+    try { reply = await call(c, prompt(), text, ac.signal); if (p.api === 'relay'){ const s = RELAY.sites.find(x => x.id === RELAY.prefs().site); if (s) c = Object.assign({}, c, {model: s.name}); } }
     catch (e){
+      if (e && e.stopped) return {aborted: true};
       // the model name isn't installed or was required (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
       if (!MODEL_ERR.test(e.message || '')) throw e;
       const pick = closest(c.model, await installed(c, ac.signal));
@@ -297,21 +325,40 @@ function hook(){
     BYOM.last = r;
     try { return await orig(text, replay); } finally { window.agentPlan = rules; }
   };
-  wrapped.byom = true; window.runAgent = wrapped;
+  wrapped.byom = true; window.runAgent = wrapped; ORIG = orig;
+}
+// a plan from outside the ask box (the visitor's own AI through a Studio link, relay/link.js): the same gates, then the
+// same visible build as the rules, so the visitor watches every step. Returns what was built and what was held.
+let ORIG = null;
+async function build(raw, text, who){
+  const {plan, held} = check(raw);
+  const out = {built: [], held: held.map(h => ({gate: h.gate, why: h.say}))};
+  if (!plan){ out.why = "That wasn't a plan Studio can read: one JSON object with a title and a tiles list"; fx('refuse'); return out; }
+  while ((typeof AG !== 'undefined' && AG.running) || ctl) await new Promise(r => setTimeout(r, 200));
+  plan.planner = `Planned by ${who}, from your words and the field list. Every tile it proposed went through the gates, and Studio computes every number.`;
+  plan.preface = [`${who} sent ${plan.tiles.length + held.length} tile${plan.tiles.length + held.length === 1 ? '' : 's'}: ${plan.tiles.length} passed the gates${held.length ? ', ' + held.length + ' held' : ''}.`, ...(plan.moved || []).map(m => m.charAt(0).toUpperCase() + m.slice(1) + '.')];
+  plan.refusals = [...plan.refusals, ...held.map(h => `Held by the ${h.gate} gate: ${h.say}.`)];
+  const before = (typeof state !== 'undefined' ? state.dash : []).slice(), rules = window.agentPlan;
+  window.agentPlan = () => Object.assign({}, plan);
+  try { await (ORIG || window.runAgent)(text || plan.title); } finally { window.agentPlan = rules }   // put the rules planner back after a linked plan
+  out.built = state.dash.filter(t => !before.includes(t)).map(t => t.title);
+  fx(held.length ? 'refuse' : 'done');
+  return out;
 }
 
 // ---------------------------------------------------------------- the picker by the ask box
-const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
+const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
-const KIND = {builtin: 'Built in', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
+const KIND = {builtin: 'Built in', relay: 'Your own AI chat (copy and paste: no key, nothing to install)', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
   const b = $('#askbtn'); if (!b) return;
-  if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }
+  if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = p.api === 'relay' ? 'Waiting for your AI… (Esc stops)' : `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }
   else { if (b.dataset.label) b.textContent = b.dataset.label; b.classList.remove('byom-busy'); }
 }
 function paint(){
   const w = $('#aiwho'); if (!w) return;
   const c = cfg(), p = byId(c.provider);
+  const off = $('#relayoffer'); if (off) off.hidden = p.id !== 'rules';
   w.dataset.kind = p.kind; w.querySelector('.who').textContent = p.id === 'rules' ? 'Built-in rules' : p.name.replace(/ \(.*/, '') + (c.model ? ' · ' + c.model : '');
   w.title = 'Which AI plans your dashboards: ' + p.name;
   if (p.api === 'webllm' && ENG.key === c.base_url + ' ' + c.model && !ENG.engine){
@@ -323,6 +370,11 @@ function ui(){
   const ask = $('#askbtn'); if (!ask || $('#aiwho')) return;
   ask.insertAdjacentHTML('afterend', '<button class="btn byom-who" id="aiwho" aria-haspopup="dialog" aria-expanded="false"><span class="dot" aria-hidden="true"></span><span class="who"></span> ▾</button>');
   document.body.insertAdjacentHTML('beforeend', '<div id="aipop" class="byom-pop" role="dialog" aria-label="Your AI" hidden></div>');
+  if (window.RELAY && RELAY.offered() && byId('relay')){
+    $('#aiwho').insertAdjacentHTML('afterend', `<button type="button" class="btn byom-offer" id="relayoffer" title="${esc(byId('relay').about)}">✨ Use your own AI <small>ChatGPT, Claude, Gemini…</small></button>`);
+    $('#relayoffer').onclick = () => { save(Object.assign(cfg(), {provider: 'relay', base_url: '', model: ''})); fx('done'); window.toast && toast('Your own AI plans the next ask. Type what you want to see and press Ask.'); const q = $('#askq'); q && q.focus(); };
+  }
+  window.LINK && LINK.offer();   // relay/link.js: on a site that serves /link, the visitor's AI can drive this page
   $('#aiwho').onclick = e => { e.stopPropagation(); $('#aipop').hidden ? open() : close(); };
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ctl){ ctl.abort('user'); fx('close'); } else if (!$('#aipop').hidden) close(true); });
   document.addEventListener('pointerdown', e => { const pop = $('#aipop'); if (!pop.hidden && !pop.contains(e.target) && e.target.id !== 'aiwho') close(); });
@@ -333,10 +385,11 @@ function form(c){
     const ps = PROV.filter(x => x.kind === k); if (!ps.length) return '';
     return `<optgroup label="${esc(label)}">` + ps.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''} ${usable(x) ? '' : 'disabled'}>${esc(x.name)}${usable(x) ? '' : ' (coming)'}</option>`).join('') + '</optgroup>';
   }).join('');
-  const net = p.api !== 'rules' && p.api !== 'savant';
+  const net = p.api !== 'rules' && p.api !== 'savant' && p.api !== 'relay';
   return `<h4>Which AI plans your dashboards?</h4>
     <label>AI <select id="ai_p">${opts}</select></label>
-    <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
+    <p class="about">${esc(p.about)}${/^https?:\/\//i.test(String(p.get_it || '').trim()) ? ` <a href="${esc(String(p.get_it).trim())}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
+    ${p.api === 'relay' && window.RELAY ? relayForm() : ''}
     ${net ? `<label>Address <input id="ai_u" value="${esc(c.base_url)}" placeholder="http://localhost:11434/v1" spellcheck="false"></label>
     <label>Model <input id="ai_m" list="ai_ml" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"><datalist id="ai_ml"></datalist></label>
     ${p.key !== 'no' ? `<label>Key <input id="ai_k" type="password" value="${esc(c.key)}" placeholder="${p.key === 'maybe' ? 'if your server needs one' : 'your own API key'}" autocomplete="off"></label>
@@ -345,6 +398,12 @@ function form(c){
     ${p.kind === 'browser' ? `<p class="sent"><b>Nothing leaves the page:</b> the model runs in this tab. The first use downloads it from Hugging Face (${esc(sizeOf(c.model))}) and the browser keeps it.${GPU.has() ? '' : ' <b>This browser has no WebGPU</b>, so Studio will use its fallbacks.'}</p>` : `<p class="sent"><b>What is sent:</b> your words and the names and meanings of the ${sent().length} fields in your project set, to ${esc((c.base_url || '').replace(/^https?:\/\//, '').split('/')[0] || 'the address above')} only. No data rows. The gates check every tile it proposes, and Studio computes every number.</p>`}` : `<p class="sent">Nothing leaves the page.</p>`}
     <div class="row"><span id="ai_s" role="status" aria-live="polite"></span>${net ? '<button class="btn" id="ai_t">Test</button>' : ''}<button class="btn tiger" id="ai_ok">Done</button></div>
     <p class="more"><a href="https://github.com/Free-William/Derpybase/blob/master/docs/32-bring-your-own-ai.md" target="_blank" rel="noopener">How to set up each one</a></p>`;
+}
+// the relay's own choices: which look, and which AI it opens first (relay/looks.csv, relay/sites.csv)
+function relayForm(){
+  const rp = RELAY.prefs();
+  return `<fieldset class="byom-looks"><legend>How it looks</legend>` + RELAY.looks.map(l => `<label class="chk"><input type="radio" name="ai_look" value="${esc(l.id)}" ${rp.look === l.id ? 'checked' : ''}> <span><b>${esc(l.name)}</b>: ${esc(l.about)}</span></label>`).join('') + `</fieldset>
+    <p class="sent"><b>Nothing is sent by this page.</b> When you ask, Studio copies a question for you (your words and the names and meanings of the ${sent().length} fields in your project set, no data rows) and opens your AI in a new tab. You paste its answer back, and the gates check every tile before anything is built.</p>`;
 }
 function sizeOf(model){ const m = BM.find(x => x.model === model); return m && m.download_mb ? 'about ' + (m.download_mb >= 1000 ? (m.download_mb / 1000).toFixed(1) + ' GB' : m.download_mb + ' MB') : 'size not measured yet'; }
 function read(){
@@ -356,7 +415,7 @@ function open(){
   const draw = c => {
     pop.innerHTML = form(c);
     $('#ai_p').onchange = e => { const p = byId(e.target.value); draw({provider: p.id, base_url: p.base_url, model: p.model, key: '', remember: false}); fx('toggle'); };
-    $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); const c = cfg(), p = byId(c.provider); window.toast && toast('Dashboards are planned by ' + p.name + (p.api === 'webllm' ? ': downloading the model now' : ''));
+    $('#ai_ok').onclick = () => { const lk = document.querySelector('input[name=ai_look]:checked'); if (lk && window.RELAY) RELAY.setPrefs({look: lk.value}); save(read()); close(true); fx('done'); const c = cfg(), p = byId(c.provider); window.toast && toast('Dashboards are planned by ' + p.name + (p.api === 'webllm' ? ': downloading the model now' : ''));
       if (p.api === 'webllm') try { load(c); } catch (e) { window.toast && toast(e.message); } };
     const t = $('#ai_t'); if (t) t.onclick = () => test(read());
     const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; const mi = $('#ai_m'); if (mi && !mi.value && ms.length) mi.placeholder = `empty: ${ms[0]} (from /models)`; });
@@ -383,6 +442,6 @@ async function test(c){
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, build, last: null};
 hook(); ui();
 })();

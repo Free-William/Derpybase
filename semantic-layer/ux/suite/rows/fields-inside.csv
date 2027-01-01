@@ -140,3 +140,27 @@ bc-journeys,voice,dim,Voice,,"The archetype that drove the step, if one did",mod
 bc-journeys,origin,dim,Recorded or proposed,,"recorded from a real run, or proposed as a way someone might use it",modules/terrain/rows/journeys.csv origin,0,
 bc-journeys,data_rows,measure,Rows of data,rows,About how many rows the journey works over,modules/terrain/rows/uses.csv rows_est,0,max
 bc-journeys,steps,measure,Steps,steps,Counts steps,(count),0,sum
+dbt-assumptions,id,label,Assumption,,The assumption's id,modules/dbt-side/rows/assumptions.csv id,0,
+dbt-assumptions,model,dim,dbt model,,The dbt model the assumption sits in,modules/dbt-side/rows/assumptions.csv node,0,
+dbt-assumptions,col,dim,Column,,"The column it is about, or the whole model",modules/dbt-side/rows/assumptions.csv column,0,
+dbt-assumptions,statement,label,What the SQL assumes,,The assumption in plain words,modules/dbt-side/rows/assumptions.csv statement,0,
+dbt-assumptions,found_in,dim,Found in,,The file the assumption was read from,modules/dbt-side/rows/assumptions.csv found_in,0,
+dbt-assumptions,origin,dim,Where it came from,,"observed in the SQL, or supplied by the team",modules/dbt-side/rows/assumptions.csv origin,0,
+dbt-assumptions,rule,dim,Policy rule,,The written rule it serves or breaks,modules/dbt-side/rows/assumptions.csv against,0,
+dbt-assumptions,section,dim,Policy section,,Where the rule is in the policy,modules/dbt-side/rows/requirements.csv section,0,
+dbt-assumptions,rule_text,label,"The rule, quoted",,The policy rule word for word,modules/dbt-side/rows/requirements.csv quote,0,
+dbt-assumptions,verdict,dim,Verdict,,"agrees, conflicts, two meanings or stated by the team",modules/dbt-side/rows/assumptions.csv verdict,0,
+dbt-assumptions,dbt_test,dim,dbt test,,"The dbt test written from it, if any",modules/dbt-side/rows/assumptions.csv check,0,
+dbt-assumptions,assumptions,measure,Assumptions,,One per assumption,modules/dbt-side/rows/assumptions.csv id,0,sum
+dbt-checks,id,label,Test,,The test's id,modules/dbt-side/rows/checks.csv id,0,
+dbt-checks,kind,dim,Kind,,generic (schema YAML) or singular (a SQL file),modules/dbt-side/rows/checks.csv kind,0,
+dbt-checks,model,dim,dbt model,,The model it tests,modules/dbt-side/rows/checks.csv node,0,
+dbt-checks,col,dim,Column,,The column it tests,modules/dbt-side/rows/checks.csv column,0,
+dbt-checks,test,dim,dbt test,,The test as dbt names it,modules/dbt-side/rows/checks.csv test,0,
+dbt-checks,rules,dim,Policy rules,,The rules it checks,modules/dbt-side/rows/checks.csv requirement,0,
+dbt-checks,severity,dim,Severity,,"warn or error, as dbt runs it",modules/dbt-side/rows/checks.csv severity,0,
+dbt-checks,on_theirs,dim,On their models,,pass or fail in real dbt on the team's SQL,modules/dbt-side/rows/checks.csv on_theirs,0,
+dbt-checks,on_proposal,dim,On our proposal,,pass or fail on the proposed change beside it,modules/dbt-side/rows/checks.csv on_proposal,0,
+dbt-checks,outcome,dim,Outcome,,Whether the two runs differ,"modules/dbt-side/rows/checks.csv on_theirs, on_proposal",0,
+dbt-checks,why,label,Why,,What the test is for,modules/dbt-side/rows/checks.csv why,0,
+dbt-checks,checks,measure,Tests,,One per test,modules/dbt-side/rows/checks.csv id,0,sum

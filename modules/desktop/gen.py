@@ -113,6 +113,27 @@ def build(rows, face=DEFAULT_FACE):
         raise ValueError("link,home must be window or same")
     if get("link", "other") not in ("browser", "deny"):
         raise ValueError("link,other must be browser or deny")
+    if get("link", "navigate") != "app-and-home":
+        raise ValueError("link,navigate must be app-and-home (a window only shows this app's pages and Derpy Home)")
+    csp = get("security", "csp")
+    dirs = {}
+    for chunk in csp.split(";"):
+        parts = chunk.strip().split()
+        if not parts:
+            continue
+        dname = parts[0].lower()
+        if dname in dirs:
+            raise ValueError("security,csp: duplicate directive %r" % dname)
+        dirs[dname] = [t.lower() for t in parts[1:]]
+    all_toks = [t for vals in dirs.values() for t in vals]
+    if (any("unsafe-eval" in t or "*" in t for t in all_toks)
+            or dirs.get("default-src") not in (["'self'"], ["'none'"])
+            or dirs.get("base-uri") != ["'none'"]
+            or dirs.get("form-action") != ["'none'"]
+            or ("object-src" in dirs and dirs["object-src"] != ["'none'"])
+            or (dirs.get("default-src") != ["'none'"] and dirs.get("object-src") != ["'none'"])):
+        raise ValueError("security,csp needs exact default-src 'self'|'none', base-uri 'none', form-action 'none', "
+                         "object-src 'none' (or absent under default-src 'none'), no duplicate directives, and no unsafe-eval or *")
     if not safe_segment(get("save", "folder")):
         raise ValueError("save,folder is a folder name under your user folder")
     close = get("window", "close", default="quit")
@@ -133,7 +154,7 @@ def build(rows, face=DEFAULT_FACE):
         "identifier": get("app", "identifier"),
         "build": {"frontendDist": "../dist"},
         # No windows here: the Rust side makes them, so the first one can move to Home when Home answers.
-        "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": get("security", "csp"), "capabilities": []}},
+        "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": csp, "capabilities": []}},
         "bundle": {"active": True, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico"],
                    "fileAssociations": files,
                    "shortDescription": "Universal Data Curation System",
@@ -149,7 +170,7 @@ def build(rows, face=DEFAULT_FACE):
              "find": {"unix": get("home", "find_unix"), "windows": get("home", "find_windows")},
              "setup": {"unix": get("setup", "unix").split(), "windows": get("setup", "windows").split(),
                        "wait_seconds": int(get("setup", "wait_seconds"))},
-             "links": {"home": get("link", "home"), "other": get("link", "other")},
+             "links": {"home": get("link", "home"), "other": get("link", "other"), "navigate": get("link", "navigate")},
              "save_folder": get("save", "folder"), "places": places, "allow": allow,
              "menus": menus, "tray": tray, "tooltip": get("tooltip", "text", default=""),
              "tooltip_seconds": int(get("tooltip", "seconds", default="30")),

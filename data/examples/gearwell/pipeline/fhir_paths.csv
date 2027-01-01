@@ -1,0 +1,22 @@
+resource,column,path,about
+*,resource_type,resourceType,every resource
+*,id,id,the resource id; the same id sent again is an update (B56)
+*,last_updated,meta.lastUpdated,newest wins
+Patient,mrn,identifier[type.coding.0.code=MR].value,the hospital's record number
+Patient,mrn_system,identifier[type.coding.0.code=MR].system,which hospital (urn:oid:...<CCN>)
+Patient,medicaid_id,identifier[system=urn:gearwell:medicaid-id].value,blank for some patients (B57)
+Patient,family,name.0.family,
+Patient,given,name.0.given.0,
+Patient,birth_date,birthDate,
+Patient,gender,gender,
+Encounter,patient_ref,subject.reference,Patient/<id>
+Encounter,status,status,in-progress until the stay ends
+Encounter,class,class.code,IMP inpatient / EMER emergency / OBSENC observation
+Encounter,start,period.start,
+Encounter,end,period.end,blank while in-progress
+Encounter,ccn,serviceProvider.identifier.value,the facility's CMS certification number
+Encounter,disposition,hospitalization.dischargeDisposition.coding.0.code,
+Condition,patient_ref,subject.reference,
+Condition,encounter_ref,encounter.reference,Encounter/<id>
+Condition,icd10,code.coding.0.code,dotted ICD-10-CM (CCLF sends them without dots)
+Condition,recorded,recordedDate,

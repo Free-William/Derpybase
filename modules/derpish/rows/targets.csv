@@ -11,7 +11,7 @@ quarter of,python,quarter_of({1}),,
 year of,python,year_of({1}),,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
-keep,python,[x for x in {1} if {2}(x)],,
+keep,python,"keep_where({1}, {2})",,"A held test holds the answer (gap Q10), as every where does"
 put together,python,put_together({1}),,B35: A held input list holds the union. Held elements remain in the sorted union.
 without repeats,python,_sort({1}),,Python: use group key order (missing then numbers then text then bytes then holds)
 count,python,list_count({1}),,B35: A held list or member holds the tally with its reasons.
@@ -64,8 +64,8 @@ at least,sql reason,"(CASE WHEN typeof({1}) || typeof({2}) IN ('textinteger', 't
 is before,sql reason,"(CASE WHEN typeof({1}) || typeof({2}) IN ('textinteger', 'textreal', 'textblob', 'blobinteger', 'blobreal', 'blobtext') THEN 'not a number: ' || (CASE WHEN typeof({1}) = 'blob' THEN '0x' || hex({1}) ELSE {1} END) WHEN typeof({1}) || typeof({2}) IN ('integertext', 'realtext', 'integerblob', 'realblob') THEN 'not a number: ' || (CASE WHEN typeof({2}) = 'blob' THEN '0x' || hex({2}) ELSE {2} END) END)",,"SQL: text against a number holds as Python's _held2 does (C55, rule 0); text against text still orders"
 earlier of,sql reason,"(CASE WHEN typeof({1}) || typeof({2}) IN ('textinteger', 'textreal', 'textblob', 'blobinteger', 'blobreal', 'blobtext') THEN 'not a number: ' || (CASE WHEN typeof({1}) = 'blob' THEN '0x' || hex({1}) ELSE {1} END) WHEN typeof({1}) || typeof({2}) IN ('integertext', 'realtext', 'integerblob', 'realblob') THEN 'not a number: ' || (CASE WHEN typeof({2}) = 'blob' THEN '0x' || hex({2}) ELSE {2} END) END)",,"SQL: text against a number holds as Python's _held2 does (C55, rule 0); text against text still orders"
 later of,sql reason,"(CASE WHEN typeof({1}) || typeof({2}) IN ('textinteger', 'textreal', 'textblob', 'blobinteger', 'blobreal', 'blobtext') THEN 'not a number: ' || (CASE WHEN typeof({1}) = 'blob' THEN '0x' || hex({1}) ELSE {1} END) WHEN typeof({1}) || typeof({2}) IN ('integertext', 'realtext', 'integerblob', 'realblob') THEN 'not a number: ' || (CASE WHEN typeof({2}) = 'blob' THEN '0x' || hex({2}) ELSE {2} END) END)",,"SQL: text against a number holds as Python's _held2 does (C55, rule 0); text against text still orders"
-ending of,sql,"(CASE WHEN {1} IS NULL THEN NULL WHEN instr({1},char(0)) OR {1} GLOB ('*[' || char(1) || '-' || char(31) || char(127) || ']*') THEN NULL WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
-ending of,sql reason,"(CASE WHEN {1} IS NULL THEN NULL WHEN {2} IS NULL THEN 'control character in file name' WHEN {2} GLOB ('*[^' || char(1) || '-' || char(127) || ']*') THEN 'needs Unicode case folding' END)",,SQLite lower only handles ASCII. Check the ending alone.
+ending of,sql,"(CASE WHEN typeof({1}) <> 'text' THEN NULL WHEN instr({1},char(0)) OR {1} GLOB ('*[' || char(1) || '-' || char(31) || char(127) || ']*') THEN NULL WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
+ending of,sql reason,"(CASE WHEN typeof({1}) <> 'text' THEN 'file name must be text' WHEN {2} IS NULL THEN 'control character in file name' WHEN {2} GLOB ('*[^' || char(1) || '-' || char(127) || ']*') THEN 'needs Unicode case folding' END)",,SQLite lower only handles ASCII. Check the ending alone.
 month of,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND CAST(SUBSTR({1}, 1, 4) AS INTEGER) BETWEEN 1 AND 9999 AND CAST(SUBSTR({1}, 6, 2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(SUBSTR({1}, 9, 2) AS INTEGER) BETWEEN 1 AND CASE WHEN CAST(SUBSTR({1}, 6, 2) AS INTEGER) IN (4, 6, 9, 11) THEN 30 WHEN CAST(SUBSTR({1}, 6, 2) AS INTEGER) = 2 THEN CASE WHEN CAST(SUBSTR({1}, 1, 4) AS INTEGER) % 4 = 0 AND (CAST(SUBSTR({1}, 1, 4) AS INTEGER) % 100 <> 0 OR CAST(SUBSTR({1}, 1, 4) AS INTEGER) % 400 = 0) THEN 29 ELSE 28 END ELSE 31 END THEN SUBSTR({1}, 1, 7) END)",,"SQL: validates Gregorian YYYY-MM-DD date and returns YYYY-MM; NULL/invalid dates hold with reason via compile.py (B35)"
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
@@ -94,10 +94,10 @@ any of,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) OR CO
 out of,python,"___held2(out_of, 'out of')(None, {1}, {2})",,B35: A flag on either side holds the share. Keep exact fractions.
 look up,python,"({1}[{2}] if isinstance({1}, collections.abc.Mapping) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
-count where,python,len([x for x in {1} if {2}(x)]),,
-any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
+count where,python,"count_where({1}, {2})",,"A held test holds the count (gap Q10)"
+any where,python,"any_where({1}, {2})",,"A held test holds the answer (gap Q10), as every where does"
 every where,python,"every_where({1}, {2})",,"Preserve held items and predicate reasons even after a no. A NULL note becomes held, no reason given"
-share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1}))))",,
+share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else (lambda k: k if isinstance(k, Held) else __import__('fractions').Fraction(len(k), len({1})))(keep_where({1}, {2}))))",,
 average of,python,"counted_total({1}, average=True)",,
 count by,python,"_pile_map((k, len(v)) for k, v in groups_by({1}, {2}).items())",,
 read date,sql reason,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.

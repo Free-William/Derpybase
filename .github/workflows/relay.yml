@@ -1,0 +1,45 @@
+name: relay (your own AI chat on the demos) and bring your own AI
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/relay/**", "semantic-layer/ux/byom/**", "semantic-layer/ux/studio.html", "modules/sandbox-mcp/**", "site/entry.py", "site/entry/**", "site/index.html", ".github/workflows/relay.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/relay/**", "semantic-layer/ux/byom/**", ".github/workflows/relay.yml"]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: The relay in a real browser (both looks, the gates, Ctrl+V anywhere, Esc, reduced motion)
+        run: node semantic-layer/ux/relay/test_relay.js
+      - name: Your AI drives the page through the sandbox connector (real gateway, real browser, MCP calls)
+        run: node semantic-layer/ux/relay/test_link.js
+      - name: The ask box's own checks (every provider row, every gate)
+        run: node semantic-layer/ux/byom/test_byom.js
+      - name: The entry page's guide buttons come from the relay rows
+        run: python site/test_entry.py
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Every deliberate relay break is caught
+        run: node semantic-layer/ux/relay/mutations.js

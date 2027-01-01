@@ -284,14 +284,13 @@ class HeldPerRowTest(unittest.TestCase):
             self.assertIn(self.why, got[1], w)
 
     def test_per_row_data_holds(self):
-        """Every where preserves data holds as well as gate holds."""
+        """Every per-row word preserves data holds as well as gate holds (gap Q10, 12-31; keep, count where and any
+        where used to count a data hold as no, PR 493, kept as a decision fork)."""
         r = derpish.Run(derpish.Language(), BLUEBONNET, data="approved")
         r.call = lambda name, vals, parent=None: derpish.Held("no status", "missing")   # every row's test holds on data
-        for op, want in (("count_where", 0), ("keep", []), ("any_where", False)):
-            self.assertEqual(r.op(op, [SPAN, "counts as cover"], ["list", "program"]), want, op)
-
-        got = r.op("every_where", [SPAN, "counts as cover"], ["list", "program"])
-        self.assertEqual(got, derpish.Held("no status", "missing"))
+        for op in ("count_where", "keep", "any_where", "every_where"):
+            got = r.op(op, [SPAN, "counts as cover"], ["list", "program"])
+            self.assertEqual(got, derpish.Held("no status", "missing"), op)
 
     def test_mutants_are_caught(self):
         real_op = derpish.Run.op

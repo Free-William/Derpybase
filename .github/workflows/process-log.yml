@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - "modules/process-log/**"
+      - "modules/deadends/rows/deadends.csv"
+      - "tools/mutate/**"
       - "modules/handover/**"
       - "modules/switchboard/communities/rows/self.csv"
       - "GET-DERPY.md"
@@ -34,6 +36,7 @@ on:
       - "installer/rows/for-chatgpt.csv"
       - "installer/rows/*-doc.csv"
       - "AGENTS.md"
+      - "EVIDENCE.md"
       - "llms.txt"
       - ".claude/settings.json"
       - ".github/workflows/process-log.yml"
@@ -41,6 +44,8 @@ on:
     branches: [master]
     paths:
       - "modules/process-log/**"
+      - "modules/deadends/rows/deadends.csv"
+      - "tools/mutate/**"
       - "modules/handover/**"
       - "modules/switchboard/communities/rows/self.csv"
       - "GET-DERPY.md"
@@ -69,6 +74,7 @@ on:
       - "installer/rows/for-chatgpt.csv"
       - "installer/rows/*-doc.csv"
       - "AGENTS.md"
+      - "EVIDENCE.md"
       - "llms.txt"
   workflow_dispatch:
 
@@ -78,7 +84,7 @@ permissions:
 jobs:
   process-log:
     runs-on: ubuntu-latest
-    timeout-minutes: 20   # mutate.py runs 7-12 min on a busy runner (12-28 runs); 10 cancelled passing runs
+    timeout-minutes: 60   # mutate.py: 113 breaks, each in a real copy of the repo (shared runner, links,no); was 7-12 min in place
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,8 +104,18 @@ jobs:
         run: python modules/process-log/mutate.py
       - name: Every boot card points at the log; every rule exists; every registered process doc matches its rows
         run: python modules/process-log/process.py check
+      - name: Process flowcharts as rows (lints catch their planted breaks; drawn charts match their rows; views fresh)
+        run: |
+          python -m unittest modules/process-log/flows/test_flows.py
+          python modules/process-log/flows/flows.py check
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git show "origin/${{ github.base_ref }}:modules/process-log/rows/changes.csv" > /tmp/base-changes.csv 2>/dev/null || : > /tmp/base-changes.csv
+          # The base branch must be there (a missing one used to compare against nothing); a file it doesn't have yet starts empty.
+          git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null || { echo "origin/$BASE_REF isn't fetched" >&2; exit 1; }
+          if git cat-file -e "origin/$BASE_REF:modules/process-log/rows/changes.csv"; then
+            git show "origin/$BASE_REF:modules/process-log/rows/changes.csv" > /tmp/base-changes.csv
+          else : > /tmp/base-changes.csv; fi
           python modules/process-log/process.py append-only --base /tmp/base-changes.csv

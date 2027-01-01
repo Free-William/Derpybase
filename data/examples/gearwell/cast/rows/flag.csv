@@ -1,0 +1,2 @@
+key,value,why
+min_signals,4,"a member earns the report-breaker flag when at least this many different signals fire for them: one odd row is ordinary, several kinds at once break month-end reports"

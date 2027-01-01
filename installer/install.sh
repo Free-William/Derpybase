@@ -54,6 +54,21 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+# A ref is a branch, tag or commit of $REPO, never a path or an option (AG-P0-7a, audit3): codeload normalises ..
+# segments, so --ref ../../other/repo/tar.gz/x would download another repository. Checked before anything runs.
+case "$REF" in
+  ""|-*|.*|/*|*..*|*//*|*/|*.|*./*|*.[Ll][Oo][Cc][Kk]|*.[Ll][Oo][Cc][Kk]/*|*/.*|*/-*|*/_*|_*|*[!A-Za-z0-9._/-]*)
+    echo "--ref: a branch, tag or commit of $REPO (letters, digits, . _ - /; no .., no leading - . or /)" >&2; exit 2 ;;
+esac
+# These folders are written inside double quotes into the derpy launcher, the .desktop file and your shell's rc,
+# so a " $ ` \ or a line break in one would run as code each time derpy starts (AG-P1-13a). Refused up front.
+NL='
+'
+for v in DERPY_HOME:"$DHOME" DERPY_BIN:"$BIN" DERPY_WORK:"$WORK"; do
+  case "${v#*:}" in *[\"\$\`\\]*|*"$NL"*)
+    echo "${v%%:*}: a folder without \" \$ \` \\ or line breaks, please (it goes into the derpy launcher)" >&2; exit 2 ;;
+  esac
+done
 
 # An AI agent's shell, or anything without a person at a terminal: ask nothing, and start Derpy Home in the
 # background at the end instead of holding this shell open (Habitat 1000, the Grandma Gate).
@@ -213,7 +228,7 @@ if [ -n "$PKGS" ]; then
   "$PY" "$DHOME/app/installer/extras.py" --verify $EXTRAS || die "a package installed but doesn't import"
   # The licence rule, on this computer: every installed distribution, dependencies included.
   "$PY" "$DHOME/app/installer/extras.py" --scan >"$DHOME/licences.txt" 2>&1 \
-    || { grep '^refused' "$DHOME/licences.txt" | sed 's/^/    /'; die "an installed package has a licence DERPYBase never installs (above)"; }
+    || { grep -e '^refused' -e '^unknown' "$DHOME/licences.txt" | sed 's/^/    /'; die "an installed package has a licence DERPYBase never installs, or none it states (above)"; }
   note "licence scan: $(tail -1 "$DHOME/licences.txt")"
 fi
 ok "${EXTRAS:-core} ready"
@@ -261,7 +276,8 @@ fi
 step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
 if [ "$UPD" = y ] || [ "$WAKE" = y ]; then note "the five-minute check: updates $([ "$UPD" = y ] && echo on || echo off), waking helpers $([ "$WAKE" = y ] && echo on || echo off)"
 else note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)"; fi
-"$BIN/derpy" agents --setup || true   # nothing to answer; only sign-ins are left, on Derpy Home
+# Nothing to answer; only sign-ins are left, on Derpy Home. A failure here doesn't stop the install, but is said.
+if ! "$BIN/derpy" agents --setup; then note "the AI helpers' house rules weren't all written: derpy agents --setup tries again"; fi
 
 if [ "$OS" = macOS ]; then
   mkdir -p "$HOME/Applications"

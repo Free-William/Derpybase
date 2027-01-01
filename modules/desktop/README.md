@@ -40,11 +40,13 @@ First run on a computer with nothing installed:
   the file types, how Home starts, where downloads land, and what links do. [`gen.py`](gen.py) (stdlib) turns
   it into `src-tauri/tauri.conf.json` and `src-tauri/shell.json`; `test_gen.py` fails if they drift.
   A new menu item is a row, not code.
-- **One small Rust file** (`src-tauri/src/main.rs`, ~170 lines) does only what rows can't: start or reuse
+- **One small Rust file** (`src-tauri/src/main.rs`, about 550 lines) does only what rows can't: start or reuse
   Derpy Home, read its port and token from Home's own `config.json`, make windows, run menu actions.
 - **No new door.** A double-clicked file goes through `derpy bring-in`, menus go to Home paths or one
   allow-listed Home POST (`/api/reveal`). The pages get no Tauri API (`withGlobalTauri: false`, no
-  capabilities), so a page can do nothing in the app that it couldn't do in a browser tab.
+  capabilities), so a page can do nothing in the app that it couldn't do in a browser tab. The app's own pages
+  carry the CSP in shell.csv's `security,csp` row, and every window refuses to navigate anywhere but this app's
+  pages and Home's port (`link,navigate`); an https link goes to your browser instead.
 - **A module, not core.** Users who like the browser lose nothing; the window needs only the normal install.
 
 ## What was tried (spike, 2026-12-08)

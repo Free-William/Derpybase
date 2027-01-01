@@ -14,3 +14,5 @@ gm-lineage,pair,per step × table read
 bc-tree,pair,per next ask
 bc-finds,category,per find
 bc-journeys,pair,per step
+dbt-assumptions,pair,per assumption
+dbt-checks,category,per test

@@ -11,7 +11,7 @@ body.loading #view{opacity:.45;transition:opacity 120ms var(--ease)}
 #menubar{position:fixed;top:0;left:0;right:0;height:38px;display:flex;align-items:center;gap:2px;padding:0 10px;z-index:40;background:var(--panelbg);backdrop-filter:blur(var(--blur));border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform var(--ms) var(--ease);box-shadow:0 2px 12px rgba(0,0,0,.08)}
 body.menu-on #menubar,body[data-pin="1"] #menubar{transform:none}
 body.menu-on #lip{opacity:0}
-.brand{font-weight:700;margin-right:10px;letter-spacing:.2px}
+.brand{font-weight:700;margin-right:10px;letter-spacing:.2px;white-space:nowrap}
 .mgroup{position:relative}
 .mbtn{padding:6px 10px;border-radius:var(--r)}
 .mbtn:hover,.mgroup.open .mbtn{background:var(--line)}
@@ -597,3 +597,6 @@ body[data-look=arcade] .lyside{background:linear-gradient(90deg,var(--acc),var(-
 @keyframes lypulse{50%{transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.lychip,.lychip .lydot{transition:none;animation:none!important}.lychip:hover{transform:none}}
 body[data-calm="1"] .lychip .lydot{animation:none!important}
+/* the session's Derpish program (actions.js sayDerpish) */
+.dsession{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}
+.dsession summary{cursor:pointer;font-weight:600}.dsession ol{margin:6px 0;padding-left:20px}.dsession li{margin:0 0 6px}.dsession li small{color:var(--sub)}

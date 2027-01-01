@@ -1,0 +1,6 @@
+step,instruction
+s1,"For a new rule, add a row to [playbook.csv](../handover/rows/playbook.csv). Put essentials every agent needs in essentials.csv."
+s1b,"Add the new rule to `{consult}` for {check}. Specify when it applies and who or what checks it."
+s2,"Run `python modules/process-log/process.py add --rule P22 --change ""what changed"" --source ""where it came from""` with your rule and source. It numbers the change and rebuilds PROCESS.md, {latest} and the continuation pages defined in rows/catch-up.csv."
+s4,"If essentials or a U rule changed, run `python modules/handover/handover.py essentials --out modules/handover/DERPY.md`."
+verify,"Run `python modules/process-log/process.py check`. Commit the changed rows and rebuilt files together."

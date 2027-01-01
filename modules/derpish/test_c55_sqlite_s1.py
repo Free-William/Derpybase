@@ -224,7 +224,8 @@ class TestC55SqliteS1(unittest.TestCase):
         self.assertIsNone(out_kc[0][0])
         self.assertIn("outside 64-bit integer range", out_kc[0][1])
 
-        # Control: div0 inside count where is an ordinary hold (counts as False, does not hold whole table)
+        # Control: div0 inside count where is an ordinary hold. Since gap Q10 (12-31) a held row test holds the count
+        # with its reason (was: counts as False, PR 493); it is still not a range-limit tag
         _add_prog(T, "s1_div_pos", sc, "row", "ans", [
             ("a", "field", 'row|"a"'),
             ("b", "field", 'row|"b"'),
@@ -235,7 +236,7 @@ class TestC55SqliteS1(unittest.TestCase):
             ("ans", "count where", "rows|s1_div_pos"),
         ])
         _, out_cw_div = _run_sql(T, "s1_cw_div0", sc, ["a", "b"], [{"a": 10, "b": 2}, {"a": 10, "b": 0}])
-        self.assertEqual(out_cw_div, [(1, None)])
+        self.assertEqual(out_cw_div, [(None, "divided by zero")])
 
         # Control: range-limit tag survives through either branch
         _add_prog(T, "s1_either_ovf", sc, "row", "ans", [
@@ -328,8 +329,9 @@ class TestC55SqliteS1(unittest.TestCase):
                     ("ans", op, "rows|s1_pred_fake_note"),
                 ])
                 _, out = _run_sql(T, *k, ["a", "b"], [{"a": 2, "b": 3}])
-                # Master #1286 preserves ordinary holds for every where.
-                want = (None, "times outside 64-bit integer range") if op == "every where" else (0, None)
+                # Master #1286 preserves ordinary holds for every where; since gap Q10 (12-31) count where and
+                # any where do too (they used to count the row as no, PR 493).
+                want = (None, "times outside 64-bit integer range")
                 self.assertEqual(out, [want])
         # A downstream observer still distinguishes identical reason text.
         k_seen = _add_prog(T, "s1_observe_every", sc, "rows", "ans", [
@@ -343,7 +345,8 @@ class TestC55SqliteS1(unittest.TestCase):
             ("kept", "keep", "rows|s1_pred_fake_note"),
             ("ans", "count", "kept"),
         ])
-        self.assertEqual(_run_sql(T, *k_keep, ["a", "b"], [{"a": 2, "b": 3}])[1], [(0, None)])
+        self.assertEqual(_run_sql(T, *k_keep, ["a", "b"], [{"a": 2, "b": 3}])[1],
+                         [(None, "times outside 64-bit integer range")])   # gap Q10: keep holds on a held test
 
         # divided by(2^60, 0) is divide-by-zero (ordinary hold -> False), while divided by(2^60, 2) hits >2^53 limit.
         k_div = _add_prog(T, "s1_div_iwn_edge", sc, "row", "ans", fields + [

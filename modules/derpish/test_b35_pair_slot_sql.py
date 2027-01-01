@@ -414,11 +414,11 @@ class PairSlotSQLTests(unittest.TestCase):
         ]
         self.assertEqual(
             _run_sql_rows(self.T, "common free slot", self.sc, PAIR_COLS, all_bad),
-            [(None, "no shared slot long enough")],
+            [(None, "first start -9223372036854775808 is not a whole number")],  # a held row test holds the answer (gap Q10, 12-31; was: counts as no, PR 493)
         )
         self.assertEqual(
             _run_py3(self.T, "common free slot", self.sc, "pairs", all_bad),
-            dl.Held("no shared slot long enough"),
+            dl.Held("first start -9223372036854775808 is not a whole number", "cannot judge"),
         )
         # 3. All 24 permutations of 4 candidate pairs (incl. invalid, wide extreme, and start tie)
         pool = [
@@ -434,11 +434,11 @@ class PairSlotSQLTests(unittest.TestCase):
             self.assertEqual(len(sql_out), 1)
             _assert_sql_matches_py(py_val, sql_out[0], f"common free slot perm")
 
-        # 4. Wide [-M, M] extreme pair beats later valid pair
+        # 4. Wide [-M, M] extreme pair beats later valid pair. (The MIN_I64 row left the pool on 12-31: since gap
+        # Q10 its held test holds the whole answer, which step 2 checks.)
         wide_pool = [
             {"first start": 600, "first end": 660, "second start": 615, "second end": 645, "duration": 30},
             {"first start": -M, "first end": M, "second start": -M, "second end": M, "duration": 10},
-            {"first start": MIN_I64, "first end": 100, "second start": 0, "second end": 100, "duration": 10},
         ]
         py_wide = _run_py3(self.T, "common free slot", self.sc, "pairs", wide_pool)
         sql_wide = _run_sql_rows(self.T, "common free slot", self.sc, PAIR_COLS, wide_pool)

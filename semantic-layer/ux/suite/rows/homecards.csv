@@ -1,0 +1,20 @@
+id,section,order,title,glyph,go,cue,about
+rewind,closer,10,Rewind a suspicious robot,⏪,?ds=gw-member&trace=GW006210,gw-member,"Rivet Copperfield: impossible together, and a risk score that disagrees with CMS. Every fact back to its feed, file and line, and what we believed in any earlier month"
+spin,closer,20,Spin out a layer around them,✦,?spinout=GW006210&scope=family,gw-member,"A key flag of the robot and its relatives, and a dashboard of every supporting table, the road included, filtered to just them"
+suspects,closer,30,Who deserves a look,⚑,?ds=gw-suspects&viz=bar&enc=x%3Dmember%3By%3Dlook_closer,gw-suspects,"All 400 robots ranked by what happened on their road: reality flags, holds, changes after the fact, merged ids"
+meet,layers,5,Two layers meet,⇄,?ds=wd-year&layers=world%2Cgearwell&side=1,wd-year,"World and Gearwell side by side, meeting on the calendar year: pick a year on one sheet and the other follows"
+borders,layers,6,A world of borders,◉,?ds=wd-borders&viz=network&enc=from%3Dcountry%3Bto%3Dneighbour%3Bsize%3Dborders%3Bcolor%3Dregion,wd-borders,"Every land border as a network, coloured by region, beside the star of every country and year"
+tree,inside,10,Every branch we could have taken,🌳,?ds=bc-tree&viz=network&enc=from%3Dparent%3Bto%3Dnode%3Bcolor%3Dwalked%3Bsize%3Dfinds,bc-tree,"Brain Carnival: every next ask the team named a few levels ahead of a build. Blue branches were walked, orange ones named and left"
+forks,inside,20,Every fork we weighed,⑂,?ds=bc-forks&viz=sankey&enc=from%3Darea%3Bto%3Dverdict%3By%3Doptions,bc-forks,"Brain Carnival: every option tried at a decision, flowing from its area to chosen, kept for later or dropped"
+mistakes,inside,30,The mistake catalogue,✗,?ds=bc-mistakes&viz=bar,bc-mistakes,"Brain Carnival: every kind of mistake the team has made, and how often"
+derpish,inside,40,Derpish programs,◕,?ds=dp-steps&viz=bar,dp-steps,"Every step of every Derpish program in the shipped packs: the plain words that are the program"
+made,inside,50,How a plan's data is made,⛭,?ds=gm-lineage&viz=network&enc=from%3Dreads%3Bto%3Dwrites,gm-lineage,"Every SQL step that builds Gearwell lite, read from its own rows: which tables each step reads and which one it writes"
+engines,tools,10,The engine room,⚡,do:engines,,"Which engine answers: the GPU, WebAssembly or plain script, raced on the view in front of you"
+own,tools,20,Open your own data,⇪,do:own,,"A CSV, a spreadsheet or an extract from your computer. Nothing is uploaded"
+blank,tools,30,Just let me build,▭,do:close,,"Close this page and start from the world star with every menu tucked away"
+entry,elsewhere,10,The DERPYBase front page,⌂,link:../index.html,,"The five parts and their demos, and a guide you can ask anything"
+carnival,elsewhere,20,The Brain Carnival,🎪,link:../index.html#carnival,,"Together, we are a whole smart person: process, memory and teamwork for one AI or many"
+classic,elsewhere,30,Classic Studio,▤,link:../studio.html,,"The earlier Studio with tabs, kept for comparison"
+layer-carnival,inside,60,"The Brain Carnival, every table",🎪,layer:carnival,,
+layer-derpish,inside,70,"Derpish, every table",◕,layer:derpish,,
+layer-made,inside,80,"How Gearwell is made, every table",⛭,layer:gearwell-made,,

@@ -62,7 +62,7 @@ P52,spine,carry,any,"run:python modules/process-log/process.py brief --task ""<t
 P53,consult,begin,build|decide|rules|idle,run:python modules/pruned/pruned.py check,
 P54,consult,finish,derpish,run:python modules/derpish/findings/metal/test_metal.py,
 P55,consult,carry,boxes|coordinate,,"Before asking our human for a tap on BEAST, route it headless or batch it; record unavoidable taps as findings."
-P56,consult,carry,model|coordinate,,"When a safety check stops a run: note what, the flag text, model, where it's saved; park it; move on. Never retry or reroute it."
+P56,consult,carry,model|coordinate,,"When a safety check stops a run (or a model stalls/hallucinates): park it as is, no rewording or retry; tell our human now with a Mr. Rogers read; never hand it to another agent yourself. Suspected hole in our own code: name it now and propose or build the fix."
 P57,consult,begin,build|decide|model|idle,run:python modules/deadends/deadends.py reopen,
 P58,spine,carry,any,run:python modules/process-log/gates.py finish --run,The gates carry the begin and finish phases of every other rule; this row only keeps the habit in the spine.
 P59,spine,carry,any,,The step check itself rides on the carry card as gates.csv step rows (G20-G23); this row places the rule.
@@ -78,3 +78,4 @@ P71,consult,begin,idle|review|boxes,,"Pulled when an agent is idle or between jo
 P69,consult,finish,write|review|build,,"Pulled when writing or reviewing a doc, a status line or a PR description: state what passes, scoped; gaps to STATUS or tracking rows; a field-wide gap after the capability we match; tools/doc-truth runs in CI."
 P70,consult,begin,ux|build,,"Pulled before adding or changing any part of a UX (a pane, strip, menu, card or view): give that part a zone row (selector, cue colour, leads, folds, brings) so its objects get the universal list filtered by where they sit, instead of writing a menu for that one surface."
 P72,consult,begin,review|decide|build,run:python modules/archetypes/archetypes.py check,"Pulled at the start of a major review, plan or design: run the phased archetype chain (Ember frames, Bramble and Skye widen, Wick, Rivet and Patch narrow, Bramble returns last) with --annotate so no turn deletes; keep the saved options as fork rows."
+P75,consult,finish,build|coordinate,,"Pulled when opening or catching up a pull request: leave the three generated bundle files to bundles-on-master.yml; on a conflict only there, take master's copies."

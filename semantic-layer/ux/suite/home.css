@@ -1,0 +1,55 @@
+/* Studio home (home.js). Two takes: a start page over the whole window, or a quest log beside the view.
+   Each door carries its source colour on top (--hc, rows/origins.csv); a layer's table chips carry their own source on
+   top and their grain below, the same object cue language as the Fields pane. Motion is off under reduced motion. */
+.home{position:fixed;z-index:9200;color:var(--ink);font-size:13px}
+.home.take-board{inset:0;background:color-mix(in srgb,var(--bg,#f6f4ef) 94%,transparent);backdrop-filter:blur(6px);overflow:auto;padding:28px clamp(16px,4vw,56px) 40px}
+.home.take-quest{top:46px;right:10px;bottom:10px;width:min(340px,40vw);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.24);display:flex;flex-direction:column;overflow:hidden}
+.home.in.take-board{animation:hmIn 280ms var(--ease) both}.home.in.take-quest{animation:hmInR 260ms var(--ease) both}
+.home.out{animation:hmOut 200ms var(--ease) both}
+@keyframes hmIn{from{opacity:0;transform:scale(.985)}}
+@keyframes hmInR{from{opacity:0;transform:perspective(900px) translateX(40px) rotateY(-14deg)}}
+@keyframes hmOut{to{opacity:0;transform:scale(.98)}}
+.hmhead{display:flex;gap:12px;align-items:flex-start;max-width:1280px;margin:0 auto 10px}
+.take-quest .hmhead{padding:12px 14px 8px;border-bottom:1px solid var(--line);margin:0;flex-wrap:wrap}
+.hmtitle{flex:1;min-width:0}.hmtitle h1{margin:2px 0 0;font-size:clamp(20px,2.4vw,30px);line-height:1.15;letter-spacing:-.2px}
+.take-quest .hmtitle h1{font-size:17px}
+.hmkick{color:var(--acc);font-weight:700;letter-spacing:.4px;text-transform:uppercase;font-size:10.5px}
+.hmsub{margin:6px 0 0;color:var(--sub);max-width:70ch;font-size:13.5px}
+.hmtools{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.hmtools button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:12px;transition:background 120ms,transform 120ms}
+.hmtools button:hover{background:var(--line)}.hmtools button:active{transform:scale(.95)}
+.hmtake.on{background:var(--acc);color:#fff;border-color:var(--acc)}.hmx{font-size:16px;line-height:1;width:30px}
+.hmbody{max-width:1280px;margin:0 auto}.take-quest .hmbody{overflow:auto;padding:6px 10px 12px;flex:1}
+.hmsec{margin:18px 0 0}.take-quest .hmsec{margin:4px 0}
+.hmsech{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.hmsech i{font-style:normal;color:var(--acc);width:1.2em;text-align:center}.hmsech b{font-size:15px}
+.hmsech small{color:var(--sub);flex-basis:100%;padding-left:calc(1.2em + 8px)}
+.hmcount{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:0 6px;font-variant-numeric:tabular-nums}
+button.hmsech{width:100%;text-align:left;background:none;border:0;padding:8px 6px;border-radius:8px;margin:0}
+button.hmsech:hover{background:var(--line)}.hmsec.open button.hmsech{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.hmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.take-quest .hmgrid{grid-template-columns:1fr;gap:6px;padding:0 0 6px 8px}
+.hmcard{--hc:var(--acc);position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 12px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);overflow:hidden;cursor:pointer;
+  transition:transform 140ms var(--ease),box-shadow 140ms var(--ease),border-color 140ms;animation:hmCard 260ms var(--ease) both}
+.hmcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--hc)}
+.hmcard:hover,.hmcard:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.14);border-color:var(--hc)}
+.hmcard:active{transform:translateY(0) scale(.98)}
+.hmcard:focus-visible{outline:2px solid var(--hc);outline-offset:2px}
+@keyframes hmCard{from{opacity:0;transform:translateY(8px)}}
+.hmtop{display:flex;gap:8px;align-items:center}.hmtop b{font-size:13.5px;line-height:1.25}
+.hmglyph{font-style:normal;flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--hc) 16%,transparent);color:var(--hc);font-size:14px}
+.hmabout{color:var(--sub);font-size:12px;line-height:1.35}
+.hmtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.hmtab{--tc:var(--hc);display:inline-flex;flex-direction:column;border:1px solid var(--line);border-top:3px solid var(--tc);border-radius:6px 6px 8px 8px;padding:1px 6px 2px;font-size:10.5px;line-height:1.2;max-width:150px}
+.hmtab em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hmtab u{text-decoration:none;color:var(--sub);font-size:9.5px;white-space:nowrap}
+.hmmore{font-size:10.5px;color:var(--sub);align-self:center}
+.take-quest .hmcard{padding:9px 10px 8px}
+.hmhome{font-size:16px;line-height:1;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);margin-right:6px;vertical-align:middle;transition:transform 120ms}
+.hmhome:hover{transform:translateY(-1px);background:var(--line)}
+body.home-board #menubar{visibility:hidden}
+@media (prefers-reduced-motion: reduce){.home,.hmcard,.home.out{animation:none !important}.hmcard{transition:none}.hmcard:hover{transform:none}}
+body.less .home,body.less .hmcard{animation:none !important}
+button.hmsech{justify-content:flex-start}
+.take-quest .hmtitle{flex-basis:100%}.take-quest .hmtools{flex-basis:100%}
+.home.take-board{background:color-mix(in srgb,var(--card,#fff) 92%,transparent)}
+.hmgrid{align-items:start}

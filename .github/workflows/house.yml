@@ -1,0 +1,31 @@
+name: house (the front page as one house, drawn from rows)
+on:
+  pull_request:
+    paths: ["site/house.py", "site/house.html", "site/house/**", "site/test_house.js", "site/test_all_look.js", "site/index.html", "site/entry/**", "site/entry.py", "modules/hojak/out/favicon.svg", ".github/workflows/house.yml"]
+  push:
+    branches: [master]
+    paths: ["site/house.py", "site/house.html", "site/house/**", "site/test_house.js", "site/test_all_look.js", "site/index.html", "site/entry/**", "site/entry.py", "modules/hojak/out/favicon.svg", ".github/workflows/house.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Every room holds a part, every look has its rows
+        run: python site/house.py --check
+      - name: In a browser, every look, hover, open, the tiger, phone to widescreen, deliberate breaks
+        run: node site/test_house.js
+      - name: The long page (all.html) keeps its looks to the two it draws, one look= per window, no stuck curtain
+        run: node site/test_all_look.js

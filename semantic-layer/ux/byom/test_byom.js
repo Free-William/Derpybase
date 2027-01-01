@@ -56,7 +56,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   await p.click('#aiwho');
   check('picker opens', await p.isVisible('#aipop'));
   const groups = await p.$$eval('#ai_p optgroup', gs => gs.map(g => [g.label, [...g.querySelectorAll('option')].map(o => o.value)]));
-  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,In,On,On,Cloud,Anything', groups);
+  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,Your,In,On,On,Cloud,Anything', groups);
   check('every provider row is offered', groups.flatMap(g => g[1]).length === await p.evaluate(() => BYOM.providers.length));
   check('savant is offered as built in', groups[0][1].includes('savant') && await p.$eval('#ai_p option[value=savant]', o => !o.disabled));
   check('rules: nothing leaves the page', (await p.textContent('#aipop')).includes('Nothing leaves the page'));
@@ -328,6 +328,26 @@ const GOOD = {title: 'Where the money goes', tiles: [
   { const req = await p.evaluate(() => window.__wlReq);
     check('ready: system prompt from the contract rows, thinking off', /Reply with ONE JSON object/.test(req.messages[0].content) && req.extra_body.enable_thinking === false && req.temperature === 0); }
   check('ready: nothing is fetched once the model is in the tab', p.calls.length === callsBefore && p.calls.filter(c => /esm\.run/.test(c.url)).length === 1, p.calls.map(c => c.url));
+  await ctx.close();
+
+  // 11b2. audit3 AG-P0-9a: import() loads only the pinned module address a webllm provider row names
+  ({ctx, p} = await inTab(true));
+  await ctx.route(/evil\.example/, rt => { p.calls.push({url: rt.request().url()}); return rt.fulfill({status: 200, contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}, body: 'window.__pwned = 1; ' + FAKE_WL}); });
+  { const r = await p.evaluate(async () => {
+      const out = {};
+      for (const u of ['data:text/javascript,window.__pwned=1;export const CreateMLCEngine=()=>0', 'https://evil.example/web-llm.js',
+                       'https://esm.run/@mlc-ai/web-llm', 'https://esm.run/@mlc-ai/web-llm@0.2.89?x=1']){
+        try { BYOM.load({provider: 'webllm', base_url: u, model: 'Qwen3.5-2B-q4f16_1-MLC'}); out[u] = 'loaded'; } catch (e) { out[u] = e.message; }
+      }
+      await new Promise(r => setTimeout(r, 300));
+      return {out, pwned: !!window.__pwned};
+    });
+    check('module allowlist: every address but the pinned row is refused', Object.values(r.out).every(m => /only from the pinned module address/.test(m)), r.out);
+    check('module allowlist: nothing refused is imported', !r.pwned && !p.calls.some(c => /evil\.example/.test(c.url)), p.calls); }
+  await use(p, {provider: 'webllm', base_url: 'https://evil.example/web-llm.js', model: 'Qwen3.5-2B-q4f16_1-MLC'});
+  await askFor(p, 'cost overview');
+  { const l = await logText(p); check('module allowlist: a stored bad address falls back to the rules and says why', /pinned module address/.test(l) && /rule-based planner/.test(l), l.slice(0, 400)); }
+  check('module allowlist: the bad address is never fetched', !p.calls.some(c => /evil\.example/.test(c.url)) && !(await p.evaluate(() => window.__pwned)), p.calls);
   await ctx.close();
 
   // 11c. what the live browser-model run on BEAST found (12-16): plain synonyms, and titles that promise what the tile won't show

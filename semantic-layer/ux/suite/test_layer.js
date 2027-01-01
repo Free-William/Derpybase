@@ -82,7 +82,8 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=wd-year&layers=gearwell'); await settle(2500);
   const ly = await p.evaluate(() => ({ chips: document.querySelectorAll('.lychip').length, on: [...document.querySelectorAll('.lychip.on')].map(c => c.textContent), tables: document.querySelectorAll('.lylayer .lytable').length, meet: [...document.querySelectorAll('.lybridge')].map(x => x.textContent), n: SUITE.R.layers.length }));
   ok(ly.chips === ly.n && ly.on.length === 2, 'L-09a every layer has a chip; ?layers= turns Gearwell on beside World (' + ly.on.join(' + ') + ')');
-  ok(ly.tables === 7, 'L-09b the other layer shows its seven tables with their grain (' + ly.tables + ')');
+  const gwn = await p.evaluate(() => SUITE_LAYERS.tablesOf(SUITE_LAYERS.all().filter(l => l.id === 'gearwell')[0]).length);   /* the Gearwell layer's tables, from its rows (seven, plus the trail and its summary) */
+  ok(ly.tables === gwn && gwn >= 7, 'L-09b the other layer shows every one of its tables with their grain (' + ly.tables + ' of ' + gwn + ')');
   ok(ly.meet.length === 1 && /calendar year/.test(ly.meet[0]), 'L-09c the bridge row names where the layers meet (' + ly.meet.join('; ') + ')');
   await p.locator('.lyside').click(); await settle(3500);
   const dsh = await p.evaluate(() => { const d = SUITE_APP.st.ext.dash; return { on: d.on, ds: d.sheets.map(s => s.ds), layers: SUITE_APP.st.ext.layers }; });
@@ -95,6 +96,60 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=wd-year&layers=gearwell&side=1'); await settle(3500);   // the entry page's "Two layers meet" link, after another visit
   const sd = await p.evaluate(() => { const d = SUITE_APP.st.ext.dash || {}; return { on: d.on, ds: (d.sheets || []).map(s => s.ds) }; });
   ok(sd.on && sd.ds.join() === 'wd-year,gw-year', 'L-09h a link with &side=1 opens the layers side by side, even after the address was rewritten (' + sd.ds.join(', ') + ')');
+
+  // ---- L-10: tall snapshot tables (wd-facts, gw-facts) never silently lock to max year (C108-F01)
+  await go('?ds=gw-facts&viz=bar'); await settle(2200);
+  const gwf = await p.evaluate(() => ({ total: (SUITE.D['gw-facts'] || []).length, drawn: (SUITE_APP.last().rows || []).length, tf: SUITE_APP.last().timeField }));
+  ok(gwf.total > 5000 && gwf.drawn === gwf.total && !gwf.tf, 'L-10a gw-facts draws all rows without silent first_seen lock (' + gwf.drawn + ' of ' + gwf.total + ')');
+  await go('?ds=wd-facts&viz=bar'); await settle(2200);
+  const wdf = await p.evaluate(() => ({ total: (SUITE.D['wd-facts'] || []).length, drawn: (SUITE_APP.last().rows || []).length, tf: SUITE_APP.last().timeField }));
+  ok(wdf.total > 15000 && wdf.drawn === wdf.total && !wdf.tf, 'L-10b wd-facts draws all rows without silent as_of lock (' + wdf.drawn + ' of ' + wdf.total + ')');
+
+  // ---- L-11: shelf sockets in default grain scheme match the active table grain (no "no nub" fallback) (C108-F04)
+  await go('?ds=wd-year'); await settle(1500);
+  const sk = await p.evaluate(() => {
+    const chipD = document.querySelector('#pane-fields .chip svg.nub path').getAttribute('d');
+    const socks = [...document.querySelectorAll('#shelves .shelf .socks svg')].map(s => ({ d: s.querySelector('path').getAttribute('d'), t: s.querySelector('title').textContent }));
+    return { chipD, n: socks.length, sameShape: socks.every(s => s.d === chipD), noNub: socks.filter(s => /no nub/i.test(s.t)).length };
+  });
+  ok(sk.n > 0 && sk.sameShape && sk.noNub === 0, 'L-11 shelf sockets match the active table grain shape with zero no-nub tooltips (' + JSON.stringify(sk) + ')');
+
+  // ---- L-12: bipartite network filters to-only nodes on e.to, keyboard focus spotlights links, and mean measures average rather than sum (C108-F05)
+  await go('?ds=gw-care&viz=network&enc=' + encodeURIComponent('from=member;to=care_team;color=role')); await settle(2500);
+  const gc = await p.evaluate(() => {
+    const rows = SUITE.D['gw-care'] || [], teams = new Set(rows.map(r => r.care_team));
+    const n = [...document.querySelectorAll('#view .netnode')].find(c => c.__net && teams.has(c.__net.name));
+    const f = n && n.__info.filt;
+    return { name: n && n.__net.name, filt: f, matches: f ? rows.filter(r => r[f[0]] === f[1]).length : 0 };
+  });
+  ok(gc.filt && gc.filt[0] === 'care_team' && gc.matches > 0, 'L-12a clicking a care-team node in gw-care filters care_team with matching rows (' + JSON.stringify(gc) + ')');
+  await go('?ds=wd-borders&viz=network&enc=' + encodeURIComponent('from=country;to=neighbour;size=life_gap;color=region')); await settle(2500);
+  const wb = await p.evaluate(() => {
+    const sudan = [...document.querySelectorAll('#view .netnode')].find(c => c.__net && c.__net.name === 'Sudan');
+    sudan.focus();
+    const lit = document.querySelectorAll('#view .netlink.on').length, hasCls = document.querySelector('#view g').classList.contains('netfocus');
+    sudan.blur();
+    const china = [...document.querySelectorAll('#view .netnode')].find(c => c.__net && c.__net.name === 'China');
+    const gaps = SUITE.D['wd-borders'].filter(r => r.country === 'China').map(r => +r.life_gap);
+    const expected = gaps.reduce((sum, v) => sum + v, 0) / gaps.length;
+    return { lit, hasCls, expected, chinaV: china && china.__info.v, chinaSay: china && china.__info.say };
+  });
+  ok(wb.hasCls && wb.lit > 0, 'L-12b keyboard focus on a network node activates the link spotlight (' + wb.lit + ' lit)');
+  ok(wb.chinaV != null && Math.abs(wb.chinaV - wb.expected) < 1e-8, 'L-12c mean measure life_gap averages across a node\'s borders instead of summing (' + wb.chinaSay + ')');
+
+  // ---- L-13: unreachable key-flag buttons are disabled + active key flags persist across tables of the same source (C108-F08)
+  await go('?ds=wd-indicators'); await settle(1500);
+  const offBtn = await p.evaluate(() => document.querySelectorAll('#pane-fields .kscard.off').length > 0 && [...document.querySelectorAll('#pane-fields .kscard.off')].every(b => b.disabled && b.getAttribute('aria-disabled') === 'true'));
+  ok(offBtn, 'L-13a unreachable key-flag cards on wd-indicators are disabled and aria-disabled');
+  await go('?ds=wd-year&flag=wd-women-top'); await settle(2000);
+  await p.evaluate(() => SUITE_APP.pickDataset('wd-country')); await settle(1500);
+  const keptFlag = await p.evaluate(() => ({ ds: SUITE_APP.st.ds, hasFlag: SUITE_APP.st.filters.some(f => f[0] === 'key' && f[2] === 'wd-women-top') }));
+  ok(keptFlag.ds === 'wd-country' && keptFlag.hasFlag, 'L-13b active key flag stays on when moving to another table of the same source (' + JSON.stringify(keptFlag) + ')');
+
+  // ---- L-14: cross-source derived border fields carry both source origins and Worked out here (C108-F07)
+  await go('?ds=wd-borders'); await settle(1500);
+  const orig = await p.evaluate(() => ['life_gap', 'income_ratio', 'crossing'].map(k => ({ k, os: SUITE_FIELDS.origins(SUITE.fieldOf('wd-borders', k)).map(o => o.origin) })));
+  ok(orig.every(x => x.os.includes('mledoze') && x.os.includes('gapminder') && x.os.includes('built')), 'L-14 derived border fields attribute mledoze, gapminder, and built (' + JSON.stringify(orig) + ')');
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

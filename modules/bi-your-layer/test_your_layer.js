@@ -30,6 +30,62 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(PAGE);
+  // C103-F08: the two panels beyond the files can be read and followed before any import (step 5 is inert until then)
+  ok('the beyond-the-files panels are outside the inert save step, so their links work before an import',
+    await page.evaluate(() => { const b = document.getElementById('beyond'); return !!b && !b.closest('[inert]') && !document.getElementById('s5').contains(b); }));
+  ok('a caption or folder with an XML 1.0 control character or a line break is refused (Tableau twin of improve.check_value)',
+    await page.evaluate(() => [['caption', 'Paid\u0007'], ['folder', 'a\nb'], ['caption', 'x\ry'], ['description', 'bell\u0007']].every(([k, v]) => window.YLW.checkValueT(k, v)[0] === null)
+      && window.YLW.checkValueT('description', 'two\nlines')[0] === 'two\nlines'));
+  ok('an empty layout leaves the model\'s own first page active (no blank page opens first)', await page.evaluate(() => {
+    const R = 'M.Report/', f = {[R + 'definition/pages/pages.json']: JSON.stringify({pageOrder: ['overview', 'dashboard'], activePageName: 'overview'}), [R + 'definition/pages/dashboard/page.json']: '{}'};
+    const empty = JSON.parse(window.YLW.pbiDashboard(f, R, 'dashboard', {}, {title: 'T', tiles: [], slots: [], sheets: []})[R + 'definition/pages/pages.json']);
+    return empty.activePageName === 'overview';
+  }));
+  // C118 round-trip fidelity & twin guards in browser writers.js
+  ok('C118: value_labels/levels control chars, empty levels, hex/bool/Infinity position, and dashboard title control chars are guarded', await page.evaluate(() => {
+    const W = window.YLW;
+    const bad = [
+      W.checkValueT('value_labels', {A: 'Bad\u0007'})[0],
+      W.checkValueT('levels', ['a\u0007'])[0],
+      W.checkValueT('levels', [])[0],
+      W.checkValueT('position', '0x10')[0],
+      W.checkValueT('position', 'Infinity')[0],
+      W.checkValueT('position', true)[0],
+    ];
+    return bad.every(x => x === null) && !W.dashboardTitle('Sales\u0007Dash', []).includes('\u0007');
+  }));
+  ok('C118: multi-line DAX on "=" line, partially-refused new hierarchy, bracketed table subjects, and trailing-space isHidden hold in writers.js', await page.evaluate(() => {
+    const W = window.YLW, D = JSON.parse(document.getElementById('yldata').textContent);
+    const ml = "table fct\n\tmeasure 'Net' = DIVIDE(\n\t\tSUM(fct[a]),\n\t\tCOUNTROWS(fct)\n\t)\n\t\tlineageTag: x";
+    const rMl = W.tmdl({'d/t.tmdl': ml}, 'd/', {tables: [{name: 'fct', file: 't.tmdl', auto_date: false, columns: [], measures: [{name: 'Net', description: null, folder: null, hidden: false, format: null}], hierarchies: []}]}, [{subject: 'measure:fct[Net]', attr: 'folder', value: 'Fin', origin: 'person', status: 'approved'}]);
+    const lines = rMl.files['d/t.tmdl'].split('\n');
+    const mlOk = lines.indexOf('\t)') < lines.indexOf('\t\tdisplayFolder: Fin');
+    const rH = W.tmdl(D.powerbi.files, D.powerbi.definition, D.powerbi.inv, [
+      {subject: 'hierarchy:dim_member[BadHier]', attr: 'levels', value: ['no_col'], origin: 'person', status: 'approved'},
+      {subject: 'hierarchy:dim_member[BadHier]', attr: 'folder', value: 'People', origin: 'person', status: 'approved'},
+    ]);
+    const hOk = rH.rep.refused.length === 2;
+    const br = "table 'Sales [2026]'\n\tcolumn Rev\n\t\tdataType: double\n\t\tisHidden   \n";
+    const rBr = W.tmdl({'d/s.tmdl': br}, 'd/', {tables: [{name: 'Sales [2026]', file: 's.tmdl', auto_date: false, columns: [{name: 'Rev', description: null, folder: null, hidden: true, format: null, summarize: null}], measures: [], hierarchies: []}]}, [
+      {subject: 'table:Sales [2026]', attr: 'description', value: 'Sales 2026', origin: 'person', status: 'approved'},
+      {subject: 'column:Sales [2026][Rev]', attr: 'hidden', value: false, origin: 'person', status: 'approved'},
+    ]);
+    const brOk = rBr.rep.refused.length === 0 && !rBr.files['d/s.tmdl'].includes('isHidden') && rBr.files['d/s.tmdl'].includes('/// Sales 2026');
+    const invS = n => ({tables: [{name: 'Sales', file: 't.tmdl', auto_date: false, columns: [], measures: [{name: n, description: null, folder: null, hidden: false, format: null}], hierarchies: []}]});
+    const tRet = "table Sales\n\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n\t\tRETURN\n\t\tTotal\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n";
+    const rRet = W.tmdl({'d/t.tmdl': tRet}, 'd/', invS('Margin'), [{subject: 'measure:Sales[Margin]', attr: 'folder', value: 'Finance', origin: 'person', status: 'approved'}]);
+    const retOk = rRet.rep.refused.length === 0 && rRet.files['d/t.tmdl'].includes("measure Margin = VAR Total = SUM(Sales[Amount])\n\t\tRETURN\n\t\tTotal\n\t\tdisplayFolder: Finance\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111");
+    const tBlk = "table Sales\n\tmeasure Margin = DIVIDE(\n\n\t\tSUM(Sales[Amount]),\n\t\tCOUNTROWS(Sales)\n\t)\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n";
+    const rBlk = W.tmdl({'d/t.tmdl': tBlk}, 'd/', invS('Margin'), [{subject: 'measure:Sales[Margin]', attr: 'folder', value: 'Finance', origin: 'person', status: 'approved'}]);
+    const blkOk = rBlk.rep.refused.length === 0 && rBlk.files['d/t.tmdl'].includes("measure Margin = DIVIDE(\n\n\t\tSUM(Sales[Amount]),\n\t\tCOUNTROWS(Sales)\n\t)\n\t\tdisplayFolder: Finance\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111");
+    const tHid = "table Sales\n\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n\t\tRETURN\n\t\tTotal\n\t\tisHidden\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n";
+    const rHid = W.tmdl({'d/t.tmdl': tHid}, 'd/', invS('Margin'), [{subject: 'measure:Sales[Margin]', attr: 'folder', value: 'Finance', origin: 'person', status: 'approved'}]);
+    const hidOk = rHid.rep.refused.length === 0 && rHid.files['d/t.tmdl'].includes("\t\tTotal\n\t\tdisplayFolder: Finance\n\t\tisHidden\n\t\tlineageTag:");
+    const tAmb = "table Sales\n\tmeasure Flag = VAR isHidden = 1\n\t\tRETURN\n\t\tisHidden\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n";
+    const rAmb = W.tmdl({'d/t.tmdl': tAmb}, 'd/', invS('Flag'), [{subject: 'measure:Sales[Flag]', attr: 'folder', value: 'Finance', origin: 'person', status: 'approved'}]);
+    const ambOk = rAmb.rep.changed.length === 0 && rAmb.rep.refused.length === 1 && /ambiguous/.test(rAmb.rep.refused[0].why) && rAmb.files['d/t.tmdl'] === tAmb;
+    return mlOk && hOk && brOk && retOk && blkOk && hidOk && ambOk;
+  }));
   const $t = s => page.locator(s);
   const text = async s => (await $t(s).first().textContent()).trim();
   async function saveVia(key) {
@@ -197,6 +253,16 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     ok(`${tool}: Ctrl+S saves the main file`, dl.suggestedFilename() === (tool === 'tableau' ? data.tableau.twb_name.replace('.twb', '.twbx') : data.powerbi.name + ' - dashboard (rows inside).zip'), dl.suggestedFilename());
     ok(`${tool}: every step shows done`, (await $t('.step.done').count()) === 5);
     ok(`${tool}: the receipt counts what the file holds`, /field/.test(await text('#receipt ul')));
+    ok(`${tool}: the receipt shows the round-trip preservation proof`, /Round-trip check:/.test(await text('#preserve-proof')));
+    ok(`${tool}: quick paths (apply all safe + quick dashboard) are present from quick_paths.csv`, (await $t('#takes .take[data-o="all-safe"]').count()) === 1 && (await $t('#quick-dash').count()) === 1);
+    { // C103-F08: typing a dashboard title builds no zip and no dashboard: the receipt reads a cached report
+      const n = await page.evaluate(() => { window.__zips = 0; const z = window.YLW.zip; window.YLW.__z = z; window.YLW.zip = (...a) => { window.__zips++; return z(...a); }; return 0; });
+      await page.click('#dtitle'); await page.keyboard.type(' and where it stops for good, forty more', {delay: 0});
+      const z = await page.evaluate(() => { const k = window.__zips; window.YLW.zip = window.YLW.__z; return k; });
+      ok(`${tool}: typing the dashboard title writes no file per keystroke (${z} zips for 40 keys)`, n === 0 && z === 0, String(z));
+    }
+    const bey = await page.evaluate(() => [...document.querySelectorAll('#beyond [data-beyond]')].map(b => [b.dataset.beyond, b.querySelector('a') ? b.querySelector('a').href : '']));
+    ok(`${tool}: the save step says the work stays in your tool, and points at the free plugin (beyond.csv)`, bey.length === 2 && bey[0][0] === 'work-here' && bey[1][0] === 'plugin' && /modules\/bi-plugin/.test(bey[1][1]), JSON.stringify(bey));
     run[tool] = await page.evaluate(([tool, layout, title]) => {
       const st = window.YL.st[tool], L = window.YLW, D = JSON.parse(document.getElementById('yldata').textContent);
       const idx = st.slots.map((t, i) => [t, i]).filter(([t]) => t);

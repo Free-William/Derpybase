@@ -1,0 +1,193 @@
+source,finding,class,theme
+audit3,CW-P0-1,didnt_know,llm-output-contract
+audit3,CW-P1-1,didnt_know,written-never-read
+audit3,CW-P1-2,knew_missed,P11/P13 claims and counts
+audit3,CW-P1-3,didnt_know,llm-output-contract
+audit3,CW-P1-4,didnt_know,llm-output-contract
+audit3,CW-P1-5,didnt_know,llm-output-contract
+audit3,CW-P1-6,knew_missed,P11/P13 claims and counts
+audit3,CW-P2-1,didnt_know,secure-coding (security work deferred 12-07)
+audit3,CW-P2-2,didnt_know,secure-coding (security work deferred 12-07)
+audit3,CW-P2-3,didnt_know,secure-coding (security work deferred 12-07)
+audit3,CW-P2-4,didnt_know,secure-coding (security work deferred 12-07)
+audit3,CW-P2-5,knew_missed,docs match behaviour (P13)
+audit3,CW-P2-6,didnt_know,llm-output-contract
+audit3,CW-P2-7,knew_missed,stop at the first failed check (spec 15.1)
+audit3,CW-P2-8,knew_missed,a check must be able to fail
+audit3,CW-P2-9,knew_missed,P11/P13 claims and counts
+audit3,CW-P2-10,didnt_know,secure-coding (security work deferred 12-07)
+audit3,CW-P2-11,knew_missed,a check must be able to fail
+audit3,CW-P2-12,knew_missed,P11/P13 claims and counts
+audit3,CW-P2-13,didnt_know,secure-coding (security work deferred 12-07)
+audit3,CX-01,didnt_know,eval-scoring-hygiene
+audit3,CX-02,didnt_know,eval-scoring-hygiene
+audit3,CX-03,didnt_know,llm-output-contract
+audit3,CX-04,didnt_know,llm-output-contract
+audit3,CX-05,knew_missed,P24 finish the whole sequence
+audit3,CX-06,didnt_know,eval-scoring-hygiene
+audit3,CX-07,didnt_know,eval-scoring-hygiene
+audit3,CX-08,didnt_know,eval-scoring-hygiene
+audit3,CX-09,knew_missed,a check must be able to fail
+audit3,CX-10,didnt_know,written-never-read
+audit3,CX-11,duplicate,
+audit3,CX-12,didnt_know,eval-scoring-hygiene
+audit3,CX-13,knew_missed,a check must be able to fail
+audit3,CX-14,knew_missed,twins checked equal (U6)
+audit3,CX-15,didnt_know,llm-output-contract
+audit3,CX-16,knew_missed,a check must be able to fail
+audit3,CX-17,didnt_know,eval-scoring-hygiene
+audit3,AG-P0-1,knew_missed,P11/P13 claims and counts
+audit3,AG-P0-2,duplicate,
+audit3,AG-P0-3,didnt_know,writer-reader-contract
+audit3,AG-P0-4,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P0-5a,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P0-5b,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P0-5c,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P0-6a,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-6b,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-6c,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-7a,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-7b,knew_missed,docs match behaviour (P13)
+audit3,AG-P0-8,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P0-9a,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-9b,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-9c,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-9d,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-10,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P0-11,didnt_know,eval-scoring-hygiene
+audit3,AG-P0-12a,didnt_know,ci-coverage-of-ci
+audit3,AG-P0-12b,didnt_know,ci-coverage-of-ci
+audit3,AG-P0-12c,knew_missed,a check must be able to fail
+audit3,AG-P0-12d,didnt_know,ci-coverage-of-ci
+audit3,AG-P0-12e,knew_missed,a check must be able to fail
+audit3,AG-P1-01,didnt_know,llm-output-contract
+audit3,AG-P1-02,didnt_know,eval-scoring-hygiene
+audit3,AG-P1-03,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-04,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-05,knew_missed,seal and held-out rules
+audit3,AG-P1-06,didnt_know,eval-scoring-hygiene
+audit3,AG-P1-07a,knew_missed,"feature requirement (locks, filters)"
+audit3,AG-P1-07b,knew_missed,"feature requirement (locks, filters)"
+audit3,AG-P1-07c,didnt_know,written-never-read
+audit3,AG-P1-08,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-09,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-10,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P1-11,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-12a,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P1-12b,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P1-12c,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-12d,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-13a,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-13b,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-13c,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-13d,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-14a,knew_missed,"core spec semantics (holds, approval, two clocks)"
+audit3,AG-P1-14b,knew_missed,seal and held-out rules
+audit3,AG-P1-15a,didnt_know,empty-output-check
+audit3,AG-P1-15b,knew_missed,seal and held-out rules
+audit3,AG-P1-15c,knew_missed,a check must be able to fail
+audit3,AG-P1-15d,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-15e,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-15f,knew_missed,stop at the first failed check (spec 15.1)
+audit3,AG-P1-15g,didnt_know,secure-coding (security work deferred 12-07)
+audit3,AG-P1-15h,knew_missed,P11/P13 claims and counts
+audit3,AG-P1-15i,didnt_know,eval-scoring-hygiene
+audit3,AG-P2-1,didnt_know,llm-output-contract
+audit3,AG-P2-2,knew_missed,tests must not write into the repo (noted 12-11)
+audit3,AG-P2-3,knew_missed,stop at the first failed check (spec 15.1)
+blind-read-1226,CI-01,knew_missed,known red left red
+blind-read-1226,CI-02,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,CI-03,didnt_know,ci-coverage-of-ci
+blind-read-1226,CI-04,knew_missed,known red left red
+blind-read-1226,CI-05,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BUG-01,knew_missed,"core spec semantics (holds, approval, two clocks)"
+blind-read-1226,BUG-02,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BUG-03,didnt_know,new requirement (definitions clock)
+blind-read-1226,BUG-04,knew_missed,"core spec semantics (holds, approval, two clocks)"
+blind-read-1226,BUG-05,knew_missed,"core spec semantics (holds, approval, two clocks)"
+blind-read-1226,BUG-06,knew_missed,"core spec semantics (holds, approval, two clocks)"
+blind-read-1226,BUG-07,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BUG-08,knew_missed,"core spec semantics (holds, approval, two clocks)"
+blind-read-1226,BUG-09,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,COMP-01,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-02,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-03,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-04,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-05,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-06,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-07,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-08,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,COMP-09,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-10,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-11,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-12,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-13,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-14,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-15,knew_missed,compiled forms agree with the interpreter
+blind-read-1226,COMP-16,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,DOC-01,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-02,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-03,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-04,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-05,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-06,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-07,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,DOC-08,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,DOC-09,knew_missed,P11/P13 claims and counts
+blind-read-1226,DOC-10,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BENCH-01,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BENCH-02,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BENCH-03,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BENCH-04,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,BENCH-05,knew_missed,P11/P13 claims and counts
+blind-read-1226,BENCH-06,knew_missed,P11/P13 claims and counts
+blind-read-1226,BENCH-07,knew_missed,P11/P13 claims and counts
+blind-read-1226,BENCH-08,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,QUAL-01,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,QUAL-02,knew_missed,consolidation (12-06)
+blind-read-1226,QUAL-03,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,QUAL-04,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,QUAL-05,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,QUAL-06,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,QUAL-07,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,SEC-01,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,SEC-02,knew_missed,P11/P13 claims and counts
+blind-read-1226,SEC-03,didnt_know,secure-coding (security work deferred 12-07)
+blind-read-1226,SEC-04,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,SEC-05,didnt_know,secure-coding (security work deferred 12-07)
+blind-read-1226,SEC-06,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,SEC-07,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,HIRE-01,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,HIRE-02,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,HIRE-03,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,HIRE-04,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,HIRE-05,not_a_slip,"documented, misread, roadmap or perception"
+blind-read-1226,HIRE-06,not_a_slip,"documented, misread, roadmap or perception"
+enterprise-breakit-1224,ACCT-01,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-02,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-03,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-04,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-05,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-06,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-07,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-08,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-09,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ACCT-10,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-01,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-02,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-03,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-04,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-05,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-06,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,DSAR-07,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,ENT-01,knew_missed,"held, not guessed: no silent drop"
+enterprise-breakit-1224,ENT-02,knew_missed,"held, not guessed: no silent drop"
+enterprise-breakit-1224,ENT-03,knew_missed,"held, not guessed: no silent drop"
+enterprise-breakit-1224,ENT-04,knew_missed,"held, not guessed: no silent drop"
+enterprise-breakit-1224,HUD-01,knew_missed,"held, not guessed: no silent drop"
+enterprise-breakit-1224,HUD-02,didnt_know,preview must not write
+enterprise-breakit-1224,LEDGER-01,knew_missed,"core spec semantics (holds, approval, two clocks)"
+enterprise-breakit-1224,WHATIF-01,didnt_know,what-if follows the real path
+enterprise-breakit-1224,WHATIF-02,didnt_know,what-if follows the real path
+enterprise-breakit-1224,WHATIF-03,didnt_know,preview must not write
+enterprise-breakit-1224,WHATIF-04,didnt_know,what-if follows the real path

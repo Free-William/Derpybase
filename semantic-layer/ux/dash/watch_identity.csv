@@ -1,0 +1,10 @@
+case,change,expected
+duplicateTitle,second Paid tile pinned,show its own value
+repeat,identical binding mark and filters,no duplicate
+differentDimension,same caption on another tile,two pins
+replacedDimension,change rows,withhold comparison
+replacedMeasure,change vals,withhold comparison
+rename,change title only,still compare
+update,change live number,show both numbers
+otherDashboard,change dashboard ID,withhold comparison
+legacy,manual Rebind,keep snapshot

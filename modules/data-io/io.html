@@ -189,7 +189,7 @@ const D = {"made": "demo.py", "pg": true, "steps": [{"name": "1 \u00b7 the team'
 const $ = (s, el=document) => el.querySelector(s);
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const fmt = n => Number(n).toLocaleString("en-US");
-const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const REG = Object.fromEntries(D.registry.map(r => [r.id, r]));
 const CLASS_LABEL = {"permissive":"permissive","weak-copyleft":"weak copyleft","copyleft":"copyleft","source-available":"source-available","proprietary":"proprietary","unknown":"unknown"};
 function licChips(ids){

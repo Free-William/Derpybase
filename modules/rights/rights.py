@@ -420,13 +420,35 @@ class Rights:
         return res
 
     # ------------------------------------------------------------- capabilities
-    def _emergency(self, gid):
-        """A proposed grant counts as an emergency only when everyone who proposed it holds set_rights on rights."""
-        cache = self.__dict__.setdefault("_emergency_cache", {})
-        if gid not in cache:
-            by = proposers_since_decision(self.conn, gid)
-            cache[gid] = bool(by) and all(self.can(x, "set_rights", "rights")["allowed"] for x in by)
-        return cache[gid]
+    def _emergency_denies(self):
+        """Pending deny grants that someone holding set_rights proposed, each as that person proposed it:
+        [(grant id, {principal, object, capability, effect})]. Read from every pending proposal row, not only the
+        latest, so a later proposal on the same grant by anyone else can't replace an emergency deny and disarm it
+        (C112 review D1). A decision (approve or reject) on an attribute ends the rows proposed before it."""
+        if "_emergency_list" in self.__dict__:
+            return self._emergency_list
+        self._emergency_list = []   # set first: the set_rights checks below never come back here (decision capability)
+        cutoff = k._read_time(self.conn, self.known_at)
+        rows = self.conn.execute("""
+            SELECT r.entity, r.attr, r.value, r.source FROM store r
+            WHERE r.entity GLOB 'grant:*' AND r.approval = 'proposed' AND r.learned_at <= ?
+              AND NOT EXISTS (SELECT 1 FROM store d WHERE d.entity = r.entity AND d.attr = r.attr
+                              AND d.approval IN ('approved', 'rejected') AND d.learned_at >= r.learned_at
+                              AND d.learned_at <= ? AND d.stmt_id > r.stmt_id)
+            ORDER BY r.stmt_id""", (cutoff, cutoff)).fetchall()
+        by_source = {}
+        for e, a, v, src in rows:
+            by_source.setdefault((e, src), {})[a[7:] if a.startswith("rights.") else a] = v
+        holds = {}
+        for (e, src), spec in sorted(by_source.items()):
+            g = dict(self.approved_ents.get(e, {}), **spec)
+            if g.get("effect") != "deny":
+                continue
+            if src not in holds:
+                holds[src] = self.can(src, "set_rights", "rights")["allowed"]
+            if holds[src]:
+                self._emergency_list.append((e, g))
+        return self._emergency_list
 
     def can(self, p, capability, obj):
         """Most specific object level with a rule for this principal decides (content over project); at that level the
@@ -447,10 +469,9 @@ class Rights:
             deny_principals = set().union(*deny_levels)
             for depth in range(len(parts), 0, -1):
                 here = "/".join(parts[:depth])
-                prop_denies = sorted({gid for gid, g in self._grant_items
-                                      if not g["_approved"] and g.get("object") == here
-                                      and g.get("capability") == capability and g.get("effect") == "deny"
-                                      and g.get("principal") in deny_principals and self._emergency(gid)})
+                prop_denies = sorted({gid for gid, g in self._emergency_denies()
+                                      if g.get("object") == here and g.get("capability") == capability
+                                      and g.get("principal") in deny_principals})
                 if prop_denies:
                     return {"allowed": False, "by": prop_denies, "level": here}
         for depth in range(len(parts), 0, -1):

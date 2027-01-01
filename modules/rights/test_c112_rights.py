@@ -12,6 +12,7 @@ for p in (HERE, ROOT / "kernel", ROOT / "modules" / "accounts"):
 
 import accounts as ac
 import rights as rt
+import derpybase_mini as k
 
 NOW = "2026-12-12T06:00Z"
 TODAY = "2026-12-12"
@@ -249,3 +250,22 @@ class C112ReviewFollowUps(unittest.TestCase):
         _deny(c, "grant:emerg", "project:claims", "view", by="user:pat")
         r = rt.Rights(c, known_at=NOW, on=TODAY).can("user:alice", "view", "project:claims/workbook:q4")
         self.assertEqual((r["allowed"], r["by"]), (False, ["grant:emerg"]))
+
+    def test_d1_a_later_proposal_on_the_grant_cannot_disarm_an_emergency_deny(self):
+        for by, effect in (("user:frank", "deny"), ("user:frank", "allow"), ("user:alice", "deny")):
+            c = rt.demo()
+            _wb_allow(c)
+            _deny(c, "grant:emerg", "project:claims", "view", by="user:pat")
+            rt.propose(c, "again", [{"entity": "grant:emerg", "attr": "rights.effect", "value": effect}],
+                       "2026-12-05T09:00Z", by)
+            r = rt.Rights(c, known_at=NOW, on=TODAY).can("user:alice", "view", "project:claims/workbook:q4")
+            self.assertEqual((r["allowed"], r["by"]), (False, ["grant:emerg"]), (by, effect))
+            c.close()
+
+    def test_d1_a_decision_still_ends_the_emergency(self):
+        c = rt.demo()
+        self.addCleanup(c.close)
+        _wb_allow(c)
+        _deny(c, "grant:emerg", "project:claims", "view", by="user:pat")
+        k.reject(c, "grant:emerg", "user:sam", "d-rej", "2026-12-05T09:00Z")
+        self.assertTrue(rt.Rights(c, known_at=NOW, on=TODAY).can("user:alice", "view", "project:claims/workbook:q4")["allowed"])

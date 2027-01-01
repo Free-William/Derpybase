@@ -114,4 +114,5 @@ rights.py,elif filter_tables > 1:,elif False:,"C112 SG-05: two table filters are
 rights.py,elif bad_mp:,elif False:,C112 SG-05: modelPermission none never imports as allow
 rights.py,if dup_role:\n            tables,if False:\n            tables,C112 SG-05: a duplicate role name is held
 rights.py,and capability not in DECISION_CAPABILITIES:,and True:,C112 review C1: a proposed deny never takes a decision capability
-rights.py,"cache[gid] = bool(by) and all(self.can(x, ""set_rights"", ""rights"")[""allowed""] for x in by)",cache[gid] = True,C112 review C1: only an emergency from a set_rights holder fails closed early
+rights.py,"            if holds[src]:\n                self._emergency_list.append((e, g))","            if True:\n                self._emergency_list.append((e, g))",C112 review C1: only an emergency from a set_rights holder fails closed early
+rights.py,"SELECT r.entity, r.attr, r.value, r.source FROM store r","SELECT r.entity, r.attr, r.value, r.source FROM current r",C112 review D1: a later proposal cannot replace an emergency deny

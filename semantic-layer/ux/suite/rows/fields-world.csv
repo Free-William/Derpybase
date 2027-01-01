@@ -48,10 +48,10 @@ wd-borders,country,dim,Country,,One side of the border (meets wd-country),geo.na
 wd-borders,neighbour,dim,Neighbour,,The other side of the border (meets wd-country as a second role),mledoze.borders,0,
 wd-borders,region,dim,Region,,The country's region,geo.world_4region,0,
 wd-borders,neighbour_region,dim,Neighbour's region,,The neighbour's region,geo.world_4region,0,
-wd-borders,crossing,dim,Crossing,,Whether the border stays inside one region,(built),0,
+wd-borders,crossing,dim,Crossing,,Whether the border stays inside one region,mledoze.borders + geo.world_4region (derived),0,
 wd-borders,borders,measure,Borders,borders,One per border side (add up to count them),(built),0,sum
-wd-borders,life_gap,measure,Life expectancy gap,years,Country's life expectancy minus the neighbour's today,fasttrack:lex,0,mean
-wd-borders,income_ratio,measure,Income ratio,times,Country's income per person divided by the neighbour's today,fasttrack:gdp_pcap,0,mean
+wd-borders,life_gap,measure,Life expectancy gap,years,Country's life expectancy minus the neighbour's today,mledoze.borders + fasttrack:lex (derived),0,mean
+wd-borders,income_ratio,measure,Income ratio,times,Country's income per person divided by the neighbour's today,mledoze.borders + fasttrack:gdp_pcap (derived),0,mean
 wd-year,life_expectancy,measure,Life expectancy,years,The number of years a newborn infant would live if the current mortality rates at different ages were to stay the same throughout its life.,fasttrack:lex,0,mean
 wd-year,population,measure,Population,people,Total population counts the number of inhabitants in the territory.,fasttrack:pop,0,sum
 wd-year,income_per_person,measure,Income per person,PPP $ (2021),"Gross domestic product per person adjusted for differences in purchasing power (in international dollars, fixed 2021 prices, PPP based on 2021 ICP).",fasttrack:gdp_pcap,0,mean

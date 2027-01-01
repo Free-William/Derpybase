@@ -48,3 +48,7 @@ Add a `flows.csv` row, then its boxes, arrows and reads and writes. For a mermai
 ## What is code and what is rows
 
 The lints are rows. The code loads the rows, resolves pointers against the files, parses mermaid and renders the views; none of that decides what counts as a gap.
+
+For F5, append the finding identifier, reason and evidence to `rows/kept-findings.csv` and rebuild the report.
+For each safety-stop in deadends, record its date, family and model in ../rows/safety-stops.csv.
+Copy run into setting and branch into task_kind so the check can match separate incidents. Preserve the original flag and packet location when available.

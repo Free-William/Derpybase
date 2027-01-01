@@ -273,7 +273,7 @@ function view(el, data, o){
     C.M = M; C.P = P; C.story = st;
     mountMarkup(el, `<div class="lp-wrap" aria-label="Energy flows through a wood-to-gas plant. Tab to a step to read its balance."><div class="lx-top"><div class="lx-title"><b>Wood to gas</b> <span>energy through one plant, per MJ of wood</span></div><p class="lx-say">${esc(st.text)}</p></div>` +
       `<div class="lx-stage lp-stage">${stageSVG(M, P, C.cues, {mark: C.mark})}</div>${legendHTML(M, C.mark === 'band' ? C.cues : {}, C.mark)}` +
-      `<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.note)}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+      `<p class="lx-src">Source: ${/^https?:\/\//i.test(String(data.source_url || '').trim()) ? `<a href="${esc(String(data.source_url).trim())}" target="_blank" rel="noopener">${esc(data.source)}</a>` : esc(data.source)}. ${esc(data.note)}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     if (had){ const t = el.querySelector(`.lp-node[data-node="${had}"]`); if (t){ t.focus({preventScroll: true}); light(had); } }
     if (grow && !reduced()) drawIn();
     return C;

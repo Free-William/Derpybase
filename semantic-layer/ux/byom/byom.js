@@ -68,7 +68,16 @@ const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
 // import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
 // names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
 // no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
-const MODULES = PROV.filter(p => p.api === 'webllm' && /^https:\/\/[^/]+\/.+@\d+\.\d+\.\d+$/.test(p.base_url || '')).map(p => p.base_url);
+const pinnedModuleUrl = raw => {
+  const s = String(raw || '');
+  if (!s || /\s/.test(s)) return false;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.search && !u.hash
+      && !u.pathname.split('/').includes('..') && /@\d+\.\d+\.\d+$/.test(u.pathname);
+  } catch (e) { return false; }
+};
+const MODULES = PROV.filter(p => p.api === 'webllm' && pinnedModuleUrl(p.base_url)).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
   if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
@@ -373,7 +382,7 @@ function form(c){
   const net = p.api !== 'rules' && p.api !== 'savant' && p.api !== 'relay';
   return `<h4>Which AI plans your dashboards?</h4>
     <label>AI <select id="ai_p">${opts}</select></label>
-    <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
+    <p class="about">${esc(p.about)}${/^https?:\/\//i.test(String(p.get_it || '').trim()) ? ` <a href="${esc(String(p.get_it).trim())}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
     ${p.api === 'relay' && window.RELAY ? relayForm() : ''}
     ${net ? `<label>Address <input id="ai_u" value="${esc(c.base_url)}" placeholder="http://localhost:11434/v1" spellcheck="false"></label>
     <label>Model <input id="ai_m" list="ai_ml" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"><datalist id="ai_ml"></datalist></label>

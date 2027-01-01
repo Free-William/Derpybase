@@ -27,7 +27,7 @@ if (-not $Ref)    { $Ref = if ($env:DERPY_REF) { $env:DERPY_REF } else { "master
 # AG-P0-7a (audit3): a ref is a branch, tag or commit of $Repo, never a path or an option. codeload normalises ..
 # segments, so -Ref ../../other/repo/zip/x would download another repository. Checked before anything runs.
 # The same rule as derpy.py ref_ok(): \A and \z, since $ would let a trailing newline through.
-if ($Ref -notmatch '\A[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*\z' -or $Ref -match '\.\.' -or $Ref.EndsWith(".") -or $Ref.EndsWith(".lock")) {
+if ($Ref -notmatch '\A[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*\z' -or $Ref -match '\.\.' -or ($Ref -split '/' | Where-Object { $_.EndsWith(".") -or $_.ToLowerInvariant().EndsWith(".lock") })) {
   throw "-Ref: a branch, tag or commit of $Repo (letters, digits, . _ - /; no .., no leading - . or /)"   # throw, not exit: under irm | iex, exit would close the person's window
 }
 if (-not $Source -and $env:DERPY_SOURCE) { $Source = $env:DERPY_SOURCE }
@@ -47,6 +47,12 @@ $With = @($With | ForEach-Object { $_ -split '[ ,]+' } | Where-Object { $_ })
 $DHome = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
 $Work  = if ($env:DERPY_WORK) { $env:DERPY_WORK } else { Join-Path $env:USERPROFILE "DERPYBase" }
 $Bin   = Join-Path $DHome "bin"
+# AG-P1-13a / CG-03 parity with install.sh: refuse folder names holding cmd/PowerShell/control metacharacters
+foreach ($pair in @(@("DERPY_HOME", $DHome), @("DERPY_WORK", $Work), @("DERPY_BIN", $Bin))) {
+  if ($pair[1] -match '[&"%^|<>`\r\n]') {
+    throw "$($pair[0]): folder path cannot contain cmd/shell metacharacters or line breaks"
+  }
+}
 
 function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
 function Step($n, $t) { Write-Host ""; Write-Host "$n " -ForegroundColor DarkYellow -NoNewline; Write-Host $t }

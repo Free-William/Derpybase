@@ -14,15 +14,24 @@ from pathlib import Path
 WF = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 
 
+BLOCK_SCALAR = re.compile(r"^[|>](?:[+-]?\d*|\d*[+-]?)$")
+UNTRUSTED_EXPR = re.compile(
+    r"\$\{\{\s*github\.(?:base_ref|head_ref|event\.(?:pull_request\.(?:title|body|head\.(?:ref|label))|"
+    r"issue\.(?:title|body)|comment\.body|review\.body|review_comment\.body|commits\[[^\]]*\]\.message|"
+    r"head_commit\.message|discussion\.(?:title|body)))"
+)
+
+
 def runs(text):
-    """The text of every run: block (single line or |)."""
+    """The text of every run: block (single line or any YAML block scalar |, >, |-, >-, |+, >+, |2, etc.)."""
     out, lines = [], text.splitlines()
     for i, line in enumerate(lines):
         m = re.match(r"^(\s*)(?:- )?run:\s*(.*)$", line)
         if not m:
             continue
-        if m.group(2).strip() not in ("|", ">", "|-", ">-"):
-            out.append(m.group(2))
+        rhs = m.group(2).strip()
+        if not BLOCK_SCALAR.fullmatch(rhs):
+            out.append(rhs)
             continue
         ind = len(m.group(1))
         body = []
@@ -43,10 +52,12 @@ class Workflows(unittest.TestCase):
     def test_every_workflow_says_what_its_token_may_do(self):
         missing = [f.name for f in self.files() if not re.search(r"^permissions:", f.read_text("utf-8"), re.M)]
         self.assertEqual(missing, [])
+        write_all = [f.name for f in self.files() if re.search(r"^permissions:\s*write-all\b", f.read_text("utf-8"), re.M)]
+        self.assertEqual(write_all, [])
 
     def test_branch_names_never_sit_inside_a_script(self):
         bad = [(f.name, r.strip()[:80]) for f in self.files() for r in runs(f.read_text("utf-8"))
-               if re.search(r"\$\{\{\s*github\.(base_ref|head_ref)", r)]
+               if UNTRUSTED_EXPR.search(r)]
         self.assertEqual(bad, [])
 
     def test_append_only_checks_never_compare_against_nothing(self):

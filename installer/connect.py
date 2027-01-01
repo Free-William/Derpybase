@@ -3199,9 +3199,10 @@ NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 
 def ref_ok(ref):
-    """A branch name git and the shell take as a name, never an option or a climb: no leading - . or /, no .."""
-    return bool(re.fullmatch(r"[A-Za-z0-9._/-]+", ref or "") and not ref.startswith(("-", ".", "/"))
-                and ".." not in ref and "//" not in ref and not ref.endswith(("/", ".lock")))
+    """Shared canonical L1 git ref check (installer/mirror.py:ref_ok, CG-01)."""
+    sys.path.insert(0, str(HERE))
+    import mirror as _mirror
+    return _mirror.ref_ok(ref)
 
 
 def make_publish(clone, work, agent, name, title="", base="master", body=""):

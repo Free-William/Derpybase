@@ -197,7 +197,8 @@ def anchors(text):
 
 
 def esc(s):
-    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+    import html
+    return html.escape(str(s or ""), quote=True)
 
 
 def link(path, base):

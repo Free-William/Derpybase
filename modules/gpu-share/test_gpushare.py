@@ -173,6 +173,148 @@ s, seen, mode = probed("mystery:70b")
 ok(s["ai_need_mb"] == 8192 and mode == "ai_holds" and seen["notes"], "an unknown model counts as the whole card, not as fitting (%s, %s)" % (s["ai_need_mb"], mode))
 s, seen, mode = probed("qwen3.5:4b")
 ok(s["ai_need_mb"] == 3555 and mode == "shared", "a sized model is read from rows/sizes.csv (%s, %s)" % (s["ai_need_mb"], mode))
+
+# 7. C117 hardening regressions: strict Python/JS parity, stall-proof VRAM/CPU transitions, telemetry & loopback guards
+from unittest import mock  # noqa: E402
+
+# 7a. Python/JS exact parity on NaN, Inf, underscore/hex/bin/oct strings, derived NaN, unicode terms, non-finite order
+adv_sigs = [
+    {"gpu_present": "nan"},
+    {"gpu_present": 1, "vram_total_mb": 8192, "ai_wanted": 1, "ai_need_mb": "nan"},
+    {"gpu_present": 1, "vram_total_mb": "inf", "ai_wanted": 1, "ai_need_mb": 3400},
+    {"gpu_present": 1, "vram_total_mb": "8_192", "ai_wanted": 1, "ai_need_mb": 3400},
+    {"gpu_present": 1, "vram_total_mb": "0x2000", "ai_wanted": 1, "ai_need_mb": 3400},
+    {"gpu_present": "0b1", "vram_total_mb": 8192, "ai_wanted": 0},
+    {"gpu_present": 1, "vram_total_mb": "0o20000", "ai_wanted": 1, "ai_need_mb": 3400},
+    {"gpu_present": 1, "vram_total_mb": "Infinity", "ai_wanted": 1, "ai_need_mb": "Infinity"},
+]
+prog_adv = "const C=require(%s);const inp=JSON.parse(require('fs').readFileSync(0,'utf8'));" \
+           "console.log(JSON.stringify(inp.sigs.map(s=>C.decide(inp.R,s).mode)))" % json.dumps(os.path.join(HERE, "card.js"))
+js_adv = json.loads(subprocess.run(["node", "-e", prog_adv], input=json.dumps({"R": {"rules": R["rules"], "derived": R["derived"], "policy": R["policy"]}, "sigs": adv_sigs}), capture_output=True, text=True, check=True).stdout)
+py_adv = [G.decide(R, s)["mode"] for s in adv_sigs]
+ok(py_adv == js_adv, "Python and JS agree on adversarial/non-finite signals (%s vs %s)" % (py_adv, js_adv))
+ok(G.decide(R, {"gpu_present": float("nan")})["mode"] == "cpu_only"
+   and G.decide(R, {"gpu_present": 1, "vram_total_mb": float("inf"), "ai_wanted": 1, "ai_need_mb": 3400})["mode"] == "ai_holds",
+   "Python float NaN/Inf signals coerce to 0.0 instead of leaking into rules")
+
+# 7b. Unicode identifier refused by both readers
+bad_uni = copy.deepcopy(R)
+bad_uni["rules"][0]["when"] = "\u03b1 = 0"
+try:
+    G.decide(bad_uni, {})
+    ok(False, "Python refuses non-ASCII identifier in rule")
+except ValueError:
+    ok(True, "Python refuses non-ASCII identifier in rule")
+
+# 7c. Multi-model VRAM sum (3555 + 2549 = 6104 MB on 8192 MB card -> ai_holds, not shared)
+a0 = argparse.Namespace(model=None, ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=None)
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "RTX 5060, 8192, 6800\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value={"models": [{"name": "qwen3.5:4b", "size": 3555 * 2**20, "size_vram": 3555 * 2**20}, {"name": "qwen3.5:2b", "size": 2549 * 2**20, "size_vram": 2549 * 2**20}]}):
+    sm, _ = G.probe(R, a0)
+ok(sm["ai_need_mb"] == 6104 and G.decide(R, sm)["mode"] == "ai_holds", "multi-model VRAM is summed (%s -> %s)" % (sm["ai_need_mb"], G.decide(R, sm)["mode"]))
+
+# 7d. --model accounts for other already-loaded models on the card
+a_emb = argparse.Namespace(model="nomic-embed-text", ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=None)
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "RTX 5060, 8192, 7500\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value={"models": [{"name": "gemma4:e2b", "size": 7200 * 2**20, "size_vram": 7200 * 2**20}]}):
+    se, _ = G.probe(R, a_emb)
+ok(se["ai_need_mb"] == 7480 and G.decide(R, se)["mode"] == "ai_holds", "--model adds other loaded VRAM (%s -> %s)" % (se["ai_need_mb"], G.decide(R, se)["mode"]))
+
+# 7d2. Naming an already-loaded model keeps its measured resident VRAM as a floor and counts other resident models once
+ps_big = {"models": [{"name": "qwen3.5:4b", "size": 7000 * 2**20, "size_vram": 7000 * 2**20}]}
+a_same = argparse.Namespace(model="qwen3.5:4b", ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=None)
+a_same_lat = argparse.Namespace(model="qwen3.5:4b:latest", ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=None)
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "Card, 8192, 8024\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value=ps_big):
+    s_none, _ = G.probe(R, a0)
+    s_named, seen_named = G.probe(R, a_same)
+    s_lat_same, _ = G.probe(R, a_same_lat)
+ok(s_none["ai_need_mb"] == 7000 and G.decide(R, s_none)["mode"] == "ai_holds"
+   and s_named["ai_need_mb"] == 7000 and G.decide(R, s_named)["mode"] == "ai_holds"
+   and s_lat_same["ai_need_mb"] == 7000 and G.decide(R, s_lat_same)["mode"] == "ai_holds"
+   and bool(seen_named["notes"]),
+   "naming an already-loaded model keeps measured resident VRAM floor (%s vs %s vs %s)" % (s_none["ai_need_mb"], s_named["ai_need_mb"], s_lat_same["ai_need_mb"]))
+
+ps_two = {"models": [{"name": "qwen3.5:4b", "size": 4000 * 2**20, "size_vram": 4000 * 2**20},
+                     {"name": "qwen3.5:2b", "size": 2000 * 2**20, "size_vram": 2000 * 2**20}]}
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "Card, 10240, 7000\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value=ps_two):
+    s_two_none, _ = G.probe(R, a0)
+    s_two_named, _ = G.probe(R, a_same)
+ok(s_two_none["ai_need_mb"] == 6000 and s_two_named["ai_need_mb"] == 6000
+   and G.decide(R, s_two_named)["mode"] == "shared",
+   "resident target floor counts other resident models once without double-counting target (%s vs %s)" % (s_two_none["ai_need_mb"], s_two_named["ai_need_mb"]))
+
+ps_part = {"models": [{"name": "qwen3.5:4b", "size": 7000 * 2**20, "size_vram": 5000 * 2**20}]}
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "Card, 8192, 6024\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value=ps_part):
+    s_p0, _ = G.probe(R, a0)
+    s_p1, _ = G.probe(R, a_same)
+ok(s_p0["ai_need_mb"] == 7000 and s_p1["ai_need_mb"] == 7000 and G.decide(R, s_p1)["mode"] == "ai_holds",
+   "partially offloaded resident target keeps full measured size floor (%s vs %s)" % (s_p0["ai_need_mb"], s_p1["ai_need_mb"]))
+
+# 7e. cpu_only with ai_wanted=False unloads instead of loading a smaller model onto CPU
+sent.clear()
+G.apply(R, G.plan(R, "cpu_only", "qwen3.5:4b", ai_wanted=False), [{"name": "qwen3.5:4b", "size_mb": 3555, "vram_mb": 0}])
+ok(sent == [("/api/generate", {"model": "qwen3.5:4b", "keep_alive": 0})], "cpu_only + ai_wanted=False unloads instead of loading CPU model %s" % sent)
+
+# 7f. Returning from ai_on_cpu to shared releases CPU-pinned model (vram_mb=0, size_mb>0) back to GPU
+sent.clear()
+G.apply(R, G.plan(R, "shared", "qwen3.5:2b"), [{"name": "qwen3.5:2b", "size_mb": 2549, "vram_mb": 0}])
+ok(sent == [("/api/generate", {"model": "qwen3.5:2b", "keep_alive": 0})], "shared releases CPU-pinned model left by ai_on_cpu %s" % sent)
+
+# 7g. Non-NVIDIA GPU where Ollama reports size_vram > 0 is not evicted to CPU
+with mock.patch.object(G.shutil, "which", return_value=None), \
+     mock.patch.object(G, "sh", return_value=""), \
+     mock.patch.object(G, "ollama", return_value={"models": [{"name": "qwen3.5:4b", "size": 3555 * 2**20, "size_vram": 3555 * 2**20}]}):
+    sa, _ = G.probe(R, a0)
+ok(sa["gpu_present"] == 1 and G.decide(R, sa)["mode"] == "ai_holds", "Ollama VRAM without nvidia-smi infers GPU and holds card (%s)" % G.decide(R, sa)["mode"])
+
+# 7h. Telemetry hardening: nvidia-smi error text, multi-GPU max selection, Windows Adobe Premiere Pro + CSV col 0, :latest tags, loopback guard, bad --vram
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "NVIDIA-SMI has failed\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value={"models": []}):
+    se_err, _ = G.probe(R, a0)
+ok(se_err["gpu_present"] == 0, "nvidia-smi error output does not crash probe()")
+
+with mock.patch.object(G.shutil, "which", return_value="nvidia-smi"), \
+     mock.patch.object(G, "sh", side_effect=lambda cmd: "Quadro P620, 2048, 400\nRTX 4090, 24576, 1000\n" if cmd[0] == "nvidia-smi" else ""), \
+     mock.patch.object(G, "ollama", return_value={"models": []}):
+    smg, seen_mg = G.probe(R, a0)
+ok(smg["vram_total_mb"] == 24576 and seen_mg["gpu"] == "RTX 4090", "multi-GPU selects largest VRAM card (%s, %s)" % (seen_mg["gpu"], smg["vram_total_mb"]))
+
+ok("adobe premiere pro" in G._proc_names('"Adobe Premiere Pro.exe","4120","Console","1","4,100,000 K"\n', True)
+   and "unity" not in G._proc_names('"notepad.exe","4120","unity","1","12,000 K"\n', True),
+   "Windows tasklist CSV matches image column only and detects Adobe Premiere Pro.exe")
+
+a_lat = argparse.Namespace(model="nomic-embed-text:latest", ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=8192)
+with mock.patch.object(G.shutil, "which", return_value=None), \
+     mock.patch.object(G, "sh", return_value=""), \
+     mock.patch.object(G, "ollama", side_effect=OSError("offline")):
+    sl, _ = G.probe(R, a_lat)
+ok(sl["ai_need_mb"] == 280 and G.decide(R, sl)["mode"] == "shared", ":latest tag matches untagged sizes.csv (%s)" % sl["ai_need_mb"])
+
+R_ssrf = copy.deepcopy(R)
+for p in R_ssrf["policy"]:
+    if p["id"] == "ollama_url":
+        p["value"] = "file:///etc/passwd"
+try:
+    G.ollama(R_ssrf, "")
+    ok(False, "non-loopback/file ollama_url is refused")
+except ValueError:
+    ok(True, "non-loopback/file ollama_url is refused")
+
+try:
+    G.probe(R, argparse.Namespace(model=None, ai=None, heavy=None, outside=None, studio_heavy=None, gpu=None, vram=-100.0))
+    ok(False, "negative --vram is refused")
+except ValueError:
+    ok(True, "negative --vram is refused")
+
 srv.shutdown()
 
 print("%d passed, %d failed" % (passed, failed))

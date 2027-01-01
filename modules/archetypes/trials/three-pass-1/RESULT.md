@@ -8,7 +8,7 @@
 
 ## Claude arm, rerun as ticket workflow (2026-12-31 22:40Z-23:10Z)
 
-**What changed.** Every helper brief now opens as ordinary project ticket workflow (`rows/three-pass-frame.csv`): pick up the ticket, do the work, log steps and decisions as rows, hand it on. The stage rows (`rows/three-pass.csv`) say "work log", "alternatives noted" and "branch ticket", and no brief asks for a helper's own thinking. Our human's point: the log is a project record, like Jira, and what the next agent needs differs from what a person wants to see. So each row has an optional human side (`human_side`, `visual`), filled only for the step kinds in `rows/human-side.csv`. Logged as P74 (process log #70).
+**What changed.** Every helper brief now opens as ordinary project ticket workflow (`rows/three-pass-frame.csv`): pick up the ticket, do the work, log steps and decisions as rows, hand it on. The stage rows (`rows/three-pass.csv`) say "work log", "alternatives noted" and "branch ticket", and no brief asks for a helper's own thinking. Our human's point: the log is a project record, like Jira, and what the next agent needs differs from what a person wants to see. So each row has an optional human side (`human_side`, `visual`), filled only for the step kinds in `rows/human-side.csv`. Logged as P74 (process log #71).
 
 **What happened.** All 14 helpers (Opus, each a fresh agent in its own copy) ran to the end. None was stopped. Stage 1 ran plain and as Wick. Stage 2 ran as Bramble, Skye and plain on each stage-1 ticket. Stage 3 ran as Rivet, Patch and plain, and saw only the request, the data and the deliverables.
 

@@ -20,7 +20,7 @@ class Setlist(unittest.TestCase):
             self.assertFalse(d.round_trip(lang, name, scope))
         for label, ok, why in d.check(lang):
             self.assertTrue(ok, (label, why))
-        compiled = [compiler.load_python(lang, name, scope) for name in names]
+        compiled = [compiler.load_python(lang, name, scope, data='sandbox') for name in names]
         db = sqlite3.connect(':memory:')
         self.addCleanup(db.close)
         db.execute('create table tunes(seq integer primary key, slot, seconds, reset)')

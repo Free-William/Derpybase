@@ -16,9 +16,9 @@ class Stretch(unittest.TestCase):
 
     def test_decimal_readings(self):
         ns = {}
-        exec(c.to_python(self.lang, *KEY), ns)
+        exec(c.to_python(self.lang, *KEY, data='sandbox'), ns)
         for run in (lambda **kw: d.run(self.lang, *KEY, kw, data='sandbox'),
-                    c.load_python(self.lang, *KEY), ns['answer']):
+                    c.load_python(self.lang, *KEY, data='sandbox'), ns['answer']):
             for text, want in [('Infinity', None), ('-Infinity', None), ('sNaN', None),
                                ('NaN', None), ('5.00000', 0), ('5.00001', 3), ('4.99999', 0)]:
                 with self.subTest(reading=text, engine=run), decimal.localcontext() as ctx:
@@ -38,9 +38,9 @@ class Stretch(unittest.TestCase):
         for label, ok, why in d.check(lang):
             self.assertTrue(ok, (label, why))
         ns = {}
-        exec(c.to_python(lang, *KEY), ns)
+        exec(c.to_python(lang, *KEY, data='sandbox'), ns)
         engines = [lambda **kw: d.run(lang, *KEY, kw, data='sandbox'),
-                   c.load_python(lang, *KEY), ns['answer']]
+                   c.load_python(lang, *KEY, data='sandbox'), ns['answer']]
 
         def check(rows, want, lo=17, hi=20):
             for run in engines:

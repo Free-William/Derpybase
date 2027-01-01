@@ -30,6 +30,8 @@ FEEL = os.path.join(ROOT, "semantic-layer", "ux", "feel", "library")
 sys.path.insert(0, DERPISH)
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
 import derpish as dl  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 
 VOICES = (None, "little", "butler")
 
@@ -750,15 +752,15 @@ def build(T=None):
     data = payload(T)
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
         page = f.read()
-    inline = {}
-    for key, path in (("EDITOR_CSS", os.path.join(HERE, "editor.css")), ("EDITOR_JS", os.path.join(HERE, "editor.js")),
-                      ("FX_ROWS", os.path.join(FEEL, "fx_rows.js")), ("FX_JS", os.path.join(FEEL, "fx.js"))):
+    def src(path):
         with open(path, encoding="utf-8") as f:
-            inline[key] = f.read()
-    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = page.replace("/*DATA*/", "window.DBLOCKS=" + blob + ";")
-    for k, v in inline.items():
-        page = page.replace("/*%s*/" % k, v.replace("</script", "<\\/script"))
+            return pagekit.script(f.read(), path)
+    # one shared way to fill a page (semantic-layer/ux/pagekit): each marker must be there exactly once
+    page = pagekit.fill(page, {"/*DATA*/": "window.DBLOCKS=" + pagekit.js(data, ensure_ascii=False, separators=(",", ":")) + ";",
+                               "/*EDITOR_CSS*/": src(os.path.join(HERE, "editor.css")),
+                               "/*EDITOR_JS*/": src(os.path.join(HERE, "editor.js")),
+                               "/*FX_ROWS*/": src(os.path.join(FEEL, "fx_rows.js")),
+                               "/*FX_JS*/": src(os.path.join(FEEL, "fx.js"))}, "derpish-blocks page")
     with open(os.path.join(VIEWS, "blocks.html"), "w", encoding="utf-8") as f:
         f.write(page)
     with open(os.path.join(VIEWS, "data.json"), "w", encoding="utf-8") as f:

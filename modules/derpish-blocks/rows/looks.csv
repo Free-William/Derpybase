@@ -1,0 +1,49 @@
+look,key,value,why
+a,name,Workbench,
+a,layout,stack,Take A stacks steps like cards (Scratch's feel); take B lays steps out as nodes in columns by what they read (node editors' feel). Same rows.
+a,wires,hover,"A draws a step's flow lines only while you hover or focus it; B always draws them, moving gently."
+a,palette,drawer,A: a drawer with tabs that slides in from the right; B: a thin dock of family buttons on the right that fan out one at a time.
+a,bg,#f4efe4,
+a,panel,#fffaf0,
+a,ink,#1f1b14,
+a,muted,#5b5346,
+a,line,#c9bda6,
+a,accent,#1f5fa8,
+a,refuse,#a3261d,
+a,ok,#2e6b2e,
+a,block_ink,#ffffff,Text on every family colour; the check keeps contrast at 4.5:1 or better.
+a,flow,#6b3fa0,
+a,tests,#0d6b6b,
+a,piles,#a3461d,
+a,days,#1f5fa8,
+a,numbers,#2e6b2e,
+a,things,#5a5550,
+a,made,#983060,
+a,dialect,#7a5a00,
+a,radius,10,
+a,font,"'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
+a,fx_look,desk,Which feel-library look (desk or arcade) the FX player uses.
+b,name,Loom,
+b,layout,nodes,Take A stacks steps like cards (Scratch's feel); take B lays steps out as nodes in columns by what they read (node editors' feel). Same rows.
+b,wires,always,"A draws a step's flow lines only while you hover or focus it; B always draws them, moving gently."
+b,palette,dock,A: a drawer with tabs that slides in from the right; B: a thin dock of family buttons on the right that fan out one at a time.
+b,bg,#0f1218,
+b,panel,#171b24,
+b,ink,#e9edf5,
+b,muted,#a3acbd,
+b,line,#2b3242,
+b,accent,#7cc4ff,
+b,refuse,#ff8a80,
+b,ok,#9be39b,
+b,block_ink,#0f1218,Text on every family colour; the check keeps contrast at 4.5:1 or better.
+b,flow,#c9a3ff,
+b,tests,#5fe0d6,
+b,piles,#ffad7a,
+b,days,#8cc2ff,
+b,numbers,#9be39b,
+b,things,#d3d6dd,
+b,made,#ff9cc6,
+b,dialect,#ffd166,
+b,radius,3,
+b,font,"'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace",
+b,fx_look,arcade,Which feel-library look (desk or arcade) the FX player uses.

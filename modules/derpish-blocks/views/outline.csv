@@ -1,0 +1,369 @@
+pack,program,scope,steps,top_blocks,deepest,misfits,family
+,buy boxes,business/food pantry,6,6,1,0,made
+,can buy boxes,business/food pantry,2,1,2,0,made
+,can open another hour,business/food pantry,2,1,2,0,made
+,can run a box drive,business/food pantry,2,1,2,0,made
+,every family served,business/food pantry,2,1,2,0,made
+,families served,business/food pantry,4,1,3,0,made
+,money spent,business/food pantry,2,1,2,0,made
+,open another hour,business/food pantry,6,6,1,0,made
+,run a box drive,business/food pantry,6,6,1,0,made
+,amount all in its first month,calendar,4,4,1,0,made
+,amount all in its last month,calendar,4,4,1,0,made
+,amount by month by its days,calendar,8,4,2,0,made
+,counts as cover,calendar,1,1,1,0,made
+,covered days of,calendar,5,3,2,0,made
+,day level,calendar,0,0,0,0,made
+,days and amount of,calendar,7,7,1,0,made
+,days in each month,calendar,3,1,3,0,made
+,first covered day,calendar,2,1,2,0,made
+,last covered day,calendar,4,2,2,0,made
+,middle is covered,calendar,2,2,1,0,made
+,month level,calendar,1,1,1,0,made
+,months covered,calendar,7,4,4,0,made
+,quarter level,calendar,1,1,1,0,made
+,week level,calendar,1,1,1,0,made
+,within days,calendar,9,7,3,0,made
+,year level,calendar,1,1,1,0,made
+,folder for,door,5,2,3,0,made
+,empty the big jar,games/rain jars,1,1,1,0,made
+,empty the small jar,games/rain jars,1,1,1,0,made
+,fill the big jar,games/rain jars,1,1,1,0,made
+,fill the small jar,games/rain jars,1,1,1,0,made
+,pour big into small,games/rain jars,8,7,2,0,made
+,pour small into big,games/rain jars,8,7,2,0,made
+,rain measured,games/rain jars,2,1,2,0,made
+,member months,healthcare,1,1,1,0,made
+,stay money by month,healthcare,1,1,1,0,made
+,stay money to first month,healthcare,1,1,1,0,made
+,stay money to last month,healthcare,1,1,1,0,made
+,adds up,healthcare/east calder/claim lines,5,3,2,0,made
+,counts as cover,healthcare/east calder/eligibility,3,1,3,0,made
+,end both ways,healthcare/heronwood/eligibility,5,4,2,0,made
+,last covered day,healthcare/heronwood/eligibility,5,2,3,0,made
+,back after ambulance,healthcare/returns,5,1,5,0,made
+,came back,healthcare/returns,3,1,3,0,made
+,person of,healthcare/returns,1,1,1,0,made
+,came by ambulance,healthcare/returns/any leg,5,4,2,0,made
+,came by ambulance,healthcare/returns/intake,2,1,2,0,made
+,wrong number,more/lantern,3,1,2,0,made
+,did you mean,more/mend,3,1,2,0,made
+,drums as one thing,music/groovy,4,1,3,2,made
+,goes to,music/groovy,3,1,3,0,made
+,main route,music/groovy,6,4,3,0,made
+,room send,music/groovy,5,1,5,0,made
+,sent to room,music/groovy,2,1,2,0,made
+,amount by month,tables,3,1,3,0,made
+,amount by slice,tables,3,1,3,0,made
+,amount of row,tables,2,1,2,0,made
+,amount per row by month,tables,3,1,2,0,made
+,amount per row by slice,tables,3,1,2,0,made
+,count by month,tables,3,1,3,0,made
+,count by slice,tables,3,1,3,0,made
+,day of row,tables,2,1,2,0,made
+,in the range,tables,6,6,1,0,made
+,month of row,tables,2,1,2,0,made
+,slice of,tables,1,1,1,0,made
+,day of row,tables/months written,2,1,2,0,made
+bi,before line,business/reporting,2,1,2,0,dialect
+bi,checked before people,business/reporting,5,3,3,0,dialect
+bi,checked now people,business/reporting,5,3,3,0,dialect
+bi,checked people,business/reporting,13,6,3,0,dialect
+bi,checked people in both,business/reporting,9,3,4,0,dialect
+bi,checked people only before,business/reporting,8,3,3,0,dialect
+bi,checked people only now,business/reporting,8,3,3,0,dialect
+bi,checked periods ready,business/reporting,10,4,3,0,dialect
+bi,checked rate order,business/reporting,4,1,3,0,dialect
+bi,checked retention by subtraction,business/reporting,10,5,3,0,dialect
+bi,checked score order,business/reporting,4,3,2,0,dialect
+bi,decimal middle,business/reporting,3,1,3,0,dialect
+bi,exact sample,business/reporting,2,1,2,0,dialect
+bi,has key,business/reporting,2,1,2,0,dialect
+bi,has period,business/reporting,2,1,2,0,dialect
+bi,has person,business/reporting,2,1,2,0,dialect
+bi,missing period,business/reporting,2,1,2,0,dialect
+bi,missing person,business/reporting,2,1,2,0,dialect
+bi,missing score field,business/reporting,5,2,3,0,dialect
+bi,now line,business/reporting,2,1,2,0,dialect
+bi,paired sample size,business/reporting,4,4,1,0,dialect
+bi,points key,business/reporting,4,4,1,0,dialect
+bi,pooled mean,business/reporting,14,9,3,0,dialect
+bi,rate at least as high,business/reporting,9,9,1,0,dialect
+bi,rate check,business/reporting,13,9,2,0,dialect
+bi,raw period,business/reporting,1,1,1,0,dialect
+bi,raw person,business/reporting,1,1,1,0,dialect
+bi,reading present,business/reporting,1,1,1,0,dialect
+bi,sample mean,business/reporting,1,1,1,0,dialect
+bi,sample middle,business/reporting,3,1,3,0,dialect
+bi,sample size,business/reporting,1,1,1,0,dialect
+bi,sample total,business/reporting,3,1,2,0,dialect
+bi,sample value,business/reporting,1,1,1,0,dialect
+bi,score order,business/reporting,2,1,2,0,dialect
+bi,site approximate means,business/reporting,4,2,2,0,dialect
+bi,site checked people in both,business/reporting,2,1,2,0,dialect
+bi,site checked people only before,business/reporting,2,1,2,0,dialect
+bi,site checked people only now,business/reporting,2,1,2,0,dialect
+bi,site checked retention by subtraction,business/reporting,2,1,2,0,dialect
+bi,site decimal medians,business/reporting,2,1,2,0,dialect
+bi,site medians,business/reporting,2,1,2,0,dialect
+bi,site name,business/reporting,1,1,1,0,dialect
+bi,site pooled means,business/reporting,2,1,2,0,dialect
+bi,tagged period,business/reporting,3,3,1,0,dialect
+bi,tagged person,business/reporting,3,3,1,0,dialect
+bi,valid sample,business/reporting,2,1,2,0,dialect
+bi,wins key,business/reporting,4,4,1,0,dialect
+bike-desk,free time,business/thing time,9,7,3,0,dialect
+bike-desk,thing busy,business/thing time,11,6,4,0,dialect
+bike-desk,thing ready,business/thing time,10,6,3,0,dialect
+bike-desk,time in order,business/thing time,5,3,2,0,dialect
+bike-station,bikes left after pairing,business/bike station,50,27,9,0,dialect
+bike-station,fewest missed hires,business/bike station,54,33,9,0,dialect
+bike-station,fewest refused returns,business/bike station,52,33,9,0,dialect
+booking,after free start,calendar/booking,1,1,1,0,dialect
+booking,apply move,calendar/booking,1,1,1,0,dialect
+booking,blocks move,calendar/booking,8,5,3,0,dialect
+booking,book one room,calendar/booking,35,21,4,0,dialect
+booking,book with buffers,calendar/booking,15,11,3,0,dialect
+booking,check passed,calendar/booking,1,1,1,0,dialect
+booking,checked slot end,calendar/booking,18,15,3,0,dialect
+booking,checked slot start,calendar/booking,18,15,3,0,dialect
+booking,clinician,calendar/booking,1,1,1,0,dialect
+booking,common free slot,calendar/booking,7,2,3,0,dialect
+booking,covers visit,calendar/booking,6,3,3,0,dialect
+booking,everyone free,calendar/booking,3,1,3,0,dialect
+booking,extends left,calendar/booking,5,3,2,0,dialect
+booking,extends right,calendar/booking,5,3,2,0,dialect
+booking,free end,calendar/booking,1,1,1,0,dialect
+booking,free start,calendar/booking,1,1,1,0,dialect
+booking,has offer,calendar/booking,2,1,2,0,dialect
+booking,maximal free span,calendar/booking,3,2,2,0,dialect
+booking,merge free intervals,calendar/booking,10,8,2,0,dialect
+booking,move entry,calendar/booking,2,2,1,0,dialect
+booking,move reason,calendar/booking,24,10,7,0,dialect
+booking,old copy,calendar/booking,1,1,1,0,dialect
+booking,open left boundary,calendar/booking,2,1,2,0,dialect
+booking,open right boundary,calendar/booking,2,1,2,0,dialect
+booking,overlap slot,calendar/booking,10,9,2,0,dialect
+booking,overlap window,calendar/booking,9,9,1,0,dialect
+booking,pair fits,calendar/booking,36,28,4,0,dialect
+booking,pair move entry,calendar/booking,4,3,2,0,dialect
+booking,pair move reason,calendar/booking,37,18,9,0,dialect
+booking,pair slot,calendar/booking,9,5,2,0,dialect
+booking,pair start,calendar/booking,3,1,2,0,dialect
+booking,positive free span,calendar/booking,3,1,2,0,dialect
+booking,rental active,calendar/booking,7,3,2,0,dialect
+booking,rental load,calendar/booking,4,2,3,0,dialect
+booking,rental summary,calendar/booking,11,7,3,0,dialect
+booking,rental units,calendar/booking,1,1,1,0,dialect
+booking,room diary valid,calendar/booking,2,1,2,0,dialect
+booking,room name,calendar/booking,1,1,1,0,dialect
+booking,room name valid,calendar/booking,3,1,3,0,dialect
+booking,room offer,calendar/booking,12,5,7,0,dialect
+booking,safe move,calendar/booking,5,4,2,0,dialect
+booking,safe pair move,calendar/booking,8,6,2,0,dialect
+booking,same ticket,calendar/booking,2,2,1,0,dialect
+booking,trim room diary,calendar/booking,9,4,6,0,dialect
+booking,trim room span,calendar/booking,4,4,1,0,dialect
+booking,valid booking,calendar/booking,9,5,3,0,dialect
+booking,venue,calendar/booking,1,1,1,0,dialect
+booking,visitor,calendar/booking,1,1,1,0,dialect
+electronic-music,four on the floor,music/electronic,6,3,4,0,dialect
+electronic-music,in bar,music/electronic,4,2,3,0,dialect
+electronic-music,on the beat,music/electronic,1,1,1,0,dialect
+electronic-music,valid bar hits,music/electronic,4,1,3,0,dialect
+food-safety,check box,business/food pantry/food safety,14,10,3,0,dialect
+food-safety,cold enough,business/food pantry/food safety,2,1,2,0,dialect
+food-safety,safe to give,business/food pantry/food safety,4,3,2,0,dialect
+healthcare,counts as cover,healthcare/gearwell/roster,1,1,1,0,dialect
+healthcare,is ended,healthcare/gearwell/roster,2,1,2,0,dialect
+healthcare,last covered day,healthcare/gearwell/roster,9,5,3,0,dialect
+healthcare,checked hospital stays,healthcare/gearwell/stays,5,4,2,0,dialect
+healthcare,hospital stays,healthcare/gearwell/stays,1,1,1,0,dialect
+healthcare,is a hospital stay,healthcare/gearwell/stays,2,1,2,0,dialect
+healthcare,is a nursing home stay,healthcare/gearwell/stays,2,1,2,0,dialect
+healthcare,missing stay kind,healthcare/gearwell/stays,6,2,3,0,dialect
+healthcare,moved to another hospital,healthcare/gearwell/stays,2,1,2,0,dialect
+healthcare,rejected stay,healthcare/gearwell/stays,2,1,2,0,dialect
+healthcare,went on to a nursing home,healthcare/gearwell/stays,2,1,2,0,dialect
+ironsworn,action roll,games/ironsworn,28,13,5,0,dialect
+ironsworn,action roll with momentum,games/ironsworn,39,17,5,0,dialect
+ironsworn,companion can help,games/ironsworn,2,1,2,0,dialect
+ironsworn,face danger,games/ironsworn,5,2,3,0,dialect
+ironsworn,face danger with momentum,games/ironsworn,5,2,3,0,dialect
+ironsworn,is a match,games/ironsworn,12,3,5,0,dialect
+ironsworn,goes past the cap,games/ironsworn/lantern,7,5,2,0,dialect
+ironsworn,is a fair roll,games/ironsworn/workshop,14,14,1,0,dialect
+judged-events,arrival list,games/judged events,3,1,3,0,dialect
+judged-events,blank entry,games/judged events,2,1,2,0,dialect
+judged-events,checked results,games/judged events,2,1,2,0,dialect
+judged-events,complete submission,games/judged events,6,3,3,0,dialect
+judged-events,desk audit,games/judged events,11,11,1,0,dialect
+judged-events,desk row,games/judged events,16,6,6,1,dialect
+judged-events,initial registration,games/judged events,1,1,1,0,dialect
+judged-events,named entry,games/judged events,2,1,2,0,dialect
+judged-events,ordered audit,games/judged events,15,11,4,0,dialect
+judged-events,panel entry,games/judged events,1,1,1,0,dialect
+judged-events,panel judge,games/judged events,1,1,1,0,dialect
+judged-events,panel mark,games/judged events,1,1,1,0,dialect
+judged-events,registered twice or more,games/judged events,2,1,2,0,dialect
+judged-events,registration id,games/judged events,1,1,1,0,dialect
+judged-events,registration place,games/judged events,1,1,1,0,dialect
+judged-events,trim panel,games/judged events,7,6,2,0,dialect
+judged-events,usable label,games/judged events,2,1,2,0,dialect
+judged-events,verify panel,games/judged events,9,1,6,0,dialect
+kitchen,count all,business/whole amount,3,1,3,0,dialect
+kitchen,count for,business/whole amount,16,12,3,0,dialect
+kitchen,count one,business/whole amount,1,1,1,0,dialect
+kitchen,enough left,business/whole amount,7,5,2,0,dialect
+kitchen,whole amount,business/whole amount,9,4,4,0,dialect
+ledger,closing balance,business/ledger,14,8,4,0,dialect
+ledger,dispatch delta,business/ledger,1,1,1,0,dialect
+ledger,dispatch included,business/ledger,7,3,3,0,dialect
+ledger,dispatch risk,business/ledger,12,4,5,0,dialect
+ledger,dispatch trough,business/ledger,5,2,4,0,dialect
+ledger,ever overdrawn,business/ledger,9,6,2,0,dialect
+ledger,ordered total,business/ledger,1,1,1,0,dialect
+ledger,posting amount,business/ledger,1,1,1,0,dialect
+ledger,posting sequence,business/ledger,1,1,1,0,dialect
+ledger,prefix total,business/ledger,3,1,3,0,dialect
+ledger,running balances,business/ledger,15,10,3,0,dialect
+library-circulation,circulation report,business/library circulation,9,5,3,0,dialect
+library-circulation,day is blank,business/library circulation,6,5,2,0,dialect
+library-circulation,day ready,business/library circulation,2,1,2,0,dialect
+library-circulation,due is blank,business/library circulation,6,5,2,0,dialect
+library-circulation,due ready,business/library circulation,2,1,2,0,dialect
+library-circulation,first entry,business/library circulation,1,1,1,0,dialect
+library-circulation,first seen,business/library circulation,6,1,6,0,dialect
+library-circulation,has day field,business/library circulation,2,1,2,0,dialect
+library-circulation,has due field,business/library circulation,2,1,2,0,dialect
+library-circulation,live ticket,business/library circulation,2,1,2,0,dialect
+library-circulation,loan status,business/library circulation,62,38,4,0,dialect
+library-circulation,missing day field,business/library circulation,2,1,2,0,dialect
+library-circulation,missing due field,business/library circulation,2,1,2,0,dialect
+library-circulation,overdue at close,business/library circulation,11,6,2,0,dialect
+library-circulation,queue item,business/library circulation,1,1,1,0,dialect
+library-circulation,queue place,business/library circulation,1,1,1,0,dialect
+library-circulation,scan day,business/library circulation,2,1,2,0,dialect
+library-circulation,scan due,business/library circulation,2,1,2,0,dialect
+library-circulation,scan is back,business/library circulation,2,1,2,0,dialect
+library-circulation,scan is out,business/library circulation,2,1,2,0,dialect
+library-circulation,scan kind,business/library circulation,1,1,1,0,dialect
+library-circulation,scan loan,business/library circulation,1,1,1,0,dialect
+library-circulation,scan visible,business/library circulation,3,1,3,0,dialect
+library-circulation,ticket number,business/library circulation,1,1,1,0,dialect
+library-circulation,ticket reader,business/library circulation,1,1,1,0,dialect
+library-circulation,valid scan loan,business/library circulation,6,3,3,0,dialect
+library-circulation,waiting readers,business/library circulation,10,6,4,0,dialect
+order-disputes,agreed units,business/order disputes,18,10,3,0,dialect
+order-disputes,invoice batch,business/order disputes,9,6,2,0,dialect
+order-disputes,known revision,business/order disputes,2,1,2,0,dialect
+order-disputes,known units,business/order disputes,1,1,1,0,dialect
+order-disputes,latest row,business/order disputes,4,2,2,0,dialect
+order-disputes,latest scan,business/order disputes,2,2,1,0,dialect
+order-disputes,one invoice,business/order disputes,14,11,2,0,dialect
+order-disputes,parcel key,business/order disputes,7,6,2,0,dialect
+order-disputes,parcel outcome,business/order disputes,19,11,3,0,dialect
+order-disputes,parcel results,business/order disputes,2,1,2,0,dialect
+order-disputes,read order,business/order disputes,1,1,1,0,dialect
+order-disputes,read receipt,business/order disputes,1,1,1,0,dialect
+order-disputes,read revision,business/order disputes,1,1,1,0,dialect
+order-disputes,read units,business/order disputes,1,1,1,0,dialect
+order-disputes,scan conflict,business/order disputes,11,9,2,0,dialect
+order-disputes,scan minute,business/order disputes,1,1,1,0,dialect
+order-disputes,scan state,business/order disputes,7,5,3,0,dialect
+parcel-returns,latest scan,business/parcel returns,2,2,1,0,dialect
+parcel-returns,latest scans,business/parcel returns,4,2,3,0,dialect
+parcel-returns,parcel outcome,business/parcel returns,17,10,4,0,dialect
+parcel-returns,scan minute,business/parcel returns,1,1,1,0,dialect
+parcel-returns,scan state,business/parcel returns,1,1,1,0,dialect
+population-health,came back within 30 days,healthcare/population health,1,1,1,0,dialect
+population-health,came through the er,healthcare/population health,2,1,2,0,dialect
+population-health,checked high risk members,healthcare/population health,4,3,2,0,dialect
+population-health,could have been prevented,healthcare/population health,3,1,3,0,dialect
+population-health,high risk members,healthcare/population health,1,1,1,0,dialect
+population-health,is frail,healthcare/population health,2,1,2,0,dialect
+population-health,is high risk,healthcare/population health,2,1,2,0,dialect
+population-health,is unclassified year,healthcare/population health,6,2,3,0,dialect
+population-health,fill carry base,healthcare/population health/pharmacy,7,3,4,0,dialect
+population-health,fill checked,healthcare/population health/pharmacy,8,7,2,0,dialect
+population-health,fill offset,healthcare/population health/pharmacy,2,1,2,0,dialect
+population-health,fill shifted days,healthcare/population health/pharmacy,16,9,3,0,dialect
+population-health,fill shifted end,healthcare/population health/pharmacy,8,2,5,0,dialect
+population-health,fill start,healthcare/population health/pharmacy,4,3,2,0,dialect
+population-health,fill status,healthcare/population health/pharmacy,4,3,2,0,dialect
+population-health,fill supply,healthcare/population health/pharmacy,5,5,1,0,dialect
+population-health,is paid fill,healthcare/population health/pharmacy,2,1,2,0,dialect
+population-health,pdc shifted adherent,healthcare/population health/pharmacy,6,3,2,0,dialect
+population-health,pdc shifted days,healthcare/population health/pharmacy,16,13,2,0,dialect
+population-health,pdc shifted end dates,healthcare/population health/pharmacy,10,8,2,0,dialect
+population-health,pdc shifted ratio,healthcare/population health/pharmacy,4,1,3,0,dialect
+rain-tank,check tank report,business/rain tank,46,39,4,0,dialect
+rain-tank,three day overflow,business/rain tank,43,24,9,0,dialect
+rain-tank,water left after three days,business/rain tank,41,18,9,0,dialect
+rain-tank,water left after use,business/rain tank,19,8,5,0,dialect
+rain-tank,water over full,business/rain tank,17,7,5,0,dialect
+rain-tank,water short over three days,business/rain tank,45,24,9,0,dialect
+rain-tank,water still short,business/rain tank,19,8,5,0,dialect
+receipt-replay,at newest,tables/replay,4,2,2,0,dialect
+receipt-replay,known revision,tables/replay,2,1,2,0,dialect
+receipt-replay,receipt key,tables/replay,1,1,1,0,dialect
+receipt-replay,receipt report,tables/replay,2,1,2,0,dialect
+receipt-replay,receipt rev,tables/replay,1,1,1,0,dialect
+receipt-replay,receipt units,tables/replay,1,1,1,0,dialect
+receipt-replay,resolve receipt,tables/replay,17,10,3,0,dialect
+receipt-scope,group receipts,business/receipt scope,9,6,2,0,dialect
+receipt-scope,known revision,business/receipt scope,2,1,2,0,dialect
+receipt-scope,latest row,business/receipt scope,4,2,2,0,dialect
+receipt-scope,latest units,business/receipt scope,18,10,3,0,dialect
+receipt-scope,one order,business/receipt scope,6,4,2,0,dialect
+receipt-scope,read order,business/receipt scope,1,1,1,0,dialect
+receipt-scope,read receipt,business/receipt scope,1,1,1,0,dialect
+receipt-scope,read revision,business/receipt scope,1,1,1,0,dialect
+receipt-scope,read units,business/receipt scope,1,1,1,0,dialect
+reviewer-receipts,complete vote,tables/review,6,3,3,0,dialect
+reviewer-receipts,conflicting findings,tables/review,26,12,5,0,dialect
+reviewer-receipts,different votes,tables/review,4,1,3,0,dialect
+reviewer-receipts,finding id,tables/review,4,1,3,0,dialect
+reviewer-receipts,first vote,tables/review,2,1,2,0,dialect
+reviewer-receipts,one vote,tables/review,3,1,3,0,dialect
+reviewer-receipts,plain id,tables/review,7,4,3,0,dialect
+reviewer-receipts,review verdict,tables/review,4,1,3,0,dialect
+service-hours,meter hour,business/service hours,6,6,1,0,dialect
+service-hours,service status,business/service hours,31,15,6,0,dialect
+service-hours,service verdict,business/service hours,6,5,2,0,dialect
+solar,generation over capacity,business/solar,29,19,2,0,dialect
+solar,load still short,business/solar,29,19,2,0,dialect
+solar,stored energy left,business/solar,29,18,2,0,dialect
+studio-suite,is not the picked one,studio/suite,2,1,2,0,dialect
+studio-suite,is the picked one,studio/suite,2,1,2,0,dialect
+studio-suite,missing picked field,studio/suite,3,1,3,0,dialect
+studio-suite,next level of,studio/suite,1,1,1,0,dialect
+studio-suite,checked keep only,studio/suite/answers,4,3,2,0,dialect
+studio-suite,checked leave out,studio/suite/answers,4,3,2,0,dialect
+studio-suite,how many are like it,studio/suite/answers,5,4,2,0,dialect
+studio-suite,keep only,studio/suite/answers,1,1,1,0,dialect
+studio-suite,leave out,studio/suite/answers,2,1,2,0,dialect
+studio-suite,look one level down,studio/suite/answers,3,1,3,0,dialect
+studio-suite,picked value ready,studio/suite/answers,6,4,3,0,dialect
+tabletop,is scored,games/tabletop/in character,2,1,2,0,dialect
+tabletop,action roll,games/tabletop/rules,13,3,7,0,dialect
+tabletop,is a six,games/tabletop/rules,1,1,1,0,dialect
+tabletop,is a valid die,games/tabletop/rules,4,2,3,0,dialect
+tabletop,is a valid pool,games/tabletop/rules,6,5,2,0,dialect
+tabletop,is middling,games/tabletop/rules,1,1,1,0,dialect
+tabletop,zero die action roll,games/tabletop/rules,11,5,4,0,dialect
+ticketing,cancel offer,business/ticketing,5,3,2,0,dialect
+ticketing,offer seats,business/ticketing,16,9,5,0,dialect
+ticketing,seat change,business/ticketing,12,5,3,0,dialect
+ticketing,seat counts,business/ticketing,4,1,2,0,dialect
+ticketing,seats free,business/ticketing,25,23,2,0,dialect
+ticketing,ticket change,business/ticketing,49,28,6,3,dialect
+ticketing,ticket id,business/ticketing,1,1,1,0,dialect
+ticketing,ticket is active,business/ticketing,2,1,2,0,dialect
+ticketing,ticket is retired,business/ticketing,2,1,2,0,dialect
+ticketing,ticket status,business/ticketing,1,1,1,0,dialect
+ticketing,waiting line,business/ticketing,1,1,1,0,dialect
+ticketing,waiting rank,business/ticketing,1,1,1,0,dialect
+willows,is risky,games/river bank,1,1,1,0,dialect
+willows,is safe,games/river bank,3,1,3,0,dialect
+willows,place status,games/river bank,4,1,3,0,dialect

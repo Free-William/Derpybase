@@ -1,0 +1,32 @@
+name: derpish-blocks (block and node editor over Derpish rows)
+on:
+  pull_request:
+    paths: ["modules/derpish-blocks/**", "modules/derpish/derpish.py", "modules/derpish/rows/**", "modules/derpish/packs/**", "kernel/semantic_layer.py", "kernel/test_*.py", "semantic-layer/ux/feel/library/**", "modules/process-log/flows/rows/**", ".github/workflows/derpish-blocks.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/derpish-blocks/**", "modules/derpish/rows/**", "modules/derpish/packs/**", "kernel/semantic_layer.py", "semantic-layer/ux/feel/library/**", "modules/process-log/flows/rows/**", ".github/workflows/derpish-blocks.yml"]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Rows round-trip, voices match, fits refuse, flows fold (B1-B13)
+        run: python modules/derpish-blocks/blocks.py check
+      - name: Page built from the rows is the one committed
+        run: |
+          python modules/derpish-blocks/blocks.py build
+          git diff --exit-code -- modules/derpish-blocks/views/blocks.html modules/derpish-blocks/views/outline.csv
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Editor core equals Python, and the page works in a browser (both takes)
+        run: node modules/derpish-blocks/test_editor.js

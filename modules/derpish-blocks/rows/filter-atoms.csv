@@ -1,0 +1,16 @@
+atom,pattern,says,slots,why
+has,^has\((?P<a>[\w.:-]+)\)$,has a {a},a,The key has a value for the attribute.
+lacks,^lacks\((?P<a>[\w.:-]+)\)$,has no {a},a,"The key has no value for it: exact on a tall store, because it is a set difference."
+held,^held\((?P<a>[\w.:-]+)\)$,{a} is held,a,The value exists but waits at the gate.
+origin,^origin\((?P<a>[\w.:-]+)\) = (?P<v>\S+)$,{a} came from {v},a|v,"Where the value came from (observed, inferred, inherited, supplied)."
+approval,^approval\((?P<a>[\w.:-]+)\) = (?P<v>\S+)$,{a} is {v},a|v,Approved or proposed.
+anyattr,^anyattr\((?P<a>[\w.:-]+)=(?P<v>[^)]+)\)$,any attribute whose {a} is {v},a|v,Matches through the dictionary (any money attribute and so on).
+flag,^flag\((?P<a>[\w.:-]+)\)$|^flag:(?P<b>[\w.:-]+)$,in the saved flag {a},a,A named saved key set (key flag).
+first_seen,"^first_seen\((?P<a>[\w.:-]+), *(?P<v>[\w.:-]+)\)$",{a} first seen within {v},a|v,First approved appearance in a window.
+under,"^under\((?P<a>[\w.:-]+), *(?P<v>[^)]+)\)$",{a} is {v} or below it,a|v,A node of a tree and everything under it.
+valueset,"^(?P<a>[\w.:-]+) in valueset\((?P<v>[^)]+)\)$",{a} is in the value set {v},a|v,Membership in a named value set.
+within,^(?P<a>[\w.:-]+) within (?P<v>\d+ (?:days|months|years))$,{a} within the last {v},a|v,A date in the window ending on the as-of day.
+in,^(?P<a>[\w.:-]+) in \( (?P<v>[^)]*) \)$,{a} is one of {v},a|v,Any of a few values.
+via_cmp,^(?P<a>(?:count_|sum_|min_|max_)?via)\((?P<p>.+)\) (?P<op>!=|<=|>=|=|<|>) (?P<v>\S+)$,go through {p}: {a} {op} {v},p|a|op|v,"A path through relationships, compared at the end (or counted, summed)."
+via,^via\((?P<p>.+)\)$,reaches anything through {p},p,Keys that reach anything along the path.
+cmp,^(?P<a>[\w.:-]+) (?P<op>!=|<=|>=|=|<|>) (?P<v>.+)$,{a} {op} {v},a|op|v,"A plain comparison (= != < <= > >=)."

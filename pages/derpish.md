@@ -57,4 +57,5 @@ An experiment, built as a pack: nothing in the kernel changes. [The Derpish modu
 |---|---|---|
 | [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Brain Carnival](brain-carnival.md) |
 | [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Brain Carnival](brain-carnival.md) |
+| [Derpish blocks](../modules/derpish-blocks/README.md) | Every Derpish program as nested blocks and wired nodes over the same rows, plus filter, effect and workflow blocks |  |
 <!-- parts:end -->

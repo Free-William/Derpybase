@@ -1,0 +1,14 @@
+check,says,why
+B1,Every program at every scope goes rows -> blocks -> rows exactly (names and order included),"The blocks are a view over the rows, never a second copy. If a block edit can't come back as the same rows, the view is lying."
+B2,The sentences the blocks show equal derpish.render_steps in every voice,"Derpish's point is that the English is the code. The block view must say exactly the same thing, in the core, little and butler voices."
+B3,Every slot kind has a fits row and every gives kind a shape row,A word with no shape can't be drawn; a slot with no fits row can't refuse anything.
+B4,The shape clashes found in today's programs equal rows/misfits.csv,"Clashes are findings (App Inventor's warning counter). Listing them keeps them visible, and a new one fails the check until someone looks."
+B5,Known-bad drops are refused by the fits rows,Every check needs a known-bad input it must reject (spec 15.1 pilot rule).
+B6,Every key-set filter in the kernel tests goes text -> nested blocks -> text and the kernel's parser reads the same names,"Will: nested blocks for semantic-layer filters. The kernel grammar always nested; the blocks make the nesting visible without counting parentheses."
+B7,Every filter piece is a named atom block,An unknown piece would show as raw text; each atom kind needs a row.
+B8,Every feel-library pattern goes row -> effect blocks -> row exactly,Will: blocks for visual effects. One row per effect stays the only copy.
+B9,Effect blocks refuse channels an element never takes,"A bar's length is its value, so a bar never scales about its centre (elements.csv never). The block refuses instead of letting the chart lie."
+B10,Recorded runs come from the real interpreter and every traced value lands on a block,"Stepping through a run shows real values, with no second interpreter in the browser that could drift."
+B11,Rows are rectangular and checks.csv lists exactly the checks that ran,Keeps the rows honest.
+B12,Every business-workflow box (process flows) draws as a node and every flow gets a verdict on folding into blocks,"Will, 2027-01-01 05:26Z: adding business workflow 'is either going to work perfectly or be a big complication'. This measures which, per flow, and refuses a loop with no stop."
+B13,"Both takes keep block text at 4.5:1 or better on every family colour, and page ink on the page","Project rule: keep it accessible, good contrast in every take (Will, 2026-12-04)."

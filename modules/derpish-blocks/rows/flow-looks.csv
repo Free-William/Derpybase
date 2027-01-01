@@ -1,0 +1,6 @@
+level,family,says,why
+checked,tests,checked: code or a row check fails when this box is skipped,Held by something that fails loudly: the strongest.
+recorded,days,"recorded: a record is kept, nothing checks it","Evidence exists, but nobody is stopped."
+ask,flow,ask: another agent is asked,Held by someone else's attention.
+reminder,piles,reminder: a gate prints it,"Printed, not enforced."
+none,things,none: only habit holds it,Nothing holds it. The node is drawn with a dashed red edge so the weak boxes stand out.

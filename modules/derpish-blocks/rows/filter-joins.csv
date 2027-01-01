@@ -1,0 +1,5 @@
+join,says,shape,why
+and,all of these,mouth,"Every piece inside must hold. A mouth that takes any number of tests: the nested blocks the kernel's grammar always allowed, drawn so you can see the grouping instead of counting parentheses."
+or,any of these,mouth,At least one piece inside holds.
+not,not this,mouth,"Leaves out what is inside. One piece only."
+hop,"where the step reaches ...",mouth,"A hop filter in braces: a whole key set on the kind the step reaches, nested as deep as you like (Round F)."

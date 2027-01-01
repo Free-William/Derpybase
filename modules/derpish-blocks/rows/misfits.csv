@@ -1,0 +1,4 @@
+program,scope,word,slot,gives,note
+drums as one thing,music/groovy,plus,number,list,"'plus' says it takes number|number, but here it joins two piles. The block view shows the clash at once: either plus gets a pile reading in words.csv, or these programs say 'put together'."
+ticket change,business/ticketing,plus,number,list,Same as above: plus used to join piles.
+desk row,games/judged events,unsure as,text,list,"'unsure as' takes one text reason, but gets a pile of reasons here."

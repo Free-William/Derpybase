@@ -59,6 +59,51 @@ WHEN = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
 WAKE = re.compile(r'^(pr:\d+|date:\d{4}-\d\d-\d\d|item:[\w.-]+=[a-z|]+|file:[\w./ -]+)$')
 
 
+def safe_repo_path(rel):
+    """Return an absolute path inside REPO for a relative repo path, or None if it escapes."""
+    if not rel or rel.startswith('/') or '\\' in rel or ':' in rel:
+        return None
+    parts = rel.split('/')
+    if any(p in ('', '.', '..') for p in parts):
+        return None
+    root = os.path.realpath(REPO)
+    full = os.path.realpath(os.path.join(root, *parts))
+    try:
+        if os.path.commonpath([root, full]) != root or full == root:
+            return None
+    except ValueError:
+        return None
+    return full
+
+
+def wake_problem(val, item_id, lanes, items):
+    """Return a plain reason if wake_on is malformed or untestable, else None."""
+    if not WAKE.match(val):
+        return 'wake_on %r is not pr:N, date:YYYY-MM-DD, item:ID=status or file:path' % val
+    k, _, v = val.partition(':')
+    if k == 'pr':
+        if int(v) <= 0:
+            return 'wake_on %r needs a positive PR number' % val
+    elif k == 'date':
+        try:
+            datetime.datetime.strptime(v, '%Y-%m-%d')
+        except ValueError:
+            return 'wake_on %r is not a real calendar date' % val
+    elif k == 'item':
+        target, _, sts = v.partition('=')
+        parts = sts.split('|')
+        if target == item_id:
+            return 'wake_on %r cannot wait on itself' % val
+        if target not in items:
+            return 'wake_on %r names unknown item %r' % (val, target)
+        if not parts or any(s not in lanes for s in parts):
+            return 'wake_on %r has an unknown status lane in %r' % (val, sts)
+    elif k == 'file':
+        if safe_repo_path(v) is None:
+            return 'wake_on %r must be a relative path inside the repository' % val
+    return None
+
+
 def when(s):
     """A log time as a datetime, or None when it is not a real UTC second (2026-02-30T99:99:99Z has the shape, not the date)."""
     if not WHEN.match(s or ''): return None
@@ -112,6 +157,7 @@ def check(T):
         if not r['max_hours'].isdigit(): bad.append('sweeps %s: max_hours %r is not a whole number' % (r['id'], r['max_hours']))
         for c in r['match'].split(';'):
             if not MATCH.match(c): bad.append('sweeps %s: %r is not a match term' % (r['id'], c))
+    log_items = {r['item'] for r in T['log'] if r['item']}
     for n, r in enumerate(T['log'], 2):
         if not when(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
         if not r['item']: bad.append('log line %d: the item id is empty' % n)
@@ -120,7 +166,9 @@ def check(T):
         if r['attr'] == 'area' and r['value'] not in areas: bad.append('log line %d: area %r is not in areas.csv' % (n, r['value']))
         if r['attr'] in ('owner', 'needs', 'guild') and r['value'] and r['value'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['value']))
         if r['attr'] == 'status' and r['value'] not in lanes: bad.append('log line %d: status %r is not a lane' % (n, r['value']))
-        if r['attr'] == 'wake_on' and r['value'] and not WAKE.match(r['value']): bad.append('log line %d: wake_on %r is not pr:N, date:YYYY-MM-DD, item:ID=status or file:path' % (n, r['value']))
+        if r['attr'] == 'wake_on' and r['value']:
+            wp = wake_problem(r['value'], r['item'], lanes, log_items)
+            if wp: bad.append('log line %d: %s' % (n, wp))
     return bad
 
 
@@ -165,8 +213,8 @@ def fold(T):
                     it['result'] = ''
                 if v == 'open':
                     it['owner'] = ''            # a released claim is up for grabs again, with nobody holding it
-                if cur == 'blocked':            # that wait is over: its re-check must not vouch for the next one (S1)
-                    it.pop('rechecked', None); it.pop('found', None)
+                if cur == 'blocked':            # that wait is over: its re-check and wake_on must not vouch for the next one (S1, S9, S10)
+                    it.pop('rechecked', None); it.pop('found', None); it.pop('wake_on', None)
                 it['status'] = v
                 if v in ('checked', 'dropped'):
                     it['closed'] = r['at']
@@ -230,7 +278,7 @@ def build():
         if page.count(k) != 1: raise SystemExit('page.html should have %s once, not %d times' % (k, page.count(k)))
     # one pass over page.html only: a title or a script that says /*JS*/ is text, never another marker to expand
     page = re.sub('|'.join(re.escape(k) for k in parts), lambda m: parts[m.group(0)], page)
-    with open(OUT, 'w', encoding='utf-8') as fh:
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(page)
     print('wrote %s: %d items, %d rows, 0 held' % (os.path.relpath(OUT), len(items), len(T['log'])))
 
@@ -252,7 +300,9 @@ def woke(cond, ctx):
     if k == 'item':
         i, _, sts = v.partition('=')
         return ctx['items'].get(i, {}).get('status') in sts.split('|')
-    if k == 'file': return os.path.exists(os.path.join(REPO, v))
+    if k == 'file':
+        full = safe_repo_path(v)
+        return full is not None and os.path.exists(full)
     return False
 
 
@@ -315,9 +365,9 @@ def main(argv=None):
     sub.add_parser('build')
     f = sub.add_parser('fold'); f.add_argument('--json', action='store_true')
     a = sub.add_parser('add'); a.add_argument('title'); a.add_argument('--area', required=True); a.add_argument('--by', default='will')
-    a.add_argument('--id'); a.add_argument('--after', action='append', default=[]); a.add_argument('--needs'); a.add_argument('--ask'); a.add_argument('--options')
+    a.add_argument('--id'); a.add_argument('--after', action='append', default=[]); a.add_argument('--needs'); a.add_argument('--ask'); a.add_argument('--options'); a.add_argument('--wake-on')
     m = sub.add_parser('move'); m.add_argument('id'); m.add_argument('status'); m.add_argument('--by', default='claude')
-    m.add_argument('--result'); m.add_argument('--blocked-on'); m.add_argument('--note')
+    m.add_argument('--result'); m.add_argument('--blocked-on'); m.add_argument('--note'); m.add_argument('--wake-on')
     w = sub.add_parser('answer'); w.add_argument('id'); w.add_argument('option'); w.add_argument('--by', default='will')
     i = sub.add_parser('import'); i.add_argument('file')
     c = sub.add_parser('recheck'); c.add_argument('id'); c.add_argument('found'); c.add_argument('--by', default='claude')
@@ -363,9 +413,10 @@ def main(argv=None):
         rows =[[t, o.by, iid, 'title', o.title], [t, o.by, iid, 'area', o.area], [t, o.by, iid, 'status', 'open']]
         rows += [[t, o.by, iid, 'after', x] for x in o.after]
         if o.needs: rows += [[t, o.by, iid, 'needs', o.needs], [t, o.by, iid, 'ask', o.ask or ''], [t, o.by, iid, 'options', o.options or 'Yes|No']]
+        if o.wake_on: rows.append([t, o.by, iid, 'wake_on', o.wake_on])
         return append(rows)
     if o.cmd == 'move':
-        rows = [[t, o.by, o.id, k, v] for k, v in (('result', o.result), ('blocked_on', o.blocked_on), ('note', o.note)) if v]
+        rows = [[t, o.by, o.id, k, v] for k, v in (('result', o.result), ('blocked_on', o.blocked_on), ('note', o.note), ('wake_on', o.wake_on)) if v]
         return append(rows + [[t, o.by, o.id, 'status', o.status]])
     if o.cmd == 'answer':
         return append([[t, o.by, o.id, 'answer', o.option]])

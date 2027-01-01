@@ -44,7 +44,7 @@ function fold(log){
         if ((v === 'claimed' || v === 'running') && !it.owner) it.owner = who;
         if (v === 'running' && cur === 'done') it.result = '';
         if (v === 'open') it.owner = '';
-        if (cur === 'blocked'){ delete it.rechecked; delete it.found; }
+        if (cur === 'blocked'){ delete it.rechecked; delete it.found; delete it.wake_on; }
         it.status = v;
         if (v === 'checked' || v === 'dropped') it.closed = r.at; else delete it.closed;
       }
@@ -337,7 +337,7 @@ function renderDrawer(){
       ${it.guild ? `<dt>Guild</dt><dd>${av(it.guild, 1)} ${esc(WHO[it.guild].name)}</dd>` : ''}
       <dt>Goal</dt><dd><select id="darea">${AREAS.map(x => `<option value="${x.area}"${x.area === it.area ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></dd>
       ${it.link.length ? `<dt>Links</dt><dd class="meta">${it.link.map(prLink).join('')}</dd>` : ''}
-      ${it.result ? `<dt>Result</dt><dd>${esc(it.result)}</dd>` : ''}${it.blocked_on && it.status === 'blocked' ? `<dt>Waits on</dt><dd>${esc(it.blocked_on)}</dd>` : ''}${it.note ? `<dt>Note</dt><dd>${esc(it.note)}</dd>` : ''}</dl>
+      ${it.result ? `<dt>Result</dt><dd>${esc(it.result)}</dd>` : ''}${it.blocked_on && it.status === 'blocked' ? `<dt>Waits on</dt><dd>${esc(it.blocked_on)}</dd>` : ''}${it.wake_on ? `<dt>Wake on</dt><dd><code>${esc(it.wake_on)}</code></dd>` : ''}${it.note ? `<dt>Note</dt><dd>${esc(it.note)}</dd>` : ''}</dl>
     ${it.after.length ? `<h4>Waits on</h4>${it.after.map(x => F.items[x] ? `<div class="dep" data-goto="${esc(x)}">${dot(F.items[x])} ${esc(F.items[x].title)}</div>` : '').join('')}` : ''}
     <h4>Steps ${it.step.length ? `<span class="badge">${it.step.filter(s => it.stepdone.includes(s)).length}/${it.step.length}</span>` : ''}</h4>
     <ul class="steps">${it.step.map(s => `<li class="${it.stepdone.includes(s) ? 'done' : ''}"><input type="checkbox" data-step="${esc(s)}" ${it.stepdone.includes(s) ? 'checked' : ''} id="st-${esc(btoa(unescape(encodeURIComponent(s))).replace(/=/g, ''))}"><span>${esc(s)}</span></li>`).join('')}</ul>

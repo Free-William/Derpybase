@@ -35,5 +35,11 @@ tasks.py,"encoding='utf-8-sig') as fh:          #","encoding='utf-8') as fh:    
 tasks.py,"it.pop('asked_again', None)     #",pass     #,TSK-S5-01: an answer clears the repeat count
 tasks.py,if k == 'pr': return ctx['open'] is not None and int(v) not in ctx['open'],if k == 'pr': return int(v) not in (ctx['open'] or ()),a pr: wake must not fire when no PR list was fetched
 tasks.py,if k == 'date': return ctx['at'][:10] >= v,if k == 'date': return True,a date wake fires only on or after its day
-tasks.py,"if k == 'file': return os.path.exists(os.path.join(REPO, v))",if k == 'file': return True,a file wake fires only when the file exists
-tasks.py,if r['attr'] == 'wake_on' and r['value'] and not WAKE.match(r['value']):,if False:,a wake_on the sweep cannot test is refused
+tasks.py,"if k == 'file':\n        full = safe_repo_path(v)\n        return full is not None and os.path.exists(full)","if k == 'file': return True",a file wake fires only when the file exists inside REPO
+tasks.py,"wp = wake_problem(r['value'], r['item'], lanes, log_items)",wp = None,a wake_on the sweep cannot test is refused
+tasks.py,datetime.datetime.strptime(v, '%Y-%m-%d'),pass,a wake_on date must be a real calendar date
+tasks.py,if target == item_id:,if False:,a wake_on item cannot wait on itself
+tasks.py,if target not in items:,if False:,a wake_on item must exist in the log
+tasks.py,if not parts or any(s not in lanes for s in parts):,if False:,a wake_on item status must be a valid lane
+tasks.py,"if any(p in ('', '.', '..') for p in parts):",if False:,a wake_on file cannot traverse outside REPO
+tasks.py,"it.pop('rechecked', None); it.pop('found', None); it.pop('wake_on', None)","it.pop('rechecked', None); it.pop('found', None)",leaving blocked clears stale wake_on

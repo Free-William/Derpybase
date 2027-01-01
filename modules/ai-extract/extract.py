@@ -414,9 +414,9 @@ def cmd_score(args):
     summ = {}
     for x in results:
         k = (x["model"], x["arm"])
-        s = summ.setdefault(k, {"model": k[0], "arm": k[1], "right": 0, "of": 0, "wrong_flagged": 0, "wrong": 0, "right_flagged": 0, "errors": 0})
+        s = summ.setdefault(k, {"model": k[0], "arm": k[1], "right": 0, "of": 0, "wrong_flagged": 0, "wrong": 0, "right_flagged": 0, "errors": 0, "unasked": 0})
         if x["gate"] in ("error", "unasked"):
-            s["errors"] += 1
+            s["errors" if x["gate"] == "error" else "unasked"] += 1
             continue
         s["of"] += 1
         flagged = bool(x["gate"]) and x["gate"] != "missing"
@@ -427,7 +427,7 @@ def cmd_score(args):
             s["wrong"] += 1
             s["wrong_flagged"] += flagged
     with open(os.path.join(args.dir, "summary.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, ["model", "arm", "right", "of", "wrong", "wrong_flagged", "right_flagged", "errors"])
+        w = csv.DictWriter(f, ["model", "arm", "right", "of", "wrong", "wrong_flagged", "right_flagged", "errors", "unasked"])
         w.writeheader()
         for k in sorted(summ):
             w.writerow(summ[k])
@@ -449,13 +449,17 @@ def cmd_run(args):
                 req = urllib.request.Request(args.v1.rstrip("/") + "/chat/completions", body, {"Content-Type": "application/json"})
                 try:
                     text = json.load(urllib.request.urlopen(req, timeout=args.timeout))["choices"][0]["message"]["content"]
-                except Exception as e:
-                    text = '{"q": "%s", "refuse": "", "error": "%s"}' % (q["id"], str(e)[:80].replace('"', "'"))
-                m = re.findall(r"\{.*\}", re.sub(r"<think>.*?</think>", "", text, flags=re.S), re.S)
-                try:
-                    a = json.loads(m[-1]) if m else {}
-                except ValueError:
-                    a = {}
+                except Exception as e:  # built as a dict, never parsed: any exception text stays a server error
+                    a = {"refuse": "", "error": " ".join(str(e).split())[:120] or type(e).__name__}
+                else:
+                    m = re.findall(r"\{.*\}", re.sub(r"<think>.*?</think>", "", text, flags=re.S), re.S)
+                    try:
+                        a = json.loads(m[-1]) if m else {}
+                    except ValueError:
+                        a = {}
+                    if not isinstance(a, dict):
+                        a = {}
+                    a.pop("error", None)  # only the server can fail a row
                 a["q"] = q["id"]
                 a["seconds"] = round(time.time() - t0, 1)
                 out.write(json.dumps(a) + "\n")

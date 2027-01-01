@@ -1,7 +1,7 @@
-model,arm,right,of,wrong,wrong_flagged,right_flagged,errors
-haiku,extract,20,20,0,0,3,0
-haiku,full,20,20,0,0,0,0
-haiku,schema,10,20,10,3,3,0
-sonnet,extract,18,20,2,0,0,0
-sonnet,full,20,20,0,0,0,0
-sonnet,schema,13,20,7,7,3,0
+model,arm,right,of,wrong,wrong_flagged,right_flagged,errors,unasked
+haiku,extract,20,20,0,0,3,0,0
+haiku,full,20,20,0,0,0,0,0
+haiku,schema,10,20,10,3,3,0,0
+sonnet,extract,18,20,2,0,0,0,0
+sonnet,full,20,20,0,0,0,0,0
+sonnet,schema,13,20,7,7,3,0,0

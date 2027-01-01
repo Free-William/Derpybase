@@ -46,6 +46,10 @@ class Extract(unittest.TestCase):
         got = hashlib.sha256(open(os.path.join(HERE, "out", "truth.csv"), "rb").read()).hexdigest()
         for run in ("r1", "r2"):
             self.assertEqual(got, extract.rows(os.path.join(HERE, "trials", run, "seal.csv"))[0]["sha256"])
+        subprocess.run([sys.executable, os.path.join(HERE, "extract.py"), "truth", "--set", "gemini"], check=True, capture_output=True)
+        seal = {x["file"]: x["sha256"] for x in extract.rows(os.path.join(HERE, "trials", "r3", "seal.csv"))}
+        for f in ("out/truth-gemini.csv", "rows/questions-gemini.csv", "trials/r3/prompt-schema.md", "trials/r3/prompt-extract.md", "trials/r3/prompt-full.md"):
+            self.assertEqual(hashlib.sha256(open(os.path.join(HERE, f), "rb").read()).hexdigest(), seal[f], f)
 
     def test_pack_is_the_superset(self):
         """The main layer (pack) holds every kind and attribute any projection reads, and every id an AI extract cites."""
@@ -74,7 +78,7 @@ class Extract(unittest.TestCase):
             f.write("\n".join(json.dumps(x) for x in lines))
         extract.cmd_score(types.SimpleNamespace(dir=d, set=""))
         s = extract.rows(os.path.join(d, "summary.csv"))[0]
-        self.assertEqual((s["right"], s["of"], s["errors"]), ("1", "1", str(len(qs) - 1)))
+        self.assertEqual((s["right"], s["of"], s["errors"], s["unasked"]), ("1", "1", "1", str(len(qs) - 2)))
 
     def test_cites_checked_against_own_block(self):
         text = open(os.path.join(HERE, "trials", "r3", "prompt-extract.md"), encoding="utf-8").read()
@@ -84,11 +88,28 @@ class Extract(unittest.TestCase):
         self.assertNotIn("gw-stays.reason", blocks["G06"])  # cohorts block: no stays table, so a stays cite is flagged
 
     def test_scores_reproduce(self):
-        for run in ("r1", "r2"):
+        for run, qset in (("r1", []), ("r2", []), ("r3", ["--set", "gemini"])):
             d = os.path.join(HERE, "trials", run)
-            before = open(os.path.join(d, "summary.csv")).read()
-            subprocess.run([sys.executable, os.path.join(HERE, "extract.py"), "score", d], check=True, capture_output=True)
-            self.assertEqual(before, open(os.path.join(d, "summary.csv")).read())
+            before = [open(os.path.join(d, f)).read() for f in ("summary.csv", "results.csv")]
+            subprocess.run([sys.executable, os.path.join(HERE, "extract.py"), "score", d] + qset, check=True, capture_output=True)
+            self.assertEqual(before, [open(os.path.join(d, f)).read() for f in ("summary.csv", "results.csv")], run)
+
+    def test_run_keeps_any_exception_as_error_and_stops(self):
+        """Claude/Codex DERPY recheck: an exception text with backslashes or newlines must stay a server error."""
+        import json, tempfile, types
+        from unittest import mock
+        d = tempfile.mkdtemp()
+        boom = OSError('[WinError 10061] "C:\\ollama\\x"\nrefused\tnow')
+        with mock.patch.object(extract.urllib.request, "urlopen", side_effect=boom):
+            rc = extract.cmd_run(types.SimpleNamespace(dir=d, set="", arms="full", model="m", v1="http://x/v1",
+                                                       max_tokens=10, timeout=1, max_errors=3))
+        self.assertEqual(rc, 2)
+        rows_ = [json.loads(x) for x in open(os.path.join(d, "answers-m-full.jsonl"))]
+        self.assertEqual(len(rows_), 3)
+        self.assertTrue(all(r.get("error") for r in rows_))
+        extract.cmd_score(types.SimpleNamespace(dir=d, set=""))
+        s = extract.rows(os.path.join(d, "summary.csv"))[0]
+        self.assertEqual((s["of"], s["errors"], s["unasked"]), ("0", "3", str(len(extract.questions()) - 3)))
 
 
 if __name__ == "__main__":

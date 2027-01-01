@@ -74,6 +74,9 @@ def receive(s):
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):
             if r["feed"] in s:
                 raise ValueError("multiple deliveries for " + r["feed"])
+            for line_no, row in zip(source_lines, rows, strict=True):
+                if None in row:
+                    raise ValueError("extra columns in %s at line %d" % (name, line_no))
             s[r["feed"]] = rows
             # Use the CSV record's ending physical line, as in the receive hold.
             if source_lines and source_lines[-1] != len(rows) + 1:
@@ -361,6 +364,9 @@ def _canon(value):
     C86 ENT-02 found sorting inside it let swapped buster/feed columns sign the same.
     The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
     if isinstance(value, dict):
+        if any(not isinstance(k, str) for k in value):
+            return [[k, _canon(v)] for k, v in sorted(
+                value.items(), key=lambda kv: (kv[0] is not None, "" if kv[0] is None else str(kv[0])))]
         return {k: _canon(v) for k, v in value.items()}
     if isinstance(value, tuple):
         return [_canon(v) for v in value]

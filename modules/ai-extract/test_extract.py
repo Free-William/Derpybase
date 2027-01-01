@@ -88,7 +88,7 @@ class Extract(unittest.TestCase):
         self.assertNotIn("gw-stays.reason", blocks["G06"])  # cohorts block: no stays table, so a stays cite is flagged
 
     def test_scores_reproduce(self):
-        for run, qset in (("r1", []), ("r2", []), ("r3", ["--set", "gemini"])):
+        for run, qset in (("r1", []), ("r2", []), ("r3", ["--set", "gemini"]), ("r3-small", ["--set", "gemini"])):
             d = os.path.join(HERE, "trials", run)
             before = [open(os.path.join(d, f)).read() for f in ("summary.csv", "results.csv")]
             subprocess.run([sys.executable, os.path.join(HERE, "extract.py"), "score", d] + qset, check=True, capture_output=True)
@@ -102,7 +102,7 @@ class Extract(unittest.TestCase):
         boom = OSError('[WinError 10061] "C:\\ollama\\x"\nrefused\tnow')
         with mock.patch.object(extract.urllib.request, "urlopen", side_effect=boom):
             rc = extract.cmd_run(types.SimpleNamespace(dir=d, set="", arms="full", model="m", v1="http://x/v1",
-                                                       max_tokens=10, timeout=1, max_errors=3))
+                                                       max_tokens=10, timeout=1, max_errors=3, extra="", label=""))
         self.assertEqual(rc, 2)
         rows_ = [json.loads(x) for x in open(os.path.join(d, "answers-m-full.jsonl"))]
         self.assertEqual(len(rows_), 3)

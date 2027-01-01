@@ -439,16 +439,19 @@ def cmd_run(args):
     os.makedirs(args.dir, exist_ok=True)
     arms = args.arms.split(",")
     for arm in arms:
-        path = os.path.join(args.dir, "answers-%s-%s.jsonl" % (re.sub(r"[^\w.]+", "_", args.model), arm))
+        path = os.path.join(args.dir, "answers-%s-%s.jsonl" % (re.sub(r"[^\w.]+", "_", args.model + (("+" + args.label) if args.label else "")), arm))
         errors_in_row = 0
         with open(path, "a", encoding="utf-8") as out:
             for q in questions(args.set):
                 prompt = "%s\n\n%s\n\nQUESTION %s: %s\nReply with the one JSON line only." % (contract_text(), context_for(arm, q["recipe"]), q["id"], q["question"])
-                body = json.dumps({"model": args.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": args.max_tokens}).encode()
+                req_body = {"model": args.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": args.max_tokens}
+                req_body.update(json.loads(args.extra or "{}"))  # a treatment, e.g. {"reasoning_effort": "none"}: label it with --label
+                body = json.dumps(req_body).encode()
                 t0 = time.time()
                 req = urllib.request.Request(args.v1.rstrip("/") + "/chat/completions", body, {"Content-Type": "application/json"})
                 try:
-                    text = json.load(urllib.request.urlopen(req, timeout=args.timeout))["choices"][0]["message"]["content"]
+                    choice = json.load(urllib.request.urlopen(req, timeout=args.timeout))["choices"][0]
+                    text, stop = choice["message"].get("content") or "", choice.get("finish_reason") or ""
                 except Exception as e:  # built as a dict, never parsed: any exception text stays a server error
                     a = {"refuse": "", "error": " ".join(str(e).split())[:120] or type(e).__name__}
                 else:
@@ -460,6 +463,10 @@ def cmd_run(args):
                     if not isinstance(a, dict):
                         a = {}
                     a.pop("error", None)  # only the server can fail a row
+                    if "q" in a and str(a["q"]) != q["id"]:
+                        a["q_model"] = a["q"]  # kept: the model named another question
+                    if stop and stop != "stop":
+                        a["stop"] = stop  # e.g. length: the token budget ran out (often on thinking)
                 a["q"] = q["id"]
                 a["seconds"] = round(time.time() - t0, 1)
                 out.write(json.dumps(a) + "\n")
@@ -485,6 +492,8 @@ def main():
     p.add_argument("dir")
     p.add_argument("--set", default="")
     p.add_argument("--max-errors", type=int, default=3, help="stop after this many server errors in a row")
+    p.add_argument("--extra", default="", help='JSON merged into each request body (a treatment), e.g. {"reasoning_effort": "none"}')
+    p.add_argument("--label", default="", help="treatment name added to the model in file names, e.g. nothink")
     p.add_argument("--v1", required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--arms", default="schema,extract,full")

@@ -85,6 +85,19 @@ recipe, which has no stays table. Haiku got them right only because the batch pr
 recipe can starve a question, and per-question routing matters (F9). The gate now catches that leak: citations are
 checked against the context block each question was asked under, so Haiku's three stays cites are flagged (F12).
 
+Small local models ran the same blind set on BEAST (Codex, one question per request,
+[`trials/r3-small`](trials/r3-small/)):
+
+| Model | Schema only | Task extract | Whole layer |
+|---|---|---|---|
+| gemma4:e2b | 3/20 | 10/20 | 13/20 |
+| phi4-mini | 1/20 | 3/20 | 1/20 |
+| qwen3.5 4b / 9b | 1 / 0 | 2 / 2 | 2 / 1 |
+| qwen3.5 0.8b / 2b | 0 | 0 | 0 |
+
+The extract lifts Gemma a lot. Most Qwen rows are empty because thinking spent the whole 1,200-token budget (F15), so
+those scores measure the budget, not the extract. Phi wrote the extract's dashed ids as table names (F16).
+
 The answer gate catches 6 of r1's 14 wrong answers with one false flag, after two checks were added from r1's misses
 (G5 empty result, R13 exact labels). Most remaining misses are wrong filters that only the meaning rows prevent.
 

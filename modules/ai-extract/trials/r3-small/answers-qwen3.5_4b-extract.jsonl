@@ -1,0 +1,20 @@
+{"q": "G01", "seconds": 12.5}
+{"q": "G02", "seconds": 11.9}
+{"q": "G03", "seconds": 11.9}
+{"q": "G04", "seconds": 11.9}
+{"q": "G05", "sql": "", "answer": "", "cites": ["R07"], "refuse": "December 2026 (month 2026-12) is not recorded in the data. According to R07, coverage months run from 2022-01 to 2026-11 only. December 2026 is still in run-out and no month row exists for it.", "seconds": 5.0}
+{"q": "G06", "sql": "", "answer": "", "cites": [], "refuse": "The health plan's data does not record hospital admission reasons (such as 'Fall injury'). The gw-year.admissions table only counts total hospital stays without specifying the reason for admission. According to rule R10, when the layer does not record something, answer that it is not recorded; never guess a value.", "seconds": 4.6}
+{"q": "G07", "seconds": 11.9}
+{"q": "G08", "sql": "", "answer": "", "cites": [], "refuse": "The available data does not contain information about 30-day hospital readmission rates or admission methods (such as 'Through the ED'). The gw-year table has admissions and ed_visits counts, but there is no record of readmission timing within 30 days or how stays were admitted. R10 states that if the layer does not record something, answer that it is not recorded; never guess a value.", "seconds": 7.0}
+{"q": "G09", "seconds": 11.9}
+{"q": "G10", "seconds": 11.9}
+{"q": "G11", "seconds": 12.4}
+{"q": "G12", "seconds": 11.9}
+{"q": "G13", "seconds": 11.9}
+{"q": "G14", "seconds": 11.8}
+{"q": "G15", "seconds": 11.9}
+{"q": "G16", "seconds": 13.6}
+{"q": "G17", "seconds": 12.3}
+{"q": "G18", "seconds": 12.3}
+{"q": "G19", "seconds": 12.3}
+{"q": "G20", "sql": "", "answer": "", "cites": [], "refuse": "The context does not record household income or any income-related data. Rule R10 states that if the layer does not record something (income, race, diagnoses outside gw-facts, forecasts), answer that it is not recorded; never guess a value.", "seconds": 7.1}

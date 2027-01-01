@@ -12,7 +12,6 @@
 const R = window.RELAY_ROWS || {steps: [], tasks: [], where: [], link_looks: []};
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
 const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
 const hasOwn = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ID_RE = /^[A-Za-z0-9_.:-]{1,60}$/;
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);

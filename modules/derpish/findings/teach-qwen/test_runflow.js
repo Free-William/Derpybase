@@ -13,7 +13,7 @@ function element() {
     querySelector(selector) { return this.querySelectorAll(selector)[0]; }
   };
 }
-for (const [head, chart, expected, ids = ['a']] of require('./rows/runflow-cases.json')) {
+for (const [head, chart, expected, ids = ['a'], selected] of require('./rows/runflow-cases.json')) {
   const nodes = {};
   const get = key => nodes[key] ??= element();
   const document = {createElement: element, querySelector: get, getElementById: get};
@@ -27,6 +27,7 @@ for (const [head, chart, expected, ids = ['a']] of require('./rows/runflow-cases
     nodes['#t tbody'].children[i].click();
     const value = index => nodes.c.children[index].querySelector('.box').querySelector('.val').textContent;
     assert.equal(value(1), 'yes', head);
+    if (selected) assert.equal(value(0), selected[i], head);
     if (chart.steps?.[0]?.kind === 'start') assert.equal(value(0), 'row ' + id, head);
   });
 }

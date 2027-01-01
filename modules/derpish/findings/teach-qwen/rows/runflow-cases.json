@@ -9,6 +9,8 @@
   ["empty table", {"steps":[{"kind":"end","name":"answer"}],"passes":{}}, "Unavailable", []],
   ["partial table", {"steps":[{"kind":"end","name":"answer"}],"passes":{"a":{"answer":"yes"},"b":{}}}, "Unavailable", ["a","b"]],
   ["complete table", {"steps":[{"kind":"end","name":"answer"}],"passes":{"a":{"answer":"yes"},"b":{"answer":"no"}}}, "1", ["a","b"]],
-  ["absent row named toString", {"steps":[{"kind":"end","name":"name"}],"passes":{}}, "Unavailable", ["toString"]],
-  ["present row named toString", {"steps":[{"kind":"end","name":"name"}],"passes":{"toString":{"name":"yes"}}}, "1", ["toString"]]
+  ["absent row named toString", {"steps":[{"kind":"end","name":"name"}],"passes":{}}, "Unavailable", ["toString"], ["not reached"]],
+  ["present row named toString", {"steps":[{"kind":"end","name":"name"}],"passes":{"toString":{"name":"yes"}}}, "1", ["toString"], ["yes"]],
+  ["absent step named toString", {"steps":[{"kind":"end","name":"toString"}],"passes":{"a":{}}}, "Unavailable", ["a"], ["not reached"]],
+  ["present step named toString", {"steps":[{"kind":"end","name":"toString"}],"passes":{"a":{"toString":"yes"}}}, "1", ["a"], ["yes"]]
 ]

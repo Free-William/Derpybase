@@ -67,6 +67,8 @@ Claude Haiku and Sonnet answered each arm's 18 questions blind, reading only the
 | r1 | Sonnet | 13/18 | 17/18 | 17/18 |
 | r2 (tuned on r1) | Haiku | | 18/18 | 18/18 |
 | r2 (tuned on r1) | Sonnet | | 18/18 | |
+| r3 blind, Gemini-written (20 Qs) | Haiku | 10/20 | 20/20 | 20/20 |
+| r3 blind, Gemini-written (20 Qs) | Sonnet | 13/20 | 18/20 | 20/20 |
 
 Without the extract, models summed a month that doesn't exist, refused questions the data can answer, counted each
 relative pair twice and trusted a column whose label said more than it held. With it, the one r1 miss was matching
@@ -76,12 +78,18 @@ shows the fixes work, not that the extract generalizes. Every finding and what c
 One finding was about our own layer: the suspects table's `gate_holds` counted every gate event, notes included,
 under a label that said held lines. A model trusted the label. The meaning row now says what the column holds.
 
+r3 is the honest test: Antigravity (Gemini) wrote 20 questions blind with their own traps and sealed the truth, and
+the truth recomputed here matched all 20 values ([`trials/r3/seal.csv`](trials/r3/seal.csv), `--set gemini`). Nothing
+was tuned on it. Sonnet's two extract misses were honest refusals: hospital-stay questions were filed under the cohorts
+recipe, which has no stays table. Haiku got them right only because the batch prompt also held the finance block, so a
+recipe can starve a question, and per-question routing matters (F9).
+
 The answer gate catches 6 of r1's 14 wrong answers with one false flag, after two checks were added from r1's misses
 (G5 empty result, R13 exact labels). Most remaining misses are wrong filters that only the meaning rows prevent.
 
 ## Not yet
 
-- A fresh blind question set written by another model family, to score the extract and the gate honestly.
+- A second blind set after deciding F9 (add stays to cohorts, or route each question to a recipe), asked one question per prompt.
 - Small local models (Qwen 3.5 at several sizes, Gemma, Phi) and other families' frontier models through `run`.
 - The extract logic as Derpish rows beside the Python (U6): the line templates and rules are rows, the joining code is not yet.
 - Recipes as context packages, so Savant's router can pick the recipe for a question ([modules/contexts](../contexts/README.md)).

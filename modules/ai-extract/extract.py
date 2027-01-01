@@ -7,7 +7,9 @@ templates, rules, gate checks, questions, arms). This file only joins rows and r
   python modules/ai-extract/extract.py truth            # out/truth.csv (+ sha256 printed: seal it before trials)
   python modules/ai-extract/extract.py prompts DIR      # one batch prompt per arm for a model that reads a whole file
   python modules/ai-extract/extract.py score DIR        # score DIR/answers-*.jsonl -> DIR/results.csv + DIR/summary.csv
-  python modules/ai-extract/extract.py run DIR --v1 URL --model M [--arms a,b] [--per-question]   # OpenAI-shaped local server
+  python modules/ai-extract/extract.py run DIR --v1 URL --model M [--arms a,b] [--max-errors 3]   # OpenAI-shaped local server
+  Add --set NAME to truth/prompts/score/run for another family's blind set: rows/questions-NAME.csv -> out/truth-NAME.csv.
+  Server errors are kept as rows with gate "error" and counted apart, never as wrong answers.
 """
 import argparse, csv, hashlib, json, os, re, sys, time, urllib.request
 
@@ -228,14 +230,30 @@ def cmd_build(args):
     return 0 if ok_all else 1
 
 
+def questions(qset=""):
+    """Questions for a set: rows/questions.csv, or rows/questions-<set>.csv from another family.
+    Other sets may put the truth value in expect (a number or 'refuse'): it is read as the kind."""
+    qs = r("questions-%s.csv" % qset if qset else "questions.csv")
+    for q in qs:
+        e = (q.get("expect") or "").strip()
+        if e not in ("number", "text", "refuse"):
+            q["expect_given"] = e
+            q["expect"] = "refuse" if e.lower() == "refuse" else ("number" if num(e) is not None and re.fullmatch(r"-?[\d,.]+", e) else "text")
+    return qs
+
+
+def truth_path(qset=""):
+    return os.path.join(OUT, "truth-%s.csv" % qset if qset else "truth.csv")
+
+
 def cmd_truth(args):
     os.makedirs(OUT, exist_ok=True)
     conn = connect()
     out = []
-    for q in r("questions.csv"):
+    for q in questions(args.set):
         v = conn.execute(q["truth_sql"]).fetchone()[0] if q["truth_sql"] else "(refuse)"
         out.append({"id": q["id"], "truth": v})
-    path = os.path.join(OUT, "truth.csv")
+    path = truth_path(args.set)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, ["id", "truth"])
         w.writeheader()
@@ -256,7 +274,7 @@ def context_for(arm, recipe):
 
 def cmd_prompts(args):
     os.makedirs(args.dir, exist_ok=True)
-    qs = r("questions.csv")
+    qs = questions(args.set)
     for arm in [a["id"] for a in r("arms.csv")]:
         parts = [contract_text(), ""]
         groups = {}
@@ -339,8 +357,8 @@ def correct(q, truth, a, ok, val):
 
 def cmd_score(args):
     conn = connect()
-    qs = {q["id"]: q for q in r("questions.csv")}
-    truth = {x["id"]: x["truth"] for x in rows(os.path.join(OUT, "truth.csv"))}
+    qs = {q["id"]: q for q in questions(args.set)}
+    truth = {x["id"]: x["truth"] for x in rows(truth_path(args.set))}
     results = []
     for name in sorted(os.listdir(args.dir)):
         m = re.fullmatch(r"answers-(.+)-(schema|extract|full)\.jsonl", name)
@@ -360,15 +378,19 @@ def cmd_score(args):
             if not q or q["id"] in seen:
                 continue
             seen.add(q["id"])
+            if a.get("error"):  # the server failed, not the model: kept as a row, never scored
+                results.append({"model": model, "arm": arm, "q": q["id"], "trap": q["trap"], "correct": 0, "gate": "error", "sql_value": "",
+                                "answer": "", "refuse": "", "cites": "", "error": str(a["error"])[:80]})
+                continue
             frozen = os.path.join(args.dir, "prompt-%s.md" % arm)  # the exact text the model saw, if kept
             ctx = open(frozen, encoding="utf-8").read() if os.path.exists(frozen) else context_for(arm, q["recipe"])
             flags, ok, val = gate(a, ctx, conn)
             results.append({"model": model, "arm": arm, "q": q["id"], "trap": q["trap"], "correct": int(correct(q, truth[q["id"]], a, ok, val)),
                             "gate": "|".join(flags), "sql_value": val if a.get("sql") else "", "answer": str(a.get("answer") or "")[:80],
-                            "refuse": str(a.get("refuse") or "")[:80], "cites": "|".join(map(str, a.get("cites") or []))})
+                            "refuse": str(a.get("refuse") or "")[:80], "cites": "|".join(map(str, a.get("cites") or [])), "error": ""})
         for qid in qs:
             if qid not in seen:
-                results.append({"model": model, "arm": arm, "q": qid, "trap": qs[qid]["trap"], "correct": 0, "gate": "missing", "sql_value": "", "answer": "", "refuse": "", "cites": ""})
+                results.append({"model": model, "arm": arm, "q": qid, "trap": qs[qid]["trap"], "correct": 0, "gate": "missing", "sql_value": "", "answer": "", "refuse": "", "cites": "", "error": ""})
     with open(os.path.join(args.dir, "results.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, list(results[0]))
         w.writeheader()
@@ -376,7 +398,10 @@ def cmd_score(args):
     summ = {}
     for x in results:
         k = (x["model"], x["arm"])
-        s = summ.setdefault(k, {"model": k[0], "arm": k[1], "right": 0, "of": 0, "wrong_flagged": 0, "wrong": 0, "right_flagged": 0})
+        s = summ.setdefault(k, {"model": k[0], "arm": k[1], "right": 0, "of": 0, "wrong_flagged": 0, "wrong": 0, "right_flagged": 0, "errors": 0})
+        if x["gate"] == "error":
+            s["errors"] += 1
+            continue
         s["of"] += 1
         flagged = bool(x["gate"]) and x["gate"] != "missing"
         if x["correct"]:
@@ -386,7 +411,7 @@ def cmd_score(args):
             s["wrong"] += 1
             s["wrong_flagged"] += flagged
     with open(os.path.join(args.dir, "summary.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, ["model", "arm", "right", "of", "wrong", "wrong_flagged", "right_flagged"])
+        w = csv.DictWriter(f, ["model", "arm", "right", "of", "wrong", "wrong_flagged", "right_flagged", "errors"])
         w.writeheader()
         for k in sorted(summ):
             w.writerow(summ[k])
@@ -399,8 +424,9 @@ def cmd_run(args):
     arms = args.arms.split(",")
     for arm in arms:
         path = os.path.join(args.dir, "answers-%s-%s.jsonl" % (re.sub(r"[^\w.]+", "_", args.model), arm))
+        errors_in_row = 0
         with open(path, "a", encoding="utf-8") as out:
-            for q in r("questions.csv"):
+            for q in questions(args.set):
                 prompt = "%s\n\n%s\n\nQUESTION %s: %s\nReply with the one JSON line only." % (contract_text(), context_for(arm, q["recipe"]), q["id"], q["question"])
                 body = json.dumps({"model": args.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": args.max_tokens}).encode()
                 t0 = time.time()
@@ -418,19 +444,27 @@ def cmd_run(args):
                 a["seconds"] = round(time.time() - t0, 1)
                 out.write(json.dumps(a) + "\n")
                 out.flush()
-                print(arm, q["id"], a.get("seconds"), file=sys.stderr)
+                print(arm, q["id"], a.get("seconds"), a.get("error", ""), file=sys.stderr)
+                errors_in_row = errors_in_row + 1 if a.get("error") else 0
+                if errors_in_row >= args.max_errors:
+                    print("stopping: %d server errors in a row; fix the server, then run again (answered rows are kept)" % errors_in_row, file=sys.stderr)
+                    return 2
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build")
-    sub.add_parser("truth")
+    sub.add_parser("truth").add_argument("--set", default="")
     sub.add_parser("pack")
     for n in ("prompts", "score"):
-        sub.add_parser(n).add_argument("dir")
+        p = sub.add_parser(n)
+        p.add_argument("dir")
+        p.add_argument("--set", default="", help="question set: rows/questions-<set>.csv")
     p = sub.add_parser("run")
     p.add_argument("dir")
+    p.add_argument("--set", default="")
+    p.add_argument("--max-errors", type=int, default=3, help="stop after this many server errors in a row")
     p.add_argument("--v1", required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--arms", default="schema,extract,full")

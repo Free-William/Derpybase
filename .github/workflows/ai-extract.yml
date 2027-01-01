@@ -31,4 +31,6 @@ jobs:
           python modules/ai-extract/extract.py truth
           python modules/ai-extract/extract.py score modules/ai-extract/trials/r1
           python modules/ai-extract/extract.py score modules/ai-extract/trials/r2
+          python modules/ai-extract/extract.py truth --set gemini
+          python modules/ai-extract/extract.py score modules/ai-extract/trials/r3 --set gemini
           git diff --exit-code modules/ai-extract

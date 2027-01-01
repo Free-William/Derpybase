@@ -1,0 +1,2 @@
+monitor,interval_seconds,timeout_seconds,repeat_500,restart,remedy,reprobes,notify,initial_keep_alive,require_vram
+no,86400,30,2,no,user-ollama-serve,1,escalate|restart_failed,5s,yes

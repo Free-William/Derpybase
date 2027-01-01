@@ -205,5 +205,93 @@ class FlagAndPage(unittest.TestCase):
         self.assertIsNone(re.search(r"\brobots?\b", tpl, re.I), "the page says patients, never robots")
 
 
+class C114Record(unittest.TestCase):
+    """Box-lane record rows (rows/c114_proof.csv, rows/c114_verdicts.csv) stay consistent with picked/ and out/."""
+
+    HEX40 = re.compile(r"^[0-9a-f]{40}$")
+    HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+    def test_proof_rows_and_master_parity(self):
+        proof = rows(HERE / "rows" / "c114_proof.csv")
+        by_id = {r["regime_id"]: r for r in proof}
+        self.assertEqual(len(by_id), len(proof))
+        need = {"master_shipped_k7", "regime_a_master_contract", "regime_a2_inwindow_b12",
+                "regime_c_all33_person", "regime_d_expanded42"}
+        self.assertTrue(need.issubset(by_id), sorted(need - set(by_id)))
+        story_id = rows(GW / "spec" / "stories.csv")[0]["member_id"]
+        seals = set()
+        for r in proof:
+            self.assertEqual(r["challenge"], "C114")
+            self.assertRegex(r["base_head"], self.HEX40)
+            self.assertTrue(r["seal_path"].startswith("Process/seals/"), r["regime_id"])
+            self.assertRegex(r["seal_prediction_sha256"], self.HEX64)
+            self.assertTrue(r["evidence_path"].startswith("Discussions/"), r["regime_id"])
+            self.assertRegex(r["evidence_sha256"], self.HEX64)
+            seals.add((r["seal_path"], r["seal_prediction_sha256"]))
+            k_min, k_cast = int(r["k_proven_min"]), int(r["k_cast"])
+            ids = r["cast_member_ids"].split()
+            self.assertGreaterEqual(k_cast, k_min)
+            self.assertGreater(k_min, 0)
+            self.assertEqual(len(ids), k_cast)
+            self.assertEqual(ids[0], story_id)
+            self.assertLessEqual(int(r["busters_covered"]), int(r["busters_universe"]))
+            self.assertLessEqual(int(r["families_covered_2x"]), int(r["families_universe"]))
+        self.assertEqual(len(seals), 1)
+
+        cast = rows(HERE / "picked" / "cast.csv")
+        grid = rows(HERE / "picked" / "grid.csv")
+        ev = {r["buster"]: r for r in rows(HERE / "rows" / "evidence.csv")}
+        busters = {r["id"]: r for r in rows(GW / "spec" / "busters.csv")}
+        pick = {r["key"]: r["value"] for r in rows(HERE / "rows" / "pick.csv")}
+        cj = json.loads((HERE / "out" / "cast.json").read_text(encoding="utf-8"))
+        m = by_id["master_shipped_k7"]
+        cast_ids = [c["member_id"] for c in cast]
+        self.assertEqual((int(m["k_proven_min"]), int(m["k_cast"])), (7, len(cast)))
+        self.assertEqual(m["cast_member_ids"].split(), cast_ids)
+        self.assertEqual(int(m["busters_covered"]), sum(int(g["times"]) > 0 for g in grid))
+        self.assertEqual(int(m["busters_universe"]), len(grid))
+        self.assertEqual(m["uncovered_busters"].split(), sorted(g["buster"] for g in grid if int(g["times"]) == 0))
+        fams = {}
+        for g in grid:
+            if ev[g["buster"]]["scope"] == "person":
+                fams.setdefault(busters[g["buster"]]["family"], set()).update(mid for mid in cast_ids if g[mid] == "1")
+        self.assertEqual(int(m["families_universe"]), len(fams))
+        self.assertEqual(int(m["families_covered_2x"]), sum(len(who) >= int(pick["times_family"]) for who in fams.values()))
+        months = [int(c["months"]) for c in cast]
+        self.assertEqual((int(m["min_months"]), int(m["total_months"])), (min(months), sum(months)))
+        self.assertEqual(int(m["master_flagged_count"]), sum(1 for p in cj["people"] if p["report_breaker"]))
+        self.assertEqual(int(m["master_total_signals"]), sum(len(p["signals"]) for p in cj["people"]))
+        inwin_b12 = sum(1 for p in cj["people"] if p["death_reported"] and p["death_date"]
+                        and p["death_reported"] > p["death_date"][:7] and p["death_reported"] <= "2026-12")
+        self.assertEqual(int(m["inwindow_b12_count"]), inwin_b12)
+
+        ra, ra2 = by_id["regime_a_master_contract"], by_id["regime_a2_inwindow_b12"]
+        self.assertEqual((int(ra["k_proven_min"]), int(ra["k_cast"])), (7, 7))
+        self.assertEqual(ra["method"], "exact_branch_and_bound")
+        self.assertGreater(int(ra["solver_nodes"]), 0)
+        self.assertGreater(int(ra["master_flagged_count"]), int(m["master_flagged_count"]))
+        self.assertGreaterEqual(int(ra2["inwindow_b12_count"]), 1)
+        rc, rd = by_id["regime_c_all33_person"], by_id["regime_d_expanded42"]
+        self.assertEqual((int(rc["k_proven_min"]), int(rc["busters_covered"]), int(rc["busters_universe"])), (10, 33, 33))
+        self.assertEqual(rc["uncovered_busters"], "")
+        self.assertEqual((int(rd["k_proven_min"]), int(rd["busters_covered"]), int(rd["busters_universe"]),
+                          int(rd["families_covered_2x"])), (9, 39, 42, 15))
+
+    def test_verdict_rows_and_seal(self):
+        verdicts = rows(HERE / "rows" / "c114_verdicts.csv")
+        proof = rows(HERE / "rows" / "c114_proof.csv")
+        self.assertEqual([r["hypothesis"] for r in verdicts], ["H1", "H2", "H3", "H4", "H5"])
+        self.assertEqual([r["verdict"] for r in verdicts], ["falsified", "confirmed", "confirmed", "confirmed", "confirmed"])
+        proof_seal = {(r["seal_path"], r["seal_prediction_sha256"]) for r in proof}
+        for r in verdicts:
+            self.assertEqual(r["challenge"], "C114")
+            self.assertRegex(r["base_head"], self.HEX40)
+            self.assertEqual(r["targets_read_before_seal"], "false")
+            self.assertIn((r["seal_path"], r["seal_prediction_sha256"]), proof_seal)
+            self.assertTrue(r["evidence_path"].startswith("Discussions/"), r["hypothesis"])
+            self.assertRegex(r["evidence_sha256"], self.HEX64)
+            self.assertTrue(r["predicted"].strip() and r["observed"].strip(), r["hypothesis"])
+
+
 if __name__ == "__main__":
     unittest.main()

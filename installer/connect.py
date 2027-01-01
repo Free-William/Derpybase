@@ -548,6 +548,9 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+        if not out.get("resting"):
+            out["ai_health"] = _guarded(lambda: majordomo_mod().ai_health_tick(
+                derpy_home, lambda text: say(cfg, derpy_home, text, work=work, now=now), now))
     return out
 
 

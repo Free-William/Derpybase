@@ -1,0 +1,39 @@
+name: bundles on master (regenerate the generated bundles after each merge)
+# The three generated files (DERPYBASE-ALL-IN-ONE.md, DERPYBASE-ESSENTIALS.md, PUBLISHED-FILES.sha256) change with
+# every merge, so a pull request that carries them conflicts as soon as master moves. Pull requests leave them alone
+# (process rule P75); this job brings them up to date on master instead, only when `regen_bundles.py --check` says
+# they are stale. Its own push uses the workflow token, which starts no other workflow, so it cannot loop.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+concurrency:
+  group: bundles-on-master
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Regenerate the bundles if they are stale, and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q --depth=1 origin master && git reset -q --hard origin/master
+            if python3 tools/regen_bundles.py --check; then echo "bundles current at $(git rev-parse --short HEAD)"; exit 0; fi
+            python3 tools/regen_bundles.py
+            python3 tools/regen_bundles.py --check
+            git add DERPYBASE-ALL-IN-ONE.md DERPYBASE-ESSENTIALS.md PUBLISHED-FILES.sha256
+            git commit -q -m "Regenerate bundles for $(git rev-parse --short HEAD) (bundles-on-master.yml, P75)"
+            if git push -q origin HEAD:master; then echo "pushed $(git rev-parse --short HEAD)"; exit 0; fi
+            echo "master moved; trying again"; sleep 5
+          done
+          exit 1

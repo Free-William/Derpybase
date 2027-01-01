@@ -24,8 +24,10 @@ function linkable(loc){
   if (/[?&]link=1\b/.test(loc.search || '')) return true;
   return R.where.some(w => w.link === 'yes' && (loc.hostname || '') === w.host);
 }
-async function post(what, body){
-  const r = await fetch('/link/' + what, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
+async function post(what, body, signal){
+  const opts = {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})};
+  if (signal) opts.signal = signal;
+  const r = await fetch('/link/' + what, opts);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), {status: r.status});
   return j;
@@ -75,7 +77,11 @@ function fitResult(r){
   if (Array.isArray(r.focus_fields)) out.focus_fields = r.focus_fields.filter(x => ID_RE.test(String(x))).slice(0, 40);
   return out;
 }
-async function tell(results){ if (L) await post('state', {code: L.code, token: L.token, state: describe(), results: (results || []).map(fitResult).filter(Boolean)}); }
+async function tell(results, me){
+  const t = me || L;
+  if (!t || L !== t || t.stop) return;
+  await post('state', {code: t.code, token: t.token, state: describe(), results: (results || []).map(fitResult).filter(Boolean)}, t.ac && t.ac.signal);
+}
 
 function tileOf(title){
   const d = G('state').dash, t = String(title || '');
@@ -139,38 +145,46 @@ async function run(a){
   }
   return no(a, 'This page has no such action');
 }
-async function loop(){
-  const me = L;
-  while (L === me && !me.stop){
+async function loop(me){
+  me = me || L;
+  while (me && L === me && !me.stop){
     let a = null;
-    try { a = (await post('next', {code: me.code, token: me.token})).action; }
-    catch (e){ if (e.status === 404){ note('The link expired. Press Connect again for a new code.'); return end(false); } await new Promise(r => setTimeout(r, 3000)); continue; }
-    if (!a || L !== me) continue;
-    markStep('connector'); markStep('tell'); markStep('watch');
-    busy(true); status('Your AI is working…');
-    let res; try { res = await run(a); } catch (e){ res = {id: a.id, action: a.action, done: false, why: clip(e && e.message || String(e), 400)}; }
-    try { await tell([res]); } catch (e) {
-      if (e && e.status === 400) try { await tell([{id: a.id, action: a.action, done: false, why: 'Result could not be reported'}]); } catch (e2) {}
+    try { a = (await post('next', {code: me.code, token: me.token}, me.ac && me.ac.signal)).action; }
+    catch (e){
+      if (L !== me || me.stop) return;
+      if (e.status === 404){ note('The link expired. Press Connect again for a new code.', me); return end(false, me); }
+      await new Promise(r => setTimeout(r, 3000)); continue;
     }
-    busy(false); status('Connected. Ask your AI for anything in your chat.');
+    if (L !== me || me.stop) return;
+    if (!a) continue;
+    markStep('connector'); markStep('tell'); markStep('watch');
+    busy(true, me); status('Your AI is working…', me);
+    let res; try { res = await run(a); } catch (e){ res = {id: a.id, action: a.action, done: false, why: clip(e && e.message || String(e), 400)}; }
+    if (L !== me || me.stop) return;
+    try { await tell([res], me); } catch (e) {
+      if (L !== me || me.stop) return;
+      if (e && e.status === 400) try { await tell([{id: a.id, action: a.action, done: false, why: 'Result could not be reported'}], me); } catch (e2) {}
+    }
+    if (L !== me || me.stop) return;
+    busy(false, me); status('Connected. Ask your AI for anything in your chat.', me);
   }
 }
-function busy(on){ if (L) L.el.classList.toggle('link-live', on); }
-function note(t){
-  if (!L) return;
-  const ul = L.el.querySelector('.link-log');
+function busy(on, me){ const x = me || L; if (x && L === x && x.el) x.el.classList.toggle('link-live', on); }
+function note(t, me){
+  const x = me || L; if (!x || L !== x || !x.el) return;
+  const ul = x.el.querySelector('.link-log');
   if (ul){ ul.insertAdjacentHTML('afterbegin', `<li>${esc(t)}</li>`); while (ul.children.length > 6) ul.lastChild.remove(); }
-  const b = L.el.querySelector('.link-bubble');
-  if (b){ b.textContent = t; b.classList.remove('is-on'); void b.offsetWidth; b.classList.add('is-on'); clearTimeout(L.bt); L.bt = setTimeout(() => b.classList.remove('is-on'), 7000); }
-  L.said = [t, ...(L.said || [])].slice(0, 6);
-  window.toast && L.look === 'card' && toast(t);
+  const b = x.el.querySelector('.link-bubble');
+  if (b){ b.textContent = t; b.classList.remove('is-on'); void b.offsetWidth; b.classList.add('is-on'); clearTimeout(x.bt); x.bt = setTimeout(() => b.classList.remove('is-on'), 7000); }
+  x.said = [t, ...(x.said || [])].slice(0, 6);
+  window.toast && x.look === 'card' && toast(t);
 }
-function status(t){ if (!L) return; const s = L.el.querySelector('.relay-status'); if (s) s.textContent = t; }
-async function copy(text, said){ try { await navigator.clipboard.writeText(text); status(said); fx('tap'); } catch (e){ status('Select the text and copy it.'); } }
+function status(t, me){ const x = me || L; if (!x || L !== x || !x.el) return; const s = x.el.querySelector('.relay-status'); if (s) s.textContent = t; }
+async function copy(text, said, me){ const x = me || L; try { await navigator.clipboard.writeText(text); status(said, x); fx('tap'); } catch (e){ status('Select the text and copy it.', x); } }
 
 const LOOKS = () => (R.link_looks || []).slice().sort((a, b) => a.order - b.order);
 function pickLook(){ let v = null; try { v = localStorage.getItem('derpy.link.look'); } catch (e) {} return LOOKS().some(l => l.id === v) ? v : ((LOOKS().find(l => l.default === 'yes') || {id: 'card'}).id); }
-function setLook(id){ try { localStorage.setItem('derpy.link.look', id); } catch (e) {} if (L){ L.el.remove(); draw(id); } }
+function setLook(id){ try { localStorage.setItem('derpy.link.look', id); } catch (e) {} if (L){ L.el && L.el.remove(); draw(id); } }
 function markStep(key){
   if (!L) return;
   L.doneSteps = L.doneSteps || new Set();
@@ -200,8 +214,8 @@ function draw(look){
       <button type="button" class="link-more" title="${esc(step('pill', 'more').button)}" aria-label="${esc(step('pill', 'more').button)}">⤢</button>
       <button type="button" class="relay-x link-off" aria-label="${esc(step('pill', 'off').button)}">✕</button>
       <span class="relay-status sr" role="status" aria-live="polite"></span>`;
-    el.querySelector('.link-cs').onclick = () => { markStep('connector'); markStep('tell'); copy(j.setup, 'Setup copied. Paste it into your AI.'); };
-    el.querySelector('.link-more').onclick = () => setLook('card');
+    el.querySelector('.link-cs').onclick = () => { if (L !== j) return; markStep('connector'); markStep('tell'); copy(j.setup, 'Setup copied. Paste it into your AI.', j); };
+    el.querySelector('.link-more').onclick = () => { if (L === j) setLook('card'); };
   } else {
     const sf = step('link', 'fast'), sr = step('link', 'rotate'), s1 = step('link', 'connector'), s2 = step('link', 'tell'), s3 = step('link', 'watch');
     el.className = 'relay relay-card relay-pair';
@@ -214,22 +228,24 @@ function draw(look){
         <li class="relay-step" data-lstep="tell"><span class="relay-n" aria-hidden="true">2</span><div><b>${esc(s2.title)}</b><p>${esc(s2.say)}</p><blockquote class="link-msg">${esc(j.msg)}</blockquote><button type="button" class="relay-link link-cm">${esc(s2.button)}</button></div></li>
         <li class="relay-step" data-lstep="watch"><span class="relay-n" aria-hidden="true">3</span><div><b>${esc(s3.title)}</b><p>${esc(s3.say)}</p><button type="button" class="btn link-off">${esc(s3.button)}</button></div></li>
       </ol>`;
-    el.querySelector('.link-fast').onclick = () => { markStep('connector'); markStep('tell'); copy(j.setup, 'Setup copied (address + code). Paste it straight into your AI.'); fx('done'); };
-    el.querySelector('.link-cu').onclick = () => { markStep('connector'); copy(j.mcp, 'Address copied.'); };
-    el.querySelector('.link-cm').onclick = () => { markStep('connector'); markStep('tell'); copy(j.msg, 'Message copied. Paste it to your AI.'); };
-    el.querySelector('.link-new').onclick = () => rotate();
-    el.querySelector('.relay-x').onclick = () => end(true);
-    el.querySelector('.link-less').onclick = () => setLook('pill');
+    el.querySelector('.link-fast').onclick = () => { if (L !== j) return; markStep('connector'); markStep('tell'); copy(j.setup, 'Setup copied (address + code). Paste it straight into your AI.', j); fx('done'); };
+    el.querySelector('.link-cu').onclick = () => { if (L !== j) return; markStep('connector'); copy(j.mcp, 'Address copied.', j); };
+    el.querySelector('.link-cm').onclick = () => { if (L !== j) return; markStep('connector'); markStep('tell'); copy(j.msg, 'Message copied. Paste it to your AI.', j); };
+    el.querySelector('.link-new').onclick = () => { if (L === j) rotate(); };
+    el.querySelector('.relay-x').onclick = () => end(true, j);
+    el.querySelector('.link-less').onclick = () => { if (L === j) setLook('pill'); };
   }
-  el.querySelector('.link-off').onclick = () => end(true);
+  el.querySelector('.link-off').onclick = () => end(true, j);
   document.body.appendChild(el); j.el = el; j.look = look;
   paintSteps();
 }
 
 async function rotate(){
   if (!L || connecting) return;
+  connecting = true;
   const oldLook = L.look;
-  end(true);
+  try { await end(true); }
+  finally { connecting = false; }
   await connect(oldLook);
 }
 
@@ -242,23 +258,29 @@ async function connect(forcedLook){
   finally { connecting = false; }
   if (L) { post('drop', {code: j.code, token: j.token}).catch(() => {}); return; }
   const mcp = new URL(j.mcp || '/mcp', location.href).href, task = id => (R.tasks.find(t => t.id === id) || {}).lead || '';
-  L = {code: j.code, token: j.token, stop: false, mcp, doneSteps: new Set(),
+  const me = {code: j.code, token: j.token, stop: false, mcp, doneSteps: new Set(),
+       ac: typeof AbortController !== 'undefined' ? new AbortController() : null,
        msg: String(task('link') || 'My Studio code is {code}.').replace('{code}', j.code),
        setup: String(task('link-setup') || task('link')).replace('{code}', j.code).replace('{url}', mcp)};
-  draw(forcedLook || pickLook()); fx('open');
-  try { await tell(); } catch (e) {}
-  L.beat = setInterval(() => tell().catch(() => {}), 60000);   // keeps the code alive while the page is open
-  loop();
+  L = me;
+  const look = typeof forcedLook === 'string' && LOOKS().some(l => l.id === forcedLook) ? forcedLook : pickLook();
+  draw(look); fx('open');
+  try { await tell(null, me); } catch (e) {}
+  if (L !== me || me.stop) return;
+  me.beat = setInterval(() => tell(null, me).catch(() => {}), 60000);   // keeps the code alive while the page is open
+  loop(me);
 }
-function end(drop){
-  if (!L) return; const me = L; L = null; me.stop = true; clearInterval(me.beat);
-  if (drop) post('drop', {code: me.code, token: me.token}).catch(() => {});
-  me.el.remove(); fx('close');
+function end(drop, only){
+  if (!L || (only && L !== only)) return Promise.resolve();
+  const me = L; L = null; me.stop = true; clearInterval(me.beat); clearTimeout(me.bt);
+  if (me.ac) try { me.ac.abort(); } catch (e) {}
+  me.el && me.el.remove(); fx('close');
+  return drop ? post('drop', {code: me.code, token: me.token}).catch(() => {}) : Promise.resolve();
 }
 function offer(){
   const anchor = $('#relayoffer') || $('#aiwho'); if (!anchor || $('#linkoffer') || !linkable()) return;
   anchor.insertAdjacentHTML('afterend', '<button type="button" class="btn byom-offer" id="linkoffer" title="Let your own AI (Claude, ChatGPT…) work on this page through the sandbox connector">🔗 Connect your AI <small>it builds here</small></button>');
-  $('#linkoffer').onclick = connect;
+  $('#linkoffer').onclick = () => connect();
 }
 addEventListener('pagehide', () => { if (L && navigator.sendBeacon) try { navigator.sendBeacon('/link/drop', new Blob([JSON.stringify({code: L.code, token: L.token})], {type: 'application/json'})); } catch (e) {} });
 window.LINK = {linkable, connect, rotate, end, describe, run, offer, setLook, looks: LOOKS, get code(){ return L && L.code; }, get look(){ return L && L.look; }};

@@ -48,6 +48,7 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     await p.click('#linkoffer'); await p.waitForSelector('.relay-pair .link-code');
     const code = (await p.textContent('.link-code')).trim();
     check('a readable pairing code', /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), code);
+    check('initial connect keeps string look id (not click event)', await p.evaluate(() => LINK.look === 'card'));
     check('the panel names the connector address', (await p.textContent('.link-url')).trim() === BASE + '/mcp');
     check('the message carries the code', (await p.textContent('.link-msg')).includes(code));
     const panel = await p.evaluate(() => { const r = document.querySelector('.relay-pair').getBoundingClientRect(); return {left: r.left, w: innerWidth}; });
@@ -148,10 +149,34 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     await p.click('.link-fast');
     const fastSetup = await p.evaluate(() => navigator.clipboard.readText());
     check('card look offers one-click setup (address + code) and ticks steps 1-2', fastSetup.includes(code) && fastSetup.includes(BASE + '/mcp') && await p.evaluate(() => document.querySelector('[data-lstep=connector]').classList.contains('is-done') && document.querySelector('[data-lstep=tell]').classList.contains('is-done')), fastSetup.slice(0, 200));
+    let trapped = false, watchCode = null, armed = true, delayed404 = false;
+    await p.route('**/link/next', async route => {
+      let body = null; try { body = route.request().postDataJSON(); } catch (e) {}
+      if (armed && body && body.code && body.code !== code) {
+        trapped = true;
+        try {
+          const resp = await route.fetch();
+          if (watchCode && body.code === watchCode && resp.status() === 404) { await new Promise(r => setTimeout(r, 150)); delayed404 = true; }
+          await route.fulfill({response: resp});
+        } catch (e) {}
+        return;
+      }
+      await route.continue();
+    });
     await p.click('.link-new');
     const rotated = await until(async () => { const c = (await p.textContent('.link-code')).trim(); return c && c !== code ? c : null; }, 5000);
     check('New code rotates pairing code and revokes the old one', !!rotated && (await tool('studio_look', {code})).err && !(await until(async () => { const r = await tool('studio_look', {code: rotated}); return r.out && r.out.page ? r : null; }, 5000)).err, rotated);
-    const activeCode = rotated || code;
+    // Delayed 404 from the old /link/next long-poll must not tear down the rotated link
+    const prevCode = rotated || code;
+    await until(() => trapped, 5000);
+    watchCode = prevCode; armed = false;
+    await p.click('.link-new');
+    const rotated2 = await until(async () => { const el = await p.$('.link-code'); const c = el ? (await el.textContent()).trim() : ''; return c && c !== prevCode ? c : null; }, 5000);
+    await until(() => delayed404, 5000);
+    await p.waitForTimeout(100);
+    await p.unroute('**/link/next');
+    check('delayed 404 from old long-poll does not tear down rotated link', delayed404 && !!rotated2 && await p.evaluate(c => LINK.code === c && !!document.querySelector('.link-code'), rotated2), {delayed404, rotated2});
+    const activeCode = rotated2 || prevCode;
 
     // the page side
     check('a foreign page may not link', (await req('/link/new', {}, {origin: 'https://evil.example'})).status === 403);

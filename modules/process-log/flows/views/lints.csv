@@ -1,25 +1,45 @@
 flow,step,lint,name,kind,detail
-CD1,A,L06,fixed but unheld,process_not_in_code,fixed step held by none
-CD1,C,L06,fixed but unheld,process_not_in_code,fixed step held by none
-CD1,D,L06,fixed but unheld,process_not_in_code,fixed step held by none
-CD2,B,L06,fixed but unheld,process_not_in_code,fixed step held by none
-CD2,C,L06,fixed but unheld,process_not_in_code,fixed step held by none
-CD3,A,L06,fixed but unheld,process_not_in_code,fixed step held by none
-CD5,C,L04,hidden decision,needs_flex,plain box with 2 ways out
-CD5,D,L10,written but never read,process_not_in_code,"writes release decision, which no step reads"
-F1,F,L04,hidden decision,needs_flex,plain box with 2 ways out
-F1,H,L04,hidden decision,needs_flex,plain box with 2 ways out
-F1,A,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F1,B,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F1,C,L10,written but never read,process_not_in_code,"writes seal, which no step reads"
-F1,G,L10,written but never read,process_not_in_code,"writes go, which no step reads"
-F2,D,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F2,E,L06,fixed but unheld,process_not_in_code,fixed step held by none
-F2,E,L10,written but never read,process_not_in_code,"writes false alarm rate, which no step reads"
-F2,F,L10,written but never read,process_not_in_code,"writes unassessed mark, which no step reads"
-F4,s6,L06,fixed but unheld,process_not_in_code,fixed step held by none
-F5,g,L04,hidden decision,needs_flex,plain box with 2 ways out
-F5,f,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F6,c,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F6,d,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F6,i,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
+CD1,A,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+CD1,C,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+CD1,D,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+CD2,B,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+CD2,C,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+CD3,A,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+CD4,B,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+CD4,E,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+CD5,C,G02,branching contract,needs_flex,[hidden_decision] plain box with 2 ways out
+CD5,B,G03,holding gap,process_not_in_code,[false_checked] checked step has no run: or rows: pointer (file:modules/switchboard/README.md)
+CD5,D,G03,holding gap,process_not_in_code,[false_checked] checked step has no run: or rows: pointer (file:modules/switchboard/README.md)
+CD5,E,G03,holding gap,process_not_in_code,[false_checked] checked step has no run: or rows: pointer (file:modules/switchboard/README.md)
+CD5,F,G03,holding gap,process_not_in_code,[false_checked] checked step has no run: or rows: pointer (file:modules/switchboard/README.md)
+CD5,D,G05,io dataflow,process_not_in_code,"[written_unread] writes release decision, which no downstream step reads"
+F1,F,G02,branching contract,needs_flex,[hidden_decision] plain box with 2 ways out
+F1,H,G02,branching contract,needs_flex,[hidden_decision] plain box with 2 ways out
+F1,A,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+F1,B,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+F1,G,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+F1,C,G05,io dataflow,process_not_in_code,"[written_unread] writes seal, which no downstream step reads"
+F1,D,G05,io dataflow,process_not_in_code,"[read_before_write] reads reproduction, reachable from start without a prior write"
+F1,G,G05,io dataflow,process_not_in_code,"[written_unread] writes go, which no downstream step reads"
+F2,D,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+F2,E,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+F2,E,G05,io dataflow,process_not_in_code,"[written_unread] writes false alarm rate, which no downstream step reads"
+F2,F,G05,io dataflow,process_not_in_code,"[written_unread] writes unassessed mark, which no downstream step reads"
+F3,work,G02,branching contract,needs_flex,[hidden_decision] plain box with 2 ways out
+F3,work,G05,io dataflow,process_not_in_code,[free_no_outcome] any-way step with no written outcome
+F4,s5,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+F4,s6,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by none
+F5,g,G02,branching contract,needs_flex,[hidden_decision] plain box with 2 ways out
+F5,f,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+F5,h,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+F6,c,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+F6,d,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+F6,e,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+F6,h,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+F6,i,G03,holding gap,process_not_in_code,[fixed_unheld] fixed step held by reminder
+K05_HOW,H2s,G03,holding gap,process_not_in_code,[false_checked] checked step has no run: or rows: pointer (file:docs/03-how-we-work.md)
+K05_HOW,H10,G04,ownership gap,doc_gap,[placeholder_doer] placeholder doer: unspecified_in_doc
+K05_P35,C9,G01,graph topology,doc_gap,[end_exit] end box has an outgoing edge
+K05_P35,C1b,G03,holding gap,process_not_in_code,[judgment_unheld] judgment step held by none
+K05_P35,C9_keep,G05,io dataflow,process_not_in_code,"[read_before_write] reads human_merge_decision, reachable from start without a prior write"
+K05_P35,C9_keep,G05,io dataflow,process_not_in_code,"[read_before_write] reads tie_fork_rows, reachable from start without a prior write"

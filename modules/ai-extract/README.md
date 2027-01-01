@@ -85,6 +85,10 @@ recipe, which has no stays table. Haiku got them right only because the batch pr
 recipe can starve a question, and per-question routing matters (F9). The gate now catches that leak: citations are
 checked against the context block each question was asked under, so Haiku's three stays cites are flagged (F12).
 
+Scoring a box run: a server error is kept as a row and never scored. If the file ends on a server error, the questions
+after the furthest one reached are "unasked" and counted apart; any other gap is "missing" and counts as wrong, so a
+run killed mid-retry shows its untried tail as missing. Rerun to fill it.
+
 Small local models ran the same blind set on BEAST (Codex, one question per request,
 [`trials/r3-small`](trials/r3-small/)):
 

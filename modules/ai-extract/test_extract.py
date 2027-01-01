@@ -93,6 +93,28 @@ class Extract(unittest.TestCase):
         s = extract.rows(os.path.join(d, "summary.csv"))[0]
         self.assertEqual((s["of"], s["errors"], s["unasked"]), (str(len(qs) - 1), "1", "0"))
 
+    def test_retry_while_down_keeps_gaps_missing(self):
+        """Claude DERPY recheck at 7102c257: a retry of earlier errors that fails again must not turn a gap into unasked."""
+        import json, tempfile, types
+        d = tempfile.mkdtemp()
+        qs = extract.questions()
+        ok = lambda q: {"q": q["id"], "sql": q["truth_sql"], "answer": "", "cites": ["x"], "refuse": ""}
+        err = lambda q: {"q": q["id"], "refuse": "", "error": "HTTP 500"}
+        lines = [err(qs[0])] + [ok(q) for q in qs[1:] if q is not qs[14]]  # run 1: G01 error, G15 never written
+        lines += [err(qs[0]), err(qs[1]), err(qs[2])]  # retry while the server is still down
+        with open(os.path.join(d, "answers-m-full.jsonl"), "w") as f:
+            f.write("\n".join(json.dumps(x) for x in lines))
+        extract.cmd_score(types.SimpleNamespace(dir=d, set=""))
+        s = extract.rows(os.path.join(d, "summary.csv"))[0]
+        self.assertEqual((s["of"], s["errors"], s["unasked"]), (str(len(qs) - 1), "1", "0"))
+
+    def test_extra_must_be_an_object(self):
+        import tempfile, types
+        for bad in ("[1]", "null", '{"messages": []}'):
+            with self.assertRaises(SystemExit):
+                extract.cmd_run(types.SimpleNamespace(dir=tempfile.mkdtemp(), set="", arms="full", model="m", v1="http://x/v1",
+                                                      max_tokens=10, timeout=1, max_errors=3, extra=bad, label=""))
+
     def test_cites_checked_against_own_block(self):
         text = open(os.path.join(HERE, "trials", "r3", "prompt-extract.md"), encoding="utf-8").read()
         blocks = extract.frozen_blocks(text)

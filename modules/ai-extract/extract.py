@@ -376,7 +376,8 @@ def cmd_score(args):
         if not m:
             continue
         model, arm = m.groups()
-        picked, last = {}, None  # first real answer per question; a server error counts only until a later retry answers it
+        order = list(qs)
+        picked, last, furthest = {}, None, -1  # first real answer per question; a server error counts only until a later retry answers it
         for line in open(os.path.join(args.dir, name), encoding="utf-8"):
             line = line.strip()
             if not line:
@@ -386,13 +387,15 @@ def cmd_score(args):
             except ValueError:
                 continue
             q = qs.get(str(a.get("q")))
-            if not q or (q["id"] in picked and not picked[q["id"]].get("error")):
+            if not q:
+                continue
+            last, furthest = a, max(furthest, order.index(q["id"]))  # every parsed line, retries included
+            if q["id"] in picked and not picked[q["id"]].get("error"):
                 continue
             picked[q["id"]] = a
-            last = a
-        # unasked only for questions after the point where the run stopped on a server error; a gap elsewhere is missing
-        order = list(qs)
-        stopped_at = order.index(str(last["q"])) if picked and last.get("error") else None
+        # unasked only past the furthest question any line reached, and only if the file ends on a server error
+        # (the run stopped there); any other gap is missing and counts as wrong
+        stopped_at = furthest if last is not None and last.get("error") else None
         seen = set(picked)
         frozen = os.path.join(args.dir, "prompt-%s.md" % arm)  # the exact text the model saw, if kept
         blocks = frozen_blocks(open(frozen, encoding="utf-8").read()) if os.path.exists(frozen) else {}
@@ -444,11 +447,14 @@ def cmd_run(args):
     for arm in arms:
         path = os.path.join(args.dir, "answers-%s-%s.jsonl" % (re.sub(r"[^\w.]+", "_", args.model + (("+" + args.label) if args.label else "")), arm))
         errors_in_row = 0
+        extra = json.loads(args.extra or "{}")
+        if not isinstance(extra, dict) or {"model", "messages"} & set(extra):
+            raise SystemExit("--extra must be a JSON object and may not set model or messages")
         with open(path, "a", encoding="utf-8") as out:
             for q in questions(args.set):
                 prompt = "%s\n\n%s\n\nQUESTION %s: %s\nReply with the one JSON line only." % (contract_text(), context_for(arm, q["recipe"]), q["id"], q["question"])
                 req_body = {"model": args.model, "messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": args.max_tokens}
-                req_body.update(json.loads(args.extra or "{}"))  # a treatment, e.g. {"reasoning_effort": "none"}: label it with --label
+                req_body.update(extra)  # a treatment, e.g. {"reasoning_effort": "none"}: label it with --label
                 body = json.dumps(req_body).encode()
                 t0 = time.time()
                 req = urllib.request.Request(args.v1.rstrip("/") + "/chat/completions", body, {"Content-Type": "application/json"})

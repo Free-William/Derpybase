@@ -23,10 +23,52 @@ class Health(unittest.TestCase):
 
     def check(self, *responses, enabled=False):
         self.api = Mock(side_effect=[self.tags, *responses])
-        policy = dict(h.policy(), restart='yes') if enabled else h.policy()
+        policy = dict(h.policy(), restart='yes' if enabled else 'no', require_vram='no')
         result = h.check(self.home, self.api, self.restart, policy)
         self.events = [json.loads(s) for s in (self.home / 'ai-health.jsonl').read_text().splitlines()]
         return result
+
+    def test_gpu_evidence(self):
+        rule = dict(h.policy(), restart='yes')
+        resident = {'name': 'tiny:1', 'size_vram': 1}
+        gpu = {'models': [resident]}
+        for ps in [gpu, {'models': []}, {'models': [{'name': 'tiny:1'}]},
+                   {'models': [dict(resident, name='tiny:2')]},
+                   {'models': [resident, dict(resident, size_vram=0)]},
+                   failure(), TimeoutError(), None,
+                   *[{'models': [dict(resident, size_vram=v)]}
+                     for v in (0, -1, True, '1', None, 0.5)]]:
+            with self.subTest(ps=ps):
+                api = Mock(side_effect=[self.tags, self.good[0], gpu, self.good[1], ps])
+                result = h.check(self.home, api, self.restart, rule)
+                self.assertEqual(result, 'ok' if ps is gpu else 'inconclusive')
+                self.assertEqual([c.args[0] for c in api.call_args_list],
+                                 ['tags', 'generate', 'ps', 'generate', 'ps'])
+                self.assertIsNone(api.call_args.args[1])
+                last = json.loads((self.home / 'ai-health.jsonl').read_text().splitlines()[-1])
+                self.assertEqual(last['passed'], ps is gpu)
+                self.restart.assert_not_called()
+
+    def test_nine_correct_cpu_models(self):
+        tags = [{'name': 'model:' + str(i)} for i in range(9)]
+        for size in (0, 1):
+            replies = [{'models': tags}]
+            for tag in tags:
+                for answer in self.good:
+                    replies.extend([answer, {'models': [dict(tag, size_vram=size)]}])
+            result = h.check(self.home, Mock(side_effect=replies), self.restart)
+            self.assertEqual(result, 'ok' if size else 'inconclusive')
+            lines = (self.home / 'ai-health.jsonl').read_text().splitlines()[-18:]
+            self.assertEqual([json.loads(line)['flag'] for line in lines],
+                             ['pass' if size else 'cpu_only'] * 18)
+        self.restart.assert_not_called()
+
+    def test_cpu_after_restart(self):
+        cpu = {'models': [{'name': 'tiny:1', 'size_vram': 0}, {'name': 'other', 'size_vram': 1}]}
+        api = Mock(side_effect=[self.tags, failure(), failure(), self.good[0], cpu, self.good[1], cpu])
+        result = h.check(self.home, api, self.restart, dict(h.policy(), restart='yes'))
+        self.assertEqual(result, 'inconclusive')
+        self.restart.assert_called_once_with()
 
     def test_off(self):
         self.assertEqual(self.check({'response': 'five salad'}, failure(), failure()), 'flagged')
@@ -79,7 +121,7 @@ class Health(unittest.TestCase):
 
     def test_inventory_failure(self):
         self.api = Mock(side_effect=[failure(), failure(), self.tags, *self.good])
-        self.assertEqual(h.check(self.home, self.api, self.restart, dict(h.policy(), restart='yes')), 'recovered')
+        self.assertEqual(h.check(self.home, self.api, self.restart, dict(h.policy(), restart='yes', require_vram='no')), 'recovered')
         self.restart.assert_called_once_with()
 
     def test_refused(self):
@@ -104,7 +146,7 @@ class Health(unittest.TestCase):
 
 
     def test_bad_policy(self):
-        for change in [dict(repeat_500='1'), dict(remedy='other'), dict(timeout_seconds='-1'),
+        for change in [dict(require_vram='maybe'), dict(repeat_500='1'), dict(remedy='other'), dict(timeout_seconds='-1'),
                        dict(interval_seconds='0'), dict(restart='maybe'), dict(initial_keep_alive='1h'), dict(notify='escalte')]:
             with patch.object(h, 'rows', return_value=[dict(h.policy(), **change)]):
                 with self.assertRaises(ValueError):
@@ -128,7 +170,7 @@ class Health(unittest.TestCase):
         self.assertEqual(self.api.call_count, 3)
 
     def test_filter_and_options(self):
-        rule = h.policy()
+        rule = dict(h.policy(), require_vram='no')
         probes = [dict(row, model=tag) for row, tag in zip(h.rows('ai-probes'), ['tiny', 'other'])]
         api = Mock(side_effect=[{'models': [{}, None, {'name': 'tiny:latest'}]}, self.good[0]])
         with patch.object(h, 'rows', return_value=probes):

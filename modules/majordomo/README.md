@@ -52,6 +52,13 @@ and removing one final period. An incorrect response is a scrambled warning,
 not a diagnosis. Unsupported models, timeouts and other HTTP failures can leave
 the check inconclusive. Only consecutive 500s on the same request flag server.
 
+With require_vram set to yes (the default), each correct answer also needs
+one matching model name in GET /api/ps with a positive integer size_vram.
+This confirms at least partial GPU residency at sampling time. Zero records
+cpu_only. Missing, ambiguous or unavailable evidence records vram_unknown.
+Either leaves an otherwise healthy sweep inconclusive, including after restart.
+Set require_vram to no for answer-only checks on CPU hosts.
+
 See ai-health.jsonl in the local Derpy home for UTC times, duration, model,
 probe, phase, passed and flag. ai-health.last holds the latest completed status.
 With separate approval and restart set to yes, a flagged sweep permits one

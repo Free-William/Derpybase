@@ -23,7 +23,7 @@ def policy():
             or int(rule['interval_seconds']) <= 0
             or rule['initial_keep_alive'] != '5s'
             or not set(rule['notify'].split('|')) <= {'escalate', 'restart_failed', 'inconclusive', 'flagged'}
-            or any(rule[k] not in ('yes', 'no') for k in ('monitor', 'restart'))):
+            or any(rule[k] not in ('yes', 'no') for k in ('monitor', 'restart', 'require_vram'))):
         raise ValueError('Invalid health policy')
     return rule
 
@@ -64,6 +64,20 @@ def matches(answer, row):
     return answer.strip().casefold().removesuffix('.').strip() in expected
 
 
+def residency(api, model, timeout):
+    # A failed observation is not evidence that generation needs a restart.
+    try:
+        models = api('ps', None, timeout)['models']
+        if not isinstance(models, list):
+            return 'vram_unknown'
+        size, = [m.get('size_vram') for m in models if m.get('name') == model]
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError):
+        return 'vram_unknown'
+    if type(size) is not int or size < 0:
+        return 'vram_unknown'
+    return 'pass' if size else 'cpu_only'
+
+
 def check(home, api=None, restart=None, rule=None):
     api = local if api is None else api
     restart = restart_user if restart is None else restart
@@ -96,6 +110,8 @@ def check(home, api=None, restart=None, rule=None):
                         record('', 'inventory', phase, 'empty', start)
                     return names, 'pass'
                 flag = 'pass' if matches(data['response'], probe) else 'scrambled'
+                if flag == 'pass' and rule['require_vram'] == 'yes':
+                    flag = residency(api, model, timeout)
             except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError) as exc:
                 code = getattr(exc, 'code', None)
                 flag = 'http_%s' % code if code else 'unknown'

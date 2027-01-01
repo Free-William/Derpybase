@@ -320,6 +320,9 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
         def same_site(self):
             """No Origin (curl, an MCP client); a v1_origins row; or Studio on this box: an http(s) Origin naming the
             Host it was sent to, by a v1_hosts name (C49-F04; recheck B01: a rebound name, "null" and odd schemes)."""
+            sfs = [x.strip().lower() for x in (self.headers.get_all("Sec-Fetch-Site") or []) if x.strip()]
+            if any(x not in ("same-origin", "same-site", "none") for x in sfs):
+                return False
             origins = self.headers.get_all("Origin") or []
             if not origins:
                 return True
@@ -514,7 +517,7 @@ def main(argv=None):
         page = first_visit(f.read())
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(serve.Sandboxes(), Limiter(S["asks_per_minute"]), page,
                                                       "http://127.0.0.1:%s" % S["model_port"] if proc else None, proc))
-    print("DERPYBase sandbox on port %d: / Studio, /mcp, /v1" % a.port)
+    print("DERPYBase sandbox on port %d: / Studio, /mcp, /v1" % a.port, flush=True)
     try:
         srv.serve_forever()
     finally:

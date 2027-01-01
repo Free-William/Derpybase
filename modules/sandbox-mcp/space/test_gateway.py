@@ -418,6 +418,15 @@ class PushRows(unittest.TestCase):
             push.prune_lfs(Api(), "x/y", tempfile.mkdtemp())
         self.assertIn("Could not delete", out.getvalue())
 
+    def test_cross_site_sec_fetch_site_is_refused_on_link(self):
+        page = gateway.first_visit("<html><head></head></html>")
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(5), page, None))
+        base = "http://127.0.0.1:%d" % gw.server_port
+        r = urllib.request.Request(base + "/link/new", data=b"{}", headers={"Content-Type": "application/json", "Sec-Fetch-Site": "cross-site"})
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(r, timeout=5)
+        self.assertEqual(e.exception.code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()

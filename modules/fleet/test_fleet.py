@@ -363,7 +363,10 @@ class Door(unittest.TestCase):
 
     def test_the_relay_needs_the_vms_token(self):
         bus, c = new_bus()
+        ask(bus, c)
         h = host(bus)
+        c.step()
+        h.tick(now=c.t)
         tok = h.token_for("vm-beast-1")
         r = fleet.Relay(h, 0)
         threading.Thread(target=r.serve_forever, daemon=True).start()
@@ -383,7 +386,7 @@ class Door(unittest.TestCase):
             self.assertEqual(get("/bus", "wrong")[0], 403)
             code, body = get("/bus", tok)
             self.assertEqual(code, 200)
-            self.assertEqual(len(json.loads(body)["files"]), 2)
+            self.assertEqual(len(json.loads(body)["files"]), len(bus.entries()))
             self.assertEqual(get("/seed/wrong/user-data")[0], 404)
             code, body = get("/seed/%s/user-data" % tok)
             self.assertIn(b"vm-beast-1", body)
@@ -399,7 +402,10 @@ class Door(unittest.TestCase):
 
     def test_audit3_relay_refuses_a_negative_content_length(self):
         bus, c = new_bus()
+        ask(bus, c)
         h = host(bus)
+        c.step()
+        h.tick(now=c.t)
         tok = h.token_for("vm-beast-1")
         r = fleet.Relay(h, 0)
         threading.Thread(target=r.serve_forever, daemon=True).start()

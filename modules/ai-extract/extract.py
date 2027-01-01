@@ -355,6 +355,17 @@ def correct(q, truth, a, ok, val):
     return g is not None and abs(g - t) <= float(q["tolerance"] or 0) + 1e-9
 
 
+def frozen_blocks(text):
+    """Split a frozen batch prompt into question id -> the CONTEXT block it was asked under,
+    so a cite is checked against what the model was given for that question, not the whole file."""
+    out = {}
+    for part in text.split("=" * 20 + " CONTEXT " + "=" * 20)[1:]:
+        ctx, _, qtext = part.partition("=" * 20 + " QUESTIONS")
+        for m in re.finditer(r"^(\w+): ", qtext, re.M):
+            out[m.group(1)] = ctx
+    return out
+
+
 def cmd_score(args):
     conn = connect()
     qs = {q["id"]: q for q in questions(args.set)}
@@ -365,7 +376,7 @@ def cmd_score(args):
         if not m:
             continue
         model, arm = m.groups()
-        seen = set()
+        picked = {}  # first real answer per question; a server error counts only until a later retry answers it
         for line in open(os.path.join(args.dir, name), encoding="utf-8"):
             line = line.strip()
             if not line:
@@ -375,22 +386,27 @@ def cmd_score(args):
             except ValueError:
                 continue
             q = qs.get(str(a.get("q")))
-            if not q or q["id"] in seen:
+            if not q or (q["id"] in picked and not picked[q["id"]].get("error")):
                 continue
-            seen.add(q["id"])
+            picked[q["id"]] = a
+        stopped = any(a.get("error") for a in picked.values())
+        seen = set(picked)
+        frozen = os.path.join(args.dir, "prompt-%s.md" % arm)  # the exact text the model saw, if kept
+        blocks = frozen_blocks(open(frozen, encoding="utf-8").read()) if os.path.exists(frozen) else {}
+        for qid in [x for x in qs if x in picked]:
+            q, a = qs[qid], picked[qid]
             if a.get("error"):  # the server failed, not the model: kept as a row, never scored
                 results.append({"model": model, "arm": arm, "q": q["id"], "trap": q["trap"], "correct": 0, "gate": "error", "sql_value": "",
                                 "answer": "", "refuse": "", "cites": "", "error": str(a["error"])[:80]})
                 continue
-            frozen = os.path.join(args.dir, "prompt-%s.md" % arm)  # the exact text the model saw, if kept
-            ctx = open(frozen, encoding="utf-8").read() if os.path.exists(frozen) else context_for(arm, q["recipe"])
+            ctx = blocks.get(qid) or context_for(arm, q["recipe"])  # only the context block this question was asked under
             flags, ok, val = gate(a, ctx, conn)
             results.append({"model": model, "arm": arm, "q": q["id"], "trap": q["trap"], "correct": int(correct(q, truth[q["id"]], a, ok, val)),
                             "gate": "|".join(flags), "sql_value": val if a.get("sql") else "", "answer": str(a.get("answer") or "")[:80],
                             "refuse": str(a.get("refuse") or "")[:80], "cites": "|".join(map(str, a.get("cites") or [])), "error": ""})
         for qid in qs:
-            if qid not in seen:
-                results.append({"model": model, "arm": arm, "q": qid, "trap": qs[qid]["trap"], "correct": 0, "gate": "missing", "sql_value": "", "answer": "", "refuse": "", "cites": "", "error": ""})
+            if qid not in seen:  # after a run stopped on server errors, the rest were never asked: counted apart, like errors
+                results.append({"model": model, "arm": arm, "q": qid, "trap": qs[qid]["trap"], "correct": 0, "gate": "unasked" if stopped else "missing", "sql_value": "", "answer": "", "refuse": "", "cites": "", "error": ""})
     with open(os.path.join(args.dir, "results.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, list(results[0]))
         w.writeheader()
@@ -399,7 +415,7 @@ def cmd_score(args):
     for x in results:
         k = (x["model"], x["arm"])
         s = summ.setdefault(k, {"model": k[0], "arm": k[1], "right": 0, "of": 0, "wrong_flagged": 0, "wrong": 0, "right_flagged": 0, "errors": 0})
-        if x["gate"] == "error":
+        if x["gate"] in ("error", "unasked"):
             s["errors"] += 1
             continue
         s["of"] += 1

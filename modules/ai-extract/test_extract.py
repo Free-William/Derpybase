@@ -62,6 +62,27 @@ class Extract(unittest.TestCase):
                 if m:
                     self.assertIn(m.group(1), ids, line)
 
+    def test_server_errors_are_counted_apart(self):
+        """Codex review of PR 232: a stopped run's unasked questions and a retried error must not score as wrong."""
+        import json, tempfile, types
+        d = tempfile.mkdtemp()
+        qs = extract.questions()
+        lines = [{"q": qs[0]["id"], "refuse": "", "error": "HTTP 500"},  # retried below: the retry counts
+                 {"q": qs[0]["id"], "sql": qs[0]["truth_sql"], "answer": "", "cites": ["x"], "refuse": ""},
+                 {"q": qs[1]["id"], "refuse": "", "error": "HTTP 500"}]  # run stopped here
+        with open(os.path.join(d, "answers-m-full.jsonl"), "w") as f:
+            f.write("\n".join(json.dumps(x) for x in lines))
+        extract.cmd_score(types.SimpleNamespace(dir=d, set=""))
+        s = extract.rows(os.path.join(d, "summary.csv"))[0]
+        self.assertEqual((s["right"], s["of"], s["errors"]), ("1", "1", str(len(qs) - 1)))
+
+    def test_cites_checked_against_own_block(self):
+        text = open(os.path.join(HERE, "trials", "r3", "prompt-extract.md"), encoding="utf-8").read()
+        blocks = extract.frozen_blocks(text)
+        self.assertEqual(len(blocks), 20)
+        self.assertIn("gw-stays.reason", text)  # the file as a whole has it (finance block)
+        self.assertNotIn("gw-stays.reason", blocks["G06"])  # cohorts block: no stays table, so a stays cite is flagged
+
     def test_scores_reproduce(self):
         for run in ("r1", "r2"):
             d = os.path.join(HERE, "trials", run)

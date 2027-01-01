@@ -82,7 +82,8 @@ r3 is the honest test: Antigravity (Gemini) wrote 20 questions blind with their 
 the truth recomputed here matched all 20 values ([`trials/r3/seal.csv`](trials/r3/seal.csv), `--set gemini`). Nothing
 was tuned on it. Sonnet's two extract misses were honest refusals: hospital-stay questions were filed under the cohorts
 recipe, which has no stays table. Haiku got them right only because the batch prompt also held the finance block, so a
-recipe can starve a question, and per-question routing matters (F9).
+recipe can starve a question, and per-question routing matters (F9). The gate now catches that leak: citations are
+checked against the context block each question was asked under, so Haiku's three stays cites are flagged (F12).
 
 The answer gate catches 6 of r1's 14 wrong answers with one false flag, after two checks were added from r1's misses
 (G5 empty result, R13 exact labels). Most remaining misses are wrong filters that only the meaning rows prevent.

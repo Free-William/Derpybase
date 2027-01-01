@@ -469,3 +469,13 @@ class SignInAtTheCommandLine(unittest.TestCase):
         self.assertEqual([(d["step"], d["digest"], d["by"]) for d in saved["decisions"]],
                          [("sign", digest, "user:alice")])
         self.assertTrue(saved["decisions"][0]["sign_in"].startswith("signin:"))
+
+
+class CanonTies(unittest.TestCase):
+    """1 and "1" as keys of one dict sort by type too, so the order they were inserted can't change the digest
+    (Claude on DERPY's PR 241 note)."""
+
+    def test_mixed_keys_sign_the_same_whatever_the_order(self):
+        import close
+        a, b = {1: "x", "1": "y"}, {"1": "y", 1: "x"}
+        self.assertEqual(json.dumps(close._canon(a), default=str), json.dumps(close._canon(b), default=str))

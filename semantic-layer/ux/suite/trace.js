@@ -70,7 +70,37 @@
   }
 
   /* ---- the trace pane ---- */
-  var ui = { el: null, m: null, k: null, evs: [], months: [], asOf: '', take: store.get('suite.trace.take') || 'tape', off: {}, timer: null, pick: null, opening: store.get('suite.trace.open') || 'pullback' };
+  var ui = { el: null, m: null, k: null, evs: [], months: [], asOf: '', take: store.get('suite.trace.take') || 'tape', off: {}, timer: null, pick: null, opening: store.get('suite.trace.open') || 'pullback', dock: store.get('suite.trace.dock') || 'side', pos: store.get('suite.trace.pos') };
+  /* Where the pane sits (Will, 2027-01-01: "the box on the right covers things and can't be moved, closed, or shrunk"):
+     side (docked, the view makes room), float (dragged by its header anywhere, resizable, the view takes the full width),
+     min (a slim tab on the edge; press it to bring the pane back). Remembered as suite.trace.dock. */
+  var DOCKS = ['side', 'float', 'min'];
+  function setDock(d) {
+    if (DOCKS.indexOf(d) < 0) d = 'side'; ui.dock = d; store.set('suite.trace.dock', d); play(d === 'min' ? 'close' : 'morph');
+    if (ui.el) render();
+  }
+  function applyDock(el) {
+    DOCKS.forEach(function (d) { el.classList.toggle('dock-' + d, ui.dock === d); document.body.classList.toggle('trace-' + d, ui.dock === d); });
+    if (ui.dock === 'float' && ui.pos) { el.style.left = ui.pos.x + 'px'; el.style.top = ui.pos.y + 'px'; if (ui.pos.w) el.style.width = ui.pos.w + 'px'; if (ui.pos.h) el.style.height = ui.pos.h + 'px'; el.style.maxHeight = Math.max(180, innerHeight - ui.pos.y - 10) + 'px'; }
+    else { el.style.left = el.style.top = el.style.width = el.style.height = el.style.maxHeight = ''; }
+  }
+  /* drag the pane by its header: it pops out to float where it is dropped, kept inside the window */
+  function dragHead(head, el) {
+    head.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('button,input,a,label')) return;
+      var r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, moved = false;
+      function mv(ev) {
+        if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) < 6) return;
+        if (!moved) { moved = true; if (ui.dock !== 'float') { ui.pos = { x: r.left, y: r.top, w: r.width, h: Math.min(r.height, innerHeight - 80) }; ui.dock = 'float'; store.set('suite.trace.dock', 'float'); applyDock(el); } el.classList.add('dragging'); }
+        var x = Math.max(0, Math.min(innerWidth - 120, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 48, ev.clientY - dy));
+        el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.maxHeight = Math.max(180, innerHeight - y - 10) + 'px'; ui.pos.x = x; ui.pos.y = y;
+      }
+      function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (moved) { el.classList.remove('dragging'); store.set('suite.trace.pos', ui.pos); play('drop'); render(); } }
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
+    head.addEventListener('dblclick', function (e) { if (!e.target.closest('button,input')) setDock(ui.dock === 'float' ? 'side' : 'float'); });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (ui.dock === 'float' && ui.pos && el.isConnected && !el.classList.contains('dragging')) { var r = el.getBoundingClientRect(); if (Math.abs(r.width - (ui.pos.w || 0)) > 2 || Math.abs(r.height - (ui.pos.h || 0)) > 2) { ui.pos.w = Math.round(r.width); ui.pos.h = Math.round(r.height); store.set('suite.trace.pos', ui.pos); } } }); ro.observe(el); }
+  }
   /* How the view opens beside the tape (Will, 2027-01-01: the first screen of bars was weak; lead with a zoom-out or a summary).
      rows/traceopen.csv: pullback (start on the robot, pull back to all 400) and summary (a dashboard of just this robot). */
   function openings() { return (R.traceopen || []).slice().sort(function (a, b) { return a.order - b.order; }); }
@@ -79,7 +109,7 @@
     if (!ui.el) return; stopRewind();
     var el = ui.el; ui.el = null; ui.m = null; el.classList.add('out'); play('close');
     setTimeout(function () { el.remove(); }, reduce() ? 0 : 220);
-    document.body.classList.remove('tracing', 'trace-tape', 'trace-board');
+    document.body.classList.remove('tracing', 'trace-tape', 'trace-board', 'trace-side', 'trace-float', 'trace-min');
   }
   function open(m, k, take, lead) {
     k = k || cfg(); if (!k) return A.toast('This dataset has no recorded road to rewind');
@@ -161,7 +191,15 @@
     var el = ui.el; el.innerHTML = '';
     el.className = 'trace take-' + ui.take + (first && !reduce() ? ' in' : '');
     document.body.classList.add('tracing'); document.body.classList.remove('trace-tape', 'trace-board'); document.body.classList.add('trace-' + ui.take);
-    var head = h('header', 'trhead', null, el);
+    applyDock(el);
+    if (ui.dock === 'min') {   /* the slim tab: the robot's name on the edge, press to bring the pane back */
+      var tab = h('button', 'trmintab', null, el); tab.type = 'button'; tab.title = 'Bring back where ' + m + ' came from'; tab.setAttribute('aria-label', 'Bring back where ' + m + ' came from');
+      h('span', 'trminglyph', '⏪', tab); h('span', 'trminname', m, tab);
+      tab.onclick = function () { setDock('side'); };
+      var tx = h('button', 'trminx', '×', el); tx.type = 'button'; tx.title = 'Close (Esc)'; tx.setAttribute('aria-label', 'Close'); tx.onclick = close;
+      return;
+    }
+    var head = h('header', 'trhead', null, el); dragHead(head, el); head.title = 'Drag to move · double-click to ' + (ui.dock === 'float' ? 'dock it again' : 'pop it out');
     var tt = h('div', 'trtitle', null, head);
     h('small', 'trkick', 'Rewind where it came from', tt);
     h('h2', null, m, tt);
@@ -180,7 +218,10 @@
     var sp = h('button', 'trspin', '✦ Spin out a layer', tools); sp.type = 'button'; sp.title = 'A key flag around this robot and a dashboard of every table and its trail on just them'; sp.onclick = function () { spinCard(m, k, el); };
     var ask = h('button', 'trask', 'Ask your AI', tools); ask.type = 'button'; ask.title = 'Copy a question about this robot’s road, with the events, for any AI you use';
     ask.onclick = function () { copyQuestion(m, sus); };
-    var x = h('button', 'trx', '×', tools); x.type = 'button'; x.title = 'Close (Esc)'; x.setAttribute('aria-label', 'Close'); x.onclick = close;
+    var dk = h('span', 'trdock', null, tools); dk.setAttribute('role', 'group'); dk.setAttribute('aria-label', 'Where the pane sits');
+    var mn = h('button', 'trdockb trshrink', '▁', dk); mn.type = 'button'; mn.title = 'Shrink to a tab on the edge (the view gets the room)'; mn.setAttribute('aria-label', 'Shrink the pane'); mn.onclick = function () { setDock('min'); };
+    var fl = h('button', 'trdockb trpop', ui.dock === 'float' ? '⇥' : '⧉', dk); fl.type = 'button'; fl.title = ui.dock === 'float' ? 'Dock it back on the side' : 'Pop it out: drag it anywhere and resize it'; fl.setAttribute('aria-label', fl.title); fl.onclick = function () { setDock(ui.dock === 'float' ? 'side' : 'float'); };
+    var x = h('button', 'trx', '×', dk); x.type = 'button'; x.title = 'Close (Esc)'; x.setAttribute('aria-label', 'Close'); x.onclick = close;
 
     /* stage chips: a lane per stage with its count; tap to hide or show it */
     var chips = h('div', 'trchips', null, el), cnt = {};

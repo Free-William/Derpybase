@@ -35,6 +35,22 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=gw-member&trace=GW006210&open=none'); await settle(2500);
   ok(await p.evaluate(() => SUITE_APP.st.ds === 'gw-member' && !!document.querySelector('#trace')), 'F-03b &open=none keeps the view as it was');
 
+  // ---- F-06: the pane can be moved, shrunk to a tab and closed, and the view takes the room back each time
+  await p.evaluate(() => { ['suite.trace.dock', 'suite.trace.pos'].forEach(k => localStorage.removeItem(k)); });
+  await go('?ds=gw-member&trace=GW006210&open=none'); await settle(2500);
+  const hb = await p.locator('#trace .trhead .trtitle').boundingBox();
+  await p.mouse.move(hb.x + 40, hb.y + 10); await p.mouse.down(); await p.mouse.move(hb.x - 300, hb.y + 200, { steps: 10 }); await p.mouse.up(); await settle(900);
+  const fl = await p.evaluate(() => { const t = document.querySelector('#trace'), r = t.getBoundingClientRect(); return { float: t.classList.contains('dock-float'), x: Math.round(r.left), bottom: Math.round(r.bottom), stage: Math.round(document.querySelector('#stage').getBoundingClientRect().right), stored: localStorage.getItem('suite.trace.dock'), resize: getComputedStyle(t).resize }; });
+  ok(fl.float && fl.stage === 1440 && /float/.test(fl.stored) && fl.resize === 'both' && fl.bottom <= 900, 'F-06a dragging the header pops the pane out where it is dropped, resizable, inside the window; the view gets its full width (' + JSON.stringify(fl) + ')');
+  await p.click('#trace .trshrink'); await settle(600);
+  const mn = await p.evaluate(() => { const t = document.querySelector('#trace'); return { min: t.classList.contains('dock-min'), w: Math.round(t.getBoundingClientRect().width), name: (t.querySelector('.trminname') || {}).textContent, stage: Math.round(document.querySelector('#stage').getBoundingClientRect().right) }; });
+  ok(mn.min && mn.w <= 48 && /Rivet/.test(mn.name) && mn.stage >= 1380, 'F-06b Shrink leaves a slim tab with the robot\'s name and gives the view the room (' + JSON.stringify(mn) + ')');
+  await p.click('#trace .trmintab'); await settle(600);
+  ok(await p.evaluate(() => document.querySelector('#trace').classList.contains('dock-side')), 'F-06c pressing the tab docks the pane again');
+  await p.click('#trace .trx'); await settle(500);
+  ok(await p.evaluate(() => !document.querySelector('#trace') && Math.round(document.querySelector('#stage').getBoundingClientRect().right) === 1440), 'F-06d × closes it and the view takes the whole width');
+  await p.evaluate(() => { ['suite.trace.dock', 'suite.trace.pos'].forEach(k => localStorage.removeItem(k)); });
+
   // ---- F-04: which layers connect: a hub per shared field, a broken ring round a layer alone, badges on the chips
   await go('?ds=wd-year&layers=gearwell,co2,groovy'); await settle(1500);
   const m = await p.evaluate(() => ({ hubs: document.querySelectorAll('.lymap .lyhub').length, hubText: (document.querySelector('.lymap .lyelab') || {}).textContent || '', lines: document.querySelectorAll('.lymap path.lyline').length, lone: [...document.querySelectorAll('.lymap .lynode.lone .lynlab')].map(t => t.textContent), yes: document.querySelectorAll('.lychip.on .lylink.yes').length, no: document.querySelectorAll('.lychip.on .lylink.no').length, could: [...document.querySelectorAll('.lychip:not(.on) .lylink.could')].map(i => i.parentNode.querySelector('span').textContent) }));

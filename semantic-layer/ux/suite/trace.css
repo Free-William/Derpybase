@@ -121,3 +121,25 @@ body.less .trfocus circle.wave{animation:none;opacity:0}
 #view.camera text{opacity:0}
 #view.camera .trfocus circle{vector-effect:non-scaling-stroke}
 .trfocus circle{vector-effect:non-scaling-stroke}
+/* where the pane sits: side (docked), float (moved and resized freely), min (a slim tab on the edge) */
+.trdock{display:inline-flex;gap:2px;margin-left:2px}
+.trdockb,.trdock .trx{width:30px;height:28px;padding:0 !important;display:inline-flex;align-items:center;justify-content:center;font-size:15px !important;line-height:1}
+.trdock .trx{font-size:19px !important;font-weight:600}
+.trdock .trx:hover{background:#c4392b !important;color:#fff;border-color:#c4392b}
+.trhead{cursor:grab;user-select:none}.trace.dragging .trhead{cursor:grabbing}
+.trhead button,.trhead input{cursor:pointer}
+.trace.dock-float{right:auto !important;bottom:auto !important;width:440px;height:70vh;min-width:300px;min-height:180px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);resize:both;transform-origin:50% 0}
+.trace.dock-float.take-board{width:760px;height:46vh}
+.trace.dragging{opacity:.92;box-shadow:0 26px 80px rgba(0,0,0,.35);transition:none}
+.trace.dock-min{top:100px !important;right:0 !important;left:auto !important;bottom:auto !important;width:44px !important;height:auto !important;max-height:70vh;border-radius:12px 0 0 12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;animation:none}
+.trmintab{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink);padding:6px 4px;border-radius:8px;cursor:pointer;font:inherit}
+.trmintab:hover,.trmintab:focus-visible{background:rgba(217,154,58,.18);outline:none}
+.trminglyph{color:#b9772a;font-size:15px}
+.trminname{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:650;font-size:12.5px;max-height:52vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trminx{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px}
+.trminx:hover{background:#c4392b;color:#fff}
+body.trace-float #stage,body.trace-float[data-side=left] #stage{right:0;bottom:0}
+body.trace-min[data-side=left] #stage{right:54px;bottom:0}
+body.trace-min[data-side=right] #stage{right:calc(var(--panel) + 54px)}
+body.trace-min[data-side=right] .trace.dock-min{right:var(--panel) !important}
+@media (prefers-reduced-motion: reduce){.trace.dragging{transition:none}}

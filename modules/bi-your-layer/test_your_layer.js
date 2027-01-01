@@ -197,6 +197,8 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     ok(`${tool}: Ctrl+S saves the main file`, dl.suggestedFilename() === (tool === 'tableau' ? data.tableau.twb_name.replace('.twb', '.twbx') : data.powerbi.name + ' - dashboard (rows inside).zip'), dl.suggestedFilename());
     ok(`${tool}: every step shows done`, (await $t('.step.done').count()) === 5);
     ok(`${tool}: the receipt counts what the file holds`, /field/.test(await text('#receipt ul')));
+    const bey = await page.evaluate(() => [...document.querySelectorAll('#beyond [data-beyond]')].map(b => [b.dataset.beyond, b.querySelector('a') ? b.querySelector('a').href : '']));
+    ok(`${tool}: the save step says the work stays in your tool, and points at the free plugin (beyond.csv)`, bey.length === 2 && bey[0][0] === 'work-here' && bey[1][0] === 'plugin' && /modules\/bi-plugin/.test(bey[1][1]), JSON.stringify(bey));
     run[tool] = await page.evaluate(([tool, layout, title]) => {
       const st = window.YL.st[tool], L = window.YLW, D = JSON.parse(document.getElementById('yldata').textContent);
       const idx = st.slots.map((t, i) => [t, i]).filter(([t]) => t);

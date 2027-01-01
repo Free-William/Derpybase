@@ -866,6 +866,13 @@
   window.addEventListener('scroll', () => { if (cur().imported && !cur().seen && $('#s2').getBoundingClientRect().top < innerHeight * 0.6) { cur().seen = true; rail(); } }, {passive: true});
   const q = new URLSearchParams(location.search);
   if (q.get('tool') === 'powerbi') S.tool = 'powerbi';
+  // beyond the files (beyond.csv): do the work here and keep it in your tool; the free plugin for what the tool can't draw
+  (D.beyond || []).forEach(b => {
+    const box = document.createElement('div'); box.className = 'panel'; box.dataset.beyond = b.id;
+    const t = document.createElement('h3'); t.textContent = b.title; const p = document.createElement('p'); p.textContent = b.line; box.append(t, p);
+    if (b.link_href && /^https:\/\//.test(b.link_href)) { const a = document.createElement('a'); a.href = b.link_href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = b.link_label + ' ↗'; box.append(a); }
+    $('#beyond').append(box);
+  });
   renderAll(); here();
   if (q.get('tool')) setTool(S.tool);
 })();

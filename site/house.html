@@ -259,7 +259,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   // the ladder stands in whichever ground-floor room spans it (house.py --check refuses a house with none)
   const ladderHost = R.find(r => r.place === 'ground' && r.box.x <= 535 && r.box.x + r.box.w >= 585);
   if (ladderHost) svg.insertBefore(ladder, ladderHost.el.nextSibling); else svg.append(ladder);
-  // ---- the card: a room explains itself; nobody pointing = the front door ----
+  // ---- the card: a room explains itself; keep the preview while crossing to its links ----
   const card = $('card'), nav = $('parts');
   R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour, title: r.name + ': ' + r.hint }, r.name)));
   function intro() {
@@ -288,9 +288,12 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
         h('div', {}, [h('h3', {}, 'Inside'), h('p', {}, r.inside), h('h3', {}, 'Where it stands'), h('p', {}, r.stand)]),
         h('div', {}, [h('h3', {}, r.demos.length + ' live demos'), h('ul', {}, r.demos.map((d, i) => h('li', {}, h('a', { href: '#' + r.room + '/' + i, 'data-open': r.room, 'data-i': i }, d.title)))),
           h('div', { class: 'go' }, [h('button', { class: 'btn', type: 'button', 'data-open': r.room }, 'Open the room'),
-            h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more')])])]));
+            h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more'),
+            h('button', { type: 'button', class: 'btn ghost', 'data-intro': '' }, D.card.return_label)])])]));
   }
-  card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
+  card.addEventListener('click', e => {
+    if (e.target.closest('[data-intro]')) { near(null); return; }
+    const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
 
   // ---- pointing and opening ----
   const state = { near: null, open: null, idle: 0, demo: 0, pick: null };
@@ -302,10 +305,21 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     if (!state.open) (id ? show(byId[id]) : intro());
     if (id) walkTo(id);
   }
-  svg.addEventListener('pointerover', e => { const g = e.target.closest('.room'); if (g && !state.open) near(g.dataset.room); });
-  svg.addEventListener('pointerleave', () => { if (!state.open) near(null); });
+  // A direct route to the card can cross other rooms. Only switch previews on a pause.
+  let preview;
+  svg.addEventListener('pointermove', e => {
+    clearTimeout(preview);
+    const g = e.target.closest('.room');
+    if (!g || state.open || e.pointerType === 'touch') return;
+    const id = g.dataset.room;
+    if (!state.near) near(id);
+    else if (state.near !== id) preview = setTimeout(() => near(id), +D.card.switch_ms);
+  });
+  svg.addEventListener('pointerleave', () => clearTimeout(preview));
+  svg.addEventListener('pointerdown', () => clearTimeout(preview));
+  svg.addEventListener('focusin', () => clearTimeout(preview));
   svg.addEventListener('focusin', e => { const g = e.target.closest('.room'); if (g) near(g.dataset.room); });
-  svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); });
+  svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); else near(null); });
   svg.addEventListener('keydown', e => { const g = e.target.closest('.room'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.room); } });
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) (state.open === b.dataset.room ? close() : open(b.dataset.room)); });
   nav.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });

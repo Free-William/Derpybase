@@ -65,6 +65,10 @@ def check(pages=None):
     parts, demos, _ = entry.load()
     pids = {p["id"] for p in parts}
     rooms, bad = rows("rooms.csv"), []
+    card = rows("card.csv")
+    if (len(card) != 1 or not (card[0].get("return_label") or "").strip()
+            or not re.fullmatch(r"[1-9][0-9]{1,2}", card[0].get("switch_ms") or "")):
+        bad.append("card.csv needs one return label and a switch delay of 10 to 999 ms")
     for r in rooms:
         if r["part"] not in pids:
             bad.append("room %s holds part %r, which is not in site/entry/parts.csv" % (r["room"], r["part"]))
@@ -124,7 +128,7 @@ def data():
         rooms.append({**r, "name": p["name"], "aside": p["aside"], "line": p["line"], "inside": p["inside"], "stand": p["stand"],
                       "more": p["more"], "colour": p["colour"], "look": p.get("look", ""),
                       "demos": [{"title": d["title"], "src": d["src"], "about": d["about"]} for d in demos if d["where"] == r["part"]]})
-    return {"rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
+    return {"card": rows("card.csv")[0], "rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
             "hero": [{"title": d["title"], "src": d["src"]} for d in demos if d["where"] == "hero"]}
 
 

@@ -16,6 +16,7 @@ function refuses(file, edit, says, name) {
   finally { fs.writeFileSync(p, keep); }
   ok(r, name);
 }
+refuses('card.csv', t => t.replace(/,\d+/, ',0'), 'switch delay', 'H-24 invalid card delay stops the build');
 refuses('rooms.csv', t => t.replace('derpish,derpish,', 'derpish,derpishh,'), 'derpishh', 'H-01 break caught: a room holding a part that is not in parts.csv stops the build');
 refuses('looks.csv', t => t.replace(',Paper,', ',,'), 'short name', 'H-02 break caught: a look with no short name for phones stops the build');
 refuses('sprite.csv', t => t.replace(/\n([^\n]*)\n/, (m, a) => '\n' + a + 'Z\n'), 'equal widths', 'H-03 break caught: a sprite row of the wrong width or letter stops the build');
@@ -44,6 +45,25 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
     await p.hover('.room[data-room="derpish"] .wall');
     const hov = await p.evaluate(() => ({ h: document.querySelector('#card h2').textContent, links: document.querySelectorAll('#card a').length, near: document.querySelector('nav#parts button.near')?.dataset.room }));
     ok(/Derpish/.test(hov.h) && hov.links >= 2 && hov.near === 'derpish', `H-07 ${look}: pointing at a room fills the big card with it and its links (${hov.h}, ${hov.links} links) and lights its menu entry`);
+    // H-24: use the original link coordinates so a replaced card cannot send the click elsewhere.
+    const link = p.locator('#card a[data-open="derpish"][data-i="1"]');
+    await link.scrollIntoViewIfNeeded();
+    const box = await link.boundingBox();
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+    const kept = await p.locator('#card a[data-open="derpish"]').count();
+    const expected = await p.evaluate(() => HOUSE.D.rooms.find(r => r.room === 'derpish').demos.length);
+    if (kept === expected) {
+      await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await p.waitForTimeout(150);
+    }
+    ok(kept === expected && await p.evaluate(() => location.hash === '#derpish/1' && HOUSE.state.demo === 1),
+      `H-24 ${look}: crossing to the card keeps ${kept}/${expected} links and opens the chosen demo`);
+    if (await p.evaluate(() => HOUSE.state.open)) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
+    await p.hover('.room[data-room="studio"] .wall');
+    await p.waitForTimeout(await p.evaluate(() => +HOUSE.D.card.switch_ms + 100));
+    ok(await p.evaluate(() => HOUSE.state.near === 'studio'), `H-24 ${look}: pausing on a new room switches the preview`);
+    await p.click('#card [data-intro]');
+    ok(await p.locator('#card a[href="all.html"]').isVisible(), `H-24 ${look}: Front door restores the introduction`);
     const before = await p.evaluate(() => document.getElementById('house').getBoundingClientRect().width);
     await p.click('.room[data-room="studio"] .wall'); await p.waitForTimeout(500);
     const op = await p.evaluate(() => ({ open: HOUSE.state.open, src: document.querySelector('#room iframe')?.getAttribute('src'), on: document.querySelector('nav#parts button.on')?.dataset.room,

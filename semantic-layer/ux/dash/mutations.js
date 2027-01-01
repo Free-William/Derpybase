@@ -46,6 +46,9 @@ const M = [
   ['the provenance line drops out of the tab order', ".tile:not(:hover):not(:focus-within)>.meta.dsl-meta{pointer-events:none}", ".tile:not(:hover):not(:focus-within)>.meta.dsl-meta{display:none}"],
   ['the filter badges hide until hover too', ".tile:not(:hover):not(:focus-within) .dsl-badge.part{display:none}", ".tile:not(:hover):not(:focus-within) .dsl-badge{display:none}"],
   ['chart labels shrink with their box', "if (!svg.clientWidth || svg.closest('[hidden]')) return;", "return;"],
+  ['donut legend numbers in a fixed grey', '.pie-leg b{flex:none;font-weight:400;color:var(--muted);', '.pie-leg b{flex:none;font-weight:400;color:#555;'],
+  ['the donut legend capped at 12', '  const leg = items.map((it, j) =>', '  const leg = items.slice(0, 12).map((it, j) =>'],
+  ['a donut legend name is dropped', '<li><i style="background:${colorFor(D.dims[0], it.k, j)}"></i><span>', '<li><i style="background:${colorFor(D.dims[0], it.k, j)}"></i><span hidden>'],
   ['every small chart label is hidden', "      if (fits){ kept.push(r); delete t.dataset.fitDrop; }", "      if (false){ kept.push(r); delete t.dataset.fitDrop; }"],
 ];
 const {verdict, why, tally} = require('../mut_verdict.js');

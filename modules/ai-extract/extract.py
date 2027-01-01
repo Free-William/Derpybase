@@ -376,7 +376,7 @@ def cmd_score(args):
         if not m:
             continue
         model, arm = m.groups()
-        picked = {}  # first real answer per question; a server error counts only until a later retry answers it
+        picked, last = {}, None  # first real answer per question; a server error counts only until a later retry answers it
         for line in open(os.path.join(args.dir, name), encoding="utf-8"):
             line = line.strip()
             if not line:
@@ -389,7 +389,10 @@ def cmd_score(args):
             if not q or (q["id"] in picked and not picked[q["id"]].get("error")):
                 continue
             picked[q["id"]] = a
-        stopped = any(a.get("error") for a in picked.values())
+            last = a
+        # unasked only for questions after the point where the run stopped on a server error; a gap elsewhere is missing
+        order = list(qs)
+        stopped_at = order.index(str(last["q"])) if picked and last.get("error") else None
         seen = set(picked)
         frozen = os.path.join(args.dir, "prompt-%s.md" % arm)  # the exact text the model saw, if kept
         blocks = frozen_blocks(open(frozen, encoding="utf-8").read()) if os.path.exists(frozen) else {}
@@ -406,7 +409,7 @@ def cmd_score(args):
                             "refuse": str(a.get("refuse") or "")[:80], "cites": "|".join(map(str, a.get("cites") or [])), "error": ""})
         for qid in qs:
             if qid not in seen:  # after a run stopped on server errors, the rest were never asked: counted apart, like errors
-                results.append({"model": model, "arm": arm, "q": qid, "trap": qs[qid]["trap"], "correct": 0, "gate": "unasked" if stopped else "missing", "sql_value": "", "answer": "", "refuse": "", "cites": "", "error": ""})
+                results.append({"model": model, "arm": arm, "q": qid, "trap": qs[qid]["trap"], "correct": 0, "gate": "unasked" if stopped_at is not None and order.index(qid) > stopped_at else "missing", "sql_value": "", "answer": "", "refuse": "", "cites": "", "error": ""})
     with open(os.path.join(args.dir, "results.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, list(results[0]))
         w.writeheader()

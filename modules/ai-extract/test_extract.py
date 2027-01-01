@@ -80,6 +80,19 @@ class Extract(unittest.TestCase):
         s = extract.rows(os.path.join(d, "summary.csv"))[0]
         self.assertEqual((s["right"], s["of"], s["errors"], s["unasked"]), ("1", "1", "1", str(len(qs) - 2)))
 
+    def test_isolated_error_leaves_gaps_missing(self):
+        """Codex recheck at 475e2eb7: one error mid-run must not turn an unrelated gap into unasked."""
+        import json, tempfile, types
+        d = tempfile.mkdtemp()
+        qs = extract.questions()
+        lines = [{"q": qs[0]["id"], "refuse": "", "error": "HTTP 500"}]  # isolated error, run went on
+        lines += [{"q": q["id"], "sql": q["truth_sql"], "answer": "", "cites": ["x"], "refuse": ""} for q in qs[2:]]  # qs[1] never written
+        with open(os.path.join(d, "answers-m-full.jsonl"), "w") as f:
+            f.write("\n".join(json.dumps(x) for x in lines))
+        extract.cmd_score(types.SimpleNamespace(dir=d, set=""))
+        s = extract.rows(os.path.join(d, "summary.csv"))[0]
+        self.assertEqual((s["of"], s["errors"], s["unasked"]), (str(len(qs) - 1), "1", "0"))
+
     def test_cites_checked_against_own_block(self):
         text = open(os.path.join(HERE, "trials", "r3", "prompt-extract.md"), encoding="utf-8").read()
         blocks = extract.frozen_blocks(text)

@@ -117,6 +117,8 @@ for bad_wake, label in [
     ('item:n=done', 'a self-wake item in wake_on is refused'),
     ('file:../outside.txt', 'a parent-traversal file in wake_on is refused'),
     ('file:/etc/passwd', 'an absolute path in wake_on is refused'),
+    ('file:modules/./tasks/tasks.py', 'a dot segment in a wake_on file path is refused'),
+    ('file:modules//tasks/tasks.py', 'an empty segment in a wake_on file path is refused'),
 ]:
     ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', bad_wake]))])) != [], label)
 ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', 'item:audit3-fixes=done|checked']))])) == [], 'a valid item wake_on passes check')

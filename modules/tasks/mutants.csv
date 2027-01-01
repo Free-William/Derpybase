@@ -37,7 +37,7 @@ tasks.py,if k == 'pr': return ctx['open'] is not None and int(v) not in ctx['ope
 tasks.py,if k == 'date': return ctx['at'][:10] >= v,if k == 'date': return True,a date wake fires only on or after its day
 tasks.py,"if k == 'file':\n        full = safe_repo_path(v)\n        return full is not None and os.path.exists(full)","if k == 'file': return True",a file wake fires only when the file exists inside REPO
 tasks.py,"wp = wake_problem(r['value'], r['item'], lanes, log_items)",wp = None,a wake_on the sweep cannot test is refused
-tasks.py,datetime.datetime.strptime(v, '%Y-%m-%d'),pass,a wake_on date must be a real calendar date
+tasks.py,"datetime.datetime.strptime(v, '%Y-%m-%d')",pass,a wake_on date must be a real calendar date
 tasks.py,if target == item_id:,if False:,a wake_on item cannot wait on itself
 tasks.py,if target not in items:,if False:,a wake_on item must exist in the log
 tasks.py,if not parts or any(s not in lanes for s in parts):,if False:,a wake_on item status must be a valid lane

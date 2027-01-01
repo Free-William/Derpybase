@@ -59,15 +59,18 @@ WHEN = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
 WAKE = re.compile(r'^(pr:\d+|date:\d{4}-\d\d-\d\d|item:[\w.-]+=[a-z|]+|file:[\w./ -]+)$')
 
 
-def safe_repo_path(rel):
-    """Return an absolute path inside REPO for a relative repo path, or None if it escapes."""
+def safe_repo_path(rel, resolve=True):
+    """Return an absolute path inside REPO for a relative repo path, or None if it escapes.
+    resolve=False checks the path's shape only (no symlink resolution), for row checks: the mutation
+    runner's sandbox links sibling modules back to the real repo, so resolving would call them outside."""
     if not rel or rel.startswith('/') or '\\' in rel or ':' in rel:
         return None
     parts = rel.split('/')
     if any(p in ('', '.', '..') for p in parts):
         return None
-    root = os.path.realpath(REPO)
-    full = os.path.realpath(os.path.join(root, *parts))
+    fix = os.path.realpath if resolve else os.path.abspath
+    root = fix(REPO)
+    full = fix(os.path.join(root, *parts))
     try:
         if os.path.commonpath([root, full]) != root or full == root:
             return None
@@ -99,7 +102,7 @@ def wake_problem(val, item_id, lanes, items):
         if not parts or any(s not in lanes for s in parts):
             return 'wake_on %r has an unknown status lane in %r' % (val, sts)
     elif k == 'file':
-        if safe_repo_path(v) is None:
+        if safe_repo_path(v, resolve=False) is None:
             return 'wake_on %r must be a relative path inside the repository' % val
     return None
 

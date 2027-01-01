@@ -26,18 +26,24 @@ const avoids = () => ((typeof PAIRS !== 'undefined' ? PAIRS : window.PAIRS) || [
 
 // ---------------------------------------------------------------- settings: provider, address and model in localStorage;
 // the key in sessionStorage (gone when the tab closes) unless you tick "remember on this computer"
+let memCfg = {}, memKey = '';
 function cfg(){
-  let c = {}; try { c = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { c = {}; }
+  let c = {}; try { c = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { c = memCfg; }
   const p = byId(c.provider);
   if (!usable(p)) c = {provider: 'rules'};
   const q = byId(c.provider);
-  return {provider: q.id, base_url: c.base_url != null ? c.base_url : q.base_url, model: c.model != null ? c.model : q.model, remember: !!c.remember,
-          key: (c.remember ? localStorage.getItem(KS) : sessionStorage.getItem(KS)) || ''};
+  let key = memKey;
+  try { key = (c.remember ? localStorage.getItem(KS) : sessionStorage.getItem(KS)) || ''; } catch (e) {}
+  return {provider: q.id, base_url: c.base_url != null ? c.base_url : q.base_url, model: c.model != null ? c.model : q.model, remember: !!c.remember, key};
 }
 function save(c){
-  localStorage.setItem(LS, JSON.stringify({provider: c.provider, base_url: c.base_url, model: c.model, remember: !!c.remember}));
-  localStorage.removeItem(KS); sessionStorage.removeItem(KS);
-  if (c.key) (c.remember ? localStorage : sessionStorage).setItem(KS, c.key);
+  memCfg = {provider: c.provider, base_url: c.base_url, model: c.model, remember: !!c.remember};
+  memKey = c.key || '';
+  try {
+    localStorage.setItem(LS, JSON.stringify(memCfg));
+    localStorage.removeItem(KS); sessionStorage.removeItem(KS);
+    if (c.key) (c.remember ? localStorage : sessionStorage).setItem(KS, c.key);
+  } catch (e) {}
   paint();
 }
 
@@ -98,8 +104,21 @@ async function call(c, system, user, signal, wait){
   // your own AI chat, by copy and paste (relay/relay.js): the page never calls it, the visitor carries the question over
   if (p.api === 'relay'){
     if (!window.RELAY) throw new Error('the relay is not on this page');
+    const isPing = user === 'ping' && String(system || '').includes('"ok"');
     return RELAY.ask({task: 'studio-ask', system, user, signal, title: 'Ask your own AI to plan this',
-      accept: t => { const o = parse(t); return o && typeof o === 'object' && (Array.isArray(o.tiles) || o.ok === true) ? {ok: true} : {ok: false}; }});
+      accept: (t, ctx) => {
+        const o = parse(t);
+        if (o && typeof o === 'object' && !Array.isArray(o)){
+          if (isPing && o.ok === true) return {ok: true};
+          if (Array.isArray(o.tiles)){
+            const hasRef = Array.isArray(o.refusals) && o.refusals.some(x => String(x || '').trim());
+            if (o.tiles.length > 0 || hasRef) return {ok: true};
+            return {ok: false, say: ctx && ctx.msg ? ctx.msg('empty_plan') : undefined};
+          }
+        }
+        if (looksTruncated(t)) return {ok: false, say: ctx && ctx.msg ? ctx.msg('truncated') : undefined};
+        return {ok: false};
+      }});
   }
   if (!base) throw new Error('No address set for ' + p.name);
   if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
@@ -118,33 +137,313 @@ async function call(c, system, user, signal, wait){
   if (typeof t !== 'string') throw new Error('The reply had no text');
   return t;
 }
-function parse(text){
-  const s = String(text).replace(/```(?:json)?/gi, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
-  if (a < 0 || b < a) return null;
-  const tryJson = raw => { try { return JSON.parse(raw); } catch (e) { try { return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1')); } catch (e2) { return null; } } };
-  const direct = tryJson(s.slice(a, b + 1));
-  if (direct) return direct;
-  // prose around the JSON sometimes contains stray braces like "{payer}": scan balanced objects and prefer one with tiles
-  let first = null;
-  for (let i = a; i <= b; i++){
-    if (s[i] !== '{') continue;
-    let depth = 0, str = false, escCh = false;
-    for (let j = i; j <= b; j++){
-      const ch = s[j];
-      if (str){ if (escCh) escCh = false; else if (ch === '\\') escCh = true; else if (ch === '"') str = false; continue; }
-      if (ch === '"') str = true;
-      else if (ch === '{') depth++;
-      else if (ch === '}' && --depth === 0){
-        const cand = tryJson(s.slice(i, j + 1));
-        if (cand && typeof cand === 'object' && !Array.isArray(cand)){
-          if (Array.isArray(cand.tiles)) return cand;
-          if (!first) first = cand;
-        }
+// String-aware JSON cleaner: strips BOM/ZWSP/NBSP, // and /* */ comments, and trailing commas ONLY outside strings
+function cleanJson(raw, smartQuotes){
+  let src = String(raw || '');
+  if (smartQuotes) src = src.replace(/[\u201c\u201d]/g, '"');
+  const out = [];
+  let inStr = false, escCh = false;
+  for (let i = 0; i < src.length; i++){
+    const ch = src[i], nx = src[i + 1];
+    if (inStr){
+      out.push(ch);
+      if (escCh) escCh = false;
+      else if (ch === '\\') escCh = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"'){ inStr = true; out.push(ch); continue; }
+    if (ch === '/' && nx === '/'){ i += 2; while (i < src.length && src[i] !== '\n') i++; out.push('\n'); continue; }
+    if (ch === '/' && nx === '*'){ i += 2; while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++; i++; continue; }
+    if (ch === '\ufeff' || ch === '\u200b' || ch === '\u200c' || ch === '\u200d' || ch === '\u2060') continue;
+    if (ch === '\u00a0'){ out.push(' '); continue; }
+    if (ch === ','){
+      let k = i + 1;
+      while (k < src.length){
+        const c2 = src[k];
+        if (c2 === ' ' || c2 === '\t' || c2 === '\r' || c2 === '\n' || c2 === '\u00a0' || c2 === '\ufeff' || c2 === '\u200b' || c2 === '\u200c' || c2 === '\u200d' || c2 === '\u2060'){ k++; continue; }
+        if (c2 === '/' && src[k + 1] === '/'){ k += 2; while (k < src.length && src[k] !== '\n') k++; continue; }
+        if (c2 === '/' && src[k + 1] === '*'){ k += 2; while (k < src.length && !(src[k] === '*' && src[k + 1] === '/')) k++; k += 2; continue; }
         break;
+      }
+      if (src[k] === '}' || src[k] === ']') continue;
+    }
+    out.push(ch);
+  }
+  return out.join('');
+}
+function tryJson(raw){
+  if (!raw || raw.length > 262144) return null;
+  try { const o = JSON.parse(raw); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {}
+  try { const o = JSON.parse(cleanJson(raw, false)); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {}
+  if (/[\u201c\u201d]/.test(raw)){
+    try { const o = JSON.parse(cleanJson(raw, true)); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {}
+  }
+  return null;
+}
+function looksTruncated(text){
+  const s = String(text || '').slice(0, 262144);
+  const start = s.indexOf('{');
+  if (start < 0) return false;
+  let depth = 0, inStr = false, escCh = false;
+  const sub = /[\u201c\u201d]/.test(s) && !s.includes('"') ? s.replace(/[\u201c\u201d]/g, '"') : s;
+  for (let i = start; i < sub.length; i++){
+    const ch = sub[i];
+    if (inStr){ if (escCh) escCh = false; else if (ch === '\\') escCh = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}'){ if (depth > 0) depth--; }
+  }
+  return depth > 0 || inStr;
+}
+function planRank(o){
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return 0;
+  if (Array.isArray(o.tiles)){
+    if (o.tiles.length > 0) return 4;
+    if (Array.isArray(o.refusals) && o.refusals.some(x => String(x || '').trim())) return 3;
+    return 2;
+  }
+  return 1;
+}
+// Extract fenced blocks (``` or ~~~) without corrupting triple backticks inside JSON strings
+function fencedBlocks(src){
+  const lines = src.split(/\r?\n/), blocks = [];
+  let fence = null, buf = [];
+  for (const line of lines){
+    const m = /^\s*(`{3,}|~{3,})([a-zA-Z0-9_-]*)\s*$/.exec(line);
+    if (!fence){
+      if (m){ fence = m[1][0]; buf = []; }
+    } else if (m && m[1][0] === fence && !m[2]){
+      blocks.push(buf.join('\n')); fence = null; buf = [];
+    } else {
+      buf.push(line);
+    }
+  }
+  return blocks;
+}
+// O(N) stack-based balanced-object extractor (no quadratic blowup on unbalanced braces)
+function scanObjects(src){
+  const norm = /[\u201c\u201d]/.test(src) && !src.includes('"') ? src.replace(/[\u201c\u201d]/g, '"') : src;
+  const stack = [];
+  let inStr = false, escCh = false, best = null, bestRank = 0, tries = 0;
+  for (let i = 0; i < norm.length; i++){
+    const ch = norm[i];
+    if (inStr){
+      if (escCh) escCh = false;
+      else if (ch === '\\') escCh = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"'){ inStr = true; continue; }
+    if (ch === '{'){ if (stack.length < 128) stack.push(i); continue; }
+    if (ch === '}' && stack.length){
+      const start = stack.pop();
+      if (stack.length > 4 || tries >= 64) continue;
+      const slice = src.slice(start, i + 1);
+      if (slice.length < 2) continue;
+      tries++;
+      const cand = tryJson(slice);
+      if (cand){
+        const r = planRank(cand);
+        if (r > bestRank || (r === bestRank && r >= 2)){ best = cand; bestRank = r; }
       }
     }
   }
-  return first;
+  return best;
+}
+const THINK_OPEN = /<think(?:\s[^>]*|\s*\/?)>/iy;
+const THINK_CLOSE = /<\/think\s*>/iy;
+const THINK_QUOTED = /(?:"(?:<think(?:\s[^>]*|\s*\/?)>|<\/think\s*>)"|'(?:<think(?:\s[^>]*|\s*\/?)>|<\/think\s*>)'|\u201c(?:<think(?:\s[^>]*|\s*\/?)>|<\/think\s*>)\u201d)/iy;
+// Find matching k-backtick inline code span on the same line in O(N) amortized time.
+function findInlineCodeEnd(src, i, lineEnd, failedTicks){
+  let j = i;
+  while (j < lineEnd && src[j] === '`') j++;
+  const k = j - i;
+  if (k > 16 || failedTicks.has(k)) return {end: -1, runEnd: j};
+  let p = j;
+  while (p < lineEnd){
+    if (src[p] === '`'){
+      let q = p;
+      while (q < lineEnd && src[q] === '`') q++;
+      if (q - p === k) return {end: q, runEnd: j};
+      p = q;
+      continue;
+    }
+    p++;
+  }
+  failedTicks.add(k);
+  return {end: -1, runEnd: j};
+}
+// Find matching fenced code block end (``` or ~~~ at line start) inside <think> in O(N) amortized time.
+function findFenceEnd(src, i, noFence){
+  const n = src.length;
+  let p = i;
+  while (p < n && p - i < 3 && src[p] === ' ') p++;
+  const fc = src[p];
+  if (fc !== '`' && fc !== '~') return -1;
+  let q = p;
+  while (q < n && src[q] === fc) q++;
+  const k = q - p;
+  if (k < 3 || (noFence[fc] && k >= noFence[fc])) return -1;
+  const nl = src.indexOf('\n', q);
+  if (nl < 0) return -1;
+  if (fc === '`' && src.slice(q, nl).includes('`')) return -1;
+  let pos = nl + 1;
+  while (pos < n){
+    let eol = src.indexOf('\n', pos);
+    const nextPos = eol < 0 ? n : eol + 1;
+    const rawEnd = eol < 0 ? n : (eol > pos && src[eol - 1] === '\r' ? eol - 1 : eol);
+    let r = pos;
+    while (r < rawEnd && r - pos < 3 && src[r] === ' ') r++;
+    let s = r;
+    while (s < rawEnd && src[s] === fc) s++;
+    if (s - r >= k){
+      let t = s;
+      while (t < rawEnd && (src[t] === ' ' || src[t] === '\t')) t++;
+      if (t === rawEnd) return nextPos;
+    }
+    pos = nextPos;
+  }
+  noFence[fc] = Math.min(noFence[fc] || Infinity, k);
+  return -1;
+}
+// Strip <think>...</think> blocks ONLY outside quoted JSON strings (preserves literal <think> inside JSON values).
+// Counts nested <think> blocks, skips literal tags in code/fences/JSON strings inside thoughts, discards unclosed
+// thoughts, and holds replies with an unmatched closing </think> outside strings/code so drafts never leak.
+function stripThinkOutsideStrings(src){
+  const out = [];
+  let depth = 0, thinkDepth = 0, thinkJsonDepth = 0, inStr = false, inCurly = false, escCh = false;
+  let lineStart = 0, lineEnd = -1, noQuoteEnd = -1;
+  const failedTicks = new Set(), noFence = {};
+  const syncLine = i => {
+    if (i >= lineEnd){
+      lineStart = i;
+      const nl = src.indexOf('\n', i);
+      lineEnd = nl < 0 ? src.length : nl;
+      failedTicks.clear();
+    }
+  };
+  for (let i = 0; i < src.length; i++){
+    syncLine(i);
+    const ch = src[i];
+    if (thinkDepth > 0){
+      if (i === 0 || src[i - 1] === '\n'){
+        const fe = findFenceEnd(src, i, noFence);
+        if (fe > 0){ i = fe - 1; continue; }
+      }
+      if (ch === '`'){
+        const ic = findInlineCodeEnd(src, i, lineEnd, failedTicks);
+        i = (ic.end > 0 ? ic.end : ic.runEnd) - 1;
+        continue;
+      }
+      if (thinkJsonDepth > 0 && (ch === '"' || ch === '\u201c')){
+        if (ch === '"' && lineEnd === noQuoteEnd) continue;
+        let q = i + 1, esc = false, found = -1;
+        const closeCh = ch === '"' ? '"' : '\u201d';
+        while (q < lineEnd && src[q] !== '\r'){
+          const c = src[q];
+          if (ch === '"'){
+            if (esc) esc = false;
+            else if (c === '\\') esc = true;
+            else if (c === '"'){ found = q; break; }
+          } else if (c === closeCh){ found = q; break; }
+          q++;
+        }
+        if (found > 0){ i = found; continue; }
+        if (ch === '"') noQuoteEnd = lineEnd;
+        continue;
+      }
+      if (thinkJsonDepth === 0 && (ch === '"' || ch === "'" || ch === '\u201c')){
+        THINK_QUOTED.lastIndex = i;
+        if (THINK_QUOTED.exec(src)){ i = THINK_QUOTED.lastIndex - 1; continue; }
+      }
+      if (ch === '{' || ch === '['){ thinkJsonDepth++; continue; }
+      if (ch === '}' || ch === ']'){ if (thinkJsonDepth > 0) thinkJsonDepth--; continue; }
+      if (ch === '<'){
+        THINK_OPEN.lastIndex = i;
+        const mo = THINK_OPEN.exec(src);
+        if (mo){
+          if (!mo[0].endsWith('/>')) thinkDepth++;
+          i = THINK_OPEN.lastIndex - 1;
+          continue;
+        }
+        THINK_CLOSE.lastIndex = i;
+        const mc = THINK_CLOSE.exec(src);
+        if (mc){
+          thinkDepth--;
+          if (thinkDepth === 0) thinkJsonDepth = 0;
+          i = THINK_CLOSE.lastIndex - 1;
+          continue;
+        }
+      }
+      continue;
+    }
+    if (inStr){
+      out.push(ch);
+      if (escCh) escCh = false;
+      else if (ch === '\\') escCh = true;
+      else if (ch === '"' || ch === '\n' || ch === '\r') inStr = false;
+      continue;
+    }
+    if (inCurly){
+      out.push(ch);
+      if (ch === '\u201d' || ch === '\n' || ch === '\r') inCurly = false;
+      continue;
+    }
+    if (ch === '`'){
+      const oc = findInlineCodeEnd(src, i, lineEnd, failedTicks);
+      const stop = oc.end > 0 ? oc.end : oc.runEnd;
+      out.push(src.slice(i, stop));
+      i = stop - 1;
+      continue;
+    }
+    if (ch === '<'){
+      THINK_OPEN.lastIndex = i;
+      const mo = THINK_OPEN.exec(src);
+      if (mo){
+        if (!mo[0].endsWith('/>')) thinkDepth = 1;
+        thinkJsonDepth = 0;
+        i = THINK_OPEN.lastIndex - 1;
+        continue;
+      }
+      THINK_CLOSE.lastIndex = i;
+      if (THINK_CLOSE.exec(src)) return '';
+    }
+    if (ch === '{' || ch === '['){ depth++; out.push(ch); continue; }
+    if (ch === '}' || ch === ']'){ if (depth > 0) depth--; out.push(ch); continue; }
+    if (depth > 0 && ch === '"'){ inStr = true; out.push(ch); continue; }
+    if (depth > 0 && ch === '\u201c'){ inCurly = true; out.push(ch); continue; }
+    out.push(ch);
+  }
+  return out.join('');
+}
+function parse(text){
+  const full = String(text || '');
+  if (!full.trim() || full.length > 262144) return null;
+  const noThink = stripThinkOutsideStrings(full);
+  const tryBody = src => {
+    const trimmed = src.trim();
+    if (!trimmed) return null;
+    // 1. Direct JSON object (handles ``` inside JSON strings cleanly)
+    const direct = tryJson(trimmed);
+    if (direct && planRank(direct) >= 2) return direct;
+    // 2. Fenced code blocks, last-to-first so final plan beats earlier draft/example blocks
+    let best = direct, bestRank = planRank(direct);
+    const blocks = fencedBlocks(src);
+    for (let i = blocks.length - 1; i >= 0; i--){
+      const cand = tryJson(blocks[i].trim());
+      if (cand){
+        const r = planRank(cand);
+        if (r > bestRank){ best = cand; bestRank = r; if (bestRank === 4) return best; }
+      }
+    }
+    if (bestRank >= 3) return best;
+    // 3. Linear-time O(N) balanced-object scan over prose + inline JSON
+    const scanned = scanObjects(src);
+    if (scanned && planRank(scanned) >= bestRank) return scanned;
+    return best;
+  };
+  return tryBody(noThink);
 }
 
 // ---------------------------------------------------------------- the gates, read from the contract rows

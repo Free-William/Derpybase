@@ -1,8 +1,11 @@
 look,n,key,title,say,button
 card,1,pick,Pick your AI,"Press the one you use. It opens in a new tab, and your question is copied for you.",
-card,2,ask,Ask it,"In the new tab, press Enter. If the box is empty, paste first: Ctrl+V on a computer (Cmd+V on a Mac), or press and hold, then Paste, on a phone.",Copy the question again
+card,2,ask,Ask {site},"In {site}, paste your question if the box is empty (Ctrl+V on a computer, Cmd+V on a Mac, or press and hold, then Paste, on a phone), then press Enter.",Copy the question again
+card,2,ask_local,Ask {site},"Open your AI chat, paste your question (Ctrl+V on a computer, Cmd+V on a Mac, or press and hold, then Paste, on a phone), and press Enter.",Copy the question again
 card,3,back,Bring the answer back,"When your AI has answered, press the Copy button under its answer, come back to this tab and paste it below. Studio checks it before it builds anything.",Paste
+card,4,done,Got it,Checking it and building.,
 baton,1,go,Ask {site},"Copies your question and opens {site} in a new tab.",
+baton,1,go_local,Copy for {site},"Copies your question so you can paste it into any AI chat.",
 baton,2,wait,Waiting for {site}'s answer,"Copy its answer there, then press Ctrl+V anywhere here.",Paste
 baton,3,done,Got it,Checking it and building.,
 link,0,fast,One-click first-time setup,"Copies the connector address and this page's code in one message. Paste it straight into your AI.",Copy setup (address + code)

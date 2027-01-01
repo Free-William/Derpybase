@@ -90,5 +90,26 @@ broken('a demo in no part', set_field('demos.csv', 'core-tall', 'where', 'attic'
 broken('a part with no demo', lambda d: rewrite(d, 'demos.csv', lambda rs: [r for r in rs if r['where'] != 'derpish']), 'part derpish has no demo')
 broken('a cited row file that is gone', set_field('guide.csv', 'start', 'rows', 'no/such/file.csv'), 'no/such/file.csv')
 broken('no start stop', set_field('guide.csv', 'start', 'id', 'begin'), 'no start stop')
+
+
+def broken_relay(name, edit, expect):
+    tmp = tempfile.mkdtemp()
+    shutil.copytree(entry.RELAY, os.path.join(tmp, 'relay'))
+    keep = entry.RELAY
+    entry.RELAY = os.path.join(tmp, 'relay')
+    try:
+        edit(entry.RELAY)
+        ok('relay break caught: ' + name, any(expect in p for p in entry.check()))
+    finally:
+        entry.RELAY = keep
+        shutil.rmtree(tmp)
+
+
+broken_relay('non-https site open_url', set_field('sites.csv', 'chatgpt', 'open_url', 'javascript:alert(1)'), 'must be https://')
+broken_relay('prefill_url missing {q}', set_field('sites.csv', 'chatgpt', 'prefill_url', 'https://chatgpt.com/'), 'with {q}')
+broken_relay('missing guide task', lambda d: rewrite(d, 'tasks.csv', lambda rs: [r for r in rs if r['id'] != 'guide']), 'no guide task')
+broken_relay('missing guide copy-fail message', lambda d: rewrite(d, 'messages.csv', lambda rs: [r for r in rs if r['id'] != 'guide_copy_fail']), 'guide_copy_fail')
+ok('index.html falls back to execCommand when clipboard.writeText rejects', 'fallbackCopy(text)' in page and 'isPublicHttp()' in page)
+ok('relay-data embeds row-driven guide messages', '"guide_opened_no_copy"' in h['<!--ENTRY:RELAY-->'])
 print('%d passed, %d failed' % (PASS, FAIL))
 sys.exit(1 if FAIL else 0)

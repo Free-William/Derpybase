@@ -55,17 +55,67 @@ const csv = f => { const [h, ...rs] = fs.readFileSync(path.join(__dirname, f), '
   check('every site row is drawn from rows', R.sites.length === csv('sites.csv') && R.sites.every(s => s.id && s.name && s.mark && s.about), R.sites);
   check('a site with a link has an https address', R.sites.every(s => !s.open_url || /^https:\/\//.test(s.open_url)) && R.sites.every(s => !s.prefill_url || (s.prefill_url.includes('{q}') && +s.prefill_max > 0)));
   check('exactly one default look', R.looks.filter(l => l.default === 'yes').length === 1 && R.looks.length === csv('looks.csv'));
-  check('each look has its steps', ['card:pick', 'card:ask', 'card:back', 'baton:go', 'baton:wait', 'baton:done'].every(k => R.steps.some(s => s.look + ':' + s.key === k && s.title && s.say)));
+  check('each look has its steps', ['card:pick', 'card:ask', 'card:ask_local', 'card:back', 'card:done', 'baton:go', 'baton:go_local', 'baton:wait', 'baton:done'].every(k => R.steps.some(s => s.look + ':' + s.key === k && s.title && s.say)));
+  check('messages rows carry every recovery hint', R.messages.length === csv('messages.csv') && ['self_paste', 'truncated', 'empty_plan', 'too_big', 'clip_private', 'said_copy_fail', 'reopen_site'].every(id => R.messages.some(m => m.id === id && m.say)));
   check('the studio task has its words', (t => t && t.expect === 'json' && t.lead && t.tail && t.bad_say && +t.timeout_min >= 5)(R.tasks.find(t => t.id === 'studio-ask')));
   check('where rows are bare host names', R.where.every(w => w.host && !/[/:]/.test(w.host)));
   check('the relay provider row is ready', await p.evaluate(() => (r => r && r.status === 'ready' && r.api === 'relay' && r.key === 'no')(BYOM.providers.find(x => x.id === 'relay'))));
 
   // 2. where it's offered
   check('no offer on a plain file', !(await p.isVisible('#relayoffer')));
-  check('offered on the demo sites', await p.evaluate(() => ['freewilliam-derpybase-sandbox.hf.space', 'free-william.github.io', 'preview.derpybase.org'].every(h => RELAY.offered({hostname: h, search: ''})) && !RELAY.offered({hostname: 'example.com', search: ''})));
+  check('offered on the demo sites (case-insensitive)', await p.evaluate(() => ['freewilliam-derpybase-sandbox.hf.space', 'Free-William.GitHub.IO', 'preview.derpybase.org'].every(h => RELAY.offered({hostname: h, search: ''})) && !RELAY.offered({hostname: 'example.com', search: ''})));
   check('linkFor types a short question in', await p.evaluate(() => { const s = RELAY.sites.find(x => x.id === 'chatgpt'); return RELAY.linkFor(s, 'hi there') === s.prefill_url.replace('{q}', 'hi%20there'); }));
-  check('linkFor opens plain when too long or not supported', await p.evaluate(() => { const c = RELAY.sites.find(x => x.id === 'chatgpt'), g = RELAY.sites.find(x => x.id === 'gemini'), o = RELAY.sites.find(x => x.id === 'other');
-    return RELAY.linkFor(c, 'x'.repeat(+c.prefill_max + 1)) === c.open_url && RELAY.linkFor(g, 'hi') === g.open_url && RELAY.linkFor(o, 'hi') === ''; }));
+  check('linkFor opens plain when too long, URL-expanded, non-https, or not supported', await p.evaluate(() => { const c = RELAY.sites.find(x => x.id === 'chatgpt'), g = RELAY.sites.find(x => x.id === 'gemini'), o = RELAY.sites.find(x => x.id === 'other');
+    return RELAY.linkFor(c, 'x'.repeat(+c.prefill_max + 1)) === c.open_url && RELAY.linkFor(c, ('"a": "—"\n').repeat(380)) === c.open_url && RELAY.linkFor({open_url: 'javascript:alert(1)'}, 'hi') === '' && RELAY.linkFor(g, 'hi') === g.open_url && RELAY.linkFor(o, 'hi') === ''; }));
+  check('parse handles curly quotes, JSONC comments, BOM/ZWSP, <think> and string-safe commas/backticks', await p.evaluate(() => {
+    const curly = '{\u201ctitle\u201d:\u201cC\u201d,\u201ctiles\u201d:[{\u201ctitle\u201d:\u201cP\u201d,\u201crows\u201d:[\u201cpayer\u201d],\u201cvals\u201d:[\u201cpmpm\u201d],\u201cviz\u201d:\u201cbars\u201d,\u201cwhy\u201d:\u201cOk\u201d}]}';
+    const jsonc = '<think>{"title":"d","tiles":[]}</think>\n```jsonc\n{"title":"C", // hi\n"tiles":[{"title":"P","rows":["payer"],"vals":["pmpm"],"viz":"bars","why":"Keep [a, ] and ```json```",}]}\n```';
+    const p1 = BYOM.parse(curly), p2 = BYOM.parse(jsonc);
+    const pr = BYOM.check({title: 'x', tiles: [{title: 't', rows: ['payer'], vals: ['toString'], viz: 'bars', why: 'ok'}]});
+    return !!(p1 && p1.tiles && p1.tiles.length === 1 && p2 && p2.tiles && p2.tiles[0].why === 'Keep [a, ] and ```json```' && pr.held.some(h => h.gate === 'reach'));
+  }));
+  check('parse preserves literal <think> inside JSON strings across plain, fenced, leading-thought and curly replies', await p.evaluate(() => {
+    const note = 'Retain <think>forecast</think> in this note';
+    const obj = {title: 'T', tiles: [{title: 'P', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: note}]};
+    const raw = JSON.stringify(obj);
+    const fenced = '```json\n' + raw + '\n```';
+    const lead = '<think>{"title":"draft","tiles":[{"title":"bad","rows":["payer"],"vals":["pmpm"],"viz":"bars","why":"old"}]}</think>\n' + raw;
+    const leadFenced = 'Here is a 5" chart:\n<think>{"title":"draft","tiles":[]}</think>\n```json\n' + raw + '\n```';
+    const escaped = JSON.stringify({title: 'T', tiles: [{title: 'P', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'Say "hi" } <think>forecast</think> ok'}]});
+    const curly = '{\u201ctitle\u201d:\u201cC\u201d,\u201ctiles\u201d:[{\u201ctitle\u201d:\u201cP\u201d,\u201crows\u201d:[\u201cpayer\u201d],\u201cvals\u201d:[\u201cpmpm\u201d],\u201cviz\u201d:\u201cbars\u201d,\u201cwhy\u201d:\u201c' + note + '\u201d}]}';
+    return [raw, fenced, lead, leadFenced, curly].every(s => { const o = BYOM.parse(s); return o && o.tiles && o.tiles[0].why === note; })
+      && BYOM.parse(escaped).tiles[0].why === 'Say "hi" } <think>forecast</think> ok';
+  }));
+  check('parse rejects discarded, unclosed, nested, inline-code, and orphan </think> drafts while preserving literal tags in thoughts', await p.evaluate(() => {
+    const draft = JSON.stringify({title: 'Draft', tiles: [{title: 'P', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'draft'}]});
+    const fin = JSON.stringify({title: 'Final', tiles: [{title: 'P', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'final'}]});
+    const litOpen = JSON.stringify({title: 'Lit', tiles: [{title: 'P', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'Show <think> tag'}]});
+    const draftOpen = JSON.stringify({title: 'Draft', tiles: [{title: 'P', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: '<think>'}]});
+    const alone = BYOM.parse('<think>' + draft + '</think>');
+    const withNote = BYOM.parse('<think>' + draft + '</think>\nNo final plan.');
+    const unclosed = BYOM.parse('<think>' + draft);
+    const nested = BYOM.parse('<think>consider <think>example</think> ' + draft + '</think>');
+    const nestedUnclosed = BYOM.parse('<think>consider <think>example</think> ' + draft);
+    const nestedFollowed = BYOM.parse('<think>consider <think>example</think> ' + draft + '</think>\n' + fin);
+    const followed = BYOM.parse('<think>' + draft + '</think>\n' + fin);
+    const trailingUnclosed = BYOM.parse(fin + '\n<think>' + draft);
+    const litUnclosed = BYOM.parse(litOpen);
+    const codeCloseDraft = BYOM.parse('<think>example: `</think>`\n' + draft + '\n</think>');
+    const codeCloseFollowed = BYOM.parse('<think>example: `</think>`\n' + draft + '\n</think>\n' + fin);
+    const jsonOpenFollowed = BYOM.parse('<think>' + draftOpen + '</think>\n' + fin);
+    const fencedCloseDraft = BYOM.parse('<think>\n```\n</think>\n```\n' + draft + '\n</think>');
+    const orphanCloseDraft = BYOM.parse('<think>do not emit </think> yet\n' + draft + '\n</think>');
+    const outsideCodeOpen = BYOM.parse('Note: avoid `<think>` tags.\n' + fin);
+    return alone === null && withNote === null && unclosed === null && nested === null && nestedUnclosed === null
+      && codeCloseDraft === null && fencedCloseDraft === null && orphanCloseDraft === null
+      && !!(nestedFollowed && nestedFollowed.tiles && nestedFollowed.tiles[0].why === 'final')
+      && !!(followed && followed.tiles && followed.tiles[0].why === 'final')
+      && !!(trailingUnclosed && trailingUnclosed.tiles && trailingUnclosed.tiles[0].why === 'final')
+      && !!(litUnclosed && litUnclosed.tiles && litUnclosed.tiles[0].why === 'Show <think> tag')
+      && !!(codeCloseFollowed && codeCloseFollowed.tiles && codeCloseFollowed.tiles[0].why === 'final')
+      && !!(jsonOpenFollowed && jsonOpenFollowed.tiles && jsonOpenFollowed.tiles[0].why === 'final')
+      && !!(outsideCodeOpen && outsideCodeOpen.tiles && outsideCodeOpen.tiles[0].why === 'final');
+  }));
   await ctx.close();
 
   ({ctx, p} = await fresh('?relay=1'));
@@ -101,8 +151,14 @@ const csv = f => { const [h, ...rs] = fs.readFileSync(path.join(__dirname, f), '
   check('the site is remembered', await p.evaluate(() => RELAY.prefs().site) === 'chatgpt');
   // a wrong paste: refused in the panel, nothing built
   const before = await titles(p);
+  await p.fill('.relay-in', clip);
+  await p.waitForFunction(() => /question you copied/.test(document.querySelector('.relay-status').textContent));
+  check('pasting the outgoing prompt back is refused in the panel', await p.isVisible('.relay') && (await titles(p)).join() === before.join());
+  await p.fill('.relay-in', '{"title": "Empty", "tiles": []}');
+  await p.waitForFunction(() => /empty plan/.test(document.querySelector('.relay-status').textContent));
+  check('an empty plan with no refusals stays in the panel', await p.isVisible('.relay') && (await titles(p)).join() === before.join());
   await p.fill('.relay-in', 'Sure, I can help with that! What would you like to see?');
-  await p.waitForFunction(() => /bad/.test(document.querySelector('.relay-status').className));
+  await p.waitForFunction(() => /Copy button/.test(document.querySelector('.relay-status').textContent));
   check('an answer that is not a plan is refused in the panel', await p.isVisible('.relay') && (await titles(p)).join() === before.join());
   check('the refusal says what to do', /Copy button/.test(await p.textContent('.relay-status')));
   // the real answer, in chat prose and a code block
@@ -138,6 +194,26 @@ const csv = f => { const [h, ...rs] = fs.readFileSync(path.join(__dirname, f), '
   check('the menu lists every AI', (await p.$$eval('.relay-menu .relay-site', bs => bs.length)) === R.sites.length);
   await p.click('.relay-menu .relay-site[data-site=gemini]'); await p.waitForSelector('.relay.at-ask');
   check('Gemini opens plain (it takes no typed-in question)', (await p.evaluate(() => window.__opened)).slice(-1)[0] === 'https://gemini.google.com/app', await p.evaluate(() => window.__opened));
+  const revealed = await p.evaluate(async () => {
+    const orig = navigator.clipboard && navigator.clipboard.readText;
+    if (navigator.clipboard) navigator.clipboard.readText = () => Promise.reject(new Error('denied'));
+    document.querySelector('.relay-paste').click();
+    await new Promise(r => setTimeout(r, 30));
+    const ta = document.querySelector('textarea.relay-in');
+    const vis = !!(ta && !ta.classList.contains('relay-hidden'));
+    if (navigator.clipboard && orig) navigator.clipboard.readText = orig;
+    return vis;
+  });
+  check('baton reveals a visible paste box when clipboard read is denied', revealed);
+  const oneDialog = await p.evaluate(() => {
+    const p1 = RELAY.ask({task: 'studio-ask', system: 's', user: 'q1'}).catch(() => {});
+    const p2 = RELAY.ask({task: 'studio-ask', system: 's', user: 'q2'}).catch(() => {});
+    const n = document.querySelectorAll('.relay').length;
+    document.querySelectorAll('.relay-x').forEach(b => b.click());
+    return Promise.all([p1, p2]).then(() => n === 1);
+  });
+  check('a second RELAY.ask cleans up the prior dialog with no leak', oneDialog);
+  await startAsk(p, 'claims by status');
   // 5. stop: the close button and Esc
   const t2 = await titles(p);
   await p.click('.relay .relay-x');

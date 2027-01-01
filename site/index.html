@@ -401,29 +401,50 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
   /* ---- your own AI as the guide: the chats are rows (semantic-layer/ux/relay/sites.csv). The short ask (with the link to
      guide.txt) is typed into the chat where the site takes it from the link; the whole walkthrough is copied either way,
      for a chat that can't open links. ---- */
-  var RL = JSON.parse((D.getElementById('relay-data') || {}).textContent || '{"sites":[]}');
+  var RL = JSON.parse((D.getElementById('relay-data') || {}).textContent || '{"sites":[],"messages":{}}');
+  var RM = RL.messages || {};
+  function rmsg(id, name, fb){ return String(RM[id] || fb || '').replace(/\{site\}/g, name || 'your AI'); }
+  function safeHttps(u){ return /^https:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim() : ''; }
+  function isPublicHttp(){
+    return (location.protocol === 'https:' || location.protocol === 'http:') && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname || '');
+  }
   function guideAsk(){
-    var url = new URL('guide.txt', location.href).href;
-    return [RL.lead, 'Read ' + url + ' (walkthrough stops, each with a question, a short answer, a page to show and the likely next questions). Start at the stop "start", answer in your own words, tell me which page to open, offer two or three next questions, and say "not covered here" rather than guess. If you can\'t open links, ask me to paste the walkthrough: it is on my clipboard.', RL.tail].filter(Boolean).join('\n\n');
+    if (isPublicHttp()){
+      var url = new URL('guide.txt', location.href).href;
+      return [RL.lead, 'Read ' + url + ' (walkthrough stops, each with a question, a short answer, a page to show and the likely next questions). Start at the stop "start", answer in your own words, tell me which page to open, offer two or three next questions, and say "not covered here" rather than guess. If you can\'t open links, ask me to paste the walkthrough: it is on my clipboard.', RL.tail].filter(Boolean).join('\n\n');
+    }
+    return [RL.lead, 'Use the walkthrough stops below (each has a question, a short answer, a page to show and the likely next questions). Start at the stop "start", answer in your own words, tell me which page to open, offer two or three next questions, and say "not covered here" rather than guess.', RL.tail].filter(Boolean).join('\n\n');
+  }
+  function fallbackCopy(text){
+    var ta = D.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0'; D.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = D.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
   }
   function copyText(text){
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return false; });
-    var ta = D.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px'; D.body.appendChild(ta); ta.select();
-    var ok = false; try { ok = D.execCommand('copy'); } catch (e) {} ta.remove(); return Promise.resolve(ok);
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return fallbackCopy(text); });
+    return Promise.resolve(fallbackCopy(text));
   }
   /* the whole walkthrough is fetched ahead, so a press copies at once, while this tab still has focus */
-  var GT = ''; if (RL.sites.length) fetch('guide.txt').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ GT = t; }, function(){});
+  var GT = ''; if (RL.sites.length && location.protocol !== 'file:') fetch('guide.txt').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ GT = t; }, function(){});
   function handOver(){ var ask = guideAsk(); return {ask: ask, copying: copyText(ask + (GT ? '\n\n' + GT : ''))}; }
   D.getElementById('gcopy').addEventListener('click', function(){
-    handOver().copying.then(function(ok){ toast(ok ? 'Copied. Paste it into any AI chat.' : 'Open guide.txt and paste it into your AI.'); });
+    handOver().copying.then(function(ok){ toast(ok ? rmsg('guide_copied_only', '', 'Copied. Paste it into your AI with Ctrl+V.') : rmsg('guide_copy_fail', '', 'Open guide.txt and paste it into your AI.')); });
   });
   Array.prototype.forEach.call(D.querySelectorAll('.gai'), function(b){ b.addEventListener('click', function(){
     var s = RL.sites.filter(function(x){ return x.id === b.dataset.ai; })[0]; if (!s) return;
-    var h = handOver(), url = s.prefill_url && h.ask.length <= +s.prefill_max ? s.prefill_url.replace('{q}', encodeURIComponent(h.ask)) : s.open_url;
+    var h = handOver(), openUrl = safeHttps(s.open_url), preUrl = safeHttps(s.prefill_url), max = +s.prefill_max || 0;
+    var enc = encodeURIComponent(h.ask);
+    var url = openUrl ? (preUrl && preUrl.indexOf('{q}') >= 0 && max > 0 && h.ask.length <= max && enc.length <= max ? preUrl.replace('{q}', function(){ return enc; }) : openUrl) : '';
     if (url) window.open(url, '_blank', 'noopener');   /* inside the press, so no pop-up blocker stops it */
     blip(1);
     h.copying.then(function(ok){
-      toast(url ? (url !== s.open_url ? s.name + ' opened with the ask typed in. Press Enter there.' : s.name + ' opened. Paste with Ctrl+V, then press Enter.') : (ok ? 'Copied. Paste it into your AI with Ctrl+V.' : 'Open guide.txt and paste it into your AI.'));
+      var typed = !!(url && url !== openUrl);
+      if (url){
+        toast(typed ? rmsg('guide_opened_typed', s.name, s.name + ' opened with the ask typed in. Press Enter there.')
+                    : (ok ? rmsg('guide_opened_paste', s.name, s.name + ' opened. Paste with Ctrl+V, then press Enter.')
+                          : rmsg('guide_opened_no_copy', s.name, s.name + ' opened, but copying failed here. Open guide.txt and paste it into ' + s.name + '.')));
+      } else {
+        toast(ok ? rmsg('guide_copied_only', s.name, 'Copied. Paste it into your AI with Ctrl+V.') : rmsg('guide_copy_fail', s.name, 'Open guide.txt and paste it into your AI.'));
+      }
     });
   }); });
   if (qs.get('guide')) go(qs.get('guide'));

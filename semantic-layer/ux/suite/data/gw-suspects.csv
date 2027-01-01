@@ -1,0 +1,401 @@
+member,member_id,reality_flags,gate_holds,changed_after_the_fact,cancels_and_replacements,planted_tests,merged_ids,risk_disagreements,events,look_closer,why
+Rivet Copperfield (NG-239),GW006210,2,0,3,6,8,0,2,26,115,"impossible together, risk score disagrees with CMS"
+Zinc Ångström (M2-211),GW005558,1,2,27,45,38,0,1,146,93,"impossible together, held at the gate, risk score disagrees with CMS, changed after the fact"
+Widget Sprocketti (VT-726),GW002913,1,1,21,42,26,0,2,114,91,"impossible together, held at the gate, risk score disagrees with CMS, changed after the fact"
+Hertz Torquemada (AD-605),GW004755,1,2,20,40,24,0,0,107,90,"impossible together, held at the gate, changed after the fact"
+Coil Nickelby (JZ-890),GW002316,1,2,22,44,27,0,1,117,88,"impossible together, held at the gate, risk score disagrees with CMS, changed after the fact"
+Flux Anodyne (MB-718),GW000075,1,1,32,64,40,0,0,169,80,"impossible together, changed after the fact"
+Sprocket Boltwood (A6-317),GW002448,1,0,13,26,26,0,0,82,78,"impossible together, changed after the fact"
+Nova Wireman (RT-991),GW005757,1,0,11,22,10,0,0,55,76,"impossible together, changed after the fact"
+Beeper Boltwood (HK-779),GW006499,1,0,9,18,14,0,0,53,74,"impossible together, changed after the fact"
+Tungsten Voltaire (KN-391),GW004821,1,0,8,16,13,0,0,52,73,"impossible together, changed after the fact"
+Ratchet Hydraulix (M6-569),GW001683,1,0,5,10,8,0,0,32,65,"impossible together, changed after the fact"
+Unit Voltaire (B7-641),GW003464,0,5,37,76,57,0,3,222,64,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Hertz Servomann (AG-805),GW001457,1,0,4,8,6,0,0,26,62,impossible together
+Rivet O'Gearity (D5-127),GW004121,0,1,7,14,12,1,0,43,56,"two Medicaid ids, held at the gate, changed after the fact"
+Dyna Ironsides (BR-416),GW001826,0,0,6,10,11,1,1,41,49,"two Medicaid ids, risk score disagrees with CMS, changed after the fact"
+Ember-9 Pistonberg (KX-23),GW002452,0,3,14,28,20,0,1,82,47,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Clank Torquemada (RE-777),GW001494,0,2,12,26,17,0,2,73,43,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Axle Bellweather (AH-757),GW002667,0,4,38,76,59,0,1,219,43,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Cobalt Gearhart (GH-851),GW001189,0,2,22,44,21,0,1,111,43,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Axle Coilworth (VJ-71),GW002831,0,2,18,38,22,0,0,99,40,"held at the gate, changed after the fact"
+Coil Wireman (TD-631),GW001588,0,2,17,35,26,0,0,98,40,"held at the gate, changed after the fact"
+Ember-9 Ampleforth (C8-252),GW005366,0,2,15,30,15,0,0,76,40,"held at the gate, changed after the fact"
+Coil Bellweather (X7-479),GW004863,0,2,35,70,39,0,0,184,40,"held at the gate, changed after the fact"
+Clank Pistonberg (PG-271),GW001161,0,2,17,34,21,0,0,92,40,"held at the gate, changed after the fact"
+Zinc Springfield-Coil (TZ-344),GW004761,0,0,21,42,23,0,3,115,39,"risk score disagrees with CMS, changed after the fact"
+Sparky Torquemada (HG-514),GW000237,0,2,14,30,18,0,0,82,39,"held at the gate, changed after the fact"
+Dynamo Coilworth (CG-317),GW002172,0,1,13,24,14,0,2,68,39,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Coil Bellweather (TE-98),GW003116,0,2,52,102,59,0,3,271,39,"risk score disagrees with CMS, changed after the fact"
+Dynamo Brassington (MK-655),GW002468,0,1,22,44,25,0,1,116,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Gadget Hydraulix (J4-803),GW006239,0,2,27,54,28,0,1,141,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Kilo Widgeworth (HE-637),GW002672,0,1,15,30,18,0,1,84,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Servo Diodé (GG-664),GW003707,0,1,22,44,30,0,1,126,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Gizmo Copperfield (KX-863),GW005074,0,1,19,38,21,0,1,103,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Servo Springfield-Coil (X6-447),GW004765,0,1,24,48,40,0,1,145,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Diode Diodé (Z5-283),GW003581,0,1,15,30,20,0,1,86,38,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Magneto Gaskell (PH-984),GW000095,0,1,14,28,17,0,1,76,37,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Ember-9 Alloyson (CD-565),GW000824,0,1,14,28,21,0,1,84,37,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Xenon Sparkman (MX-542),GW005494,0,1,14,28,14,0,1,71,37,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Bolt Capacitor (ME-411),GW001438,0,2,11,22,13,0,0,61,36,"held at the gate, changed after the fact"
+Lumen Copperfield (T6-507),GW000624,0,2,16,34,29,0,0,107,35,"held at the gate, changed after the fact"
+Lumen Cathode (G2-136),GW000738,0,2,31,62,51,0,0,190,35,"held at the gate, changed after the fact"
+Whirr O'Gearity (NV-847),GW004501,0,1,41,82,58,0,0,234,35,"held at the gate, changed after the fact"
+Tinker Springfield-Coil (GB-823),GW001489,0,1,19,38,18,0,0,95,35,"held at the gate, changed after the fact"
+Cogsley Anodyne (DV-396),GW001958,0,1,19,40,36,0,0,125,35,"held at the gate, changed after the fact"
+Pixel Gearhart (MV-866),GW005009,0,2,10,20,19,0,0,67,35,"held at the gate, changed after the fact"
+Coil Widgeworth (P3-66),GW005777,0,1,17,34,21,0,0,92,35,"held at the gate, changed after the fact"
+Tungsten Widgeworth (KN-80),GW003281,0,1,27,54,31,0,0,145,35,"held at the gate, changed after the fact"
+Nimbus Boltwood (J3-769),GW006765,0,2,10,20,10,0,0,52,35,"held at the gate, changed after the fact"
+Sprocket Ironsides (EH-264),GW005053,0,1,23,46,30,0,0,131,35,"held at the gate, changed after the fact"
+Beeper Alloyson (G6-616),GW003679,0,1,19,38,28,0,0,111,35,"held at the gate, changed after the fact"
+Torque Servomann (K7-551),GW005381,0,1,18,36,25,0,0,100,35,"held at the gate, changed after the fact"
+Dynamo Platewright (XX-41),GW004905,0,1,12,26,15,0,1,70,35,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Whirr Widgeworth (E9-940),GW000004,0,1,15,28,22,0,0,88,35,"held at the gate, changed after the fact"
+Diode Boltwood (D2-83),GW002329,0,2,12,24,15,0,1,69,35,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Electra Alloyson (ZN-251),GW001180,0,1,16,32,25,0,0,97,35,"held at the gate, changed after the fact"
+Xenon Voltaire (CJ-771),GW005587,0,1,11,22,13,0,1,63,34,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Lumen Gearhart (HX-993),GW003637,0,2,9,18,15,0,0,56,34,"held at the gate, changed after the fact"
+Lumen Servomann (VD-523),GW000059,0,0,15,30,14,0,1,76,33,"risk score disagrees with CMS, changed after the fact"
+Kilo Servomann (NK-802),GW000810,0,0,28,54,34,0,1,149,33,"risk score disagrees with CMS, changed after the fact"
+Cogsley Pistonberg (VG-848),GW004204,0,0,19,36,34,0,1,116,33,"risk score disagrees with CMS, changed after the fact"
+Flux Bellweather (VR-729),GW001981,0,1,13,26,14,0,0,69,33,"held at the gate, changed after the fact"
+Xenon Bellweather (HV-20),GW003089,0,0,29,58,31,0,1,150,33,"risk score disagrees with CMS, changed after the fact"
+Electra Gearhart (A5-690),GW001828,0,1,13,28,17,0,0,77,33,"held at the gate, changed after the fact"
+Cogsley Diodé (PH-775),GW003772,0,0,24,48,24,0,1,120,33,"risk score disagrees with CMS, changed after the fact"
+Relay Magnusson (E8-779),GW006881,0,1,10,20,17,0,1,65,33,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Tungsten Coilworth (R4-314),GW001210,0,0,15,30,31,0,1,95,33,"risk score disagrees with CMS, changed after the fact"
+Volt Pistonberg (TJ-95),GW005220,0,0,16,32,16,0,1,83,33,"risk score disagrees with CMS, changed after the fact"
+Magneto Lockridge (MG-855),GW001366,0,1,10,20,11,0,1,57,33,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Dynamo Gaskell (RX-984),GW001346,0,1,18,34,21,0,1,100,33,"risk score disagrees with CMS, changed after the fact"
+Whirr Coilworth (K8-988),GW002082,0,0,12,24,21,0,2,76,33,"risk score disagrees with CMS, changed after the fact"
+Nova Gyrowitz (AH-67),GW004660,0,1,12,24,20,0,2,80,33,"risk score disagrees with CMS, changed after the fact"
+Cobalt Alloyson (HN-50),GW003677,0,1,10,20,16,0,1,61,33,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Dynamo Transistor (XA-849),GW000322,0,1,10,20,9,0,1,51,33,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Ember-9 Hydraulix (Z6-520),GW002254,0,0,18,36,18,0,1,90,33,"risk score disagrees with CMS, changed after the fact"
+Diode Hydraulix (KX-839),GW005426,0,0,14,28,19,0,1,79,32,"risk score disagrees with CMS, changed after the fact"
+Quartz Ampleforth (DR-23),GW001034,0,0,14,30,15,0,1,76,32,"risk score disagrees with CMS, changed after the fact"
+Coil Ampleforth (MN-780),GW000569,0,1,12,24,17,0,0,68,32,"held at the gate, changed after the fact"
+Hertz Solderman (AD-37),GW006167,0,1,12,26,16,0,0,70,32,"held at the gate, changed after the fact"
+Ion Diodé (N5-365),GW005085,0,1,14,28,16,0,1,75,32,"risk score disagrees with CMS, changed after the fact"
+Ion Gyrowitz (JG-570),GW000697,0,0,14,28,14,0,1,71,32,"risk score disagrees with CMS, changed after the fact"
+Piston Servomann (P9-376),GW006122,0,0,14,28,17,0,1,76,32,"risk score disagrees with CMS, changed after the fact"
+Widget Diodé (B4-390),GW000332,0,0,13,26,17,0,1,76,31,"risk score disagrees with CMS, changed after the fact"
+Ion Cathode (EJ-278),GW001579,0,1,10,18,14,0,2,60,31,"risk score disagrees with CMS, changed after the fact"
+Torque Ampleforth (VD-294),GW002868,0,0,13,26,15,0,1,74,31,"risk score disagrees with CMS, changed after the fact"
+Ferris Copperfield (XN-400),GW001748,0,2,13,26,20,0,1,82,31,"risk score disagrees with CMS, changed after the fact"
+Coil Sparkman (PT-898),GW004356,0,1,8,16,13,0,1,53,31,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Relay Capacitor (B4-502),GW001584,0,1,17,34,21,0,0,94,30,changed after the fact
+Lumen Ångström (C9-22),GW000879,0,0,12,24,17,0,1,68,30,"risk score disagrees with CMS, changed after the fact"
+Hertz Widgeworth (TC-780),GW002751,0,0,19,38,23,0,0,101,30,changed after the fact
+Yotta Magnusson (VE-461),GW005501,0,1,10,20,11,0,0,52,30,"held at the gate, changed after the fact"
+Relay Sprocketti (JG-302),GW005540,0,0,17,34,21,0,0,90,30,changed after the fact
+Ferris Voltaire (PM-206),GW003572,0,1,10,20,13,0,0,57,30,"held at the gate, changed after the fact"
+Ion Alloyson (AG-675),GW001032,0,0,20,40,19,0,0,100,30,changed after the fact
+Widget Springfield-Coil (EG-635),GW005079,0,0,20,40,21,0,0,100,30,changed after the fact
+Dyna Hydraulix (TT-773),GW000613,0,1,20,40,21,0,0,103,30,changed after the fact
+Watt Hydraulix (Z1-937),GW002268,0,0,17,34,18,0,0,91,30,changed after the fact
+Nova Wireman (HZ-5),GW000044,0,1,8,14,10,0,1,43,30,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Ratchet Cogburn (NP-915),GW001786,0,1,28,56,30,0,0,144,30,changed after the fact
+Diode Platewright (P0-811),GW006878,0,0,19,38,21,0,0,98,30,changed after the fact
+Joule Lockridge (EP-326),GW001657,0,0,23,46,26,0,0,123,30,changed after the fact
+Whirr Gyrowitz (ZC-690),GW006069,0,0,20,38,24,0,0,103,30,changed after the fact
+Hertz Widgeworth (NP-184),GW000218,0,0,19,38,24,0,0,106,30,changed after the fact
+Bolt Magnusson (M2-708),GW001637,0,0,15,25,25,0,0,84,30,changed after the fact
+Gizmo Anodyne (M0-889),GW003513,0,0,26,52,32,0,0,139,30,changed after the fact
+Diode Anodyne (AK-934),GW003781,0,0,21,42,31,0,0,119,30,changed after the fact
+Gizmo Pistonberg (ZH-330),GW000705,0,0,17,34,16,0,0,85,30,changed after the fact
+Piston Sprocketti (TD-42),GW001403,0,1,12,22,11,0,1,63,30,"risk score disagrees with CMS, changed after the fact"
+Widget Hydraulix (NG-650),GW005008,0,0,24,48,33,0,0,139,30,changed after the fact
+Lumen Alloyson (AG-536),GW003771,0,0,16,32,17,0,0,84,30,changed after the fact
+Ion Solderman (E8-111),GW002373,0,0,16,30,17,0,0,83,30,changed after the fact
+Xenon Gearhart (R5-559),GW002999,0,0,17,34,16,0,0,83,30,changed after the fact
+Dynamo Ångström (VC-801),GW003839,0,0,16,32,20,0,0,89,30,changed after the fact
+Magneto Bellweather (NV-141),GW002798,0,0,16,30,19,0,0,86,30,changed after the fact
+Beeper Tinsley (E0-512),GW001720,0,1,12,23,20,0,1,74,30,"risk score disagrees with CMS, changed after the fact"
+Magneto Ferrous (BM-553),GW002188,0,0,24,46,40,0,0,145,30,changed after the fact
+Bolt Circuitson (P5-109),GW000529,0,1,10,20,11,0,0,53,30,"held at the gate, changed after the fact"
+Pixel Voltaire (TP-462),GW005282,0,0,15,32,21,0,0,86,30,changed after the fact
+Gauge Sprocketti (J4-699),GW001943,0,0,23,48,27,0,0,124,30,changed after the fact
+Kilo Springfield-Coil (CA-695),GW005842,0,0,21,40,19,0,0,101,30,changed after the fact
+Gadget Gaskell (B0-640),GW004477,0,1,11,22,14,0,1,63,29,"risk score disagrees with CMS, changed after the fact"
+Ada Cogburn (RP-147),GW001653,0,0,14,25,27,0,0,88,29,changed after the fact
+Unit Sprocketti (GR-265),GW005341,0,1,11,22,22,0,1,72,29,"risk score disagrees with CMS, changed after the fact"
+Quartz Steelman (KN-893),GW000092,0,1,7,14,12,0,1,44,29,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Rivet Steelman (B8-772),GW006254,0,0,14,28,23,0,0,91,29,changed after the fact
+Gadget Circuitson (EX-433),GW001325,0,0,14,28,16,0,0,77,29,changed after the fact
+Whirr Bellweather (GA-952),GW004220,0,0,14,26,13,0,0,68,29,changed after the fact
+Servo Transistor (CZ-629),GW000476,0,1,7,14,8,0,1,44,29,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Gadget Widgeworth (EP-381),GW005981,0,0,14,26,13,0,0,69,29,changed after the fact
+Tinker Brassington (ZZ-889),GW002248,0,0,8,16,11,0,2,48,29,"risk score disagrees with CMS, changed after the fact"
+Tinker Magnusson (NH-450),GW000019,0,0,11,20,16,0,1,60,29,"risk score disagrees with CMS, changed after the fact"
+Gizmo Ångström (D3-608),GW003726,0,0,14,26,12,0,0,65,29,changed after the fact
+Vector Bellweather (VT-6),GW006661,0,1,9,18,13,0,0,53,29,"held at the gate, changed after the fact"
+Ada Circuitson (TB-709),GW004726,0,0,14,21,23,0,0,74,29,changed after the fact
+Kilo Voltaire (BP-599),GW000855,0,0,11,22,11,0,1,58,29,"risk score disagrees with CMS, changed after the fact"
+Ion Gyrowitz (VM-406),GW006076,0,1,9,18,12,0,0,51,29,"held at the gate, changed after the fact"
+Piston Nickelby (R3-251),GW002138,0,2,6,12,8,0,0,36,28,"held at the gate, changed after the fact"
+Gadget Pistonberg (BC-690),GW003784,0,1,8,16,13,0,0,51,28,"held at the gate, changed after the fact"
+Xenon Platewright (NJ-760),GW003905,0,0,13,26,16,0,0,72,28,changed after the fact
+Sparky Transistor (AD-693),GW004715,0,0,13,26,10,0,0,61,28,changed after the fact
+Watt Brassington (TH-934),GW001467,0,0,13,26,16,0,0,68,28,changed after the fact
+Servo Chromewell (HE-621),GW001639,0,0,13,26,15,0,0,70,28,changed after the fact
+Tinker Tinsley (PX-520),GW003510,0,0,13,26,14,0,0,67,28,changed after the fact
+Ferris Copperfield (H9-790),GW002303,0,1,10,20,13,0,1,57,28,"risk score disagrees with CMS, changed after the fact"
+Cogsley Nickelby (VD-243),GW000684,0,0,13,26,18,0,0,76,28,changed after the fact
+Nimbus Sparkman (K7-621),GW001389,0,0,12,22,15,0,0,65,27,changed after the fact
+Gizmo Platewright (N2-706),GW002810,0,0,12,24,16,0,0,70,27,changed after the fact
+Ion Torquemada (RH-545),GW002026,0,0,12,22,14,0,0,62,27,changed after the fact
+Coil Wireman (EG-706),GW004131,0,0,9,18,10,0,1,49,27,"risk score disagrees with CMS, changed after the fact"
+Cogsley Widgeworth (D6-363),GW000925,0,1,8,14,7,0,0,38,27,"held at the gate, changed after the fact"
+Zinc Brassington (A4-460),GW005708,0,0,12,22,12,0,0,62,27,changed after the fact
+Servo Alloyson (AB-273),GW001134,0,0,12,24,11,0,0,61,27,changed after the fact
+Nimbus Ironsides (V9-463),GW002740,0,0,12,24,12,0,0,61,27,changed after the fact
+Ohm Hydraulix (PR-322),GW002523,0,0,9,17,12,0,1,50,27,"risk score disagrees with CMS, changed after the fact"
+Electra Ampleforth (X1-731),GW003625,0,1,6,12,7,0,1,34,26,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Zinc Wireman (RN-155),GW002328,0,0,8,16,9,0,1,45,26,"risk score disagrees with CMS, changed after the fact"
+Gadget Gyrowitz (K5-402),GW003009,0,0,11,22,14,0,0,63,26,changed after the fact
+Whirr Lockridge (M8-494),GW000424,0,0,11,22,8,0,0,51,26,changed after the fact
+Yotta Springfield-Coil (P3-104),GW003964,0,0,11,20,10,0,0,54,26,changed after the fact
+Flux Servomann (ER-356),GW005918,0,1,7,14,9,0,0,42,26,"held at the gate, changed after the fact"
+Clank Ferrous (TC-211),GW006113,0,0,11,24,14,0,0,66,26,changed after the fact
+Ion Transistor (NJ-863),GW002125,0,1,7,14,9,0,0,39,26,"held at the gate, changed after the fact"
+Gauge Ampleforth (D5-599),GW005655,0,0,11,22,13,0,0,60,26,changed after the fact
+Xenon Sparkman (JZ-905),GW004305,0,0,11,22,11,0,0,57,26,changed after the fact
+Diode Copperfield (KV-694),GW004723,0,1,6,12,8,0,1,37,26,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Gauge Gyrowitz (RD-735),GW001889,0,0,11,22,14,0,0,62,26,changed after the fact
+Xenon Capacitor (XG-172),GW004764,0,0,11,22,18,0,0,68,26,changed after the fact
+Magneto Sprocketti (B5-37),GW000812,0,0,10,20,13,0,0,59,25,changed after the fact
+Zephyr Springfield-Coil (BH-521),GW005346,0,0,10,20,18,0,0,65,25,changed after the fact
+Diode Widgeworth (TG-704),GW005627,0,0,7,16,9,0,1,44,25,"risk score disagrees with CMS, changed after the fact"
+Beeper Cathode (R7-147),GW002514,0,0,10,15,23,0,0,61,25,changed after the fact
+Nova Nickelby (NA-4),GW007058,0,0,9,18,7,0,0,43,24,changed after the fact
+Relay Gaskell (B9-922),GW007029,0,0,9,18,11,0,0,49,24,changed after the fact
+Gadget Boltwood (BB-123),GW001480,0,0,9,17,14,0,0,51,24,changed after the fact
+Hertz Steelman (DN-700),GW002075,0,0,9,18,12,0,0,50,24,changed after the fact
+Bolt Diodé (X3-270),GW005526,0,0,7,14,12,0,1,45,24,"risk score disagrees with CMS, changed after the fact"
+Watt Tinsley (ZT-445),GW000577,0,0,9,18,9,0,0,47,24,changed after the fact
+Watt Capacitor (C7-7),GW004827,0,0,9,20,10,0,0,51,24,changed after the fact
+Tinker Cogburn (A9-290),GW004382,0,0,9,18,10,0,0,49,24,changed after the fact
+Vector Lockridge (A2-748),GW002225,0,0,9,18,12,0,0,51,24,changed after the fact
+Dynamo Gaskell (H1-27),GW003991,0,0,9,18,10,0,0,49,24,changed after the fact
+Piston O'Gearity (C2-8),GW003066,0,0,9,16,10,0,0,46,24,changed after the fact
+Unit Bellweather (K3-27),GW006869,0,0,7,14,10,0,1,41,24,"risk score disagrees with CMS, changed after the fact"
+Cobalt Boltwood (H4-609),GW005652,0,0,9,18,9,0,0,46,24,changed after the fact
+Servo Cogburn (H0-163),GW000074,0,0,7,14,5,0,1,34,24,"risk score disagrees with CMS, changed after the fact"
+Relay Chromewell (TB-83),GW006742,0,0,9,18,9,0,0,46,24,changed after the fact
+Bolt Tinsley (CG-716),GW007402,0,0,8,13,15,0,1,48,24,"risk score disagrees with CMS, changed after the fact"
+Coil Coilworth (X1-193),GW001758,0,0,9,18,11,0,0,49,24,changed after the fact
+Flux Servomann (J5-877),GW003337,0,0,9,18,11,0,0,48,24,changed after the fact
+Dyna Chromewell (H5-510),GW002113,0,0,9,18,17,0,0,59,24,changed after the fact
+Kilo Gearhart (E3-852),GW001296,0,0,9,18,11,0,0,51,24,changed after the fact
+Sparky Capacitor (J9-3),GW003650,0,0,9,18,11,0,0,52,24,changed after the fact
+Nimbus Circuitson (HH-493),GW004854,0,0,7,14,9,0,1,42,24,"risk score disagrees with CMS, changed after the fact"
+Volt Sprocketti (XX-352),GW000934,0,0,9,18,10,0,0,51,24,changed after the fact
+Gauge Coilworth (V0-410),GW006473,0,0,9,18,9,0,0,47,24,changed after the fact
+Electra Servomann (AD-482),GW000717,0,0,8,16,7,0,0,40,23,changed after the fact
+Clank Springfield-Coil (NE-88),GW000282,0,0,8,16,12,0,0,51,23,changed after the fact
+Electra Brassington (K1-115),GW000755,0,0,8,16,11,0,0,51,23,changed after the fact
+Zinc Torquemada (PA-96),GW004175,0,1,5,10,10,0,1,35,23,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Joule Tinsley (EJ-913),GW000576,0,1,6,12,10,0,0,41,23,"held at the gate, changed after the fact"
+Quartz Rotorford (VA-242),GW006402,0,1,8,16,7,0,0,42,23,changed after the fact
+Cog Tinsley (Z4-772),GW000746,0,0,8,18,10,0,0,46,23,changed after the fact
+Lumen Chromewell (XJ-198),GW000730,0,0,8,16,14,0,0,48,23,changed after the fact
+Flux Anodyne (NN-28),GW001788,0,0,8,16,11,0,0,49,23,changed after the fact
+Ada Alloyson (GM-971),GW007218,0,1,5,10,10,0,1,37,23,"held at the gate, risk score disagrees with CMS, changed after the fact"
+Tungsten Nickelby (P1-724),GW004086,0,0,8,16,8,0,0,41,23,changed after the fact
+Gizmo Ångström (A5-887),GW002885,0,0,8,16,8,0,0,44,23,changed after the fact
+Clank Gyrowitz (VG-984),GW004519,0,0,7,12,6,0,1,35,22,"risk score disagrees with CMS, changed after the fact"
+Kilo Gaskell (GR-986),GW004638,0,0,8,14,9,0,0,42,22,changed after the fact
+Dyna Wireman (BK-844),GW001380,0,0,8,14,7,0,0,37,22,changed after the fact
+Zephyr Transistor (XZ-874),GW001307,0,0,7,14,7,0,0,38,21,changed after the fact
+Bolt Tinsley (CN-742),GW006637,0,0,7,14,7,0,0,35,21,changed after the fact
+Ion Springfield-Coil (X9-281),GW001015,0,0,7,14,9,0,0,40,21,changed after the fact
+Ohm Copperfield (NC-850),GW004396,0,0,6,12,6,0,1,33,21,"risk score disagrees with CMS, changed after the fact"
+Sprocket Alloyson (RC-780),GW005595,0,0,7,14,8,0,0,39,21,changed after the fact
+Lumen Gearhart (DN-496),GW005546,0,0,7,14,6,0,0,35,21,changed after the fact
+Pixel Ampleforth (G3-836),GW005641,0,0,7,14,8,0,0,37,21,changed after the fact
+Widget Gearhart (GZ-335),GW001070,0,0,6,12,21,0,1,49,21,"risk score disagrees with CMS, changed after the fact"
+Axle Pistonberg (GN-414),GW001781,0,0,7,14,8,0,0,39,21,changed after the fact
+Whirr Widgeworth (RE-720),GW001677,0,0,7,14,9,0,0,39,21,changed after the fact
+Electra Bellweather (C8-434),GW000230,0,0,7,14,9,0,0,40,21,changed after the fact
+Xenon Copperfield (CD-397),GW002005,0,0,7,14,9,0,0,41,21,changed after the fact
+Torque Anodyne (DM-715),GW004270,0,0,7,13,9,0,0,39,20,changed after the fact
+Xenon Ferrous (P0-988),GW004940,0,1,5,10,7,0,0,30,20,"held at the gate, changed after the fact"
+Cobalt Ampleforth (K6-940),GW003018,0,1,5,10,7,0,0,32,20,"held at the gate, changed after the fact"
+Vector Servomann (XZ-155),GW000819,0,0,7,12,9,0,0,37,19,changed after the fact
+Cog Boltwood (VP-619),GW001178,0,0,7,12,13,0,0,43,19,changed after the fact
+Ratchet Hydraulix (B5-454),GW006313,0,0,7,12,7,0,0,37,19,changed after the fact
+Ada Springfield-Coil (VE-858),GW002053,0,0,6,12,8,0,0,35,18,changed after the fact
+Rivet Servomann (Z3-822),GW003902,0,0,6,12,11,0,0,37,18,changed after the fact
+Cogsley Brassington (VC-531),GW007266,0,0,6,12,8,0,0,35,18,changed after the fact
+Zinc Brassington (C0-962),GW004847,0,0,6,12,8,0,0,36,18,changed after the fact
+Magneto Cogburn (AP-114),GW005468,0,0,6,12,4,0,0,28,18,changed after the fact
+Ohm Chromewell (G9-920),GW001453,0,0,6,12,8,0,0,34,18,changed after the fact
+Magneto Copperfield (E9-851),GW002014,0,0,5,10,11,0,1,37,18,"risk score disagrees with CMS, changed after the fact"
+Servo Coilworth (ZM-855),GW002947,0,0,5,10,5,0,1,28,18,"risk score disagrees with CMS, changed after the fact"
+Widget Boltwood (KJ-494),GW005537,0,0,6,12,6,0,0,33,18,changed after the fact
+Ferris Cogburn (CE-198),GW002241,0,0,6,12,7,0,0,34,18,changed after the fact
+Magneto Magnusson (B3-654),GW001624,0,0,6,12,7,0,0,33,18,changed after the fact
+Ohm Cogburn (VD-325),GW003112,0,0,6,12,8,0,0,39,18,changed after the fact
+Tinker Capacitor (XN-779),GW003012,0,1,5,8,8,0,0,31,18,"held at the gate, changed after the fact"
+Cog Pistonberg (X4-654),GW005678,0,0,6,12,7,0,0,33,18,changed after the fact
+Gadget Bellweather (CR-205),GW001340,0,0,5,10,6,0,1,29,18,"risk score disagrees with CMS, changed after the fact"
+Ferris Pistonberg (JM-120),GW004760,0,0,6,12,8,0,0,33,18,changed after the fact
+Watt Hydraulix (HM-921),GW006925,0,0,5,10,7,0,1,33,18,"risk score disagrees with CMS, changed after the fact"
+Bolt Bellweather (TR-315),GW007093,0,1,4,8,7,0,0,26,17,held at the gate
+Kilo Cogburn (PX-546),GW004833,0,1,5,7,14,0,0,38,17,"held at the gate, changed after the fact"
+Flux Springfield-Coil (C6-841),GW004692,0,0,5,8,11,0,1,33,16,"risk score disagrees with CMS, changed after the fact"
+Gauge Servomann (AJ-814),GW007753,0,0,6,10,8,0,0,32,16,changed after the fact
+Beeper Chromewell (XJ-712),GW007304,0,0,5,10,12,0,0,39,15,changed after the fact
+Piston Ironsides (Z8-447),GW002814,0,0,5,10,5,0,0,26,15,changed after the fact
+Gizmo Torquemada (NJ-737),GW006739,0,0,5,10,11,0,0,40,15,changed after the fact
+Gadget Sprocketti (G6-318),GW006783,0,0,4,8,4,0,1,23,15,risk score disagrees with CMS
+Diode Brassington (HJ-21),GW006236,0,0,5,10,5,0,0,26,15,changed after the fact
+Lumen Voltaire (AG-313),GW000082,0,0,5,10,6,0,0,29,15,changed after the fact
+Joule Transistor (G6-834),GW001756,0,0,5,10,4,0,0,25,15,changed after the fact
+Bolt Diodé (GN-638),GW007395,0,0,5,10,4,0,0,26,15,changed after the fact
+Ember-9 Nickelby (D6-968),GW001375,0,0,5,10,12,0,0,35,15,changed after the fact
+Zephyr Platewright (ZM-386),GW004886,0,0,4,8,6,0,1,30,15,risk score disagrees with CMS
+Servo Transistor (MX-148),GW006588,0,0,5,10,6,0,0,28,15,changed after the fact
+Ohm Bellweather (X8-760),GW000486,0,0,5,10,6,0,0,28,15,changed after the fact
+Diode Gyrowitz (X5-720),GW004978,0,0,5,10,5,0,0,26,15,changed after the fact
+Relay Torquemada (G0-393),GW007607,0,0,5,10,5,0,0,26,15,changed after the fact
+Widget Voltaire (G7-467),GW001767,0,1,4,8,7,0,1,28,15,risk score disagrees with CMS
+Sparky Magnusson (MX-699),GW005863,0,0,5,10,7,0,0,32,15,changed after the fact
+Tinker Coilworth (DZ-411),GW006911,0,0,5,10,5,0,0,26,15,changed after the fact
+Gizmo Coilworth (ET-133),GW003741,0,1,3,6,6,0,0,24,14,held at the gate
+Nimbus Servomann (DM-54),GW005267,0,1,3,6,3,0,0,17,14,held at the gate
+Cog Sprocketti (XM-201),GW006162,0,1,3,6,5,0,0,22,14,held at the gate
+Servo Widgeworth (RG-582),GW006217,0,1,3,6,4,0,0,19,14,held at the gate
+Tungsten Boltwood (X2-717),GW002128,0,1,3,6,5,0,0,22,14,held at the gate
+Volt Coilworth (PM-201),GW005231,0,0,5,8,6,0,0,25,13,changed after the fact
+Axle Coilworth (AP-174),GW002521,0,0,5,8,7,0,0,32,13,changed after the fact
+Watt Solderman (K6-336),GW007582,0,0,3,6,3,0,1,20,12,risk score disagrees with CMS
+Gadget Lockridge (VZ-226),GW005630,0,0,4,8,4,0,0,22,12,
+Magneto Ampleforth (KB-60),GW006693,0,0,4,8,4,0,0,22,12,
+Hertz Coilworth (X0-362),GW004184,0,0,3,6,5,0,1,20,12,risk score disagrees with CMS
+Yotta Transistor (M5-478),GW005770,0,0,4,8,7,0,0,26,12,
+Clank Gearhart (A0-47),GW006646,0,0,4,8,7,0,0,29,12,
+Relay Lockridge (B1-659),GW004046,0,0,4,8,7,0,0,28,12,
+Joule Bellweather (P5-477),GW000395,0,0,3,6,4,0,1,19,12,risk score disagrees with CMS
+Xenon Lockridge (DM-113),GW002442,0,0,4,8,8,0,0,28,12,
+Bolt Gaskell (KP-49),GW005745,0,0,3,6,3,0,1,20,12,risk score disagrees with CMS
+Volt Chromewell (X3-536),GW007047,0,0,4,8,3,0,0,20,12,
+Cogsley Pistonberg (DP-881),GW001343,0,0,4,8,4,0,0,22,12,
+Dynamo Nickelby (EN-877),GW005410,0,0,4,8,4,0,0,21,12,
+Quartz Brassington (BK-747),GW006688,0,0,4,8,6,0,0,23,12,
+Rivet Sprocketti (C0-217),GW005798,0,0,4,8,7,0,0,27,12,
+Bolt Gaskell (ZN-435),GW003807,0,0,4,7,8,0,0,26,11,
+Servo Coilworth (DC-426),GW006377,0,1,2,4,4,0,0,15,11,held at the gate
+Beeper Sparkman (PC-270),GW007309,0,1,2,4,5,0,0,18,11,held at the gate
+Beeper Boltwood (C9-679),GW006155,0,0,2,4,3,0,1,15,9,risk score disagrees with CMS
+Torque Alloyson (XN-124),GW002068,0,0,3,6,4,0,0,21,9,
+Rivet Chromewell (T2-52),GW004405,0,0,3,6,3,0,0,17,9,
+Servo Rotorford (EG-595),GW002204,0,0,3,6,4,0,0,18,9,
+Zinc Nickelby (NT-439),GW002200,0,0,3,6,16,0,0,35,9,
+Lumen Bellweather (VZ-608),GW003898,0,0,3,6,5,0,0,19,9,
+Beeper Tinsley (KC-549),GW004288,0,1,3,6,8,0,0,27,9,
+Piston Rotorford (EK-976),GW006873,0,0,3,6,3,0,0,17,9,
+Cobalt Ironsides (B2-609),GW007902,0,0,3,6,2,0,0,15,9,
+Servo Capacitor (ZT-434),GW001661,0,0,3,6,3,0,0,17,9,
+Rivet Gyrowitz (E0-330),GW006743,0,0,3,6,3,0,0,17,9,
+Zephyr Gearhart (VH-345),GW005438,0,0,3,6,3,0,0,17,9,
+Relay O'Gearity (MX-489),GW006215,0,0,3,6,5,0,0,19,9,
+Zephyr Boltwood (ZT-571),GW001358,0,0,3,6,4,0,0,18,9,
+Nimbus Solderman (A0-118),GW003614,0,0,3,6,4,0,0,18,9,
+Magneto Transistor (GP-352),GW007188,0,0,3,6,4,0,0,19,9,
+Ion Tinsley (ZX-70),GW007211,0,0,2,4,2,0,1,14,9,risk score disagrees with CMS
+Xenon Circuitson (H4-422),GW007744,0,0,3,6,5,0,0,19,9,
+Gauge Platewright (NM-607),GW006939,0,0,3,6,4,0,0,18,9,
+Ada Bellweather (XR-830),GW007342,0,0,4,5,7,0,0,26,9,
+Tungsten Torquemada (VM-411),GW007669,0,0,3,4,3,0,0,14,7,
+Quartz Hydraulix (GG-674),GW007530,0,0,2,4,2,0,0,12,6,
+Zephyr Anodyne (Z2-443),GW007040,0,0,2,4,5,0,0,17,6,
+Ferris Widgeworth (H0-653),GW007155,0,0,2,4,3,0,0,13,6,
+Electra Gaskell (GA-353),GW003015,0,0,2,4,4,0,0,15,6,
+Magneto Voltaire (KE-697),GW001506,0,0,2,4,5,0,0,17,6,
+Whirr Voltaire (B4-40),GW005598,0,0,1,2,1,0,1,9,6,risk score disagrees with CMS
+Widget Ångström (D7-814),GW001838,0,0,2,4,4,0,0,15,6,
+Tinker Hydraulix (D2-272),GW007785,0,0,2,4,2,0,0,12,6,
+Dyna Brassington (M4-164),GW000023,0,0,2,4,3,0,0,16,6,
+Vector Gyrowitz (TP-953),GW007476,0,0,2,4,3,0,0,13,6,
+Bolt O'Gearity (EG-941),GW000795,0,0,2,4,4,0,0,14,6,
+Hertz Ferrous (HA-766),GW002508,0,0,1,2,3,0,1,11,6,risk score disagrees with CMS
+Dynamo Nickelby (VV-440),GW007630,0,1,1,2,1,0,1,9,6,risk score disagrees with CMS
+Kilo Ampleforth (GG-904),GW007903,0,0,2,4,4,0,0,16,6,
+Relay Sparkman (EE-247),GW006573,0,0,2,4,4,0,0,17,6,
+Diode Transistor (JX-687),GW006063,0,0,2,4,3,0,0,14,6,
+Clank Steelman (HZ-237),GW006075,0,0,1,2,4,0,1,12,6,risk score disagrees with CMS
+Tungsten Coilworth (DG-290),GW002575,0,0,2,4,7,0,0,19,6,
+Cog Capacitor (NT-669),GW003811,0,0,2,4,2,0,0,11,6,
+Yotta Boltwood (XB-133),GW000585,0,0,2,4,4,0,0,15,6,
+Dyna Bellweather (MM-272),GW007099,0,0,2,4,2,0,0,12,6,
+Clank Steelman (P5-239),GW000277,0,0,2,4,2,0,0,13,6,
+Ratchet Servomann (NG-866),GW002527,0,0,1,2,1,0,1,9,6,risk score disagrees with CMS
+Whirr Solderman (T8-453),GW008126,0,1,0,0,1,0,0,4,5,held at the gate
+Beeper Bellweather (ME-933),GW000178,0,0,2,3,5,0,0,16,5,
+Dyna Magnusson (H8-453),GW002223,0,0,2,2,7,0,0,16,4,
+Whirr Voltaire (DM-309),GW007210,0,1,1,2,4,0,0,13,3,
+Ferris Brassington (BH-315),GW006001,0,0,1,2,3,0,0,10,3,
+Yotta Anodyne (TN-388),GW001687,0,0,0,0,0,0,1,3,3,risk score disagrees with CMS
+Vector Ferrous (N2-367),GW007581,0,0,1,2,2,0,0,8,3,
+Volt Transistor (JD-408),GW006293,0,0,1,2,3,0,0,11,3,
+Tungsten Ampleforth (B2-853),GW007533,0,0,1,2,4,0,0,10,3,
+Ada Voltaire (TG-652),GW000136,0,0,1,2,4,0,0,10,3,
+Hertz Ferrous (DT-878),GW003269,0,0,0,0,0,0,1,3,3,risk score disagrees with CMS
+Kilo Brassington (G4-393),GW005570,0,0,1,2,5,0,0,13,3,
+Cog Alloyson (GH-721),GW006547,0,0,1,2,1,0,0,7,3,
+Piston Sprocketti (HK-172),GW002998,0,0,1,2,2,0,0,9,3,
+Clank O'Gearity (DZ-615),GW007186,0,0,1,2,6,0,0,15,3,
+Magneto Magnusson (JZ-499),GW007574,0,0,1,2,1,0,0,7,3,
+Lumen Steelman (KV-2),GW007528,0,0,1,2,1,0,0,7,3,
+Volt O'Gearity (G2-753),GW002867,0,0,0,0,0,0,1,4,3,risk score disagrees with CMS
+Vector Pistonberg (T4-925),GW006244,0,0,1,2,5,0,0,14,3,
+Lumen Pistonberg (RP-469),GW004791,0,0,1,2,5,0,0,12,3,
+Yotta Gaskell (DZ-259),GW007514,0,0,1,2,1,0,0,7,3,
+Ferris Torquemada (GE-237),GW007520,0,0,1,2,4,0,0,10,3,
+Ada Gyrowitz (V6-652),GW005256,0,0,1,2,1,0,0,7,3,
+Flux Boltwood (KA-699),GW006660,0,0,1,2,1,0,0,7,3,
+Magneto Servomann (VN-210),GW002441,0,0,1,2,4,0,0,11,3,
+Volt Capacitor (HV-632),GW004636,0,0,1,2,2,0,0,8,3,
+Magneto Widgeworth (DE-658),GW000791,0,0,0,0,0,0,1,4,3,risk score disagrees with CMS
+Zinc Alloyson (XD-125),GW007804,0,0,1,2,1,0,0,7,3,
+Sparky Diodé (T4-204),GW007893,0,0,1,2,2,0,0,10,3,
+Sprocket Brassington (MK-387),GW005628,0,0,1,2,14,0,0,24,3,
+Zephyr Nickelby (MT-630),GW001841,0,0,1,1,4,0,0,10,2,
+Quartz Ironsides (RB-584),GW008072,0,0,1,0,0,0,0,4,1,
+Piston Chromewell (R0-943),GW008087,0,0,0,0,0,0,0,2,0,
+Volt Transistor (AB-59),GW008171,0,0,0,0,0,0,0,2,0,
+Zephyr Copperfield (PD-138),GW004961,0,0,0,0,0,0,0,2,0,
+Coil Rotorford (T9-285),GW008153,0,0,0,0,0,0,0,2,0,
+Piston Cathode (K8-59),GW008070,0,0,0,0,0,0,0,2,0,
+Electra Transistor (GD-141),GW007897,0,0,0,0,0,0,0,2,0,
+Yotta Ferrous (KG-423),GW007683,0,0,0,0,1,0,0,5,0,
+Ohm Coilworth (D0-268),GW007469,0,0,0,0,0,0,0,2,0,
+Servo Cathode (XV-401),GW008088,0,0,0,0,0,0,0,2,0,
+Gauge Brassington (ND-884),GW007231,0,0,0,0,0,0,0,2,0,
+Kilo Ironsides (TP-640),GW008176,0,0,0,0,0,0,0,2,0,
+Cogsley Servomann (RK-923),GW008035,0,0,0,0,0,0,0,2,0,
+Whirr O'Gearity (MK-771),GW002136,0,0,0,0,0,0,0,2,0,
+Ohm Capacitor (J9-802),GW007244,0,0,0,0,0,0,0,3,0,
+Lumen Ångström (B9-122),GW007600,0,0,0,0,0,0,0,2,0,
+Sprocket Tinsley (VV-235),GW002852,0,0,0,0,3,0,0,6,0,
+Ferris Magnusson (MT-830),GW007866,0,0,0,0,0,0,0,2,0,
+Watt Springfield-Coil (MH-889),GW003498,0,0,0,0,0,0,0,3,0,
+Dynamo Chromewell (E6-973),GW007881,0,0,0,0,0,0,0,2,0,
+Zinc Cathode (A2-257),GW006291,0,0,0,0,0,0,0,2,0,
+Sparky Diodé (HR-344),GW000851,0,0,0,0,0,0,0,5,0,
+Yotta Pistonberg (T6-877),GW007918,0,0,0,0,0,0,0,2,0,
+Zephyr Bellweather (E4-642),GW002845,0,0,0,0,5,0,0,9,0,
+Dynamo Cathode (JM-823),GW007938,0,0,0,0,1,0,0,3,0,
+Sparky Copperfield (CJ-371),GW000816,0,0,0,0,0,0,0,2,0,
+Gadget Circuitson (E0-604),GW001893,0,0,0,0,0,0,0,2,0,
+Ratchet Capacitor (V1-30),GW006453,0,0,0,0,2,0,0,6,0,
+Diode Rotorford (ZN-346),GW000744,0,0,0,0,0,0,0,2,0,
+Relay Sparkman (EP-346),GW006843,0,0,0,0,0,0,0,2,0,
+Sparky Boltwood (VZ-414),GW002166,0,0,0,0,1,0,0,5,0,
+Cogsley Platewright (R3-820),GW007292,0,0,0,0,0,0,0,2,0,
+Ferris Widgeworth (VP-400),GW003435,0,0,0,0,0,0,0,3,0,
+Zephyr Widgeworth (M8-549),GW007230,0,0,0,0,0,0,0,2,0,
+Yotta Cogburn (KC-340),GW004286,0,0,0,0,0,0,0,2,0,

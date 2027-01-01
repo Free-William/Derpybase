@@ -18,8 +18,8 @@ class Examples(unittest.TestCase):
         key = name, "business/whole amount"
         if name not in self.paths:
             env = {}
-            exec(compiler.to_python(self.lang, *key), env)
-            self.paths[name] = compiler.load_python(self.lang, *key), env["answer"]
+            exec(compiler.to_python(self.lang, *key, data="sandbox"), env)
+            self.paths[name] = compiler.load_python(self.lang, *key, data="sandbox"), env["answer"]
         inputs = dict(zip(self.lang.programs[key]["takes"].split("|"), args))
         results = [d.run(self.lang, *key, inputs, data="sandbox")]
         results.extend(fn(*args) for fn in self.paths[name])

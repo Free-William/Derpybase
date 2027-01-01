@@ -2,6 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Tests for the rights module. Every parity row marked meets or beyond names one of these."""
 import csv
+import json
 import os
 import random
 import re
@@ -16,6 +17,7 @@ import rights as r  # noqa: E402
 k = r.k
 NOW = "2026-12-12T06:00Z"
 TODAY = "2026-12-12"
+KIT_ROLES = {"DERPYBase rights %d" % i for i in range(1, 5)}   # desktop-checks RK-1: dana isn't exported (C86-R3)
 
 
 def rows(*specs):
@@ -37,6 +39,23 @@ def claims(where):
 class Rights(unittest.TestCase):
     def setUp(self):
         self.c = r.demo()
+
+    def test_a_later_undated_row_beats_an_earlier_dated_one_in_the_same_minute(self):
+        # break-it ACCT-01 at the rights level: fold rows in recorded order, statement id breaking a same-minute tie
+        at = "2026-12-30T00:00Z"
+        r._stage_admit(self.c, "s1", [{"entity": "setting:tie", "attr": "rights.setting", "value": "old", "valid_from": "2026-01-01"}],
+                       at, "user:pat", r.STRICT)
+        r.approve(self.c, "setting:tie", "user:sam", "t1", at)
+        r._stage_admit(self.c, "s2", [{"entity": "setting:tie", "attr": "rights.setting", "value": "new"}], at, "user:pat", r.STRICT)
+        r.approve(self.c, "setting:tie", "user:sam", "t2", at)
+        self.assertEqual(r.Rights(self.c, known_at=at, on="2026-12-30").setting("tie"), "new")
+
+    def test_set_rights_approves_only_rights_entities(self):
+        # break-it ACCT-05: an account or any other module's entity has its own approver
+        r._stage_admit(self.c, "acct", [{"entity": "acct:x", "attr": "rights.label", "value": "x"}], "2026-12-30T00:00Z",
+                       "user:pat", r.STRICT)
+        with self.assertRaises(r.k.Refusal):
+            r.approve(self.c, "acct:x", "user:sam", "a", "2026-12-30T00:01Z")
 
     # ---------------------------------------------------------------- rows
     def test_group_entitlement_through_nested_groups(self):
@@ -396,15 +415,20 @@ class Rights(unittest.TestCase):
         self.assertTrue(all(x["claim.member"].startswith("•••") and "claim.dx" not in x for x in rowsa))
 
     def test_small_cells_and_complementary_suppression(self):
-        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY)
+        # claim.dx is hidden for everyone but care (C86 RT-01: a group's "*" rule no longer relaxes it), so the small
+        # cells here come from grouping by claim.amount, which auditors may only aggregate: their names are withheld too
+        self.assertIn("refused", r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY))
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.amount", "project:claims", NOW, TODAY)
         self.assertEqual(out["min_cell"], 3)
         counts = {}
         snap = r.Rights(self.c, on=TODAY)
         for e in visible(self.c, "user:dana"):
-            g = snap.data["claim"][e]["claim.dx"]
+            g = snap.data["claim"][e].get("claim.amount")
             counts[g] = counts.get(g, 0) + 1
         small = {g for g, n in counts.items() if n < 3}
-        self.assertTrue(small <= set(out["suppressed"]))
+        self.assertTrue(small)
+        self.assertGreaterEqual(len(out["suppressed"]), len(small))
+        self.assertFalse(small & set(out["cells"]))
         self.assertNotEqual(len(out["suppressed"]), 1)
         for g in out["suppressed"]:
             self.assertIsNone(out["cells"][g])
@@ -418,6 +442,55 @@ class Rights(unittest.TestCase):
         out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-12T07:02Z", TODAY)
         self.assertEqual(out["min_cell"], 7)
         self.assertEqual(len(out["suppressed"]), 2)   # North (6 < 7) alone would be back-solvable from the total
+
+    def test_a_pending_setting_edit_keeps_the_approved_value(self):
+        # four_eyes now fails closed on its own, so P8f no longer shows a dropped approved setting: min_cell does
+        r.propose_and_approve(self.c, "min7", rows(("setting:min_cell", "rights.setting", "7")), "2026-12-12T07:00Z",
+                              "user:pat", "user:sam", "2026-12-12T07:01Z")
+        r.propose(self.c, "min3", rows(("setting:min_cell", "rights.setting", "3")), "2026-12-12T07:02Z", "user:pat")
+        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-12T07:03Z", TODAY)
+        self.assertEqual(out["min_cell"], 7)
+
+    def test_min_cell_zero_or_junk_falls_back_closed(self):
+        # C86-R6 (antigravity 12-31): "0" turned suppression off and "oops" raised ValueError; "1" suppresses nothing
+        # either, since no group has fewer than one row (R6-B1, antigravity's f98dd882 review)
+        for i, bad in enumerate(["0", "-5", "oops", "1.5", "1"]):
+            at = "2026-12-12T07:%02dZ" % (10 + 3 * i)
+            r.propose_and_approve(self.c, "bad%d" % i, rows(("setting:min_cell", "rights.setting", bad)), at,
+                                  "user:pat", "user:sam", at)
+            out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", at, TODAY)
+            self.assertEqual(out["min_cell"], r.MIN_CELL_DEFAULT, bad)
+            self.assertTrue(out["suppressed"], bad)
+
+    def test_an_ended_account_still_marks_its_principal_inactive(self):
+        # C86-R2 (antigravity 12-31): a dated account that had ended dropped out, and its principal read everything
+        self.assertTrue(r.read(self.c, "user:alice", "claim", "project:claims", NOW, TODAY, record=False)["rows"])
+        span = ("2026-12-01", "2026-12-10")
+        r.load_data(self.c, "acct-terms", rows(*[("term:" + a, f, v) for a in ("acct.principal", "acct.status")
+                                                 for f, v in (("meaning", a), ("type", "text"), ("owner", "test"))]),
+                    "2026-12-12T06:59Z")
+        r._stage_admit(self.c, "acct", rows(("acct:alice-t", "acct.principal", "user:alice", *span),
+                                            ("acct:alice-t", "acct.status", "active", *span)),
+                       "2026-12-12T07:00Z", "user:sam", r.STRICT)
+        k.approve(self.c, "acct:alice-t", "user:carol", "acct-t", "2026-12-12T07:01Z")
+        self.assertNotIn("user:alice", r.Rights(self.c, known_at="2026-12-12T07:02Z", on="2026-12-08").inactive)
+        self.assertIn("user:alice", r.Rights(self.c, known_at="2026-12-12T07:02Z", on=TODAY).inactive)
+        out = r.read(self.c, "user:alice", "claim", "project:claims", "2026-12-12T07:02Z", TODAY, record=False)
+        self.assertEqual(out["rows"], [])
+        self.assertTrue(out["refused"])
+
+    def test_fresh_install_has_four_eyes_on(self):
+        # C86-R1 (antigravity 12-31): bootstrap has no setting:four_eyes row, and == "yes" read that as off
+        c = k.connect()
+        r.install(c, "2026-12-01T09:00Z", owner="user:will")
+        self.assertEqual(r.Rights(c, known_at="2026-12-01T09:01Z").setting("four_eyes"), "yes")
+        r.propose(c, "self-grant", rows(("grant:will-x", "rights.principal", "user:will"),
+                                        ("grant:will-x", "rights.object", "project:claims"),
+                                        ("grant:will-x", "rights.capability", "view"),
+                                        ("grant:will-x", "rights.effect", "allow")), "2026-12-01T09:05Z", "user:will")
+        with self.assertRaises(k.Refusal) as e:
+            r.approve(c, "grant:will-x", "user:will", "self", "2026-12-01T09:10Z")
+        self.assertIn("four eyes", str(e.exception))
 
     # ---------------------------------------------------------------- C93 fresh cases (antigravity on derpy, 12-27)
     def _fresh(self, data=None, extra=()):
@@ -531,7 +604,7 @@ class Rights(unittest.TestCase):
 
     # ---------------------------------------------------------------- testing tools
     def test_view_as_uses_each_real_identity(self):
-        d = r.view_as(self.c, "user:alice", "user:frank", "claim", NOW, TODAY)
+        d = r.view_as(self.c, "user:pat", "user:alice", "user:frank", "claim", NOW, TODAY)
         self.assertEqual(set(d["only_user:frank"]), visible(self.c, "user:frank") - visible(self.c, "user:alice"))
         self.assertEqual(set(d["only_user:alice"]), visible(self.c, "user:alice") - visible(self.c, "user:frank"))
         self.assertTrue(d["only_user:alice"] and d["only_user:frank"])
@@ -605,27 +678,80 @@ class Rights(unittest.TestCase):
             self.assertEqual(len(logins), len(set(logins)))      # each person in exactly one role (no RLS/OLS mixing)
 
     def test_mask_and_aggregate_only_go_out_stricter(self):
+        # one aggregate-only column beside columns alice reads: it goes over hidden. Someone who may only aggregate
+        # every column (dana) gets no role at all, and the receipt says so (C86-R3)
+        r.propose_and_approve(self.c, "alice-agg", [{"entity": "col:alice-amount", "attr": "rights." + a, "value": v} for a, v in
+                                                    (("principal", "user:alice"), ("applies_to", "claim"),
+                                                     ("attr", "claim.amount"), ("treatment", "aggregate_only"))],
+                              NOW, "user:pat", "user:sam", NOW)
         with tempfile.TemporaryDirectory() as out:
             rec = r.write_powerbi(self.c, "claim", "Claims", out, NOW)
             self.assertTrue(any(s["ours"] == "mask" and s["power_bi"] == "hidden (OLS)" for s in rec["stricter"]))
-            self.assertTrue(any(s["ours"] == "aggregate_only" for s in rec["stricter"]))
+            self.assertTrue(any(s["ours"] == "aggregate_only" and s["column"] == "claim.amount" for s in rec["stricter"]))
+            self.assertEqual([x["login"] for x in rec["not_exported"]], ["dana@heronwood.example"])
             alice_role = next(n for n, v in rec["roles"].items() if "alice@heronwood.example" in v["members"])
             text = open(os.path.join(out, "roles", alice_role + ".tmdl"), encoding="utf-8").read()
             self.assertIn("\n\t\tcolumnPermission member\n\t\t\tmetadataPermission: none", text)
             self.assertIn("\n\t\tcolumnPermission dx\n\t\t\tmetadataPermission: none", text)
 
     def test_tableau_export_matches_ours_exactly(self):
-        snap = r.Rights(self.c)
+        snap = r.Rights(self.c, on=TODAY)
         with tempfile.TemporaryDirectory() as out:
             rec = r.write_tableau(self.c, "claim", "claim.id", out, NOW)
             with open(os.path.join(out, "Entitlements (exact).csv"), encoding="utf-8") as f:
                 pairs = {(x["Login"], x["Key"]) for x in csv.DictReader(f)}
+            left_out = {x["login"] for x in rec["not_exported"]}
+            self.assertEqual(left_out, {"dana@heronwood.example"})   # aggregate only: no row keys (C86-R3)
             for p in snap.principals():
                 login = snap.ents[p]["login"]
-                want = {e for e, d in snap.visible(p, "claim").items() if d["visible"]}
+                want = set() if login in left_out else {e for e, d in snap.visible(p, "claim").items() if d["visible"]}
                 self.assertEqual({key for lg, key in pairs if lg == login}, want, p)
             self.assertEqual(rec["columns"]["alice@heronwood.example"], {"claim.dx": "hide", "claim.member": "mask"})
             self.assertEqual(rec["filter"], "USERNAME() = [Login]")
+
+    def test_a_shared_login_refuses_both_exports(self):
+        # C86-R4 (antigravity 12-31): a second principal with alice's login (case and a space aside) raised her Tableau
+        # pairs 8 -> 24 and put her in 2 Power BI roles, whose OLS unions hide into show. It got past r.approve here
+        # (k.approve straight), so the export refuses on its own.
+        at = "2026-12-12T07:00Z"
+        r._stage_admit(self.c, "twin", rows(("user:mallory", "rights.kind", "user"),
+                                            ("user:mallory", "rights.login", " Alice@Heronwood.example"),
+                                            ("grant:mallory-view", "rights.principal", "user:mallory"),
+                                            ("grant:mallory-view", "rights.object", "project:claims"),
+                                            ("grant:mallory-view", "rights.capability", "view"),
+                                            ("grant:mallory-view", "rights.effect", "allow")), at, "user:pat", r.STRICT)
+        for ent in ("user:mallory", "grant:mallory-view"):
+            k.approve(self.c, ent, "user:sam", "twin-" + ent, at)
+        for write in (lambda out: r.write_tableau(self.c, "claim", "claim.id", out, at),
+                      lambda out: r.write_powerbi(self.c, "claim", "Claims", out, at)):
+            with tempfile.TemporaryDirectory() as out:
+                with self.assertRaises(k.Refusal) as e:
+                    write(out)
+                self.assertIn("alice@heronwood.example", str(e.exception))
+                self.assertIn("user:mallory", str(e.exception))
+                self.assertEqual(os.listdir(out), [])   # nothing half-written
+        # the old clash doesn't block a principal with a login of its own, nor the fix of the clash itself
+        at2 = "2026-12-12T07:05Z"
+        r.propose(self.c, "zed", rows(("user:zed", "rights.kind", "user"), ("user:zed", "rights.login", "zed@heronwood.example")),
+                  at2, "user:pat")
+        r.approve(self.c, "user:zed", "user:sam", "zed-ok", at2)
+        r.propose(self.c, "fix", rows(("user:mallory", "rights.login", "mallory@heronwood.example")), at2, "user:pat")
+        r.approve(self.c, "user:mallory", "user:sam", "fix-ok", at2)
+        with tempfile.TemporaryDirectory() as out:
+            rec = r.write_tableau(self.c, "claim", "claim.id", out, at2)
+            self.assertTrue(rec["pairs"])
+
+    def test_approve_refuses_a_login_another_principal_has(self):
+        # C86-R4: the collision is stopped where it would come in; a login of its own approves as before
+        at = "2026-12-12T07:00Z"
+        r.propose(self.c, "twin", rows(("user:mallory", "rights.kind", "user"),
+                                       ("user:mallory", "rights.login", "ALICE@heronwood.example")), at, "user:pat")
+        with self.assertRaises(k.Refusal) as e:
+            r.approve(self.c, "user:mallory", "user:sam", "twin-ok", at)
+        self.assertIn("shared by user:alice, user:mallory", str(e.exception))
+        r.propose(self.c, "own", rows(("user:mallory", "rights.login", "mallory@heronwood.example")), at, "user:pat")
+        r.approve(self.c, "user:mallory", "user:sam", "own-ok", at)
+        self.assertEqual(r.Rights(self.c, known_at=at).approved_ents["user:mallory"]["login"], "mallory@heronwood.example")
 
     def test_random_rule_sets_export_twin_agrees(self):
         """Fork twin: the flattened table + the tool-side filter (simulate_native) and the evaluator agree on random
@@ -688,6 +814,18 @@ class Rights(unittest.TestCase):
         self.assertEqual(visible(self.c, "user:bob", at="2026-12-12T08:00Z"),
                          claims(lambda d: d["claim.region"] in ("East", "West") and d["claim.vip"] == "no"))
 
+    def test_kit_roles_match_what_rk1_asks_desktop_for(self):
+        # the same names the TOM check expects, pinned without TOM so drift shows in every run (codex KIT1)
+        with tempfile.TemporaryDirectory() as out:
+            r.kit(out, conn=self.c)
+            pbi = os.path.join(out, "power-bi")
+            rec = json.load(open(os.path.join(pbi, "receipt-powerbi.json"), encoding="utf-8"))
+            self.assertEqual(set(rec["roles"]), KIT_ROLES)
+            self.assertEqual({f[:-len(".tmdl")] for f in os.listdir(os.path.join(pbi, "roles"))}, KIT_ROLES)
+            self.assertNotIn("dana@heronwood.example", {m for x in rec["roles"].values() for m in x["members"]})
+        rk1 = [x for x in r.read_csv("desktop-checks.csv") if x["id"] == "RK-1"][0]
+        self.assertIn("four roles DERPYBase rights 1-4", rk1["expect"])
+
     @unittest.skipUnless(os.environ.get("DERPY_TOMCHECK"), "set DERPY_TOMCHECK to Microsoft's TOM check (tools/bi-check/tomcheck)")
     def test_tom_loads_the_roles(self):
         import json
@@ -703,7 +841,8 @@ class Rights(unittest.TestCase):
             self.assertEqual(json.loads(p.stdout)["errors"], [])
             bim = json.load(open(os.path.join(out, "m.bim"), encoding="utf-8"))
             roles = {x["name"]: x for x in bim["model"]["roles"]}
-            self.assertEqual(len(roles), 5)
+            # C86-R3: the aggregate-only reader (dana) gets no RLS role, so four (codex KIT1)
+            self.assertEqual(set(roles), KIT_ROLES)
             for role in roles.values():
                 tp = {t["name"]: t for t in role["tablePermissions"]}
                 self.assertIn("USERPRINCIPALNAME", "".join(tp["Claims"]["filterExpression"]))

@@ -172,6 +172,58 @@ class Budget(unittest.TestCase):
                                                     "window_resets": "2026-12-04T23:00:00Z"})
         self.assertEqual(ho.parse_allowance("window_used=5; owner=member:will; note"), {"window_used": "5"})
 
+    def test_p71_ho02_a_week_that_has_reset_is_stale(self):
+        for used in ("95", "50"):   # was HANDOFF at 95%, SPEND at 50% with 100% of the week "gone"
+            a = self.a(window_used="10", window_resets=sb.utc(T0 + 4 * 3600), week_used=used,
+                       week_resets=sb.utc(T0 - 60))
+            self.assertEqual(ho.advise(a, T0)[0], "STALE", used)
+
+    def test_p71_ho02_bad_numbers_never_read_as_steady_or_crash(self):
+        for bad in ("nan", "NaN", "inf", "-inf", "-5"):
+            self.assertIsNone(ho.pct(bad), bad)
+            self.assertEqual(ho.advise(self.a(window_used=bad, window_resets=sb.utc(T0 + 4 * 3600)), T0)[0],
+                             "UNKNOWN", bad)
+        self.assertEqual(ho.pct("120"), 100.0)
+        self.assertEqual(ho.pct("40%"), 40.0)
+        for bad in ("abc", "0", "-1", "nan", "inf"):
+            v, why = ho.advise(self.a(window_used="40", window_hours=bad, window_resets=sb.utc(T0 + 4 * 3600)), T0)
+            self.assertEqual(v, "UNKNOWN", bad)
+            self.assertIn("window_hours", why)
+        self.assertEqual(ho.advise(self.a(window_used="40", window_hours="",
+                                          window_resets=sb.utc(T0 + 4 * 3600)), T0)[0], "STEADY")
+
+    def test_p71_ho02_check_with_cannot_overwrite_the_numbers(self):
+        for bad in ("Settings; window_used=0; week_used=0", "line\nwindow_used=0", "cr\rx"):
+            with self.assertRaises(ValueError, msg=bad):
+                ho.allowance_body(window_used="92", week_used="95", check_with=bad)
+        self.assertEqual(ho.parse_allowance("window_used=92; week_used=95; check_with=S; window_used=0; week_used=0"),
+                         {"window_used": "92", "week_used": "95", "check_with": "S"})
+        body = ho.allowance_body(window_used="92", check_with="Settings > Usage (a=b)")
+        self.assertEqual(ho.parse_allowance(body)["check_with"], "Settings > Usage (a=b)")
+
+    def test_p71_ho02_handoff_goes_to_a_spending_agent_before_a_slow_one(self):
+        d, bus, c, _items = live_like_bus()
+        try:
+            # codex: 5% of the window used but the week is far over pace (SLOW), with more raw headroom than antigravity
+            codex = ho.allowance_body(window_hours="5", window_used="5", window_resets=sb.utc(T0 + 4 * 3600),
+                                      week_used="50", week_resets=sb.utc(T0 + 6 * 86400), reported_at=c.at(8))
+            sb.remember(bus, "codex", "allowance", codex, "reference", "usage", written_at=c.at(8))
+            gem = ho.allowance_body(window_hours="5", window_used="70", window_resets=sb.utc(T0 + 30 * 60),
+                                    reported_at=c.at(8))
+            sb.remember(bus, "gemini", "allowance", gem, "reference", "usage", written_at=c.at(8))
+            claude = ho.allowance_body(window_hours="5", window_used="90", window_resets=sb.utc(T0 + 3600),
+                                       reported_at=c.at(8))
+            sb.remember(bus, "cloud", "allowance", claude, "reference", "usage", written_at=c.at(8))   # claude writes as cloud
+            v = ho.bus_view(sb.fold(bus.entries()))
+            plan = {r["agent"]: r for r in ho.budget(v, now=T0 + 10 * 60)}
+            self.assertEqual(plan["codex"]["verdict"], "SLOW")
+            self.assertEqual(plan["antigravity"]["verdict"], "SPEND")
+            self.assertGreater(plan["codex"]["headroom"], plan["antigravity"]["headroom"])
+            self.assertEqual(plan["claude"]["verdict"], "HANDOFF")
+            self.assertEqual(plan["claude"]["hand_to"], "antigravity")
+        finally:
+            shutil.rmtree(d)
+
     def test_budget_reads_the_bus_and_hands_off_to_headroom(self):
         d, bus, c, (w1, w2, w3) = live_like_bus()
         try:
@@ -322,8 +374,11 @@ class Kit(unittest.TestCase):
                      "Explore forks", "brain for what needs it", "never the bottleneck", "gamer check", "compute row", "Local first",
                      "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
             self.assertIn(need.lower(), text.lower(), need)
-        for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis
-            self.assertIn("**%s**" % home.capitalize(), text)
+        import csv as _csv                                # the archetypes come from modules/archetypes rows
+        lock = os.path.join(ho.HERE, "..", "archetypes", "rows", "lock.csv")
+        with open(lock, newline="", encoding="utf-8") as f:
+            for r in _csv.DictReader(f):
+                (self.assertIn if r["status"] == "locked" else self.assertNotIn)("**%s**" % r["archetype"].capitalize(), text)
         self.assertNotIn("On the switchboard: post the fork", text)
         for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c")):   # a name our human keeps private
             self.assertNotIn(word.decode(), text.lower())
@@ -386,6 +441,118 @@ class Kit(unittest.TestCase):
                 ho.build(bad_csv, None, sub_kit)
             self.assertFalse(os.path.exists(os.path.join(self.out, "escaped.md")))
             self.assertFalse(os.path.exists(os.path.join(self.out, "nested", "outside.md")))
+
+    def test_p71_ho01_direct_message_stays_out_of_homeless_and_outsider_inboxes(self):
+        sb.say(self.bus, "cloud", "Private note for codex only", to="member:codex", written_at=self.c.at(21))
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        self.assertIn("Private note for codex only", ho.inbox(v, "codex"))
+        for who in ("outsider-nobody-registered", "chatgpt", "gemini"):
+            ib = ho.inbox(v, who)
+            self.assertNotIn("Private note for codex only", ib, who)
+            self.assertIn("Hello from Antigravity", ib, who)  # the green commons still reaches everyone
+        homeless = dict(v["members"].get("member:chatgpt", {}))
+        homeless.pop("home", None)
+        v["members"]["member:chatgpt"] = homeless
+        self.assertNotIn("Private note for codex only", ho.inbox(v, "chatgpt"))
+
+    def test_p71_ho04_reserved_and_colliding_memory_keys_are_rejected(self):
+        row = {"name": "n", "description": "d", "mem_type": "project", "updated": "2026-12-05", "body": "b"}
+        for bad in ("index", "Index", "INDEX", "CON", "con", "nul.txt", "COM1", "lpt9", "AUX", "PRN", "trail.", "trail "):
+            with self.assertRaises(ValueError, msg=bad):
+                ho.kit_files([dict(row, key=bad)], ho.empty_view(T0), [], [])
+        for ok in ("console", "COM0", "indexer", "conan", "my.notes"):
+            ho.kit_files([dict(row, key=ok)], ho.empty_view(T0), [], [])
+        with self.assertRaises(ValueError):
+            ho.kit_files([dict(row, key="Desk"), dict(row, key="desk")], ho.empty_view(T0), [], [])
+        files = ho.kit_files([dict(row, key="MEMORY", body="Standing rule: keep me")], ho.empty_view(T0), [], [])
+        self.assertIn("Standing rule: keep me", files["memory/index.md"])
+
+    def test_p71_ho04_bom_and_crlf_inputs_parse_like_plain_ones(self):
+        plain = MEMDIR_FILES["switchboard.md"]
+        want = ho.parse_memory_file("switchboard.md", plain)
+        for text in (chr(0xFEFF) + plain, plain.replace("\n", "\r\n"), chr(0xFEFF) + plain.replace("\n", "\r\n")):
+            self.assertEqual(ho.parse_memory_file("switchboard.md", text), want)
+        p = os.path.join(self.mem, "bom.csv")
+        ho.write_rows([dict(want)], ho.MEM_FIELDS, p)
+        with open(p, "rb") as f:
+            raw = f.read()
+        with open(p, "wb") as f:
+            f.write(b"\xef\xbb\xbf" + raw)
+        back = ho.read_csv(p)
+        self.assertEqual(back[0]["key"], "switchboard")
+
+    def test_p71_ho04_agents_csv_names_the_adapter_the_kit_writes(self):
+        files = ho.kit_files([], ho.empty_view(T0), [], ho.read_csv(os.path.join(ho.ROWS, "agents.csv")))
+        for r in ho.read_csv(os.path.join(ho.ROWS, "agents.csv")):
+            for path in re.findall(r"kit/(adapters/[\w.-]+\.md)", " ".join(r.values())):
+                self.assertIn(path, files, r["agent"])
+
+    def test_p71_hown01_keys_windows_cannot_name_a_file_are_refused(self):
+        # antigravity HO-WIN-01: these passed check_memory_key and crashed build() with OSError 22 on NTFS
+        row = {"name": "n", "description": "d", "mem_type": "project", "updated": "2026-12-05", "body": "b"}
+        for c in '<>"|?*' + chr(1) + "\t\n" + chr(31):
+            bad = "a" + c + "b"
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                ho.check_memory_key(bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                ho.kit_files([dict(row, key=bad)], ho.empty_view(T0), [], [])
+        for ok in ("a-b", "a_b", "a b", "a+b", "a(b)", "caf" + chr(0xE9)):
+            self.assertEqual(ho.check_memory_key(ok), ok)
+
+    def test_p71_ho03_a_rival_that_wrote_after_the_claim_drops_out_while_others_settle(self):
+        # antigravity HO-M01: partly settled. One rival has written since the claim, the rest haven't: the claim
+        # still settles, and it waits on the rest only.
+        w4 = sb.post_work(self.bus, "cloud", "Fix one gap", tier="premium", written_at=self.c.at(9))
+        sb.change(self.bus, "codex", w4, [("owner", "member:codex"), ("status", "claimed")], written_at=self.c.at(10))
+        f, e = self.assert_waits_agree(w4)
+        before = [w for w, _ in ho.waiting_on(f, e)]
+        self.assertGreaterEqual(len(before), 2, before)
+        first, rest = before[0], before[1:]
+        sb.say(self.bus, first, "seen", written_at=self.c.at(11))
+        f, e = self.assert_waits_agree(w4)
+        self.assertEqual(sb.claim_state(f, e), "settling")
+        self.assertEqual([w for w, _ in ho.waiting_on(f, e)], rest)
+
+    def assert_waits_agree(self, wid):
+        f = sb.fold(self.bus.entries())
+        e = sb.current(f)[wid]
+        self.assertEqual(bool(ho.waiting_on(f, e)), sb.claim_state(f, e) == "settling",
+                         (sb.claim_state(f, e), ho.waiting_on(f, e)))
+        return f, e
+
+    def test_p71_ho03_box_claim_with_no_rival_waits_on_nobody(self):
+        # claim_state settles a claim only its own box could make at once; waiting_on used to name argon anyway
+        wid = sb.post_work(self.bus, "will", "on the sandbox", "box:sandbox", written_at=self.c.at(9))
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(9.5))    # active elsewhere, nothing after the claim
+        sb.change(self.bus, "steward", wid, [("owner", "member:steward"), ("status", "claimed")],
+                  written_at=self.c.at(10))
+        f, e = self.assert_waits_agree(wid)
+        self.assertEqual(e["owner"], "member:steward")
+        self.assertEqual(sb.claim_state(f, e), "settled")
+        self.assertEqual(ho.waiting_on(f, e), [])
+        self.assertNotIn(wid, ho.bus_view(f)["waits"])
+
+    def test_p71_ho03_a_rival_file_in_the_same_second_is_placed_after_the_claim(self):
+        w4 = sb.post_work(self.bus, "cloud", "Fix one gap", tier="premium", written_at=self.c.at(9))
+        sb.change(self.bus, "codex", w4, [("owner", "member:codex"), ("status", "claimed")], written_at=self.c.at(10))
+        sb.say(self.bus, "gemini", "same second, after the claim", written_at=self.c.at(10))
+        for w in ("cloud", "chatgpt"):
+            sb.say(self.bus, w, "seen", written_at=self.c.at(11))
+        f, e = self.assert_waits_agree(w4)
+        self.assertEqual(sb.claim_state(f, e), "settled")
+        self.assertEqual(ho.waiting_on(f, e), [])
+
+    def test_p71_ho03_a_claim_without_an_owner_time_waits_on_nobody(self):
+        f = sb.fold(self.bus.entries())
+        for ent in ({"owner": "member:codex"}, {"owner": "member:codex", "_since": {}}, {"_since": {"owner": "x"}}):
+            self.assertEqual(sb.claim_state(f, ent), "")
+            self.assertEqual(ho.waiting_on(f, ent), [])
+
+    def test_cli_allowance_refuses_a_value_that_would_inject_keys(self):
+        with self.assertRaises(SystemExit):
+            ho.main(["allowance", "--bus", self.d, "--as", "gemini", "--window-used", "92", "--week-used", "95",
+                     "--check-with", "Settings; window_used=0; week_used=0"])
+        self.assertNotIn("gemini", ho.bus_view(sb.fold(self.bus.entries()))["allowances"])
 
     def test_cli_allowance_writes_a_memory_row_the_budget_reads(self):
         ho.main(["allowance", "--bus", self.d, "--as", "gemini", "--window-used", "12",

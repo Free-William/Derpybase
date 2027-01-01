@@ -114,6 +114,46 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
 - **Query a file before it loads** (OS04, `qfile.js`): only the header is read; Run streams the file and keeps only the rows
   that pass the query filters and the columns picked. Bundled datasets are already in the page, and the Query tab says so.
 
+## Several semantic layers at once (`layers.js`, rows/layers.csv, rows/bridges.csv)
+
+A semantic layer is a row of `rows/layers.csv`: World in numbers, Gearwell lite, Cedar Valley, Grand Bend, CO2 and the
+rest, each with its tables (its own `tables`, or its source row's). The Fields pane opens with a **Semantic layers** strip:
+a chip per layer in its source colour (`rows/origins.csv`). Turn on as many as you like; each other layer lists its
+tables with their grain, and one press opens any of them while every layer stays on. Where layers meet is a row of
+`rows/bridges.csv` (today: the calendar year across World, Gearwell, Cedar Valley and CO2), named under the chips.
+**Side by side** opens a dashboard with one sheet per layer, each on its table that carries the bridge, so a year picked
+on one sheet filters the others; layers that share nothing still sit side by side and the dashboard says a pick can't
+reach them. Kept in `st.ext.layers` (undo, saved views, links); `?layers=world,gearwell` turns layers on.
+Desk shows quiet chips with a colour dot; Arcade shows lit cartridges with a pulsing dot and a glow (still under reduced motion).
+`build.py` refuses a dataset in no layer or in two, a bridge whose field is missing or of mixed kinds, and a bridge
+where two tables share no values. Checks: `L-06a`-`L-06g` in `test_layer.js`.
+
+## Screen zones: where an object sits filters its options (`zone:*` rows)
+
+Any object on screen carries one universal list of behaviours (the same list right-click, click, hover and `/` show).
+The **screen zone** it sits in filters that list by default (Will, 2026-12-28). Zones are rows in `rows/objects.csv`:
+
+| Zone | Covers (`selector`) | Leads | Folds under More | Brings into Using |
+|---|---|---|---|---|
+| Object pane | `#pane-fields`, `#pane-views` | Use, Filter, Quick filter, Create, Find, Query | Compare, Calculate, Crosstab, Dashboard, Grid, Format, Tune | Create |
+| Semantic layer | `#pane-source`, the model sections, the Source field table | Explain, Arrange, Keys, Defaults, Trust, Hierarchy, Relationship... | Use, Filter, Quick filter, Calculate, Query, View... | Arrange, Keys, Defaults, Trust, Hierarchy, Relationship, Create |
+| Shelves | `#shelves`, `#filters`, the query bar | Use, Filter, Quick filter, Tune, Calculate, Explore | definitions, Dashboard, File, Export | |
+| Visualization | `#view`, dashboard tiles, the board | Filter, Explore, Compare, Explain, Keep, Selection, View, Dashboard | definitions, Data, Export, File, Create | |
+| Query, Format, Detail, Top menu | their panes | their own headings | | Format: Format, Defaults |
+
+- **Leads** adds `zone_lead` (rules.csv, 25) to the score, so the zone's own options take the big buttons. **Folds** puts an
+  option under More and keeps it out of the big slots: nothing is ever removed, and **Everything** still lists it all.
+  **Brings** offers that heading's Edit options while Using, as a one-step edit (Using comes back after).
+- The nearest page part a zone's selector names wins (a model section inside the Fields tab is the semantic layer).
+  Callers with no zone are unchanged. A likely.csv signal or a `when` can test `zone=semantic|objects`.
+- "Why this order?" names the zone in each score.
+- **Two heavily varied cues** (rows `zonecue:*`, Look › Zone cue, remembered): **band** (Desk: a band in the zone colour
+  names the zone and what leads there; the zone is outlined while the menu is open) and **lens** (Arcade: tabs, one per
+  zone, under a ring menu or across a list; press one to peek at the same object as another zone would offer it, like
+  comparing gear before you equip it). **None** keeps the filter and drops the cue. Reduced motion stills the outline.
+- A new part of any UX gets a zone row before any menu code (process rule P70).
+- Checks: `node test_zones.js` (29). Paired clip: `node record_zones.js OUTDIR`.
+
 ## Rows
 
 **Objects (fork `fork/suite-objects-spec`).** The 27 per-feature files this section and the semantic layer's table name (datasets, fields,

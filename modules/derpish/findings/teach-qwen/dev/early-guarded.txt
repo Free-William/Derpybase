@@ -1,0 +1,9 @@
+Program: early returns (takes loans)
+1. *answer* is how many of *loans* *came back early* says yes to.
+Program: came back early (takes loan)
+1. *back* is the "returned" of *loan*.
+2. *due* is the "due" of *loan*.
+3. *still out* is whether *back* is empty.
+4. *came back* is the opposite of *still out*.
+5. *before due* is whether *back* is before *due*.
+6. *answer* is both *came back* and *before due*.

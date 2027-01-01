@@ -1,0 +1,5 @@
+src,feed,raw,id_col,about
+A,CCLF1,raw_cclf1,cur_clm_uniq_id,hospital and facility claims
+B,CCLF5,raw_cclf5,cur_clm_uniq_id,doctor claims (first line of the claim)
+D,CCLF7,raw_cclf7,cur_clm_uniq_id,drug claims
+M,MCD_CLAIMS,raw_mcd,claim_id,the plan's Medicaid claims (first line)

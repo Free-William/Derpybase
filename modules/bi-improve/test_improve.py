@@ -557,6 +557,62 @@ class ReviewGroups(unittest.TestCase):
                         f.write("attr,kind\nfolder,pane\n" + extra)
                     I.bi_review.groups(("folder", "hidden"), path)
 
+    def test_only_the_attr_kind_header_is_read(self):
+        # C26 judge probe 11 (C26-F1): an extra named column used to pass, since only unnamed extra cells were refused.
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "groups.csv")
+            for header in ("attr,kind,bypass", "attr,kind,kind", "kind,attr", "attr", "Attr,Kind"):
+                with self.subTest(header=header), self.assertRaisesRegex(ValueError, "groups.csv:1: header"):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(header + "\nfolder,pane,x\nhidden,hides,x\n")
+                    I.bi_review.groups(("folder", "hidden"), path)
+            with open(path, "w", encoding="utf-8-sig") as f:  # a BOM is still fine
+                f.write("attr,kind\nfolder,pane\nhidden,hides\n")
+            self.assertEqual(I.bi_review.groups(("folder", "hidden"), path)[0], {"folder": "pane", "hidden": "hides"})
+
+
+
+class ValuesAnXmlFileCanCarry(unittest.TestCase):
+    """C103-F08 & C118: a .tds is XML 1.0. Control characters, multiline captions/folders, non-finite/bool/hex
+    positions, empty levels, and earlier-field caption hijacks are refused cleanly (twin of writers.js)."""
+
+    def test_control_characters_and_line_breaks_are_refused(self):
+        for attr, v in (("caption", "Paid\x07"), ("folder", "a\nb"), ("caption", "x\ry"), ("description", "bell\x07"),
+                        ("value_labels", {"OFFICE": "Bad\x07"}), ("value_labels", {"K\x07": "Ok"}),
+                        ("levels", ["bad\x07"]), ("levels", ["a\nb"]), ("levels", [])):
+            self.assertIsNone(I.check_value(attr, v)[0], (attr, v))
+        self.assertEqual(I.check_value("description", "two\nlines"), ("two\nlines", None))
+        self.assertEqual(I.check_value("caption", "Paid"), ("Paid", None))
+        self.assertEqual(I.check_value("levels", ["a", "b"]), (["a", "b"], None))
+
+    def test_c118_position_rejects_bool_hex_and_non_finite(self):
+        for bad in (True, False, "0x10", "Infinity", "-Infinity", float("inf"), float("nan")):
+            self.assertIsNone(I.check_value("position", bad)[0], bad)
+        self.assertEqual(I.check_value("position", "42.5"), (42.5, None))
+
+    def test_c118_caption_hijack_refused_and_valid_swap_allowed(self):
+        with tempfile.TemporaryDirectory() as d:
+            tds = os.path.join(d, "team.tds")
+            with open(tds, "w", encoding="utf-8") as fh:
+                fh.write(T.team_tds(T.postgres_catalog()))
+            src = I.load(tds)
+            inv = I.inventory(src["ds"])
+            f0, f1 = inv["fields"][0], inv["fields"][1]
+            cap0, cap1 = f0["caption"] or f0["name"], f1["caption"] or f1["name"]
+            # Hijack: f0 requests unmodified f1's caption -> f0 is refused, zero duplicate visible captions written
+            txt, rep = I.write_back(src, I.their_rows(inv) + [blend.row("field:" + f0["name"], "caption", cap1, "person", "approved")])
+            self.assertIsNone(txt)
+            self.assertEqual([r["subject"] for r in rep["refused"]], ["field:" + f0["name"]])
+            # Valid swap: f0 -> cap1, f1 -> cap0 -> both succeed with zero refusals
+            src2 = I.load(tds)
+            txt2, rep2 = I.write_back(src2, I.their_rows(inv) + [
+                blend.row("field:" + f0["name"], "caption", cap1, "person", "approved"),
+                blend.row("field:" + f1["name"], "caption", cap0, "person", "approved"),
+            ])
+            self.assertIsNotNone(txt2)
+            self.assertEqual(rep2["refused"], [])
+            after = {f["name"]: f["caption"] for f in I.inventory(ET.fromstring(txt2))["fields"]}
+            self.assertEqual((after[f0["name"]], after[f1["name"]]), (cap1, cap0))
 
 if __name__ == "__main__":
     unittest.main()

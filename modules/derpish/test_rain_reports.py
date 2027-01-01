@@ -38,7 +38,7 @@ class Reports(unittest.TestCase):
 
     def call(self, name, line):
         if name not in self.loaded:
-            self.loaded[name] = compiler.load_python(self.lang, name, scope)
+            self.loaded[name] = compiler.load_python(self.lang, name, scope, data="sandbox")
         return self.loaded[name](line)
 
     def test_corrections(self):
@@ -47,7 +47,7 @@ class Reports(unittest.TestCase):
             return d.Held(note) if note else value == 1
 
         ns = {}
-        exec(compiler.to_python(self.lang, "check tank report", scope), ns)
+        exec(compiler.to_python(self.lang, "check tank report", scope, data="sandbox"), ns)
         with (example["HERE"] / "corrections.csv").open(newline="") as f:
             for row in csv.DictReader(f):
                 case, expected = row.pop("case"), row.pop("expected")
@@ -103,7 +103,7 @@ class Reports(unittest.TestCase):
         def compiled(name, line):
             if name not in standalone:
                 ns = {}
-                exec(compiler.to_python(self.lang, name, scope), ns)
+                exec(compiler.to_python(self.lang, name, scope, data="sandbox"), ns)
                 standalone[name] = ns["answer"]
             return standalone[name](line)
 

@@ -1,0 +1,60 @@
+step,about,sql
+keep,the countries kept: a Fast Track country with a population over min_pop in last_year,"CREATE TABLE keep AS SELECT g.country AS geo, g.name, upper(g.iso3166_1_alpha3) AS iso3
+FROM geo g JOIN dp p ON p.geo = g.country AND p.concept = 'pop' AND p.year = getvariable('last_year')
+WHERE p.value >= getvariable('min_pop')"
+obs,"observed points inside the year window, kept countries only","CREATE TABLE obs AS SELECT d.* FROM dp d JOIN keep k ON k.geo = d.geo
+WHERE d.year BETWEEN getvariable('first_year') AND getvariable('last_year') AND d.value IS NOT NULL"
+mlc,"mledoze rows by ISO code: area, subregion, borders","CREATE TABLE mlc AS SELECT cca3 AS iso3, area, subregion, borders FROM ml"
+edges,land borders both ways between kept countries (a border to a dropped territory is left out),"CREATE TABLE edges AS SELECT a.geo AS geo, b.geo AS nb FROM mlc m, unnest(m.borders) AS t(nbiso)
+JOIN keep a ON a.iso3 = m.iso3 JOIN keep b ON b.iso3 = t.nbiso"
+latest,"each country and series: the last observed year and value, the first observed year and value, and the value in then_year","CREATE TABLE latest AS SELECT geo, concept, max(year) AS year, arg_max(value, year) AS value,
+  max(value) FILTER (WHERE year = getvariable('then_year')) AS then_value,
+  min(year) AS first_year, arg_min(value, year) AS first_value
+FROM obs GROUP BY geo, concept"
+ranked,"where each latest value sits among the countries that have one (0 lowest, 100 highest)","CREATE TABLE ranked AS SELECT *, round(100 * percent_rank() OVER (PARTITION BY concept ORDER BY value)) AS percentile,
+  count(*) OVER (PARTITION BY concept) AS reporting FROM latest"
+topic,"each indicator's topic and topic group from Fast Track's tag tree (first tag, _root dropped)","CREATE TABLE topic AS SELECT c.concept, t.tag AS topic_id, t.name AS topic, coalesce(p.name, t.name) AS topic_group
+FROM (SELECT concept, trim(replace(tags, '_root', '')) AS tags FROM concepts) c
+JOIN tags t ON t.tag = split_part(c.tags, ' ', 1) LEFT JOIN tags p ON p.tag = t.parent"
+v_country,one row per country: the dimension the other four tables hang off,"CREATE VIEW v_country AS SELECT k.name AS country, k.iso3,
+  coalesce(l4.label, '') AS region, coalesce(l6.label, '') AS region_6, coalesce(m.subregion, '') AS subregion,
+  coalesce(li.label, '') AS income_group, coalesce(ls.label, '') AS sea, coalesce(lr.label, '') AS main_religion,
+  coalesce(lb.label, 'Neither') AS bloc, CASE g.un_state WHEN 'TRUE' THEN 'Yes' ELSE 'No' END AS un_member,
+  TRY_CAST(g.latitude AS DOUBLE) AS latitude, TRY_CAST(g.longitude AS DOUBLE) AS longitude,
+  round(m.area) AS area_km2,
+  (SELECT count(*) FROM edges e WHERE e.geo = k.geo) AS neighbours,
+  (SELECT value FROM latest l WHERE l.geo = k.geo AND l.concept = 'pop') AS population_now,
+  (SELECT value FROM latest l WHERE l.geo = k.geo AND l.concept = 'lex') AS life_expectancy_now,
+  (SELECT value FROM latest l WHERE l.geo = k.geo AND l.concept = 'gdp_pcap') AS income_now
+FROM keep k JOIN geo g ON g.country = k.geo LEFT JOIN mlc m ON m.iso3 = k.iso3
+LEFT JOIN labels l4 ON l4.kind = 'region' AND l4.code = g.world_4region LEFT JOIN labels l6 ON l6.kind = 'region_6' AND l6.code = g.world_6region
+LEFT JOIN labels li ON li.kind = 'income_group' AND li.code = g.income_groups LEFT JOIN labels ls ON ls.kind = 'sea' AND ls.code = g.landlocked
+LEFT JOIN labels lr ON lr.kind = 'main_religion' AND lr.code = g.main_religion_2008 LEFT JOIN labels lb ON lb.kind = 'bloc' AND lb.code = g.g77_and_oecd_countries
+ORDER BY 1"
+v_year,"country by year, one column per star indicator (the star's fact table); the columns come from indicators.csv star=1",
+v_facts,"the tall side: one row per country and indicator, its latest value, change since first observed year and percentile; any number of attributes, so any of them can filter countries without a new column","CREATE VIEW v_facts AS SELECT k.name AS country, i.label AS indicator, coalesce(tp.topic, 'Other') AS topic, coalesce(tp.topic_group, 'Other') AS topic_group, r.year AS as_of,
+  r.value, r.then_value AS value_then, r.first_year AS since, r.value - r.first_value AS change, r.percentile,
+  CASE WHEN r.percentile >= 80 THEN 'Top fifth' WHEN r.percentile <= 20 THEN 'Bottom fifth' ELSE 'Middle' END AS band,
+  i.unit
+FROM ranked r JOIN keep k ON k.geo = r.geo JOIN ind i ON i.concept = r.concept LEFT JOIN topic tp ON tp.concept = r.concept
+ORDER BY 1, 2"
+v_indicators,"one row per indicator: what it means, its unit, topic and how many countries report it (the dictionary as a table)","CREATE VIEW v_indicators AS SELECT i.label AS indicator, i.concept, coalesce(tp.topic_group, 'Other') AS topic_group, coalesce(tp.topic, 'Other') AS topic,
+  i.unit, CASE i.star WHEN '1' THEN 'Yearly table and tall side' ELSE 'Tall side' END AS where_used,
+  (SELECT count(*) FROM latest l WHERE l.concept = i.concept AND l.geo IN (SELECT geo FROM keep)) AS countries,
+  (SELECT min(year) FROM obs o WHERE o.concept = i.concept) AS first_year,
+  (SELECT max(year) FROM obs o WHERE o.concept = i.concept) AS last_year,
+  trim(regexp_replace(CASE i.concept
+    WHEN 'co2_terr' THEN 'Territorial CO2 emissions from the Global Carbon Project in tonnes of CO2.'
+    WHEN 'co2_pcap_terr' THEN 'Territorial CO2 emissions from the Global Carbon Project in tonnes of CO2 per person.'
+    WHEN 'co2_cons' THEN 'Consumption-based CO2 emissions from the Gapminder Long Series in million tonnes of CO2.'
+    ELSE coalesce(c.description, c.name, '') END, '\s+', ' ', 'g')) AS meaning, coalesce(c.source_url, '') AS source_url
+FROM ind i LEFT JOIN concepts c ON c.concept = i.concept LEFT JOIN topic tp ON tp.concept = i.concept ORDER BY 3, 4, 1"
+v_borders,"land borders as a network: one row per country and neighbour (both ways), with how far apart they are now","CREATE VIEW v_borders AS SELECT a.name AS country, b.name AS neighbour,
+  ra.label AS region, rb.label AS neighbour_region,
+  CASE WHEN ga.world_4region = gb.world_4region THEN 'Same region' ELSE 'Crosses regions' END AS crossing,
+  round(la.value - lb.value, 1) AS life_gap, round(ia.value / nullif(ib.value, 0), 2) AS income_ratio, 1 AS borders
+FROM edges e JOIN keep a ON a.geo = e.geo JOIN keep b ON b.geo = e.nb JOIN geo ga ON ga.country = e.geo JOIN geo gb ON gb.country = e.nb
+LEFT JOIN labels ra ON ra.kind = 'region' AND ra.code = ga.world_4region LEFT JOIN labels rb ON rb.kind = 'region' AND rb.code = gb.world_4region
+LEFT JOIN latest la ON la.geo = e.geo AND la.concept = 'lex' LEFT JOIN latest lb ON lb.geo = e.nb AND lb.concept = 'lex'
+LEFT JOIN latest ia ON ia.geo = e.geo AND ia.concept = 'gdp_pcap' LEFT JOIN latest ib ON ib.geo = e.nb AND ib.concept = 'gdp_pcap'
+ORDER BY 1, 2"

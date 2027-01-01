@@ -6,7 +6,7 @@ title,Handover
 for,"A model-neutral kit (memory, playbook, state, adapters) and a usage-window budget, so Claude, Codex/ChatGPT and Antigravity can each pick up the work"
 needs,
 python,
-depends,switchboard
+depends,switchboard archetypes
 core_contract,merge-5
 licence,Apache-2.0
 panel,

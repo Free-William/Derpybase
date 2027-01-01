@@ -13,8 +13,8 @@ class ReviewerReport(unittest.TestCase):
         lang = d.Language(packs=["reviewer-receipts"])
         key = ("conflicting findings", "tables/review")
         ns = {}
-        exec(compiler.to_python(lang, *key), ns)
-        loaded = compiler.load_python(lang, *key)
+        exec(compiler.to_python(lang, *key, data="sandbox"), ns)
+        loaded = compiler.load_python(lang, *key, data="sandbox")
         a = {"id": "A", "verdict": "yes", "notes": "first"}
         b = {"id": "B", "verdict": "no"}
         other = dict(a, verdict="no")

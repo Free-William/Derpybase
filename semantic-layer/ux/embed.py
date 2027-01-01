@@ -108,9 +108,12 @@ def feel_js(page):
 
 def byom_js(page):
     """Bring your own AI: the ask box can send your words to a model you choose (byom/providers.csv), under a reply
-    contract (byom/contract.csv) and gates (byom/gates.csv). byom.js runs last and wraps runAgent."""
+    contract (byom/contract.csv) and gates (byom/gates.csv). byom.js runs last and wraps runAgent. The relay (relay/*.csv,
+    relay.js) comes first: it lets the provider row `relay` use a visitor's own AI chat by copy and paste."""
     rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat', 'browser_models', 'choice_aliases', 'title_claims')}
-    return 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js')))
+    relay = {n: csv_rows(os.path.join('relay', n + '.csv')) for n in ('sites', 'tasks', 'looks', 'steps', 'where', 'link_looks')}
+    return ('window.RELAY_ROWS=' + js(relay, ensure_ascii=False) + ';\n' + script(read(os.path.join('relay', 'relay.js')) + '\n' + read(os.path.join('relay', 'link.js'))) + '\n'
+            + 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js'))))
 
 
 def present_js(page):

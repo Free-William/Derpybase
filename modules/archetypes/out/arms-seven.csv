@@ -1,0 +1,89 @@
+arm,chain
+duo,ember patch
+duo,ember rivet
+duo,ember bramble
+duo,ember skye
+duo,ember wick
+duo,ember chorus
+duo,patch ember
+duo,patch rivet
+duo,patch bramble
+duo,patch skye
+duo,patch wick
+duo,patch chorus
+duo,rivet ember
+duo,rivet patch
+duo,rivet bramble
+duo,rivet skye
+duo,rivet wick
+duo,rivet chorus
+duo,bramble ember
+duo,bramble patch
+duo,bramble rivet
+duo,bramble skye
+duo,bramble wick
+duo,bramble chorus
+duo,skye ember
+duo,skye patch
+duo,skye rivet
+duo,skye bramble
+duo,skye wick
+duo,skye chorus
+duo,wick ember
+duo,wick patch
+duo,wick rivet
+duo,wick bramble
+duo,wick skye
+duo,wick chorus
+duo,chorus ember
+duo,chorus patch
+duo,chorus rivet
+duo,chorus bramble
+duo,chorus skye
+duo,chorus wick
+similar-triple,rivet patch wick
+similar-triple,ember patch rivet
+different-triple,ember skye chorus
+similar-triple,patch rivet ember
+different-triple,patch skye chorus
+different-triple,rivet bramble skye
+similar-triple,bramble skye chorus
+different-triple,bramble rivet wick
+similar-triple,skye bramble chorus
+different-triple,skye rivet wick
+similar-triple,wick rivet ember
+different-triple,wick skye chorus
+similar-triple,chorus bramble skye
+different-triple,chorus patch wick
+phased,ember bramble skye chorus wick rivet patch bramble
+phased-annotate,ember bramble skye chorus wick rivet patch bramble
+duo-plus-hearth,patch rivet ember
+duo-plus-hearth,patch bramble ember
+duo-plus-hearth,patch skye ember
+duo-plus-hearth,patch wick ember
+duo-plus-hearth,patch chorus ember
+duo-plus-hearth,rivet patch ember
+duo-plus-hearth,rivet bramble ember
+duo-plus-hearth,rivet skye ember
+duo-plus-hearth,rivet wick ember
+duo-plus-hearth,rivet chorus ember
+duo-plus-hearth,bramble patch ember
+duo-plus-hearth,bramble rivet ember
+duo-plus-hearth,bramble skye ember
+duo-plus-hearth,bramble wick ember
+duo-plus-hearth,bramble chorus ember
+duo-plus-hearth,skye patch ember
+duo-plus-hearth,skye rivet ember
+duo-plus-hearth,skye bramble ember
+duo-plus-hearth,skye wick ember
+duo-plus-hearth,skye chorus ember
+duo-plus-hearth,wick patch ember
+duo-plus-hearth,wick rivet ember
+duo-plus-hearth,wick bramble ember
+duo-plus-hearth,wick skye ember
+duo-plus-hearth,wick chorus ember
+duo-plus-hearth,chorus patch ember
+duo-plus-hearth,chorus rivet ember
+duo-plus-hearth,chorus bramble ember
+duo-plus-hearth,chorus skye ember
+duo-plus-hearth,chorus wick ember

@@ -1,0 +1,106 @@
+/* Trace and spin out (trace.js). Two takes: the rewind tape slides over the right panel; the evidence board rises from
+   the bottom. The view always stays visible beside or above them. Motion is a slide with a slight 3-D tilt, off under
+   reduced motion. Stage colours come from rows/trace-stages.csv (--sc on each item). */
+.trace{position:fixed;z-index:9100;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+.trace.take-tape{top:46px;right:10px;bottom:10px;width:min(440px,46vw);border-radius:14px;transform-origin:100% 50%}
+.trace.take-board{left:10px;right:calc(var(--panel) + 10px);bottom:10px;height:min(54vh,520px);border-radius:14px 14px 10px 10px;transform-origin:50% 100%;display:grid;grid-template-columns:minmax(260px,30%) 1fr;grid-template-rows:auto auto auto 1fr}
+.take-board .trhead{grid-column:1/-1}.take-board .trchips,.take-board .trclock,.take-board .trbelieved{grid-column:1}.take-board .trbody{grid-column:2;grid-row:2/5;padding-top:6px}
+.take-board .trclock{flex-wrap:wrap}.take-board .trbelieved{align-self:start}
+.take-tape .trhead{flex-wrap:wrap}.take-tape .trtools{max-width:none;flex-basis:100%;justify-content:flex-start}
+.trace.in.take-tape{animation:trInR 260ms var(--ease) both}
+.trace.in.take-board{animation:trInB 260ms var(--ease) both}
+.trace.out{animation:trOut 200ms var(--ease) both}
+@keyframes trInR{from{opacity:0;transform:perspective(900px) translateX(40px) rotateY(-14deg)}}
+@keyframes trInB{from{opacity:0;transform:perspective(900px) translateY(40px) rotateX(12deg)}}
+@keyframes trOut{to{opacity:0;transform:scale(.97)}}
+.trhead{display:flex;gap:10px;align-items:flex-start;padding:12px 14px 6px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(217,154,58,.12),transparent)}
+.trtitle{flex:1;min-width:0}.trtitle h2{margin:0;font-size:17px;line-height:1.2}
+.trkick{color:#b9772a;font-weight:650;letter-spacing:.3px;text-transform:uppercase;font-size:10.5px}
+.trsub{margin:2px 0 0;color:var(--sub);font-size:12px}
+.trtools{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:58%}
+.trtools button{padding:4px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px;transition:background 120ms,transform 120ms}
+.trtools button:hover{background:var(--line)}.trtools button:active{transform:scale(.95)}
+.trtake.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.trspin{background:linear-gradient(90deg,#d99a3a,#c4392b);color:#fff;border:0 !important}
+.trx{font-size:16px;line-height:1;width:28px}
+.trchips{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px 2px}
+.trchip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:99px;border:1px solid var(--line);font-size:11.5px}
+.trchip i{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.trchip b{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:600}
+.trchip.off{opacity:.4;text-decoration:line-through}
+.trchip.key i{background:transparent;border:2px dashed var(--sc)}
+.trclock{display:flex;align-items:center;gap:10px;padding:6px 14px}
+.trrewind{padding:4px 10px;border-radius:8px;background:#1f1a17;color:#efe2c4;font-weight:600}
+.trasof{display:flex;align-items:center;gap:8px;flex:1;font-size:12px;color:var(--sub)}
+.trasof input{flex:1;accent-color:#d99a3a}
+.trmonth{font-variant-numeric:tabular-nums;color:var(--ink);min-width:56px}
+.trbelieved{margin:2px 14px 6px;padding:8px 10px;border-radius:10px;background:rgba(217,154,58,.1);border:1px solid rgba(217,154,58,.35);font-size:12px}
+.trbelieved>b{display:block;margin-bottom:4px}
+.trbelieved p{margin:6px 0 0;color:var(--sub)}
+.trnums{display:flex;gap:14px}.trnums span{display:flex;flex-direction:column}.trnums span b{font-size:16px;font-variant-numeric:tabular-nums}.trnums small{color:var(--sub);font-size:10.5px}
+.trbody{flex:1;overflow:auto;padding:0 10px 10px 14px;position:relative}
+.trtape{list-style:none;margin:0;padding:0}
+.trgroup{position:relative;padding-left:16px;border-left:2px solid var(--line);margin-left:4px;transition:opacity 160ms}
+.trgroup.now{border-left-color:#d99a3a}
+.trgroup.future{opacity:.35}
+.trwhen{position:sticky;top:0;background:var(--card);font-size:11px;font-weight:700;color:var(--sub);padding:6px 0 2px;margin-left:-16px;padding-left:16px;z-index:1}
+.trgroup ul{list-style:none;margin:0;padding:0}
+.trev{position:relative;padding:5px 8px;margin:3px 0;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background 120ms,border-color 120ms,transform 120ms}
+.trev:hover,.trev:focus{background:var(--line);border-color:var(--sc)}
+.trev:active{transform:scale(.99)}
+.trev.future{opacity:.35}
+.trev.sib{border-color:var(--sc);box-shadow:0 0 0 2px var(--sc) inset}
+.trevtop{display:flex;align-items:center;gap:6px}.trevtop small{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+.trdot{position:absolute;left:-22px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 3px var(--card)}
+.trev.st-reality .trdot{width:14px;height:14px;left:-24px;top:7px;box-shadow:0 0 0 3px var(--card),0 0 12px var(--sc);animation:trPulse 1.6s ease-in-out infinite}
+.trev.st-planted .trdot{background:transparent;border:2px dashed var(--sc)}
+@keyframes trPulse{50%{box-shadow:0 0 0 3px var(--card),0 0 2px var(--sc)}}
+.trev p{margin:2px 0 0;line-height:1.35}
+.trsrc{display:inline-block;margin-top:3px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub);background:rgba(127,127,127,.12);padding:1px 6px;border-radius:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trboard{display:block}
+.trlane{fill:transparent}.trlane.odd{fill:rgba(127,127,127,.07)}
+.trlanel{font-size:11px;fill:var(--sub)}
+.trtick{font-size:10px;fill:var(--sub)}
+.trcursor{stroke:#d99a3a;stroke-width:2;stroke-dasharray:4 3}
+.trthread{fill:none;stroke:var(--sub);stroke-opacity:.25;stroke-width:1.2;transition:stroke-opacity 120ms}
+.trthread.lit{stroke:#d99a3a;stroke-opacity:.95;stroke-width:2.2}
+.trpt{cursor:pointer;transition:opacity 160ms,r 120ms;stroke:var(--card);stroke-width:1}
+.trpt:hover,.trpt:focus{r:7;outline:none}
+.trpt.future{opacity:.18}
+.trpt.sib{stroke:#1f1a17;stroke-width:2.5}
+.trpt.st-planted{fill:transparent !important;stroke:#8d9c97;stroke-dasharray:2 1.5;stroke-width:1.6}
+.trdetail{display:none;position:absolute;right:12px;bottom:12px;width:min(300px,80%);max-height:62%;overflow:auto;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--sc,#d99a3a);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:10px 12px;z-index:3}
+.trdetail.on{display:block;animation:drop 160ms var(--ease)}
+.trdetail small{color:var(--sub);display:block}.trdetail>b{display:block;font-size:14px;margin:2px 0}
+.trdetail dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0;font-size:12px}
+.trdetail dt{color:var(--sub)}.trdetail dd{margin:0;word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.trwhy{color:var(--sub);font-size:11.5px}
+.trdx{position:absolute;top:4px;right:6px;font-size:15px}
+.take-board .trdetail{top:120px;bottom:auto}
+.trscopes{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.trscope{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.trscope:hover{background:var(--line)}.trscope.thin{opacity:.6}
+.trscope span{display:flex;flex-direction:column}.trscope small{color:var(--sub)}
+.trsheets{margin:4px 0 8px 18px;padding:0;font-size:11.5px;color:var(--sub)}
+.trgo{width:100%;padding:8px;border-radius:10px;background:linear-gradient(90deg,#d99a3a,#c4392b);color:#fff;font-weight:700;transition:transform 120ms,box-shadow 120ms}
+.trgo:hover{box-shadow:0 0 0 3px rgba(217,154,58,.35)}.trgo:active{transform:scale(.97)}
+.trpicklist{list-style:none;padding:0;margin:6px 0}
+.trpicklist button{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:5px 8px;border-radius:8px;text-align:left}
+.trpicklist button:hover{background:var(--line)}.trpicklist small{color:var(--sub)}
+/* Look closer, in the Fields pane */
+.lookcloser{margin:6px 10px 10px;padding:8px;border-radius:10px;border:1px solid rgba(217,154,58,.45);background:rgba(217,154,58,.07)}
+.lchead{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.lct{font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:#b9772a}.lchead small{color:var(--sub);font-size:11px}
+.lcitem{display:grid;grid-template-columns:1fr;width:100%;text-align:left;padding:4px 6px;border-radius:7px;transition:background 120ms,transform 120ms}
+.lcitem:hover,.lcitem:focus{background:rgba(217,154,58,.18);transform:translateX(2px)}
+.lcitem b{font-size:12.5px}.lcitem small{color:var(--sub);font-size:11px}
+.lcitem.hot b::before{content:'●';color:#e0523f;margin-right:5px;animation:trBlink 1.6s ease-in-out infinite}
+@keyframes trBlink{50%{opacity:.35}}
+.lcbar{height:3px;border-radius:2px;background:rgba(127,127,127,.18);margin-top:3px}.lcbar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#d99a3a,#c4392b)}
+.lcfind input{width:100%;margin-top:6px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12px}
+.spunbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(217,154,58,.18),rgba(196,57,43,.1));font-size:12.5px}
+.spglyph{color:#c4392b;font-size:15px}
+body[data-look=arcade] .trace{background:var(--panelbg);backdrop-filter:blur(var(--blur));border-color:var(--acc);box-shadow:var(--glow),0 18px 60px rgba(0,0,0,.5)}
+body[data-look=arcade] .trwhen{background:transparent;backdrop-filter:blur(6px)}
+body[data-look=arcade] .trthread.lit{stroke:var(--acc)}
+@media (prefers-reduced-motion:reduce){.trace.in,.trace.out,.trdetail.on,.trev.st-reality .trdot,.lcitem.hot b::before{animation:none}.trev,.trpt,.trgroup,.lcitem{transition:none}}
+body.less .trace.in,body.less .trace.out,body.less .trev.st-reality .trdot{animation:none}

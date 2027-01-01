@@ -1,0 +1,6 @@
+id,kind,model,col,test,rules,severity,on_theirs,on_proposal,outcome,why,checks
+C1,singular,fct_student_attendance,is_chronically_absent,chronic_absence_matches_policy,R1|R2|R3|R5,warn,fail,pass,"theirs fail, proposal pass","Recomputes chronic absence by policy AP-4 and lists every student where the column disagrees; its break is the team's own model, which flags 12 where policy flags 30",1
+C2,generic,stg_attendance,status,accepted_values: posted|pending,R5,error,pass,pass,same on both,"The attendance status domain, so a student status can't leak in (assumption A7)",1
+C3,generic,stg_enrollments,entry_date,not_null,R1,error,pass,pass,same on both,An enrolment without an entry date has no enrolled days (R1's denominator),1
+C4,generic,stg_enrollments,student_id,relationships: stg_students.student_id,R6,error,pass,pass,same on both,Every enrolment belongs to a known student,1
+C5,singular,stg_attendance,calendar_date,absences_on_enrolled_days,R1,error,pass,pass,same on both,"Every recorded absence falls on an instructional day the student was enrolled, so days missed never counts a day outside R1's denominator",1

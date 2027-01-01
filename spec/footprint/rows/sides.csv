@@ -1,3 +1,4 @@
 id,label,means
-foundation,Foundation,"An engine or runtime the suite currently stands on; open to being rebuilt from scratch, tried more than once, and kept only where it keeps winning"
+foundation,Foundation,"A runtime the suite stands on that isn't a database, such as the browser or Python's standard library; open to being rebuilt and kept only where it keeps winning"
+host,Host engine,"The database that runs the store and its queries. SQLite hosts the reference kernel. DuckDB is the default for large queries. Postgres supports data exchange today. Store adapters for Postgres and Snowflake are proposed. We build on the host and never try to replace it"
 plugin,Plugin slot,"An outside tool, format or system people already run; we speak to it through a thin adapter and don't try to replace it"

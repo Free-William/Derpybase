@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-321 sightings from 9 sources, filed under 52 kinds in 9 booths; 417 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 165, openai 112, google 54, human 24, tool 4.
+324 sightings from 9 sources, filed under 52 kinds in 9 booths; 437 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 168, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -44,8 +44,8 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 | K11 Wrong version kept | 5 | 0 | 5 | 0 | 0 | anthropic:2, openai:3 | blind, busters |
 | K12 Totals hide a move | 4 | 0 | 4 | 0 | 0 | openai:4 | blind |
 | K13 Joined at the wrong grain | 8 | 0 | 8 | 0 | 0 | anthropic:1, openai:7 | blind, busters |
-| K14 One thing as two or two as one | 18 | 0 | 18 | 0 | 0 | anthropic:6, openai:12 | blind, busters |
-| K15 An episode misread | 17 | 0 | 17 | 0 | 0 | anthropic:8, openai:9 | blind, busters |
+| K14 One thing as two or two as one | 19 | 0 | 19 | 0 | 0 | anthropic:7, openai:12 | blind, busters |
+| K15 An episode misread | 18 | 0 | 18 | 0 | 0 | anthropic:9, openai:9 | blind, busters |
 | K83 Right day for the wrong event *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
 | K84 The batch became the bill *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
 
@@ -67,7 +67,7 @@ A gap filled in quietly: a missing value read as no, a period read as finished, 
 | K20 Missing read as no | 4 | 1 | 3 | 0 | 0 | anthropic:4 | breaks, busters |
 | K21 Odd values let through | 9 | 4 | 5 | 0 | 0 | anthropic:7, google:2, openai:2 | breaks, busters, forks |
 | K22 A hold leaked out | 1 | 1 | 0 | 0 | 0 | anthropic:1 | breaks |
-| K23 Read as finished too soon | 12 | 0 | 12 | 0 | 0 | anthropic:10, openai:2 | blind, busters |
+| K23 Read as finished too soon | 13 | 0 | 13 | 0 | 0 | anthropic:11, openai:2 | blind, busters |
 | K24 A format changed under us | 7 | 0 | 7 | 0 | 0 | anthropic:7 | busters |
 | K25 Assumed nothing changed between check and act | 2 | 1 | 1 | 0 | 0 | anthropic:2 | busters, forks |
 | K26 Announced before it arrived *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
@@ -247,6 +247,9 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks fifo-days/rows
 - forks fifo-days/newest
 - forks b35-desk-entry/direct
+- forks c91-retry-days/start
+- forks savant-context/phrase-weight
+- forks archetype-count/five
 
 ## Standing dares
 

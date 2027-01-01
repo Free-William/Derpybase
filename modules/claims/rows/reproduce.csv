@@ -100,8 +100,8 @@ D2-38,value,modules/derpish/findings/kernel/gate.csv,reason,order,10,sources dis
 D2-39,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,C table keys checked,4096,tries/lut/hw.csv C table keys checked is 4096
 D2-40,value,modules/timelines/why-hard/tries/lut/hw.csv,note,measure,C table keys checked,0 differ,tries/lut/hw.csv C table keys checked note is 0 differ
 D2-41,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"Verilog rules = Verilog table, all 4,096 keys",proved,tries/lut/hw.csv Verilog equivalence measure is proved
-D2-42,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"4-input FPGA lookup tables, gate_rules",23,tries/lut/hw.csv gate_rules 4-LUT count is 23
-D2-43,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"4-input FPGA lookup tables, gate_lut",50,tries/lut/hw.csv gate_lut 4-LUT count is 50
+D2-42,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"4-input FPGA lookup tables, gate_rules",34,tries/lut/hw.csv gate_rules 4-LUT count is 34 (kernel v0.3.8)
+D2-43,value,modules/timelines/why-hard/tries/lut/hw.csv,value,measure,"4-input FPGA lookup tables, gate_lut",43,tries/lut/hw.csv gate_lut 4-LUT count is 43 (kernel v0.3.8)
 D2-44,value,modules/timelines/why-hard/tries/lut/results.csv,value,measure,distinct keys seen in batches,92,tries/lut/results.csv distinct keys seen in batches is 92
 D2-45,value,modules/timelines/why-hard/tries/lut/results.csv,note,measure,distinct keys seen in batches,none breaks implied.csv,tries/lut/results.csv note confirms none breaks implied.csv
 D2-46,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_why_hard_date,2026-12-25,doc_facts.csv records 2026-12-25 matching whyhard.py W7 comment
@@ -112,9 +112,9 @@ D2-50,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation
 D2-51,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 12:25Z timestamp
 D2-52,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 21:02Z timestamp matching rows/documents.csv and whyhard.py W12
 D2-53,count,modules/timelines/why-hard/rows/responsible.csv,,layer,documents,6,rows/responsible.csv has 6 rows in layer documents (D1-D6)
-D2-54,value,tools/data-in-code/twins/out/summary.csv,units,kind,doc,124,tools/data-in-code/twins/out/summary.csv doc all units is 124
+D2-54,value,tools/data-in-code/twins/out/summary.csv,units,kind|layer,doc|all,124,tools/data-in-code/twins/out/summary.csv doc all units is 124
 D2-55,value,modules/timelines/why-hard/rows/documents.csv,note,kind,module and design docs,"1,404 tracked markdown files (recorded 2026-12-25); 124 are in the twin check's scope","rows/documents.csv records the 2026-12-25 baseline of 1,404 tracked markdown files"
-D2-56,value,modules/terrain/rows/seals.csv,tree,tree,curation-won,curation-won,modules/terrain/rows/seals.csv has the curation-won tree seal
+D2-56,value,modules/terrain/rows/seals.csv,tree,tree|rows,curation-won|156,curation-won,modules/terrain/rows/seals.csv has the curation-won tree seal
 D2-57,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,curation_only_steps,7,doc_facts.csv records 7 curation-only steps (24 total minus 17 shared eras)
 D2-58,count,modules/timelines/why-hard/rows/curation_steps.csv,,,,24,rows/curation_steps.csv has 24 rows
 D2-59,count,modules/timelines/why-hard/rows/lens.csv,,kind,gap,15,rows/lens.csv has 15 rows with kind=gap

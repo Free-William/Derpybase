@@ -16,7 +16,8 @@ One public box with three doors behind one port:
 
 | Path | What it is |
 |---|---|
-| `/` | DERPYBase Studio. Its ask box starts on the small model in this Space, and falls back to Savant and the rules. Visitors can still pick their own AI, or the small model inside their own browser. |
+| `/` | The entry page, the same one the preview site opens on: all five parts (Core, Brain Carnival, Derpish, Studio, Enterprise) as live windows, with a guide any AI can walk (`/guide.txt`, `/guide.json`). The deploy stages it into `_apps/_entry/` (`space.csv` row `front`); a plain checkout without it serves Studio here instead. |
+| `/studio.html` | DERPYBase Studio. Its ask box starts on the small model in this Space, and falls back to Savant and the rules. Visitors can still pick their own AI, or the small model inside their own browser. |
 | `/mcp` | The sandbox MCP endpoint ([modules/sandbox-mcp](../README.md)): paste `https://<space>.hf.space/mcp` into Claude (Add custom connector) or ChatGPT (Developer mode, no auth). Each conversation gets its own throwaway store. |
 | `/apps` | Everything else running here, from [`site/apps.csv`](../../../site/apps.csv), the same rows the preview site ships: the Studio suite and demo gallery, patient journeys, talking by voice, the Tableau workouts rebuilt in Studio, a century of robot care, the Wrecking Ball WebAssembly dashboard, a million bills checked by Derpish rules in your tab, the mistake catalogue and Derpy Pocket's demo. The deploy builds the ones made from rows (`python3 site/build_site.py --apps-only` stages them into `_apps/`). |
 | `/v1/chat/completions`, `/v1/models` | The small model (llama.cpp's server), rate-limited per visitor and capped at a plan's length. |

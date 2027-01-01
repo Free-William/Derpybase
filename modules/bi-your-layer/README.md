@@ -22,6 +22,10 @@
      them, with the demo rows inside so it opens anywhere (press Refresh: a project carries no data cache, and the first Refresh of a fresh copy can stop on a cyclic-reference error that a second Refresh clears; see below), plus the team's own model edited in place (still pointing at
      their warehouse; commit the changed `.tmdl` files and the diff is the review).
 
+Below the save cards, two panels drawn from `beyond.csv` say what this means: all the work happens here, in our
+semantic layer, and lands in files the team opens in its own tool; and for the charts the tool can't draw, the free
+[plugin](../bi-plugin/README.md) (a Tableau viz extension and a Power BI custom visual) brings them into its reports.
+
 Every field, column, table, measure, calculation and connection name is kept. Only captions, descriptions, folders,
 order, formats, default totals, drill paths and (one at a time, never in a "take all") hides change. Power BI names are
 never written: a suggested name is listed in the page's receipt for the model's owner, and nothing goes into the files.

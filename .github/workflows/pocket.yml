@@ -6,6 +6,9 @@ on:
     paths: ["modules/pocket/**", "installer/derpy.py", "modules/door/**", ".github/workflows/pocket.yml"]
   pull_request:
     paths: ["modules/pocket/**", "installer/derpy.py", "modules/door/**", ".github/workflows/pocket.yml"]
+permissions:
+  contents: read
+
 jobs:
   checks:
     strategy:

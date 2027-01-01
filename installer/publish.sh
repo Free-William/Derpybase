@@ -23,6 +23,13 @@ if [ -z "$from" ] || [ -z "$name" ]; then
 fi
 case "$name$from$base" in *[!A-Za-z0-9._/-]*) echo "NAME, AGENT and --base: letters, digits, . _ - / only" >&2; exit 2 ;; esac
 case "$name" in */*|.*) echo "NAME: one word, no / and no leading dot" >&2; exit 2 ;; esac
+# Canonical L1 git ref check (CG-01): matches installer/mirror.py:ref_ok() across every segment
+for v in "$name" "$from" "$base"; do
+  case "$v" in
+    ""|-*|.*|_*|/*|*..*|*//*|*/|*.|*./*|*/.*|*/-*|*/_*|*.[Ll][Oo][Cc][Kk]|*.[Ll][Oo][Cc][Kk]/*)
+      echo "NAME, AGENT and --base: invalid ref/name (CG-01)" >&2; exit 2 ;;
+  esac
+done
 [ -n "$title" ] || title="$name"
 here="$(cd "$(dirname "$0")" && pwd)"
 outbox="$(cd "$here/.." && pwd)/publish-outbox"

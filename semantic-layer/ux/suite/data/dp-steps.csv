@@ -1,0 +1,2184 @@
+pack,program,step,word,word_kind,steps
+bi,before line,1,raw period,a pack's own word,1
+bi,before line,2,is,core Derpish,1
+bi,checked before people,1,checked periods ready,a pack's own word,1
+bi,checked before people,2,keep,core Derpish,1
+bi,checked before people,3,keep,core Derpish,1
+bi,checked before people,4,checked people,a pack's own word,1
+bi,checked before people,5,either,core Derpish,1
+bi,checked now people,1,checked periods ready,a pack's own word,1
+bi,checked now people,2,keep,core Derpish,1
+bi,checked now people,3,keep,core Derpish,1
+bi,checked now people,4,checked people,a pack's own word,1
+bi,checked now people,5,either,core Derpish,1
+bi,checked people,1,count where,core Derpish,1
+bi,checked people,2,more than,core Derpish,1
+bi,checked people,3,keep,core Derpish,1
+bi,checked people,4,each,core Derpish,1
+bi,checked people,5,count,core Derpish,1
+bi,checked people,6,at least,core Derpish,1
+bi,checked people,7,smallest of,core Derpish,1
+bi,checked people,8,either,core Derpish,1
+bi,checked people,9,is,core Derpish,1
+bi,checked people,10,keep,core Derpish,1
+bi,checked people,11,without repeats,core Derpish,1
+bi,checked people,12,either,core Derpish,1
+bi,checked people,13,held when,core Derpish,1
+bi,checked people in both,1,checked before people,a pack's own word,1
+bi,checked people in both,2,checked now people,a pack's own word,1
+bi,checked people in both,3,is,core Derpish,1
+bi,checked people in both,4,is,core Derpish,1
+bi,checked people in both,5,both,core Derpish,1
+bi,checked people in both,6,not in,core Derpish,1
+bi,checked people in both,7,not in,core Derpish,1
+bi,checked people in both,8,count,core Derpish,1
+bi,checked people in both,9,either,core Derpish,1
+bi,checked people only before,1,checked before people,a pack's own word,1
+bi,checked people only before,2,checked now people,a pack's own word,1
+bi,checked people only before,3,is,core Derpish,1
+bi,checked people only before,4,is,core Derpish,1
+bi,checked people only before,5,both,core Derpish,1
+bi,checked people only before,6,not in,core Derpish,1
+bi,checked people only before,7,count,core Derpish,1
+bi,checked people only before,8,either,core Derpish,1
+bi,checked people only now,1,checked before people,a pack's own word,1
+bi,checked people only now,2,checked now people,a pack's own word,1
+bi,checked people only now,3,is,core Derpish,1
+bi,checked people only now,4,is,core Derpish,1
+bi,checked people only now,5,both,core Derpish,1
+bi,checked people only now,6,not in,core Derpish,1
+bi,checked people only now,7,count,core Derpish,1
+bi,checked people only now,8,either,core Derpish,1
+bi,checked periods ready,1,count where,core Derpish,1
+bi,checked periods ready,2,more than,core Derpish,1
+bi,checked periods ready,3,keep,core Derpish,1
+bi,checked periods ready,4,each,core Derpish,1
+bi,checked periods ready,5,count,core Derpish,1
+bi,checked periods ready,6,at least,core Derpish,1
+bi,checked periods ready,7,smallest of,core Derpish,1
+bi,checked periods ready,8,either,core Derpish,1
+bi,checked periods ready,9,is,core Derpish,1
+bi,checked periods ready,10,held when,core Derpish,1
+bi,checked rate order,1,rate check,a pack's own word,1
+bi,checked rate order,2,not,core Derpish,1
+bi,checked rate order,3,rate at least as high,a pack's own word,1
+bi,checked rate order,4,held when,core Derpish,1
+bi,checked retention by subtraction,1,checked before people,a pack's own word,1
+bi,checked retention by subtraction,2,checked now people,a pack's own word,1
+bi,checked retention by subtraction,3,is,core Derpish,1
+bi,checked retention by subtraction,4,is,core Derpish,1
+bi,checked retention by subtraction,5,both,core Derpish,1
+bi,checked retention by subtraction,6,not in,core Derpish,1
+bi,checked retention by subtraction,7,count,core Derpish,1
+bi,checked retention by subtraction,8,count,core Derpish,1
+bi,checked retention by subtraction,9,minus,core Derpish,1
+bi,checked retention by subtraction,10,either,core Derpish,1
+bi,checked score order,1,set aside,core Derpish,1
+bi,checked score order,2,field,core Derpish,1
+bi,checked score order,3,field,core Derpish,1
+bi,checked score order,4,score order,a pack's own word,1
+bi,decimal middle,1,keep,core Derpish,1
+bi,decimal middle,2,each,core Derpish,1
+bi,decimal middle,3,median of,core Derpish,1
+bi,exact sample,1,sample value,a pack's own word,1
+bi,exact sample,2,out of,core Derpish,1
+bi,has key,1,is empty,core Derpish,1
+bi,has key,2,not,core Derpish,1
+bi,has period,1,keys of,core Derpish,1
+bi,has period,2,is one of,core Derpish,1
+bi,has person,1,keys of,core Derpish,1
+bi,has person,2,is one of,core Derpish,1
+bi,missing period,1,has period,a pack's own word,1
+bi,missing period,2,not,core Derpish,1
+bi,missing person,1,has person,a pack's own word,1
+bi,missing person,2,not,core Derpish,1
+bi,missing score field,1,keys of,core Derpish,1
+bi,missing score field,2,is one of,core Derpish,1
+bi,missing score field,3,is one of,core Derpish,1
+bi,missing score field,4,both,core Derpish,1
+bi,missing score field,5,not,core Derpish,1
+bi,now line,1,raw period,a pack's own word,1
+bi,now line,2,is,core Derpish,1
+bi,paired sample size,1,sample total,a pack's own word,1
+bi,paired sample size,2,is whole number,core Derpish,1
+bi,paired sample size,3,sample size,a pack's own word,1
+bi,paired sample size,4,either,core Derpish,1
+bi,points key,1,whole number field,core Derpish,1
+bi,points key,2,whole number field,core Derpish,1
+bi,points key,3,minus,core Derpish,1
+bi,points key,4,minus,core Derpish,1
+bi,pooled mean,1,each,core Derpish,1
+bi,pooled mean,2,smallest of,core Derpish,1
+bi,pooled mean,3,at least,core Derpish,1
+bi,pooled mean,4,not,core Derpish,1
+bi,pooled mean,5,each,core Derpish,1
+bi,pooled mean,6,add up,core Derpish,1
+bi,pooled mean,7,add up,core Derpish,1
+bi,pooled mean,8,out of,core Derpish,1
+bi,pooled mean,9,each,core Derpish,1
+bi,pooled mean,10,smallest of,core Derpish,1
+bi,pooled mean,11,is,core Derpish,1
+bi,pooled mean,12,held when,core Derpish,1
+bi,pooled mean,13,both,core Derpish,1
+bi,pooled mean,14,either,core Derpish,1
+bi,rate at least as high,1,field,core Derpish,1
+bi,rate at least as high,2,field,core Derpish,1
+bi,rate at least as high,3,field,core Derpish,1
+bi,rate at least as high,4,field,core Derpish,1
+bi,rate at least as high,5,minus,core Derpish,1
+bi,rate at least as high,6,minus,core Derpish,1
+bi,rate at least as high,7,times,core Derpish,1
+bi,rate at least as high,8,times,core Derpish,1
+bi,rate at least as high,9,at least,core Derpish,1
+bi,rate check,1,field,core Derpish,1
+bi,rate check,2,field,core Derpish,1
+bi,rate check,3,field,core Derpish,1
+bi,rate check,4,field,core Derpish,1
+bi,rate check,5,smaller of,core Derpish,1
+bi,rate check,6,at least,core Derpish,1
+bi,rate check,7,smaller of,core Derpish,1
+bi,rate check,8,at least,core Derpish,1
+bi,rate check,9,at least,core Derpish,1
+bi,rate check,10,at least,core Derpish,1
+bi,rate check,11,both,core Derpish,1
+bi,rate check,12,both,core Derpish,1
+bi,rate check,13,both,core Derpish,1
+bi,raw period,1,field,core Derpish,1
+bi,raw person,1,field,core Derpish,1
+bi,reading present,1,field,core Derpish,1
+bi,sample mean,1,whole number field,core Derpish,1
+bi,sample middle,1,keep,core Derpish,1
+bi,sample middle,2,each,core Derpish,1
+bi,sample middle,3,median of,core Derpish,1
+bi,sample size,1,whole number field,core Derpish,1
+bi,sample total,1,sample size,a pack's own word,1
+bi,sample total,2,whole number field,core Derpish,1
+bi,sample total,3,times,core Derpish,1
+bi,sample value,1,field,core Derpish,1
+bi,score order,1,in order of,core Derpish,1
+bi,score order,2,in order of,core Derpish,1
+bi,site approximate means,1,group,core Derpish,1
+bi,site approximate means,2,add up each,core Derpish,1
+bi,site approximate means,3,add up each,core Derpish,1
+bi,site approximate means,4,divide each,core Derpish,1
+bi,site checked people in both,1,group,core Derpish,1
+bi,site checked people in both,2,each pile,core Derpish,1
+bi,site checked people only before,1,group,core Derpish,1
+bi,site checked people only before,2,each pile,core Derpish,1
+bi,site checked people only now,1,group,core Derpish,1
+bi,site checked people only now,2,each pile,core Derpish,1
+bi,site checked retention by subtraction,1,group,core Derpish,1
+bi,site checked retention by subtraction,2,each pile,core Derpish,1
+bi,site decimal medians,1,group,core Derpish,1
+bi,site decimal medians,2,each pile,core Derpish,1
+bi,site medians,1,group,core Derpish,1
+bi,site medians,2,each pile,core Derpish,1
+bi,site name,1,field,core Derpish,1
+bi,site pooled means,1,group,core Derpish,1
+bi,site pooled means,2,each pile,core Derpish,1
+bi,tagged period,1,raw period,a pack's own word,1
+bi,tagged period,2,is empty,core Derpish,1
+bi,tagged period,3,either,core Derpish,1
+bi,tagged person,1,raw person,a pack's own word,1
+bi,tagged person,2,is empty,core Derpish,1
+bi,tagged person,3,either,core Derpish,1
+bi,valid sample,1,sample value,a pack's own word,1
+bi,valid sample,2,is whole number,core Derpish,1
+bi,wins key,1,whole number field,core Derpish,1
+bi,wins key,2,whole number field,core Derpish,1
+bi,wins key,3,minus,core Derpish,1
+bi,wins key,4,minus,core Derpish,1
+bike-desk,free time,1,thing ready,a pack's own word,1
+bike-desk,free time,2,field,core Derpish,1
+bike-desk,free time,3,field,core Derpish,1
+bike-desk,free time,4,field,core Derpish,1
+bike-desk,free time,5,each,core Derpish,1
+bike-desk,free time,6,add up,core Derpish,1
+bike-desk,free time,7,more than,core Derpish,1
+bike-desk,free time,8,held when,core Derpish,1
+bike-desk,free time,9,either,core Derpish,1
+bike-desk,thing busy,1,thing ready,a pack's own word,1
+bike-desk,thing busy,2,field,core Derpish,1
+bike-desk,thing busy,3,field,core Derpish,1
+bike-desk,thing busy,4,field,core Derpish,1
+bike-desk,thing busy,5,is,core Derpish,1
+bike-desk,thing busy,6,less than,core Derpish,1
+bike-desk,thing busy,7,less than,core Derpish,1
+bike-desk,thing busy,8,both,core Derpish,1
+bike-desk,thing busy,9,both,core Derpish,1
+bike-desk,thing busy,10,either,core Derpish,1
+bike-desk,thing busy,11,either,core Derpish,1
+bike-desk,thing ready,1,keys of,core Derpish,1
+bike-desk,thing ready,2,is one of,core Derpish,1
+bike-desk,thing ready,3,field,core Derpish,1
+bike-desk,thing ready,4,is,core Derpish,1
+bike-desk,thing ready,5,not,core Derpish,1
+bike-desk,thing ready,6,either,core Derpish,1
+bike-desk,thing ready,7,either,core Derpish,1
+bike-desk,thing ready,8,not,core Derpish,1
+bike-desk,thing ready,9,time in order,a pack's own word,1
+bike-desk,thing ready,10,held when,core Derpish,1
+bike-desk,time in order,1,whole number field,core Derpish,1
+bike-desk,time in order,2,whole number field,core Derpish,1
+bike-desk,time in order,3,less than,core Derpish,1
+bike-desk,time in order,4,not,core Derpish,1
+bike-desk,time in order,5,held when,core Derpish,1
+bike-station,bikes left after pairing,1,whole number field,core Derpish,1
+bike-station,bikes left after pairing,2,whole number field,core Derpish,1
+bike-station,bikes left after pairing,3,whole number field,core Derpish,1
+bike-station,bikes left after pairing,4,whole number field,core Derpish,1
+bike-station,bikes left after pairing,5,whole number field,core Derpish,1
+bike-station,bikes left after pairing,6,whole number field,core Derpish,1
+bike-station,bikes left after pairing,7,whole number field,core Derpish,1
+bike-station,bikes left after pairing,8,whole number field,core Derpish,1
+bike-station,bikes left after pairing,9,more than,core Derpish,1
+bike-station,bikes left after pairing,10,less than,core Derpish,1
+bike-station,bikes left after pairing,11,any of,core Derpish,1
+bike-station,bikes left after pairing,12,less than,core Derpish,1
+bike-station,bikes left after pairing,13,any of,core Derpish,1
+bike-station,bikes left after pairing,14,less than,core Derpish,1
+bike-station,bikes left after pairing,15,any of,core Derpish,1
+bike-station,bikes left after pairing,16,less than,core Derpish,1
+bike-station,bikes left after pairing,17,any of,core Derpish,1
+bike-station,bikes left after pairing,18,less than,core Derpish,1
+bike-station,bikes left after pairing,19,any of,core Derpish,1
+bike-station,bikes left after pairing,20,less than,core Derpish,1
+bike-station,bikes left after pairing,21,any of,core Derpish,1
+bike-station,bikes left after pairing,22,less than,core Derpish,1
+bike-station,bikes left after pairing,23,any of,core Derpish,1
+bike-station,bikes left after pairing,24,less than,core Derpish,1
+bike-station,bikes left after pairing,25,any of,core Derpish,1
+bike-station,bikes left after pairing,26,smaller of,core Derpish,1
+bike-station,bikes left after pairing,27,minus,core Derpish,1
+bike-station,bikes left after pairing,28,minus,core Derpish,1
+bike-station,bikes left after pairing,29,smaller of,core Derpish,1
+bike-station,bikes left after pairing,30,minus,core Derpish,1
+bike-station,bikes left after pairing,31,minus,core Derpish,1
+bike-station,bikes left after pairing,32,smaller of,core Derpish,1
+bike-station,bikes left after pairing,33,minus,core Derpish,1
+bike-station,bikes left after pairing,34,minus,core Derpish,1
+bike-station,bikes left after pairing,35,minus,core Derpish,1
+bike-station,bikes left after pairing,36,smaller of,core Derpish,1
+bike-station,bikes left after pairing,37,plus,core Derpish,1
+bike-station,bikes left after pairing,38,smaller of,core Derpish,1
+bike-station,bikes left after pairing,39,minus,core Derpish,1
+bike-station,bikes left after pairing,40,minus,core Derpish,1
+bike-station,bikes left after pairing,41,smaller of,core Derpish,1
+bike-station,bikes left after pairing,42,plus,core Derpish,1
+bike-station,bikes left after pairing,43,smaller of,core Derpish,1
+bike-station,bikes left after pairing,44,minus,core Derpish,1
+bike-station,bikes left after pairing,45,minus,core Derpish,1
+bike-station,bikes left after pairing,46,smaller of,core Derpish,1
+bike-station,bikes left after pairing,47,plus,core Derpish,1
+bike-station,bikes left after pairing,48,smaller of,core Derpish,1
+bike-station,bikes left after pairing,49,minus,core Derpish,1
+bike-station,bikes left after pairing,50,held when,core Derpish,1
+bike-station,fewest missed hires,1,whole number field,core Derpish,1
+bike-station,fewest missed hires,2,whole number field,core Derpish,1
+bike-station,fewest missed hires,3,whole number field,core Derpish,1
+bike-station,fewest missed hires,4,whole number field,core Derpish,1
+bike-station,fewest missed hires,5,whole number field,core Derpish,1
+bike-station,fewest missed hires,6,whole number field,core Derpish,1
+bike-station,fewest missed hires,7,whole number field,core Derpish,1
+bike-station,fewest missed hires,8,whole number field,core Derpish,1
+bike-station,fewest missed hires,9,more than,core Derpish,1
+bike-station,fewest missed hires,10,less than,core Derpish,1
+bike-station,fewest missed hires,11,any of,core Derpish,1
+bike-station,fewest missed hires,12,less than,core Derpish,1
+bike-station,fewest missed hires,13,any of,core Derpish,1
+bike-station,fewest missed hires,14,less than,core Derpish,1
+bike-station,fewest missed hires,15,any of,core Derpish,1
+bike-station,fewest missed hires,16,less than,core Derpish,1
+bike-station,fewest missed hires,17,any of,core Derpish,1
+bike-station,fewest missed hires,18,less than,core Derpish,1
+bike-station,fewest missed hires,19,any of,core Derpish,1
+bike-station,fewest missed hires,20,less than,core Derpish,1
+bike-station,fewest missed hires,21,any of,core Derpish,1
+bike-station,fewest missed hires,22,less than,core Derpish,1
+bike-station,fewest missed hires,23,any of,core Derpish,1
+bike-station,fewest missed hires,24,less than,core Derpish,1
+bike-station,fewest missed hires,25,any of,core Derpish,1
+bike-station,fewest missed hires,26,smaller of,core Derpish,1
+bike-station,fewest missed hires,27,minus,core Derpish,1
+bike-station,fewest missed hires,28,minus,core Derpish,1
+bike-station,fewest missed hires,29,smaller of,core Derpish,1
+bike-station,fewest missed hires,30,minus,core Derpish,1
+bike-station,fewest missed hires,31,minus,core Derpish,1
+bike-station,fewest missed hires,32,smaller of,core Derpish,1
+bike-station,fewest missed hires,33,minus,core Derpish,1
+bike-station,fewest missed hires,34,minus,core Derpish,1
+bike-station,fewest missed hires,35,minus,core Derpish,1
+bike-station,fewest missed hires,36,smaller of,core Derpish,1
+bike-station,fewest missed hires,37,plus,core Derpish,1
+bike-station,fewest missed hires,38,smaller of,core Derpish,1
+bike-station,fewest missed hires,39,minus,core Derpish,1
+bike-station,fewest missed hires,40,minus,core Derpish,1
+bike-station,fewest missed hires,41,minus,core Derpish,1
+bike-station,fewest missed hires,42,smaller of,core Derpish,1
+bike-station,fewest missed hires,43,plus,core Derpish,1
+bike-station,fewest missed hires,44,smaller of,core Derpish,1
+bike-station,fewest missed hires,45,minus,core Derpish,1
+bike-station,fewest missed hires,46,minus,core Derpish,1
+bike-station,fewest missed hires,47,minus,core Derpish,1
+bike-station,fewest missed hires,48,smaller of,core Derpish,1
+bike-station,fewest missed hires,49,plus,core Derpish,1
+bike-station,fewest missed hires,50,smaller of,core Derpish,1
+bike-station,fewest missed hires,51,minus,core Derpish,1
+bike-station,fewest missed hires,52,plus,core Derpish,1
+bike-station,fewest missed hires,53,plus,core Derpish,1
+bike-station,fewest missed hires,54,held when,core Derpish,1
+bike-station,fewest refused returns,1,whole number field,core Derpish,1
+bike-station,fewest refused returns,2,whole number field,core Derpish,1
+bike-station,fewest refused returns,3,whole number field,core Derpish,1
+bike-station,fewest refused returns,4,whole number field,core Derpish,1
+bike-station,fewest refused returns,5,whole number field,core Derpish,1
+bike-station,fewest refused returns,6,whole number field,core Derpish,1
+bike-station,fewest refused returns,7,whole number field,core Derpish,1
+bike-station,fewest refused returns,8,whole number field,core Derpish,1
+bike-station,fewest refused returns,9,more than,core Derpish,1
+bike-station,fewest refused returns,10,less than,core Derpish,1
+bike-station,fewest refused returns,11,any of,core Derpish,1
+bike-station,fewest refused returns,12,less than,core Derpish,1
+bike-station,fewest refused returns,13,any of,core Derpish,1
+bike-station,fewest refused returns,14,less than,core Derpish,1
+bike-station,fewest refused returns,15,any of,core Derpish,1
+bike-station,fewest refused returns,16,less than,core Derpish,1
+bike-station,fewest refused returns,17,any of,core Derpish,1
+bike-station,fewest refused returns,18,less than,core Derpish,1
+bike-station,fewest refused returns,19,any of,core Derpish,1
+bike-station,fewest refused returns,20,less than,core Derpish,1
+bike-station,fewest refused returns,21,any of,core Derpish,1
+bike-station,fewest refused returns,22,less than,core Derpish,1
+bike-station,fewest refused returns,23,any of,core Derpish,1
+bike-station,fewest refused returns,24,less than,core Derpish,1
+bike-station,fewest refused returns,25,any of,core Derpish,1
+bike-station,fewest refused returns,26,smaller of,core Derpish,1
+bike-station,fewest refused returns,27,minus,core Derpish,1
+bike-station,fewest refused returns,28,minus,core Derpish,1
+bike-station,fewest refused returns,29,smaller of,core Derpish,1
+bike-station,fewest refused returns,30,minus,core Derpish,1
+bike-station,fewest refused returns,31,minus,core Derpish,1
+bike-station,fewest refused returns,32,smaller of,core Derpish,1
+bike-station,fewest refused returns,33,minus,core Derpish,1
+bike-station,fewest refused returns,34,minus,core Derpish,1
+bike-station,fewest refused returns,35,minus,core Derpish,1
+bike-station,fewest refused returns,36,smaller of,core Derpish,1
+bike-station,fewest refused returns,37,plus,core Derpish,1
+bike-station,fewest refused returns,38,smaller of,core Derpish,1
+bike-station,fewest refused returns,39,minus,core Derpish,1
+bike-station,fewest refused returns,40,minus,core Derpish,1
+bike-station,fewest refused returns,41,minus,core Derpish,1
+bike-station,fewest refused returns,42,smaller of,core Derpish,1
+bike-station,fewest refused returns,43,plus,core Derpish,1
+bike-station,fewest refused returns,44,smaller of,core Derpish,1
+bike-station,fewest refused returns,45,minus,core Derpish,1
+bike-station,fewest refused returns,46,minus,core Derpish,1
+bike-station,fewest refused returns,47,minus,core Derpish,1
+bike-station,fewest refused returns,48,smaller of,core Derpish,1
+bike-station,fewest refused returns,49,minus,core Derpish,1
+bike-station,fewest refused returns,50,plus,core Derpish,1
+bike-station,fewest refused returns,51,plus,core Derpish,1
+bike-station,fewest refused returns,52,held when,core Derpish,1
+booking,after free start,1,more than,core Derpish,1
+booking,apply move,1,either,core Derpish,1
+booking,blocks move,1,field,core Derpish,1
+booking,blocks move,2,is,core Derpish,1
+booking,blocks move,3,free start,a pack's own word,1
+booking,blocks move,4,free end,a pack's own word,1
+booking,blocks move,5,less than,core Derpish,1
+booking,blocks move,6,less than,core Derpish,1
+booking,blocks move,7,both,core Derpish,1
+booking,blocks move,8,both,core Derpish,1
+booking,book one room,1,every where,core Derpish,1
+booking,book one room,2,every where,core Derpish,1
+booking,book one room,3,every where,core Derpish,1
+booking,book one room,4,both,core Derpish,1
+booking,book one room,5,both,core Derpish,1
+booking,book one room,6,is whole number,core Derpish,1
+booking,book one room,7,either,core Derpish,1
+booking,book one room,8,more than,core Derpish,1
+booking,book one room,9,both,core Derpish,1
+booking,book one room,10,not,core Derpish,1
+booking,book one room,11,merge free intervals,a pack's own word,1
+booking,book one room,12,merge free intervals,a pack's own word,1
+booking,book one room,13,each,core Derpish,1
+booking,book one room,14,each,core Derpish,1
+booking,book one room,15,new row,core Derpish,1
+booking,book one room,16,with,core Derpish,1
+booking,book one room,17,in order of,core Derpish,1
+booking,book one room,18,each,core Derpish,1
+booking,book one room,19,keep,core Derpish,1
+booking,book one room,20,in order of,core Derpish,1
+booking,book one room,21,count,core Derpish,1
+booking,book one room,22,is,core Derpish,1
+booking,book one room,23,first of,core Derpish,1
+booking,book one room,24,held when,core Derpish,1
+booking,book one room,25,each,core Derpish,1
+booking,book one room,26,without repeats,core Derpish,1
+booking,book one room,27,count,core Derpish,1
+booking,book one room,28,count,core Derpish,1
+booking,book one room,29,is,core Derpish,1
+booking,book one room,30,ask,core Derpish,1
+booking,book one room,31,either,core Derpish,1
+booking,book one room,32,held when,core Derpish,1
+booking,book one room,33,every where,core Derpish,1
+booking,book one room,34,not,core Derpish,1
+booking,book one room,35,held when,core Derpish,1
+booking,book with buffers,1,is whole number,core Derpish,1
+booking,book with buffers,2,is whole number,core Derpish,1
+booking,book with buffers,3,either,core Derpish,1
+booking,book with buffers,4,either,core Derpish,1
+booking,book with buffers,5,less than,core Derpish,1
+booking,book with buffers,6,less than,core Derpish,1
+booking,book with buffers,7,not,core Derpish,1
+booking,book with buffers,8,not,core Derpish,1
+booking,book with buffers,9,both,core Derpish,1
+booking,book with buffers,10,both,core Derpish,1
+booking,book with buffers,11,both,core Derpish,1
+booking,book with buffers,12,not,core Derpish,1
+booking,book with buffers,13,each,core Derpish,1
+booking,book with buffers,14,book one room,a pack's own word,1
+booking,book with buffers,15,held when,core Derpish,1
+booking,check passed,1,field,core Derpish,1
+booking,checked slot end,1,whole number field,core Derpish,1
+booking,checked slot end,2,whole number field,core Derpish,1
+booking,checked slot end,3,whole number field,core Derpish,1
+booking,checked slot end,4,whole number field,core Derpish,1
+booking,checked slot end,5,whole number field,core Derpish,1
+booking,checked slot end,6,larger of,core Derpish,1
+booking,checked slot end,7,smaller of,core Derpish,1
+booking,checked slot end,8,at least,core Derpish,1
+booking,checked slot end,9,larger of,core Derpish,1
+booking,checked slot end,10,minus,core Derpish,1
+booking,checked slot end,11,at least,core Derpish,1
+booking,checked slot end,12,smaller of,core Derpish,1
+booking,checked slot end,13,plus,core Derpish,1
+booking,checked slot end,14,both,core Derpish,1
+booking,checked slot end,15,at least,core Derpish,1
+booking,checked slot end,16,both,core Derpish,1
+booking,checked slot end,17,not,core Derpish,1
+booking,checked slot end,18,held when,core Derpish,1
+booking,checked slot start,1,whole number field,core Derpish,1
+booking,checked slot start,2,whole number field,core Derpish,1
+booking,checked slot start,3,whole number field,core Derpish,1
+booking,checked slot start,4,whole number field,core Derpish,1
+booking,checked slot start,5,whole number field,core Derpish,1
+booking,checked slot start,6,larger of,core Derpish,1
+booking,checked slot start,7,smaller of,core Derpish,1
+booking,checked slot start,8,at least,core Derpish,1
+booking,checked slot start,9,larger of,core Derpish,1
+booking,checked slot start,10,minus,core Derpish,1
+booking,checked slot start,11,at least,core Derpish,1
+booking,checked slot start,12,smaller of,core Derpish,1
+booking,checked slot start,13,plus,core Derpish,1
+booking,checked slot start,14,both,core Derpish,1
+booking,checked slot start,15,at least,core Derpish,1
+booking,checked slot start,16,both,core Derpish,1
+booking,checked slot start,17,not,core Derpish,1
+booking,checked slot start,18,held when,core Derpish,1
+booking,clinician,1,any where,core Derpish,1
+booking,common free slot,1,keep,core Derpish,1
+booking,common free slot,2,in order of,core Derpish,1
+booking,common free slot,3,count,core Derpish,1
+booking,common free slot,4,is,core Derpish,1
+booking,common free slot,5,first of,core Derpish,1
+booking,common free slot,6,pair slot,a pack's own word,1
+booking,common free slot,7,held when,core Derpish,1
+booking,covers visit,1,free start,a pack's own word,1
+booking,covers visit,2,free end,a pack's own word,1
+booking,covers visit,3,at least,core Derpish,1
+booking,covers visit,4,plus,core Derpish,1
+booking,covers visit,5,at least,core Derpish,1
+booking,covers visit,6,both,core Derpish,1
+booking,everyone free,1,try each,core Derpish,1
+booking,everyone free,2,values of,core Derpish,1
+booking,everyone free,3,every where,core Derpish,1
+booking,extends left,1,free start,a pack's own word,1
+booking,extends left,2,free end,a pack's own word,1
+booking,extends left,3,less than,core Derpish,1
+booking,extends left,4,at least,core Derpish,1
+booking,extends left,5,both,core Derpish,1
+booking,extends right,1,free end,a pack's own word,1
+booking,extends right,2,free start,a pack's own word,1
+booking,extends right,3,more than,core Derpish,1
+booking,extends right,4,at least,core Derpish,1
+booking,extends right,5,both,core Derpish,1
+booking,free end,1,whole number field,core Derpish,1
+booking,free start,1,whole number field,core Derpish,1
+booking,has offer,1,field,core Derpish,1
+booking,has offer,2,is whole number,core Derpish,1
+booking,maximal free span,1,plus,core Derpish,1
+booking,maximal free span,2,keep,core Derpish,1
+booking,maximal free span,3,smallest of,core Derpish,1
+booking,merge free intervals,1,every where,core Derpish,1
+booking,merge free intervals,2,not,core Derpish,1
+booking,merge free intervals,3,each,core Derpish,1
+booking,merge free intervals,4,each,core Derpish,1
+booking,merge free intervals,5,without repeats,core Derpish,1
+booking,merge free intervals,6,without repeats,core Derpish,1
+booking,merge free intervals,7,keep,core Derpish,1
+booking,merge free intervals,8,keep,core Derpish,1
+booking,merge free intervals,9,each,core Derpish,1
+booking,merge free intervals,10,held when,core Derpish,1
+booking,move entry,1,same ticket,a pack's own word,1
+booking,move entry,2,apply move,a pack's own word,1
+booking,move reason,1,new row,core Derpish,1
+booking,move reason,2,values of,core Derpish,1
+booking,move reason,3,every where,core Derpish,1
+booking,move reason,4,every where,core Derpish,1
+booking,move reason,5,look up,core Derpish,1
+booking,move reason,6,look up,core Derpish,1
+booking,move reason,7,is,core Derpish,1
+booking,move reason,8,look up,core Derpish,1
+booking,move reason,9,free start,a pack's own word,1
+booking,move reason,10,free end,a pack's own word,1
+booking,move reason,11,keep,core Derpish,1
+booking,move reason,12,count,core Derpish,1
+booking,move reason,13,is,core Derpish,1
+booking,move reason,14,count where,core Derpish,1
+booking,move reason,15,is,core Derpish,1
+booking,move reason,16,not in,core Derpish,1
+booking,move reason,17,count where,core Derpish,1
+booking,move reason,18,is,core Derpish,1
+booking,move reason,19,either,core Derpish,1
+booking,move reason,20,either,core Derpish,1
+booking,move reason,21,either,core Derpish,1
+booking,move reason,22,either,core Derpish,1
+booking,move reason,23,both,core Derpish,1
+booking,move reason,24,either,core Derpish,1
+booking,old copy,1,is,core Derpish,1
+booking,open left boundary,1,any where,core Derpish,1
+booking,open left boundary,2,not,core Derpish,1
+booking,open right boundary,1,any where,core Derpish,1
+booking,open right boundary,2,not,core Derpish,1
+booking,overlap slot,1,field,core Derpish,1
+booking,overlap slot,2,field,core Derpish,1
+booking,overlap slot,3,field,core Derpish,1
+booking,overlap slot,4,field,core Derpish,1
+booking,overlap slot,5,new row,core Derpish,1
+booking,overlap slot,6,with,core Derpish,1
+booking,overlap slot,7,with,core Derpish,1
+booking,overlap slot,8,with,core Derpish,1
+booking,overlap slot,9,with,core Derpish,1
+booking,overlap slot,10,pair slot,a pack's own word,1
+booking,overlap window,1,whole number field,core Derpish,1
+booking,overlap window,2,whole number field,core Derpish,1
+booking,overlap window,3,whole number field,core Derpish,1
+booking,overlap window,4,whole number field,core Derpish,1
+booking,overlap window,5,larger of,core Derpish,1
+booking,overlap window,6,smaller of,core Derpish,1
+booking,overlap window,7,at least,core Derpish,1
+booking,overlap window,8,either,core Derpish,1
+booking,overlap window,9,minus,core Derpish,1
+booking,pair fits,1,field,core Derpish,1
+booking,pair fits,2,field,core Derpish,1
+booking,pair fits,3,field,core Derpish,1
+booking,pair fits,4,field,core Derpish,1
+booking,pair fits,5,field,core Derpish,1
+booking,pair fits,6,is whole number,core Derpish,1
+booking,pair fits,7,is whole number,core Derpish,1
+booking,pair fits,8,is whole number,core Derpish,1
+booking,pair fits,9,is whole number,core Derpish,1
+booking,pair fits,10,is whole number,core Derpish,1
+booking,pair fits,11,both,core Derpish,1
+booking,pair fits,12,both,core Derpish,1
+booking,pair fits,13,both,core Derpish,1
+booking,pair fits,14,both,core Derpish,1
+booking,pair fits,15,either,core Derpish,1
+booking,pair fits,16,either,core Derpish,1
+booking,pair fits,17,either,core Derpish,1
+booking,pair fits,18,either,core Derpish,1
+booking,pair fits,19,either,core Derpish,1
+booking,pair fits,20,at least,core Derpish,1
+booking,pair fits,21,at least,core Derpish,1
+booking,pair fits,22,both,core Derpish,1
+booking,pair fits,23,at least,core Derpish,1
+booking,pair fits,24,both,core Derpish,1
+booking,pair fits,25,both,core Derpish,1
+booking,pair fits,26,overlap window,a pack's own word,1
+booking,pair fits,27,field,core Derpish,1
+booking,pair fits,28,field,core Derpish,1
+booking,pair fits,29,larger of,core Derpish,1
+booking,pair fits,30,minus,core Derpish,1
+booking,pair fits,31,at least,core Derpish,1
+booking,pair fits,32,smaller of,core Derpish,1
+booking,pair fits,33,plus,core Derpish,1
+booking,pair fits,34,at least,core Derpish,1
+booking,pair fits,35,both,core Derpish,1
+booking,pair fits,36,either,core Derpish,1
+booking,pair move entry,1,is,core Derpish,1
+booking,pair move entry,2,is,core Derpish,1
+booking,pair move entry,3,apply move,a pack's own word,1
+booking,pair move entry,4,apply move,a pack's own word,1
+booking,pair move reason,1,new row,core Derpish,1
+booking,pair move reason,2,with,core Derpish,1
+booking,pair move reason,3,values of,core Derpish,1
+booking,pair move reason,4,every where,core Derpish,1
+booking,pair move reason,5,every where,core Derpish,1
+booking,pair move reason,6,look up,core Derpish,1
+booking,pair move reason,7,look up,core Derpish,1
+booking,pair move reason,8,is,core Derpish,1
+booking,pair move reason,9,look up,core Derpish,1
+booking,pair move reason,10,look up,core Derpish,1
+booking,pair move reason,11,is,core Derpish,1
+booking,pair move reason,12,with,core Derpish,1
+booking,pair move reason,13,with,core Derpish,1
+booking,pair move reason,14,new row,core Derpish,1
+booking,pair move reason,15,new row,core Derpish,1
+booking,pair move reason,16,values of,core Derpish,1
+booking,pair move reason,17,values of,core Derpish,1
+booking,pair move reason,18,not in,core Derpish,1
+booking,pair move reason,19,not in,core Derpish,1
+booking,pair move reason,20,move reason,a pack's own word,1
+booking,pair move reason,21,move reason,a pack's own word,1
+booking,pair move reason,22,is,core Derpish,1
+booking,pair move reason,23,is,core Derpish,1
+booking,pair move reason,24,any of,core Derpish,1
+booking,pair move reason,25,is,core Derpish,1
+booking,pair move reason,26,is,core Derpish,1
+booking,pair move reason,27,any of,core Derpish,1
+booking,pair move reason,28,is,core Derpish,1
+booking,pair move reason,29,is,core Derpish,1
+booking,pair move reason,30,any of,core Derpish,1
+booking,pair move reason,31,either,core Derpish,1
+booking,pair move reason,32,either,core Derpish,1
+booking,pair move reason,33,either,core Derpish,1
+booking,pair move reason,34,either,core Derpish,1
+booking,pair move reason,35,either,core Derpish,1
+booking,pair move reason,36,either,core Derpish,1
+booking,pair move reason,37,either,core Derpish,1
+booking,pair slot,1,pair fits,a pack's own word,1
+booking,pair slot,2,not,core Derpish,1
+booking,pair slot,3,overlap window,a pack's own word,1
+booking,pair slot,4,field,core Derpish,1
+booking,pair slot,5,field,core Derpish,1
+booking,pair slot,6,plus,core Derpish,1
+booking,pair slot,7,new row,core Derpish,1
+booking,pair slot,8,with,core Derpish,1
+booking,pair slot,9,held when,core Derpish,1
+booking,pair start,1,whole number field,core Derpish,1
+booking,pair start,2,whole number field,core Derpish,1
+booking,pair start,3,larger of,core Derpish,1
+booking,positive free span,1,free start,a pack's own word,1
+booking,positive free span,2,free end,a pack's own word,1
+booking,positive free span,3,less than,core Derpish,1
+booking,rental active,1,field,core Derpish,1
+booking,rental active,2,field,core Derpish,1
+booking,rental active,3,field,core Derpish,1
+booking,rental active,4,plus,core Derpish,1
+booking,rental active,5,at least,core Derpish,1
+booking,rental active,6,less than,core Derpish,1
+booking,rental active,7,both,core Derpish,1
+booking,rental load,1,field,core Derpish,1
+booking,rental load,2,keep,core Derpish,1
+booking,rental load,3,each,core Derpish,1
+booking,rental load,4,add up,core Derpish,1
+booking,rental summary,1,each,core Derpish,1
+booking,rental summary,2,count,core Derpish,1
+booking,rental summary,3,is,core Derpish,1
+booking,rental summary,4,largest of,core Derpish,1
+booking,rental summary,5,either,core Derpish,1
+booking,rental summary,6,more than,core Derpish,1
+booking,rental summary,7,minus,core Derpish,1
+booking,rental summary,8,larger of,core Derpish,1
+booking,rental summary,9,new row,core Derpish,1
+booking,rental summary,10,with,core Derpish,1
+booking,rental summary,11,with,core Derpish,1
+booking,rental units,1,field,core Derpish,1
+booking,room diary valid,1,look up,core Derpish,1
+booking,room diary valid,2,every where,core Derpish,1
+booking,room name,1,look up,core Derpish,1
+booking,room name valid,1,room name,a pack's own word,1
+booking,room name valid,2,is empty,core Derpish,1
+booking,room name valid,3,not,core Derpish,1
+booking,room offer,1,field,core Derpish,1
+booking,room offer,2,merge free intervals,a pack's own word,1
+booking,room offer,3,each,core Derpish,1
+booking,room offer,4,with,core Derpish,1
+booking,room offer,5,values of,core Derpish,1
+booking,room offer,6,put together,core Derpish,1
+booking,room offer,7,first where,core Derpish,1
+booking,room offer,8,plus,core Derpish,1
+booking,room offer,9,room name,a pack's own word,1
+booking,room offer,10,new row,core Derpish,1
+booking,room offer,11,with,core Derpish,1
+booking,room offer,12,with,core Derpish,1
+booking,safe move,1,move reason,a pack's own word,1
+booking,safe move,2,is,core Derpish,1
+booking,safe move,3,look up,core Derpish,1
+booking,safe move,4,each,core Derpish,1
+booking,safe move,5,either,core Derpish,1
+booking,safe pair move,1,pair move reason,a pack's own word,1
+booking,safe pair move,2,is,core Derpish,1
+booking,safe pair move,3,look up,core Derpish,1
+booking,safe pair move,4,look up,core Derpish,1
+booking,safe pair move,5,with,core Derpish,1
+booking,safe pair move,6,with,core Derpish,1
+booking,safe pair move,7,each,core Derpish,1
+booking,safe pair move,8,either,core Derpish,1
+booking,same ticket,1,field,core Derpish,1
+booking,same ticket,2,is,core Derpish,1
+booking,trim room diary,1,field,core Derpish,1
+booking,trim room diary,2,room diary valid,a pack's own word,1
+booking,trim room diary,3,keep,core Derpish,1
+booking,trim room diary,4,either,core Derpish,1
+booking,trim room diary,5,merge free intervals,a pack's own word,1
+booking,trim room diary,6,each,core Derpish,1
+booking,trim room diary,7,keep,core Derpish,1
+booking,trim room diary,8,with,core Derpish,1
+booking,trim room diary,9,either,core Derpish,1
+booking,trim room span,1,free start,a pack's own word,1
+booking,trim room span,2,free end,a pack's own word,1
+booking,trim room span,3,plus,core Derpish,1
+booking,trim room span,4,minus,core Derpish,1
+booking,valid booking,1,look up,core Derpish,1
+booking,valid booking,2,look up,core Derpish,1
+booking,valid booking,3,is empty,core Derpish,1
+booking,valid booking,4,is empty,core Derpish,1
+booking,valid booking,5,not,core Derpish,1
+booking,valid booking,6,not,core Derpish,1
+booking,valid booking,7,both,core Derpish,1
+booking,valid booking,8,positive free span,a pack's own word,1
+booking,valid booking,9,both,core Derpish,1
+booking,venue,1,any where,core Derpish,1
+booking,visitor,1,any where,core Derpish,1
+electronic-music,four on the floor,1,valid bar hits,a pack's own word,1
+electronic-music,four on the floor,2,keep,core Derpish,1
+electronic-music,four on the floor,3,without repeats,core Derpish,1
+electronic-music,four on the floor,4,count,core Derpish,1
+electronic-music,four on the floor,5,at least,core Derpish,1
+electronic-music,four on the floor,6,either,core Derpish,1
+electronic-music,in bar,1,is whole number,core Derpish,1
+electronic-music,in bar,2,either,core Derpish,1
+electronic-music,in bar,3,is between,core Derpish,1
+electronic-music,in bar,4,both,core Derpish,1
+electronic-music,on the beat,1,is one of,core Derpish,1
+electronic-music,valid bar hits,1,keep,core Derpish,1
+electronic-music,valid bar hits,2,count,core Derpish,1
+electronic-music,valid bar hits,3,count,core Derpish,1
+electronic-music,valid bar hits,4,is,core Derpish,1
+food-safety,check box,1,keys of,core Derpish,1
+food-safety,check box,2,is one of,core Derpish,1
+food-safety,check box,3,is one of,core Derpish,1
+food-safety,check box,4,with,core Derpish,1
+food-safety,check box,5,either,core Derpish,1
+food-safety,check box,6,with,core Derpish,1
+food-safety,check box,7,either,core Derpish,1
+food-safety,check box,8,safe to give,a pack's own word,1
+food-safety,check box,9,either,core Derpish,1
+food-safety,check box,10,new row,core Derpish,1
+food-safety,check box,11,with,core Derpish,1
+food-safety,check box,12,with,core Derpish,1
+food-safety,check box,13,both,core Derpish,1
+food-safety,check box,14,either,core Derpish,1
+food-safety,cold enough,1,field,core Derpish,1
+food-safety,cold enough,2,at least,core Derpish,1
+food-safety,safe to give,1,cold enough,a pack's own word,1
+food-safety,safe to give,2,field,core Derpish,1
+food-safety,safe to give,3,at least,core Derpish,1
+food-safety,safe to give,4,either,core Derpish,1
+healthcare,checked hospital stays,1,set aside,core Derpish,1
+healthcare,checked hospital stays,2,field,core Derpish,1
+healthcare,checked hospital stays,3,field,core Derpish,1
+healthcare,checked hospital stays,4,hospital stays,a pack's own word,1
+healthcare,checked hospital stays,5,each,core Derpish,1
+healthcare,counts as cover,1,always,core Derpish,1
+healthcare,hospital stays,1,keep,core Derpish,1
+healthcare,is a hospital stay,1,field,core Derpish,1
+healthcare,is a hospital stay,2,is,core Derpish,1
+healthcare,is a nursing home stay,1,field,core Derpish,1
+healthcare,is a nursing home stay,2,is one of,core Derpish,1
+healthcare,is ended,1,field,core Derpish,1
+healthcare,is ended,2,is,core Derpish,1
+healthcare,last covered day,1,field,core Derpish,1
+healthcare,last covered day,2,is one of,core Derpish,1
+healthcare,last covered day,3,read date,core Derpish,1
+healthcare,last covered day,4,either,core Derpish,1
+healthcare,last covered day,5,field,core Derpish,1
+healthcare,last covered day,6,is empty,core Derpish,1
+healthcare,last covered day,7,read date,core Derpish,1
+healthcare,last covered day,8,earlier of,core Derpish,1
+healthcare,last covered day,9,either,core Derpish,1
+healthcare,missing stay kind,1,keys of,core Derpish,1
+healthcare,missing stay kind,2,is one of,core Derpish,1
+healthcare,missing stay kind,3,not,core Derpish,1
+healthcare,missing stay kind,4,field,core Derpish,1
+healthcare,missing stay kind,5,is empty,core Derpish,1
+healthcare,missing stay kind,6,either,core Derpish,1
+healthcare,moved to another hospital,1,field,core Derpish,1
+healthcare,moved to another hospital,2,is,core Derpish,1
+healthcare,rejected stay,1,new row,core Derpish,1
+healthcare,rejected stay,2,with,core Derpish,1
+healthcare,went on to a nursing home,1,field,core Derpish,1
+healthcare,went on to a nursing home,2,is one of,core Derpish,1
+ironsworn,action roll,1,whole number field,core Derpish,1
+ironsworn,action roll,2,whole number field,core Derpish,1
+ironsworn,action roll,3,whole number field,core Derpish,1
+ironsworn,action roll,4,whole number field,core Derpish,1
+ironsworn,action roll,5,whole number field,core Derpish,1
+ironsworn,action roll,6,at least,core Derpish,1
+ironsworn,action roll,7,at least,core Derpish,1
+ironsworn,action roll,8,both,core Derpish,1
+ironsworn,action roll,9,at least,core Derpish,1
+ironsworn,action roll,10,at least,core Derpish,1
+ironsworn,action roll,11,both,core Derpish,1
+ironsworn,action roll,12,at least,core Derpish,1
+ironsworn,action roll,13,at least,core Derpish,1
+ironsworn,action roll,14,both,core Derpish,1
+ironsworn,action roll,15,both,core Derpish,1
+ironsworn,action roll,16,both,core Derpish,1
+ironsworn,action roll,17,not,core Derpish,1
+ironsworn,action roll,18,plus,core Derpish,1
+ironsworn,action roll,19,plus,core Derpish,1
+ironsworn,action roll,20,smaller of,core Derpish,1
+ironsworn,action roll,21,plus,core Derpish,1
+ironsworn,action roll,22,plus,core Derpish,1
+ironsworn,action roll,23,at least,core Derpish,1
+ironsworn,action roll,24,at least,core Derpish,1
+ironsworn,action roll,25,either,core Derpish,1
+ironsworn,action roll,26,either,core Derpish,1
+ironsworn,action roll,27,either,core Derpish,1
+ironsworn,action roll,28,held when,core Derpish,1
+ironsworn,action roll with momentum,1,whole number field,core Derpish,1
+ironsworn,action roll with momentum,2,whole number field,core Derpish,1
+ironsworn,action roll with momentum,3,whole number field,core Derpish,1
+ironsworn,action roll with momentum,4,whole number field,core Derpish,1
+ironsworn,action roll with momentum,5,whole number field,core Derpish,1
+ironsworn,action roll with momentum,6,whole number field,core Derpish,1
+ironsworn,action roll with momentum,7,at least,core Derpish,1
+ironsworn,action roll with momentum,8,at least,core Derpish,1
+ironsworn,action roll with momentum,9,both,core Derpish,1
+ironsworn,action roll with momentum,10,at least,core Derpish,1
+ironsworn,action roll with momentum,11,at least,core Derpish,1
+ironsworn,action roll with momentum,12,both,core Derpish,1
+ironsworn,action roll with momentum,13,at least,core Derpish,1
+ironsworn,action roll with momentum,14,at least,core Derpish,1
+ironsworn,action roll with momentum,15,both,core Derpish,1
+ironsworn,action roll with momentum,16,both,core Derpish,1
+ironsworn,action roll with momentum,17,both,core Derpish,1
+ironsworn,action roll with momentum,18,not,core Derpish,1
+ironsworn,action roll with momentum,19,at least,core Derpish,1
+ironsworn,action roll with momentum,20,at least,core Derpish,1
+ironsworn,action roll with momentum,21,both,core Derpish,1
+ironsworn,action roll with momentum,22,not,core Derpish,1
+ironsworn,action roll with momentum,23,less than,core Derpish,1
+ironsworn,action roll with momentum,24,minus,core Derpish,1
+ironsworn,action roll with momentum,25,is,core Derpish,1
+ironsworn,action roll with momentum,26,both,core Derpish,1
+ironsworn,action roll with momentum,27,either,core Derpish,1
+ironsworn,action roll with momentum,28,plus,core Derpish,1
+ironsworn,action roll with momentum,29,plus,core Derpish,1
+ironsworn,action roll with momentum,30,smaller of,core Derpish,1
+ironsworn,action roll with momentum,31,plus,core Derpish,1
+ironsworn,action roll with momentum,32,plus,core Derpish,1
+ironsworn,action roll with momentum,33,at least,core Derpish,1
+ironsworn,action roll with momentum,34,at least,core Derpish,1
+ironsworn,action roll with momentum,35,either,core Derpish,1
+ironsworn,action roll with momentum,36,either,core Derpish,1
+ironsworn,action roll with momentum,37,either,core Derpish,1
+ironsworn,action roll with momentum,38,held when,core Derpish,1
+ironsworn,action roll with momentum,39,held when,core Derpish,1
+ironsworn,companion can help,1,whole number field,core Derpish,1
+ironsworn,companion can help,2,at least,core Derpish,1
+ironsworn,face danger,1,action roll,a pack's own word,1
+ironsworn,face danger,2,is,core Derpish,1
+ironsworn,face danger,3,is,core Derpish,1
+ironsworn,face danger,4,either,core Derpish,1
+ironsworn,face danger,5,either,core Derpish,1
+ironsworn,face danger with momentum,1,action roll with momentum,a pack's own word,1
+ironsworn,face danger with momentum,2,is,core Derpish,1
+ironsworn,face danger with momentum,3,is,core Derpish,1
+ironsworn,face danger with momentum,4,either,core Derpish,1
+ironsworn,face danger with momentum,5,either,core Derpish,1
+ironsworn,goes past the cap,1,whole number field,core Derpish,1
+ironsworn,goes past the cap,2,whole number field,core Derpish,1
+ironsworn,goes past the cap,3,whole number field,core Derpish,1
+ironsworn,goes past the cap,4,plus,core Derpish,1
+ironsworn,goes past the cap,5,plus,core Derpish,1
+ironsworn,goes past the cap,6,plus,core Derpish,1
+ironsworn,goes past the cap,7,at least,core Derpish,1
+ironsworn,is a fair roll,1,whole number field,core Derpish,1
+ironsworn,is a fair roll,2,whole number field,core Derpish,1
+ironsworn,is a fair roll,3,whole number field,core Derpish,1
+ironsworn,is a fair roll,4,at least,core Derpish,1
+ironsworn,is a fair roll,5,at least,core Derpish,1
+ironsworn,is a fair roll,6,at least,core Derpish,1
+ironsworn,is a fair roll,7,at least,core Derpish,1
+ironsworn,is a fair roll,8,at least,core Derpish,1
+ironsworn,is a fair roll,9,at least,core Derpish,1
+ironsworn,is a fair roll,10,either,core Derpish,1
+ironsworn,is a fair roll,11,either,core Derpish,1
+ironsworn,is a fair roll,12,either,core Derpish,1
+ironsworn,is a fair roll,13,either,core Derpish,1
+ironsworn,is a fair roll,14,either,core Derpish,1
+ironsworn,is a match,1,whole number field,core Derpish,1
+ironsworn,is a match,2,whole number field,core Derpish,1
+ironsworn,is a match,3,at least,core Derpish,1
+ironsworn,is a match,4,at least,core Derpish,1
+ironsworn,is a match,5,both,core Derpish,1
+ironsworn,is a match,6,at least,core Derpish,1
+ironsworn,is a match,7,at least,core Derpish,1
+ironsworn,is a match,8,both,core Derpish,1
+ironsworn,is a match,9,both,core Derpish,1
+ironsworn,is a match,10,not,core Derpish,1
+ironsworn,is a match,11,is,core Derpish,1
+ironsworn,is a match,12,held when,core Derpish,1
+judged-events,arrival list,1,each,core Derpish,1
+judged-events,arrival list,2,in order of,core Derpish,1
+judged-events,arrival list,3,each,core Derpish,1
+judged-events,blank entry,1,panel entry,a pack's own word,1
+judged-events,blank entry,2,is empty,core Derpish,1
+judged-events,checked results,1,group,core Derpish,1
+judged-events,checked results,2,each pile,core Derpish,1
+judged-events,complete submission,1,named entry,a pack's own word,1
+judged-events,complete submission,2,keys of,core Derpish,1
+judged-events,complete submission,3,is one of,core Derpish,1
+judged-events,complete submission,4,is one of,core Derpish,1
+judged-events,complete submission,5,both,core Derpish,1
+judged-events,complete submission,6,both,core Derpish,1
+judged-events,desk audit,1,each,core Derpish,1
+judged-events,desk audit,2,each,core Derpish,1
+judged-events,desk audit,3,set aside,core Derpish,1
+judged-events,desk audit,4,set aside,core Derpish,1
+judged-events,desk audit,5,field,core Derpish,1
+judged-events,desk audit,6,field,core Derpish,1
+judged-events,desk audit,7,field,core Derpish,1
+judged-events,desk audit,8,field,core Derpish,1
+judged-events,desk audit,9,ordered audit,a pack's own word,1
+judged-events,desk audit,10,with,core Derpish,1
+judged-events,desk audit,11,with,core Derpish,1
+judged-events,desk row,1,keys of,core Derpish,1
+judged-events,desk row,2,is one of,core Derpish,1
+judged-events,desk row,3,look up,core Derpish,1
+judged-events,desk row,4,new row,core Derpish,1
+judged-events,desk row,5,values of,core Derpish,1
+judged-events,desk row,6,keep,core Derpish,1
+judged-events,desk row,7,count,core Derpish,1
+judged-events,desk row,8,is,core Derpish,1
+judged-events,desk row,9,either,core Derpish,1
+judged-events,desk row,10,new row,core Derpish,1
+judged-events,desk row,11,with,core Derpish,1
+judged-events,desk row,12,values of,core Derpish,1
+judged-events,desk row,13,unsure as,core Derpish,1
+judged-events,desk row,14,with,core Derpish,1
+judged-events,desk row,15,either,core Derpish,1
+judged-events,initial registration,1,first of,core Derpish,1
+judged-events,named entry,1,blank entry,a pack's own word,1
+judged-events,named entry,2,not,core Derpish,1
+judged-events,ordered audit,1,each,core Derpish,1
+judged-events,ordered audit,2,numbered from,core Derpish,1
+judged-events,ordered audit,3,group,core Derpish,1
+judged-events,ordered audit,4,values of,core Derpish,1
+judged-events,ordered audit,5,arrival list,a pack's own word,1
+judged-events,ordered audit,6,keep,core Derpish,1
+judged-events,ordered audit,7,arrival list,a pack's own word,1
+judged-events,ordered audit,8,checked results,a pack's own word,1
+judged-events,ordered audit,9,keys of,core Derpish,1
+judged-events,ordered audit,10,not in,core Derpish,1
+judged-events,ordered audit,11,not in,core Derpish,1
+judged-events,ordered audit,12,new row,core Derpish,1
+judged-events,ordered audit,13,with,core Derpish,1
+judged-events,ordered audit,14,with,core Derpish,1
+judged-events,ordered audit,15,with,core Derpish,1
+judged-events,panel entry,1,field,core Derpish,1
+judged-events,panel judge,1,field,core Derpish,1
+judged-events,panel mark,1,field,core Derpish,1
+judged-events,registered twice or more,1,count,core Derpish,1
+judged-events,registered twice or more,2,more than,core Derpish,1
+judged-events,registration id,1,field,core Derpish,1
+judged-events,registration place,1,field,core Derpish,1
+judged-events,trim panel,1,in order of,core Derpish,1
+judged-events,trim panel,2,each,core Derpish,1
+judged-events,trim panel,3,first of,core Derpish,1
+judged-events,trim panel,4,last of,core Derpish,1
+judged-events,trim panel,5,add up,core Derpish,1
+judged-events,trim panel,6,minus,core Derpish,1
+judged-events,trim panel,7,minus,core Derpish,1
+judged-events,usable label,1,is empty,core Derpish,1
+judged-events,usable label,2,not,core Derpish,1
+judged-events,verify panel,1,count,core Derpish,1
+judged-events,verify panel,2,is,core Derpish,1
+judged-events,verify panel,3,each,core Derpish,1
+judged-events,verify panel,4,count different,core Derpish,1
+judged-events,verify panel,5,is,core Derpish,1
+judged-events,verify panel,6,both,core Derpish,1
+judged-events,verify panel,7,not,core Derpish,1
+judged-events,verify panel,8,trim panel,a pack's own word,1
+judged-events,verify panel,9,held when,core Derpish,1
+kitchen,count all,1,keys of,core Derpish,1
+kitchen,count all,2,each,core Derpish,1
+kitchen,count all,3,smallest of,core Derpish,1
+kitchen,count for,1,keys of,core Derpish,1
+kitchen,count for,2,is one of,core Derpish,1
+kitchen,count for,3,look up,core Derpish,1
+kitchen,count for,4,is whole number,core Derpish,1
+kitchen,count for,5,either,core Derpish,1
+kitchen,count for,6,not,core Derpish,1
+kitchen,count for,7,held when,core Derpish,1
+kitchen,count for,8,less than,core Derpish,1
+kitchen,count for,9,held when,core Derpish,1
+kitchen,count for,10,more than,core Derpish,1
+kitchen,count for,11,held when,core Derpish,1
+kitchen,count for,12,whole number field,core Derpish,1
+kitchen,count for,13,less than,core Derpish,1
+kitchen,count for,14,held when,core Derpish,1
+kitchen,count for,15,divided by,core Derpish,1
+kitchen,count for,16,rounded down to places,core Derpish,1
+kitchen,count one,1,count for,a pack's own word,1
+kitchen,enough left,1,count all,a pack's own word,1
+kitchen,enough left,2,is whole number,core Derpish,1
+kitchen,enough left,3,not,core Derpish,1
+kitchen,enough left,4,held when,core Derpish,1
+kitchen,enough left,5,less than,core Derpish,1
+kitchen,enough left,6,held when,core Derpish,1
+kitchen,enough left,7,at least,core Derpish,1
+kitchen,whole amount,1,is whole number,core Derpish,1
+kitchen,whole amount,2,not,core Derpish,1
+kitchen,whole amount,3,held when,core Derpish,1
+kitchen,whole amount,4,is between,core Derpish,1
+kitchen,whole amount,5,not,core Derpish,1
+kitchen,whole amount,6,held when,core Derpish,1
+kitchen,whole amount,7,rounded to nearest,core Derpish,1
+kitchen,whole amount,8,divided by,core Derpish,1
+kitchen,whole amount,9,rounded to nearest,core Derpish,1
+ledger,closing balance,1,count,core Derpish,1
+ledger,closing balance,2,is,core Derpish,1
+ledger,closing balance,3,each,core Derpish,1
+ledger,closing balance,4,largest of,core Derpish,1
+ledger,closing balance,5,is,core Derpish,1
+ledger,closing balance,6,count different,core Derpish,1
+ledger,closing balance,7,is,core Derpish,1
+ledger,closing balance,8,not,core Derpish,1
+ledger,closing balance,9,in order of,core Derpish,1
+ledger,closing balance,10,each,core Derpish,1
+ledger,closing balance,11,add up,core Derpish,1
+ledger,closing balance,12,held when,core Derpish,1
+ledger,closing balance,13,either,core Derpish,1
+ledger,closing balance,14,either,core Derpish,1
+ledger,dispatch delta,1,field,core Derpish,1
+ledger,dispatch included,1,field,core Derpish,1
+ledger,dispatch included,2,field,core Derpish,1
+ledger,dispatch included,3,less than,core Derpish,1
+ledger,dispatch included,4,is,core Derpish,1
+ledger,dispatch included,5,less than,core Derpish,1
+ledger,dispatch included,6,both,core Derpish,1
+ledger,dispatch included,7,any of,core Derpish,1
+ledger,dispatch risk,1,each,core Derpish,1
+ledger,dispatch risk,2,count,core Derpish,1
+ledger,dispatch risk,3,is,core Derpish,1
+ledger,dispatch risk,4,smallest of,core Derpish,1
+ledger,dispatch risk,5,either,core Derpish,1
+ledger,dispatch risk,6,minus,core Derpish,1
+ledger,dispatch risk,7,larger of,core Derpish,1
+ledger,dispatch risk,8,each,core Derpish,1
+ledger,dispatch risk,9,add up,core Derpish,1
+ledger,dispatch risk,10,plus,core Derpish,1
+ledger,dispatch risk,11,new row,core Derpish,1
+ledger,dispatch risk,12,with,core Derpish,1
+ledger,dispatch trough,1,field,core Derpish,1
+ledger,dispatch trough,2,keep,core Derpish,1
+ledger,dispatch trough,3,each,core Derpish,1
+ledger,dispatch trough,4,add up,core Derpish,1
+ledger,dispatch trough,5,plus,core Derpish,1
+ledger,ever overdrawn,1,count,core Derpish,1
+ledger,ever overdrawn,2,is,core Derpish,1
+ledger,ever overdrawn,3,not,core Derpish,1
+ledger,ever overdrawn,4,running balances,a pack's own word,1
+ledger,ever overdrawn,5,is,core Derpish,1
+ledger,ever overdrawn,6,smallest of,core Derpish,1
+ledger,ever overdrawn,7,less than,core Derpish,1
+ledger,ever overdrawn,8,either,core Derpish,1
+ledger,ever overdrawn,9,either,core Derpish,1
+ledger,ordered total,1,closing balance,a pack's own word,1
+ledger,posting amount,1,whole number field,core Derpish,1
+ledger,posting sequence,1,whole number field,core Derpish,1
+ledger,prefix total,1,field,core Derpish,1
+ledger,prefix total,2,first n of,core Derpish,1
+ledger,prefix total,3,add up,core Derpish,1
+ledger,running balances,1,count,core Derpish,1
+ledger,running balances,2,is,core Derpish,1
+ledger,running balances,3,each,core Derpish,1
+ledger,running balances,4,largest of,core Derpish,1
+ledger,running balances,5,is,core Derpish,1
+ledger,running balances,6,count different,core Derpish,1
+ledger,running balances,7,is,core Derpish,1
+ledger,running balances,8,not,core Derpish,1
+ledger,running balances,9,in order of,core Derpish,1
+ledger,running balances,10,each,core Derpish,1
+ledger,running balances,11,numbered from,core Derpish,1
+ledger,running balances,12,each,core Derpish,1
+ledger,running balances,13,held when,core Derpish,1
+ledger,running balances,14,either,core Derpish,1
+ledger,running balances,15,either,core Derpish,1
+library-circulation,circulation report,1,each,core Derpish,1
+library-circulation,circulation report,2,count,core Derpish,1
+library-circulation,circulation report,3,more than,core Derpish,1
+library-circulation,circulation report,4,smallest of,core Derpish,1
+library-circulation,circulation report,5,either,core Derpish,1
+library-circulation,circulation report,6,is,core Derpish,1
+library-circulation,circulation report,7,group,core Derpish,1
+library-circulation,circulation report,8,each pile,core Derpish,1
+library-circulation,circulation report,9,either,core Derpish,1
+library-circulation,day is blank,1,field,core Derpish,1
+library-circulation,day is blank,2,is empty,core Derpish,1
+library-circulation,day is blank,3,read date,core Derpish,1
+library-circulation,day is blank,4,is,core Derpish,1
+library-circulation,day is blank,5,either,core Derpish,1
+library-circulation,day is blank,6,either,core Derpish,1
+library-circulation,day ready,1,day is blank,a pack's own word,1
+library-circulation,day ready,2,not,core Derpish,1
+library-circulation,due is blank,1,field,core Derpish,1
+library-circulation,due is blank,2,is empty,core Derpish,1
+library-circulation,due is blank,3,read date,core Derpish,1
+library-circulation,due is blank,4,is,core Derpish,1
+library-circulation,due is blank,5,either,core Derpish,1
+library-circulation,due is blank,6,either,core Derpish,1
+library-circulation,due ready,1,due is blank,a pack's own word,1
+library-circulation,due ready,2,not,core Derpish,1
+library-circulation,first entry,1,first of,core Derpish,1
+library-circulation,first seen,1,numbered from,core Derpish,1
+library-circulation,first seen,2,group,core Derpish,1
+library-circulation,first seen,3,values of,core Derpish,1
+library-circulation,first seen,4,each,core Derpish,1
+library-circulation,first seen,5,in order of,core Derpish,1
+library-circulation,first seen,6,each,core Derpish,1
+library-circulation,has day field,1,keys of,core Derpish,1
+library-circulation,has day field,2,is one of,core Derpish,1
+library-circulation,has due field,1,keys of,core Derpish,1
+library-circulation,has due field,2,is one of,core Derpish,1
+library-circulation,live ticket,1,field,core Derpish,1
+library-circulation,live ticket,2,is,core Derpish,1
+library-circulation,loan status,1,count,core Derpish,1
+library-circulation,loan status,2,is,core Derpish,1
+library-circulation,loan status,3,count where,core Derpish,1
+library-circulation,loan status,4,more than,core Derpish,1
+library-circulation,loan status,5,keep,core Derpish,1
+library-circulation,loan status,6,each,core Derpish,1
+library-circulation,loan status,7,largest of,core Derpish,1
+library-circulation,loan status,8,is,core Derpish,1
+library-circulation,loan status,9,any where,core Derpish,1
+library-circulation,loan status,10,unsure as,core Derpish,1
+library-circulation,loan status,11,keep,core Derpish,1
+library-circulation,loan status,12,keep,core Derpish,1
+library-circulation,loan status,13,count,core Derpish,1
+library-circulation,loan status,14,is,core Derpish,1
+library-circulation,loan status,15,keep,core Derpish,1
+library-circulation,loan status,16,keep,core Derpish,1
+library-circulation,loan status,17,count,core Derpish,1
+library-circulation,loan status,18,is,core Derpish,1
+library-circulation,loan status,19,count where,core Derpish,1
+library-circulation,loan status,20,more than,core Derpish,1
+library-circulation,loan status,21,keep,core Derpish,1
+library-circulation,loan status,22,each,core Derpish,1
+library-circulation,loan status,23,largest of,core Derpish,1
+library-circulation,loan status,24,is,core Derpish,1
+library-circulation,loan status,25,any where,core Derpish,1
+library-circulation,loan status,26,unsure as,core Derpish,1
+library-circulation,loan status,27,keep,core Derpish,1
+library-circulation,loan status,28,each,core Derpish,1
+library-circulation,loan status,29,count different,core Derpish,1
+library-circulation,loan status,30,is,core Derpish,1
+library-circulation,loan status,31,first of,core Derpish,1
+library-circulation,loan status,32,is before,core Derpish,1
+library-circulation,loan status,33,either,core Derpish,1
+library-circulation,loan status,34,count,core Derpish,1
+library-circulation,loan status,35,is,core Derpish,1
+library-circulation,loan status,36,either,core Derpish,1
+library-circulation,loan status,37,each,core Derpish,1
+library-circulation,loan status,38,smallest of,core Derpish,1
+library-circulation,loan status,39,each,core Derpish,1
+library-circulation,loan status,40,count different,core Derpish,1
+library-circulation,loan status,41,is,core Derpish,1
+library-circulation,loan status,42,first of,core Derpish,1
+library-circulation,loan status,43,is before,core Derpish,1
+library-circulation,loan status,44,unsure as,core Derpish,1
+library-circulation,loan status,45,either,core Derpish,1
+library-circulation,loan status,46,is before,core Derpish,1
+library-circulation,loan status,47,unsure as,core Derpish,1
+library-circulation,loan status,48,either,core Derpish,1
+library-circulation,loan status,49,unsure as,core Derpish,1
+library-circulation,loan status,50,either,core Derpish,1
+library-circulation,loan status,51,unsure as,core Derpish,1
+library-circulation,loan status,52,either,core Derpish,1
+library-circulation,loan status,53,either,core Derpish,1
+library-circulation,loan status,54,either,core Derpish,1
+library-circulation,loan status,55,either,core Derpish,1
+library-circulation,loan status,56,unsure as,core Derpish,1
+library-circulation,loan status,57,either,core Derpish,1
+library-circulation,loan status,58,either,core Derpish,1
+library-circulation,loan status,59,either,core Derpish,1
+library-circulation,loan status,60,either,core Derpish,1
+library-circulation,loan status,61,either,core Derpish,1
+library-circulation,loan status,62,either,core Derpish,1
+library-circulation,missing day field,1,has day field,a pack's own word,1
+library-circulation,missing day field,2,not,core Derpish,1
+library-circulation,missing due field,1,has due field,a pack's own word,1
+library-circulation,missing due field,2,not,core Derpish,1
+library-circulation,overdue at close,1,field,core Derpish,1
+library-circulation,overdue at close,2,field,core Derpish,1
+library-circulation,overdue at close,3,read date,core Derpish,1
+library-circulation,overdue at close,4,read date,core Derpish,1
+library-circulation,overdue at close,5,is empty,core Derpish,1
+library-circulation,overdue at close,6,is before,core Derpish,1
+library-circulation,overdue at close,7,either,core Derpish,1
+library-circulation,overdue at close,8,field,core Derpish,1
+library-circulation,overdue at close,9,read date,core Derpish,1
+library-circulation,overdue at close,10,is before,core Derpish,1
+library-circulation,overdue at close,11,either,core Derpish,1
+library-circulation,queue item,1,field,core Derpish,1
+library-circulation,queue place,1,field,core Derpish,1
+library-circulation,scan day,1,field,core Derpish,1
+library-circulation,scan day,2,read date,core Derpish,1
+library-circulation,scan due,1,field,core Derpish,1
+library-circulation,scan due,2,read date,core Derpish,1
+library-circulation,scan is back,1,scan kind,a pack's own word,1
+library-circulation,scan is back,2,is,core Derpish,1
+library-circulation,scan is out,1,scan kind,a pack's own word,1
+library-circulation,scan is out,2,is,core Derpish,1
+library-circulation,scan kind,1,field,core Derpish,1
+library-circulation,scan loan,1,field,core Derpish,1
+library-circulation,scan visible,1,scan day,a pack's own word,1
+library-circulation,scan visible,2,is before,core Derpish,1
+library-circulation,scan visible,3,not,core Derpish,1
+library-circulation,ticket number,1,field,core Derpish,1
+library-circulation,ticket reader,1,field,core Derpish,1
+library-circulation,valid scan loan,1,keys of,core Derpish,1
+library-circulation,valid scan loan,2,is one of,core Derpish,1
+library-circulation,valid scan loan,3,scan loan,a pack's own word,1
+library-circulation,valid scan loan,4,either,core Derpish,1
+library-circulation,valid scan loan,5,is empty,core Derpish,1
+library-circulation,valid scan loan,6,held when,core Derpish,1
+library-circulation,waiting readers,1,field,core Derpish,1
+library-circulation,waiting readers,2,field,core Derpish,1
+library-circulation,waiting readers,3,field,core Derpish,1
+library-circulation,waiting readers,4,keep,core Derpish,1
+library-circulation,waiting readers,5,in order of,core Derpish,1
+library-circulation,waiting readers,6,each,core Derpish,1
+library-circulation,waiting readers,7,first seen,a pack's own word,1
+library-circulation,waiting readers,8,not in,core Derpish,1
+library-circulation,waiting readers,9,first n of,core Derpish,1
+library-circulation,waiting readers,10,not in,core Derpish,1
+order-disputes,agreed units,1,each,core Derpish,1
+order-disputes,agreed units,2,largest of,core Derpish,1
+order-disputes,agreed units,3,keep,core Derpish,1
+order-disputes,agreed units,4,each,core Derpish,1
+order-disputes,agreed units,5,largest of,core Derpish,1
+order-disputes,agreed units,6,keep,core Derpish,1
+order-disputes,agreed units,7,each,core Derpish,1
+order-disputes,agreed units,8,count different,core Derpish,1
+order-disputes,agreed units,9,is,core Derpish,1
+order-disputes,agreed units,10,first of,core Derpish,1
+order-disputes,agreed units,11,unsure as,core Derpish,1
+order-disputes,agreed units,12,either,core Derpish,1
+order-disputes,agreed units,13,largest of,core Derpish,1
+order-disputes,agreed units,14,is,core Derpish,1
+order-disputes,agreed units,15,either,core Derpish,1
+order-disputes,agreed units,16,is,core Derpish,1
+order-disputes,agreed units,17,both,core Derpish,1
+order-disputes,agreed units,18,either,core Derpish,1
+order-disputes,invoice batch,1,group,core Derpish,1
+order-disputes,invoice batch,2,each pile,core Derpish,1
+order-disputes,invoice batch,3,each,core Derpish,1
+order-disputes,invoice batch,4,largest of,core Derpish,1
+order-disputes,invoice batch,5,is,core Derpish,1
+order-disputes,invoice batch,6,either,core Derpish,1
+order-disputes,invoice batch,7,count,core Derpish,1
+order-disputes,invoice batch,8,is,core Derpish,1
+order-disputes,invoice batch,9,either,core Derpish,1
+order-disputes,known revision,1,read revision,a pack's own word,1
+order-disputes,known revision,2,is whole number,core Derpish,1
+order-disputes,known units,1,is,core Derpish,1
+order-disputes,latest row,1,read revision,a pack's own word,1
+order-disputes,latest row,2,is whole number,core Derpish,1
+order-disputes,latest row,3,is,core Derpish,1
+order-disputes,latest row,4,either,core Derpish,1
+order-disputes,latest scan,1,scan minute,a pack's own word,1
+order-disputes,latest scan,2,is,core Derpish,1
+order-disputes,one invoice,1,group,core Derpish,1
+order-disputes,one invoice,2,each pile,core Derpish,1
+order-disputes,one invoice,3,values of,core Derpish,1
+order-disputes,one invoice,4,keep,core Derpish,1
+order-disputes,one invoice,5,add up,core Derpish,1
+order-disputes,one invoice,6,largest of,core Derpish,1
+order-disputes,one invoice,7,is,core Derpish,1
+order-disputes,one invoice,8,either,core Derpish,1
+order-disputes,one invoice,9,new row,core Derpish,1
+order-disputes,one invoice,10,with,core Derpish,1
+order-disputes,one invoice,11,each,core Derpish,1
+order-disputes,one invoice,12,largest of,core Derpish,1
+order-disputes,one invoice,13,is,core Derpish,1
+order-disputes,one invoice,14,either,core Derpish,1
+order-disputes,parcel key,1,keys of,core Derpish,1
+order-disputes,parcel key,2,is one of,core Derpish,1
+order-disputes,parcel key,3,unsure as,core Derpish,1
+order-disputes,parcel key,4,field,core Derpish,1
+order-disputes,parcel key,5,either,core Derpish,1
+order-disputes,parcel key,6,is empty,core Derpish,1
+order-disputes,parcel key,7,either,core Derpish,1
+order-disputes,parcel outcome,1,first of,core Derpish,1
+order-disputes,parcel outcome,2,parcel key,a pack's own word,1
+order-disputes,parcel outcome,3,is,core Derpish,1
+order-disputes,parcel outcome,4,each,core Derpish,1
+order-disputes,parcel outcome,5,largest of,core Derpish,1
+order-disputes,parcel outcome,6,is,core Derpish,1
+order-disputes,parcel outcome,7,each,core Derpish,1
+order-disputes,parcel outcome,8,count,core Derpish,1
+order-disputes,parcel outcome,9,is,core Derpish,1
+order-disputes,parcel outcome,10,keep,core Derpish,1
+order-disputes,parcel outcome,11,each,core Derpish,1
+order-disputes,parcel outcome,12,count different,core Derpish,1
+order-disputes,parcel outcome,13,is,core Derpish,1
+order-disputes,parcel outcome,14,first of,core Derpish,1
+order-disputes,parcel outcome,15,scan conflict,a pack's own word,1
+order-disputes,parcel outcome,16,either,core Derpish,1
+order-disputes,parcel outcome,17,either,core Derpish,1
+order-disputes,parcel outcome,18,either,core Derpish,1
+order-disputes,parcel outcome,19,either,core Derpish,1
+order-disputes,parcel results,1,group,core Derpish,1
+order-disputes,parcel results,2,each pile,core Derpish,1
+order-disputes,read order,1,whole number field,core Derpish,1
+order-disputes,read receipt,1,whole number field,core Derpish,1
+order-disputes,read revision,1,whole number field,core Derpish,1
+order-disputes,read units,1,whole number field,core Derpish,1
+order-disputes,scan conflict,1,is one of,core Derpish,1
+order-disputes,scan conflict,2,is one of,core Derpish,1
+order-disputes,scan conflict,3,is one of,core Derpish,1
+order-disputes,scan conflict,4,both,core Derpish,1
+order-disputes,scan conflict,5,unsure as,core Derpish,1
+order-disputes,scan conflict,6,unsure as,core Derpish,1
+order-disputes,scan conflict,7,unsure as,core Derpish,1
+order-disputes,scan conflict,8,unsure as,core Derpish,1
+order-disputes,scan conflict,9,either,core Derpish,1
+order-disputes,scan conflict,10,either,core Derpish,1
+order-disputes,scan conflict,11,either,core Derpish,1
+order-disputes,scan minute,1,whole number field,core Derpish,1
+order-disputes,scan state,1,look up,core Derpish,1
+order-disputes,scan state,2,is empty,core Derpish,1
+order-disputes,scan state,3,unsure as,core Derpish,1
+order-disputes,scan state,4,is one of,core Derpish,1
+order-disputes,scan state,5,unsure as,core Derpish,1
+order-disputes,scan state,6,either,core Derpish,1
+order-disputes,scan state,7,either,core Derpish,1
+parcel-returns,latest scan,1,scan minute,a pack's own word,1
+parcel-returns,latest scan,2,is,core Derpish,1
+parcel-returns,latest scans,1,in order of,core Derpish,1
+parcel-returns,latest scans,2,last of,core Derpish,1
+parcel-returns,latest scans,3,scan minute,a pack's own word,1
+parcel-returns,latest scans,4,keep,core Derpish,1
+parcel-returns,parcel outcome,1,latest scans,a pack's own word,1
+parcel-returns,parcel outcome,2,each,core Derpish,1
+parcel-returns,parcel outcome,3,count different,core Derpish,1
+parcel-returns,parcel outcome,4,is,core Derpish,1
+parcel-returns,parcel outcome,5,first of,core Derpish,1
+parcel-returns,parcel outcome,6,is one of,core Derpish,1
+parcel-returns,parcel outcome,7,is one of,core Derpish,1
+parcel-returns,parcel outcome,8,either,core Derpish,1
+parcel-returns,parcel outcome,9,is,core Derpish,1
+parcel-returns,parcel outcome,10,either,core Derpish,1
+parcel-returns,parcel outcome,11,either,core Derpish,1
+parcel-returns,parcel outcome,12,unsure as,core Derpish,1
+parcel-returns,parcel outcome,13,either,core Derpish,1
+parcel-returns,parcel outcome,14,count,core Derpish,1
+parcel-returns,parcel outcome,15,is,core Derpish,1
+parcel-returns,parcel outcome,16,unsure as,core Derpish,1
+parcel-returns,parcel outcome,17,either,core Derpish,1
+parcel-returns,scan minute,1,field,core Derpish,1
+parcel-returns,scan state,1,field,core Derpish,1
+population-health,came back within 30 days,1,within days,a pack's own word,1
+population-health,came through the er,1,field,core Derpish,1
+population-health,came through the er,2,is,core Derpish,1
+population-health,checked high risk members,1,set aside,core Derpish,1
+population-health,checked high risk members,2,field,core Derpish,1
+population-health,checked high risk members,3,field,core Derpish,1
+population-health,checked high risk members,4,high risk members,a pack's own word,1
+population-health,could have been prevented,1,field,core Derpish,1
+population-health,could have been prevented,2,is empty,core Derpish,1
+population-health,could have been prevented,3,not,core Derpish,1
+population-health,fill carry base,1,field,core Derpish,1
+population-health,fill carry base,2,minus,core Derpish,1
+population-health,fill carry base,3,first n of,core Derpish,1
+population-health,fill carry base,4,add up,core Derpish,1
+population-health,fill carry base,5,field,core Derpish,1
+population-health,fill carry base,6,fill offset,a pack's own word,1
+population-health,fill carry base,7,minus,core Derpish,1
+population-health,fill checked,1,fill start,a pack's own word,1
+population-health,fill checked,2,fill supply,a pack's own word,1
+population-health,fill checked,3,fill status,a pack's own word,1
+population-health,fill checked,4,days between,core Derpish,1
+population-health,fill checked,5,minus,core Derpish,1
+population-health,fill checked,6,plus,core Derpish,1
+population-health,fill checked,7,is,core Derpish,1
+population-health,fill checked,8,either,core Derpish,1
+population-health,fill offset,1,fill start,a pack's own word,1
+population-health,fill offset,2,days between,core Derpish,1
+population-health,fill shifted days,1,field,core Derpish,1
+population-health,fill shifted days,2,minus,core Derpish,1
+population-health,fill shifted days,3,first n of,core Derpish,1
+population-health,fill shifted days,4,add up,core Derpish,1
+population-health,fill shifted days,5,first n of,core Derpish,1
+population-health,fill shifted days,6,add up,core Derpish,1
+population-health,fill shifted days,7,first n of,core Derpish,1
+population-health,fill shifted days,8,largest of,core Derpish,1
+population-health,fill shifted days,9,plus,core Derpish,1
+population-health,fill shifted days,10,plus,core Derpish,1
+population-health,fill shifted days,11,minus,core Derpish,1
+population-health,fill shifted days,12,larger of,core Derpish,1
+population-health,fill shifted days,13,smaller of,core Derpish,1
+population-health,fill shifted days,14,minus,core Derpish,1
+population-health,fill shifted days,15,plus,core Derpish,1
+population-health,fill shifted days,16,larger of,core Derpish,1
+population-health,fill shifted end,1,field,core Derpish,1
+population-health,fill shifted end,2,first n of,core Derpish,1
+population-health,fill shifted end,3,add up,core Derpish,1
+population-health,fill shifted end,4,first n of,core Derpish,1
+population-health,fill shifted end,5,largest of,core Derpish,1
+population-health,fill shifted end,6,plus,core Derpish,1
+population-health,fill shifted end,7,minus,core Derpish,1
+population-health,fill shifted end,8,days after,core Derpish,1
+population-health,fill start,1,look up,core Derpish,1
+population-health,fill start,2,is empty,core Derpish,1
+population-health,fill start,3,held when,core Derpish,1
+population-health,fill start,4,read date,core Derpish,1
+population-health,fill status,1,look up,core Derpish,1
+population-health,fill status,2,is one of,core Derpish,1
+population-health,fill status,3,not,core Derpish,1
+population-health,fill status,4,held when,core Derpish,1
+population-health,fill supply,1,whole number field,core Derpish,1
+population-health,fill supply,2,less than,core Derpish,1
+population-health,fill supply,3,held when,core Derpish,1
+population-health,fill supply,4,more than,core Derpish,1
+population-health,fill supply,5,held when,core Derpish,1
+population-health,high risk members,1,keep,core Derpish,1
+population-health,is frail,1,field,core Derpish,1
+population-health,is frail,2,is one of,core Derpish,1
+population-health,is high risk,1,field,core Derpish,1
+population-health,is high risk,2,is one of,core Derpish,1
+population-health,is paid fill,1,fill status,a pack's own word,1
+population-health,is paid fill,2,is,core Derpish,1
+population-health,is unclassified year,1,keys of,core Derpish,1
+population-health,is unclassified year,2,is one of,core Derpish,1
+population-health,is unclassified year,3,not,core Derpish,1
+population-health,is unclassified year,4,field,core Derpish,1
+population-health,is unclassified year,5,is empty,core Derpish,1
+population-health,is unclassified year,6,either,core Derpish,1
+population-health,pdc shifted adherent,1,pdc shifted days,a pack's own word,1
+population-health,pdc shifted adherent,2,days between,core Derpish,1
+population-health,pdc shifted adherent,3,plus,core Derpish,1
+population-health,pdc shifted adherent,4,times,core Derpish,1
+population-health,pdc shifted adherent,5,times,core Derpish,1
+population-health,pdc shifted adherent,6,at least,core Derpish,1
+population-health,pdc shifted days,1,days between,core Derpish,1
+population-health,pdc shifted days,2,less than,core Derpish,1
+population-health,pdc shifted days,3,held when,core Derpish,1
+population-health,pdc shifted days,4,each,core Derpish,1
+population-health,pdc shifted days,5,add up,core Derpish,1
+population-health,pdc shifted days,6,keep,core Derpish,1
+population-health,pdc shifted days,7,in order of,core Derpish,1
+population-health,pdc shifted days,8,each,core Derpish,1
+population-health,pdc shifted days,9,numbered from,core Derpish,1
+population-health,pdc shifted days,10,each,core Derpish,1
+population-health,pdc shifted days,11,each,core Derpish,1
+population-health,pdc shifted days,12,add up,core Derpish,1
+population-health,pdc shifted days,13,minus,core Derpish,1
+population-health,pdc shifted days,14,minus,core Derpish,1
+population-health,pdc shifted days,15,plus,core Derpish,1
+population-health,pdc shifted days,16,plus,core Derpish,1
+population-health,pdc shifted end dates,1,each,core Derpish,1
+population-health,pdc shifted end dates,2,add up,core Derpish,1
+population-health,pdc shifted end dates,3,at least,core Derpish,1
+population-health,pdc shifted end dates,4,keep,core Derpish,1
+population-health,pdc shifted end dates,5,in order of,core Derpish,1
+population-health,pdc shifted end dates,6,each,core Derpish,1
+population-health,pdc shifted end dates,7,numbered from,core Derpish,1
+population-health,pdc shifted end dates,8,each,core Derpish,1
+population-health,pdc shifted end dates,9,each,core Derpish,1
+population-health,pdc shifted end dates,10,either,core Derpish,1
+population-health,pdc shifted ratio,1,pdc shifted days,a pack's own word,1
+population-health,pdc shifted ratio,2,days between,core Derpish,1
+population-health,pdc shifted ratio,3,plus,core Derpish,1
+population-health,pdc shifted ratio,4,out of,core Derpish,1
+rain-tank,check tank report,1,whole number field,core Derpish,1
+rain-tank,check tank report,2,whole number field,core Derpish,1
+rain-tank,check tank report,3,whole number field,core Derpish,1
+rain-tank,check tank report,4,whole number field,core Derpish,1
+rain-tank,check tank report,5,whole number field,core Derpish,1
+rain-tank,check tank report,6,whole number field,core Derpish,1
+rain-tank,check tank report,7,whole number field,core Derpish,1
+rain-tank,check tank report,8,minus,core Derpish,1
+rain-tank,check tank report,9,minus,core Derpish,1
+rain-tank,check tank report,10,minus,core Derpish,1
+rain-tank,check tank report,11,minus,core Derpish,1
+rain-tank,check tank report,12,minus,core Derpish,1
+rain-tank,check tank report,13,is,core Derpish,1
+rain-tank,check tank report,14,not,core Derpish,1
+rain-tank,check tank report,15,more than,core Derpish,1
+rain-tank,check tank report,16,more than,core Derpish,1
+rain-tank,check tank report,17,either,core Derpish,1
+rain-tank,check tank report,18,either,core Derpish,1
+rain-tank,check tank report,19,less than,core Derpish,1
+rain-tank,check tank report,20,less than,core Derpish,1
+rain-tank,check tank report,21,both,core Derpish,1
+rain-tank,check tank report,22,larger of,core Derpish,1
+rain-tank,check tank report,23,either,core Derpish,1
+rain-tank,check tank report,24,less than,core Derpish,1
+rain-tank,check tank report,25,held when,core Derpish,1
+rain-tank,check tank report,26,held when,core Derpish,1
+rain-tank,check tank report,27,held when,core Derpish,1
+rain-tank,check tank report,28,held when,core Derpish,1
+rain-tank,check tank report,29,more than,core Derpish,1
+rain-tank,check tank report,30,held when,core Derpish,1
+rain-tank,check tank report,31,more than,core Derpish,1
+rain-tank,check tank report,32,held when,core Derpish,1
+rain-tank,check tank report,33,less than,core Derpish,1
+rain-tank,check tank report,34,held when,core Derpish,1
+rain-tank,check tank report,35,less than,core Derpish,1
+rain-tank,check tank report,36,held when,core Derpish,1
+rain-tank,check tank report,37,less than,core Derpish,1
+rain-tank,check tank report,38,held when,core Derpish,1
+rain-tank,check tank report,39,less than,core Derpish,1
+rain-tank,check tank report,40,held when,core Derpish,1
+rain-tank,check tank report,41,less than,core Derpish,1
+rain-tank,check tank report,42,held when,core Derpish,1
+rain-tank,check tank report,43,less than,core Derpish,1
+rain-tank,check tank report,44,held when,core Derpish,1
+rain-tank,check tank report,45,less than,core Derpish,1
+rain-tank,check tank report,46,held when,core Derpish,1
+rain-tank,three day overflow,1,whole number field,core Derpish,1
+rain-tank,three day overflow,2,whole number field,core Derpish,1
+rain-tank,three day overflow,3,whole number field,core Derpish,1
+rain-tank,three day overflow,4,whole number field,core Derpish,1
+rain-tank,three day overflow,5,whole number field,core Derpish,1
+rain-tank,three day overflow,6,whole number field,core Derpish,1
+rain-tank,three day overflow,7,whole number field,core Derpish,1
+rain-tank,three day overflow,8,whole number field,core Derpish,1
+rain-tank,three day overflow,9,more than,core Derpish,1
+rain-tank,three day overflow,10,less than,core Derpish,1
+rain-tank,three day overflow,11,any of,core Derpish,1
+rain-tank,three day overflow,12,less than,core Derpish,1
+rain-tank,three day overflow,13,any of,core Derpish,1
+rain-tank,three day overflow,14,less than,core Derpish,1
+rain-tank,three day overflow,15,any of,core Derpish,1
+rain-tank,three day overflow,16,less than,core Derpish,1
+rain-tank,three day overflow,17,any of,core Derpish,1
+rain-tank,three day overflow,18,less than,core Derpish,1
+rain-tank,three day overflow,19,any of,core Derpish,1
+rain-tank,three day overflow,20,less than,core Derpish,1
+rain-tank,three day overflow,21,any of,core Derpish,1
+rain-tank,three day overflow,22,less than,core Derpish,1
+rain-tank,three day overflow,23,any of,core Derpish,1
+rain-tank,three day overflow,24,less than,core Derpish,1
+rain-tank,three day overflow,25,any of,core Derpish,1
+rain-tank,three day overflow,26,minus,core Derpish,1
+rain-tank,three day overflow,27,smaller of,core Derpish,1
+rain-tank,three day overflow,28,plus,core Derpish,1
+rain-tank,three day overflow,29,smaller of,core Derpish,1
+rain-tank,three day overflow,30,minus,core Derpish,1
+rain-tank,three day overflow,31,minus,core Derpish,1
+rain-tank,three day overflow,32,minus,core Derpish,1
+rain-tank,three day overflow,33,smaller of,core Derpish,1
+rain-tank,three day overflow,34,plus,core Derpish,1
+rain-tank,three day overflow,35,smaller of,core Derpish,1
+rain-tank,three day overflow,36,minus,core Derpish,1
+rain-tank,three day overflow,37,minus,core Derpish,1
+rain-tank,three day overflow,38,minus,core Derpish,1
+rain-tank,three day overflow,39,smaller of,core Derpish,1
+rain-tank,three day overflow,40,minus,core Derpish,1
+rain-tank,three day overflow,41,plus,core Derpish,1
+rain-tank,three day overflow,42,plus,core Derpish,1
+rain-tank,three day overflow,43,held when,core Derpish,1
+rain-tank,water left after three days,1,whole number field,core Derpish,1
+rain-tank,water left after three days,2,whole number field,core Derpish,1
+rain-tank,water left after three days,3,whole number field,core Derpish,1
+rain-tank,water left after three days,4,whole number field,core Derpish,1
+rain-tank,water left after three days,5,whole number field,core Derpish,1
+rain-tank,water left after three days,6,whole number field,core Derpish,1
+rain-tank,water left after three days,7,whole number field,core Derpish,1
+rain-tank,water left after three days,8,whole number field,core Derpish,1
+rain-tank,water left after three days,9,more than,core Derpish,1
+rain-tank,water left after three days,10,less than,core Derpish,1
+rain-tank,water left after three days,11,any of,core Derpish,1
+rain-tank,water left after three days,12,less than,core Derpish,1
+rain-tank,water left after three days,13,any of,core Derpish,1
+rain-tank,water left after three days,14,less than,core Derpish,1
+rain-tank,water left after three days,15,any of,core Derpish,1
+rain-tank,water left after three days,16,less than,core Derpish,1
+rain-tank,water left after three days,17,any of,core Derpish,1
+rain-tank,water left after three days,18,less than,core Derpish,1
+rain-tank,water left after three days,19,any of,core Derpish,1
+rain-tank,water left after three days,20,less than,core Derpish,1
+rain-tank,water left after three days,21,any of,core Derpish,1
+rain-tank,water left after three days,22,less than,core Derpish,1
+rain-tank,water left after three days,23,any of,core Derpish,1
+rain-tank,water left after three days,24,less than,core Derpish,1
+rain-tank,water left after three days,25,any of,core Derpish,1
+rain-tank,water left after three days,26,minus,core Derpish,1
+rain-tank,water left after three days,27,smaller of,core Derpish,1
+rain-tank,water left after three days,28,plus,core Derpish,1
+rain-tank,water left after three days,29,smaller of,core Derpish,1
+rain-tank,water left after three days,30,minus,core Derpish,1
+rain-tank,water left after three days,31,minus,core Derpish,1
+rain-tank,water left after three days,32,smaller of,core Derpish,1
+rain-tank,water left after three days,33,plus,core Derpish,1
+rain-tank,water left after three days,34,smaller of,core Derpish,1
+rain-tank,water left after three days,35,minus,core Derpish,1
+rain-tank,water left after three days,36,minus,core Derpish,1
+rain-tank,water left after three days,37,smaller of,core Derpish,1
+rain-tank,water left after three days,38,plus,core Derpish,1
+rain-tank,water left after three days,39,smaller of,core Derpish,1
+rain-tank,water left after three days,40,minus,core Derpish,1
+rain-tank,water left after three days,41,held when,core Derpish,1
+rain-tank,water left after use,1,whole number field,core Derpish,1
+rain-tank,water left after use,2,whole number field,core Derpish,1
+rain-tank,water left after use,3,whole number field,core Derpish,1
+rain-tank,water left after use,4,whole number field,core Derpish,1
+rain-tank,water left after use,5,more than,core Derpish,1
+rain-tank,water left after use,6,less than,core Derpish,1
+rain-tank,water left after use,7,any of,core Derpish,1
+rain-tank,water left after use,8,less than,core Derpish,1
+rain-tank,water left after use,9,any of,core Derpish,1
+rain-tank,water left after use,10,less than,core Derpish,1
+rain-tank,water left after use,11,any of,core Derpish,1
+rain-tank,water left after use,12,less than,core Derpish,1
+rain-tank,water left after use,13,any of,core Derpish,1
+rain-tank,water left after use,14,minus,core Derpish,1
+rain-tank,water left after use,15,smaller of,core Derpish,1
+rain-tank,water left after use,16,plus,core Derpish,1
+rain-tank,water left after use,17,smaller of,core Derpish,1
+rain-tank,water left after use,18,minus,core Derpish,1
+rain-tank,water left after use,19,held when,core Derpish,1
+rain-tank,water over full,1,whole number field,core Derpish,1
+rain-tank,water over full,2,whole number field,core Derpish,1
+rain-tank,water over full,3,whole number field,core Derpish,1
+rain-tank,water over full,4,whole number field,core Derpish,1
+rain-tank,water over full,5,more than,core Derpish,1
+rain-tank,water over full,6,less than,core Derpish,1
+rain-tank,water over full,7,any of,core Derpish,1
+rain-tank,water over full,8,less than,core Derpish,1
+rain-tank,water over full,9,any of,core Derpish,1
+rain-tank,water over full,10,less than,core Derpish,1
+rain-tank,water over full,11,any of,core Derpish,1
+rain-tank,water over full,12,less than,core Derpish,1
+rain-tank,water over full,13,any of,core Derpish,1
+rain-tank,water over full,14,minus,core Derpish,1
+rain-tank,water over full,15,smaller of,core Derpish,1
+rain-tank,water over full,16,minus,core Derpish,1
+rain-tank,water over full,17,held when,core Derpish,1
+rain-tank,water short over three days,1,whole number field,core Derpish,1
+rain-tank,water short over three days,2,whole number field,core Derpish,1
+rain-tank,water short over three days,3,whole number field,core Derpish,1
+rain-tank,water short over three days,4,whole number field,core Derpish,1
+rain-tank,water short over three days,5,whole number field,core Derpish,1
+rain-tank,water short over three days,6,whole number field,core Derpish,1
+rain-tank,water short over three days,7,whole number field,core Derpish,1
+rain-tank,water short over three days,8,whole number field,core Derpish,1
+rain-tank,water short over three days,9,more than,core Derpish,1
+rain-tank,water short over three days,10,less than,core Derpish,1
+rain-tank,water short over three days,11,any of,core Derpish,1
+rain-tank,water short over three days,12,less than,core Derpish,1
+rain-tank,water short over three days,13,any of,core Derpish,1
+rain-tank,water short over three days,14,less than,core Derpish,1
+rain-tank,water short over three days,15,any of,core Derpish,1
+rain-tank,water short over three days,16,less than,core Derpish,1
+rain-tank,water short over three days,17,any of,core Derpish,1
+rain-tank,water short over three days,18,less than,core Derpish,1
+rain-tank,water short over three days,19,any of,core Derpish,1
+rain-tank,water short over three days,20,less than,core Derpish,1
+rain-tank,water short over three days,21,any of,core Derpish,1
+rain-tank,water short over three days,22,less than,core Derpish,1
+rain-tank,water short over three days,23,any of,core Derpish,1
+rain-tank,water short over three days,24,less than,core Derpish,1
+rain-tank,water short over three days,25,any of,core Derpish,1
+rain-tank,water short over three days,26,minus,core Derpish,1
+rain-tank,water short over three days,27,smaller of,core Derpish,1
+rain-tank,water short over three days,28,plus,core Derpish,1
+rain-tank,water short over three days,29,smaller of,core Derpish,1
+rain-tank,water short over three days,30,minus,core Derpish,1
+rain-tank,water short over three days,31,minus,core Derpish,1
+rain-tank,water short over three days,32,minus,core Derpish,1
+rain-tank,water short over three days,33,smaller of,core Derpish,1
+rain-tank,water short over three days,34,plus,core Derpish,1
+rain-tank,water short over three days,35,smaller of,core Derpish,1
+rain-tank,water short over three days,36,minus,core Derpish,1
+rain-tank,water short over three days,37,minus,core Derpish,1
+rain-tank,water short over three days,38,minus,core Derpish,1
+rain-tank,water short over three days,39,smaller of,core Derpish,1
+rain-tank,water short over three days,40,plus,core Derpish,1
+rain-tank,water short over three days,41,smaller of,core Derpish,1
+rain-tank,water short over three days,42,minus,core Derpish,1
+rain-tank,water short over three days,43,plus,core Derpish,1
+rain-tank,water short over three days,44,plus,core Derpish,1
+rain-tank,water short over three days,45,held when,core Derpish,1
+rain-tank,water still short,1,whole number field,core Derpish,1
+rain-tank,water still short,2,whole number field,core Derpish,1
+rain-tank,water still short,3,whole number field,core Derpish,1
+rain-tank,water still short,4,whole number field,core Derpish,1
+rain-tank,water still short,5,more than,core Derpish,1
+rain-tank,water still short,6,less than,core Derpish,1
+rain-tank,water still short,7,any of,core Derpish,1
+rain-tank,water still short,8,less than,core Derpish,1
+rain-tank,water still short,9,any of,core Derpish,1
+rain-tank,water still short,10,less than,core Derpish,1
+rain-tank,water still short,11,any of,core Derpish,1
+rain-tank,water still short,12,less than,core Derpish,1
+rain-tank,water still short,13,any of,core Derpish,1
+rain-tank,water still short,14,minus,core Derpish,1
+rain-tank,water still short,15,smaller of,core Derpish,1
+rain-tank,water still short,16,plus,core Derpish,1
+rain-tank,water still short,17,smaller of,core Derpish,1
+rain-tank,water still short,18,minus,core Derpish,1
+rain-tank,water still short,19,held when,core Derpish,1
+receipt-replay,at newest,1,receipt rev,a pack's own word,1
+receipt-replay,at newest,2,is whole number,core Derpish,1
+receipt-replay,at newest,3,is,core Derpish,1
+receipt-replay,at newest,4,either,core Derpish,1
+receipt-replay,known revision,1,receipt rev,a pack's own word,1
+receipt-replay,known revision,2,is whole number,core Derpish,1
+receipt-replay,receipt key,1,field,core Derpish,1
+receipt-replay,receipt report,1,group,core Derpish,1
+receipt-replay,receipt report,2,each pile,core Derpish,1
+receipt-replay,receipt rev,1,whole number field,core Derpish,1
+receipt-replay,receipt units,1,whole number field,core Derpish,1
+receipt-replay,resolve receipt,1,each,core Derpish,1
+receipt-replay,resolve receipt,2,largest of,core Derpish,1
+receipt-replay,resolve receipt,3,keep,core Derpish,1
+receipt-replay,resolve receipt,4,each,core Derpish,1
+receipt-replay,resolve receipt,5,largest of,core Derpish,1
+receipt-replay,resolve receipt,6,keep,core Derpish,1
+receipt-replay,resolve receipt,7,each,core Derpish,1
+receipt-replay,resolve receipt,8,count different,core Derpish,1
+receipt-replay,resolve receipt,9,is,core Derpish,1
+receipt-replay,resolve receipt,10,first of,core Derpish,1
+receipt-replay,resolve receipt,11,either,core Derpish,1
+receipt-replay,resolve receipt,12,largest of,core Derpish,1
+receipt-replay,resolve receipt,13,is,core Derpish,1
+receipt-replay,resolve receipt,14,either,core Derpish,1
+receipt-replay,resolve receipt,15,is,core Derpish,1
+receipt-replay,resolve receipt,16,both,core Derpish,1
+receipt-replay,resolve receipt,17,either,core Derpish,1
+receipt-scope,group receipts,1,group,core Derpish,1
+receipt-scope,group receipts,2,each pile,core Derpish,1
+receipt-scope,group receipts,3,each,core Derpish,1
+receipt-scope,group receipts,4,largest of,core Derpish,1
+receipt-scope,group receipts,5,is,core Derpish,1
+receipt-scope,group receipts,6,either,core Derpish,1
+receipt-scope,group receipts,7,count,core Derpish,1
+receipt-scope,group receipts,8,is,core Derpish,1
+receipt-scope,group receipts,9,either,core Derpish,1
+receipt-scope,known revision,1,read revision,a pack's own word,1
+receipt-scope,known revision,2,is whole number,core Derpish,1
+receipt-scope,latest row,1,read revision,a pack's own word,1
+receipt-scope,latest row,2,is whole number,core Derpish,1
+receipt-scope,latest row,3,is,core Derpish,1
+receipt-scope,latest row,4,either,core Derpish,1
+receipt-scope,latest units,1,each,core Derpish,1
+receipt-scope,latest units,2,largest of,core Derpish,1
+receipt-scope,latest units,3,keep,core Derpish,1
+receipt-scope,latest units,4,each,core Derpish,1
+receipt-scope,latest units,5,largest of,core Derpish,1
+receipt-scope,latest units,6,keep,core Derpish,1
+receipt-scope,latest units,7,each,core Derpish,1
+receipt-scope,latest units,8,count different,core Derpish,1
+receipt-scope,latest units,9,is,core Derpish,1
+receipt-scope,latest units,10,first of,core Derpish,1
+receipt-scope,latest units,11,unsure as,core Derpish,1
+receipt-scope,latest units,12,either,core Derpish,1
+receipt-scope,latest units,13,largest of,core Derpish,1
+receipt-scope,latest units,14,is,core Derpish,1
+receipt-scope,latest units,15,either,core Derpish,1
+receipt-scope,latest units,16,is,core Derpish,1
+receipt-scope,latest units,17,both,core Derpish,1
+receipt-scope,latest units,18,either,core Derpish,1
+receipt-scope,one order,1,group,core Derpish,1
+receipt-scope,one order,2,each pile,core Derpish,1
+receipt-scope,one order,3,each,core Derpish,1
+receipt-scope,one order,4,largest of,core Derpish,1
+receipt-scope,one order,5,is,core Derpish,1
+receipt-scope,one order,6,either,core Derpish,1
+receipt-scope,read order,1,whole number field,core Derpish,1
+receipt-scope,read receipt,1,whole number field,core Derpish,1
+receipt-scope,read revision,1,whole number field,core Derpish,1
+receipt-scope,read units,1,whole number field,core Derpish,1
+reviewer-receipts,complete vote,1,finding id,a pack's own word,1
+reviewer-receipts,complete vote,2,review verdict,a pack's own word,1
+reviewer-receipts,complete vote,3,is empty,core Derpish,1
+reviewer-receipts,complete vote,4,is empty,core Derpish,1
+reviewer-receipts,complete vote,5,any of,core Derpish,1
+reviewer-receipts,complete vote,6,not,core Derpish,1
+reviewer-receipts,conflicting findings,1,every where,core Derpish,1
+reviewer-receipts,conflicting findings,2,every where,core Derpish,1
+reviewer-receipts,conflicting findings,3,both,core Derpish,1
+reviewer-receipts,conflicting findings,4,not,core Derpish,1
+reviewer-receipts,conflicting findings,5,group,core Derpish,1
+reviewer-receipts,conflicting findings,6,group,core Derpish,1
+reviewer-receipts,conflicting findings,7,values of,core Derpish,1
+reviewer-receipts,conflicting findings,8,values of,core Derpish,1
+reviewer-receipts,conflicting findings,9,every where,core Derpish,1
+reviewer-receipts,conflicting findings,10,every where,core Derpish,1
+reviewer-receipts,conflicting findings,11,both,core Derpish,1
+reviewer-receipts,conflicting findings,12,not,core Derpish,1
+reviewer-receipts,conflicting findings,13,each pile,core Derpish,1
+reviewer-receipts,conflicting findings,14,each pile,core Derpish,1
+reviewer-receipts,conflicting findings,15,keys of,core Derpish,1
+reviewer-receipts,conflicting findings,16,keys of,core Derpish,1
+reviewer-receipts,conflicting findings,17,not in,core Derpish,1
+reviewer-receipts,conflicting findings,18,not in,core Derpish,1
+reviewer-receipts,conflicting findings,19,keep,core Derpish,1
+reviewer-receipts,conflicting findings,20,held when,core Derpish,1
+reviewer-receipts,conflicting findings,21,every where,core Derpish,1
+reviewer-receipts,conflicting findings,22,every where,core Derpish,1
+reviewer-receipts,conflicting findings,23,both,core Derpish,1
+reviewer-receipts,conflicting findings,24,not,core Derpish,1
+reviewer-receipts,conflicting findings,25,held when,core Derpish,1
+reviewer-receipts,conflicting findings,26,held when,core Derpish,1
+reviewer-receipts,different votes,1,look up,core Derpish,1
+reviewer-receipts,different votes,2,look up,core Derpish,1
+reviewer-receipts,different votes,3,is,core Derpish,1
+reviewer-receipts,different votes,4,not,core Derpish,1
+reviewer-receipts,finding id,1,keys of,core Derpish,1
+reviewer-receipts,finding id,2,is one of,core Derpish,1
+reviewer-receipts,finding id,3,field,core Derpish,1
+reviewer-receipts,finding id,4,either,core Derpish,1
+reviewer-receipts,first vote,1,first of,core Derpish,1
+reviewer-receipts,first vote,2,review verdict,a pack's own word,1
+reviewer-receipts,one vote,1,each,core Derpish,1
+reviewer-receipts,one vote,2,count different,core Derpish,1
+reviewer-receipts,one vote,3,is,core Derpish,1
+reviewer-receipts,plain id,1,finding id,a pack's own word,1
+reviewer-receipts,plain id,2,first of,core Derpish,1
+reviewer-receipts,plain id,3,last of,core Derpish,1
+reviewer-receipts,plain id,4,is empty,core Derpish,1
+reviewer-receipts,plain id,5,is empty,core Derpish,1
+reviewer-receipts,plain id,6,any of,core Derpish,1
+reviewer-receipts,plain id,7,not,core Derpish,1
+reviewer-receipts,review verdict,1,keys of,core Derpish,1
+reviewer-receipts,review verdict,2,is one of,core Derpish,1
+reviewer-receipts,review verdict,3,field,core Derpish,1
+reviewer-receipts,review verdict,4,either,core Derpish,1
+service-hours,meter hour,1,whole number field,core Derpish,1
+service-hours,meter hour,2,is,core Derpish,1
+service-hours,meter hour,3,less than,core Derpish,1
+service-hours,meter hour,4,unsure as,core Derpish,1
+service-hours,meter hour,5,either,core Derpish,1
+service-hours,meter hour,6,either,core Derpish,1
+service-hours,service status,1,count,core Derpish,1
+service-hours,service status,2,is,core Derpish,1
+service-hours,service status,3,unsure as,core Derpish,1
+service-hours,service status,4,each,core Derpish,1
+service-hours,service status,5,largest of,core Derpish,1
+service-hours,service status,6,is,core Derpish,1
+service-hours,service status,7,newest of,core Derpish,1
+service-hours,service status,8,meter hour,a pack's own word,1
+service-hours,service status,9,group,core Derpish,1
+service-hours,service status,10,look up,core Derpish,1
+service-hours,service status,11,each,core Derpish,1
+service-hours,service status,12,largest of,core Derpish,1
+service-hours,service status,13,is,core Derpish,1
+service-hours,service status,14,count different,core Derpish,1
+service-hours,service status,15,is,core Derpish,1
+service-hours,service status,16,first of,core Derpish,1
+service-hours,service status,17,is,core Derpish,1
+service-hours,service status,18,minus,core Derpish,1
+service-hours,service status,19,less than,core Derpish,1
+service-hours,service status,20,unsure as,core Derpish,1
+service-hours,service status,21,more than,core Derpish,1
+service-hours,service status,22,is,core Derpish,1
+service-hours,service status,23,either,core Derpish,1
+service-hours,service status,24,either,core Derpish,1
+service-hours,service status,25,either,core Derpish,1
+service-hours,service status,26,either,core Derpish,1
+service-hours,service status,27,unsure as,core Derpish,1
+service-hours,service status,28,either,core Derpish,1
+service-hours,service status,29,either,core Derpish,1
+service-hours,service status,30,either,core Derpish,1
+service-hours,service status,31,either,core Derpish,1
+service-hours,service verdict,1,whole number field,core Derpish,1
+service-hours,service verdict,2,is,core Derpish,1
+service-hours,service verdict,3,is between,core Derpish,1
+service-hours,service verdict,4,unsure as,core Derpish,1
+service-hours,service verdict,5,either,core Derpish,1
+service-hours,service verdict,6,either,core Derpish,1
+solar,generation over capacity,1,whole number field,core Derpish,1
+solar,generation over capacity,2,whole number field,core Derpish,1
+solar,generation over capacity,3,whole number field,core Derpish,1
+solar,generation over capacity,4,whole number field,core Derpish,1
+solar,generation over capacity,5,more than,core Derpish,1
+solar,generation over capacity,6,less than,core Derpish,1
+solar,generation over capacity,7,any of,core Derpish,1
+solar,generation over capacity,8,less than,core Derpish,1
+solar,generation over capacity,9,less than,core Derpish,1
+solar,generation over capacity,10,any of,core Derpish,1
+solar,generation over capacity,11,more than,core Derpish,1
+solar,generation over capacity,12,more than,core Derpish,1
+solar,generation over capacity,13,both,core Derpish,1
+solar,generation over capacity,14,any of,core Derpish,1
+solar,generation over capacity,15,any of,core Derpish,1
+solar,generation over capacity,16,times,core Derpish,1
+solar,generation over capacity,17,times,core Derpish,1
+solar,generation over capacity,18,minus,core Derpish,1
+solar,generation over capacity,19,times,core Derpish,1
+solar,generation over capacity,20,times,core Derpish,1
+solar,generation over capacity,21,plus,core Derpish,1
+solar,generation over capacity,22,minus,core Derpish,1
+solar,generation over capacity,23,smaller of,core Derpish,1
+solar,generation over capacity,24,plus,core Derpish,1
+solar,generation over capacity,25,smaller of,core Derpish,1
+solar,generation over capacity,26,minus,core Derpish,1
+solar,generation over capacity,27,minus,core Derpish,1
+solar,generation over capacity,28,minus,core Derpish,1
+solar,generation over capacity,29,held when,core Derpish,1
+solar,load still short,1,whole number field,core Derpish,1
+solar,load still short,2,whole number field,core Derpish,1
+solar,load still short,3,whole number field,core Derpish,1
+solar,load still short,4,whole number field,core Derpish,1
+solar,load still short,5,more than,core Derpish,1
+solar,load still short,6,less than,core Derpish,1
+solar,load still short,7,any of,core Derpish,1
+solar,load still short,8,less than,core Derpish,1
+solar,load still short,9,less than,core Derpish,1
+solar,load still short,10,any of,core Derpish,1
+solar,load still short,11,more than,core Derpish,1
+solar,load still short,12,more than,core Derpish,1
+solar,load still short,13,both,core Derpish,1
+solar,load still short,14,any of,core Derpish,1
+solar,load still short,15,any of,core Derpish,1
+solar,load still short,16,times,core Derpish,1
+solar,load still short,17,times,core Derpish,1
+solar,load still short,18,minus,core Derpish,1
+solar,load still short,19,times,core Derpish,1
+solar,load still short,20,times,core Derpish,1
+solar,load still short,21,plus,core Derpish,1
+solar,load still short,22,minus,core Derpish,1
+solar,load still short,23,smaller of,core Derpish,1
+solar,load still short,24,plus,core Derpish,1
+solar,load still short,25,smaller of,core Derpish,1
+solar,load still short,26,minus,core Derpish,1
+solar,load still short,27,minus,core Derpish,1
+solar,load still short,28,minus,core Derpish,1
+solar,load still short,29,held when,core Derpish,1
+solar,stored energy left,1,whole number field,core Derpish,1
+solar,stored energy left,2,whole number field,core Derpish,1
+solar,stored energy left,3,whole number field,core Derpish,1
+solar,stored energy left,4,whole number field,core Derpish,1
+solar,stored energy left,5,more than,core Derpish,1
+solar,stored energy left,6,less than,core Derpish,1
+solar,stored energy left,7,any of,core Derpish,1
+solar,stored energy left,8,less than,core Derpish,1
+solar,stored energy left,9,less than,core Derpish,1
+solar,stored energy left,10,any of,core Derpish,1
+solar,stored energy left,11,more than,core Derpish,1
+solar,stored energy left,12,more than,core Derpish,1
+solar,stored energy left,13,both,core Derpish,1
+solar,stored energy left,14,any of,core Derpish,1
+solar,stored energy left,15,any of,core Derpish,1
+solar,stored energy left,16,times,core Derpish,1
+solar,stored energy left,17,times,core Derpish,1
+solar,stored energy left,18,minus,core Derpish,1
+solar,stored energy left,19,times,core Derpish,1
+solar,stored energy left,20,times,core Derpish,1
+solar,stored energy left,21,plus,core Derpish,1
+solar,stored energy left,22,minus,core Derpish,1
+solar,stored energy left,23,smaller of,core Derpish,1
+solar,stored energy left,24,plus,core Derpish,1
+solar,stored energy left,25,smaller of,core Derpish,1
+solar,stored energy left,26,minus,core Derpish,1
+solar,stored energy left,27,minus,core Derpish,1
+solar,stored energy left,28,minus,core Derpish,1
+solar,stored energy left,29,held when,core Derpish,1
+studio-suite,checked keep only,1,set aside,core Derpish,1
+studio-suite,checked keep only,2,field,core Derpish,1
+studio-suite,checked keep only,3,field,core Derpish,1
+studio-suite,checked keep only,4,keep only,a pack's own word,1
+studio-suite,checked leave out,1,set aside,core Derpish,1
+studio-suite,checked leave out,2,field,core Derpish,1
+studio-suite,checked leave out,3,field,core Derpish,1
+studio-suite,checked leave out,4,leave out,a pack's own word,1
+studio-suite,how many are like it,1,keep,core Derpish,1
+studio-suite,how many are like it,2,count,core Derpish,1
+studio-suite,how many are like it,3,count,core Derpish,1
+studio-suite,how many are like it,4,new row,core Derpish,1
+studio-suite,how many are like it,5,with,core Derpish,1
+studio-suite,is not the picked one,1,is the picked one,a pack's own word,1
+studio-suite,is not the picked one,2,not,core Derpish,1
+studio-suite,is the picked one,1,field,core Derpish,1
+studio-suite,is the picked one,2,is,core Derpish,1
+studio-suite,keep only,1,keep,core Derpish,1
+studio-suite,leave out,1,set aside,core Derpish,1
+studio-suite,leave out,2,field,core Derpish,1
+studio-suite,look one level down,1,keep,core Derpish,1
+studio-suite,look one level down,2,group,core Derpish,1
+studio-suite,look one level down,3,count each,core Derpish,1
+studio-suite,missing picked field,1,keys of,core Derpish,1
+studio-suite,missing picked field,2,is one of,core Derpish,1
+studio-suite,missing picked field,3,not,core Derpish,1
+studio-suite,next level of,1,field,core Derpish,1
+studio-suite,picked value ready,1,missing picked field,a pack's own word,1
+studio-suite,picked value ready,2,not,core Derpish,1
+studio-suite,picked value ready,3,is the picked one,a pack's own word,1
+studio-suite,picked value ready,4,not,core Derpish,1
+studio-suite,picked value ready,5,any of,core Derpish,1
+studio-suite,picked value ready,6,either,core Derpish,1
+tabletop,action roll,1,is a valid pool,a pack's own word,1
+tabletop,action roll,2,not,core Derpish,1
+tabletop,action roll,3,keep,core Derpish,1
+tabletop,action roll,4,count,core Derpish,1
+tabletop,action roll,5,at least,core Derpish,1
+tabletop,action roll,6,at least,core Derpish,1
+tabletop,action roll,7,keep,core Derpish,1
+tabletop,action roll,8,count,core Derpish,1
+tabletop,action roll,9,at least,core Derpish,1
+tabletop,action roll,10,either,core Derpish,1
+tabletop,action roll,11,either,core Derpish,1
+tabletop,action roll,12,either,core Derpish,1
+tabletop,action roll,13,held when,core Derpish,1
+tabletop,is a six,1,is,core Derpish,1
+tabletop,is a valid die,1,is whole number,core Derpish,1
+tabletop,is a valid die,2,either,core Derpish,1
+tabletop,is a valid die,3,is between,core Derpish,1
+tabletop,is a valid die,4,both,core Derpish,1
+tabletop,is a valid pool,1,keep,core Derpish,1
+tabletop,is a valid pool,2,count,core Derpish,1
+tabletop,is a valid pool,3,count,core Derpish,1
+tabletop,is a valid pool,4,is,core Derpish,1
+tabletop,is a valid pool,5,at least,core Derpish,1
+tabletop,is a valid pool,6,both,core Derpish,1
+tabletop,is middling,1,is one of,core Derpish,1
+tabletop,is scored,1,field,core Derpish,1
+tabletop,is scored,2,is one of,core Derpish,1
+tabletop,zero die action roll,1,every where,core Derpish,1
+tabletop,zero die action roll,2,count,core Derpish,1
+tabletop,zero die action roll,3,is,core Derpish,1
+tabletop,zero die action roll,4,either,core Derpish,1
+tabletop,zero die action roll,5,not,core Derpish,1
+tabletop,zero die action roll,6,smallest of,core Derpish,1
+tabletop,zero die action roll,7,is,core Derpish,1
+tabletop,zero die action roll,8,is one of,core Derpish,1
+tabletop,zero die action roll,9,either,core Derpish,1
+tabletop,zero die action roll,10,either,core Derpish,1
+tabletop,zero die action roll,11,held when,core Derpish,1
+ticketing,cancel offer,1,field,core Derpish,1
+ticketing,cancel offer,2,field,core Derpish,1
+ticketing,cancel offer,3,is,core Derpish,1
+ticketing,cancel offer,4,is,core Derpish,1
+ticketing,cancel offer,5,both,core Derpish,1
+ticketing,offer seats,1,waiting rank,a pack's own word,1
+ticketing,offer seats,2,field,core Derpish,1
+ticketing,offer seats,3,is whole number,core Derpish,1
+ticketing,offer seats,4,is whole number,core Derpish,1
+ticketing,offer seats,5,both,core Derpish,1
+ticketing,offer seats,6,either,core Derpish,1
+ticketing,offer seats,7,either,core Derpish,1
+ticketing,offer seats,8,at least,core Derpish,1
+ticketing,offer seats,9,at least,core Derpish,1
+ticketing,offer seats,10,both,core Derpish,1
+ticketing,offer seats,11,both,core Derpish,1
+ticketing,offer seats,12,not,core Derpish,1
+ticketing,offer seats,13,at least,core Derpish,1
+ticketing,offer seats,14,held when,core Derpish,1
+ticketing,offer seats,15,either,core Derpish,1
+ticketing,offer seats,16,minus,core Derpish,1
+ticketing,seat change,1,is,core Derpish,1
+ticketing,seat change,2,is,core Derpish,1
+ticketing,seat change,3,either,core Derpish,1
+ticketing,seat change,4,not,core Derpish,1
+ticketing,seat change,5,minus,core Derpish,1
+ticketing,seat change,6,plus,core Derpish,1
+ticketing,seat change,7,either,core Derpish,1
+ticketing,seat change,8,more than,core Derpish,1
+ticketing,seat change,9,more than,core Derpish,1
+ticketing,seat change,10,held when,core Derpish,1
+ticketing,seat change,11,held when,core Derpish,1
+ticketing,seat change,12,held when,core Derpish,1
+ticketing,seat counts,1,whole number field,core Derpish,1
+ticketing,seat counts,2,whole number field,core Derpish,1
+ticketing,seat counts,3,whole number field,core Derpish,1
+ticketing,seat counts,4,seats free,a pack's own word,1
+ticketing,seats free,1,is whole number,core Derpish,1
+ticketing,seats free,2,is whole number,core Derpish,1
+ticketing,seats free,3,is whole number,core Derpish,1
+ticketing,seats free,4,both,core Derpish,1
+ticketing,seats free,5,both,core Derpish,1
+ticketing,seats free,6,either,core Derpish,1
+ticketing,seats free,7,either,core Derpish,1
+ticketing,seats free,8,either,core Derpish,1
+ticketing,seats free,9,minus,core Derpish,1
+ticketing,seats free,10,minus,core Derpish,1
+ticketing,seats free,11,at least,core Derpish,1
+ticketing,seats free,12,at least,core Derpish,1
+ticketing,seats free,13,at least,core Derpish,1
+ticketing,seats free,14,both,core Derpish,1
+ticketing,seats free,15,both,core Derpish,1
+ticketing,seats free,16,not,core Derpish,1
+ticketing,seats free,17,held when,core Derpish,1
+ticketing,seats free,18,not,core Derpish,1
+ticketing,seats free,19,held when,core Derpish,1
+ticketing,seats free,20,is,core Derpish,1
+ticketing,seats free,21,either,core Derpish,1
+ticketing,seats free,22,is,core Derpish,1
+ticketing,seats free,23,either,core Derpish,1
+ticketing,seats free,24,is,core Derpish,1
+ticketing,seats free,25,either,core Derpish,1
+ticketing,ticket change,1,is whole number,core Derpish,1
+ticketing,ticket change,2,is whole number,core Derpish,1
+ticketing,ticket change,3,both,core Derpish,1
+ticketing,ticket change,4,either,core Derpish,1
+ticketing,ticket change,5,either,core Derpish,1
+ticketing,ticket change,6,at least,core Derpish,1
+ticketing,ticket change,7,at least,core Derpish,1
+ticketing,ticket change,8,at least,core Derpish,1
+ticketing,ticket change,9,both,core Derpish,1
+ticketing,ticket change,10,both,core Derpish,1
+ticketing,ticket change,11,both,core Derpish,1
+ticketing,ticket change,12,not,core Derpish,1
+ticketing,ticket change,13,is,core Derpish,1
+ticketing,ticket change,14,is,core Derpish,1
+ticketing,ticket change,15,either,core Derpish,1
+ticketing,ticket change,16,not,core Derpish,1
+ticketing,ticket change,17,is empty,core Derpish,1
+ticketing,ticket change,18,keep,core Derpish,1
+ticketing,ticket change,19,keep,core Derpish,1
+ticketing,ticket change,20,each,core Derpish,1
+ticketing,ticket change,21,each,core Derpish,1
+ticketing,ticket change,22,each,core Derpish,1
+ticketing,ticket change,23,is one of,core Derpish,1
+ticketing,ticket change,24,is one of,core Derpish,1
+ticketing,ticket change,25,not,core Derpish,1
+ticketing,ticket change,26,both,core Derpish,1
+ticketing,ticket change,27,not,core Derpish,1
+ticketing,ticket change,28,is one of,core Derpish,1
+ticketing,ticket change,29,both,core Derpish,1
+ticketing,ticket change,30,both,core Derpish,1
+ticketing,ticket change,31,seat change,a pack's own word,1
+ticketing,ticket change,32,held when,core Derpish,1
+ticketing,ticket change,33,held when,core Derpish,1
+ticketing,ticket change,34,held when,core Derpish,1
+ticketing,ticket change,35,held when,core Derpish,1
+ticketing,ticket change,36,held when,core Derpish,1
+ticketing,ticket change,37,is,core Derpish,1
+ticketing,ticket change,38,new row,core Derpish,1
+ticketing,ticket change,39,with,core Derpish,1
+ticketing,ticket change,40,with,core Derpish,1
+ticketing,ticket change,41,new row,core Derpish,1
+ticketing,ticket change,42,values of,core Derpish,1
+ticketing,ticket change,43,new row,core Derpish,1
+ticketing,ticket change,44,values of,core Derpish,1
+ticketing,ticket change,45,plus,core Derpish,1
+ticketing,ticket change,46,not in,core Derpish,1
+ticketing,ticket change,47,plus,core Derpish,1
+ticketing,ticket change,48,either,core Derpish,1
+ticketing,ticket change,49,either,core Derpish,1
+ticketing,ticket id,1,field,core Derpish,1
+ticketing,ticket is active,1,ticket status,a pack's own word,1
+ticketing,ticket is active,2,is,core Derpish,1
+ticketing,ticket is retired,1,ticket status,a pack's own word,1
+ticketing,ticket is retired,2,is,core Derpish,1
+ticketing,ticket status,1,field,core Derpish,1
+ticketing,waiting line,1,in order of,core Derpish,1
+ticketing,waiting rank,1,field,core Derpish,1
+willows,is risky,1,is one of,core Derpish,1
+willows,is safe,1,according to,core Derpish,1
+willows,is safe,2,field,core Derpish,1
+willows,is safe,3,is one of,core Derpish,1
+willows,place status,1,is risky,a pack's own word,1
+willows,place status,2,is safe,a pack's own word,1
+willows,place status,3,either,core Derpish,1
+willows,place status,4,either,core Derpish,1

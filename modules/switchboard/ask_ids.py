@@ -40,7 +40,7 @@ class Journal:
             ).fetchone()
             state, current_attempt = previous or ("", 0)
             rule = self.moves.get((state, event))
-            if rule is None or (attempt is not None and attempt != current_attempt):
+            if rule is None or (event == "claim" and attempt is None) or (attempt is not None and attempt != current_attempt):
                 return None
             if rule["needs_ref"] == "yes" and (attempt is None or not result_ref.strip()):
                 raise ValueError("completion requires the claimed attempt and a receipt reference")
@@ -78,13 +78,13 @@ def main():
     parser.add_argument("database", type=Path)
     commands = parser.add_subparsers(dest="event", required=True)
     commands.add_parser("history")
-    for event in ("wait", "ready", "retry", "finish", "fail", "run"):
+    for event in ("wait", "ready", "retry", "recover", "finish", "fail", "run"):
         command = commands.add_parser(event)
         command.add_argument("ask_id")
         command.add_argument("recipient")
-        if event in ("finish", "fail", "retry", "run"):
+        if event in ("finish", "fail", "retry", "recover", "run"):
             command.add_argument("attempt", type=int)
-        if event in ("finish", "fail", "retry", "run"):
+        if event in ("finish", "fail", "retry", "recover", "run"):
             command.add_argument("result_ref")
         if event == "run":
             command.add_argument("worker", nargs=argparse.REMAINDER)

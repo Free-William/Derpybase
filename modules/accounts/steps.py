@@ -26,11 +26,21 @@ def _csv(name, rows_dir=None):
 
 def plan(task_kind, rows_dir=None, handoffs=None):
     """The task's steps in order, each with who does it now. A handoff to someone can_do doesn't allow is refused."""
-    steps = sorted((dict(s) for s in _csv("steps.csv", rows_dir) if s["task_kind"] == task_kind), key=lambda s: int(s["order"]))
+    all_rows = _csv("steps.csv", rows_dir)
+    all_kinds = {s["task_kind"] for s in all_rows}
+    steps = sorted((dict(s) for s in all_rows if s["task_kind"] == task_kind), key=lambda s: int(s["order"]))
     if not steps:
         raise ValueError("no steps for task kind %r" % task_kind)
     moves = handoffs if handoffs is not None else _csv("handoffs.csv", rows_dir)
+    seen_moves = set()
     for h in moves:
+        # C112 F05: mirror close.py ENT-04 — refuse unknown task_kind typos and duplicate handoffs for one step
+        if h.get("task_kind") not in all_kinds:
+            raise ValueError("handoff names unknown task kind %r" % (h.get("task_kind"),))
+        key = (h["task_kind"], h["step"])
+        if key in seen_moves:
+            raise ValueError("more than one handoff for %s.%s" % key)
+        seen_moves.add(key)
         if h["task_kind"] != task_kind:
             continue
         hits = [s for s in steps if s["step"] == h["step"]]
@@ -82,6 +92,15 @@ def resume(state, tools, receipt, person_fn=None, **decision):
         ok, detail = person_fn(state["ctx"], **decision)
     else:
         ok, detail = bool(decision.get("ok")), decision.get("detail", "done by a person")
+        if ok and s["tool"]:
+            # a tool step handed to a person: the person vouches, and the step's own check still runs and still fills
+            # what later steps need, so a handoff can add a pair of eyes but never skip a check (break-it DSAR-04)
+            fn = tools.get(s["tool"])
+            if fn is None:
+                ok, detail = False, "tool %s isn't registered" % s["tool"]
+            else:
+                checked, why = fn(state["ctx"])
+                ok, detail = checked, "%s; check: %s" % (detail, why)
     receipt(s, "pass" if ok else "fail", detail)
     state.setdefault("log", []).append((s["step"], "person", ok, detail))
     if not ok:

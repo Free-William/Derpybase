@@ -1,0 +1,8 @@
+id,left,right,keys,cardinality,about
+gw_month_member,gw-month,gw-member,member=member,many to one,Every member month belongs to one member (the star's main arm)
+gw_year_member,gw-year,gw-member,member=member,many to one,Member years meet the same key at their own grain: risk is never added up across months
+gw_stays_member,gw-stays,gw-member,member=member,many to one,Each stay belongs to one member
+gw_facts_member,gw-facts,gw-member,member=member,many to one,"The tall side hangs off the member key, so any fact (heart failure since 2023, a flu shot) filters the star"
+gw_family_member,gw-family,gw-member,member=member,many to one,The link's own end
+gw_family_relative,gw-family,gw-member,relative=member,many to one,"The relative's end: the same members in a second role, the edge of the network"
+gw_care_member,gw-care,gw-member,member=member,many to one,Each care-team link belongs to one member

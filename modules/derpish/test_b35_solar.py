@@ -36,7 +36,7 @@ class Solar(unittest.TestCase):
         for key in PROGRAMS:
             row = lang.programs[key]
             self.assertEqual((row['approval'], row['origin'], row['approved_by']), ('proposed', 'inferred', ''))
-            programs.append((key, compiler.load_python(lang, *key), compiler.checked_sql(db, 't', lang, *key, data='sandbox')))
+            programs.append((key, compiler.load_python(lang, *key, data="sandbox"), compiler.checked_sql(db, 't', lang, *key, data='sandbox')))
 
         for values in [(20, 0, 1, 1), (20, 21, 0, 0), (20, 0, -1, 0), (20, 0, 0, 0.5)]:
             line = dict(zip(('capacity', 'opening', 'generation', 'load'), values))

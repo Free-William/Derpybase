@@ -93,16 +93,35 @@ def plan(d, today=None):
     return new
 
 
+def source(root, name):
+    base = os.path.realpath(root)
+    path = os.path.realpath(os.path.join(base, name))
+    if os.path.isabs(name) or os.path.commonpath([base, path]) != base or not os.path.isfile(path):
+        raise ValueError("missing or outside repository: " + name)
+    return path
+
+
 def run_recipe(r, root=ROOT):
-    rows = read(os.path.join(root, r["file"]))
+    with open(source(root, r["file"]), newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        where = r["where_column"].split("|")
+        values = r["where_value"].split("|") if len(where) > 1 else [r["where_value"]]
+        if len(where) != len(values):
+            raise ValueError("filter column/value count mismatch")
+        for key in where + [r.get("column")]:
+            if key and key not in (reader.fieldnames or []):
+                raise ValueError("missing column " + key)
+        rows = list(reader)
     if r["where_column"]:
-        rows = [x for x in rows if x.get(r["where_column"]) == r["where_value"]]
+        rows = [x for x in rows if all(x[k] == v for k, v in zip(where, values))]
     if r["op"] == "count":
         return str(len(rows))
     if r["op"] == "sum":
         return str(sum(int(x[r["column"]]) for x in rows))
     if r["op"] == "value":
-        return rows[0][r["column"]] if rows else ""
+        if len(rows) != 1:
+            raise ValueError("value requires exactly one row")
+        return rows[0][r["column"]]
     raise ValueError("unknown op " + r["op"])
 
 
@@ -110,14 +129,12 @@ def reproduce(d, today=None, root=ROOT):
     """Rerun every recipe and fill pending reproduction checks. Returns [(claim, got, expect)]."""
     today = today or datetime.date.today().isoformat()
     out = []
-    recipes = {r["claim"]: r for r in d["reproduce"]}
-    for c in d["checks"]:
-        r = recipes.get(c["claim"])
-        if c["need"] != "reproduction" or r is None:
-            continue
+    for r in d["reproduce"]:
         got = run_recipe(r, root)
-        out.append((c["claim"], got, r["expect"]))
-        if c["verdict"] == "pending":
+        out.append((r["claim"], got, r["expect"]))
+        for c in d["checks"]:
+            if c["claim"] != r["claim"] or c["need"] != "reproduction" or c["verdict"] != "pending":
+                continue
             c.update(checked_by="tool", verdict="stands" if got == r["expect"] else "wrong",
                      evidence="rows/reproduce.csv %s %s: got %s, claim says %s" % (r["op"], r["file"], got,
                                                                                   r["expect"]), date=today)
@@ -133,13 +150,16 @@ def sign(d, claim, need, family, verdict, evidence, today=None):
         raise ValueError("unknown family %s" % family)
     if verdict not in VERDICTS:
         raise ValueError("verdict must be stands, wrong or refused")
-    if not evidence:
+    if not evidence.strip():
         raise ValueError("a check needs evidence (for a refusal, the reason)")
     rows = [c for c in d["checks"] if c["claim"] == claim and c["need"] == need]
     if not rows:
         raise ValueError("no check row for %s %s (run plan first)" % (claim, need))
     row = next((c for c in rows if c["verdict"] == "pending"), None)
-    if family == rows[0]["refuse_family"]:
+    maker = next((cl for cl in d["claims"] if cl["claim"] == claim), None)
+    if not maker or not maker["quote"].strip() or any(c["refuse_family"] != maker["made_by"] for c in rows):
+        raise ValueError("missing claim, blank quote or inconsistent maker")
+    if family == maker["made_by"]:
         raise ValueError("refused: %s made %s, so %s cannot check it" % (family, claim, family))
     if fams[family]["kind"] not in kinds.get(need, []):
         raise ValueError("refused: %s needs a checker of kind %s, %s is a %s" % (
@@ -200,10 +220,13 @@ def check(d, root=ROOT, stops=False):
             e.append(("CL3", cl["claim"], "stakes kind %s is not in rules/stakes.csv" % cl["stakes_kind"]))
         if cl["made_by"] not in fams:
             e.append(("CL3", cl["claim"], "maker family %s is not in rules/families.csv" % cl["made_by"]))
-        path = os.path.join(root, cl["where"])
-        if not os.path.exists(path):
+        try:
+            path = source(root, cl["where"])
+        except ValueError:
             e.append(("CL10", cl["claim"], "where %s does not exist" % cl["where"]))
-        elif not cl["quote"] or cl["quote"] not in open(path, encoding="utf-8").read():
+        else:
+            if cl["quote"].strip() and cl["quote"] in open(path, encoding="utf-8").read():
+                continue
             e.append(("CL10", cl["claim"], "the quote is no longer in %s: the doc changed, so recheck the claim"
                       % cl["where"]))
     have = {(c["claim"], c["need"]) for c in d["checks"]}
@@ -226,7 +249,7 @@ def check(d, root=ROOT, stops=False):
             elif fams.get(c["checked_by"], {}).get("kind") not in need_kinds.get(c["need"], []):
                 e.append(("CL6", c["claim"], "%s check by %s, a checker kind it does not accept" % (
                     c["need"], c["checked_by"] or "nobody")))
-            if not c["evidence"]:
+            if not c["evidence"].strip():
                 e.append(("CL6", c["claim"], "a %s check has no evidence or reason" % c["verdict"]))
         if c["verdict"] == "wrong":
             e.append(("CL7", c["claim"], "the check found the claim wrong: fix the doc, then the claim row"))
@@ -245,8 +268,12 @@ def check(d, root=ROOT, stops=False):
             e.append(("CL8", r["claim"], "unknown op %s" % r["op"]))
             continue
         if any(x["claim"] == r["claim"] and x["need"] == "reproduction" and x["verdict"] == "stands"
-               and x["checked_by"] == "tool" for x in d["checks"]):
-            got = run_recipe(r, root)
+               for x in d["checks"]):
+            try:
+                got = run_recipe(r, root)
+            except (OSError, ValueError, KeyError, TypeError, csv.Error) as err:
+                e.append(("CL8", r["claim"], str(err)))
+                continue
             if got != r["expect"]:
                 e.append(("CL8", r["claim"], "no longer reproduces: got %s, claim says %s" % (got, r["expect"])))
     left = unchecked(d)
@@ -287,7 +314,7 @@ def main(argv):
         return 1 if bad else 0
     if cmd == "sign":
         try:
-            sign(d, *argv[1:6])
+            sign(d, *argv[1:5], " ".join(argv[5:]))
         except (ValueError, TypeError) as x:
             print("sign: %s" % x)
             return 1

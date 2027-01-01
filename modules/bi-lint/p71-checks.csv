@@ -1,0 +1,9 @@
+finding,regression,master,fixed
+LINT-01,test_lint01,red,green
+LINT-02,test_lint02,red,green
+LINT-03,test_lint03,red,green
+LINT-04,test_lint04,red,green
+LINT-05,test_lint05,red,green
+LINT-06,test_lint06,red,green
+LINT-07,test_lint07,red,green
+LINT-08,test_lint08,red,green

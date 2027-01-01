@@ -77,7 +77,21 @@ main{position:relative;height:calc(100% - var(--h));display:grid;gap:14px;paddin
   :root[data-look=night] #card{max-height:46vh}
   .brand small,.all{display:none}
 }
-@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} header .looks{order:4;margin-left:auto} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
+@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} header .looks{order:4;margin-left:auto} header .takes{order:5} .takes button{padding:4px 8px;font-size:12px} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
+/* the zoom take: the house fills the stage; the room you point at is zoomed into, its story on its own wall */
+:root[data-take=zoom] body:not(.open) main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+:root[data-take=zoom] body:not(.open) #card{position:absolute;z-index:5;max-height:none;margin:0;overflow:auto;padding:16px 18px}
+:root[data-take=zoom] body:not(.open) #card .cols{display:block}
+:root[data-take=zoom] body:not(.open) #card h2{font-size:clamp(22px,2.2vw,32px)}
+:root[data-take=zoom] body:not(.open) #card .big{font-size:clamp(15px,1.15vw,18px)}
+:root[data-take=zoom] body:not(.open) #card.intro > :not(.kick):not(h2):not(.big){display:none}
+:root[data-take=zoom] #card{transition:opacity .18s}
+.takes{display:flex;border:2px solid var(--edge);border-radius:999px;overflow:hidden;flex:none}
+.takes button{border:0;background:none;padding:4px 10px;font-size:13px}
+.takes .short{display:none}
+.takes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:root[data-look=pixel] .takes{border-radius:0}
+@media (max-width:1600px){.takes .long{display:none}.takes .short{display:inline}}
 /* an open room: the house folds into a map (paper, pixel) or a rail (night); the room takes the space */
 #room{display:none;min-height:0;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);overflow:hidden;grid-template-rows:auto auto minmax(0,1fr)}
 body.open #room{display:grid}
@@ -167,6 +181,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   <a class="brand" href="./" aria-label="DERPYBase home">DERPYBase<small>For People and AI that make mistakes.</small></a>
   <nav id="parts" aria-label="The parts of the house"></nav>
   <span class="sp"></span>
+  <div class="takes" role="group" aria-label="How a room explains itself"></div>
   <div class="looks" role="group" aria-label="Look"></div>
   <a class="all" href="all.html" title="The long page: every part with its live windows and the guide">Everything on one page</a>
 </header>
@@ -212,6 +227,21 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     gpu();
   }
   lookBar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setLook(b.dataset.look); blip('toggle'); if (!state.open && !state.near) intro(); } });
+
+  // ---- takes: two heavily varied ways a room explains itself (takes.csv), remembered like the look ----
+  const TAKES = D.takes.map(t => t.take);
+  let take = new URLSearchParams(location.search).get('take');
+  try { take = TAKES.includes(take) ? take : localStorage.getItem('derpy-house-take'); } catch (e) {}
+  if (!TAKES.includes(take)) take = TAKES[0];
+  const takeBar = document.querySelector('.takes');
+  D.takes.forEach(t => takeBar.append(h('button', { type: 'button', 'data-take': t.take, title: t.about, 'aria-pressed': 'false', 'aria-label': t.name }, [h('span', { class: 'long' }, t.name), h('span', { class: 'short' }, t.short)])));
+  function setTake(t) {
+    take = t; document.documentElement.dataset.take = t;
+    takeBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.take === t)));
+    try { localStorage.setItem('derpy-house-take', t); } catch (e) {}
+    if (typeof zoomTo === 'function') { zoomTo(take === 'zoom' && state.near && !state.open ? state.near : null, true); placeCard(); }
+  }
+  takeBar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTake(b.dataset.take); blip('toggle'); } });
 
   // ---- the house, drawn from the rows ----
   const svg = $('house');
@@ -263,7 +293,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   const card = $('card'), nav = $('parts');
   R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour, title: r.name + ': ' + r.hint }, r.name)));
   function intro() {
-    card.style.removeProperty('--pc');
+    card.style.removeProperty('--pc'); card.classList.add('intro');
     card.replaceChildren(h('p', { class: 'kick' }, 'A Universal Data Curation System'),
       h('h2', {}, 'Every fact, meaning and decision as a row.'),
       h('p', { class: 'big' }, 'This is the whole of DERPYBase as one house. Point at a room to see what lives there; open it to try the real thing, running in your browser.'),
@@ -279,7 +309,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
       l.tribute ? h('p', { class: 'tribute' }, [l.tribute + ' ', h('a', { href: l.tribute_href, target: '_blank', rel: 'noopener' }, 'Its story ↗')]) : null]);
   }
   function show(r) {
-    card.style.setProperty('--pc', r.colour);
+    card.style.setProperty('--pc', r.colour); card.classList.remove('intro');
     const where = r.place === 'attic' ? 'The attic' : r.place === 'garage' ? 'The workshop' : 'Ground floor';
     card.replaceChildren(h('p', { class: 'kick' }, where + ' · ' + r.hint),
       h('h2', {}, [r.name, r.aside ? h('small', {}, ' ' + r.aside) : null]),
@@ -293,7 +323,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
 
   // ---- pointing and opening ----
-  const state = { near: null, open: null, idle: 0, demo: 0, pick: null };
+  const state = { near: null, open: null, idle: 0, demo: 0, pick: null, zoom: null };
   function near(id) {
     if (state.near === id) return;
     state.near = id; state.idle = performance.now();
@@ -301,9 +331,12 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     nav.querySelectorAll('button').forEach(b => b.classList.toggle('near', b.dataset.room === id));
     if (!state.open) (id ? show(byId[id]) : intro());
     if (id) walkTo(id);
+    if (take === 'zoom' && !state.open) zoomTo(id); placeCard();
   }
   svg.addEventListener('pointerover', e => { const g = e.target.closest('.room'); if (g && !state.open) near(g.dataset.room); });
-  svg.addEventListener('pointerleave', () => { if (!state.open) near(null); });
+  // leaving the house lets go of the room; in the zoom take the room's wall card counts as inside the house
+  svg.addEventListener('pointerleave', e => { if (!state.open && !(take === 'zoom' && card.contains(e.relatedTarget))) near(null); });
+  card.addEventListener('pointerleave', e => { if (take === 'zoom' && !state.open && !svg.contains(e.relatedTarget)) near(null); });
   svg.addEventListener('focusin', e => { const g = e.target.closest('.room'); if (g) near(g.dataset.room); });
   svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); });
   svg.addEventListener('keydown', e => { const g = e.target.closest('.room'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.room); } });
@@ -330,13 +363,14 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
       state.open = id; document.body.classList.add('open'); document.body.dataset.room = id;
       R.forEach(x => x.el.classList.toggle('near', x.room === id));
       nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.room === id); b.setAttribute('aria-current', b.dataset.room === id ? 'true' : 'false'); });
-      drawRoom(r, i);
+      zoomTo(null, true); placeCard(); drawRoom(r, i);
     });
     if (!fromAddress && location.hash !== hashFor(id, i)) history.pushState(null, '', hashFor(id, i));
     blip('open'); walkTo(id);
   }
   function close(fromAddress) {
     if (!state.open) return;
+    zoomTo(null, true);
     swap(() => {
       const was = state.open; state.open = null; document.body.classList.remove('open'); delete document.body.dataset.room;
       nav.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-current', 'false'); });
@@ -372,6 +406,45 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     $('back').addEventListener('click', () => close());
     pick(i);
   }
+
+  // ---- the zoom take: the drawing's viewBox eases to the room; the card sits on the room's wall ----
+  const BAND = .45, narrow = () => $('housewrap').getBoundingClientRect().width < 700;
+  const HOME = (() => { const v = svg.viewBox.baseVal; return [v.x, v.y, v.width, v.height]; })();
+  let zoomAnim = 0;
+  function zoomTarget(id) {
+    const r = id && byId[id]; if (!r) return HOME.slice();
+    // narrow stages keep the room in the top part and the card in a band below it (BAND of the height)
+    const el = svg.getBoundingClientRect(), top = narrow() ? 1 - BAND : 1, aspect = el.width / Math.max(1, el.height * top), pad = 26, b = r.box;
+    let w = b.w + 2 * pad, hh = b.h + 2 * pad;
+    if (w / hh < aspect) w = hh * aspect; else hh = w / aspect;
+    return [b.x + b.w / 2 - w / 2, b.y + b.h / 2 - hh / 2, w, hh / top];
+  }
+  function setVB(v) { svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); }
+  function zoomTo(id, now) {
+    cancelAnimationFrame(zoomAnim);
+    const to = zoomTarget(id), from = (() => { const v = svg.viewBox.baseVal; return [v.x, v.y, v.width, v.height]; })();
+    state.zoom = id || null;
+    if (now || calm()) { setVB(to); placeCard(); return; }
+    const t0 = performance.now(), T = 380;
+    (function step(t) { const k = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - k, 3);
+      setVB(from.map((f, i) => f + (to[i] - f) * e)); placeCard();
+      if (k < 1) zoomAnim = requestAnimationFrame(step); })(t0);
+  }
+  // where the card goes: the card take leaves it to the grid; the zoom take puts it on the room's wall (right part of
+  // the room, so the room's own drawing shows on the left), or, with no room, as a small note in the corner
+  function placeCard() {
+    const st = card.style;
+    if (take !== 'zoom' || state.open) { ['left', 'top', 'width', 'height'].forEach(k => st.removeProperty(k)); return; }
+    const m = $('housewrap').getBoundingClientRect(), main = document.querySelector('main').getBoundingClientRect();
+    const r = state.zoom && byId[state.zoom];
+    if (!r) { const w = Math.min(420, m.width - 24); st.left = (m.left - main.left + 12) + 'px'; st.width = w + 'px'; st.height = 'auto'; st.bottom = ''; st.top = (m.top - main.top + 12) + 'px'; return; }   // the sky corner: no room sits there
+    if (narrow()) { st.bottom = ''; st.left = (m.left - main.left + 8) + 'px'; st.width = (m.width - 16) + 'px'; st.top = (m.top - main.top + m.height * (1 - BAND) + 4) + 'px'; st.height = (m.height * BAND - 12) + 'px'; return; }
+    const ctm = svg.getScreenCTM(), b = r.box, p0 = new DOMPoint(b.x, b.y).matrixTransform(ctm), p1 = new DOMPoint(b.x + b.w, b.y + b.h).matrixTransform(ctm);
+    const rw = p1.x - p0.x, rh = p1.y - p0.y, w = Math.max(Math.min(300, m.width - 24), Math.min(560, rw * .56)), hh = Math.min(m.height - 24, Math.max(220, rh - 24));
+    const x = Math.max(m.left + 12, Math.min(m.right - 12 - w, p1.x - 12 - w)), y = Math.max(m.top + 12, Math.min(m.bottom - 12 - hh, p0.y + 12));
+    st.bottom = ''; st.left = (x - main.left) + 'px'; st.top = (y - main.top) + 'px'; st.width = w + 'px'; st.height = hh + 'px';
+  }
+  addEventListener('resize', () => { if (take === 'zoom' && !state.open) { zoomTo(state.zoom, true); } });
 
   // ---- the tiger: wanders the rooms when nobody is pointing ----
   const LADDER = 560, FLOOR = {};   // each place's floor is its rooms' floor row (rooms.csv floor)
@@ -481,9 +554,10 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
 
   setLook(look);
   intro();
+  setTake(take);
   fromAddress();
   addEventListener('hashchange', fromAddress); addEventListener('popstate', fromAddress);
-  window.HOUSE = { D, state, open, close, near, setLook, pos, path, proj, speak };
+  window.HOUSE = { D, state, open, close, near, setLook, setTake, zoomTo, pos, path, proj, speak };
 })();
 </script>
 </body>

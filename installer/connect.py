@@ -548,7 +548,15 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+        if not out.get("resting"):
+            out["ai_health"] = _guarded(ai_health_tick, derpy_home)
     return out
+
+
+def ai_health_tick(derpy_home):
+    majordomo_mod()  # add the existing module directory
+    import ai_health
+    return ai_health.tick(derpy_home)
 
 
 def majordomo_mod():

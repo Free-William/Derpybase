@@ -39,3 +39,24 @@ Notices go on the link, one for each meaningful transition. A notice counts as d
 - Duties live on one box. Moving a duty to another box (so that the monitor host itself is replaceable) is the next step. Until then, `derpy majordomo` warns when the monitor hasn't run for 15 minutes.
 
 Tests: `python -W error::ResourceWarning modules/majordomo/test_majordomo.py` (25 tests, four of them written by Antigravity on DERPY to break it; every fault is injected).
+
+### Local Ollama health check
+
+The existing non-resting link tick checks rows/ai-health.csv after wakes and voices.
+Both monitor and restart ship off. With monitor set to yes the tick runs a synchronous
+sweep at most daily by default. Allow time for model loads. A sweep can evict
+resident models and delay the next tick. It queries loopback tags and runs each
+matching rows/ai-probes.csv prompt on each distinct installed name. The wildcard
+covers all names. Answers match a whole alternative after trimming, case folding
+and removing one final period. An incorrect response is a scrambled warning,
+not a diagnosis. Unsupported models, timeouts and other HTTP failures can leave
+the check inconclusive. Only consecutive 500s on the same request flag server.
+
+See ai-health.jsonl in the local Derpy home for UTC times, duration, model,
+probe, phase, passed and flag. ai-health.last holds the latest completed status.
+With separate approval and restart set to yes, a flagged sweep permits one
+restart per due sweep and one verification sweep. Escalate only on a confirmed
+repeat failure. A refused restart records restart_failed. The Windows helper
+requires an unelevated current-session user install running standalone ollama
+serve on 127.0.0.1 port 11434. It starts with the tick's environment.
+Run python -m unittest test_ai_health in this directory for offline tests.

@@ -712,4 +712,7 @@ at,kind,ref,title
 2026-12-29T22:47:03Z,fork,fork:archetype-count,How many archetypes do we lock at the soft reset?
 2026-12-30,rule,process:68 P30,"Reworded: anything parked 'until X' goes into the tasks log when it is parked, with wake_on naming X in a form the sweep can test (pr:N, date:, item:ID=status, "
 2026-12-31,rule,process:69 P56,"Reworded: any decline or pause, not only a safety stop, says in the same reply exactly what the agent saw (file, line or input) and why; a suspected hole goes o"
+2026-12-31,rule,process:70 U6,"Reworded: the work itself (steps, decisions, findings, media) is rows too, not only rules, behaviour and config; anyone using the Derpy process does everything "
+2026-12-31,rule,process:71 P75,"New rule: wherever outside music, art, games or video are used, leave room to show off the makers by default (logos, callouts, links, pop-up facts) from credit "
+2026-12-31,rule,process:72 P76,"New rule: build with someone's music, art or voice only with a consent receipt row (own words, link, said, checked, covers, still active); a licence is permissi"
 2026-12-31T00:49:13Z,fork,fork:tongue-held-row-test,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"

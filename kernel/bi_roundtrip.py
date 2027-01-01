@@ -2762,6 +2762,8 @@ def _import_tom_like(ir, m):
         t = {"name": tj["name"], "description": tj.get("description"), "hidden": bool(tj.get("isHidden")),
              "source": d0.get("source") or _tom_source(tj), "columns": [], "measures": [], "hierarchies": [],
              "derpy": d0.get("derpy") or {}}
+        if tj.get("dataCategory"):
+            t["data_category"] = tj["dataCategory"]
         if "DERPY" in an and t["description"]:
             t["description"] = _strip_generated(t["description"], d0.get("derpy", {}).get("description"))
         label_cols = {}
@@ -2794,6 +2796,8 @@ def _import_tom_like(ir, m):
                 ir["inventory"]["unresolved"].append({
                     "item": "column %s.%s" % (t["name"], c["name"]),
                     "why": "DERPY date hint conflicts with Power BI type %s, kept native type" % cj["dataType"]})
+            if cj.get("isKey") in (True, "true"):
+                c["is_key"] = True
             _restore(c, pay, cj.get("description"))
             if c["caption"] == c["name"]:
                 c.pop("caption")
@@ -2819,6 +2823,8 @@ def _import_tom_like(ir, m):
             ms = {"name": mj["name"], "folder": (mj.get("displayFolder") or "").replace("\\", "/") or None,
                   "format": _tom_format(ir, mj, pay, "measure %s.%s" % (t["name"], mj["name"])), "hidden": bool(mj.get("isHidden")),
                   "expression": {"dax": expr}}
+            if mj.get("dataCategory"):
+                ms["data_category"] = mj["dataCategory"]
             _restore(ms, pay, mj.get("description"))
             t["measures"].append(ms)
         for ms in t["measures"]:

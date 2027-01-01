@@ -317,6 +317,30 @@ class RoundTrips(unittest.TestCase):
 
 
 class Imports(unittest.TestCase):
+    def test_native_categories_and_key_survive_bim_and_tmdl_import(self):
+        model = {"name": "Demo", "relationships": [], "tables": [{
+            "name": "Calendar", "data_category": "Time",
+            "columns": [{"name": "Day", "datatype": "date", "is_key": True},
+                        {"name": "Link", "datatype": "string", "data_category": "WebUrl"}],
+            "measures": [{"name": "Pic", "data_category": "ImageUrl",
+                          "expression": {"dax": '"https://example.invalid/a.png"'}}],
+        }]}
+        for kind in ("BIM", "TMDL"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                if kind == "BIM":
+                    imported = b.import_bim(b.to_bim(model))
+                else:
+                    b.write_tmdl(model, folder)
+                    imported = b.import_tmdl(folder)
+                self.assertEqual(imported["inventory"]["unresolved"], [])
+                table = b.to_bim(imported)["model"]["tables"][0]
+                columns = {c["name"]: c for c in table["columns"]}
+                self.assertEqual(table.get("dataCategory"), "Time")
+                self.assertIs(columns["Day"].get("isKey"), True)
+                self.assertFalse(columns["Link"].get("isKey"))
+                self.assertEqual(columns["Link"].get("dataCategory"), "WebUrl")
+                self.assertEqual(table["measures"][0].get("dataCategory"), "ImageUrl")
+
     def test_power_bi_inventory(self):
         ir = b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read(), "foreign_orchard.bim")
         inv = ir["inventory"]

@@ -503,3 +503,9 @@ def offer_text(d, box, inbox_hint="/work/majordomo-inbox"):
             "expires and the next agent is asked." % (
                 d["holder"], d["duty"], g, box, d["cp"], d["next_step"] or "none saved", d["brief"] or "none",
                 inbox_hint, d["holder"], d["duty"], g, g, g, d["cp"] + 1, g, inbox_hint))
+
+
+def ai_health_tick(derpy_home):
+    """Keep the optional health check within the installed Majordomo module."""
+    import ai_health
+    return ai_health.tick(derpy_home)

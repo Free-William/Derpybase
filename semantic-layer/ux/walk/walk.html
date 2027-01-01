@@ -47,7 +47,11 @@ select{background:#151937;border:1px solid var(--line);border-radius:8px;padding
 .dep{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}.dep input{flex:1;accent-color:var(--acc2)}
 #missed{font-size:12px;margin-top:4px;min-height:34px}#missed b{color:#ff4d4d}
 #legend{display:flex;gap:10px;margin-top:8px;font-size:11px;color:var(--sub);flex-wrap:wrap}#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-@media (max-width:900px){#side{display:none}#clock{min-width:0}}
+#sideToggle{display:none}
+@media (max-width:900px){
+  #sideToggle{display:block;position:fixed;right:10px;bottom:82px;z-index:9;background:#20263c;border:1px solid currentColor;border-radius:8px;padding:6px;cursor:pointer}
+  #side.open{display:block;width:min(90vw,390px);bottom:118px;overflow:auto;background:#141929;z-index:8}
+  #side{display:none}#clock{min-width:0}}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style></head><body>
 <div id="top"><h1>The walk <small>· Brain Carnival</small></h1><div id="trees" role="group" aria-label="Which tree"></div>
@@ -60,6 +64,7 @@ select{background:#151937;border:1px solid var(--line);border-radius:8px;padding
   <label class="dep">Stop the walks at depth <b id="depv"></b><input id="depth" type="range" min="1" step="1"></label><div id="missed" aria-live="polite"></div></div>
   <div id="now"></div></div>
 <div id="tip" role="tooltip"></div>
+<button id="sideToggle" aria-controls="side" aria-expanded="false">Finds and voices</button>
 <div id="bar"><button id="play" aria-label="Play">▶</button><input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Walk timeline"><div id="clock"></div></div>
 <script>
 const D = /*DATA*/null;
@@ -269,7 +274,13 @@ const D = /*DATA*/null;
   document.addEventListener('click', () => { if (state.pin) { state.pin = null; tipOff(); paint(); } });
 
   // ---- the rows drawer: each object draws its own data; hovering one lights the marks it feeds ----
-  function mini(vals, col) { const m = Math.max(1, ...vals), w = 100 / vals.length; return '<svg viewBox="0 0 100 34" preserveAspectRatio="none">' + vals.map((v, i) => '<rect x="' + (i * w + 0.6) + '" y="' + (34 - 32 * v / m) + '" width="' + (w - 1.2) + '" height="' + (32 * v / m) + '" fill="' + col + '" rx="1"/>').join('') + '</svg>'; }
+  function mini(vals, col) {
+    const m = Math.max(1, ...vals), w = 100 / vals.length, g = document.createElementNS(NS, 'svg');
+    g.setAttribute('viewBox', '0 0 100 34');
+    g.setAttribute('preserveAspectRatio', 'none');
+    vals.forEach((v, i) => el('rect', {x: i*w, y: 34-32*v/m, width: w*0.85, height: 32*v/m, fill: col, rx: 1}, g));
+    return g;
+  }
   const depthHist = []; D.nodes.forEach(n => depthHist[n.depth] = (depthHist[n.depth] || 0) + 1);
   const OBJ = [
     { id: 'nodes', name: 'nodes.csv', meta: D.nodes.length + ' asks, one row per branch, by depth', svg: mini(Array.from(depthHist, v => v || 0), '#9aa0cc'), match: () => true },
@@ -280,11 +291,17 @@ const D = /*DATA*/null;
     { id: 'gems', name: 'gem_scores.csv', meta: D.nodes.filter(n => n.gem).length + ' crossing ideas on branches, scored yes, later or no by ' + new Set(D.nodes.flatMap(n => n.gem ? n.gem.scores.map(s => s.by) : [])).size + ' blind scorers', svg: mini(['yes', 'later', 'no'].map(v => D.nodes.reduce((a, n) => a + (n.gem ? n.gem.scores.filter(s => s.build === v).length : 0), 0)), GEM), match: n => !!n.gem },
     { id: 'personas', name: 'personas.csv', meta: D.personas.map(p => p.persona).join(', '), svg: mini(D.personas.map(p => D.nodes.filter(n => n.persona === p.persona).length), '#ff5fa2'), match: () => true }
   ];
-  $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', 'data-o': o.id }, [h('b', {}, o.name), h('div', { class: 'meta' }, o.meta)]); d.insertAdjacentHTML('beforeend', o.svg); return d; }));
+  $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', 'data-o': o.id }, [h('b', {}, o.name), h('div', { class: 'meta' }, o.meta)]); d.tabIndex = 0; d.append(o.svg); return d; }));
   document.querySelectorAll('.obj').forEach(d => {
     const o = OBJ.find(x => x.id === d.dataset.o);
-    d.addEventListener('pointerenter', () => D.nodes.forEach(n => { if (n.dot && o.match(n)) { n.dot.setAttribute('stroke', '#fff'); n.dot.setAttribute('stroke-width', 1.5); } }));
+    const highlight = () => D.nodes.forEach(n => { if (n.dot && o.match(n)) { n.dot.setAttribute('stroke', '#fff'); n.dot.setAttribute('stroke-width', 1.5); } });
+    d.addEventListener('pointerenter', highlight);
+    d.addEventListener('focus', highlight);
+    d.addEventListener('blur', paint);
     d.addEventListener('pointerleave', paint);
+  });
+  $('sideToggle').addEventListener('click', e => {
+    e.currentTarget.setAttribute('aria-expanded', $('side').classList.toggle('open'));
   });
   $('dtab').addEventListener('click', () => { const on = $('drawer').classList.toggle('open'); $('dtab').setAttribute('aria-expanded', on); layout(); });
 
@@ -299,10 +316,10 @@ const D = /*DATA*/null;
   $('depth').addEventListener('input', e => { state.stop = +e.target.value; paint(); });
   $('legend').replaceChildren(...D.calls.map(c => h('span', {}, [h('i', { style: 'background:' + c.colour }), c.label])), h('span', {}, [h('i', { style: 'background:var(--gold)' }), 'Late find']));
   const setPlay = on => { state.playing = on; $('play').textContent = on ? '❚❚' : '▶'; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
-  $('play').addEventListener('click', () => { if (state.t >= W) state.t = 0; setPlay(!state.playing); });
+  $('play').addEventListener('click', () => { if (state.t >= W) { state.t = 0; paint(); } setPlay(!state.playing); });
   $('scrub').addEventListener('input', e => { state.t = +e.target.value * W; setPlay(false); paint(); });
   $('speed').addEventListener('change', e => state.speed = +e.target.value);
-  addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('play').click(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { state.pin = null; tipOff(); paint(); } if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('play').click(); } });
   addEventListener('resize', layout);
 
   // ---- the clock: one walk every 0.7 s at 1x; a finished walk bursts its finds ----

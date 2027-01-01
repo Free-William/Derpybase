@@ -47,7 +47,11 @@ button{font:inherit;color:inherit}button:focus-visible,.step:focus-visible,.obj:
 #drawer h2{font-size:13px;margin:0 0 2px}#drawer p.sub{color:var(--sub);font-size:12px;margin:0 0 10px}
 .obj{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 9px;background:rgba(255,255,255,.02)}.obj:hover{border-color:var(--cu)}
 .obj b{font-size:12px}.obj .meta{color:var(--sub);font-size:11px}.obj svg{display:block;width:100%;height:30px;margin-top:4px}
-@media (max-width:1100px){#metal{display:none}#steps{width:42vw}}
+#metalToggle{display:none}
+@media (max-width:1100px){
+  #metalToggle{display:block;position:fixed;right:10px;bottom:82px;z-index:9;background:#20263c;border:1px solid currentColor;border-radius:8px;padding:6px;cursor:pointer}
+  #metal.open{display:flex;width:min(90vw,390px);bottom:118px;overflow:auto;background:#141929;z-index:8}
+  #metal{display:none}#steps{width:42vw}}
 @media (prefers-reduced-motion:reduce){.step.flip{animation:none}#drawer{transition:none}}
 </style></head><body>
 <div id="top"><h1>From words to metal <small>· Derpish</small></h1><div id="progs" role="group" aria-label="Which program"></div></div>
@@ -57,6 +61,7 @@ button{font:inherit;color:inherit}button:focus-visible,.step:focus-visible,.obj:
 <section id="metal" aria-label="The C it lowers to, running as WebAssembly"><div id="seal"></div><pre id="c"></pre></section>
 <aside id="drawer"><div class="in"><h2>What's inside: the rows</h2><p class="sub">The program is rows; the C is written from rows; the bill is a row of an invented million.</p><div id="objs"></div></div>
   <div class="tab"><button id="dtab" aria-expanded="false">The rows</button></div></aside>
+<button id="metalToggle" aria-controls="metal" aria-expanded="false">C and agreement</button>
 <div id="bar"><small>One change at a time. Choosing another resets the last.</small><div id="nudges" style="display:flex;gap:8px"></div><button id="reset">Reset</button></div>
 <script>
 const D = /*DATA*/null;
@@ -152,7 +157,7 @@ const D = /*DATA*/null;
     prevVals = vals;
     // the C, one line per row; each step's block is marked so hovering a step lights its lines
     const lines = P.c.split('\n'); let cur = null;
-    $('c').replaceChildren(...lines.map(L => { const m = L.match(/\/\* (.+?): ([^*]+) \*\//); if (m) cur = m[1]; if (/out_known\[w\]|out_yes\[w\]|out_val\[/.test(L)) cur = P.gives;
+    $('c').replaceChildren(...lines.map(L => { const m = L.match(/\/\* (.+?): ([^*]+) \*\//); if (m) cur = m[1]; if (/out_known\[w\]|out_yes\[w\]|out_val\[/.test(L)) cur = P.gives; if (L.trim() === '}') cur = null;
       return h('span', { class: 'ln' + (m ? ' cm' : ''), 'data-s': cur || '' }, L || ' '); }));
     const metal = runMetal(P, R.lanes), v = verdict(metal, tr), agree = v === 'ok';
     const label = v => v[0] === 'value' ? v[1] : v[0];
@@ -244,7 +249,18 @@ const D = /*DATA*/null;
     ['metal/backends.csv', D.backends + ' rows · ' + Object.entries(D.backends_by_lang).map(([lang, n]) => lang + ' ' + n).join(' · '), Object.values(D.backends_by_lang), '#7ab8ff'],
     ['words/rows/nudges.csv', D.nudges.length + ' nudges a visitor can make', D.nudges.map(n => (n.hi - n.lo) / n.step + 1), '#ff7a59']
   ];
-  $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', tabindex: 0 }, [h('b', {}, o[0]), h('div', { class: 'meta' }, o[1])]); d.append(mini(o[2], o[3])); return d; }));
+  $('objs').replaceChildren(...OBJ.map((o, i) => { const d = h('div', { class: 'obj', tabindex: 0 }, [h('b', {}, o[0]), h('div', { class: 'meta' }, o[1])]); d.append(mini(o[2], o[3]));
+    const target = $(['progs', 'steps', 'cast', 'metal', 'nudges'][i]);
+    const light = () => target.style.outline = '2px solid ' + o[3];
+    const clear = () => target.style.outline = '';
+    d.addEventListener('pointerenter', light);
+    d.addEventListener('focus', light);
+    d.addEventListener('pointerleave', clear);
+    d.addEventListener('blur', clear);
+    return d; }));
+  $('metalToggle').addEventListener('click', e => {
+    e.currentTarget.setAttribute('aria-expanded', $('metal').classList.toggle('open'));
+  });
   $('dtab').addEventListener('click', () => { const on = $('drawer').classList.toggle('open'); $('dtab').setAttribute('aria-expanded', on); });
   addEventListener('resize', () => requestAnimationFrame(wires));
   render(true); requestAnimationFrame(frame);

@@ -14,3 +14,6 @@ G-F3,P1,Keep each pocket dot distinct and expose the witness panel on narrow scr
 M-F1,P1,Month code minus one renders as -0001-12
 M-F2,P1,Accept inclusive signed int32 bounds and check each bill and run
 M-F3,P1,Count backend rows by language and distinguish absent fields from whitespace and disclose replacements
+W-F5,P2,Build SVG nodes directly and support focus and Escape and immediate replay and narrow screens
+G-F4,P2,Clear focus tips and synchronize keyboard jumps with playback and highlight timing
+M-F4,P2,Leave closing braces unassigned and expose C on narrow screens and link drawer focus

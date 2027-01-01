@@ -31,3 +31,27 @@
 - **Kin against plain.** The kin reviewers diverged, each by its own lens. Both plain pass-3 reviewers converged on putting the board page in the workbook. Patch found the C10 bug without seeing the logs.
 
 **Limits.** There was one run per arm. The scorer wrote the key and is the same model family as the helpers. The key (`key.csv`, hash in `key.sha256`) stays out of the repo until the Codex/Antigravity run of the same task has been scored, so that run can't see it.
+
+## Box arm 1: Antigravity on DERPY (cast plain, then Bramble, then Rivet)
+
+The full files are in Drive, in Discussions/2026-12-31-three-pass-1-antigravity-derpy-*. This arm scored 14.5 after pass 1, with B1 partial, and stayed at 14.5 after passes 2 and 3. So the key also saturates at pass 1 in a second model family, and passes 2 and 3 found only unplanted things.
+
+- **Pass 2** found six 2027 traps in pass 1's workbook:
+  - no guard against duplicate loan IDs;
+  - append-only instructions that freeze open loans;
+  - 2026 notes typed in by hand;
+  - a look-ahead leak: an as-of date of 31 Dec still counts January returns (16.4% against 18.8%);
+  - a cliff at 2,000 rows;
+  - a Millpond date flip that its own repair fixes in 93 of 93 cases.
+
+  It also found that per-tool use reorders the top 5.
+- **Pass 3** saw only the start and the end, and broke pass 2's own additions:
+  - in real Excel, SUMIFS coerces "<2026-12" as a date, and COUNTIF "<>" counts empty-string cells;
+  - some formulas take time that grows with the square of the row count;
+  - an HTML tool overwrites the desks' files, throws away return updates and has an XSS hole.
+
+  It prototyped a single-engine HTML tool that passes 14 of 14 tests.
+- **Found in both families:**
+  - Bramble's dead end that a tool ID is a kind of tool with several copies;
+  - the rival reading that the staff loans were a garden event;
+  - top tools in place of top categories.

@@ -571,5 +571,16 @@ class ReviewGroups(unittest.TestCase):
             self.assertEqual(I.bi_review.groups(("folder", "hidden"), path)[0], {"folder": "pane", "hidden": "hides"})
 
 
+
+class ValuesAnXmlFileCanCarry(unittest.TestCase):
+    """C103-F08: a .tds is XML 1.0. A caption or folder with a control character, or a caption or folder of more than
+    one line, is refused when accepted and when written (writers.js checkValueT is the twin)."""
+
+    def test_control_characters_and_line_breaks_are_refused(self):
+        for attr, v in (("caption", "Paid\x07"), ("folder", "a\nb"), ("caption", "x\ry"), ("description", "bell\x07")):
+            self.assertIsNone(I.check_value(attr, v)[0], (attr, v))
+        self.assertEqual(I.check_value("description", "two\nlines"), ("two\nlines", None))
+        self.assertEqual(I.check_value("caption", "Paid"), ("Paid", None))
+
 if __name__ == "__main__":
     unittest.main()

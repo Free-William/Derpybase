@@ -62,7 +62,7 @@ class Gateway(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.model = serve(FakeModel)
-        page = gateway.first_visit("<html><head><title>Studio</title></head><body>studio</body></html>")
+        page = gateway.first_visit('<html><head><title>Studio</title></head><body>studio<script>var P=[{"id": "site"}]</script></body></html>')
         cls.lim = gateway.Limiter(3)
         cls.gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), cls.lim, page, "http://127.0.0.1:%d" % cls.model.server_port))
         cls.bare = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(3), page, None))
@@ -115,12 +115,31 @@ class Gateway(unittest.TestCase):
             self.assertEqual(st, 200)
             self.assertIn("everything on one page", page)
             self.assertIn("location.origin+'/v1'", page)
+            # C103-F02: the front pages hold no provider rows; the pick comes from Studio's, never the fallback
+            for path in ("/", "/all.html"):
+                page = self.req(path)[1]
+                self.assertIn('"provider": "site"', page, path)
+                self.assertNotIn('"provider": "custom"', page, path)
+            # C103-F07: HEAD answers as GET does, with no body
+            for path, want in (("/", 200), ("/index.html", 200), ("/all.html", 200), ("/studio.html", 200), ("/guide.txt", 200),
+                               ("/health", 200), ("/apps", 200), ("/nowhere", 404)):
+                r = urllib.request.Request(self.url + path, method="HEAD", headers={"X-Forwarded-For": "203.0.113.%d" % visitor(self)})
+                try:
+                    with urllib.request.urlopen(r, timeout=10) as x:
+                        got, body, n = x.status, x.read(), x.headers["Content-Length"]
+                except urllib.error.HTTPError as e:
+                    got, body, n = e.code, e.read(), e.headers["Content-Length"]
+                self.assertEqual((path, got, body), (path, want, b""))
+                self.assertGreater(int(n), 0, path)
         finally:
             gateway.FRONT, gateway.FRONT_FILES = keep
             shutil.rmtree(d)
 
     def test_front_row_names_the_staged_entry_page(self):
         self.assertTrue(gateway.FRONT.endswith(os.path.join("_apps", "_entry", "index.html")))
+        # C103-F07: one spelling per path on every machine (space.csv writes "/", Windows joins with "\\")
+        for f in [gateway.FRONT] + list(gateway.FRONT_FILES.values()):
+            self.assertEqual(f, os.path.normpath(f))
         self.assertEqual(sorted(gateway.FRONT_FILES), ["all.html", "guide.json", "guide.txt"])
 
     def test_mcp_is_the_sandbox(self):

@@ -95,6 +95,9 @@
     }
     if (attr === 'levels') return Array.isArray(v) && v.every(x => typeof x === 'string') ? [v, null] : [null, 'levels takes a list of field names'];
     if (typeof v !== 'string' || !v.trim()) return [null, `${attr} takes text`];
+    // a .tds is XML 1.0: these characters can't be written, and Tableau would refuse the file (C103-F08; twin of improve.check_value)
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(v)) return [null, `${attr} holds a control character an XML file can't carry`];
+    if ((attr === 'caption' || attr === 'folder') && /[\r\n]/.test(v)) return [null, `${attr} is one line`];
     return [v, null];
   }
   YLW.checkValueT = checkValueT;
@@ -587,7 +590,8 @@
     pj.displayName = (dash.title || '').trim() || 'Dashboard';
     out[pdir + 'page.json'] = JSON.stringify(pj, null, 2) + '\n';
     const pages = JSON.parse(out[`${report}definition/pages/pages.json`]);
-    pages.activePageName = page;
+    // the laid-out page opens first only when something is on it; an empty layout leaves the model's own first page (C103-F08)
+    if (dash.tiles.length) pages.activePageName = page;
     out[`${report}definition/pages/pages.json`] = JSON.stringify(pages, null, 2) + '\n';
     return out;
   };

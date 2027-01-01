@@ -30,6 +30,17 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(PAGE);
+  // C103-F08: the two panels beyond the files can be read and followed before any import (step 5 is inert until then)
+  ok('the beyond-the-files panels are outside the inert save step, so their links work before an import',
+    await page.evaluate(() => { const b = document.getElementById('beyond'); return !!b && !b.closest('[inert]') && !document.getElementById('s5').contains(b); }));
+  ok('a caption or folder with an XML 1.0 control character or a line break is refused (Tableau twin of improve.check_value)',
+    await page.evaluate(() => [['caption', 'Paid\u0007'], ['folder', 'a\nb'], ['caption', 'x\ry'], ['description', 'bell\u0007']].every(([k, v]) => window.YLW.checkValueT(k, v)[0] === null)
+      && window.YLW.checkValueT('description', 'two\nlines')[0] === 'two\nlines'));
+  ok('an empty layout leaves the model\'s own first page active (no blank page opens first)', await page.evaluate(() => {
+    const R = 'M.Report/', f = {[R + 'definition/pages/pages.json']: JSON.stringify({pageOrder: ['overview', 'dashboard'], activePageName: 'overview'}), [R + 'definition/pages/dashboard/page.json']: '{}'};
+    const empty = JSON.parse(window.YLW.pbiDashboard(f, R, 'dashboard', {}, {title: 'T', tiles: [], slots: [], sheets: []})[R + 'definition/pages/pages.json']);
+    return empty.activePageName === 'overview';
+  }));
   const $t = s => page.locator(s);
   const text = async s => (await $t(s).first().textContent()).trim();
   async function saveVia(key) {
@@ -197,6 +208,12 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     ok(`${tool}: Ctrl+S saves the main file`, dl.suggestedFilename() === (tool === 'tableau' ? data.tableau.twb_name.replace('.twb', '.twbx') : data.powerbi.name + ' - dashboard (rows inside).zip'), dl.suggestedFilename());
     ok(`${tool}: every step shows done`, (await $t('.step.done').count()) === 5);
     ok(`${tool}: the receipt counts what the file holds`, /field/.test(await text('#receipt ul')));
+    { // C103-F08: typing a dashboard title builds no zip and no dashboard: the receipt reads a cached report
+      const n = await page.evaluate(() => { window.__zips = 0; const z = window.YLW.zip; window.YLW.__z = z; window.YLW.zip = (...a) => { window.__zips++; return z(...a); }; return 0; });
+      await page.click('#dtitle'); await page.keyboard.type(' and where it stops for good, forty more', {delay: 0});
+      const z = await page.evaluate(() => { const k = window.__zips; window.YLW.zip = window.YLW.__z; return k; });
+      ok(`${tool}: typing the dashboard title writes no file per keystroke (${z} zips for 40 keys)`, n === 0 && z === 0, String(z));
+    }
     const bey = await page.evaluate(() => [...document.querySelectorAll('#beyond [data-beyond]')].map(b => [b.dataset.beyond, b.querySelector('a') ? b.querySelector('a').href : '']));
     ok(`${tool}: the save step says the work stays in your tool, and points at the free plugin (beyond.csv)`, bey.length === 2 && bey[0][0] === 'work-here' && bey[1][0] === 'plugin' && /modules\/bi-plugin/.test(bey[1][1]), JSON.stringify(bey));
     run[tool] = await page.evaluate(([tool, layout, title]) => {

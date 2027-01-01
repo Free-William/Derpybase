@@ -16,8 +16,8 @@ permissions:
 jobs:
   enterprise:
     runs-on: ubuntu-latest
-    # 42 deliberate breaks, each running the whole accounts suite: about 20 minutes on a shared runner
-    timeout-minutes: 40
+    # 53 deliberate breaks, each running the whole accounts suite: about 35-40 minutes on a shared runner
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

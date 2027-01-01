@@ -8,6 +8,13 @@ gw-member,one,per member
 gw-month,time,per member × month
 gw-year,time,per member × year
 gw-stays,event,per stay
+gw-claims,event,per claim
+gw-ed,event,per emergency visit
+gw-episodes,event,per nursing-home or rehab episode
+gw-risk,tall,per member × payment year × model × factor
+gw-changes,event,per join or change
+gw-facilities,one,per facility
+gw-clinicians,one,per clinician
 gw-facts,tall,per member × kind × fact
 gw-family,pair,per relative link
 gw-care,pair,per care-team link

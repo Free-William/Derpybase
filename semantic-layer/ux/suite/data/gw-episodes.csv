@@ -1,0 +1,449 @@
+member,episode,kind,facility,started,year,ended,days,interim_claims,went_to,note,episodes
+Ada Alloyson (GM-971),S001876826,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2026-06-21,2026,2026-06-23,2,1,Another hospital,post-acute,1
+Ada Alloyson (GM-971),S001876835,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2026-06-26,2026,2026-07-21,25,2,Home,post-acute,1
+Ada Bellweather (XR-830),S001945770,Hospice,Wireford Quiet Hours Hospice,2026-05-22,2026,2026-08-28,98,1,Died (hospice),hospice,1
+Ada Cogburn (RP-147),S000011178,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-01-31,2022,2022-02-10,10,1,Home with care,IRF,1
+Ada Cogburn (RP-147),S000080532,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2022-03-09,2022,2022-04-01,23,1,Home,post-acute,1
+Ada Cogburn (RP-147),S000117400,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2022-04-19,2022,2022-05-15,26,2,Home with care,post-acute,1
+Ada Cogburn (RP-147),S000151687,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2022-05-27,2022,2022-06-13,17,2,Another hospital,post-acute,1
+Ada Cogburn (RP-147),S000151699,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2022-06-15,2022,2022-06-23,8,1,Home with care,IRF,1
+Ada Cogburn (RP-147),S000185889,Skilled nursing facility,Pulley Hill Oil and Ease Care Home,2022-07-04,2022,2022-08-03,30,2,Home,post-acute,1
+Ada Cogburn (RP-147),S000254501,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2022-08-13,2022,2022-08-25,12,1,Home with care,IRF,1
+Ada Cogburn (RP-147),S000254512,Skilled nursing facility,Pulley Hill Oil and Ease Care Home,2022-09-02,2022,2022-09-14,12,1,Another hospital,post-acute,1
+Ada Gyrowitz (V6-652),S000277272,Hospice,Silver Evening Glow Hospice for Robots,2022-08-19,2022,2022-08-25,6,1,Died (hospice),hospice,1
+Ada Voltaire (TG-652),S000349336,Hospice,Voltage Valley Quiet Hours Hospice,2022-11-06,2022,2022-11-28,22,1,Died (hospice),hospice,1
+Axle Bellweather (AH-757),S000539337,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2023-04-30,2023,2023-05-29,29,2,Home,post-acute,1
+Axle Bellweather (AH-757),S001091531,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-08-31,2024,2024-09-11,11,1,Home with care,IRF,1
+Axle Bellweather (AH-757),S001196650,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2024-12-03,2024,2025-01-04,32,2,Home,post-acute,1
+Axle Bellweather (AH-757),S001334354,Hospice,Silver Evening Glow Hospice for Robots,2025-02-14,2025,2025-03-18,32,1,Died (hospice),hospice,1
+Axle Coilworth (VJ-71),S001716957,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-02-14,2026,2026-02-24,10,1,Home with care,IRF,1
+Beeper Alloyson (G6-616),S001165862,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2024-11-05,2024,2024-11-12,7,1,Home,post-acute,1
+Beeper Alloyson (G6-616),S001236246,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-12-17,2024,2024-12-24,7,1,Home with care,IRF,1
+Beeper Alloyson (G6-616),S001339659,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2025-03-06,2025,2025-04-20,45,2,Home with care,post-acute,1
+Beeper Alloyson (G6-616),S001443960,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2025-06-23,2025,2025-07-02,9,2,Another hospital,post-acute,1
+Beeper Alloyson (G6-616),S001443977,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2025-07-14,2025,2025-07-21,7,1,Another hospital,post-acute,1
+Beeper Alloyson (G6-616),S001477764,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2025-08-01,2025,2025-08-31,30,1,Home with care,post-acute,1
+Beeper Alloyson (G6-616),S001827082,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2026-05-18,2026,2026-06-08,21,2,Home,post-acute,1
+Beeper Alloyson (G6-616),S001861746,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2026-06-16,2026,2026-06-25,9,1,Another hospital,post-acute,1
+Beeper Bellweather (ME-933),S000210568,Hospice,Voltage Valley Quiet Hours Hospice,2022-06-27,2022,2022-07-02,5,1,Died (hospice),hospice,1
+Beeper Boltwood (C9-679),S000939031,Hospice,Silver Evening Glow Hospice for Robots,2024-03-12,2024,2024-03-31,19,1,Died (hospice),hospice,1
+Beeper Boltwood (HK-779),S001283609,Skilled nursing facility,Ratchet Bend Oil and Ease Care Home,2025-02-01,2025,2025-02-23,22,1,Home,post-acute,1
+Beeper Boltwood (HK-779),S001907315,Skilled nursing facility,Ratchet Bend Oil and Ease Care Home,2026-07-13,2026,2026-07-31,18,1,Home with care,post-acute,1
+Beeper Cathode (R7-147),S000364932,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2022-12-02,2022,2023-01-14,43,2,Home with care,post-acute,1
+Beeper Chromewell (XJ-712),S001634115,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2025-11-26,2025,2025-12-20,24,2,Home,post-acute,1
+Beeper Chromewell (XJ-712),S001702438,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2026-01-12,2026,2026-01-25,13,1,Another hospital,post-acute,1
+Beeper Chromewell (XJ-712),S001702454,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2026-02-01,2026,2026-03-31,58,2,Home with care,post-acute,1
+Beeper Chromewell (XJ-712),S001843107,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2026-05-09,2026,2026-06-04,26,2,Home,post-acute,1
+Beeper Chromewell (XJ-712),S001979691,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2026-09-18,2026,2026-11-08,51,3,Home with care,post-acute,1
+Beeper Sparkman (PC-270),S001598615,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2025-10-17,2025,2025-10-28,11,1,Home with care,post-acute,1
+Beeper Tinsley (E0-512),S000117880,Skilled nursing facility,Piston Park Oil and Ease Care Home,2022-04-13,2022,2022-04-28,15,1,Another hospital,post-acute,1
+Beeper Tinsley (E0-512),S000429178,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2023-01-24,2023,2023-02-17,24,2,Home,post-acute,1
+Beeper Tinsley (KC-549),S001758931,Skilled nursing facility,Ratchet Bend Oil and Ease Care Home,2026-04-01,2026,2026-05-03,32,2,Home with care,post-acute,1
+Bolt Capacitor (ME-411),S000668296,Long-term acute care hospital,Brasston Extended Overhaul Hospital,2023-09-02,2023,2023-10-05,33,1,Home with care,LTCH,1
+Bolt Magnusson (M2-708),S000496757,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-03-15,2023,2023-04-08,24,1,Home with care,IRF,1
+Bolt Magnusson (M2-708),S000843934,Skilled nursing facility,Boltwick Oil and Ease Care Home,2024-01-13,2024,2024-02-19,37,2,Home with care,post-acute,1
+Bolt Magnusson (M2-708),S001366684,Hospice,Gentle Evening Glow Hospice for Robots,2025-04-05,2025,2025-04-14,9,1,Died (hospice),hospice,1
+Bolt O'Gearity (EG-941),S000039361,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-02-07,2022,2022-02-22,15,1,Home with care,IRF,1
+Bolt Tinsley (CG-716),S001599340,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2025-10-16,2025,2025-10-29,13,1,Home with care,post-acute,1
+Bolt Tinsley (CG-716),S001878008,Hospice,Circuit Creek Quiet Hours Hospice,2026-05-21,2026,2026-06-07,17,1,Died (hospice),hospice,1
+Bolt Tinsley (CN-742),S001111987,Skilled nursing facility,Brasston Oil and Ease Care Home,2024-08-05,2024,2024-08-15,10,1,04,post-acute,1
+Clank Ferrous (TC-211),S000728642,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-09-13,2023,2023-09-16,3,1,Another hospital,post-acute,1
+Clank Ferrous (TC-211),S000728666,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-10-03,2023,2023-10-14,11,1,Home,post-acute,1
+Clank Ferrous (TC-211),S001454510,Hospice,Circuit Creek Quiet Hours Hospice,2025-03-23,2025,2025-06-03,72,1,Died (hospice),hospice,1
+Clank Gyrowitz (VG-984),S000341752,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-10-14,2022,2022-10-23,9,1,Home with care,IRF,1
+Clank O'Gearity (DZ-615),S001427334,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2025-05-30,2025,2025-07-19,50,3,Home,post-acute,1
+Clank Steelman (P5-239),S000420362,Hospice,Silver Evening Glow Hospice for Robots,2022-07-14,2022,2023-01-10,180,1,Died (hospice),hospice,1
+Clank Torquemada (RE-777),S000393715,Skilled nursing facility,Gaskette Oil and Ease Care Home,2022-12-29,2022,2023-01-14,16,2,Home with care,post-acute,1
+Cobalt Alloyson (HN-50),S000233014,Skilled nursing facility,Gaskette Oil and Ease Care Home,2022-07-19,2022,2022-09-12,55,3,04,post-acute,1
+Cobalt Alloyson (HN-50),S000406941,Skilled nursing facility,Gaskette Oil and Ease Care Home,2022-12-19,2022,2023-02-25,68,3,04,post-acute,1
+Cog Boltwood (VP-619),S000426052,Skilled nursing facility,Voltage Valley Skilled Maintenance and Recharge Center,2023-01-25,2023,2023-02-06,12,2,Home,post-acute,1
+Cog Pistonberg (X4-654),S000657871,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2023-07-19,2023,2023-08-05,17,2,Another hospital,post-acute,1
+Cog Tinsley (Z4-772),S001082128,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2024-08-03,2024,2024-08-06,3,1,Home with care,IRF,1
+Cogsley Anodyne (DV-396),S000047242,Skilled nursing facility,Gaskette Oil and Ease Care Home,2022-02-18,2022,2022-03-06,16,2,Home with care,post-acute,1
+Cogsley Anodyne (DV-396),S001295881,Skilled nursing facility,Copperbrook Skilled Maintenance and Recharge Center,2025-02-24,2025,2025-03-24,28,2,Home with care,post-acute,1
+Cogsley Anodyne (DV-396),S001330694,Inpatient rehabilitation,Cogsworth Recalibration Institute,2025-04-02,2025,2025-04-10,8,1,Home with care,IRF,1
+Cogsley Anodyne (DV-396),S001368151,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2025-04-30,2025,2025-05-22,22,2,Home,post-acute,1
+Cogsley Anodyne (DV-396),S001644354,Inpatient rehabilitation,Cogsworth Recalibration Institute,2025-12-11,2025,2025-12-21,10,1,Home with care,IRF,1
+Cogsley Anodyne (DV-396),S001957853,Skilled nursing facility,Gaskette Oil and Ease Care Home,2026-09-06,2026,2026-10-21,45,2,Home,post-acute,1
+Cogsley Anodyne (DV-396),S002028396,Hospice,Voltage Valley Quiet Hours Hospice,2026-11-05,2026,2026-11-16,11,1,Died (hospice),hospice,1
+Cogsley Brassington (VC-531),S001877101,Skilled nursing facility,Chromefield Oil and Ease Care Home,2026-06-21,2026,2026-07-13,22,2,Home with care,post-acute,1
+Cogsley Brassington (VC-531),S002050477,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-11-26,2026,2026-12-14,18,1,Home with care,IRF,1
+Cogsley Diodé (PH-775),S001931057,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2026-08-07,2026,2026-08-26,19,1,04,post-acute,1
+Cogsley Nickelby (VD-243),S000768938,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2023-11-06,2023,2023-12-11,35,2,Home with care,post-acute,1
+Cogsley Pistonberg (VG-848),S000270340,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2022-08-17,2022,2022-08-23,6,1,Another hospital,post-acute,1
+Cogsley Pistonberg (VG-848),S000270363,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2022-09-10,2022,2022-12-08,89,4,Home with care,post-acute,1
+Cogsley Pistonberg (VG-848),S001653744,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-12-14,2025,2025-12-20,6,1,Home with care,IRF,1
+Cogsley Pistonberg (VG-848),S001758575,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2026-03-26,2026,2026-04-09,14,2,Home with care,post-acute,1
+Cogsley Widgeworth (D6-363),S001257238,Skilled nursing facility,Ironwood Oil and Ease Care Home,2025-01-24,2025,2025-01-31,7,1,04,post-acute,1
+Coil Ampleforth (MN-780),S001361566,Skilled nursing facility,Copperbrook Skilled Maintenance and Recharge Center,2025-04-12,2025,2025-06-01,50,2,Home with care,post-acute,1
+Coil Ampleforth (MN-780),S001952515,Skilled nursing facility,Copperbrook Skilled Maintenance and Recharge Center,2026-09-15,2026,2026-09-25,10,1,Home,post-acute,1
+Coil Bellweather (TE-98),S000332610,Skilled nursing facility,Circuit Creek Skilled Maintenance and Recharge Center,2022-11-05,2022,2022-11-13,8,1,Home,post-acute,1
+Coil Bellweather (TE-98),S000921624,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2024-03-23,2024,2024-04-26,34,2,Home with care,post-acute,1
+Coil Bellweather (TE-98),S001233600,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2025-01-04,2025,2025-01-15,11,1,Home with care,post-acute,1
+Coil Bellweather (TE-98),S001475158,Long-term acute care hospital,Brasston Extended Overhaul Hospital,2025-07-10,2025,2025-08-23,44,1,Home with care,LTCH,1
+Coil Bellweather (TE-98),S001508945,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2025-09-03,2025,2025-09-13,10,1,Another hospital,post-acute,1
+Coil Bellweather (TE-98),S001508957,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-09-15,2025,2025-09-23,8,1,Home with care,IRF,1
+Coil Bellweather (TE-98),S001577872,Skilled nursing facility,Chromefield Oil and Ease Care Home,2025-10-22,2025,2025-11-14,23,2,Home,post-acute,1
+Coil Bellweather (TE-98),S001718115,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2026-02-15,2026,2026-03-03,16,2,Another hospital,post-acute,1
+Coil Bellweather (X7-479),S000172467,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2022-06-01,2022,2022-07-18,47,2,Home,post-acute,1
+Coil Sparkman (PT-898),S001378810,Skilled nursing facility,Ratchet Bend Skilled Maintenance and Recharge Center,2025-04-11,2025,2025-05-07,26,2,Home with care,post-acute,1
+Coil Widgeworth (P3-66),S001520299,Skilled nursing facility,Ratchet Bend Oil and Ease Care Home,2025-08-20,2025,2025-09-21,32,2,Home with care,post-acute,1
+Coil Widgeworth (P3-66),S001728753,Skilled nursing facility,Ratchet Bend Oil and Ease Care Home,2026-02-12,2026,2026-03-05,21,2,Home,post-acute,1
+Coil Widgeworth (P3-66),S002007165,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-10-20,2026,2026-11-07,18,1,Home with care,IRF,1
+Coil Wireman (TD-631),S000080059,Skilled nursing facility,Lugnut Landing Skilled Maintenance and Recharge Center,2022-03-15,2022,2022-04-13,29,2,04,post-acute,1
+Diode Anodyne (AK-934),S000510995,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2023-04-03,2023,2023-05-05,32,2,Home with care,post-acute,1
+Diode Anodyne (AK-934),S001686318,Skilled nursing facility,Ironwood Oil and Ease Care Home,2026-01-15,2026,2026-01-28,13,1,Home with care,post-acute,1
+Diode Boltwood (D2-83),S000398826,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-12-06,2022,2022-12-15,9,1,Home with care,IRF,1
+Diode Copperfield (KV-694),S001448330,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2025-06-12,2025,2025-06-26,14,1,Home,post-acute,1
+Diode Diodé (Z5-283),S000612480,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-06-03,2023,2023-06-18,15,1,Home with care,IRF,1
+Diode Diodé (Z5-283),S001895691,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-07-07,2026,2026-07-18,11,1,Home with care,IRF,1
+Diode Diodé (Z5-283),S001895703,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-07-25,2026,2026-08-04,10,1,Home with care,IRF,1
+Diode Hydraulix (KX-839),S000278351,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2022-08-11,2022,2022-08-27,16,1,Another hospital,post-acute,1
+Diode Hydraulix (KX-839),S000311942,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-09-22,2022,2022-10-07,15,1,Home with care,IRF,1
+Diode Hydraulix (KX-839),S001037027,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-06-09,2024,2024-06-21,12,1,Home with care,IRF,1
+Diode Hydraulix (KX-839),S001658565,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2025-12-16,2025,2025-12-30,14,1,Another hospital,post-acute,1
+Diode Hydraulix (KX-839),S001658581,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2026-01-05,2026,2026-01-12,7,1,Another hospital,post-acute,1
+Diode Hydraulix (KX-839),S001658591,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2026-01-16,2026,2026-02-23,38,2,Home with care,post-acute,1
+Diode Platewright (P0-811),S001734587,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2026-02-20,2026,2026-04-08,47,3,Home,post-acute,1
+Dyna Chromewell (H5-510),S000570324,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2023-05-31,2023,2023-06-16,16,2,Home,post-acute,1
+Dyna Hydraulix (TT-773),S000004129,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2022-01-29,2022,2022-02-15,17,2,04,post-acute,1
+Dyna Hydraulix (TT-773),S001638340,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2025-12-19,2025,2025-12-26,7,1,Another hospital,post-acute,1
+Dyna Hydraulix (TT-773),S001849394,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2026-06-20,2026,2026-07-19,29,2,04,post-acute,1
+Dyna Ironsides (BR-416),S001571778,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2025-10-25,2025,2025-11-22,28,2,04,post-acute,1
+Dyna Ironsides (BR-416),S001785043,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2026-04-10,2026,2026-05-02,22,2,04,post-acute,1
+Dyna Magnusson (H8-453),S000432164,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2023-01-18,2023,2023-01-30,12,1,04,post-acute,1
+Dynamo Coilworth (CG-317),S001504995,Skilled nursing facility,Circuit Creek Skilled Maintenance and Recharge Center,2025-08-29,2025,2025-10-30,62,3,Home,post-acute,1
+Dynamo Gaskell (RX-984),S001051213,Skilled nursing facility,Piston Park Oil and Ease Care Home,2024-07-14,2024,2024-08-14,31,2,04,post-acute,1
+Dynamo Gaskell (RX-984),S001641736,Skilled nursing facility,Piston Park Oil and Ease Care Home,2025-12-25,2025,2026-01-09,15,2,04,post-acute,1
+Dynamo Transistor (XA-849),S000108501,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2022-04-25,2022,2022-05-02,7,2,04,post-acute,1
+Dynamo Ångström (VC-801),S000580269,Skilled nursing facility,Brasston Oil and Ease Care Home,2023-05-31,2023,2023-06-12,12,2,Another hospital,post-acute,1
+Dynamo Ångström (VC-801),S000580282,Skilled nursing facility,Brasston Oil and Ease Care Home,2023-06-16,2023,2023-07-27,41,2,04,post-acute,1
+Dynamo Ångström (VC-801),S001545749,Skilled nursing facility,Brasston Oil and Ease Care Home,2025-09-21,2025,2025-10-26,35,2,04,post-acute,1
+Electra Alloyson (ZN-251),S000182833,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2022-06-21,2022,2022-07-18,27,2,Home with care,post-acute,1
+Electra Alloyson (ZN-251),S001500642,Skilled nursing facility,Steady Gear Rehabilitation and Nursing,2025-08-11,2025,2025-09-11,31,2,Home,post-acute,1
+Electra Ampleforth (X1-731),S001792403,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-04-10,2026,2026-05-02,22,1,Home with care,IRF,1
+Electra Bellweather (C8-434),S001462386,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2025-07-09,2025,2025-07-21,12,1,Home,post-acute,1
+Electra Brassington (K1-115),S000873471,Skilled nursing facility,Voltage Valley Skilled Maintenance and Recharge Center,2024-02-07,2024,2024-02-20,13,1,Home,post-acute,1
+Electra Brassington (K1-115),S001603512,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2025-11-21,2025,2025-12-11,20,2,Home with care,post-acute,1
+Electra Gearhart (A5-690),S001712718,Skilled nursing facility,Gaskette Oil and Ease Care Home,2026-02-05,2026,2026-03-08,31,2,Home with care,post-acute,1
+Electra Servomann (AD-482),S000733010,Hospice,Wireford Quiet Hours Hospice,2023-10-05,2023,2023-10-23,18,1,Died (hospice),hospice,1
+Ember-9 Alloyson (CD-565),S001397092,Skilled nursing facility,Piston Park Oil and Ease Care Home,2025-05-19,2025,2025-07-24,66,3,Home with care,post-acute,1
+Ember-9 Alloyson (CD-565),S001567206,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2025-10-21,2025,2025-11-09,19,2,Another hospital,post-acute,1
+Ember-9 Alloyson (CD-565),S001919313,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2026-09-02,2026,2026-09-05,3,1,Home with care,post-acute,1
+Ember-9 Hydraulix (Z6-520),S000363355,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2022-11-20,2022,2022-11-29,9,1,04,post-acute,1
+Ember-9 Hydraulix (Z6-520),S001021190,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2024-06-18,2024,2024-07-02,14,2,04,post-acute,1
+Ember-9 Nickelby (D6-968),S001569713,Skilled nursing facility,Boltwick Oil and Ease Care Home,2025-10-25,2025,2025-12-05,41,3,Home with care,post-acute,1
+Ember-9 Pistonberg (KX-23),S000674214,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-09-02,2023,2023-09-09,7,1,Home with care,IRF,1
+Ember-9 Pistonberg (KX-23),S000988303,Hospice,Wireford Quiet Hours Hospice,2024-04-25,2024,2024-05-06,11,1,Died (hospice),hospice,1
+Ferris Brassington (BH-315),S000626484,Hospice,Wireford Quiet Hours Hospice,2023-06-01,2023,2023-06-12,11,1,Died (hospice),hospice,1
+Ferris Cogburn (CE-198),S001021128,Hospice,Silver Evening Glow Hospice for Robots,2024-05-04,2024,2024-06-02,29,1,Died (hospice),hospice,1
+Ferris Copperfield (H9-790),S000432619,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-01-05,2023,2023-01-19,14,1,Home with care,IRF,1
+Ferris Copperfield (H9-790),S000466141,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-02-24,2023,2023-02-28,4,1,Home with care,IRF,1
+Ferris Copperfield (H9-790),S000881534,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2024-02-26,2024,2024-03-28,31,2,Home with care,post-acute,1
+Ferris Copperfield (XN-400),S000739080,Skilled nursing facility,Brasston Oil and Ease Care Home,2023-10-30,2023,2023-12-06,37,3,Home with care,post-acute,1
+Ferris Pistonberg (JM-120),S000480269,Hospice,Voltage Valley Quiet Hours Hospice,2023-02-14,2023,2023-02-18,4,1,Died (hospice),hospice,1
+Ferris Voltaire (PM-206),S001027745,Skilled nursing facility,Gaskette Oil and Ease Care Home,2024-06-22,2024,2024-06-29,7,1,Home with care,post-acute,1
+Ferris Voltaire (PM-206),S001861260,Skilled nursing facility,Gaskette Oil and Ease Care Home,2026-06-26,2026,2026-07-22,26,2,Home,post-acute,1
+Flux Anodyne (MB-718),S000903973,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2024-03-19,2024,2024-04-04,16,2,Home,post-acute,1
+Flux Anodyne (MB-718),S001219345,Skilled nursing facility,Pulley Hill Oil and Ease Care Home,2024-12-07,2024,2025-01-13,37,2,Home with care,post-acute,1
+Flux Anodyne (MB-718),S001287122,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-02-15,2025,2025-02-27,12,1,Home with care,IRF,1
+Flux Anodyne (MB-718),S001321107,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2025-03-13,2025,2025-03-29,16,1,Home,post-acute,1
+Flux Anodyne (MB-718),S001461620,Inpatient rehabilitation,Cogsworth Recalibration Institute,2025-07-19,2025,2025-07-27,8,1,Home with care,IRF,1
+Flux Anodyne (MB-718),S001600411,Inpatient rehabilitation,Cogsworth Recalibration Institute,2025-11-15,2025,2025-12-01,16,1,Home with care,IRF,1
+Flux Anodyne (MB-718),S001705412,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-02-09,2026,2026-02-19,10,1,Home with care,IRF,1
+Flux Anodyne (MB-718),S001740212,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-03-15,2026,2026-04-03,19,1,Home with care,IRF,1
+Flux Anodyne (NN-28),S001923193,Skilled nursing facility,Steady Gear Rehabilitation and Nursing,2026-08-28,2026,2026-09-20,23,2,Home with care,post-acute,1
+Gadget Boltwood (BB-123),S000600719,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2023-06-16,2023,2023-06-22,6,1,Another hospital,post-acute,1
+Gadget Boltwood (BB-123),S000668591,Hospice,Silver Evening Glow Hospice for Robots,2023-08-11,2023,2023-08-26,15,1,Died (hospice),hospice,1
+Gadget Hydraulix (J4-803),S001041701,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2024-06-27,2024,2024-07-09,12,2,Home with care,post-acute,1
+Gadget Pistonberg (BC-690),S001063048,Skilled nursing facility,Circuit Creek Skilled Maintenance and Recharge Center,2024-07-19,2024,2024-07-28,9,1,04,post-acute,1
+Gauge Ampleforth (D5-599),S001384559,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2025-04-17,2025,2025-04-26,9,1,Home,post-acute (no 3-day stay),1
+Gauge Brassington (ND-884),S002050313,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2026-11-13,2026,2026-11-30,17,1,Home with care,post-acute,1
+Gauge Gyrowitz (RD-735),S001923624,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2026-08-20,2026,2026-09-28,39,2,Home,post-acute,1
+Gauge Servomann (AJ-814),S001811497,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2026-04-12,2026,2026-04-24,12,1,Another hospital,post-acute,1
+Gauge Sprocketti (J4-699),S000153425,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2022-05-20,2022,2022-06-09,20,2,Home,post-acute,1
+Gauge Sprocketti (J4-699),S001330565,Inpatient rehabilitation,Cogsworth Recalibration Institute,2025-03-07,2025,2025-03-18,11,1,Home with care,IRF,1
+Gizmo Anodyne (M0-889),S000057560,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2022-02-08,2022,2022-03-11,31,2,Home with care,post-acute,1
+Gizmo Anodyne (M0-889),S000163870,Skilled nursing facility,Pulley Hill Oil and Ease Care Home,2022-05-20,2022,2022-05-29,9,1,Home,post-acute,1
+Gizmo Anodyne (M0-889),S000231903,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2022-07-13,2022,2022-08-06,24,2,Another hospital,post-acute,1
+Gizmo Anodyne (M0-889),S000231919,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2022-08-10,2022,2022-08-22,12,1,Home with care,post-acute,1
+Gizmo Anodyne (M0-889),S000544322,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2023-04-19,2023,2023-05-08,19,2,Home,post-acute,1
+Gizmo Copperfield (KX-863),S000827847,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2023-12-16,2023,2024-01-05,20,2,Home with care,post-acute,1
+Gizmo Copperfield (KX-863),S001382077,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2025-04-23,2025,2025-05-07,14,2,Home with care,post-acute,1
+Gizmo Platewright (N2-706),S000504430,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-03-23,2023,2023-04-02,10,1,Home with care,IRF,1
+Gizmo Platewright (N2-706),S000642148,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2023-07-13,2023,2023-08-06,24,2,Home with care,post-acute,1
+Gizmo Platewright (N2-706),S001541382,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2025-09-14,2025,2025-09-30,16,1,Home,post-acute,1
+Gizmo Torquemada (NJ-737),S001217729,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2024-11-23,2024,2024-12-12,19,2,Home with care,post-acute,1
+Gizmo Torquemada (NJ-737),S001318770,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2025-02-07,2025,2025-03-01,22,1,Home,post-acute,1
+Gizmo Torquemada (NJ-737),S001356273,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2025-04-04,2025,2025-04-30,26,1,Home with care,post-acute,1
+Gizmo Ångström (D3-608),S001131179,Skilled nursing facility,Cogsworth Oil and Ease Care Home,2024-09-23,2024,2024-10-04,11,2,04,post-acute,1
+Hertz Coilworth (X0-362),S000443283,Hospice,Circuit Creek Quiet Hours Hospice,2023-01-25,2023,2023-01-31,6,1,Died (hospice),hospice,1
+Hertz Ferrous (HA-766),S000123133,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2022-04-12,2022,2022-04-30,18,1,Home with care,post-acute,1
+Hertz Solderman (AD-37),S000973286,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2024-04-25,2024,2024-05-13,18,2,Home,post-acute,1
+Hertz Steelman (DN-700),S000535868,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2023-04-07,2023,2023-04-25,18,1,04,post-acute,1
+Hertz Steelman (DN-700),S001786125,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2026-04-09,2026,2026-04-22,13,1,Another hospital,post-acute,1
+Hertz Widgeworth (NP-184),S001636786,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2025-12-07,2025,2025-12-25,18,1,Home with care,post-acute,1
+Hertz Widgeworth (TC-780),S000607695,Skilled nursing facility,Lugnut Landing Skilled Maintenance and Recharge Center,2023-06-20,2023,2023-07-13,23,2,Home with care,post-acute,1
+Ion Alloyson (AG-675),S000665969,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-08-26,2023,2023-09-06,11,1,Home with care,IRF,1
+Ion Cathode (EJ-278),S001922311,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2026-08-21,2026,2026-09-01,11,1,04,post-acute,1
+Ion Gyrowitz (VM-406),S000867496,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2024-01-18,2024,2024-02-02,15,2,Home with care,post-acute,1
+Ion Gyrowitz (VM-406),S001695464,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2026-01-23,2026,2026-01-25,2,1,Another hospital,post-acute,1
+Ion Gyrowitz (VM-406),S001695473,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2026-01-28,2026,2026-01-31,3,1,Another hospital,post-acute,1
+Ion Solderman (E8-111),S000327712,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2022-10-26,2022,2022-11-21,26,2,Home,post-acute,1
+Ion Solderman (E8-111),S001124366,Hospice,Silver Evening Glow Hospice for Robots,2024-08-02,2024,2024-09-02,31,1,Died (hospice),hospice,1
+Ion Springfield-Coil (X9-281),S000355222,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2022-11-24,2022,2022-12-10,16,2,04,post-acute,1
+Ion Transistor (NJ-863),S000604239,Hospice,Wireford Quiet Hours Hospice,2023-06-07,2023,2023-06-13,6,1,Died (hospice),hospice,1
+Joule Lockridge (EP-326),S000567624,Skilled nursing facility,Chromefield Oil and Ease Care Home,2023-05-21,2023,2023-06-17,27,2,Home with care,post-acute,1
+Joule Tinsley (EJ-913),S000003844,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2022-01-14,2022,2022-02-10,27,2,Another hospital,post-acute,1
+Joule Tinsley (EJ-913),S000003861,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2022-02-16,2022,2022-03-15,27,2,Home with care,post-acute,1
+Joule Tinsley (EJ-913),S000144426,Hospice,Circuit Creek Quiet Hours Hospice,2022-03-19,2022,2022-05-09,51,1,Died (hospice),hospice,1
+Joule Tinsley (EJ-913),S000072457,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2022-03-28,2022,2022-04-16,19,2,Home with care,post-acute,1
+Kilo Ampleforth (GG-904),S001915410,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-07-18,2026,2026-07-29,11,1,Home with care,IRF,1
+Kilo Brassington (G4-393),S000418194,Skilled nursing facility,Steady Gear Rehabilitation and Nursing,2022-12-22,2022,2023-02-04,44,3,Home,post-acute,1
+Kilo Brassington (G4-393),S000691613,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-08-20,2023,2023-09-03,14,1,Home with care,IRF,1
+Kilo Cogburn (PX-546),S000343810,Hospice,Voltage Valley Quiet Hours Hospice,2022-09-08,2022,2022-10-05,27,1,Died (hospice),hospice,1
+Kilo Servomann (NK-802),S000111718,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2022-04-18,2022,2022-05-06,18,2,Home with care,post-acute,1
+Kilo Servomann (NK-802),S000491343,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-03-12,2023,2023-03-14,2,1,Home with care,IRF,1
+Kilo Servomann (NK-802),S001431084,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2025-06-07,2025,2025-06-23,16,1,Home,post-acute,1
+Kilo Servomann (NK-802),S001465041,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2025-07-16,2025,2025-07-30,14,1,Home with care,post-acute,1
+Kilo Servomann (NK-802),S001532746,Skilled nursing facility,Chromefield Oil and Ease Care Home,2025-09-26,2025,2025-10-24,28,2,Home,post-acute,1
+Kilo Springfield-Coil (CA-695),S001246021,Skilled nursing facility,Lugnut Landing Skilled Maintenance and Recharge Center,2024-12-18,2024,2024-12-29,11,1,Another hospital,post-acute,1
+Kilo Voltaire (BP-599),S000039823,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2022-02-14,2022,2022-02-28,14,1,Home with care,IRF,1
+Kilo Voltaire (BP-599),S001256835,Hospice,Circuit Creek Quiet Hours Hospice,2024-12-24,2024,2025-01-02,9,1,Died (hospice),hospice,1
+Kilo Widgeworth (HE-637),S000226552,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2022-07-14,2022,2022-08-04,21,2,Home with care,post-acute,1
+Lumen Alloyson (AG-536),S001340099,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2025-03-13,2025,2025-04-25,43,2,Home,post-acute,1
+Lumen Alloyson (AG-536),S001651955,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-12-20,2025,2025-12-25,5,1,Home with care,IRF,1
+Lumen Cathode (G2-136),S000283066,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2022-09-19,2022,2022-09-29,10,1,Home with care,IRF,1
+Lumen Cathode (G2-136),S000283077,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2022-10-07,2022,2022-10-23,16,1,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S000283090,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2022-10-27,2022,2022-12-01,35,2,Home with care,post-acute,1
+Lumen Cathode (G2-136),S000456681,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2023-02-17,2023,2023-03-14,25,2,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S000456702,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2023-03-22,2023,2023-06-30,100,4,Home with care,post-acute,1
+Lumen Cathode (G2-136),S000699011,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2023-09-20,2023,2023-09-30,10,1,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S000699020,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2023-10-03,2023,2023-11-24,52,2,Home with care,post-acute,1
+Lumen Cathode (G2-136),S000769318,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2023-12-06,2023,2023-12-17,11,1,Home,post-acute,1
+Lumen Cathode (G2-136),S000805118,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-01-02,2024,2024-01-22,20,1,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S000805131,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-01-25,2024,2024-02-16,22,2,Home,post-acute,1
+Lumen Cathode (G2-136),S000873351,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-02-24,2024,2024-03-13,18,2,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S000873367,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-03-22,2024,2024-04-22,31,2,Home,post-acute,1
+Lumen Cathode (G2-136),S001048026,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-07-19,2024,2024-07-21,2,1,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S001048038,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-07-27,2024,2024-09-18,53,3,Home with care,post-acute,1
+Lumen Cathode (G2-136),S001186869,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2024-11-20,2024,2024-12-13,23,2,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S001186884,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2024-12-19,2024,2025-01-05,17,2,Another hospital,post-acute,1
+Lumen Cathode (G2-136),S001186899,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2025-01-09,2025,2025-02-16,38,2,Home,post-acute,1
+Lumen Cathode (G2-136),S001290199,Skilled nursing facility,Piston Park Oil and Ease Care Home,2025-03-01,2025,2025-03-16,15,1,Home,post-acute,1
+Lumen Cathode (G2-136),S001743238,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2026-03-19,2026,2026-04-04,16,2,Home with care,post-acute,1
+Lumen Chromewell (XJ-198),S001498486,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-08-17,2025,2025-08-28,11,1,Home with care,IRF,1
+Lumen Copperfield (T6-507),S000247717,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-08-14,2022,2022-08-24,10,1,Home with care,IRF,1
+Lumen Copperfield (T6-507),S000282318,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2022-09-11,2022,2022-09-19,8,1,Home,post-acute,1
+Lumen Copperfield (T6-507),S000422526,Skilled nursing facility,Nickel Grove Oil and Ease Care Home,2023-01-05,2023,2023-01-10,5,1,Another hospital,post-acute,1
+Lumen Copperfield (T6-507),S000422535,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2023-01-13,2023,2023-01-30,17,1,Home with care,post-acute,1
+Lumen Copperfield (T6-507),S000527166,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-05-03,2023,2023-06-12,40,2,Home with care,post-acute,1
+Lumen Copperfield (T6-507),S000629787,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-07-19,2023,2023-07-30,11,1,Home with care,post-acute,1
+Lumen Copperfield (T6-507),S000663633,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-08-12,2023,2023-08-22,10,1,Home with care,IRF,1
+Lumen Copperfield (T6-507),S000768552,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-11-25,2023,2023-12-13,18,2,Home,post-acute,1
+Lumen Copperfield (T6-507),S000907055,Hospice,Gentle Evening Glow Hospice for Robots,2024-03-13,2024,2024-03-22,9,1,Died (hospice),hospice,1
+Lumen Gearhart (HX-993),S001511311,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2025-08-25,2025,2025-09-16,22,2,Home,post-acute,1
+Lumen Servomann (VD-523),S001044599,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2024-07-21,2024,2024-08-28,38,2,Home with care,post-acute,1
+Magneto Bellweather (NV-141),S000159224,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-05-22,2022,2022-06-08,17,1,Home with care,IRF,1
+Magneto Bellweather (NV-141),S001995776,Skilled nursing facility,Gaskette Oil and Ease Care Home,2026-10-25,2026,2026-11-17,23,2,Another hospital,post-acute,1
+Magneto Bellweather (NV-141),S001995790,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-11-19,2026,2026-12-03,14,1,Home with care,IRF,1
+Magneto Ferrous (BM-553),S000084433,Skilled nursing facility,Steady Gear Rehabilitation and Nursing,2022-03-25,2022,2022-04-13,19,2,Another hospital,post-acute,1
+Magneto Ferrous (BM-553),S000084446,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2022-04-18,2022,2022-06-07,50,3,Home with care,post-acute,1
+Magneto Ferrous (BM-553),S000189183,Skilled nursing facility,Copperbrook Skilled Maintenance and Recharge Center,2022-06-28,2022,2022-07-28,30,2,Home,post-acute,1
+Magneto Ferrous (BM-553),S000326423,Skilled nursing facility,Gaskette Oil and Ease Care Home,2022-10-18,2022,2022-11-06,19,2,Another hospital,post-acute,1
+Magneto Ferrous (BM-553),S000777564,Skilled nursing facility,Voltage Valley Skilled Maintenance and Recharge Center,2023-11-11,2023,2024-01-14,64,3,Home with care,post-acute,1
+Magneto Ferrous (BM-553),S000846937,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-01-19,2024,2024-01-31,12,1,Home with care,IRF,1
+Magneto Ferrous (BM-553),S001055320,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2024-07-18,2024,2024-08-03,16,2,Home with care,post-acute,1
+Magneto Ferrous (BM-553),S001089284,Skilled nursing facility,Gaskette Oil and Ease Care Home,2024-08-30,2024,2024-09-27,28,2,Home,post-acute,1
+Magneto Ferrous (BM-553),S001369086,Hospice,Voltage Valley Quiet Hours Hospice,2025-02-11,2025,2025-04-12,60,1,Died (hospice),hospice,1
+Magneto Gaskell (PH-984),S000419312,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2023-01-18,2023,2023-02-02,15,2,Home with care,post-acute,1
+Magneto Gaskell (PH-984),S001010178,Hospice,Circuit Creek Quiet Hours Hospice,2024-06-11,2024,2024-06-26,15,1,Died (hospice),hospice,1
+Magneto Magnusson (B3-654),S000601425,Hospice,Silver Evening Glow Hospice for Robots,2023-06-01,2023,2023-06-25,24,1,Died (hospice),hospice,1
+Magneto Voltaire (KE-697),S000428010,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2023-01-17,2023,2023-01-30,13,1,Home with care,post-acute,1
+Nimbus Circuitson (HH-493),S000343957,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2022-10-21,2022,2022-12-11,51,3,Home with care,post-acute,1
+Nimbus Ironsides (V9-463),S000088496,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2022-03-28,2022,2022-04-04,7,2,Home with care,post-acute,1
+Nimbus Sparkman (K7-621),S001119451,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2024-09-08,2024,2024-10-15,37,2,04,post-acute,1
+Nova Gyrowitz (AH-67),S000791407,Skilled nursing facility,Nickel Grove Oil and Ease Care Home,2023-11-19,2023,2023-12-16,27,2,Home with care,post-acute,1
+Nova Gyrowitz (AH-67),S000965116,Hospice,Wireford Quiet Hours Hospice,2024-03-04,2024,2024-04-09,36,1,Died (hospice),hospice,1
+Nova Gyrowitz (AH-67),S000929988,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2024-03-11,2024,2024-03-17,6,1,Another hospital,post-acute,1
+Nova Gyrowitz (AH-67),S000930004,Skilled nursing facility,Nickel Grove Oil and Ease Care Home,2024-03-26,2024,2024-04-09,14,2,Home,post-acute,1
+Nova Wireman (HZ-5),S000175412,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-06-22,2022,2022-07-04,12,1,Home with care,IRF,1
+Nova Wireman (HZ-5),S000729190,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-10-17,2023,2023-11-02,16,1,Home with care,IRF,1
+Nova Wireman (HZ-5),S001461492,Inpatient rehabilitation,Cogsworth Recalibration Institute,2025-07-13,2025,2025-07-26,13,1,Home with care,IRF,1
+Nova Wireman (RT-991),S001693943,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2026-01-20,2026,2026-02-09,20,2,Home,post-acute,1
+Ohm Chromewell (G9-920),S000668403,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2023-08-21,2023,2023-09-17,27,2,Home with care,post-acute,1
+Ohm Cogburn (VD-325),S001824739,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-05-12,2026,2026-06-03,22,1,Home with care,IRF,1
+Ohm Copperfield (NC-850),S000340925,Skilled nursing facility,Willow Gear Rehabilitation and Nursing,2022-10-06,2022,2022-10-18,12,1,Another hospital,post-acute,1
+Ohm Copperfield (NC-850),S000340936,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-10-20,2022,2022-10-28,8,1,Home with care,IRF,1
+Piston Nickelby (R3-251),S001993045,Hospice,Voltage Valley Quiet Hours Hospice,2026-10-13,2026,2026-10-25,12,1,Died (hospice),hospice,1
+Piston O'Gearity (C2-8),S000677705,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2023-08-14,2023,2023-08-21,7,1,Home,post-acute,1
+Piston Servomann (P9-376),S001281554,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2025-01-04,2025,2025-01-24,20,1,Home,post-acute,1
+Piston Sprocketti (HK-172),S000505556,Hospice,Silver Evening Glow Hospice for Robots,2023-02-25,2023,2023-03-25,28,1,Died (hospice),hospice,1
+Pixel Ampleforth (G3-836),S001139935,Hospice,Circuit Creek Quiet Hours Hospice,2024-09-07,2024,2024-09-27,20,1,Died (hospice),hospice,1
+Pixel Gearhart (MV-866),S000448105,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2023-01-13,2023,2023-01-31,18,1,Home with care,post-acute,1
+Pixel Gearhart (MV-866),S001656957,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2025-12-23,2025,2026-01-17,25,2,Another hospital,post-acute,1
+Pixel Voltaire (TP-462),S000382564,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2022-11-28,2022,2022-12-23,25,2,04,post-acute,1
+Pixel Voltaire (TP-462),S001587212,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2025-10-17,2025,2026-01-08,83,4,04,post-acute,1
+Quartz Ampleforth (DR-23),S000147744,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2022-05-16,2022,2022-05-20,4,1,Another hospital,post-acute,1
+Quartz Ampleforth (DR-23),S000147753,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-05-21,2022,2022-05-30,9,1,Home with care,IRF,1
+Quartz Ampleforth (DR-23),S000181710,Skilled nursing facility,Steady Gear Rehabilitation and Nursing,2022-06-24,2022,2022-07-05,11,2,Another hospital,post-acute,1
+Quartz Ampleforth (DR-23),S000181729,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2022-07-16,2022,2022-08-20,35,2,Home with care,post-acute,1
+Quartz Ampleforth (DR-23),S000250384,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2022-08-31,2022,2022-09-05,5,1,Home with care,IRF,1
+Quartz Ampleforth (DR-23),S000284921,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2022-09-09,2022,2022-09-24,15,1,Home with care,post-acute,1
+Quartz Ampleforth (DR-23),S000598049,Hospice,Voltage Valley Quiet Hours Hospice,2023-06-23,2023,2023-06-30,7,1,Died (hospice),hospice,1
+Quartz Brassington (BK-747),S001355861,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2025-04-01,2025,2025-04-25,24,1,Home,post-acute,1
+Quartz Steelman (KN-893),S000976134,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2024-05-05,2024,2024-05-26,21,1,Home with care,IRF,1
+Quartz Steelman (KN-893),S001812474,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2026-05-12,2026,2026-05-21,9,1,Home with care,post-acute,1
+Ratchet Capacitor (V1-30),S001110786,Hospice,Wireford Quiet Hours Hospice,2024-07-20,2024,2024-08-21,32,1,Died (hospice),hospice,1
+Ratchet Cogburn (NP-915),S001121358,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2024-09-06,2024,2024-09-19,13,1,Home,post-acute,1
+Ratchet Servomann (NG-866),S000399900,Hospice,Wireford Quiet Hours Hospice,2022-11-19,2022,2022-12-31,42,1,Died (hospice),hospice,1
+Relay Capacitor (B4-502),S000533100,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-04-07,2023,2023-04-12,5,1,Home with care,IRF,1
+Relay Gaskell (B9-922),S001632353,Skilled nursing facility,Lugnut Landing Skilled Maintenance and Recharge Center,2025-11-28,2025,2025-12-09,11,2,Another hospital,post-acute,1
+Relay Gaskell (B9-922),S001875923,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2026-06-23,2026,2026-07-06,13,2,Home,post-acute,1
+Relay Magnusson (E8-779),S001357335,Skilled nursing facility,Circuit Creek Skilled Maintenance and Recharge Center,2025-04-09,2025,2025-05-20,41,2,Home with care,post-acute,1
+Relay Magnusson (E8-779),S001458975,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-06-23,2025,2025-07-02,9,1,Home with care,IRF,1
+Relay Sparkman (EP-346),S001218437,Hospice,Gentle Evening Glow Hospice for Robots,2024-11-12,2024,2024-11-26,14,1,Died (hospice),hospice,1
+Relay Sprocketti (JG-302),S001244429,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2024-12-12,2024,2024-12-23,11,1,Another hospital,post-acute,1
+Relay Sprocketti (JG-302),S001624178,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2025-11-05,2025,2025-11-25,20,1,04,post-acute,1
+Relay Sprocketti (JG-302),S001902878,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2026-08-04,2026,2026-08-25,21,1,Another hospital,post-acute,1
+Relay Sprocketti (JG-302),S001902892,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-08-27,2026,2026-09-04,8,1,Home with care,IRF,1
+Relay Sprocketti (JG-302),S002042206,Skilled nursing facility,Lugnut Landing Oil and Ease Care Home,2026-11-21,2026,2026-12-03,12,2,04,post-acute,1
+Relay Torquemada (G0-393),S001670550,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2025-12-14,2025,2025-12-29,15,1,Another hospital,post-acute,1
+Relay Torquemada (G0-393),S001670559,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-12-31,2025,2026-01-09,9,1,Home with care,IRF,1
+Relay Torquemada (G0-393),S002052599,Skilled nursing facility,Brasston Oil and Ease Care Home,2026-12-02,2026,2027-02-06,66,3,Home,post-acute,1
+Rivet Chromewell (T2-52),S000135303,Skilled nursing facility,Sprocket Falls Oil and Ease Care Home,2022-04-05,2022,2022-04-10,5,1,Home with care,post-acute,1
+Rivet O'Gearity (D5-127),S001758213,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2026-03-18,2026,2026-03-25,7,1,Home with care,IRF,1
+Rivet Servomann (Z3-822),S000234377,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2022-07-20,2022,2022-08-12,23,2,Home with care,post-acute,1
+Rivet Sprocketti (C0-217),S001279643,Skilled nursing facility,Brasston Oil and Ease Care Home,2025-01-24,2025,2025-02-13,20,2,Home with care,post-acute,1
+Rivet Steelman (B8-772),S000868770,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2024-01-08,2024,2024-02-12,35,2,Home,post-acute,1
+Rivet Steelman (B8-772),S001248441,Skilled nursing facility,Chromefield Oil and Ease Care Home,2024-12-22,2024,2025-01-19,28,2,Home,post-acute,1
+Rivet Steelman (B8-772),S001315857,Skilled nursing facility,Steady Gear Rehabilitation and Nursing,2025-02-25,2025,2025-03-26,29,2,Home,post-acute,1
+Rivet Steelman (B8-772),S001387753,Skilled nursing facility,Chromefield Oil and Ease Care Home,2025-04-13,2025,2025-04-15,2,1,Another hospital,post-acute,1
+Rivet Steelman (B8-772),S001387768,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2025-04-28,2025,2025-05-13,15,2,Home with care,post-acute,1
+Rivet Steelman (B8-772),S001455314,Hospice,Circuit Creek Quiet Hours Hospice,2025-05-14,2025,2025-06-28,45,1,Died (hospice),hospice,1
+Rivet Steelman (B8-772),S001421748,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-05-22,2025,2025-05-29,7,1,Home with care,IRF,1
+Servo Capacitor (ZT-434),S001260819,Hospice,Silver Evening Glow Hospice for Robots,2024-12-21,2024,2025-01-29,39,1,Died (hospice),hospice,1
+Servo Diodé (GG-664),S001236365,Skilled nursing facility,Ironwood Oil and Ease Care Home,2024-12-22,2024,2025-01-11,20,2,Home,post-acute,1
+Servo Rotorford (EG-595),S000189331,Hospice,Voltage Valley Quiet Hours Hospice,2022-06-03,2022,2022-06-23,20,1,Died (hospice),hospice,1
+Servo Springfield-Coil (X6-447),S000379369,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2022-12-03,2022,2022-12-09,6,1,Home,post-acute,1
+Servo Springfield-Coil (X6-447),S000619138,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-07-04,2023,2023-07-09,5,1,Another hospital,post-acute,1
+Servo Springfield-Coil (X6-447),S000894319,Long-term acute care hospital,Brasston Extended Overhaul Hospital,2024-02-12,2024,2024-03-20,37,1,Home with care,LTCH,1
+Servo Springfield-Coil (X6-447),S001033717,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2024-06-04,2024,2024-06-07,3,1,Home with care,IRF,1
+Servo Springfield-Coil (X6-447),S001033729,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2024-06-28,2024,2024-07-15,17,2,Home,post-acute,1
+Servo Springfield-Coil (X6-447),S001380745,Skilled nursing facility,Boltwick Skilled Maintenance and Recharge Center,2025-04-07,2025,2025-04-29,22,1,Another hospital,post-acute,1
+Servo Springfield-Coil (X6-447),S001549627,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2025-09-12,2025,2025-09-24,12,1,Another hospital,post-acute,1
+Servo Springfield-Coil (X6-447),S001549618,Hospice,Voltage Valley Quiet Hours Hospice,2025-09-24,2025,2025-09-29,5,1,Died (hospice),hospice,1
+Sparky Copperfield (CJ-371),S000005564,Hospice,Circuit Creek Quiet Hours Hospice,2022-01-01,2022,2022-01-15,14,1,Died (hospice),hospice,1
+Sparky Diodé (HR-344),S000317763,Hospice,Gentle Evening Glow Hospice for Robots,2022-09-27,2022,2022-10-13,16,1,Died (hospice),hospice,1
+Sparky Magnusson (MX-699),S001801007,Skilled nursing facility,Wireford Skilled Maintenance and Recharge Center,2026-04-07,2026,2026-04-20,13,1,04,post-acute,1
+Sprocket Alloyson (RC-780),S001384271,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2025-04-21,2025,2025-05-07,16,2,Home,post-acute,1
+Sprocket Boltwood (A6-317),S000708520,Skilled nursing facility,Circuit Creek Oil and Ease Care Home,2023-09-14,2023,2023-10-26,42,2,Home,post-acute,1
+Sprocket Brassington (MK-387),S001038047,Hospice,Circuit Creek Quiet Hours Hospice,2024-05-30,2024,2024-06-02,3,1,Died (hospice),hospice,1
+Sprocket Tinsley (VV-235),S000019335,Hospice,Wireford Quiet Hours Hospice,2022-01-01,2022,2022-01-05,4,1,Died (hospice),hospice,1
+Tinker Cogburn (A9-290),S001065857,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2024-07-20,2024,2024-08-28,39,1,Home with care,IRF,1
+Tinker Tinsley (PX-520),S000509081,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-03-12,2023,2023-03-26,14,1,Home with care,IRF,1
+Torque Alloyson (XN-124),S000257082,Hospice,Gentle Evening Glow Hospice for Robots,2022-05-26,2022,2022-08-02,68,1,Died (hospice),hospice,1
+Torque Servomann (K7-551),S000724155,Skilled nursing facility,Nickel Grove Oil and Ease Care Home,2023-09-10,2023,2023-10-03,23,2,Home with care,post-acute,1
+Torque Servomann (K7-551),S001036731,Hospice,Gentle Evening Glow Hospice for Robots,2024-03-02,2024,2024-06-18,108,1,Died (hospice),hospice,1
+Tungsten Ampleforth (B2-853),S001704061,Skilled nursing facility,Boltwick Oil and Ease Care Home,2026-01-14,2026,2026-01-26,12,1,Home,post-acute,1
+Tungsten Ampleforth (B2-853),S001878881,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-06-27,2026,2026-07-09,12,1,Home with care,IRF,1
+Tungsten Ampleforth (B2-853),S002052079,Skilled nursing facility,Boltwick Oil and Ease Care Home,2026-11-16,2026,2026-11-25,9,1,Home,post-acute,1
+Tungsten Ampleforth (B2-853),S002052098,Skilled nursing facility,Boltwick Oil and Ease Care Home,2026-12-10,2026,2027-01-02,23,2,Home,post-acute,1
+Tungsten Coilworth (DG-290),S000225990,Hospice,Voltage Valley Quiet Hours Hospice,2022-05-31,2022,2022-07-03,33,1,Died (hospice),hospice,1
+Tungsten Coilworth (R4-314),S001153257,Hospice,Gentle Evening Glow Hospice for Robots,2024-09-04,2024,2024-10-28,54,1,Died (hospice),hospice,1
+Tungsten Nickelby (P1-724),S000201531,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2022-06-19,2022,2022-07-10,21,2,04,post-acute,1
+Tungsten Nickelby (P1-724),S000235492,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2022-07-15,2022,2022-07-18,3,1,Died,post-acute,1
+Tungsten Widgeworth (KN-80),S000128205,Skilled nursing facility,Nickel Grove Oil and Ease Care Home,2022-04-16,2022,2022-05-02,16,2,Home,post-acute,1
+Tungsten Widgeworth (KN-80),S000747666,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-10-10,2023,2023-10-26,16,1,Home with care,IRF,1
+Tungsten Widgeworth (KN-80),S000783808,Skilled nursing facility,Nickel Grove Oil and Ease Care Home,2023-11-27,2023,2023-12-16,19,2,Home,post-acute,1
+Tungsten Widgeworth (KN-80),S000992179,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-05-19,2024,2024-06-02,14,1,Home with care,IRF,1
+Tungsten Widgeworth (KN-80),S001094444,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2024-08-14,2024,2024-09-09,26,2,Home,post-acute,1
+Unit Bellweather (K3-27),S001425297,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2025-05-05,2025,2025-07-28,84,3,Home,post-acute,1
+Unit Sprocketti (GR-265),S001551874,Hospice,Gentle Evening Glow Hospice for Robots,2025-08-10,2025,2025-09-21,42,1,Died (hospice),hospice,1
+Unit Voltaire (B7-641),S000439086,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-01-15,2023,2023-01-31,16,1,Home with care,IRF,1
+Unit Voltaire (B7-641),S000472795,Inpatient rehabilitation,Cogsworth Recalibration Institute,2023-02-23,2023,2023-03-03,8,1,Home with care,IRF,1
+Unit Voltaire (B7-641),S000508735,Skilled nursing facility,Pulley Hill Oil and Ease Care Home,2023-03-24,2023,2023-04-14,21,2,Home,post-acute,1
+Unit Voltaire (B7-641),S000544005,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2023-04-26,2023,2023-05-12,16,2,Home,post-acute,1
+Unit Voltaire (B7-641),S000959337,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2024-05-03,2024,2024-05-24,21,1,Home with care,post-acute,1
+Unit Voltaire (B7-641),S000993137,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2024-05-31,2024,2024-06-14,14,2,Home with care,post-acute,1
+Unit Voltaire (B7-641),S001095355,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2024-08-21,2024,2024-09-14,24,2,Home,post-acute,1
+Unit Voltaire (B7-641),S001302805,Skilled nursing facility,Voltage Valley Oil and Ease Care Home,2025-03-03,2025,2025-03-12,9,1,Home with care,post-acute,1
+Unit Voltaire (B7-641),S001719612,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2026-02-27,2026,2026-03-05,6,2,Another hospital,post-acute,1
+Unit Voltaire (B7-641),S001719623,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-03-07,2026,2026-03-11,4,1,Home with care,IRF,1
+Unit Voltaire (B7-641),S001791759,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-04-23,2026,2026-04-26,3,1,Home with care,IRF,1
+Unit Voltaire (B7-641),S001895246,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2026-07-24,2026,2026-09-02,40,3,Home with care,post-acute,1
+Vector Lockridge (A2-748),S000155435,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2022-05-16,2022,2022-06-01,16,1,Home with care,post-acute,1
+Vector Lockridge (A2-748),S000777830,Skilled nursing facility,Solder Springs Skilled Maintenance and Recharge Center,2023-11-12,2023,2023-11-25,13,1,Home,post-acute,1
+Vector Lockridge (A2-748),S000987085,Hospice,Gentle Evening Glow Hospice for Robots,2024-04-24,2024,2024-05-03,9,1,Died (hospice),hospice,1
+Vector Pistonberg (T4-925),S001041746,Skilled nursing facility,Gaskette Oil and Ease Care Home,2024-06-14,2024,2024-08-21,68,3,Home,post-acute,1
+Vector Servomann (XZ-155),S001498947,Skilled nursing facility,Boltwick Oil and Ease Care Home,2025-09-08,2025,2025-10-30,52,2,Home with care,post-acute,1
+Vector Servomann (XZ-155),S001815558,Inpatient rehabilitation,Cogsworth Recalibration Institute,2026-05-09,2026,2026-06-01,23,1,Home with care,IRF,1
+Volt Pistonberg (TJ-95),S000416039,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2022-12-18,2022,2023-01-05,18,2,04,post-acute,1
+Watt Hydraulix (HM-921),S001526549,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2025-08-28,2025,2025-09-08,11,2,Another hospital,post-acute,1
+Watt Hydraulix (HM-921),S001526561,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2025-09-15,2025,2025-09-17,2,1,Another hospital,post-acute,1
+Watt Hydraulix (HM-921),S001526572,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2025-09-21,2025,2025-10-16,25,2,Home with care,post-acute,1
+Watt Hydraulix (Z1-937),S000639166,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2023-07-09,2023,2023-07-19,10,1,Home with care,IRF,1
+Watt Hydraulix (Z1-937),S001890605,Hospice,Gentle Evening Glow Hospice for Robots,2026-06-02,2026,2026-07-01,29,1,Died (hospice),hospice,1
+Whirr Bellweather (GA-952),S001168436,Skilled nursing facility,Boltwick Oil and Ease Care Home,2024-10-15,2024,2024-11-01,17,1,Another hospital,post-acute,1
+Whirr Bellweather (GA-952),S001168450,Skilled nursing facility,Boltwick Oil and Ease Care Home,2024-11-12,2024,2024-12-03,21,2,04,post-acute,1
+Whirr Bellweather (GA-952),S001306154,Hospice,Circuit Creek Quiet Hours Hospice,2025-02-05,2025,2025-02-11,6,1,Died (hospice),hospice,1
+Whirr Coilworth (K8-988),S000812427,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2023-12-05,2023,2024-01-14,40,2,Home,post-acute,1
+Whirr Coilworth (K8-988),S001122924,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2024-10-03,2024,2024-10-31,28,1,Home with care,post-acute,1
+Whirr Gyrowitz (ZC-690),S000901200,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2024-02-11,2024,2024-02-27,16,1,Another hospital,post-acute,1
+Whirr Gyrowitz (ZC-690),S000901210,Skilled nursing facility,Lugnut Landing Skilled Maintenance and Recharge Center,2024-03-01,2024,2024-04-22,52,2,Home,post-acute,1
+Whirr Gyrowitz (ZC-690),S001006402,Skilled nursing facility,Magnet Lake Skilled Maintenance and Recharge Center,2024-05-08,2024,2024-06-01,24,1,Home with care,post-acute,1
+Whirr Gyrowitz (ZC-690),S001177698,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-10-04,2024,2024-10-14,10,1,Home with care,IRF,1
+Whirr Gyrowitz (ZC-690),S001177710,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2024-10-18,2024,2024-11-06,19,2,04,post-acute,1
+Whirr Gyrowitz (ZC-690),S001591119,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2025-10-27,2025,2025-10-30,3,1,Another hospital,post-acute,1
+Whirr Gyrowitz (ZC-690),S001591132,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2025-11-03,2025,2025-12-02,29,2,04,post-acute,1
+Whirr O'Gearity (NV-847),S000030466,Skilled nursing facility,Ironwood Oil and Ease Care Home,2022-01-25,2022,2022-02-24,30,2,Home with care,post-acute,1
+Whirr O'Gearity (NV-847),S000064320,Skilled nursing facility,Bright Gear Rehabilitation and Nursing,2022-03-03,2022,2022-03-17,14,1,Home with care,post-acute,1
+Whirr O'Gearity (NV-847),S000101278,Inpatient rehabilitation,Cogsworth Recalibration Institute,2022-03-28,2022,2022-04-04,7,1,Home with care,IRF,1
+Whirr O'Gearity (NV-847),S000170239,Skilled nursing facility,Ironwood Oil and Ease Care Home,2022-05-23,2022,2022-06-06,14,2,Home with care,post-acute,1
+Whirr O'Gearity (NV-847),S000204197,Skilled nursing facility,Brasston Oil and Ease Care Home,2022-07-02,2022,2022-07-26,24,1,Home,post-acute,1
+Whirr O'Gearity (NV-847),S000305952,Skilled nursing facility,Gentle Gear Rehabilitation and Nursing,2022-09-15,2022,2022-10-02,17,2,Home with care,post-acute,1
+Whirr O'Gearity (NV-847),S000719542,Skilled nursing facility,Ironwood Oil and Ease Care Home,2023-09-14,2023,2023-09-20,6,1,Another hospital,post-acute,1
+Whirr O'Gearity (NV-847),S000719558,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2023-09-28,2023,2023-12-22,85,4,Home with care,post-acute,1
+Whirr O'Gearity (NV-847),S001134732,Skilled nursing facility,Ironwood Oil and Ease Care Home,2024-09-18,2024,2024-10-03,15,2,Home,post-acute,1
+Whirr O'Gearity (NV-847),S001169852,Skilled nursing facility,Ironwood Oil and Ease Care Home,2024-10-13,2024,2024-10-22,9,1,Home,post-acute,1
+Whirr O'Gearity (NV-847),S001239669,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2024-12-18,2024,2025-01-18,31,2,Home,post-acute,1
+Whirr O'Gearity (NV-847),S001379437,Skilled nursing facility,Ironwood Oil and Ease Care Home,2025-05-03,2025,2025-06-18,46,2,Home,post-acute,1
+Whirr O'Gearity (NV-847),S001481006,Inpatient rehabilitation,Nickel Grove Recalibration Institute,2025-07-03,2025,2025-07-25,22,1,Home with care,IRF,1
+Whirr O'Gearity (NV-847),S001899155,Skilled nursing facility,Ironwood Oil and Ease Care Home,2026-07-14,2026,2026-07-29,15,1,Another hospital,post-acute,1
+Whirr O'Gearity (NV-847),S002038353,Skilled nursing facility,Ironwood Oil and Ease Care Home,2026-11-18,2026,2026-12-19,31,2,Home with care,post-acute,1
+Whirr Voltaire (DM-309),S001842560,Skilled nursing facility,Ratchet Bend Oil and Ease Care Home,2026-05-06,2026,2026-05-21,15,1,Home,post-acute,1
+Whirr Widgeworth (E9-940),S001009731,Skilled nursing facility,Patient Gear Rehabilitation and Nursing,2024-06-11,2024,2024-07-27,46,2,Home,post-acute (no 3-day stay),1
+Widget Diodé (B4-390),S000142965,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2022-05-06,2022,2022-05-25,19,1,Another hospital,post-acute,1
+Widget Diodé (B4-390),S001985989,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2026-10-17,2026,2026-11-14,28,2,Home with care,post-acute,1
+Widget Hydraulix (NG-650),S000139444,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2022-04-12,2022,2022-04-23,11,1,Another hospital,post-acute,1
+Widget Hydraulix (NG-650),S000139458,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2022-04-28,2022,2022-05-24,26,2,Home,post-acute,1
+Widget Hydraulix (NG-650),S001000678,Skilled nursing facility,Copperbrook Oil and Ease Care Home,2024-05-26,2024,2024-08-05,71,4,Home with care,post-acute,1
+Widget Hydraulix (NG-650),S001242017,Skilled nursing facility,Alloy Point Oil and Ease Care Home,2024-12-22,2024,2025-01-04,13,2,Home with care,post-acute,1
+Widget Hydraulix (NG-650),S001346070,Skilled nursing facility,Boltwick Oil and Ease Care Home,2025-03-20,2025,2025-04-10,21,2,Another hospital,post-acute,1
+Widget Sprocketti (VT-726),S000956512,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2024-04-07,2024,2024-04-10,3,1,Another hospital,post-acute,1
+Widget Sprocketti (VT-726),S000956523,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2024-04-16,2024,2024-04-24,8,1,04,post-acute,1
+Widget Sprocketti (VT-726),S001058771,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-07-13,2024,2024-07-30,17,1,Home with care,IRF,1
+Widget Ångström (D7-814),S000012383,Skilled nursing facility,Gaskette Oil and Ease Care Home,2022-01-19,2022,2022-01-25,6,1,Another hospital,post-acute,1
+Xenon Bellweather (HV-20),S001717952,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2026-02-06,2026,2026-03-18,40,2,Home with care,post-acute,1
+Xenon Capacitor (XG-172),S000965729,Skilled nursing facility,Pulley Hill Oil and Ease Care Home,2024-04-14,2024,2024-05-03,19,2,Home,post-acute,1
+Xenon Capacitor (XG-172),S001549604,Skilled nursing facility,Magnet Lake Oil and Ease Care Home,2025-09-09,2025,2025-10-04,25,2,Home,post-acute,1
+Xenon Copperfield (CD-397),S000153843,Skilled nursing facility,Silver Gear Rehabilitation and Nursing,2022-05-25,2022,2022-06-04,10,2,Home,post-acute,1
+Xenon Gearhart (R5-559),S000711595,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2023-09-25,2023,2023-10-01,6,1,04,post-acute,1
+Xenon Gearhart (R5-559),S001059186,Skilled nursing facility,Rivet Ridge Skilled Maintenance and Recharge Center,2024-07-08,2024,2024-07-15,7,1,04,post-acute,1
+Xenon Platewright (NJ-760),S001340774,Skilled nursing facility,Piston Park Oil and Ease Care Home,2025-03-17,2025,2025-04-05,19,2,Another hospital,post-acute,1
+Xenon Sparkman (MX-542),S001348447,Hospice,Circuit Creek Quiet Hours Hospice,2025-03-13,2025,2025-03-28,15,1,Died (hospice),hospice,1
+Xenon Voltaire (CJ-771),S001003638,Skilled nursing facility,Tinmouth Oil and Ease Care Home,2024-05-17,2024,2024-06-15,29,2,Home with care,post-acute,1
+Yotta Boltwood (XB-133),S000247418,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2022-08-22,2022,2022-09-12,21,2,Another hospital,post-acute,1
+Yotta Boltwood (XB-133),S000247432,Skilled nursing facility,Rivet Ridge Oil and Ease Care Home,2022-09-15,2022,2022-09-18,3,1,Home,post-acute,1
+Zephyr Bellweather (E4-642),S000193576,Hospice,Circuit Creek Quiet Hours Hospice,2022-05-20,2022,2022-06-30,41,1,Died (hospice),hospice,1
+Zephyr Copperfield (PD-138),S000139111,Hospice,Silver Evening Glow Hospice for Robots,2022-04-17,2022,2022-04-25,8,1,Died (hospice),hospice,1
+Zephyr Nickelby (MT-630),S000187098,Hospice,Circuit Creek Quiet Hours Hospice,2022-06-15,2022,2022-06-22,7,1,Died (hospice),hospice,1
+Zephyr Springfield-Coil (BH-521),S000933767,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2024-03-25,2024,2024-04-27,33,2,Home with care,post-acute,1
+Zephyr Springfield-Coil (BH-521),S001173755,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2024-10-28,2024,2024-12-03,36,3,Home,post-acute,1
+Zephyr Springfield-Coil (BH-521),S001587532,Skilled nursing facility,Nickel Grove Skilled Maintenance and Recharge Center,2025-10-25,2025,2025-12-15,51,3,Home with care,post-acute,1
+Zinc Brassington (C0-962),S001034154,Inpatient rehabilitation,Cogsworth Recalibration Institute,2024-06-28,2024,2024-07-31,33,1,Home with care,IRF,1
+Zinc Nickelby (NT-439),S000500602,Hospice,Circuit Creek Quiet Hours Hospice,2023-03-03,2023,2023-03-23,20,1,Died (hospice),hospice,1
+Zinc Torquemada (PA-96),S000717723,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2023-09-12,2023,2023-10-05,23,2,Home with care,post-acute,1
+Zinc Torquemada (PA-96),S002037140,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2026-11-09,2026,2026-12-06,27,2,Home with care,post-acute,1
+Zinc Ångström (M2-211),S000657140,Skilled nursing facility,Ironwood Skilled Maintenance and Recharge Center,2023-07-18,2023,2023-08-12,25,2,Home,post-acute,1
+Zinc Ångström (M2-211),S001244549,Skilled nursing facility,Kindly Gear Rehabilitation and Nursing,2024-12-07,2024,2025-01-04,28,2,Home,post-acute,1

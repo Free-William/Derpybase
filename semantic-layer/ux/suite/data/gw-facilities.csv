@@ -1,0 +1,113 @@
+facility,kind,county,beds,ownership,network,owner_change,claims,members,paid
+Alloy Point Oil Can Pharmacy,Pharmacy,Summit,0,Nonprofit,In network,,0,0,
+Alloy Point Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,79,For profit,In network,,66,9,196678.98
+Boltwick Coolant Exchange Center,Dialysis center,Franklin,10,For profit,In network,,42,4,124785
+Boltwick General Repair Hospital,Acute care hospital,Greene,352,For profit,In network,,686,69,745744.85
+Boltwick Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,178,For profit,In network,,45,6,147474.69
+Boltwick Skilled Maintenance and Recharge Center,Skilled nursing facility,Lorain,62,For profit,In network,,37,7,122005.82
+Brasston Community Diagnostics Clinic,Primary care clinic or FQHC,Greene,0,Nonprofit,In network,,0,0,
+Brasston Extended Overhaul Hospital,Long-term acute care hospital,Hamilton,61,For profit,In network,,3,3,134401.62
+Brasston Oil and Ease Care Home,Skilled nursing facility,Montgomery,133,For profit,In network,,47,6,142820.56
+Brasston Parts and Mobility Supply,Medical equipment supplier,Montgomery,0,Nonprofit,In network,,1273,45,111921.14
+Brasston Regional Circuit Hospital,Acute care hospital,Hamilton,338,For profit,In network,,719,86,721486.04
+Bright Drop Pharmacy,Pharmacy,Lucas,0,For profit,In network,,0,0,
+Bright Gear Rehabilitation and Nursing,Skilled nursing facility,Cuyahoga,141,For profit,In network,,116,6,361146.63
+Bright Sprocket Family Health,Primary care clinic or FQHC,Franklin,0,For profit,In network,,0,0,
+Chromefield Oil and Ease Care Home,Skilled nursing facility,Lucas,80,Nonprofit,In network,,28,5,89404.77
+Circuit Creek Coolant Exchange Center,Dialysis center,Hamilton,28,For profit,In network,,32,3,109740
+Circuit Creek Oil and Ease Care Home,Skilled nursing facility,Lucas,136,For profit,In network,,50,9,141381.95
+Circuit Creek Quiet Hours Hospice,Hospice,Summit,15,Nonprofit,In network,,25,15,80805.06
+Circuit Creek Rapid Tow and Transport,Ambulance supplier,Butler,0,For profit,In network,,716,87,157487.9
+Circuit Creek Regional Circuit Hospital,Acute care hospital,Cuyahoga,556,For profit,In network,,669,84,615086.14
+Circuit Creek Skilled Maintenance and Recharge Center,Skilled nursing facility,Lucas,84,Government,In network,,23,4,74259.32
+Cogsworth Home Tune-Up Services,Home health agency,Franklin,0,For profit,In network,,45,33,97230.97
+Cogsworth Oil and Ease Care Home,Skilled nursing facility,Franklin,177,For profit,In network,,4,1,7025.71
+Cogsworth Recalibration Institute,Inpatient rehabilitation,Butler,42,For profit,In network,,43,33,856304.1
+Copperbrook Coolant Exchange Center,Dialysis center,Cuyahoga,7,For profit,Out of network,,62,2,215350
+Copperbrook General Repair Hospital,Acute care hospital,Montgomery,150,Government,In network,,920,88,900596.99
+Copperbrook Oil and Ease Care Home,Skilled nursing facility,Franklin,95,Nonprofit,In network,,52,7,169032.34
+Copperbrook Skilled Maintenance and Recharge Center,Skilled nursing facility,Franklin,72,Government,In network,,23,3,66107.48
+Dynamo Heights Behavioral Firmware Center,Psychiatric hospital,Lucas,99,Nonprofit,In network,,65,8,73134.54
+Dynamo Heights Coolant Exchange Center,Dialysis center,Lorain,2,Nonprofit,In network,,60,4,204140
+Faraway Lakes Repair Hospital,Acute care hospital,55079,300,Nonprofit,Out of network,,51,7,67803.94
+Gaskette General Repair Hospital,Acute care hospital,Mahoning,597,Nonprofit,In network,,739,81,670415.66
+Gaskette Home Tune-Up Services,Home health agency,Cuyahoga,0,For profit,In network,,62,35,129659.51
+Gaskette Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,173,Nonprofit,In network,,81,9,246833.1
+Gaskette Rapid Tow and Transport,Ambulance supplier,Franklin,0,For profit,In network,,918,77,202536.36
+Gearhaven Community Diagnostics Clinic,Primary care clinic or FQHC,Hamilton,0,Nonprofit,In network,,0,0,
+Gearhaven Extended Overhaul Hospital,Long-term acute care hospital,Hamilton,48,Nonprofit,In network,,0,0,
+Gentle Evening Glow Hospice for Robots,Hospice,Lucas,19,For profit,In network,,21,10,83079.74
+Gentle Gear Rehabilitation and Nursing,Skilled nursing facility,Summit,59,Nonprofit,In network,,43,7,132826.35
+Gentle Hands Home Maintenance,Home health agency,Montgomery,0,Nonprofit,In network,,54,35,117319.14
+Gentle Sprocket Family Health,Primary care clinic or FQHC,Hamilton,0,For profit,In network,,0,0,
+Ironwood Community Diagnostics Clinic,Primary care clinic or FQHC,Butler,0,For profit,In network,,0,0,
+Ironwood Oil Can Pharmacy,Pharmacy,Summit,0,Nonprofit,In network,,0,0,
+Ironwood Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,154,For profit,In network,,46,4,133117.38
+Ironwood Skilled Maintenance and Recharge Center,Skilled nursing facility,Lorain,44,Nonprofit,In network,,57,10,178352.39
+Kindly Gear Rehabilitation and Nursing,Skilled nursing facility,Greene,85,For profit,In network,,56,9,165445.51
+Kindly Sprocket Family Health,Primary care clinic or FQHC,Hamilton,0,Nonprofit,In network,,0,0,
+Lugnut Landing Oil and Ease Care Home,Skilled nursing facility,Lucas,127,Nonprofit,In network,,38,4,119372.86
+Lugnut Landing Skilled Maintenance and Recharge Center,Skilled nursing facility,Greene,103,For profit,In network,,27,5,79738.53
+Magnet Lake Coolant Exchange Center,Dialysis center,Hamilton,19,For profit,In network,,63,4,219185
+Magnet Lake Oil Can Pharmacy,Pharmacy,Franklin,0,For profit,In network,,0,0,
+Magnet Lake Oil and Ease Care Home,Skilled nursing facility,Hamilton,123,Nonprofit,In network,,52,8,155738.54
+Magnet Lake Skilled Maintenance and Recharge Center,Skilled nursing facility,Franklin,53,For profit,In network,,35,7,120814.98
+Nickel Grove General Repair Hospital,Acute care hospital,Cuyahoga,133,Government,In network,,651,85,564481.72
+Nickel Grove Home Tune-Up Services,Home health agency,Lucas,0,For profit,Out of network,,56,37,118464.08
+Nickel Grove Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,142,For profit,In network,,26,4,77085.4
+Nickel Grove Recalibration Institute,Inpatient rehabilitation,Lucas,26,Nonprofit,In network,,34,31,689863.99
+Nickel Grove Skilled Maintenance and Recharge Center,Skilled nursing facility,Lucas,71,For profit,In network,,42,5,119869.48
+Patient Drop Pharmacy,Pharmacy,Franklin,0,For profit,In network,,0,0,
+Patient Gear Rehabilitation and Nursing,Skilled nursing facility,Franklin,117,For profit,In network,,33,5,110443.28
+Patient Hands Home Maintenance,Home health agency,Hamilton,0,For profit,In network,,44,30,97730.4
+Patient Sprocket Family Health,Primary care clinic or FQHC,Greene,0,For profit,In network,,0,0,
+Piston Park Oil and Ease Care Home,Skilled nursing facility,Hamilton,93,For profit,In network,,33,5,104300.5
+Piston Park Parts and Mobility Supply,Medical equipment supplier,Franklin,0,Nonprofit,In network,,1126,38,90638.43
+Pulley Hill Coolant Exchange Center,Dialysis center,Hamilton,22,Government,In network,,54,1,177885
+Pulley Hill Home Tune-Up Services,Home health agency,Montgomery,0,Nonprofit,In network,,56,34,120812.43
+Pulley Hill Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,176,For profit,Out of network,Changed owner 2023-09,25,5,91410.52
+Pulley Hill Rapid Tow and Transport,Ambulance supplier,Hamilton,0,Nonprofit,In network,,696,76,152912.75
+Pulley Hill Regional Circuit Hospital,Acute care hospital,Hamilton,611,For profit,In network,,720,81,701753.16
+Ratchet Bend Behavioral Firmware Center,Psychiatric hospital,Greene,76,Nonprofit,In network,,98,8,97213.37
+Ratchet Bend General Repair Hospital,Acute care hospital,Lucas,66,Nonprofit,In network,Changed owner 2025-03,607,79,555150.7
+Ratchet Bend Oil and Ease Care Home,Skilled nursing facility,Lucas,85,For profit,In network,,28,4,98177.55
+Ratchet Bend Parts and Mobility Supply,Medical equipment supplier,Montgomery,0,Nonprofit,In network,,1297,38,147538.95
+Ratchet Bend Skilled Maintenance and Recharge Center,Skilled nursing facility,Hamilton,131,For profit,Out of network,,5,1,16094.77
+Rivet Ridge Oil and Ease Care Home,Skilled nursing facility,Licking,94,For profit,In network,,69,10,189880.26
+Rivet Ridge Rapid Tow and Transport,Ambulance supplier,Hamilton,0,Nonprofit,In network,,964,90,213792.44
+Rivet Ridge Skilled Maintenance and Recharge Center,Skilled nursing facility,Summit,170,For profit,In network,Changed owner 2024-01,47,8,151939.12
+Saint Ada Medical Works,Acute care hospital,Cuyahoga,468,For profit,Out of network,,845,74,811956.7
+Saint Babbage Medical Works,Acute care hospital,Cuyahoga,466,For profit,In network,,1032,89,964466.75
+Saint Hopper Medical Works,Acute care hospital,Hamilton,546,Nonprofit,In network,,673,82,656580.92
+Saint Tesla Medical Works,Acute care hospital,Montgomery,566,Nonprofit,In network,,630,83,651273.28
+Saint Turing Medical Works,Acute care hospital,Mahoning,369,Nonprofit,In network,,858,74,911867.48
+Silver Drop Pharmacy,Pharmacy,Franklin,0,For profit,In network,,0,0,
+Silver Evening Glow Hospice for Robots,Hospice,Licking,4,For profit,In network,,22,11,95261.78
+Silver Gear Rehabilitation and Nursing,Skilled nursing facility,Cuyahoga,124,Nonprofit,In network,,29,9,84201.64
+Silver Hands Home Maintenance,Home health agency,Lucas,0,For profit,Out of network,,52,35,113872.97
+Solder Springs Community Diagnostics Clinic,Primary care clinic or FQHC,Franklin,0,For profit,In network,,0,0,
+Solder Springs Parts and Mobility Supply,Medical equipment supplier,Hamilton,0,Government,In network,,1462,45,160881.15
+Solder Springs Skilled Maintenance and Recharge Center,Skilled nursing facility,Franklin,161,Government,In network,,31,3,97759.14
+Sprocket Falls Coolant Exchange Center,Dialysis center,Cuyahoga,1,For profit,In network,,40,2,137175
+Sprocket Falls Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,169,For profit,In network,,25,4,77938.89
+Steady Gear Rehabilitation and Nursing,Skilled nursing facility,Montgomery,166,Nonprofit,In network,,33,6,100978.47
+Steady Hands Home Maintenance,Home health agency,Hamilton,0,Government,In network,,39,26,87433.9
+Steady Sprocket Family Health,Primary care clinic or FQHC,Lorain,0,For profit,In network,,0,0,
+Steelhaven Coolant Exchange Center,Dialysis center,Hamilton,23,For profit,In network,,30,1,108855
+Steelhaven Oil Can Pharmacy,Pharmacy,Stark,0,Nonprofit,In network,,0,0,
+Tinmouth Community Diagnostics Clinic,Primary care clinic or FQHC,Mahoning,0,For profit,In network,,0,0,
+Tinmouth Home Tune-Up Services,Home health agency,Lucas,0,Nonprofit,In network,,46,29,99412.41
+Tinmouth Oil Can Pharmacy,Pharmacy,Licking,0,For profit,In network,,0,0,
+Tinmouth Oil and Ease Care Home,Skilled nursing facility,Summit,145,For profit,In network,,37,6,105867.12
+Voltage Valley Oil Can Pharmacy,Pharmacy,Lucas,0,For profit,In network,,0,0,
+Voltage Valley Oil and Ease Care Home,Skilled nursing facility,Cuyahoga,156,For profit,In network,,38,6,112614
+Voltage Valley Quiet Hours Hospice,Hospice,Cuyahoga,13,For profit,In network,,17,11,48722.62
+Voltage Valley Skilled Maintenance and Recharge Center,Skilled nursing facility,Hamilton,153,For profit,In network,,17,3,52628.45
+Willow Drop Pharmacy,Pharmacy,Cuyahoga,0,Nonprofit,In network,,0,0,
+Willow Gear Rehabilitation and Nursing,Skilled nursing facility,Mahoning,54,For profit,In network,,23,6,61509.83
+Willow Sprocket Family Health,Primary care clinic or FQHC,Stark,0,Nonprofit,In network,,0,0,
+Wireford Community Diagnostics Clinic,Primary care clinic or FQHC,Cuyahoga,0,For profit,In network,,0,0,
+Wireford General Repair Hospital,Acute care hospital,Franklin,203,For profit,In network,,682,95,663038.7
+Wireford Home Tune-Up Services,Home health agency,Butler,0,Nonprofit,In network,,45,29,88664.76
+Wireford Quiet Hours Hospice,Hospice,Hamilton,13,For profit,In network,,16,9,59820.8
+Wireford Skilled Maintenance and Recharge Center,Skilled nursing facility,Lucas,171,For profit,In network,,40,9,127417.11

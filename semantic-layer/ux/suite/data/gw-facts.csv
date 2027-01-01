@@ -2243,6 +2243,26 @@ Gadget Widgeworth (EP-381),Risk factor (HCC),Diabetes with Chronic Complications
 Gadget Widgeworth (EP-381),Risk factor (HCC),"Diabetes with Glycemic, Unspecified, or No Complications",2024,2027,4,Current,1
 Gadget Widgeworth (EP-381),Risk factor (HCC),Specified Heart Arrhythmias,2024,2027,4,Current,1
 Gadget Widgeworth (EP-381),Risk tier,2 middle 30%,2023,2026,4,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Bipolar Disorder,2025,2026,2,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Chronic Obstructive Pulmonary Disease,2022,2026,4,Current,1
+Gasket Marlowe (SS-404),Chronic condition,"Depression, Bipolar, or Other Depressive Mood Disorders",2023,2026,4,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Depressive Disorders,2023,2024,2,Earlier,1
+Gasket Marlowe (SS-404),Chronic condition,Diabetes,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Drug Use Disorders,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Hypertension,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Obesity,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Opioid Use Disorder (OUD),2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Chronic condition,"Pneumonia, All-cause",2023,2024,2,Earlier,1
+Gasket Marlowe (SS-404),Chronic condition,Schizophrenia,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Chronic condition,Schizophrenia and Other Psychotic Disorders,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Frailty,intermediate,2022,2026,5,Current,1
+Gasket Marlowe (SS-404),Risk factor (HCC),"Chronic Obstructive Pulmonary Disease, Interstitial Lung Disorders, and Other Chronic Lung Disorders",2026,2026,1,Current,1
+Gasket Marlowe (SS-404),Risk factor (HCC),Diabetes with Chronic Complications,2026,2027,2,Current,1
+Gasket Marlowe (SS-404),Risk factor (HCC),"Drug Use Disorder, Moderate/Severe, or Drug Use with Non-Psychotic Complications",2026,2027,2,Current,1
+Gasket Marlowe (SS-404),Risk factor (HCC),Morbid Obesity,2026,2027,2,Current,1
+Gasket Marlowe (SS-404),Risk factor (HCC),Schizophrenia,2026,2027,2,Current,1
+Gasket Marlowe (SS-404),Risk tier,1 lower half,2022,2024,3,Earlier,1
+Gasket Marlowe (SS-404),Risk tier,2 middle 30%,2025,2026,2,Current,1
 Gauge Ampleforth (D5-599),Chronic condition,Anemia,2026,2026,1,Current,1
 Gauge Ampleforth (D5-599),Chronic condition,Bipolar Disorder,2023,2026,4,Current,1
 Gauge Ampleforth (D5-599),Chronic condition,Chronic Obstructive Pulmonary Disease,2026,2026,1,Current,1

@@ -1,0 +1,421 @@
+clinician,specialty,role,practice,npi_check,pcp_members,claims,members,paid
+"Ada Capacitor, MD",Internal medicine,pcp,Ironwood Community Diagnostics Clinic,,4,131,21,8830.32
+"Ada Ferrous, MD",Geriatric medicine,pcp,Kindly Sprocket Family Health,,1,41,17,2915.65
+"Ada Gearhart, MD",Podiatry,specialist,Tinmouth Community Diagnostics Clinic,,0,98,67,7265.66
+"Ada Ironsides, NP",Nurse practitioner,pcp,Gentle Sprocket Family Health,,0,10,10,787.14
+"Ada Pistonberg, MD",Family practice,pcp,Gearhaven Community Diagnostics Clinic,,0,21,4,1544.57
+"Ada Solderman, MD",Internal medicine,pcp,Willow Sprocket Family Health,,0,0,0,
+"Ada Transistor, MD",Internal medicine (hospitalist),hospital,Tinmouth Community Diagnostics Clinic,,0,135,25,12276.58
+"Ada Voltaire, PA",Physician assistant,pcp,Kindly Sprocket Family Health,,0,29,19,2470.65
+"Axle Circuitson, MD",Internal medicine,pcp,Brasston Community Diagnostics Clinic,,0,10,9,806.31
+"Axle Circuitson, NP",Nurse practitioner,pcp,Brasston Community Diagnostics Clinic,,1,41,17,3210.52
+"Axle Cogburn, MD",Podiatry,specialist,Willow Sprocket Family Health,,0,102,63,7548.27
+"Axle Cogburn, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,1,45,14,3385.65
+"Axle Gyrowitz, DO",Family practice,pcp,Gentle Sprocket Family Health,,3,94,19,6984.86
+"Axle Nickelby, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,4,157,11,10783.46
+"Axle Steelman, MD",Internal medicine (hospitalist),hospital,Steady Sprocket Family Health,,0,58,14,5459.79
+"Axle Torquemada, MD",Family practice,pcp,Tinmouth Community Diagnostics Clinic,,14,583,34,39305.56
+"Axle Transistor, MD",Emergency medicine,ed,Gearhaven Community Diagnostics Clinic,,0,2,2,255.95
+"Beeper Ampleforth, MD",Internal medicine (hospitalist),hospital,Gentle Sprocket Family Health,,0,84,25,8280.17
+"Beeper Cogburn, NP",Nurse practitioner,pcp,Wireford Community Diagnostics Clinic,,1,38,14,2653.06
+"Beeper Copperfield, DO",Family practice,pcp,Tinmouth Community Diagnostics Clinic,,0,8,8,701.3
+"Beeper Gyrowitz, MD",Family practice,pcp,Bright Sprocket Family Health,,0,28,13,2423.25
+"Beeper Hydraulix, MD",Pulmonary disease,specialist,Willow Sprocket Family Health,,0,63,43,4654.44
+"Beeper Nickelby, PA",Physician assistant,pcp,Wireford Community Diagnostics Clinic,,1,40,12,3124.09
+"Beeper Pistonberg, MD",Psychiatry,specialist,Willow Sprocket Family Health,,0,62,51,4507.29
+"Beeper Pistonberg, PA",Physician assistant,pcp,Kindly Sprocket Family Health,,1,80,21,5927.24
+"Beeper Platewright, MD",Orthopedic surgery,specialist,Patient Sprocket Family Health,,0,1,1,72.38
+"Beeper Rotorford, MD",Emergency medicine,ed,Kindly Sprocket Family Health,,0,78,63,10349.56
+"Beeper Servomann, DO",Psychiatry,specialist,Steady Sprocket Family Health,,0,68,50,5034.14
+"Beeper Torquemada, PA",Physician assistant,pcp,Bright Sprocket Family Health,,1,32,18,2321.64
+"Beeper Wireman, MD",Internal medicine (hospitalist),hospital,Gearhaven Community Diagnostics Clinic,,0,139,26,12582.49
+"Bolt Bellweather, MD",Internal medicine (hospitalist),hospital,Brasston Community Diagnostics Clinic,,0,4,1,389.55
+"Bolt Coilworth, MD",Family practice,pcp,Gentle Sprocket Family Health,,3,34,15,2298.24
+"Bolt Coilworth, MD",Internal medicine,pcp,Kindly Sprocket Family Health,,0,11,11,832.26
+"Bolt Diodé, DO",Internal medicine,pcp,Gearhaven Community Diagnostics Clinic,,15,624,34,42514.79
+"Bolt Ferrous, MD",Podiatry,specialist,Gentle Sprocket Family Health,,0,111,71,8148.59
+"Bolt Rotorford, MD",Psychiatry,specialist,Steady Sprocket Family Health,,0,76,56,5578.25
+"Bolt Sparkman, PT",Physical therapist,therapy,Ironwood Community Diagnostics Clinic,,0,23,23,1147.12
+"Bolt Tinsley, MD",Podiatry,specialist,Gentle Sprocket Family Health,,0,110,70,8117.09
+"Bolt Ångström, NP",Nurse practitioner,pcp,Gearhaven Community Diagnostics Clinic,,1,27,12,1841.97
+"Clank Alloyson, DO",Geriatric medicine,pcp,Gearhaven Community Diagnostics Clinic,,2,45,12,3290.08
+"Clank Anodyne, MD",Family practice,pcp,Bright Sprocket Family Health,,1,17,13,1396.74
+"Clank Brassington, MD",Neurology,specialist,Gearhaven Community Diagnostics Clinic,,0,30,25,2195.76
+"Clank Cathode, MD",Cardiology,specialist,Tinmouth Community Diagnostics Clinic,,0,58,50,4255.42
+"Clank Chromewell, DO",Psychiatry,specialist,Gearhaven Community Diagnostics Clinic,,0,75,58,5613.23
+"Clank Gearhart, MD",Neurology,specialist,Tinmouth Community Diagnostics Clinic,,0,24,20,1751.53
+"Clank Ironsides, DO",Internal medicine,pcp,Steady Sprocket Family Health,,2,128,21,9060.26
+"Clank Ironsides, NP",Nurse practitioner,pcp,Gearhaven Community Diagnostics Clinic,,0,9,8,721.21
+"Clank Nickelby, MD",Internal medicine,pcp,Wireford Community Diagnostics Clinic,,0,19,17,1544.48
+"Clank Pistonberg, MD",Internal medicine,pcp,Wireford Community Diagnostics Clinic,,2,163,11,10797.99
+"Clank Sparkman, MD",Family practice,pcp,Bright Sprocket Family Health,,1,67,17,4610.71
+"Clank Transistor, PT",Physical therapist,therapy,Bright Sprocket Family Health,,0,20,19,993.42
+"Cobalt Alloyson, DO",Internal medicine,pcp,Gearhaven Community Diagnostics Clinic,,5,89,13,6277.44
+"Cobalt Alloyson, MD",Internal medicine (hospitalist),hospital,Tinmouth Community Diagnostics Clinic,,0,153,25,13966.95
+"Cobalt Boltwood, DO",Family practice,pcp,Ironwood Community Diagnostics Clinic,Sent a wrong NPI,2,99,17,6622.8
+"Cobalt Gaskell, DO",General surgery (wound care),specialist,Bright Sprocket Family Health,,0,14,10,1037.87
+"Cobalt Gearhart, NP",Nurse practitioner,pcp,Patient Sprocket Family Health,,0,17,15,1385.87
+"Cobalt Gyrowitz, MD",Internal medicine (hospitalist),hospital,Tinmouth Community Diagnostics Clinic,,0,115,22,10573.04
+"Cobalt Lockridge, PA",Physician assistant,pcp,Solder Springs Community Diagnostics Clinic,,1,17,4,1173.9
+"Cobalt Rotorford, MD",Family practice,pcp,Willow Sprocket Family Health,,8,336,23,22514.48
+"Cobalt Rotorford, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,3,43,19,3190.39
+"Cobalt Servomann, MD",Internal medicine (hospitalist),hospital,Ironwood Community Diagnostics Clinic,,0,153,31,14093.5
+"Cobalt Springfield-Coil, MD",Internal medicine (hospitalist),hospital,Ironwood Community Diagnostics Clinic,,0,120,23,10830.71
+"Cobalt Steelman, MD",Emergency medicine,ed,Patient Sprocket Family Health,,0,66,54,8719.47
+"Cobalt Torquemada, MD",Internal medicine (hospitalist),hospital,Brasston Community Diagnostics Clinic,,0,100,24,9404.74
+"Cobalt Widgeworth, DO",Cardiology,specialist,Gearhaven Community Diagnostics Clinic,,0,60,43,4409.9
+"Cog Bellweather, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,0,16,14,1270.92
+"Cog Brassington, DO",Internal medicine (hospitalist),hospital,Bright Sprocket Family Health,,0,217,35,19403.21
+"Cog Cathode, DO",Internal medicine,pcp,Wireford Community Diagnostics Clinic,,0,13,12,1049.57
+"Cog Chromewell, MD",Cardiology,specialist,Bright Sprocket Family Health,,0,63,51,4598.06
+"Cog Chromewell, PT",Physical therapist,therapy,Ironwood Community Diagnostics Clinic,,0,20,19,984.69
+"Cog Ferrous, MD",Neurology,specialist,Wireford Community Diagnostics Clinic,,0,39,24,2861.19
+"Cog Ferrous, PT",Physical therapist,therapy,Gentle Sprocket Family Health,,0,20,19,987.69
+"Cog Gaskell, MD",Hospice and palliative care,palliative,Steady Sprocket Family Health,,0,0,0,
+"Cog Nickelby, PT",Physical therapist,therapy,Kindly Sprocket Family Health,,0,22,21,1092.87
+"Cog Solderman, DO",Internal medicine,pcp,Willow Sprocket Family Health,,4,246,19,17130.82
+"Cog Solderman, MD",Emergency medicine,ed,Kindly Sprocket Family Health,,0,43,39,5650.92
+"Cogsley Cogburn, MD",Emergency medicine,ed,Steady Sprocket Family Health,,0,80,61,10630.82
+"Cogsley Gaskell, MD",Internal medicine (hospitalist),hospital,Willow Sprocket Family Health,,0,142,27,12817.16
+"Cogsley Lockridge, MD",Psychiatry,specialist,Wireford Community Diagnostics Clinic,,0,65,48,4812.34
+"Cogsley Nickelby, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,0,16,8,1426.62
+"Cogsley Solderman, MD",Emergency medicine,ed,Wireford Community Diagnostics Clinic,,0,85,74,11293.44
+"Coil Brassington, PT",Physical therapist,therapy,Patient Sprocket Family Health,,0,24,23,1203.1
+"Coil Capacitor, PA",Physician assistant,pcp,Kindly Sprocket Family Health,,0,16,7,1405.69
+"Coil Coilworth, MD",Internal medicine,pcp,Ironwood Community Diagnostics Clinic,,3,154,15,10993.41
+"Coil Ironsides, MD",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,1,45,18,3343.01
+"Coil Magnusson, DO",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,1,15,11,1261.81
+"Coil Sparkman, MD",Internal medicine (hospitalist),hospital,Tinmouth Community Diagnostics Clinic,,0,74,15,6858.43
+"Coil Sparkman, MD",Geriatric medicine,pcp,Steady Sprocket Family Health,,2,357,28,23954.54
+"Coil Sparkman, PA",Physician assistant,pcp,Solder Springs Community Diagnostics Clinic,,1,29,18,2425.58
+"Coil Ångström, MD",Internal medicine (hospitalist),hospital,Solder Springs Community Diagnostics Clinic,,0,130,22,11450.5
+"Diode Cogburn, DO",Family practice,pcp,Willow Sprocket Family Health,,0,5,5,355.89
+"Diode Copperfield, MD",Podiatry,specialist,Gearhaven Community Diagnostics Clinic,,0,113,68,8409
+"Diode Gyrowitz, PT",Physical therapist,therapy,Patient Sprocket Family Health,,0,22,22,1076.79
+"Diode Ironsides, MD",Emergency medicine,ed,Solder Springs Community Diagnostics Clinic,,0,72,57,9426.64
+"Diode O'Gearity, MD",Emergency medicine,ed,Patient Sprocket Family Health,,0,63,51,8298.6
+"Diode Rotorford, DO",Orthopedic surgery,specialist,Kindly Sprocket Family Health,,0,4,4,305.12
+"Diode Solderman, MD",Emergency medicine,ed,Ironwood Community Diagnostics Clinic,,0,68,60,8960.52
+"Diode Transistor, NP",Nurse practitioner,pcp,Gentle Sprocket Family Health,,2,79,10,5183.16
+"Dyna Anodyne, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,1,49,10,3280.19
+"Dyna Boltwood, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,10,642,33,42268.92
+"Dyna Coilworth, MD",Orthopedic surgery,specialist,Willow Sprocket Family Health,,0,3,3,228.65
+"Dyna Lockridge, MD",Internal medicine,pcp,Kindly Sprocket Family Health,,1,31,9,2066.46
+"Dyna Pistonberg, MD",Internal medicine (hospitalist),hospital,Gearhaven Community Diagnostics Clinic,,0,74,15,6819.89
+"Dyna Springfield-Coil, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,0,12,11,978.33
+"Dyna Transistor, MD",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,1,18,2,1150.66
+"Dyna Voltaire, NP",Nurse practitioner,pcp,Willow Sprocket Family Health,,2,62,11,4207.87
+"Dynamo Alloyson, MD",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,Sent a wrong NPI,1,37,14,2739.78
+"Dynamo Bellweather, MD",Hospice and palliative care,palliative,Brasston Community Diagnostics Clinic,,0,0,0,
+"Dynamo Diodé, MD",Internal medicine (hospitalist),hospital,Kindly Sprocket Family Health,,0,96,21,8926.96
+"Dynamo Gyrowitz, NP",Nurse practitioner,pcp,Tinmouth Community Diagnostics Clinic,,0,22,15,1855.26
+"Dynamo Magnusson, MD",Internal medicine (hospitalist),hospital,Willow Sprocket Family Health,,0,101,18,9055.72
+"Dynamo Solderman, PT",Physical therapist,therapy,Brasston Community Diagnostics Clinic,,0,25,21,1250.14
+"Dynamo Torquemada, MD",Internal medicine (hospitalist),hospital,Kindly Sprocket Family Health,,0,103,21,9337.77
+"Dynamo Widgeworth, NP",Nurse practitioner,pcp,Willow Sprocket Family Health,,3,92,14,6290.07
+"Dynamo Wireman, DO",Family practice,pcp,Wireford Community Diagnostics Clinic,,2,32,14,2336
+"Electra Ampleforth, DO",Emergency medicine,ed,Gearhaven Community Diagnostics Clinic,,0,114,89,15123.38
+"Electra Boltwood, MD",Internal medicine (hospitalist),hospital,Gearhaven Community Diagnostics Clinic,,0,119,27,11285.06
+"Electra Coilworth, MD",Podiatry,specialist,Wireford Community Diagnostics Clinic,,0,122,72,9003.39
+"Electra Coilworth, MD",Nephrology,specialist,Ironwood Community Diagnostics Clinic,,0,78,35,5723.51
+"Electra Platewright, DO",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,0,22,20,1742.66
+"Electra Rotorford, MD",General surgery (wound care),specialist,Gentle Sprocket Family Health,,0,14,11,1047.99
+"Electra Servomann, DO",Pulmonary disease,specialist,Tinmouth Community Diagnostics Clinic,,0,49,43,3575.41
+"Electra Tinsley, MD",Emergency medicine,ed,Steady Sprocket Family Health,,0,60,55,7825
+"Electra Torquemada, MD",Emergency medicine,ed,Bright Sprocket Family Health,,0,90,72,11886.61
+"Electra Voltaire, MD",Geriatric medicine,pcp,Willow Sprocket Family Health,,2,73,12,4893.4
+"Electra Ångström, MD",Family practice,pcp,Solder Springs Community Diagnostics Clinic,,1,37,11,2443.14
+"Ember-9 Hydraulix, NP",Nurse practitioner,pcp,Tinmouth Community Diagnostics Clinic,,0,12,5,755.45
+"Ember-9 O'Gearity, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,0,21,12,1801.94
+"Ember-9 Servomann, MD",Emergency medicine,ed,Steady Sprocket Family Health,,0,88,72,11642.16
+"Ember-9 Sparkman, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,4,235,13,16711.58
+"Ferris Capacitor, DO",Neurology,specialist,Ironwood Community Diagnostics Clinic,,0,38,30,2827.5
+"Ferris Circuitson, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,0,13,13,1125.37
+"Ferris Ferrous, PA",Physician assistant,pcp,Patient Sprocket Family Health,,0,19,15,1536.53
+"Ferris Ironsides, PA",Physician assistant,pcp,Willow Sprocket Family Health,,1,27,17,1971.92
+"Ferris Springfield-Coil, MD",Family practice,pcp,Patient Sprocket Family Health,,0,15,14,1142.58
+"Ferris Widgeworth, MD",Orthopedic surgery,specialist,Ironwood Community Diagnostics Clinic,,0,2,2,153.41
+"Flux Anodyne, DO",Internal medicine,pcp,Willow Sprocket Family Health,,0,9,8,735.04
+"Flux Boltwood, DO",Emergency medicine,ed,Gearhaven Community Diagnostics Clinic,,0,77,63,10157.55
+"Flux Boltwood, PT",Physical therapist,therapy,Gearhaven Community Diagnostics Clinic,,0,22,22,1097.13
+"Flux Chromewell, DO",Neurology,specialist,Gentle Sprocket Family Health,,0,38,32,2846.61
+"Flux Diodé, PA",Physician assistant,pcp,Tinmouth Community Diagnostics Clinic,,0,16,15,1293.73
+"Flux Ferrous, MD",Emergency medicine,ed,Gearhaven Community Diagnostics Clinic,,0,69,58,9128.68
+"Flux Gearhart, MD",Cardiology,specialist,Brasston Community Diagnostics Clinic,,0,63,54,4635.19
+"Flux Gearhart, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,1,55,20,4039.54
+"Flux Gyrowitz, MD",Internal medicine,pcp,Gentle Sprocket Family Health,,9,373,20,25269.47
+"Flux Lockridge, MD",Internal medicine,pcp,Patient Sprocket Family Health,,1,33,14,2439.73
+"Flux Rotorford, MD",Internal medicine,pcp,Steady Sprocket Family Health,,1,67,8,4504.24
+"Flux Torquemada, DO",Cardiology,specialist,Brasston Community Diagnostics Clinic,,0,62,50,4553.16
+"Flux Widgeworth, MD",Family practice,pcp,Wireford Community Diagnostics Clinic,,0,18,15,1436.61
+"Flux Wireman, PA",Physician assistant,pcp,Solder Springs Community Diagnostics Clinic,,2,124,18,8859.39
+"Gadget Alloyson, PA",Physician assistant,pcp,Kindly Sprocket Family Health,,4,177,14,12145.93
+"Gadget Bellweather, MD",Geriatric medicine,pcp,Gearhaven Community Diagnostics Clinic,,1,43,13,3789.49
+"Gadget Chromewell, MD",Hospice and palliative care,palliative,Steady Sprocket Family Health,,0,0,0,
+"Gadget Gaskell, MD",Psychiatry,specialist,Patient Sprocket Family Health,,0,81,56,5987.58
+"Gadget Gyrowitz, MD",Cardiology,specialist,Tinmouth Community Diagnostics Clinic,,0,62,45,4592.64
+"Gadget Magnusson, PT",Physical therapist,therapy,Bright Sprocket Family Health,,0,25,24,1244.59
+"Gadget Rotorford, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,0,3,3,234.27
+"Gadget Servomann, DO",Psychiatry,specialist,Willow Sprocket Family Health,,0,78,62,5754.21
+"Gadget Solderman, PT",Physical therapist,therapy,Kindly Sprocket Family Health,,0,27,24,1348.52
+"Gadget Sparkman, MD",Emergency medicine,ed,Brasston Community Diagnostics Clinic,,0,15,12,1967.8
+"Gadget Voltaire, DO",Psychiatry,specialist,Steady Sprocket Family Health,,0,62,46,4559.25
+"Gauge Boltwood, PT",Physical therapist,therapy,Patient Sprocket Family Health,,0,23,22,1145.64
+"Gauge Nickelby, MD",Emergency medicine,ed,Brasston Community Diagnostics Clinic,,0,97,75,12832.06
+"Gauge Solderman, MD",General surgery (wound care),specialist,Gentle Sprocket Family Health,,0,12,10,879.11
+"Gauge Sparkman, MD",Emergency medicine,ed,Steady Sprocket Family Health,,0,68,53,9039.35
+"Gizmo Brassington, MD",Family practice,pcp,Tinmouth Community Diagnostics Clinic,,0,26,19,2144.47
+"Gizmo Capacitor, MD",Family practice,pcp,Kindly Sprocket Family Health,,0,14,14,1115.65
+"Gizmo Cathode, MD",Internal medicine (hospitalist),hospital,Gearhaven Community Diagnostics Clinic,,0,129,24,11650.57
+"Gizmo Cogburn, MD",Neurology,specialist,Brasston Community Diagnostics Clinic,,0,33,26,2442.6
+"Gizmo Nickelby, MD",Cardiology,specialist,Brasston Community Diagnostics Clinic,,0,60,52,4410.77
+"Gizmo Nickelby, MD",Psychiatry,specialist,Kindly Sprocket Family Health,,0,76,59,5579.65
+"Gizmo Tinsley, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,0,5,5,379.71
+"Gizmo Torquemada, DO",Emergency medicine,ed,Tinmouth Community Diagnostics Clinic,,0,71,60,9341.56
+"Gizmo Ångström, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,0,3,3,231.55
+"Hertz Ampleforth, MD",Internal medicine,pcp,Gentle Sprocket Family Health,,1,47,17,3334.8
+"Hertz Boltwood, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,2,66,13,4686.08
+"Hertz Chromewell, MD",Geriatric medicine,pcp,Tinmouth Community Diagnostics Clinic,,7,374,24,25936.29
+"Hertz Hydraulix, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,1,31,16,2551.72
+"Hertz Nickelby, MD",Internal medicine,pcp,Wireford Community Diagnostics Clinic,,1,60,8,4245.43
+"Hertz Nickelby, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,1,17,12,1326.31
+"Hertz Servomann, PA",Physician assistant,pcp,Wireford Community Diagnostics Clinic,,0,0,0,
+"Hertz Wireman, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,1,42,10,2796.39
+"Ion Alloyson, MD",Geriatric medicine,pcp,Kindly Sprocket Family Health,,0,0,0,
+"Ion Capacitor, MD",Internal medicine (hospitalist),hospital,Brasston Community Diagnostics Clinic,,0,135,21,11899.87
+"Ion Capacitor, NP",Nurse practitioner,pcp,Willow Sprocket Family Health,,1,56,9,4028.52
+"Ion Gaskell, MD",Family practice,pcp,Steady Sprocket Family Health,,0,10,10,775.57
+"Ion Pistonberg, MD",Family practice,pcp,Bright Sprocket Family Health,,15,719,34,48084.72
+"Joule Boltwood, MD",Internal medicine (hospitalist),hospital,Brasston Community Diagnostics Clinic,,0,84,17,7597.97
+"Joule Copperfield, MD",Pulmonary disease,specialist,Bright Sprocket Family Health,,0,60,43,4426.08
+"Joule Gyrowitz, DO",Nephrology,specialist,Willow Sprocket Family Health,,0,75,38,5598.26
+"Joule Hydraulix, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,17,760,31,50574.59
+"Joule Ironsides, DO",Geriatric medicine,pcp,Bright Sprocket Family Health,,1,54,13,3713.75
+"Joule Rotorford, PA",Physician assistant,pcp,Kindly Sprocket Family Health,,0,13,12,1057.52
+"Kilo Alloyson, MD",Family practice,pcp,Willow Sprocket Family Health,,1,28,13,2366.08
+"Kilo Alloyson, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,0,12,9,988.2
+"Kilo Anodyne, DO",Family practice,pcp,Ironwood Community Diagnostics Clinic,,1,24,14,1778.42
+"Kilo Anodyne, MD",Internal medicine (hospitalist),hospital,Ironwood Community Diagnostics Clinic,,0,127,26,11694.27
+"Kilo Copperfield, MD",Nephrology,specialist,Ironwood Community Diagnostics Clinic,,0,81,37,6025.66
+"Kilo Gaskell, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,0,12,12,888.35
+"Kilo Ironsides, NP",Nurse practitioner,pcp,Wireford Community Diagnostics Clinic,,0,21,17,1710.13
+"Kilo Magnusson, PT",Physical therapist,therapy,Gearhaven Community Diagnostics Clinic,,0,31,27,1542.36
+"Kilo Rotorford, MD",Pulmonary disease,specialist,Solder Springs Community Diagnostics Clinic,,0,58,40,4295.32
+"Kilo Springfield-Coil, MD",Family practice,pcp,Patient Sprocket Family Health,,1,48,18,3661.55
+"Kilo Steelman, PT",Physical therapist,therapy,Brasston Community Diagnostics Clinic,,0,29,29,1437.62
+"Kilo Wireman, MD",Family practice,pcp,Tinmouth Community Diagnostics Clinic,,0,23,20,1799.91
+"Lumen Gearhart, DO",Family practice,pcp,Gentle Sprocket Family Health,Sent a wrong NPI,1,78,14,5736.75
+"Lumen Sparkman, DO",Pulmonary disease,specialist,Ironwood Community Diagnostics Clinic,,0,45,37,3322.74
+"Lumen Wireman, MD",Family practice,pcp,Steady Sprocket Family Health,,0,13,10,1068.04
+"Magneto Ampleforth, PT",Physical therapist,therapy,Gentle Sprocket Family Health,,0,20,20,995.21
+"Magneto Ampleforth, PT",Physical therapist,therapy,Tinmouth Community Diagnostics Clinic,,0,22,21,1096.55
+"Magneto Bellweather, DO",Family practice,pcp,Wireford Community Diagnostics Clinic,,1,45,17,3441.96
+"Magneto Boltwood, MD",Family practice,pcp,Willow Sprocket Family Health,,1,17,9,1293.23
+"Magneto Chromewell, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,2,56,21,4392.88
+"Magneto Ferrous, MD",Psychiatry,specialist,Bright Sprocket Family Health,,0,69,52,5104.21
+"Magneto Gaskell, MD",Hospice and palliative care,palliative,Bright Sprocket Family Health,,0,0,0,
+"Magneto Gaskell, PA",Physician assistant,pcp,Kindly Sprocket Family Health,Sent a wrong NPI,1,53,17,3801.65
+"Magneto Hydraulix, PT",Physical therapist,therapy,Bright Sprocket Family Health,,0,18,18,896.18
+"Magneto Platewright, MD",Internal medicine,pcp,Kindly Sprocket Family Health,,2,81,9,5545.77
+"Magneto Rotorford, DO",Family practice,pcp,Kindly Sprocket Family Health,,1,31,12,2179.15
+"Magneto Sparkman, DO",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,2,27,15,2007.13
+"Magneto Steelman, DO",Internal medicine,pcp,Steady Sprocket Family Health,,0,3,3,219.31
+"Magneto Voltaire, MD",Podiatry,specialist,Solder Springs Community Diagnostics Clinic,,0,104,63,7659.69
+"Nimbus Brassington, MD",Neurology,specialist,Kindly Sprocket Family Health,,0,25,18,1888.09
+"Nimbus Capacitor, DO",General surgery (wound care),specialist,Brasston Community Diagnostics Clinic,,0,14,9,1033.51
+"Nimbus Gaskell, PT",Physical therapist,therapy,Solder Springs Community Diagnostics Clinic,,0,31,29,1533.39
+"Nimbus Gearhart, NP",Nurse practitioner,pcp,Tinmouth Community Diagnostics Clinic,,2,58,9,3822.96
+"Nimbus Pistonberg, NP",Nurse practitioner,pcp,Gentle Sprocket Family Health,,5,243,12,15926.11
+"Nimbus Solderman, DO",Psychiatry,specialist,Gearhaven Community Diagnostics Clinic,,0,69,56,5162.98
+"Nimbus Sparkman, NP",Nurse practitioner,pcp,Wireford Community Diagnostics Clinic,,2,41,15,2845.46
+"Nimbus Torquemada, MD",Family practice,pcp,Bright Sprocket Family Health,,1,51,13,3538.85
+"Nimbus Voltaire, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,0,5,5,400.55
+"Nimbus Widgeworth, DO",Emergency medicine,ed,Ironwood Community Diagnostics Clinic,,0,23,22,3050.88
+"Nova Circuitson, MD",Internal medicine,pcp,Bright Sprocket Family Health,,2,69,13,4976.04
+"Nova Hydraulix, DO",Psychiatry,specialist,Brasston Community Diagnostics Clinic,,0,68,49,5001.85
+"Nova Ironsides, DO",Geriatric medicine,pcp,Steady Sprocket Family Health,,3,77,14,5148.68
+"Nova Magnusson, MD",Geriatric medicine,pcp,Patient Sprocket Family Health,,3,102,17,6601.33
+"Nova Platewright, PT",Physical therapist,therapy,Willow Sprocket Family Health,,0,23,22,1136.22
+"Nova Sparkman, DO",Emergency medicine,ed,Kindly Sprocket Family Health,,0,32,30,4248.59
+"Nova Sparkman, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,11,496,26,34197.14
+"Nova Tinsley, DO",Geriatric medicine,pcp,Steady Sprocket Family Health,,2,60,10,4153.46
+"Ohm Chromewell, MD",Internal medicine (hospitalist),hospital,Kindly Sprocket Family Health,,0,86,16,7690.11
+"Ohm Ferrous, DO",Family practice,pcp,Solder Springs Community Diagnostics Clinic,,1,65,25,4771.86
+"Ohm Ferrous, DO",Family practice,pcp,Ironwood Community Diagnostics Clinic,,1,41,19,3294.79
+"Ohm Hydraulix, MD",Emergency medicine,ed,Gentle Sprocket Family Health,,0,57,49,7541.82
+"Ohm Hydraulix, MD",Hospice and palliative care,palliative,Willow Sprocket Family Health,,0,0,0,
+"Ohm Magnusson, MD",Psychiatry,specialist,Kindly Sprocket Family Health,,0,78,59,5778.65
+"Ohm Servomann, MD",Internal medicine (hospitalist),hospital,Wireford Community Diagnostics Clinic,,0,94,22,8802.39
+"Ohm Sparkman, PT",Physical therapist,therapy,Gearhaven Community Diagnostics Clinic,,0,22,22,1097.37
+"Ohm Steelman, MD",Hospice and palliative care,palliative,Gearhaven Community Diagnostics Clinic,,0,0,0,
+"Ohm Tinsley, DO",Internal medicine (hospitalist),hospital,Wireford Community Diagnostics Clinic,,0,144,28,13407.78
+"Piston Bellweather, MD",Orthopedic surgery,specialist,Kindly Sprocket Family Health,,0,7,7,539.03
+"Piston Gaskell, MD",Internal medicine,pcp,Gentle Sprocket Family Health,,0,15,15,1149.28
+"Piston Hydraulix, MD",Family practice,pcp,Willow Sprocket Family Health,,2,301,16,20449.75
+"Piston Magnusson, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,0,13,8,1033.15
+"Piston Sprocketti, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,1,69,15,5341.77
+"Piston Wireman, DO",General surgery (wound care),specialist,Patient Sprocket Family Health,,0,16,11,1182.96
+"Pixel Alloyson, MD",Internal medicine,pcp,Bright Sprocket Family Health,,12,483,27,31500.25
+"Pixel Gaskell, DO",Internal medicine,pcp,Bright Sprocket Family Health,Sent a wrong NPI,0,8,7,683.66
+"Pixel Ironsides, DO",General surgery (wound care),specialist,Patient Sprocket Family Health,,0,17,12,1272.06
+"Pixel Ironsides, DO",Emergency medicine,ed,Solder Springs Community Diagnostics Clinic,,0,74,62,9732.65
+"Pixel Magnusson, NP",Nurse practitioner,pcp,Brasston Community Diagnostics Clinic,,0,16,13,1362.41
+"Pixel Rotorford, NP",Nurse practitioner,pcp,Patient Sprocket Family Health,,6,282,21,19293.25
+"Pixel Solderman, DO",Emergency medicine,ed,Brasston Community Diagnostics Clinic,,0,75,64,9893.3
+"Pixel Sparkman, MD",Family practice,pcp,Steady Sprocket Family Health,,0,28,12,2522.52
+"Pixel Ångström, DO",Emergency medicine,ed,Kindly Sprocket Family Health,,0,25,25,3294.69
+"Quartz Ampleforth, DO",Internal medicine (hospitalist),hospital,Steady Sprocket Family Health,,0,91,15,8085.13
+"Quartz Capacitor, MD",Pulmonary disease,specialist,Patient Sprocket Family Health,,0,64,49,4753.17
+"Quartz Circuitson, DO",Nephrology,specialist,Brasston Community Diagnostics Clinic,,0,62,35,4588.83
+"Quartz Circuitson, DO",Internal medicine (hospitalist),hospital,Gentle Sprocket Family Health,,0,88,19,8074.62
+"Quartz Ferrous, PA",Physician assistant,pcp,Brasston Community Diagnostics Clinic,,1,75,24,5553.97
+"Quartz Torquemada, MD",Emergency medicine,ed,Solder Springs Community Diagnostics Clinic,,0,66,52,8676.54
+"Ratchet Anodyne, DO",Emergency medicine,ed,Tinmouth Community Diagnostics Clinic,,0,13,12,1685.1
+"Ratchet Boltwood, MD",Internal medicine (hospitalist),hospital,Tinmouth Community Diagnostics Clinic,,0,195,36,17558.39
+"Ratchet Capacitor, MD",Internal medicine (hospitalist),hospital,Gearhaven Community Diagnostics Clinic,,0,67,18,6485.11
+"Ratchet Coilworth, MD",Family practice,pcp,Kindly Sprocket Family Health,,0,10,10,774.94
+"Ratchet Gaskell, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,1,49,13,3331.8
+"Ratchet O'Gearity, MD",Nephrology,specialist,Bright Sprocket Family Health,,0,93,40,6902.83
+"Ratchet Pistonberg, MD",Family practice,pcp,Ironwood Community Diagnostics Clinic,,1,4,4,248.69
+"Ratchet Pistonberg, PA",Physician assistant,pcp,Solder Springs Community Diagnostics Clinic,,0,4,4,277.88
+"Ratchet Platewright, DO",Hospice and palliative care,palliative,Kindly Sprocket Family Health,,0,0,0,
+"Ratchet Servomann, DO",Internal medicine,pcp,Gearhaven Community Diagnostics Clinic,,1,30,16,2282.2
+"Ratchet Sprocketti, DO",Family practice,pcp,Willow Sprocket Family Health,,1,42,11,2932.1
+"Relay Bellweather, DO",Internal medicine (hospitalist),hospital,Tinmouth Community Diagnostics Clinic,,0,89,18,8191.34
+"Relay Brassington, NP",Nurse practitioner,pcp,Willow Sprocket Family Health,,0,11,8,933.11
+"Relay Hydraulix, DO",Family practice,pcp,Ironwood Community Diagnostics Clinic,,3,120,17,8610.88
+"Relay Lockridge, DO",Family practice,pcp,Gearhaven Community Diagnostics Clinic,,2,65,13,4292.26
+"Relay Magnusson, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,1,23,10,1588.5
+"Relay Nickelby, NP",Nurse practitioner,pcp,Patient Sprocket Family Health,,2,81,12,5127.37
+"Relay Pistonberg, DO",Emergency medicine,ed,Gearhaven Community Diagnostics Clinic,,0,64,48,8421.38
+"Relay Tinsley, MD",Emergency medicine,ed,Tinmouth Community Diagnostics Clinic,,0,80,61,10599.98
+"Rivet Alloyson, DO",Emergency medicine,ed,Patient Sprocket Family Health,,0,49,42,6441.18
+"Rivet Diodé, DO",Emergency medicine,ed,Patient Sprocket Family Health,,0,82,64,10694.94
+"Rivet Rotorford, NP",Nurse practitioner,pcp,Wireford Community Diagnostics Clinic,,0,5,4,447.06
+"Rivet Servomann, DO",Nephrology,specialist,Steady Sprocket Family Health,,0,66,28,4876.99
+"Rivet Servomann, MD",Geriatric medicine,pcp,Solder Springs Community Diagnostics Clinic,,0,24,18,1896.58
+"Rivet Solderman, MD",Family practice,pcp,Willow Sprocket Family Health,,1,39,5,2423.45
+"Rivet Sprocketti, MD",Pulmonary disease,specialist,Willow Sprocket Family Health,,0,66,49,4876.96
+"Rivet Voltaire, MD",Family practice,pcp,Steady Sprocket Family Health,,0,5,3,443.75
+"Servo Brassington, NP",Nurse practitioner,pcp,Willow Sprocket Family Health,,2,43,20,3009.4
+"Servo Chromewell, DO",Family practice,pcp,Kindly Sprocket Family Health,,2,84,15,5625.32
+"Servo O'Gearity, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,1,53,17,3760.32
+"Servo Platewright, MD",Hospice and palliative care,palliative,Kindly Sprocket Family Health,,0,0,0,
+"Servo Steelman, DO",Psychiatry,specialist,Patient Sprocket Family Health,,0,64,47,4707.95
+"Servo Tinsley, MD",Emergency medicine,ed,Patient Sprocket Family Health,,0,72,58,9464.52
+"Servo Wireman, MD",Cardiology,specialist,Steady Sprocket Family Health,,0,57,45,4180.73
+"Servo Wireman, NP",Nurse practitioner,pcp,Gearhaven Community Diagnostics Clinic,,0,8,8,630.57
+"Servo Ångström, PT",Physical therapist,therapy,Kindly Sprocket Family Health,,0,22,20,1085.75
+"Sparky Brassington, MD",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,3,46,17,3365.32
+"Sparky Capacitor, MD",Cardiology,specialist,Ironwood Community Diagnostics Clinic,,0,72,53,5280.85
+"Sparky Diodé, MD",Cardiology,specialist,Steady Sprocket Family Health,,0,65,53,4786.34
+"Sparky Hydraulix, DO",Emergency medicine,ed,Patient Sprocket Family Health,,0,71,61,9354.63
+"Sparky Tinsley, MD",Pulmonary disease,specialist,Steady Sprocket Family Health,,0,48,39,3533.38
+"Sparky Wireman, DO",Internal medicine (hospitalist),hospital,Bright Sprocket Family Health,,0,58,15,5566.04
+"Sprocket Bellweather, DO",Internal medicine,pcp,Bright Sprocket Family Health,,0,0,0,
+"Sprocket Ferrous, DO",Geriatric medicine,pcp,Brasston Community Diagnostics Clinic,,1,31,17,2318.2
+"Sprocket Gaskell, DO",Psychiatry,specialist,Brasston Community Diagnostics Clinic,,0,69,53,5106.4
+"Tinker Cathode, DO",Emergency medicine,ed,Gearhaven Community Diagnostics Clinic,,0,65,55,8592.59
+"Tinker Ironsides, MD",Nephrology,specialist,Brasston Community Diagnostics Clinic,,0,67,32,4912.56
+"Torque Anodyne, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,15,442,28,30236.25
+"Torque Diodé, DO",Family practice,pcp,Willow Sprocket Family Health,,2,55,16,4040.37
+"Torque Solderman, NP",Nurse practitioner,pcp,Gentle Sprocket Family Health,,0,9,9,678.54
+"Torque Springfield-Coil, MD",Orthopedic surgery,specialist,Wireford Community Diagnostics Clinic,,0,2,2,148.48
+"Torque Sprocketti, MD",Emergency medicine,ed,Steady Sprocket Family Health,,0,94,69,12365.35
+"Torque Sprocketti, PA",Physician assistant,pcp,Wireford Community Diagnostics Clinic,,0,11,8,947.71
+"Torque Transistor, PA",Physician assistant,pcp,Steady Sprocket Family Health,,0,13,8,1078.79
+"Tungsten Ampleforth, DO",Podiatry,specialist,Kindly Sprocket Family Health,,0,107,69,7873.25
+"Tungsten Brassington, MD",Emergency medicine,ed,Gentle Sprocket Family Health,,0,75,59,9855.04
+"Tungsten Capacitor, DO",Internal medicine,pcp,Willow Sprocket Family Health,,0,11,10,964.94
+"Tungsten Chromewell, MD",Internal medicine,pcp,Wireford Community Diagnostics Clinic,,0,8,5,706.92
+"Tungsten Gearhart, DO",Orthopedic surgery,specialist,Steady Sprocket Family Health,,0,0,0,
+"Tungsten Gyrowitz, PT",Physical therapist,therapy,Wireford Community Diagnostics Clinic,,0,18,17,886.52
+"Tungsten Steelman, MD",Psychiatry,specialist,Kindly Sprocket Family Health,,0,75,54,5513.44
+"Tungsten Transistor, MD",Emergency medicine,ed,Solder Springs Community Diagnostics Clinic,,0,57,49,7465.82
+"Unit Brassington, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,12,580,22,40369.7
+"Unit Copperfield, NP",Nurse practitioner,pcp,Gearhaven Community Diagnostics Clinic,,0,18,16,1451.59
+"Unit Diodé, MD",Family practice,pcp,Ironwood Community Diagnostics Clinic,,1,47,7,3059.44
+"Unit Gaskell, DO",Internal medicine (hospitalist),hospital,Steady Sprocket Family Health,,0,135,30,12586.59
+"Unit Gaskell, DO",Pulmonary disease,specialist,Solder Springs Community Diagnostics Clinic,,0,55,37,3992.21
+"Unit Gaskell, PT",Physical therapist,therapy,Solder Springs Community Diagnostics Clinic,,0,18,18,910.9
+"Unit Steelman, MD",Emergency medicine,ed,Bright Sprocket Family Health,,0,92,73,12128.51
+"Unit Ångström, PT",Physical therapist,therapy,Tinmouth Community Diagnostics Clinic,,0,28,27,1385.94
+"Vector Chromewell, DO",Family practice,pcp,Gentle Sprocket Family Health,,0,12,8,1039.22
+"Vector Chromewell, DO",Family practice,pcp,Solder Springs Community Diagnostics Clinic,,1,52,17,3907.14
+"Vector Nickelby, PT",Physical therapist,therapy,Solder Springs Community Diagnostics Clinic,,0,16,16,802.66
+"Vector Springfield-Coil, MD",Internal medicine,pcp,Bright Sprocket Family Health,,1,179,15,12654.74
+"Vector Torquemada, PA",Physician assistant,pcp,Patient Sprocket Family Health,,3,34,13,2457.02
+"Vector Transistor, DO",Internal medicine,pcp,Willow Sprocket Family Health,,17,744,34,50643.49
+"Vector Voltaire, DO",Emergency medicine,ed,Wireford Community Diagnostics Clinic,,0,78,67,10333.02
+"Vector Widgeworth, DO",Nephrology,specialist,Gentle Sprocket Family Health,,0,83,35,6105.15
+"Volt Ampleforth, MD",Internal medicine,pcp,Tinmouth Community Diagnostics Clinic,,1,40,11,2976.59
+"Volt Ampleforth, NP",Nurse practitioner,pcp,Ironwood Community Diagnostics Clinic,,1,28,10,2268.84
+"Volt Gyrowitz, MD",Family practice,pcp,Steady Sprocket Family Health,,13,606,28,40148.05
+"Volt Lockridge, NP",Nurse practitioner,pcp,Gentle Sprocket Family Health,,1,117,14,8245.12
+"Volt Magnusson, PA",Physician assistant,pcp,Gentle Sprocket Family Health,,0,5,5,440.11
+"Volt Ångström, MD",Cardiology,specialist,Ironwood Community Diagnostics Clinic,,0,60,44,4448.13
+"Watt Capacitor, DO",Psychiatry,specialist,Gentle Sprocket Family Health,,0,51,41,3840.39
+"Watt Cogburn, MD",Pulmonary disease,specialist,Patient Sprocket Family Health,,0,68,49,5008.04
+"Watt Ironsides, PA",Physician assistant,pcp,Gearhaven Community Diagnostics Clinic,,0,16,10,1369.47
+"Watt Servomann, DO",Internal medicine,pcp,Gentle Sprocket Family Health,,1,36,13,2421.83
+"Watt Springfield-Coil, DO",Internal medicine (hospitalist),hospital,Ironwood Community Diagnostics Clinic,,0,106,23,9760.35
+"Watt Springfield-Coil, MD",Emergency medicine,ed,Gentle Sprocket Family Health,,0,61,47,8184.95
+"Watt Wireman, DO",Internal medicine,pcp,Brasston Community Diagnostics Clinic,,2,80,11,6231.63
+"Whirr Bellweather, NP",Nurse practitioner,pcp,Willow Sprocket Family Health,,0,35,21,2993.06
+"Whirr Boltwood, MD",Family practice,pcp,Willow Sprocket Family Health,,8,320,25,21960.09
+"Whirr Capacitor, DO",Internal medicine (hospitalist),hospital,Kindly Sprocket Family Health,,0,36,9,3373.45
+"Whirr Copperfield, MD",Internal medicine (hospitalist),hospital,Ironwood Community Diagnostics Clinic,,0,22,6,2139.63
+"Whirr Copperfield, NP",Nurse practitioner,pcp,Tinmouth Community Diagnostics Clinic,,0,15,13,1219.56
+"Whirr Hydraulix, DO",Family practice,pcp,Kindly Sprocket Family Health,,1,45,9,3296.04
+"Whirr Lockridge, DO",Cardiology,specialist,Gentle Sprocket Family Health,,0,53,46,3890.53
+"Whirr Lockridge, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,0,11,11,836.43
+"Whirr O'Gearity, MD",Emergency medicine,ed,Wireford Community Diagnostics Clinic,,0,64,54,8420.76
+"Whirr Rotorford, MD",General surgery (wound care),specialist,Patient Sprocket Family Health,,0,25,17,1875.45
+"Whirr Solderman, PT",Physical therapist,therapy,Steady Sprocket Family Health,,0,23,22,1134.23
+"Whirr Tinsley, DO",Nephrology,specialist,Gearhaven Community Diagnostics Clinic,,0,87,32,6419.8
+"Whirr Tinsley, MD",Orthopedic surgery,specialist,Brasston Community Diagnostics Clinic,,0,1,1,72.76
+"Whirr Tinsley, NP",Nurse practitioner,pcp,Kindly Sprocket Family Health,,12,506,29,33039.53
+"Whirr Voltaire, PT",Physical therapist,therapy,Willow Sprocket Family Health,,0,25,23,1253.86
+"Widget Ampleforth, MD",Geriatric medicine,pcp,Solder Springs Community Diagnostics Clinic,,0,10,9,788.33
+"Widget Cathode, PA",Physician assistant,pcp,Bright Sprocket Family Health,,2,50,19,3538.09
+"Widget Circuitson, NP",Nurse practitioner,pcp,Brasston Community Diagnostics Clinic,,2,37,11,2405.42
+"Widget Copperfield, MD",Nephrology,specialist,Willow Sprocket Family Health,,0,72,40,5333.7
+"Widget Diodé, MD",Internal medicine,pcp,Bright Sprocket Family Health,,0,28,19,2325.39
+"Widget O'Gearity, MD",Family practice,pcp,Tinmouth Community Diagnostics Clinic,,1,53,16,3642.21
+"Widget Platewright, NP",Nurse practitioner,pcp,Steady Sprocket Family Health,,1,25,12,1840.35
+"Widget Servomann, MD",Cardiology,specialist,Patient Sprocket Family Health,,0,60,48,4453.59
+"Widget Solderman, MD",Family practice,pcp,Kindly Sprocket Family Health,,11,554,28,38429.16
+"Widget Sprocketti, MD",Internal medicine,pcp,Solder Springs Community Diagnostics Clinic,,2,66,16,5310.57
+"Widget Steelman, MD",General surgery (wound care),specialist,Steady Sprocket Family Health,,0,16,14,1218.86
+"Xenon Anodyne, PT",Physical therapist,therapy,Tinmouth Community Diagnostics Clinic,,0,24,23,1178.38
+"Xenon Lockridge, MD",Emergency medicine,ed,Wireford Community Diagnostics Clinic,,0,107,79,14204.39
+"Xenon Nickelby, DO",Internal medicine,pcp,Patient Sprocket Family Health,,1,74,12,5533.01
+"Yotta Ampleforth, PT",Physical therapist,therapy,Willow Sprocket Family Health,,0,15,13,750.79
+"Yotta Bellweather, DO",Family practice,pcp,Ironwood Community Diagnostics Clinic,,1,14,6,1013.97
+"Yotta Chromewell, DO",Emergency medicine,ed,Patient Sprocket Family Health,,0,83,67,10925.08
+"Yotta Cogburn, PA",Physician assistant,pcp,Wireford Community Diagnostics Clinic,,2,94,17,6599.48
+"Yotta Copperfield, DO",Neurology,specialist,Brasston Community Diagnostics Clinic,,0,32,23,2350.84
+"Yotta Nickelby, DO",Family practice,pcp,Steady Sprocket Family Health,,0,12,12,927.12
+"Yotta Sparkman, DO",Family practice,pcp,Bright Sprocket Family Health,,0,10,10,761.72
+"Yotta Sprocketti, MD",Internal medicine (hospitalist),hospital,Bright Sprocket Family Health,,0,31,8,2988.52
+"Zephyr Anodyne, MD",Internal medicine (hospitalist),hospital,Wireford Community Diagnostics Clinic,,0,155,25,13773.05
+"Zephyr Chromewell, MD",Emergency medicine,ed,Wireford Community Diagnostics Clinic,,0,85,72,11270.4
+"Zephyr Circuitson, MD",Cardiology,specialist,Kindly Sprocket Family Health,,0,58,40,4280.83
+"Zephyr Gaskell, MD",Emergency medicine,ed,Gentle Sprocket Family Health,,0,82,63,10842.13
+"Zephyr Gearhart, MD",Internal medicine,pcp,Ironwood Community Diagnostics Clinic,,0,21,12,1829.66
+"Zephyr Hydraulix, MD",Psychiatry,specialist,Tinmouth Community Diagnostics Clinic,,0,76,56,5653.3
+"Zephyr Hydraulix, NP",Nurse practitioner,pcp,Bright Sprocket Family Health,,0,13,11,1114.87
+"Zephyr Nickelby, MD",Internal medicine (hospitalist),hospital,Steady Sprocket Family Health,,0,107,22,9818.99
+"Zephyr Nickelby, MD",Family practice,pcp,Bright Sprocket Family Health,,2,74,14,5433.93
+"Zephyr Servomann, DO",Internal medicine (hospitalist),hospital,Gentle Sprocket Family Health,,0,0,0,
+"Zephyr Wireman, MD",Cardiology,specialist,Ironwood Community Diagnostics Clinic,,0,58,45,4215.14
+"Zephyr Wireman, NP",Nurse practitioner,pcp,Patient Sprocket Family Health,,0,16,11,1345.92
+"Zephyr Wireman, NP",Nurse practitioner,pcp,Solder Springs Community Diagnostics Clinic,,2,55,9,4277.39
+"Zinc Ampleforth, MD",Neurology,specialist,Gearhaven Community Diagnostics Clinic,,0,24,22,1796.69
+"Zinc Cathode, NP",Nurse practitioner,pcp,Tinmouth Community Diagnostics Clinic,,1,39,7,2708.96
+"Zinc Nickelby, MD",Family practice,pcp,Tinmouth Community Diagnostics Clinic,,1,32,17,2466.98
+"Zinc Nickelby, PT",Physical therapist,therapy,Kindly Sprocket Family Health,,0,30,28,1466.35
+"Zinc Solderman, MD",Cardiology,specialist,Wireford Community Diagnostics Clinic,,0,77,58,5666.11
+"Zinc Sparkman, NP",Nurse practitioner,pcp,Patient Sprocket Family Health,,1,43,8,3154.33
+"Zinc Transistor, PA",Physician assistant,pcp,Bright Sprocket Family Health,,0,7,6,597.43
+"Zinc Voltaire, MD",Neurology,specialist,Ironwood Community Diagnostics Clinic,,0,25,18,1863.51

@@ -13,3 +13,13 @@ households,relationships/households.csv,gearwell build
 counties,spec/counties.csv,spec rows
 segments,spec/segments.csv,spec rows
 acute,spec/acute.csv,spec rows
+claims,answer_key/claims.csv.gz,gearwell build
+ed_visits,answer_key/ed_visits.csv.gz,gearwell build
+episodes,answer_key/episodes.csv.gz,gearwell build
+status_changes,answer_key/status_changes.csv.gz,gearwell build
+enrollment_spans,answer_key/enrollment_spans.csv.gz,gearwell build
+facility_kinds,spec/facility_kinds.csv,spec rows
+specialties,spec/specialties.csv,spec rows
+services,spec/services.csv,spec rows
+ed_reasons,spec/ed_reasons.csv,spec rows
+conditions,spec/conditions.csv,spec rows

@@ -239,10 +239,57 @@ write_files:
       [ -s /etc/derpy/DERPY.md ] || {{ echo "no standing prompt at /etc/derpy/DERPY.md"; exit 1; }}
       Q=$(printf '%s%s%s' '"' '"' '"')   # the Modelfile's triple quote, spelled so it can't close this string
       # num_ctx: DERPY.md is about 8.7 KB (2,000+ tokens), past Ollama's default context, which would cut it from the front
-      {{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '%s\n' "$Q"; }} > /etc/derpy/Modelfile
+      {{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '\n%s\n' "$Q"; }} > /etc/derpy/Modelfile
       OLLAMA_HOST=127.0.0.1:11434 ollama create derpy -f /etc/derpy/Modelfile
       OLLAMA_HOST=127.0.0.1:11434 ollama show derpy --modelfile > /etc/derpy/Modelfile.active
-      grep -Eq -- '^PARAMETER[[:space:]]+num_ctx[[:space:]]+8192[[:space:]]*$' /etc/derpy/Modelfile.active && python3 -c 'import pathlib,re,sys; read=lambda p: pathlib.Path(p).read_text(); q=chr(34)*3; pattern="(?m)^SYSTEM[ \t]+"+q+"(.*?)"+q; bodies=lambda p: [s.strip() for s in re.findall(pattern,read(p),re.S)]; expected=bodies(sys.argv[1]); sys.exit(0 if len(expected)==1 and expected[0] and expected==bodies(sys.argv[2]) else 1)' /etc/derpy/Modelfile /etc/derpy/Modelfile.active || {{ echo "the derpy model doesn't carry its standing prompt"; exit 1; }}
+      if ! python3 - /etc/derpy/Modelfile /etc/derpy/Modelfile.active <<'READBACK'
+      import sys
+
+      def inspect(path):
+          systems, contexts = [], []
+          with open(path, encoding="utf-8") as lines:
+              for line in lines:
+                  line = line.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  command, value = line.split(None, 1)
+                  command = command.upper()
+                  if command in ("PARAMETER", "MESSAGE"):
+                      key, value = value.split(None, 1)
+                  # Consume the whole quoted value, even for directives we ignore.
+                  # Ollama can print a bare line, one double quote or three per side.
+                  if value.startswith('"'):
+                      delim = chr(34) * (3 if value.startswith(chr(34) * 3) else 1)
+                      parts = []
+                      rest = value[len(delim):]
+                      while True:
+                          chunk, close, tail = rest.partition(delim)
+                          parts.append(chunk)
+                          if close:
+                              if tail.strip():
+                                  sys.exit(1)
+                              break
+                          rest = next(lines, None)
+                          if rest is None:
+                              sys.exit(1)
+                      value = " ".join(parts)
+                  if command == "SYSTEM":
+                      systems.append(value.split())
+                  elif command == "PARAMETER" and key.lower() == "num_ctx":
+                      contexts.append(value.strip())
+          return systems, contexts
+
+      expected, _ = inspect(sys.argv[1])
+      actual, contexts = inspect(sys.argv[2])
+      if len(expected) != 1 or not expected[0] or actual != expected:
+          sys.exit(1)
+      if not contexts or any(value != "8192" for value in contexts):
+          sys.exit(1)
+      READBACK
+      then
+        echo "the derpy model doesn't carry its standing prompt"
+        exit 1
+      fi
       mkdir -p ~derpy/.derpybase
       printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "%s", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}}\n' "$M" > ~derpy/.derpybase/residents.json.tmp
       chown derpy: ~derpy/.derpybase/residents.json.tmp

@@ -180,10 +180,57 @@ ollama pull MODEL > ~/residents.log 2>&1 || exit 1
 # Ready means the customized model with its standing prompt, never the bare base (audit3 CX-05): otherwise exit with
 # no residents.json, so the next run of this script ($hasRes false) sets it up again.
 [ -s /etc/derpy/DERPY.md ] || { echo "no standing prompt at /etc/derpy/DERPY.md" >> ~/residents.log; exit 1; }
-{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM """\n' MODEL; sed 's/"""/"/g' /etc/derpy/DERPY.md; printf '"""\n'; } > ~/.derpy-Modelfile
+{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM """\n' MODEL; sed 's/"\{3,\}/"/g' /etc/derpy/DERPY.md; printf '\n"""\n'; } > ~/.derpy-Modelfile
 ollama create derpy -f ~/.derpy-Modelfile >> ~/residents.log 2>&1 || exit 1
 ollama show derpy --modelfile > ~/.derpy-Modelfile.active 2>> ~/residents.log || exit 1
-grep -Eq -- '^PARAMETER[[:space:]]+num_ctx[[:space:]]+8192[[:space:]]*$' ~/.derpy-Modelfile.active && python3 -c 'import pathlib,re,sys; read=lambda p: pathlib.Path(p).read_text(); q=chr(34)*3; pattern="(?m)^SYSTEM[ \t]+"+q+"(.*?)"+q; bodies=lambda p: [s.strip() for s in re.findall(pattern,read(p),re.S)]; expected=bodies(sys.argv[1]); sys.exit(0 if len(expected)==1 and expected[0] and expected==bodies(sys.argv[2]) else 1)' ~/.derpy-Modelfile ~/.derpy-Modelfile.active || { echo "the derpy model doesn't carry its standing prompt" >> ~/residents.log; exit 1; }
+if ! python3 - ~/.derpy-Modelfile ~/.derpy-Modelfile.active <<'READBACK'
+import sys
+
+def inspect(path):
+    systems, contexts = [], []
+    with open(path, encoding="utf-8") as lines:
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            command, value = line.split(None, 1)
+            command = command.upper()
+            if command in ("PARAMETER", "MESSAGE"):
+                key, value = value.split(None, 1)
+            # Consume the whole quoted value, even for directives we ignore.
+            # Ollama can print a bare line, one double quote or three per side.
+            if value.startswith('"'):
+                delim = chr(34) * (3 if value.startswith(chr(34) * 3) else 1)
+                parts = []
+                rest = value[len(delim):]
+                while True:
+                    chunk, close, tail = rest.partition(delim)
+                    parts.append(chunk)
+                    if close:
+                        if tail.strip():
+                            sys.exit(1)
+                        break
+                    rest = next(lines, None)
+                    if rest is None:
+                        sys.exit(1)
+                value = " ".join(parts)
+            if command == "SYSTEM":
+                systems.append(value.split())
+            elif command == "PARAMETER" and key.lower() == "num_ctx":
+                contexts.append(value.strip())
+    return systems, contexts
+
+expected, _ = inspect(sys.argv[1])
+actual, contexts = inspect(sys.argv[2])
+if len(expected) != 1 or not expected[0] or actual != expected:
+    sys.exit(1)
+if not contexts or any(value != "8192" for value in contexts):
+    sys.exit(1)
+READBACK
+then
+  echo "the derpy model doesn't carry its standing prompt" >> ~/residents.log
+  exit 1
+fi
 mkdir -p ~/.derpybase
 printf '{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "MODEL", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}\n' > ~/.derpybase/residents.json.tmp
 mv ~/.derpybase/residents.json.tmp ~/.derpybase/residents.json

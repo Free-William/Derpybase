@@ -8,7 +8,7 @@ gw-member,one,per member
 gw-month,time,per member × month
 gw-year,time,per member × year
 gw-stays,event,per stay
-gw-facts,tall,per member × fact
+gw-facts,tall,per member × kind × fact
 gw-family,pair,per relative link
 gw-care,pair,per care-team link
 world,time,per country × 5 years

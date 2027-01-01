@@ -48,7 +48,7 @@ wd-borders,country,dim,Country,,One side of the border (meets wd-country),geo.na
 wd-borders,neighbour,dim,Neighbour,,The other side of the border (meets wd-country as a second role),mledoze.borders,
 wd-borders,region,dim,Region,,The country's region,geo.world_4region,
 wd-borders,neighbour_region,dim,Neighbour's region,,The neighbour's region,geo.world_4region,
-wd-borders,crossing,dim,Crossing,,Whether the border stays inside one region,(built),
+wd-borders,crossing,dim,Crossing,,Whether the border stays inside one region,mledoze.borders + geo.world_4region (derived),
 wd-borders,borders,measure,Borders,borders,One per border side (add up to count them),(built),sum
-wd-borders,life_gap,measure,Life expectancy gap,years,Country's life expectancy minus the neighbour's today,fasttrack:lex,mean
-wd-borders,income_ratio,measure,Income ratio,times,Country's income per person divided by the neighbour's today,fasttrack:gdp_pcap,mean
+wd-borders,life_gap,measure,Life expectancy gap,years,Country's life expectancy minus the neighbour's today,mledoze.borders + fasttrack:lex (derived),mean
+wd-borders,income_ratio,measure,Income ratio,times,Country's income per person divided by the neighbour's today,mledoze.borders + fasttrack:gdp_pcap (derived),mean

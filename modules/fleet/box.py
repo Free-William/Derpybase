@@ -221,10 +221,13 @@ write_files:
           echo "Ollama for $A isn't pinned in modules/fleet/ollama.csv yet (on a computer with the internet: python modules/fleet/box.py pin-ollama VERSION)"
           exit 1
         fi
-        curl -fsSL "$U" -o /tmp/ollama.tar.zst
-        echo "$S  /tmp/ollama.tar.zst" | sha256sum -c -
-        tar x --zstd -C /usr -f /tmp/ollama.tar.zst
-        rm -f /tmp/ollama.tar.zst
+        (
+          archive=$(mktemp /tmp/derpy-ollama.XXXXXXXX)
+          trap 'rm -f -- "$archive"' EXIT
+          curl -fsSL "$U" -o "$archive"
+          echo "$S  $archive" | sha256sum -c -
+          tar x --zstd -C /usr -f "$archive"
+        )
         id ollama >/dev/null 2>&1 || useradd -r -s /bin/false -U -m -d /usr/share/ollama ollama
       fi
       systemctl daemon-reload; systemctl enable --now derpy-ollama.service
@@ -236,10 +239,67 @@ write_files:
       [ -s /etc/derpy/DERPY.md ] || {{ echo "no standing prompt at /etc/derpy/DERPY.md"; exit 1; }}
       Q=$(printf '%s%s%s' '"' '"' '"')   # the Modelfile's triple quote, spelled so it can't close this string
       # num_ctx: DERPY.md is about 8.7 KB (2,000+ tokens), past Ollama's default context, which would cut it from the front
-      {{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '%s\n' "$Q"; }} > /etc/derpy/Modelfile
+      {{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '\n%s\n' "$Q"; }} > /etc/derpy/Modelfile
       OLLAMA_HOST=127.0.0.1:11434 ollama create derpy -f /etc/derpy/Modelfile
       OLLAMA_HOST=127.0.0.1:11434 ollama show derpy --modelfile > /etc/derpy/Modelfile.active
-      grep -q 'num_ctx' /etc/derpy/Modelfile.active && grep -qF "$(head -n 1 /etc/derpy/DERPY.md)" /etc/derpy/Modelfile.active || {{ echo "the derpy model doesn't carry its standing prompt"; exit 1; }}
+      if ! python3 - /etc/derpy/Modelfile /etc/derpy/Modelfile.active <<'READBACK'
+      import sys
+
+      def pair(text):
+          fields = text.split(None, 1)
+          if len(fields) != 2:
+              sys.exit(1)
+          return fields
+
+      def inspect(path):
+          systems, contexts = [], []
+          with open(path, encoding="utf-8") as lines:
+              for line in lines:
+                  line = line.strip()
+                  if not line or line.startswith("#"):
+                      continue
+                  command, value = pair(line)
+                  command = command.upper()
+                  if command in ("PARAMETER", "MESSAGE"):
+                      key, value = pair(value)
+                  # Consume the whole quoted value, even for directives we ignore.
+                  # Ollama can print a bare line, one double quote or three per side.
+                  if value.startswith('"'):
+                      delim = chr(34) * (3 if value.startswith(chr(34) * 3) else 1)
+                      parts = []
+                      rest = value[len(delim):]
+                      while True:
+                          chunk, close, tail = rest.partition(delim)
+                          # Extra quotes contiguous with a triple close belong to the value.
+                          if close and len(delim) == 3:
+                              chunk += tail[:len(tail) - len(tail.lstrip(chr(34)))]
+                              tail = tail.lstrip(chr(34))
+                          parts.append(chunk)
+                          if close:
+                              if tail.strip():
+                                  sys.exit(1)
+                              break
+                          rest = next(lines, None)
+                          if rest is None:
+                              sys.exit(1)
+                      value = " ".join(parts)
+                  if command == "SYSTEM":
+                      systems.append(value.split())
+                  elif command == "PARAMETER" and key.lower() == "num_ctx":
+                      contexts.append(value.strip())
+          return systems, contexts
+
+      expected, _ = inspect(sys.argv[1])
+      actual, contexts = inspect(sys.argv[2])
+      if len(expected) != 1 or not expected[0] or actual != expected:
+          sys.exit(1)
+      if not contexts or any(value != "8192" for value in contexts):
+          sys.exit(1)
+      READBACK
+      then
+        echo "the derpy model doesn't carry its standing prompt"
+        exit 1
+      fi
       mkdir -p ~derpy/.derpybase
       printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "%s", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}}\n' "$M" > ~derpy/.derpybase/residents.json.tmp
       chown derpy: ~derpy/.derpybase/residents.json.tmp
@@ -396,6 +456,8 @@ class Seed:
     this copy of DERPYBase. Asked for with the box's own token; nothing else is served."""
 
     def __init__(self, token, port, model=""):
+        if model and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", model):
+            raise ValueError("invalid model name")
         self.token, self.port, self.model, self.tar = token, port, model, None
 
     def seed(self, tok):
@@ -416,7 +478,7 @@ class SeedHandler(fleet.RelayHandler):
         if parts[0] == "seed" and len(parts) == 3:
             s = h.seed(parts[1])
             return self._send(200, s[parts[2]].encode(), "text/plain") if s and parts[2] in s else self._send(404)
-        if parts == ["box.tar.gz"] and h.member_for(self.headers.get("X-Token", "")):
+        if parts == ["box.tar.gz"] and len(self.headers.get_all("X-Token", [])) == 1 and h.member_for(self.headers.get("X-Token", "")):
             if h.tar is None:
                 h.tar = repo_tar()
             return self._send(200, h.tar)
@@ -495,7 +557,9 @@ def wait_for_token(s, limit):
                 said.add(line)
                 say(line.split("DERPY-BOX-STEP", 1)[1].strip())
             if "DERPY-BOX-TOKEN " in line:
-                return line.split("DERPY-BOX-TOKEN ", 1)[1].split()[0]
+                value = line.split("DERPY-BOX-TOKEN ", 1)[1].strip()
+                if re.fullmatch(r"[A-Za-z0-9_-]{16,256}", value):
+                    return value
         time.sleep(2)
     raise RuntimeError("Derpy Home didn't answer within %d minutes; the box's console is in %s" % (limit // 60, log))
 

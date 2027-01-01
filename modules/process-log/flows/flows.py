@@ -47,6 +47,10 @@ def load(rows=ROWS):
     return {t: read(t, rows) for t in TABLES}
 
 
+def _qi(ident):
+    return '"' + str(ident).replace('"', '""') + '"'
+
+
 def connect(data, engine=None):
     """Load the tables into DuckDB (default when installed) or SQLite; both run the same lint SQL."""
     if engine in (None, 'duckdb'):
@@ -64,9 +68,9 @@ def connect(data, engine=None):
         kind = 'sqlite'
     for t, rows in data.items():
         cols = list(rows[0].keys()) if rows else read_header(t)
-        con.execute('CREATE TABLE %s (%s)' % (t, ', '.join('%s VARCHAR' % c for c in cols)))
+        con.execute('CREATE TABLE %s (%s)' % (_qi(t), ', '.join('%s VARCHAR' % _qi(c) for c in cols)))
         if rows:
-            con.executemany('INSERT INTO %s VALUES (%s)' % (t, ', '.join('?' * len(cols))),
+            con.executemany('INSERT INTO %s VALUES (%s)' % (_qi(t), ', '.join('?' * len(cols))),
                             [tuple(r[c] for c in cols) for r in rows])
     return con, kind
 
@@ -86,7 +90,7 @@ def run_lints(data, engine=None, lints=None):
                             'flow': flow, 'step': step, 'detail': detail})
     finally:
         con.close()
-    out.sort(key=lambda r: (r['flow'], r['lint'], r['step']))
+    out.sort(key=lambda r: (r['flow'], r['lint'], r['step'], r['detail']))
     return out, kind
 
 
@@ -94,13 +98,25 @@ def run_lints(data, engine=None, lints=None):
 
 def validate(data):
     errs = []
-    flows = {f['flow'] for f in data['flows']}
-    steps = {(s['flow'], s['step']) for s in data['steps']}
+    flows = set()
     for f in data['flows']:
+        fid = (f.get('flow') or '').strip()
+        if not fid:
+            errs.append('flow: empty flow id')
+        elif fid in flows:
+            errs.append('%s: duplicate flow id' % fid)
+        flows.add(fid)
         if len(f['why'].split()) < 6:
             errs.append('%s: why under six words' % f['flow'])
+    steps = set()
     for s in data['steps']:
         where = '%s %s' % (s['flow'], s['step'])
+        if not (s.get('step') or '').strip():
+            errs.append(where + ': empty step id')
+        key = (s['flow'], s['step'])
+        if key in steps:
+            errs.append(where + ': duplicate step id')
+        steps.add(key)
         if s['flow'] not in flows:
             errs.append(where + ': unknown flow')
         if s['kind'] not in KINDS:
@@ -109,17 +125,101 @@ def validate(data):
             errs.append(where + ': freedom %r not in %s' % (s['freedom'], sorted(FREEDOMS)))
         if s['level'] not in LEVELS:
             errs.append(where + ': level %r not in %s' % (s['level'], LEVELS))
-        if s['level'] in ('checked', 'recorded', 'ask') and not s['enforced_by']:
+        ptrs = [p.strip() for p in (s.get('enforced_by') or '').split('|') if p.strip()]
+        if s['level'] in ('checked', 'recorded', 'ask') and not ptrs:
             errs.append(where + ': level %s needs an enforced_by pointer' % s['level'])
+    seen_edges = set()
     for e in data['edges']:
         for end in ('src', 'dst'):
             if (e['flow'], e[end]) not in steps:
                 errs.append('%s edge %s->%s: unknown %s' % (e['flow'], e['src'], e['dst'], end))
+        ekey = (e['flow'], e['src'], e['dst'], (e.get('cond') or '').strip().lower())
+        if ekey in seen_edges:
+            errs.append('%s edge %s->%s (%s): duplicate edge' % ekey)
+        seen_edges.add(ekey)
+    seen_io = set()
     for i in data['io']:
         if (i['flow'], i['step']) not in steps:
             errs.append('%s %s io: unknown step' % (i['flow'], i['step']))
         if i['dir'] not in ('read', 'write'):
             errs.append('%s %s io: dir %r' % (i['flow'], i['step'], i['dir']))
+        if not (i.get('thing') or '').strip():
+            errs.append('%s %s io: empty thing' % (i['flow'], i['step']))
+        ikey = (i['flow'], i['step'], i['dir'], (i.get('thing') or '').strip())
+        if ikey in seen_io:
+            errs.append('%s %s io %s %s: duplicate io row' % ikey)
+        seen_io.add(ikey)
+    return errs
+
+
+def validate_lints(lints):
+    errs = []
+    seen = set()
+    for l in lints:
+        lid = (l.get('id') or '').strip()
+        if not lid:
+            errs.append('lints: empty lint id')
+        elif lid in seen:
+            errs.append('lints %s: duplicate lint id' % lid)
+        seen.add(lid)
+        if not (l.get('sql') or '').strip():
+            errs.append('lints %s: empty sql' % lid)
+    return errs
+
+
+WS_IN_RE = re.compile(r'(UNICODE\([^;]+?\)\s+IN\s*\()([0-9,\s]+)(\))')
+
+
+def whitespace_codepoints(rows=ROWS):
+    """Unicode whitespace code points from rows/whitespace.csv (shared source for SQL lints)."""
+    return [int(r['codepoint']) for r in read('whitespace', rows)]
+
+
+def whitespace_in_clause(rows=ROWS):
+    """Comma-separated SQL IN (...) code point list generated from rows/whitespace.csv."""
+    return ', '.join(str(cp) for cp in sorted(whitespace_codepoints(rows)))
+
+
+def sync_whitespace_sql(sql, codepoints=None):
+    """Rewrite UNICODE(...) IN (...) code point lists from one shared row set."""
+    clause = ', '.join(str(cp) for cp in sorted(whitespace_codepoints() if codepoints is None else codepoints))
+    return WS_IN_RE.sub(lambda m: m.group(1) + clause + m.group(3), sql)
+
+
+def validate_whitespace(lints, rows=ROWS):
+    """Ensure rows/whitespace.csv matches Python str.isspace() and every G02/G04 SQL list matches it."""
+    errs = []
+    raw_rows = read('whitespace', rows)
+    cps = []
+    seen = set()
+    for r in raw_rows:
+        try:
+            cp = int(r['codepoint'])
+        except (KeyError, TypeError, ValueError):
+            errs.append('whitespace: invalid codepoint %r' % (r.get('codepoint'),))
+            continue
+        if cp in seen:
+            errs.append('whitespace: duplicate codepoint %d' % cp)
+        seen.add(cp)
+        want_hex = 'U+%04X' % cp
+        if (r.get('hex') or '').strip() != want_hex:
+            errs.append('whitespace %d: hex %r != %r' % (cp, r.get('hex'), want_hex))
+        cps.append(cp)
+    py_ws = [i for i in range(0x110000) if chr(i).isspace()]
+    if sorted(cps) != py_ws:
+        errs.append('whitespace: rows/whitespace.csv (%d) differs from Python str.isspace() (%d)' % (len(cps), len(py_ws)))
+    want_clause = ', '.join(str(cp) for cp in sorted(cps))
+    by_id = {l.get('id'): l.get('sql', '') for l in lints}
+    for lid in ('G02', 'G04'):
+        sql = by_id.get(lid, '')
+        matches = WS_IN_RE.findall(sql)
+        if not matches:
+            errs.append('lints %s: missing UNICODE(...) IN (...) whitespace list' % lid)
+            continue
+        for _, got, _ in matches:
+            if got.strip() != want_clause:
+                errs.append('lints %s: whitespace list does not match rows/whitespace.csv' % lid)
+                break
     return errs
 
 
@@ -131,12 +231,19 @@ def workflows_text():
     return [text(os.path.join(d, n)) for n in sorted(os.listdir(d))]
 
 
+def _active_yaml(body):
+    return '\n'.join(line for line in body.splitlines() if not line.lstrip().startswith('#'))
+
+
 def in_ci(path, ci_texts):
-    """A script runs in CI when a workflow names its path, or names its folder and its file name
-    (a workflow that runs from the folder, such as kernel.yml's 'python mutations.py')."""
+    """A script runs in CI when an uncommented workflow line names its path, or names its folder and
+    its file name (a workflow that runs from the folder, such as kernel.yml's 'python mutations.py')."""
     folder, name = os.path.split(path)
-    return any(path in t or (folder and folder in t and re.search(r'\b%s\b' % re.escape(name), t))
-               for t in ci_texts)
+    for raw in ci_texts:
+        t = _active_yaml(raw)
+        if path in t or (folder and folder in t and re.search(r'\b%s\b' % re.escape(name), t)):
+            return True
+    return False
 
 
 def resolve(pointer, playbook_ids, ci_text):
@@ -195,12 +302,19 @@ def mermaid_blocks(text):
 
 def parse_mermaid(block):
     nodes, edges = {}, set()
-    for line in block.splitlines():
+    for raw in block.splitlines():
+        line = re.sub(r'%%.*$', '', raw)
+        if not line.strip():
+            continue
         for m in NODE.finditer(line):
             nodes[m.group(1)] = ('decide' if m.group(2) == '{' else 'box', norm(m.group(3)))
-        m = EDGE.search(line)
-        if m:
+        pos = 0
+        while True:
+            m = EDGE.search(line, pos)
+            if not m:
+                break
             edges.add((m.group(1), m.group(3), norm(m.group(2) or '')))
+            pos = m.start(3)
     return nodes, edges
 
 
@@ -302,6 +416,32 @@ def takes_table(slips, takes):
     return out
 
 
+def review_outcomes(rows):
+    """One current record per item, scope and reader. Keep the original verdict."""
+    policy = {r['state']: r for r in read('review-states')}
+    seen, results = set(), []
+    for row in rows:
+        key = tuple(row[k].strip() for k in ('item', 'scope', 'reader'))
+        state = row['state']
+        if not all(key) or key in seen or not row['next_owner'].strip():
+            raise ValueError('missing review identity, duplicate or missing next owner: %r' % (key,))
+        seen.add(key)
+        if state not in policy or policy[state]['head_rule'] == 'derived':
+            raise ValueError('invalid review state: ' + state)
+        head, reviewed = row['head'], row['reviewed_head']
+        if not re.fullmatch('[0-9a-f]{7,40}', head):
+            raise ValueError('invalid scope head: ' + head)
+        if reviewed:
+            if not re.fullmatch('[0-9a-f]{7,40}', reviewed):
+                raise ValueError('invalid reviewed head: ' + reviewed)
+            if reviewed != head:
+                state = 'stale'
+        elif policy[state]['head_rule'] == 'required':
+            raise ValueError('missing reviewed head for %r' % (key,))
+        results.append(dict(row, effective=state, assessed=policy[state]['assessed'] == 'yes'))
+    return results
+
+
 def build_views(data, engine=None):
     found, _ = run_lints(data, engine)
     lints_csv = to_csv(found, ['flow', 'step', 'lint', 'name', 'kind', 'detail'])
@@ -323,6 +463,13 @@ def build_views(data, engine=None):
     md.append('**%d lint hits** from %d SQL lint rows. **%d break findings** in [`rows/findings.csv`](../rows/findings.csv).'
               % (len(found), len(read('lints')), len(findings)))
     md.append('**Playbook:** %d rules; %d carry a tool check, %d an agent check, %d neither.' % (total, cov['run'], cov['ask'], cov['none']))
+    md.extend(['', '## Reviews by scope and reader', '',
+               'Only current reproduced and contrary results count toward reproduction coverage.', '',
+               '| Item | Scope | Reader | Target | Reviewed | State | Assessed | Next owner |',
+               '|---|---|---|---|---|---|---|---|'])
+    for r in review_outcomes(read('reviews')):
+        md.append('| {item} | {scope} | {reader} | {head} | {reviewed_head} | {effective} | {assessed} | {next_owner} |'.format(**r))
+    md.append('')
     slips_path = os.path.join(ROWS, 'audit-slips.csv')
     if os.path.exists(slips_path):
         slips = read('audit-slips')
@@ -358,6 +505,12 @@ def build_views(data, engine=None):
         for p in reach:
             md.append('')
             md.append('- %s: `%s` runs by hand only (no CI workflow names it).' % (p['step'], p['pointer']))
+    kept = read('kept-findings')
+    md.extend(['', '## Audit findings kept without a fix', ''])
+    for row in kept:
+        md.append('- {finding} — {reason} ({evidence})'.format(**row))
+    if not kept:
+        md.append('No findings recorded in rows/kept-findings.csv.')
     return lints_csv, '\n'.join(md).rstrip() + '\n'
 
 
@@ -368,8 +521,24 @@ def write_views(data):
     write(os.path.join(VIEWS, 'report.md'), md)
 
 
+def missing_stops(deadends, stops):
+    from collections import Counter
+    def keys(rows, fields):
+        return Counter(tuple(r[f] for f in fields) for r in rows)
+    needed = keys((r for r in deadends if r['cause'] == 'safety-stop'),
+                  ('at', 'family', 'model', 'run', 'branch'))
+    recorded = keys(stops, ('date', 'family', 'model', 'setting', 'task_kind'))
+    return ['missing safety-stops.csv entry for ' + ' / '.join(key)
+            for key in (needed - recorded).elements()]
+
+
 def check(data):
     problems = validate(data)
+    lints = read('lints')
+    problems += validate_lints(lints)
+    problems += validate_whitespace(lints)
+    problems += missing_stops(read('deadends', os.path.join(REPO, 'modules/deadends/rows')),
+                              read('safety-stops', os.path.join(HERE, '..', 'rows')))
     problems += ['%s %s: pointer %s: %s' % (p['flow'], p['step'], p['pointer'], p['note'])
                  for p in pointers(data) if not p['ok']]
     problems += drift(data)

@@ -90,6 +90,113 @@ def _depth(line):
     return len(line) - len(line.lstrip("\t"))
 
 
+TMDL_BOOL_FLAGS = frozenset({
+    "isHidden", "isPrivate", "isKey", "isNullable", "isUnique",
+    "isNameInferred", "isDataTypeInferred", "isAvailableInMdx",
+    "isDefaultLabel", "isDefaultImage", "isSimpleMeasure",
+    "keepUniqueRows", "showAsVariationsOnly", "isActive",
+    "relyOnReferentialIntegrity", "isDefault",
+})
+AMBIGUOUS_WHY = "expression boundary is ambiguous; edit held to avoid splitting DAX"
+
+
+def _dax_scan(text):
+    """Scan DAX text outside quoted strings, bracketed identifiers, and comments; return (has_open_context, stripped_code)."""
+    par = brc = 0
+    in_brk = False
+    in_block = False
+    out = []
+    i, n = 0, len(text)
+    quote = None
+    while i < n:
+        ch = text[i]
+        if quote:
+            if ch == quote:
+                if i + 1 < n and text[i + 1] == quote:
+                    i += 2
+                    continue
+                out.append(ch)
+                quote = None
+            i += 1
+            continue
+        if in_brk:
+            if ch == "]":
+                if i + 1 < n and text[i + 1] == "]":
+                    i += 2
+                    continue
+                out.append(ch)
+                in_brk = False
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "[":
+            in_brk = True
+            out.append(ch)
+            i += 1
+            continue
+        if (ch == "/" and i + 1 < n and text[i + 1] == "/") or (ch == "-" and i + 1 < n and text[i + 1] == "-"):
+            nl = text.find("\n", i + 2)
+            if nl < 0:
+                break
+            out.append("\n")
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            out.append(" ")
+            if end < 0:
+                in_block = True
+                break
+            i = end + 2
+            continue
+        if ch == "(":
+            par += 1
+        elif ch == ")" and par > 0:
+            par -= 1
+        elif ch == "{":
+            brc += 1
+        elif ch == "}" and brc > 0:
+            brc -= 1
+        out.append(ch)
+        i += 1
+    return (par > 0 or in_brk or brc > 0 or in_block or quote is not None), "".join(out)
+
+
+def _dax_incomplete(text):
+    """True when DAX expression text ends in an unclosed delimiter/comment/string, RETURN, or trailing operator."""
+    if not text:
+        return False
+    open_ctx, cleaned = _dax_scan(text)
+    if open_ctx:
+        return True
+    tail = cleaned.rstrip()
+    if re.search(r"\bRETURN\s*$", tail, re.I):
+        return True
+    if re.search(r"(?:&&|\|\||[+\-*/^&=<>!,]|\b(?:IN|NOT))\s*$", tail, re.I):
+        return True
+    return False
+
+
+def _tmdl_prop_or_decl(line, d):
+    """True when `line` starts a genuine TMDL property, boolean flag, child object or /// comment at depth d + 1."""
+    stripped = line.rstrip("\r")
+    if _depth(stripped) != d + 1:
+        return False
+    body = stripped.lstrip("\t")
+    if body.startswith("///"):
+        return True
+    if DECL.match(stripped):
+        return True
+    if re.match(r"^[A-Za-z][A-Za-z0-9_]*:(?!=)", body):
+        return True
+    bm = re.match(r"^([A-Za-z][A-Za-z0-9_]*)[ \t]*$", body)
+    return bool(bm and bm.group(1) in TMDL_BOOL_FLAGS)
+
+
 def parse_objects(lines):
     """Every object in a TMDL file: kind, name, depth, its declaration line, its /// description lines, where its body
     ends, its expression (single or multi-line, fenced or indented), and its property lines {property: index}."""
@@ -99,21 +206,22 @@ def parse_objects(lines):
         m = DECL.match(line)
         if not m or line.strip().startswith("///"):
             st = line.rstrip()
-            if st.endswith("=") or st.endswith("```"):      # a property's expression (source =, ...): skip its body
+            if st.endswith("=") or st.endswith("```") or re.match(r"^\t*(?:source|expression)\s*=\s*\S", st):
                 d0, i = _depth(line), i + 1
                 if st.endswith("```"):
                     while i < n and lines[i].strip() != "```":
                         i += 1
                     i += 1
                 else:
-                    while i < n and (not lines[i].strip() or _depth(lines[i]) > d0):
+                    while i < n and (not lines[i].strip() or _depth(lines[i]) > d0 or (
+                            _depth(lines[i]) == d0 and lines[i].strip() == "in")):
                         i += 1
                 continue
             i += 1
             continue
         d, kind = len(m.group(1)), m.group(2)
         name, after = _name(m.group(3)) if m.group(3) else ("", "")
-        expr, j = None, i + 1
+        expr, ambiguous_expr, j = None, False, i + 1
         if "=" in after:
             first = after.split("=", 1)[1].strip()
             if first.startswith("```"):
@@ -124,7 +232,67 @@ def parse_objects(lines):
                 j += 1
                 expr = "\n".join(x.strip() for x in body)
             elif first:
-                expr = first
+                # C118-F01: multi-line DAX/M expressions in Desktop TMDL frequently start on the '=' line
+                # (including bare DAX words like RETURN/Total and blank lines inside the expression). Look ahead
+                # past blank lines so blank continuations are consumed while stopping at genuine TMDL properties/flags.
+                if kind in ("measure", "column", "expression", "calculationItem"):
+                    k_next = j
+                    while k_next < n and not lines[k_next].strip():
+                        k_next += 1
+                    starts_cont = False
+                    if k_next < n:
+                        nd = _depth(lines[k_next])
+                        starts_cont = (
+                            nd >= d + 2
+                            or (nd == d + 1 and not _tmdl_prop_or_decl(lines[k_next], d))
+                            or (nd == d and lines[k_next].strip()[0] in ")]}" and not DECL.match(lines[k_next]))
+                        )
+                    if starts_cont:
+                        body = [first]
+                        while j < n:
+                            ln = lines[j]
+                            st_ln = ln.strip()
+                            if not st_ln:
+                                body.append(ln)
+                                j += 1
+                                continue
+                            ld = _depth(ln)
+                            if ld >= d + 2:
+                                body.append(ln)
+                                j += 1
+                                continue
+                            if ld == d + 1 and not _tmdl_prop_or_decl(ln, d):
+                                body.append(ln)
+                                j += 1
+                                continue
+                            if ld == d and st_ln[0] in ")]}" and not DECL.match(ln):
+                                body.append(ln)
+                                j += 1
+                                continue
+                            break
+                        while body and not body[-1].strip():
+                            body.pop()
+                            j -= 1
+                        expr = "\n".join(x.strip() for x in body)
+                    else:
+                        expr = first
+                    # Hold edits when the expression boundary is genuinely ambiguous (unclosed delimiters/comments/strings,
+                    # trailing RETURN/operator, or a bare TMDL flag word matching a VAR name).
+                    if _dax_incomplete(expr):
+                        ambiguous_expr = True
+                    else:
+                        s_next = j
+                        while s_next < n and not lines[s_next].strip():
+                            s_next += 1
+                        if s_next < n and _depth(lines[s_next]) == d + 1:
+                            bm = re.match(r"^([A-Za-z][A-Za-z0-9_]*)[ \t]*$", lines[s_next].rstrip("\r").lstrip("\t"))
+                            if bm and bm.group(1) in TMDL_BOOL_FLAGS:
+                                _, cleaned_expr = _dax_scan(expr)
+                                var_names = {v.lower() for v in re.findall(r"\bVAR\s+([A-Za-z_][A-Za-z0-9_]*)\b", cleaned_expr, re.I)}
+                                if bm.group(1).lower() in var_names:
+                                    ambiguous_expr = True
+                else:
+                    expr = first
             else:                     # the expression is on the deeper lines that follow
                 body = []
                 while j < n and (not lines[j].strip() or _depth(lines[j]) >= d + 2):
@@ -145,15 +313,17 @@ def parse_objects(lines):
             end -= 1
         props = {}
         for x in range(expr_end, end):
-            pm = re.match(r"^\t{%d}([A-Za-z]+)(?::\s*(.*)|[ \t]*)$" % (d + 1), lines[x].rstrip("\r"))
+            pm = re.match(r"^\t{%d}([A-Za-z][A-Za-z0-9_]*)(?::\s*(.*)|[ \t]*)$" % (d + 1), lines[x].rstrip("\r"))
             if pm:
                 key, value = pm.groups()
+                if value is None and key not in TMDL_BOOL_FLAGS:
+                    continue
                 # Token padding is syntax. Spaces in source names and format strings can be data.
                 if key in ("dataType", "summarizeBy") and value is not None:
                     value = value.rstrip(" \t")
                 props[key] = (x, value)
         objs.append({"kind": kind, "name": name, "depth": d, "decl": i, "desc_from": k + 1, "expr": expr,
-                     "expr_end": expr_end, "end": end, "props": props,
+                     "expr_end": expr_end, "end": end, "props": props, "ambiguous_expr": ambiguous_expr,
                      "description": "\n".join(re.sub(r"^\t*/// ?", "", lines[x].rstrip("\r")) for x in range(k + 1, i)) or None})
         i = expr_end if expr_end > i + 1 else i + 1         # never read an expression's own lines as objects
     return objs
@@ -248,7 +418,9 @@ def load(path):
                 f = {"name": o["name"], "description": o["description"], "folder": p.get("displayFolder"),
                      "hidden": "isHidden" in p, "format": p.get("formatString"), "expr": o["expr"]}
                 if o["kind"] == "column":
-                    f.update({"datatype": p.get("dataType"), "source_column": p.get("sourceColumn"), "summarize": p.get("summarizeBy"),
+                    f.update({"datatype": p.get("dataType"),
+                              "source_column": _name(p["sourceColumn"])[0] if p.get("sourceColumn") else None,
+                              "summarize": p.get("summarizeBy"),
                               "sort_by": _name(p["sortByColumn"])[0] if p.get("sortByColumn") else None,
                               "calculated": o["expr"] is not None, "data_category": p.get("dataCategory")})
                     t["columns"].append(f)
@@ -287,10 +459,24 @@ def subject(kind, t, name=None):
 
 
 def parse_subject(s):
-    m = re.fullmatch(r"(table|column|measure|hierarchy):(.+?)(?:\[(.+)\])?", s)
-    if not m:
+    """Parse table:T or column/measure/hierarchy:T[name], preserving brackets inside table or member names (C118-F04)."""
+    kind, sep, rest = s.partition(":")
+    if not sep or kind not in ("table", "column", "measure", "hierarchy") or not rest:
         raise ValueError("not a subject: %r" % s)
-    return m.group(1), m.group(2), m.group(3)
+    if kind == "table":
+        return kind, rest, None
+    if rest.endswith("]"):
+        bal = 0
+        for i in range(len(rest) - 1, -1, -1):
+            if rest[i] == "]":
+                bal += 1
+            elif rest[i] == "[":
+                bal -= 1
+                if bal == 0:
+                    if i > 0 and i < len(rest) - 2:
+                        return kind, rest[:i], rest[i + 1:-1]
+                    break
+    return kind, rest, None
 
 
 def their_rows(inv, learned_at=None):
@@ -583,7 +769,11 @@ def _approved(rows, inv, rep):
     by_table = {t["name"]: t for t in inv["tables"]}
     want = {}
     for s, attrs in cur.items():
-        for a, r in attrs.items():
+        # C118-F02: validate 'levels' before 'folder' so a hierarchy folder never survives when levels were refused
+        ordered_attrs = list(attrs.items())
+        if "levels" in attrs and "folder" in attrs:
+            ordered_attrs.sort(key=lambda kv: 0 if kv[0] == "levels" else 1)
+        for a, r in ordered_attrs:
             if a.startswith("_") or r["status"] != "approved" or r["origin"] == "powerbi":
                 continue
             if a == "suggested_name":
@@ -627,7 +817,7 @@ def _approved(rows, inv, rep):
                     continue
                 elif have and have.get("folder") == v:
                     continue
-                elif not have and not (attrs.get("levels") and attrs["levels"]["status"] == "approved"):
+                elif not have and "levels" not in want.get(s, {}):
                     rep["refused"].append({"subject": s, "attr": a, "why": "no hierarchy %s in %s, and no approved levels to make one" % (name, tn)})
                     continue
                 want.setdefault(s, {})[a] = v
@@ -683,6 +873,8 @@ def edit_table(text, tname, changes):
         for a, v in attrs.items():
             if a == "description":
                 ops.append((o["desc_from"], "replace_range", (o["decl"], _desc_block(v, d))))
+                continue
+            if o.get("ambiguous_expr"):
                 continue
             prop = PROP[a]
             if prop in o["props"]:
@@ -767,16 +959,35 @@ def _edit_copy(inv, want, rep, root, out_dir):
     by_table = {}
     for s, attrs in want.items():
         by_table.setdefault(parse_subject(s)[1], {})[s] = attrs
+    applied = {}
     for t in inv["tables"]:
         ch = by_table.get(t["name"])
         if not ch:
             continue
         path = os.path.join(out_dir, defn_rel, t["file"])
         text, bom, nl = _read(path)
-        text = edit_table(text, t["name"], ch)
+        objs = parse_objects(text.split("\n"))
+        top = next(o for o in objs if o["depth"] == 0 and o["kind"] in ("table", "calculationGroup"))
+        kids = {(x["kind"], x["name"]): x for x in _children(objs, top)}
+        filtered = {}
+        for s, attrs in ch.items():
+            kind, _tn, name = parse_subject(s)
+            o = top if kind == "table" else kids.get((kind, name))
+            kept = {}
+            for a, v in attrs.items():
+                if a != "description" and o and o.get("ambiguous_expr"):
+                    rep["refused"].append({"subject": s, "attr": a, "why": AMBIGUOUS_WHY})
+                else:
+                    kept[a] = v
+            if kept:
+                filtered[s] = kept
+                applied[s] = kept
+        if not filtered:
+            continue
+        text = edit_table(text, t["name"], filtered)
         with open(path, "wb") as f:
             f.write((b"\xef\xbb\xbf" if bom else b"") + text.replace("\n", nl).encode("utf-8"))
-        for s, attrs in sorted(ch.items()):
+        for s, attrs in sorted(filtered.items()):
             for a, v in sorted(attrs.items()):
                 rep["changed"].append({"subject": s, "attr": a, "value": v})
                 if a == "hidden" and v:
@@ -793,7 +1004,7 @@ def _edit_copy(inv, want, rep, root, out_dir):
         check[subject("table", t["name"])] = t
         for h in t["hierarchies"]:
             check[subject("hierarchy", t["name"], h["name"])] = h
-    for s, attrs in want.items():      # every approved value reads back from the written file
+    for s, attrs in applied.items():      # every approved value written reads back from the written file
         for a, v in attrs.items():
             got = check.get(s, {}).get(a)
             if a == "hidden":

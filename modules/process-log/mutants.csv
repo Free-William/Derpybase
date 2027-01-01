@@ -112,3 +112,11 @@ recheck.py,if learned > today:,if False:,recheck: future learned_at used,python 
 recheck.py,if by < learned:,if False:,recheck: recheck_by before learned_at accepted,python -m unittest -q test_recheck.py
 recheck.py,if c not in head],if c not in head and False],recheck: store columns not checked,python -m unittest -q test_recheck.py
 recheck.py,if not held_rows:\n        return,if True:\n        return,recheck: begin gate never shows held notes,python -m unittest -q test_recheck.py
+process.py,"norm = [f.replace(""\\\\"", ""/"") for f in files if f]",norm = [f for f in files if f],c57: Windows backslash paths fail path_situations,python -m unittest -q test_process.py
+process.py,norm_for = [s.strip().lower() for s in for_ids if s and s.strip()],norm_for = [s for s in for_ids if s],c57: --for rejects whitespace and uppercase,python -m unittest -q test_process.py
+process.py,"if c[""check""] and c[""check""] not in seen_chk:","if c[""check""]:",c57: brief prints duplicate run checks,python -m unittest -q test_process.py
+process.py,"if c[""tier""] == ""consult"" and ""any"" in whens:",if False:,c57: C08 allows stealth consult when=any spine-budget bypass,python -m unittest -q test_process.py
+process.py,"if c[""tier""] == ""spine"" and set(whens) != {""any""}:",if False:,c57: C08 allows spine rule with non-any situation,python -m unittest -q test_process.py
+process.py,"for o in s.get(""instead_of"", """").split(""|"") if o and o not in tree]",for o in () if o and o not in tree],c57: C08 ignores dangling instead_of,python -m unittest -q test_process.py
+process.py,if p in stack:,if False:,c57: C08 ignores parent cycles,python -m unittest -q test_process.py
+gates.py,"return pl.path_situations(files, tree)","hits = pl.path_situations(files, tree); beaten = {o for h in hits for o in tree[h].get(""instead_of"", """").split(""|"") if o}; return [h for h in hits if h not in beaten]",c57: png alongside ux html bypasses G17 finish gate,python -m unittest -q test_gates.py

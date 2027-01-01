@@ -32,14 +32,15 @@ class Close(unittest.TestCase):
                     "r6,M6,2025-01,2025-01,A,40.00,", "r7,M1,2025-01,2024-12,A,-10.00,retro"]
         self.drop()
 
-    def drop(self):
+    def drop(self, rows=None):
         with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
             w = csv.writer(f)
             w.writerow("delivery_month feed file rows bytes sha256".split())
             for name, lines in (("MCD_ROSTER", self.roster), ("CAP_820", self.cap)):
                 data = ("\n".join(lines) + "\n").encode()
                 (self.folder / name).write_bytes(data)
-                w.writerow([self.month, name, name, len(lines)-1, len(data), hashlib.sha256(data).hexdigest()])
+                w.writerow([self.month, name, name, (rows or {}).get(name, len(lines)-1), len(data),
+                            hashlib.sha256(data).hexdigest()])
 
     def test_handoff(self):
         rows = close.config("close-steps")
@@ -286,6 +287,108 @@ class BreakItRest(Close):
         with self.assertRaisesRegex(ValueError, "receive: row count EXTRA.csv"):
             close.run(self.root, self.month)
 
+    def extra(self, name, data, rows):
+        (self.folder / name).write_bytes(data)
+        with (self.folder.parent / "MANIFEST.csv").open("a", newline="") as f:
+            csv.writer(f).writerow([self.month, name.split(".")[0], name, rows, len(data),
+                                    hashlib.sha256(data).hexdigest()])
+
+    def test_b43_a_repeated_header_is_dropped_and_held_not_counted(self):
+        # codex on derpy 12-31: GWIC_FACILITIES_202502.csv (B43: BOM + header twice) stopped the Feb 2025 close at
+        # 112 records vs 111 declared. busters.csv says strip the BOM and drop repeated headers; the person sees it.
+        self.extra("FAC.csv", b"\xef\xbb\xbffacility_id,name\nF1,North\nfacility_id,name\nF2,South\n", 2)
+        s = close.run(self.root, self.month)
+        self.assertIn(("receive", 3, "repeated header dropped", "FAC.csv"), s["holds"])
+
+    def test_b43_a_repeated_header_in_a_read_feed_never_reaches_the_close(self):
+        plain = close.run(self.root, self.month)
+        self.roster.insert(3, self.roster[0])
+        self.cap.insert(2, self.cap[0])
+        self.drop({"MCD_ROSTER": len(self.roster) - 2, "CAP_820": len(self.cap) - 2})   # the records, not the lines
+        s = close.run(self.root, self.month)
+        self.assertEqual((s["matched"], s["dashboard"]), (plain["matched"], plain["dashboard"]))
+        for ticket in plain["tickets"]:
+            for side, start in (("roster", 4), ("payments", 3)):
+                ticket[side] = [i + (i >= start) for i in ticket[side]]
+        self.assertEqual(s["tickets"], plain["tickets"])
+        self.assertIn(("receive", 4, "repeated header dropped", "MCD_ROSTER"), s["holds"])
+        self.assertIn(("receive", 3, "repeated header dropped", "CAP_820"), s["holds"])
+
+    def test_b43_holds_keep_source_lines(self):
+        self.roster[1] = self.roster[1].replace("2024-01-01", "bad")
+        self.cap[2] = self.cap[2].replace("20.01", "oops")
+        for lines in (self.roster, self.cap):
+            lines[1:1] = [lines[0], lines[0]]
+        self.drop({"MCD_ROSTER": len(self.roster)-3, "CAP_820": len(self.cap)-3})
+        s = close.run(self.root, self.month)
+        self.assertIn(("834", 4, "unreadable eligibility date"), s["holds"])
+        self.assertIn(("820", 5, "invalid current amount"), s["holds"])
+        held = {t["member"]: t["held"] for t in s["tickets"]}
+        self.assertEqual(held["M1"], ["834:4"])
+        self.assertEqual(held["M2"], ["820:5"])
+
+    def test_b43_blanks_before_header_and_multiline_payment(self):
+        self.cap[2] = self.cap[2].replace('20.01,', '"two\nlines",')
+        self.cap[2:2] = ["", self.cap[0], "", ""]
+        self.drop({"CAP_820": 6})
+        s = close.run(self.root, self.month)
+        self.assertIn(("receive", 4, "repeated header dropped", "CAP_820"), s["holds"])
+        self.assertIn(("820", 8, "invalid current amount"), s["holds"])
+        self.assertEqual(next(t["held"] for t in s["tickets"] if t["member"] == "M2"), ["820:8"])
+
+    def test_b43_blank_before_final_duplicate(self):
+        self.cap.extend(["", self.cap[1]])
+        self.drop({"CAP_820": 7})
+        with self.assertRaisesRegex(ValueError, r"repeated remittance at line 9$"):
+            close.run(self.root, self.month)
+
+    def test_b43_extra_columns_in_read_feed_refused_with_physical_line(self):
+        # C86-B43-F1: extra-column near-header or unquoted comma in a read feed must fail closed with its
+        # physical line rather than crashing _canon() with TypeError on DictReader restkey=None at sign.
+        self.roster.insert(1, self.roster[0])
+        self.roster.insert(2, self.roster[0] + ",EXTRA")
+        self.drop({"MCD_ROSTER": len(self.roster) - 2})
+        with self.assertRaisesRegex(ValueError, r"receive: extra columns in MCD_ROSTER at line 3$"):
+            close.run(self.root, self.month)
+        self.assertEqual(close._canon({None: ["x"], "a": "1"}), [[None, ["x"]], ["a", "1"]])
+
+    def test_b43_cr_newline_and_tuple_source_lines(self):
+        # Kills M08 (tuple vs list in _canon) and M10 (io.StringIO newline="" on CR/embedded CR).
+        cap = list(self.cap)
+        cap[2] = cap[2].replace("20.01,", '"two\rlines",')
+        cap[2:2] = ["", cap[0]]
+        data = ("\r".join(cap) + "\r").encode("utf-8")
+        (self.folder / "CAP_820").write_bytes(data)
+        rdata = ("\n".join(self.roster) + "\n").encode("utf-8")
+        (self.folder / "MCD_ROSTER").write_bytes(rdata)
+        with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow("delivery_month feed file rows bytes sha256".split())
+            w.writerow([self.month, "MCD_ROSTER", "MCD_ROSTER", len(self.roster) - 1,
+                        len(rdata), hashlib.sha256(rdata).hexdigest()])
+            w.writerow([self.month, "CAP_820", "CAP_820", 6, len(data), hashlib.sha256(data).hexdigest()])
+        s = close.run(self.root, self.month)
+        self.assertIsInstance(s["source_lines"]["CAP_820"], tuple)
+        self.assertEqual(s["source_lines"]["CAP_820"], (2, 6, 7, 8, 9, 10))
+        self.assertEqual(close._canon((2, 4, 10, 11)), [2, 4, 10, 11])
+        self.assertIn(("820", 6, "invalid current amount"), s["holds"])
+
+    def test_b43_only_an_exact_repeat_is_dropped(self):
+        # a near-header is a record: it still counts, so a manifest that left it out is refused
+        for i, near in enumerate(("facility_id,name ", "Facility_id,name", "facility_id,name,", "facility_id")):
+            name = "NEAR%d.csv" % i
+            self.extra(name, ("facility_id,name\nF1,North\n%s\n" % near).encode(), 1)
+            with self.assertRaisesRegex(ValueError, "receive: row count " + name):
+                close.run(self.root, self.month)
+            (self.folder / name).unlink()
+            self.drop()
+
+    def test_b43_a_header_with_a_repeated_name_is_never_dropped(self):
+        # a,b,a reads as {a: last, b}: a row "x,b,a" would look like the header, so with repeated names nothing is dropped
+        self.extra("DUP.csv", b"a,b,a\n1,2,3\nx,b,a\n", 1)
+        with self.assertRaisesRegex(ValueError, "receive: row count DUP.csv"):
+            close.run(self.root, self.month)
+
     def test_ent04_an_unknown_task_kind_is_refused(self):
         typo = [{"task_kind": "clsoe", "step": "refresh", "done_by": "person", "since": "", "why": ""}]
         with self.handoffs(typo), self.assertRaisesRegex(ValueError, "no such task kind"):
@@ -366,3 +469,13 @@ class SignInAtTheCommandLine(unittest.TestCase):
         self.assertEqual([(d["step"], d["digest"], d["by"]) for d in saved["decisions"]],
                          [("sign", digest, "user:alice")])
         self.assertTrue(saved["decisions"][0]["sign_in"].startswith("signin:"))
+
+
+class CanonTies(unittest.TestCase):
+    """1 and "1" as keys of one dict sort by type too, so the order they were inserted can't change the digest
+    (Claude on DERPY's PR 241 note)."""
+
+    def test_mixed_keys_sign_the_same_whatever_the_order(self):
+        import close
+        a, b = {1: "x", "1": "y"}, {"1": "y", 1: "x"}
+        self.assertEqual(json.dumps(close._canon(a), default=str), json.dumps(close._canon(b), default=str))

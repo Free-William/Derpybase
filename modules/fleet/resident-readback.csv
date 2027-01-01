@@ -1,0 +1,29 @@
+case,prompt,show,ready
+standing prompt,@file,"PARAMETER num_ctx 8192\nSYSTEM ""@file""",yes
+plain,one two,PARAMETER num_ctx 8192\nSYSTEM one two,yes
+double,one two,"PARAMETER num_ctx 8192\nSYSTEM ""one\r\ntwo""",yes
+triple,one two,"PARAMETER num_ctx 8192\nSYSTEM """"""one\ntwo""""""",yes
+trailing quote,"one """""""" two""","PARAMETER num_ctx 8192\nSYSTEM """"""\none "" two""\n""""""",yes
+template,one two,"PARAMETER num_ctx 8192\nTEMPLATE """"""start\nSYSTEM ""example""\nend""""""\nSYSTEM one two",yes
+duplicate,one two,"PARAMETER num_ctx 8192\nSYSTEM """"""one two""""""\nSYSTEM ""another""",no
+conflict,one two,"PARAMETER num_ctx 8192\nSYSTEM """"""one two""""""\nPARAMETER num_ctx 2048",no
+LICENSE,one two,"LICENSE ""start\nPARAMETER num_ctx 8192\nend""\nSYSTEM """"""one two""""""",no
+MESSAGE user,one two,"MESSAGE user ""start\nPARAMETER num_ctx 8192\nend""\nSYSTEM """"""one two""""""",no
+truncated,one two,"PARAMETER num_ctx 8192\nSYSTEM ""one two",no
+empty, ,"PARAMETER num_ctx 8192\nSYSTEM "" """,no
+extra text,one two,"PARAMETER num_ctx 8192\nSYSTEM """"""one two"""""" extra",no
+changed,one two,"PARAMETER num_ctx 8192\nSYSTEM ""one three""",no
+hash,one two,"#\n# ""comment""\nPARAMETER num_ctx 8192\nSYSTEM one two",yes
+lowercase,one two,parameter num_ctx 8192\nsystem one two,yes
+uppercase key,one two,"PARAMETER NUM_CTX ""8192""\nSYSTEM one two",yes
+padded context,one two,"PARAMETER num_ctx "" 8192 ""\nSYSTEM one two",yes
+template four,one two,"TEMPLATE """"""end""""""""\nPARAMETER num_ctx 8192\nSYSTEM one two",yes
+template five,one two,"TEMPLATE """"""end""""""""""\nPARAMETER num_ctx 8192\nSYSTEM one two",yes
+system four,"one two""","PARAMETER num_ctx 8192\nSYSTEM """"""one two""""""""",yes
+message two words,one two,"MESSAGE user ""start\nPARAMETER num_ctx 8192\nend here""\nSYSTEM one two",no
+bare system,one two,PARAMETER num_ctx 8192\nSYSTEM one two\nSYSTEM,no
+bare parameter,one two,PARAMETER num_ctx 8192\nSYSTEM one two\nPARAMETER num_ctx,no
+bare message,one two,PARAMETER num_ctx 8192\nSYSTEM one two\nMESSAGE,no
+quote tail,one two,"PARAMETER num_ctx 8192\nSYSTEM """"""one two"""""""" extra",no
+earlier conflict,one two,PARAMETER num_ctx 2048\nSYSTEM one two\nPARAMETER num_ctx 8192,no
+single delimiter extra quote,"one two""","PARAMETER num_ctx 8192\nSYSTEM ""one two""""",no

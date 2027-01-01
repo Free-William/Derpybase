@@ -19,7 +19,7 @@ v_member,one row per member: the dimension every other table meets on,"CREATE VI
   coalesce(substr(m.death_date, 1, 4), '') AS death_year,
   cl.first_name || ' ' || cl.last_name || ', ' || cl.credential AS pcp,
   coalesce(fh.name, '') AS home_hospital, coalesce(fn.name, '') AS nursing_facility,
-  len(string_split(coalesce(m.conditions, ''), ' ')) AS conditions,
+  CASE WHEN coalesce(m.conditions, '') = '' THEN 0 ELSE len(string_split(m.conditions, ' ')) END AS conditions,
   ly.risk_tier AS risk_tier, TRY_CAST(ly.risk_score AS DOUBLE) AS risk_score, ly.hfrs_band AS frailty,
   (SELECT sum(TRY_CAST(member_months AS INTEGER)) FROM member_year y WHERE y.member_id = m.member_id) AS member_months,
   (SELECT round(sum(TRY_CAST(total_paid AS DOUBLE)), 2) FROM member_year y WHERE y.member_id = m.member_id) AS paid,

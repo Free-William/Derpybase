@@ -16,10 +16,14 @@
   function mark(by, v) { return R.nub_marks.filter(function (m) { return m.by === by && m.value === v; })[0] || R.nub_marks.filter(function (m) { return m.by === 'none'; })[0]; }
   /* ---- where a field came from (rows/origins.csv: colour on top of every object) and its grain (rows/grains.csv: the tab on the bottom) ---- */
   function origins(f) {
-    var O = R.origins || [], parts = String(f.source_field || '').split(/\s*(?:\+|,| or )\s*/).filter(Boolean), out = [];
+    var O = R.origins || [], raw = String(f.source_field || ''), parts = raw.split(/\s*(?:\+|,| or )\s*/).filter(Boolean), out = [];
     parts.forEach(function (p) { O.forEach(function (o) { if (out.indexOf(o) < 0 && o.field_prefix && o.field_prefix.split('|').some(function (x) { return x && p.indexOf(x) === 0; })) out.push(o); }); });
     var own = O.filter(function (o) { return (o.datasets || '').split('|').indexOf(f.dataset) >= 0; })[0];
     if (!out.length && own) out.push(own);
+    if (/\((?:built|counted|derived)\)/i.test(raw)) {
+      var b = O.filter(function (o) { return o.origin === 'built'; })[0];
+      if (b && out.indexOf(b) < 0) out.push(b);
+    }
     if (out.length === 1 && out[0].origin === 'built' && own) out.unshift(own);   /* worked out from its own table's columns: both colours */
     return out;
   }
@@ -51,8 +55,8 @@
     chip.insertBefore(mini(f), chip.querySelector('.about'));
   }
   function sockets(shelf, kinds) {   /* the shapes a shelf takes, one socket per distinct shape */
-    var seen = {}, w = document.createElement('span'); w.className = 'socks';
-    kinds.forEach(function (k) { var L = nubLook({ kind: k, synthetic: '0', label: k }); if (L.off) return; var key = L.shape + (L.colour || ''); if (seen[key]) return; seen[key] = 1; var n = nub({ kind: k, synthetic: '0', label: 'Takes a ' + k }, true); if (n) w.appendChild(n); });
+    var seen = {}, w = document.createElement('span'), ds = window.SUITE_APP ? SUITE_APP.st.ds : ''; w.className = 'socks';
+    kinds.forEach(function (k) { var sample = { kind: k, synthetic: '0', label: 'Takes a ' + k, dataset: ds }; var L = nubLook(sample); if (L.off) return; var key = L.shape + (L.colour || ''); if (seen[key]) return; seen[key] = 1; var n = nub(sample, true); if (n) w.appendChild(n); });
     if (w.childNodes.length) shelf.insertBefore(w, shelf.firstChild.nextSibling);
   }
 

@@ -712,4 +712,6 @@ at,kind,ref,title
 2026-12-29T22:47:03Z,fork,fork:archetype-count,How many archetypes do we lock at the soft reset?
 2026-12-30,rule,process:68 P30,"Reworded: anything parked 'until X' goes into the tasks log when it is parked, with wake_on naming X in a form the sweep can test (pr:N, date:, item:ID=status, "
 2026-12-31,rule,process:69 P56,"Reworded: any decline or pause, not only a safety stop, says in the same reply exactly what the agent saw (file, line or input) and why; a suspected hole goes o"
+2026-12-31,rule,process:70 P75,"New: pull requests leave the three generated bundle files alone; a workflow regenerates them on master after each merge, only when they are stale."
 2026-12-31T00:49:13Z,fork,fork:tongue-held-row-test,"When a row's test is held, do keep / count where / any where / share where drop the row as a no, or hold the answer?"
+2027-01-01T13:00:00Z,fork,fork:enterprise-proposed-deny,"When a deny grant is proposed but not yet decided, how far does it reach in Rights.can?"

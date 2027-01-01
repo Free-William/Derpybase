@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-31T18:22Z from commit `12b90842` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2027-01-01T22:47Z from commit `c5a9eeb` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -51,7 +51,7 @@ acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-not
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
 8733d56fa1a03739ec5d92103a8e50491c876e0a152c88607faa39e4aba8ad2c  kernel/README.md
-fec347770c2d616eb6a707542733cfa88b8e9fc1e692ac9cd8613f976027b726  kernel/derpybase_mini.py
+d5e76002d956a2243ac9b2ec4c5c5e0ea6b400716f25cffc046b309f18202df8  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -2734,8 +2734,9 @@ class Belief(list):
     final = True
 
 
-def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
-    """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
+def connect(path=":memory:", real_clock=True, same_time=None, approval=None, *, backend="sqlite"):
+    """Use backend="duckdb" for an experimental native file with one owning process and kernel-owned transactions.
+    Otherwise open a new, empty store in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
     restart a file store holds every committed unit and nothing from an interrupted one. real_clock and same_time are
     the clock settings described in Store. A store keeps its same-time rule in its own store_rules table, set the
@@ -2747,7 +2748,13 @@ def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
         raise Refusal(["same_time must be 'open' or 'closed', not %r" % (same_time,)])
     if approval not in (None, "origin", "person"):
         raise Refusal(["approval must be 'origin' or 'person', not %r" % (approval,)])
-    conn = _open(path)
+    if backend == "duckdb":
+        from duck_store import open_duck
+        conn = open_duck(path, SCHEMA, STORE_VERSION, BUSY_MS, Refusal)
+    elif backend == "sqlite":
+        conn = _open(path)
+    else:
+        raise Refusal(["unknown store backend %r" % backend])
     conn.real_clock = real_clock
     try:
         kept = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()
@@ -2872,6 +2879,10 @@ def _writer(conn):
     failure) commits what the operation chose to keep: its savepoint already rolled the unit back, and its refusal
     receipt stays. Anything else (KeyboardInterrupt, SystemExit) rolls the whole operation back. Inside a caller's
     transaction, the caller owns commit and rollback."""
+    if hasattr(conn, "write_unit"):
+        with conn.write_unit():
+            yield
+        return
     if conn.in_transaction:
         yield
         return
@@ -2903,6 +2914,19 @@ def _commit(conn):
 
 
 RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
+
+
+def stage_replay(conn, batch_id, rows):
+    """Restore one exported intake batch in original row_id order, independent of Parquet scan order."""
+    rows = list(rows)
+    if not rows or any(not isinstance(r, dict) for r in rows):
+        raise Refusal(["replay requires a nonempty batch of intake dictionaries"])
+    ids = [r.get("row_id") for r in rows]
+    if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
+        raise Refusal(["replay requires unique positive intake row_id values"])
+    if any(r.get("batch_id") != batch_id for r in rows):
+        raise Refusal(["replay requires exactly the requested batch"])
+    stage(conn, batch_id, sorted(rows, key=lambda r: r["row_id"]))
 
 
 def _check_input(row):
@@ -3784,7 +3808,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
             if entity.startswith("term:") and a in BOUND_TERM_ATTRS:   # C8 holds at approval too, across every start date
                 other = conn.execute("SELECT value FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                                     " AND value IS NOT ?", (entity, a, value)).fetchone()   # NULL too (review of v0.3.9)
+                                     " AND value IS DISTINCT FROM ?", (entity, a, value)).fetchone()   # NULL too (review of v0.3.9)
                 if other:   # cross-family review of v0.3.7: a dated AI draft was approved beside the person's meaning
                     raise Refusal(["key '%s' already %s %r; approving the proposed %s %r would give it two (C8)."
                                    " Reject the proposal, or use a different key"
@@ -4005,7 +4029,7 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     marks = ",".join("?" * len(codes))
     held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to, held_at,"
                         " IFNULL(after_stmt, (SELECT IFNULL(MAX(s.stmt_id), 0) FROM store s WHERE s.learned_at <= holds.held_at)),"
-                        " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
+                        " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s) ORDER BY hold_id"
                         % marks, (dec[1], dec[4] if dec[4] is not None else 2 ** 62) + tuple(codes)).fetchall()
     eligible = [h for h in held if _in_scope(scope, h[0], h[3], h[2])]
     if not eligible:
@@ -4048,10 +4072,25 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         return "%d released by %s (%d into history behind a newer word), %d carried forward" % (
             counts["released"], decision_id, counts["overtaken"], counts["carried"])
 
+    failed_release = False
+
+    def finish(c):
+        nonlocal failed_release
+        try:
+            return finalize(c)
+        except Refusal:
+            raise
+        except Exception:
+            failed_release = True
+            raise
+
     try:
-        result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
+        result = admit(conn, new_batch_id, learned_at, policy, finalize=finish, retry_of=retry_of)
     except BaseException:
-        # This batch was empty under the same writer lock. Preserve admission's refusal receipt.
+        # A failed release needs its staged evidence alongside the rollback receipt.
+        # A refused input (C91) still leaves the batch ID free for correction.
+        if failed_release:
+            raise
         conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))
         raise
     result["released"] = counts["released"]
@@ -4098,7 +4137,7 @@ def _believed(conn, recorded_at, valid_on, require_approved):
     if valid_on:
         q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
         args += [valid_on, valid_on]
-    rows = conn.execute(q + " ORDER BY entity, attr, valid_from, stmt_id", args).fetchall()
+    rows = conn.execute(q + " ORDER BY entity, attr, valid_from NULLS FIRST, stmt_id", args).fetchall()
     if require_approved:
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of %s)" % recorded_at,
                               span=None if valid_on else (lambda r: (r[5], r[6])))
@@ -4120,7 +4159,7 @@ def values(conn, require_approved=False):
     """The values view. A spin-off that needs approved values refuses proposed ones (habit 11)."""
     rows = conn.execute("SELECT entity, attr, value, approval, origin, valid_from, valid_to FROM current"
                         " WHERE NOT entity GLOB 'term:*' AND NOT entity GLOB 'edge:*'"
-                        " ORDER BY entity, attr, valid_from, stmt_id").fetchall()
+                        " ORDER BY entity, attr, valid_from NULLS FIRST, stmt_id").fetchall()
     if require_approved:   # the same rule as believed(require_approved=True) (cold read 2026-12-25, break 6)
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "", span=lambda r: (r[5], r[6]))
     return [r[:5] for r in rows]
@@ -4175,7 +4214,7 @@ def wiki_pages(conn):
     carry a visible badge; each page lists the links that touch it. An invented-data demonstration: it does no
     audience filtering (the proposed local.wiki module must filter before building any page)."""
     pages = {}
-    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships").fetchall()
+    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships ORDER BY edge").fetchall()
     for t in conn.execute("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, grain, period_anchor, approval"
                           " FROM dictionary ORDER BY attr").fetchall():
         attr, meaning, typ, unit, allowed, blank, owner, grain, anchor, approval = t

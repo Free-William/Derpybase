@@ -18,6 +18,26 @@ SKIPS = [{"path": "apps/rowapp/blind2/", "kind": "frozen", "why": "sealed"},
 
 
 class UnrunTests(unittest.TestCase):
+    def test_continue_on_error(self):
+        with open(os.path.join(unrun.HERE, "rows", "continue-on-error.csv"), encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                with self.subTest(case=row["case"]):
+                    step = {"run": "python test_x.py"}
+                    job = {"runs-on": "ubuntu-latest", "steps": [step]}
+                    for obj, field in ((job, "job_yaml"), (step, "step_yaml")):
+                        if row[field]:
+                            obj["continue-on-error"] = yaml.safe_load(row[field])
+                    doc = yaml.safe_dump({"on": "pull_request", "jobs": {"check": job}})
+                    self.assertEqual(unrun.named_in_workflows("test_x.py", doc), row["credit"] == "1")
+
+        # A tolerated writer can still change a later pytest invocation.
+        steps = """- run: echo PYTEST_ADDOPTS=-kfoo >> "$GITHUB_ENV"
+  continue-on-error: true
+- run: python -m pytest test_x.py
+- run: python test_y.py
+"""
+        self.assertEqual(unrun.plan(["test_x.py", "test_y.py"], steps, []), (["test_x.py"], []))
+
     def test_heredoc_coverage(self):
         with open(os.path.join(unrun.HERE, "rows", "heredoc-cases.csv"), encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
@@ -73,7 +93,7 @@ class UnrunTests(unittest.TestCase):
         # unless the file is pure unittest.TestCase coverage.
         def wf_for(working_dir, *cmds):
             steps = [{"working-directory": working_dir, "run": c} if working_dir else {"run": c} for c in cmds]
-            return yaml.safe_dump({"on": "push", "jobs": {"check": {"runs-on": "ubuntu-latest", "steps": steps}}})
+            return yaml.safe_dump({"on": "pull_request", "jobs": {"check": {"runs-on": "ubuntu-latest", "steps": steps}}})
 
         # 1. Committed repo fixture: modules/derpish/test_door_labels.py (standalone test_ function, no TestCase).
         door = "modules/derpish/test_door_labels.py"
@@ -536,7 +556,7 @@ class UnrunTests(unittest.TestCase):
             self.assertFalse(unrun.named_in_workflows("test_a.py", "      - run: %s\n" % cmd), cmd)
 
     def test_read_as_yaml(self):
-        wf = ("on: push\ndefaults:\n  run:\n    working-directory: kernel\njobs:\n  a:\n    runs-on: x\n    steps:\n"
+        wf = ("on: pull_request\ndefaults:\n  run:\n    working-directory: kernel\njobs:\n  a:\n    runs-on: x\n    steps:\n"
               "      - uses: some/action@v1\n        with:\n          run: python test_with.py\n"
               "      - run: python test_k.py\n      - shell: pwsh\n        run: python test_ps.py\n"
               "      - working-directory: ${{ env.D }}\n        run: python test_expr.py\n"
@@ -707,8 +727,8 @@ class UnrunTests(unittest.TestCase):
         import_exit = [r for r in rows if r["kind"] == "import_exit"]
         main_only = [r for r in rows if r["kind"] == "main_only"]
         self.assertEqual(len(import_exit), 7)
-        self.assertEqual(len(main_only), 4)
-        self.assertEqual(len(rows), 11)
+        self.assertEqual(len(main_only), 5)
+        self.assertEqual(len(rows), 12)
         for r in import_exit:
             full = os.path.join(unrun.REPO, r["path"])
             self.assertTrue(os.path.isfile(full), r["path"])
@@ -932,7 +952,7 @@ class UnrunTests(unittest.TestCase):
         for scope, flags, expect_scheduled in variants:
             step = {"run": base_cmd}
             job = {"runs-on": "ubuntu-latest", "steps": [step]}
-            doc = {"on": "push", "jobs": {"checks": job}}
+            doc = {"on": "pull_request", "jobs": {"checks": job}}
             if scope == "inline_collect":
                 step["run"] = f"PYTEST_ADDOPTS={flags} {base_cmd}"
             elif scope == "inline_quoted":
@@ -955,7 +975,7 @@ class UnrunTests(unittest.TestCase):
             run, _ = unrun.plan([target], yaml.safe_dump(doc), [])
             self.assertEqual(target in run, expect_scheduled, f"{scope}: run={run}")
         # Script runs are unaffected by PYTEST_ADDOPTS in workflow env.
-        script_wf = {"on": "push", "env": {"PYTEST_ADDOPTS": "-k ok"},
+        script_wf = {"on": "pull_request", "env": {"PYTEST_ADDOPTS": "-k ok"},
                      "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [{"run": "python3 " + target}]}}}
         run_s, _ = unrun.plan([target], yaml.safe_dump(script_wf), [])
         self.assertNotIn(target, run_s)
@@ -968,7 +988,7 @@ class UnrunTests(unittest.TestCase):
             'echo "PYTEST_ADDOPTS=-k ok" >> "${{ GITHUB.ENV }}"',
         ):
             gh_env_dirty = {
-                "on": "push",
+                "on": "pull_request",
                 "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
                     {"run": env_write},
                     {"run": base_cmd},
@@ -976,7 +996,7 @@ class UnrunTests(unittest.TestCase):
             }
             self.assertIn(target, unrun.plan([target], yaml.safe_dump(gh_env_dirty), [])[0], env_write)
         gh_env_earlier_clean = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
                 {"run": base_cmd},
                 {"run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
@@ -984,7 +1004,7 @@ class UnrunTests(unittest.TestCase):
         }
         self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_earlier_clean), [])[0])
         gh_env_other_job = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {
                 "dirty": {"runs-on": "ubuntu-latest", "steps": [{"run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'}]},
                 "clean": {"runs-on": "ubuntu-latest", "steps": [{"run": base_cmd}]},
@@ -992,7 +1012,7 @@ class UnrunTests(unittest.TestCase):
         }
         self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_other_job), [])[0])
         gh_env_unrelated = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
                 {"run": 'echo "NODE_PATH=/tmp/x" >> "$GITHUB_ENV"'},
                 {"run": base_cmd},
@@ -1000,7 +1020,7 @@ class UnrunTests(unittest.TestCase):
         }
         self.assertNotIn(target, unrun.plan([target], yaml.safe_dump(gh_env_unrelated), [])[0])
         gh_ctx_unrelated = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
                 {"run": 'echo "NODE_PATH=/tmp/x" >> ${{ github.env }}'},
                 {"run": base_cmd},
@@ -1164,6 +1184,9 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["no_optimized_python_credit"]["value"], "|".join(sorted(unrun.PY_FLAGS)))
         self.assertEqual(os.path.basename(unrun.WORKFLOW_CD_CASES), os.path.basename(by_rule["nonfinal_and_cd_credit"]["value"]))
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
+        self.assertEqual(by_rule["pull_request_event_credit"]["value"], "|".join(unrun.PR_DEFAULT_TYPES))
+        self.assertEqual(by_rule["pull_request_branches_credit"]["value"], "|".join(unrun.PR_BRANCHES_OK))
+        self.assertEqual(by_rule["continue_on_error_withholds_credit"]["value"], str(unrun.CONTINUE_ON_ERROR_CHECK))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
         # Every rule except the dedicated multi-file/env/ini/cwd rules tested above appears in runner-cases.csv.
@@ -1180,8 +1203,98 @@ class UnrunTests(unittest.TestCase):
             "unittest_credit_requires_pure_testcase",
             "no_optimized_python_credit",
             "nonfinal_and_cd_credit",
+            "pull_request_event_credit",
+            "pull_request_branches_credit",
+            "continue_on_error_withholds_credit",
         }
         self.assertEqual(used_rules | direct_rules, set(by_rule))
+
+    def test_workflow_must_run_on_pull_requests(self):
+        # C96 (antigravity-derpy 12-31 trio review; codex-derpy c96-pr-event): workflow_steps() ignored on:, so a
+        # push-only or workflow_dispatch-only workflow took credit from this pull-request runner. On master
+        # 1df5f26a1e that hid tools/private-screen/test_roots.py (roots.yml push, branch-sweep.yml schedule).
+        path = "test_x.py"
+
+        def text(on):
+            doc = {"jobs": {"a": {"runs-on": "ubuntu-latest", "steps": [{"run": "python " + path}]}}}
+            if on is not unrun.MISSING:
+                doc["on"] = on
+            return yaml.safe_dump(doc)
+
+        credit = ["pull_request", ["push", "pull_request"], {"pull_request": None}, {"pull_request": {}},
+                  {"pull_request": {"paths": ["x/**"]}}, {"pull_request": {"branches": ["master"]}},
+                  {"pull_request": {"branches": "**"}}, {"pull_request": {"types": ["opened", "synchronize", "reopened"]}},
+                  {"push": {"branches": ["master"]}, "pull_request": None, "workflow_dispatch": None}, unrun.MISSING]
+        withhold = ["push", ["push"], "workflow_dispatch", {"workflow_dispatch": None}, {"schedule": [{"cron": "0 3 * * *"}]},
+                    {"push": {"branches": ["**"]}}, "pull_request_target", {"pull_request_target": None},
+                    {"pull_request": {"types": ["closed"]}}, {"pull_request": {"types": ["opened"]}},
+                    {"pull_request": {"types": "labeled"}}, {"pull_request": {"branches": ["release/**"]}},
+                    {"pull_request": {"branches-ignore": ["gh-pages"]}}, {"pull_request": "x"}, None, 0, [], {}]
+        for on in credit:
+            self.assertEqual(unrun.plan([path], text(on), []), ([], []), on)
+        for on in withhold:
+            self.assertEqual(unrun.plan([path], text(on), []), ([path], []), on)
+        # GitHub reads branches: in order, so a later exclusion undoes an earlier match (codex-derpy C96 review).
+        for branches, fallback in [
+            (["**", "!master"], True), (["master", "!m*"], True), (["*", "!**"], True),
+            (["**", "!master", "master"], False), (["master", "release/**"], False),
+            (["**", "!release/**"], True),  # conservative when the exclusion is unrelated
+            (["master", 42], True),
+        ]:
+            workflow = text({"pull_request": {"branches": branches}})
+            self.assertEqual(unrun.plan([path], workflow, []), ([path] if fallback else [], []), branches)
+        # A bare `on:` key reads as YAML 1.1 True: both spellings count the same.
+        self.assertEqual(unrun.plan([path], "on: push\njobs: {a: {runs-on: ubuntu-latest, steps: [{run: python test_x.py}]}}", []),
+                         ([path], []))
+        self.assertEqual(unrun.plan([path], "on: [pull_request]\njobs: {a: {runs-on: ubuntu-latest, steps: [{run: python test_x.py}]}}", []),
+                         ([], []))
+        # A push-only document doesn't spoil a pull_request document in the same text (one owner is enough).
+        self.assertEqual(unrun.plan([path], text("push") + "\n---\n" + text("pull_request"), []), ([], []))
+
+        # Every committed workflow declares on:, so the MISSING (fixture) reading never applies to a real one.
+        for fn in sorted(os.listdir(unrun.WORKFLOWS)):
+            if fn.endswith((".yml", ".yaml")):
+                with open(os.path.join(unrun.WORKFLOWS, fn), encoding="utf-8") as f:
+                    doc = yaml.safe_load(f)
+                self.assertIsNot(unrun._runs_on_pull_request(doc), unrun.MISSING, fn)
+
+        # The committed case: roots.yml and branch-sweep.yml run test_roots.py, but neither on pull requests.
+        roots = "tools/private-screen/test_roots.py"
+        if os.path.isfile(os.path.join(unrun.REPO, roots)):
+            self.assertFalse(unrun.named_in_workflows(roots, unrun.workflow_text()), roots)
+
+    def test_continue_on_error_withholds_credit(self):
+        # C96 (antigravity-derpy 12-31 trio review): continue-on-error true on a job or step let a failing test
+        # pass the workflow while still taking credit. Only absent or provably false values credit.
+        path = "test_x.py"
+        for val in (True, "true", "${{ true }}", "${{ matrix.experimental }}", 1, "yes", "", None,
+                    "false", "FALSE", "${{ 'false' }}", "${{ false && true }}", "${{ false }} ", "x ${{ false }}", 0):
+            for scope in ("job", "step"):
+                st = {"run": "python " + path}
+                jb = {"runs-on": "ubuntu-latest", "steps": [st]}
+                (jb if scope == "job" else st)["continue-on-error"] = val
+                doc = {"on": "pull_request", "jobs": {"check": jb}}
+                self.assertEqual(unrun.plan([path], yaml.safe_dump(doc), []), ([path], []), f"{scope} {val!r}")
+        # `${{ false }}` has no input that can change it, so it credits like the boolean (codex-derpy overlap check).
+        for val in (False, "${{ false }}", "${{  false  }}", "${{ FALSE }}"):
+            for scope in ("job", "step"):
+                st = {"run": "python " + path}
+                jb = {"runs-on": "ubuntu-latest", "steps": [st]}
+                (jb if scope == "job" else st)["continue-on-error"] = val
+                doc = {"on": "pull_request", "jobs": {"check": jb}}
+                self.assertEqual(unrun.plan([path], yaml.safe_dump(doc), []), ([], []), f"{scope} {val!r}")
+        # A bare step (fixture shape) reads the step's own continue-on-error too.
+        self.assertEqual(unrun.plan([path], "run: python test_x.py\ncontinue-on-error: true\n", []), ([path], []))
+        # needs treats a continue-on-error job as succeeded, so its dependents keep credit.
+        doc = {"on": "pull_request", "jobs": {
+            "flaky": {"runs-on": "ubuntu-latest", "continue-on-error": True, "steps": [{"run": "echo maybe"}]},
+            "owner": {"runs-on": "ubuntu-latest", "needs": "flaky", "steps": [{"run": "python " + path}]}}}
+        self.assertEqual(unrun.plan([path], yaml.safe_dump(doc), []), ([], []))
+        # A later step still taints from a continue-on-error step's GITHUB_ENV write.
+        doc = {"on": "pull_request", "jobs": {"check": {"runs-on": "ubuntu-latest", "steps": [
+            {"continue-on-error": True, "run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
+            {"run": "python -m pytest -q " + path}]}}}
+        self.assertEqual(unrun.plan([path], yaml.safe_dump(doc), []), ([path], []))
 
     def test_workflow_job_and_step_conditions(self):
         # PR 82 C96 codex-beast finding: disabled or conditional jobs and steps must not suppress fallback tests,
@@ -1227,7 +1340,7 @@ class UnrunTests(unittest.TestCase):
                 st = {"run": "python " + path}
                 jb = {"runs-on": "ubuntu-latest", "steps": [st]}
                 (jb if scope == "job" else st)["if"] = val
-                doc = {"on": "push", "jobs": {"check": jb}}
+                doc = {"on": "pull_request", "jobs": {"check": jb}}
                 run, _ = unrun.plan([path], yaml.safe_dump(doc), [])
                 self.assertIn(path, run, f"should NOT credit {scope} if={val!r}")
 
@@ -1237,13 +1350,13 @@ class UnrunTests(unittest.TestCase):
                 st = {"run": "python " + path}
                 jb = {"runs-on": "ubuntu-latest", "steps": [st]}
                 (jb if scope == "job" else st)["if"] = val
-                doc = {"on": "push", "jobs": {"check": jb}}
+                doc = {"on": "pull_request", "jobs": {"check": jb}}
                 run, _ = unrun.plan([path], yaml.safe_dump(doc), [])
                 self.assertNotIn(path, run, f"should credit {scope} if={val!r}")
 
         # Conditional step writing PYTEST_ADDOPTS to GITHUB_ENV still taints later unconditional pytest steps.
         cond_env_wf = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [
                 {"if": "inputs.filter == '1'", "run": 'echo "PYTEST_ADDOPTS=-k ok" >> "$GITHUB_ENV"'},
                 {"run": "python -m pytest -q " + path},
@@ -1253,7 +1366,7 @@ class UnrunTests(unittest.TestCase):
 
         # Independent unconditional step in a separate live job still credits the test when another job is disabled.
         two_jobs_wf = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {
                 "disabled_owner": {"runs-on": "ubuntu-latest", "if": False, "steps": [{"run": "python " + path}]},
                 "live_owner": {"runs-on": "ubuntu-latest", "steps": [{"run": "python " + path}]},
@@ -1327,12 +1440,12 @@ class UnrunTests(unittest.TestCase):
             },
         }
         for label, jobs_dict in conservative_cases.items():
-            doc = {"on": "push", "jobs": jobs_dict}
+            doc = {"on": "pull_request", "jobs": jobs_dict}
             self.assertIn(path, unrun.plan([path], yaml.safe_dump(doc), [])[0], label)
 
         # Positive control: live multi-hop chain and `always()` recovery in intermediate job grant credit.
         live_chain_wf = {
-            "on": "push",
+            "on": "pull_request",
             "jobs": {
                 "gate": {"runs-on": "ubuntu-latest", "if": False, "steps": [{"run": "echo gate"}]},
                 "middle": {"runs-on": "ubuntu-latest", "needs": "gate", "if": "${{ always() }}", "steps": [{"run": "echo mid"}]},

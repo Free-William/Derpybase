@@ -1,0 +1,16 @@
+cue,not_after,kind,question,why
+best,,metric,What metric decides 'best' (and how are ties handled)?,Vague superlative without a named metric must ask back (never vague).
+worst,,metric,What metric decides 'worst' (and how are ties handled)?,Vague superlative without a named metric must ask back.
+top-performing,,metric,What metric defines 'top-performing' (and how are ties handled)?,Performance label without a named metric must ask back.
+high-performing,,metric,What metric defines 'high-performing'?,Performance label without a named metric must ask back.
+underperforming,,metric,What threshold defines 'underperforming'?,Performance label without a named threshold must ask back.
+recent,most,window,What exact date window counts as 'recent'?,Unbounded time window must ask back; 'most recent' is exact (newest of).
+recently,,window,What exact date window counts as 'recently'?,Unbounded time window must ask back.
+unusual,,threshold,What rule or threshold defines 'unusual'?,Anomaly label without a numeric rule must ask back.
+anomalous,,threshold,What rule or threshold defines 'anomalous'?,Anomaly label without a numeric rule must ask back.
+active,,cohort,What action and time window makes a member 'active'?,Activity cohort definition varies across teams and must ask back.
+inactive,,cohort,What action and time window makes a member 'inactive'?,Inactivity cohort definition must ask back.
+quick overview,,scope,"Which metrics, grain, and period should the overview show?",Unscoped summary request must ask back.
+overview,quick,scope,"Which metrics, grain, and period should the overview show?",Unscoped summary request must ask back.
+healthy,,metric,What rule defines 'healthy'?,Qualitative status label must ask back.
+suspicious,,threshold,What rule defines 'suspicious'?,Qualitative anomaly label must ask back.

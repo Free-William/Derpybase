@@ -38,6 +38,7 @@ import io
 import json
 import os
 import re
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -269,6 +270,7 @@ class ListingBus:
         if isinstance(items, dict):
             items = items.get("files") or items.get("items") or []
         out = []
+        rejected = set()
         for it in items:
             name = it.get("name") or it.get("Name") or it.get("title")
             created = it.get("createdTime") or (it.get("Metadata") or {}).get("btime")
@@ -282,11 +284,16 @@ class ListingBus:
             if os.path.isfile(p) and not os.path.islink(p):
                 with open(p, "rb") as fh:
                     data = fh.read()
-            out.append({"name": name, "at": parse_time(created), "id": str(it.get("id") or it.get("ID") or name),
+            try:
+                stamp = parse_time(created)
+            except (AttributeError, ValueError, OverflowError, OSError):
+                rejected.add(name)
+                continue
+            out.append({"name": name, "at": stamp, "id": str(it.get("id") or it.get("ID") or name),
                         "data": data})
         listed = {e["name"] for e in out}
         for name in sorted(os.listdir(self.files)) if os.path.isdir(self.files) else ():
-            if name not in listed and NAME_RE.fullmatch(name) and not os.path.islink(os.path.join(self.files, name)):   # written here, not pushed and listed yet: it folds
+            if name not in rejected and name not in listed and NAME_RE.fullmatch(name) and not os.path.islink(os.path.join(self.files, name)):   # written here, not pushed and listed yet: it folds
                 p = os.path.join(self.files, name)                   # here at the place it carries, as it will
                 with open(p, "rb") as fh:                            # everywhere once it's listed
                     out.append({"name": name, "at": os.path.getmtime(p), "id": name, "data": fh.read(), "local": True})
@@ -295,6 +302,8 @@ class ListingBus:
     def write(self, name, data):
         """A new file goes into the downloads folder; `rclone copy` (or the connector's create-file) puts it on
         Drive, and it joins the fold once a listing shows it with Drive's createdTime."""
+        if not NAME_RE.fullmatch(name):
+            raise ValueError("expected a batch filename")
         os.makedirs(self.files, exist_ok=True)
         with open(os.path.join(self.files, name), "xb") as f:
             f.write(data)
@@ -653,11 +662,13 @@ def fleet_scope(r, writer, ents, at, staged_by_ent):
         if kind == "member" and attr == "home" and value != g.get("home", ""):
             return "a VM's member lives where the grant says (%s)" % g.get("home", "")
         if kind == "member" and attr == "writer" and value == "yes" and ents.get(ent, {}).get("writer") != "yes":
+            if new.get("kind", ents.get(ent, {}).get("kind")) != "member":
+                return "a writer needs a member row"
             prefix = "member:" + g["prefix"]
             pending = sorted(key for key, changes in staged_by_ent.items() if key.startswith(prefix)
                              and ents.get(key, {}).get("writer") != "yes"
                              and any(x["attr"] == "writer" and x["value"] == "yes" for x in changes))
-            up = [e for e in ents.values() if e.get("kind") == "member" and e.get("writer") == "yes"
+            up = [e for e in ents.values() if e.get("writer") == "yes"
                   and e["id"].startswith("member:" + g["prefix"])]
             if len(up) + pending.index(ent) >= int(g.get("max_vms") or 0):
                 return "%s's grant lets %d VMs write at once, and %d already do" % (g["box"], int(g.get("max_vms") or 0),
@@ -675,7 +686,7 @@ def fleet_caps(keep, ents, at):
             seen.setdefault(r["entity"], dict(ents.get(r["entity"], {})))[r["attr"]] = r["value"]
     taken = {}
     for ent, v in sorted(seen.items()):
-        if ent in ents and not any(r["entity"] == ent and r["attr"] == "want" for r in keep):
+        if ent in ents and not vm_active(v):
             continue
         if v.get("want") == "gone":
             continue
@@ -752,7 +763,7 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
     entries.sort(key=order_key)
     if resume:
         conn = k.connect(real_clock=False)   # a fold replays bus time, the same on every box
-        with sqlite3.connect(resume["db"]) as src:
+        with closing(sqlite3.connect(resume["db"])) as src:
             src.backup(conn)
         first = resume["first"]
     else:
@@ -1565,6 +1576,8 @@ def import_self(bus, writer, data, written_at=None, state_path=None):
         raise ValueError("a Self export names exactly one community")
     cid = cids.pop()
     home = cid.split(":", 1)[1]
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,39}", home):
+        raise ValueError("invalid community id")
     if any(r["attr"] in SELF_LOCAL for r in rows):
         raise ValueError("a Self export can't carry who may write, where they run, store sizes, seats, plots or guilds")
     members = {r["entity"] for r in rows if r["entity"].startswith("member:")}

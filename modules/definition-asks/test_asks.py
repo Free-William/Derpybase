@@ -21,7 +21,43 @@ import asks  # noqa: E402
 class TestDefinitionAsks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.store = asks.load_store()
+        # Loading saved decisions replays both evaluators. Keep that assertion in
+        # a test so a disagreement cannot prevent the boundary cases from running.
+        cls.store = {
+            name: asks.read_csv(os.path.join(asks.ROWS_DIR, name + ".csv"))
+            for name in ("asks", "entities", "events", "interpretations", "decisions", "holds", "fork_trials")
+        }
+
+    def test_saved_decisions_validate(self):
+        self.assertEqual(asks.load_store(), self.store)
+
+    def test_may_membership_by_evaluator(self):
+        ask, entities, events, rules, _ = asks.slice_revision(self.store, "came-twice-may", 2)
+        # Ada also visited June 1, Fay skipped May 2, and Cy visited a third day.
+        expected = {
+            "exact_visits": ["Ada", "Bo", "Fay"],
+            "at_least_visits": ["Ada", "Bo", "Cy", "Dee", "Fay"],
+            "exact_consecutive_days": ["Ada", "Dee"],
+        }
+        by_id = {r["rule_id"]: r for r in rules}
+        for evaluate in (asks.evaluate_python, asks.evaluate_sqlite):
+            for rid, members in expected.items():
+                with self.subTest(evaluator=evaluate.__name__, rule=rid):
+                    self.assertEqual(evaluate(ask, entities, events, by_id[rid]), members)
+
+    def test_unknown_coverage_before_any_decision(self):
+        store = copy.deepcopy(dict(self.store, decisions=[]))
+        store["asks"][0]["complete_register"] = "0"
+        with self.assertRaises(asks.HoldError) as ctx:
+            asks.validate_store(store)
+        self.assertEqual(ctx.exception.code, "coverage_unknown")
+
+    def test_duplicate_event_before_any_decision(self):
+        store = copy.deepcopy(dict(self.store, decisions=[]))
+        store["events"].append(dict(store["events"][0]))
+        with self.assertRaises(asks.HoldError) as ctx:
+            asks.validate_store(store)
+        self.assertEqual(ctx.exception.code, "duplicate_event_key")
 
     def test_neutral_initial_analysis_no_preferred_answer(self):
         an = asks.analyze_revision(self.store, "came-twice-may", 1)
@@ -401,11 +437,12 @@ class TestDefinitionAsks(unittest.TestCase):
             shutil.copytree(os.path.join(HERE, "rows"), rows_dir)
 
             def cli(*args):
-                out = subprocess.check_output(
+                result = subprocess.run(
                     [sys.executable, os.path.join(HERE, "asks.py"), "--rows", rows_dir, *args],
-                    text=True,
+                    text=True, capture_output=True,
                 )
-                return json.loads(out)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout)
 
             # Paired control
             c1 = cli("decide", "--by", "fixture", "--answer", "Bo=include", "--answer", "Cy=exclude", "--write")

@@ -306,9 +306,26 @@ class BreakItRest(Close):
         self.cap.insert(2, self.cap[0])
         self.drop({"MCD_ROSTER": len(self.roster) - 2, "CAP_820": len(self.cap) - 2})   # the records, not the lines
         s = close.run(self.root, self.month)
-        self.assertEqual((s["matched"], s["tickets"], s["dashboard"]), (plain["matched"], plain["tickets"], plain["dashboard"]))
+        self.assertEqual((s["matched"], s["dashboard"]), (plain["matched"], plain["dashboard"]))
+        for ticket in plain["tickets"]:
+            for side, start in (("roster", 4), ("payments", 3)):
+                ticket[side] = [i + (i >= start) for i in ticket[side]]
+        self.assertEqual(s["tickets"], plain["tickets"])
         self.assertIn(("receive", 4, "repeated header dropped", "MCD_ROSTER"), s["holds"])
         self.assertIn(("receive", 3, "repeated header dropped", "CAP_820"), s["holds"])
+
+    def test_b43_holds_keep_source_lines(self):
+        self.roster[1] = self.roster[1].replace("2024-01-01", "bad")
+        self.cap[2] = self.cap[2].replace("20.01", "oops")
+        for lines in (self.roster, self.cap):
+            lines[1:1] = [lines[0], lines[0]]
+        self.drop({"MCD_ROSTER": len(self.roster)-3, "CAP_820": len(self.cap)-3})
+        s = close.run(self.root, self.month)
+        self.assertIn(("834", 4, "unreadable eligibility date"), s["holds"])
+        self.assertIn(("820", 5, "invalid current amount"), s["holds"])
+        held = {t["member"]: t["held"] for t in s["tickets"]}
+        self.assertEqual(held["M1"], ["834:4"])
+        self.assertEqual(held["M2"], ["820:5"])
 
     def test_b43_only_an_exact_repeat_is_dropped(self):
         # a near-header is a record: it still counts, so a manifest that left it out is refused

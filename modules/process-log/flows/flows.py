@@ -302,6 +302,32 @@ def takes_table(slips, takes):
     return out
 
 
+def review_outcomes(rows):
+    """One current record per item, scope and reader. Keep the original verdict."""
+    policy = {r['state']: r for r in read('review-states')}
+    seen, results = set(), []
+    for row in rows:
+        key = tuple(row[k].strip() for k in ('item', 'scope', 'reader'))
+        state = row['state']
+        if not all(key) or key in seen or not row['next_owner'].strip():
+            raise ValueError('missing review identity, duplicate or missing next owner: %r' % (key,))
+        seen.add(key)
+        if state not in policy or policy[state]['head_rule'] == 'derived':
+            raise ValueError('invalid review state: ' + state)
+        head, reviewed = row['head'], row['reviewed_head']
+        if not re.fullmatch('[0-9a-f]{7,40}', head):
+            raise ValueError('invalid scope head: ' + head)
+        if reviewed:
+            if not re.fullmatch('[0-9a-f]{7,40}', reviewed):
+                raise ValueError('invalid reviewed head: ' + reviewed)
+            if reviewed != head:
+                state = 'stale'
+        elif policy[state]['head_rule'] == 'required':
+            raise ValueError('missing reviewed head for %r' % (key,))
+        results.append(dict(row, effective=state, assessed=policy[state]['assessed'] == 'yes'))
+    return results
+
+
 def build_views(data, engine=None):
     found, _ = run_lints(data, engine)
     lints_csv = to_csv(found, ['flow', 'step', 'lint', 'name', 'kind', 'detail'])
@@ -323,6 +349,13 @@ def build_views(data, engine=None):
     md.append('**%d lint hits** from %d SQL lint rows. **%d break findings** in [`rows/findings.csv`](../rows/findings.csv).'
               % (len(found), len(read('lints')), len(findings)))
     md.append('**Playbook:** %d rules; %d carry a tool check, %d an agent check, %d neither.' % (total, cov['run'], cov['ask'], cov['none']))
+    md.extend(['', '## Reviews by scope and reader', '',
+               'Only current reproduced and contrary results count toward reproduction coverage.', '',
+               '| Item | Scope | Reader | Target | Reviewed | State | Assessed | Next owner |',
+               '|---|---|---|---|---|---|---|---|'])
+    for r in review_outcomes(read('reviews')):
+        md.append('| {item} | {scope} | {reader} | {head} | {reviewed_head} | {effective} | {assessed} | {next_owner} |'.format(**r))
+    md.append('')
     slips_path = os.path.join(ROWS, 'audit-slips.csv')
     if os.path.exists(slips_path):
         slips = read('audit-slips')

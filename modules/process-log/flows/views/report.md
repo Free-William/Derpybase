@@ -7,6 +7,17 @@ Each box is coloured by what holds it: **checked** (code or a row check fails wh
 **95 boxes in 14 flows:** 16 checked, 43 recorded, 7 ask, 10 reminder, 19 none.
 **25 lint hits** from 11 SQL lint rows. **38 break findings** in [`rows/findings.csv`](../rows/findings.csv).
 **Playbook:** 80 rules; 13 carry a tool check, 6 an agent check, 61 neither.
+
+## Reviews by scope and reader
+
+Only current reproduced and contrary results count toward reproduction coverage.
+
+| Item | Scope | Reader | Target | Reviewed | State | Assessed | Next owner |
+|---|---|---|---|---|---|---|---|
+| PR190 | legend and contrast | codex-derpy | 26fbc273 | 26fbc273 | changes | False | claude-derpy |
+| PR190 | legend and contrast | antigravity-derpy | 26fbc273 | 26fbc273 | changes | False | claude-derpy |
+| disk-units | cleanup inventory label | codex-beast | e8c43780 | e8c43780 | changes | False | antigravity-derpy |
+
 **Outside audits** ([`rows/audit-slips.csv`](../rows/audit-slips.csv)): 192 findings; of 159 real slips, 92 broke a rule we already had and 67 had no rule, requirement or check at all (31 were documented, misread or roadmap; 2 duplicates).
 
 **Outside audits by family** ([`rows/takes.csv`](../rows/takes.csv)): each family's own blind classing (P39), and where it overlaps ours, how often it agrees.

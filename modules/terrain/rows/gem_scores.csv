@@ -13,3 +13,16 @@ g.13,antigravity-derpy,yes,"UI-only focus state, never in song rows, with a Focu
 g.9,antigravity-derpy,later,"Move balls looks into a looks.csv row table and add a weather row","Per-look canvas code drifts from rows; reduced motion",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
 g.10,antigravity-derpy,later,"Scenes switch first (yes now), voting later","Quantise swaps to bars; school networks",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
 s.12,antigravity-derpy,yes,"Walk s.12, then lazy sparklines for the top 25 visible options","300-value open stalls; keep SVGs aria-hidden",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+s.9,codex@beast-r12,later,Play two series with the same peak and ask which peaked first. Repeat with a text key.,Similar voices can mask the order of peaks.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+s.10,codex@beast-r12,yes,Print two Paid tiles for different regions with the region in each headline.,A shared headline can send a correction to the wrong audience.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+s.11,codex@beast-r12,yes,Pin East on tile 1 and put an identically titled tile 2 first. Keep both separately pinnable.,A second tile supplies the live value and its own pin is refused.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+g.13,codex@beast-r12,yes,Give two tracks the same name and select just one by track ID.,A name match can light up both tracks.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+g.9,codex@beast-r12,no,Check whether the existing balls panel already shows a burst followed by silence.,Storm intensity can suggest volume when only note count rose.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+g.10,codex@beast-r12,later,Replay a tied vote with two named endings at the same start bar.,A mute applied to sequential sections can leave a silent gap.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+s.12,codex@beast-r12,yes,Use a common time axis for two values with different first months.,Separate axes make peaks a month apart look simultaneous.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+Note pinned to a bar for a reviewer,codex@beast-r12,yes,Insert a bar before the annotated drum entrance and check the note follows the event.,An absolute position points at the wrong phrase after edits.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+How far off this number usually is at this lag,codex@beast-r12,yes,Compare revisions at day seven with settled values for the same metric definition.,A changed denominator can masquerade as late reporting.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+A printed correction for a wrong number,codex@beast-r12,yes,Correct one of two equally titled figures by edition and figure ID.,A title alone can retract the accurate figure.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+s.3.7,codex@beast-r12,yes,Open two follow-ups for East by region and East by plan and inspect their evidence.,Deduplicating by caption merges separate owners’ work.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+Which held rows healed since the last cutoff,codex@beast-r12,yes,Keep a held key open when the same label clears in a different source.,A reused display name can manufacture a repair.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23
+Session sheet for a class,codex@beast-r12,later,Print the played take and track IDs after swapping two same-named tracks.,A sheet based on track order teaches the wrong entry.,drive:17KxEf8ll39dc9oXaYBQ7m4KjvYom_v23

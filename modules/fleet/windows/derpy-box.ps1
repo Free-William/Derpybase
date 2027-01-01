@@ -50,7 +50,7 @@ function Wsl([string[]]$a, [switch]$Quiet) {
   if ($LASTEXITCODE -ne 0 -and -not $Quiet) { throw "wsl $($a -join ' '): $out" }
   return $out
 }
-function B64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t)) }
+function B64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t.Replace("`r", ""))) }
 function Sh([string]$script, [string]$user = "root") {
   # the script goes in as base64, so no quote or space in it can be bent by Windows' argument passing
   Wsl @("-d", $Name, "-u", $user, "--", "sh", "-c", "echo $(B64 $script) | base64 -d | sh")
@@ -123,7 +123,7 @@ if (-not (Has-Box)) {
   if ($Source) {
     Say "copying DERPYBase from $Source into the box"
     $tgz = Join-Path $BoxHome "src.tgz"
-    & tar.exe -czf $tgz --exclude=.git --exclude=__pycache__ --exclude=node_modules -C (Split-Path -Parent (Resolve-Path $Source)) (Split-Path -Leaf (Resolve-Path $Source))
+    & tar.exe -czf $tgz --exclude=.git --exclude=__pycache__ --exclude=node_modules -C (Split-Path -Parent (Resolve-Path $Source)) -- (Split-Path -Leaf (Resolve-Path $Source))
     if ($LASTEXITCODE -ne 0) { throw "tar couldn't pack $Source" }
     # the lockdown (wsl.conf) isn't written yet, so Windows drives are still mounted and the box reads the archive there
     $inbox = (Wsl @("-d", $Name, "-u", "root", "--", "wslpath", "-a", ($tgz -replace "\\", "/"))).Trim()
@@ -167,8 +167,8 @@ if ($want -and -not $hasRes -and -not $pinned) {
 } elseif ($want -and -not $hasRes) {
   Say "the residents come along: $ResidentsModel, a local model, so Derpy works local-first (downloading now, in the background)"
   Sh ("set -e; if ! command -v zstd >/dev/null || ! command -v curl >/dev/null; then apt-get update -q && apt-get install -y -q zstd curl; fi; " +
-      "if ! [ -x /usr/bin/ollama ]; then curl -fsSL '$($pin.url)' -o /tmp/ollama.tar.zst; " +
-      "echo '$($pin.sha256)  /tmp/ollama.tar.zst' | sha256sum -c -; tar x --zstd -C /usr -f /tmp/ollama.tar.zst; rm -f /tmp/ollama.tar.zst; fi") | Out-Null
+      "if ! [ -x /usr/bin/ollama ]; then archive=`$(mktemp /tmp/derpy-ollama.XXXXXXXX); trap 'rm -f -- `$archive' EXIT; " +
+      "curl -fsSL '$($pin.url)' -o `$archive; echo '$($pin.sha256)  '`$archive | sha256sum -c -; tar x --zstd -C /usr -f `$archive; fi") | Out-Null
   $pull = @'
 for i in $(seq 1 60); do
   curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break
@@ -180,14 +180,72 @@ ollama pull MODEL > ~/residents.log 2>&1 || exit 1
 # Ready means the customized model with its standing prompt, never the bare base (audit3 CX-05): otherwise exit with
 # no residents.json, so the next run of this script ($hasRes false) sets it up again.
 [ -s /etc/derpy/DERPY.md ] || { echo "no standing prompt at /etc/derpy/DERPY.md" >> ~/residents.log; exit 1; }
-{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM """\n' MODEL; sed 's/"""/"/g' /etc/derpy/DERPY.md; printf '"""\n'; } > ~/.derpy-Modelfile
+{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM """\n' MODEL; sed 's/"\{3,\}/"/g' /etc/derpy/DERPY.md; printf '\n"""\n'; } > ~/.derpy-Modelfile
 ollama create derpy -f ~/.derpy-Modelfile >> ~/residents.log 2>&1 || exit 1
 ollama show derpy --modelfile > ~/.derpy-Modelfile.active 2>> ~/residents.log || exit 1
-grep -q 'num_ctx' ~/.derpy-Modelfile.active && grep -qF "$(head -n 1 /etc/derpy/DERPY.md)" ~/.derpy-Modelfile.active || { echo "the derpy model doesn't carry its standing prompt" >> ~/residents.log; exit 1; }
+if ! python3 - ~/.derpy-Modelfile ~/.derpy-Modelfile.active <<'READBACK'
+import sys
+
+def pair(text):
+    fields = text.split(None, 1)
+    if len(fields) != 2:
+        sys.exit(1)
+    return fields
+
+def inspect(path):
+    systems, contexts = [], []
+    with open(path, encoding="utf-8") as lines:
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            command, value = pair(line)
+            command = command.upper()
+            if command in ("PARAMETER", "MESSAGE"):
+                key, value = pair(value)
+            # Consume the whole quoted value, even for directives we ignore.
+            # Ollama can print a bare line, one double quote or three per side.
+            if value.startswith('"'):
+                delim = chr(34) * (3 if value.startswith(chr(34) * 3) else 1)
+                parts = []
+                rest = value[len(delim):]
+                while True:
+                    chunk, close, tail = rest.partition(delim)
+                    # Extra quotes contiguous with a triple close belong to the value.
+                    if close and len(delim) == 3:
+                        chunk += tail[:len(tail) - len(tail.lstrip(chr(34)))]
+                        tail = tail.lstrip(chr(34))
+                    parts.append(chunk)
+                    if close:
+                        if tail.strip():
+                            sys.exit(1)
+                        break
+                    rest = next(lines, None)
+                    if rest is None:
+                        sys.exit(1)
+                value = " ".join(parts)
+            if command == "SYSTEM":
+                systems.append(value.split())
+            elif command == "PARAMETER" and key.lower() == "num_ctx":
+                contexts.append(value.strip())
+    return systems, contexts
+
+expected, _ = inspect(sys.argv[1])
+actual, contexts = inspect(sys.argv[2])
+if len(expected) != 1 or not expected[0] or actual != expected:
+    sys.exit(1)
+if not contexts or any(value != "8192" for value in contexts):
+    sys.exit(1)
+READBACK
+then
+  echo "the derpy model doesn't carry its standing prompt" >> ~/residents.log
+  exit 1
+fi
 mkdir -p ~/.derpybase
 printf '{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "MODEL", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}\n' > ~/.derpybase/residents.json.tmp
 mv ~/.derpybase/residents.json.tmp ~/.derpybase/residents.json
-'@ -replace "MODEL", $ResidentsModel
+'@
+  $pull = $pull.Replace("MODEL", $ResidentsModel)
   Start-Process -WindowStyle Hidden wsl.exe -ArgumentList "-d $Name -u derpy -- sh -c `"echo $(B64 $pull) | base64 -d | sh`""
 } elseif (-not $want -and -not $hasRes) {
   Say "no local model this time: this computer has $([int]($hostMb / 1024)) GB of memory, and the residents want 16 (add -Residents to have them anyway)"

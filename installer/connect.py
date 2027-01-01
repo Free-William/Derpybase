@@ -16,6 +16,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
 import collections
+import contextlib
 import html
 import csv
 import fnmatch
@@ -547,6 +548,9 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+        if not out.get("resting"):
+            out["ai_health"] = _guarded(lambda: majordomo_mod().ai_health_tick(
+                derpy_home, lambda text: say(cfg, derpy_home, text, work=work, now=now), now))
     return out
 
 
@@ -2955,10 +2959,12 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         log_p = Path(derpy_home) / ("wake-%s.log" % app)
         log_at = log_p.stat().st_size if log_p.exists() else 0
         if launch:
-            log = open(log_p, "ab")
             kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
-            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                   env=wake_env(derpy_home), **kw).pid
+            # Print-mode runners emit the answer on stdout. Keep diagnostics off the link.
+            capture = r.get("launch") == "stdout:{reply}"
+            with open(log_p, "ab") as log, (open(reply, "xb") if capture else contextlib.nullcontext(log)) as out:
+                pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=out, stderr=log,
+                                       env=wake_env(derpy_home), **kw).pid
         st = state.setdefault(app, {})
         st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new if not m[1].startswith("idle:")})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
@@ -3196,9 +3202,12 @@ NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 
 def ref_ok(ref):
-    """A branch name git and the shell take as a name, never an option or a climb: no leading - . or /, no .."""
-    return bool(re.fullmatch(r"[A-Za-z0-9._/-]+", ref or "") and not ref.startswith(("-", ".", "/"))
-                and ".." not in ref and "//" not in ref and not ref.endswith(("/", ".lock")))
+    """Shared canonical L1 git ref check (installer/mirror.py:ref_ok, CG-01)."""
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import mirror as _mirror
+    return _mirror.ref_ok(ref)
 
 
 def make_publish(clone, work, agent, name, title="", base="master", body=""):

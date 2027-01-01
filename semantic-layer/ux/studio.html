@@ -705,6 +705,15 @@ td:has(>.stpart){white-space:nowrap}
 @keyframes xfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.view.xfade{animation:none}}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
+/* the donut: ring in its own viewBox, legend as HTML beside it (vizPie); every slice is named, colours from the theme */
+.pie-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pie-wrap>svg{flex:0 1 210px;min-width:130px;max-width:230px;height:auto}
+.pie-leg{flex:1 1 200px;list-style:none;margin:0;padding:0;font-size:12.5px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;min-width:0}
+.pie-leg li{display:flex;align-items:center;gap:8px;min-width:0}
+.pie-leg i{flex:none;width:11px;height:11px;border-radius:2px}
+.pie-leg span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.pie-leg b{flex:none;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.pie-wrap .pie-tot{fill:var(--ink)}.pie-wrap .pie-sub{fill:var(--muted)}
 /* DERPYBase Studio chart engine styles (viz/viz.js). Embedded into studio.html by embed.py. */
 .vizbar{display:block;margin:10px 0 6px}
 .vpick{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:8px 36px 8px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
@@ -2493,9 +2502,16 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 .feel-calm .relay,.feel-calm .relay *{animation:none !important;transition:none !important}
 /* Studio link: the visitor's own AI drives this page through the sandbox connector (relay/link.js) */
 .relay-pair .link-code{margin:8px 0 4px;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;padding:8px;border-radius:10px;background:#f1f4ff;color:#1d3fa0}
+.relay-pair .link-fast-box{margin:6px 0 8px;display:flex;flex-direction:column;gap:4px}
+.relay-pair .link-fast{width:100%;padding:8px 12px;border-radius:10px;border:0;background:#3b6fd8;color:#fff;font-weight:700;cursor:pointer;transition:filter .12s,transform .12s}
+.relay-pair .link-fast:hover{filter:brightness(1.08)}.relay-pair .link-fast:active{transform:scale(.98)}
+.relay-pair .link-fast-hint{margin:0;font-size:12px;color:#5a5a72;text-align:center}
+.relay-pair .link-new{border:0;background:#ececf6;border-radius:999px;padding:3px 9px;margin-right:6px;font:inherit;font-size:12px;cursor:pointer}
+.relay-pair .link-new:hover{background:#dfe0f2}
 .relay-pair .link-url{display:block;margin:4px 0;padding:6px 8px;background:#f4f4fa;border-radius:6px;font-size:12px;word-break:break-all}
 .relay-pair .link-msg{margin:4px 0;padding:6px 10px;border-left:3px solid #3b6fd8;background:#f8f9ff;font-size:13px}
-.relay-pair .relay-step{opacity:1}
+.relay-pair .relay-step{opacity:.85}
+.relay-pair .relay-step.is-now,.relay-pair .relay-step.is-done{opacity:1}
 .relay-pair .link-log{list-style:none;margin:6px 0 0;padding:0;font-size:12px;color:#45455e;max-height:120px;overflow:auto}
 .relay-pair .link-log li{padding:3px 0;border-top:1px solid #ececf6;animation:relay-rise .25s ease-out}
 .relay-pair.link-live .link-code{animation:relay-hello 1.2s ease-out}
@@ -8416,7 +8432,7 @@ var Kr=function(e){if(!(this instanceof Kr))return new Kr(e);this.id="Thenable/1
 const M = JSON.parse(document.getElementById('model').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC_COL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00', RF:'#CC79A7', NONE:'#9a9aa3'};
 const SRC_NAME = {BB:'Bluebonnet Mutual', HW:'Heronwood Advantage', EC:'East Calder Medicaid', RF:'Reference', NONE:'Calendar'};
 const PAYERS = ['BB','HW','EC'];
@@ -9667,7 +9683,9 @@ function cyMount(host){
   window.__cy = cy;
 }
 function vizPie(D){
-  const W = 800, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
+  // the ring is drawn in its own small viewBox; the legend is HTML beside it, so it keeps its size in a small tile
+  // (drawn inside an 800-wide viewBox it shrank with the tile, the 11px label rule enlarged it, and overlapping rows hid)
+  const W = 320, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
   const items = D.rows.map((r,i) => ({k:r.kv[0], v:Math.max(0, r.v), i})).sort((a,b)=>b.v-a.v);
   const T = items.reduce((a,x)=>a+x.v,0) || 1; let a0 = -Math.PI/2;
   let g = `<svg viewBox="0 0 ${W} ${H}">`;
@@ -9678,9 +9696,9 @@ function vizPie(D){
     g += `<path d="M${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${large} 0 ${x3},${y3} Z" fill="${colorFor(D.dims[0], it.k, j)}" stroke="#fff" stroke-width="1.5"><title>${esc(lab(D.dims[0],it.k))}: ${fmt(D.meas,it.v)} (${(100*it.v/T).toFixed(1)}%)</title></path>`;
     a0 = a1;
   });
-  g += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="18" font-weight="700">${fmt(D.meas, T)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11" fill="#777">${esc(FB[D.meas].name)}</text>`;
-  items.slice(0, 12).forEach((it, j) => { g += `<rect x="330" y="${30+j*20}" width="11" height="11" rx="2" fill="${colorFor(D.dims[0], it.k, j)}"/><text x="348" y="${40+j*20}" font-size="12">${esc(lab(D.dims[0],it.k))}</text><text x="${W-20}" y="${40+j*20}" font-size="12" text-anchor="end" fill="#555">${fmt(D.meas,it.v)} · ${(100*it.v/T).toFixed(1)}%</text>`; });
-  return g + '</svg>';
+  g += `<text class="pie-tot" x="${cx}" y="${cy-4}" text-anchor="middle" font-size="18" font-weight="700">${fmt(D.meas, T)}</text><text class="pie-sub" x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11">${esc(FB[D.meas].name)}</text>`;
+  const leg = items.map((it, j) => `<li><i style="background:${colorFor(D.dims[0], it.k, j)}"></i><span>${esc(lab(D.dims[0],it.k))}</span><b>${fmt(D.meas,it.v)} · ${(100*it.v/T).toFixed(1)}%</b></li>`).join('');
+  return `<div class="pie-wrap">${g}</svg><ul class="pie-leg">${leg}</ul></div>`;
 }
 function nest(D){
   const root = {name:'All', v:0, ch:new Map()};
@@ -10161,7 +10179,7 @@ function agentSteps(plan){
     }
     (t.filtersExtra||[]).forEach(fid => steps.push({op:'set_filter', id:fid, say:`Filter: ${FB[fid].name}.`}));
     steps.push({op:'set_viz', viz:t.viz, say:`Show it as ${t.viz==='bars' ? barsWord(t) : ({table:'a table',sankey:'a Sankey',tree:'a tree',pie:'a donut',graph:'a node graph'})[t.viz]}.`});
-    if (t.topN) steps.push({op:'set_topn', n:t.topN, say:`Keep the top ${t.topN}: the ${t.topN} values of ${FB[t.rows[0]].name} with the largest ${FB[t.vals[0]].name}, with the chart's Top N. The chart says what happens to the rest.`});
+    if (t.topN && t.rows && t.rows.length) steps.push({op:'set_topn', n:t.topN, say:`Keep the top ${t.topN}: the ${t.topN} values of ${FB[t.rows[0]].name} with the largest ${FB[t.vals[0]].name}, with the chart's Top N. The chart says what happens to the rest.`});
     if (t.sort) steps.push({op:'set_sort', sort:t.sort, say:`Sort ${t.sort==='desc' ? 'largest' : 'smallest'} first.`});
     steps.push({op:'pin', title:t.title, say:'Pin to the dashboard.'});
   }
@@ -10188,54 +10206,59 @@ async function runAgent(ask, replay){
   // A new request while one is running stops the current build and starts the new one, instead of being dropped.
   if (AG.running){ if (!replay){ AG.next = ask; AG.stop = true; toast('Stopping the current build to start your new request…'); } return; }
   AG.running = true; AG.stop = false;
-  if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
-  const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
-  const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
-  const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
-  let rec = [];
-  const log = $('#agentlog'); log.classList.add('on');
-  document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
-  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">${replay ? '' : esc(plan.planner || "Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed.")} Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
-  $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
-  xfadeTo('build');
-  // The pieces this build uses come from the project set: the picker shows them searched for and ticked first, adding any
-  // the project doesn't have yet (a replay only borrows them until it ends).
-  if (window.PICKER){ const ids = [...new Set(steps.filter(s => (s.op==='add_field' || s.op==='set_filter') && FB[s.id]).map(s => s.id))]; if (ids.length) await PICKER.rehearse(ids, {wait: sleep, keep: !replay, stopped: () => AG.stop}); }
-  const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
-  for (let i = 0; i < steps.length && !AG.stop; i++){
-    const st = steps[i]; add(st, i);
-    if (st.op==='clear') rec = []; rec.push(st);
-    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
-    else if (st.op==='set_topn' || st.op==='set_sort'){ state.vz = Object.assign({}, state.vz, st.op==='set_topn' ? {topN:st.n} : {sort:st.sort}); renderBuild(); const c = document.querySelector(`#vizbox [data-vz="${st.op==='set_topn' ? 'topN' : 'sort'}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(500); }
-    else if (st.op==='set_slicer'){ if (!replay && window.DASH && DASH.addSlicer){ switchTab('dash'); DASH.addSlicer(st.dim, {lo:st.lo, hi:st.hi}); await sleep(700); } else await sleep(300); }
-    else if (st.op==='set_keyset'){ await aiPoint($('#keyset')); $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
-    else if (st.op==='add_field' || st.op==='set_filter'){
-      const f = FB[st.id]; const shelf = f.role==='measure' ? 'vals' : f.role==='filter' ? 'filters' : 'rows';
-      let row = document.querySelector(`#tree .obj[data-id="${st.id}"]`);
-      if (row){ row.closest('.folder.closed') && (state.open = {}, renderTree(), row = document.querySelector(`#tree .obj[data-id="${st.id}"]`)); row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(250); await aiPoint(row); row.classList.add('flash'); }
-      await flyChip(row, document.querySelector(`.shelf[data-shelf="${shelf}"]`), f.caption || f.name);
-      if (!state[shelf].includes(st.id)) state[shelf].push(st.id);
-      state.sel = st.id; renderBuild(); renderTree(); await sleep(250);
+  let saved = null;
+  const log = $('#agentlog');
+  try {
+    if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
+    const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
+    const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
+    saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
+    let rec = [];
+    log.classList.add('on');
+    document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
+    log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">${replay ? '' : esc(plan.planner || "Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed.")} Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+    $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
+    xfadeTo('build');
+    // The pieces this build uses come from the project set: the picker shows them searched for and ticked first, adding any
+    // the project doesn't have yet (a replay only borrows them until it ends).
+    if (window.PICKER){ const ids = [...new Set(steps.filter(s => (s.op==='add_field' || s.op==='set_filter') && FB[s.id]).map(s => s.id))]; if (ids.length) await PICKER.rehearse(ids, {wait: sleep, keep: !replay, stopped: () => AG.stop}); }
+    const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
+    for (let i = 0; i < steps.length && !AG.stop; i++){
+      const st = steps[i]; add(st, i);
+      if (st.op==='clear') rec = []; rec.push(st);
+      if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
+      else if (st.op==='set_topn' || st.op==='set_sort'){ state.vz = Object.assign({}, state.vz, st.op==='set_topn' ? {topN:st.n} : {sort:st.sort}); renderBuild(); const c = document.querySelector(`#vizbox [data-vz="${st.op==='set_topn' ? 'topN' : 'sort'}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(500); }
+      else if (st.op==='set_slicer'){ if (!replay && window.DASH && DASH.addSlicer){ switchTab('dash'); DASH.addSlicer(st.dim, {lo:st.lo, hi:st.hi}); await sleep(700); } else await sleep(300); }
+      else if (st.op==='set_keyset'){ await aiPoint($('#keyset')); $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
+      else if (st.op==='add_field' || st.op==='set_filter'){
+        const f = FB[st.id]; const shelf = f.role==='measure' ? 'vals' : f.role==='filter' ? 'filters' : 'rows';
+        let row = document.querySelector(`#tree .obj[data-id="${st.id}"]`);
+        if (row){ row.closest('.folder.closed') && (state.open = {}, renderTree(), row = document.querySelector(`#tree .obj[data-id="${st.id}"]`)); row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(250); await aiPoint(row); row.classList.add('flash'); }
+        await flyChip(row, document.querySelector(`.shelf[data-shelf="${shelf}"]`), f.caption || f.name);
+        if (!state[shelf].includes(st.id)) state[shelf].push(st.id);
+        state.sel = st.id; renderBuild(); renderTree(); await sleep(250);
+      }
+      else if (st.op==='remove_field'){ const c = document.querySelector(`.chip[data-id="${st.id}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(400); ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==st.id)); state.s3cur = null; renderBuild(); await sleep(300); }
+      else if (st.op==='set_depth'){ const el = $('#vizbox .s3d'); const from = state.s3depth ?? 1; for (let k = 1; k <= 6; k++){ state.s3depth = from + (st.depth-from)*k/6; if (el){ el.dataset.depth = state.s3depth; const r = el.querySelector('[data-s3depth]'); r && (r.value = state.s3depth); s3dLayout(el); } await sleep(70); } await sleep(300); }
+      else if (st.op==='set_scale_silent'){ state.s3scale = st.scale; }
+      else if (st.op==='rest'){ await sleep(1900); }
+      else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
+      else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); if (!$('#aicur').classList.contains('over')){ await aiPoint(sg); $('#aicur').classList.add('over'); } sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
+      else if (st.op==='set_viz'){ await aiPoint(document.querySelector(`#vizbar [data-viz="${st.viz}"]`)); state.viz = st.viz; renderBuild(); $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); await sleep(700); }
+      else if (st.op==='pin'){ $('#aicur').classList.remove('over'); await aiPoint($('#pin')); const sp = pin(st.title); if (sp){ sp.fresh = true; sp.steps = rec.slice(); } $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
+      else await sleep(500);
+      const el = document.getElementById('ags'+i); el && (el.className = 'st done');
+      if (st.op==='clear') state.s3cur = null;
     }
-    else if (st.op==='remove_field'){ const c = document.querySelector(`.chip[data-id="${st.id}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(400); ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==st.id)); state.s3cur = null; renderBuild(); await sleep(300); }
-    else if (st.op==='set_depth'){ const el = $('#vizbox .s3d'); const from = state.s3depth ?? 1; for (let k = 1; k <= 6; k++){ state.s3depth = from + (st.depth-from)*k/6; if (el){ el.dataset.depth = state.s3depth; const r = el.querySelector('[data-s3depth]'); r && (r.value = state.s3depth); s3dLayout(el); } await sleep(70); } await sleep(300); }
-    else if (st.op==='set_scale_silent'){ state.s3scale = st.scale; }
-    else if (st.op==='rest'){ await sleep(1900); }
-    else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
-    else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); if (!$('#aicur').classList.contains('over')){ await aiPoint(sg); $('#aicur').classList.add('over'); } sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
-    else if (st.op==='set_viz'){ await aiPoint(document.querySelector(`#vizbar [data-viz="${st.viz}"]`)); state.viz = st.viz; renderBuild(); $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); await sleep(700); }
-    else if (st.op==='pin'){ $('#aicur').classList.remove('over'); await aiPoint($('#pin')); const sp = pin(st.title); if (sp){ sp.fresh = true; sp.steps = rec.slice(); } $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
-    else await sleep(500);
-    const el = document.getElementById('ags'+i); el && (el.className = 'st done');
-    if (st.op==='clear') state.s3cur = null;
+    $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
+    log.scrollTop = log.scrollHeight;
+  } finally {
+    AG.running = false; $('#aicur').classList.remove('on','over','click');
+    if (saved){ Object.assign(state, saved); renderBuild(); }
+    window.PICKER && PICKER.release(); // pieces a replay borrowed leave the field list again, unless they're on the shelves
+    document.body.classList.remove('agent-dock');
   }
-  AG.running = false; $('#aicur').classList.remove('on','over','click');
   if (AG.next != null){ const nx = AG.next; AG.next = null; setTimeout(() => runAgent(nx), 400); }
-  $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
-  log.scrollTop = log.scrollHeight;
-  if (saved){ Object.assign(state, saved); renderBuild(); }
-  window.PICKER && PICKER.release(); // pieces a replay borrowed leave the field list again, unless they're on the shelves
-  document.body.classList.remove('agent-dock');
   xfadeTo('dash');
   setTimeout(() => log.classList.toggle('on', false), 6000 / AG.speed);
 }
@@ -10350,7 +10373,7 @@ function drawWires(list){
 // ------------------------------------------------------------ wiki
 function ctxHTML(c){
   const icon = {how_to_use:'How to use', caveat:'Caveat', breaks:'What breaks it', demo:'Demo', template:'Template'}[c.kind];
-  return `<div class="ctx ${c.kind}">${esc(c.text)}${c.link?` <a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${icon} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${c.origin}, ${c.approval}</span></span></div>`;
+  return `<div class="ctx ${esc(c.kind)}">${esc(c.text)}${/^https?:\/\//i.test(String(c.link || '').trim())?` <a class="link" href="${esc(String(c.link).trim())}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${esc(icon || '')} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${esc(c.origin)}, ${esc(c.approval)}</span></span></div>`;
 }
 function valuePage(f){
   if (f.id==='claim_status'){
@@ -15317,7 +15340,7 @@ function view(el, data, o){
     if (m !== 'layered') C.year = M.years[M.years.length - 1];
     const head = `<div class="lx-top"><div class="lx-title"><b>${esc(data.short || 'US primary energy')}</b> <span>${esc(data.sub || 'by source')}, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
       (m === 'layered' ? `<p class="lx-say" aria-hidden="true">${esc(movers(M, C.year).text)}</p>` : '') + (m === 'layered' ? `<div class="lx-ctl"><button type="button" data-lx="prev" aria-label="Earlier year">◀</button><button type="button" data-lx="play" aria-pressed="${C.playing}">${C.playing ? '❚❚ Pause' : '▶ Play the years'}</button><button type="button" data-lx="next" aria-label="Later year">▶</button></div>` : '') + '</div>';
-    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)}${data.heads ? '' : ' Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).'}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: ${/^https?:\/\//i.test(String(data.source_url || '').trim()) ? `<a href="${esc(String(data.source_url).trim())}" target="_blank" rel="noopener">${esc(data.source)}</a>` : esc(data.source)}. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)}${data.heads ? '' : ' Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).'}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
     deckToFront();
@@ -15674,7 +15697,7 @@ function view(el, data, o){
     C.M = M; C.P = P; C.story = st;
     mountMarkup(el, `<div class="lp-wrap" aria-label="Energy flows through a wood-to-gas plant. Tab to a step to read its balance."><div class="lx-top"><div class="lx-title"><b>Wood to gas</b> <span>energy through one plant, per MJ of wood</span></div><p class="lx-say">${esc(st.text)}</p></div>` +
       `<div class="lx-stage lp-stage">${stageSVG(M, P, C.cues, {mark: C.mark})}</div>${legendHTML(M, C.mark === 'band' ? C.cues : {}, C.mark)}` +
-      `<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.note)}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+      `<p class="lx-src">Source: ${/^https?:\/\//i.test(String(data.source_url || '').trim()) ? `<a href="${esc(String(data.source_url).trim())}" target="_blank" rel="noopener">${esc(data.source)}</a>` : esc(data.source)}. ${esc(data.note)}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     if (had){ const t = el.querySelector(`.lp-node[data-node="${had}"]`); if (t){ t.focus({preventScroll: true}); light(had); } }
     if (grow && !reduced()) drawIn();
     return C;
@@ -22670,6 +22693,8 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.s
 // sheets: tabs under the chart, as in Tableau; + makes a new one, right-click duplicates, renames, deletes or pins
 const SK = ['rows', 'vals', 'filters', 'viz', 'vz', 'keyset', 'vfil', 'agg', 'vslicers', 'tipx', 'cutoff'];
 const KS = 'derpy-dock-workbook';
+const dashboardId = () => 'dash-' + Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+state.dashboardId = dashboardId();
 const WB = {sheets: [], cur: 0, saved: null, savedAt: null, disk: null, failed: null};
 // What a save says, which cue it plays and how the time reads are rows (dock/save_words.csv, save_outcomes.csv,
 // save_rules.csv), embedded as window.DOCK_SAVE_ROWS by embed.py. The fallback keeps a page built without them honest.
@@ -22781,7 +22806,7 @@ function renameSheet(i, n){ n = String(n || '').trim(); if (!n) return; WB.sheet
 // kept, the status line names what reopening would lose, no pin plays, and Retry (or Ctrl+S again) tries once more.
 function save(){
   WB.sheets[WB.cur].spec = specNow(); giveIds(); const t = new Date(), dash = state.dash || [];
-  const ok = store.trySet(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash, at: t.toISOString()}), SAVE.readBack);
+  const ok = store.trySet(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash, dashboardId: state.dashboardId, at: t.toISOString()}), SAVE.readBack);
   const o = SAVE.O[ok ? 'ok' : 'fail'];
   if (ok){ WB.savedAt = t.toISOString(); WB.failed = null; remember(WB.sheets, dash); }
   else {
@@ -22824,6 +22849,8 @@ function loadWB(){
     // The saved dashboard as it was, empty included: [] means the tiles were cleared, not "use Studio's starter tiles".
     // A workbook from before the dashboard was saved keeps the page's tiles, remembered as they are, so it isn't unsaved.
     if (Array.isArray(o.dash)) state.dash = o.dash;
+    if (typeof o.dashboardId === 'string' && o.dashboardId) state.dashboardId = o.dashboardId;
+    for (const t of state.dash || []) if (t && typeof t === 'object' && t.id == null) t.id = sheetId();
     if ($('#dashn')) $('#dashn').textContent = (state.dash || []).length;
     remember(WB.sheets, state.dash);
     return true;
@@ -22886,22 +22913,38 @@ window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick
     const f = state.dashFocus && state.dashFocus.picks && state.dashFocus.picks.length ? ['clicked: ' + state.dashFocus.picks.map(p => Object.values(p).join(' · ')).join(' or ')] : [];
     return sl.concat(f).join('; ');
   }
+  // A title is a caption. Only a unique tile with unchanged shelves can supply a live value.
+  function binding(tile){
+    const t = tile && state.dash[+tile.dataset.ti];
+    if (!state.dashboardId || !t || t.id == null || state.dash.filter(x => x && x.id === t.id).length !== 1) return null;
+    return JSON.stringify([state.dashboardId, t.id, t.rows, t.vals, (t.vals || []).map(v => (t.agg || {})[v])]);
+  }
   function find(w){
-    const tile = [...document.querySelectorAll('#tiles .tile[data-ti]')].find(t => titleOf(t) === w.tile);
-    if (!tile) return {tile: null};
-    const marks = [...tile.querySelectorAll('[data-cfk]')];
-    const mark = marks.find(m => m.dataset.cfk === w.key && read(m).what === w.what) || marks.find(m => read(m).what === w.what);
-    return {tile, mark};
+    if (!w.binding) return {};
+    const tile = [...document.querySelectorAll('#tiles .tile[data-ti]')].find(t => binding(t) === w.binding);
+    if (!tile) return {};
+    const matches = [...tile.querySelectorAll('[data-cfk]')].filter(m =>
+      m.dataset.cfk === w.key && read(m).what === (w.target || w.what));
+    return {tile, mark: matches.length === 1 ? matches[0] : null};
   }
 
+  let pending = null, seq = 0;
   function add(mark){
-    const tile = tileOf(mark), r = read(mark);
-    const w = {id: 'w' + Date.now().toString(36), tile: titleOf(tile), key: mark.dataset.cfk || '', what: r.what, value: r.value,
+    const tile = tileOf(mark), r = read(mark), b = binding(tile);
+    if (!b) return live('This tile needs a unique ID before it can be watched.');
+    const w = {id: 'w' + Date.now().toString(36) + '-' + seq++, binding: b, tile: titleOf(tile), key: mark.dataset.cfk || '', what: r.what, value: r.value,
       cutoff: cutOf(tile), filters: filtersNow(), at: new Date().toISOString().slice(0, 16).replace('T', ' ')};
-    if (rows.some(x => x.tile === w.tile && x.what === w.what && x.filters === w.filters)){ live('Already watching that number'); open(true); return; }
+    const old = rows.find(x => x.id === pending);
+    if (rows.some(x => x !== old && x.binding === b && x.key === w.key && (x.target || x.what) === r.what && x.filters === (old || w).filters)){
+      live('Already watching that number'); open(true); return;
+    }
+    if (old){
+      Object.assign(old, {binding: b, key: w.key, target: r.what, tile: w.tile});
+      pending = null; save(); paint(); live('Watch reconnected. Original snapshot kept.'); return;
+    }
     rows.push(w); save(); paint(); open(true); live(`Watching ${w.what}: ${w.value}`);
   }
-  function remove(id){ rows = rows.filter(w => w.id !== id); save(); paint(); live('Stopped watching'); }
+  function remove(id){ if (pending === id) pending = null; rows = rows.filter(w => w.id !== id); save(); paint(); live('Stopped watching'); }
   function jump(id){
     const w = rows.find(x => x.id === id); if (!w) return;
     if (typeof switchTab === 'function' && typeof state !== 'undefined' && state.tab !== 'dash') switchTab('dash');
@@ -22915,21 +22958,27 @@ window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick
   function open(on){ isOpen = on == null ? !isOpen : on; if (box){ box.classList.toggle('shut', !isOpen); const b = box.querySelector('.watch-head'); b && b.setAttribute('aria-expanded', isOpen); } }
   function paint(){
     if (!box){ box = document.createElement('aside'); box.id = 'watchbox'; box.setAttribute('aria-label', 'Watched numbers'); document.body.appendChild(box);
-      box.addEventListener('click', e => { const t = e.target.closest('[data-wx],[data-wgo],.watch-head'); if (!t) return;
+      box.addEventListener('click', e => { const t = e.target.closest('[data-wx],[data-wgo],[data-wbind],.watch-head'); if (!t) return;
+        if (t.dataset.wbind){
+          pending = pending === t.dataset.wbind ? null : t.dataset.wbind;
+          paint(); live(pending ? 'Right-click a mark and choose Rebind here.' : 'Rebind cancelled'); return;
+        }
         if (t.dataset.wx) remove(t.dataset.wx); else if (t.dataset.wgo) jump(t.dataset.wgo); else open(); });
-      box.addEventListener('keydown', e => { if (e.key === 'Escape'){ open(false); box.querySelector('.watch-head').focus(); } });
+      box.addEventListener('keydown', e => { if (e.key === 'Escape'){ pending = null; paint(); open(false); box.querySelector('.watch-head').focus(); } });
     }
     box.hidden = !rows.length;
     const nowF = filtersNow();
     box.innerHTML = `<button type="button" class="watch-head" aria-expanded="${isOpen}"><span aria-hidden="true">◎</span> Watching ${rows.length}</button><ol class="watch-list">` + rows.map(w => {
       const f = find(w), now = f.mark ? read(f.mark).value : null, same = now === w.value;
-      const state_ = !f.tile ? `<span class="watch-gone">tile gone</span>` : now == null ? `<span class="watch-gone">not drawn under today's filters</span>`
+      const state_ = pending === w.id ? 'Right-click a mark and choose Rebind here' : !w.binding ? 'choose a tile to reconnect' : !f.tile ? `<span class="watch-gone">tile missing or changed</span>` : now == null ? `<span class="watch-gone">not drawn under today's filters</span>`
         : same ? `<span class="watch-same">same now</span>` : `<span class="watch-now">now ${esc(now)}</span>`;
       const fl = w.filters || 'no filters';
       const drift = nowF !== w.filters ? ` <span class="watch-drift" title="Filters now: ${esc(nowF || 'none')}">filters changed</span>` : '';
-      return `<li><button type="button" class="watch-go" data-wgo="${w.id}" title="Jump to it on ${esc(w.tile)}"><span class="watch-what">${esc(w.what)}</span>
+      return `<li><button type="button" class="watch-go" data-wgo="${esc(w.id)}" title="Jump to it on ${esc(w.tile)}"><span class="watch-what">${esc(w.what)}</span>
         <span class="watch-val">${esc(w.value)}</span><span class="watch-meta">${esc(w.cutoff)} · ${esc(fl)} · pinned ${esc(w.at)}</span>
-        <span class="watch-state">${state_}${drift}</span></button><button type="button" class="watch-x" data-wx="${w.id}" aria-label="Stop watching ${esc(w.what)}">×</button></li>`;
+        <span class="watch-state">${state_}${drift}</span></button>
+        ${!f.tile || pending === w.id ? `<button type="button" data-wbind="${esc(w.id)}">${pending === w.id ? 'Cancel' : 'Rebind'}</button>` : ''}
+        <button type="button" class="watch-x" data-wx="${esc(w.id)}" aria-label="Stop watching ${esc(w.what)}">×</button></li>`;
     }).join('') + `</ol>`;
     open(isOpen);
   }
@@ -22941,7 +22990,7 @@ window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick
     const m = D.MENUS.find(x => x.sel === '#tiles .tile[data-ti]'); if (!m || m.watch) return;
     const of = m.of; m.watch = true;
     m.of = (el, target) => { const spec = of(el, target); const mark = target && target.closest && target.closest('[data-cfk]');
-      if (spec && mark){ const r = read(mark); spec.items.splice(spec.items.indexOf('-'), 0, {ic: '◎', t: `Watch this number (${r.value})`, run: () => add(mark)}); }
+      if (spec && mark){ const r = read(mark); spec.items.splice(spec.items.indexOf('-'), 0, {ic: '◎', t: pending ? `Rebind here (${r.what}: ${r.value})` : `Watch this number (${r.value})`, run: () => add(mark)}); }
       return spec; };
   }
   hook();
@@ -22975,7 +23024,7 @@ window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick
 const ROWS = window.ADAPT_ROWS, FLOOR = window.ADAPT_FLOOR || {};
 if (!ROWS || typeof renderBuild !== 'function') return;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const body = document.body, KEY = 'derpy-adapt';
 const TOOLS = Object.fromEntries(ROWS.tools.map(t => [t.tool, t])), PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const WS = Object.fromEntries(ROWS.workspaces.map(w => [w.workspace, w]));
@@ -23469,7 +23518,7 @@ try { paint(); if (S.ws !== 'classic') redraw(); resting.soon(); } catch (e) {}
 const A = window.ADAPT; if (!A || !A.ROWS || !A.ROWS.peeks) return;
 const {ROWS, TOOLS, S} = A, FLOOR = window.ADAPT_FLOOR || {};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const body = document.body, PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const STRIP = ROWS.places.find(p => p.kind === 'strip'), BAR = ROWS.places.find(p => p.kind === 'popout'), CAP = +STRIP.capacity || 5;
 const still = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -23750,7 +23799,7 @@ try { A.paint(); } catch (e) {}
 const A = window.ADAPT; if (!A || !A.ROWS || !A.ROWS.starts || typeof FB === 'undefined' || typeof ENT === 'undefined' || typeof dimOK !== 'function') return;
 const {ROWS, S} = A, STEP = Object.fromEntries(ROWS.starts.map(r => [r.step, r.value]));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const body = document.body, TD = typeof TIME_DIMS !== 'undefined' ? TIME_DIMS : ['month', 'year'];
 const sound = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const nm = id => (FB[id] && (FB[id].caption || FB[id].name)) || id;
@@ -30248,7 +30297,7 @@ FEEL.wav = async function(from, to){
 FEEL.now = () => (performance.now() - FEEL.t0) / 1000;
 
 // ------------------------------------------------------------------ the header: a sound button and the Feel menu
-const escH = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const escH = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 function setSound(on){ FEEL.sound = !!on; store.set('derpy-sound', on ? 'on' : 'off'); store.set('derpy-snap-sound', on ? 'on' : 'off'); if (window.SNAP) window.SNAP.sound = !!on; paintCtl(); if (on) FEEL.play('toggle', {on: true, force: true}); announce(on ? 'Sound on.' : 'Sound off.'); }
 function setLess(on){ FEEL.less = !!on; store.set('derpy-motion', on ? 'less' : 'full'); paintBody(); paintCtl(); movePill(true); if (on) clearFx(); FEEL.play('toggle', {on: !on}); announce(on ? 'Less motion: lines, pulses and slides are off.' : 'Full motion.'); }
 FEEL.setSound = setSound; FEEL.setLess = setLess;
@@ -30599,7 +30648,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 const FEEL = window.FEEL, R = window.FEEL_ROWS || {}, FC = window.FlowCore;
 if (!FEEL || !FC || !(R.toy_pads || []).length || !(R.toy_patterns || []).length) return;
 const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const PADS = R.toy_pads.map((r, i) => ({pad: r.pad, player: r.player, label: r.label, voice: r.voice, hz: +r.hz, x: +r.x, y: +r.y, i}));
 const PAD = {}; PADS.forEach(p => { PAD[p.pad] = p; });
 const PLAYERS = [...new Set(PADS.map(p => p.player))];
@@ -30768,7 +30817,7 @@ const KEY = 'derpy-forms', body = document.body;
 const FAM = Object.fromEntries(ROWS.families.map(f => [f.family, f]));
 const OF = f => ROWS.forms.filter(r => r.family === f), ROW = (f, v) => ROWS.forms.find(r => r.family === f && r.form === v);
 const DEF = f => (OF(f).find(r => +r.default) || OF(f)[0] || {}).form;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const q = new URLSearchParams(location.search);
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
 const ASKED = {};   // ?form.<family>=<form> opens in a form without saving (recorders and checks)
@@ -31060,7 +31109,7 @@ F.depth = {clear, at: () => on};
 'use strict';
 const F = window.FORMS; if (!F) return;
 const $ = s => document.querySelector(s);
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const tok = (n, d) => F.token('drill', n, d);
 const num = (n, d) => { const v = parseFloat(tok(n, d)); return isFinite(v) ? v : d; };
 const path = n => String(tok(n, '') || '').split('>').map(s => s.trim()).filter(Boolean);
@@ -31209,7 +31258,7 @@ F.drill = {mode, more, wrapped: () => !!orig};
 (function(){
 'use strict';
 const F = window.FORMS; if (!F) return;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const on = () => F.get('fields') === 'card' && F.token('fields', 'meaning', '0') === '1';
 let io = null, mo = null, tree = null;
 const FIELD = id => { try { return (typeof FB !== 'undefined' && FB[id]) || null; } catch (e) { return null; } };
@@ -31312,7 +31361,7 @@ window.addEventListener('load', start);
 const F = window.FORMS; if (!F) return;
 const ROWS = F.ROWS.hold_locks || [], BY = Object.fromEntries(ROWS.map(r => [r.id, r]));
 const KEY = 'derpy-locks', body = document.body;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce && FEEL.announce(t); } catch (e) {} try { typeof toast === 'function' && toast(t); } catch (e) {} };
 let locks = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { return new Set(); } })();
@@ -31546,7 +31595,7 @@ F.hover = {show: el => { over = el; show(el); }, clear, nameOf};
 const F = window.FORMS; if (!F) return;
 const ROWS = (F.ROWS.lean_next || []).map(r => Object.assign({}, r, {w: +r.weight || 1}));
 const KEY = 'derpy-lean', el = () => document.getElementById('ctxmenu');
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce ? FEEL.announce(t) : (typeof toast === 'function' && toast(t)); } catch (e) {} };
 // an item's own words, without its key hint (Enter, F2) or its submenu arrow
@@ -32080,7 +32129,7 @@ const M = Object.fromEntries(MOV.map(m => [m.id, m]));
 const BL = 'beside-left', BR = 'beside-right', DOCKS = ['top', 'bottom', BL, BR];
 const EDGE = MOV.filter(m => m.host === 'main'), PAGE = MOV.filter(m => m.host === 'build');
 const typing = t => !!(t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea,select,[contenteditable]'));
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const OFF = new URLSearchParams(location.search).get('move') === 'off';
 const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const play = n => { if (window.FEEL && FEEL.play) try { FEEL.play(n); } catch (e) {} };
@@ -33370,7 +33419,7 @@ if (rig() !== 'none') setTimeout(paint, 0);
 const F = window.FORMS; if (!F) return;
 const R = F.ROWS, body = document.body, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const STEPS = R.shell_steps || [], EDGES = R.shell_edges || [], WAS = 'derpy-shell-was';
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const form = () => F.get('shell');
 // a form is live only on Build's own surface (another tab, or an Adapt workspace with its own kit, keeps its layout)
 const live = f => form() === f && body.classList.contains('on-build') && !body.classList.contains('adkit');
@@ -33547,7 +33596,7 @@ if (!ROWS || !ROWS.work_styles || !FEEL) return;
 const STY = Object.fromEntries(ROWS.work_styles.map(r => [r.style, r])), KEY = 'derpy-style';
 const q = new URLSearchParams(location.search), ASK = STY[q.get('style')] ? q.get('style') : null;
 const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const FAMS = window.FORMS ? Object.keys(FORMS.FAM) : ['shell', 'menu', 'drill', 'fields', 'shape'];   // every family in forms/families.csv
 let busy = false, cur = ASK || (STY[get()] ? get() : null);
 
@@ -33601,7 +33650,7 @@ FEEL.styles = STY; FEEL.setStyle = id => apply(id); FEEL.style = live;
 if (cur) apply(cur, true); else document.body.dataset.density = 'regular';
 })();
 </script>
-<script>window.RELAY_ROWS={"sites": [{"id": "chatgpt", "order": "1", "name": "ChatGPT", "mark": "C", "open_url": "https://chatgpt.com/", "prefill_url": "https://chatgpt.com/?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "OpenAI's chat. Opens in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "claude", "order": "2", "name": "Claude", "mark": "Cl", "open_url": "https://claude.ai/new", "prefill_url": "https://claude.ai/new?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "Anthropic's chat. Opens a new chat in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "gemini", "order": "3", "name": "Gemini", "mark": "G", "open_url": "https://gemini.google.com/app", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A Google account works", "about": "Google's chat. It can't take a typed-in question from a link, so paste it with Ctrl+V (or press and hold, then Paste, on a phone)."}, {"id": "copilot", "order": "4", "name": "Copilot", "mark": "Co", "open_url": "https://copilot.microsoft.com/", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A free Microsoft account works", "about": "Microsoft's chat, also built into Windows and Edge. Paste the question with Ctrl+V."}, {"id": "other", "order": "9", "name": "Another AI", "mark": "?", "open_url": "", "prefill_url": "", "prefill_max": "0", "prefill_tried": "yes", "account": "", "about": "Any chat you already use: Le Chat, Perplexity, DeepSeek, Meta AI, an AI on your phone. The question is copied; paste it there."}], "tasks": [{"id": "studio-ask", "expect": "json", "timeout_min": "20", "lead": "Hi! I'm using DERPYBase Studio, a free data tool, and I'd like your help planning a dashboard. Please follow the instructions below exactly.", "tail": "Please answer with the JSON object only, in one code block, so I can copy it back into Studio.", "ok_say": "Got it. Building your dashboard now.", "bad_say": "That doesn't look like the whole answer yet. In your AI's tab, use the Copy button under its answer (or select all of the answer), then paste here again."}, {"id": "guide", "expect": "text", "timeout_min": "20", "lead": "Hi! I'm looking at DERPYBase, a free data tool, and I'd like you to be my guide. Please read the walkthrough below and answer my questions from it.", "tail": "Start by asking me what I'd like to see first.", "ok_say": "", "bad_say": ""}, {"id": "link", "expect": "actions", "timeout_min": "30", "lead": "Please use the DERPYBase sandbox connector to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}, {"id": "link-setup", "expect": "actions", "timeout_min": "30", "lead": "If you don't have it yet, add the DERPYBase sandbox as a connector: {url} (in Claude: Settings, then Connectors, then Add custom connector; in ChatGPT: Settings, then Connectors with developer mode on, then Create). Then use it to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}], "looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel slides in on the right with three big numbered steps: pick your AI, ask it, paste the answer back. Each step ticks off as you go, and a line fills between them.", "best_for": "Anyone doing this for the first time, and anyone who likes to see the whole path before starting."}, {"id": "baton", "order": "2", "name": "One button", "default": "no", "about": "A small pill in the bottom corner. One press copies the question and opens your usual AI; when you come back, press Ctrl+V anywhere on the page and it takes the answer.", "best_for": "People who have done it once and want it out of the way."}], "steps": [{"look": "card", "n": "1", "key": "pick", "title": "Pick your AI", "say": "Press the one you use. It opens in a new tab, and your question is copied for you.", "button": ""}, {"look": "card", "n": "2", "key": "ask", "title": "Ask it", "say": "In the new tab, press Enter. If the box is empty, paste first: Ctrl+V on a computer (Cmd+V on a Mac), or press and hold, then Paste, on a phone.", "button": "Copy the question again"}, {"look": "card", "n": "3", "key": "back", "title": "Bring the answer back", "say": "When your AI has answered, press the Copy button under its answer, come back to this tab and paste it below. Studio checks it before it builds anything.", "button": "Paste"}, {"look": "baton", "n": "1", "key": "go", "title": "Ask {site}", "say": "Copies your question and opens {site} in a new tab.", "button": ""}, {"look": "baton", "n": "2", "key": "wait", "title": "Waiting for {site}'s answer", "say": "Copy its answer there, then press Ctrl+V anywhere here.", "button": "Paste"}, {"look": "baton", "n": "3", "key": "done", "title": "Got it", "say": "Checking it and building.", "button": ""}, {"look": "link", "n": "1", "key": "connector", "title": "Add this sandbox to your AI", "say": "Once only. In Claude: Settings, then Connectors, then Add custom connector; paste the address below. In ChatGPT: Settings, then Connectors (with developer mode on), then Create; paste the same address.", "button": "Copy the address"}, {"look": "link", "n": "2", "key": "tell", "title": "Tell your AI the code", "say": "Paste this message to your AI. It can then see your board and fields and build on them. The code works only for this page and stops working when you disconnect or after a while.", "button": "Copy the message"}, {"look": "link", "n": "3", "key": "watch", "title": "Watch it work here", "say": "Every change your AI makes builds here in front of you, through Studio's own checks. Ask it for anything in your chat. Press Disconnect any time.", "button": "Disconnect"}, {"look": "pill", "n": "1", "key": "setup", "title": "Your AI works here", "say": "One message sets it up: it carries the connector address and this page's code. Paste it into your AI.", "button": "Copy setup"}, {"look": "pill", "n": "2", "key": "more", "title": "", "say": "", "button": "Show steps"}, {"look": "pill", "n": "3", "key": "off", "title": "", "say": "", "button": "Disconnect"}], "where": [{"host": "freewilliam-derpybase-sandbox.hf.space", "offer": "yes", "link": "yes", "why": "The public sandbox on Hugging Face: its own small model is slow and shared, so visitors are offered their own AI"}, {"host": "free-william.github.io", "offer": "yes", "link": "no", "why": "The GitHub Pages copy of the site: no model of its own"}, {"host": "preview.derpybase.org", "offer": "yes", "link": "no", "why": "The preview site: no model of its own"}, {"host": "derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}, {"host": "www.derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}], "link_looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel on the right with the pairing code, three numbered steps (add the connector, tell your AI the code, watch) and a list of what your AI did.", "best_for": "The first time, and anyone who wants to see every step and keep a record of what happened."}, {"id": "pill", "order": "2", "name": "Corner pill", "default": "no", "about": "A small dark pill at the bottom of the page: the code, one Copy setup button that copies everything your AI needs in one message, and a bubble that pops up with each thing your AI does. The tile it changed glows.", "best_for": "People who have done it once and want the board, not a panel, in front of them."}]};
+<script>window.RELAY_ROWS={"sites": [{"id": "chatgpt", "order": "1", "name": "ChatGPT", "mark": "C", "open_url": "https://chatgpt.com/", "prefill_url": "https://chatgpt.com/?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "OpenAI's chat. Opens in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "claude", "order": "2", "name": "Claude", "mark": "Cl", "open_url": "https://claude.ai/new", "prefill_url": "https://claude.ai/new?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "Anthropic's chat. Opens a new chat in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "gemini", "order": "3", "name": "Gemini", "mark": "G", "open_url": "https://gemini.google.com/app", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A Google account works", "about": "Google's chat. It can't take a typed-in question from a link, so paste it with Ctrl+V (or press and hold, then Paste, on a phone)."}, {"id": "copilot", "order": "4", "name": "Copilot", "mark": "Co", "open_url": "https://copilot.microsoft.com/", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A free Microsoft account works", "about": "Microsoft's chat, also built into Windows and Edge. Paste the question with Ctrl+V."}, {"id": "other", "order": "9", "name": "Another AI", "mark": "?", "open_url": "", "prefill_url": "", "prefill_max": "0", "prefill_tried": "yes", "account": "", "about": "Any chat you already use: Le Chat, Perplexity, DeepSeek, Meta AI, an AI on your phone. The question is copied; paste it there."}], "tasks": [{"id": "studio-ask", "expect": "json", "timeout_min": "20", "lead": "Hi! I'm using DERPYBase Studio, a free data tool, and I'd like your help planning a dashboard. Please follow the instructions below exactly.", "tail": "Please answer with the JSON object only, in one code block, so I can copy it back into Studio.", "ok_say": "Got it. Building your dashboard now.", "bad_say": "That doesn't look like the whole answer yet. In your AI's tab, use the Copy button under its answer (or select all of the answer), then paste here again."}, {"id": "guide", "expect": "text", "timeout_min": "20", "lead": "Hi! I'm looking at DERPYBase, a free data tool, and I'd like you to be my guide. Please read the walkthrough below and answer my questions from it.", "tail": "Start by asking me what I'd like to see first.", "ok_say": "", "bad_say": ""}, {"id": "link", "expect": "actions", "timeout_min": "30", "lead": "Please use the DERPYBase sandbox connector to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}, {"id": "link-setup", "expect": "actions", "timeout_min": "30", "lead": "If you don't have it yet, add the DERPYBase sandbox as a connector: {url} (in Claude: Settings, then Connectors, then Add custom connector; in ChatGPT: Settings, then Connectors with developer mode on, then Create). Then use it to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}], "looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel slides in on the right with three big numbered steps: pick your AI, ask it, paste the answer back. Each step ticks off as you go, and a line fills between them.", "best_for": "Anyone doing this for the first time, and anyone who likes to see the whole path before starting."}, {"id": "baton", "order": "2", "name": "One button", "default": "no", "about": "A small pill in the bottom corner. One press copies the question and opens your usual AI; when you come back, press Ctrl+V anywhere on the page and it takes the answer.", "best_for": "People who have done it once and want it out of the way."}], "steps": [{"look": "card", "n": "1", "key": "pick", "title": "Pick your AI", "say": "Press the one you use. It opens in a new tab, and your question is copied for you.", "button": ""}, {"look": "card", "n": "2", "key": "ask", "title": "Ask it", "say": "In the new tab, press Enter. If the box is empty, paste first: Ctrl+V on a computer (Cmd+V on a Mac), or press and hold, then Paste, on a phone.", "button": "Copy the question again"}, {"look": "card", "n": "3", "key": "back", "title": "Bring the answer back", "say": "When your AI has answered, press the Copy button under its answer, come back to this tab and paste it below. Studio checks it before it builds anything.", "button": "Paste"}, {"look": "baton", "n": "1", "key": "go", "title": "Ask {site}", "say": "Copies your question and opens {site} in a new tab.", "button": ""}, {"look": "baton", "n": "2", "key": "wait", "title": "Waiting for {site}'s answer", "say": "Copy its answer there, then press Ctrl+V anywhere here.", "button": "Paste"}, {"look": "baton", "n": "3", "key": "done", "title": "Got it", "say": "Checking it and building.", "button": ""}, {"look": "link", "n": "0", "key": "fast", "title": "One-click first-time setup", "say": "Copies the connector address and this page's code in one message. Paste it straight into your AI.", "button": "Copy setup (address + code)"}, {"look": "link", "n": "1", "key": "connector", "title": "Add this sandbox to your AI", "say": "Once only. In Claude: Settings, then Connectors, then Add custom connector; paste the address below. In ChatGPT: Settings, then Connectors (with developer mode on), then Create; paste the same address.", "button": "Copy the address"}, {"look": "link", "n": "2", "key": "tell", "title": "Tell your AI the code", "say": "Paste this message to your AI. It can then see your board and fields and build on them. The code works only for this page and stops working when you disconnect or after a while.", "button": "Copy the message"}, {"look": "link", "n": "3", "key": "watch", "title": "Watch it work here", "say": "Every change your AI makes builds here in front of you, through Studio's own checks. Ask it for anything in your chat. Press Disconnect any time.", "button": "Disconnect"}, {"look": "link", "n": "4", "key": "rotate", "title": "Rotate pairing code", "say": "Drops this code and mints a fresh one immediately.", "button": "New code"}, {"look": "pill", "n": "1", "key": "setup", "title": "Your AI works here", "say": "One message sets it up: it carries the connector address and this page's code. Paste it into your AI.", "button": "Copy setup"}, {"look": "pill", "n": "2", "key": "more", "title": "", "say": "", "button": "Show steps"}, {"look": "pill", "n": "3", "key": "off", "title": "", "say": "", "button": "Disconnect"}], "where": [{"host": "freewilliam-derpybase-sandbox.hf.space", "offer": "yes", "link": "yes", "why": "The public sandbox on Hugging Face: its own small model is slow and shared, so visitors are offered their own AI"}, {"host": "free-william.github.io", "offer": "yes", "link": "no", "why": "The GitHub Pages copy of the site: no model of its own"}, {"host": "preview.derpybase.org", "offer": "yes", "link": "no", "why": "The preview site: no model of its own"}, {"host": "derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}, {"host": "www.derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}], "link_looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel on the right with the pairing code, three numbered steps (add the connector, tell your AI the code, watch) and a list of what your AI did.", "best_for": "The first time, and anyone who wants to see every step and keep a record of what happened."}, {"id": "pill", "order": "2", "name": "Corner pill", "default": "no", "about": "A small dark pill at the bottom of the page: the code, one Copy setup button that copies everything your AI needs in one message, and a bubble that pops up with each thing your AI does. The tile it changed glows.", "best_for": "People who have done it once and want the board, not a panel, in front of them."}]};
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
@@ -33780,7 +33829,11 @@ window.RELAY = {rows: R, sites: SITES, looks: LOOKS, task: TASK, ask, compose, o
 const R = window.RELAY_ROWS || {steps: [], tasks: [], where: [], link_looks: []};
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
 const $ = s => document.querySelector(s);
-let L = null;   // {code, token, el, stop, results}
+const hasOwn = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+const ID_RE = /^[A-Za-z0-9_.:-]{1,60}$/;
+const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+let L = null;   // {code, token, el, stop, results, doneSteps}
+let connecting = false;
 
 function linkable(loc){
   loc = loc || location;
@@ -33788,8 +33841,10 @@ function linkable(loc){
   if (/[?&]link=1\b/.test(loc.search || '')) return true;
   return R.where.some(w => w.link === 'yes' && (loc.hostname || '') === w.host);
 }
-async function post(what, body){
-  const r = await fetch('/link/' + what, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
+async function post(what, body, signal){
+  const opts = {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})};
+  if (signal) opts.signal = signal;
+  const r = await fetch('/link/' + what, opts);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), {status: r.status});
   return j;
@@ -33802,20 +33857,48 @@ const SHARED = {state: () => state, FB: () => FB, FILT: () => FILT, KEY_ATTRS: (
 const G = name => { try { return SHARED[name](); } catch (e) { return undefined; } };
 function describe(){
   const st = G('state'), FBx = G('FB') || {}, FILTx = G('FILT') || {}, KA = G('KEY_ATTRS') || {}, NOCF = G('NO_CF') || [], LY = G('LAYERS') || {}, SL = G('specLayers'), SRC = G('SRC_NAME') || {};
-  const dash = st ? st.dash : [], name = id => (FBx[id] && (FBx[id].caption || FBx[id].name)) || id;
+  const dash = st ? st.dash : [], name = id => (hasOwn(FBx, id) && (FBx[id].caption || FBx[id].name)) || id;
   const F = st && st.dashFocus;
-  return {board: dash.map(t => t.title), tiles_on_board: dash.length,
-          tiles: dash.map(t => ({title: t.title, chart: t.viz, rows: t.rows, vals: t.vals, filters: t.filters || [],
-                                 layers: SL ? SL(t).map(l => (LY[l] && LY[l].name) || l) : []})),
-          charts: VIZ(), filters: DICT_FILTERS().map(id => ({id, name: name(id)})),
-          focus_fields: Object.keys(KA).filter(k => !NOCF.includes(k)).map(id => ({id, name: KA[id]})),
-          payers: Object.entries(SRC).filter(([c]) => !['RF', 'NONE'].includes(c)).map(([, n]) => n),
-          focus: F ? {field: F.attr, value: F.attr === 'payer' ? (SRC[F.value] || F.value) : F.value} : null,
-          how_to_plan: window.BYOM ? BYOM.prompt().slice(0, 16000) : ''};   // keys and caps: modules/sandbox-mcp/rows/link_shape.csv (the server refuses anything else)
+  const focus = F && F.attr && ID_RE.test(String(F.attr)) && F.value != null
+    ? {field: String(F.attr), value: clip(F.attr === 'payer' && hasOwn(SRC, F.value) ? SRC[F.value] : F.value, 80)} : null;
+  const shownDash = dash.slice(0, 40);
+  return {board: shownDash.map(t => clip(t.title, 160)), tiles_on_board: Math.min(dash.length, 1000),
+          tiles: shownDash.map(t => ({title: clip(t.title, 160), chart: ID_RE.test(String(t.viz || '')) ? String(t.viz) : 'table',
+                                 rows: (t.rows || []).filter(i => ID_RE.test(String(i))).slice(0, 12),
+                                 vals: (t.vals || []).filter(i => ID_RE.test(String(i))).slice(0, 12),
+                                 filters: (t.filters || []).filter(i => ID_RE.test(String(i))).slice(0, 12),
+                                 layers: (SL ? SL(t).map(l => clip((hasOwn(LY, l) && LY[l].name) || l, 40)) : []).slice(0, 4)})),
+          charts: VIZ().filter(i => ID_RE.test(i)).slice(0, 20),
+          filters: DICT_FILTERS().slice(0, 40).map(id => ({id, name: clip(name(id), 80)})),
+          focus_fields: Object.keys(KA).filter(k => !NOCF.includes(k) && ID_RE.test(k)).slice(0, 40).map(id => ({id, name: clip(KA[id], 80)})),
+          payers: Object.entries(SRC).filter(([c]) => !['RF', 'NONE'].includes(c)).slice(0, 20).map(([, n]) => clip(n, 160)),
+          focus,
+          how_to_plan: window.BYOM ? clip(BYOM.prompt(), 16000) : ''};   // keys and caps: modules/sandbox-mcp/rows/link_shape.csv (the server refuses anything else)
 }
-const DICT_FILTERS = () => { const FILTx = G('FILT') || {}, FBx = G('FB') || {}; return Object.keys(FILTx).filter(id => /^f_/.test(id) && FBx[id]); };   // the dictionary's own, not the board's slicers
+const DICT_FILTERS = () => { const FILTx = G('FILT') || {}, FBx = G('FB') || {}; return Object.keys(FILTx).filter(id => /^f_/.test(id) && hasOwn(FBx, id)); };   // the dictionary's own, not the board's slicers
 const VIZ = () => { const r = ((window.BYOM && BYOM.rows.contract) || []).find(c => c.key === 'viz'); return r ? r.allowed.split('|') : []; };
-async function tell(results){ if (L) await post('state', {code: L.code, token: L.token, state: describe(), results: results || []}); }
+function fitResult(r){
+  if (!r || typeof r !== 'object') return null;
+  const out = {id: Number.isInteger(r.id) ? Math.max(0, Math.min(r.id, 1000000)) : 0, action: String(r.action || 'say')};
+  if (typeof r.done === 'boolean') out.done = r.done;
+  if (r.why != null) out.why = clip(r.why, 400);
+  if (Array.isArray(r.built)) out.built = r.built.slice(0, 40).map(x => clip(x, 160));
+  if (Array.isArray(r.held)) out.held = r.held.slice(0, 40).map(h => ({gate: ID_RE.test(String(h && h.gate || '')) ? String(h.gate) : 'shape', why: clip(h && h.why, 400)}));
+  if (r.chart != null && ID_RE.test(String(r.chart))) out.chart = String(r.chart);
+  if (r.filter != null && ID_RE.test(String(r.filter))) out.filter = String(r.filter);
+  if (typeof r.on === 'boolean') out.on = r.on;
+  if (r.focus && typeof r.focus === 'object' && ID_RE.test(String(r.focus.field || ''))) out.focus = {field: String(r.focus.field), value: clip(r.focus.value, 80)};
+  if (Array.isArray(r.board)) out.board = r.board.slice(0, 40).map(x => clip(x, 160));
+  if (Array.isArray(r.charts)) out.charts = r.charts.filter(x => ID_RE.test(String(x))).slice(0, 20);
+  if (Array.isArray(r.filters)) out.filters = r.filters.filter(x => ID_RE.test(String(x))).slice(0, 40);
+  if (Array.isArray(r.focus_fields)) out.focus_fields = r.focus_fields.filter(x => ID_RE.test(String(x))).slice(0, 40);
+  return out;
+}
+async function tell(results, me){
+  const t = me || L;
+  if (!t || L !== t || t.stop) return;
+  await post('state', {code: t.code, token: t.token, state: describe(), results: (results || []).map(fitResult).filter(Boolean)}, t.ac && t.ac.signal);
+}
 
 function tileOf(title){
   const d = G('state').dash, t = String(title || '');
@@ -33836,22 +33919,28 @@ async function run(a){
   if (a.action === 'focus_board'){
     const KA = G('KEY_ATTRS') || {}, NOCF = G('NO_CF') || [], SRC = G('SRC_NAME') || {};
     const f = Object.keys(KA).find(k => k === a.field || KA[k].toLowerCase() === String(a.field).toLowerCase());
-    if (!f || NOCF.includes(f)) return no(a, `“${a.field}” isn't a field the board can focus on`, {focus_fields: Object.keys(KA).filter(k => !NOCF.includes(k))});
+    if (!f || NOCF.includes(f)) return no(a, `“${clip(a.field, 80)}” isn't a field the board can focus on`, {focus_fields: Object.keys(KA).filter(k => !NOCF.includes(k))});
     let v = String(a.value).trim();
-    if (f === 'payer'){ const c = Object.keys(SRC).find(k => k === v || SRC[k].toLowerCase() === v.toLowerCase()); if (c) v = c; }
+    if (!v || v === '*any*' || v === '*lacks*') return no(a, `“${clip(a.value, 80)}” isn't a member value for ${KA[f]}`);
+    if (f === 'payer'){
+      const c = Object.keys(SRC).filter(k => !['RF', 'NONE'].includes(k)).find(k => k === v || SRC[k].toLowerCase() === v.toLowerCase());
+      if (c) v = c;
+      else if (['RF', 'NONE'].includes(v)) return no(a, `No member has ${KA[f]} = “${clip(a.value, 80)}”`);
+    }
     const AS = G('atomSet');
-    if (AS && !AS({op: 'AND', attr: f, value: v}).size) return no(a, `No member has ${KA[f]} = “${a.value}”`);
-    st.dashFocus = {attr: f, value: v}; redraw(); note(`Your AI focused the board on ${KA[f]} = ${f === 'payer' ? (SRC[v] || v) : v}.`); fx('tap');
-    return ok(a, {focus: {field: f, value: a.value}});
+    if (AS && !AS({op: 'AND', attr: f, value: v}).size) return no(a, `No member has ${KA[f]} = “${clip(a.value, 80)}”`);
+    const shown = f === 'payer' && hasOwn(SRC, v) ? SRC[v] : v;
+    st.dashFocus = {attr: f, value: v}; redraw(); note(`Your AI focused the board on ${KA[f]} = ${shown}.`); fx('tap');
+    return ok(a, {focus: {field: f, value: clip(shown, 80)}});
   }
   // the rest change one tile
   const i = tileOf(a.tile);
-  if (i < 0) return no(a, `No tile titled “${a.tile}” is on the board`, {board: st.dash.map(t => t.title)});
+  if (i < 0) return no(a, `No tile titled “${clip(a.tile, 120)}” is on the board`, {board: st.dash.slice(0, 40).map(t => clip(t.title, 160))});
   const t = st.dash[i];
   if (a.action === 'remove_tile'){ st.dash.splice(i, 1); redraw(); note(`Your AI took “${t.title}” off the board.`); fx('close'); return ok(a); }
   if (a.action === 'change_chart'){
     const viz = String(a.viz).trim().toLowerCase();
-    if (!VIZ().includes(viz)) return no(a, `Studio doesn't draw “${a.viz}”`, {charts: VIZ()});
+    if (!VIZ().includes(viz)) return no(a, `Studio doesn't draw “${clip(a.viz, 60)}”`, {charts: VIZ()});
     if (t.special) return no(a, 'This tile is a special view and keeps its own chart');
     const {held} = BYOM.check({title: t.title, tiles: [{title: t.title, rows: t.rows, vals: t.vals, viz, why: 'The visitor’s AI asked for another chart.'}]});
     if (held.length) return no(a, held.map(h => `Held by the ${h.gate} gate: ${h.say}`).join(' '));
@@ -33862,45 +33951,74 @@ async function run(a){
     return ok(a, {chart: viz});
   }
   if (a.action === 'filter_tile'){
+    if (t.special) return no(a, 'This tile is a special view and keeps its own filters');
     const FILTx = G('FILT') || {}, FBx = G('FB') || {};
-    const id = DICT_FILTERS().find(k => k === a.filter || (FBx[k] && FBx[k].name.toLowerCase() === String(a.filter).toLowerCase()));
-    if (!id) return no(a, `“${a.filter}” isn't one of the dictionary's filters`, {filters: DICT_FILTERS()});
+    const id = DICT_FILTERS().find(k => k === a.filter || (hasOwn(FBx, k) && FBx[k].name.toLowerCase() === String(a.filter).toLowerCase()));
+    if (!id) return no(a, `“${clip(a.filter, 80)}” isn't one of the dictionary's filters`, {filters: DICT_FILTERS()});
     t.filters = t.filters || []; const on = !t.filters.includes(id);
     t.filters = on ? [...t.filters, id] : t.filters.filter(x => x !== id);
-    redraw(); glow(i); note(`Your AI ${on ? 'added' : 'took off'} the filter “${(FBx[id] && FBx[id].name) || id}” on “${t.title}”.`); fx('tap');
+    redraw(); glow(i); note(`Your AI ${on ? 'added' : 'took off'} the filter “${(hasOwn(FBx, id) && FBx[id].name) || id}” on “${t.title}”.`); fx('tap');
     return ok(a, {filter: id, on});
   }
   return no(a, 'This page has no such action');
 }
-async function loop(){
-  const me = L;
-  while (L === me && !me.stop){
+async function loop(me){
+  me = me || L;
+  while (me && L === me && !me.stop){
     let a = null;
-    try { a = (await post('next', {code: me.code, token: me.token})).action; }
-    catch (e){ if (e.status === 404){ note('The link expired. Press Connect again for a new code.'); return end(false); } await new Promise(r => setTimeout(r, 3000)); continue; }
-    if (!a || L !== me) continue;
-    busy(true); status('Your AI is working…');
-    let res; try { res = await run(a); } catch (e){ res = {id: a.id, action: a.action, done: false, why: e.message}; }
-    try { await tell([res]); } catch (e) {}
-    busy(false); status('Connected. Ask your AI for anything in your chat.');
+    try { a = (await post('next', {code: me.code, token: me.token}, me.ac && me.ac.signal)).action; }
+    catch (e){
+      if (L !== me || me.stop) return;
+      if (e.status === 404){ note('The link expired. Press Connect again for a new code.', me); return end(false, me); }
+      await new Promise(r => setTimeout(r, 3000)); continue;
+    }
+    if (L !== me || me.stop) return;
+    if (!a) continue;
+    markStep('connector'); markStep('tell'); markStep('watch');
+    busy(true, me); status('Your AI is working…', me);
+    let res; try { res = await run(a); } catch (e){ res = {id: a.id, action: a.action, done: false, why: clip(e && e.message || String(e), 400)}; }
+    if (L !== me || me.stop) return;
+    try { await tell([res], me); } catch (e) {
+      if (L !== me || me.stop) return;
+      if (e && e.status === 400) try { await tell([{id: a.id, action: a.action, done: false, why: 'Result could not be reported'}], me); } catch (e2) {}
+    }
+    if (L !== me || me.stop) return;
+    busy(false, me); status('Connected. Ask your AI for anything in your chat.', me);
   }
 }
-function busy(on){ if (L) L.el.classList.toggle('link-live', on); }
-function note(t){
-  if (!L) return;
-  const ul = L.el.querySelector('.link-log');
+function busy(on, me){ const x = me || L; if (x && L === x && x.el) x.el.classList.toggle('link-live', on); }
+function note(t, me){
+  const x = me || L; if (!x || L !== x || !x.el) return;
+  const ul = x.el.querySelector('.link-log');
   if (ul){ ul.insertAdjacentHTML('afterbegin', `<li>${esc(t)}</li>`); while (ul.children.length > 6) ul.lastChild.remove(); }
-  const b = L.el.querySelector('.link-bubble');
-  if (b){ b.textContent = t; b.classList.remove('is-on'); void b.offsetWidth; b.classList.add('is-on'); clearTimeout(L.bt); L.bt = setTimeout(() => b.classList.remove('is-on'), 7000); }
-  L.said = [t, ...(L.said || [])].slice(0, 6);
-  window.toast && L.look === 'card' && toast(t);
+  const b = x.el.querySelector('.link-bubble');
+  if (b){ b.textContent = t; b.classList.remove('is-on'); void b.offsetWidth; b.classList.add('is-on'); clearTimeout(x.bt); x.bt = setTimeout(() => b.classList.remove('is-on'), 7000); }
+  x.said = [t, ...(x.said || [])].slice(0, 6);
+  window.toast && x.look === 'card' && toast(t);
 }
-function status(t){ if (!L) return; const s = L.el.querySelector('.relay-status'); if (s) s.textContent = t; }
-async function copy(text, said){ try { await navigator.clipboard.writeText(text); status(said); fx('tap'); } catch (e){ status('Select the text and copy it.'); } }
+function status(t, me){ const x = me || L; if (!x || L !== x || !x.el) return; const s = x.el.querySelector('.relay-status'); if (s) s.textContent = t; }
+async function copy(text, said, me){ const x = me || L; try { await navigator.clipboard.writeText(text); status(said, x); fx('tap'); } catch (e){ status('Select the text and copy it.', x); } }
 
 const LOOKS = () => (R.link_looks || []).slice().sort((a, b) => a.order - b.order);
 function pickLook(){ let v = null; try { v = localStorage.getItem('derpy.link.look'); } catch (e) {} return LOOKS().some(l => l.id === v) ? v : ((LOOKS().find(l => l.default === 'yes') || {id: 'card'}).id); }
-function setLook(id){ try { localStorage.setItem('derpy.link.look', id); } catch (e) {} if (L){ L.el.remove(); draw(id); } }
+function setLook(id){ try { localStorage.setItem('derpy.link.look', id); } catch (e) {} if (L){ L.el && L.el.remove(); draw(id); } }
+function markStep(key){
+  if (!L) return;
+  L.doneSteps = L.doneSteps || new Set();
+  L.doneSteps.add(key);
+  paintSteps();
+}
+function paintSteps(){
+  if (!L || !L.el) return;
+  const done = L.doneSteps || new Set(), order = ['connector', 'tell', 'watch'];
+  let nextNow = order.find(k => !done.has(k)) || 'watch';
+  order.forEach(k => {
+    const li = L.el.querySelector(`.relay-step[data-lstep="${k}"]`); if (!li) return;
+    li.classList.toggle('is-done', done.has(k));
+    li.classList.toggle('is-now', !done.has(k) && k === nextNow);
+    const n = li.querySelector('.relay-n'); if (n) n.textContent = done.has(k) ? '✓' : String(order.indexOf(k) + 1);
+  });
+}
 function draw(look){
   const j = L, step = (lk, key) => R.steps.find(s => s.look === lk && s.key === key) || {};
   const el = document.createElement('section'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Connect your own AI');
@@ -33913,52 +34031,76 @@ function draw(look){
       <button type="button" class="link-more" title="${esc(step('pill', 'more').button)}" aria-label="${esc(step('pill', 'more').button)}">⤢</button>
       <button type="button" class="relay-x link-off" aria-label="${esc(step('pill', 'off').button)}">✕</button>
       <span class="relay-status sr" role="status" aria-live="polite"></span>`;
-    el.querySelector('.link-cs').onclick = () => copy(j.setup, 'Setup copied. Paste it into your AI.');
-    el.querySelector('.link-more').onclick = () => setLook('card');
+    el.querySelector('.link-cs').onclick = () => { if (L !== j) return; markStep('connector'); markStep('tell'); copy(j.setup, 'Setup copied. Paste it into your AI.', j); };
+    el.querySelector('.link-more').onclick = () => { if (L === j) setLook('card'); };
   } else {
-    const s1 = step('link', 'connector'), s2 = step('link', 'tell'), s3 = step('link', 'watch');
+    const sf = step('link', 'fast'), sr = step('link', 'rotate'), s1 = step('link', 'connector'), s2 = step('link', 'tell'), s3 = step('link', 'watch');
     el.className = 'relay relay-card relay-pair';
-    el.innerHTML = `<div class="relay-head"><h4>Connect your own AI</h4><button type="button" class="link-less" title="Make it a small pill">Smaller</button><button type="button" class="relay-x" aria-label="Disconnect">✕</button></div>
+    el.innerHTML = `<div class="relay-head"><h4>Connect your own AI</h4><button type="button" class="link-new" title="${esc(sr.say || 'Get a fresh code')}">${esc(sr.button || 'New code')}</button><button type="button" class="link-less" title="Make it a small pill">Smaller</button><button type="button" class="relay-x" aria-label="Disconnect">✕</button></div>
       <p class="link-code" aria-label="Pairing code">${esc(j.code)}</p>
+      <div class="link-fast-box"><button type="button" class="btn link-fast" title="${esc(sf.say || '')}">${esc(sf.button || 'Copy setup (address + code)')}</button><p class="link-fast-hint">${esc(sf.say || '')}</p></div>
       <p class="relay-status" role="status" aria-live="polite">Waiting for your AI…</p><ul class="link-log" aria-label="What your AI did">${(j.said || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <ol class="relay-steps">
-        <li class="relay-step is-now"><span class="relay-n" aria-hidden="true">1</span><div><b>${esc(s1.title)}</b><p>${esc(s1.say)}</p><code class="link-url">${esc(j.mcp)}</code><button type="button" class="relay-link link-cu">${esc(s1.button)}</button></div></li>
-        <li class="relay-step is-now"><span class="relay-n" aria-hidden="true">2</span><div><b>${esc(s2.title)}</b><p>${esc(s2.say)}</p><blockquote class="link-msg">${esc(j.msg)}</blockquote><button type="button" class="relay-link link-cm">${esc(s2.button)}</button></div></li>
-        <li class="relay-step is-now"><span class="relay-n" aria-hidden="true">3</span><div><b>${esc(s3.title)}</b><p>${esc(s3.say)}</p><button type="button" class="btn link-off">${esc(s3.button)}</button></div></li>
+        <li class="relay-step is-now" data-lstep="connector"><span class="relay-n" aria-hidden="true">1</span><div><b>${esc(s1.title)}</b><p>${esc(s1.say)}</p><code class="link-url">${esc(j.mcp)}</code><button type="button" class="relay-link link-cu">${esc(s1.button)}</button></div></li>
+        <li class="relay-step" data-lstep="tell"><span class="relay-n" aria-hidden="true">2</span><div><b>${esc(s2.title)}</b><p>${esc(s2.say)}</p><blockquote class="link-msg">${esc(j.msg)}</blockquote><button type="button" class="relay-link link-cm">${esc(s2.button)}</button></div></li>
+        <li class="relay-step" data-lstep="watch"><span class="relay-n" aria-hidden="true">3</span><div><b>${esc(s3.title)}</b><p>${esc(s3.say)}</p><button type="button" class="btn link-off">${esc(s3.button)}</button></div></li>
       </ol>`;
-    el.querySelector('.link-cu').onclick = () => copy(j.mcp, 'Address copied.');
-    el.querySelector('.link-cm').onclick = () => copy(j.msg, 'Message copied. Paste it to your AI.');
-    el.querySelector('.relay-x').onclick = () => end(true);
-    el.querySelector('.link-less').onclick = () => setLook('pill');
+    el.querySelector('.link-fast').onclick = () => { if (L !== j) return; markStep('connector'); markStep('tell'); copy(j.setup, 'Setup copied (address + code). Paste it straight into your AI.', j); fx('done'); };
+    el.querySelector('.link-cu').onclick = () => { if (L !== j) return; markStep('connector'); copy(j.mcp, 'Address copied.', j); };
+    el.querySelector('.link-cm').onclick = () => { if (L !== j) return; markStep('connector'); markStep('tell'); copy(j.msg, 'Message copied. Paste it to your AI.', j); };
+    el.querySelector('.link-new').onclick = () => { if (L === j) rotate(); };
+    el.querySelector('.relay-x').onclick = () => end(true, j);
+    el.querySelector('.link-less').onclick = () => { if (L === j) setLook('pill'); };
   }
-  el.querySelector('.link-off').onclick = () => end(true);
+  el.querySelector('.link-off').onclick = () => end(true, j);
   document.body.appendChild(el); j.el = el; j.look = look;
+  paintSteps();
 }
 
-async function connect(){
-  if (L) return;
-  let j; try { j = await post('new'); } catch (e){ window.toast && toast("Couldn't start a link: " + e.message); fx('refuse'); return; }
+async function rotate(){
+  if (!L || connecting) return;
+  connecting = true;
+  const oldLook = L.look;
+  try { await end(true); }
+  finally { connecting = false; }
+  await connect(oldLook);
+}
+
+async function connect(forcedLook){
+  if (L || connecting) return;
+  connecting = true;
+  let j;
+  try { j = await post('new'); }
+  catch (e){ window.toast && toast("Couldn't start a link: " + e.message); fx('refuse'); return; }
+  finally { connecting = false; }
+  if (L) { post('drop', {code: j.code, token: j.token}).catch(() => {}); return; }
   const mcp = new URL(j.mcp || '/mcp', location.href).href, task = id => (R.tasks.find(t => t.id === id) || {}).lead || '';
-  L = {code: j.code, token: j.token, stop: false, mcp,
+  const me = {code: j.code, token: j.token, stop: false, mcp, doneSteps: new Set(),
+       ac: typeof AbortController !== 'undefined' ? new AbortController() : null,
        msg: String(task('link') || 'My Studio code is {code}.').replace('{code}', j.code),
        setup: String(task('link-setup') || task('link')).replace('{code}', j.code).replace('{url}', mcp)};
-  draw(pickLook()); fx('open');
-  try { await tell(); } catch (e) {}
-  L.beat = setInterval(() => tell().catch(() => {}), 60000);   // keeps the code alive while the page is open
-  loop();
+  L = me;
+  const look = typeof forcedLook === 'string' && LOOKS().some(l => l.id === forcedLook) ? forcedLook : pickLook();
+  draw(look); fx('open');
+  try { await tell(null, me); } catch (e) {}
+  if (L !== me || me.stop) return;
+  me.beat = setInterval(() => tell(null, me).catch(() => {}), 60000);   // keeps the code alive while the page is open
+  loop(me);
 }
-function end(drop){
-  if (!L) return; const me = L; L = null; me.stop = true; clearInterval(me.beat);
-  if (drop) post('drop', {code: me.code, token: me.token}).catch(() => {});
-  me.el.remove(); fx('close');
+function end(drop, only){
+  if (!L || (only && L !== only)) return Promise.resolve();
+  const me = L; L = null; me.stop = true; clearInterval(me.beat); clearTimeout(me.bt);
+  if (me.ac) try { me.ac.abort(); } catch (e) {}
+  me.el && me.el.remove(); fx('close');
+  return drop ? post('drop', {code: me.code, token: me.token}).catch(() => {}) : Promise.resolve();
 }
 function offer(){
   const anchor = $('#relayoffer') || $('#aiwho'); if (!anchor || $('#linkoffer') || !linkable()) return;
   anchor.insertAdjacentHTML('afterend', '<button type="button" class="btn byom-offer" id="linkoffer" title="Let your own AI (Claude, ChatGPT…) work on this page through the sandbox connector">🔗 Connect your AI <small>it builds here</small></button>');
-  $('#linkoffer').onclick = connect;
+  $('#linkoffer').onclick = () => connect();
 }
 addEventListener('pagehide', () => { if (L && navigator.sendBeacon) try { navigator.sendBeacon('/link/drop', new Blob([JSON.stringify({code: L.code, token: L.token})], {type: 'application/json'})); } catch (e) {} });
-window.LINK = {linkable, connect, end, describe, run, offer, setLook, looks: LOOKS, get code(){ return L && L.code; }, get look(){ return L && L.look; }};
+window.LINK = {linkable, connect, rotate, end, describe, run, offer, setLook, looks: LOOKS, get code(){ return L && L.code; }, get look(){ return L && L.look; }};
 })();
 
 window.BYOM_ROWS={"providers": [{"id": "rules", "name": "Built-in rules", "kind": "builtin", "api": "rules", "base_url": "", "model": "", "key": "no", "order": "1", "status": "ready", "tried": "yes", "get_it": "", "origin_note": "", "about": "Studio's own planner: reads your words against the dictionary. No model, nothing leaves the page. Always the last fallback."}, {"id": "savant", "name": "Savant (small model on this computer)", "kind": "builtin", "api": "openai", "base_url": "http://127.0.0.1:8701/v1", "model": "savant", "key": "no", "order": "2", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/Free-William/Derpybase/tree/master/modules/savant/fallback", "origin_note": "Start it with: python modules/savant/fallback/serve.py (no download, no GPU). It sends the headers a browser page needs.", "about": "DERPYBase's own small helper model. It runs on any computer with Python, needs no download, and plans simple dashboards: bars and tables. When the AI you chose doesn't answer, Studio tries it before the built-in rules."}, {"id": "webllm", "name": "A small model in this browser", "kind": "browser", "api": "webllm", "base_url": "https://esm.run/@mlc-ai/web-llm@0.2.89", "model": "Qwen3.5-2B-q4f16_1-MLC", "key": "no", "order": "3", "status": "ready", "tried": "stand-in", "get_it": "https://webllm.mlc.ai", "origin_note": "Needs WebGPU: Chrome or Edge, Safari 26, or Firefox on Windows. The first use downloads the model into the browser's cache; Studio keeps using its fallbacks until it is ready.", "about": "Free and private, with nothing to install: the model runs inside this tab on your graphics chip, through WebLLM. The first time, it downloads once (about 1 GB for the default) and is cached after that."}, {"id": "site", "name": "This site's model", "kind": "site", "api": "openai", "base_url": "/v1", "model": "", "key": "no", "order": "4", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/Free-William/Derpybase/tree/master/modules/sandbox-mcp/space", "origin_note": "Only where the page is served by a DERPYBase sandbox (the public Space); anywhere else it is not there and Studio uses its fallbacks.", "about": "The small model that runs beside this page on the same website, like the public sandbox on Hugging Face. Free to use, shared with other visitors, so answers can take a while."}, {"id": "ollama", "name": "Ollama (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:11434/v1", "model": "llama3.2", "key": "no", "order": "5", "status": "ready", "tried": "stand-in", "get_it": "https://ollama.com/download", "origin_note": "Allows pages served from localhost or 127.0.0.1 out of the box (Derpy Home, or python -m http.server). For studio.html opened as a file, start Ollama with OLLAMA_ORIGINS=*.", "about": "Free, private, runs on your own computer. Pull a model first: ollama pull llama3.2 (about 2 GB), or a bigger one if you have the memory."}, {"id": "lmstudio", "name": "LM Studio (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:1234/v1", "model": "", "key": "no", "order": "6", "status": "ready", "tried": "stand-in", "get_it": "https://lmstudio.ai", "origin_note": "Turn on CORS in LM Studio's Developer tab (Start server).", "about": "Free, private, with a model browser. Load a model, start the local server, and leave Model empty to use the loaded one."}, {"id": "llamacpp", "name": "llama.cpp server (on this computer)", "kind": "local", "api": "openai", "base_url": "http://localhost:8080/v1", "model": "", "key": "no", "order": "7", "status": "ready", "tried": "stand-in", "get_it": "https://github.com/ggml-org/llama.cpp", "origin_note": "llama-server allows browser calls by default.", "about": "The engine under many local tools. Run llama-server -m your-model.gguf."}, {"id": "openrouter", "name": "OpenRouter (many cloud models)", "kind": "cloud", "api": "openai", "base_url": "https://openrouter.ai/api/v1", "model": "", "key": "yes", "order": "8", "status": "ready", "tried": "stand-in", "get_it": "https://openrouter.ai/keys", "origin_note": "", "about": "One key for many providers, including some free models. Put the model id from openrouter.ai/models in Model."}, {"id": "anthropic", "name": "Claude (Anthropic API)", "kind": "cloud", "api": "anthropic", "base_url": "https://api.anthropic.com/v1", "model": "claude-haiku-5-5", "key": "yes", "order": "9", "status": "ready", "tried": "stand-in", "get_it": "https://console.anthropic.com/settings/keys", "origin_note": "Studio sends the anthropic-dangerous-direct-browser-access header, which Anthropic requires for calls from a browser.", "about": "Your own Anthropic API key. Haiku is quick and cheap for this; Sonnet or Opus plan richer dashboards."}, {"id": "openai", "name": "OpenAI API", "kind": "cloud", "api": "openai", "base_url": "https://api.openai.com/v1", "model": "", "key": "yes", "order": "10", "status": "ready", "tried": "stand-in", "get_it": "https://platform.openai.com/api-keys", "origin_note": "", "about": "Your own OpenAI API key. Put a model name from your account in Model."}, {"id": "gemini", "name": "Gemini (Google AI Studio)", "kind": "cloud", "api": "openai", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "", "key": "yes", "order": "11", "status": "ready", "tried": "stand-in", "get_it": "https://aistudio.google.com/apikey", "origin_note": "", "about": "Your own Gemini key through Google's OpenAI-compatible endpoint. Put a Gemini model name in Model."}, {"id": "custom", "name": "Any OpenAI-compatible server", "kind": "custom", "api": "openai", "base_url": "", "model": "", "key": "maybe", "order": "12", "status": "ready", "tried": "stand-in", "get_it": "", "origin_note": "The server must allow calls from this page's origin (CORS).", "about": "vLLM, LocalAI, Jan, a company gateway: anything that speaks /chat/completions."}, {"id": "relay", "name": "Your own AI chat (ChatGPT, Claude, Gemini, Copilot…)", "kind": "relay", "api": "relay", "base_url": "", "model": "", "key": "no", "order": "13", "status": "ready", "tried": "stand-in", "get_it": "", "origin_note": "Nothing to set up. Studio copies the question for you and opens your AI in a new tab; you paste its answer back.", "about": "Use the AI chat you already have, free or paid, with no key and nothing to install. Studio writes the question, copies it and opens your AI in a new tab; you press Enter there, copy its answer and paste it back. The gates check every tile before anything is built, and Studio computes every number."}], "contract": [{"key": "title", "level": "plan", "type": "text", "allowed": "", "required": "yes", "limit": "90", "about": "A short name for the whole dashboard", "aliases": ""}, {"key": "tiles", "level": "plan", "type": "list", "allowed": "", "required": "yes", "limit": "0..6", "about": "The tiles to build, in order. An empty list is fine when the ask can't be met: say why in refusals", "aliases": ""}, {"key": "refusals", "level": "plan", "type": "texts", "allowed": "", "required": "no", "limit": "0..6", "about": "What was asked for and not built", "aliases": " and why", "null": [""]}, {"key": "title", "level": "tile", "type": "text", "allowed": "", "required": "yes", "limit": "90", "about": "What the tile shows", "aliases": " in plain words", "null": [""]}, {"key": "rows", "level": "tile", "type": "fields", "allowed": "dimension|attribute", "required": "no", "limit": "0..3", "about": "Categories to group by (categories shelf): field ids whose role is dimension or attribute, never a measure", "aliases": "categories|dimensions"}, {"key": "vals", "level": "tile", "type": "fields", "allowed": "measure", "required": "yes", "limit": "1..4", "about": "Measures to show (measures shelf): field ids whose role is measure, never a dimension", "aliases": "measures|values"}, {"key": "viz", "level": "tile", "type": "choice", "allowed": "bars|table|sankey|tree|pie|graph", "required": "yes", "limit": "", "about": "How to draw it", "aliases": ""}, {"key": "why", "level": "tile", "type": "text", "allowed": "", "required": "yes", "limit": "240", "about": "One sentence on why this tile answers the ask", "aliases": ""}, {"key": "topN", "level": "tile", "type": "number", "allowed": "", "required": "no", "limit": "1..50", "about": "Keep only the largest N values of the first row field", "aliases": ""}, {"key": "sort", "level": "tile", "type": "choice", "allowed": "desc|asc", "required": "no", "limit": "", "about": "Sort largest first (desc) or smallest first (asc)", "aliases": ""}], "gates": [{"gate": "shape", "order": "1", "refuses": "a reply that isn't one JSON object with a title and a tiles list", "say": "The reply wasn't a plan Studio can read"}, {"gate": "reach", "order": "2", "refuses": "a field id the dictionary doesn't have", "say": "isn't a field in this semantic layer"}, {"gate": "role", "order": "3", "refuses": "a field that fits neither shelf (a filter). A measure in rows or a dimension in vals is moved to its own shelf, and the log says so", "say": "fits neither shelf"}, {"gate": "built", "order": "4", "refuses": "a measure that is deprecated or not built", "say": "isn't built, so it can't be shown"}, {"gate": "choice", "order": "5", "refuses": "a chart type or sort Studio doesn't have", "say": "isn't one of Studio's choices"}, {"gate": "size", "order": "6", "refuses": "more tiles or fields than the contract allows", "say": "is more than the contract allows"}, {"gate": "reason", "order": "7", "refuses": "a tile with no title or no why", "say": "has no reason a person can read"}, {"gate": "pairs", "order": "8", "refuses": "a number grouped by a field the dictionary says to avoid it with (its avoid_with pairs)", "say": "is a pairing the dictionary says to avoid"}, {"gate": "claims", "order": "9", "refuses": "a tile whose title promises a setting (Top 5, sorted descending) that its own settings contradict. When the setting is missing, the title's promise fills it and the log says so", "say": "says one thing in its title and another in its settings"}], "not_chat": [{"pattern": "embed", "why": "an embedding model: it turns text into numbers and can't write a plan"}, {"pattern": "bge", "why": "an embedding model (BGE family)"}, {"pattern": "minilm", "why": "an embedding model (MiniLM family)"}, {"pattern": "rerank", "why": "a reranking model: it sorts passages and can't write a plan"}, {"pattern": "whisper", "why": "a speech model"}, {"pattern": "paraphrase-multilingual", "why": "an embedding model (Sentence-Transformers multilingual family)"}, {"pattern": "gte-", "why": "an embedding model (GTE family)"}, {"pattern": "e5-", "why": "an embedding model (E5 family)"}, {"pattern": "kokoro", "why": "a text-to-speech model"}], "browser_models": [{"model": "Qwen3.5-2B-q4f16_1-MLC", "download_mb": "1059", "memory_mb": "2245", "good_for": "The default. On BEAST in real Chrome (12-16): ready in 157 s the first time, planned 5 of 5 asks (18 tiles built, 1 held), 3.5 to 101 s an ask", "default": "yes"}, {"model": "Qwen3.5-4B-q4f16_1-MLC", "download_mb": "", "memory_mb": "3868", "good_for": "A strong graphics chip: richer plans, a longer first download. Not measured yet", "default": "no"}, {"model": "Qwen3-0.6B-q4f16_1-MLC", "download_mb": "335", "memory_mb": "1403", "good_for": "Phones and older laptops. On BEAST (12-16): ready in under 27 s, but 0 of 5 asks built before chart synonyms were read (it writes bar for bars); one reply unreadable", "default": "no"}, {"model": "gemma3-1b-it-q4f16_1-MLC", "download_mb": "563", "memory_mb": "711", "good_for": "Not recommended yet. On BEAST (12-16): ready in under 28 s, but all 5 replies were unreadable as plans", "default": "no"}, {"model": "Llama-3.2-1B-Instruct-q4f16_1-MLC", "download_mb": "695", "memory_mb": "879", "good_for": "Low memory: a common baseline. Not measured yet", "default": "no"}], "choice_aliases": [{"key": "viz", "said": "bar", "means": "bars", "why": "Qwen3 0.6B wrote \"bar\" for four of five tiles on BEAST (12-16); the meaning is plain"}, {"key": "viz", "said": "column", "means": "bars", "why": "Studio's bars cover column charts"}, {"key": "viz", "said": "columns", "means": "bars", "why": "Studio's bars cover column charts"}, {"key": "viz", "said": "treemap", "means": "tree", "why": "Studio's tree is an icicle/treemap family"}, {"key": "viz", "said": "network", "means": "graph", "why": "Studio's graph is a node-link view"}, {"key": "viz", "said": "donut", "means": "pie", "why": "A pie with a hole is still a pie"}, {"key": "sort", "said": "descending", "means": "desc", "why": "The word for desc"}, {"key": "sort", "said": "ascending", "means": "asc", "why": "The word for asc"}], "title_claims": [{"claim": "top N", "pattern": "\\btop\\s+(\\d{1,2})\\b", "key": "topN", "value": "$1", "why": "Qwen3.5 2B titled a tile \"Top 5\" and sent no topN, so 15 bars showed (BEAST, 12-16). The title's promise becomes the tile's setting"}, {"claim": "largest first", "pattern": "\\b(sorted\\s+)?(descending|largest first|highest first|biggest first)\\b", "key": "sort", "value": "desc", "why": "Qwen3.5 2B titled a tile \"Sorted Descending\" and sent no sort (BEAST, 12-16)"}, {"claim": "smallest first", "pattern": "\\b(sorted\\s+)?(ascending|smallest first|lowest first)\\b", "key": "sort", "value": "asc", "why": "The same promise the other way"}]};
@@ -33982,7 +34124,7 @@ const LS = 'derpybase.ai', KS = 'derpybase.ai.key';
 const usable = p => p && p.status === 'ready';
 // Studio's FIELDS and FB are top-level let/const in the main script: shared by name, not on window
 const fields = () => (typeof FIELDS !== 'undefined' ? FIELDS : window.FIELDS) || [];
-const field = id => ((typeof FB !== 'undefined' ? FB : window.FB) || {})[id];
+const field = id => { const m = (typeof FB !== 'undefined' ? FB : window.FB) || {}; return Object.prototype.hasOwnProperty.call(m, id) ? m[id] : undefined; };
 // what the model is told: the usable fields of your project set (the field list's "N of M"), so a small local model's
 // context isn't filled with a whole layer it wasn't asked about
 const sent = () => fields().filter(f => (f.role !== 'measure' || okMeasure(f)) && (!window.PICKER || PICKER.shows(f.id)));
@@ -34032,7 +34174,16 @@ const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
 // import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
 // names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
 // no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
-const MODULES = PROV.filter(p => p.api === 'webllm' && /^https:\/\/[^/]+\/.+@\d+\.\d+\.\d+$/.test(p.base_url || '')).map(p => p.base_url);
+const pinnedModuleUrl = raw => {
+  const s = String(raw || '');
+  if (!s || /\s/.test(s)) return false;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.search && !u.hash
+      && !u.pathname.split('/').includes('..') && /@\d+\.\d+\.\d+$/.test(u.pathname);
+  } catch (e) { return false; }
+};
+const MODULES = PROV.filter(p => p.api === 'webllm' && pinnedModuleUrl(p.base_url)).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
   if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
@@ -34165,13 +34316,19 @@ function check(obj){
       }
     }
     // a title must not promise what the tile won't show (byom/title_claims.csv): a missing setting takes the title's
-    // promise; a setting that contradicts it is held
+    // promise (checked against the contract's own limit/allowed values); a setting that contradicts it is held
     for (const c of TITLE_CLAIMS){
       const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
       const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
-      if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      if (out[c.key] == null){
+        const lim = range(row.limit);
+        if (row.type === 'number' && lim && !(typed >= lim[0] && typed <= lim[1])){ hold('size', `${name}: the title says “${m[0]}” (${c.key} ${typed})`); }
+        else if (row.type === 'choice' && row.allowed && !row.allowed.split('|').includes(String(typed))){ hold('choice', `${name}: the title says “${m[0]}” (${c.key} “${typed}”)`); }
+        else { out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      }
       else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
+    if (out.topN && !(out.rows && out.rows.length)) hold('claims', `${name}: topN (${out.topN}) needs at least one category in rows, so it`);
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));
   });
@@ -34296,7 +34453,7 @@ async function build(raw, text, who){
 }
 
 // ---------------------------------------------------------------- the picker by the ask box
-const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
+const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
 const KIND = {builtin: 'Built in', relay: 'Your own AI chat (copy and paste: no key, nothing to install)', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
@@ -34337,7 +34494,7 @@ function form(c){
   const net = p.api !== 'rules' && p.api !== 'savant' && p.api !== 'relay';
   return `<h4>Which AI plans your dashboards?</h4>
     <label>AI <select id="ai_p">${opts}</select></label>
-    <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
+    <p class="about">${esc(p.about)}${/^https?:\/\//i.test(String(p.get_it || '').trim()) ? ` <a href="${esc(String(p.get_it).trim())}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
     ${p.api === 'relay' && window.RELAY ? relayForm() : ''}
     ${net ? `<label>Address <input id="ai_u" value="${esc(c.base_url)}" placeholder="http://localhost:11434/v1" spellcheck="false"></label>
     <label>Model <input id="ai_m" list="ai_ml" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"><datalist id="ai_ml"></datalist></label>
@@ -34414,7 +34571,7 @@ hook(); ui();
   const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
   const play = (c, o) => { try { if (window.FEEL && FEEL.play) FEEL.play(c, o); } catch (e) { /* sound is optional */ } };
   const tone = t => (TONE[t] || {}).hex || '#1f1f2e';
-  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]));
+  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]));
   let live; const say = t => { if (!live){ live = document.createElement('div'); live.className = 'pr-sr'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); } live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
 
   // ------------------------------------------------------------ what a slide says, from the tile's own rows
@@ -34663,7 +34820,7 @@ hook(); ui();
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
     return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type: 'application/zip'});
   }
-  const X = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const X = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
   const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const RELS = list => HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + list.map(([id, type, target]) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`).join('') + '</Relationships>';
@@ -34849,7 +35006,7 @@ hook(); ui();
 (function(){
   if (!window.PRESENT) return;
   const P = window.PRESENT, R = P.rows || {}, F = Object.fromEntries((R.front || []).map(r => [r.key, r.value]));
-  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]));
+  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]));
   const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
   const play = c => { try { if (window.FEEL && FEEL.play) FEEL.play(c); } catch (e) { /* sound is optional */ } };
   const FR = {on: false, back: null, stories: []};
@@ -34994,7 +35151,7 @@ hook(); ui();
 @media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}.dfv .dfv-lay button{min-height:34px}}
 `;
   function injectCSS() { if (document.getElementById('dfv-css')) return; const s = document.createElement('style'); s.id = 'dfv-css'; s.textContent = css; document.head.appendChild(s); }
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 

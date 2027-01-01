@@ -128,7 +128,8 @@ def want(bus, writer, vm, value, state_path=None, written_at=None):
 class Mirror:
     """The host's copy of the bus for its VMs (listing + files), and the door they write back through."""
 
-    def __init__(self, home):
+    def __init__(self, home, allowed=None):
+        self.allowed = allowed
         self.dir = os.path.join(home, "link")
         self.files = os.path.join(self.dir, "files")
         os.makedirs(self.files, exist_ok=True)
@@ -174,6 +175,10 @@ class Mirror:
 
     def drop(self, member, name, data):
         """A VM hands in a file. Only its own writer id gets in; the fold checks everything else."""
+        if len(data) > sb.BATCH_MAX:
+            return "batch too large"
+        if self.allowed and not self.allowed(member):
+            return "inactive member"
         m = sb.NAME_RE.fullmatch(name)
         if not m:
             return "not a batch file name"
@@ -228,7 +233,7 @@ class RelayHandler(http.server.BaseHTTPRequestHandler):
             if seed is None or parts[2] not in seed:
                 return self._send(404)
             return self._send(200, seed[parts[2]].encode(), "text/plain")
-        if parts == ["code.tar.gz"] and h.member_for(self.headers.get("X-Token", "")):
+        if parts == ["code.tar.gz"] and len(self.headers.get_all("X-Token", [])) == 1 and h.member_for(self.headers.get("X-Token", "")):
             return self._send(200, code_tar())
         if not self._member():
             return self._send(403)
@@ -253,7 +258,7 @@ class RelayHandler(http.server.BaseHTTPRequestHandler):
         if len(size) > 12:
             return self._send(413)
         n = int(size)
-        if n > sb.BATCH_MAX * 2:
+        if n > sb.BATCH_MAX:
             return self._send(413)
         body = self.rfile.read(n)
         if len(body) != n:
@@ -505,9 +510,10 @@ class Host:
         self.bus, self.writer, self.home = bus, writer, home
         os.makedirs(home, exist_ok=True)
         self.state_path = os.path.join(home, "cursor.json")
-        self.mirror = Mirror(home)
+        self.mirror = Mirror(home, self.allowed)
         self.providers = providers or {}
         self.relay_url = relay_url
+        self.token_lock = threading.RLock()
         self.secrets_path = os.path.join(home, "tokens.json")
 
     def provider(self, name):
@@ -517,20 +523,62 @@ class Host:
 
     # tokens: one per VM, never on the bus
     def _tokens(self):
-        return json.load(open(self.secrets_path, encoding="utf-8")) if os.path.exists(self.secrets_path) else {}
+        with self.token_lock:
+            try:
+                with open(self.secrets_path, encoding="utf-8") as stream:
+                    return json.load(stream)
+            except FileNotFoundError:
+                return {}
+
+    def _save_tokens(self, tokens):
+        import tempfile
+        with self.token_lock:
+            stream = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.home, delete=False)
+            try:
+                with stream:
+                    json.dump(tokens, stream)
+                os.replace(stream.name, self.secrets_path)
+            except BaseException:
+                try:
+                    os.unlink(stream.name)
+                except FileNotFoundError:
+                    pass
+                raise
 
     def token_for(self, member):
-        t = self._tokens()
-        if member not in t:
-            t[member] = secrets.token_urlsafe(24)
-            with open(self.secrets_path, "w", encoding="utf-8") as f:
-                json.dump(t, f)
-            if os.name != "nt":
-                os.chmod(self.secrets_path, 0o600)
-        return t[member]
+        with self.token_lock:
+            if not self.allowed(member):
+                raise ValueError("inactive member")
+            tokens = self._tokens()
+            if member not in tokens:
+                tokens[member] = secrets.token_urlsafe(24)
+                self._save_tokens(tokens)
+            return tokens[member]
+
+    def prune_tokens(self, ents):
+        with self.token_lock:
+            tokens = self._tokens()
+            live = {m: t for m, t in tokens.items() if self.allowed(m, ents)}
+            if live != tokens:
+                self._save_tokens(live)
+
+    def allowed(self, member, ents=None):
+        if ents is None:
+            f = sb.fold(self.bus.entries())
+            try:
+                ents = sb.current(f)
+            finally:
+                f.conn.close()
+        mid = "member:" + member
+        row = ents.get(mid, {})
+        if row.get("kind") != "member" or row.get("writer") != "yes":
+            return False
+        hosts = {g["box"] for g in sb.grants(ents, grantee="member:" + self.writer)}
+        return any(sb.vm_active(e) and e.get("host") in hosts and e.get("as_member") == mid
+                   for e in ents.values())
 
     def member_for(self, token):
-        return next((m for m, t in self._tokens().items() if token and token.isascii() and secrets.compare_digest(t, token)), None)
+        return next((m for m, t in self._tokens().items() if token and token.isascii() and secrets.compare_digest(t, token) and self.allowed(m)), None)
 
     def seed(self, token):
         member = self.member_for(token)
@@ -546,15 +594,22 @@ class Host:
         took = []
         for e in ents.values():
             m = e.get("as_member", "").split(":", 1)[-1]
-            if e.get("kind") != "vm" or not m:
+            if not m or not self.allowed(m, ents):
                 continue
             d = self.mirror.outbox(m)
             for name in sorted(os.listdir(d)):
-                if not sb.NAME_RE.fullmatch(name):
+                match = sb.NAME_RE.fullmatch(name)
+                if not match or match.group(1) != m:
                     continue
                 p = os.path.join(d, name)
+                if os.path.islink(p) or not os.path.isfile(p):
+                    continue
                 if name not in on_bus:
-                    self.bus.write(name, open(p, "rb").read())
+                    with open(p, "rb") as stream:
+                        data = stream.read(sb.BATCH_MAX + 1)
+                    if len(data) > sb.BATCH_MAX or sb.sha(data)[:12] != match.group(3) or not self.allowed(m):
+                        continue
+                    self.bus.write(name, data)
                     took.append(name)
                 os.remove(p)
         return took
@@ -563,6 +618,7 @@ class Host:
         t = now if now is not None else time.time()
         f = sb.fold(self.bus.entries())
         ents = sb.current(f)
+        self.prune_tokens(ents)
         me = "member:" + self.writer
         mine = {g["box"]: g for g in sb.grants(ents, grantee=me)}
         report = {"writer": self.writer, "took": [], "did": [], "errors": []}
@@ -570,7 +626,7 @@ class Host:
         vms = [e for e in ents.values() if e.get("kind") == "vm" and e.get("host") in mine]
         for e in sorted(vms, key=lambda e: e["id"]):   # pipe VMs run their tick from here
             m = e.get("as_member", "").split(":", 1)[-1]
-            if m and e.get("state") not in ("gone", "failed") and e.get("provider") in BUILT:
+            if m and self.allowed(m, ents) and e.get("provider") in BUILT:
                 try:
                     have = set(self._have(m))
                     out = self.provider(e["provider"]).visit(m, self.mirror, have)
@@ -666,6 +722,8 @@ class Host:
                 report["errors"].append((vid, str(err)))
         if rows:
             sb.publish(self.bus, self.writer, rows, state_path=self.state_path, written_at=sb.utc(t))
+        if rows:
+            self.prune_tokens(sb.current(sb.fold(self.bus.entries())))
         # the host is a box on the bus like any other: it beats when quiet, or at once when a claim waits on it
         report["did"] += sb.tick(self.bus, self.writer, state_path=self.state_path, now=t)["did"]
         self.mirror.update(self.bus.entries(), getattr(self.bus, "clock", time.time)())

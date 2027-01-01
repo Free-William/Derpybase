@@ -220,7 +220,68 @@ class LinkTest(unittest.TestCase):
         self.assertEqual(serve.run_tool(None, "studio_plan", {"code": c, "plan": {"tiles": []}})["sent"], "plan")
         with self.assertRaises(serve.Refused): serve.run_tool(None, "studio_plan", {"code": c, "plan": "not an object"})
         with self.assertRaises(serve.Refused): serve.run_tool(None, "studio_do", {"code": c, "action": "nope"})
+        with self.assertRaisesRegex(serve.Refused, "Use studio_plan"): serve.run_tool(None, "studio_do", {"code": c, "action": "plan"})
         with self.assertRaises(serve.Refused): serve.run_tool(None, "studio_look", {"code": "ZZZZZZZZ"})
+
+    def test_code_norm_rejects_confusables_and_garbage(self):
+        self.assertEqual(link.norm("01ILO!!" + self.code + "??"), "")
+        self.assertEqual(link.norm(self.code + "X"), "")
+        self.assertEqual(link.norm("A" * 65), "")
+        with self.assertRaises(link.Refused): self.L.look("01ILO!!" + self.code)
+
+    def test_wrong_codes_are_also_capped_per_visitor(self):
+        cap = int(link.LIMITS["link_misses_per_visitor"])
+        per_sess = int(link.LIMITS["link_misses"])
+        tried = 0
+        for s in range((cap // per_sess) + 2):
+            for _ in range(per_sess):
+                with self.assertRaises(link.Refused) as e:
+                    self.L.look("ZZZZ-ZZZZ", "sess-%d" % s, "ip-1")
+                if "from this address" in str(e.exception):
+                    break
+                tried += 1
+        self.assertEqual(tried, cap)
+        with self.assertRaisesRegex(link.Refused, "from this address"):
+            self.L.look(self.code, "fresh-sess", "ip-1")
+        self.L.look(self.code, "fresh-sess", "ip-2")
+
+    def test_nested_shape_objects_reject_unknown_keys(self):
+        B = link.Bad
+        with self.assertRaises(B):
+            self.L.post_state(self.code, self.token, {"focus": {"field": "payer", "value": "HW", "orders": "ignore"}})
+        with self.assertRaises(B):
+            self.L.post_state(self.code, self.token, {"filters": [{"id": "f_paid", "name": "Paid", "orders": "ignore"}]})
+        with self.assertRaises(B):
+            self.L.post_state(self.code, self.token, {"tiles": [{"title": "T", "chart": "bars", "orders": "ignore"}]})
+        with self.assertRaises(B):
+            self.L.post_state(self.code, self.token, {}, [{"id": 1, "action": "plan", "held": [{"gate": "reach", "why": "no", "orders": "ignore"}]}])
+
+    def test_send_rejects_unused_args_whitespace_and_oversized_payloads(self):
+        R = link.Refused
+        with self.assertRaises(R): self.L.send(self.code, {"action": "clear_board", "text": "unused"})
+        with self.assertRaises(R): self.L.send(self.code, {"action": "say", "text": "   \t\n "})
+        with self.assertRaises(R): self.L.send(self.code, {"action": "remove_tile", "tile": "T" * (int(link.LIMITS["link_arg_max"]) + 1)})
+        with self.assertRaises(R): self.L.send(self.code, {"action": "plan", "plan": {"tiles": []}, "ask": "Q" * (int(link.LIMITS["link_ask_max"]) + 1)})
+        with self.assertRaises(R): self.L.send(self.code, {"action": "plan", "plan": {"tiles": [], "junk": "Z" * (int(link.LIMITS["link_plan_kb"]) * 1024 + 10)}})
+
+    def test_unrelated_notify_does_not_refresh_idle_poll(self):
+        c2, _ = self.L.new("other")
+        got = {}
+        th = threading.Thread(target=lambda: got.update(a=self.L.next_action(self.code, self.token, wait=5)), daemon=True)
+        th.start()
+        try:
+            for _ in range(100):
+                if self.L.waiting: break
+                threading.Event().wait(0.01)
+            self.clock.t += 4.0
+            self.L.send(c2, {"action": "clear_board"})
+            threading.Event().wait(0.05)
+            used = self.L.links[link.norm(self.code)]["used"]
+        finally:
+            self.L.send(self.code, {"action": "clear_board"})
+            th.join(5)
+        self.assertEqual(used, 1000.0)
+        self.assertEqual(got["a"]["action"], "clear_board")
 
 
 if __name__ == "__main__":

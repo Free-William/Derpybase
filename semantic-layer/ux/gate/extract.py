@@ -8,6 +8,7 @@
 Every held or noted row keeps its feed, drop, file and line; what it said comes from the raw row itself, with the
 columns named in rows/said.csv. Gearwell is invented data: see docs/33-how-we-make-synthetic-data.md.
 """
+import re
 import argparse, csv, os, sqlite3, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +25,11 @@ def save(name, head, body):
         w = csv.writer(f, lineterminator="\n"); w.writerow(head); w.writerows(body)
 
 
+def check_feed(feed):
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", feed):
+        raise ValueError("invalid feed name %r" % feed)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--work", required=True); a = ap.parse_args()
     db = sqlite3.connect(os.path.join(a.work, "work.db"))
@@ -31,6 +37,7 @@ def main():
     feeds = [n[4:] for (n,) in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'raw_%' ORDER BY 1")]
     drops = []
     for f in feeds:
+        check_feed(f)
         for d, n, h in db.execute("SELECT _drop, count(*), sum(_held IS NOT NULL) FROM raw_%s GROUP BY 1" % f):
             drops.append((d, f, n, h or 0))
     notes = {}
@@ -48,8 +55,9 @@ def main():
         return (get(s["key"]) if s.get("key") else get(cols[0]), get(s["paid"]) if s.get("paid") else "",
                 "; ".join("%s %s" % (c, get(c)) for c in show if get(c) != ""))
     for feed, d, file, line, check, code, reason, level in db.execute("SELECT * FROM holds ORDER BY drop_month, feed, line"):
+        check_feed(feed)
         cols = [c[1] for c in db.execute("PRAGMA table_info(raw_%s)" % feed)]
-        q = ("SELECT * FROM raw_%s WHERE _drop=? AND _held=?" % feed, (d, code)) if level == "file" else \
+        q = ("SELECT * FROM raw_%s WHERE _drop=? AND _held=? AND _file=?" % feed, (d, code, file)) if level == "file" else \
             ("SELECT * FROM raw_%s WHERE _drop=? AND _file=? AND _line=?" % feed, (d, file, line))
         for r in db.execute(*q):
             key, paid, s = said_of(feed, r, cols)

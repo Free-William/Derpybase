@@ -56,11 +56,18 @@ def catalogue(lib=None):
 
 
 def inside(out, *parts):
-    """out/<parts>, refused if any part is empty, a dot name or a separator, or the result leaves out (AG-P1-15e)."""
-    if any(not p or p in ('.', '..') or '/' in p or '\\' in p for p in parts):
+    """out/<parts>, refused if any part is empty, a dot name, a drive/stream name, a separator, trailing dot/space,
+    or resolves outside out (AG-P1-15e, CG-08)."""
+    if any(not p or p in ('.', '..') or any(c in p for c in ('/', '\\', ':', '\x00'))
+           or any(ord(c) < 32 for c in p) or p.endswith(('.', ' ')) for p in parts):
         raise ValueError(f'not a plain name: {parts!r}')
-    p = os.path.realpath(os.path.join(out, *parts))
-    if not p.startswith(os.path.realpath(out) + os.sep):
+    root = os.path.realpath(out)
+    p = os.path.realpath(os.path.join(root, *parts))
+    try:
+        same_root = os.path.commonpath([root, p]) == root and p != root
+    except ValueError:
+        same_root = False
+    if not same_root:
         raise ValueError(f'{p} leaves {out}')
     return p
 
@@ -77,7 +84,10 @@ def extract(out, only=None, lib=None):
             path, _, tune = r['path'].partition('#X'); data = z.read(path); name = os.path.basename(path)
             if r['format'] == 'abc':
                 tunes = [t for t in re.split(r'\n(?=X:)', data.decode('latin-1')) if t.strip().startswith('X:')]
-                data = tunes[int(tune) - 1 if tune else 0].encode('utf-8'); name = name.rsplit('.', 1)[0] + (f'-{tune}' if tune else '-1') + '.abc'
+                idx = int(tune) if tune else 1
+                if idx < 1 or idx > len(tunes):
+                    raise ValueError(f'invalid abc tune index: {tune!r}')
+                data = tunes[idx - 1].encode('utf-8'); name = name.rsplit('.', 1)[0] + f'-{idx}.abc'
             open(inside(out, d['dataset'], name), 'wb').write(data); index.append(dict(r, file=f"{d['dataset']}/{name}"))
     with open(os.path.join(out, 'index.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=FIELDS + ['file'], lineterminator='\n'); w.writeheader(); w.writerows(index)

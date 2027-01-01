@@ -96,7 +96,8 @@ def prep_W04(wow):
 
 
 def html_attr(s):
-    return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
+    import html
+    return html.escape(str(s or ""), quote=True)
 
 
 def read_rows_bom(p):

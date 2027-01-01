@@ -512,7 +512,7 @@
     return (netCache[key] = out);
   }
   draw.network = function (g, c) {
-    var e = c.enc, m = e.size, fn = m ? addUp(c.fx(m).agg) : null, col = e.color;
+    var e = c.enc, m = e.size, isMean = !!(m && c.fx(m).agg === 'mean'), fn = m ? (isMean ? 'mean' : addUp(c.fx(m).agg)) : null, col = e.color;
     var pairs = agg(c.rows, [e.from, e.to], m || e.from, m ? fn : 'count').filter(function (l) { return l.key[0] !== '' && l.key[1] !== '' && l.key[0] != null && l.key[1] != null; });
     if (!pairs.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No pairs to link'); return; }
     var seen = {}, links = [], idx = {}, names = [], deg = [], wt = [], colOf = {};
@@ -521,14 +521,15 @@
       var a = node(p.key[0]), b = node(p.key[1]), k2 = a < b ? a + '|' + b : b + '|' + a;
       deg[a]++; wt[a] += m ? p.v : 1;
       if (col) p.rows.forEach(function (r) { var v = r[col], nm = p.key[0]; colOf[nm] = !(nm in colOf) || colOf[nm] === v ? v : null; });   /* a node takes the colour only if all its own rows agree, the reverse rows of a pair included */
-      if (seen[k2]) { seen[k2].both = true; return; }   /* a pair listed both ways (borders, relatives) is one line */
-      seen[k2] = { a: a, b: b, v: m ? p.v : p.rows.length, rows: p.rows, key: p.key, cv: col ? p.rows[0][col] : undefined }; links.push(seen[k2]);
+      if (seen[k2]) { seen[k2].both = true; seen[k2].rows = seen[k2].rows.concat(p.rows); if (m && Math.abs(seen[k2].v - p.v) > 1e-6) seen[k2].asym = true; return; }   /* a pair listed both ways (borders, relatives) is one line; keep both rows and flag directed values */
+      seen[k2] = { a: a, b: b, v: m ? p.v : p.rows.length, rows: p.rows.slice(), key: p.key, cv: col ? p.rows[0][col] : undefined }; links.push(seen[k2]);
     });
+    if (isMean) names.forEach(function (_, i) { if (deg[i] > 0) wt[i] = wt[i] / deg[i]; });   /* a mean measure (life gap, income ratio) averages across a node's own links rather than summing */
     if (col) links.forEach(function (l) { var nm = names[l.b]; if (deg[l.b] > 0) return; if (!(nm in colOf)) colOf[nm] = l.cv; else if (colOf[nm] !== l.cv) colOf[nm] = null; });   /* only a node with no rows of its own borrows its links' colour */
-    names.forEach(function (nm, i) { if (!deg[i]) wt[i] = links.filter(function (l) { return l.a === i || l.b === i; }).reduce(function (s, l) { return s + (m ? l.v : 1); }, 0); });
+    names.forEach(function (nm, i) { if (!deg[i]) { var ls = links.filter(function (l) { return l.a === i || l.b === i; }); wt[i] = ls.reduce(function (s, l) { return s + (m ? l.v : 1); }, 0) / (isMean && ls.length ? ls.length : 1); } });
     var cats = col ? uniq(links.map(function (l) { return l.cv; }).concat(Object.keys(colOf).map(function (k) { return colOf[k]; })).filter(function (v) { return v != null && v !== ''; })) : [];
     c.catList = col && cats.length > 1 ? cats : null;
-    var key = [c.ds, e.from, e.to, names.length, links.length, names[0], names[names.length - 1]].join('~');
+    var key = [c.ds, e.from, e.to, c.mini ? 'm' : 'f', names.length, links.length, names[0], names[names.length - 1]].join('~');
     var L0 = c.mini ? 4 : c.L * .4 + 10, T0 = c.mini ? 4 : c.T + 8, W = c.W - L0 - (c.mini ? 4 : c.Rm + 10), H = c.H - T0 - (c.mini ? 4 : c.B * .5 + 8);
     var pos = netLayout(key, names, links, 1000, 1000 * H / Math.max(1, W), c.mini ? 80 : 260);
     var X = function (i) { return L0 + pos[i][0] * W; }, Y = function (i) { return T0 + pos[i][1] * H; };
@@ -540,25 +541,27 @@
     links.forEach(function (l) {
       var x0 = X(l.a), y0 = Y(l.a), x1 = X(l.b), y1 = Y(l.b), mx = (x0 + x1) / 2 + (y1 - y0) * .12, my = (y0 + y1) / 2 - (x1 - x0) * .12;
       mark(el('path', { d: 'M' + x0.toFixed(1) + ',' + y0.toFixed(1) + 'Q' + mx.toFixed(1) + ',' + my.toFixed(1) + ' ' + x1.toFixed(1) + ',' + y1.toFixed(1), fill: 'none', stroke: col ? ink(l.cv) : c.cat[0], 'stroke-opacity': c.mini ? .35 : .4, 'stroke-width': c.mini ? .6 : 1.2, class: 'netlink' }, lg), c,
-        { say: names[l.a] + (l.both ? ' ↔ ' : ' → ') + names[l.b] + (m ? ': ' + c.fy(l.v) : ''), filt: [e.from, names[l.a]], rows: l.rows, v: l.v, m: m || e.from }).__ends = [l.a, l.b];
+        { say: names[l.a] + (l.both && !l.asym ? ' ↔ ' : ' → ') + names[l.b] + (m ? ': ' + c.fy(l.v) : ''), filt: [e.from, names[l.a]], rows: l.rows, v: l.v, m: m || e.from }).__ends = [l.a, l.b];
     });
     var order = names.map(function (_, i) { return i; }).sort(function (a, b) { return wt[a] - wt[b]; });   /* big nodes on top */
     order.forEach(function (i) {
       var linked = links.filter(function (l) { return l.a === i || l.b === i; }).length;
       var nd = mark(el('circle', { cx: X(i).toFixed(1), cy: Y(i).toFixed(1), r: rad(i).toFixed(1), fill: ccol(i), stroke: 'var(--bg, #fff)', 'stroke-width': c.mini ? .4 : 1.2, class: 'pop netnode' }, g), c,
         { say: names[i] + ': ' + linked + ' link' + (linked === 1 ? '' : 's') + (m ? ', ' + c.fy(wt[i]) : '') + (col && colOf[names[i]] != null ? ' (' + colOf[names[i]] + ')' : ''),
-          filt: [e.from, names[i]], rows: c.rows.filter(function (r) { return r[e.from] === names[i] || r[e.to] === names[i]; }), v: wt[i], m: m || e.from, cat: col && colOf[names[i]] != null ? colOf[names[i]] : undefined });
+          filt: [deg[i] > 0 ? e.from : e.to, names[i]], rows: c.rows.filter(function (r) { return r[e.from] === names[i] || r[e.to] === names[i]; }), v: wt[i], m: m || e.from, cat: col && colOf[names[i]] != null ? colOf[names[i]] : undefined });
       nd.__net = { i: i, name: names[i] };
     });
     if (!c.mini) {   /* the busiest names are written; the rest say themselves on hover */
       var room = Math.max(6, Math.floor(c.W * c.H / 26000)), named = order.slice().reverse().slice(0, room), lab = el('g', { class: 'netlabels' }, g);
       named.forEach(function (i) { el('text', { x: (X(i) + rad(i) + 3).toFixed(1), y: (Y(i) + 4).toFixed(1), class: 'endl netl' }, lab, String(names[i]).length > 26 ? String(names[i]).slice(0, 25) + '…' : names[i]); });
-      g.addEventListener('pointerover', function (ev) {   /* fade the lines: everything but the hovered node's own links dims (Will's mind-map idea) */
+      var lightNode = function (ev) {   /* fade the lines: everything but the hovered or focused node's own links dims (Will's mind-map idea) */
         var t = ev.target; if (!t.__net) return; var me = t.__net.i;
         g.classList.add('netfocus');
         lg.querySelectorAll('.netlink').forEach(function (p) { var en = p.__ends || []; p.classList.toggle('on', en[0] === me || en[1] === me); });   /* by the node itself, never by its name inside another name (Sudan, South Sudan) */
-      });
-      g.addEventListener('pointerout', function (ev) { if (ev.target.__net) g.classList.remove('netfocus'); });
+      };
+      var clearNode = function (ev) { if (ev.target.__net) g.classList.remove('netfocus'); };
+      g.addEventListener('pointerover', lightNode); g.addEventListener('focusin', lightNode);
+      g.addEventListener('pointerout', clearNode); g.addEventListener('focusout', clearNode);
     }
   };
   /* R7-01: each node keeps its rows; v (the area) is the leaves' totals added up, val is the measure's own total at the node's grain
@@ -667,6 +670,8 @@
 
   /* views whose x is not time get a year: the latest, or the one the scrubber holds */
   function needsYear(ds, vizId, enc) {
+    var gk = ((R.grains || []).filter(function (g) { return g.dataset === ds; })[0] || {}).grain_kind;
+    if (gk && rule('no_scrub_grains', 'tall').split('|').indexOf(gk) >= 0) return null;   /* tall snapshot tables (wd-facts, gw-facts) carry metadata years, not a time-series grain */
     var t = fieldsOf(ds).filter(function (f) { return f.kind === 'time'; })[0];
     if (!t) return null;
     for (var k in enc) if (enc[k] === t.field) return null;

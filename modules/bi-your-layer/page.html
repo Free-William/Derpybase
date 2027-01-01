@@ -279,6 +279,11 @@ section.st{padding:22px 0 10px;scroll-margin-top:130px}
 .receipt{padding:14px 16px;margin-top:14px}
 .receipt ul{margin:6px 0 0 18px;padding:0}
 .receipt li{margin:2px 0}
+.beyond{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.beyond .panel{padding:14px 16px;border-left:3px solid var(--o-you)}
+.beyond h3{font-size:15px;margin:0 0 6px}
+.beyond p{margin:0 0 6px;color:#c9cfdd}
+@media (max-width:1100px){.beyond{grid-template-columns:1fr}}
 .receipt .refused li{color:var(--f-muted)}
 .next{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .next div{padding:10px 12px;border:1px solid var(--f-line);border-radius:8px;font-size:13px}
@@ -326,7 +331,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
     <div>
       <div class="kick">DERPYBase Studio · works with your Tableau or Power BI · invented data</div>
       <h1>Your semantic layer, <em>made more useful</em></h1>
-      <p>Bring the data source your team already has. See it as pictures, fill in what it's missing, lay out a dashboard, and save a file that opens in your own tool, every field name kept.</p>
+      <p>Bring the data source your team already has. See it as pictures, fill in what it's missing, lay out a dashboard, and save a file that opens in your own tool, every field name kept. Do all the work here and keep it there; for charts your tool can't draw, there's a free plugin.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
       <div class="tools" role="group" aria-label="Which tool's semantic layer">
@@ -427,6 +432,8 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
   <div class="saves" id="saves"></div>
   <div class="panel receipt" id="receipt"></div>
 </section>
+<!-- outside step 5 on purpose: step 5 stays inert until an import, and these two are worth reading before one (C103-F08) -->
+<section class="st beyond-st" aria-label="Beyond the files"><div class="beyond" id="beyond"></div></section>
 
 <div class="foot">Everything here is invented (SYNTHETIC): the Heronwood claims warehouse, its team's data source and model. Built from rows: <code>tiles.csv</code>, <code>layouts.csv</code>, and what <code>your_layer.py</code> read with bi-improve (T1b) and pbi-improve (P1b). The files are written in your browser by <code>writers.js</code>, a twin of those Python modules that the tests hold to the same output.</div>
 </main>

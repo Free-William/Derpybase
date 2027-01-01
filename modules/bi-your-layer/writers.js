@@ -80,6 +80,7 @@
     if (k.length >= 2 && k.startsWith('"') && k.endsWith('"')) return k;
     return `"${k.replace(/"/g, '""')}"`;
   }
+  const XML_BAD = /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/;
   function checkValueT(attr, v) {
     if (typeof v === 'string') v = v.trim();
     if (attr === 'hidden') {
@@ -87,16 +88,27 @@
       if (['true', 'false'].includes(String(v).toLowerCase())) return [String(v).toLowerCase() === 'true', null];
       return [null, `hidden takes true or false, not ${v}`];
     }
-    if (attr === 'position') { const n = Number(v); return v === '' || v == null || isNaN(n) ? [null, `position takes a number, not ${v}`] : [n, null]; }
+    if (attr === 'position') {
+      if (typeof v === 'boolean' || v === '' || v == null) return [null, `position takes a number, not ${v}`];
+      if (typeof v === 'string' && /^[-+]?0[xXbBoO]/.test(v)) return [null, `position takes a number, not ${v}`];
+      const n = Number(v);
+      return Number.isFinite(n) ? [n, null] : [null, `position takes a finite number, not ${v}`];
+    }
     if (attr === 'value_labels') {
       if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return [null, 'value_labels takes a JSON object']; } }
       if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.values(v).every(x => typeof x === 'string')) return [null, 'value_labels takes a JSON object of key to label'];
-      return [Object.fromEntries(Object.entries(v).map(([k, x]) => [String(k), x])), null];
+      const out = Object.fromEntries(Object.entries(v).map(([k, x]) => [String(k), x]));
+      if (Object.entries(out).some(([k, x]) => XML_BAD.test(k) || XML_BAD.test(x))) return [null, "value_labels holds a control character an XML file can't carry"];
+      return [out, null];
     }
-    if (attr === 'levels') return Array.isArray(v) && v.every(x => typeof x === 'string') ? [v, null] : [null, 'levels takes a list of field names'];
+    if (attr === 'levels') {
+      if (!Array.isArray(v) || !v.length || !v.every(x => typeof x === 'string' && x.trim())) return [null, 'levels takes a non-empty list of field names'];
+      if (v.some(x => XML_BAD.test(x) || /[\r\n]/.test(x))) return [null, "levels holds a character an XML file can't carry"];
+      return [v, null];
+    }
     if (typeof v !== 'string' || !v.trim()) return [null, `${attr} takes text`];
     // a .tds is XML 1.0: these characters can't be written, and Tableau would refuse the file (C103-F08; twin of improve.check_value)
-    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(v)) return [null, `${attr} holds a control character an XML file can't carry`];
+    if (XML_BAD.test(v)) return [null, `${attr} holds a control character an XML file can't carry`];
     if ((attr === 'caption' || attr === 'folder') && /[\r\n]/.test(v)) return [null, `${attr} is one line`];
     return [v, null];
   }
@@ -175,13 +187,25 @@
         rep.refused.push({subject: 'field:' + n, attr: 'hidden', why: `a sheet in this workbook uses [${n}]; hiding it would break that sheet`}); delete w.hidden;
       }
     }
+    // C118-F03: reserve unchanged visible captions first so an earlier rename can never hijack a later field's caption
     const caps = {};
+    const changing = [];
     inv.fields.forEach(f => {
       const w = want.get(f.name) || {};
       if (('hidden' in w ? w.hidden : f.hidden) === true) return;
-      let cap = 'caption' in w ? w.caption : (f.caption || f.name);
-      if (cap in caps) { rep.refused.push({subject: 'field:' + f.name, attr: 'caption', why: `caption '${cap}' is already used by [${caps[cap]}]`}); delete w.caption; cap = f.caption || f.name; }
-      caps[cap] = f.name;
+      const baseCap = f.caption || f.name;
+      if ('caption' in w && w.caption !== baseCap) changing.push([f, w, baseCap]);
+      else if (!(baseCap in caps)) caps[baseCap] = f.name;
+    });
+    changing.forEach(([f, w, baseCap]) => {
+      const cap = w.caption;
+      if (cap in caps) {
+        rep.refused.push({subject: 'field:' + f.name, attr: 'caption', why: `caption '${cap}' is already used by [${caps[cap]}]`});
+        delete w.caption;
+        if (!(baseCap in caps)) caps[baseCap] = f.name;
+      } else {
+        caps[cap] = f.name;
+      }
     });
     const cols = {}; kids(ds).filter(c => baseTag(c.tagName) === 'column' && c.tagName === 'column').forEach(c => { cols[unbr(c.getAttribute('name'))] = c; });
     inv.fields.forEach(f => {
@@ -318,27 +342,141 @@
     return m ? [m[1], m[2]] : ['', ''];
   }
   const qn = name => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`);
+  const TMDL_BOOL_FLAGS = new Set([
+    'isHidden', 'isPrivate', 'isKey', 'isNullable', 'isUnique',
+    'isNameInferred', 'isDataTypeInferred', 'isAvailableInMdx',
+    'isDefaultLabel', 'isDefaultImage', 'isSimpleMeasure',
+    'keepUniqueRows', 'showAsVariationsOnly', 'isActive',
+    'relyOnReferentialIntegrity', 'isDefault',
+  ]);
+  const AMBIGUOUS_WHY = 'expression boundary is ambiguous; edit held to avoid splitting DAX';
+  function daxScan(text) {
+    let par = 0, brc = 0, inBrk = false, inBlock = false, i = 0, quote = null;
+    const out = [], n = text.length;
+    while (i < n) {
+      const ch = text[i];
+      if (quote) {
+        if (ch === quote) {
+          if (i + 1 < n && text[i + 1] === quote) { i += 2; continue; }
+          out.push(ch); quote = null;
+        }
+        i++; continue;
+      }
+      if (inBrk) {
+        if (ch === ']') {
+          if (i + 1 < n && text[i + 1] === ']') { i += 2; continue; }
+          out.push(ch); inBrk = false;
+        }
+        i++; continue;
+      }
+      if (ch === "'" || ch === '"') { quote = ch; out.push(ch); i++; continue; }
+      if (ch === '[') { inBrk = true; out.push(ch); i++; continue; }
+      if ((ch === '/' && text[i + 1] === '/') || (ch === '-' && text[i + 1] === '-')) {
+        const nl = text.indexOf('\n', i + 2);
+        if (nl < 0) break;
+        out.push('\n'); i = nl + 1; continue;
+      }
+      if (ch === '/' && text[i + 1] === '*') {
+        const end = text.indexOf('*/', i + 2);
+        out.push(' ');
+        if (end < 0) { inBlock = true; break; }
+        i = end + 2; continue;
+      }
+      if (ch === '(') par++;
+      else if (ch === ')' && par > 0) par--;
+      else if (ch === '{') brc++;
+      else if (ch === '}' && brc > 0) brc--;
+      out.push(ch);
+      i++;
+    }
+    return [par > 0 || inBrk || brc > 0 || inBlock || quote !== null, out.join('')];
+  }
+  function daxIncomplete(text) {
+    if (!text) return false;
+    const [openCtx, cleaned] = daxScan(text);
+    if (openCtx) return true;
+    const tail = cleaned.trimEnd();
+    if (/\bRETURN\s*$/i.test(tail)) return true;
+    if (/(?:&&|\|\||[+\-*/^&=<>!,]|\b(?:IN|NOT))\s*$/i.test(tail)) return true;
+    return false;
+  }
+  function isTmdlPropOrDecl(line, d) {
+    const stripped = line.replace(/\r$/, '');
+    if (depth(stripped) !== d + 1) return false;
+    const body = stripped.replace(/^\t+/, '');
+    if (body.startsWith('///')) return true;
+    if (DECL.test(stripped)) return true;
+    if (/^[A-Za-z][A-Za-z0-9_]*:(?!=)/.test(body)) return true;
+    const bm = /^([A-Za-z][A-Za-z0-9_]*)[ \t]*$/.exec(body);
+    return !!(bm && TMDL_BOOL_FLAGS.has(bm[1]));
+  }
   function parseObjects(lines) {
     const objs = []; let i = 0; const n = lines.length;
     while (i < n) {
       const line = lines[i], m = line.match(DECL);
       if (!m || line.trim().startsWith('///')) {
         const st = line.replace(/\s+$/, '');
-        if (st.endsWith('=') || st.endsWith('```')) {
+        if (st.endsWith('=') || st.endsWith('```') || /^\t*(?:source|expression)\s*=\s*\S/.test(st)) {
           const d0 = depth(line); i++;
           if (st.endsWith('```')) { while (i < n && lines[i].trim() !== '```') i++; i++; }
-          else { while (i < n && (!lines[i].trim() || depth(lines[i]) > d0)) i++; }
+          else { while (i < n && (!lines[i].trim() || depth(lines[i]) > d0 || (depth(lines[i]) === d0 && lines[i].trim() === 'in'))) i++; }
           continue;
         }
         i++; continue;
       }
       const d = m[1].length, kind = m[2];
       const [name, after] = m[3] ? tname(m[3]) : ['', ''];
-      let expr = null, j = i + 1;
+      let expr = null, ambiguousExpr = false, j = i + 1;
       if (after.includes('=')) {
         const first = after.split('=').slice(1).join('=').trim();
         if (first.startsWith('```')) { const body = []; while (j < n && lines[j].trim() !== '```') { body.push(lines[j]); j++; } j++; expr = body.map(x => x.trim()).join('\n'); }
-        else if (first) expr = first;
+        else if (first) {
+          if (['measure', 'column', 'expression', 'calculationItem'].includes(kind)) {
+            let kNext = j;
+            while (kNext < n && !lines[kNext].trim()) kNext++;
+            let startsCont = false;
+            if (kNext < n) {
+              const nd = depth(lines[kNext]);
+              startsCont = nd >= d + 2
+                || (nd === d + 1 && !isTmdlPropOrDecl(lines[kNext], d))
+                || (nd === d && ')]}'.includes(lines[kNext].trim()[0]) && !DECL.test(lines[kNext]));
+            }
+            if (startsCont) {
+              const body = [first];
+              while (j < n) {
+                const ln = lines[j], stLn = ln.trim();
+                if (!stLn) { body.push(ln); j++; continue; }
+                const ld = depth(ln);
+                if (ld >= d + 2) { body.push(ln); j++; continue; }
+                if (ld === d + 1 && !isTmdlPropOrDecl(ln, d)) { body.push(ln); j++; continue; }
+                if (ld === d && ')]}'.includes(stLn[0]) && !DECL.test(ln)) { body.push(ln); j++; continue; }
+                break;
+              }
+              while (body.length && !body[body.length - 1].trim()) { body.pop(); j--; }
+              expr = body.map(x => x.trim()).join('\n');
+            } else {
+              expr = first;
+            }
+            if (daxIncomplete(expr)) {
+              ambiguousExpr = true;
+            } else {
+              let sNext = j;
+              while (sNext < n && !lines[sNext].trim()) sNext++;
+              if (sNext < n && depth(lines[sNext]) === d + 1) {
+                const bm = /^([A-Za-z][A-Za-z0-9_]*)[ \t]*$/.exec(lines[sNext].replace(/\r$/, '').replace(/^\t+/, ''));
+                if (bm && TMDL_BOOL_FLAGS.has(bm[1])) {
+                  const vars = new Set();
+                  const [, cleanedExpr] = daxScan(expr);
+                  const vre = /\bVAR\s+([A-Za-z_][A-Za-z0-9_]*)\b/gi;
+                  let vm; while ((vm = vre.exec(cleanedExpr))) vars.add(vm[1].toLowerCase());
+                  if (vars.has(bm[1].toLowerCase())) ambiguousExpr = true;
+                }
+              }
+            }
+          } else {
+            expr = first;
+          }
+        }
         else {
           const body = [];
           while (j < n && (!lines[j].trim() || depth(lines[j]) >= d + 2)) { body.push(lines[j]); j++; }
@@ -352,10 +490,18 @@
       let end = exprEnd;
       while (end < n && (!lines[end].trim() || depth(lines[end]) > d)) end++;
       while (end > exprEnd && !lines[end - 1].trim()) end--;
-      const props = {}, pre = new RegExp(`^\\t{${d + 1}}([A-Za-z]+)(?::\\s*(.*))?$`);
-      for (let x = exprEnd; x < end; x++) { const pm = lines[x].match(pre); if (pm) props[pm[1]] = [x, pm[2] === undefined ? null : pm[2]]; }
-      const dl = []; for (let x = k + 1; x < i; x++) dl.push(lines[x].replace(/^\t*\/\/\/ ?/, ''));
-      objs.push({kind, name, depth: d, decl: i, desc_from: k + 1, expr, expr_end: exprEnd, end, props, description: dl.join('\n') || null});
+      const props = {}, pre = new RegExp(`^\\t{${d + 1}}([A-Za-z][A-Za-z0-9_]*)(?::\\s*(.*)|[ \\t]*)$`);
+      for (let x = exprEnd; x < end; x++) {
+        const pm = lines[x].replace(/\r$/, '').match(pre);
+        if (pm) {
+          let v = pm[2] === undefined ? null : pm[2];
+          if (v === null && !TMDL_BOOL_FLAGS.has(pm[1])) continue;
+          if ((pm[1] === 'dataType' || pm[1] === 'summarizeBy') && v !== null) v = v.replace(/[ \t]+$/, '');
+          props[pm[1]] = [x, v];
+        }
+      }
+      const dl = []; for (let x = k + 1; x < i; x++) dl.push(lines[x].replace(/\r$/, '').replace(/^\t*\/\/\/ ?/, ''));
+      objs.push({kind, name, depth: d, decl: i, desc_from: k + 1, expr, expr_end: exprEnd, end, props, ambiguous_expr: ambiguousExpr, description: dl.join('\n') || null});
       i = exprEnd > i + 1 ? exprEnd : i + 1;
     }
     return objs;
@@ -363,9 +509,24 @@
   YLW.parseObjects = parseObjects;
   const children = (objs, p) => objs.filter(o => o.depth === p.depth + 1 && p.decl < o.decl && o.decl < p.end);
   function parseSubject(s) {
-    const m = s.match(/^(table|column|measure|hierarchy):(.+?)(?:\[(.+)\])?$/);
-    if (!m) throw new Error(`not a subject: ${s}`);
-    return [m[1], m[2], m[3] === undefined ? null : m[3]];
+    const colon = s.indexOf(':');
+    const kind = colon >= 0 ? s.slice(0, colon) : '', rest = colon >= 0 ? s.slice(colon + 1) : '';
+    if (!['table', 'column', 'measure', 'hierarchy'].includes(kind) || !rest) throw new Error(`not a subject: ${s}`);
+    if (kind === 'table') return [kind, rest, null];
+    if (rest.endsWith(']')) {
+      let bal = 0;
+      for (let i = rest.length - 1; i >= 0; i--) {
+        if (rest[i] === ']') bal++;
+        else if (rest[i] === '[') {
+          bal--;
+          if (bal === 0) {
+            if (i > 0 && i < rest.length - 2) return [kind, rest.slice(0, i), rest.slice(i + 1, -1)];
+            break;
+          }
+        }
+      }
+    }
+    return [kind, rest, null];
   }
   const SUMMARIZE = ['none', 'sum', 'count', 'distinctCount', 'min', 'max', 'average'];
   function checkValueP(attr, v) {
@@ -395,7 +556,9 @@
     const want = new Map();
     const put = (s, a, v) => { if (!want.has(s)) want.set(s, {}); want.get(s)[a] = v; };
     for (const [s, attrs] of cur) {
-      for (const [a, r] of attrs) {
+      const ordered = [...attrs.entries()];
+      if (attrs.has('levels') && attrs.has('folder')) ordered.sort((x, y) => (x[0] === 'levels' ? -1 : y[0] === 'levels' ? 1 : 0));
+      for (const [a, r] of ordered) {
         if (a.startsWith('_') || r.origin === 'powerbi') continue;
         if (a === 'suggested_name') { rep.refused.push({subject: s, attr: a, why: "a rename breaks every report that uses the field, so it's the owner's change to make in Desktop"}); continue; }
         if (!WRITABLE_P.includes(a)) { rep.refused.push({subject: s, attr: a, why: 'not a writable attribute'}); continue; }
@@ -415,7 +578,7 @@
             if (bad.length) { rep.refused.push({subject: s, attr: a, why: `no column ${bad[0]} in ${tn}`}); continue; }
           } else if (a !== 'folder') { rep.refused.push({subject: s, attr: a, why: 'a hierarchy takes levels and folder'}); continue; }
           else if (hv && hv.folder === v) continue;
-          else if (!hv && !(attrs.get('levels') && attrs.get('levels').status === 'approved')) { rep.refused.push({subject: s, attr: a, why: `no hierarchy ${name} in ${tn}, and no approved levels to make one`}); continue; }
+          else if (!hv && !(want.has(s) && 'levels' in want.get(s))) { rep.refused.push({subject: s, attr: a, why: `no hierarchy ${name} in ${tn}, and no approved levels to make one`}); continue; }
           put(s, a, v); continue;
         }
         const items = kind === 'column' ? t.columns : kind === 'measure' ? t.measures : null;
@@ -451,6 +614,7 @@
       const d = o.depth;
       for (const [a, v] of Object.entries(attrs)) {
         if (a === 'description') { ops.push([o.desc_from, 'replace_range', [o.decl, descBlock(v, d)]]); continue; }
+        if (o.ambiguous_expr) continue;
         const prop = PROP[a];
         if (prop in o.props) { const idx = o.props[prop][0], line = propLine(a, v, d); ops.push(line === null ? [idx, 'delete', null] : [idx, 'replace', line]); }
         else { const line = propLine(a, v, d); if (line !== null) ops.push([o.expr_end, 'insert', [line]]); }
@@ -495,10 +659,25 @@
       const ch = byT.get(t.name);
       if (!ch) return;
       const p = def + t.file.replace(/\\/g, '/');
-      out[p] = editTable(files[p], t.name, ch);
-      [...ch.keys()].sort().forEach(s => Object.keys(ch.get(s)).sort().forEach(a => {
-        rep.changed.push({subject: s, attr: a, value: ch.get(s)[a]});
-        if (a === 'hidden' && ch.get(s)[a]) rep.hidden.push(s);
+      const objs = parseObjects(files[p].split('\n'));
+      const top = objs.find(o => o.depth === 0 && ['table', 'calculationGroup'].includes(o.kind));
+      const kids = new Map(children(objs, top).map(x => [`${x.kind}|${x.name}`, x]));
+      const filtered = new Map();
+      for (const [s, attrs] of ch) {
+        const [kind, , name] = parseSubject(s);
+        const o = kind === 'table' ? top : kids.get(`${kind}|${name}`);
+        const kept = {};
+        for (const [a, v] of Object.entries(attrs)) {
+          if (a !== 'description' && o && o.ambiguous_expr) rep.refused.push({subject: s, attr: a, why: AMBIGUOUS_WHY});
+          else kept[a] = v;
+        }
+        if (Object.keys(kept).length) filtered.set(s, kept);
+      }
+      if (!filtered.size) return;
+      out[p] = editTable(files[p], t.name, filtered);
+      [...filtered.keys()].sort().forEach(s => Object.keys(filtered.get(s)).sort().forEach(a => {
+        rep.changed.push({subject: s, attr: a, value: filtered.get(s)[a]});
+        if (a === 'hidden' && filtered.get(s)[a]) rep.hidden.push(s);
       }));
     });
     return {files: out, rep};
@@ -517,7 +696,7 @@
   }
   // dash = {title, slots: [[x, y, w, h] in 0..1], sheets: [worksheet name per slot]}
   YLW.dashboardTitle = function (title, sheetNames) {
-    let t = (title || '').trim() || 'Dashboard';
+    let t = (title || '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '').trim() || 'Dashboard';
     while (sheetNames.includes(t)) t += ' (dashboard)';
     return t;
   };

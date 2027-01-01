@@ -104,3 +104,20 @@ body[data-look=arcade] .trwhen{background:transparent;backdrop-filter:blur(6px)}
 body[data-look=arcade] .trthread.lit{stroke:var(--acc)}
 @media (prefers-reduced-motion:reduce){.trace.in,.trace.out,.trdetail.on,.trev.st-reality .trdot,.lcitem.hot b::before{animation:none}.trev,.trpt,.trgroup,.lcitem{transition:none}}
 body.less .trace.in,body.less .trace.out,body.less .trev.st-reality .trdot{animation:none}
+/* the opening beside the tape (rows/traceopen.csv): the view makes room for the tape instead of sitting under it */
+body.trace-tape[data-side=left] #stage{right:calc(min(440px,46vw) + 20px)}
+body.trace-board[data-side=left] #stage{bottom:calc(min(54vh,520px) + 14px)}
+.tropen{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.tropen .tropenb{border:0 !important;border-radius:0 !important}
+.tropen .tropenb.on{background:#d99a3a;color:#1f1a17;font-weight:650}
+.trfocus circle{fill:none;stroke:#d99a3a;stroke-width:2.5}
+.trfocus circle.wave{stroke-width:2;animation:trWave 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.trfocus text{font-size:12.5px;font-weight:650;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+@keyframes trWave{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+@media (prefers-reduced-motion: reduce){.trfocus circle.wave{animation:none;opacity:0}}
+body.less .trfocus circle.wave{animation:none;opacity:0}
+/* while the camera moves, words would swell with the zoom: they wait and fade in as it lands; rings keep their line width */
+#view text{transition:opacity 260ms var(--ease,ease)}
+#view.camera text{opacity:0}
+#view.camera .trfocus circle{vector-effect:non-scaling-stroke}
+.trfocus circle{vector-effect:non-scaling-stroke}

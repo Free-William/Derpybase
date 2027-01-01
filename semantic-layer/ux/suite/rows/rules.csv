@@ -17,3 +17,4 @@ start_dataset,wd-year,"Studio opens on real data with depth: every country and y
 synthetic_page,https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md,Every mention of synthetic data links to how we make it and the busters it carries (Will 12-18)
 no_scrub_grains,tall,"Tall snapshot tables (wd-facts, gw-facts) carry metadata year columns (as_of, first_seen) that are not the row grain; auto-slicing to the latest year drops 65-97% of facts"
 zone_lead,25,"Will (12-28): an object's options depend on the screen zone it sits in. An option whose heading leads in that zone gains this much, so the zone's own options get the big buttons."
+panel_side,left,"Will (2027-01-01): the panel with the semantic layers, fields and format tabs sits on the left like Tableau, so the layers stop being buried; Look › Panel on the right moves it back"

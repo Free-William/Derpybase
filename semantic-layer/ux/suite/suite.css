@@ -600,3 +600,39 @@ body[data-calm="1"] .lychip .lydot{animation:none!important}
 /* the session's Derpish program (actions.js sayDerpish) */
 .dsession{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:12px}
 .dsession summary{cursor:pointer;font-weight:600}.dsession ol{margin:6px 0;padding-left:20px}.dsession li{margin:0 0 6px}.dsession li small{color:var(--sub)}
+
+/* Panel side (Will, 2027-01-01: "put the Semantic Layer and the UX editing tabs on the left side, like Tableau").
+   rows/rules.csv panel_side picks the side; Look › Panel on the right swaps it (remembered as suite.side). */
+body[data-side=left] #stage{left:var(--panel);right:0;transition:left var(--ms) var(--ease)}
+body[data-side=left] #panel{left:0;right:auto;border-left:0;border-right:1px solid var(--line)}
+body[data-side=left][data-panel=rail] #panel:hover{box-shadow:12px 0 40px rgba(0,0,0,.25)}
+body[data-side=left] .trace.take-board{left:calc(var(--panel) + 10px);right:10px}
+body[data-side=left] .vx.vx-nova{right:10px}
+@media (prefers-reduced-motion: reduce){body[data-side] #stage,body[data-side] #panel{transition:none}}
+/* Which semantic layers connect (Will, 2027-01-01: "if people can pick more than one we need to show if they're connected or not").
+   Bridges are rows/bridges.csv; the two takes are rows/layertakes.csv (map, list). */
+.lylink{font-style:normal;font-size:11px;line-height:1;margin-left:1px}
+.lylink.yes{color:var(--ly);font-weight:700}.lylink.no{color:var(--sub)}.lylink.could{color:var(--sub);opacity:.75}
+.lychip:hover .lylink.could{opacity:1;color:var(--ly)}
+.lyconn{margin:8px 0 4px;padding:6px;border:1px solid var(--line);border-radius:var(--r,6px);background:color-mix(in srgb,var(--acc) 4%,transparent)}
+.lytakes{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:4px}
+.lytake{border:0;background:transparent;color:var(--ink);font:inherit;font-size:11px;padding:2px 9px;cursor:pointer}
+.lytake.on{background:var(--acc);color:var(--bg)}.lytake:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.lymap{display:block;overflow:visible}
+.lyline{stroke:var(--acc);stroke-width:3;stroke-linecap:round;opacity:.35}
+.lyflow{stroke:var(--acc);stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round;animation:lyflow 1.4s linear infinite}
+@keyframes lyflow{to{stroke-dashoffset:-24}}
+.lyelab{font-size:10.5px;font-weight:650;fill:var(--ink);paint-order:stroke;stroke:var(--panelbg,#fff);stroke-width:4px;stroke-linejoin:round}
+.lynode{cursor:pointer;outline:none}.lynode .lydotb{fill:var(--ly);stroke:var(--panelbg,#fff);stroke-width:2;transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.lynode:hover .lydotb,.lynode:focus-visible .lydotb{transform:scale(1.25)}
+.lynode.cur .lydotb{stroke:var(--ink);stroke-width:2.5}
+.lynode .lyhalo{fill:none;stroke:var(--sub);stroke-width:1.5;stroke-dasharray:4 4}
+.lynode.lone .lydotb{opacity:.6}
+.lynlab{font-size:10.5px;fill:var(--ink)}.lynode.lone .lynlab{fill:var(--sub);font-style:italic}
+.lymeet.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body[data-look=arcade] .lyline{opacity:.6;filter:drop-shadow(0 0 4px var(--acc))}
+@media (prefers-reduced-motion: reduce){.lyflow{animation:none}}
+body[data-calm="1"] .lyflow{animation:none}
+.lyline{fill:none}.lyflow{fill:none}
+.lyhub{fill:var(--acc);stroke:var(--panelbg,#fff);stroke-width:2}
+.lyalone{font-size:10px;fill:var(--sub);font-style:italic}

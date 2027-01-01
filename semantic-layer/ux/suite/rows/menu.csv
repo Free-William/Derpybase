@@ -8,6 +8,7 @@ View,palette,Everything I can do here…,/,palette,"The universal list for whate
 View,undo,Undo,Ctrl+Z,undo,"One step back"
 View,clear,Clear filters,,clear,"Show every row again"
 Look,looks,,,looks,"Pick how the suite looks and moves"
+Look,side,Panel on the right,,side,"The fields, layers and format panel sits on the left like Tableau; tick this to move it to the right (remembered)"
 Look,motion,Reduce motion,,motion,"Turns every slide and spring off (also follows your system setting)"
 Look,sound,Sound,,sound,"Soft clicks on drops and picks; off until you turn it on, and remembered"
 Look,engines,Engines…,,engines,"What this device can do (WebAssembly, WebGPU, WebGL), which engine adds up and draws, a switch per job and a race on this data"

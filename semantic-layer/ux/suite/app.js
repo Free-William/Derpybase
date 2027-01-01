@@ -12,6 +12,7 @@
   var st = {
     ds: qs.get('ds') || (window.SUITE_ROWS && (SUITE_ROWS.rules || []).filter(function (r) { return r.rule === 'start_dataset'; }).map(function (r) { return r.value; })[0]) || 'school',   /* rows/rules.csv start_dataset */ viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
     look: qs.get('look') || store.getItem('suite.look') || 'desk', panel: store.getItem('suite.panel') || 'open', tab: 'fields',
+    side: qs.get('side') === 'left' || qs.get('side') === 'right' ? qs.get('side') : store.getItem('suite.side') || ((window.SUITE_ROWS && (SUITE_ROWS.rules || []).filter(function (r) { return r.rule === 'panel_side'; }).map(function (r) { return r.value; })[0]) || 'left'),   /* rows/rules.csv panel_side: left like Tableau (Will, 2027-01-01), Look › Panel on the right swaps it */
     pin: store.getItem('suite.pin') === '1', sound: !!(window.FEEL && window.FEEL.sound),
     calm: store.getItem('suite.motion') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches,
     ext: {},   /* OS/VW: select.js, filters.js, views.js, dash.js keep their state here so undo, URL and saved states carry it */
@@ -58,7 +59,7 @@
     L.vars.split(';').forEach(function (kv) { var i = kv.indexOf(':'); if (i > 0) root.style.setProperty(kv.slice(0, i).trim(), kv.slice(i + 1).trim()); });
     root.style.setProperty('--ease', L.ease); root.style.setProperty('--ms', (st.calm ? 0 : +L.ms) + 'ms');
     document.body.dataset.look = L.id; document.body.dataset.calm = st.calm ? '1' : '0';
-    document.body.dataset.panel = st.panel; document.body.dataset.pin = st.pin ? '1' : '0'; document.body.dataset.mode = st.mode;
+    document.body.dataset.panel = st.panel; document.body.dataset.side = st.side; document.body.dataset.pin = st.pin ? '1' : '0'; document.body.dataset.mode = st.mode;
     store.setItem('suite.look', st.look);
   }
 
@@ -81,7 +82,7 @@
           OB.of('zonecue').forEach(function (e) { var q = OB.rec(e); item(list, (zq() === q.id ? '● ' : '○ ') + q.label, '', q.about, function () { SUITE_ACTIONS.zones.setCue(q.id); buildMenu(); toast(q.label); }); }); return; }
         if (m.do === 'mode') { [['use', 'Use: explore the data', 'Right-click follows the data: filters, drill, why, lineage, likely next steps'], ['edit', 'Edit: arrange the suite', 'Right-click a field, shelf, menu or the view to rename, group, hide or give it a key']].forEach(function (x) { item(list, (st.mode === x[0] ? '● ' : '○ ') + x[1], x[0] === 'edit' ? 'E' : '', x[2], function () { setMode(x[0]); }); }); return; }
         if (m.do === 'looks') { R.looks.forEach(function (L) { item(list, (st.look === L.id ? '● ' : '○ ') + L.title, '', L.about, function () { setLook(L.id); }); }); return; }
-        var label = m.label + (m.do === 'motion' ? (st.calm ? ' ✓' : '') : m.do === 'sound' ? (st.sound ? ': on' : ': off') : m.do === 'pinmenu' ? (st.pin ? ' ✓' : '') : '');
+        var label = m.label + (m.do === 'motion' ? (st.calm ? ' ✓' : '') : m.do === 'sound' ? (st.sound ? ': on' : ': off') : m.do === 'pinmenu' ? (st.pin ? ' ✓' : '') : m.do === 'side' ? (st.side === 'right' ? ' ✓' : '') : '');
         item(list, label, m.key, m.about, function () { act(m.do); });
       });
     });
@@ -156,11 +157,12 @@
     if (what === 'motion') { st.calm = !st.calm; store.setItem('suite.motion', st.calm ? 'off' : 'on'); applyLook(); buildMenu(); return toast(st.calm ? 'Motion reduced' : 'Motion on'); }
     if (what === 'sound') { st.sound = !st.sound; if (window.FEEL) window.FEEL.setSound(st.sound); buildMenu(); return toast(st.sound ? 'Sound on (soft clicks)' : 'Sound off'); }
     if (what === 'panel') { st.panel = st.panel === 'open' ? 'rail' : 'open'; store.setItem('suite.panel', st.panel); applyLook(); return setTimeout(paint, st.calm ? 0 : 260); }
+    if (what === 'side') { st.side = st.side === 'left' ? 'right' : 'left'; store.setItem('suite.side', st.side); applyLook(); buildMenu(); blip('drop'); toast(st.side === 'left' ? 'Panel on the left, like Tableau' : 'Panel on the right'); return setTimeout(paint, st.calm ? 0 : 260); }
     if (what === 'pinmenu') { st.pin = !st.pin; store.setItem('suite.pin', st.pin ? '1' : '0'); applyLook(); buildMenu(); return showMenu(true); }
     if (what === 'palette') return SUITE_ACTIONS.palette();
     if (what === 'mode') { tmpMode = null; return setMode(st.mode === 'edit' ? 'use' : 'edit'); }
     if (what === 'gallery') { location.href = 'gallery.html'; return; }
-    if (what === 'reset') { st.look = 'desk'; st.panel = 'open'; st.pin = true; st.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ['suite.look', 'suite.panel', 'suite.motion'].forEach(function (k) { store.setItem(k, ''); }); store.setItem('suite.pin', '1'); applyLook(); buildMenu(); showMenu(true); paint(); return toast('Back to the plain look and layout'); }
+    if (what === 'reset') { st.look = 'desk'; st.panel = 'open'; st.pin = true; st.side = S.rule('panel_side', 'left'); st.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ['suite.look', 'suite.panel', 'suite.motion', 'suite.side'].forEach(function (k) { store.setItem(k, ''); }); store.setItem('suite.pin', '1'); applyLook(); buildMenu(); showMenu(true); paint(); return toast('Back to the plain look and layout'); }
   }
   /* R8-01: an authoring step offered in Use (rows/direct.csv, the quick strip) is a temporary Edit: the mode the person was in comes back when the card or editor closes (save, cancel, Escape) */
   var tmpMode = null;

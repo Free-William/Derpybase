@@ -1,0 +1,3 @@
+id,order,label,glyph,about
+map,1,Map,◉,"The layers that are on drawn as a small network: a line for every field two of them share, with the field named on it, and a broken ring round a layer that shares nothing with the rest"
+list,2,List,☰,"The same facts as lines of text under the chips: which layers meet and on what, and which stand alone"

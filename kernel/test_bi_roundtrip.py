@@ -2849,6 +2849,186 @@ class C97Round3Review(unittest.TestCase):
         self.assertFalse(any("takes the narrowest" in n for n in notes), notes)
         self.assertTrue(any("amount_dim" in n for n in notes), notes)
 
+    def test_c118_f01_tmdl_multiline_dax_and_same_line_m_source(self):
+        """C118-F01: parse_tmdl preserves multi-line DAX starting on the '=' line and same-line `source = let`."""
+        tmdl = (
+            "table fct_sales\n"
+            "\tcolumn amount\n\t\tdataType: double\n\t\tsourceColumn: amount\n\n"
+            "\tmeasure 'Net Margin' = DIVIDE(\n"
+            "\t\tSUM(fct_sales[amount]),\n"
+            "\t\tCOUNTROWS(fct_sales)\n"
+            "\t)\n"
+            "\t\tformatString: 0.0%\n\n"
+            "\tpartition fct_sales = m\n\t\tmode: import\n"
+            "\t\tsource = let\n\t\t\tSource = 1\n\t\tin\n\t\t\tSource\n"
+        )
+        parsed = b.parse_tmdl(tmdl)["model"]["tables"][0]
+        m = parsed["measures"][0]
+        self.assertIn("COUNTROWS(fct_sales)", m["expression"])
+        self.assertEqual(m.get("formatString"), "0.0%")
+        self.assertIn("Source = 1", parsed["partitions"][0]["source"]["expression"])
+
+    def test_c118_f01_tmdl_bare_dax_words_blank_continuations_and_genuine_ishidden(self):
+        """C118 v2: bare DAX words (RETURN/Total), blank lines after 'DIVIDE(', and genuine isHidden flags."""
+        tmdl = (
+            "table Sales\n"
+            "\tcolumn Amount\n\t\tdataType: double\n\t\tsourceColumn: Amount\n\n"
+            "\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n\n"
+            "\tmeasure BlankDivide = DIVIDE(\n"
+            "\n"
+            "\t\tSUM(Sales[Amount]),\n"
+            "\t\tCOUNTROWS(Sales)\n"
+            "\t)\n"
+            "\t\tlineageTag: 22222222-2222-2222-2222-222222222222\n\n"
+            "\tmeasure HiddenMargin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 33333333-3333-3333-3333-333333333333\n\n"
+            "\tmeasure SimpleWithBlank = SUM(Sales[Amount])\n"
+            "\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 44444444-4444-4444-4444-444444444444\n"
+        )
+        ms = {m["name"]: m for m in b.parse_tmdl(tmdl)["model"]["tables"][0]["measures"]}
+        self.assertEqual(ms["Margin"]["expression"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertNotIn("RETURN", ms["Margin"])
+        self.assertNotIn("Total", ms["Margin"])
+        self.assertEqual(ms["Margin"]["lineageTag"], "11111111-1111-1111-1111-111111111111")
+        self.assertIn("SUM(Sales[Amount]),", ms["BlankDivide"]["expression"])
+        self.assertIn("COUNTROWS(Sales)", ms["BlankDivide"]["expression"])
+        self.assertEqual(ms["BlankDivide"]["lineageTag"], "22222222-2222-2222-2222-222222222222")
+        self.assertEqual(ms["HiddenMargin"]["expression"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertTrue(ms["HiddenMargin"].get("isHidden"))
+        self.assertEqual(ms["HiddenMargin"]["lineageTag"], "33333333-3333-3333-3333-333333333333")
+        self.assertEqual(ms["SimpleWithBlank"]["expression"], "SUM(Sales[Amount])")
+        self.assertTrue(ms["SimpleWithBlank"].get("isHidden"))
+
+    def test_c118_v3_tmdl_bare_flag_in_dax_never_flips_visibility(self):
+        """C118 v3: bare TMDL flag words inside incomplete DAX never truncate expression or flip isHidden."""
+        tmdl = (
+            "table Sales\n"
+            "\tcolumn Amount\n\t\tdataType: double\n\t\tsourceColumn: Amount\n\n"
+            "\tmeasure FlagMulti = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n\n"
+            "\tmeasure FlagFirst = VAR isHidden = 1 RETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 22222222-2222-2222-2222-222222222222\n\n"
+            "\tmeasure FlagAndHidden = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 33333333-3333-3333-3333-333333333333\n\n"
+            "\tmeasure FlagInParen = IF(\n"
+            "\t\tTRUE(),\n"
+            "\t\tisHidden\n"
+            "\t\t)\n"
+            "\t\tlineageTag: 44444444-4444-4444-4444-444444444444\n\n"
+            "\tmeasure FlagAfterComment = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\t/* return var */\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 55555555-5555-5555-5555-555555555555\n\n"
+            "\tmeasure FlagAfterOp = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\t1 +\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 66666666-6666-6666-6666-666666666666\n\n"
+            "\tmeasure StringReturnHidden = \"RETURN\"\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 77777777-7777-7777-7777-777777777777\n\n"
+            "\tmeasure FlagAfterPow = VAR isHidden = 2 RETURN 3 ^\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 88888888-8888-8888-8888-888888888888\n\n"
+            "\tmeasure FlagAfterPowComment = VAR isHidden = 2 RETURN 3 ^ // exponent\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 99999999-9999-9999-9999-999999999999\n\n"
+            "\tmeasure FlagCompletePowCtrl = VAR isHidden = 2 RETURN 3\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\n\n"
+            "\tmeasure FlagInBrace = 1 IN {\n"
+            "\t\tisHidden\n"
+            "\t\t}\n"
+            "\t\tlineageTag: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb\n\n"
+            "\tmeasure FlagInBlockComment = 1 + /* note\n"
+            "\t\tisHidden\n"
+            "\t\t*/ 2\n"
+            "\t\tlineageTag: cccccccc-cccc-cccc-cccc-cccccccccccc\n\n"
+            "\tmeasure BrkOpenParen = [Profit (est.]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: dddddddd-dddd-dddd-dddd-dddddddddddd\n\n"
+            "\tmeasure BrkApostrophe = [Bob's Sales]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\n\n"
+            "\tmeasure BrkSlashComment = [Sales // net]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: ffffffff-ffff-ffff-ffff-ffffffffffff\n\n"
+            "\tmeasure BrkEscapedClose = [Profit ]] (est.]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 10101010-1010-1010-1010-101010101010\n\n"
+            "\tmeasure BrkUnclosedEsc = [Profit ]]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 20202020-2020-2020-2020-202020202020\n"
+        )
+        ms = {m["name"]: m for m in b.parse_tmdl(tmdl)["model"]["tables"][0]["measures"]}
+        self.assertEqual(ms["FlagMulti"]["expression"], "VAR isHidden = 1\nRETURN\nisHidden")
+        self.assertFalse(ms["FlagMulti"].get("isHidden"))
+        self.assertEqual(ms["FlagMulti"]["lineageTag"], "11111111-1111-1111-1111-111111111111")
+
+        self.assertEqual(ms["FlagFirst"]["expression"], "VAR isHidden = 1 RETURN\nisHidden")
+        self.assertFalse(ms["FlagFirst"].get("isHidden"))
+        self.assertEqual(ms["FlagFirst"]["lineageTag"], "22222222-2222-2222-2222-222222222222")
+
+        self.assertEqual(ms["FlagAndHidden"]["expression"], "VAR isHidden = 1\nRETURN\nisHidden")
+        self.assertTrue(ms["FlagAndHidden"].get("isHidden"))
+        self.assertEqual(ms["FlagAndHidden"]["lineageTag"], "33333333-3333-3333-3333-333333333333")
+
+        self.assertEqual(ms["FlagInParen"]["expression"], "IF(\nTRUE(),\nisHidden\n)")
+        self.assertFalse(ms["FlagInParen"].get("isHidden"))
+
+        self.assertIn("isHidden", ms["FlagAfterComment"]["expression"])
+        self.assertFalse(ms["FlagAfterComment"].get("isHidden"))
+
+        self.assertEqual(ms["FlagAfterOp"]["expression"], "VAR isHidden = 1\nRETURN\n1 +\nisHidden")
+        self.assertFalse(ms["FlagAfterOp"].get("isHidden"))
+
+        self.assertEqual(ms["StringReturnHidden"]["expression"], '"RETURN"')
+        self.assertTrue(ms["StringReturnHidden"].get("isHidden"))
+
+        self.assertEqual(ms["FlagAfterPow"]["expression"], "VAR isHidden = 2 RETURN 3 ^\nisHidden")
+        self.assertFalse(ms["FlagAfterPow"].get("isHidden"))
+        self.assertEqual(ms["FlagAfterPow"]["lineageTag"], "88888888-8888-8888-8888-888888888888")
+
+        self.assertEqual(ms["FlagAfterPowComment"]["expression"], "VAR isHidden = 2 RETURN 3 ^ // exponent\nisHidden")
+        self.assertFalse(ms["FlagAfterPowComment"].get("isHidden"))
+        self.assertEqual(ms["FlagAfterPowComment"]["lineageTag"], "99999999-9999-9999-9999-999999999999")
+
+        self.assertEqual(ms["FlagCompletePowCtrl"]["expression"], "VAR isHidden = 2 RETURN 3")
+        self.assertTrue(ms["FlagCompletePowCtrl"].get("isHidden"))
+        self.assertEqual(ms["FlagCompletePowCtrl"]["lineageTag"], "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+
+        self.assertEqual(ms["FlagInBrace"]["expression"], "1 IN {\nisHidden\n}")
+        self.assertFalse(ms["FlagInBrace"].get("isHidden"))
+
+        self.assertEqual(ms["FlagInBlockComment"]["expression"], "1 + /* note\nisHidden\n*/ 2")
+        self.assertFalse(ms["FlagInBlockComment"].get("isHidden"))
+
+        for mname, exp_expr in [
+            ("BrkOpenParen", "[Profit (est.]"),
+            ("BrkApostrophe", "[Bob's Sales]"),
+            ("BrkSlashComment", "[Sales // net]"),
+            ("BrkEscapedClose", "[Profit ]] (est.]"),
+        ]:
+            self.assertEqual(ms[mname]["expression"], exp_expr, mname)
+            self.assertTrue(ms[mname].get("isHidden"), mname)
+        self.assertEqual(ms["BrkUnclosedEsc"]["expression"], "[Profit ]]\nisHidden")
+        self.assertFalse(ms["BrkUnclosedEsc"].get("isHidden"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

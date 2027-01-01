@@ -30,6 +30,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -479,10 +480,14 @@ def check_value(attr, v):
     if attr == "hidden":
         return bi_review.hidden(v)
     if attr == "position":
+        if isinstance(v, bool):
+            return None, "position takes a number, not %r" % v
         try:
             n = float(v)
         except (TypeError, ValueError):
             return None, "position takes a number, not %r" % v
+        if not math.isfinite(n):
+            return None, "position takes a finite number, not %r" % v
         return n, None
     if attr == "value_labels":
         if isinstance(v, str):
@@ -492,9 +497,17 @@ def check_value(attr, v):
                 return None, 'value_labels takes a JSON object like {"OFFICE": "Office visit"}, not %r' % v
         if not isinstance(v, dict) or not all(isinstance(x, str) for x in v.values()):
             return None, "value_labels takes a JSON object of key to label"
-        return {str(k): x for k, x in v.items()}, None
+        out = {str(k): x for k, x in v.items()}
+        for k, x in out.items():
+            if XML_BAD.search(k) or XML_BAD.search(x):
+                return None, "value_labels holds a control character an XML file can't carry"
+        return out, None
     if attr == "levels":
-        return (v, None) if isinstance(v, list) and all(isinstance(x, str) for x in v) else (None, "levels takes a list of field names")
+        if not (isinstance(v, list) and v and all(isinstance(x, str) and x.strip() for x in v)):
+            return None, "levels takes a non-empty list of field names"
+        if any(XML_BAD.search(x) or "\n" in x or "\r" in x for x in v):
+            return None, "levels holds a character an XML file can't carry"
+        return v, None
     if not isinstance(v, str) or not v.strip():
         return None, "%s takes text" % attr
     if XML_BAD.search(v):   # a .tds is XML 1.0: these characters can't be written, and Tableau would refuse the file
@@ -602,18 +615,27 @@ def write_back(src, rows):
         if isinstance(n, str) and w.get("hidden") is True and not byname[n]["hidden"] and n in used:
             rep["refused"].append({"subject": "field:" + n, "why": "a sheet in this workbook uses [%s]; hiding it would break that sheet" % n})
             w.pop("hidden")
-    # captions must stay unique among what's shown
+    # captions must stay unique among what's shown (C118-F03: reserve unchanged visible fields first so an earlier
+    # rename can never hijack a later unmodified field's caption and produce duplicate visible captions)
     caps = {}
+    changing = []
     for f in inv["fields"]:
         w = want.get(f["name"], {})
         if w.get("hidden", f["hidden"]) is True:
             continue
-        cap = w.get("caption", f["caption"] or f["name"])
+        base_cap = f["caption"] or f["name"]
+        if "caption" in w and w["caption"] != base_cap:
+            changing.append((f, w, base_cap))
+        else:
+            caps.setdefault(base_cap, f["name"])
+    for f, w, base_cap in changing:
+        cap = w["caption"]
         if cap in caps:
             rep["refused"].append({"subject": "field:" + f["name"], "why": "caption %r is already used by [%s]" % (cap, caps[cap])})
             w.pop("caption", None)
-            cap = f["caption"] or f["name"]
-        caps[cap] = f["name"]
+            caps.setdefault(base_cap, f["name"])
+        else:
+            caps[cap] = f["name"]
     cols = {_unbr(c.get("name")): c for c in ds.findall("column")}
     for f in inv["fields"]:
         w = want.get(f["name"], {})

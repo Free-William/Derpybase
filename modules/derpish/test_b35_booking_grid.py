@@ -33,9 +33,9 @@ def engines(name, *folders):
             raise ValueError(key)
     key = name, scope
     ns = {}
-    exec(compiler.to_python(lang, *key), ns)
+    exec(compiler.to_python(lang, *key, data='sandbox'), ns)
     return [lambda **kw: d.run(lang, *key, kw, data='sandbox'),
-            compiler.load_python(lang, *key), ns['answer']]
+            compiler.load_python(lang, *key, data='sandbox'), ns['answer']]
 
 
 def diary(mask):

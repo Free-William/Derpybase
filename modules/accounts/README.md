@@ -25,7 +25,7 @@ Each request kind is a list of step rows: what the step does, who can do it (`ca
 ```sh
 python modules/accounts/accounts.py                    # sign-ins and a what-if on the demo
 python -m unittest modules/accounts/test_accounts.py   # 38 tests, each with the known-bad case it must refuse
-python tools/mutate/run.py modules/accounts            # 21 deliberate breaks (mutants.csv), each must fail a test
+python tools/mutate/run.py modules/accounts            # 49 deliberate breaks (mutants.csv), each must fail a test
 python modules/accounts/hud.py --out accounts-hud.html # the game-HUD screen (see HUD-README.md)
 ```
 
@@ -33,7 +33,7 @@ The demo builds on the rights module's invented Heronwood world (eight people, o
 
 ## Open, said plainly
 
-- **Attacked, and the holes closed.** Antigravity's break-it round (12-24) and audit (12-29) found 37 holes. All are fixed on master, each with a failing test first, and Codex and Antigravity reviewed the fixes. There are 42 deliberate breaks.
+- **Attacked, and the holes closed.** Antigravity's break-it round (12-24) and audit (12-29) found 37 holes. All are fixed on master, each with a failing test first, and Codex and Antigravity reviewed the fixes. There are 49 deliberate breaks.
 - **No real identity provider in the loop.** `sign_in` trusts the (issuer, subject) the host hands it; checking the provider's token signature is the host's job and isn't built here.
 - **A screen, read-only.** [The game-HUD screen](HUD-README.md) shows role admin, what-if and the audit in two looks; proposing a change from it needs a hosted backend.
 - **Retention is a demo.** The two rows in `retention.csv` are invented examples, not legal advice.

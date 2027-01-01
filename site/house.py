@@ -105,6 +105,10 @@ def check(pages=None):
         for g in rows("garage.csv"):
             if g["href"].split("#")[0].split("?")[0].split("/")[0] not in pages:
                 bad.append("garage shelf item %r opens %s, which the site does not ship" % (g["label"], g["href"]))
+    # two heavily varied ways to explain a room (UX rule: every demo twice): a card beside, or a zoom into the room
+    if [t["take"] for t in rows("takes.csv")] != ["card", "zoom"]:
+        bad.append("takes.csv must hold the two takes, card then zoom (the first is the default)")
+    bad += ["takes.csv %s: a short name (for phones) of at most 8 characters" % t["take"] for t in rows("takes.csv") if not 0 < len(t.get("short") or "") <= 8]
     if {l["look"] for l in rows("looks.csv")} != {"paper", "night", "pixel"}:
         bad.append("looks.csv must hold the three takes: paper, night and pixel")
     bad += ["looks.csv %s: a short name (for phones) of at most 8 characters" % l["look"] for l in rows("looks.csv") if not 0 < len(l.get("short") or "") <= 8]
@@ -124,7 +128,7 @@ def data():
         rooms.append({**r, "name": p["name"], "aside": p["aside"], "line": p["line"], "inside": p["inside"], "stand": p["stand"],
                       "more": p["more"], "colour": p["colour"], "look": p.get("look", ""),
                       "demos": [{"title": d["title"], "src": d["src"], "about": d["about"]} for d in demos if d["where"] == r["part"]]})
-    return {"rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
+    return {"rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "takes": rows("takes.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
             "hero": [{"title": d["title"], "src": d["src"]} for d in demos if d["where"] == "hero"]}
 
 

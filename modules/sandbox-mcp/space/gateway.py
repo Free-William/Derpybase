@@ -42,8 +42,9 @@ STUDIO = os.path.join(UX, "studio.html")
 PAGES = set(filter(None, S.get("pages", "").split("|")))
 # The front door (space.csv front): the entry page staged in _apps/_entry/ and the walkthrough files beside it.
 _front = S.get("front", "").split("|")
-FRONT = os.path.join(ROOT, _front[0]) if _front[0] else ""
-FRONT_FILES = {n: os.path.join(os.path.dirname(FRONT), n) for n in _front[1:] if n}
+# normpath: space.csv writes "/" and Windows joins with "\\"; one spelling per path on every machine (C103-F07)
+FRONT = os.path.normpath(os.path.join(ROOT, _front[0])) if _front[0] else ""
+FRONT_FILES = {n: os.path.normpath(os.path.join(os.path.dirname(FRONT), n)) for n in _front[1:] if n}
 # The apps that are folders (site/apps.csv, the same rows the preview site uses): served under /<folder>/ by name only.
 # The deploy stages them into _apps/ first (python3 site/build_site.py --apps-only: builds the rows that need one,
 # drops tests, scripts and each row's `leave` files); the Space serves that staged copy. Without _apps/ (a plain checkout)
@@ -113,10 +114,22 @@ LOST = ("<!doctype html><meta charset=utf-8><title>Not here</title><body style='
         "endpoint at <code>/mcp</code> for your own AI, and a small model at <code>/v1</code>.</p>")
 
 
-def first_visit(page, corner=True):
+class _Sink:
+    """Where a HEAD answer's body goes."""
+    def write(self, b):
+        return len(b)
+
+    def flush(self):
+        pass
+
+
+def first_visit(page, corner=True, studio=None):
     """Studio with one line ahead of its scripts: on a first visit (no choice saved), the ask box starts on this
-    Space's model. A visitor's own choice always wins after that."""
-    have = [p for p in S["studio_provider"].split("|") if ('"id": "%s"' % p) in page or ('"id":"%s"' % p) in page]
+    Space's model. A visitor's own choice always wins after that.
+    studio: the Studio page whose provider rows decide the pick. The front pages (the house, all.html) hold no provider
+    rows of their own; judged by themselves they fell back to the last choice and saved it for good (C103-F02)."""
+    rows = page if studio is None else studio
+    have = [p for p in S["studio_provider"].split("|") if ('"id": "%s"' % p) in rows or ('"id":"%s"' % p) in rows]
     pick = json.dumps({"provider": (have or S["studio_provider"].split("|")[-1:])[0], "base_url": "", "model": S["studio_model"]})
     line = ("<script>try{if(!localStorage.getItem('derpybase.ai')){var c=%s;c.base_url=location.origin+'/v1';"
             "localStorage.setItem('derpybase.ai',JSON.stringify(c));}}catch(e){}</script>" % pick)
@@ -362,14 +375,14 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
             p = self.path.split("?")[0]
             if p in ("/", "/index.html") and FRONT and os.path.isfile(FRONT):   # everything, with Studio one click in
                 with open(FRONT, encoding="utf-8") as f:
-                    return self.html(first_visit(f.read(), corner=False))
+                    return self.html(first_visit(f.read(), corner=False, studio=page))
             if p in ("/", "/index.html", "/studio.html"):
                 return self.html()
             if p.lstrip("/") in FRONT_FILES and os.path.isfile(FRONT_FILES[p.lstrip("/")]):   # all.html, guide.json, guide.txt
                 f = FRONT_FILES[p.lstrip("/")]
                 if f.endswith(".html"):   # the long page's windows start their ask boxes on this model too
                     with open(f, encoding="utf-8") as fh:
-                        return self.html(first_visit(fh.read(), corner=False))
+                        return self.html(first_visit(fh.read(), corner=False, studio=page))
                 return self.file(f)
             if p == "/v1/models":
                 if not self.same_site():
@@ -391,11 +404,20 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
             return self.html(LOST, 404)
 
         def do_HEAD(self):   # pages check a file is there before fetching it (the bills page asks for bills.bin.gz)
-            f = app_file(self.path.split("?")[0])
-            self.send_response(200 if f else 404)
-            self.send_header("Content-Type", TYPES[os.path.splitext(f)[1]] if f else "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(os.path.getsize(f)) if f else "0")
-            self.end_headers()
+            # HEAD answers exactly as GET would, headers and status, with the body dropped: one set of routes (C103-F07)
+            if self.path.split("?")[0] in ("/v1/models", "/mcp"):
+                self.send_response(405); self.send_header("Content-Length", "0"); self.end_headers(); return
+            real, done = self.wfile, self.end_headers
+
+            def headers_then_nothing():
+                done()
+                self.wfile = _Sink()
+            self.end_headers = headers_then_nothing
+            try:
+                self.do_GET()
+            finally:
+                self.wfile = real
+                del self.end_headers
 
         def do_POST(self):
             p = self.path.split("?")[0]

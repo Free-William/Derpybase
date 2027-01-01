@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 <meta name="description" content="A Universal Data Curation System, drawn as one house: the Brain Carnival in the attic; Core, Derpish and Studio on the ground floor; Enterprise in the workshop. Point at a room, open it, and try it live.">
 <meta property="og:title" content="DERPYBase">
-<meta property="og:image" content="images/og-card.png">
+<meta property="og:image" content="https://free-william.github.io/Derpybase/images/og-card.png">
 <style>
 /* VOICE  one house, one screen: point at a room and it explains itself; open it and it runs live
    IDEA   the front page is a viz: rooms are the marks, the card is the tooltip grown up, the nav is the legend
@@ -41,7 +41,8 @@ header{height:var(--h);display:flex;align-items:center;gap:10px;padding:0 16px;b
 :root[data-look=night] header{background:rgba(6,18,28,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--edge)}
 .brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap}
 .brand small{font-weight:500;color:var(--ink2);margin-left:8px}
-@media (max-width:1500px){.brand small{display:none} header .all{display:none}}
+@media (max-width:1500px){.brand small{display:none}}
+@media (max-width:1100px){header .all{display:none}}
 :root[data-look=pixel] header{font-size:13px} :root[data-look=pixel] nav#parts button{font-size:13px;padding:4px 8px}
 nav#parts{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 nav#parts button{border:2px solid transparent;background:none;border-radius:999px;padding:4px 11px;font-size:14px;white-space:nowrap;transition:background .12s,border-color .12s}
@@ -157,6 +158,7 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 :root[data-look=pixel] #kaiju .vec{display:none}:root[data-look=pixel] #kaiju .pix{display:inline}
 #kaiju .pix{display:none}
 @media (prefers-reduced-motion:reduce){ .wheel,#kaiju .head,#kaiju.walk .legs{animation:none} }
+body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .legs{animation:none}   /* Feel's own Less Motion switch */
 </style>
 </head>
 <body>
@@ -172,13 +174,14 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   <section id="card" aria-live="polite"></section>
   <section id="room" aria-label="Room"></section>
 </main>
-<script src="feel/feel.js" defer></script>
+<script src="feel/feel.js"></script>
 <script>
 (function () {
   'use strict';
   const D = /*DATA*/null;
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // less motion: the system setting or Feel's own Less Motion switch, asked every time (it can change while you look)
+  const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
   // DOM from text nodes only: nothing from the rows is ever parsed as HTML
   function h(tag, attrs, kids) {
     const e = document.createElement(tag);
@@ -252,10 +255,12 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     r.props.split(' ').forEach((k, i) => { const p = PROPS[k]; if (p) g.append(p(sh, i, r)); else console.warn('no prop', k); });
     r.el = g; svg.append(g);
   });
-  svg.insertBefore(ladder, byId.derpish.el.nextSibling);
+  // the ladder stands in whichever ground-floor room spans it (house.py --check refuses a house with none)
+  const ladderHost = R.find(r => r.place === 'ground' && r.box.x <= 535 && r.box.x + r.box.w >= 585);
+  if (ladderHost) svg.insertBefore(ladder, ladderHost.el.nextSibling); else svg.append(ladder);
   // ---- the card: a room explains itself; nobody pointing = the front door ----
   const card = $('card'), nav = $('parts');
-  R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour }, r.name)));
+  R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour, title: r.name + ': ' + r.hint }, r.name)));
   function intro() {
     card.style.removeProperty('--pc');
     card.replaceChildren(h('p', { class: 'kick' }, 'A Universal Data Curation System'),
@@ -280,14 +285,14 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
       h('div', { class: 'cols' }, [
         h('div', {}, h('p', { class: 'big' }, r.line)),
         h('div', {}, [h('h3', {}, 'Inside'), h('p', {}, r.inside), h('h3', {}, 'Where it stands'), h('p', {}, r.stand)]),
-        h('div', {}, [h('h3', {}, r.demos.length + ' live demos'), h('ul', {}, r.demos.slice(0, 4).map((d, i) => h('li', {}, h('a', { href: '#' + r.room + '/' + i, 'data-open': r.room, 'data-i': i }, d.title)))),
+        h('div', {}, [h('h3', {}, r.demos.length + ' live demos'), h('ul', {}, r.demos.map((d, i) => h('li', {}, h('a', { href: '#' + r.room + '/' + i, 'data-open': r.room, 'data-i': i }, d.title)))),
           h('div', { class: 'go' }, [h('button', { class: 'btn', type: 'button', 'data-open': r.room }, 'Open the room'),
             h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more')])])]));
   }
   card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
 
   // ---- pointing and opening ----
-  const state = { near: null, open: null, idle: 0 };
+  const state = { near: null, open: null, idle: 0, demo: 0, pick: null };
   function near(id) {
     if (state.near === id) return;
     state.near = id; state.idle = performance.now();
@@ -304,48 +309,72 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) (state.open === b.dataset.room ? close() : open(b.dataset.room)); });
   nav.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && state.open) close(); });
-  function swap(fn) { if (document.startViewTransition && !reduce) document.startViewTransition(fn); else fn(); }
-  function open(id, i) {
+  // the address is the truth: Back, Forward and pasted links all land here (C103-F03)
+  function fromAddress() {
+    const q = location.hash.slice(1).split('/'), r = byId[q[0]];
+    if (!r) { if (state.open) close(true); return; }
+    const i = demoAt(r, q[1]);
+    if (q[0] !== state.open) open(q[0], i, true);
+    else if (state.demo !== i) state.pick(i, true);
+    if (location.hash !== hashFor(q[0], i)) history.replaceState(null, '', hashFor(q[0], i));
+  }
+  function swap(fn) { if (document.startViewTransition && !calm()) document.startViewTransition(fn); else fn(); }
+  // which demo an address asks for: a whole number inside the room's list, else the first (C103-F03)
+  function demoAt(r, i) { i = Number(i); return Number.isInteger(i) && i >= 0 && i < r.demos.length ? i : 0; }
+  function hashFor(id, i) { return '#' + id + '/' + i; }
+  function open(id, i, fromAddress) {
     const r = byId[id]; if (!r) return;
+    i = demoAt(r, i);
     swap(() => {
       state.open = id; document.body.classList.add('open'); document.body.dataset.room = id;
       R.forEach(x => x.el.classList.toggle('near', x.room === id));
       nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.room === id); b.setAttribute('aria-current', b.dataset.room === id ? 'true' : 'false'); });
-      drawRoom(r, i || 0);
+      drawRoom(r, i);
     });
-    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    if (!fromAddress && location.hash !== hashFor(id, i)) history.pushState(null, '', hashFor(id, i));
     blip('open'); walkTo(id);
   }
-  function close() {
+  function close(fromAddress) {
+    if (!state.open) return;
     swap(() => {
       const was = state.open; state.open = null; document.body.classList.remove('open'); delete document.body.dataset.room;
       nav.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-current', 'false'); });
       $('room').replaceChildren(); state.near = null; near(was);
     });
-    history.replaceState(null, '', location.pathname + location.search); blip('tap');
+    if (!fromAddress && location.hash) history.pushState(null, '', location.pathname + location.search);
+    blip('tap');
   }
   function drawRoom(r, i) {
     const room = $('room'); room.style.setProperty('--pc', r.colour);
-    const frame = h('iframe', { title: r.demos[i] ? r.demos[i].title : r.name, loading: 'lazy', allow: 'fullscreen' });
+    let frame = h('iframe', { title: r.demos[i] ? r.demos[i].title : r.name, loading: 'lazy', allow: 'fullscreen' });
     const about = h('p', {}), full = h('a', { target: '_blank', rel: 'noopener' }, 'Open it full size ↗');
     const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': r.name + ' demos' }, r.demos.map((d, k) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === i), 'data-i': k }, d.title)));
-    function pick(k) {
+    function pick(k, fromAddress) {
       const d = r.demos[k]; if (!d) return;
-      tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.i === k)));
-      frame.src = d.src; frame.title = d.title; about.textContent = d.about; full.href = d.src; room.dataset.demo = d.src;
+      tabs.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      // a fresh frame per demo: changing an old frame's src adds to the tab's history, and Back would walk the frame (C103-F03)
+      const f = h('iframe', { title: d.title, loading: 'lazy', allow: 'fullscreen', src: d.src }); if (frame.isConnected) frame.replaceWith(f); frame = f; about.textContent = d.about; full.href = d.src; room.dataset.demo = d.src; state.demo = k;
+      if (!fromAddress && state.open === r.room && location.hash !== hashFor(r.room, k)) history.replaceState(null, '', hashFor(r.room, k));
     }
+    state.pick = pick;
     tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick(+b.dataset.i); blip('tap'); } });
+    // tabs keys as in any tab list: arrows move and choose, Home and End jump (C103-F06)
+    tabs.addEventListener('keydown', e => {
+      const n = r.demos.length, k = { ArrowRight: state.demo + 1, ArrowLeft: state.demo - 1, Home: 0, End: n - 1 }[e.key];
+      if (k == null) return; e.preventDefault(); const j = (k + n) % n; pick(j); tabs.querySelector('[data-i="' + j + '"]').focus(); blip('tap');
+    });
     const aside = h('aside', {}, [h('h3', {}, 'This demo'), about, full, h('h3', {}, 'Inside'), h('p', {}, r.inside),
       r.place === 'garage' ? [h('h3', {}, 'On the shelf'), h('ul', { class: 'shelf' }, D.garage.map(g => h('li', {}, [h('a', { href: g.href, target: '_blank', rel: 'noopener' }, g.label), h('span', {}, g.line)])))] : null,
       h('h3', {}, 'More'), h('a', { href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read about ' + r.name)].flat());
     room.replaceChildren(h('div', { class: 'rhead' }, [h('button', { id: 'back', type: 'button', title: 'Back to the house (Esc)' }, '← House'), h('h2', {}, r.name), h('p', { class: 'line' }, r.line)]),
       tabs, h('div', { class: 'view' }, [frame, aside]));
-    $('back').addEventListener('click', close);
+    $('back').addEventListener('click', () => close());
     pick(i);
   }
 
   // ---- the tiger: wanders the rooms when nobody is pointing ----
-  const LADDER = 560, FLOOR = { ground: 496, garage: 496, attic: 232 };
+  const LADDER = 560, FLOOR = {};   // each place's floor is its rooms' floor row (rooms.csv floor)
+  R.forEach(r => { FLOOR[r.place] = +r.floor; });
   const kaiju = s('g', { id: 'kaiju' }), legs = s('g', { class: 'legs' }), head = s('g', { class: 'head' });
   const vec = s('g', { class: 'vec' }), pix = s('g', { class: 'pix' });
   legs.append(s('rect', { x: -14, y: -14, width: 8, height: 14, rx: 3, fill: '#d99a3a', stroke: '#1f1a17', 'stroke-width': 2 }), s('rect', { x: 6, y: -14, width: 8, height: 14, rx: 3, fill: '#d99a3a', stroke: '#1f1a17', 'stroke-width': 2 }));
@@ -362,9 +391,9 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   say.append(sayBox, sayText); svg.append(kaiju, say);
   const pos = { x: 330, y: 496, place: 'ground', dir: 1, room: 'core' }, path = [];
   function placeOf(x, y) { return y < 250 ? 'attic' : x > 915 ? 'garage' : 'ground'; }
-  function spot(r) { const b = r.box; return { x: r.place === 'attic' ? b.x + b.w / 2 + (Math.random() - .5) * b.w * .35 : b.x + 30 + Math.random() * (b.w - 60), y: FLOOR[r.place] }; }
+  function spot(r) { const b = r.box; return { x: r.place === 'attic' ? b.x + b.w / 2 + (Math.random() - .5) * b.w * .35 : b.x + 30 + Math.random() * (b.w - 60), y: +r.floor }; }
   function walkTo(id) {
-    const r = byId[id]; if (!r || reduce) return;
+    const r = byId[id]; if (!r || calm()) return;
     const t = spot(r); path.length = 0;
     const from = placeOf(pos.x, pos.y);
     if ((from === 'attic') !== (r.place === 'attic')) { path.push({ x: LADDER, y: FLOOR[from] }, { x: LADDER, y: FLOOR[r.place], climb: true }); }
@@ -372,13 +401,16 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   }
   function speak(text) {
     sayText.textContent = text; let tw = text.length * 7; try { tw = sayText.getComputedTextLength() || tw; } catch (e) {} const w = Math.min(420, 18 + tw);
-    sayBox.setAttribute('width', w); sayBox.setAttribute('x', pos.x - w / 2); sayBox.setAttribute('y', pos.y - 118);
-    sayText.setAttribute('x', pos.x - w / 2 + 8); sayText.setAttribute('y', pos.y - 100);
+    const vb = svg.viewBox.baseVal, x = Math.max(vb.x + 8, Math.min(vb.x + vb.width - 8 - w, pos.x - w / 2));   // inside the drawing (C103-F06)
+    sayBox.setAttribute('width', w); sayBox.setAttribute('x', x); sayBox.setAttribute('y', pos.y - 118);
+    sayText.setAttribute('x', x + 8); sayText.setAttribute('y', pos.y - 100);
     say.classList.add('on'); clearTimeout(speak.t); speak.t = setTimeout(() => say.classList.remove('on'), 2600);
   }
   let last = performance.now(), rest = 1200;
   function tick(now) {
     const dt = Math.min(64, now - last); last = now;
+    if (calm()) { path.length = 0; kaiju.classList.remove('walk'); if (look === 'night' && raf) gpu(); requestAnimationFrame(tick); return; }
+    if (look === 'night' && !raf && document.body.dataset.gpu === 'still') gpu();
     if (path.length) {
       const t = path[0], dx = t.x - pos.x, dy = t.y - pos.y, d = Math.hypot(dx, dy), step = (t.climb ? .09 : .14) * dt;
       if (d <= step) { pos.x = t.x; pos.y = t.y; path.shift(); if (!path.length) { rest = 1800 + Math.random() * 2600; if (!state.near && !state.open) speak(byId[pos.room].hint); } }
@@ -392,7 +424,7 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     requestAnimationFrame(tick);
   }
   kaiju.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ')');
-  if (!reduce) requestAnimationFrame(tick);
+  requestAnimationFrame(tick);   // runs always, moves only when motion is welcome
 
   // ---- night: data motes rise through the rooms on the graphics card (more, and bigger, in the room you point at) ----
   const cv = $('gl'); let gl = null, prog, buf, N = 0, raf = 0, built = '';
@@ -409,9 +441,14 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
         out.push(bx.x + 8 + u * (bx.w - 16), v, .05 + u * .08, hot ? 9 : 5, bx.y + 6, bx.h - 12, Math.min(1, c[0] + .35), Math.min(1, c[1] + .35)); } });
     N = out.length / 8; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
   }
+  // drawing units to canvas pixels, from the svg's own viewBox (origin and size), as the svg itself maps them (C103-F01)
+  function proj() {
+    const vb = svg.viewBox.baseVal, rect = svg.getBoundingClientRect(), host = cv.getBoundingClientRect(), sc = Math.min(rect.width / vb.width, rect.height / vb.height);
+    return { sc, ox: rect.left - host.left + (rect.width - vb.width * sc) / 2 - vb.x * sc, oy: rect.top - host.top + (rect.height - vb.height * sc) / 2 - vb.y * sc };
+  }
   function gpu() {
-    cancelAnimationFrame(raf);
-    if (look !== 'night' || reduce) { cv.style.display = 'none'; document.body.dataset.gpu = look === 'night' ? 'still' : 'off'; return; }
+    cancelAnimationFrame(raf); raf = 0;
+    if (look !== 'night' || calm()) { cv.style.display = 'none'; document.body.dataset.gpu = look === 'night' ? 'still' : 'off'; return; }
     cv.style.display = '';
     if (!gl) {
       gl = cv.getContext('webgl2', { premultipliedAlpha: false });
@@ -426,8 +463,7 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     function frame(now) {
       const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      const rect = svg.getBoundingClientRect(), host = cv.getBoundingClientRect(), sc = Math.min(rect.width / 1200, rect.height / 560);
-      const ox = (rect.left - host.left + (rect.width - 1200 * sc) / 2) * dpr, oy = (rect.top - host.top + (rect.height - 560 * sc) / 2) * dpr;
+      const pr = proj(), ox = pr.ox * dpr, oy = pr.oy * dpr, sc = pr.sc;
       motes();
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -444,10 +480,9 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 
   setLook(look);
   intro();
-  const start = location.hash.slice(1).split('/');
-  if (byId[start[0]]) open(start[0], +(start[1] || 0));
-  addEventListener('hashchange', () => { const q = location.hash.slice(1).split('/'); if (byId[q[0]] && q[0] !== state.open) open(q[0], +(q[1] || 0)); });
-  window.HOUSE = { D, state, open, close, near, setLook, pos, path };
+  fromAddress();
+  addEventListener('hashchange', fromAddress); addEventListener('popstate', fromAddress);
+  window.HOUSE = { D, state, open, close, near, setLook, pos, path, proj, speak };
 })();
 </script>
 </body>

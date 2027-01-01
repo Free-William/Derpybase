@@ -467,6 +467,10 @@ def fill_sheet(rows, inv):
     return out
 
 
+XML_BAD = re.compile("[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufffe\\uffff]")   # not allowed in XML 1.0 (C103-F08)
+ONE_LINE = ("caption", "folder")   # a data pane name and a folder path are single lines
+
+
 def check_value(attr, v):
     """(value, None) in the type the file needs, or (None, why). Values written by a person or an LLM go through
     this twice: when accepted, and again when written."""
@@ -493,6 +497,10 @@ def check_value(attr, v):
         return (v, None) if isinstance(v, list) and all(isinstance(x, str) for x in v) else (None, "levels takes a list of field names")
     if not isinstance(v, str) or not v.strip():
         return None, "%s takes text" % attr
+    if XML_BAD.search(v):   # a .tds is XML 1.0: these characters can't be written, and Tableau would refuse the file
+        return None, "%s holds a control character an XML file can't carry" % attr
+    if attr in ONE_LINE and ("\n" in v or "\r" in v):
+        return None, "%s is one line" % attr
     return v, None
 
 

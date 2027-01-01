@@ -789,6 +789,12 @@
     return {name: PB.name + ' - your model, edited in place.zip', data: W.zip(W.eol(W.pbiDashboard(r.files, rp, PB.page, PB.visual_ids, dash), PB.eol)), type: 'application/zip', rep: r.rep};
   }
   window.YLbuild = build;      // the tests read the same bytes a download gets
+  let lastRep = {key: null, rep: null};
+  function report() {
+    const ap = strip(cur().ap), key = S.tool + '|' + JSON.stringify(ap);
+    if (lastRep.key !== key) lastRep = {key, rep: isT() ? W.tableau(T.tds, T.inv, ap, T.order).rep : W.tmdl(PB.files, PB.definition, PB.inv, ap).rep};
+    return lastRep.rep;
+  }
   function drawSave() {
     if (!cur().imported) { $('#saves').innerHTML = '<div class="panel" style="padding:16px">Import a semantic layer first (step 1).</div>'; $('#receipt').innerHTML = ''; return; }
     const dash = dashOf(), n = dash.tiles.length;
@@ -807,8 +813,9 @@
       download(r.name, r.data, r.type);
       cur().saved = true; (cur().savedKinds = cur().savedKinds || new Set()).add(b.dataset.k); b.textContent = 'Saved ✓'; rail(); xp(b, '✓'); blip(988, 140); toast(`Saved ${r.name}`);
     });
-    // the receipt reads the writers' own reports, so it says what the file holds
-    const r = build(isT() ? 'tds' : 'pbi-team').rep;
+    // the receipt reads the writers' own reports, so it says what the file holds. Only the report: no dashboard, no zip,
+    // and the same choices give the same report, so typing a title costs nothing here (C103-F08)
+    const r = report();
     const what = {};
     const pane = [];
     if (isT()) r.changed.forEach(c => (c.field === '(data pane)' ? pane.push(...c.what) : c.what.forEach(w => { what[w] = (what[w] || 0) + 1; })));

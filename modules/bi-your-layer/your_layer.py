@@ -59,6 +59,39 @@ def read_rows(path):
 TILES = read_rows(os.path.join(HERE, "tiles.csv"))
 BECOME = read_rows(os.path.join(HERE, "become.csv"))   # what a field carries in the tool's layer, and in ours
 BEYOND = read_rows(os.path.join(HERE, "beyond.csv"))   # what the save step says beyond the files: work here, keep it there; the plugin
+
+
+def check():
+    """Problems with the rows this page draws from, as sentences (C103-F08). build refuses when there are any."""
+    bad = []
+    beyond = read_rows(os.path.join(HERE, "beyond.csv"))
+    ids = [r["id"] for r in beyond]
+    bad += ["beyond.csv: id %r appears twice" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for r in beyond:
+        if not (r.get("id") or "").strip() or not (r.get("title") or "").strip() or not (r.get("line") or "").strip():
+            bad.append("beyond.csv %r: every panel needs an id, a title and a line" % r.get("id"))
+        if bool((r.get("link_label") or "").strip()) != bool((r.get("link_href") or "").strip()):
+            bad.append("beyond.csv %s: a link needs both its label and its address" % r["id"])
+        if (r.get("link_href") or "") and not r["link_href"].startswith("https://"):
+            bad.append("beyond.csv %s: links go to https:// addresses, not %r" % (r["id"], r["link_href"]))
+    lays = read_rows(os.path.join(HERE, "layouts.csv"))
+    ids = [r["id"] for r in lays]
+    bad += ["layouts.csv: id %r appears twice" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for r in lays:
+        for s in (r.get("slots") or "").split("|"):
+            try:
+                x, y, w, h = [float(v) for v in s.split()]
+            except ValueError:
+                bad.append("layouts.csv %s: slot %r is not four numbers x y w h" % (r["id"], s))
+                continue
+            if not (0 <= x and 0 <= y and w > 0 and h > 0 and x + w <= 1.0001 and y + h <= 1.0001):
+                bad.append("layouts.csv %s: slot %r must sit inside the page (0..1) with a size" % (r["id"], s))
+    return bad
+
+
+_problems = check()
+if _problems:   # the page would draw broken panels or slots; stop here, naming each row
+    raise SystemExit("\n".join(_problems))
 LAYOUTS = [{"id": r["id"], "name": r["name"], "slots": [[float(x) for x in s.split()] for s in r["slots"].split("|")]}
            for r in read_rows(os.path.join(HERE, "layouts.csv"))]
 
@@ -309,7 +342,11 @@ def build(out):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) == 2 and a[0] == "build":
+    if _problems:
+        sys.exit("\n".join(_problems))
+    if a == ["--check"] or a == ["check"]:
+        print("your-layer rows ok: %d beyond panels, %d layouts" % (len(BEYOND), len(LAYOUTS)))
+    elif len(a) == 2 and a[0] == "build":
         d = build(a[1])
         print("tableau: %d fields, %d proposals; power bi: %d tables, %d proposals; %d tiles, %d layouts" % (
             len(d["tableau"]["inv"]["fields"]), len(d["tableau"]["proposals"]), len(d["powerbi"]["inv"]["tables"]),

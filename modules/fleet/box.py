@@ -221,10 +221,13 @@ write_files:
           echo "Ollama for $A isn't pinned in modules/fleet/ollama.csv yet (on a computer with the internet: python modules/fleet/box.py pin-ollama VERSION)"
           exit 1
         fi
-        curl -fsSL "$U" -o /tmp/ollama.tar.zst
-        echo "$S  /tmp/ollama.tar.zst" | sha256sum -c -
-        tar x --zstd -C /usr -f /tmp/ollama.tar.zst
-        rm -f /tmp/ollama.tar.zst
+        (
+          archive=$(mktemp /tmp/derpy-ollama.XXXXXXXX)
+          trap 'rm -f -- "$archive"' EXIT
+          curl -fsSL "$U" -o "$archive"
+          echo "$S  $archive" | sha256sum -c -
+          tar x --zstd -C /usr -f "$archive"
+        )
         id ollama >/dev/null 2>&1 || useradd -r -s /bin/false -U -m -d /usr/share/ollama ollama
       fi
       systemctl daemon-reload; systemctl enable --now derpy-ollama.service
@@ -239,7 +242,7 @@ write_files:
       {{ printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '%s\n' "$Q"; }} > /etc/derpy/Modelfile
       OLLAMA_HOST=127.0.0.1:11434 ollama create derpy -f /etc/derpy/Modelfile
       OLLAMA_HOST=127.0.0.1:11434 ollama show derpy --modelfile > /etc/derpy/Modelfile.active
-      grep -q 'num_ctx' /etc/derpy/Modelfile.active && grep -qF "$(head -n 1 /etc/derpy/DERPY.md)" /etc/derpy/Modelfile.active || {{ echo "the derpy model doesn't carry its standing prompt"; exit 1; }}
+      grep -Eq -- '^PARAMETER[[:space:]]+num_ctx[[:space:]]+8192[[:space:]]*$' /etc/derpy/Modelfile.active && python3 -c 'import pathlib,re,sys; read=lambda p: pathlib.Path(p).read_text(); q=chr(34)*3; pattern="(?m)^SYSTEM[ \t]+"+q+"(.*?)"+q; bodies=lambda p: [s.strip() for s in re.findall(pattern,read(p),re.S)]; expected=bodies(sys.argv[1]); sys.exit(0 if len(expected)==1 and expected[0] and expected==bodies(sys.argv[2]) else 1)' /etc/derpy/Modelfile /etc/derpy/Modelfile.active || {{ echo "the derpy model doesn't carry its standing prompt"; exit 1; }}
       mkdir -p ~derpy/.derpybase
       printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "%s", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}}\n' "$M" > ~derpy/.derpybase/residents.json.tmp
       chown derpy: ~derpy/.derpybase/residents.json.tmp
@@ -396,6 +399,8 @@ class Seed:
     this copy of DERPYBase. Asked for with the box's own token; nothing else is served."""
 
     def __init__(self, token, port, model=""):
+        if model and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", model):
+            raise ValueError("invalid model name")
         self.token, self.port, self.model, self.tar = token, port, model, None
 
     def seed(self, tok):
@@ -416,7 +421,7 @@ class SeedHandler(fleet.RelayHandler):
         if parts[0] == "seed" and len(parts) == 3:
             s = h.seed(parts[1])
             return self._send(200, s[parts[2]].encode(), "text/plain") if s and parts[2] in s else self._send(404)
-        if parts == ["box.tar.gz"] and h.member_for(self.headers.get("X-Token", "")):
+        if parts == ["box.tar.gz"] and len(self.headers.get_all("X-Token", [])) == 1 and h.member_for(self.headers.get("X-Token", "")):
             if h.tar is None:
                 h.tar = repo_tar()
             return self._send(200, h.tar)
@@ -495,7 +500,9 @@ def wait_for_token(s, limit):
                 said.add(line)
                 say(line.split("DERPY-BOX-STEP", 1)[1].strip())
             if "DERPY-BOX-TOKEN " in line:
-                return line.split("DERPY-BOX-TOKEN ", 1)[1].split()[0]
+                value = line.split("DERPY-BOX-TOKEN ", 1)[1].strip()
+                if re.fullmatch(r"[A-Za-z0-9_-]{16,256}", value):
+                    return value
         time.sleep(2)
     raise RuntimeError("Derpy Home didn't answer within %d minutes; the box's console is in %s" % (limit // 60, log))
 

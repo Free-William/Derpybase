@@ -123,7 +123,7 @@ if (-not (Has-Box)) {
   if ($Source) {
     Say "copying DERPYBase from $Source into the box"
     $tgz = Join-Path $BoxHome "src.tgz"
-    & tar.exe -czf $tgz --exclude=.git --exclude=__pycache__ --exclude=node_modules -C (Split-Path -Parent (Resolve-Path $Source)) (Split-Path -Leaf (Resolve-Path $Source))
+    & tar.exe -czf $tgz --exclude=.git --exclude=__pycache__ --exclude=node_modules -C (Split-Path -Parent (Resolve-Path $Source)) -- (Split-Path -Leaf (Resolve-Path $Source))
     if ($LASTEXITCODE -ne 0) { throw "tar couldn't pack $Source" }
     # the lockdown (wsl.conf) isn't written yet, so Windows drives are still mounted and the box reads the archive there
     $inbox = (Wsl @("-d", $Name, "-u", "root", "--", "wslpath", "-a", ($tgz -replace "\\", "/"))).Trim()
@@ -167,8 +167,8 @@ if ($want -and -not $hasRes -and -not $pinned) {
 } elseif ($want -and -not $hasRes) {
   Say "the residents come along: $ResidentsModel, a local model, so Derpy works local-first (downloading now, in the background)"
   Sh ("set -e; if ! command -v zstd >/dev/null || ! command -v curl >/dev/null; then apt-get update -q && apt-get install -y -q zstd curl; fi; " +
-      "if ! [ -x /usr/bin/ollama ]; then curl -fsSL '$($pin.url)' -o /tmp/ollama.tar.zst; " +
-      "echo '$($pin.sha256)  /tmp/ollama.tar.zst' | sha256sum -c -; tar x --zstd -C /usr -f /tmp/ollama.tar.zst; rm -f /tmp/ollama.tar.zst; fi") | Out-Null
+      "if ! [ -x /usr/bin/ollama ]; then archive=`$(mktemp /tmp/derpy-ollama.XXXXXXXX); trap 'rm -f -- `$archive' EXIT; " +
+      "curl -fsSL '$($pin.url)' -o `$archive; echo '$($pin.sha256)  '`$archive | sha256sum -c -; tar x --zstd -C /usr -f `$archive; fi") | Out-Null
   $pull = @'
 for i in $(seq 1 60); do
   curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break
@@ -183,7 +183,7 @@ ollama pull MODEL > ~/residents.log 2>&1 || exit 1
 { printf 'FROM %s\nPARAMETER num_ctx 8192\nSYSTEM """\n' MODEL; sed 's/"""/"/g' /etc/derpy/DERPY.md; printf '"""\n'; } > ~/.derpy-Modelfile
 ollama create derpy -f ~/.derpy-Modelfile >> ~/residents.log 2>&1 || exit 1
 ollama show derpy --modelfile > ~/.derpy-Modelfile.active 2>> ~/residents.log || exit 1
-grep -q 'num_ctx' ~/.derpy-Modelfile.active && grep -qF "$(head -n 1 /etc/derpy/DERPY.md)" ~/.derpy-Modelfile.active || { echo "the derpy model doesn't carry its standing prompt" >> ~/residents.log; exit 1; }
+grep -Eq -- '^PARAMETER[[:space:]]+num_ctx[[:space:]]+8192[[:space:]]*$' ~/.derpy-Modelfile.active && python3 -c 'import pathlib,re,sys; read=lambda p: pathlib.Path(p).read_text(); q=chr(34)*3; pattern="(?m)^SYSTEM[ \t]+"+q+"(.*?)"+q; bodies=lambda p: [s.strip() for s in re.findall(pattern,read(p),re.S)]; expected=bodies(sys.argv[1]); sys.exit(0 if len(expected)==1 and expected[0] and expected==bodies(sys.argv[2]) else 1)' ~/.derpy-Modelfile ~/.derpy-Modelfile.active || { echo "the derpy model doesn't carry its standing prompt" >> ~/residents.log; exit 1; }
 mkdir -p ~/.derpybase
 printf '{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "MODEL", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}\n' > ~/.derpybase/residents.json.tmp
 mv ~/.derpybase/residents.json.tmp ~/.derpybase/residents.json

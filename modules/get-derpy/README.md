@@ -22,7 +22,7 @@ All of it is rows. The code folds them into the page and runs the probes; it hol
 | [`explore.csv`](rows/explore.csv) | Things to try and help make better, each with a link |
 | [`agents.csv`](rows/agents.csv) | Kinds of agent and the options each can reach |
 | [`plans.csv`](rows/plans.csv) | Kinds of cloud AI plan and what each makes worth leaning on |
-| [`probes.csv`](rows/probes.csv) | Read-only commands per OS: memory, graphics, disk, DERPYBase, Ollama, virtualisation |
+| [`probes.csv`](rows/probes.csv) | Read-only commands per OS: memory, graphics, disk, DERPYBase, Ollama, virtualisation. `detect` runs each as an argv list, never through a shell, and `check` refuses a row that needs one (`;` `&` `|` `<` `>`) |
 | [`options.csv`](rows/options.csv) | Every way to get more Derpy: what it is, good for, needs, cost, the ask, how, status |
 | [`hardware.csv`](rows/hardware.csv) | Memory bands to local models (names from [`local_models.csv`](../savant/fallback/local_models.csv)) and the options that fit |
 

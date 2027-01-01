@@ -17,7 +17,7 @@ receipts,"drop_month,stage,feed,file,rows,status,detail",,what each stage did wi
 timing,"drop_month,stage,seconds REAL,rows",,seconds per stage per drop
 a_cost_month,"member,ym,src,paid REAL",member,paid by member and month of service
 a_owner,"chain PRIMARY KEY,member",,which member each inpatient-side claim chain belonged to at the last analytic run
-a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL,via_ed",member,stays with interim bills and transfers merged
+a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL,via_ed",member,stays with interim bills and transfers merged. Only hospice may have a NULL discharge for an open stay
 a_ed,"member,day,ccn,paid REAL",member,ED visits that did not turn into an admission
 a_risk,"member,py,dx_year,risk REAL,raw_v24 REAL,raw_v28 REAL,hccs,cms_raf REAL",member|py,recomputed CMS-HCC score beside the one CMS reported
 a_cap_month,"member,ym,cap REAL",member,capitation received per member month (with retro adjustments)
@@ -25,3 +25,5 @@ bodies,"feed,body,file",,hash of each landed file's rows (to spot a resend)
 risk_dirty,"member,dx_year",,member-years whose diagnoses changed but CMS hasn't sent their status yet
 r_flag,"flag PRIMARY KEY,rule,kind,member,day,a_chain,a_what,a_day,b_chain,b_what,detail,found_drop,status,first_run,last_run",member|rule,"reality-check flags: kept beside the data, never a change to it (reality stage)"
 r_flag_log,"run,flag,status,note",flag,"every change of a flag's status, by run (open, evidence changed, answered)"
+c_hie_encounter,"id PRIMARY KEY,member,patient,class,start,end,status,ccn,last_updated,matched_by,first_drop,versions",member,"one row per HIE FHIR Encounter: its newest version (B56), the member it belongs to and how we knew (plan id on the Patient, the MRN from ADT, or name and birth date on the roster: B57)"
+c_hie_held,"id PRIMARY KEY,patient,reason",,"HIE encounters whose Patient matches no member"

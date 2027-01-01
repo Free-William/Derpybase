@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,loan,,operator,claude/savant-context,proposed
+cue,borrowed book,,operator,claude/savant-context,proposed
+cue,branch,,operator,claude/savant-context,proposed
+cue,library,,operator,claude/savant-context,proposed
+cue,due,,operator,claude/savant-context,proposed
+cue,reader,,operator,claude/savant-context,proposed
+cue,scanned out,,operator,claude/savant-context,proposed
+cue,patron,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed
+cue,barcode,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed

@@ -7,7 +7,7 @@ some checked that a marker was there. A marker that is missing, or there twice, 
 data in the wrong place, and nothing says so. Here:
 
   js(obj)          an object as JSON that is safe inside <script> ("</" is written "<\\/")
-  script(text)     JavaScript or JSON text that is safe inside <script> ("</script", any case, is written "<\\/script")
+  script(text)     JavaScript source checked for <!-- followed by <script> ("</script", any case, is written "<\\/script")
   fill(page, {marker: text, ...}, name)
                    fills each marker in order; a marker that isn't there exactly once stops the build, naming it
   slots(path, base, fns)
@@ -43,8 +43,12 @@ def js(obj, **kw):
     return _safe_json(json.dumps(obj, **kw))
 
 
-def script(text):
-    """Text that can sit inside <script>: "</script" written "<\\/script"."""
+def script(text, source="pagekit.script"):
+    """Refuse possible HTML double escaping before escaping script end tags."""
+    # Rewriting a legacy comment or a<!--b could change the JavaScript.
+    comment = text.find("<!--")
+    if comment >= 0 and "<script" in text[comment:].lower():
+        raise SystemExit("%s: <!-- followed by <script can hide the closing script tag" % source)
     return re.sub(r"</(script)", r"<\\/\1", text, flags=re.I)
 
 
@@ -93,7 +97,7 @@ def value(r, base, page, fns):
     parts = [read(os.path.join(base, p)) for p in r["sources"].split("|")]
     text = ("\n" if r.get("join") == "nl" else "").join(parts)
     if r["kind"] == "script":
-        return script(text)
+        return script(text, source=r["sources"])
     if r["kind"] == "json":
         return _safe_json(text)
     return text

@@ -167,6 +167,13 @@ def doc_title(path):
     return title
 
 
+def read_more(r):
+    """Old pull requests are cited as plain text, since their numbers aren't on this repository (doc truth DT14)."""
+    if r['read_next'].startswith('http'):
+        return f'Read more: {doc_title(r["read_next"])} · added {r["added"]}'
+    return f'Read more: [{doc_title(r["read_next"])}]({link(r["read_next"], HERE)}) · added {r["added"]}'
+
+
 def headings(path):
     out, fence = [], False
     for line in read(path).splitlines():
@@ -190,7 +197,8 @@ def anchors(text):
 
 
 def esc(s):
-    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+    import html
+    return html.escape(str(s or ""), quote=True)
 
 
 def link(path, base):
@@ -258,7 +266,7 @@ def gallery_page(rows):
         if not by[area]: continue
         L += [f'## {area}', '', f'{blurb} [All {len(by[area])} full clips on one page]({AREA_FILE[area]}).', '', '<table>']
         for r in by[area]:
-            mark = f' <sub>(in review, <a href="{REPO}/pull/{pr_of(r)}">PR {pr_of(r)}</a>)</sub>' if pr_of(r) else ''
+            mark = f' <sub>(in review, PR {pr_of(r)})</sub>' if pr_of(r) else ''
             L.append(f'<tr><td width="{TW + 16}" valign="top"><a href="{clip_href(r)}"><img src="{thumb_rel(r)}" width="{TW}" '
                      f'height="{TH}" alt="{esc(r["title"])}"></a></td><td valign="top"><b><a href="{clip_href(r)}">'
                      f'{esc(r["title"])}</a></b>{mark}<br>{esc(r["shows"])}<br><sub>Built with: {esc(r["built_with"])}.</sub></td></tr>')
@@ -285,13 +293,13 @@ def area_pages(rows):
             width = 320 if h > w else 720
             L += [f'## {r["title"]}', '']
             if pr_of(r):
-                L += [f'> **In review, [PR {pr_of(r)}]({REPO}/pull/{pr_of(r)}).** Not on `master` yet: the clip comes '
+                L += [f'> **In review, PR {pr_of(r)}.** Not on `master` yet: the clip comes '
                       'from the pull request\'s branch.', '']
             L += [f'<img src="{src}" width="{width}" alt="{esc(r["shows"])}">', '',
                   f'**{r["shows"]}**', '',
                   r['explanation'], '',
                   f'Built with: {r["built_with"]}.', '',
-                  f'Read more: [{doc_title(r["read_next"])}]({link(r["read_next"], HERE)}) · added {r["added"]}', '']
+                  read_more(r), '']
         L += ['---', '', f'*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). '
               f'[Back to the whole gallery](README.md).*', '']
         out[AREA_FILE[area]] = '\n'.join(L)

@@ -59,7 +59,7 @@ class RateOverflow(unittest.TestCase):
         bad = (0, 0, 1, m)
         for word, rows, expected in [
             ("count where", [tie, yes], [(2, None)]),
-            ("count where", [no, yes, bad], [(1, None)]),
+            ("count where", [no, yes, bad], [(None, "bad count or total")]),  # a held row test holds the answer (gap Q10, 12-31; was: counts as no, PR 493)
             ("any where", [tie, yes], [(1, None)]),
             ("every where", [yes, tie], [(1, None)]),
             ("every where", [yes, bad], [(None, "bad count or total")]),

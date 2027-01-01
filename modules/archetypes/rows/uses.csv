@@ -1,0 +1,6 @@
+use,axis,how,example
+wear,role,One large model loads an archetype card (S0/S1) for a step that matches the role,"Rivet card for a test plan; Patch card for a mapping"
+cast,human,Play and character work use the archetype as a recognisable character,"Tabletop worlds, the village, newspapers"
+joker,friction,A joker archetype answers off its field to widen the options before a choice,"Bramble or Skye reading a SQL migration"
+validator,friction,A validator archetype checks off its field after a draft and before done,"Ember or Wick reading a UX plan"
+panel,friction,"Several cards, each blind, on one artifact; Chorus merges and keeps dissent","Off-field review panel for a risky PR"

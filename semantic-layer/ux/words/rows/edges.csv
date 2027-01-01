@@ -1,0 +1,3 @@
+edge,says
+fraction,"A fraction doesn't fit a whole-number lane yet, so the compiled program holds it instead of rounding (the fraction-lane fork is still open)."
+wide,"The number passes 32 bits, so the compiled program holds it instead of letting it wrap around."

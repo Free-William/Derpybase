@@ -6,7 +6,7 @@ One tall table, told several ways, and the shapes it turns into. 10 features, ea
 
 ## The tower, built from a sentence
 
-<img src="../images/build-tower.gif" width="720" alt="Someone types &quot;stack intake rows into tags coloured by source&quot; and the tower's sentence snaps to match; then &quot;same but drawn as baggage tags&quot; turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.">
+<img src="../images/build-tower.gif" width="720" alt="Someone types &quot;stack intake rows into tags coloured by source&quot; and the tower&#x27;s sentence snaps to match; then &quot;same but drawn as baggage tags&quot; turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.">
 
 **Someone types "stack intake rows into tags coloured by source" and the tower's sentence snaps to match; then "same but drawn as baggage tags" turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.**
 
@@ -14,7 +14,7 @@ The tower, the baggage tags and the index cards are one form on the hybrids benc
 
 Built with: Studio's Hybrids tab, in the Bonkers work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## The hourglass, built from a sentence
 
@@ -26,7 +26,7 @@ The hourglass is a form on the hybrids bench: what to draw, what the width shows
 
 Built with: Studio's Hybrids tab, in the Ledger work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Pivot and unpivot, built from a sentence
 
@@ -38,11 +38,11 @@ Tall rows and wide tables hold the same facts. On the bench the direction, the g
 
 Built with: Studio's Hybrids tab, in the Deep focus work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## One tall table: the tower
 
-<img src="../images/studio-tower.gif" width="720" alt="Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.">
+<img src="../images/studio-tower.gif" width="720" alt="Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet&#x27;s claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.">
 
 **Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.**
 
@@ -122,7 +122,7 @@ What needs only the rows and the spec is core; what reaches an outside tool, acc
 
 Built with: The checker's own map page, drawn from its rows.
 
-Read more: [PR 62](https://github.com/Free-William/Derpybase/pull/62) · added 2026-12-04
+Read more: PR 62 · added 2026-12-04
 
 ---
 

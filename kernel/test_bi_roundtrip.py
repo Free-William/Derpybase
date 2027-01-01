@@ -1085,7 +1085,7 @@ class MultiFact(unittest.TestCase):
         by_name = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Payer.payer_name"))
         self.assertAlmostEqual(by_name["Heronwood Advantage"], got[hw], places=9)
         per = self.tm.by(self.f["Claims per 1,000 member-years"], self._f("Payer.payer"))
-        self._close(per, {k: v["value"] * 12000 for k, v in b.evaluate(self.ir, "per_1000", "Payer.payer").items()})
+        self._close(per, {k: v["value"] for k, v in b.evaluate(self.ir, "per_1000", "Payer.payer").items()})   # the scale is in the formula (C97R3-01)
         by_month = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Calendar.month"))
         self._close(by_month, {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm", "Calendar.month").items()})
         # known-bad: the same aggregation from the per-fact export can't be built (PMPM isn't in it), and a CSV
@@ -1788,6 +1788,1246 @@ class C97Escapes(unittest.TestCase):
         # _tab_br's inverse; a compound name, or a file from before C97-12 with ']' left single, reads as it did
         self.assertEqual([b._unbr(s) for s in ("[a]]b]", "[paid [USD]]]", "[paid [USD]]", "[x].[y]", "plain", "[]")],
                          ["a]b", "paid [USD]", "paid [USD]", "x].[y", "plain", ""])
+
+
+class C97Round2(unittest.TestCase):
+    """C97 round 2 (Antigravity, master 228d5b77): BI export findings C97R2-05, 06, 10, 11 and 12, each written from
+    Antigravity's replay before its fix."""
+
+    def test_05_semantic_holds_reach_the_model(self):
+        # export_model's hold_counts rows carry n, not count; two codes on one attribute add up
+        exp = {"hold_counts": [{"attr": "paid", "code": "HOLD-BLANK", "n": 2}, {"attr": "paid", "code": "HOLD-UNKNOWN-CODE", "n": 1}]}
+        self.assertEqual(b._semantic_holds(exp), {"paid": 3})
+
+    def test_05_semantic_export_end_to_end(self):
+        import derpybase_mini as k
+        import semantic_layer as sl
+        t0 = "2026-01-01T00:00:00Z"
+        conn = k.connect(":memory:")
+        sl.install(conn, t0)
+        sl.admit_rows(conn, "t", [("term:paid", "meaning", "paid"), ("term:paid", "type", "decimal"), ("term:paid", "owner", "t"),
+                                  ("term:paid", "unit", "USD"), ("term:paid", "grain", "claim")], t0)
+        sl.admit_rows(conn, "f", [("field:paid", a, v) for a, v in (("role", "measure"), ("label", "paid"), ("entity_kind", "claim"),
+                                  ("source_attr", "paid"), ("sensitivity", "public"), ("aggregation", "sum"), ("additivity", "additive"))], t0)
+        sl.admit_rows(conn, "d", [("claim:1", "paid", "100"), ("claim:2", "paid", ""), ("claim:3", "paid", "")], t0, origin="observed", source="src")
+        exp = sl.export_model(conn, t0, audience="public")
+        self.assertEqual(sum(h["n"] for h in exp["hold_counts"]), 2)
+        ir = b.ir_from_semantic(exp, audience="public")
+        m = b.table(ir, "claim")["measures"][0]
+        self.assertEqual(m["derpy"]["holds"], 2)
+        self.assertIn("Held:", b.tmdl_files(ir)["tables/claim.tmdl"])
+
+    def _leak_ir(self):
+        ir = b.new_ir("LeakModel", audience="public")
+        ir["tables"] = [
+            {"name": "Member", "columns": [{"name": "member_id", "datatype": "string", "derpy": {"sensitivity": "public"}},
+                                           {"name": "ssn_secret", "datatype": "string", "derpy": {"sensitivity": "restricted"}}],
+             "measures": [], "hierarchies": []},
+            {"name": "Claim", "columns": [{"name": "member_id", "datatype": "string", "derpy": {"sensitivity": "public"}},
+                                          {"name": "secret_key", "datatype": "string", "derpy": {"sensitivity": "restricted"}},
+                                          {"name": "paid", "datatype": "decimal", "derpy": {"sensitivity": "public"}}],
+             "measures": [{"name": "total_paid", "formula": "sum(Claim.paid)", "derpy": {"sensitivity": "public"}}], "hierarchies": []}]
+        ir["relationships"] = [{"from_table": "Claim", "from_column": "secret_key", "to_table": "Member", "to_column": "ssn_secret", "active": True}]
+        ir["holds"] = [{"attr": "ssn_secret", "code": "HOLD-PII", "reason": "SECRET_SSN_12345", "keys": {"ssn_secret": "999-00-1111"}},
+                       {"attr": "paid", "code": "HOLD-BLANK", "reason": "open reason", "keys": {"member_id": "M1"}}]
+        return ir
+
+    def test_06_holds_table_keeps_only_what_the_audience_reads(self):
+        ir = self._leak_ir()
+        text = json.dumps([b.tmdl_files(ir), b.to_bim(ir)])
+        for secret in ("SECRET_SSN_12345", "999-00-1111", "ssn_secret", "secret_key"):
+            self.assertNotIn(secret, text)
+        self.assertIn("open reason", text)   # an open hold on a column the audience reads is still exported
+
+    def test_06_gather_pack_reads_visible_columns_only(self):
+        ir = self._leak_ir()
+        with tempfile.TemporaryDirectory() as td:
+            b.gather_pack(ir, td)
+            text = "".join(open(os.path.join(td, f), encoding="utf-8").read() for f in os.listdir(td) if os.path.isfile(os.path.join(td, f)))
+        self.assertNotIn("ssn_secret", text)
+        self.assertNotIn("secret_key", text)
+        self.assertIn("member_id", text)
+
+    def test_10_holds_with_braces_and_quotes_round_trip(self):
+        ir = b.new_ir("HoldsTest")
+        ir["tables"] = [{"name": "Sales", "columns": [{"name": "id", "datatype": "string"}], "measures": [], "hierarchies": []}]
+        ir["holds"] = [{"attr": "paid", "code": "HOLD-JSON", "reason": "bad {payload}", "keys": {'col"x': "v1"}}]
+        text = b.tmdl_files(ir)["tables/DERPY Holds.tmdl"]
+        self.assertNotIn('"col"x", STRING', text)
+        with tempfile.TemporaryDirectory() as td:
+            b.write_tmdl(ir, td)
+            ir2 = b.import_tmdl(td)
+        ir3 = b.import_bim(b.to_bim(ir))
+        for got in (ir2["holds"], ir3["holds"]):
+            self.assertEqual(len(got), 1, got)
+            self.assertEqual(got[0]["reason"], "bad {payload}")
+            self.assertEqual(got[0]["keys"], {'col"x': "v1"})
+
+    def test_11_source_names_calcs_and_source_columns_are_escaped(self):
+        ir = b.new_ir("EscTest")
+        ir["tables"] = [{"name": "Sales", "source": {"kind": "table", "tableau_table": "Sales\n; DROP TABLE audit; --"},
+                         "columns": [{"name": "amt", "source_column": "paid 'net' = 1", "datatype": "decimal"},
+                                     {"name": "calc_c", "datatype": "decimal", "calc": {"dialect": "dax", "text": "-- comment\n1 + 1"}}],
+                         "measures": [], "hierarchies": []}]
+        self.assertTrue(any("tableau_table" in p or "source" in p for p in b._pbi_name_problems(ir)), b._pbi_name_problems(ir))
+        ir["tables"][0]["source"]["tableau_table"] = "Sales"
+        tmdl = b.tmdl_files(ir)["tables/Sales.tmdl"]
+        self.assertNotIn("calc_c = -- comment 1 + 1", tmdl)
+        with tempfile.TemporaryDirectory() as td:
+            b.write_tmdl(ir, td)
+            ir2 = b.import_tmdl(td)
+        t2 = b.table(ir2, "Sales")
+        amt = next(c for c in t2["columns"] if b.caption(c) == "amt")
+        self.assertEqual(amt.get("source_column"), "paid 'net' = 1")   # round trips as written (the TMDL line ends at the newline only)
+        self.assertEqual(b.column(t2, "calc_c")["calc"]["text"].replace("\r", ""), "-- comment\n1 + 1")
+
+    def test_12_bracketed_measure_names_and_quoted_alias_keys(self):
+        ir = b.new_ir("ParseTest")
+        ir["tables"] = [{"name": "Sales", "columns": [{"name": "amt", "datatype": "decimal"}, {"name": "k", "datatype": "string"}],
+                         "measures": [{"name": "paid [USD]", "formula": "sum(Sales.amt)"}, {"name": "cnt", "formula": "count_distinct(Sales.k)"}],
+                         "hierarchies": []}]
+        b.parse_formula(ir, "ratio([paid [USD]], [cnt])")   # raised 'ratio takes two formulas'
+        ir = b.new_ir("TabTest")
+        ir["tables"] = [
+            {"name": "Alpha", "columns": [{"name": "k", "datatype": "string", "value_labels": {'"A"': "Quoted A", '"': "Bare Quote"}}],
+             "measures": [], "hierarchies": []},
+            {"name": "Sales", "columns": [{"name": "k", "datatype": "string"}, {"name": "amt", "datatype": "decimal"}],
+             "measures": [{"name": "paid [USD]", "formula": "sum(Sales.amt)"}, {"name": "cnt", "formula": "count_distinct(Sales.k)"}],
+             "hierarchies": []}]
+        ir["tables"][1]["measures"].append({"name": "rate", "expression": {"tableau": "([%s]) / ([%s])" % (
+            b.tableau_measure_name(ir, "Sales", "paid [USD]"), b.tableau_measure_name(ir, "Sales", "cnt"))}})
+        ir["relationships"] = [{"from_table": "Sales", "from_column": "k", "to_table": "Alpha", "to_column": "k", "active": True}]
+        ir2 = b.import_tableau(b.to_tds(ir).replace("user:derpy=", "user:other="))
+        self.assertEqual(b.column(b.table(ir2, "Alpha"), "k").get("value_labels"), {'"A"': "Quoted A", '"': "Bare Quote"})
+        home = next(t["name"] for t in ir2["tables"] for m in t["measures"] if m["name"] == "rate")
+        self.assertEqual(home, "Sales")
+
+
+class C97Round5(unittest.TestCase):
+    """C97R3-04 (Antigravity, master 228d5b77 and PR 125 R3): the semantic export to BI seam. Hold counts keep their
+    kind, a dimension and a measure over one attribute share its column whichever sorts first, and nothing doubles
+    or silently replaces the key column. Written from Antigravity's replay before the fix."""
+    T0, AT = "2026-01-01T00:00:00Z", "2026-01-03T00:00:00Z"
+
+    def _store(self, fields, data, terms):
+        import derpybase_mini as k
+        import semantic_layer as sl
+        conn = k.connect(":memory:")
+        sl.install(conn, self.T0)
+        types = {name: typ for name, typ, *_a in terms}   # a field is approved once its own name has a term too
+        terms = list(terms) + [(f[0], types[f[2]]) for f in fields if f[0] not in types]
+        sl.admit_rows(conn, "b0", [r for name, typ, *allowed in terms for r in
+                                   [("term:" + name, "meaning", name), ("term:" + name, "type", typ)] +
+                                   [("term:" + name, "allowed", a) for a in allowed]], self.T0)
+        rows = []
+        for name, kind, src, role, *agg in fields:
+            rows += [("field:" + name, "entity_kind", kind), ("field:" + name, "source_attr", src), ("field:" + name, "role", role),
+                     ("field:" + name, "sensitivity", "internal"), ("field:" + name, "label", name.replace("_", " ").title())]
+            if agg:
+                rows += [("field:" + name, "aggregation", agg[0]), ("field:" + name, "additivity", "additive")]
+        sl.admit_rows(conn, "b1", rows + data, self.T0)
+        return conn, sl
+
+    def _ir(self, conn, sl, at=None):
+        exp = sl.export_model(conn, at or self.AT, audience="internal")
+        return exp, b.ir_from_semantic(exp, audience="internal")
+
+    def test_holds_stay_on_their_kind(self):
+        conn, sl = self._store([("claim_stage", "claim", "stage_code", "dimension"), ("member_stage", "member", "stage_code", "dimension"),
+                                ("claim_clean", "claim", "clean_code", "dimension")],
+                               [("claim:1", "stage_code", "A"), ("claim:1", "clean_code", "A"), ("member:1", "stage_code", "A")],
+                               [("stage_code", "code", "A|B"), ("clean_code", "code", "A|B")])
+        sl.admit_rows(conn, "b2", [("member:%d" % i, "stage_code", "ZZZ") for i in (2, 3, 4)], "2026-01-02T00:00:00Z")
+        exp, ir = self._ir(conn, sl)
+        self.assertEqual([(h["kind"], h["attr"], h["n"]) for h in exp["hold_counts"]], [("member", "stage_code", 3)])
+        self.assertEqual(b.column(b.table(ir, "member"), "member_stage")["derpy"]["holds"], 3)
+        self.assertIsNone(b.column(b.table(ir, "claim"), "claim_stage")["derpy"]["holds"])     # member's holds aren't claim's
+        self.assertIsNone(b.column(b.table(ir, "claim"), "claim_clean")["derpy"]["holds"])     # control
+        # an older export's rows carry no kind: they still count, for every kind
+        self.assertEqual(b._semantic_holds({"hold_counts": [{"attr": "x", "code": "H", "n": 2}]}, "claim"), {"x": 2})
+
+    def _shared(self, dim, measure):
+        conn, sl = self._store([(dim, "claim", "paid", "dimension"), (measure, "claim", "paid", "measure", "sum")],
+                               [("claim:1", "paid", "100")], [("paid", "decimal")])
+        ir = self._ir(conn, sl)[1]
+        t = b.table(ir, "claim")
+        self.assertEqual([c["name"] for c in t["columns"]], ["entity", dim])             # one column for the attribute
+        self.assertEqual(b.column(t, dim)["source_column"], "paid")
+        self.assertEqual(t["measures"][0]["name"], measure)
+        self.assertEqual(t["measures"][0]["formula"], "sum(claim.%s)" % dim)            # the measure sums that column
+        self.assertIn("'claim'[%s]" % b.column(t, dim).get("caption", dim), b.tmdl_files(ir)["tables/claim.tmdl"])
+        b.to_bim(ir)
+        b.to_tds(ir)
+        self.assertEqual(ir["inventory"]["unresolved"], [])
+
+    def test_dimension_before_measure_on_one_attribute(self):
+        self._shared("paid_dim", "paid_sum")          # crashed: unresolved column claim.paid
+
+    def test_measure_before_dimension_on_one_attribute(self):
+        self._shared("z_paid_dim", "a_paid_sum")      # the dimension was dropped without a word
+
+    def test_entity_never_doubles_the_key(self):
+        conn, sl = self._store([("entity", "claim", "entity", "dimension"), ("Entity_name", "claim", "label", "dimension"),
+                                ("ENTITY", "claim", "code", "dimension"), ("paid", "claim", "paid", "measure", "sum")],
+                               [("claim:1", "entity", "E1"), ("claim:1", "label", "L"), ("claim:1", "code", "C"), ("claim:1", "paid", "5")],
+                               [("entity", "text"), ("label", "text"), ("code", "text"), ("paid", "decimal")])
+        ir = self._ir(conn, sl)[1]
+        t = b.table(ir, "claim")
+        names = [c["name"] for c in t["columns"]]
+        self.assertEqual(len({n.casefold() for n in names}), len(names), names)
+        self.assertEqual([c for c in t["columns"] if c["name"] == "entity"][0].get("source_column"), None)   # the key, untouched
+        renamed = next(c for c in t["columns"] if c.get("source_column") == "code")
+        self.assertEqual((renamed["name"], renamed["derpy"]["field"]), ("ENTITY_2", "ENTITY"))
+        self.assertEqual([u["item"] for u in ir["inventory"]["unresolved"]], ["field claim.entity"])   # listed, not doubled
+        b.tmdl_files(ir)
+        b.to_bim(ir)
+
+
+class C97Round7(unittest.TestCase):
+    """PR125-R5-AG-01 (Antigravity, PR 125 R5): ir_from_semantic's relationship loop matched join_from by exact case and
+    by column name, so a field MEMBER_ID over another attribute and join_from member_id gave two casefold-equal columns,
+    and a field named member_id over another attribute would have carried the join. Written from the replay."""
+
+    @staticmethod
+    def _exp(fields, join_from="member_id"):
+        fs = [{"entity_kind": k, "field": f, "source_attr": s, "role": "dimension", "datatype": "text",
+               "sensitivity": "internal", "label": f} for k, f, s in fields + [("member", "plan", "plan")]]
+        return {"generated_from": "test", "fields": fs, "relationships": [{"from_kind": "claim", "to_kind": "member", "join_from": join_from}],
+                "display_paths": [], "context": [], "dimension_values": [], "pairings": [], "hold_counts": []}
+
+    def _join(self, fields):
+        ir = b.ir_from_semantic(self._exp(fields), audience="internal")
+        t = b.table(ir, "claim")
+        names = [c["name"] for c in t["columns"]]
+        self.assertEqual(len({n.casefold() for n in names}), len(names), names)
+        rel = ir["relationships"][0]
+        jc = b.column(t, rel["from_column"])
+        self.assertEqual(jc.get("source_column") or jc["name"], "member_id")       # the join reads the join attribute
+        b.tmdl_files(ir)
+        b.to_bim(ir)
+        b.to_tds(ir)
+        return names, rel["from_column"]
+
+    def test_case_only_twin_gets_its_own_name(self):
+        self.assertEqual(self._join([("claim", "MEMBER_ID", "other_col")]), (["entity", "MEMBER_ID", "member_id_2"], "member_id_2"))
+
+    def test_same_named_field_over_another_attribute_is_not_the_join(self):
+        self.assertEqual(self._join([("claim", "member_id", "other_col")]), (["entity", "member_id", "member_id_2"], "member_id_2"))
+
+    def test_field_over_the_join_attribute_carries_it(self):            # control: reused, nothing added
+        self.assertEqual(self._join([("claim", "member_ref", "member_id")]), (["entity", "member_ref"], "member_ref"))
+
+    def test_no_field_adds_the_bare_column(self):                        # control: the old shape, unchanged
+        self.assertEqual(self._join([("claim", "stage", "stage")]), (["entity", "stage", "member_id"], "member_id"))
+
+
+class C97Round9(unittest.TestCase):
+    """PR 125 R7 (Codex, the team's replay notes): Power BI names
+    a column by its caption, so a label 'member_id_2' beside a join column member_id_2, or two fields labelled 'Ref',
+    wrote two same-named columns and reimport joined other_col; and a column whose own name is 'entity (member.csv)'
+    took the Tableau field name Member's entity gets. Written from the replays."""
+
+    def _ir(self, attrs):
+        e = C97Round7._exp([("claim", n, s) for n, s, _ in attrs])
+        for f, (_, _, label) in zip(e["fields"], attrs):
+            f["label"] = label
+        return b.ir_from_semantic(e, audience="internal")
+
+    def _sources(self, ir):
+        """The join's source attribute after a BIM, a reversed-column BIM and a TMDL round trip."""
+        out = []
+        model = b.to_bim(ir)["model"]
+        caps = [c["name"].casefold() for c in next(t for t in model["tables"] if t["name"] == "claim")["columns"]]
+        self.assertEqual(len(caps), len(set(caps)), caps)
+        backs = [b.import_bim({"model": model})]
+        rev = json.loads(json.dumps(model))
+        next(t for t in rev["tables"] if t["name"] == "claim")["columns"].reverse()
+        backs.append(b.import_bim({"model": rev}))
+        with tempfile.TemporaryDirectory() as folder:
+            b.write_tmdl(ir, folder)
+            backs.append(b.import_tmdl(folder))
+        for back in backs:
+            fc = b.column(b.table(back, "claim"), back["relationships"][0]["from_column"])
+            out.append(fc.get("source_column") or fc["name"])
+        return out
+
+    def test_label_holding_the_join_name_keeps_the_join(self):
+        self.assertEqual(self._sources(self._ir([("member_id", "other_col", "member_id_2")])), ["member_id"] * 3)
+
+    def test_two_fields_with_one_label_keep_the_join_in_both_orders(self):
+        for attrs in ([("a", "member_id", "Ref"), ("b", "other_col", "Ref")], [("b", "other_col", "Ref"), ("a", "member_id", "Ref")]):
+            ir = self._ir(attrs)
+            caps = sorted(b.caption(c) for c in b.table(ir, "claim")["columns"] if b.caption(c).startswith("Ref"))
+            self.assertEqual(caps, ["Ref", "Ref_2"])
+            self.assertEqual(self._sources(ir), ["member_id"] * 3)
+
+    def test_distinct_labels_are_unchanged(self):                       # control
+        ir = self._ir([("a", "member_id", "Ref"), ("b", "other_col", "Other")])
+        self.assertEqual(sorted(b.caption(c) for c in b.table(ir, "claim")["columns"]), ["Other", "Ref", "claim key"])
+        self.assertEqual(self._sources(ir), ["member_id"] * 3)
+
+    def test_export_refuses_two_columns_with_one_power_bi_name(self):
+        ir = self._ir([("a", "member_id", "Ref"), ("b", "other_col", "Other")])
+        b.column(b.table(ir, "claim"), "b")["caption"] = "REF"
+        for write in (b.to_bim, b.tmdl_files):
+            with self.assertRaisesRegex(ValueError, "table 'claim': a and b"):
+                write(ir)
+
+    def test_import_holds_a_relationship_two_columns_answer_to(self):
+        ir = self._ir([("member_id", "other_col", "member_id_2")])
+        model = b.to_bim(ir)["model"]
+        cols = next(t for t in model["tables"] if t["name"] == "claim")["columns"]
+        end = model["relationships"][0]["fromColumn"]
+        twin = next(c for c in cols if c["name"] != end and c["name"] != "entity")
+        twin["name"] = end.upper()
+        back = b.import_bim({"model": model})
+        self.assertEqual(back["relationships"], [])
+        self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
+
+    def test_tableau_refuses_a_literal_name_that_doubles_a_generated_one(self):
+        ir = self._ir([("odd", "entity (member.csv)", "odd")])
+        with self.assertRaisesRegex(ValueError, "claim.odd and member.entity as 'entity \\(member.csv\\)'"):
+            b.to_tds(ir)
+        # codex's case: the literal sits in Member itself; and a case variant, since Desktop's renaming rule ignores case
+        for attr in ("entity (member.csv)", "ENTITY (member.csv)"):
+            e = C97Round7._exp([("claim", "x", "other"), ("member", "a", attr)])
+            with self.assertRaisesRegex(ValueError, "member.entity and member.a|member.a and member.entity"):
+                b.to_tds(b.ir_from_semantic(e, audience="internal"))
+        ok = self._ir([("odd", "entity (claim.csv)", "odd")])             # control: no field gets that name
+        back = b.import_tableau(b.to_tds(ok))
+        fc = b.column(b.table(back, "claim"), back["relationships"][0]["from_column"])
+        self.assertEqual(fc.get("source_column") or fc["name"], "member_id")
+
+    def test_tableau_import_holds_a_relationship_two_fields_answer_to(self):
+        tds = b.to_tds(self._ir([("odd", "odd", "odd")]))
+        self.assertEqual(tds.count("<local-name>[odd]</local-name>"), 1)
+        back = b.import_tableau(tds.replace("<local-name>[odd]</local-name>", "<local-name>[member_id]</local-name>"))
+        self.assertEqual(back["relationships"], [])
+        self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), back["inventory"]["unresolved"])
+
+
+class C97Round10(unittest.TestCase):
+    """PR 125 R9: Codex's replay notes (a relation named 'east]].csv' went
+    out as object-id '[east]].csv_X]', read back as 'east].csv_X', missed the graph and became a third table the join
+    moved to, with nothing unresolved) and antigravity's PR125-R9-AG-01 (Tableau twin field names compared by exact
+    case). Written from the replays before the fix."""
+    NAMES = ["plain.csv", "east].csv", "east]].csv", "east]]west.csv", "east&west.csv", "east]]]].csv"]
+
+    def _tds(self, relation):
+        ir = mf.three_state()
+        ir["tables"][0]["source"]["tableau_relation"] = relation
+        return ir, b.to_tds(ir)
+
+    def _check(self, ir, back, relation):
+        counts = {t["name"]: len(t["columns"]) for t in back["tables"]}
+        self.assertEqual(counts, {"Region": 2, "Repair cost": 4}, relation)
+        self.assertEqual(back["relationships"], ir["relationships"], relation)
+        self.assertEqual(back["inventory"]["unresolved"], [], relation)
+
+    @staticmethod
+    def _legacy(tds):
+        """The same file with each object-id written the old way: the raw ID in brackets, ']' left single."""
+        root = ET.fromstring(tds)
+        for el in root.iter("object-id"):
+            el.text = "[%s]" % b._unbr(el.text)
+        return ET.tostring(root, encoding="unicode")
+
+    def test_a_relation_with_brackets_keeps_its_table_and_join(self):
+        for relation in self.NAMES:
+            ir, tds = self._tds(relation)
+            self._check(ir, b.import_tableau(tds), relation)
+
+    def test_a_file_written_before_the_fix_still_reads(self):
+        for relation in self.NAMES:
+            ir, tds = self._tds(relation)
+            self._check(ir, b.import_tableau(self._legacy(tds)), relation)
+
+    def test_an_object_id_two_objects_answer_to_is_held(self):
+        ir, tds = self._tds("east]].csv")
+        root = ET.fromstring(self._legacy(tds))
+        objects = root.find(".//object-graph/objects")
+        real = next(o for o in objects.findall("object") if "]]" in o.get("id"))
+        ghost = ET.fromstring(ET.tostring(real))
+        ghost.set("id", real.get("id").replace("]]", "]"))   # the decoded reading names this one, the literal the real one
+        ghost.set("caption", "Ghost")
+        objects.append(ghost)
+        back = b.import_tableau(ET.tostring(root, encoding="unicode"))
+        held = [u for u in back["inventory"]["unresolved"] if "names two objects" in u["why"]]
+        self.assertEqual(len(held), 2, back["inventory"]["unresolved"])
+        self.assertEqual({t["name"]: len(t["columns"]) for t in back["tables"]}.get("Region"), 0)
+
+    def test_tableau_twin_field_names_compare_without_case(self):
+        tds = b.to_tds(C97Round9()._ir([("odd", "odd", "odd")]))
+        for twin in ("member_id", "MEMBER_ID", "Member_Id"):
+            back = b.import_tableau(tds.replace("<local-name>[odd]</local-name>", "<local-name>[%s]</local-name>" % twin))
+            self.assertEqual(back["relationships"], [], twin)
+            self.assertTrue(any("not guessed" in u["why"] for u in back["inventory"]["unresolved"]), twin)
+        self.assertEqual(len(b.import_tableau(tds)["relationships"]), 1)   # control
+
+
+class C97Round11(unittest.TestCase):
+    """PR 125 R10: Codex's replay notes. The Tableau importer tagged
+    measure references with the string 'measure' in the table slot, so a table named 'measure' lost its column folders
+    and drill path and its columns parsed as measure references. Written from the replay before the fix."""
+    NAMES = ["Region", "measure", "Measure", "measures"]
+
+    def _back(self, name, path=False):
+        ir = mf.three_state()
+        ir["tables"][0]["name"] = ir["relationships"][0]["to_table"] = name
+        if path:
+            ir["tables"][0]["hierarchies"] = [{"name": "Geo", "levels": ["region", "region_order"]}]
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertEqual(back["relationships"], ir["relationships"], name)
+        self.assertEqual(back["inventory"]["unresolved"], [], name)
+        return back, b.table(back, name)
+
+    def test_a_table_named_measure_keeps_its_column_folder(self):
+        for name in self.NAMES:
+            self.assertEqual(self._back(name)[1]["columns"][0].get("folder"), "Places", name)
+
+    def test_a_table_named_measure_keeps_its_drill_path(self):
+        for name in self.NAMES:
+            self.assertEqual([h["name"] for h in self._back(name, path=True)[1]["hierarchies"]], ["Geo"], name)
+
+    def test_a_column_of_a_table_named_measure_is_not_a_measure_reference(self):
+        for name in self.NAMES:
+            back = self._back(name)[0]
+            names = {"region_order": (name, "region_order")}
+            self.assertEqual(b.tableau_calc_to_formula(back, "SUM([region_order])", names),
+                             ("sum(%s.region_order)" % name, "recognized"), name)
+            self.assertEqual(b.tableau_calc_to_formula(back, "[region_order]", names)[0], None, name)
+
+    def test_a_measure_reference_still_reads_as_one(self):
+        names = {"Total": (b.MEASURE, "Total")}
+        self.assertEqual(b.tableau_calc_to_formula(None, "[Total]", names), ("[Total]", "recognized"))
+        self.assertEqual(b.tableau_calc_to_formula(None, "SUM([Total])", names)[0], None)
+
+
+class C97Leftovers(unittest.TestCase):
+    """The three C97 findings that reproduced on master outside PR 125: Codex's TMDL whitespace P1,
+    its shared-level drill P2 and its calc-id P2. Written from the replays before the fix."""
+    SPACED = ["region ", " region", "region "]
+
+    def _spaced(self, src, as_source=False):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        col = {"name": "area", "source_column": src} if as_source else {"name": src}
+        cost["columns"].append(dict(col, caption="Area", datatype="string"))
+        ir["relationships"][0]["from_column"] = col["name"]
+        return ir
+
+    def test_tmdl_refuses_a_source_column_with_boundary_space(self):
+        for src in self.SPACED:
+            for as_source in (False, True):
+                with tempfile.TemporaryDirectory() as d:
+                    with self.assertRaisesRegex(ValueError, "TMDL export refused.*'Repair cost'.*" + re.escape(repr(src))) as cm:
+                        b.write_tmdl(self._spaced(src, as_source), d)
+                    self.assertIn(".bim export keeps", str(cm.exception))
+
+    def test_bim_keeps_the_spaced_source_column_and_its_join(self):
+        for src in self.SPACED:
+            ir = self._spaced(src)
+            back = b.import_bim(b.to_bim(ir))
+            fc = b.column(b.table(back, "Repair cost"), back["relationships"][0]["from_column"])
+            self.assertEqual(fc.get("source_column") or fc["name"], src, repr(src))
+            again = b.to_bim(back)["model"]["relationships"][0]   # the second export's endpoint
+            self.assertEqual(again["fromColumn"], "Area", repr(src))
+
+    def test_tmdl_control_without_boundary_space_still_writes(self):
+        for src in ("region2", "re gion", "region.(x)"):
+            with tempfile.TemporaryDirectory() as d:
+                b.write_tmdl(self._spaced(src), d)
+                back = b.import_tmdl(d)
+                fc = b.column(b.table(back, "Repair cost"), back["relationships"][0]["from_column"])
+                self.assertEqual(fc.get("source_column") or fc["name"], src)
+
+    @staticmethod
+    def _shared(order):
+        ir = mf.three_state()
+        region = b.table(ir, "Region")
+        region["columns"] += [{"name": n, "datatype": "string"} for n in ("area", "site", "worker")]
+        hs = {"A": {"name": "A", "levels": ["area", "site"]}, "B": {"name": "B", "levels": ["area", "worker"]}}
+        region["hierarchies"] = [hs[k] for k in order]
+        return ir
+
+    @staticmethod
+    def _drill_paths(tds):
+        return [p.get("name") for p in ET.fromstring(tds).iter("drill-path")]
+
+    def test_tableau_receipt_never_calls_a_missing_drill_path_native(self):
+        for order in ("AB", "BA"):
+            ir = self._shared(order)
+            items = {i["item"]: i for i in b.receipt(ir, "tableau")["items"]}
+            paths = self._drill_paths(b.to_tds(ir))
+            self.assertEqual(paths, [order[0]], order)
+            for h in "AB":
+                it = items["Region hierarchy %s" % h]
+                self.assertEqual(it["status"] == "native", h in paths, (order, it))
+            left = items["Region hierarchy %s" % order[1]]
+            self.assertEqual(left["status"], "blocked")
+            self.assertIn("area", left["why"])
+            self.assertIn(repr(order[0]), left["why"])
+
+    def test_power_bi_keeps_both_shared_level_hierarchies(self):
+        ir = self._shared("AB")
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "powerbi")["items"]}
+        self.assertEqual((items["Region hierarchy A"], items["Region hierarchy B"]), ("native", "native"))
+
+    def test_disjoint_drill_paths_both_stay_native(self):
+        ir = self._shared("AB")
+        b.table(ir, "Region")["hierarchies"][1]["levels"] = ["worker", "site"]
+        b.table(ir, "Region")["hierarchies"][0]["levels"] = ["area", "region"]
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(sorted(self._drill_paths(b.to_tds(ir))), ["A", "B"])
+        self.assertEqual((items["Region hierarchy A"], items["Region hierarchy B"]), ("native", "native"))
+
+    def test_tableau_refuses_a_column_named_like_a_generated_calculation(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": calc, "datatype": "string"})
+        with self.assertRaisesRegex(ValueError, "Repair cost.%s and Repair cost measure \\[Approved cost\\]" % calc):
+            b.to_tds(ir)
+
+    def test_tableau_import_holds_a_column_and_calculation_of_one_name(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        tds = b.to_tds(ir)
+        for flat in (False, True):
+            text = tds.replace("physx", calc)
+            if flat:   # without folders, the measure was missing silently
+                root = ET.fromstring(text)
+                for fc in list(root.iter("folders-common")):
+                    root.remove(fc)
+                text = ET.tostring(root, encoding="unicode")
+            back = b.import_tableau(text)
+            held = [u for u in back["inventory"]["unresolved"] if u["item"] == "field [%s]" % calc]
+            self.assertEqual(len(held), 1, back["inventory"]["unresolved"])
+            col = b.column(b.table(back, "Repair cost"), calc)
+            self.assertNotIn("formula", col)
+            self.assertNotEqual(col.get("caption"), "Approved cost")
+            self.assertNotIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+            self.assertEqual(back["relationships"], ir["relationships"])
+
+    def test_tableau_import_without_a_twin_keeps_the_measure(self):
+        ir = mf.three_state()
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+        self.assertEqual(back["inventory"]["unresolved"], [])
+
+
+class C97LeftoversBreakIt(unittest.TestCase):
+    """Antigravity's break-it pass on the C97 leftovers patch: C97L-AG-01..04 and the write_pbip note, ported from the
+    replay, each with a paired control.
+    Written before the fix."""
+
+    @staticmethod
+    def _held(back, nm):
+        return [u for u in back["inventory"]["unresolved"] if u["item"] == "field [%s]" % nm]
+
+    @staticmethod
+    def _metadata_only(ir, phys, target, folders=True, derpy=True):
+        """Desktop writes no <column> for a physical column nobody edited: only its metadata record names it."""
+        root = ET.fromstring(b.to_tds(ir))
+        for col in list(root.findall("column")):
+            if col.get("name") == "[%s]" % phys:
+                root.remove(col)
+        if not folders:
+            for fc in list(root.iter("folders-common")):
+                root.remove(fc)
+        if not derpy:
+            for el in root.iter():
+                el.attrib.pop("{http://www.tableausoftware.com/xml/user}derpy", None)
+        return ET.tostring(root, encoding="unicode").replace(phys, target) if target else ET.tostring(root, encoding="unicode")
+
+    # C97L-AG-01 (P1): a calculation whose name matches a physical column that has only a metadata record
+    def test_import_holds_a_calculation_named_like_a_metadata_only_column(self):
+        for folders, derpy in ((True, True), (False, True), (False, False)):
+            ir = mf.three_state()
+            calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+            b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+            back = b.import_tableau(self._metadata_only(ir, "physx", calc, folders, derpy))   # was a KeyError with folders
+            self.assertEqual(len(self._held(back, calc)), 1, (folders, derpy, back["inventory"]["unresolved"]))
+            col = b.column(b.table(back, "Repair cost"), calc)
+            self.assertNotIn("formula", col)
+            self.assertIsNone(col.get("caption"))
+            self.assertNotIn(col.get("summarize"), ("sum",))
+            self.assertNotIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+            self.assertNotIn("Approved cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+
+    def test_import_holds_a_calculated_dimension_named_like_a_metadata_only_column(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["columns"] += [{"name": "physx", "datatype": "string"},
+                            {"name": "calc_dim", "datatype": "string", "calc": {"dialect": "tableau", "text": "UPPER([region])"}}]
+        back = b.import_tableau(self._metadata_only(ir, "physx", "calc_dim", folders=False))
+        self.assertEqual(len(self._held(back, "calc_dim")), 1, back["inventory"]["unresolved"])
+        self.assertFalse([c for t in back["tables"] for c in t["columns"] if c["name"] == "calc_dim" and c.get("calc")])
+
+    def test_control_a_metadata_only_column_without_a_twin_keeps_everything(self):
+        ir = mf.three_state()
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        back = b.import_tableau(self._metadata_only(ir, "physx", None))
+        self.assertEqual(back["inventory"]["unresolved"], [])
+        self.assertIn("physx", [c["name"] for c in b.table(back, "Repair cost")["columns"]])
+        self.assertIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+
+    # C97L-AG-03 (P2): twins that differ only in case, and nameless <column> elements
+    def test_import_holds_twins_that_differ_only_in_case(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        back = b.import_tableau(b.to_tds(ir).replace("physx", calc.lower()))
+        self.assertTrue([u for u in back["inventory"]["unresolved"] if u["item"].startswith("field [")], back["inventory"])
+        self.assertNotIn("approved_cost", [m["name"] for t in back["tables"] for m in t["measures"]])
+        # two calculations whose names differ only in case
+        root = ET.fromstring(b.to_tds(mf.three_state()))
+        mcol = next(c for c in root.findall("column") if c.get("name") == "[%s]" % calc)
+        twin = ET.fromstring(ET.tostring(mcol))
+        twin.set("name", "[%s]" % calc.lower())
+        twin.set("caption", "Approved cost twin")
+        root.append(twin)
+        back = b.import_tableau(ET.tostring(root, encoding="unicode"))
+        self.assertTrue([u for u in back["inventory"]["unresolved"] if u["item"].startswith("field [")], back["inventory"])
+        ms = [m["name"] for t in back["tables"] for m in t["measures"]]
+        self.assertNotIn("Approved cost twin", ms)
+        self.assertNotIn("approved_cost", ms)
+
+    def test_import_survives_nameless_columns(self):
+        ir = mf.three_state()
+        calc = b.tableau_measure_name(ir, "Repair cost", "approved_cost")
+        b.table(ir, "Repair cost")["columns"].append({"name": "physx", "datatype": "string"})
+        for text in (b.to_tds(ir).replace("physx", calc), b.to_tds(ir)):
+            root = ET.fromstring(text)
+            ET.SubElement(root, "column", {"datatype": "string"})
+            ET.SubElement(root, "column", {"datatype": "string"})
+            back = b.import_tableau(ET.tostring(root, encoding="unicode"))   # was TypeError / AttributeError
+            nameless = [u for u in back["inventory"]["unresolved"] if u["item"] == "column without a name"]
+            self.assertEqual(len(nameless), 2, back["inventory"]["unresolved"])
+
+    def test_control_case_distinct_calculations_both_import(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["measures"].append({"name": "approved_cost_2", "caption": "Approved cost 2", "formula": "sum(Repair cost.cost_cents)"})
+        back = b.import_tableau(b.to_tds(ir))
+        self.assertEqual([u for u in back["inventory"]["unresolved"] if u["item"].startswith("field [")], [])
+        captions = [b.caption(m) for t in back["tables"] for m in t["measures"]]
+        self.assertIn("Approved cost 2", captions)
+
+    # C97L-AG-02 (P1) and C97L-AG-04c (P2): drill paths through levels Tableau can't place
+    @staticmethod
+    def _dax_level_ir():
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"] += [{"name": "dax_tier", "datatype": "string", "calc": {"dialect": "dax", "text": "'Region'[region]"}},
+                           {"name": "area", "datatype": "string"}]
+        reg["hierarchies"] = [{"name": "H_DAX", "levels": ["dax_tier", "region"]},
+                              {"name": "H_VALID", "levels": ["region", "area"]}]
+        return ir
+
+    def test_a_drill_path_through_an_unexportable_level_is_blocked_without_collateral(self):
+        ir = self._dax_level_ir()
+        items = {i["item"]: i for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(items["Region hierarchy H_DAX"]["status"], "blocked")
+        self.assertIn("dax_tier", items["Region hierarchy H_DAX"]["why"])
+        self.assertEqual(items["Region hierarchy H_VALID"]["status"], "native", items["Region hierarchy H_VALID"])
+        tds = b.to_tds(ir)
+        self.assertEqual([p.get("name") for p in ET.fromstring(tds).iter("drill-path")], ["H_VALID"])
+        self.assertNotIn("[dax_tier]", tds)
+        back = b.import_tableau(tds)
+        self.assertEqual([h["name"] for h in b.table(back, "Region")["hierarchies"]], ["H_VALID"])
+
+    def test_control_power_bi_keeps_a_hierarchy_through_a_dax_column(self):
+        ir = self._dax_level_ir()
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "powerbi")["items"]}
+        self.assertEqual((items["Region hierarchy H_DAX"], items["Region hierarchy H_VALID"]), ("native", "native"))
+        bim = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Region")
+        self.assertEqual([h["name"] for h in bim["hierarchies"]], ["H_DAX", "H_VALID"])
+        self.assertIn('hierarchy H_DAX', b.tmdl_files(ir)["tables/Region.tmdl"])
+
+    def test_power_bi_receipt_and_bim_agree_with_tmdl_on_left_out_hierarchies(self):
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"].append({"name": "tab_tier", "datatype": "string", "calc": {"dialect": "tableau", "text": "UPPER([region])"}})
+        reg["hierarchies"] = [{"name": "H_TABCALC", "levels": ["tab_tier", "region"]}, {"name": "H_EMPTY", "levels": []}]
+        items = {i["item"]: i for i in b.receipt(ir, "powerbi")["items"]}
+        bim = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Region")
+        tmdl = b.tmdl_files(ir)["tables/Region.tmdl"]
+        for h in ("H_TABCALC", "H_EMPTY"):
+            self.assertEqual(items["Region hierarchy %s" % h]["status"], "blocked", items["Region hierarchy %s" % h])
+            self.assertNotIn(h, [x["name"] for x in bim.get("hierarchies", [])])
+            self.assertNotIn(h, tmdl)
+        self.assertIn("tab_tier", items["Region hierarchy H_TABCALC"]["why"])
+        # audience-hidden level
+        ir = mf.three_state()
+        ir["audience"] = "public"
+        reg = b.table(ir, "Region")
+        for c in reg["columns"]:
+            c.setdefault("derpy", {})["sensitivity"] = "public"
+        reg["columns"].append({"name": "secret_area", "datatype": "string", "derpy": {"sensitivity": "internal"}})
+        reg["hierarchies"] = [{"name": "H_SECRET", "levels": ["secret_area", "region"]}, {"name": "H_OPEN", "levels": ["region"]}]
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "powerbi")["items"]}
+        self.assertEqual((items["Region hierarchy H_SECRET"], items["Region hierarchy H_OPEN"]), ("blocked", "native"))
+        bim = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Region")
+        self.assertEqual([h["name"] for h in bim["hierarchies"]], ["H_OPEN"])
+
+    def test_tableau_blocks_drill_paths_it_cannot_read_back(self):
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"] += [{"name": "tab_tier", "datatype": "string", "calc": {"dialect": "tableau", "text": "UPPER([region])"}},
+                           {"name": "area", "datatype": "string"}]
+        reg["hierarchies"] = [{"name": "H_TAB", "levels": ["tab_tier", "region"]}, {"name": "H_EMPTY", "levels": []},
+                              {"name": "H_OK", "levels": ["region", "area"]}]
+        items = {i["item"]: i["status"] for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual((items["Region hierarchy H_TAB"], items["Region hierarchy H_EMPTY"], items["Region hierarchy H_OK"]),
+                         ("blocked", "blocked", "native"))
+        tds = b.to_tds(ir)
+        self.assertEqual([p.get("name") for p in ET.fromstring(tds).iter("drill-path")], ["H_OK"])
+        back = b.import_tableau(tds)   # the receipt and the round trip agree
+        self.assertEqual([h["name"] for h in b.table(back, "Region")["hierarchies"]], ["H_OK"])
+        self.assertFalse([u for u in back["inventory"]["unresolved"] if u["item"].startswith("drill path")])
+
+    # C97L-AG-04a (P2): each clashing field names the path that kept it
+    def test_a_multi_clash_names_each_fields_own_path(self):
+        ir = mf.three_state()
+        reg = b.table(ir, "Region")
+        reg["columns"] += [{"name": n, "datatype": "string"} for n in ("area", "site", "worker", "zone")]
+        reg["hierarchies"] = [{"name": "PathA", "levels": ["area", "site"]}, {"name": "PathB", "levels": ["worker", "zone"]},
+                              {"name": "PathC", "levels": ["area", "worker"]}]
+        why = {i["item"]: i for i in b.receipt(ir, "tableau")["items"]}["Region hierarchy PathC"]["why"]
+        self.assertRegex(why, r"area is already in drill path 'PathA'")
+        self.assertRegex(why, r"worker is already in drill path 'PathB'")
+
+    # C97L-AG-04b (P2): a measure the .tds never writes can't collide
+    def test_a_dax_only_measure_does_not_block_a_column_with_its_id(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["measures"].append({"name": "dax_only", "expression": {"dax": "SUM('Repair cost'[paid])"}})
+        cid = b.tableau_measure_name(ir, "Repair cost", "dax_only")
+        cost["columns"].append({"name": cid, "datatype": "string"})
+        self.assertIn("[%s]" % cid, b.to_tds(ir))
+
+    def test_control_a_tableau_expression_measure_still_blocks_its_id(self):
+        ir = mf.three_state()
+        cost = b.table(ir, "Repair cost")
+        cost["measures"].append({"name": "tab_only", "expression": {"tableau": "SUM([paid])"}})
+        cid = b.tableau_measure_name(ir, "Repair cost", "tab_only")
+        cost["columns"].append({"name": cid, "datatype": "string"})
+        with self.assertRaisesRegex(ValueError, "Tableau export refused"):
+            b.to_tds(ir)
+
+    # NOTE-PBIP-ATOM: a refused TMDL export leaves nothing behind
+    def test_write_pbip_refusal_writes_nothing(self):
+        ir = C97Leftovers()._spaced("region ")
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "pbip")
+            with self.assertRaisesRegex(ValueError, "TMDL export refused"):
+                b.write_pbip(ir, out)
+            left = [os.path.join(r, f) for r, _d, fs in os.walk(d) for f in fs]
+            self.assertEqual(left, [])
+
+
+def _r3_aud_ir():
+    """C97R3-02's model: internal export of a model with restricted columns, a restricted measure, measures over them,
+    a sort-by column, a relationship on restricted keys, and a hold on a restricted column's source attribute."""
+    ir = b.new_ir("AudTest", audience="internal")
+    ir["tables"] = [
+        {"name": "Member", "columns": [
+            {"name": "member_id", "datatype": "string", "derpy": {"sensitivity": "internal"}},
+            {"name": "ssn", "caption": "Member SSN", "datatype": "string", "derpy": {"sensitivity": "restricted"}},
+            {"name": "secret_sort", "caption": "Secret Risk Rank", "datatype": "int64", "derpy": {"sensitivity": "restricted"}},
+            {"name": "tier", "datatype": "string", "sort_by": "secret_sort", "derpy": {"sensitivity": "internal"}}],
+         "measures": [], "hierarchies": []},
+        {"name": "Claim", "columns": [
+            {"name": "claim_id", "datatype": "string"},
+            {"name": "member_ssn", "caption": "Claim SSN Key", "datatype": "string", "derpy": {"sensitivity": "restricted"}},
+            {"name": "paid", "datatype": "decimal", "derpy": {"sensitivity": "internal"}},
+            {"name": "secret_cost", "caption": "Secret Rebate", "datatype": "decimal", "derpy": {"sensitivity": "restricted"}},
+            {"name": "svc_month", "datatype": "string"}, {"name": "paid_month", "datatype": "string"},
+            {"name": "secret_flag", "caption": "Secret Flag", "source_column": "secret_source_attr", "datatype": "string",
+             "derpy": {"sensitivity": "restricted"}}],
+         "measures": [
+            {"name": "secret_m", "caption": "Secret Paid", "formula": "sum(Claim.paid)", "derpy": {"sensitivity": "restricted"}},
+            {"name": "leak_col_m", "caption": "Leaked Col Measure", "formula": "sum(Claim.secret_cost)", "derpy": {"sensitivity": "internal"}},
+            {"name": "leak_meas_m", "caption": "Leaked Meas Ratio", "formula": "ratio([secret_m], count_rows(Claim))", "derpy": {"sensitivity": "internal"}},
+            {"name": "safe_m", "caption": "Safe Paid", "formula": "sum(Claim.paid)",
+             "derpy": {"sensitivity": "internal", "holds": 1, "hold_attr": "secret_source_attr"}}],
+         "hierarchies": []},
+        {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}], "measures": [], "hierarchies": []}]
+    ir["relationships"] = [
+        {"from_table": "Claim", "from_column": "member_ssn", "to_table": "Member", "to_column": "ssn", "active": True},
+        {"from_table": "Claim", "from_column": "svc_month", "to_table": "Calendar", "to_column": "month", "active": True},
+        {"from_table": "Claim", "from_column": "paid_month", "to_table": "Calendar", "to_column": "month", "active": False, "role": "paid month"}]
+    ir["holds"] = [{"attr": "secret_source_attr", "code": "H1", "reason": "restricted hold detail", "keys": {"month": "2026-01"}}]
+    return ir
+
+
+def _r3_snow_ir():
+    """C97R3-03's multi-fact snowflake: Claim -> Provider -> Clinic, Claim and MemberMonth share Calendar and Member."""
+    ir = b.new_ir("SnowStar")
+    T = lambda n, cols, ms, rows: {"name": n, "columns": [{"name": c, "datatype": d} for c, d in cols], "measures": ms,
+                                   "hierarchies": [], "rows": rows}
+    ir["tables"] = [
+        T("Claim", [("prov_id", "string"), ("month", "string"), ("member_id", "string"), ("paid", "decimal")],
+          [{"name": "paid_sum", "formula": "sum(Claim.paid)"}, {"name": "pmpm", "formula": "ratio([paid_sum], [mm_sum])"}],
+          [{"prov_id": "PR1", "month": "2026-01", "member_id": "M1", "paid": 100.0}]),
+        T("MemberMonth", [("month", "string"), ("member_id", "string"), ("mm", "int64")], [{"name": "mm_sum", "formula": "sum(MemberMonth.mm)"}],
+          [{"month": "2026-01", "member_id": "M1", "mm": 1}]),
+        T("Provider", [("prov_id", "string"), ("clinic_id", "string")], [], [{"prov_id": "PR1", "clinic_id": "CL1"}]),
+        T("Clinic", [("clinic_id", "string"), ("region", "string")], [], [{"clinic_id": "CL1", "region": "North"}]),
+        T("Calendar", [("month", "string")], [], [{"month": "2026-01"}]),
+        T("Member", [("member_id", "string")], [], [{"member_id": "M1"}])]
+    R = lambda ft, fc, tt, tc: {"from_table": ft, "from_column": fc, "to_table": tt, "to_column": tc, "active": True}
+    ir["relationships"] = [R("Claim", "prov_id", "Provider", "prov_id"), R("Provider", "clinic_id", "Clinic", "clinic_id"),
+                           R("Claim", "month", "Calendar", "month"), R("Claim", "member_id", "Member", "member_id"),
+                           R("MemberMonth", "month", "Calendar", "month"), R("MemberMonth", "member_id", "Member", "member_id")]
+    return ir
+
+
+class C97Round3(unittest.TestCase):
+    """C97 round 3 (Antigravity's BI export audit, reproduced on 228d5b7 and on PR 125): written before the fix."""
+
+    def test_01_a_scaled_ratio_keeps_its_scale_everywhere(self):
+        ir = b.ir_from_studio(studio_model())
+        ce, mm = b.evaluate(ir, "claim_events")["(all)"]["value"], b.evaluate(ir, "mm_any")["(all)"]["value"]
+        got = b.evaluate(ir, "per_1000")["(all)"]["value"]
+        self.assertAlmostEqual(got, ce * 12000.0 / mm, places=6)
+        cap = "Claims per 1,000 member-years"
+
+        def bim_expr(bim):
+            return next(m["expression"] for t in bim["model"]["tables"] if t["name"] == "Claim" for m in t["measures"] if m["name"] == cap)
+        bim1 = b.to_bim(ir)
+        bim2 = b.to_bim(b.import_bim(json.dumps(bim1)))
+        self.assertIn("12000", bim_expr(bim1))
+        self.assertEqual(bim_expr(bim1), bim_expr(bim2))
+        tmp = tempfile.mkdtemp()
+        try:
+            b.write_tmdl(ir, tmp)
+            line = [x for x in b.tmdl_files(b.import_tmdl(tmp))["tables/Claim.tmdl"].splitlines() if x.startswith("\tmeasure '%s' =" % cap)]
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertTrue(line and "12000" in line[0], line)
+
+        def tab_formula(xml_text):
+            for c in ET.fromstring(xml_text).findall("column"):
+                if "1,000" in (c.get("caption") or ""):
+                    return c.find("calculation").get("formula")
+        tds1 = next(iter(b.to_tableau_sources(b.with_split(ir, "multi-fact")).values()))
+        tds2 = next(iter(b.to_tableau_sources(b.with_split(b.import_tableau(tds1), "multi-fact")).values()))
+        self.assertIn("12000", tab_formula(tds1))
+        self.assertIn("12000", tab_formula(tds2))
+        self.assertEqual(b.formula_text(b.parse_formula(ir, "ratio([claim_events], [mm_any], 12000)")),
+                         "ratio([claim_events], [mm_any], 12000)")
+        with self.assertRaises(ValueError):
+            b.parse_formula(ir, "ratio([claim_events], [mm_any], -3)")
+
+    def test_02_an_audience_file_names_nothing_it_omits(self):
+        ir = _r3_aud_ir()
+        tmdl, bim, tds = b.tmdl_files(ir), b.to_bim(ir), b.to_tds(ir)
+        text = json.dumps(tmdl) + json.dumps(bim) + tds
+        for secret in ("Secret Risk Rank", "Secret Rebate", "Secret Paid", "secret_cost", "member_ssn", "Claim SSN Key",
+                       "Member SSN", "restricted hold detail", "Leaked Col Measure", "Leaked Meas Ratio"):
+            self.assertNotIn(secret, text)
+        self.assertIn("Safe Paid", text)
+        for target in ("powerbi", "tableau"):
+            st = {i["item"]: i["status"] for i in b.receipt(ir, target)["items"]}
+            self.assertNotEqual(st.get("Claim.member_ssn -> Member.ssn"), "native", target)
+        self.assertEqual(dax_refs_resolve(tmdl), [])
+
+    def test_03_split_handles_disconnected_tables_and_snowflakes(self):
+        ir = b.new_ir("Disc")
+        ir["tables"] = [{"name": n, "columns": [{"name": c, "datatype": "int64"}], "measures": [], "hierarchies": []} for n, c in (("A", "x"), ("B", "y"))]
+        parts = b.tableau_split(ir)
+        self.assertEqual(sorted(t["name"] for p in parts for t in p["tables"]), ["A", "B"])
+        self.assertEqual(sorted(t["name"] for t in b.tableau_split(b.with_split(ir, "multi-fact"))[0]["tables"]), ["A", "B"])
+        b.to_twb(ir)
+        ir = _r3_snow_ir()
+        claim_part = next(p for p in b.tableau_split(ir) if any(t["name"] == "Claim" for t in p["tables"]))
+        self.assertTrue({"Provider", "Clinic", "Calendar", "Member"} <= {t["name"] for t in claim_part["tables"]})
+        self.assertFalse(any(p["name"].endswith("- Provider") for p in b.tableau_split(ir)))
+        mf_part = b.tableau_split(b.with_split(ir, "multi-fact"))[0]
+        sides = b.mf_ratio_sides(mf_part, next(m for m in b.table(mf_part, "Claim")["measures"] if m["name"] == "pmpm"))
+        self.assertNotIn("Clinic", sides[4])
+        self.assertNotIn("Provider", sides[4])
+        self.assertEqual(b.evaluate(ir, "paid_sum", "Clinic.region")["North"]["value"], 100.0)
+
+    def test_05_tableau_round_trip_keeps_folders_and_calculated_columns(self):
+        ir = mf.three_state()
+        ir["tables"][0]["columns"][0]["folder"] = "Geo/Regions"
+        ir["tables"][0]["columns"][1]["folder"] = "Geo/Plain"
+        ir["tables"][0]["hierarchies"] = [{"name": "H1", "levels": ["region"], "folder": "Geo/Regions"}]
+        t1 = ir["tables"][1]["name"]
+        ir["tables"][1]["columns"] += [
+            {"name": "doubled_cost", "caption": "Doubled Cost", "datatype": "double", "calc": {"dialect": "tableau", "text": "[cost] * 2"},
+             "summarize": "sum", "folder": "Calc/Extra", "format": "currency:USD:2", "hidden": True},
+            {"name": "bucket_dim", "caption": "Bucket Dim", "datatype": "string", "calc": {"dialect": "tableau", "text": 'IF [cost] > 10 THEN "Hi" ELSE "Lo" END'},
+             "folder": "Calc/Extra", "hidden": True, "value_labels": {"Hi": "High"}}]
+        ir2 = b.import_tableau(b.to_tds(ir))
+        t0 = ir["tables"][0]["name"]
+        self.assertEqual(b.column(b.table(ir2, t0), ir["tables"][0]["columns"][0]["name"]).get("folder"), "Geo/Regions")
+        self.assertEqual(b.column(b.table(ir2, t0), ir["tables"][0]["columns"][1]["name"]).get("folder"), "Geo/Plain")
+        self.assertFalse(any(m["name"] in ("Doubled Cost", "doubled_cost") for m in b.table(ir2, t0)["measures"]))
+        cols = {c["name"]: c for c in b.table(ir2, t1)["columns"]}
+        for n in ("doubled_cost", "bucket_dim"):
+            self.assertIn(n, cols)
+            self.assertEqual(cols[n].get("folder"), "Calc/Extra")
+            self.assertTrue(cols[n].get("hidden"))
+            self.assertTrue(cols[n].get("calc"))
+        self.assertEqual(cols["bucket_dim"].get("value_labels"), {"Hi": "High"})
+
+
+def _without(ir, keep):
+    """A copy of `ir` holding only the relationships `keep` says yes to (what the export audience's file holds)."""
+    out = json.loads(json.dumps(ir, default=str))
+    out["relationships"] = [r for r in out["relationships"] if keep(r)]
+    return out
+
+
+class C97Round3Review(unittest.TestCase):
+    """PR 130 review (Antigravity PR130-AG-01..06, Codex CB01..03) on e88d178a: written from their replays before the fix."""
+
+    def test_ag01_an_all_member_denominator_keeps_the_scale(self):
+        ir = b.ir_from_studio(studio_model())
+        claim = b.table(ir, "Claim")
+        claim["measures"].append({"name": "per_1000_allmm", "caption": "Per 1000 all", "formula": "ratio([claim_events], [mm_any], 12000)",
+                                  "den_all": True})
+        self.assertIn("* 12000", b.measure_dax(ir, claim["measures"][-1]))
+        self.assertIn("* 12000", b.measure_dax(ir, b._find_measure(ir, "per_1000")[1]))   # control: no den_all
+
+    def test_ag02_scaled_ratios_read_back_from_dax_and_tableau(self):
+        ir = b.ir_from_studio(studio_model())
+        tree = b.parse_formula(ir, "ratio([claim_events], [mm_any], 12000)")
+        self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, tree)), ("ratio([claim_events], [mm_any], 12000)", "recognized"))
+        self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, b.parse_formula(ir, "ratio([claim_events], [mm_any], 2.5)")))[0],
+                         "ratio([claim_events], [mm_any], 2.5)")
+        names = {b.tableau_measure_name(ir, t["name"], m["name"]): (b.MEASURE, m["name"]) for t, m in b._all_measures(ir)}
+        self.assertEqual(b.tableau_calc_to_formula(ir, b.to_tableau_calc(ir, tree), names),
+                         ("ratio([claim_events], [mm_any], 12000)", "recognized"))
+        plain = b.parse_formula(ir, "ratio([claim_events], [mm_any])")   # control
+        self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, plain))[0], "ratio([claim_events], [mm_any])")
+        self.assertEqual(b.tableau_calc_to_formula(ir, b.to_tableau_calc(ir, plain), names)[0], "ratio([claim_events], [mm_any])")
+        # a product that isn't a scale stays opaque
+        self.assertIsNone(b.dax_to_formula(ir, "DIVIDE(CONVERT(([Claim events] + 0) * [Claim events], DOUBLE), CONVERT([mm_any], DOUBLE))")[0])
+
+    def test_ag05_a_scale_is_finite(self):
+        ir = b.ir_from_studio(studio_model())
+        with self.assertRaises(ValueError):
+            b.parse_formula(ir, "ratio([claim_events], [mm_any], %s)" % ("9" * 400))
+
+    def test_ag03_the_receipt_blocks_what_the_file_leaves_out(self):
+        ir = _r3_aud_ir()
+        for target in ("powerbi", "tableau"):
+            st = {i["item"]: i["status"] for i in b.receipt(ir, target)["items"]}
+            for m in ("Claim.[Leaked Col Measure]", "Claim.[Leaked Meas Ratio]"):
+                self.assertEqual(st.get(m), "blocked", (target, m))
+            self.assertEqual(st.get("Claim.[Safe Paid]"), "native", target)   # control
+
+    def test_cb02_a_row_count_never_names_a_left_out_column(self):
+        ir = _r3_aud_ir()
+        claim = b.table(ir, "Claim")
+        claim["columns"].insert(0, {"name": "secret_key", "caption": "Secret Key", "datatype": "string", "derpy": {"sensitivity": "restricted"}})
+        claim["measures"].append({"name": "events", "caption": "Events", "formula": "count_rows(Claim)"})
+        ir["tables"].append({"name": "Secret", "columns": [{"name": "only", "caption": "Only Secret", "datatype": "string",
+                                                             "derpy": {"sensitivity": "restricted"}}],
+                             "measures": [{"name": "secret_rows", "caption": "Secret Rows", "formula": "count_rows(Secret)"}], "hierarchies": []})
+        text = "".join(b.to_tableau_sources(ir).values())
+        self.assertIn("Events", text)
+        for secret in ("secret_key", "Secret Key", "Only Secret", "Secret Rows"):
+            self.assertNotIn(secret, text)
+        st = {i["item"]: i["status"] for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(st.get("Secret.[Secret Rows]"), "blocked")
+
+    def test_ag04_graph_helpers_read_the_files_relationships(self):
+        """Every graph helper answers on the audience's model as it does on a model without the left-out relationship."""
+        ir = _r3_snow_ir()
+        b.column(b.table(ir, "Claim"), "member_id")["derpy"] = {"sensitivity": "restricted"}
+        ir["tables"][0]["measures"].append({"name": "pmpm_all", "formula": "ratio([paid_sum], [mm_sum])", "den_all": True})
+        cut = _without(ir, lambda r: not (r["from_table"] == "Claim" and r["to_table"] == "Member"))
+        self.assertEqual(len(b.visible_relationships(ir)), len(cut["relationships"]))
+        self.assertEqual(b.is_tree(ir), b.is_tree(cut))
+        self.assertEqual(b._facts(ir), b._facts(cut))
+        self.assertEqual(b._reach(ir, ["Claim"]), b._reach(cut, ["Claim"]))
+        self.assertEqual(sorted(sorted(t["name"] for t in p["tables"]) for p in b.tableau_split(ir)),
+                         sorted(sorted(t["name"] for t in p["tables"]) for p in b.tableau_split(cut)))
+        for name in ("pmpm", "pmpm_all"):
+            m = b._find_measure(ir, name)[1]
+            self.assertEqual(b.chasm_tables(ir, m), b.chasm_tables(cut, m), name)
+            self.assertEqual(b.measure_dax(ir, m), b.measure_dax(cut, m), name)
+            self.assertEqual(b.unplaced_dims(ir, m), b.unplaced_dims(cut, m), name)
+        mf_ir, mf_cut = (b.tableau_split(b.with_split(x, "multi-fact"))[0] for x in (ir, cut))
+        pm = lambda x: next(m for m in b.table(x, "Claim")["measures"] if m["name"] == "pmpm")
+        self.assertEqual(b.mf_ratio_sides(mf_ir, pm(mf_ir)), b.mf_ratio_sides(mf_cut, pm(mf_cut)))
+        # two tables whose only relationship is on restricted keys: no Tableau source holds both without a relationship
+        ir2 = _r3_aud_ir()
+        ir2["tables"] = [t for t in ir2["tables"] if t["name"] in ("Claim", "Member")]
+        ir2["relationships"] = ir2["relationships"][:1]
+        self.assertFalse(b.is_tree(ir2))
+        for p in b.tableau_split(ir2):
+            self.assertEqual(len(p["tables"]), 1, [t["name"] for t in p["tables"]])
+
+    def test_ag06_cycles_standalone_tables_held_measures_and_hierarchies(self):
+        ir = b.new_ir("Emp")
+        ir["tables"] = [{"name": "Emp", "columns": [{"name": "id", "datatype": "string"}, {"name": "mgr_id", "datatype": "string"}],
+                         "measures": [{"name": "n", "formula": "count_rows(Emp)"}], "hierarchies": []},
+                        {"name": "Dept", "columns": [{"name": "d", "datatype": "string"}], "measures": [], "hierarchies": []}]
+        ir["relationships"] = [{"from_table": "Emp", "from_column": "mgr_id", "to_table": "Emp", "to_column": "id", "active": True}]
+        self.assertEqual(b._facts(ir), ["Emp"])
+        b.to_twb(ir)                                   # StopIteration before
+        st = {i["item"]: (i["status"], i["why"]) for i in b.receipt(ir, "tableau")["items"]}
+        self.assertEqual(st.get("Dept", ("",))[0], "blocked", st)   # the standalone table is named, not dropped in silence
+        ir = _r3_aud_ir()
+        claim = b.table(ir, "Claim")
+        claim["measures"].append({"name": "held_secret", "caption": "Held Secret", "formula": "sum(Claim.paid)",
+                                  "derpy": {"sensitivity": "restricted", "holds": 1, "hold_attr": "secret_chain"}})
+        ir["holds"].append({"attr": "secret_chain", "code": "H9", "reason": "chain secret reason", "keys": {"month": "2026-01"}})
+        self.assertNotIn("secret_chain", json.dumps(b.holds_table(ir)))
+        b.table(ir, "Member")["hierarchies"] = [{"name": "Tier > SSN", "levels": ["tier", "ssn"]},
+                                                {"name": "Tier only", "levels": ["tier"]}]
+        for target in ("powerbi", "tableau"):
+            st = {i["item"]: i["status"] for i in b.receipt(ir, target)["items"]}
+            self.assertEqual(st.get("Member hierarchy Tier > SSN"), "blocked", target)
+            self.assertEqual(st.get("Member hierarchy Tier only"), "native", target)   # control
+
+    def test_cb03_a_shared_source_takes_one_sensitivity_in_any_order(self):
+        rnd = C97Round5("test_holds_stay_on_their_kind")
+        conn, sl = rnd._store([("m_public", "claim", "amount", "measure", "sum"), ("m_restricted", "claim", "amount", "measure", "sum")],
+                              [("claim:1", "amount", "10")], [("amount", "decimal")])
+        exp = sl.export_model(conn, rnd.AT, audience="restricted")
+        for f in exp["fields"]:
+            f["sensitivity"] = {"m_public": "public", "m_restricted": "restricted"}.get(f["field"], f["sensitivity"])
+        seen = []
+        for order in (1, -1):
+            e = dict(exp, fields=sorted(exp["fields"], key=lambda f: f["field"])[::order])
+            ir = b.ir_from_semantic(e, audience="public")
+            t = b.table(ir, "claim")
+            seen.append(([c["name"] for c in b.visible_columns(ir, t)], [m["name"] for m in b.visible_measures(ir, t)]))
+        self.assertEqual(seen[0], seen[1])
+        self.assertNotIn("m_restricted", seen[0][1])
+
+
+    def test_r2_ag01_multi_fact_reads_the_files_relationships(self):
+        """PR130-R2-AG-01 (Antigravity, e5161959): multi_fact_part kept the raw relationships while _facts dropped a
+        table only a restricted relationship reached, so to_twb raised KeyError 'no table Member'."""
+        ir = _r3_snow_ir()
+        b.column(b.table(ir, "Claim"), "member_id")["derpy"] = {"sensitivity": "restricted"}
+        b.column(b.table(ir, "MemberMonth"), "member_id")["derpy"] = {"sensitivity": "restricted"}
+        mf_ir = b.with_split(ir, "multi-fact")
+        part = b.tableau_split(mf_ir)[0]
+        names = {t["name"] for t in part["tables"]}
+        self.assertTrue(all(r["from_table"] in names and r["to_table"] in names for r in part["relationships"]))
+        b.to_twb(mf_ir)
+        st = {i["item"]: i["status"] for i in b.receipt(mf_ir, "tableau")["items"]}
+        self.assertEqual(st.get("Member"), "blocked")   # R2-AG-04: left out of the multi-fact source, and said so
+
+    def test_r2_ag03_a_small_scale_round_trips(self):
+        """PR130-R2-AG-03 (Antigravity): ratio(a, b, 0.00001) printed as 1e-05, which parse_formula refused."""
+        ir = b.ir_from_studio(studio_model())
+        for sc in ("0.00001", "2.5", "12000", "0.0000000000000001", "1234.5678"):   # + PR130-R3-AG-02
+            f = "ratio([claim_events], [mm_any], %s)" % sc
+            tree = b.parse_formula(ir, f)
+            self.assertEqual(b.formula_text(tree), f)
+            self.assertEqual(b.formula_text(b.parse_formula(ir, b.formula_text(tree))), f)
+            self.assertEqual(b.dax_to_formula(ir, b.to_dax(ir, tree))[0], f)
+            names = {b.tableau_measure_name(ir, t["name"], m["name"]): (b.MEASURE, m["name"]) for t, m in b._all_measures(ir)}
+            self.assertEqual(b.tableau_calc_to_formula(ir, b.to_tableau_calc(ir, tree), names)[0], f)
+            self.assertNotIn("e-", b.to_dax(ir, tree))
+
+    def test_r2_ag04_the_note_says_which_column_a_measure_sums(self):
+        """PR130-R2-AG-04 (Antigravity): with a public dimension on the attribute, the measures sum the dimension's
+        column, so 'the column takes the narrowest' was untrue."""
+        rnd = C97Round5("test_holds_stay_on_their_kind")
+        conn, sl = rnd._store([("amount_dim", "claim", "amount", "dimension"), ("m_public", "claim", "amount", "measure", "sum"),
+                               ("m_restricted", "claim", "amount", "measure", "sum")],
+                              [("claim:1", "amount", "10")], [("amount", "decimal")])
+        exp = sl.export_model(conn, rnd.AT, audience="restricted")
+        for f in exp["fields"]:
+            f["sensitivity"] = {"amount_dim": "public", "m_public": "public", "m_restricted": "restricted"}.get(f["field"], f["sensitivity"])
+        ir = b.ir_from_semantic(exp, audience="public")
+        notes = [u["why"] for u in ir["inventory"]["unresolved"] if "sensitivit" in u["why"]]
+        self.assertTrue(notes)
+        self.assertFalse(any("takes the narrowest" in n for n in notes), notes)
+        self.assertTrue(any("amount_dim" in n for n in notes), notes)
+
+    def test_c118_f01_tmdl_multiline_dax_and_same_line_m_source(self):
+        """C118-F01: parse_tmdl preserves multi-line DAX starting on the '=' line and same-line `source = let`."""
+        tmdl = (
+            "table fct_sales\n"
+            "\tcolumn amount\n\t\tdataType: double\n\t\tsourceColumn: amount\n\n"
+            "\tmeasure 'Net Margin' = DIVIDE(\n"
+            "\t\tSUM(fct_sales[amount]),\n"
+            "\t\tCOUNTROWS(fct_sales)\n"
+            "\t)\n"
+            "\t\tformatString: 0.0%\n\n"
+            "\tpartition fct_sales = m\n\t\tmode: import\n"
+            "\t\tsource = let\n\t\t\tSource = 1\n\t\tin\n\t\t\tSource\n"
+        )
+        parsed = b.parse_tmdl(tmdl)["model"]["tables"][0]
+        m = parsed["measures"][0]
+        self.assertIn("COUNTROWS(fct_sales)", m["expression"])
+        self.assertEqual(m.get("formatString"), "0.0%")
+        self.assertIn("Source = 1", parsed["partitions"][0]["source"]["expression"])
+
+    def test_c118_f01_tmdl_bare_dax_words_blank_continuations_and_genuine_ishidden(self):
+        """C118 v2: bare DAX words (RETURN/Total), blank lines after 'DIVIDE(', and genuine isHidden flags."""
+        tmdl = (
+            "table Sales\n"
+            "\tcolumn Amount\n\t\tdataType: double\n\t\tsourceColumn: Amount\n\n"
+            "\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n\n"
+            "\tmeasure BlankDivide = DIVIDE(\n"
+            "\n"
+            "\t\tSUM(Sales[Amount]),\n"
+            "\t\tCOUNTROWS(Sales)\n"
+            "\t)\n"
+            "\t\tlineageTag: 22222222-2222-2222-2222-222222222222\n\n"
+            "\tmeasure HiddenMargin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 33333333-3333-3333-3333-333333333333\n\n"
+            "\tmeasure SimpleWithBlank = SUM(Sales[Amount])\n"
+            "\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 44444444-4444-4444-4444-444444444444\n"
+        )
+        ms = {m["name"]: m for m in b.parse_tmdl(tmdl)["model"]["tables"][0]["measures"]}
+        self.assertEqual(ms["Margin"]["expression"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertNotIn("RETURN", ms["Margin"])
+        self.assertNotIn("Total", ms["Margin"])
+        self.assertEqual(ms["Margin"]["lineageTag"], "11111111-1111-1111-1111-111111111111")
+        self.assertIn("SUM(Sales[Amount]),", ms["BlankDivide"]["expression"])
+        self.assertIn("COUNTROWS(Sales)", ms["BlankDivide"]["expression"])
+        self.assertEqual(ms["BlankDivide"]["lineageTag"], "22222222-2222-2222-2222-222222222222")
+        self.assertEqual(ms["HiddenMargin"]["expression"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertTrue(ms["HiddenMargin"].get("isHidden"))
+        self.assertEqual(ms["HiddenMargin"]["lineageTag"], "33333333-3333-3333-3333-333333333333")
+        self.assertEqual(ms["SimpleWithBlank"]["expression"], "SUM(Sales[Amount])")
+        self.assertTrue(ms["SimpleWithBlank"].get("isHidden"))
+
+    def test_c118_v3_tmdl_bare_flag_in_dax_never_flips_visibility(self):
+        """C118 v3: bare TMDL flag words inside incomplete DAX never truncate expression or flip isHidden."""
+        tmdl = (
+            "table Sales\n"
+            "\tcolumn Amount\n\t\tdataType: double\n\t\tsourceColumn: Amount\n\n"
+            "\tmeasure FlagMulti = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n\n"
+            "\tmeasure FlagFirst = VAR isHidden = 1 RETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 22222222-2222-2222-2222-222222222222\n\n"
+            "\tmeasure FlagAndHidden = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 33333333-3333-3333-3333-333333333333\n\n"
+            "\tmeasure FlagInParen = IF(\n"
+            "\t\tTRUE(),\n"
+            "\t\tisHidden\n"
+            "\t\t)\n"
+            "\t\tlineageTag: 44444444-4444-4444-4444-444444444444\n\n"
+            "\tmeasure FlagAfterComment = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\t/* return var */\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 55555555-5555-5555-5555-555555555555\n\n"
+            "\tmeasure FlagAfterOp = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\t1 +\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 66666666-6666-6666-6666-666666666666\n\n"
+            "\tmeasure StringReturnHidden = \"RETURN\"\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 77777777-7777-7777-7777-777777777777\n\n"
+            "\tmeasure FlagAfterPow = VAR isHidden = 2 RETURN 3 ^\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 88888888-8888-8888-8888-888888888888\n\n"
+            "\tmeasure FlagAfterPowComment = VAR isHidden = 2 RETURN 3 ^ // exponent\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 99999999-9999-9999-9999-999999999999\n\n"
+            "\tmeasure FlagCompletePowCtrl = VAR isHidden = 2 RETURN 3\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\n\n"
+            "\tmeasure FlagInBrace = 1 IN {\n"
+            "\t\tisHidden\n"
+            "\t\t}\n"
+            "\t\tlineageTag: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb\n\n"
+            "\tmeasure FlagInBlockComment = 1 + /* note\n"
+            "\t\tisHidden\n"
+            "\t\t*/ 2\n"
+            "\t\tlineageTag: cccccccc-cccc-cccc-cccc-cccccccccccc\n\n"
+            "\tmeasure BrkOpenParen = [Profit (est.]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: dddddddd-dddd-dddd-dddd-dddddddddddd\n\n"
+            "\tmeasure BrkApostrophe = [Bob's Sales]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\n\n"
+            "\tmeasure BrkSlashComment = [Sales // net]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: ffffffff-ffff-ffff-ffff-ffffffffffff\n\n"
+            "\tmeasure BrkEscapedClose = [Profit ]] (est.]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 10101010-1010-1010-1010-101010101010\n\n"
+            "\tmeasure BrkUnclosedEsc = [Profit ]]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 20202020-2020-2020-2020-202020202020\n"
+        )
+        ms = {m["name"]: m for m in b.parse_tmdl(tmdl)["model"]["tables"][0]["measures"]}
+        self.assertEqual(ms["FlagMulti"]["expression"], "VAR isHidden = 1\nRETURN\nisHidden")
+        self.assertFalse(ms["FlagMulti"].get("isHidden"))
+        self.assertEqual(ms["FlagMulti"]["lineageTag"], "11111111-1111-1111-1111-111111111111")
+
+        self.assertEqual(ms["FlagFirst"]["expression"], "VAR isHidden = 1 RETURN\nisHidden")
+        self.assertFalse(ms["FlagFirst"].get("isHidden"))
+        self.assertEqual(ms["FlagFirst"]["lineageTag"], "22222222-2222-2222-2222-222222222222")
+
+        self.assertEqual(ms["FlagAndHidden"]["expression"], "VAR isHidden = 1\nRETURN\nisHidden")
+        self.assertTrue(ms["FlagAndHidden"].get("isHidden"))
+        self.assertEqual(ms["FlagAndHidden"]["lineageTag"], "33333333-3333-3333-3333-333333333333")
+
+        self.assertEqual(ms["FlagInParen"]["expression"], "IF(\nTRUE(),\nisHidden\n)")
+        self.assertFalse(ms["FlagInParen"].get("isHidden"))
+
+        self.assertIn("isHidden", ms["FlagAfterComment"]["expression"])
+        self.assertFalse(ms["FlagAfterComment"].get("isHidden"))
+
+        self.assertEqual(ms["FlagAfterOp"]["expression"], "VAR isHidden = 1\nRETURN\n1 +\nisHidden")
+        self.assertFalse(ms["FlagAfterOp"].get("isHidden"))
+
+        self.assertEqual(ms["StringReturnHidden"]["expression"], '"RETURN"')
+        self.assertTrue(ms["StringReturnHidden"].get("isHidden"))
+
+        self.assertEqual(ms["FlagAfterPow"]["expression"], "VAR isHidden = 2 RETURN 3 ^\nisHidden")
+        self.assertFalse(ms["FlagAfterPow"].get("isHidden"))
+        self.assertEqual(ms["FlagAfterPow"]["lineageTag"], "88888888-8888-8888-8888-888888888888")
+
+        self.assertEqual(ms["FlagAfterPowComment"]["expression"], "VAR isHidden = 2 RETURN 3 ^ // exponent\nisHidden")
+        self.assertFalse(ms["FlagAfterPowComment"].get("isHidden"))
+        self.assertEqual(ms["FlagAfterPowComment"]["lineageTag"], "99999999-9999-9999-9999-999999999999")
+
+        self.assertEqual(ms["FlagCompletePowCtrl"]["expression"], "VAR isHidden = 2 RETURN 3")
+        self.assertTrue(ms["FlagCompletePowCtrl"].get("isHidden"))
+        self.assertEqual(ms["FlagCompletePowCtrl"]["lineageTag"], "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+
+        self.assertEqual(ms["FlagInBrace"]["expression"], "1 IN {\nisHidden\n}")
+        self.assertFalse(ms["FlagInBrace"].get("isHidden"))
+
+        self.assertEqual(ms["FlagInBlockComment"]["expression"], "1 + /* note\nisHidden\n*/ 2")
+        self.assertFalse(ms["FlagInBlockComment"].get("isHidden"))
+
+        for mname, exp_expr in [
+            ("BrkOpenParen", "[Profit (est.]"),
+            ("BrkApostrophe", "[Bob's Sales]"),
+            ("BrkSlashComment", "[Sales // net]"),
+            ("BrkEscapedClose", "[Profit ]] (est.]"),
+        ]:
+            self.assertEqual(ms[mname]["expression"], exp_expr, mname)
+            self.assertTrue(ms[mname].get("isHidden"), mname)
+        self.assertEqual(ms["BrkUnclosedEsc"]["expression"], "[Profit ]]\nisHidden")
+        self.assertFalse(ms["BrkUnclosedEsc"].get("isHidden"))
 
 
 if __name__ == "__main__":

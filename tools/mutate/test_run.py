@@ -4,7 +4,9 @@
     python tools/mutate/test_run.py
 """
 import ast
+import io
 import os
+import re
 import shutil
 import stat
 import sys
@@ -67,6 +69,48 @@ class Runner(unittest.TestCase):
     def test_a_neighbour_file_can_be_mutated_and_is_found_by_import(self):
         self.assertEqual(self.one("n // d", "n / d", file="../shared/base.py"), "caught")
         self.assertEqual(self.text("shared/base.py"), BASE)
+
+    def test_a_row_can_name_its_own_suite(self):
+        """A row's suite runs instead of the folder's: here only test_other.py, which can't see the break."""
+        self.put("pkg/test_other.py", "import unittest\n\n\nclass O(unittest.TestCase):\n    def test_ok(self):\n        pass\n")
+        self.put("pkg/mutants.csv", "file,old,new,why,suite\n"
+                 "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",seen by lib tests,python -m unittest test_lib\n"
+                 "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",unseen by other tests,python -m unittest test_other\n")
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            self.assertEqual(self.main(), 1)
+        self.assertIn("1 of 2 mutants caught", out.getvalue())
+        self.assertRegex(out.getvalue(), r"SURVIVED\s+unseen by other tests")
+
+    def test_every_module_mutation_runner_uses_the_shared_runner(self):
+        """A runner that edits the real source in place can leave a mutant behind when it is killed, or hand one to a
+        commit staged while it runs (PR 170 shipped rule R24's mutant to master that way; PR 186 put it back).
+        Every modules/*/mutate.py must be a shim over this runner, which only ever edits a temporary copy."""
+        repo = os.path.dirname(os.path.dirname(HERE))
+        mods = os.path.join(repo, "modules")
+        inplace = [n for n in sorted(os.listdir(mods))
+                   if os.path.isfile(os.path.join(mods, n, "mutate.py"))
+                   and not re.search(r'"tools",\s*"mutate"', open(os.path.join(mods, n, "mutate.py"), encoding="utf-8").read())]
+        self.assertEqual(inplace, [], "these mutate.py files edit the real source; move their mutants to mutants.csv rows")
+
+    def test_links_no_makes_a_real_copy_and_still_leaves_the_source_alone(self):
+        """A suite that refuses paths resolving outside the repository (process-log's docs check) needs real copies."""
+        self.put("pkg/test_nolinks.py", "import os, unittest\n\n\nclass N(unittest.TestCase):\n"
+                 "    def test_no_links(self):\n        up = os.path.dirname(os.path.abspath('.'))\n"
+                 "        self.assertFalse(os.path.islink(os.path.join(up, 'shared')))\n")
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            self.assertEqual(self.main(), 2)   # with links, the suite's own check fails
+        self.put("pkg/mutate.csv", "key,value\nlinks,no\n")
+        out = io.StringIO()
+        try:
+            with mock.patch("sys.stdout", out):
+                self.assertEqual(self.main(), 0, out.getvalue())
+        finally:
+            run.COPY_ONLY = False
+        self.assertIn("1 of 1 mutants caught", out.getvalue())
+        self.assertEqual(self.text("pkg/lib.py"), LIB)
 
     def test_old_text_must_occur_exactly_once(self):
         self.assertEqual(self.one("not there", "x"), "stale")
@@ -134,6 +178,21 @@ class Runner(unittest.TestCase):
         self.put("shared/base.py", "def floor(n, d):\n    return 0\n")
         self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
         self.assertEqual(self.main(), 2)
+
+    def test_a_zero_test_unmutated_suite_stops_the_run(self):
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        for line in ("Ran 0 tests in 0.000s\n\nOK\n", "=== no tests ran in 0.01s ===\n", "collected 0 items\n"):
+            cmd = 'python -c "import sys; sys.stderr.write(%r)"' % line
+            self.assertEqual(self.main("--suite", cmd), 2, line)
+
+    def test_repo_root_falls_back_to_runner_parent_outside_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            runner = os.path.join(d, "tools", "mutate", "run.py")
+            mod = os.path.join(d, "modules", "sample")
+            os.makedirs(os.path.dirname(runner), exist_ok=True)
+            os.makedirs(mod, exist_ok=True)
+            with mock.patch.object(run, "__file__", runner):
+                self.assertEqual(os.path.realpath(run.repo_root(mod)), os.path.realpath(d))
 
     def test_a_skipped_test_stops_the_run_unless_allowed_and_then_it_is_partial(self):
         self.put("pkg/test_live.py", "import unittest\n\n\nclass L(unittest.TestCase):\n"

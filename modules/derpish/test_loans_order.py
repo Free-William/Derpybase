@@ -31,7 +31,7 @@ class Loans(unittest.TestCase):
             key = "overdue at close", "business/library circulation"
             if not returns_first:
                 lang.steps[key][-1]["args"] = "late|out then|0"
-            fn = compiler.load_python(lang, *key)
+            fn = compiler.load_python(lang, *key, data="sandbox")
             sql = compiler.to_sql(lang, *key, "loans", data="sandbox")
             extra = 0
             for due, returned in product(values, repeat=2):

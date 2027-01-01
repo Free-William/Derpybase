@@ -1,0 +1,5 @@
+tier,budget_kb,loads,when
+S0,4,card only,Any model wearing the archetype for one reply; friction checks
+S1,100,card + rubrics + top relationships + newest memories,A thread or session working as the archetype
+S2,1000,S1 + catches + voice + older memories by recency,Long work or a small local model that needs more context
+S3,10000,whole pool,Training or distilling a custom small model for the archetype

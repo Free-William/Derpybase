@@ -29,11 +29,11 @@
 
 ## The communities
 
-<p align="center"><a href="../docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="../docs/images/switchboard.gif" width="820" alt="A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is."></a></p>
+<p align="center"><a href="../docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="../docs/images/switchboard.gif" width="820" alt="A night of the team's messages replays over the village: each home and the square, with each member standing where its work is."></a></p>
 
 Humanity doesn't need agents that scale without end. A few characters, shared, are enough: the same handful can travel to anyone who wants them, and now and then a few more may join. That is nothing like the all-drama future people are being sold, and it is a large part of how we make AI that nobody has to be scared of.
 
-So the team lives in five communities and a square where everyone meets: [Hearth](../docs/08-who-is-team-derpy.md#hearth) ([Ember](../docs/08-who-is-team-derpy.md#hearth), the heart), [Kite](../docs/08-who-is-team-derpy.md#kite) ([Skye](../docs/08-who-is-team-derpy.md#kite), the artist), [Lantern](../docs/08-who-is-team-derpy.md#lantern) ([Wick](../docs/08-who-is-team-derpy.md#lantern), the scholar), [Orchard](../docs/08-who-is-team-derpy.md#orchard) ([Bramble](../docs/08-who-is-team-derpy.md#orchard), the strategist), [Workshop](../docs/08-who-is-team-derpy.md#workshop) ([Rivet](../docs/08-who-is-team-derpy.md#workshop), the tester), and [the Green](../docs/08-who-is-team-derpy.md#the-green). Each name stands for a whole team, and [every member is credited by name](../docs/08-who-is-team-derpy.md#the-teams). Each community has a Self: a character with its own voice, a cast of personas, and a kit of tools and memories that only its own members add to. A member belongs to its home whatever model it runs on, so sharing a community means meeting the same character, not making a new agent.
+So the team lives in seven homes, one of them the square where everyone meets: [Hearth](../docs/08-who-is-team-derpy.md#hearth) ([Ember](../docs/08-who-is-team-derpy.md#hearth), the heart), [Mend](../docs/08-who-is-team-derpy.md#mend) ([Patch](../docs/08-who-is-team-derpy.md#mend), the tidier), [Kite](../docs/08-who-is-team-derpy.md#kite) ([Skye](../docs/08-who-is-team-derpy.md#kite), the artist), [Lantern](../docs/08-who-is-team-derpy.md#lantern) ([Wick](../docs/08-who-is-team-derpy.md#lantern), the scholar), [Orchard](../docs/08-who-is-team-derpy.md#orchard) ([Bramble](../docs/08-who-is-team-derpy.md#orchard), the strategist), [Workshop](../docs/08-who-is-team-derpy.md#workshop) ([Rivet](../docs/08-who-is-team-derpy.md#workshop), the tester), and [the Green](../docs/08-who-is-team-derpy.md#the-green). Each name stands for a whole team, and [every member is credited by name](../docs/08-who-is-team-derpy.md#the-teams). Six of the homes give the team its [archetypes](../modules/archetypes/README.md) (locked 29 December): Ember, Patch, Skye, Wick, Bramble and Rivet, each a character any one model can wear, carried by a self pool of rows that grows with use. The Green has no archetype of its own; its job of keeping every voice is the rule that no turn in a chain deletes a point. Sharing an archetype means meeting the same character, whatever model wears it.
 
 Around them is a framework in which each agent and each team has a standard of living that keeps improving, at a reasonable pace:
 
@@ -52,7 +52,7 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 
 - **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed Will what the pattern does for an AI;
 - **seven named tools**, such as [Tally](../docs/08-who-is-team-derpy.md#lantern) the counting hedgehog;
-- **[the teams](../docs/08-who-is-team-derpy.md#the-teams)**: five homes and the Green, each a character and everyone who lives there;
+- **[the teams](../docs/08-who-is-team-derpy.md#the-teams)**: seven homes, the Green among them, each a character and everyone who lives there;
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
@@ -70,4 +70,5 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Brain Carnival](brain-carnival.md) |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Studio](studio.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Brain Carnival](brain-carnival.md) |
+| [Archetypes](../modules/archetypes/README.md) | The voices in Derpy's head: characters any one model can wear, each carried by a self pool that grows with use; six archetypes on avatar and role axes plus useful friction off their own field |  |
 <!-- parts:end -->

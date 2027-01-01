@@ -1,0 +1,117 @@
+concept,field,label,unit,star,why,file
+lex,life_expectancy,Life expectancy,years,1,the headline health number,countries_etc_datapoints/ddf--datapoints--lex--by--country--time.csv
+pop,population,Population,people,1,the weight behind every per-person number,countries_etc_datapoints/ddf--datapoints--pop--by--country--time.csv
+gdp_pcap,income_per_person,Income per person,PPP $ (2021),1,the headline wealth number,countries_etc_datapoints/ddf--datapoints--gdp_pcap--by--country--time.csv
+children_per_woman_total_fertility,babies_per_woman,Babies per woman,babies,1,shapes every population pyramid,countries_etc_datapoints/ddf--datapoints--children_per_woman_total_fertility--by--country--time.csv
+child_mortality_0_5_year_olds_dying_per_1000_born,child_deaths,Child deaths per 1000 born,per 1000,1,the fastest-moving health number,countries_etc_datapoints/ddf--datapoints--child_mortality_0_5_year_olds_dying_per_1000_born--by--country--time.csv
+co2_pcap_cons,co2_per_person,CO2 per person (consumption),tonnes,1,emissions counted where goods are used,countries_etc_datapoints/ddf--datapoints--co2_pcap_cons--by--country--time.csv
+net_users_prc,internet_share,People online,%,1,a late series that starts near zero,countries_etc_datapoints/ddf--datapoints--net_users_prc--by--country--time.csv
+gm_epov_rate,extreme_poverty,Extreme poverty,%,1,under $2.15 a day,countries_etc_datapoints/ddf--datapoints--gm_epov_rate--by--country--time.csv
+gini,inequality,Inequality (Gini),index,1,income spread inside a country,countries_etc_datapoints/ddf--datapoints--gini--by--country--time.csv
+demox_eiu,democracy,Democracy index (EIU),%,1,a governance series that starts in 2006,countries_etc_datapoints/ddf--datapoints--demox_eiu--by--country--time.csv
+hapiscore_whr,happiness,Happiness (WHR),%,1,a survey series beside the money ones,countries_etc_datapoints/ddf--datapoints--hapiscore_whr--by--country--time.csv
+mcv1_vacc,measles_vaccinated,Measles vaccine (first dose),%,1,a care-system reach number,countries_etc_datapoints/ddf--datapoints--mcv1_vacc--by--country--time.csv
+wn_bothhouses_c,women_in_parliament,Women in parliament,%,1,a slow social series,countries_etc_datapoints/ddf--datapoints--wn_bothhouses_c--by--country--time.csv
+population_aged_65plus_years_both_sexes_percent,aged_65_plus,Aged 65 and over,%,1,where populations are ageing,countries_etc_datapoints/ddf--datapoints--population_aged_65plus_years_both_sexes_percent--by--geo--time.csv
+immigrant_pc,immigrant_share,Immigrant share,%,1,people born elsewhere,countries_etc_datapoints/ddf--datapoints--immigrant_pc--by--country--time.csv
+corruption_perception_index_cpi,corruption_index,Corruption Perception Index,index,1,higher is cleaner,countries_etc_datapoints/ddf--datapoints--corruption_perception_index_cpi--by--country--time.csv
+mmr_who,maternal_deaths,Maternal deaths per 100000 births,per 100000,1,mothers who die around birth,countries_etc_datapoints/ddf--datapoints--mmr_who--by--country--time.csv
+journakilled,journakilled,Number of journalists killed,People,0,tall side only,countries_etc_datapoints/ddf--datapoints--journakilled--by--country--time.csv
+journaprison,journaprison,Number of journalists imprisoned,People,0,tall side only,countries_etc_datapoints/ddf--datapoints--journaprison--by--country--time.csv
+journamissing,journamissing,Number of journalists missing,People,0,tall side only,countries_etc_datapoints/ddf--datapoints--journamissing--by--country--time.csv
+rgov_idea,rgov_idea,Representative Government Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--rgov_idea--by--country--time.csv
+fundright_idea,fundright_idea,Fundamental Rights Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--fundright_idea--by--country--time.csv
+checkgvt_idea,checkgvt_idea,Checks on Government Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--checkgvt_idea--by--country--time.csv
+impadmin_idea,impadmin_idea,Impartial Administration Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--impadmin_idea--by--country--time.csv
+civsocpart_idea,civsocpart_idea,Civil society participation Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--civsocpart_idea--by--country--time.csv
+elecparti_idea,elecparti_idea,Electoral Participation Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--elecparti_idea--by--country--time.csv
+dirdemo_idea,dirdemo_idea,Direct Democracy Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--dirdemo_idea--by--country--time.csv
+locdemo_idea,locdemo_idea,Local Democracy Index (IDEA),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--locdemo_idea--by--country--time.csv
+freedix_fh,freedix_fh,Freedom index (FH),rating,0,tall side only,countries_etc_datapoints/ddf--datapoints--freedix_fh--by--country--time.csv
+polrights_fh,polrights_fh,Political Rights index (FH),rating,0,tall side only,countries_etc_datapoints/ddf--datapoints--polrights_fh--by--country--time.csv
+cliberities_fh,cliberities_fh,Civil Liberties index (FH),rating,0,tall side only,countries_etc_datapoints/ddf--datapoints--cliberities_fh--by--country--time.csv
+electoplx_eiu,electoplx_eiu,Index of the electoral process and pluralism (EIU),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--electoplx_eiu--by--country--time.csv
+gvtx_eiu,gvtx_eiu,Index of the functioning of government (EIU),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--gvtx_eiu--by--country--time.csv
+polpartix_eiu,polpartix_eiu,Index of the political participation (EIU),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--polpartix_eiu--by--country--time.csv
+polcultx_eiu,polcultx_eiu,Index of the political culture (EIU),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--polcultx_eiu--by--country--time.csv
+civlibx_eiu,civlibx_eiu,Index of the civil liberties (EIU),Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--civlibx_eiu--by--country--time.csv
+u5pop,u5pop,Number of under five years children,people,0,tall side only,countries_etc_datapoints/ddf--datapoints--u5pop--by--country--time.csv
+u5stunted_prc,u5stunted_prc,Percentage of under five years stunted children,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--u5stunted_prc--by--country--time.csv
+vccine_imptn_dag,vccine_imptn_dag,Proportion of people who disagree that vaccines are important for children to have,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vccine_imptn_dag--by--country--time.csv
+vccin_sfty_dag,vccin_sfty_dag,Proportion of people who disagree that vaccines are safe for children to have,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vccin_sfty_dag--by--country--time.csv
+vccin_effect_dag,vccin_effect_dag,Proportion of people who disagree that vaccines are effective,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vccin_effect_dag--by--country--time.csv
+compt_plastic_wst,compt_plastic_wst,Plastic percent of waste composition,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--compt_plastic_wst--by--country--time.csv
+immigrant_n,immigrant_n,Number of immigrants,people,0,tall side only,countries_etc_datapoints/ddf--datapoints--immigrant_n--by--country--time.csv
+emigrant_n,emigrant_n,Number of emigrants,people,0,tall side only,countries_etc_datapoints/ddf--datapoints--emigrant_n--by--country--time.csv
+emigrant_pc,emigrant_pc,Emigrant stock share (% of population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--emigrant_pc--by--country--time.csv
+ihme_hiv_death,ihme_hiv_death,HIV/AIDS deaths (%),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--ihme_hiv_death--by--country--time.csv
+percit_less_300k,percit_less_300k,Population in cities with less than 300k people (% total population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--percit_less_300k--by--country--time.csv
+percit_300_500k,percit_300_500k,Population in cities with 300k to 500k people (% total population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--percit_300_500k--by--country--time.csv
+percit_500k_1m,percit_500k_1m,Population in cities with 500k to 1m people (% total population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--percit_500k_1m--by--country--time.csv
+percit_1_5m,percit_1_5m,Population in cities with 1 to 5m people (% total population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--percit_1_5m--by--country--time.csv
+percit_5_10m,percit_5_10m,Population in cities with 5 to 10m people (% total population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--percit_5_10m--by--country--time.csv
+percit_more_10m,percit_more_10m,Population in cities with more than 10m people (% total population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--percit_more_10m--by--country--time.csv
+owid_education_idx,owid_education_idx,OWID Education Index,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--owid_education_idx--by--country--time.csv
+mmr_ihme,mmr_ihme,Maternal Mortality Ratio (IHME),deaths per 100000 live births,0,tall side only,countries_etc_datapoints/ddf--datapoints--mmr_ihme--by--country--time.csv
+matfootp,matfootp,Material footprint (tonnes),tonnes,0,tall side only,countries_etc_datapoints/ddf--datapoints--matfootp--by--country--time.csv
+matfootp_cap,matfootp_cap,Material footprint per capita (tonnes),tonnes,0,tall side only,countries_etc_datapoints/ddf--datapoints--matfootp_cap--by--country--time.csv
+non_net_users_prc,non_net_users_prc,Percentage of people not using internet,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--non_net_users_prc--by--country--time.csv
+manuf_employ,manuf_employ,Manufacturing employment as a percentage of total employment,Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--manuf_employ--by--country--time.csv
+top10_ptaxinc_wid,top10_ptaxinc_wid,WID estimates of pre-tax national income share held by the top 10%,Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--top10_ptaxinc_wid--by--country--time.csv
+refas_prc_unhcr,refas_prc_unhcr,Refugee and asylum seekers as percentage of International migrant stock (UNHCR),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--refas_prc_unhcr--by--country--time.csv
+int_refg_in,int_refg_in,International refugees by country of asylum,people,0,tall side only,countries_etc_datapoints/ddf--datapoints--int_refg_in--by--country--time.csv
+int_refg_in_prc,int_refg_in_prc,International refugees as share of population in the country of asylum,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--int_refg_in_prc--by--country--time.csv
+int_refg_origin,int_refg_origin,International refugees by country of origin,people,0,tall side only,countries_etc_datapoints/ddf--datapoints--int_refg_origin--by--country--time.csv
+int_refg_origin_prc,int_refg_origin_prc,International refugees as share of population in the country of origin,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--int_refg_origin_prc--by--country--time.csv
+mincpcap_cppp,mincpcap_cppp,"Average daily income, $/person/day, inflation- & price adjusted",US $,0,tall side only,countries_etc_datapoints/ddf--datapoints--mincpcap_cppp--by--country--time.csv
+sdi,sdi,Sustainable Development Index,Percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--sdi--by--country--time.csv
+hmless_nd,hmless_nd,Homeless from natural disasters,people,0,tall side only,countries_etc_datapoints/ddf--datapoints--hmless_nd--by--country--time.csv
+fisfod_cons_pc,fisfod_cons_pc,Fish and seafood consumption per capita (kg),kg,0,tall side only,countries_etc_datapoints/ddf--datapoints--fisfod_cons_pc--by--country--time.csv
+pirats_bo,pirats_bo,Pirate attacks on boats,number,0,tall side only,countries_etc_datapoints/ddf--datapoints--pirats_bo--by--country--time.csv
+un_peakeeper_rate,un_peakeeper_rate,UN peacekeepers rate (per 100 000 people),rate,0,tall side only,countries_etc_datapoints/ddf--datapoints--un_peakeeper_rate--by--country--time.csv
+perceived_progress,perceived_progress,Perceived Progress,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--perceived_progress--by--country--time.csv
+actual_progress,actual_progress,Actual Progress,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--actual_progress--by--country--time.csv
+gapminder_index,gapminder_index,Gapminder Index (% misunderstanding),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--gapminder_index--by--country--time.csv
+gnicap_atm_con,gnicap_atm_con,"GNI per capita, Atlas method (constant 2021 US$, long trends by Gapminder)",US $ 2021,0,tall side only,countries_etc_datapoints/ddf--datapoints--gnicap_atm_con--by--country--time.csv
+partner_violence,partner_violence,Violence against women and girls by intimate partners,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--partner_violence--by--country--time.csv
+ndisasd_tot,ndisasd_tot,"Number of Natural disasters deaths, per year",deaths,0,tall side only,countries_etc_datapoints/ddf--datapoints--ndisasd_tot--by--country--time.csv
+ndisasd_noep_tot,ndisasd_noep_tot,"Number of Natural disaster deaths, excluding epidemics",deaths,0,tall side only,countries_etc_datapoints/ddf--datapoints--ndisasd_noep_tot--by--country--time.csv
+npl,npl,"National Poverty line, PPP (2017 US$ per day)",US $ 2017,0,tall side only,countries_etc_datapoints/ddf--datapoints--npl--by--country--time.csv
+cc_vser_t_per,cc_vser_t_per,See climate change as a serious threat (% of population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--cc_vser_t_per--by--country--time.csv
+cc_somw_t_per,cc_somw_t_per,See climate change as a somewhat serious threat (% of population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--cc_somw_t_per--by--country--time.csv
+cc_vser_somw_t_per,cc_vser_somw_t_per,See climate change as a threat (% of population),percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--cc_vser_somw_t_per--by--country--time.csv
+terr_emissions,terr_emissions,"Territorial CO₂ emissions, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--terr_emissions--by--country--time.csv
+cons_emissions,cons_emissions,"Consumption CO₂ emissions, million tonnes (GCP)",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--cons_emissions--by--country--time.csv
+transfer_emissions,transfer_emissions,"CO₂ emission transfers, million tonnes",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--transfer_emissions--by--country--time.csv
+co2_cons,co2_cons,"Consumption CO₂ emissions, million tonnes (GM)",MtCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_cons--by--country--time.csv
+co2_pcap_terr,co2_pcap_terr,"Territorial CO₂ emissions, tonnes per capita",tCO2/capita,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_pcap_terr--by--country--time.csv
+co2_terr,co2_terr,"Territorial CO₂ emissions, tonnes (GCP)",tCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--co2_terr--by--country--time.csv
+number_of_child_deaths,number_of_child_deaths,Child deaths (total count),deaths,0,tall side only,countries_etc_datapoints/ddf--datapoints--number_of_child_deaths--by--country--time.csv
+population_aged_0_4_years_both_sexes_percent,population_aged_0_4_years_both_sexes_percent,"Population aged 0-4, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_0_4_years_both_sexes_percent--by--geo--time.csv
+population_aged_0_14_years_both_sexes_percent,population_aged_0_14_years_both_sexes_percent,"Population aged 0-14, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_0_14_years_both_sexes_percent--by--geo--time.csv
+population_aged_10_14_years_both_sexes_percent,population_aged_10_14_years_both_sexes_percent,"Population aged 10-14, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_10_14_years_both_sexes_percent--by--geo--time.csv
+population_aged_15_19_years_both_sexes_percent,population_aged_15_19_years_both_sexes_percent,"Population aged 15-19, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_15_19_years_both_sexes_percent--by--geo--time.csv
+population_aged_20_39_years_both_sexes_percent,population_aged_20_39_years_both_sexes_percent,"Population aged 20-39, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_20_39_years_both_sexes_percent--by--geo--time.csv
+population_aged_40_59_years_both_sexes_percent,population_aged_40_59_years_both_sexes_percent,"Population aged 40-59, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_40_59_years_both_sexes_percent--by--geo--time.csv
+population_aged_5_9_years_both_sexes_percent,population_aged_5_9_years_both_sexes_percent,"Population aged 5-9, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_5_9_years_both_sexes_percent--by--geo--time.csv
+population_aged_60plus_years_both_sexes_percent,population_aged_60plus_years_both_sexes_percent,"Population aged 60+, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_60plus_years_both_sexes_percent--by--geo--time.csv
+population_aged_70plus_years_both_sexes_percent,population_aged_70plus_years_both_sexes_percent,"Population aged 70+, both sexes (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--population_aged_70plus_years_both_sexes_percent--by--geo--time.csv
+cumulative_co2_emissions_tonnes,cumulative_co2_emissions_tonnes,"Cumulative CO₂ emissions, total",tCO2,0,tall side only,countries_etc_datapoints/ddf--datapoints--cumulative_co2_emissions_tonnes--by--country--time.csv
+gm_365pov_rate,gm_365pov_rate,"Poverty Rate, (less than $3.65 per day, Gapminder Data)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--gm_365pov_rate--by--country--time.csv
+gm_685pov_rate,gm_685pov_rate,"Poverty Rate, (less than $6.85 per day, Gapminder Data)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--gm_685pov_rate--by--country--time.csv
+bcg_vacc,bcg_vacc,"BCG immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--bcg_vacc--by--country--time.csv
+dtp3_vacc,dtp3_vacc,"DTP3 immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--dtp3_vacc--by--country--time.csv
+hepb3_vacc,hepb3_vacc,"HepB3 immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--hepb3_vacc--by--country--time.csv
+hib3_vacc,hib3_vacc,"HIB3 immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--hib3_vacc--by--country--time.csv
+mcv2_vacc,mcv2_vacc,"Measles 2nd dose immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--mcv2_vacc--by--country--time.csv
+pcv3_vacc,pcv3_vacc,"PCV3 immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--pcv3_vacc--by--country--time.csv
+pol3_vacc,pol3_vacc,"Pol3 immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--pol3_vacc--by--country--time.csv
+rotac_vacc,rotac_vacc,"RotaC immunized, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--rotac_vacc--by--country--time.csv
+vacc_rate,vacc_rate,Share of one-year-olds who are vaccinated against at least one disease,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vacc_rate--by--country--time.csv
+six_vacc_rate,six_vacc_rate,"Lowest vaccination rate among six basic vaccines, coverage among 1-year-olds (%)",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--six_vacc_rate--by--country--time.csv
+pab_immunized_percent_of_newborns,pab_immunized_percent_of_newborns,"Protection at birth (PAB) against neonatal tetanus, % of pregnant women",percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--pab_immunized_percent_of_newborns--by--country--time.csv
+vacc_share_unsafe,vacc_share_unsafe,Share that disagrees vaccines are safe,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vacc_share_unsafe--by--country--time.csv
+vacc_imp_child,vacc_imp_child,Share that think vaccines are important for children to have,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vacc_imp_child--by--country--time.csv
+vacc_safe,vacc_safe,Share that think vaccines are safe,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vacc_safe--by--country--time.csv
+vacc_eff,vacc_eff,Share that think vaccines are effective,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vacc_eff--by--country--time.csv
+vacc_belief,vacc_belief,Share that think vaccines are compatible with my religious beliefs,percent,0,tall side only,countries_etc_datapoints/ddf--datapoints--vacc_belief--by--country--time.csv

@@ -232,7 +232,7 @@ export_model,surfaces[*].clocks,none,,"A surface's clocks: a contract word, a re
 export_model,surfaces[*].approval_filter,none,,"A surface's approval_filter: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
 export_model,surfaces[*].keeps_holds,none,,"A surface's keeps_holds: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
 export_model,surfaces[*].audience,none,,"A surface's audience: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
-export_model,surfaces[*].assumes,none,,"A surface's assumes: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].assumes,ref,entity,"A surface's shape tokens (pre_summed or kind.shape): judged by _ref_shown, whole where every kind is one the audience reads, else one placeholder (R15-B4)"
 export_model,surfaces[*].witness,none,,"A surface's witness: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
 export_model,surfaces[*].witness_of,none,,"A surface's witness_of: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
 export_model,surfaces[*].comparison_days,none,,"A surface's comparison_days: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
@@ -271,6 +271,7 @@ export_model,pairings[*].kind,none,,"use_with, needs or avoid_with"
 export_model,pairings[*].approval,none,,approved or proposed
 export_model,hold_counts[*].attr,term,,An attribute with open holds (Antigravity R8-N2; the hold gate read it on its kind)
 export_model,hold_counts[*].code,none,,A hold code
+export_model,hold_counts[*].kind,none,,"The entity kind the holds sit on: the hold gate passed the attribute on this kind, so a kind sharing the attribute name never takes its count (C97R3-04)"
 trace,entity,echo,,The caller's entity
 trace,attr,echo,,The caller's attribute
 trace,status,message,,ok or refused: audience

@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,readmit,,analyst,claude/savant-context,proposed
+cue,bounce back,,analyst,claude/savant-context,proposed
+cue,back in hospital,,analyst,claude/savant-context,proposed
+cue,at risk,,analyst,claude/savant-context,proposed
+cue,preventable,,analyst,claude/savant-context,proposed
+cue,whole group,,analyst,claude/savant-context,proposed
+cue,cohort,,analyst,claude/savant-context,proposed
+cue,most likely,,analyst,claude/savant-context,proposed
+not,claim file,healthcare,,claude/savant-context,proposed

@@ -57,6 +57,8 @@ def measures(db, answer):
     with open(os.path.join(GW, "spec", "layouts.csv"), newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             cols[r["feed"]].append('"%s"' % r["column"])
+    for c in dict.fromkeys(r["column"] for r in rows("fhir_paths.csv")):   # NDJSON feeds: columns from fhir_paths.csv
+        cols["FHIR_HIE"].append('"%s"' % c)
     for feed, cs in cols.items():
         db.execute("CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)" % (feed, ", ".join(cs)))
         have = {r[1] for r in db.execute("PRAGMA table_info(raw_%s)" % feed)}
@@ -223,7 +225,7 @@ def statements(sql):
 # ------------------------------------------------------------------ the run
 # the feeds conform reads, made empty when a load has not seen them yet
 RAW_ALWAYS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "CCLF6", "CCLF8", "CCLF9", "MCD_CLAIMS", "MCD_ROSTER", "FAC_ROSTER",
-              "CMS_RISK", "CAP_820")
+              "CMS_RISK", "CAP_820", "ADT")  # ADT: the HIE match reads its record numbers
 
 
 class Run:
@@ -328,7 +330,7 @@ class Run:
                 self.receipt(drop, "land", m["feed"], m["file"], 0, "held", "file named in the manifest is missing")
                 continue
             data = open(p, "rb").read()
-            n = data.count(b"\n") - 1
+            n = data.count(b"\n") - (0 if p.endswith(".ndjson") else 1)
             problems = []
             if len(data) != int(m["bytes"]):
                 problems.append("bytes %d, manifest says %s" % (len(data), m["bytes"]))
@@ -359,6 +361,9 @@ class Run:
         t0 = time.time()
         total = 0
         for feed, name, p in landed:
+            if name.endswith(".ndjson"):
+                total += self.stage_ndjson(drop, feed, name, p)
+                continue
             with open(p, newline="", encoding="utf-8-sig") as f:
                 rd = csv.reader(f)
                 head = next(rd, None)
@@ -398,6 +403,59 @@ class Run:
                     detail.append("new column(s): " + ", ".join(added))
                 self.receipt(drop, "stage", feed, name, len(batch), "staged", "; ".join(detail))
         self.time(drop, "stage", t0, total)
+
+    def stage_ndjson(self, drop, feed, name, p):
+        """FHIR NDJSON: one resource per line, flattened by the paths in fhir_paths.csv (a path step is a key, a list
+        index, or [field.path=value] to pick the list entry whose field matches). Every column of every resource
+        type goes in one raw table; a resource leaves the others blank."""
+        paths = rows("fhir_paths.csv")
+        cols = []
+        for r in paths:
+            if r["column"] not in cols:
+                cols.append(r["column"])
+        t = "raw_" + feed
+        if feed not in self.raw_cols:
+            self.db.execute('CREATE TABLE IF NOT EXISTS %s (%s, _drop, _file, _line INTEGER, _held)' % (t, ", ".join('"%s"' % c for c in cols)))
+            self.db.execute("CREATE INDEX IF NOT EXISTS ix_%s_drop ON %s (_drop)" % (t, t))
+            self.raw_cols[feed] = list(cols)
+
+        def walk(obj, path):
+            for step in re.findall(r"\[[^\]]*\]|[^.\[]+", path):
+                if obj is None:
+                    return None
+                if step.startswith("["):
+                    k, v = step[1:-1].split("=", 1)
+                    obj = next((x for x in obj if walk(x, k) == v), None) if isinstance(obj, list) else None
+                elif isinstance(obj, list):
+                    obj = obj[int(step)] if step.isdigit() and int(step) < len(obj) else None
+                else:
+                    obj = obj.get(step) if isinstance(obj, dict) else None
+            return obj if not isinstance(obj, (dict, list)) else json.dumps(obj)
+
+        batch, bad = [], 0
+        with open(p, encoding="utf-8") as f:
+            for i, line in enumerate(f, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    res = json.loads(line)
+                except ValueError:
+                    bad += 1
+                    continue
+                rt = res.get("resourceType")
+                val = {c: "" for c in cols}
+                for r in paths:
+                    if r["resource"] in ("*", rt):
+                        v = walk(res, r["path"])
+                        val[r["column"]] = "" if v is None else str(v)
+                batch.append([val[c] for c in cols] + [drop, name, i])
+        sql = "INSERT INTO %s (%s) VALUES (%s)" % (t, ", ".join('"%s"' % c for c in cols + ["_drop", "_file", "_line"]),
+                                                  ", ".join("?" * (len(cols) + 3)))
+        self.db.execute("BEGIN")
+        self.db.executemany(sql, batch)
+        self.db.execute("COMMIT")
+        self.receipt(drop, "stage", feed, name, len(batch), "staged", "%d line(s) not JSON" % bad if bad else "")
+        return len(batch)
 
     # -------------------------------------------------- 3 gate
     def gate(self, drop, landed):
@@ -444,10 +502,14 @@ class Run:
         with open(os.path.join(HERE, "..", "spec", "layouts.csv"), newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 need.setdefault(r["feed"], []).append(r["column"])
+        if "FHIR_HIE" not in self.raw_cols:      # NDJSON feeds take their columns from fhir_paths.csv
+            cols = list(dict.fromkeys(r["column"] for r in rows("fhir_paths.csv")))
+            self.db.execute('CREATE TABLE IF NOT EXISTS raw_FHIR_HIE (%s, _drop, _file, _line INTEGER, _held)' % ", ".join('"%s"' % c for c in cols))
+            self.raw_cols["FHIR_HIE"] = cols
         for feed in RAW_ALWAYS:
             if feed not in self.raw_cols and feed in need:
                 head = need[feed]
-                self.db.execute('CREATE TABLE raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
+                self.db.execute('CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
                 self.raw_cols[feed] = head
 
     def conform_drop(self, drop):
@@ -503,7 +565,7 @@ class Run:
                 if self.admitted.get((ent, a["attr"])) != v:
                     staged.append((ent, a["attr"], v))
         q = ("SELECT c.chain, c.src, " + self.MEMBER + ","
-             " c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.pdx, printf('%.2f', c.paid), c.ver FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi"
+             " c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.pdx, printf('%.2f', c.paid), c.ver FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi)"
              " WHERE c.chain IN (SELECT chain FROM touched)")
         alive = set()
         for r in self.db.execute(q):
@@ -526,7 +588,7 @@ class Run:
 
     # -------------------------------------------------- 6 analytic
     MEMBER = ("CASE WHEN c.medicaid_id <> '' THEN coalesce((SELECT a.member FROM c_member_alias a WHERE a.alias = c.medicaid_id), c.medicaid_id) ELSE"
-              " coalesce(m.member, 'mbi:' || c.mbi) END")   # a second Medicaid id reads as the id it folds into (B31)
+              " coalesce(m.member, 'mbi:' || trim(c.mbi)) END")   # a second Medicaid id reads as the id it folds into (B31)
 
     def analytic(self, drop):
         t0 = time.time()
@@ -534,7 +596,7 @@ class Run:
         db.execute("BEGIN")
         db.execute("DELETE FROM a_cost_month")
         db.execute("INSERT INTO a_cost_month SELECT %s, substr(c.from_dt, 1, 7), c.src, sum(c.paid) FROM c_claim c "
-                   "LEFT JOIN c_mbi m ON m.mbi = c.mbi GROUP BY 1, 2, 3" % self.MEMBER)
+                   "LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) GROUP BY 1, 2, 3" % self.MEMBER)
         db.execute("DELETE FROM a_cap_month")
         db.execute("INSERT INTO a_cap_month SELECT coalesce((SELECT a.member FROM c_member_alias a WHERE a.alias = medicaid_id), medicaid_id), "
                    "coverage_month, sum(num(capitation_amount)) FROM raw_CAP_820 "
@@ -542,7 +604,7 @@ class Run:
         # stays and ED visits, rebuilt for every member a touched chain ever belonged to: c_ver keeps the old versions,
         # so a voided claim still names its member and a claim moved from M to N names both (B35, Codex on BEAST and DERPY)
         members = [r[0] for r in db.execute(
-            "SELECT DISTINCT %s FROM c_ver c LEFT JOIN c_mbi m ON m.mbi = c.mbi WHERE c.src = 'A' AND c.chain IN "
+            "SELECT DISTINCT %s FROM c_ver c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) WHERE c.src = 'A' AND c.chain IN "
             "(SELECT chain FROM touched)" % self.MEMBER)]
         db.execute("CREATE TEMP TABLE IF NOT EXISTS tm (member PRIMARY KEY)")
         db.execute("DELETE FROM tm")
@@ -551,7 +613,7 @@ class Run:
         # member: rebuild both the old and the new owner (a save made before a_owner existed rebuilds everyone once)
         db.execute("CREATE TABLE IF NOT EXISTS a_owner (chain PRIMARY KEY, member)")
         db.execute("DROP TABLE IF EXISTS temp.own")
-        db.execute("CREATE TEMP TABLE own AS SELECT c.chain, %s AS member FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi "
+        db.execute("CREATE TEMP TABLE own AS SELECT c.chain, %s AS member FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) "
                    "WHERE c.src = 'A'" % self.MEMBER)
         db.execute("CREATE INDEX temp.ix_own ON own (chain)")
         db.execute("INSERT OR IGNORE INTO tm SELECT o.member FROM a_owner o LEFT JOIN own n ON n.chain = o.chain "
@@ -565,24 +627,24 @@ class Run:
         db.execute("DELETE FROM a_ed WHERE member IN (SELECT member FROM tm)")
         claims = defaultdict(list)
         for r in db.execute("SELECT %s, c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.status, c.paid, c.ed, c.obs, c.chain "
-                            "FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi WHERE c.src = 'A' AND %s IN (SELECT member FROM tm) "
+                            "FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) WHERE c.src = 'A' AND %s IN (SELECT member FROM tm) "
                             "ORDER BY c.from_dt, c.thru_dt, CASE c.status WHEN '02' THEN 0 WHEN '30' THEN 1 ELSE 2 END, c.ccn" % (self.MEMBER, self.MEMBER)):
             claims[r[0]].append(r)
         stays, eds = [], []
         for mem, cl in claims.items():
-            inst = [c for c in cl if c[1] in ("60", "20", "50") and c[2] and c[3]]
+            inst = [c for c in cl if c[1] in ("60", "20", "50") and c[2] and (c[3] or c[1] == "50")]
             active = {}
             for c in inst:
                 kind = {"20": "SNF", "50": "HOSPICE"}.get(c[1]) or {"IRF": "IRF", "LTCH": "LTCH"}.get(self.fac_kind.get(c[4]), "IP")
-                d0, d1 = dt.date.fromisoformat(c[2]), dt.date.fromisoformat(c[3])
+                d0, d1 = dt.date.fromisoformat(c[2]), dt.date.fromisoformat(c[3]) if c[3] else None
                 cur = active.get(kind)
-                if cur and d0 <= cur["d1"] + dt.timedelta(days=1) and (
+                if cur and (cur["d1"] is None or (d0 - cur["d1"]).days <= 1) and (
                         (c[4] == cur["fac"][-1] and (kind != "IP" or cur["status"] == "30"))
                         or (kind == "IP" and (cur["status"] == "02" or d0 < cur["d1"]))):
                     if c[4] != cur["fac"][-1]:
                         cur["fac"].append(c[4])
                         cur["transfers"] += 1
-                    cur["d1"] = max(cur["d1"], d1)
+                    cur["d1"] = max(cur["d1"], d1) if cur["d1"] and d1 else None
                     cur["claims"] += 1
                     cur["paid"] += c[6] or 0
                     if d1 == cur["d1"]:
@@ -615,7 +677,7 @@ class Run:
                 mine[cand[i][0]]["via_ed"] = 1
             eds.extend((mem, c[2], c[4], c[6]) for i, c in enumerate(visits) if i not in linked)
         db.executemany("INSERT INTO a_stay VALUES (?,?,?,?,?,?,?,?,?,?)",
-                       [(s["member"], s["kind"], s["d0"].isoformat(), s["d1"].isoformat(), " ".join(s["fac"]), s["claims"],
+                       [(s["member"], s["kind"], s["d0"].isoformat(), s["d1"].isoformat() if s["d1"] else None, " ".join(s["fac"]), s["claims"],
                          s["transfers"], s["status"], round(s["paid"], 2), s["via_ed"]) for s in stays])
         db.executemany("INSERT INTO a_ed VALUES (?,?,?,?)", eds)
         db.execute("COMMIT")
@@ -629,7 +691,7 @@ class Run:
             return
         t0 = time.time()
         db = self.db
-        for (mem, y) in db.execute("SELECT DISTINCT %s, substr(c.thru_dt, 1, 4) FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi "
+        for (mem, y) in db.execute("SELECT DISTINCT %s, substr(c.thru_dt, 1, 4) FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) "
                                    "WHERE c.chain IN (SELECT chain FROM touched) AND c.thru_dt IS NOT NULL AND c.src IN ('A', 'B')"
                                    % self.MEMBER):
             if mem and y and int(y) + 1 in self.hcc.adj:
@@ -667,7 +729,7 @@ class Run:
         db.executemany("INSERT INTO rm VALUES (?)", [(m_,) for m_ in ready])
         dx = defaultdict(lambda: defaultdict(set))
         for mem, ty, code, src, svc, d in db.execute(
-                "SELECT %s, c.type_cd, x.dx, c.src, c.svc, substr(c.thru_dt, 1, 4) FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi "
+                "SELECT %s, c.type_cd, x.dx, c.src, c.svc, substr(c.thru_dt, 1, 4) FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = trim(c.mbi) "
                 "JOIN c_dx x ON x.ver = c.ver WHERE c.src IN ('A', 'B') AND %s IN (SELECT member FROM rm)" % (self.MEMBER, self.MEMBER)):
             if (src == "A" and ty in ("40", "60")) or (src == "B" and ty == "71" and svc == "1"):
                 dx[mem][int(d)].add(code)

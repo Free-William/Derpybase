@@ -705,6 +705,15 @@ td:has(>.stpart){white-space:nowrap}
 @keyframes xfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.view.xfade{animation:none}}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
+/* the donut: ring in its own viewBox, legend as HTML beside it (vizPie); every slice is named, colours from the theme */
+.pie-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pie-wrap>svg{flex:0 1 210px;min-width:130px;max-width:230px;height:auto}
+.pie-leg{flex:1 1 200px;list-style:none;margin:0;padding:0;font-size:12.5px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;min-width:0}
+.pie-leg li{display:flex;align-items:center;gap:8px;min-width:0}
+.pie-leg i{flex:none;width:11px;height:11px;border-radius:2px}
+.pie-leg span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.pie-leg b{flex:none;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.pie-wrap .pie-tot{fill:var(--ink)}.pie-wrap .pie-sub{fill:var(--muted)}
 /*VIZCSS*/
 /*SNAPCSS*/
 /*DASHCSS*/
@@ -918,7 +927,7 @@ td:has(>.stpart){white-space:nowrap}
 const M = JSON.parse(document.getElementById('model').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC_COL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00', RF:'#CC79A7', NONE:'#9a9aa3'};
 const SRC_NAME = {BB:'Bluebonnet Mutual', HW:'Heronwood Advantage', EC:'East Calder Medicaid', RF:'Reference', NONE:'Calendar'};
 const PAYERS = ['BB','HW','EC'];
@@ -2169,7 +2178,9 @@ function cyMount(host){
   window.__cy = cy;
 }
 function vizPie(D){
-  const W = 800, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
+  // the ring is drawn in its own small viewBox; the legend is HTML beside it, so it keeps its size in a small tile
+  // (drawn inside an 800-wide viewBox it shrank with the tile, the 11px label rule enlarged it, and overlapping rows hid)
+  const W = 320, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
   const items = D.rows.map((r,i) => ({k:r.kv[0], v:Math.max(0, r.v), i})).sort((a,b)=>b.v-a.v);
   const T = items.reduce((a,x)=>a+x.v,0) || 1; let a0 = -Math.PI/2;
   let g = `<svg viewBox="0 0 ${W} ${H}">`;
@@ -2180,9 +2191,9 @@ function vizPie(D){
     g += `<path d="M${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${large} 0 ${x3},${y3} Z" fill="${colorFor(D.dims[0], it.k, j)}" stroke="#fff" stroke-width="1.5"><title>${esc(lab(D.dims[0],it.k))}: ${fmt(D.meas,it.v)} (${(100*it.v/T).toFixed(1)}%)</title></path>`;
     a0 = a1;
   });
-  g += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="18" font-weight="700">${fmt(D.meas, T)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11" fill="#777">${esc(FB[D.meas].name)}</text>`;
-  items.slice(0, 12).forEach((it, j) => { g += `<rect x="330" y="${30+j*20}" width="11" height="11" rx="2" fill="${colorFor(D.dims[0], it.k, j)}"/><text x="348" y="${40+j*20}" font-size="12">${esc(lab(D.dims[0],it.k))}</text><text x="${W-20}" y="${40+j*20}" font-size="12" text-anchor="end" fill="#555">${fmt(D.meas,it.v)} · ${(100*it.v/T).toFixed(1)}%</text>`; });
-  return g + '</svg>';
+  g += `<text class="pie-tot" x="${cx}" y="${cy-4}" text-anchor="middle" font-size="18" font-weight="700">${fmt(D.meas, T)}</text><text class="pie-sub" x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11">${esc(FB[D.meas].name)}</text>`;
+  const leg = items.map((it, j) => `<li><i style="background:${colorFor(D.dims[0], it.k, j)}"></i><span>${esc(lab(D.dims[0],it.k))}</span><b>${fmt(D.meas,it.v)} · ${(100*it.v/T).toFixed(1)}%</b></li>`).join('');
+  return `<div class="pie-wrap">${g}</svg><ul class="pie-leg">${leg}</ul></div>`;
 }
 function nest(D){
   const root = {name:'All', v:0, ch:new Map()};
@@ -2663,7 +2674,7 @@ function agentSteps(plan){
     }
     (t.filtersExtra||[]).forEach(fid => steps.push({op:'set_filter', id:fid, say:`Filter: ${FB[fid].name}.`}));
     steps.push({op:'set_viz', viz:t.viz, say:`Show it as ${t.viz==='bars' ? barsWord(t) : ({table:'a table',sankey:'a Sankey',tree:'a tree',pie:'a donut',graph:'a node graph'})[t.viz]}.`});
-    if (t.topN) steps.push({op:'set_topn', n:t.topN, say:`Keep the top ${t.topN}: the ${t.topN} values of ${FB[t.rows[0]].name} with the largest ${FB[t.vals[0]].name}, with the chart's Top N. The chart says what happens to the rest.`});
+    if (t.topN && t.rows && t.rows.length) steps.push({op:'set_topn', n:t.topN, say:`Keep the top ${t.topN}: the ${t.topN} values of ${FB[t.rows[0]].name} with the largest ${FB[t.vals[0]].name}, with the chart's Top N. The chart says what happens to the rest.`});
     if (t.sort) steps.push({op:'set_sort', sort:t.sort, say:`Sort ${t.sort==='desc' ? 'largest' : 'smallest'} first.`});
     steps.push({op:'pin', title:t.title, say:'Pin to the dashboard.'});
   }
@@ -2690,54 +2701,59 @@ async function runAgent(ask, replay){
   // A new request while one is running stops the current build and starts the new one, instead of being dropped.
   if (AG.running){ if (!replay){ AG.next = ask; AG.stop = true; toast('Stopping the current build to start your new request…'); } return; }
   AG.running = true; AG.stop = false;
-  if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
-  const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
-  const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
-  const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
-  let rec = [];
-  const log = $('#agentlog'); log.classList.add('on');
-  document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
-  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">${replay ? '' : esc(plan.planner || "Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed.")} Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
-  $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
-  xfadeTo('build');
-  // The pieces this build uses come from the project set: the picker shows them searched for and ticked first, adding any
-  // the project doesn't have yet (a replay only borrows them until it ends).
-  if (window.PICKER){ const ids = [...new Set(steps.filter(s => (s.op==='add_field' || s.op==='set_filter') && FB[s.id]).map(s => s.id))]; if (ids.length) await PICKER.rehearse(ids, {wait: sleep, keep: !replay, stopped: () => AG.stop}); }
-  const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
-  for (let i = 0; i < steps.length && !AG.stop; i++){
-    const st = steps[i]; add(st, i);
-    if (st.op==='clear') rec = []; rec.push(st);
-    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
-    else if (st.op==='set_topn' || st.op==='set_sort'){ state.vz = Object.assign({}, state.vz, st.op==='set_topn' ? {topN:st.n} : {sort:st.sort}); renderBuild(); const c = document.querySelector(`#vizbox [data-vz="${st.op==='set_topn' ? 'topN' : 'sort'}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(500); }
-    else if (st.op==='set_slicer'){ if (!replay && window.DASH && DASH.addSlicer){ switchTab('dash'); DASH.addSlicer(st.dim, {lo:st.lo, hi:st.hi}); await sleep(700); } else await sleep(300); }
-    else if (st.op==='set_keyset'){ await aiPoint($('#keyset')); $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
-    else if (st.op==='add_field' || st.op==='set_filter'){
-      const f = FB[st.id]; const shelf = f.role==='measure' ? 'vals' : f.role==='filter' ? 'filters' : 'rows';
-      let row = document.querySelector(`#tree .obj[data-id="${st.id}"]`);
-      if (row){ row.closest('.folder.closed') && (state.open = {}, renderTree(), row = document.querySelector(`#tree .obj[data-id="${st.id}"]`)); row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(250); await aiPoint(row); row.classList.add('flash'); }
-      await flyChip(row, document.querySelector(`.shelf[data-shelf="${shelf}"]`), f.caption || f.name);
-      if (!state[shelf].includes(st.id)) state[shelf].push(st.id);
-      state.sel = st.id; renderBuild(); renderTree(); await sleep(250);
+  let saved = null;
+  const log = $('#agentlog');
+  try {
+    if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
+    const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
+    const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
+    saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
+    let rec = [];
+    log.classList.add('on');
+    document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
+    log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">${replay ? '' : esc(plan.planner || "Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed.")} Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+    $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
+    xfadeTo('build');
+    // The pieces this build uses come from the project set: the picker shows them searched for and ticked first, adding any
+    // the project doesn't have yet (a replay only borrows them until it ends).
+    if (window.PICKER){ const ids = [...new Set(steps.filter(s => (s.op==='add_field' || s.op==='set_filter') && FB[s.id]).map(s => s.id))]; if (ids.length) await PICKER.rehearse(ids, {wait: sleep, keep: !replay, stopped: () => AG.stop}); }
+    const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
+    for (let i = 0; i < steps.length && !AG.stop; i++){
+      const st = steps[i]; add(st, i);
+      if (st.op==='clear') rec = []; rec.push(st);
+      if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
+      else if (st.op==='set_topn' || st.op==='set_sort'){ state.vz = Object.assign({}, state.vz, st.op==='set_topn' ? {topN:st.n} : {sort:st.sort}); renderBuild(); const c = document.querySelector(`#vizbox [data-vz="${st.op==='set_topn' ? 'topN' : 'sort'}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(500); }
+      else if (st.op==='set_slicer'){ if (!replay && window.DASH && DASH.addSlicer){ switchTab('dash'); DASH.addSlicer(st.dim, {lo:st.lo, hi:st.hi}); await sleep(700); } else await sleep(300); }
+      else if (st.op==='set_keyset'){ await aiPoint($('#keyset')); $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
+      else if (st.op==='add_field' || st.op==='set_filter'){
+        const f = FB[st.id]; const shelf = f.role==='measure' ? 'vals' : f.role==='filter' ? 'filters' : 'rows';
+        let row = document.querySelector(`#tree .obj[data-id="${st.id}"]`);
+        if (row){ row.closest('.folder.closed') && (state.open = {}, renderTree(), row = document.querySelector(`#tree .obj[data-id="${st.id}"]`)); row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(250); await aiPoint(row); row.classList.add('flash'); }
+        await flyChip(row, document.querySelector(`.shelf[data-shelf="${shelf}"]`), f.caption || f.name);
+        if (!state[shelf].includes(st.id)) state[shelf].push(st.id);
+        state.sel = st.id; renderBuild(); renderTree(); await sleep(250);
+      }
+      else if (st.op==='remove_field'){ const c = document.querySelector(`.chip[data-id="${st.id}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(400); ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==st.id)); state.s3cur = null; renderBuild(); await sleep(300); }
+      else if (st.op==='set_depth'){ const el = $('#vizbox .s3d'); const from = state.s3depth ?? 1; for (let k = 1; k <= 6; k++){ state.s3depth = from + (st.depth-from)*k/6; if (el){ el.dataset.depth = state.s3depth; const r = el.querySelector('[data-s3depth]'); r && (r.value = state.s3depth); s3dLayout(el); } await sleep(70); } await sleep(300); }
+      else if (st.op==='set_scale_silent'){ state.s3scale = st.scale; }
+      else if (st.op==='rest'){ await sleep(1900); }
+      else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
+      else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); if (!$('#aicur').classList.contains('over')){ await aiPoint(sg); $('#aicur').classList.add('over'); } sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
+      else if (st.op==='set_viz'){ await aiPoint(document.querySelector(`#vizbar [data-viz="${st.viz}"]`)); state.viz = st.viz; renderBuild(); $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); await sleep(700); }
+      else if (st.op==='pin'){ $('#aicur').classList.remove('over'); await aiPoint($('#pin')); const sp = pin(st.title); if (sp){ sp.fresh = true; sp.steps = rec.slice(); } $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
+      else await sleep(500);
+      const el = document.getElementById('ags'+i); el && (el.className = 'st done');
+      if (st.op==='clear') state.s3cur = null;
     }
-    else if (st.op==='remove_field'){ const c = document.querySelector(`.chip[data-id="${st.id}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(400); ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==st.id)); state.s3cur = null; renderBuild(); await sleep(300); }
-    else if (st.op==='set_depth'){ const el = $('#vizbox .s3d'); const from = state.s3depth ?? 1; for (let k = 1; k <= 6; k++){ state.s3depth = from + (st.depth-from)*k/6; if (el){ el.dataset.depth = state.s3depth; const r = el.querySelector('[data-s3depth]'); r && (r.value = state.s3depth); s3dLayout(el); } await sleep(70); } await sleep(300); }
-    else if (st.op==='set_scale_silent'){ state.s3scale = st.scale; }
-    else if (st.op==='rest'){ await sleep(1900); }
-    else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
-    else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); if (!$('#aicur').classList.contains('over')){ await aiPoint(sg); $('#aicur').classList.add('over'); } sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
-    else if (st.op==='set_viz'){ await aiPoint(document.querySelector(`#vizbar [data-viz="${st.viz}"]`)); state.viz = st.viz; renderBuild(); $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); await sleep(700); }
-    else if (st.op==='pin'){ $('#aicur').classList.remove('over'); await aiPoint($('#pin')); const sp = pin(st.title); if (sp){ sp.fresh = true; sp.steps = rec.slice(); } $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
-    else await sleep(500);
-    const el = document.getElementById('ags'+i); el && (el.className = 'st done');
-    if (st.op==='clear') state.s3cur = null;
+    $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
+    log.scrollTop = log.scrollHeight;
+  } finally {
+    AG.running = false; $('#aicur').classList.remove('on','over','click');
+    if (saved){ Object.assign(state, saved); renderBuild(); }
+    window.PICKER && PICKER.release(); // pieces a replay borrowed leave the field list again, unless they're on the shelves
+    document.body.classList.remove('agent-dock');
   }
-  AG.running = false; $('#aicur').classList.remove('on','over','click');
   if (AG.next != null){ const nx = AG.next; AG.next = null; setTimeout(() => runAgent(nx), 400); }
-  $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
-  log.scrollTop = log.scrollHeight;
-  if (saved){ Object.assign(state, saved); renderBuild(); }
-  window.PICKER && PICKER.release(); // pieces a replay borrowed leave the field list again, unless they're on the shelves
-  document.body.classList.remove('agent-dock');
   xfadeTo('dash');
   setTimeout(() => log.classList.toggle('on', false), 6000 / AG.speed);
 }
@@ -2852,7 +2868,7 @@ function drawWires(list){
 // ------------------------------------------------------------ wiki
 function ctxHTML(c){
   const icon = {how_to_use:'How to use', caveat:'Caveat', breaks:'What breaks it', demo:'Demo', template:'Template'}[c.kind];
-  return `<div class="ctx ${c.kind}">${esc(c.text)}${c.link?` <a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${icon} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${c.origin}, ${c.approval}</span></span></div>`;
+  return `<div class="ctx ${esc(c.kind)}">${esc(c.text)}${/^https?:\/\//i.test(String(c.link || '').trim())?` <a class="link" href="${esc(String(c.link).trim())}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${esc(icon || '')} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${esc(c.origin)}, ${esc(c.approval)}</span></span></div>`;
 }
 function valuePage(f){
   if (f.id==='claim_status'){

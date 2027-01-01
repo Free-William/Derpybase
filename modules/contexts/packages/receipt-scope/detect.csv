@@ -1,0 +1,8 @@
+kind,text,instead,roles,origin,status
+cue,missing receipt,,finance|support,claude/savant-context,proposed
+cue,missing slip,,finance|support,claude/savant-context,proposed
+cue,hold the order,,finance|support,claude/savant-context,proposed
+cue,rest of the orders,,finance|support,claude/savant-context,proposed
+cue,till slip,,finance|support,claude/savant-context,proposed
+not,revision,receipt-replay,,claude/savant-context,proposed
+cue,payment slip,,anyone,claude/context-floor: blind set 1 miss (tuned on it),proposed

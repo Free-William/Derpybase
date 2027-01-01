@@ -172,6 +172,34 @@ class Page(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_data_slot_escapes_html_comment_script_and_preserves_clean_bytes(self):
+        # C26-F2: generated out/data.js must go through pagekit.js(), escaping <!--, </, U+2028 and U+2029.
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = {"dicts": {"year": [2024, 2025], "dx": ["back_pain"]}, "cols": [], "blob": ""}
+            clean_js = "window.BONKERS_DATA=" + json.dumps(clean, separators=(",", ":")) + ";\n"
+            d_clean, p_clean = os.path.join(tmp, "clean.js"), os.path.join(tmp, "clean.html")
+            with open(d_clean, "w", encoding="utf-8", newline="\n") as f:
+                f.write(clean_js)
+            subprocess.run([sys.executable, os.path.join(HERE, "build.py"), "--data", d_clean, "--out", p_clean],
+                           check=True, capture_output=True)
+            clean_html = open(p_clean, encoding="utf-8").read()
+            self.assertIn("<script>" + clean_js + "</script>", clean_html)
+
+            hostile = {"dicts": {"year": [2024, 2025], "dx": ["<!--<script>alert(1)</script>"]}, "cols": [], "blob": ""}
+            d_bad, p_bad = os.path.join(tmp, "bad.js"), os.path.join(tmp, "bad.html")
+            with open(d_bad, "w", encoding="utf-8", newline="\n") as f:
+                f.write("window.BONKERS_DATA=" + json.dumps(hostile, separators=(",", ":")) + ";\n")
+            subprocess.run([sys.executable, os.path.join(HERE, "build.py"), "--data", d_bad, "--out", p_bad],
+                           check=True, capture_output=True)
+            bad_html = open(p_bad, encoding="utf-8").read()
+            self.assertNotIn("<!--<script>", bad_html)
+            self.assertIn("\\u003c!--<script>alert(1)<\\/script>", bad_html)
+            self.assertEqual(bad_html.lower().count("</script>"), clean_html.lower().count("</script>"))
+            marker = "<script>window.BONKERS_DATA="
+            start = bad_html.index(marker) + len(marker)
+            end = bad_html.index(";\n</script>", start)
+            self.assertEqual(json.loads(bad_html[start:end]), hostile)
+
 
 if __name__ == "__main__":
     unittest.main()

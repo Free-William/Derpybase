@@ -30,7 +30,7 @@ Read more: [Groovy: a music studio made of rows: Built again by prompts](../../m
 
 ## Groovy inside Studio: one interface, a music workspace
 
-<img src="../images/groovy-in-studio.gif" width="720" alt="A finished song plays in Studio's Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.">
+<img src="../images/groovy-in-studio.gif" width="720" alt="A finished song plays in Studio&#x27;s Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.">
 
 **A finished song plays in Studio's Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.**
 
@@ -62,7 +62,7 @@ Two teams each count 3 active customers and mean different people. The decision 
 
 Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Many worlds, built from a sentence
 
@@ -74,11 +74,11 @@ Six starters and the healthcare flagship put very different things into one row 
 
 Built with: Studio's Hybrids tab, in the Presenter work style: pieces, or a typed sentence.
 
-Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+Read more: PR 63 · added 2026-12-05
 
 ## Starters: many worlds, one row shape
 
-<img src="../images/studio-many-worlds.gif" width="720" alt="Built in Studio, then presented full screen: one line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.">
+<img src="../images/studio-many-worlds.gif" width="720" alt="Built in Studio, then presented full screen: one line from each of six starters&#x27; samples becomes the same tall rows in one shared table, with that world&#x27;s refusal stamped beside it and the thing it makes lit up.">
 
 **Built in Studio, then presented full screen: one line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.**
 
@@ -114,7 +114,7 @@ Read more: [rowapp: apps made of rows (first passes)](../../apps/rowapp/README.m
 
 ## The dossier builder
 
-<img src="../images/dossier.gif" width="720" alt="A job hunt replays on the &quot;what we knew on&quot; clock: a Sankey of where applications went grows from the store's status history, then the skills map, a resume tailored to one posting, and a blueprint for an app of your own.">
+<img src="../images/dossier.gif" width="720" alt="A job hunt replays on the &quot;what we knew on&quot; clock: a Sankey of where applications went grows from the store&#x27;s status history, then the skills map, a resume tailored to one posting, and a blueprint for an app of your own.">
 
 **A job hunt replays on the "what we knew on" clock: a Sankey of where applications went grows from the store's status history, then the skills map, a resume tailored to one posting, and a blueprint for an app of your own.**
 
@@ -126,7 +126,7 @@ Read more: [Dossier: your working life as sourced rows](../../modules/dossier/RE
 
 ## When each country crossed the line
 
-<img src="../images/library-world.gif" width="720" alt="Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.">
+<img src="../images/library-world.gif" width="720" alt="Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world&#x27;s people living past the line climbs. Then each region&#x27;s spread of incomes is drawn as bands around its median.">
 
 **Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.**
 
@@ -170,7 +170,7 @@ Your whole DERPYBase can live in a VM of its own. The Linux path has run, Window
 
 Built with: An illustration of box.py, with its real output.
 
-Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
+Read more: PR 60 · added 2026-12-04
 
 ## Fleet: Linux VMs as rows
 
@@ -182,7 +182,7 @@ A VM is a row: someone asks for one, the host's grant says whether it fits, the 
 
 Built with: The switchboard page, replaying its store.
 
-Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
+Read more: PR 60 · added 2026-12-04
 
 ---
 

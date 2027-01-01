@@ -12,7 +12,7 @@
   var IX = typeof Symbol === 'function' ? Symbol('derpy.row') : '__derpy_row';
   var now = function () { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); };
   var pol = function (id, d) { var r = (ROWS.policy || []).filter(function (x) { return x.id === id; })[0]; return r ? (isNaN(+r.value) ? r.value : +r.value) : d; };
-  var E = { caps: {}, tier: null, log: [], held: {}, picks: {}, race: null, ready: null, rows: ROWS };
+  var E = { caps: {}, tier: null, log: [], held: {}, picks: {}, race: null, ready: null, rows: ROWS, card: { mode: '', row: null, aside: {} } };
 
   /* ---------------------------------------------------------------- remembered picks and races (nothing leaves the browser) */
   function load() { try { var s = JSON.parse(root.localStorage.getItem(pol('store_key', 'derpy.engines')) || '{}'); E.picks = s.picks || {}; E.race = s.race || null; } catch (e) { /* private mode or node */ } }
@@ -45,7 +45,7 @@
   /* Sync probes first, so a page can draw at once; then the async ones (the WebGPU adapter, the WebAssembly modules). */
   E.detect = function (opts) {
     opts = opts || {};
-    load();
+    load(); loadCard(opts);
     (ROWS.caps || []).forEach(function (c) { var f = PROBES[c.probe]; E.caps[c.id] = f ? f() : false; });
     if (opts.deny) opts.deny.forEach(function (id) { E.caps[id] = false; E.why[id] = 'turned off for this page'; });   /* tests and hosts that know better */
     E.tier = pickTier();
@@ -54,7 +54,8 @@
   };
   function gpuUp(opts) {
     if (!E.caps.webgpu || (opts.deny || []).indexOf('webgpu') >= 0) { E.caps.webgpu = false; return Promise.resolve(); }
-    return root.navigator.gpu.requestAdapter().then(function (a) {
+    var pp = E.card.row && E.card.row.power_preference;
+    return root.navigator.gpu.requestAdapter(pp ? { powerPreference: pp } : undefined).then(function (a) {
       if (!a) { E.caps.webgpu = false; E.why.webgpu = 'no adapter'; return; }
       E.adapter = a; var info = a.info || {};
       E.gpuName = E.gpuName || [info.vendor, info.architecture, info.description].filter(Boolean).join(' ');
@@ -76,7 +77,9 @@
   }
 
   /* ---------------------------------------------------------------- choosing */
-  function needsMet(r) { return !r.needs || r.needs.split('|').every(function (c) { return !!E.caps[c]; }); }
+  function needsMet(r) { return !r.needs || r.needs.split('|').every(function (c) { return !!E.caps[c] && !E.card.aside[c]; }); }
+  /* what an engine lacks here, in words: a missing capability, or one set aside because another program has the card */
+  function lacks(r) { return 'needs ' + r.needs.split('|').filter(function (c) { return !E.caps[c] || E.card.aside[c]; }).map(function (c) { return E.card.aside[c] && E.caps[c] ? c + ' (set aside: ' + E.card.row.label + ')' : c; }).join(', '); }
   function usable(r) { return needsMet(r) && !E.held[r.job + ':' + r.engine] && (r.job === 'draw' || r.engine.indexOf('wasm') < 0 || E.mods && E.mods[r.engine]); }
   E.engines = function (job) { return (ROWS.engines || []).filter(function (r) { return r.job === job; }).sort(function (a, b) { return a.rank - b.rank; }); };
   /* the engine for a job at size n: the person's pick, else the race winner (policy prefer=measured), else the first by rank whose needs are met */
@@ -93,10 +96,38 @@
     if (E.picks[job] && E.picks[job] === r.engine) return 'your pick';
     if (E.race && E.race[job] && E.race[job].winner === r.engine) return 'fastest on this device in the last race (' + E.race[job].ms[r.engine].toFixed(1) + ' ms)';
     if (r === all[all.length - 1] && n < +((all.filter(usable)[0] || {}).min_n || 0)) return 'small enough that the plain engine is best';
-    var skipped = all.filter(function (x) { return x.rank < r.rank; }).map(function (x) { return x.label + ' (' + (E.held[job + ':' + x.engine] || (needsMet(x) ? 'not loaded' : 'needs ' + x.needs.split('|').filter(function (c) { return !E.caps[c]; }).join(', '))) + ')'; });
+    var skipped = all.filter(function (x) { return x.rank < r.rank; }).map(function (x) { return x.label + ' (' + (E.held[job + ':' + x.engine] || (needsMet(x) ? 'not loaded' : lacks(x))) + ')'; });
     return skipped.length ? 'best available; skipped ' + skipped.join('; ') : 'the best engine, and this device has what it needs';
   };
   E.pick = function (job, engine) { if (engine) E.picks[job] = engine; else delete E.picks[job]; save(); emit('pick'); };
+  /* ---------------------------------------------------------------- sharing the video card (modules/gpu-share)
+     rows/share.csv says, per mode, which GPU capabilities Studio sets aside, which GPU the browser is asked for and
+     whether marks get GPU light. modules/gpu-share/gpushare.py picks the mode from the machine (?card=MODE), or the
+     person picks it in the panel. Answers never change: the CPU engines are checked against the row engine as always. */
+  function cardRowFor(mode) { return (ROWS.share || []).filter(function (r) { return r.mode === mode; })[0] || null; }
+  function loadCard(opts) {
+    var explicit = opts && opts.card, fromUrl = null, saved = null;
+    try { if (!explicit && root.location && root.location.search) fromUrl = new URLSearchParams(root.location.search).get('card'); } catch (e) { /* node */ }
+    try { saved = root.localStorage.getItem(pol('card_key', 'derpy.card')); } catch (e) { /* private mode or node */ }
+    var m = explicit || fromUrl;
+    if (m) {
+      if (cardRowFor(m)) { E.share(m, { quiet: true }); return; }
+      record('card', 'share', 0, 0, false, 'ignored unknown card mode: ' + m);
+    }
+    if (saved && cardRowFor(saved)) E.share(saved, { quiet: true });
+  }
+  E.share = function (mode, o) {
+    o = o || {}; var r = cardRowFor(mode);
+    E.card = { mode: r ? r.mode : '', row: r, aside: {} };
+    if (r) (r.set_aside || '').split('|').filter(Boolean).forEach(function (c) { E.card.aside[c] = true; });
+    if (E.card.aside.webgl2 || (r && r.gpu_light === 'off')) {
+      FX_LIVE.slice().forEach(function (svg) { if (E.marks && E.marks.detach) E.marks.detach(svg); if (svg && svg.dataset) svg.dataset.gpuMarks = 'fallback'; });
+    }
+    try { if (r) root.localStorage.setItem(pol('card_key', 'derpy.card'), r.mode); else root.localStorage.removeItem(pol('card_key', 'derpy.card')); } catch (e) { /* ignore */ }
+    if (!o.quiet) emit('card');
+    return E.card;
+  };
+  E.shareModes = function () { return (ROWS.share || []).slice(); };
   E.hold = function (job, engine, why) { E.held[job + ':' + engine] = why; record(job, engine, 0, 0, false, why); emit('hold'); };
 
   var subs = [];
@@ -769,10 +800,10 @@
     var d = root.document;
     if (!d || !svg || !svg.parentNode) return { ok: false, fallback: true, reason: 'no svg' };
     var prev = svg.__derpyGpuMarks;
-    if (E.held['marks:webgl2'] || !E.caps.webgl2) {
+    if (E.held['marks:webgl2'] || !E.caps.webgl2 || E.card.aside.webgl2 || (E.card.row && E.card.row.gpu_light === 'off')) {
       if (prev) E.marks.detach(svg);
       svg.dataset.gpuMarks = 'fallback';
-      return { ok: false, fallback: true, reason: E.held['marks:webgl2'] || 'no webgl2' };
+      return { ok: false, fallback: true, reason: E.held['marks:webgl2'] || (!E.caps.webgl2 ? 'no webgl2' : 'the video card is set aside: ' + (E.card.row ? E.card.row.label : 'video card mode')) };
     }
     if (E.marksContrast()) {
       if (prev) E.marks.detach(svg);
@@ -1526,7 +1557,7 @@
   E.summary = function () {
     return ['tally', 'draw', 'planes'].map(function (job) {
       var big = job === 'draw' ? 1e6 : 1e6, r = E.choose(job, big);
-      return { job: job, engine: r.engine, label: r.label, why: E.why_pick(job, big), options: E.engines(job).map(function (x) { return { engine: x.engine, label: x.label, what: x.what, source: x.source, ok: usable(x), why: E.held[job + ':' + x.engine] || (needsMet(x) ? '' : 'needs ' + x.needs.split('|').filter(function (c) { return !E.caps[c]; }).join(', ')), picked: E.picks[job] === x.engine }; }) };
+      return { job: job, engine: r.engine, label: r.label, why: E.why_pick(job, big), options: E.engines(job).map(function (x) { return { engine: x.engine, label: x.label, what: x.what, source: x.source, ok: usable(x), why: E.held[job + ':' + x.engine] || (needsMet(x) ? '' : lacks(x)), picked: E.picks[job] === x.engine }; }) };
     });
   };
   E.maxRows = function () { return +(E.tier && E.tier.max_rows) || 100000; };

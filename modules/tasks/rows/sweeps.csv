@@ -7,3 +7,5 @@ S5,P32,num:asked_again>=2;missing=answer,touched,0,Asked again with no answer: a
 S6,P31,has=fix_local;missing=pushed,touched,48,Fixed on a box but not pushed in 48 hours: push it or name who can.
 S7,P33,area=ideas;lane=open|dropped;missing=revisit_if,touched,0,An idea with no revisit_if can't come back: say what would make it worth another look.
 S8,P33,pr=draft,updated,168,A draft PR untouched for a week: merge it, close it or say in it why it stays.
+S9,P30,lane=open|blocked|dropped;woke,touched,0,"What it was parked until has happened (wake_on): pick it back up now, or say why it stays parked and set a new wake_on."
+S10,P30,lane=blocked;missing=wake_on,touched,24,"Parked with nothing to wake it: set wake_on (pr:N, date:YYYY-MM-DD, item:ID=status, file:path) so it comes back by itself when the wait ends."

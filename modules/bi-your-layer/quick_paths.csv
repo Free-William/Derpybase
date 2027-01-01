@@ -1,0 +1,3 @@
+id,step,label,description,tiles,replaces_actions
+apply_safe,3,Apply all safe improvements,"Take every non-hide, non-rename proposal across all origins in one step (your edits stay; hides still wait for you)",,3
+quick_dash,4,Fill recommended dashboard,"Place the three core sheets into the current layout in one step (drag or swap any sheet after)","t_payer|t_month|t_setting",3

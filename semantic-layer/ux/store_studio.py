@@ -21,6 +21,7 @@ localStorage, cookies or fetch: everything it shows is in the file. Standard lib
 import datetime as dt
 import decimal
 import os
+import pathlib
 import sqlite3
 import sys
 
@@ -50,7 +51,7 @@ def payload(store):
     if not os.path.exists(store):
         fail("no store at %s (bring a file in first)" % store)
     try:
-        conn = sqlite3.connect("file:%s?mode=ro" % os.path.abspath(store), uri=True)
+        conn = sqlite3.connect(pathlib.Path(os.path.abspath(store)).as_uri() + "?mode=ro", uri=True)   # quoted: ? # % in a path
         have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
     except sqlite3.DatabaseError:
         fail("%s isn't a DERPYBase store" % store)

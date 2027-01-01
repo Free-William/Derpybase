@@ -23,7 +23,7 @@
   var isDim = function (f) { return DIMS.indexOf(field(f).kind) >= 0; };
   var cmp = function (a, b) { return typeof a === 'number' && typeof b === 'number' ? a - b : String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; };
   var fmt = S.fmt;
-  var KINDS = { '!': 1, 'in': 1, 'nin': 1, range: 1, wild: 1, topn: 1, cond: 1, rid: 1, grp: 1 };
+  var KINDS = { key: 1, '!': 1, 'in': 1, 'nin': 1, range: 1, wild: 1, topn: 1, cond: 1, rid: 1, grp: 1 };
   var fieldOfFilter = function (o) { return KINDS[o[0]] ? o[1] : o[0]; };
   var kindOf = function (o) { return KINDS[o[0]] ? o[0] : 'eq'; };
 
@@ -41,6 +41,7 @@
     if (k === 'eq') return function (v) { return v === o[1]; };
     if (k === '!') return function (v) { return v !== o[2]; };
     if (k === 'in') return function (v) { return o[2].indexOf(v) >= 0; };
+    if (k === 'key') { var ks = {}; o[3].forEach(function (x) { ks[x] = 1; }); return function (v) { return !!ks[v]; }; }   /* keysets.js: a key flag semi-joined on its key */
     if (k === 'nin') return function (v) { return o[2].indexOf(v) < 0; };
     if (k === 'range') return function (v) { return cmp(v, o[2]) >= 0 && cmp(v, o[3]) <= 0; };
     if (k === 'wild') { var re = wildRe(o[2]); return function (v) { return re.test(String(v)); }; }
@@ -61,6 +62,7 @@
   function apply(rows, outs, scope) {
     var cur = rows, rowLevel = outs.filter(function (o) { return ['topn', 'cond', 'grp'].indexOf(o[0]) < 0; });
     rowLevel.forEach(function (o) {
+      if (o[0] === 'key' && !S.fieldOf(st.ds, o[1])) return;   /* a flag whose key this table lacks doesn't reach it */
       if (o[0] === 'rid') { var set = {}; o[2].forEach(function (i) { set[i] = 1; }); cur = cur.filter(function (r) { return set[rows.indexOf(r)]; }); return; }
       var t = valueTest(o, cur), f = fieldOfFilter(o); cur = cur.filter(function (r) { return t(r[f]); });
     });
@@ -76,6 +78,7 @@
     if (k === 'eq') return nm + ': ' + o[1];
     if (k === '!') return nm + ': not ' + o[2];
     if (k === 'in') return nm + ': ' + o[2].length + ' of ' + allDistinct(f) + ' kept';
+    if (k === 'key') return 'Key flag: ' + o[4] + ' (' + o[3].length + ' ' + (o[3].length === 1 ? nm.toLowerCase() : nm.toLowerCase().replace(/[^aeiou]y$/, function (m) { return m[0] + 'ie'; }) + 's') + ')';
     if (k === 'nin') return nm + ': ' + o[2].length + ' left out';
     if (k === 'range') return nm + ': ' + fmt(o[2]) + ' to ' + fmt(o[3]);
     if (k === 'wild') return nm + ' matches ' + o[2];

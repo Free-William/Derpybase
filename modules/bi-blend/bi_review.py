@@ -10,7 +10,10 @@ def groups(attributes, path=Path(__file__).with_name("review_groups.csv")):
     """Group only the adapter's supported attributes. Hiding always needs an explicit request."""
     kinds = {}
     with open(path, newline="", encoding="utf-8-sig") as f:
-        for line, row in enumerate(csv.DictReader(f), 2):
+        reader = csv.DictReader(f)
+        if reader.fieldnames != ["attr", "kind"]:
+            raise ValueError(f"{path}:1: header must be exactly attr,kind, not {reader.fieldnames}")
+        for line, row in enumerate(reader, 2):
             attr, kind = row.get("attr"), row.get("kind")
             if not attr or attr in kinds or None in row or kind not in ("captions", "descriptions", "pane", "formats", "hides"):
                 raise ValueError(f"{path}:{line}: missing or duplicate attribute, or unknown group: {row}")

@@ -185,3 +185,5 @@ K183,D2-103,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules
 K184,D2-104,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got partly, claim says partly",2026-12-28
 K185,D2-105,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got partly, claim says partly",2026-12-28
 K186,D2-106,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/documents.csv: got none, claim says none",2026-12-28
+K187,D2-42,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got 34, claim says 34",2026-12-28
+K188,D2-43,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/tries/lut/hw.csv: got 43, claim says 43",2026-12-28

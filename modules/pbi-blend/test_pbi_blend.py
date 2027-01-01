@@ -81,6 +81,88 @@ class ModelReferences(unittest.TestCase):
                 self.assertIn("table 'DERPY Holds'", files["tables/%s.tmdl" % b._table_files(ir)["DERPY Holds"]].splitlines())
 
 
+class C97Round3(unittest.TestCase):
+    """C97R3-02 (Antigravity): role_measures' USERELATIONSHIP measures carried no sensitivity, so a restricted measure's
+    role copy (or one over restricted keys) went out to an internal file."""
+
+    def test_a_role_measure_is_no_wider_than_its_measure_and_keys(self):
+        ir = b.new_ir("Roles", audience="internal")
+        ir["tables"] = [
+            {"name": "Claim", "columns": [{"name": "paid", "datatype": "decimal"}, {"name": "svc_month", "datatype": "string"},
+                                          {"name": "paid_month", "datatype": "string"},
+                                          {"name": "secret_month", "datatype": "string", "derpy": {"sensitivity": "restricted"}}],
+             "measures": [{"name": "secret_m", "caption": "Secret Paid", "formula": "sum(Claim.paid)", "derpy": {"sensitivity": "restricted"}},
+                          {"name": "open_m", "caption": "Open Paid", "formula": "sum(Claim.paid)"}], "hierarchies": []},
+            {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}], "measures": [], "hierarchies": []}]
+        R = lambda fc, active, role: {"from_table": "Claim", "from_column": fc, "to_table": "Calendar", "to_column": "month",
+                                      "active": active, "role": role}
+        ir["relationships"] = [R("svc_month", True, None), R("paid_month", False, "paid month"), R("secret_month", False, "secret month")]
+        pb.role_measures(ir)
+        text = b.tmdl_files(ir)["tables/Claim.tmdl"]
+        self.assertNotIn("Secret Paid", text)
+        self.assertNotIn("secret month", text)
+        self.assertIn("measure 'Open Paid by paid month' =", text)
+
+    def test_a_role_measure_follows_its_measure_through_every_reference(self):
+        """PR 130 review (Codex CB01, Antigravity PR130-AG-03): a measure over a restricted column, or a ratio over a
+        restricted measure, is left out of an internal file; its role copy went out anyway, naming the omitted measure."""
+        def model(audience):
+            ir = b.new_ir("Roles", audience=audience)
+            ir["tables"] = [
+                {"name": "Claim", "columns": [{"name": "paid", "datatype": "decimal", "derpy": {"sensitivity": "restricted"}},
+                                              {"name": "cost", "datatype": "decimal"}, {"name": "svc_month", "datatype": "string"},
+                                              {"name": "paid_month", "datatype": "string"}],
+                 "measures": [{"name": "open_m", "caption": "Open Paid", "formula": "sum(Claim.paid)"},
+                              {"name": "secret_m", "caption": "Secret Cost", "formula": "sum(Claim.cost)", "derpy": {"sensitivity": "restricted"}},
+                              {"name": "ratio_m", "caption": "Cost Ratio", "formula": "ratio([secret_m], count_rows(Claim))"},
+                              {"name": "cost_m", "caption": "Cost", "formula": "sum(Claim.cost)"}], "hierarchies": []},
+                {"name": "Calendar", "columns": [{"name": "month", "datatype": "string"}], "measures": [], "hierarchies": []}]
+            ir["relationships"] = [{"from_table": "Claim", "from_column": "svc_month", "to_table": "Calendar", "to_column": "month", "active": True},
+                                   {"from_table": "Claim", "from_column": "paid_month", "to_table": "Calendar", "to_column": "month",
+                                    "active": False, "role": "paid month"}]
+            pb.role_measures(ir)
+            return b.tmdl_files(ir)["tables/Claim.tmdl"]
+        text = model("internal")
+        for gone in ("Open Paid", "Cost Ratio", "Secret Cost"):
+            self.assertNotIn(gone, text)
+        self.assertIn("measure 'Cost by paid month' =", text)            # control
+        text = model("restricted")
+        for kept in ("Open Paid by paid month", "Cost Ratio by paid month"):   # the restricted file keeps both
+            self.assertIn("measure '%s' =" % kept, text)
+
+
+class C97Round2(unittest.TestCase):
+    """C97R2-13 (Antigravity, master 228d5b77): written from its replay before the fix."""
+
+    def test_parameters_escape_like_every_m_literal(self):
+        text = pb.parameters_tmdl({"kind": "postgres", "server": "db", "dbname": "x"}, server='evil"\n\tannotation Injected = true\n//')
+        self.assertNotIn("\n\tannotation Injected", text)
+        self.assertEqual(len([l for l in text.split("\n") if l.startswith("expression ")]), 2)
+
+    def _ir(self):
+        ir = b.new_ir("DotModel")
+        ir["tables"] = [
+            {"name": "Sales", "source": {"kind": "m", "db_table": "sales", "m": "let\n    Source = 1,\ntable fake = 2\nin\n    Source"},
+             "columns": [{"name": "member_id", "caption": "member.id", "source_column": "member_id", "datatype": "string"}],
+             "measures": [], "hierarchies": []},
+            {"name": "Dim", "source": {"kind": "m", "db_table": "dim", "m": "let x = 1 in x"},
+             "columns": [{"name": "member_id", "caption": "member.id", "source_column": "member_id", "datatype": "string"}],
+             "measures": [], "hierarchies": []}]
+        ir["relationships"] = [{"from_table": "Sales", "from_column": "member_id", "to_table": "Dim", "to_column": "member_id", "active": True}]
+        cat = {"tables": [{"name": "sales", "columns": [{"name": "member_id", "nullable": False}],
+                           "foreign_keys": [{"columns": ["member_id"], "ref_table": "dim", "ref_columns": ["member_id"]}]},
+                          {"name": "dim", "columns": [{"name": "member_id", "nullable": False}], "foreign_keys": []}]}
+        return pb.tmdl_files(ir, {"kind": "sqlite", "file": "a.db"}, "import", cat=cat)
+
+    def test_a_declared_key_with_a_dotted_caption_is_relied_on(self):
+        self.assertIn("relyOnReferentialIntegrity", self._ir()["relationships.tmdl"])
+
+    def test_lineage_tags_stay_out_of_m_expressions(self):
+        sales = self._ir()["tables/Sales.tmdl"]
+        self.assertNotIn("table fake = 2\n\t\t\t\t\tlineageTag:", sales)
+        self.assertEqual(sum(1 for l in sales.split("\n") if l.strip().startswith("lineageTag:")), 2)   # the table and its one column
+
+
 class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

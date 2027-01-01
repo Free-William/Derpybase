@@ -1,0 +1,12 @@
+id,rule,receipt
+DA-01,Only registered cases may answer and disagreement on a holdout stops settlement and witnesses follow the ask window,test_answers
+DA-02,Validate saved specifications and contacts and hold conflicts for review without revision rollback,test_conflicting_answers_separated_from_explicit_rejection
+LB-01,Keep paths local and links HTTPS and undo only a failed proposal's additions,test_real_rows_pass
+LB-02,Require exact creator IDs and calendar dates and finite observations and reusable licences,test_a_creator_saying_no_drops_their_tracks
+LB-03,Filter metadata and preserve headers and separate homonyms by parent,test_header
+DO-01,Use one checked filename component per approved idea or application,test_dossier.py
+DO-02,Require separate decisions on links and unambiguous origins and fresh batch numbers,test_proposed_links_are_separate
+CT-01,Parse multiline replies and aggregate once per set with rescore priority and average only answers,test_replies
+CT-02,Mask name variations and accept only a single home ID and isolate nonempty answers inside longer fences,test_judge_key_round_trip
+DS-01,Ignore Python comments for exemptions and normalize line endings and recognize arrow functions and quoted braces,test_js
+DS-02,Verify generator inputs and unique caps and include new sources and count logical CSV records,test_check.py

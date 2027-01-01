@@ -26,15 +26,27 @@ from pathlib import Path
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a console per child otherwise, over whoever is at the PC
 
-MIRROR_REF_OK = re.compile(r"[A-Za-z0-9._/-]+")
+MIRROR_REF_SEG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
+
+
+def ref_ok(ref):
+    """Canonical L1 git ref validator (CG-01): every /-separated segment starts with [A-Za-z0-9], contains only
+    [A-Za-z0-9._-], has no '..', does not end with '.', and does not end with '.lock' (case-insensitive)."""
+    if not isinstance(ref, str) or not ref or ".." in ref:
+        return False
+    segs = ref.split("/")
+    return all(MIRROR_REF_SEG.fullmatch(s) and not s.endswith(".") and not s.lower().endswith(".lock") for s in segs)
 
 
 def git_safe(*a, cwd=None, stdin_text=None):
     """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
-    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*"] + list(a),
+    # protocol.ext.allow and core.fsmonitor: a second belt against a planted config when a person runs this on
+    # the host (the five-minute check itself never runs git in the workspace mirror: connect.mirror_refs)
+    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*",
+                        "-c", "protocol.ext.allow=never", "-c", "core.fsmonitor=false"] + list(a),
                        cwd=str(cwd) if cwd is not None else None,
-                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True)
+                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True, encoding="utf-8", errors="replace")
     return r.returncode, r.stdout, r.stderr
 
 
@@ -44,7 +56,7 @@ def default_mirror():
 
 
 def validate_ref(ref):
-    if not (MIRROR_REF_OK.fullmatch(ref) and not ref.startswith(("/", ".")) and ".." not in ref and "//" not in ref):
+    if not ref_ok(ref):
         raise ValueError("invalid ref name: %r" % ref)
 
 

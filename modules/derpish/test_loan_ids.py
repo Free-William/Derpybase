@@ -21,10 +21,10 @@ ID_REASON = "invisible or padded characters in id"
 def _make_engines(lang):
     key = "circulation report", LIB_SCOPE
     ns = {}
-    exec(compiler.to_python(lang, *key), ns)
+    exec(compiler.to_python(lang, *key, data="sandbox"), ns)
     return (
         lambda rows: derpish.run(lang, *key, {"rows": rows}),
-        compiler.load_python(lang, *key),
+        compiler.load_python(lang, *key, data="sandbox"),
         ns["answer"],
     )
 
@@ -55,9 +55,9 @@ class Loans(unittest.TestCase):
         self.assertEqual(lang.programs[key]["approval"], "proposed")
         self.assertIsInstance(derpish.run(lang, *key, {"rows": ["B"]}), derpish.Held)
         ns = {}
-        exec(compiler.to_python(lang, *key), ns)
+        exec(compiler.to_python(lang, *key, data="sandbox"), ns)
         paths = (lambda rows: derpish.run(lang, *key, {"rows": rows}, data="sandbox"),
-                 compiler.load_python(lang, *key), ns["answer"])
+                 compiler.load_python(lang, *key, data="sandbox"), ns["answer"])
         for run in paths:
             for names, expected in [
                 ([], []), (["B", "A", "B"], ["B", "A"]),

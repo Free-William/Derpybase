@@ -34,6 +34,12 @@ jobs:
           git diff --exit-code -- modules/history/views/ideas.csv modules/history/views/action.csv modules/history/views/origins.csv
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git show "origin/${{ github.base_ref }}:modules/history/rows/log.csv" > /tmp/base-log.csv 2>/dev/null || printf 'at,by,item,attr,value\n' > /tmp/base-log.csv
+          # The base branch must be there (a missing one used to compare against nothing); a file it doesn't have yet starts empty.
+          git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null || { echo "origin/$BASE_REF isn't fetched" >&2; exit 1; }
+          if git cat-file -e "origin/$BASE_REF:modules/history/rows/log.csv"; then
+            git show "origin/$BASE_REF:modules/history/rows/log.csv" > /tmp/base-log.csv
+          else printf 'at,by,item,attr,value\n' > /tmp/base-log.csv; fi
           python modules/history/history.py append-only /tmp/base-log.csv

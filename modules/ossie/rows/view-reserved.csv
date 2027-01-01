@@ -1,0 +1,4 @@
+name,why
+entity,the generated view's key column: an attribute of this name beside it was one column to SQLite (125; Codex)
+true,SQLite drops a subquery or CREATE TABLE AS alias "true" (any case) and names the column columnN; a read of "true" then fell back to the string literal 'true' (PR125-R6-AG-01; Antigravity)
+false,SQLite drops a subquery or CREATE TABLE AS alias "false" (any case) and names the column columnN; a measure over it failed with no such column (PR125-R6-AG-01; Antigravity)

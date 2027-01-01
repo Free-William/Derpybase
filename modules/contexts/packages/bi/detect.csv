@@ -1,0 +1,10 @@
+kind,text,instead,roles,origin,status
+cue,dashboard,,analyst|pm,claude/savant-context,proposed
+cue,report,,analyst|pm,claude/savant-context,proposed
+cue,chart,,analyst|pm,claude/savant-context,proposed
+cue,filter,,analyst|pm,claude/savant-context,proposed
+cue,slicer,,analyst|pm,claude/savant-context,proposed
+cue,workbook,,analyst|pm,claude/savant-context,proposed
+cue,tableau,,analyst|pm,claude/savant-context,proposed
+cue,power bi,,analyst|pm,claude/savant-context,proposed
+cue,visual,,analyst|pm,claude/savant-context,proposed

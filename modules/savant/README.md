@@ -2,9 +2,11 @@
 
 **A fill module, and an experiment.** The savant isn't meant to beat a rule or a decision tree. It works beside them: where a plain rule settles a column, the rule does it, and the savant fills the gaps the rules leave, adds a second opinion where they disagree, and says why it guessed. The results below show both where that helps and where it doesn't. Give it a warehouse (table and column names, declared types and keys, a sample of values) and it **proposes** the semantic layer as DERPYBase rows: each column's role, how a measure adds up, a readable caption, a folder, what to hide, the relationships (declared or not), and the drill paths. It never approves anything. Every row it writes has origin `savant`, status `proposed`, its confidence, and the three features that pushed it hardest, so a person, a named rule or bi-improve's review decides.
 
-It is small on purpose. Four logistic regressions and a learned word table: **2,298 weight rows and 571 word rows**, trained in about 5 seconds on 4 CPU cores, no GPU, no download. The model is data: [`weights.csv`](weights.csv) and [`words.csv`](words.csv) are rows you can read, diff, hold or approve like any other. That's the mantra taken literally: data first, code last, and the model itself is rows.
+It is small on purpose. Four logistic regressions and a learned word table: **2,298 weight rows and 571 word rows**, trained in about 5 seconds on 4 CPU cores, no GPU, no download. The model is data: [`weights.csv`](weights.csv) and [`words.csv`](words.csv) are rows you can read, diff, hold or approve like any other. That's the mantra taken literally: data first, code last, never code alone, and the model itself is rows.
 
 **Status:** EXPERIMENT, proposed. Written and run by one Claude session (Opus) on 2026-12-06 in a Claude Code cloud container, not the team's sandbox. Two outside reviews so far (Habitat 569): Antigravity on a fresh Windows host found three from_sqlite bugs and an eval-file clash, all fixed with a test; Web ChatGPT reproduced the Ossie result (11 joins right, 0 extra, 2 missed). Nothing here is wired into Studio. The language half (descriptions) is a LoRA kit for BEAST, not yet run.
+
+**New role, being tried:** Savant as the context loader, proposing which packs, Dialect packs and packages a task needs, as rows a plain loader applies: [`context/`](context/README.md).
 
 ## Where it helps, and where it doesn't
 

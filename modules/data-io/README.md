@@ -1,6 +1,6 @@
 # Data in and out (draft)
 
-**A blend module, both ends of the road.** `bring_in.py` takes whatever a team already has (files, a database, any Singer tap, any Airbyte source, any dlt pipeline) through the kernel's one gate. `send_out.py` writes the store back out to the formats and places other tools read (Parquet, Arrow, CSV with CSVW, Excel, SQLite, Postgres, any Singer target, any dlt destination), with meanings, keys and every held cell's flag, and reads each target back to check it. With the BI modules (T1, the round trip) and staging and curation (PR 6, PR 10), that covers the whole road: intake, staging, the tall table, the semantic layer, BI and export.
+**A blend module, both ends of the road.** `bring_in.py` takes whatever a team already has (files, a database, any Singer tap, any Airbyte source, an append-only dlt pipeline) through the kernel's one gate. `send_out.py` writes the store back out to the formats and places other tools read (Parquet, Arrow, CSV with CSVW, Excel, SQLite, Postgres, any Singer target, any dlt destination), with meanings, keys and every held cell's flag, and reads each target back to check it. With the BI modules (T1, the round trip) and staging and curation (PR 6, PR 10), that covers the whole road: intake, staging, the tall table, the semantic layer, BI and export.
 
 **Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-03 in a Claude Code cloud container, not the team's sandbox. 65 tests pass there against a live PostgreSQL 16 server, and 68 of 68 deliberate breaks fail the suite (`mutate.py`). Snowflake, BigQuery, Databricks and the other warehouse destinations go through the same dlt code path as the tested Postgres and DuckDB destinations, but haven't been run against those services.
 
@@ -29,11 +29,13 @@ Where the table says "our policy", it's stricter than the licence. ELv2 (most Ai
 | Step | Command | Reads | Writes | Check (known-bad input in `test_data_io.py`) |
 |---|---|---|---|---|
 | 1. Read | (inside plan and load) | A source spec (below) | Streams: typed columns, a key, rows | A header, no repeated or ragged columns, nested objects flattened as `a__b` and lists refused, Singer SCHEMA before RECORD, exact decimals |
-| 2. Plan | `bring_in.py plan SOURCE OUT [--store S]` | Streams, and the store's dictionary | `mapping.csv`, `review.md` | What the source declares (a primary key, a column comment, a Singer `description`, our own meanings in a Parquet file or CSVW sidecar) is approved under policy **P-SOURCE-DECLARED**. Everything inferred starts *proposed*. A column that only shares a name with a store key gets its own key until a person merges them (C8). Ids that are already store entities join their kind. A known feed keeps every earlier decision |
+| 2. Plan | `bring_in.py plan SOURCE OUT [--store S]` | Streams, and the store's dictionary | `mapping.csv`, `review.md` | What the source declares (a primary key, a column comment, a Singer `description`, our own meanings in a Parquet file or CSVW sidecar) is approved under policy **P-SOURCE-DECLARED**. Everything inferred starts *proposed*. A column that only shares a name with a store key gets its own key until a person merges them (C8). Ids that are already store entities join their kind. A known feed keeps decisions subject to declaration review |
 | 3. Approve | `bring_in.py approve mapping.csv TARGET [--attr --meaning --type --allowed --blank-meaning --role]` | `mapping.csv` | A row appended | A row a person approves is complete (role, kernel type, meaning) |
 | 4. Load | `bring_in.py load SOURCE mapping.csv STORE` | Approved rows only | Tall rows through the kernel's `stage()` and `admit()`; `receipt-<stream>.json` | Every record has a key. Then the kernel's own gate: types, domains, blanks and conflicts held, one meaning per key, all or nothing. An identical reload admits nothing |
 
 Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or DuckDB when pyarrow is missing), `.xlsx`, a folder of them, `sqlite:///` and `postgresql://` (read-only, through T1's `dbconnect`), `singer:FILE` or `singer:-` for a pipe, `airbyte:FILE?catalog=C`, and anything a dlt pipeline lands through `dlt_bridge.landing(DIR)`.
+
+The dlt landing accepts append deliveries only. It refuses replace, merge, hard_delete, dedup_sort, refresh, dev_mode and dlt variant columns (type drift) before writing because Singer history cannot retire missing keys, apply updates or silently split a typed column into a second auto-approved term. A refused load is not a new delivery. During a dlt load, every table's batches are validated, encoded and staged per load_id and committed together on load completion (rolling back any partial or earlier writes on a commit error while retaining staged work for same-process retry, and reconstructing completed job files or refusing missing work on a fresh destination restart without rejecting genuinely empty loads), so a failing later batch, sibling table or interrupted commit leaves every landing file byte-identical. Unknown or incomplete types need explicit supported types before retrying. Non-nullable columns remain required. Decimal and double carry distinct source types, so start a fresh landing directory for older numeric files without that metadata. Singer intake refuses ACTIVATE_VERSION because it cannot retire older versions.
 
 A Singer stream can add nullable columns in later SCHEMA messages, as a dlt landing does. Earlier records get blanks and the first column order is preserved. Each addition must declare one type plus `null`, be optional and have no earlier record value under that name. Changes to keys, identity, existing types, descriptions or required status, and drops or renames stop the read with the stream, line and reason. Split incompatible versions before import.
 
@@ -51,10 +53,16 @@ So which fields go on to the next step is a setting in the metadata, not in code
 
 Every `load` records the delivery it read in `deliveries.csv` beside `mapping.csv`: the source, its SHA-256, every column it had, and the batch. `bring_in.py view OUT/mapping.csv STREAM --left-out` reads the columns that weren't loaded, straight from that delivery. `bring_in.py levels OUT/mapping.csv --store STORE` lists each column's level.
 
+On first open, intake saves the kernel defaults for approval and same-time changes unless the store already has rules. To choose different rules, initialize it with the kernel before opening it in intake.
+
+Intake upgrades an unversioned database only when its schema matches the intake tables, views and indexes exactly, with or without the rules table. Additional objects or earlier column layouts stop the upgrade. For an older layout, keep the original and use its matching release to export a copy for review and reimport. Do not stamp an unknown database with a new version. The kernel handles already versioned stores from versions 1 through 3.
+
+A promoted field defaults to restricted access. Use `--sensitivity` to declare the intended audience. Measures need an explicit grain, period anchor and additivity (additive or non_additive) before approval. The first two describe the dictionary term and apply wherever it is used.
+
 When someone says "I need that", one call does it:
 
 ```
-python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum
+python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum --grain "one fill" --period-anchor fill_date --additivity additive --sensitivity internal
 ```
 
 That approves the column, admits it from every recorded delivery of the stream with no reload (only that column is staged; nothing already admitted is restated), and with `--field` adds its field row. The feed keeps the decision, so every later delivery carries the column. A delivery that changed or vanished since it was recorded is refused before anything is approved. A database, a pipe or a protocol stream has no digest, so it is marked "replay unavailable", and its column comes in with the next delivery instead. Tests: `test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload`, `test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded` and `test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step`.
@@ -117,3 +125,11 @@ The core is standard library only, on the reference kernel, unchanged. Optional:
 ### Explicit code lists
 
 Repetition in a delivery never defines a code list. For a controlled identifier such as the retention report's person column, use a separately approved CSV with one `code` per row. Pass its `csv.DictReader` to `bring_in.approve_codes(mapping_path, "visits.person", rows)` as the column approval. The mapping keeps the list across refreshes. Unknown spellings receive HOLD-UNKNOWN-CODE. The mapping format reserves pipes as separators, so a literal pipe or surrounding whitespace in a code row blocks approval. Never split or trim the source ID. Ordinary text columns remain open. Review legacy inferred lists against their original sources before reuse.
+
+### Reviewing changed deliveries
+
+The [intake and export rules](intake-export-rules.csv) link each decision to a regression test. A changed declared type or meaning needs a new review. A file's CSVW sidecar contributes to its delivery digest. Record a fresh delivery if an earlier digest omitted that sidecar. Intake refuses an empty JSONL file without a schema. The low-level reader still returns an empty stream for callers that inspect files.
+
+For stores initialized with person approval, use `bring_in.propose_terms(conn, stream, mapping, connector, learned_at)` with the approved mapping from `io_core.read_mapping`. This stages dictionary proposals alone. Review each proposed term and its statement IDs, then use the kernel's `approve` with the person's decision and the reviewed IDs. Load the delivery at a later recorded time. Its facts remain subject to the store's approval policy.
+
+Use a new file for the first SQLite export after upgrading. Repeat exports require the export application ID and a matching table entry in the comments catalog. A PostgreSQL COPY data line equal to the end marker stops the export before psql runs.

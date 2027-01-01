@@ -1,0 +1,23 @@
+kind,code,label
+region,africa,Africa
+region,americas,Americas
+region,asia,Asia
+region,europe,Europe
+region_6,east_asia_pacific,East Asia and Pacific
+region_6,south_asia,South Asia
+region_6,middle_east_north_africa,Middle East and North Africa
+region_6,sub_saharan_africa,Sub-Saharan Africa
+region_6,america,America
+region_6,europe_central_asia,Europe and Central Asia
+income_group,low_income,Low
+income_group,lower_middle_income,Lower middle
+income_group,upper_middle_income,Upper middle
+income_group,high_income,High
+sea,landlocked,Landlocked
+sea,coastline,Coastline
+main_religion,christian,Christian
+main_religion,muslim,Muslim
+main_religion,eastern_religions,Eastern religions
+bloc,oecd,OECD
+bloc,g77,G77
+bloc,others,Neither

@@ -143,35 +143,85 @@ def completion(body):
             "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}}
 
 
+def length(headers):
+    sizes = headers.get_all("Content-Length", [])
+    if len(sizes) != 1 or "Transfer-Encoding" in headers or not re.fullmatch(r"[0-9]{1,12}", sizes[0].strip()):
+        raise ValueError("invalid body length")
+    return int(sizes[0])
+
+
+def request_body(data):
+    def reject(value):
+        raise ValueError("non-finite number")
+    body = json.loads(data, parse_constant=reject)
+    msgs = body.get("messages") if isinstance(body, dict) else None
+    if not isinstance(msgs, list) or any(
+            not isinstance(m, dict) or not isinstance(m.get("role"), str)
+            or not isinstance(m.get("content"), str) for m in msgs):
+        raise ValueError("invalid messages")
+    return body
+
+
 class Handler(BaseHTTPRequestHandler):
+    origin = None
+
+    def allow_origin(self):
+        origins = self.headers.get_all("Origin", [])
+        self.origin = None
+        if not origins:
+            return True
+        match = re.fullmatch(r"https?://(?:localhost|127[.]0[.]0[.]1|\[::1\])(?::([0-9]{1,5}))?",
+                             origins[0], re.I | re.ASCII)
+        if len(origins) != 1 or not match or int(match[1] or 0) > 65535:
+            self._send(403, {"error": {"message": "Only local browser origins are allowed"}})
+            return False
+        self.origin = origins[0]
+        return True
+
     def _send(self, code, obj):
-        data = json.dumps(obj).encode("utf-8")
         self.send_response(code)
+        if self.origin:
+            self.send_header("Access-Control-Allow-Origin", self.origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        if code == 204:
+            return self.end_headers()
+        data = json.dumps(obj).encode("utf-8")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Access-Control-Allow-Origin", "*")          # Studio pages call it from the browser
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
         self.wfile.write(data)
 
     def do_OPTIONS(self):
+        if not self.allow_origin():
+            return
         self._send(204, {})
 
     def do_GET(self):
+        if not self.allow_origin():
+            return
         if self.path.rstrip("/").endswith("/models"):
             return self._send(200, {"object": "list", "data": [{"id": "savant", "object": "model", "owned_by": "derpybase"}]})
         self._send(404, {"error": {"message": "only /v1/models and /v1/chat/completions"}})
 
     def do_POST(self):
+        if not self.allow_origin():
+            return
         if not self.path.rstrip("/").endswith("/chat/completions"):
             return self._send(404, {"error": {"message": "only /v1/chat/completions"}})
         try:
-            n = int(self.headers.get("Content-Length") or 0)
+            n = length(self.headers)
             if n > 2_000_000:
                 return self._send(413, {"error": {"message": "request too large"}})
-            body = json.loads(self.rfile.read(n) or b"{}")
+            if len(self.headers.get_all("Content-Type", [])) != 1 or self.headers.get_content_type() != "application/json":
+                return self._send(415, {"error": {"message": "Send application/json"}})
+            raw = self.rfile.read(n)
+            if len(raw) != n:
+                raise ValueError("incomplete body")
+            body = request_body(raw)
             self._send(200, completion(body))
-        except (ValueError, KeyError) as e:
+        except (ValueError, KeyError, RecursionError) as e:
             self._send(400, {"error": {"message": "bad request: %s" % e}})
 
     def log_message(self, *a):

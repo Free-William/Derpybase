@@ -338,6 +338,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 <canvas id="confetti"></canvas>
 
 <script>
+if (location.search && new URLSearchParams(location.search).has('t')) history.replaceState(null, '', location.pathname);
 const TOKEN = document.querySelector('meta[name=derpy-token]').content;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -460,12 +461,16 @@ async function refresh() {
   if (S.first_run && !sessionStorage.getItem('coached')) coach();
 }
 
+function safeHref(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  return (/^https?:\/\//i.test(s) || (s.startsWith('/') && !s.startsWith('//'))) ? s : '#';
+}
 function renderTiles() {
   $('#tiles').innerHTML = S.tools.map(t => `
     <article class="tile">
-      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${esc(t.thumb)}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
+      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${encodeURI(String(t.thumb)).replace(/['"()]/g, '')}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
       <div class="body"><h3>${esc(t.title)}</h3><p>${esc(t.blurb)}</p>
-        <div class="acts"><a class="btn go" href="${esc(t.href || '/app/' + t.page)}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
+        <div class="acts"><a class="btn go" href="${esc(safeHref(t.href || '/app/' + t.page))}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
         ${t.rebuild ? `<button class="btn" data-rebuild="${esc(t.key)}" title="Regenerate this page from its rows">Rebuild from rows</button>` : ''}</div></div>
     </article>`).join('');
   document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { got('explorer'); }));
@@ -527,8 +532,8 @@ function showPlan(p) {
   const streams = [...new Set(p.rows.map(r => r.stream))];
   const rec = p.receipts || {};
   const loaded = Object.values(rec);
-  const tot = k => loaded.reduce((a, r) => a + (r[k] || 0), 0);
-  const holds = {}; loaded.forEach(r => Object.entries(r.holds_by_code || {}).forEach(([k, v]) => holds[k] = (holds[k] || 0) + v));
+  const tot = k => loaded.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const holds = Object.create(null); loaded.forEach(r => Object.entries(r.holds_by_code || {}).forEach(([k, v]) => holds[k] = (holds[k] || 0) + (Number(v) || 0)));
   $('#planCard').innerHTML = `
     <div class="sh" style="margin:0 0 8px"><h2 style="font-size:19px">${esc(p.name)}</h2><p>${streams.length > 1 ? streams.length + ' tables · ' : ''}${p.rows.length} columns</p></div>
     ${loaded.length ? `<div class="stats">
@@ -544,7 +549,7 @@ function showPlan(p) {
       <td>${r.type ? `<span class="tag type">${esc(r.type)}</span>` : ''}${r.allowed ? `<div class="note">${esc(r.allowed.split('|').join(', '))}</div>` : ''}</td>
       <td>${r.role === 'key' ? '<span class="note">identifies each record</span>' : ap ? esc(r.meaning) : `<input type="text" class="meaning" value="${esc(r.meaning)}" placeholder="What does this column mean?" aria-label="Meaning of ${esc(r.column)}" title="Derpy's first draft. Say what it really means, in your own words">`}
         ${r.note && !ap ? `<div class="note">${esc(r.note)}</div>` : ''}
-        ${!ap && r.role === 'value' && r.blanks > 0 && !r.blank_meaning && !r.allowed && /^(text|string)$/.test(r.type) ? `<label class="note blankok"><input type="checkbox" class="blankmean"> ${r.blanks} blank${r.blanks > 1 ? 's' : ''} here just mean${r.blanks > 1 ? '' : 's'} "left empty", so let ${r.blanks > 1 ? 'them' : 'it'} in</label>` : ''}</td>
+        ${!ap && r.role === 'value' && r.blanks > 0 && !r.blank_meaning && !r.allowed && /^(text|string)$/.test(r.type) ? `<label class="note blankok"><input type="checkbox" class="blankmean"> ${esc(r.blanks)} blank${r.blanks > 1 ? 's' : ''} here just mean${r.blanks > 1 ? '' : 's'} "left empty", so let ${r.blanks > 1 ? 'them' : 'it'} in</label>` : ''}</td>
       <td><span class="tag ${ap ? 'approved' : 'proposed'}">${ap ? 'approved' : 'proposed'}</span></td></tr>`; }).join('')}
     </tbody></table></div>
     <div class="toolbar"><span class="note" id="pickNote"></span><span class="sp"></span>
@@ -606,7 +611,7 @@ function showReceipt(r) {
     ${r.rel ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div>
     <div style="padding:10px 12px;font-size:13px;border-top:1px solid var(--line2)">Saved on your computer in <code>${esc(r.folder)}</code>${r.latest ? `<div class="note">The newest copy is always at <code>${esc(r.latest)}</code>, so a file you reopen keeps the same place.</div>` : ''}
       <div class="outs" style="margin-top:8px">${(r.files || []).map(f => `<a class="btn" href="/work/${esc(r.rel)}/${encodeURIComponent(f)}" download>⬇ ${esc(f)}</a>`).join('')}</div></div><table>
-    ${r.tables.map(t => `<tr><td><code>${esc(t.table)}</code></td><td>${t.rows} rows</td><td>${t.flagged_rows ? `<span class="tag held" title="Rows with a cell set aside; derpy_status says which">${t.flagged_rows} with a set-aside cell</span>` : ''}</td>
+    ${r.tables.map(t => `<tr><td><code>${esc(t.table)}</code></td><td>${esc(t.rows)} rows</td><td>${t.flagged_rows ? `<span class="tag held" title="Rows with a cell set aside; derpy_status says which">${esc(t.flagged_rows)} with a set-aside cell</span>` : ''}</td>
       <td class="${t.read_back_matches === false ? 'mismatch' : 'match'}">${t.read_back_matches === false ? 'mismatch' : t.read_back_matches ? 'matches' : 'n/a'}</td></tr>`).join('')}</table></div>`);
   document.querySelectorAll('[data-rev]').forEach(a => a.onclick = e => { e.preventDefault(); api('/api/reveal', {rel: a.dataset.rev}); });
   speak('Written, then read back. Same rows, same totals. 🎉');

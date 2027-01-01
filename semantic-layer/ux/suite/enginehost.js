@@ -71,15 +71,17 @@
     AC.next(c, [['Open your own file…', function () { if (AC.DO.owndata) AC.DO.owndata({}); }]]);
   }
   /* ---- GPU effects for ordinary marks (bars, lines, areas, bubbles, flows): rows/effects.csv via E.marks ---- */
+  /* ?gpu=0 keeps the plain SVG marks (the entry page's Plain | GPU curtain loads the same view twice, once this way) */
+  var plainOnly = /(^|[?&])gpu=0(&|$)/.test(A.search0 != null ? A.search0 : location.search);
   if (typeof E.marks === 'function' && typeof S.render === 'function') {
     var origRender = S.render;
     S.render = function (svg, ds, vizId, enc, opts) {
       var res = origRender.apply(this, arguments);
       if (opts && opts.mini) return res;
       if (svg && svg.id === 'view') {
-        if (vizId === 'table' || vizId === 'crosstab' || res.loading || !res.rows || !res.rows.length) {
+        if (plainOnly || vizId === 'table' || vizId === 'crosstab' || res.loading || !res.rows || !res.rows.length) {
           E.marks.detach(svg);
-          svg.dataset.gpuMarks = 'none';
+          svg.dataset.gpuMarks = plainOnly ? 'off' : 'none';
         } else {
           E.marks(svg, { look: (opts && opts.look) || A.st.look || 'desk', viz: vizId, host: 'suite' });
         }

@@ -44,20 +44,21 @@ function fold(log){
         if ((v === 'claimed' || v === 'running') && !it.owner) it.owner = who;
         if (v === 'running' && cur === 'done') it.result = '';
         if (v === 'open') it.owner = '';
+        if (cur === 'blocked'){ delete it.rechecked; delete it.found; delete it.wake_on; }
         it.status = v;
         if (v === 'checked' || v === 'dropped') it.closed = r.at; else delete it.closed;
       }
     } else if (a === 'answer'){
       if (!it.needs) why = 'nobody asked';
       else if (who !== it.needs) why = 'only ' + it.needs + ' can answer this';
-      else { it.answer = v; it.needs = ''; it.answered = r.at; }
+      else { it.answer = v; it.needs = ''; it.answered = r.at; delete it.asked_again; }
     } else if (a === 'owner' && it.owner && v !== it.owner && who !== it.owner && who !== APP.human){
       why = 'only the owner or our human hands an item on';
     } else if (MULTI.has(a)){
       if (v.startsWith('-')){ const k = it[a].indexOf(v.slice(1)); if (k >= 0) it[a].splice(k, 1); }
       else if (!it[a].includes(v)) it[a].push(v);
     } else {
-      it[a] = v; if (a === 'needs' && v) it.asked = r.at; if (a === 'rechecked') { it.found = v; it.rechecked = r.at; }
+      it[a] = v; if (a === 'needs' && v){ it.asked = r.at; delete it.answer; delete it.answered; } if (a === 'rechecked') { it.found = v; it.rechecked = r.at; }
     }
     if (why) held.push({at: r.at, by: who, item: r.item, attr: a, value: v, why});
     else { it.touched = r.at; it.history.push([r.at, who, a, v]); }
@@ -158,7 +159,8 @@ function ago(at){
 // the darker or lighter ink, whichever reads better on a colour from the rows
 function inkOn(hex){ const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); const L = .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; return (1.05 / (L + .05)) >= ((L + .05) / .0582) ? '#ffffff' : '#111318'; }
 function av(who, sm){ const p = WHO[who]; if (!p) return ''; return `<span class="av${sm ? ' sm' : ''}" style="background:${p.colour};color:${inkOn(p.colour)}" title="${esc(p.name)}">${esc(p.glyph)}</span>`; }
-function prLink(l){ const m = /^pr:(\d+)$/.exec(l); return m ? `<a class="tag pr" href="${esc(APP.pr_url + m[1])}" target="_blank" rel="noopener" onclick="event.stopPropagation()">#${m[1]}</a>` : `<span class="tag">${esc(l)}</span>`; }
+const PR_URL = /^https?:\/\//i.test(APP.pr_url || '') ? APP.pr_url : '';   // tasks.py check() refuses any other; this guards a hand-made page
+function prLink(l){ const m = /^pr:(\d+)$/.exec(l); return m && PR_URL ?`<a class="tag pr" href="${esc(PR_URL + m[1])}" target="_blank" rel="noopener" onclick="event.stopPropagation()">#${m[1]}</a>` : `<span class="tag">${esc(l)}</span>`; }
 function stepsBar(it){ if (!it.step.length) return ''; const d = it.step.filter(s => it.stepdone.includes(s)).length; return `<div class="bar" title="${d} of ${it.step.length} steps"><i style="width:${(100 * d / it.step.length).toFixed(0)}%"></i></div>`; }
 function card(it, extra){
   const a = AREA[it.area] || {colour: '#888', name: ''}, lane = LANE[it.status] || {};
@@ -270,6 +272,7 @@ function viewList(){
 function viewTree(){
   const items = filtered(list()), ids = new Set(items.map(it => it.id));
   const linked = items.filter(it => it.after.some(a => ids.has(a)) || items.some(o => o.after.includes(it.id)));
+  if (!linked.length) return head('Tree', 'What waits on what') + `<div class="zero"><b>Nothing waits on anything</b>${items.length} item${items.length === 1 ? '' : 's'} stand alone here. Add <code>after:</code> to one to draw a line.</div>`;
   const depth = {}, seen = new Set();
   const d = id => { if (depth[id] != null) return depth[id]; if (seen.has(id)) return 0; seen.add(id); const it = F.items[id]; depth[id] = it ? Math.max(0, ...it.after.filter(a => ids.has(a)).map(a => d(a) + 1)) : 0; return depth[id]; };
   linked.forEach(it => d(it.id));
@@ -293,6 +296,7 @@ function viewTree(){
 }
 function viewTimeline(){
   const log = allRows(), times = [...new Set(log.map(r => r.at))].sort();
+  if (!times.length) return head('Timeline', 'Every item from posted to closed') + '<div class="zero"><b>No rows yet</b>The timeline draws itself from the log once the first item is posted.</div>';
   const T = S.scrub != null ? times[Math.min(S.scrub, times.length - 1)] : null;
   const src = T ? fold(log.filter(r => r.at <= T)).items : F.items;
   const items = filtered(Object.values(src).filter(it => it.title));
@@ -333,7 +337,7 @@ function renderDrawer(){
       ${it.guild ? `<dt>Guild</dt><dd>${av(it.guild, 1)} ${esc(WHO[it.guild].name)}</dd>` : ''}
       <dt>Goal</dt><dd><select id="darea">${AREAS.map(x => `<option value="${x.area}"${x.area === it.area ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></dd>
       ${it.link.length ? `<dt>Links</dt><dd class="meta">${it.link.map(prLink).join('')}</dd>` : ''}
-      ${it.result ? `<dt>Result</dt><dd>${esc(it.result)}</dd>` : ''}${it.blocked_on && it.status === 'blocked' ? `<dt>Waits on</dt><dd>${esc(it.blocked_on)}</dd>` : ''}${it.note ? `<dt>Note</dt><dd>${esc(it.note)}</dd>` : ''}</dl>
+      ${it.result ? `<dt>Result</dt><dd>${esc(it.result)}</dd>` : ''}${it.blocked_on && it.status === 'blocked' ? `<dt>Waits on</dt><dd>${esc(it.blocked_on)}</dd>` : ''}${it.wake_on ? `<dt>Wake on</dt><dd><code>${esc(it.wake_on)}</code></dd>` : ''}${it.note ? `<dt>Note</dt><dd>${esc(it.note)}</dd>` : ''}</dl>
     ${it.after.length ? `<h4>Waits on</h4>${it.after.map(x => F.items[x] ? `<div class="dep" data-goto="${esc(x)}">${dot(F.items[x])} ${esc(F.items[x].title)}</div>` : '').join('')}` : ''}
     <h4>Steps ${it.step.length ? `<span class="badge">${it.step.filter(s => it.stepdone.includes(s)).length}/${it.step.length}</span>` : ''}</h4>
     <ul class="steps">${it.step.map(s => `<li class="${it.stepdone.includes(s) ? 'done' : ''}"><input type="checkbox" data-step="${esc(s)}" ${it.stepdone.includes(s) ? 'checked' : ''} id="st-${esc(btoa(unescape(encodeURIComponent(s))).replace(/=/g, ''))}"><span>${esc(s)}</span></li>`).join('')}</ul>
@@ -426,7 +430,7 @@ function showHeld(){
   modal(`<div class="pad"><p><b>${F.held.length} row(s) held by the gate</b>, each with its reason. Held rows are kept, never dropped.</p></div><ul>${F.held.map(h => `<li><span>${esc(h.item)} · ${esc(h.attr)} = ${esc(h.value)}<div class="sub">${esc(h.by)}: ${esc(h.why)}</div></span></li>`).join('')}</ul>`);
 }
 function exportRows(){
-  const rows = pending(), csv = 'at,by,item,attr,value\n' + rows.map(r => [r.at, r.by, r.item, r.attr, r.value].map(v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(',')).join('\n') + '\n';
+  const rows = pending(), csv = 'at,by,item,attr,value\n' + rows.map(r => [r.at, r.by, r.item, r.attr, r.value].map(v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(',')).join('\n') + '\n';
   modal(`<div class="pad"><p><b>${rows.length} change(s) of yours</b> are rows waiting to be shared. Download them and run <code>python3 modules/tasks/tasks.py import FILE.csv</code>, or hand the file to any agent: the same gate checks them there.</p></div><div class="foot"><a class="btn primary" id="dl" download="tasks-changes.csv">Download CSV</a><button class="btn" id="cp">Copy CSV</button><button class="btn" id="clr">Clear after sharing</button></div>`, m => {
     $('#dl', m).href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
     $('#cp', m).onclick = () => { try { navigator.clipboard.writeText(csv).then(() => toast('Copied ' + rows.length + ' row(s)'), () => toast('Copy was refused here; use Download', {bad: true})); } catch (e) { toast('Copy was refused here; use Download', {bad: true}); } };

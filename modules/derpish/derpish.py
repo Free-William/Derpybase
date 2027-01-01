@@ -856,7 +856,8 @@ def _held2(f, what):
     instead of raising or joining ("1" plus "2" is not "12"); plus still joins two lists. The order words hold text against a number the same way;
     text against text still orders. rows/targets.csv's 'sql reason' rows say the same for SQL (test_b35_not_a_number)."""
     arithmetic = what in ("plus", "minus", "times", "distance between")
-    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of")
+    ordering = what in ("at least", "more than", "less than", "smaller of", "larger of",
+                        "is before", "earlier of", "later of")
     texts = (str, bytes, bytearray)
 
     def g(r, a, b):
@@ -996,6 +997,8 @@ def same_value(a, b):
 def ending_of(t):
     if isinstance(t, Held):
         return t
+    if not isinstance(t, str):
+        return Held("file name must be text", "cannot judge")
     if any(ord(c) < 32 or ord(c) == 127 for c in t):
         return Held("control character in file name")
     return t.rsplit(".", 1)[1].lower() if "." in t else ""
@@ -1324,7 +1327,7 @@ def day_before(d):
 
 
 def _sort(xs):
-    return held_last(list({(type(x), x): x for x in xs}.values()))
+    return group_keys({(type(x), x): x for x in xs}.values())
 
 
 def _list_holds(*lists):
@@ -1355,6 +1358,32 @@ def every_where(xs, predicate):
     results = [_with_hold_note(x if isinstance(x, Held) else predicate(x)) for x in xs]
     error = _list_holds(results)
     return error if error is not None else all(results)
+
+
+def keep_where(xs, predicate):
+    """The items a test says yes to. An item whose test is held holds the whole answer, with every reason joined, the
+    same way every where does: dropping it as a no gave totals that all three engines agreed on and that were wrong
+    (BR1 gA1, gap Q10, 12-30; rows/held-policy.csv: never count a hold as false). Held items reach the test as before."""
+    if isinstance(xs, Held):
+        return _with_hold_note(xs)
+    kept, holds = [], []
+    for x in xs:
+        v = predicate(x)
+        if isinstance(v, Held):
+            holds.append(_with_hold_note(v))
+        elif v:
+            kept.append(x)
+    return Held.join(holds) if holds else kept
+
+
+def count_where(xs, predicate):
+    kept = keep_where(xs, predicate)
+    return kept if isinstance(kept, Held) else len(kept)
+
+
+def any_where(xs, predicate):
+    kept = keep_where(xs, predicate)
+    return kept if isinstance(kept, Held) else len(kept) >= 1
 
 
 def list_count(xs):
@@ -1390,7 +1419,7 @@ OPS = {
     "year_of": lambda r, d: year_of(d),
     "day_of_month": lambda r, m, n: day_of_month(m, n),
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
-    "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
+    "keep": lambda r, xs, p: keep_where(xs, lambda x: r.one(p, x)),
     "put_together": lambda r, xss: put_together(xss),
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: list_count(xs),
@@ -1407,10 +1436,10 @@ OPS = {
     # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
     "nearest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the nearest of"),
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
-    "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
-    "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
+    "count_where": lambda r, xs, p: count_where(xs, lambda x: r.one(p, x)),
+    "any_where": lambda r, xs, p: any_where(xs, lambda x: r.one(p, x)),
     "every_where": lambda r, xs, p: every_where(xs, lambda x: r.one(p, x)),
-    "share_where": lambda r, xs, p: xs if isinstance(xs, Held) else Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
+    "share_where": lambda r, xs, p: xs if isinstance(xs, Held) else Held("out of nothing", "cannot judge") if not xs else (lambda k: k if isinstance(k, Held) else fractions.Fraction(len(k), len(xs)))(keep_where(xs, lambda x: r.one(p, x))),
     "average_of": lambda r, xs: counted_total(xs, average=True),
     "count_different": lambda r, xs: len({(type(x), x) for x in xs}),
     # Gap speedrun core words (PR 613, 2026-12-19)
@@ -1739,29 +1768,30 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-# Two tiers (Will, 2026-12-16): Derpish for every agent, High Derpish for the words that make things act on each
-# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a Dialect pack.
+# Shortcut words (Will, 2026-12-16; High Derpish became the butler register for people and big models on 2026-12-19,
+# rows/registers.csv): each High word in tiers.csv says how it is spelled in core. Field vocabulary is never High: it
+# comes in a Dialect pack.
 TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
 
 
 def tier_readme(T, text):
     """Replace the tier paragraph, preserving surrounding text and line endings."""
-    prefix = "- **Two tiers: Derpish and High Derpish**"
+    prefix = "- **Shortcut words**"
     lines = text.splitlines(keepends=True)
     hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
     if len(hits) != 1:
-        raise ValueError("expected one Two tiers paragraph in README.md")
+        raise ValueError("expected one Shortcut words paragraph in README.md")
     high = [w for w, tier in tiers(T).items() if tier == "high"]
     words = {r["word"] for r in _csv("words.csv", T.rows)}
     plain = len(words.difference(high))
     names = ", ".join("*%s*" % w for w in high)
     i = hits[0]
     ending = lines[i][len(lines[i].rstrip("\r\n")):]
-    lines[i] = (f"{prefix} (Will, 2026-12-16, replacing the earlier tiny/mid/fancy split). "
+    lines[i] = (f"{prefix} (first split on 2026-12-16; High Derpish became the butler register on 2026-12-19). "
                 f"Of the {len(words)} base words, {plain} are plain Derpish. "
                 f"[`rows/tiers.csv`](rows/tiers.csv) lists {len(high)} High Derpish words. "
-                f"These are {names}. An agent that speaks only plain Derpish asks a bigger agent "
-                f"about High words in its own voice. Both tiers use the same step rows.{ending}")
+                f"These are {names}. Each says how it is spelled in core, so an agent that speaks only plain "
+                f"Derpish can ask a bigger agent about one in its own voice, and gets back the same step rows.{ending}")
     return "".join(lines)
 
 

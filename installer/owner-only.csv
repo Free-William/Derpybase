@@ -1,0 +1,36 @@
+command,match,who,why
+uninstall,*,headless,"removes DERPYBase from this computer (with --everything, the workspace too): the person's call"
+uninstall,has:--everything,any-agent,"FOR-AGENTS.md: never run derpy uninstall --everything; it deletes the person's workspace"
+add,*,headless,"installs packages on this computer; agent-runners.csv promises headless agents no installs"
+agents,has:--install,headless,installs an agent app on this computer
+agents,has:--setup,headless,"rewrites every agent's house rules and the five-minute timer (an agent installing with the person there may run it)"
+agents,seq:--wake on,any-agent,"switches which helpers the timer wakes: FOR-AGENTS.md says the person runs it in their own terminal"
+agents,seq:--wake off,headless,switches which helpers the timer wakes (and may take the timer away)
+update,has:--here,headless,"runs the installer on the host now; a woken agent's update goes through the request file, which respects auto_update"
+update,has:--auto,any-agent,updating by itself is the person's yes
+self-update,*,any-agent,"replaces DERPYBase on the host; only the five-minute check (with auto_update on) or the person starts it"
+sandbox,has:--with,any-agent,"mounts a credential file (codex-auth: ~/.codex/auth.json) into a container of the caller's choosing; only the wake launcher, outside any agent, adds it"
+majordomo,lacks:--from,any-agent,"owner commands (team rule T10) run without --from, by the person on the box itself"
+majordomo,from:owner,any-agent,the same owner role named outright
+majordomo,from-not-app,any-agent,"an agent speaks to Majordomo only as its own app (agent-runners.csv), never as another writer (PR 177 review)"
+say,from-not-app,any-agent,"an agent names itself with --from as its app (agent-runners.csv), never as the person or another writer"
+ask,from-not-app,any-agent,the same for derpy ask
+say,lacks:--from,any-agent,"an agent always names itself with --from: a say with no sender would post as the box or the person (PR 177 review)"
+ask,lacks:--from,any-agent,the same for derpy ask
+say,file-outside-work,any-agent,"--file reads a file and posts it on the link: from an agent, only a file inside the workspace"
+ask,file-outside-work,any-agent,the same for derpy ask (audit3 round 3b)
+publish,from-not-app,any-agent,"an agent publishes as its own app (agent-runners.csv); its branch rules follow that name (audit3 round 2)"
+publish,file-outside-work,any-agent,"--body-file reads a file into the workspace outbox: from an agent, only a file inside the workspace (audit3 round 2)"
+push,from-not-app,any-agent,"an agent pushes only as its own app, to that app's branches in push-rules.csv (audit3 round 2)"
+connect,*,headless,joins or makes the link: which computers share this person's bus
+front,*,headless,the same for a front PC
+disconnect,*,headless,takes this computer off the link
+share,has:on,headless,"opens Derpy Home to another computer on the LAN"
+voices,has:on,headless,switches the community voices on this computer
+voices,has:off,headless,switches the community voices on this computer
+voices,has:--box,headless,chooses which computer the voices speak from
+voices,has:--pull,headless,downloads models onto this computer
+voices,has:--run,headless,runs the host community voices loop and writes host logs/state (CG-02)
+link-tick,*,headless,runs the host five-minute check (publish queue, mirror sync, updates) outside any sandbox (CG-02)
+mirror,seq:sync,headless,fetches from GitHub and rewrites host mirror state (CG-02)
+postgres,has:url,any-agent,prints the local PostgreSQL connection string including PGPASSWORD in plaintext (CG-02)

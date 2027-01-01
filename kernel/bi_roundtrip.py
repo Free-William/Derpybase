@@ -48,6 +48,7 @@ import io
 import json
 import os
 import random
+import decimal
 import re
 import uuid
 import zipfile
@@ -145,8 +146,117 @@ def exportable(o, dialect):
 
 
 def visible_measures(ir, t):
+    """Measures the export audience may read: its own sensitivity, and (C97R3-02, Antigravity) every column and measure
+    its formula reaches, transitively. An internal sum over a restricted column, or a ratio over a restricted measure,
+    named them in the file and referenced objects the file leaves out."""
     lvl = AUDIENCE[ir.get("audience", "internal")]
-    return [m for m in t.get("measures", []) if AUDIENCE.get((m.get("derpy") or {}).get("sensitivity") or "internal", 1) <= lvl]
+    own = lambda o: AUDIENCE.get((o.get("derpy") or {}).get("sensitivity") or "internal", 1) <= lvl
+    return [m for m in t.get("measures", []) if own(m) and _refs_visible(ir, m, own)]
+
+
+def _refs_visible(ir, m, own, depth=0):
+    if not m.get("formula") or depth > 16:
+        return depth <= 16
+    try:
+        tree = parse_formula(ir, m["formula"])
+    except ValueError:
+        return True   # not in the vocabulary: exportable() and the receipt decide
+    stack = [tree]
+    while stack:
+        n = stack.pop()
+        if n["op"] == "ratio":
+            stack += n["args"]
+        elif n["op"] == "measure":
+            sub = _find_measure(ir, n["measure"])[1]
+            if sub is None or not own(sub) or not _refs_visible(ir, sub, own, depth + 1):
+                return False
+        elif n.get("column"):
+            c = column(table(ir, n["table"]), n["column"])
+            if c is None or not own(c):
+                return False
+        elif n["op"] == "count_rows":
+            # Tableau counts a table's rows through one of its columns: none readable, nothing to count by (Codex CB02)
+            t = next((x for x in ir["tables"] if x["name"] == n["table"]), None)
+            if t is None or not any(own(c) for c in t["columns"]):
+                return False
+    return True
+
+
+def effective_sensitivity(ir, o):
+    """The narrowest sensitivity among `o` and every column and measure its formula reaches, transitively: what a copy
+    of `o` (a role-playing measure, say) needs, since it reads all of them (PR 130 review, Codex CB01 and
+    PR130-AG-03: a role copy of an internal sum over a restricted column went out naming the omitted measure)."""
+    rank = lambda x: AUDIENCE.get(((x or {}).get("derpy") or {}).get("sensitivity") or "internal", 1)
+    best, seen, todo = rank(o), set(), [o]
+    while todo:
+        m = todo.pop()
+        if id(m) in seen or not m.get("formula"):
+            continue
+        seen.add(id(m))
+        try:
+            stack = [parse_formula(ir, m["formula"])]
+        except ValueError:
+            continue
+        while stack:
+            n = stack.pop()
+            if n["op"] == "ratio":
+                stack += n["args"]
+            elif n["op"] == "measure":
+                sub = _find_measure(ir, n["measure"])[1]
+                if sub is not None:
+                    best = max(best, rank(sub))
+                    todo.append(sub)
+            elif n.get("column"):
+                best = max(best, rank(column(table(ir, n["table"]), n["column"])))
+            elif n["op"] == "count_rows":
+                t = next((x for x in ir["tables"] if x["name"] == n["table"]), None)
+                best = max(best, min((rank(c) for c in (t or {}).get("columns", [])), default=best))
+    return next(k for k, v in AUDIENCE.items() if v == best)
+
+
+def count_key(ir, t):
+    """(column, guaranteed) a Tableau row count counts by: a readable key column (marked is_key, or the 'to' end of a
+    relationship the file holds), which no row leaves empty; else the first readable column, which may undercount where
+    it's empty (the receipt says so). None when the audience reads no column of the table (PR 130 review, Codex CB02 and
+    PR130-AG-03: columns[0] unchecked wrote COUNT([secret_key]) into an internal file)."""
+    vis = visible_columns(ir, t)
+    keys = [c for c in vis if c.get("is_key")] + [c for c in vis for r in _rels(ir)
+                                                  if r["to_table"] == t["name"] and r["to_column"] == c["name"]]
+    if keys:
+        return keys[0], True
+    return (vis[0], False) if vis else (None, False)
+
+
+def visible_relationships(ir):
+    """Relationships whose both key columns the export audience may read (C97R3-02: the Tableau file and both receipts
+    kept a relationship on restricted keys that pbi_relationships left out)."""
+    out = []
+    for r in ir["relationships"]:
+        ft, tt = table(ir, r["from_table"]), table(ir, r["to_table"])
+        fc, tc = column(ft, r["from_column"]), column(tt, r["to_column"])
+        if fc in visible_columns(ir, ft) and tc in visible_columns(ir, tt):
+            out.append(r)
+    return out
+
+
+def _rels(ir):
+    """The relationships every graph, split and guard helper reads: the ones the export audience's file holds
+    (PR130-AG-04, Antigravity: is_tree, tableau_split, _facts, chasm guards and the rest read the raw list, so a
+    relationship on restricted keys still joined tables, made trees and guarded measures in files that leave it out)."""
+    return visible_relationships(ir)
+
+
+def _rel_key(r):
+    return (r["from_table"], r["from_column"], r["to_table"], r["to_column"], r.get("active", True))
+
+
+def sort_column(ir, t, c):
+    """The column `c` sorts by, when the audience may read it; else None (C97R3-02: sortByColumn named a restricted
+    column the file leaves out)."""
+    if not c.get("sort_by"):
+        return None
+    sc = column(t, c["sort_by"])
+    return sc if sc is not None and sc in visible_columns(ir, t) else None
 
 
 # ------------------------------------------------------------------------------------------------ formats
@@ -227,22 +337,44 @@ def fmt_from(tool, s):
 _CALL = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$", re.S)
 
 
-def _split_args(s):
-    depth, parts, cur, q = 0, [], "", None
+def _alias_key_read(k):
+    """A Tableau <alias key=...>: one outer pair of quotes, doubled quotes inside (C97R2-12: strip('"') took every
+    quote off both ends, so '"A"' came back as 'A' and '"' as '')."""
+    k = k or ""
+    if len(k) >= 2 and k[0] == k[-1] == '"':
+        return k[1:-1].replace('""', '"')
+    return k
+
+
+def _split_args(s, nest=False):
+    """Split a call's arguments at top-level commas. In DAX (the default) a [name] ends at its first unescaped ']'
+    (']]' is an escaped ']'); a DERPY formula (nest=True) names a measure as [name] written as is, so its own [...]
+    nests ('[paid [USD]]', C97R2-12, Antigravity)."""
+    depth, parts, cur, q, nb = 0, [], "", None, 0
     chars = iter(enumerate(s))
     for i, ch in chars:
-        if q:
+        if q == "]":
             cur += ch
-            if q == "]" and ch == "]" and s[i + 1:i + 2] == "]":   # ']]' inside a DAX [name] is an escaped ']'
+            # C97R2-12 (Antigravity): a name may hold its own [...] ('paid [USD]'), so brackets nest; ']]' with no
+            # inner '[' open is DAX's escaped ']'
+            if ch == "[" and nest:
+                nb += 1
+            elif ch == "]" and nb > 1:
+                nb -= 1
+            elif ch == "]" and s[i + 1:i + 2] == "]":
                 cur += "]"
                 next(chars)
-                continue
+            elif ch == "]":
+                q, nb = None, 0
+            continue
+        if q:
+            cur += ch
             q = None if ch == q else q
             continue
         if ch in "'\"":
             q = ch
         elif ch == "[":   # a bracketed name is one token: its ']' and ',' don't count
-            q = "]"
+            q, nb = "]", 1
         elif ch in "([{":
             depth += 1
         elif ch in ")]}":
@@ -268,11 +400,22 @@ def parse_formula(ir, text):
     m = _CALL.match(text)
     if not m:
         raise ValueError("not in the vocabulary: %s" % text)
-    op, args = m.group(1), _split_args(m.group(2))
+    op, args = m.group(1), _split_args(m.group(2), nest=True)
     if op == "ratio":
-        if len(args) != 2:
-            raise ValueError("ratio takes two formulas")
-        return {"op": "ratio", "args": [parse_formula(ir, a) for a in args]}
+        # ratio(num, den[, scale]): a positive constant multiplies the numerator (claims per 1,000 member-years is
+        # ratio(claims, member months, 12000)). C97R3-01 (Antigravity): the scale lived only in _dax/_tableau
+        # overrides beside an unscaled formula, so evaluate() and every re-export were 12,000x too small
+        if len(args) not in (2, 3):
+            raise ValueError("ratio takes two formulas and an optional scale")
+        tree = {"op": "ratio", "args": [parse_formula(ir, a) for a in args[:2]]}
+        if len(args) == 3:
+            # finite too (PR130-AG-05, Antigravity: '9' * 400 parsed as inf, wrote '* inf' and evaluated to NaN 'confirmed')
+            if not re.fullmatch(r"[0-9]+(\.[0-9]+)?", args[2].strip()) or not 0 < float(args[2]) < float("inf"):
+                raise ValueError("a ratio's scale is a positive finite number: %s" % args[2])
+            sc = float(args[2])
+            if sc != 1:
+                tree["scale"] = int(sc) if sc.is_integer() else sc
+        return tree
     if op == "count_rows":
         t = [x for x in ir["tables"] if x["name"] == args[0]]
         if not t:
@@ -284,6 +427,16 @@ def parse_formula(ir, text):
             raise ValueError("unresolved column %s" % args[0])
         return {"op": op, "table": t["name"], "column": c["name"]}
     raise ValueError("not in the vocabulary: %s(...)" % op)
+
+
+def _num_text(v):
+    """A scale as every writer prints it: 12000, 2.5, 0.00001; never 1e-05, which the formula, DAX and Tableau
+    readers don't take (PR130-R2-AG-03, Antigravity)."""
+    if float(v).is_integer():
+        return str(int(v))
+    # repr's shortest round-trip digits, written out in full: "%.15f" printed 1e-16 as 0 (PR130-R3-AG-02, Antigravity)
+    t = format(decimal.Decimal(repr(float(v))), "f")
+    return t.rstrip("0").rstrip(".") if "." in t else t
 
 
 def _q(name):
@@ -329,7 +482,10 @@ def to_dax(ir, tree):
         # Money stays fixed decimal (exact sums); the ratio divides as double so it isn't cut to 4 places (BEAST 434 #3)
         # '+ 0' on the numerator: where the denominator exists and the numerator has no rows (enrolled members with no
         # claims), the ratio is a real 0, as Studio computes it; with no denominator DIVIDE still returns BLANK
-        return "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
+        num = "%s + 0" % to_dax(ir, tree["args"][0])
+        if tree.get("scale"):
+            num = "(%s) * %s" % (num, _num_text(tree["scale"]))
+        return "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (num, to_dax(ir, tree["args"][1]))
     t = table(ir, tree["table"])
     if op == "count_rows":
         return "COUNTROWS(%s)" % _qt(t["name"])
@@ -343,7 +499,7 @@ def _reach(ir, facts):
     seen, todo = set(facts), list(facts)
     while todo:
         n = todo.pop()
-        for r in ir["relationships"]:
+        for r in _rels(ir):
             if r["from_table"] == n and r.get("active", True) and r["to_table"] not in seen:
                 seen.add(r["to_table"])
                 todo.append(r["to_table"])
@@ -390,7 +546,7 @@ def _remove_filters(ir, tname):
     payer and the period too (practitioner review, 2026-12-04: Heronwood read $306,190 / 2,646 instead of / 827).
     A dimension at the end of the star (Provider) expands to itself, so the table form is exact there."""
     t = table(ir, tname)
-    if not any(r["from_table"] == tname and r.get("active", True) for r in ir["relationships"]):
+    if not any(r["from_table"] == tname and r.get("active", True) for r in _rels(ir)):
         return "REMOVEFILTERS(%s)" % _qt(tname)
     return "REMOVEFILTERS(%s)" % ", ".join(_qt(tname) + _dax_col(c) for c in _pbi_columns(ir, t))
 
@@ -408,7 +564,10 @@ def measure_dax(ir, m):
         d = to_dax(ir, den)
         if free:
             d = "CALCULATE(%s, %s)" % (d, ", ".join(_remove_filters(ir, x) for x in free))
-        expr = "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
+        n = "%s + 0" % to_dax(ir, num)
+        if tree.get("scale"):   # as to_dax writes it (PR130-AG-01, Antigravity: the all-member form dropped the scale)
+            n = "(%s) * %s" % (n, _num_text(tree["scale"]))
+        expr = "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (n, d)
     g = chasm_tables(ir, m)
     if g and m.get("formula"):
         expr = "IF(%s, BLANK(), %s)" % (" || ".join("ISFILTERED(%s)" % _qt(x) for x in g), expr)
@@ -437,11 +596,16 @@ def to_tableau_calc(ir, tree, inline=False):
         return _tab_br(tableau_measure_name(ir, tree["table"], tree["measure"]))
     if op == "ratio":
         # SUM over no rows is NULL and x / 0 is NULL in Tableau, as DIVIDE gives BLANK in DAX: same result states
-        return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0], inline), to_tableau_calc(ir, tree["args"][1], inline))
+        num = to_tableau_calc(ir, tree["args"][0], inline)
+        if tree.get("scale"):
+            num = "(%s) * %s" % (num, _num_text(tree["scale"]))
+        return "(%s) / (%s)" % (num, to_tableau_calc(ir, tree["args"][1], inline))
     if op == "count_rows":
         t = table(ir, tree["table"])
-        key = t["columns"][0]["name"]
-        return "COUNT(%s)" % _tab_ref(ir, t["name"], key)
+        key = count_key(ir, t)[0]
+        if key is None:
+            raise ValueError("count_rows(%s): the audience reads no column of %s to count by" % (t["name"], t["name"]))
+        return "COUNT(%s)" % _tab_ref(ir, t["name"], key["name"])
     ref = _tab_ref(ir, tree["table"], tree["column"])
     return {"sum": "SUM(%s)", "count_distinct": "COUNTD(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
 
@@ -451,7 +615,8 @@ def formula_text(tree):
     if op == "measure":
         return "[%s]" % tree["measure"]
     if op == "ratio":
-        return "ratio(%s, %s)" % (formula_text(tree["args"][0]), formula_text(tree["args"][1]))
+        return "ratio(%s, %s%s)" % (formula_text(tree["args"][0]), formula_text(tree["args"][1]),
+                                   ", %s" % _num_text(tree["scale"]) if tree.get("scale") else "")
     if op == "count_rows":
         return "count_rows(%s)" % tree["table"]
     return "%s(%s.%s)" % (op, tree["table"], tree["column"])
@@ -482,7 +647,20 @@ def _unq(s):
 
 
 _DAX_CONV = re.compile(r"^CONVERT\s*\((.*),\s*DOUBLE\s*\)$", re.I | re.S)
-_DAX_PLUS0 = re.compile(r"^(.*?)\s*\+\s*0$", re.S)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
+_DAX_PLUS0 = re.compile(r"^(.*?)\s*\+\s*0$", re.S)
+_SCALE_NUM = r"([0-9]+(?:\.[0-9]+)?)"
+_DAX_SCALED = re.compile(r"^\((.*)\)\s*\*\s*" + _SCALE_NUM + r"$", re.S)   # to_dax's scaled numerator: (num + 0) * 12000
+
+
+def _scale_text(text):
+    """A scale as formula_text writes it (12000, 2.5), or None when it isn't a positive finite number."""
+    try:
+        v = float(text)
+    except ValueError:
+        return None
+    if not 0 < v < float("inf"):
+        return None
+    return _num_text(v)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
 
 
 _DAX_GUARD = re.compile(r"^IF\(\s*ISFILTERED\('(?:[^']|'')+'\)(?:\s*\|\|\s*ISFILTERED\('(?:[^']|'')+'\))*\s*,\s*BLANK\(\)\s*,\s*(.*)\)$", re.S)
@@ -522,10 +700,16 @@ def dax_to_formula(ir, text, seen=()):
     if m:
         args = _split_args(m.group(1))
         if len(args) == 2:
-            a, ra = dax_to_formula(ir, args[0])
+            # a scaled numerator, as to_dax writes it (PR130-AG-02, Antigravity: a plain .bim or TMDL went opaque)
+            num, sc = args[0].strip(), None
+            cm = _DAX_CONV.match(num)
+            sm = _DAX_SCALED.match(cm.group(1).strip() if cm else num)
+            if sm and _scale_text(sm.group(2)) not in (None, "1"):
+                num, sc = sm.group(1), _scale_text(sm.group(2))
+            a, ra = dax_to_formula(ir, num)
             b, rb = dax_to_formula(ir, args[1])
             if a and b:
-                return "ratio(%s, %s)" % (a, b), "recognized"
+                return ("ratio(%s, %s, %s)" % (a, b, sc) if sc else "ratio(%s, %s)" % (a, b)), "recognized"
             return None, ra if not a else rb
     for rx, why in _DAX_OPAQUE:
         if rx.search(t):
@@ -533,8 +717,20 @@ def dax_to_formula(ir, text, seen=()):
     return None, "opaque: outside the typed vocabulary"
 
 
+class _MeasureRef:
+    """Tag in the first slot of a Tableau names entry that marks a measure, not a table. Not a string, so no table
+    (not even one named 'measure') can be read as a measure reference (C97 measure-table, Codex)."""
+    __slots__ = ()
+
+    def __repr__(self):
+        return "MEASURE"
+
+
+MEASURE = _MeasureRef()
+
+
 def tableau_calc_to_formula(ir, text, names):
-    """names maps a Tableau field name (without brackets) to (table, column) or ('measure', name)."""
+    """names maps a Tableau field name (without brackets) to (table, column) or (MEASURE, name)."""
     t = text.strip()
     for rx, why in _TAB_OPAQUE:
         if rx.search(t):
@@ -544,22 +740,27 @@ def tableau_calc_to_formula(ir, text, names):
         fn = {"sum": "sum", "countd": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
         field = m.group(2).replace("]]", "]")
         hit = names.get(field)
-        if not hit or hit[0] == "measure":
+        if not hit or hit[0] is MEASURE:
             return None, "unresolved field [%s]" % field
         return "%s(%s.%s)" % (fn, hit[0], hit[1]), "recognized"
     m = _TAB_MREF.match(t)
     if m:
         field = m.group(1).replace("]]", "]")
         hit = names.get(field)
-        if hit and hit[0] == "measure":
+        if hit and hit[0] is MEASURE:
             return "[%s]" % hit[1], "recognized"
         return None, "unresolved field [%s]" % field
     parts = _split_top(t, "/")
     if len(parts) == 2:
-        a, ra = tableau_calc_to_formula(ir, _strip_parens(parts[0]), names)
+        # a scaled numerator, as to_tableau_calc writes it: ((num) * 12000) / (den) (PR130-AG-02)
+        num, sc = _strip_parens(parts[0]), None
+        prod = _split_top(num, "*")
+        if len(prod) == 2 and re.fullmatch(_SCALE_NUM, prod[1].strip()) and _scale_text(prod[1].strip()) not in (None, "1"):
+            num, sc = _strip_parens(prod[0]), _scale_text(prod[1].strip())
+        a, ra = tableau_calc_to_formula(ir, num, names)
         b, rb = tableau_calc_to_formula(ir, _strip_parens(parts[1]), names)
         if a and b:
-            return "ratio(%s, %s)" % (a, b), "recognized"
+            return ("ratio(%s, %s, %s)" % (a, b, sc) if sc else "ratio(%s, %s)" % (a, b)), "recognized"
         return None, ra if not a else rb
     return None, "opaque: outside the typed vocabulary"
 
@@ -609,6 +810,22 @@ def omitted_names(ir):
         for o in t["columns"] + t.get("measures", []):
             if id(o) not in vis:
                 out |= {o["name"], caption(o)}
+    # a left-out column's source attribute too (C97R3-02: a hold on it travelled in DERPY Holds with its reason),
+    # unless a column the audience reads carries the same name
+    shown = {n for t in ir["tables"] for c in visible_columns(ir, t) for n in (c["name"], c.get("source_column"))}
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            if c not in visible_columns(ir, t) and c.get("source_column") and c["source_column"] not in shown:
+                out.add(c["source_column"])
+    # and a left-out measure's hold attribute, unless a measure the audience reads holds on it too (PR130-AG-06,
+    # Antigravity: holds on a restricted measure's secret_chain travelled in DERPY Holds)
+    vis_holds = {(m.get("derpy") or {}).get("hold_attr") for t in ir["tables"] for m in visible_measures(ir, t)}
+    for t in ir["tables"]:
+        vis = {id(m) for m in visible_measures(ir, t)}
+        for m in t.get("measures", []):
+            ha = (m.get("derpy") or {}).get("hold_attr")
+            if ha and id(m) not in vis and ha not in vis_holds and ha not in shown:
+                out.add(ha)
     return out
 
 
@@ -766,7 +983,11 @@ def _dax_str(v):
 def holds_table(ir):
     """Codex 929's result states, carried natively: held candidates become a small calculated table related to the
     dimensions they belong to, so a recomputing workbook can say 'partial' per cell, not just in a footnote."""
-    hs = [h for h in ir.get("holds") or []]
+    # C97R2-06 (Antigravity): only what the export audience reads. A hold on a field it can't read is left out whole
+    # (its reason and keys name that field's data), and a key column it can't read is dropped from every hold
+    omit = omitted_names(ir)
+    hs = [dict(h, keys={k: v for k, v in (h.get("keys") or {}).items() if k not in omit})
+          for h in ir.get("holds") or [] if h.get("attr") not in omit and h.get("field") not in omit]
     if not hs:
         return None
     keys = sorted({k for h in hs for k in h.get("keys", {})})
@@ -780,10 +1001,28 @@ def hold_dims(ir):
     for k in (holds_table(ir) or {}).get("keys", []):
         for t in ir["tables"]:
             c = next((c for c in visible_columns(ir, t) if c["name"] == k), None)
-            if c and any(r["to_table"] == t["name"] and r["to_column"] == k for r in ir["relationships"]):
+            if c and any(r["to_table"] == t["name"] and r["to_column"] == k for r in _rels(ir)):
                 out[k] = (t["name"], k)
                 break
     return out
+
+
+def _count_rows_tables(tree, ir, depth=0):
+    """Tables a formula counts rows of, through every measure it reads."""
+    if depth > 16:
+        return set()
+    if tree["op"] == "count_rows":
+        return {tree["table"]}
+    if tree["op"] == "ratio":
+        return set().union(*[_count_rows_tables(a, ir, depth + 1) for a in tree["args"]])
+    if tree["op"] == "measure":
+        sub = _find_measure(ir, tree["measure"])[1]
+        if sub and sub.get("formula"):
+            try:
+                return _count_rows_tables(parse_formula(ir, sub["formula"]), ir, depth + 1)
+            except ValueError:
+                return set()
+    return set()
 
 
 def _tree_tables(ir, tree):
@@ -804,7 +1043,7 @@ def unplaced_dims(ir, m):
     seen, todo = set(), list(facts)
     while todo:
         n = todo.pop()
-        for r in ir["relationships"]:
+        for r in _rels(ir):
             if r["from_table"] == n and r.get("active", True) and r["to_table"] not in seen:
                 seen.add(r["to_table"])
                 todo.append(r["to_table"])
@@ -893,6 +1132,10 @@ def _pbi_name_problems(ir):
         for nm in {t["name"], t.get("data_category") or ""}:
             if _CONTROL.search(nm):
                 out.append("table %r" % nm)
+        for key in ("tableau_table", "sql_table"):   # C97R2-11: a source relation is written into derpy_gather.sql
+            nm = str((t.get("source") or {}).get(key) or "")
+            if _CONTROL.search(nm):
+                out.append("table %r source %s %r" % (t["name"], key, nm))
         for kind, objs in (("column", t.get("columns", [])), ("measure", t.get("measures", [])), ("hierarchy", t.get("hierarchies", []))):
             for o in objs:
                 vals = [o["name"], caption(o), o.get("folder") or "", o.get("source_column") or "", o.get("data_category") or "",
@@ -913,12 +1156,47 @@ def _check_pbi_names(ir):
     if bad:
         raise ValueError("Power BI export refused: a control character (newline, tab ...) in a name or value can't be "
                          "written to TMDL or a DAX line: " + "; ".join(bad))
+    dup = _pbi_duplicate_columns(ir)
+    if dup:
+        raise ValueError("Power BI export refused: Power BI names a column by its caption, case-insensitively, so two "
+                         "columns would share a name and a relationship or reference to it could land on the other: " + "; ".join(dup))
 
 
-def tmdl_files(ir):
-    """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model)."""
+def _pbi_duplicate_columns(ir):
+    """PR125-R7 (Codex): columns of one table whose Power BI names (captions) are casefold-equal. Refused at
+    export with the table named, never silently renamed."""
+    out = []
+    for t in ir["tables"]:
+        seen = {}
+        for c in visible_columns(ir, t):
+            if exportable(c, "dax"):
+                seen.setdefault(caption(c).casefold(), []).append(c["name"])
+        out += ["table %r: %s" % (t["name"], " and ".join(ns)) for ns in seen.values() if len(ns) > 1]
+    return out
+
+
+def _check_tmdl_source_columns(ir):
+    """C97 leftover (Codex, TMDL whitespace P1): a TMDL property value is trimmed when it is read, so a
+    sourceColumn 'region ' (or ' region', or one ending in a no-break space) came back as 'region', and a join
+    on it moved to the other region column with nothing unresolved. We have no TOM-verified way to write the space,
+    so the TMDL export is refused with the table and column named. The .bim export keeps the name exactly."""
+    bad = ["table %r column %r (source column %r)" % (t["name"], c["name"], c.get("source_column") or c["name"])
+           for t in ir["tables"] for c in visible_columns(ir, t)
+           if exportable(c, "dax") and not c.get("calc")
+           and (c.get("source_column") or c["name"]) != (c.get("source_column") or c["name"]).strip()]
+    if bad:
+        raise ValueError("Power BI TMDL export refused: TMDL trims spaces at the start or end of a sourceColumn, so the "
+                         "column would read back from a different source column and a relationship on it could move: "
+                         + "; ".join(bad) + ". The .bim export keeps the name as it is.")
+
+
+def tmdl_files(ir, for_bim=False):
+    """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model). to_bim
+    borrows the holds table's text with for_bim=True, which skips the TMDL-only sourceColumn check."""
     _check_pbi_names(ir)
     ir = _with_data_files(_scrub(ir))
+    if not for_bim:
+        _check_tmdl_source_columns(ir)
     files = {}
     fname = _table_files(ir)
     db = ["database %s" % _q(ir["name"]), "\tcompatibilityLevel: 1601", ""]
@@ -970,8 +1248,13 @@ def tmdl_files(ir):
                 lines += ["", "\t\tannotation DERPY_State = %s" % m["name"], ""]
         for c in cols:
             lines += _desc_lines(describe(c, "pbi", omitted_names(ir)), "\t")
-            if c.get("calc") and c["calc"].get("dialect") == "dax":
-                lines.append("\tcolumn %s = %s" % (_q(caption(c)), c["calc"]["text"].replace("\n", " ")))
+            if c.get("calc") and c["calc"].get("dialect") == "dax" and "\n" in c["calc"]["text"]:
+                # C97R2-11: a multi-line calculation is a block, as a measure's is: joined onto one line, a '--'
+                # comment ran to the end and swallowed the expression
+                lines.append("\tcolumn %s =" % _q(caption(c)))
+                lines += ["\t\t\t" + x for x in c["calc"]["text"].replace("\r\n", "\n").split("\n")]
+            elif c.get("calc") and c["calc"].get("dialect") == "dax":
+                lines.append("\tcolumn %s = %s" % (_q(caption(c)), c["calc"]["text"]))
             else:
                 lines.append("\tcolumn %s" % _q(caption(c)))
             lines.append("\t\tdataType: %s" % _TMDL_TYPE[c["datatype"]])
@@ -988,8 +1271,8 @@ def tmdl_files(ir):
             lines.append("\t\tsummarizeBy: %s" % _SUMMARIZE.get(c.get("summarize") or "none", "none"))
             if not c.get("calc"):
                 lines.append("\t\tsourceColumn: %s" % (c.get("source_column") or c["name"]))
-            if c.get("sort_by"):
-                lines.append("\t\tsortByColumn: %s" % _q(caption(column(t, c["sort_by"]))))
+            if sort_column(ir, t, c):
+                lines.append("\t\tsortByColumn: %s" % _q(caption(sort_column(ir, t, c))))
             if _derpy_payload(c):
                 lines += ["", "\t\tannotation DERPY = %s" % json.dumps(_derpy_payload(c))]
             lines.append("")
@@ -1002,12 +1285,11 @@ def tmdl_files(ir):
                 if c.get("folder"):
                     lines.append("\t\tdisplayFolder: %s" % c["folder"].replace("/", "\\"))
                 lines.append("\t\tsummarizeBy: none")
-                if c.get("sort_by"):
-                    lines.append("\t\tsortByColumn: %s" % _q(caption(column(t, c["sort_by"]))))
+                if sort_column(ir, t, c):
+                    lines.append("\t\tsortByColumn: %s" % _q(caption(sort_column(ir, t, c))))
                 lines += ["", "\t\tannotation DERPY_LabelFor = %s" % c["name"], ""]
-        names = {c["name"] for c in cols}
         for h in t.get("hierarchies", []):
-            if not all(l in names for l in h["levels"]):
+            if hierarchy_left_out(ir, t, h, "dax"):
                 continue
             lines.append("\thierarchy %s" % _q(h["name"]))
             if h.get("folder"):
@@ -1035,7 +1317,7 @@ def tmdl_files(ir):
         cols = ["attr", "code", "reason"] + ht["keys"]
         rows = ["{%s}" % ", ".join(_dax_str(h.get(c) if c in ("attr", "code", "reason") else h["keys"].get(c, "")) for c in cols)
                 for h in ht["rows"]]
-        dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join('"%s", STRING' % c for c in cols), ",\n        ".join(rows))
+        dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join("%s, STRING" % _dax_str(c) for c in cols), ",\n        ".join(rows))   # C97R2-10: escaped headers
         lines = ["/// Held candidates from DERPYBase. Their values stay out of every measure; their keys let a visual say 'partial'.",
                  "table %s" % _q(ht["name"]), "\tisHidden", ""]   # its columns filter nothing: only the state measures read it
         for c in cols:
@@ -1064,18 +1346,16 @@ def tmdl_files(ir):
 
 def pbi_relationships(ir):
     out = []
-    for r in ir["relationships"]:
+    for r in visible_relationships(ir):
         ft, tt = table(ir, r["from_table"]), table(ir, r["to_table"])
         fc, tc = column(ft, r["from_column"]), column(tt, r["to_column"])
-        if fc not in visible_columns(ir, ft) or tc not in visible_columns(ir, tt):
-            continue
         out.append(dict(r, id=_uid("rel", r["from_table"], r["from_column"], r["to_table"], r["to_column"]),
                         from_col=caption(fc), to_col=caption(tc)))
     ht = holds_table(ir)
     if ht:
         for k in ht["keys"]:
             dims = [(t, c) for t in ir["tables"] for c in visible_columns(ir, t)
-                    if c["name"] == k and any(rr["to_table"] == t["name"] and rr["to_column"] == k for rr in ir["relationships"])]
+                    if c["name"] == k and any(rr["to_table"] == t["name"] and rr["to_column"] == k for rr in _rels(ir))]
             if dims:
                 t, c = dims[0]
                 out.append({"id": _uid("holdrel", k), "from_table": ht["name"], "from_col": k, "to_table": t["name"],
@@ -1143,8 +1423,8 @@ def _with_data_files(ir):
                             for t in ir["tables"]])
 
 
-def write_tmdl(ir, folder):
-    files = tmdl_files(ir)
+def write_tmdl(ir, folder, files=None):
+    files = files if files is not None else tmdl_files(ir)
     for rel, text in files.items():
         p = os.path.join(folder, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -1159,6 +1439,7 @@ def write_pbip(ir, out_dir, report=None):
     ir = _with_data_files(ir)   # the partitions and the CSVs below name the same files
     name = _safe_file(ir["name"])
     sm, rp = name + ".SemanticModel", name + ".Report"
+    tmdl = tmdl_files(ir)   # built (and any refusal raised) before a file is written (C97L note: no orphan .pbip)
     os.makedirs(out_dir, exist_ok=True)
     _wjson(os.path.join(out_dir, name + ".pbip"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
@@ -1166,7 +1447,7 @@ def write_pbip(ir, out_dir, report=None):
     _wjson(os.path.join(out_dir, sm, "definition.pbism"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
         "version": "4.2", "settings": {}})
-    write_tmdl(ir, os.path.join(out_dir, sm, "definition"))
+    write_tmdl(ir, os.path.join(out_dir, sm, "definition"), tmdl)
     for rel, obj in pbir_files(ir, rp, sm, report).items():
         _wjson(os.path.join(out_dir, rp, rel), obj)
     if pbi_data_folder(ir) is not None:   # folder mode: the CSVs the model reads (embedded rows need none)
@@ -1342,7 +1623,7 @@ def to_bim(ir):
                 cj["sourceColumn"] = c.get("source_column") or c["name"]
             for key, val in (("description", describe(c, "pbi", omitted_names(ir))), ("displayFolder", (c.get("folder") or "").replace("/", "\\")),
                              ("formatString", fmt_to_pbi(c.get("format"))), ("dataCategory", c.get("data_category")),
-                             ("sortByColumn", caption(column(t, c["sort_by"])) if c.get("sort_by") else None)):
+                             ("sortByColumn", caption(sort_column(ir, t, c)) if sort_column(ir, t, c) else None)):
                 if val:
                     cj[key] = val
             if c.get("hidden"):
@@ -1373,9 +1654,8 @@ def to_bim(ir):
         if ms:
             tj["measures"] = ms
         hs = []
-        names = {c["name"] for c in visible_columns(ir, t)}
         for h in t.get("hierarchies", []):
-            if all(l in names for l in h["levels"]):
+            if not hierarchy_left_out(ir, t, h, "dax"):   # C97L-AG-02b: as TMDL and the receipt decide
                 hj = {"name": h["name"], "levels": [{"name": caption(column(t, l)), "ordinal": i, "column": caption(column(t, l))}
                                                     for i, l in enumerate(h["levels"])]}
                 if h.get("folder"):
@@ -1391,7 +1671,7 @@ def to_bim(ir):
         tables.append(tj)
     ht = holds_table(ir)
     if ht:
-        files = tmdl_files(ir)   # reuse the DATATABLE text
+        files = tmdl_files(ir, for_bim=True)   # reuse the DATATABLE text (the .bim keeps a spaced sourceColumn)
         dax = files["tables/%s.tmdl" % _table_files(ir)[ht["name"]]].split("source =\n", 1)[1]
         dax = "\n".join(x[4:] if x.startswith("\t\t\t\t") else x for x in dax.rstrip().split("\n"))
         cols = ["attr", "code", "reason"] + ht["keys"]
@@ -1489,7 +1769,7 @@ def _xml_text(el):
 def is_tree(ir):
     """Tableau's logical layer needs the related tables to form a tree (no cycles, one connected piece)."""
     names = [t["name"] for t in ir["tables"]]
-    edges = [(r["from_table"], r["to_table"]) for r in ir["relationships"] if r.get("active", True)]
+    edges = [(r["from_table"], r["to_table"]) for r in _rels(ir) if r.get("active", True)]
     if len(edges) != len(names) - 1:
         return False
     adj = {n: set() for n in names}
@@ -1520,20 +1800,22 @@ def tableau_split(ir):
         return [multi_fact_part(ir)]
     if ir.get("tableau_split", "per-fact") != "per-fact":
         raise ValueError("tableau_split must be 'per-fact' or 'multi-fact', not %r" % ir.get("tableau_split"))
-    facts = [t["name"] for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
+    facts = [t["name"] for t in ir["tables"] if t["name"] in set(_facts(ir))]
+    shown = {_rel_key(r) for r in _rels(ir)}
     parts = []
     for f in facts:
         keep, todo = {f}, [f]
         while todo:
             n = todo.pop()
-            for r in ir["relationships"]:
+            for r in _rels(ir):
                 if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
                     keep.add(r["to_table"])
                     todo.append(r["to_table"])
         part = json.loads(json.dumps(ir, default=str))
         part["name"] = "%s - %s" % (ir["name"], f)
         part["tables"] = [t for t in part["tables"] if t["name"] in keep]
-        part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep]
+        part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep
+                                 and _rel_key(r) in shown]
         part["_split_of"] = ir["name"]
         for t in part["tables"]:
             t["measures"] = [m for m in t.get("measures", []) if _reads_only(part, m)]
@@ -1554,7 +1836,35 @@ def with_split(ir, split):
 
 
 def _facts(ir):
-    return sorted({r["from_table"] for r in ir["relationships"] if r.get("active", True)})
+    """The base tables: roots of the active many-to-one graph, the tables no active relationship points to (C97R3-03,
+    Antigravity: 'any table with an outgoing relationship' made a snowflake's Provider a fact, cutting Clinic off
+    Claim, and a model with no relationships had no fact at all and crashed the workbook). A table no relationship
+    touches stays out (the receipt names it), unless no table has one: then each table is its own."""
+    act = [r for r in _rels(ir) if r.get("active", True)]
+    if not act:
+        return sorted(t["name"] for t in ir["tables"])
+    into, out = {r["to_table"] for r in act}, {r["from_table"] for r in act}
+    roots = {t["name"] for t in ir["tables"] if t["name"] in out and t["name"] not in into}
+    # a connected piece with no root (a self-join, a cycle) still needs a base table: its first by name (PR130-AG-06,
+    # Antigravity: Emp.mgr_id -> Emp.id left no fact, and the workbook raised StopIteration)
+    adj = {}
+    for r in act:
+        adj.setdefault(r["from_table"], set()).add(r["to_table"])
+        adj.setdefault(r["to_table"], set()).add(r["from_table"])
+    seen = set()
+    for n in sorted(adj):
+        if n in seen:
+            continue
+        piece, todo = set(), [n]
+        while todo:
+            x = todo.pop()
+            if x not in piece:
+                piece.add(x)
+                todo += list(adj[x] - piece)
+        seen |= piece
+        if not piece & roots:
+            roots.add(min(piece))
+    return sorted(roots)
 
 
 def _fact_reach(ir, fact):
@@ -1564,7 +1874,7 @@ def _fact_reach(ir, fact):
     keep, todo = {fact}, [fact]
     while todo:
         n = todo.pop()
-        for r in ir["relationships"]:
+        for r in _rels(ir):
             if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
                 keep.add(r["to_table"])
                 todo.append(r["to_table"])
@@ -1647,7 +1957,8 @@ def mf_calc(ir, m):
         value = _inline_tableau(ir, m["_tableau"])
         value = value.replace("(%s)" % a, "ZN(%s)" % a, 1) if "(%s)" % a in value else value
     else:
-        value = "(ZN(%s)) / (%s)" % (a, d)
+        tree = parse_formula(ir, m["formula"])
+        value = "(ZN(%s)%s) / (%s)" % (a, " * %s" % _num_text(tree["scale"]) if tree.get("scale") else "", d)
     conds = []
     if num_only and not m.get("den_all"):
         conds.append(_same_at_grain(a, num_only, zn=True))
@@ -1680,10 +1991,13 @@ def multi_fact_part(ir):
     which fields it can be split by."""
     part = json.loads(json.dumps(ir, default=str))
     part.pop("tableau_split", None)
-    part["relationships"] = [r for r in part["relationships"] if r.get("active", True)]
+    # the file's relationships (PR130-R2-AG-01, Antigravity: the raw list kept one on restricted keys to a table _facts
+    # had dropped, and to_twb raised KeyError 'no table Member')
+    part["relationships"] = [r for r in _rels(part) if r.get("active", True)]
     facts = _facts(part)
     keep = set().union(*(_fact_reach(part, f) for f in facts)) if facts else set()
     part["tables"] = [t for t in part["tables"] if t["name"] in keep]
+    part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep]
     part["_multi_fact"] = True
     for t in part["tables"]:
         for m in t.get("measures", []):
@@ -1742,7 +2056,7 @@ def tableau_order(ir):
     Desktop pairs the non-root relations with the objects by position, not by object-id: with them in model order,
     Calendar, Member and Payer each took another table's fields (BEAST-Claude 447). Desktop's own saves (Habitat 442,
     444) always list the non-root relations sorted."""
-    facts = [t for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
+    facts = [t for t in ir["tables"] if any(r["from_table"] == t["name"] for r in _rels(ir))]
     root = facts[:1] or ir["tables"][:1]
     return root + sorted([t for t in ir["tables"] if t not in root], key=lambda t: _rel_name(t).lower())
 
@@ -1752,7 +2066,7 @@ def tableau_names(ir):
     in collection order, the first column with a given name keeps it, and a later one becomes 'name (relation)',
     where relation is the relation's name (the file name for a CSV). Habitat 442 layer 3: writing '(Table caption)'
     instead made Desktop look for a field that didn't exist."""
-    seen, out = set(), {}
+    seen, out, given = set(), {}, {}
     for t in tableau_order(ir):
         vis = {c["name"] for c in visible_columns(ir, t)}
         for c in t["columns"]:
@@ -1763,6 +2077,26 @@ def tableau_names(ir):
             out[(t["name"], c["name"])] = (c.get("source_column") or c["name"]) if key not in seen \
                 else "%s (%s)" % (c.get("source_column") or c["name"], _rel_name(t))
             seen.add(key)
+            given.setdefault(out[(t["name"], c["name"])].casefold(), []).append(("%s.%s" % (t["name"], c["name"]), out[(t["name"], c["name"])]))
+    # C97 leftover (Codex, calc-id P2): a measure is written as a calculation field named by its generated
+    # ID, and a tableau calculated column by its own name. A physical column with that same name made two fields of
+    # one name; the reader then put the measure's settings on the column and lost the measure. Checked with the rest.
+    for t in tableau_order(ir):
+        for c in visible_columns(ir, t):
+            if c.get("calc") and exportable(c, "tableau"):
+                given.setdefault(c["name"].casefold(), []).append(("%s.%s (calculated)" % (t["name"], c["name"]), c["name"]))
+        for m in visible_measures(ir, t):
+            if not (m.get("_tableau") or m.get("formula") or (m.get("expression") or {}).get("tableau")):
+                continue   # C97L-AG-04b: tds_element writes no field for it, so its ID can't collide
+            nm = tableau_measure_name(ir, t["name"], m["name"])
+            given.setdefault(nm.casefold(), []).append(("%s measure [%s]" % (t["name"], caption(m)), nm))
+    # PR125-R7 (Codex): a column whose own name is 'entity (member.csv)' and Member's entity, renamed by the
+    # rule above, would share one field name, and the relationship would land on whichever Desktop read last. We don't
+    # know Desktop's rule for that, so the export is refused with both columns named, never written ambiguous.
+    dup = ["%s as %r" % (" and ".join(k for k, _f in v), v[0][1]) for v in given.values() if len(v) > 1]
+    if dup:
+        raise ValueError("Tableau export refused: two columns would get the same Tableau field name, so a relationship or "
+                         "reference to one could land on the other: " + "; ".join(dup))
     return out
 
 
@@ -1826,6 +2160,54 @@ def _calc_type(ir, m):
     return "real"
 
 
+def hierarchy_left_out(ir, t, h, dialect):
+    """Why hierarchy h of table t can't be written for the target ('dax' or 'tableau'), or None. The one rule the
+    writers (TMDL, .bim, .tds) and the receipt share (C97L-AG-02, Antigravity: the receipt called a hierarchy native
+    while the writer left it out, or wrote it through a column the file didn't carry)."""
+    kind = "hierarchy" if dialect == "dax" else "drill path"
+    cols = {c["name"]: c for c in t["columns"]}
+    vis = {c["name"] for c in visible_columns(ir, t)}
+    if not h.get("levels"):
+        return "the %s has no levels; left out of the file" % kind
+    missing = [l for l in h["levels"] if l not in cols]
+    if missing:
+        return "level %s is not a column of this table, so the %s is left out of the file" % (", ".join(missing), kind)
+    hidden = [l for l in h["levels"] if l not in vis]
+    if hidden:
+        return "level %s is left out of the file for this audience, so the %s is too" % (", ".join(hidden), kind)
+    foreign = [l for l in h["levels"] if not exportable(cols[l], dialect)]
+    if foreign:
+        return ("level %s is calculated in a language %s can't carry, so it is left out of the file and the %s is too"
+                % (", ".join(foreign), "Power BI" if dialect == "dax" else "Tableau", kind))
+    calc = [l for l in h["levels"] if cols[l].get("calc")] if dialect == "tableau" else []
+    if calc:   # C97L-AG-04c: a calculation isn't owned by a table in a .tds, so the path couldn't be read back here
+        return ("level %s is a Tableau calculation, which no table owns in the file, so the drill path couldn't be read "
+                "back onto this table; left out of the file" % ", ".join(calc))
+    return None
+
+
+def tableau_drill_paths(ir):
+    """The one choice of which hierarchies become Tableau drill paths, shared by the writer and the receipt (C97
+    leftover, Codex's shared-level P2: the writer skipped a second path through a field already used while
+    the receipt called every hierarchy native). A field sits in one drill path only, so in table order the first
+    hierarchy through a field keeps it; a later one is left out. Returns (kept, left_out): kept is [(table, hierarchy)];
+    left_out is [(table, hierarchy, why)], each why naming the reason (and the field and the path that kept it)."""
+    kept, left_out, used = [], [], {}
+    for t in tableau_order(ir):
+        for h in t.get("hierarchies", []):
+            why = hierarchy_left_out(ir, t, h, "tableau")   # before `used`, so a path left out claims no field (C97L-AG-02)
+            clash = [] if why else [l for l in h["levels"] if (t["name"], l) in used]
+            if why:
+                left_out.append((t["name"], h, why))
+            elif clash:   # C97L-AG-04a: each field names the path that kept it
+                left_out.append((t["name"], h, "a Tableau field sits in one drill path only, and %s; left out of the file"
+                                 % "; ".join("%s is already in drill path %r" % (l, used[(t["name"], l)]) for l in clash)))
+            else:
+                used.update({(t["name"], l): h["name"] for l in h["levels"]})
+                kept.append((t["name"], h))
+    return kept, left_out
+
+
 def tds_element(ir, ds_name=None, flavor="modern"):
     """The <datasource> element shared by .tds, .tdsx and .twb, written in the shape Tableau Desktop saves: the
     relation collection with typed CSV column lists, a <cols> map, capability and column metadata records each naming
@@ -1887,7 +2269,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
                 ET.SubElement(rec, tag).text = val
             if c["datatype"] == "string":
                 ET.SubElement(rec, "collation", {"flag": "0", "name": "LEN_RUS"})
-            ET.SubElement(rec, "object-id").text = "[%s]" % objs[t["name"]]
+            ET.SubElement(rec, "object-id").text = _tab_br(objs[t["name"]])   # C97 (Codex): 'east]].csv'
     ET.SubElement(ds, "aliases", {"enabled": "yes"})
     for t in sorted(order, key=lambda x: _rel_name(x).lower()):
         tc = {"caption": t["name"], "datatype": "table", "name": "[__tableau_internal_object_id__].[%s]" % objs[t["name"]],
@@ -1911,7 +2293,11 @@ def tds_element(ir, ds_name=None, flavor="modern"):
                 attrs["default-format"] = fmt_to_tableau(c["format"])
             if c.get("hidden"):
                 attrs["hidden"] = "true"
-            attrs["user:derpy"] = json.dumps(_derpy_payload(c), separators=(",", ":"))
+            pay = _derpy_payload(c)
+            if c.get("calc"):   # C97R3-05: a calculated column says whose it is, or import moved it to the first table
+                pay.update(_calc_column={"table": t["name"], "name": c["name"], "summarize": c.get("summarize"),
+                                         "hidden": bool(c.get("hidden"))})
+            attrs["user:derpy"] = json.dumps(pay, separators=(",", ":"))
             col = ET.SubElement(ds, "column", attrs)
             if c.get("calc") and c["calc"].get("dialect") == "tableau":
                 ET.SubElement(col, "calculation", {"class": "tableau", "formula": c["calc"]["text"]})
@@ -1939,15 +2325,8 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             _desc(col, describe(m, "tableau", omitted_names(ir)))
             if m.get("folder"):
                 folders.setdefault(tableau_folder(m["folder"]), []).append(nm)
-    paths = []
-    used = set()
-    for t in order:
-        vis = {c["name"] for c in visible_columns(ir, t)}
-        for h in t.get("hierarchies", []):
-            levels = [names[(t["name"], l)] for l in h["levels"] if l in vis]
-            if len(levels) == len(h["levels"]) and not used & set(levels):
-                used |= set(levels)
-                paths.append((h["name"], levels))
+    paths = [(h["name"], [names[(tn, l)] for l in h["levels"]]) for tn, h in tableau_drill_paths(ir)[0]]
+    used = {l for _n, levels in paths for l in levels}
     if paths:
         dp = ET.SubElement(ds, "drill-paths")
         for name, levels in paths:
@@ -1970,7 +2349,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
         pr = ET.SubElement(o, "properties", {"context": ""})
         pr.append(_relation(ir, t, cname))
     rels = ET.SubElement(og, "relationships")
-    for r in ir["relationships"]:
+    for r in visible_relationships(ir):
         if not r.get("active", True):
             continue   # Tableau relationships have no inactive state: reported as blocked in the receipt
         rel = ET.SubElement(rels, "relationship")
@@ -2178,6 +2557,7 @@ def receipt(ir, target):
 
     pbi = target == "powerbi"
     lvl = AUDIENCE[ir.get("audience", "internal")]
+    drill_left_out = [] if pbi else tableau_drill_paths(ir)[1]   # Power BI asks hierarchy_left_out per hierarchy below
     for t in ir["tables"]:
         for c in t["columns"]:
             name = "%s.%s" % (t["name"], c["name"])
@@ -2200,15 +2580,24 @@ def receipt(ir, target):
                     "the target shows them as text, not as live cues")
             if c.get("calc") and c["calc"].get("dialect") != ("dax" if pbi else "tableau"):
                 add(name, "blocked", "calculated column written in %s; no translation" % c["calc"]["dialect"])
+        vis_m = {id(x) for x in visible_measures(ir, t)}
         for m in t.get("measures", []):
             name = "%s.[%s]" % (t["name"], caption(m))
             sens = (m.get("derpy") or {}).get("sensitivity") or "internal"
             if AUDIENCE.get(sens, 1) > lvl:
                 add(name, "blocked", "needs the %s audience; left out" % sens)
+            elif id(m) not in vis_m:   # PR130-AG-03 (Antigravity): reported native while every file left it out
+                add(name, "blocked", "reads a column or measure that needs the %s audience; left out" % effective_sensitivity(ir, m))
             elif m.get("formula"):
                 try:
-                    parse_formula(ir, m["formula"])
+                    tree = parse_formula(ir, m["formula"])
                     add(name, "native", "typed formula compiles to %s" % ("DAX" if pbi else "a Tableau calculation"))
+                    if not pbi:
+                        for tn in sorted(_count_rows_tables(tree, ir)):
+                            key, sure = count_key(ir, table(ir, tn))
+                            if key is not None and not sure:
+                                add(name + " row count", "fallback", "Tableau counts %s's rows as COUNT(%s), which skips a row where "
+                                    "%s is empty: %s has no key column the file carries" % (tn, _tab_br(caption(key)), caption(key), tn))
                     g = chasm_tables(ir, m)
                     if pbi and m.get("den_all"):
                         add(name + " denominator", "native", "all-member denominator: CALCULATE(..., REMOVEFILTERS) on the tables only the "
@@ -2234,11 +2623,24 @@ def receipt(ir, target):
                         if st else "held count written into the description only (no held rows with keys to place them)")
                 else:
                     add(name + " result states", "fallback", "Tableau shows NULL vs 0 natively; 'partial' is in the description only")
+        vis_c = {c["name"] for c in visible_columns(ir, t)}
         for h in t.get("hierarchies", []):
-            add("%s hierarchy %s" % (t["name"], h["name"]), "native", "Power BI hierarchy" if pbi else "Tableau drill path")
+            why = hierarchy_left_out(ir, t, h, "dax") if pbi else \
+                next((w for tn, hh, w in drill_left_out if tn == t["name"] and hh is h), None)
+            add("%s hierarchy %s" % (t["name"], h["name"]), "blocked" if why else "native",
+                why or ("Power BI hierarchy" if pbi else "Tableau drill path"))
+    if not pbi and not is_tree(ir):   # per-fact or multi-fact (PR130-R2-AG-04): whatever the split leaves out is named
+        held = {t["name"] for p in tableau_split(ir) for t in p["tables"]}
+        for t in ir["tables"]:
+            if t["name"] not in held:   # PR130-AG-06 (Antigravity): dropped from every data source with no mention
+                add(t["name"], "blocked", "relates to no other table the file carries, so no Tableau data source holds it; "
+                    "left out (relate it to a fact, or export it on its own)")
+    shown = visible_relationships(ir)
     for r in ir["relationships"]:
         name = "%s.%s -> %s.%s" % (r["from_table"], r["from_column"], r["to_table"], r["to_column"])
-        if not r.get("active", True) and not pbi:
+        if r not in shown:
+            add(name, "blocked", "a key column is above the export audience; left out")
+        elif not r.get("active", True) and not pbi:
             add(name, "blocked", "Tableau relationships have no inactive (role-playing) state; left out")
         elif r.get("cross_filter") == "both" and not pbi:
             add(name, "fallback", "Tableau relationships filter both ways by default; the direction setting has no equivalent")
@@ -2435,10 +2837,20 @@ def _import_tom_like(ir, m):
                 ir["inventory"]["opaque"].append({"item": "measure %s.[%s]" % (t["name"], ms["name"]), "why": why,
                                                   "kept": ms["expression"]["dax"]})
     caps = {(t["name"], caption(c)): c["name"] for t in ir["tables"] for c in t["columns"]}
+    # PR125-R7 (Codex): Power BI names are case-insensitive, so an endpoint two columns answer to is held as
+    # unresolved, never resolved to whichever column came last.
+    twins = {}
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            twins[(t["name"], caption(c).casefold())] = twins.get((t["name"], caption(c).casefold()), 0) + 1
     for rj in m.get("relationships", []):
         if rj.get("fromTable") == "DERPY Holds":
             continue
         ft, fc, tt, tc = rj["fromTable"], rj["fromColumn"], rj["toTable"], rj["toColumn"]
+        if twins.get((ft, fc.casefold()), 0) > 1 or twins.get((tt, tc.casefold()), 0) > 1:
+            ir["inventory"]["unresolved"].append({"item": "relationship %s.%s -> %s.%s" % (ft, fc, tt, tc),
+                                                  "why": "more than one column has that name; the relationship is not guessed"})
+            continue
         if (ft, fc) not in caps or (tt, tc) not in caps:
             ir["inventory"]["unresolved"].append({"item": "relationship %s.%s -> %s.%s" % (ft, fc, tt, tc), "why": "column not found"})
             continue
@@ -2459,16 +2871,36 @@ def _import_tom_like(ir, m):
     return ir
 
 
+def _datatable(dax):
+    """The column names and rows of a DATATABLE(...) of strings, read token by token (C97R2-10, Antigravity): a regex over
+    {...} dropped any row whose text held a brace, and a header read up to the next quote split one holding a quote."""
+    cols, rows, depth, row = [], [], 0, None
+    for m in re.finditer(r'"((?:[^"]|"")*)"|([{}])|([A-Za-z_]+)', dax):
+        if m.group(2) == "{":
+            depth += 1
+            row = [] if depth == 2 else row
+        elif m.group(2) == "}":
+            if depth == 2 and row is not None:
+                rows.append(row)
+                row = None
+            depth -= 1
+        elif m.group(1) is not None:
+            v = m.group(1).replace('""', '"')
+            if depth == 0:
+                cols.append(v)
+            elif depth == 2 and row is not None:
+                row.append(v)
+    return cols, rows
+
+
 def _restore_holds(ir, m):
     for tj in m.get("tables", []):
         if tj.get("name") != "DERPY Holds":
             continue
         for p in tj.get("partitions", []):
             src = p.get("source") or {}
-            dax = _join(src.get("expression"))
-            cols = re.findall(r'"([^"]+)",\s*STRING', dax)
-            for rowtxt in re.findall(r"\{([^{}]*)\}", dax.split("{", 1)[1] if "{" in dax else ""):
-                vals = [v.replace('""', '"') for v in re.findall(r'"((?:[^"]|"")*)"', rowtxt)]
+            cols, rows = _datatable(_join(src.get("expression")))
+            for vals in rows:
                 if len(vals) != len(cols):
                     continue
                 row = dict(zip(cols, vals))
@@ -2547,6 +2979,113 @@ def parse_tmdl_folder(folder):
     return parse_tmdl("\n".join(texts))
 
 
+_TMDL_BOOL_FLAGS = frozenset({
+    "isHidden", "isPrivate", "isKey", "isNullable", "isUnique",
+    "isNameInferred", "isDataTypeInferred", "isAvailableInMdx",
+    "isDefaultLabel", "isDefaultImage", "isSimpleMeasure",
+    "keepUniqueRows", "showAsVariationsOnly", "isActive",
+    "relyOnReferentialIntegrity", "isDefault",
+})
+
+
+def _dax_scan(text):
+    """Scan DAX text outside quoted strings, bracketed identifiers, and comments; return (has_open_context, stripped_code)."""
+    par = brc = 0
+    in_brk = False
+    in_block = False
+    out = []
+    i, n = 0, len(text)
+    quote = None
+    while i < n:
+        ch = text[i]
+        if quote:
+            if ch == quote:
+                if i + 1 < n and text[i + 1] == quote:
+                    i += 2
+                    continue
+                out.append(ch)
+                quote = None
+            i += 1
+            continue
+        if in_brk:
+            if ch == "]":
+                if i + 1 < n and text[i + 1] == "]":
+                    i += 2
+                    continue
+                out.append(ch)
+                in_brk = False
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "[":
+            in_brk = True
+            out.append(ch)
+            i += 1
+            continue
+        if (ch == "/" and i + 1 < n and text[i + 1] == "/") or (ch == "-" and i + 1 < n and text[i + 1] == "-"):
+            nl = text.find("\n", i + 2)
+            if nl < 0:
+                break
+            out.append("\n")
+            i = nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end = text.find("*/", i + 2)
+            out.append(" ")
+            if end < 0:
+                in_block = True
+                break
+            i = end + 2
+            continue
+        if ch == "(":
+            par += 1
+        elif ch == ")" and par > 0:
+            par -= 1
+        elif ch == "{":
+            brc += 1
+        elif ch == "}" and brc > 0:
+            brc -= 1
+        out.append(ch)
+        i += 1
+    return (par > 0 or in_brk or brc > 0 or in_block or quote is not None), "".join(out)
+
+
+def _tmdl_bare_flag_continues_dax(expr_so_far):
+    """True when a bare TMDL boolean flag word at depth d+1 continues an incomplete DAX expression
+    (unclosed parens/brackets/braces/comments/strings, immediately after RETURN, or after a trailing
+    DAX operator) rather than starting a TMDL property."""
+    if not expr_so_far:
+        return False
+    open_ctx, cleaned = _dax_scan(expr_so_far)
+    if open_ctx:
+        return True
+    tail = cleaned.rstrip()
+    if re.search(r"\bRETURN\s*$", tail, re.I):
+        return True
+    if re.search(r"(?:&&|\|\||[+\-*/^&=<>!,]|\b(?:IN|NOT))\s*$", tail, re.I):
+        return True
+    return False
+
+
+def _tmdl_is_prop_line(ld, ll, d, obj_kinds, expr_so_far=""):
+    if ld != d + 1:
+        return False
+    if ll.startswith("///"):
+        return True
+    if ll.partition(" ")[0] in obj_kinds and not ll.startswith(ll.partition(" ")[0] + ":"):
+        return True
+    if re.match(r"^[A-Za-z][A-Za-z0-9_]*:(?!=)", ll):
+        return True
+    m = re.match(r"^([A-Za-z][A-Za-z0-9_]*)[ \t]*$", ll)
+    if not (m and m.group(1) in _TMDL_BOOL_FLAGS):
+        return False
+    return not _tmdl_bare_flag_continues_dax(expr_so_far)
+
+
 def parse_tmdl(text):
     """Parse TMDL text into the TOM-like dict import_bim() reads. Indentation is tabs (or 4 spaces) per level."""
     lines = text.replace("\r\n", "\n").split("\n")
@@ -2589,6 +3128,46 @@ def parse_tmdl(text):
                 if expr.strip() in ("", "```"):
                     expr, i = _read_block(lines, i + 1, d, fenced=expr.strip() == "```")
                     i -= 1
+                elif word in ("measure", "column", "expression", "calculationItem"):
+                    # C118-F01: multi-line DAX starting on the '=' line (incl. bare DAX words like RETURN/Total
+                    # and blank lines inside the expression, while stopping at genuine TMDL properties/flags).
+                    k_next = i + 1
+                    while k_next < len(lines) and not lines[k_next].strip():
+                        k_next += 1
+                    if k_next < len(lines):
+                        nd, nl = depth(lines[k_next])
+                        starts_cont = (
+                            nd >= d + 2
+                            or (nd == d + 1 and not _tmdl_is_prop_line(nd, nl, d, obj_kinds, expr))
+                            or (nd == d and nl[0] in ")]}" and nl.partition(" ")[0] not in obj_kinds)
+                        )
+                        if starts_cont:
+                            cont = [expr]
+                            j = i + 1
+                            while j < len(lines):
+                                if not lines[j].strip():
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                ld, ll = depth(lines[j])
+                                if ld >= d + 2:
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                if ld == d + 1 and not _tmdl_is_prop_line(ld, ll, d, obj_kinds, "\n".join(cont)):
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                if ld == d and ll[0] in ")]}" and ll.partition(" ")[0] not in obj_kinds:
+                                    cont.append(lines[j])
+                                    j += 1
+                                    continue
+                                break
+                            while cont and not cont[-1].strip():
+                                cont.pop()
+                                j -= 1
+                            expr = "\n".join([cont[0].strip()] + _dedent(cont[1:]).split("\n")) if len(cont) > 1 else cont[0].strip()
+                            i = j - 1
             o = {"name": name}
             if pending_desc:
                 o["description"] = "\n".join(pending_desc)
@@ -2636,8 +3215,29 @@ def parse_tmdl(text):
             key = key.strip()
             o = parent[2]
             if key == "source" and parent[1] == "partition":
-                block, i = _read_block(lines, i + 1, d, fenced=val == "```")
-                o["source"]["expression"] = block if not val or val == "```" else val
+                if not val or val == "```":
+                    block, i = _read_block(lines, i + 1, d, fenced=val == "```")
+                    o["source"]["expression"] = block
+                else:
+                    # C118-F01: same-line `source = let` followed by deeper M lines (and `in` at depth d)
+                    cont = [val]
+                    j = i + 1
+                    while j < len(lines):
+                        if not lines[j].strip():
+                            cont.append(lines[j])
+                            j += 1
+                            continue
+                        ld, ll = depth(lines[j])
+                        if ld > d or (ld == d and ll.strip() == "in"):
+                            cont.append(lines[j])
+                            j += 1
+                            continue
+                        break
+                    while cont and not cont[-1].strip():
+                        cont.pop()
+                        j -= 1
+                    o["source"]["expression"] = "\n".join([cont[0]] + _dedent(cont[1:]).split("\n")) if len(cont) > 1 else cont[0]
+                    i = j
                 continue
             if key in ("expression",) and val in ("", "```"):
                 block, i = _read_block(lines, i + 1, d, fenced=val == "```")
@@ -2788,14 +3388,24 @@ def import_tableau(path_or_text, path=None):
              "source": _tab_source(r)}
         tables[oid] = t
         ir["tables"].append(t)
-    names = {}
+    names, twin_locals, seen_locals = {}, set(), set()   # PR125-R7: a field name two records carry is never a join's end
     local_types = {}
     mr = conn.findall("metadata-records/metadata-record") if conn is not None else []
     for rec in mr:
         if rec.get("class") != "column":
             continue
         g = lambda tag: (rec.find(tag).text if rec.find(tag) is not None else None)
-        oid = _unbr(g("object-id") or "")
+        # C97 (Codex): an object named 'east]].csv' went out as '[east]].csv_X]', decoded to 'east].csv_X',
+        # missed the graph and became a third table. Read the decoded ID, and the literal interior (files written
+        # before ']' was doubled); when both name different objects, the record is held, not guessed.
+        raw_oid = g("object-id") or ""
+        cands = {x for x in (_unbr(raw_oid), raw_oid[1:-1] if raw_oid.startswith("[") and raw_oid.endswith("]") else None)
+                 if x is not None and x in objects}
+        if len(cands) > 1:
+            ir["inventory"]["unresolved"].append({"item": "column %s" % (g("local-name") or g("remote-name")),
+                                                  "why": "its object-id names two objects; the column is not guessed"})
+            continue
+        oid = cands.pop() if cands else _unbr(raw_oid)
         parent = g("parent-name")
         t = tables.get(oid)
         if t is None:
@@ -2810,13 +3420,49 @@ def import_tableau(path_or_text, path=None):
         c = {"name": g("remote-name") or local, "source_column": g("remote-name"),
              "datatype": _FROM_TAB.get(local_types[local], "string")}
         t["columns"].append(c)
+        if local.casefold() in seen_locals:   # PR125-R9-AG-01 (antigravity): casefold, as the export and BIM import do
+            twin_locals.add(local.casefold())
+        seen_locals.add(local.casefold())
         names[local] = (t["name"], c["name"])
         ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
     if not ir["tables"]:
         ir["tables"].append({"name": name, "columns": [], "measures": [], "hierarchies": [], "source": {"kind": "unknown"}})
     calcs = []
+    # C97 leftover (Codex, calc-id P2): two <column> fields of one name (a physical column and a calculation
+    # whose generated ID it matches) put the calculation's settings on the column, lost the measure and crashed the
+    # folder step. Both are held before either's settings apply; the name is dropped, so nothing refers to it by guess.
+    # C97L-AG-01 (Antigravity): Desktop writes no <column> for a physical column nobody edited, only its metadata
+    # record, so a calculation of that name is a twin too. C97L-AG-03: names are compared casefolded, as the export and
+    # the metadata-record twins are, and a <column> without a name is held on its own, never compared.
+    fields = [col for col in ds.findall("column") if col.get("datatype") != "table"]
+    spelled, twin_fields = {}, set()
+    for col in fields:
+        if col.get("name"):
+            spelled.setdefault(_unbr(col.get("name")).casefold(), []).append(_unbr(col.get("name")))
+    for col in fields:
+        if col.get("name") and col.find("calculation") is not None:
+            key = _unbr(col.get("name")).casefold()
+            local = [k for k in names if k.casefold() == key]
+            if local:   # a calculation and a physical column (with or without its own <column>)
+                twin_fields.add(key)
+                spelled[key] += local
+    twin_fields |= {key for key, v in spelled.items() if len(v) > 1}
+    for key in sorted(twin_fields):
+        for k in [k for k in names if k.casefold() == key]:
+            names.pop(k)
+        ir["inventory"]["unresolved"].append({"item": "field [%s]" % " / ".join(sorted(set(spelled[key]))),
+                                              "why": "two fields in the file share this name (a column and a calculation, or "
+                                              "two of either; case doesn't count); neither one's settings are applied and "
+                                              "references to it are not guessed"})
+    pay_folder = {}   # the folder each column's DERPY payload remembers (C97R3-05: _restore dropped it)
     for col in ds.findall("column"):
+        if not col.get("name"):
+            ir["inventory"]["unresolved"].append({"item": "column without a name", "why": "a <column> in the file has no "
+                                                  "name, so nothing can refer to it; left out"})
+            continue
         nm = _unbr(col.get("name"))
+        if nm.casefold() in twin_fields:
+            continue
         pay = json.loads(col.get("{http://www.tableausoftware.com/xml/user}derpy")) if col.get("{http://www.tableausoftware.com/xml/user}derpy") else None
         desc = "".join(r.text or "" for r in col.iter("run")) if col.find("desc") is not None else None
         calc = col.find("calculation")
@@ -2837,7 +3483,7 @@ def import_tableau(path_or_text, path=None):
             c["hidden"] = col.get("hidden") == "true"
             al = col.find("aliases")
             if al is not None:
-                c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
+                c["value_labels"] = {_alias_key_read(a.get("key")): a.get("value") for a in al.findall("alias")}
             # Desktop can override the source metadata on the field itself.
             native = local_types[nm]
             declared = col.get("datatype")
@@ -2854,6 +3500,8 @@ def import_tableau(path_or_text, path=None):
                 ir["inventory"]["unresolved"].append({
                     "item": "column %s.%s" % (t["name"], c["name"]),
                     "why": "DERPY date hint conflicts with Tableau type %s, kept native type" % native})
+            if (pay or {}).get("folder"):
+                pay_folder[(t["name"], c["name"])] = pay["folder"]
             _restore(c, pay, desc)
             if not c.get("caption") or c["caption"] == c["name"]:
                 c.pop("caption", None)
@@ -2865,10 +3513,30 @@ def import_tableau(path_or_text, path=None):
             ir["inventory"]["unresolved"].append({"item": "column [%s]" % nm, "why": "declared but not in the metadata records"})
     home = ir["tables"][0]
     for col, nm, pay, desc, formula in calcs:
+        own = (pay or {}).pop("_calc_column", None)
+        if own and isinstance(own, dict) and any(x["name"] == own.get("table") for x in ir["tables"]):
+            # a calculated column goes back to its own table as a column, with its metadata (C97R3-05, Antigravity: a
+            # numeric one came back as a measure on the first table, a dimension one lost folder, hidden and labels)
+            ot = table(ir, own["table"])
+            cc = {"name": own.get("name") or col.get("caption") or nm, "caption": col.get("caption") or None,
+                  "datatype": _FROM_TAB.get(col.get("datatype"), "string"), "calc": {"dialect": "tableau", "text": formula},
+                  "format": _tableau_format(ir, col, pay, nm), "hidden": col.get("hidden") == "true" or bool(own.get("hidden")),
+                  "summarize": own.get("summarize")}
+            pf = (pay or {}).get("folder")
+            _restore(cc, pay, desc)
+            if pay and pay.get("datatype") is None and cc.get("datatype") is None:
+                cc["datatype"] = "string"
+            if pf:
+                pay_folder[(ot["name"], cc["name"])] = pf
+            if not cc.get("caption") or cc["caption"] == cc["name"]:
+                cc.pop("caption", None)
+            ot["columns"].append(cc)
+            names[nm] = (ot["name"], cc["name"])
+            continue
         ms = {"name": col.get("caption") or nm, "expression": {"tableau": formula},
               "format": _tableau_format(ir, col, pay, nm), "hidden": col.get("hidden") == "true"}
         _restore(ms, pay, desc)
-        names[nm] = ("measure", ms["name"])
+        names[nm] = (MEASURE, ms["name"])
         if col.get("role") == "measure":
             home["measures"].append(ms)
         else:
@@ -2899,17 +3567,24 @@ def import_tableau(path_or_text, path=None):
         hit = names.get(nm)
         if not hit:
             continue
-        if hit[0] == "measure":
+        if hit[0] is MEASURE:
             for t in ir["tables"]:
                 for ms in t["measures"]:
                     if ms["name"] == hit[1]:
                         ms["folder"] = fname
         else:
             c = column(table(ir, hit[0]), hit[1])
-            c["folder"] = (c.get("derpy") or {}).get("_folder") or fname
+            pf = pay_folder.get(hit)
+            # the remembered path where Tableau shows its one-level form of it; Tableau's own folder where moved there
+            c["folder"] = (c.get("derpy") or {}).get("_folder") or (pf if pf and tableau_folder(pf) == fname else fname)
+    for (tn, cn), pf in pay_folder.items():   # a drill-path field isn't in folders-common: its folder is the payload's
+        if (tn, cn) not in {names.get(n) for n in folder_of}:
+            c = column(table(ir, tn), cn)
+            if c is not None and not c.get("folder"):
+                c["folder"] = pf
     for dp in ds.findall("drill-paths/drill-path"):
         levels = [names.get(_unbr(f.text)) for f in dp.findall("field")]
-        if levels and all(l and l[0] != "measure" for l in levels) and len({l[0] for l in levels}) == 1:
+        if levels and all(l and l[0] is not MEASURE for l in levels) and len({l[0] for l in levels}) == 1:
             table(ir, levels[0][0])["hierarchies"].append({"name": dp.get("name"), "levels": [l[1] for l in levels], "folder": None})
         else:
             ir["inventory"]["unresolved"].append({"item": "drill path %s" % dp.get("name"), "why": "levels span tables or are unresolved"})
@@ -2925,9 +3600,17 @@ def import_tableau(path_or_text, path=None):
             if ex is None or ex.get("op") != "=" or len(ends) != 2:
                 ir["inventory"]["opaque"].append({"item": "relationship", "why": "not a single equality; kept out"})
                 continue
+            if twin_locals & {_unbr(e).casefold() for e in ends}:
+                ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends),
+                                                      "why": "more than one field has that name; the relationship is not guessed"})
+                continue
             a, b = names.get(_unbr(ends[0])), names.get(_unbr(ends[1]))
             if not a or not b:
                 ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends), "why": "field not found"})
+                continue
+            if a[0] is MEASURE or b[0] is MEASURE:
+                ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends),
+                                                      "why": "an end is a calculated field, not a column"})
                 continue
             ir["relationships"].append({"from_table": a[0], "from_column": a[1], "to_table": b[0], "to_column": b[1],
                                         "cardinality": "many_to_one", "active": True, "cross_filter": "single"})
@@ -2944,7 +3627,7 @@ def _home_measures(ir):
             f = ms.get("formula") or ""
             m = re.search(r"\(([^().\[\]]+)\.", f) or re.search(r"count_rows\(([^)]+)\)", f)
             if not m and f.startswith("ratio(["):
-                ref = re.match(r"ratio\(\[([^\]]+)\]", f).group(1)
+                ref = _unbr(_split_args(f[len("ratio("):-1], nest=True)[0])   # C97R2-12: a name holding ']' ('paid [USD]')
                 home = next((x for x in ir["tables"] for y in x["measures"] if y["name"] == ref), None)
                 m = home and type("M", (), {"group": lambda self, i, n=home["name"]: n})()
             if m and m.group(1) != t["name"] and any(x["name"] == m.group(1) for x in ir["tables"]):
@@ -3029,12 +3712,17 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
     _check_pbi_names(ir)   # a newline in a name would end a // comment line and run the rest as a query
     os.makedirs(out_dir, exist_ok=True)
     dax, sql = [], []
+    # C97R2-06 (Antigravity): the pack reads what the export audience reads, like every other output: restricted columns
+    # and relationships through them are left out, never queried
+    rels = [r for r in ir["relationships"]
+            if column(table(ir, r["from_table"]), r["from_column"]) in visible_columns(ir, table(ir, r["from_table"]))
+            and column(table(ir, r["to_table"]), r["to_column"]) in visible_columns(ir, table(ir, r["to_table"]))]
     for t in ir["tables"]:
-        for c in t["columns"]:
+        for c in visible_columns(ir, t):
             if c.get("calc"):
                 continue
             tq = _qt(t["name"])
-            is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in ir["relationships"])
+            is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in rels)
             ctop = max(top, 500) if is_key else top   # a dimension's keys: gather them all, so synthetic facts can use them
             ref = tq + _dax_col(caption(c))
             head = '"tbl", "%s", "col", "%s"' % (t["name"].replace('"', '""'), c["name"].replace('"', '""'))
@@ -3074,7 +3762,7 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
                          "FROM %s GROUP BY %s ORDER BY COUNT(*) DESC %s) AS top_values"
                          % (lit(t["name"]), lit(c["name"]), col, tbl, col, lim))
             sql.append("-- %s.%s\n%s;\n" % (t["name"], c["name"], "\nUNION ALL\n".join(q)))
-    for r in ir["relationships"]:
+    for r in rels:
         ft, fc = table(ir, r["from_table"]), column(table(ir, r["from_table"]), r["from_column"])
         tt, tc = table(ir, r["to_table"]), column(table(ir, r["to_table"]), r["to_column"])
         head = '"tbl", %s, "col", %s' % (_dax_str(ft["name"]), _dax_str(fc["name"]))
@@ -3409,9 +4097,7 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
          "measures": [meas("paid", "sum(Claim.paid_v)", "currency:USD:2", ), meas("allowed", "sum(Claim.allowed_v)", "currency:USD:2"),
                       meas("billed", "sum(Claim.billed_v)", "currency:USD:2"), meas("claim_events", "sum(Claim.counts_v)", "integer"),
                       meas("pmpm", "ratio([paid], [mm_any])", "currency:USD:2"),
-                      meas("per_1000", "ratio([claim_events], [mm_any])", "decimal:1",
-                           _dax="DIVIDE(([Claims (settled)] + 0) * 12000, [Member months (any day)])",
-                           _tableau="([%s] * 12000) / ([%s])")],
+                      meas("per_1000", "ratio([claim_events], [mm_any], 12000)", "decimal:1")],
          "hierarchies": [],
          "rows": [{"chain": r["chain"], "member_key": r.get("member_key"), "payer": r["payer"], "provider": r.get("provider"),
                    "svc_month": r["svc_month"], "paid_month": r.get("paid_month"), "bill_kind": r.get("bill_kind"), "status": r.get("status"),
@@ -3447,8 +4133,6 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                            pairings=[], how_to_use=[], breaks=[],
                            caveats=["Not a per-specialty-member rate: the denominator is every member in scope."])
         claim["measures"].insert(claim["measures"].index(b0) + 1, mc)
-    pm = next(m for m in claim["measures"] if m["name"] == "per_1000")
-    pm["_tableau"] = pm["_tableau"] % (tableau_measure_name(ir, "Claim", "claim_events"), tableau_measure_name(ir, "Member month", "mm_any"))
     for m in claim["measures"]:
         if m["name"] in ("paid", "allowed", "billed", "claim_events", "pmpm", "pmpm_allmm") and m["derpy"].get("holds"):
             m["derpy"]["hold_attr"] = "claim chain"
@@ -3515,6 +4199,21 @@ def _studio_ctx(o, f, paths, ctx, pairs, meanings, holds):
         o["value_labels"] = meanings[f["id"]]
 
 
+def _semantic_holds(export, kind=None):
+    """{attribute: open holds} from export_model's hold_counts, summed over codes (C97R2-05, Antigravity: rows carry n;
+    reading count dropped every hold, and one code per attribute overwrote the others). Given `kind`, only that kind's
+    rows count (C97R3-04: member's holds on stage_code aren't claim's); a row with no kind, from an older export, counts
+    for every kind."""
+    out = {}
+    for h in export.get("hold_counts", []):
+        if kind is not None and isinstance(h, dict) and h.get("kind") not in (None, "", kind):
+            continue
+        if isinstance(h, dict) and (h.get("attr") or h.get("field")):
+            a = h.get("attr") or h.get("field")
+            out[a] = out.get(a, 0) + int(h.get("n", h.get("count")) or 0)
+    return out
+
+
 def ir_from_semantic(export, audience="internal"):
     """kernel/semantic_layer.export_model() -> IR (one table per entity kind, measures from local.sem.aggregation)."""
     ir = new_ir("DERPYBase semantic model", audience=audience, origin={"kind": "derpy", "generated_from": export.get("generated_from")})
@@ -3531,56 +4230,130 @@ def ir_from_semantic(export, audience="internal"):
     pairs = {}
     for p in export.get("pairings", []):
         pairs.setdefault(p["from_field"], []).append({"kind": p["kind"], "to": p["to_field"], "reason": p["reason"]})
-    holds = {h.get("attr") or h.get("field"): h.get("count") for h in export.get("hold_counts", []) if isinstance(h, dict)}
     for kind, fs in sorted(kinds.items()):
+        holds = _semantic_holds(export, kind)
         t = {"name": kind, "columns": [{"name": "entity", "datatype": "string", "caption": "%s key" % kind, "hidden": True}],
              "measures": [], "hierarchies": [], "source": {"kind": "csv", "file": "%s.csv" % kind}}
-        seen = set()
+        # C97R3-04: one column per stored attribute (the kind's CSV and the M query name columns by attribute), named
+        # casefold-uniquely. Dimensions claim their attribute first, so a measure over the same attribute sums the
+        # dimension's column whichever sorts first; a field that can't have a column of its own is listed, never dropped.
+        taken, col_of, cname, skipped = {"entity"}, {"entity": "entity"}, {}, {}
+        # A hidden column several measures sum takes the narrowest of their sensitivities, settled before any of them
+        # makes it (PR 130 review, Codex CB03: public and restricted sums of one attribute gave the column the first
+        # one's, so the list order decided whether the public file showed the attribute)
+        msens, dim_of = {}, {}
         for f in fs:
+            if f["role"] == "measure":
+                msens.setdefault(f["source_attr"], set()).add(f.get("sensitivity") or "internal")
+            elif f["source_attr"].casefold() != "entity":
+                dim_of.setdefault(f["source_attr"], f)   # the dimension that claims the column (first, as below)
+        for src, ss in sorted(msens.items()):
+            if len(ss) > 1:
+                order = ", ".join(sorted(ss, key=lambda x: AUDIENCE.get(x, 1)))
+                d = dim_of.get(src)
+                # PR130-R2-AG-04 (Antigravity): with a dimension on the attribute, the measures sum ITS column
+                why = ("the measures that sum it carry different sensitivities (%s); they sum dimension %s's column, which "
+                       "keeps that dimension's sensitivity (%s)" % (order, d["field"], d.get("sensitivity") or "internal")) if d else \
+                      ("the measures that sum it carry different sensitivities (%s); the column takes the narrowest until "
+                       "they agree" % order)
+                ir["inventory"]["unresolved"].append({"item": "column %s.%s sensitivity" % (kind, src), "why": why})
+        # PR125-R7 (Codex): Power BI names a column by its caption, so captions are casefold-unique too, and a
+        # hidden column (whose caption is its name) takes a name no caption holds: two 'Ref' labels, or a label
+        # 'member_id_2' beside a join column member_id_2, wrote two same-named columns and reimport joined the wrong one.
+        caps, cap_of = {("%s key" % kind).casefold()}, {}
+
+        def free(name, also=()):
+            n, i = name, 2
+            while n.casefold() in taken or n.casefold() in also:
+                n, i = "%s_%d" % (name, i), i + 1
+            taken.add(n.casefold())
+            return n
+
+        def free_cap(label):
+            n, i = label, 2
+            while n.casefold() in caps:
+                n, i = "%s_%d" % (label, i), i + 1
+            caps.add(n.casefold())
+            return n
+        for f in fs:
+            src = f["source_attr"]
+            if f["role"] == "measure":
+                continue
+            if src.casefold() == "entity":
+                skipped[f["field"]] = "it reads a stored attribute named entity, which the %s key column already carries" % kind
+            elif src in col_of:
+                skipped[f["field"]] = "it reads %s, which column %s already carries" % (src, col_of[src])
+            else:
+                col_of[src] = cname[f["field"]] = free(f["field"])
+                cap_of[f["field"]] = free_cap(f["label"] or f["field"])
+        for f in fs:
+            src = f["source_attr"]
+            if f["field"] in skipped:
+                ir["inventory"]["unresolved"].append({"item": "field %s.%s" % (kind, f["field"]), "why": skipped[f["field"]]})
+                continue
             notes = ctx.get("field:" + f["field"], [])
             derpy = {"unit": f.get("unit"), "sensitivity": f.get("sensitivity"), "origin": f.get("origin"), "approval": f.get("approval"),
                      "how_to_use": [n["text"] for n in notes if n["kind"] == "how_to_use"],
                      "caveats": [n["text"] for n in notes if n["kind"] == "caveat"],
                      "breaks": [n["text"] for n in notes if n["kind"] == "breaks"],
-                     "pairings": pairs.get(f["field"], []), "holds": holds.get(f["source_attr"]) or None,
-                     "hold_attr": f["source_attr"]}
+                     "pairings": pairs.get(f["field"], []), "holds": holds.get(src) or None,
+                     "hold_attr": src}
             if f["role"] == "measure":
-                src = f["source_attr"]
-                if src not in seen:
-                    seen.add(src)
-                    t["columns"].append({"name": src, "datatype": "decimal" if f["aggregation"] == "sum" else "string", "hidden": True,
-                                         "summarize": "sum" if f["aggregation"] == "sum" else "none"})
+                if src.casefold() == "entity":
+                    ir["inventory"]["unresolved"].append({"item": "field %s.%s" % (kind, f["field"]), "why":
+                                                          "it reads a stored attribute named %s, which the %s key column already carries" % (src, kind)})
+                    continue
+                if src not in col_of:
+                    col_of[src] = free(src, caps)
+                    caps.add(col_of[src].casefold())
+                    c = {"name": col_of[src], "datatype": "decimal" if f["aggregation"] == "sum" else "string", "hidden": True,
+                         "summarize": "sum" if f["aggregation"] == "sum" else "none",
+                         # as readable as its measure: with no sensitivity it read as internal, so a public file kept the
+                         # measure and left out the column it sums (C97R3-02's broken reference; now the measure is refused)
+                         "derpy": {"sensitivity": max(msens[src], key=lambda x: AUDIENCE.get(x, 1))}}
+                    if col_of[src] != src:
+                        c["source_column"] = src
+                    t["columns"].append(c)
                 agg = {"sum": "sum", "count_distinct": "count_distinct"}.get(f["aggregation"])
                 t["measures"].append({"name": f["field"], "caption": f["label"] or f["field"], "description": f.get("meaning"),
-                                      "folder": paths.get(f["field"]), "formula": "%s(%s.%s)" % (agg, kind, src) if agg else None,
+                                      "folder": paths.get(f["field"]), "formula": "%s(%s.%s)" % (agg, kind, col_of[src]) if agg else None,
                                       "format": "currency:USD:2" if f.get("unit") == "USD" else "integer", "derpy": derpy})
             else:
-                if f["source_attr"] in seen:
-                    continue
-                seen.add(f["source_attr"])
-                t["columns"].append({"name": f["field"], "source_column": f["source_attr"], "caption": f["label"] or f["field"],
+                if cname[f["field"]] != f["field"]:
+                    derpy["field"] = f["field"]     # the field's own name, where a key or another field held it
+                t["columns"].append({"name": cname[f["field"]], "source_column": src, "caption": cap_of[f["field"]],
                                      "datatype": {"date": "date", "decimal": "decimal", "integer": "int64"}.get(f.get("datatype"), "string"),
                                      "description": f.get("meaning"), "folder": paths.get(f["field"]),
                                      "value_labels": vals.get(f["field"]), "derpy": derpy})
-        cols = {c["name"] for c in t["columns"]}
-        ups = {f["field"]: [p for p in (f.get("hierarchy_parent") or "").split("|") if p in cols] for f in fs if f["field"] in cols}
+        ups = {cname[f["field"]]: [cname[p] for p in (f.get("hierarchy_parent") or "").split("|") if p in cname]
+               for f in fs if f["field"] in cname}
 
         def chains(leaf, seen=()):   # every root-to-leaf path through the hierarchy_parent rows (a day has a week and a month path)
             ps = [p for p in ups.get(leaf, []) if p not in seen]
             return [c + [leaf] for p in ps for c in chains(p, seen + (leaf,))] or [[leaf]]
         has_child = {p for v in ups.values() for p in v}
         for f in fs:
-            if ups.get(f["field"]) and f["field"] not in has_child:
-                for levels in chains(f["field"]):
+            leaf = cname.get(f["field"])
+            if ups.get(leaf) and leaf not in has_child:
+                for levels in chains(leaf):
                     t["hierarchies"].append({"name": " > ".join(levels), "levels": levels})
         ir["tables"].append(t)
     for r in export.get("relationships", []):
         if r.get("role") or r["from_kind"] not in kinds or r["to_kind"] not in kinds:
             continue
         ft = table(ir, r["from_kind"])
-        if not any(c["name"] == r["join_from"] or c.get("source_column") == r["join_from"] for c in ft["columns"]):
-            ft["columns"].append({"name": r["join_from"], "datatype": "string", "hidden": True})
-        fc = next(c for c in ft["columns"] if c["name"] == r["join_from"] or c.get("source_column") == r["join_from"])
+        # PR125-R5-AG-01: join on the column that reads the join attribute (a column's own name only counts when it has
+        # no source_column). A new join column gets a name casefold-unique among the names and captions (its caption is its
+        # name, and Power BI names a column by caption: PR125-R7), so it never doubles a field's column.
+        fc = next((c for c in ft["columns"] if (c.get("source_column") or c["name"]) == r["join_from"]), None)
+        if fc is None:
+            have, n, i = {x.casefold() for c in ft["columns"] for x in (c["name"], caption(c))}, r["join_from"], 2
+            while n.casefold() in have:
+                n, i = "%s_%d" % (r["join_from"], i), i + 1
+            fc = {"name": n, "datatype": "string", "hidden": True}
+            if n != r["join_from"]:
+                fc["source_column"] = r["join_from"]
+            ft["columns"].append(fc)
         ir["relationships"].append({"from_table": r["from_kind"], "from_column": fc["name"], "to_table": r["to_kind"],
                                     "to_column": "entity", "cardinality": "many_to_one", "active": True, "cross_filter": "single"})
     return ir
@@ -3622,16 +4395,49 @@ def evaluate(ir, measure, by=None):
                 idx.setdefault(_hkey(x.get(col)), x)
         return by_key[col]
 
+    hop_index, paths = {}, {}
+
+    def path_to(fact):
+        """The active many-to-one hops from `fact` to the dimension table, shortest first (C97R3-03, Antigravity: one
+        hop only, so Claim -> Provider -> Clinic raised 'Claim doesn't reach Clinic.region')."""
+        if fact not in paths:
+            prev, todo = {fact: None}, [fact]
+            while todo and bt["name"] not in prev:
+                nxt = []
+                for n in todo:
+                    for r in _rels(ir):
+                        if r["from_table"] == n and r.get("active", True) and r["to_table"] not in prev:
+                            prev[r["to_table"]] = r
+                            nxt.append(r["to_table"])
+                todo = nxt
+            if bt["name"] not in prev:
+                raise ValueError("%s doesn't reach %s" % (fact, by))
+            hops, n = [], bt["name"]
+            while prev[n] is not None:
+                hops.insert(0, prev[n])
+                n = prev[n]["from_table"]
+            paths[fact] = hops
+        return paths[fact]
+
+    def hop_rows(tname, col):
+        if (tname, col) not in hop_index:
+            idx = hop_index[(tname, col)] = {}
+            for x in table(ir, tname).get("rows") or []:
+                idx.setdefault(_hkey(x.get(col)), x)
+        return hop_index[(tname, col)]
+
     def path_value(fact, row):
         if not by:
             return None
         if fact["name"] == bt["name"]:
             return row.get(bc["name"])
-        for r in ir["relationships"]:
-            if r["from_table"] == fact["name"] and r["to_table"] == bt["name"] and r.get("active", True):
-                hit = dim_index(r["to_column"]).get(_hkey(row.get(r["from_column"])))
-                return hit.get(bc["name"]) if hit else None
-        raise ValueError("%s doesn't reach %s" % (fact["name"], by))
+        hops = path_to(fact["name"])
+        for i, r in enumerate(hops):
+            idx = dim_index(r["to_column"]) if i == len(hops) - 1 else hop_rows(r["to_table"], r["to_column"])
+            row = idx.get(_hkey(row.get(r["from_column"])))
+            if row is None:
+                return None
+        return row.get(bc["name"])
 
     def group_rows(fact, g):
         if fact["name"] not in by_group:
@@ -3647,7 +4453,7 @@ def evaluate(ir, measure, by=None):
             return calc(parse_formula(ir, sub["formula"]), g)
         if op == "ratio":
             a, b2 = calc(node["args"][0], g), calc(node["args"][1], None if node is tree and den_all else g)
-            return None if not b2 else (a or 0) / b2   # a denominator with no numerator rows is a real 0 (DAX: '+ 0')
+            return None if not b2 else (a or 0) * node.get("scale", 1) / b2   # a denominator with no numerator rows is a real 0 (DAX: '+ 0')
         fact = table(ir, node["table"])
         rows = list(fact.get("rows") or []) if g is None or not by else group_rows(fact, g)
         if op == "count_rows":

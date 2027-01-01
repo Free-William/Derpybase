@@ -32,6 +32,13 @@ class Escape(unittest.TestCase):
     def test_script_any_case(self):
         self.assertEqual(P.script("a='</SCRIPT>';b='</Script'"), "a='<\\/SCRIPT>';b='<\\/Script'")
 
+    def test_script_refuses_comment_then_script(self):
+        for text in ("<!--<script>", "a<!--b\nconst label = '<ScRiPt >';"):
+            with self.subTest(text=text), self.assertRaisesRegex(SystemExit, "widget.js"):
+                P.script(text, source="widget.js")
+        for text in ("a<!--b", "'<script>'", "'<script>'; a<!--b"):
+            self.assertEqual(P.script(text), text)
+
     def test_write_uses_lf(self):
         p = os.path.join(tempfile.mkdtemp(), "p.html")
         P.write(p, "a\nb\n")
@@ -84,6 +91,13 @@ class Slots(unittest.TestCase):
         with open(p, "w", encoding="utf-8") as f:
             f.write("marker,kind,sources,join,why\n" + body)
         return p
+
+    def test_script_checks_joined_sources(self):
+        P.write(os.path.join(self.d, "x.js"), "a<!--b")
+        P.write(os.path.join(self.d, "y.js"), "const label = '<SCRIPT>';")
+        slots = self.slots("/*JS*/,script,x.js|y.js,nl,code\n")
+        with self.assertRaisesRegex(SystemExit, "x[.]js.*y[.]js"):
+            P.build(os.path.join(self.d, "t.html"), slots)
 
     def test_every_kind(self):
         p = self.slots("/*CSS*/,text,a.css|b.css,,styles\n/*JS*/,script,x.js|y.js,nl,code\n/*M*/,json,m.json,,data\n/*F*/,fn,f,,computed\n")

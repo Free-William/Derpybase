@@ -3,7 +3,7 @@ name: rights
 
 on:
   pull_request:
-    paths: ["modules/rights/**", "kernel/derpybase_mini.py", ".github/workflows/rights.yml"]
+    paths: ["modules/rights/**", "kernel/derpybase_mini.py", "tools/mutate/**", ".github/workflows/rights.yml"]
   push:
     branches: [master]
     paths: ["modules/rights/**"]
@@ -15,7 +15,7 @@ permissions:
 jobs:
   rights:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40   # 85 deliberate breaks, each running both test files: about 11 minutes on a laptop
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,6 +29,6 @@ jobs:
       - name: Tests (TOM included)
         env:
           DERPY_TOMCHECK: tools/bi-check/tomcheck/bin/Release/net8.0/tomcheck.dll
-        run: python -m unittest modules/rights/test_rights.py
+        run: python -m unittest modules/rights/test_rights.py modules/rights/test_rights_c86.py
       - name: Deliberate breaks
         run: python modules/rights/mutate.py

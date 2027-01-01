@@ -31,6 +31,8 @@ jobs:
           node --version
       - name: Metal checks
         run: python modules/derpish/findings/metal/test_metal.py
+      - name: C53 scalar and pile correctness
+        run: python modules/derpish/test_c53_correctness.py
       - name: Keep and count replay the rows the lanes could not decide (C, Rust, DuckDB)
         run: python modules/derpish/findings/metal/test_keep_count.py
       - name: WebGPU (WGSL) and NPU (ONNX) rungs still generate from the rows
@@ -41,7 +43,7 @@ jobs:
         working-directory: modules/derpish/findings/metal
         run: node test_compare_tiles.cjs
       - name: Derpish Kernel fork (gate as rows vs the reference kernel)
-        run: python modules/derpish/findings/kernel/test_dkernel.py 150
+        run: python modules/derpish/findings/kernel/test_dkernel.py
       - name: On-the-fly chooser (rungs and rules as rows)
         run: python modules/derpish/findings/choose/test_choose.py
 

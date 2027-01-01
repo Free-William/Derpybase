@@ -16,6 +16,36 @@ class Gen(unittest.TestCase):
         self.assertNotIn('Command::new("cmd")', body)
         self.assertIn("FileProtocolHandler", body)
 
+    def test_audit3_pages_get_a_csp_and_windows_only_go_to_our_pages(self):
+        """AG-P1-13c: "csp": null and no navigation guard. The app's own pages get a CSP from a shell.csv row, and
+        every window (Home's and the receipts) refuses to navigate anywhere but this app and Derpy Home's port."""
+        for face in gen.faces():
+            conf, shell = gen.build(self.rows(face), face)
+            csp = conf["app"]["security"]["csp"]
+            self.assertTrue(csp, face)
+            self.assertRegex(csp, r"default-src '(self|none)'")   # master's own pages use the stricter 'none'
+            for need in ("base-uri 'none'", "form-action 'none'"):
+                self.assertIn(need, csp)
+            self.assertTrue("default-src 'none'" in csp or "object-src 'none'" in csp, csp)
+            self.assertNotIn("unsafe-eval", csp)
+            self.assertEqual(shell["links"]["navigate"], "app-and-home")
+        bad = [r for r in self.rows("derpy") if not (r["kind"], r["key"]) == ("security", "csp")]
+        bad.append({"kind": "security", "key": "csp", "label": "", "value": "default-src *; script-src 'unsafe-eval'", "note": ""})
+        with self.assertRaises(ValueError):
+            gen.build(bad, "derpy")
+        src = (Path(__file__).resolve().parent / "src-tauri" / "src" / "main.rs").read_text("utf-8")
+        self.assertIn("fn nav_ok", src)
+        for start, end in (("fn home_window", "fn enc"), ("fn open_receipt", "fn fill_receipt")):
+            body = src[src.index(start):src.index(end)]
+            self.assertIn(".on_navigation(", body, start)
+        guard = src[src.index("fn nav_ok"):]
+        guard = guard[:guard.index("\n}\n")]
+        self.assertIn('Some("127.0.0.1")', guard)
+        self.assertIn("tauri.localhost", guard)
+        self.assertIn("u.port().is_none()", guard)   # tauri.localhost on its own port only (review of PR 179)
+        nw = src[src.index(".on_new_window("):]
+        self.assertIn('u.scheme() == "http"', nw[:nw.index("\n        })")])
+
     def test_committed_config_matches_rows(self):
         self.assertEqual(gen.main(["--check"]), 0, "run python modules/desktop/gen.py")
 

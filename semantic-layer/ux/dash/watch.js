@@ -37,22 +37,38 @@
     const f = state.dashFocus && state.dashFocus.picks && state.dashFocus.picks.length ? ['clicked: ' + state.dashFocus.picks.map(p => Object.values(p).join(' · ')).join(' or ')] : [];
     return sl.concat(f).join('; ');
   }
+  // A title is a caption. Only a unique tile with unchanged shelves can supply a live value.
+  function binding(tile){
+    const t = tile && state.dash[+tile.dataset.ti];
+    if (!state.dashboardId || !t || t.id == null || state.dash.filter(x => x && x.id === t.id).length !== 1) return null;
+    return JSON.stringify([state.dashboardId, t.id, t.rows, t.vals, (t.vals || []).map(v => (t.agg || {})[v])]);
+  }
   function find(w){
-    const tile = [...document.querySelectorAll('#tiles .tile[data-ti]')].find(t => titleOf(t) === w.tile);
-    if (!tile) return {tile: null};
-    const marks = [...tile.querySelectorAll('[data-cfk]')];
-    const mark = marks.find(m => m.dataset.cfk === w.key && read(m).what === w.what) || marks.find(m => read(m).what === w.what);
-    return {tile, mark};
+    if (!w.binding) return {};
+    const tile = [...document.querySelectorAll('#tiles .tile[data-ti]')].find(t => binding(t) === w.binding);
+    if (!tile) return {};
+    const matches = [...tile.querySelectorAll('[data-cfk]')].filter(m =>
+      m.dataset.cfk === w.key && read(m).what === (w.target || w.what));
+    return {tile, mark: matches.length === 1 ? matches[0] : null};
   }
 
+  let pending = null, seq = 0;
   function add(mark){
-    const tile = tileOf(mark), r = read(mark);
-    const w = {id: 'w' + Date.now().toString(36), tile: titleOf(tile), key: mark.dataset.cfk || '', what: r.what, value: r.value,
+    const tile = tileOf(mark), r = read(mark), b = binding(tile);
+    if (!b) return live('This tile needs a unique ID before it can be watched.');
+    const w = {id: 'w' + Date.now().toString(36) + '-' + seq++, binding: b, tile: titleOf(tile), key: mark.dataset.cfk || '', what: r.what, value: r.value,
       cutoff: cutOf(tile), filters: filtersNow(), at: new Date().toISOString().slice(0, 16).replace('T', ' ')};
-    if (rows.some(x => x.tile === w.tile && x.what === w.what && x.filters === w.filters)){ live('Already watching that number'); open(true); return; }
+    const old = rows.find(x => x.id === pending);
+    if (rows.some(x => x !== old && x.binding === b && x.key === w.key && (x.target || x.what) === r.what && x.filters === (old || w).filters)){
+      live('Already watching that number'); open(true); return;
+    }
+    if (old){
+      Object.assign(old, {binding: b, key: w.key, target: r.what, tile: w.tile});
+      pending = null; save(); paint(); live('Watch reconnected. Original snapshot kept.'); return;
+    }
     rows.push(w); save(); paint(); open(true); live(`Watching ${w.what}: ${w.value}`);
   }
-  function remove(id){ rows = rows.filter(w => w.id !== id); save(); paint(); live('Stopped watching'); }
+  function remove(id){ if (pending === id) pending = null; rows = rows.filter(w => w.id !== id); save(); paint(); live('Stopped watching'); }
   function jump(id){
     const w = rows.find(x => x.id === id); if (!w) return;
     if (typeof switchTab === 'function' && typeof state !== 'undefined' && state.tab !== 'dash') switchTab('dash');
@@ -66,21 +82,27 @@
   function open(on){ isOpen = on == null ? !isOpen : on; if (box){ box.classList.toggle('shut', !isOpen); const b = box.querySelector('.watch-head'); b && b.setAttribute('aria-expanded', isOpen); } }
   function paint(){
     if (!box){ box = document.createElement('aside'); box.id = 'watchbox'; box.setAttribute('aria-label', 'Watched numbers'); document.body.appendChild(box);
-      box.addEventListener('click', e => { const t = e.target.closest('[data-wx],[data-wgo],.watch-head'); if (!t) return;
+      box.addEventListener('click', e => { const t = e.target.closest('[data-wx],[data-wgo],[data-wbind],.watch-head'); if (!t) return;
+        if (t.dataset.wbind){
+          pending = pending === t.dataset.wbind ? null : t.dataset.wbind;
+          paint(); live(pending ? 'Right-click a mark and choose Rebind here.' : 'Rebind cancelled'); return;
+        }
         if (t.dataset.wx) remove(t.dataset.wx); else if (t.dataset.wgo) jump(t.dataset.wgo); else open(); });
-      box.addEventListener('keydown', e => { if (e.key === 'Escape'){ open(false); box.querySelector('.watch-head').focus(); } });
+      box.addEventListener('keydown', e => { if (e.key === 'Escape'){ pending = null; paint(); open(false); box.querySelector('.watch-head').focus(); } });
     }
     box.hidden = !rows.length;
     const nowF = filtersNow();
     box.innerHTML = `<button type="button" class="watch-head" aria-expanded="${isOpen}"><span aria-hidden="true">◎</span> Watching ${rows.length}</button><ol class="watch-list">` + rows.map(w => {
       const f = find(w), now = f.mark ? read(f.mark).value : null, same = now === w.value;
-      const state_ = !f.tile ? `<span class="watch-gone">tile gone</span>` : now == null ? `<span class="watch-gone">not drawn under today's filters</span>`
+      const state_ = pending === w.id ? 'Right-click a mark and choose Rebind here' : !w.binding ? 'choose a tile to reconnect' : !f.tile ? `<span class="watch-gone">tile missing or changed</span>` : now == null ? `<span class="watch-gone">not drawn under today's filters</span>`
         : same ? `<span class="watch-same">same now</span>` : `<span class="watch-now">now ${esc(now)}</span>`;
       const fl = w.filters || 'no filters';
       const drift = nowF !== w.filters ? ` <span class="watch-drift" title="Filters now: ${esc(nowF || 'none')}">filters changed</span>` : '';
-      return `<li><button type="button" class="watch-go" data-wgo="${w.id}" title="Jump to it on ${esc(w.tile)}"><span class="watch-what">${esc(w.what)}</span>
+      return `<li><button type="button" class="watch-go" data-wgo="${esc(w.id)}" title="Jump to it on ${esc(w.tile)}"><span class="watch-what">${esc(w.what)}</span>
         <span class="watch-val">${esc(w.value)}</span><span class="watch-meta">${esc(w.cutoff)} · ${esc(fl)} · pinned ${esc(w.at)}</span>
-        <span class="watch-state">${state_}${drift}</span></button><button type="button" class="watch-x" data-wx="${w.id}" aria-label="Stop watching ${esc(w.what)}">×</button></li>`;
+        <span class="watch-state">${state_}${drift}</span></button>
+        ${!f.tile || pending === w.id ? `<button type="button" data-wbind="${esc(w.id)}">${pending === w.id ? 'Cancel' : 'Rebind'}</button>` : ''}
+        <button type="button" class="watch-x" data-wx="${esc(w.id)}" aria-label="Stop watching ${esc(w.what)}">×</button></li>`;
     }).join('') + `</ol>`;
     open(isOpen);
   }
@@ -92,7 +114,7 @@
     const m = D.MENUS.find(x => x.sel === '#tiles .tile[data-ti]'); if (!m || m.watch) return;
     const of = m.of; m.watch = true;
     m.of = (el, target) => { const spec = of(el, target); const mark = target && target.closest && target.closest('[data-cfk]');
-      if (spec && mark){ const r = read(mark); spec.items.splice(spec.items.indexOf('-'), 0, {ic: '◎', t: `Watch this number (${r.value})`, run: () => add(mark)}); }
+      if (spec && mark){ const r = read(mark); spec.items.splice(spec.items.indexOf('-'), 0, {ic: '◎', t: pending ? `Rebind here (${r.what}: ${r.value})` : `Watch this number (${r.value})`, run: () => add(mark)}); }
       return spec; };
   }
   hook();

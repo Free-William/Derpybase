@@ -5,6 +5,9 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/wreck/**", "modules/derpish/rows/lowering.csv", ".github/workflows/wreck.yml"]
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

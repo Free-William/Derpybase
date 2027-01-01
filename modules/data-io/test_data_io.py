@@ -826,7 +826,204 @@ class Readers(Base):
 
 # ------------------------------------------------------------------------------------------------ plan, approve, load
 
+class IntakeExportRules(Base):
+    def test_receipt_preflight(self):
+        stream = readers.read_csv(self.csv_source())
+        stream.name = "sub/nested"
+        with mock.patch.object(readers, "open_source", return_value=(["csv"], [stream])):
+            with self.assertRaisesRegex(ioc.IORefused, "receipt"):
+                bring_in.load("source", os.path.join(self.tmp, "mapping.csv"), self.store_path, out_dir=self.tmp)
+        self.assertFalse(os.path.exists(self.store_path))
+
+    def test_replay_metadata(self):
+        src = self.csv_source()
+        path, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        side = write(src + "-metadata.json", "{}")
+        with self.assertRaisesRegex(ioc.IORefused, "changed"):
+            bring_in.view(path, "fills")
+        with self.assertRaisesRegex(ioc.IORefused, "changed"):
+            bring_in.promote(path, "fills.days_supply", self.store_path)
+        os.remove(side)
+        self.assertTrue(bring_in.view(path, "fills")[1])
+
+    def test_export_identity(self):
+        def fact(a, v, start=None):
+            return dict(entity="doc:abc", attr=a, value=v, valid_from=start, valid_to=None, approval="approved")
+        data = [fact("doc_amount", "100", "2026-06-01"), fact("doc_amount", "50"), fact("id", "other")]
+        terms = {a: dict(attr=a, approval="approved", type="text") for a in ("doc_amount", "id")}
+        with mock.patch.object(send_out, "_rows", return_value=data), \
+                mock.patch.object(send_out, "_source_order", return_value=({}, {})), \
+                mock.patch.object(send_out, "_open_holds", return_value=[dict(entity="term:x"), dict(entity="edge:y")]), \
+                mock.patch.object(ioc, "dictionary", return_value=terms):
+            self.assertEqual([t.name for t in send_out.wide_tables(None)], ["doc"])
+            t, d = send_out.select(None, kinds=["doc"])
+            self.assertEqual((t.rows[0]["id"], t.rows[0]["amount"]), ("abc", "100"))
+            self.assertIn("other", t.rows[0].values())
+            self.assertEqual({r["attr"] for r in d.rows}, set(terms))
+            terms["id"]["approval"] = "proposed"
+            with self.assertRaisesRegex(ioc.IORefused, "term:id"):
+                send_out.select(None, approved_only=True)
+
+    def test_sqlite_destination_preflight(self):
+        tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
+        path = os.path.join(self.tmp, "export.db")
+        send_out.write_sqlite([tab], path)
+        with self.subTest("alias"), self.assertRaisesRegex(ioc.IORefused, "over the source store"):
+            send_out.send(path, "sqlite:///" + path)
+        tab.name = "Doc"
+        send_out.write_sqlite([tab], path)
+        with self.subTest("case"), contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT DISTINCT tbl FROM _derpy_comments").fetchall(), [("Doc",)])
+        tab.name = "Straße"
+        send_out.write_sqlite([tab], path)
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.execute("CREATE TABLE STRASSE (original TEXT)")
+        tab.name = "STRASSE"
+        with self.assertRaisesRegex(ioc.IORefused, "does not own"):
+            send_out.write_sqlite([tab], path)
+        with open(path, "wb") as f:
+            f.write(b"plain text" * 50)
+        with self.assertRaises(ioc.IORefused):
+            send_out.write_sqlite([tab], path)
+        with open(path, "rb") as f:
+            self.assertEqual(f.read(), b"plain text" * 50)
+
+    def test_upgrade_declared_code_and_inferred_comment(self):
+        c = dict(name="status", type="string", comment="Vendor status")
+        stream = ioc.Stream("visits", [c], [{"status": "open"}])
+        row, = bring_in.plan([stream])
+        old = dict(row, type="code", status="approved", origin="declared",
+                   allowed="open|closed", source_declaration="")
+        upgraded, = bring_in.plan([stream], previous={("visits", "status"): old})
+        self.assertEqual((upgraded["status"], upgraded["allowed"]), ("approved", "open|closed"))
+        c.update(type="int64")
+        self.assertEqual(bring_in.plan([stream])[0]["source_declaration"], row["source_declaration"])
+
+    def test_sqlite_type_is_declared(self):
+        path = os.path.join(self.tmp, "typed.sqlite")
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            db.execute("create table visits (amount INTEGER)")
+        stream, = readers.read_database("sqlite:///" + path)[1]
+        self.assertTrue(stream.columns[0].get("declared_type"))
+
+    def test_repeat_person_decision(self):
+        s = ioc.Stream("visits", [dict(name="status", type="string", declared_type=True,
+                                       comment="Vendor status")], [{"status": "open"}])
+        path = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(path, bring_in.plan([s]))
+        bring_in.approve_codes(path, "visits.status", [dict(code="open"), dict(code="closed")],
+                               meaning="Clinic status")
+        previous = ioc.read_mapping(path)
+        row, = bring_in.plan([s], previous=previous)
+        self.assertEqual((row["status"], row["meaning"], row["allowed"]),
+                         ("approved", "Clinic status", "open|closed"))
+        legacy = dict(previous["visits", "status"])
+        legacy.pop("source_declaration")
+        migrated, = bring_in.plan([s], previous={("visits", "status"): legacy})
+        self.assertEqual(migrated, row)
+        s.columns[0]["comment"] = "Revised vendor status"
+        changed, = bring_in.plan([s], previous=previous)
+        self.assertEqual(changed["status"], "proposed")
+        s.columns[0].update(comment="Vendor status", type="boolean")
+        for _ in range(2):
+            row, = bring_in.plan([s], previous=previous)
+            self.assertEqual((row["status"], row["type"], row["allowed"]), ("proposed", "code", "false|true"))
+            previous = {("visits", "status"): row}
+
+    def test_destination_ownership(self):
+        tab = send_out.Table("doc", [("v", "string")], [{"v": "a"}])
+        path = os.path.join(self.tmp, "export.db")
+        send_out.write_sqlite([tab], path)
+        send_out.write_sqlite([tab], path)
+        with contextlib.closing(sqlite3.connect(self.store_path)) as db:
+            db.execute("CREATE TABLE doc (original TEXT)")
+            with self.assertRaises(ioc.IORefused):
+                send_out.write_sqlite([tab], self.store_path)
+            db.execute("SELECT original FROM doc")
+        tab.rows = [{"v": "one\n\\.\ntwo"}]
+        with mock.patch.object(send_out.shutil, "which", return_value="psql"), \
+                mock.patch.object(send_out.subprocess, "run") as run:
+            with self.assertRaisesRegex(ioc.IORefused, "end marker"):
+                send_out.write_postgres([tab], "postgresql://localhost/test?schema=sample", self.tmp)
+            run.assert_not_called()
+
+    def test_declarations_and_person_review(self):
+        s = ioc.Stream("orders", [dict(name="qty", type="int64", comment="Quantity")], [{"qty": "1"}])
+        mapping = {("orders", "qty"): bring_in.plan([s])[0]}
+        with contextlib.closing(k.connect(approval="person", real_clock=False)) as db:
+            with self.assertRaisesRegex(ioc.IORefused, "dictionary"):
+                bring_in.load_stream(db, s, mapping, "csv")
+            bring_in.propose_terms(db, s, mapping, "csv", "2026-01-01T00:00Z")
+            self.assertEqual(ioc.dictionary(db)["qty"]["approval"], "proposed")
+            self.assertFalse(db.execute("SELECT 1 FROM current WHERE entity LIKE 'orders:%'").fetchone())
+            k.approve(db, "term:qty", "tester", "review1", "2026-01-02T00:00Z")
+            bring_in.load_stream(db, s, mapping, "csv", "2026-01-03T00:00Z")
+        s.columns[0].update(type="string", comment="Other")
+        self.assertEqual(bring_in.plan([s], previous=mapping)[0]["status"], "proposed")
+        s = readers.read_csv(self.csv_source("id,valid_from,effective_date,qty\n1,2026-01-01,2026-02-01,3\n"))
+        rows = {(s.name, r["column"]): dict(r, status="approved") for r in bring_in.plan([s])}
+        with contextlib.closing(k.connect()) as db, self.assertRaisesRegex(ioc.IORefused, "multiple approved"):
+            bring_in.load_stream(db, s, rows, "csv")
+
+    def test_stream_identity(self):
+        src = self.csv_source(name="sales.2026.csv")
+        path, _ = self.bring(src, approvals=[("sales.2026.fill_id", {}), ("sales.2026.paid_amt", {})])
+        bring_in.promote(path, "sales.2026.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z")
+        self.csv_source('{"qty":1}\n', "sales.2026.jsonl")
+        with self.assertRaisesRegex(ioc.IORefused, "duplicate stream"):
+            readers.open_source(os.path.dirname(src))
+        with self.assertRaises(ioc.IORefused):
+            readers._flat({"meta": {}}, "sample")
+        catalogs = [dict(type="CATALOG", catalog=dict(streams=[dict(name="s", json_schema=dict(
+            properties={"qty": {"type": typ}}))])) for typ in ("integer", ["integer", "null"])]
+        source = self.csv_source("\n".join(map(json.dumps, catalogs)), "feed.airbyte.jsonl")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte"):
+            readers.read_airbyte(source)
+
+    def test_scoped_levels(self):
+        path, _ = self.bring(self.csv_source())
+        row = dict(ioc.read_mapping(path)["fills", "paid_amt"], stream="other")
+        ioc.append_mapping(path, [row])
+        delivery = dict(stream="other", columns="paid_amt")
+        with mock.patch.object(bring_in, "read_deliveries", return_value=[delivery]):
+            self.assertEqual(bring_in.column_levels(path, self.store_path), [("other", "paid_amt", "virtual")])
+
+    def test_input_errors(self):
+        self.assertEqual(ioc.redact("postgresql://user:one@two@localhost/db"), "postgresql://user:***@localhost/db")
+        with self.assertRaises(ioc.IORefused):
+            ioc.read_mapping(self.csv_source("bad\nx\n"))
+        with self.assertRaises(ioc.IORefused):
+            readers.open_source(self.csv_source("", "empty.jsonl"))
+        src = self.csv_source()
+        for meta in [dict(dialect=dict(delimiter=",,")), dict(tableSchema=dict(columns=[dict(name="id", datatype="other")]))]:
+            write(src + "-metadata.json", json.dumps(meta))
+            with self.assertRaises(ioc.IORefused):
+                readers.read_csv(src)
+
+
 class BringIn(Base):
+    def test_exact_source_values(self):
+        digits = "1" + "0" * 104 + "7"
+        for value, typ, want in [(1.9, "int64", "1.9"), (2., "int64", "2"),
+                                 (float("nan"), "decimal", "nan"), (float("inf"), "int64", "inf"),
+                                 (decimal.Decimal(digits), "decimal", digits),
+                                 (dt.datetime(2026, 1, 15), "date", "2026-01-15"),
+                                 ("2026-01-15 junk", "date", "2026-01-15 junk"),
+                                 ("2026-01-15T23:59:59-05:00", "date", "2026-01-15T23:59:59-05:00")]:
+            with self.subTest(value=value):
+                self.assertEqual(ioc.kernel_value(value, typ), want)
+
+    def test_refused_promotion_leaves_mapping_unchanged(self):
+        path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        with open(path, "rb") as f:
+            before = f.read()
+        for col, changes in [("fill_id", {}), ("days_supply", dict(attr="paid_amt", type="text"))]:
+            with self.subTest(col=col):
+                with self.assertRaises(ioc.IORefused):
+                    bring_in.promote(path, "fills." + col, self.store_path, **changes)
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
+
     def test_code_lists_are_decisions_not_observations(self):
         src = self.csv_source("id,person\n1,A\n2,A\n3,Z\n4,Z\n", "visits.csv")
         rows = bring_in.plan(readers.open_source(src)[1])
@@ -899,16 +1096,107 @@ class BringIn(Base):
         with self.assertRaises(ioc.IORefused):
             bring_in.promote(mpath, "fills.days_supply", self.store_path, field="measure")         # no aggregation
 
+    def test_io_store_reopens_with_kernel_rules(self):
+        c = ioc.open_store(self.store_path)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+        c.close()
+        k.connect(self.store_path).close()
+
+    def test_io_legacy_reopen(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES)
+        c.close()
+        ioc.open_store(self.store_path).close()
+        k.connect(self.store_path).close()
+
+    def test_io_legacy_upgrade_lost_race(self):
+        with contextlib.closing(sqlite3.connect(self.store_path)) as c:
+            c.executescript(k.SCHEMA + ioc.INDEXES)
+        upgrade = ioc._upgrade_io_store
+
+        def other_opener_wins(path):
+            # Both saw v0. Let the other connection commit before we take the lock.
+            self.assertTrue(upgrade(path))
+            return upgrade(path)
+
+        with mock.patch.object(ioc, "_upgrade_io_store", side_effect=other_opener_wins) as attempt:
+            with contextlib.closing(ioc.open_store(self.store_path)) as c:
+                self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+            attempt.assert_called_once_with(self.store_path)
+
+    def test_io_wal_busy_on_reopen(self):
+        with contextlib.closing(k.connect(self.store_path)) as real:
+            conn = mock.Mock(wraps=real)
+            busy = sqlite3.OperationalError("database is locked")
+            busy.sqlite_errorcode = sqlite3.SQLITE_BUSY
+            attempts = []
+
+            def execute(sql):
+                if sql == "PRAGMA journal_mode=WAL":
+                    attempts.append(sql)
+                    if len(attempts) == 1:
+                        raise busy
+                return real.execute(sql)
+
+            conn.execute.side_effect = execute
+            with mock.patch.object(k, "connect", return_value=conn):
+                ioc.open_store(self.store_path)
+            self.assertEqual(len(attempts), 2)
+            self.assertEqual(real.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+
+    def test_io_legacy_future_version(self):
+        with contextlib.closing(sqlite3.connect(self.store_path)) as c:
+            c.executescript(k.SCHEMA + ioc.INDEXES + "PRAGMA user_version = 999;")
+        with self.assertRaises(ioc.IORefused):
+            ioc.open_store(self.store_path).close()
+
+    def test_io_legacy_unknown_table(self):
+        for missing_rules in (False, True):
+            path = self.store_path + str(missing_rules)
+            c = sqlite3.connect(path)
+            c.executescript(k.SCHEMA + ioc.INDEXES + "CREATE TABLE unexpected(x);")
+            if missing_rules:
+                c.execute("DROP TABLE store_rules")
+            c.close()
+            with open(path, "rb") as f:
+                before = f.read()
+            with self.assertRaises(ioc.IORefused):
+                ioc.open_store(path).close()
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), before)
+
+    def test_io_legacy_before_rules(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES + "DROP TABLE store_rules;")
+        c.close()
+        c = ioc.open_store(self.store_path)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+        self.assertEqual(c.approval, k.SETTINGS["approval_rule"])
+        c.close()
+
+    def test_promote_missing_measure_contract(self):
+        path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        before = ioc.read_mapping(path)
+        with self.assertRaises(ioc.IORefused):
+            bring_in.promote(path, "fills.days_supply", self.store_path, field="measure", aggregation="sum")
+        self.assertEqual(ioc.read_mapping(path), before)
+
     def test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step(self):
         import semantic_layer as sl
         src = self.csv_source()
-        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.fill_date", {})])
         sl.install(ioc.open_store(self.store_path), "2026-12-01T00:00:00Z")
         got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z",
-                               field="measure", aggregation="sum")
+                               field="measure", aggregation="sum", grain="one fill", period_anchor="fill_date",
+                               additivity="additive", sensitivity="internal")
         self.assertEqual(got[-1]["field"], "days_supply")
         self.assertEqual(got[-1]["held"], 0)
-        f = sl.field(ioc.open_store(self.store_path), "days_supply")
+        c = ioc.open_store(self.store_path)
+        f = sl.field(c, "days_supply")
+        plan = sl.plan(c, {"measures": ["days_supply"], "dimensions": [], "audience": "internal"}, record=False)
+        self.assertIn(("Q2 admit", "pass"), [(r["joint"], r["result"]) for r in plan["steps"]])
+        self.assertEqual((f["sensitivity"], f["grain"], f["period_anchor"], f["additivity"]),
+                         ("internal", "one fill", "fill_date", "additive"))
         self.assertEqual((f["role"], f["entity_kind"], f["source_attr"], f["aggregation"]), ("measure", "fills", "days_supply", "sum"))
         self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["days_supply"], "field")
 
@@ -3205,12 +3493,10 @@ class Exactness(Base):
         for bad_obj in ({1: "a"}, {"nested": {1: "a"}}):
             with self.assertRaises(TypeError, msg=repr(bad_obj)):
                 ioc.dumps_exact(bad_obj)
-        # dlt_bridge.landing shares dumps_exact: verify via mock dlt destination wrapper
+        # dlt_bridge.landing shares dumps_exact: exercise the Singer sink directly
         import dlt_bridge
-        fake_dlt = type("FakeDlt", (), {"destination": staticmethod(lambda fn, **kw: (lambda: fn))})()
         land_dir = os.path.join(self.tmp, "dlt_land_exact")
-        with mock.patch.dict(sys.modules, {"dlt": fake_dlt}):
-            sink = dlt_bridge.landing(land_dir)
+        sink = dlt_bridge._landing_sink(land_dir)
         tbl = {
             "name": "invoices",
             "columns": {
@@ -3240,7 +3526,7 @@ class Exactness(Base):
 
     def test_reserved_and_odd_kinds_are_refused_at_load(self):
         src = self.csv_source()
-        for bad in ("derpy_tall", "term", "Fills Table"):
+        for bad in ("derpy_tall", "term", "edge", "Fills Table"):
             with self.subTest(bad=bad), self.assertRaises(ioc.IORefused):
                 self.bring(src, approvals=[("fills", {}), ("fills.fill_id", {"attr": bad})], out="p-" + bad.replace(" ", "_"))
         rows = bring_in.plan(readers.open_source(self.csv_source("id,paid_amt\nA,1\nB,2\n", "Fills-2026 Q1.csv"))[1])
@@ -3342,12 +3628,136 @@ class Exactness(Base):
 # ------------------------------------------------------------------------------------------------ dlt
 
 class Landing(Base):
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_stored_replace_without_jobs(self):
+        import dlt_bridge
+        from dlt.common.schema import Schema
+        from dlt.common.schema.utils import new_table
+        schema = Schema("history")
+        schema.update_table(new_table("old", write_disposition="replace",
+                                      columns=[{"name": "id", "data_type": "bigint"}]))
+        client = dlt_bridge.landing(self.tmp).client(schema)
+        with self.assertRaisesRegex(ioc.IORefused, "append-only.*replace"):
+            client.verify_schema([], [])
+        with self.assertRaisesRegex(ioc.IORefused, "append-only"):
+            client.drop_storage()
+        with self.assertRaisesRegex(ioc.IORefused, "append-only"):
+            client.drop_tables("old")
+        with self.assertRaisesRegex(ioc.IORefused, "append-only"):
+            client.initialize_storage(truncate_tables=["old"])
+
+    def test_decimal_and_double_are_distinct_declarations(self):
+        for dtype in ("decimal", "double"):
+            self.sink(self.tmp)([{"v": 1}], {"name": "t", "columns": {"v": {"data_type": dtype}}})
+        with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA"):
+            readers.read_singer(os.path.join(self.tmp, "t.singer.jsonl"))
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_refresh_and_dev_mode_cannot_append_to_history(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        for mode in ("drop_resources", "drop_sources", "drop_data", "dev_mode"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                land = os.path.join(root, "land")
+                def pipeline(dev=False):
+                    return dlt.pipeline("history", destination=dlt_bridge.landing(land),
+                                        pipelines_dir=os.path.join(root, "state"), dev_mode=dev)
+                p = pipeline()
+                p.run([{"id": 1}], table_name="members")
+                path = os.path.join(land, "members.singer.jsonl")
+                with open(path, "rb") as f:
+                    before = f.read()
+                with self.assertRaisesRegex(PipelineStepFailed, "append-only"):
+                    if mode == "dev_mode":
+                        pipeline(True).run([{"id": 2}], table_name="members")
+                    else:
+                        p.run([{"id": 2}], table_name="members", refresh=mode)
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
+
+    def test_landing_preserves_nonnullable_columns(self):
+        for existing in (False, True):
+            with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                sink = self.sink(root)
+                cols = {"id": {"data_type": "bigint"}}
+                if existing:
+                    cols["note"] = {"data_type": "text", "nullable": True}
+                sink([{"id": 1}], {"name": "t", "columns": cols})
+                cols["note"] = {"data_type": "text", "nullable": False}
+                sink([{"id": 2, "note": "ok"}], {"name": "t", "columns": cols})
+                with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA"):
+                    readers.read_singer(os.path.join(root, "t.singer.jsonl"))
+
+    def test_refused_batch_leaves_no_prefix_or_schema_cache(self):
+        from decimal import Decimal
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            sink = self.sink(root)
+            for dtype in (None, "binary", "json", "time", "wei"):
+                with self.assertRaises(ioc.IORefused):
+                    sink([{"v": None}], {"name": "t", "columns": {"v": {"data_type": dtype}}})
+            table = {"name": "t", "columns": {"v": {"data_type": "decimal"}}}
+            with self.assertRaises(ioc.IORefused):
+                sink([], dict(table, name="../outside"))
+            with self.assertRaises(ValueError):
+                sink([{"v": 1}, {"v": Decimal("NaN")}], table)
+            self.assertEqual(os.listdir(root), [])
+            sink([{"v": 2}], table)
+            stream, = readers.read_singer(os.path.join(root, "t.singer.jsonl"))
+            self.assertEqual(stream.rows, [{"v": "2"}])
+
+    def test_singer_activation_cannot_mix_versions(self):
+        path = os.path.join(self.tmp, "t.singer.jsonl")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write('{"type":"SCHEMA","stream":"t","schema":{"properties":{"v":{"type":"integer"}}}}\n')
+            for v in (1, 2):
+                f.write(json.dumps(dict(type="RECORD", stream="t", version=v, record={"v": v})) + "\n")
+            f.write('{"type":"ACTIVATE_VERSION","stream":"t","version":2}\n')
+        with self.assertRaisesRegex(ioc.IORefused, "ACTIVATE_VERSION"):
+            readers.read_singer(path)
+
     def sink(self, directory):
         import dlt_bridge
-        fake = mock.Mock()
-        fake.destination.side_effect = lambda fn, **kw: lambda: fn
-        with mock.patch.dict(sys.modules, {"dlt": fake}):
-            return dlt_bridge.landing(directory)
+        return dlt_bridge._landing_sink(directory)
+
+    def test_append_only_hints_before_open(self):
+        for hint, value in (("hard_delete", True), ("dedup_sort", "desc")):
+            with self.assertRaisesRegex(ioc.IORefused, hint):
+                self.sink(self.tmp)([{"v": 1}], {"name": "t", "columns": {"v": {hint: value}}})
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, "t.singer.jsonl")))
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_append_only_shared_pipeline(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        for mode, ids, key in (("replace", [1], "id"), ("replace", [], "id"),
+                               ("replace", [2], None), ("replace", [1, 3], None),
+                               ("merge", [1], "id")):
+            with self.subTest(mode=mode, ids=ids, key=key), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                land = os.path.join(root, "land")
+                pipeline = dlt.pipeline("append_check", destination=dlt_bridge.landing(land),
+                                        pipelines_dir=os.path.join(root, "state"))
+
+                def run(values, disposition):
+                    members = dlt.resource([{"id": i} for i in values], name="members",
+                                           primary_key=key, write_disposition=disposition)
+                    if disposition == "append":
+                        pipeline.run(members)
+                    else:
+                        pipeline.run([dlt.resource([{"v": 1}], name="other"), members])
+
+                run([1], "append")
+                run([3], "append")
+                path = os.path.join(land, "members.singer.jsonl")
+                with open(path, "rb") as f:
+                    before = f.read()
+                self.assertEqual(before.count(b'"RECORD"'), 2)
+                with self.assertRaisesRegex(PipelineStepFailed, "append-only.*" + mode):
+                    run(ids, mode)
+                self.assertFalse(os.path.exists(os.path.join(land, "other.singer.jsonl")))
+                with open(path, "rb") as f:
+                    self.assertEqual(before, f.read())
 
     def test_same_names_cannot_hide_a_changed_declaration(self):
         for change in ({"data_type": "bigint"}, {"primary_key": True}, {"description": "new"},
@@ -3545,6 +3955,104 @@ class Postgres(Base):
             send_out.send(self.store_path, "dlt:postgres?dataset=public", out=os.path.join(self.tmp, "r"))
 
 
+class C97Round2(Base):
+    """C97R2-09 (Antigravity, master 228d5b77), written from its replay before the fix."""
+    t0, t1 = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+
+    def store(self):
+        import semantic_layer as sl
+        c = ioc.open_store(self.store_path)
+        sl.install(c, self.t0)
+        for i, (name, typ) in enumerate((("claim_paid_amt", "decimal"), ("id", "text"), ("plan", "text"), ("derpy_status", "text"))):
+            sl.admit_rows(c, "t%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", typ),
+                                         ("term:" + name, "owner", "test")] + ([("term:" + name, "unit", "USD")] if typ == "decimal" else []), self.t0)
+        return c, sl
+
+    def test_kinds_keeps_the_dictionary_rows_of_shortened_columns(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "claim_paid_amt", "100")], self.t0, origin="observed", source="s1")
+        tabs = send_out.select(c, shape="wide", kinds=["claim"])
+        claim = next(t for t in tabs if t.name == "claim")
+        self.assertIn("paid_amt", claim.names)
+        self.assertIn("claim_paid_amt", [r["attr"] for r in next(t for t in tabs if t.name == "derpy_dictionary").rows])
+
+    def test_an_attribute_named_id_or_derpy_status_keeps_its_value(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("item:1", "id", "ATTR_ID_VAL"), ("item:1", "derpy_status", "mine")], self.t0, origin="observed", source="s1")
+        item = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(item.names), len(set(item.names)), item.names)
+        row = item.rows[0]
+        self.assertEqual(row["id"], "1")
+        self.assertIn("ATTR_ID_VAL", row.values())
+        self.assertIn("mine", row.values())
+        self.assertIsNone(row["derpy_status"])
+        out = os.path.join(self.tmp, "out.sqlite")
+        send_out.write_sqlite(send_out.select(c, shape="wide", kinds=["item"]), out)
+        os.remove(out)   # the handle is closed (on Windows an open one refuses this)
+
+    def test_a_failed_sqlite_write_closes_its_handle(self):
+        out = os.path.join(self.tmp, "bad.sqlite")
+        bad = send_out.Table("t", [("a", "string"), ("a", "string")], [{"a": 1}])
+        # PR 142 turns SQLite errors into a refusal at the boundary; the handle must still close either way
+        with self.assertRaises((sqlite3.Error, ioc.IORefused)):
+            send_out.write_sqlite([bad], out)
+        opened = []
+        real = sqlite3.connect
+
+        def spy(*a, **kw):
+            opened.append(real(*a, **kw))
+            return opened[-1]
+        with mock.patch.object(sqlite3, "connect", spy):
+            with self.assertRaises((sqlite3.Error, ioc.IORefused)):
+                send_out.write_sqlite([bad], out)
+        with self.assertRaises(sqlite3.ProgrammingError):   # closed
+            opened[0].execute("SELECT 1")
+
+    def test_an_undated_value_does_not_silently_replace_a_dated_one(self):
+        c, sl = self.store()
+        sl.admit_rows(c, "d1", [("claim:1", "plan", "DatedPlan", "2026-06-01", "2026-06-30")], self.t0, origin="observed", source="s1")
+        sl.admit_rows(c, "d2", [("claim:1", "plan", "UndatedPlan", None, None)], self.t1, origin="observed", source="s2")
+        claim = next(t for t in send_out.select(c, shape="wide", kinds=["claim"]) if t.name == "claim")
+        row = claim.rows[0]
+        self.assertIn("plan", row["derpy_status"] or "", row)
+        with self.assertRaises(ioc.IORefused):
+            send_out.select(c, shape="wide", kinds=["claim"], approved_only=True)
+
+    def _terms(self, c, sl, names):
+        for i, name in enumerate(names):
+            sl.admit_rows(c, "tx%d" % i, [("term:" + name, "meaning", name + " meaning"), ("term:" + name, "type", "text"),
+                                          ("term:" + name, "owner", "test")], self.t0)
+
+    def test_pr125_ag02_names_compare_as_the_destination_compares_them(self):
+        # PR125-AG-02 (Antigravity; Codex): 'ID', 'DERPY_STATUS', 'item_Id' or 'plan' beside 'PLAN' went out as a
+        # second column SQLite reads as the same name: duplicate column name
+        for kind, pairs in (("a", [("ID", "v1")]), ("b", [("DERPY_STATUS", "v2")]), ("item", [("item_Id", "v3")]),
+                            ("c", [("plan", "Gold"), ("PLAN", "GOLD")])):
+            self.store_path = os.path.join(self.tmp, "store-%s.db" % kind)   # a fresh store per case
+            c, sl = self.store()
+            self._terms(c, sl, [n for n, _ in pairs])
+            sl.admit_rows(c, "d-" + kind, [(kind + ":1", n, v) for n, v in pairs], self.t0, origin="observed", source="s1")
+            tab = next(t for t in send_out.select(c, shape="wide", kinds=[kind]) if t.name == kind)
+            folded = [n.casefold() for n in tab.names]
+            self.assertEqual(len(folded), len(set(folded)), tab.names)
+            for _, v in pairs:
+                self.assertIn(v, tab.rows[0].values())
+            out = os.path.join(self.tmp, kind + ".sqlite")
+            send_out.write_sqlite([tab], out)
+            os.remove(out)
+            c.close()
+
+    def test_pr125_ag03_suffixes_go_on_until_one_is_free(self):
+        # PR125-AG-03: id, item_id and item_id_2..item_id_99 used every numbered name range(2, 100) offered: KeyError 'id'
+        c, sl = self.store()
+        names = ["id", "item_id"] + ["item_id_%d" % n for n in range(2, 100)]
+        self._terms(c, sl, names)
+        sl.admit_rows(c, "d1", [("item:1", n, "v" + n) for n in names], self.t0, origin="observed", source="s1")
+        tab = next(t for t in send_out.select(c, shape="wide", kinds=["item"]) if t.name == "item")
+        self.assertEqual(len(tab.names), len(set(n.casefold() for n in tab.names)))
+        self.assertEqual(sorted(v for kk, v in tab.rows[0].items() if kk not in ("id", "derpy_status")), sorted("v" + n for n in names))
+
+
 class UTF8LocaleSafety(Base):
     """Non-ASCII UTF-8 round-trips cleanly even when Python's default locale encoding is ASCII or cp1252."""
 
@@ -3675,6 +4183,563 @@ print("UTF8_OK")
                                env=env, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, "%s failed:\n%s\n%s" % (name, r.stdout, r.stderr))
             self.assertIn("UTF8_OK", r.stdout, name)
+
+
+# ------------------------------------------------------------------------------------------------ C89 dlt (open)
+
+class C89DltLanding(Base):
+    """C89 failing-first tests for the breaks PR 90 (455d1e3d) leaves open: E3 (a type change becomes a new
+    variant column the gate auto-approves) and E4 (a failed dlt load still lands rows). PR 90's
+    test_append_only_shared_pipeline already covers E1 and E5 (replace and merge). Cases:
+    Discussions/2026-12-31-c89-dlt-landing-recheck-claude-derpy.md."""
+
+    VARIANT = "amt▶v_text"     # dlt's own name for the text variant of amt under naming_convention="direct"
+
+    def sink(self, directory):
+        import dlt_bridge
+        if hasattr(dlt_bridge, "_landing_sink"):
+            return dlt_bridge._landing_sink(directory)
+        fake = mock.Mock()
+        fake.destination.side_effect = lambda fn, **kw: lambda: fn
+        with mock.patch.dict(sys.modules, {"dlt": fake}):
+            return dlt_bridge.landing(directory)
+
+    @staticmethod
+    def files(directory):
+        if not os.path.isdir(directory):
+            return {}
+        out = {}
+        for name in sorted(os.listdir(directory)):
+            with open(os.path.join(directory, name), "rb") as f:
+                out[name] = f.read()
+        return out
+
+    def pipeline(self, root):
+        import dlt
+        import dlt_bridge
+        return dlt.pipeline("c89", destination=dlt_bridge.landing(os.path.join(root, "land")),
+                            pipelines_dir=os.path.join(root, "state"))
+
+    def test_e1_e5_non_append_dispositions_refused_before_writing(self):
+        cols = {"id": {"data_type": "bigint", "primary_key": True}}
+        for mode in ("replace", "merge"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.tmp) as d:
+                with self.assertRaisesRegex(ioc.IORefused, "append-only.*" + mode):
+                    self.sink(d)([{"id": 1}], {"name": "t", "write_disposition": mode, "columns": cols})
+                self.assertEqual(self.files(d), {})
+
+    def test_e3_variant_column_is_refused_before_writing(self):
+        cols = {"id": {"data_type": "bigint", "primary_key": True, "nullable": False},
+                "amt": {"data_type": "bigint", "nullable": True}}
+        variant = dict(cols, **{self.VARIANT: {"data_type": "text", "nullable": True, "variant": True,
+                                               "description": "Variant of column %s generated by dlt" % self.VARIANT}})
+        with tempfile.TemporaryDirectory(dir=self.tmp) as d:
+            with self.assertRaisesRegex(ioc.IORefused, "variant"):
+                self.sink(d)([{"id": 2, self.VARIANT: "ten"}], {"name": "t", "columns": variant})
+            self.assertEqual(self.files(d), {})
+        with tempfile.TemporaryDirectory(dir=self.tmp) as d:     # control: a plain new nullable column still lands
+            grown = dict(cols, note={"data_type": "text", "nullable": True})
+            self.sink(d)([{"id": 2, "note": "ok"}], {"name": "t", "columns": grown})
+            stream, = readers.read_singer(os.path.join(d, "t.singer.jsonl"))
+            self.assertEqual(stream.rows[0]["note"], "ok")
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e3_a_type_change_is_refused_not_a_new_term(self):
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            import dlt
+            p = self.pipeline(root)
+            p.run(dlt.resource([{"id": 1, "amt": 10}], name="t", primary_key="id"))
+            land = os.path.join(root, "land")
+            before = self.files(land)
+            with self.assertRaisesRegex(PipelineStepFailed, "variant"):
+                p.run(dlt.resource([{"id": 2, "amt": "ten"}], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            self.assertEqual([c["name"] for c in stream.columns], ["id", "amt"])
+            self.assertEqual(len(stream.rows), 1)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_a_failed_load_leaves_every_landing_file_as_it_was(self):
+        import dlt
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        big = [{"id": i, "amt": decimal.Decimal(i)} for i in range(1, 601)]     # more than one 500-row batch
+        bad_late = [dict(r) for r in big]
+        bad_late[-1]["amt"] = decimal.Decimal("NaN")                           # only the second batch fails
+        cases = (
+            ("later batch fails", lambda: [dlt.resource(bad_late, name="t", primary_key="id")]),
+            ("sibling table fails", lambda: [dlt.resource([{"id": 1, "amt": decimal.Decimal(1)}], name="t",
+                                                          primary_key="id"),
+                                             dlt.resource([{"id": 1, "blob": b"\x00\xff"}], name="b",
+                                                          primary_key="id")]),
+        )
+        for label, resources in cases:
+            with self.subTest(label), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                p = self.pipeline(root)
+                p.run(dlt.resource([{"id": 0, "amt": decimal.Decimal(0)}], name="t", primary_key="id"))
+                land = os.path.join(root, "land")
+                before = self.files(land)
+                with self.assertRaises(PipelineStepFailed):
+                    p.run(resources())
+                self.assertEqual(self.files(land), before)
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:                # control: a clean 600-row load lands
+            self.pipeline(root).run(dlt.resource(big, name="t", primary_key="id"))
+            stream, = readers.read_singer(os.path.join(root, "land", "t.singer.jsonl"))
+            self.assertEqual(len(stream.rows), 600)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_failed_load_never_commits_and_subsequent_clean_load_succeeds(self):
+        import dlt
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            p.run(dlt.resource([{"id": 1, "amt": decimal.Decimal(10)}], name="t", primary_key="id"))
+            land = os.path.join(root, "land")
+            before = self.files(land)
+            with self.assertRaises(PipelineStepFailed):
+                p.run([dlt.resource([{"id": 2, "amt": decimal.Decimal(20)}], name="t", primary_key="id"),
+                       dlt.resource([{"id": 1, "blob": b"\x00"}], name="b", primary_key="id")])
+            self.assertEqual(self.files(land), before)
+            # Re-running load on the failed pending package still leaves landing files byte-identical.
+            with self.assertRaises(PipelineStepFailed):
+                p.load()
+            self.assertEqual(self.files(land), before)
+            # Recovery: after aborting the failed pending package, a clean load lands only its own rows.
+            (p.abort_packages if hasattr(p, "abort_packages") else p.drop_pending_packages)()
+            p.run(dlt.resource([{"id": 3, "amt": decimal.Decimal(30)}], name="t", primary_key="id"))
+            stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            self.assertEqual([(r["id"], r["amt"]) for r in stream.rows], [("1", "10"), ("3", "30")])
+            self.assertFalse(os.path.exists(os.path.join(land, "b.singer.jsonl")))
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_commit_retry_delivers_or_refuses(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+
+            def fail_append(path, mode="r", *args, **kwargs):
+                if mode == "ab":
+                    raise OSError("synthetic append failure")
+                return open(path, mode, *args, **kwargs)
+
+            with mock.patch.object(dlt_bridge, "open", fail_append, create=True):
+                with self.assertRaises(PipelineStepFailed):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            try:
+                info = p.load()
+            except PipelineStepFailed:
+                self.assertEqual(self.files(land), before)
+                self.assertEqual(p.list_normalized_load_packages(), pending)
+                return
+            self.assertEqual(info.loads_ids, pending)
+            stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            self.assertEqual([r["id"] for r in stream.rows], ["0", "1", "2"])
+
+    def test_e4_partial_write_restores_current_target(self):
+        import dlt_bridge
+        table = {"name": "t", "columns": {"id": {"data_type": "bigint", "primary_key": True}}}
+
+        def partial(path, mode="r", *args, **kwargs):
+            f = open(path, mode, *args, **kwargs)
+            if mode != "ab":
+                return f
+            write = f.write
+
+            def interrupt(payload):
+                write(payload[:8])
+                raise OSError("interrupted append")
+
+            f.write = interrupt
+            return f
+
+        for existing in (True, False):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                if existing:
+                    self.sink(root)([{"id": 0}], table)
+                before = self.files(root)
+                stage = dlt_bridge._LoadStage(root)
+                stage.add("L", "j", 0, *dlt_bridge._encode_batch([{"id": 1}], table))
+                with mock.patch.object(dlt_bridge, "open", partial, create=True):
+                    with self.assertRaisesRegex(OSError, "interrupted append"):
+                        stage.commit("L")
+                self.assertEqual(self.files(root), before)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_fresh_destination_recovers_pending_package_and_refuses_missing_job(self):
+        import dlt
+        import dlt_bridge
+        from dlt.pipeline.exceptions import PipelineStepFailed
+
+        def fail_append(path, mode="r", *args, **kwargs):
+            if mode == "ab":
+                raise OSError("synthetic append failure")
+            return open(path, mode, *args, **kwargs)
+
+        with self.subTest("restart recovers multi-batch and sibling table"), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            with mock.patch.object(dlt_bridge, "open", fail_append, create=True):
+                with self.assertRaises(PipelineStepFailed):
+                    p.run([
+                        dlt.resource([{"id": i} for i in range(1, 601)], name="t", primary_key="id"),
+                        dlt.resource([{"id": 10}], name="u", primary_key="id"),
+                    ])
+            self.assertEqual(self.files(land), before)
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            # Brand-new destination and pipeline instance simulating a full process restart.
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            t_stream, = readers.read_singer(os.path.join(land, "t.singer.jsonl"))
+            u_stream, = readers.read_singer(os.path.join(land, "u.singer.jsonl"))
+            self.assertEqual([r["id"] for r in t_stream.rows], [str(i) for i in range(601)])
+            self.assertEqual([r["id"] for r in u_stream.rows], ["10"])
+
+        with self.subTest("restart refuses when completed job file is missing"), tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            with mock.patch.object(dlt_bridge, "open", fail_append, create=True):
+                with self.assertRaises(PipelineStepFailed):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            completed_dir = os.path.join(root, "state", "c89", "load", "normalized", pending[0], "completed_jobs")
+            for fname in os.listdir(completed_dir):
+                if fname.startswith("t."):
+                    os.unlink(os.path.join(completed_dir, fname))
+            p2 = self.pipeline(root)
+            with self.assertRaisesRegex(PipelineStepFailed, "missing staged job data"):
+                p2.load()
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p2.list_normalized_load_packages(), pending)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_genuinely_empty_load_succeeds_without_false_refusal(self):
+        import dlt
+        from dlt.common.storages.load_storage import LoadStorage
+        from dlt.pipeline.exceptions import PipelineStepFailed
+        with tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            p.run(dlt.resource([], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p.list_normalized_load_packages(), [])
+            p2 = self.pipeline(root)
+            p2.run(dlt.resource([], name="empty_tbl", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            self.assertFalse(os.path.exists(os.path.join(land, "empty_tbl.singer.jsonl")))
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            # State-only empty load actually executes complete_load(load_id) with zero data tables.
+            @dlt.resource(name="t", primary_key="id")
+            def empty_with_state(cursor):
+                dlt.current.resource_state()["cursor"] = cursor
+                if False:
+                    yield {"id": 0}
+
+            p2.run(empty_with_state(1))
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            # Archive failure on a state-only empty load package also recovers cleanly.
+            with mock.patch.object(LoadStorage, "complete_load_package",
+                                   side_effect=OSError("synthetic archive failure")):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic archive failure"):
+                    p2.run(empty_with_state(2))
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            p3 = self.pipeline(root)
+            info = p3.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p3.list_normalized_load_packages(), [])
+            self.assertEqual(self.files(land), before)
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_archive_failure_restart_does_not_duplicate_and_distinct_load_appends(self):
+        import dlt
+        from dlt.common.storages.load_package import PackageStorage
+        from dlt.common.storages.load_storage import LoadStorage
+        from dlt.pipeline.exceptions import PipelineStepFailed
+
+        with self.subTest("archive failure after commit does not duplicate on restart"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            with mock.patch.object(LoadStorage, "complete_load_package",
+                                   side_effect=OSError("synthetic archive failure")):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic archive failure"):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            t_path = os.path.join(land, "t.singer.jsonl")
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+            # Brand-new destination and pipeline instance simulating a full process restart.
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+            # A distinct load with identical rows must still append.
+            p2.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2", "1", "2"])
+
+        with self.subTest("post-write state save failure verifies committed files without duplicating"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            real_save = PackageStorage.save_load_package_state
+
+            def fail_committed_save(storage_self, load_id, state):
+                commit = state.get("derpybase_landing_commit")
+                if isinstance(commit, dict) and commit.get("status") == "committed":
+                    raise OSError("synthetic committed-state save failure")
+                return real_save(storage_self, load_id, state)
+
+            with mock.patch.object(PackageStorage, "save_load_package_state", fail_committed_save):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic committed-state save failure"):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            t_path = os.path.join(land, "t.singer.jsonl")
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+
+        with self.subTest("pre-write intent save failure leaves files untouched and recovers cleanly"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            before = self.files(land)
+            real_save = PackageStorage.save_load_package_state
+
+            def fail_intent_save(storage_self, load_id, state):
+                if "derpybase_landing_commit" in state:
+                    raise OSError("synthetic intent save failure")
+                return real_save(storage_self, load_id, state)
+
+            with mock.patch.object(PackageStorage, "save_load_package_state", fail_intent_save):
+                with self.assertRaisesRegex(PipelineStepFailed, "synthetic intent save failure"):
+                    p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+            self.assertEqual(self.files(land), before)
+            pending = p.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            p2 = self.pipeline(root)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            t_path = os.path.join(land, "t.singer.jsonl")
+            self.assertEqual([r["id"] for r in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_restart_between_sibling_writes_and_mid_write_partial(self):
+        import dlt
+        env = dict(os.environ, RUNTIME__DLTHUB_TELEMETRY="false")
+        dlt_root = os.path.dirname(os.path.dirname(dlt.__file__))
+        py_path = os.pathsep.join(p for p in [HERE, dlt_root, env.get("PYTHONPATH", "")] if p)
+        env["PYTHONPATH"] = py_path
+
+        with self.subTest("hard crash between sibling writes with schema growth recovers once"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="a", primary_key="id"))
+            crash_script = (
+                "import os, sys, dlt, dlt_bridge\n"
+                "root = sys.argv[1]\n"
+                "real_open = open\n"
+                "def crash_on_b(path, mode='r', *a, **kw):\n"
+                "    if mode == 'ab' and os.path.basename(path) == 'b.singer.jsonl':\n"
+                "        os._exit(42)\n"
+                "    return real_open(path, mode, *a, **kw)\n"
+                "dlt_bridge.open = crash_on_b\n"
+                "p = dlt.pipeline('c89', destination=dlt_bridge.landing(os.path.join(root, 'land')), "
+                "pipelines_dir=os.path.join(root, 'state'))\n"
+                "p.run([\n"
+                "    dlt.resource([{'id': 1, 'note': 'grown'}, {'id': 2, 'note': 'ok'}], name='a', primary_key='id'),\n"
+                "    dlt.resource([{'id': 10}, {'id': 20}], name='b', primary_key='id'),\n"
+                "])\n"
+            )
+            r = subprocess.run([sys.executable, "-c", crash_script, root], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 42, r.stderr)
+            a_path = os.path.join(land, "a.singer.jsonl")
+            b_path = os.path.join(land, "b.singer.jsonl")
+            self.assertTrue(os.path.isfile(a_path))
+            self.assertFalse(os.path.exists(b_path))
+            self.assertEqual([row["id"] for row in readers.read_singer(a_path)[0].rows], ["0", "1", "2"])
+            p2 = self.pipeline(root)
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            a_stream, = readers.read_singer(a_path)
+            b_stream, = readers.read_singer(b_path)
+            self.assertEqual([(row["id"], row["note"]) for row in a_stream.rows],
+                             [("0", None), ("1", "grown"), ("2", "ok")])
+            self.assertEqual([row["id"] for row in b_stream.rows], ["10", "20"])
+
+        with self.subTest("hard crash mid-write truncates partial prefix and commits cleanly"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            t_path = os.path.join(land, "t.singer.jsonl")
+            old_size = os.path.getsize(t_path)
+            crash_script = (
+                "import os, sys, dlt, dlt_bridge\n"
+                "root = sys.argv[1]\n"
+                "real_open = open\n"
+                "def partial_crash(path, mode='r', *a, **kw):\n"
+                "    f = real_open(path, mode, *a, **kw)\n"
+                "    if mode != 'ab':\n"
+                "        return f\n"
+                "    orig_write = f.write\n"
+                "    def boom(data):\n"
+                "        orig_write(data[:10])\n"
+                "        f.flush()\n"
+                "        os._exit(43)\n"
+                "    f.write = boom\n"
+                "    return f\n"
+                "dlt_bridge.open = partial_crash\n"
+                "p = dlt.pipeline('c89', destination=dlt_bridge.landing(os.path.join(root, 'land')), "
+                "pipelines_dir=os.path.join(root, 'state'))\n"
+                "p.run(dlt.resource([{'id': 1}, {'id': 2}], name='t', primary_key='id'))\n"
+            )
+            r = subprocess.run([sys.executable, "-c", crash_script, root], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 43, r.stderr)
+            self.assertEqual(os.path.getsize(t_path), old_size + 10)
+            p2 = self.pipeline(root)
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            info = p2.load()
+            self.assertEqual(info.loads_ids, pending)
+            self.assertEqual(p2.list_normalized_load_packages(), [])
+            self.assertEqual([row["id"] for row in readers.read_singer(t_path)[0].rows], ["0", "1", "2"])
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_e4_ambiguous_commit_intent_is_refused_and_retained(self):
+        import dlt
+        from dlt.common.storages.load_storage import LoadStorage
+        from dlt.pipeline.exceptions import PipelineStepFailed
+
+        for tamper in ("same_size_corrupt", "truncated"):
+            with self.subTest("committed intent refuses when landing file was modified", tamper=tamper), \
+                    tempfile.TemporaryDirectory(dir=self.tmp) as root:
+                p = self.pipeline(root)
+                land = os.path.join(root, "land")
+                p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+                with mock.patch.object(LoadStorage, "complete_load_package",
+                                       side_effect=OSError("synthetic archive failure")):
+                    with self.assertRaises(PipelineStepFailed):
+                        p.run(dlt.resource([{"id": 1}, {"id": 2}], name="t", primary_key="id"))
+                pending = p.list_normalized_load_packages()
+                t_path = os.path.join(land, "t.singer.jsonl")
+                with open(t_path, "r+b") as f:
+                    data = bytearray(f.read())
+                    f.seek(0)
+                    if tamper == "truncated":
+                        f.truncate(len(data) - 4)
+                    else:
+                        data[-2] = ord("9") if data[-2] != ord("9") else ord("8")
+                        f.write(data)
+                before = self.files(land)
+                p2 = self.pipeline(root)
+                with self.assertRaisesRegex(PipelineStepFailed, "persisted commit intent"):
+                    p2.load()
+                self.assertEqual(self.files(land), before)
+                self.assertEqual(p2.list_normalized_load_packages(), pending)
+
+        with self.subTest("committing intent refuses when unexpected bytes were appended"), \
+                tempfile.TemporaryDirectory(dir=self.tmp) as root:
+            p = self.pipeline(root)
+            land = os.path.join(root, "land")
+            p.run(dlt.resource([{"id": 0}], name="t", primary_key="id"))
+            t_path = os.path.join(land, "t.singer.jsonl")
+            env = dict(os.environ, RUNTIME__DLTHUB_TELEMETRY="false")
+            dlt_root = os.path.dirname(os.path.dirname(dlt.__file__))
+            env["PYTHONPATH"] = os.pathsep.join(x for x in [HERE, dlt_root, env.get("PYTHONPATH", "")] if x)
+            crash_script = (
+                "import os, sys, dlt, dlt_bridge\n"
+                "root = sys.argv[1]\n"
+                "real_open = open\n"
+                "def crash_before_write(path, mode='r', *a, **kw):\n"
+                "    if mode == 'ab':\n"
+                "        os._exit(44)\n"
+                "    return real_open(path, mode, *a, **kw)\n"
+                "dlt_bridge.open = crash_before_write\n"
+                "p = dlt.pipeline('c89', destination=dlt_bridge.landing(os.path.join(root, 'land')), "
+                "pipelines_dir=os.path.join(root, 'state'))\n"
+                "p.run(dlt.resource([{'id': 1}, {'id': 2}], name='t', primary_key='id'))\n"
+            )
+            r = subprocess.run([sys.executable, "-c", crash_script, root], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 44, r.stderr)
+            with open(t_path, "ab") as f:
+                f.write(b'{"type": "RECORD", "stream": "t", "record": {"id": 999}}\n')
+            before = self.files(land)
+            p2 = self.pipeline(root)
+            pending = p2.list_normalized_load_packages()
+            self.assertEqual(len(pending), 1)
+            with self.assertRaisesRegex(PipelineStepFailed, "ambiguous"):
+                p2.load()
+            self.assertEqual(self.files(land), before)
+            self.assertEqual(p2.list_normalized_load_packages(), pending)
+
+    def test_e4_stage_refuses_failed_load_commit_and_rolls_back_write_error(self):
+        import dlt_bridge
+        cols = {"id": {"data_type": "bigint", "primary_key": True}}
+        with tempfile.TemporaryDirectory(dir=self.tmp) as d:
+            stage = dlt_bridge._LoadStage(d)
+            name, decl, recs = dlt_bridge._encode_batch([{"id": 1}], {"name": "a", "columns": cols})
+            stage.add("L1", "a.1", 0, name, decl, recs)
+            stage.fail("L1")
+            stage.add("L1", "a.2", 0, name, decl, recs)
+            with self.assertRaisesRegex(ioc.IORefused, "failed dlt load"):
+                stage.commit("L1")
+            self.assertEqual(self.files(d), {})
+            # Seed existing table a and stage both existing a and new table b; fail write of b -> roll back a.
+            dlt_bridge._landing_sink(d)([{"id": 0}], {"name": "a", "columns": cols})
+            before = self.files(d)
+            na, da, ra = dlt_bridge._encode_batch([{"id": 2}], {"name": "a", "columns": cols})
+            nb, db, rb = dlt_bridge._encode_batch([{"id": 3}], {"name": "b", "columns": cols})
+            stage.add("L2", "a.1", 0, na, da, ra)
+            stage.add("L2", "b.1", 0, nb, db, rb)
+            real_open = open
+            def fail_on_b(path, mode="r", *args, **kwargs):
+                if mode == "ab" and os.path.basename(path) == "b.singer.jsonl":
+                    raise OSError("disk full")
+                return real_open(path, mode, *args, **kwargs)
+            with mock.patch("builtins.open", side_effect=fail_on_b):
+                with self.assertRaises(OSError):
+                    stage.commit("L2")
+            self.assertEqual(self.files(d), before)
+            # Staged batches survive a failed commit so retrying delivers both tables once.
+            stage.commit("L2")
+            stage.commit("L2")
+            sa, = readers.read_singer(os.path.join(d, "a.singer.jsonl"))
+            sb, = readers.read_singer(os.path.join(d, "b.singer.jsonl"))
+            self.assertEqual([r["id"] for r in sa.rows], ["0", "2"])
+            self.assertEqual([r["id"] for r in sb.rows], ["3"])
 
 
 if __name__ == "__main__":

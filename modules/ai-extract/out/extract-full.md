@@ -53,7 +53,7 @@ gw-month.drugs | measure | unit USD | adds up by sum | Part D drug cost, paid by
 gw-year.member | dim | The robot (meets gw-member) | from members
 gw-year.year | time | Calendar year | from member_year.year
 gw-year.risk_score | measure | adds up by mean | Blended CMS-HCC score (1.0 is average) | from member_year.risk_score
-gw-year.pmpm | measure | unit USD | adds up by mean | That year's paid divided by its member months | from member_year.pmpm
+gw-year.pmpm | measure | unit USD | adds up by mean | Each member-year counts equally. For a pooled rate divide total paid by total member months. | from member_year.pmpm
 gw-year.member_months | measure | unit months | adds up by sum | Months covered that year | from member_year.member_months
 gw-year.risk_tier | dim | Tier by risk score that year | from member_year.risk_tier
 gw-year.frailty | dim | Hospital Frailty Risk Score band | from member_year.hfrs_band
@@ -80,7 +80,7 @@ gw-facts.first_seen | time | First year the fact was seen | from (built)
 gw-facts.last_seen | time | Latest year the fact was seen | from (built)
 gw-facts.years | measure | unit years | adds up by sum | In how many years it was seen | from (built)
 gw-facts.recency | dim | Current (seen 2025 or later) or earlier | from (built)
-gw-facts.facts | measure | unit facts | adds up by sum | One per fact (add up to count members with it) | from (built)
+gw-facts.facts | measure | unit facts | adds up by sum | One per member, kind and fact (filter to one kind and one fact to count members) | from (built)
 gw-family.member | dim | One end (meets gw-member) | from members
 gw-family.relative | dim | The relative, also a member (meets gw-member in a second role) | from relatives + households
 gw-family.relationship | dim | Sibling, cousin or former spouse | from relatives.relationship

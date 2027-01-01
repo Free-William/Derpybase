@@ -52,7 +52,11 @@ button:focus-visible,input:focus-visible,.obj:focus-visible{outline:2px solid va
 #tip .code{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;color:#06101a}
 #tip .src{color:var(--sub);font-size:11.5px;margin-top:4px}#tip code{display:block;margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.3);font-size:11px;white-space:pre-wrap;color:#b9f6e8}
 #tip .row{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}#tip .row span{border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:11px}
-@media (max-width:980px){#side{display:none}#clock{min-width:0}}
+#sideToggle{display:none}
+@media (max-width:980px){
+  #sideToggle{display:block;position:fixed;right:10px;bottom:82px;z-index:9;background:#20263c;border:1px solid currentColor;border-radius:8px;padding:6px;cursor:pointer}
+  #side.open{display:block;width:min(90vw,390px);bottom:118px;overflow:auto;background:#141929;z-index:8}
+  #side{display:none}#clock{min-width:0}}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}.w.flash{animation:none}}
 </style></head><body>
 <div id="top"><h1>The gate at work <small>· Core</small></h1><span class="note" id="about"></span></div>
@@ -62,6 +66,7 @@ button:focus-visible,input:focus-visible,.obj:focus-visible{outline:2px solid va
 <div id="side"><h3>Held at the gate, with the reason</h3><div id="pockets"></div><div id="what" aria-live="polite"></div>
   <div id="wit"><h3>Checked against the answer key, after the last drop</h3><div id="ws"></div></div></div>
 <div id="tip" role="tooltip"></div>
+<button id="sideToggle" aria-controls="side" aria-expanded="false">Holds and witnesses</button>
 <div id="bar"><button id="play" aria-label="Play">▶</button><div id="scrubw"><svg id="spark" preserveAspectRatio="none" aria-hidden="true"></svg><input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Monthly drops"></div><div id="clock" aria-live="off"></div></div>
 <script>
 const D = /*DATA*/null;
@@ -110,6 +115,7 @@ const D = /*DATA*/null;
       const y = G.mid - G.waist - 10 + (G.waist * 2 + 20) * (i + 0.5) / D.checks.length, col = (CODE[c.code] || {}).colour || '#93a7c4';
       const p = s('circle', { class: 'pin', cx: G.gx, cy: y, r: 3.2, fill: col, tabindex: 0, 'aria-label': c.check + ' ' + c.reason }, gl2);
       p.addEventListener('pointerenter', e => tipCheck(c, e)); p.addEventListener('pointerleave', tipOff); p.addEventListener('focus', e => tipCheck(c, { clientX: G.gx + 20, clientY: y + 60 }));
+      p.addEventListener('blur', tipOff);
       pins.push({ c, el: p });
     });
     // the store: one column per drop, height = facts the drop admitted through the kernel gate
@@ -125,14 +131,22 @@ const D = /*DATA*/null;
       s('rect', { x, y: G.pockY, width: pw - 12, height: G.pockH, rx: 12, fill: 'rgba(255,255,255,.025)', stroke: c.colour, 'stroke-opacity': 0.45 }, svg);
       const t = s('text', { x: x + 10, y: G.pockY + 16, class: 'big', style: 'font-size:11px' }, svg); t.textContent = c.label;
       c.px = x; c.pw = pw - 12;
-      const per = Math.max(1, Math.floor((pw - 32) / 9));
+      const width = Math.max(1, pw - 32), height = Math.max(1, G.pockH - 38);
+      const per = Math.max(1, Math.ceil(Math.sqrt(rows.length * width / height)));
+      const step = Math.min(9, width / per, height / Math.ceil(rows.length / per));
       rows.forEach((r, j) => {
-        r.hx = x + 12 + (j % per) * 9; r.hy = G.pockY + 30 + Math.floor(j / per) * 9;
-        if (r.hy > G.pockY + G.pockH - 8) { r.hy = G.pockY + G.pockH - 8; }
-        const dot = s('circle', { class: 'held', cx: r.hx, cy: r.hy, r: 3.2, fill: (CODE[r.code] || c).colour, tabindex: 0, 'aria-label': r.code + ' ' + r.feed + ' line ' + r.line }, svg);
+        r.hx = x + 12 + (j % per) * step; r.hy = G.pockY + 30 + Math.floor(j / per) * step;
+        const dot = s('circle', { class: 'held', cx: r.hx, cy: r.hy, r: Math.min(3.2, step * 0.44), fill: (CODE[r.code] || c).colour, tabindex: 0, 'aria-label': r.code + ' ' + r.feed + ' line ' + r.line }, svg);
         dot.addEventListener('pointerenter', e => { if (!state.pin) tipRow(r, e); }); dot.addEventListener('pointerleave', () => { if (!state.pin) tipOff(); });
         dot.addEventListener('click', e => { e.stopPropagation(); state.pin = r; tipRow(r, e); $('tip').classList.add('pin'); jump(r); });
-        dot.addEventListener('keydown', e => { if (e.key === 'Enter') dot.dispatchEvent(new MouseEvent('click', { clientX: r.hx, clientY: r.hy + 60 })); });
+        dot.addEventListener('focus', () => { if (!state.pin) tipRow(r, {clientX: r.hx, clientY: r.hy + 60}); });
+        dot.addEventListener('blur', () => { if (!state.pin) tipOff(); });
+        dot.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            dot.dispatchEvent(new MouseEvent('click', {clientX: r.hx, clientY: r.hy + 60}));
+          }
+        });
         r.dot = dot; heldDots.push(r);
       });
     });
@@ -153,26 +167,27 @@ const D = /*DATA*/null;
   function side() {
     const t = state.t;
     $('pockets').replaceChildren(...holdCodes.map(c => {
-      const rows = D.held.filter(r => r.code === c.code), seen = rows.filter(r => r.at < t), paid = rows.reduce((a, r) => a + (r.paid || 0), 0);
+      const rows = D.held.filter(r => r.code === c.code), seen = rows.filter(r => r.at < t), paid = seen.reduce((a, r) => a + (r.paid || 0), 0);
       const b = h('button', { 'aria-pressed': !!state.released[c.code], title: c.release }, state.released[c.code] ? 'Hold them again' : 'Release them (what if)');
       b.addEventListener('click', () => release(c.code));
       return h('div', { class: 'pocket', 'data-code': c.code }, [h('span', { class: 'lab' }, [h('i', { style: 'background:' + c.colour }), c.label]), h('span', { class: 'n' }, seen.length + ' of ' + rows.length + ' rows · ' + money(paid)), b]);
     }), h('div', { class: 'pocket' }, [h('span', { class: 'lab' }, [h('i', { style: 'background:#7ae0ff' }), 'Noted, let through']), h('span', { class: 'n' }, D.held.filter(r => !r.hold && r.at < t).length + ' of ' + D.held.filter(r => !r.hold).length)]));
     $('ws').replaceChildren(...D.witness.map(w => {
       let pipe = +w.pipeline; const key = +w.answer_key;
-      if (w === W02) pipe += D.held.filter(r => state.released[r.code]).reduce((a, r) => a + (r.paid || 0), 0);
-      const gap = key ? (pipe - key) / key : 0, ok = Math.abs(gap) <= (w.tolerance || 0.02), done = t >= N;
+      if (w === W02) pipe += D.held.filter(r => r.hold && state.released[r.code]).reduce((a, r) => a + (r.paid || 0), 0);
+      const gap = key ? (pipe - key) / key : 0, ok = Math.abs(gap) <= (w.tolerance ?? 0.02), done = t >= N;
       const span = Math.min(1, Math.abs(gap) / 0.1) * 50, col = ok ? '#38e1c4' : '#ff4d4d';
-      return h('div', { class: 'w' + (ok ? '' : ' out') + (w === W02 && state.flash ? ' flash' : ''), title: w.what + ': pipeline ' + fmt(pipe) + ', answer key ' + fmt(key) + ', allowed ±' + ((w.tolerance || 0.02) * 100) + '%' },
+      return h('div', { class: 'w' + (ok ? '' : ' out') + (w === W02 && state.flash ? ' flash' : ''), title: w.what + ': pipeline ' + fmt(pipe) + ', answer key ' + fmt(key) + ', allowed ±' + ((w.tolerance ?? 0.02) * 100) + '%' },
         [h('span', {}, w.witness + ' ' + w.what.split(' (')[0]), h('span', { class: 'g' }, [h('b'), h('i', { style: 'left:' + (gap < 0 ? 50 - span : 50) + '%;width:' + span + '%;background:' + col + ';opacity:' + (done ? 1 : 0.35) })]), h('span', { class: 'v' }, done ? pct(gap) : '…')]);
     }));
     state.flash = false;
   }
   function release(code) {
+    if (!CODE[code]?.release || !D.held.some(r => r.code === code && r.hold)) return;
     state.released[code] = !state.released[code]; state.flash = true;
-    const rows = D.held.filter(r => r.code === code), add = rows.reduce((a, r) => a + (r.paid || 0), 0), c = CODE[code];
+    const rows = D.held.filter(r => r.hold && r.code === code), add = rows.reduce((a, r) => a + (r.paid || 0), 0), c = CODE[code];
     const before = (+W02.pipeline - +W02.answer_key) / +W02.answer_key;
-    const now = (+W02.pipeline + D.held.filter(r => state.released[r.code]).reduce((a, r) => a + (r.paid || 0), 0) - +W02.answer_key) / +W02.answer_key;
+    const now = (+W02.pipeline + D.held.filter(r => r.hold && state.released[r.code]).reduce((a, r) => a + (r.paid || 0), 0) - +W02.answer_key) / +W02.answer_key;
     $('what').textContent = state.released[code]
       ? 'Released ' + rows.length + ' rows (' + money(add) + '): paid moves to ' + pct(now) + ' against the answer key. ' + c.release
       : 'Held again: paid back to ' + pct(now) + '.';
@@ -199,9 +214,14 @@ const D = /*DATA*/null;
   }
   function tipOff() { $('tip').classList.remove('on', 'pin'); }
   document.addEventListener('click', () => { if (state.pin) { state.pin = null; tipOff(); paint(); } });
+  let jumpTimer, highlighted;
   function jump(r) { // the drop it came in: the scrubber and the store's column light up, and the clock names the row's file and line
-    if (state.t < r.at + 1) state.t = r.at + 1; setPlay(false); paint();
-    cols[r.at].setAttribute('fill', '#ffd166'); setTimeout(() => cols[r.at] && cols[r.at].setAttribute('fill', '#38e1c4'), 1200);
+    clearTimeout(jumpTimer);
+    if (highlighted) highlighted.setAttribute('fill', '#38e1c4');
+    state.t = r.at + 1; flow = []; setPlay(false); paint();
+    highlighted = cols[r.at];
+    highlighted.setAttribute('fill', '#ffd166');
+    jumpTimer = setTimeout(() => highlighted.setAttribute('fill', '#38e1c4'), 1200);
     $('clock').textContent = 'Drop ' + r.drop + ' · ' + r.feed + ' · ' + r.file + ', line ' + r.line;
   }
 
@@ -263,12 +283,15 @@ const D = /*DATA*/null;
     { id: 'drops', name: 'drops.csv', meta: fmt(D.run.staged) + ' staged rows over ' + N + ' drops', vals: D.drops.map(d => d.staged), col: '#7fb2ff', on: on => cols.forEach(c => c.setAttribute('stroke', on ? '#fff' : 'none')) },
     { id: 'checks', name: 'pipeline/checks.csv', meta: D.checks.length + ' checks, one SQL condition each', vals: D.checks.map(c => D.held.filter(r => r.check === c.check).length), col: '#38e1c4', on: on => pins.forEach(p => p.el.setAttribute('r', on ? 5.5 : 3.2)) },
     { id: 'held', name: 'held.csv', meta: D.held.filter(r => r.hold).length + ' held rows, ' + D.held.filter(r => !r.hold).length + ' noted, each with file and line', vals: D.drops.map(d => d.held + d.noted), col: '#ff9f43', on: on => light(r => r.hold, on) },
-    { id: 'timing', name: 'timing.csv', meta: 'seconds per stage per drop on a cloud box', vals: D.drops.map(d => Object.values(d.stages || {}).reduce((a, x) => a + x[0], 0)), col: '#a78bfa', on: () => {} },
+    { id: 'timing', name: 'timing.csv', meta: 'seconds per stage per drop on a cloud box', vals: D.drops.map(d => Object.values(d.stages || {}).reduce((a, x) => a + x[0], 0)), col: '#a78bfa', on: on => $('clock').style.outline = on ? '2px solid #a78bfa' : '' },
     { id: 'witness', name: 'witness.csv', meta: D.witness.length + ' totals checked against the answer key', vals: D.witness.map(w => Math.abs(+w.pipeline - +w.answer_key) / Math.max(1, +w.answer_key) * 1000), col: '#ffd166', on: on => $('wit').style.outline = on ? '2px solid #ffd166' : '' },
     { id: 'codes', name: 'gate/rows/codes.csv', meta: 'what each hold means and what releasing it would do', vals: D.codes.map(c => D.held.filter(r => r.code === c.code).length), col: '#ff5fa2', on: on => light(() => true, on) }
   ];
   $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', tabindex: 0, 'data-o': o.id }, [h('b', {}, o.name), h('div', { class: 'meta' }, o.meta)]); d.append(mini(o.vals, o.col));
     d.addEventListener('pointerenter', () => o.on(true)); d.addEventListener('pointerleave', () => { o.on(false); paint(); }); d.addEventListener('focus', () => o.on(true)); d.addEventListener('blur', () => { o.on(false); paint(); }); return d; }));
+  $('sideToggle').addEventListener('click', e => {
+    e.currentTarget.setAttribute('aria-expanded', $('side').classList.toggle('open'));
+  });
   $('dtab').addEventListener('click', () => { const on = $('drawer').classList.toggle('open'); $('dtab').setAttribute('aria-expanded', on); layout(); });
 
   // ---- the timeline: staged rows per drop under the scrubber; the clock names the drop and how fast the gate was ----

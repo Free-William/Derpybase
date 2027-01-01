@@ -66,9 +66,16 @@
 .feel-calm .relay,.feel-calm .relay *{animation:none !important;transition:none !important}
 /* Studio link: the visitor's own AI drives this page through the sandbox connector (relay/link.js) */
 .relay-pair .link-code{margin:8px 0 4px;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;padding:8px;border-radius:10px;background:#f1f4ff;color:#1d3fa0}
+.relay-pair .link-fast-box{margin:6px 0 8px;display:flex;flex-direction:column;gap:4px}
+.relay-pair .link-fast{width:100%;padding:8px 12px;border-radius:10px;border:0;background:#3b6fd8;color:#fff;font-weight:700;cursor:pointer;transition:filter .12s,transform .12s}
+.relay-pair .link-fast:hover{filter:brightness(1.08)}.relay-pair .link-fast:active{transform:scale(.98)}
+.relay-pair .link-fast-hint{margin:0;font-size:12px;color:#5a5a72;text-align:center}
+.relay-pair .link-new{border:0;background:#ececf6;border-radius:999px;padding:3px 9px;margin-right:6px;font:inherit;font-size:12px;cursor:pointer}
+.relay-pair .link-new:hover{background:#dfe0f2}
 .relay-pair .link-url{display:block;margin:4px 0;padding:6px 8px;background:#f4f4fa;border-radius:6px;font-size:12px;word-break:break-all}
 .relay-pair .link-msg{margin:4px 0;padding:6px 10px;border-left:3px solid #3b6fd8;background:#f8f9ff;font-size:13px}
-.relay-pair .relay-step{opacity:1}
+.relay-pair .relay-step{opacity:.85}
+.relay-pair .relay-step.is-now,.relay-pair .relay-step.is-done{opacity:1}
 .relay-pair .link-log{list-style:none;margin:6px 0 0;padding:0;font-size:12px;color:#45455e;max-height:120px;overflow:auto}
 .relay-pair .link-log li{padding:3px 0;border-top:1px solid #ececf6;animation:relay-rise .25s ease-out}
 .relay-pair.link-live .link-code{animation:relay-hello 1.2s ease-out}

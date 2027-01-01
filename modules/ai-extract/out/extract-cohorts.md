@@ -50,7 +50,7 @@ gw-month.drugs | measure | USD | sum | Part D drug cost, paid by the drug plan: 
 gw-year.member | dim | The robot (meets gw-member)
 gw-year.year | time | Calendar year
 gw-year.risk_score | measure | mean | Blended CMS-HCC score (1.0 is average)
-gw-year.pmpm | measure | USD | mean | That year's paid divided by its member months
+gw-year.pmpm | measure | USD | mean | Each member-year counts equally. For a pooled rate divide total paid by total member months.
 gw-year.member_months | measure | months | sum | Months covered that year
 gw-year.risk_tier | dim | Tier by risk score that year
 gw-year.frailty | dim | Hospital Frailty Risk Score band
@@ -66,7 +66,7 @@ gw-facts.first_seen | time | First year the fact was seen
 gw-facts.last_seen | time | Latest year the fact was seen
 gw-facts.years | measure | years | sum | In how many years it was seen
 gw-facts.recency | dim | Current (seen 2025 or later) or earlier
-gw-facts.facts | measure | facts | sum | One per fact (add up to count members with it)
+gw-facts.facts | measure | facts | sum | One per member, kind and fact (filter to one kind and one fact to count members)
 gw-family.member | dim | One end (meets gw-member)
 gw-family.relative | dim | The relative, also a member (meets gw-member in a second role)
 gw-family.relationship | dim | Sibling, cousin or former spouse

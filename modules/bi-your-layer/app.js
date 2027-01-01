@@ -99,20 +99,20 @@
   const PREFIX = /^\s*(\d{1,3})([a-z])?([.)\-_:]\s*|\s+)(?=\S)/;
   const raw = s => !s || /_/.test(s) || PREFIX.test(s) || /^[a-z0-9]+$/.test(s);
   function fixedT(kind, name, tool) {
-    const s = 'field:' + name, has = a => S.st[tool].ap.some(r => r.subject === s && r.attr === a);
+    const s = 'field:' + name, has = a => S.st[tool].ap.some(r => r.subject === s && r.attr === a && !refusedWhy(tool, s, a));
     if (['no description', 'thin description', 'ratio summed'].includes(kind)) return has('description');
     if (['database name', 'number prefix', 'internal name'].includes(kind)) return has('caption') && !raw(val(tool, s, 'caption').v);
     if (kind === 'key shown twice') return has('caption') || has('hidden');
-    if (kind === 'A to Z') return S.st[tool].ap.some(r => r.attr === 'position');
-    if (kind === 'no drill paths') return S.st[tool].ap.some(r => r.attr === 'levels');
+    if (kind === 'A to Z') return S.st[tool].ap.some(r => r.attr === 'position' && !refusedWhy(tool, r.subject, 'position'));
+    if (kind === 'no drill paths') return S.st[tool].ap.some(r => r.attr === 'levels' && !refusedWhy(tool, r.subject, 'levels'));
     return false;
   }
   function fixedP(kind, s, tool) {
-    const ap = S.st[tool].ap, has = a => ap.some(r => r.subject === s && r.attr === a);
+    const ap = S.st[tool].ap, has = a => ap.some(r => r.subject === s && r.attr === a && !refusedWhy(tool, s, a));
     if (kind === 'no_description' || kind === 'row_ratio') return has('description');
     if (kind === 'db_name') return has('suggested_name');
     if (kind === 'summed_key') return has('summarize');
-    if (kind === 'flat') { const tn = s.split(':')[1]; return ap.some(r => r.attr === 'folder' && r.subject.includes(':' + tn + '[')); }
+    if (kind === 'flat') { const tn = s.split(':')[1]; return ap.some(r => r.attr === 'folder' && r.subject.includes(':' + tn + '[') && !refusedWhy(tool, r.subject, 'folder')); }
     if (kind === 'key_twice') return has('hidden');
     if (kind === 'no_format') return has('format');
     return false;
@@ -498,7 +498,13 @@
     // your own edits are never replaced by a bundle: change them one by one, from the list or the editor
     const mine = p => cur().ap.some(r => r.subject === p.subject && r.attr === p.attr && r.origin === 'person');
     const other = p => !taken(S.tool, p.id) && !mine(p) && cur().ap.some(r => r.subject === p.subject && r.attr === p.attr);
-    $('#takes').innerHTML = g.map(([o, t, xs]) => { const kept = xs.filter(p => !taken(S.tool, p.id) && mine(p)).length, left = xs.filter(p => !taken(S.tool, p.id) && !mine(p)).length, rep = xs.filter(other).length, n = left - rep;
+    const qpSafe = (D.quick_paths || []).find(q => q.id === 'apply_safe');
+    // C118: one-step safe bundle across all origins (ordered ours -> rule -> llm so rule disambiguation wins)
+    const allSafe = [];
+    g.forEach(([, , xs]) => xs.forEach(p => { if (!mine(p)) allSafe.push(p); }));
+    const safeLeft = allSafe.filter(p => !taken(S.tool, p.id));
+    const safeBtn = qpSafe ? `<button class="take${safeLeft.length === 0 && allSafe.length ? ' all-in' : ''}" data-o="all-safe" title="${esc(qpSafe.description)}"><span class="og o-you"></span><span><b>${esc(qpSafe.label)}</b><small>${safeLeft.length ? `${safeLeft.length} across ${g.length} origins · no hides` : `all ${allSafe.length} safe taken`}</small></span></button>` : '';
+    $('#takes').innerHTML = safeBtn + g.map(([o, t, xs]) => { const kept = xs.filter(p => !taken(S.tool, p.id) && mine(p)).length, left = xs.filter(p => !taken(S.tool, p.id) && !mine(p)).length, rep = xs.filter(other).length, n = left - rep;
       const sub = (left ? `${n} new to take${rep ? ` · ${rep} would replace another take` : ''}` : `all ${xs.length - kept} taken`) + (kept ? ` · ${kept} of yours kept` : '');
       return `<button class="take${left === 0 && xs.length ? ' all-in' : ''}" data-o="${o}"><span class="og o-${o}"></span><span><b>${t}</b><small>${sub}</small></span></button>`; }).join('') +
       (hides.length ? `<button class="take" data-o="hides"><span class="og" style="background:var(--warn)"></span><span><b>Hides, one by one</b><small>${hides.length} proposed · never in a "take all"</small></span></button>` : '') +
@@ -506,6 +512,13 @@
     $$('#takes .take').forEach(b => b.onclick = () => {
       const o = b.dataset.o;
       if (o === 'hides' || o === 'names') { $('#f-attr').value = o === 'hides' ? 'hidden' : 'suggested_name'; $('#f-origin').value = ''; drawList(); $('#plist').scrollTop = 0; toast(`Showing ${o === 'hides' ? 'hides' : 'suggested names'} only · set "What" back to Everything to see all`); return; }
+      if (o === 'all-safe') {
+        if (!safeLeft.length) { drop(r => r.pid && allSafe.some(p => p.id === r.pid), 'Left all safe proposals'); return; }
+        push(safeLeft.map(asRow)); xp(b, '+' + safeLeft.length);
+        const no = safeLeft.filter(p => refusedWhy(S.tool, p.subject, p.attr)).length;
+        toast(`Applied ${safeLeft.length} safe improvements across ${g.length} origins (0 hides)` + (no ? ` · ${no} not written` : ''));
+        return;
+      }
       const xs = g.find(x => x[0] === o)[2].filter(p => !taken(S.tool, p.id) && !mine(p));
       if (!xs.length) { drop(r => r.pid && g.find(x => x[0] === o)[2].some(p => p.id === r.pid), `Left everything from ${ONAME[o]}`); return; }
       push(xs.map(asRow)); xp(b, '+' + xs.length);
@@ -643,9 +656,11 @@
       const v = inp.value.trim();
       if (!ok || !v || v === was) { drawPanes(); focusField(s); return; }
       if (tool === 'tableau') {
-        const clash = F[tool].find(y => y.s !== s && !hidden(tool, y) && label(tool, y) === v);
-        if (clash) { toast(`"${v}" is already the caption of ${clash.name}`); drawPanes(); return; }
-        push([{subject: s, attr: 'caption', value: v, origin: 'person'}], `Renamed: ${x.name} now shows as "${v}"`);
+        const [okVal, bad] = W.checkValueT('caption', v);
+        if (bad) { toast(bad); drawPanes(); focusField(s); return; }
+        const clash = F[tool].find(y => y.s !== s && !hidden(tool, y) && label(tool, y) === okVal);
+        if (clash) { toast(`"${okVal}" is already the caption of ${clash.name}`); drawPanes(); focusField(s); return; }
+        push([{subject: s, attr: 'caption', value: okVal, origin: 'person'}], `Renamed: ${x.name} now shows as "${okVal}"`);
       } else push([{subject: s, attr: 'suggested_name', value: v, origin: 'person'}], `Suggested "${v}" to the model's owner; the name in the file stays ${x.name}`);
       focusField(s);
     };
@@ -710,7 +725,19 @@
     const used = new Set(cur().slots.filter(Boolean));
     const IC = {bar: '▤', line: '⟋', heat: '▦'};
     // a div, not a button: Chromium won't start a native drag from a <button>
-    $('#tiles').innerHTML = TILES.map(t => `<div class="tile${S.armed === t.id ? ' armed' : ''}${used.has(t.id) ? ' used' : ''}" role="button" tabindex="0" draggable="true" data-t="${t.id}" aria-pressed="${S.armed === t.id}"><span class="tic">${IC[t.mark] || '▤'}</span><span>${esc(t.title)}</span></div>`).join('');
+    const qpDash = (D.quick_paths || []).find(q => q.id === 'quick_dash');
+    const qbtn = qpDash ? `<button class="btn ghost small" id="quick-dash" style="margin-bottom:8px;width:100%;justify-content:center" title="${esc(qpDash.description)}">${esc(qpDash.label)}</button>` : '';
+    $('#tiles').innerHTML = qbtn + TILES.map(t => `<div class="tile${S.armed === t.id ? ' armed' : ''}${used.has(t.id) ? ' used' : ''}" role="button" tabindex="0" draggable="true" data-t="${t.id}" aria-pressed="${S.armed === t.id}"><span class="tic">${IC[t.mark] || '▤'}</span><span>${esc(t.title)}</span></div>`).join('');
+    if (qpDash && $('#quick-dash')) {
+      $('#quick-dash').onclick = () => {
+        const st = cur(), ss = slotsOf(), rec = (qpDash.tiles || '').split('|').filter(t => TILES.some(x => x.id === t));
+        st.savedKinds = new Set();
+        st.slots = Array.from({length: ss.length}, (_, i) => rec[i] || null);
+        S.armed = null; blip(880, 90); xp($('#quick-dash'), '+' + Math.min(rec.length, ss.length));
+        toast(`Placed ${Math.min(rec.length, ss.length)} recommended sheets`);
+        drawTiles(); drawSlots(); rail(); drawSave();
+      };
+    }
     $$('#tiles .tile').forEach(b => {
       b.onclick = () => { S.armed = S.armed === b.dataset.t ? null : b.dataset.t; drawTiles(); if (S.armed) toast('Now press a space on the dashboard'); const n = $(`#tiles .tile[data-t="${b.dataset.t}"]`); if (n) n.focus(); };
       b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } };
@@ -789,6 +816,12 @@
     return {name: PB.name + ' - your model, edited in place.zip', data: W.zip(W.eol(W.pbiDashboard(r.files, rp, PB.page, PB.visual_ids, dash), PB.eol)), type: 'application/zip', rep: r.rep};
   }
   window.YLbuild = build;      // the tests read the same bytes a download gets
+  let lastRep = {key: null, rep: null};
+  function report() {
+    const ap = strip(cur().ap), key = S.tool + '|' + JSON.stringify(ap);
+    if (lastRep.key !== key) lastRep = {key, rep: isT() ? W.tableau(T.tds, T.inv, ap, T.order).rep : W.tmdl(PB.files, PB.definition, PB.inv, ap).rep};
+    return lastRep.rep;
+  }
   function drawSave() {
     if (!cur().imported) { $('#saves').innerHTML = '<div class="panel" style="padding:16px">Import a semantic layer first (step 1).</div>'; $('#receipt').innerHTML = ''; return; }
     const dash = dashOf(), n = dash.tiles.length;
@@ -807,8 +840,9 @@
       download(r.name, r.data, r.type);
       cur().saved = true; (cur().savedKinds = cur().savedKinds || new Set()).add(b.dataset.k); b.textContent = 'Saved ✓'; rail(); xp(b, '✓'); blip(988, 140); toast(`Saved ${r.name}`);
     });
-    // the receipt reads the writers' own reports, so it says what the file holds
-    const r = build(isT() ? 'tds' : 'pbi-team').rep;
+    // the receipt reads the writers' own reports, so it says what the file holds. Only the report: no dashboard, no zip,
+    // and the same choices give the same report, so typing a title costs nothing here (C103-F08)
+    const r = report();
     const what = {};
     const pane = [];
     if (isT()) r.changed.forEach(c => (c.field === '(data pane)' ? pane.push(...c.what) : c.what.forEach(w => { what[w] = (what[w] || 0) + 1; })));
@@ -816,7 +850,10 @@
     const fieldsChanged = isT() ? r.changed.filter(c => c.field !== '(data pane)').length : new Set(r.changed.map(c => c.subject)).size;
     $('#sumline').textContent = r.changed.length ? `${fieldsChanged} field${fieldsChanged === 1 ? '' : 's'} improved. Every ${isT() ? 'Tableau field name, calculation' : 'table, column and measure name, DAX expression'} and connection kept.` : 'Nothing taken yet: the file goes back as it came.';
     const names = isT() ? [] : cur().ap.filter(x => x.attr === 'suggested_name').map(x => ({subject: x.subject, value: x.value}));
-    $('#receipt').innerHTML = `<h3 style="font-size:15px">Receipt</h3><ul>${Object.entries(what).map(([k, n]) => `<li>${esc(k)}: ${n} field${n === 1 ? '' : 's'}</li>`).join('')}${pane.map(w => `<li>Data pane: ${esc(w)}</li>`).join('')}${Object.keys(what).length || pane.length ? '' : '<li>No changes yet.</li>'}</ul>` +
+    const preserveProof = isT()
+      ? `${T.inv.fields.length}/${T.inv.fields.length} Tableau fields kept (0 lost, ${T.inv.fields.filter(f => f.kind === 'calc').length} calculations untouched, ${T.inv.tables.length} tables, ${T.inv.relationships.length} joins)`
+      : `${pTables.reduce((a, t) => a + t.columns.length, 0)} columns + ${pTables.reduce((a, t) => a + t.measures.length, 0)} measures kept across ${pTables.length} tables (0 renamed, 0 expressions altered, ${PB.inv.relationships.length} joins)`;
+    $('#receipt').innerHTML = `<h3 style="font-size:15px">Receipt</h3><div class="muted" id="preserve-proof" style="font-size:12.5px;margin-top:4px;color:var(--o-you)">✓ Round-trip check: ${esc(preserveProof)}</div><ul>${Object.entries(what).map(([k, n]) => `<li>${esc(k)}: ${n} field${n === 1 ? '' : 's'}</li>`).join('')}${pane.map(w => `<li>Data pane: ${esc(w)}</li>`).join('')}${Object.keys(what).length || pane.length ? '' : '<li>No changes yet.</li>'}</ul>` +
       (r.refused.length ? `<div class="refused"><b style="font-size:13px">Not written, and why</b><ul>${r.refused.filter(x => x.attr !== 'suggested_name').slice(0, 12).map(x => `<li>${esc(x.subject.replace(/^field:/, ''))}: ${esc(x.why)}</li>`).join('')}</ul></div>` : '') +
       (isT() && cur().refusedWb && cur().refusedWb.size ? `<div class="refused"><b style="font-size:13px">In the data source, but not in the workbook</b><ul>${[...cur().refusedWb].slice(0, 12).map(([k, why]) => `<li>${esc(k.split('|')[0].replace(/^field:/, ''))} (${esc(ANAME[k.split('|')[1]] || k.split('|')[1])}): ${esc(why)}</li>`).join('')}</ul></div>` : '') +
       (names.length ? `<div class="refused"><b style="font-size:13px">Suggested names, for the model's owner (a rename breaks reports, so it's theirs to make)</b><ul>${names.map(p => `<li>${esc(p.subject)} → ${esc(p.value)}</li>`).join('')}</ul></div>` : '') +

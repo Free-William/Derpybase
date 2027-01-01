@@ -4,7 +4,7 @@ g02,Start here,"Women in parliament, sixty years on","Share of seats held by wom
 g03,Start here,Follow US energy from source to sector,"Ten sources, electric power, four sectors and the losses",suite.html,energy,sankey,,desk,arcade,,
 g04,Start here,How many species in each branch of life?,Insects alone outnumber everything else put together,suite.html,tree,sunburst,,arcade,desk,,
 g05,Start here,Which genres run hot?,Tempo against energy for 360 invented tracks,suite.html,music,scatter,,desk,arcade,,
-g30,The complete semantic layer,Star: where a robot plan spends,"Paid per member month by setting, months as the fact table",suite.html,gw-month,area,x=month;y=paid;color=segment,desk,arcade,,
+g30,The complete semantic layer,Star: where a robot plan spends,"Total paid per month by eligibility segment, months as the fact table",suite.html,gw-month,area,x=month;y=paid;color=segment,desk,arcade,,
 g31,The complete semantic layer,Tall beside the star: a relative was in hospital,A key flag from family rows filters every month,suite.html,gw-month,line,x=month;y=paid;color=segment,arcade,desk,,gw-relative-hosp
 g32,The complete semantic layer,Network: families in the plan,Members linked to relatives who are members too,suite.html,gw-family,network,from=member;to=relative;color=relationship,desk,arcade,,
 g33,The complete semantic layer,Grains kept apart: risk by year,Risk scores live at member-year grain and are never added to months,suite.html,gw-year,line,x=year;y=risk_score;color=risk_tier,arcade,desk,,

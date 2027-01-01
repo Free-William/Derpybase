@@ -26,6 +26,25 @@ import entry  # noqa: E402  parts and demos, shared with the long page (all.html
 PLACES = ("attic", "ground", "garage")
 PALETTE = {".": "", "O": "#d99a3a", "S": "#2a211c", "E": "#f6c400", "P": "#14100e", "N": "#c4392b", "C": "#f6ecd6", "R": "#ef8f86"}
 SHAPES = re.compile(r"^(rect \d+ \d+ \d+ \d+|poly \d+,\d+( \d+,\d+)+)$")
+COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")   # the night motes read the colour as three hex pairs
+LADDER = (535, 585)                         # the ladder to the attic stands in whichever ground room spans these x
+
+
+def props_drawn():
+    """The prop names house.html can draw (its PROPS table), so a row can't name one that isn't there."""
+    src = open(os.path.join(HERE, "house.html"), encoding="utf-8").read()
+    block = src[src.index("const PROPS = {"):src.index("\n  };", src.index("const PROPS = {"))]
+    return set(re.findall(r"^    (\w+): ", block, re.M))
+
+
+def box(shape):
+    """(x, y, w, h) of a rect or a polygon's bounds."""
+    p = shape.split(" ")
+    if p[0] == "rect":
+        return tuple(int(v) for v in p[1:])
+    pts = [tuple(int(v) for v in q.split(",")) for q in p[1:]]
+    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+    return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
 
 
 def rows(name):
@@ -46,6 +65,10 @@ def check(pages=None):
     parts, demos, _ = entry.load()
     pids = {p["id"] for p in parts}
     rooms, bad = rows("rooms.csv"), []
+    card = rows("card.csv")
+    if (len(card) != 1 or not (card[0].get("return_label") or "").strip()
+            or not re.fullmatch(r"[1-9][0-9]{1,2}", card[0].get("switch_ms") or "")):
+        bad.append("card.csv needs one return label and a switch delay of 10 to 999 ms")
     for r in rooms:
         if r["part"] not in pids:
             bad.append("room %s holds part %r, which is not in site/entry/parts.csv" % (r["room"], r["part"]))
@@ -53,6 +76,30 @@ def check(pages=None):
             bad.append("room %s sits in %r; use attic, ground or garage" % (r["room"], r["place"]))
         if not SHAPES.match(r["shape"]):
             bad.append("room %s has shape %r; use 'rect x y w h' or 'poly x,y x,y ...'" % (r["room"], r["shape"]))
+    known, colour = props_drawn(), {p["id"]: p["colour"] for p in parts}
+    for k in ("room", "part"):
+        for v in sorted({r[k] for r in rooms if [x[k] for x in rooms].count(r[k]) > 1}):
+            bad.append("two rooms share %s %r; each room and each part appears once" % (k, v))
+    for r in rooms:
+        if not SHAPES.match(r["shape"]):
+            continue
+        x, y, w, h = box(r["shape"])
+        if w <= 0 or h <= 0:
+            bad.append("room %s has no area (%s)" % (r["room"], r["shape"]))
+        if not re.fullmatch(r"\d+", r["floor"] or "") or not y + h - 12 <= int(r["floor"]) <= y + h:
+            bad.append("room %s: floor %r must be the y the tiger stands on, within 12 of the room's bottom edge %d" % (r["room"], r["floor"], y + h))
+        for k in (r["props"] or "").split():
+            if k not in known:
+                bad.append("room %s names prop %r; house.html draws only %s" % (r["room"], k, ", ".join(sorted(known))))
+        if r["part"] in colour and not COLOUR.match(colour[r["part"]] or ""):
+            bad.append("part %s has colour %r; the house needs #rrggbb" % (r["part"], colour[r["part"]]))
+    if not any(r["place"] == "ground" and SHAPES.match(r["shape"]) and box(r["shape"])[0] <= LADDER[0] and box(r["shape"])[0] + box(r["shape"])[2] >= LADDER[1]
+               for r in rooms):
+        bad.append("no ground-floor room spans x %d..%d, where the ladder to the attic stands" % LADDER)
+    for g in rows("garage.csv"):
+        href = g["href"]
+        if href.startswith("//") or (re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", href) and not href.startswith("https://")):
+            bad.append("garage shelf item %r links %r; use a path on this site or an https:// address" % (g["label"], href))
     for p in pids - {r["part"] for r in rooms}:
         bad.append("part %s has no room in the house" % p)
     for place in ("attic", "garage"):
@@ -62,13 +109,17 @@ def check(pages=None):
         for g in rows("garage.csv"):
             if g["href"].split("#")[0].split("?")[0].split("/")[0] not in pages:
                 bad.append("garage shelf item %r opens %s, which the site does not ship" % (g["label"], g["href"]))
+    # two heavily varied ways to explain a room (UX rule: every demo twice): a card beside, or a zoom into the room
+    if [t["take"] for t in rows("takes.csv")] != ["card", "zoom"]:
+        bad.append("takes.csv must hold the two takes, card then zoom (the first is the default)")
+    bad += ["takes.csv %s: a short name (for phones) of at most 8 characters" % t["take"] for t in rows("takes.csv") if not 0 < len(t.get("short") or "") <= 8]
     if {l["look"] for l in rows("looks.csv")} != {"paper", "night", "pixel"}:
         bad.append("looks.csv must hold the three takes: paper, night and pixel")
     bad += ["looks.csv %s: a short name (for phones) of at most 8 characters" % l["look"] for l in rows("looks.csv") if not 0 < len(l.get("short") or "") <= 8]
     bad += ["looks.csv %s: a tribute needs an https link to where its story is told" % l["look"] for l in rows("looks.csv")
             if (l.get("tribute") or "").strip() and not (l.get("tribute_href") or "").startswith("https://")]
     sp = rows("sprite.csv")
-    if len({len(r["pixels"]) for r in sp}) != 1 or any(set(r["pixels"]) - set(PALETTE) for r in sp):
+    if not sp or any(not r["pixels"] for r in sp) or len({len(r["pixels"]) for r in sp}) != 1 or any(set(r["pixels"]) - set(PALETTE) for r in sp):
         bad.append("sprite.csv rows must be equal widths of the letters %s" % "".join(PALETTE))
     return bad
 
@@ -79,9 +130,9 @@ def data():
     for r in rows("rooms.csv"):
         p = next(x for x in parts if x["id"] == r["part"])
         rooms.append({**r, "name": p["name"], "aside": p["aside"], "line": p["line"], "inside": p["inside"], "stand": p["stand"],
-                      "more": p["more"], "colour": p["colour"],
+                      "more": p["more"], "colour": p["colour"], "look": p.get("look", ""),
                       "demos": [{"title": d["title"], "src": d["src"], "about": d["about"]} for d in demos if d["where"] == r["part"]]})
-    return {"rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
+    return {"card": rows("card.csv")[0], "rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "takes": rows("takes.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
             "hero": [{"title": d["title"], "src": d["src"]} for d in demos if d["where"] == "hero"]}
 
 

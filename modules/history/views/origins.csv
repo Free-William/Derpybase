@@ -718,3 +718,4 @@ at,kind,ref,title
 2026-12-31T21:27:04Z,fork,fork:ai-extract-scope,"Task-scoped extract per recipe, or the whole layer every time?"
 2026-12-31T21:27:07Z,fork,fork:ai-extract-budget,"When an extract is over budget, what goes first?"
 2026-12-31T21:29:49Z,fork,fork:layer-pack-format,"What file holds the main semantic layer that every extract (AI, Tableau, Power BI) is a projection of?"
+2027-01-01T13:00:00Z,fork,fork:enterprise-proposed-deny,"When a deny grant is proposed but not yet decided, how far does it reach in Rights.can?"

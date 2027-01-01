@@ -48,7 +48,7 @@ gw-month.drugs | measure | USD | sum | Part D drug cost, paid by the drug plan: 
 gw-year.member | dim | The robot (meets gw-member)
 gw-year.year | time | Calendar year
 gw-year.risk_score | measure | mean | Blended CMS-HCC score (1.0 is average)
-gw-year.pmpm | measure | USD | mean | That year's paid divided by its member months
+gw-year.pmpm | measure | USD | mean | Each member-year counts equally. For a pooled rate divide total paid by total member months.
 gw-year.member_months | measure | months | sum | Months covered that year
 gw-year.risk_tier | dim | Tier by risk score that year
 gw-year.frailty | dim | Hospital Frailty Risk Score band

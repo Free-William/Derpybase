@@ -20,3 +20,7 @@ links_per_visitor,20,"Live Studio links one visitor address may hold (a classroo
 link_evict_idle_minutes,5,"Past max_links, only a link idle this long may be dropped for a new one; if none is, the new link is refused (503) rather than cutting off a visitor mid-session"
 link_misses,10,"Wrong pairing codes one MCP conversation may try in link_miss_minutes before studio_ tools refuse it"
 link_miss_minutes,10,Window for link_misses
+link_misses_per_visitor,30,"Wrong pairing codes one visitor address may try across conversations in link_miss_minutes before studio_ tools refuse it (stops session-rotation brute force while allowing a shared classroom address)"
+link_arg_max,280,"Longest text argument (tile, text, viz, filter, field, value) accepted in one studio_do action"
+link_ask_max,500,"Longest ask text carried alongside a studio_plan action"
+link_plan_kb,32,"Largest JSON size in KB of one studio_plan plan object"

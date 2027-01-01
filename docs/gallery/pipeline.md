@@ -66,7 +66,7 @@ Read more: [Every row, drawn as itself: an end-to-end pass on a data-made UX](..
 
 ## Same total, different people
 
-<img src="../images/studio-same-total.gif" width="720" alt="Built in Studio, then presented full screen: two dashboards both say 3 active customers. Each count is traced to its five rows: Birch counts only for Support, Cobalt only for Sales, and Cobalt's blank contract end is read by an approved rule, not guessed.">
+<img src="../images/studio-same-total.gif" width="720" alt="Built in Studio, then presented full screen: two dashboards both say 3 active customers. Each count is traced to its five rows: Birch counts only for Support, Cobalt only for Sales, and Cobalt&#x27;s blank contract end is read by an approved rule, not guessed.">
 
 **Built in Studio, then presented full screen: two dashboards both say 3 active customers. Each count is traced to its five rows: Birch counts only for Support, Cobalt only for Sales, and Cobalt's blank contract end is read by an approved rule, not guessed.**
 

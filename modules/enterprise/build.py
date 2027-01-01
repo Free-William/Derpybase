@@ -87,8 +87,8 @@ def _link(ev):
 
 
 def _cell(text):
-    """A table cell: a | inside the text would start a new column (break-it LEDGER-01)."""
-    return text.replace("|", "\\|")
+    """A table cell: a | inside the text would start a new column (break-it LEDGER-01), and a newline splits the row."""
+    return re.sub(r"\r\n|\r|\n", " ", text).replace("|", "\\|")
 
 
 def ledger_table():

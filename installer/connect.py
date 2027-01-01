@@ -548,6 +548,9 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+        if not out.get("resting"):
+            out["ai_health"] = _guarded(lambda: majordomo_mod().ai_health_tick(
+                derpy_home, lambda text: say(cfg, derpy_home, text, work=work, now=now), now))
     return out
 
 
@@ -3199,9 +3202,12 @@ NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 
 def ref_ok(ref):
-    """A branch name git and the shell take as a name, never an option or a climb: no leading - . or /, no .."""
-    return bool(re.fullmatch(r"[A-Za-z0-9._/-]+", ref or "") and not ref.startswith(("-", ".", "/"))
-                and ".." not in ref and "//" not in ref and not ref.endswith(("/", ".lock")))
+    """Shared canonical L1 git ref check (installer/mirror.py:ref_ok, CG-01)."""
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import mirror as _mirror
+    return _mirror.ref_ok(ref)
 
 
 def make_publish(clone, work, agent, name, title="", base="master", body=""):

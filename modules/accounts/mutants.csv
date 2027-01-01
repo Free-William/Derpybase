@@ -43,7 +43,7 @@ accounts.py,"json.dumps(v, ensure_ascii=False)[1:-1], ",,fold recheck F2-04 JSON
 accounts.py,"if by == ctx[""req""][""req.asked_by""] or by in _subjects(ctx):\n        raise k.Refusal([""%s asked for this erase or is its subject","if False:\n        raise k.Refusal([""%s asked for this erase or is its subject",the subject decides closing their own account
 accounts.py,if not issuer or not subject or not str(issuer).strip() or not str(subject).strip() or rt._erased(subject):,if not issuer or not subject:,C112 SG-01: blank or erased credentials never sign in
 accounts.py,"days = sorted({today, on})",days = [on],C112 SG-01: a backdated on= cannot revive an expired sign-in
-accounts.py,"if attr == ""acct.subject"" and (not v.strip() or rt._erased(v)):",if False:,C112 SG-01: an erased subject cannot be approved
+accounts.py,"elif """".join(_words(v)) == rt.ERASED_LOGIN.casefold():",elif False:,C112 SG-01: an erased subject cannot be approved
 accounts.py,"if appr == ""proposed"" and approved_principals and p not in approved_principals:",if False:,C112 SG-06: an approved account principal cannot be repointed
 accounts.py,"if conn.execute(""SELECT 1 FROM receipts WHERE run_id=? AND result IN ('pass', 'fail')"",","if False and conn.execute(""SELECT 1 FROM receipts WHERE run_id=? AND result IN ('pass', 'fail')"",",C112 SG-07: a decided step cannot be replayed
 accounts.py,            if e in other_approved:\n                continue\n            targets.append,            if True:\n                continue\n            targets.append,C112 SG-09: forget reaches rejected and held sign-ins

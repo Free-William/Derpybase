@@ -161,7 +161,7 @@ class C112ReviewFollowUps(unittest.TestCase):
         self.assertEqual((s.get("ctx") or {}).get("shown") or {}, {})
 
     def test_approve_refuses_a_blank_or_disguised_erased_signin_subject(self):
-        for sub in ("  ", "[erased]\u200b", " [ERASED] "):
+        for sub in ("  ", "\u200b", "[erased]\u200b", " [ERASED] "):
             c = ac.demo()
             ac.propose(c, "bad", [dict(entity="signin:bad", attr=a, value=v) for a, v in (
                 ("acct.account", "acct:bob"), ("acct.method", "oidc"), ("acct.issuer", LOGIN), ("acct.subject", sub))],

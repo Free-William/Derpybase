@@ -805,9 +805,9 @@ def read_airbyte(spec):
                 entity_ids.append(n)
         if len(entity_ids) > 1:
             raise IORefused("%s marks multiple properties as x-derpybase-entity-id: %s" % (where, entity_ids))
-        fields = {n: (origins[n], json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
+        # The whole json_schema is compared, so a type, description, entity-id or flat-vs-nested change is refused.
         pk = stream.get("source_defined_primary_key")
-        signature = (fields, [] if pk is None else pk, stream.get("json_schema") or {})
+        signature = ([] if pk is None else pk, stream.get("json_schema") or {})
         previous, location = declarations.setdefault(name, (signature, where))
         if previous != signature:
             raise IORefused("%s: conflicting Airbyte catalogs for stream %r (first at %s)"

@@ -1,0 +1,6 @@
+run,program,scope,inputs,data,says
+R1,days in each month,calendar,"{""from"": ""day:2024-01-30"", ""to"": ""day:2024-02-02""}",,Four days across a month end: the pile splits in two.
+R2,pour big into small,games/rain jars,"{""state"": {""big"": 5, ""small"": 1}}",,Pour the big jar into the small one until it is full (the two-jar puzzle).
+R3,count by month,tables,"{""rows"": [{""day"": ""2026-01-03"", ""kind"": ""a"", ""amount"": ""5""}, {""day"": ""2026-01-20"", ""kind"": ""b"", ""amount"": ""7""}, {""day"": ""2026-02-11"", ""kind"": ""a"", ""amount"": ""2""}, {""day"": ""2025-12-31"", ""kind"": ""a"", ""amount"": ""9""}]}",,"Rows by month, with one row outside the range left out."
+R4,families served,business/food pantry,"{""state"": {""boxes"": 30, ""hours"": 3, ""money"": 100, ""helpers"": 4}}",,How many families Saturday's pantry can serve: the smaller of boxes and room.
+R5,in the range,tables,"{""row"": {""day"": ""2027-01-01"", ""kind"": ""a"", ""amount"": ""1""}}",,"A day past the range end: the test says no, and every step shows why."

@@ -1,0 +1,17 @@
+kind,shape,edge,why
+yes or no,point,hexagon,"A test. Pointed ends say 'this is a yes or no', so it only sits in a slot shaped the same way (Will's 'shapes that show which pieces fit')."
+list,pile,stacked,"Many things at once. The stacked edge (two ghost cards behind) says you're holding a pile, not one value."
+groups,pile,stacked,"Piles sorted into named groups: still many things, so the same stacked edge."
+list of day,pile,stacked,A pile of days.
+rows,pile,stacked,A pile of rows.
+program,mouth,open,"A slot that takes a whole program by name (keep where, each, try each). It opens like a mouth, and the program it holds can be unfolded inside it: the nesting Scratch's C-blocks have, but the inside is a reusable program, not a copy."
+day,round,soft,One value.
+month,round,soft,One value.
+number,round,soft,One value.
+thing,round,soft,"One value of any kind. Programs say what they give as 'thing', so their blocks are round."
+text,field,square,Typed in by a person: a square inset field you can click into.
+name,field,square,A field or column name typed in.
+form,field,square,How a source writes something (a date form).
+step,card,notched,"One step row: 'name is <block>'. Cards stack top to bottom in step order; the notch is the order."
+program hat,hat,arched,"A program (a custom block, Snap's 'make a block'): an arched top with its inputs, the steps stacked under it."
+setting,tag,tab,"A context value (@date form): not written in the program, looked up from the scope. A hanging tab shows where the value came from."

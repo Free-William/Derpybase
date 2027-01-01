@@ -1,0 +1,6 @@
+rule,on,says,why
+N1,yes,A step nests inside the one step that uses it when nothing else in the program uses it.,"That's what Scratch nesting means: a value made for one place. A value used twice stays a named card, and its name tag sends a flow line to each place that reads it (the node-editor half of the hybrid)."
+N2,yes,A step the program gives (an output) never nests.,"An output is read from outside, so it must stay a named card."
+N3,yes,"A step nests only when it sits right before its user, once the user's other nested pieces are counted: reading the nest back left to right gives the rows in their own order.","Nesting never reorders rows, so unfolding always gives back the same step rows in the same order."
+N4,yes,A nested block keeps its step name as a small label.,"Unfolding puts the name back, so the rows round-trip exactly, names included."
+N5,yes,"Only plain names nest: settings (@), typed text and numbers stay where they are.",They are not steps.

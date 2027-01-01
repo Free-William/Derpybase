@@ -3173,3 +3173,63 @@ at,by,item,attr,value
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,why,"A total all three engines agree on and get wrong is the worst failure (BR1); matches rows/held-policy.csv and every where. Picked on Claude's recommendation, coordinator go 12-31 00:35Z; Will can reverse on PR 171"
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,chosen
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,verdict,chosen
+2027-01-01T05:34:55Z,claude/derpish-blocks,fork:derpish-blocks,ask,"How should Derpish look and feel as blocks (Will: Scratch/Snap! but improved, App Inventor's concepts, node-editor flow)?"
+2027-01-01T05:34:55Z,claude/derpish-blocks,fork:derpish-blocks,where,thread:Build a block editor for Derpish rows
+2027-01-01T05:34:55Z,claude/derpish-blocks,fork:derpish-blocks,area,modules/derpish-blocks
+2027-01-01T05:34:55Z,claude/derpish-blocks,fork:derpish-blocks,stakes,reversible
+2027-01-01T05:34:55Z,claude/derpish-blocks,fork:derpish-blocks,origin,live
+2027-01-01T05:34:55Z,claude/derpish-blocks,fork:derpish-blocks,status,open
+2027-01-01T05:34:56Z,claude/derpish-blocks,fork:derpish-blocks/hybrid,label,"Hybrid: a value used once nests as a block, a value used twice stays a card with flow lines; routines zoom out to nodes"
+2027-01-01T05:34:56Z,claude/derpish-blocks,fork:derpish-blocks/hybrid,depth,built
+2027-01-01T05:34:56Z,claude/derpish-blocks,fork:derpish-blocks/hybrid,evidence,branch:claude/derpish-blocks
+2027-01-01T05:34:56Z,claude/derpish-blocks,fork:derpish-blocks/hybrid,verdict,chosen
+2027-01-01T05:35:08Z,claude/derpish-blocks,fork:derpish-blocks/blockly,label,Use Blockly (Apache 2.0) with block definitions generated from words.csv
+2027-01-01T05:35:08Z,claude/derpish-blocks,fork:derpish-blocks/blockly,depth,named
+2027-01-01T05:35:08Z,claude/derpish-blocks,fork:derpish-blocks/blockly,verdict,saved
+2027-01-01T05:35:08Z,claude/derpish-blocks,fork:derpish-blocks/blockly,revisit_if,"Our renderer can't keep up with a feature people ask for and Blockly already has it; the definitions must stay generated from rows, never hand-kept"
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/nodes-only,label,"Pure node editor (every step a node, no nesting)"
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/nodes-only,depth,tried
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/nodes-only,evidence,take B of the editor draws every card as a node
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/nodes-only,verdict,saved
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/nodes-only,revisit_if,People building big workflows prefer wires to nesting
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/stack-only,label,"Pure Scratch-style stack (nesting only, references as plain name chips)"
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/stack-only,depth,tried
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/stack-only,evidence,take A hides flow lines until hover
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/stack-only,verdict,saved
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/stack-only,revisit_if,Kids or first-time users find the flow lines noisy
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/browser-interpreter,label,A second Derpish interpreter in JavaScript so the page runs any edit live
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/browser-interpreter,depth,named
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/browser-interpreter,verdict,saved
+2027-01-01T05:35:09Z,claude/derpish-blocks,fork:derpish-blocks/browser-interpreter,revisit_if,"It is generated from lowering.csv/targets.csv like compile.py's other targets and checked equal to Python, never hand-written; Derpish on WebAssembly (PR 539) is the likelier road"
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks/recorded-runs,label,Step through runs recorded from the real Python interpreter; edited rows run through blocks.py run
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks/recorded-runs,depth,built
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks/recorded-runs,evidence,"rows/runs.csv, check B10"
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks/recorded-runs,verdict,chosen
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks,chose,hybrid
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks,why,"Will 05:19Z asked for a hybrid; Derpish step names already are the wires, so nesting and wires are one view of the same rows (B1) and cost no second copy."
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks,status,chosen
+2027-01-01T05:35:10Z,claude/derpish-blocks,fork:derpish-blocks/hybrid,verdict,chosen
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks,ask,Does business workflow (the process-flow rows) fold into the block view cleanly or complicate it?
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks,where,thread:Build a block editor for Derpish rows
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks,area,modules/derpish-blocks
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks,stakes,reversible
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks,origin,live
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks,status,open
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks/nodes,label,Draw every flow as nodes in the same view
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks/nodes,depth,built
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks/nodes,evidence,"check B12: 14 flows, 96 boxes"
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks/nodes,result,All 14 draw; colour shows what holds each box
+2027-01-01T05:35:11Z,claude/derpish-blocks,fork:workflow-as-blocks/nodes,verdict,chosen
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/derpish-acts,label,"Read each flow as Derpish workflow words (hand to, either, until)"
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/derpish-acts,depth,built
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/derpish-acts,evidence,blocks.py flow_fit
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/derpish-acts,result,"9 of 14 fold (6 straight, 3 with one until loop); 5 need nodes only: a loop with two ways back in, or a loop with no decision saying when to stop"
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/derpish-acts,verdict,chosen
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/go-back-to,label,A core 'go back to <step>' building block so the other 5 fold too
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/go-back-to,depth,named
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/go-back-to,verdict,saved
+2027-01-01T05:35:12Z,claude/derpish-blocks,fork:workflow-as-blocks/go-back-to,revisit_if,Derpish's foundation is reopened for real use (Will 12-28: tune when real use hits a problem); review loops are that problem
+2027-01-01T05:35:13Z,claude/derpish-blocks,fork:workflow-as-blocks,chose,nodes
+2027-01-01T05:35:13Z,claude/derpish-blocks,fork:workflow-as-blocks,why,"Both pictures stay: nodes are honest for every flow, and the Derpish reading shows exactly which loops Derpish can't say yet."
+2027-01-01T05:35:13Z,claude/derpish-blocks,fork:workflow-as-blocks,status,chosen
+2027-01-01T05:35:13Z,claude/derpish-blocks,fork:workflow-as-blocks/nodes,verdict,chosen

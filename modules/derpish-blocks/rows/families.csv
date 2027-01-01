@@ -1,0 +1,11 @@
+order,family,match,pattern,says,why
+1,flow,op,^(either|held_when|try_each|up_to_n_tries|then_|your_way|unsure_as|do|do_both|hand_to|ask|tell|remind|wait_for|when|every|message|undo|came_in_time)$,Flow,"Words that decide what happens next or hand work on. They come first so a flow word that also gives a value is still coloured as flow."
+2,tests,gives,^yes or no$,Tests,Anything that answers yes or no.
+3,piles,takes,(^|\|)program(\||$),Each and keep,"Words handed a program to run over a pile (keep, each, group, count where...). They carry a mouth."
+4,days,gives,^(day|month|list of day)$,Days,Anything that gives a day or month.
+5,days,takes,(^|\|)day(\||$),Days,Words that work on days.
+6,numbers,gives,^number$,Numbers,Anything that gives a number.
+7,piles,gives,^(list|groups|rows)$,Piles,Anything that gives a pile.
+8,things,gives,.*,Things and fields,"Everything else: reading fields, text, single things."
+9,made,program,core,Your programs,"Programs written in core rows (custom blocks, Snap's 'make a block')."
+10,dialect,program,pack,Dialect packs,Programs a Dialect pack brings.

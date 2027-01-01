@@ -1,0 +1,18 @@
+key,value
+id,derpish-blocks
+version,0.1.0
+kind,pack
+title,Derpish blocks (a block and node editor over the same Derpish rows)
+for,"Shows every Derpish program, kernel filter, feel effect and process flow as nested blocks and wires; edits change the rows, and the rows round-trip exactly"
+needs,
+python,
+depends,derpish process-log
+core_contract,
+licence,Apache-2.0
+panel,views/blocks.html
+command,python modules/derpish-blocks/blocks.py build
+tests,python modules/derpish-blocks/blocks.py check
+status_design,proposed
+status_source,first pass
+status_run,"13 row checks (B1-B13) and 40 editor checks in a cloud container; no outside review yet"
+audience,team

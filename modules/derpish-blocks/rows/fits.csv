@@ -1,0 +1,12 @@
+slot,accepts,why
+thing,*,A slot that says 'thing' takes any value.
+number,number|thing|text,"Numbers. 'thing' and 'text' come from reading a field or calling a program, which can give anything, so they fit and are checked when the program runs (the block shows a dashed edge)."
+day,day|thing|text,A day. Loose givers fit and are checked at run time.
+month,month|thing|text,A month. Loose givers fit and are checked at run time.
+text,text|thing,Text.
+list,list|list of day|rows|thing|text,Any pile.
+groups,groups|thing|text,Grouped piles.
+yes or no,yes or no|thing|text,"A test: only a pointed block, or a loose one checked at run time."
+name,text|thing,A typed field name or a setting.
+form,text|thing,A typed date form or a setting.
+program,program,Only a program's name.

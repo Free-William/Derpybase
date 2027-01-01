@@ -1,0 +1,9 @@
+event,pattern,sound,why
+pick up,drag_lift_tilt,tap,"A block lifts and tilts a little when you pick it up, so you know it's in your hand."
+drop that fits,drop_settle,drop,It settles with a small rebound where it lands.
+refused,refuse_nod,refuse,"A short nod, the outline in the refusal colour, and a note quoting the fits row: never a silent no."
+new block,enter_pop,tap,New blocks pop in from small.
+hover,hover_lift,,Lift on hover says 'you can grab this'.
+press,press_squash,,Presses squash slightly.
+run step,change_pulse,mark,"The block the run just reached pulses once, and its value bubble appears."
+rows saved,done_check,done,Exported rows get a check mark.

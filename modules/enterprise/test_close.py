@@ -327,6 +327,21 @@ class BreakItRest(Close):
         self.assertEqual(held["M1"], ["834:4"])
         self.assertEqual(held["M2"], ["820:5"])
 
+    def test_b43_blanks_before_header_and_multiline_payment(self):
+        self.cap[2] = self.cap[2].replace('20.01,', '"two\nlines",')
+        self.cap[2:2] = ["", self.cap[0], "", ""]
+        self.drop({"CAP_820": 6})
+        s = close.run(self.root, self.month)
+        self.assertIn(("receive", 4, "repeated header dropped", "CAP_820"), s["holds"])
+        self.assertIn(("820", 8, "invalid current amount"), s["holds"])
+        self.assertEqual(next(t["held"] for t in s["tickets"] if t["member"] == "M2"), ["820:8"])
+
+    def test_b43_blank_before_final_duplicate(self):
+        self.cap.extend(["", self.cap[1]])
+        self.drop({"CAP_820": 7})
+        with self.assertRaisesRegex(ValueError, r"repeated remittance at line 9$"):
+            close.run(self.root, self.month)
+
     def test_b43_only_an_exact_repeat_is_dropped(self):
         # a near-header is a record: it still counts, so a manifest that left it out is refused
         for i, near in enumerate(("facility_id,name ", "Facility_id,name", "facility_id,name,", "facility_id")):

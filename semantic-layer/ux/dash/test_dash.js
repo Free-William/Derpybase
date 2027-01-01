@@ -356,6 +356,41 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const anyLabels = await p.evaluate(() => [...document.querySelectorAll('#v-dash svg text')].filter(t => t.getAttribute('visibility') !== 'hidden' && t.textContent.trim()).length);
   check('no visible chart label on the dashboard renders under 11px, and labels are still drawn', !tiny.length && anyLabels > 20, {tiny: tiny.slice(0, 6), anyLabels});
 
+  // 11. a donut's legend names every slice: in a dashboard tile the legend was scaled down, enlarged to 11px, and the
+  // enlarged rows overlapped, so every other name (East Calder Medicaid) was hidden while its swatch stayed
+  const donut = await p.evaluate(async () => {
+    state.dash.push(Object.assign(specOf(), {title: 'Donut legend check', rows: ['payer'], vals: ['paid'], filters: [], viz: 'pie'})); renderDash();
+    await new Promise(r => setTimeout(r, 500));
+    const t = [...document.querySelectorAll('#tiles .tile')].pop();
+    const seen = el => el.getBoundingClientRect().width > 0 && el.getAttribute('visibility') !== 'hidden' && getComputedStyle(el).visibility !== 'hidden';
+    const shown = [...t.querySelectorAll('svg text, .pie-leg *')].filter(seen).map(e => e.textContent.trim());
+    const out = ['Bluebonnet Mutual', 'Heronwood Advantage', 'East Calder Medicaid'].filter(nm => !shown.some(x => x === nm));
+    t.querySelectorAll('.pie-leg span').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) out.push('cut off: ' + e.textContent); });
+    state.dash.pop(); renderDash(); return out;
+  });
+  check("a donut tile's legend shows every slice's name", donut.length === 0, donut);
+  // a donut with many slices names every one of them (no cap), and its numbers keep 4.5:1 contrast on the tile
+  const many = await p.evaluate(async () => {
+    state.dash.push(Object.assign(specOf(), {title: 'Many slices', rows: ['dx'], vals: ['claim_events'], filters: [], viz: 'pie'})); renderDash();
+    await new Promise(r => setTimeout(r, 500));
+    const t = [...document.querySelectorAll('#tiles .tile')].pop();
+    const slices = t.querySelectorAll('.pie-wrap svg path').length, names = [...t.querySelectorAll('.pie-leg li span')].filter(e => e.getBoundingClientRect().width > 0).length;
+    const rgb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number), lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratioOf = (el, prop) => { const tile = [...document.querySelectorAll('#tiles .tile')].pop(); let b = 'rgb(255,255,255)';
+      for (let e = tile; e; e = e.parentElement){ const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*,\s*0\)|transparent/.test(c)){ b = c; break; } }
+      const L1 = lum(getComputedStyle(el)[prop]), L2 = lum(b); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
+    // every look (theme): the legend's numbers, the ring's total and its subtitle keep 4.5:1 on the tile
+    const was = window.FEEL && FEEL.theme, low = [];
+    for (const th of (window.FEEL_ROWS ? FEEL_ROWS.themes.map(x => x.theme) : [null])){
+      if (th) FEEL.setTheme(th); renderDash(); await new Promise(r => setTimeout(r, 60));
+      const tt = [...document.querySelectorAll('#tiles .tile')].pop();
+      [['.pie-leg b', 'color'], ['.pie-tot', 'fill'], ['.pie-sub', 'fill']].forEach(([sel, prop]) => { const el = tt.querySelector(sel); if (!el){ low.push([th, sel, 'missing']); return; } const r = ratioOf(el, prop); if (r < 4.5) low.push([th, sel, +r.toFixed(2)]); });
+    }
+    if (was) FEEL.setTheme(was);
+    state.dash.pop(); renderDash(); return {slices, names, low: low.slice(0, 8), lowN: low.length};
+  });
+  check('a donut with more than 12 slices names every slice, and in every look its numbers, total and subtitle keep 4.5:1 contrast', many.slices > 12 && many.names === many.slices && many.lowN === 0, many);
+
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} dashboard checks passed`);

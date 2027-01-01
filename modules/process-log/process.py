@@ -30,6 +30,7 @@ Stdlib only.
 import argparse
 import csv
 import datetime as dt
+import fnmatch
 import glob
 import hashlib
 import io
@@ -253,16 +254,31 @@ def match_task(text, tree=None):
         if any(re.search(r"\b" + re.escape(c.rstrip("*")) + ("" if c.endswith("*") else r"\b"), low)
                for c in cues):
             hits.append(sid)
-    beaten = {o for h in hits for o in tree[h].get("instead_of", "").split("|") if o}
+    # Only explicit cue hits count here, before expanding inherited situations.
+    beaten = {o for h in hits if tree[h].get("unless_matched") not in hits
+              for o in tree[h].get("instead_of", "").split("|") if o}
     return [h for h in hits if h not in beaten]
 
 
-def brief(for_ids=(), task="", tree=None, crows=None, rule_text=None):
+def path_situations(files, tree=None):
+    """Situations whose path globs match changed files (slashes normalized; path hits are never dropped by instead_of)."""
+    tree = tree if tree is not None else situations()
+    norm = [f.replace("\\", "/") for f in files if f]
+    hits = []
+    for sid, s in tree.items():
+        pats = [p for p in s.get("paths", "").split("|") if p]
+        if any(fnmatch.fnmatchcase(f, p) or fnmatch.fnmatchcase(f.rsplit("/", 1)[-1], p) for f in norm for p in pats):
+            hits.append(sid)
+    return hits
+
+
+def brief(for_ids=(), task="", tree=None, crows=None, rule_text=None, files=()):
     """{situations, spine, pulled, checks, consulted}: what an agent carries for this task and nothing more."""
     tree = tree if tree is not None else situations()
     crows = crows if crows is not None else consult_rows()
     rule_text = rule_text if rule_text is not None else rules()
-    picked = [s for s in for_ids if s] + match_task(task, tree)
+    norm_for = [s.strip().lower() for s in for_ids if s and s.strip()]
+    picked = norm_for + match_task(task, tree) + path_situations(files, tree)
     strange = [s for s in picked if s not in tree]
     if strange:
         raise ValueError("unknown situations: %s (known: %s)" % (", ".join(strange), ", ".join(tree)))
@@ -271,7 +287,7 @@ def brief(for_ids=(), task="", tree=None, crows=None, rule_text=None):
         for a in lineage(s, tree):
             if a not in live:
                 live.append(a)
-    spine, pulled, checks = [], [], []
+    spine, pulled, checks, seen_chk = [], [], [], set()
     for c in crows:
         rid = c["rule"]
         whens = set(c["when"].split("|"))
@@ -281,7 +297,8 @@ def brief(for_ids=(), task="", tree=None, crows=None, rule_text=None):
             pulled.append(rid)
         else:
             continue
-        if c["check"]:
+        if c["check"] and c["check"] not in seen_chk:
+            seen_chk.add(c["check"])
             checks.append((rid, c["check"]))
     consulted = "Consulted: brief(%s) -> %s" % (",".join(s for s in live if s != "any") or "spine only",
                                                 ", ".join(pulled) or "spine only")
@@ -322,11 +339,38 @@ def consult_problems(crows=None, tree=None, rule_text=None, budget=5000):
     for c in crows:
         if c["tier"] not in ("spine", "consult"):
             bad.append("%s tier %r is not spine or consult" % (c["rule"], c["tier"]))
-        bad += ["%s names unknown situation %r" % (c["rule"], w) for w in c["when"].split("|") if w not in tree]
+        whens = c["when"].split("|")
+        bad += ["%s names unknown situation %r" % (c["rule"], w) for w in whens if w not in tree]
+        if c["tier"] == "spine" and set(whens) != {"any"}:
+            bad.append("%s is spine so when must be 'any', not %r" % (c["rule"], c["when"]))
+        if c["tier"] == "consult" and "any" in whens:
+            bad.append("%s is consult so when='any' is a stealth spine-budget bypass" % c["rule"])
         if c["check"] and not re.match(r"(run|ask):\S", c["check"]):
             bad.append("%s check must start run: or ask:" % c["rule"])
     for sid, s in tree.items():
         bad += ["situation %s has unknown parent %s" % (sid, p) for p in s["parent"].split("|") if p and p not in tree]
+        unless = s.get("unless_matched")
+        if unless and unless not in tree:
+            bad.append("situation %s has unknown unless_matched %s" % (sid, unless))
+        bad += ["situation %s has unknown instead_of %s" % (sid, o)
+                for o in s.get("instead_of", "").split("|") if o and o not in tree]
+        if sid != "any" and not s.get("cues", "").strip() and not s.get("paths", "").strip():
+            bad.append("situation %s has neither cues nor paths" % sid)
+    vis, stack = set(), set()
+    def _dfs(u):
+        vis.add(u)
+        stack.add(u)
+        for p in tree[u].get("parent", "").split("|"):
+            if not p or p not in tree:
+                continue
+            if p in stack:
+                bad.append("situation parent cycle involving %s -> %s" % (u, p))
+            elif p not in vis:
+                _dfs(p)
+        stack.remove(u)
+    for sid in tree:
+        if sid not in vis:
+            _dfs(sid)
     size = sum(len(rule_text.get(c["rule"], {}).get("rule", "")) + len(rule_text.get(c["rule"], {}).get("how", ""))
                for c in crows if c["tier"] == "spine")
     if size > budget:
@@ -534,6 +578,7 @@ def main(argv=None):
     s = sub.add_parser("brief")
     s.add_argument("--for", dest="sits", default="")
     s.add_argument("--task", default="")
+    s.add_argument("--files", default="", help="comma-separated changed file paths")
     s.add_argument("--full", action="store_true", help="print the spine rules' how as well")
     a = ap.parse_args(argv)
 
@@ -592,7 +637,8 @@ def main(argv=None):
             print("%-4s %s %s %s%s" % (r["result"], r["id"], r["rule"], r["agent"], ("  " + r["says"]) if r["says"] else ""))
         return 1 if any(r["result"] == "fail" for r in res) else 0
     elif a.cmd == "brief":
-        print(render_brief(brief(a.sits.split(","), a.task), a.full), end="")
+        files = [f.strip() for f in a.files.split(",") if f.strip()]
+        print(render_brief(brief(a.sits.split(","), a.task, files=files), a.full), end="")
     elif a.cmd == "append-only":
         base = read_csv(a.base) if os.path.getsize(a.base) else []
         why = append_only(base, changes())

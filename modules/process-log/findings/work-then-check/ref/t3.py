@@ -1,6 +1,6 @@
 import re
 ID=r'[0-9A-Za-z-]+'
-RX=re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-('+ID+r'(?:\.'+ID+r')*))?(?:\+('+ID+r'(?:\.'+ID+r')*))?')
+RX=re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-('+ID+r'(?:\.'+ID+r')*))?(?:\+('+ID+r'(?:\.'+ID+r')*))?',re.ASCII)
 def _p(v):
     m=RX.fullmatch(v) if isinstance(v,str) else None
     if not m: raise ValueError(v)

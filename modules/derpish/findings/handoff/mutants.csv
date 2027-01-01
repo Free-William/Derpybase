@@ -1,0 +1,15 @@
+file,old,new,why
+../../derpish.py,"            if is_query and phr.startswith(""{""):","            if False and is_query and phr.startswith(""{""):",M01: query_lead guard blocks slot-initial statement phrasings from hijacking queries
+../../derpish.py,"    if any(p.search(raw) for p in g[""multi_sent""]):","    if False and any(p.search(raw) for p in g[""multi_sent""]):",M02: multi_sentence guard rejects semicolon and multi-sentence compound queries
+../../derpish.py,"    if stripped != raw:","    if False and stripped != raw:",M03: lead_strip enables find/show/return/compute/what-is prefixes on aggregate phrasings
+../../derpish.py,"            if cand_idx > 0 and (phr.startswith(""{"") or w not in g[""lead_words""]):","            if cand_idx > 0 and phr.startswith(""{""):",M04: lead_words whitelist stops noun-phrase phrasings like without repeats from hijacking queries
+../../derpish.py,"            if ex_tails and slots.get(2) in ex_tails:","            if False and ex_tails and slots.get(2) in ex_tails:",M05: existential_tail guard stops bare 'are there'/'are listed' from matching count where
+../../derpish.py,"                if any(bpat.search(v) for v in vals):","                if False and any(bpat.search(v) for v in vals):",M06: slot_block rules block grouping/distinct/multi-measure/for-each collisions
+../../derpish.py,"    if word in words_map:","    if False and word in words_map:",M07: open_up expands core words in phrasings.csv instead of raising KeyError
+../../derpish.py,"    vague = vague_in(T, text)","    vague = []",M08: pathway always checks rows/vague-cues.csv so vague asks fail closed to ask-back
+../../derpish.py,"            m_proj = re.search(r""(?<![\w-])(of|across)(?![\w-])"", val)","            m_proj = None",M09: pathway projects clean average-of field clauses without spurious field ask-back
+../../derpish.py,"    if has_two:","    if False and has_two:",M10: pathway refuses to emit single-word high/plain steps when a 'two' ('and') signal fires
+../../derpish.py,"        if len(a) < need:","        if False and len(a) < need:",M11: open_steps fails closed with ValueError when required args are missing
+../../derpish.py,"                if len(pat_args) != len(got_args):","                if False and len(pat_args) != len(got_args):",M12: raise_steps enforces exact arg count instead of silently dropping extra args
+spider.py,"select|join|group|having|union|intersect|except|order|limit","select|join|group",M13: spider.label excludes compound EXCEPT/ORDER/LIMIT/HAVING SQL from count where
+../handoff.py,"        if v in (""landed"", ""wrong"") and p[""reading""] and p[""unclear""]:","        if v in (""landed"", ""wrong"") and len(p[""reading""]) == 1 and p[""unclear""]:",M14: handoff.score scores multi-parse same-word ambiguity as asked rather than wrong

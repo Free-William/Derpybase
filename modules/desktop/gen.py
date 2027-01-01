@@ -116,11 +116,24 @@ def build(rows, face=DEFAULT_FACE):
     if get("link", "navigate") != "app-and-home":
         raise ValueError("link,navigate must be app-and-home (a window only shows this app's pages and Derpy Home)")
     csp = get("security", "csp")
-    if ("unsafe-eval" in csp or "*" in csp or not re.search(r"default-src '(self|none)'", csp)
-            or any(d not in csp for d in ("base-uri 'none'", "form-action 'none'"))
-            or ("default-src 'none'" not in csp and "object-src 'none'" not in csp)):
-        raise ValueError("security,csp needs default-src 'self' or 'none', base-uri and form-action 'none', "
-                         "object-src 'none' (or default-src 'none'), and no unsafe-eval or *")
+    dirs = {}
+    for chunk in csp.split(";"):
+        parts = chunk.strip().split()
+        if not parts:
+            continue
+        dname = parts[0].lower()
+        if dname in dirs:
+            raise ValueError("security,csp: duplicate directive %r" % dname)
+        dirs[dname] = [t.lower() for t in parts[1:]]
+    all_toks = [t for vals in dirs.values() for t in vals]
+    if (any("unsafe-eval" in t or "*" in t for t in all_toks)
+            or dirs.get("default-src") not in (["'self'"], ["'none'"])
+            or dirs.get("base-uri") != ["'none'"]
+            or dirs.get("form-action") != ["'none'"]
+            or ("object-src" in dirs and dirs["object-src"] != ["'none'"])
+            or (dirs.get("default-src") != ["'none'"] and dirs.get("object-src") != ["'none'"])):
+        raise ValueError("security,csp needs exact default-src 'self'|'none', base-uri 'none', form-action 'none', "
+                         "object-src 'none' (or absent under default-src 'none'), no duplicate directives, and no unsafe-eval or *")
     if not safe_segment(get("save", "folder")):
         raise ValueError("save,folder is a folder name under your user folder")
     close = get("window", "close", default="quit")

@@ -2852,7 +2852,7 @@ function drawWires(list){
 // ------------------------------------------------------------ wiki
 function ctxHTML(c){
   const icon = {how_to_use:'How to use', caveat:'Caveat', breaks:'What breaks it', demo:'Demo', template:'Template'}[c.kind];
-  return `<div class="ctx ${c.kind}">${esc(c.text)}${/^https?:\/\//i.test(String(c.link || '').trim())?` <a class="link" href="${esc(String(c.link).trim())}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${icon} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${c.origin}, ${c.approval}</span></span></div>`;
+  return `<div class="ctx ${esc(c.kind)}">${esc(c.text)}${/^https?:\/\//i.test(String(c.link || '').trim())?` <a class="link" href="${esc(String(c.link).trim())}" target="_blank" rel="noopener">open →</a>`:''}<span class="cf">${esc(icon || '')} · drafted from ${esc(c.came_from)} · <span class="pill ${c.approval==='approved'?'ap':'pr'}" style="padding:0 5px">${esc(c.origin)}, ${esc(c.approval)}</span></span></div>`;
 }
 function valuePage(f){
   if (f.id==='claim_status'){

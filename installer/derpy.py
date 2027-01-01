@@ -1031,13 +1031,14 @@ class Home(http.server.BaseHTTPRequestHandler):
         extra = {}
         if root == REPO:
             extra["Content-Security-Policy"] = "sandbox allow-scripts allow-downloads; connect-src 'none'; form-action 'none'"
+        safe_name = re.sub(r'["\\\r\n]', "_", p.name)
         if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
             # Files in the workspace may have come from anywhere: never run them on Home's origin.
             ctype = "text/plain; charset=utf-8"
             extra["Content-Security-Policy"] = "sandbox"
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % safe_name
         elif ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % safe_name
         return self._send(200, p.read_bytes(), ctype, extra)
 
     def do_HEAD(self):
@@ -1890,8 +1891,7 @@ def auto_update_cli(argv):
 # ------------------------------------------------------------------------------- staying up to date
 
 def valid_update_ref(ref):
-    return isinstance(ref, str) and ".." not in ref and not ref.endswith(".") and bool(
-        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", ref))
+    return ref_ok(ref)
 def updates_on(cfg):
     """Updating by itself is the person's yes: only a stored true turns it on. A missing key is off, as the help
     says (CW-P2-5, audit3); both installers always write the key from the person's answer."""
@@ -1899,10 +1899,12 @@ def updates_on(cfg):
 
 
 def ref_ok(ref):
-    """A branch, tag or commit name of this repository, never a path or an option (AG-P0-7a, audit3):
-    codeload.github.com/REPO/tar.gz/REF normalises .. segments, so ../../other/repo/tar.gz/x would fetch another
-    repository, and a leading - reads as an option. install.sh and install.ps1 check the same before anything."""
-    return valid_update_ref(ref) and not ref.endswith(".lock")   # P71's rule plus the .lock git refuses
+    """Shared canonical L1 git ref check via connect.ref_ok -> mirror.ref_ok (CG-01)."""
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import connect as link
+    return link.ref_ok(ref)
 
 
 def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
@@ -1965,13 +1967,18 @@ def owner_only(cmd, argv, rows=None, headless=True):
     # Every --from counts, not only the first: the CLIs take the last one (audit3 round 2, Antigravity), and say/ask
     # also take one back out of a swallowed text word ("hello --from will", _unswallow).
     senders = [words[i + 1] for i, w in enumerate(words[:-1]) if w == "--from"]
+    parsed_files = None
     if cmd == "majordomo":             # its own parser decides who is speaking: "owner" when no --from was read
         senders = [majordomo_args(words)[0]]
     if cmd in ("say", "ask"):          # the very parser link_cli uses, so no shape slips between the two (round 3)
-        a, _, seen = say_args(words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words,
-                              read=False)
+        sub_words = words[1:] if cmd == "ask" and words and not words[0].startswith("-") else words
+        a, _, seen, parsed_files = say_args(sub_words, read=False, with_files=True)
         # only what say_args itself read counts: a "--from x" after "--" or eaten by "--to" is text, not a sender
         senders = seen + ([a["sender"]] if a["sender"] else [])
+    if cmd == "publish":
+        pub_opts, _name, pub_senders, pub_files = publish_args(words)
+        senders = pub_senders + ([pub_opts["--from"]] if pub_opts["--from"] else [])
+        parsed_files = pub_files
     for r in rows:
         if r["command"] != cmd or (r["who"] == "headless" and not headless):
             continue
@@ -1996,7 +2003,8 @@ def owner_only(cmd, argv, rows=None, headless=True):
             apps = {x["app"] for x in link.runners(retired=True)}
             hit = not senders or any(not x or x not in apps for x in senders)
         elif kind == "file-outside-work":
-            files = [words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
+            files = parsed_files if parsed_files is not None else [
+                words[i + 1] for i, w in enumerate(words[:-1]) if w in ("--file", "--body-file")]
             hit = any(not _inside(WORK, Path(f).expanduser()) for f in files)
         else:
             raise ValueError("owner-only.csv: unknown match %r" % r["match"])
@@ -2133,12 +2141,32 @@ def push_cli(argv):
                          "team-out/Process/handoffs/ instead" % (sender or "?", box or "this computer"))
     if branch and not any(branch.startswith(p) for p in prefixes):
         branch = prefixes[0] + branch.split("/")[-1]
-    if not branch or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch) or ".." in branch:
+    if not branch or not ref_ok(branch):
         raise SystemExit("derpy push --from %s NAME   (pushes HEAD to %sNAME)" % (sender, prefixes[0]))
     rc = subprocess.call(["git", "push", "origin", "HEAD:refs/heads/" + branch])
     if rc == 0:
         ok("pushed to %s" % branch)
     return rc
+
+
+def publish_args(argv):
+    """Shared parser for `derpy publish` and `owner_only` (CG-02): returns (opts, name, senders_seen, files_seen)."""
+    argv = list(argv)
+    opts, name, senders, files = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, "", [], []
+    while argv:
+        w = argv.pop(0)
+        if w in opts and argv:
+            v = argv.pop(0)
+            opts[w] = v
+            if w == "--from":
+                senders.append(v)
+            elif w == "--body-file":
+                files.append(v)
+        elif w == "--pr" and argv:
+            opts["--title"] = argv.pop(0)
+        else:
+            name = w
+    return opts, name, senders, files
 
 
 def publish_cli(argv):
@@ -2147,15 +2175,7 @@ def publish_cli(argv):
     request. Works from any sandbox that can write the workspace; inside a container use /work/.derpy/publish.sh."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    opts, name = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, ""
-    while argv:
-        w = argv.pop(0)
-        if w in opts and argv:
-            opts[w] = argv.pop(0)
-        elif w == "--pr" and argv:
-            opts["--title"] = argv.pop(0)
-        else:
-            name = w
+    opts, name, _, _ = publish_args(argv)
     if not (opts["--from"] and name):
         raise SystemExit("derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F]")
     body = Path(opts["--body-file"]).read_text("utf-8") if opts["--body-file"] else ""
@@ -2304,13 +2324,13 @@ def agents_cli(argv):
     return 0
 
 
-def say_args(argv, read=True):
-    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen). The last --from wins,
-    and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only() calls this
-    same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves --file
-    unread (owner_only only needs the names)."""
+def say_args(argv, read=True, with_files=False):
+    """How `derpy say` reads its words: ({sender, to}, text words, every --from value seen[, file paths]). The last
+    --from wins, and a --from swallowed into the text (PowerShell quoting) counts when no flag gave one. owner_only()
+    calls this same function, so what it checks is what say sends (audit3 round 3, Antigravity). read=False leaves
+    --file unread (owner_only only needs the names)."""
     argv = list(argv)
-    a, words, seen, files = {"sender": "", "to": ""}, [], [], []
+    a, words, seen, files, file_paths = {"sender": "", "to": ""}, [], [], [], []
     while argv:
         w = argv.pop(0)
         if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
@@ -2323,12 +2343,14 @@ def say_args(argv, read=True):
                 seen.append(v)
         elif w == "--file" and argv:
             f = argv.pop(0)
+            file_paths.append(f)
             files.append(Path(f).read_text("utf-8").strip() if read else "")
         else:
             words.append(w)
     # A file's text is the message, never flags: only the typed words give back a swallowed --from (audit3
     # round 3b, Antigravity), so reading the file or not can't change who is speaking.
-    return a, [w for w in _unswallow(words, a) + files if w], seen
+    cleaned = [w for w in _unswallow(words, a) + files if w]
+    return (a, cleaned, seen, file_paths) if with_files else (a, cleaned, seen)
 
 
 def _unswallow(words, a):

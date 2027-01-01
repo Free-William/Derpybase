@@ -32,7 +32,7 @@ LEFT JOIN labels li ON li.kind = 'income_group' AND li.code = g.income_groups LE
 LEFT JOIN labels lr ON lr.kind = 'main_religion' AND lr.code = g.main_religion_2008 LEFT JOIN labels lb ON lb.kind = 'bloc' AND lb.code = g.g77_and_oecd_countries
 ORDER BY 1"
 v_year,"country by year, one column per star indicator (the star's fact table); the columns come from indicators.csv star=1",
-v_facts,"the tall side: one row per country and indicator, its latest value, change since then_year and percentile; any number of attributes, so any of them can filter countries without a new column","CREATE VIEW v_facts AS SELECT k.name AS country, i.label AS indicator, coalesce(tp.topic, 'Other') AS topic, coalesce(tp.topic_group, 'Other') AS topic_group, r.year AS as_of,
+v_facts,"the tall side: one row per country and indicator, its latest value, change since first observed year and percentile; any number of attributes, so any of them can filter countries without a new column","CREATE VIEW v_facts AS SELECT k.name AS country, i.label AS indicator, coalesce(tp.topic, 'Other') AS topic, coalesce(tp.topic_group, 'Other') AS topic_group, r.year AS as_of,
   r.value, r.then_value AS value_then, r.first_year AS since, r.value - r.first_value AS change, r.percentile,
   CASE WHEN r.percentile >= 80 THEN 'Top fifth' WHEN r.percentile <= 20 THEN 'Bottom fifth' ELSE 'Middle' END AS band,
   i.unit
@@ -43,7 +43,11 @@ v_indicators,"one row per indicator: what it means, its unit, topic and how many
   (SELECT count(*) FROM latest l WHERE l.concept = i.concept AND l.geo IN (SELECT geo FROM keep)) AS countries,
   (SELECT min(year) FROM obs o WHERE o.concept = i.concept) AS first_year,
   (SELECT max(year) FROM obs o WHERE o.concept = i.concept) AS last_year,
-  trim(regexp_replace(coalesce(c.description, c.name, ''), '\s+', ' ', 'g')) AS meaning, coalesce(c.source_url, '') AS source_url
+  trim(regexp_replace(CASE i.concept
+    WHEN 'co2_terr' THEN 'Territorial CO2 emissions from the Global Carbon Project in tonnes of CO2.'
+    WHEN 'co2_pcap_terr' THEN 'Territorial CO2 emissions from the Global Carbon Project in tonnes of CO2 per person.'
+    WHEN 'co2_cons' THEN 'Consumption-based CO2 emissions from the Gapminder Long Series in million tonnes of CO2.'
+    ELSE coalesce(c.description, c.name, '') END, '\s+', ' ', 'g')) AS meaning, coalesce(c.source_url, '') AS source_url
 FROM ind i LEFT JOIN concepts c ON c.concept = i.concept LEFT JOIN topic tp ON tp.concept = i.concept ORDER BY 3, 4, 1"
 v_borders,"land borders as a network: one row per country and neighbour (both ways), with how far apart they are now","CREATE VIEW v_borders AS SELECT a.name AS country, b.name AS neighbour,
   ra.label AS region, rb.label AS neighbour_region,

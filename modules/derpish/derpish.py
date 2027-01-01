@@ -1854,63 +1854,203 @@ def dialect_packs():
             if os.path.isdir(os.path.join(PACKS, n)) and not n.startswith("_")}
 
 
+def _pathway_rows(T, name):
+    """Read each table once per Language, like its word and program tables."""
+    tables = vars(T).setdefault("_pathway_tables", {})
+    if name not in tables:
+        tables[name] = _csv(name, T.rows)
+    return tables[name]
+
+
 def phrasings(T):
     """[row] from rows/phrasings.csv: the everyday ways people and big models say each High word (Will, 2026-12-19:
     High Derpish is the side that faces people and big models, so the hand-off from a big model to a middleman to plain
     Derpish flows). Two guardrails, both checked: every phrasing opens into exactly one High word, and so exactly one
     set of core steps; and no phrasing carries a field word, which stays in its Dialect pack."""
-    return _csv("phrasings.csv", T.rows)
+    return _pathway_rows(T, "phrasings.csv")
+
+
+def phrasing_guards(T):
+    """[row] from rows/phrasing-guards.csv: row-driven structural guardrails (query leads, lead-in stripping,
+    existential tails, slot blocks, and pathway ask-back cues) keeping phrasings exact and non-hijacking."""
+    return _pathway_rows(T, "phrasing-guards.csv")
+
+
+def vague_cues(T):
+    """[row] from rows/vague-cues.csv: domain-neutral vague qualifiers that must trigger an explicit clarifying
+    question in pathway() rather than a silent guess ('never vague')."""
+    return _pathway_rows(T, "vague-cues.csv")
+
+
+_PHRASE_RE_CACHE = {}
 
 
 def _phrase_re(phrasing):
-    lit = re.escape(phrasing.lower())
-    return re.compile("^" + re.sub(r"\\\{(\d)\\\}", lambda m: "(?P<s%s>.+?)" % m.group(1), lit) + "$")
+    pat = _PHRASE_RE_CACHE.get(phrasing)
+    if pat is None:
+        lit = re.escape(phrasing.lower())
+        pat = re.compile("^" + re.sub(r"\\\{(\d)\\\}", lambda m: "(?P<s%s>.+?)" % m.group(1), lit) + "$")
+        _PHRASE_RE_CACHE[phrasing] = pat
+    return pat
+
+
+def _guard_rules(T):
+    guards = phrasing_guards(T)
+    query_leads = [re.compile(r["pattern"]) for r in guards if r["kind"] == "query_lead" and r["pattern"]]
+    multi_sent = [re.compile(r["pattern"]) for r in guards if r["kind"] == "multi_sentence" and r["pattern"]]
+    lead_strips = sorted((r["pattern"].lower() for r in guards if r["kind"] == "lead_strip" and r["pattern"]),
+                         key=lambda x: (-len(x), x))
+    lead_words = {r["target"] for r in guards if r["kind"] == "lead_word" and r["target"]}
+    existential = {}
+    filter_cues = {}
+    slot_blocks = []
+    pathway_asks = []
+    for r in guards:
+        k, tgt, pat = r["kind"], r["target"], r["pattern"]
+        if k == "existential_tail" and pat:
+            existential.setdefault(tgt, set()).add(pat.lower())
+        elif k == "filter_cue" and pat:
+            filter_cues.setdefault(tgt, []).append(re.compile(pat))
+        elif k == "slot_block" and pat and ":" in tgt:
+            w, sl = tgt.rsplit(":", 1)
+            slot_blocks.append((w, sl, re.compile(pat)))
+        elif k == "pathway_ask" and pat and ":" in tgt:
+            w, sl = tgt.rsplit(":", 1)
+            pathway_asks.append((w, sl, re.compile(pat), r["question"]))
+    return {
+        "query_leads": query_leads, "multi_sent": multi_sent, "lead_strips": lead_strips,
+        "lead_words": lead_words, "existential": existential, "filter_cues": filter_cues,
+        "slot_blocks": slot_blocks, "pathway_asks": pathway_asks,
+    }
+
+
+def _strip_lead(said, lead_strips):
+    for lead in lead_strips:
+        if said.startswith(lead + " "):
+            return said[len(lead) + 1:].strip()
+    return said
 
 
 def meet(T, text):
     """The middleman's first step: an everyday sentence to the High word it says, with what fills each slot.
     [(word, {slot: text}, phrasing)] for the most specific phrasings that fit (the most fixed words), so 'how many of
     the orders are late' reads as 'how many of the {1} are {2}', not 'how many {1} are {2}' with {1} = 'of the orders'.
+    Row-driven guardrails (rows/phrasing-guards.csv) stop infix statement phrasings from hijacking data queries, strip
+    polite/verb lead-ins onto aggregate phrasings, and reject bare existential tails on count where.
     More than one word in the answer means the sentence is ambiguous: ask, don't guess."""
-    said = re.sub(r"\s+", " ", text.strip().lower()).rstrip("?.! ")
+    raw = re.sub(r"\s+", " ", text.strip().lower()).rstrip("?.! ")
+    if not raw:
+        return []
+    g = _guard_rules(T)
+    if any(p.search(raw) for p in g["multi_sent"]):
+        return []
+    is_query = any(p.search(raw) for p in g["query_leads"])
+    candidates = [raw]
+    stripped = _strip_lead(raw, g["lead_strips"])
+    if stripped != raw:
+        candidates.append(stripped)
     found = []
-    for r in phrasings(T):
-        m = _phrase_re(r["phrasing"]).match(said)
-        if m:
-            fixed = len(re.sub(r"\{\d\}", "", r["phrasing"]))
-            found.append((fixed, r["word"], {int(k[1:]): v for k, v in m.groupdict().items()}, r["phrasing"]))
+    for cand_idx, said in enumerate(candidates):
+        for r in phrasings(T):
+            phr = r["phrasing"]
+            w = r["word"]
+            if is_query and phr.startswith("{"):
+                continue
+            if cand_idx > 0 and (phr.startswith("{") or w not in g["lead_words"]):
+                continue
+            m = _phrase_re(phr).match(said)
+            if not m:
+                continue
+            slots = {int(k[1:]): v for k, v in m.groupdict().items()}
+            # Existential tail guard (e.g., "how many continents are there?" is unfiltered count, not count where)
+            ex_tails = g["existential"].get(w)
+            if ex_tails and slots.get(2) in ex_tails:
+                fc = g["filter_cues"].get(w, [])
+                if not any(p.search(slots.get(1, "")) for p in fc):
+                    continue
+            # Row-driven per-word slot block rules
+            blocked = False
+            for bw, bslot, bpat in g["slot_blocks"]:
+                if bw != w:
+                    continue
+                vals = slots.values() if bslot == "*" else [slots.get(int(bslot), "")]
+                if any(bpat.search(v) for v in vals):
+                    blocked = True
+                    break
+            if blocked:
+                continue
+            if w == "average of" and phr == "the average {1}" and slots.get(1, "").startswith("of "):
+                continue
+            fixed = len(re.sub(r"\{\d\}", "", phr))
+            found.append((fixed, w, slots, phr))
     if not found:
         return []
     top = max(f[0] for f in found)
-    return [(w, slots, ph) for fixed, w, slots, ph in found if fixed == top]
+    seen, out = set(), []
+    for fixed, w, slots, ph in found:
+        if fixed != top:
+            continue
+        key = (w, tuple(sorted(slots.items())))
+        if key not in seen:
+            seen.add(key)
+            out.append((w, slots, ph))
+    return out
 
 
 def open_up(T, word, slots):
-    """A High word with its slots filled, opened into the core words it stands for (tiers.csv 'said in core')."""
-    row = {r["word"]: r for r in _csv("tiers.csv", T.rows)}[word]
-    core = row["said in core"]
-    if core.startswith("gap:"):
-        return Held("%s has no core spelling yet (%s)" % (word, core), "cannot judge")
-    return re.sub(r"\{(\d)\}", lambda m: slots.get(int(m.group(1)), m.group(0)), core)
+    """A High or core word with its slots filled, opened into the core words it stands for (tiers.csv 'said in core',
+    or words.csv 'says' when phrasings.csv points directly at a core word)."""
+    tiers_map = {r["word"]: r for r in _csv("tiers.csv", T.rows)}
+    row = tiers_map.get(word)
+    if row is not None:
+        core = row["said in core"]
+        if core.startswith("gap:"):
+            return Held("%s has no core spelling yet (%s)" % (word, core), "cannot judge")
+        return re.sub(r"\{(\d)\}", lambda m: slots.get(int(m.group(1)), m.group(0)), core)
+    words_map = {r["word"]: r for r in _csv("words.csv", T.rows)}
+    if word in words_map:
+        return re.sub(r"\{(\d)\}", lambda m: slots.get(int(m.group(1)), m.group(0)), words_map[word]["says"])
+    raise KeyError(word)
 
 
 def signals(T):
     """[row] from rows/signals.csv: words inside a slot that show the ask holds more than one High word can say: a
     filter (keep first), a grouping, a second measure, or a field to read. Each has its settling question."""
-    return _csv("signals.csv", T.rows)
+    return _pathway_rows(T, "signals.csv")
+
+
+def _signals_in(T, text):
+    """All signals in a slot's text, in order of appearance: [(row, before, after)]."""
+    hits = []
+    for r in signals(T):
+        m = re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(r["signal"]), text)
+        if m and (m.start() > 0 or r["kind"] == "two"):
+            hits.append((m.start(), r, text[:m.start()].strip(), text[m.end():].strip()))
+    hits.sort(key=lambda x: x[0])
+    return [(r, before, after) for _, r, before, after in hits]
 
 
 def _signal_in(T, text):
     """The first signal in a slot's text: (row, before, after), or None."""
-    best = None
-    for r in signals(T):
-        m = re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(r["signal"]), text)
-        if m and (m.start() > 0 or r["kind"] == "two") and (best is None or m.start() < best[1].start()):
-            best = (r, m)
-    if not best:
-        return None
-    r, m = best
-    return r, text[:m.start()].strip(), text[m.end():].strip()
+    hits = _signals_in(T, text)
+    return hits[0] if hits else None
+
+
+def vague_in(T, text):
+    """All vague qualifiers in `text` from rows/vague-cues.csv: [(cue, kind, question)]."""
+    low = text.lower()
+    out = []
+    for r in vague_cues(T):
+        cue = r["cue"].strip()
+        if not cue:
+            continue
+        pat = r"(?<![\w-])%s(?![\w-])" % re.escape(cue)
+        not_after = r.get("not_after", "").strip()
+        if not_after:
+            pat = r"(?<!\b%s\s)" % re.escape(not_after) + pat
+        if re.search(pat, low):
+            out.append((cue, r["kind"], r["question"]))
+    return out
 
 
 def pathway(T, text):
@@ -1918,34 +2058,81 @@ def pathway(T, text):
     the language of process and workflow: it organizes the work into stages and clears up uncertainty before the
     plain steps). Returns {"reading", "unclear", "high", "plain"}:
       reading  the High word and slots the sentence says (meet); several means ask which
-      unclear  the settling questions (rows/signals.csv), each a 'readings' unsure row until a person answers
+      unclear  the settling questions (rows/signals.csv, rows/vague-cues.csv, rows/phrasing-guards.csv),
+               each a 'readings' unsure row until a person answers
       high     High step rows in order: a filter or field the slot hid becomes its own stage before the High word
       plain    the same steps opened into plain Derpish (rows/opens.csv)"""
     found = meet(T, text)
+    vague = vague_in(T, text)
     if len(found) != 1:
-        kind = "nothing fits" if not found else "fits %s" % " and ".join(sorted({w for w, _, _ in found}))
-        return {"reading": found, "unclear": ["Which do you mean? (%s)" % kind], "high": [], "plain": []}
-    word, slots, _ = found[0]
-    unclear, high, slots = [], [], dict(slots)
+        words = sorted({w for w, _, _ in found})
+        if not found:
+            kind = "nothing fits"
+        elif len(words) == 1:
+            kind = "two ways to split %s" % words[0]
+        else:
+            kind = "fits %s" % " and ".join(words)
+        return {"reading": found, "unclear": [q for _, _, q in vague] + ["Which do you mean? (%s)" % kind],
+                "high": [], "plain": []}
+    word, slots, phrasing = found[0]
+    g = _guard_rules(T)
+    unclear, high, slots = [q for _, _, q in vague], [], dict(slots)
+    has_two = False
+
+    def _check_pathway_asks(w, slot_idx, val):
+        for pw, pslot, ppat, pq in g["pathway_asks"]:
+            if pw != w:
+                continue
+            if pslot != "*" and int(pslot) != slot_idx:
+                continue
+            if ppat.search(val):
+                q = pq.format(slot=val)
+                if q not in unclear:
+                    unclear.append(q)
+
     for k in sorted(slots):
-        hit = _signal_in(T, slots[k])
-        if not hit:
-            continue
-        r, before, after = hit
-        unclear.append(r["question"].format(before=before or word, after=after))
-        if r["kind"] == "filter" and k == 1:
-            high.append(dict(name="%s kept" % before, word="keep", args="%s|%s %s" % (before, r["signal"], after)))
-            slots[k] = "%s kept" % before
-        elif r["kind"] == "field" and k == 1:
-            lst = after
-            inner = _signal_in(T, after)
-            if inner and inner[0]["kind"] == "filter":   # 'the weight of cars before 1980': keep first, then read
-                ir, ib, ia = inner
-                unclear.append(ir["question"].format(before=ib, after=ia))
-                high.append(dict(name="%s kept" % ib, word="keep", args="%s|%s %s" % (ib, ir["signal"], ia)))
-                lst = "%s kept" % ib
-            high.append(dict(name="%s of each" % before, word="each", args="%s|%s" % (lst, before)))
-            slots[k] = "%s of each" % before
+        val = slots[k]
+        if word == "average of" and k == 1:
+            m_proj = re.search(r"(?<![\w-])(of|across)(?![\w-])", val)
+            if m_proj and m_proj.start() > 0:
+                before = val[:m_proj.start()].strip()
+                after = re.sub(r"^(?:all\s+(?:the\s+)?|the\s+)", "", val[m_proj.end():].strip())
+                _check_pathway_asks(word, k, after)
+                for ir, ib, ia in _signals_in(T, before) + _signals_in(T, after):
+                    if ir["kind"] == "two":
+                        has_two = True
+                    unclear.append(ir["question"].format(before=ib or word, after=ia))
+                    if ir["kind"] == "filter":
+                        high.append(dict(name="%s kept" % ib, word="keep", args="%s|%s %s" % (ib, ir["signal"], ia)))
+                        after = "%s kept" % ib
+                high.append(dict(name="%s of each" % before, word="each", args="%s|%s" % (after, before)))
+                slots[k] = "%s of each" % before
+                continue
+        _check_pathway_asks(word, k, val)
+        for r, before, after in _signals_in(T, val):
+            if word == "count where" and "between" in phrasing and k == 2 and r["kind"] == "two":
+                continue
+            if r["kind"] == "two":
+                has_two = True
+            unclear.append(r["question"].format(before=before or word, after=after))
+            if r["kind"] == "filter" and k == 1:
+                high.append(dict(name="%s kept" % before, word="keep", args="%s|%s %s" % (before, r["signal"], after)))
+                slots[k] = "%s kept" % before
+            elif r["kind"] == "field" and k == 1:
+                lst = after
+                for ir, ib, ia in _signals_in(T, after):
+                    if ir["kind"] == "two":
+                        has_two = True
+                    unclear.append(ir["question"].format(before=ib, after=ia))
+                    if ir["kind"] == "filter":
+                        high.append(dict(name="%s kept" % ib, word="keep", args="%s|%s %s" % (ib, ir["signal"], ia)))
+                        lst = "%s kept" % ib
+                high.append(dict(name="%s of each" % before, word="each", args="%s|%s" % (lst, before)))
+                slots[k] = "%s of each" % before
+    if vague:
+        return {"reading": found, "unclear": unclear, "high": [], "plain": []}
+    if has_two:
+        return {"reading": found, "unclear": unclear, "high": [], "plain": []}
     high.append(dict(name="answer", word=word, args="|".join(slots[k] for k in sorted(slots))))
     return {"reading": found, "unclear": unclear, "high": high, "plain": open_steps(T, high)}
 
@@ -1953,7 +2140,7 @@ def pathway(T, text):
 def opens(T):
     """{high word: [row]} from rows/opens.csv: each High word as the plain step rows it stands for, in order."""
     out = {}
-    for r in _csv("opens.csv", T.rows):
+    for r in _pathway_rows(T, "opens.csv"):
         out.setdefault(r["high"], []).append(r)
     return out
 
@@ -1968,9 +2155,12 @@ def open_steps(T, steps):
             out.append(dict(st))
             continue
         a = st["args"].split("|") if st["args"] else []
+        need = max((int(x) for r in rows for x in re.findall(r"\{(\d)\}", r["args"])), default=0)
+        if len(a) < need:
+            raise ValueError("%s needs %d arg(s), got %d (%r)" % (st["word"], need, len(a), st["args"]))
         def fill(x):
-            x = x.replace("{out}", st["name"])
-            return re.sub(r"\{(\d)\}", lambda m: a[int(m.group(1)) - 1], x)
+            return re.sub(r"\{out\}|\{(\d)\}",
+                          lambda m: st["name"] if m.group(1) is None else a[int(m.group(1)) - 1], x)
         for r in rows:
             out.append(dict(st, name=fill(r["name"]), word=r["word"], args="|".join(fill(x) for x in r["args"].split("|"))))
     return out
@@ -1990,7 +2180,12 @@ def raise_steps(T, steps):
             last, slots, ok = run[-1]["name"], {}, True
             names = {r["name"].replace("{out}", last): s["name"] for s, r in zip(run, rows)}
             for s, r in zip(run, rows):
-                for pat, got in zip(r["args"].split("|"), s["args"].split("|") if s["args"] else []):
+                pat_args = r["args"].split("|") if r["args"] else []
+                got_args = s["args"].split("|") if s["args"] else []
+                if len(pat_args) != len(got_args):
+                    ok = False
+                    break
+                for pat, got in zip(pat_args, got_args):
                     pat = pat.replace("{out}", last)
                     m = re.fullmatch(r"\{(\d)\}", pat)
                     if m:

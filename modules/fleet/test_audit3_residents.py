@@ -68,7 +68,7 @@ def linux_script(model=box.RESIDENTS_MODEL):
 def windows_script(model=box.RESIDENTS_MODEL):
     """The sh that derpy-box.ps1 sends into WSL as the derpy user (its $pull here-string, MODEL filled in)."""
     ps1 = read(os.path.join(HERE, "windows", "derpy-box.ps1"))
-    m = re.search(r"\$pull = @'\r?\n(.*?)\r?\n'@ -replace \"MODEL\", \$ResidentsModel", ps1, re.S)
+    m = re.search(r"\$pull = @'\r?\n(.*?)\r?\n'@\r?\n  \$pull = \$pull\.Replace\(\"MODEL\", \$ResidentsModel\)", ps1, re.S)
     assert m, "derpy-box.ps1's $pull here-string"
     return m.group(1).replace("MODEL", model)
 
@@ -123,6 +123,40 @@ class Fixture:
 
 
 class ReadbackParity(unittest.TestCase):
+    def test_windows_transport(self):
+        ps1 = read(os.path.join(HERE, "windows", "derpy-box.ps1"))
+        self.assertIn('GetBytes($t.Replace("`r", ""))', ps1)
+        script = windows_script("llama3.2:3b")
+        self.assertIn("ollama show derpy --modelfile", script)
+        self.assertIn('"model": "derpy"', script)
+        self.assertIn('"family": "open-models"', script)
+        self.assertIn('"base": "llama3.2:3b"', script)
+
+    def test_readback_directly(self):
+        # Also exercise the shared validator on hosts without POSIX sh.
+        validator = linux_script()[0].split("<<'READBACK'\n", 1)[1].split("\nREADBACK", 1)[0]
+        original = read(os.path.join(HERE, "..", "handover", "DERPY.md"))
+        with tempfile.TemporaryDirectory() as root:
+            expected, actual = [os.path.join(root, name) for name in ("expected", "actual")]
+
+            def check(prompt, show, ready):
+                for path, body in ((expected, prompt), (actual, show)):
+                    with open(path, "w", encoding="utf-8", newline="") as f:
+                        f.write(body)
+                result = subprocess.run([sys.executable, "-c", validator, expected, actual],
+                                        capture_output=True, timeout=10)
+                self.assertEqual(result.stderr, b"")
+                self.assertEqual(result.returncode, 0 if ready else 1)
+
+            with open(os.path.join(HERE, "resident-readback.csv"), encoding="utf-8", newline="") as rows:
+                for row in csv.DictReader(rows):
+                    with self.subTest(case=row["case"]):
+                        prompt = original if row["prompt"] == "@file" else row["prompt"]
+                        prompt = re.sub('"{3,}', '"', prompt)
+                        show = row["show"].replace("\\n", "\n").replace("\\r", "\r").replace("@file", original.strip())
+                        check('SYSTEM """\n' + prompt + '\n"""', show, row["ready"] == "yes")
+            check("SYSTEM one\nSYSTEM two", "PARAMETER num_ctx 8192\nSYSTEM one\nSYSTEM two", False)
+
     def test_same_validator_in_both_guests(self):
         def validator(script):
             return script.split("<<'READBACK'\n", 1)[1].split("\nREADBACK", 1)[0]

@@ -50,7 +50,7 @@ function Wsl([string[]]$a, [switch]$Quiet) {
   if ($LASTEXITCODE -ne 0 -and -not $Quiet) { throw "wsl $($a -join ' '): $out" }
   return $out
 }
-function B64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t)) }
+function B64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t.Replace("`r", ""))) }
 function Sh([string]$script, [string]$user = "root") {
   # the script goes in as base64, so no quote or space in it can be bent by Windows' argument passing
   Wsl @("-d", $Name, "-u", $user, "--", "sh", "-c", "echo $(B64 $script) | base64 -d | sh")
@@ -186,6 +186,12 @@ ollama show derpy --modelfile > ~/.derpy-Modelfile.active 2>> ~/residents.log ||
 if ! python3 - ~/.derpy-Modelfile ~/.derpy-Modelfile.active <<'READBACK'
 import sys
 
+def pair(text):
+    fields = text.split(None, 1)
+    if len(fields) != 2:
+        sys.exit(1)
+    return fields
+
 def inspect(path):
     systems, contexts = [], []
     with open(path, encoding="utf-8") as lines:
@@ -193,10 +199,10 @@ def inspect(path):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
-            command, value = line.split(None, 1)
+            command, value = pair(line)
             command = command.upper()
             if command in ("PARAMETER", "MESSAGE"):
-                key, value = value.split(None, 1)
+                key, value = pair(value)
             # Consume the whole quoted value, even for directives we ignore.
             # Ollama can print a bare line, one double quote or three per side.
             if value.startswith('"'):
@@ -205,6 +211,10 @@ def inspect(path):
                 rest = value[len(delim):]
                 while True:
                     chunk, close, tail = rest.partition(delim)
+                    # Extra quotes contiguous with a triple close belong to the value.
+                    if close and len(delim) == 3:
+                        chunk += tail[:len(tail) - len(tail.lstrip(chr(34)))]
+                        tail = tail.lstrip(chr(34))
                     parts.append(chunk)
                     if close:
                         if tail.strip():
@@ -234,7 +244,8 @@ fi
 mkdir -p ~/.derpybase
 printf '{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "derpy", "base": "MODEL", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}\n' > ~/.derpybase/residents.json.tmp
 mv ~/.derpybase/residents.json.tmp ~/.derpybase/residents.json
-'@ -replace "MODEL", $ResidentsModel
+'@
+  $pull = $pull.Replace("MODEL", $ResidentsModel)
   Start-Process -WindowStyle Hidden wsl.exe -ArgumentList "-d $Name -u derpy -- sh -c `"echo $(B64 $pull) | base64 -d | sh`""
 } elseif (-not $want -and -not $hasRes) {
   Say "no local model this time: this computer has $([int]($hostMb / 1024)) GB of memory, and the residents want 16 (add -Residents to have them anyway)"

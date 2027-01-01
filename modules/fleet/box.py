@@ -245,6 +245,12 @@ write_files:
       if ! python3 - /etc/derpy/Modelfile /etc/derpy/Modelfile.active <<'READBACK'
       import sys
 
+      def pair(text):
+          fields = text.split(None, 1)
+          if len(fields) != 2:
+              sys.exit(1)
+          return fields
+
       def inspect(path):
           systems, contexts = [], []
           with open(path, encoding="utf-8") as lines:
@@ -252,10 +258,10 @@ write_files:
                   line = line.strip()
                   if not line or line.startswith("#"):
                       continue
-                  command, value = line.split(None, 1)
+                  command, value = pair(line)
                   command = command.upper()
                   if command in ("PARAMETER", "MESSAGE"):
-                      key, value = value.split(None, 1)
+                      key, value = pair(value)
                   # Consume the whole quoted value, even for directives we ignore.
                   # Ollama can print a bare line, one double quote or three per side.
                   if value.startswith('"'):
@@ -264,6 +270,10 @@ write_files:
                       rest = value[len(delim):]
                       while True:
                           chunk, close, tail = rest.partition(delim)
+                          # Extra quotes contiguous with a triple close belong to the value.
+                          if close and len(delim) == 3:
+                              chunk += tail[:len(tail) - len(tail.lstrip(chr(34)))]
+                              tail = tail.lstrip(chr(34))
                           parts.append(chunk)
                           if close:
                               if tail.strip():

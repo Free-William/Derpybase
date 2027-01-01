@@ -299,7 +299,9 @@ class Rights:
         if op == "entitled":
             return val is not None and val in self.entitled(p, arg)
         if op == "self":
-            return val is not None and val in (p, (self.approved_ents.get(p) or {}).get("login"))
+            login = (self.approved_ents.get(p) or {}).get("login")
+            targets = (p, login) if login and not _erased(login) else (p,)
+            return val is not None and val in targets
         if op == "under":
             return val is not None and val in self.under(p)
         if op == "held":
@@ -343,6 +345,7 @@ class Rights:
         res = {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
         base_level = len(allow_levels)
         found = {}   # the most specific level with a rule naming this column, and the same for wildcard rules
+        found_masked = {}
         for which in (attr, "*"):
             for i, lv in enumerate(allow_levels):
                 hits = [(rid, c) for rid, c in self._col_items
@@ -351,7 +354,9 @@ class Rights:
                 if hits:
                     rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
                     found[which] = (i, {"treatment": c["treatment"], "by": rid})
+                    found_masked[which] = any(h[1]["treatment"] == "mask" for h in hits)
                     break
+        masked = False
         if found:
             # A rule naming the column wins at its level or above. A wildcard at a more specific level may tighten it
             # but never relax it: a group's "*: aggregate_only" can't turn everyone's "claim.dx: hide" into a group-by
@@ -360,13 +365,16 @@ class Rights:
             named, wild = found.get(attr), found.get("*")
             if named and (not wild or named[0] < wild[0]):
                 base_level, res = named
+                masked = found_masked.get(attr, False)
             elif wild and named:
                 base_level = wild[0]
                 res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t["treatment"]]))
+                masked = found_masked.get(attr, False) or found_masked.get("*", False)
             if named:
                 res = dict(res, named=named[1]["treatment"])   # what the rules naming this column say on their own
             else:
                 base_level, res = wild
+                masked = found_masked.get("*", False)
         named_t = res.get("named")
         named_level = found[attr][0] if attr in found else None
         wild_level = found["*"][0] if "*" in found else None
@@ -392,13 +400,19 @@ class Rights:
                         continue
                     # A proposed rule tightens at any level until someone decides it: an emergency "*: hide" must
                     # not wait behind a group's show (PR 122 review F04). Fail closed.
+                    if c["treatment"] == "mask":
+                        masked = True   # C112 F03: mask and aggregate_only are orthogonal restrictions; never unlock aggregate()
                     if c.get("attr") == attr and c["treatment"] in ("mask", "hide") and (
                             named_t is None or RESTRICT[c["treatment"]] > RESTRICT[named_t]):
                         named_t = c["treatment"]   # aggregate() reads this: a masked key can't be a group (P2-1)
                     if RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]:
+                        if res["treatment"] == "mask":
+                            masked = True
                         res = {"treatment": c["treatment"], "by": rid}
         if named_t is not None:
             res = dict(res, named=named_t)
+        if masked and res["treatment"] == "aggregate_only":
+            res = dict(res, masked=True)
         return res
 
     # ------------------------------------------------------------- capabilities
@@ -413,6 +427,18 @@ class Rights:
         parts = obj.split("/")
         allow_levels = self.levels(p, "allow")
         deny_levels = self.levels(p, "deny")
+        # C112 F04: a proposed emergency deny grant (e.g. *:deny on a parent project) fails closed across any
+        # principal level and ancestor object until decided, matching column() PR 122 F04 symmetry.
+        if self.settings.get("proposed_deny_counts", "yes") == "yes":
+            deny_principals = set().union(*deny_levels)
+            for depth in range(len(parts), 0, -1):
+                here = "/".join(parts[:depth])
+                prop_denies = sorted({gid for gid, g in self._grant_items
+                                      if not g["_approved"] and g.get("object") == here
+                                      and g.get("capability") == capability and g.get("effect") == "deny"
+                                      and g.get("principal") in deny_principals})
+                if prop_denies:
+                    return {"allowed": False, "by": prop_denies, "level": here}
         for depth in range(len(parts), 0, -1):
             here = "/".join(parts[:depth])
             for allow_lv, deny_lv in zip(allow_levels, deny_levels):
@@ -619,12 +645,14 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     if not c["allowed"]:
         return {"refused": "%s may not %s %s" % (p, _read_cap(snap, p), obj)}
     for a in (measure, by):
-        t = snap.column(p, kind, a)["treatment"]
+        col_res = snap.column(p, kind, a)
+        t = col_res["treatment"]
         if t in ("hide", "mask"):
             return {"refused": "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", p)}
+        if col_res.get("named") in ("hide", "mask") or col_res.get("masked"):
+            why = col_res.get("named") if col_res.get("named") in ("hide", "mask") else "mask"
+            return {"refused": "%s is %s for %s (cannot aggregate)" % (a, "hidden" if why == "hide" else "masked", p)}
     tb = snap.column(p, kind, by)
-    if tb.get("named") in ("hide", "mask"):   # a group key is the value itself, so a masked column can't be one (C86 RT-01)
-        return {"refused": "%s is %s for %s by its own rule, so it can't be a group" % (by, tb["named"], p)}
     by_shown = tb["treatment"] == "show"
     vis = snap.visible(p, kind)
     cells = {}
@@ -730,7 +758,7 @@ def native_entitlements(snap, kind, principals=None):
             elif op == "entitled":
                 vals = [(attr, v) for v in sorted(snap.entitled(p, r.get("arg")))]
             elif op == "self":
-                vals = [(attr, p), (attr, login)]
+                vals = [(attr, p)] + ([(attr, login)] if login and not _erased(login) else [])
             elif op == "under":
                 vals = [(attr, x) for x in sorted(snap.under(p))]
             else:
@@ -973,8 +1001,13 @@ def _tmdl_tables(body, strays=None):
             col = text[len("columnPermission"):].strip().strip("'")
             continue
         if col is not None and depth >= 3:
-            if PROP_RE.fullmatch(text) and _none_prop(text):
-                cur["cols"].append(col)
+            if PROP_RE.fullmatch(text):
+                if _none_prop(text):
+                    cur["cols"].append(col)
+            elif text.split()[0] != "annotation" and strays is not None:
+                # C112 F04: a stray filter clause (e.g. && [VIP] <> "yes") indented under columnPermission must
+                # never be silently swallowed while the preceding allow filter imports on its own.
+                strays.append(text)
             continue
         col = None
         if depth == 2 and PROP_RE.fullmatch(text):
@@ -993,13 +1026,17 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
     rows, report = [], {"translated": [], "held": []}
     add = lambda e, a, v: rows.append({"entity": e, "attr": a, "value": v})  # noqa: E731
     # a file saved on Windows may start with a UTF-8 BOM, which hid the first role from ROLE_RE (NOTE-WIN-BOM)
-    blocks, slugs = ROLE_RE.split(tmdl_text.removeprefix("\ufeff")), {}
+    blocks, slugs, seen_roles = ROLE_RE.split(tmdl_text.removeprefix("\ufeff")), {}, {}
     for i in range(1, len(blocks), 2):
         role, body = blocks[i].strip(), blocks[i + 1]
+        dup_role = role in seen_roles
+        seen_roles[role] = seen_roles.get(role, 0) + 1
         g = "grp:pbi-" + re.sub(r"[^a-z0-9]+", "-", role.lower()).strip("-")
         if slugs.setdefault(g, role) != role:   # East/West and East-West are two roles, never one group (P2-2)
             g += "-" + hashlib.sha256(role.encode()).hexdigest()[:6]
             slugs[g] = role
+        if dup_role:
+            g = "%s-dup%d" % (g, seen_roles[role])
         add(g, "rights.kind", "group")
         add(g, "rights.label", "Power BI role " + role)
         n = 0
@@ -1010,12 +1047,27 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
         heads = sum(1 for line in body.split("\n") if line.strip().startswith("tablePermission"))
         nones = sum(1 for line in body.split("\n") if _none_prop(line.strip()))
         placed = sum(1 for t in tables if t[2]) + sum(len(t[3]) for t in tables)
-        if heads != len(tables) or nones != placed or strays or not _even_indent(body):
+        # C112 F04: modelPermission: none (or any non-read modelPermission) must never import as an allow; multiple
+        # tablePermission filters in Power BI are AND-ed, whereas separate Rights allow rules are OR-ed; duplicate
+        # role blocks in one TMDL are ambiguous. All three fail closed as held rules.
+        bad_mp = [m.group(1).strip() for line in body.split("\n")
+                  for m in [re.match(r"^modelpermission\s*:\s*(.+)$", line.strip(), re.I)]
+                  if m and m.group(1).strip().lower() != "read"]
+        filter_tables = sum(1 for t in tables if t[1] is not None)
+        if dup_role:
+            tables = [(None, "duplicate role name %r in TMDL" % role, None, [])]
+        elif bad_mp:
+            tables = [(None, "unsupported modelPermission: %s" % ", ".join(bad_mp), None, [])]
+        elif heads != len(tables) or nones != placed or strays or not _even_indent(body):
             # every tablePermission and every metadataPermission none must land where it belongs, on an indent that
             # is all tabs or whole levels of spaces; otherwise the whole role is held (fold recheck F2-01: an uneven
             # indent dropped a column hide and a table's none while its filter still went over as an allow)
             tables = [(None, "role body not read (%d tablePermission lines, %d placed; %d none, %d placed)"
                        % (heads, len(tables), nones, placed), None, [])]
+        elif filter_tables > 1:
+            combined = " && ".join("%s: %s" % (t[0], t[1]) for t in tables if t[1] is not None)
+            all_cols = [c for t in tables for c in t[3]]
+            tables = [(None, "multiple tablePermission filters (Power BI AND cannot flatten to OR): " + combined, None, all_cols)]
         for table, expr, none, cols in tables:
             specs = []
             if none is None:   # the role's layout wasn't read

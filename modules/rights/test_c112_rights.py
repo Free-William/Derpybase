@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: Apache-2.0
+"""C112 fail-first regression tests for modules/rights/rights.py (SG-02..SG-05)."""
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+for p in (HERE, ROOT / "kernel", ROOT / "modules" / "accounts"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+import accounts as ac
+import rights as rt
+
+NOW = "2026-12-12T06:00Z"
+TODAY = "2026-12-12"
+ATTR = lambda tbl, col: "claim." + col.lower()
+
+
+class C112RightsHardening(unittest.TestCase):
+    def test_sg02_self_rule_never_matches_erased_or_blank_login(self):
+        c = ac.demo()
+        self.addCleanup(c.close)
+        rt.propose_and_approve(c, "c112-self", [
+            {"entity": "user:m01", "attr": "rights.kind", "value": "user"},
+            {"entity": "user:m01", "attr": "rights.label", "value": "Member m01"},
+            {"entity": "user:m01", "attr": "rights.login", "value": "m01@example"},
+            {"entity": "rule:c112-self", "attr": "rights.principal", "value": "*"},
+            {"entity": "rule:c112-self", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "rule:c112-self", "attr": "rights.effect", "value": "allow"},
+            {"entity": "rule:c112-self", "attr": "rights.attr", "value": "claim.member"},
+            {"entity": "rule:c112-self", "attr": "rights.op", "value": "self"},
+            {"entity": "grant:c112-m06-view", "attr": "rights.principal", "value": "user:member-m06"},
+            {"entity": "grant:c112-m06-view", "attr": "rights.object", "value": "project:claims"},
+            {"entity": "grant:c112-m06-view", "attr": "rights.capability", "value": "view"},
+            {"entity": "grant:c112-m06-view", "attr": "rights.effect", "value": "allow"},
+            {"entity": "col:c112-m06-show", "attr": "rights.principal", "value": "user:member-m06"},
+            {"entity": "col:c112-m06-show", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:c112-m06-show", "attr": "rights.attr", "value": "*"},
+            {"entity": "col:c112-m06-show", "attr": "rights.treatment", "value": "show"},
+        ], "2026-12-06T09:00Z", "user:pat", "user:sam", "2026-12-06T09:05Z")
+        ac.propose(c, "c112-accts", [
+            {"entity": "acct:m01", "attr": "acct.principal", "value": "user:m01"},
+            {"entity": "acct:m01", "attr": "acct.status", "value": "active"},
+            {"entity": "acct:m01", "attr": "acct.label", "value": "M01"},
+            {"entity": "link:m01", "attr": "acct.account", "value": "acct:m01"},
+            {"entity": "link:m01", "attr": "acct.kind", "value": "claim.member"},
+            {"entity": "link:m01", "attr": "acct.value", "value": "m01"},
+            {"entity": "acct:m06-2", "attr": "acct.principal", "value": "user:member-m06"},
+            {"entity": "acct:m06-2", "attr": "acct.status", "value": "active"},
+            {"entity": "acct:m06-2", "attr": "acct.label", "value": "M06 second"},
+        ], "2026-12-06T09:10Z", "user:sam")
+        for i, ent in enumerate(("acct:m01", "link:m01", "acct:m06-2")):
+            ac.approve(c, ent, "user:carol", "d-sg02-%d" % i, "2026-12-06T09:15Z")
+        for idx, (acct_id, u_id) in enumerate((("acct:m01", "user:m01"), ("acct:m06", "user:member-m06"))):
+            rid = "req:sg02-%d" % idx
+            ac.ask(c, rid, acct_id, "forget", u_id, "2026-12-12T06:%02dZ" % (idx * 10), why="forget")
+            s = ac.handle(c, rid, "user:pat", "2026-12-12T06:%02dZ" % (idx * 10 + 1), on=TODAY)
+            s = ac.resume_request(c, s, "user:dana", "2026-12-12T06:%02dZ" % (idx * 10 + 2),
+                                  approve_it=True, decision_id="d-er-sg02-%d" % idx, digest=s["ctx"]["erase_digest"])
+            ac.resume_request(c, s, "user:carol", "2026-12-12T06:%02dZ" % (idx * 10 + 3),
+                              approve_it=True, decision_id="d-cl-sg02-%d" % idx)
+        snap = rt.Rights(c, known_at="2026-12-12T06:30Z", on=TODAY)
+        self.assertEqual([e for e, d in snap.visible("user:member-m06", "claim").items() if d["visible"]], [])
+        out = rt.read(c, "user:member-m06", "claim", "project:claims", "2026-12-12T06:30Z", on=TODAY, record=False)
+        self.assertEqual(out["rows"], [])
+        native, _ = rt.native_entitlements(snap, "claim", principals=["user:member-m06"])
+        self.assertFalse(any(row["value"] == rt.ERASED_LOGIN for row in native))
+
+    def test_sg03_aggregate_refuses_masked_measure_under_wildcard_or_proposed_aggregate_only(self):
+        c = rt.demo()
+        self.addCleanup(c.close)
+        rt.propose_and_approve(c, "sg03-a", [
+            {"entity": "col:sg03-mask", "attr": "rights.principal", "value": "grp:east-analysts"},
+            {"entity": "col:sg03-mask", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-mask", "attr": "rights.attr", "value": "claim.amount"},
+            {"entity": "col:sg03-mask", "attr": "rights.treatment", "value": "mask"},
+            {"entity": "col:sg03-agg", "attr": "rights.principal", "value": "user:alice"},
+            {"entity": "col:sg03-agg", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-agg", "attr": "rights.attr", "value": "*"},
+            {"entity": "col:sg03-agg", "attr": "rights.treatment", "value": "aggregate_only"},
+            {"entity": "setting:min_cell", "attr": "rights.setting", "value": "2"},
+        ], "2026-12-03T09:00Z", "user:pat", "user:sam", "2026-12-03T09:05Z")
+        res_a = rt.aggregate(c, "user:alice", "claim", "claim.amount", "claim.region", "project:claims", NOW, record=False)
+        self.assertIn("refused", res_a)
+
+        # Unapproved aggregate_only proposal must never unlock summing a masked column
+        c2 = rt.demo()
+        self.addCleanup(c2.close)
+        rt.propose_and_approve(c2, "sg03-b1", [
+            {"entity": "col:sg03-bmask", "attr": "rights.principal", "value": "user:alice"},
+            {"entity": "col:sg03-bmask", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-bmask", "attr": "rights.attr", "value": "claim.amount"},
+            {"entity": "col:sg03-bmask", "attr": "rights.treatment", "value": "mask"},
+            {"entity": "setting:min_cell", "attr": "rights.setting", "value": "2"},
+        ], "2026-12-03T09:00Z", "user:pat", "user:sam", "2026-12-03T09:05Z")
+        rt.propose(c2, "sg03-bevil", [
+            {"entity": "col:sg03-bevil", "attr": "rights.principal", "value": "*"},
+            {"entity": "col:sg03-bevil", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-bevil", "attr": "rights.attr", "value": "claim.amount"},
+            {"entity": "col:sg03-bevil", "attr": "rights.treatment", "value": "aggregate_only"},
+        ], "2026-12-04T09:00Z", "user:alice")
+        res_b = rt.aggregate(c2, "user:alice", "claim", "claim.amount", "claim.region", "project:claims", NOW, record=False)
+        self.assertIn("refused", res_b)
+
+        # Proposed emergency *:mask stops aggregate() even when principal already has *:aggregate_only
+        c3 = rt.demo()
+        self.addCleanup(c3.close)
+        rt.propose_and_approve(c3, "sg03-c1", [
+            {"entity": "col:sg03-cagg", "attr": "rights.principal", "value": "user:bob"},
+            {"entity": "col:sg03-cagg", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-cagg", "attr": "rights.attr", "value": "*"},
+            {"entity": "col:sg03-cagg", "attr": "rights.treatment", "value": "aggregate_only"},
+            {"entity": "setting:min_cell", "attr": "rights.setting", "value": "2"},
+        ], "2026-12-03T09:00Z", "user:pat", "user:sam", "2026-12-03T09:05Z")
+        rt.propose(c3, "sg03-cemerg", [
+            {"entity": "col:sg03-cemerg", "attr": "rights.principal", "value": "*"},
+            {"entity": "col:sg03-cemerg", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-cemerg", "attr": "rights.attr", "value": "*"},
+            {"entity": "col:sg03-cemerg", "attr": "rights.treatment", "value": "mask"},
+        ], "2026-12-04T09:00Z", "user:pat")
+        res_c = rt.aggregate(c3, "user:bob", "claim", "claim.amount", "claim.region", "project:claims", NOW, record=False)
+        self.assertIn("refused", res_c)
+
+    def test_sg04_proposed_emergency_deny_blocks_direct_and_child_allows(self):
+        c = rt.demo()
+        self.addCleanup(c.close)
+        rt.propose_and_approve(c, "sg04-allow", [
+            {"entity": "grant:sg04-wb", "attr": "rights.principal", "value": "user:alice"},
+            {"entity": "grant:sg04-wb", "attr": "rights.object", "value": "project:claims/workbook:q4"},
+            {"entity": "grant:sg04-wb", "attr": "rights.capability", "value": "view"},
+            {"entity": "grant:sg04-wb", "attr": "rights.effect", "value": "allow"},
+        ], "2026-12-03T09:00Z", "user:pat", "user:sam", "2026-12-03T09:05Z")
+        rt.propose(c, "sg04-deny", [
+            {"entity": "grant:sg04-emerg", "attr": "rights.principal", "value": "*"},
+            {"entity": "grant:sg04-emerg", "attr": "rights.object", "value": "project:claims"},
+            {"entity": "grant:sg04-emerg", "attr": "rights.capability", "value": "view"},
+            {"entity": "grant:sg04-emerg", "attr": "rights.effect", "value": "deny"},
+        ], "2026-12-04T09:00Z", "user:pat")
+        snap = rt.Rights(c, known_at=NOW, on=TODAY)
+        self.assertFalse(snap.can("user:alice", "view", "project:claims/workbook:q4")["allowed"])
+        self.assertFalse(snap.can("user:alice", "view", "project:claims")["allowed"])
+
+    def test_sg05_powerbi_tmdl_import_fails_closed_on_four_bypasses(self):
+        # modelPermission: none must be held
+        _, rep_a = rt.import_powerbi_roles(
+            'role \'Blocked\'\n\tmodelPermission: none\n\ttablePermission Claims = [region] = "East"\n',
+            "claim", ATTR)
+        self.assertEqual(rep_a["translated"], [])
+        self.assertEqual(len(rep_a["held"]), 1)
+
+        # Two tablePermission filters (Power BI AND) must never flatten to OR allow rules
+        _, rep_b = rt.import_powerbi_roles(
+            'role \'EastActive\'\n\tmodelPermission: read\n'
+            '\ttablePermission Claims = [region] = "East"\n'
+            '\ttablePermission Members = [status] = "Active"\n',
+            "claim", ATTR)
+        self.assertEqual(rep_b["translated"], [])
+        self.assertEqual(len(rep_b["held"]), 1)
+
+        # Stray continuation line under columnPermission must be held
+        _, rep_c = rt.import_powerbi_roles(
+            'role \'EastNotVIP\'\n\tmodelPermission: read\n'
+            '\ttablePermission Claims =\n\t\t[region] = "East"\n'
+            '\t\tcolumnPermission dx\n\t\t\tmetadataPermission: none\n\t\t\t&& [vip] <> "yes"\n',
+            "claim", ATTR)
+        self.assertEqual(rep_c["translated"], [])
+        self.assertEqual(len(rep_c["held"]), 1)
+
+        # Duplicate role name must not emit colliding rule IDs and holds the duplicate
+        rows_d, rep_d = rt.import_powerbi_roles(
+            'role \'East\'\n\tmodelPermission: read\n\ttablePermission Claims = [region] = "East"\n\n'
+            'role \'East\'\n\tmodelPermission: read\n\ttablePermission Claims = [region] = "West"\n',
+            "claim", ATTR)
+        rids = [r["entity"] for r in rows_d if r["entity"].startswith("rule:") and r["attr"] == "rights.op"]
+        self.assertEqual(len(rids), len(set(rids)))
+        self.assertEqual(len(rep_d["held"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

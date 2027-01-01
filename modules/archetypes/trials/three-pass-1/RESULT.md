@@ -30,7 +30,7 @@
 - **Pass 3 against pass 2.** Pass 3 found 10 serious items, against 5 for pass 2.
 - **Kin against plain.** The kin reviewers diverged, each by its own lens. Both plain pass-3 reviewers converged on putting the board page in the workbook. Patch found the C10 bug without seeing the logs.
 
-**Limits.** There was one run per arm. The scorer wrote the key and is the same model family as the helpers. The key (`key.csv`, hash in `key.sha256`) stays out of the repo until the Codex/Antigravity run of the same task has been scored, so that run can't see it.
+**Limits.** There was one run per arm. The scorer wrote the key and is the same model family as the helpers. The key (`key.csv`, matching `key.sha256`) was added once every arm was scored; only Antigravity ran the box arm.
 
 ## Box arm 1: Antigravity on DERPY (cast plain, then Bramble, then Rivet)
 

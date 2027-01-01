@@ -1,0 +1,62 @@
+workflow,role,dispatch,why
+ask-anyway,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+bitflags,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+bonkers,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+branch-sweep,sweep,0,"Watches every branch on a timer already, release branches included"
+bundles-on-master,deploy,0,Pushes regenerated bundles to master; it must never push to a release branch
+carry,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+cast,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+claims,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+cloud-trials,sweep,0,"Weekly trials chase new capability, which belongs on edge (stress row S2)"
+core-line,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+dbt-side,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+deadends,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+derpish,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+derpish-metal,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+desktop,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+determinism,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+doc-truth,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+door,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+dup-scan,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+effects,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+engines,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+enterprise,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+evidence-panel,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+feel-library,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+fleet,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+forks,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+gate,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+geometry,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+get-derpy,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+gpu-share,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+history,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+house,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+installer,artifact,0,"Builds installers by itself on every v* tag, candidates included"
+kernel,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+loft,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+mistakes,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+pages,deploy,0,Publishes the site from master; a release never deploys edge pages
+pocket,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+pocket-kin,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+private-screen,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+process-log,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+pruned,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+relay,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+release,self,0,The release workflow itself; it never gates its own run
+rights,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+roots,guard,0,"Runs on every push to every branch already, so a release branch gets it for free"
+rowkit,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+sandbox,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+savant-context,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+sbom,artifact,0,Attaches the bill of materials when the GitHub Release is published
+space-deploy,deploy,0,"Keeps the public sandbox Space on master, the edge channel"
+tabletop,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+tasks-sweep,sweep,0,Daily sweep of the tasks log; not about any one version of the code
+timelines,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+unrun-tests,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+usability-floor,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+voice,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+walk,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+web-deploy,deploy,0,"Publishes preview.derpybase.org from master, the edge channel"
+words,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+wreck,check,1,A suite that guards master guards each frozen copy too (stress row S1)

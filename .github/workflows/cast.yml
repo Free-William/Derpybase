@@ -1,5 +1,6 @@
 name: "cast (Gearwell's report breakers: pick, story member, FHIR, page)"
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["data/examples/gearwell/cast/**", "data/examples/gearwell/sim.py", "data/examples/gearwell/render.py",
             "data/examples/gearwell/spec/**", "data/examples/gearwell/pipeline/run.py",

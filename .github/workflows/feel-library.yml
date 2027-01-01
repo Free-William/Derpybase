@@ -1,5 +1,6 @@
 name: feel-library (game feel and UX effects as rows)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/feel/library/**", "semantic-layer/ux/viz/geometry/rows/curves.csv", "semantic-layer/ux/feel/cues.csv", "semantic-layer/ux/feel/tricks.csv", "semantic-layer/ux/engines/rows/effects.csv", ".github/workflows/feel-library.yml"]
   push:

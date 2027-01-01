@@ -19,13 +19,13 @@ rights.py,"rid, c = max(hits, key=lambda h: RESTRICT[h[1][""treatment""]])","rid
 rights.py,"for i, lv in enumerate(allow_levels):","for i, lv in enumerate(allow_levels[::-1]):","rights: for i, lv in enumerate(allow_levels):"
 rights.py,"deny = sorted({gid for gid, g in hits if g[""effect""] == ""deny""})",deny = [],"rights: deny = sorted({gid for gid, g in hits if g[""effect""] == ""deny""})"
 rights.py,"allow_levels = self.levels(p, ""allow"")\n        res =","allow_levels = self.levels(p, ""deny"")\n        res =","rights: allow_levels = self.levels(p, ""allow"") res ="
-rights.py,"if RESTRICT[c[""treatment""]] > RESTRICT[res[""treatment""]]:\n                        res = {",if True:\n                        res = {,"rights: if RESTRICT[c[""treatment""]] > RESTRICT[res[""treatment""]]: res = {"
+rights.py,"if RESTRICT[c[""treatment""]] > RESTRICT[res[""treatment""]]:\n                        if res[""treatment""] == ""mask"":","if True:\n                        if res[""treatment""] == ""mask"":","rights: if RESTRICT[c[""treatment""]] > RESTRICT[res[""treatment""]]: res = {"
 rights.py,"for i, lv in enumerate(deny_levels):","for i, lv in enumerate(deny_levels[:1]):","rights: for i, lv in enumerate(deny_levels):"
 rights.py,"and g.get(""principal"") in (allow_lv if g[""effect""] == ""allow"" else deny_lv)","and g.get(""principal"") in deny_lv","rights: and g.get(""principal"") in (allow_lv if g[""effect""] == ""allow"" else den"
 rights.py,self.ents.update(approved_ents),pass,rights: self.ents.update(approved_ents)
 rights.py,"self.settings = {e[8:]: d.get(""setting"") for e, d in approved_ents.items() if e.startswith(""setting:"")}","self.settings = {e[8:]: d.get(""setting"") for e, d in approved_ents.items() if e.startswith(""setting:"") and e not in pending_ents}","rights: self.settings = {e[8:]: d.get(""setting"") for e, d in approved_ents.ite"
 rights.py,"if e in approved_ents:\n                        out.append((e, approved_ents[e]))","if e in approved_ents and e not in pending_ents:\n                        out.append((e, approved_ents[e]))","rights: if e in approved_ents: out.append((e, approved_ents[e]))"
-rights.py,"for depth in range(len(parts), 0, -1):","for depth in range(1, len(parts) + 1):","rights: for depth in range(len(parts), 0, -1):"
+rights.py,"for depth in range(len(parts), 0, -1):\n            here = ""/"".join(parts[:depth])\n            for allow_lv","for depth in range(1, len(parts) + 1):\n            here = ""/"".join(parts[:depth])\n            for allow_lv","rights: for depth in range(len(parts), 0, -1):"
 rights.py,if len(small) == 1 and len(cells) > 1:,if False:,rights: if len(small) == 1 and len(cells) > 1:
 rights.py,"small = sorted((g for g, v in cells.items() if v[""rows""] < n), key=group_key)",small = [],"rights: small = sorted((g for g, v in cells.items() if v[""rows""] < n), key=gro"
 rights.py,"out[""columns""][a] = max(ts, key=lambda t: RESTRICT[t[""treatment""]])","out[""columns""][a] = ts[0]","rights: out[""columns""][a] = max(ts, key=lambda t: RESTRICT[t[""treatment""]])"
@@ -48,7 +48,7 @@ rights.py,if not _canonical_path(obj):,if False:,rights: if not _canonical_path(
 rights.py,"if p in self.inactive:\n            return {""allowed"": False, ""by"": [""inactive account""], ""level"": None}","if False:\n            return {""allowed"": False, ""by"": [""inactive account""], ""level"": None}","rights: if p in self.inactive: return {""allowed"": False, ""by"": [""inactive acco"
 rights.py,self.inactive = with_acct - active,self.inactive = {e for e in with_acct},rights: self.inactive = with_acct - active
 rights.py,"res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t[""treatment""]]))",res = dict(wild[1]),"rights: res = dict(max((wild[1], named[1]), key=lambda t: RESTRICT[t[""treatmen"
-rights.py,"if tb.get(""named"") in (""hide"", ""mask""):",if False:,"rights: if tb.get(""named"") in (""hide"", ""mask""):"
+rights.py,"if col_res.get(""named"") in (""hide"", ""mask"") or col_res.get(""masked""):",if False:,"rights: if tb.get(""named"") in (""hide"", ""mask""):"
 rights.py,if not by_shown and small:,if False:,rights: if not by_shown and small:
 rights.py,"return ""•••"" + v[-2:] if len(v) >= 8 else ""•••""","return ""•••"" + v[-2:]","rights: return ""•••"" + v[-2:] if len(v) >= 8 else ""•••"""
 rights.py,"if not any(now.can(asker, cap, ""rights"")[""allowed""] for cap in (""audit_rights"", ""set_rights"")):",if False:,"rights: view_as asks nobody's grant (if not any(now.can(asker, cap, ""rights"")[""allowed"")"
@@ -61,12 +61,12 @@ rights.py,"return None   # an empty item, a trailing comma","break   # an empty 
 rights.py,"m.group(1).replace('""""', '""')",m.group(1),"rights: m.group(1).replace('""""', '""')"
 rights.py,elif m_in and _in_values(m_in.group(2)) is not None:,elif m_in:,rights: elif m_in and _in_values(m_in.group(2)) is not None:
 rights.py,"while ""(suppressed %d)"" % i in taken:",while False:,"rights: while ""(suppressed %d)"" % i in taken:"
-rights.py,"if PROP_RE.fullmatch(text) and _none_prop(text):\n                cur[""cols""].append(col)","if text.startswith(""metadataPermission"") and col == text:\n                cur[""cols""].append(col)","rights: if PROP_RE.fullmatch(text) and _none_prop(text): cur[""cols""].append(co"
+rights.py,"if _none_prop(text):\n                    cur[""cols""].append(col)","if text.startswith(""metadataPermission"") and col == text:\n                    cur[""cols""].append(col)","rights: if PROP_RE.fullmatch(text) and _none_prop(text): cur[""cols""].append(co"
 rights.py,if named and (not wild or named[0] < wild[0]):,if named and (not wild or named[0] <= wild[0]):,rights: if named and (not wild or named[0] < wild[0]):
 rights.py,"or outranked(c.get(""attr""), i)):","or outranked(c.get(""attr""), i)) or i > base_level:","rights: or outranked(c.get(""attr""), i)):"
 rights.py,"named_t = c[""treatment""]   # aggregate()",pass   # aggregate(),"rights: named_t = c[""treatment""] # aggregate()"
 rights.py,d = self.approved_ents.get(p)\n        return,d = self.ents.get(p)\n        return,rights: d = self.approved_ents.get(p) return
-rights.py,"(self.approved_ents.get(p) or {}).get(""login""))","(self.ents.get(p) or {}).get(""login""))","rights: (self.approved_ents.get(p) or {}).get(""login""))"
+rights.py,"login = (self.approved_ents.get(p) or {}).get(""login"")\n            targets","login = (self.ents.get(p) or {}).get(""login"")\n            targets","rights: (self.approved_ents.get(p) or {}).get(""login""))"
 rights.py,"depth = ws.count(""\\t"") + ws.count("" "") // unit","depth = ws.count(""\\t"")","rights: depth = ws.count(""\t"") + ws.count("" "") // unit"
 rights.py,if heads != len(tables) or ,if False or ,rights: if heads != len(tables) or 
 rights.py,"return re.sub(r""\\s+"", """", text).lower() == ""metadatapermission:none""","return text.replace("" "", """").lower() == ""metadatapermission:none""","rights: return re.sub(r""\s+"", """", text).lower() == ""metadatapermission:none"""
@@ -104,3 +104,12 @@ rights.py,return _login_key(login) == _login_key(ERASED_LOGIN),return login == E
 rights.py,            continue   # forgotten: the placeholder signs nobody in,            pass   # forgotten: the placeholder signs nobody in,C86 R4-B1: an erased login is exported
 rights.py,"    _export_users(snap, ""claim"")   # a login clash refuses before any file",    pass   # a login clash refuses before any file,C86 R4-N1: the kit writes Claims.csv before the clash check
 rights.py,if row[1] not in kept],if not proposed],C86 R4-B2-surviving: a new login row hides the approved ones it doesn't replace
+rights.py,"targets = (p, login) if login and not _erased(login) else (p,)","targets = (p, login)",C112 SG-02: an erased or blank login never matches op=self
+rights.py,"vals = [(attr, p)] + ([(attr, login)] if login and not _erased(login) else [])","vals = [(attr, p), (attr, login)]",C112 SG-02: native entitlements never emit an erased login
+rights.py,"if masked and res[""treatment""] == ""aggregate_only"":",if False:,C112 SG-03: mask and aggregate_only stay orthogonal
+rights.py,                        masked = True   # C112 F03,                        pass   # C112 F03,C112 SG-03: a proposed mask tightens aggregate too
+rights.py,"if prop_denies:\n                    return {""allowed"": False","if False:\n                    return {""allowed"": False",C112 SG-04: a proposed deny fails closed over child allows
+rights.py,"elif text.split()[0] != ""annotation"" and strays is not None:",elif False:,C112 SG-05: a stray clause under columnPermission is held
+rights.py,elif filter_tables > 1:,elif False:,"C112 SG-05: two table filters are AND in Power BI, never OR rules"
+rights.py,elif bad_mp:,elif False:,C112 SG-05: modelPermission none never imports as allow
+rights.py,if dup_role:\n            tables,if False:\n            tables,C112 SG-05: a duplicate role name is held

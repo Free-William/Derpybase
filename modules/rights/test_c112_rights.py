@@ -123,6 +123,33 @@ class C112RightsHardening(unittest.TestCase):
         res_c = rt.aggregate(c3, "user:bob", "claim", "claim.amount", "claim.region", "project:claims", NOW, record=False)
         self.assertIn("refused", res_c)
 
+    def test_sg03_aggregate_refuses_a_measure_masked_only_by_a_wildcard(self):
+        # no rule names claim.amount, so nothing marks it "named"; its treatment alone must stop the sum
+        c = rt.demo()
+        self.addCleanup(c.close)
+        rt.propose_and_approve(c, "sg03-d", [
+            {"entity": "col:sg03-dmask", "attr": "rights.principal", "value": "user:alice"},
+            {"entity": "col:sg03-dmask", "attr": "rights.applies_to", "value": "claim"},
+            {"entity": "col:sg03-dmask", "attr": "rights.attr", "value": "*"},
+            {"entity": "col:sg03-dmask", "attr": "rights.treatment", "value": "mask"},
+        ], "2026-12-03T09:00Z", "user:pat", "user:sam", "2026-12-03T09:05Z")
+        col = rt.Rights(c, known_at=NOW, on=TODAY).column("user:alice", "claim", "claim.amount")
+        self.assertEqual(col["treatment"], "mask")
+        self.assertNotIn(col.get("named"), ("hide", "mask"))
+        self.assertFalse(col.get("masked"))
+        res = rt.aggregate(c, "user:alice", "claim", "claim.amount", "claim.region", "project:claims", NOW, record=False)
+        self.assertIn("refused", res)
+
+    def test_sg05_a_tablepermission_the_reader_did_not_place_holds_the_role_and_says_why(self):
+        # a second tablePermission nested under the first is not a block of its own: the role is held as not read,
+        # and the reason says so, rather than offering a joined filter that only fails later in translation
+        _, rep = rt.import_powerbi_roles(
+            'role \'East\'\n\tmodelPermission: read\n\ttablePermission Claims = [region] = "East"\n'
+            '\t\ttablePermission Members = [vip] = "no"\n', "claim", ATTR)
+        self.assertEqual(rep["translated"], [])
+        self.assertEqual(len(rep["held"]), 1)
+        self.assertIn("2 tablePermission lines, 1 placed", rep["held"][0]["expr"])
+
     def test_sg04_proposed_emergency_deny_blocks_direct_and_child_allows(self):
         c = rt.demo()
         self.addCleanup(c.close)

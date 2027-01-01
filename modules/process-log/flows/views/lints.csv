@@ -20,7 +20,6 @@ F2,F,L10,written but never read,process_not_in_code,"writes unassessed mark, whi
 F4,s6,L06,fixed but unheld,process_not_in_code,fixed step held by none
 F5,g,L04,hidden decision,needs_flex,plain box with 2 ways out
 F5,f,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
-F5,z,L10,written but never read,process_not_in_code,"writes kept-finding row, which no step reads"
 F6,c,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
 F6,d,L06,fixed but unheld,process_not_in_code,fixed step held by reminder
 F6,i,L06,fixed but unheld,process_not_in_code,fixed step held by reminder

@@ -3200,7 +3200,9 @@ NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 def ref_ok(ref):
     """Shared canonical L1 git ref check (installer/mirror.py:ref_ok, CG-01)."""
-    sys.path.insert(0, str(HERE))
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
     import mirror as _mirror
     return _mirror.ref_ok(ref)
 

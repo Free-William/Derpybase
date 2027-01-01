@@ -1900,7 +1900,9 @@ def updates_on(cfg):
 
 def ref_ok(ref):
     """Shared canonical L1 git ref check via connect.ref_ok -> mirror.ref_ok (CG-01)."""
-    sys.path.insert(0, str(HERE))
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
     import connect as link
     return link.ref_ok(ref)
 

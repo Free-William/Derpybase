@@ -59,6 +59,18 @@ class C110Guards(unittest.TestCase):
         self.assertIn("*./*", pub_text)
         self.assertIn('ToLowerInvariant().EndsWith(".lock")', ps1_text)
 
+    def test_cg01_ref_ok_does_not_grow_sys_path(self):
+        import connect, derpy, mirror
+        derpy.ref_ok("master")
+        connect.ref_ok("master")
+        before = list(sys.path)
+        for _ in range(1000):
+            self.assertTrue(derpy.ref_ok("master"))
+            self.assertTrue(connect.ref_ok("master"))
+            self.assertTrue(derpy.valid_update_ref("master"))
+            self.assertTrue(mirror.ref_ok("master"))
+        self.assertEqual(sys.path, before)
+
     def test_cg02_owner_only_covers_host_privileged_and_shares_cli_parsers(self):
         import derpy
         for argv in (["link-tick"], ["mirror", "sync"], ["voices", "--run"]):

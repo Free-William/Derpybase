@@ -2361,19 +2361,72 @@ def propose_words(path=ASKED, at_least=3):
     return sorted((a, w, s, c) for (a, w, s), c in n.items() if c >= at_least)
 
 
-_PROTECT = re.compile(r'(\*[^*]+\*|"[^"]*")')
+_HERE_PREFIX = re.compile(r"\[(?:[^:\[\]]+: |that's )")
+
+
+def _split_spans(line):
+    """Split line into (protected, text) spans: *names*, "quoted text", and the value payload inside [here: {v}] /
+    [as provided: {v}] stay protected while the bracket prefix itself stays transformable by skin rows."""
+    out, buf = [], []
+    i, n = 0, len(line)
+    while i < n:
+        ch = line[i]
+        if ch == "*":
+            j = line.find("*", i + 1)
+            if j > i + 1:
+                if buf:
+                    out.append((False, "".join(buf)))
+                    buf.clear()
+                out.append((True, line[i:j + 1]))
+                i = j + 1
+                continue
+        elif ch == '"':
+            j = line.find('"', i + 1)
+            if j >= i + 1:
+                if buf:
+                    out.append((False, "".join(buf)))
+                    buf.clear()
+                out.append((True, line[i:j + 1]))
+                i = j + 1
+                continue
+        elif ch == "[":
+            pm = _HERE_PREFIX.match(line, i)
+            if pm:
+                # Values can contain their own bracketed labels.
+                depth, end = 1, -1
+                for pos in range(pm.end(), n):
+                    if line[pos] == "[":
+                        depth += 1
+                    elif line[pos] == "]":
+                        depth -= 1
+                        if not depth:
+                            end = pos
+                            break
+                if end != -1:
+                    buf.append(line[i:pm.end()])
+                    out.append((False, "".join(buf)))
+                    buf.clear()
+                    out.append((True, line[pm.end():end + 1]))
+                    i = end + 1
+                    continue
+        buf.append(ch)
+        i += 1
+    if buf:
+        out.append((False, "".join(buf)))
+    return out
 
 
 def _swap_outside(line, a, b):
-    """Replace a with b only in the words between names and quoted text, never inside them."""
-    parts = _PROTECT.split(line)
-    return "".join(p if i % 2 else p.replace(a, b) for i, p in enumerate(parts))
+    """Replace a with b only outside names, quoted text, and context value payloads."""
+    return "".join(p if prot else p.replace(a, b) for prot, p in _split_spans(line))
 
 
 def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
-    It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
+    It never touches names, quoted text, or context payloads, and fails closed on an unknown skin name."""
     rows = skin_rows(T, name)
+    if not rows:
+        raise KeyError("unknown skin: %r" % (name,))
     kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)   # the gentle layer turns kid words off
     out = []
     for line in lines:
@@ -2393,7 +2446,7 @@ def skin(T, name, lines):
 
 def _overreg(T, kinds, line, back=False):
     """Overregularizing, from rows/overreg.csv (Will, 2026-12-22): the regular rule on an irregular word, the way a
-    child says bringed for brought. Whole words only, outside names and quoted text; a capital stays a capital."""
+    child says bringed for brought. Whole words only, outside names, quoted text, and context value payloads."""
     rows = [r for r in T.overreg if r["kind"] in kinds]
     pairs = [(r["kid"], r["word"]) for r in rows] if back else [(r["word"], r["kid"]) for r in rows]
     table = {a.lower(): b for a, b in pairs}
@@ -2402,8 +2455,7 @@ def _overreg(T, kinds, line, back=False):
     def swap(m):
         w, b = m.group(0), table[m.group(0).lower()]
         return b[0].upper() + b[1:] if w[0].isupper() else b
-    parts = _PROTECT.split(line)
-    return "".join(p if i % 2 or pat is None else pat.sub(swap, p) for i, p in enumerate(parts))
+    return "".join(p if prot or pat is None else pat.sub(swap, p) for prot, p in _split_spans(line))
 
 
 def skin_rows(T, name):
@@ -2417,10 +2469,57 @@ def skin_rows(T, name):
     return own
 
 
-def most_round_trip(T):
-    """Every program at every scope reads back through every Most Derpish skin. Kept out of T8, which runs on each
-    check: Most skins are many (every home, both families) and only cosmetic, so they are checked once, here."""
+_SYNTH_ARGS = [
+    {"thing": "item", "name": '"col"', "text": '"abc"', "form": '"iso"', "day": "d1", "month": "m1",
+     "number": "5", "list": "xs", "program": "pred", "groups": "gs", "yes or no": "flag"},
+    {"thing": "other", "name": '"col2"', "text": '"xyz"', "form": '"us"', "day": "d2", "month": "m2",
+     "number": "10", "list": "ys", "program": "pred2", "groups": "gs2", "yes or no": "flag2"},
+    {"thing": "third", "name": '"col3"', "text": '"note"', "form": '"uk"', "day": "d3", "month": "m3",
+     "number": "2", "list": "zs", "program": "pred3", "groups": "gs3", "yes or no": "flag3"},
+    {"thing": "fourth", "name": '"col4"', "text": '"extra"', "form": '"eu"', "day": "d4", "month": "m4",
+     "number": "-240", "list": "ws", "program": "pred4", "groups": "gs4", "yes or no": "flag4"},
+]
+
+
+def word_round_trip(T, include_most=False, voices=None):
+    """Verify every core word's placeholder completeness and round-trip across bare voices and skins (C72-F05)."""
     bad = []
+    voice_list = [None] + sorted({v for v, _ in T.voices}) if voices is None else list(voices)
+    for v in voice_list:
+        if v is not None and any((v, w) not in T.voices for w in T.words):
+            continue
+        skin_names = []
+        if v is not None:
+            skin_names += sorted({r["skin"] for r in T.skins if r["voice"] == v})
+            if include_most:
+                skin_names += sorted({r["skin"] for r in T.most if r["voice"] == v})
+        for w, row in sorted(T.words.items()):
+            takes = row["takes"].split("|")
+            args = [_SYNTH_ARGS[min(i, 3)].get(sl, "arg%d" % (i + 1)) for i, sl in enumerate(takes)]
+            slots, says = voice_says(T, w, "", v)
+            seen = {int(x) for x in re.findall(r"\{(\d)\}", says)}
+            want_slots = set(range(1, len(takes) + 1))
+            if seen != want_slots:
+                bad.append("voice %s, %r: slots %s != expected %s" % (v or "core", w, sorted(seen), sorted(want_slots)))
+                continue
+            body = fill(says, [render_arg(T, None, "", a, sl, v) for a, sl in zip(args, slots)])
+            line = mark(T, v, "@line").replace("{n}", "1").replace("{name}", "ans").replace("{body}", body)
+            want = ("ans", w, "|".join(args))
+            got = parse_step(T, None, "", line, {"ans"} | set(args), v)
+            if got != [want]:
+                bad.append("word %r in %s: %r reads back as %r (expected %r)" % (w, v or "core", line, got, want))
+                continue
+            for sk in skin_names:
+                unsk = unskin(T, sk, skin(T, sk, [line]))[0]
+                if unsk != line:
+                    bad.append("word %r in %s+%s: %r unskinned to %r" % (w, v, sk, line, unsk))
+    return bad
+
+
+def most_round_trip(T):
+    """Every program at every scope and every core word reads back through every Most Derpish skin. Kept out of T8,
+    which runs on each check: Most skins are many (every home, both families) and only cosmetic, so checked here."""
+    bad = word_round_trip(T, include_most=True, voices=sorted({v for v, _ in T.voices}))
     for v in sorted({v for v, _ in T.voices}):
         skins = sorted({r["skin"] for r in T.most if r["voice"] == v})
         for (n, s) in T.programs:
@@ -2456,6 +2555,8 @@ def most_misses(T, name, line):
 
 def unskin(T, name, lines):
     rows = skin_rows(T, name)
+    if not rows:
+        raise KeyError("unknown skin: %r" % (name,))
     kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)
     out = []
     for line in lines:
@@ -2568,7 +2669,16 @@ def parse_step(T, prog, scope, line, names, voice=None):
         mm = re.match(pat, body)
         if not mm:
             continue
-        groups = [g for _, g in sorted(zip(order, mm.groups()))]
+        by_slot = {}
+        consistent = True
+        for slot_idx, g in zip(order, mm.groups()):
+            if slot_idx in by_slot and by_slot[slot_idx] != g:
+                consistent = False
+                break
+            by_slot[slot_idx] = g
+        if not consistent:
+            continue
+        groups = [by_slot[k] for k in sorted(by_slot)]
         args, ok = [], True
         for g in groups:
             am = arg_re.match(g)
@@ -2839,6 +2949,7 @@ def check(T, only=None):
                         for sk in skins:
                             bad += ["%s at %s in %s%s: %r reads back as %r" % (n, scope, v, "+" + sk if sk else "", line, got)
                                     for line, got, want in round_trip(T, n, scope, v, sk)]
+            bad += word_round_trip(T, include_most=False)
         elif kind == "tiny_kaiju":
             for w, rs in sorted(T.t9_exception_conflicts.items()):
                 bad.append("t9-exceptions.csv lists %r %d times: one row per word" % (w, len(rs)))

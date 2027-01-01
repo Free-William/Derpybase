@@ -1,0 +1,13 @@
+alias,word,kind,why
+once,without repeats,rename,"Renamed in PR 613 R7 (2026-12-19): readers took once as 'one time' and dropped deduplication."
+together,do both and wait,rename,"Renamed in PR 613 R18 (2026-12-19): readers took together as parallel without waiting for both."
+rounded to,rounded to places,rename,"Renamed in PR 613 R20 (2026-12-19): distinguishes decimal places from step-size multiples."
+rounded down to,rounded down to places,rename,"Renamed in PR 613 R20 (2026-12-19): distinguishes decimal places from step-size multiples."
+rounded up to,rounded up to places,rename,"Renamed in PR 613 R20 (2026-12-19): distinguishes decimal places from step-size multiples."
+rounded to a multiple of,rounded to nearest,rename,"Renamed in PR 613 R32 (2026-12-19): shorter canonical name for step-size rounding."
+rounded down to a multiple of,rounded down to nearest,rename,"Renamed in PR 613 R26 (2026-12-19): shorter canonical name for downward step-size rounding."
+rounded up to a multiple of,rounded up to nearest,rename,"Renamed in PR 613 R26 (2026-12-19): shorter canonical name for upward step-size rounding."
+is at least,at least,near-miss,"Copula prefix near-miss observed in f7/full-b (2x): canonical comparator omits 'is'."
+is more than,more than,near-miss,"Copula prefix near-miss observed in f7/full-c and earlier runs: canonical comparator omits 'is'."
+is less than,less than,near-miss,"Copula prefix near-miss observed in archived runs: canonical comparator omits 'is'."
+before,is before,near-miss,"Missing copula near-miss observed in archived runs: canonical day comparison is 'is before'."

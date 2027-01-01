@@ -3173,3 +3173,23 @@ at,by,item,attr,value
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,why,"A total all three engines agree on and get wrong is the worst failure (BR1); matches rows/held-policy.csv and every where. Picked on Claude's recommendation, coordinator go 12-31 00:35Z; Will can reverse on PR 171"
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test,status,chosen
 2026-12-31T00:49:14Z,claude/teach-qwen-derpish,fork:tongue-held-row-test/hold,verdict,chosen
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny,ask,"When a deny grant is proposed but not yet decided, how far does it reach in Rights.can?"
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny,where,pr:253
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny,stakes,reversible
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny,status,open
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/everywhere,label,Antigravity's C112 fix: any proposed deny fails closed over every principal level and ancestor object
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/everywhere,depth,tried
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/everywhere,evidence,pr:253
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/emergency,label,"Only a proposal from someone holding set_rights fails closed early, never on the capabilities that decide proposals; everything else keeps the ordinary order"
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/emergency,depth,tried
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/emergency,evidence,pr:253
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,label,A proposed deny sits exactly where an approved one would (master's behaviour): no early refusal at all
+2027-01-01T13:00:00Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,depth,sketched
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny,chose,emergency
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny,why,"Claude on DERPY showed the everywhere form let one proposal, even a suspended contractor's, take set_rights and set_accounts from every approver. The emergency form keeps the reported fix for a real emergency and closes that lockout."
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/emergency,verdict,chosen
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/everywhere,verdict,saved
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/everywhere,revisit_if,Never as is: it lets any proposer lock approvers out.
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,verdict,saved
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,revisit_if,"If the inversion matters more than the emergency hold: under the chosen form, approving an emergency * deny hands back to the ordinary order, where a more specific allow wins again."
+2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny,status,chosen

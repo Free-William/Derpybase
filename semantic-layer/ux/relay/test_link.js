@@ -31,10 +31,11 @@ const GOOD = {title: 'Where the money goes', tiles: [
 const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (Date.now() < end){ const v = await f(); if (v) return v; await new Promise(r => setTimeout(r, 300)); } return null; };
 
 (async () => {
-  const gw = spawn('python3', [path.join(ROOT, 'modules/sandbox-mcp/space/gateway.py'), '--no-model', '--port', String(PORT)], {stdio: ['ignore', 'pipe', 'pipe']});
+  const PY = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const gw = spawn(PY, ['-u', path.join(ROOT, 'modules/sandbox-mcp/space/gateway.py'), '--no-model', '--port', String(PORT)], {stdio: ['ignore', 'pipe', 'pipe']});
   let up = false; gw.stdout.on('data', d => { if (/on port/.test(String(d))) up = true; }); gw.stderr.on('data', d => process.stderr.write(d));
   await until(() => up, 15000);
-  const b = await chromium.launch(), errs = [];
+  const b = await chromium.launch(process.env.PLAYWRIGHT_CHROME ? {executablePath: process.env.PLAYWRIGHT_CHROME} : {}), errs = [];
   try {
     const ctx = await b.newContext({viewport: {width: 1440, height: 1000}}); await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: BASE});
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
@@ -47,6 +48,7 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     await p.click('#linkoffer'); await p.waitForSelector('.relay-pair .link-code');
     const code = (await p.textContent('.link-code')).trim();
     check('a readable pairing code', /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code), code);
+    check('initial connect keeps string look id (not click event)', await p.evaluate(() => LINK.look === 'card'));
     check('the panel names the connector address', (await p.textContent('.link-url')).trim() === BASE + '/mcp');
     check('the message carries the code', (await p.textContent('.link-msg')).includes(code));
     const panel = await p.evaluate(() => { const r = document.querySelector('.relay-pair').getBoundingClientRect(); return {left: r.left, w: innerWidth}; });
@@ -128,19 +130,68 @@ const until = async (f, ms) => { const end = Date.now() + (ms || 30000); while (
     check('an unknown action is refused', (await tool('studio_do', {code, action: 'drop_database'})).err);
     check('remove_tile needs a tile', (await tool('studio_do', {code, action: 'remove_tile'})).err);
     check('say is capped', (await tool('studio_do', {code, action: 'say', text: 'x'.repeat(281)})).err);
+    check('studio_do refuses action=plan', (await tool('studio_do', {code, action: 'plan'})).err);
+    check('studio_do refuses extra unused args', (await tool('studio_do', {code, action: 'clear_board', text: 'junk'})).err);
+    check('studio_do refuses whitespace-only say', (await tool('studio_do', {code, action: 'say', text: '   '})).err);
+
+    // C111 gate-escape & parity regression checks
+    r1 = await result(await tool('studio_do', {code, action: 'focus_board', field: 'payer', value: '*any*'}));
+    check('focus_board refuses internal wildcard *any*', r1 && r1.done === false && await p.evaluate(() => !state.dashFocus), r1);
+    r1 = await result(await tool('studio_plan', {code, plan: {title: 'Proto', tiles: [{title: 'Proto', rows: ['toString'], vals: ['constructor'], viz: 'bars', why: 'proto'}]}}));
+    check('prototype keys hit reach gate, not Object.prototype', r1 && r1.held && r1.held.length === 2 && r1.held.every(h => h.gate === 'reach'), r1);
+    r1 = await result(await tool('studio_plan', {code, plan: {title: 'Top 99 payers', tiles: [{title: 'Top 99 payers', rows: ['payer'], vals: ['paid'], viz: 'bars', why: 'bounds'}]}}));
+    check('title_claims respects contract topN 1..50 bound', r1 && r1.built.length === 0 && r1.held.some(h => h.gate === 'size'), r1);
+    r1 = await result(await tool('studio_plan', {code, plan: {title: 'Top 5 paid', tiles: [{title: 'Top 5 paid', rows: [], vals: ['paid'], viz: 'bars', why: 'no rows'}]}}));
+    check('topN with empty rows is held cleanly without deadlocking AG.running', r1 && r1.built.length === 0 && r1.held.some(h => h.gate === 'claims') && await p.evaluate(() => !AG.running), r1);
+    r1 = await result(await tool('studio_plan', {code, plan: {title: 'Long id', tiles: [{title: 'Long id', rows: ['payer'], vals: ['x'.repeat(420)], viz: 'bars', why: 'cap'}]}}));
+    check('long held reason is truncated to link_shape cap instead of HTTP 400 blackout', r1 && r1.held && r1.held.length === 1 && r1.held[0].why.length <= 400, r1);
+    // One-click first-time setup in default card look + code rotation
+    await p.click('.link-fast');
+    const fastSetup = await p.evaluate(() => navigator.clipboard.readText());
+    check('card look offers one-click setup (address + code) and ticks steps 1-2', fastSetup.includes(code) && fastSetup.includes(BASE + '/mcp') && await p.evaluate(() => document.querySelector('[data-lstep=connector]').classList.contains('is-done') && document.querySelector('[data-lstep=tell]').classList.contains('is-done')), fastSetup.slice(0, 200));
+    let trapped = false, watchCode = null, armed = true, delayed404 = false;
+    await p.route('**/link/next', async route => {
+      let body = null; try { body = route.request().postDataJSON(); } catch (e) {}
+      if (armed && body && body.code && body.code !== code) {
+        trapped = true;
+        try {
+          const resp = await route.fetch();
+          if (watchCode && body.code === watchCode && resp.status() === 404) { await new Promise(r => setTimeout(r, 150)); delayed404 = true; }
+          await route.fulfill({response: resp});
+        } catch (e) {}
+        return;
+      }
+      await route.continue();
+    });
+    await p.click('.link-new');
+    const rotated = await until(async () => { const c = (await p.textContent('.link-code')).trim(); return c && c !== code ? c : null; }, 5000);
+    check('New code rotates pairing code and revokes the old one', !!rotated && (await tool('studio_look', {code})).err && !(await until(async () => { const r = await tool('studio_look', {code: rotated}); return r.out && r.out.page ? r : null; }, 5000)).err, rotated);
+    // Delayed 404 from the old /link/next long-poll must not tear down the rotated link
+    const prevCode = rotated || code;
+    await until(() => trapped, 5000);
+    watchCode = prevCode; armed = false;
+    await p.click('.link-new');
+    const rotated2 = await until(async () => { const el = await p.$('.link-code'); const c = el ? (await el.textContent()).trim() : ''; return c && c !== prevCode ? c : null; }, 5000);
+    await until(() => delayed404, 5000);
+    await p.waitForTimeout(100);
+    await p.unroute('**/link/next');
+    check('delayed 404 from old long-poll does not tear down rotated link', delayed404 && !!rotated2 && await p.evaluate(c => LINK.code === c && !!document.querySelector('.link-code'), rotated2), {delayed404, rotated2});
+    const activeCode = rotated2 || prevCode;
 
     // the page side
     check('a foreign page may not link', (await req('/link/new', {}, {origin: 'https://evil.example'})).status === 403);
+    check('Sec-Fetch-Site: cross-site may not link', (await req('/link/new', {}, {'sec-fetch-site': 'cross-site'})).status === 403);
     check('text/plain is refused', (await new Promise(res => { const r = http.request(BASE + '/link/new', {method: 'POST', headers: {'content-type': 'text/plain', origin: BASE}}, rs => res(rs.statusCode)); r.end('{}'); })) === 415);
-    check('a wrong token reads nothing', (await req('/link/next', {code, token: 'nope'}, {origin: BASE})).status === 404);
+    check('a wrong token reads nothing', (await req('/link/next', {code: activeCode, token: 'nope'}, {origin: BASE})).status === 404);
     const own = (await req('/link/new', {}, {origin: BASE})).body;
     check('a page may only send the keys and sizes the shape rows allow', (await req('/link/state', {code: own.code, token: own.token, state: {orders: 'hi'}}, {origin: BASE})).status === 400);
+    check('nested shape objects reject unknown keys', (await req('/link/state', {code: own.code, token: own.token, state: {focus: {field: 'payer', value: 'HW', orders: 'hi'}}}, {origin: BASE})).status === 400);
     check('a wrong token learns nothing about the shape rows', (await req('/link/state', {code: own.code, token: 'x', state: {orders: 'hi'}}, {origin: BASE})).status === 404);
-    check('a wrong token can not answer for the page', (await req('/link/state', {code, token: 'nope', state: {board: ['fake']}}, {origin: BASE})).status === 404);
+    check('a wrong token can not answer for the page', (await req('/link/state', {code: activeCode, token: 'nope', state: {board: ['fake']}}, {origin: BASE})).status === 404);
 
     await p.click('.link-off');
     check('Disconnect closes the panel', !(await p.$('.relay-pair')));
-    check('Disconnect ends the code', !!(await until(async () => (await tool('studio_look', {code})).err, 5000)));
+    check('Disconnect ends the code', !!(await until(async () => (await tool('studio_look', {code: activeCode})).err, 5000)));
     check('no page errors', !errs.length, errs);
   } finally { await b.close(); gw.kill(); }
   console.log(failed.length ? `${failed.length} of ${n} checks FAILED` : `link: all ${n} checks passed`);

@@ -18,7 +18,7 @@ const LS = 'derpybase.ai', KS = 'derpybase.ai.key';
 const usable = p => p && p.status === 'ready';
 // Studio's FIELDS and FB are top-level let/const in the main script: shared by name, not on window
 const fields = () => (typeof FIELDS !== 'undefined' ? FIELDS : window.FIELDS) || [];
-const field = id => ((typeof FB !== 'undefined' ? FB : window.FB) || {})[id];
+const field = id => { const m = (typeof FB !== 'undefined' ? FB : window.FB) || {}; return Object.prototype.hasOwnProperty.call(m, id) ? m[id] : undefined; };
 // what the model is told: the usable fields of your project set (the field list's "N of M"), so a small local model's
 // context isn't filled with a whole layer it wasn't asked about
 const sent = () => fields().filter(f => (f.role !== 'measure' || okMeasure(f)) && (!window.PICKER || PICKER.shows(f.id)));
@@ -210,13 +210,19 @@ function check(obj){
       }
     }
     // a title must not promise what the tile won't show (byom/title_claims.csv): a missing setting takes the title's
-    // promise; a setting that contradicts it is held
+    // promise (checked against the contract's own limit/allowed values); a setting that contradicts it is held
     for (const c of TITLE_CLAIMS){
       const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
       const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
-      if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      if (out[c.key] == null){
+        const lim = range(row.limit);
+        if (row.type === 'number' && lim && !(typed >= lim[0] && typed <= lim[1])){ hold('size', `${name}: the title says “${m[0]}” (${c.key} ${typed})`); }
+        else if (row.type === 'choice' && row.allowed && !row.allowed.split('|').includes(String(typed))){ hold('choice', `${name}: the title says “${m[0]}” (${c.key} “${typed}”)`); }
+        else { out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      }
       else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
+    if (out.topN && !(out.rows && out.rows.length)) hold('claims', `${name}: topN (${out.topN}) needs at least one category in rows, so it`);
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));
   });

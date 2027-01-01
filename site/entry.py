@@ -69,6 +69,41 @@ def check(pages=None):
                 bad.append('stop %s cites %s, which is not in the repository' % (g['id'], r))
     if 'start' not in ids:
         bad.append('the guide has no start stop')
+    bad.extend(check_relay())
+    return bad
+
+
+def check_relay():
+    """Validate the shared relay rows (sites.csv, tasks.csv, messages.csv) used by both Studio and the entry page."""
+    bad, seen = [], set()
+    try:
+        sites, task, msgs = relay_rows(with_messages=True)
+    except StopIteration:
+        return ['relay/tasks.csv has no guide task']
+    except (OSError, KeyError, ValueError) as e:
+        return ['relay rows invalid: %s' % e]
+    if not sites:
+        bad.append('relay/sites.csv has no rows')
+    for s in sites:
+        sid = (s.get('id') or '').strip()
+        if not sid or sid in seen:
+            bad.append('relay/sites.csv has empty or duplicate id %r' % (sid,))
+        seen.add(sid)
+        ou, pu = (s.get('open_url') or '').strip(), (s.get('prefill_url') or '').strip()
+        if ou and not ou.startswith('https://'):
+            bad.append('relay site %s open_url must be https:// (%r)' % (sid, ou))
+        if pu:
+            try:
+                pmax = int(s.get('prefill_max') or 0)
+            except ValueError:
+                pmax = -1
+            if not pu.startswith('https://') or '{q}' not in pu or pmax <= 0:
+                bad.append('relay site %s prefill_url must be https:// with {q} and positive prefill_max' % sid)
+    if not (task.get('lead') or '').strip():
+        bad.append('relay/tasks.csv guide task has no lead')
+    for req in ('guide_copy_fail', 'guide_opened_no_copy', 'guide_opened_typed', 'guide_opened_paste', 'guide_copied_only'):
+        if not (msgs.get(req) or '').strip():
+            bad.append('relay/messages.csv missing %s' % req)
     return bad
 
 
@@ -117,7 +152,7 @@ def html():
             '<!--ENTRY:RELAY-->': relay_html()}
 
 
-def relay_rows():
+def relay_rows(with_messages=False):
     """The AI chats from semantic-layer/ux/relay/sites.csv and the guide task's words from its tasks.csv: the same rows
     Studio's ask box reads, so a new AI site is one row for both."""
     def read(name):
@@ -125,16 +160,20 @@ def relay_rows():
             return list(csv.DictReader(f))
     sites = sorted(read('sites.csv'), key=lambda r: int(r['order']))
     task = next(t for t in read('tasks.csv') if t['id'] == 'guide')
+    if with_messages:
+        msgs = {m['id']: m['say'] for m in read('messages.csv')}
+        return sites, task, msgs
     return sites, task
 
 
 def relay_html():
     """One button per AI chat in the guide's footer, and the rows its script reads to copy and open."""
-    sites, task = relay_rows()
+    sites, task, msgs = relay_rows(with_messages=True)
     btns = ''.join('<button type="button" class="gai" data-ai="%s" title="%s"><span aria-hidden="true">%s</span>%s</button>'
                    % (esc(s['id']), esc(s['about']), esc(s['mark']), esc(s['name'])) for s in sites)
+    guide_msgs = {k: msgs[k] for k in ('guide_copy_fail', 'guide_opened_no_copy', 'guide_opened_typed', 'guide_opened_paste', 'guide_copied_only') if k in msgs}
     data = {'sites': [{k: s[k] for k in ('id', 'name', 'open_url', 'prefill_url', 'prefill_max')} for s in sites],
-            'lead': task['lead'], 'tail': task['tail']}
+            'lead': task['lead'], 'tail': task['tail'], 'messages': guide_msgs}
     return ('<div class="gais" role="group" aria-label="Open the guide in your own AI">%s</div>'
             '<script id="relay-data" type="application/json">%s</script>' % (btns, pagekit.js(data, ensure_ascii=False)))
 

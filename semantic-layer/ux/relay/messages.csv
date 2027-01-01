@@ -1,0 +1,28 @@
+id,say,help
+default_title,Ask your own AI,Default dialog heading when a caller passes no title
+bad_default,"That doesn't look like the answer yet.",Fallback refusal when neither accept() nor tasks.csv supplies bad_say
+self_paste,"That's the question you copied for {site}, not its answer. In {site}, press Enter, wait for its reply, then press the Copy button under its answer and paste here.","Shown when a visitor pastes Studio's own outgoing prompt back instead of the AI's reply"
+truncated,"That answer looks cut off before it finished. In {site}, ask it to continue or keep the plan shorter, press the Copy button under the complete answer, and paste here again.","Shown when pasted text starts a JSON object or code block that never closes"
+empty_plan,"{site} sent an empty plan with no explanation. Ask {site} to include at least one tile (or explain why in refusals), copy the reply, and paste here again.","Shown when a pasted plan has tiles: [] and no refusals"
+too_big,"That paste is too large to be a dashboard plan. Press the Copy button under {site}'s JSON answer only, then paste here again.","Shown when pasted text exceeds the 256 KB safety cap"
+clip_private,"Your browser kept the clipboard private. Click in the box below and press Ctrl+V (Cmd+V on a Mac), or press and hold, then Paste.","Shown when navigator.clipboard.readText() is denied or unavailable"
+said_typed,"Your question is typed in for you in {site}, and copied too.","Shown in card step 2 when the question fit in the site's prefill link and clipboard copy succeeded"
+said_typed_only,"Your question is typed in for you in {site}.","Shown in card step 2 when the question fit in the site's prefill link but clipboard copy failed"
+said_copied,"Your question is copied. Paste it into {site} with Ctrl+V (Cmd+V on a Mac) and press Enter.","Shown in card step 2 when the tab opened blank and copy succeeded"
+said_notab,"Your question is copied. Open {site}, paste with Ctrl+V (Cmd+V on a Mac), and press Enter.","Shown in card step 2 when the site has no open_url (Another AI)"
+said_copy_fail,"Copy didn't go through here. Copy the question shown below, then paste it into {site}.","Shown in card step 2 when both clipboard API and execCommand failed (details auto-opened)"
+copied_again,"Copied again.","Shown after pressing Copy the question again when copy succeeds"
+copy_again_fail,"Copy didn't go through. Select the text under \"What you'll be pasting\" below and press Ctrl+C (Cmd+C on a Mac).","Shown after pressing Copy the question again when copy fails"
+change_ai,Use a different AI,Link in card step 1 to switch AI site
+reopen_site,Open {site} again ↗,Fallback anchor in card step 2 if popup was blocked or tab was closed
+switch_baton,Compact pill,Switch from card look to baton pill without losing the prompt
+switch_card,Steps,Switch from baton pill to three-step card without losing the prompt
+paste_placeholder,Paste your AI's answer here,Placeholder for the paste textarea
+paste_label,Your AI's answer,Accessible aria-label for the paste textarea
+what_summary,What you'll be pasting,Summary toggle for the outgoing prompt preview
+what_about,"Your words, and the names and meanings of the fields Studio would use. No data rows. Your AI's answer only proposes; Studio checks every part and computes every number itself.",Privacy note above the outgoing prompt preview
+guide_copy_fail,"Copy didn't go through here. Open guide.txt and paste it into your AI.",Entry-page fallback toast when clipboard write fails
+guide_opened_no_copy,"{site} opened, but copying failed here. Open guide.txt and paste it into {site}.",Entry-page toast when site tab opened blank but clipboard write failed
+guide_opened_typed,"{site} opened with the ask typed in. Press Enter there.",Entry-page toast when site tab opened with prefilled ask
+guide_opened_paste,"{site} opened. Paste with Ctrl+V, then press Enter.",Entry-page toast when site tab opened blank and clipboard copy succeeded
+guide_copied_only,"Copied. Paste it into your AI with Ctrl+V.",Entry-page toast for Another AI when clipboard copy succeeded

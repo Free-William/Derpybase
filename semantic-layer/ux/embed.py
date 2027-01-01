@@ -111,9 +111,33 @@ def byom_js(page):
     contract (byom/contract.csv) and gates (byom/gates.csv). byom.js runs last and wraps runAgent. The relay (relay/*.csv,
     relay.js) comes first: it lets the provider row `relay` use a visitor's own AI chat by copy and paste."""
     rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat', 'browser_models', 'choice_aliases', 'title_claims')}
-    relay = {n: csv_rows(os.path.join('relay', n + '.csv')) for n in ('sites', 'tasks', 'looks', 'steps', 'where', 'link_looks')}
+    relay = {n: csv_rows(os.path.join('relay', n + '.csv')) for n in ('sites', 'tasks', 'looks', 'steps', 'where', 'link_looks', 'messages')}
+    _check_relay_rows(relay)
     return ('window.RELAY_ROWS=' + js(relay, ensure_ascii=False) + ';\n' + script(read(os.path.join('relay', 'relay.js')) + '\n' + read(os.path.join('relay', 'link.js'))) + '\n'
             + 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js'))))
+
+
+def _check_relay_rows(relay):
+    """Fail the build if relay/*.csv rows break URL, prefill, look, or message invariants."""
+    errs, seen = [], set()
+    for s in relay['sites']:
+        sid = s.get('id', '').strip()
+        if not sid or sid in seen:
+            errs.append('relay/sites.csv: empty or duplicate id %r' % (sid,))
+        seen.add(sid)
+        ou, pu = (s.get('open_url') or '').strip(), (s.get('prefill_url') or '').strip()
+        if ou and not ou.startswith('https://'):
+            errs.append('relay/sites.csv: %s open_url must be https://' % sid)
+        if pu and (not pu.startswith('https://') or '{q}' not in pu or int(s.get('prefill_max') or 0) <= 0):
+            errs.append('relay/sites.csv: %s prefill_url must be https:// with {q} and positive prefill_max' % sid)
+    if sum(1 for l in relay['looks'] if l.get('default') == 'yes') != 1:
+        errs.append('relay/looks.csv: must have exactly one default=yes row')
+    mids = {m.get('id', '').strip() for m in relay['messages']}
+    for req in ('self_paste', 'truncated', 'empty_plan', 'too_big', 'clip_private', 'said_copy_fail', 'reopen_site'):
+        if req not in mids:
+            errs.append('relay/messages.csv: missing required message %s' % req)
+    if errs:
+        raise ValueError('\n'.join(errs))
 
 
 def present_js(page):

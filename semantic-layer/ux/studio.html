@@ -2437,11 +2437,12 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 
 /* look 1: three steps, a panel on the right that leaves the work visible */
 .relay-card{top:72px;right:14px;width:350px;max-width:calc(100vw - 28px);max-height:calc(100vh - 96px);overflow:auto;border-radius:14px;padding:14px 16px 12px;animation:relay-slide .22s cubic-bezier(.2,.8,.2,1)}
-.relay-card .relay-head{display:flex;align-items:center;justify-content:space-between}
+.relay-card .relay-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.relay-card .relay-hacts{display:flex;align-items:center;gap:8px}
 .relay-card h4{margin:0;font-size:16px}
 .relay-steps{list-style:none;margin:10px 0 0;padding:0;position:relative}
-.relay-step{display:flex;gap:12px;position:relative;padding:0 0 14px;opacity:.55;transition:opacity .2s}
-.relay-step.is-now,.relay-step.is-done{opacity:1}
+.relay-step{display:flex;gap:12px;position:relative;padding:0 0 14px;opacity:.78;transition:opacity .2s}
+.relay-step.is-now,.relay-step.is-done,.relay-step.is-ready{opacity:1}
 .relay-step:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:3px;border-radius:2px;background:linear-gradient(#2e9e6a,#2e9e6a) top/100% 0 no-repeat,#e2e2ee;transition:background-size .5s ease-out}
 .relay-step.is-done::after{background-size:100% 100%}
 .relay-n{flex:none;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:#ececf6;color:#33335a;transition:background .2s,transform .2s}
@@ -2456,7 +2457,9 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 .relay-site:active{transform:translateY(1px)}
 .relay-site.is-mine{border-color:#2e9e6a}
 .relay-link{border:0;background:none;padding:0;color:#2f5fc4;text-decoration:underline;font:inherit;cursor:pointer}
+.relay-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .relay-said{font-weight:600;color:#1d7a50 !important}
+.relay-said.is-warn{color:#a8321f !important}
 .relay-in{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:2px dashed #a9a9c4;border-radius:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:#fafaff}
 .relay-in:focus{border-style:solid;border-color:#3b6fd8}
 .relay-row{display:flex;justify-content:flex-end}
@@ -2473,6 +2476,8 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 .relay-baton .relay-menu[hidden]{display:none}
 .relay-baton .relay-status{flex-basis:100%;margin:0 10px;font-size:12px}
 .relay-baton .relay-status:empty{display:none}
+.relay-baton .relay-in:not(.relay-hidden){flex-basis:100%;margin:6px 6px 2px}
+.relay-baton .relay-switch{font-size:12px;padding:0 4px}
 .relay-baton .relay-wait{display:flex;flex-direction:column;padding:0 4px;min-width:0}
 .relay-baton .relay-wait small{color:#5a5a72;font-size:12px}
 .relay-ring{width:22px;height:22px;margin-left:4px;border-radius:50%;border:3px solid #3b6fd8;border-right-color:transparent;animation:relay-spin 1.4s linear infinite;flex:none}
@@ -2491,6 +2496,8 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 @keyframes relay-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @media (prefers-reduced-motion: reduce){.relay,.relay *{animation:none !important;transition:none !important}.relay-step.is-now .relay-n{outline:3px solid #3b6fd8;outline-offset:2px}.relay-ring{border-style:dashed}}
 .feel-calm .relay,.feel-calm .relay *{animation:none !important;transition:none !important}
+.feel-calm .relay-step.is-now .relay-n{outline:3px solid #3b6fd8;outline-offset:2px}
+.feel-calm .relay-ring{border-style:dashed}
 /* Studio link: the visitor's own AI drives this page through the sandbox connector (relay/link.js) */
 .relay-pair .link-code{margin:8px 0 4px;font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;padding:8px;border-radius:10px;background:#f1f4ff;color:#1d3fa0}
 .relay-pair .link-fast-box{margin:6px 0 8px;display:flex;flex-direction:column;gap:4px}
@@ -33639,7 +33646,7 @@ FEEL.styles = STY; FEEL.setStyle = id => apply(id); FEEL.style = live;
 if (cur) apply(cur, true); else document.body.dataset.density = 'regular';
 })();
 </script>
-<script>window.RELAY_ROWS={"sites": [{"id": "chatgpt", "order": "1", "name": "ChatGPT", "mark": "C", "open_url": "https://chatgpt.com/", "prefill_url": "https://chatgpt.com/?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "OpenAI's chat. Opens in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "claude", "order": "2", "name": "Claude", "mark": "Cl", "open_url": "https://claude.ai/new", "prefill_url": "https://claude.ai/new?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "Anthropic's chat. Opens a new chat in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "gemini", "order": "3", "name": "Gemini", "mark": "G", "open_url": "https://gemini.google.com/app", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A Google account works", "about": "Google's chat. It can't take a typed-in question from a link, so paste it with Ctrl+V (or press and hold, then Paste, on a phone)."}, {"id": "copilot", "order": "4", "name": "Copilot", "mark": "Co", "open_url": "https://copilot.microsoft.com/", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A free Microsoft account works", "about": "Microsoft's chat, also built into Windows and Edge. Paste the question with Ctrl+V."}, {"id": "other", "order": "9", "name": "Another AI", "mark": "?", "open_url": "", "prefill_url": "", "prefill_max": "0", "prefill_tried": "yes", "account": "", "about": "Any chat you already use: Le Chat, Perplexity, DeepSeek, Meta AI, an AI on your phone. The question is copied; paste it there."}], "tasks": [{"id": "studio-ask", "expect": "json", "timeout_min": "20", "lead": "Hi! I'm using DERPYBase Studio, a free data tool, and I'd like your help planning a dashboard. Please follow the instructions below exactly.", "tail": "Please answer with the JSON object only, in one code block, so I can copy it back into Studio.", "ok_say": "Got it. Building your dashboard now.", "bad_say": "That doesn't look like the whole answer yet. In your AI's tab, use the Copy button under its answer (or select all of the answer), then paste here again."}, {"id": "guide", "expect": "text", "timeout_min": "20", "lead": "Hi! I'm looking at DERPYBase, a free data tool, and I'd like you to be my guide. Please read the walkthrough below and answer my questions from it.", "tail": "Start by asking me what I'd like to see first.", "ok_say": "", "bad_say": ""}, {"id": "link", "expect": "actions", "timeout_min": "30", "lead": "Please use the DERPYBase sandbox connector to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}, {"id": "link-setup", "expect": "actions", "timeout_min": "30", "lead": "If you don't have it yet, add the DERPYBase sandbox as a connector: {url} (in Claude: Settings, then Connectors, then Add custom connector; in ChatGPT: Settings, then Connectors with developer mode on, then Create). Then use it to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}], "looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel slides in on the right with three big numbered steps: pick your AI, ask it, paste the answer back. Each step ticks off as you go, and a line fills between them.", "best_for": "Anyone doing this for the first time, and anyone who likes to see the whole path before starting."}, {"id": "baton", "order": "2", "name": "One button", "default": "no", "about": "A small pill in the bottom corner. One press copies the question and opens your usual AI; when you come back, press Ctrl+V anywhere on the page and it takes the answer.", "best_for": "People who have done it once and want it out of the way."}], "steps": [{"look": "card", "n": "1", "key": "pick", "title": "Pick your AI", "say": "Press the one you use. It opens in a new tab, and your question is copied for you.", "button": ""}, {"look": "card", "n": "2", "key": "ask", "title": "Ask it", "say": "In the new tab, press Enter. If the box is empty, paste first: Ctrl+V on a computer (Cmd+V on a Mac), or press and hold, then Paste, on a phone.", "button": "Copy the question again"}, {"look": "card", "n": "3", "key": "back", "title": "Bring the answer back", "say": "When your AI has answered, press the Copy button under its answer, come back to this tab and paste it below. Studio checks it before it builds anything.", "button": "Paste"}, {"look": "baton", "n": "1", "key": "go", "title": "Ask {site}", "say": "Copies your question and opens {site} in a new tab.", "button": ""}, {"look": "baton", "n": "2", "key": "wait", "title": "Waiting for {site}'s answer", "say": "Copy its answer there, then press Ctrl+V anywhere here.", "button": "Paste"}, {"look": "baton", "n": "3", "key": "done", "title": "Got it", "say": "Checking it and building.", "button": ""}, {"look": "link", "n": "0", "key": "fast", "title": "One-click first-time setup", "say": "Copies the connector address and this page's code in one message. Paste it straight into your AI.", "button": "Copy setup (address + code)"}, {"look": "link", "n": "1", "key": "connector", "title": "Add this sandbox to your AI", "say": "Once only. In Claude: Settings, then Connectors, then Add custom connector; paste the address below. In ChatGPT: Settings, then Connectors (with developer mode on), then Create; paste the same address.", "button": "Copy the address"}, {"look": "link", "n": "2", "key": "tell", "title": "Tell your AI the code", "say": "Paste this message to your AI. It can then see your board and fields and build on them. The code works only for this page and stops working when you disconnect or after a while.", "button": "Copy the message"}, {"look": "link", "n": "3", "key": "watch", "title": "Watch it work here", "say": "Every change your AI makes builds here in front of you, through Studio's own checks. Ask it for anything in your chat. Press Disconnect any time.", "button": "Disconnect"}, {"look": "link", "n": "4", "key": "rotate", "title": "Rotate pairing code", "say": "Drops this code and mints a fresh one immediately.", "button": "New code"}, {"look": "pill", "n": "1", "key": "setup", "title": "Your AI works here", "say": "One message sets it up: it carries the connector address and this page's code. Paste it into your AI.", "button": "Copy setup"}, {"look": "pill", "n": "2", "key": "more", "title": "", "say": "", "button": "Show steps"}, {"look": "pill", "n": "3", "key": "off", "title": "", "say": "", "button": "Disconnect"}], "where": [{"host": "freewilliam-derpybase-sandbox.hf.space", "offer": "yes", "link": "yes", "why": "The public sandbox on Hugging Face: its own small model is slow and shared, so visitors are offered their own AI"}, {"host": "free-william.github.io", "offer": "yes", "link": "no", "why": "The GitHub Pages copy of the site: no model of its own"}, {"host": "preview.derpybase.org", "offer": "yes", "link": "no", "why": "The preview site: no model of its own"}, {"host": "derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}, {"host": "www.derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}], "link_looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel on the right with the pairing code, three numbered steps (add the connector, tell your AI the code, watch) and a list of what your AI did.", "best_for": "The first time, and anyone who wants to see every step and keep a record of what happened."}, {"id": "pill", "order": "2", "name": "Corner pill", "default": "no", "about": "A small dark pill at the bottom of the page: the code, one Copy setup button that copies everything your AI needs in one message, and a bubble that pops up with each thing your AI does. The tile it changed glows.", "best_for": "People who have done it once and want the board, not a panel, in front of them."}]};
+<script>window.RELAY_ROWS={"sites": [{"id": "chatgpt", "order": "1", "name": "ChatGPT", "mark": "C", "open_url": "https://chatgpt.com/", "prefill_url": "https://chatgpt.com/?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "OpenAI's chat. Opens in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "claude", "order": "2", "name": "Claude", "mark": "Cl", "open_url": "https://claude.ai/new", "prefill_url": "https://claude.ai/new?q={q}", "prefill_max": "3500", "prefill_tried": "no", "account": "A free account works", "about": "Anthropic's chat. Opens a new chat in a new tab with your question typed in when it fits, and it is copied for you either way."}, {"id": "gemini", "order": "3", "name": "Gemini", "mark": "G", "open_url": "https://gemini.google.com/app", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A Google account works", "about": "Google's chat. It can't take a typed-in question from a link, so paste it with Ctrl+V (or press and hold, then Paste, on a phone)."}, {"id": "copilot", "order": "4", "name": "Copilot", "mark": "Co", "open_url": "https://copilot.microsoft.com/", "prefill_url": "", "prefill_max": "0", "prefill_tried": "no", "account": "A free Microsoft account works", "about": "Microsoft's chat, also built into Windows and Edge. Paste the question with Ctrl+V."}, {"id": "other", "order": "9", "name": "Another AI", "mark": "?", "open_url": "", "prefill_url": "", "prefill_max": "0", "prefill_tried": "yes", "account": "", "about": "Any chat you already use: Le Chat, Perplexity, DeepSeek, Meta AI, an AI on your phone. The question is copied; paste it there."}], "tasks": [{"id": "studio-ask", "expect": "json", "timeout_min": "20", "lead": "Hi! I'm using DERPYBase Studio, a free data tool, and I'd like your help planning a dashboard. Please follow the instructions below exactly.", "tail": "Please answer with the JSON object only, in one code block, so I can copy it back into Studio.", "ok_say": "Got it. Building your dashboard now.", "bad_say": "That doesn't look like the whole answer yet. In your AI's tab, use the Copy button under its answer (or select all of the answer), then paste here again."}, {"id": "guide", "expect": "text", "timeout_min": "20", "lead": "Hi! I'm looking at DERPYBase, a free data tool, and I'd like you to be my guide. Please read the walkthrough below and answer my questions from it.", "tail": "Start by asking me what I'd like to see first.", "ok_say": "", "bad_say": ""}, {"id": "link", "expect": "actions", "timeout_min": "30", "lead": "Please use the DERPYBase sandbox connector to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}, {"id": "link-setup", "expect": "actions", "timeout_min": "30", "lead": "If you don't have it yet, add the DERPYBase sandbox as a connector: {url} (in Claude: Settings, then Connectors, then Add custom connector; in ChatGPT: Settings, then Connectors with developer mode on, then Create). Then use it to work on the Studio page I have open. My pairing code is {code}. Start with studio_look to see my board and fields, then tell me what you could build.", "tail": "", "ok_say": "Connected. Your AI's changes build here.", "bad_say": ""}], "looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel slides in on the right with three big numbered steps: pick your AI, ask it, paste the answer back. Each step ticks off as you go, and a line fills between them.", "best_for": "Anyone doing this for the first time, and anyone who likes to see the whole path before starting."}, {"id": "baton", "order": "2", "name": "One button", "default": "no", "about": "A small pill in the bottom corner. One press copies the question and opens your usual AI; when you come back, press Ctrl+V anywhere on the page and it takes the answer.", "best_for": "People who have done it once and want it out of the way."}], "steps": [{"look": "card", "n": "1", "key": "pick", "title": "Pick your AI", "say": "Press the one you use. It opens in a new tab, and your question is copied for you.", "button": ""}, {"look": "card", "n": "2", "key": "ask", "title": "Ask {site}", "say": "In {site}, paste your question if the box is empty (Ctrl+V on a computer, Cmd+V on a Mac, or press and hold, then Paste, on a phone), then press Enter.", "button": "Copy the question again"}, {"look": "card", "n": "2", "key": "ask_local", "title": "Ask {site}", "say": "Open your AI chat, paste your question (Ctrl+V on a computer, Cmd+V on a Mac, or press and hold, then Paste, on a phone), and press Enter.", "button": "Copy the question again"}, {"look": "card", "n": "3", "key": "back", "title": "Bring the answer back", "say": "When your AI has answered, press the Copy button under its answer, come back to this tab and paste it below. Studio checks it before it builds anything.", "button": "Paste"}, {"look": "card", "n": "4", "key": "done", "title": "Got it", "say": "Checking it and building.", "button": ""}, {"look": "baton", "n": "1", "key": "go", "title": "Ask {site}", "say": "Copies your question and opens {site} in a new tab.", "button": ""}, {"look": "baton", "n": "1", "key": "go_local", "title": "Copy for {site}", "say": "Copies your question so you can paste it into any AI chat.", "button": ""}, {"look": "baton", "n": "2", "key": "wait", "title": "Waiting for {site}'s answer", "say": "Copy its answer there, then press Ctrl+V anywhere here.", "button": "Paste"}, {"look": "baton", "n": "3", "key": "done", "title": "Got it", "say": "Checking it and building.", "button": ""}, {"look": "link", "n": "0", "key": "fast", "title": "One-click first-time setup", "say": "Copies the connector address and this page's code in one message. Paste it straight into your AI.", "button": "Copy setup (address + code)"}, {"look": "link", "n": "1", "key": "connector", "title": "Add this sandbox to your AI", "say": "Once only. In Claude: Settings, then Connectors, then Add custom connector; paste the address below. In ChatGPT: Settings, then Connectors (with developer mode on), then Create; paste the same address.", "button": "Copy the address"}, {"look": "link", "n": "2", "key": "tell", "title": "Tell your AI the code", "say": "Paste this message to your AI. It can then see your board and fields and build on them. The code works only for this page and stops working when you disconnect or after a while.", "button": "Copy the message"}, {"look": "link", "n": "3", "key": "watch", "title": "Watch it work here", "say": "Every change your AI makes builds here in front of you, through Studio's own checks. Ask it for anything in your chat. Press Disconnect any time.", "button": "Disconnect"}, {"look": "link", "n": "4", "key": "rotate", "title": "Rotate pairing code", "say": "Drops this code and mints a fresh one immediately.", "button": "New code"}, {"look": "pill", "n": "1", "key": "setup", "title": "Your AI works here", "say": "One message sets it up: it carries the connector address and this page's code. Paste it into your AI.", "button": "Copy setup"}, {"look": "pill", "n": "2", "key": "more", "title": "", "say": "", "button": "Show steps"}, {"look": "pill", "n": "3", "key": "off", "title": "", "say": "", "button": "Disconnect"}], "where": [{"host": "freewilliam-derpybase-sandbox.hf.space", "offer": "yes", "link": "yes", "why": "The public sandbox on Hugging Face: its own small model is slow and shared, so visitors are offered their own AI"}, {"host": "free-william.github.io", "offer": "yes", "link": "no", "why": "The GitHub Pages copy of the site: no model of its own"}, {"host": "preview.derpybase.org", "offer": "yes", "link": "no", "why": "The preview site: no model of its own"}, {"host": "derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}, {"host": "www.derpybase.org", "offer": "yes", "link": "no", "why": "The main site when it opens"}], "link_looks": [{"id": "card", "order": "1", "name": "Three steps", "default": "yes", "about": "A panel on the right with the pairing code, three numbered steps (add the connector, tell your AI the code, watch) and a list of what your AI did.", "best_for": "The first time, and anyone who wants to see every step and keep a record of what happened."}, {"id": "pill", "order": "2", "name": "Corner pill", "default": "no", "about": "A small dark pill at the bottom of the page: the code, one Copy setup button that copies everything your AI needs in one message, and a bubble that pops up with each thing your AI does. The tile it changed glows.", "best_for": "People who have done it once and want the board, not a panel, in front of them."}], "messages": [{"id": "default_title", "say": "Ask your own AI", "help": "Default dialog heading when a caller passes no title"}, {"id": "bad_default", "say": "That doesn't look like the answer yet.", "help": "Fallback refusal when neither accept() nor tasks.csv supplies bad_say"}, {"id": "self_paste", "say": "That's the question you copied for {site}, not its answer. In {site}, press Enter, wait for its reply, then press the Copy button under its answer and paste here.", "help": "Shown when a visitor pastes Studio's own outgoing prompt back instead of the AI's reply"}, {"id": "truncated", "say": "That answer looks cut off before it finished. In {site}, ask it to continue or keep the plan shorter, press the Copy button under the complete answer, and paste here again.", "help": "Shown when pasted text starts a JSON object or code block that never closes"}, {"id": "empty_plan", "say": "{site} sent an empty plan with no explanation. Ask {site} to include at least one tile (or explain why in refusals), copy the reply, and paste here again.", "help": "Shown when a pasted plan has tiles: [] and no refusals"}, {"id": "too_big", "say": "That paste is too large to be a dashboard plan. Press the Copy button under {site}'s JSON answer only, then paste here again.", "help": "Shown when pasted text exceeds the 256 KB safety cap"}, {"id": "clip_private", "say": "Your browser kept the clipboard private. Click in the box below and press Ctrl+V (Cmd+V on a Mac), or press and hold, then Paste.", "help": "Shown when navigator.clipboard.readText() is denied or unavailable"}, {"id": "said_typed", "say": "Your question is typed in for you in {site}, and copied too.", "help": "Shown in card step 2 when the question fit in the site's prefill link and clipboard copy succeeded"}, {"id": "said_typed_only", "say": "Your question is typed in for you in {site}.", "help": "Shown in card step 2 when the question fit in the site's prefill link but clipboard copy failed"}, {"id": "said_copied", "say": "Your question is copied. Paste it into {site} with Ctrl+V (Cmd+V on a Mac) and press Enter.", "help": "Shown in card step 2 when the tab opened blank and copy succeeded"}, {"id": "said_notab", "say": "Your question is copied. Open {site}, paste with Ctrl+V (Cmd+V on a Mac), and press Enter.", "help": "Shown in card step 2 when the site has no open_url (Another AI)"}, {"id": "said_copy_fail", "say": "Copy didn't go through here. Copy the question shown below, then paste it into {site}.", "help": "Shown in card step 2 when both clipboard API and execCommand failed (details auto-opened)"}, {"id": "copied_again", "say": "Copied again.", "help": "Shown after pressing Copy the question again when copy succeeds"}, {"id": "copy_again_fail", "say": "Copy didn't go through. Select the text under \\What you'll be pasting\\\" below and press Ctrl+C (Cmd+C on a Mac).\"", "help": "Shown after pressing Copy the question again when copy fails"}, {"id": "change_ai", "say": "Use a different AI", "help": "Link in card step 1 to switch AI site"}, {"id": "reopen_site", "say": "Open {site} again ↗", "help": "Fallback anchor in card step 2 if popup was blocked or tab was closed"}, {"id": "switch_baton", "say": "Compact pill", "help": "Switch from card look to baton pill without losing the prompt"}, {"id": "switch_card", "say": "Steps", "help": "Switch from baton pill to three-step card without losing the prompt"}, {"id": "paste_placeholder", "say": "Paste your AI's answer here", "help": "Placeholder for the paste textarea"}, {"id": "paste_label", "say": "Your AI's answer", "help": "Accessible aria-label for the paste textarea"}, {"id": "what_summary", "say": "What you'll be pasting", "help": "Summary toggle for the outgoing prompt preview"}, {"id": "what_about", "say": "Your words, and the names and meanings of the fields Studio would use. No data rows. Your AI's answer only proposes; Studio checks every part and computes every number itself.", "help": "Privacy note above the outgoing prompt preview"}, {"id": "guide_copy_fail", "say": "Copy didn't go through here. Open guide.txt and paste it into your AI.", "help": "Entry-page fallback toast when clipboard write fails"}, {"id": "guide_opened_no_copy", "say": "{site} opened, but copying failed here. Open guide.txt and paste it into {site}.", "help": "Entry-page toast when site tab opened blank but clipboard write failed"}, {"id": "guide_opened_typed", "say": "{site} opened with the ask typed in. Press Enter there.", "help": "Entry-page toast when site tab opened with prefilled ask"}, {"id": "guide_opened_paste", "say": "{site} opened. Paste with Ctrl+V, then press Enter.", "help": "Entry-page toast when site tab opened blank and clipboard copy succeeded"}, {"id": "guide_copied_only", "say": "Copied. Paste it into your AI with Ctrl+V.", "help": "Entry-page toast for Another AI when clipboard copy succeeded"}]};
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
@@ -33648,25 +33655,39 @@ if (cur) apply(cur, true); else document.body.dataset.density = 'regular';
 // tab (typed in for them where the site takes it from the link); the visitor presses Enter there, copies the answer and
 // pastes it back. The page then checks the answer exactly as it checks any model's: nothing a chat says is trusted.
 //
-// Everything a person reads, every AI site, both looks and where the offer shows are rows (relay/*.csv); this file only
-// reads them. RELAY.ask(...) is the one entry point and returns a Promise of the pasted text.
+// Everything a person reads, every AI site, both looks, every diagnostic message and where the offer shows are rows
+// (relay/*.csv); this file only reads them. RELAY.ask(...) is the one entry point and returns a Promise of the pasted text.
 (function(){
 'use strict';
-const R = window.RELAY_ROWS || {sites: [], tasks: [], looks: [], steps: [], where: []};
+const R = window.RELAY_ROWS || {sites: [], tasks: [], looks: [], steps: [], where: [], messages: []};
 const SITES = R.sites.slice().sort((a, b) => +a.order - +b.order);
 const LOOKS = R.looks.slice().sort((a, b) => +a.order - +b.order);
 const TASK = id => R.tasks.find(t => t.id === id) || {id, expect: 'text', timeout_min: '20'};
 const SITE = id => SITES.find(s => s.id === id);
 const STEP = (look, key) => R.steps.find(s => s.look === look && s.key === key) || {};
+const MSG_MAP = Object.fromEntries((R.messages || []).map(m => [m.id, m.say]));
+const MSG = (id, site, fallback) => fill(MSG_MAP[id] || fallback || '', site);
 const LS = 'derpybase.relay';
+const MAX_PASTE = 262144;
 // esc is Studio's own (a top-level const in the main script, shared by name like FIELDS), not another copy
 if (typeof esc !== 'function') throw new Error('relay.js needs the page\'s esc()');
 const fill = (s, site) => String(s || '').replace(/\{site\}/g, site ? site.name : 'your AI');
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
-const $ = s => document.querySelector(s);
+const safeHttps = u => /^https:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
 
-function prefs(){ let p = {}; try { p = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {} return {look: (LOOKS.find(l => l.id === p.look) || LOOKS.find(l => l.default === 'yes') || LOOKS[0] || {}).id, site: SITE(p.site) ? p.site : ''}; }
-function setPrefs(c){ const p = Object.assign(prefs(), c); localStorage.setItem(LS, JSON.stringify(p)); return p; }
+// In-memory fallback so sandboxed iframes / strict-storage browsers never throw SecurityError
+let memPrefs = {};
+function prefs(){
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { p = memPrefs; }
+  return {look: (LOOKS.find(l => l.id === p.look) || LOOKS.find(l => l.default === 'yes') || LOOKS[0] || {}).id, site: SITE(p.site) ? p.site : ''};
+}
+function setPrefs(c){
+  const p = Object.assign(prefs(), c);
+  memPrefs = p;
+  try { localStorage.setItem(LS, JSON.stringify(p)); } catch (e) {}
+  return p;
+}
 
 // the text the visitor carries over: a friendly opening, the page's own instructions, their words, how to answer
 function compose(task, system, user){
@@ -33677,12 +33698,20 @@ function compose(task, system, user){
 function offered(loc){
   loc = loc || location;
   if (/[?&]relay=1\b/.test(loc.search || '')) return true;
-  return R.where.some(w => w.offer === 'yes' && (loc.hostname || '') === w.host);
+  const host = String(loc.hostname || '').toLowerCase();
+  return R.where.some(w => w.offer === 'yes' && host === String(w.host || '').toLowerCase());
 }
+// Runtime https-only guard + encoded URL length bound (prevents HTTP 414 on Unicode/punctuation expansion)
 function linkFor(site, text){
-  if (!site || !site.open_url) return '';
-  if (site.prefill_url && text.length <= +site.prefill_max) return site.prefill_url.replace('{q}', encodeURIComponent(text));
-  return site.open_url;
+  if (!site) return '';
+  const openUrl = safeHttps(site.open_url);
+  if (!openUrl) return '';
+  const prefill = safeHttps(site.prefill_url), max = +site.prefill_max || 0;
+  if (prefill && prefill.includes('{q}') && max > 0){
+    const raw = String(text || ''), enc = encodeURIComponent(raw);
+    if (raw.length <= max && enc.length <= max) return prefill.replace('{q}', () => enc);
+  }
+  return openUrl;
 }
 // copy without asking for any permission: the async clipboard when the page may, a hidden text box otherwise
 async function copy(text){
@@ -33691,15 +33720,29 @@ async function copy(text){
   document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
 }
 
+// Self-paste detection: catches the #1 first-time mistake (pasting Studio's own outgoing prompt back instead of the AI reply)
+function isSelfPaste(raw, expectedPrompt){
+  const a = String(raw || '').replace(/\r\n/g, '\n').trim();
+  const b = String(expectedPrompt || '').replace(/\r\n/g, '\n').trim();
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (b.length >= 80 && (a.includes(b) || (a.length >= 80 && b.includes(a)))) return true;
+  // Also catch prompt pasted with minor whitespace edits (e.g. mobile copy trimming lead/tail)
+  const lead = b.slice(0, 60), tail = b.slice(-60);
+  return b.length >= 160 && a.includes(lead) && a.includes(tail);
+}
+
 // ---------------------------------------------------------------- one relay at a time
-let cur = null;   // {task, text, accept, resolve, reject, look, site, el, stage}
+let cur = null;   // {task, text, accept, resolve, reject, look, site, el, stage, opener, copied, typed, url, showBox}
 
 function ask(o){
-  if (cur) cur.reject(Object.assign(new Error('replaced by a new question'), {stopped: true}));
+  if (cur) finish(null, 'replaced by a new question');
   return new Promise((resolve, reject) => {
     const p = prefs();
+    const wantLook = (LOOKS.find(l => l.id === o.look) || {}).id || p.look;
     cur = {task: o.task, text: compose(o.task, o.system || '', o.user || ''), accept: o.accept || (() => ({ok: true})), resolve, reject,
-           look: o.look || p.look, site: SITE(p.site) || null, title: o.title || 'Ask your own AI', stage: 'pick'};
+           look: wantLook, site: SITE(p.site) || null, title: o.title || MSG('default_title', null, 'Ask your own AI'),
+           stage: 'pick', opener: document.activeElement, showBox: false};
     const stop = () => finish(null, 'stopped');
     if (o.signal){ if (o.signal.aborted) return stop(); o.signal.addEventListener('abort', stop, {once: true}); cur.unhook = () => o.signal.removeEventListener('abort', stop); }
     draw(); fx('open');
@@ -33707,26 +33750,42 @@ function ask(o){
 }
 function finish(text, why){
   const c = cur; if (!c) return;
-  cur = null; c.unhook && c.unhook(); document.removeEventListener('paste', onPaste, true); window.removeEventListener('focus', onBack);
+  cur = null; c.unhook && c.unhook();
+  document.removeEventListener('paste', onPaste, true);
+  window.removeEventListener('focus', onBack);
+  document.removeEventListener('pointerdown', onOutside, true);
   const el = c.el;
+  const restoreFocus = () => { try { if (c.opener && typeof c.opener.focus === 'function' && document.body.contains(c.opener)) c.opener.focus({preventScroll: true}); } catch (e) {} };
   if (text != null){
-    el && el.classList.add('relay-done'); el && (el.querySelector('.relay-status').textContent = TASK(c.task).ok_say || fill(STEP(c.look, 'done').title, c.site));
-    fx('done'); setTimeout(() => el && el.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
+    el && el.classList.add('relay-done');
+    const st = el && el.querySelector('.relay-status');
+    if (st) st.textContent = TASK(c.task).ok_say || fill(STEP(c.look, 'done').title || 'Got it.', c.site);
+    fx('done');
+    setTimeout(() => { el && el.remove(); restoreFocus(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
     c.resolve(text);
   } else {
-    el && el.remove(); fx('close');
+    el && el.remove(); fx('close'); restoreFocus();
     c.reject(Object.assign(new Error(why === 'stopped' ? 'stopped' : why), {stopped: true}));
   }
 }
-// a pasted answer: checked by the page's own accept() before anything is built
-function offer(text){
-  if (!cur || !String(text || '').trim()) return;
-  const v = cur.accept(String(text));
-  if (v && v.ok) return finish(String(text));
-  const s = cur.el && cur.el.querySelector('.relay-status');
-  if (s){ s.textContent = (v && v.say) || TASK(cur.task).bad_say || "That doesn't look like the answer yet."; s.className = 'relay-status bad'; }
-  cur.el && cur.el.classList.remove('relay-shake'); void (cur.el && cur.el.offsetWidth); cur.el && cur.el.classList.add('relay-shake');
+function showBad(msg){
+  if (!cur || !cur.el) return;
+  const s = cur.el.querySelector('.relay-status');
+  if (s){ s.textContent = msg; s.className = 'relay-status bad'; }
+  cur.el.classList.remove('relay-shake'); void cur.el.offsetWidth; cur.el.classList.add('relay-shake');
   fx('refuse');
+}
+// a pasted answer: checked for size & self-paste, then by the page's own accept() before anything is built
+function offer(text){
+  if (!cur) return;
+  const raw = String(text || '');
+  if (!raw.trim()) return;
+  if (raw.length > MAX_PASTE) return showBad(MSG('too_big', cur.site, "That paste is too large to be a dashboard plan."));
+  if (isSelfPaste(raw, cur.text)) return showBad(MSG('self_paste', cur.site, "That's the question you copied for your AI, not its answer."));
+  const v = cur.accept(raw, {task: cur.task, text: cur.text, site: cur.site, msg: id => MSG(id, cur.site)});
+  if (v && v.ok) return finish(String(text));
+  const say = (v && v.say) ? fill(v.say, cur.site) : (TASK(cur.task).bad_say || MSG('bad_default', cur.site, "That doesn't look like the answer yet."));
+  showBad(say);
 }
 function onPaste(e){
   if (!cur || cur.stage === 'pick') return;
@@ -33736,72 +33795,171 @@ function onPaste(e){
   if (!text) return;
   e.preventDefault(); const box = cur.el.querySelector('textarea'); if (box) box.value = text; offer(text);
 }
-function onBack(){ if (!cur || cur.stage === 'pick' || !cur.el) return; cur.el.classList.add('relay-back'); const b = cur.el.querySelector('.relay-paste'); b && b.focus({preventScroll: true}); setTimeout(() => cur && cur.el && cur.el.classList.remove('relay-back'), 1600); }
+function onBack(){
+  if (!cur || cur.stage === 'pick' || !cur.el) return;
+  cur.el.classList.add('relay-back');
+  const b = cur.el.querySelector('.relay-paste'); b && b.focus({preventScroll: true});
+  setTimeout(() => cur && cur.el && cur.el.classList.remove('relay-back'), 1600);
+}
+function onOutside(e){
+  if (!cur || !cur.el) return;
+  const m = cur.el.querySelector('.relay-menu'), more = cur.el.querySelector('.relay-more');
+  if (m && !m.hidden && !m.contains(e.target) && (!more || !more.contains(e.target))){
+    m.hidden = true; more && more.setAttribute('aria-expanded', 'false');
+  }
+}
 async function readClip(){
-  try { const t = await navigator.clipboard.readText(); if (t) return offer(t); } catch (e) {}
-  const s = cur && cur.el.querySelector('.relay-status'); if (s){ s.textContent = 'Your browser kept the clipboard private. Click in the box and press Ctrl+V (Cmd+V on a Mac), or press and hold, then Paste.'; s.className = 'relay-status'; }
-  const box = cur && cur.el.querySelector('textarea'); box && box.focus();
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText){
+      const t = await navigator.clipboard.readText();
+      if (t){ const box = cur && cur.el && cur.el.querySelector('textarea'); if (box) box.value = t; return offer(t); }
+    }
+  } catch (e) {}
+  if (!cur || !cur.el) return;
+  // In baton look, reveal the paste textarea so mobile / Firefox / Safari / sandboxed-iframe visitors actually have a box to paste into!
+  const box = cur.el.querySelector('textarea.relay-in');
+  if (box && box.classList.contains('relay-hidden')){
+    cur.showBox = true;
+    box.classList.remove('relay-hidden');
+    box.removeAttribute('tabindex');
+    box.removeAttribute('aria-hidden');
+    box.setAttribute('placeholder', MSG('paste_placeholder', cur.site, "Paste your AI's answer here"));
+    box.setAttribute('rows', '3');
+  }
+  const s = cur.el.querySelector('.relay-status');
+  if (s){ s.textContent = MSG('clip_private', cur.site, 'Your browser kept the clipboard private. Click in the box below and press Ctrl+V (Cmd+V on a Mac), or press and hold, then Paste.'); s.className = 'relay-status'; }
+  box && box.focus();
 }
 async function go(site){
-  if (!cur) return;
+  if (!cur || !site) return;
   cur.site = site; setPrefs({site: site.id});
   // the copy starts while this tab still has focus, and the new tab opens inside the press, so no pop-up blocker stops it
   const url = linkFor(site, cur.text), copying = copy(cur.text);
   if (url) window.open(url, '_blank', 'noopener');
   const copied = await copying;
-  cur.copied = copied; cur.typed = !!(url && url !== site.open_url);
+  if (!cur) return;
+  cur.url = url; cur.copied = copied; cur.typed = !!(url && url !== safeHttps(site.open_url));
   stage('ask'); fx('snap');
-  document.addEventListener('paste', onPaste, true); window.addEventListener('focus', onBack);
+  document.addEventListener('paste', onPaste, true);
+  window.addEventListener('focus', onBack);
 }
-function stage(s){ if (!cur) return; cur.stage = s; draw(); }
+function stage(s){
+  if (!cur) return;
+  cur.stage = s;
+  if (s === 'pick'){
+    document.removeEventListener('paste', onPaste, true);
+    window.removeEventListener('focus', onBack);
+    cur.showBox = false;
+  }
+  draw();
+}
+function switchLook(nextLook){
+  if (!cur || !LOOKS.some(l => l.id === nextLook)) return;
+  cur.look = nextLook; setPrefs({look: nextLook}); draw(); fx('toggle');
+}
 
 // ---------------------------------------------------------------- look 1: three steps in a panel on the right
 function card(c){
-  const step = (key, n, body) => { const r = STEP('card', key), done = key === 'pick' && c.stage !== 'pick', now = c.stage === 'pick' ? key === 'pick' : key !== 'pick';
-    return `<li class="relay-step ${done ? 'is-done' : ''} ${now ? 'is-now' : ''}" data-step="${key}"><span class="relay-n" aria-hidden="true">${done ? '✓' : n}</span><div><b>${esc(fill(r.title, c.site))}</b><p>${esc(fill(r.say, c.site))}</p>${body || ''}</div></li>`; };
+  const askKey = c.site && !safeHttps(c.site.open_url) ? 'ask_local' : 'ask';
+  const step = (key, n, body) => {
+    const r = STEP('card', key === 'ask' ? askKey : key);
+    const done = key === 'pick' && c.stage !== 'pick';
+    // Only ONE active pulsing step at a time: step 1 while picking, step 3 while waiting for the pasted answer
+    const now = c.stage === 'pick' ? key === 'pick' : key === 'back';
+    const ready = c.stage !== 'pick' && key === 'ask';
+    return `<li class="relay-step ${done ? 'is-done' : ''} ${now ? 'is-now' : ''} ${ready ? 'is-ready' : ''}" data-step="${key}"><span class="relay-n" aria-hidden="true">${done ? '✓' : n}</span><div><b>${esc(fill(r.title, c.site))}</b><p>${esc(fill(r.say, c.site))}</p>${body || ''}</div></li>`;
+  };
   const sites = SITES.map(s => `<button type="button" class="relay-site ${c.site && c.site.id === s.id ? 'is-mine' : ''}" data-site="${esc(s.id)}" title="${esc(s.about)}"><span class="relay-mark" aria-hidden="true">${esc(s.mark)}</span>${esc(s.name)}${s.account ? `<small>${esc(s.account)}</small>` : ''}</button>`).join('');
-  const said = c.stage === 'pick' ? '' : `<p class="relay-said">${c.typed ? `Your question is typed in for you in ${esc(c.site.name)}, and copied too.` : c.copied ? 'Your question is copied.' : 'Copy the question below, then paste it there.'}</p>`;
-  return `<div class="relay-head"><h4>${esc(c.title)}</h4><button type="button" class="relay-x" aria-label="Stop and close">✕</button></div>
+  const hasUrl = !!(c.site && safeHttps(c.site.open_url));
+  const said = c.stage === 'pick' ? '' : `<p class="relay-said ${c.copied || c.typed ? '' : 'is-warn'}">${esc(c.typed ? MSG(c.copied ? 'said_typed' : 'said_typed_only', c.site) : c.copied ? MSG(hasUrl ? 'said_copied' : 'said_notab', c.site) : MSG('said_copy_fail', c.site))}</p>`;
+  const reopen = c.stage !== 'pick' && c.url ? ` <a class="relay-link relay-reopen" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(MSG('reopen_site', c.site, 'Open ' + c.site.name + ' again ↗'))}</a>` : '';
+  const openWhat = c.stage !== 'pick' && !c.copied && !c.typed ? ' open' : '';
+  return `<div class="relay-head"><h4>${esc(c.title)}</h4><div class="relay-hacts"><button type="button" class="relay-link relay-switch" data-look="baton">${esc(MSG('switch_baton', c.site, 'Compact pill'))}</button><button type="button" class="relay-x" aria-label="Stop and close">✕</button></div></div>
     <ol class="relay-steps">
-      ${step('pick', 1, c.stage === 'pick' ? `<div class="relay-sites">${sites}</div>` : `<button type="button" class="relay-link relay-change">Use a different AI</button>`)}
-      ${step('ask', 2, c.stage === 'pick' ? '' : said + `<button type="button" class="relay-link relay-again">${esc(STEP('card', 'ask').button)}</button>`)}
-      ${step('back', 3, c.stage === 'pick' ? '' : `<textarea class="relay-in" rows="4" placeholder="Paste your AI's answer here" aria-label="Your AI's answer"></textarea><div class="relay-row"><button type="button" class="relay-paste btn tiger">${esc(STEP('card', 'back').button)}</button></div>`)}
+      ${step('pick', 1, c.stage === 'pick' ? `<div class="relay-sites">${sites}</div>` : `<button type="button" class="relay-link relay-change">${esc(MSG('change_ai', c.site, 'Use a different AI'))}</button>`)}
+      ${step('ask', 2, c.stage === 'pick' ? '' : said + `<div class="relay-actions"><button type="button" class="relay-link relay-again">${esc(STEP('card', 'ask').button)}</button>${reopen}</div>`)}
+      ${step('back', 3, c.stage === 'pick' ? '' : `<textarea class="relay-in" rows="4" placeholder="${esc(MSG('paste_placeholder', c.site, "Paste your AI's answer here"))}" aria-label="${esc(MSG('paste_label', c.site, "Your AI's answer"))}"></textarea><div class="relay-row"><button type="button" class="relay-paste btn tiger">${esc(STEP('card', 'back').button)}</button></div>`)}
     </ol>
     <p class="relay-status" role="status" aria-live="polite"></p>
-    <details class="relay-what"><summary>What you'll be pasting</summary><p>Your words, and the names and meanings of the fields Studio would use. No data rows. Your AI's answer only proposes; Studio checks every part and computes every number itself.</p><pre>${esc(c.text)}</pre></details>`;
+    <details class="relay-what"${openWhat}><summary>${esc(MSG('what_summary', c.site, "What you'll be pasting"))}</summary><p>${esc(MSG('what_about', c.site))}</p><pre>${esc(c.text)}</pre></details>`;
 }
 // ---------------------------------------------------------------- look 2: one pill in the corner
 function baton(c){
-  const site = c.site || SITES[0], r = STEP('baton', c.stage === 'pick' ? 'go' : 'wait');
+  const site = c.site || SITES[0];
+  const goKey = site && !safeHttps(site.open_url) ? 'go_local' : 'go';
+  const r = STEP('baton', c.stage === 'pick' ? goKey : 'wait');
   if (c.stage === 'pick'){
     const menu = SITES.map(s => `<button type="button" role="menuitem" class="relay-site" data-site="${esc(s.id)}" title="${esc(s.about)}"><span class="relay-mark" aria-hidden="true">${esc(s.mark)}</span>${esc(s.name)}</button>`).join('');
     return `<button type="button" class="relay-go btn tiger" data-site="${esc(site.id)}" title="${esc(fill(r.say, site))}"><span class="relay-mark" aria-hidden="true">${esc(site.mark)}</span>${esc(fill(r.title, site))}</button>
       <button type="button" class="relay-more" aria-haspopup="menu" aria-expanded="false" aria-label="Choose another AI">▾</button>
-      <div class="relay-menu" role="menu" hidden>${menu}</div><button type="button" class="relay-x" aria-label="Stop">✕</button><p class="relay-status" role="status" aria-live="polite"></p>`;
+      <div class="relay-menu" role="menu" hidden>${menu}</div><button type="button" class="relay-link relay-switch" data-look="card">${esc(MSG('switch_card', site, 'Steps'))}</button><button type="button" class="relay-x" aria-label="Stop">✕</button><p class="relay-status" role="status" aria-live="polite"></p>`;
   }
+  const taCls = c.showBox ? 'relay-in' : 'relay-in relay-hidden';
+  const taExtra = c.showBox ? `placeholder="${esc(MSG('paste_placeholder', site, "Paste your AI's answer here"))}" rows="3"` : 'tabindex="-1" aria-hidden="true" rows="1"';
   return `<span class="relay-ring" aria-hidden="true"></span><span class="relay-wait"><b>${esc(fill(r.title, site))}</b><small>${esc(fill(r.say, site))}</small></span>
-    <button type="button" class="relay-paste btn tiger">${esc(r.button)}</button><button type="button" class="relay-x" aria-label="Stop">✕</button>
-    <textarea class="relay-in relay-hidden" aria-label="Your AI's answer" rows="1"></textarea><p class="relay-status" role="status" aria-live="polite"></p>`;
+    <button type="button" class="relay-paste btn tiger">${esc(r.button)}</button><button type="button" class="relay-link relay-switch" data-look="card">${esc(MSG('switch_card', site, 'Steps'))}</button><button type="button" class="relay-x" aria-label="Stop">✕</button>
+    <textarea class="${taCls}" aria-label="${esc(MSG('paste_label', site, "Your AI's answer"))}" ${taExtra}></textarea><p class="relay-status" role="status" aria-live="polite"></p>`;
 }
 function draw(){
   const c = cur; if (!c) return;
   let el = c.el;
-  if (!el){ el = c.el = document.createElement('section'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', c.title); document.body.appendChild(el); }
+  if (!el){
+    el = c.el = document.createElement('section');
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'false');
+    el.setAttribute('aria-label', c.title);
+    document.body.appendChild(el);
+    document.addEventListener('pointerdown', onOutside, true);
+  }
   el.className = 'relay relay-' + c.look + ' at-' + c.stage;
   el.innerHTML = c.look === 'baton' ? baton(c) : card(c);
   el.querySelectorAll('[data-site]').forEach(b => b.onclick = () => go(SITE(b.dataset.site)));
   el.querySelectorAll('.relay-x').forEach(b => b.onclick = () => finish(null, 'stopped'));
-  const more = el.querySelector('.relay-more'); if (more) more.onclick = () => { const m = el.querySelector('.relay-menu'); m.hidden = !m.hidden; more.setAttribute('aria-expanded', String(!m.hidden)); fx(m.hidden ? 'close' : 'open'); };
+  el.querySelectorAll('.relay-switch').forEach(b => b.onclick = () => switchLook(b.dataset.look));
+  const more = el.querySelector('.relay-more');
+  if (more) more.onclick = () => {
+    const m = el.querySelector('.relay-menu');
+    m.hidden = !m.hidden;
+    more.setAttribute('aria-expanded', String(!m.hidden));
+    fx(m.hidden ? 'close' : 'open');
+    if (!m.hidden){ const it = m.querySelector('[role=menuitem]'); it && it.focus({preventScroll: true}); }
+  };
+  const menu = el.querySelector('.relay-menu');
+  if (menu) menu.addEventListener('keydown', e => {
+    const items = Array.from(menu.querySelectorAll('[role=menuitem]'));
+    const idx = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && items.length){ e.preventDefault(); items[(idx + 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'ArrowUp' && items.length){ e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); }
+  });
   const ch = el.querySelector('.relay-change'); if (ch) ch.onclick = () => stage('pick');
-  const ag = el.querySelector('.relay-again'); if (ag) ag.onclick = async () => { const ok = await copy(c.text); const s = el.querySelector('.relay-status'); s.textContent = ok ? 'Copied again.' : 'Select the text under "What you\'ll be pasting" and copy it.'; s.className = 'relay-status'; fx('tap'); };
+  const ag = el.querySelector('.relay-again'); if (ag) ag.onclick = async () => {
+    const ok = await copy(c.text);
+    const s = el.querySelector('.relay-status');
+    s.textContent = ok ? MSG('copied_again', c.site, 'Copied again.') : MSG('copy_again_fail', c.site, 'Select the text under "What you\'ll be pasting" and copy it.');
+    s.className = 'relay-status';
+    if (!ok){ const d = el.querySelector('details.relay-what'); d && d.setAttribute('open', ''); }
+    fx('tap');
+  };
   const ps = el.querySelector('.relay-paste'); if (ps) ps.onclick = readClip;
   const box = el.querySelector('textarea.relay-in');
   if (box){ let tm; box.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => offer(box.value), 350); }); }
   const first = el.querySelector(c.stage === 'pick' ? '[data-site]' : '.relay-paste'); first && first.focus({preventScroll: true});
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur && cur.el && cur.el.contains(document.activeElement)){ e.stopPropagation(); finish(null, 'stopped'); } }, true);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !cur || !cur.el || !cur.el.contains(document.activeElement)) return;
+  const m = cur.el.querySelector('.relay-menu');
+  if (m && !m.hidden){
+    e.stopPropagation();
+    m.hidden = true;
+    const more = cur.el.querySelector('.relay-more');
+    if (more){ more.setAttribute('aria-expanded', 'false'); more.focus({preventScroll: true}); }
+    fx('close');
+    return;
+  }
+  e.stopPropagation(); finish(null, 'stopped');
+}, true);
 
-window.RELAY = {rows: R, sites: SITES, looks: LOOKS, task: TASK, ask, compose, offered, linkFor, prefs, setPrefs, offer, get open(){ return !!cur; }, limit: id => (+TASK(id).timeout_min || 20) * 60000};
+window.RELAY = {rows: R, sites: SITES, looks: LOOKS, task: TASK, msg: MSG, ask, compose, offered, linkFor, prefs, setPrefs, offer, isSelfPaste, get open(){ return !!cur; }, limit: id => (+TASK(id).timeout_min || 20) * 60000};
 })();
 
 // SPDX-License-Identifier: Apache-2.0
@@ -34121,18 +34279,24 @@ const avoids = () => ((typeof PAIRS !== 'undefined' ? PAIRS : window.PAIRS) || [
 
 // ---------------------------------------------------------------- settings: provider, address and model in localStorage;
 // the key in sessionStorage (gone when the tab closes) unless you tick "remember on this computer"
+let memCfg = {}, memKey = '';
 function cfg(){
-  let c = {}; try { c = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { c = {}; }
+  let c = {}; try { c = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { c = memCfg; }
   const p = byId(c.provider);
   if (!usable(p)) c = {provider: 'rules'};
   const q = byId(c.provider);
-  return {provider: q.id, base_url: c.base_url != null ? c.base_url : q.base_url, model: c.model != null ? c.model : q.model, remember: !!c.remember,
-          key: (c.remember ? localStorage.getItem(KS) : sessionStorage.getItem(KS)) || ''};
+  let key = memKey;
+  try { key = (c.remember ? localStorage.getItem(KS) : sessionStorage.getItem(KS)) || ''; } catch (e) {}
+  return {provider: q.id, base_url: c.base_url != null ? c.base_url : q.base_url, model: c.model != null ? c.model : q.model, remember: !!c.remember, key};
 }
 function save(c){
-  localStorage.setItem(LS, JSON.stringify({provider: c.provider, base_url: c.base_url, model: c.model, remember: !!c.remember}));
-  localStorage.removeItem(KS); sessionStorage.removeItem(KS);
-  if (c.key) (c.remember ? localStorage : sessionStorage).setItem(KS, c.key);
+  memCfg = {provider: c.provider, base_url: c.base_url, model: c.model, remember: !!c.remember};
+  memKey = c.key || '';
+  try {
+    localStorage.setItem(LS, JSON.stringify(memCfg));
+    localStorage.removeItem(KS); sessionStorage.removeItem(KS);
+    if (c.key) (c.remember ? localStorage : sessionStorage).setItem(KS, c.key);
+  } catch (e) {}
   paint();
 }
 
@@ -34193,8 +34357,21 @@ async function call(c, system, user, signal, wait){
   // your own AI chat, by copy and paste (relay/relay.js): the page never calls it, the visitor carries the question over
   if (p.api === 'relay'){
     if (!window.RELAY) throw new Error('the relay is not on this page');
+    const isPing = user === 'ping' && String(system || '').includes('"ok"');
     return RELAY.ask({task: 'studio-ask', system, user, signal, title: 'Ask your own AI to plan this',
-      accept: t => { const o = parse(t); return o && typeof o === 'object' && (Array.isArray(o.tiles) || o.ok === true) ? {ok: true} : {ok: false}; }});
+      accept: (t, ctx) => {
+        const o = parse(t);
+        if (o && typeof o === 'object' && !Array.isArray(o)){
+          if (isPing && o.ok === true) return {ok: true};
+          if (Array.isArray(o.tiles)){
+            const hasRef = Array.isArray(o.refusals) && o.refusals.some(x => String(x || '').trim());
+            if (o.tiles.length > 0 || hasRef) return {ok: true};
+            return {ok: false, say: ctx && ctx.msg ? ctx.msg('empty_plan') : undefined};
+          }
+        }
+        if (looksTruncated(t)) return {ok: false, say: ctx && ctx.msg ? ctx.msg('truncated') : undefined};
+        return {ok: false};
+      }});
   }
   if (!base) throw new Error('No address set for ' + p.name);
   if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
@@ -34213,33 +34390,313 @@ async function call(c, system, user, signal, wait){
   if (typeof t !== 'string') throw new Error('The reply had no text');
   return t;
 }
-function parse(text){
-  const s = String(text).replace(/```(?:json)?/gi, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
-  if (a < 0 || b < a) return null;
-  const tryJson = raw => { try { return JSON.parse(raw); } catch (e) { try { return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1')); } catch (e2) { return null; } } };
-  const direct = tryJson(s.slice(a, b + 1));
-  if (direct) return direct;
-  // prose around the JSON sometimes contains stray braces like "{payer}": scan balanced objects and prefer one with tiles
-  let first = null;
-  for (let i = a; i <= b; i++){
-    if (s[i] !== '{') continue;
-    let depth = 0, str = false, escCh = false;
-    for (let j = i; j <= b; j++){
-      const ch = s[j];
-      if (str){ if (escCh) escCh = false; else if (ch === '\\') escCh = true; else if (ch === '"') str = false; continue; }
-      if (ch === '"') str = true;
-      else if (ch === '{') depth++;
-      else if (ch === '}' && --depth === 0){
-        const cand = tryJson(s.slice(i, j + 1));
-        if (cand && typeof cand === 'object' && !Array.isArray(cand)){
-          if (Array.isArray(cand.tiles)) return cand;
-          if (!first) first = cand;
-        }
+// String-aware JSON cleaner: strips BOM/ZWSP/NBSP, // and /* */ comments, and trailing commas ONLY outside strings
+function cleanJson(raw, smartQuotes){
+  let src = String(raw || '');
+  if (smartQuotes) src = src.replace(/[\u201c\u201d]/g, '"');
+  const out = [];
+  let inStr = false, escCh = false;
+  for (let i = 0; i < src.length; i++){
+    const ch = src[i], nx = src[i + 1];
+    if (inStr){
+      out.push(ch);
+      if (escCh) escCh = false;
+      else if (ch === '\\') escCh = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"'){ inStr = true; out.push(ch); continue; }
+    if (ch === '/' && nx === '/'){ i += 2; while (i < src.length && src[i] !== '\n') i++; out.push('\n'); continue; }
+    if (ch === '/' && nx === '*'){ i += 2; while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++; i++; continue; }
+    if (ch === '\ufeff' || ch === '\u200b' || ch === '\u200c' || ch === '\u200d' || ch === '\u2060') continue;
+    if (ch === '\u00a0'){ out.push(' '); continue; }
+    if (ch === ','){
+      let k = i + 1;
+      while (k < src.length){
+        const c2 = src[k];
+        if (c2 === ' ' || c2 === '\t' || c2 === '\r' || c2 === '\n' || c2 === '\u00a0' || c2 === '\ufeff' || c2 === '\u200b' || c2 === '\u200c' || c2 === '\u200d' || c2 === '\u2060'){ k++; continue; }
+        if (c2 === '/' && src[k + 1] === '/'){ k += 2; while (k < src.length && src[k] !== '\n') k++; continue; }
+        if (c2 === '/' && src[k + 1] === '*'){ k += 2; while (k < src.length && !(src[k] === '*' && src[k + 1] === '/')) k++; k += 2; continue; }
         break;
+      }
+      if (src[k] === '}' || src[k] === ']') continue;
+    }
+    out.push(ch);
+  }
+  return out.join('');
+}
+function tryJson(raw){
+  if (!raw || raw.length > 262144) return null;
+  try { const o = JSON.parse(raw); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {}
+  try { const o = JSON.parse(cleanJson(raw, false)); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {}
+  if (/[\u201c\u201d]/.test(raw)){
+    try { const o = JSON.parse(cleanJson(raw, true)); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {}
+  }
+  return null;
+}
+function looksTruncated(text){
+  const s = String(text || '').slice(0, 262144);
+  const start = s.indexOf('{');
+  if (start < 0) return false;
+  let depth = 0, inStr = false, escCh = false;
+  const sub = /[\u201c\u201d]/.test(s) && !s.includes('"') ? s.replace(/[\u201c\u201d]/g, '"') : s;
+  for (let i = start; i < sub.length; i++){
+    const ch = sub[i];
+    if (inStr){ if (escCh) escCh = false; else if (ch === '\\') escCh = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}'){ if (depth > 0) depth--; }
+  }
+  return depth > 0 || inStr;
+}
+function planRank(o){
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return 0;
+  if (Array.isArray(o.tiles)){
+    if (o.tiles.length > 0) return 4;
+    if (Array.isArray(o.refusals) && o.refusals.some(x => String(x || '').trim())) return 3;
+    return 2;
+  }
+  return 1;
+}
+// Extract fenced blocks (``` or ~~~) without corrupting triple backticks inside JSON strings
+function fencedBlocks(src){
+  const lines = src.split(/\r?\n/), blocks = [];
+  let fence = null, buf = [];
+  for (const line of lines){
+    const m = /^\s*(`{3,}|~{3,})([a-zA-Z0-9_-]*)\s*$/.exec(line);
+    if (!fence){
+      if (m){ fence = m[1][0]; buf = []; }
+    } else if (m && m[1][0] === fence && !m[2]){
+      blocks.push(buf.join('\n')); fence = null; buf = [];
+    } else {
+      buf.push(line);
+    }
+  }
+  return blocks;
+}
+// O(N) stack-based balanced-object extractor (no quadratic blowup on unbalanced braces)
+function scanObjects(src){
+  const norm = /[\u201c\u201d]/.test(src) && !src.includes('"') ? src.replace(/[\u201c\u201d]/g, '"') : src;
+  const stack = [];
+  let inStr = false, escCh = false, best = null, bestRank = 0, tries = 0;
+  for (let i = 0; i < norm.length; i++){
+    const ch = norm[i];
+    if (inStr){
+      if (escCh) escCh = false;
+      else if (ch === '\\') escCh = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"'){ inStr = true; continue; }
+    if (ch === '{'){ if (stack.length < 128) stack.push(i); continue; }
+    if (ch === '}' && stack.length){
+      const start = stack.pop();
+      if (stack.length > 4 || tries >= 64) continue;
+      const slice = src.slice(start, i + 1);
+      if (slice.length < 2) continue;
+      tries++;
+      const cand = tryJson(slice);
+      if (cand){
+        const r = planRank(cand);
+        if (r > bestRank || (r === bestRank && r >= 2)){ best = cand; bestRank = r; }
       }
     }
   }
-  return first;
+  return best;
+}
+const THINK_OPEN = /<think(?:\s[^>]*|\s*\/?)>/iy;
+const THINK_CLOSE = /<\/think\s*>/iy;
+const THINK_QUOTED = /(?:"(?:<think(?:\s[^>]*|\s*\/?)>|<\/think\s*>)"|'(?:<think(?:\s[^>]*|\s*\/?)>|<\/think\s*>)'|\u201c(?:<think(?:\s[^>]*|\s*\/?)>|<\/think\s*>)\u201d)/iy;
+// Find matching k-backtick inline code span on the same line in O(N) amortized time.
+function findInlineCodeEnd(src, i, lineEnd, failedTicks){
+  let j = i;
+  while (j < lineEnd && src[j] === '`') j++;
+  const k = j - i;
+  if (k > 16 || failedTicks.has(k)) return {end: -1, runEnd: j};
+  let p = j;
+  while (p < lineEnd){
+    if (src[p] === '`'){
+      let q = p;
+      while (q < lineEnd && src[q] === '`') q++;
+      if (q - p === k) return {end: q, runEnd: j};
+      p = q;
+      continue;
+    }
+    p++;
+  }
+  failedTicks.add(k);
+  return {end: -1, runEnd: j};
+}
+// Find matching fenced code block end (``` or ~~~ at line start) inside <think> in O(N) amortized time.
+function findFenceEnd(src, i, noFence){
+  const n = src.length;
+  let p = i;
+  while (p < n && p - i < 3 && src[p] === ' ') p++;
+  const fc = src[p];
+  if (fc !== '`' && fc !== '~') return -1;
+  let q = p;
+  while (q < n && src[q] === fc) q++;
+  const k = q - p;
+  if (k < 3 || (noFence[fc] && k >= noFence[fc])) return -1;
+  const nl = src.indexOf('\n', q);
+  if (nl < 0) return -1;
+  if (fc === '`' && src.slice(q, nl).includes('`')) return -1;
+  let pos = nl + 1;
+  while (pos < n){
+    let eol = src.indexOf('\n', pos);
+    const nextPos = eol < 0 ? n : eol + 1;
+    const rawEnd = eol < 0 ? n : (eol > pos && src[eol - 1] === '\r' ? eol - 1 : eol);
+    let r = pos;
+    while (r < rawEnd && r - pos < 3 && src[r] === ' ') r++;
+    let s = r;
+    while (s < rawEnd && src[s] === fc) s++;
+    if (s - r >= k){
+      let t = s;
+      while (t < rawEnd && (src[t] === ' ' || src[t] === '\t')) t++;
+      if (t === rawEnd) return nextPos;
+    }
+    pos = nextPos;
+  }
+  noFence[fc] = Math.min(noFence[fc] || Infinity, k);
+  return -1;
+}
+// Strip <think>...</think> blocks ONLY outside quoted JSON strings (preserves literal <think> inside JSON values).
+// Counts nested <think> blocks, skips literal tags in code/fences/JSON strings inside thoughts, discards unclosed
+// thoughts, and holds replies with an unmatched closing </think> outside strings/code so drafts never leak.
+function stripThinkOutsideStrings(src){
+  const out = [];
+  let depth = 0, thinkDepth = 0, thinkJsonDepth = 0, inStr = false, inCurly = false, escCh = false;
+  let lineStart = 0, lineEnd = -1, noQuoteEnd = -1;
+  const failedTicks = new Set(), noFence = {};
+  const syncLine = i => {
+    if (i >= lineEnd){
+      lineStart = i;
+      const nl = src.indexOf('\n', i);
+      lineEnd = nl < 0 ? src.length : nl;
+      failedTicks.clear();
+    }
+  };
+  for (let i = 0; i < src.length; i++){
+    syncLine(i);
+    const ch = src[i];
+    if (thinkDepth > 0){
+      if (i === 0 || src[i - 1] === '\n'){
+        const fe = findFenceEnd(src, i, noFence);
+        if (fe > 0){ i = fe - 1; continue; }
+      }
+      if (ch === '`'){
+        const ic = findInlineCodeEnd(src, i, lineEnd, failedTicks);
+        i = (ic.end > 0 ? ic.end : ic.runEnd) - 1;
+        continue;
+      }
+      if (thinkJsonDepth > 0 && (ch === '"' || ch === '\u201c')){
+        if (ch === '"' && lineEnd === noQuoteEnd) continue;
+        let q = i + 1, esc = false, found = -1;
+        const closeCh = ch === '"' ? '"' : '\u201d';
+        while (q < lineEnd && src[q] !== '\r'){
+          const c = src[q];
+          if (ch === '"'){
+            if (esc) esc = false;
+            else if (c === '\\') esc = true;
+            else if (c === '"'){ found = q; break; }
+          } else if (c === closeCh){ found = q; break; }
+          q++;
+        }
+        if (found > 0){ i = found; continue; }
+        if (ch === '"') noQuoteEnd = lineEnd;
+        continue;
+      }
+      if (thinkJsonDepth === 0 && (ch === '"' || ch === "'" || ch === '\u201c')){
+        THINK_QUOTED.lastIndex = i;
+        if (THINK_QUOTED.exec(src)){ i = THINK_QUOTED.lastIndex - 1; continue; }
+      }
+      if (ch === '{' || ch === '['){ thinkJsonDepth++; continue; }
+      if (ch === '}' || ch === ']'){ if (thinkJsonDepth > 0) thinkJsonDepth--; continue; }
+      if (ch === '<'){
+        THINK_OPEN.lastIndex = i;
+        const mo = THINK_OPEN.exec(src);
+        if (mo){
+          if (!mo[0].endsWith('/>')) thinkDepth++;
+          i = THINK_OPEN.lastIndex - 1;
+          continue;
+        }
+        THINK_CLOSE.lastIndex = i;
+        const mc = THINK_CLOSE.exec(src);
+        if (mc){
+          thinkDepth--;
+          if (thinkDepth === 0) thinkJsonDepth = 0;
+          i = THINK_CLOSE.lastIndex - 1;
+          continue;
+        }
+      }
+      continue;
+    }
+    if (inStr){
+      out.push(ch);
+      if (escCh) escCh = false;
+      else if (ch === '\\') escCh = true;
+      else if (ch === '"' || ch === '\n' || ch === '\r') inStr = false;
+      continue;
+    }
+    if (inCurly){
+      out.push(ch);
+      if (ch === '\u201d' || ch === '\n' || ch === '\r') inCurly = false;
+      continue;
+    }
+    if (ch === '`'){
+      const oc = findInlineCodeEnd(src, i, lineEnd, failedTicks);
+      const stop = oc.end > 0 ? oc.end : oc.runEnd;
+      out.push(src.slice(i, stop));
+      i = stop - 1;
+      continue;
+    }
+    if (ch === '<'){
+      THINK_OPEN.lastIndex = i;
+      const mo = THINK_OPEN.exec(src);
+      if (mo){
+        if (!mo[0].endsWith('/>')) thinkDepth = 1;
+        thinkJsonDepth = 0;
+        i = THINK_OPEN.lastIndex - 1;
+        continue;
+      }
+      THINK_CLOSE.lastIndex = i;
+      if (THINK_CLOSE.exec(src)) return '';
+    }
+    if (ch === '{' || ch === '['){ depth++; out.push(ch); continue; }
+    if (ch === '}' || ch === ']'){ if (depth > 0) depth--; out.push(ch); continue; }
+    if (depth > 0 && ch === '"'){ inStr = true; out.push(ch); continue; }
+    if (depth > 0 && ch === '\u201c'){ inCurly = true; out.push(ch); continue; }
+    out.push(ch);
+  }
+  return out.join('');
+}
+function parse(text){
+  const full = String(text || '');
+  if (!full.trim() || full.length > 262144) return null;
+  const noThink = stripThinkOutsideStrings(full);
+  const tryBody = src => {
+    const trimmed = src.trim();
+    if (!trimmed) return null;
+    // 1. Direct JSON object (handles ``` inside JSON strings cleanly)
+    const direct = tryJson(trimmed);
+    if (direct && planRank(direct) >= 2) return direct;
+    // 2. Fenced code blocks, last-to-first so final plan beats earlier draft/example blocks
+    let best = direct, bestRank = planRank(direct);
+    const blocks = fencedBlocks(src);
+    for (let i = blocks.length - 1; i >= 0; i--){
+      const cand = tryJson(blocks[i].trim());
+      if (cand){
+        const r = planRank(cand);
+        if (r > bestRank){ best = cand; bestRank = r; if (bestRank === 4) return best; }
+      }
+    }
+    if (bestRank >= 3) return best;
+    // 3. Linear-time O(N) balanced-object scan over prose + inline JSON
+    const scanned = scanObjects(src);
+    if (scanned && planRank(scanned) >= bestRank) return scanned;
+    return best;
+  };
+  return tryBody(noThink);
 }
 
 // ---------------------------------------------------------------- the gates, read from the contract rows

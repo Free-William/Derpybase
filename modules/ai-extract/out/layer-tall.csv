@@ -305,9 +305,9 @@ field,gw-year.risk_score,agg,mean
 field,gw-year.pmpm,dataset,gw-year
 field,gw-year.pmpm,field,pmpm
 field,gw-year.pmpm,kind,measure
-field,gw-year.pmpm,label,Paid per member month
+field,gw-year.pmpm,label,Mean member-year PMPM
 field,gw-year.pmpm,unit,USD
-field,gw-year.pmpm,about,That year's paid divided by its member months
+field,gw-year.pmpm,about,Each member-year counts equally. For a pooled rate divide total paid by total member months.
 field,gw-year.pmpm,source_field,member_year.pmpm
 field,gw-year.pmpm,agg,mean
 field,gw-year.member_months,dataset,gw-year
@@ -493,7 +493,7 @@ field,gw-facts.facts,field,facts
 field,gw-facts.facts,kind,measure
 field,gw-facts.facts,label,Facts
 field,gw-facts.facts,unit,facts
-field,gw-facts.facts,about,One per fact (add up to count members with it)
+field,gw-facts.facts,about,"One per member, kind and fact (filter to one kind and one fact to count members)"
 field,gw-facts.facts,source_field,(built)
 field,gw-facts.facts,agg,sum
 field,gw-family.member,dataset,gw-family

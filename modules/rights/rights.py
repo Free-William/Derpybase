@@ -118,6 +118,10 @@ def believed_in_order(conn, known_at, on=None):
     return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))
 
 
+# The capabilities that decide proposals and requests: a proposed deny never takes them away early (C112 review C1).
+DECISION_CAPABILITIES = ("set_rights", "set_accounts", "sign_close", "erase_data")
+
+
 def proposers_since_decision(conn, entity):
     """Follow each pending row back through its proposals. A decision on another
     attribute cannot end this chain, even when every change has the same timestamp."""
@@ -416,6 +420,14 @@ class Rights:
         return res
 
     # ------------------------------------------------------------- capabilities
+    def _emergency(self, gid):
+        """A proposed grant counts as an emergency only when everyone who proposed it holds set_rights on rights."""
+        cache = self.__dict__.setdefault("_emergency_cache", {})
+        if gid not in cache:
+            by = proposers_since_decision(self.conn, gid)
+            cache[gid] = bool(by) and all(self.can(x, "set_rights", "rights")["allowed"] for x in by)
+        return cache[gid]
+
     def can(self, p, capability, obj):
         """Most specific object level with a rule for this principal decides (content over project); at that level the
         principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny. An inactive
@@ -428,15 +440,17 @@ class Rights:
         allow_levels = self.levels(p, "allow")
         deny_levels = self.levels(p, "deny")
         # C112 F04: a proposed emergency deny grant (e.g. *:deny on a parent project) fails closed across any
-        # principal level and ancestor object until decided, matching column() PR 122 F04 symmetry.
-        if self.settings.get("proposed_deny_counts", "yes") == "yes":
+        # principal level and ancestor object until decided, matching column() PR 122 F04 symmetry. Only an emergency
+        # that someone holding set_rights proposed counts here, and never on the capabilities that decide proposals,
+        # so a proposal can't lock every approver out (C112 review C1); other proposed denies keep the ordinary order.
+        if self.settings.get("proposed_deny_counts", "yes") == "yes" and capability not in DECISION_CAPABILITIES:
             deny_principals = set().union(*deny_levels)
             for depth in range(len(parts), 0, -1):
                 here = "/".join(parts[:depth])
                 prop_denies = sorted({gid for gid, g in self._grant_items
                                       if not g["_approved"] and g.get("object") == here
                                       and g.get("capability") == capability and g.get("effect") == "deny"
-                                      and g.get("principal") in deny_principals})
+                                      and g.get("principal") in deny_principals and self._emergency(gid)})
                 if prop_denies:
                     return {"allowed": False, "by": prop_denies, "level": here}
         for depth in range(len(parts), 0, -1):

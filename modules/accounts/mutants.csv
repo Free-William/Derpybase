@@ -48,3 +48,7 @@ accounts.py,"if appr == ""proposed"" and approved_principals and p not in approv
 accounts.py,"if conn.execute(""SELECT 1 FROM receipts WHERE run_id=? AND result IN ('pass', 'fail')"",","if False and conn.execute(""SELECT 1 FROM receipts WHERE run_id=? AND result IN ('pass', 'fail')"",",C112 SG-07: a decided step cannot be replayed
 accounts.py,            if e in other_approved:\n                continue\n            targets.append,            if True:\n                continue\n            targets.append,C112 SG-09: forget reaches rejected and held sign-ins
 steps.py,"if h.get(""task_kind"") not in all_kinds:",if False:,C112 SG-08: a handoff naming an unknown task kind is refused
+accounts.py,"moved = sorted({v or """" for v, a in rows if a == ""proposed"" and owners and v not in owners})",moved = [],C112 review C2: a signin or link cannot be repointed
+accounts.py,"return """".join(_words(x))",return str(x).strip().casefold(),"C112 review C3: identifiers fold width, format characters and spacing"
+accounts.py,others_raw |= {x for x in labels_raw if x and len(_words(x)) > 1},others_raw |= {x for x in labels_raw if x},C112 review C3: a one-word name does not mask the subject's values
+accounts.py,"    if not _words(v or """"):\n        problems.append(""%s cannot use a blank acct.subject"" % entity)","    if not v:\n        problems.append(""%s cannot use a blank acct.subject"" % entity)",C112 review: a blank subject the gate dropped is refused

@@ -207,3 +207,45 @@ class C112RightsHardening(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _deny(c, ent, obj, cap, principal="*", by="user:pat", at="2026-12-04T09:00Z"):
+    rt.propose(c, ent, [dict(entity=ent, attr="rights." + a, value=v) for a, v in (
+        ("principal", principal), ("object", obj), ("capability", cap), ("effect", "deny"))], at, by)
+
+
+def _wb_allow(c):
+    rt.propose_and_approve(c, "wb", [dict(entity="grant:wb", attr="rights." + a, value=v) for a, v in (
+        ("principal", "user:alice"), ("object", "project:claims/workbook:q4"), ("capability", "view"), ("effect", "allow"))],
+        "2026-12-03T09:00Z", "user:pat", "user:sam", "2026-12-03T09:05Z")
+
+
+class C112ReviewFollowUps(unittest.TestCase):
+    """Claude on DERPY's bypass replay of PR 253, C1: the early proposed-deny refusal must not lock approvers out."""
+
+    def test_c1_a_proposed_deny_never_takes_set_rights_from_its_holders(self):
+        c = rt.demo()
+        self.addCleanup(c.close)
+        _deny(c, "grant:lock", "rights", "set_rights", by="user:pat")
+        snap = rt.Rights(c, known_at=NOW, on=TODAY)
+        self.assertEqual(sorted(p for p in snap.principals() if snap.can(p, "set_rights", "rights")["allowed"]),
+                         ["user:pat", "user:sam"])
+
+    def test_c1_a_proposed_deny_never_takes_set_accounts_from_an_approver(self):
+        c = ac.demo()
+        self.addCleanup(c.close)
+        _deny(c, "grant:lock2", "accounts", "set_accounts", by="user:pat", at="2026-12-06T09:00Z")
+        ac.propose(c, "lbl", [{"entity": "acct:bob", "attr": "acct.label", "value": "Bob B"}], "2026-12-12T05:00Z", "user:sam")
+        ac.approve(c, "acct:bob", "user:carol", "d-lbl", "2026-12-12T05:10Z")
+
+    def test_c1_only_an_emergency_from_someone_holding_set_rights_fails_closed_early(self):
+        c = rt.demo()
+        self.addCleanup(c.close)
+        _wb_allow(c)
+        rt.propose(c, "edge", [dict(entity="edge:x", attr=a, value=v) for a, v in (
+            ("kind", "member_of"), ("from", "user:alice"), ("to", "grp:quarantine"))], "2026-12-04T08:00Z", "user:frank")
+        _deny(c, "grant:frank", "project:claims", "view", principal="grp:quarantine", by="user:frank")
+        self.assertTrue(rt.Rights(c, known_at=NOW, on=TODAY).can("user:alice", "view", "project:claims/workbook:q4")["allowed"])
+        _deny(c, "grant:emerg", "project:claims", "view", by="user:pat")
+        r = rt.Rights(c, known_at=NOW, on=TODAY).can("user:alice", "view", "project:claims/workbook:q4")
+        self.assertEqual((r["allowed"], r["by"]), (False, ["grant:emerg"]))

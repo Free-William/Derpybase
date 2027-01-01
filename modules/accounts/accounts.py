@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "rights"))
@@ -115,7 +116,9 @@ def approve(conn, entity, by, decision_id, at, on=None):
     if entity.startswith("acct:"):
         problems += _lifecycle_problems(conn, entity, at, snap, by) + _principal_problems(conn, entity, at)
     elif entity.startswith("signin:"):
-        problems += _signin_problems(conn, entity)
+        problems += _signin_problems(conn, entity) + _owner_problems(conn, entity)
+    elif entity.startswith("link:"):
+        problems += _owner_problems(conn, entity)
     if problems:
         raise k.Refusal(problems)
     return k.approve(conn, entity, by, decision_id, at)
@@ -150,20 +153,40 @@ def _principal_problems(conn, entity, at):
     return []
 
 
-def _signin_problems(conn, entity):
-    """A sign-in cannot be approved with an erased or blank subject/issuer or an unaccepted method (C112 F01)."""
-    rows = conn.execute("SELECT attr, value FROM current WHERE entity=? AND approval='proposed'", (entity,)).fetchall()
-    problems = []
-    for attr, value in rows:
-        v = value or ""
-        if attr == "acct.subject" and (not v.strip() or rt._erased(v)):
-            problems.append("%s cannot use %r as acct.subject" % (entity, value))
-        elif attr == "acct.issuer" and not v.strip():
-            problems.append("%s cannot use a blank acct.issuer" % entity)
-        elif attr == "acct.method" and v not in METHODS:
-            problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
-    return problems
+def _owner_problems(conn, entity):
+    """A sign-in credential or a subject link that already belongs to an account can't be repointed to another one
+    (C112 review C2): Bob's identity provider subject must never start signing in as Sam, and a link that says which
+    records are about a person must never move them under someone else's see request. To move one, end it and
+    propose a new row."""
+    rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.account'", (entity,)).fetchall()
+    owners = {v for v, a in rows if a == "approved" and v}
+    moved = sorted({v or "" for v, a in rows if a == "proposed" and owners and v not in owners})
+    return ["%s already belongs to %s and cannot be reassigned to %s" % (entity, ", ".join(sorted(owners)), m)
+            for m in moved]
 
+
+def _signin_problems(conn, entity):
+    """A sign-in cannot be approved with an erased or blank subject/issuer or an unaccepted method (C112 F01). A blank
+    value the gate dropped counts as missing, and "[erased]" with invisible characters or odd spacing is still erased
+    (C112 review: S03c, S03d)."""
+    rows = conn.execute("SELECT attr, value, approval FROM current WHERE entity=?", (entity,)).fetchall()
+    now = {}
+    for attr, value, approval in rows:
+        if approval == "proposed" or attr not in now:
+            now[attr] = value
+    proposed = {attr: value for attr, value, approval in rows if approval == "proposed"}
+    problems = []
+    v = now.get("acct.subject")
+    if not _words(v or ""):
+        problems.append("%s cannot use a blank acct.subject" % entity)
+    elif "".join(_words(v)) == rt.ERASED_LOGIN.casefold():
+        problems.append("%s cannot use %r as acct.subject" % (entity, v))
+    # issuer and method are checked as proposed; sign_in refuses a sign-in that names no method (break-it ACCT-03)
+    if "acct.issuer" in proposed and not _words(proposed["acct.issuer"] or ""):
+        problems.append("%s cannot use a blank acct.issuer" % entity)
+    if "acct.method" in proposed and proposed["acct.method"] not in METHODS:
+        problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
+    return problems
 
 def _lifecycle_problems(conn, entity, at, snap=None, by=None):
     rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.status' ORDER BY learned_at, stmt_id",
@@ -584,6 +607,18 @@ def gather_records(ctx):
     return True, "%d records through %d links" % (len(found), len(links))
 
 
+def _words(x):
+    """The words of a value once width forms, invisible format characters and odd spaces are folded away."""
+    text = unicodedata.normalize("NFKC", str(x))
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Cf").casefold().split()
+
+
+def _ident(x):
+    """How mask_others compares identifiers (C112 review C3): "Ｆrank  (contractor)", "user: frank" and a trailing
+    zero-width space all fold to the same key as the plain value."""
+    return "".join(_words(x))
+
+
 def mask_others(ctx):
     # The record search includes expired values. Use the same knowledge cutoff here.
     conn = ctx["conn"]
@@ -596,10 +631,11 @@ def mask_others(ctx):
     for (v,) in conn.execute("SELECT value FROM store WHERE entity=? AND attr='acct.label' AND learned_at<=?",
                              (subj_acct, cutoff)):
         me_raw.add(v)
-    others_raw = set()
+    others_raw, labels_raw = set(), set()
     for e, d in snap.ents.items():
         if snap.kind(e) in ("user", "agent", "service") and e != subj_p:
-            others_raw |= {e, d.get("login"), d.get("label")}
+            others_raw |= {e, d.get("login")}
+            labels_raw.add(d.get("label"))
     # C112 F06: include superseded historical logins, links, labels, and signin subjects of other people,
     # and match case/whitespace-insensitively so variants like "USER:FRANK" or "Frank (contractor)" never leak.
     other_signins = {e for e, in conn.execute(
@@ -609,22 +645,25 @@ def mask_others(ctx):
             "SELECT entity, attr, value, approval FROM store WHERE learned_at<=?", (cutoff,)):
         if approval == "rejected" or not v or rt._erased(v):
             continue
-        if e.startswith(PRINCIPAL_KINDS) and e != subj_p and a in ("rights.login", "rights.label"):
+        if e.startswith(PRINCIPAL_KINDS) and e != subj_p and a == "rights.login":
             others_raw.add(v)
-        elif e.startswith("acct:") and e != subj_acct and a == "acct.label":
-            others_raw.add(v)
+        elif (e.startswith(PRINCIPAL_KINDS) and e != subj_p and a == "rights.label") or (
+                e.startswith("acct:") and e != subj_acct and a == "acct.label"):
+            labels_raw.add(v)
         elif e.startswith("link:") and a == "acct.value":
             others_raw.add(v)
         elif e in other_signins and a == "acct.subject":
             others_raw.add(v)
-    norm = lambda x: str(x).strip().casefold()  # noqa: E731
-    me_norm = {norm(x) for x in me_raw if x and not rt._erased(x)}
-    others_norm = {norm(x) for x in others_raw if x and not rt._erased(x)} - me_norm - {""}
+    # A display name counts only when it is more than one word: a one-word label such as "Pat" is also an ordinary
+    # value, and masking it would withhold the subject's own data (C112 review C3, over-masking).
+    others_raw |= {x for x in labels_raw if x and len(_words(x)) > 1}
+    me_norm = {_ident(x) for x in me_raw if x and not rt._erased(x)}
+    others_norm = {_ident(x) for x in others_raw if x and not rt._erased(x)} - me_norm - {""}
     shown, masked = {}, 0
     for ent, row in ctx["records"].items():
         shown[ent] = {}
         for a, v in row.items():
-            if v is not None and norm(v) in others_norm:
+            if v is not None and _ident(v) in others_norm:
                 shown[ent][a] = "[another person]"
                 masked += 1
             else:

@@ -133,3 +133,58 @@ class C112AccountsHardening(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+LOGIN = "https://login.heronwood.example"
+
+
+class C112ReviewFollowUps(unittest.TestCase):
+    """Claude on DERPY's bypass replay of PR 253 (C2, C3 and the approve-time sign-in checks)."""
+
+    def test_c2_a_signin_cannot_be_repointed_to_another_account(self):
+        c = ac.demo()
+        ac.propose(c, "rs", [{"entity": "signin:bob-oidc", "attr": "acct.account", "value": "acct:sam"}],
+                   "2026-12-06T09:00Z", "user:pat")
+        with self.assertRaises(k.Refusal) as e:
+            ac.approve(c, "signin:bob-oidc", "user:carol", "d-rs", "2026-12-06T09:05Z")
+        self.assertIn("cannot be reassigned", str(e.exception))
+        self.assertEqual(ac.sign_in(c, LOGIN, "77c1-bob", NOW)["principal"], "user:bob")
+
+    def test_c2_a_subject_link_cannot_be_repointed_to_another_account(self):
+        c = ac.demo()
+        ac.propose(c, "rl", [{"entity": "link:m06-claims", "attr": "acct.account", "value": "acct:bob"}],
+                   "2026-12-06T09:00Z", "user:pat")
+        with self.assertRaises(k.Refusal):
+            ac.approve(c, "link:m06-claims", "user:carol", "d-rl", "2026-12-06T09:05Z")
+        ac.ask(c, "req:rl-see", "acct:bob", "see", "user:bob", NOW)
+        s = ac.handle(c, "req:rl-see", "user:pat", "2026-12-12T06:01Z", on=TODAY)
+        self.assertEqual((s.get("ctx") or {}).get("shown") or {}, {})
+
+    def test_approve_refuses_a_blank_or_disguised_erased_signin_subject(self):
+        for sub in ("  ", "[erased]\u200b", " [ERASED] "):
+            c = ac.demo()
+            ac.propose(c, "bad", [dict(entity="signin:bad", attr=a, value=v) for a, v in (
+                ("acct.account", "acct:bob"), ("acct.method", "oidc"), ("acct.issuer", LOGIN), ("acct.subject", sub))],
+                "2026-12-12T06:21Z", "user:sam")
+            with self.assertRaises(k.Refusal, msg=repr(sub)):
+                ac.approve(c, "signin:bad", "user:carol", "d-bad", "2026-12-12T06:22Z")
+            c.close()
+
+    def _see_m06(self, c, values):
+        rt.load_data(c, "mk", [{"entity": "claim:c9%d" % i, "attr": a, "value": v} for i, val in enumerate(values)
+                               for a, v in (("claim.member", "m06"), ("claim.region", "East"), ("claim.amount", "1"),
+                                            ("claim.dx", val))], "2026-12-07T09:00Z")
+        ac.ask(c, "req:mk", "acct:m06", "see", "user:member-m06", NOW)
+        shown = ac.handle(c, "req:mk", "user:pat", "2026-12-12T06:01Z", on=TODAY)["ctx"]["shown"]
+        return [(shown.get("claim:c9%d" % i) or {}).get("claim.dx") for i in range(len(values))]
+
+    def test_c3_mask_others_folds_width_format_characters_and_inner_spaces(self):
+        c = ac.demo()
+        self.addCleanup(c.close)
+        variants = ["frank@contractor.example\u200b", "\uff26rank (contractor)", "user: frank", "Frank  (contractor)"]
+        self.assertEqual(self._see_m06(c, variants), ["[another person]"] * len(variants))
+
+    def test_c3_a_one_word_staff_label_does_not_mask_the_subjects_own_values(self):
+        c = ac.demo()
+        self.addCleanup(c.close)
+        self.assertEqual(self._see_m06(c, ["Pat", "sam"]), ["Pat", "sam"])

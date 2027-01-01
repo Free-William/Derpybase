@@ -404,6 +404,8 @@ class Creators(unittest.TestCase):
             t2 = dict(t, **kw); b.tracks[-1] = t2
             self.assertTrue(CR.gate_track(b, t2), f'{kw} should be refused')
         b.tracks[-1] = dict(t, creator='bach', credit='J. S. Bach', licence='music21-corpus', page='dataset:m21-bach', kind='score', length='')
+        b.composers.append({'creator': 'nc-hist', 'dataset': 'm21-bach', 'kind': 'score', 'licence': 'CC-BY-NC-4.0'})
+        self.assertTrue(CR.gate_track(b, dict(t, creator='nc-hist', licence='CC-BY-NC-4.0', page='dataset:m21-bach', kind='score', length='')))
         self.assertEqual(CR.gate_track(b, b.tracks[-1]), '')                              # out of copyright: no creator row needed
         b.tracks.append(dict(t)); b.tracks.append(dict(t))
         self.assertIn('twice', CR.gate_track(b, b.tracks[-1]))

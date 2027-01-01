@@ -56,6 +56,12 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
     await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     const back = await p.evaluate(() => ({ open: HOUSE.state.open, on: document.querySelectorAll('nav#parts button.on').length, card: getComputedStyle(document.getElementById('card')).display }));
     ok(back.open === null && back.on === 0 && back.card !== 'none', `H-11 ${look}: Escape folds the room away and brings the house and card back`);
+    { // the chalkboard's words read on its board in every look (contrast of text fill on board fill)
+      const c = await p.evaluate(() => { const L = x => { const v = x.match(/\d+(\.\d+)?/g).slice(0, 3).map(n => { n = +n / 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+        const g = [...document.querySelectorAll('.room[data-room="derpish"] .prop')].find(e => e.querySelector('rect.k')); const bg = L(getComputedStyle(g.querySelector('rect.k')).fill);
+        return Math.min(...[...g.querySelectorAll('text')].map(t => { const f = L(getComputedStyle(t).fill), [a, z] = f > bg ? [f, bg] : [bg, f]; return (a + .05) / (z + .05); })); });
+      ok(c >= 4.5, `H-23 ${look}: the chalkboard's words read on the board (contrast ${c.toFixed(1)}:1)`);
+    }
     ok(errs.length === 0, `H-12 ${look}: no page errors (${errs.join('; ').slice(0, 120)})`);
     await p.close();
   }

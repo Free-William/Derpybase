@@ -27,16 +27,39 @@ def rows(*p):
 def data():
     trees = {r["tree"]: r for r in rows(HERE, "rows", "trees.csv")}
     calls = {r["node"]: r for r in rows(TERRAIN, "calls.csv")}
-    order = {r["node"]: i for i, r in enumerate(rows(TERRAIN, "walks.csv"))}
+    terrain = rows(TERRAIN, "nodes.csv")
+    ids = {r["id"] for r in terrain}
+    errors = []
+    if len(ids) != len(terrain):
+        errors.append("duplicate node id")
+    errors.extend("unknown call node " + key for key in sorted(calls.keys() - ids))
+    walks = rows(TERRAIN, "walks.csv")
+    for r in walks:
+        if r["node"] not in ids:
+            errors.append("unknown walk node " + r["node"])
+    order = {r["node"]: i for i, r in enumerate(walks)}
+    if len(order) != len(walks):
+        errors.append("duplicate walk node")
     finds = {}
     for r in rows(TERRAIN, "finds.csv"):
+        if r["node"] not in ids:
+            errors.append("unknown find node " + r["node"])
         finds.setdefault(r["node"], []).append({"kind": r["kind"], "said": r["said"], "late": r["late"] == "yes"})
-    gems = {r["node"]: {"gem": r["gem"], "from": r["from"], "reuses": r["reuses"], "scores": []} for r in rows(TERRAIN, "gems.csv") if r["node"]}
+    source = rows(TERRAIN, "gems.csv")
+    keys = set()
+    for r in source:
+        key = r["node"] or r["gem"]
+        if not key.strip() or key in keys or (r["node"] and key not in ids):
+            errors.append("duplicate or unknown gem key " + key)
+        keys.add(key)
+    gems = {r["node"]: {"gem": r["gem"], "from": r["from"], "reuses": r["reuses"], "scores": []} for r in source if r["node"]}
     for r in rows(TERRAIN, "gem_scores.csv"):
+        if r["gem"] not in keys or r["build"] not in ("yes", "later", "no"):
+            errors.append("invalid gem score %s: %s" % (r["gem"], r["build"]))
         if r["gem"] in gems:
             gems[r["gem"]]["scores"].append({"by": r["by"], "build": r["build"], "test": r["first_step"], "risk": r["risk"]})
     nodes = []
-    for r in rows(TERRAIN, "nodes.csv"):
+    for r in terrain:
         if r["tree"] not in trees:
             continue
         c = calls.get(r["id"], {})
@@ -45,7 +68,7 @@ def data():
                       "call": c.get("call", "root" if not r["parent"] else "tabled"), "bubble": c.get("bubble", ""),
                       "why": c.get("why", ""), "instead": c.get("instead", ""), "origin": c.get("origin", ""),
                       "walk": order.get(r["id"], -1), "finds": finds.get(r["id"], []), "gem": gems.get(r["id"])})
-    return {"nodes": nodes, "trees": list(trees.values()), "calls": rows(HERE, "rows", "calls.csv"),
+    return {"errors": errors, "nodes": nodes, "trees": list(trees.values()), "calls": rows(HERE, "rows", "calls.csv"),
             "kinds": rows(HERE, "rows", "finds.csv"), "personas": rows(TERRAIN, "personas.csv")}
 
 
@@ -57,7 +80,7 @@ def check(d):
     ids = {n["id"] for n in d["nodes"]}
     bad += ["gem on node %s has a score %r that is not yes, later or no" % (n["id"], s["build"]) for n in d["nodes"] if n["gem"] for s in n["gem"]["scores"] if s["build"] not in ("yes", "later", "no")]
     bad += ["node %s: parent %s is not a node" % (n["id"], n["parent"]) for n in d["nodes"] if n["parent"] and n["parent"] not in ids]
-    return bad
+    return bad + d["errors"]
 
 
 if __name__ == "__main__":

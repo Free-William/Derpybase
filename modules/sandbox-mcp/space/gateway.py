@@ -224,6 +224,12 @@ class Limiter:
         self.n, self.clock, self.seen, self.lock = int(per_minute), clock, defaultdict(deque), threading.Lock()
         self.cap, self.swept = int(S["limiter_max_keys"]), clock()
 
+    def available(self, who):
+        """Read only. Recheck and charge atomically once a worker is free."""
+        with self.lock:
+            q = self.seen.get(who)
+            return self.n > 0 and (not q or len(q) < self.n or self.clock() - q[-self.n] > 60)
+
     def ok(self, who):
         with self.lock:
             self._forget()
@@ -360,9 +366,7 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
             return self.wfile.write(data)
 
         def forward(self, method, body=None):
-            if not model_url:
-                return self.send(503, {"error": {"message": "This box runs no model; Studio falls back to Savant and the rules"}})
-            req = urllib.request.Request(model_url + self.path, data=body, method=method, headers={"Content-Type": "application/json"})
+            req = urllib.request.Request(model_url + self.path.split("?", 1)[0], data=body, method=method, headers={"Content-Type": "application/json"})
             try:
                 with urllib.request.urlopen(req, timeout=300) as r:
                     return self.send(r.status, json.loads(r.read() or b"null"))
@@ -390,13 +394,16 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
             if p == "/v1/models":
                 if not self.same_site():
                     return self.send(403, {"error": {"message": "Only Studio on this site may call /v1 from a browser"}})
-                return self.forward("GET")
+                return self.bounded(None)
             if p == "/health":   # what the model is doing, with llama-server's last lines: no login needed to see why
                 # "you": the address the limits count you as, so the trusted_proxy_hops row can be checked live
                 return self.send(200, {"model": model.status() if model else {"state": "none"}, "you": self.visitor()})
             if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
-                with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
-                    return self.html(f.read())
+                try:
+                    with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
+                        return self.html(f.read())
+                except OSError:
+                    return self.html(LOST, 404)
             if p == "/apps":
                 return self.html(apps_page())
             f = app_file(p)
@@ -442,19 +449,24 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
             body = chat_request(body)
             if isinstance(body, str):
                 return self.send(400, {"error": {"message": body}})
-            if not limiter.ok(self.visitor()):
-                return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
             return self.bounded(json.dumps(body).encode())
 
         def bounded(self, data):
             """Forward one chat ask inside the model's bounds (CW-P2-2): a full queue is a 503 at once, a long wait a 503."""
+            if not model_url:
+                return self.send(503, {"error": {"message": "This box runs no model; Studio falls back to Savant and the rules"}})
+            who = self.visitor()
+            if not limiter.available(who):
+                return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
             if not admit.acquire(blocking=False):
                 return self.send(503, {"error": {"message": "The model is busy with other visitors' asks; Studio's fallbacks will plan this one"}})
             try:
                 if not slots.acquire(timeout=wait):
                     return self.send(503, {"error": {"message": "The model is busy: waited %d s; Studio's fallbacks will plan this one" % wait}})
                 try:
-                    return self.forward("POST", data)
+                    if not limiter.ok(who):
+                        return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
+                    return self.forward("GET" if data is None else "POST", data)
                 finally:
                     slots.release()
             finally:

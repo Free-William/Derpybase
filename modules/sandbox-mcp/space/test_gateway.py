@@ -79,6 +79,51 @@ class Gateway(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode(), e.headers
 
+    def test_models_use_quota_and_clean_path(self):
+        from unittest.mock import patch
+        with patch.object(self.lim, "ok", return_value=False):
+            self.assertEqual(self.req("/v1/models")[0], 429)
+        with patch.object(gateway, "PAGES", {"missing-page.html"}):
+            self.assertEqual(self.req("/missing-page.html")[0], 404)
+        with patch.object(FakeModel, "do_GET", lambda m: m.reply(m.path)):
+            self.assertEqual(json.loads(self.req("/v1/models?x=1")[1]), "/v1/models")
+
+    def test_models_share_capacity_without_charging_refusals(self):
+        from concurrent.futures import ThreadPoolExecutor
+        started, release = threading.Event(), threading.Event()
+        limiter = gateway.Limiter(1)
+        handler = gateway.make_handler(gateway.serve.Sandboxes(), limiter, "", "stub", workers=1, queue=0)
+
+        def forward(h, method, data):
+            started.set()
+            release.wait(5)
+            return h.send(200, {})
+
+        handler.forward = forward
+        srv = serve(handler)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+
+        def models(addr):
+            return self.req("/v1/models", base="http://127.0.0.1:%d" % srv.server_port,
+                            headers={"X-Forwarded-For": addr})[0]
+
+        with ThreadPoolExecutor(1) as pool:
+            first = pool.submit(models, "192.0.2.1")
+            try:
+                self.assertTrue(started.wait(3))
+                self.assertEqual(models("192.0.2.1"), 429)
+                self.assertEqual(models("192.0.2.2"), 503)
+                self.assertNotIn("192.0.2.2", limiter.seen)
+            finally:
+                release.set()
+            self.assertEqual(first.result(), 200)
+        self.assertEqual(models("192.0.2.2"), 200)
+
+    def test_unavailable_model_never_charges(self):
+        for _ in range(5):
+            self.assertEqual(self.req("/v1/models", base="http://127.0.0.1:%d" % self.bare.server_port)[0], 503)
+
     def test_studio_first_visit_picks_this_model(self):
         st, page, h = self.req("/")
         self.assertEqual(st, 200)
@@ -264,7 +309,7 @@ class Bounded(unittest.TestCase):
     def test_only_so_many_asks_reach_the_model(self):
         model = serve(FakeModel)
         page = gateway.first_visit("<html><head></head><body></body></html>")
-        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(100), page,
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(2), page,
                                         "http://127.0.0.1:%d" % model.server_port, workers=1, queue=0))
         url = "http://127.0.0.1:%d/v1/chat/completions" % gw.server_port
 

@@ -31,6 +31,8 @@ refuses('garage.csv', t => t.replace('wreck/index.html', 'javascript:alert(1)'),
 refuses('sprite.csv', t => t.trimEnd() + '\n""\n', 'equal widths', 'H-18g break caught: an empty sprite row stops the build');
 refuses('takes.csv', t => t.replace(/\nzoom,[^\n]*/, ''), 'two takes', 'H-18i break caught: a house without both takes stops the build');
 refuses('entry/parts.csv', t => t.replace('#2a5bd7', '#25d'), '#rrggbb', 'H-18h break caught: a room colour the motes cannot read stops the build');
+refuses('scenery.csv', t => t.replace(',cloud,', ',blimp,'), 'blimp', 'H-25a break caught: scenery the page cannot draw stops the build');
+refuses('scenery.csv', t => t.replace('night,back,moon', 'dusk,back,moon'), 'dusk', 'H-25b break caught: scenery for a look that does not exist stops the build');
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 async function checkCard(p, look, zoom) {
   const cdp = look.startsWith('night') && process.env.HOUSE_CPU_RATE && await p.context().newCDPSession(p);
@@ -99,6 +101,15 @@ async function checkCard(p, look, zoom) {
         const g = [...document.querySelectorAll('.room[data-room="derpish"] .prop')].find(e => e.querySelector('rect.k')); const bg = L(getComputedStyle(g.querySelector('rect.k')).fill);
         return Math.min(...[...g.querySelectorAll('text')].map(t => { const f = L(getComputedStyle(t).fill), [a, z] = f > bg ? [f, bg] : [bg, f]; return (a + .05) / (z + .05); })); });
       ok(c >= 4.5, `H-23 ${look}: the chalkboard's words read on the board (contrast ${c.toFixed(1)}:1)`);
+    }
+    { // each look is its own world: only its scenery shows, and in paper and night the sky and ground reach every edge (no letterbox)
+      const sc = await p.evaluate(L => { const shown = [...document.querySelectorAll('.scene')].filter(g => getComputedStyle(g).display !== 'none').map(g => g.dataset.look);
+        const w = document.getElementById('housewrap').getBoundingClientRect(), box = q => { const e = document.querySelector('.scene[data-look="' + L + '"] ' + q); return e && e.getBoundingClientRect(); };
+        const sky = box('.sc-sky'), gr = box('.sc-ground');
+        return { shown: [...new Set(shown)], rows: HOUSE.D.scenery.filter(r => r.look === L).length,
+          sky: !!sky && sky.left <= w.left && sky.right >= w.right && sky.top <= w.top, ground: !gr || gr.bottom >= w.bottom }; }, look);
+      ok(sc.shown.every(l => l === look) && (sc.rows === 0 || sc.shown.length === 1), `H-25c ${look}: only this look's scenery shows (${sc.shown.join(',') || 'none'}; ${sc.rows} rows)`);
+      if (look !== 'pixel') ok(sc.sky && sc.ground, `H-25d ${look}: sky and ground reach the stage's edges, no letterbox (sky ${sc.sky}, ground ${sc.ground})`);
     }
     ok(errs.length === 0, `H-12 ${look}: no page errors (${errs.join('; ').slice(0, 120)})`);
     await p.close();
@@ -193,6 +204,8 @@ async function checkCard(p, look, zoom) {
   }
   { // switching takes is remembered, and less motion jumps straight to the room
     const c = await b.newContext({ viewport: { width: 1440, height: 860 }, reducedMotion: 'reduce' }); const p = await c.newPage(); await p.goto('file://' + out + '?look=paper'); await p.waitForFunction(() => window.HOUSE);
+    const still = await p.evaluate(() => [...document.querySelectorAll('.sc-cloud path, .sc-sun .rays')].map(e => getComputedStyle(e).animationName));
+    ok(still.length >= 4 && still.every(n => n === 'none'), 'H-25e with reduced motion the clouds and sun hold still (' + still.join(',') + ')');
     await p.click('.takes button[data-take="zoom"]'); await p.reload(); await p.waitForFunction(() => window.HOUSE);
     const kept = await p.evaluate(() => document.documentElement.dataset.take);
     await p.hover('.room[data-room="derpish"] .wall', { position: { x: 15, y: 40 } });

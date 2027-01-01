@@ -3,7 +3,7 @@
 """The front page as one house (Will 12-31): attic = Brain Carnival; ground floor = Core, Derpish, Studio;
 garage = Enterprise and other projects. One screen, usefully interactive like a viz.
 
-Everything the page says comes from rows: site/house/{rooms,garage,looks}.csv for the house, and the entry page's
+Everything the page says comes from rows: site/house/{rooms,garage,looks,scenery}.csv for the house, and the entry page's
 site/entry/{parts,demos}.csv for what each room holds. The mascot is the hojak tiger head (modules/hojak, our own
 mark) on a small striped body. This file only joins the rows and fills house.html.
 
@@ -34,6 +34,13 @@ def props_drawn():
     """The prop names house.html can draw (its PROPS table), so a row can't name one that isn't there."""
     src = open(os.path.join(HERE, "house.html"), encoding="utf-8").read()
     block = src[src.index("const PROPS = {"):src.index("\n  };", src.index("const PROPS = {"))]
+    return set(re.findall(r"^    (\w+): ", block, re.M))
+
+
+def scenery_drawn():
+    """The scenery kinds house.html can draw (its SCENERY table)."""
+    src = open(os.path.join(HERE, "house.html"), encoding="utf-8").read()
+    block = src[src.index("const SCENERY = {"):src.index("\n  };", src.index("const SCENERY = {"))]
     return set(re.findall(r"^    (\w+): ", block, re.M))
 
 
@@ -118,6 +125,13 @@ def check(pages=None):
     bad += ["looks.csv %s: a short name (for phones) of at most 8 characters" % l["look"] for l in rows("looks.csv") if not 0 < len(l.get("short") or "") <= 8]
     bad += ["looks.csv %s: a tribute needs an https link to where its story is told" % l["look"] for l in rows("looks.csv")
             if (l.get("tribute") or "").strip() and not (l.get("tribute_href") or "").startswith("https://")]
+    looks, kinds = {l["look"] for l in rows("looks.csv")}, scenery_drawn()
+    for r in rows("scenery.csv"):
+        if r["look"] not in looks or r["layer"] not in ("back", "front") or r["kind"] not in kinds:
+            bad.append("scenery row %s/%s/%s: needs a look from looks.csv, layer back or front, and a kind house.html draws (%s)"
+                       % (r["look"], r["layer"], r["kind"], ", ".join(sorted(kinds))))
+        elif not all(re.fullmatch(r"-?\d+(\.\d+)?", r[k] or "") for k in ("x", "y", "s")):
+            bad.append("scenery row %s/%s: x, y and s must be numbers" % (r["look"], r["kind"]))
     sp = rows("sprite.csv")
     if not sp or any(not r["pixels"] for r in sp) or len({len(r["pixels"]) for r in sp}) != 1 or any(set(r["pixels"]) - set(PALETTE) for r in sp):
         bad.append("sprite.csv rows must be equal widths of the letters %s" % "".join(PALETTE))
@@ -132,7 +146,7 @@ def data():
         rooms.append({**r, "name": p["name"], "aside": p["aside"], "line": p["line"], "inside": p["inside"], "stand": p["stand"],
                       "more": p["more"], "colour": p["colour"], "look": p.get("look", ""),
                       "demos": [{"title": d["title"], "src": d["src"], "about": d["about"]} for d in demos if d["where"] == r["part"]]})
-    return {"card": rows("card.csv")[0], "rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "takes": rows("takes.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
+    return {"card": rows("card.csv")[0], "rooms": rooms, "garage": rows("garage.csv"), "looks": rows("looks.csv"), "takes": rows("takes.csv"), "scenery": rows("scenery.csv"), "tiger": tiger(), "sprite": [r["pixels"] for r in rows("sprite.csv")], "palette": PALETTE,
             "hero": [{"title": d["title"], "src": d["src"]} for d in demos if d["where"] == "hero"]}
 
 

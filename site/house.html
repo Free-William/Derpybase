@@ -168,6 +168,19 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 @keyframes feed{to{stroke-dashoffset:-22}}
 @media (prefers-reduced-motion:reduce){ .feed line{animation:none} }
 body.feel-calm .feed line{animation:none}
+/* room interiors: the same walls, floors and lights, dressed per look */
+.room .deco{fill:none;pointer-events:none}.floorband,.pendant,.sconce{pointer-events:none}
+.floorband{fill:var(--floor);opacity:.35}.pendant,.sconce{display:none}
+:root[data-look=paper] .room .deco{fill:url(#wp-paper)}
+:root[data-look=paper] .floorband{fill:url(#planks);opacity:1}
+:root[data-look=paper] .pendant{display:inline}.pendant .cord{stroke:#1f1a17;stroke-width:2}.pendant .shade{fill:#f6c400;stroke:#1f1a17;stroke-width:2}
+.pendant .glow{fill:#fff3b0;opacity:.5}
+:root[data-look=night] .room .deco{fill:url(#wp-night)}
+:root[data-look=night] .floorband{fill:none;stroke:var(--pc);stroke-width:1.5;opacity:.6}
+:root[data-look=castle] .room .deco{fill:url(#wp-castle)}
+:root[data-look=castle] .floorband{fill:#8a7c6a;opacity:1}
+:root[data-look=castle] .sconce{display:inline}.sconce .stick{fill:#5b3b22}.sconce .flame{fill:#ffb238;filter:drop-shadow(0 0 5px #ff8a00)}
+:root[data-look=pixel] .floorband{fill:#a85400;opacity:1}
 /* scenery (scenery.csv): each look is its own world around the same house, not a recolour */
 .scene{display:none}
 :root[data-look=paper] .scene[data-look=paper],:root[data-look=castle] .scene[data-look=castle],:root[data-look=night] .scene[data-look=night],:root[data-look=pixel] .scene[data-look=pixel]{display:inline}
@@ -366,6 +379,10 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   }
   svg.append(s('defs', {}, [grad('sky-paper', [[0, '#a9d6ea'], [0.62, '#e8f0e6'], [1, '#fbe3b8']]), grad('sky-night', [[0, '#123553'], [0.55, '#07182a'], [1, '#030a12']], true), s('linearGradient', { id: 'sky-castle', x1: 0, y1: 30, x2: 0, y2: 505, gradientUnits: 'userSpaceOnUse' }, [[0, '#2f2b63'], [0.55, '#a9627e'], [1, '#f4b27a']].map(([o, c]) => s('stop', { offset: o, 'stop-color': c }))),
     s('pattern', { id: 'stones', width: 40, height: 24, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 40, height: 24, fill: '#a79d8f' }), s('path', { d: 'M0 12 H40 M0 24 H40 M20 0 V12 M0 12 V24 M40 12 V24', fill: 'none', stroke: '#82786b', 'stroke-width': 2 })]),
+    s('pattern', { id: 'wp-paper', width: 16, height: 16, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 8, height: 16, fill: 'rgba(255,255,255,.30)' }), s('circle', { cx: 12, cy: 8, r: 1.4, fill: 'rgba(120,80,40,.18)' })]),
+    s('pattern', { id: 'wp-night', width: 20, height: 20, patternUnits: 'userSpaceOnUse' }, [s('path', { d: 'M20 0 V20 H0', fill: 'none', stroke: 'rgba(94,240,255,.10)', 'stroke-width': 1 })]),
+    s('pattern', { id: 'wp-castle', width: 36, height: 20, patternUnits: 'userSpaceOnUse' }, [s('path', { d: 'M0 10 H36 M0 20 H36 M18 0 V10 M0 10 V20', fill: 'none', stroke: 'rgba(90,70,40,.16)', 'stroke-width': 1.5 })]),
+    s('pattern', { id: 'planks', width: 46, height: 10, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 46, height: 10, fill: '#c79a68' }), s('path', { d: 'M46 0 V10 M0 5 H46', stroke: '#a87d50', 'stroke-width': 1.2 })]),
     s('pattern', { id: 'shingles', width: 28, height: 14, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 28, height: 14, fill: '#8a4b2f' }),
       s('path', { d: 'M0 14 Q7 4 14 14 Q21 4 28 14', fill: 'none', stroke: '#6e3822', 'stroke-width': 2 })])]));
   const SCENERY = {
@@ -451,7 +468,15 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     const sh = shape(r); byId[r.room] = Object.assign(r, { box: sh });
     const g = s('g', { class: 'room', tabindex: '0', role: 'button', 'data-room': r.room, 'aria-label': r.name + ': ' + r.hint, style: '--pc:' + r.colour });
     sh.el.setAttribute('class', 'wall'); const tint = sh.el.cloneNode(); tint.setAttribute('class', 'tint');
-    g.append(sh.el, tint);
+    const deco = sh.el.cloneNode(); deco.setAttribute('class', 'deco');
+    g.append(sh.el, deco, tint);
+    if (r.place !== 'attic') {   // a floor to stand on and a light overhead; each look dresses them its own way
+      const lx = Math.round(sh.x + sh.w * 0.62), ly = sh.y + 2;
+      g.append(s('rect', { class: 'floorband', x: sh.x + 2, y: sh.y + sh.h - 10, width: sh.w - 4, height: 10 }),
+        r.place === 'garage' ? null : s('g', { class: 'pendant' }, [s('circle', { class: 'glow', cx: lx, cy: ly + 46, r: 18 }), s('path', { class: 'cord', d: 'M' + lx + ' ' + ly + ' V' + (ly + 30) }),
+          s('path', { class: 'shade', d: 'M' + (lx - 13) + ' ' + (ly + 44) + ' L' + (lx - 7) + ' ' + (ly + 30) + ' H' + (lx + 7) + ' L' + (lx + 13) + ' ' + (ly + 44) + ' Z' })]),
+        s('g', { class: 'sconce' }, [s('rect', { class: 'stick', x: sh.x + sh.w - 22, y: sh.y + 70, width: 6, height: 18, rx: 2 }), s('path', { class: 'flame', d: 'M' + (sh.x + sh.w - 19) + ' ' + (sh.y + 56) + ' c6 7 5 12 0 14 c-5 -2 -6 -7 0 -14 Z' })]));
+    }
     const tall = r.place === 'attic' && !o, tx = tall ? sh.x + sh.w / 2 - 60 : r.place === 'attic' ? sh.x + sh.w / 2 - 50 : sh.x + 14, ty = tall ? sh.y + 74 : sh.y + 26;
     g.append(s('text', { class: 'name', x: tx, y: ty }, r.name), s('text', { class: 'hint', x: tx, y: ty + 17 }, (o && o.where) || WHERE[r.place]));
     r.props.split(' ').forEach((k, i) => { const p = PROPS[k]; if (p) g.append(p(sh, i, r)); else console.warn('no prop', k); });

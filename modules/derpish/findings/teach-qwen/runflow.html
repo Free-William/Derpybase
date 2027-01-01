@@ -27,24 +27,29 @@ tbody tr:focus-visible{outline:2px solid var(--lit);outline-offset:-2px}td.blank
 <main><div><table id="t"><thead></thead><tbody></tbody></table></div><div class="charts" id="c"></div></main>
 <script>
 const D={{data}};
+const passFor=(ch,id)=>Object.hasOwn(ch.passes,id)?ch.passes[id]:undefined;
 const cls=v=>v==="yes"?"v-yes":v==="no"?"v-no":v==="blank"?"v-blank":v==="held"||String(v).startsWith("held")?"v-held":"";
 const th=document.querySelector("#t thead"),tb=document.querySelector("#t tbody"),C=document.getElementById("c");
 th.innerHTML="<tr>"+D.cols.map(c=>"<th></th>").join("")+"</tr>";[...th.querySelectorAll("th")].forEach((e,i)=>e.textContent=D.cols[i]);
 D.rows.forEach(r=>{const tr=document.createElement("tr");tr.tabIndex=0;D.cols.forEach(c=>{const td=document.createElement("td");const v=r[c];td.textContent=v===""?"blank":v;if(v==="")td.className="blank";tr.appendChild(td)});
  tr.addEventListener("click",()=>pick(r[D.key],tr));tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(r[D.key],tr)}});tb.appendChild(tr)});
 D.charts.forEach((ch,ci)=>{const d=document.createElement("section");d.className="chart";const h=document.createElement("h2");h.textContent=ch.head;d.appendChild(h);
- ch.steps.forEach((s,i)=>{const b=document.createElement("div");b.className="box "+s.kind;b.dataset.name=s.name;
+ ch.steps ??= [];
+ ch.passes ??= {};
+ ch.steps.forEach((s,i)=>{const b=document.createElement("div");b.className="box "+s.kind;b.dataset.name=s.name??"";
   const l=document.createElement("div");l.className="lab";l.textContent=s.label;const t=document.createElement("div");t.className="tally";t.textContent=s.evidence;
   const v=document.createElement("div");v.className="val";b.append(l,t,v);
-  const blanks=Object.values(ch.passes).filter(p=>p[s.name]==="blank").length;
+  const blanks=Object.values(ch.passes).filter(p=>p?.[s.name]==="blank").length;
   if(blanks&&s.kind!=="start"){const ln=document.createElement("div");ln.className="lane";ln.textContent="blank lane: "+blanks+" rows";b.appendChild(ln)}
-  if(s.kind==="end"){const ps=Object.values(ch.passes);const yes=ps.filter(p=>p[s.name]==="yes");const fromBlank=yes.filter(p=>Object.values(p).includes("blank")).length;
+  if(s.kind==="end"){const ps=Object.values(ch.passes);const yes=ps.filter(p=>p?.[s.name]==="yes");const fromBlank=yes.filter(p=>Object.values(p).includes("blank")).length;
    if(fromBlank){const ln=document.createElement("div");ln.className="lane";ln.textContent=fromBlank+" of "+yes.length+" yes answers came down the blank lane";b.appendChild(ln)}}
   d.appendChild(b);if(i<ch.steps.length-1){const a=document.createElement("div");a.className="arrow";d.appendChild(a)}});C.appendChild(d)});
-{const F=document.getElementById("figs");D.charts.forEach((ch,ci)=>{const end=ch.steps.find(s=>s.kind==="end");const ps=Object.values(ch.passes);const y=ps.filter(p=>p[end.name]==="yes").length;
+{const F=document.getElementById("figs");D.charts.forEach((ch,ci)=>{const end=ch.steps.find(s=>s.kind==="end");
+ const complete=end?.name && D.rows.length && D.rows.every(r=>passFor(ch,r[D.key])?.[end.name]!=null);
+ const y=complete ? D.rows.filter(r=>ch.passes[r[D.key]][end.name]==="yes").length : "Unavailable";
  const d=document.createElement("div");const b=document.createElement("b");b.textContent=y;if(ci===0)b.className="hot";const sp=document.createElement("span");sp.textContent=ch.short||ch.head;d.append(b,sp);F.appendChild(d)})}
 function pick(id,tr){[...tb.children].forEach(x=>x.classList.toggle("on",x===tr));
- [...C.children].forEach((sec,ci)=>{sec.classList.add("picked");const p=D.charts[ci].passes[id]||{};
+ [...C.children].forEach((sec,ci)=>{sec.classList.add("picked");const p=passFor(D.charts[ci],id)??{};
   [...sec.querySelectorAll(".box")].forEach(b=>{const n=b.dataset.name;const v=n?(p[n]??"not reached"):"row "+id;
    b.classList.toggle("lit",v!=="not reached");b.classList.toggle("skip",v==="not reached");const e=b.querySelector(".val");e.textContent=v;e.className="val "+cls(v)})})}
 </script><p class="note" style="max-width:1240px;margin:0 auto;padding:0 22px 28px">Sample data: twelve made-up library loans. The charts are drawn from the program rows, and every value comes from running them.</p></body></html>

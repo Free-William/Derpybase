@@ -40,6 +40,8 @@ jobs:
           modules/derpish/findings/lineage/test_lineage.py
           modules/derpish/findings/teach-qwen/test_qa1.py
           TESTS
+      - name: Runflow incomplete chart and row selection
+        run: node modules/derpish/findings/teach-qwen/test_runflow.js
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build

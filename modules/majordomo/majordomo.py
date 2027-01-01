@@ -505,7 +505,7 @@ def offer_text(d, box, inbox_hint="/work/majordomo-inbox"):
                 inbox_hint, d["holder"], d["duty"], g, g, g, d["cp"] + 1, g, inbox_hint))
 
 
-def ai_health_tick(derpy_home):
+def ai_health_tick(derpy_home, notify=None, now=None):
     """Keep the optional health check within the installed Majordomo module."""
     import ai_health
-    return ai_health.tick(derpy_home)
+    return ai_health.tick(derpy_home, notify, now)

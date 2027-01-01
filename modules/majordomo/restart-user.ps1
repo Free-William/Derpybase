@@ -15,15 +15,41 @@ $proc = Get-Process -Id $ids[0]
 $null = $proc.Handle
 $info = Get-CimInstance Win32_Process -Filter "ProcessId=$($proc.Id)"
 $owner = Invoke-CimMethod -InputObject $info -MethodName GetOwnerSid
-$command = '^\s*"?(?:' + [regex]::Escape($exe) + '|ollama(?:\.exe)?)"?\s+serve\s*$'
+$command = '^\s*"?(?:' + [regex]::Escape($exe.Substring(0, $exe.Length - 4)) + '(?:\.exe)?|ollama(?:\.exe)?)"?\s+serve\s*$'
 if ($owner.ReturnValue -ne 0 -or $owner.Sid -ne $me.User.Value -or
     $proc.Path -ne $exe -or $info.CommandLine -notmatch $command -or
     $proc.SessionId -ne (Get-Process -Id $PID).SessionId -or $proc.HasExited) {
     throw 'Refuse unverified Ollama process'
 }
+# A live parent may be the tray or serve-loop. Never compete with a supervisor
+# or terminate a tree of unverified runner processes.
+if (!$info.ParentProcessId -or (Get-CimInstance Win32_Process -Filter "ProcessId=$($info.ParentProcessId)")) {
+    throw 'Standalone launch not established'
+}
+if (Get-CimInstance Win32_Process -Filter "ParentProcessId=$($proc.Id)") {
+    throw 'Refuse restart with active children'
+}
+# Reconstruct persistent Ollama settings, with user values taking precedence.
+foreach ($item in @(Get-ChildItem Env:OLLAMA_*)) {
+    [Environment]::SetEnvironmentVariable($item.Name, $null, 'Process')
+}
+foreach ($scope in @('Machine', 'User')) {
+    foreach ($entry in [Environment]::GetEnvironmentVariables($scope).GetEnumerator()) {
+        if ($entry.Key -like 'OLLAMA_*') {
+            [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value, 'Process')
+        }
+    }
+}
+$env:OLLAMA_HOST = '127.0.0.1:11434'
+$log = Join-Path $env:LOCALAPPDATA ('Ollama\serve-health-' + [guid]::NewGuid() + '.log')
+$null = New-Item -ItemType File -Path $log
+$owners = @(Listener)
+if ($proc.HasExited -or $owners.Count -ne 1 -or $owners[0] -ne $proc.Id) {
+    throw 'Listener changed'
+}
 $proc.Kill()
 if (!$proc.WaitForExit(5000)) { throw 'Old listener did not exit' }
-$new = Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden -PassThru
+$new = Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden -RedirectStandardError $log -PassThru
 for ($i = 0; $i -lt 20; $i++) {
     Start-Sleep -Milliseconds 500
     if ($new.HasExited) { throw 'New server exited' }

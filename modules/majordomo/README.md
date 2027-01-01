@@ -58,5 +58,11 @@ With separate approval and restart set to yes, a flagged sweep permits one
 restart per due sweep and one verification sweep. Escalate only on a confirmed
 repeat failure. A refused restart records restart_failed. The Windows helper
 requires an unelevated current-session user install running standalone ollama
-serve on 127.0.0.1 port 11434. It starts with the tick's environment.
+serve on 127.0.0.1 port 11434. A live parent, active children or a local
+script policy refusal prevents restart. Persistent machine and user OLLAMA_*
+settings replace tick overrides. The listener stays pinned to loopback. Wrapper-only
+settings cannot be recovered. Stderr goes to a new serve-health-*.log under
+LocalAppData/Ollama. Repeated 500s stop the whole phase. The notify row lists
+states that send one link notice until ok or recovered. A failed notice retries
+on a waiting tick without repeating the sweep.
 Run python -m unittest test_ai_health in this directory for offline tests.

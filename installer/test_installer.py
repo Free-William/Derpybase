@@ -3218,11 +3218,30 @@ class StaysCurrent(unittest.TestCase):
         installers carry it over as on, so derpy agrees: it keeps updating; a stored false or non-bool stays off."""
         cfg = {k: v for k, v in self.plan().items() if k != "auto_update"}
         self.assertTrue(derpy.updates_on(cfg))
-        self.assertTrue(derpy.updates_on({}))
+        for unreadable in ({}, [], None, {"work": "x"}):               # load_config() gives {} for an unreadable file
+            self.assertFalse(derpy.updates_on(unreadable), unreadable)
         for off in (False, "true", None, 1):
             self.assertFalse(derpy.updates_on(dict(cfg, auto_update=off)), off)
         out = derpy.maybe_update(cfg, now=10 ** 9, fetch=lambda ref: "b" * 40, launch=lambda: self.launched.append(1))
         self.assertNotEqual(out, "off")
+
+    def test_c110_f05_an_unreadable_config_never_turns_updates_on(self):
+        """PR 265 review: a config.json saying auto_update false that can't be read comes back as {}; that is
+        not an older install, so the agent's request, a bus wish and the five-minute check all stay off."""
+        derpy.save_config(dict(self.cfg, auto_update=False))
+        derpy.CONFIG.write_text('{"auto_update": false,', "utf-8")
+        cfg = derpy.load_config()
+        self.assertEqual(cfg, {})
+        never = lambda ref: self.fail("asked GitHub with an unreadable config")
+        self.assertEqual(derpy.maybe_update(cfg, now=10 ** 9, fetch=never), "off")
+        wish = {"ref": "master", "commit": "b" * 40, "at": "t", "by": "will"}
+        self.assertEqual(derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1)), "no ask")
+        derpy.WORK.mkdir(parents=True, exist_ok=True)
+        derpy.CONFIG.write_text('{"auto_update": false,', "utf-8")
+        (derpy.WORK / ".derpy-update-request").write_text("now", "utf-8")
+        self.assertIn("updates are off", derpy.requested_update(launch=lambda: self.launched.append(1)))
+        self.assertEqual(self.launched, [])
+        derpy.save_config(self.cfg)
 
     def test_audit3_refs_never_climb_or_read_as_options(self):
         """AG-P0-7a: codeload.github.com/REPO/tar.gz/REF normalises .. segments, so a bus-asked ref like

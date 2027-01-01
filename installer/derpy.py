@@ -1896,8 +1896,14 @@ def updates_on(cfg):
     """Whether this copy updates by itself. Both installers write the person's answer as true or false, and only
     true turns it on. A copy installed before the question existed has no key: it keeps updating as it always did,
     the same way both installers carry it over on a reinstall (Will 2027-01-01, C110 F05; README "keeps doing what
-    it did"). Anything else (a string, null) is off."""
-    return cfg.get("auto_update", True) is True
+    it did"). Anything else (a string, null) is off, and so is a config that isn't a real install's: load_config()
+    gives {} when config.json can't be read, and that must never turn on updates a stored false switched off
+    (Codex on BEAST, PR 265). Every install writes ref, so a config without one is not an older install."""
+    if not isinstance(cfg, dict):
+        return False
+    if "auto_update" in cfg:
+        return cfg["auto_update"] is True
+    return bool(cfg.get("ref"))
 
 
 def ref_ok(ref):

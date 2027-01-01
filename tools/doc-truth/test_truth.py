@@ -164,9 +164,11 @@ def test_live_tree():
     ok(truth.check() == 0, "the repository's docs agree with the truth rows")
 
 
-def test_process_quotes():
+def test_registered_quotes():
     quotes = truth.rows("quotes.csv")
-    for qid in ("Q11", "Q12", "Q13"):
+    # Exercise new rows automatically while still detecting deleted registrations.
+    required = {"Q11", "Q12", "Q13", "Q14"}
+    for qid in sorted(required | {q["id"] for q in quotes}):
         matches = [q for q in quotes if q["id"] == qid]
         ok(len(matches) == 1, qid + " registered")
         if not matches:
@@ -181,14 +183,21 @@ def test_process_quotes():
             with open(path, encoding="utf-8") as f:
                 doc = f.read()
             hit = re.search(q["pattern"], doc)
-            for i in range(1, len(hit.groups()) + 1):
+            if not hit:
+                continue  # The snapshot check above already reported the missing quote.
+            for i, col in enumerate(q["columns"].split("|"), 1):
+                if i > len(hit.groups()):
+                    break
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(doc[:hit.start(i)] + "99999" + doc[hit.end(i):])
-                ok(bool(truth.quote_problems(matches, tmp)), "%s catches group %d drift" % (qid, i))
+                    changed = str(int(hit.group(i).replace(",", "")) + 1)
+                    f.write(doc[:hit.start(i)] + changed + doc[hit.end(i):])
+                problems = truth.quote_problems(matches, tmp)
+                ok(len(problems) == 1 and "says %s %s;" % (col, changed) in problems[0][1],
+                   "%s catches %s drift" % (qid, col))
 
 
 if __name__ == "__main__":
-    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_process_quotes, test_live_tree):
+    for t in (test_patterns, test_unlink, test_ties_and_register, test_scope, test_anchors_and_quotes, test_registered_quotes, test_live_tree):
         t()
     failed = sum(1 for good, _ in RESULTS if not good)
     print("%d checks, %d failed" % (len(RESULTS), failed))

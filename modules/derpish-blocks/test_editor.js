@@ -1,5 +1,5 @@
 // Derpish blocks in a real browser: `node modules/derpish-blocks/test_editor.js` (needs Playwright; run
-// `python modules/derpish-blocks/blocks.py build` first). --shot DIR saves screenshots of both takes.
+// `python modules/derpish-blocks/blocks.py build` first). --shot DIR saves screenshots of both takes; --video DIR records the run.
 // 1. The page's own copy of the view logic (editor.js makeCore) equals Python on every program, voice and filter.
 // 2. Editing works the way the rows say: fits snap in, misfits are refused with the fits row, order is kept, keyboard
 //    drag works, filters regroup, effects refuse channels an element never takes, workflow and zoom draw.
@@ -11,6 +11,7 @@ const HERE = __dirname, VIEWS = path.join(HERE, 'views');
 let n = 0; const failed = [];
 const check = (name, cond, note) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, note || ''); } };
 const shotDir = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--shot'));
+const videoDir = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--video'));
 
 // ---- 1. view logic, in node, against Python's own output
 const D = JSON.parse(fs.readFileSync(path.join(VIEWS, 'data.json'), 'utf8'));
@@ -40,8 +41,10 @@ check('unfolding every nest gives the same rows', JSON.stringify(C.flatten(C.nes
 // ---- 2. in the browser
 (async () => {
   const opts = process.env.CHROME ? {executablePath: process.env.CHROME} : {};
+  if (videoDir) opts.slowMo = 250;   // --video DIR records the run at a watchable pace
   const browser = await chromium.launch(opts);
-  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  const ctx = await browser.newContext({viewport: {width: 1440, height: 900}, ...(videoDir ? {recordVideo: {dir: videoDir, size: {width: 1440, height: 900}}} : {})});
+  const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await page.goto('file://' + path.join(VIEWS, 'blocks.html'));
   await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(400);
@@ -148,7 +151,7 @@ check('unfolding every nest gives the same rows', JSON.stringify(C.flatten(C.nes
   await page.click('#sound'); await page.reload(); await page.waitForTimeout(300);
   check('sound and calm are remembered', (await page.textContent('#sound')).includes('on') && await page.evaluate(() => document.body.dataset.fxReduced === '1'));
   check('no page errors', errs.length === 0, errs.join(' | '));
-  await browser.close();
+  await ctx.close(); await browser.close();
   console.log(n - failed.length + '/' + n + ' checks pass' + (failed.length ? '; failed: ' + failed.join(', ') : ''));
   process.exit(failed.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

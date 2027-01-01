@@ -28,13 +28,15 @@ try { fs.writeFileSync(gs, gkeep.trimEnd() + '\ns.11,breaker,maybe,x,y,z\n'); le
   const end = await p.evaluate(() => ({ clock: document.getElementById('clock').textContent, lit: [...document.querySelectorAll('#svg circle.node')].filter(c => c.getAttribute('fill') === '#38e1c4').length }));
   ok(new RegExp('^' + info.walked + ' of ' + info.walked + ' walks').test(end.clock) && end.lit === info.walked, 'W-05 at the end every walked branch is lit (' + end.lit + ') and the clock agrees (' + end.clock.slice(0, 40) + ')');
   const finds = await p.evaluate(() => [...document.querySelectorAll('#kinds .n')].map(e => +e.textContent).slice(0, -1).reduce((a, b) => a + b, 0));
-  const want = await p.evaluate(() => WALK.D.nodes.reduce((s, n) => s + (n.walk >= 0 ? n.finds.length : 0), 0));
-  ok(finds === want, 'W-06 the linked panel counts every find of the walked branches (' + finds + ' of ' + want + ')');
+  const want = await p.evaluate(() => WALK.D.nodes.reduce((s, n) => s + (n.finds.length), 0));
+  ok(finds === want, 'W-06 the linked panel counts every find including the roots (' + finds + ' of ' + want + ')');
   const n = await p.evaluate(() => { const x = WALK.D.nodes.find(n => n.bubble && n.walk >= 0); return [x.x, x.y + 52, x.bubble]; });
   await p.mouse.move(n[0], n[1]); await p.waitForTimeout(200);
   ok(await p.evaluate(b => document.getElementById('tip').classList.contains('on') && document.getElementById('tip').textContent.includes(b), n[2]), 'W-07 hovering a branch shows its thought bubble in plain English');
   // what if (Gemini): switch an asker off and stop the walks shallower; the missed finds are counted on the same frame
-  const wi = await p.evaluate(() => { const v = document.querySelector('#voices .chip'); const want = WALK.D.nodes.filter(n => n.walk >= 0 && (n.persona || 'asker') === v.dataset.v).reduce((a, n) => a + n.finds.length, 0); v.click(); return [want, document.getElementById('missed').textContent, v.dataset.v]; });
+  const wi = await p.evaluate(() => { const v = document.querySelector('#voices .chip'); const excluded = new Set(WALK.D.nodes.filter(n => n.walk >= 0 && (n.persona || 'asker') === v.dataset.v).map(n=>n.id));
+    for (const n of [...WALK.D.nodes].sort((a,b)=>a.depth-b.depth)) if (excluded.has(n.parent)) excluded.add(n.id);
+    const want = WALK.D.nodes.filter(n => n.walk >= 0 && excluded.has(n.id)).reduce((a, n) => a + n.finds.length, 0); v.click(); return [want, document.getElementById('missed').textContent, v.dataset.v]; });
   ok(wi[0] > 0 && wi[1].startsWith(wi[0] + ' finds missed'), 'W-12 switching off the ' + wi[2] + ' asker counts its ' + wi[0] + ' finds as missed (' + wi[1].slice(0, 40) + ')');
   await p.evaluate(() => { document.querySelector('#voices .chip').click(); const d = document.getElementById('depth'); d.value = 1; d.dispatchEvent(new Event('input')); });
   const deep = await p.evaluate(() => [WALK.D.nodes.filter(n => n.walk >= 0 && n.depth > 1).reduce((a, n) => a + n.finds.length, 0), document.getElementById('missed').textContent, [...document.querySelectorAll('#svg circle.node')].filter(c => c.getAttribute('stroke') === '#ff4d4d').length]);

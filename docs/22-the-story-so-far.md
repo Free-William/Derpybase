@@ -642,7 +642,7 @@ The evidence so far is a hint, not a result. In the blind blends (PR 53, merged)
 - People and agents from outside the team try it cold. A cold-start kit for outside testers is on `master` (PR 30), and other families' agents are being asked to run "get Derpy for me" (PR 299) as a real cold start; this is the milestone that matters most.
 - Scale numbers, re-runnable. A blind review noted that the 992,506-row load isn't in the repository yet. Commit that run, fix the million-row baseline, then publish one-million and ten-million-row timings on SQLite, DuckDB and Postgres.
 - Wrecking Ball on real hardware. Its timings so far come from a 4-core container with no GPU; BEAST, DERPY and the real phones are next.
-- The switch-over to DuckDB and Parquet, part by part. The seams and the Parquet store have landed (PR 111, 114); the remaining parts and their statuses are rows in `spec/footprint/rows/switch-over.csv`.
+- The switch-over to DuckDB and Parquet, part by part. The seams and the Parquet store have landed (PR 111, 114); the remaining parts and their statuses are rows in `spec/footprint/rows/switch-over.csv`. The timelines tries on the bench (PR 853) rebuild engines we stand on against DuckDB's answers; under P68, our own engines only fill a measured gap, recorded in `spec/footprint/rows/own-engines.csv`.
 - Signed origins. Callers still choose their own `origin`; the reviews kept that open for the approvals work.
 - Other families score the blind tests, and the usability floor's 300-field tasks get timed in Tableau and Power BI Desktop themselves.
 

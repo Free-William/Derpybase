@@ -366,7 +366,7 @@ def _canon(value):
     if isinstance(value, dict):
         if any(not isinstance(k, str) for k in value):
             return [[k, _canon(v)] for k, v in sorted(
-                value.items(), key=lambda kv: (kv[0] is not None, "" if kv[0] is None else str(kv[0])))]
+                value.items(), key=lambda kv: (kv[0] is not None, "" if kv[0] is None else str(kv[0]), type(kv[0]).__name__))]   # 1 and "1" never tie
         return {k: _canon(v) for k, v in value.items()}
     if isinstance(value, tuple):
         return [_canon(v) for v in value]

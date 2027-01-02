@@ -280,7 +280,11 @@ def _csvw(path):
     return types, notes, key
 
 
-def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
+def _csv_header(names, guarded):
+    return [name.removeprefix("'") for name in names] if guarded else names
+
+
+def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=(), guarded=False):
     """Choose CSV delimiter: honor CSVW dialect first, then .tsv extension, else check candidate widths."""
     if dialect_delim:
         return dialect_delim
@@ -305,7 +309,7 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
         data = [row for row in sample[1:] if row]  # DictReader skips [] but retains quoted empty cells.
         width = len(hdr)
         stats[d] = {
-            "csvw": bool(csvw_cols and hdr == list(csvw_cols)),
+            "csvw": bool(csvw_cols and _csv_header(hdr, guarded) == list(csvw_cols)),
             "splits": width >= 2,
             "consistent": width >= 2 and all(len(r) == width for r in data),
         }
@@ -345,11 +349,12 @@ def read_csv(path):
     options = {}
     types, notes, key, dialect_delim, csvw_cols, entity_id = _csvw_meta(path, csv_options=options)
     with open(path, newline="", encoding="utf-8-sig") as f:
-        delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols)
+        guarded = options.get("guarded", False)
+        delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols, guarded=guarded)
         rd = csv.DictReader(f, delimiter=delim, strict=True)
         try:
-            if options.get("guarded"):
-                rd.fieldnames = [name.removeprefix("'") for name in (rd.fieldnames or [])]
+            if guarded:
+                rd.fieldnames = _csv_header(rd.fieldnames or [], guarded)
             rows = [dict(r) for r in rd]
             names = rd.fieldnames or []
         except csv.Error as exc:
@@ -366,7 +371,7 @@ def read_csv(path):
         # DictReader pads short records with None. Explicit empty cells are strings.
         if None in r.values():
             raise IORefused("%s row %d has fewer cells than the header" % (path, i + 2))
-        if options.get("guarded"):
+        if guarded:
             for name in names:
                 r[name] = r[name].removeprefix("'")
     _check_csvw_key(path, key, names)

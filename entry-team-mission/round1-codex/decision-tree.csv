@@ -1,0 +1,18 @@
+id,parent,depth,option,outcome,reason,reference
+A,,1,Five standalone feature tours,data,Requires learning another dataset at every door,plain baseline
+B,,1,One disputed payment across the house,kept,The same 84 dollars can be checked five ways,claim G-17
+B1,B,2,Core version register,kept,Preserve the old 96 dollars and explain exclusion of the unkeyed row,line 42
+B2,B,2,Derpish subtraction and SQL,kept,Expose the inputs and inspect the target without running it,120 minus 36
+B3,B,2,Studio continuous camera,kept,The route stays in the quadrant while the sheet and network and filter appear,145 1780b28437
+B31,B3,3,Layer map on the left,kept,Show a sample of the default 201 members and 21 tables and 25 measures,277 24144e22a8
+B32,B3,3,All 314 functions at once,data,Catalog would bury the question,284 ef803369ea
+B33,B3,3,Ratio beside a running total hint,kept,Connect DAX DIVIDE to the 70 percent share and offer a table calculation,284 ef803369ea
+B4,B,2,Carnival alternative readings and extract,kept,Keep rejected explanations and a scoped view of grain and join rules,232 5d90af8f7f
+B5,B,2,Workshop release rehearsal,kept,Compare model and two destinations without publishing,illustration
+C,,1,Keep full house beside text,data,Leaves little space for the selected evidence,layout
+D,,1,House becomes a small navigator,kept,Maintains orientation and a single action to another room,Mini Metro
+D1,D,2,Hover only,data,Excludes touch and keyboard users,input
+D2,D,2,Focus preview and direct selection,kept,One activation opens the room and Escape backs out,Into the Breach
+D3,D,2,Tiger as a required progress meter,data,Pausing motion would hide information,accessibility
+D4,D,2,Optional activity walk,kept,Show simulated movement separately from textual state,Stardew Valley
+D5,D,2,Remember sound choice,kept,Start silent and allow feedback on demand,localStorage

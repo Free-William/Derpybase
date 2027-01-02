@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -191,7 +192,7 @@ await check('B12', 'MIDI Learn maps a controller knob to a studio knob, then tur
 await check('B13', 'Drop your own sound into the sampler', async () => {
   await page.evaluate(() => { window.__GROOVY_APP__.bob.state.selectedTrack = 'chops'; });
   await page.keyboard.press('1'); await page.keyboard.press('5'); await page.waitForTimeout(150);
-  const f = '/tmp/bobt/tone440.wav'; fs.writeFileSync(f, wav());
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bob-')), 'tone440.wav'); fs.writeFileSync(f, wav());
   await page.setInputFiles('#sample-file', f);
   await page.waitForTimeout(500);
   const s = await page.evaluate(() => window.__GROOVY_APP__.store.getParam('inst_chops', 'sample'));

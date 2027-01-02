@@ -6,6 +6,12 @@ last. Every step they took is a row in [rows/steps.csv](rows/steps.csv). The ste
 plain sentence and a picture or a clip with sound. Open [groovy-daw.html](groovy-daw.html) and press ▶ on the
 walkthrough bar to watch the DAW play its own tour.
 
+**The studio to open now is [Groovy, best of both](../best-of-both/README.md)** (step h-04). It takes Antigravity's
+blind build as the base, credited, and adds this ride's song, sampler, sidechain, MIDI, walkthrough and makers. It also
+adds takes with comping, marquee moves, bend and mod lanes, and meter changes, which neither build had. It builds 47 of
+the 48 low-bar features (this ride: 43). This folder keeps the ride itself: the steps, the human side, the rejects and
+the makers research.
+
 ## The ride in four stops
 
 **1. A DAW made of rows.** The song, the tracks and all 45 kinds of control (seven families, one renderer per family)

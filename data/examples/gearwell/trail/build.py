@@ -93,6 +93,9 @@ def main():
     f = rows('suite/fields.csv')
     write(os.path.join(rd, 'fields-trail.csv'), ['dataset', 'field', 'kind', 'label', 'unit', 'about', 'source_field', 'synthetic', 'agg'],
           [[r['dataset'], r['field'], r['kind'], r['label'], r['unit'], r['about'], r['source_field'], '1', r['agg']] for r in f])
+    for x in rows('exports.csv'):   # rows/exports.csv: extra views written as suite rows files
+        res = con.execute('SELECT * FROM ' + x['view'])
+        write(os.path.join(rd, x['file']), [d[0] for d in res.description], [['' if v is None else v for v in r] for r in res.fetchall()])
     for name in ('relations', 'stages'):
         src = rows('suite/' + name + '.csv')
         write(os.path.join(rd, ('trace-' + name if name == 'stages' else name + '-trail') + '.csv'), list(src[0]), [list(r.values()) for r in src])

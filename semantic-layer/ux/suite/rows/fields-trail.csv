@@ -24,5 +24,5 @@ gw-suspects,planted_tests,measure,Planted test cases,cases,Algorithm busters the
 gw-suspects,merged_ids,measure,Merged ids,ids,The same robot sent under a second Medicaid id,ev kind merged id,1,sum
 gw-suspects,risk_disagreements,measure,Risk disagreements,years,Payment years where our risk score and CMS's differ by 0.1 or more,ev stage risk,1,sum
 gw-suspects,events,measure,Events on the road,events,Everything in the trail for this robot,ev,1,sum
-gw-suspects,look_closer,measure,Look-closer score,points,"10 per reality flag, 4 per merged id, 3 per held line, 2 per risk disagreement, 1 per after-the-fact change or cancel/replacement",ev,1,max
+gw-suspects,look_closer,measure,Look-closer score,points,"50 per reality flag, 30 per merged id, 5 per held line, 3 per risk disagreement, then up to 15 for changes after the fact and up to 15 for cancels and replacements, so a busy but ordinary road never outranks an impossible one",ev,1,max
 gw-suspects,why,label,Why look closer,,The reasons behind the score in plain words,ev,1,

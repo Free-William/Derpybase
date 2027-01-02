@@ -1,0 +1,200 @@
+dataset,field,name,role,entity,grain,additivity,datatype,unit,origin,approval,meaning,came_from
+gw-member,member,Member,dim,member,one line per member,,text,,invented,proposed,"The robot's name and model, the key every other table meets on",data/examples/gearwell: members.first_name + last_name + model
+gw-member,member_id,Member id,label,member,one line per member,,text,,invented,proposed,The plan's own member id,data/examples/gearwell: members.member_id
+gw-member,sex,Sex,dim,member,one line per member,,text,,invented,proposed,From the roster,data/examples/gearwell: members.sex
+gw-member,age_band,Age band,dim,member,one line per member,,text,,invented,proposed,Age in November 2026 by ten years,data/examples/gearwell: members.dob
+gw-member,county,County,dim,member,one line per member,,text,,invented,proposed,Ohio county (real county codes; places inside are invented),data/examples/gearwell: members.county_fips
+gw-member,segment,Segment,dim,member,one line per member,,text,,invented,proposed,Latest eligibility segment (rate cell),data/examples/gearwell: members.segment_last
+gw-member,first_segment,First segment,dim,member,one line per member,,text,,invented,proposed,Segment when they joined,data/examples/gearwell: members.segment_first
+gw-member,status,Status,dim,member,one line per member,,text,,invented,proposed,Living or died,data/examples/gearwell: members.death_date
+gw-member,death_year,Year died,time,member,one line per member,,date,,invented,proposed,Blank while living,data/examples/gearwell: members.death_date
+gw-member,pcp,Primary care doctor,dim,member,one line per member,,text,,invented,proposed,Assigned primary care clinician,data/examples/gearwell: members.pcp_clinician
+gw-member,home_hospital,Home hospital,dim,member,one line per member,,text,,invented,proposed,The hospital they usually use,data/examples/gearwell: members.home_hospital
+gw-member,nursing_facility,Nursing home,dim,member,one line per member,,text,,invented,proposed,Blank for robots living at home,data/examples/gearwell: members.nursing_facility
+gw-member,conditions,Conditions at entry,measure,member,one line per member,non-additive,decimal,conditions,invented,proposed,How many chronic conditions they joined with,data/examples/gearwell: members.conditions
+gw-member,risk_tier,Risk tier,dim,member,one line per member,,text,,invented,proposed,Newest year's tier by risk score,data/examples/gearwell: member_year.risk_tier
+gw-member,risk_score,Risk score,measure,member,one line per member,non-additive,decimal,,invented,proposed,Newest year's blended CMS-HCC score (1.0 is average),data/examples/gearwell: member_year.risk_score
+gw-member,frailty,Frailty,dim,member,one line per member,,text,,invented,proposed,Newest year's Hospital Frailty Risk Score band,data/examples/gearwell: member_year.hfrs_band
+gw-member,member_months,Member months,measure,member,one line per member,additive,decimal,months,invented,proposed,Months covered 2022 to 2026,data/examples/gearwell: member_year.member_months
+gw-member,paid,Paid,measure,member,one line per member,additive,decimal,USD,invented,proposed,Everything paid 2022 to 2026,data/examples/gearwell: member_year.total_paid
+gw-member,relatives,Relatives in the plan,measure,member,one line per member,additive,decimal,people,invented,proposed,Relatives who are also members,data/examples/gearwell: relationships
+gw-month,member,Member,dim,month,one line per member and month,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-month,month,Month,time,month,one line per member and month,,date,,invented,proposed,Month of coverage,data/examples/gearwell: member_month.month
+gw-month,year,Year,time,month,one line per member and month,,date,,invented,proposed,Year of the month,data/examples/gearwell: member_month.month
+gw-month,segment,Segment that month,dim,month,one line per member and month,,text,,invented,proposed,Rate cell that month,data/examples/gearwell: member_month.segment
+gw-month,living,Living,dim,month,one line per member and month,,text,,invented,proposed,At home or in a facility that month,data/examples/gearwell: member_month.institutional
+gw-month,dual,Dual status,dim,month,one line per member and month,,text,,invented,proposed,Medicare-Medicaid dual status that month,data/examples/gearwell: member_month.dual_status
+gw-month,paid,Paid,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,Everything the plan paid that month (the settings add up to it; drugs are not in it),data/examples/gearwell: member_month.total_paid
+gw-month,member_month,Member months,measure,month,one line per member and month,additive,decimal,months,invented,proposed,One per covered month: the denominator of per-member-per-month,data/examples/gearwell: (built)
+gw-month,inpatient,Hospital,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,Inpatient paid,data/examples/gearwell: member_month.inpatient
+gw-month,nursing_home,Nursing home (Medicare),measure,month,one line per member and month,additive,decimal,USD,invented,proposed,Skilled nursing paid,data/examples/gearwell: member_month.snf
+gw-month,emergency,Emergency,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,ED and observation paid,data/examples/gearwell: member_month.ed_obs
+gw-month,outpatient,Outpatient,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,Outpatient and dialysis paid,data/examples/gearwell: member_month.outpatient + dialysis
+gw-month,doctors,Doctors,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,Professional claims paid,data/examples/gearwell: member_month.professional
+gw-month,long_term_care,Long-term care,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,"Medicaid waiver services, custodial nursing home and home health",data/examples/gearwell: member_month.medicaid_ltss + medicaid_nf + home_health
+gw-month,other,Other,measure,month,one line per member and month,additive,decimal,USD,invented,proposed,"Equipment, hospice, crossover and transport",data/examples/gearwell: member_month.dme + hospice + medicaid_crossover + medicaid_transport
+gw-month,drugs,"Drugs (Part D, context)",measure,month,one line per member and month,additive,decimal,USD,invented,proposed,"Part D drug cost, paid by the drug plan: shown for context and not part of Paid",data/examples/gearwell: member_month.part_d
+gw-year,member,Member,dim,year,one line per member and year,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-year,year,Year,time,year,one line per member and year,,date,,invented,proposed,Calendar year,data/examples/gearwell: member_year.year
+gw-year,risk_score,Risk score,measure,year,one line per member and year,non-additive,decimal,,invented,proposed,Blended CMS-HCC score (1.0 is average),data/examples/gearwell: member_year.risk_score
+gw-year,pmpm,Mean member-year PMPM,measure,year,one line per member and year,non-additive,decimal,USD,invented,proposed,Each member-year counts equally. For a pooled rate divide total paid by total member months.,data/examples/gearwell: member_year.pmpm
+gw-year,member_months,Member months,measure,year,one line per member and year,additive,decimal,months,invented,proposed,Months covered that year,data/examples/gearwell: member_year.member_months
+gw-year,risk_tier,Risk tier,dim,year,one line per member and year,,text,,invented,proposed,Tier by risk score that year,data/examples/gearwell: member_year.risk_tier
+gw-year,frailty,Frailty,dim,year,one line per member and year,,text,,invented,proposed,Hospital Frailty Risk Score band,data/examples/gearwell: member_year.hfrs_band
+gw-year,charlson,Charlson index,measure,year,one line per member and year,non-additive,decimal,points,invented,proposed,Charlson comorbidity index,data/examples/gearwell: member_year.charlson
+gw-year,chronic_conditions,Chronic conditions,measure,year,one line per member and year,non-additive,decimal,conditions,invented,proposed,CMS chronic condition count,data/examples/gearwell: member_year.ccw_count
+gw-year,admissions,Admissions,measure,year,one line per member and year,additive,decimal,stays,invented,proposed,Hospital admissions that year,data/examples/gearwell: member_year.ip_admits
+gw-year,ed_visits,ED visits,measure,year,one line per member and year,additive,decimal,visits,invented,proposed,Emergency visits that year,data/examples/gearwell: member_year.ed_visits
+gw-year,nursing_stays,Nursing home stays,measure,year,one line per member and year,additive,decimal,stays,invented,proposed,Skilled nursing stays that year,data/examples/gearwell: member_year.snf_stays
+gw-stays,member,Member,dim,stays,one line per stay,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-stays,admitted,Admitted,time,stays,one line per stay,,date,,invented,proposed,Admission date,data/examples/gearwell: discharges.admit_date
+gw-stays,month,Month,time,stays,one line per stay,,date,,invented,proposed,Month admitted,data/examples/gearwell: discharges.admit_date
+gw-stays,hospital,Hospital,dim,stays,one line per stay,,text,,invented,proposed,Where the stay began,data/examples/gearwell: discharges.facilities
+gw-stays,reason,Reason,dim,stays,one line per stay,,text,,invented,proposed,Why they were admitted,data/examples/gearwell: discharges.reason
+gw-stays,paid,Paid,measure,stays,one line per stay,additive,decimal,USD,invented,proposed,Paid for the stay,data/examples/gearwell: discharges.paid
+gw-stays,days,Days,measure,stays,one line per stay,non-additive,decimal,days,invented,proposed,Length of stay,data/examples/gearwell: discharges.los_days
+gw-stays,way_in,Way in,dim,stays,one line per stay,,text,,invented,proposed,Through the emergency department or planned,data/examples/gearwell: discharges.via_ed
+gw-stays,readmitted,Readmitted,dim,stays,one line per stay,,text,,invented,proposed,Back in hospital within 30 days,data/examples/gearwell: discharges.readmit_30d
+gw-stays,lace,LACE score,measure,stays,one line per stay,non-additive,decimal,points,invented,proposed,Readmission risk score at discharge,data/examples/gearwell: discharges.lace
+gw-stays,stays,Stays,measure,stays,one line per stay,additive,decimal,stays,invented,proposed,One per stay,data/examples/gearwell: (built)
+gw-facts,member,Member,dim,facts,"one line per member, kind and fact",,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-facts,kind,Kind of fact,dim,facts,"one line per member, kind and fact",,text,,invented,proposed,"Chronic condition, risk factor, care event, risk tier or frailty",data/examples/gearwell: (built)
+gw-facts,fact,Fact,dim,facts,"one line per member, kind and fact",,text,,invented,proposed,What is known,"data/examples/gearwell: ccw.label, hcc_detail.label, measure_events.event, member_year"
+gw-facts,first_seen,First seen,time,facts,"one line per member, kind and fact",,date,,invented,proposed,First year the fact was seen,data/examples/gearwell: (built)
+gw-facts,last_seen,Last seen,time,facts,"one line per member, kind and fact",,date,,invented,proposed,Latest year the fact was seen,data/examples/gearwell: (built)
+gw-facts,years,Years seen,measure,facts,"one line per member, kind and fact",additive,decimal,years,invented,proposed,In how many years it was seen,data/examples/gearwell: (built)
+gw-facts,recency,Recency,dim,facts,"one line per member, kind and fact",,text,,invented,proposed,Current (seen 2025 or later) or earlier,data/examples/gearwell: (built)
+gw-facts,facts,Facts,measure,facts,"one line per member, kind and fact",additive,decimal,facts,invented,proposed,"One per member, kind and fact (filter to one kind and one fact to count members)",data/examples/gearwell: (built)
+gw-family,member,Member,dim,family,one line per member and relative,,text,,invented,proposed,One end (meets gw-member),data/examples/gearwell: members
+gw-family,relative,Relative,dim,family,one line per member and relative,,text,,invented,proposed,"The relative, also a member (meets gw-member in a second role)",data/examples/gearwell: relatives + households
+gw-family,relationship,Relationship,dim,family,one line per member and relative,,text,,invented,proposed,"Sibling, cousin or former spouse",data/examples/gearwell: relatives.relationship
+gw-family,state,State,dim,family,one line per member and relative,,text,,invented,proposed,"Active, or the day it ended",data/examples/gearwell: relatives.valid_to
+gw-family,relative_hospital,Relative's hospital history,dim,family,one line per member and relative,,text,,invented,proposed,Whether the relative ever had a hospital stay,data/examples/gearwell: discharges
+gw-family,relative_segment,Relative's segment,dim,family,one line per member and relative,,text,,invented,proposed,The relative's latest segment,data/examples/gearwell: members.segment_last
+gw-family,links,Links,measure,family,one line per member and relative,additive,decimal,links,invented,proposed,One per member and relative (each pair is listed both ways),data/examples/gearwell: (built)
+gw-care,member,Member,dim,care,one line per member and care-team role,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-care,care_team,Care team,dim,care,one line per member and care-team role,,text,,invented,proposed,"The doctor, hospital or nursing home",data/examples/gearwell: members.pcp_clinician / home_hospital / nursing_facility
+gw-care,role,Role,dim,care,one line per member and care-team role,,text,,invented,proposed,"Primary care doctor, home hospital or nursing home",data/examples/gearwell: (built)
+gw-care,county,County,dim,care,one line per member and care-team role,,text,,invented,proposed,The member's county,data/examples/gearwell: members.county_fips
+gw-care,links,Links,measure,care,one line per member and care-team role,additive,decimal,links,invented,proposed,One per member and role,data/examples/gearwell: (built)
+gw-claims,member,Member,dim,claims,one line per claim,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-claims,claim,Claim,label,claims,one line per claim,,text,,invented,proposed,The claim id (newest version of each),data/examples/gearwell: claims.claim_id
+gw-claims,setting,Setting,dim,claims,one line per claim,,text,,invented,proposed,"Kind of bill: doctors, equipment, outpatient, hospital, nursing home, home health, hospice",data/examples/gearwell: claims.type
+gw-claims,service_date,Service date,time,claims,one line per claim,,date,,invented,proposed,First day of service,data/examples/gearwell: claims.from
+gw-claims,month,Month,time,claims,one line per claim,,date,,invented,proposed,Month of service,data/examples/gearwell: claims.from
+gw-claims,year,Year,time,claims,one line per claim,,date,,invented,proposed,Year of service,data/examples/gearwell: claims.from
+gw-claims,facility,Facility,dim,claims,one line per claim,,text,,invented,proposed,Where the care happened (meets gw-facilities); blank for doctors' bills,data/examples/gearwell: claims.facility_id
+gw-claims,facility_kind,Facility kind,dim,claims,one line per claim,,text,,invented,proposed,"Hospital, nursing home, supplier and so on",data/examples/gearwell: facilities.kind
+gw-claims,clinician,Clinician,dim,claims,one line per claim,,text,,invented,proposed,Who billed (meets gw-clinicians); blank for facility bills,data/examples/gearwell: claims.clinician_id
+gw-claims,specialty,Specialty,dim,claims,one line per claim,,text,,invented,proposed,The clinician's specialty,data/examples/gearwell: clinicians.specialty_code
+gw-claims,service,Service,dim,claims,one line per claim,,text,,invented,proposed,"What was done: a service label, else the procedure or DRG code",data/examples/gearwell: claims.code
+gw-claims,dx,Diagnosis code,label,claims,one line per claim,,text,,invented,proposed,First ICD-10 code on the claim,data/examples/gearwell: claims.dx
+gw-claims,why,Why,dim,claims,one line per claim,,text,,invented,proposed,The condition or ED reason the first diagnosis stands for,data/examples/gearwell: claims.dx
+gw-claims,risk_eligible,Counts for risk,dim,claims,one line per claim,,text,,invented,proposed,Whether CMS counts this claim's diagnoses toward the risk score,data/examples/gearwell: claims.risk_eligible
+gw-claims,allowed,Allowed,measure,claims,one line per claim,additive,decimal,USD,invented,proposed,What the plan allowed,data/examples/gearwell: claims.allowed
+gw-claims,paid,Paid,measure,claims,one line per claim,additive,decimal,USD,invented,proposed,What the plan paid,data/examples/gearwell: claims.paid
+gw-claims,claims,Claims,measure,claims,one line per claim,additive,decimal,claims,invented,proposed,One per claim,data/examples/gearwell: (built)
+gw-ed,member,Member,dim,ed,one line per visit,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-ed,visited,Visited,time,ed,one line per visit,,date,,invented,proposed,Date of the visit,data/examples/gearwell: ed_visits.date
+gw-ed,month,Month,time,ed,one line per visit,,date,,invented,proposed,Month of the visit,data/examples/gearwell: ed_visits.date
+gw-ed,year,Year,time,ed,one line per visit,,date,,invented,proposed,Year of the visit,data/examples/gearwell: ed_visits.date
+gw-ed,hospital,Hospital,dim,ed,one line per visit,,text,,invented,proposed,Which emergency department (meets gw-facilities),data/examples/gearwell: ed_visits.facility
+gw-ed,reason,Reason,dim,ed,one line per visit,,text,,invented,proposed,What the principal diagnosis stands for,data/examples/gearwell: ed_visits.principal_dx
+gw-ed,dx,Diagnosis code,label,ed,one line per visit,,text,,invented,proposed,Principal ICD-10 code,data/examples/gearwell: ed_visits.principal_dx
+gw-ed,outcome,Outcome,dim,ed,one line per visit,,text,,invented,proposed,Kept for observation or sent home,data/examples/gearwell: ed_visits.observation
+gw-ed,admitted_elsewhere,Admitted elsewhere,dim,ed,one line per visit,,text,,invented,proposed,Admitted to another hospital the same day,data/examples/gearwell: ed_visits.admitted_elsewhere
+gw-ed,nyu_class,NYU class,dim,ed,one line per visit,,text,,invented,proposed,"The NYU ED algorithm's biggest share: not an emergency, primary care could treat, preventable, real emergency, injury",data/examples/gearwell: ed_visits.nyu_*
+gw-ed,avoidable_share,Avoidable share,measure,ed,one line per visit,non-additive,decimal,share,invented,proposed,Non-emergent plus primary-care-treatable share (NYU),data/examples/gearwell: ed_visits.nyu_non_emergent + nyu_emergent_pc_treatable
+gw-ed,paid,Paid,measure,ed,one line per visit,additive,decimal,USD,invented,proposed,What the plan paid for the visit,data/examples/gearwell: ed_visits.paid
+gw-ed,visits,Visits,measure,ed,one line per visit,additive,decimal,visits,invented,proposed,One per visit,data/examples/gearwell: (built)
+gw-episodes,member,Member,dim,episodes,one line per episode,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-episodes,episode,Episode,label,episodes,one line per episode,,text,,invented,proposed,The episode id,data/examples/gearwell: episodes.episode_id
+gw-episodes,kind,Kind,dim,episodes,one line per episode,,text,,invented,proposed,"Skilled nursing, rehab, hospice or long-term hospital",data/examples/gearwell: episodes.kind
+gw-episodes,facility,Facility,dim,episodes,one line per episode,,text,,invented,proposed,Where (meets gw-facilities),data/examples/gearwell: episodes.facility
+gw-episodes,started,Started,time,episodes,one line per episode,,date,,invented,proposed,First day,data/examples/gearwell: episodes.start
+gw-episodes,year,Year,time,episodes,one line per episode,,date,,invented,proposed,Year it started,data/examples/gearwell: episodes.start
+gw-episodes,ended,Ended,time,episodes,one line per episode,,date,,invented,proposed,Last day; blank while still there,data/examples/gearwell: episodes.end
+gw-episodes,days,Days,measure,episodes,one line per episode,non-additive,decimal,days,invented,proposed,How long,data/examples/gearwell: episodes.days
+gw-episodes,interim_claims,Interim bills,measure,episodes,one line per episode,additive,decimal,claims,invented,proposed,Bills the facility sent during the episode,data/examples/gearwell: episodes.interim_claims
+gw-episodes,went_to,Went to,dim,episodes,one line per episode,,text,,invented,proposed,Where the robot went after (discharge status),data/examples/gearwell: episodes.end_status
+gw-episodes,note,Note,dim,episodes,one line per episode,,text,,invented,proposed,"How the episode began, for example without a qualifying 3-day stay",data/examples/gearwell: episodes.note
+gw-episodes,episodes,Episodes,measure,episodes,one line per episode,additive,decimal,episodes,invented,proposed,One per episode,data/examples/gearwell: (built)
+gw-risk,member,Member,dim,risk,one line per member × payment year × model × factor,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-risk,payment_year,Payment year,time,risk,one line per member × payment year × model × factor,,date,,invented,proposed,The year the score pays for,data/examples/gearwell: hcc_detail.payment_year
+gw-risk,dx_year,Diagnosis year,time,risk,one line per member × payment year × model × factor,,date,,invented,proposed,The year the diagnoses came from,data/examples/gearwell: hcc_detail.dx_year
+gw-risk,model,Model,dim,risk,one line per member × payment year × model × factor,,text,,invented,proposed,CMS-HCC version (V24 or V28; both blend in the 2024 to 2025 transition),data/examples/gearwell: hcc_detail.model
+gw-risk,part,Part,dim,risk,one line per member × payment year × model × factor,,text,,invented,proposed,"Age and sex, a condition, an interaction, a count of conditions or enrollment status",data/examples/gearwell: hcc_detail.factor_kind
+gw-risk,factor,Factor,dim,risk,one line per member × payment year × model × factor,,text,,invented,proposed,The factor itself,data/examples/gearwell: hcc_detail.label
+gw-risk,coefficient,Coefficient,measure,risk,one line per member × payment year × model × factor,additive,decimal,points,invented,proposed,What the factor adds to the score,data/examples/gearwell: hcc_detail.coefficient
+gw-changes,member,Member,dim,changes,one line per change,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-changes,month,Month,time,changes,one line per change,,date,,invented,proposed,When it changed,data/examples/gearwell: status_changes.month + enrollment_spans
+gw-changes,year,Year,time,changes,one line per change,,date,,invented,proposed,Year it changed,data/examples/gearwell: status_changes.month + enrollment_spans
+gw-changes,change,Change,dim,changes,one line per change,,text,,invented,proposed,"Joined, left, came back, changed segment or dual status",data/examples/gearwell: status_changes.kind + enrollment_spans
+gw-changes,was,Was,dim,changes,one line per change,,text,,invented,proposed,Before the change,data/examples/gearwell: status_changes.from
+gw-changes,became,Became,dim,changes,one line per change,,text,,invented,proposed,After the change,data/examples/gearwell: status_changes.to
+gw-changes,changes,Changes,measure,changes,one line per change,additive,decimal,changes,invented,proposed,One per change,data/examples/gearwell: (built)
+gw-facilities,facility,Facility,dim,facilities,one line per facility,,text,,invented,proposed,The facility's name (the key claims and stays meet on),data/examples/gearwell: facilities.name
+gw-facilities,kind,Kind,dim,facilities,one line per facility,,text,,invented,proposed,"Hospital, nursing home, rehab, supplier and so on",data/examples/gearwell: facilities.kind
+gw-facilities,county,County,dim,facilities,one line per facility,,text,,invented,proposed,Ohio county,data/examples/gearwell: facilities.county_fips
+gw-facilities,beds,Beds,measure,facilities,one line per facility,additive,decimal,beds,invented,proposed,Licensed beds,data/examples/gearwell: facilities.beds
+gw-facilities,ownership,Ownership,dim,facilities,one line per facility,,text,,invented,proposed,"For profit, nonprofit or government",data/examples/gearwell: facilities.ownership
+gw-facilities,network,Network,dim,facilities,one line per facility,,text,,invented,proposed,In or out of the plan's network,data/examples/gearwell: facilities.in_network
+gw-facilities,owner_change,Owner change,dim,facilities,one line per facility,,text,,invented,proposed,A change of ownership and when (a buster: its CCN changes too),data/examples/gearwell: facilities.chow_month
+gw-facilities,claims,Claims,measure,facilities,one line per facility,additive,decimal,claims,invented,proposed,Claims billed from here,data/examples/gearwell: claims.facility_id
+gw-facilities,members,Members,measure,facilities,one line per facility,additive,decimal,robots,invented,proposed,Robots with a claim here,data/examples/gearwell: claims.member_id
+gw-facilities,paid,Paid,measure,facilities,one line per facility,additive,decimal,USD,invented,proposed,What the plan paid here,data/examples/gearwell: claims.paid
+gw-clinicians,clinician,Clinician,dim,clinicians,one line per clinician,,text,,invented,proposed,Name and credential (the key claims meet on),data/examples/gearwell: clinicians.first_name + last_name + credential
+gw-clinicians,specialty,Specialty,dim,clinicians,one line per clinician,,text,,invented,proposed,Specialty,data/examples/gearwell: clinicians.specialty_code
+gw-clinicians,role,Role,dim,clinicians,one line per clinician,,text,,invented,proposed,"Primary care, hospital or specialist",data/examples/gearwell: clinicians.role
+gw-clinicians,practice,Practice,dim,clinicians,one line per clinician,,text,,invented,proposed,Group or facility they bill with,data/examples/gearwell: clinicians.group_facility_id
+gw-clinicians,npi_check,NPI check,dim,clinicians,one line per clinician,,text,,invented,proposed,Claims sent with a wrong NPI (a buster),data/examples/gearwell: clinicians.npi_as_sent
+gw-clinicians,pcp_members,Primary care for,measure,clinicians,one line per clinician,additive,decimal,robots,invented,proposed,Robots assigned to them for primary care,data/examples/gearwell: members.pcp_clinician
+gw-clinicians,claims,Claims,measure,clinicians,one line per clinician,additive,decimal,claims,invented,proposed,Claims they billed,data/examples/gearwell: claims.clinician_id
+gw-clinicians,members,Members seen,measure,clinicians,one line per clinician,additive,decimal,robots,invented,proposed,Robots with a claim from them,data/examples/gearwell: claims.member_id
+gw-clinicians,paid,Paid,measure,clinicians,one line per clinician,additive,decimal,USD,invented,proposed,What the plan paid them,data/examples/gearwell: claims.paid
+gw-versions,member,Member,dim,versions,one line per claim version,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-versions,claim,Claim,dim,versions,one line per claim version,,text,,invented,proposed,The claim id (meets gw-claims),data/examples/gearwell: claim_versions.claim_id
+gw-versions,version,Version,measure,versions,one line per claim version,semi-additive,decimal,,invented,proposed,"0 for the original, then each cancel and replacement in order",data/examples/gearwell: claim_versions.version
+gw-versions,adjustment,Adjustment,dim,versions,one line per claim version,,text,,invented,proposed,"Original, cancel or replacement",data/examples/gearwell: claim_versions.adjustment_type
+gw-versions,loaded,Loaded,time,versions,one line per claim version,,date,,invented,proposed,Day the version was loaded,data/examples/gearwell: claim_versions.load_date
+gw-versions,delivered,Delivered,time,versions,one line per claim version,,date,,invented,proposed,Month of the drop that carried it,data/examples/gearwell: claim_versions.delivery_month
+gw-versions,year,Year delivered,time,versions,one line per claim version,,date,,invented,proposed,Year of the drop,data/examples/gearwell: claim_versions.delivery_month
+gw-versions,paid_factor,Paid factor,measure,versions,one line per claim version,non-additive,decimal,share,invented,proposed,What this version pays as a share of the original (a cancel reverses it),data/examples/gearwell: claim_versions.paid_factor
+gw-versions,chain,Chain,dim,versions,one line per claim version,,text,,invented,proposed,Whether the claim ever changed after the fact,data/examples/gearwell: claim_versions.adjustment_type
+gw-versions,versions,Versions,measure,versions,one line per claim version,additive,decimal,versions,invented,proposed,One per version,data/examples/gearwell: (built)
+gw-quality,member,Member,dim,quality,one line per chart pulled,,text,,invented,proposed,The robot (meets gw-member),data/examples/gearwell: members
+gw-quality,measure,Measure,dim,quality,one line per chart pulled,,text,,invented,proposed,The quality measure the chart was pulled for,data/examples/gearwell: chart_sample.measure
+gw-quality,year,Year,time,quality,one line per chart pulled,,date,,invented,proposed,Measurement year,data/examples/gearwell: chart_sample.year
+gw-quality,sample_order,Sample order,measure,quality,one line per chart pulled,semi-additive,decimal,,invented,proposed,Order drawn in the chart sample,data/examples/gearwell: chart_sample.seq
+gw-quality,months_enrolled,Months enrolled,measure,quality,one line per chart pulled,non-additive,decimal,months,invented,proposed,Months enrolled that year,data/examples/gearwell: chart_sample.months_enrolled
+gw-quality,finding,Finding,dim,quality,one line per chart pulled,,text,,invented,proposed,"What the chart showed: screening found, none found, or chart not received",data/examples/gearwell: chart_sample.finding
+gw-quality,met,Met,measure,quality,one line per chart pulled,additive,decimal,charts,invented,proposed,1 when the chart showed a screening,data/examples/gearwell: chart_sample.finding
+gw-quality,charts,Charts,measure,quality,one line per chart pulled,additive,decimal,charts,invented,proposed,One per chart pulled,data/examples/gearwell: (built)
+gw-counties,county,County,dim,counties,one line per county,,text,,invented,proposed,Ohio county name (meets gw-member county and gw-facilities county),data/examples/gearwell: counties.county
+gw-counties,fips,FIPS,label,counties,one line per county,,text,,invented,proposed,"Real five-digit county code, so outside county data joins",data/examples/gearwell: counties.fips
+gw-counties,zip3,ZIP3,label,counties,one line per county,,text,,invented,proposed,First three ZIP digits the generator uses,data/examples/gearwell: counties.zip3
+gw-counties,planned_share,Planned share,measure,counties,one line per county,non-additive,decimal,share,invented,proposed,Share of robots the generator places here,data/examples/gearwell: counties.share
+gw-counties,members,Members,measure,counties,one line per county,additive,decimal,robots,invented,proposed,Robots kept in this county,data/examples/gearwell: members.county_fips
+gw-counties,paid,Paid,measure,counties,one line per county,additive,decimal,USD,invented,proposed,What the kept robots here cost 2022 to 2026,data/examples/gearwell: member_year.total_paid
+gw-counties,member_months,Member months,measure,counties,one line per county,additive,decimal,months,invented,proposed,Months covered,data/examples/gearwell: member_year.member_months
+gw-segments,segment,Segment,dim,segments,one line per segment,,text,,invented,proposed,Eligibility segment (meets gw-member segment),data/examples/gearwell: segments.label
+gw-segments,code,Code,label,segments,one line per segment,,text,,invented,proposed,The segment's code,data/examples/gearwell: segments.segment
+gw-segments,rate_cell,Rate cell,dim,segments,one line per segment,,text,,invented,proposed,The Medicaid rate cell,data/examples/gearwell: segments.medicaid_rate_cell
+gw-segments,living,Living,dim,segments,one line per segment,,text,,invented,proposed,At home or in a facility,data/examples/gearwell: segments.institutional
+gw-segments,medicaid_rate_2022,Medicaid rate 2022,measure,segments,one line per segment,non-additive,decimal,USD,invented,proposed,Invented Medicaid capitation per member per month in 2022,data/examples/gearwell: rate_cells.medicaid_pmpm_2022
+gw-segments,medicare_base_2022,Medicare base 2022,measure,segments,one line per segment,non-additive,decimal,USD,invented,proposed,Invented Medicare base rate (times the risk score),data/examples/gearwell: rate_cells.medicare_base_pmpm_2022
+gw-segments,trend,Trend,measure,segments,one line per segment,non-additive,decimal,share,invented,proposed,Yearly rate trend,data/examples/gearwell: rate_cells.trend
+gw-segments,hospital_multiplier,Hospital multiplier,measure,segments,one line per segment,non-additive,decimal,times,invented,proposed,How much more hospital use the generator gives this segment,data/examples/gearwell: segments.ip_mult
+gw-segments,ed_multiplier,ED multiplier,measure,segments,one line per segment,non-additive,decimal,times,invented,proposed,How much more emergency use,data/examples/gearwell: segments.ed_mult
+gw-segments,members,Members,measure,segments,one line per segment,additive,decimal,robots,invented,proposed,Robots whose latest segment this is,data/examples/gearwell: members.segment_last
+gw-segments,about,About,label,segments,one line per segment,,text,,invented,proposed,What the segment means,data/examples/gearwell: segments.about
+gw-conditions,condition,Condition,dim,conditions,one line per condition,,text,,invented,proposed,"Chronic condition (meets gw-claims why, and the facts table's chronic conditions)",data/examples/gearwell: conditions.label
+gw-conditions,code,Code,label,conditions,one line per condition,,text,,invented,proposed,The generator's condition code,data/examples/gearwell: conditions.cond
+gw-conditions,icd10_codes,ICD-10 codes,label,conditions,one line per condition,,text,,invented,proposed,Diagnosis codes that stand for it,data/examples/gearwell: conditions.icd10
+gw-conditions,hospital_risk,Hospital risk,measure,conditions,one line per condition,non-additive,decimal,times,invented,proposed,Relative risk of a hospital stay,data/examples/gearwell: conditions.ip_rr
+gw-conditions,ed_risk,ED risk,measure,conditions,one line per condition,non-additive,decimal,times,invented,proposed,Relative risk of an emergency visit,data/examples/gearwell: conditions.ed_rr
+gw-conditions,nursing_risk,Nursing home risk,measure,conditions,one line per condition,non-additive,decimal,times,invented,proposed,Relative risk of a nursing-home stay,data/examples/gearwell: conditions.snf_rr
+gw-conditions,death_risk,Death risk,measure,conditions,one line per condition,non-additive,decimal,times,invented,proposed,Relative risk of dying,data/examples/gearwell: conditions.death_rr
+gw-conditions,medicines,Medicines,dim,conditions,one line per condition,,text,,invented,proposed,Drug class it brings,data/examples/gearwell: conditions.rx_class
+gw-conditions,equipment_code,Equipment code,label,conditions,one line per condition,,text,,invented,proposed,HCPCS equipment it brings,data/examples/gearwell: conditions.dme
+gw-conditions,members,Members,measure,conditions,one line per condition,additive,decimal,robots,invented,proposed,Kept robots who joined with it,data/examples/gearwell: members.conditions

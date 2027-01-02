@@ -7,7 +7,8 @@ module.exports = async function (p, ok, go, settle, errs) {
 
   // ---- L-01: Studio opens on real data with depth (rows/rules.csv start_dataset)
   await go(''); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await go(''); await settle(1200);   /* a fresh visitor: nothing remembered */
-  const s0 = await st(); ok(s0.ds === 'wd-year', 'L-01a Studio opens on the world year star (' + s0.ds + ')');
+  const s0 = await st(); ok(s0.ds === 'gw-month', 'L-01a Studio opens on the Gearwell star, the default layer (' + s0.ds + ')');
+  await go('?ds=wd-year'); await settle(1200);   /* the world star still reads its years as years */
   const ticks = await p.evaluate(() => [...document.querySelectorAll('#view text')].map(t => t.textContent).filter(t => /^1,?9[6-9]\d$/.test(t)));
   ok(ticks.length > 0 && ticks.every(t => t.indexOf(',') < 0), 'L-01b years read as years on the time line (' + ticks.slice(0, 3).join(' ') + ')');
 
@@ -100,7 +101,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   // ---- L-10: tall snapshot tables (wd-facts, gw-facts) never silently lock to max year (C108-F01)
   await go('?ds=gw-facts&viz=bar'); await settle(2200);
   const gwf = await p.evaluate(() => ({ total: (SUITE.D['gw-facts'] || []).length, drawn: (SUITE_APP.last().rows || []).length, tf: SUITE_APP.last().timeField }));
-  ok(gwf.total > 5000 && gwf.drawn === gwf.total && !gwf.tf, 'L-10a gw-facts draws all rows without silent first_seen lock (' + gwf.drawn + ' of ' + gwf.total + ')');
+  ok(gwf.total > 2500 && gwf.drawn === gwf.total && !gwf.tf, 'L-10a gw-facts draws all rows without silent first_seen lock (' + gwf.drawn + ' of ' + gwf.total + ')');
   await go('?ds=wd-facts&viz=bar'); await settle(2200);
   const wdf = await p.evaluate(() => ({ total: (SUITE.D['wd-facts'] || []).length, drawn: (SUITE_APP.last().rows || []).length, tf: SUITE_APP.last().timeField }));
   ok(wdf.total > 15000 && wdf.drawn === wdf.total && !wdf.tf, 'L-10b wd-facts draws all rows without silent as_of lock (' + wdf.drawn + ' of ' + wdf.total + ')');

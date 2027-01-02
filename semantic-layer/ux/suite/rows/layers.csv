@@ -1,6 +1,6 @@
 id,order,label,source,tables,about
 world,10,World in numbers,world,,"Real: Gapminder Fast Track and mledoze borders. A star on the country key, a tall side of every series, the dictionary and a border network"
-gearwell,20,Gearwell lite,gearwell,,"Synthetic: 400 robot members of an invented plan. A star on the member key, months and years at their own grain, stays, a tall side and two networks"
+gearwell,5,Gearwell health plan,gearwell,,"Synthetic, and the default layer: 201 robot members of an invented plan with their whole record, in 21 tables. A star on the member key, months and years at their own grains, every claim, emergency visit, stay and nursing-home episode, what built each risk score, joins and changes, facilities and clinicians as a second star, a tall side, two networks, counties, segments and conditions as a snowflake, every claim version, quality chart review, named measures, a dictionary and the gate's holds"
 cedar,30,Cedar Valley health plan,,cv-pop-health|cv-claims,Synthetic: an invented plan's population health by year and its claims by month and service
 grandbend,40,Grand Bend schools,,gb-attendance|gb-grades|gb-students,"The Ed-Fi sample district with seeded synthetic depth: attendance by day, grades by six weeks, students and home internet"
 co2,50,CO2 since 1900,,co2-map|co2-sources,"Real: Our World in Data. CO2 by country every five years, and by region and fuel"

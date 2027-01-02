@@ -13,7 +13,8 @@ fields_page,60,"BEAST round 3: an open folder draws this many chips, then a Show
 qfile_peek,65536,"Judged round (OS04): Query a file reads only this many bytes to learn its columns; the rows load at Run, and only those that pass the query filters"
 thumbs_later_rows,50000,"A dataset with this many rows or more draws the Views tab's thumbnails after the view, one a frame, and keeps each one for that dataset, look and field set. Below it every thumbnail is drawn with the view, as before."
 colour_auto_max,12,"An optional colour shelf fills itself only with a field of this many values or fewer, so a legend can name them (400 robots as 400 colours named nothing)"
-start_dataset,wd-year,"Studio opens on real data with depth: every country and year, seventeen series, regions to colour by (was the thin synthetic school set)"
+start_dataset,gw-month,"Will (2027-01-01): Gearwell, the full semantic layer, is the default for everything except quick-and-easy vizzes and bring-your-own-spreadsheet demos; Studio opens on its star, every member month (was wd-year, the world layer)"
 synthetic_page,https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md,Every mention of synthetic data links to how we make it and the busters it carries (Will 12-18)
 no_scrub_grains,tall,"Tall snapshot tables (wd-facts, gw-facts) carry metadata year columns (as_of, first_seen) that are not the row grain; auto-slicing to the latest year drops 65-97% of facts"
 zone_lead,25,"Will (12-28): an object's options depend on the screen zone it sits in. An option whose heading leads in that zone gains this much, so the zone's own options get the big buttons."
+panel_side,left,"Will (2027-01-01): the panel with the semantic layers, fields and format tabs sits on the left like Tableau, so the layers stop being buried; Look › Panel on the right moves it back"

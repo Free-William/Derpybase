@@ -1,0 +1,10 @@
+key,value,about
+kind:measure,decimal,datatype for a measure field
+kind:time,date,datatype for a time field
+kind:dim,text,datatype for a dimension
+kind:label,text,datatype for a label
+agg:sum,additive,adds across every dimension
+agg:mean,non-additive,averages; never add
+agg:max,semi-additive,the biggest under the mark
+agg:min,semi-additive,the smallest under the mark
+agg:,additive,default when a measure names no aggregation

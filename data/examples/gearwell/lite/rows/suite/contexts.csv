@@ -3,3 +3,7 @@ star,gearwell,The star: members and their months,gw_month_member,Paid per member
 grains,gearwell,Two facts at their own grains,gw_month_member|gw_year_member,"Months and years each meet the member first, each added up to the member before they meet: no fan, no chasm"
 tall,gearwell,Tall facts filter the star,gw_facts_member|gw_month_member,"A key set from the tall side (heart failure, a risk factor present in 2026) semi-joins on the member key"
 network,gearwell,Relatives in the plan,gw_family_member|gw_family_relative,Both ends of a relative link reach the member table
+bills,gearwell,From a month to the bills behind it,gw_month_member|gw_claims_member,"A member month's paid total opens into the claims that make it up, each with its facility, clinician and diagnosis"
+providers,gearwell,Where and who,gw_claims_facility|gw_claims_clinician|gw_ed_facility|gw_episodes_facility,"Claims, emergency visits and episodes meet the facilities and clinicians tables: a second star on the provider side"
+snowflake,gearwell,Members in a snowflake,gw_member_county|gw_member_segment|gw_month_member,"Counties and segments hang off the member dimension as their own tables, so a rate cell or county fact reaches every month without copying it onto each row"
+history,gearwell,What we believed before,gw_versions_claim|gw_claims_member,"A claim's versions sit under the newest one: the bill as first sent, cancelled and replaced"

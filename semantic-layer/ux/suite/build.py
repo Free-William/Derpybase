@@ -280,6 +280,8 @@ def main():
         wrote_chunks.add(cname)
         rows.append(['dataset:' + did, 'data_chunk', 'data-js/' + cname, 'observed'])
         rows.append(['dataset:' + did, 'data_bytes', str(cbytes), 'observed'])
+        if holds_by.get(did) and str(d.get('holds') or '0') == '0':
+            d['holds'] = str(len(holds_by[did]))   # a layer whose holds come from a later build (gearwell trail) counts them here
         if holds_by.get(did):
             hname = 'holds-' + did + '.js'
             htext = ('window.SUITE_LOAD_HOLDS(' + pagekit.js(did, ensure_ascii=False) + ',' +

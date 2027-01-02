@@ -1,0 +1,2 @@
+view,file,about
+v_holds_suite,holds-gearwell.csv,"The gate's holds and notes on the kept robots, as the suite's holds rows (dataset, table, key, field, source_field, value, code, reason)"

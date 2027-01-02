@@ -29,7 +29,7 @@ class ClaimOrigins(unittest.TestCase):
                 self.assertGreater(int(row["line"]), 1)
                 self.assertEqual(list(row.values()), list(map(str, values)))
             # Pin the shipped sample so a loss in both copies cannot pass.
-            self.assertEqual(count, 1181)
+            self.assertEqual(count, 594)   # the 201 robots Studio keeps (lite/rows/sample.csv); 1181 on the full 400
 
 
 if __name__ == "__main__":

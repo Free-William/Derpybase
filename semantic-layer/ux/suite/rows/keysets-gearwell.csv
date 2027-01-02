@@ -5,3 +5,6 @@ gw-relative-hosp,gearwell,A relative in the plan was in hospital,gw-family,membe
 gw-readmit,gearwell,Readmitted within 30 days at least once,gw-stays,member,readmitted=Back within 30 days,From the stays fact: any stay that came back
 gw-frail-high,gearwell,High frailty in any year,gw-facts,member,kind=Frailty; fact=high,From the tall side's frailty rows
 gw-flu,gearwell,Flu shot on record,gw-facts,member,kind=Care event; fact=Flu shot,"Members with a flu shot in the registry or claims, from the tall side"
+gw-ed-pc,gearwell,An ED visit primary care could have treated,gw-ed,member,nyu_class=Primary care could treat,From the emergency visits: the NYU algorithm's biggest share said a doctor's office would do
+gw-hospice,gearwell,Had a hospice episode,gw-episodes,member,kind=Hospice,From the post-acute episodes
+gw-came-back,gearwell,Left the plan and came back,gw-changes,member,change=Came back,From the enrollment story: a second span

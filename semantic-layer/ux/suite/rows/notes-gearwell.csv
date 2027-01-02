@@ -1,0 +1,20 @@
+dataset,target,value,kind,text,came_from
+gw-month,paid,,caveat,"Paid is what the plan side pays or reimburses: Medicare A/B paid and Medicaid paid. Part D drug cost sits in drugs for context only (the drug plan pays it), so it is left out of paid.",answer_key/score_notes.csv (cost)
+gw-month,drugs,,caveat,Shown for context: the drug plan pays it and the drug claims carry no paid amount.,answer_key/score_notes.csv (cost)
+gw-member,risk_score,,caveat,"Diagnoses from service year Y score payment year Y+1; V24 and V28 are each normalized and cut by the MA coding adjustment, then blended (2024 67/33, 2025 33/67, 2026 on V28 only).",answer_key/score_notes.csv (hcc)
+gw-risk,coefficient,,caveat,Coefficients are before normalization and the coding adjustment: their sum is the raw score. Segment comes from the member's status in January of the payment year.,answer_key/score_notes.csv (hcc)
+gw-claims,risk_eligible,,caveat,"Inpatient, outpatient and face-to-face professional visits count; equipment, ambulance, labs and therapy don't. CMS filters by CPT/HCPCS, which is licensed, so stand-in codes carry the flag instead.",answer_key/score_notes.csv (hcc)
+gw-stays,readmitted,,caveat,"Any acute admission within 30 days of a live acute discharge counts; there is no planned-readmission algorithm, so the rate runs a little high.",answer_key/score_notes.csv (readmission)
+gw-stays,lace,,caveat,LACE uses Charlson from the year before admission and ED visits in the 6 months before.,answer_key/score_notes.csv (lace)
+gw-year,charlson,,caveat,"Charlson uses Quan ICD-10 codes with original weights, from diagnoses in the year and the year before.",answer_key/score_notes.csv (comorbidity)
+gw-facts,fact,Chronic condition,caveat,CCW flags use a two-year window (the year and the one before) and the common claim-count rules.,answer_key/score_notes.csv (ccw)
+gw-claims,facility,,blank,A blank here means: a doctor's or supplier's bill with no facility on it.,lite/rows/steps.csv v_claims
+gw-claims,clinician,,blank,A blank here means: a facility bill with no rendering clinician.,lite/rows/steps.csv v_claims
+gw-claims,why,Other diagnosis,value,The first diagnosis is not one of the conditions or ED reasons the plan models.,lite/rows/steps.csv dxmap
+gw-member,death_year,,blank,A blank here means: still living.,lite/rows/steps.csv v_member
+gw-member,nursing_facility,,blank,A blank here means: the robot lives at home.,lite/rows/steps.csv v_member
+gw-episodes,ended,,blank,A blank here means: still there at the end of the data.,lite/rows/steps.csv v_episodes
+gw-ed,nyu_class,,caveat,The NYU ED algorithm gives each diagnosis shares across classes; this shows the biggest one. avoidable_share keeps the fractions.,lite/rows/steps.csv v_ed
+gw-versions,adjustment,Cancel,value,A cancel reverses the original (paid factor -1); a replacement then carries the corrected bill.,answer_key/claim_versions.csv
+gw-member,member,,caveat,"About half the 400-robot sample, kept by a fixed rule (lite/rows/sample.csv), plus every robot with a planted story and its relatives.",lite/rows/sample.csv
+gw-counties,fips,,caveat,Real Ohio county codes so outside county data joins; every place inside them is invented.,spec/counties.csv

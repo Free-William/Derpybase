@@ -70,16 +70,51 @@
   }
 
   /* ---- the trace pane ---- */
-  var ui = { el: null, m: null, k: null, evs: [], months: [], asOf: '', take: store.get('suite.trace.take') || 'tape', order: store.get('suite.trace.order') || 'first', off: {}, timer: null, pick: null, openBeat: null };
+  var ui = { el: null, m: null, k: null, evs: [], months: [], asOf: '', take: store.get('suite.trace.take') || 'tape', off: {}, timer: null, pick: null, order: store.get('suite.trace.order') || 'first', openBeat: null, opening: store.get('suite.trace.open') || 'pullback', dock: store.get('suite.trace.dock') || 'side', pos: store.get('suite.trace.pos') };
+  /* Where the pane sits (Will, 2027-01-01: "the box on the right covers things and can't be moved, closed, or shrunk"):
+     side (docked, the view makes room), float (dragged by its header anywhere, resizable, the view takes the full width),
+     min (a slim tab on the edge; press it to bring the pane back). Remembered as suite.trace.dock. */
+  var DOCKS = ['side', 'float', 'min'];
+  function setDock(d) {
+    if (DOCKS.indexOf(d) < 0) d = 'side'; ui.dock = d; store.set('suite.trace.dock', d); play(d === 'min' ? 'close' : 'morph');
+    if (ui.el) render();
+  }
+  function applyDock(el) {
+    DOCKS.forEach(function (d) { el.classList.toggle('dock-' + d, ui.dock === d); document.body.classList.toggle('trace-' + d, ui.dock === d); });
+    if (ui.dock === 'float' && ui.pos) { el.style.left = ui.pos.x + 'px'; el.style.top = ui.pos.y + 'px'; if (ui.pos.w) el.style.width = ui.pos.w + 'px'; if (ui.pos.h) el.style.height = ui.pos.h + 'px'; el.style.maxHeight = Math.max(180, innerHeight - ui.pos.y - 10) + 'px'; }
+    else { el.style.left = el.style.top = el.style.width = el.style.height = el.style.maxHeight = ''; }
+  }
+  /* drag the pane by its header: it pops out to float where it is dropped, kept inside the window */
+  function dragHead(head, el) {
+    head.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('button,input,a,label')) return;
+      var r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, moved = false;
+      function mv(ev) {
+        if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) < 6) return;
+        if (!moved) { moved = true; if (ui.dock !== 'float') { ui.pos = { x: r.left, y: r.top, w: r.width, h: Math.min(r.height, innerHeight - 80) }; ui.dock = 'float'; store.set('suite.trace.dock', 'float'); applyDock(el); } el.classList.add('dragging'); }
+        var x = Math.max(0, Math.min(innerWidth - 120, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 48, ev.clientY - dy));
+        el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.maxHeight = Math.max(180, innerHeight - y - 10) + 'px'; ui.pos.x = x; ui.pos.y = y;
+      }
+      function up() { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (moved) { el.classList.remove('dragging'); store.set('suite.trace.pos', ui.pos); play('drop'); render(); } }
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
+    head.addEventListener('dblclick', function (e) { if (!e.target.closest('button,input')) setDock(ui.dock === 'float' ? 'side' : 'float'); });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (ui.dock === 'float' && ui.pos && el.isConnected && !el.classList.contains('dragging')) { var r = el.getBoundingClientRect(); if (Math.abs(r.width - (ui.pos.w || 0)) > 2 || Math.abs(r.height - (ui.pos.h || 0)) > 2) { ui.pos.w = Math.round(r.width); ui.pos.h = Math.round(r.height); store.set('suite.trace.pos', ui.pos); } } }); ro.observe(el); }
+  }
+  /* How the view opens beside the tape (Will, 2027-01-01: the first screen of bars was weak; lead with a zoom-out or a summary).
+     rows/traceopen.csv: pullback (start on the robot, pull back to all 400) and summary (a dashboard of just this robot). */
+  function openings() { return (R.traceopen || []).slice().sort(function (a, b) { return a.order - b.order; }); }
+  function openingOf(id) { return openings().filter(function (o) { return o.id === id; })[0] || openings()[0]; }
   function close() {
     if (!ui.el) return; stopRewind();
     var el = ui.el; ui.el = null; ui.m = null; el.classList.add('out'); play('close');
     setTimeout(function () { el.remove(); }, reduce() ? 0 : 220);
-    document.body.classList.remove('tracing', 'trace-tape', 'trace-board');
+    document.body.classList.remove('tracing', 'trace-tape', 'trace-board', 'trace-side', 'trace-float', 'trace-min');
   }
-  function open(m, k, take) {
+  function open(m, k, take, lead) {
     k = k || cfg(); if (!k) return A.toast('This dataset has no recorded road to rewind');
     if (take) ui.take = take;
+    if (lead) ui.opening = lead;
     return loadTrail(k).then(function () {
       var name = resolve(k, m); if (!name) { play('refuse'); A.toast('No trail for ' + m); return; }
       var same = name === ui.m;
@@ -87,7 +122,61 @@
       ui.evs = (S.D[k.trail] || []).filter(function (r) { return r[k.key] === name; });
       ui.months = monthsBetween(ui.evs); ui.asOf = ui.months[ui.months.length - 1] || '';
       render(); play('open');
+      if (lead) return lead_(name, k);
     });
+  }
+  /* put the view the opening names in front of the tape; summary reuses the spin-out dashboard on just this robot */
+  function lead_(m, k) {
+    var o = openingOf(ui.opening); if (!o) return;
+    if (o.mode === 'summary') return spin(m, k, scopes()[0], true);
+    if (!S.byId('datasets', o.ds)) return;
+    var sus = suspectOf(k, m) || {};
+    return S.load(o.ds, { only: true }).then(function () {
+      A.push(); st.ds = o.ds; st.viz = o.viz; st.enc = encOf(o.enc); st.filters = []; st.year = null;
+      st.ext = st.ext || {}; delete st.ext.dash; delete st.ext.agg; delete st.ext.drill; delete st.ext.spun;
+      focus = { id: sus.member_id || m, m: m, played: false };
+      return A.paint(m + ' among every robot: the ring is them');
+    });
+  }
+  /* the camera: start close on the ringed robot, ease back to the whole view (off under reduced motion) */
+  var focus = null;
+  function camera() {
+    var svg = document.getElementById('view'); if (!svg) return; var old = svg.querySelector('.trfocus'); if (old) old.remove(); if (!focus) return;
+    focus.full = (svg.getAttribute('viewBox') || '0 0 800 500').split(' ').map(Number);   /* what the last paint drew: the camera always lands here */
+    var o = openingOf('pullback'), enc = encOf(o && o.enc);
+    if (st.ds !== (o && o.ds) || st.enc.detail !== enc.detail) { focus = null; return; }
+    var mk = [].slice.call(svg.querySelectorAll('circle.mk')).filter(function (n) { return n.getAttribute('data-k') === focus.id; })[0];
+    if (!mk) return;
+    var cx = +mk.getAttribute('cx'), cy = +mk.getAttribute('cy'), r = +mk.getAttribute('r') || 5;
+    var NSs = 'http://www.w3.org/2000/svg', g = document.createElementNS(NSs, 'g'); g.setAttribute('class', 'trfocus'); g.setAttribute('aria-hidden', 'true');
+    var ring = document.createElementNS(NSs, 'circle'); ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', r + 7); g.appendChild(ring);
+    var ring2 = ring.cloneNode(); ring2.setAttribute('class', 'wave'); g.appendChild(ring2);
+    var vb0 = (svg.getAttribute('viewBox') || '0 0 800 500').split(' ').map(Number), W = vb0[2], H = vb0[3];
+    var rows = S.D[(ui.k || {}).suspects] || [], me = rows.filter(function (x) { return x.member_id === focus.id; })[0] || {};
+    var rank = 1 + rows.filter(function (x) { return x.look_closer > (me.look_closer || 0); }).length;
+    var t = document.createElementNS(NSs, 'text'); t.setAttribute('x', cx + (cx > W * 0.7 ? -(r + 12) : r + 12)); t.setAttribute('y', cy - r - 6); t.setAttribute('text-anchor', cx > W * 0.7 ? 'end' : 'start');
+    t.textContent = focus.m + ' · #' + rank + ' of ' + rows.length + ' to look closer'; g.appendChild(t);
+    svg.appendChild(g);
+    if (focus.played) return;
+    /* start once painting has settled (the tape and the stage resize repaint right after the opening), so no frame is lost */
+    clearTimeout(focus.wait); focus.wait = setTimeout(function () { pull(); }, 320);
+  }
+  function pull() {
+    var svg = document.getElementById('view'); if (!focus || focus.played || !svg) return;
+    var mk = [].slice.call(svg.querySelectorAll('circle.mk')).filter(function (n) { return n.getAttribute('data-k') === focus.id; })[0]; if (!mk) return;
+    focus.played = true; if (reduce()) return;
+    var cx = +mk.getAttribute('cx'), cy = +mk.getAttribute('cy'), vb0 = (svg.getAttribute('viewBox') || '0 0 800 500').split(' ').map(Number), W = vb0[2], H = vb0[3];
+    var z = 7, w0 = W / z, h0 = H / z, x0 = Math.max(0, Math.min(W - w0, cx - w0 / 2)), y0 = Math.max(0, Math.min(H - h0, cy - h0 / 2)), t0 = null, last = null, hold = 420, dur = 1500;
+    svg.setAttribute('viewBox', [x0, y0, w0, h0].join(' ')); svg.classList.add('camera');
+    function ease(p) { return 1 - Math.pow(1 - p, 3); }
+    function step(ts) {
+      if (t0 == null) t0 = ts; if (last != null && ts - last > 80) t0 += ts - last - 16; last = ts;   /* a long frame pauses the camera instead of skipping ahead */
+      var p = Math.max(0, Math.min(1, (ts - t0 - hold) / dur)), e = ease(p), v = document.getElementById('view'); if (!v) return;
+      if (focus && focus.full) { W = focus.full[2]; H = focus.full[3]; }
+      v.setAttribute('viewBox', [x0 * (1 - e), y0 * (1 - e), w0 + (W - w0) * e, h0 + (H - h0) * e].map(function (q) { return q.toFixed(2); }).join(' '));
+      if (p < 1) requestAnimationFrame(step); else { v.setAttribute('viewBox', '0 0 ' + W + ' ' + H); v.classList.remove('camera'); play('done'); }
+    }
+    play('wave'); requestAnimationFrame(step);
   }
   function monthsBetween(evs) {   /* every calendar month from the first drop to the last, so the clock moves one drop at a time */
     var ls = evs.map(function (e) { return e.learned; }).filter(function (m) { return /^\d{4}-\d{2}$/.test(m); }).sort(); if (!ls.length) return [];
@@ -169,10 +258,18 @@
     var el = ui.el; el.innerHTML = ''; el.setAttribute('aria-label', 'Where ' + m + ' came from');
     el.className = 'trace take-' + ui.take + (first && !reduce() ? ' in' : '');
     document.body.classList.add('tracing'); document.body.classList.remove('trace-tape', 'trace-board'); document.body.classList.add('trace-' + ui.take);
+    applyDock(el);
+    if (ui.dock === 'min') {   /* the slim tab: the robot's name on the edge, press to bring the pane back */
+      var tab = h('button', 'trmintab', null, el); tab.type = 'button'; tab.title = 'Bring back where ' + m + ' came from'; tab.setAttribute('aria-label', 'Bring back where ' + m + ' came from');
+      h('span', 'trminglyph', '⏪', tab); h('span', 'trminname', m, tab);
+      tab.onclick = function () { setDock('side'); };
+      var tx = h('button', 'trminx', '×', el); tx.type = 'button'; tx.title = 'Close (Esc)'; tx.setAttribute('aria-label', 'Close'); tx.onclick = close;
+      return;
+    }
     ui.beats = beats(ui.evs);
 
     /* header: who, why, and the way to the next patient */
-    var head = h('header', 'trhead', null, el);
+    var head = h('header', 'trhead', null, el); dragHead(head, el); head.title = 'Drag to move · double-click to ' + (ui.dock === 'float' ? 'dock it again' : 'pop it out');
     var bar = h('div', 'trbar', null, head);
     h('small', 'trkick', 'Rewind where it came from', bar);
     var tools = h('div', 'trtools', null, bar);
@@ -181,10 +278,18 @@
       var b = h('button', 'trtake' + (t.id === ui.take ? ' on' : ''), t.glyph + ' ' + t.label, seg); b.type = 'button'; b.title = t.about; b.setAttribute('aria-pressed', t.id === ui.take);
       b.onclick = function () { ui.take = t.id; store.set('suite.trace.take', t.id); play('morph'); render(); };
     });
+    var og = h('span', 'tropen', null, tools); og.setAttribute('role', 'group'); og.setAttribute('aria-label', 'What the view shows beside the tape');
+    openings().forEach(function (o) {
+      var b = h('button', 'tropenb' + (o.id === ui.opening ? ' on' : ''), o.glyph + ' ' + o.label, og); b.type = 'button'; b.title = o.about; b.setAttribute('aria-pressed', o.id === ui.opening);
+      b.onclick = function () { ui.opening = o.id; store.set('suite.trace.open', o.id); play('morph'); render(); lead_(ui.m, ui.k); };
+    });
     var sp = h('button', 'trspin', '✦ Spin out', tools); sp.type = 'button'; sp.title = 'Spin out a layer: a key flag around this patient and a dashboard of every table and its trail on just them'; sp.onclick = function () { spinCard(m, k, el); };
     var ask = h('button', 'trask', 'Ask your AI', tools); ask.type = 'button'; ask.title = 'Copy a question about this patient’s road, with the events, for any AI you use';
     ask.onclick = function () { copyQuestion(m, sus); };
-    var x = h('button', 'trx', '×', tools); x.type = 'button'; x.title = 'Close (Esc)'; x.setAttribute('aria-label', 'Close'); x.onclick = close;
+    var dk = h('span', 'trdock', null, tools); dk.setAttribute('role', 'group'); dk.setAttribute('aria-label', 'Where the pane sits');
+    var mn = h('button', 'trdockb trshrink', '▁', dk); mn.type = 'button'; mn.title = 'Shrink to a tab on the edge (the view gets the room)'; mn.setAttribute('aria-label', 'Shrink the pane'); mn.onclick = function () { setDock('min'); };
+    var fl = h('button', 'trdockb trpop', ui.dock === 'float' ? '⇥' : '⧉', dk); fl.type = 'button'; fl.title = ui.dock === 'float' ? 'Dock it back on the side' : 'Pop it out: drag it anywhere and resize it'; fl.setAttribute('aria-label', fl.title); fl.onclick = function () { setDock(ui.dock === 'float' ? 'side' : 'float'); };
+    var x = h('button', 'trx', '×', dk); x.type = 'button'; x.title = 'Close (Esc)'; x.setAttribute('aria-label', 'Close'); x.onclick = close;
 
     var who = h('div', 'trwho', null, head), rk = ranked(), at = rk.indexOf(m);
     var pv = h('button', 'trprev', '‹', who); pv.type = 'button'; pv.disabled = at <= 0; pv.title = 'The patient ranked just above (←)'; pv.setAttribute('aria-label', 'Previous patient');
@@ -427,14 +532,14 @@
     });
   }
   function encOf(s) { var e = {}; String(s || '').split(';').forEach(function (kv) { var p = kv.split('='); if (p.length === 2) e[p[0].trim()] = p[1].trim(); }); return e; }
-  function spin(m, k, scope) {
+  function spin(m, k, scope, keep) {   /* keep: the tape stays open (the summary opening) */
     var keys = keysFor(k, m, scope), label = 'Around ' + m + (scope.via ? ' (' + scope.label.toLowerCase() + ')' : '');
     var flag = { id: 'spin-' + Date.now().toString(36), source: k.source, label: label, from: k.member_table, key: k.key, where: '', about: 'Spun out from the trace of ' + m + ': ' + scope.about + '. Kept in this browser as a proposed flag', origin: 'proposed', keys: keys };
     var mine = store.get('suite.keysets.mine') || []; mine.push(flag); store.set('suite.keysets.mine', mine.slice(-40));
     var fl = ['key', k.key, flag.id, keys, label];
     var sheets = (R.spinsheets || []).slice().sort(function (a, b) { return a.order - b.order; }).filter(function (s) { return S.byId('datasets', s.ds) && S.byId('viz', s.viz); }).map(function (s) { return { ds: s.ds, viz: s.viz, enc: encOf(s.enc), agg: {}, name: s.title }; });
     if (!sheets.length) return A.toast('No sheets to spin out');
-    close();
+    if (!keep) close();
     var need = sheets.map(function (s) { return s.ds; });
     return S.load(need, { only: true }).then(function () {
       A.push();
@@ -443,8 +548,8 @@
       var fil = {}; sheets.forEach(function (s) { fil[s.ds] = [fl]; });
       st.ext.dash = { on: 1, sheets: sheets, active: 0, act: 'filter', sel: null, fil: fil };
       st.ext.spun = { label: label, n: keys.length, m: m, flag: flag.id, scope: scope.id };
-      play('done');
-      return A.paint('Spun out: ' + label + ' · ' + keys.length + ' patient' + (keys.length > 1 ? 's' : '') + ' across ' + sheets.length + ' tables, the trail included');
+      play('done'); focus = null;
+      return A.paint((keep ? 'A summary of ' + m + ': ' : 'Spun out: ') + label + ' · ' + keys.length + ' patient' + (keys.length > 1 ? 's' : '') + ' across ' + sheets.length + ' tables, the trail included');
     });
   }
 
@@ -495,13 +600,13 @@
     var u = h('button', 'dchip', 'Back', b); u.type = 'button'; u.title = 'Undo the spin-out'; u.onclick = function () { A.undo(); };
   }
   var qs = (function () { try { return new URLSearchParams(A.search0 || location.search); } catch (e) { return null; } })();
-  var fromLink = qs && (qs.get('trace') ? { t: 'trace', m: qs.get('trace'), take: qs.get('take') } : qs.get('spinout') ? { t: 'spin', m: qs.get('spinout'), scope: qs.get('scope') } : null);
+  var fromLink = qs && (qs.get('trace') ? { t: 'trace', m: qs.get('trace'), take: qs.get('take'), lead: qs.get('open') } : qs.get('spinout') ? { t: 'spin', m: qs.get('spinout'), scope: qs.get('scope') } : null);
   function afterPaint() {
-    lookCloser(); banner();
+    lookCloser(); banner(); camera();
     if (fromLink) {
       var l = fromLink; fromLink = null; var k = cfg() || (R.tracesrc || [])[0];
       if (!k) return;
-      if (l.t === 'trace') open(l.m, k, l.take === 'board' || l.take === 'tape' ? l.take : null);
+      if (l.t === 'trace') open(l.m, k, l.take === 'board' || l.take === 'tape' ? l.take : null, l.lead === 'none' ? null : (openingOf(l.lead) || {}).id || ui.opening);   /* &open=pullback|summary|none */
       else loadTrail(k).then(function () { var m = resolve(k, l.m); if (m) spin(m, k, scopes().filter(function (s) { return s.id === l.scope; })[0] || scopes()[0]); });
     }
     if (ui.el && ui.k && cfg() !== ui.k && !(st.ext && st.ext.spun)) { /* a dataset of another source: the tape stays open until closed */ }

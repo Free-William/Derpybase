@@ -4,3 +4,10 @@ gw-member,Plan,county,member
 gw-month,Calendar,year,month
 gw-facts,Facts,kind,fact
 gw-care,Care team,role,care_team
+gw-claims,Calendar,year,month
+gw-claims,Where,setting,facility_kind
+gw-claims,Where,facility_kind,facility
+gw-risk,Score,part,factor
+gw-ed,Calendar,year,month
+gw-versions,Calendar,year,delivered
+gw-segments,Plan,living,segment

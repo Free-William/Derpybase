@@ -1,0 +1,5 @@
+rule,value,about
+keep_percent,45,"Will (2027-01-02): fewer robots, more objects. Keep a fixed 45% of members, picked by the first four hex digits of md5(member_id) mod 100, so the same robots stay on every rebuild"
+keep_reality,1,Always keep every robot with a planted reality case (impossible-together records) so the trace and the suspects table keep their stories
+keep_story,1,Always keep every robot with a written story (story_facts)
+keep_relatives,1,"Also keep the relatives in the plan of every robot with a planted story or reality case, so spinning out a layer around one still finds its family"

@@ -75,7 +75,15 @@ def main():
     f = rows('suite/fields.csv')
     write(os.path.join(rd, 'fields-gearwell.csv'), ['dataset', 'field', 'kind', 'label', 'unit', 'about', 'source_field', 'synthetic', 'agg'],
           [[r['dataset'], r['field'], r['kind'], r['label'], r['unit'], r['about'], r['source_field'], '1', r['agg']] for r in f])
-    for name in ('drill', 'relations', 'sources', 'contexts', 'keysets'):
+    # the dictionary: one term per field, its datatype and additivity from rows/suite/term_map.csv
+    tm = {r['key']: r['value'] for r in rows('suite/term_map.csv')}
+    grain = {t['id']: t['grain'] for t in tables}
+    write(os.path.join(rd, 'terms-gearwell.csv'),
+          ['dataset', 'field', 'name', 'role', 'entity', 'grain', 'additivity', 'datatype', 'unit', 'origin', 'approval', 'meaning', 'came_from'],
+          [[r['dataset'], r['field'], r['label'], r['kind'], r['dataset'][3:], grain.get(r['dataset'], ''),
+            tm.get('agg:' + r['agg'], '') if r['kind'] == 'measure' else '', tm.get('kind:' + r['kind'], 'text'), r['unit'],
+            'invented', 'proposed', r['about'], 'data/examples/gearwell: ' + r['source_field']] for r in f])
+    for name in ('drill', 'relations', 'sources', 'contexts', 'keysets', 'measures', 'notes', 'edges'):
         src = rows('suite/' + name + '.csv')
         write(os.path.join(rd, name + '-gearwell.csv'), list(src[0]), [list(r.values()) for r in src])
 

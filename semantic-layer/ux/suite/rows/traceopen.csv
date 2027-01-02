@@ -1,0 +1,3 @@
+id,order,label,glyph,mode,ds,viz,enc,about
+pullback,1,Pull back,◎,pullback,gw-suspects,scatter,x=events;y=look_closer;detail=member_id,"The view starts close on the robot, then pulls back to all 201 robots placed by what happened on their road, with this one ringed. The tape stays open beside it"
+summary,2,Summary,▦,summary,,,,"The view opens as a dashboard of just this robot: money by month, the road by drop, stays, everything known, who they are linked to and the look-closer score. The tape stays open beside it"

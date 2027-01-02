@@ -1,5 +1,13 @@
 step,about,sql
-m,members of the sample with their labels,"CREATE TABLE m AS SELECT mb.*, mb.first_name || ' ' || mb.last_name || ' (' || mb.model || ')' AS robot FROM members mb"
+m,"the robots Studio keeps (rows/sample.csv: a fixed share plus every robot with a planted story), with their labels","CREATE TABLE m AS SELECT mb.*, mb.first_name || ' ' || mb.last_name || ' (' || mb.model || ')' AS robot FROM members mb
+WHERE ('0x' || substr(md5(mb.member_id), 1, 4))::INTEGER % 100 < (SELECT CAST(value AS INTEGER) FROM sample WHERE rule = 'keep_percent')
+  OR ((SELECT value FROM sample WHERE rule = 'keep_reality') = '1' AND mb.member_id IN (SELECT member_id FROM reality_planted))
+  OR ((SELECT value FROM sample WHERE rule = 'keep_story') = '1' AND mb.member_id IN (SELECT member_id FROM story_facts))
+  OR ((SELECT value FROM sample WHERE rule = 'keep_relatives') = '1' AND mb.member_id IN (
+    SELECT h.member_id FROM relatives r JOIN households h ON h.person_id = r.relative_id
+    WHERE r.member_id IN (SELECT member_id FROM reality_planted UNION SELECT member_id FROM story_facts)
+    UNION SELECT r.member_id FROM relatives r JOIN households h ON h.person_id = r.relative_id
+    WHERE h.member_id IN (SELECT member_id FROM reality_planted UNION SELECT member_id FROM story_facts)))"
 last_year,each member's newest year in the member-year table,CREATE TABLE ly AS SELECT * FROM member_year QUALIFY row_number() OVER (PARTITION BY member_id ORDER BY year DESC) = 1
 rel,"relatives as member-to-member links, both ways (households map each relative to the member they are)","CREATE TABLE rel AS SELECT r.member_id AS a, h.member_id AS b, r.relationship, r.valid_from, coalesce(r.valid_to, '') AS valid_to
 FROM relatives r JOIN households h ON h.person_id = r.relative_id WHERE h.member_id <> r.member_id
@@ -68,3 +76,100 @@ FROM m JOIN clinicians cl ON cl.clinician_id = m.pcp_clinician LEFT JOIN countie
 UNION ALL SELECT m.robot, f.name, 'Home hospital', co.county, 1 FROM m JOIN facilities f ON f.facility_id = m.home_hospital LEFT JOIN counties co ON co.fips = m.county_fips
 UNION ALL SELECT m.robot, f.name, 'Nursing home', co.county, 1 FROM m JOIN facilities f ON f.facility_id = m.nursing_facility LEFT JOIN counties co ON co.fips = m.county_fips
 ORDER BY 1, 3"
+dxmap,"each diagnosis code the spec names, with the condition or ED reason it stands for (first label wins)","CREATE TABLE dxmap AS SELECT dx, first(label ORDER BY pri) AS label FROM (
+  SELECT unnest(string_split(icd10, '|')) AS dx, label, 1 AS pri FROM conditions
+  UNION ALL SELECT unnest(string_split(dx, '|')), label, 2 FROM ed_reasons) GROUP BY dx"
+v_claims,"one row per claim (the newest version): the plan's own bill of every service, with setting, where, who and why","CREATE VIEW v_claims AS SELECT m.robot AS member, c.claim_id AS claim,
+  CASE c.type WHEN 'PB' THEN 'Doctors' WHEN 'DME' THEN 'Equipment' WHEN 'OP' THEN 'Outpatient' WHEN 'IP' THEN 'Hospital'
+    WHEN 'SNF' THEN 'Nursing home' WHEN 'HH' THEN 'Home health' WHEN 'HOSPICE' THEN 'Hospice' ELSE c.type END AS setting,
+  c.""from"" AS service_date, substr(c.""from"", 1, 7) AS month, substr(c.""from"", 1, 4) AS year,
+  coalesce(f.name, '') AS facility, coalesce(fk.label, '') AS facility_kind,
+  coalesce(cl.first_name || ' ' || cl.last_name || ', ' || cl.credential, '') AS clinician, coalesce(sp.label, '') AS specialty,
+  coalesce(sv.label, c.code, c.drg, '') AS service, split_part(c.dx, ' ', 1) AS dx, coalesce(dm.label, 'Other diagnosis') AS why,
+  CASE c.risk_eligible WHEN '1' THEN 'Counts for risk' ELSE 'Does not count' END AS risk_eligible,
+  TRY_CAST(c.allowed AS DOUBLE) AS allowed, TRY_CAST(c.paid AS DOUBLE) AS paid, 1 AS claims
+FROM claims c JOIN m ON m.member_id = c.member_id
+LEFT JOIN facilities f ON f.facility_id = c.facility_id LEFT JOIN facility_kinds fk ON fk.kind = f.kind
+LEFT JOIN clinicians cl ON cl.clinician_id = c.clinician_id LEFT JOIN specialties sp ON sp.spec_code = cl.specialty_code AND sp.role = cl.role
+LEFT JOIN (SELECT code, first(label) AS label FROM services GROUP BY code) sv ON sv.code = c.code LEFT JOIN dxmap dm ON dm.dx = split_part(c.dx, ' ', 1) ORDER BY 1, 4"
+v_ed,"one row per emergency visit: where, why, and the NYU algorithm's split of how avoidable it was","CREATE VIEW v_ed AS SELECT m.robot AS member, e.date AS visited, substr(e.date, 1, 7) AS month, substr(e.date, 1, 4) AS year,
+  coalesce(f.name, e.facility) AS hospital, coalesce(dm.label, 'Other reason') AS reason, e.principal_dx AS dx,
+  CASE e.observation WHEN '1' THEN 'Kept for observation' ELSE 'Sent home' END AS outcome,
+  CASE e.admitted_elsewhere WHEN '1' THEN 'Admitted elsewhere' ELSE '' END AS admitted_elsewhere,
+  CASE greatest(TRY_CAST(e.nyu_non_emergent AS DOUBLE), TRY_CAST(e.nyu_emergent_pc_treatable AS DOUBLE), TRY_CAST(e.nyu_ed_care_preventable AS DOUBLE),
+      TRY_CAST(e.nyu_ed_care_not_preventable AS DOUBLE), TRY_CAST(e.nyu_injury AS DOUBLE), TRY_CAST(e.nyu_psych AS DOUBLE), TRY_CAST(e.nyu_alcohol AS DOUBLE), TRY_CAST(e.nyu_drug AS DOUBLE))
+    WHEN NULL THEN 'Unclassified'
+    WHEN TRY_CAST(e.nyu_non_emergent AS DOUBLE) THEN 'Not an emergency'
+    WHEN TRY_CAST(e.nyu_emergent_pc_treatable AS DOUBLE) THEN 'Primary care could treat'
+    WHEN TRY_CAST(e.nyu_ed_care_preventable AS DOUBLE) THEN 'Preventable emergency'
+    WHEN TRY_CAST(e.nyu_ed_care_not_preventable AS DOUBLE) THEN 'Real emergency'
+    WHEN TRY_CAST(e.nyu_injury AS DOUBLE) THEN 'Injury' ELSE 'Mental health or substance' END AS nyu_class,
+  round(coalesce(TRY_CAST(e.nyu_non_emergent AS DOUBLE), 0) + coalesce(TRY_CAST(e.nyu_emergent_pc_treatable AS DOUBLE), 0), 3) AS avoidable_share,
+  TRY_CAST(e.paid AS DOUBLE) AS paid, 1 AS visits
+FROM ed_visits e JOIN m ON m.member_id = e.member_id LEFT JOIN facilities f ON f.facility_id = e.facility
+LEFT JOIN dxmap dm ON dm.dx = e.principal_dx ORDER BY 1, 2"
+v_episodes,"one row per post-acute episode: nursing home, rehab, hospice or long-term hospital, how long and how it ended","CREATE VIEW v_episodes AS SELECT m.robot AS member, p.episode_id AS episode, coalesce(fk.label, p.kind) AS kind,
+  coalesce(f.name, p.facility) AS facility, p.start AS started, substr(p.start, 1, 4) AS year, coalesce(p.""end"", '') AS ended,
+  TRY_CAST(p.days AS INTEGER) AS days, TRY_CAST(p.interim_claims AS INTEGER) AS interim_claims,
+  CASE p.end_status WHEN '01' THEN 'Home' WHEN '02' THEN 'Another hospital' WHEN '03' THEN 'Nursing home' WHEN '06' THEN 'Home with care'
+    WHEN '20' THEN 'Died' WHEN '30' THEN 'Still there' WHEN '40' THEN 'Died (hospice)' WHEN '41' THEN 'Died (hospice)' WHEN '50' THEN 'Hospice at home'
+    WHEN '51' THEN 'Hospice in a facility' ELSE coalesce(p.end_status, '') END AS went_to,
+  p.note, 1 AS episodes
+FROM episodes p JOIN m ON m.member_id = p.member_id LEFT JOIN facilities f ON f.facility_id = p.facility
+LEFT JOIN facility_kinds fk ON fk.kind = p.kind ORDER BY 1, 5"
+v_risk,"one row per member, payment year and risk factor: what built each risk score and by how much","CREATE VIEW v_risk AS SELECT m.robot AS member, h.payment_year, h.dx_year, h.model,
+  CASE h.factor_kind WHEN 'hcc' THEN 'Condition (HCC)' WHEN 'demographic' THEN 'Age and sex' WHEN 'interaction' THEN 'Interaction'
+    WHEN 'count' THEN 'Count of conditions' WHEN 'disabled' THEN 'Disability' WHEN 'enrollment' THEN 'Enrollment status' ELSE h.factor_kind END AS part,
+  CASE WHEN coalesce(h.label, '') <> '' THEN h.label WHEN h.factor_kind = 'demographic' THEN 'Age and sex' WHEN h.factor_kind = 'count' THEN 'Count of conditions'
+    WHEN h.factor_kind = 'interaction' THEN 'Interaction ' || coalesce(h.factor, '') ELSE h.factor_kind || ' ' || coalesce(h.factor, '') END AS factor,
+  TRY_CAST(h.coefficient AS DOUBLE) AS coefficient
+FROM hcc_detail h JOIN m ON m.member_id = h.member_id ORDER BY 1, 2"
+v_changes,"one row per change in a member's story: joined, left, changed segment or dual status","CREATE VIEW v_changes AS SELECT m.robot AS member, x.month, substr(x.month, 1, 4) AS year, x.change, x.was, x.became, 1 AS changes FROM (
+  SELECT member_id, month, CASE kind WHEN 'segment' THEN 'Changed segment' WHEN 'dual_status' THEN 'Changed dual status' ELSE kind END AS change,
+    coalesce(sa.label, s.""from"") AS was, coalesce(sb.label, s.""to"") AS became
+  FROM status_changes s LEFT JOIN segments sa ON sa.segment = s.""from"" AND s.kind = 'segment' LEFT JOIN segments sb ON sb.segment = s.""to"" AND s.kind = 'segment'
+  UNION ALL SELECT member_id, start_month, CASE span WHEN '1' THEN 'Joined' ELSE 'Came back' END, '', '' FROM enrollment_spans
+  UNION ALL SELECT member_id, end_month, 'Left the plan', '', '' FROM enrollment_spans WHERE coalesce(end_month, '') <> ''
+) x JOIN m ON m.member_id = x.member_id ORDER BY 1, 2"
+v_facilities,"one row per facility: kind, county, size, network status and how much of the plan's care it gave","CREATE VIEW v_facilities AS SELECT f.name AS facility, coalesce(fk.label, f.kind) AS kind, coalesce(co.county, f.county_fips) AS county,
+  TRY_CAST(f.beds AS INTEGER) AS beds, f.ownership, CASE f.in_network WHEN '1' THEN 'In network' ELSE 'Out of network' END AS network,
+  CASE WHEN coalesce(f.chow_month, '') <> '' THEN 'Changed owner ' || f.chow_month ELSE '' END AS owner_change,
+  (SELECT count(*) FROM claims c JOIN m ON m.member_id = c.member_id WHERE c.facility_id = f.facility_id) AS claims,
+  (SELECT count(DISTINCT c.member_id) FROM claims c JOIN m ON m.member_id = c.member_id WHERE c.facility_id = f.facility_id) AS members,
+  (SELECT round(sum(TRY_CAST(c.paid AS DOUBLE)), 2) FROM claims c JOIN m ON m.member_id = c.member_id WHERE c.facility_id = f.facility_id) AS paid
+FROM facilities f LEFT JOIN facility_kinds fk ON fk.kind = f.kind LEFT JOIN counties co ON co.fips = f.county_fips ORDER BY 1"
+v_clinicians,"one row per clinician: specialty, role, group, and how many robots and bills they account for","CREATE VIEW v_clinicians AS SELECT cl.first_name || ' ' || cl.last_name || ', ' || cl.credential AS clinician, coalesce(sp.label, cl.specialty_code) AS specialty,
+  cl.role, coalesce(f.name, '') AS practice, CASE WHEN cl.npi_as_sent <> cl.true_npi THEN 'Sent a wrong NPI' ELSE '' END AS npi_check,
+  (SELECT count(*) FROM m mb WHERE mb.pcp_clinician = cl.clinician_id) AS pcp_members,
+  (SELECT count(*) FROM claims c JOIN m ON m.member_id = c.member_id WHERE c.clinician_id = cl.clinician_id) AS claims,
+  (SELECT count(DISTINCT c.member_id) FROM claims c JOIN m ON m.member_id = c.member_id WHERE c.clinician_id = cl.clinician_id) AS members,
+  (SELECT round(sum(TRY_CAST(c.paid AS DOUBLE)), 2) FROM claims c JOIN m ON m.member_id = c.member_id WHERE c.clinician_id = cl.clinician_id) AS paid
+FROM clinicians cl LEFT JOIN specialties sp ON sp.spec_code = cl.specialty_code AND sp.role = cl.role LEFT JOIN facilities f ON f.facility_id = cl.group_facility_id ORDER BY 1"
+v_versions,"one row per version of a claim as the plan received it: originals, cancels and replacements, with when each landed","CREATE VIEW v_versions AS SELECT m.robot AS member, v.claim_id AS claim, TRY_CAST(v.version AS INTEGER) AS version,
+  CASE v.adjustment_type WHEN '0' THEN 'Original' WHEN '1' THEN 'Cancel' WHEN '2' THEN 'Replacement' ELSE v.adjustment_type END AS adjustment,
+  v.load_date AS loaded, v.delivery_month AS delivered, substr(v.delivery_month, 1, 4) AS year,
+  TRY_CAST(v.paid_factor AS DOUBLE) AS paid_factor,
+  CASE WHEN v.claim_id IN (SELECT claim_id FROM claim_versions WHERE adjustment_type <> '0') THEN 'Changed after the fact' ELSE 'Never changed' END AS chain,
+  1 AS versions
+FROM claim_versions v JOIN m ON m.member_id = v.member_id ORDER BY 1, 2, 3"
+v_quality,"one row per chart pulled for the depression-screening measure: which robot, which year, what the chart showed","CREATE VIEW v_quality AS SELECT m.robot AS member, q.measure, q.year, TRY_CAST(q.seq AS INTEGER) AS sample_order,
+  TRY_CAST(q.months_enrolled AS INTEGER) AS months_enrolled,
+  CASE q.finding WHEN 'screening found' THEN 'Screening found' WHEN 'no screening found' THEN 'No screening found' WHEN 'chart not received' THEN 'Chart not received' ELSE q.finding END AS finding,
+  CASE q.finding WHEN 'screening found' THEN 1 ELSE 0 END AS met, 1 AS charts
+FROM chart_sample q JOIN m ON m.member_id = q.member_id ORDER BY 1, 3"
+v_counties,"one row per county: the plan's share of robots there, and what the kept robots cost","CREATE VIEW v_counties AS SELECT co.county, co.fips, co.zip3, TRY_CAST(co.share AS DOUBLE) AS planned_share,
+  (SELECT count(*) FROM m WHERE m.county_fips = co.fips) AS members,
+  (SELECT round(sum(TRY_CAST(y.total_paid AS DOUBLE)), 2) FROM member_year y JOIN m ON m.member_id = y.member_id WHERE m.county_fips = co.fips) AS paid,
+  (SELECT sum(TRY_CAST(y.member_months AS INTEGER)) FROM member_year y JOIN m ON m.member_id = y.member_id WHERE m.county_fips = co.fips) AS member_months
+FROM counties co ORDER BY 1"
+v_segments,"one row per eligibility segment (rate cell): who is in it, what Medicaid and Medicare pay for it, and its risk multipliers","CREATE VIEW v_segments AS SELECT sg.label AS segment, sg.segment AS code, sg.medicaid_rate_cell AS rate_cell,
+  CASE sg.institutional WHEN '1' THEN 'In a facility' ELSE 'At home' END AS living,
+  TRY_CAST(rc.medicaid_pmpm_2022 AS DOUBLE) AS medicaid_rate_2022, TRY_CAST(rc.medicare_base_pmpm_2022 AS DOUBLE) AS medicare_base_2022,
+  TRY_CAST(rc.trend AS DOUBLE) AS trend, TRY_CAST(sg.ip_mult AS DOUBLE) AS hospital_multiplier, TRY_CAST(sg.ed_mult AS DOUBLE) AS ed_multiplier,
+  (SELECT count(*) FROM m WHERE m.segment_last = sg.segment) AS members, sg.about
+FROM segments sg LEFT JOIN rate_cells rc ON rc.segment = sg.segment ORDER BY 1"
+v_conditions,"one row per chronic condition the plan models: its diagnosis codes, how much it raises use and risk, the drugs and equipment it brings","CREATE VIEW v_conditions AS SELECT c.label AS condition, c.cond AS code, replace(c.icd10, '|', ' ') AS icd10_codes,
+  TRY_CAST(c.ip_rr AS DOUBLE) AS hospital_risk, TRY_CAST(c.ed_rr AS DOUBLE) AS ed_risk, TRY_CAST(c.snf_rr AS DOUBLE) AS nursing_risk,
+  TRY_CAST(c.death_rr AS DOUBLE) AS death_risk, coalesce(c.rx_class, '') AS medicines, coalesce(c.dme, '') AS equipment_code,
+  (SELECT count(*) FROM m WHERE list_contains(string_split(coalesce(m.conditions, ''), ' '), c.cond)) AS members
+FROM conditions c ORDER BY 1"

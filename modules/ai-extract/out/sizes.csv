@@ -1,0 +1,6 @@
+recipe,bytes,budget,fits,approx_tokens
+finance,10894,12000,yes,2723
+cohorts,10019,12000,yes,2504
+lineage,10228,12000,yes,2557
+full,23328,40000,yes,5832
+(schema arm),6513,,,1627

@@ -6,7 +6,7 @@ How the assistants work, remember and check each other. 10 features, each with i
 
 ## The switchboard: the village
 
-<img src="../images/switchboard.gif" width="720" alt="A night of the team's messages replays over the village: each home and the square, with each member standing where its work is and saying what it last said.">
+<img src="../images/switchboard.gif" width="720" alt="A night of the team&#x27;s messages replays over the village: each home and the square, with each member standing where its work is and saying what it last said.">
 
 **A night of the team's messages replays over the village: each home and the square, with each member standing where its work is and saying what it last said.**
 
@@ -18,7 +18,7 @@ Read more: PR 56 · added 2026-12-04
 
 ## Two boxes, one store
 
-<img src="../images/switchboard-boxes.gif" width="720" alt="As the bus replays, each member's pulse, permanent store and play time fill in across the two machines and the members who reach the bus from anywhere, and every batch lands as a dot on the bus.">
+<img src="../images/switchboard-boxes.gif" width="720" alt="As the bus replays, each member&#x27;s pulse, permanent store and play time fill in across the two machines and the members who reach the bus from anywhere, and every batch lands as a dot on the bus.">
 
 **As the bus replays, each member's pulse, permanent store and play time fill in across the two machines and the members who reach the bus from anywhere, and every batch lands as a dot on the bus.**
 
@@ -30,7 +30,7 @@ Read more: PR 56 · added 2026-12-04
 
 ## AI process and memory
 
-<img src="../images/ai-process-memory.gif" width="720" alt="Session 1 numbers a plan with a check on each step and stops at step 3 when East Calder's file is refused; three rows join the memory, and a fresh Session 2 reads them and passes.">
+<img src="../images/ai-process-memory.gif" width="720" alt="Session 1 numbers a plan with a check on each step and stops at step 3 when East Calder&#x27;s file is refused; three rows join the memory, and a fresh Session 2 reads them and passes.">
 
 **Session 1 numbers a plan with a check on each step and stops at step 3 when East Calder's file is refused; three rows join the memory, and a fresh Session 2 reads them and passes.**
 
@@ -44,7 +44,7 @@ Read more: [DERPYBase in brief: How an AI should work with DERPYBase (spec 15, P
 
 > **In review, PR 348.** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/process-forest.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
+<img src="../images/process-forest.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families&#x27; checks and our human&#x27;s go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
 
 **Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.**
 
@@ -58,7 +58,7 @@ Read more: [Decision forks](../../modules/forks/README.md) · added 2026-12-15
 
 > **In review, PR 348.** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/process-forest-inline.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
+<img src="../images/process-forest-inline.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families&#x27; checks and our human&#x27;s go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
 
 **Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.**
 
@@ -114,7 +114,7 @@ Read more: [How we work, and how we check ourselves](../03-how-we-work.md) · ad
 
 **Things made of data as mostly rows, how little code it takes, seven weeks drawn to scale, the 28 pull requests of December 2, December 3 to 7 as Studio launched and outside reviewers went through it, the week after with hostile readers, the rigor numbers, and the mistakes the checks caught.**
 
-Every dot is a real pull request, dated in UTC. The speed sits next to its evidence: 1,968 of 1,972 deliberate breaks caught across thirty-three suites, 300 hard kills mid-write with no broken store, and the real Power BI and Tableau Desktop runs.
+Every dot is a real pull request, dated in UTC. The speed sits next to its evidence: 2,046 of 2,050 deliberate breaks caught across thirty-three suites, 300 hard kills mid-write with no broken store, and the real Power BI and Tableau Desktop runs.
 
 Built with: An illustration, hand-built.
 
@@ -122,7 +122,7 @@ Read more: [The story so far](../22-the-story-so-far.md) · added 2026-12-03
 
 ## Status as an evidence ladder
 
-<img src="../images/evidence-ladder.gif" width="720" alt="The project's own status replays: each thing built climbs from proposed to built, run by its owner, checked independently and opened in the target tool, only as far as its evidence rows carry it.">
+<img src="../images/evidence-ladder.gif" width="720" alt="The project&#x27;s own status replays: each thing built climbs from proposed to built, run by its owner, checked independently and opened in the target tool, only as far as its evidence rows carry it.">
 
 **The project's own status replays: each thing built climbs from proposed to built, run by its owner, checked independently and opened in the target tool, only as far as its evidence rows carry it.**
 

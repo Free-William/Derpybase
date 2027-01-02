@@ -23,14 +23,18 @@ const M = [
   ['flow_rows.js', 'blank setting becomes a node', 'if (isNull(v)) { if (role === attr) noNode++; return null; }', ''],
   ['flow_rows.js', 'claim lines counted as claims', 'if (chain != null && byChain.has(chain))', 'if (false)'],
 ];
+const {verdict, why, baseline} = require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'mut_verdict.js'));
+const run = () => spawnSync('node', [path.join(__dirname, 'test_flows.js')], {env: Object.assign({}, process.env, {FLOWS_HOST: 'tableau', FLOW_ROWS_JS: path.join(DIST, 'flow_rows.js')}), encoding: 'utf8', timeout: 300000});
+const no = baseline(run());
+if (no) { console.log('BASELINE', no); process.exit(2); }
 let survived = 0, stale = 0;
 for (const [file, name, from, to] of M) {
   const f = path.join(DIST, file), src = fs.readFileSync(f, 'utf8');
   if (!src.includes(from)) { console.log('STALE', name); stale++; continue; }
   fs.writeFileSync(f, src.replace(from, to));
   try {
-    const r = spawnSync('node', [path.join(__dirname, 'test_flows.js')], {env: Object.assign({}, process.env, {FLOWS_HOST: 'tableau', FLOW_ROWS_JS: path.join(DIST, 'flow_rows.js')}), encoding: 'utf8'});
-    if (r.status === 0) { console.log('SURVIVED', name); survived++; } else console.log('caught  ', name);
+    const r = run(), v = verdict(r);
+    if (v !== 'caught') { console.log(v, name, why(r)); survived++; } else console.log('caught  ', name);
   } finally { fs.writeFileSync(f, src); }
 }
 console.log(`${M.length - survived - stale}/${M.length} mutations caught`);

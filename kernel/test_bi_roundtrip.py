@@ -12,6 +12,7 @@ None of these opens a file in Power BI Desktop or Tableau Desktop. See docs/14-s
 import io
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import sqlite3
@@ -34,7 +35,7 @@ STUDIO = os.path.join(HERE, "..", "semantic-layer", "ux", "studio.html")
 
 
 def studio_model():
-    h = open(STUDIO, encoding="utf-8").read()
+    h = Path(STUDIO).read_text(encoding="utf-8")
     return json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', h, re.S).group(1))
 
 
@@ -317,8 +318,32 @@ class RoundTrips(unittest.TestCase):
 
 
 class Imports(unittest.TestCase):
+    def test_native_categories_and_key_survive_bim_and_tmdl_import(self):
+        model = {"name": "Demo", "relationships": [], "tables": [{
+            "name": "Calendar", "data_category": "Time",
+            "columns": [{"name": "Day", "datatype": "date", "is_key": True},
+                        {"name": "Link", "datatype": "string", "data_category": "WebUrl"}],
+            "measures": [{"name": "Pic", "data_category": "ImageUrl",
+                          "expression": {"dax": '"https://example.invalid/a.png"'}}],
+        }]}
+        for kind in ("BIM", "TMDL"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                if kind == "BIM":
+                    imported = b.import_bim(b.to_bim(model))
+                else:
+                    b.write_tmdl(model, folder)
+                    imported = b.import_tmdl(folder)
+                self.assertEqual(imported["inventory"]["unresolved"], [])
+                table = b.to_bim(imported)["model"]["tables"][0]
+                columns = {c["name"]: c for c in table["columns"]}
+                self.assertEqual(table.get("dataCategory"), "Time")
+                self.assertIs(columns["Day"].get("isKey"), True)
+                self.assertFalse(columns["Link"].get("isKey"))
+                self.assertEqual(columns["Link"].get("dataCategory"), "WebUrl")
+                self.assertEqual(table["measures"][0].get("dataCategory"), "ImageUrl")
+
     def test_power_bi_inventory(self):
-        ir = b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read(), "foreign_orchard.bim")
+        ir = b.import_bim(Path(os.path.join(FIX, "foreign_orchard.bim")).read_text(encoding="utf-8"), "foreign_orchard.bim")
         inv = ir["inventory"]
         self.assertEqual(sorted(o["why"].split(":")[1].strip() for o in inv["opaque"]),
                          ["filter-context change (CALCULATE)", "time intelligence"])
@@ -420,7 +445,7 @@ class StudioExport(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(tmp, "pbi", "data")))   # rows travel inside the model
             folder = b.write_pbip(dict(self.ir, pbi_data_folder=os.path.join(tmp, "pbi2", "data")), os.path.join(tmp, "pbi2"))
             self.assertTrue(os.path.exists(os.path.join(tmp, "pbi2", "data", "claim.csv")))
-            expr = open(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read()
+            expr = Path(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read_text(encoding="utf-8")
             self.assertIn(os.path.join(tmp, "pbi2", "data").replace("\\", "/"), expr)   # the path is explicit (Codex 989)
         finally:
             shutil.rmtree(tmp)
@@ -518,7 +543,7 @@ class NativeFindings(unittest.TestCase):
 
     def test_tableau_shape_matches_desktop(self):
         import tableau_shape_check as sc
-        for ir in (self.fx, self.ir, b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read())):
+        for ir in (self.fx, self.ir, b.import_bim(Path(os.path.join(FIX, "foreign_orchard.bim")).read_text(encoding="utf-8"))):
             for flavor in ("modern", "flagged"):
                 for part in b.tableau_split(ir):
                     self.assertEqual(sc.check_root(ET.fromstring(b.to_tds(part, flavor=flavor).encode())), [], (ir["name"], part["name"], flavor))
@@ -1198,7 +1223,7 @@ class GatherAndSynthesize(unittest.TestCase):
             b.gather_pack(ir, tmp, sql_dialect="sqlite")
             self.assertTrue(os.path.exists(os.path.join(tmp, "derpy_gather.dax")))
             rows = []
-            for stmt in open(os.path.join(tmp, "derpy_gather.sql")).read().split(";\n"):
+            for stmt in Path(os.path.join(tmp, "derpy_gather.sql")).read_text(encoding="utf-8").split(";\n"):
                 stmt = "\n".join(l for l in stmt.split("\n") if not l.startswith("--"))
                 if "SELECT" in stmt:
                     rows += [dict(zip(("tbl", "col", "metric", "v", "n"), ["" if x is None else str(x) for x in r])) for r in db.execute(stmt)]
@@ -1243,7 +1268,7 @@ class External(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.irs = {"three_state": mf.three_state(), "studio": b.ir_from_studio(studio_model()),
-                    "orchard_bim": b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read()),
+                    "orchard_bim": b.import_bim(Path(os.path.join(FIX, "foreign_orchard.bim")).read_text(encoding="utf-8")),
                     "orchard_tds": b.import_tableau(os.path.join(FIX, "foreign_orchard.tds"))}
 
     def tearDown(self):
@@ -1263,14 +1288,14 @@ class External(unittest.TestCase):
             b.write_tmdl(ir, d)
             res = self._tom(d)
             self.assertEqual(res["errors"], [], name)
-            open(d + ".bim", "w").write(json.dumps(b.to_bim(ir)))
+            Path(d + ".bim").write_text(json.dumps(b.to_bim(ir)), encoding="utf-8")
             self.assertEqual(self._tom(d + ".bim")["errors"], [], name)
 
     @unittest.skipUnless(os.environ.get("DERPY_TOMCHECK"), "set DERPY_TOMCHECK to run Microsoft's TOM")
     def test_import_tmdl_written_by_microsoft(self):
         ir = mf.three_state()
         p = os.path.join(self.tmp, "m.bim")
-        open(p, "w").write(json.dumps(b.to_bim(ir)))
+        Path(p).write_text(json.dumps(b.to_bim(ir)), encoding="utf-8")
         self._tom(p, "--to-tmdl", os.path.join(self.tmp, "ms_tmdl"))
         back = b.import_tmdl(os.path.join(self.tmp, "ms_tmdl"))
         self.assertEqual(b.diff(b.canonical(ir), b.canonical(back)), [])
@@ -1286,7 +1311,7 @@ class External(unittest.TestCase):
         for name, ir in self.irs.items():
             for fn, text in list(b.to_tableau_sources(ir).items()) + [(name + ".twb", b.to_twb(ir))]:
                 p = os.path.join(self.tmp, fn)
-                open(p, "w", encoding="utf-8").write(text)
+                Path(p).write_text(text, encoding="utf-8")
                 _ok, errs = x.check(schema, p)
                 self.assertEqual([e for e in errs if not any(d in e for d in desktop_too)], [], "%s %s" % (name, fn))
 
@@ -1458,7 +1483,7 @@ class LensRound2(unittest.TestCase):
         ir = mf.three_state()
         b.column(b.table(ir, "Region"), "region")["caption"] = "Region [key]"
         b.gather_pack(ir, self.tmp)
-        dax = open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read()
+        dax = Path(os.path.join(self.tmp, "derpy_gather.dax")).read_text(encoding="utf-8")
         rel = dax[dax.index("// relationship"):]
         self.assertIn("RELATED('Region'[Region [key]]])", rel)
         self.assertIn("DISTINCTCOUNT('Region'[Region [key]]])", rel)
@@ -1560,11 +1585,11 @@ class LensRound2(unittest.TestCase):
         by_hand = re.compile(r"%s\[%s\]|[A-Z]\(\[%s\]")   # Table[%s] or FUNC([%s]: DAX shapes (Tableau [x] is fine)
         bad = []
         for rel in srcs:
-            for i, ln in enumerate(open(os.path.join(root, rel), encoding="utf-8").read().splitlines(), 1):
+            for i, ln in enumerate(Path(os.path.join(root, rel)).read_text(encoding="utf-8").splitlines(), 1):
                 if by_hand.search(ln) and not ln.lstrip().startswith("#") and "\"unresolved " not in ln:   # importer messages
                     bad.append("%s:%d: %s" % (rel, i, ln.strip()))
         self.assertEqual(bad, [], "DAX [name] built without _dax_col")
-        src = open(os.path.join(HERE, "bi_roundtrip.py"), encoding="utf-8").read()
+        src = Path(os.path.join(HERE, "bi_roundtrip.py")).read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r'\+ "\.csv"', src)), 1, "a data file name spelled outside _own_file")
         self.assertEqual(re.findall(r'%s\.(?:tdsx|tds)"', src), [], "a packaged file name built outside _file_names")
         import inspect
@@ -1588,7 +1613,7 @@ class LensRound2(unittest.TestCase):
                 if ex:
                     texts.append(ex if isinstance(ex, str) else "\n".join(ex))
         b.gather_pack(ir, self.tmp)
-        texts.append(open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read().split("RELATIONSHIPS()", 1)[1])
+        texts.append(Path(os.path.join(self.tmp, "derpy_gather.dax")).read_text(encoding="utf-8").split("RELATIONSHIPS()", 1)[1])
         self.assertGreater(len(texts), 5)
         seen = set()
         for text in texts:
@@ -1700,7 +1725,7 @@ class C97Escapes(unittest.TestCase):
                                                                {"name": 'who";DROP', "datatype": "string"}],
                              "measures": [], "hierarchies": []})
         b.gather_pack(ir, self.tmp, sql_dialect="sqlite")
-        text = open(os.path.join(self.tmp, "derpy_gather.sql"), encoding="utf-8").read()
+        text = Path(os.path.join(self.tmp, "derpy_gather.sql")).read_text(encoding="utf-8")
         con = sqlite3.connect(":memory:")
         con.execute('CREATE TABLE "Sales""2026" ("amt""usd" REAL, "who"";DROP" TEXT)')
         con.execute('INSERT INTO "Sales""2026" VALUES (10.5, \'a\')')
@@ -1843,7 +1868,7 @@ class C97Round2(unittest.TestCase):
         ir = self._leak_ir()
         with tempfile.TemporaryDirectory() as td:
             b.gather_pack(ir, td)
-            text = "".join(open(os.path.join(td, f), encoding="utf-8").read() for f in os.listdir(td) if os.path.isfile(os.path.join(td, f)))
+            text = "".join(Path(os.path.join(td, f)).read_text(encoding="utf-8") for f in os.listdir(td) if os.path.isfile(os.path.join(td, f)))
         self.assertNotIn("ssn_secret", text)
         self.assertNotIn("secret_key", text)
         self.assertIn("member_id", text)
@@ -2848,6 +2873,186 @@ class C97Round3Review(unittest.TestCase):
         self.assertTrue(notes)
         self.assertFalse(any("takes the narrowest" in n for n in notes), notes)
         self.assertTrue(any("amount_dim" in n for n in notes), notes)
+
+    def test_c118_f01_tmdl_multiline_dax_and_same_line_m_source(self):
+        """C118-F01: parse_tmdl preserves multi-line DAX starting on the '=' line and same-line `source = let`."""
+        tmdl = (
+            "table fct_sales\n"
+            "\tcolumn amount\n\t\tdataType: double\n\t\tsourceColumn: amount\n\n"
+            "\tmeasure 'Net Margin' = DIVIDE(\n"
+            "\t\tSUM(fct_sales[amount]),\n"
+            "\t\tCOUNTROWS(fct_sales)\n"
+            "\t)\n"
+            "\t\tformatString: 0.0%\n\n"
+            "\tpartition fct_sales = m\n\t\tmode: import\n"
+            "\t\tsource = let\n\t\t\tSource = 1\n\t\tin\n\t\t\tSource\n"
+        )
+        parsed = b.parse_tmdl(tmdl)["model"]["tables"][0]
+        m = parsed["measures"][0]
+        self.assertIn("COUNTROWS(fct_sales)", m["expression"])
+        self.assertEqual(m.get("formatString"), "0.0%")
+        self.assertIn("Source = 1", parsed["partitions"][0]["source"]["expression"])
+
+    def test_c118_f01_tmdl_bare_dax_words_blank_continuations_and_genuine_ishidden(self):
+        """C118 v2: bare DAX words (RETURN/Total), blank lines after 'DIVIDE(', and genuine isHidden flags."""
+        tmdl = (
+            "table Sales\n"
+            "\tcolumn Amount\n\t\tdataType: double\n\t\tsourceColumn: Amount\n\n"
+            "\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n\n"
+            "\tmeasure BlankDivide = DIVIDE(\n"
+            "\n"
+            "\t\tSUM(Sales[Amount]),\n"
+            "\t\tCOUNTROWS(Sales)\n"
+            "\t)\n"
+            "\t\tlineageTag: 22222222-2222-2222-2222-222222222222\n\n"
+            "\tmeasure HiddenMargin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 33333333-3333-3333-3333-333333333333\n\n"
+            "\tmeasure SimpleWithBlank = SUM(Sales[Amount])\n"
+            "\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 44444444-4444-4444-4444-444444444444\n"
+        )
+        ms = {m["name"]: m for m in b.parse_tmdl(tmdl)["model"]["tables"][0]["measures"]}
+        self.assertEqual(ms["Margin"]["expression"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertNotIn("RETURN", ms["Margin"])
+        self.assertNotIn("Total", ms["Margin"])
+        self.assertEqual(ms["Margin"]["lineageTag"], "11111111-1111-1111-1111-111111111111")
+        self.assertIn("SUM(Sales[Amount]),", ms["BlankDivide"]["expression"])
+        self.assertIn("COUNTROWS(Sales)", ms["BlankDivide"]["expression"])
+        self.assertEqual(ms["BlankDivide"]["lineageTag"], "22222222-2222-2222-2222-222222222222")
+        self.assertEqual(ms["HiddenMargin"]["expression"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertTrue(ms["HiddenMargin"].get("isHidden"))
+        self.assertEqual(ms["HiddenMargin"]["lineageTag"], "33333333-3333-3333-3333-333333333333")
+        self.assertEqual(ms["SimpleWithBlank"]["expression"], "SUM(Sales[Amount])")
+        self.assertTrue(ms["SimpleWithBlank"].get("isHidden"))
+
+    def test_c118_v3_tmdl_bare_flag_in_dax_never_flips_visibility(self):
+        """C118 v3: bare TMDL flag words inside incomplete DAX never truncate expression or flip isHidden."""
+        tmdl = (
+            "table Sales\n"
+            "\tcolumn Amount\n\t\tdataType: double\n\t\tsourceColumn: Amount\n\n"
+            "\tmeasure FlagMulti = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n\n"
+            "\tmeasure FlagFirst = VAR isHidden = 1 RETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 22222222-2222-2222-2222-222222222222\n\n"
+            "\tmeasure FlagAndHidden = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 33333333-3333-3333-3333-333333333333\n\n"
+            "\tmeasure FlagInParen = IF(\n"
+            "\t\tTRUE(),\n"
+            "\t\tisHidden\n"
+            "\t\t)\n"
+            "\t\tlineageTag: 44444444-4444-4444-4444-444444444444\n\n"
+            "\tmeasure FlagAfterComment = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\t/* return var */\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 55555555-5555-5555-5555-555555555555\n\n"
+            "\tmeasure FlagAfterOp = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\t1 +\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 66666666-6666-6666-6666-666666666666\n\n"
+            "\tmeasure StringReturnHidden = \"RETURN\"\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 77777777-7777-7777-7777-777777777777\n\n"
+            "\tmeasure FlagAfterPow = VAR isHidden = 2 RETURN 3 ^\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 88888888-8888-8888-8888-888888888888\n\n"
+            "\tmeasure FlagAfterPowComment = VAR isHidden = 2 RETURN 3 ^ // exponent\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 99999999-9999-9999-9999-999999999999\n\n"
+            "\tmeasure FlagCompletePowCtrl = VAR isHidden = 2 RETURN 3\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\n\n"
+            "\tmeasure FlagInBrace = 1 IN {\n"
+            "\t\tisHidden\n"
+            "\t\t}\n"
+            "\t\tlineageTag: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb\n\n"
+            "\tmeasure FlagInBlockComment = 1 + /* note\n"
+            "\t\tisHidden\n"
+            "\t\t*/ 2\n"
+            "\t\tlineageTag: cccccccc-cccc-cccc-cccc-cccccccccccc\n\n"
+            "\tmeasure BrkOpenParen = [Profit (est.]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: dddddddd-dddd-dddd-dddd-dddddddddddd\n\n"
+            "\tmeasure BrkApostrophe = [Bob's Sales]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee\n\n"
+            "\tmeasure BrkSlashComment = [Sales // net]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: ffffffff-ffff-ffff-ffff-ffffffffffff\n\n"
+            "\tmeasure BrkEscapedClose = [Profit ]] (est.]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 10101010-1010-1010-1010-101010101010\n\n"
+            "\tmeasure BrkUnclosedEsc = [Profit ]]\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 20202020-2020-2020-2020-202020202020\n"
+        )
+        ms = {m["name"]: m for m in b.parse_tmdl(tmdl)["model"]["tables"][0]["measures"]}
+        self.assertEqual(ms["FlagMulti"]["expression"], "VAR isHidden = 1\nRETURN\nisHidden")
+        self.assertFalse(ms["FlagMulti"].get("isHidden"))
+        self.assertEqual(ms["FlagMulti"]["lineageTag"], "11111111-1111-1111-1111-111111111111")
+
+        self.assertEqual(ms["FlagFirst"]["expression"], "VAR isHidden = 1 RETURN\nisHidden")
+        self.assertFalse(ms["FlagFirst"].get("isHidden"))
+        self.assertEqual(ms["FlagFirst"]["lineageTag"], "22222222-2222-2222-2222-222222222222")
+
+        self.assertEqual(ms["FlagAndHidden"]["expression"], "VAR isHidden = 1\nRETURN\nisHidden")
+        self.assertTrue(ms["FlagAndHidden"].get("isHidden"))
+        self.assertEqual(ms["FlagAndHidden"]["lineageTag"], "33333333-3333-3333-3333-333333333333")
+
+        self.assertEqual(ms["FlagInParen"]["expression"], "IF(\nTRUE(),\nisHidden\n)")
+        self.assertFalse(ms["FlagInParen"].get("isHidden"))
+
+        self.assertIn("isHidden", ms["FlagAfterComment"]["expression"])
+        self.assertFalse(ms["FlagAfterComment"].get("isHidden"))
+
+        self.assertEqual(ms["FlagAfterOp"]["expression"], "VAR isHidden = 1\nRETURN\n1 +\nisHidden")
+        self.assertFalse(ms["FlagAfterOp"].get("isHidden"))
+
+        self.assertEqual(ms["StringReturnHidden"]["expression"], '"RETURN"')
+        self.assertTrue(ms["StringReturnHidden"].get("isHidden"))
+
+        self.assertEqual(ms["FlagAfterPow"]["expression"], "VAR isHidden = 2 RETURN 3 ^\nisHidden")
+        self.assertFalse(ms["FlagAfterPow"].get("isHidden"))
+        self.assertEqual(ms["FlagAfterPow"]["lineageTag"], "88888888-8888-8888-8888-888888888888")
+
+        self.assertEqual(ms["FlagAfterPowComment"]["expression"], "VAR isHidden = 2 RETURN 3 ^ // exponent\nisHidden")
+        self.assertFalse(ms["FlagAfterPowComment"].get("isHidden"))
+        self.assertEqual(ms["FlagAfterPowComment"]["lineageTag"], "99999999-9999-9999-9999-999999999999")
+
+        self.assertEqual(ms["FlagCompletePowCtrl"]["expression"], "VAR isHidden = 2 RETURN 3")
+        self.assertTrue(ms["FlagCompletePowCtrl"].get("isHidden"))
+        self.assertEqual(ms["FlagCompletePowCtrl"]["lineageTag"], "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+
+        self.assertEqual(ms["FlagInBrace"]["expression"], "1 IN {\nisHidden\n}")
+        self.assertFalse(ms["FlagInBrace"].get("isHidden"))
+
+        self.assertEqual(ms["FlagInBlockComment"]["expression"], "1 + /* note\nisHidden\n*/ 2")
+        self.assertFalse(ms["FlagInBlockComment"].get("isHidden"))
+
+        for mname, exp_expr in [
+            ("BrkOpenParen", "[Profit (est.]"),
+            ("BrkApostrophe", "[Bob's Sales]"),
+            ("BrkSlashComment", "[Sales // net]"),
+            ("BrkEscapedClose", "[Profit ]] (est.]"),
+        ]:
+            self.assertEqual(ms[mname]["expression"], exp_expr, mname)
+            self.assertTrue(ms[mname].get("isHidden"), mname)
+        self.assertEqual(ms["BrkUnclosedEsc"]["expression"], "[Profit ]]\nisHidden")
+        self.assertFalse(ms["BrkUnclosedEsc"].get("isHidden"))
 
 
 if __name__ == "__main__":

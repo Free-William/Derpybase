@@ -1,0 +1,37 @@
+file,old,new,why
+reconstruct.py,"    return type(v) is int and lo <= v <= hi","    return isinstance(v, int) and lo <= v <= hi",C52-M01 Python strict_int must reject bool True/False
+reconstruct.py,"  return typeof v === 'number' && Number.isSafeInteger(v) && v >= lo && v <= hi;","  return typeof v === 'number' && v >= lo && v <= hi;",C52-M02 JS strictInt must reject non-integer floats
+reconstruct.py,"                f""(json_type(inp, '$.{f}') IS NOT 'integer' ""","                f""(json_type(inp, '$.{f}') IS NULL """,C52-M03 SQL strict_int must reject bool/float/text JSON types
+reconstruct.py,"        if not _req_equal(_rec.get('request') if isinstance(_rec, dict) else None, _req):","        if False:",C52-M04 Python idempotency guard must hold on request conflict
+reconstruct.py,"    if (!reqEqual(_rec && _rec.request, _req, {fields_js})) {{","    if (false) {{",C52-M05 JS idempotency guard must hold on request conflict
+reconstruct.py,"if state[{m!r}].get(inp[{kf!r}], 0) + inp[{af!r}] > inp[{lf!r}]:","if state[{m!r}].get(inp[{kf!r}], 0) + inp[{af!r}] >= inp[{lf!r}]:",C52-M06 Daily limit boundary must allow exact equality
+reconstruct.py,"if inp.get({rdf!r}) is True:","if False:",C52-M07 Python guard_rate_or_hold must commit refill when refill_on_deny=true
+reconstruct.py,"if (inp[{rdf}] === true) {{","if (false) {{",C52-M08 JS guard_rate_or_hold must commit refill when refill_on_deny=true
+reconstruct.py,"            is_refill = f""(json_type(inp, '$.{rdf}') = 'true')""","            is_refill = ""(0 = 1)""",C52-M09 SQL guard_rate_or_hold must commit refill when refill_on_deny=true
+reconstruct.py,"(_elapsed * inp[{rf!r}]) // 1000","round((_elapsed * inp[{rf!r}]) / 1000)",C52-M10 Python fixed-point refill must floor not round
+reconstruct.py,"Math.floor((_elapsed * inp[{rf}]) / 1000)","Math.ceil((_elapsed * inp[{rf}]) / 1000)",C52-M11 JS fixed-point refill must floor not ceil
+reconstruct.py,"if inp[{f!r}] < state[{sf!r}]:","if inp[{f!r}] <= state[{sf!r}]:",C52-M12 Clock regression guard must allow equal timestamp now==last_ts
+score_trials.py,"        if dedupe_key in seen:","        if False:",C52-M13 Scorer must refuse duplicate prediction keys
+score_trials.py,"        if conf not in CONF_PROB:","        if False:",C52-M14 Scorer must refuse invalid confidence labels
+score_trials.py,"        exact_ok = status_ok and hold_ok and state_ok","        exact_ok = status_ok and hold_ok",C52-M15 Scorer must verify state_sig side effects not just status/hold
+score_trials.py,"        confident_error = (not exact_ok) and (conf == ""high"")","        confident_error = False",C52-M16 Scorer must count confident errors separately
+score_trials.py,"        if pred_status == ""HOLD"" and not pred_hold:","        if False:",C52-M17 Scorer must require hold_code on HOLD predictions
+score_trials.py,"            if missing:","            if False:",C52-M18 Scorer must refuse missing predictions in expected manifest
+build_workbench.py,"    if EXTERNAL_URL_RE.search(html):","    if False:",C52-M19 Workbench check must reject external URLs
+teach_back.py,"                    if canonical_json(c[""expected_state_after""]) != canonical_json(c[""state_before""]):","                    if False:",C52-M20 TB07 must verify zero state mutation on rollback_required holds
+reconstruct.py,"trim(json_extract(inp, '$.{f}'), {ws_sql}) = ''","trim(json_extract(inp, '$.{f}')) = ''",C52-M21 R1 SQLite must trim ASCII whitespace including tabs not spaces only
+reconstruct.py,"      if (typeof v === 'number' && !_STRICT_INT_TOKEN_RE.test(ctx.source)) {","      if (false) {",C52-M22 R2/R4 JS ingress must reject integral floats like 250.0 and 800.0
+reconstruct.py,"    return all(k in stored and type(stored[k]) is type(v) and stored[k] == v for k, v in expected.items())","    return '|'.join(str(stored.get(k)) for k in expected) == '|'.join(str(v) for v in expected.values())",C52-M23 R3 Structured idempotency comparison must not collapse A|B+C with A+B|C
+reconstruct.py,"        if len(row) != len(header):","        if False:",C52-M24 R5 CSV loader must reject width mismatches from unquoted commas
+teach_back.py,"        if manifest_path is None and not args.allow_partial:","        if False:",C52-M25 R6 CLI score must refuse partial CSV without manifest unless --allow-partial
+score_trials.py,"            if extra:","            if False:",C52-M26 R6 Manifest scorer must refuse unexpected extra prediction keys
+reconstruct.py,"        f""WHERE e.key != ({key_expr})""","        ""WHERE 1 = 0""",C52-M27 R7 SQL map writes must preserve sibling keys when updating a map
+reconstruct.py,"                f""WHERE r.key = ({key_expr}) ""","                ""WHERE r.key = '' """,C52-M28 R7 SQL idempotency guard must compare decoded receipt keys via json_each
+teach_back.py,"    if SQL_DYNAMIC_PATH_RE.search(sql_src):","    if False:",C52-M29 R7 TB15 must reject dynamic quoted JSON path interpolation in emitted SQL
+reconstruct.py,"            lines.append(""    if not (isinstance(_v, str) and '\\\\x00' not in _v and _v.strip(_WS) != ''):"")","            lines.append(""    if not (isinstance(_v, str) and _v.strip(_WS) != ''):"")",C52-M30 R7 Python guard_nonempty_text must reject embedded NUL U+0000
+reconstruct.py,"                f""  if (typeof inp[{f}] !== 'string' || inp[{f}].includes('\\\\u0000') || inp[{f}].replace(_WS_RE, '') === '') {{""","                f""  if (typeof inp[{f}] !== 'string' || inp[{f}].replace(_WS_RE, '') === '') {{""",C52-M31 R7 JS guard_nonempty_text must reject embedded NUL U+0000
+reconstruct.py,"        f""AND json_extract({inp_1}, '$.{field}') != json_extract({inp_2}, '$.{field}'))""","        ""AND instr(inp, 'u0000') > 0)""",C52-M32 R7 SQL pre-decode NUL guard must not use naive substring check that rejects literal a\\u0000b
+reconstruct.py,"    inp_1 = f""replace({norm}, char(92) || 'u0000', char(92) || 'u0001')""","    inp_1 = f""replace({norm}, char(92) || 'u0000', char(92) || 'u0002')""",C52-M33 R7 SQL pre-decode NUL guard twin substitution must reject embedded NUL before json_extract
+teach_back.py,"        if ""replace(inp, char(92,92), char(92) || 'u005c')"" not in sql_src or ""char(92) || 'u0000'"" not in sql_src:","        if False:",C52-M34 R7 TB16 must require SQL pre-decode NUL guard in emitted SQL
+reconstruct.py,"    return f""replace({expr}, char(92,92), char(92) || 'u005c')""","    return f""replace({expr}, char(92,92), '__')""",C52-M35 R7c SQL backslash normalization must preserve mixed-escape decoded equality for LT04 (raw1)
+reconstruct.py,"        f""AND json_extract({inp_2}, '$.{left}') IS json_extract({inp_2}, '$.{right}'))""","        f""AND json_extract({inp_1}, '$.{left}') IS json_extract({inp_1}, '$.{right}'))""",C52-M36 R7c SQL field equality must check both \\u0001 and \\u0002 twin substitutions so U+0001 does not collide with U+0000

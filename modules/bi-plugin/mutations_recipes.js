@@ -12,7 +12,7 @@ const M = [
   ['claim-id note dropped', "if (!roles.claim) notes.push", "if (false) notes.push"],
   ['month gaps skipped', "const months = monthsBetween(ms[0], ms[ms.length - 1]);", "const months = [...new Set(ms)];"],
   ['month-only note dropped', "if (noDay) notes.push", "if (false) notes.push"],
-  ['undated rows kept as month 0', "if (!w) { undated++; return; }", "if (!w) { undated++; }"],
+  ['undated rows guessed as January', 'const w = when(r[roles.service_date]);', "const w = when(r[roles.service_date]) || {month: '2024-01', day: 1};"],
   ['blank paid silent', "if (unpaid) notes.push", "if (false) notes.push"],
   ['fourth payer drawn', "if (dict.payer.length > 3) return", "if (false) return"],
   ['long span drawn', "if (months.length > (o.maxMonths || 60)) return", "if (false) return"],
@@ -20,14 +20,22 @@ const M = [
   ['known payer colour overwritten', "if (!K.PCOL[p]) K.PCOL[p]", "K.PCOL[p]"],
   ['dict order not first-seen', "if (i == null) { i = dict[k].length;", "if (i == null) { i = 0;"],
 ];
-let survived = 0, stale = 0;
+const {verdict, why, baseline} = require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'mut_verdict.js'));
+const f = path.join(os.tmpdir(), `recipe_mut_${process.pid}.js`);
+const runOn = text => {
+  fs.writeFileSync(f, text);
+  try {
+    return spawnSync('node', [path.join(__dirname, 'test_recipe_rows.js')], {env: Object.assign({}, process.env, {RECIPE_JS: f}), encoding: 'utf8', timeout: 120000});
+  } finally { fs.unlinkSync(f); }
+};
+const no = baseline(runOn(SRC));
+if (no) { console.log('BASELINE', no); process.exit(2); }
+let notCaught = 0, stale = 0;
 for (const [name, from, to] of M) {
   if (!SRC.includes(from)) { console.log('STALE', name); stale++; continue; }
-  const f = path.join(os.tmpdir(), `recipe_mut_${process.pid}.js`);
-  fs.writeFileSync(f, SRC.replace(from, to));
-  const r = spawnSync('node', [path.join(__dirname, 'test_recipe_rows.js')], {env: Object.assign({}, process.env, {RECIPE_JS: f}), encoding: 'utf8'});
-  if (r.status === 0) { console.log('SURVIVED', name); survived++; } else console.log('caught  ', name);
-  fs.unlinkSync(f);
+  const r = runOn(SRC.replace(from, to)), v = verdict(r);
+  console.log(v === 'caught' ? 'caught  ' : v === 'survived' ? 'SURVIVED' : v.toUpperCase().padEnd(8), name, v === 'caught' ? '' : why(r));
+  if (v !== 'caught') notCaught++;
 }
-console.log(`${M.length - survived - stale}/${M.length} mutations caught`);
-process.exit(survived || stale ? 1 : 0);
+console.log(`${M.length - notCaught - stale}/${M.length} mutations caught`);
+process.exit(notCaught || stale ? 1 : 0);

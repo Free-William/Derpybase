@@ -1,5 +1,6 @@
 name: engines (Studio and Enterprise engine room)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/engines/**", "semantic-layer/ux/suite/**", "semantic-layer/ux/viz/viz.js", "modules/bi-plugin/core/**", ".github/workflows/engines.yml"]
   push:
@@ -38,9 +39,10 @@ jobs:
       - name: Contrast as rendered (lit, plain SVG, forced colours)
         run: node semantic-layer/ux/engines/test_contrast.js --report
   mutants:
-    # its own job: about 30 deliberate breaks, each a browser run, outgrew the test job's time limit
+    # its own job: about 30 deliberate breaks, each a browser run, outgrew the test job's time limit.
+    # master ran 43-51 min against 60; C117's two added breaks pushed it past the limit (cancelled at 60:16)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

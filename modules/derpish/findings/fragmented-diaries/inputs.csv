@@ -1,0 +1,13 @@
+field,meaning
+scope,Synthetic prepared room preview with booking-grid and room-buffers on PR 60 at 3b8b443751
+case,Seed 35 generates 300 schedules numbered 0 through 299
+offset,Current minute and origin of all relative minutes
+free,Each mask reads left to right from minute -3 through 8 inclusive with 1 meaning free
+split,Emit each free minute j as [j to j+1) in descending order
+overlap,Extend each split span by one minute if its next minute is also free and shift all times by 1440
+rooms,Z then A with setup before and cleanup after the visit
+posted_relative,Add offset to each posted minute preserving order and duplicates
+window,Start at or after offset plus notice and strictly before offset plus horizon
+expected,Earliest posted visit free for both visitors with one room free through both buffers then alphabetically first room
+actual,Room@start-end for an offer or held for any hold regardless of note
+engine,Interpreter in sandbox or loaded Python or standalone Python

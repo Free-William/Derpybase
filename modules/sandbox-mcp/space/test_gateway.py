@@ -62,7 +62,7 @@ class Gateway(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.model = serve(FakeModel)
-        page = gateway.first_visit("<html><head><title>Studio</title></head><body>studio</body></html>")
+        page = gateway.first_visit('<html><head><title>Studio</title></head><body>studio<script>var P=[{"id": "site"}]</script></body></html>')
         cls.lim = gateway.Limiter(3)
         cls.gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), cls.lim, page, "http://127.0.0.1:%d" % cls.model.server_port))
         cls.bare = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(3), page, None))
@@ -78,6 +78,64 @@ class Gateway(unittest.TestCase):
                 return x.status, x.read().decode(), x.headers
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode(), e.headers
+
+    def test_thinking_is_off_on_the_server_and_in_every_ask(self):
+        # audit3 CW-P0-1 / AG-P0-2: Qwen3 thinks by default under --jinja; its thinking counts against the cap
+        self.assertEqual(gateway.S["thinking"], "off")
+        from unittest.mock import patch
+        with patch.object(gateway.os.path, "exists", return_value=True):
+            a = gateway.Model("llama-server").args()
+        self.assertEqual(a[a.index("--reasoning-budget") + 1], "0")
+        SEEN.clear()
+        st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}],
+                                                        "chat_template_kwargs": {"enable_thinking": True}})
+        self.assertEqual(st, 200, body)
+        self.assertIs(SEEN[-1]["chat_template_kwargs"]["enable_thinking"], False)
+
+    def test_models_use_quota_and_clean_path(self):
+        from unittest.mock import patch
+        with patch.object(self.lim, "ok", return_value=False):
+            self.assertEqual(self.req("/v1/models")[0], 429)
+        with patch.object(gateway, "PAGES", {"missing-page.html"}):
+            self.assertEqual(self.req("/missing-page.html")[0], 404)
+        with patch.object(FakeModel, "do_GET", lambda m: m.reply(m.path)):
+            self.assertEqual(json.loads(self.req("/v1/models?x=1")[1]), "/v1/models")
+
+    def test_models_share_capacity_without_charging_refusals(self):
+        from concurrent.futures import ThreadPoolExecutor
+        started, release = threading.Event(), threading.Event()
+        limiter = gateway.Limiter(1)
+        handler = gateway.make_handler(gateway.serve.Sandboxes(), limiter, "", "stub", workers=1, queue=0)
+
+        def forward(h, method, data):
+            started.set()
+            release.wait(5)
+            return h.send(200, {})
+
+        handler.forward = forward
+        srv = serve(handler)
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+
+        def models(addr):
+            return self.req("/v1/models", base="http://127.0.0.1:%d" % srv.server_port,
+                            headers={"X-Forwarded-For": addr})[0]
+
+        with ThreadPoolExecutor(1) as pool:
+            first = pool.submit(models, "192.0.2.1")
+            try:
+                self.assertTrue(started.wait(3))
+                self.assertEqual(models("192.0.2.1"), 429)
+                self.assertEqual(models("192.0.2.2"), 503)
+                self.assertNotIn("192.0.2.2", limiter.seen)
+            finally:
+                release.set()
+            self.assertEqual(first.result(), 200)
+        self.assertEqual(models("192.0.2.2"), 200)
+
+    def test_unavailable_model_never_charges(self):
+        for _ in range(5):
+            self.assertEqual(self.req("/v1/models", base="http://127.0.0.1:%d" % self.bare.server_port)[0], 503)
 
     def test_studio_first_visit_picks_this_model(self):
         st, page, h = self.req("/")
@@ -115,12 +173,31 @@ class Gateway(unittest.TestCase):
             self.assertEqual(st, 200)
             self.assertIn("everything on one page", page)
             self.assertIn("location.origin+'/v1'", page)
+            # C103-F02: the front pages hold no provider rows; the pick comes from Studio's, never the fallback
+            for path in ("/", "/all.html"):
+                page = self.req(path)[1]
+                self.assertIn('"provider": "site"', page, path)
+                self.assertNotIn('"provider": "custom"', page, path)
+            # C103-F07: HEAD answers as GET does, with no body
+            for path, want in (("/", 200), ("/index.html", 200), ("/all.html", 200), ("/studio.html", 200), ("/guide.txt", 200),
+                               ("/health", 200), ("/apps", 200), ("/nowhere", 404)):
+                r = urllib.request.Request(self.url + path, method="HEAD", headers={"X-Forwarded-For": "203.0.113.%d" % visitor(self)})
+                try:
+                    with urllib.request.urlopen(r, timeout=10) as x:
+                        got, body, n = x.status, x.read(), x.headers["Content-Length"]
+                except urllib.error.HTTPError as e:
+                    got, body, n = e.code, e.read(), e.headers["Content-Length"]
+                self.assertEqual((path, got, body), (path, want, b""))
+                self.assertGreater(int(n), 0, path)
         finally:
             gateway.FRONT, gateway.FRONT_FILES = keep
             shutil.rmtree(d)
 
     def test_front_row_names_the_staged_entry_page(self):
         self.assertTrue(gateway.FRONT.endswith(os.path.join("_apps", "_entry", "index.html")))
+        # C103-F07: one spelling per path on every machine (space.csv writes "/", Windows joins with "\\")
+        for f in [gateway.FRONT] + list(gateway.FRONT_FILES.values()):
+            self.assertEqual(f, os.path.normpath(f))
         self.assertEqual(sorted(gateway.FRONT_FILES), ["all.html", "guide.json", "guide.txt"])
 
     def test_mcp_is_the_sandbox(self):
@@ -245,7 +322,7 @@ class Bounded(unittest.TestCase):
     def test_only_so_many_asks_reach_the_model(self):
         model = serve(FakeModel)
         page = gateway.first_visit("<html><head></head><body></body></html>")
-        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(100), page,
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(2), page,
                                         "http://127.0.0.1:%d" % model.server_port, workers=1, queue=0))
         url = "http://127.0.0.1:%d/v1/chat/completions" % gw.server_port
 
@@ -398,6 +475,15 @@ class PushRows(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             push.prune_lfs(Api(), "x/y", tempfile.mkdtemp())
         self.assertIn("Could not delete", out.getvalue())
+
+    def test_cross_site_sec_fetch_site_is_refused_on_link(self):
+        page = gateway.first_visit("<html><head></head></html>")
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(5), page, None))
+        base = "http://127.0.0.1:%d" % gw.server_port
+        r = urllib.request.Request(base + "/link/new", data=b"{}", headers={"Content-Type": "application/json", "Sec-Fetch-Site": "cross-site"})
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(r, timeout=5)
+        self.assertEqual(e.exception.code, 403)
 
 
 if __name__ == "__main__":

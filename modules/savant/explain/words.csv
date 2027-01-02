@@ -57,3 +57,5 @@ label:confidence,sure,
 label:confidence,certain,
 label:confidence,confident,
 unset,summarize,
+notvalue,dimension table,"a role word inside a longer name: ""the dimension table for age bands"" names another table, not this column's role (audit 3, Antigravity P0-1)"
+notvalue,dimension tables,same

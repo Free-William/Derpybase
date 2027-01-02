@@ -26,8 +26,16 @@ NUMBER = r"[-+]?(?:\d[\d,]*(?:\.\d+)?|(?<![\w.])\.\d+)%?"
 NUM = re.compile(r"(?<![\w.\-#])" + NUMBER)
 CODE = re.compile(r"\b(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*[0-9_-]|[A-Z]{2,})[A-Z0-9][A-Z0-9_-]{1,}\b")
 SNAKE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
-QUOTED = re.compile(r"[\"“']([^\"”']{2,60})[\"”']")
+# Quotes are matched pairs: "...", “...”, ‘...’, or '...' with no letter or digit outside either mark, so the
+# apostrophe in "It's" or "provider's" never opens or closes a quote (audit 3, Antigravity P0-1).
+QUOTED = re.compile(r"\"([^\"\n]{2,60})\"|“([^”\n]{2,60})”|‘([^’\n]{2,60})’(?!\w)|(?<!\w)'([^'\n]{2,60})'(?!\w)")
+QUOTE_TRAIL = ".,;:!?"   # American style puts the sentence's punctuation inside the quotes: "Age band,"
 DATE = re.compile(r"\b(?:19|20)\d\d-\d\d(?:-\d\d)?\b")
+
+
+def name_parts(raw):
+    """The parts of every snake_case name the rows hold: a plain "ID" copies member_id's "id", it invents nothing."""
+    return {p for n in SNAKE.findall(raw.lower()) for p in n.split("_") if p}
 
 
 def norm_num(s):
@@ -94,6 +102,7 @@ def spelled(m):
 
 
 UNSET_STRICT = {w["word"] for w in WORDS if w["kind"] == "unset"}
+NOT_VALUE = sorted((w["word"] for w in WORDS if w["kind"] == "notvalue"), key=len, reverse=True)
 MULWORDS = {w["word"]: w["value"] for w in WORDS if w["kind"] == "mulword"}
 CONFW = [w["word"] for w in WORDS if w["kind"] == "label:confidence"]
 CONF_LABEL = r"\b(?:%s)\b" % "|".join(map(re.escape, CONFW))
@@ -132,8 +141,10 @@ def claims(text):
             out.append(("code", m))
     for m in SNAKE.findall(text):
         out.append(("name", m))
-    for m in QUOTED.findall(text):
-        out.append(("quoted", m))
+    for m in QUOTED.finditer(text):
+        q = next(g for g in m.groups() if g is not None).strip().rstrip(QUOTE_TRAIL).strip()
+        if q:
+            out.append(("quoted", q))
     return out
 
 
@@ -589,7 +600,7 @@ def check(text, rows, label_spans=None, rationale_spans=None):
             if n is not None and n not in (nums[1] if c.endswith("%") else nums[0]):
                 bad.append((kind, c))
         elif kind in ("code", "name", "date"):
-            if c not in raw:
+            if c not in raw and not (kind == "code" and c.lower() in name_parts(raw)):
                 bad.append((kind, c))
         elif kind == "quoted" and c.lower() not in low:
             bad.append((kind, c))
@@ -609,6 +620,8 @@ def check(text, rows, label_spans=None, rationale_spans=None):
     if not rationale_spans:
         plain = _mask_rationale_contexts(plain, rows)
     plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
+    for phrase in NOT_VALUE:                                                # "dimension table": another table, not a role
+        plain = re.sub(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", " ", plain)
     if not label_spans:
         plain = _mask_multiword_labels(plain, rows)
     plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows

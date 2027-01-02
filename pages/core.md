@@ -65,6 +65,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve | [Enterprise](enterprise.md) |
 | [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Enterprise](enterprise.md) |
 | [Effects as intake](../modules/effects/README.md) | Files, the clock and chance come in as logged rows, so a run replays exactly from its log, byte for byte |  |
+| [AI extracts of the semantic layer](../modules/ai-extract/README.md) | A task-scoped slice of the complete semantic layer a small model can read whole, with an answer gate and the main layer as tall Parquet that AI, Tableau and Power BI extracts project from | [Enterprise](enterprise.md) |
 <!-- parts:end -->
 
 **Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 88 tests and 404 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

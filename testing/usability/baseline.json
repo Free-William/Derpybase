@@ -1,4 +1,6 @@
 {
  "note": "Known rows below the parity floor, measured on master fc609d43 on 2026-12-05 (42 rows). The ratchet lets these stay red but blocks any new one; CI compares against master's copy, so this list can only shrink. Remove an id the moment its row MEETS. Owner: Gemini (Antigravity), Rivet's workshop, step 6 'use'. 2026-12-05 (studio-sweep2): all 27 closed by the dock work (Build shaped like Tableau and Power BI, menus everywhere, sheets, Ctrl+S, groups, folders, the example workspace); 32 rows are CLAIMED until probes measure them.",
- "below_floor": []
+ "below_floor": [],
+ "claimed": [],
+ "claimed_note": "Rows CLAIMED at the floor with no probe (audit3 AG-P0-12e, 2026-12-26). The ratchet blocks any new one, and this list may only shrink: give a row a probe and drop it here."
 }

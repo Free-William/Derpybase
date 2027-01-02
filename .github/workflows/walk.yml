@@ -1,5 +1,6 @@
 name: walk (Brain Carnival's terrain walk, drawn from rows)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/walk/**", "modules/terrain/rows/**", ".github/workflows/walk.yml"]
   push:

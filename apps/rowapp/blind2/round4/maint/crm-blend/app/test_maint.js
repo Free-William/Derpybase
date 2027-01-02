@@ -15,6 +15,10 @@ async function fresh(browser) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  // The browser's clock is the pack's "today" (pack/app.csv): commits are stamped with the real clock, so "as of
+  // today" read the fixture's date while the edits landed on the real one (audit 3 round 2, Codex BEAST: 14/15 after 12-04)
+  const today = fs.readFileSync(path.join(__dirname, 'pack', 'app.csv'), 'utf8').match(/^today,(\d{4}-\d{2}-\d{2})/m)[1];
+  await page.clock.setFixedTime(new Date(today + 'T12:00:00Z'));
   await page.goto(URL);
   const h = {
     page, errors, ctx,
@@ -413,7 +417,7 @@ block('T8: pipeline as of a date', async (b) => {
     ok(res.total === res.sum && res.count === res.n && res.gsum === 0, `totals match the listed opportunities as of ${d} (${res.n} opportunities, $${res.total})`);
   }
   await setDate('pa-a', '2026-10-10');
-  ok((await page.textContent('#pipe-opps tbody')).includes('Brightwell pallet reorder') === false && (await page.$$('#pipe-opps tbody tr')).length === 0 || true, 'a date before any data shows a sparse pipeline');
+  ok(!(await page.textContent('#pipe-opps tbody')).includes('Brightwell pallet reorder') && (await page.$$('#pipe-opps tbody tr')).length === 0, 'a date before any data shows an empty pipeline');
   await setDate('pa-a', yest);
   const g = await page.textContent('#pipe-groups');
   ok(g.includes('North America') && g.includes('EMEA') && g.includes('APAC') && g.includes('Prospecting'), 'the report groups by territory and stage');

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 <meta name="description" content="A Universal Data Curation System, drawn as one house: the Brain Carnival in the attic; Core, Derpish and Studio on the ground floor; Enterprise in the workshop. Point at a room, open it, and try it live.">
 <meta property="og:title" content="DERPYBase">
-<meta property="og:image" content="images/og-card.png">
+<meta property="og:image" content="https://free-william.github.io/Derpybase/images/og-card.png">
 <style>
 /* VOICE  one house, one screen: point at a room and it explains itself; open it and it runs live
    IDEA   the front page is a viz: rooms are the marks, the card is the tooltip grown up, the nav is the legend
@@ -24,6 +24,8 @@
   --roof:#8a4b2f;--floor:#7a5a3a;--lawn:#7fa36b;--sky:#dfeaf0;--stroke:#1f1a17;--sw:4;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:16px}
 :root[data-look=night]{--ink:#e7f6ff;--ink2:#9fc3d6;--paper:#06121c;--paper2:#0b1d2b;--edge:#1d4560;--accent:#5ef0ff;--card:rgba(9,26,40,.86);--wall:rgba(94,240,255,.04);
   --roof:transparent;--floor:#5ef0ff;--lawn:transparent;--sky:transparent;--stroke:#5ef0ff;--sw:2;--font:"Space Grotesk",ui-rounded,"Segoe UI",system-ui,sans-serif;--r:10px}
+:root[data-look=castle]{--ink:#2a2018;--ink2:#6b5a45;--paper:#e6d6b3;--paper2:#f3e6c8;--edge:#b8955a;--card:#f8edd2;--wall:#efe7d6;
+  --roof:#6b4a2f;--floor:#5b5247;--lawn:#5f8a4a;--sky:#c9a0a8;--stroke:#2a2018;--sw:4;--display:"Cinzel","Trajan Pro","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--r:6px}
 :root[data-look=pixel]{--ink:#fcfcfc;--ink2:#bcbcbc;--paper:#0000a8;--paper2:#0000fc;--edge:#fcfcfc;--accent:#fcfc54;--card:#000000;--wall:#a85400;
   --roof:#a80000;--floor:#545454;--lawn:#00a800;--sky:#5454fc;--stroke:#000000;--sw:6;--font:ui-monospace,"Cascadia Mono","Consolas","DejaVu Sans Mono",monospace;--r:0}
 *{box-sizing:border-box;min-width:0}
@@ -39,9 +41,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* top bar: the five parts (the legend), then the look switch and the way to everything */
 header{height:var(--h);display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:2px solid var(--edge);background:var(--paper2)}
 :root[data-look=night] header{background:rgba(6,18,28,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--edge)}
-.brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap;flex:none}
 .brand small{font-weight:500;color:var(--ink2);margin-left:8px}
-@media (max-width:1500px){.brand small{display:none} header .all{display:none}}
+@media (max-width:1700px){.brand small{display:none}}
+@media (max-width:1100px){header .all{display:none}}
+@media (max-width:960px){#findbtn kbd{display:none}}
 :root[data-look=pixel] header{font-size:13px} :root[data-look=pixel] nav#parts button{font-size:13px;padding:4px 8px}
 nav#parts{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 nav#parts button{border:2px solid transparent;background:none;border-radius:999px;padding:4px 11px;font-size:14px;white-space:nowrap;transition:background .12s,border-color .12s}
@@ -55,7 +59,8 @@ nav#parts button.on{background:var(--pc);color:#fff;border-color:var(--pc)}
 .looks .short{display:none}
 .looks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 :root[data-look=pixel] .looks{border-radius:0}
-.all{font-size:13px;white-space:nowrap}
+.all{font-size:13px;white-space:nowrap;flex:none}
+header .feel-ctl{flex:none}
 /* the stage: house + card, arranged per look and per screen shape */
 main{position:relative;height:calc(100% - var(--h));display:grid;gap:14px;padding:14px}
 #housewrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -66,22 +71,73 @@ main{position:relative;height:calc(100% - var(--h));display:grid;gap:14px;paddin
 :root[data-look=pixel] #card{border:4px double var(--ink);box-shadow:8px 8px 0 #000}
 /* paper: house left, big card right; tall screens stack */
 :root[data-look=paper] main,:root[data-look=pixel] main{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}
+/* castle: the scroll on the left, the castle on the right */
+:root[data-look=castle] main{grid-template-columns:minmax(320px,1fr) minmax(0,1.7fr)}:root[data-look=castle] #card{order:-1}
 /* night: house across the top, card docked under it as a wide strip */
 :root[data-look=night] main{grid-template-rows:minmax(0,1fr) auto}
 :root[data-look=night] #card{max-height:40vh}
 :root[data-look=night] #card .cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:22px}
 @media (max-aspect-ratio:5/4){
-  :root[data-look=paper] main,:root[data-look=pixel] main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+  :root[data-look=paper] main,:root[data-look=pixel] main,:root[data-look=castle] main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
+  :root[data-look=castle] #card{order:0}
   :root[data-look=night] #card .cols{grid-template-columns:1fr}
   :root[data-look=night] #card{max-height:46vh}
   .brand small,.all{display:none}
 }
-@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} header .looks{order:4;margin-left:auto} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
+@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} #findbtn{order:4} #findbtn kbd{display:none} header .looks{order:5;margin-left:auto} header .takes{order:6} .takes button{padding:4px 8px;font-size:12px} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} nav#parts button.near,nav#parts button.on{font-size:12px;padding:4px 9px} nav#parts button.near::before,nav#parts button.on::before{margin-right:5px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
+/* the zoom take: the house fills the stage; the room you point at is zoomed into, its story on its own wall */
+:root[data-take=zoom] body:not(.open) main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+:root[data-take=zoom] body:not(.open) #card{position:absolute;z-index:5;max-height:none;margin:0;overflow:auto;padding:16px 18px}
+:root[data-take=zoom] body:not(.open) #card .cols{display:block}
+:root[data-take=zoom] body:not(.open) #card h2{font-size:clamp(22px,2.2vw,32px)}
+:root[data-take=zoom] body:not(.open) #card .big{font-size:clamp(15px,1.15vw,18px)}
+:root[data-take=zoom] body:not(.open) #card.intro > :not(.kick):not(h2):not(.big):not(.intro-foot):not(.looknote){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro .looknote > :not(.tribute){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro .looknote:not(:has(.tribute)){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro{padding:10px 14px}
+:root[data-take=zoom] body:not(.open) #card.intro h2{font-size:clamp(17px,1.6vw,22px);margin:2px 0 4px}
+:root[data-take=zoom] body:not(.open) #card.intro .big{font-size:13px;line-height:1.35;margin:0 0 6px}
+:root[data-take=zoom] body:not(.open) #card.intro .tribute{font-size:11.5px;line-height:1.3;margin:4px 0 0}
+:root[data-take=zoom] #card{transition:opacity .18s}
+.intro-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13.5px;margin:6px 0 4px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:inherit}
+#card .card-shelf{margin:8px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--edge)}
+#card .card-shelf h3{margin:0 0 6px}
+#card .card-shelf .shelf{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+#card .card-shelf .shelf li{margin:0;font-size:13px;line-height:1.2}
+#card .card-shelf .shelf a{display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border:1px solid var(--edge);border-radius:999px;text-decoration:none;font-weight:600;background:var(--card)}
+#card .card-shelf .shelf a:hover,#card .card-shelf .shelf a:focus-visible{border-color:var(--pc,var(--accent));text-decoration:underline}
+:root[data-look=pixel] #card .card-shelf .shelf a{border-radius:0;padding:3px 7px;font-size:12px}
+:root[data-look=castle] #card .card-shelf .shelf a{border-radius:4px}
+#findbtn{border:2px solid var(--edge);background:none;border-radius:999px;padding:4px 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+#findbtn kbd{font:600 11px var(--mono,ui-monospace,monospace);padding:0 5px;border:1px solid var(--edge);border-radius:4px;color:var(--ink2)}
+:root[data-look=pixel] #findbtn{border-radius:0}
+#finder{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;z-index:30;background:transparent;color:var(--ink);display:flex;align-items:flex-start;justify-content:center;padding:min(11vh,84px) 16px 16px}
+#finder::backdrop{background:rgba(15,12,10,.45)}
+#finder[hidden],#finder:not([open]){display:none}
+.fbox{width:min(560px,100%);max-height:min(74vh,520px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:var(--r);box-shadow:0 18px 48px rgba(0,0,0,.28);overflow:hidden}
+.fhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--edge)}
+#findin{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:none}
+#findclose{border:1px solid var(--edge);background:none;border-radius:999px;padding:2px 9px;font-size:12.5px}
+#findlist{list-style:none;margin:0;padding:6px;overflow:auto}
+#findlist li{display:flex;align-items:baseline;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#findlist li[aria-selected=true]{background:var(--paper2)}
+#findlist .fdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--pc,var(--accent));align-self:center}
+#findlist .ftitle{font-weight:700}
+#findlist .fmeta{color:var(--ink2);font-size:13px;margin-left:auto;text-align:right}
+#findlist .fempty{color:var(--ink2);padding:12px;cursor:default}
+.takes{display:flex;border:2px solid var(--edge);border-radius:999px;overflow:hidden;flex:none}
+.takes button{border:0;background:none;padding:4px 10px;font-size:13px}
+.takes .short{display:none}
+.takes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:root[data-look=pixel] .takes{border-radius:0}
+@media (max-width:1700px){header{gap:8px;padding:0 12px}.takes .long,.looks .long{display:none}.takes .short,.looks .short{display:inline}}
+@media (max-width:1500px){header .feel-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header .feel-btn{padding:4px 8px}.looks button,.takes button{padding:4px 8px}nav#parts button{padding:4px 9px}}
 /* an open room: the house folds into a map (paper, pixel) or a rail (night); the room takes the space */
 #room{display:none;min-height:0;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);overflow:hidden;grid-template-rows:auto auto minmax(0,1fr)}
 body.open #room{display:grid}
 body.open #card{display:none}
-:root[data-look=paper] body.open main,:root[data-look=pixel] body.open main{grid-template-columns:minmax(150px,.42fr) minmax(0,2.6fr)}
+:root[data-look=paper] body.open main,:root[data-look=pixel] body.open main,:root[data-look=castle] body.open main{grid-template-columns:minmax(150px,.42fr) minmax(0,2.6fr)}
 :root[data-look=night] body.open main{grid-template-rows:1fr;grid-template-columns:minmax(150px,.5fr) minmax(0,3fr)}
 body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 @media (max-aspect-ratio:5/4){
@@ -130,17 +186,119 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 .prop{fill:none;stroke:var(--stroke);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .prop .f{fill:var(--pc)}.prop .w{fill:var(--card)}.prop .k{fill:var(--stroke)}
 .prop text{font:600 11px var(--font);fill:var(--ink);stroke:none}
-:root[data-look=night] .room .wall{fill:rgba(94,240,255,.03);filter:drop-shadow(0 0 4px rgba(94,240,255,.6))}
-:root[data-look=night] .shell{fill:rgba(94,240,255,.02);filter:drop-shadow(0 0 6px rgba(94,240,255,.5))}
+:root[data-look=night] .room .wall{fill:#071a29;filter:drop-shadow(0 0 4px rgba(94,240,255,.6))}
+:root[data-look=night] .shell{fill:#061522;filter:drop-shadow(0 0 6px rgba(94,240,255,.5))}
 :root[data-look=night] .room .tint{opacity:.08}:root[data-look=night] .room:hover .tint,:root[data-look=night] .room.near .tint{opacity:.3}
 :root[data-look=night] .prop{stroke:var(--pc);filter:drop-shadow(0 0 3px var(--pc))}
 :root[data-look=night] .prop .f{fill:none}:root[data-look=night] .prop .w{fill:none}
+:root[data-look=night] .prop .k{fill:#04121c}   /* dark panels stay dark, so the chalkboard's light words read */
 :root[data-look=night] .slab{fill:none;stroke:#5ef0ff;stroke-dasharray:6 6}
 :root[data-look=pixel] #house{shape-rendering:crispEdges}
 :root[data-look=pixel] .room .tint{opacity:.3}
 :root[data-look=pixel] .room .name{font:700 18px var(--font);fill:#fcfcfc;paint-order:stroke;stroke:#000;stroke-width:4px}
 :root[data-look=pixel] .room .hint{display:none}
 :root[data-look=pixel] .prop{stroke-width:5;stroke-linecap:square;stroke-linejoin:miter}
+.ladder{stroke:var(--stroke);filter:none}:root[data-look=night] .ladder{stroke:#5ef0ff;filter:drop-shadow(0 0 3px #5ef0ff)}
+.feed line{stroke-width:5;stroke-dasharray:7 4;animation:feed 1.4s linear infinite}
+.feed .duct{fill:var(--paper2);stroke:var(--stroke);stroke-width:2}
+@keyframes feed{to{stroke-dashoffset:-22}}
+@media (prefers-reduced-motion:reduce){ .feed line{animation:none} }
+body.feel-calm .feed line{animation:none}
+/* room interiors: the same walls, floors and lights, dressed per look */
+.room .deco{fill:none;pointer-events:none}.floorband,.pendant,.sconce{pointer-events:none}
+.floorband{fill:var(--floor);opacity:.35}.pendant,.sconce{display:none}
+:root[data-look=paper] .room .deco{fill:url(#wp-paper)}
+:root[data-look=paper] .floorband{fill:url(#planks);opacity:1}
+:root[data-look=paper] .pendant{display:inline}.pendant .cord{stroke:#1f1a17;stroke-width:2}.pendant .shade{fill:#f6c400;stroke:#1f1a17;stroke-width:2}
+.pendant .glow{fill:#fff3b0;opacity:.5}
+:root[data-look=night] .room .deco{fill:url(#wp-night)}
+:root[data-look=night] .floorband{fill:none;stroke:var(--pc);stroke-width:1.5;opacity:.6}
+:root[data-look=castle] .room .deco{fill:url(#wp-castle)}
+:root[data-look=castle] .floorband{fill:#8a7c6a;opacity:1}
+:root[data-look=castle] .sconce{display:inline}.sconce .stick{fill:#5b3b22}.sconce .flame{fill:#ffb238;filter:drop-shadow(0 0 5px #ff8a00)}
+:root[data-look=pixel] .floorband{fill:#a85400;opacity:1}
+/* scenery (scenery.csv): each look is its own world around the same house, not a recolour */
+.scene{display:none}
+:root[data-look=paper] .scene[data-look=paper],:root[data-look=castle] .scene[data-look=castle],:root[data-look=night] .scene[data-look=night],:root[data-look=pixel] .scene[data-look=pixel]{display:inline}
+.scene *{pointer-events:none}
+/* paper: a cut-paper diorama on a golden afternoon; layers cast small hard shadows like card stock */
+:root[data-look=paper]{--paper:#f1e4c6;--paper2:#fbf3e1;--card:#fffbf2;--lawn:#76a05c;--display:"Fraunces","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+:root[data-look=paper] body{background:#efe1c2 radial-gradient(rgba(120,90,50,.09) 1px,transparent 1.4px) 0 0/7px 7px}
+:root[data-look=paper] header{background:#fbf3e1;border-bottom:2px dashed #d2bb8c}
+:root[data-look=paper] .roof{fill:url(#shingles)}
+:root[data-look=paper] .shell,:root[data-look=paper] .roof,:root[data-look=paper] .room .wall{filter:drop-shadow(3px 5px 0 rgba(92,60,30,.22))}
+:root[data-look=paper] .room .name{font-family:var(--display);font-size:22px}
+.sc-sun circle{fill:#ffcf5a}.sc-sun .rays{fill:#ffb238;transform-box:fill-box;transform-origin:center;animation:spin 90s linear infinite}
+.sc-cloud path{fill:#fffdf7;filter:drop-shadow(0 4px 0 rgba(80,120,150,.18));animation:drift 28s ease-in-out infinite alternate}
+.sc-cloud.d1 path{animation-duration:36s;animation-delay:-9s}.sc-cloud.d2 path{animation-duration:22s;animation-delay:-4s}
+@keyframes drift{from{transform:translateX(-22px)}to{transform:translateX(22px)}}
+.sc-hills .far{fill:#b2cf95}.sc-hills .near{fill:#95bd78}
+.sc-ground{fill:#8ab26d}.sc-grass{fill:#76a05c}
+.sc-tree circle{fill:#5f9a57;filter:drop-shadow(2px 4px 0 rgba(40,70,30,.25))}.sc-tree .trunk{fill:#8a5a3a}
+.sc-bush path{fill:#6c9f58;filter:drop-shadow(2px 3px 0 rgba(40,70,30,.25))}
+.sc-flowers path{stroke:#4f7a3e;stroke-width:2.5}.sc-flowers .p0{fill:#e85d75}.sc-flowers .p1{fill:#f6c400}.sc-flowers .p2{fill:#fff}
+.sc-path path{fill:#ead3a4}.sc-path .stone{fill:#d8bd88}
+.sc-stripes rect{fill:rgba(255,255,255,.07)}
+.sc-mail .post{fill:#8a5a3a}.sc-mail .box{fill:#4a7fb5;stroke:#1f1a17;stroke-width:2}.sc-mail .flag{fill:#c4392b}
+:root[data-look=paper] #card{border:0;box-shadow:0 0 0 1px #e3cfa6,5px 8px 0 rgba(92,60,30,.16);
+  background:var(--card) repeating-linear-gradient(transparent 0 31px,rgba(120,150,190,.10) 31px 32px)}
+:root[data-look=paper] #card h2,:root[data-look=paper] .brand{font-family:var(--display);letter-spacing:-.3px}
+:root[data-look=paper] #card h2{font-weight:650}
+:root[data-look=paper] .btn{box-shadow:3px 4px 0 rgba(92,60,30,.25)}
+/* night: a blueprint sheet pinned up under the moon, the city asleep behind it */
+:root[data-look=night]{--display:"Space Grotesk",ui-rounded,"Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace}
+:root[data-look=night] body{background:#030a12}
+.sc-stars circle{fill:#dff6ff;opacity:.75}.sc-stars .tw{animation:twinkle 3.4s ease-in-out infinite}
+.sc-stars .t1{animation-delay:-1.1s}.sc-stars .t2{animation-delay:-2.3s}
+@keyframes twinkle{50%{opacity:.2}}
+.sc-moon .cres{fill:#f4f1d0}.sc-moon .glow{fill:#f4f1d0;opacity:.05}
+.sc-skyline rect{fill:#081a29;stroke:rgba(94,240,255,.16);stroke-width:1}.sc-skyline .lit{fill:#ffd57a;stroke:none;opacity:.75}
+.sc-dim path{fill:none;stroke:rgba(94,240,255,.7);stroke-width:1.2}
+.sc-dim text,.sc-title text{font:600 11px var(--mono);fill:#9fe8ff;letter-spacing:.6px}
+.sc-title rect{fill:rgba(6,18,28,.7);stroke:#5ef0ff;stroke-width:1.2}.sc-title path{fill:none;stroke:#5ef0ff;stroke-width:1}.sc-title text{font-size:9.5px}
+:root[data-look=night] .room .hint,:root[data-look=night] #card .kick,:root[data-look=night] #card h3,:root[data-look=night] nav#parts button,
+:root[data-look=night] .looks button,:root[data-look=night] .takes button{font-family:var(--mono);letter-spacing:.4px}
+:root[data-look=night] .room .name{letter-spacing:.5px;text-transform:uppercase;font-size:17px}
+:root[data-look=night] #card{border-color:rgba(94,240,255,.25);
+  background:linear-gradient(#5ef0ff,#5ef0ff) 0 0/20px 2px no-repeat,linear-gradient(#5ef0ff,#5ef0ff) 0 0/2px 20px no-repeat,
+    linear-gradient(#5ef0ff,#5ef0ff) 100% 0/20px 2px no-repeat,linear-gradient(#5ef0ff,#5ef0ff) 100% 0/2px 20px no-repeat,
+    linear-gradient(#5ef0ff,#5ef0ff) 0 100%/20px 2px no-repeat,linear-gradient(#5ef0ff,#5ef0ff) 0 100%/2px 20px no-repeat,
+    linear-gradient(#5ef0ff,#5ef0ff) 100% 100%/20px 2px no-repeat,linear-gradient(#5ef0ff,#5ef0ff) 100% 100%/2px 20px no-repeat,var(--card)}
+:root[data-look=night] #card h2{text-shadow:0 0 18px rgba(94,240,255,.35)}
+/* castle: a storybook keep at dusk; the attic is a wizard's tower, the workshop is the forge outside the walls */
+:root[data-look=castle] body{background:#e1cfa8 radial-gradient(rgba(90,60,20,.10) 1px,transparent 1.5px) 0 0/9px 9px}
+:root[data-look=castle] header{background:#f3e6c8;border-bottom:3px double #b8955a}
+:root[data-look=castle] .roof.main{display:none}
+:root[data-look=castle] .shell{fill:url(#stones);filter:drop-shadow(0 6px 0 rgba(40,25,10,.25))}
+:root[data-look=castle] .roof.shed{fill:#6b4a2f}
+:root[data-look=castle] .room .name,:root[data-look=castle] #card h2,:root[data-look=castle] .brand{font-family:var(--display);letter-spacing:.4px}
+:root[data-look=castle] .room[data-room=attic] .wall{fill:url(#stones)}
+:root[data-look=castle] .room[data-room=attic] .name{fill:#fff8e6;paint-order:stroke;stroke:#2a2018;stroke-width:4px}
+:root[data-look=castle] .room[data-room=attic] .hint{fill:#fff2cc;paint-order:stroke;stroke:#2a2018;stroke-width:3px}
+.sc-battle rect{fill:url(#stones);stroke:#2a2018;stroke-width:3}
+.sc-cone .hat{fill:#3b2f8f;stroke:#2a2018;stroke-width:4;stroke-linejoin:round}.sc-cone .pole{stroke:#2a2018;stroke-width:3}.sc-cone .flag{fill:#f6c400;stroke:#2a2018;stroke-width:2}
+.sc-cone .star{fill:#f6d46b}
+.sc-turret .body{fill:url(#stones);stroke:#2a2018;stroke-width:3}.sc-turret .slit{fill:#2a2018}
+.sc-torch .stick{fill:#5b3b22}.sc-torch .flame{fill:#ffb238;filter:drop-shadow(0 0 6px #ff8a00);transform-box:fill-box;transform-origin:50% 100%;animation:flicker .5s ease-in-out infinite alternate}
+@keyframes flicker{from{transform:scale(1,1)}to{transform:scale(.9,1.12)}}
+.sc-moat rect{fill:#4a7fb5}.sc-moat .ripple{stroke:#9cc3e6;stroke-width:2;stroke-dasharray:14 22;fill:none}
+.sc-banner path{stroke:#2a2018;stroke-width:1.5}
+:root[data-look=castle] .sc-hills .far{fill:#6f8f6a}:root[data-look=castle] .sc-hills .near{fill:#5c7d55}
+:root[data-look=castle] .sc-ground{fill:#5f8a4a}:root[data-look=castle] .sc-grass{fill:#4f7a3e}
+:root[data-look=castle] .sc-stars circle{fill:#fff6d8}
+:root[data-look=castle] #card{border:2px solid #b8955a;border-radius:6px;box-shadow:inset 0 0 40px rgba(140,100,40,.22),4px 6px 0 rgba(60,40,10,.2);
+  background:#f8edd2 linear-gradient(90deg,rgba(150,110,50,.12),transparent 8%,transparent 92%,rgba(150,110,50,.12))}
+:root[data-look=castle] #card h2{font-variant:small-caps;font-weight:700}
+:root[data-look=castle] #card .kick{font-variant:small-caps;text-transform:none;font-size:15px;letter-spacing:1px}
+:root[data-look=castle] .btn{border-radius:4px}
+@media (prefers-reduced-motion:reduce){ .sc-torch .flame{animation:none} }
+body.feel-calm .sc-torch .flame{animation:none}
+/* switching looks: the new world opens out from the switch (skipped with less motion) */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:lookwipe .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes lookwipe{from{clip-path:circle(0 at var(--wx,90%) var(--wy,0))}to{clip-path:circle(160vmax at var(--wx,90%) var(--wy,0))}}
+@media (prefers-reduced-motion:reduce){ .sc-sun .rays,.sc-cloud path,.sc-stars .tw{animation:none} }
+body.feel-calm .sc-sun .rays,body.feel-calm .sc-cloud path,body.feel-calm .sc-stars .tw{animation:none}
 .wheel{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* the mascot */
@@ -157,6 +315,7 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 :root[data-look=pixel] #kaiju .vec{display:none}:root[data-look=pixel] #kaiju .pix{display:inline}
 #kaiju .pix{display:none}
 @media (prefers-reduced-motion:reduce){ .wheel,#kaiju .head,#kaiju.walk .legs{animation:none} }
+body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .legs{animation:none}   /* Feel's own Less Motion switch */
 </style>
 </head>
 <body>
@@ -164,6 +323,8 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   <a class="brand" href="./" aria-label="DERPYBase home">DERPYBase<small>For People and AI that make mistakes.</small></a>
   <nav id="parts" aria-label="The parts of the house"></nav>
   <span class="sp"></span>
+  <button id="findbtn" type="button" title="Find any part, demo or project (/)" aria-haspopup="dialog" aria-controls="finder">Find<kbd>/</kbd></button>
+  <div class="takes" role="group" aria-label="How a room explains itself"></div>
   <div class="looks" role="group" aria-label="Look"></div>
   <a class="all" href="all.html" title="The long page: every part with its live windows and the guide">Everything on one page</a>
 </header>
@@ -172,13 +333,23 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   <section id="card" aria-live="polite"></section>
   <section id="room" aria-label="Room"></section>
 </main>
-<script src="feel/feel.js" defer></script>
+<dialog id="finder" aria-label="Find a part, demo or project" hidden>
+  <div class="fbox">
+    <div class="fhead">
+      <input id="findin" type="search" placeholder="Find a part, demo or project (e.g. Groovy, dbt, SQL, Studio)..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="findlist" aria-autocomplete="list">
+      <button id="findclose" type="button" aria-label="Close finder">Esc</button>
+    </div>
+    <ul id="findlist" role="listbox" aria-label="Matching parts and demos"></ul>
+  </div>
+</dialog>
+<script src="feel/feel.js"></script>
 <script>
 (function () {
   'use strict';
   const D = /*DATA*/null;
   const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // less motion: the system setting or Feel's own Less Motion switch, asked every time (it can change while you look)
+  const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
   // DOM from text nodes only: nothing from the rows is ever parsed as HTML
   function h(tag, attrs, kids) {
     const e = document.createElement(tag);
@@ -194,20 +365,60 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   }
   const blip = k => { if (window.FEEL && FEEL.play) FEEL.play(k); };
 
-  // ---- looks: three takes of the same rows, remembered ----
+  // ---- looks: four takes of the same rows, remembered and synced with URL ----
+  function syncUrl(key, val) {
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has(key) || (key === 'look' && val !== 'paper') || (key === 'take' && val !== TAKES[0])) u.searchParams.set(key, val);
+      else u.searchParams.delete(key);
+      const next = u.pathname + (u.search ? u.search : '') + location.hash;
+      if (next !== location.pathname + location.search + location.hash) history.replaceState(null, '', next);
+    } catch (e) {}
+  }
   const LOOKS = D.looks.map(l => l.look);
   let look = new URLSearchParams(location.search).get('look');
   try { look = LOOKS.includes(look) ? look : (localStorage.getItem('derpy-house-look') || 'paper'); } catch (e) { look = LOOKS.includes(look) ? look : 'paper'; }
   if (!LOOKS.includes(look)) look = 'paper';
   const lookBar = document.querySelector('.looks');
   D.looks.forEach(l => lookBar.append(h('button', { type: 'button', 'data-look': l.look, title: l.about, 'aria-pressed': 'false', 'aria-label': l.name }, [h('span', { class: 'long' }, l.name), h('span', { class: 'short' }, l.short)])));
-  function setLook(l) {
+  function setLook(l, persistUrl) {
     look = l; document.documentElement.dataset.look = l;
+    if (roomsBuilt) {
+      buildRooms();
+      if (!state.open) (state.near ? show(byId[state.near]) : intro());
+      if (typeof zoomTo === 'function') { if (state.zoom) zoomTo(state.zoom, true); else placeCard(); }
+    }
     lookBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === l)));
     try { localStorage.setItem('derpy-house-look', l); } catch (e) {}
+    if (persistUrl) syncUrl('look', l);
     gpu();
   }
-  lookBar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setLook(b.dataset.look); blip('toggle'); if (!state.open && !state.near) intro(); } });
+  lookBar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.look === look) return;
+    const go = () => { setLook(b.dataset.look, true); };
+    blip('toggle');
+    if (document.startViewTransition && !calm()) {   // the new look opens out from the button you pressed
+      const rc = b.getBoundingClientRect(), st = document.documentElement.style;
+      st.setProperty('--wx', Math.round(rc.left + rc.width / 2) + 'px'); st.setProperty('--wy', Math.round(rc.top + rc.height / 2) + 'px');
+      document.startViewTransition(go);
+    } else go();
+  });
+
+  // ---- takes: two heavily varied ways a room explains itself (takes.csv), remembered like the look ----
+  const TAKES = D.takes.map(t => t.take);
+  let take = new URLSearchParams(location.search).get('take');
+  try { take = TAKES.includes(take) ? take : localStorage.getItem('derpy-house-take'); } catch (e) {}
+  if (!TAKES.includes(take)) take = TAKES[0];
+  const takeBar = document.querySelector('.takes');
+  D.takes.forEach(t => takeBar.append(h('button', { type: 'button', 'data-take': t.take, title: t.about, 'aria-pressed': 'false', 'aria-label': t.name }, [h('span', { class: 'long' }, t.name), h('span', { class: 'short' }, t.short)])));
+  function setTake(t, persistUrl) {
+    take = t; document.documentElement.dataset.take = t;
+    takeBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.take === t)));
+    try { localStorage.setItem('derpy-house-take', t); } catch (e) {}
+    if (persistUrl) syncUrl('take', t);
+    if (typeof zoomTo === 'function') { zoomTo(take === 'zoom' && state.near && !state.open ? state.near : null, true); placeCard(); }
+  }
+  takeBar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTake(b.dataset.take, true); blip('toggle'); } });
 
   // ---- the house, drawn from the rows ----
   const svg = $('house');
@@ -219,11 +430,77 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     return { el: s('polygon', { points: p.slice(1).join(' ') }), x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
   }
   svg.append(s('rect', { class: 'sky', x: 140, y: 40, width: 1040, height: 470 }), s('rect', { class: 'lawn', x: 140, y: 500, width: 1040, height: 20 }));
-  svg.append(s('rect', { x: 780, y: 118, width: 34, height: 80, class: 'roof' }), s('polygon', { class: 'roof', points: '180,252 555,62 940,252' }), s('rect', { class: 'shell', x: 200, y: 236, width: 720, height: 264 }),
-    s('polygon', { class: 'roof', points: '900,338 1032,296 1166,338' }));
-  svg.append(s('rect', { class: 'slab', x: 200, y: 236, width: 720, height: 26 }), s('rect', { class: 'slab', x: 196, y: 500, width: 960, height: 12 }));
+  // ---- scenery: what stands around the house in each look (scenery.csv); each look gets its own world, not just new colours ----
+  const BIG = 3000;   // sky and ground run past the drawing's edges, so no screen shape ever shows a letterbox
+  const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // stars stay where they were on every visit
+  function G(x, y, sc, cls, kids) { return s('g', { class: cls, transform: 'translate(' + x + ' ' + y + ') scale(' + sc + ')' }, kids); }
+  function grad(id, stops, radial) {
+    return s(radial ? 'radialGradient' : 'linearGradient', radial ? { id, cx: '70%', cy: '10%', r: '90%' } : { id, x1: 0, y1: 0, x2: 0, y2: 1 },
+      stops.map(([o, c]) => s('stop', { offset: o, 'stop-color': c })));
+  }
+  svg.append(s('defs', {}, [grad('sky-paper', [[0, '#a9d6ea'], [0.62, '#e8f0e6'], [1, '#fbe3b8']]), grad('sky-night', [[0, '#123553'], [0.55, '#07182a'], [1, '#030a12']], true), s('linearGradient', { id: 'sky-castle', x1: 0, y1: 30, x2: 0, y2: 505, gradientUnits: 'userSpaceOnUse' }, [[0, '#2f2b63'], [0.55, '#a9627e'], [1, '#f4b27a']].map(([o, c]) => s('stop', { offset: o, 'stop-color': c }))),
+    s('pattern', { id: 'stones', width: 40, height: 24, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 40, height: 24, fill: '#a79d8f' }), s('path', { d: 'M0 12 H40 M0 24 H40 M20 0 V12 M0 12 V24 M40 12 V24', fill: 'none', stroke: '#82786b', 'stroke-width': 2 })]),
+    s('pattern', { id: 'wp-paper', width: 16, height: 16, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 8, height: 16, fill: 'rgba(255,255,255,.30)' }), s('circle', { cx: 12, cy: 8, r: 1.4, fill: 'rgba(120,80,40,.18)' })]),
+    s('pattern', { id: 'wp-night', width: 20, height: 20, patternUnits: 'userSpaceOnUse' }, [s('path', { d: 'M20 0 V20 H0', fill: 'none', stroke: 'rgba(94,240,255,.10)', 'stroke-width': 1 })]),
+    s('pattern', { id: 'wp-castle', width: 36, height: 20, patternUnits: 'userSpaceOnUse' }, [s('path', { d: 'M0 10 H36 M0 20 H36 M18 0 V10 M0 10 V20', fill: 'none', stroke: 'rgba(90,70,40,.16)', 'stroke-width': 1.5 })]),
+    s('pattern', { id: 'planks', width: 46, height: 10, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 46, height: 10, fill: '#c79a68' }), s('path', { d: 'M46 0 V10 M0 5 H46', stroke: '#a87d50', 'stroke-width': 1.2 })]),
+    s('pattern', { id: 'shingles', width: 28, height: 14, patternUnits: 'userSpaceOnUse' }, [s('rect', { width: 28, height: 14, fill: '#8a4b2f' }),
+      s('path', { d: 'M0 14 Q7 4 14 14 Q21 4 28 14', fill: 'none', stroke: '#6e3822', 'stroke-width': 2 })])]));
+  const SCENERY = {
+    sky: (r, L) => s('rect', { class: 'sc-sky', x: -BIG, y: -BIG, width: 2 * BIG, height: BIG + 505, fill: 'url(#sky-' + L + ')' }),
+    ground: () => s('g', {}, [s('rect', { class: 'sc-ground', x: -BIG, y: 500, width: 2 * BIG, height: BIG }), s('rect', { class: 'sc-grass', x: -BIG, y: 500, width: 2 * BIG, height: 10 })]),
+    hills: () => s('g', { class: 'sc-hills' }, [s('path', { class: 'far', d: 'M-3000 500 V430 C-600 420 0 380 260 410 S620 350 900 396 S1240 360 1500 404 C2000 420 3000 410 3000 430 V500 Z' }),
+      s('path', { class: 'near', d: 'M-3000 500 V462 C-400 456 60 440 330 458 S760 432 1040 452 S1400 440 3000 462 V500 Z' })]),
+    sun: r => G(r.x, r.y, r.s, 'sc-sun', [s('g', { class: 'rays' }, [...Array(12)].map((_, k) => s('path', { d: 'M-5 -40 L0 -56 L5 -40 Z', transform: 'rotate(' + k * 30 + ')' }))), s('circle', { r: 30 })]),
+    cloud: (r, L, k) => G(r.x, r.y, r.s, 'sc-cloud d' + (k % 3), [s('path', { d: 'M-60 16 Q-64 -6 -40 -8 Q-36 -30 -10 -26 Q4 -44 28 -30 Q54 -34 56 -8 Q74 -4 70 16 Z' })]),
+    tree: r => G(r.x, r.y, r.s, 'sc-tree', [s('rect', { class: 'trunk', x: -7, y: -70, width: 14, height: 70, rx: 3 }), s('circle', { cx: 0, cy: -96, r: 40 }), s('circle', { cx: -26, cy: -74, r: 26 }), s('circle', { cx: 26, cy: -76, r: 28 })]),
+    bush: r => G(r.x, r.y, r.s, 'sc-bush', [s('path', { d: 'M-34 0 Q-38 -18 -20 -20 Q-14 -34 2 -28 Q18 -36 26 -20 Q40 -16 34 0 Z' })]),
+    flowers: r => G(r.x, r.y, r.s, 'sc-flowers', [-30, -12, 8, 26].map((x, k) => s('g', { transform: 'translate(' + x + ' 0)' }, [s('path', { d: 'M0 0 V-12' }), s('circle', { cy: -14, r: 4, class: 'p' + (k % 3) })]))),
+    path: r => G(r.x, r.y, r.s, 'sc-path', [s('path', { d: 'M-26 0 L26 0 L150 900 L-150 900 Z' }), ...[40, 110, 200, 320].map((y, k) => s('ellipse', { class: 'stone', cx: k % 2 ? 14 : -12, cy: y, rx: 14 + y * .08, ry: 6 + y * .03 }))]),
+    mailbox: r => G(r.x, r.y, r.s, 'sc-mail', [s('rect', { class: 'post', x: -3, y: -34, width: 6, height: 34 }), s('path', { class: 'box', d: 'M-16 -34 V-50 Q-16 -60 -4 -60 H4 Q16 -60 16 -50 V-34 Z' }), s('path', { class: 'flag', d: 'M16 -52 h8 v-10 h-8' })]),
+    stripes: r => s('g', { class: 'sc-stripes' }, [...Array(14)].map((_, k) => s('rect', { x: -BIG, y: r.y + 14 + k * 46, width: 2 * BIG, height: 22 }))),
+    stars: () => { const g = s('g', { class: 'sc-stars' }), R = rnd(20261231);
+      for (let i = 0; i < 90; i++) { const x = 120 + R() * 1100, y = 44 + R() * 250, big = R() > .86;
+        const roof = x > 170 && x < 950 && y > 52 + Math.abs(x - 555) * 0.5, shed = x > 890 && y > 286, block = x > 1000 && y < 110;
+        if (!roof && !shed && !block) g.append(s('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: big ? 1.8 : 1, class: big ? 'tw t' + (i % 3) : '' })); }
+      return g; },
+    moon: r => G(r.x, r.y, r.s, 'sc-moon', [s('circle', { class: 'glow', r: 58 }), s('path', { class: 'cres', d: 'M4 -26 A26 26 0 1 0 22 14 A22 22 0 0 1 4 -26 Z' })]),
+    skyline: r => { const g = s('g', { class: 'sc-skyline' }), R = rnd(42); let x = -400;
+      while (x < 1700) { const w = 30 + R() * 50, hh = 40 + R() * 120; g.append(s('rect', { x: x.toFixed(0), y: (r.y - hh).toFixed(0), width: w.toFixed(0), height: hh.toFixed(0) }));
+        for (let k = 0; k < 3; k++) if (R() > .55) g.append(s('rect', { class: 'lit', x: (x + 6 + R() * (w - 16)).toFixed(0), y: (r.y - hh + 10 + R() * (hh - 24)).toFixed(0), width: 4, height: 6 }));
+        x += w + 4; }
+      return g; },
+    vdim: r => s('g', { class: 'sc-dim' }, [s('path', { d: 'M' + (r.x - 7) + ' ' + r.y + ' h14 M' + (r.x - 7) + ' ' + (r.y + r.s) + ' h14 M' + r.x + ' ' + r.y + ' V' + (r.y + r.s) }),
+      s('text', { transform: 'translate(' + (r.x - 6) + ' ' + (r.y + r.s / 2) + ') rotate(-90)', 'text-anchor': 'middle' }, r.text)]),
+    battlements: r => s('g', { class: 'sc-battle' }, [...Array(Math.floor(r.s / 40) + 1)].map((_, k) => s('rect', { x: r.x + k * 40 - 2, y: r.y - 22, width: 24, height: 24 }))),
+    cone: r => G(r.x, r.y, r.s, 'sc-cone', [s('path', { class: 'hat', d: 'M-150 0 L0 -66 L150 0 Z' }), s('path', { class: 'pole', d: 'M0 -66 V-86' }), s('path', { class: 'flag', d: 'M0 -86 L34 -79 L0 -72 Z' }),
+      ...[[-60, -16], [30, -26], [-10, -44], [80, -10], [-100, -8]].map(([x, y], k) => s('path', { class: 'star', d: 'M' + x + ' ' + (y - 6) + ' l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 Z' }))]),
+    turret: r => G(r.x, r.y, r.s, 'sc-turret', [s('rect', { class: 'body', x: -22, y: -300, width: 48, height: 300 }), ...[0, 1, 2].map(k => s('rect', { class: 'body', x: -26 + k * 20, y: -318, width: 14, height: 20 })),
+      s('rect', { class: 'slit', x: -2, y: -250, width: 7, height: 24, rx: 3 }), s('rect', { class: 'slit', x: -2, y: -170, width: 7, height: 24, rx: 3 })]),
+    torch: r => G(r.x, r.y, r.s, 'sc-torch', [s('path', { class: 'stick', d: 'M-3 0 H3 L2 24 H-2 Z' }), s('path', { class: 'flame', d: 'M0 -22 C10 -10 8 -2 0 2 C-8 -2 -10 -10 0 -22 Z' })]),
+    banner: r => G(r.x, r.y, r.s, 'sc-banner', D.rooms.filter(x => x.place !== 'garage').map((x, k) => s('path', { d: 'M' + (k * 9 - 18) + ' 0 h8 v60 l-4 -8 l-4 8 Z', style: 'fill:' + x.colour }))),
+    moat: r => s('g', { class: 'sc-moat' }, [s('rect', { x: -BIG, y: r.y, width: 2 * BIG, height: 14 }), s('path', { d: 'M-3000 ' + (r.y + 7) + ' H3000', class: 'ripple' })]),
+    titleblock: r => G(r.x, r.y, r.s, 'sc-title', [s('rect', { width: 192, height: 46 }), s('path', { d: 'M0 24 H192 M140 24 V46' }), s('text', { x: 8, y: 16 }, r.text),
+      s('text', { x: 8, y: 39 }, 'SCALE 1 ROW : 1 FACT'), s('text', { x: 148, y: 39 }, 'REV 1')])
+  };
+  const scene = layer => D.scenery.filter(r => r.layer === layer).reduce((m, r, k) => {
+    const L = r.look, g = m[L] || (m[L] = s('g', { class: 'scene ' + layer, 'data-look': L, 'aria-hidden': 'true' }));
+    const f = SCENERY[r.kind]; if (f) g.append(f({ x: +r.x, y: +r.y, s: +r.s, text: r.text }, L, k)); else console.warn('no scenery', r.kind);
+    return m; }, {});
+  Object.values(scene('back')).forEach(g => svg.append(g));
+  const FRONT = scene('front');
+  // the house, and the workshop standing apart: it is built from all four parts, so it gets its own roof, floor and feed
+  const GB = shape(R.find(r => r.place === 'garage'));
+  svg.append(s('rect', { x: 780, y: 118, width: 34, height: 80, class: 'roof main' }), s('polygon', { class: 'roof main', points: '180,252 555,62 940,252' }), s('rect', { class: 'shell', x: 200, y: 236, width: 720, height: 264 }),
+    s('polygon', { class: 'roof shed', points: (GB.x - 12) + ',' + (GB.y + 2) + ' ' + (GB.x + GB.w / 2) + ',' + (GB.y - 42) + ' ' + (GB.x + GB.w + 12) + ',' + (GB.y + 2) }));
+  svg.append(s('rect', { class: 'slab', x: 200, y: 236, width: 720, height: 26 }), s('rect', { class: 'slab', x: 196, y: 500, width: 728, height: 12 }),
+    s('rect', { class: 'slab', x: GB.x - 6, y: 500, width: GB.w + 12, height: 12 }));
+  // the feed: one line per other part, flowing from the house into the workshop
+  const feeders = R.filter(r => r.place !== 'garage'), fy = 404, gap0 = 920, gap1 = GB.x;
+  svg.append(s('g', { class: 'feed', 'aria-hidden': 'true' }, [s('rect', { class: 'duct', x: gap0 - 2, y: fy - 6, width: gap1 - gap0 + 4, height: feeders.length * 10 + 2, rx: 4 }),
+    ...feeders.map((r, k) => s('line', { x1: gap0 - 2, x2: gap1 + 2, y1: fy + k * 10, y2: fy + k * 10, style: 'stroke:' + r.colour }))]));
   // the ladder to the attic, inside Derpish's room
-  const ladder = s('g', { class: 'prop' }); [535, 585].forEach(x => ladder.append(s('line', { x1: x, y1: 236, x2: x, y2: 498 })));
+  const ladder = s('g', { class: 'prop ladder' }); [535, 585].forEach(x => ladder.append(s('line', { x1: x, y1: 236, x2: x, y2: 498 })));
   for (let y = 256; y < 498; y += 26) ladder.append(s('line', { x1: 535, y1: y, x2: 585, y2: y }));
   // ---- props: small drawings the rooms' props column names (the rows choose what each room shows) ----
   function PROP(x, y, kids) { return s('g', { class: 'prop', transform: 'translate(' + x + ' ' + y + ')' }, kids); }
@@ -239,32 +516,69 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
       ...[0, 1, 2, 3, 4, 5].map(k => s('circle', { class: 'f', cx: 50 + 44 * Math.cos(k * Math.PI / 3), cy: 60 + 44 * Math.sin(k * Math.PI / 3), r: 7 }))]), s('path', { d: 'M20 136 L50 60 L80 136' })]),
     tent: b => PROP(b.x + b.w - 190, b.y + 80, [s('path', { class: 'f', d: 'M0 60 L45 0 L90 60 Z' }), s('path', { class: 'w', d: 'M30 60 L45 20 L60 60 Z' })]),
     bubbles: b => PROP(b.x + b.w / 2 + 20, b.y + 36, [s('circle', { class: 'w', cx: 0, cy: 20, r: 6 }), s('circle', { class: 'w', cx: 14, cy: 6, r: 9 }), s('ellipse', { class: 'w', cx: 50, cy: -10, rx: 30, ry: 16 }), s('text', { x: 28, y: -6 }, 'what if?')]),
+    orb: b => PROP(b.x + 18, b.y + b.h - 62, [s('path', { d: 'M8 60 L14 40 H34 L40 60 Z', class: 'k' }), s('circle', { class: 'f', cx: 24, cy: 24, r: 20 }), s('circle', { class: 'w', cx: 17, cy: 17, r: 5 })]),
     bench: b => PROP(b.x + 20, b.y + 92, [s('rect', { class: 'f', x: 0, y: 30, width: 130, height: 12 }), s('path', { d: 'M8 42 V68 M122 42 V68' }), s('rect', { class: 'w', x: 14, y: 6, width: 40, height: 24 }), s('rect', { class: 'k', x: 70, y: 12, width: 46, height: 18, rx: 3 })]),
-    shelf: (b, i, r) => PROP(b.x + 160, b.y + 30, [0, 1, 2].map(k => s('line', { x1: 0, y1: 30 + k * 36, x2: 68, y2: 30 + k * 36 })).concat(D.garage.map((g, k) => s('rect', { class: k % 2 ? 'f' : 'w', x: 4 + (k % 3) * 21, y: 12 + Math.floor(k / 3) * 36, width: 17, height: 18 }))))
+    shelf: (b, i, r) => PROP(b.x + b.w - 72, b.y + 30, [0, 1, 2].map(k => s('line', { x1: 0, y1: 30 + k * 36, x2: 68, y2: 30 + k * 36 })).concat(D.garage.map((g, k) => s('rect', { class: k % 2 ? 'f' : 'w', x: 4 + (k % 3) * 21, y: 12 + Math.floor(k / 3) * 36, width: 17, height: 18 }))))
   };
-  R.forEach(r => {
+  // a look may redraw or rename a room (shapes.csv: the castle's wizard's tower and forge); blank cells inherit rooms.csv
+  R.forEach(r => Object.assign(r, { shape0: r.shape, floor0: r.floor, props0: r.props }));
+  const WHERE = { attic: 'the attic', garage: 'from all four', ground: 'ground floor' };
+  const FLOOR = {};
+  function syncRoving(activeId) {
+    const pick = activeId || R[0].room;
+    R.forEach(x => x.el && x.el.setAttribute('tabindex', x.room === pick ? '0' : '-1'));
+  }
+  function buildRoom(r) {
+    const o = (D.shapes || []).find(x => x.look === look && x.room === r.room);
+    const ov = k => (o && o[k] ? String(o[k]).trim() : '');
+    Object.assign(r, {
+      shape: ov('shape') || r.shape0,
+      floor: ov('floor') || r.floor0,
+      props: ov('props') || r.props0,
+      whereOverride: ov('where')
+    });
     const sh = shape(r); byId[r.room] = Object.assign(r, { box: sh });
-    const g = s('g', { class: 'room', tabindex: '0', role: 'button', 'data-room': r.room, 'aria-label': r.name + ': ' + r.hint, style: '--pc:' + r.colour });
+    const tab = (roomsBuilt && state.near ? state.near === r.room : r.room === R[0].room) ? '0' : '-1';
+    const g = s('g', { class: 'room', tabindex: tab, role: 'button', 'data-room': r.room, 'aria-label': r.name + ': ' + r.hint, style: '--pc:' + r.colour });
     sh.el.setAttribute('class', 'wall'); const tint = sh.el.cloneNode(); tint.setAttribute('class', 'tint');
-    g.append(sh.el, tint);
-    const tx = r.place === 'attic' ? sh.x + sh.w / 2 - 60 : sh.x + 14, ty = r.place === 'attic' ? sh.y + 74 : sh.y + 26;
-    g.append(s('text', { class: 'name', x: tx, y: ty }, r.name), s('text', { class: 'hint', x: tx, y: ty + 17 }, r.place === 'attic' ? 'the attic' : r.place === 'garage' ? 'the workshop' : 'ground floor'));
+    const deco = sh.el.cloneNode(); deco.setAttribute('class', 'deco');
+    g.append(sh.el, deco, tint);
+    if (r.place !== 'attic') {   // a floor to stand on and a light overhead; each look dresses them its own way
+      const lx = Math.round(sh.x + sh.w * 0.62), ly = sh.y + 2;
+      g.append(s('rect', { class: 'floorband', x: sh.x + 2, y: sh.y + sh.h - 10, width: sh.w - 4, height: 10 }),
+        r.place === 'garage' ? null : s('g', { class: 'pendant' }, [s('circle', { class: 'glow', cx: lx, cy: ly + 46, r: 18 }), s('path', { class: 'cord', d: 'M' + lx + ' ' + ly + ' V' + (ly + 30) }),
+          s('path', { class: 'shade', d: 'M' + (lx - 13) + ' ' + (ly + 44) + ' L' + (lx - 7) + ' ' + (ly + 30) + ' H' + (lx + 7) + ' L' + (lx + 13) + ' ' + (ly + 44) + ' Z' })]),
+        s('g', { class: 'sconce' }, [s('rect', { class: 'stick', x: sh.x + sh.w - 22, y: sh.y + 70, width: 6, height: 18, rx: 2 }), s('path', { class: 'flame', d: 'M' + (sh.x + sh.w - 19) + ' ' + (sh.y + 56) + ' c6 7 5 12 0 14 c-5 -2 -6 -7 0 -14 Z' })]));
+    }
+    const tall = r.place === 'attic' && !ov('shape'), tx = tall ? sh.x + sh.w / 2 - 60 : r.place === 'attic' ? sh.x + sh.w / 2 - 50 : sh.x + 14, ty = tall ? sh.y + 74 : sh.y + 26;
+    g.append(s('text', { class: 'name', x: tx, y: ty }, r.name), s('text', { class: 'hint', x: tx, y: ty + 17 }, r.whereOverride || WHERE[r.place]));
     r.props.split(' ').forEach((k, i) => { const p = PROPS[k]; if (p) g.append(p(sh, i, r)); else console.warn('no prop', k); });
-    r.el = g; svg.append(g);
-  });
-  svg.insertBefore(ladder, byId.derpish.el.nextSibling);
-  // ---- the card: a room explains itself; nobody pointing = the front door ----
+    if (r.el) { r.el.replaceWith(g); if (roomsBuilt && state.near === r.room) g.classList.add('near'); } else svg.append(g);
+    r.el = g;
+  }
+  function buildRooms() {
+    R.forEach(buildRoom);
+    R.forEach(r => { FLOOR[r.place] = +r.floor; });
+    // the ladder stands in whichever ground-floor room spans it (house.py --check refuses a house with none),
+    // drawn on the room's wall, under its props, so the ladder never runs through the chalkboard's words
+    const host = R.find(r => r.place === 'ground' && r.box.x <= 535 && r.box.x + r.box.w >= 585);
+    if (host) host.el.insertBefore(ladder, host.el.querySelector('.name')); else svg.append(ladder);
+  }
+  let roomsBuilt = false; buildRooms(); roomsBuilt = true;
+  Object.values(FRONT).forEach(g => svg.append(g));   // bushes and notes stand in front of the house, under the tiger
+  // ---- the card: a room explains itself; keep the preview while crossing to its links ----
   const card = $('card'), nav = $('parts');
-  R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour }, r.name)));
+  R.forEach(r => nav.append(h('button', { type: 'button', 'data-room': r.room, style: '--pc:' + r.colour, title: r.name + ': ' + r.hint }, r.name)));
   function intro() {
-    card.style.removeProperty('--pc');
+    card.style.removeProperty('--pc'); card.classList.add('intro');
     card.replaceChildren(h('p', { class: 'kick' }, 'A Universal Data Curation System'),
       h('h2', {}, 'Every fact, meaning and decision as a row.'),
       h('p', { class: 'big' }, 'This is the whole of DERPYBase as one house. Point at a room to see what lives there; open it to try the real thing, running in your browser.'),
+      h('p', { class: 'intro-foot' }, [h('a', { href: 'all.html' }, 'Everything on one page'), h('button', { type: 'button', class: 'linkbtn', 'data-find': '' }, 'Find a part (/)')]),
       h('h3', {}, 'The house'),
       h('ul', {}, R.map(r => h('li', {}, [h('b', {}, r.name), ' · ' + r.hint]))),
       h('h3', {}, 'Start with'),
-      h('ul', {}, [...D.hero.slice(0, 3).map(d => h('li', {}, h('a', { href: d.src }, d.title))), h('li', {}, h('a', { href: 'all.html' }, 'Everything on one page: every part, its live windows and the guide'))]),
+      h('ul', {}, D.hero.map(d => h('li', {}, h('a', { href: d.src, 'data-hero': '' }, d.title)))),
       lookNote());
   }
   function lookNote() {   // the look you are in says what it is, and whom it honours (looks.csv tribute)
@@ -272,80 +586,323 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     return h('div', { class: 'looknote' }, [h('h3', {}, 'This look: ' + l.name), h('p', {}, l.about),
       l.tribute ? h('p', { class: 'tribute' }, [l.tribute + ' ', h('a', { href: l.tribute_href, target: '_blank', rel: 'noopener' }, 'Its story ↗')]) : null]);
   }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   function show(r) {
-    card.style.setProperty('--pc', r.colour);
-    const where = r.place === 'attic' ? 'The attic' : r.place === 'garage' ? 'The workshop' : 'Ground floor';
+    card.style.setProperty('--pc', r.colour); card.classList.remove('intro');
+    const where = r.whereOverride ? cap(r.whereOverride) : (r.place === 'attic' ? 'The attic' : r.place === 'garage' ? 'The workshop' : 'Ground floor');
+    const shelfBlock = r.place === 'garage' && D.garage.length
+      ? h('div', { class: 'card-shelf' }, [h('h3', {}, 'On the shelf'), h('ul', { class: 'shelf' },
+          D.garage.map(g => h('li', {}, [h('a', { href: g.href, target: '_blank', rel: 'noopener', title: g.line }, g.label)])))])
+      : null;
     card.replaceChildren(h('p', { class: 'kick' }, where + ' · ' + r.hint),
       h('h2', {}, [r.name, r.aside ? h('small', {}, ' ' + r.aside) : null]),
+      shelfBlock,
       h('div', { class: 'cols' }, [
         h('div', {}, h('p', { class: 'big' }, r.line)),
         h('div', {}, [h('h3', {}, 'Inside'), h('p', {}, r.inside), h('h3', {}, 'Where it stands'), h('p', {}, r.stand)]),
-        h('div', {}, [h('h3', {}, r.demos.length + ' live demos'), h('ul', {}, r.demos.slice(0, 4).map((d, i) => h('li', {}, h('a', { href: '#' + r.room + '/' + i, 'data-open': r.room, 'data-i': i }, d.title)))),
+        h('div', {}, [h('h3', {}, r.demos.length + ' live demos'), h('ul', {}, r.demos.map((d, i) => h('li', {}, h('a', { href: '#' + r.room + '/' + i, 'data-open': r.room, 'data-i': i }, d.title)))),
           h('div', { class: 'go' }, [h('button', { class: 'btn', type: 'button', 'data-open': r.room }, 'Open the room'),
-            h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more')])])]));
+            h('a', { class: 'btn ghost', href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read more'),
+            h('button', { type: 'button', class: 'btn ghost', 'data-intro': '' }, D.card.return_label)])])]));
   }
-  card.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
+  card.addEventListener('click', e => {
+    if (e.target.closest('[data-find]')) { openFinder(); return; }
+    if (e.target.closest('[data-intro]')) { near(null); return; }
+    const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
 
   // ---- pointing and opening ----
-  const state = { near: null, open: null, idle: 0 };
+  const state = { near: null, open: null, idle: 0, demo: 0, pick: null, zoom: null };
+  let lastOpener = null;
   function near(id) {
     if (state.near === id) return;
     state.near = id; state.idle = performance.now();
+    syncRoving(id);
     R.forEach(r => r.el.classList.toggle('near', r.room === id));
     nav.querySelectorAll('button').forEach(b => b.classList.toggle('near', b.dataset.room === id));
     if (!state.open) (id ? show(byId[id]) : intro());
     if (id) walkTo(id);
+    if (take === 'zoom' && !state.open) zoomTo(id); placeCard();
   }
-  svg.addEventListener('pointerover', e => { const g = e.target.closest('.room'); if (g && !state.open) near(g.dataset.room); });
-  svg.addEventListener('pointerleave', () => { if (!state.open) near(null); });
-  svg.addEventListener('focusin', e => { const g = e.target.closest('.room'); if (g) near(g.dataset.room); });
-  svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); });
-  svg.addEventListener('keydown', e => { const g = e.target.closest('.room'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.room); } });
+  // A direct route to the card can cross other rooms. Only switch previews on a pause.
+  let preview;
+  function cancelPreview() { cancelAnimationFrame(preview); }
+  function afterPause(id) {
+    // A slow paint can consume the whole delay. Give queued movement two input
+    // frames to cancel the switch, even when the first frame is already late.
+    const deadline = performance.now() + Number(D.card.switch_ms);
+    preview = requestAnimationFrame(() => {
+      preview = requestAnimationFrame(function check() {
+        if (performance.now() < deadline) preview = requestAnimationFrame(check);
+        else near(id);
+      });
+    });
+  }
+  svg.addEventListener('pointermove', e => {
+    cancelPreview();
+    const g = e.target.closest('.room');
+    if (!g || state.open || e.pointerType === 'touch') return;
+    const id = g.dataset.room;
+    if (!state.near) near(id);
+    else if (state.near !== id) afterPause(id);
+  });
+  // leaving the house keeps the preview (C115-F01: the card's links stay reachable); the Front door button returns
+  svg.addEventListener('pointerleave', cancelPreview);
+  // zoom take: the card sits on the room's wall, so leaving the card for outside the house lets go of the room
+  card.addEventListener('pointerleave', e => { if (take === 'zoom' && !state.open && !svg.contains(e.relatedTarget)) near(null); });
+  svg.addEventListener('pointerdown', cancelPreview);
+  svg.addEventListener('focusin', e => { cancelPreview(); const g = e.target.closest('.room'); if (g) { syncRoving(g.dataset.room); if (!state.open) near(g.dataset.room); } });
+  svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); else near(null); });
+  svg.addEventListener('keydown', e => {
+    const g = e.target.closest('.room'); if (!g) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset.room); return; }
+    const idx = R.findIndex(x => x.room === g.dataset.room);
+    const nextIdx = { ArrowRight: (idx + 1) % R.length, ArrowDown: (idx + 1) % R.length, ArrowLeft: (idx - 1 + R.length) % R.length, ArrowUp: (idx - 1 + R.length) % R.length, Home: 0, End: R.length - 1 }[e.key];
+    if (nextIdx != null) { e.preventDefault(); const nr = R[nextIdx]; syncRoving(nr.room); nr.el.focus(); if (!state.open) near(nr.room); }
+  });
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) (state.open === b.dataset.room ? close() : open(b.dataset.room)); });
   nav.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && state.open) close(); });
-  function swap(fn) { if (document.startViewTransition && !reduce) document.startViewTransition(fn); else fn(); }
-  function open(id, i) {
+  nav.addEventListener('focusin', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!finder.hidden) { e.preventDefault(); closeFinder(); return; }
+      if (state.open) { close(); return; }
+      if (state.near) { near(null); return; }
+    }
+    if (e.key === '/' && finder.hidden && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const t = e.target && e.target.tagName;
+      if (t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT' && !(e.target && e.target.isContentEditable)) { e.preventDefault(); openFinder(); }
+    }
+  });
+  // the address is the truth: Back, Forward and pasted links all land here (C103-F03)
+  function fromAddress() {
+    const q = location.hash.slice(1).split('/'), r = byId[q[0]];
+    if (!r) { if (state.open) close(true); return; }
+    const i = demoAt(r, q[1]);
+    if (q[0] !== state.open) open(q[0], i, true);
+    else if (state.demo !== i) state.pick(i, true);
+    if (location.hash !== hashFor(q[0], i)) history.replaceState(null, '', hashFor(q[0], i));
+  }
+  // a newer swap skips the one in flight; its ready promise then rejects, which is expected, not a page error
+  function swap(fn) { if (document.startViewTransition && !calm()) document.startViewTransition(fn).ready.catch(() => {}); else fn(); }
+  // which demo an address asks for: a whole number inside the room's list, else the first (C103-F03)
+  function demoAt(r, i) { i = Number(i); return Number.isInteger(i) && i >= 0 && i < r.demos.length ? i : 0; }
+  function hashFor(id, i) { return '#' + id + '/' + i; }
+  function open(id, i, fromAddress) {
     const r = byId[id]; if (!r) return;
+    i = demoAt(r, i); cancelPreview();
+    if (!state.open && document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('#finder')) lastOpener = document.activeElement;
     swap(() => {
       state.open = id; document.body.classList.add('open'); document.body.dataset.room = id;
       R.forEach(x => x.el.classList.toggle('near', x.room === id));
       nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.room === id); b.setAttribute('aria-current', b.dataset.room === id ? 'true' : 'false'); });
-      drawRoom(r, i || 0);
+      zoomTo(null, true); placeCard(); drawRoom(r, i);
+      if (!fromAddress) { const bk = $('back'); if (bk) bk.focus({ preventScroll: true }); }
     });
-    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    if (!fromAddress && location.hash !== hashFor(id, i)) history.pushState(null, '', hashFor(id, i));
     blip('open'); walkTo(id);
   }
-  function close() {
+  function close(fromAddress) {
+    if (!state.open) return;
+    zoomTo(null, true);
     swap(() => {
       const was = state.open; state.open = null; document.body.classList.remove('open'); delete document.body.dataset.room;
       nav.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-current', 'false'); });
       $('room').replaceChildren(); state.near = null; near(was);
+      if (!fromAddress) {
+        const target = (lastOpener && lastOpener.isConnected && lastOpener.closest('header, svg')) ? lastOpener : (byId[was] && byId[was].el);
+        lastOpener = null;
+        if (target && target.focus) target.focus({ preventScroll: true });
+      }
     });
-    history.replaceState(null, '', location.pathname + location.search); blip('tap');
+    if (!fromAddress && location.hash) history.pushState(null, '', location.pathname + location.search);
+    blip('tap');
   }
   function drawRoom(r, i) {
     const room = $('room'); room.style.setProperty('--pc', r.colour);
-    const frame = h('iframe', { title: r.demos[i] ? r.demos[i].title : r.name, loading: 'lazy', allow: 'fullscreen' });
+    let frame = h('iframe', { title: r.demos[i] ? r.demos[i].title : r.name, loading: 'lazy', allow: 'fullscreen' });
     const about = h('p', {}), full = h('a', { target: '_blank', rel: 'noopener' }, 'Open it full size ↗');
     const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': r.name + ' demos' }, r.demos.map((d, k) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === i), 'data-i': k }, d.title)));
-    function pick(k) {
+    function pick(k, fromAddress) {
       const d = r.demos[k]; if (!d) return;
-      tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.i === k)));
-      frame.src = d.src; frame.title = d.title; about.textContent = d.about; full.href = d.src; room.dataset.demo = d.src;
+      tabs.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      // a fresh frame per demo: changing an old frame's src adds to the tab's history, and Back would walk the frame (C103-F03)
+      // a part may pin its Studio windows to one look (parts.csv look: Enterprise stays on Desk); a demo naming its own look keeps it
+      const src = r.look && d.src.indexOf('suite/') === 0 && !/[?&]look=/.test(d.src) ? d.src + (d.src.indexOf('?') < 0 ? '?' : '&') + 'look=' + encodeURIComponent(r.look) : d.src;
+      const f = h('iframe', { title: d.title, loading: 'lazy', allow: 'fullscreen', src }); if (frame.isConnected) frame.replaceWith(f); frame = f; about.textContent = d.about; full.href = src; room.dataset.demo = src; state.demo = k;
+      if (!fromAddress && state.open === r.room && location.hash !== hashFor(r.room, k)) history.replaceState(null, '', hashFor(r.room, k));
     }
+    state.pick = pick;
     tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick(+b.dataset.i); blip('tap'); } });
-    const aside = h('aside', {}, [h('h3', {}, 'This demo'), about, full, h('h3', {}, 'Inside'), h('p', {}, r.inside),
+    // tabs keys as in any tab list: arrows move and choose, Home and End jump (C103-F06)
+    tabs.addEventListener('keydown', e => {
+      const n = r.demos.length, k = { ArrowRight: state.demo + 1, ArrowLeft: state.demo - 1, Home: 0, End: n - 1 }[e.key];
+      if (k == null) return; e.preventDefault(); const j = (k + n) % n; pick(j); tabs.querySelector('[data-i="' + j + '"]').focus(); blip('tap');
+    });
+    const aside = h('aside', {}, [h('h3', {}, 'This demo'), about, full,
       r.place === 'garage' ? [h('h3', {}, 'On the shelf'), h('ul', { class: 'shelf' }, D.garage.map(g => h('li', {}, [h('a', { href: g.href, target: '_blank', rel: 'noopener' }, g.label), h('span', {}, g.line)])))] : null,
+      h('h3', {}, 'Inside'), h('p', {}, r.inside),
       h('h3', {}, 'More'), h('a', { href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read about ' + r.name)].flat());
     room.replaceChildren(h('div', { class: 'rhead' }, [h('button', { id: 'back', type: 'button', title: 'Back to the house (Esc)' }, '← House'), h('h2', {}, r.name), h('p', { class: 'line' }, r.line)]),
       tabs, h('div', { class: 'view' }, [frame, aside]));
-    $('back').addEventListener('click', close);
+    $('back').addEventListener('click', () => close());
     pick(i);
   }
 
+  // ---- row-derived instant finder ('/' shortcut): every part, demo and shelf project in 2 moves, zero extra rows ----
+  const finder = $('finder'), findin = $('findin'), findlist = $('findlist'), findbtn = $('findbtn');
+  const bgRoots = [document.querySelector('header'), document.querySelector('main')].filter(Boolean);
+  const FIND_ITEMS = [
+    ...R.map(r => ({ uid: 'room-' + r.room, kind: 'room', room: r.room, colour: r.colour, title: r.name, meta: r.hint, hay: [r.name, r.aside, r.hint, r.line, r.inside, r.stand].join(' ').toLowerCase(), go: () => open(r.room, 0) })),
+    ...R.flatMap(r => r.demos.map((d, i) => ({ uid: 'demo-' + r.room + '-' + i, kind: 'demo', room: r.room, colour: r.colour, title: d.title, meta: r.name + ' demo', hay: [d.title, d.about, r.name, r.hint, d.src].join(' ').toLowerCase(), go: () => open(r.room, i) }))),
+    ...D.garage.map((g, k) => ({ uid: 'shelf-' + k, kind: 'shelf', room: 'garage', colour: byId.garage.colour, title: g.label, meta: 'Workshop shelf', hay: [g.label, g.line, g.href, 'workshop shelf garage'].join(' ').toLowerCase(), go: () => window.open(g.href, '_blank', 'noopener') })),
+    ...D.hero.map((d, k) => ({ uid: 'hero-' + k, kind: 'hero', room: null, colour: 'var(--accent)', title: d.title, meta: 'Start with', hay: [d.title, d.src, 'hero start'].join(' ').toLowerCase(), go: () => { location.href = d.src; } })),
+    { uid: 'all', kind: 'all', room: null, colour: 'var(--accent)', title: 'Everything on one page', meta: 'Long page & guide', hay: 'everything on one page all.html guide walkthrough', go: () => { location.href = 'all.html'; } }
+  ];
+  let findMatches = [], findIdx = 0, findReturn = null, findNearBefore = null, lastPtr = null, findPtr = null;
+  document.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') lastPtr = [e.clientX, e.clientY]; }, { passive: true });
+  function findPreview(it) {
+    if (!it || !it.room || state.open) return;
+    if (findReturn && card.contains(findReturn)) return;
+    near(it.room);
+  }
+  function syncFindActive(scroll) {
+    let active = null;
+    findlist.querySelectorAll('li[role="option"]').forEach((li, i) => {
+      const on = i === findIdx;
+      li.setAttribute('aria-selected', String(on));
+      if (on) active = li;
+    });
+    if (active) {
+      findin.setAttribute('aria-activedescendant', active.id);
+      if (scroll && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+    } else {
+      findin.removeAttribute('aria-activedescendant');
+    }
+  }
+  function renderFinder() {
+    const q = findin.value.trim().toLowerCase(), toks = q.split(/\s+/).filter(Boolean);
+    const rank = it => { const tl = it.title.toLowerCase(); return (tl.includes(q) ? 0 : toks.every(t => tl.includes(t)) ? 1 : 2); };
+    findMatches = toks.length ? FIND_ITEMS.filter(it => toks.every(t => it.hay.includes(t))).sort((a, b) => rank(a) - rank(b)).slice(0, 14)
+      : FIND_ITEMS.slice(0, 5).concat(FIND_ITEMS.filter(it => it.kind === 'shelf').slice(0, 3), FIND_ITEMS.slice(-1));
+    findIdx = Math.min(findIdx, Math.max(0, findMatches.length - 1));
+    findlist.replaceChildren(...(findMatches.length ? findMatches.map((it, i) => h('li', { id: 'findopt-' + it.uid, role: 'option', 'aria-selected': String(i === findIdx), 'data-fi': i, style: '--pc:' + it.colour },
+      [h('span', { class: 'fdot', 'aria-hidden': 'true' }), h('span', { class: 'ftitle' }, it.title), h('span', { class: 'fmeta' }, it.meta)]))
+      : [h('li', { class: 'fempty' }, 'No matching part or demo.')]));
+    syncFindActive(true);
+  }
+  function openFinder() {
+    findReturn = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : findbtn;
+    findNearBefore = state.near;
+    findPtr = lastPtr ? lastPtr.slice() : null;
+    finder.hidden = false; bgRoots.forEach(el => { el.inert = true; });
+    if (finder.showModal && !finder.open) finder.showModal();
+    findin.setAttribute('aria-expanded', 'true');
+    findin.value = ''; findIdx = 0; renderFinder(); findin.focus({ preventScroll: true }); blip('tap');
+  }
+  function closeFinder(restore) {
+    if (finder.hidden && !finder.open) return;
+    if (finder.open && finder.close) finder.close();
+    finder.hidden = true; bgRoots.forEach(el => { el.inert = false; });
+    findin.setAttribute('aria-expanded', 'false');
+    findin.removeAttribute('aria-activedescendant');
+    const back = findReturn, prevNear = findNearBefore;
+    findReturn = null; findNearBefore = null; findPtr = null;
+    if (restore !== false) {
+      if (!state.open && state.near !== prevNear && !(back && card.contains(back))) near(prevNear);
+      const target = (back && back.isConnected && back.focus) ? back : findbtn;
+      if (target && target.focus) target.focus({ preventScroll: true });
+    }
+  }
+  function pickFind(i) {
+    const it = findMatches[i]; if (!it) return;
+    closeFinder(false); it.go();
+  }
+  findbtn.addEventListener('click', openFinder);
+  $('findclose').addEventListener('click', () => closeFinder());
+  finder.addEventListener('cancel', e => { e.preventDefault(); closeFinder(); });
+  finder.addEventListener('click', e => { if (e.target === finder) closeFinder(); });
+  finder.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const focusables = [...finder.querySelectorAll('input,button,a[href],[tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null);
+    if (!focusables.length) { e.preventDefault(); return; }
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !finder.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !finder.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
+  findin.addEventListener('input', () => { findIdx = 0; renderFinder(); });
+  findin.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!findMatches.length) return;
+      e.preventDefault();
+      findIdx = (findIdx + (e.key === 'ArrowDown' ? 1 : -1) + findMatches.length) % findMatches.length;
+      syncFindActive(true);
+      findPreview(findMatches[findIdx]);
+    } else if (e.key === 'Enter' && findMatches.length) { e.preventDefault(); pickFind(findIdx); }
+  });
+  findlist.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    if (findPtr && e.clientX === findPtr[0] && e.clientY === findPtr[1]) return;
+    findPtr = [e.clientX, e.clientY];
+    const li = e.target.closest('li[data-fi]'); if (!li) return;
+    const idx = +li.dataset.fi;
+    if (idx === findIdx) return;
+    findIdx = idx; syncFindActive(false);
+    findPreview(findMatches[findIdx]);
+  });
+  findlist.addEventListener('click', e => { const li = e.target.closest('li[data-fi]'); if (li) pickFind(+li.dataset.fi); });
+
+  // ---- the zoom take: the drawing's viewBox eases to the room; the card sits on the room's wall ----
+  const BAND = .45, narrow = () => $('housewrap').getBoundingClientRect().width < 700;
+  const HOME = (() => { const v = svg.viewBox.baseVal; return [v.x, v.y, v.width, v.height]; })();
+  let zoomAnim = 0;
+  function zoomTarget(id) {
+    const r = id && byId[id]; if (!r) return HOME.slice();
+    // narrow stages keep the room in the top part and the card in a band below it (BAND of the height)
+    const el = svg.getBoundingClientRect(), top = narrow() ? 1 - BAND : 1, aspect = el.width / Math.max(1, el.height * top), pad = 26, b = r.box;
+    let w = b.w + 2 * pad, hh = b.h + 2 * pad;
+    if (w / hh < aspect) w = hh * aspect; else hh = w / aspect;
+    return [b.x + b.w / 2 - w / 2, b.y + b.h / 2 - hh / 2, w, hh / top];
+  }
+  function setVB(v) { svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); }
+  function zoomTo(id, now) {
+    cancelAnimationFrame(zoomAnim); state.zooming = false;
+    const to = zoomTarget(id), from = (() => { const v = svg.viewBox.baseVal; return [v.x, v.y, v.width, v.height]; })();
+    state.zoom = id || null;
+    if (now || calm()) { setVB(to); placeCard(); return; }
+    state.zooming = true;
+    const t0 = performance.now(), T = 380;
+    (function step(t) { const k = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - k, 3);
+      setVB(from.map((f, i) => f + (to[i] - f) * e)); placeCard();
+      if (k < 1) zoomAnim = requestAnimationFrame(step); else state.zooming = false; })(t0);
+  }
+  // where the card goes: the card take leaves it to the grid; the zoom take puts it on the room's wall (right part of
+  // the room, so the room's own drawing shows on the left), or, with no room, as a small note in the corner
+  function placeCard() {
+    const st = card.style;
+    if (take !== 'zoom' || state.open) { ['left', 'top', 'width', 'height', 'maxHeight'].forEach(k => st.removeProperty(k)); return; }
+    const m = $('housewrap').getBoundingClientRect(), main = document.querySelector('main').getBoundingClientRect();
+    const r = state.zoom && byId[state.zoom];
+    if (!r) {
+      const w = Math.min(340, m.width - 24), cr = byId.core && byId.core.el.getBoundingClientRect();
+      st.left = (m.left - main.left + 12) + 'px'; st.width = w + 'px'; st.height = 'auto'; st.bottom = ''; st.top = (m.top - main.top + 8) + 'px';
+      if (cr && !narrow()) st.maxHeight = Math.max(120, Math.floor(cr.top - m.top - 16)) + 'px'; else st.removeProperty('maxHeight');
+      return;
+    }   // the sky corner: compact and clear of rooms
+    st.removeProperty('maxHeight');
+    if (narrow()) { st.bottom = ''; st.left = (m.left - main.left + 8) + 'px'; st.width = (m.width - 16) + 'px'; st.top = (m.top - main.top + m.height * (1 - BAND) + 4) + 'px'; st.height = (m.height * BAND - 12) + 'px'; return; }
+    const ctm = svg.getScreenCTM(), b = r.box, p0 = new DOMPoint(b.x, b.y).matrixTransform(ctm), p1 = new DOMPoint(b.x + b.w, b.y + b.h).matrixTransform(ctm);
+    const rw = p1.x - p0.x, rh = p1.y - p0.y, w = Math.max(Math.min(300, m.width - 24), Math.min(560, rw * .56));
+    let hh = Math.min(m.height - 24, Math.max(220, rh - 24));
+    const nameEl = r.el && r.el.querySelector('.name'), nr = nameEl ? nameEl.getBoundingClientRect() : null;
+    let x = Math.max(m.left + 12, Math.min(m.right - 12 - w, nr ? Math.max(p1.x - 12 - w, nr.right + 14) : p1.x - 12 - w));
+    let y = Math.max(m.top + 12, Math.min(m.bottom - 12 - hh, p0.y + 12));
+    if (nr && x < nr.right + 6 && y < nr.bottom + 8) { y = Math.min(m.bottom - 12 - 180, nr.bottom + 24); hh = Math.min(hh, Math.max(180, m.bottom - 12 - y)); }
+    st.bottom = ''; st.left = (x - main.left) + 'px'; st.top = (y - main.top) + 'px'; st.width = w + 'px'; st.height = hh + 'px';
+  }
+  addEventListener('resize', () => { if (take === 'zoom' && !state.open) { zoomTo(state.zoom, true); } });
+
   // ---- the tiger: wanders the rooms when nobody is pointing ----
-  const LADDER = 560, FLOOR = { ground: 496, garage: 496, attic: 232 };
+  const LADDER = 560;   // FLOOR is kept in sync with rooms.csv and shapes.csv inside buildRooms()
   const kaiju = s('g', { id: 'kaiju' }), legs = s('g', { class: 'legs' }), head = s('g', { class: 'head' });
   const vec = s('g', { class: 'vec' }), pix = s('g', { class: 'pix' });
   legs.append(s('rect', { x: -14, y: -14, width: 8, height: 14, rx: 3, fill: '#d99a3a', stroke: '#1f1a17', 'stroke-width': 2 }), s('rect', { x: 6, y: -14, width: 8, height: 14, rx: 3, fill: '#d99a3a', stroke: '#1f1a17', 'stroke-width': 2 }));
@@ -362,9 +919,9 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   say.append(sayBox, sayText); svg.append(kaiju, say);
   const pos = { x: 330, y: 496, place: 'ground', dir: 1, room: 'core' }, path = [];
   function placeOf(x, y) { return y < 250 ? 'attic' : x > 915 ? 'garage' : 'ground'; }
-  function spot(r) { const b = r.box; return { x: r.place === 'attic' ? b.x + b.w / 2 + (Math.random() - .5) * b.w * .35 : b.x + 30 + Math.random() * (b.w - 60), y: FLOOR[r.place] }; }
+  function spot(r) { const b = r.box; return { x: r.place === 'attic' ? b.x + b.w / 2 + (Math.random() - .5) * b.w * .35 : b.x + 30 + Math.random() * (b.w - 60), y: +r.floor }; }
   function walkTo(id) {
-    const r = byId[id]; if (!r || reduce) return;
+    const r = byId[id]; if (!r || calm()) return;
     const t = spot(r); path.length = 0;
     const from = placeOf(pos.x, pos.y);
     if ((from === 'attic') !== (r.place === 'attic')) { path.push({ x: LADDER, y: FLOOR[from] }, { x: LADDER, y: FLOOR[r.place], climb: true }); }
@@ -372,13 +929,16 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
   }
   function speak(text) {
     sayText.textContent = text; let tw = text.length * 7; try { tw = sayText.getComputedTextLength() || tw; } catch (e) {} const w = Math.min(420, 18 + tw);
-    sayBox.setAttribute('width', w); sayBox.setAttribute('x', pos.x - w / 2); sayBox.setAttribute('y', pos.y - 118);
-    sayText.setAttribute('x', pos.x - w / 2 + 8); sayText.setAttribute('y', pos.y - 100);
+    const vb = svg.viewBox.baseVal, x = Math.max(vb.x + 8, Math.min(vb.x + vb.width - 8 - w, pos.x - w / 2));   // inside the drawing (C103-F06)
+    sayBox.setAttribute('width', w); sayBox.setAttribute('x', x); sayBox.setAttribute('y', pos.y - 118);
+    sayText.setAttribute('x', x + 8); sayText.setAttribute('y', pos.y - 100);
     say.classList.add('on'); clearTimeout(speak.t); speak.t = setTimeout(() => say.classList.remove('on'), 2600);
   }
   let last = performance.now(), rest = 1200;
   function tick(now) {
     const dt = Math.min(64, now - last); last = now;
+    if (calm()) { path.length = 0; kaiju.classList.remove('walk'); if (look === 'night' && raf) gpu(); requestAnimationFrame(tick); return; }
+    if (look === 'night' && !raf && document.body.dataset.gpu === 'still') gpu();
     if (path.length) {
       const t = path[0], dx = t.x - pos.x, dy = t.y - pos.y, d = Math.hypot(dx, dy), step = (t.climb ? .09 : .14) * dt;
       if (d <= step) { pos.x = t.x; pos.y = t.y; path.shift(); if (!path.length) { rest = 1800 + Math.random() * 2600; if (!state.near && !state.open) speak(byId[pos.room].hint); } }
@@ -392,7 +952,7 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     requestAnimationFrame(tick);
   }
   kaiju.setAttribute('transform', 'translate(' + pos.x + ' ' + pos.y + ')');
-  if (!reduce) requestAnimationFrame(tick);
+  requestAnimationFrame(tick);   // runs always, moves only when motion is welcome
 
   // ---- night: data motes rise through the rooms on the graphics card (more, and bigger, in the room you point at) ----
   const cv = $('gl'); let gl = null, prog, buf, N = 0, raf = 0, built = '';
@@ -409,9 +969,14 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
         out.push(bx.x + 8 + u * (bx.w - 16), v, .05 + u * .08, hot ? 9 : 5, bx.y + 6, bx.h - 12, Math.min(1, c[0] + .35), Math.min(1, c[1] + .35)); } });
     N = out.length / 8; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
   }
+  // drawing units to canvas pixels, from the svg's own viewBox (origin and size), as the svg itself maps them (C103-F01)
+  function proj() {
+    const vb = svg.viewBox.baseVal, rect = svg.getBoundingClientRect(), host = cv.getBoundingClientRect(), sc = Math.min(rect.width / vb.width, rect.height / vb.height);
+    return { sc, ox: rect.left - host.left + (rect.width - vb.width * sc) / 2 - vb.x * sc, oy: rect.top - host.top + (rect.height - vb.height * sc) / 2 - vb.y * sc };
+  }
   function gpu() {
-    cancelAnimationFrame(raf);
-    if (look !== 'night' || reduce) { cv.style.display = 'none'; document.body.dataset.gpu = look === 'night' ? 'still' : 'off'; return; }
+    cancelAnimationFrame(raf); raf = 0;
+    if (look !== 'night' || calm()) { cv.style.display = 'none'; document.body.dataset.gpu = look === 'night' ? 'still' : 'off'; return; }
     cv.style.display = '';
     if (!gl) {
       gl = cv.getContext('webgl2', { premultipliedAlpha: false });
@@ -426,8 +991,7 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
     function frame(now) {
       const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      const rect = svg.getBoundingClientRect(), host = cv.getBoundingClientRect(), sc = Math.min(rect.width / 1200, rect.height / 560);
-      const ox = (rect.left - host.left + (rect.width - 1200 * sc) / 2) * dpr, oy = (rect.top - host.top + (rect.height - 560 * sc) / 2) * dpr;
+      const pr = proj(), ox = pr.ox * dpr, oy = pr.oy * dpr, sc = pr.sc;
       motes();
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -444,10 +1008,10 @@ body.open #housewrap{align-items:flex-start;cursor:zoom-out}
 
   setLook(look);
   intro();
-  const start = location.hash.slice(1).split('/');
-  if (byId[start[0]]) open(start[0], +(start[1] || 0));
-  addEventListener('hashchange', () => { const q = location.hash.slice(1).split('/'); if (byId[q[0]] && q[0] !== state.open) open(q[0], +(q[1] || 0)); });
-  window.HOUSE = { D, state, open, close, near, setLook, pos, path };
+  setTake(take);
+  fromAddress();
+  addEventListener('hashchange', fromAddress); addEventListener('popstate', fromAddress);
+  window.HOUSE = { D, state, open, close, near, setLook, setTake, zoomTo, pos, path, proj, speak };
 })();
 </script>
 </body>

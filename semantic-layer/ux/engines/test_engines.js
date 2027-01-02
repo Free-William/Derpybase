@@ -40,7 +40,7 @@ const BUST = [   /* what each buster is for is in rows/busters.csv; the same ids
   ['B7', 'keys that look alike after String()', [{ k: true, v: 1 }, { k: 'true', v: 1 }, { k: [1, 2], v: 1 }, { k: '1,2', v: 1 }]]
 ];
 
-E.detect().ready.then(() => {
+E.detect().ready.then(async () => {
   ok(E.mods.wasm_simd && E.mods.wasm, 'both WebAssembly builds load in node');
   const engines = ['wasm_simd', 'wasm', 'columns'];
   /* seeded data, one and two keys, whole and filtered */
@@ -99,7 +99,55 @@ E.detect().ready.then(() => {
   E.share('cpu_only'); ok(E.choose('draw', 1e6).engine === 'density', 'card: no usable card, CPU dots');
   E.share('no_such_mode'); ok(E.card.mode === '' && E.choose('draw', 1e6).engine === 'webgpu', 'card: an unknown mode clears, GPU first again');
   ok(E.shareModes().length >= 6 && E.shareModes().every(r => /^(on|off)$/.test(r.gpu_light) && /^(low-power|high-performance)$/.test(r.power_preference)), 'card: every share row is well formed');
+  /* C117: invalid ?card= query param must not wipe a valid saved card mode in localStorage */
+  {
+    const mem = { 'derpy.card': 'ai_holds' };
+    const prevLS = global.localStorage, prevLoc = global.location;
+    try {
+      global.localStorage = { getItem: k => mem[k] || null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+      global.location = { search: '?card=ai_hold_typo' };
+      await E.detect().ready;
+      ok(E.card.mode === 'ai_holds' && mem['derpy.card'] === 'ai_holds', 'card: typo in ?card= keeps saved localStorage mode instead of failing open');
+    } finally {
+      global.localStorage = prevLS; global.location = prevLoc;
+    }
+    E.share('');
+  }
+  /* C117: switching to a GPU-aside / gpu_light=off card mode detaches live WebGL2 marks and cancels rAF */
+  {
+    const prevDoc = global.document, prevRAF = global.requestAnimationFrame, prevCAF = global.cancelAnimationFrame;
+    const prevAdd = global.addEventListener, prevRem = global.removeEventListener;
+    let rafSeq = 0, cancelled = 0;
+    const gl = new Proxy({}, { get: (_, k) => k === 'getShaderParameter' || k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : (typeof k === 'string' && k === k.toUpperCase() ? 1 : () => ({})) });
+    const ctx2d = new Proxy({}, { get: (_, k) => (typeof k === 'string' && /^(clearRect|drawImage|beginPath|roundRect|rect|fill|moveTo|lineTo|stroke)$/.test(k)) ? () => {} : undefined });
+    const mkCanvas = () => ({ dataset: {}, style: {}, width: 0, height: 0, parentNode: null, setAttribute() {}, addEventListener() {}, removeEventListener() {}, remove() { if (this.parentNode) this.parentNode.removeChild(this); }, getContext: k => k === 'webgl2' ? gl : ctx2d });
+    const parent = { children: [], style: {}, appendChild(el) { el.parentNode = this; this.children.push(el); return el; }, removeChild(el) { const i = this.children.indexOf(el); if (i >= 0) this.children.splice(i, 1); el.parentNode = null; return el; }, getBoundingClientRect: () => ({ left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200 }) };
+    const bar = { getAttribute: k => ({ x: '20', y: '20', width: '40', height: '120', fill: '#2b5bd7' }[k] || null) };
+    const svg = { parentNode: parent, isConnected: true, dataset: {}, style: {}, clientWidth: 400, clientHeight: 200, viewBox: { baseVal: { x: 0, y: 0, width: 400, height: 200 } }, getBoundingClientRect: () => ({ left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200 }), querySelector: () => null, querySelectorAll: s => /rect/.test(s) ? [bar] : [], addEventListener() {}, removeEventListener() {}, contains: el => el === bar };
+    try {
+      global.document = { hidden: false, body: null, createElement: () => mkCanvas(), addEventListener() {}, removeEventListener() {} };
+      global.requestAnimationFrame = () => ++rafSeq;
+      global.cancelAnimationFrame = id => { if (id) cancelled++; };
+      global.addEventListener = () => {};
+      global.removeEventListener = () => {};
+      E.caps.webgl2 = true;
+      E.share('card_to_pc');
+      const attached = E.marks(svg, { look: 'arcade', pin: true });
+      ok(attached.ok && !!svg.__derpyGpuMarks && svg.__derpyGpuMarks.animating && rafSeq > 0 && parent.children.length === 1, 'card: live WebGL2 marks attach and animate while PC holds the card');
+      E.share('ai_holds');
+      ok(!svg.__derpyGpuMarks && svg.dataset.gpuMarks === 'fallback' && cancelled > 0 && parent.children.length === 0, 'card: switching card to local AI detaches live WebGL2 marks and stops rAF');
+      const blocked = E.marks(svg, { look: 'arcade', pin: true });
+      ok(!blocked.ok && blocked.fallback && svg.dataset.gpuMarks === 'fallback', 'card: new WebGL2 marks stay in fallback while local AI holds the card');
+    } finally {
+      if (svg.__derpyGpuMarks && E.marks && E.marks.detach) E.marks.detach(svg);
+      global.document = prevDoc; global.requestAnimationFrame = prevRAF; global.cancelAnimationFrame = prevCAF;
+      global.addEventListener = prevAdd; global.removeEventListener = prevRem;
+      E.share('');
+    }
+  }
   E.caps.webgl2 = false; E.caps.webgpu = false;
+  /* planes: assert WebAssembly SIMD is active so plane checks exercise engines.c, not the JS fallback */
+  ok(E.mods.wasm_simd && E.mods.wasm && E.choose('planes', 1e9).engine === 'wasm_simd', 'planes: WebAssembly SIMD module is active before plane checks');
   /* planes */
   const a = new Uint32Array(1000).map(() => rnd() * 4294967296 >>> 0), b = new Uint32Array(1000).map(() => rnd() * 4294967296 >>> 0);
   const and = E.planes.and(a, b), an = E.planes.andNot(a, b), or = E.planes.or(a, b);

@@ -53,7 +53,8 @@ def load(root=ROWS):
             "homes": read("homes.csv", root), "profiles": read("profiles.csv", root),
             "interpreting": read("interpreting.csv", root), "grid": read("voice-grid.csv", root),
             "tellapart": read("tell-apart.csv", root), "systems": read("game-systems.csv", root),
-            "archetypes": read("archetypes.csv", root)}
+            "archetypes": read("archetypes.csv", root),
+            "packet_rules": read("packet-rules.csv", root) if os.path.exists(os.path.join(root, "packet-rules.csv")) else []}
 
 
 def speakers(d):
@@ -100,6 +101,8 @@ def check(d):
                 out.append(("C13", "%s/%s" % (c, r["model"]), "a rung says its size on disk (size_gb)"))
             if not r["why"].strip():
                 out.append(("C13", "%s/%s" % (c, r["model"]), "a rung says why this model"))
+            if (r.get("think") or "") not in THINK:
+                out.append(("C13", "%s/%s" % (c, r["model"]), "think is off, on, low, medium, high or blank"))
             if r["lane"] != "ship":
                 out.append(("C13", "%s/%s" % (c, r["model"]), "a voice's words go into the work: lane ship"))
         if c == "kite" and not all(r["sees"] == "yes" for r in s["rungs"]):
@@ -475,14 +478,13 @@ def due(d, msgs, state, now):
                 add(c, u)
             if u["when"] == "weekly" and state.setdefault("weekly", {}).get(c) != week:
                 add(c, u)
-    import interpret as I       # a home with no speaker of its own: Hearth answers when it's addressed by name
+    import interpret as I       # a home with no speaker of its own: Hearth answers when it's addressed by name or id
     for h in I.unvoiced(d):
+        pat = I.unvoiced_pattern(d, h)
         for u in d["duties"]:
             if u["community"] in ("all", h["home"]) and u["when"] == "addressed" and I.allowed(d, u["id"]):
                 for m in new:
-                    if not vre.match(m[2]) and re.search(r"(^|\W)(to|ask|@)\s*(%s)\b|^\s*(%s)\s*[:,]"
-                                                         % ((re.escape(h["home_name"]),) * 2), strip_sender(m[2]),
-                                                         re.I):
+                    if not vre.match(m[2]) and pat.search(strip_sender(m[2])):
                         add(h["home"], u, m)
     state["seen"] = sorted(seen | {m[1] for m in new})
     out = [j for j in jobs.values() if j["msgs"] or d_when(d, j["duty"]) in ("daily", "weekly")]
@@ -569,8 +571,11 @@ def messages(d, job, model_row, box=""):
 
 
 def clean(text, rules=()):
-    """Drop thinking and NOTHING, then apply the rules' fixes (voice-rules.csv: match -> replace)."""
-    text = re.sub(r"(?s)<think>.*?</think>", "", text or "").strip()
+    """Drop thinking and NOTHING, then apply the rules' fixes (voice-rules.csv: match -> replace). Thinking is whole
+    <think> blocks, everything before a closing tag whose opening tag the template wrote, and an unclosed block to the
+    end (a reply cut off mid-thought): none of it reaches the link (audit3 CW-P2-6)."""
+    text = re.sub(r"(?is)<think>.*?</think>", "", text or "")
+    text = re.split(r"(?i)<think>", re.split(r"(?i)</think>", text)[-1])[0].strip()
     if text.upper().strip(" .!\"'") == "NOTHING":
         return ""
     for r in rules:
@@ -657,6 +662,19 @@ def loaded(base=OLLAMA, timeout=5):
                  "until": m.get("expires_at", "")} for m in json.load(r).get("models", [])]
 
 
+# How each rung's model is asked to think (voices.csv think): off, or a level for gpt-oss, which can't turn it off;
+# blank for a model that doesn't think, so nothing is sent
+THINK = {"": None, "off": False, "on": True, "low": "low", "medium": "medium", "high": "high"}
+
+
+class CutOff(Exception):
+    """A reply that would be cut: the prompt doesn't fit num_ctx, or the reply hit num_predict (done_reason length)."""
+
+
+def _tag(name):
+    return name if ":" in name else name + ":latest"
+
+
 def unload(model, base=OLLAMA, timeout=60):
     body = json.dumps({"model": model, "keep_alive": 0}).encode()
     req = urllib.request.Request(base + "/api/generate", data=body, headers={"Content-Type": "application/json"})
@@ -664,17 +682,30 @@ def unload(model, base=OLLAMA, timeout=60):
 
 
 def chat(model, msgs, base=OLLAMA, timeout=900):
+    """One reply from Ollama with the rows' settings (voice-call.csv: context, cap, temperature; voices.csv think).
+    Raises CutOff rather than return a reply that was cut, at either end."""
+    call = {r["key"]: r["value"] for r in read("voice-call.csv")}
+    ctx, cap = int(call["num_ctx"]), int(call["num_predict"])
+    if sum(len(m.get("content") or "") for m in msgs) / 4 > ctx - cap:
+        raise CutOff("the prompt (%d characters) won't fit a %d-token context with room for the reply"
+                     % (sum(len(m.get("content") or "") for m in msgs), ctx))
     try:                            # the voices take turns: free the memory the last voice's model holds
         for m in loaded(base):
-            if m["name"] != model:
+            if _tag(m["name"]) != _tag(model):   # Ollama lists an untagged pull as name:latest (AG-P2-1)
                 unload(m["name"], base)
     except Exception:
         pass
-    body = json.dumps({"model": model, "messages": msgs, "stream": False,
-                       "options": {"num_ctx": 8192, "temperature": 0.4}}).encode()
-    req = urllib.request.Request(base + "/api/chat", data=body, headers={"Content-Type": "application/json"})
+    body = {"model": model, "messages": msgs, "stream": False,
+            "options": {"num_ctx": ctx, "num_predict": cap, "temperature": float(call["temperature"])}}
+    think = THINK[next((r.get("think") or "" for r in read("voices.csv") if r["model"] == model), "")]
+    if think is not None:
+        body["think"] = think
+    req = urllib.request.Request(base + "/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)["message"]["content"]
+        got = json.load(r)
+    if got.get("done_reason") == "length":
+        raise CutOff("cut off at %s tokens (num_predict)" % (got.get("eval_count") or cap))
+    return got["message"]["content"]
 
 
 def sender(d, community):
@@ -723,7 +754,9 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
             continue
         if via:
             who = I.label(d, j["community"], sp[via]["name"].split()[0])
-            text = "%s\n\n%s" % (text, I.footer(d, j["community"]))
+            foot = I.footer(d, j["community"])
+            bus_limit = I.packet_int(d, "bus-max-chars", 3000)
+            text = I.fit_bus(text, foot, bus_limit) if j["where"] == "bus" else "%s\n\n%s" % (text, foot)
         else:
             who = sender(d, j["community"])
         if j["where"] == "bus":

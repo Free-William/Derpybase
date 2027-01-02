@@ -71,7 +71,7 @@
   var counts = {};
   function card(box, k, total) {
     var on = onNow(k), ok = reaches(k, st.ds), b = h('button', 'kscard' + (on ? ' on' : '') + (ok ? '' : ' off') + (k.origin === 'proposed' ? ' mine' : ''), null, box);
-    b.type = 'button';
+    b.type = 'button'; if (!ok) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
     var top = h('span', 'kstop', null, b); h('span', 'ksdot', on ? '●' : '○', top); h('b', null, k.label, top);
     var bar = h('span', 'ksbar', null, b), fill = h('i', null, null, bar), n = h('small', 'ksn', '…', b);
     var from = S.byId('datasets', k.from); h('small', 'ksfrom', 'from ' + (from ? from.title.replace(/^[^:]+:\s*/, '') : k.from) + (k.origin === 'proposed' ? ' · yours, proposed' : ''), b);

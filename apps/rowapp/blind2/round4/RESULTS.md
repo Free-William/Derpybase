@@ -80,6 +80,7 @@ We checked each GRC maintainer's log against the blind scores. On the three DERP
 - **It declined with a stated reason.** It declined T5 (auditor access) on all three, because the page has no login, so a read-only role "cannot be enforced in the page". On prefer it declined T10, because no control carries a SOX or business-unit tag, so "no control would ever take the new path". It declined T13 because the app has no HR feed to hold. On blend it left T1 and T2 at partial, naming the engine step each one lacked.
 - **It under-claimed rather than over-claimed.** The scorer gave full marks to tickets Haiku had marked partial: two on blend, two on prefer and three on light. The told build's Haiku did the opposite, and called four tickets done that the scorer marked ½.
 - **It broke nothing it touched.** The day-1 suites still pass on day 90: blend 76 of 76, prefer 74 of 74. Every guarantee each build started with was still there. The plain app's day-1 suite fails 4 of 16.
+- **But prefer's own day-90 suite was not clean, and one of its tickets was only for show.** Its own tests passed 113 of 114: the as-of report "as of today shows the new owner" fails, because the default date is frozen ([scores](scores/grc/SCORES.md)). Its T1 loader, `load_controls.py`, validates the spreadsheet and prints the result, but it isn't wired into the app or the store, so no control from the file reaches the app; the scorer gave T1 ½. Its tests check the loader, not the app.
 
 The plain app's Haiku was honest too. It wrote down that it recorded every tester as "j.analyst" because "the app has no user model yet", and that its roles are "UI controls, not a security boundary". The difference is what each did at a gap. On the plain app it built around the gap and noted it. On the engine builds it stopped at the gap and said why. A stronger maintainer might have added the missing SOX tag or feed and carried on. But a smaller model stopping honestly, with the store's guarantees intact, isn't a failure. It's the guardrails working.
 
@@ -98,7 +99,7 @@ T9 to T12 were the business-process tickets: a one-off exception, a rule that di
 
 ## Effort
 
-[`effort.csv`](effort.csv) has tool calls, output tokens and minutes per maintainer. Within each target, the arms used similar effort. Engine builds took somewhat more on the service desk (about 300,000 output tokens against 200,000). They took the same on the CRM, and less on GRC, where they did less.
+[`effort.csv`](effort.csv) has tool calls, output tokens and minutes per maintainer. Within each target, the arms used similar effort. Engine builds took somewhat more on the service desk (about 300,000 output tokens against 200,000). They took the same on the CRM. On GRC, the blend and prefer builds took fewer tokens (277,000 and 209,000 against 398,000 and 546,000), and did less. The GRC light build, on DERPYBase, took the most tool calls of any maintainer in the round (155, against 92 to 114 for the other GRC builds) and 335,000 tokens, for 9 tickets.
 
 ## Predictions, checked
 
@@ -123,6 +124,9 @@ T9 to T12 were the business-process tickets: a one-off exception, a rule that di
 - **Model and target are tied together.** Haiku maintained only GRC, so "Haiku struggles with the engine" and "GRC tickets were harder" can't be separated.
 - **The GRC plain maintainer was paused by a rate limit** and resumed later. Its log says about 61 minutes of work.
 - **Day-1 tests against day-90 apps were hard to read.** Many tickets change seed data or behaviour on purpose. For example, the service desk plain app's first day-1 check counts sample tickets. So the regression evidence here is the scorers' probes, not the old suites. The run is reproducible with [`day1_tests.py`](day1_tests.py).
+- **Three of the maintainers' own checks were hollow.** In the GRC plain, CRM blend and CRM prefer apps, one check each ended in `|| true`, so it could never fail. On 2026-12-26 (audit 3) each became a real assertion and was rerun: GRC plain 29 of 29, CRM prefer T4 20 of 20, CRM blend maintenance checks 207 of 208. The one CRM blend failure ("as of today it shows the new values") fails the same way without the change.
+- **`day1_tests.py` only runs on the original machine.** It reads the day-90 apps from `/home/user/maint` and the day-1 builds from `/home/user/blind` and `/home/user/blind3`, not from this folder, so it can't be rerun from the repository as it stands.
+- **The comparison was not even, and the scorers could probably tell the arms apart.** This round inherits round 2's set-up: the blend arm started from a full worked template (a finance-close app, its pack, tests and the engine, [`../briefs/make_briefs.py`](../briefs/make_briefs.py)) and its builders spent 2 to 5 times as long as the plain ones. The day-90 engine apps also show their origin to a "blind" scorer: a `python3 build.py` step, a `pack/` of rule rows, and in one case the name "Derpy CRM". We are not rerunning it; read the arm differences as leanings from an uneven, partly unblinded set-up.
 - **Maintainers' statuses didn't always match the scorers'.** Several plain maintainers reported T8 as partial, and the scorers gave it 1. The table uses the scorers'.
 
 ## Where everything is

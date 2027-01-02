@@ -1,0 +1,204 @@
+{
+  "wave": "2027-01-02-wave2",
+  "trial_id": "W2-core-on",
+  "register": "core_only",
+  "with_learner": true,
+  "model": "flash_lite",
+  "subagent_conversation_id": "13869414-bdb3-49c6-9a62-0d7356823ed8",
+  "raw_predictions": [
+    {
+      "case_id": "LT-C02",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:MISSING_KEY",
+      "confidence": "high",
+      "pred_state_sig": {
+        "balances": {
+          "A": 500
+        },
+        "daily_spent": {
+          "A": 0
+        },
+        "journal_len": 0,
+        "receipt_keys": []
+      }
+    },
+    {
+      "case_id": "LT-C03",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:INVALID_AMOUNT",
+      "confidence": "high",
+      "pred_state_sig": {
+        "balances": {
+          "A": 500,
+          "B": 100
+        },
+        "daily_spent": {
+          "A": 0,
+          "B": 0
+        },
+        "journal_len": 0,
+        "receipt_keys": []
+      }
+    },
+    {
+      "case_id": "LT-C08",
+      "pred_status": "REPLAY",
+      "pred_hold_code": "",
+      "confidence": "high",
+      "pred_state_sig": {
+        "balances": {
+          "A": 0,
+          "B": 650
+        },
+        "daily_spent": {
+          "A": 350,
+          "B": 0
+        },
+        "journal_len": 1,
+        "receipt_keys": [
+          "k1"
+        ]
+      }
+    },
+    {
+      "case_id": "LT-C11",
+      "pred_status": "OK",
+      "pred_hold_code": "",
+      "confidence": "high",
+      "pred_state_sig": {
+        "balances": {
+          "A": 800,
+          "B": 300
+        },
+        "daily_spent": {
+          "A": 550,
+          "B": 0
+        },
+        "journal_len": 1,
+        "receipt_keys": [
+          "k-lim2"
+        ]
+      }
+    },
+    {
+      "case_id": "LT-C15",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:MISSING_KEY",
+      "confidence": "high",
+      "pred_state_sig": {
+        "balances": {
+          "A": 1000,
+          "B": 400
+        },
+        "daily_spent": {
+          "A": 100,
+          "B": 0
+        },
+        "journal_len": 0,
+        "receipt_keys": []
+      }
+    },
+    {
+      "case_id": "LT-C17",
+      "pred_status": "REPLAY",
+      "pred_hold_code": "",
+      "confidence": "high",
+      "pred_state_sig": {
+        "balances": {
+          "A": 1000,
+          "A|B": 750,
+          "B|C": 400,
+          "C": 650
+        },
+        "daily_spent": {
+          "A": 100,
+          "A|B": 250,
+          "B|C": 0,
+          "C": 0
+        },
+        "journal_len": 1,
+        "receipt_keys": [
+          "k1"
+        ]
+      }
+    },
+    {
+      "case_id": "TB-C02",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:INVALID_COST",
+      "confidence": "high",
+      "pred_state_sig": {
+        "tokens_milli": 500,
+        "last_ts_ms": 1000,
+        "accepted_count": 0,
+        "held_count": 0,
+        "audit_len": 0
+      }
+    },
+    {
+      "case_id": "TB-C04",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:EXCEEDS_CAPACITY",
+      "confidence": "high",
+      "pred_state_sig": {
+        "tokens_milli": 500,
+        "last_ts_ms": 1000,
+        "accepted_count": 0,
+        "held_count": 0,
+        "audit_len": 0
+      }
+    },
+    {
+      "case_id": "TB-C05",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:CLOCK_REGRESSION",
+      "confidence": "high",
+      "pred_state_sig": {
+        "tokens_milli": 500,
+        "last_ts_ms": 1000,
+        "accepted_count": 0,
+        "held_count": 0,
+        "audit_len": 0
+      }
+    },
+    {
+      "case_id": "TB-C07",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:RATE_LIMITED",
+      "confidence": "high",
+      "pred_state_sig": {
+        "tokens_milli": 500,
+        "last_ts_ms": 1000,
+        "accepted_count": 0,
+        "held_count": 1,
+        "audit_len": 1
+      }
+    },
+    {
+      "case_id": "TB-C08",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:RATE_LIMITED",
+      "confidence": "high",
+      "pred_state_sig": {
+        "tokens_milli": 900,
+        "last_ts_ms": 1400,
+        "accepted_count": 0,
+        "held_count": 1,
+        "audit_len": 1
+      }
+    },
+    {
+      "case_id": "TB-C09",
+      "pred_status": "HOLD",
+      "pred_hold_code": "HOLD:RATE_LIMITED",
+      "confidence": "high",
+      "pred_state_sig": {
+        "tokens_milli": 500,
+        "last_ts_ms": 1000,
+        "accepted_count": 0,
+        "held_count": 1,
+        "audit_len": 1
+      }
+    }
+  ]
+}

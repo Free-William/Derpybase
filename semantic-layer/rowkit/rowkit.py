@@ -13,6 +13,7 @@ Use strict=True to also reject rows with missing or extra cells.
     R.tuples("links")                   # the same rows as tuples, in the CSV's column order
 """
 import csv
+from copy import deepcopy
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -89,7 +90,7 @@ class Rows:
 
     def table(self, name):
         if name in self._cache:
-            return [dict(r) for r in self._cache[name]]
+            return deepcopy(self._cache[name])
         path = os.path.join(self.folder, name + ".csv")
         decl = self.columns.get(name)
         if decl is None:
@@ -111,7 +112,7 @@ class Rows:
                         raise ValueError("%s line %d column %s: %r is not %s (%s)" % (path, n, c, r[c], decl[c], e))
                 out.append(row)
         self._cache[name] = out
-        return [dict(r) for r in out]
+        return deepcopy(out)
 
     def tuples(self, name):
         return [tuple(r.values()) for r in self.table(name)]

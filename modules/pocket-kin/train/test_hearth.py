@@ -20,9 +20,24 @@ class Hearth(unittest.TestCase):
         cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
 
     def test_every_part_trains_and_is_checked(self):
-        for part in ("slices", "voice", "steps", "character"):   # High words are vocabulary: all train
+        for part in ("slices", "voice", "steps", "character", "high"):   # audit3 CW-P1-4: High is held out too
             self.assertGreater(self.receipt["counts"][part]["train"], 0, part)
             self.assertGreater(self.receipt["counts"][part]["test"], 0, part)
+
+    def test_the_readme_numbers_are_this_build(self):
+        # audit3 CW-P1-4: the README said 1,217 / 346 and a High hold-out while the build made 2,589 / 634 and held none
+        import re
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        num = lambda s: int(s.replace(",", ""))  # noqa: E731
+        m = re.search(r"Today that is ([\d,]+) examples to train on and ([\d,]+) held out", text)
+        self.assertEqual((num(m.group(1)), num(m.group(2))), (self.receipt["train"], self.receipt["held"]))
+        m = re.search(r"The High part covers ([\d,]+) words: ([\d,]+) pairs, ([\d,]+) of them held out", text)
+        hi = self.receipt["counts"]["high"]
+        self.assertEqual((num(m.group(1)), num(m.group(2)), num(m.group(3))),
+                         (self.receipt["high_words"], hi["train"] + hi["test"], hi["test"]))
+        m = re.search(r"about ([\d.]+) million characters an epoch", text)
+        self.assertEqual(float(m.group(1)), round(self.receipt["train_chars"] / 1e6, 1))
 
     def test_held_inputs_never_train(self):
         user = lambda e: e["messages"][1]["content"]  # noqa: E731
@@ -113,6 +128,32 @@ class Hearth(unittest.TestCase):
             if lp_dir in sys.path:
                 sys.path.remove(lp_dir)
 
+
+
+class Audit3Imports(unittest.TestCase):
+    def test_audit3_helpers_load_by_path_not_by_bare_name(self):
+        """CW-P2-13: kin, derpish, conditions and pairing came from whatever answered to the bare name first
+        (sys.modules or the front of sys.path). They now load from their own files, whatever else is around."""
+        import importlib.util, types
+        mods = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        planted = {n: types.ModuleType(n) for n in ("kin", "derpish", "conditions", "pairing")}
+        saved = {n: sys.modules.get(n) for n in planted}
+        sys.modules.update(planted)
+        try:
+            spec = importlib.util.spec_from_file_location("hearth_fresh", H.__file__)
+            h = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(h)
+            self.assertEqual(os.path.realpath(h.kin.__file__), os.path.realpath(os.path.join(mods, "pocket-kin", "kin.py")))
+            for name, rel in (("derpish", ("derpish", "derpish.py")),
+                              ("conditions", ("cloud-trials", "conditions", "conditions.py")),
+                              ("pairing", ("cloud-trials", "conditions", "pairing.py"))):
+                self.assertEqual(os.path.realpath(h.helper(name).__file__), os.path.realpath(os.path.join(mods, *rel)))
+        finally:
+            for n, m in saved.items():
+                if m is None:
+                    sys.modules.pop(n, None)
+                else:
+                    sys.modules[n] = m
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,16 @@
+[
+  ["missing end", {"steps":[{"kind":"start"}],"passes":{"a":{"value":"yes"}}}, "Unavailable"],
+  ["missing steps", {"passes":{"a":{}}}, "Unavailable"],
+  ["missing passes", {"steps":[{"kind":"end","name":"answer"}]}, "Unavailable"],
+  ["empty passes", {"steps":[{"kind":"end","name":"answer"}],"passes":{}}, "Unavailable"],
+  ["missing result", {"steps":[{"kind":"end","name":"answer"}],"passes":{"a":null}}, "Unavailable"],
+  ["missing row", {"steps":[{"kind":"end","name":"answer"}],"passes":{"other":{"answer":"yes"}}}, "Unavailable"],
+  ["real zero", {"steps":[{"kind":"end","name":"answer"}],"passes":{"a":{"answer":"no"}}}, "0"],
+  ["empty table", {"steps":[{"kind":"end","name":"answer"}],"passes":{}}, "Unavailable", []],
+  ["partial table", {"steps":[{"kind":"end","name":"answer"}],"passes":{"a":{"answer":"yes"},"b":{}}}, "Unavailable", ["a","b"]],
+  ["complete table", {"steps":[{"kind":"end","name":"answer"}],"passes":{"a":{"answer":"yes"},"b":{"answer":"no"}}}, "1", ["a","b"]],
+  ["absent row named toString", {"steps":[{"kind":"end","name":"name"}],"passes":{}}, "Unavailable", ["toString"], ["not reached"]],
+  ["present row named toString", {"steps":[{"kind":"end","name":"name"}],"passes":{"toString":{"name":"yes"}}}, "1", ["toString"], ["yes"]],
+  ["absent step named toString", {"steps":[{"kind":"end","name":"toString"}],"passes":{"a":{}}}, "Unavailable", ["a"], ["not reached"]],
+  ["present step named toString", {"steps":[{"kind":"end","name":"toString"}],"passes":{"a":{"toString":"yes"}}}, "1", ["a"], ["yes"]]
+]

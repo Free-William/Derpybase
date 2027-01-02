@@ -27,14 +27,23 @@ const M = [
   ['key kinds are not signals', "(S.sourceKinds || []).forEach(k => rows.push({signal: k, value: 1,", "[].forEach(k => rows.push({signal: k, value: 1,"],
   ['a second source with the same id is taken', "|| EXTRA.some(y => y.source === x.source)) return false;", ") return false;"]
 ];
+// Judged by ../mut_verdict.js: a FAIL line and a non-zero exit is a catch; a crash or a timeout is not. The
+// unmutated page runs first and must pass, or nothing is judged (audit 3, Antigravity P1-15c).
+const {verdict, why, baseline} = require('../mut_verdict.js');
+const runOn = f => spawnSync(process.execPath, [path.join(__dirname, 'test_source.js'), f], {encoding: 'utf8', env: process.env, timeout: 240000});
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adc-')), f = path.join(dir, 'studio.html'); fs.writeFileSync(f, src);
+  const no = baseline(runOn(f)); fs.rmSync(dir, {recursive: true, force: true});
+  if (no){ console.log('BASELINE', no); process.exit(2); }
+}
 let bad = 0;
 for (const [name, a, b] of M){
   if (ONLY && !ONLY.includes(name)) continue;
   const k = src.split(a).length - 1; if (k !== 1){ console.log(`ANCHOR ${k}x: ${name}`); bad++; continue; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adc-')), f = path.join(dir, 'studio.html'); fs.writeFileSync(f, src.replace(a, b));
-  const r = spawnSync(process.execPath, [path.join(__dirname, 'test_source.js'), f], {encoding: 'utf8', env: process.env, timeout: 240000});
-  const caught = r.status !== 0 && /FAIL|Error/.test((r.stdout || '') + (r.stderr || ''));
-  console.log(caught ? 'caught  ' : 'SURVIVED', name); if (!caught) bad++;
+  const r = runOn(f), v = verdict(r);
+  console.log(v === 'caught' ? 'caught  ' : v === 'survived' ? 'SURVIVED' : v.toUpperCase().padEnd(8), name, v === 'caught' ? '' : why(r));
+  if (v !== 'caught') bad++;
   fs.rmSync(dir, {recursive: true, force: true});
 }
 const ran = M.filter(m => !ONLY || ONLY.includes(m[0])).length;

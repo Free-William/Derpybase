@@ -39,7 +39,7 @@ Capability names, with their Tableau and Power BI equivalents, are rows in [`row
 python modules/rights/rights.py                # what each principal sees in the demo
 python modules/rights/rights.py kit DIR        # Desktop check kit: data, both exports, expected numbers, CHECKS.md
 python -m unittest modules/rights/test_rights.py   # 25 tests (one needs DERPY_TOMCHECK)
-python modules/rights/mutate.py                # 28 deliberate breaks, each must fail a test
+python modules/rights/mutate.py                # 117 deliberate breaks, each must fail a test
 ```
 
 ## Out to the tools, and back
@@ -60,3 +60,5 @@ Four forks are recorded in [modules/forks](../forks/README.md): where enforcemen
 - Database-native RLS, embedded identities (JWT user attributes, `CUSTOMDATA()`), and Tableau user-filter import aren't built (S05, S06, S30).
 - Studio doesn't call `read()` yet, and there is no panel for rights rows. The planner's existing audience check (public/internal/restricted) still stands beside this.
 - The evaluator scans the store; fine for the demo, and SQL push-down is the saved fork for warehouse scale.
+- Small-number suppression (S17) is one-dimensional: it hides cells under `min_cell` plus one complementary cell in the same table. Two cross-tabs of the same rows, or two filters that differ by a few people, can still be subtracted to recover a hidden count. Treat it as a display guard that matches what Tableau and Power BI offer, not as de-identification; a release of sensitive counts needs multi-dimensional suppression, query auditing or noise. (Outside blind read, 2026-12-26.)
+- Measure sums here use Python floats; exact Decimal sums are in PR 280, which rewrites `aggregate()`.

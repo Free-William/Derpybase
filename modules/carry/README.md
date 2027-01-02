@@ -20,10 +20,10 @@ Programming languages, specs, SQL, prompts, briefs and our own rows are all atte
 | `conversations/<id>/elements.csv` | a conversation broken into elements, each naming the one it answers |
 | `packets/<id>.csv` | a thought packet built from a trail |
 | `rows/trials.csv` | one row per trial, with when the key was sealed and the bias |
-| `rows/checks.csv` | C1-C4 |
+| `rows/checks.csv` | C1-C5 (C5: every file a trial's seal names still matches) |
 | `trials/<id>/` | `key.csv` + `key.sha256`, the forms sent, `ask.md`, verbatim replies, `landed.csv`, `gains.csv`, `modes.csv` |
 
-`python modules/carry/carry.py check` runs C1-C4. `python modules/carry/carry.py build` writes [views/CARRY.md](views/CARRY.md).
+`python modules/carry/carry.py check` runs C1-C5 over every trial, t4's rubric included, and exits 1 on any problem. `python modules/carry/carry.py build` writes [views/CARRY.md](views/CARRY.md).
 
 ## First trial (t1, 2026-12-15)
 

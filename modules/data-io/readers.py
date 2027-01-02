@@ -198,7 +198,7 @@ def _extract_entity_id_mark(cols, key, where):
     return eid
 
 
-def _csvw_meta(path):
+def _csvw_meta(path, *, csv_options=None):
     """A W3C CSVW sidecar (path + '-metadata.json'): declared types, meanings, key, dialect delimiter, column order, entity_id."""
     side = path + "-metadata.json"
     if not os.path.exists(side):
@@ -210,6 +210,11 @@ def _csvw_meta(path):
             raise IORefused("%s isn't valid JSON: %s" % (side, e))
     if not isinstance(meta, dict):
         raise IORefused("%s isn't a JSON object" % side)
+    if csv_options is not None:
+        guard = meta.get("derpybase:formulaGuard")
+        if guard not in (None, "apostrophe-v1"):
+            raise IORefused("%s has an unknown CSV formula guard" % side)
+        csv_options["guarded"] = guard is not None
     schema = meta.get("tableSchema")
     if schema is None:
         schema = {}
@@ -275,7 +280,11 @@ def _csvw(path):
     return types, notes, key
 
 
-def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
+def _csv_header(names, guarded):
+    return [name.removeprefix("'") for name in names] if guarded else names
+
+
+def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=(), guarded=False):
     """Choose CSV delimiter: honor CSVW dialect first, then .tsv extension, else check candidate widths."""
     if dialect_delim:
         return dialect_delim
@@ -300,7 +309,7 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
         data = [row for row in sample[1:] if row]  # DictReader skips [] but retains quoted empty cells.
         width = len(hdr)
         stats[d] = {
-            "csvw": bool(csvw_cols and hdr == list(csvw_cols)),
+            "csvw": bool(csvw_cols and _csv_header(hdr, guarded) == list(csvw_cols)),
             "splits": width >= 2,
             "consistent": width >= 2 and all(len(r) == width for r in data),
         }
@@ -337,11 +346,15 @@ def _check_csvw_key(path, key, names):
 
 
 def read_csv(path):
-    types, notes, key, dialect_delim, csvw_cols, entity_id = _csvw_meta(path)
+    options = {}
+    types, notes, key, dialect_delim, csvw_cols, entity_id = _csvw_meta(path, csv_options=options)
     with open(path, newline="", encoding="utf-8-sig") as f:
-        delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols)
+        guarded = options.get("guarded", False)
+        delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols, guarded=guarded)
         rd = csv.DictReader(f, delimiter=delim, strict=True)
         try:
+            if guarded:
+                rd.fieldnames = _csv_header(rd.fieldnames or [], guarded)
             rows = [dict(r) for r in rd]
             names = rd.fieldnames or []
         except csv.Error as exc:
@@ -358,6 +371,9 @@ def read_csv(path):
         # DictReader pads short records with None. Explicit empty cells are strings.
         if None in r.values():
             raise IORefused("%s row %d has fewer cells than the header" % (path, i + 2))
+        if guarded:
+            for name in names:
+                r[name] = r[name].removeprefix("'")
     _check_csvw_key(path, key, names)
     cols = typed_columns(names, rows, types)
     for c in cols:
@@ -805,9 +821,9 @@ def read_airbyte(spec):
                 entity_ids.append(n)
         if len(entity_ids) > 1:
             raise IORefused("%s marks multiple properties as x-derpybase-entity-id: %s" % (where, entity_ids))
-        fields = {n: (origins[n], json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
+        # The whole json_schema is compared, so a type, description, entity-id or flat-vs-nested change is refused.
         pk = stream.get("source_defined_primary_key")
-        signature = (fields, [] if pk is None else pk, stream.get("json_schema") or {})
+        signature = ([] if pk is None else pk, stream.get("json_schema") or {})
         previous, location = declarations.setdefault(name, (signature, where))
         if previous != signature:
             raise IORefused("%s: conflicting Airbyte catalogs for stream %r (first at %s)"

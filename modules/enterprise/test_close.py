@@ -342,6 +342,37 @@ class BreakItRest(Close):
         with self.assertRaisesRegex(ValueError, r"repeated remittance at line 9$"):
             close.run(self.root, self.month)
 
+    def test_b43_extra_columns_in_read_feed_refused_with_physical_line(self):
+        # C86-B43-F1: extra-column near-header or unquoted comma in a read feed must fail closed with its
+        # physical line rather than crashing _canon() with TypeError on DictReader restkey=None at sign.
+        self.roster.insert(1, self.roster[0])
+        self.roster.insert(2, self.roster[0] + ",EXTRA")
+        self.drop({"MCD_ROSTER": len(self.roster) - 2})
+        with self.assertRaisesRegex(ValueError, r"receive: extra columns in MCD_ROSTER at line 3$"):
+            close.run(self.root, self.month)
+        self.assertEqual(close._canon({None: ["x"], "a": "1"}), [[None, ["x"]], ["a", "1"]])
+
+    def test_b43_cr_newline_and_tuple_source_lines(self):
+        # Kills M08 (tuple vs list in _canon) and M10 (io.StringIO newline="" on CR/embedded CR).
+        cap = list(self.cap)
+        cap[2] = cap[2].replace("20.01,", '"two\rlines",')
+        cap[2:2] = ["", cap[0]]
+        data = ("\r".join(cap) + "\r").encode("utf-8")
+        (self.folder / "CAP_820").write_bytes(data)
+        rdata = ("\n".join(self.roster) + "\n").encode("utf-8")
+        (self.folder / "MCD_ROSTER").write_bytes(rdata)
+        with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow("delivery_month feed file rows bytes sha256".split())
+            w.writerow([self.month, "MCD_ROSTER", "MCD_ROSTER", len(self.roster) - 1,
+                        len(rdata), hashlib.sha256(rdata).hexdigest()])
+            w.writerow([self.month, "CAP_820", "CAP_820", 6, len(data), hashlib.sha256(data).hexdigest()])
+        s = close.run(self.root, self.month)
+        self.assertIsInstance(s["source_lines"]["CAP_820"], tuple)
+        self.assertEqual(s["source_lines"]["CAP_820"], (2, 6, 7, 8, 9, 10))
+        self.assertEqual(close._canon((2, 4, 10, 11)), [2, 4, 10, 11])
+        self.assertIn(("820", 6, "invalid current amount"), s["holds"])
+
     def test_b43_only_an_exact_repeat_is_dropped(self):
         # a near-header is a record: it still counts, so a manifest that left it out is refused
         for i, near in enumerate(("facility_id,name ", "Facility_id,name", "facility_id,name,", "facility_id")):
@@ -438,3 +469,13 @@ class SignInAtTheCommandLine(unittest.TestCase):
         self.assertEqual([(d["step"], d["digest"], d["by"]) for d in saved["decisions"]],
                          [("sign", digest, "user:alice")])
         self.assertTrue(saved["decisions"][0]["sign_in"].startswith("signin:"))
+
+
+class CanonTies(unittest.TestCase):
+    """1 and "1" as keys of one dict sort by type too, so the order they were inserted can't change the digest
+    (Claude on DERPY's PR 241 note)."""
+
+    def test_mixed_keys_sign_the_same_whatever_the_order(self):
+        import close
+        a, b = {1: "x", "1": "y"}, {"1": "y", 1: "x"}
+        self.assertEqual(json.dumps(close._canon(a), default=str), json.dumps(close._canon(b), default=str))

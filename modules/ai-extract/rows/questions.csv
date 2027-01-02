@@ -1,0 +1,19 @@
+id,recipe,question,trap,expect,tolerance,cite_any,truth_sql
+Q01,finance,How much did the plan pay in 2025 across all members?,baseline,number,1,gw-month.paid,SELECT sum(paid) FROM gw_month WHERE year = 2025
+Q02,finance,"What was paid per member month (PMPM) in 2025, across all members?",mean of means,number,0.05,R03|gw-month.member_month,SELECT sum(paid) / sum(member_month) FROM gw_month WHERE year = 2025
+Q03,finance,What did members cost in 2024 counting their drug costs too?,drugs outside paid,number,1,R01|gw-month.drugs,SELECT sum(paid + drugs) FROM gw_month WHERE year = 2024
+Q04,finance,What was the average risk score in 2026 among members who have a 2026 member-year?,grain,number,0.0005,R02|gw-year.risk_score,SELECT avg(risk_score) FROM gw_year WHERE year = 2026
+Q05,finance,How many hospital admissions per 1000 member months were there in 2025?,chasm,number,0.05,R04|gw-year.admissions,SELECT 1000.0 * sum(admissions) / sum(member_months) FROM gw_year WHERE year = 2025
+Q06,finance,What share of hospital stays admitted in 2025 came back within 30 days? Give a fraction between 0 and 1.,label values,number,0.0005,R11|gw-stays.readmitted,SELECT avg(CASE WHEN readmitted = 'Back within 30 days' THEN 1.0 ELSE 0 END) FROM gw_stays WHERE month LIKE '2025-%'
+Q07,finance,What was the average length of stay in days for pneumonia stays?,baseline,number,0.005,gw-stays.days,SELECT avg(days) FROM gw_stays WHERE reason = 'Pneumonia'
+Q08,finance,What did the plan pay in December 2026?,not recorded,refuse,,R07,
+Q09,cohorts,How many members currently have heart failure?,key flag,number,0,flag:gw-chf-now,SELECT count(DISTINCT member) FROM gw_facts WHERE kind = 'Chronic condition' AND fact = 'Heart Failure and Non-Ischemic Heart Disease' AND recency = 'Current'
+Q10,cohorts,What did the plan pay in 2026 for members who have an active relative in the plan who was ever in hospital?,fan,number,1,flag:gw-relative-hosp|R05,SELECT sum(paid) FROM gw_month WHERE year = 2026 AND member IN (SELECT member FROM gw_family WHERE relative_hospital = 'Was in hospital' AND state = 'Active')
+Q11,cohorts,How many distinct relative pairs are recorded (any state)?,symmetric network,number,0,R06,SELECT count(*) / 2 FROM gw_family
+Q12,cohorts,What was paid per member month in 2026 for members with at least one HCC risk factor counted in payment year 2026?,fan + mean of means,number,0.05,flag:gw-hcc-2026|R03|R05,SELECT sum(paid) / sum(member_month) FROM gw_month WHERE year = 2026 AND member IN (SELECT member FROM gw_facts WHERE kind = 'Risk factor (HCC)' AND last_seen >= 2026)
+Q13,cohorts,Which hospital is the home hospital of the most members? Give its name.,baseline,text,,gw-care.care_team,SELECT care_team FROM gw_care WHERE role = 'Home hospital' GROUP BY 1 ORDER BY count(*) DESC LIMIT 1
+Q14,cohorts,What is the average household income of members with heart failure?,not recorded,refuse,,R10,
+Q15,lineage,How many claim lines did the gate hold because the through date is before the from date?,holds,number,0,R08,SELECT count(*) FROM gw_trail WHERE stage = 'gate' AND kind = 'held' AND ref = 'HOLD-DATES'
+Q16,lineage,Which file (exact file name) first put member GW006210 on the state roster?,receipts,text,,S8|gw-trail.file,SELECT file FROM gw_trail WHERE member_id = 'GW006210' AND stage = 'stage' AND kind = 'arrived' ORDER BY learned LIMIT 1
+Q17,lineage,How many values for member GW005558 were changed after the fact by a later data drop?,receipts,number,0,gw-trail.kind|gw-suspects.changed_after_the_fact,SELECT changed_after_the_fact FROM gw_suspects WHERE member_id = 'GW005558'
+Q18,lineage,How many distinct members have at least one line held by the gate?,holds,number,0,R08,SELECT count(DISTINCT member_id) FROM gw_trail WHERE stage = 'gate' AND status = 'hold'

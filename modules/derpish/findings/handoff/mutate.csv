@@ -1,0 +1,3 @@
+key,value
+suite,python -W error ../../test_c59_high_faces_people.py
+timeout,60

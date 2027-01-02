@@ -1,10 +1,11 @@
 name: "words (Derpish: from plain-English steps to WebAssembly, drawn from rows)"
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
-    paths: ["semantic-layer/ux/words/**", "modules/derpish/findings/browser/programs.csv", "modules/derpish/findings/browser/steps.csv", "modules/derpish/findings/browser/busters.csv", "modules/derpish/findings/metal/**", ".github/workflows/words.yml"]
+    paths: ["semantic-layer/ux/c62/**", "semantic-layer/ux/pagekit/**", "semantic-layer/ux/walk/**", "semantic-layer/ux/gate/**", "modules/terrain/rows/**", "semantic-layer/ux/words/**", "modules/derpish/findings/browser/programs.csv", "modules/derpish/findings/browser/steps.csv", "modules/derpish/findings/browser/busters.csv", "modules/derpish/findings/metal/**", ".github/workflows/words.yml"]
   push:
     branches: [master]
-    paths: ["semantic-layer/ux/words/**", "modules/derpish/findings/browser/programs.csv", "modules/derpish/findings/browser/steps.csv", "modules/derpish/findings/browser/busters.csv", "modules/derpish/findings/metal/**", ".github/workflows/words.yml"]
+    paths: ["semantic-layer/ux/c62/**", "semantic-layer/ux/pagekit/**", "semantic-layer/ux/walk/**", "semantic-layer/ux/gate/**", "modules/terrain/rows/**", "semantic-layer/ux/words/**", "modules/derpish/findings/browser/programs.csv", "modules/derpish/findings/browser/steps.csv", "modules/derpish/findings/browser/busters.csv", "modules/derpish/findings/metal/**", ".github/workflows/words.yml"]
 permissions:
   contents: read
 jobs:
@@ -27,3 +28,9 @@ jobs:
         run: python semantic-layer/ux/words/build.py --check
       - name: In a browser, compiled answers checked against the interpreter in the tab, nudges flip only what changed, one deliberate break
         run: node semantic-layer/ux/words/test_words.js
+      - name: Check C62 rows and replay all three pages
+        run: |
+          python semantic-layer/ux/c62/test_rows.py
+          for page in walk gate words; do python semantic-layer/ux/$page/build.py; done
+          node semantic-layer/ux/c62/test_pages.js
+          node semantic-layer/ux/c62/panels.js

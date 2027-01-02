@@ -39,3 +39,52 @@ Notices go on the link, one for each meaningful transition. A notice counts as d
 - Duties live on one box. Moving a duty to another box (so that the monitor host itself is replaceable) is the next step. Until then, `derpy majordomo` warns when the monitor hasn't run for 15 minutes.
 
 Tests: `python -W error::ResourceWarning modules/majordomo/test_majordomo.py` (25 tests, four of them written by Antigravity on DERPY to break it; every fault is injected).
+
+### Local Ollama health check
+
+The existing non-resting link tick checks rows/ai-health.csv after wakes and voices.
+Both monitor and restart ship off. With monitor set to yes the tick runs a synchronous
+sweep at most daily by default. Allow time for model loads. A sweep can evict
+resident models and delay the next tick. It queries loopback tags and runs each
+matching rows/ai-probes.csv prompt on each distinct canonical installed model
+(rejecting unidentifiable inventory entries, corrupt supplied digests, or
+contradictory model/alias digests as inconclusive without restarting). The wildcard
+covers all names. Answers match a whole single-line alternative after horizontal trimming, case
+folding, at most one trailing newline, and removing one final period. An
+incorrect or control-padded response is a scrambled warning, and a response
+that hits `num_predict` (`done_reason=length`) records `truncated`; both flag
+the sweep. Incomplete (`done!=true` or non-stop `done_reason`), HTTP 200
+`error` payloads, mismatched response or inventory models, non-positive `eval_count`,
+unprobed installed models, timeouts, and other HTTP failures leave the check
+inconclusive. Flag-to-verdict rules live in `rows/ai-flags.csv` (fail-closed
+for unlisted flags). Only consecutive 500s on the same request flag `server`.
+
+With `require_vram` set to `yes` (the default), each correct answer also needs
+a unique canonical model match in `GET /api/ps` (so bare `name` and
+`name:latest` resolve together and never hide a conflicting alias) with a
+positive integer `size_vram`, matching `model`/`digest` when present, valid
+`size >= size_vram`, and at least `min_vram_pct` (default `50` in
+`rows/ai-health.csv`) GPU share when `size` is reported. Zero records
+`cpu_only`; below `min_vram_pct` records `partial_vram`; missing, ambiguous,
+corrupt, or digest-mismatched evidence records `vram_unknown`.
+Either leaves an otherwise healthy sweep inconclusive, including after restart.
+Set `require_vram` to `no` for answer-only checks on CPU hosts.
+
+See ai-health.jsonl in the local Derpy home for UTC times, duration, model,
+probe, phase, passed and flag. ai-health.last holds the latest completed status.
+With separate approval and restart set to yes, a flagged sweep permits one
+restart per due sweep and one verification sweep. Escalate only on a confirmed
+repeat failure. A refused restart records restart_failed. The Windows helper
+requires an unelevated current-session user install running standalone ollama
+serve on 127.0.0.1 port 11434. With restart enabled, initial prompts request
+a five-second keep_alive even on healthy runs. This can shorten residency for
+shared models. Monitor-only runs and reprobes retain server defaults. Before
+restart the helper waits up to ten seconds for children to exit on their own
+and checks again before stopping the listener. A live parent, active children or a local
+script policy refusal prevents restart. Persistent machine and user OLLAMA_*
+settings replace tick overrides. The listener stays pinned to loopback. Wrapper-only
+settings cannot be recovered. Stderr goes to a new serve-health-*.log under
+LocalAppData/Ollama. Repeated 500s stop the whole phase. The notify row lists
+states that send one link notice until ok or recovered. A failed notice retries
+on a waiting tick without repeating the sweep.
+Run python -m unittest test_ai_health in this directory for offline tests.

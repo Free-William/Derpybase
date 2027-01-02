@@ -1,0 +1,6 @@
+gap_id,category,high_construct,core_attempt,why_unlowerable,witness_case_id,severity
+GAP-LT-01,strict_type_guard,strict integer excluding bool/float/text,read cents or number check,"Core Derpish lacks a cross-language strict integer type predicate separating bool (True/False in Python) and float from int before arithmetic.",LT-C03,high
+GAP-LT-02,pre_guard_idempotency,idempotency lookup + early REPLAY before stateful guards,either + is one of,"Core Derpish has no early-exit stateful return bypassing later guards while returning cached output with zero side effects.",LT-C08,high
+GAP-LT-03,atomic_multi_write,atomic multi-map mutation with all-or-nothing rollback,with on a single row,"Core Derpish transforms pure values/rows without transactional multi-store mutation or rollback guarantees across balances and daily_spent.",LT-C11,high
+GAP-LT-04,persistent_receipt_store,cross-call receipt table upsert,new row + with,"Core Derpish has no persistent keyed receipt map mutated across sequential invocations.",LT-C07,medium
+GAP-LT-05,conditional_event_emit,append-only audit journal suppressed on HOLD and REPLAY,put together on lists,"Core Derpish lacks an effect-channel emit that commits only on fresh OK and stays silent on REPLAY and HOLD.",LT-C08,medium

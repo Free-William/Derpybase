@@ -13,3 +13,8 @@ detect_floor,1.5,"A pack's detectors must score at least this to be picked, so o
 detect_band,1,"Packs within half of this of the top score come along too, for asks that need two (set before any blind run)"
 phrase_weight,1,"How much a cue of two or more words (or a hyphenated one) counts. Tried 1.5 after blind set 1: it changed nothing (22 without the new cue rows, 30 with them), so it stays at 1 (out/detect-floor.csv)"
 card_fallback_floor,0.4,"When the detectors are silent, the card score may pick a pack only at this overlap or more. Chosen on blind set 1 and our own asks (lowest value that scored best on both: 30 of 38 and 29 of 30) and committed before blind set 2 was scored, because on set 2 the plain card fallback routed 5 of 8 no-pack asks"
+route_floor,0.5,"Meaning router: lowest cosine that may pick a package. Swept on blind set 1 and our own asks only (meaning/sweep.csv); floors 0.3 to 0.65 all tie once the margin is 0.08"
+route_margin,0.08,"Meaning router: the top package must beat the next by this much. With spaCy word vectors, any smaller margin lost asks on both tuning sets, so the router almost never fires: a result, kept as data"
+route_band,0,"Meaning router: packages this close to the top come along too (0.02 changed nothing in the sweep)"
+route_floor:nomic-embed-text,0.20,Minimum cosine from the Ollama sweep on blind set 1 and our own asks only (60 correct with margin 0.03).
+route_margin:nomic-embed-text,0.03,Minimum lead from the same sweep with floor 0.20 and band 0. Frozen before blind set 2.

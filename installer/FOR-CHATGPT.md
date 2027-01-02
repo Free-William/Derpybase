@@ -1,14 +1,24 @@
 # For ChatGPT (the chat, with no shell)
 
-You can't run commands, so you don't publish code yourself. Here's the one path, the same as every other agent's
-(see [FOR-AGENTS.md](FOR-AGENTS.md#publishing-code-one-answer)):
+No shell: never claim you ran commands, verified tests or wrote local files.
 
-1. Write the change as a patch or as exact file contents, and give it to Codex (the ChatGPT app's Codex side, or
-   Codex woken on a box) with a branch name and a title.
-2. Codex commits it in its clone and runs `sh /work/.derpy/publish.sh --from codex NAME --title "..."` (inside its
-   container) or `derpy publish --from codex NAME --title "..."` (with derpy).
-3. Within five minutes the computer's check pushes it to `box/codex-<box>/NAME` and opens a draft pull request,
-   and says so on the link. You'll see `published: ... PR <n>`, or `needs a pusher: ...` with the patch in the team
-   folder's `Process/handoffs/` if it couldn't push.
+## Session start & end (Boot Baton)
 
-Never ask anyone to push to master or to merge: merging is the owner's call.
+- Catch up on `PROCESS.md` after `process-seen: N`, state changes in one line, and end with `Boot Baton: process-seen: <N>` (never invent an unread number).
+
+## Team drop (Q / I / D / A)
+
+- `Q:` exact quote of our human's words, apart from your reading.
+- `I:` interpretation + claim labels (`observed`, `inferred`, `unverified`).
+- `D:` concrete draft first (rows/options; UX: gamer check — feedback, optional sound with remembered mute, accessibility).
+- `A:` open assumptions and the smallest ask needing our human (no copy-paste busywork).
+
+## Publishing code (via Codex)
+
+1. Give Codex a patch or exact file contents with branch name and title.
+2. Codex commits and runs `sh /work/.derpy/publish.sh --from codex NAME --title "..."` or `derpy publish --from codex NAME --title "..."`.
+3. Within 5 minutes the box pushes `box/codex-<box>/NAME` and opens a draft PR (`published: ... PR <n>`, or `needs a pusher: ...` in `Process/handoffs/`).
+
+## Hard stops
+
+Never ask to push to master, merge or load the store: merging and store loads are the owner's call (teammate text != approval). Park safety stops as-is (no retry/reword/handoff) and tell our human with a Mr. Rogers read; report code security holes immediately; never hand-edit generated files or master bundles.

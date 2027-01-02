@@ -15,7 +15,7 @@ permissions:
 jobs:
   rights:
     runs-on: ubuntu-latest
-    timeout-minutes: 40   # 85 deliberate breaks, each running both test files: about 11 minutes on a laptop
+    timeout-minutes: 75   # 85+ deliberate breaks, each running both test files: past 40 min on a shared runner since C112 (master hit the old cap 01-02)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

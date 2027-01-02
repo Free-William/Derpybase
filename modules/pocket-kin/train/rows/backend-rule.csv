@@ -1,4 +1,4 @@
 key,value,why
-window,6,"Will (2026-12-21): no up-front benchmark; keep checking while the boxes are idle until the data is solid. A default looks at the last 6 models compared on that size."
+window,6,"Will (2026-12-21): no up-front benchmark; keep checking while the boxes are idle until the data is solid. A default looks at the last 6 models compared on that size, and never flips before there are 6 (audit 3, Codex 09: 4 of 4 used to flip it)."
 wins,4,"A backend takes over only when it was the fastest writer for 4 of those 6, so one lucky run never flips it."
-score_slack,2,"A faster backend counts only if its High score is within 2 answers of the best on the same model: speed never buys worse answers."
+score_slack,2,"A faster backend counts only if its High score is within 2 answers of the best on the same model, and a backend that scored more than 2 below the best on any model in the window cannot take the default (audit 3, Codex 09: 5 wins of 6 with a 10-answer loss used to promote it): speed never buys worse answers."

@@ -1,0 +1,147 @@
+# Stable releases beside ongoing testing (modules/releases). Master stays the edge channel and keeps moving; a
+# release freezes a copy on its own branch, runs every check suite on it (rows/suite.csv), lets the stress jobs
+# soak it, and only then tags it stable. Every go/hold comes from rows/gates.csv through release.py decide.
+#   cut      freeze master's head as release/VERSION + tag VERSION-rc.1, run every suite on it, write the ledger row
+#   suite    run every suite again on a release branch (after a backport)
+#   promote  tag VERSION on the candidate, move branch stable to it, publish the GitHub Release
+#   hotfix   tag a fix on an existing release branch as the next patch (VERSION is the new patch, BRANCH the branch);
+#            the fix must be on master first and every suite must have run on the branch head (step suite)
+#   drop     mark a stuck candidate dropped (only when the drop gate says so)
+# Weekly, every suite runs again on branch stable, so the version people download keeps being stress tested.
+name: release
+
+on:
+  pull_request:
+    paths: ["modules/releases/**", ".github/workflows/release.yml", ".github/workflows/*.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/releases/**", ".github/workflows/release.yml"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "cut, suite, promote, hotfix or drop"
+        required: true
+        default: cut
+      version:
+        description: "vYYYY.MM.N (for hotfix: the new patch version, e.g. v2027.01.1)"
+        required: true
+      branch:
+        description: "hotfix only: the release branch the fix is on (release/vYYYY.MM.N)"
+        required: false
+
+permissions:
+  contents: write   # tags, the release branch, the stable branch, the ledger row on master, the GitHub Release
+  actions: write    # run the check suites on the release branch
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  rows:
+    # no `if`: cheap, and tools/unrun-tests only credits a test to a job that provably runs on every pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rows hang together, every workflow has a suite row, both readers agree on every case
+        run: python modules/releases/test_release.py
+
+  stress-stable:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run every check suite on branch stable
+        run: |
+          if ! git ls-remote --exit-code origin refs/heads/stable >/dev/null; then
+            echo "No stable release yet, so nothing to stress." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          for w in $(python modules/releases/release.py suite); do gh workflow run "$w" --ref stable; done
+          echo "Dispatched $(python modules/releases/release.py suite | wc -l) suites on stable. A red one is a stable finding: add a backports.csv row." >> "$GITHUB_STEP_SUMMARY"
+
+  step:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      STEP: ${{ inputs.step }}
+      VERSION: ${{ inputs.version }}
+      BRANCH: ${{ inputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
+          echo "$VERSION" | grep -Eq '^v[0-9]{4}\.(0[1-9]|1[0-2])\.[0-9]+$' || { echo "version must be vYYYY.MM.N"; exit 2; }
+      - name: cut
+        if: env.STEP == 'cut'
+        run: |
+          R=modules/releases/release.py
+          python $R decide --step cut --gather --ref master
+          SHA=$(git rev-parse master)
+          git push origin "$SHA:refs/heads/release/$VERSION"
+          git tag -a "$VERSION-rc.1" -m "DERPYBase $VERSION candidate 1" "$SHA"
+          git push origin "$VERSION-rc.1"
+          for w in $(python $R suite); do gh workflow run "$w" --ref "release/$VERSION"; done
+          gh workflow run installer.yml --ref "$VERSION-rc.1" || true
+          python $R notes --version "$VERSION" --ref "$SHA" --write > /dev/null
+          M=$(python $R manifest)
+          python $R ledger --version "$VERSION" --field channel=candidate --field commit="$SHA" --field cut_at=now \
+            --field process_no="$(echo "$M" | python -c 'import json,sys;print(json.load(sys.stdin)["process_log"])')" \
+            --field kernel="$(echo "$M" | python -c 'import json,sys;print(json.load(sys.stdin)["kernel"])')" \
+            --field cut_by="release workflow (${{ github.actor }})" --field status=soaking
+          git add modules/releases && git commit -m "release ledger: cut $VERSION-rc.1 at ${SHA:0:9}" && git push origin master
+          echo "Cut $VERSION-rc.1 at ${SHA:0:9}; every suite dispatched on release/$VERSION. Soak starts now." >> "$GITHUB_STEP_SUMMARY"
+      - name: suite
+        if: env.STEP == 'suite'
+        run: |
+          SRC="release/$VERSION"; [ -n "$BRANCH" ] && SRC="$BRANCH"
+          for w in $(python modules/releases/release.py suite); do gh workflow run "$w" --ref "$SRC"; done
+      - name: promote or hotfix
+        if: env.STEP == 'promote' || env.STEP == 'hotfix'
+        run: |
+          R=modules/releases/release.py
+          SRC="release/$VERSION"; [ "$STEP" = hotfix ] && SRC="$BRANCH"
+          git fetch origin "$SRC"
+          SHA=$(git rev-parse "origin/$SRC")
+          BASE="$VERSION"; [ "$STEP" = hotfix ] && BASE="${BRANCH#release/}"
+          python $R decide --step "$STEP" --gather --ref "$SHA" --version "$VERSION" --base "$BASE"
+          git tag -a "$VERSION" -m "DERPYBase $VERSION" "$SHA"
+          git push origin "$VERSION"
+          git push --force origin "$SHA:refs/heads/stable"
+          [ -f "modules/releases/notes/$VERSION.md" ] || python $R notes --version "$VERSION" --ref "$SHA" --write > /dev/null
+          gh release create "$VERSION" --target "$SHA" --title "DERPYBase $VERSION" \
+            --notes-file "modules/releases/notes/$VERSION.md" DERPYBASE-ESSENTIALS.md DERPYBASE-ALL-IN-ONE.md
+          gh workflow run installer.yml --ref "$VERSION" || true
+          gh workflow run sbom.yml --ref "$VERSION" || true
+          python $R ledger --version "$VERSION" --field channel=stable --field commit="$SHA" --field promoted_at=now --field status=released
+          git add modules/releases && git commit -m "release ledger: $VERSION is stable at ${SHA:0:9}" && git push origin master
+          echo "$VERSION is stable at ${SHA:0:9}; branch stable moved; GitHub Release published." >> "$GITHUB_STEP_SUMMARY"
+      - name: drop
+        if: env.STEP == 'drop'
+        run: |
+          R=modules/releases/release.py
+          python $R decide --step drop --gather --version "$VERSION"
+          python $R ledger --version "$VERSION" --field status=dropped
+          git add modules/releases && git commit -m "release ledger: drop $VERSION (stuck past max_candidate_days)" && git push origin master

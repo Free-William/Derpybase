@@ -1,6 +1,7 @@
 # The public sandbox: the MCP endpoint over the kernel (modules/sandbox-mcp) and the Hugging Face Space's one door.
 name: sandbox
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   push:
     paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/rows/**", "kernel/examples/**", "site/apps.csv", "site/build_site.py", ".github/workflows/sandbox.yml"]
   pull_request:

@@ -74,7 +74,7 @@
     var used = {}, cols = head.map(function (h, i) {
       var name = slug(h, i, used), raw = body.map(function (r) { return r[i] == null ? '' : r[i]; }), have = raw.filter(function (v) { return !MISSING.test(String(v).trim()); });
       var nums = have.map(num), numN = nums.filter(function (x) { return x !== null; }).length, isNum = have.length > 0 && numN / have.length >= .95;
-      var hn = (kinds && kinds[h]) || hint(name), kind, vals, distinct = {}; have.forEach(function (v) { distinct[v] = 1; }); var dn = Object.keys(distinct).length;
+      var hn = (kinds && kinds[h]) || hint(name), kind, vals, distinct = S.kit.dict(); have.forEach(function (v) { distinct[v] = 1; }); var dn = Object.keys(distinct).length;
       var unit = '', c = { header: h || 'column ' + (i + 1), field: name, raw: raw };
       if (isNum) {
         var ns = nums.filter(function (x) { return x !== null; }), ints = ns.every(function (x) { return Math.floor(x) === x; }), mm = S.kit.minmax(ns), lo = mm[0], hi = mm[1];
@@ -98,7 +98,7 @@
     dims.forEach(function (root) {
       var chain = [root]; dims.forEach(function (c) {
         var last = chain[chain.length - 1]; if (c === root || c.dn <= last.dn) return;
-        var map = {}, fn = true; for (var r = 0; r < c.vals.length && fn; r++) { var k = c.vals[r], v = last.vals[r]; if (map[k] === undefined) map[k] = v; else if (map[k] !== v) fn = false; }
+        var map = S.kit.dict(), fn = true; for (var r = 0; r < c.vals.length && fn; r++) { var k = c.vals[r], v = last.vals[r]; if (map[k] === undefined) map[k] = v; else if (map[k] !== v) fn = false; }
         if (fn) chain.push(c);
       });
       if (chain.length > best.length) best = chain;
@@ -123,7 +123,8 @@
     R.datasets = R.datasets.filter(function (d) { return d.id !== id; });
     var d = { id: id, title: t.title, blurb: 'Your own data: ' + t.rows.length.toLocaleString() + ' rows, ' + t.fields.length + ' fields. It never left your browser.', grain: 'one line per row of your file', licence: 'Yours (kept in this browser only)', credit: 'From your file', source_url: '', best_for: '', file: '', kind: 'yours', holds: '0', n: t.rows.length, own: '1' };
     if (t.meta) { Object.assign(d, t.meta); d.meta = t.meta; }   /* an extract's own blurb, licence and credit, kept across reloads */
-    R.datasets.push(d); S.D[id] = t.rows;
+    R.datasets.push(d); S.D[id] = t.rows; S.rev = (S.rev || 0) + 1;
+    if (window.SUITE_SEM && SUITE_SEM.invalidate) SUITE_SEM.invalidate(id);
     var fits = S.fits(id).map(function (v) { return v.id; }), pref = String(rule('own_best', 'bar|table')).split('|');
     d.best_for = (pref.filter(function (v) { return fits.indexOf(v) >= 0; }).concat(fits).filter(function (v, i, a) { return a.indexOf(v) === i; })).join('|') || 'table';
     return id;
@@ -150,7 +151,7 @@
     if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
     all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, meta: x.meta, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
   }
-  function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(id); }
+  function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; if (window.SUITE_SEM && SUITE_SEM.invalidate) SUITE_SEM.invalidate(id); keep(id); }
 
   function adoptText(text, name) {
     var title = String(name || 'Pasted table').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() || 'My data';

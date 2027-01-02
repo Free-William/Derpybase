@@ -334,7 +334,7 @@ spinoff:functions,columns,name|group=listed_under|level=works_at|min=args_min|ma
 spinoff:number_formats,id,numformat:{id},
 spinoff:number_formats,columns,id|label|decimals|prefix|suffix|scale=scale_by|compact|thousands|about,
 spinoff:aggregations,id,aggregation:{id},
-spinoff:aggregations,columns,id|label|about,
+spinoff:aggregations,columns,id|label|about|additive,
 spinoff:gallery,id,demo:{id},
 spinoff:gallery,columns,id|shelf|title=label|about|href|hosted|dataset=>shows=dataset:{}|viz=>shows_view=viz:{}|enc|look_a|look_b,
 recipe:datasets,file,rows/datasets.csv,
@@ -4972,6 +4972,9 @@ term:cue_dark,type,text,inferred
 term:lens,meaning,0 when a screen zone gets no lens tab (you cannot peek at an object from it),inferred
 term:lens,type,code,inferred
 term:lens,allowed,0,inferred
+term:additive,meaning,"1 when an aggregation's sub-group values can be stacked or summed to the whole (sum and count); 0 when they cannot (mean, median, min, max, countd)",inferred
+term:additive,type,code,inferred
+term:additive,allowed,0|1,inferred
 zone:menubar,cue_dark,#b4bccb,
 zone:objects,cue_dark,#5fcf8e,
 zone:semantic,cue_dark,#b597f2,

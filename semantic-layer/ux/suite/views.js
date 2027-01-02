@@ -40,9 +40,9 @@
     else s = n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     return (r.prefix || '') + s + (r.suffix || '');
   }
-  window.SUITE_FMT = function (v) {
-    if (curCalc && curCalc.unit === 'pct') return (v >= 0 ? '' : '') + v.toFixed(1) + '%';
-    if (curCalc && curCalc.unit === 'rank') return '#' + Math.round(v);
+  window.SUITE_FMT = function (v, plain) {
+    if (!plain && curCalc && curCalc.unit === 'pct') return v.toFixed(1) + '%';
+    if (!plain && curCalc && curCalc.unit === 'rank') return '#' + Math.round(v);
     if (curFmt && curFmt.kind !== 'auto') return formatWith(curFmt, v);
     return null;
   };
@@ -56,21 +56,29 @@
   }
 
   /* ---- tooltip text with field inserts (VW08) ---- */
+  function fmtRawField(fname, v) {
+    var own = S.hooks && S.hooks.fmtOf && fname && S.hooks.fmtOf(st.ds, fname);
+    if (own) { var q = window.SUITE_FMT ? window.SUITE_FMT(v, true) : null; return q != null ? q : own(v); }
+    return (S.kit && S.kit.fmtPlain ? S.kit.fmtPlain : S.fmt)(v);
+  }
   function tipText(info) {
     var t = (X().tip || {})[st.viz]; if (!t) return null;
     var rows = info.rows && info.rows[0], total = AC.marks().reduce(function (a, n) { return a + n.__info.v; }, 0), rank = AC.marks().filter(function (n) { return n.__info.v > info.v; }).length + 1;
     return t.replace(/<([^>]+)>/g, function (m, k) {
       var kk = k.toLowerCase();
-      if (kk === 'value') return typeof info.v === 'number' ? S.fmt(info.v) : '';
+      if (kk === 'value') return typeof info.v === 'number' ? (info.uncalced ? fmtRawField(info.m, info.v) : S.fmt(info.v)) : '';
       if (kk === 'name') return String(info.say).split(':')[0];
       if (kk === 'rank') return String(rank);
       if (kk === 'share') return total && info.m && S.additive(st.ds, info.m) ? (100 * info.v / total).toFixed(1) + '%' : '';
       var f = S.fieldsOf(st.ds).filter(function (x) { return F.label(x).toLowerCase() === kk || x.label.toLowerCase() === kk; })[0];
       if (!f) return m;
-      if (f.kind === 'measure' && info.rows && info.rows.length) return S.fmt(S.kit.agg(info.rows, [], f.field, S.aggOf(st.ds, f.field))[0].v);   /* R7-01: a measure over the mark's rows, as the view adds it up */
-      if (rows && rows[f.field] != null) return typeof rows[f.field] === 'number' ? S.fmt(rows[f.field]) : String(rows[f.field]);
+      if (f.kind === 'measure' && info.rows && info.rows.length) {
+        var q = S.kit.agg(info.rows, [], f.field, S.aggOf(st.ds, f.field))[0];
+        return q.empty ? '' : fmtRawField(f.field, q.v);   /* R7-01: a measure over the mark's rows, as the view adds it up */
+      }
+      if (rows && rows[f.field] != null) return typeof rows[f.field] === 'number' ? fmtRawField(f.field, rows[f.field]) : String(rows[f.field]);
       if (info.filt && info.filt[0] === f.field) return String(info.filt[1]);
-      if (info.m === f.field && typeof info.v === 'number') return S.fmt(info.v);
+      if (info.m === f.field && typeof info.v === 'number') return info.uncalced ? fmtRawField(info.m, info.v) : S.fmt(info.v);
       return '';
     });
   }
@@ -95,7 +103,7 @@
       sum.textContent = rows.length.toLocaleString() + ' rows × ' + cols.length + ' columns' + (rows.length > per ? ' · rows ' + (page * per + 1) + ' to ' + Math.min(rows.length, page * per + per) : '') + ' · of ' + S.D[st.ds].length.toLocaleString() + ' in ' + S.byId('datasets', st.ds).title;
       tb.innerHTML = ''; var tr = h('tr', null, null, tb);
       cols.forEach(function (c) { var th = h('th', null, flabel(c) + (sortc === c ? (asc ? ' ▲' : ' ▼') : ''), tr); th.tabIndex = 0; th.title = 'Sort'; var go = function () { asc = sortc === c ? !asc : true; sortc = c; draw(); }; th.onclick = go; th.onkeydown = function (e) { if (e.key === 'Enter') go(); }; });
-      rs.slice(page * per, page * per + per).forEach(function (r) { var t = h('tr', null, null, tb); cols.forEach(function (c) { h('td', typeof r[c] === 'number' ? 'n' : '', typeof r[c] === 'number' ? S.fmt(r[c]) : r[c], t); }); });
+      rs.slice(page * per, page * per + per).forEach(function (r) { var t = h('tr', null, null, tb); cols.forEach(function (c) { h('td', typeof r[c] === 'number' ? 'n' : '', typeof r[c] === 'number' ? fmtRawField(c, r[c]) : r[c], t); }); });
     }
     var prev = h('button', 'dchip', '‹ Earlier', d.foot), next = h('button', 'dchip', 'Later ›', d.foot), dl = h('button', 'dchip on', 'Download all ' + rows.length.toLocaleString() + ' rows (CSV)', d.foot);
     prev.onclick = function () { page = Math.max(0, page - 1); draw(); }; next.onclick = function () { page = Math.min(Math.ceil(rows.length / per) - 1, page + 1); draw(); };
@@ -204,7 +212,7 @@
     if (!edit) { var n = h('p', 'hint', 'Formatting is authored in Edit mode, so using the data stays uncluttered. What you set stays on while you use the view.', p); var b = h('button', 'dchip', 'Edit the formatting (E)', p); b.onclick = function () { A.setMode('edit'); }; }
     var sec = function (id, title) { var s = h('section', 'fsec', null, p); s.dataset.sec = id; h('h4', null, title, s); return s; };
     var s1 = sec('num', 'Numbers'), sel = h('select', null, null, s1); sel.disabled = !edit; sel.setAttribute('aria-label', 'Number format');
-    R.formats.forEach(function (f) { var o = document.createElement('option'); o.value = f.id; o.textContent = f.label + '  ·  ' + (f.id === 'auto' ? S.fmt(1234567.891) : formatWith(f, 1234.5678)); sel.appendChild(o); }); sel.value = X().nf || 'auto'; sel.onchange = function () { setNf(sel.value); };
+    R.formats.forEach(function (f) { var o = document.createElement('option'); o.value = f.id; o.textContent = f.label + '  ·  ' + (f.id === 'auto' ? (S.kit && S.kit.fmtPlain ? S.kit.fmtPlain(1234567.891) : S.fmt(1234567.891)) : formatWith(f, 1234.5678)); sel.appendChild(o); }); sel.value = X().nf || 'auto'; sel.onchange = function () { setNf(sel.value); };
     var s2 = sec('axis', 'Axis range (the value axis of ' + S.byId('viz', st.viz).title.toLowerCase() + ')'), cur = (X().axes || {})[st.viz] || {}, ax = h('div', 'frow', null, s2);
     var lo = h('input', null, null, ax), hi = h('input', null, null, ax); [lo, hi].forEach(function (i, k) { i.type = 'number'; i.placeholder = k ? 'highest' : 'lowest'; i.disabled = !edit; i.value = cur[k ? 'max' : 'min'] != null ? cur[k ? 'max' : 'min'] : ''; i.setAttribute('aria-label', k ? 'Axis highest' : 'Axis lowest'); });
     function setAxis() { A.push(); X().axes = X().axes || {}; var o = {}; if (lo.value !== '') o.min = +lo.value; if (hi.value !== '') o.max = +hi.value; if (Object.keys(o).length) X().axes[st.viz] = o; else delete X().axes[st.viz]; A.paint('Axis range ' + (o.min != null ? o.min : 'auto') + ' to ' + (o.max != null ? o.max : 'auto')); }
@@ -231,8 +239,8 @@
   }
   function queryRows() { var q = Q(); return FL.apply(S.D[st.ds], q.filters.filter(function (x) { return x.length !== 2; })).filter(function (r) { return q.filters.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }); }
   function queryResult() {
-    var q = Q(), rows = queryRows(), dims = q.objs.filter(function (f) { return DIMS.indexOf(field(f).kind) >= 0 || field(f).kind === 'time'; }), ms = q.objs.filter(function (f) { return field(f).kind === 'measure'; }), g = {}, order = [];
-    rows.forEach(function (r) { var k = dims.map(function (d) { return r[d]; }).join('\u0001'); if (!g[k]) { g[k] = { d: dims.map(function (d) { return r[d]; }), n: 0, s: {}, c: {}, rs: [] }; order.push(k); } var o = g[k]; o.n++; o.rs.push(r); ms.forEach(function (m) { if (typeof r[m] === 'number') { o.s[m] = (o.s[m] || 0) + r[m]; o.c[m] = (o.c[m] || 0) + 1; } }); });
+    var q = Q(), rows = queryRows(), dims = q.objs.filter(function (f) { return DIMS.indexOf(field(f).kind) >= 0 || field(f).kind === 'time'; }), ms = q.objs.filter(function (f) { return field(f).kind === 'measure'; }), g = S.kit.dict(), order = [];
+    rows.forEach(function (r) { var k = dims.map(function (d) { return r[d]; }).join('\u0001'); if (!g[k]) { g[k] = { d: dims.map(function (d) { return r[d]; }), n: 0, s: S.kit.dict(), c: S.kit.dict(), rs: [] }; order.push(k); } var o = g[k]; o.n++; o.rs.push(r); ms.forEach(function (m) { if (S.kit.isNum(r[m])) { o.s[m] = (o.s[m] || 0) + r[m]; o.c[m] = (o.c[m] || 0) + 1; } }); });
     var out = order.map(function (k) { var o = g[k]; ms.forEach(function (m) { if (o.rs.length) o.s[m] = S.kit.agg(o.rs, [], m, S.aggOf(st.ds, m))[0].v; }); return o; });   /* R7-01: each measure as the view adds it up */
     return { dims: dims, ms: ms, rows: out, source: S.D[st.ds].length, after: rows.length };
   }
@@ -266,7 +274,7 @@
     var clr = h('button', 'dchip', 'Clear the query', s4); clr.onclick = function () { A.push(); st.ext.query = { objs: [], scope: [], filters: [], ran: 0 }; A.paint('Query cleared'); };
     if (q.objs.length) {
       var wrap = h('div', 'dtablewrap', null, s4), tb = h('table', 'dtable', null, wrap), tr = h('tr', null, null, tb); res.dims.concat(res.ms).forEach(function (f) { h('th', null, flabel(f), tr); }); h('th', null, 'Rows', tr);
-      res.rows.slice(0, 40).forEach(function (o) { var t = h('tr', null, null, tb); o.d.forEach(function (v) { h('td', null, v, t); }); res.ms.forEach(function (m) { h('td', 'n', S.fmt(o.s[m] || 0), t); }); h('td', 'n', o.n, t); });
+      res.rows.slice(0, 40).forEach(function (o) { var t = h('tr', null, null, tb); o.d.forEach(function (v) { h('td', null, v, t); }); res.ms.forEach(function (m) { h('td', 'n', fmtRawField(m, o.s[m] || 0), t); }); h('td', 'n', o.n, t); });
       if (res.rows.length > 40) h('p', 'dsub', 'First 40 of ' + res.rows.length.toLocaleString() + '. Run it to see them all in the view.', s4);
     }
     p.scrollTop = top;

@@ -99,19 +99,23 @@
     if (!d) {
       var vals = rows.map(function (r) { return r[f.field]; });
       if (f.kind === 'measure' || f.kind === 'geo') {
-        var ns = vals.filter(function (v) { return typeof v === 'number'; }).sort(function (a, b) { return a - b; });
-        var med = ns.length % 2 ? ns[ns.length >> 1] : (ns[ns.length / 2 - 1] + ns[ns.length / 2]) / 2, lg = ns[0] > 0 && ns[ns.length - 1] / (med || 1) > 20, tf = lg ? Math.log : function (v) { return v; };   /* long-tailed and positive: bin on a log scale so the shape shows */
-        var lo = tf(ns[Math.floor(ns.length * .01)] || 0), hi = tf(ns[Math.ceil(ns.length * .99) - 1] || 1), bins = new Array(16).fill(0);
-        ns.forEach(function (v) { var i = Math.floor(16 * (tf(v) - lo) / ((hi - lo) || 1)); bins[Math.max(0, Math.min(15, i))]++; });
-        d = { kind: 'hist', bins: bins, tip: 'Spread' + (lg ? ' (log scale)' : '') + ': ' + S.fmt(ns[0]) + ' to ' + S.fmt(ns[ns.length - 1]) + ', middle ' + S.fmt(med) };
+        var ns = vals.filter(S.kit.isNum).sort(function (a, b) { return a - b; });
+        if (!ns.length) {
+          d = { kind: 'hist', bins: new Array(16).fill(0), tip: 'No numeric values' };
+        } else {
+          var med = ns.length % 2 ? ns[ns.length >> 1] : (ns[ns.length / 2 - 1] + ns[ns.length / 2]) / 2, lg = ns[0] > 0 && ns[ns.length - 1] / (med || 1) > 20, tf = lg ? Math.log : function (v) { return v; };   /* long-tailed and positive: bin on a log scale so the shape shows */
+          var lo = tf(ns[Math.floor(ns.length * .01)] || 0), hi = tf(ns[Math.ceil(ns.length * .99) - 1] || 1), bins = new Array(16).fill(0);
+          ns.forEach(function (v) { var i = Math.floor(16 * (tf(v) - lo) / ((hi - lo) || 1)); bins[Math.max(0, Math.min(15, i))]++; });
+          d = { kind: 'hist', bins: bins, tip: 'Spread' + (lg ? ' (log scale)' : '') + ': ' + S.fmt(ns[0]) + ' to ' + S.fmt(ns[ns.length - 1]) + ', middle ' + S.fmt(med) };
+        }
       } else if (f.kind === 'time') {
-        var ts = S.times(rows, f.field), cnt = {}; rows.forEach(function (r) { cnt[r[f.field]] = (cnt[r[f.field]] || 0) + 1; });
-        var m = S.fieldsOf(ds).filter(function (x) { return x.kind === 'measure'; })[0], sum = {};
-        var nm = {}, avg = m && S.aggOf(ds, m.field) === 'mean';   /* an average measure is averaged per period, not added up */
-        if (m) rows.forEach(function (r) { if (typeof r[m.field] === 'number') { sum[r[f.field]] = (sum[r[f.field]] || 0) + r[m.field]; nm[r[f.field]] = (nm[r[f.field]] || 0) + 1; } });
+        var ts = S.times(rows, f.field), cnt = S.kit.dict(); rows.forEach(function (r) { cnt[r[f.field]] = (cnt[r[f.field]] || 0) + 1; });
+        var m = S.fieldsOf(ds).filter(function (x) { return x.kind === 'measure'; })[0], sum = S.kit.dict();
+        var nm = S.kit.dict(), avg = m && S.aggOf(ds, m.field) === 'mean';   /* an average measure is averaged per period, not added up */
+        if (m) rows.forEach(function (r) { if (S.kit.isNum(r[m.field])) { sum[r[f.field]] = (sum[r[f.field]] || 0) + r[m.field]; nm[r[f.field]] = (nm[r[f.field]] || 0) + 1; } });
         d = { kind: 'line', pts: ts.map(function (t) { return m ? (avg ? (sum[t] || 0) / (nm[t] || 1) : sum[t] || 0) : cnt[t]; }), tip: ts.length + ' periods, ' + ts[0] + ' to ' + ts[ts.length - 1] + (m ? '; the line is ' + m.label.toLowerCase() : '') };
       } else {
-        var c = {}; vals.forEach(function (v) { c[v] = (c[v] || 0) + 1; }); var ks = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
+        var c = S.kit.dict(); vals.forEach(function (v) { c[v] = (c[v] || 0) + 1; }); var ks = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
         d = { kind: 'top', bars: ks.slice(0, 6).map(function (k) { return c[k]; }), tip: ks.length + ' values; most common ' + ks.slice(0, 3).join(', ') };
       }
       cache[key] = d;
@@ -177,10 +181,10 @@
     var rows = S.D[ds]; if (!rows) return [];
     var fs = S.fieldsOf(ds).filter(function (f) { return ['dim', 'label', 'level', 'from', 'to', 'time'].indexOf(f.kind) >= 0; }), out = [], seen = {};
     (window.SUITE_SEM ? SUITE_SEM.hiers(ds) : []).forEach(function (hh) { hh.levels.forEach(function (b, i) { var a = hh.levels[i - 1], k = a + '>' + b; if (i && !seen[k]) { seen[k] = 1; out.push({ a: a, b: b, how: 'hierarchy: ' + hh.label }); } }); });
-    var dv = {}; fs.forEach(function (f) { var o = {}; rows.forEach(function (r) { o[r[f.field]] = 1; }); dv[f.field] = Object.keys(o).length; });
+    var dv = S.kit.dict(); fs.forEach(function (f) { var o = S.kit.dict(); rows.forEach(function (r) { o[r[f.field]] = 1; }); dv[f.field] = Object.keys(o).length; });
     fs.forEach(function (a) { fs.forEach(function (b) {
       if (a === b || dv[a.field] >= dv[b.field] || dv[a.field] < 2 || dv[b.field] > 2000 || seen[a.field + '>' + b.field]) return;
-      var up = {}, ok = true; for (var i = 0; i < rows.length && ok; i++) { var bv = rows[i][b.field], av = rows[i][a.field]; if (up[bv] === undefined) up[bv] = av; else if (up[bv] !== av) ok = false; }
+      var up = S.kit.dict(), ok = true; for (var i = 0; i < rows.length && ok; i++) { var bv = rows[i][b.field], av = rows[i][a.field]; if (up[bv] === undefined) up[bv] = av; else if (up[bv] !== av) ok = false; }
       if (ok) { seen[a.field + '>' + b.field] = 1; out.push({ a: a.field, b: b.field, how: 'every ' + S.fieldOf(ds, b.field).label.toLowerCase() + ' sits in one ' + S.fieldOf(ds, a.field).label.toLowerCase() }); }
     }); });
     /* keep the direct links only: drop a→c when a→b→c */

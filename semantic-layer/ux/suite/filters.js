@@ -31,7 +31,7 @@
   /* R7-01: each value's total of m the way the view adds m up (its own aggregation, or an aggregate calculation worked out over the
      value's rows), never the row-level column added up */
   function totals(rows, f, m) {
-    var g = {}; S.kit.agg(rows, [f], m, S.aggOf(st.ds, m)).forEach(function (t) { g[t.key[0]] = t.v; });
+    var g = S.kit.dict(); S.kit.agg(rows, [f], m, S.aggOf(st.ds, m)).forEach(function (t) { if (!t.empty) g[t.key[0]] = t.v; });
     return g;
   }
   function wildRe(p) { return new RegExp('^' + String(p).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i'); }
@@ -41,19 +41,19 @@
     if (k === 'eq') return function (v) { return v === o[1]; };
     if (k === '!') return function (v) { return v !== o[2]; };
     if (k === 'in') return function (v) { return o[2].indexOf(v) >= 0; };
-    if (k === 'key') { var ks = {}; o[3].forEach(function (x) { ks[x] = 1; }); return function (v) { return !!ks[v]; }; }   /* keysets.js: a key flag semi-joined on its key */
+    if (k === 'key') { var ks = S.kit.dict(); o[3].forEach(function (x) { ks[x] = 1; }); return function (v) { return !!ks[v]; }; }   /* keysets.js: a key flag semi-joined on its key */
     if (k === 'nin') return function (v) { return o[2].indexOf(v) < 0; };
-    if (k === 'range') return function (v) { return cmp(v, o[2]) >= 0 && cmp(v, o[3]) <= 0; };
+    if (k === 'range') { var numB = S.kit.isNum(o[2]) && S.kit.isNum(o[3]); return function (v) { if (numB) return S.kit.isNum(v) && v >= o[2] && v <= o[3]; return v != null && v !== '' && cmp(v, o[2]) >= 0 && cmp(v, o[3]) <= 0; }; }
     if (k === 'wild') { var re = wildRe(o[2]); return function (v) { return re.test(String(v)); }; }
-    if (k === 'topn') { var g = totals(rows, o[1], o[3]), ks = Object.keys(g).sort(function (a, b) { return o[4] === 'bottom' ? g[a] - g[b] : g[b] - g[a]; }).slice(0, +o[2]), set = {}; ks.forEach(function (x) { set[x] = 1; }); return function (v) { return !!set[v]; }; }
-    if (k === 'cond') { var t = totals(rows, o[1], o[2]), x = +o[4]; return function (v) { var s = t[v]; return o[3] === '>=' ? s >= x : o[3] === '<=' ? s <= x : s === x; }; }
+    if (k === 'topn') { var g = totals(rows, o[1], o[3]), ks = Object.keys(g).sort(function (a, b) { return o[4] === 'bottom' ? g[a] - g[b] : g[b] - g[a]; }).slice(0, +o[2]), set = S.kit.dict(); ks.forEach(function (x) { set[x] = 1; }); return function (v) { return !!set[v]; }; }
+    if (k === 'cond') { var t = totals(rows, o[1], o[2]), x = +o[4]; return function (v) { if (!(v in t)) return false; var s = t[v]; return o[3] === '>=' ? s >= x : o[3] === '<=' ? s <= x : s === x; }; }
     if (k === 'grp') return function (v) { return true; };
     return function () { return true; };
   }
   /* JD-VW11: Top N per group: the ranking runs inside each value of the per field, so Top 1 country by population per region keeps one in each region */
   function rowTest(o, rows) {
     if (o[0] !== 'topn' || !o[5]) { var t = valueTest(o, rows); return function (r) { return t(r[o[1]]); }; }
-    var by = {}, keep = {}; rows.forEach(function (r) { (by[r[o[5]]] = by[r[o[5]]] || []).push(r); });
+    var by = S.kit.dict(), keep = S.kit.dict(); rows.forEach(function (r) { (by[r[o[5]]] = by[r[o[5]]] || []).push(r); });
     Object.keys(by).forEach(function (g) { var t = valueTest(o, by[g]); by[g].forEach(function (r) { if (t(r[o[1]])) keep[g + '\u0001' + r[o[1]]] = 1; }); });
     return function (r) { return !!keep[r[o[5]] + '\u0001' + r[o[1]]]; };
   }
@@ -63,7 +63,7 @@
     var cur = rows, rowLevel = outs.filter(function (o) { return ['topn', 'cond', 'grp'].indexOf(o[0]) < 0; });
     rowLevel.forEach(function (o) {
       if (o[0] === 'key' && !S.fieldOf(st.ds, o[1])) return;   /* a flag whose key this table lacks doesn't reach it */
-      if (o[0] === 'rid') { var set = {}; o[2].forEach(function (i) { set[i] = 1; }); cur = cur.filter(function (r) { return set[rows.indexOf(r)]; }); return; }
+      if (o[0] === 'rid') { var set = S.kit.dict(); o[2].forEach(function (i) { set[i] = 1; }); cur = cur.filter(function (r) { return set[rows.indexOf(r)]; }); return; }
       var t = valueTest(o, cur), f = fieldOfFilter(o); cur = cur.filter(function (r) { return t(r[f]); });
     });
     outs.filter(function (o) { return o[0] === 'topn' || o[0] === 'cond'; }).forEach(function (o) { var t = rowTest(o, scope ? cur.filter(scope) : cur); cur = cur.filter(t); });
@@ -72,7 +72,7 @@
     });
     return cur;
   }
-  function allDistinct(f) { var o = {}; S.D[st.ds].forEach(function (r) { o[r[f]] = 1; }); return Object.keys(o).length; }
+  function allDistinct(f) { var o = S.kit.dict(); S.D[st.ds].forEach(function (r) { o[r[f]] = 1; }); return Object.keys(o).length; }
   function label(o) {
     var k = kindOf(o), f = fieldOfFilter(o), nm = f ? flabel(f) : '';
     if (k === 'eq') return nm + ': ' + o[1];
@@ -91,21 +91,27 @@
   function rowsLeft(extra) { var fl = st.filters.concat(extra || []); return apply(S.D[st.ds], fl).length; }
 
   /* ---- the tiny graph on every filter card: the field's values, the kept ones lit ---- */
-  var cache = {};
+  var cache = S.kit.dict();
   function valuesOf(f) {
-    var key = st.ds + ':' + f; if (cache[key]) return cache[key];
-    var rows = S.D[st.ds], num = rows.length && typeof rows[0][f] === 'number', d;
+    var rows = S.D[st.ds] || [], key = (S.rev || 0) + ':' + S.R.datasets.length + ':' + rows.length + ':' + st.ds + ':' + f;
+    if (cache[key] && cache[key].rows === rows) return cache[key].d;
+    var fk = field(f).kind, num = fk === 'measure' || fk === 'geo' || rows.some(function (r) { return S.kit.isNum(r[f]); }), d;
     if (num) {
-      var vs = rows.map(function (r) { return r[f]; }), mm = S.kit.minmax(vs), lo = mm[0], hi = mm[1], bins = [];
-      for (var i = 0; i < 20; i++) bins.push({ n: 0, mid: lo + (hi - lo) * (i + .5) / 20 });
-      vs.forEach(function (v) { bins[Math.min(19, Math.floor(20 * (v - lo) / ((hi - lo) || 1)))].n++; });
-      d = { num: true, bins: bins, lo: lo, hi: hi };
+      var vs = rows.map(function (r) { return r[f]; }).filter(S.kit.isNum), bins = [];
+      if (!vs.length) { d = { num: true, bins: [{ n: 0, mid: 0 }], lo: 0, hi: 0, empty: true }; }
+      else {
+        var mm = S.kit.minmax(vs), lo = mm[0], hi = mm[1];
+        for (var i = 0; i < 20; i++) bins.push({ n: 0, mid: lo + (hi - lo) * (i + .5) / 20 });
+        vs.forEach(function (v) { bins[Math.max(0, Math.min(19, Math.floor(20 * (v - lo) / ((hi - lo) || 1))))].n++; });
+        d = { num: true, bins: bins, lo: lo, hi: hi };
+      }
     } else {
-      var c = {}; rows.forEach(function (r) { c[r[f]] = (c[r[f]] || 0) + 1; });
-      var ks = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }), raw = {}; rows.forEach(function (r) { raw[String(r[f])] = r[f]; });
+      var c = S.kit.dict(); rows.forEach(function (r) { c[r[f]] = (c[r[f]] || 0) + 1; });
+      var ks = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }), raw = S.kit.dict(); rows.forEach(function (r) { raw[String(r[f])] = r[f]; });
       d = { num: false, bins: ks.slice(0, 14).map(function (k) { return { n: c[k], mid: raw[k], name: k }; }), distinct: ks.length };
     }
-    return (cache[key] = d);
+    cache[key] = { rows: rows, d: d };
+    return d;
   }
   function graph(f, test, w, hh) {
     w = w || 92; hh = hh || 22;
@@ -154,7 +160,7 @@
   /* ---- quick filters: controls beside the view; the field's own chip (with its little graph) heads each ---- */
   var qsig = '';
   function qrow(id) { return R.quickfilters.filter(function (q) { return q.id === id; })[0]; }
-  function distinctVals(f) { var c = {}, raw = {}; S.D[st.ds].forEach(function (r) { c[r[f]] = (c[r[f]] || 0) + 1; raw[String(r[f])] = r[f]; }); return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (k) { return { v: raw[k], n: c[k] }; }); }
+  function distinctVals(f) { var c = S.kit.dict(), raw = S.kit.dict(); S.D[st.ds].forEach(function (r) { c[r[f]] = (c[r[f]] || 0) + 1; raw[String(r[f])] = r[f]; }); return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (k) { return { v: raw[k], n: c[k] }; }); }
   function refreshQ() {
     [].slice.call(document.querySelectorAll('#qfs .qcard')).forEach(function (q) {
       var f = q.dataset.f, k = q.dataset.k, slot = q.querySelector('.qgraph'), fl = current(R.quickfilters.filter(function (x) { return x.id === k; })[0].filter, f);
@@ -244,7 +250,7 @@
       if (tab === 'cond') return P.cv.value === '' ? null : ['cond', f, P.cm.value, P.cop.value, +P.cv.value];
       var tn = ['topn', f, Math.max(1, +P.tn.value || 10), P.tm.value, P.td.value]; if (P.tp && P.tp.value) tn.push(P.tp.value); return tn;
     }
-    function update() { var o = candidate(), base = list.filter(function (x, i) { return i !== fi && !(kindOf(x) === (o && kindOf(o)) && fieldOfFilter(x) === f); }), n = apply(S.D[st.ds].filter(function (r) { return base.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }), base.filter(function (x) { return x.length !== 2; }).concat(o ? [o] : []).filter(function (x) { return x.length !== 2; }), S.scopeOf(st.ds, st.viz, st.enc, [], st.year)), K = function (rs) { var u = {}; rs.forEach(function (r) { u[r[f]] = 1; }); return Object.keys(u).length; }; prev.textContent = (o ? label(o) : 'Nothing filtered') + ' · ' + n.length.toLocaleString() + ' rows, ' + K(n) + ' ' + fd.label + ' value' + (K(n) === 1 ? '' : 's'); }
+    function update() { var o = candidate(), base = list.filter(function (x, i) { return i !== fi && !(kindOf(x) === (o && kindOf(o)) && fieldOfFilter(x) === f); }), n = apply(S.D[st.ds].filter(function (r) { return base.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }), base.filter(function (x) { return x.length !== 2; }).concat(o ? [o] : []).filter(function (x) { return x.length !== 2; }), S.scopeOf(st.ds, st.viz, st.enc, [], st.year)), K = function (rs) { var u = S.kit.dict(); rs.forEach(function (r) { u[r[f]] = 1; }); return Object.keys(u).length; }; prev.textContent = (o ? label(o) : 'Nothing filtered') + ' · ' + n.length.toLocaleString() + ' rows, ' + K(n) + ' ' + fd.label + ' value' + (K(n) === 1 ? '' : 's'); }
     function draw() {
       body.innerHTML = ''; tabs.innerHTML = '';
       [['gen', 'General', true], ['cond', 'Condition', dim && ms.length], ['top', 'Top', dim && ms.length]].forEach(function (t) { var b = h('button', 'dtab' + (tab === t[0] ? ' on' : ''), t[1], tabs); b.disabled = !t[2]; b.setAttribute('aria-selected', tab === t[0]); b.onclick = function () { tab = t[0]; draw(); }; });

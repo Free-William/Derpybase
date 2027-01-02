@@ -105,13 +105,21 @@
   var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };   /* rows/rules.csv: one lookup for every module */
   /* a dataset's fields are what it contains (rel:in read backwards, SUITE_OBJ.follow); fields that are not shipped
      objects (your own file's, or a person's own calculations) still come by their dataset column */
+  var dict = function () { return Object.create(null); };
+  var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+  var cmpVal = function (a, b) { return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }); };
+  function isAdditiveAgg(fn) {
+    if (!fn || String(fn).indexOf('calc:') === 0) return false;
+    var r = (R.aggregations || []).filter(function (x) { return x.id === fn; })[0];
+    return r && r.additive !== undefined ? r.additive === '1' : (fn === 'sum' || fn === 'count');
+  }
   var fieldsOf = function (ds) {
-    var O = window.SUITE_OBJ, has = {};
+    var O = window.SUITE_OBJ, has = dict();
     if (O) O.follow('dataset:' + ds, 'contains').forEach(function (e) { has[e] = 1; });
     return R.fields.filter(function (f) { return f._e ? !!has[f._e] : f.dataset === ds; });
   };
   var fieldOf = function (ds, name) { return fieldsOf(ds).filter(function (f) { return f.field === name; })[0]; };
-  var uniq = function (a) { var s = {}, o = []; a.forEach(function (v) { if (!s[v]) { s[v] = 1; o.push(v); } }); return o; };
+  var uniq = function (a) { var s = dict(), o = []; a.forEach(function (v) { var k = (v === null ? 'null' : typeof v) + '\u0001' + String(v); if (!s[k]) { s[k] = 1; o.push(v); } }); return o; };
   var fmt0 = function (v) {
     if (typeof v !== 'number') return String(v);
     var a = Math.abs(v);
@@ -119,6 +127,7 @@
     if (a >= 1e4) return (v / 1e3).toFixed(0) + 'k'; if (a >= 100) return Math.round(v).toLocaleString();
     return (Math.round(v * 100) / 100).toString();
   };
+  var fmtPlain = function (v) { if (typeof v === 'number' && window.SUITE_FMT) { var q = window.SUITE_FMT(v, true); if (q != null) return q; } return fmt0(v); };
   var fmt = function (v) { if (typeof v === 'number' && window.SUITE_FMT) { var q = window.SUITE_FMT(v); if (q != null) return q; } return fmt0(v); };   /* views.js: the person's number format (rows/formats.csv) */
   function el(tag, attrs, parent, text) {
     var e = document.createElementNS(NS, tag);
@@ -176,8 +185,8 @@
     });
     return ok ? enc : null;
   }
-  var dn = {};
-  function distinctN(ds, f) { var k = ds + '\u0001' + f; if (dn[k] == null) { var o = {}, n = 0; (D[ds] || []).forEach(function (r) { var v = r[f]; if (!o[v]) { o[v] = 1; n++; } }); dn[k] = n; } return dn[k]; }
+  var dn = dict();
+  function distinctN(ds, f) { var rev = (window.SUITE && window.SUITE.rev) || 0, k = rev + '\u0001' + ds + '\u0001' + f; if (dn[k] == null) { var o = dict(), n = 0; (D[ds] || []).forEach(function (r) { var v = r[f]; if (!o[v]) { o[v] = 1; n++; } }); dn[k] = n; } return dn[k]; }
   function fits(ds) {
     var best = (byId('datasets', ds).best_for || '').split('|');
     return R.viz.filter(function (v) { return fit(ds, v.id); })
@@ -187,11 +196,11 @@
   /* ---- data helpers ---- */
   /* the row engine: one object per row, a text key per group. It is the reference every faster engine is checked against */
   function groupRows(rows, keys, m) {
-    var g = {}, order = [];
+    var g = dict(), order = [];
     rows.forEach(function (r) {
       var k = keys.map(function (x) { return r[x]; }).join('\u0001');
       if (!g[k]) { g[k] = { key: keys.map(function (x) { return r[x]; }), s: 0, n: 0, rows: [] }; order.push(k); }
-      if (typeof r[m] === 'number') { g[k].s += r[m]; g[k].n++; } g[k].rows.push(r);
+      if (isNum(r[m])) { g[k].s += r[m]; g[k].n++; } g[k].rows.push(r);
     });
     return order.map(function (k) { return g[k]; });
   }
@@ -199,9 +208,9 @@
      the first time on each dataset; anything it can't do exactly, groupRows answers (rows/engines.csv, policy.csv) */
   var group = window.DERPY_ENGINES ? window.DERPY_ENGINES.wrapGroup(groupRows) : groupRows;
   function agg(rows, keys, m, fn) {
-    /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
-       total, and the line and the table leave it out, as Tableau skips a null */
-    return group(rows, keys, m).map(function (o) { var x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
+    /* o.empty: a group with no values at all has no mean or sum (drums have no pitch). It stays 0 for the views that stack or
+       total, and the line, table and filters leave it out, as Tableau skips a null */
+    return group(rows, keys, m).map(function (o) { var x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : !o.n; return o; });
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -284,33 +293,53 @@
     if (so === 'name') return tot.sort(nm);
     if (so === 'namedesc') return tot.sort(function (a, b) { return nm(b, a); });
     var by = /^by:/.test(so) ? so.split(':') : null; if (!by || !fieldOf(c.ds, by[1])) return tot;
-    var sf = by[1], dir = by[2] === 'desc' ? -1 : 1, sv = {};
-    if (fieldOf(c.ds, sf).kind === 'measure') agg(c.rows, [dim], sf, c.fx(sf).agg).forEach(function (t) { sv[t.key[0]] = t.v; });
+    var sf = by[1], dir = by[2] === 'desc' ? -1 : 1, sv = dict();
+    if (fieldOf(c.ds, sf).kind === 'measure') agg(c.rows, [dim], sf, c.fx(sf).agg).forEach(function (t) { if (!t.empty) sv[t.key[0]] = t.v; });
     else c.rows.forEach(function (r) { var k = r[dim], v = r[sf]; if (v == null || v === '') return; if (!(k in sv) || String(v).localeCompare(String(sv[k]), undefined, { numeric: true }) < 0) sv[k] = v; });
     var cv = function (x, y) { if (x == null) return y == null ? 0 : 1; if (y == null) return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir; };
     return tot.sort(function (a, b) { return cv(sv[a.key[0]], sv[b.key[0]]) || nm(a, b); });
   }
+  function sortGroups(c, tot, dim, so) {
+    if (c.fx(dim).kind === 'time') return tot.sort(function (a, b) { return cmpVal(a.key[0], b.key[0]); });
+    if (so === 'small') return tot.sort(function (a, b) { return a.v - b.v; });
+    if (so === 'big' || !so) return tot.sort(function (a, b) { return b.v - a.v; });
+    return sortBars(c, tot, dim, so);
+  }
   var draw = {};
   draw.bar = function (g, c) {
     var e = c.enc, dim = e.x, m = e.y, fn = c.fx(m).agg, col = e.color;
-    var so = c.sort || 'big', isT = c.fx(dim).kind === 'time', tot = agg(c.rows, [dim], m, fn).sort(function (a, b) { return isT ? a.key[0] - b.key[0] : so === 'small' ? a.v - b.v : b.v - a.v; }).slice(0, 30);   /* the 30 biggest (smallest) are kept, then ordered */
-    if (c.calc) col = null;   /* a table calculation runs along the bars, so they are not stacked */
-    if (!isT) sortBars(c, tot, dim, so);
-    if (c.calc) c.calc.run(tot);   /* percent of total, running total, rank, difference, moving average: the values themselves change */
+    var so = c.sort || 'big', allTot = agg(c.rows, [dim], m, fn).filter(function (t) { return !t.empty; });
+    sortGroups(c, allTot, dim, so);
+    if (c.calc) { col = null; c.calc.run(allTot); }   /* table calcs (pct, rank, running...) compute over all non-empty bars before top-30 truncation */
+    var tot = allTot.slice(0, 30);
     var keys = tot.map(function (t) { return t.key[0]; }), cats = col ? uniq(c.rows.map(function (r) { return r[col]; })) : [null];
-    var gm = col && fn === 'mean' ? agg(c.rows, [dim, col], m, fn).map(function (t) { return t.v; }) : tot.map(function (t) { return t.v; }).concat(c.calc ? [0] : []);
-    var bw = (c.W - c.L - c.Rm) / keys.length, y = scale(rng(c, ext(gm, true)), [c.H - c.B, c.T]);
+    var grouped = !!(col && !isAdditiveAgg(fn)), gm;
+    if (grouped) {
+      var kset = dict(); keys.forEach(function (k) { kset[k] = 1; });
+      gm = agg(c.rows.filter(function (r) { return !!kset[r[dim]]; }), [dim, col], m, fn).filter(function (t) { return !t.empty; }).map(function (t) { return t.v; });
+    } else if (col) {
+      var pos = dict(), neg = dict(), kset2 = dict(); keys.forEach(function (k) { kset2[k] = 1; pos[k] = 0; neg[k] = 0; });
+      agg(c.rows.filter(function (r) { return !!kset2[r[dim]]; }), [dim, col], m, fn).forEach(function (t) { if (t.empty) return; if (t.v >= 0) pos[t.key[0]] += t.v; else neg[t.key[0]] += t.v; });
+      gm = []; keys.forEach(function (k) { gm.push(pos[k], neg[k]); });
+    } else gm = tot.map(function (t) { return t.v; }).concat(c.calc ? [0] : []);
+    if (!gm.length) gm = [0];
+    var bw = (c.W - c.L - c.Rm) / Math.max(1, keys.length), y = scale(rng(c, ext(gm, true)), [c.H - c.B, c.T]);
     c.catList = col ? cats : null;
     axes(g, c, function (k) { return c.L + bw * (keys.indexOf(k) + .5); }, y, lab(c.ds, dim), ylab(c, m), keys.length <= 14 ? keys : [], y.ticks(5));
     keys.forEach(function (k, i) {
-      var base = 0;
+      var posBase = 0, negBase = 0;
       cats.forEach(function (ct, j) {
-        var rs = c.rows.filter(function (r) { return r[dim] === k && (ct === null || r[col] === ct); });
+        var rs = c.rows.filter(function (r) { return r[dim] === k && (!col || r[col] === ct); });
         if (!rs.length) return;
-        var v = c.calc ? tot[i].v : agg(rs, [dim], m, fn)[0].v, grouped = col && fn === 'mean', gw = bw * .76 / cats.length;
-        var y0 = y(grouped ? 0 : base), y1 = y(grouped ? v : base + v); if (!grouped) base += v;
+        var seg = c.calc ? tot[i] : agg(rs, [dim], m, fn)[0];
+        if (!c.calc && seg.empty) return;
+        var v = seg.v, gw = bw * .76 / cats.length;
+        var y0, y1;
+        if (grouped) { y0 = y(0); y1 = y(v); }
+        else if (v >= 0) { y0 = y(posBase); y1 = y(posBase + v); posBase += v; }
+        else { y0 = y(negBase); y1 = y(negBase + v); negBase += v; }
         mark(el('rect', { x: c.L + bw * i + bw * .12 + (grouped ? gw * j : 0), width: grouped ? Math.max(.5, gw - 1) : bw * .76, y: Math.min(y0, y1), height: Math.abs(y0 - y1), fill: c.cat[j % c.cat.length], class: 'grow' }, g), c,
-          { say: k + (ct !== null ? ', ' + ct : '') + ': ' + c.fy(v), filt: [dim, k], rows: rs, v: v, m: m, cat: ct === null ? undefined : ct });
+          { say: k + (col ? ', ' + (ct === '' || ct == null ? '(blank)' : ct) : '') + ': ' + c.fy(v), filt: [dim, k], rows: rs, v: v, m: m, cat: col ? ct : undefined });
       });
     });
   };
@@ -344,8 +373,10 @@
     if (ends.length > 1) spreadY(ends, c.big ? 20 : 14, c.T, c.H - c.B);   /* r6: two lines that finish close together keep their names apart */
   };
   draw.area = function (g, c) {
-    var s = series(c), stack = s.ts.map(function () { return 0; }), tops = [];
-    s.pts.forEach(function (ps) { var byT = {}; ps.forEach(function (p) { byT[p.key[0]] = p.v; }); tops.push(s.ts.map(function (t, i) { var lo = stack[i]; stack[i] += byT[t] || 0; return [lo, stack[i]]; })); });
+    var s = series(c);
+    if (!s.ts.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, s.m)); return; }
+    var stack = s.ts.map(function () { return 0; }), tops = [];
+    s.pts.forEach(function (ps) { var byT = dict(); ps.forEach(function (p) { byT[p.key[0]] = p.v; }); tops.push(s.ts.map(function (t, i) { var lo = stack[i]; stack[i] += byT[t] || 0; return [lo, stack[i]]; })); });
     var x = tscale(s.ts, [c.L, c.W - c.Rm]), y = scale([0, Math.max.apply(null, stack)], [c.H - c.B, c.T]);
     axes(g, c, x, y, lab(c.ds, s.t), lab(c.ds, s.m), tticks(s.ts), y.ticks(5));
     tops.forEach(function (band, j) {
@@ -450,14 +481,14 @@
   };
   draw.sankey = function (g, c) {
     var e = c.enc, links = agg(c.rows, [e.from, e.to], e.y, addUp(c.fx(e.y).agg)).filter(function (l) { return l.v > 0; });
-    var col = {}, changed = true; links.forEach(function (l) { col[l.key[0]] = col[l.key[0]] || 0; col[l.key[1]] = col[l.key[1]] || 0; });
+    var col = dict(), changed = true; links.forEach(function (l) { col[l.key[0]] = col[l.key[0]] || 0; col[l.key[1]] = col[l.key[1]] || 0; });
     for (var it = 0; it < 10 && changed; it++) { changed = false; links.forEach(function (l) { if (col[l.key[1]] <= col[l.key[0]]) { col[l.key[1]] = col[l.key[0]] + 1; changed = true; } }); }
     var nodes = Object.keys(col), ncol = Math.max.apply(null, nodes.map(function (n) { return col[n]; })) + 1;
-    var size = {}; nodes.forEach(function (n) { var i = 0, o = 0; links.forEach(function (l) { if (l.key[1] === n) i += l.v; if (l.key[0] === n) o += l.v; }); size[n] = Math.max(i, o); });
+    var size = dict(); nodes.forEach(function (n) { var i = 0, o = 0; links.forEach(function (l) { if (l.key[1] === n) i += l.v; if (l.key[0] === n) o += l.v; }); size[n] = Math.max(i, o); });
     var colTot = []; for (var ci = 0; ci < ncol; ci++) colTot[ci] = 0; nodes.forEach(function (n) { colTot[col[n]] += size[n]; });   /* every column counted, even one a loop between from and to left empty (AG-06: holes made NaN) */
     var maxN = Math.max.apply(null, colTot.map(function (t, i) { return nodes.filter(function (n) { return col[n] === i; }).length; })), H = c.H - c.T - c.B, pad = Math.min(c.mini ? 2 : 8, H * .3 / Math.max(1, maxN - 1)), k =   /* r6: a column of hundreds of nodes shrinks its gaps instead of running off the picture */ Math.min.apply(null, colTot.map(function (t, i) { var cnt = nodes.filter(function (n) { return col[n] === i; }).length; return t > 0 ? (H - pad * (Math.max(1, cnt) - 1)) / t : Infinity; }).concat([H]));
     var nw = c.mini ? 4 : 12, L = c.mini ? 4 : c.L + 30, xs = function (i) { return L + i * (c.W - L - c.Rm - (c.mini ? 4 : 90) - nw) / Math.max(1, ncol - 1); };
-    var pos = {}, cy = []; nodes.sort(function (a, b) { return size[b] - size[a]; }).forEach(function (n) { var i = col[n]; cy[i] = cy[i] || c.T; pos[n] = { x: xs(i), y: cy[i], h: size[n] * k, oi: 0, oo: 0 }; cy[i] += size[n] * k + pad; });
+    var pos = dict(), cy = []; nodes.sort(function (a, b) { return size[b] - size[a]; }).forEach(function (n) { var i = col[n]; cy[i] = cy[i] || c.T; pos[n] = { x: xs(i), y: cy[i], h: size[n] * k, oi: 0, oo: 0 }; cy[i] += size[n] * k + pad; });
     function subCubic(x0, y0, x1, y1, x2, y2, x3, y3, t0, t1) {
       function sp(ax, ay, bx, by, cx, cy, dx, dy, t) {
         var abx = ax + (bx - ax) * t, aby = ay + (by - ay) * t, bcx = bx + (cx - bx) * t, bcy = by + (cy - by) * t, cdx = cx + (dx - cx) * t, cdy = cy + (dy - cy) * t;
@@ -531,7 +562,7 @@
     var e = c.enc, m = e.size, isMean = !!(m && c.fx(m).agg === 'mean'), fn = m ? (isMean ? 'mean' : addUp(c.fx(m).agg)) : null, col = e.color;
     var pairs = agg(c.rows, [e.from, e.to], m || e.from, m ? fn : 'count').filter(function (l) { return l.key[0] !== '' && l.key[1] !== '' && l.key[0] != null && l.key[1] != null; });
     if (!pairs.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No pairs to link'); return; }
-    var seen = {}, links = [], idx = {}, names = [], deg = [], wt = [], colOf = {};
+    var seen = dict(), links = [], idx = dict(), names = [], deg = [], wt = [], colOf = dict();
     function node(nm) { if (!(nm in idx)) { idx[nm] = names.length; names.push(nm); deg.push(0); wt.push(0); } return idx[nm]; }
     pairs.forEach(function (p) {
       var a = node(p.key[0]), b = node(p.key[1]), k2 = a < b ? a + '|' + b : b + '|' + a;
@@ -583,10 +614,10 @@
   /* R7-01: each node keeps its rows; v (the area) is the leaves' totals added up, val is the measure's own total at the node's grain
      (an aggregate calculation or an average is worked out over the node's rows, never added up row by row) */
   function hier(c) {
-    var lv = c.enc.levels.split(','), m = c.enc.y, fn = c.fx(m).agg, root = { name: byId('datasets', c.ds).title, v: 0, kids: {}, depth: 0, rows: [] };
-    c.rows.forEach(function (r) { var n = root; n.rows.push(r); lv.forEach(function (f, d) { var k = r[f]; if (d > 0 && k === r[lv[d - 1]]) return; n.kids[k] = n.kids[k] || { name: k, v: 0, kids: {}, depth: d + 1, top: d === 0 ? k : n.top, field: f, rows: [] }; n = n.kids[k]; n.rows.push(r); }); });
+    var lv = c.enc.levels.split(','), m = c.enc.y, fn = c.fx(m).agg, root = { name: byId('datasets', c.ds).title, v: 0, kids: dict(), depth: 0, rows: [] };
+    c.rows.forEach(function (r) { var n = root; n.rows.push(r); lv.forEach(function (f, d) { var k = r[f]; if (d > 0 && k === r[lv[d - 1]]) return; n.kids[k] = n.kids[k] || { name: k, v: 0, kids: dict(), depth: d + 1, top: d === 0 ? k : n.top, field: f, rows: [] }; n = n.kids[k]; n.rows.push(r); }); });
     (function val(n) { var ks = Object.keys(n.kids); n.val = n.rows.length ? agg(n.rows, [], m, fn)[0].v : 0; ks.forEach(function (k) { val(n.kids[k]); }); n.v = ks.length ? ks.reduce(function (a, k) { return a + n.kids[k].v; }, 0) : n.val; })(root);
-    root.add = fn === 'sum' || fn === 'count';   /* a share of all only for a measure that adds up */
+    root.add = isAdditiveAgg(fn);   /* a share of all only for a measure that adds up (rows/aggregations.csv) */
     (function arr(n) { n.list = Object.keys(n.kids).map(function (k) { return n.kids[k]; }).sort(function (a, b) { return b.v - a.v; }); n.list.forEach(arr); })(root);
     /* colour by the first level that splits: while one branch holds over 70%, step into it (Theria is 99.9% of mammals) */
     var cd = 1, n0 = root; while (n0.list.length && n0.list[0].v > .7 * n0.v && n0.list[0].list.length) { n0 = n0.list[0]; cd++; }
@@ -599,8 +630,9 @@
   draw.treemap = function (g, c) {
     var root = hier(c), tops = root.tops, hb = c.big ? 22 : 14;   /* hb: the band a first-level name takes above its children */
     (function lay(n, x, y, w, h) {
-      var items = n.list; if (!items.length) return;
-      var tot = n.v, horiz = w >= h, off = 0;
+      var items = n.list.filter(function (it) { return it.v > 0; }); if (!items.length) return;
+      var tot = items.reduce(function (a, it) { return a + it.v; }, 0), horiz = w >= h, off = 0;
+      if (!(tot > 0)) return;
       items.forEach(function (it) {   /* slice-and-dice by depth; readable and steady between datasets */
         var f = it.v / tot, rx = horiz ? x + off * w : x, ry = horiz ? y : y + off * h, rw = horiz ? w * f : w, rh = horiz ? h : h * f; off += f;
         var col = tcol(c, tops, it), inset = c.mini ? .5 : (it.list.length ? 2 : 1);
@@ -653,14 +685,15 @@
     if (foot) el('text', { x: c.L + 12, y: c.T + avail - lh * .3, class: 'axl tmore' }, g, '+' + more.toLocaleString() + ' more not shown (' + rows.length + ' of ' + all.length.toLocaleString() + ')');
   };
   draw.table = function (g, c) {
-    var e = c.enc, a = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).filter(function (q) { return !q.empty; }).sort(function (p, q) { return q.v - p.v; }).slice(0, c.mini ? 8 : 24);
-    if (c.calc) c.calc.run(a);
+    var e = c.enc, all = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).filter(function (q) { return !q.empty; }).sort(function (p, q) { return q.v - p.v; });
+    if (c.calc) c.calc.run(all);
+    var a = all.slice(0, c.mini ? 8 : 24);
     var rh = (c.H - c.T - c.B) / Math.max(a.length, 1), mx = Math.max.apply(null, a.map(function (q) { return Math.abs(q.v); })) || 1;
     if (!c.mini) { el('text', { x: c.L, y: c.T - 8, class: 'axl' }, g, lab(c.ds, e.x)); el('text', { x: c.W - c.Rm, y: c.T - 8, 'text-anchor': 'end', class: 'axl' }, g, ylab(c, e.y)); }
     a.forEach(function (q, i) {
-      var y = c.T + i * rh;
+      var y = c.T + i * rh, bw = (c.W - c.L - c.Rm) * .35 * Math.abs(q.v) / mx;
       el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: i % 2 ? 'zebra' : 'zebra0' }, g);
-      mark(el('rect', { x: c.W - c.Rm - (c.W - c.L - c.Rm) * .35 * q.v / mx, y: y + rh * .25, width: (c.W - c.L - c.Rm) * .35 * q.v / mx, height: rh * .5, fill: c.cat[0], 'fill-opacity': .35, class: 'growx' }, g), c, { say: q.key[0] + ': ' + c.fy(q.v), filt: [e.x, q.key[0]], rows: q.rows, v: q.v, m: e.y });
+      mark(el('rect', { x: c.W - c.Rm - bw, y: y + rh * .25, width: bw, height: rh * .5, fill: c.cat[0], 'fill-opacity': .35, class: 'growx' }, g), c, { say: q.key[0] + ': ' + c.fy(q.v), filt: [e.x, q.key[0]], rows: q.rows, v: q.v, m: e.y });
       if (!c.mini) { el('text', { x: c.L + 8, y: y + rh * .66, class: 'ax' }, g, q.key[0]); el('text', { x: c.W - c.Rm - 6, y: y + rh * .66, 'text-anchor': 'end', class: 'num' }, g, c.fy(q.v)); }
     });
   };
@@ -719,9 +752,17 @@
     var clean = {}; for (var q in enc) if (enc[q] !== '-') clean[q] = enc[q];
     var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: opts.L != null ? opts.L : pd != null ? pd : mini ? 6 : 64, Rm: opts.Rm != null ? opts.Rm : pd != null ? pd : mini ? 6 : 28,   /* opts.L and opts.Rm: exports widen the margins until no label clips */ T: opts.T != null ? opts.T : pd != null ? pd : mini ? 6 : 56, B: opts.B != null ? opts.B : pd != null ? pd : mini ? 6 : 40, big: !!opts.big,   /* big: an export, drawn at 18 px text */
       sort: opts.sort, cat: (opts.view && opts.view.cat) || palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { var o = fieldOf(ds, f) || {}, a = opts.agg && opts.agg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? Object.assign({}, o, { agg: a }) : o; },   /* r3: opts.agg is this view's own aggregation per measure; the model's default (field.agg) is the fallback */
-      ff: function (f) { var own = hooks.fmtOf && f && hooks.fmtOf(ds, f); return own ? function (v) { var q = typeof v === 'number' && window.SUITE_FMT ? window.SUITE_FMT(v) : null; return q != null ? q : own(v); } : fmt; } };   /* a table calculation or the person's chosen format (views.js) wins over the measure's own (semantic.js) */
-    c.fy = c.ff(clean.y); c.fxx = (hooks.fmtOf && clean.x && hooks.fmtOf(ds, clean.x)) || ((fieldOf(ds, clean.x) || {}).kind === 'time' ? String : fmt0);   /* a year is a name on the time line: 1960, never 1,960 */   /* each measure's own number format (rows/field_meta.csv), else the person's format (views.js); x ticks stay plain */
+      ff: function (f) { var own = hooks.fmtOf && f && hooks.fmtOf(ds, f); return own ? function (v) { var q = typeof v === 'number' && window.SUITE_FMT ? window.SUITE_FMT(v, true) : null; return q != null ? q : own(v); } : fmtPlain; } };   /* uncalculated measure formatting: person's chosen format (views.js) or measure's own (semantic.js), never table-calc units */
     if (opts.view) for (var vk in opts.view) if (vk !== 'cat') c[vk] = opts.view[vk];   /* views.js: calc, axis, xt (crosstab options) */
+    var baseFy = c.ff(clean.y);
+    c.fy = function (v) {
+      if (typeof v === 'number' && c.calc) {
+        if (c.calc.unit === 'pct') return v.toFixed(1) + '%';
+        if (c.calc.unit === 'rank') return '#' + Math.round(v);
+      }
+      return baseFy(v);
+    };
+    c.fxx = (hooks.fmtOf && clean.x && hooks.fmtOf(ds, clean.x)) || ((fieldOf(ds, clean.x) || {}).kind === 'time' ? String : fmt0);   /* a year is a name on the time line: 1960, never 1,960 */
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
     var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); legendFor(g, c, vizId); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
@@ -737,7 +778,7 @@
   }
   /* how a measure adds up in the view on screen: the view's own choice, else the model's default (r3) */
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
-  /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
-  var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { minmax: minmax, legend: legend, groupRows: groupRows, addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf, load: load, loadAll: loadAll, loadHolds: loadHolds, prefetch: prefetch, isLoaded: isLoaded, ready: ready, relatedOf: relatedOf, loaded: loaded, lazyStats: lazyStats };
+  /* R7-01: a measure whose marks can be added up (rows/aggregations.csv additive=1); averages, medians, min/max, countd and aggregate calculations cannot */
+  var additive = function (ds, f) { return isAdditiveAgg(aggOf(ds, f)); };
+  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { dict: dict, isNum: isNum, cmpVal: cmpVal, isAdditiveAgg: isAdditiveAgg, fmtPlain: fmtPlain, sortGroups: sortGroups, ylab: ylab, minmax: minmax, legend: legend, groupRows: groupRows, addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf, load: load, loadAll: loadAll, loadHolds: loadHolds, prefetch: prefetch, isLoaded: isLoaded, ready: ready, relatedOf: relatedOf, loaded: loaded, lazyStats: lazyStats };
 })();

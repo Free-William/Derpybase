@@ -19,7 +19,7 @@
   var users = R.users || [], rules = R.security || [];
   var stored = null; try { stored = localStorage.getItem(KEY); } catch (e) { }
   var me = users.filter(function (u) { return u.user === stored; })[0] || users[0] || { user: 'owner', name: 'Owner', role: '' };
-  var attrs = {}; String(me.attrs || '').split(';').forEach(function (p) { var i = p.indexOf('='); if (i > 0) attrs[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
+  var attrs = Object.create(null); String(me.attrs || '').split(';').forEach(function (p) { var i = p.indexOf('='); if (i > 0) attrs[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
 
   /* the rule language: [field] op value, joined by AND / OR (AND binds first); value is "text", a number, USER("attr") or ("a", "b") after IN */
   function val(s) {
@@ -44,7 +44,7 @@
   var report = { user: me.user, name: me.name, role: me.role || '', label: '', tables: {}, errors: [] };
   var mine = rules.filter(function (r) { return me.role && r.role === me.role; });
   report.label = (mine[0] || {}).label || (me.role ? me.role : 'every row');
-  var hiddenBy = {};
+  var hiddenBy = Object.create(null);
   mine.forEach(function (r) {
     var h = hiddenBy[r.dataset] = hiddenBy[r.dataset] || [];
     (r.hide || '').split('|').filter(Boolean).forEach(function (f) { if (h.indexOf(f) < 0) h.push(f); });

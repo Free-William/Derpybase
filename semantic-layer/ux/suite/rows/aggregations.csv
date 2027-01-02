@@ -1,8 +1,8 @@
-id,label,about
-sum,Sum,Adds the rows up
-mean,Average,The average of the rows
-median,Median,The middle row
-min,Minimum,The smallest row
-max,Maximum,The biggest row
-count,Count,How many rows have a value
-countd,Count distinct,How many different values
+id,label,about,additive
+sum,Sum,Adds the rows up,1
+mean,Average,The average of the rows,0
+median,Median,The middle row,0
+min,Minimum,The smallest row,0
+max,Maximum,The biggest row,0
+count,Count,How many rows have a value,1
+countd,Count distinct,How many different values,0

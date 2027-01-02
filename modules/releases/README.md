@@ -20,7 +20,7 @@ The steps are `rows/steps.csv`; the gates each one must pass are `rows/gates.csv
 1. **Cut** (any agent, when `decide --step cut` says go: master green, something new since the last stable, no other
    candidate open). `gh workflow run release.yml -f step=cut -f version=v2027.01.0` branches `release/v2027.01.0`
    from master's head, tags `-rc.1`, runs **every** check suite on it (`rows/suite.csv`: master's path filters run
-   only some suites per push; a release runs all 50), starts the installer build, writes the notes from rows and
+   only some suites per push; a release runs all of them), starts the installer build, writes the notes from rows and
    adds the ledger row to `rows/releases.csv`.
 2. **Soak** (background jobs, at least `soak_hours_min` = 48 hours). `rows/stress.csv` says which stress jobs hit
    which channel: every CI suite on all three, a hostile read with a second family (P37) on each candidate, small-

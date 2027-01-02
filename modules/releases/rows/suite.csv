@@ -1,4 +1,5 @@
 workflow,role,dispatch,why
+ai-extract,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 ask-anyway,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 bitflags,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 bonkers,check,1,A suite that guards master guards each frozen copy too (stress row S1)
@@ -42,6 +43,7 @@ pocket-kin,check,1,A suite that guards master guards each frozen copy too (stres
 private-screen,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 process-log,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 pruned,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+relate,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 relay,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 release,self,0,The release workflow itself; it never gates its own run
 rights,check,1,A suite that guards master guards each frozen copy too (stress row S1)

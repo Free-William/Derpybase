@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase entry: Claude's round 2 best-of</title>
+<style>
+:root{
+  --core:#1f9e8f; --derpish:#e39a2d; --studio:#7a5cff; --carnival:#e0457b; --workshop:#3a86c8;
+  --ink:#1d2330; --paper:#fbf6ec; --muted:#5d6676; --line:#d9cfbd; --panel:#fffdf8;
+  --sky1:#bfe3f2; --sky2:#fdf1dc; --hill:#cfe5b5; --wall:#fff7e8; --wall2:#f4e6cc; --roof:#c4553f;
+  --bar:#fffaf0; --glow:rgba(255,200,80,.55);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  font-family: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+body[data-take="b"]{
+  --ink:#eef2ff; --paper:#0f1424; --muted:#a7b0c8; --line:#2b3552; --panel:#151c31;
+  --sky1:#0b1230; --sky2:#27325e; --hill:#1c2a3f; --wall:#222b45; --wall2:#1a2238; --roof:#3a2f5e;
+  --bar:#0c1120; --glow:rgba(255,214,120,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink)}
+button{font:inherit;color:inherit}
+a{color:inherit}
+/* ---------- toolbar ---------- */
+#bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--bar);border-bottom:1px solid var(--line);z-index:30}
+#logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px;cursor:pointer;background:none;border:0;padding:6px 8px;border-radius:10px}
+#logo small{font-weight:600;color:var(--muted);font-size:12px}
+#logo:hover{background:rgba(127,127,127,.12)}
+#tools{display:flex;gap:6px;margin-left:10px}
+.tool{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px 7px 10px;cursor:pointer;font-weight:700;font-size:14px;transition:transform .18s var(--ease),box-shadow .18s,border-color .18s}
+.tool i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.tool kbd{font:600 10px ui-monospace,monospace;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tool:hover,.tool.lit{border-color:var(--c);transform:translateY(-1px);box-shadow:0 4px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.tool.lit::after{content:"";position:absolute;left:14px;right:14px;bottom:-9px;height:3px;border-radius:3px;background:var(--c);animation:litbar 1.2s ease-in-out infinite}
+.tool.on{background:var(--c);color:#fff;border-color:var(--c)}
+.tool.on i{background:#fff}
+.tool.on kbd{color:#fff;border-color:rgba(255,255,255,.6)}
+@keyframes litbar{50%{opacity:.45;transform:scaleX(.8)}}
+#right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:56px 0 34px 0}
+#houseWrap{position:absolute;left:0;top:0;width:calc(100% - 360px);height:100%;transition:all .7s var(--ease);z-index:5}
+#house{width:100%;height:100%;display:block;overflow:visible}
+#houseWrap{overflow:hidden;background:var(--sky2)}
+#peek{position:absolute;right:14px;top:14px;bottom:14px;width:332px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);transition:opacity .35s,transform .5s var(--ease);display:flex;flex-direction:column;gap:10px;z-index:6;overflow:hidden}
+#peek .idle{color:var(--muted);font-size:14px;line-height:1.5}
+#peek h2{margin:0;font-size:20px;display:flex;gap:10px;align-items:center}
+#peek h2 i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+#peek p{margin:0;line-height:1.5;font-size:14.5px;min-height:4.5em}
+#peek .live{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#peek .live div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+#peek .live b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+#peek .live span{font-size:11px;color:var(--muted)}
+#peek .spark{height:38px;width:100%}
+#peek .go{margin-top:auto;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+#peek .bar-c{height:4px;border-radius:4px;background:var(--c);transform-origin:left;animation:fill .6s var(--ease)}
+@keyframes fill{from{transform:scaleX(0)}}
+.caret::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--c)}
+@keyframes blink{50%{opacity:0}}
+/* take B: peek is a bubble anchored on the room */
+body[data-take="b"] #houseWrap{width:100%}
+body[data-take="b"] #peek{width:300px;top:auto;bottom:auto;border-radius:22px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:scale(.92)}
+body[data-take="b"] #peek.show{opacity:1;transform:none}
+body[data-take="b"] #peek::after{content:"";position:absolute;left:var(--tail,40px);bottom:-10px;width:20px;height:20px;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+body[data-take="b"] #peek .spark{display:none}
+body[data-take="b"] #peek p{min-height:0}
+/* ---------- focus (click) ---------- */
+#detail{position:absolute;inset:0;padding:18px 22px 18px 22px;opacity:0;pointer-events:none;transition:opacity .45s .2s;z-index:4;display:grid;gap:18px}
+body.focus #detail{opacity:1;pointer-events:auto}
+body.focus #peek{opacity:0;pointer-events:none;transform:translateX(30px)}
+body[data-take="a"].focus #houseWrap{left:16px;top:14px;width:300px;height:190px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+body[data-take="a"] #detail{grid-template-columns:300px 1fr 1fr;grid-template-rows:190px 1fr;padding-left:16px}
+body[data-take="a"] #detail .scene{grid-column:2/4;grid-row:1/3}
+body[data-take="a"] #detail .words{grid-column:1/2;grid-row:2/3}
+body[data-take="a"] #detail .scene{grid-column:2/3}
+body[data-take="a"] #detail .doors{grid-column:3/4;grid-row:1/3}
+body[data-take="b"].focus #houseWrap{left:50%;transform:translateX(-50%);top:calc(100% - 150px);width:420px;height:146px}
+body[data-take="b"] #detail{grid-template-columns:1.25fr .9fr;grid-template-rows:auto 1fr;padding-bottom:160px}
+body[data-take="b"] #detail .words{grid-column:2;grid-row:1}
+body[data-take="b"] #detail .scene{grid-column:1;grid-row:1/3}
+body[data-take="b"] #detail .doors{grid-column:2;grid-row:2}
+.words,.doors,.scene{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;overflow:auto;min-height:0}
+.words .kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.words h1{font-size:27px;line-height:1.15;margin:6px 0 10px}
+.words p{line-height:1.55;font-size:15px;margin:0 0 12px}
+.words ul{margin:0;padding-left:0;list-style:none;display:grid;gap:7px}
+.words li{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 9%,transparent);font-size:14px}
+.words li::before{content:"▸ ";color:var(--c);font-weight:800}
+.proof{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.proof span{font-size:12px;border:1px dashed var(--c);border-radius:999px;padding:4px 9px}
+.doors h3,.scene h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.door{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer;background:var(--panel);transition:transform .18s var(--ease),border-color .18s,box-shadow .18s;text-align:left;width:100%}
+.door:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 8px 18px color-mix(in srgb,var(--c) 25%,transparent)}
+.door .thumb{height:60px;border-radius:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,transparent),transparent);position:relative;overflow:hidden;border:1px solid var(--line)}
+.door .thumb::before,.door .thumb::after{content:"";position:absolute;background:color-mix(in srgb,var(--c) 55%,transparent);border-radius:2px}
+.door .thumb::before{left:6px;top:6px;width:18px;bottom:6px}
+.door .thumb::after{left:30px;top:6px;right:6px;height:8px}
+.door b{display:block;font-size:15px}
+.door span{font-size:12.5px;color:var(--muted)}
+.nextroom{display:flex;gap:8px;margin-top:6px}
+.nextroom button{flex:1}
+.scene{position:relative;padding:0;overflow:hidden}
+.scene h3{position:absolute;left:16px;top:12px;z-index:2}
+.scene svg,.scene .sc{width:100%;height:100%;display:block}
+/* ---------- pulse strip ---------- */
+#pulse{position:fixed;left:0;right:0;bottom:0;height:34px;border-top:1px solid var(--line);background:var(--bar);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;z-index:30;overflow:hidden}
+#pulse .tag{font-weight:800;color:var(--muted);white-space:nowrap}
+#pulse .dot{width:8px;height:8px;border-radius:50%;background:#3bbf6b;animation:beat 1.6s infinite}
+@keyframes beat{50%{opacity:.35}}
+#feed{display:flex;gap:18px;white-space:nowrap;overflow:hidden;flex:1;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#feed span{display:inline-flex;gap:6px;align-items:center;animation:slidein .5s var(--ease)}
+#feed span i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+@keyframes slidein{from{opacity:0;transform:translateX(-20px)}}
+/* ---------- house svg ---------- */
+.room{cursor:pointer}
+.room .hit{fill:transparent;stroke:transparent;stroke-width:4;transition:stroke .2s,fill .2s}
+.room:hover .hit,.room.lit .hit{stroke:var(--c);fill:color-mix(in srgb,var(--c) 10%,transparent)}
+.room.busy .glow{opacity:1}
+.room .glow{opacity:0;transition:opacity .6s;fill:var(--glow)}
+.label{font:800 13px ui-rounded,system-ui;letter-spacing:.14em;fill:var(--ink);opacity:.75}
+.sub{font:600 10px ui-rounded,system-ui;fill:var(--muted)}
+.pipe{fill:none;stroke-width:5;stroke-linecap:round;opacity:.85}
+.pipe.flow{stroke-dasharray:6 10;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.wheel{transform-origin:370px 300px;animation:spin 16s linear infinite}
+.gond{animation:unspin 16s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes unspin{to{transform:rotate(-360deg)}}
+.bulb{transition:fill .4s}
+#tiger{transition:none}
+#tiger .legs{animation:none}
+#tiger.walk .legA{animation:step .32s ease-in-out infinite alternate}
+#tiger.walk .legB{animation:step .32s ease-in-out infinite alternate-reverse}
+#tiger.walk .bod{animation:bob .32s ease-in-out infinite alternate}
+@keyframes step{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@keyframes bob{to{transform:translateY(-1.5px)}}
+#tiger .tail{transform-origin:-18px -14px;animation:wag 1.8s ease-in-out infinite}
+@keyframes wag{50%{transform:rotate(14deg)}}
+#emote{font:800 15px ui-rounded,system-ui;opacity:0;transition:opacity .3s}
+#emote.on{opacity:1}
+/* night look extras */
+.win{transition:fill .6s}
+body[data-take="b"] .win{fill:#ffd77a}
+body[data-take="b"] .stars{opacity:1}
+.stars{opacity:0;transition:opacity .6s}
+body[data-take="b"] .sun{opacity:0}
+.moon{opacity:0}
+body[data-take="b"] .moon{opacity:1}
+/* ---------- inside overlay ---------- */
+#inside{position:fixed;inset:0;background:rgba(10,14,25,.55);backdrop-filter:blur(3px);z-index:50;display:none;align-items:center;justify-content:center;padding:28px}
+#inside.on{display:flex;animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.browser{width:min(1320px,100%);height:100%;background:#fff;color:#1d2330;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.chrome{height:38px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#eef0f4;border-bottom:1px solid #d7dbe3;font-size:13px}
+.chrome .url{flex:1;background:#fff;border:1px solid #d7dbe3;border-radius:8px;padding:4px 10px;color:#5d6676}
+.chrome button{border:0;background:#1d2330;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.page{flex:1;display:grid;min-height:0;position:relative;font-size:13px}
+.z{border:1px solid #dfe3ea;border-radius:10px;padding:10px;background:#fafbfc;position:relative;overflow:hidden;min-height:0}
+.z>.zt{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7b8496;margin-bottom:6px}
+.note{position:absolute;background:#fff4c2;border:1px solid #e6c84a;color:#4b3b00;border-radius:8px;padding:5px 8px;font-size:11.5px;max-width:230px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:3;display:none}
+body.notes .note{display:block}
+.obj{display:flex;flex-direction:column;border:1px solid #dfe3ea;border-radius:7px;margin:4px 0;background:#fff;font-size:12px;overflow:hidden}
+.obj .src{height:4px}
+.obj .nm{padding:4px 7px;display:flex;justify-content:space-between}
+.obj .gr{font-size:10px;color:#7b8496;padding:2px 7px;background:#f1f3f6}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;margin:2px;border:1px solid #dfe3ea;background:#fff}
+.mono{font:12px/1.5 ui-monospace,Menlo,monospace}
+/* ---------- notes drawer ---------- */
+#why{position:fixed;right:0;top:56px;bottom:34px;width:380px;background:var(--panel);border-left:1px solid var(--line);z-index:40;transform:translateX(100%);transition:transform .45s var(--ease);padding:18px;overflow:auto;font-size:13.5px;line-height:1.5}
+body.notes #why{transform:none}
+#why h2{margin:.2em 0 .4em;font-size:18px}
+#why h4{margin:1em 0 .3em;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#why table{border-collapse:collapse;width:100%;font-size:11.5px}
+#why td,#why th{border-bottom:1px solid var(--line);padding:4px;vertical-align:top;text-align:left}
+#why .k{color:#2c9a55;font-weight:800}.d{color:#b0453a;font-weight:800}.s{color:#b88512;font-weight:800}
+#story{display:flex;gap:6px;margin-top:6px}#story i{flex:1;height:5px;border-radius:3px;background:var(--line)}#story i.on{background:var(--c)}
+.tabs{position:absolute;left:14px;top:10px;z-index:3;display:flex;gap:4px}.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;cursor:pointer}.tabs button[aria-selected="true"]{background:var(--c);color:#fff;border-color:var(--c)}
+.scene>h3{display:none}.pane h3{position:static!important}
+#tools kbd{display:none}.tool{padding:7px 12px 7px 10px}#logo small{max-width:150px;line-height:1.15}@media (max-width:1500px){#logo small{display:none}}
+@media (max-width:900px){#peekIdle p:nth-of-type(2),#peekIdle p:nth-of-type(3){display:none}#right .chip:not(#storyBtn){display:none}}.pane{position:absolute;inset:44px 0 0 0;overflow:auto}.pane[hidden]{display:none}
+.rcpt{width:100%;border-collapse:collapse;font-size:13.5px}.rcpt td{border-bottom:1px dashed var(--line);padding:7px 6px;vertical-align:top}.rcpt td:first-child{color:var(--muted);width:32%;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.barrow{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}.barrow .tr{height:12px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,transparent);overflow:hidden}.barrow .tr i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width 1s var(--ease)}
+#feed span{cursor:pointer}#feed span:hover b{text-decoration:underline}
+@media (max-width:1250px){.seg button span{display:none}}
+@media (max-width:900px){#houseWrap{width:100%!important;height:58%!important}#peek{left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;width:auto!important;height:40%}#tools kbd,#logo small,.seg button span{display:none}#tools{overflow-x:auto}}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:999px;font-size:12px;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none}
+#toast.on{opacity:.9}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body data-take="a">
+<header id="bar">
+  <button id="logo" title="Back to the house (Esc)">🐯 DERPYBase <small>For People and AI that make mistakes</small></button>
+  <nav id="tools" aria-label="Parts of the house"></nav>
+  <div id="right">
+    <div class="seg" role="group" aria-label="Take">
+      <button data-take="a" aria-pressed="true" title="Take A: daylight dollhouse, card on the right, house shrinks to a corner map">A<span> · Dollhouse</span></button>
+      <button data-take="b" aria-pressed="false" title="Take B: night lantern, the tiger speaks for each room, house sinks to a bottom strip">B<span> · Lantern</span></button>
+    </div>
+    <button class="chip" id="snd" aria-pressed="false" title="Sound (off until you turn it on)">🔇</button>
+    <button class="chip" id="storyBtn" title="Follow one payment through every room (F)">$84 tour</button>
+    <button class="chip" id="rowsBtn" title="The rows that drive this page (R)">Rows</button>
+    <button class="chip" id="notesBtn" aria-pressed="false" title="Designer notes, gamer check and my decision tree (N)">Why?</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="houseWrap">
+  <svg id="house" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The DERPYBase house: three foundation rooms, an attic carnival and a separate workshop">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+      <pattern id="tentS" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="7" height="14" fill="#e0457b"/><rect x="7" width="7" height="14" fill="#fff3f6"/></pattern>
+      <filter id="soft"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".18"/></filter>
+    </defs>
+    <rect x="-3000" y="-2000" width="7200" height="2680" fill="var(--sky1)"/><rect width="1200" height="680" fill="url(#sky)"/><rect x="-3000" y="560" width="7200" height="2000" fill="var(--hill)"/>
+    <g class="stars" fill="#fff">
+      <circle cx="80" cy="60" r="1.6"/><circle cx="210" cy="110" r="1.2"/><circle cx="640" cy="50" r="1.5"/><circle cx="930" cy="90" r="1.3"/><circle cx="1110" cy="40" r="1.8"/><circle cx="1040" cy="170" r="1.1"/><circle cx="330" cy="40" r="1.2"/><circle cx="780" cy="130" r="1"/>
+    </g>
+    <circle class="sun" cx="1060" cy="110" r="42" fill="#ffd36b" opacity=".9"/>
+    <g class="moon"><circle cx="1060" cy="110" r="34" fill="#f3efd9"/><circle cx="1074" cy="100" r="30" fill="var(--sky1)"/></g>
+    <path d="M0 560 Q200 500 420 560 T820 550 T1200 540 V680 H0Z" fill="var(--hill)"/>
+    <!-- tree -->
+    <g><rect x="60" y="510" width="12" height="90" fill="#8a5a3b"/><circle cx="66" cy="495" r="42" fill="#7fb069"/><circle cx="40" cy="520" r="26" fill="#6d9d59"/></g>
+    <!-- pipes to the workshop (under the ground) -->
+    <rect x="-3000" y="612" width="7200" height="2000" fill="#b99b74" opacity=".55"/>
+    <g id="pipes">
+      <path class="pipe flow" id="p-core" stroke="var(--core)" d="M260 612 V628 H1000 V600"/>
+      <path class="pipe flow" id="p-derpish" stroke="var(--derpish)" d="M500 612 V638 H1030 V600"/>
+      <path class="pipe flow" id="p-studio" stroke="var(--studio)" d="M740 612 V648 H1060 V600"/>
+      <path class="pipe flow" id="p-carnival" stroke="var(--carnival)" d="M838 330 L872 330 V658 H1090 V600"/>
+      <text class="sub" x="560" y="672">four feeds: it takes all four parts to build anything in the workshop</text>
+    </g>
+    <!-- house shell -->
+    <rect x="132" y="386" width="736" height="226" fill="var(--wall2)" filter="url(#soft)"/>
+    <polygon points="104,394 500,146 896,394" fill="var(--roof)" filter="url(#soft)"/>
+    <rect x="700" y="170" width="34" height="80" fill="var(--roof)"/><rect x="694" y="162" width="46" height="12" fill="#8f3b2c"/>
+
+    <!-- ATTIC : Brain Carnival -->
+    <g class="room" data-part="carnival" style="--c:var(--carnival)">
+      <polygon class="glow" points="172,388 500,183 828,388"/>
+      <polygon points="172,388 500,183 828,388" fill="var(--wall)"/>
+      <!-- ferris wheel of archetypes -->
+      <g>
+        <line x1="370" y1="300" x2="335" y2="386" stroke="#8a8fa0" stroke-width="4"/><line x1="370" y1="300" x2="405" y2="386" stroke="#8a8fa0" stroke-width="4"/>
+        <g class="wheel">
+          <circle cx="370" cy="300" r="58" fill="none" stroke="#b9bfce" stroke-width="3"/>
+          <g stroke="#cdd2dd" stroke-width="2"><line x1="312" y1="300" x2="428" y2="300"/><line x1="341" y1="250" x2="399" y2="350"/><line x1="341" y1="350" x2="399" y2="250"/></g>
+          <g>
+            <circle class="gond" cx="428" cy="300" r="9" fill="#ff8a3d"><title>Ember</title></circle>
+            <circle class="gond" cx="399" cy="350" r="9" fill="#58b4f0"><title>Skye</title></circle>
+            <circle class="gond" cx="341" cy="350" r="9" fill="#6bbf59"><title>Bramble</title></circle>
+            <circle class="gond" cx="312" cy="300" r="9" fill="#9b6bff"><title>Wick</title></circle>
+            <circle class="gond" cx="341" cy="250" r="9" fill="#e5b400"><title>Rivet</title></circle>
+            <circle class="gond" cx="399" cy="250" r="9" fill="#e0457b"><title>Patch</title></circle>
+          </g>
+        </g>
+        <circle cx="370" cy="300" r="6" fill="#8a8fa0"/>
+      </g>
+      <!-- tree of choices as string lights -->
+      <g id="ctree" stroke="#9aa1b3" stroke-width="2" fill="none">
+        <path d="M560 386 V340 M560 340 L520 300 M560 340 L610 296 M520 300 L500 262 M520 300 L545 262 M610 296 L590 256 M610 296 L645 262 M645 262 L665 236"/>
+      </g>
+      <g id="bulbs"></g>
+      <!-- tent -->
+      <polygon points="680,386 735,320 790,386" fill="url(#tentS)" stroke="#b8325f" stroke-width="2"/>
+      <rect x="728" y="312" width="3" height="10" fill="#b8325f"/><polygon points="731,312 746,316 731,320" fill="#ffd36b"/>
+      <text class="label" x="500" y="236" text-anchor="middle">BRAIN CARNIVAL</text>
+      <text class="sub" x="500" y="252" text-anchor="middle">the attic: agents' minds at work</text>
+      <polygon class="hit" points="172,388 500,183 828,388"/>
+    </g>
+
+    <!-- CORE -->
+    <g class="room" data-part="core" style="--c:var(--core)">
+      <rect class="glow" x="142" y="392" width="236" height="206"/>
+      <rect x="142" y="392" width="236" height="206" fill="var(--wall)"/>
+      <polygon points="158,398 204,398 194,432 168,432" fill="#c9d3d2" stroke="#8fa19f"/>
+      <text class="sub" x="160" y="446">rows in</text>
+      <line x1="160" y1="530" x2="300" y2="530" stroke="#8fa19f" stroke-width="4"/>
+      <g>
+        <rect x="226" y="470" width="8" height="60" fill="#6c7b7a"/><rect x="262" y="470" width="8" height="60" fill="#6c7b7a"/>
+        <path d="M226 474 Q248 446 270 474" fill="none" stroke="#6c7b7a" stroke-width="8"/>
+        <circle id="coreLamp" cx="248" cy="458" r="6" fill="#3bbf6b"/>
+        <text class="sub" x="236" y="545">gate</text>
+      </g>
+      <rect x="300" y="420" width="66" height="172" rx="4" fill="#eef5f4" stroke="#8fa19f"/>
+      <g id="coreStack"></g>
+      <text class="sub" x="306" y="414">tall table</text>
+      <rect x="156" y="560" width="66" height="30" rx="4" fill="#fff1d6" stroke="#d1a24a"/>
+      <text class="sub" x="160" y="556">hold tray</text>
+      <g id="holdTags"></g>
+      <g id="coreCards"></g>
+      <rect class="win" x="330" y="400" width="0" height="0" fill="#cfe9f5"/>
+      <text class="label" x="150" y="412" style="display:none">CORE</text>
+      <text class="label" x="260" y="588" text-anchor="middle" dy="-150" style="opacity:.0">.</text>
+      
+      <rect class="hit" x="142" y="392" width="236" height="206"/>
+    </g>
+
+    <!-- DERPISH -->
+    <g class="room" data-part="derpish" style="--c:var(--derpish)">
+      <rect class="glow" x="382" y="392" width="236" height="206"/>
+      <rect x="382" y="392" width="236" height="206" fill="var(--wall)"/>
+      <rect x="396" y="404" width="142" height="70" rx="4" fill="#2e4a3e" stroke="#7a5a3a" stroke-width="4"/>
+      <text id="chalk1" x="404" y="422" fill="#f4f1e6" style="font:600 9.5px ui-rounded">when a claim arrives,</text>
+      <text id="chalk2" x="404" y="438" fill="#f4f1e6" style="font:600 9.5px ui-rounded">keep it if the plan</text>
+      <text id="chalk3" x="404" y="454" fill="#f4f1e6" style="font:600 9.5px ui-rounded">covers that day.</text>
+      <g><rect x="420" y="508" width="70" height="60" rx="6" fill="#d9a25a" stroke="#8b5e24" stroke-width="2"/>
+        <rect id="press" x="428" y="492" width="54" height="16" fill="#8b5e24"/>
+        <text class="sub" x="424" y="584">the press</text></g>
+      <g id="ribbons">
+        <rect x="494" y="512" width="0" height="8" fill="#3776ab"/><rect x="494" y="524" width="0" height="8" fill="#e38c00"/>
+        <rect x="494" y="536" width="0" height="8" fill="#555"/><rect x="494" y="548" width="0" height="8" fill="#654ff0"/>
+      </g>
+      <g id="ribLabels" class="sub"><text x="572" y="519">py</text><text x="572" y="531">sql</text><text x="572" y="543">c</text><text x="572" y="555">wasm</text></g>
+      <text id="agree" x="548" y="574" style="font:800 11px ui-rounded" fill="#2c9a55" opacity="0">all agree ✓</text>
+      <g stroke="#8b5e24" stroke-width="3"><line x1="600" y1="396" x2="600" y2="598"/><line x1="614" y1="396" x2="614" y2="598"/>
+        <line x1="600" y1="420" x2="614" y2="420"/><line x1="600" y1="450" x2="614" y2="450"/><line x1="600" y1="480" x2="614" y2="480"/><line x1="600" y1="510" x2="614" y2="510"/><line x1="600" y1="540" x2="614" y2="540"/><line x1="600" y1="570" x2="614" y2="570"/></g>
+      
+      <rect class="hit" x="382" y="392" width="236" height="206"/>
+    </g>
+
+    <!-- STUDIO -->
+    <g class="room" data-part="studio" style="--c:var(--studio)">
+      <rect class="glow" x="622" y="392" width="236" height="206"/>
+      <rect x="622" y="392" width="236" height="206" fill="var(--wall)"/>
+      <rect x="640" y="404" width="160" height="100" rx="6" fill="#1d2138" stroke="#555b7a" stroke-width="3"/>
+      <g id="studioMarks"></g>
+      <line x1="700" y1="504" x2="690" y2="530" stroke="#555b7a" stroke-width="3"/><line x1="740" y1="504" x2="750" y2="530" stroke="#555b7a" stroke-width="3"/>
+      <g id="objShelf"></g>
+      <g><line x1="836" y1="420" x2="836" y2="596" stroke="#555b7a" stroke-width="3"/><path d="M822 420 h28 l-6 -16 h-16z" fill="#ffd36b"/></g>
+      <rect x="856" y="520" width="6" height="78" fill="#8a5a3b"/>
+      <text class="label" x="720" y="522" text-anchor="middle" dy="0" style="opacity:0">.</text>
+      
+      <rect class="hit" x="622" y="392" width="236" height="206"/>
+    </g>
+    <!-- floor slab -->
+    <rect x="132" y="598" width="736" height="14" fill="#a9825a"/><g class="plate" style="font:800 10px ui-rounded,system-ui;letter-spacing:.2em" fill="#fff8ea" text-anchor="middle"><text x="260" y="609">CORE</text><text x="500" y="609">DERPISH</text><text x="740" y="609">STUDIO</text></g>
+    <rect x="132" y="384" width="736" height="8" fill="#a9825a"/>
+
+    <!-- WORKSHOP (separate building) -->
+    <g class="room" data-part="workshop" style="--c:var(--workshop)">
+      <rect class="glow" x="944" y="424" width="212" height="180"/>
+      <rect x="950" y="430" width="200" height="170" fill="var(--wall2)" filter="url(#soft)"/>
+      <polyline points="946,432 986,392 986,432 1026,392 1026,432 1066,392 1066,432 1106,392 1106,432 1152,392 1152,432" fill="#5b6b82" stroke="#44526a" stroke-width="2"/>
+      <rect x="962" y="446" width="176" height="140" rx="4" fill="var(--wall)"/>
+      <!-- enterprise desk -->
+      <rect x="972" y="520" width="90" height="8" fill="#8a5a3b"/><rect x="976" y="528" width="6" height="58" fill="#8a5a3b"/><rect x="1052" y="528" width="6" height="58" fill="#8a5a3b"/>
+      <rect x="976" y="494" width="26" height="22" rx="2" fill="#1d2138"/><rect x="1006" y="490" width="30" height="26" rx="2" fill="#1d2138"/><rect x="1040" y="494" width="20" height="22" rx="2" fill="#1d2138"/>
+      <rect class="winmon" x="1009" y="494" width="24" height="3" fill="#3a86c8"/>
+      <text class="sub" x="976" y="484">Enterprise</text>
+      <!-- shelf of builds -->
+      <rect x="1074" y="476" width="60" height="4" fill="#8a5a3b"/><rect x="1074" y="516" width="60" height="4" fill="#8a5a3b"/><rect x="1074" y="556" width="60" height="4" fill="#8a5a3b"/>
+      <text x="1080" y="472" style="font:700 16px sans-serif" fill="#e0457b">♪</text><circle cx="1110" cy="464" r="8" fill="#555"/><line x1="1110" y1="456" x2="1110" y2="446" stroke="#555"/>
+      <rect x="1080" y="496" width="18" height="18" rx="4" fill="#9aa6b8"/><circle cx="1085" cy="503" r="2" fill="#fff"/><circle cx="1093" cy="503" r="2" fill="#fff"/>
+      <rect x="1110" y="494" width="12" height="20" rx="2" fill="#1d2138"/>
+      <rect x="1080" y="540" width="42" height="14" rx="2" fill="#f1d7a0"/>
+      <g class="sub"><text x="1076" y="576">on the shelf</text></g>
+      
+      <rect class="hit" x="950" y="392" width="200" height="208"/>
+    </g>
+    <rect x="860" y="540" width="8" height="58" fill="#8a5a3b"/><rect x="946" y="598" width="208" height="14" fill="#a9825a"/><text x="1050" y="609" text-anchor="middle" style="font:800 10px ui-rounded,system-ui;letter-spacing:.2em" fill="#fff8ea">WORKSHOP</text>
+
+    <!-- tiger -->
+    <g id="tiger" transform="translate(300 598)">
+      <g id="tflip">
+        <g class="tail"><path d="M-18 -14 Q-34 -20 -30 -36" stroke="#e8842c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-27 -30 l-5 2 M-29 -24 l-5 0" stroke="#2b2b2b" stroke-width="2"/></g>
+        <g class="bod">
+          <ellipse cx="0" cy="-14" rx="20" ry="11" fill="#f2922f"/>
+          <path d="M-8 -24 q2 8 0 18 M0 -25 q2 9 0 20 M8 -24 q2 8 0 17" stroke="#2b2b2b" stroke-width="2.2" fill="none"/>
+          <ellipse cx="0" cy="-8" rx="12" ry="4" fill="#fff3e3"/>
+          <g transform="translate(18 -26)">
+            <circle r="13" fill="#f2922f"/>
+            <path d="M-10 -8 l-3 -9 l9 5z M10 -8 l3 -9 l-9 5z" fill="#f2922f" stroke="#2b2b2b" stroke-width="1.2"/>
+            <path d="M-4 -12 v5 M0 -13 v5 M4 -12 v5" stroke="#2b2b2b" stroke-width="1.8"/>
+            <ellipse cx="2" cy="4" rx="8" ry="6" fill="#fff3e3"/>
+            <circle cx="-4" cy="-2" r="2.2" fill="#1d1d1d"/><circle cx="6" cy="-2" r="2.2" fill="#1d1d1d"/>
+            <circle cx="-3.3" cy="-2.7" r=".7" fill="#fff"/><circle cx="6.7" cy="-2.7" r=".7" fill="#fff"/>
+            <path d="M1 2 l2 2 l2 -2z" fill="#e0457b"/>
+          </g>
+        </g>
+        <g class="legs"><rect class="legA" x="-14" y="-6" width="6" height="8" rx="3" fill="#f2922f"/><rect class="legB" x="-4" y="-6" width="6" height="8" rx="3" fill="#e8842c"/><rect class="legA" x="8" y="-6" width="6" height="8" rx="3" fill="#f2922f"/></g>
+      </g>
+      <text id="emote" x="12" y="-50" text-anchor="middle" fill="var(--ink)">!</text>
+    </g>
+  </svg>
+  </div>
+
+  <aside id="peek" aria-live="polite">
+    <div class="idle" id="peekIdle">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted)">A UNIVERSAL DATA CURATION SYSTEM</div>
+      <h2 style="font-size:21px;line-height:1.2">Where did robot GW006210's $84 come from?</h2>
+      <p style="min-height:0">Every room in this house answers it a different way. <button class="chip" id="storyBtn2" style="margin-top:6px">Follow the $84 through the house →</button></p>
+      <p style="min-height:0">DERPYBase is a Universal Data Curation System for people and AI. Each room is one of its parts. Point at a room or a button above to see what happens there; click to go in.</p>
+      <p style="min-height:0;color:var(--muted)">The tiger goes wherever the system is busy. Click any event in the strip below to send it there. On this page the activity is simulated; installed, it follows your own DERPYBase.</p>
+      <div id="tigerCard" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;display:flex;gap:8px;align-items:center"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:#3bbf6b"></span><span id="tigerSays">The tiger is looking around.</span></div>
+    </div>
+    <div id="peekBody" hidden></div>
+  </aside>
+
+  <section id="detail" aria-live="polite"></section>
+</main>
+
+<footer id="pulse"><span class="dot"></span><span class="tag">House activity (simulated)</span><div id="feed"></div></footer>
+
+<div id="inside" role="dialog" aria-modal="true"><div class="browser"><div class="chrome"><span>● ● ●</span><span class="url" id="insideUrl">derpybase.org</span><button class="chip" id="insideNotes" style="background:#fff4c2;color:#4b3b00">Notes</button><button id="insideClose">Close (Esc)</button></div><div class="page" id="insidePage"></div></div></div>
+
+<aside id="why"></aside>
+<div id="toast"></div>
+
+<script type="application/json" id="rows">
+{
+ "story":{"core": {"q": "Which version of the payment counts?", "a": "Two rows arrived for the same repair. Line 42 is a later version of the claim, so it replaces the $96 row instead of adding to it. A third row with no claim key is held, not guessed. Only $84 survives, and both originals stay on file beside it.", "rows": [["claim", "Repair for robot GW006210"], ["line 41", "$96 \u00b7 version 1 \u00b7 superseded, kept"], ["line 42", "$84 \u00b7 version 2 \u00b7 admitted"], ["line 57", "no claim key \u00b7 held: which claim is this?"], ["two clocks", "true from 3 Nov \u00b7 learned 2 Jan 04:41"]]}, "derpish": {"q": "How was $84 worked out?", "a": "The rule is one sentence: take the charge, less what the plan doesn't cover. $120 less $36 is $84. The same words become SQL and Python, and both must agree with the interpreter before either may answer.", "rows": [["Derpish", "paid is charge less not-covered"], ["High Derpish", "what we paid is the charge, less the part the plan doesn't cover"], ["SQL", "SELECT charge - not_covered AS paid"], ["result", "120 - 36 = 84 \u00b7 all targets agree"]]}, "studio": {"q": "Where does the $84 sit?", "a": "Pull back from the patient flow and GW006210's repair is one dot on the ED-to-admit path. The character sheet shows the claim, the network shows the clinic that referred it, and the tall filter \u201crepairs over $80\u201d keeps it in view.", "rows": [["layer", "Gearwell: 201 robots, 21 tables, 25 measures"], ["mark", "one dot, ED \u2192 admit"], ["measure", "Paid = SUM([paid])  \u2192 $84"], ["calc", "DIVIDE([Paid],[Charge]) \u2192 70% share"]]}, "carnival": {"q": "Was $96 a second repair?", "a": "Two readings competed. \u201cTwo repairs\u201d would total $180. \u201cA revision\u201d keeps $84. The agents checked the claim key and the version: same key, later version, so the revision reading won. The losing reading stays on the tree, dimmed, with its reason.", "rows": [["reading A", "two repairs \u2192 $180 \u00b7 dropped: same claim key"], ["reading B", "a revision \u2192 $84 \u00b7 kept"], ["checked", "claim key, version, service day"], ["who", "Wick checked receipts; Rivet tried to break it"]]}, "workshop": {"q": "Do the reports agree?", "a": "Enterprise sends the same $84 to Tableau and Power BI in their own formats, then reconciles them: both show $84. The dbt test that would have double-counted it as $180 now passes.", "rows": [["Tableau", ".tds \u00b7 $84"], ["Power BI", "model \u00b7 $84"], ["dbt", "test unique_claim_version \u00b7 passes"], ["published", "nothing until a person approves"]]}},
+ "parts":[
+  {"id":"core","name":"Core","key":"1","where":"foundation, left",
+   "hover":{"title":"Core: where every fact checks in","line":"Every fact, meaning and decision becomes a row. A gate admits it, holds it with a reason, or refuses it, and writes a receipt either way.","live":[["admitted","admit"],["held, with reasons","hold"],["refused","refuse"]]},
+   "click":{"kick":"The foundation","head":"Nothing gets in without a reason on file.","what":"Core is the tall table and the gate in front of it. A value is admitted only when its field has an approved meaning; unclear ones wait in the hold tray with their evidence instead of being guessed. Every view anywhere in the house is rebuilt from these rows and checked against them.","can":["Drop in a spreadsheet and watch the gate sort it","Ask what was known on any past date (two clocks)","Follow one value back to where it came from and who approved it"],"proof":["Reference kernel v0.3.9: 80 tests, 381 checks","160 deliberate breaks, all caught","About a million rows through the gate in ~9 s"],
+    "doors":[["Open the gate console","Watch a batch sort itself, then read any row's receipt","core"],["The one-page brief","What DERPYBase is, in five minutes","brief"],["How it's checked","Cross-family reviews, scale ladder, what the evidence doesn't show","evidence"]]},
+   "events":["Gate held 3 rows: unit missing on 'paid'","Admitted 1,204 rows from claims_2026q4.csv","Refused a row: date in the future","Two clocks: answered 'what did we know on 1 Dec?'"]},
+  {"id":"derpish","name":"Derpish","key":"2","where":"foundation, middle",
+   "hover":{"title":"Derpish: code you can read out loud","line":"Programs written as plain-English steps and kept as rows. Each step is checked against one reference interpreter before it's written out as Python, SQL and more.","live":[["steps checked","steps"],["languages agreeing","langs"],["programs","progs"]]},
+   "click":{"kick":"The translator's press","head":"If you can read the sentence, you can check the program.","what":"Each Derpish step is a row: a plain sentence plus templates that carry it into Python, SQL, C, Rust, WebAssembly or a GPU shader. Every output must agree with the reference interpreter, so the words stay the source of truth. High Derpish is the friendlier English reading of the same steps.","can":["Write a rule in words and see it in five languages","Flip between Derpish and High Derpish","Break a step on purpose and watch the checks catch it"],"proof":["An experiment with its own checks","Compiles to C, Rust, WebAssembly, ARM and GPU shaders where its compiler covers the program","Every output checked against one interpreter"],
+    "doors":[["Open the reader","One program: the sentences, then every language side by side","derpish"],["Break a step","Change a word and see which check catches it","break"],["The language packs","Every word, and the templates that carry it","packs"]]},
+   "events":["Compiled 'keep covered claims' to 5 targets: all agree","High Derpish reading refreshed for 12 steps","A broken template caught: SQL disagreed on nulls","New word proposed: 'within N days of'"]},
+  {"id":"studio","name":"Studio","key":"3","where":"foundation, right",
+   "hover":{"title":"Studio: where people build and play","line":"A complete semantic layer you can see and touch. Start on one ordinary chart, pull back, and find a whole live dashboard behind it.","live":[["views drawn","views"],["robots in the layer","robots"],["calc functions","funcs"]]},
+   "click":{"kick":"The atelier","head":"Every chart is a window onto the whole layer.","what":"Studio opens on the Gearwell health plan: 201 invented robot members with their full records, 21 tables and 25 measures, all as rows. The panel sits on the left as in Tableau, the shelves on top, and calculated fields take Tableau or DAX style (314 functions, landing now). Pick a robot and rewind where its data came from, or pull back from one patient flow to the dashboard around it.","can":["Pull back from one patient flow to the whole dashboard","Write a calc Tableau- or DAX-style; it's stored as rows","Pick a robot, rewind its data origin, spin out your own layer"],"proof":["Timed against Tableau Desktop and Power BI Desktop, including where Tableau wins","Round trip opened in the real desktop tools, checked values matching","Each calc checked by a Python twin reading the same rows"],
+    "doors":[["Open Studio","The Gearwell layer, panel left, shelves on top","studio"],["Watch the pull-back","One flow becomes a whole live dashboard","fly"],["Side by side with Tableau and Power BI","Every view, calc and feature, with click depth","parity"]]},
+   "events":["Drew a patient flow: 201 robots, 21 tables","Calc compiled: SAMEPERIODLASTYEAR([Paid])","Key flag 'two ED visits' filtered the whole star","Pulled back to the dashboard: 4 tiles, 1 layer"]},
+  {"id":"carnival","name":"Brain Carnival","key":"4","where":"the attic",
+   "hover":{"title":"Brain Carnival: the agents' minds at work","line":"The same discipline, pointed at AI work. Every fork an agent weighed, every rule it follows and every mistake it caught, drawn as rides you can walk.","live":[["forks weighed","forks"],["kept","kept"],["process rules","rules"]]},
+   "click":{"kick":"Up in the attic","head":"See what the AI considered, not just what it did.","what":"Six archetypes (Ember, Skye, Bramble, Wick, Rivet, Patch) ride along on hard tasks. Each branch they tried is a lit bulb; each one they dropped stays dim, with a thought bubble saying why. It's also the download: your own Derpy, for one AI or many, keeping its process, memory and teamwork as rows.","can":["Walk the tree of a real build, like Groovy, branch by branch","Read the plain-English reason behind each call","Get Derpy for your own AI with one paste"],"proof":["In daily use building this repository","70 numbered process changes, each with its why","The mistake catalogue: every kind of mistake and what caught it"],
+    "doors":[["Walk a tree","The Groovy build: every branch, kept and dropped","carnival"],["The mistake catalogue","Each mistake the team made, and what caught it","mistakes"],["Get Derpy","One line to paste into any AI chat","get"]]},
+   "events":["Skye proposed a radial menu; Rivet tested it","Fork dropped: 'isometric camera' (saved for later)","Process rule #70 read by 3 agents","Bramble closed the round: 2 kept, 3 saved"]},
+  {"id":"workshop","name":"Workshop","key":"5","where":"out back, its own building",
+   "hover":{"title":"The Workshop: what the four parts build together","line":"Out back, separate from the house and fed by all four parts: Enterprise, the new Groovy, and the other things we built from them.","live":[["builds on the shelf","builds"],["parts feeding it","feeds"],["cost","free"]]},
+   "click":{"kick":"Out back","head":"It takes all four parts to build anything out here.","what":"The workshop is where the house gets used. Enterprise works beside the tools a data team already runs (dbt, Tableau, Power BI) with DuckDB underneath, and it's still free. On the shelf: Groovy, a music studio made of rows; the Wrecking Ball, millions of claim lines in your tab; the report breakers; a century of robot care; and Derpy Pocket.","can":["Point Enterprise at your dbt project or Tableau source","Make music in Groovy, built by talking","Watch millions of rows render in a browser tab"],"proof":["Each build shows which of the four parts it uses","Enterprise reads and writes each tool's own formats","Free"],
+    "doors":[["Enterprise","Your team's workflow, with DERPYBase beside it","workshop"],["Groovy","A full music studio made of rows","groovy"],["The whole shelf","Every build, and the parts it needed","shelf"]]},
+   "events":["Enterprise read a dbt project: 48 models","Groovy saved a song: 312 rows","Wrecking Ball drew 20M claim lines","Pocket synced with the PC"]}
+ ],
+ "builds":[
+  {"name":"Enterprise","uses":["core","derpish","studio","carnival"],"line":"dbt, Tableau and Power BI as they are, DERPYBase beside them"},
+  {"name":"Groovy","uses":["core","derpish","studio","carnival"],"line":"A music studio made of rows, built by talking"},
+  {"name":"Wrecking Ball","uses":["core","derpish","studio"],"line":"C and WebAssembly draw 20M+ claim lines in a tab"},
+  {"name":"The report breakers","uses":["core","studio","carnival"],"line":"Seven synthetic patients carrying every planted data problem"},
+  {"name":"A century of robot care","uses":["core","derpish","studio"],"line":"Four million claim lines over 100 years; charts in tooltips"},
+  {"name":"Derpy Pocket","uses":["core","carnival"],"line":"Your PC's Derpy from your phone"}
+ ]
+}
+</script>
+
+<script>
+(()=>{
+const R=JSON.parse(document.getElementById('rows').textContent);
+const P=Object.fromEntries(R.parts.map(p=>[p.id,p]));
+const COL={core:'--core',derpish:'--derpish',studio:'--studio',carnival:'--carnival',workshop:'--workshop'};
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SVGNS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+const h=(tag,props={},kids=[])=>{const e=document.createElement(tag);for(const k in props){if(k==='style')e.style.cssText=props[k];else if(k==='text')e.textContent=props[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k]);}kids.forEach(c=>c&&e.appendChild(typeof c==='string'?document.createTextNode(c):c));return e;};
+
+/* ---------------- state + live counters (simulated) ---------------- */
+const S={hover:null,focus:null,take:localStorage.getItem('etm.take')||'a',sound:localStorage.getItem('etm.sound')==='1'};
+const live={admit:48211,hold:37,refuse:5,steps:2190,langs:5,progs:41,views:0,robots:201,funcs:314,forks:412,kept:133,rules:70,builds:6,feeds:4,free:'$0'};
+const hist=Object.fromEntries(R.parts.map(p=>[p.id,Array.from({length:24},()=>Math.floor(Math.random()*4))]));
+
+/* ---------------- sound (off by default, remembered, captioned) ---------------- */
+let AC=null;
+function tone(f=520,d=.08,type='sine',vol=.05,cap){
+  if(!S.sound)return; AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;
+  g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);
+  if(cap)toast('♪ '+cap);
+}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1100);}
+const NOTE={core:392,derpish:440,studio:494,carnival:587,workshop:330};
+
+/* ---------------- toolbar ---------------- */
+R.parts.forEach(p=>{
+  const b=h('button',{class:'tool','data-part':p.id,style:`--c:var(${COL[p.id]})`,title:p.hover.title},[h('i'),p.name,h('kbd',{text:p.key})]);
+  b.addEventListener('mouseenter',()=>hover(p.id,'bar'));b.addEventListener('mouseleave',()=>hover(null));
+  b.addEventListener('focus',()=>hover(p.id,'bar'));b.addEventListener('blur',()=>hover(null));
+  b.addEventListener('click',()=>open(p.id));
+  $('#tools').appendChild(b);
+});
+$$('.room').forEach(g=>{
+  const id=g.dataset.part;
+  g.addEventListener('mouseenter',()=>hover(id,'room'));g.addEventListener('mouseleave',()=>hover(null));
+  g.addEventListener('click',()=>open(id));
+  g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',P[id].hover.title);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(id);}});
+});
+
+/* ---------------- hover box ---------------- */
+let typeTimer;
+function hover(id,src){
+  S.hover=id;
+  $$('.tool').forEach(b=>b.classList.toggle('lit',b.dataset.part===id));
+  $$('.room').forEach(g=>g.classList.toggle('lit',g.dataset.part===id));
+  if(S.focus)return;
+  const peek=$('#peek');
+  if(!id){ if(S.take==='b'){peek.classList.remove('show');} else {$('#peekIdle').hidden=false;$('#peekBody').hidden=true;} return; }
+  tone(NOTE[id],.07,'triangle',.035,'soft chime: '+P[id].name);
+  const p=P[id];peek.style.setProperty('--c',`var(${COL[id]})`);
+  const body=$('#peekBody');body.replaceChildren();
+  body.append(h('div',{class:'bar-c'}),h('h2',{},[h('i'),p.name]),h('div',{style:'font-weight:800;font-size:15px',text:p.hover.title.split(': ')[1]}));
+  const para=h('p',{class:'caret'});body.append(para);
+  const lv=h('div',{class:'live'});p.hover.live.forEach(([lab,k])=>lv.append(h('div',{},[h('b',{'data-live':k,text:fmt(live[k])}),h('span',{text:lab})])));
+  body.append(lv);
+  const sp=document.createElementNS(SVGNS,'svg');sp.setAttribute('class','spark');sp.setAttribute('viewBox','0 0 240 38');sp.setAttribute('preserveAspectRatio','none');sp.dataset.spark=id;body.append(h('div',{style:'font-size:11px;color:var(--muted)',text:'activity in this room, last 2 minutes'}),sp);drawSpark(sp,id);
+  body.append(h('div',{class:'go'},[h('span',{text:'Click to go in · key '+p.key}),h('span',{text:p.where})]));
+  $('#peekIdle').hidden=true;body.hidden=false;
+  clearInterval(typeTimer);const txt=p.hover.line;
+  if(RM){para.textContent=txt;para.classList.remove('caret');}
+  else{let i=0;typeTimer=setInterval(()=>{i+=3;para.textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(typeTimer);para.classList.remove('caret');}},16);}
+  if(S.take==='b'){placeBubble(id);peek.classList.add('show');tiger.goto(id,true);}
+  else tiger.look(id);
+}
+function placeBubble(id){
+  const g=$(`.room[data-part="${id}"] .hit`).getBoundingClientRect(), st=$('#stage').getBoundingClientRect(), peek=$('#peek');
+  const w=300,hgt=peek.offsetHeight||240;
+  let x=g.left+g.width/2-st.left-w/2; x=Math.max(10,Math.min(st.width-w-10,x));
+  let y=g.top-st.top-hgt-16; if(y<8)y=8;
+  peek.style.left=x+'px';peek.style.top=y+'px';peek.style.right='auto';
+  peek.style.setProperty('--tail',Math.max(20,Math.min(w-40,g.left+g.width/2-st.left-x-10))+'px');
+}
+function fmt(v){return typeof v==='number'?v.toLocaleString():v;}
+function drawSpark(svg,id){
+  svg.replaceChildren();const a=hist[id],m=Math.max(1,...a);
+  const pts=a.map((v,i)=>`${i*(240/23)},${36-v/m*32}`).join(' ');
+  el('polyline',{points:pts,fill:'none',stroke:css(COL[id]),'stroke-width':2},svg);
+  el('polygon',{points:`0,38 ${pts} 240,38`,fill:css(COL[id]),opacity:.15},svg);
+}
+
+/* ---------------- focus (click) ---------------- */
+function open(id,push=true){
+  if(!P[id])return;
+  S.focus=id;document.body.classList.add('focus');
+  $$('.tool').forEach(b=>b.classList.toggle('on',b.dataset.part===id));
+  tone(NOTE[id]*1.5,.12,'sine',.05,'open: '+P[id].name);
+  renderDetail(id);
+  if(push&&location.hash!=='#'+id)history.pushState({id},'','#'+id);
+  tiger.goto(id);
+  $('#peek').classList.remove('show');
+}
+function close(push=true){
+  if(!S.focus)return;S.focus=null;document.body.classList.remove('focus');
+  $$('.tool').forEach(b=>b.classList.remove('on'));
+  stopScene();
+  if(push)history.pushState({},'',location.pathname);
+  tone(300,.1,'sine',.04,'back to the house');
+}
+addEventListener('popstate',()=>{const id=location.hash.slice(1);if(P[id])open(id,false);else close(false);});
+$('#logo').addEventListener('click',()=>close());
+
+function renderDetail(id){
+  const p=P[id],c=p.click,d=$('#detail');d.style.setProperty('--c',`var(${COL[id]})`);d.replaceChildren();
+  const words=h('div',{class:'words'},[h('div',{class:'kick',text:c.kick+' · '+p.name}),h('h1',{text:c.head}),h('p',{text:c.what}),h('ul',{},c.can.map(x=>h('li',{text:x}))),h('div',{class:'proof'},c.proof.map(x=>h('span',{text:x})))]);
+  const scene=h('div',{class:'scene'});
+  const tabsDef=[['story','The $84 here'],['inside','Inside the '+(id==='carnival'?'attic':'room')],['proof','Evidence']];
+  const panes={};const tb=h('div',{class:'tabs',role:'tablist'});
+  tabsDef.forEach(([k,t])=>{panes[k]=h('div',{class:'pane',role:'tabpanel'});tb.append(h('button',{role:'tab','data-k':k,text:t,onclick:()=>showTab(k)}));});
+  scene.append(tb,...Object.values(panes));
+  function showTab(k){stopScene();tb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));Object.entries(panes).forEach(([kk,el])=>el.hidden=kk!==k);const pn=panes[k];pn.replaceChildren();
+    if(k==='inside'){const bx=h('div',{class:'sc',style:'position:absolute;inset:0'});pn.append(bx);startScene(id,bx);}
+    if(k==='story')storyPane(id,pn);if(k==='proof')proofPane(id,pn);tone(520,.04,'triangle',.02);}
+  scene.showTab=showTab;
+  const doors=h('div',{class:'doors'},[h('h3',{text:'Go further'})]);
+  c.doors.forEach(([t,s,k])=>doors.append(h('button',{class:'door',onclick:()=>inside(k,id)},[h('div',{class:'thumb'}),h('div',{},[h('b',{text:t+' →'}),h('span',{text:s})])])));
+  const ids=R.parts.map(x=>x.id),i=ids.indexOf(id);
+  doors.append(h('div',{class:'nextroom'},[h('button',{class:'chip',text:'← '+P[ids[(i+4)%5]].name,onclick:()=>open(ids[(i+4)%5])}),h('button',{class:'chip',text:'Back to the house',onclick:()=>close()}),h('button',{class:'chip',text:P[ids[(i+1)%5]].name+' →',onclick:()=>open(ids[(i+1)%5])})]));
+  const lf=h('div',{style:'margin-top:14px'},[h('h3',{text:'Live in this room (simulated)'})]);const lfl=h('div',{id:'roomFeed',style:'display:grid;gap:6px;font-size:13px'});lf.append(lfl);doors.append(lf);
+  d.append(words,scene,doors);
+  roomFeed(id);scene.showTab(S.storyMode||S.wantStory?'story':'inside');S.wantStory=false;
+}
+
+/* ---------------- per-room scenes (the click view's big animation) ---------------- */
+let sceneTimers=[];const roomLog=Object.fromEntries(R.parts.map(p=>[p.id,p.events.slice(0,2).map(e=>[e,'earlier'])]));
+function roomFeed(id){const f=document.getElementById('roomFeed');if(!f)return;f.replaceChildren(...roomLog[id].slice(0,6).map(([e,t])=>h('div',{style:'border-left:3px solid var(--c);padding:4px 8px;border-radius:4px;background:color-mix(in srgb,var(--c) 7%,transparent)'},[e,h('span',{style:'color:var(--muted);float:right',text:t})])));}
+function stopScene(){sceneTimers.forEach(t=>{clearInterval(t);clearTimeout(t);cancelAnimationFrame(t)});sceneTimers=[];}
+function startScene(id,box){stopScene();({core:sceneCore,derpish:sceneDerpish,studio:sceneStudio,carnival:sceneCarnival,workshop:sceneWorkshop})[id](box);}
+function svgIn(box,vb){const s=document.createElementNS(SVGNS,'svg');s.style.width='100%';s.style.height=box.classList.contains('scene')||box.classList.contains('z')&&box.style.height?'100%':'calc(100% - 16px)';s.setAttribute('viewBox',vb);s.setAttribute('preserveAspectRatio','xMidYMid meet');box.append(s);return s;}
+
+function sceneCore(box){
+  const s=svgIn(box,'0 0 640 420');
+  el('text',{x:40,y:70,class:'sub',style:'font-size:13px'},s).textContent='incoming batch: claims_2026q4.csv';
+  el('path',{d:'M40 210 H250',stroke:'#c6cfce','stroke-width':26,'stroke-linecap':'round'},s);
+  const gate=el('g',{},s);el('rect',{x:250,y:140,width:16,height:140,fill:'#56716f'},gate);el('rect',{x:330,y:140,width:16,height:140,fill:'#56716f'},gate);el('path',{d:'M250 150 Q298 90 346 150',fill:'none',stroke:'#56716f','stroke-width':16},gate);
+  const lamp=el('circle',{cx:298,cy:118,r:10,fill:'#3bbf6b'},gate);
+  el('text',{x:298,y:310,'text-anchor':'middle',class:'sub',style:'font-size:13px'},s).textContent='the gate: is this field\u2019s meaning approved?';
+  const lanes=[['admit','#2c9a55',150,'admitted → tall table'],['hold','#d39a1c',210,'held, with a reason'],['refuse','#c0453a',270,'refused, with a receipt']];
+  const cnt={};lanes.forEach(([k,c,y,t])=>{el('path',{d:`M346 210 C400 210 420 ${y} 470 ${y} H600`,stroke:c,'stroke-width':3,fill:'none',opacity:.5},s);const tx=el('text',{x:600,y:y-8,'text-anchor':'end',style:'font:700 12px ui-rounded',fill:c},s);cnt[k]={n:0,tx,t};tx.textContent=t+': 0';});
+  const receipt=h('div',{style:'position:absolute;left:16px;bottom:14px;right:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);font-size:12.5px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px'});box.append(receipt);
+  const recs=[['claim 88213 · paid','hold','unit missing: is it dollars or cents?','source row 412 · ingest 04:41','—'],['member 201 · plan','admit','meaning approved: F-A2','source row 17 · 04:41','approved by Will, 11-30'],['claim 90011 · date','refuse','date after today','source row 990 · 04:41','rule R-DATE-2'],['robot 44 · county','admit','meaning approved: county FIPS','source row 3 · 04:41','approved by policy P-geo']];
+  function shot(){
+    const r=recs[Math.floor(Math.random()*recs.length)],lane=lanes.find(l=>l[0]===r[1]);
+    const dot=el('rect',{x:40,y:202,width:22,height:14,rx:3,fill:'#fff',stroke:'#8fa19f'},s);
+    let t=0;const y2=lane[2];
+    const step=()=>{t+=RM?1:.025;const x=40+t*560;let y=202;if(x>346){const u=Math.min(1,(x-346)/124);y=202+(y2-210)*u*u*(3-2*u);}
+      dot.setAttribute('x',x);dot.setAttribute('y',y);if(x>290&&x<300){lamp.setAttribute('fill',lane[1]);}
+      if(t<1)sceneTimers.push(requestAnimationFrame(step));else{dot.remove();cnt[r[1]].n++;cnt[r[1]].tx.textContent=cnt[r[1]].t+': '+cnt[r[1]].n;receipt.replaceChildren(...[['row',r[0]],['verdict',r[1].toUpperCase()],['why',r[2]],['origin · approval',r[3]+' · '+r[4]]].map(([a,b])=>h('div',{},[h('div',{style:'font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em',text:a}),h('b',{text:b,style:a==='verdict'?'color:'+lane[1]:''})])));}};
+    step();
+  }
+  shot();sceneTimers.push(setInterval(shot,RM?2500:900));
+}
+function sceneDerpish(box){
+  const wrap=h('div',{class:'sc',style:'padding:46px 18px 16px;display:grid;grid-template-rows:auto 1fr;gap:12px'});box.append(wrap);
+  const prog=[['when a claim arrives','when a claim arrives'],['keep it if its member’s plan covers that day','keep the claim if the member is covered on the service day'],['otherwise hold it, saying “no coverage on that day”','or else hold it with the reason "no coverage on that day"']];
+  const mode={high:false};
+  const top=h('div',{style:'border:1px solid var(--line);border-radius:12px;padding:12px;background:color-mix(in srgb,var(--derpish) 8%,transparent)'});
+  const tg=h('button',{class:'chip',text:'Show High Derpish',style:'float:right',onclick:()=>{mode.high=!mode.high;tg.textContent=mode.high?'Show Derpish':'Show High Derpish';paint();}});
+  const lines=h('div',{class:'mono',style:'font-size:14px'});top.append(tg,h('b',{text:'One program, three steps',style:'display:block;margin-bottom:6px'}),lines);
+  function paint(){lines.replaceChildren(...prog.map((p,i)=>h('div',{},[h('span',{style:'color:var(--muted)',text:(i+1)+'  '}),mode.high?p[0]:p[1]])));}paint();
+  const outs=[['Python','def keep(claim):\n  if covered(claim.member, claim.day):\n    return keep_row(claim)\n  return hold(claim, "no coverage on that day")'],['SQL',"SELECT c.*, CASE WHEN e.member IS NOT NULL\n  THEN 'keep' ELSE 'hold' END AS verdict\nFROM claims c LEFT JOIN coverage e\n  ON e.member=c.member AND c.day BETWEEN e.start AND e.stop"],['C','for (i=0;i<n;i++){\n  v[i] = covered(m[i],d[i]) ? KEEP : HOLD;\n}'],['Rust','claims.iter().map(|c| if covered(c) {Keep} else {Hold(NO_COV)})'],['WebAssembly','(func $keep (param $m i32) (param $d i32) (result i32)\n  (call $covered (local.get $m) (local.get $d)))']];
+  const grid=h('div',{style:'display:grid;grid-template-columns:repeat(5,1fr);gap:8px;min-height:0'});
+  const cards=outs.map(([n,c])=>{const card=h('div',{style:'border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;opacity:.25;transition:opacity .4s,transform .4s;transform:translateY(8px);min-height:0;overflow:hidden'},[h('b',{text:n}),h('pre',{class:'mono',style:'margin:0;font-size:10.5px;white-space:pre-wrap;overflow:hidden;flex:1',text:c}),h('span',{class:'ok',style:'font-size:12px;font-weight:800;color:#2c9a55;opacity:0',text:'agrees with the interpreter ✓'})]);grid.append(card);return card;});
+  wrap.append(top,grid);
+  let i=0;const run=()=>{const c=cards[i%5];c.style.opacity=1;c.style.transform='none';setTimeout(()=>c.querySelector('.ok').style.opacity=1,300);i++;if(i%5===0){sceneTimers.push(setTimeout(()=>cards.forEach(k=>{k.style.opacity=.25;k.style.transform='translateY(8px)';k.querySelector('.ok').style.opacity=0;}),2200));}};
+  run();sceneTimers.push(setInterval(run,RM?1500:750));
+}
+function sceneStudio(box){
+  /* the fly-away: start on ONE ordinary flow tile, pull back to the contiguous dashboard around it */
+  const sc=h('div',{class:'sc',style:'position:relative;overflow:hidden'});box.append(sc);
+  const cam=h('div',{style:'position:absolute;inset:40px 14px 44px 14px;display:grid;grid-template-columns:150px 1.3fr 1fr;grid-template-rows:1.2fr 1fr .5fr;gap:8px;transform-origin:32% 30%;transition:transform 2.4s cubic-bezier(.6,0,.2,1)'});
+  sc.append(cam);
+  const tile=(t,style,kids=[])=>h('div',{style:'border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;position:relative;overflow:hidden;'+style},[h('div',{style:'font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)',text:t}),...kids]);
+  const layer=tile('Semantic layer · Gearwell','grid-row:1/4',['member','claim','episode','risk','facility','clinician','county'].map((n,i)=>h('div',{class:'obj',style:'color:#1d2330'},[h('div',{class:'src',style:`background:${['#1f9e8f','#e39a2d','#7a5cff','#e0457b','#3a86c8','#1f9e8f','#e39a2d'][i]}`}),h('div',{class:'nm',text:n}),h('div',{class:'gr',text:['1 per robot','1 per line','1 per stay','1 per month','1 per site','1 per person','1 per county'][i]})])));
+  const flow=tile('Patient flow · 201 robots','',[]);
+  const fsv=svgIn(flow,'0 0 400 200');
+  const stages=['referral','ED','admit','SNF','home'];stages.forEach((s,i)=>{el('rect',{x:10+i*80,y:20,width:54,height:160,rx:6,fill:css('--studio'),opacity:.12},fsv);el('text',{x:37+i*80,y:194,'text-anchor':'middle',class:'sub'},fsv).textContent=s;});
+  const dots=[];for(let k=0;k<70;k++){dots.push({el:el('circle',{r:2.6,fill:['#7a5cff','#e0457b','#1f9e8f'][k%3],opacity:.85},fsv),t:Math.random()*5,lane:30+Math.random()*140,v:.004+Math.random()*.01});}
+  const sheet=tile('Robot 44 · character sheet','',[h('div',{style:'display:flex;gap:10px;align-items:center;margin-top:6px'},[h('div',{style:'width:44px;height:44px;border-radius:10px;background:#9aa6b8;display:grid;place-items:center;color:#fff;font-weight:800',text:'R44'}),h('div',{style:'font-size:12px;line-height:1.4'},['Plan: Gold · County 48201',h('br'),'3 ED visits · 1 SNF stay',h('br'),h('span',{style:'color:var(--muted)',text:'origin: 14 source rows, 2 held'})])])]);
+  const net=tile('Referral network','',[]);const nsv=svgIn(net,'0 0 240 140');
+  const nodes=[...Array(14)].map((_,i)=>({x:120+Math.cos(i*.9)*(40+i*3.5),y:70+Math.sin(i*.9)*(25+i*2.5)}));
+  nodes.forEach((n,i)=>{if(i)el('line',{x1:nodes[(i*5)%i||0].x,y1:nodes[(i*5)%i||0].y,x2:n.x,y2:n.y,stroke:'#9aa1b3','stroke-width':1},nsv);});nodes.forEach((n,i)=>el('circle',{cx:n.x,cy:n.y,r:i?4:7,fill:i?'#3a86c8':'#e0457b'},nsv));
+  const filt=tile('Tall filter · ask in words','grid-column:2/4',[h('div',{style:'display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap'},[h('span',{class:'pill',style:'color:#1d2330',text:'“only robots with two ED visits in a year”'}),h('span',{style:'font-size:12px',text:'→'}),h('span',{class:'pill',style:'color:#1d2330;border-color:#7a5cff',text:'key flag: ed_2plus_12m'}),h('span',{class:'pill',style:'color:#1d2330',text:'38 of 201 robots'})])]);
+  cam.append(layer,flow,sheet,net,filt);
+  const cap=h('div',{style:'position:absolute;left:16px;right:16px;bottom:10px;font-size:12.5px;display:flex;justify-content:space-between;gap:10px'},[h('span',{id:'flyCap',text:'An ordinary flow chart, like any BI tool draws…'}),h('button',{class:'chip',text:'Replay pull-back',onclick:()=>fly()})]);sc.append(cap);
+  function fly(){cam.style.transition='none';cam.style.transform='scale(2.5)';layer.style.opacity=0;$('#flyCap').textContent='An ordinary flow chart, like any BI tool draws…';void cam.offsetWidth;cam.style.transition='transform 2.4s cubic-bezier(.6,0,.2,1)';sceneTimers.push(setTimeout(()=>{cam.style.transform='scale(1)';layer.style.transition='opacity 1s 1.2s';layer.style.opacity=1;$('#flyCap').textContent='…is one live tile of a whole dashboard, on one semantic layer: 21 tables, 25 measures, every robot\u2019s full record.';},RM?0:1400));}
+  fly();
+  const tick=()=>{dots.forEach(d=>{d.t+=d.v*(RM?0:1);if(d.t>5)d.t=0;const st=Math.floor(d.t),fr=d.t-st;d.el.setAttribute('cx',37+st*80+(fr>.7?(fr-.7)/.3*80:0)+Math.sin(d.lane)*12);d.el.setAttribute('cy',d.lane);});sceneTimers.push(requestAnimationFrame(tick));};tick();
+}
+function sceneCarnival(box){
+  const s=svgIn(box,'40 60 600 360');
+  const N=[{id:'root',x:320,y:380,t:'Brief: “a synth like a Juno and a TB-303”',k:1,by:'Ember'},
+    {id:'a',p:'root',x:180,y:290,t:'Ask for two example songs first',k:1,by:'Ember'},
+    {id:'b',p:'root',x:460,y:290,t:'Start building knobs right away',k:0,by:'Rivet',why:'not followed: we’d guess the sound without hearing what you like'},
+    {id:'a1',p:'a',x:100,y:190,t:'Mockup: one big knob page',k:0,by:'Skye',why:'tabled: liked the two-panel layout better'},
+    {id:'a2',p:'a',x:250,y:190,t:'Mockup: sequencer + synth, two panels',k:1,by:'Skye'},
+    {id:'a21',p:'a2',x:190,y:95,t:'Filter envelope as a drawable curve',k:1,by:'Wick'},
+    {id:'a22',p:'a2',x:320,y:95,t:'Accent + slide per step (the 303 feel)',k:1,by:'Patch'},
+    {id:'b1',p:'b',x:520,y:190,t:'Copy a famous synth’s panel',k:0,by:'Bramble',why:'dropped: their look isn’t ours to copy; make our own'}];
+  const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+  const AC2={Ember:'#ff8a3d',Skye:'#58b4f0',Bramble:'#6bbf59',Wick:'#9b6bff',Rivet:'#e5b400',Patch:'#e0457b'};
+  const bubble=h('div',{style:'position:absolute;right:16px;top:44px;width:230px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--panel);font-size:13px;line-height:1.45;box-shadow:0 8px 20px rgba(0,0,0,.08)'},[h('b',{text:'Thought bubbles'}),h('div',{id:'tb',text:'Point at a bulb to read why it was kept or dropped.',style:'color:var(--muted)'})]);box.append(bubble);
+  const legend=h('div',{style:'position:absolute;left:16px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px'},Object.entries(AC2).map(([k,c])=>h('span',{class:'pill',style:`border-color:${c};color:var(--ink);background:transparent`,text:'● '+k})));box.append(legend);
+  const gL=el('g',{},s),gN=el('g',{},s);let shown=0;
+  function grow(){
+    if(shown>=N.length){sceneTimers.push(setTimeout(()=>{gL.replaceChildren();gN.replaceChildren();shown=0;grow();},3500));return;}
+    const n=N[shown++];
+    if(n.p){const p=byId[n.p];const ln=el('path',{d:`M${p.x} ${p.y} C${p.x} ${(p.y+n.y)/2} ${n.x} ${(p.y+n.y)/2} ${n.x} ${n.y}`,stroke:n.k?'#f0b429':'#9aa1b3','stroke-width':n.k?3:2,'stroke-dasharray':n.k?'':'4 5',fill:'none'},gL);
+      if(!RM){const L=ln.getTotalLength();ln.style.strokeDasharray=n.k?`${L}`:'4 5';if(n.k){ln.style.strokeDashoffset=L;ln.getBoundingClientRect();ln.style.transition='stroke-dashoffset .6s';ln.style.strokeDashoffset=0;}}}
+    const g=el('g',{style:'cursor:help'},gN);
+    el('circle',{cx:n.x,cy:n.y,r:16,fill:n.k?'#ffe08a':'#e6e8ee',stroke:AC2[n.by],'stroke-width':3,filter:n.k?'drop-shadow(0 0 8px #ffd36b)':''},g);
+    const tx=el('text',{x:n.x,y:n.y+32,'text-anchor':'middle',style:'font:700 12.5px ui-rounded',fill:'currentColor'},g);tx.textContent=n.t.length>34?n.t.slice(0,32)+'…':n.t;
+    g.addEventListener('mouseenter',()=>{$('#tb').textContent=(n.k?'Kept. ':'')+n.t+(n.why?' — '+n.why:'')+' ('+n.by+')';$('#tb').style.color='var(--ink)';});
+    tone(n.k?660:330,.06,'triangle',.02);
+    sceneTimers.push(setTimeout(grow,RM?300:900));
+  }
+  s.style.color=css('--ink');grow();
+}
+function sceneWorkshop(box){
+  const wrap=h('div',{class:'sc',style:'padding:44px 16px 16px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px'});box.append(wrap);
+  const PC={core:'--core',derpish:'--derpish',studio:'--studio',carnival:'--carnival'};
+  R.builds.forEach((b,i)=>{
+    const c=h('div',{style:'border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--panel);transform:translateY(10px);opacity:0;transition:all .45s var(--ease) '+(i*.12)+'s'},[
+      h('b',{text:b.name,style:'font-size:15px'}),h('span',{text:b.line,style:'font-size:12.5px;color:var(--muted);flex:1'}),
+      h('div',{style:'display:flex;gap:6px;align-items:center;font-size:11px'},['made from',...Object.keys(PC).map(k=>h('span',{title:P[k].name,style:`width:14px;height:14px;border-radius:50%;background:${b.uses.includes(k)?`var(${PC[k]})`:'transparent'};border:2px solid var(${PC[k]})`}))])]);
+    wrap.append(c);requestAnimationFrame(()=>{c.style.transform='none';c.style.opacity=1;});
+  });
+}
+
+/* ---------------- inside-the-link mockups ---------------- */
+const INSIDE={
+ studio:{url:'derpybase.org/studio?layer=gearwell',build:pg=>{
+  pg.style.gridTemplateColumns='230px 1fr 44px';pg.style.gridTemplateRows='44px 74px 1fr 120px';pg.style.gap='8px';pg.style.padding='8px';pg.style.background='#f3f4f7';
+  const top=h('div',{class:'z',style:'grid-column:1/4;display:flex;gap:10px;align-items:center;padding:6px 10px'},[h('b',{text:'Studio'}),...['File','Data','Analysis','Format','Look','Help'].map(x=>h('span',{text:x,style:'color:#5d6676'})),h('span',{style:'margin-left:auto',class:'pill',text:'Layers: Gearwell ✓  World  Cedar Valley'}),h('span',{class:'pill',text:'connected? calendar year ●'})]);
+  const left=h('div',{class:'z',style:'grid-row:2/5;grid-column:1'},[h('div',{class:'zt',text:'Semantic layer · Gearwell health plan'}),h('div',{style:'display:flex;gap:4px;margin-bottom:6px'},[h('span',{class:'pill',text:'Star'}),h('span',{class:'pill',text:'Tall'}),h('span',{class:'pill',text:'Network'}),h('span',{class:'pill',text:'Map'})]),
+    ...[['Members (robots)','#1f9e8f','201 · 1 per robot'],['Claims','#e39a2d','44k · 1 per line'],['Episodes','#7a5cff','1 per stay'],['Risk','#e0457b','1 per robot-month'],['Facilities','#3a86c8','1 per site'],['Key flags','#7a5cff','tall side · 38 flags'],['Measures (25)','#2c9a55','Paid, PMPM, ED rate…'],['Calc: ED YoY','#2c9a55','SAMEPERIODLASTYEAR']].map(([n,c,g])=>h('div',{class:'obj'},[h('div',{class:'src',style:'background:'+c}),h('div',{class:'nm'},[h('span',{text:n}),h('span',{text:'⋮',style:'color:#9aa'})]),h('div',{class:'gr',text:g})]))]);
+  const shelves=h('div',{class:'z',style:'grid-column:2;grid-row:2;display:grid;grid-template-columns:70px 1fr;gap:4px;align-content:center'},[h('span',{text:'Columns',style:'font-weight:700'}),h('div',{},[h('span',{class:'pill',style:'background:#e9e4ff',text:'Stage'}),h('span',{class:'pill',style:'background:#e9e4ff',text:'Month'})]),h('span',{text:'Rows',style:'font-weight:700'}),h('div',{},[h('span',{class:'pill',style:'background:#dff3ea',text:'SUM(Paid)'}),h('span',{class:'pill',style:'background:#dff3ea',text:'ED YoY'})])]);
+  const canvas=h('div',{class:'z',style:'grid-column:2;grid-row:3'},[h('div',{class:'zt',text:'Canvas · patient flow'})]);const cs=svgIn(canvas,'0 0 700 300');canvas.lastChild.style.height='calc(100% - 20px)';
+  for(let i=0;i<5;i++){el('rect',{x:20+i*136,y:20,width:90,height:250,rx:8,fill:'#7a5cff',opacity:.1},cs);}for(let k=0;k<160;k++)el('circle',{cx:40+Math.random()*640,cy:30+Math.random()*230,r:2.4,fill:['#7a5cff','#e0457b','#1f9e8f'][k%3],opacity:.7},cs);
+  const rail=h('div',{class:'z',style:'grid-column:3;grid-row:2/5;padding:6px;display:flex;flex-direction:column;gap:8px;align-items:center'},['✨','🎨','🔍','⚙'].map(x=>h('span',{text:x,title:'pop-out',style:'font-size:18px'})));
+  const tape=h('div',{class:'z',style:'grid-column:2;grid-row:4'},[h('div',{class:'zt',text:'Trace tape · Robot 44'}),h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},['source row 17','→ gate: admitted','→ gw-claims','→ key flag ed_2plus_12m','→ measure ED YoY','→ this mark'].map(x=>h('span',{class:'pill',text:x})))]);
+  pg.append(top,left,shelves,rail,canvas,tape);
+  note(pg,'Panel on the LEFT like Tableau (PR 277). Source colour band on top of every object, grain underneath.',250,160);
+  note(pg,'Layers chosen at the top, with a live "connected?" badge from the bridges rows.',900,50);
+  note(pg,'Right rail = pop-outs (ask, format, find, settings). Nothing here covers the canvas until opened.',1050,300);
+  note(pg,'Trace tape along the bottom: rewind any mark to its source rows.',400,520);
+ }},
+ fly:{url:'derpybase.org/studio?open=pullback',build:pg=>{pg.style.padding='14px';const b=h('div',{class:'z',style:'height:100%'});pg.append(b);sceneStudio(b);note(pg,'Opens on one tile, then the camera pulls back (the fly-away). Receipts for every number in a bottom HUD strip.',40,40);}},
+ core:{url:'derpybase.org/core/gate',build:pg=>{
+  pg.style.gridTemplateColumns='260px 1fr 300px';pg.style.gridTemplateRows='1fr 130px';pg.style.gap='8px';pg.style.padding='8px';pg.style.background='#f3f6f6';
+  const inb=h('div',{class:'z',style:'grid-row:1/3'},[h('div',{class:'zt',text:'Incoming batches'}),...['claims_2026q4.csv · 1,246 rows','members.parquet · 201','dictionary.md · 38 meanings','your_spreadsheet.xlsx · drop here'].map((x,i)=>h('div',{class:'obj'},[h('div',{class:'src',style:'background:'+['#1f9e8f','#3a86c8','#7a5cff','#ccc'][i]}),h('div',{class:'nm',text:x})]))]);
+  const mid=h('div',{class:'z'},[h('div',{class:'zt',text:'The gate'})]);sceneCore(mid);
+  const rec=h('div',{class:'z'},[h('div',{class:'zt',text:'Receipt · claim 88213 · paid'}),h('div',{class:'mono',style:'white-space:pre-wrap',text:'verdict   HOLD\nwhy       unit missing (dollars or cents?)\norigin    claims_2026q4.csv row 412\nvalid     2026-11-03  (when it was true)\nknown     2027-01-02 04:41  (when we learned it)\nasks      a person, or policy P-units\n\n[ Approve as dollars ]  [ Keep holding ]'})]);
+  const tall=h('div',{class:'z',style:'grid-column:2/4'},[h('div',{class:'zt',text:'The tall table (every row, never edited in place)'}),h('div',{class:'mono',style:'font-size:11px;white-space:pre',text:'entity      attribute   value     origin        approved     valid_from   known_at\nmember:201  plan        Gold      members r17   F-A2         2026-01-01   2027-01-02\nclaim:88213 paid        (held)    claims r412   —            2026-11-03   2027-01-02\n…'})]);
+  pg.append(inb,mid,rec,tall);
+  note(pg,'Three lanes, always visible: admitted, held (with a reason), refused. A held row is a question, not an error.',300,40);
+  note(pg,'Two clocks on every receipt: when it was true and when we learned it.',980,150);
+ }},
+ derpish:{url:'derpybase.org/derpish/reader?program=keep-covered',build:pg=>{pg.style.padding='10px';const b=h('div',{class:'z',style:'height:100%'});pg.append(b);sceneDerpish(b);note(pg,'Words on top are the source. Every language below is generated and must agree with the one interpreter.',700,30);}},
+ carnival:{url:'derpybase.org/carnival/trees/groovy-synth',build:pg=>{pg.style.gridTemplateColumns='1fr 260px';pg.style.gap='8px';pg.style.padding='8px';const b=h('div',{class:'z'});const side=h('div',{class:'z'},[h('div',{class:'zt',text:'This run'}),h('div',{style:'line-height:1.7'},['Task: a synth like X and Y',h('br'),'Branches: 8 · kept 5 · dropped 3',h('br'),'Archetypes used: 6 of 6',h('br'),'Tokens: 41k (bar by agent below)']),...[['Ember',30],['Skye',70],['Wick',45],['Rivet',25],['Patch',40],['Bramble',20]].map(([n,v])=>h('div',{style:'display:grid;grid-template-columns:60px 1fr;gap:6px;align-items:center;font-size:11px'},[n,h('div',{style:`height:8px;border-radius:4px;width:${v}%;background:#e0457b;opacity:.7`})])),h('div',{class:'zt',style:'margin-top:12px',text:'Replay'}),h('span',{class:'pill',text:'◀◀  ▶  slower'})]);pg.append(b,side);sceneCarnival(b);note(pg,'Lit bulbs = branches followed; dim = dropped, each with a plain-English reason. Colour ring = which archetype made the call.',40,60);}},
+ workshop:{url:'derpybase.org/workshop/enterprise',build:pg=>{pg.style.gridTemplateColumns='1fr 1fr 1fr';pg.style.gridTemplateRows='60px 1fr 1fr';pg.style.gap='8px';pg.style.padding='8px';
+  pg.append(h('div',{class:'z',style:'grid-column:1/4;display:flex;gap:10px;align-items:center'},[h('b',{text:'Enterprise'}),h('span',{text:'(But still free!)',style:'color:#7b8496'}),h('span',{class:'pill',style:'margin-left:auto',text:'Engine: DuckDB'}),h('span',{class:'pill',text:'Reads: dbt · Tableau .tds · Power BI model'})]),
+   h('div',{class:'z'},[h('div',{class:'zt',text:'Your dbt project, as is'}),h('div',{class:'mono',text:'models/  48\nsources/ 6\ntests/   112  (3 failing upstream)'})]),
+   h('div',{class:'z'},[h('div',{class:'zt',text:'What DERPYBase learned'}),h('div',{text:'21 meanings proposed · 4 held (two fields called "member")'})]),
+   h('div',{class:'z'},[h('div',{class:'zt',text:'Send back, in their formats'}),h('div',{},[h('span',{class:'pill',text:'schema.yml'}),h('span',{class:'pill',text:'.tds'}),h('span',{class:'pill',text:'.pbip'})])]),
+   h('div',{class:'z',style:'grid-column:1/4'},[h('div',{class:'zt',text:'Dashboards (menus where business tools put them)'})]));
+  note(pg,'Enterprise = all four parts combined into an enterprise BI tool, not an extension of Studio.',40,80);}},
+ groovy:{url:'free-william.github.io/Derpybase/groovy.html',build:pg=>{pg.style.padding='12px';pg.style.gridTemplateRows='1fr 1fr';pg.style.gap='8px';pg.append(h('div',{class:'z'},[h('div',{class:'zt',text:'Sequencer (rows: step, note, accent, slide)'}),h('div',{style:'display:grid;grid-template-columns:repeat(16,1fr);gap:4px'},[...Array(64)].map((_,i)=>h('div',{style:`height:22px;border-radius:4px;background:${(i*7)%5===0?'#e0457b':'#e6e8ee'}`})))]),h('div',{class:'z'},[h('div',{class:'zt',text:'Synth (rows: knob, value, range) · built by talking'}),h('div',{style:'display:flex;gap:18px;margin-top:10px'},['cutoff','resonance','env','decay','accent','drive'].map(k=>h('div',{style:'text-align:center;font-size:11px'},[h('div',{style:'width:46px;height:46px;border-radius:50%;border:4px solid #7a5cff;margin-bottom:4px'}),k])))]));}},
+ shelf:{url:'derpybase.org/workshop',build:pg=>{pg.style.padding='12px';const b=h('div',{class:'z',style:'height:100%'});pg.append(b);sceneWorkshop(b);note(pg,'Every build shows which of the four parts it needed; all four = it couldn\u2019t exist without the whole house.',40,40);}}
+};
+['brief','evidence','break','packs','parity','mistakes','get'].forEach(k=>INSIDE[k]={url:'derpybase.org/'+k,build:pg=>{pg.style.padding='30px';pg.append(h('div',{class:'z',style:'max-width:760px'},[h('div',{class:'zt',text:'Short page'}),h('h2',{text:{brief:'DERPYBase in brief',evidence:'How the work is checked',break:'Break a step',packs:'Language packs',parity:'Side by side with Tableau and Power BI',mistakes:'The mistake catalogue',get:'Get Derpy'}[k]}),h('p',{text:'Round 1 keeps these as plain short pages with the same top bar: one idea per page, one live thing to poke, and a way back to the room you came from. Not designed further yet.'})]));}});
+function note(pg,t,x,y){pg.append(h('div',{class:'note',style:`left:${x}px;top:${y}px`,text:'✎ '+t}));}
+function inside(k,from){const m=INSIDE[k];if(!m)return;const pg=$('#insidePage');pg.replaceChildren();pg.removeAttribute('style');$('#insideUrl').textContent=m.url;stopScene();m.build(pg);$('#inside').classList.add('on');tone(700,.1,'sine',.04,'door opens');$('#inside').dataset.from=from||'';}
+function closeInside(){$('#inside').classList.remove('on');stopScene();if(S.focus)renderDetail(S.focus);}
+$('#insideClose').addEventListener('click',closeInside);
+$('#insideNotes').addEventListener('click',()=>document.body.classList.toggle('notes'));
+
+/* ---------------- house life: rooms animate, activity drives the tiger ---------------- */
+// core: cards move, stack grows
+const stackG=$('#coreStack'),holdG=$('#holdTags'),cardsG=$('#coreCards');let stackN=0;
+function coreCard(){const c=el('rect',{x:176,y:420,width:16,height:10,rx:2,fill:'#fff',stroke:'#1f9e8f'},cardsG);const verdict=Math.random();let t=0;
+  const go=()=>{t+=.02;let x=176,y=420;if(t<.3){y=420+t/.3*100;}else if(t<.7){x=176+(t-.3)/.4*80;y=520;}else{const u=(t-.7)/.3;if(verdict<.82){x=256+u*60;y=520-u*(40+stackN*4);}else{x=256-u*80;y=520+u*48;}}
+    c.setAttribute('x',x);c.setAttribute('y',y);if(t>.5&&t<.53)$('#coreLamp').setAttribute('fill',verdict<.82?'#3bbf6b':'#e0a21c');
+    if(t<1)requestAnimationFrame(go);else{c.remove();if(verdict<.82){el('rect',{x:306,y:582-stackN*7,width:54,height:5,rx:1,fill:'#1f9e8f',opacity:.7},stackG);stackN++;if(stackN>22){stackN=0;stackG.replaceChildren();}}else{if(holdG.childNodes.length>5)holdG.replaceChildren();el('rect',{x:160+holdG.childNodes.length*10,y:566,width:7,height:18,rx:1,fill:'#e0a21c'},holdG);}}};
+  RM?0:go();}
+// studio marks morph
+const sm=$('#studioMarks');const bars=[...Array(7)].map((_,i)=>el('rect',{x:652+i*21,y:490,width:14,height:0,rx:2,fill:['#7a5cff','#e0457b','#1f9e8f'][i%3]},sm));
+function studioMorph(){bars.forEach(b=>{const hgt=10+Math.random()*70;b.setAttribute('y',496-hgt);b.setAttribute('height',hgt);b.style.transition='all .8s cubic-bezier(.2,.8,.2,1)';});}
+const shelf=$('#objShelf');['#1f9e8f','#e39a2d','#7a5cff','#e0457b','#3a86c8','#2c9a55'].forEach((c,i)=>{const g=el('g',{},shelf);el('rect',{x:640+i*31,y:548,width:26,height:34,rx:3,fill:'#fff',stroke:'#c9cbd6'},g);el('rect',{x:640+i*31,y:548,width:26,height:5,fill:c},g);el('rect',{x:640+i*31,y:576,width:26,height:6,fill:'#e7e9ef'},g);});
+// derpish press + ribbons
+function press(){const p=$('#press');p.setAttribute('y',500);setTimeout(()=>p.setAttribute('y',492),250);$$('#ribbons rect').forEach((r,i)=>{r.style.transition='width .5s '+(i*.12)+'s';r.setAttribute('width',0);setTimeout(()=>r.setAttribute('width',74),30);});const a=$('#agree');a.style.transition='opacity .4s 0.9s';a.setAttribute('opacity',0);setTimeout(()=>a.setAttribute('opacity',1),50);}
+// carnival bulbs
+const BULBS=[[560,340,1],[520,300,1],[610,296,0],[500,262,0],[545,262,1],[590,256,0],[645,262,1],[665,236,1]];
+const bulbEls=BULBS.map(([x,y,k])=>el('circle',{class:'bulb',cx:x,cy:y,r:6,fill:'#e6e8ee',stroke:'#9aa1b3'},$('#bulbs')));
+let bulbI=0;function bulbStep(){const i=bulbI%(BULBS.length+3);if(i<BULBS.length){bulbEls[i].setAttribute('fill',BULBS[i][2]?'#ffd36b':'#c8ccd6');if(BULBS[i][2])bulbEls[i].style.filter='drop-shadow(0 0 5px #ffd36b)';}else if(i===BULBS.length+2){bulbEls.forEach(b=>{b.setAttribute('fill','#e6e8ee');b.style.filter='';});}bulbI++;}
+
+/* tiger: walks between floors; goes where activity is */
+const FLOOR={ground:598,attic:386};
+const SPOT={core:{lvl:'ground',x:250},derpish:{lvl:'ground',x:470},studio:{lvl:'ground',x:720},carnival:{lvl:'attic',x:500},workshop:{lvl:'ground',x:1020},nap:{lvl:'attic',x:640}};
+const LADDER=607;
+const tiger=(()=>{
+  const g=$('#tiger'),fl=$('#tflip'),em=$('#emote');let x=300,lvl='ground',y=FLOOR.ground,dir=1,queue=[],busy=false,target=null;
+  function set(){g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);fl.setAttribute('transform',`scale(${dir},1)`);}
+  function plan(spot){const q=[];if(spot.lvl!==lvl){q.push({x:LADDER});q.push({climb:spot.lvl});}q.push({x:spot.x});return q;}
+  function emote(t,ms=1600){em.textContent=t;em.classList.add('on');clearTimeout(emote.t);emote.t=setTimeout(()=>em.classList.remove('on'),ms);}
+  function step(){
+    if(!queue.length){g.classList.remove('walk');busy=false;if(target&&target.onArrive)target.onArrive();target=null;return;}
+    busy=true;const q=queue[0];
+    if(RM){if(q.x!==undefined)x=q.x;if(q.climb){lvl=q.climb;y=FLOOR[lvl];}queue.shift();set();return step();}
+    if(q.x!==undefined){g.classList.add('walk');const dx=q.x-x;if(Math.abs(dx)<2){x=q.x;queue.shift();}else{dir=dx>0?1:-1;x+=Math.sign(dx)*Math.min(Math.abs(dx),2.2);}}
+    else if(q.climb){g.classList.remove('walk');const ty=FLOOR[q.climb];const dy=ty-y;if(Math.abs(dy)<2){y=ty;lvl=q.climb;queue.shift();}else y+=Math.sign(dy)*1.8;}
+    set();requestAnimationFrame(step);
+  }
+  function goto(id,quick,onArrive){const sp=SPOT[id];if(!sp)return;queue=plan(sp);target={id,onArrive};if(!busy)step();}
+  function look(id){const sp=SPOT[id];if(sp){dir=sp.x>x?1:-1;set();emote('?',900);}}
+  set();return{goto,look,emote,get busy(){return busy}};
+})();
+
+const E_EMOTE={core:'✓',derpish:'✎',studio:'★',carnival:'♪',workshop:'⚒'};
+function activity(){
+  // weighted pick: a real install would read these from the bus / receipts
+  const w={core:4,derpish:2,studio:3,carnival:2,workshop:1.5};let r=Math.random()*Object.values(w).reduce((a,b)=>a+b),id;for(const k in w){r-=w[k];if(r<=0){id=k;break;}}id=id||'core';
+  const p=P[id];let ev=p.events[Math.floor(Math.random()*p.events.length)];if(roomLog[id][0]&&roomLog[id][0][0]===ev)ev=p.events[(p.events.indexOf(ev)+1)%p.events.length];
+  hist[id][23]+=1+Math.floor(Math.random()*3);
+  roomLog[id].unshift([ev,new Date().toTimeString().slice(0,5)]);roomLog[id].length=Math.min(roomLog[id].length,8);if(S.focus===id)roomFeed(id);
+  const room=$(`.room[data-part="${id}"]`);room.classList.add('busy');setTimeout(()=>room.classList.remove('busy'),2600);
+  const f=$('#feed');const t=new Date();const sp=h('span',{'data-part':id,title:'Send the tiger here',style:`--c:var(${COL[id]})`},[h('i'),h('b',{text:p.name}),ev,h('span',{style:'color:var(--muted)',text:t.toTimeString().slice(0,5)})]);f.prepend(sp);while(f.childNodes.length>8)f.lastChild.remove();
+  ({core:()=>{live.admit+=1200+Math.floor(Math.random()*90);live.hold+=Math.random()<.5?1:0;for(let i=0;i<3;i++)setTimeout(coreCard,i*300);},derpish:()=>{live.steps+=12;press();},studio:()=>{live.views++;studioMorph();},carnival:()=>{live.forks+=2;live.kept+=Math.random()<.5?1:0;},workshop:()=>{}})[id]();
+  $$('[data-live]').forEach(b=>b.textContent=fmt(live[b.dataset.live]));
+  const tc=document.getElementById('tigerSays');if(tc)tc.textContent='Heading to '+P[id].name+': '+ev;
+  if(!S.hover&&!S.focus&&!S.storyMode&&!tiger.busy){tiger.goto(id,false,()=>{tiger.emote(E_EMOTE[id]);tone(NOTE[id]*2,.05,'sine',.015);});}
+}
+setInterval(()=>{R.parts.forEach(p=>{hist[p.id].shift();hist[p.id].push(0);});const sp=document.querySelector('[data-spark]');if(sp)drawSpark(sp,sp.dataset.spark);},5000);
+setInterval(activity,RM?6000:3400);activity();
+setInterval(coreCard,2600);setInterval(studioMorph,4200);setInterval(press,5200);setInterval(bulbStep,700);studioMorph();
+// idle: nap in the attic when nothing has happened for a while
+let lastMove=Date.now();setInterval(()=>{if(!S.hover&&!S.focus&&!tiger.busy&&Math.random()<.15)tiger.goto('nap',false,()=>tiger.emote('z z',2600));},9000);
+
+/* ---------------- takes, sound, notes, keys ---------------- */
+function setTake(t){S.take=t;document.body.dataset.take=t;localStorage.setItem('etm.take',t);$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.take===t));const pk=$('#peek');pk.removeAttribute('style');pk.classList.remove('show');$('#peekIdle').hidden=(t==='b');if(t==='b')$('#peekBody').hidden=false;if(S.focus)renderDetail(S.focus);renderWhy();}
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>setTake(b.dataset.take)));
+function setSound(on){S.sound=on;localStorage.setItem('etm.sound',on?'1':'0');$('#snd').textContent=on?'🔊':'🔇';$('#snd').setAttribute('aria-pressed',on);if(on)tone(660,.08,'sine',.04,'sound on');}
+$('#snd').addEventListener('click',()=>setSound(!S.sound));
+$('#notesBtn').addEventListener('click',()=>{document.body.classList.toggle('notes');$('#notesBtn').setAttribute('aria-pressed',document.body.classList.contains('notes'));renderWhy();});
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key==='Escape'){if($('#inside').classList.contains('on'))closeInside();else if(document.body.classList.contains('notes'))document.body.classList.remove('notes');else close();}
+  const p=R.parts.find(x=>x.key===e.key);if(p)open(p.id);
+  if(e.key==='n'||e.key==='N')$('#notesBtn').click();
+  if(e.key==='f'||e.key==='F')story(!S.storyMode);
+  if(e.key==='r'||e.key==='R')rowsDrawer();
+  if(e.key==='Escape'&&S.storyMode)story(false);
+});
+
+/* ---------------- round 2: one story through every room (from Codex), evidence benches (from Antigravity) ---------------- */
+function storyPane(id,pn){const st=R.story[id];const ids=R.parts.map(x=>x.id);const i=ids.indexOf(id);
+  pn.style.padding='6px 18px 16px';
+  pn.append(h('div',{style:'font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--c)',text:'STOP '+(i+1)+' OF 5 · ONE PAYMENT, FIVE ROOMS'}),h('h2',{style:'margin:6px 0 8px;font-size:24px',text:st.q}),h('p',{style:'line-height:1.55;font-size:15px;margin:0 0 12px',text:st.a}),
+    h('table',{class:'rcpt'},st.rows.map(([a,b])=>h('tr',{},[h('td',{text:a}),h('td',{text:b})]))),
+    h('div',{style:'display:flex;gap:8px;margin-top:14px'},[i>0?h('button',{class:'chip',text:'← '+P[ids[i-1]].name+'’s answer',onclick:()=>{S.wantStory=true;open(ids[i-1]);}}):null,i<4?h('button',{class:'chip',style:'background:var(--c);color:#fff;border-color:var(--c)',text:P[ids[i+1]].name+'’s answer →',onclick:()=>{S.wantStory=true;open(ids[i+1]);}}):h('button',{class:'chip',text:'Back to the house',onclick:()=>close()})]),
+    h('p',{style:'font-size:11.5px;color:var(--muted);margin-top:12px',text:'Invented robot, invented claim: one example carried through every part (story idea from Codex’s round 1 take).'}));}
+function barsIn(pn,title,rows,note){pn.append(h('h3',{style:'margin:4px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)',text:title}));rows.forEach(([l,v,m,t])=>{const i=h('i',{style:'width:0'});pn.append(h('div',{class:'barrow'},[h('span',{text:l}),h('div',{class:'tr'},[i]),h('b',{text:t||v+' / '+m})]));requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=(v/m*100)+'%'));});if(note)pn.append(h('p',{style:'font-size:12px;color:var(--muted);margin:6px 0 14px',text:note}));}
+function proofPane(id,pn){pn.style.padding='6px 18px 16px';
+ ({core:()=>{barsIn(pn,'AI extracts of the complete layer: blind questions answered (PR 232, round 3)',[['Schema only · Haiku',10,20],['Schema only · Sonnet',13,20],['Task extract · Haiku',20,20],['Task extract · Sonnet',18,20,'18 / 20 · 2 honest refusals'],['Whole layer · both',20,20]],'Pack: 991 tall rows in one 17 KB Parquet file that also projects to Tableau and Power BI. Question set written blind by Antigravity.');
+   barsIn(pn,'Reference kernel v0.3.9',[['Tests',80,80],['Witness checks',381,381],['Deliberate breaks caught',160,160]],'Every break is planted on purpose and must be caught.');},
+  derpish:()=>{pn.append(h('p',{style:'line-height:1.5',text:'One interpreter is the reference. Python and SQL are written out from the same rows; C, Rust, WebAssembly, ARM and GPU shaders are compiled for the programs the compiler covers. Each output must give the interpreter’s answer before it may run.'}));barsIn(pn,'Targets for the $84 rule',[['Interpreter (reference)',1,1,'reference'],['Python',1,1,'agrees'],['SQL',1,1,'agrees'],['C',1,1,'agrees'],['WebAssembly',1,1,'agrees']],'Illustrative for this rule; the reader page shows the real run.');},
+  studio:()=>{barsIn(pn,'Calculated fields: function coverage (PR 284, landing now)',[['Tableau functions',157,201],['DAX functions',203,363]],'314 functions in the formula rows, about 100 of them defined only as rows. “Not yet” is mostly financial and some statistical functions; a few are left out by design (raw SQL, table-returning DAX).');
+   barsIn(pn,'Gearwell lead layer (PR 277)',[['Robots with full records',201,201,'201'],['Tables',21,21,'21'],['Named measures',25,25,'25']]);},
+  carnival:()=>{pn.append(h('p',{style:'line-height:1.5',text:'This page is itself a Brain Carnival run: three AI families each designed the entry page blind, then read each other’s trees. Where all three made the same call on their own, that call is probably right. Where only one did, it is that family’s gift to the rest.'}));
+   pn.append(h('table',{class:'rcpt'},TREES.map(([call,c,a,x,v])=>h('tr',{},[h('td',{text:call}),h('td',{},[h('b',{text:v+'  '}),h('span',{style:'color:var(--muted)',text:'Claude: '+c+' · Antigravity: '+a+' · Codex: '+x})])]))));},
+  workshop:()=>{const wrap=h('div',{style:'display:grid;grid-template-columns:repeat(2,1fr);gap:8px'});pn.append(h('p',{style:'line-height:1.5',text:'Each build shows which of the four parts it needed. The workshop stands apart from the house because nothing out here could exist without all four feeding it.'}),wrap);const PC={core:'--core',derpish:'--derpish',studio:'--studio',carnival:'--carnival'};R.builds.forEach(b=>wrap.append(h('div',{style:'border:1px solid var(--line);border-radius:12px;padding:10px'},[h('b',{text:b.name}),h('div',{style:'font-size:12px;color:var(--muted);margin:4px 0 6px',text:b.line}),h('div',{style:'display:flex;gap:5px'},Object.keys(PC).map(k=>h('span',{title:P[k].name,style:`width:13px;height:13px;border-radius:50%;background:${b.uses.includes(k)?`var(${PC[k]})`:'transparent'};border:2px solid var(${PC[k]})`})))])));}})[id]();}
+const TREES=[
+ ['House shrinks to a small navigator on select','corner map / bottom strip','264×162 mini-map dock','small navigator','all three ✓'],
+ ['Reject a tooltip over the room','dropped','dropped','hover-only dropped (touch, keys)','all three ✓'],
+ ['Tiger reflects activity, not a random walk','kept','kept + click to dispatch','optional walk, never the only signal','all three ✓'],
+ ['Studio opens on the fly-away pull-back','kept','kept','kept','all three ✓'],
+ ['Isometric / 3-D house','saved','saved','—','two saved it for later'],
+ ['One story carried through every room','—','—','the $84 claim','Codex’s gift'],
+ ['Events you click to send the tiger; a Rows drawer; real numbers from the branches','—','all three','—','Antigravity’s gift'],
+ ['Live room animations, four feeds into the workshop, two heavily varied takes','all three','two looks','—','Claude’s gift'],
+ ['Information never carried by motion alone','sound captions','contrast checks','tiger optional, text carries state','all three, different ways']];
+let storyT=[];
+function story(on=true){storyT.forEach(clearTimeout);storyT=[];S.storyMode=on;$('#storyBtn').setAttribute('aria-pressed',on);if(!on){hover(null);return;}
+  if(S.focus)close();const ids=R.parts.map(x=>x.id);let i=0;
+  const stop=()=>{if(!S.storyMode)return;if(i>=ids.length){S.storyMode=false;$('#storyBtn').setAttribute('aria-pressed',false);storyPeekEnd();return;}const id=ids[i++];
+    hover(id,'story');storyPeek(id,i);tiger.goto(id,false,()=>tiger.emote('$84',2200));storyT.push(setTimeout(stop,RM?4000:6500));};
+  stop();}
+function storyPeek(id,n){const st=R.story[id];const body=$('#peekBody');body.replaceChildren(h('div',{class:'bar-c'}),h('div',{style:'font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--c)',text:'FOLLOW THE $84 · '+P[id].name.toUpperCase()}),h('h2',{style:'font-size:19px',text:st.q}),h('p',{text:st.a}),h('div',{id:'story'},R.parts.map((p,j)=>h('i',{class:j<n?'on':''}))),h('div',{class:'go'},[h('button',{class:'chip',text:'Stop',onclick:()=>story(false)}),h('button',{class:'chip',text:'Open '+P[id].name,onclick:()=>{S.wantStory=true;story(false);open(id);}})]));$('#peekIdle').hidden=true;body.hidden=false;if(S.take==='b'){placeBubble(id);$('#peek').classList.add('show');}}
+function storyPeekEnd(){const body=$('#peekBody');body.replaceChildren(h('h2',{text:'One payment, five answers'}),h('p',{text:'The gate kept the right version, Derpish showed the arithmetic, Studio placed it, the Brain Carnival kept the losing reading with its reason, and the workshop made both reports agree. Pick any room to go deeper.'}),h('div',{class:'go'},[h('button',{class:'chip',text:'Again',onclick:()=>story(true)}),h('button',{class:'chip',text:'Done',onclick:()=>{hover(null);$('#peekIdle').hidden=false;body.hidden=true;}})]));}
+$('#storyBtn').addEventListener('click',()=>story(!S.storyMode));$('#storyBtn2').addEventListener('click',()=>story(true));
+$('#feed').addEventListener('click',e=>{const sp=e.target.closest('span[data-part]');if(!sp)return;const id=sp.dataset.part;tiger.goto(id,false,()=>tiger.emote('!'));hover(id,'feed');setTimeout(()=>{if(S.hover===id)hover(null);},4000);tone(NOTE[id],.06,'triangle',.03,'tiger sent to '+P[id].name);});
+function rowsDrawer(){document.body.classList.add('notes');renderWhy(true);}
+$('#rowsBtn').addEventListener('click',rowsDrawer);
+
+/* ---------------- designer notes + decision tree ---------------- */
+const CALLS2=[
+ ['R2-01','A reason to walk the house','One payment ($84, robot GW006210) answered five ways, as a "Follow the $84" tour the tiger walks','kept','Codex\u2019s story device makes the five parts one system instead of five feature tours; the tiger as guide is my saved fork C, now earned','Five separate tours (dropped: five datasets to learn)'],
+ ['R2-02','Depth inside a room','Tabs: The $84 here · Inside the room · Evidence','kept','Codex\u2019s overview → view → evidence ladder, with my room animations as the middle step','One long panel (dropped: my round 1 left empty space)'],
+ ['R2-03','Numbers','Only numbers read from the branches (PR 232 r3 scores, PR 284 coverage 157/201 and 203/363, PR 277 201/21/25)','kept','Antigravity used real figures; I checked each one against the rows before using it','Round 1\u2019s invented counters on the click views (dropped)'],
+ ['R2-04','Tiger control','Click any event in the activity strip to send the tiger; a status card says where it is going','kept','Antigravity\u2019s dispatch makes "reflects activity" something you can test; the card keeps state in text (Codex: never motion alone)','Tiger only autonomous (dropped)'],
+ ['R2-05','Data first, visibly','A Rows button opens the rows behind the page','kept','Antigravity\u2019s Rows drawer','Hide the data (dropped)'],
+ ['R2-06','Brain Carnival evidence','The three teams\u2019 trees side by side, convergence marked','kept','Will asked us to read our trees; where all three agree blind is a strong signal','Only my tree (dropped)'],
+ ['R2-07','Small screens','House above, card as a bottom sheet below 900 px','kept','Codex tested phones; mine had no plan','Desktop only (dropped)'],
+ ['R2-08','Density','Keep Antigravity\u2019s benches as the Evidence tab, not the first view','kept','Antigravity\u2019s rooms were rich but crowded and overflowed at 1440 px; evidence one click in keeps the first view calm','Everything on the first view (dropped)']
+];
+const CALLS=[
+ ['R1-01','House drawing','Cutaway dollhouse, side view','kept','Rooms read at a glance, floors make the attic/foundation story literal, easy hit areas','Isometric (saved: richer, but hit-testing and phone layout get hard; revisit for the desktop app) · top-down floor plan (dropped: loses the attic)'],
+ ['R1-02','What the tiger does','Goes where the system is busy, then acts there','kept','Fallout Shelter / The Sims: residents you can read the building from. The tiger becomes a status light with legs','Random wander (dropped: says nothing) · tour guide (saved: already fork C)'],
+ ['R1-03','Activity source','Simulated now, in the same event shape an install would emit (room, verdict, line, time)','kept','The page must be honest that it\u2019s a demo, and the install swaps in receipts/bus rows without a redesign','Read the live bus on the public page (dropped: privacy + nothing to show visitors)'],
+ ['R1-04','Hover box','A: fixed card on the right that types itself in · B: speech bubble from the tiger, anchored on the room','kept both','UX rule: two heavily varied takes; objects on the right (A) vs content where you look (B)','Cursor tooltip (dropped: covers the room you\u2019re pointing at)'],
+ ['R1-05','Shrink on select','A: house becomes a corner map, still clickable · B: house sinks to a bottom strip','kept both','The house stays the navigation (Will\u2019s must-have) while the part gets the screen','Fade the house out (dropped: breaks must-have 5)'],
+ ['R1-06','Workshop link to the house','Four coloured feeds under the ground, one per part','kept','Will: "we need all four parts to make the workshop". Mini Metro-style flow lines show it without words','One road (dropped: says nothing about the four parts)'],
+ ['R1-07','Studio click scene','The fly-away: one ordinary flow tile pulls back to the whole dashboard','kept','Will\u2019s newest flex (PR 145) + the Gearwell lead layer (PR 277) + calcs (PR 284) in one motion; underclaims then reveals','Static screenshot (dropped) · 3-D orbit (saved)'],
+ ['R1-08','Attic contents','Ferris wheel of the six archetypes + a string-light tree of choices','kept','Lit = followed, dim = dropped is readable by anyone; the wheel says "taking turns"','Roller coaster of PRs (saved) · crowd of agents (dropped: too busy at this size)'],
+ ['R1-09','Derpish room','A chalkboard sentence and a press that prints four languages, then "all agree"','kept','The whole idea in one picture: words are the source, outputs are checked copies','A code editor (dropped: looks like every IDE)'],
+ ['R1-10','Core room','Chute, gate lamp, tall shelf and a hold tray','kept','Admit / hold / refuse are physical places; the hold tray makes "held, not guessed" visible','A database cylinder (dropped: generic)'],
+ ['R1-11','Sound','Off until you turn it on, remembered, each sound captioned','kept','Gamer check + accessibility','Ambient music (saved for the Lantern take)'],
+ ['R1-12','Content','Rows (JSON block here; CSV + pagekit in the real build)','kept','Data first, code last','Copy written inline in the markup (dropped)']
+];
+const WHY={
+ home:['The front page is one screen: toolbar, the house, a hover box and a thin activity strip. Nothing scrolls.','Pointing at a room or a toolbar button lights BOTH (must-have 3), so the toolbar teaches the house and the house teaches the toolbar.','Numbers 1-5 open rooms; Esc comes back. The address changes (#studio), so Back works and rooms can be linked.'],
+ core:['The gate is drawn as three lanes that never disappear, so "held" reads as normal, not as an error.','The receipt under the animation is the same thing the real console shows.'],
+ derpish:['Cards light one by one as each language agrees with the interpreter; the toggle shows High Derpish.','Code samples are illustrative, not the real generated output (that is what the reader page shows).'],
+ studio:['Opens zoomed on an ordinary flow, then pulls back: underclaim first, then the reveal (P73).','Numbers shown (201 robots, 21 tables, 25 measures, 314 functions) come from PRs 277 and 284; 284 is still under review, so the page says "landing now".'],
+ carnival:['The tree grows branch by branch; pointing at a bulb shows the plain-English reason, in the thought bubble on the right.','The example is a stand-in for the Groovy synth brief; the real page reads calls.csv.'],
+ workshop:['Each build carries four dots: which parts it needed. Enterprise and Groovy need all four.']
+};
+function renderWhy(rows){const w=$('#why');const k=S.focus||'home';if(rows){w.replaceChildren(h('h2',{text:'Rows behind this page'}),h('p',{text:'In the real build these are CSV rows filled in by the page builder; here they sit in one JSON block you can read.'}),...['story','parts','builds'].map(n=>h('div',{},[h('h4',{text:n+' ('+(Array.isArray(R[n])?R[n].length:Object.keys(R[n]).length)+' rows)'}),h('pre',{class:'mono',style:'white-space:pre-wrap;font-size:10.5px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px',text:JSON.stringify(R[n],null,1).slice(0,2400)})])),h('button',{class:'chip',text:'Back to the notes',onclick:()=>renderWhy()}));return;}w.replaceChildren(h('h2',{text:'Why it looks like this'}),h('div',{style:'color:var(--muted);font-size:12px',text:'Claude · round 2 best-of · take '+S.take.toUpperCase()}),h('h4',{text:k==='home'?'Front page':P[k].name}),...WHY[k].map(t=>h('p',{text:t})),
+ h('h4',{text:'Gamer check'}),h('p',{text:'Checked against Fallout Shelter (cutaway rooms, residents show activity), The Sims (needs-driven autonomy), Animal Crossing (ambient life, soft chimes), Stardew Valley (item tooltips), Mini Metro (flow lines), Hades (menu feedback, restrained juice) and Little Computer People (the living screensaver it descends from). Every hover and click answers within 100 ms; sound is optional and captioned; reduced motion stops every loop and the tiger jumps instead of walking.'}),
+ h('h4',{text:'Usability'}),h('p',{text:'Fitts: the toolbar targets are big pills along the top edge. Nielsen: system status in the activity strip; user control via Esc, Back and the always-visible house; recognition over recall, as every room is labelled in words.'}),
+ h('h4',{text:'Round 2 calls (best of three)'}),h('table',{},[h('tr',{},['id','call','chose','','why','instead'].map(x=>h('th',{text:x}))),...CALLS2.map(r=>h('tr',{},r.map((x,i)=>h('td',{text:x,class:i===3?'k':''}))))]),
+ h('h4',{text:'Where the three blind takes agreed'}),h('table',{},TREES.map(r=>h('tr',{},[h('td',{text:r[0]}),h('td',{text:r[4],class:r[4].startsWith('all')?'k':'s'})]))),
+ h('h4',{text:'My round 1 tree'}),
+ h('table',{},[h('tr',{},['id','call','chose','','why','instead'].map(x=>h('th',{text:x}))),...CALLS.map(r=>h('tr',{},r.map((x,i)=>h('td',{text:x,class:i===3?(x.startsWith('kept')?'k':x==='dropped'?'d':'s'):''}))))]));}
+renderWhy();
+
+setTake(S.take);setSound(S.sound);
+const start=location.hash.slice(1);if(P[start])open(start,false);
+window.ETM={open,close,hover,setTake,inside,closeInside};
+})();
+</script>
+</body>
+</html>

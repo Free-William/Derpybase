@@ -1,0 +1,13 @@
+node,call,chose,outcome,why,instead,by
+R1-01,House drawing,"Cutaway dollhouse, side view",kept,"Rooms read at a glance; floors make attic/foundation literal; easy hit areas","Isometric (saved: hit-testing + phone layout harder; revisit for desktop app); top-down plan (dropped: loses the attic)",claude
+R1-02,What the tiger does,"Goes where the system is busy, then acts there",kept,"Fallout Shelter / The Sims: the tiger becomes a status light with legs","Random wander (dropped: says nothing); tour guide (saved: fork C)",claude
+R1-03,Activity source,"Simulated, in the event shape an install would emit (room, verdict, line, time)",kept,"Honest demo; install swaps in receipts/bus rows without redesign","Live bus on public page (dropped: privacy)",claude
+R1-04,Hover box,"A: fixed right card that types in; B: tiger speech bubble anchored on the room",kept both,"Two heavily varied takes (UX rule); objects on the right vs content where you look","Cursor tooltip (dropped: covers the room)",claude
+R1-05,Shrink on select,"A: corner map, still clickable; B: bottom strip",kept both,"House stays the navigation while the part gets the screen","Fade the house out (dropped: breaks must-have 5)",claude
+R1-06,Workshop link,"Four coloured feeds under the ground, one per part",kept,"Will: all four parts make the workshop; Mini Metro flow lines say it without words","One road (dropped)",claude
+R1-07,Studio click scene,"Fly-away: one ordinary flow tile pulls back to the dashboard",kept,"PR 145 + Gearwell lead layer (PR 277) + calcs (PR 284) in one motion; underclaim then reveal","Static screenshot (dropped); 3-D orbit (saved)",claude
+R1-08,Attic contents,"Ferris wheel of six archetypes + string-light tree of choices",kept,"Lit = followed, dim = dropped reads for anyone","Roller coaster of PRs (saved); agent crowd (dropped: too busy)",claude
+R1-09,Derpish room,"Chalkboard sentence + press printing four languages, then all agree",kept,"Words are the source, outputs are checked copies","Code editor (dropped: every IDE)",claude
+R1-10,Core room,"Chute, gate lamp, tall shelf, hold tray",kept,"Admit/hold/refuse as places; held-not-guessed visible","Database cylinder (dropped: generic)",claude
+R1-11,Sound,"Off until turned on, remembered, captioned",kept,"Gamer check + accessibility","Ambient music (saved for Lantern)",claude
+R1-12,Content,"Rows (JSON block in mockup; CSV + pagekit in real build)",kept,"Data first, code last","Inline copy (dropped)",claude

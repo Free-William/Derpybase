@@ -108,6 +108,11 @@ jobs:
         run: |
           python -m unittest modules/process-log/flows/test_flows.py
           python modules/process-log/flows/flows.py check
+      - name: Work-then-check trial kit (score.py, sieve.py, rows/examples.csv, deliberate breaks)
+        run: |
+          python -m unittest modules/process-log/findings/work-then-check/test_work_then_check.py
+          python modules/process-log/findings/work-then-check/sieve.py --check-rows
+          python tools/mutate/run.py modules/process-log/findings/work-then-check
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
         env:

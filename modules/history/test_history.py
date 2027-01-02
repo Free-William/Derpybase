@@ -304,6 +304,40 @@ class Views(unittest.TestCase):
 
 
 
+class FetchTest(unittest.TestCase):
+    """The refresh is incremental and keeps the other series: a closed pull request keeps its row, an open one
+    is asked about again, and the first series is never touched by a refresh of the second."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        for f in os.listdir(h.ROWS):
+            if f.endswith('.csv'):
+                shutil.copy(os.path.join(h.ROWS, f), self.d)
+        h.wr(os.path.join(self.d, 'prs.csv'), h.PR_HEAD, [
+            {'series': '1', 'pr': 7, 'title': 'old', 'opened': '2026-12-01T00:00:00Z', 'merged': '', 'closed': ''},
+            {'series': '2', 'pr': 1, 'title': 'kept', 'opened': '2026-12-28T02:00:00Z', 'merged': '2026-12-28T03:00:00Z',
+             'closed': '2026-12-28T03:00:00Z', 'ci_passed': 9}])
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def pr(self, n, closed=None, merged=None):
+        return {'number': n, 'title': 'pr %d' % n, 'body': '', 'created_at': '2026-12-29T00:00:00Z', 'closed_at': closed,
+                'merged_at': merged, 'head': {'ref': 'claude/x', 'sha': 'abc'}}
+
+    def test_incremental_and_series_safe(self):
+        asked = []
+        got = [self.pr(1, '2026-12-28T03:00:00Z', '2026-12-28T03:00:00Z'), self.pr(2)]
+        h.fetch(self.d, lister=lambda repo: got, ci=lambda sha: (3, 0), reviews=lambda n: asked.append(n) or (1, 0))
+        rows = {(r['series'], r['pr']): r for r in h.rd('prs', self.d)}
+        self.assertEqual(asked, [2])                      # the closed, unchanged one isn't asked about again
+        self.assertEqual(rows[('2', '1')]['ci_passed'], '9')
+        self.assertEqual(rows[('2', '2')]['ci_passed'], '3')
+        self.assertEqual(rows[('1', '7')]['title'], 'old')  # the first series is untouched
+        self.assertEqual(h.pr_label(rows[('1', '7')]), 'old-7')
+        self.assertEqual(h.pr_ref(rows[('2', '2')]), 'pr:2')
+        self.assertGreaterEqual(h.as_of(self.d), '2026-12-29T00:00:00Z')
+
+
 class RecoverTest(unittest.TestCase):
     def test_every_net_counts_from_its_rows(self):
         vs = h.recover_rows()

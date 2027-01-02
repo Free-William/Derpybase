@@ -705,6 +705,15 @@ td:has(>.stpart){white-space:nowrap}
 @keyframes xfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.view.xfade{animation:none}}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
+/* the donut: ring in its own viewBox, legend as HTML beside it (vizPie); every slice is named, colours from the theme */
+.pie-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pie-wrap>svg{flex:0 1 210px;min-width:130px;max-width:230px;height:auto}
+.pie-leg{flex:1 1 200px;list-style:none;margin:0;padding:0;font-size:12.5px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;min-width:0}
+.pie-leg li{display:flex;align-items:center;gap:8px;min-width:0}
+.pie-leg i{flex:none;width:11px;height:11px;border-radius:2px}
+.pie-leg span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.pie-leg b{flex:none;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.pie-wrap .pie-tot{fill:var(--ink)}.pie-wrap .pie-sub{fill:var(--muted)}
 /* DERPYBase Studio chart engine styles (viz/viz.js). Embedded into studio.html by embed.py. */
 .vizbar{display:block;margin:10px 0 6px}
 .vpick{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:8px 36px 8px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
@@ -9674,7 +9683,9 @@ function cyMount(host){
   window.__cy = cy;
 }
 function vizPie(D){
-  const W = 800, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
+  // the ring is drawn in its own small viewBox; the legend is HTML beside it, so it keeps its size in a small tile
+  // (drawn inside an 800-wide viewBox it shrank with the tile, the 11px label rule enlarged it, and overlapping rows hid)
+  const W = 320, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
   const items = D.rows.map((r,i) => ({k:r.kv[0], v:Math.max(0, r.v), i})).sort((a,b)=>b.v-a.v);
   const T = items.reduce((a,x)=>a+x.v,0) || 1; let a0 = -Math.PI/2;
   let g = `<svg viewBox="0 0 ${W} ${H}">`;
@@ -9685,9 +9696,9 @@ function vizPie(D){
     g += `<path d="M${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${large} 0 ${x3},${y3} Z" fill="${colorFor(D.dims[0], it.k, j)}" stroke="#fff" stroke-width="1.5"><title>${esc(lab(D.dims[0],it.k))}: ${fmt(D.meas,it.v)} (${(100*it.v/T).toFixed(1)}%)</title></path>`;
     a0 = a1;
   });
-  g += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="18" font-weight="700">${fmt(D.meas, T)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11" fill="#777">${esc(FB[D.meas].name)}</text>`;
-  items.slice(0, 12).forEach((it, j) => { g += `<rect x="330" y="${30+j*20}" width="11" height="11" rx="2" fill="${colorFor(D.dims[0], it.k, j)}"/><text x="348" y="${40+j*20}" font-size="12">${esc(lab(D.dims[0],it.k))}</text><text x="${W-20}" y="${40+j*20}" font-size="12" text-anchor="end" fill="#555">${fmt(D.meas,it.v)} · ${(100*it.v/T).toFixed(1)}%</text>`; });
-  return g + '</svg>';
+  g += `<text class="pie-tot" x="${cx}" y="${cy-4}" text-anchor="middle" font-size="18" font-weight="700">${fmt(D.meas, T)}</text><text class="pie-sub" x="${cx}" y="${cy+14}" text-anchor="middle" font-size="11">${esc(FB[D.meas].name)}</text>`;
+  const leg = items.map((it, j) => `<li><i style="background:${colorFor(D.dims[0], it.k, j)}"></i><span>${esc(lab(D.dims[0],it.k))}</span><b>${fmt(D.meas,it.v)} · ${(100*it.v/T).toFixed(1)}%</b></li>`).join('');
+  return `<div class="pie-wrap">${g}</svg><ul class="pie-leg">${leg}</ul></div>`;
 }
 function nest(D){
   const root = {name:'All', v:0, ch:new Map()};

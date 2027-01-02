@@ -1,0 +1,11 @@
+feed,label,about
+CCLF1,Hospital claim,"Medicare Part A institutional claim (CCLF1 header)"
+CCLF2,Hospital claim line,"Medicare Part A revenue centre lines (CCLF2)"
+CCLF5,Doctor claim,"Medicare Part B physician claim (CCLF5)"
+CCLF6,Equipment claim,"Medicare durable medical equipment claim (CCLF6)"
+CCLF7,Pharmacy claim,"Medicare Part D prescription event (CCLF7)"
+CCLF8,Medicare enrollment,"Beneficiary demographics (CCLF8)"
+CCLF9,Medicare id crosswalk,"Old and new Medicare ids (CCLF9)"
+MCD_CLAIMS,Medicaid claim,"The state's Medicaid claims file"
+MCD_ROSTER,State roster,"The state's 834 enrollment roster"
+CMS_RISK,CMS risk file,"The risk score CMS reported"

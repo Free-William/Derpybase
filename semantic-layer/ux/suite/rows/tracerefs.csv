@@ -1,0 +1,9 @@
+order,pattern,replace,about
+1,"([Cc])laim [BD]\|[0-9A-Z]{11,12}\|(\d{4}-\d\d-\d\d)\|[^|\s]*\|\d+\|([A-Z0-9]+)\|?","$1laim of $2 ($3)","A Medicare claim key (file letter, Medicare id, from, through, provider, code) reads as its service day and code"
+1,"[BD]\|[0-9A-Z]{11,12}\|(\d{4}-\d\d-\d\d)\|[^|\s]*\|\d+\|([A-Z0-9]+)\|?","the claim of $1 ($2)","The same key on its own"
+2,"claim:(MC\d+)\|\d+","Medicaid claim $1","A Medicaid claim key with its line number"
+3,"(MC\d+)\|\d+","$1","A Medicaid claim key: the line number is noise here"
+4,"claim:(\d{14})","claim $1","A hospital claim id, without the store's prefix"
+5,"member:(\d+)","member $1","A member key, without the store's prefix"
+6,"paid (?:was |is now )?(\d+\.\d\d)","paid $$$1","Money reads as money"
+7,"changed it to (\d+\.\d\d)","changed it to $$$1","Money reads as money"

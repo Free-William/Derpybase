@@ -249,6 +249,8 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks b35-desk-entry/direct
 - forks c91-retry-days/start
 - forks savant-context/phrase-weight
+- forks savant-context/meaning-word-vectors
+- forks savant-context/meaning-box-model
 - forks archetype-count/five
 
 ## Standing dares

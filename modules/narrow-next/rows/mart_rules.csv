@@ -1,6 +1,6 @@
 rule,keeps_or_drops,when,why_text
 M1,keep,the field's signal fired in the profile,It's what makes this set different
-M2,keep,the field is a key or the time field,Every question needs it
+M2,keep,the key or count or time field after rights and before fixed or constant drops,Every question needs it
 M3,keep,a measure with coverage_in_set >= 50%,The set has values for it
 M4,drop,the field has one value across the whole set,Constant inside the set: every answer would be the same (shown once on the mart's page instead)
 M5,drop,coverage_in_set < 5%,Almost nobody in the set has it

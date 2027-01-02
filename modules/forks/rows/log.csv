@@ -3224,6 +3224,76 @@ at,by,item,attr,value
 2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,chose,fixed
 2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,why,Daily choices can strand water. A change costing two unmet units erases every gain on this grid.
 2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,status,chosen
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format,ask,What shape does an AI extract of the semantic layer take?
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format,where,branch:claude/ai-extracts
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format,stakes,reversible
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format,status,open
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format/lines,label,"Plain lines from row templates (rows/lines.csv), one id per line, markdown headings"
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format/lines,depth,built
+2026-12-31T21:27:01Z,claude/ai-extracts,fork:ai-extract-format/lines,evidence,modules/ai-extract/trials/r1
+2026-12-31T21:27:02Z,claude/ai-extracts,fork:ai-extract-format/json,label,The same rows as one JSON document
+2026-12-31T21:27:02Z,claude/ai-extracts,fork:ai-extract-format/json,depth,sketched
+2026-12-31T21:27:02Z,claude/ai-extracts,fork:ai-extract-format/values-inline,label,"Values (actual labels and pre-computed answers) inside the extract, no SQL"
+2026-12-31T21:27:02Z,claude/ai-extracts,fork:ai-extract-format/values-inline,depth,sketched
+2026-12-31T21:27:03Z,claude/ai-extracts,fork:ai-extract-format,chose,lines
+2026-12-31T21:27:03Z,claude/ai-extracts,fork:ai-extract-format,why,"Readable by any model and by a person, ids citable as written; Haiku went 12/18 to 17/18 with it on r1"
+2026-12-31T21:27:03Z,claude/ai-extracts,fork:ai-extract-format,status,chosen
+2026-12-31T21:27:03Z,claude/ai-extracts,fork:ai-extract-format/lines,verdict,chosen
+2026-12-31T21:27:03Z,claude/ai-extracts,fork:ai-extract-format/json,verdict,saved
+2026-12-31T21:27:03Z,claude/ai-extracts,fork:ai-extract-format/json,revisit_if,If a small model parses JSON contexts better than lines on the box runs
+2026-12-31T21:27:04Z,claude/ai-extracts,fork:ai-extract-format/values-inline,verdict,saved
+2026-12-31T21:27:04Z,claude/ai-extracts,fork:ai-extract-format/values-inline,revisit_if,If a model can't write SQL at all (very small models): pre-computed answer rows instead of a query
+2026-12-31T21:27:04Z,claude/ai-extracts,fork:ai-extract-scope,ask,"Task-scoped extract per recipe, or the whole layer every time?"
+2026-12-31T21:27:04Z,claude/ai-extracts,fork:ai-extract-scope,where,branch:claude/ai-extracts
+2026-12-31T21:27:04Z,claude/ai-extracts,fork:ai-extract-scope,stakes,reversible
+2026-12-31T21:27:04Z,claude/ai-extracts,fork:ai-extract-scope,status,open
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/recipe,label,Task-scoped recipes with a byte budget
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/recipe,depth,built
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/recipe,evidence,modules/ai-extract/trials/r1
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/full,label,Whole layer as one extract
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/full,depth,built
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/full,evidence,modules/ai-extract/trials/r1
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope,chose,recipe
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope,why,"Same score as full on Haiku and Sonnet (17/18 r1, 18/18 r2) at about half the bytes; small models need the budget"
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope,status,chosen
+2026-12-31T21:27:05Z,claude/ai-extracts,fork:ai-extract-scope/recipe,verdict,chosen
+2026-12-31T21:27:06Z,claude/ai-extracts,fork:ai-extract-scope/full,verdict,saved
+2026-12-31T21:27:06Z,claude/ai-extracts,fork:ai-extract-scope/full,revisit_if,If box runs show a small model losing questions only because the recipe left a section out
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget,ask,"When an extract is over budget, what goes first?"
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget,where,branch:claude/ai-extracts
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget,stakes,reversible
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget,status,open
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget/shrink-then-drop,label,"Compact field lines first, then drop sections by drop_order, recipe can protect sections"
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget/shrink-then-drop,depth,built
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget/shrink-then-drop,evidence,modules/ai-extract/rows/sections.csv
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget/drop-only,label,Drop whole sections only
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget/drop-only,depth,tried
+2026-12-31T21:27:07Z,claude/ai-extracts,fork:ai-extract-budget/drop-only,result,Cohorts lost its key flags at 12 KB
+2026-12-31T21:27:08Z,claude/ai-extracts,fork:ai-extract-budget,chose,shrink-then-drop
+2026-12-31T21:27:08Z,claude/ai-extracts,fork:ai-extract-budget,why,Key flags and holds are the point of some recipes; field provenance lines are the cheapest thing to lose
+2026-12-31T21:27:08Z,claude/ai-extracts,fork:ai-extract-budget,status,chosen
+2026-12-31T21:27:08Z,claude/ai-extracts,fork:ai-extract-budget/shrink-then-drop,verdict,chosen
+2026-12-31T21:27:08Z,claude/ai-extracts,fork:ai-extract-budget/drop-only,verdict,data
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format,ask,"What file holds the main semantic layer that every extract (AI, Tableau, Power BI) is a projection of?"
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format,where,branch:claude/ai-extracts
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format,stakes,costly
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format,status,open
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format/tall-parquet,label,"One tall Parquet file (kind, id, attr, value) for the layer + one Parquet per data table, sha of the rows in the file's key-value metadata"
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format/tall-parquet,depth,built
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format/tall-parquet,evidence,modules/ai-extract/out/layer-tall.csv
+2026-12-31T21:29:49Z,claude/ai-extracts,fork:layer-pack-format/tall-parquet,result,"Gearwell lite: 991 layer rows in 17 KB, layer plus all data 1.25 MB"
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format/wide-parquet,label,"One Parquet file per row kind (fields.parquet, rules.parquet, ...)"
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format/wide-parquet,depth,sketched
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format/derp,label,Our own .derp container (zip of rows + data + signatures)
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format/derp,depth,named
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format,chose,tall-parquet
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format,why,"Will (12-31): use Parquet if it all fits. It does: tall rows are the DERPYBase shape, any engine reads them, new kinds need no new files"
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format,status,chosen
+2026-12-31T21:29:50Z,claude/ai-extracts,fork:layer-pack-format/tall-parquet,verdict,chosen
+2026-12-31T21:29:51Z,claude/ai-extracts,fork:layer-pack-format/derp,verdict,saved
+2026-12-31T21:29:51Z,claude/ai-extracts,fork:layer-pack-format/derp,revisit_if,"If a pack needs signatures, several layers in one file, or things Parquet metadata can't carry"
+2026-12-31T21:29:51Z,claude/ai-extracts,fork:layer-pack-format/wide-parquet,verdict,saved
+2026-12-31T21:29:52Z,claude/ai-extracts,fork:layer-pack-format/wide-parquet,revisit_if,If a BI tool's importer wants one table per object type
 2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,ask,Which normalizers may say two values are one?
 2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,where,branch:claude/relate
 2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,stakes,reversible

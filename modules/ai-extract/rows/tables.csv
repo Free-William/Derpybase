@@ -1,0 +1,10 @@
+id,file,view,grain,key,about
+gw-member,gw-member.csv,gw_member,one row per member,member,"The dimension every other table meets on: segment, county, status, newest risk, everything paid 2022 to 2026"
+gw-month,gw-month.csv,gw_month,one row per member and covered month,member|month,"The star's fact: what the plan paid each covered month, split by setting. Months 2022-01 to 2026-11"
+gw-year,gw-year.csv,gw_year,one row per member and year,member|year,"Risk score, frailty, chronic conditions and use per member and year: its own grain"
+gw-stays,gw-stays.csv,gw_stays,one row per hospital stay,member|admitted,"Hospital stays with transfers merged: reason, days, way in, back within 30 days"
+gw-facts,gw-facts.csv,gw_facts,one row per member and fact,member|kind|fact,"The tall side: chronic conditions, risk factors (HCCs), care events, risk tiers, frailty, with years seen"
+gw-family,gw-family.csv,gw_family,one row per member and relative (each pair listed both ways),member|relative,Relatives who are also members: a network
+gw-care,gw-care.csv,gw_care,one row per member and care-team role,member|role,"Each member's primary care doctor, home hospital and nursing home"
+gw-trail,gw-trail.csv,gw_trail,one row per event in a member's data history,member_id|learned|ref,"Lineage receipts: where every value came from (feed, file, line), what changed after the fact, what the gate held and why"
+gw-suspects,gw-suspects.csv,gw_suspects,one row per member worth a closer look,member_id,"Counts of reality flags, gate holds, after-the-fact changes and planted tests per member"

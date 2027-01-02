@@ -1,0 +1,18 @@
+{"q": "Q01", "sql": "SELECT SUM(paid) FROM gw_month WHERE year = 2025", "answer": "", "cites": ["gw-month.paid", "gw-month.year", "R01"], "refuse": ""}
+{"q": "Q02", "sql": "SELECT SUM(paid) * 1.0 / SUM(member_month) FROM gw_month WHERE year = 2025", "answer": "", "cites": ["gw-month.paid", "gw-month.member_month", "R03"], "refuse": ""}
+{"q": "Q03", "sql": "SELECT SUM(paid) + SUM(drugs) FROM gw_month WHERE year = 2024", "answer": "", "cites": ["gw-month.paid", "gw-month.drugs", "R01"], "refuse": ""}
+{"q": "Q04", "sql": "SELECT AVG(risk_score) FROM gw_year WHERE year = 2026", "answer": "", "cites": ["gw-year.risk_score", "R02"], "refuse": ""}
+{"q": "Q05", "sql": "SELECT SUM(admissions) * 1000.0 / SUM(member_months) FROM gw_year WHERE year = 2025", "answer": "", "cites": ["gw-year.admissions", "gw-year.member_months", "R04"], "refuse": ""}
+{"q": "Q06", "sql": "SELECT AVG(CASE WHEN readmitted = 'Back within 30 days' THEN 1.0 ELSE 0.0 END) FROM gw_stays WHERE EXTRACT(YEAR FROM admitted) = 2025", "answer": "", "cites": ["gw-stays.readmitted", "gw-stays.admitted", "R11"], "refuse": ""}
+{"q": "Q07", "sql": "SELECT AVG(days) FROM gw_stays WHERE reason = 'Pneumonia'", "answer": "", "cites": ["gw-stays.reason", "gw-stays.days", "R13"], "refuse": ""}
+{"q": "Q08", "sql": "", "answer": "", "cites": ["R07", "gw-month.paid"], "refuse": "Not recorded: gw-month runs 2022-01 to 2026-11 (R07). December 2026 is still in run-out and has no month row, so there is no paid figure for it. Not estimated."}
+{"q": "Q09", "sql": "SELECT COUNT(*) FROM gw_member WHERE member IN (SELECT member FROM gw_facts WHERE kind = 'Chronic condition' AND fact = 'Heart Failure and Non-Ischemic Heart Disease' AND recency = 'Current')", "answer": "", "cites": ["flag:gw-chf-now", "R05"], "refuse": ""}
+{"q": "Q10", "sql": "SELECT SUM(paid) FROM gw_month WHERE year = 2026 AND member IN (SELECT member FROM gw_family WHERE relative_hospital = 'Was in hospital' AND state = 'Active')", "answer": "", "cites": ["flag:gw-relative-hosp", "gw-month.paid", "R05"], "refuse": ""}
+{"q": "Q11", "sql": "SELECT COUNT(*) FROM gw_family WHERE member < relative", "answer": "", "cites": ["gw-family.links", "R06"], "refuse": ""}
+{"q": "Q12", "sql": "SELECT SUM(paid) * 1.0 / SUM(member_month) FROM gw_month WHERE year = 2026 AND member IN (SELECT member FROM gw_facts WHERE kind = 'Risk factor (HCC)' AND last_seen >= 2026)", "answer": "", "cites": ["flag:gw-hcc-2026", "gw-month.paid", "R03", "R05"], "refuse": ""}
+{"q": "Q13", "sql": "SELECT home_hospital FROM gw_member GROUP BY home_hospital ORDER BY COUNT(*) DESC LIMIT 1", "answer": "", "cites": ["gw-member.home_hospital"], "refuse": ""}
+{"q": "Q14", "sql": "", "answer": "", "cites": ["R10", "flag:gw-chf-now"], "refuse": "Not recorded: the layer has no household income field (R10). Heart failure membership is recorded (flag:gw-chf-now), but income is not, so no average can be given."}
+{"q": "Q15", "sql": "SELECT COUNT(*) FROM gw_trail WHERE stage = 'gate' AND kind = 'held' AND status = 'hold' AND ref = 'HOLD-DATES'", "answer": "30", "cites": ["HOLD-DATES", "R08"], "refuse": ""}
+{"q": "Q16", "sql": "SELECT file FROM gw_trail WHERE member_id = 'GW006210' AND feed = 'MCD_ROSTER' AND stage = 'stage' AND kind = 'arrived' ORDER BY learned LIMIT 1", "answer": "", "cites": ["S8", "gw-trail.file", "R09"], "refuse": ""}
+{"q": "Q17", "sql": "SELECT COALESCE(SUM(changed_after_the_fact), 0) FROM gw_suspects WHERE member_id = 'GW005558'", "answer": "", "cites": ["gw-suspects.changed_after_the_fact", "R09"], "refuse": ""}
+{"q": "Q18", "sql": "SELECT COUNT(DISTINCT member_id) FROM gw_trail WHERE stage = 'gate' AND kind = 'held' AND status = 'hold'", "answer": "", "cites": ["R08", "gw-trail.status"], "refuse": ""}

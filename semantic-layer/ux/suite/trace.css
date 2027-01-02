@@ -204,3 +204,5 @@ body.trace-min[data-side=right] .trace.dock-min{right:var(--panel) !important}
 .trtools button{white-space:nowrap}
 .trroad .trchip.key b{color:var(--ink);text-shadow:none}
 .trace:focus{outline:none}.trace:focus-visible{box-shadow:0 0 0 3px rgba(217,154,58,.55),0 18px 60px rgba(0,0,0,.28)}
+/* after the header rework: the take, opening, spin, ask and dock groups wrap instead of running off the pane */
+.trbar .trtools{flex-wrap:wrap;row-gap:6px;justify-content:flex-end}

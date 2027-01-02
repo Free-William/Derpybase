@@ -20,4 +20,4 @@ asks.py,"if actual_sha != payload.get(""pinned_sha256""):","if False:",ignores t
 asks.py,"if ""summary"" in payload and ""events"" not in payload:","if False:",ignores aggregate-only membership hold control
 asks.py,"if rid in rejected_set:","if False:",drops explicit rule rejection during answer resolution
 asks.py,"prior_is_legacy_ambiguous = bool(","prior_is_legacy_ambiguous = False and bool(",skips legacy none_fit ambiguous provenance review hold
-asks.py,"before_require_review = bool(prior_had_explicit_rejection and not prior_rule)","before_require_review = False",auto-settles new candidates after explicit rejection without review
+asks.py,"before_require_review = bool((prior_had_explicit_rejection or conflict) and not prior_rule)","before_require_review = bool(conflict and not prior_rule)",auto-settles new candidates after explicit rejection without review

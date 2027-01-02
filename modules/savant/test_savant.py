@@ -208,6 +208,31 @@ def test_bridge_end_to_end_through_bi_improve():
     assert not any(r["origin"] == "savant" and r["status"] == "approved" for r in rows)
 
 
+def test_sqlite_sample_takes_scan_prefix():
+    import sqlite3
+    from unittest.mock import patch
+
+    path = os.path.join(TMP, "prefix.db")
+    connect = sqlite3.connect
+    con = connect(path)
+    try:
+        con.execute("create table items (id integer primary key, label text)")
+        con.executemany("insert into items values (?, ?)", [(1, "a"), (2, "b"), (3, "c")])
+        con.commit()
+    finally:
+        con.close()
+
+    def reverse_random_order(*args, **kwargs):
+        # Make random sorting observably different on every run, even for three rows.
+        con = connect(*args, **kwargs)
+        con.create_function("random", 0, iter([3, 2, 1]).__next__)
+        return con
+
+    with patch.object(sqlite3, "connect", reverse_random_order):
+        table = savant.from_sqlite(path, sample=2)["tables"][0]
+    assert [c["values"] for c in table["columns"]] == [["1", "2"], ["a", "b"]]
+
+
 def test_sqlite_sample_keeps_rows_aligned_read_only_and_quotes_names():
     import sqlite3
     path = os.path.join(TMP, "nulls.db")

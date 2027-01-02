@@ -34,6 +34,7 @@ handover.py,"            elif k == ""type"":","            elif k == ""kind"":",
 handover.py,"               ""bus"": v[""digest""]}","               ""bus"": """"}","the kit: ""bus"": v[""digest""]}"
 handover.py,"    files[""DERPY.md""] = essentials(playbook)",    pass,"the kit: files[""DERPY.md""] = essentials(playbook)"
 handover.py,"            for p in playbook if p[""id""].startswith(""U"")] + [""""]","            for p in playbook if p[""id""].startswith(""P0"")] + [""""]","the kit: for p in playbook if p[""id""].startswith(""U"")] + [""""]"
+handover.py,"            if a[""archetype""] in live:","            if a[""archetype""] in sorted(live)[:3]:","the kit: if a[""archetype""] in live:"
 handover.py,"            if a[""archetype""] in live:","            if False:","the kit: locked archetypes rendered from modules/archetypes/rows"
 handover.py,"    out += [""## Operational triggers (IF -> DO / NEVER)"", """"]","    out += []","C28: operational triggers heading rendered into DERPY.md"
 handover.py,"    core = core.split("";"")[0].split("". "")[0].split("":"")[0].strip().rstrip("".,;:"") + "".""","    core = w","C28: short_why_brief trims after semicolon"

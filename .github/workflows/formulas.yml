@@ -5,6 +5,7 @@ on:
   push:
     branches: [master]
     paths: ["semantic-layer/ux/suite/semantic.js", "semantic-layer/ux/suite/rows/functions.csv", "semantic-layer/ux/suite/checks/**", ".github/workflows/formulas.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 

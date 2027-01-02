@@ -1,0 +1,7 @@
+line,label,measure,why
+c1,Control you turned most,top_control,"From the edit rows: the bind with the most set edits"
+c2,Notes you drew,notes_added,"add edits on the notes table"
+c3,Notes you took out,notes_removed,"del edits on the notes table"
+c4,Changes in all,edits,"every edit row, undo included"
+c5,Minutes playing,play_minutes,"time with the transport running"
+c6,Loudness of the song now,lufs,"integrated loudness of a fresh render (BS.1770 gating)"

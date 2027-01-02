@@ -1,0 +1,50 @@
+param,min,max,unit,curve,choices,why
+song.tempo,30,300,bpm,lin,,Rivet's break test runs both ends
+song.swing,50,75,%,lin,,50 is straight; 67 is triplet swing
+inst.wave,,,,choice,sine|triangle|sawtooth|square,Four oscillator shapes the browser has built in
+inst.cutoff,40,12000,Hz,log,,Ears hear frequency on a log scale
+inst.res,0,24,Q,lin,,
+inst.attack,0.001,2,s,log,,
+inst.decay,0.01,2,s,log,,
+inst.sustain,0,1,,lin,,
+inst.release,0.01,4,s,log,,
+inst.lfo_rate,0.05,20,Hz,log,,
+inst.lfo_depth,0,2000,Hz,lin,,LFO moves the cutoff by this much
+inst.octave,-2,2,oct,choice,-2|-1|0|1|2,
+inst.detune,0,50,cents,lin,,A second oscillator this far apart thickens the sound
+strip.gain,0,1.2,,lin,,
+strip.pan,-1,1,,lin,,
+strip.low,-12,12,dB,lin,,
+strip.mid,-12,12,dB,lin,,
+strip.high,-12,12,dB,lin,,
+strip.rev,0,1,,lin,,Send to the shared reverb
+strip.dly,0,1,,lin,,Send to the shared delay
+strip.mute,0,1,,bool,,
+strip.solo,0,1,,bool,,
+play.bend,-2,2,st,lin,,Springs back to 0
+play.mod,0,1,,lin,,Adds vibrato to every synth
+play.ribbon,0,1,,lin,,Sweeps the focused synth's cutoff while touched
+play.xfade,-1,1,,lin,,Blends the reverb and delay returns
+song.meter,,,,choice,4/4|3/4|6/8|7/8,Steps per bar follow the meter
+song.groove,,,,choice,straight|mpc|laidback|push,A row in grooves.csv
+song.countin,,,,choice,0|1|2,Bars of click before recording
+inst.engine,,,,choice,sub|fm|wavetable|sampler,Four ways to make a tone; sampler plays samples.csv or a recording
+inst.table,,,,choice,glass|organ|choir,A row in wavetables.csv
+inst.lfo_shape,,,,choice,sine|triangle|square|sawtooth,
+inst.fm_ratio,0.5,8,x,lin,,Modulator frequency as a multiple of the note
+inst.fm_index,0,1000,Hz,lin,,How far the modulator pushes the pitch
+inst.arp,,,,choice,off|up|down|updown|random,Chords held on a step are played one note at a time
+inst.arp_rate,,,,choice,0.5|1|2,Arp notes per step
+inst.slices,,,,choice,4|8|16,How many equal pieces the sample is cut into for the pads
+strip.duck,0,1,,lin,,Sidechain: how far the kick pushes this strip down
+fx.comp_thresh,-40,0,dB,lin,,
+fx.comp_ratio,1,20,:1,lin,,
+fx.lim_thresh,-12,0,dB,lin,,
+fx.rev_size,0.3,6,s,log,,
+fx.dly_time,0.25,1.5,beats,lin,,
+fx.dly_fb,0,0.9,,lin,,
+fx.target_lufs,-23,-8,LUFS,lin,,
+macro.m1,0,1,,lin,,One knob for several rows (macros.csv)
+macro.m2,0,1,,lin,,
+macro.m3,0,1,,lin,,
+song.humanize,0,1,,lin,,Seeded: the same song renders the same every time

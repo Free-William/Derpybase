@@ -1,0 +1,11 @@
+op,label,arg,title
+dup,Duplicate,,"Copy this pattern to a new one and point the clip under the playhead at it, so you can change one without the other"
+clear,Clear row,,Remove every note in the chosen row
+shift,Shift ←,-1,Move every note of the pattern one step earlier (wraps around)
+shift,Shift →,1,Move every note of the pattern one step later (wraps around)
+fill,Fill 2,2,Put a hit on every 2nd step of the chosen row
+fill,Fill 4,4,Put a hit on every 4th step of the chosen row
+random,Random,0.3,"Seeded random hits in the chosen row (about 30% of steps); the same press gives the same rhythm"
+euclid,Euclid 3/8,3/8,Three hits spread as evenly as they can go over each half bar
+euclid,Euclid 5/16,5/16,Five hits spread as evenly as they can go over the bar (a classic clave feel)
+euclid,Euclid 7/16,7/16,Seven hits spread evenly over the bar

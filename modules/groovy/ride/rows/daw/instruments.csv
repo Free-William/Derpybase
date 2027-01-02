@@ -1,0 +1,6 @@
+track,engine,wave,table,cutoff,res,attack,decay,sustain,release,lfo_rate,lfo_depth,lfo_shape,octave,detune,fm_ratio,fm_index,arp,arp_rate,sample,slices
+drums,,,,,,,,,,,,,,,,,,,,
+bass,sub,sawtooth,,420,3,0.005,0.3,0.6,0.12,0.5,0,sine,0,0,2,0,off,1,,
+keys,wavetable,triangle,glass,1800,1,0.01,0.6,0.3,0.9,4,0,sine,0,4,2,0,off,1,,
+lead,fm,triangle,,2200,1,0.03,0.3,0.5,0.4,5,0,triangle,0,0,2,35,off,1,,
+chops,sampler,,,6000,1,0.002,0.3,0.8,0.15,1,0,sine,0,0,1,0,off,1,vox,8

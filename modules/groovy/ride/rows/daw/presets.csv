@@ -1,0 +1,9 @@
+preset,engine,wave,table,cutoff,res,attack,decay,sustain,release,lfo_rate,lfo_depth,lfo_shape,fm_ratio,fm_index,why
+Warm bass,sub,sawtooth,,520,8,0.005,0.18,0.5,0.08,0.5,0,sine,2,0,Round low end with a short pluck
+Acid,sub,sawtooth,,400,20,0.002,0.12,0.2,0.05,0.25,900,sine,2,0,Squelchy resonant sweep
+Glass keys,wavetable,triangle,glass,2400,2,0.02,0.4,0.35,0.6,0.2,0,sine,2,0,Bright bell partials
+Organ,wavetable,sine,organ,5000,1,0.01,0.1,0.9,0.1,6,0,sine,2,0,Drawbar harmonics as rows
+Bell,fm,sine,,9000,1,0.001,1.2,0,1.5,1,0,sine,3.5,400,FM with an odd ratio rings like metal
+Brass,sub,sawtooth,,1400,4,0.06,0.3,0.7,0.2,5,120,sine,2,0,Slow attack and a little wobble
+Pad,wavetable,triangle,choir,1800,3,0.8,1,0.8,1.8,0.3,400,triangle,2,0,Slow swell with a breathing filter
+Lead FM,fm,square,,1800,6,0.01,0.2,0.6,0.25,5,300,triangle,3,180,The ride's lead

@@ -126,3 +126,5 @@ P,esc-helper::data/examples/gearwell/pipeline/reality/page.html,1,Gearwell reali
 P,audio-engine::data/examples/gearwell/pipeline/reality/page.html,1,"Gearwell reality viewer: self-contained page hosted alone, so feel.js can't load; sound off by default and remembered, like feel.js"
 P,accent-token::data/examples/gearwell/pipeline/reality/page.html,2,Gearwell reality viewer: its two looks (Ledger and Night shift) set their own accents; no generated tokens.css on master yet
 P,esc-helper::semantic-layer/ux/relationships/page.html,1,Round F relationships page: escapes all five characters; no shared ui_core.js on master yet
+P,audio-engine::modules/groovy/ride/daw.js,1,"The ride DAW is a music engine (synths, drums, offline render, recording what it plays), not UI sound; feel.js has no music graph yet. Its mute is a channel row"
+P,esc-helper::modules/groovy/ride/daw.js,1,"The ride page is standalone (no ui_core.js yet); daw.js holds its one escaper and stage2.js borrows it as DAW.esc"

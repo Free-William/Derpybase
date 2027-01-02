@@ -1,0 +1,107 @@
+id,area,kind,label,binds,step,size
+t_play,top,button,Play,act.play,s1-01,m
+t_stop,top,button,Stop,act.stop,s1-01,m
+t_rec,top,toggle,Record,act.rec,s1-06,m
+t_loop,top,toggle,Loop,act.loop,s1-03,m
+t_clock,top,clock,Position,live.pos,s1-01,l
+t_tempo,top,number,Tempo,song.tempo,s1-01,m
+t_tap,top,tap,Tap,song.tempo,s1-05,s
+t_swing,top,knob,Swing,song.swing,s1-04,s
+t_click,top,led,Click,live.beat,s1-03,s
+t_metr,top,toggle,Metronome,act.metro,s1-03,s
+t_jog,top,jog,Scrub,live.pos,s1-05,s
+v_scope,viz,scope,Scope,live.wave,s1-05,m
+v_spec,viz,spectrum,Spectrum,live.freq,s1-05,m
+v_gram,viz,spectrogram,Spectrogram,live.freq,s1-05,m
+v_gon,viz,goniometer,Stereo,live.lr,s1-05,s
+v_wave,viz,waveform,Whole song,live.render,s1-05,l
+v_vu,viz,vu_needle,VU,live.level,s1-05,s
+v_lufs,viz,lufs,Loudness,live.level,s1-05,s
+r_track,rack,picker,Track,act.focus,s1-02,m
+r_wave,rack,stepped,Wave,inst.wave,s1-02,m
+r_cut,rack,knob,Cutoff,inst.cutoff,s1-02,m
+r_res,rack,knob,Resonance,inst.res,s1-02,m
+r_det,rack,knob,Detune,inst.detune,s1-04,s
+r_oct,rack,stepped,Octave,inst.octave,s1-04,s
+r_env,rack,adsr,Envelope,inst.attack|inst.decay|inst.sustain|inst.release,s1-04,l
+r_lfo,rack,lfo_shape,LFO,inst.lfo_rate|inst.lfo_depth,s1-05,m
+r_lfor,rack,knob,LFO rate,inst.lfo_rate,s1-05,s
+r_lfod,rack,knob,LFO depth,inst.lfo_depth,s1-05,s
+r_xy,rack,xy_pad,Cutoff x Resonance,inst.cutoff|inst.res,s1-05,l
+s_eq,strip,eq_curve,EQ,strip.low|strip.mid|strip.high,s1-05,m
+s_low,strip,knob,Low,strip.low,s1-03,s
+s_mid,strip,knob,Mid,strip.mid,s1-03,s
+s_high,strip,knob,High,strip.high,s1-03,s
+s_rev,strip,knob,Reverb,strip.rev,s1-03,s
+s_dly,strip,knob,Delay,strip.dly,s1-03,s
+s_pan,strip,knob_bipolar,Pan,strip.pan,s1-03,s
+s_mute,strip,toggle,M,strip.mute,s1-03,s
+s_solo,strip,toggle,S,strip.solo,s1-03,s
+s_gr,strip,gain_reduction,GR,live.gr,s1-05,s
+s_fad,strip,fader,Level,strip.gain,s1-03,l
+s_met,strip,meter,Peak,live.peak,s1-03,l
+p_pads,play,drum_pad,Pads,play.pads,s1-04,l
+p_chord,play,chord_pad,Chords,play.chords,s1-06,l
+p_keys,play,keys,Keys,play.keys,s1-04,l
+p_bend,play,pitch_bend,Bend,play.bend,s1-05,s
+p_mod,play,mod_wheel,Mod,play.mod,s1-05,s
+p_rib,play,ribbon,Ribbon,play.ribbon,s1-05,m
+p_enc,rack,encoder,Preset,act.preset,s2-05,s
+p_xf,play,crossfader,Rev / Dly,play.xfade,s1-05,m
+p_mix,play,slider_h,Master,master.gain,s1-03,m
+e_arr,editor,arrangement,Arrangement,song.clips,s1-01,l
+e_roll,editor,piano_roll,Piano roll,song.notes,s1-04,l
+e_step,editor,step_grid,Step sequencer,song.notes,s1-04,l
+e_auto,editor,automation,Automation,song.automation,s1-05,l
+e_launch,editor,launcher,Clip launcher,song.scenes,s1-06,l
+e_route,editor,routing,Routing,song.routes,s1-05,l
+t_undo,top,button,Undo,act.undo,s2-02,s
+t_redo,top,button,Redo,act.redo,s2-02,s
+t_save,top,button,Save,act.save,s2-03,s
+t_open,top,button,Open,act.open,s2-03,s
+t_wav,top,button,WAV,act.wav,s2-03,s
+t_stems,top,button,Stems,act.stems,s2-03,s
+t_midi,top,button,MIDI out,act.midiout,s2-03,s
+t_midiin,top,button,MIDI in,act.midiin,s2-03,s
+t_meter,top,picker,Meter,song.meter,s2-05,s
+t_groove,top,picker,Groove,song.groove,s2-05,s
+t_count,top,picker,Count-in,song.countin,s2-06,s
+t_cap,top,button,Capture,act.capture,s2-06,s
+t_learn,top,toggle,Learn,act.learn,s2-06,s
+t_master,top,button,Master it,act.master,s2-05,s
+r_eng,rack,picker,Engine,inst.engine,s2-05,s
+r_tab,rack,picker,Table,inst.table,s2-05,s
+r_fmr,rack,knob,FM ratio,inst.fm_ratio,s2-05,s
+r_fmi,rack,knob,FM amount,inst.fm_index,s2-05,s
+r_arp,rack,stepped,Arp,inst.arp,s2-05,s
+r_arpr,rack,stepped,Arp rate,inst.arp_rate,s2-05,s
+r_lfos,rack,picker,LFO shape,inst.lfo_shape,s2-04,s
+r_slc,rack,stepped,Slices,inst.slices,s2-06,s
+r_mic,rack,button,Record sample,act.mic,s2-06,s
+s_duck,strip,knob,Duck,strip.duck,s2-05,s
+s_chain,strip,chain,Inserts,song.inserts,s2-05,m
+m_thr,master,knob,Comp,fx.comp_thresh,s2-05,s
+m_rat,master,knob,Ratio,fx.comp_ratio,s2-05,s
+m_lim,master,knob,Limit,fx.lim_thresh,s2-05,s
+m_rev,master,knob,Rev size,fx.rev_size,s2-05,s
+m_dt,master,knob,Dly time,fx.dly_time,s2-05,s
+m_dfb,master,knob,Feedback,fx.dly_fb,s2-05,s
+p_m1,play,macro,Brightness,macro.m1,s2-05,s
+p_m2,play,macro,Space,macro.m2,s2-05,s
+p_m3,play,macro,Pump,macro.m3,s2-05,s
+e_score,editor,score,Score,song.notes,s2-06,l
+e_sketch,editor,sketch,Sketch,song.notes,s3-01,l
+e_high,editor,highway,Highway,live.pos,s3-01,l
+e_stage,editor,stage,Stage,live.freq,s3-01,l
+t_look,top,button,Look,act.theme,s3-01,s
+t_card,top,button,Session card,act.card,s3-01,s
+e_credits,editor,credits,Credits,song.credits,s4-01,l
+t_human,top,knob,Humanize,song.humanize,s5-01,s
+t_pat,top,toggle,Pattern loop,act.patloop,s5-01,s
+t_keys,top,button,?,act.sheet,s5-01,s
+r_filt,rack,filter_curve,Filter,inst.cutoff|inst.res,s5-01,m
+t_abA,top,button,Mix A,act.abA,s5-01,s
+t_abB,top,button,Mix B,act.abB,s5-01,s
+t_abback,top,button,Back,act.abback,s5-01,s
+t_abdiff,top,button,Diff,act.abdiff,s5-01,s
+t_csv,top,button,CSV zip,act.csvout,s5-01,s

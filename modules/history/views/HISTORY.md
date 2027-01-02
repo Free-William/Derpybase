@@ -1,6 +1,6 @@
 # History (generated from modules/history/rows; change the rows, not this file)
 
-339 register records shown (339 proposed), 13 held by the public-safety screen. 2932 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
+339 register records shown (339 proposed), 13 held by the public-safety screen. 2935 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
 
 Asks and pull requests as of 2027-01-01. Pull request numbering restarted on 28 December 2026: old-N names a pull request from before then, N one from after.
 
@@ -39,7 +39,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 | Every change is a pull request | Any merged change sits on master as one merge that a single revert takes back | 924 merged pull requests; 0 revert pull requests |
 | Unmerged work never touches master | An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again | 689 pull requests closed or still open without merging |
 | Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 132 fork options saved rather than discarded |
-| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6969 rows in append-only logs guarded by CI |
+| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6972 rows in append-only logs guarded by CI |
 | Store rows supersede instead of overwrite | A new value replaces the current row and the old one stays as history (kernel rule C6) |  kernel tests 5 and 7 witness it |
 | The store survives a killed writer | A crash mid-write leaves nothing half-written |  300 real kills with 0 invariant failures in the durability run |
 | Gates run before anything merges | A change that breaks a check does not land | 5875 CI checks re-run on the final commits |

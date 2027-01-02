@@ -1,0 +1,78 @@
+feature,area,name,logic,fl,ours,widget,step,note
+f01,transport,Play / stop / return to start,yes,yes,built,button,s1-01,
+f02,transport,Tempo you can type or drag,yes,yes,built,number,s1-01,
+f03,transport,Bar.beat position and time display,yes,yes,built,clock,s1-01,
+f04,transport,Loop the song,yes,yes,built,toggle,s1-03,Loops the whole song; a dragged loop range is still held (f05)
+f05,transport,Loop a chosen range (cycle region),yes,yes,held,,,"Held: the ruler draws, but dragging a range is not wired yet"
+f06,transport,Metronome with accented downbeat,yes,yes,built,toggle,s1-03,
+f07,transport,Tap tempo,yes,yes,built,tap,s1-05,
+f08,transport,Scrub with a jog wheel,yes,yes,built,jog,s1-05,
+f09,transport,Swing / groove,yes,yes,built,knob,s1-04,FL's main swing knob; Logic's groove templates go further (f10)
+f10,transport,Groove templates taken from another track,yes,no,held,,,Held: needs timing taken from audio
+f11,transport,Tempo changes over the song (tempo track),yes,yes,held,,,"Held: the automation lane can draw it, but the scheduler reads one tempo"
+f12,transport,Time signatures other than 4/4,yes,yes,held,,,Held: the step grid assumes 16 steps a bar
+f13,arrange,Tracks with clips on a timeline,yes,yes,built,arrangement,s1-01,
+f14,arrange,Clip shows its notes inside it,yes,yes,built,arrangement,s1-01,
+f15,arrange,Drag clips to move or stretch,yes,yes,held,,,Held in this ride; Groovy's studio (loft) already does it on its own rows
+f16,arrange,Markers and song sections,yes,yes,partial,launcher,s1-06,Scenes name sections; no markers on the ruler
+f17,arrange,Track colours,yes,yes,built,arrangement,s1-01,
+f18,arrange,Pattern-based playlist (patterns reused as clips),no,yes,built,arrangement,s1-01,Every clip plays a pattern row; reuse is the default
+f19,arrange,Clip launcher / Live Loops scenes,yes,no,built,launcher,s1-06,Scenes play in any order; Record is the toggle that will keep what you played (f20)
+f20,arrange,Record a launcher performance into the timeline,yes,no,held,,,Held: Record lights but writes no clip rows yet
+f21,arrange,Undo every edit,yes,yes,partial,,s1-03,"Every change is kept as an edit row (DAW.st.edits); stepping back through them is still held"
+f22,arrange,Track folders and stacks,yes,no,held,,,
+f23,edit,Piano roll,yes,yes,built,piano_roll,s1-04,
+f24,edit,Step sequencer,yes,yes,built,step_grid,s1-04,FL's channel rack; Logic has one since 10.5
+f25,edit,Velocity per note,yes,yes,built,piano_roll,s1-04,Shown as note brightness
+f26,edit,Quantise,yes,yes,partial,,s1-04,Notes are rows on a 16th grid so they are always quantised; quantising played-in timing is held
+f27,edit,Chord helper that stays in key,yes,yes,built,chord_pad,s1-06,FL 2026's chord panel and Logic's chord track
+f28,edit,Arpeggiator,yes,yes,held,,,
+f29,edit,Score / sheet music view,yes,yes,partial,,,Groovy already reads and writes MusicXML (modules/groovy/musicxml.js); not wired into this ride
+f30,edit,Automation lanes,yes,yes,built,automation,s1-05,Points are rows; the scheduler follows them
+f31,edit,Draw automation by hand,yes,yes,held,,,Held: shown and played; drawing new points is not wired
+f32,edit,Audio editing (cut / fade / stretch),yes,yes,held,,,Held: no recorded audio in this ride yet
+f33,edit,Pitch correction (Flex Pitch / Newtone),yes,yes,held,,,
+f34,edit,Stem splitter,yes,yes,held,,,Held: needs a model; out of scope for a rows-and-browser DAW today
+f35,sound,Subtractive synth,yes,yes,built,knob,s1-02,"Wave, cutoff, resonance, detune, octave"
+f36,sound,Envelope you can see,yes,yes,built,adsr,s1-04,
+f37,sound,LFO you can see,yes,yes,built,lfo_shape,s1-05,
+f38,sound,Drum machine,yes,yes,built,drum_pad,s1-04,Eight synthesised drums by General MIDI number
+f39,sound,Sampler with your own sounds,yes,yes,held,,,Groovy's studio (loft) has a sampler of rows; not in this ride yet
+f40,sound,Play live from pads with velocity,yes,yes,built,drum_pad,s1-04,Harder the nearer the centre you hit
+f41,sound,Play from the computer keyboard,yes,yes,held,,,Held in this ride; the loft has it
+f42,sound,Piano keyboard on screen,yes,yes,built,keys,s1-04,
+f43,sound,Pitch bend and mod wheel,yes,yes,built,pitch_bend,s1-05,Bend springs back; mod adds vibrato
+f44,sound,Touch strip / ribbon,yes,no,built,ribbon,s1-05,Logic Remote has one; sweeps cutoff while touched
+f45,sound,XY pad,yes,yes,built,xy_pad,s1-05,
+f46,sound,Session players (AI drummer / bass / keys),yes,no,held,,,Held: Stage 2 question for the team
+f47,sound,Plugin hosting (VST / AU),yes,yes,held,,,"Held: a browser can't load them; Web Audio Modules are the nearest thing"
+f48,mix,Mixer strip per track,yes,yes,built,fader,s1-03,
+f49,mix,Three-band EQ per strip,yes,yes,built,knob,s1-03,
+f50,mix,EQ drawn as a curve,yes,yes,built,eq_curve,s1-05,
+f51,mix,Pan,yes,yes,built,knob_bipolar,s1-03,
+f52,mix,Mute and solo,yes,yes,built,toggle,s1-03,
+f53,mix,Send effects (reverb / delay),yes,yes,built,knob,s1-03,
+f54,mix,Compressor per strip with gain reduction meter,yes,yes,built,gain_reduction,s1-05,
+f55,mix,Master compressor and limiter,yes,yes,built,meter,s1-03,
+f56,mix,Peak meters,yes,yes,built,meter,s1-03,
+f57,mix,VU meter,yes,no,built,vu_needle,s1-05,
+f58,mix,Loudness meter (LUFS),yes,yes,partial,lufs,s1-05,Short-term level against a target; not a true LUFS integration
+f59,mix,Routing view,yes,yes,built,routing,s1-05,
+f60,mix,Sidechain,yes,yes,held,,,
+f61,mix,Crossfade between returns,no,yes,built,crossfader,s1-05,FL's crossfader idea pointed at the two effect returns
+f62,mix,Insert effect chains you can reorder,yes,yes,held,,,The loft has insert slots as rows
+f63,look,Oscilloscope,yes,yes,built,scope,s1-05,
+f64,look,Spectrum analyser,yes,yes,built,spectrum,s1-05,
+f65,look,Spectrogram,no,yes,built,spectrogram,s1-05,
+f66,look,Stereo field / goniometer,yes,yes,built,goniometer,s1-05,
+f67,look,Whole-song waveform,yes,yes,built,waveform,s1-05,Drawn from an offline render of the rows
+f68,look,Visualiser plugin (ZGameEditor-style),no,yes,held,,,Stage 2 question
+f69,file,Export the song as audio,yes,yes,built,,s1-03,DAW.wav(await DAW.render())
+f70,file,Export / import MIDI,yes,yes,partial,,,Groovy reads and writes MIDI (modules/groovy/musicxml.js); not wired into this ride
+f71,file,Project as one file,yes,yes,built,,s1-01,The rows are the project; the page carries them inside
+f72,file,Recording from a microphone,yes,yes,held,,,"Held: possible in a browser (getUserMedia), not built"
+f73,file,Cloud backup,no,yes,held,,,FL 2026; ours would be the store's own sync
+f74,help,Built-in AI assistant,yes,yes,held,,,"Logic's assistant (beta), FL's Gopher; Studio's Ask box is the nearer fit"
+f75,help,Every control says what it is,no,no,built,,s1-03,Hover any control: its kind and the row it moves
+f76,help,Keyboard for every dial,yes,yes,built,,s1-03,Arrow keys turn the focused dial; Shift for big steps
+f77,help,Respects reduced motion,no,no,built,,s1-05,

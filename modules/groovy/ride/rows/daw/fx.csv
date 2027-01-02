@@ -1,0 +1,8 @@
+key,value,why
+comp_thresh,-14,Master compressor threshold in dB
+comp_ratio,4,
+lim_thresh,-2,Limiter threshold in dB
+rev_size,2.2,Reverb tail in seconds (the impulse is rebuilt when it changes)
+dly_time,0.75,Delay time in beats
+dly_fb,0.38,Delay feedback
+target_lufs,-14,What the mastering assistant aims for

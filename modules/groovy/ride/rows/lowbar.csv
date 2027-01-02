@@ -1,0 +1,49 @@
+bar,area,name,antigravity,ours,our_feature,gap
+F01,Transport,"Play, stop, return to zero and a bar:beat readout",built,built,f01|f03,
+F02,Transport,Typed tempo and tap tempo,built,built,f02|f07,
+F03,Transport,Cycle a chosen bar range,built,built,f05,
+F04,Transport,Song or pattern mode toggle,built,built,f19,Pattern loop button loops the clip under the playhead; press again for the song
+F05,Transport,Metronome click,built,built,f06,
+F06,Transport,Global swing with a per-track opt-out,built,built,f09,tracks.csv swing column; the ≈ button on each lane turns it off so that track plays straight
+F07,Transport,Seeded humanize (timing and velocity),built,built,,"song.humanize (a dial): seeded timing and loudness nudges, so renders repeat"
+F08,Transport,Time signature change mid-song,held,held,f12,"Four meters, but one for the whole song"
+F09,Arrangement,Pattern clips on a multi-track timeline,built,built,f13|f15,
+F10,Arrangement,"Split a clip at the playhead, duplicate, mute, delete",built,built,f15|f78,Alt+S splits at the playhead; M mutes the selected clip (clips.csv mute)
+F11,Arrangement,Add a clip on any lane,built,built,f15,
+F12,Arrangement,Song overview minimap,built,built,f67,"Each track's clips drawn as a strip along the top of the whole-song waveform, with markers and the playhead"
+F13,Arrangement,"Track mute, solo, record-arm and colour",built,built,f52|f17,"● on each lane arms it (tracks.csv arm); while any track is armed, only armed tracks record"
+F14,Arrangement,Audio recording and comping,held,partial,f72,2 seconds from the microphone into the sampler; no audio regions or takes
+F15,Arrangement,Marquee-select several clips and move them together,partial,held,,One clip at a time
+F16,Step sequencer,Drag to paint steps,built,built,f24,Drag across a row to paint steps on or off; one undo takes the whole stroke back
+F17,Step sequencer,"Per-step lanes for velocity, pitch, gate, chance and ratchet",built,built,f91|f25,"Lane under the step grid: velocity, chance, gate or ratchet for the chosen row, drawn by dragging"
+F18,Step sequencer,"Pattern ops: new, duplicate, clear, fill, shift, random",built,built,,"patops.csv: duplicate, clear, shift, fill 2/4, seeded random"
+F19,Step sequencer,Euclidean rhythm generator,built,built,,"patops.csv: Euclid 3/8, 5/16, 7/16 into the chosen row"
+F20,Piano roll,"Draw, move, resize and delete notes",built,built,f23,"Drag a note to move it in time and pitch, drag its right end to resize"
+F21,Piano roll,Scale guide on the rows,built,built,f23|f91,In-key rows are tinted and new notes snap to song.key
+F22,Piano roll,Velocity stalks under the notes,built,built,f25,"Velocity stalks under the piano roll, drawn by dragging"
+F23,Piano roll,Chord stamp into the roll,built,built,f27,"Shift-click in the piano roll stamps a root, third and fifth in key"
+F24,Piano roll,Bake an arpeggio into note rows,built,built,f28,Bake arp writes what the arpeggiator plays as note rows and turns it off
+F25,Piano roll,Pitch-bend and mod-wheel lanes,held,partial,f43,Bend and vibrato play live; no lanes that record them
+F26,Piano roll,Typing keyboard and clickable keyboard,built,built,f41|f42,
+F27,Instruments,Subtractive synth with every dial as a row,built,built,f35|f93,
+F28,Instruments,Additive partial recipes,built,built,f93,Wavetables and the vox sample are rows of harmonics
+F29,Instruments,Draggable ADSR envelope,built,built,f36,
+F30,Instruments,Filter response curve and oscilloscope,built,built,f63|f50,"Filter curve in the rack: the synth lowpass drawn from Web Audio's own formula; drag across for cutoff, up for resonance"
+F31,Instruments,VST3 / AU plugin hosting,held,held,f47,Impossible in a browser for both
+F32,Instruments,Import your own samples and slice them,held,built,f39|f88,Drop a file or record; equal slices
+F33,Mixer,"Strips with fader, pan, mute and solo",built,built,f48|f51|f52,"7 strips here, 13 there"
+F34,Mixer,Three-band EQ per strip,built,built,f49,
+F35,Mixer,Group buses and effect sends,built,built,f53|f96,
+F36,Mixer,Insert effect chains with bypass,built,built,f62|f97,
+F37,Mixer,"Live meters, spectrum and limiter reduction",built,built,f56|f64|f54,
+F38,Mixer,Sidechain ducking from the kick,partial,built,f60,
+F39,Routing,Signal-flow graph you can patch by dragging,built,built,f59,"Signal-flow graph over the routing matrix: tracks, buses and Master with reverb sends; drag a track onto a bus or Master to re-route it"
+F40,Routing,Routing can never loop back on itself,built,built,f59,"Built by design: buses are fixed, so no route can form a loop"
+F41,Automation,Breakpoint automation heard live and in the render,built,built,f30|f11,
+F42,Automation,"Add, drag and delete breakpoints on the timeline",built,built,f31,Drag a point to move it; a click without moving still removes it
+F43,Data and files,Offline WAV render,built,built,f69,
+F44,Data and files,Standard MIDI file export,built,built,f70,
+F45,Data and files,CSV bundle export and import,built,built,f71,CSV zip: every table as its own CSV file in one zip; open the zip to restore; round-trip is byte-identical (tested)
+F46,Data and files,"Row lens, A/B mix snapshots with row diffs, replay from empty",built,built,f75,"Hover names the row; Mix A / Mix B store the whole row set, recall with Back, Diff lists every changed cell; the walkthrough replays rows from a base"
+F47,UX and reach,"Shortcut sheet, several WCAG AA themes, reduced motion",built,built,f76|f77,? opens the key sheet from shortcuts.csv; a high-contrast look joins night and paper
+F48,UX and reach,Hardware MIDI controller input,held,built,f83,Web MIDI notes and Learn

@@ -1,0 +1,11 @@
+n,part,text
+1,ticket,"Ticket: build a music studio app (a DAW) in the browser that can do what Logic Pro and FL Studio do, made of rows: the song, the tracks, every control on screen and its settings live in CSV files, and one page reads them. Code only for sound and drawing."
+2,ticket,"Start from a fresh copy of the repository at master. Do not open modules/groovy/ride/ or branch claude/groovy-ride except this brief: it is the reference build you will be compared with, blind."
+3,ticket,"You may read modules/groovy (older Groovy work), modules/archetypes and the shared viz kit. Use the Web Audio API; no plugins or paid libraries."
+4,steps,Work in the phased archetype order (modules/archetypes/rows/archetypes.csv): Ember frames who it is for; Skye widens the controls and views; Bramble widens with other ways to do it; Wick checks the numbers; Rivet tries to break it; Patch checks meaning and round trips; Bramble returns last. One agent may wear each archetype in turn.
+5,steps,"Make a scorecard row per feature that both apps have (feature, area, name, logic, fl, ours = built|partial|held, note). Count honestly: a control that shows but does nothing is partial."
+6,record,"Record each step as a row in steps.csv with: step, stage, archetype, step_kind, action, decision, alternatives_noted, data_used, left_open, human_side, visual."
+7,record,"step_kind is one of endpoint, decision-fork, data-trap, definition, headline-number, route-change, routine (modules/archetypes/rows/human-side.csv on branch claude/three-pass-tickets). Every kind but routine gets a human_side: one or two plain sentences a person would want, and a visual: a screenshot, a small GIF, or a short clip with sound."
+8,record,"At each endpoint, save an 8 to 10 second clip of the app playing with its own sound (rendered from the rows), and a WAV of the whole song."
+9,handoff,"Hand it on: put the app, rows, steps.csv, scorecard and visuals in Discussions as groovy-blind-<writer>/, with a RUN.md that says what you used, what is left open and the model and archetypes you ran."
+10,handoff,"If a safety check stops a run, park it as is and report it per P56; do not reword around it."

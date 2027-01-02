@@ -1,0 +1,101 @@
+feature,area,name,logic,fl,ours,widget,step,note
+f01,transport,Play / stop / return to start,yes,yes,built,button,s1-01,
+f02,transport,Tempo you can type or drag,yes,yes,built,number,s2-02,"Drag, arrows, wheel, or double-click and type; clamped to 30-300"
+f03,transport,Bar.beat position and time display,yes,yes,built,clock,s1-01,
+f04,transport,Loop the song,yes,yes,built,toggle,s1-03,Loops the whole song; a dragged loop range is still held (f05)
+f05,transport,Loop a chosen range (cycle region),yes,yes,built,arrangement,s2-02,Drag along the ruler to set the loop; the band shows it
+f06,transport,Metronome with accented downbeat,yes,yes,built,toggle,s1-03,
+f07,transport,Tap tempo,yes,yes,built,tap,s1-05,
+f08,transport,Scrub with a jog wheel,yes,yes,built,jog,s2-01,Scrubs while playing too (the scheduler follows); wheel and arrows step it
+f09,transport,Swing / groove,yes,yes,built,knob,s1-04,FL's main swing knob; Logic's groove templates go further (f10)
+f10,transport,Groove templates taken from another track,yes,no,built,picker,s2-05,Grooves are rows (grooves.csv): per-step lean and weight; taking a groove from audio is still held
+f11,transport,Tempo changes over the song (tempo track),yes,yes,built,automation,s2-05,"A song.tempo automation lane; the scheduler reads it every step, live and in the render"
+f12,transport,Time signatures other than 4/4,yes,yes,built,picker,s2-05,"4/4, 3/4, 6/8 and 7/8; steps per bar follow the meter"
+f13,arrange,Tracks with clips on a timeline,yes,yes,built,arrangement,s1-01,
+f14,arrange,Clip shows its notes inside it,yes,yes,built,arrangement,s1-01,
+f15,arrange,Drag clips to move or stretch,yes,yes,built,arrangement,s2-02,"Drag to move, drag the right edge to stretch, Alt-drag to copy, double-click a lane to add, Delete to remove, Alt+S to split at the playhead"
+f16,arrange,Markers and song sections,yes,yes,built,arrangement,s2-02,Markers are rows (markers.csv) on the ruler and the whole-song waveform
+f17,arrange,Track colours,yes,yes,built,arrangement,s1-01,
+f18,arrange,Pattern-based playlist (patterns reused as clips),yes,yes,built,arrangement,s1-01,Every clip plays a pattern row; reuse is the default
+f19,arrange,Clip launcher / Live Loops scenes,yes,yes,built,launcher,s1-06,Scenes play in any order; Record is the toggle that will keep what you played (f20)
+f20,arrange,Record a launcher performance into the timeline,yes,yes,built,launcher,s2-06,"With Record on, each bar the launcher plays is written into the arrangement as clip rows"
+f21,arrange,Undo every edit,yes,yes,built,button,s2-02,Undo and redo walk the edit rows; Ctrl+Z / Ctrl+Y
+f22,arrange,Track folders and stacks,yes,yes,built,arrangement,s2-06,Folders are a column in tracks.csv; click a folder to fold it
+f23,edit,Piano roll,yes,yes,built,piano_roll,s2-02,"Click to add (snaps to the key), click a note to remove"
+f24,edit,Step sequencer,yes,yes,built,step_grid,s2-02,"Click a step to add or remove it; right-click for its chance, Alt-click to repeat it"
+f25,edit,Velocity per note,yes,yes,built,piano_roll,s2-02,Mouse wheel on a note changes its velocity
+f26,edit,Quantise,yes,yes,built,,s2-06,Played notes land on the nearest step while recording; snap to key when drawing
+f27,edit,Chord helper that stays in key,yes,yes,built,chord_pad,s2-05,"The pads are the seven triads of song.key plus its seventh, and play the focused synth"
+f28,edit,Arpeggiator,yes,yes,built,stepped,s2-05,"Chords held on one step play as an arp: up, down, up-down or random (seeded, so every render matches)"
+f29,edit,Score / sheet music view,yes,yes,built,score,s2-06,"The focused clip on a staff, treble or bass clef chosen from its notes; read only"
+f30,edit,Automation lanes,yes,yes,built,automation,s2-01,Heard live and in the WAV; turning an automated dial while playing writes points (touch)
+f31,edit,Draw automation by hand,yes,yes,built,automation,s2-02,"Click a lane to add a point, click a point to remove it"
+f32,edit,Audio editing (cut / fade / stretch),yes,yes,held,,,Held: no audio clips on the timeline yet; the sampler takes recorded or dropped audio (f39)
+f33,edit,Pitch correction (Flex Pitch / Newtone),yes,yes,held,,,Held: needs pitch detection on audio; no audio clips yet
+f34,edit,Stem splitter,yes,yes,held,,,Held: needs a trained separation model; outside a rows-and-browser DAW today
+f35,sound,Subtractive synth,yes,yes,built,knob,s1-02,"Wave, cutoff, resonance, detune, octave"
+f36,sound,Envelope you can see,yes,yes,built,adsr,s2-02,Drag the envelope points
+f37,sound,LFO you can see,yes,yes,built,lfo_shape,s2-04,Click to change its shape; the shape is a row
+f38,sound,Drum machine,yes,yes,built,drum_pad,s1-04,Eight synthesised drums by General MIDI number
+f39,sound,Sampler with your own sounds,yes,yes,built,button,s2-06,"Sampler track: a sample from recipe rows, a 2-second microphone recording, or a dropped file; cut into 4/8/16 slices played by note"
+f40,sound,Play live from pads with velocity,yes,yes,built,drum_pad,s1-04,Harder the nearer the centre you hit
+f41,sound,Play from the computer keyboard,yes,yes,built,,s2-06,A W S E D F T G Y H U J K play the focused track; Z and X change octave
+f42,sound,Piano keyboard on screen,yes,yes,built,keys,s1-04,
+f43,sound,Pitch bend and mod wheel,yes,yes,built,pitch_bend,s2-04,Bend and vibrato reach notes already sounding (live control nodes into every oscillator)
+f44,sound,Touch strip / ribbon,yes,no,built,ribbon,s2-04,"Absolute: where you touch is the value; sweeps only the focused track, notes already sounding too"
+f45,sound,XY pad,yes,yes,built,xy_pad,s1-05,
+f46,sound,Session players (AI drummer / bass / keys),yes,no,held,,,Held for stage 2: a player that writes patterns from style rows is a stage-2 idea
+f47,sound,Plugin hosting (VST / AU),yes,yes,held,,,Held: a browser cannot load VST or AU; Web Audio Modules are the nearest open route (stage 2)
+f48,mix,Mixer strip per track,yes,yes,built,fader,s1-03,
+f49,mix,Three-band EQ per strip,yes,yes,built,knob,s1-03,
+f50,mix,EQ drawn as a curve,yes,yes,built,eq_curve,s2-02,Drag each band up or down
+f51,mix,Pan,yes,yes,built,knob_bipolar,s1-03,
+f52,mix,Mute and solo,yes,yes,built,toggle,s1-03,
+f53,mix,Send effects (reverb / delay),yes,yes,built,knob,s1-03,
+f54,mix,Compressor per strip with gain reduction meter,yes,yes,built,gain_reduction,s1-05,
+f55,mix,Master compressor and limiter,yes,yes,built,meter,s1-03,
+f56,mix,Peak meters,yes,yes,built,meter,s1-03,
+f57,mix,VU meter,no,yes,built,vu_needle,s2-04,"RMS with about 300 ms ballistics, separate from the peak bar"
+f58,mix,Loudness meter (LUFS),yes,yes,built,lufs,s2-04,"K-weighted, 3-second short-term bar against the target line; the mastering assistant measures integrated loudness (BS.1770 gating)"
+f59,mix,Routing view,yes,yes,built,routing,s1-05,
+f60,mix,Sidechain,yes,yes,built,knob,s2-05,The kick ducks strips by their duck row; the gain-reduction meters show it
+f61,mix,Crossfade between returns,no,yes,built,crossfader,s1-05,FL's crossfader idea pointed at the two effect returns
+f62,mix,Insert effect chains you can reorder,yes,yes,built,chain,s2-05,"inserts.csv: drive, chorus, phaser, crush, filter per strip; press a chip to bypass, arrows to reorder"
+f63,look,Oscilloscope,yes,yes,built,scope,s1-05,
+f64,look,Spectrum analyser,yes,yes,built,spectrum,s1-05,
+f65,look,Spectrogram,no,yes,built,spectrogram,s1-05,
+f66,look,Stereo field / goniometer,yes,yes,built,goniometer,s1-05,
+f67,look,Whole-song waveform,yes,yes,built,waveform,s2-01,"Drawn from an offline render of the rows, redrawn after edits; click to seek; markers shown"
+f68,look,Visualiser plugin (ZGameEditor-style),no,yes,held,,,Stage 2 question
+f69,file,Export the song as audio,yes,yes,built,button,s2-03,"WAV button; the render is what you hear, lanes included, turned down if it would clip"
+f70,file,Export / import MIDI,yes,yes,built,button,s2-03,MIDI out writes a type-1 file from the clips; MIDI files dropped or opened become pattern and clip rows
+f71,file,Project as one file,yes,yes,built,button,s2-03,Save writes the rows as one JSON file; Open or drop it back; an autosave copy stays in the browser
+f72,file,Recording from a microphone,yes,yes,built,,s2-06,Record sample takes 2 s from the microphone into the sampler
+f73,file,Cloud backup,no,yes,partial,,s2-03,"Autosave to the browser; a copy elsewhere is the store sync, not built here"
+f74,help,Built-in AI assistant,yes,yes,held,,,Held: Studio has an Ask box that writes rows; wiring it into the ride is stage 2
+f75,help,Every control says what it is,yes,yes,built,,s1-03,Hover any control: its kind and the row it moves
+f76,help,Keyboard for every dial,yes,yes,built,,s2-01,Arrows move one detent on a choice; jog and preset browser take keys; Shift for big steps
+f77,help,Respects reduced motion,no,no,built,,s2-04,"Reduced motion: canvases redraw at 4 per second, no pad flashes, no CSS animation"
+f78,arrange,"Create, copy, split and delete clips",yes,yes,built,arrangement,s2-02,See f15
+f79,arrange,"Add, delete, rename and reorder tracks",yes,yes,partial,arrangement,s2-02,"+ track adds a synth track as rows; delete, rename and reorder are held"
+f80,file,Save and open projects / autosave,yes,yes,built,button,s2-03,See f71
+f81,file,Stem export,yes,yes,built,button,s2-03,Stems: one WAV per track
+f82,file,Bounce in place / freeze,yes,yes,held,,,Held: no audio clips yet
+f83,input,MIDI controller input and learn,yes,yes,built,toggle,s2-06,Web MIDI: notes play the focused track; Learn maps the next controller knob to the last dial touched (not tried on hardware here)
+f84,input,MIDI out and clock to hardware,yes,yes,held,,,Held
+f85,record,Count-in,yes,yes,built,picker,s2-06,"0, 1 or 2 bars of click before recording"
+f86,record,"Punch in/out, takes and comping",yes,partial,held,,,Held
+f87,record,Retroactive capture,yes,yes,built,button,s2-06,Capture turns the last minute you played into a clip
+f88,edit,Slicing (Slicex / Quick Sampler slice),yes,yes,built,stepped,s2-06,Equal slices of the sample on the notes; slicing at transients is held
+f89,edit,Time-stretch audio to tempo,yes,yes,held,,,Held: no audio clips yet
+f90,edit,Envelope editing by dragging,yes,yes,built,adsr,s2-02,See f36
+f91,edit,"Step probability, ratchets and scale snap",yes,yes,built,step_grid,s2-02,prob and ratchet are columns in notes.csv; drawing snaps to song.key
+f92,sound,Preset browser,yes,yes,built,encoder,s2-05,presets.csv; turn or press the encoder
+f93,sound,FM and wavetable synths,yes,yes,built,picker,s2-05,"Engine row: sub, fm, wavetable (tables are rows of harmonics), sampler; granular is held"
+f94,sound,Modulation and drive effects,yes,yes,built,chain,s2-05,See f62
+f95,sound,Macro controls,yes,yes,built,macro,s2-05,"macros.csv: one knob, many rows; dots show how many"
+f96,mix,Buses and groups,yes,yes,built,fader,s2-05,A bus column in tracks.csv; Keys and Lead share the Synths bus
+f97,mix,"Adjustable compressor, limiter, reverb and delay",yes,yes,built,knob,s2-05,"fx.csv rows, knobs on the master strip"
+f98,mix,Mastering assistant,yes,yes,built,button,s2-05,"Master it: renders, measures integrated loudness, sets the master level for fx.target_lufs"
+f99,mix,Spatial audio (Dolby Atmos),yes,no,held,,,Held: no object panner or ADM export
+f100,file,Video track / scoring to picture,yes,yes,held,,,Held

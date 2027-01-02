@@ -50,3 +50,4 @@ modules/definition-asks/index.html,modules/definition-asks/page.html,modules/def
 data/examples/gearwell/pipeline/dashboard/measures.html,data/examples/gearwell/pipeline/dashboard/page.html,data/examples/gearwell/pipeline/dashboard/build_page.py
 data/examples/gearwell/pipeline/reality/reality.html,data/examples/gearwell/pipeline/reality/page.html,data/examples/gearwell/pipeline/reality/build_page.py
 semantic-layer/ux/relationships/relationships.html,semantic-layer/ux/relationships/page.html,semantic-layer/ux/relationships/build.py
+modules/groovy/ride/groovy-daw.html,modules/groovy/ride/daw.js,modules/groovy/ride/build.py

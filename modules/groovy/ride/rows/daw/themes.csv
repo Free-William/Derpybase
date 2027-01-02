@@ -1,0 +1,37 @@
+theme,var,value,why
+night,--bg,#0d0f1e,"Night console: dark room, bright displays (the default)"
+night,--panel,#161a2e,
+night,--font,"system-ui,sans-serif",
+paper,--bg,#e9e3d6,"Daylight paper: a cream desk with dark screens set into it, like hardware with displays"
+paper,--panel,#f6f1e6,
+paper,--line,#c9bfa8,
+paper,--ink,#2b2620,
+paper,--dim,#6f6658,
+paper,--acc,#0f8f7a,
+paper,--hot,#d9480f,
+paper,--btn,#ffffff,
+paper,--pad-a,#fffaf0,
+paper,--pad-b,#ece3cf,
+paper,--on-ink,#ffffff,
+paper,--r,3px,"Square corners and a serif face so the two looks differ in shape, not only colour"
+paper,--font,"Georgia,'Iowan Old Style',serif",
+paper,--chord-a,#e4edf3,
+paper,--chord-b,#cbd9e4,
+paper,--name-filter,brightness(.55) saturate(1.5),"Track colours are rows; on paper their names are darkened so they stay readable"
+contrast,--bg,#000000,"High contrast: white on black with a yellow accent, for low vision and bright rooms"
+contrast,--panel,#000000,
+contrast,--line,#ffffff,
+contrast,--ink,#ffffff,
+contrast,--dim,#e6e6e6,
+contrast,--acc,#ffd400,
+contrast,--hot,#ff6b9a,
+contrast,--btn,#000000,
+contrast,--btn-ink,#ffffff,
+contrast,--pad-a,#1a1a1a,
+contrast,--pad-b,#000000,
+contrast,--on-ink,#000000,
+contrast,--well,#000000,
+contrast,--well-ink,#ffffff,
+contrast,--chord-a,#262626,
+contrast,--chord-b,#000000,
+contrast,--r,2px,

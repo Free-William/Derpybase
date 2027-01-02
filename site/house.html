@@ -41,10 +41,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* top bar: the five parts (the legend), then the look switch and the way to everything */
 header{height:var(--h);display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:2px solid var(--edge);background:var(--paper2)}
 :root[data-look=night] header{background:rgba(6,18,28,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--edge)}
-.brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand{font-weight:800;text-decoration:none;color:var(--ink);white-space:nowrap;flex:none}
 .brand small{font-weight:500;color:var(--ink2);margin-left:8px}
-@media (max-width:1500px){.brand small{display:none}}
+@media (max-width:1700px){.brand small{display:none}}
 @media (max-width:1100px){header .all{display:none}}
+@media (max-width:960px){#findbtn kbd{display:none}}
 :root[data-look=pixel] header{font-size:13px} :root[data-look=pixel] nav#parts button{font-size:13px;padding:4px 8px}
 nav#parts{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 nav#parts button{border:2px solid transparent;background:none;border-radius:999px;padding:4px 11px;font-size:14px;white-space:nowrap;transition:background .12s,border-color .12s}
@@ -58,7 +59,8 @@ nav#parts button.on{background:var(--pc);color:#fff;border-color:var(--pc)}
 .looks .short{display:none}
 .looks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 :root[data-look=pixel] .looks{border-radius:0}
-.all{font-size:13px;white-space:nowrap}
+.all{font-size:13px;white-space:nowrap;flex:none}
+header .feel-ctl{flex:none}
 /* the stage: house + card, arranged per look and per screen shape */
 main{position:relative;height:calc(100% - var(--h));display:grid;gap:14px;padding:14px}
 #housewrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -82,21 +84,55 @@ main{position:relative;height:calc(100% - var(--h));display:grid;gap:14px;paddin
   :root[data-look=night] #card{max-height:46vh}
   .brand small,.all{display:none}
 }
-@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} header .looks{order:4;margin-left:auto} header .takes{order:5} .takes button{padding:4px 8px;font-size:12px} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} nav#parts button.near,nav#parts button.on{font-size:12px;padding:4px 9px} nav#parts button.near::before,nav#parts button.on::before{margin-right:5px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
+@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} #findbtn{order:4} #findbtn kbd{display:none} header .looks{order:5;margin-left:auto} header .takes{order:6} .takes button{padding:4px 8px;font-size:12px} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} nav#parts button.near,nav#parts button.on{font-size:12px;padding:4px 9px} nav#parts button.near::before,nav#parts button.on::before{margin-right:5px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
 /* the zoom take: the house fills the stage; the room you point at is zoomed into, its story on its own wall */
 :root[data-take=zoom] body:not(.open) main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 :root[data-take=zoom] body:not(.open) #card{position:absolute;z-index:5;max-height:none;margin:0;overflow:auto;padding:16px 18px}
 :root[data-take=zoom] body:not(.open) #card .cols{display:block}
 :root[data-take=zoom] body:not(.open) #card h2{font-size:clamp(22px,2.2vw,32px)}
 :root[data-take=zoom] body:not(.open) #card .big{font-size:clamp(15px,1.15vw,18px)}
-:root[data-take=zoom] body:not(.open) #card.intro > :not(.kick):not(h2):not(.big){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro > :not(.kick):not(h2):not(.big):not(.intro-foot):not(.looknote){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro .looknote > :not(.tribute){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro .looknote:not(:has(.tribute)){display:none}
+:root[data-take=zoom] body:not(.open) #card.intro{padding:10px 14px}
+:root[data-take=zoom] body:not(.open) #card.intro h2{font-size:clamp(17px,1.6vw,22px);margin:2px 0 4px}
+:root[data-take=zoom] body:not(.open) #card.intro .big{font-size:13px;line-height:1.35;margin:0 0 6px}
+:root[data-take=zoom] body:not(.open) #card.intro .tribute{font-size:11.5px;line-height:1.3;margin:4px 0 0}
 :root[data-take=zoom] #card{transition:opacity .18s}
+.intro-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13.5px;margin:6px 0 4px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:inherit}
+#card .card-shelf{margin:8px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--edge)}
+#card .card-shelf h3{margin:0 0 6px}
+#card .card-shelf .shelf{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+#card .card-shelf .shelf li{margin:0;font-size:13px;line-height:1.2}
+#card .card-shelf .shelf a{display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border:1px solid var(--edge);border-radius:999px;text-decoration:none;font-weight:600;background:var(--card)}
+#card .card-shelf .shelf a:hover,#card .card-shelf .shelf a:focus-visible{border-color:var(--pc,var(--accent));text-decoration:underline}
+:root[data-look=pixel] #card .card-shelf .shelf a{border-radius:0;padding:3px 7px;font-size:12px}
+:root[data-look=castle] #card .card-shelf .shelf a{border-radius:4px}
+#findbtn{border:2px solid var(--edge);background:none;border-radius:999px;padding:4px 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+#findbtn kbd{font:600 11px var(--mono,ui-monospace,monospace);padding:0 5px;border:1px solid var(--edge);border-radius:4px;color:var(--ink2)}
+:root[data-look=pixel] #findbtn{border-radius:0}
+#finder{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;z-index:30;background:transparent;color:var(--ink);display:flex;align-items:flex-start;justify-content:center;padding:min(11vh,84px) 16px 16px}
+#finder::backdrop{background:rgba(15,12,10,.45)}
+#finder[hidden],#finder:not([open]){display:none}
+.fbox{width:min(560px,100%);max-height:min(74vh,520px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:var(--r);box-shadow:0 18px 48px rgba(0,0,0,.28);overflow:hidden}
+.fhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--edge)}
+#findin{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:none}
+#findclose{border:1px solid var(--edge);background:none;border-radius:999px;padding:2px 9px;font-size:12.5px}
+#findlist{list-style:none;margin:0;padding:6px;overflow:auto}
+#findlist li{display:flex;align-items:baseline;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#findlist li[aria-selected=true]{background:var(--paper2)}
+#findlist .fdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--pc,var(--accent));align-self:center}
+#findlist .ftitle{font-weight:700}
+#findlist .fmeta{color:var(--ink2);font-size:13px;margin-left:auto;text-align:right}
+#findlist .fempty{color:var(--ink2);padding:12px;cursor:default}
 .takes{display:flex;border:2px solid var(--edge);border-radius:999px;overflow:hidden;flex:none}
 .takes button{border:0;background:none;padding:4px 10px;font-size:13px}
 .takes .short{display:none}
 .takes button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 :root[data-look=pixel] .takes{border-radius:0}
-@media (max-width:1600px){.takes .long{display:none}.takes .short{display:inline}}
+@media (max-width:1700px){header{gap:8px;padding:0 12px}.takes .long,.looks .long{display:none}.takes .short,.looks .short{display:inline}}
+@media (max-width:1500px){header .feel-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header .feel-btn{padding:4px 8px}.looks button,.takes button{padding:4px 8px}nav#parts button{padding:4px 9px}}
 /* an open room: the house folds into a map (paper, pixel) or a rail (night); the room takes the space */
 #room{display:none;min-height:0;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);overflow:hidden;grid-template-rows:auto auto minmax(0,1fr)}
 body.open #room{display:grid}
@@ -287,6 +323,7 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   <a class="brand" href="./" aria-label="DERPYBase home">DERPYBase<small>For People and AI that make mistakes.</small></a>
   <nav id="parts" aria-label="The parts of the house"></nav>
   <span class="sp"></span>
+  <button id="findbtn" type="button" title="Find any part, demo or project (/)" aria-haspopup="dialog" aria-controls="finder">Find<kbd>/</kbd></button>
   <div class="takes" role="group" aria-label="How a room explains itself"></div>
   <div class="looks" role="group" aria-label="Look"></div>
   <a class="all" href="all.html" title="The long page: every part with its live windows and the guide">Everything on one page</a>
@@ -296,6 +333,15 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   <section id="card" aria-live="polite"></section>
   <section id="room" aria-label="Room"></section>
 </main>
+<dialog id="finder" aria-label="Find a part, demo or project" hidden>
+  <div class="fbox">
+    <div class="fhead">
+      <input id="findin" type="search" placeholder="Find a part, demo or project (e.g. Groovy, dbt, SQL, Studio)..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="findlist" aria-autocomplete="list">
+      <button id="findclose" type="button" aria-label="Close finder">Esc</button>
+    </div>
+    <ul id="findlist" role="listbox" aria-label="Matching parts and demos"></ul>
+  </div>
+</dialog>
 <script src="feel/feel.js"></script>
 <script>
 (function () {
@@ -319,23 +365,37 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   }
   const blip = k => { if (window.FEEL && FEEL.play) FEEL.play(k); };
 
-  // ---- looks: three takes of the same rows, remembered ----
+  // ---- looks: four takes of the same rows, remembered and synced with URL ----
+  function syncUrl(key, val) {
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has(key) || (key === 'look' && val !== 'paper') || (key === 'take' && val !== TAKES[0])) u.searchParams.set(key, val);
+      else u.searchParams.delete(key);
+      const next = u.pathname + (u.search ? u.search : '') + location.hash;
+      if (next !== location.pathname + location.search + location.hash) history.replaceState(null, '', next);
+    } catch (e) {}
+  }
   const LOOKS = D.looks.map(l => l.look);
   let look = new URLSearchParams(location.search).get('look');
   try { look = LOOKS.includes(look) ? look : (localStorage.getItem('derpy-house-look') || 'paper'); } catch (e) { look = LOOKS.includes(look) ? look : 'paper'; }
   if (!LOOKS.includes(look)) look = 'paper';
   const lookBar = document.querySelector('.looks');
   D.looks.forEach(l => lookBar.append(h('button', { type: 'button', 'data-look': l.look, title: l.about, 'aria-pressed': 'false', 'aria-label': l.name }, [h('span', { class: 'long' }, l.name), h('span', { class: 'short' }, l.short)])));
-  function setLook(l) {
+  function setLook(l, persistUrl) {
     look = l; document.documentElement.dataset.look = l;
-    if (roomsBuilt) { buildRooms(); if (typeof zoomTo === 'function' && state.zoom) zoomTo(state.zoom, true); }
+    if (roomsBuilt) {
+      buildRooms();
+      if (!state.open) (state.near ? show(byId[state.near]) : intro());
+      if (typeof zoomTo === 'function') { if (state.zoom) zoomTo(state.zoom, true); else placeCard(); }
+    }
     lookBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === l)));
     try { localStorage.setItem('derpy-house-look', l); } catch (e) {}
+    if (persistUrl) syncUrl('look', l);
     gpu();
   }
   lookBar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.dataset.look === look) return;
-    const go = () => { setLook(b.dataset.look); if (!state.open && !state.near) intro(); };
+    const go = () => { setLook(b.dataset.look, true); };
     blip('toggle');
     if (document.startViewTransition && !calm()) {   // the new look opens out from the button you pressed
       const rc = b.getBoundingClientRect(), st = document.documentElement.style;
@@ -351,13 +411,14 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   if (!TAKES.includes(take)) take = TAKES[0];
   const takeBar = document.querySelector('.takes');
   D.takes.forEach(t => takeBar.append(h('button', { type: 'button', 'data-take': t.take, title: t.about, 'aria-pressed': 'false', 'aria-label': t.name }, [h('span', { class: 'long' }, t.name), h('span', { class: 'short' }, t.short)])));
-  function setTake(t) {
+  function setTake(t, persistUrl) {
     take = t; document.documentElement.dataset.take = t;
     takeBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.take === t)));
     try { localStorage.setItem('derpy-house-take', t); } catch (e) {}
+    if (persistUrl) syncUrl('take', t);
     if (typeof zoomTo === 'function') { zoomTo(take === 'zoom' && state.near && !state.open ? state.near : null, true); placeCard(); }
   }
-  takeBar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTake(b.dataset.take); blip('toggle'); } });
+  takeBar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTake(b.dataset.take, true); blip('toggle'); } });
 
   // ---- the house, drawn from the rows ----
   const svg = $('house');
@@ -412,13 +473,13 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     vdim: r => s('g', { class: 'sc-dim' }, [s('path', { d: 'M' + (r.x - 7) + ' ' + r.y + ' h14 M' + (r.x - 7) + ' ' + (r.y + r.s) + ' h14 M' + r.x + ' ' + r.y + ' V' + (r.y + r.s) }),
       s('text', { transform: 'translate(' + (r.x - 6) + ' ' + (r.y + r.s / 2) + ') rotate(-90)', 'text-anchor': 'middle' }, r.text)]),
     battlements: r => s('g', { class: 'sc-battle' }, [...Array(Math.floor(r.s / 40) + 1)].map((_, k) => s('rect', { x: r.x + k * 40 - 2, y: r.y - 22, width: 24, height: 24 }))),
-    cone: r => G(r.x, r.y, r.s, 'sc-cone', [s('path', { class: 'hat', d: 'M-150 0 L0 -78 L150 0 Z' }), s('path', { class: 'pole', d: 'M0 -78 V-112' }), s('path', { class: 'flag', d: 'M0 -112 L34 -104 L0 -96 Z' }),
-      ...[[-60, -18], [30, -30], [-10, -52], [80, -12], [-100, -8]].map(([x, y], k) => s('path', { class: 'star', d: 'M' + x + ' ' + (y - 6) + ' l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 Z' }))]),
+    cone: r => G(r.x, r.y, r.s, 'sc-cone', [s('path', { class: 'hat', d: 'M-150 0 L0 -66 L150 0 Z' }), s('path', { class: 'pole', d: 'M0 -66 V-86' }), s('path', { class: 'flag', d: 'M0 -86 L34 -79 L0 -72 Z' }),
+      ...[[-60, -16], [30, -26], [-10, -44], [80, -10], [-100, -8]].map(([x, y], k) => s('path', { class: 'star', d: 'M' + x + ' ' + (y - 6) + ' l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 Z' }))]),
     turret: r => G(r.x, r.y, r.s, 'sc-turret', [s('rect', { class: 'body', x: -22, y: -300, width: 48, height: 300 }), ...[0, 1, 2].map(k => s('rect', { class: 'body', x: -26 + k * 20, y: -318, width: 14, height: 20 })),
       s('rect', { class: 'slit', x: -2, y: -250, width: 7, height: 24, rx: 3 }), s('rect', { class: 'slit', x: -2, y: -170, width: 7, height: 24, rx: 3 })]),
     torch: r => G(r.x, r.y, r.s, 'sc-torch', [s('path', { class: 'stick', d: 'M-3 0 H3 L2 24 H-2 Z' }), s('path', { class: 'flame', d: 'M0 -22 C10 -10 8 -2 0 2 C-8 -2 -10 -10 0 -22 Z' })]),
     banner: r => G(r.x, r.y, r.s, 'sc-banner', D.rooms.filter(x => x.place !== 'garage').map((x, k) => s('path', { d: 'M' + (k * 9 - 18) + ' 0 h8 v60 l-4 -8 l-4 8 Z', style: 'fill:' + x.colour }))),
-    moat: r => s('g', { class: 'sc-moat' }, [s('rect', { x: -BIG, y: r.y, width: 2 * BIG, height: 26 }), s('path', { d: 'M-3000 ' + (r.y + 9) + ' H3000', class: 'ripple' })]),
+    moat: r => s('g', { class: 'sc-moat' }, [s('rect', { x: -BIG, y: r.y, width: 2 * BIG, height: 14 }), s('path', { d: 'M-3000 ' + (r.y + 7) + ' H3000', class: 'ripple' })]),
     titleblock: r => G(r.x, r.y, r.s, 'sc-title', [s('rect', { width: 192, height: 46 }), s('path', { d: 'M0 24 H192 M140 24 V46' }), s('text', { x: 8, y: 16 }, r.text),
       s('text', { x: 8, y: 39 }, 'SCALE 1 ROW : 1 FACT'), s('text', { x: 148, y: 39 }, 'REV 1')])
   };
@@ -459,14 +520,26 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     bench: b => PROP(b.x + 20, b.y + 92, [s('rect', { class: 'f', x: 0, y: 30, width: 130, height: 12 }), s('path', { d: 'M8 42 V68 M122 42 V68' }), s('rect', { class: 'w', x: 14, y: 6, width: 40, height: 24 }), s('rect', { class: 'k', x: 70, y: 12, width: 46, height: 18, rx: 3 })]),
     shelf: (b, i, r) => PROP(b.x + b.w - 72, b.y + 30, [0, 1, 2].map(k => s('line', { x1: 0, y1: 30 + k * 36, x2: 68, y2: 30 + k * 36 })).concat(D.garage.map((g, k) => s('rect', { class: k % 2 ? 'f' : 'w', x: 4 + (k % 3) * 21, y: 12 + Math.floor(k / 3) * 36, width: 17, height: 18 }))))
   };
-  // a look may redraw a room (shapes.csv: the castle's wizard's tower); the rows' own shape is every other look's
+  // a look may redraw or rename a room (shapes.csv: the castle's wizard's tower and forge); blank cells inherit rooms.csv
   R.forEach(r => Object.assign(r, { shape0: r.shape, floor0: r.floor, props0: r.props }));
   const WHERE = { attic: 'the attic', garage: 'from all four', ground: 'ground floor' };
+  const FLOOR = {};
+  function syncRoving(activeId) {
+    const pick = activeId || R[0].room;
+    R.forEach(x => x.el && x.el.setAttribute('tabindex', x.room === pick ? '0' : '-1'));
+  }
   function buildRoom(r) {
     const o = (D.shapes || []).find(x => x.look === look && x.room === r.room);
-    Object.assign(r, { shape: o ? o.shape : r.shape0, floor: o ? o.floor : r.floor0, props: o && o.props ? o.props : r.props0 });
+    const ov = k => (o && o[k] ? String(o[k]).trim() : '');
+    Object.assign(r, {
+      shape: ov('shape') || r.shape0,
+      floor: ov('floor') || r.floor0,
+      props: ov('props') || r.props0,
+      whereOverride: ov('where')
+    });
     const sh = shape(r); byId[r.room] = Object.assign(r, { box: sh });
-    const g = s('g', { class: 'room', tabindex: '0', role: 'button', 'data-room': r.room, 'aria-label': r.name + ': ' + r.hint, style: '--pc:' + r.colour });
+    const tab = (roomsBuilt && state.near ? state.near === r.room : r.room === R[0].room) ? '0' : '-1';
+    const g = s('g', { class: 'room', tabindex: tab, role: 'button', 'data-room': r.room, 'aria-label': r.name + ': ' + r.hint, style: '--pc:' + r.colour });
     sh.el.setAttribute('class', 'wall'); const tint = sh.el.cloneNode(); tint.setAttribute('class', 'tint');
     const deco = sh.el.cloneNode(); deco.setAttribute('class', 'deco');
     g.append(sh.el, deco, tint);
@@ -477,14 +550,15 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
           s('path', { class: 'shade', d: 'M' + (lx - 13) + ' ' + (ly + 44) + ' L' + (lx - 7) + ' ' + (ly + 30) + ' H' + (lx + 7) + ' L' + (lx + 13) + ' ' + (ly + 44) + ' Z' })]),
         s('g', { class: 'sconce' }, [s('rect', { class: 'stick', x: sh.x + sh.w - 22, y: sh.y + 70, width: 6, height: 18, rx: 2 }), s('path', { class: 'flame', d: 'M' + (sh.x + sh.w - 19) + ' ' + (sh.y + 56) + ' c6 7 5 12 0 14 c-5 -2 -6 -7 0 -14 Z' })]));
     }
-    const tall = r.place === 'attic' && !o, tx = tall ? sh.x + sh.w / 2 - 60 : r.place === 'attic' ? sh.x + sh.w / 2 - 50 : sh.x + 14, ty = tall ? sh.y + 74 : sh.y + 26;
-    g.append(s('text', { class: 'name', x: tx, y: ty }, r.name), s('text', { class: 'hint', x: tx, y: ty + 17 }, (o && o.where) || WHERE[r.place]));
+    const tall = r.place === 'attic' && !ov('shape'), tx = tall ? sh.x + sh.w / 2 - 60 : r.place === 'attic' ? sh.x + sh.w / 2 - 50 : sh.x + 14, ty = tall ? sh.y + 74 : sh.y + 26;
+    g.append(s('text', { class: 'name', x: tx, y: ty }, r.name), s('text', { class: 'hint', x: tx, y: ty + 17 }, r.whereOverride || WHERE[r.place]));
     r.props.split(' ').forEach((k, i) => { const p = PROPS[k]; if (p) g.append(p(sh, i, r)); else console.warn('no prop', k); });
     if (r.el) { r.el.replaceWith(g); if (roomsBuilt && state.near === r.room) g.classList.add('near'); } else svg.append(g);
     r.el = g;
   }
   function buildRooms() {
     R.forEach(buildRoom);
+    R.forEach(r => { FLOOR[r.place] = +r.floor; });
     // the ladder stands in whichever ground-floor room spans it (house.py --check refuses a house with none),
     // drawn on the room's wall, under its props, so the ladder never runs through the chalkboard's words
     const host = R.find(r => r.place === 'ground' && r.box.x <= 535 && r.box.x + r.box.w >= 585);
@@ -500,10 +574,11 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     card.replaceChildren(h('p', { class: 'kick' }, 'A Universal Data Curation System'),
       h('h2', {}, 'Every fact, meaning and decision as a row.'),
       h('p', { class: 'big' }, 'This is the whole of DERPYBase as one house. Point at a room to see what lives there; open it to try the real thing, running in your browser.'),
+      h('p', { class: 'intro-foot' }, [h('a', { href: 'all.html' }, 'Everything on one page'), h('button', { type: 'button', class: 'linkbtn', 'data-find': '' }, 'Find a part (/)')]),
       h('h3', {}, 'The house'),
       h('ul', {}, R.map(r => h('li', {}, [h('b', {}, r.name), ' · ' + r.hint]))),
       h('h3', {}, 'Start with'),
-      h('ul', {}, [...D.hero.slice(0, 3).map(d => h('li', {}, h('a', { href: d.src }, d.title))), h('li', {}, h('a', { href: 'all.html' }, 'Everything on one page: every part, its live windows and the guide'))]),
+      h('ul', {}, D.hero.map(d => h('li', {}, h('a', { href: d.src, 'data-hero': '' }, d.title)))),
       lookNote());
   }
   function lookNote() {   // the look you are in says what it is, and whom it honours (looks.csv tribute)
@@ -511,11 +586,17 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
     return h('div', { class: 'looknote' }, [h('h3', {}, 'This look: ' + l.name), h('p', {}, l.about),
       l.tribute ? h('p', { class: 'tribute' }, [l.tribute + ' ', h('a', { href: l.tribute_href, target: '_blank', rel: 'noopener' }, 'Its story ↗')]) : null]);
   }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   function show(r) {
     card.style.setProperty('--pc', r.colour); card.classList.remove('intro');
-    const where = r.place === 'attic' ? 'The attic' : r.place === 'garage' ? 'The workshop' : 'Ground floor';
+    const where = r.whereOverride ? cap(r.whereOverride) : (r.place === 'attic' ? 'The attic' : r.place === 'garage' ? 'The workshop' : 'Ground floor');
+    const shelfBlock = r.place === 'garage' && D.garage.length
+      ? h('div', { class: 'card-shelf' }, [h('h3', {}, 'On the shelf'), h('ul', { class: 'shelf' },
+          D.garage.map(g => h('li', {}, [h('a', { href: g.href, target: '_blank', rel: 'noopener', title: g.line }, g.label)])))])
+      : null;
     card.replaceChildren(h('p', { class: 'kick' }, where + ' · ' + r.hint),
       h('h2', {}, [r.name, r.aside ? h('small', {}, ' ' + r.aside) : null]),
+      shelfBlock,
       h('div', { class: 'cols' }, [
         h('div', {}, h('p', { class: 'big' }, r.line)),
         h('div', {}, [h('h3', {}, 'Inside'), h('p', {}, r.inside), h('h3', {}, 'Where it stands'), h('p', {}, r.stand)]),
@@ -525,14 +606,17 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
             h('button', { type: 'button', class: 'btn ghost', 'data-intro': '' }, D.card.return_label)])])]));
   }
   card.addEventListener('click', e => {
+    if (e.target.closest('[data-find]')) { openFinder(); return; }
     if (e.target.closest('[data-intro]')) { near(null); return; }
     const b = e.target.closest('[data-open]'); if (b) { e.preventDefault(); open(b.dataset.open, +(b.dataset.i || 0)); } });
 
   // ---- pointing and opening ----
   const state = { near: null, open: null, idle: 0, demo: 0, pick: null, zoom: null };
+  let lastOpener = null;
   function near(id) {
     if (state.near === id) return;
     state.near = id; state.idle = performance.now();
+    syncRoving(id);
     R.forEach(r => r.el.classList.toggle('near', r.room === id));
     nav.querySelectorAll('button').forEach(b => b.classList.toggle('near', b.dataset.room === id));
     if (!state.open) (id ? show(byId[id]) : intro());
@@ -566,13 +650,29 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   // zoom take: the card sits on the room's wall, so leaving the card for outside the house lets go of the room
   card.addEventListener('pointerleave', e => { if (take === 'zoom' && !state.open && !svg.contains(e.relatedTarget)) near(null); });
   svg.addEventListener('pointerdown', cancelPreview);
-  svg.addEventListener('focusin', cancelPreview);
-  svg.addEventListener('focusin', e => { const g = e.target.closest('.room'); if (g) near(g.dataset.room); });
+  svg.addEventListener('focusin', e => { cancelPreview(); const g = e.target.closest('.room'); if (g) { syncRoving(g.dataset.room); if (!state.open) near(g.dataset.room); } });
   svg.addEventListener('click', e => { const g = e.target.closest('.room'); if (state.open && (!g || g.dataset.room === state.open)) return close(); if (g) open(g.dataset.room); else near(null); });
-  svg.addEventListener('keydown', e => { const g = e.target.closest('.room'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.room); } });
+  svg.addEventListener('keydown', e => {
+    const g = e.target.closest('.room'); if (!g) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g.dataset.room); return; }
+    const idx = R.findIndex(x => x.room === g.dataset.room);
+    const nextIdx = { ArrowRight: (idx + 1) % R.length, ArrowDown: (idx + 1) % R.length, ArrowLeft: (idx - 1 + R.length) % R.length, ArrowUp: (idx - 1 + R.length) % R.length, Home: 0, End: R.length - 1 }[e.key];
+    if (nextIdx != null) { e.preventDefault(); const nr = R[nextIdx]; syncRoving(nr.room); nr.el.focus(); if (!state.open) near(nr.room); }
+  });
   nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) (state.open === b.dataset.room ? close() : open(b.dataset.room)); });
   nav.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && state.open) close(); });
+  nav.addEventListener('focusin', e => { const b = e.target.closest('button'); if (b && !state.open) near(b.dataset.room); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!finder.hidden) { e.preventDefault(); closeFinder(); return; }
+      if (state.open) { close(); return; }
+      if (state.near) { near(null); return; }
+    }
+    if (e.key === '/' && finder.hidden && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const t = e.target && e.target.tagName;
+      if (t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT' && !(e.target && e.target.isContentEditable)) { e.preventDefault(); openFinder(); }
+    }
+  });
   // the address is the truth: Back, Forward and pasted links all land here (C103-F03)
   function fromAddress() {
     const q = location.hash.slice(1).split('/'), r = byId[q[0]];
@@ -590,11 +690,13 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   function open(id, i, fromAddress) {
     const r = byId[id]; if (!r) return;
     i = demoAt(r, i); cancelPreview();
+    if (!state.open && document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('#finder')) lastOpener = document.activeElement;
     swap(() => {
       state.open = id; document.body.classList.add('open'); document.body.dataset.room = id;
       R.forEach(x => x.el.classList.toggle('near', x.room === id));
       nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.room === id); b.setAttribute('aria-current', b.dataset.room === id ? 'true' : 'false'); });
       zoomTo(null, true); placeCard(); drawRoom(r, i);
+      if (!fromAddress) { const bk = $('back'); if (bk) bk.focus({ preventScroll: true }); }
     });
     if (!fromAddress && location.hash !== hashFor(id, i)) history.pushState(null, '', hashFor(id, i));
     blip('open'); walkTo(id);
@@ -606,6 +708,11 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
       const was = state.open; state.open = null; document.body.classList.remove('open'); delete document.body.dataset.room;
       nav.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-current', 'false'); });
       $('room').replaceChildren(); state.near = null; near(was);
+      if (!fromAddress) {
+        const target = (lastOpener && lastOpener.isConnected && lastOpener.closest('header, svg')) ? lastOpener : (byId[was] && byId[was].el);
+        lastOpener = null;
+        if (target && target.focus) target.focus({ preventScroll: true });
+      }
     });
     if (!fromAddress && location.hash) history.pushState(null, '', location.pathname + location.search);
     blip('tap');
@@ -631,14 +738,118 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
       const n = r.demos.length, k = { ArrowRight: state.demo + 1, ArrowLeft: state.demo - 1, Home: 0, End: n - 1 }[e.key];
       if (k == null) return; e.preventDefault(); const j = (k + n) % n; pick(j); tabs.querySelector('[data-i="' + j + '"]').focus(); blip('tap');
     });
-    const aside = h('aside', {}, [h('h3', {}, 'This demo'), about, full, h('h3', {}, 'Inside'), h('p', {}, r.inside),
+    const aside = h('aside', {}, [h('h3', {}, 'This demo'), about, full,
       r.place === 'garage' ? [h('h3', {}, 'On the shelf'), h('ul', { class: 'shelf' }, D.garage.map(g => h('li', {}, [h('a', { href: g.href, target: '_blank', rel: 'noopener' }, g.label), h('span', {}, g.line)])))] : null,
+      h('h3', {}, 'Inside'), h('p', {}, r.inside),
       h('h3', {}, 'More'), h('a', { href: 'https://github.com/Free-William/Derpybase/blob/master/' + r.more, target: '_blank', rel: 'noopener' }, 'Read about ' + r.name)].flat());
     room.replaceChildren(h('div', { class: 'rhead' }, [h('button', { id: 'back', type: 'button', title: 'Back to the house (Esc)' }, '← House'), h('h2', {}, r.name), h('p', { class: 'line' }, r.line)]),
       tabs, h('div', { class: 'view' }, [frame, aside]));
     $('back').addEventListener('click', () => close());
     pick(i);
   }
+
+  // ---- row-derived instant finder ('/' shortcut): every part, demo and shelf project in 2 moves, zero extra rows ----
+  const finder = $('finder'), findin = $('findin'), findlist = $('findlist'), findbtn = $('findbtn');
+  const bgRoots = [document.querySelector('header'), document.querySelector('main')].filter(Boolean);
+  const FIND_ITEMS = [
+    ...R.map(r => ({ uid: 'room-' + r.room, kind: 'room', room: r.room, colour: r.colour, title: r.name, meta: r.hint, hay: [r.name, r.aside, r.hint, r.line, r.inside, r.stand].join(' ').toLowerCase(), go: () => open(r.room, 0) })),
+    ...R.flatMap(r => r.demos.map((d, i) => ({ uid: 'demo-' + r.room + '-' + i, kind: 'demo', room: r.room, colour: r.colour, title: d.title, meta: r.name + ' demo', hay: [d.title, d.about, r.name, r.hint, d.src].join(' ').toLowerCase(), go: () => open(r.room, i) }))),
+    ...D.garage.map((g, k) => ({ uid: 'shelf-' + k, kind: 'shelf', room: 'garage', colour: byId.garage.colour, title: g.label, meta: 'Workshop shelf', hay: [g.label, g.line, g.href, 'workshop shelf garage'].join(' ').toLowerCase(), go: () => window.open(g.href, '_blank', 'noopener') })),
+    ...D.hero.map((d, k) => ({ uid: 'hero-' + k, kind: 'hero', room: null, colour: 'var(--accent)', title: d.title, meta: 'Start with', hay: [d.title, d.src, 'hero start'].join(' ').toLowerCase(), go: () => { location.href = d.src; } })),
+    { uid: 'all', kind: 'all', room: null, colour: 'var(--accent)', title: 'Everything on one page', meta: 'Long page & guide', hay: 'everything on one page all.html guide walkthrough', go: () => { location.href = 'all.html'; } }
+  ];
+  let findMatches = [], findIdx = 0, findReturn = null, findNearBefore = null, lastPtr = null, findPtr = null;
+  document.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') lastPtr = [e.clientX, e.clientY]; }, { passive: true });
+  function findPreview(it) {
+    if (!it || !it.room || state.open) return;
+    if (findReturn && card.contains(findReturn)) return;
+    near(it.room);
+  }
+  function syncFindActive(scroll) {
+    let active = null;
+    findlist.querySelectorAll('li[role="option"]').forEach((li, i) => {
+      const on = i === findIdx;
+      li.setAttribute('aria-selected', String(on));
+      if (on) active = li;
+    });
+    if (active) {
+      findin.setAttribute('aria-activedescendant', active.id);
+      if (scroll && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+    } else {
+      findin.removeAttribute('aria-activedescendant');
+    }
+  }
+  function renderFinder() {
+    const q = findin.value.trim().toLowerCase(), toks = q.split(/\s+/).filter(Boolean);
+    const rank = it => { const tl = it.title.toLowerCase(); return (tl.includes(q) ? 0 : toks.every(t => tl.includes(t)) ? 1 : 2); };
+    findMatches = toks.length ? FIND_ITEMS.filter(it => toks.every(t => it.hay.includes(t))).sort((a, b) => rank(a) - rank(b)).slice(0, 14)
+      : FIND_ITEMS.slice(0, 5).concat(FIND_ITEMS.filter(it => it.kind === 'shelf').slice(0, 3), FIND_ITEMS.slice(-1));
+    findIdx = Math.min(findIdx, Math.max(0, findMatches.length - 1));
+    findlist.replaceChildren(...(findMatches.length ? findMatches.map((it, i) => h('li', { id: 'findopt-' + it.uid, role: 'option', 'aria-selected': String(i === findIdx), 'data-fi': i, style: '--pc:' + it.colour },
+      [h('span', { class: 'fdot', 'aria-hidden': 'true' }), h('span', { class: 'ftitle' }, it.title), h('span', { class: 'fmeta' }, it.meta)]))
+      : [h('li', { class: 'fempty' }, 'No matching part or demo.')]));
+    syncFindActive(true);
+  }
+  function openFinder() {
+    findReturn = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : findbtn;
+    findNearBefore = state.near;
+    findPtr = lastPtr ? lastPtr.slice() : null;
+    finder.hidden = false; bgRoots.forEach(el => { el.inert = true; });
+    if (finder.showModal && !finder.open) finder.showModal();
+    findin.setAttribute('aria-expanded', 'true');
+    findin.value = ''; findIdx = 0; renderFinder(); findin.focus({ preventScroll: true }); blip('tap');
+  }
+  function closeFinder(restore) {
+    if (finder.hidden && !finder.open) return;
+    if (finder.open && finder.close) finder.close();
+    finder.hidden = true; bgRoots.forEach(el => { el.inert = false; });
+    findin.setAttribute('aria-expanded', 'false');
+    findin.removeAttribute('aria-activedescendant');
+    const back = findReturn, prevNear = findNearBefore;
+    findReturn = null; findNearBefore = null; findPtr = null;
+    if (restore !== false) {
+      if (!state.open && state.near !== prevNear && !(back && card.contains(back))) near(prevNear);
+      const target = (back && back.isConnected && back.focus) ? back : findbtn;
+      if (target && target.focus) target.focus({ preventScroll: true });
+    }
+  }
+  function pickFind(i) {
+    const it = findMatches[i]; if (!it) return;
+    closeFinder(false); it.go();
+  }
+  findbtn.addEventListener('click', openFinder);
+  $('findclose').addEventListener('click', () => closeFinder());
+  finder.addEventListener('cancel', e => { e.preventDefault(); closeFinder(); });
+  finder.addEventListener('click', e => { if (e.target === finder) closeFinder(); });
+  finder.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const focusables = [...finder.querySelectorAll('input,button,a[href],[tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null);
+    if (!focusables.length) { e.preventDefault(); return; }
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !finder.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !finder.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
+  findin.addEventListener('input', () => { findIdx = 0; renderFinder(); });
+  findin.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!findMatches.length) return;
+      e.preventDefault();
+      findIdx = (findIdx + (e.key === 'ArrowDown' ? 1 : -1) + findMatches.length) % findMatches.length;
+      syncFindActive(true);
+      findPreview(findMatches[findIdx]);
+    } else if (e.key === 'Enter' && findMatches.length) { e.preventDefault(); pickFind(findIdx); }
+  });
+  findlist.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    if (findPtr && e.clientX === findPtr[0] && e.clientY === findPtr[1]) return;
+    findPtr = [e.clientX, e.clientY];
+    const li = e.target.closest('li[data-fi]'); if (!li) return;
+    const idx = +li.dataset.fi;
+    if (idx === findIdx) return;
+    findIdx = idx; syncFindActive(false);
+    findPreview(findMatches[findIdx]);
+  });
+  findlist.addEventListener('click', e => { const li = e.target.closest('li[data-fi]'); if (li) pickFind(+li.dataset.fi); });
 
   // ---- the zoom take: the drawing's viewBox eases to the room; the card sits on the room's wall ----
   const BAND = .45, narrow = () => $('housewrap').getBoundingClientRect().width < 700;
@@ -668,21 +879,30 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
   // the room, so the room's own drawing shows on the left), or, with no room, as a small note in the corner
   function placeCard() {
     const st = card.style;
-    if (take !== 'zoom' || state.open) { ['left', 'top', 'width', 'height'].forEach(k => st.removeProperty(k)); return; }
+    if (take !== 'zoom' || state.open) { ['left', 'top', 'width', 'height', 'maxHeight'].forEach(k => st.removeProperty(k)); return; }
     const m = $('housewrap').getBoundingClientRect(), main = document.querySelector('main').getBoundingClientRect();
     const r = state.zoom && byId[state.zoom];
-    if (!r) { const w = Math.min(420, m.width - 24); st.left = (m.left - main.left + 12) + 'px'; st.width = w + 'px'; st.height = 'auto'; st.bottom = ''; st.top = (m.top - main.top + 12) + 'px'; return; }   // the sky corner: no room sits there
+    if (!r) {
+      const w = Math.min(340, m.width - 24), cr = byId.core && byId.core.el.getBoundingClientRect();
+      st.left = (m.left - main.left + 12) + 'px'; st.width = w + 'px'; st.height = 'auto'; st.bottom = ''; st.top = (m.top - main.top + 8) + 'px';
+      if (cr && !narrow()) st.maxHeight = Math.max(120, Math.floor(cr.top - m.top - 16)) + 'px'; else st.removeProperty('maxHeight');
+      return;
+    }   // the sky corner: compact and clear of rooms
+    st.removeProperty('maxHeight');
     if (narrow()) { st.bottom = ''; st.left = (m.left - main.left + 8) + 'px'; st.width = (m.width - 16) + 'px'; st.top = (m.top - main.top + m.height * (1 - BAND) + 4) + 'px'; st.height = (m.height * BAND - 12) + 'px'; return; }
     const ctm = svg.getScreenCTM(), b = r.box, p0 = new DOMPoint(b.x, b.y).matrixTransform(ctm), p1 = new DOMPoint(b.x + b.w, b.y + b.h).matrixTransform(ctm);
-    const rw = p1.x - p0.x, rh = p1.y - p0.y, w = Math.max(Math.min(300, m.width - 24), Math.min(560, rw * .56)), hh = Math.min(m.height - 24, Math.max(220, rh - 24));
-    const x = Math.max(m.left + 12, Math.min(m.right - 12 - w, p1.x - 12 - w)), y = Math.max(m.top + 12, Math.min(m.bottom - 12 - hh, p0.y + 12));
+    const rw = p1.x - p0.x, rh = p1.y - p0.y, w = Math.max(Math.min(300, m.width - 24), Math.min(560, rw * .56));
+    let hh = Math.min(m.height - 24, Math.max(220, rh - 24));
+    const nameEl = r.el && r.el.querySelector('.name'), nr = nameEl ? nameEl.getBoundingClientRect() : null;
+    let x = Math.max(m.left + 12, Math.min(m.right - 12 - w, nr ? Math.max(p1.x - 12 - w, nr.right + 14) : p1.x - 12 - w));
+    let y = Math.max(m.top + 12, Math.min(m.bottom - 12 - hh, p0.y + 12));
+    if (nr && x < nr.right + 6 && y < nr.bottom + 8) { y = Math.min(m.bottom - 12 - 180, nr.bottom + 24); hh = Math.min(hh, Math.max(180, m.bottom - 12 - y)); }
     st.bottom = ''; st.left = (x - main.left) + 'px'; st.top = (y - main.top) + 'px'; st.width = w + 'px'; st.height = hh + 'px';
   }
   addEventListener('resize', () => { if (take === 'zoom' && !state.open) { zoomTo(state.zoom, true); } });
 
   // ---- the tiger: wanders the rooms when nobody is pointing ----
-  const LADDER = 560, FLOOR = {};   // each place's floor is its rooms' floor row (rooms.csv floor)
-  R.forEach(r => { FLOOR[r.place] = +r.floor; });
+  const LADDER = 560;   // FLOOR is kept in sync with rooms.csv and shapes.csv inside buildRooms()
   const kaiju = s('g', { id: 'kaiju' }), legs = s('g', { class: 'legs' }), head = s('g', { class: 'head' });
   const vec = s('g', { class: 'vec' }), pix = s('g', { class: 'pix' });
   legs.append(s('rect', { x: -14, y: -14, width: 8, height: 14, rx: 3, fill: '#d99a3a', stroke: '#1f1a17', 'stroke-width': 2 }), s('rect', { x: 6, y: -14, width: 8, height: 14, rx: 3, fill: '#d99a3a', stroke: '#1f1a17', 'stroke-width': 2 }));

@@ -1,0 +1,6 @@
+id,value,means,why
+soak_hours_min,48,hours a candidate soaks before promotion,Long enough for one full round of the daily and twice-daily stress jobs to hit the frozen copy
+hotfix_soak_hours_min,6,hours a hotfix soaks,A hotfix is small and urgent; it still gets one stress pass
+max_candidate_days,10,days before a stuck candidate is dropped,Ten days of backports means master has moved on; cut fresh
+human_go_required,1,1 = stable and hotfix releases need our human's go; 0 = gates alone,Our human can set it to 0 once the gates have earned trust; a row change not a code change
+train_days_max,21,longest gap between stable releases when there are changes,Keeps stable from drifting far behind edge while respecting a human pace

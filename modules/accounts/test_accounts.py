@@ -54,7 +54,8 @@ class SignIn(unittest.TestCase):
                                           (("acct.account", "acct:alice"), ("acct.method", "oidc"),
                                            ("acct.issuer", IDP), ("acct.subject", "second-alice"))], NOW, "user:sam")
         s = ac.sign_in(self.c, IDP, "second-alice", NOW)
-        self.assertIn("proposed", s["refused"])
+        self.assertIsNone(s["principal"])
+        self.assertIn("proposed", s["refused"] or "")
 
     def test_one_identity_on_two_accounts_is_refused(self):
         ac.propose(self.c, "dup", [{"entity": "signin:dup", "attr": a, "value": v} for a, v in
@@ -251,7 +252,7 @@ class Requests(unittest.TestCase):
 
     def test_someone_else_asking_fails_at_verify(self):
         s = self.run_req("see", asked_by="user:bob")
-        self.assertEqual((s["status"], s["failed_at"]), ("failed", "verify"))
+        self.assertEqual((s["status"], s.get("failed_at")), ("failed", "verify"))
 
     def test_handler_needs_handle_requests(self):
         ac.ask(self.c, "req:r2", "acct:m06", "see", "user:member-m06", NOW)
@@ -358,8 +359,10 @@ class Requests(unittest.TestCase):
         self.assertFalse(self.c.execute("SELECT 1 FROM store WHERE value=?", (ac.ERASED,)).fetchone())
 
     def test_erase_tool_without_a_decision_fails(self):
-        ok, why = ac.erase({"erase_decision": None})
-        self.assertFalse(ok)
+        s = self.run_req("forget")
+        s["ctx"]["erase_decision"] = None
+        ok, why = ac.erase(s["ctx"])
+        self.assertFalse(ok, why)
 
     def test_deadlines(self):
         ac.ask(self.c, "req:r4", "acct:m06", "see", "user:member-m06", NOW)
@@ -432,6 +435,12 @@ class BreakIt(unittest.TestCase):
         self.assertIn("claim:old-m06", s["ctx"]["records"])
         self.assertIn("claim:held-m06", s["ctx"]["records"])
         s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
+        self.assertTrue(
+            self.c.execute(
+                "SELECT 1 FROM current WHERE entity='acct:m06' AND attr='acct.status' AND value='closed' AND approval='proposed'"
+            ).fetchone(),
+            "erase must propose closing the forgotten account",
+        )
         s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="fc")
         self.assertEqual(s["status"], "done", s.get("why"))
         for secret in ("gout", "migraine", "my-secret-dx"):

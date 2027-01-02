@@ -116,3 +116,10 @@ rights.py,if dup_role:\n            tables,if False:\n            tables,C112 SG
 rights.py,and capability not in DECISION_CAPABILITIES:,and True:,C112 review C1: a proposed deny never takes a decision capability
 rights.py,"            if holds[src]:\n                self._emergency_list.append((e, g))","            if True:\n                self._emergency_list.append((e, g))",C112 review C1: only an emergency from a set_rights holder fails closed early
 rights.py,"SELECT r.entity, r.attr, r.value, r.source FROM store r","SELECT r.entity, r.attr, r.value, r.source FROM current r",C112 review D1: a later proposal cannot replace an emergency deny
+rights.py,"    if proposers_match_actor(conn, by, proposers, at):",    if False:,C104-F01: four-eyes blocks aliased/folded proposer identities
+rights.py,"    problems += approve_kind_matches_prefix(conn, entity)",    problems += [],C104-F02: approve refuses principal rights.kind prefix mismatch
+rights.py,"        if locked is not None:\n            return locked","        if False:\n            return locked",C104-F02: Rights.kind locks prefix kind even on raw-approved rows
+rights.py,"    login = _fold_unicode(login)",    pass,C104-F10: login clash and erased checks fold NFKC and invisible Cf characters
+rights.py,"    if _inv(""tableau_export"", ""require_show_key_attr"") == ""yes"" and key_attr in attrs:",    if False:,C104-F11: write_tableau refuses masked/hidden key_attr
+rights.py,"    if _inv(""tableau_export"", ""require_unique_key"") == ""yes"":",    if False:,C104-F11: write_tableau refuses non-unique key_attr
+rights.py,"    hold_all_dups = _inv(""tmdl_import"", ""duplicate_role_policy"") == ""hold_all_occurrences""",    hold_all_dups = False,C104-F09: TMDL duplicate role holds every occurrence including the first

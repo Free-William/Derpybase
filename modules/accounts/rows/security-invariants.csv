@@ -1,0 +1,12 @@
+id,category,key,value,enforced,why
+C104-A01,four_eyes,alias_equivalence,yes,yes,Approver and requester/proposer identity checks resolve folded principal IDs plus linked login, account ID, and sign-in subject
+C104-A02,lifecycle,order_by_word_pos,yes,yes,Account lifecycle history orders approved rows by kernel write position (_word_pos) so trimmed historical pieces never override a later closed status
+C104-A03,lifecycle,closed_is_terminal,yes,yes,Once an account has an approved closed status no transition may reopen it
+C104-A04,ownership,single_proposed_principal,yes,yes,An acct: entity may not propose multiple distinct acct.principal values across validity spans
+C104-A05,ownership,single_proposed_account,yes,yes,A signin: or link: entity may not propose multiple distinct acct.account values across validity spans
+C104-A06,signin,validate_every_row,yes,yes,Every current and proposed acct.subject, acct.issuer, and acct.method row across all validity spans must pass blank, erased, and allowed-method checks
+C104-A07,dsar_gather,hold_disputed_unvetted,yes,yes,An unvetted entity with conflicting subject-link values or foreign-source link injection is excluded from DSAR gather_records
+C104-A08,dsar_forget,require_approved_closed,yes,yes,close_account treats an account as already closed only when its approved status is closed; a superseded or missing closing proposal fails closed
+C104-A09,live_read,dual_day_intersection,yes,yes,read_signed_in evaluates rights on both today (at[:10]) and on=, returning only rows visible on both days with the stricter column treatment
+C104-A10,dsar_mask,mask_other_account_ids,yes,yes,mask_others masks other people's acct: entity IDs alongside principals, logins, links, subjects, and multi-word labels
+C104-A11,role_admin,collision_free_edge_id,yes,yes,add_member disambiguates edge IDs whenever an existing edge belongs to a different (from, to) pair

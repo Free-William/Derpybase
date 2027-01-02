@@ -46,18 +46,29 @@ The existing non-resting link tick checks rows/ai-health.csv after wakes and voi
 Both monitor and restart ship off. With monitor set to yes the tick runs a synchronous
 sweep at most daily by default. Allow time for model loads. A sweep can evict
 resident models and delay the next tick. It queries loopback tags and runs each
-matching rows/ai-probes.csv prompt on each distinct installed name. The wildcard
-covers all names. Answers match a whole alternative after trimming, case folding
-and removing one final period. An incorrect response is a scrambled warning,
-not a diagnosis. Unsupported models, timeouts and other HTTP failures can leave
-the check inconclusive. Only consecutive 500s on the same request flag server.
+matching rows/ai-probes.csv prompt on each distinct canonical installed model
+(rejecting unidentifiable inventory entries, corrupt supplied digests, or
+contradictory model/alias digests as inconclusive without restarting). The wildcard
+covers all names. Answers match a whole single-line alternative after horizontal trimming, case
+folding, at most one trailing newline, and removing one final period. An
+incorrect or control-padded response is a scrambled warning, and a response
+that hits `num_predict` (`done_reason=length`) records `truncated`; both flag
+the sweep. Incomplete (`done!=true` or non-stop `done_reason`), HTTP 200
+`error` payloads, mismatched response or inventory models, non-positive `eval_count`,
+unprobed installed models, timeouts, and other HTTP failures leave the check
+inconclusive. Flag-to-verdict rules live in `rows/ai-flags.csv` (fail-closed
+for unlisted flags). Only consecutive 500s on the same request flag `server`.
 
-With require_vram set to yes (the default), each correct answer also needs
-one matching model name in GET /api/ps with a positive integer size_vram.
-This confirms at least partial GPU residency at sampling time. Zero records
-cpu_only. Missing, ambiguous or unavailable evidence records vram_unknown.
+With `require_vram` set to `yes` (the default), each correct answer also needs
+a unique canonical model match in `GET /api/ps` (so bare `name` and
+`name:latest` resolve together and never hide a conflicting alias) with a
+positive integer `size_vram`, matching `model`/`digest` when present, valid
+`size >= size_vram`, and at least `min_vram_pct` (default `50` in
+`rows/ai-health.csv`) GPU share when `size` is reported. Zero records
+`cpu_only`; below `min_vram_pct` records `partial_vram`; missing, ambiguous,
+corrupt, or digest-mismatched evidence records `vram_unknown`.
 Either leaves an otherwise healthy sweep inconclusive, including after restart.
-Set require_vram to no for answer-only checks on CPU hosts.
+Set `require_vram` to `no` for answer-only checks on CPU hosts.
 
 See ai-health.jsonl in the local Derpy home for UTC times, duration, model,
 probe, phase, passed and flag. ai-health.last holds the latest completed status.

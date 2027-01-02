@@ -25,6 +25,7 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "kernel"))
@@ -77,6 +78,116 @@ def _canonical_path(obj):
 def read_csv(name):
     with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def security_invariants():
+    """U6 row-driven security invariants read at runtime from rows/security-invariants.csv."""
+    return read_csv("security-invariants.csv")
+
+
+def _inv_map(category):
+    return {r["key"]: r["value"] for r in security_invariants()
+            if r.get("category") == category and r.get("enforced") == "yes"}
+
+
+def _inv(category, key, default="yes"):
+    return _inv_map(category).get(key, default)
+
+
+def _fold_unicode(text):
+    """Apply NFKC and invisible-Cf stripping per rows/security-invariants.csv (`ident_fold`)."""
+    steps = _inv_map("ident_fold")
+    s = str(text)
+    if steps.get("nfkc") == "yes":
+        s = unicodedata.normalize("NFKC", s)
+    if steps.get("strip_cf") == "yes":
+        s = "".join(ch for ch in s if unicodedata.category(ch) != "Cf")
+    return s
+
+
+def _fold_ident(text, collapse_ws=False):
+    """Fold Unicode width, format characters, whitespace and case according to rows/security-invariants.csv."""
+    steps = _inv_map("ident_fold")
+    s = _fold_unicode(text)
+    if steps.get("strip_ws") == "yes":
+        s = "".join(s.split()) if collapse_ws else s.strip()
+    if steps.get("casefold") == "yes":
+        s = s.casefold()
+    return s
+
+
+def actor_aliases(conn, principal, at=EVER):
+    """Every folded identifier that names `principal` (principal id, logins, accounts, signin subjects) per
+    rows/security-invariants.csv (`four_eyes_alias`), so four-eyes cannot be bypassed through an alias."""
+    sources = _inv_map("four_eyes_alias")
+    raw = set()
+    if not principal:
+        return raw
+    if sources.get("principal_id") == "yes":
+        raw.add(principal)
+    cutoff = k._read_time(conn, at) if at != EVER else "9999"
+    acct_ids = set()
+    if sources.get("rights.login") == "yes":
+        for (v,) in conn.execute(
+                "SELECT value FROM store WHERE entity=? AND attr='rights.login' AND approval<>'rejected' AND learned_at<=?",
+                (principal, cutoff)):
+            if v and not _erased(v):
+                raw.add(v)
+    if sources.get("acct.account") == "yes" or sources.get("acct.subject") == "yes":
+        for (e,) in conn.execute(
+                "SELECT DISTINCT entity FROM store WHERE entity GLOB 'acct:*' AND attr='acct.principal' "
+                "AND value=? AND approval<>'rejected' AND learned_at<=?", (principal, cutoff)):
+            acct_ids.add(e)
+            if sources.get("acct.account") == "yes":
+                raw.add(e)
+    if sources.get("acct.subject") == "yes" and acct_ids:
+        placeholders = ",".join("?" * len(acct_ids))
+        signins = [e for (e,) in conn.execute(
+            "SELECT DISTINCT entity FROM store WHERE entity GLOB 'signin:*' AND attr='acct.account' "
+            "AND value IN (%s) AND approval<>'rejected' AND learned_at<=?" % placeholders,
+            (*sorted(acct_ids), cutoff))]
+        if signins:
+            sp = ",".join("?" * len(signins))
+            for (v,) in conn.execute(
+                    "SELECT value FROM store WHERE entity IN (%s) AND attr='acct.subject' "
+                    "AND approval<>'rejected' AND learned_at<=?" % sp, (*signins, cutoff)):
+                if v and not _erased(v):
+                    raw.add(v)
+    out = set()
+    for item in raw:
+        folded = _fold_ident(item)
+        if folded:
+            out.add(folded)
+        compact = _fold_ident(item, collapse_ws=True)
+        if compact:
+            out.add(compact)
+    return out
+
+
+def proposers_match_actor(conn, actor, proposers, at=EVER):
+    """True when any proposer string in `proposers` folds to an alias of `actor`."""
+    if not actor or not proposers:
+        return False
+    aliases = actor_aliases(conn, actor, at=at)
+    for src in proposers:
+        if not src:
+            continue
+        if _fold_ident(src) in aliases or _fold_ident(src, collapse_ws=True) in aliases:
+            return True
+    return False
+
+
+def approve_kind_matches_prefix(conn, entity):
+    """A principal entity's rights.kind must match its prefix (rows/security-invariants.csv `prefix_kind`), so
+    agent:rogue can never be approved with rights.kind=user to bypass ai_read (C104-F02)."""
+    locks = _inv_map("prefix_kind")
+    want = next((kind for pre, kind in locks.items() if entity.startswith(pre)), None)
+    if want is None:
+        return []
+    rows = conn.execute("SELECT value FROM current WHERE entity=? AND attr='rights.kind' AND approval IN ('proposed', 'approved')",
+                        (entity,)).fetchall()
+    bad = sorted({v or "" for (v,) in rows if v != want})
+    return ["%s prefix requires rights.kind=%s, not %r" % (entity, want, v) for v in bad]
 
 
 def _stage_admit(conn, batch, rows, at, source, policy):
@@ -149,8 +260,11 @@ def approve(conn, entity, by, decision_id, at):
     if not entity.startswith(OWN_PREFIXES):
         raise k.Refusal(["%s isn't a rights entity; set_rights can't approve it" % entity])
     snap = Rights(conn, known_at=at, on=at[:10])
-    # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08)
+    # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08),
+    # and any aliased/folded form of `by` (C104-F01)
     proposers = proposers_since_decision(conn, entity)
+    if proposers_match_actor(conn, by, proposers, at):
+        proposers = proposers | {by}
     problems = []
     if snap.setting("four_eyes") != "no" and by in proposers:   # only an approved "no" turns it off (C86-R1)
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
@@ -158,6 +272,7 @@ def approve(conn, entity, by, decision_id, at):
         problems.append("%s doesn't hold set_rights" % by)
     # a login another principal already has would make two principals one person to a BI tool (C86-R4)
     problems += approve_login_clashes(conn, entity)
+    problems += approve_kind_matches_prefix(conn, entity)
     if problems:
         raise k.Refusal(problems)
     return k.approve(conn, entity, by, decision_id, at)
@@ -247,7 +362,11 @@ class Rights:
         if p == "*":
             return "everyone"
         # A proposed "rights.kind user" on agent:rogue mustn't turn it into a user (no ai_read check): an unapproved
-        # principal is what its prefix says (PR 122 review F07, RIGHTS-09).
+        # principal is what its prefix says (PR 122 review F07, RIGHTS-09), and a prefix lock (C104-F02) prevents
+        # an approved kind mismatch from downgrading agent: to user.
+        locked = next((v for pre, v in _inv_map("prefix_kind").items() if p.startswith(pre)), None)
+        if locked is not None:
+            return locked
         d = self.approved_ents.get(p)
         return (d or {}).get("kind") or next((v for pre, v in PREFIX.items() if p.startswith(pre)), "unknown")
 
@@ -557,6 +676,7 @@ ERASED_LOGIN = "[erased]"   # what accounts.erase() leaves in place of a forgott
 
 
 def _login_key(login):
+    login = _fold_unicode(login)
     return str(login).strip().casefold()
 
 
@@ -878,6 +998,16 @@ def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     snap = Rights(conn, known_at=at, on=on)
     left_out = []
     users = _export_users(snap, kind, left_out)
+    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
+    if _inv("tableau_export", "require_show_key_attr") == "yes" and key_attr in attrs:
+        blocked = [p for p in users if snap.column(p, kind, key_attr)["treatment"] != "show"]
+        if blocked:
+            raise k.Refusal(["Tableau key_attr %r is not shown to %s; export refused"
+                             % (key_attr, ", ".join(sorted(blocked)))])
+    if _inv("tableau_export", "require_unique_key") == "yes":
+        key_vals = [row.get(key_attr) or ent for ent, row in sorted(snap.data.get(kind, {}).items())]
+        if len(key_vals) != len(set(key_vals)):
+            raise k.Refusal(["Tableau key_attr %r is not unique across %s rows; export refused" % (key_attr, kind)])
     os.makedirs(out_dir, exist_ok=True)
     pairs = []
     for p in users:
@@ -894,7 +1024,6 @@ def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     calc = "// Data source filter (or data policy condition on a virtual connection)\nUSERNAME() = [Login]\n"
     with open(os.path.join(out_dir, "data-source-filter.calc"), "w", encoding="utf-8") as f:
         f.write(calc)
-    attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
     receipt = {"pairs": len(pairs), "filter": calc.strip().splitlines()[-1], "columns": {}, "not_exported": left_out}
     for p in users:
         login = (snap.approved_ents.get(p) or {}).get("login")
@@ -911,10 +1040,13 @@ def _model_tmdl(pbi_dir, claim_cols):
     load and validate the roles, and Desktop can open it in TMDL view."""
     d = os.path.join(pbi_dir, "definition")
     os.makedirs(os.path.join(d, "tables"), exist_ok=True)
-    open(os.path.join(d, "database.tmdl"), "w").write("database 'DERPYBase rights kit'\n\tcompatibilityLevel: 1601\n")
-    open(os.path.join(d, "model.tmdl"), "w").write("model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n")
-    open(os.path.join(d, "expressions.tmdl"), "w").write(
-        'expression KitFolder = "C:\\DERPYBase\\rights-kit" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n')
+    with open(os.path.join(d, "database.tmdl"), "w", encoding="utf-8") as f:
+        f.write("database 'DERPYBase rights kit'\n\tcompatibilityLevel: 1601\n")
+    with open(os.path.join(d, "model.tmdl"), "w", encoding="utf-8") as f:
+        f.write("model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n")
+    with open(os.path.join(d, "expressions.tmdl"), "w", encoding="utf-8") as f:
+        f.write(
+            'expression KitFolder = "C:\\DERPYBase\\rights-kit" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n')
 
     def table(name, cols, csv_name, numeric=()):
         lines = ["table %s" % name, ""]
@@ -926,7 +1058,8 @@ def _model_tmdl(pbi_dir, claim_cols):
                   '\t\t\t\t    Source = Csv.Document(File.Contents(KitFolder & "\\%s"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),' % csv_name,
                   "\t\t\t\t    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
                   "\t\t\t\t    Typed = Table.TransformColumnTypes(Promoted, {%s})" % typed, "\t\t\t\tin", "\t\t\t\t    Typed", ""]
-        open(os.path.join(d, "tables", name + ".tmdl"), "w").write("\n".join(lines))
+        with open(os.path.join(d, "tables", name + ".tmdl"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
     table("Claims", claim_cols, "Claims.csv", numeric=("amount",))
     table("Entitlements", ["Login", "Key", "Value", "Effect", "Rule"], "power-bi\\Entitlements.csv")
     if os.path.isdir(os.path.join(pbi_dir, "roles")):
@@ -1062,16 +1195,22 @@ def import_powerbi_roles(tmdl_text, kind, attr_for, slug=None):
     add = lambda e, a, v: rows.append({"entity": e, "attr": a, "value": v})  # noqa: E731
     # a file saved on Windows may start with a UTF-8 BOM, which hid the first role from ROLE_RE (NOTE-WIN-BOM)
     blocks, slugs, seen_roles = ROLE_RE.split(tmdl_text.removeprefix("\ufeff")), {}, {}
+    role_counts = {}
+    for idx in range(1, len(blocks), 2):
+        rk = blocks[idx].strip().casefold()
+        role_counts[rk] = role_counts.get(rk, 0) + 1
+    hold_all_dups = _inv("tmdl_import", "duplicate_role_policy") == "hold_all_occurrences"
     for i in range(1, len(blocks), 2):
         role, body = blocks[i].strip(), blocks[i + 1]
-        dup_role = role in seen_roles
-        seen_roles[role] = seen_roles.get(role, 0) + 1
+        rk = role.casefold()
+        seen_roles[rk] = seen_roles.get(rk, 0) + 1
+        dup_role = (role_counts[rk] > 1) if hold_all_dups else (seen_roles[rk] > 1)
         g = "grp:pbi-" + re.sub(r"[^a-z0-9]+", "-", role.lower()).strip("-")
         if slugs.setdefault(g, role) != role:   # East/West and East-West are two roles, never one group (P2-2)
             g += "-" + hashlib.sha256(role.encode()).hexdigest()[:6]
             slugs[g] = role
-        if dup_role:
-            g = "%s-dup%d" % (g, seen_roles[role])
+        if seen_roles[rk] > 1:
+            g = "%s-dup%d" % (g, seen_roles[rk])
         add(g, "rights.kind", "group")
         add(g, "rights.label", "Power BI role " + role)
         n = 0

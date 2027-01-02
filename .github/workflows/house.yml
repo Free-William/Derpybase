@@ -1,5 +1,6 @@
 name: house (the front page as one house, drawn from rows)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["site/house.py", "site/house.html", "site/house/**", "site/test_house.js", "site/test_all_look.js", "site/index.html", "site/entry/**", "site/entry.py", "modules/hojak/out/favicon.svg", ".github/workflows/house.yml"]
   push:

@@ -1,0 +1,15 @@
+flag,verdict,stop_phase,why
+pass,pass,no,Answer matched and completed cleanly and VRAM evidence met policy
+scrambled,flagged,no,Model answered wrong or emitted malformed control-padded output
+truncated,flagged,no,Model hit num_predict without stopping (done_reason=length)
+server,flagged,yes,Repeated HTTP 500 from local server halted the phase
+incomplete,inconclusive,no,Generation did not complete cleanly (done!=true or non-stop done_reason)
+api_error,inconclusive,no,HTTP 200 JSON payload carried a non-empty error field
+model_mismatch,inconclusive,no,Response or inventory model did not match the named model
+empty_eval,inconclusive,no,Response reported non-positive or invalid eval_count
+cpu_only,inconclusive,no,Loaded model reported size_vram=0 in /api/ps
+partial_vram,inconclusive,no,Loaded model VRAM share fell below min_vram_pct in /api/ps
+vram_unknown,inconclusive,no,Missing or ambiguous or corrupt or digest-mismatched /api/ps VRAM evidence
+unprobed,inconclusive,no,Installed model matched zero probes in rows/ai-probes.csv
+empty,inconclusive,no,Inventory /api/tags returned no installed model names
+unknown,inconclusive,no,Transport or decode or schema error prevented a clean observation

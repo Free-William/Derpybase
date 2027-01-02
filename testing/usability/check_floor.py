@@ -9,7 +9,7 @@ Tableau, in Power BI and in Studio) and the probe's measurements (results/probe.
   DEEPER   Studio has it, but it takes more actions than the shallowest competitor;
   MISSING  a competitor has it and Studio doesn't;
   FAILED   the row's probe failed at one or more window sizes (the measurement beats the row's own claim);
-  CLAIMED  the row says Studio is at the floor, but no probe measures it yet (the ratchet accepts it; the gate doesn't);
+  CLAIMED  the row says Studio is at the floor, but no probe measures it yet (new claims fail the ratchet and all claims fail the gate);
   OPEN     a depth is not measured yet (not a pass: unproven is not parity).
 
 Probe results are bound to the page they measured (page_sha256); a missing or stale results/probe.json stops the
@@ -21,10 +21,14 @@ Modes:
   python check_floor.py --gate     the hard gate: exit 1 unless every row MEETS (CLAIMED and OPEN fail). Use before
                                    any parity claim.
   --baseline PATH                  ratchet against this baseline (CI passes master's copy, so a PR can't add its own
-                                   regression); the PR's own baseline.json may only shrink relative to it.
+                                   regression); the PR's own baseline.json may only shrink relative to it. A missing
+                                   or empty PATH fails rather than falling back to the PR's own copy. When the
+                                   baseline lists "claimed" (rows at the floor that no probe measures), that list
+                                   ratchets too: no new unprobed claims, and it may only shrink.
   python check_floor.py --self-test   proves the classifier rejects known-bad rows.
 """
 import csv, hashlib, json, os, sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -59,7 +63,10 @@ def classify(row, probes):
         if not p["pass"]:
             worst = next((d for d in p["detail"]), {})
             return "FAILED", f"probe {one} failed, e.g. {json.dumps(worst)}"
-    measured = [d.get("actions") for one in ids for d in probes[one]["detail"] if isinstance(d.get("actions"), int)]
+    # A probe's depth is its worst window size (every size must be at the floor); the shallowest passing probe counts.
+    per = [max(a) for a in ([d.get("actions") for d in probes[one]["detail"] if isinstance(d.get("actions"), int)]
+                            for one in ids) if a]
+    measured = per
     if measured and isinstance(s, int) and min(measured) > s:
         return "DEEPER", f"the row claims {s} actions, but its probes took at least {min(measured)}"
     if measured and min(measured) > floor:
@@ -77,20 +84,42 @@ def classify(row, probes):
     return "MEETS", f"Studio {s} <= competitor {floor}, and probe {probe} passes"
 
 
+def check_inputs(probes, limits):
+    """Keep UI work observable even when the script's stated command depth stays constant."""
+    problems = []
+    for row in limits:
+        name = row["probe"]
+        details = probes.get(name, {}).get("detail", [])
+        if not details:
+            problems.append(f"{name}: no task measurements")
+        for detail in details:
+            events = detail.get("inputs") or {}
+            for key, cap in row.items():
+                if key == "probe":
+                    continue
+                n = events.get(key)
+                if type(n) is not int or not 0 <= n <= int(cap):
+                    problems.append(f"{name}: {key}={n}, expected 0..{cap}")
+    return problems
+
+
 def load(csv_path, probe_path, allow_stale=False):
-    rows = list(csv.DictReader(open(csv_path, newline="", encoding="utf-8")))
+    with open(csv_path, newline="", encoding="utf-8") as src:
+        rows = list(csv.DictReader(src))
     mpath = os.path.join(os.path.dirname(csv_path), "probe_map.csv")
     if os.path.exists(mpath):
-        for m in csv.DictReader(open(mpath, newline="", encoding="utf-8")):
+        with open(mpath, newline="", encoding="utf-8") as src:
+            mappings = list(csv.DictReader(src))
+        for m in mappings:
             for r in rows:
                 if r["id"] == m["row"]:
                     r.setdefault("_mapped", []).append(m["probe"].strip())
     if not os.path.exists(probe_path):
         sys.exit(f"no probe results at {probe_path}: run node testing/usability/probe_workspace.js first")
-    res = json.load(open(probe_path))
+    res = json.loads(Path(probe_path).read_text(encoding="utf-8"))
     page = os.path.join(HERE, "..", "..", res.get("page", ""))
-    now = hashlib.sha256(open(page, "rb").read()).hexdigest() if os.path.exists(page) else None
-    if res.get("page_sha256") != now and not allow_stale:
+    now = hashlib.sha256(Path(page).read_bytes()).hexdigest() if os.path.isfile(page) else None
+    if (not now or res.get("page_sha256") != now) and not allow_stale:
         sys.exit(f"probe results are stale: they measured {res.get('page')} at {str(res.get('page_sha256'))[:12]}, "
                  f"the file is now {str(now)[:12]}. Re-run the probe (or pass --allow-stale to read old numbers).")
     return rows, res["probes"]
@@ -117,6 +146,7 @@ def self_test():
     expect({**base, "_mapped": ["Q"], "feature": "known-bad: row claims 1 action, probe needed 2"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}}, "DEEPER")
     expect({**base, "studio_depth": "2", "powerbi_depth": "2", "tableau_depth": "2", "_mapped": ["Q", "R"], "feature": "the shallowest passing path counts"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}, "R": {"pass": True, "detail": [{"actions": 1}]}}, "MEETS")
     expect({**base, "powerbi_depth": "0", "studio_depth": "1", "feature": "known-bad: floor is the SHALLOWEST tool"}, {}, "DEEPER")
+    expect({**base, "_mapped": ["Q"], "feature": "known-bad: 1 action at one window size, 3 at another (audit3 AG-P0-12e)"}, {"Q": {"pass": True, "detail": [{"actions": 1}, {"actions": 3}]}}, "DEEPER")
     expect({**base, "tableau_depth": "-", "powerbi_depth": "-", "studio_depth": "missing", "feature": "nobody has it: no floor"}, {}, "MEETS")
     print("self-test", "passed" if ok else "FAILED")
     return 0 if ok else 1
@@ -134,19 +164,40 @@ def main(argv):
         print(f"{st:8} {r['id']}  {r['feature']}\n         {why}")
     print("\n" + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + f"  ({len(rows)} rows)")
     not_met = {i for i, st, *_ in out if st not in ("MEETS", "CLAIMED")}
+    with open(os.path.join(HERE, "input_limits.csv"), newline="", encoding="utf-8") as src:
+        problems = check_inputs(probes, csv.DictReader(src))
+    if problems:
+        print("Input checks failed:", *problems, sep="\n")
+        if "--gate" in argv:
+            return 1
     if "--gate" in argv:
         not_met = {i for i, st, *_ in out if st != "MEETS"}
         print("GATE:", "clean" if not not_met else f"{len(not_met)} rows below the floor; no parity claim may be made")
         return 1 if not_met else 0
+    claimed = {i for i, st, *_ in out if st == "CLAIMED"}
     own = os.path.join(HERE, "baseline.json")
-    bpath = argv[argv.index("--baseline") + 1] if "--baseline" in argv else own
-    if not os.path.exists(bpath) or os.path.getsize(bpath) == 0:
-        bpath = own          # the first PR that adds the floor has no baseline on master yet
-    known = set(json.load(open(bpath))["below_floor"]) if os.path.exists(bpath) else set()
-    if bpath != own and os.path.exists(own):
-        grown = sorted(set(json.load(open(own))["below_floor"]) - known)
+    if "--baseline" in argv:
+        bpath = argv[argv.index("--baseline") + 1]
+        if not os.path.exists(bpath) or os.path.getsize(bpath) == 0:
+            print(f"RATCHET: no master baseline at {bpath}: refusing to ratchet against this PR's own copy")
+            return 1
+    else:
+        bpath = own
+    master = json.loads(Path(bpath).read_text(encoding="utf-8"))
+    current = json.loads(Path(own).read_text(encoding="utf-8")) if bpath != own else None
+    return ratchet(not_met, claimed, master, current) or int(bool(problems))
+
+
+def ratchet(not_met, claimed, master, own=None):
+    """1 if this run regressed against master's baseline: a row below the floor that isn't a known gap, a row newly
+    CLAIMED without a probe (when master lists its claimed rows), or a PR baseline that grows either list."""
+    known, known_claimed = set(master["below_floor"]), master.get("claimed")
+    if own is not None:
+        grown = sorted(set(own["below_floor"]) - known)
+        if known_claimed is not None:
+            grown += sorted(set(own.get("claimed", [])) - set(known_claimed))
         if grown:
-            print("RATCHET: this PR adds known gaps to baseline.json (it may only shrink):", ", ".join(grown))
+            print("RATCHET: this PR adds known gaps or unprobed claims to baseline.json (it may only shrink):", ", ".join(grown))
             return 1
     regressed = sorted(not_met - known)
     healed = sorted(known - not_met)
@@ -155,7 +206,16 @@ def main(argv):
     if regressed:
         print("RATCHET: below the floor and not a known gap:", ", ".join(regressed))
         return 1
-    print(f"RATCHET: no regressions ({len(known & not_met)} known gaps left to close)")
+    if known_claimed is not None:
+        new_claims = sorted(claimed - set(known_claimed))
+        probed = sorted(set(known_claimed) - claimed)
+        if probed:
+            print("Now measured by a probe, remove from baseline.json's claimed:", ", ".join(probed))
+        if new_claims:
+            print("RATCHET: CLAIMED at the floor with no probe, and not on master's list (add a probe):", ", ".join(new_claims))
+            return 1
+    print(f"RATCHET: no regressions ({len(known & not_met)} known gaps left to close, "
+          f"{len(claimed)} rows CLAIMED without a probe)")
     return 0
 
 

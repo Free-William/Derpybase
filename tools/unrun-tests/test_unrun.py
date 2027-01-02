@@ -715,6 +715,25 @@ class UnrunTests(unittest.TestCase):
                 cmds = unrun.run_commands(path, d)
                 self.assertEqual([cmds[0][:3], cmds[0][-1]], [[sys.executable, "-m", "pytest"], path])
 
+    def test_a_pipe_never_hides_a_failure(self):
+        """audit3 AG-P2-3: GitHub's default run shell is bash -e without pipefail, so 'cmd | tee' passes when cmd
+        fails. A step that pipes must say shell: bash (which adds pipefail) or set pipefail itself."""
+        import yaml
+        bad = []
+        for fn in sorted(os.listdir(unrun.WORKFLOWS)):
+            if not fn.endswith((".yml", ".yaml")):
+                continue
+            with open(os.path.join(unrun.WORKFLOWS, fn), encoding="utf-8") as f:
+                doc = yaml.safe_load(f)
+            for name, job in (doc.get("jobs") or {}).items():
+                default = ((job.get("defaults") or {}).get("run") or {}).get("shell") or \
+                          ((doc.get("defaults") or {}).get("run") or {}).get("shell")
+                for step in job.get("steps") or []:
+                    run = step.get("run") or ""
+                    if "| tee" in run and (step.get("shell") or default) != "bash" and "pipefail" not in run:
+                        bad.append("%s/%s: %s" % (fn, name, step.get("name") or run[:40]))
+        self.assertEqual(bad, [])
+
     def test_committed_skip_rows_load(self):
         rows = unrun.load_skips()
         self.assertTrue(all(r["kind"] for r in rows))

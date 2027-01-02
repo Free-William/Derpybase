@@ -303,6 +303,19 @@ def check(prompts, answers):
     return out
 
 
+def default_api(api, profile, memory_gb, path=None):
+    """The backend `run` uses (audit3 CX-10): --api when given, else the row `defaults()` keeps for this box's profile
+    and memory size in rows/backend-defaults.csv, else the starting default, ollama."""
+    if api:
+        return api
+    for r in kin.rows(path or DEFAULTS):
+        if (r["profile"], r["memory_gb"]) == (profile, str(memory_gb)) and r["backend"]:
+            if r["backend"] not in ("ollama", "llamacpp"):
+                raise ValueError("Unknown backend in defaults: " + r["backend"])
+            return r["backend"]
+    return "ollama"
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -315,7 +328,10 @@ if __name__ == "__main__":
     r.add_argument("--url", default="http://localhost:11434")
     r.add_argument("--think", choices=("off", "on", "low", "medium", "high"), default=THINK_DEFAULT)
     r.add_argument("--ctx", type=int, default=16384)
-    r.add_argument("--api", choices=("ollama", "llamacpp"), default="ollama")
+    r.add_argument("--api", choices=("ollama", "llamacpp"), default=None,
+                   help="default: this box's row in rows/backend-defaults.csv (--profile, --memory-gb), else ollama")
+    r.add_argument("--profile", default="", help="the box's profile, as in backend-runs.csv (BEAST, DERPY)")
+    r.add_argument("--memory-gb", default="")
     rc = sub.add_parser("receipt")
     for k in ("prompts", "answers", "profile", "memory-gb", "model", "backend"):
         rc.add_argument("--" + k, required=True)
@@ -330,7 +346,8 @@ if __name__ == "__main__":
         print(json.dumps(build(a.out), indent=1))
     elif a.cmd == "run":
         th = {"off": False, "on": True}.get(a.think, a.think)
-        run(a.prompts, a.model, a.out, a.url, th, a.ctx, api=a.api)
+        api = default_api(a.api, a.profile, a.memory_gb, os.environ.get("BENCH_HIGH_DEFAULTS"))
+        run(a.prompts, a.model, a.out, a.url, th, a.ctx, api=api)
     elif a.cmd == "receipt":
         print(json.dumps(receipt(a.prompts, a.answers, a.profile, a.memory_gb, a.model, a.backend, a.gpu_gb, a.notes)))
     elif a.cmd == "defaults":

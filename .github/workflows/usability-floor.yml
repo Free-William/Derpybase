@@ -1,10 +1,15 @@
 # The usability floor (testing/usability): Will's parity line as a ratchet. Probes Studio's Build tab in a real
 # browser at three window sizes, proves the probe on a known-good conventional workspace, then fails the PR if any
-# authoring feature falls below Tableau / Power BI that wasn't already a known gap in baseline.json.
+# authoring feature falls below Tableau / Power BI that wasn't already a known gap in baseline.json, or a row claims
+# the floor with no probe. The hard gate (--gate: every row MEETS) blocks too; it was informational (an or-true) until
+# every row measured clean (audit3 CW-P2-11, AG-P0-12e).
 name: usability-floor
 
 on:
   pull_request:
+    paths: ["semantic-layer/ux/**", "testing/usability/**", ".github/workflows/usability-floor.yml"]
+  push:
+    branches: [master]
     paths: ["semantic-layer/ux/**", "testing/usability/**", ".github/workflows/usability-floor.yml"]
   workflow_dispatch:
 
@@ -26,6 +31,8 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
       - name: The classifier rejects its known-bad rows
         run: python testing/usability/check_floor.py --self-test
+      - name: The floor's own guards (audit3)
+        run: python testing/usability/test_audit3_floor.py
       - name: The probe passes a conventional workspace (or the probe is wrong)
         run: |
           node testing/usability/probe_workspace.js testing/usability/fixture_conventional.html "$RUNNER_TEMP/fixture.json"
@@ -35,10 +42,10 @@ jobs:
       - name: The ratchet against master's baseline (no new gaps, and the known list may only shrink)
         run: |
           git fetch --depth=1 origin master
-          git show origin/master:testing/usability/baseline.json > "$RUNNER_TEMP/master-baseline.json" 2>/dev/null || : > "$RUNNER_TEMP/master-baseline.json"
+          git show origin/master:testing/usability/baseline.json > "$RUNNER_TEMP/master-baseline.json"
           python testing/usability/check_floor.py --baseline "$RUNNER_TEMP/master-baseline.json"
-      - name: The hard gate, for information (must be clean before any parity claim)
-        run: python testing/usability/check_floor.py --gate || true
+      - name: The hard gate (every row MEETS; clean since the 12-26 probes, so it blocks like the ratchet)
+        run: python testing/usability/check_floor.py --gate
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: usability-floor-probe, path: testing/usability/results/probe.json }

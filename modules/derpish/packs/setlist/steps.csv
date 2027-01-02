@@ -1,0 +1,29 @@
+program,scope,step,name,word,args
+read slot,music/groovy,1,value,whole number field,"song|""slot"""
+read slot,music/groovy,2,bad,less than,value|0
+read slot,music/groovy,3,answer,held when,"bad|value|""negative slot"""
+read seconds,music/groovy,1,value,whole number field,"song|""seconds"""
+read seconds,music/groovy,2,bad,less than,value|0
+read seconds,music/groovy,3,answer,held when,"bad|value|""negative seconds"""
+read reset,music/groovy,1,value,whole number field,"song|""reset"""
+read reset,music/groovy,2,bad,less than,value|0
+read reset,music/groovy,3,answer,held when,"bad|value|""negative reset"""
+stage time,music/groovy,1,play,read seconds,song
+stage time,music/groovy,2,gap,read reset,song
+stage time,music/groovy,3,answer,plus,play|gap
+set time,music/groovy,1,times,each,songs|stage time
+set time,music/groovy,2,answer,add up,times
+past curfew,music/groovy,1,duration,set time,songs
+past curfew,music/groovy,2,answer,more than,duration|900
+play order,music/groovy,1,answer,in order of,songs|read slot
+checked order,music/groovy,1,slots,each,songs|read slot
+checked order,music/groovy,2,size,count,songs
+checked order,music/groovy,3,any songs,more than,size|0
+checked order,music/groovy,4,hi,largest of,slots
+checked order,music/groovy,5,probe,either,any songs|hi|0
+checked order,music/groovy,6,good,is,probe|probe
+checked order,music/groovy,7,unique,count different,slots
+checked order,music/groovy,8,duplicate,less than,unique|size
+checked order,music/groovy,9,ordered,play order,songs
+checked order,music/groovy,10,distinct,held when,"duplicate|ordered|""duplicate slot"""
+checked order,music/groovy,11,answer,either,good|distinct|probe

@@ -1,0 +1,11 @@
+id,surface,kind,pattern,rule,why
+GP01,install.ps1|install.sh,quick_flag,Quick|quick,required,Both installers offer a 2-prompt Quick Grandma Gate mode with safe defaults
+GP02,install.ps1|install.sh,recovery_hint,move it aside,required,Unreadable config.json error gives a plain-English recovery step
+GP03,install.ps1|install.sh,step_count_doc,six steps|6\.,required,Headers and visible steps agree on 6 steps
+GP04,install.ps1|install.sh,ask_trim_and_upper,Trim|tr '\[:upper:\]' '\[:lower:\]',required,Yes/no prompts accept uppercase YES and accidental leading/trailing spaces
+GP05,install.ps1|install.sh,postgres_flag_parity,\[switch\]\$Postgres|tr ',' ' ',required,Both installers accept a direct postgres flag and comma-separated DERPY_WITH
+GP06,prompts,jargon_ban,Traceback|System\.|FullyQualifiedErrorId|Exception,forbid,Grandma Gate interactive prompts never expose raw developer stack traces
+GP07,prompts,jargon_ban,chmod|sudo|symlink|stdin|stdout|stderr,forbid,Grandma Gate interactive prompts avoid scary Unix/shell internals
+GP08,prompts,quick_prompt_budget,2,max_count,Quick Grandma Gate interactive install asks at most 2 prompts
+GP09,prompts,standard_prompt_budget,5,max_count,Full interactive install asks at most 5 prompts
+GP10,connect,plain_recovery,not a folder|letter or digit,required,derpy connect explains file-vs-folder and invalid box names in plain words

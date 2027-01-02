@@ -6,7 +6,9 @@
 # Options, when run as a file (powershell -ExecutionPolicy Bypass -File install.ps1 ...), or as environment
 # variables before `irm | iex`:
 #   -Yes            ($env:DERPY_YES=1)        take the defaults, ask nothing
+#   -Quick          ($env:DERPY_QUICK=1)      Grandma Gate quick mode: at most 2 questions, safe defaults
 #   -Core           ($env:DERPY_CORE=1)       standard library only
+#   -Postgres       ($env:DERPY_WITH='postgres')  add a private local PostgreSQL (pgserver, Apache-2.0)
 #   -With postgres  ($env:DERPY_WITH='postgres')   add a private local PostgreSQL (pgserver, Apache-2.0)
 #   -Ref REF        ($env:DERPY_REF)          a branch or tag (default: master)
 #   -Source DIR     ($env:DERPY_SOURCE)       install from a folder you already have
@@ -14,9 +16,9 @@
 # Folders: $env:DERPY_HOME (default %LOCALAPPDATA%\DERPYBase), $env:DERPY_WORK (default %USERPROFILE%\DERPYBase)
 #   $env:DERPY_AUTO_UPDATE=1   let it update itself from GitHub (asked at install; default no)
 #   $env:DERPY_WAKE=1          let its five-minute check wake your AI helpers' command lines (asked at install; default no)
-# Same five steps as install.sh: uv, a private Python 3.12, DERPYBase's files, licence-checked packages, `derpy`.
+# Same six steps as install.sh: uv, a private Python 3.12, DERPYBase's files, licence-checked packages, `derpy`, AI helpers.
 param(
-  [switch]$Yes, [switch]$Core, [string[]]$With = @(), [string]$Ref = "", [string]$Source = "", [switch]$NoOpen, [switch]$NoPostgres
+  [switch]$Yes, [switch]$Quick, [switch]$Core, [switch]$Postgres, [string[]]$With = @(), [string]$Ref = "", [string]$Source = "", [switch]$NoOpen, [switch]$NoPostgres
 )
 $ErrorActionPreference = "Continue"   # native tools write progress to stderr; every step checks its own result
 $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is many times faster without the progress bar
@@ -32,8 +34,10 @@ if ($Ref -notmatch '\A[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*\z
 }
 if (-not $Source -and $env:DERPY_SOURCE) { $Source = $env:DERPY_SOURCE }
 if ($env:DERPY_YES)     { $Yes = $true }
+if ($env:DERPY_QUICK)   { $Quick = $true }
 if ($env:DERPY_CORE)    { $Core = $true }
 if ($env:DERPY_NO_OPEN) { $NoOpen = $true }
+if ($Postgres)          { $With += "postgres" }
 if ($env:DERPY_WITH)    { $With += $env:DERPY_WITH }
 # An AI agent's shell, or anything without a person typing: ask nothing, and start Derpy Home in the background
 # at the end instead of holding this shell open (Habitat 1000, the Grandma Gate).
@@ -71,7 +75,7 @@ function Ran { return ($global:LASTEXITCODE -eq 0) }
 function Ask($q, $default) {
   if ($Yes -or -not [Environment]::UserInteractive -or $env:CI) { return $default }
   $hint = if ($default) { "Y/n" } else { "y/N" }
-  $r = Read-Host "  ? $q [$hint]"
+  $r = ((Read-Host "  ? $q [$hint]") + "").Trim()
   if (-not $r) { return $default }
   return $r -match '^(y|yes)$'
 }
@@ -100,24 +104,29 @@ if (Test-Path -LiteralPath $curCfg) {
     if (-not $raw.TrimStart().StartsWith("{")) { throw "expected an object" }
     $saved = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
     $saved.PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value }
-  } catch { Die "cannot read the existing choices in config.json" }
+  } catch { Die "cannot read the existing choices in config.json ($curCfg); move it aside and run me again" }
   # Keep the legacy default only for absent keys. A present value must be boolean true.
   $curUpd = -not $cfg.ContainsKey("auto_update") -or ($cfg.auto_update -is [bool] -and $cfg.auto_update)
   $curWake = -not $cfg.ContainsKey("wake_by_timer") -or ($cfg.wake_by_timer -is [bool] -and $cfg.wake_by_timer)
   $curPg = $cfg.ContainsKey("extras") -and ($cfg["extras"] -contains "postgres")
   if (-not $env:DERPY_WORK -and $cfg.ContainsKey("work") -and ($cfg["work"] -is [string]) -and $cfg["work"].Trim()) {
     $Work = $cfg["work"]
+    if ($Work -match '[&"%^|<>`\r\n]') {
+      Die "DERPY_WORK in config.json ($curCfg) cannot contain cmd/shell metacharacters or line breaks; move it aside and run me again"
+    }
   }
 }
 $Extras = @()
 if (-not $With) { $With = @() }
 if (-not $Core) { if (Ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt; about 150 MB)?" $true) { $Extras += "everything" } }
 if ($With -contains "postgres") { $Extras += "postgres" }
-elseif (-not $NoPostgres -and (Ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" $curPg)) { $Extras += "postgres" }
+elseif (-not $NoPostgres -and -not $Quick -and (Ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" $curPg)) { $Extras += "postgres" }
+elseif (-not $NoPostgres -and $Quick -and $curPg) { $Extras += "postgres" }
 foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknown -With $w (choose: everything, postgres)" }; if ($w -notin $Extras) { $Extras += $w } }
 function Pick($envValue, $q, $default) {
   if ($envValue -match '^(1|y|yes|true)$') { return $true }
   if ($envValue -match '^(0|n|no|false)$') { return $false }
+  if ($Quick) { return $default }
   return (Ask $q $default)
 }
 $Upd = Pick $env:DERPY_AUTO_UPDATE "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" $curUpd

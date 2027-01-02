@@ -153,6 +153,14 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
       ok('tableau: with our layer and the plain rules both taken, no caption is refused', await page.evaluate(() => [...(window.YL.st.tableau.refused || new Map()).keys()].every(k => !k.endsWith('|caption'))),
         await page.evaluate(() => [...(window.YL.st.tableau.refused || new Map()).entries()].join('; ')));
     }
+    const low = await page.evaluate(() => { const el = document.querySelector('#pane-after .ff'); el.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 300, clientY: innerHeight - 12})); const r = document.getElementById('ctx').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
+    const fits = ok(`${tool}: a menu opened near the bottom fits on screen`, low[0] >= 0 && low[1] <= low[2], low.join(' '));
+    await page.keyboard.press('Escape');
+    if (!fits) {
+      // Off-screen menu commands would time out before the browser could report the failed check.
+      await browser.close();
+      process.exit(1);
+    }
     // rename in place (Y01): right-click the field, Rename, type, Enter
     const target = tool === 'tableau' ? 'field:svc_month' : 'column:fct_claim[svc_month]';
     const sel = `#pane-after .ff[data-s="${target}"]`;
@@ -202,9 +210,6 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     ok(`${tool}: F2 renames in place`, (await $t('#pane-after .ren').count()) === 1);
     await page.keyboard.press('Escape');
     ok(`${tool}: Escape leaves the name as it was, focus on the field`, (await $t('#pane-after .ren').count()) === 0 && await page.evaluate(() => !!document.activeElement.closest('#pane-after')));
-    const low = await page.evaluate(() => { const el = document.querySelector('#pane-after .ff'); el.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 300, clientY: innerHeight - 12})); const r = document.getElementById('ctx').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
-    ok(`${tool}: a menu opened near the bottom fits on screen`, low[0] >= 0 && low[1] <= low[2], low.join(' '));
-    await page.keyboard.press('Escape');
     await page.click('#takes .take[data-o="ours"]');
     if (tool === 'tableau') ok('tableau: taking a bundle again keeps your own rename', (await text(sel)).startsWith('Month of service'));
     else ok('powerbi: taking a bundle again keeps your own description', await page.evaluate(([s]) => window.YL.st.powerbi.ap.some(r => r.subject === s && r.attr === 'description' && r.origin === 'person'), [t2]));

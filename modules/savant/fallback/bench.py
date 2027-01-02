@@ -208,7 +208,10 @@ def parse(content):
         return None
 
 
-def score_tile(obj, want, ids):
+def score_tile(obj, want, ids, levels=None):
+    """(right, why). An invented field id is a miss whatever else is right. A topN the question never asked for is a
+    miss unless it cuts nothing: levels maps a dimension id to its number of allowed values, and topN 4 on a field
+    with 4 values (seasons) is the whole field (audit 3, Antigravity P1-06)."""
     if obj is None:
         return False, "not one JSON object"
     # a reply of the wrong shape is a miss with a reason, never a crash that drops the model (BEAST, Habitat 596)
@@ -229,9 +232,17 @@ def score_tile(obj, want, ids):
     vals, rows = t.get("vals") or [], t.get("rows") or []
     ok = bool(vals) and vals[0] in want["measure"].split("|")
     ok = ok and ((rows[0] if rows else "") in (want["by"].split("|") if want["by"] else [""]))
+    if not ok:
+        return False, "wrong measure or row field"
     top = str(t.get("topN") or "")
-    ok = ok and (top in want["top"].split("|") if want["top"] else top in ("", "0"))
-    return ok, ""
+    if want["top"]:
+        return (True, "") if top in want["top"].split("|") else (False, "topN %s, asked for %s" % (top or "none", want["top"]))
+    if top in ("", "0"):
+        return True, ""
+    n = (levels or {}).get(rows[0] if rows else "")
+    if n and top.isdigit() and int(top) >= n:
+        return True, ""
+    return False, "topN %s the question never asked for" % top
 
 
 def task_a(examples, base, model, key, out_rows, level="meanings", schema=False, effort=None, extra_sets=(), max_tokens=1200):
@@ -259,7 +270,8 @@ def task_a(examples, base, model, key, out_rows, level="meanings", schema=False,
             else:
                 secs.append(dt)
             obj = parse(content)
-            ok, why = score_tile(obj, r, {f["subject"] for f in L["fields"]})
+            ok, why = score_tile(obj, r, {f["subject"] for f in L["fields"]},
+                                 {f["subject"]: len(f["values"]) for f in L["fields"] if f.get("values")})
             was_cut = meta["finish"] == "length" and not ok
             if was_cut:
                 why = "cut off at %s tokens" % (meta["completion_tokens"] or max_tokens)

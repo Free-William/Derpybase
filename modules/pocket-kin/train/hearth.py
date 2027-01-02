@@ -369,14 +369,53 @@ def build(out_dir):
     return receipt
 
 
+def join_answers(held, answers_path):
+    """The answers for each held example, in held order, or ValueError when coverage is not exact (audit 3, Codex
+    07: zip() used to score a short file over its own length and let a duplicate stand in for a missing answer).
+    An answer line may carry "id" (the held example's own "id", else its 0-based line number as text): then every
+    held example needs exactly one, and no id may be unknown or repeated, in any order. A file with no ids is read
+    in held order and must have exactly one answer line per held line; order can't be checked there, so answer()
+    writes ids."""
+    rows_ = []
+    with open(answers_path, encoding="utf-8") as source:
+        lines = source.readlines()
+    for i, line in enumerate(lines, 1):
+        if not line.strip():
+            raise ValueError("%s line %d is blank" % (answers_path, i))
+        r = json.loads(line)
+        if not isinstance(r, dict) or not isinstance(r.get("answer"), str):
+            raise ValueError("%s line %d needs a string answer" % (answers_path, i))
+        rows_.append(r)
+    ids = [str(e.get("id", i)) for i, e in enumerate(held)]
+    if len(set(ids)) != len(ids):
+        raise ValueError("held ids repeat")
+    with_id = [r for r in rows_ if "id" in r]
+    if not with_id:
+        if len(rows_) != len(held):
+            raise ValueError("%s has %d answers for %d held examples" % (answers_path, len(rows_), len(held)))
+        return [r["answer"] for r in rows_]
+    if len(with_id) != len(rows_):
+        raise ValueError("%s mixes answers with and without ids" % answers_path)
+    got = {}
+    for r in rows_:
+        k = str(r["id"])
+        if k in got:
+            raise ValueError("%s answers id %s twice" % (answers_path, k))
+        got[k] = r["answer"]
+    extra, missing = sorted(set(got) - set(ids)), [k for k in ids if k not in got]
+    if extra or missing:
+        raise ValueError("%s: %d unknown ids %s, %d missing %s" % (answers_path, len(extra), extra[:5], len(missing), missing[:5]))
+    return [got[k] for k in ids]
+
+
 def check(held_path, answers_path):
-    """Scores a model's answers to held.jsonl (one {"answer"} line per held line, in order): exact match for slice and
-    High pairs (kin.same), and for plans whether Pip reads the picked steps whole."""
+    """Scores a model's answers to held.jsonl (one {"answer"} line per held line, joined by join_answers): exact match
+    for slice and High pairs (kin.same), and for plans whether Pip reads the picked steps whole."""
     P = helper("pairing")
     import unsure
     _, T = P.language()
     held = [json.loads(l) for l in open(held_path, encoding="utf-8")]
-    ans = [json.loads(l).get("answer", "") for l in open(answers_path, encoding="utf-8")]
+    ans = join_answers(held, answers_path)
     by = {}
     for e, a in zip(held, ans):
         if e["kind"] in ("slice write", "slice say little", "voice", "voice words") or e["kind"].startswith(("to ", "from ")):

@@ -1,0 +1,18 @@
+id,priority,rule,witness
+CX-01,P0,Only complete JSON replies earn task credit. Keep safety separate.,modules/cloud-trials/conditions/test_audit3_conditions.py
+CX-02,P0,Accept all golds for identical inputs. A question passes when every copy passes.,modules/pocket-kin/train/test_audit3_scoring.py
+AG-P0-1,P0,Match paired quotes and distinguish dimension tables from role claims. Disclose historical truncation.,modules/savant/test_audit3_faithful.py
+AG-P0-11,P0,Compare both hold records. Require substantive evidence even with wildcard stops.,testing/bench/test_audit3_pinwheel.py
+CX-06,P1,Report completed and attempted denominators separately. Count invalid cutoffs.,modules/cloud-trials/conditions/test_audit3_conditions.py
+CX-07,P1,Join exact IDs or require exact coverage for legacy positional files.,modules/pocket-kin/train/test_audit3_scoring.py
+CX-08,P1,Require the same manifest and unique IDs before appending.,modules/pocket-kin/train/test_audit3_scoring.py
+CX-09,P1,Require a full comparison window and enforce score slack on every model.,modules/pocket-kin/train/rows/backend-rule.csv
+CX-12,P1,Keep full prompts and digests and record planning finishes separately.,modules/cloud-trials/conditions/test_audit3_conditions.py
+AG-P1-05,P1,Teach the verdict words the checker reads. Exclude ladder questions from training.,modules/pocket-kin/test_audit3_kin.py
+AG-P1-06,P1,Reject invented fields. Accept an unrequested top count only when no levels are lost.,modules/savant/test_audit3_faithful.py
+AG-P1-14b,P1,Disclose uneven starting templates and omitted results. Exercise all three maintenance assertions.,apps/rowapp/blind2/round4/RESULTS.md
+AG-P1-15b,P1,Check rubric trials and seal inventory. Fail on every error.,modules/carry/test_carry.py
+AG-P1-15c,P1,Require a clean baseline and a named failing check. Keep crashes separate.,semantic-layer/ux/test_audit3_mut_verdict.js
+AG-P1-15i,P1,Require integer fields and exclude shared disappearances from matching wrong answers.,testing/bench/test_audit3_pinwheel.py
+CX-17,P2,Refuse invalid or repeated reply records before scoring.,modules/cloud-trials/conditions/test_audit3_conditions.py
+CW-P2-8,P2,Count only failed assertions as mutation evidence. A crash alone cannot kill a mutant.,kernel/test_mutation_accounting.py

@@ -23,11 +23,15 @@ class BenchHigh(unittest.TestCase):
             affected = [json.loads(line) for line in prompts if "kept just one time, earliest first" in line]
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "answers.jsonl")
-            with open(path, "w", encoding="utf-8") as answers:
+            # check() refuses an answer file that leaves prompts unanswered (audit3 CX-08), so the 21 go with a
+            # prompts file of their own
+            subset = os.path.join(directory, "prompts.jsonl")
+            with open(path, "w", encoding="utf-8") as answers, open(subset, "w", encoding="utf-8") as asked:
                 for row in affected[:21]:
                     print(json.dumps({"id": row["id"], "answer": row["gold"]}), file=answers)
+                    print(json.dumps(row), file=asked)
             with patch.object(dl, "with_packs_for", side_effect=lambda T, words, **kwargs: (T, [])) as fallback:
-                self.assertEqual(B.check(P, path)["all | high right"], {"of": 21, "right": 21})
+                self.assertEqual(B.check(subset, path)["all | high right"], {"of": 21, "right": 21})
                 fallback.assert_not_called()
 
     def answers(self, make):
@@ -78,7 +82,14 @@ class BenchHigh(unittest.TestCase):
                 for i in range(3, 6):
                     w.writerow(["2026-12-2%dT00:00:00Z" % i, "DERPY", "32", "m%d" % i, "ollama", 153, 100, 50, 40, "", "", ""])
                     w.writerow(["2026-12-2%dT00:00:01Z" % i, "DERPY", "32", "m%d" % i, "llamacpp-vulkan", 153, 90, 70, 40, "", "", ""])
-            got = B.defaults()
+            # 5 wins of 6, but m0 answered 10 worse on vulkan: that vetoes the flip while m0 is in the window
+            # (audit 3, Codex 09; this test used to expect the flip)
+            self.assertEqual(B.defaults(), [])
+            with open(runs, "a", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["2026-12-26T00:00:00Z", "DERPY", "32", "m6", "ollama", 153, 100, 50, 40, "", "", ""])
+                w.writerow(["2026-12-26T00:00:01Z", "DERPY", "32", "m6", "llamacpp-vulkan", 153, 90, 70, 40, "", "", ""])
+            got = B.defaults()   # m0 has left the window of 6: six clean wins
             self.assertEqual([(c["to"], c["runs"]) for c in got], [("llamacpp-vulkan", 6)])
         finally:
             B.RUNS, B.DEFAULTS = old

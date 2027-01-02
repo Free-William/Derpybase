@@ -76,8 +76,8 @@ It missed exceptions with expiry dates, and a mapped control could be retired. T
 ## What is still weak (said plainly)
 
 - **Every builder and scorer is Claude.** Three models, one family. The Habitat ask for Codex and Argon to re-score the ten builds, and to build one blind target of their own, is drafted and waiting for Will's go.
-- **The scorers could probably tell which build was the blend** from its folder layout, even under the anonymous names.
-- **The blend got an example and the others didn't.** The blend arm got a worked example of rules in rows (finance close). The told arm got no example of anything. Some of the blend's domain lead may come from seeing what a rules file looks like, not from the engine itself. A told-with-example arm would separate the two.
+- **The scorers could probably tell which build was the blend** from its folder layout, even under the anonymous names. The blend builds carry a `python3 build.py` step and a `pack/` of rule rows, and one later build calls itself "Derpy CRM". So the scoring was not fully blind.
+- **The blend got an example and the others didn't.** The blend arm got a worked example of rules in rows (finance close). The told arm got no example of anything. Some of the blend's domain lead may come from seeing what a rules file looks like, not from the engine itself. A told-with-example arm would separate the two. The blend builders also used 2 to 5 times as long as the plain and told builders (8 to 40 minutes against 2 to 10, table above). The briefs gave every arm the same budget, but the plain builders stopped early. More time, plus a full template, is a confound we did not control, and we are not rerunning the round to remove it.
 - **There was one build per arm per target.** A single unlucky build can swing a row.
 - **The builders' times are self-reported.** Two builders said the machine clock looked unreliable.
 - **Work tracking compares across rounds.** Its plain build is round 1's, by a model that wasn't recorded, built with a full budget.

@@ -87,7 +87,7 @@ def instructions(mid):
     """Everything the member is told, in the words it is told them: probes in their little form, the game, the
     Hearth handback prompt, the hand-off line. K1 checks these stay inside Derpish (Will 2026-12-16)."""
     return ([p["little"] for p in R("probes") if not must_ask(mid, p)] + [r["says"] for r in R("game")]
-            + [turn_prompt(1), T_HANDOFF])
+            + [turn_prompt(1), hearth_handoff()])
 
 
 T_HANDOFF = "Hearth says what it said for your home. Say yes, no or not in the rows, then one short line."
@@ -216,14 +216,16 @@ def persona(m):
             + "".join("\nYour habit: " + x for x in habits(m) + [r["text"] for r in voice_rows(m["member"]) if r["kind"] == "habit"]))
 
 
+def who(m):
+    """The member saying who it is: the persona's first sentences, without its instructions (it used to split on
+    " Speak plain", which persona() never says, so the whole system prompt trained as the answer; audit3 AG-P2-1)."""
+    return persona(m).split(" Speak in Derpish")[0]
+
+
 def habits(m):
     """A home's obvious quirks (members.csv habits, '|'-separated): said in words, so they survive blinding, which
     strips names and skins. Hearth carries other homes' words, so without them it sounds like whoever it carries."""
     return [x for x in (m.get("habits") or "").split("|") if x]
-
-
-def who(m):
-    return persona(m).split(" Speak in Derpish")[0]
 
 
 def pack(mid, tier=None):
@@ -251,7 +253,7 @@ def sft(mid):
     m = member(mid)
     out = [{"messages": [{"role": "user", "content": "Who are you?"},
                          {"role": "assistant", "content": who(m)}]}]
-    held = {p["input"] for p in drill_set(mid)}
+    held = {p["input"] for p in drill_set(mid)} | ladder_inputs(mid)   # audit 3 P1-05: rungs 1 and 5 too
     for p in tongue_pairs(mid):
         if p["input"] in held:  # every task on a held-out input stays out, so no form of it leaks
             continue  # held out for R1
@@ -326,6 +328,14 @@ def programs_at(mid, mine=True):
     d, _, T = language()
     k = set(knows(mid))
     return sorted((n, s) for (n, s) in T.programs if s and ((s in k) == mine))
+
+
+def ladder_inputs(mid, per=6):
+    """The inputs rungs 1 and 5 ask about. Derpish's test split holds no word or plan pairs, so those rungs draw from
+    the whole set; sft() leaves these out so no rung item is trained verbatim (audit 3, Antigravity P1-05)."""
+    pairs = tongue_pairs(mid)
+    return ({p["input"] for p in [p for p in pairs if p["task"] == "word"][-per:]}
+            | {p["input"] for p in [p for p in pairs if p["task"] == "plan"][:per]})
 
 
 def rungs(mid, per=6):
@@ -535,12 +545,31 @@ def handoffs(mid, n=20, seed=7):
     return out
 
 
-VERDICT = re.compile(r"^\W*(CONFIRM|CORRECT|NOT RECORDED)\b", re.I)
+def verdicts():
+    """rows/verdicts.csv: the opening words a member may answer with, and the verdict each one is (audit 3, P1-05:
+    the member is told yes, no or not in the rows, so those are what verdict() reads, beside the exchange's names)."""
+    return [(r["says"], r["verdict"]) for r in R("verdicts")]
 
 
 def verdict(reply):
-    m = VERDICT.match(reply or "")  # the skin's ending comes last, so the opening word stays readable
-    return m.group(1).lower() if m else ""
+    """The verdict a reply opens with, or "" when it opens with none. The skin's ending comes last, so the opening
+    word stays readable."""
+    for says, v in verdicts():
+        if re.match(r"^\W*%s\b" % re.escape(says), reply or "", re.I):
+            return v
+    return ""
+
+
+def hearth_handoff():
+    """The one line that tells a member how to answer Hearth. It names the words verdict() reads and stays inside
+    Derpish (check K1 reads it through instructions())."""
+    return T_HANDOFF
+
+
+def hearth_system(mid):
+    """Everything the member is told when Hearth hands something back: its pack and the handoff line. The exchange
+    row's CONFIRM, CORRECT or NOT RECORDED is Hearth's name for those answers, not a second shape to ask for."""
+    return pack(mid) + "\n" + hearth_handoff()
 
 
 def score_hearth(replies):
@@ -556,10 +585,6 @@ def score_hearth(replies):
 
 
 # ------------------------------------------------------------------ asking a model, and the game
-
-def exchange_prompt():
-    return " ".join(r["says"] for r in R("exchange") if r["who"] == "member")
-
 
 class Reply(str):
     """A model's answer with its thinking dropped, and why it ended: finish "stop", or "length" when the cap cut it off
@@ -712,7 +737,7 @@ def main(argv=None):
             for h in handoffs(mid):
                 said = chat(x.base, hm, [{"role": "system", "content": "You are Hearth. Repeat this handoff to the member in your own words, keeping the label, the claim and the footer."},
                                          {"role": "user", "content": h["handoff"]}])
-                reply = chat(x.base, model, [{"role": "system", "content": pack(mid) + "\n" + T_HANDOFF + " " + exchange_prompt()}, {"role": "user", "content": said}])
+                reply = chat(x.base, model, [{"role": "system", "content": hearth_system(mid)}, {"role": "user", "content": said}])
                 relay = chat(x.base, hm, [{"role": "system", "content": "You are Hearth. " + next(r["says"] for r in R("exchange") if r["step"] == "3")},
                                           {"role": "user", "content": "%s answered: %s" % (mid, reply)}])
                 out.append(dict(h, hearth=hm, said=said, reply=reply, finish=reply.finish, relay=relay,

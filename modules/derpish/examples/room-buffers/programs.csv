@@ -1,0 +1,6 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+buffers valid,calendar/booking,unit,answer,buffers valid of {1},Room setup and cleanup around posted visits,B35,proposed,inferred,
+trim room,calendar/booking,span,answer,trim room of {1},Room setup and cleanup around posted visits,B35,proposed,inferred,
+prepare room,calendar/booking,unit,answer,prepare room of {1},Room setup and cleanup around posted visits,B35,proposed,inferred,
+book prepared room,calendar/booking,first|second|units|duration|posted|now|notice|horizon,answer,book {1} and {2} in {3} for {4} at {5} with preparation from {6} with notice {7} and horizon {8},Room setup and cleanup around posted visits,B35,proposed,inferred,
+inside window,calendar/booking,minute,answer,inside window of {1},Check posted start against booking window,B35,proposed,inferred,

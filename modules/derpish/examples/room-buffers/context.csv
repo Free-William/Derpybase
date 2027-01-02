@@ -1,0 +1,7 @@
+key,room,minutes
+notice,,1
+horizon,,3
+cleanup,A,1
+cleanup,Z,0
+setup,A,1
+setup,Z,0

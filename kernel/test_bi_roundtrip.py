@@ -12,6 +12,7 @@ None of these opens a file in Power BI Desktop or Tableau Desktop. See docs/14-s
 import io
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import sqlite3
@@ -34,7 +35,7 @@ STUDIO = os.path.join(HERE, "..", "semantic-layer", "ux", "studio.html")
 
 
 def studio_model():
-    h = open(STUDIO, encoding="utf-8").read()
+    h = Path(STUDIO).read_text(encoding="utf-8")
     return json.loads(re.search(r'<script id="model" type="application/json">(.*?)</script>', h, re.S).group(1))
 
 
@@ -318,7 +319,7 @@ class RoundTrips(unittest.TestCase):
 
 class Imports(unittest.TestCase):
     def test_power_bi_inventory(self):
-        ir = b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read(), "foreign_orchard.bim")
+        ir = b.import_bim(Path(os.path.join(FIX, "foreign_orchard.bim")).read_text(encoding="utf-8"), "foreign_orchard.bim")
         inv = ir["inventory"]
         self.assertEqual(sorted(o["why"].split(":")[1].strip() for o in inv["opaque"]),
                          ["filter-context change (CALCULATE)", "time intelligence"])
@@ -420,7 +421,7 @@ class StudioExport(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(tmp, "pbi", "data")))   # rows travel inside the model
             folder = b.write_pbip(dict(self.ir, pbi_data_folder=os.path.join(tmp, "pbi2", "data")), os.path.join(tmp, "pbi2"))
             self.assertTrue(os.path.exists(os.path.join(tmp, "pbi2", "data", "claim.csv")))
-            expr = open(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read()
+            expr = Path(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read_text(encoding="utf-8")
             self.assertIn(os.path.join(tmp, "pbi2", "data").replace("\\", "/"), expr)   # the path is explicit (Codex 989)
         finally:
             shutil.rmtree(tmp)
@@ -518,7 +519,7 @@ class NativeFindings(unittest.TestCase):
 
     def test_tableau_shape_matches_desktop(self):
         import tableau_shape_check as sc
-        for ir in (self.fx, self.ir, b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read())):
+        for ir in (self.fx, self.ir, b.import_bim(Path(os.path.join(FIX, "foreign_orchard.bim")).read_text(encoding="utf-8"))):
             for flavor in ("modern", "flagged"):
                 for part in b.tableau_split(ir):
                     self.assertEqual(sc.check_root(ET.fromstring(b.to_tds(part, flavor=flavor).encode())), [], (ir["name"], part["name"], flavor))
@@ -1198,7 +1199,7 @@ class GatherAndSynthesize(unittest.TestCase):
             b.gather_pack(ir, tmp, sql_dialect="sqlite")
             self.assertTrue(os.path.exists(os.path.join(tmp, "derpy_gather.dax")))
             rows = []
-            for stmt in open(os.path.join(tmp, "derpy_gather.sql")).read().split(";\n"):
+            for stmt in Path(os.path.join(tmp, "derpy_gather.sql")).read_text(encoding="utf-8").split(";\n"):
                 stmt = "\n".join(l for l in stmt.split("\n") if not l.startswith("--"))
                 if "SELECT" in stmt:
                     rows += [dict(zip(("tbl", "col", "metric", "v", "n"), ["" if x is None else str(x) for x in r])) for r in db.execute(stmt)]
@@ -1243,7 +1244,7 @@ class External(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.irs = {"three_state": mf.three_state(), "studio": b.ir_from_studio(studio_model()),
-                    "orchard_bim": b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read()),
+                    "orchard_bim": b.import_bim(Path(os.path.join(FIX, "foreign_orchard.bim")).read_text(encoding="utf-8")),
                     "orchard_tds": b.import_tableau(os.path.join(FIX, "foreign_orchard.tds"))}
 
     def tearDown(self):
@@ -1263,14 +1264,14 @@ class External(unittest.TestCase):
             b.write_tmdl(ir, d)
             res = self._tom(d)
             self.assertEqual(res["errors"], [], name)
-            open(d + ".bim", "w").write(json.dumps(b.to_bim(ir)))
+            Path(d + ".bim").write_text(json.dumps(b.to_bim(ir)), encoding="utf-8")
             self.assertEqual(self._tom(d + ".bim")["errors"], [], name)
 
     @unittest.skipUnless(os.environ.get("DERPY_TOMCHECK"), "set DERPY_TOMCHECK to run Microsoft's TOM")
     def test_import_tmdl_written_by_microsoft(self):
         ir = mf.three_state()
         p = os.path.join(self.tmp, "m.bim")
-        open(p, "w").write(json.dumps(b.to_bim(ir)))
+        Path(p).write_text(json.dumps(b.to_bim(ir)), encoding="utf-8")
         self._tom(p, "--to-tmdl", os.path.join(self.tmp, "ms_tmdl"))
         back = b.import_tmdl(os.path.join(self.tmp, "ms_tmdl"))
         self.assertEqual(b.diff(b.canonical(ir), b.canonical(back)), [])
@@ -1286,7 +1287,7 @@ class External(unittest.TestCase):
         for name, ir in self.irs.items():
             for fn, text in list(b.to_tableau_sources(ir).items()) + [(name + ".twb", b.to_twb(ir))]:
                 p = os.path.join(self.tmp, fn)
-                open(p, "w", encoding="utf-8").write(text)
+                Path(p).write_text(text, encoding="utf-8")
                 _ok, errs = x.check(schema, p)
                 self.assertEqual([e for e in errs if not any(d in e for d in desktop_too)], [], "%s %s" % (name, fn))
 
@@ -1458,7 +1459,7 @@ class LensRound2(unittest.TestCase):
         ir = mf.three_state()
         b.column(b.table(ir, "Region"), "region")["caption"] = "Region [key]"
         b.gather_pack(ir, self.tmp)
-        dax = open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read()
+        dax = Path(os.path.join(self.tmp, "derpy_gather.dax")).read_text(encoding="utf-8")
         rel = dax[dax.index("// relationship"):]
         self.assertIn("RELATED('Region'[Region [key]]])", rel)
         self.assertIn("DISTINCTCOUNT('Region'[Region [key]]])", rel)
@@ -1560,11 +1561,11 @@ class LensRound2(unittest.TestCase):
         by_hand = re.compile(r"%s\[%s\]|[A-Z]\(\[%s\]")   # Table[%s] or FUNC([%s]: DAX shapes (Tableau [x] is fine)
         bad = []
         for rel in srcs:
-            for i, ln in enumerate(open(os.path.join(root, rel), encoding="utf-8").read().splitlines(), 1):
+            for i, ln in enumerate(Path(os.path.join(root, rel)).read_text(encoding="utf-8").splitlines(), 1):
                 if by_hand.search(ln) and not ln.lstrip().startswith("#") and "\"unresolved " not in ln:   # importer messages
                     bad.append("%s:%d: %s" % (rel, i, ln.strip()))
         self.assertEqual(bad, [], "DAX [name] built without _dax_col")
-        src = open(os.path.join(HERE, "bi_roundtrip.py"), encoding="utf-8").read()
+        src = Path(os.path.join(HERE, "bi_roundtrip.py")).read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r'\+ "\.csv"', src)), 1, "a data file name spelled outside _own_file")
         self.assertEqual(re.findall(r'%s\.(?:tdsx|tds)"', src), [], "a packaged file name built outside _file_names")
         import inspect
@@ -1588,7 +1589,7 @@ class LensRound2(unittest.TestCase):
                 if ex:
                     texts.append(ex if isinstance(ex, str) else "\n".join(ex))
         b.gather_pack(ir, self.tmp)
-        texts.append(open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read().split("RELATIONSHIPS()", 1)[1])
+        texts.append(Path(os.path.join(self.tmp, "derpy_gather.dax")).read_text(encoding="utf-8").split("RELATIONSHIPS()", 1)[1])
         self.assertGreater(len(texts), 5)
         seen = set()
         for text in texts:
@@ -1700,7 +1701,7 @@ class C97Escapes(unittest.TestCase):
                                                                {"name": 'who";DROP', "datatype": "string"}],
                              "measures": [], "hierarchies": []})
         b.gather_pack(ir, self.tmp, sql_dialect="sqlite")
-        text = open(os.path.join(self.tmp, "derpy_gather.sql"), encoding="utf-8").read()
+        text = Path(os.path.join(self.tmp, "derpy_gather.sql")).read_text(encoding="utf-8")
         con = sqlite3.connect(":memory:")
         con.execute('CREATE TABLE "Sales""2026" ("amt""usd" REAL, "who"";DROP" TEXT)')
         con.execute('INSERT INTO "Sales""2026" VALUES (10.5, \'a\')')
@@ -1843,7 +1844,7 @@ class C97Round2(unittest.TestCase):
         ir = self._leak_ir()
         with tempfile.TemporaryDirectory() as td:
             b.gather_pack(ir, td)
-            text = "".join(open(os.path.join(td, f), encoding="utf-8").read() for f in os.listdir(td) if os.path.isfile(os.path.join(td, f)))
+            text = "".join(Path(os.path.join(td, f)).read_text(encoding="utf-8") for f in os.listdir(td) if os.path.isfile(os.path.join(td, f)))
         self.assertNotIn("ssn_secret", text)
         self.assertNotIn("secret_key", text)
         self.assertIn("member_id", text)

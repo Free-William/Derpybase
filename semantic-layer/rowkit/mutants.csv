@@ -5,7 +5,7 @@ rowkit.py,"        return value.split(""|"") if value != """" else []","        
 rowkit.py,"        if v in ("""", ""0"", ""false"", ""no""):\n            return False\n        raise ValueError(""not a yes/no value"")","        return False","bool refuses a value that is neither yes nor no"
 rowkit.py,"            if list(decl) != head:","            if False:","the header must match columns.csv"
 rowkit.py,"                if r[""type""] not in TYPES:","                if False:","an undeclared type is refused at open"
-rowkit.py,"        return [dict(r) for r in out]","        return out","a returned row is a copy"
+rowkit.py,"        return deepcopy(out)","        return out","a returned row is a copy"
 rowkit.py,"    m.fallback = _MAPS[name].fallback","","a type map carries its fallback"
 typecheck.py,"    return 1 if new else 0","    return 0","a new loss fails the check"
 typecheck.py,"                    if v in M[b] and M[b][v] != k:","                    if False:","round trips are checked"
@@ -16,3 +16,4 @@ typecheck.py,"                    direct = M[c].get(k, C[""fallback""] or None)"
 typecheck.py,for k in M[a] | M[c]:,for k in M[a]:,direct-only keys exercise the first fallback
 typecheck.py,"v = M[a].get(k, A[""fallback""] or None)",v = M[a].get(k),the first map uses its declared fallback
 typecheck.py,if v is None:,if False:,a missing first result stops composition
+rowkit.py,"            return deepcopy(self._cache[name])","            return [dict(r) for r in self._cache[name]]","cached list cells are independent copies"

@@ -47,6 +47,7 @@ import csv
 import io
 import json
 import os
+from pathlib import Path
 import random
 import decimal
 import re
@@ -2975,7 +2976,7 @@ def parse_tmdl_folder(folder):
     for root, _dirs, files in os.walk(folder):
         for f in sorted(files):
             if f.endswith(".tmdl"):
-                texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+                texts.append(Path(os.path.join(root, f)).read_text(encoding="utf-8-sig"))
     return parse_tmdl("\n".join(texts))
 
 
@@ -3347,7 +3348,7 @@ def import_tableau(path_or_text, path=None):
                 inner = [n for n in z.namelist() if n.endswith((".tds", ".twb"))][0]
                 text = z.read(inner).decode("utf-8")
         else:
-            text = open(path, encoding="utf-8").read()
+            text = Path(path).read_text(encoding="utf-8")
     else:
         text = path_or_text
     root = _unflag(ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text))

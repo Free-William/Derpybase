@@ -13,3 +13,6 @@ DIO-11,Compare source declarations separately from person decisions and retain b
 DIO-12,Check SQLite source aliases before selection and replace case aliases in the catalog and refuse invalid files,test_sqlite_destination_preflight
 DIO-13,Keep approved code domains on unchanged string exports and compare only declared source types,test_upgrade_declared_code_and_inferred_comment
 DIO-14,Track schema types even when the source supplies no description,test_sqlite_type_is_declared
+DIO-15,Guard CSV cells and headers and reverse one layer only for marked exports,test_audit3_csv_text_that_starts_a_formula_is_guarded_and_reads_back_exact
+DIO-16,For the same period show the approved value and flag the waiting proposal in either input order,test_wide_export_keeps_the_approved_value_beside_a_waiting_proposal
+DIO-17,Check that the declared level ladder includes each supported stage in order,test_levels_come_from_levels_csv

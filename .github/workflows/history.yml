@@ -6,10 +6,10 @@ name: history
 
 on:
   pull_request:
-    paths: ["modules/history/**", ".github/workflows/history.yml", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv"]
+    paths: ["modules/history/**", ".github/workflows/history.yml", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv", "semantic-layer/ux/feel/**", "semantic-layer/ux/pagekit/**"]
   push:
     branches: [master]
-    paths: ["modules/history/**", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv"]
+    paths: ["modules/history/**", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv", "semantic-layer/ux/feel/**", "semantic-layer/ux/pagekit/**"]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Views are current
         run: |
           python modules/history/history.py build
-          git diff --exit-code -- modules/history/views/ideas.csv modules/history/views/action.csv modules/history/views/origins.csv
+          git diff --exit-code -- modules/history/views/
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
         env:

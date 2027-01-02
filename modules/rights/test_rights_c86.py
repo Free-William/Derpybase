@@ -157,6 +157,17 @@ class Leftovers(unittest.TestCase):   # RT-05
         r.view_as(self.c, "user:pat", "user:frank", "user:pat", "claim", NOW, TODAY)
         self.assertGreater(self.c.execute("SELECT COUNT(*) FROM receipts").fetchone()[0], before)
 
+    def test_view_as_asks_on_the_day_it_is_asked_too(self):   # C86-A1 (antigravity 12-31)
+        r.propose_and_approve(self.c, "erin-aud", [{"entity": "grant:erin-aud", "attr": "rights." + a, "value": v,
+                                                    "valid_to": "2026-12-08"} for a, v in
+                                                   (("principal", "user:erin"), ("object", "rights"),
+                                                    ("capability", "audit_rights"), ("effect", "allow"))],
+                              NOW, "user:pat", "user:sam", NOW)
+        self.assertTrue(r.Rights(self.c, NOW, "2026-12-07").can("user:erin", "audit_rights", "rights")["allowed"])
+        with self.assertRaises(k.Refusal):   # ended on 12-08: an earlier day doesn't bring it back
+            r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", NOW, on="2026-12-07")
+        r.view_as(self.c, "user:pat", "user:alice", "user:pat", "claim", NOW, on="2026-12-07")   # control
+
     def test_short_values_mask_completely(self):
         for v in ("m06", "TX", "abcd"):
             self.assertNotIn(v[-2:], r._mask(v))
@@ -426,6 +437,119 @@ class FoldRecheck(unittest.TestCase):   # Antigravity's Windows recheck of the t
         out = r.aggregate(c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-30T00:03Z",
                           on="2026-12-30", record=False)
         self.assertIn("refused", out)
+
+
+class Review9687(unittest.TestCase):   # antigravity's review of 9687ba51 (C86, 2026-12-31): R3-B1, A1-R1, PC4
+    def setUp(self):
+        self.c = r.demo()
+
+    def test_r3_b1_a_masked_column_is_no_reason_to_export_rows(self):
+        # dana: aggregate only, plus a mask on claim.member; neither BI tool can mask, so both would hide it
+        r.propose_and_approve(self.c, "dana-mask", [{"entity": "col:dana-mask", "attr": "rights." + a, "value": v}
+                                                     for a, v in (("principal", "user:dana"), ("applies_to", "claim"),
+                                                                  ("attr", "claim.member"), ("treatment", "mask"))],
+                              NOW, "user:pat", "user:sam", NOW)
+        self.assertEqual(r.Rights(self.c, NOW, TODAY).column("user:dana", "claim", "claim.member")["treatment"], "mask")
+        import csv
+        with tempfile.TemporaryDirectory() as td:
+            tab = r.write_tableau(self.c, "claim", "id", os.path.join(td, "t"), NOW, on=TODAY)
+            pbi = r.write_powerbi(self.c, "claim", "Claims", os.path.join(td, "p"), NOW, on=TODAY)
+            with open(os.path.join(td, "t", "Entitlements (exact).csv"), newline="", encoding="utf-8") as f:
+                self.assertNotIn("dana@heronwood.example", {row["Login"] for row in csv.DictReader(f)})
+        self.assertFalse([n for n, info in pbi["roles"].items() if "dana@heronwood.example" in info["members"]])
+        for rec in (tab, pbi):
+            why = [x["why"] for x in rec["not_exported"] if x["login"] == "dana@heronwood.example"]
+            self.assertEqual(len(why), 1)
+            self.assertIn("can't mask", why[0])   # PC4: says why for hide-only and mask-only alike
+
+    def grant_aud(self, **span):
+        r.propose_and_approve(self.c, "erin-aud", [dict(span, entity="grant:erin-aud", attr="rights." + a, value=v)
+                                                   for a, v in (("principal", "user:erin"), ("object", "rights"),
+                                                                ("capability", "audit_rights"), ("effect", "allow"))],
+                              NOW, "user:pat", "user:sam", NOW)
+
+    def test_a1_r1_view_as_asks_on_today_alone(self):
+        self.grant_aud(valid_from="2026-12-10", valid_to="2026-12-20")
+        for on in ("2026-12-07", "2026-12-25"):   # hired since, leaving soon: today's grant covers any day asked about
+            r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", NOW, on=on)
+        with self.assertRaises(k.Refusal):
+            r.view_as(self.c, "user:erin", "user:alice", "user:pat", "claim", "2026-12-21T06:00Z", on=TODAY)
+
+
+class Review163(unittest.TestCase):   # antigravity's recheck of 163b8fa6 (C86, 2026-12-31): R4-B1, R4-B2, R4-N1
+    AT = "2026-12-12T07:00Z"
+
+    def setUp(self):
+        self.c = r.demo()
+
+    def person(self, ent, logins, at, approve=True):
+        """A new user whose login rows are (value, valid_from, valid_to); approved by Sam unless approve is False."""
+        r.propose(self.c, ent, [{"entity": ent, "attr": "rights.kind", "value": "user"},
+                                {"entity": ent, "attr": "rights.label", "value": ent}] +
+                  [{"entity": ent, "attr": "rights.login", "value": v, "valid_from": f, "valid_to": t} for v, f, t in logins],
+                  at, "user:pat")
+        if approve:
+            r.approve(self.c, ent, "user:sam", "ap-" + ent, at[:-3] + "%02dZ" % (int(at[-3:-1]) + 1))
+
+    def force_login(self, ent, login, at):
+        """A login row approved straight through the kernel, as accounts.erase() and other modules can."""
+        r.propose(self.c, "force-" + ent, [{"entity": ent, "attr": "rights.login", "value": login}], at, "user:pat")
+        k.approve(self.c, ent, "user:sam", "dec-force-" + ent, at[:-3] + "%02dZ" % (int(at[-3:-1]) + 1))
+
+    def test_r4_b1_two_erased_logins_do_not_stop_the_exports(self):
+        self.force_login("user:frank", r.ERASED_LOGIN, "2026-12-12T07:00Z")
+        self.force_login("user:bob", r.ERASED_LOGIN, "2026-12-12T07:02Z")
+        snap = r.Rights(self.c, "2026-12-12T07:04Z", TODAY)
+        self.assertEqual(r.login_clashes(snap), [])
+        with tempfile.TemporaryDirectory() as td:
+            r.write_tableau(self.c, "claim", "id", os.path.join(td, "t"), "2026-12-12T07:04Z", on=TODAY)
+            pbi = r.write_powerbi(self.c, "claim", "Claims", os.path.join(td, "p"), "2026-12-12T07:04Z", on=TODAY)
+        self.assertFalse([n for n, info in pbi["roles"].items() if r.ERASED_LOGIN in info["members"]])
+
+    def test_r4_b1_no_one_may_take_the_erased_placeholder(self):
+        r.propose(self.c, "erin-erased", [{"entity": "user:erin", "attr": "rights.login", "value": " [ERASED] "}],
+                  self.AT, "user:pat")
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:erin", "user:sam", "ap-erased", "2026-12-12T07:01Z")
+
+    def test_r4_b2_every_dated_login_row_is_checked(self):
+        # a borrowed login now, hidden behind a later decoy row (its own batch, so a higher stmt_id)
+        self.person("user:mallory", [("alice@heronwood.example", "2026-12-01", "2026-12-31")], self.AT, approve=False)
+        r.propose(self.c, "decoy", [{"entity": "user:mallory", "attr": "rights.login", "value": "mallory@heronwood.example",
+                                     "valid_from": "2026-12-20", "valid_to": "2026-12-21"}], "2026-12-12T07:01Z", "user:pat")
+        self.assertEqual(self.c.execute("SELECT COUNT(*) FROM current WHERE entity='user:mallory' AND attr='rights.login' "
+                                        "AND approval='proposed'").fetchone()[0], 2)
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:mallory", "user:sam", "ap-mal", "2026-12-12T07:02Z")
+
+    def test_r4_b2_future_a_login_someone_holds_later_clashes_now(self):
+        self.person("user:future", [("future@heronwood.example", "2026-12-20", "2026-12-31")], self.AT)
+        self.person("user:mallory", [("Future@heronwood.example", None, None)], "2026-12-12T07:02Z", approve=False)
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:mallory", "user:sam", "ap-mal", "2026-12-12T07:03Z")
+        # control: a login whose spans share no day goes through
+        self.person("user:after", [("future@heronwood.example", "2027-01-01", None)], "2026-12-12T07:04Z")
+
+    def test_r4_b2_surviving_an_approved_login_a_new_row_leaves_standing_counts(self):
+        # antigravity-beast's 0b867f10 recheck: a new login from 12-20 leaves the undated borrowed one in the store
+        self.force_login("user:mallory", "alice@heronwood.example", self.AT)
+        r.propose(self.c, "mal-new", [{"entity": "user:mallory", "attr": "rights.login", "value": "mallory@heronwood.example",
+                                       "valid_from": "2026-12-20"}], "2026-12-12T07:02Z", "user:pat")
+        with self.assertRaises(k.Refusal):
+            r.approve(self.c, "user:mallory", "user:sam", "ap-mal", "2026-12-12T07:03Z")
+        # control: a row on the same (blank) valid_from replaces the borrowed login, so it goes through
+        r.propose(self.c, "mal-fix", [{"entity": "user:mallory", "attr": "rights.login", "value": "mallory@heronwood.example"}],
+                  "2026-12-12T07:04Z", "user:pat")
+        r.approve(self.c, "user:mallory", "user:sam", "ap-mal-fix", "2026-12-12T07:05Z")
+        self.assertEqual(r.login_clashes(r.Rights(self.c, "2026-12-12T07:06Z", TODAY)), [])
+
+    def test_r4_n1_the_kit_writes_nothing_when_logins_clash(self):
+        self.force_login("user:frank", "alice@heronwood.example", self.AT)
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "kit")
+            with self.assertRaises(k.Refusal):
+                r.kit(out, conn=self.c, at="2026-12-12T07:02Z")
+            self.assertFalse(os.path.exists(os.path.join(out, "Claims.csv")))
 
 
 if __name__ == "__main__":

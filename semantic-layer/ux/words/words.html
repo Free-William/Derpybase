@@ -34,7 +34,7 @@ button{font:inherit;color:inherit}button:focus-visible,.step:focus-visible,.obj:
 #c .ln{display:block;border-radius:4px;transition:background .2s,color .2s}#c .ln.hot{background:rgba(255,159,90,.18);color:#fff}#c .ln.cm{color:var(--cu)}
 #gl,#svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#gl{z-index:2}#svg{z-index:1}
 #svg path{fill:none;stroke:#5a4434;stroke-width:1.4}#svg path.hot{stroke:var(--cu);stroke-width:2}
-#bar{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:10px;padding:0 16px 0 52px;z-index:5;background:linear-gradient(0deg,rgba(13,10,8,.97),rgba(13,10,8,.6));overflow-x:auto}
+#bar small{min-width:115px;max-width:160px}#bar{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:10px;padding:0 16px 0 52px;z-index:5;background:linear-gradient(0deg,rgba(13,10,8,.97),rgba(13,10,8,.6));overflow-x:auto}
 .nudge{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:4px 6px;background:var(--card);white-space:nowrap}
 .nudge button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer}.nudge button:hover{border-color:var(--cu)}
 .nudge span{font-size:12px;min-width:96px;text-align:center}.nudge.on{border-color:var(--cu)}
@@ -47,7 +47,11 @@ button{font:inherit;color:inherit}button:focus-visible,.step:focus-visible,.obj:
 #drawer h2{font-size:13px;margin:0 0 2px}#drawer p.sub{color:var(--sub);font-size:12px;margin:0 0 10px}
 .obj{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 9px;background:rgba(255,255,255,.02)}.obj:hover{border-color:var(--cu)}
 .obj b{font-size:12px}.obj .meta{color:var(--sub);font-size:11px}.obj svg{display:block;width:100%;height:30px;margin-top:4px}
-@media (max-width:1100px){#metal{display:none}#steps{width:42vw}}
+#metalToggle{display:none}
+@media (max-width:1100px){
+  #metalToggle{display:block;position:fixed;right:10px;bottom:82px;z-index:9;background:#20263c;border:1px solid currentColor;border-radius:8px;padding:6px;cursor:pointer}
+  #metal.open{display:flex;width:min(90vw,390px);bottom:118px;overflow:auto;background:#141929;z-index:8}
+  #metal{display:none}#steps{width:42vw}}
 @media (prefers-reduced-motion:reduce){.step.flip{animation:none}#drawer{transition:none}}
 </style></head><body>
 <div id="top"><h1>From words to metal <small>· Derpish</small></h1><div id="progs" role="group" aria-label="Which program"></div></div>
@@ -57,7 +61,8 @@ button{font:inherit;color:inherit}button:focus-visible,.step:focus-visible,.obj:
 <section id="metal" aria-label="The C it lowers to, running as WebAssembly"><div id="seal"></div><pre id="c"></pre></section>
 <aside id="drawer"><div class="in"><h2>What's inside: the rows</h2><p class="sub">The program is rows; the C is written from rows; the bill is a row of an invented million.</p><div id="objs"></div></div>
   <div class="tab"><button id="dtab" aria-expanded="false">The rows</button></div></aside>
-<div id="bar"><div id="nudges" style="display:flex;gap:8px"></div><button id="reset">Reset</button></div>
+<button id="metalToggle" aria-controls="metal" aria-expanded="false">C and agreement</button>
+<div id="bar"><small>One change at a time. Choosing another resets the last.</small><div id="nudges" style="display:flex;gap:8px"></div><button id="reset">Reset</button></div>
 <script>
 const D = /*DATA*/null;
 (function () {
@@ -70,7 +75,7 @@ const D = /*DATA*/null;
   const state = { p: 0, b: 0, nudge: null, d: 0, hover: null };
   const EPOCH = Date.parse(D.epoch + 'T00:00:00Z');
   const day = v => new Date(EPOCH + v * 86400000).toISOString().slice(0, 10);
-  const fmtLane = (c, l) => !l[1] ? 'missing' : c === 'due' || c === 'paid' ? day(l[0]) : c === 'note' ? (D.note[l[0]] === '' ? '(blank)' : D.note[l[0]]) : l[0].toLocaleString('en-US');
+  const fmtLane = (c, l) => !l[1] ? 'missing' : c === 'due' || c === 'paid' ? day(l[0]) : c === 'note' ? D.note[l[0]] === '' ? (D.cast[state.b].spaces ? '(3 spaces)' : '(blank)') : D.note[l[0]] : l[0].toLocaleString('en-US');
   $('about').append('Bills from an invented million, every buster planted on purpose · ', h('a', { href: 'https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md', target: '_blank', rel: 'noopener' }, 'how we make synthetic data'));
 
   // ---- the compiled programs, running in this tab: one bill is lane 0 of a 64-lane block ----
@@ -81,7 +86,7 @@ const D = /*DATA*/null;
     try {
       const inst = new WebAssembly.Instance(new WebAssembly.Module(bin), {});
       wasm = inst.exports; mem = wasm.memory;
-      for (let i = 0; i < 3; i++) { ptr['v' + i] = wasm.grab(256); ptr['k' + i] = wasm.grab(8); }
+      for (let i = 0; i < Math.max(1, ...D.programs.map(p => p.inputs.length)); i++) { ptr['v' + i] = wasm.grab(256); ptr['k' + i] = wasm.grab(8); }
       ptr.y = wasm.grab(8); ptr.kn = wasm.grab(8); ptr.o = wasm.grab(256);
     } catch (e) { wasm = null; }
   })();
@@ -98,7 +103,7 @@ const D = /*DATA*/null;
     const known = new BigUint64Array(mem.buffer, ptr.kn, 1)[0] & 1n, yes = new BigUint64Array(mem.buffer, ptr.y, 1)[0] & 1n, v = new Int32Array(mem.buffer, ptr.o, 1)[0];
     if (!known) return ['held', ''];
     if (prog.kind === 'bits') return [yes ? 'yes' : 'no', ''];
-    if (prog.gives === 'month') return ['value', Math.floor(v / 12) + '-' + String(v % 12 + 1).padStart(2, '0')];
+    if (prog.shows === 'month') return ['value', (v < 0 ? '-' : '') + String(Math.abs(Math.floor(v / 12))).padStart(4, '0') + '-' + String(((v % 12) + 12) % 12 + 1).padStart(2, '0')];
     return ['value', String(v)];
   }
   const same = (a, b) => a[0] === b[0] && (a[0] !== 'value' || a[1] === b[1]);
@@ -114,11 +119,15 @@ const D = /*DATA*/null;
   $('progs').replaceChildren(...D.programs.map((p, i) => h('button', { class: 'chip', 'data-i': i, 'aria-pressed': i === state.p, title: p.about }, p.program)));
   $('progs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.p = +b.dataset.i; [...$('progs').children].forEach(c => c.setAttribute('aria-pressed', c === b)); render(true); });
   $('cast').replaceChildren(...D.cast.map((c, i) => h('button', { class: 'chip', 'data-i': i, 'aria-pressed': i === state.b, title: c.buster }, c.id + ' ' + c.buster.split(':')[0].split(' (')[0].slice(0, 15))));
-  $('cast').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.b = +b.dataset.i; [...$('cast').children].forEach(c => c.setAttribute('aria-pressed', c === b)); render(true); });
+  $('cast').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.b = +b.dataset.i;
+    const active = D.nudges.find(n => n.nudge === state.nudge);
+    if (active && !D.cast[state.b].lanes[active.column][1]) { state.nudge = null; state.d = 0; }
+    [...$('cast').children].forEach(c => c.setAttribute('aria-pressed', c === b)); render(true); });
   $('nudges').replaceChildren(...D.nudges.map(n => { const w = h('div', { class: 'nudge', 'data-n': n.nudge, title: n.credit || '' }, [h('button', { 'aria-label': n.label + ' down' }, '−'), h('span', {}, n.label), h('button', { 'aria-label': n.label + ' up' }, '+')]);
     const [dn, , up] = w.children; dn.addEventListener('click', () => nudge(n, -1)); up.addEventListener('click', () => nudge(n, 1)); return w; }));
   $('reset').addEventListener('click', () => { state.nudge = null; state.d = 0; render(false); });
   function nudge(n, dir) {
+    if (!D.cast[state.b].lanes[n.column][1]) return;
     const lo = +n.lo, hi = +n.hi, st = +n.step, base = n.column === 'raise' || n.column === 'big line' ? (n.column === 'raise' ? 0 : 50000) : 0;
     let d = state.nudge === n.nudge ? state.d : base; d = Math.max(lo, Math.min(hi, d + dir * st));
     state.nudge = n.nudge; state.d = d; render(false);
@@ -148,7 +157,7 @@ const D = /*DATA*/null;
     prevVals = vals;
     // the C, one line per row; each step's block is marked so hovering a step lights its lines
     const lines = P.c.split('\n'); let cur = null;
-    $('c').replaceChildren(...lines.map(L => { const m = L.match(/\/\* (.+?): ([^*]+) \*\//); if (m) cur = m[1]; if (/out_known\[w\]|out_yes\[w\]|out_val\[/.test(L)) cur = P.gives;
+    $('c').replaceChildren(...lines.map(L => { const m = L.match(/\/\* (.+?): ([^*]+) \*\//); if (m) cur = m[1]; if (/out_known\[w\]|out_yes\[w\]|out_val\[/.test(L)) cur = P.gives; if (L.trim() === '}') cur = null;
       return h('span', { class: 'ln' + (m ? ' cm' : ''), 'data-s': cur || '' }, L || ' '); }));
     const metal = runMetal(P, R.lanes), v = verdict(metal, tr), agree = v === 'ok';
     const label = v => v[0] === 'value' ? v[1] : v[0];
@@ -157,7 +166,10 @@ const D = /*DATA*/null;
       h('div', { class: 'row' }, [h('span', {}, v === 'edge' ? EDGE[tr.edge] : ''), h('span', { class: agree ? 'ok' : v === 'edge' ? '' : 'no', style: v === 'edge' ? 'color:var(--gold);font-weight:700;white-space:nowrap;margin-left:8px' : '' }, agree ? 'They agree ✓' : v === 'edge' ? 'Held at the lane\'s edge' : 'They disagree ✗')]),
       h('div', { class: 'all' }, 'Checked when this page opened, across ' + D.cast.length + ' bills, every nudge and all ' + D.programs.length + ' programs: ' + tally.ok + ' of ' + tally.n + ' answers agree, ' + tally.edge + ' are held at a lane\'s edge where the interpreter could still answer, and ' + tally.off.length + ' disagree.'));
     D.nudges.forEach(n => { const w = document.querySelector('.nudge[data-n="' + n.nudge + '"]'); const on = state.nudge === n.nudge;
-      w.classList.toggle('on', on); w.children[1].textContent = n.label + (on ? ' ' + (state.d > 0 && n.unit === 'day' ? '+' : '') + state.d + ' ' + (n.unit === 'day' ? 'd' : '') : ''); });
+      const missing = !C.lanes[n.column][1];
+      w.querySelectorAll('button').forEach(b => b.disabled = missing);
+      w.title = missing ? 'Missing on this bill' : n.credit || '';
+      w.classList.toggle('on', on); w.children[1].textContent = n.label + (on ? ' ' + (state.d > 0 && n.unit === 'day' ? '+' : '') + state.d + ' ' + (n.unit === 'day' ? 'd' : n.unit) : ''); });
     document.querySelectorAll('.step').forEach(el => { el.addEventListener('pointerenter', () => hover(el.dataset.s)); el.addEventListener('pointerleave', () => hover(null)); el.addEventListener('focus', () => hover(el.dataset.s)); el.addEventListener('blur', () => hover(null)); });
     requestAnimationFrame(wires);
     if (!fresh && !calm) pulse();
@@ -234,10 +246,21 @@ const D = /*DATA*/null;
     ['programs.csv', D.programs.length + ' programs, each a row with what it says', D.programs.map(p => p.steps.length), '#ff9f5a'],
     ['steps.csv', D.programs.reduce((a, p) => a + p.steps.length, 0) + ' steps, one word each', D.programs.map(p => p.steps.length), '#38e1c4'],
     ['busters.csv', (D.cast.length - 1) + ' planted busters, one bill each here', D.cast.map(c => Object.values(c.runs['paid:0'].progs).filter(r => r.answer[0] === 'held').length + 1), '#ffd166'],
-    ['metal/backends.csv', D.backends + ' rows that write the C, SQL and other targets', [3, 5, 2, 6, 4, 7], '#7ab8ff'],
+    ['metal/backends.csv', D.backends + ' rows · ' + Object.entries(D.backends_by_lang).map(([lang, n]) => lang + ' ' + n).join(' · '), Object.values(D.backends_by_lang), '#7ab8ff'],
     ['words/rows/nudges.csv', D.nudges.length + ' nudges a visitor can make', D.nudges.map(n => (n.hi - n.lo) / n.step + 1), '#ff7a59']
   ];
-  $('objs').replaceChildren(...OBJ.map(o => { const d = h('div', { class: 'obj', tabindex: 0 }, [h('b', {}, o[0]), h('div', { class: 'meta' }, o[1])]); d.append(mini(o[2], o[3])); return d; }));
+  $('objs').replaceChildren(...OBJ.map((o, i) => { const d = h('div', { class: 'obj', tabindex: 0 }, [h('b', {}, o[0]), h('div', { class: 'meta' }, o[1])]); d.append(mini(o[2], o[3]));
+    const target = $(['progs', 'steps', 'cast', 'metal', 'nudges'][i]);
+    const light = () => target.style.outline = '2px solid ' + o[3];
+    const clear = () => target.style.outline = '';
+    d.addEventListener('pointerenter', light);
+    d.addEventListener('focus', light);
+    d.addEventListener('pointerleave', clear);
+    d.addEventListener('blur', clear);
+    return d; }));
+  $('metalToggle').addEventListener('click', e => {
+    e.currentTarget.setAttribute('aria-expanded', $('metal').classList.toggle('open'));
+  });
   $('dtab').addEventListener('click', () => { const on = $('drawer').classList.toggle('open'); $('dtab').setAttribute('aria-expanded', on); });
   addEventListener('resize', () => requestAnimationFrame(wires));
   render(true); requestAnimationFrame(frame);

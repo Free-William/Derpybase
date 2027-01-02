@@ -407,8 +407,10 @@
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
     blip('open'); chooserFocusT = setTimeout(function () { if (c.hidden) return; var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
-  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
-    st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
+  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; }
+    var keepKeys = (st.filters || []).filter(function (f) { return f && f[0] === 'key' && S.relatedOf(st.ds).indexOf(id) >= 0 && S.fieldOf(id, f[1]); });   /* active key flags stay on when moving to another table of the same source that carries the key */
+    st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
+    st.enc = {}; st.filters = keepKeys; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
     var p = paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); return p; }
   function setViz(id, enc, keepFilters) { push(); st.viz = id; st.enc = enc || {}; if (!keepFilters) st.filters = st.filters; blip('drop'); paint(S.byId('viz', id).title + ': ' + S.byId('viz', id).question); }
 

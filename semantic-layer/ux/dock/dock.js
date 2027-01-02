@@ -630,6 +630,8 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.s
 // sheets: tabs under the chart, as in Tableau; + makes a new one, right-click duplicates, renames, deletes or pins
 const SK = ['rows', 'vals', 'filters', 'viz', 'vz', 'keyset', 'vfil', 'agg', 'vslicers', 'tipx', 'cutoff'];
 const KS = 'derpy-dock-workbook';
+const dashboardId = () => 'dash-' + Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+state.dashboardId = dashboardId();
 const WB = {sheets: [], cur: 0, saved: null, savedAt: null, disk: null, failed: null};
 // What a save says, which cue it plays and how the time reads are rows (dock/save_words.csv, save_outcomes.csv,
 // save_rules.csv), embedded as window.DOCK_SAVE_ROWS by embed.py. The fallback keeps a page built without them honest.
@@ -741,7 +743,7 @@ function renameSheet(i, n){ n = String(n || '').trim(); if (!n) return; WB.sheet
 // kept, the status line names what reopening would lose, no pin plays, and Retry (or Ctrl+S again) tries once more.
 function save(){
   WB.sheets[WB.cur].spec = specNow(); giveIds(); const t = new Date(), dash = state.dash || [];
-  const ok = store.trySet(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash, at: t.toISOString()}), SAVE.readBack);
+  const ok = store.trySet(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash, dashboardId: state.dashboardId, at: t.toISOString()}), SAVE.readBack);
   const o = SAVE.O[ok ? 'ok' : 'fail'];
   if (ok){ WB.savedAt = t.toISOString(); WB.failed = null; remember(WB.sheets, dash); }
   else {
@@ -784,6 +786,8 @@ function loadWB(){
     // The saved dashboard as it was, empty included: [] means the tiles were cleared, not "use Studio's starter tiles".
     // A workbook from before the dashboard was saved keeps the page's tiles, remembered as they are, so it isn't unsaved.
     if (Array.isArray(o.dash)) state.dash = o.dash;
+    if (typeof o.dashboardId === 'string' && o.dashboardId) state.dashboardId = o.dashboardId;
+    for (const t of state.dash || []) if (t && typeof t === 'object' && t.id == null) t.id = sheetId();
     if ($('#dashn')) $('#dashn').textContent = (state.dash || []).length;
     remember(WB.sheets, state.dash);
     return true;

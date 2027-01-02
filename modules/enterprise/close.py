@@ -55,13 +55,36 @@ def receive(s):
         files[name] = r["sha256"]
         # every listed CSV has its row count checked, not only the two feeds the close reads (break-it ENT-03)
         if r["feed"] in ("MCD_ROSTER", "CAP_820") or name.lower().endswith(".csv"):
-            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
+            reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""))
+            names = reader.fieldnames or []
+            rows = []
+            source_lines = []
+            unique = len(set(names)) == len(names)
+            for row in reader:
+                # B43 (spec/busters.csv: strip BOM; drop repeated headers): only an exact repeat of the header line is
+                # dropped, and held with its line so the person sees it. With a repeated column name a row could only
+                # look like the header, so nothing is dropped there (codex on derpy 12-31: Feb 2025 stopped at 112 vs 111)
+                if unique and None not in row and [row[n] for n in names] == names:
+                    s["holds"].append(("receive", reader.line_num, "repeated header dropped", name))
+                    continue
+                rows.append(row)
+                source_lines.append(reader.line_num)
             if len(rows) != int(r["rows"]):
                 raise ValueError("row count " + name)
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):
             if r["feed"] in s:
                 raise ValueError("multiple deliveries for " + r["feed"])
+            if not unique:
+                raise ValueError("duplicate column in " + name)
+            for line_no, row in zip(source_lines, rows, strict=True):
+                if None in row:
+                    raise ValueError("extra columns in %s at line %d" % (name, line_no))
+                if any(v is None for v in row.values()):
+                    raise ValueError("missing columns in %s at line %d" % (name, line_no))
             s[r["feed"]] = rows
+            # Use the CSV record's ending physical line, as in the receive hold.
+            if source_lines and source_lines[-1] != len(rows) + 1:
+                s.setdefault("source_lines", {})[r["feed"]] = tuple(source_lines)
     if set(files) != {p.name for p in (folder / month).iterdir() if p.is_file()}:
         raise ValueError("unlisted file")
     if not s.get("MCD_ROSTER") or "CAP_820" not in s:
@@ -82,6 +105,11 @@ def receive(s):
                 s["holds"].append(("ledger", i, r["buster"], r["feed"], r["detail"]))
 
 
+def _numbered(s, feed):
+    lines = s.get("source_lines", {}).get(feed)
+    return enumerate(s[feed], 2) if lines is None else zip(lines, s[feed], strict=True)
+
+
 def _flag(s, mid, feed, i):
     """C86 ENT-01: a held row that speaks about this member's month (a termination, an unreadable date, a void)
     stops the member clearing on its own: reconcile turns them into a ticket instead."""
@@ -94,7 +122,7 @@ def roster(s):
     spans = defaultdict(list)   # each active 030 row's span, by member
     quiet = []                  # held rows with readable dates that don't touch this month
     s.setdefault("flagged", defaultdict(list))
-    for i, r in enumerate(s["MCD_ROSTER"], 2):
+    for i, r in _numbered(s, "MCD_ROSTER"):
         mid, cell = r["medicaid_id"].strip(), (r["rate_cell"] or "").strip()   # break-it ENT-01: "   " is blank
         try:
             start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
@@ -127,7 +155,7 @@ def roster(s):
 def reconcile(s):
     payments = defaultdict(list)
     seen = set()
-    for i, r in enumerate(s["CAP_820"], 2):
+    for i, r in _numbered(s, "CAP_820"):
         mid, ref = r["medicaid_id"].strip(), r["remittance_id"].strip()
         if not ref or ref in seen:
             raise ValueError("blank or repeated remittance at line %d" % i)
@@ -261,16 +289,29 @@ def policy():
     def add(entity, **attrs):
         rows.extend(dict(entity=entity, attr="rights." + a, value=v) for a, v in attrs.items())
 
+    def _principal_parts(p):
+        for pre, knd in rights.PREFIX.items():
+            if knd != "group" and p.startswith(pre) and len(p) > len(pre):
+                return knd, (p[len(pre):] if pre == "user:" else knd + "-" + p[len(pre):])
+        raise ValueError("invalid principal %r (expected user:, agent:, or service:)" % (p,))
+
+    declared = set()
     for entry in config("access"):
         p = entry["principal"]
-        add(p, kind="user")
-        add("rule:" + p[5:], principal=p, applies_to="ticket", effect="allow",
+        knd, slug = _principal_parts(p)
+        if p not in declared:
+            add(p, kind=knd)
+            declared.add(p)
+        add("rule:" + slug, principal=p, applies_to="ticket", effect="allow",
             attr="owner", op=entry["scope"])
-        add("col:" + p[5:], principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
+        add("col:" + slug, principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
     for entry in config("signers"):   # who may decide a person step of the close (break-it ENT-04)
         p = entry["principal"]
-        add(p, kind="user")
-        add("grant:sign-" + p[5:], principal=p, object="close", capability="sign_close", effect="allow",
+        knd, slug = _principal_parts(p)
+        if p not in declared:
+            add(p, kind=knd)
+            declared.add(p)
+        add("grant:sign-" + slug, principal=p, object="close", capability="sign_close", effect="allow",
             why=entry["why"])
     add("col:summary", principal="*", applies_to="ticket", attr="reason", treatment="show")
     rights.propose_and_approve(c, "roles", rows, AT, "user:cog", "user:sam", "2026-12-01T00:01Z")
@@ -278,6 +319,8 @@ def policy():
 
 
 def project(tickets, principal, snap):
+    if principal in getattr(snap, "inactive", ()):
+        return {}
     managers = [r["principal"] for r in config("access") if r["scope"] == "self"]
     result = {}
     for i, t in enumerate(tickets, 1):
@@ -340,6 +383,9 @@ def _canon(value):
     C86 ENT-02 found sorting inside it let swapped buster/feed columns sign the same.
     The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
     if isinstance(value, dict):
+        if any(not isinstance(k, str) for k in value):
+            return [[k, _canon(v)] for k, v in sorted(
+                value.items(), key=lambda kv: (kv[0] is not None, "" if kv[0] is None else str(kv[0]), type(kv[0]).__name__))]   # 1 and "1" never tie
         return {k: _canon(v) for k, v in value.items()}
     if isinstance(value, tuple):
         return [_canon(v) for v in value]
@@ -412,6 +458,8 @@ def _signer(step, decisions):
 def signed_in(store, issuer, subject, at):
     """The principal the customer's identity provider signed in, through accounts.sign_in on the accounts store: the
     command line never takes a principal on its word (Codex on PR 173). A refused sign-in stops the run."""
+    if str(store) != ":memory:" and not Path(store).is_file():
+        raise SystemExit("sign-in refused: accounts store not found: %s" % store)
     sys.path.insert(0, str(ROOT / "modules" / "accounts"))
     import accounts
     conn = k.connect(store)

@@ -1,0 +1,39 @@
+id,needs,word_lookup,card,detectors,detectors_then_card,detectors_then_sure_card
+p01,bike-desk,none,kitchen,none,kitchen,none
+p02,bike-station,none,service-hours,bike-desk,bike-desk,bike-desk
+p03,booking,none,booking,none,booking,booking
+p04,electronic-music,none,electronic-music,none,electronic-music,electronic-music
+p05,food-safety,none,food-safety,none,food-safety,food-safety
+p06,food-safety-inspector,none,service-hours,none,service-hours,service-hours
+p07,healthcare-developer,none,none,none,none,none
+p08,ironsworn,none,ironsworn,tabletop,tabletop,tabletop
+p09,judged-events,none,judged-events,none,judged-events,judged-events
+p10,kitchen,none,kitchen,none,kitchen,none
+p11,ledger,none,none,none,none,none
+p12,library-circulation,none,library-circulation,none,library-circulation,library-circulation
+p13,music-production,none,electronic-music,none,electronic-music,electronic-music
+p14,order-disputes,none,order-disputes,none,order-disputes,order-disputes
+p15,parcel-returns,none,ironsworn,none,ironsworn,ironsworn
+p16,pm-status,none,willows,none,willows,willows
+p17,population-health,none,population-health,none,population-health,population-health
+p18,rain-tank,none,rain-tank,rain-tank,rain-tank,rain-tank
+p19,receipt-replay,none,receipt-replay,none,receipt-replay,receipt-replay
+p20,receipt-scope,none,none,none,none,none
+p21,reviewer-receipts,none,food-safety,none,food-safety,food-safety
+p22,service-hours,none,service-hours,none,service-hours,service-hours
+p23,solar,none,none,solar,solar,solar
+p24,studio-suite,none,studio-suite,none,studio-suite,studio-suite
+p25,tester-breaks,none,booking,none,booking,booking
+p26,bike-station food-safety,none,food-safety,bike-station,bike-station,bike-station
+p27,electronic-music healthcare,none,population-health,none,population-health,population-health
+p28,receipt-replay receipt-scope,none,reviewer-receipts,none,reviewer-receipts,none
+p29,library-circulation ticketing,none,booking,none,booking,none
+p30,ledger studio-suite,none,studio-suite,none,studio-suite,studio-suite
+p31,none,none,booking,none,booking,booking
+p32,none,none,ironsworn,none,ironsworn,ironsworn
+p33,none,none,willows,none,willows,willows
+p34,none,none,booking,none,booking,booking
+p35,none,none,studio-suite,none,studio-suite,studio-suite
+p36,none,none,none,none,none,none
+p37,none,none,willows,none,willows,willows
+p38,none,none,food-safety,none,food-safety,none

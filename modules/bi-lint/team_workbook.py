@@ -36,7 +36,8 @@ def _col(name, caption, datatype, role, formula=None):
 
 
 def _x(s):
-    return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+    import html
+    return html.escape(str(s or ""), quote=True)
 
 
 def _sheet(name, mark, rows, cols, instances, axis=None, extra_deps="", color=None, scale=None, wedge=None):

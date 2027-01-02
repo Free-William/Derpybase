@@ -38,9 +38,10 @@ jobs:
       - name: Contrast as rendered (lit, plain SVG, forced colours)
         run: node semantic-layer/ux/engines/test_contrast.js --report
   mutants:
-    # its own job: about 30 deliberate breaks, each a browser run, outgrew the test job's time limit
+    # its own job: about 30 deliberate breaks, each a browser run, outgrew the test job's time limit.
+    # master ran 43-51 min against 60; C117's two added breaks pushed it past the limit (cancelled at 60:16)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

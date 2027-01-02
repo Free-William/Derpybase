@@ -18,7 +18,7 @@ const LS = 'derpybase.ai', KS = 'derpybase.ai.key';
 const usable = p => p && p.status === 'ready';
 // Studio's FIELDS and FB are top-level let/const in the main script: shared by name, not on window
 const fields = () => (typeof FIELDS !== 'undefined' ? FIELDS : window.FIELDS) || [];
-const field = id => ((typeof FB !== 'undefined' ? FB : window.FB) || {})[id];
+const field = id => { const m = (typeof FB !== 'undefined' ? FB : window.FB) || {}; return Object.prototype.hasOwnProperty.call(m, id) ? m[id] : undefined; };
 // what the model is told: the usable fields of your project set (the field list's "N of M"), so a small local model's
 // context isn't filled with a whole layer it wasn't asked about
 const sent = () => fields().filter(f => (f.role !== 'measure' || okMeasure(f)) && (!window.PICKER || PICKER.shows(f.id)));
@@ -68,7 +68,16 @@ const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
 // import() runs code in Studio's origin, where keys sit, so it loads only a module URL a webllm row in providers.csv
 // names, version pinned in the URL (AG-P0-9a). An edited or stored address is refused, never imported. (import() takes
 // no integrity option, so SRI isn't possible here; the pin and the exact-match allowlist are the guard.)
-const MODULES = PROV.filter(p => p.api === 'webllm' && /^https:\/\/[^/]+\/.+@\d+\.\d+\.\d+$/.test(p.base_url || '')).map(p => p.base_url);
+const pinnedModuleUrl = raw => {
+  const s = String(raw || '');
+  if (!s || /\s/.test(s)) return false;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.search && !u.hash
+      && !u.pathname.split('/').includes('..') && /@\d+\.\d+\.\d+$/.test(u.pathname);
+  } catch (e) { return false; }
+};
+const MODULES = PROV.filter(p => p.api === 'webllm' && pinnedModuleUrl(p.base_url)).map(p => p.base_url);
 function load(c){
   const key = c.base_url + ' ' + c.model;
   if (!MODULES.includes(c.base_url)) throw new Error('Studio loads the in-browser model only from the pinned module address in providers.csv (' + (MODULES.join(', ') || 'none') + '), not from ' + JSON.stringify(String(c.base_url || '').slice(0, 80)));
@@ -201,13 +210,19 @@ function check(obj){
       }
     }
     // a title must not promise what the tile won't show (byom/title_claims.csv): a missing setting takes the title's
-    // promise; a setting that contradicts it is held
+    // promise (checked against the contract's own limit/allowed values); a setting that contradicts it is held
     for (const c of TITLE_CLAIMS){
       const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
       const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
-      if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      if (out[c.key] == null){
+        const lim = range(row.limit);
+        if (row.type === 'number' && lim && !(typed >= lim[0] && typed <= lim[1])){ hold('size', `${name}: the title says “${m[0]}” (${c.key} ${typed})`); }
+        else if (row.type === 'choice' && row.allowed && !row.allowed.split('|').includes(String(typed))){ hold('choice', `${name}: the title says “${m[0]}” (${c.key} “${typed}”)`); }
+        else { out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      }
       else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
+    if (out.topN && !(out.rows && out.rows.length)) hold('claims', `${name}: topN (${out.topN}) needs at least one category in rows, so it`);
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));
   });
@@ -373,7 +388,7 @@ function form(c){
   const net = p.api !== 'rules' && p.api !== 'savant' && p.api !== 'relay';
   return `<h4>Which AI plans your dashboards?</h4>
     <label>AI <select id="ai_p">${opts}</select></label>
-    <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
+    <p class="about">${esc(p.about)}${/^https?:\/\//i.test(String(p.get_it || '').trim()) ? ` <a href="${esc(String(p.get_it).trim())}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
     ${p.api === 'relay' && window.RELAY ? relayForm() : ''}
     ${net ? `<label>Address <input id="ai_u" value="${esc(c.base_url)}" placeholder="http://localhost:11434/v1" spellcheck="false"></label>
     <label>Model <input id="ai_m" list="ai_ml" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"><datalist id="ai_ml"></datalist></label>

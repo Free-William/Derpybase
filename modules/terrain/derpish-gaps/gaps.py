@@ -66,13 +66,23 @@ def seal(at):
         w.writerow([at, "|".join(SEALED), digest()])
 
 
+def alias_rows():
+    p = os.path.join(HERE, "rows", "aliases.csv")
+    return _csv(p) if os.path.exists(p) else []
+
+
+def aliases():
+    return {r["alias"].strip().lower(): r["word"].strip().lower() for r in alias_rows()}
+
+
 def words():
     """(word, line) for the prompt. GAPS_REGISTER=butler (PR 619) shows each word's butler line plus its example."""
     T = dl.Language()
     rows = dl._csv("words.csv", T.rows)
     drop = os.environ.get("GAPS_DROP", "")  # GAPS_DROP: a file of words (one per line) to leave out, for shrink runs
     if drop:
-        cut = {l.strip() for l in open(drop, encoding="utf-8") if l.strip() and not l.startswith("#")}
+        with open(drop, encoding="utf-8") as f:
+            cut = {l.strip() for l in f if l.strip() and not l.startswith("#")}
         rows = [r for r in rows if r["word"] not in cut]
     if os.environ.get("GAPS_REGISTER") == "butler":
         v = getattr(T, "voices", {})
@@ -93,12 +103,26 @@ def habit_lines():
     return "\n\nHow to write it:\n" + "\n".join("- " + r["says"] for r in keep)
 
 
-def forward_prompt(ask, wl):
+def parent_chain(tree, node):
+    """Return ancestor asks from root to immediate parent for hop >= 2 follow-ups (avoids anaphora drops)."""
+    chain, seen = [], {node}
+    cur = tree.get(node, {}).get("parent", "").strip()
+    while cur and cur in tree and cur not in seen:
+        seen.add(cur)
+        chain.append(tree[cur]["ask"])
+        cur = tree[cur].get("parent", "").strip()
+    chain.reverse()
+    return chain
+
+
+def forward_prompt(ask, wl, context=()):
+    ctx = ("Prior context: " + " -> ".join(context) + "\n") if context else ""
     return ("You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per "
             "line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a "
             "number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be "
             "said with these words, add a line `missing: <that part, in plain English>` for it.\n\nWords:\n%s\n\n"
-            "Request: %s" % ("\n".join("- %s: %s" % w for w in wl), ask)).replace("\n\nRequest: ", habit_lines() + "\n\nRequest: ", 1)
+            "%sRequest: %s" % ("\n".join("- %s: %s" % w for w in wl), ctx, ask)).replace(
+                "\n\n%sRequest: " % ctx, habit_lines() + "\n\n%sRequest: " % ctx, 1)
 
 
 def back_prompt(steps):
@@ -134,7 +158,34 @@ def split_reply(text):
 
 
 def invented(steps, known):
-    return [m.group(1) for m in (STEP.match(s.lower()) for s in steps) if m and m.group(1).strip() not in known]
+    return [m.group(1).strip() for m in (STEP.match(s.lower()) for s in steps) if m and m.group(1).strip() not in known]
+
+
+def lint_reply(text, known, alias_map=None):
+    """Zero-LLM pre-back-read lint gate: separates alias-recoverable near-misses from unknown invented words,
+    checks arg-level #k step references against earlier steps only, and counts clarifying ask() steps."""
+    amap = aliases() if alias_map is None else alias_map
+    steps, missing, other = split_reply(text)
+    found_aliases, unknown, bad_refs, asks = [], [], [], 0
+    for idx, s in enumerate(steps, 1):
+        m = STEP.match(s.lower())
+        if not m:
+            continue
+        w, arg_str = m.group(1).strip(), m.group(2)
+        if w == "ask":
+            asks += 1
+        if w not in known:
+            canon = amap.get(w)
+            if canon and canon in known:
+                found_aliases.append((w, canon))
+            else:
+                unknown.append(w)
+        for ref in re.findall(r"#(\d+)", arg_str):
+            k = int(ref)
+            if k < 1 or k >= idx:
+                bad_refs.append((idx, "#%s" % ref))
+    return {"steps": len(steps), "missing": len(missing), "other": len(other),
+            "aliases": found_aliases, "invented": unknown, "bad_refs": bad_refs, "asks": asks}
 
 
 def _write(out):
@@ -156,9 +207,11 @@ def main(argv):
     els = {}
     for e in rows("elements.csv"):
         els.setdefault(e["node"], []).append(e)
+    use_ctx = os.environ.get("GAPS_CONTEXT", "").strip().lower() in ("1", "true", "yes")
     if cmd == "forward":
         wl = words()
-        _write([{"node": n, "prompt": forward_prompt(t["ask"], wl)} for n, t in tree.items()])
+        _write([{"node": n, "prompt": forward_prompt(t["ask"], wl, parent_chain(tree, n) if use_ctx else ())}
+                for n, t in tree.items()])
     elif cmd == "back":
         out = []
         for r in _csv(argv[2]):
@@ -166,6 +219,18 @@ def main(argv):
             # a model that writes steps in its own shape (word: filled says line) is still read; only missing lines are cut
             out.append({"from_model": r["model"], "node": r["node"],
                         "prompt": back_prompt("\n".join(steps or other) or "(no steps)")})
+        _write(out)
+    elif cmd == "lint":
+        known = {w for w, _ in words()}
+        amap = aliases()
+        out = []
+        for r in _csv(argv[2]):
+            res = lint_reply(r["reply"], known, amap)
+            out.append({"model": r["model"], "node": r["node"], "steps": res["steps"], "missing": res["missing"],
+                        "asks": res["asks"],
+                        "aliases": "|".join("%s->%s" % p for p in res["aliases"]),
+                        "invented": "|".join(res["invented"]),
+                        "bad_refs": "|".join("%d:%s" % p for p in res["bad_refs"])})
         _write(out)
     elif cmd == "judge":
         _write([{"from_model": r["model"], "node": r["node"],
@@ -176,7 +241,11 @@ def main(argv):
         if leg == "forward":
             wl = words()
             body = forward_prompt("(see the numbered list below)", wl).rsplit("Request:", 1)[0]
-            items = ["[%s] %s" % (n, t["ask"]) for n, t in tree.items()]
+            items = []
+            for n, t in tree.items():
+                ctx = parent_chain(tree, n) if use_ctx else []
+                prefix = ("(Prior context: " + " -> ".join(ctx) + ") ") if ctx else ""
+                items.append("[%s] %s%s" % (n, prefix, t["ask"]))
             print(body + "Answer EACH numbered request below on its own, as if it were the only one.\n\n" + "\n".join(items))
         else:
             for r in _csv(argv[3]):
@@ -199,13 +268,14 @@ def score(d, tree, els):
     for r in _csv(os.path.join(d, "judge.csv")):
         for m in re.finditer(r"e(\d+)\s*[:=-]\s*(kept|lost)", r["reply"].lower()):
             judged[(r["model"], r["node"], m.group(1))] = m.group(2)
-    out = []
+    out, unjudged = [], 0
     for (model, node), reply in sorted(fwd.items()):
         steps, missing, other = split_reply(reply)
         inv = invented(steps, known)
         for e in els[node]:
             got = judged.get((model, node, e["e"]))
             if not got:
+                unjudged += 1
                 continue
             obs = "K" if got == "kept" else "L"
             flagged = any(_overlap(e["element"], m) for m in missing)
@@ -214,10 +284,13 @@ def score(d, tree, els):
                         "observed": obs, "mismatch": "yes" if obs != e["predict"] else "",
                         "loss": "" if obs == "K" else ("flagged" if flagged or (missing and not steps) else "silent"),
                         "steps": len(steps), "missing_lines": len(missing), "invented": "|".join(inv)})
-    w = csv.DictWriter(open(os.path.join(d, "results.csv"), "w", encoding="utf-8", newline=""),
-                       fieldnames=list(out[0]), lineterminator="\n")
-    w.writeheader()
-    w.writerows(out)
+    if not out:
+        print("0 judged elements (unjudged: %d)" % unjudged)
+        return
+    with open(os.path.join(d, "results.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(out[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
     by = {}
     for r in out:
         t = by.setdefault(r["cat"], [0, 0, 0, 0])
@@ -228,6 +301,8 @@ def score(d, tree, els):
     print("cat  category                         n  lost silent mismatch")
     for c, (n, lost, silent, mm) in sorted(by.items()):
         print("%-4s %-32s %3d %4d %6d %8d" % (c, cats[c]["category"][:32], n, lost, silent, mm))
+    if unjudged:
+        print("unjudged elements skipped: %d" % unjudged)
 
 
 def _overlap(a, b):

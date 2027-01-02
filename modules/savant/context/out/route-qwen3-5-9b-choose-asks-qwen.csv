@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+q01,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q02,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q03,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q04,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q05,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q06,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q07,none,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q08,none,bike-station,none,bike-station,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q09,ledger parcel-returns,none,ledger parcel-returns,ledger parcel-returns,"ledger,parcel-returns [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q10,rain-tank solar,rain-tank,rain-tank solar,rain-tank,"solar,rain-tank [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q11,electronic-music studio-suite,none,electronic-music studio-suite,electronic-music studio-suite,"electronic-music,studio-suite [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q12,food-safety-inspector kitchen,none,food-safety kitchen,food-safety kitchen,"food-safety-inspector,kitchen [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q13,healthcare-developer willows,none,healthcare willows,healthcare willows,"willows,healthcare-developer [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q14,bi,none,studio-suite,studio-suite,studio-suite [0.4s],meaning-router choose qwen3.5:9b,proposed
+q15,solar,none,solar,solar,solar [0.4s],meaning-router choose qwen3.5:9b,proposed
+q16,parcel-returns,parcel-returns,parcel-returns,parcel-returns,parcel-returns [0.4s],meaning-router choose qwen3.5:9b,proposed
+q17,pm-status,none,pm-status,pm-status,pm-status [0.4s],meaning-router choose qwen3.5:9b,proposed
+q18,order-disputes,none,order-disputes,order-disputes,order-disputes [0.5s],meaning-router choose qwen3.5:9b,proposed
+q19,library-circulation,none,bi library-circulation,bi library-circulation,"library-circulation,bi [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q20,food-safety-inspector,none,food-safety,food-safety,"food-safety,food-safety-inspector [0.6s]",meaning-router choose qwen3.5:9b,proposed
+q21,healthcare-developer,none,healthcare,healthcare,healthcare [0.4s],meaning-router choose qwen3.5:9b,proposed
+q22,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay,receipt-scope [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q23,kitchen,none,kitchen,kitchen,kitchen [0.4s],meaning-router choose qwen3.5:9b,proposed
+q24,tester-breaks,tester-breaks,tester-breaks,tester-breaks,tester-breaks [0.4s],meaning-router choose qwen3.5:9b,proposed
+q25,tabletop,none,tabletop,tabletop,tabletop [0.4s],meaning-router choose qwen3.5:9b,proposed
+q26,judged-events,none,judged-events,judged-events,judged-events [0.4s],meaning-router choose qwen3.5:9b,proposed
+q27,electronic-music,none,electronic-music,electronic-music,electronic-music [0.5s],meaning-router choose qwen3.5:9b,proposed
+q28,service-hours,none,service-hours,service-hours,service-hours [0.4s],meaning-router choose qwen3.5:9b,proposed
+q29,rain-tank,rain-tank,rain-tank,rain-tank,rain-tank [0.4s],meaning-router choose qwen3.5:9b,proposed
+q30,bike-station,bike-station,bike-desk bike-station,bike-station,"bike-station,bike-desk [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q31,bike-desk,none,bike-desk,bike-desk,bike-desk [0.4s],meaning-router choose qwen3.5:9b,proposed
+q32,willows,none,willows,willows,willows [0.4s],meaning-router choose qwen3.5:9b,proposed
+q33,booking,none,none,none,none [0.4s],meaning-router choose qwen3.5:9b,proposed
+q34,food-safety,none,food-safety,food-safety,"food-safety,food-safety-inspector [0.6s]",meaning-router choose qwen3.5:9b,proposed
+q35,healthcare-developer,none,healthcare,healthcare,"healthcare-developer, healthcare [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q36,ironsworn,none,ironsworn,ironsworn,ironsworn [0.4s],meaning-router choose qwen3.5:9b,proposed
+q37,population-health,none,bi population-health,bi population-health,"population-health,bi [0.5s]",meaning-router choose qwen3.5:9b,proposed
+q38,video-editing,video-editing,video-editing,video-editing,video-editing [0.4s],meaning-router choose qwen3.5:9b,proposed

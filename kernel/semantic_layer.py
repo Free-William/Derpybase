@@ -583,7 +583,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     if res["status"] != "answered":
         raise k.Refusal(["rollup %s could not be built: %s" % (name, res["status"])])
     conn.execute("DROP TABLE IF EXISTS " + _qi("sr_" + name))
-    conn.execute("CREATE TABLE %s (%s, m_decimal TEXT)" % (_qi("sr_" + name), ", ".join('"%s"' % d for d in dims)))
+    conn.execute("CREATE TABLE %s (%s, m_decimal TEXT)" % (_qi("sr_" + name), ", ".join(_qi(d) for d in dims)))
     conn.executemany("INSERT INTO %s VALUES (%s)" % (_qi("sr_" + name), ",".join("?" * (len(dims) + 1))),
                      [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
     _record_build(conn, "surface:wide_table", rev, learned_at, fact_kind)
@@ -1633,7 +1633,7 @@ def _drops_its_keysets(fn):
             return fn(conn, *args, **kwargs)
         finally:
             for t in _temp_keysets(conn) - before:
-                conn.execute('DROP TABLE IF EXISTS temp."%s"' % t)
+                conn.execute("DROP TABLE IF EXISTS temp." + _qi(t))
     run.__name__, run.__qualname__, run.__doc__, run.__wrapped__ = fn.__name__, fn.__qualname__, fn.__doc__, fn
     return run
 
@@ -2647,12 +2647,12 @@ def _compile(conn, s, req, fields, joins, known_at):
     def done(sql):
         return _SQL(sql, reads), args
     if s["form"] == "rollup":
-        sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['decimal_sum(m_decimal) AS "%s"' % meas[0]]
-        where = [_predicate('"%s"' % f, i, req["_predicates"][i], args)
+        sel = ["%s AS %s" % (_qi(d), _qi(d)) for d in dims] + ["decimal_sum(m_decimal) AS %s" % _qi(meas[0])]
+        where = [_predicate(_qi(f), i, req["_predicates"][i], args)
                  for i, f in enumerate(req["filters"])]
         sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), _qi(s["sql_object"]), " WHERE " + " AND ".join(where) if where else "",
-                                                    " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "",
-                                                    ", ".join('"%s"' % d for d in dims) or "1")
+                                                    " GROUP BY " + ", ".join(_qi(d) for d in dims) if dims else "",
+                                                    ", ".join(_qi(d) for d in dims) or "1")
         return done(sql)
     fact = fields[meas[0]]["entity_kind"]
     anchor_attr = fields[meas[0]]["period_anchor"]
@@ -4311,7 +4311,7 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
     cols = list(fa) + [c for kind, attrs in columns.items() for a in attrs for c in ("%s.%s" % (kind, a), "_has_%s.%s" % (kind, a))]
     cols += ["%s._key" % kind for kind in columns]
     conn.execute("DROP TABLE IF EXISTS " + _qi(name))
-    conn.execute("CREATE TABLE %s (entity TEXT, %s)" % (_qi(name), ", ".join('"%s"' % c for c in cols)))
+    conn.execute("CREATE TABLE %s (entity TEXT, %s)" % (_qi(name), ", ".join(_qi(c) for c in cols)))
     out = []
     for e, *values in facts:
         row = dict(zip(fa, values))
@@ -4372,7 +4372,7 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
     attrs = sorted({a for by in rows.values() for a in by})
     t = "ts_" + kind
     conn.execute("DROP TABLE IF EXISTS " + _qi(t))
-    conn.execute("CREATE TABLE %s (%s)" % (_qi(t), ", ".join(["entity TEXT", "month TEXT"] + ['"%s"' % a for a in attrs])))   # no entities: an empty series
+    conn.execute("CREATE TABLE %s (%s)" % (_qi(t), ", ".join(["entity TEXT", "month TEXT"] + [_qi(a) for a in attrs])))   # no entities: an empty series
     out = []
     months = _months(ser["first"], ser["last"])
     for i, m in enumerate(months):

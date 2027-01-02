@@ -272,15 +272,19 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
   var G = JSON.parse(D.getElementById('guide-data').textContent), byId = {};
   G.stops.forEach(function(s){ byId[s.id] = s; });
   /* ---- look: Desk or Arcade, remembered, and passed into every window that reads it ---- */
-  var qs = new URLSearchParams(location.search), look = qs.get('look') || store.get('entry.look') || 'desk';
+  /* only the two looks this page draws; anything else in the address or in storage is ignored (C103-F05) */
+  var LOOKS = ['desk', 'arcade'], okLook = function(l){ return LOOKS.indexOf(l) >= 0 ? l : null; };
+  var qs = new URLSearchParams(location.search), look = okLook(qs.get('look')) || okLook(store.get('entry.look')) || 'desk';
   function withLook(src, el){
     if (src.indexOf('suite/') !== 0) return src;
+    /* a demo that already names its own look (demos.csv src ...&look=blueprint) keeps it: one look= per address */
+    if (/[?&]look=/.test(src)) return src;
     /* a part can pin its windows to one look (parts.csv look): Enterprise stays on Desk, the familiar business face */
-    var w = el && el.closest && el.closest('.win'), l = (w && w.dataset.look) || look;
-    return src + (src.indexOf('?') < 0 ? '?' : '&') + 'look=' + l;
+    var w = el && el.closest && el.closest('.win'), l = okLook(w && w.dataset.look) || look;
+    return src + (src.indexOf('?') < 0 ? '?' : '&') + 'look=' + encodeURIComponent(l);
   }
   function setLook(l, reload){
-    look = l; root.dataset.look = l; store.set('entry.look', l);
+    l = okLook(l) || 'desk'; look = l; root.dataset.look = l; store.set('entry.look', l);
     D.querySelectorAll('.sw button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.look === l); });
     if (reload) D.querySelectorAll('.win iframe[src]').forEach(function(f){ f.src = withLook(f.dataset.src, f); });
     drawField();
@@ -360,6 +364,7 @@ footer{padding:24px 0;font-size:14px;color:var(--ink2);border-top:1px solid var(
     if (tab) { win = tab.closest('.win'); pick(win, tab, true); }
     else {   /* a page that is not one of the windows' tabs: open it in the hero window without renaming a tab */
       win = D.querySelector('.hero .win');
+      curtain(win, false); win.querySelector('.wcmp').hidden = true;   /* a page that is no tab has no plain copy to compare (C103-F05) */
       win.querySelectorAll('.wtab').forEach(function(t){ t.classList.remove('on'); t.setAttribute('aria-selected', 'false'); });
       var f = win.querySelector('iframe'); f.dataset.src = s.src; f.title = s.title; f.src = withLook(s.src, f);
       win.querySelector('.wrun').hidden = true; win.querySelector('.wopen').href = s.src; win.querySelector('.wabout').textContent = s.title + ': ' + s.question;

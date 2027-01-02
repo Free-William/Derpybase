@@ -483,5 +483,175 @@ class ReviewGroups(unittest.TestCase):
         self.assertNotIn("caption", pi.KINDS)
 
 
+class C118RoundTripFidelity(unittest.TestCase):
+    """C118-F01, F02, F04: multi-line DAX on '=' line, same-line M source, partially-refused hierarchy,
+    bracketed table/column subjects, and quoted sourceColumn."""
+
+    def test_c118_f01_multiline_dax_on_equals_line_not_split(self):
+        src = (
+            "table fct_sales\n"
+            "\tcolumn amount\n\t\tdataType: double\n\t\tsourceColumn: amount\n\n"
+            "\tmeasure 'Net Margin' = DIVIDE(\n"
+            "\t\tSUM(fct_sales[amount]),\n"
+            "\t\tCOUNTROWS(fct_sales)\n"
+            "\t)\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n"
+        )
+        objs = pi.parse_objects(src.split("\n"))
+        m = next(o for o in objs if o["kind"] == "measure")
+        self.assertEqual(m["expr"], "DIVIDE(\nSUM(fct_sales[amount]),\nCOUNTROWS(fct_sales)\n)")
+        out = pi.edit_table(src, "fct_sales", {"measure:fct_sales[Net Margin]": {"folder": "Finance", "format": "0.0%"}})
+        lines = out.split("\n")
+        self.assertLess(lines.index("\t)"), lines.index("\t\tdisplayFolder: Finance"))
+        m2 = next(o for o in pi.parse_objects(lines) if o["kind"] == "measure")
+        self.assertEqual(m2["expr"], m["expr"])
+        self.assertEqual(m2["props"]["displayFolder"][1], "Finance")
+        self.assertEqual(m2["props"]["formatString"][1], "0.0%")
+
+    def test_c118_v2_bare_dax_words_blank_continuations_ishidden_and_ambiguous_hold(self):
+        # 1. Bare DAX words (RETURN / Total) stay intact; displayFolder goes after Total and before lineageTag
+        t_ret = (
+            "table Sales\n"
+            "\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n"
+        )
+        out_ret = pi.edit_table(t_ret, "Sales", {"measure:Sales[Margin]": {"folder": "Finance"}})
+        self.assertIn("measure Margin = VAR Total = SUM(Sales[Amount])\n\t\tRETURN\n\t\tTotal\n\t\tdisplayFolder: Finance\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111", out_ret)
+
+        # 2. Blank line immediately after opening DIVIDE( stays intact; displayFolder goes after closing ')'
+        t_blk = (
+            "table Sales\n"
+            "\tmeasure Margin = DIVIDE(\n"
+            "\n"
+            "\t\tSUM(Sales[Amount]),\n"
+            "\t\tCOUNTROWS(Sales)\n"
+            "\t)\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n"
+        )
+        out_blk = pi.edit_table(t_blk, "Sales", {"measure:Sales[Margin]": {"folder": "Finance"}})
+        self.assertIn("measure Margin = DIVIDE(\n\n\t\tSUM(Sales[Amount]),\n\t\tCOUNTROWS(Sales)\n\t)\n\t\tdisplayFolder: Finance\n\t\tlineageTag: 11111111-1111-1111-1111-111111111111", out_blk)
+
+        # 3. Genuine isHidden flag after multi-line RETURN/Total expression is preserved and parsed as hidden=True
+        t_hid = (
+            "table Sales\n"
+            "\tmeasure Margin = VAR Total = SUM(Sales[Amount])\n"
+            "\t\tRETURN\n"
+            "\t\tTotal\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n"
+        )
+        m_hid = next(o for o in pi.parse_objects(t_hid.split("\n")) if o["kind"] == "measure")
+        self.assertEqual(m_hid["expr"], "VAR Total = SUM(Sales[Amount])\nRETURN\nTotal")
+        self.assertIn("isHidden", m_hid["props"])
+        self.assertFalse(m_hid["ambiguous_expr"])
+        out_hid = pi.edit_table(t_hid, "Sales", {"measure:Sales[Margin]": {"folder": "Finance"}})
+        self.assertIn("\t\tTotal\n\t\tdisplayFolder: Finance\n\t\tisHidden\n\t\tlineageTag:", out_hid)
+
+        # 4. Genuinely ambiguous boundary (VAR isHidden = 1 / RETURN / isHidden) is held cleanly with untouched file
+        t_amb = (
+            "table Sales\n"
+            "\tmeasure Flag = VAR isHidden = 1\n"
+            "\t\tRETURN\n"
+            "\t\tisHidden\n"
+            "\t\tlineageTag: 11111111-1111-1111-1111-111111111111\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            proj = os.path.join(d, "proj")
+            sm = os.path.join(proj, "M.SemanticModel", "definition")
+            os.makedirs(os.path.join(sm, "tables"))
+            with open(os.path.join(sm, "model.tmdl"), "w", encoding="utf-8") as fh:
+                fh.write("model Model\n\tculture: en-US\n")
+            with open(os.path.join(sm, "tables", "Sales.tmdl"), "w", encoding="utf-8") as fh:
+                fh.write(t_amb)
+            out_dir = os.path.join(d, "out")
+            rep = pi.write_back(proj, [blend.row("measure:Sales[Flag]", "folder", "Finance", "person", "approved")], out_dir)
+            self.assertEqual(rep["changed"], [])
+            self.assertEqual(len(rep["refused"]), 1)
+            self.assertIn("ambiguous", rep["refused"][0]["why"])
+            with open(os.path.join(out_dir, "M.SemanticModel", "definition", "tables", "Sales.tmdl"), encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), t_amb)
+
+        # 5. Trailing operator (^ / ^ // comment), open brace, or unclosed block comment before bare flag is held cleanly
+        for name, t_inc in [
+            ("Pow", "table Sales\n\tmeasure Flag = VAR isHidden = 2 RETURN 3 ^\n\t\tisHidden\n\t\tlineageTag: 1111\n"),
+            ("PowComment", "table Sales\n\tmeasure Flag = VAR isHidden = 2 RETURN 3 ^ // exponent\n\t\tisHidden\n\t\tlineageTag: 2222\n"),
+            ("PowNoVar", "table Sales\n\tmeasure Flag = 3 ^\n\t\tisHidden\n\t\tlineageTag: 3333\n"),
+            ("Brace", "table Sales\n\tmeasure Flag = 1 IN {\n\t\tisHidden\n\t\t}\n\t\tlineageTag: 4444\n"),
+            ("BlockCmt", "table Sales\n\tmeasure Flag = 1 + /* note\n\t\tisHidden\n\t\t*/ 2\n\t\tlineageTag: 5555\n"),
+            ("BrkUnclosed", "table Sales\n\tmeasure Flag = [Profit (est.\n\t\tisHidden\n\t\tlineageTag: 6666\n"),
+            ("BrkUnclosedEsc", "table Sales\n\tmeasure Flag = [Profit ]]\n\t\tisHidden\n\t\tlineageTag: 7777\n"),
+        ]:
+            m_inc = next(o for o in pi.parse_objects(t_inc.split("\n")) if o["kind"] == "measure")
+            self.assertTrue(m_inc["ambiguous_expr"], name)
+
+        # 6. Bracketed DAX names with (, ', //, or escaped ]] are complete expressions, so genuine isHidden stays intact
+        for name, expr_s in [
+            ("BrkOpenParen", "[Profit (est.]"),
+            ("BrkApostrophe", "[Bob's Sales]"),
+            ("BrkSlashCmt", "[Sales // net]"),
+            ("BrkEscClose", "[Profit ]] (est.]"),
+            ("BrkVarName", "[VAR isHidden]"),
+            ("CmtVar", "1 // VAR isHidden"),
+        ]:
+            t_brk = f"table Sales\n\tmeasure Flag = {expr_s}\n\t\tisHidden\n\t\tlineageTag: 8888\n"
+            m_brk = next(o for o in pi.parse_objects(t_brk.split("\n")) if o["kind"] == "measure")
+            self.assertFalse(m_brk["ambiguous_expr"], name)
+            self.assertIn("isHidden", m_brk["props"], name)
+            out_brk = pi.edit_table(t_brk, "Sales", {"measure:Sales[Flag]": {"folder": "Finance"}})
+            self.assertIn(f"\tmeasure Flag = {expr_s}\n\t\tdisplayFolder: Finance\n\t\tisHidden\n", out_brk, name)
+
+        # 7. Kernel and pbi_improve share the exact same TMDL boolean flag set
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "kernel"))
+        import bi_roundtrip as br
+        self.assertEqual(pi.TMDL_BOOL_FLAGS, br._TMDL_BOOL_FLAGS)
+
+    def test_c118_f01b_same_line_m_source_emits_no_fake_objects(self):
+        src = (
+            "table fct_sales\n"
+            "\tcolumn amount\n\t\tdataType: double\n\t\tsourceColumn: amount\n\n"
+            "\tpartition fct_sales = m\n\t\tmode: import\n"
+            "\t\tsource = let\n\t\t\tSource = Sql.Database(\"srv\", \"db\"),\n"
+            "\t\t\ttable = Source{[Schema=\"dbo\",Item=\"fct_sales\"]}[Data]\n\t\tin\n\t\t\ttable\n"
+        )
+        kinds = [(o["kind"], o["name"]) for o in pi.parse_objects(src.split("\n"))]
+        self.assertEqual(kinds, [("table", "fct_sales"), ("column", "amount"), ("partition", "fct_sales")])
+
+    def test_c118_f02_partially_refused_hierarchy_never_crashes(self):
+        with tempfile.TemporaryDirectory() as d:
+            proj = os.path.join(d, "proj")
+            team_model.write(proj)
+            rows = [
+                blend.row("hierarchy:dim_member[BadHier]", "levels", ["no_such_col"], "person", "approved"),
+                blend.row("hierarchy:dim_member[BadHier]", "folder", "People", "person", "approved"),
+            ]
+            rep = pi.write_back(proj, rows, os.path.join(d, "out"))
+            self.assertEqual(rep["changed"], [])
+            self.assertEqual(len(rep["refused"]), 2)
+
+    def test_c118_f04_bracketed_table_and_quoted_source_column(self):
+        self.assertEqual(pi.parse_subject("table:Sales [2026]"), ("table", "Sales [2026]", None))
+        self.assertEqual(pi.parse_subject("column:Sales [2026][Revenue]"), ("column", "Sales [2026]", "Revenue"))
+        self.assertEqual(pi.parse_subject("measure:Sales [2026][Total [USD]]"), ("measure", "Sales [2026]", "Total [USD]"))
+        with tempfile.TemporaryDirectory() as d:
+            proj = os.path.join(d, "proj")
+            sm = os.path.join(proj, "M.SemanticModel", "definition")
+            os.makedirs(os.path.join(sm, "tables"))
+            with open(os.path.join(sm, "model.tmdl"), "w", encoding="utf-8") as fh:
+                fh.write("model Model\n\tculture: en-US\n")
+            with open(os.path.join(sm, "tables", "Sales.tmdl"), "w", encoding="utf-8") as fh:
+                fh.write("table 'Sales [2026]'\n\tcolumn 'Paid Amount'\n\t\tdataType: double\n\t\tsourceColumn: 'Paid Amount'\n")
+            inv = pi.load(proj)
+            self.assertEqual(inv["tables"][0]["columns"][0]["source_column"], "Paid Amount")
+            rows = [
+                blend.row("table:Sales [2026]", "description", "2026 sales", "person", "approved"),
+                blend.row("column:Sales [2026][Paid Amount]", "description", "Paid USD", "person", "approved"),
+            ]
+            rep = pi.write_back(proj, rows, os.path.join(d, "out"))
+            self.assertEqual(rep["refused"], [])
+            self.assertEqual(len(rep["changed"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

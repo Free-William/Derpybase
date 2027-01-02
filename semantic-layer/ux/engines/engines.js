@@ -106,15 +106,23 @@
      person picks it in the panel. Answers never change: the CPU engines are checked against the row engine as always. */
   function cardRowFor(mode) { return (ROWS.share || []).filter(function (r) { return r.mode === mode; })[0] || null; }
   function loadCard(opts) {
-    var m = opts && opts.card;
-    try { if (!m && root.location && root.location.search) m = new URLSearchParams(root.location.search).get('card'); } catch (e) { /* node */ }
-    try { if (!m) m = root.localStorage.getItem(pol('card_key', 'derpy.card')); } catch (e) { /* private mode or node */ }
-    if (m) E.share(m, { quiet: true });
+    var explicit = opts && opts.card, fromUrl = null, saved = null;
+    try { if (!explicit && root.location && root.location.search) fromUrl = new URLSearchParams(root.location.search).get('card'); } catch (e) { /* node */ }
+    try { saved = root.localStorage.getItem(pol('card_key', 'derpy.card')); } catch (e) { /* private mode or node */ }
+    var m = explicit || fromUrl;
+    if (m) {
+      if (cardRowFor(m)) { E.share(m, { quiet: true }); return; }
+      record('card', 'share', 0, 0, false, 'ignored unknown card mode: ' + m);
+    }
+    if (saved && cardRowFor(saved)) E.share(saved, { quiet: true });
   }
   E.share = function (mode, o) {
     o = o || {}; var r = cardRowFor(mode);
     E.card = { mode: r ? r.mode : '', row: r, aside: {} };
     if (r) (r.set_aside || '').split('|').filter(Boolean).forEach(function (c) { E.card.aside[c] = true; });
+    if (E.card.aside.webgl2 || (r && r.gpu_light === 'off')) {
+      FX_LIVE.slice().forEach(function (svg) { if (E.marks && E.marks.detach) E.marks.detach(svg); if (svg && svg.dataset) svg.dataset.gpuMarks = 'fallback'; });
+    }
     try { if (r) root.localStorage.setItem(pol('card_key', 'derpy.card'), r.mode); else root.localStorage.removeItem(pol('card_key', 'derpy.card')); } catch (e) { /* ignore */ }
     if (!o.quiet) emit('card');
     return E.card;
@@ -795,7 +803,7 @@
     if (E.held['marks:webgl2'] || !E.caps.webgl2 || E.card.aside.webgl2 || (E.card.row && E.card.row.gpu_light === 'off')) {
       if (prev) E.marks.detach(svg);
       svg.dataset.gpuMarks = 'fallback';
-      return { ok: false, fallback: true, reason: E.held['marks:webgl2'] || (!E.caps.webgl2 ? 'no webgl2' : 'the video card is set aside: ' + E.card.row.label) };
+      return { ok: false, fallback: true, reason: E.held['marks:webgl2'] || (!E.caps.webgl2 ? 'no webgl2' : 'the video card is set aside: ' + (E.card.row ? E.card.row.label : 'video card mode')) };
     }
     if (E.marksContrast()) {
       if (prev) E.marks.detach(svg);

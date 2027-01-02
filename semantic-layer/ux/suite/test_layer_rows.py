@@ -64,6 +64,72 @@ def run():
     ok(not any(x['viz'] == 'bubble' and x['dataset'].startswith(('wd-', 'world')) for x in g), 'LR-09 no gallery pick redoes the moving-bubbles chart on world data')
     rule = {r['rule']: r['value'] for r in rows('rules.csv')}
     ok(rule.get('start_dataset') in ds and rule.get('synthetic_page', '').endswith('docs/33-how-we-make-synthetic-data.md'), 'LR-10 start dataset and synthetic page are rows')
+    ok('tall' in rule.get('no_scrub_grains', '').split('|'), 'LR-11 tall grain tables are excluded from automatic year scrubbing (rows/rules.csv no_scrub_grains)')
+
+    def load_data(did):
+        with open(os.path.join(HERE, ds[did]['file']), newline='', encoding='utf-8') as f:
+            return list(csv.DictReader(f))
+
+    grain_keys = {
+        'wd-country': ('country',), 'wd-year': ('country', 'year'), 'wd-facts': ('country', 'indicator'),
+        'wd-indicators': ('indicator',), 'wd-borders': ('country', 'neighbour'),
+        'gw-member': ('member',), 'gw-month': ('member', 'month'), 'gw-year': ('member', 'year'),
+        'gw-facts': ('member', 'kind', 'fact'), 'gw-family': ('member', 'relative'), 'gw-care': ('member', 'role', 'care_team'),
+    }
+    dup_tables = []
+    for did, ks_cols in grain_keys.items():
+        seen = set()
+        dups = 0
+        for r in load_data(did):
+            k = tuple(r[c] for c in ks_cols)
+            if k in seen:
+                dups += 1
+            seen.add(k)
+        if dups:
+            dup_tables.append('%s(%d)' % (did, dups))
+    ok(not dup_tables, 'LR-12 every world and Gearwell table is unique at its declared grain key %s' % (dup_tables or ''))
+
+    wd_ind = load_data('wd-indicators')
+    wd_facts = load_data('wd-facts')
+    bad_units = [r['concept'] for r in wd_ind if 'mtco2/capita' in r['unit'].lower() or ('million' in r['indicator'].lower() and 'per capita' in r['indicator'].lower())]
+    bad_scale = [r['country'] for r in wd_facts if r['unit'] == 'MtCO2' and r['value'] and float(r['value']) > 1e6]
+    ok(not bad_units and not bad_scale, 'LR-13 no million-tonne per-capita or 1e6 scale-mismatched CO2 units (%s, %d scale outliers)' % (bad_units or 'ok', len(bad_scale)))
+
+    ok(str(len(wd_ind)) + ' series' in ds['wd-facts']['blurb'], 'LR-14 wd-facts blurb matches the exact wd-indicators row count (%d)' % len(wd_ind))
+    ok('kind' in gr['gw-facts']['short'] and 'kind' in ds['gw-facts']['grain'], 'LR-15 gw-facts grain cue names kind alongside member and fact')
+
+    g30 = next((x for x in g if x['id'] == 'g30'), {})
+    g30_ok = not ('per member month' in g30.get('about', '').lower() and 'y=paid' in g30.get('enc', '')) and not ('by setting' in g30.get('about', '').lower() and 'color=segment' in g30.get('enc', ''))
+    ok(g30_ok, 'LR-16 gallery pick g30 description matches its actual paid/segment encoding')
+
+    steps_p = os.path.join(HERE, '..', '..', '..', 'data', 'examples', 'gearwell', 'lite', 'rows', 'steps.csv')
+    with open(steps_p, encoding='utf-8') as f:
+        steps_txt = f.read()
+    ok("CASE WHEN coalesce(m.conditions, '') = '' THEN 0" in steps_txt, 'LR-17 gearwell/lite steps.csv guards empty m.conditions against len(string_split(\'\', \' \')) == 1')
+    # Match the names and units in the recipe, the dictionary and every fact.
+    def read_csv(path):
+        with open(path, newline='', encoding='utf-8') as f:
+            return list(csv.DictReader(f))
+
+    examples = os.path.join(HERE, '..', '..', '..', 'data', 'examples')
+    picks = read_csv(os.path.join(examples, 'world-suite', 'rows', 'indicators.csv'))
+    units = {r['indicator']: r['unit'] for r in wd_ind}
+    ok({(r['concept'], r['label'], r['unit']) for r in picks} ==
+       {(r['concept'], r['indicator'], r['unit']) for r in wd_ind}
+       and all(units.get(r['indicator']) == r['unit'] for r in wd_facts),
+       'LR-18 every fact agrees with the indicator recipe and dictionary')
+
+    # World also appends generated star fields. Compare just the hand-authored columns and rows.
+    drift = []
+    for source, folder in [('world', 'world-suite'), ('gearwell', 'gearwell/lite')]:
+        for name in ('fields', 'contexts', 'drill', 'keysets', 'relations', 'sources'):
+            recipe = read_csv(os.path.join(examples, folder, 'rows', 'suite', name + '.csv'))
+            shipped = read_csv(os.path.join(HERE, 'rows', name + '-' + source + '.csv'))
+            if name == 'fields':
+                shipped = [{k: v for k, v in r.items() if k != 'synthetic'} for r in shipped[:len(recipe)]]
+            if shipped != recipe:
+                drift.append((source, name))
+    ok(not drift, 'LR-19 Studio metadata matches both example recipes %s' % drift)
     return fails[0]
 
 

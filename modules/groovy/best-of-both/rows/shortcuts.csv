@@ -9,7 +9,7 @@ z,Ctrl+Z,global,undo,Undo last row edit,Cmd+Z,Ctrl+Z
 y,Ctrl+Y,global,redo,Redo row edit,Shift+Cmd+Z,Ctrl+Alt+Z
 1,1..7,global,switch_view,Focus Studio view 1-7,P/X/E/I,F5/F6/F7/F9
 s,S,arrange,split_clip,Split selected clip at playhead,Cmd+T,C (Slice)
-Delete,Delete,editor,delete_sel,Delete selected clip or note,Backspace,Delete
+Delete,Delete,editor,delete_sel,Delete the selected take or clip(s),Backspace,Delete
 ?,?,global,toggle_help,Open Keyboard Shortcuts dialog,Option+K,F1
 Escape,Escape,global,close_modal,Close active menu or dialog,Esc,Esc
 r,R,global,mic_take,Record a take from the microphone at the playhead (best-of-both),R (Record),Ctrl+R

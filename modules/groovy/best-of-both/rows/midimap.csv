@@ -1,3 +1,3 @@
-cc,control_id,about
-1,sy_ld,"Mod wheel also turns the selected instrument's LFO depth when no lane is recording"
-74,sy_cut,"CC74 (brightness on most keyboards) turns the filter cutoff"
+cc,control_id,target,about
+1,sy_ld,,Mod wheel also turns the selected instrument's LFO depth when no lane is recording
+74,sy_cut,,CC74 (brightness on most keyboards) turns the filter cutoff

@@ -39,6 +39,7 @@
     // best-of-both
     selClips: [],        // marquee selection (clip ids)
     marquee: null,       // {x0,y0,x1,y1} while dragging
+    ccDraft: null,       // best-of-both: cc lane points while a drag is in progress
     selTake: null,       // selected audio take
     knobs: {},           // control_id -> {ctrl, commit} for knobs on screen (MIDI Learn drives these)
     midi: { on: false, learnArm: false, learnCtrl: null, last: '' },
@@ -121,12 +122,10 @@
     return node;
   }
 
+  // best-of-both (audit BUG-04): bar.beat.sixteenth in the bar's own meter (beat 5 of a 5/4 bar, eighths in 7/8)
   function formatBarBeat(barFloat) {
-    const totalBeats = Math.max(0, (barFloat - 1) * 4);
-    const bar = Math.floor(totalBeats / 4) + 1;
-    const beat = Math.floor(totalBeats % 4) + 1;
-    const step = Math.floor((totalBeats * 4) % 4) + 1;
-    return `BAR ${String(bar).padStart(2, '0')} · ${beat}.${step}`;
+    const bb = window.GroovyAudio.barBeat(window.GroovyAudio.meterList(store.tables), Math.max(1, barFloat));
+    return `BAR ${String(bb.bar).padStart(2, '0')} · ${bb.beat}.${bb.sub}`;
   }
 
   function formatVal(v, ctrl) {
@@ -160,6 +159,7 @@
   }
 
   // Accessible SVG Rotary Knob bound directly to a controls.csv row
+  function knobKey(id, target) { return target ? `${id}@${target}` : (id || ''); } // best-of-both
   function makeKnob(ctrl, currentVal, onCommit, lensInfo) {
     const norm = normFromVal(currentVal, ctrl);
     const angle = -135 + norm * 270;
@@ -184,8 +184,12 @@
     }
     svg.appendChild(svgEl('line', { x1: 20, y1: 20, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'var(--text)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
 
-    if (ctrl.control_id) state.knobs[ctrl.control_id] = { ctrl, commit: onCommit }; // best-of-both: MIDI Learn
-    const wrap = el('div', { className: 'knob-wrap', 'data-control-id': ctrl.control_id || '', title: `${ctrl.label}: ${ctrl.tip}` }, [
+    // best-of-both: MIDI Learn. A knob is known by its control and, for per-strip/route/insert controls, the row it turns
+    // (audit BUG-02: every strip's Low knob shares mx_low, so the control id alone pointed at the last strip drawn, master)
+    const kTarget = (ctrl.target_key || '').startsWith('@') && lensInfo ? lensInfo.key : '';
+    const kKey = knobKey(ctrl.control_id, kTarget);
+    if (ctrl.control_id) state.knobs[kKey] = { ctrl, commit: onCommit, target: kTarget };
+    const wrap = el('div', { className: 'knob-wrap', 'data-control-id': ctrl.control_id || '', 'data-knob-key': kKey, title: `${ctrl.label}: ${ctrl.tip}` }, [
       svg,
       el('span', { className: 'knob-lbl', textContent: ctrl.label }),
       el('span', { className: 'knob-val', textContent: formatVal(currentVal, ctrl) }),
@@ -196,7 +200,7 @@
     });
     svg.addEventListener('pointerdown', e => {
       e.preventDefault();
-      if (state.midi.learnArm && ctrl.control_id) { learnPick(ctrl.control_id); return; } // best-of-both
+      if (state.midi.learnArm && ctrl.control_id) { learnPick(ctrl.control_id, kTarget); return; } // best-of-both
       const startY = e.clientY;
       const startNorm = norm;
       const move = ev => {
@@ -499,14 +503,7 @@
           store.setCell('clips', { clip: c.clip }, 'muted', c.muted === '1' ? '0' : '1', `Toggle mute ${c.clip}`);
           render();
         } }),
-        el('button', { className: 'small danger', textContent: 'Del', onClick: () => {
-          // best-of-both: deletes the whole marquee selection as one edit
-          const ids = state.selClips.length > 1 ? state.selClips : (state.selectedClip ? [state.selectedClip] : []);
-          if (!ids.length) return;
-          store.commitBatch(ids.map(id => { const c = store.tables.clips.find(x => x.clip === id); return { kind: 'del', table: 'clips', match: { clip: id }, row: Object.assign({}, c), index: store.tables.clips.indexOf(c) }; }), `Delete ${ids.length} clip(s)`);
-          state.selectedClip = null; state.selClips = [];
-          render();
-        } }),
+        el('button', { className: 'small danger', textContent: 'Del', title: 'Delete the selected take, or the selected clip(s) (Delete key)', onClick: deleteSelection }),
         el('button', {
           className: 'small' + (state.showAutomation ? ' active' : ''),
           textContent: 'Automation',
@@ -537,6 +534,21 @@
     body.appendChild(cv);
     sec.appendChild(body);
     return sec;
+  }
+
+  // best-of-both: one delete for the toolbar and the Delete key (audit BUG-07): a selected take first, else the clip selection as one edit
+  function deleteSelection() {
+    if (state.selTake) {
+      const tk = (store.tables.takes || []).find(t => t.take === state.selTake);
+      state.selTake = null;
+      if (tk) { store.commitBatch([{ kind: 'del', table: 'takes', match: { take: tk.take }, row: Object.assign({}, tk), index: store.tables.takes.indexOf(tk) }], `Delete take ${tk.take}`); render(); }
+      return;
+    }
+    const ids = state.selClips.length > 1 ? state.selClips : (state.selectedClip ? [state.selectedClip] : []);
+    if (!ids.length) return;
+    store.commitBatch(ids.map(id => { const c = store.tables.clips.find(x => x.clip === id); return { kind: 'del', table: 'clips', match: { clip: id }, row: Object.assign({}, c), index: store.tables.clips.indexOf(c) }; }), `Delete ${ids.length} clip(s)`);
+    state.selectedClip = null; state.selClips = [];
+    render();
   }
 
   function splitSelectedClip() {
@@ -633,6 +645,7 @@
           const tk = takesOn(tr.track).find(t => (Number(t.lane) || 1) === lane && barClick >= Number(t.start_bar) && barClick < Number(t.start_bar) + Number(t.bars));
           if (tk) { compTake(tk.take); return; }
         }
+        state.selTake = null; // best-of-both (audit BUG-01): clicking anything but a take lets go of the take, so S splits clips again
         const hitClip = store.tables.clips.find(c => c.track === tr.track && barClick >= Number(c.start_bar) && barClick < Number(c.start_bar) + Number(c.bars));
         // best-of-both: dragging a clip that is part of a marquee selection moves the whole selection
         if (hitClip && state.selClips.length > 1 && state.selClips.includes(hitClip.clip) && !e.shiftKey) {
@@ -1353,11 +1366,20 @@
         fxBox.appendChild(pill);
       }
       if (!sIns.length) {
-        fxBox.appendChild(el('button', { className: 'small', style: 'font-size:10px;opacity:0.7;', textContent: '+ Add FX', onClick: () => {
+        // best-of-both (audit BUG-06): pick any unit from units.csv (the limiter stays on master); its dials start
+        // from the first insert of that unit already in the song, else from the middle of each control's range
+        const addFx = unit => {
+          const u = store.tables.units.find(x => x.unit === unit); if (!u) return;
+          const tmpl = store.tables.inserts.find(x => x.unit === unit);
+          let pj = tmpl ? JSON.parse(tmpl.params_json || '{}') : {};
+          if (!tmpl) for (const c of store.tables.controls.filter(x => x.panel === 'insert:' + unit)) pj[c.param] = c.kind === 'select' ? c.options.split('|')[0] : +((Number(c.lo) + Number(c.hi)) / 2).toFixed(2);
           const id = 'ins' + String(Date.now()).slice(-4);
-          store.addRow('inserts', { insert_id: id, strip: s.strip, slot: '1', unit: 'drive', bypass: '0', params_json: JSON.stringify({ amount: 0.2, tone: 5000 }) }, ['insert_id'], `Add Drive to ${s.name}`);
+          const slot = String(1 + store.tables.inserts.filter(x => x.strip === s.strip).length);
+          store.addRow('inserts', { insert_id: id, strip: s.strip, slot, unit, bypass: '0', params_json: JSON.stringify(pj) }, ['insert_id'], `Add ${u.name} to ${s.name}`);
           state.selectedInsert = id; audio.rebuildGraph(); render();
-        } }));
+        };
+        fxBox.appendChild(el('select', { className: 'small add-fx', title: 'Add an insert effect to this strip', style: 'font-size:10px;opacity:0.8;max-width:100%;', onChange: e => { if (e.target.value) addFx(e.target.value); } },
+          [el('option', { value: '', textContent: '+ Add FX' })].concat(store.tables.units.filter(u => u.unit !== 'limiter').map(u => el('option', { value: u.unit, textContent: u.name })))));
       }
       stripEl.appendChild(fxBox);
 
@@ -1474,6 +1496,7 @@
 
     const grid = el('div', { className: 'synth-grid' });
     const sections = ['Oscillators', 'Filter', 'Amp ADSR', 'LFO'];
+    if (inst.engine === 'sampler') sections.unshift('Sampler'); // best-of-both (audit BUG-03): the Slices dial lives in controls.csv's Sampler section
     for (const secName of sections) {
       const card = el('div', { className: 'synth-card' });
       card.appendChild(el('h4', { textContent: secName }));
@@ -2024,7 +2047,9 @@
         window.GroovyAudio.putSample(name, buf.sampleRate, chans);
         window.GroovyAudio.forgetBuffers(ctx);
         const ops = [];
-        if (!store.tables.samples.some(r => r.sample === name)) ops.push({ kind: 'add', table: 'samples', match: { sample: name }, row: { sample: name, recipe: '', seconds: buf.duration.toFixed(3), source: 'file', about: `Dropped in: ${file.name} (${file.size} bytes)` } });
+        const had = store.tables.samples.find(r => r.sample === name);
+        if (!had) ops.push({ kind: 'add', table: 'samples', match: { sample: name }, row: { sample: name, recipe: '', seconds: buf.duration.toFixed(3), source: 'file', about: `Dropped in: ${file.name} (${file.size} bytes)` } });
+        else if (had.seconds !== buf.duration.toFixed(3)) ops.push({ kind: 'set', table: 'samples', match: { sample: name }, col: 'seconds', oldVal: had.seconds, newVal: buf.duration.toFixed(3) }); // best-of-both (audit BUG-03): a re-drop updates the row too
         const old = store.getParam(tr.instrument, 'sample', 'vox');
         ops.push({ kind: 'set', table: 'params', match: { instrument: tr.instrument, param: 'sample' }, col: 'value', oldVal: old, newVal: name });
         store.commitBatch(ops, `Load ${file.name} into ${tr.name}`);
@@ -2109,9 +2134,22 @@
         if (ex) store.deleteRow('cc', { cc_id: ex.cc_id }, `Remove ${p0.lane} point @ step ${p0.step + 1}`);
         drawCcLane(); return;
       }
-      setCcPoint(p0.lane, p0.step, p0.value); drawCcLane();
-      const onMove = ev => { const p = pick(ev); if (p && p.lane === p0.lane) { setCcPoint(p.lane, p.step, p.value); drawCcLane(); } };
-      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      // best-of-both (audit BUG-05): a drag is drawn as a draft and lands as ONE undoable edit on release
+      state.ccDraft = { lane: p0.lane, pts: new Map([[p0.step, p0.value]]) }; drawCcLane();
+      const onMove = ev => { const p = pick(ev); if (p && p.lane === p0.lane) { state.ccDraft.pts.set(p.step, p.value); drawCcLane(); } };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+        const d = state.ccDraft; state.ccDraft = null;
+        const ops = [];
+        for (const [step, value] of d.pts) {
+          const v = String(+value.toFixed(2));
+          const ex = (store.tables.cc || []).find(r => r.pattern === state.selectedPattern && r.track === state.selectedTrack && r.lane === d.lane && Number(r.step) === step);
+          if (ex) { if (ex.value !== v) ops.push({ kind: 'set', table: 'cc', match: { cc_id: ex.cc_id }, col: 'value', oldVal: ex.value, newVal: v }); }
+          else { const id = 'cc' + String(Date.now()).slice(-6) + step; ops.push({ kind: 'add', table: 'cc', match: { cc_id: id }, row: { cc_id: id, pattern: state.selectedPattern, track: state.selectedTrack, step: String(step), lane: d.lane, value: v } }); }
+        }
+        if (ops.length) store.commitBatch(ops, `Draw ${d.lane} over ${d.pts.size} step(s)`);
+        drawCcLane();
+      };
       window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
     });
   }
@@ -2122,22 +2160,27 @@
     const W = cv.width, H = cv.height, g = ccLaneGeom(cv);
     const cs = getComputedStyle(document.documentElement);
     ctx.fillStyle = cs.getPropertyValue('--bg2').trim() || '#161b24'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#3d4a66'; ctx.beginPath(); ctx.moveTo(0, g.half); ctx.lineTo(W, g.half); ctx.stroke();
+    // best-of-both (audit BUG-05): grid, labels and dots take the theme's colours, so paper-light stays readable
+    const gridMajor = cs.getPropertyValue('--border').trim() || '#3d4a66', inkMuted = cs.getPropertyValue('--muted').trim() || '#94a3b8', ink = cs.getPropertyValue('--text').trim() || '#ffffff';
+    ctx.strokeStyle = gridMajor; ctx.beginPath(); ctx.moveTo(0, g.half); ctx.lineTo(W, g.half); ctx.stroke();
     ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(g.keyW, g.half / 2); ctx.lineTo(W, g.half / 2); ctx.stroke(); ctx.setLineDash([]);
-    for (let s2 = 0; s2 <= 16; s2++) { const x = g.keyW + s2 * g.stepW; ctx.strokeStyle = s2 % 4 ? '#1f2636' : '#3d4a66'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9.5px ui-monospace, monospace';
+    for (let s2 = 0; s2 <= 16; s2++) { const x = g.keyW + s2 * g.stepW; ctx.strokeStyle = gridMajor; ctx.globalAlpha = s2 % 4 ? 0.35 : 1; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = inkMuted; ctx.font = 'bold 9.5px ui-monospace, monospace';
     ctx.fillText('BEND', 12, g.half / 2 + 4); ctx.fillText('MOD', 12, g.half + g.half / 2 + 4);
     const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
     const col = tr ? tr.color : '#ec4899';
     for (const lane of ['bend', 'mod']) {
-      const pts = (store.tables.cc || []).filter(r => r.pattern === state.selectedPattern && r.track === state.selectedTrack && r.lane === lane).sort((a, b) => Number(a.step) - Number(b.step));
+      let pts = (store.tables.cc || []).filter(r => r.pattern === state.selectedPattern && r.track === state.selectedTrack && r.lane === lane);
+      if (state.ccDraft && state.ccDraft.lane === lane) { const d = state.ccDraft.pts; pts = pts.filter(r => !d.has(Number(r.step))).concat([...d].map(([st, v]) => ({ step: st, value: v }))); }
+      pts.sort((a, b) => Number(a.step) - Number(b.step));
       const yOf = v => lane === 'bend' ? (1 - (Number(v) + 1) / 2) * g.half : g.half + (1 - Number(v)) * g.half;
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
       let prevY = yOf(0);
       ctx.moveTo(g.keyW, prevY);
       for (const pt of pts) { const x = g.keyW + Number(pt.step) * g.stepW; ctx.lineTo(x, prevY); prevY = yOf(pt.value); ctx.lineTo(x, prevY); }
       ctx.lineTo(W, prevY); ctx.stroke(); ctx.lineWidth = 1;
-      for (const pt of pts) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(g.keyW + Number(pt.step) * g.stepW, yOf(pt.value), 3.5, 0, Math.PI * 2); ctx.fill(); }
+      for (const pt of pts) { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(g.keyW + Number(pt.step) * g.stepW, yOf(pt.value), 3.5, 0, Math.PI * 2); ctx.fill(); }
     }
     if (audio.playing) {
       const bar = audio.curBar, frac = bar - Math.floor(bar);
@@ -2163,25 +2206,37 @@
     render();
   }
   function recordStep() { return Math.floor(((audio.curBar - Math.floor(audio.curBar)) * 16) + 1e-6); }
-  function learnPick(id) { state.midi.learnArm = false; state.midi.learnCtrl = id; render(); }
-  function turnControl(id, norm) {
-    const k = state.knobs[id];
-    if (k && document.querySelector(`[data-control-id="${id}"]`)) { k.commit(valFromNorm(norm, k.ctrl), true); return true; }
+  function learnPick(id, target) { state.midi.learnArm = false; state.midi.learnCtrl = id; state.midi.learnTarget = target || ''; render(); }
+  // best-of-both (audit BUG-02): a mapped CC turns the knob on screen, or, when its view is closed, writes the same row the knob would
+  function turnControl(id, norm, target) {
+    target = target || '';
+    const key = knobKey(id, target);
+    const k = state.knobs[key];
+    if (k && document.querySelector(`[data-knob-key="${key}"]`)) { k.commit(valFromNorm(norm, k.ctrl), true); return true; }
     const c = store.tables.controls.find(x => x.control_id === id);
+    if (!c) return false;
+    const v = String(valFromNorm(norm, c)), why = `${c.label} -> MIDI`;
     const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
-    if (c && c.target_table === 'params' && tr) {
-      store.setCell('params', { instrument: tr.instrument, param: c.param }, 'value', String(valFromNorm(norm, c)), `${c.label} -> MIDI`);
-      audio.rebuildGraph();
-      return true;
-    }
-    return false;
+    if (c.target_table === 'params' && tr) store.setCell('params', { instrument: tr.instrument, param: c.param }, 'value', v, why);
+    else if (c.target_table === 'strips' && target) store.setCell('strips', { strip: target }, c.param, v, why);
+    else if (c.target_table === 'routes' && target) store.setCell('routes', { route: target }, 'amount', v, why);
+    else if (c.target_table === 'inserts' && target) {
+      const ins = store.tables.inserts.find(r => r.insert_id === target);
+      if (!ins) return false;
+      const pj = JSON.parse(ins.params_json || '{}'); pj[c.param] = Number(v);
+      store.setCell('inserts', { insert_id: target }, 'params_json', JSON.stringify(pj), why);
+    } else if (c.target_table === 'song') store.setCell('song', { param: c.target_key }, 'value', v, why);
+    else return false;
+    audio.rebuildGraph();
+    return true;
   }
   function midiMessage(data) {
     const [st, d1, d2] = data;
     const kind = st & 0xF0;
     state.midi.last = data.map(b => b.toString(16).padStart(2, '0')).join(' ');
     if (kind === 0x90 && d2 > 0) {
-      audio.auditionNote(state.selectedTrack, d1, d2 / 127, 0.4);
+      const lb = state.midi.liveBend || 0; // best-of-both (audit BUG-08): the wheel bends what you play even with Rec off
+      audio.auditionNote(state.selectedTrack, d1, d2 / 127, 0.4, lb ? { bend: [[0, lb]] } : null);
       if (state.recording) {
         const nid = 'nmidi' + String(Date.now()).slice(-6) + d1;
         store.addRow('notes', { note_id: nid, pattern: state.selectedPattern, track: state.selectedTrack, step: String(recordStep()), midi: String(d1), dur_steps: '2', velocity: (d2 / 127).toFixed(2), gate: '0.90', chance: '1.00', ratchet: '1' }, ['note_id'], `MIDI record ${midiName(d1)} @ step ${recordStep() + 1}`);
@@ -2190,25 +2245,27 @@
       return;
     }
     if (kind === 0xE0 || (kind === 0xB0 && d1 === 1 && state.recording)) {
-      if (!state.recording) return;
       const lane = kind === 0xE0 ? 'bend' : 'mod';
       const value = kind === 0xE0 ? (((d2 << 7) | d1) - 8192) / 8192 : d2 / 127;
+      if (kind === 0xE0) state.midi.liveBend = Math.abs(value) < 0.002 ? 0 : value;
+      if (!state.recording) { store.setLens({ table: 'cc', key: 'live', col: 'bend', oldVal: '', newVal: value.toFixed(2), note: 'Bends the next notes you play; press Rec to write it into the bend lane' }); return; }
       setCcPoint(lane, recordStep(), value);
       if (state.activeDock === 'pianoroll') drawCcLane();
       return;
     }
     if (kind === 0xB0) {
       if (state.midi.learnCtrl) {
-        const id = state.midi.learnCtrl;
+        const id = state.midi.learnCtrl, tg = state.midi.learnTarget || '';
         const ex = store.tables.midimap.find(r => r.cc === String(d1));
-        if (ex) store.setCell('midimap', { cc: String(d1) }, 'control_id', id, `MIDI Learn: CC${d1} -> ${id}`);
-        else store.addRow('midimap', { cc: String(d1), control_id: id, about: 'Learned ' + new Date().toISOString().slice(0, 10) }, ['cc'], `MIDI Learn: CC${d1} -> ${id}`);
-        state.midi.learnCtrl = null;
+        const what = `MIDI Learn: CC${d1} -> ${id}${tg ? ' on ' + tg : ''}`;
+        if (ex) store.commitBatch([{ kind: 'set', table: 'midimap', match: { cc: String(d1) }, col: 'control_id', oldVal: ex.control_id, newVal: id }, { kind: 'set', table: 'midimap', match: { cc: String(d1) }, col: 'target', oldVal: ex.target || '', newVal: tg }], what);
+        else store.addRow('midimap', { cc: String(d1), control_id: id, target: tg, about: 'Learned ' + new Date().toISOString().slice(0, 10) }, ['cc'], what);
+        state.midi.learnCtrl = null; state.midi.learnTarget = '';
         render();
         return;
       }
       const map = store.tables.midimap.find(r => r.cc === String(d1));
-      if (map) turnControl(map.control_id, d2 / 127);
+      if (map) turnControl(map.control_id, d2 / 127, map.target);
     }
   }
 
@@ -2459,6 +2516,7 @@
     if (e.key.toLowerCase() === 'm') { store.setCell('song', { param: 'mode' }, 'value', store.getSong('mode', 'song') === 'song' ? 'pattern' : 'song'); render(); return; }
     if (e.key.toLowerCase() === 'k') { store.setCell('song', { param: 'metronome' }, 'value', store.getSong('metronome', '0') === '1' ? '0' : '1'); render(); return; }
     if (e.key.toLowerCase() === 's' && state.activeDock !== 'synth') { splitSelectedClip(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && state.activeDock !== 'pianoroll') { e.preventDefault(); deleteSelection(); return; } // best-of-both (audit BUG-07)
     const vMatch = store.tables.views.find(v => v.shortcut === e.key && v.area === 'dock');
     if (vMatch) { state.activeDock = vMatch.view; render(); return; }
     if ((state.activeDock === 'synth' || state.activeDock === 'pianoroll') && QWERTY_MAP[e.key.toLowerCase()] !== undefined) {

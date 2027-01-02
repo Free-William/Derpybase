@@ -3,7 +3,7 @@
 **A browser music studio made of rows: Antigravity's Groovy Row Studio as the base, with the best of Claude's Groovy ride folded in and the gaps neither had closed.**
 Open `index.html` in Chrome or Edge. Sound starts off; press Space or **Enable Audio & Play**. Press **▶ Tour** and the studio shows itself off from `rows/walkthrough.csv`.
 
-![Best-of-both builds 47 of the 48 low-bar features; Claude's ride 43, Antigravity's 40](pictures/compare.png)
+![Best-of-both builds 46 of the 48 low-bar features after the audit fixes (Antigravity audited 42); Claude's ride 43, Antigravity's own build 40](pictures/compare.png)
 
 Will asked (2 January 2027): *"What happens if you take Antigravity's groovy and enhance it until it's a best-of-both option?"*
 This is the answer. Antigravity (Gemini) built the base blind; the first commit of this folder is its files unchanged, and [CREDIT.md](CREDIT.md) says so.
@@ -24,16 +24,21 @@ Every one of those is rows: `takes.csv`, `samples.csv`, `cc.csv`, `meters.csv`, 
 |---|---:|---:|---:|
 | Antigravity's Groovy Row Studio | 40 | 2 | 6 |
 | Claude's Groovy ride | 43 | 2 | 3 |
-| **Best of both** | **47** | 0 | 1 |
+| Best of both, as Antigravity audited it (at bcfd05f) | 42 | 5 | 1 |
+| **Best of both, after the audit fixes** | **46** | 1 | 1 |
 
-The one held is plugin hosting (VST3/AU), which no browser can do. These are self-scores with browser checks behind them, not yet audited by another model family.
+The one held is plugin hosting (VST3/AU), which no browser can do. Antigravity BEAST audited the fork in real Windows Chrome
+(`Discussions/groovy-best-of-both-audit-antigravity-beast.md`): the base matches its manifest 29 of 29, and it found eight bugs,
+two high. All eight are fixed, each with a browser check (B18 to B25), and `compare.csv` keeps its verdict beside ours
+(`audit_antigravity`, `audit_bugs`, `after_fixes`). F14 (audio recording and comping) stays partial: takes can't be dragged, there
+are no crossfades, and the lanes are small. Codex's audit is still to come.
 
 ## Check it
 
 ```
 python build.py                          # rebuild index.html from rows + src, refusing rows that break rules.csv
 node tests/verify_all.mjs                # Antigravity's 18 checks (W, R, P), adjusted only where they named Midnight Ledger
-node tests/e2e_best_of_both.mjs          # 17 browser checks for everything added (needs Playwright + Chromium)
+node tests/e2e_best_of_both.mjs          # 25 browser checks for everything added and every audit fix (needs Playwright + Chromium)
 node tools/tour_video.mjs                # pictures/tour.mp4: the walkthrough with the studio's own sound
 python tools/compare_chart.py            # pictures/compare.png from compare.csv
 ```
@@ -42,10 +47,17 @@ python tools/compare_chart.py            # pictures/compare.png from compare.csv
 
 - Antigravity's Rows view chart read `comp.songSec`, which `compileEvents` never returned, so the view threw on every draw. Fixed (`totalSec`).
 - Two rows of Antigravity's `scorecard.csv` (F41, F47) had unquoted commas, so a CSV reader saw 9 and 11 columns. Fixed by quoting.
+- Antigravity's audit caught (and the fork fixed): clicking a take left it selected, so S stopped splitting clips; MIDI Learn on a mixer knob
+  turned master, because every strip's Low knob shared one id (a knob is now known by its control and its strip, and `midimap.csv` has a
+  `target` column); the metronome slipped off the beat for good after a 7/8 bar; 6/8 went into MIDI as 3/4; the clock never showed beat 5
+  of a 5/4 bar; the sampler's Slices dial never drew; one drag on a bend lane made 17 undo steps; MIDI never put the wheel back to centre;
+  the duck's key track and Add FX's unit could only be changed in the Rows view; the Delete key did nothing. It also caught that test R03
+  still named Midnight Ledger's pattern, so the pitch rule was never tested alone; R03 now uses `l1` and checks only R13 refuses it.
 
 ## Still open
 
-- No crossfades where comped takes meet; recorded audio stays in the browser (the take's row says what it was, not the sound itself).
+- Takes can't be dragged or resized yet (F14 stays partial). No crossfades where comped takes meet; recorded audio stays in the browser (the take's row says what it was, not the sound itself).
 - MIDI was tested with simulated messages, not a hardware keyboard.
 - The Voice Takes lanes are small on a laptop screen; a taller row for audio tracks would help.
-- Cross-family audit of the 47 (Antigravity and Codex), and a human ear on the mix.
+- Codex's audit, a re-check of the fixes by Antigravity, and a human ear on the mix.
+- The arrangement draws every bar the same width, whatever its meter.

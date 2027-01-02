@@ -116,9 +116,11 @@ check('rivet', 'R03', 'Out-of-range, NaN, and broken foreign-key edits refused c
     st.setCell('song', { param: 'bpm' }, 'value', '-10'),
     st.setCell('song', { param: 'swing' }, 'value', '100'),
     st.addRow('notes', { note_id: 'nbad', pattern: 'no_such_pat', track: 'kick', step: '0', midi: '60', dur_steps: '1', velocity: '0.5', gate: '0.8', chance: '1', ratchet: '1' }, ['note_id']),
-    st.addRow('notes', { note_id: 'nbad2', pattern: 'drop_a', track: 'kick', step: '0', midi: '200', dur_steps: '1', velocity: '0.5', gate: '0.8', chance: '1', ratchet: '1' }, ['note_id']),
+    // best-of-both (audit R03): a pattern that exists, so only the pitch rule (R13) can refuse it
+    st.addRow('notes', { note_id: 'nbad2', pattern: 'l1', track: 'kick', step: '0', midi: '200', dur_steps: '1', velocity: '0.5', gate: '0.8', chance: '1', ratchet: '1' }, ['note_id']),
   ];
   assert(bads.every(b => b.ok === false));
+  assert(bads[5].errors.length === 1 && /^R13 /.test(bads[5].errors[0]), 'nbad2 refused by R13 alone: ' + bads[5].errors.join('; '));
   assert.equal(st.validate().length, 0);
   return `6/6 bad mutations refused`;
 });
@@ -142,7 +144,7 @@ check('rivet', 'R05', '100 rapid edits + 100 undo + 100 redo byte-identical symm
   assert.equal(st.exportBundleText(), peak);
   return '100x edit/undo/redo exact';
 });
-check('rivet', 'R06', 'Scale stress: 64 bars / 856 events compile & MIDI export fast', () => {
+check('rivet', 'R06', 'Scale stress: 64 bars compile & MIDI export fast', () => {
   const big = JSON.parse(JSON.stringify(init));
   for (let b = 17; b <= 64; b++) big.tables.clips.push({ clip: 'cb' + b, track: 'lead', pattern: 'l1', start_bar: String(b), bars: '1', offset_step: '0', muted: '0', label: 'Scale' });
   const t0 = performance.now();
@@ -163,15 +165,15 @@ check('rivet', 'R07', 'Solo-wins-over-mute semantics exact', () => {
 });
 
 // PATCH
-check('patch', 'P01', 'Full 19-table CSV Bundle export -> import -> export byte-identical', () => {
+check('patch', 'P01', 'Full CSV Bundle export -> import -> export byte-identical', () => {
   const st1 = Store.createStore(init);
   const b1 = st1.exportBundleText();
   const st2 = Store.createStore(init);
   assert.equal(st2.importBundleText(b1).ok, true);
   assert.equal(st2.exportBundleText(), b1);
-  return `19 tables, ${b1.length}B identical`;
+  return `${Object.keys(init.tables).length} tables, ${b1.length}B identical`;
 });
-check('patch', 'P02', 'Tall EAV objects.csv round-trip lossless across all 19 tables', () => {
+check('patch', 'P02', 'Tall EAV objects.csv round-trip lossless across all tables', () => {
   const st1 = Store.createStore(init);
   const eav = st1.exportEAV();
   const st2 = Store.createStore(init);
@@ -224,12 +226,12 @@ check('patch', 'P04', 'MIDI SMF Type 1 binary parse-back matches every note even
   assert.equal(noteOffs, noteEvents);
   return `SMF Type 1, ${noteOns} noteOn == ${noteOffs} noteOff`;
 });
-check('patch', 'P05', 'All 58 controls.csv rows bind to existing tables & valid numeric bounds', () => {
+check('patch', 'P05', 'All controls.csv rows bind to existing tables & valid numeric bounds', () => {
   for (const c of init.tables.controls) {
     assert(init.tables[c.target_table]);
     assert(Number(c.hi) >= Number(c.lo));
   }
-  return `58/58 controls valid`;
+  return `${init.tables.controls.length}/${init.tables.controls.length} controls valid`;
 });
 
 let failed = 0;

@@ -19,8 +19,8 @@ async function check(id, desc, fn) {
 function ok(c, m) { if (!c) throw new Error(m || 'assertion failed'); }
 
 // a 1 s 440 Hz WAV to drop into the sampler
-function wav() {
-  const sr = 22050, n = sr, b = Buffer.alloc(44 + n * 2);
+function wav(sec = 1) {
+  const sr = 22050, n = Math.round(sr * sec), b = Buffer.alloc(44 + n * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
   b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
   for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 440 * i / sr) * 12000), 44 + i * 2);
@@ -230,6 +230,141 @@ await check('B16', 'Makers view shows kept makers with consent receipts', async 
   const quotes = await page.locator('.maker-card[data-maker="kmac"] .maker-quote').count();
   ok(cards >= 4 && quotes >= 1, `${cards} cards, ${quotes} quotes`);
   return `${cards} makers, Kevin MacLeod has ${quotes} receipts`;
+});
+
+// ---------- fixes from Antigravity BEAST's audit of PR 295 (Discussions/groovy-best-of-both-audit-antigravity-beast.md) ----------
+await check('B18', 'Audit BUG-01: after clicking a take, S still splits a pattern clip', async () => {
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.bob.state.activeDock = 'rack'; a.audio.seek(1); });
+  await page.waitForTimeout(100);
+  const box = await cvBox(); const g = await geom();
+  const [tx, ty] = toPage(box, barX(g, 13.5), rowY(g, 'vox') + 4);
+  await page.mouse.click(tx, ty);
+  ok(await page.evaluate(() => window.__GROOVY_APP__.bob.state.selTake) === 'tk02', 'take not selected');
+  const n0 = (await T()).clips.length;
+  const [cx, cy] = toPage(box, barX(g, 1.5), rowY(g, 'kick'));
+  await page.mouse.click(cx, cy);
+  await page.evaluate(() => window.__GROOVY_APP__.audio.seek(2));
+  await page.keyboard.press('s');
+  const t = await T();
+  ok(t.clips.length === n0 + 1, `clips ${n0} -> ${t.clips.length}`);
+  const c03 = t.clips.find(c => c.clip === 'c03');
+  await page.evaluate(() => { const s = window.__GROOVY_APP__.store; s.undo(); s.undo(); window.__GROOVY_APP__.audio.seek(1); });
+  return `take tk02 then clip c03: S split c03 to ${c03.bars} bar(s) + a new clip`;
+});
+await check('B19', 'Audit BUG-07: the Delete key deletes the selection; Del deletes a selected take', async () => {
+  const box = await cvBox(); const g = await geom();
+  const n0 = (await T()).clips.length;
+  const [cx, cy] = toPage(box, barX(g, 1.5), rowY(g, 'kick'));
+  await page.mouse.click(cx, cy);
+  await page.keyboard.press('Delete');
+  ok((await T()).clips.length === n0 - 1, 'Delete key did not delete the clip');
+  await page.evaluate(() => window.__GROOVY_APP__.store.undo());
+  const k0 = (await T()).takes.length;
+  const [tx, ty] = toPage(box, barX(g, 13.5), rowY(g, 'vox') + 4);
+  await page.mouse.click(tx, ty);
+  await page.click('button:text-is("Del")');
+  const k1 = (await T()).takes.length;
+  ok(k1 === k0 - 1, `takes ${k0} -> ${k1}`);
+  await page.evaluate(() => { const s = window.__GROOVY_APP__.store; s.undo(); s.undo(); });
+  ok((await T()).takes.length === k0 && (await T()).clips.length === n0, 'undo');
+  return `Delete key removed c03; Del removed a take; undo restores both`;
+});
+await check('B20', 'Audit BUG-02: MIDI Learn on a mixer strip knob turns that strip, also with the mixer closed', async () => {
+  await page.keyboard.press('4'); await page.waitForTimeout(150);
+  const strip = p => page.evaluate(p => { const t = window.__GROOVY_APP__.store.tables.strips; return { kick: t.find(s => s.strip === 'kick')[p], master: t.find(s => s.strip === 'master')[p] }; }, 'eq_low');
+  const s0 = await strip();
+  await page.click('#learn-btn');
+  await page.locator('[data-knob-key="mx_low@kick"] svg').click();
+  await page.evaluate(() => window.__GROOVY_APP__.bob.midiMessage([0xB0, 22, 64]));
+  const map = (await T()).midimap.find(r => r.cc === '22');
+  ok(map && map.control_id === 'mx_low' && map.target === 'kick', 'mapping ' + JSON.stringify(map));
+  await page.evaluate(() => window.__GROOVY_APP__.bob.midiMessage([0xB0, 22, 127]));
+  const s1 = await strip();
+  ok(Number(s1.kick) === 12 && s1.master === s0.master, `on screen: kick ${s0.kick}->${s1.kick}, master ${s0.master}->${s1.master}`);
+  await page.keyboard.press('2'); await page.waitForTimeout(100);
+  await page.evaluate(() => window.__GROOVY_APP__.bob.midiMessage([0xB0, 22, 0]));
+  const s2 = await strip();
+  ok(Number(s2.kick) === -12 && s2.master === s0.master, `off screen: kick ${s2.kick}, master ${s2.master}`);
+  return `CC22 -> mx_low on kick; kick Low ${s0.kick} -> ${s1.kick} -> ${s2.kick} (mixer closed), master stayed ${s0.master}`;
+});
+await check('B21', 'Audit BUG-08: the bend wheel bends played notes with Rec off', async () => {
+  const got = await page.evaluate(() => {
+    const a = window.__GROOVY_APP__; a.bob.state.recording = false;
+    const orig = a.audio.auditionNote; let seen = null;
+    a.audio.auditionNote = (tr, m, v, d, extra) => { seen = extra || null; };
+    const c0 = a.store.tables.cc.length;
+    a.bob.midiMessage([0xE0, 0, 120]); a.bob.midiMessage([0x90, 60, 90]);
+    const bent = seen; a.bob.midiMessage([0xE0, 0, 64]); a.bob.midiMessage([0x90, 60, 90]);
+    a.audio.auditionNote = orig;
+    return { bent, centred: seen, ccAdded: a.store.tables.cc.length - c0 };
+  });
+  ok(got.bent && got.bent.bend && got.bent.bend[0][1] > 0.8, 'not bent: ' + JSON.stringify(got.bent));
+  ok(!got.centred && got.ccAdded === 0, 'centre or lane write: ' + JSON.stringify(got));
+  return `wheel up: note plays bent ${got.bent.bend[0][1].toFixed(2)}; wheel centred: plain; lane untouched`;
+});
+await check('B22', 'Audit BUG-03: the sampler shows its Slices dial; a re-dropped file updates its length', async () => {
+  await page.evaluate(() => { window.__GROOVY_APP__.bob.state.selectedTrack = 'chops'; });
+  await page.keyboard.press('1'); await page.keyboard.press('5'); await page.waitForTimeout(150);
+  const dials = await page.locator('[data-control-id="sy_smp_sl"]').count();
+  ok(dials === 1, 'Slices dials: ' + dials);
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bob-')), 'tone440.wav'); fs.writeFileSync(f, wav(2));
+  await page.setInputFiles('#sample-file', f);
+  await page.waitForTimeout(500);
+  const row = (await T()).samples.find(r => r.sample === 'tone440_wav');
+  ok(row && row.seconds === '2.000', 'seconds ' + (row && row.seconds));
+  return `Slices dial on screen; re-dropped tone440.wav is now ${row.seconds} s in samples.csv`;
+});
+await check('B23', 'Audit BUG-04: clicks stay on the beat after 7/8, 6/8 exports as 6/8, the clock counts 5/4', async () => {
+  const r = await page.evaluate(() => {
+    const G = window.GroovyAudio;
+    const m = G.meterList({ meters: [{ bar: '1', steps: '14', label: '7/8' }, { bar: '2', steps: '16', label: '4/4' }] });
+    const beats = []; let s = -0.01; for (let i = 0; i < 14; i++) { const b = G.nextBeat(m, s); beats.push(b.step + (b.downbeat ? '!' : '')); s = b.step; }
+    const t = JSON.parse(JSON.stringify(window.__GROOVY_APP__.store.tables));
+    t.meters.push({ bar: '5', steps: '12', label: '6/8' }, { bar: '6', steps: '20', label: '5/4' }, { bar: '7', steps: '16', label: '4/4' });
+    const mid = Array.from(G.exportMidi(t)), sigs = [];
+    for (let i = 0; i < mid.length - 4; i++) if (mid[i] === 0xFF && mid[i + 1] === 0x58 && mid[i + 2] === 4) sigs.push(`${mid[i + 3]}/${1 << mid[i + 4]}`);
+    const m5 = G.meterList({ meters: [{ bar: '1', steps: '20', label: '5/4' }] });
+    return { beats, sigs, bb: G.barBeat(m5, 1.8) };
+  });
+  ok(r.beats.join(' ') === '0! 2 4 6 8 10 12 14! 18 22 26 30! 34 38', 'beats ' + r.beats.join(' '));
+  ok(r.sigs.join(' ') === '4/4 6/8 5/4 4/4', 'signatures ' + r.sigs.join(' '));
+  ok(r.bb.bar === 1 && r.bb.beat === 5 && r.bb.sub === 1, 'clock ' + JSON.stringify(r.bb));
+  return `7/8 then 4/4 clicks ${r.beats.slice(0, 10).join(' ')}…; MIDI ${r.sigs.join(', ')}; 5/4 step 16 reads beat ${r.bb.beat}`;
+});
+await check('B24', 'Audit BUG-05: a lane drag is one edit, MIDI re-centres the wheel, the sampler bends', async () => {
+  await page.evaluate(() => { const a = window.__GROOVY_APP__; a.bob.state.selectedTrack = 'lead'; a.bob.state.selectedPattern = 'l1'; });
+  await page.keyboard.press('3'); await page.waitForTimeout(150);
+  const b = await page.locator('#cc-canvas').boundingBox();
+  const e0 = await page.evaluate(() => window.__GROOVY_APP__.store.editCursor);
+  await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.12); await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.12, { steps: 12 }); await page.mouse.up();
+  const e1 = await page.evaluate(() => window.__GROOVY_APP__.store.editCursor);
+  ok(e1 === e0 + 1, `drag made ${e1 - e0} edits`);
+  await page.evaluate(() => window.__GROOVY_APP__.store.undo());
+  const resets = await page.evaluate(() => { const m = Array.from(window.GroovyAudio.exportMidi(window.__GROOVY_APP__.store.tables)); let n = 0; for (let i = 0; i < m.length - 2; i++) if ((m[i] & 0xF0) === 0xE0 && m[i + 1] === 0 && m[i + 2] === 0x40) n++; return n; });
+  ok(resets > 0, 'no bend centre messages');
+  const a = await render(`t.cc = t.cc.filter(r => r.track !== 'chops'); for (const s of t.strips) if (s.strip !== 'chops' && s.kind === 'track') s.mute = '1';`);
+  const bb = await render(`t.cc = t.cc.filter(r => r.track !== 'chops'); t.cc.push({ cc_id: 'zb', pattern: 'ch1', track: 'chops', step: '0', lane: 'bend', value: '1' }); for (const s of t.strips) if (s.strip !== 'chops' && s.kind === 'track') s.mute = '1';`);
+  const diff = a.barRms.slice(12, 16).reduce((x, v, i) => x + Math.abs(v - bb.barRms[12 + i]), 0);
+  ok(diff > 1e-4, 'sampler bend changed nothing: ' + diff);
+  return `one edit for a ${12}-move drag; ${resets} bend-centre messages; sampler bars 13-16 differ by ${diff.toExponential(2)} RMS`;
+});
+await check('B25', 'Audit BUG-06: the duck has a Key picker, and Add FX can add a duck anywhere', async () => {
+  await page.keyboard.press('4'); await page.waitForTimeout(150);
+  await page.evaluate(() => { window.__GROOVY_APP__.bob.state.selectedInsert = 'ins08'; });
+  await page.keyboard.press('2'); await page.keyboard.press('4'); await page.waitForTimeout(150);
+  const keySel = page.locator('.ctrl-item:has(label:text-is("Key")) select');
+  ok(await keySel.count() === 1, 'no Key picker');
+  await keySel.selectOption('snare');
+  const pj = JSON.parse((await T()).inserts.find(r => r.insert_id === 'ins08').params_json);
+  ok(pj.key === 'snare', 'key ' + pj.key);
+  const n0 = (await T()).inserts.length;
+  await page.locator('select.add-fx').first().selectOption('duck');
+  const t = await T();
+  const added = t.inserts.at(-1);
+  ok(t.inserts.length === n0 + 1 && added.unit === 'duck' && JSON.parse(added.params_json).depth !== undefined, JSON.stringify(added));
+  await page.evaluate(() => { const s = window.__GROOVY_APP__.store; s.undo(); s.undo(); });
+  return `ins08 key -> snare; Add FX put a duck on ${added.strip} (${added.params_json})`;
 });
 await check('B17', 'No page errors after all of that', async () => { ok(!errors.length, errors.join(' | ')); return '0 errors'; });
 

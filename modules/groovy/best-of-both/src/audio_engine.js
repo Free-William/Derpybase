@@ -129,6 +129,36 @@
     }
     return b;
   }
+  // best-of-both (audit BUG-04): the written signature of a meter row. The label wins when it agrees with the
+  // step count (6/8 and 3/4 both have 12 steps); otherwise quarters when it divides by 4, eighths when even.
+  function meterSig(m) {
+    const mm = /^(\d+)\/(\d+)$/.exec(String(m.label || '').trim());
+    if (mm) { const num = Number(mm[1]), den = Number(mm[2]); if ([2, 4, 8, 16].includes(den) && num * 16 / den === m.steps) return [num, den]; }
+    if (m.steps % 4 === 0) return [m.steps / 4, 4];
+    if (m.steps % 2 === 0) return [m.steps / 2, 8];
+    return [m.steps, 16];
+  }
+  function meterAt(meters, bar) { let cur = meters[0]; for (const m of meters) { if (m.bar <= bar) cur = m; else break; } return cur; }
+  // The first beat strictly after a step, and whether it starts a bar. A beat is one note of the
+  // signature's lower number (a quarter = 4 steps, an eighth = 2), counted from each bar's start.
+  function nextBeat(meters, afterStep) {
+    let b = 1, acc = 0;
+    for (let guard = 0; guard < 4096; guard++) {
+      const m = meterAt(meters, b), n = m.steps, len = 16 / meterSig(m)[1];
+      if (acc + n > afterStep) {
+        for (let k = 0; k * len < n; k++) { const st = acc + k * len; if (st > afterStep) return { step: st, downbeat: k === 0 }; }
+      }
+      acc += n; b++;
+    }
+    return { step: Infinity, downbeat: false };
+  }
+  // Bar, beat and sixteenth for a (fractional) bar position, in that bar's own meter
+  function barBeat(meters, barFloat) {
+    const whole = Math.max(1, Math.floor(barFloat)), m = meterAt(meters, whole), len = 16 / meterSig(m)[1];
+    const inBar = Math.max(0, barFloat - whole) * m.steps;
+    return { bar: whole, beat: Math.floor(inBar / len + 1e-9) + 1, sub: Math.floor(inBar % len + 1e-9) + 1, beats: meterSig(m)[0] };
+  }
+
   function makeTimeMap(tables, bpm) {
     const meters = meterList(tables);
     const stepSec = stepDurationSec(bpm);
@@ -648,6 +678,14 @@
       env.gain.linearRampToValueAtTime(vel * 0.9, when + aA);
       env.gain.setValueAtTime(vel * 0.9, when + Math.max(aA + 0.001, len - aR));
       env.gain.linearRampToValueAtTime(0.0001, when + len);
+      // best-of-both (audit BUG-05): bend and mod reach the sampler too (detune in cents, +-2 semitones; vibrato)
+      if (ev.bend) for (const [dt, v] of ev.bend) src.detune.setValueAtTime(clamp(v, -1, 1) * 200, when + dt);
+      if (ev.mod && ev.mod.some(([, v]) => v > 0.001)) {
+        const vib = ctx.createOscillator(); vib.frequency.value = 5.5;
+        const vg = ctx.createGain(); vg.gain.value = 0;
+        for (const [dt, v] of ev.mod) vg.gain.setValueAtTime(clamp(v, 0, 1) * 45, when + dt);
+        vib.connect(vg); vg.connect(src.detune); vib.start(when); vib.stop(when + len + 0.02);
+      }
       src.connect(flt); flt.connect(env); env.connect(dest);
       src.start(when, slice * sd);
       src.stop(when + len + 0.02);
@@ -999,8 +1037,8 @@
     let lastMeterTick = 0;
     for (const m of compiled.timeMap.meters) {
       const tick = Math.round(barToStep(compiled.timeMap.meters, m.bar) * tpq / 4);
-      const [num, den] = m.steps % 4 === 0 ? [m.steps / 4, 2] : [m.steps / 2, 3];
-      t0.push(...vlq(tick - lastMeterTick), 0xFF, 0x58, 0x04, num, den, 0x18, 0x08);
+      const [num, den] = meterSig(m); // best-of-both (audit BUG-04): 6/8 stays 6/8, odd step counts stay whole
+      t0.push(...vlq(tick - lastMeterTick), 0xFF, 0x58, 0x04, num, Math.log2(den), 0x18, 0x08);
       lastMeterTick = tick;
     }
     t0.push(0x00, 0xFF, 0x2F, 0x00);
@@ -1028,6 +1066,10 @@
         for (const [dt, v] of (ev.mod || [])) {
           msgs.push({ tick: Math.round((ev.time + dt) / secPerTick), order: 0.5, bytes: [0xB0 | (ch & 0x0F), 1, Math.round(clamp(v, 0, 1) * 127)] });
         }
+        // best-of-both (audit BUG-05): a bent or modulated note hands the wheels back to centre/zero when it ends,
+        // so the next (unbent) pattern is not left bent in another DAW
+        if (ev.bend && ev.bend.some(([, v]) => Math.abs(v) > 0.001)) msgs.push({ tick: tickOff, order: -0.5, bytes: [0xE0 | (ch & 0x0F), 0x00, 0x40] });
+        if (ev.mod && ev.mod.some(([, v]) => v > 0.001)) msgs.push({ tick: tickOff, order: -0.5, bytes: [0xB0 | (ch & 0x0F), 1, 0] });
         msgs.push({ tick: tickOff, order: 0, bytes: [0x80 | (ch & 0x0F), pitch, 0] });
       }
       msgs.sort((a, b) => a.tick - b.tick || a.order - b.order);
@@ -1059,7 +1101,7 @@
     let nextSchedIdx = 0;
     let compiled = null;
     let timer = null;
-    let lastMetroBeat = -1;
+    let lastMetroStep = -1; // best-of-both: absolute step of the last click
     let activeHits = []; // { track, midi, time, color, vel } for visualizers
     let mediaDest = null;
 
@@ -1091,14 +1133,14 @@
       }
     }
 
-    function auditionNote(trackId, midi, vel, durSec) {
+    function auditionNote(trackId, midi, vel, durSec, extra) {
       if (store.getSong('sound_enabled', '0') !== '1') return;
       ensureContext();
       if (!graph) rebuildGraph();
       const tr = (store.tables.tracks || []).find(t => t.track === trackId);
       if (!tr) return;
       const stripNode = graph.nodes[tr.strip] || graph.master;
-      const ev = { track: trackId, instrument: tr.instrument, strip: tr.strip, midi, velocity: vel || 0.85, duration: durSec || 0.35, color: tr.color };
+      const ev = Object.assign({ track: trackId, instrument: tr.instrument, strip: tr.strip, midi, velocity: vel || 0.85, duration: durSec || 0.35, color: tr.color }, extra || {});
       triggerVoice(ctx, stripNode.input, noiseBuf, store.tables, ev, ctx.currentTime + 0.005);
       activeHits.push({ track: trackId, midi, at: performance.now(), color: tr.color, vel: ev.velocity });
     }
@@ -1118,7 +1160,7 @@
       const startSec = compiled.timeMap.barToSec(startBarOffset);
       nextSchedIdx = compiled.events.findIndex(e => e.time >= startSec - 0.001);
       if (nextSchedIdx < 0) nextSchedIdx = compiled.events.length;
-      lastMetroBeat = Math.floor(startSec / compiled.stepSec / 4) - 1;
+      lastMetroStep = startSec / compiled.stepSec - 0.01;
       playing = true;
       if (timer) clearInterval(timer);
       timer = setInterval(tick, 25);
@@ -1159,7 +1201,7 @@
           nextSchedIdx = compiled.events.findIndex(e => e.time >= lsSec - 0.001);
           if (nextSchedIdx < 0) nextSchedIdx = compiled.events.length;
           scheduleAutomation(store.tables, graph, compiled.bpm, startCtxTime, loopStart);
-          lastMetroBeat = Math.floor(tmap.barToSec(loopStart) / tmap.stepSec / 4) - 1;
+          lastMetroStep = tmap.barToSec(loopStart) / tmap.stepSec - 0.01;
         } else {
           stop(true);
           return;
@@ -1187,15 +1229,13 @@
 
       // Metronome click
       if (store.getSong('metronome', '0') === '1' && graph.master) {
-        // best-of-both: a click every 4 steps (every 2 in odd meters like 7/8), accent on each bar's first
+        // best-of-both (audit BUG-04): a click on every beat of each bar's own meter (quarters in 4/4, eighths
+        // in 7/8), counted from the bar's start, so downbeats stay on the bar after any odd meter; accent on each.
         const nowStep = tmap.barToSec(curBar) / tmap.stepSec;
-        const beatNow = Math.floor((nowStep + 1.4) / 4);
-        if (beatNow > lastMetroBeat) {
-          lastMetroBeat = beatNow;
-          const beatStep = beatNow * 4;
-          const beatBar = stepToBar(tmap.meters, beatStep);
-          const when = startCtxTime + (beatStep * tmap.stepSec - tmap.barToSec(startBarOffset));
-          if (when >= now - 0.01) triggerMetronome(ctx, graph.master.input, Math.max(now, when), Math.abs(beatBar - Math.round(beatBar)) < 1e-6);
+        for (let nb = nextBeat(tmap.meters, lastMetroStep); nb.step <= nowStep + 1.4; nb = nextBeat(tmap.meters, lastMetroStep)) {
+          lastMetroStep = nb.step;
+          const when = startCtxTime + (nb.step * tmap.stepSec - tmap.barToSec(startBarOffset));
+          if (when >= now - 0.01) triggerMetronome(ctx, graph.master.input, Math.max(now, when), nb.downbeat);
         }
       }
     }
@@ -1265,6 +1305,10 @@
     createLiveEngine,
     // best-of-both
     makeTimeMap,
+    meterList,
+    meterSig,
+    nextBeat,
+    barBeat,
     putSample,
     sampleBuffer,
     forgetBuffers,

@@ -118,7 +118,7 @@
 
   /* ---- the formula language: [fields], numbers, "text", + - * / % ^, = != < <= > >=, AND OR NOT, IF/ELSEIF/ELSE/END,
      CASE/WHEN, functions from rows/functions.csv, { FIXED | INCLUDE | EXCLUDE [fields] : total }. Read by hand, never eval. ---- */
-  var KW = 'AND OR NOT IF THEN ELSEIF ELSE END CASE WHEN TRUE FALSE NULL FIXED INCLUDE EXCLUDE'.split(' ');
+  var KW = 'AND OR NOT IF THEN ELSEIF ELSE END CASE WHEN TRUE FALSE NULL FIXED INCLUDE EXCLUDE IN'.split(' ');
   var FN = {}; (R.functions || []).forEach(function (f) { FN[f.name] = f; });
   function oops(at, msg) { var e = new Error(msg); e.at = at; e.plain = true; return e; }
   function lex(s) {
@@ -127,33 +127,44 @@
       rest = s.slice(i);
       if (/^\s/.test(rest)) { i++; continue; }
       if (rest.slice(0, 2) === '//') { while (i < s.length && s[i] !== '\n') i++; continue; }
+      if (rest.slice(0, 2) === '/*') { var ce = s.indexOf('*/', i + 2); if (ce < 0) throw oops(i, 'A /* comment needs its closing */'); i = ce + 2; continue; }
+      if ((m = /^\$(\d+)/.exec(rest))) { out.push({ t: 'arg', v: +m[1], at: i, end: i + m[0].length }); i += m[0].length; continue; }   /* a function row's body: $1 is its first value */
       if (rest[0] === '[') { var j = s.indexOf(']', i); if (j < 0) throw oops(i, 'A [ needs its closing ]: the field name after it never ends'); out.push({ t: 'ref', v: s.slice(i + 1, j).trim(), at: i, end: j + 1 }); i = j + 1; continue; }
       if (rest[0] === '"' || rest[0] === "'") { var k = s.indexOf(rest[0], i + 1); if (k < 0) throw oops(i, 'This text starts with ' + rest[0] + ' but never closes it'); out.push({ t: 'str', v: s.slice(i + 1, k), at: i, end: k + 1 }); i = k + 1; continue; }
       if ((m = /^\d+(\.\d+)?/.exec(rest))) { out.push({ t: 'num', v: +m[0], at: i, end: i + m[0].length }); i += m[0].length; continue; }
-      if ((m = /^[A-Za-z_][A-Za-z_0-9]*/.exec(rest))) { var u = m[0].toUpperCase(), kw = KW.indexOf(u) >= 0; out.push({ t: kw ? 'kw' : 'id', v: kw ? u : m[0], at: i, end: i + m[0].length }); i += m[0].length; continue; }
-      if ((m = /^(<=|>=|<>|!=|==|&&|\|\||[-+*\/%^=<>(),{}:])/.exec(rest))) { out.push({ t: 'op', v: m[0], at: i, end: i + m[0].length }); i += m[0].length; continue; }
+      if ((m = /^[A-Za-z_][A-Za-z_0-9]*(\.[A-Za-z][A-Za-z_0-9]*)*/.exec(rest))) { var u = m[0].toUpperCase(), kw = KW.indexOf(u) >= 0; out.push({ t: kw ? 'kw' : 'id', v: kw ? u : m[0], at: i, end: i + m[0].length }); i += m[0].length; continue; }
+      if ((m = /^(<=|>=|<>|!=|==|&&|\|\||[-+*\/%^=<>(),{}:&])/.exec(rest))) { out.push({ t: 'op', v: m[0], at: i, end: i + m[0].length }); i += m[0].length; continue; }
       throw oops(i, 'I don’t know what “' + rest[0] + '” means here');
     }
     out.push({ t: 'eof', v: '', at: s.length, end: s.length }); return out;
   }
   function parse(src) {
-    var T = lex(src), p = 0;
+    var T = lex(src), p = 0, VARS = [];   /* VARS: DAX's VAR name = value … RETURN, innermost last */
     var pk = function () { return T[p]; }, nx = function () { return T[p++]; };
     var is = function (t, v) { return T[p].t === t && (v === undefined || T[p].v === v); };
     var want = function (t, v, say) { if (!is(t, v)) throw oops(T[p].at, say); return nx(); };
     function bin(next, ops) { return function () { var a = next(); while (ops.some(function (o) { return is(o[0], o[1]); })) { var o = nx().v; a = { t: 'bin', op: { '&&': 'AND', '||': 'OR', '==': '=', '<>': '!=' }[o] || o, a: a, b: next(), id: ++uid }; } return a; }; }
     var pow = function () { var a = una(); if (is('op', '^')) { nx(); a = { t: 'bin', op: '^', a: a, b: pow(), id: ++uid }; } return a; };
     var mul = bin(pow, [['op', '*'], ['op', '/'], ['op', '%']]), add = bin(mul, [['op', '+'], ['op', '-']]);
-    var cmp = bin(add, [['op', '='], ['op', '=='], ['op', '!='], ['op', '<>'], ['op', '<'], ['op', '<='], ['op', '>'], ['op', '>=']]);
+    var cat = bin(add, [['op', '&']]);   /* DAX joins text with & */
+    var cmp0 = bin(cat, [['op', '='], ['op', '=='], ['op', '!='], ['op', '<>'], ['op', '<'], ['op', '<='], ['op', '>'], ['op', '>=']]);
+    function cmp() {   /* [x] IN ("a", "b") as in Tableau, or IN { "a", "b" } as in DAX */
+      var a = cmp0(); if (!is('kw', 'IN')) return a; var at = nx().at, close = is('op', '{') ? '}' : ')'; if (!is('op', '(') && !is('op', '{')) throw oops(T[p].at, 'After IN, list the values in ( ) or { }, like IN ("a", "b")'); nx();
+      var list = [expr()]; while (is('op', ',')) { nx(); list.push(expr()); } want('op', close, 'The list after IN needs its closing ' + close); return { t: 'in', a: a, list: list, at: at, id: ++uid };
+    }
     function not() { if (is('kw', 'NOT')) { nx(); return { t: 'un', op: 'NOT', a: not(), id: ++uid }; } return cmp(); }
     var and = bin(not, [['kw', 'AND'], ['op', '&&']]), expr = bin(and, [['kw', 'OR'], ['op', '||']]);
     function una() { if (is('op', '-')) { nx(); return { t: 'un', op: '-', a: una(), id: ++uid }; } if (is('op', '+')) { nx(); return una(); } return prim(); }
     function prim() {
       var k = pk();
+      if (k.t === 'arg') { nx(); return { t: 'arg', i: k.v, at: k.at, id: ++uid }; }
+      if (k.t === 'str' && T[p + 1].t === 'ref') { nx(); var tr = nx(); return { t: 'tref', table: k.v, name: tr.v, at: k.at, end: tr.end, id: ++uid }; }   /* DAX 'table'[column] */
       if (k.t === 'num' || k.t === 'str') { nx(); return { t: k.t, v: k.v, id: ++uid }; }
       if (k.t === 'ref') { nx(); return { t: 'ref', name: k.v, at: k.at, end: k.end, id: ++uid }; }
       if (k.t === 'kw') {
-        if (k.v === 'TRUE' || k.v === 'FALSE') { nx(); return { t: 'bool', v: k.v === 'TRUE', id: ++uid }; }
+        if (k.v === 'TRUE' || k.v === 'FALSE') { nx(); if (is('op', '(') && T[p + 1].t === 'op' && T[p + 1].v === ')') p += 2; return { t: 'bool', v: k.v === 'TRUE', id: ++uid }; }   /* DAX writes TRUE() */
+        if ((k.v === 'AND' || k.v === 'OR') && T[p + 1].t === 'op' && T[p + 1].v === '(') { T[p] = { t: 'id', v: k.v, at: k.at, end: k.end }; return prim(); }   /* DAX AND(a, b), OR(a, b): body rows */
+        if (k.v === 'IF' && T[p + 1].t === 'op' && T[p + 1].v === '(') { T[p] = { t: 'id', v: 'IIF', at: k.at, end: k.end }; return prim(); }   /* DAX's IF(test, then, else) is IIF */
         if (k.v === 'NULL') { nx(); return { t: 'null', id: ++uid }; }
         if (k.v === 'IF') {
           nx(); var cs = [], el = null, c = expr(); want('kw', 'THEN', 'After IF and its test, write THEN'); cs.push([c, expr()]);
@@ -169,8 +180,17 @@
         }
         throw oops(k.at, k.v + ' can’t start a value here');
       }
+      if (k.t === 'id' && k.v.toUpperCase() === 'VAR' && T[p + 1].t === 'id') {   /* DAX: VAR name = value … RETURN result; each name stands for its value below it */
+        var scope = {}; VARS.push(scope);
+        while (is('id') && T[p].v.toUpperCase() === 'VAR') { nx(); var vn = want('id', undefined, 'After VAR, write a name'); want('op', '=', 'After VAR ' + vn.v + ', write = and its value'); scope[vn.v.toLowerCase()] = expr(); }
+        if (!(is('id') && T[p].v.toUpperCase() === 'RETURN')) throw oops(T[p].at, 'After the VAR lines, write RETURN and the result');
+        nx(); var body = expr(); VARS.pop(); return body;
+      }
+      if (k.t === 'id' && T[p + 1].t === 'ref') { nx(); var tr2 = nx(); return { t: 'tref', table: k.v, name: tr2.v, at: k.at, end: tr2.end, id: ++uid }; }   /* DAX Table[Column] */
       if (k.t === 'id') {
-        nx(); if (!is('op', '(')) throw oops(k.at, '“' + k.v + '” is not a field or a function. Fields go in square brackets, like [' + k.v + ']');
+        nx();
+        if (!is('op', '(')) { for (var vi = VARS.length - 1; vi >= 0; vi--) if (VARS[vi][k.v.toLowerCase()]) return VARS[vi][k.v.toLowerCase()];
+          return { t: 'table', name: k.v, at: k.at, end: k.end, id: ++uid }; }   /* a bare name: a table (ALL(Sales)) or a DAX word (DAY, ASC); check() refuses it anywhere else */
         nx(); var args = []; if (!is('op', ')')) { args.push(expr()); while (is('op', ',')) { nx(); args.push(expr()); } }
         want('op', ')', 'The ( after ' + k.v + ' needs its closing ), or a comma between values'); return { t: 'call', fn: k.v.toUpperCase(), args: args, at: k.at, end: T[p - 1].end, id: ++uid };
       }
@@ -262,6 +282,16 @@
       if (nd && nd.type === 'calc' && calcLv(nd, d) === 'agg') { n.calc = nd; n.f = r.name; refs.push(r.name); return (n.lv = 'agg'); }
       n.f = r.name; refs.push(r.name); return (n.lv = 'row');
     }
+    if (n.t === 'arg') throw oops(n.at || 0, '$' + n.i + ' only means something in a function row\u2019s body (rows/functions.csv)');
+    if (n.t === 'table') throw oops(n.at, '\u201c' + n.name + '\u201d is not a field or a function. Fields go in square brackets, like [' + n.name + ']');
+    if (n.t === 'exp') return (n.lv = lv(n.x));
+    if (n.t === 'tref') {   /* DAX Table[Column]: this table's own column, else the related table's through RELATED */
+      var tb = tableNamed(n.table, d);
+      if (!tb) throw oops(n.at, 'There is no table called \u201c' + n.table + '\u201d. Tables here: ' + [d].concat(related(d).map(function (r) { return r.left === d ? r.right : r.left; })).join(', '));
+      n.x = tb === d ? { t: 'ref', name: n.name, at: n.at, end: n.end, id: ++uid } : { t: 'call', fn: 'RELATED', args: [{ t: 'str', v: tb, id: ++uid }, { t: 'str', v: n.name, at: n.at, id: ++uid }], at: n.at, id: ++uid };
+      return (n.lv = lv(n.x));
+    }
+    if (n.t === 'in') { var il0 = [n.a].concat(n.list); return (n.lv = mix(il0.map(lv), n, il0)); }
     if (n.t === 'lod') {
       n.dims.forEach(function (x) { if (lv(x) !== 'row') throw oops(x.at, 'Only fields go before the colon in { ' + n.kind + ' … }'); });
       var il = lv(n.e); if (il === 'row') throw oops(n.at, 'After the colon in { ' + n.kind + ' … : }, write a total like SUM([x]) or AVG([x]), not a plain row value');
@@ -269,6 +299,20 @@
     }
     if (n.t === 'call') {
       var fr = FN[n.fn];
+      if (fr && fr.body && fr.level !== 'syntax') return (n.lv = expand(n, fr, lv));   /* a function made of other functions: its body row, with $1.. as the values */
+      if (n.fn === 'DATEDIFF' && n.args.length === 3 && n.args[2].t === 'table') n.args = [{ t: 'str', v: n.args[2].name.toLowerCase(), id: ++uid }, n.args[0], n.args[1]];   /* DAX DATEDIFF(start, end, DAY) */
+      if (n.fn === 'DATEADD' && n.args.length === 3 && n.args[2].t === 'table') n.args = [{ t: 'str', v: n.args[2].name.toLowerCase(), id: ++uid }, n.args[1], n.args[0]];   /* DAX DATEADD(dates, n, MONTH) outside CALCULATE */
+      if (fr && fr.level === 'modifier') throw oops(n.at, n.fn + ' changes which rows CALCULATE adds up, so it goes inside CALCULATE (or TOTALYTD), like ' + fr.example);
+      if (fr && fr.level === 'table') {   /* across the marks of the view (Tableau table calculations, Power BI visual calculations) */
+        if (n.args.length < +fr.min || n.args.length > +fr.max) throw oops(n.at, n.fn + ' takes ' + (fr.min === fr.max ? fr.min : fr.min + ' to ' + fr.max) + ' values, like ' + fr.sig + ', but got ' + n.args.length);
+        n.args = n.args.map(function (a) { return a.t === 'table' ? { t: 'str', v: a.name.toLowerCase(), id: ++uid } : a; });   /* RANKX(…, DESC) */
+        n.args.forEach(function (a) { if (lv(a) === 'row') throw oops(a.at || n.at, n.fn + ' works across the marks of the view, so give it a total like SUM([x]), not a plain row value'); });
+        refs.tc = true; return (n.lv = 'agg');
+      }
+      if (n.fn === 'CALCULATE') return (n.lv = calcCheck(n, lv, d));
+      if (n.fn === 'KEYFLAG') return (n.lv = flagCheck(n, d, refs));
+      if (n.fn === 'ISINSCOPE') { if (n.args.length !== 1 || lv(n.args[0]) !== 'row' || !n.args[0].f) throw oops(n.at, 'ISINSCOPE takes one field, like ISINSCOPE([region])'); return (n.lv = 'const'); }
+      if (n.fn === 'RELATED' && n.args.length === 1) relatedShort(n, d);
       if (!fr || fr.level === 'syntax') { var s2 = near(n.fn, Object.keys(FN)); throw oops(n.at, 'There is no function called ' + n.fn + (s2 ? '. Did you mean ' + s2 + '?' : '')); }
       if (n.args.length < +fr.min || n.args.length > +fr.max) throw oops(n.at, n.fn + ' takes ' + (fr.min === fr.max ? fr.min : fr.min + ' or ' + fr.max) + ' value' + (fr.max === '1' ? '' : 's') + ', like ' + fr.sig + ', but got ' + n.args.length);
       if (n.fn === 'RELATED') {
@@ -301,9 +345,88 @@
     }
     return ls.indexOf('agg') >= 0 ? 'agg' : ls.indexOf('row') >= 0 ? 'row' : 'const';
   }
+  /* ---- the vocabulary beyond the core, mostly rows: a function row with a body is that formula, $1 its first value ---- */
+  var BODY = {};
+  function expand(n, fr, lv) {
+    if (n.args.length < +fr.min || n.args.length > +fr.max) throw oops(n.at, n.fn + ' takes ' + (fr.min === fr.max ? fr.min : fr.min + ' to ' + fr.max) + ' value' + (fr.max === '1' ? '' : 's') + ', like ' + fr.sig + ', but got ' + n.args.length);
+    n.args.forEach(function (a) { if (a.t === 'table' && a.name) return; });
+    var b = BODY[n.fn] || (BODY[n.fn] = parse(fr.body)), args = n.args;
+    var asCond = function (a) { return a && a.t === 'table' ? { t: 'bool', v: true, id: ++uid } : a; };   /* a whole table as the first value of SUMX, COUNTROWS: every row */
+    args.forEach(function (a) { if (a.t === 'table' && !tableNamed(a.name, dsId()) && !/^(ASC|DESC|DAY|WEEK|MONTH|QUARTER|YEAR)$/i.test(a.name)) throw oops(a.at, 'There is no table called \u201c' + a.name + '\u201d here'); });
+    function copy(k) {
+      if (!k || typeof k !== 'object') return k;
+      if (k.t === 'arg') { var a = asCond(args[k.i - 1]); return a || { t: 'null', id: ++uid }; }
+      var o = {}; Object.keys(k).forEach(function (key) { var v = k[key]; o[key] = Array.isArray(v) ? v.map(function (e) { return Array.isArray(e) ? e.map(copy) : copy(e); }) : v && typeof v === 'object' ? copy(v) : v; });
+      o.id = ++uid; if (o.at == null) o.at = n.at; return o;
+    }
+    n.t = 'exp'; n.x = copy(b); return lv(n.x);
+  }
+  function tableNamed(name, d) {
+    var l = String(name).toLowerCase(), all = [d].concat(related(d).map(function (r) { return r.left === d ? r.right : r.left; }));
+    return all.filter(function (t) { var ds = S.byId('datasets', t) || {}; return t.toLowerCase() === l || String(ds.title || '').toLowerCase() === l || String(ds.title || '').toLowerCase().replace(/^[^:]*:\s*/, '') === l; })[0] || null;
+  }
+  function relatedShort(n, d) {   /* RELATED('table'[field]) or RELATED([field]) as in DAX: the one related table that has the field */
+    var a = n.args[0], tb, fld;
+    if (a.t === 'tref') { tb = tableNamed(a.table, d); fld = a.name; }
+    else if (a.t === 'ref') { fld = a.name; var near1 = related(d).map(function (r) { return r.left === d ? r.right : r.left; }), uniqF = function (t, i, all) { return all.indexOf(t) === i && S.fieldOf(t, fld); };
+      var has = near1.filter(uniqF); if (!has.length) has = twoSteps(d).filter(function (t) { return near1.indexOf(t) < 0; }).filter(uniqF);   /* the nearest table that has it, as DAX follows the one relationship */
+      if (!has.length) throw oops(a.at, 'No related table has a field called [' + fld + ']');
+      if (has.length > 1) throw oops(a.at, 'More than one related table has [' + fld + '] (' + has.join(', ') + '): name it, like RELATED(\'' + has[0] + '\'[' + fld + '])');
+      tb = has[0]; }
+    else throw oops(n.at, 'RELATED takes a related table\u2019s field, like RELATED(\'table\'[field]) or RELATED("table", "field")');
+    n.args = [{ t: 'str', v: tb || a.table, id: ++uid }, { t: 'str', v: fld, at: a.at, id: ++uid }];
+  }
+  function twoSteps(d) { var out = []; related(d).forEach(function (r) { var m = r.left === d ? r.right : r.left; activeRels(m).forEach(function (r2) { var f = r2.left === m ? r2.right : r2.right === m ? r2.left : null; if (f && f !== d) out.push(f); }); }); return out; }
+  var TIME = { DATESYTD: ['todate', 'year'], DATESQTD: ['todate', 'quarter'], DATESMTD: ['todate', 'month'], SAMEPERIODLASTYEAR: ['shift', 'year', -1], PREVIOUSYEAR: ['prev', 'year'], PREVIOUSQUARTER: ['prev', 'quarter'], PREVIOUSMONTH: ['prev', 'month'], PREVIOUSDAY: ['prev', 'day'], NEXTDAY: ['next', 'day'], NEXTYEAR: ['next', 'year'], NEXTQUARTER: ['next', 'quarter'], NEXTMONTH: ['next', 'month'] };
+  function fieldNode(a) { return a.t === 'ref' ? a.f : a.t === 'tref' && a.x && a.x.t === 'ref' ? a.x.f : null; }
+  function calcCheck(n, lv, d) {   /* DAX CALCULATE(total, filters…): each filter is a condition, or ALL / ALLEXCEPT / REMOVEFILTERS / KEEPFILTERS / a time filter */
+    if (!n.args.length) throw oops(n.at, 'CALCULATE needs a total first, like CALCULATE(SUM([x]), [region] = "Asia")');
+    if (lv(n.args[0]) === 'row') throw oops(n.args[0].at || n.at, 'CALCULATE works out a total: give it one, like CALCULATE(SUM([x]), \u2026)');
+    n.mods = n.args.slice(1).map(function (a) {
+      var f = a.t === 'call' ? a.fn : '', k = [];
+      var cols = function (list) { return list.map(function (c) { if (c.t === 'table') return null; lv(c); var fn = fieldNode(c); if (!fn) throw oops(c.at || a.at, f + ' takes fields, like ' + FN[f].example); return fn; }).filter(Boolean); };
+      if (/^(ALL|REMOVEFILTERS|ALLSELECTED|ALLNOBLANKROW)$/.test(f)) { k = cols(a.args); return k.length ? { k: 'all', cols: k } : { k: 'allall' }; }
+      if (f === 'ALLEXCEPT') return { k: 'except', cols: cols(a.args) };
+      if (f === 'KEEPFILTERS') { if (a.args.length !== 1 || lv(a.args[0]) === 'agg') throw oops(a.at, 'KEEPFILTERS takes one condition on rows, like KEEPFILTERS([region] = "Asia")'); return { k: 'keep', c: a.args[0] }; }
+      if (f === 'USERELATIONSHIP' || f === 'CROSSFILTER') throw oops(a.at, f + ': here the relationship in use is picked with a context in the Source tab (rows/contexts), not inside the formula');
+      if (f === 'DATESBETWEEN' || f === 'DATESINPERIOD') {
+        if (a.args.length !== (f === 'DATESBETWEEN' ? 3 : 4)) throw oops(a.at, f + ' takes ' + FN[f].sig);
+        lv(a.args[0]); var bf = fieldNode(a.args[0]); if (!bf) throw oops(a.at, f + ' takes a date field first, like ' + FN[f].example);
+        a.args.slice(1, 3).forEach(lv);
+        return f === 'DATESBETWEEN' ? { k: 'between', f: bf, from: a.args[1], to: a.args[2] } : { k: 'inperiod', f: bf, from: a.args[1], n: a.args[2], part: a.args[3].t === 'table' ? a.args[3].name.toLowerCase() : 'day' };
+      }
+      if (TIME[f] || f === 'DATEADD' && a.args.length === 3 && a.args[2].t === 'table' || f === 'PARALLELPERIOD') {
+        var dcol = a.args[0]; lv(dcol); var df = fieldNode(dcol); if (!df) throw oops(a.at, f + ' takes a date field first, like ' + (FN[f] || FN.DATEADD).example);
+        if (TIME[f]) return { k: TIME[f][0], part: TIME[f][1], n: TIME[f][2] || 0, f: df };
+        var nn = num(ev(a.args[1], {}, {})); if (nn == null) throw oops(a.at, f + ' needs a whole number of periods, like -1');
+        return { k: f === 'DATEADD' ? 'shift' : 'parallel', part: a.args[2].name.toLowerCase(), n: nn, f: df };
+      }
+      var cl = lv(a); if (cl === 'agg') throw oops(a.at || n.at, 'A filter in CALCULATE tests each row, like [region] = "Asia"; a total can\u2019t be a filter');
+      var used = []; (function walk(x) { if (!x || typeof x !== 'object') return; if (x.t === 'ref' && x.f && used.indexOf(x.f) < 0) used.push(x.f); ['a', 'b', 'e', 'x', 'el'].forEach(function (key) { walk(x[key]); }); (x.args || []).concat(x.list || []).forEach(walk); [].concat.apply([], x.cs || []).concat([].concat.apply([], x.ws || [])).forEach(walk); })(a);
+      return { k: 'cond', c: a, cols: used };
+    });
+    return 'agg';
+  }
+  var KS = {}, KSLOAD = {}, KSREV = 0;
+  function flagOf(id) { var all = window.SUITE_KEYSETS ? SUITE_KEYSETS.all() : (R.keysets || []); return all.filter(function (k) { return k.id === id; })[0]; }
+  function flagCheck(n, d, refs) {   /* KEYFLAG("id"): true when this row's key is in the key flag (rows/keysets-*.csv), e.g. members with heart failure on the tall side */
+    if (n.args.length !== 1 || n.args[0].t !== 'str') throw oops(n.at, 'KEYFLAG takes a key flag\u2019s id in quotes, like KEYFLAG("gw-chf-now")');
+    var k = flagOf(n.args[0].v); if (!k) throw oops(n.at, 'There is no key flag called \u201c' + n.args[0].v + '\u201d' + ((R.keysets || []).length ? '. Flags: ' + (R.keysets || []).map(function (x) { return x.id; }).slice(0, 8).join(', ') : ''));
+    if (!S.fieldOf(d, k.key)) throw oops(n.at, 'This table has no ' + k.key + ' field, so the key flag \u201c' + k.label + '\u201d can\u2019t reach it');
+    n.ks = k; refs.push(k.key); return 'row';
+  }
+  function flagKeys(k) {
+    if (KS[k.id]) return KS[k.id];
+    if (k.keys) { KS[k.id] = {}; k.keys.forEach(function (v) { KS[k.id][v] = 1; }); return KS[k.id]; }
+    var rows = BASE[k.from] || S.D[k.from];
+    if (!rows) { if (!KSLOAD[k.id] && S.load) { KSLOAD[k.id] = 1; Promise.resolve(S.load(k.from, { only: true })).then(function () { KSREV++; if (A() && A().paint) A().paint(); }); } return null; }
+    var P = window.SUITE_KEYSETS, cs = P ? P.parse(k.where) : [], set = {};
+    rows.forEach(function (r) { if (cs.every(function (c) { return P.test(c, r[c.f]); })) { var v = r[k.key]; if (v != null && v !== '') set[v] = 1; } });
+    return (KS[k.id] = set);
+  }
   function compile(src, d) {   /* parse (cached by text) then check against today's names */
     var NM = names(d), refs = [], ast;
-    try { ast = PC[src] || (PC[src] = parse(src)); var lv = check(ast, NM, d, refs); return { ast: ast, lv: lv, refs: refs }; }
+    try { ast = PC[src] || (PC[src] = parse(src)); var lv = check(ast, NM, d, refs); return { ast: ast, lv: lv, refs: refs, tc: !!refs.tc }; }
     catch (e) { if (!e.plain) throw e; return { err: e.message, at: e.at || 0 }; }
   }
 
@@ -314,6 +437,7 @@
   function eq(a, b) { return a === b || (a != null && b != null && String(a) === String(b)); }
   function binop(op, a, b) {
     if (op === 'AND') return truthy(a) && truthy(b);
+    if (op === '&') return (a == null ? '' : typeof a === 'boolean' ? (a ? 'TRUE' : 'FALSE') : String(a)) + (b == null ? '' : typeof b === 'boolean' ? (b ? 'TRUE' : 'FALSE') : String(b));   /* DAX: blank joins as nothing */
     if (op === 'OR') return truthy(a) || truthy(b);
     if (op === '=' || op === '!=') { if (a === '') a = null; if (b === '') b = null; }   /* an empty text and a missing value are the same thing in the data */
     if (a == null || b == null) return op === '=' ? a == null && b == null : op === '!=' ? !(a == null && b == null) : null;
@@ -354,7 +478,7 @@
     LEFT: function (s, n) { return String(s).slice(0, n); }, RIGHT: function (s, n) { return String(s).slice(-n); }, MID: function (s, a, n) { return String(s).substr(a - 1, n == null ? undefined : n); },
     LEN: function (s) { return String(s).length; }, UPPER: function (s) { return String(s).toUpperCase(); }, LOWER: function (s) { return String(s).toLowerCase(); }, TRIM: function (s) { return String(s).trim(); },
     CONTAINS: function (s, t) { return String(s).indexOf(t) >= 0; }, STARTSWITH: function (s, t) { return String(s).indexOf(t) === 0; }, ENDSWITH: function (s, t) { s = String(s); return s.slice(s.length - String(t).length) === String(t); },
-    REPLACE: function (s, a, b) { return String(s).split(a).join(b); }, STR: str, FLOAT: num, INT: function (v) { v = num(v); return v == null ? null : Math.trunc(v); },
+    REPLACE: function (s, a, b, c) { if (c !== undefined) { s = String(s); return s.slice(0, a - 1) + String(c) + s.slice(a - 1 + b); } return String(s).split(a).join(b); }, STR: str, FLOAT: num, INT: function (v) { v = num(v); return v == null ? null : Math.trunc(v); },
     YEAR: function (v) { return part('year', dt(v)); }, MONTH: function (v) { return part('month', dt(v)); }, DAY: function (v) { return part('day', dt(v)); },
     DATEPART: function (p, v) { return part(p, dt(v)); }, DATETRUNC: function (p, v) { return iso(trunc(p, dt(v))); }, DATEDIFF: function (p, a, b) { return diff(p, dt(a), dt(b)); },
     DATEADD: function (p, n, v) { return iso(addTo(p, num(n), dt(v))); }, MAKEDATE: function (y, m, d) { return iso(new Date(Date.UTC(y, m - 1, d))); }, TODAY: function () { return iso(new Date()); },
@@ -362,7 +486,83 @@
     USERROLE: function () { return SEM.role || signedRole() || 'Everyone'; }, ISMEMBEROF: function (r) { return (SEM.role || signedRole()) === r; },
     USER: function (a) { var v = window.SUITE_SECURITY && SUITE_SECURITY.attr(String(a)); return v == null ? null : v; }, USERNAME: function () { return window.SUITE_SECURITY ? SUITE_SECURITY.me().user : 'owner'; }
   };
-  var NULLOK = { ZN: function (v) { return v == null ? 0 : v; }, IFNULL: function (a, b) { return a == null ? b : a; }, ISNULL: function (a) { return a == null; }, IIF: function (c, a, b) { return truthy(c) ? a : b; }, USERROLE: FX.USERROLE, TODAY: FX.TODAY };
+  /* primitives beyond the core: only what a body row can't say (trigonometry, text search, regular expressions, date parsing) */
+  var re = function (p) { try { return new RegExp(String(p)); } catch (e) { return null; } };
+  var pad2 = function (v) { return (v < 10 ? '0' : '') + v; };
+  function isoWeek(d) { var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd); var y0 = Date.UTC(t.getUTCFullYear(), 0, 1); return { year: t.getUTCFullYear(), week: Math.ceil(((t - y0) / 864e5 + 1) / 7), day: wd }; }
+  function parseWith(fmt, s) {   /* DATEPARSE: yyyy, MM, dd, HH, mm, ss and MMM month names, the rest taken as written */
+    var f = String(fmt), v = String(s), parts = {}, rx = '', toks = [], m, i = 0;
+    var T2 = [['yyyy', '(\\d{4})', 'y'], ['MMMM', '([A-Za-z]+)', 'M3'], ['MMM', '([A-Za-z]{3})', 'M3'], ['MM', '(\\d{1,2})', 'M'], ['dd', '(\\d{1,2})', 'd'], ['HH', '(\\d{1,2})', 'H'], ['mm', '(\\d{1,2})', 'm'], ['ss', '(\\d{1,2})', 's'], ['yy', '(\\d{2})', 'y2'], ['M', '(\\d{1,2})', 'M'], ['d', '(\\d{1,2})', 'd']];
+    while (i < f.length) { var hit = T2.filter(function (t) { return f.substr(i, t[0].length) === t[0]; })[0]; if (hit) { rx += hit[1]; toks.push(hit[2]); i += hit[0].length; } else { rx += f[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); i++; } }
+    if (!(m = new RegExp('^' + rx + '$').exec(v.trim()))) return null;
+    toks.forEach(function (t, j) { parts[t] = m[j + 1]; });
+    var mon = parts.M ? +parts.M : parts.M3 ? MONTHS.map(function (x) { return x.slice(0, 3).toLowerCase(); }).indexOf(parts.M3.slice(0, 3).toLowerCase()) + 1 : 1, yr = parts.y ? +parts.y : parts.y2 ? 2000 + +parts.y2 : 1900;
+    if (!mon) return null; var out = new Date(Date.UTC(yr, mon - 1, parts.d ? +parts.d : 1, +parts.H || 0, +parts.m || 0, +parts.s || 0));
+    return parts.H || parts.m || parts.s ? out.toISOString().slice(0, 19).replace('T', ' ') : iso(out);
+  }
+  function fmtNum(v, f) {   /* FORMAT(value, "0.00" | "#,##0" | "0%" | "yyyy-mm-dd" | "mmm yyyy") */
+    f = String(f); var d0 = dt(v);
+    if (/y{2,4}|mmm|dd/i.test(f) && typeof v !== 'number' && d0) return f.replace(/yyyy/gi, d0.getUTCFullYear()).replace(/mmmm/gi, MONTHS[d0.getUTCMonth()]).replace(/mmm/gi, MONTHS[d0.getUTCMonth()].slice(0, 3)).replace(/mm/gi, pad2(d0.getUTCMonth() + 1)).replace(/dd/gi, pad2(d0.getUTCDate()));
+    var x = num(v); if (x == null) return String(v); var pct = /%$/.test(f); if (pct) x *= 100;
+    var dec = (/\.(0+)/.exec(f) || ['', ''])[1].length, t = Math.abs(x).toFixed(dec); if (/#,|0,0/.test(f)) { var q = t.split('.'); q[0] = q[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); t = q.join('.'); }
+    return (x < 0 ? '-' : '') + t + (pct ? '%' : '');
+  }
+  Object.assign(FX, {
+    SINH: Math.sinh, COSH: Math.cosh, TANH: Math.tanh, ASINH: Math.asinh, ACOSH: Math.acosh, ATANH: Math.atanh,
+    RAND: function () { return Math.random(); }, RANDBETWEEN: function (a, b) { a = Math.ceil(a); b = Math.floor(b); return a + Math.floor(Math.random() * (b - a + 1)); },
+    BITAND: function (a, b) { return Number(BigInt(Math.trunc(a)) & BigInt(Math.trunc(b))); }, BITOR: function (a, b) { return Number(BigInt(Math.trunc(a)) | BigInt(Math.trunc(b))); }, BITXOR: function (a, b) { return Number(BigInt(Math.trunc(a)) ^ BigInt(Math.trunc(b))); },
+    BITLSHIFT: function (a, n) { return Number(BigInt(Math.trunc(a)) << BigInt(Math.trunc(n))); }, BITRSHIFT: function (a, n) { return Number(BigInt(Math.trunc(a)) >> BigInt(Math.trunc(n))); },
+    NETWORKDAYS: function (a, b) { var x = dt(a), y = dt(b); if (!x || !y) return null; var sg = x <= y ? 1 : -1, lo = sg > 0 ? x : y, hi = sg > 0 ? y : x, n = 0; for (var d = new Date(lo.getTime()); d <= hi; d.setUTCDate(d.getUTCDate() + 1)) { var w = d.getUTCDay(); if (w && w !== 6) n++; } return sg * n; },
+    SIN: Math.sin, COS: Math.cos, TAN: Math.tan, ASIN: Math.asin, ACOS: Math.acos, ATAN: Math.atan, ATAN2: Math.atan2, COT: function (x) { return 1 / Math.tan(x); },
+    PI: function () { return Math.PI; }, RADIANS: function (x) { return x * Math.PI / 180; }, DEGREES: function (x) { return x * 180 / Math.PI; },
+    SIGN: function (x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }, DIV: function (a, b) { return b ? Math.trunc(a / b) : null; }, SQUARE: function (x) { return x * x; },
+    TRUNC: function (x, d) { var k = Math.pow(10, d || 0); return Math.trunc(x * k) / k; }, MOD: function (a, b) { return b ? a - b * Math.floor(a / b) : null; },
+    CEILING: function (x, sg) { return sg ? Math.ceil(x / sg) * sg : Math.ceil(x); }, FLOOR: function (x, sg) { return sg ? Math.floor(x / sg) * sg : Math.floor(x); },
+    ROUNDUP: function (x, d) { var k = Math.pow(10, d || 0); return (x < 0 ? -1 : 1) * Math.ceil(Math.abs(x) * k - 1e-9) / k; }, ROUNDDOWN: function (x, d) { var k = Math.pow(10, d || 0); return Math.trunc(x * k) / k; },
+    MROUND: function (x, m) { return m ? Math.round(x / m) * m : null; }, FACT: function (n) { if (n < 0) return null; var f = 1; for (var i = 2; i <= Math.floor(n); i++) f *= i; return f; },
+    GCD: function (a, b) { a = Math.abs(Math.trunc(a)); b = Math.abs(Math.trunc(b)); while (b) { var t = b; b = a % b; a = t; } return a; },
+    FIND: function (s, t, st) { var k = String(s).indexOf(String(t), st ? st - 1 : 0); return k + 1; },
+    FINDNTH: function (s, t, n) { s = String(s); t = String(t); var k = -1; for (var i = 0; i < n; i++) { k = s.indexOf(t, k + 1); if (k < 0) return 0; } return k + 1; },
+    SEARCH: function (t, s, st, nf) { var k = String(s).toLowerCase().indexOf(String(t).toLowerCase(), st ? st - 1 : 0); return k < 0 ? (nf == null ? null : nf) : k + 1; },
+    SPLIT: function (s, d, n) { var a = String(s).split(String(d)); var i = n < 0 ? a.length + n : n - 1; return i >= 0 && i < a.length ? a[i] : ''; },
+    SPACE: function (n) { return new Array(Math.max(0, Math.floor(n)) + 1).join(' '); }, REPT: function (s, n) { return new Array(Math.max(0, Math.floor(n)) + 1).join(String(s)); },
+    ASCII: function (s) { return String(s).length ? String(s).charCodeAt(0) : null; }, CHAR: function (n) { return String.fromCharCode(n); },
+    LTRIM: function (s) { return String(s).replace(/^\s+/, ''); }, RTRIM: function (s) { return String(s).replace(/\s+$/, ''); },
+    LTRIM_THIS: function (s, t) { s = String(s); t = String(t); while (t && s.indexOf(t) === 0) s = s.slice(t.length); return s; }, RTRIM_THIS: function (s, t) { s = String(s); t = String(t); while (t && s.length >= t.length && s.slice(s.length - t.length) === t) s = s.slice(0, s.length - t.length); return s; },
+    PROPER: function (s) { return String(s).toLowerCase().replace(/(^|[^A-Za-z\u00C0-\u024F'])([a-z\u00E0-\u024F])/g, function (_, a, b) { return a + b.toUpperCase(); }); },
+    EXACT: function (a, b) { return String(a) === String(b); },
+    REGEXP_MATCH: function (s, p) { var r = re(p); return r ? r.test(String(s)) : null; },
+    REGEXP_EXTRACT: function (s, p) { var r = re(p), m = r && r.exec(String(s)); return m ? (m.length > 1 ? m[1] : m[0]) : null; },
+    REGEXP_EXTRACT_NTH: function (s, p, n) { var r = re(p), m = r && r.exec(String(s)); return m && m[n] != null ? m[n] : null; },
+    REGEXP_REPLACE: function (s, p, t) { var r = re(p); return r ? String(s).replace(new RegExp(r.source, 'g'), String(t)) : null; },
+    NOW: function () { return new Date().toISOString().slice(0, 19).replace('T', ' '); },
+    DATE: function (a, m, d) { return m == null ? iso(dt(a)) : iso(new Date(Date.UTC(a, m - 1, d == null ? 1 : d))); },
+    DATETIME: function (v) { var m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(:\d{2})?)/.exec(String(v)); return m ? m[1] + ' ' + (m[3] ? m[2] : m[2] + ':00') : dt(v) ? iso(dt(v)) + ' 00:00:00' : null; },
+    DATEPARSE: parseWith, ISDATE: function (v) { return !!dt(v) && /^\d{4}(-\d{1,2}(-\d{1,2})?)?/.test(String(v)); },
+    MAKEDATETIME: function (d, t) { var a = iso(dt(d)); return a ? a + ' ' + String(t).slice(0, 8) : null; }, MAKETIME: function (h, m, sc) { return pad2(h) + ':' + pad2(m) + ':' + pad2(sc); },
+    ISOYEAR: function (v) { var d = dt(v); return d ? isoWeek(d).year : null; }, ISOWEEK: function (v) { var d = dt(v); return d ? isoWeek(d).week : null; }, ISOWEEKDAY: function (v) { var d = dt(v); return d ? isoWeek(d).day : null; },
+    ISOQUARTER: function (v) { var d = dt(v); return d ? Math.min(4, Math.floor((isoWeek(d).week - 1) / 13) + 1) : null; },
+    EOMONTH: function (v, n) { var d = dt(v); return d ? iso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + (n || 0) + 1, 0))) : null; },
+    HOUR: function (v) { var m = /[T ](\d{1,2}):/.exec(String(v)); return m ? +m[1] : 0; }, MINUTE: function (v) { var m = /[T ]\d{1,2}:(\d{2})/.exec(String(v)); return m ? +m[1] : 0; }, SECOND: function (v) { var m = /[T ]\d{1,2}:\d{2}:(\d{2})/.exec(String(v)); return m ? +m[1] : 0; },
+    FORMAT: fmtNum, HEXBINX: function (x, y) { var a = hexbin(x, y); return a[0]; }, HEXBINY: function (x, y) { var a = hexbin(x, y); return a[1]; },
+    PARSE_URL: function (u, part) { try { var x = new URL(String(u)), p = String(part).toUpperCase(); return p === 'HOST' ? x.hostname : p === 'PATH' ? x.pathname : p === 'QUERY' ? x.search.slice(1) : p === 'REF' ? x.hash.slice(1) : p === 'PROTOCOL' ? x.protocol.replace(':', '') : p === 'FILE' ? x.pathname + x.search : null; } catch (e) { return null; } },
+    PARSE_URL_QUERY: function (u, k) { try { return new URL(String(u)).searchParams.get(String(k)); } catch (e) { return null; } },
+    HOST: function (u) { try { return new URL(String(u)).hostname; } catch (e) { return null; } },
+    GET_JSON_OBJECT: function (j, path) { try { var o = JSON.parse(String(j)); String(path).replace(/^\$\.?/, '').split(/\.|\[|\]/).filter(Boolean).forEach(function (k) { o = o == null ? null : o[k]; }); return o == null ? null : typeof o === 'object' ? JSON.stringify(o) : o; } catch (e) { return null; } },
+    USEC_TO_TIMESTAMP: function (u) { return new Date(u / 1000).toISOString().slice(0, 19).replace('T', ' '); }, TIMESTAMP_TO_USEC: function (v) { var d = dt(v); return d ? d.getTime() * 1000 : null; }
+  });
+  function hexbin(x, y) {   /* Tableau's HEXBINX/HEXBINY: the centre of the unit hexagon a point falls in */
+    var r = Math.sqrt(3), cands = [];
+    for (var j = Math.floor(y / (r / 2)) - 1; j <= Math.floor(y / (r / 2)) + 1; j++) for (var i = Math.floor(x) - 1; i <= Math.floor(x) + 1; i++) { var hx = i + (j % 2 ? 0.5 : 0), hy = j * r / 2; cands.push([hx, hy, (x - hx) * (x - hx) + (y - hy) * (y - hy)]); }
+    cands.sort(function (a, b) { return a[2] - b[2]; }); return [cands[0][0], cands[0][1]];
+  }
+  var NULLOK = { COALESCE: function () { for (var i = 0; i < arguments.length; i++) if (arguments[i] != null && arguments[i] !== '') return arguments[i]; return null; },
+    SWITCH: function () { var a = [].slice.call(arguments), v = a[0]; for (var i = 1; i + 1 < a.length; i += 2) if (eq(v, a[i])) return a[i + 1]; return a.length % 2 === 0 ? a[a.length - 1] : null; },   /* SWITCH(value, match, result, …, [else]); SWITCH(TRUE(), test, result, …) */
+    COMBINEVALUES: function (d) { return [].slice.call(arguments, 1).map(function (v) { return v == null ? '' : String(v); }).join(d == null ? '' : String(d)); },
+    CONCAT: function () { return [].slice.call(arguments).map(function (v) { return v == null ? '' : String(v); }).join(''); },
+    ISBLANK: function (a) { return a == null || a === ''; }, ISNUMBER: function (a) { return typeof a === 'number'; }, ISTEXT: function (a) { return typeof a === 'string'; }, ISLOGICAL: function (a) { return typeof a === 'boolean'; },
+    IFERROR: function (a, b) { return a == null || typeof a === 'number' && !isFinite(a) ? b : a; }, NOW: FX.NOW, PI: FX.PI,
+    ZN: function (v) { return v == null ? 0 : v; }, IFNULL: function (a, b) { return a == null ? b : a; }, ISNULL: function (a) { return a == null; }, IIF: function (c, a, b, u) { return c == null && u !== undefined ? u : truthy(c) ? a : b === undefined ? null : b; }, USERROLE: FX.USERROLE, TODAY: FX.TODAY };
   /* ev(node, row, X, group): with a row, one value for that row; with no row, one value over the group (a mark's rows) */
   function ev(n, r, x, G) {
     if (!r && n.lv === 'row') return AGG.ATTR(G.map(function (rr) { return ev(n, rr, x); }));
@@ -376,7 +576,15 @@
       case 'if': for (var i = 0; i < n.cs.length; i++) if (truthy(ev(n.cs[i][0], r, x, G))) return ev(n.cs[i][1], r, x, G); return n.el ? ev(n.el, r, x, G) : null;
       case 'case': var cv = ev(n.x, r, x, G); for (var j = 0; j < n.ws.length; j++) if (eq(cv, ev(n.ws[j][0], r, x, G))) return ev(n.ws[j][1], r, x, G); return n.el ? ev(n.el, r, x, G) : null;
       case 'lod': return lod(n, r, x);
+      case 'exp': case 'tref': return ev(n.x, r, x, G);
+      case 'in': var iv = ev(n.a, r, x, G); return iv == null ? null : n.list.some(function (k) { return eq(iv, ev(k, r, x, G)); });
       case 'call':
+        var fr0 = FN[n.fn] || {};
+        if (fr0.level === 'table') return tableCalc(n, x, G || [r]);
+        if (n.fn === 'CALCULATE') return calcEval(n, x, G || [r]);
+        if (n.fn === 'KEYFLAG') { var ks = flagKeys(n.ks); return ks ? !!ks[r[n.ks.key]] : null; }
+        if (n.fn === 'ISINSCOPE') return (x.dims || []).indexOf(n.args[0].f) >= 0;
+        if (AGGN[n.fn] && fr0.level === 'agg') return AGGN[n.fn](G || [r], n.args, x);
         if (n.lv === 'agg' && AGG[n.fn] && !(n.args.length === 2)) return AGG[n.fn]((G || [r]).map(function (rr) { return ev(n.args[0], rr, x); }));
         if (n.fn === 'RELATED') return relatedValue(x, n.args[0].v, n.args[1].v, r);
         var args = n.args.map(function (k) { return ev(k, r, x, G); });
@@ -385,6 +593,137 @@
         var out = FX[n.fn].apply(null, args); return typeof out === 'number' && !isFinite(out) ? null : out;
     }
     return null;
+  }
+  /* ---- statistics shared by the totals and the windows ---- */
+  function nums(v) { return v.map(num).filter(function (x) { return x != null; }); }
+  var STAT = {
+    VAR: function (n) { if (n.length < 2) return null; var m = n.reduce(function (a, b) { return a + b; }, 0) / n.length; return n.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (n.length - 1); },
+    VARP: function (n) { if (!n.length) return null; var m = n.reduce(function (a, b) { return a + b; }, 0) / n.length; return n.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / n.length; },
+    PCT: function (n, p, exc) {   /* linear between the nearest ranks: inclusive (Tableau PERCENTILE, PERCENTILE.INC) or exclusive (PERCENTILE.EXC) */
+      n = n.slice().sort(function (a, b) { return a - b; }); p = num(p); if (!n.length || p == null || p < 0 || p > 1) return null;
+      var h = exc ? p * (n.length + 1) - 1 : p * (n.length - 1); if (exc && (h < 0 || h > n.length - 1)) return null;
+      var lo = Math.floor(h), hi = Math.ceil(h); return n[lo] + (h - lo) * (n[hi] - n[lo]);
+    },
+    COV: function (xs, ys, pop) { var pr = []; xs.forEach(function (x, i) { var a = num(x), b = num(ys[i]); if (a != null && b != null) pr.push([a, b]); }); var k = pr.length; if (k < (pop ? 1 : 2)) return null;
+      var mx = pr.reduce(function (s, q) { return s + q[0]; }, 0) / k, my = pr.reduce(function (s, q) { return s + q[1]; }, 0) / k; return pr.reduce(function (s, q) { return s + (q[0] - mx) * (q[1] - my); }, 0) / (pop ? k : k - 1); },
+    CORR: function (xs, ys) { var c = STAT.COV(xs, ys, true), pr = []; xs.forEach(function (x, i) { var a = num(x), b = num(ys[i]); if (a != null && b != null) pr.push([a, b]); }); if (c == null) return null;
+      var sx = Math.sqrt(STAT.VARP(pr.map(function (q) { return q[0]; }))), sy = Math.sqrt(STAT.VARP(pr.map(function (q) { return q[1]; }))); return sx && sy ? c / (sx * sy) : null; }
+  };
+  /* totals that take more than one value, or rows as a condition (DAX iterators reach these through their body rows) */
+  function each(G, k, x) { return G.map(function (rr) { return ev(k, rr, x); }); }
+  var AGGN = {
+    STDEV: function (G, a, x) { var v = STAT.VAR(nums(each(G, a[0], x))); return v == null ? null : Math.sqrt(v); },
+    STDEVP: function (G, a, x) { var v = STAT.VARP(nums(each(G, a[0], x))); return v == null ? null : Math.sqrt(v); },
+    VAR: function (G, a, x) { return STAT.VAR(nums(each(G, a[0], x))); }, VARP: function (G, a, x) { return STAT.VARP(nums(each(G, a[0], x))); },
+    PERCENTILE: function (G, a, x) { return STAT.PCT(nums(each(G, a[0], x)), ev(a[1], G[0] || {}, x, G)); },
+    'PERCENTILE.EXC': function (G, a, x) { return STAT.PCT(nums(each(G, a[0], x)), ev(a[1], G[0] || {}, x, G), true); },
+    CORR: function (G, a, x) { return STAT.CORR(each(G, a[0], x), each(G, a[1], x)); },
+    COVAR: function (G, a, x) { return STAT.COV(each(G, a[0], x), each(G, a[1], x)); }, COVARP: function (G, a, x) { return STAT.COV(each(G, a[0], x), each(G, a[1], x), true); },
+    PRODUCT: function (G, a, x) { var n = nums(each(G, a[0], x)); return n.length ? n.reduce(function (p, b) { return p * b; }, 1) : null; },
+    GEOMEAN: function (G, a, x) { var n = nums(each(G, a[0], x)); return n.length && n.every(function (v) { return v > 0; }) ? Math.exp(n.reduce(function (s, v) { return s + Math.log(v); }, 0) / n.length) : null; },
+    COUNTBLANK: function (G, a, x) { return each(G, a[0], x).filter(function (v) { return v == null || v === ''; }).length; },
+    CONCATENATEX: function (G, a, x) {   /* CONCATENATEX(table or condition, value, [between], [order by], [ASC|DESC]) */
+      var out = [], keys = []; G.forEach(function (rr) { if (!truthy(ev(a[0], rr, x))) return; var v = ev(a[1], rr, x); if (v == null) return; out.push(v); keys.push(a[3] ? ev(a[3], rr, x) : 0); });
+      if (a[3]) { var dsc = a[4] && /desc/i.test(String(a[4].t === 'table' ? a[4].name : ev(a[4], {}, x))), ix = out.map(function (_, i) { return i; }); ix.sort(function (p, q) { var c = binop('<', keys[p], keys[q]) ? -1 : binop('>', keys[p], keys[q]) ? 1 : 0; return dsc ? -c : c; }); out = ix.map(function (i) { return out[i]; }); }
+      return out.join(a[2] ? String(ev(a[2], G[0] || {}, x)) : '');
+    }
+  };
+  /* ---- across the marks of the view: addressed along the first key (usually the axis), one partition per value of the other keys.
+     The views pass their marks through hooks.post (suite.js agg); anywhere else a table calculation sees one mark. ---- */
+  function natural(L, marks) {
+    var k0 = L.map(function (i) { return (marks[i].key || [])[0]; });
+    if (k0.every(function (v) { return typeof v === 'number'; })) L.sort(function (a, b) { return marks[a].key[0] - marks[b].key[0]; });
+    else if (k0.every(function (v) { return /^\d{4}(-\d\d?)?(-\d\d?)?$/.test(String(v)); })) L.sort(function (a, b) { var p = String(marks[a].key[0]), q = String(marks[b].key[0]); return p < q ? -1 : p > q ? 1 : 0; });
+  }
+  function tcFrame(marks) {
+    var by = {}, pk = [], pos = [], keys = Object.create(null);
+    marks.forEach(function (o, i) { var k = (o.key || []).slice(1).join('\u0001'); pk[i] = k; if (!by[k]) { by[k] = []; keys[k] = 1; } by[k].push(i); });
+    var order = []; Object.keys(by).forEach(function (k) { natural(by[k], marks); by[k].forEach(function (i, j) { pos[i] = j; }); order = order.concat(by[k]); });
+    return { marks: marks, by: by, pk: pk, pos: pos, order: order, cache: {}, prev: {}, i: 0 };
+  }
+  function tcPass(ast, x, marks) {   /* every mark worked out in order, so PREVIOUS_VALUE can read the one before */
+    var T = x.tc = tcFrame(marks);
+    T.order.forEach(function (i) { T.i = i; var v = ev(ast, null, x, marks[i].rows); T.prev[T.pk[i]] = v; marks[i].v = typeof v === 'number' && isFinite(v) ? v : 0; marks[i].empty = v == null; marks[i].tv = v; });
+    x.tc = null;
+  }
+  function rankOf(f, vs, p, ord) {
+    var me = num(vs[p]); if (me == null) return null;
+    var asc = ord ? /^asc/i.test(ord) : f === 'RANK_PERCENTILE', n = vs.map(num).filter(function (v) { return v != null; });
+    var better = n.filter(function (v) { return asc ? v < me : v > me; }).length, ties = n.filter(function (v) { return v === me; }).length;
+    if (f === 'RANK') return better + 1;
+    if (f === 'RANK_MODIFIED') return better + ties;
+    if (f === 'RANK_DENSE') { var seen = {}; n.forEach(function (v) { if (asc ? v < me : v > me) seen[v] = 1; }); return Object.keys(seen).length + 1; }
+    if (f === 'RANK_UNIQUE') { var before = 0; for (var j = 0; j < p; j++) if (num(vs[j]) === me) before++; return better + before + 1; }
+    return n.length > 1 ? (better + ties - 1) / (n.length - 1) : 1;   /* RANK_PERCENTILE */
+  }
+  function tableCalc(n, x, G) {
+    var T = x.tc || tcFrame([{ rows: G, key: [] }]), i = T.i, L = T.by[T.pk[i]], p = T.pos[i], f = n.fn, A = n.args;
+    var at = function (k, j) { var ck = k.id + ':' + j; if (!(ck in T.cache)) { var si = T.i; T.i = j; T.cache[ck] = ev(k, null, x, T.marks[j].rows); T.i = si; } return T.cache[ck]; };
+    var cnum = function (k, dflt) { if (!k) return dflt; var v = num(ev(k, null, x, G)); return v == null ? dflt : v; };
+    var over = function (k, a, b) { var out = []; for (var j = Math.max(0, p + a); j <= Math.min(L.length - 1, p + b); j++) out.push(at(k, L[j])); return out; };
+    if (f === 'INDEX') return p + 1;
+    if (f === 'SIZE') return L.length;
+    if (f === 'FIRST') return A.length ? at(A[0], L[0]) : -p;
+    if (f === 'LAST') return A.length ? at(A[0], L[L.length - 1]) : L.length - 1 - p;
+    if (f === 'LOOKUP') { var j = p + cnum(A[1], 0); return j >= 0 && j < L.length ? at(A[0], L[j]) : null; }
+    if (f === 'PREVIOUS_VALUE') return p > 0 && T.pk[i] in T.prev ? T.prev[T.pk[i]] : at(A[0], i);
+    if (f === 'TOTAL') return ev(A[0], null, x, [].concat.apply([], L.map(function (j2) { return T.marks[j2].rows; })));
+    if (/^RANK/.test(f)) return rankOf(f, L.map(function (j2) { return at(A[0], j2); }), p, A[1] ? String(ev(A[1], {}, x)) : '');
+    var m = /^(RUNNING|WINDOW)_(.+)$/.exec(f); if (!m) return null;
+    var two = /^(CORR|COVAR|COVARP)$/.test(m[2]), s = two || m[2] === 'PERCENTILE' ? 2 : 1;
+    var a = m[1] === 'RUNNING' ? -p : cnum(A[s], -p), b = m[1] === 'RUNNING' ? 0 : cnum(A[s + 1], L.length - 1 - p);
+    var v1 = over(A[0], a, b);
+    switch (m[2]) {
+      case 'SUM': case 'AVG': case 'MIN': case 'MAX': case 'MEDIAN': case 'COUNT': return AGG[m[2]](v1.map(function (v) { return v == null ? null : v; }));
+      case 'STDEV': var va = STAT.VAR(nums(v1)); return va == null ? null : Math.sqrt(va);
+      case 'STDEVP': var vp = STAT.VARP(nums(v1)); return vp == null ? null : Math.sqrt(vp);
+      case 'VAR': return STAT.VAR(nums(v1)); case 'VARP': return STAT.VARP(nums(v1));
+      case 'PERCENTILE': return STAT.PCT(nums(v1), ev(A[1], {}, x));
+      case 'CORR': return STAT.CORR(v1, over(A[1], a, b)); case 'COVAR': return STAT.COV(v1, over(A[1], a, b)); case 'COVARP': return STAT.COV(v1, over(A[1], a, b), true);
+    }
+    return null;
+  }
+  /* ---- DAX CALCULATE: the view's grain, less what ALL / ALLEXCEPT / a condition on a field / a time filter take away,
+     then the conditions. With nothing taken away it is simply the mark's own rows, filtered. Like { EXCLUDE }, a widened
+     grain reads the layer's rows, before the view's own quick filters. ---- */
+  function timeOf(f, d) { var fd = S.fieldOf(d, f); return fd && fd.kind === 'time'; }
+  function calcEval(n, x, G) {
+    var dims = (x.dims || []).slice(), base = G[0] || {}, conds = [], time = null, wide = false;
+    n.mods.forEach(function (m) {
+      if (m.k === 'allall') { dims = []; wide = true; }
+      else if (m.k === 'all') { dims = dims.filter(function (c) { return m.cols.indexOf(c) < 0; }); wide = true; }
+      else if (m.k === 'except') { dims = dims.filter(function (c) { return m.cols.indexOf(c) >= 0; }); wide = true; }
+      else if (m.k === 'keep') conds.push(m.c);
+      else if (m.k === 'cond') { conds.push(m.c); if (m.cols.some(function (c) { return dims.indexOf(c) >= 0; })) { dims = dims.filter(function (c) { return m.cols.indexOf(c) < 0; }); wide = true; } }
+      else { time = m; dims = dims.filter(function (c) { return c !== m.f && !timeOf(c, x.d); }); wide = true; }
+    });
+    var rows = G;
+    if (!wide) { if (conds.length) rows = rows.filter(function (rr) { return conds.every(function (c) { return truthy(ev(c, rr, x)); }); }); return ev(n.args[0], null, x, rows); }
+    var gk = dims.map(function (c) { return base[c]; }).join('\u0001'), vk = 'cv:' + n.id + ':' + dims.join(',') + ':' + gk;
+    if (time) { var seen = {}; G.forEach(function (r) { seen[r[time.f]] = 1; }); vk += ':' + Object.keys(seen).sort().join('|'); }
+    if (vk in x.lod) return x.lod[vk];   /* one answer per grain and dates, so the per-row column and every mark reuse it */
+    var ck = 'cx:' + n.id + ':' + dims.join(','), idx = x.lod[ck];
+    if (!idx) { idx = {}; (x.rows || G).forEach(function (rr) { if (!conds.every(function (c) { return truthy(ev(c, rr, x)); })) return; var k = dims.map(function (c) { return rr[c]; }).join('\u0001'); (idx[k] = idx[k] || []).push(rr); }); x.lod[ck] = idx; }
+    rows = idx[gk] || [];
+    if (time) rows = timeRows(time, rows, G, x);
+    return (x.lod[vk] = ev(n.args[0], null, x, rows));
+  }
+  function timeRows(m, rows, G, x) {
+    if (m.k === 'between' || m.k === 'inperiod') {   /* bounds worked out over the mark's rows (LASTDATE([month]) and the like) */
+      var b0 = dt(ev(m.from, G[0] || {}, x, G)), b1 = m.k === 'between' ? dt(ev(m.to, G[0] || {}, x, G)) : null, nn = m.k === 'inperiod' ? num(ev(m.n, G[0] || {}, x, G)) : 0;
+      if (m.k === 'inperiod') { if (!b0 || nn == null) return []; var e0 = addTo(m.part, nn, b0); b1 = nn < 0 ? b0 : e0; b0 = nn < 0 ? addTo('day', 1, e0) : b0; if (nn > 0) b1 = addTo('day', -1, e0); }
+      return rows.filter(function (r) { var d = dt(r[m.f]); return d && (!b0 || d >= b0) && (!b1 || d <= b1); });
+    }
+    var ds = G.map(function (r) { return dt(r[m.f]); }).filter(Boolean); if (!ds.length) return [];
+    var hi = new Date(Math.max.apply(null, ds)), lo = new Date(Math.min.apply(null, ds)), have = {}, per = {};
+    ds.forEach(function (d) { have[iso(d)] = 1; per[iso(trunc(m.part, d))] = 1; });
+    return rows.filter(function (r) { var d = dt(r[m.f]); if (!d) return false;
+      if (m.k === 'todate') return d >= trunc(m.part, hi) && d <= hi;
+      if (m.k === 'shift') return !!have[iso(addTo(m.part, -m.n, d))];
+      if (m.k === 'parallel') return !!per[iso(trunc(m.part, addTo(m.part, -m.n, d)))];
+      if (m.k === 'prev') return iso(trunc(m.part, d)) === iso(trunc(m.part, addTo(m.part, -1, lo)));
+      if (m.k === 'next') return iso(trunc(m.part, d)) === iso(trunc(m.part, addTo(m.part, 1, hi)));
+      return false; });
   }
   function lod(n, r, x) {
     var dims = n.dims.map(function (d) { return d.f; });
@@ -442,7 +781,11 @@
       f.otype = m.type || (f.kind === 'measure' || f.kind === 'geo' ? 'measure' : 'dimension'); f.detail_of = m.detail_of || ''; f.synonyms = m.synonyms || ''; f.certified = m.certified || ''; f.owner = m.owner || '';
     });
   }
-  function hasViewLod(calcs) { return calcs.some(function (c) { return /\{\s*(INCLUDE|EXCLUDE)/i.test(c.expr); }); }
+  var VIEWWORDS = null;   /* functions that read the view's grain: rows/functions.csv needs=view (CALCULATE, TOTALYTD, ISINSCOPE…) */
+  function hasViewLod(calcs) {
+    if (!VIEWWORDS) { var w = (R.functions || []).filter(function (f) { return f.needs === 'view'; }).map(function (f) { return f.name.replace(/\./g, '\\.'); }); VIEWWORDS = new RegExp('\\{\\s*(INCLUDE|EXCLUDE)' + (w.length ? '|\\b(' + w.join('|') + ')\\s*\\(' : ''), 'i'); }
+    return calcs.some(function (c) { return VIEWWORDS.test(c.expr); });
+  }
   function viewDims(st, calcs) {
     if (!hasViewLod(calcs) || !S.byId('viz', st.viz)) return [];
     var e = {}; try { e = S.fit(st.ds, st.viz, st.enc) || {}; } catch (er) { e = {}; }
@@ -462,7 +805,7 @@
     if (!BASE[d]) BASE[d] = S.D[d];
     applyMeta(d);
     var C = cust(), defs = { calcs: model('calcs'), bins: model('bins'), groups: model('groups'), sets: model('sets'), params: params(), mf: model('model_filters'), al: model('aliases'), h: model('hierarchies'), rel: model('relations'), meta: model('field_meta') };
-    var dims = viewDims(st, defs.calcs), sig = JSON.stringify([defs, C.names || {}, C.pv || {}, C.mfon || {}, SEM.role, dims, semOf(C).flips || {}, (ctxOn(srcOf(d)) || {}).id || '']);
+    var dims = viewDims(st, defs.calcs), sig = JSON.stringify([defs, C.names || {}, C.pv || {}, C.mfon || {}, SEM.role, dims, semOf(C).flips || {}, (ctxOn(srcOf(d)) || {}).id || '', KSREV]);
     if (LAST[d] && LAST[d].sig === sig) { S.D[d] = LAST[d].rows; X = LAST[d].X; return; }
     build(d, defs, dims, sig);
   }
@@ -529,7 +872,8 @@
       var meas = n.kind === 'measure';
       rows.forEach(function (r, i) { var v = vals[i]; r[n.id] = v == null ? (meas ? '' : '(none)') : meas ? num(v) : typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v); if (meas && r[n.id] == null) r[n.id] = ''; });
       var agg = n.row.agg || 'sum';
-      if (a) { agg = 'calc:' + d + ':' + n.id; S.hooks.aggs[agg] = function (G) { var v = ev(c.ast, null, x, G); return typeof v === 'number' ? v : 0; }; }
+      if (a) { agg = 'calc:' + d + ':' + n.id; S.hooks.aggs[agg] = function (G) { var v = ev(c.ast, null, x, G); return typeof v === 'number' ? v : 0; };
+        S.hooks.post = S.hooks.post || {}; if (c.tc) S.hooks.post[agg] = function (marks) { tcPass(c.ast, x, marks); }; else delete S.hooks.post[agg]; }   /* table calculations see every mark of the view */
       register(n, d, { kind: n.kind, agg: meas ? agg : '', format: n.row.format || '', source_field: 'calculated: ' + shown(n.row.expr, d), expr: n.row.expr, lv: c.lv });
     } else if (n.type === 'set') {
       var s = n.row, f = s.field, mem = {};

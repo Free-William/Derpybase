@@ -211,7 +211,7 @@ the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `dat
 | File | What its rows say |
 |---|---|
 | `rows/calcs.csv` | calculated fields: a formula with `[fields]`, IF/ELSEIF/CASE, functions, totals (aggregate level) and `{ FIXED / INCLUDE / EXCLUDE [dims] : total }` |
-| `rows/functions.csv` | the formula language's functions: group, level (row or total), how many values, signature, meaning, example. Autocomplete, the function list and the argument checks read it |
+| `rows/functions.csv` | the formula language's 314 functions: group, level (row, total, table calculation, filter), how many values, signature, meaning, example, and for about 100 of them a `body`: the function *is* that formula, with `$1`, `$2` for its values (`DIVIDE` is `IF ISNULL($2) OR $2 = 0 THEN $3 ELSE $1 / $2 END`). Autocomplete, the function list and the argument checks read it |
 | `rows/hierarchies.csv` | levels to drill down and up on every view (marks, shelves and the hierarchy's own header) |
 | `rows/groups.csv`, `rows/sets.csv`, `rows/bins.csv` | values grouped under a name; sets in or out (by hand, top N by a measure, a condition, or combined); bins of a measure |
 | `rows/params.csv` | parameters with controls in the Fields pane; a list parameter takes its list of values from a field (a prompt) |
@@ -224,6 +224,38 @@ the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `dat
 
 Order of operations: data source filters, the role's rows, context filters, then bins, groups, calculations and sets
 in dependency order, then predefined conditions, then aliases. A loop between calculations is named, not followed.
+
+## Calculated fields at Tableau and DAX parity
+
+One formula language reads both vendors' habits, so a Tableau calculation or a Power BI measure can be typed as people
+already write it:
+
+- **Tableau:** the whole function list except spatial, XPath, model extensions and pass-through SQL or scripts
+  (157 of 201 as Tableau has them, 5 partly), including table calculations across the marks (`RUNNING_SUM`,
+  `WINDOW_AVG(…, -2, 0)`, `LOOKUP`, `PREVIOUS_VALUE`, `TOTAL`, the five `RANK`s, `INDEX`, `SIZE`), addressed along the
+  view's first key with one partition per colour, in the order the bars are drawn.
+- **DAX:** `CALCULATE` with conditions (a condition on a field of the view replaces it, as in DAX), `ALL`,
+  `ALLEXCEPT`, `REMOVEFILTERS`, `KEEPFILTERS` and the time filters (`DATESYTD`, `SAMEPERIODLASTYEAR`, `PREVIOUSMONTH`,
+  `PARALLELPERIOD`, `DATEADD`, `DATESINPERIOD`, `DATESBETWEEN`), `TOTALYTD`, iterators (`SUMX(FILTER(table, test), …)`),
+  `DIVIDE`, `SWITCH(TRUE(), …)`, `VAR … RETURN`, `&`, `IN { }`, `Table[Column]` (another table's column goes through
+  `RELATED`), the visual calculations (`RUNNINGSUM`, `MOVINGAVERAGE`, `PREVIOUS`) and the DAX names of the rest
+  (203 of 363 DAX functions; most of the others return tables, which the view and the query panel make here, or are
+  financial and probability functions, not yet).
+- **Beyond both:** `KEYFLAG("gw-chf-now")` reads a key flag (rows/keysets-*.csv) on any table that carries its key, so a
+  fact on the tall side or a relative's stay in the network filters a measure on the star without a join:
+  `SUM(IIF(KEYFLAG("gw-chf-now"), [paid], 0)) / SUM(IIF(KEYFLAG("gw-chf-now"), [member_month], 0))`.
+
+Where a name means different things in the two tools, the shape of the call decides (`DATEDIFF(start, end, DAY)` is
+DAX's order, `DATEDIFF("day", start, end)` Tableau's; `REPLACE` with four values replaces by position). Misuse is
+refused in plain words (`ALL` outside `CALCULATE`, a row value in `RUNNING_SUM`, a total as a `CALCULATE` filter).
+
+`checks/formula_parity.csv` holds every Tableau function and the DAX functions by family, each with its status here
+(have, same name, partly, not yet, by design, not here) and why. `checks/formula_checks.csv` holds known answers;
+`python checks/formula_twin.py` is a second, independent reading of the language in Python that must give every one of
+them (data first, code last, never code alone), and checks the coverage rows point at real functions.
+`node test_formulas.js` gives the same answers in the browser, then checks totals, table calculations, `CALCULATE`,
+time intelligence, iterators and `KEYFLAG` on World and Gearwell views against the rows under each mark, and that every
+shipped measure (rows/measures-*.csv) compiles.
 
 ## Checks
 

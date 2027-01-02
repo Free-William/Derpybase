@@ -100,7 +100,7 @@
       holdsLoaded: Object.keys(holdsLoaded).filter(function (k) { return !!holdsChunkOf(k); }) };
   }
   var NS = 'http://www.w3.org/2000/svg';
-  var hooks = { aggs: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
+  var hooks = { aggs: {}, post: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
   var byId = function (t, id) { return R[t].filter(function (r) { return r.id === id; })[0]; };
   var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };   /* rows/rules.csv: one lookup for every module */
   /* a dataset's fields are what it contains (rel:in read backwards, SUITE_OBJ.follow); fields that are not shipped
@@ -188,7 +188,9 @@
   function agg(rows, keys, m, fn) {
     /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
        total, and the line and the table leave it out, as Tableau skips a null */
-    return group(rows, keys, m).map(function (o) { var x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
+    var out = group(rows, keys, m).map(function (o) { var x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
+    if (hooks.post && hooks.post[fn]) hooks.post[fn](out, keys);   /* table calculations in a formula (WINDOW_SUM, RANK, LOOKUP…) read every mark */
+    return out;
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -283,6 +285,9 @@
     if (c.calc) col = null;   /* a table calculation runs along the bars, so they are not stacked */
     if (!isT) sortBars(c, tot, dim, so);
     if (c.calc) c.calc.run(tot);   /* percent of total, running total, rank, difference, moving average: the values themselves change */
+    var tcx = !c.calc && hooks.post && hooks.post[fn], tcs = null;   /* a table calculation in the formula (RANK, RUNNING_SUM…) runs along the bars as drawn, one partition per colour */
+    if (tcx && col) { var ko = tot.map(function (t) { return t.key[0]; }); tcs = {}; var rk = agg(c.rows, [dim, col], m, fn).filter(function (o) { return ko.indexOf(o.key[0]) >= 0; }).sort(function (a, b) { return ko.indexOf(a.key[0]) - ko.indexOf(b.key[0]); }); tcx(rk); rk.forEach(function (o) { tcs[o.key[0] + '\u0001' + o.key[1]] = o; }); }
+    else if (tcx) tcx(tot);
     var keys = tot.map(function (t) { return t.key[0]; }), cats = col ? uniq(c.rows.map(function (r) { return r[col]; })) : [null];
     var gm = col && fn === 'mean' ? agg(c.rows, [dim, col], m, fn).map(function (t) { return t.v; }) : tot.map(function (t) { return t.v; }).concat(c.calc ? [0] : []);
     var bw = (c.W - c.L - c.Rm) / keys.length, y = scale(rng(c, ext(gm, true)), [c.H - c.B, c.T]);
@@ -293,7 +298,7 @@
       cats.forEach(function (ct, j) {
         var rs = c.rows.filter(function (r) { return r[dim] === k && (ct === null || r[col] === ct); });
         if (!rs.length) return;
-        var v = c.calc ? tot[i].v : agg(rs, [dim], m, fn)[0].v, grouped = col && fn === 'mean', gw = bw * .76 / cats.length;
+        var v = c.calc || (tcx && !col) ? tot[i].v : tcs ? (tcs[k + '\u0001' + ct] || { v: 0 }).v : agg(rs, [dim], m, fn)[0].v, grouped = col && fn === 'mean', gw = bw * .76 / cats.length;
         var y0 = y(grouped ? 0 : base), y1 = y(grouped ? v : base + v); if (!grouped) base += v;
         mark(el('rect', { x: c.L + bw * i + bw * .12 + (grouped ? gw * j : 0), width: grouped ? Math.max(.5, gw - 1) : bw * .76, y: Math.min(y0, y1), height: Math.abs(y0 - y1), fill: c.cat[j % c.cat.length], class: 'grow' }, g), c,
           { say: k + (ct !== null ? ', ' + ct : '') + ': ' + c.fy(v), filt: [dim, k], rows: rs, v: v, m: m, cat: ct === null ? undefined : ct });

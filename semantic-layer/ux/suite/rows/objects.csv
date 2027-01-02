@@ -330,7 +330,7 @@ spinoff:menu,columns,menu=^label|item|label|key|do|about,
 spinoff:looks,id,look:{id},
 spinoff:looks,columns,id|title=label|about|menu=menu_shape|ease|ms|vars,
 spinoff:functions,id,function:{name},
-spinoff:functions,columns,name|group=listed_under|level=works_at|min=args_min|max=args_max|sig|about|example,
+spinoff:functions,columns,name|group=listed_under|level=works_at|min=args_min|max=args_max|sig|about|example|body=defined_as|needs=reads_view,
 spinoff:number_formats,id,numformat:{id},
 spinoff:number_formats,columns,id|label|decimals|prefix|suffix|scale=scale_by|compact|thousands|about,
 spinoff:aggregations,id,aggregation:{id},
@@ -4481,9 +4481,9 @@ term:ms,meaning,how long the look's moves take,inferred
 term:ms,type,integer,inferred
 term:vars,meaning,the look's CSS variables,inferred
 term:vars,type,text,inferred
-term:works_at,meaning,"whether a function works on each row, on totals, or is syntax (was the column level in functions.csv)",inferred
+term:works_at,meaning,"whether a function works on each row, on totals, across the marks of the view (table), changes the rows a total reads (filter, modifier), or is syntax (was the column level in functions.csv)",inferred
 term:works_at,type,code,inferred
-term:works_at,allowed,row|agg|syntax,inferred
+term:works_at,allowed,row|agg|syntax|table|filter|modifier,inferred
 term:args_min,meaning,the fewest values a function takes,inferred
 term:args_min,type,integer,inferred
 term:args_max,meaning,the most values a function takes,inferred
@@ -4492,6 +4492,11 @@ term:sig,meaning,how a function is written,inferred
 term:sig,type,text,inferred
 term:example,meaning,an example of it in use,inferred
 term:example,type,text,inferred
+term:defined_as,meaning,"a function made of other functions: its formula, with $1, $2 … standing for the values it is given (rows, not code)",supplied
+term:defined_as,type,text,supplied
+term:reads_view,meaning,what else the function reads: view means the view's own grain (its dimensions),supplied
+term:reads_view,type,code,supplied
+term:reads_view,allowed,view,supplied
 term:decimals,meaning,digits after the point,inferred
 term:decimals,type,integer,inferred
 term:prefix,meaning,written before the number,inferred

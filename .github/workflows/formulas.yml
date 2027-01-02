@@ -1,0 +1,30 @@
+name: formulas (calculated fields at Tableau and DAX parity)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/suite/semantic.js", "semantic-layer/ux/suite/suite.js", "semantic-layer/ux/suite/rows/functions.csv", "semantic-layer/ux/suite/rows/measures-*.csv", "semantic-layer/ux/suite/rows/keysets-*.csv", "semantic-layer/ux/suite/checks/**", "semantic-layer/ux/suite/test_formulas.js", ".github/workflows/formulas.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/suite/semantic.js", "semantic-layer/ux/suite/rows/functions.csv", "semantic-layer/ux/suite/checks/**", ".github/workflows/formulas.yml"]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Python twin answers every known answer, and the coverage rows point at real functions
+        run: python semantic-layer/ux/suite/checks/formula_twin.py
+      - name: Build the suite's rows (the kernel gate admits the function rows)
+        run: python semantic-layer/ux/suite/build.py
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: The same known answers in the browser, then totals, table calculations, CALCULATE, time intelligence and KEYFLAG on real views
+        run: node semantic-layer/ux/suite/test_formulas.js

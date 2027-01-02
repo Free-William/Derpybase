@@ -1,0 +1,565 @@
+vendor,family,function,status,ours,note
+Tableau,,ABS,have,ABS,
+Tableau,,ACOS,have,ACOS,
+Tableau,,AND,have,AND,
+Tableau,,AREA,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,ASCII,have,ASCII,
+Tableau,,ASIN,have,ASIN,
+Tableau,,ATAN,have,ATAN,
+Tableau,,ATAN2,have,ATAN2,
+Tableau,,ATTR,have,ATTR,
+Tableau,,AVG,have,AVG,
+Tableau,,BUFFER,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,CASE,have,CASE,
+Tableau,,CEILING,have,CEILING,
+Tableau,,CHAR,have,CHAR,
+Tableau,,COLLECT,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,CONTAINS,have,CONTAINS,
+Tableau,,CORR,have,CORR,
+Tableau,,COS,have,COS,
+Tableau,,COT,have,COT,
+Tableau,,COUNT,have,COUNT,
+Tableau,,COUNTD,have,COUNTD,
+Tableau,,COVAR,have,COVAR,
+Tableau,,COVARP,have,COVARP,
+Tableau,,DATE,have,DATE,
+Tableau,,DATEADD,have,DATEADD,
+Tableau,,DATEDIFF,have,DATEDIFF,
+Tableau,,DATENAME,have,DATENAME,
+Tableau,,DATEPARSE,have,DATEPARSE,
+Tableau,,DATEPART,have,DATEPART,
+Tableau,,DATETIME,have,DATETIME,
+Tableau,,DATETRUNC,have,DATETRUNC,
+Tableau,,DAY,have,DAY,
+Tableau,,DEGREES,have,DEGREES,
+Tableau,,DISTANCE,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,DIV,have,DIV,
+Tableau,,DOMAIN,have,DOMAIN,
+Tableau,,ELSE,have,ELSE,
+Tableau,,ELSEIF,have,ELSEIF,
+Tableau,,END,have,END,
+Tableau,,ENDSWITH,have,ENDSWITH,
+Tableau,,EXCLUDE,have,EXCLUDE,
+Tableau,,EXP,have,EXP,
+Tableau,,FIND,have,FIND,
+Tableau,,FINDNTH,have,FINDNTH,
+Tableau,,FIRST,have,FIRST,
+Tableau,,FIXED,have,FIXED,
+Tableau,,FLOAT,have,FLOAT,
+Tableau,,FLOOR,have,FLOOR,
+Tableau,,FULLNAME,have,FULLNAME,
+Tableau,,GET_JSON_OBJECT,have,GET_JSON_OBJECT,
+Tableau,,GROUP_CONCAT,have,GROUP_CONCAT,
+Tableau,,HEXBINX,partly,HEXBINX,nearest centre on a unit hexagon lattice; not yet compared with Tableau's own output
+Tableau,,HEXBINY,partly,HEXBINY,nearest centre on a unit hexagon lattice; not yet compared with Tableau's own output
+Tableau,,HOST,have,HOST,
+Tableau,,IF,have,IF,
+Tableau,,IFNULL,have,IFNULL,
+Tableau,,IIF,have,IIF,
+Tableau,,IN,have,IN,
+Tableau,,INCLUDE,have,INCLUDE,
+Tableau,,INDEX,have,INDEX,
+Tableau,,INT,have,INT,
+Tableau,,INTERSECTS,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,ISDATE,have,ISDATE,
+Tableau,,ISFULLNAME,have,ISFULLNAME,
+Tableau,,ISMEMBEROF,have,ISMEMBEROF,
+Tableau,,ISNULL,have,ISNULL,
+Tableau,,ISOQUARTER,have,ISOQUARTER,
+Tableau,,ISOWEEK,have,ISOWEEK,
+Tableau,,ISOWEEKDAY,have,ISOWEEKDAY,
+Tableau,,ISOYEAR,have,ISOYEAR,
+Tableau,,ISUSERNAME,have,ISUSERNAME,
+Tableau,,LAST,have,LAST,
+Tableau,,LEFT,have,LEFT,
+Tableau,,LEN,have,LEN,
+Tableau,,LENGTH,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,LN,have,LN,
+Tableau,,LOG,have,LOG,
+Tableau,,LOG2,have,LOG2,
+Tableau,,LOOKUP,have,LOOKUP,
+Tableau,,LOWER,have,LOWER,
+Tableau,,LTRIM,have,LTRIM,
+Tableau,,LTRIM_THIS,have,LTRIM_THIS,
+Tableau,,MAKEDATE,have,MAKEDATE,
+Tableau,,MAKEDATETIME,have,MAKEDATETIME,
+Tableau,,MAKELINE,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,MAKEPOINT,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,MAKETIME,have,MAKETIME,
+Tableau,,MAX,have,MAX,
+Tableau,,MEDIAN,have,MEDIAN,
+Tableau,,MID,have,MID,
+Tableau,,MIN,have,MIN,
+Tableau,,MODEL_EXTENSION_BOOL,by design,,calls a model deployed outside; here a model proposes rows through the gate instead of answering inside a formula
+Tableau,,MODEL_EXTENSION_INT,by design,,calls a model deployed outside; here a model proposes rows through the gate instead of answering inside a formula
+Tableau,,MODEL_EXTENSION_REAL,by design,,calls a model deployed outside; here a model proposes rows through the gate instead of answering inside a formula
+Tableau,,MODEL_EXTENSION_STR,by design,,calls a model deployed outside; here a model proposes rows through the gate instead of answering inside a formula
+Tableau,,MODEL_PERCENTILE,partly,,"the analytics pane fits trend, forecast and clusters (semantic-layer/ux/viz/analytics); not yet as a formula"
+Tableau,,MODEL_QUANTILE,partly,,"the analytics pane fits trend, forecast and clusters (semantic-layer/ux/viz/analytics); not yet as a formula"
+Tableau,,MONTH,have,MONTH,
+Tableau,,NOT,have,NOT,
+Tableau,,NOW,have,NOW,
+Tableau,,OR,have,OR,
+Tableau,,OUTLINE,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,PARSE_URL,have,PARSE_URL,
+Tableau,,PARSE_URL_QUERY,have,PARSE_URL_QUERY,
+Tableau,,PERCENTILE,have,PERCENTILE,
+Tableau,,PI,have,PI,
+Tableau,,POWER,have,POWER,
+Tableau,,PREVIOUS_VALUE,have,PREVIOUS_VALUE,
+Tableau,,PROPER,have,PROPER,
+Tableau,,QUARTER,have,QUARTER,
+Tableau,,RADIANS,have,RADIANS,
+Tableau,,RANK,have,RANK,
+Tableau,,RANK_DENSE,have,RANK_DENSE,
+Tableau,,RANK_MODIFIED,have,RANK_MODIFIED,
+Tableau,,RANK_PERCENTILE,have,RANK_PERCENTILE,
+Tableau,,RANK_UNIQUE,have,RANK_UNIQUE,
+Tableau,,RAWSQL_BOOL,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQL_DATE,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQL_DATETIME,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQL_INT,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQL_REAL,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQL_SPATIAL,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQL_STR,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQLAGG_BOOL,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQLAGG_DATE,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQLAGG_DATETIME,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQLAGG_INT,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQLAGG_REAL,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,RAWSQLAGG_STR,by design,,"raw SQL goes to the host engine (DuckDB) through the query panel, not hidden inside a formula where the layer can't read it"
+Tableau,,REGEXP_EXTRACT,have,REGEXP_EXTRACT,
+Tableau,,REGEXP_EXTRACT_NTH,have,REGEXP_EXTRACT_NTH,
+Tableau,,REGEXP_MATCH,have,REGEXP_MATCH,
+Tableau,,REGEXP_REPLACE,have,REGEXP_REPLACE,
+Tableau,,REPLACE,have,REPLACE,
+Tableau,,RIGHT,have,RIGHT,
+Tableau,,ROUND,have,ROUND,
+Tableau,,RTRIM,have,RTRIM,
+Tableau,,RTRIM_THIS,have,RTRIM_THIS,
+Tableau,,RUNNING_AVG,have,RUNNING_AVG,
+Tableau,,RUNNING_COUNT,have,RUNNING_COUNT,
+Tableau,,RUNNING_MAX,have,RUNNING_MAX,
+Tableau,,RUNNING_MIN,have,RUNNING_MIN,
+Tableau,,RUNNING_SUM,have,RUNNING_SUM,
+Tableau,,SCRIPT_BOOL,by design,,no outside Python or R runs from a formula; the logic stays readable as rows
+Tableau,,SCRIPT_INT,by design,,no outside Python or R runs from a formula; the logic stays readable as rows
+Tableau,,SCRIPT_REAL,by design,,no outside Python or R runs from a formula; the logic stays readable as rows
+Tableau,,SCRIPT_STR,by design,,no outside Python or R runs from a formula; the logic stays readable as rows
+Tableau,,SHAPETYPE,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,SIGN,have,SIGN,
+Tableau,,SIN,have,SIN,
+Tableau,,SIZE,have,SIZE,
+Tableau,,SPACE,have,SPACE,
+Tableau,,SPLIT,have,SPLIT,
+Tableau,,SQRT,have,SQRT,
+Tableau,,SQUARE,have,SQUARE,
+Tableau,,STARTSWITH,have,STARTSWITH,
+Tableau,,STDEV,have,STDEV,
+Tableau,,STDEVP,have,STDEVP,
+Tableau,,STR,have,STR,
+Tableau,,SUM,have,SUM,
+Tableau,,TAN,have,TAN,
+Tableau,,THEN,have,THEN,
+Tableau,,TIMESTAMP_TO_USEC,have,TIMESTAMP_TO_USEC,
+Tableau,,TLD,have,TLD,
+Tableau,,TODAY,have,TODAY,
+Tableau,,TOTAL,have,TOTAL,
+Tableau,,TRIM,have,TRIM,
+Tableau,,UPPER,have,UPPER,
+Tableau,,USEC_TO_TIMESTAMP,have,USEC_TO_TIMESTAMP,
+Tableau,,USERDOMAIN,have,USERDOMAIN,
+Tableau,,USERNAME,have,USERNAME,
+Tableau,,USER_ATTRIBUTE,have,USER_ATTRIBUTE,
+Tableau,,USER_ATTRIBUTE_IN,partly,USER,"USER(""attr"") IN (""a"", ""b"") does the same"
+Tableau,,VALIDATE,not yet,,spatial: needs a geometry type in the layer (maps today draw from lat/long fields)
+Tableau,,VAR,have,VAR,
+Tableau,,VARP,have,VARP,
+Tableau,,WEEK,have,WEEK,
+Tableau,,WHEN,have,WHEN,
+Tableau,,WINDOW_AVG,have,WINDOW_AVG,
+Tableau,,WINDOW_CORR,have,WINDOW_CORR,
+Tableau,,WINDOW_COUNT,have,WINDOW_COUNT,
+Tableau,,WINDOW_COVAR,have,WINDOW_COVAR,
+Tableau,,WINDOW_COVARP,have,WINDOW_COVARP,
+Tableau,,WINDOW_MAX,have,WINDOW_MAX,
+Tableau,,WINDOW_MEDIAN,have,WINDOW_MEDIAN,
+Tableau,,WINDOW_MIN,have,WINDOW_MIN,
+Tableau,,WINDOW_PERCENTILE,have,WINDOW_PERCENTILE,
+Tableau,,WINDOW_STDEV,have,WINDOW_STDEV,
+Tableau,,WINDOW_STDEVP,have,WINDOW_STDEVP,
+Tableau,,WINDOW_SUM,have,WINDOW_SUM,
+Tableau,,WINDOW_VAR,have,WINDOW_VAR,
+Tableau,,WINDOW_VARP,have,WINDOW_VARP,
+Tableau,,XPATH_BOOLEAN,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,XPATH_DOUBLE,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,XPATH_FLOAT,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,XPATH_INT,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,XPATH_LONG,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,XPATH_SHORT,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,XPATH_STRING,not yet,,Hadoop Hive sources only in Tableau
+Tableau,,YEAR,have,YEAR,
+Tableau,,ZN,have,ZN,
+DAX,Aggregation,APPROXIMATEDISTINCTCOUNT,have,APPROXIMATEDISTINCTCOUNT,
+DAX,Aggregation,AVERAGE,have,AVERAGE,
+DAX,Aggregation,AVERAGEA,have,AVERAGEA,
+DAX,Aggregation,AVERAGEX,have,AVERAGEX,
+DAX,Aggregation,COUNT,have,COUNT,
+DAX,Aggregation,COUNTA,have,COUNTA,
+DAX,Aggregation,COUNTAX,have,COUNTAX,
+DAX,Aggregation,COUNTBLANK,have,COUNTBLANK,
+DAX,Aggregation,COUNTROWS,have,COUNTROWS,
+DAX,Aggregation,COUNTX,have,COUNTX,
+DAX,Aggregation,DISTINCTCOUNT,have,DISTINCTCOUNT,
+DAX,Aggregation,DISTINCTCOUNTNOBLANK,have,DISTINCTCOUNTNOBLANK,
+DAX,Aggregation,MAX,have,MAX,
+DAX,Aggregation,MAXA,have,MAXA,
+DAX,Aggregation,MAXX,have,MAXX,
+DAX,Aggregation,MIN,have,MIN,
+DAX,Aggregation,MINA,have,MINA,
+DAX,Aggregation,MINX,have,MINX,
+DAX,Aggregation,PRODUCT,have,PRODUCT,
+DAX,Aggregation,PRODUCTX,have,PRODUCTX,
+DAX,Aggregation,SUM,have,SUM,
+DAX,Aggregation,SUMX,have,SUMX,
+DAX,Date and time,CALENDAR,by design,,"returns a table; date parts come from DATETRUNC, DATEPART and the date field's hierarchy"
+DAX,Date and time,CALENDARAUTO,by design,,"returns a table; date parts come from DATETRUNC, DATEPART and the date field's hierarchy"
+DAX,Date and time,DATE,have,DATE,
+DAX,Date and time,DATEDIFF,same name,DATEDIFF,"DATEDIFF(start, end, DAY) is read in DAX order"
+DAX,Date and time,DATEVALUE,have,DATEVALUE,
+DAX,Date and time,DAY,have,DAY,
+DAX,Date and time,EDATE,have,EDATE,
+DAX,Date and time,EOMONTH,have,EOMONTH,
+DAX,Date and time,HOUR,have,HOUR,
+DAX,Date and time,MINUTE,have,MINUTE,
+DAX,Date and time,MONTH,have,MONTH,
+DAX,Date and time,NETWORKDAYS,have,NETWORKDAYS,
+DAX,Date and time,NOW,have,NOW,
+DAX,Date and time,QUARTER,have,QUARTER,
+DAX,Date and time,SECOND,have,SECOND,
+DAX,Date and time,TIME,have,TIME,
+DAX,Date and time,TIMEVALUE,have,TIMEVALUE,
+DAX,Date and time,TODAY,have,TODAY,
+DAX,Date and time,UTCNOW,have,UTCNOW,
+DAX,Date and time,UTCTODAY,have,UTCTODAY,
+DAX,Date and time,WEEKDAY,have,WEEKDAY,
+DAX,Date and time,WEEKNUM,have,WEEKNUM,
+DAX,Date and time,YEAR,have,YEAR,
+DAX,Date and time,YEARFRAC,have,YEARFRAC,
+DAX,Filter,ALL,have,ALL,
+DAX,Filter,ALLCROSSFILTERED,partly,ALL,treated as ALL
+DAX,Filter,ALLEXCEPT,have,ALLEXCEPT,
+DAX,Filter,ALLNOBLANKROW,have,ALLNOBLANKROW,
+DAX,Filter,ALLSELECTED,have,ALLSELECTED,
+DAX,Filter,CALCULATE,have,CALCULATE,"a widened grain reads the layer's rows before the view's own quick filters, as { EXCLUDE } does"
+DAX,Filter,CALCULATETABLE,by design,CALCULATE,returns a table; CALCULATE covers the value
+DAX,Filter,EARLIER,by design,,"iterators here read the row they are on, so there is no outer row to reach back to"
+DAX,Filter,EARLIEST,by design,,"iterators here read the row they are on, so there is no outer row to reach back to"
+DAX,Filter,FILTER,have,FILTER,
+DAX,Filter,INDEX,partly,INDEX,the window function's table form is not read; INDEX() gives the mark's place (as ROWNUMBER)
+DAX,Filter,KEEPFILTERS,have,KEEPFILTERS,
+DAX,Filter,LOOKUPVALUE,partly,LOOKUPVALUE,"through the relationship only (like RELATED), not any search column"
+DAX,Filter,MATCHBY,partly,,"addressing follows the view: along the first key, one partition per colour; not yet set in the formula"
+DAX,Filter,OFFSET,partly,LOOKUP,"LOOKUP(total, offset) reads the mark that far away"
+DAX,Filter,ORDERBY,partly,,"addressing follows the view: along the first key, one partition per colour; not yet set in the formula"
+DAX,Filter,PARTITIONBY,partly,,"addressing follows the view: along the first key, one partition per colour; not yet set in the formula"
+DAX,Filter,RANK,partly,RANK,the window function's table form is not read; RANK(total) or RANKX rank the marks
+DAX,Filter,REMOVEFILTERS,have,REMOVEFILTERS,
+DAX,Filter,ROWNUMBER,have,ROWNUMBER,
+DAX,Filter,SELECTEDVALUE,have,SELECTEDVALUE,
+DAX,Filter,WINDOW,partly,WINDOW_SUM,"WINDOW_SUM/AVG/… (total, start, end) cover the window"
+DAX,Information,COLUMNSTATISTICS,by design,,returns a table; the Source tab shows each field's statistics
+DAX,Information,CONTAINS,partly,CONTAINS,"the name is Tableau's CONTAINS(text, part); DAX's table form is not read"
+DAX,Information,CONTAINSROW,partly,IN,value IN (…) does the same for one value
+DAX,Information,CONTAINSSTRING,have,CONTAINSSTRING,
+DAX,Information,CONTAINSSTRINGEXACT,have,CONTAINSSTRINGEXACT,
+DAX,Information,CUSTOMDATA,not yet,,
+DAX,Information,HASONEFILTER,not yet,,reading the view's own quick filters from a formula is not wired yet
+DAX,Information,HASONEVALUE,have,HASONEVALUE,
+DAX,Information,ISAFTER,not yet,,
+DAX,Information,ISBLANK,have,ISBLANK,
+DAX,Information,ISCROSSFILTERED,not yet,,reading the view's own quick filters from a formula is not wired yet
+DAX,Information,ISEMPTY,partly,COUNTROWS,"COUNTROWS(FILTER(table, test)) = 0"
+DAX,Information,ISERROR,have,ISERROR,
+DAX,Information,ISEVEN,have,ISEVEN,
+DAX,Information,ISFILTERED,not yet,,reading the view's own quick filters from a formula is not wired yet
+DAX,Information,ISINSCOPE,have,ISINSCOPE,
+DAX,Information,ISLOGICAL,have,ISLOGICAL,
+DAX,Information,ISNONTEXT,have,ISNONTEXT,
+DAX,Information,ISNUMBER,have,ISNUMBER,
+DAX,Information,ISODD,have,ISODD,
+DAX,Information,ISONORAFTER,not yet,,
+DAX,Information,ISSELECTEDMEASURE,not yet,,calculation groups: none yet
+DAX,Information,ISSUBTOTAL,not yet,,
+DAX,Information,ISTEXT,have,ISTEXT,
+DAX,Information,NONVISUAL,not yet,,
+DAX,Information,SELECTEDMEASURE,not yet,,calculation groups: none yet
+DAX,Information,SELECTEDMEASUREFORMATSTRING,not yet,,calculation groups: none yet
+DAX,Information,SELECTEDMEASURENAME,not yet,,calculation groups: none yet
+DAX,Information,USERCULTURE,not yet,,
+DAX,Information,USERNAME,have,USERNAME,
+DAX,Information,USEROBJECTID,not yet,,
+DAX,Information,USERPRINCIPALNAME,have,USERPRINCIPALNAME,
+DAX,Logical,AND,have,AND,
+DAX,Logical,BITAND,have,BITAND,
+DAX,Logical,BITLSHIFT,have,BITLSHIFT,
+DAX,Logical,BITOR,have,BITOR,
+DAX,Logical,BITRSHIFT,have,BITRSHIFT,
+DAX,Logical,BITXOR,have,BITXOR,
+DAX,Logical,COALESCE,have,COALESCE,
+DAX,Logical,FALSE,have,FALSE,FALSE or FALSE()
+DAX,Logical,IF,have,IIF,"IF(test, then, else) is read as IIF"
+DAX,Logical,IF.EAGER,same name,IIF,"IF(test, then, else) is IIF; every branch is worked out anyway"
+DAX,Logical,IFERROR,have,IFERROR,
+DAX,Logical,NOT,have,NOT,
+DAX,Logical,OR,have,OR,
+DAX,Logical,SWITCH,have,SWITCH,
+DAX,Logical,TRUE,have,TRUE,TRUE or TRUE()
+DAX,Math and trig,ABS,have,ABS,
+DAX,Math and trig,ACOS,have,ACOS,
+DAX,Math and trig,ACOSH,have,ACOSH,
+DAX,Math and trig,ACOT,have,ACOT,
+DAX,Math and trig,ACOTH,have,ACOTH,
+DAX,Math and trig,ASIN,have,ASIN,
+DAX,Math and trig,ASINH,have,ASINH,
+DAX,Math and trig,ATAN,have,ATAN,
+DAX,Math and trig,ATANH,have,ATANH,
+DAX,Math and trig,CEILING,have,CEILING,
+DAX,Math and trig,COMBIN,have,COMBIN,
+DAX,Math and trig,COMBINA,have,COMBINA,
+DAX,Math and trig,CONVERT,partly,FLOAT,"FLOAT, INT, STR, DATE and DATETIME convert one way each"
+DAX,Math and trig,COS,have,COS,
+DAX,Math and trig,COSH,have,COSH,
+DAX,Math and trig,COT,have,COT,
+DAX,Math and trig,COTH,have,COTH,
+DAX,Math and trig,CURRENCY,have,CURRENCY,
+DAX,Math and trig,DEGREES,have,DEGREES,
+DAX,Math and trig,DIVIDE,have,DIVIDE,
+DAX,Math and trig,EVEN,have,EVEN,
+DAX,Math and trig,EXP,have,EXP,
+DAX,Math and trig,FACT,have,FACT,
+DAX,Math and trig,FLOOR,have,FLOOR,
+DAX,Math and trig,GCD,have,GCD,
+DAX,Math and trig,INT,have,INT,
+DAX,Math and trig,ISO.CEILING,have,ISO.CEILING,
+DAX,Math and trig,LCM,have,LCM,
+DAX,Math and trig,LN,have,LN,
+DAX,Math and trig,LOG,have,LOG,
+DAX,Math and trig,LOG10,have,LOG10,
+DAX,Math and trig,MOD,have,MOD,
+DAX,Math and trig,MROUND,have,MROUND,
+DAX,Math and trig,ODD,have,ODD,
+DAX,Math and trig,PI,have,PI,
+DAX,Math and trig,POWER,have,POWER,
+DAX,Math and trig,QUOTIENT,have,QUOTIENT,
+DAX,Math and trig,RADIANS,have,RADIANS,
+DAX,Math and trig,RAND,have,RAND,
+DAX,Math and trig,RANDBETWEEN,have,RANDBETWEEN,
+DAX,Math and trig,ROUND,have,ROUND,
+DAX,Math and trig,ROUNDDOWN,have,ROUNDDOWN,
+DAX,Math and trig,ROUNDUP,have,ROUNDUP,
+DAX,Math and trig,SIGN,have,SIGN,
+DAX,Math and trig,SIN,have,SIN,
+DAX,Math and trig,SINH,have,SINH,
+DAX,Math and trig,SQRT,have,SQRT,
+DAX,Math and trig,SQRTPI,have,SQRTPI,
+DAX,Math and trig,TAN,have,TAN,
+DAX,Math and trig,TANH,have,TANH,
+DAX,Math and trig,TRUNC,have,TRUNC,
+DAX,Statistical,BETA.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,BETA.INV,not yet,,probability distributions: none yet
+DAX,Statistical,CHISQ.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,CHISQ.DIST.RT,not yet,,probability distributions: none yet
+DAX,Statistical,CHISQ.INV,not yet,,probability distributions: none yet
+DAX,Statistical,CHISQ.INV.RT,not yet,,probability distributions: none yet
+DAX,Statistical,CONFIDENCE.NORM,not yet,,probability distributions: none yet
+DAX,Statistical,CONFIDENCE.T,not yet,,probability distributions: none yet
+DAX,Statistical,EXPON.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,GEOMEAN,have,GEOMEAN,
+DAX,Statistical,GEOMEANX,have,GEOMEANX,
+DAX,Statistical,LINEST,partly,,the analytics pane fits linear and other trends; not yet as a formula
+DAX,Statistical,LINESTX,partly,,the analytics pane fits linear and other trends; not yet as a formula
+DAX,Statistical,MEDIAN,have,MEDIAN,
+DAX,Statistical,MEDIANX,have,MEDIANX,
+DAX,Statistical,NORM.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,NORM.INV,not yet,,probability distributions: none yet
+DAX,Statistical,NORM.S.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,NORM.S.INV,not yet,,probability distributions: none yet
+DAX,Statistical,PERCENTILE.EXC,have,PERCENTILE.EXC,
+DAX,Statistical,PERCENTILE.INC,have,PERCENTILE.INC,
+DAX,Statistical,PERCENTILEX.EXC,have,PERCENTILEX.EXC,
+DAX,Statistical,PERCENTILEX.INC,have,PERCENTILEX.INC,
+DAX,Statistical,POISSON.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,RANK.EQ,partly,RANK,RANK(total) ranks the marks; RANK.EQ over a column is not read
+DAX,Statistical,RANKX,have,RANKX,
+DAX,Statistical,SAMPLE,by design,,returns a table
+DAX,Statistical,STDEV.P,have,STDEV.P,
+DAX,Statistical,STDEV.S,have,STDEV.S,
+DAX,Statistical,STDEVX.P,have,STDEVX.P,
+DAX,Statistical,STDEVX.S,have,STDEVX.S,
+DAX,Statistical,T.DIST,not yet,,probability distributions: none yet
+DAX,Statistical,T.DIST.2T,not yet,,probability distributions: none yet
+DAX,Statistical,T.DIST.RT,not yet,,probability distributions: none yet
+DAX,Statistical,T.INV,not yet,,probability distributions: none yet
+DAX,Statistical,T.INV.2T,not yet,,probability distributions: none yet
+DAX,Statistical,VAR.P,have,VAR.P,
+DAX,Statistical,VAR.S,have,VAR.S,
+DAX,Statistical,VARX.P,have,VARX.P,
+DAX,Statistical,VARX.S,have,VARX.S,
+DAX,Table manipulation,ADDCOLUMNS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,ADDMISSINGITEMS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,CROSSJOIN,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,CURRENTGROUP,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,DATATABLE,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,DETAILROWS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,DISTINCT,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,EXCEPT,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,FILTERS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,GENERATE,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,GENERATEALL,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,GENERATESERIES,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,GROUPBY,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,IGNORE,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,INTERSECT,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,NATURALINNERJOIN,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,NATURALLEFTOUTERJOIN,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,ROLLUP,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,ROLLUPADDISSUBTOTAL,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,ROLLUPGROUP,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,ROLLUPISSUBTOTAL,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,ROW,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,SELECTCOLUMNS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,SUBSTITUTEWITHINDEX,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,SUMMARIZE,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,SUMMARIZECOLUMNS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,TOPN,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,TREATAS,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,UNION,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Table manipulation,VALUES,by design,,"returns a table: here the view, the query panel and marts make tables, and a formula returns one value"
+DAX,Text,COMBINEVALUES,have,COMBINEVALUES,
+DAX,Text,CONCATENATE,have,CONCATENATE,
+DAX,Text,CONCATENATEX,have,CONCATENATEX,
+DAX,Text,EXACT,have,EXACT,
+DAX,Text,FIND,partly,SEARCH,"FIND here takes Tableau's order (text, part); DAX FIND(part, text) is SEARCH with the case kept: write FIND(text, part)"
+DAX,Text,FIXED,not here,FORMAT,"FIXED is Tableau's level-of-detail keyword here; FORMAT(x, ""#,##0.00"") gives the same text"
+DAX,Text,FORMAT,have,FORMAT,
+DAX,Text,LEFT,have,LEFT,
+DAX,Text,LEN,have,LEN,
+DAX,Text,LOWER,have,LOWER,
+DAX,Text,MID,have,MID,
+DAX,Text,REPLACE,same name,REPLACE,four values: DAX's replace by position; three: Tableau's
+DAX,Text,REPT,have,REPT,
+DAX,Text,RIGHT,have,RIGHT,
+DAX,Text,SEARCH,have,SEARCH,
+DAX,Text,SUBSTITUTE,have,SUBSTITUTE,
+DAX,Text,TRIM,have,TRIM,
+DAX,Text,UNICHAR,have,UNICHAR,
+DAX,Text,UNICODE,have,UNICODE,
+DAX,Text,UPPER,have,UPPER,
+DAX,Text,VALUE,have,VALUE,
+DAX,Time intelligence,CLOSINGBALANCEMONTH,not yet,,"CALCULATE(total, DATESBETWEEN(…)) covers a balance by hand"
+DAX,Time intelligence,CLOSINGBALANCEQUARTER,not yet,,"CALCULATE(total, DATESBETWEEN(…)) covers a balance by hand"
+DAX,Time intelligence,CLOSINGBALANCEYEAR,not yet,,"CALCULATE(total, DATESBETWEEN(…)) covers a balance by hand"
+DAX,Time intelligence,DATEADD,same name,DATEADD,"DATEADD(dates, n, MONTH): inside CALCULATE a time filter, elsewhere the date moved"
+DAX,Time intelligence,DATESBETWEEN,have,DATESBETWEEN,
+DAX,Time intelligence,DATESINPERIOD,have,DATESINPERIOD,
+DAX,Time intelligence,DATESMTD,have,DATESMTD,
+DAX,Time intelligence,DATESQTD,have,DATESQTD,
+DAX,Time intelligence,DATESYTD,have,DATESYTD,
+DAX,Time intelligence,ENDOFMONTH,have,ENDOFMONTH,
+DAX,Time intelligence,ENDOFQUARTER,have,ENDOFQUARTER,
+DAX,Time intelligence,ENDOFYEAR,have,ENDOFYEAR,
+DAX,Time intelligence,FIRSTDATE,have,FIRSTDATE,
+DAX,Time intelligence,FIRSTNONBLANK,not yet,,
+DAX,Time intelligence,FIRSTNONBLANKVALUE,not yet,,
+DAX,Time intelligence,LASTDATE,have,LASTDATE,
+DAX,Time intelligence,LASTNONBLANK,not yet,,
+DAX,Time intelligence,LASTNONBLANKVALUE,not yet,,
+DAX,Time intelligence,NEXTDAY,have,NEXTDAY,
+DAX,Time intelligence,NEXTMONTH,have,NEXTMONTH,
+DAX,Time intelligence,NEXTQUARTER,have,NEXTQUARTER,
+DAX,Time intelligence,NEXTYEAR,have,NEXTYEAR,
+DAX,Time intelligence,OPENINGBALANCEMONTH,not yet,,"CALCULATE(total, DATESBETWEEN(…)) covers a balance by hand"
+DAX,Time intelligence,OPENINGBALANCEQUARTER,not yet,,"CALCULATE(total, DATESBETWEEN(…)) covers a balance by hand"
+DAX,Time intelligence,OPENINGBALANCEYEAR,not yet,,"CALCULATE(total, DATESBETWEEN(…)) covers a balance by hand"
+DAX,Time intelligence,PARALLELPERIOD,have,PARALLELPERIOD,
+DAX,Time intelligence,PREVIOUSDAY,have,PREVIOUSDAY,
+DAX,Time intelligence,PREVIOUSMONTH,have,PREVIOUSMONTH,
+DAX,Time intelligence,PREVIOUSQUARTER,have,PREVIOUSQUARTER,
+DAX,Time intelligence,PREVIOUSYEAR,have,PREVIOUSYEAR,
+DAX,Time intelligence,SAMEPERIODLASTYEAR,have,SAMEPERIODLASTYEAR,
+DAX,Time intelligence,STARTOFMONTH,have,STARTOFMONTH,
+DAX,Time intelligence,STARTOFQUARTER,have,STARTOFQUARTER,
+DAX,Time intelligence,STARTOFYEAR,have,STARTOFYEAR,
+DAX,Time intelligence,TOTALMTD,have,TOTALMTD,
+DAX,Time intelligence,TOTALQTD,have,TOTALQTD,
+DAX,Time intelligence,TOTALYTD,have,TOTALYTD,
+DAX,Visual calculations,COLLAPSE,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,COLLAPSEALL,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,EXPAND,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,EXPANDALL,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,FIRST,same name,FIRST,FIRST(total) gives the first mark's total; FIRST() is Tableau's offset
+DAX,Visual calculations,ISATLEVEL,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,LAST,same name,LAST,LAST(total) gives the last mark's total
+DAX,Visual calculations,LOOKUP,partly,LOOKUP,"Tableau's LOOKUP(total, offset); the visual calculation's LOOKUP(total, field, value) is not read"
+DAX,Visual calculations,LOOKUPWITHTOTALS,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,MOVINGAVERAGE,have,MOVINGAVERAGE,
+DAX,Visual calculations,NEXT,have,NEXT,
+DAX,Visual calculations,PREVIOUS,have,PREVIOUS,
+DAX,Visual calculations,RANGE,not yet,,visual calculation hierarchy navigation: not yet
+DAX,Visual calculations,RUNNINGSUM,have,RUNNINGSUM,
+DAX,Relationship,CROSSFILTER,by design,,"the relationship in use is picked with a context (rows/contexts), not inside a formula"
+DAX,Relationship,RELATED,have,RELATED,
+DAX,Relationship,RELATEDTABLE,partly,RELATED,a table: COUNTROWS(RELATEDTABLE(…)) is not read yet; KEYFLAG and RELATED cover the usual questions
+DAX,Relationship,USERELATIONSHIP,by design,,"the relationship in use is picked with a context (rows/contexts), not inside a formula"
+DAX,Financial,ACCRINT,not yet,,financial functions: none yet
+DAX,Financial,ACCRINTM,not yet,,financial functions: none yet
+DAX,Financial,AMORDEGRC,not yet,,financial functions: none yet
+DAX,Financial,AMORLINC,not yet,,financial functions: none yet
+DAX,Financial,COUPDAYBS,not yet,,financial functions: none yet
+DAX,Financial,COUPDAYS,not yet,,financial functions: none yet
+DAX,Financial,COUPDAYSNC,not yet,,financial functions: none yet
+DAX,Financial,COUPNCD,not yet,,financial functions: none yet
+DAX,Financial,COUPNUM,not yet,,financial functions: none yet
+DAX,Financial,COUPPCD,not yet,,financial functions: none yet
+DAX,Financial,CUMIPMT,not yet,,financial functions: none yet
+DAX,Financial,CUMPRINC,not yet,,financial functions: none yet
+DAX,Financial,DB,not yet,,financial functions: none yet
+DAX,Financial,DDB,not yet,,financial functions: none yet
+DAX,Financial,DISC,not yet,,financial functions: none yet
+DAX,Financial,DOLLARDE,not yet,,financial functions: none yet
+DAX,Financial,DOLLARFR,not yet,,financial functions: none yet
+DAX,Financial,DURATION,not yet,,financial functions: none yet
+DAX,Financial,EFFECT,not yet,,financial functions: none yet
+DAX,Financial,FV,not yet,,financial functions: none yet
+DAX,Financial,INTRATE,not yet,,financial functions: none yet
+DAX,Financial,IPMT,not yet,,financial functions: none yet
+DAX,Financial,ISPMT,not yet,,financial functions: none yet
+DAX,Financial,MDURATION,not yet,,financial functions: none yet
+DAX,Financial,NOMINAL,not yet,,financial functions: none yet
+DAX,Financial,NPER,not yet,,financial functions: none yet
+DAX,Financial,ODDFPRICE,not yet,,financial functions: none yet
+DAX,Financial,ODDFYIELD,not yet,,financial functions: none yet
+DAX,Financial,ODDLPRICE,not yet,,financial functions: none yet
+DAX,Financial,ODDLYIELD,not yet,,financial functions: none yet
+DAX,Financial,PDURATION,not yet,,financial functions: none yet
+DAX,Financial,PMT,not yet,,financial functions: none yet
+DAX,Financial,PPMT,not yet,,financial functions: none yet
+DAX,Financial,PRICE,not yet,,financial functions: none yet
+DAX,Financial,PRICEDISC,not yet,,financial functions: none yet
+DAX,Financial,PRICEMAT,not yet,,financial functions: none yet
+DAX,Financial,PV,not yet,,financial functions: none yet
+DAX,Financial,RATE,not yet,,financial functions: none yet
+DAX,Financial,RECEIVED,not yet,,financial functions: none yet
+DAX,Financial,RRI,not yet,,financial functions: none yet
+DAX,Financial,SLN,not yet,,financial functions: none yet
+DAX,Financial,SYD,not yet,,financial functions: none yet
+DAX,Financial,TBILLEQ,not yet,,financial functions: none yet
+DAX,Financial,TBILLPRICE,not yet,,financial functions: none yet
+DAX,Financial,TBILLYIELD,not yet,,financial functions: none yet
+DAX,Financial,VDB,not yet,,financial functions: none yet
+DAX,Financial,XIRR,not yet,,financial functions: none yet
+DAX,Financial,XNPV,not yet,,financial functions: none yet
+DAX,Financial,YIELD,not yet,,financial functions: none yet
+DAX,Financial,YIELDDISC,not yet,,financial functions: none yet
+DAX,Financial,YIELDMAT,not yet,,financial functions: none yet

@@ -2569,6 +2569,7 @@ at,kind,ref,title
 2026-12-28T12:01:49Z,pr,pr:71,B35: b35-room-buffers on current booking stack
 2026-12-28T12:25:05Z,pr,pr:72,"Studio says ""Saved"" only when the browser kept the workbook (B41)"
 2026-12-28T12:29:34Z,pr,pr:73,Land eight approved Derpish fixes in one run
+2026-12-28T12:34:53Z,fork,fork:b35-inlet-cost,Which inlet rule should be the default?
 2026-12-28T12:54:53Z,pr,pr:74,B35 Hold text inputs as 'not a number: <value>' in plus and all number-input words (rebuild of PR 42 on 98ee0978)
 2026-12-28T13:04:03Z,pr,pr:75,"B35 Record 1,800 fragmented diary preview checks across three engines"
 2026-12-28T13:04:23Z,pr,pr:76,B35 Keep fixed inlet and save today's demand rule with switching costs

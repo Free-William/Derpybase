@@ -1,0 +1,4 @@
+scope,method,firstLabels,maxReplyBits,mixedHistories,hiddenTies,outcome
+through4,receive without reply,7,0,143484,73604,data
+through4,decide with localClass,7,4,143484,0,kept
+through4,exact.csv one way,49,0,0,0,data

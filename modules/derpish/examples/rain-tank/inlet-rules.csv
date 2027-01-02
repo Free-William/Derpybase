@@ -1,0 +1,10 @@
+key,meaning
+default,Use the same inlet both days
+today,Choose the inlet with less unmet demand given current rain and draws. Break ties toward A initially and stay on later ties.
+hindsight,Minimize total unmet units plus switch cost across AA AB BA BB after both days are known
+switch_price,Equivalent unmet units per inlet change with free initial selection
+switches,Count actual changes for today only. Hindsight ties do not select a unique schedule.
+comparison,Lower cost wins against the cheaper of AA and BB in hindsight
+grid,Each capacity 1 or 2 with all legal openings and each daily rain and draw independently 0 through 2
+evidence,2026-12-28-b35-inlet-cost-codex-beast.cases.csv from cascade replay at 174919c2
+horizon,Keep minimax regret as the worked example when a horizon is given

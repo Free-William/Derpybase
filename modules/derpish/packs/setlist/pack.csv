@@ -1,0 +1,6 @@
+key,value
+name,setlist
+version,1
+scope,music/groovy
+needs,music|tables
+says,Check the running order and playing time of a live set.

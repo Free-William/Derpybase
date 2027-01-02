@@ -1,0 +1,9 @@
+arm,primary,how,why
+detectors,no,context.py detect FILE (detectors column),the cheap first pass; never routed a no-pack ask on sets 1 and 2
+card,no,context.py detect FILE (card column),Savant's word-overlap score
+word-vectors,no,meaning/route.py score FILE (detectors_then_router),spaCy arm kept as data
+nomic,no,meaning/ollama_route.py embed nomic-embed-text FILE (model column),settings frozen in 84315fdf
+qwen,no,meaning/ollama_route.py choose qwen3.5:4b FILE (model column),27 of 38 on blind set 2
+detectors then qwen,no,ollama_route.py choose output (detectors_then_model column),the precedence PR 159 shipped with; lost four Qwen pairs on set 2
+detectors plus qwen,yes,ollama_route.py combine (union of detector and Qwen picks),"chosen on blind set 2 (27 of 38, ties Qwen alone, keeps detector hits); set 3 is written by Qwen, so Qwen arms may be favoured: nomic and detectors are the cross-family checks"
+result,,"blind set 3: detectors 12, card 14, detectors then card 17, word vectors 12, nomic 23, qwen 24, detectors then qwen 23, detectors plus qwen 23 (primary)",scored after the plan was committed at ef95033b

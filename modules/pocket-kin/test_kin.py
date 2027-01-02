@@ -3,6 +3,8 @@
 """Tests for pocket kin: the rows hang together, packs fit their tier, the blind scorer names members that differ
 and refuses to name ones that don't, and the Hearth exchange scores verdicts and shape apart."""
 import json, os, re, tempfile, unittest
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kin, proof
 
 
@@ -297,3 +299,67 @@ class Referee(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModelCall(unittest.TestCase):
+    """audit3 CW-P1-3 / AG-P0-3: kin.chat used to send max_tokens 200 with no thinking control and never read why a
+    reply ended, so a thinking model cut off at the cap scored as a wrong answer."""
+
+    def serve(self, reply):
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        seen = []
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                data = json.dumps(reply).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return "http://127.0.0.1:%d/v1" % srv.server_port, seen
+
+    def test_thinking_off_and_the_cap_are_rows_and_are_sent(self):
+        call = {r["key"]: r["value"] for r in kin.R("model-call")}
+        self.assertEqual(call["thinking"], "off")
+        base, seen = self.serve({"choices": [{"message": {"content": "CONFIRM. okay"}, "finish_reason": "stop"}],
+                                 "usage": {"completion_tokens": 3}})
+        r = kin.chat(base, "qwen3.5:0.8b", [{"role": "user", "content": "hi"}])
+        self.assertEqual(seen[0]["max_tokens"], int(call["max_tokens"]))
+        self.assertEqual(seen[0]["reasoning_effort"], "none")                       # Ollama's /v1
+        self.assertIs(seen[0]["chat_template_kwargs"]["enable_thinking"], False)   # llama-server
+        self.assertEqual((r, r.finish, r.tokens, r.cut), ("CONFIRM. okay", "stop", 3, False))
+
+    def test_a_cut_off_is_not_a_wrong_answer(self):
+        base, _ = self.serve({"choices": [{"message": {"content": "<think>The handoff says"}, "finish_reason": "length"}],
+                              "usage": {"completion_tokens": 400}})
+        r = kin.chat(base, "qwen3.5:0.8b", [{"role": "user", "content": "hi"}])
+        self.assertEqual(r, "")          # an unclosed think block is thinking, not an answer
+        self.assertTrue(r.cut)
+        got = kin.score_hearth([{"member": "ember-pocket", "want": "confirm", "reply": r, "finish": r.finish},
+                                {"member": "ember-pocket", "want": "confirm", "reply": "CONFIRM.", "finish": "stop"},
+                                {"member": "ember-pocket", "want": "confirm", "reply": "CORRECT.", "finish": "stop"}])[0]
+        self.assertEqual((got["handoffs"], got["H1_right"], got["H1_cut"], got["H1_wrong"]), (3, 1, 1, 1))
+
+    def test_think_is_stripped_closed_unclosed_or_opened_by_the_template(self):
+        self.assertEqual(kin.strip_think("<think>x</think>\nCONFIRM."), "CONFIRM.")
+        self.assertEqual(kin.strip_think("so I think</think>CONFIRM."), "CONFIRM.")
+        self.assertEqual(kin.strip_think("CONFIRM.<think>but wait"), "CONFIRM.")
+
+
+class Sft(unittest.TestCase):
+    def test_who_are_you_is_the_member_not_its_instructions(self):
+        # AG-P2-1: persona().split(" Speak plain") never split, so the whole system prompt trained as the reply
+        who = kin.sft("patch-pocket")[0]["messages"][1]["content"]
+        self.assertTrue(who.startswith("You are patch-pocket"))
+        self.assertNotIn("Never a parody", who)
+        self.assertNotIn("Your habit", who)

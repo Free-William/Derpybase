@@ -1,0 +1,131 @@
+id,expr,expect,why
+K001,"ABS(-2.5)",2.5,core
+K002,"ROUND(2.345, 2)",2.35,core
+K003,"FLOOR(7.9) + CEILING(7.1)",15,core
+K004,"CEILING(7, 5)",10,DAX significance
+K005,"FLOOR(7, 5)",5,DAX significance
+K006,"POWER(2, 10)",1024,core
+K007,"LOG(1000)",3,core
+K008,"LOG2(8)",3,body row
+K009,"LOG10(100)",2,body row
+K010,"ROUND(SIN(PI() / 2), 6)",1,trigonometry
+K011,"ROUND(COS(0), 6)",1,trigonometry
+K012,"ROUND(TAN(PI() / 4), 6)",1,trigonometry
+K013,"ROUND(DEGREES(PI()), 6)",180,trigonometry
+K014,"ROUND(RADIANS(180) - PI(), 9)",0,trigonometry
+K015,"ROUND(DEGREES(ATAN2(1, 1)), 6)",45,trigonometry
+K016,"ROUND(COT(PI() / 4), 6)",1,trigonometry
+K017,"SIGN(-4) + SIGN(0) + SIGN(9)",0,numbers
+K018,"DIV(7, 2)",3,numbers
+K019,"DIV(-7, 2)",-3,Tableau truncates towards zero
+K020,"MOD(-7, 3)",2,DAX sign of the divisor
+K021,"-7 % 3",-1,Tableau sign of the dividend
+K022,"SQUARE(3)",9,numbers
+K023,"TRUNC(2.78, 1)",2.7,numbers
+K024,"ROUNDUP(2.21, 1)",2.3,numbers
+K025,"ROUNDDOWN(2.29, 1)",2.2,numbers
+K026,"MROUND(17, 5)",15,numbers
+K027,"GCD(12, 18)",6,numbers
+K028,"LCM(4, 6)",12,body row
+K029,"QUOTIENT(7, 2)",3,body row
+K030,"EVEN(3.2)",4,body row
+K031,"ODD(2.5)",3,body row
+K032,"ISEVEN(4) AND ISODD(3)",true,body row
+K033,"FACT(5)",120,numbers
+K034,"DIVIDE(10, 4)",2.5,body row
+K035,"DIVIDE(10, 0)",null,body row: nothing when b is 0
+K036,"DIVIDE(10, 0, -1)",-1,body row: the otherwise value
+K037,"CURRENCY(1.234567)",1.2346,body row
+K038,"VALUE(""12.5"") + 1",13.5,body row
+K039,"ZN(NULL) + 1",1,core
+K040,"IFNULL(NULL, 7)",7,core
+K041,"IIF(1 > 2, ""yes"", ""no"")",no,core
+K042,"IIF(1 > 2, ""yes"")",null,IIF without else
+K043,"IF(1 < 2, ""yes"", ""no"")",yes,DAX IF is IIF
+K044,"COALESCE(NULL, NULL, 3)",3,logic
+K045,"SWITCH(""b"", ""a"", 1, ""b"", 2, 0)",2,logic
+K046,"SWITCH(""z"", ""a"", 1, ""b"", 2, 0)",0,logic: else
+K047,"SWITCH(TRUE(), 1 > 2, ""one"", 3 > 2, ""two"", ""none"")",two,logic: SWITCH(TRUE())
+K048,"IFERROR(1 / 0, 9)",9,logic
+K049,"ISBLANK(BLANK())",true,body row
+K050,"ISNUMBER(3) AND ISTEXT(""a"") AND ISLOGICAL(1 = 1)",true,logic
+K051,"ISNONTEXT(3)",true,body row
+K052,"AND(1 < 2, OR(1 > 2, 2 > 1))",true,body rows
+K053,"NOT(1 > 2)",true,body row
+K054,"""b"" IN (""a"", ""b"")",true,IN
+K055,"3 IN { 1, 2 }",false,IN with DAX braces
+K056,"""x"" & 1 & BLANK()",x1,DAX &
+K057,"VAR a = 2 VAR b = a * 3 RETURN a + b",8,DAX VAR RETURN
+K058,"FIND(""Finland"", ""land"")",4,text
+K059,"FIND(""Chad"", ""x"")",0,text
+K060,"FINDNTH(""a-b-c"", ""-"", 2)",4,text
+K061,"SEARCH(""LAND"", ""Finland"")",4,text
+K062,"SPLIT(""a-b-c"", ""-"", 2)",b,text
+K063,"SPLIT(""a-b-c"", ""-"", -1)",c,text
+K064,"LEN(SPACE(3))",3,text
+K065,"REPT(""ab"", 3)",ababab,text
+K066,"ASCII(""A"")",65,text
+K067,"CHAR(66)",B,text
+K068,"UNICODE(""a"") + 0",97,body row
+K069,"UNICHAR(67)",C,body row
+K070,"LTRIM(""  x "") & ""|""",x |,text
+K071,"RTRIM(""  x "") & ""|""",  x|,text
+K072,"LTRIM_THIS(""--x"", ""-"")",x,text
+K073,"RTRIM_THIS(""x--"", ""-"")",x,text
+K074,"PROPER(""PRODUCT name"")",Product Name,text (Tableau's example)
+K075,"PROPER(""darcy-mae"")",Darcy-Mae,text (Tableau's example)
+K076,"EXACT(""a"", ""A"")",false,text
+K077,"CONCAT(""a"", NULL, 1)",a1,text
+K078,"CONCATENATE(""a"", ""b"")",ab,body row
+K079,"SUBSTITUTE(""banana"", ""an"", ""AN"")",bANANa,body row
+K080,"CONTAINSSTRING(""Finland"", ""LAND"")",true,body row
+K081,"CONTAINSSTRINGEXACT(""Finland"", ""LAND"")",false,body row
+K082,"FORMAT(0.256, ""0.0%"")",25.6%,text
+K083,"FORMAT(1234567.891, ""#,##0.00"")","1,234,567.89",text
+K084,"FORMAT(""2026-03-09"", ""mmm yyyy"")",Mar 2026,text
+K085,"REGEXP_MATCH(""Sudan"", ""^S"")",true,regex
+K086,"REGEXP_EXTRACT(""id-42"", ""(\d+)"")","""42""",regex
+K087,"REGEXP_EXTRACT_NTH(""a1b2"", ""(\w)(\d)"", 2)","""1""",regex
+K088,"REGEXP_REPLACE(""a1b2"", ""\d"", ""#"")",a#b#,regex
+K089,"PARSE_URL(""https://a.org/x?y=1"", ""HOST"")",a.org,url
+K090,"PARSE_URL_QUERY(""https://a.org/x?y=1&z=2"", ""z"")","""2""",url
+K091,"HOST(""https://www.a.org/x"")",www.a.org,url
+K092,"DOMAIN(""https://www.a.org/x"")",a.org,body row
+K093,"TLD(""https://www.a.org/x"")",org,body row
+K094,"GET_JSON_OBJECT('{""a"":{""b"":2}}', ""$.a.b"")",2,json
+K095,"QUARTER(""2021-08-23"")",3,body row
+K096,"WEEKDAY(""2021-08-23"")",2,body row (Sunday is 1)
+K097,"ISOYEAR(""2021-01-01"")",2020,ISO week dates
+K098,"ISOWEEK(""2021-01-04"")",1,ISO week dates
+K099,"ISOWEEKDAY(""2021-01-03"")",7,ISO week dates
+K100,"DATE(2026, 3, 1)",2026-03-01,DAX DATE(y m d)
+K101,"DATE(""2026-03-01"")",2026-03-01,Tableau DATE(value)
+K102,"DATETIME(""2026-03-01 08:30"")",2026-03-01 08:30:00,dates
+K103,"DATEVALUE(""2026-03-01"")",2026-03-01,body row
+K104,"DATEPARSE(""dd/MM/yyyy"", ""31/01/2026"")",2026-01-31,dates
+K105,"DATEPARSE(""MMM d, yyyy"", ""Mar 9, 2026"")",2026-03-09,dates
+K106,"MAKEDATETIME(""2026-01-31"", ""08:30:00"")",2026-01-31 08:30:00,dates
+K107,"MAKETIME(8, 5, 0)",08:05:00,dates
+K108,"TIME(8, 5, 0)",08:05:00,body row
+K109,"HOUR(""2026-01-31 08:30:05"") + MINUTE(""2026-01-31 08:30:05"") + SECOND(""2026-01-31 08:30:05"")",43,dates
+K110,"EOMONTH(""2026-01-15"", 1)",2026-02-28,dates
+K111,"EDATE(""2026-01-15"", 2)",2026-03-15,body row
+K112,"ROUND(YEARFRAC(""2020-01-01"", ""2026-01-01""), 2)",6,body row
+K113,"DATEDIFF(""2021-08-23"", ""2021-09-23"", DAY)",31,DAX DATEDIFF argument order
+K114,"DATEADD(""2021-08-23"", 1, MONTH)",2021-09-23,DAX DATEADD argument order outside CALCULATE
+K115,"ISDATE(""2026-02-10"") AND NOT ISDATE(""soon"")",true,dates
+K116,"TIMESTAMP_TO_USEC(""1970-01-02"")",86400000000,dates
+K117,"USEC_TO_TIMESTAMP(86400000000)",1970-01-02 00:00:00,dates
+K118,"/* a comment */ 1 + 1 // and another",2,syntax
+K119,"ROUND(SINH(1) - (EXP(1) - EXP(-1)) / 2, 9)",0,hyperbolic
+K120,"COMBIN(5, 2)",10,body row
+K121,"COMBINA(4, 3)",20,body row
+K122,"BITAND(12, 10)",8,bits
+K123,"BITOR(12, 10) + BITXOR(12, 10)",20,bits
+K124,"BITLSHIFT(1, 3) + BITRSHIFT(8, 3)",9,bits
+K125,"COMBINEVALUES(""-"", ""a"", 2)",a-2,text
+K126,"REPLACE(""abcdef"", 2, 3, ""X"")",aXef,DAX REPLACE by position
+K127,"REPLACE(""banana"", ""an"", ""_"")",b__a,Tableau REPLACE
+K128,"NETWORKDAYS(""2026-01-05"", ""2026-01-16"")",10,dates
+K129,"TIMEVALUE(""2026-01-31 08:30:05"")",08:30:05,body row
+K130,"ROUND(ACOTH(2), 9) = ROUND(0.5 * LN(3), 9)",true,body row

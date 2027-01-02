@@ -26,6 +26,7 @@ evidence-panel,check,1,A suite that guards master guards each frozen copy too (s
 feel-library,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 fleet,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 forks,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+formulas,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 gate,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 geometry,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 get-derpy,check,1,A suite that guards master guards each frozen copy too (stress row S1)

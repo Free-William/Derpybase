@@ -56,27 +56,31 @@ def verdict(got, want):
 
 def score(path, out=None):
     T = dl.Language()
-    asks = list(csv.DictReader(open(path, encoding="utf-8")))
-    sets = {"baseline": _baseline(T), "phrasings": dl.phrasings(T)}
-    rows, tally = [], {k: {} for k in list(sets) + ["pathway"]}
+    with open(path, encoding="utf-8", newline="") as f:
+        asks = list(csv.DictReader(f))
+    base_rows = _baseline(T)
+    rows, tally = [], {k: {} for k in ("baseline", "phrasings", "pathway")}
     for a in asks:
         rec = {"id": a["id"], "ask": a["ask"], "expect": a["expect"]}
-        for k, ph in sets.items():
-            v = verdict(read(T, a["ask"], ph), a["expect"])
-            rec[k] = v
-            tally[k][v] = tally[k].get(v, 0) + 1
-        # pathway: the same reading, but a slot that hides a filter, grouping, second measure or field is asked about
-        # (rows/signals.csv) instead of passed on as if it were one plain High step
+        v_base = verdict(read(T, a["ask"], base_rows), a["expect"])
+        rec["baseline"] = v_base
+        tally["baseline"][v_base] = tally["baseline"].get(v_base, 0) + 1
         p = dl.pathway(T, a["ask"])
-        v = rec["phrasings"]
-        if v in ("landed", "wrong") and len(p["reading"]) == 1 and p["unclear"]:
+        v_ph = verdict({w for w, _, _ in p["reading"]}, a["expect"])
+        rec["phrasings"] = v_ph
+        tally["phrasings"][v_ph] = tally["phrasings"].get(v_ph, 0) + 1
+        # pathway: the same reading, but any slot hiding a filter, grouping, second measure, field, vague cue, or
+        # multi-parse split is asked about instead of passed on as if it were one plain High step
+        v = v_ph
+        if v in ("landed", "wrong") and p["reading"] and p["unclear"]:
             v = "asked"
         rec["pathway"], rec["unclear"] = v, " / ".join(p["unclear"])
         tally["pathway"][v] = tally["pathway"].get(v, 0) + 1
         rows.append(rec)
     if out:
+        fields = list(rows[0]) if rows else ["id", "ask", "expect", "baseline", "phrasings", "pathway", "unclear"]
         with open(out, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
     n = len(asks)

@@ -45,6 +45,12 @@ BUS_DIR_NEWEST_RE = re.compile(r'\bnewest[- ]first\b', re.I)
 BUS_DIR_OLDEST_RE = re.compile(r'\boldest[- ]first\b', re.I)
 WITHHELD = '(title awaits a neutral rewrite)'
 THREAD_RE = re.compile(r'thread=cmsg_016xNmGAQMb4prbZVRNVYvsL(\w+)')
+# Pull request numbering restarted on 28 December 2026. Series 1 is every pull request opened before then (its
+# rows are frozen: that repository takes no new work); series 2 is this repository. A series-1 number is written
+# old-N wherever the two could be confused. Forks and notes dated before SERIES_2_FROM mean series 1.
+SERIES_2_FROM = '2026-12-28T01:00:00Z'
+CURRENT_REPO = 'Free-William/Derpybase'
+STALE_DAYS = 8  # rows older than this against the newest forks/process-log row fail check H10
 
 
 class Refused(Exception):
@@ -299,34 +305,82 @@ def reviews_of(n, repo='Free-William/Derpybase'):
     return len(rs), sum(1 for c in g(f'repos/{repo}/pulls/{n}/commits?per_page=100') if c['commit']['committer']['date'] > first)
 
 
-def pr_row(p, rules, names=None, ci=(0, 0), rev=(0, 0)):
+def pr_row(p, rules, names=None, ci=(0, 0), rev=(0, 0), series='2'):
     m = THREAD_RE.search(p.get('body') or '')
     t, bc, bp = cited(p.get('body'))
     title = p['title'] if not screen([p['title']], rules) else '(held)'
     if named([title], names):
         title = WITHHELD
-    return {'pr': p['number'], 'title': title, 'opened': p['created_at'], 'merged': p.get('merged_at') or '',
+    return {'series': series, 'pr': p['number'], 'title': title, 'opened': p['created_at'], 'merged': p.get('merged_at') or '',
             'closed': p.get('closed_at') or '', 'branch': clean_branch(p['head']['ref'], rules, names), 'thread': m.group(1) if m else '',
             'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp, 'ci_passed': ci[0], 'ci_failed': ci[1],
             'reviews': rev[0], 'commits_after_review': rev[1]}
 
 
-PR_HEAD = ['pr', 'title', 'opened', 'merged', 'closed', 'branch', 'thread', 'tests_cited',
+PR_HEAD = ['series', 'pr', 'title', 'opened', 'merged', 'closed', 'branch', 'thread', 'tests_cited',
            'breaks_caught', 'breaks_planted', 'ci_passed', 'ci_failed', 'reviews', 'commits_after_review']
 
 
-def fetch(rows=ROWS, repo='Free-William/Derpybase'):
-    rules, got, page = rd('screen', rows), [], 1
+def pr_ref(p):
+    """How a pull request is named in views: pr:N for this repository, old-pr:N for the first series."""
+    return ('pr:' if p.get('series', '2') == '2' else 'old-pr:') + str(p['pr'])
+
+
+def pr_label(p):
+    return str(p['pr']) if p.get('series', '2') == '2' else 'old-' + str(p['pr'])
+
+
+def list_prs(repo):
+    got, page = [], 1
     while True:
         out = subprocess.run(['gh', 'api', f'repos/{repo}/pulls?state=all&per_page=100&page={page}'],
                              capture_output=True, text=True, check=True).stdout
         batch = json.loads(out)
         got += batch
         if len(batch) < 100:
-            break
+            return got
         page += 1
-    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, sorted((pr_row(p, rules, rd('names', rows), ci_of(p['head']['sha']), reviews_of(p['number'])) for p in got), key=lambda r: r['pr']))
-    print(f'{len(got)} pull requests -> rows/prs.csv')
+
+
+def fetch(rows=ROWS, repo=CURRENT_REPO, series='2', workers=8, lister=None, ci=None, reviews=None):
+    """Refresh one series of rows/prs.csv from GitHub, keeping every other series as it is. Incremental: a pull
+    request already in the rows, merged or closed, with the same state on GitHub, keeps its row (closed pull
+    requests don't change), so a weekly refresh asks GitHub about open and new pull requests only."""
+    from concurrent.futures import ThreadPoolExecutor
+    lister, ci, reviews = lister or list_prs, ci or ci_of, reviews or (lambda n: reviews_of(n, repo))
+    rules, names = rd('screen', rows), rd('names', rows)
+    have = {(r.get('series') or '1', r['pr']): r for r in rd('prs', rows)}
+    got = lister(repo)
+
+    def row(p):
+        old = have.get((series, str(p['number'])))
+        if old and p.get('closed_at') and old['closed'] == p['closed_at'] and old['merged'] == (p.get('merged_at') or ''):
+            return old
+        return pr_row(p, rules, names, ci(p['head']['sha']), reviews(p['number']), series=series)
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        fresh = list(ex.map(row, got))
+    keep = [r for (s_, _), r in have.items() if s_ != series]
+    out = sorted(keep + fresh, key=lambda r: (r.get('series') or '1', int(r['pr'])))
+    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, out)
+    print(f'{len(got)} pull requests in series {series} ({sum(1 for r in fresh if (series, str(r["pr"])) not in have)} new) -> rows/prs.csv')
+
+
+def as_of(rows=ROWS):
+    """The newest ask and pull-request row: how current the history is."""
+    t = [a['asked_at'] for a in rd('asks', rows)] + [p['opened'] for p in rd('prs', rows)] + \
+        [p['merged'] for p in rd('prs', rows) if p['merged']]
+    return max(t) if t else ''
+
+
+def activity_since(day):
+    """Rows the team writes anyway (process log, decision forks) dated after day: proof work went on."""
+    n = 0
+    for rel, col in (('process-log/rows/changes.csv', 'date'), ('forks/rows/log.csv', 'at')):
+        path = os.path.join(REPO, 'modules', rel)
+        if os.path.exists(path):
+            with open(path, newline='', encoding='utf-8') as f:
+                n += sum(1 for r in csv.DictReader(f) if (r.get(col) or '')[:10] > day)
+    return n
 
 
 # ---- checks, approvals, corrections ----
@@ -427,6 +481,8 @@ def forks_by_pr():
         it = r['item']
         if r['attr'] == 'where' and it.startswith('fork:') and r['value'].startswith(('pr:', 'branch:')):
             ref = r['value'] if r['value'].startswith('pr:') else 'branch:' + clean_branch(r['value'][7:], names=names)
+            if ref.startswith('pr:') and r['at'] < SERIES_2_FROM:
+                ref = 'old-' + ref  # a fork noted before numbering restarted names a series-1 pull request
             where.setdefault(ref, set()).add(it)
         if it.startswith('option:') or (it.count('/') == 1 and r['attr'] == 'depth'):
             opts.setdefault(it.split('/')[0].replace('option:', 'fork:'), set()).add(it)
@@ -453,7 +509,7 @@ def action_rows(rows=ROWS):
         caught, planted = (int(best['breaks_caught'] or 0), int(best['breaks_planted'] or 0)) if best else (0, 0)
         ds = set()
         for p in ps:
-            ds |= where.get('pr:' + str(p['pr']), set()) | where.get('branch:' + p['branch'], set())
+            ds |= where.get(pr_ref(p), set()) | where.get('branch:' + p['branch'], set())
         decisions = len(ds)
         options = sum(int(next((o[2:] for o in opts.get(d, ()) if o.startswith('n:')), 0)) for d in ds)
         saved = sum(len([o for o in opts.get(d, ()) if not o.startswith('n:')]) for d in ds)
@@ -477,7 +533,7 @@ def action_rows(rows=ROWS):
                     'fork_decisions': decisions, 'fork_options': options, 'saved_options': saved,
                     'ci_passed': passed, 'ci_failed': failed,
                     'tests_cited': tests, 'breaks_caught': caught, 'breaks_planted': planted,
-                    'rigor': '; '.join(parts) or 'none cited', 'pr_list': ' '.join(str(p['pr']) for p in ps)})
+                    'rigor': '; '.join(parts) or 'none cited', 'pr_list': ' '.join(pr_label(p) for p in ps)})
     return out
 
 
@@ -494,9 +550,9 @@ def origin_rows(rows=ROWS):
     for a in rd('asks', rows):
         out.append({'at': a['asked_at'], 'kind': 'ask', 'ref': 'thread:' + a['thread'], 'title': a['title']})
     for p in rd('prs', rows):
-        out.append({'at': p['opened'], 'kind': 'pr', 'ref': 'pr:' + p['pr'], 'title': p['title']})
+        out.append({'at': p['opened'], 'kind': 'pr', 'ref': pr_ref(p), 'title': p['title']})
         if p['merged']:
-            out.append({'at': p['merged'], 'kind': 'merge', 'ref': 'pr:' + p['pr'], 'title': p['title']})
+            out.append({'at': p['merged'], 'kind': 'merge', 'ref': pr_ref(p), 'title': p['title']})
     pl = os.path.join(REPO, 'modules', 'process-log', 'rows', 'changes.csv')
     if os.path.exists(pl):
         with open(pl, newline='', encoding='utf-8') as f:
@@ -778,7 +834,7 @@ def build(rows=ROWS, views=VIEWS):
     links = [l for l in rd('links', rows) if l['from'] not in held_ids and l['to'] not in held_ids]
     data = {'ideas': ideas, 'actions': acts, 'links': links, 'families': rd('families', rows),
             'guide': rd('guide', rows), 'visits': rd('visits', rows), 'rules': rd('rules', rows),
-            'origins': origins, 'recover': recover_rows(rows, acts), 'example': rd('example', rows), 'nope': rd('nope', rows), 'friction': friction_rows(rows), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
+            'origins': origins, 'recover': recover_rows(rows, acts), 'example': rd('example', rows), 'nope': rd('nope', rows), 'friction': friction_rows(rows), 'summary': s, 'as_of': as_of(rows), 'held': held, 'states': states, 'checks': rd('checks', rows)}
     items_held = {k.split(':', 1)[1] for k, d in items.items() if d.get('state') == 'held'}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
@@ -795,6 +851,8 @@ def build(rows=ROWS, views=VIEWS):
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
           'the process log, decision forks and terrain.', '',
+          f'Asks and pull requests as of {as_of(rows)[:10]}. Pull request numbering restarted on 28 December 2026: '
+          'old-N names a pull request from before then, N one from after.', '',
           '## Our process is our hardening', '',
           'Very fast iterative prototyping, while hammering the foundation from practical angles that normal development '
           'processes miss. Everything is data, so nearly any change can be rolled back, and review effort goes to the '
@@ -1534,7 +1592,16 @@ def main(argv):
         elif cmd == 'asks':
             import_asks(args[0])
         elif cmd == 'fetch':
-            fetch()
+            # series 1 is frozen; a team box can still re-read it by naming its repository
+            if opt('--series') == '1':
+                fetch(repo=opt('--repo') or os.environ.get('DERPY_HISTORY_SERIES1_REPO', ''), series='1')
+            else:
+                fetch()
+        elif cmd == 'fresh':
+            a = as_of()
+            n = activity_since(a[:10])
+            print(f'asks and pull requests as of {a}; {n} process-log and fork rows written since')
+            return 1 if n and hours(a, now()) > STALE_DAYS * 24 else 0
         elif cmd == 'check':
             add_check(args[0], opt('--by'), opt('--family'), opt('--verdict'), opt('--note', ''))
         elif cmd == 'approve':

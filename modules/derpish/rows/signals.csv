@@ -8,6 +8,7 @@ who,filter,keep,"Which {before} count: only those who {after}?",The same as that
 which,filter,keep,"Which {before} count: only those which {after}?",The same as that.
 with,filter,keep,"Which {before} count: only those with {after}?",A with-phrase is a keep step.
 where,filter,keep,"Which {before} count: only those where {after}?",The same as that.
+whose,filter,keep,"Which {before} count: only those whose {after}?",Possessive relative clause is a keep step.
 before,filter,keep,"Which {before} count: only those before {after}?",A time bound is a keep step.
 after,filter,keep,"Which {before} count: only those after {after}?",A time bound is a keep step.
 greater than,filter,keep,"Which {before} count: only those greater than {after}?",A comparison is a keep step.

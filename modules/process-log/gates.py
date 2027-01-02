@@ -150,18 +150,13 @@ def changed_files(cwd=REPO, timeout=None):
 
 
 def path_situations(files, tree):
-    hits = []
-    for sid, s in tree.items():
-        pats = [p for p in s.get("paths", "").split("|") if p]
-        if any(fnmatch.fnmatch(f, p) or fnmatch.fnmatch(os.path.basename(f), p) for f in files for p in pats):
-            hits.append(sid)
-    beaten = {o for h in hits for o in tree[h].get("instead_of", "").split("|") if o}
-    return [h for h in hits if h not in beaten]
+    return pl.path_situations(files, tree)
 
 
 def live_situations(for_ids=(), task="", files=(), tree=None):
     tree = tree if tree is not None else pl.situations()
-    picked = [s for s in for_ids if s] + pl.match_task(task, tree) + path_situations(files, tree)
+    norm_for = [s.strip().lower() for s in for_ids if s and s.strip()]
+    picked = norm_for + pl.match_task(task, tree) + path_situations(files, tree)
     strange = [s for s in picked if s not in tree]
     if strange:
         raise ValueError("unknown situations: %s (known: %s)" % (", ".join(strange), ", ".join(tree)))

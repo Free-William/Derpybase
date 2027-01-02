@@ -492,5 +492,28 @@ class FailClosedGit(unittest.TestCase):
         self.assertTrue(seen and all(t == 180.0 for t in seen))
 
 
+
+class C57GateFixes(unittest.TestCase):
+    def test_authoring_with_screenshot_keeps_floor_but_capture_alone_does_not(self):
+        live = gates.live_situations((), "Build a new Studio menu and capture a screenshot", ())
+        self.assertIn("G17", [g["id"] for g in gates.plan("finish", live)["items"]])
+        self.assertNotIn("ux", gates.live_situations((), "Capture a screenshot of the menu", ()))
+
+    def test_png_alongside_ux_html_does_not_bypass_g17(self):
+        live = gates.live_situations((), "", ["apps/studio/index.html", "apps/studio/screenshot.png"])
+        self.assertIn("ux", live)
+        p = gates.plan("finish", live)
+        self.assertIn("G17", [g["id"] for g in p["items"]])
+
+    def test_g13_does_not_contradict_p75(self):
+        g13 = [g for g in gates.gate_rows() if g["id"] == "G13"][0]
+        self.assertNotIn("run python tools/regen_bundles.py", g13["item"].lower())
+        self.assertIn("P75", g13["item"])
+
+    def test_live_situations_normalizes_for_ids(self):
+        live = gates.live_situations((" UX ",), "", ())
+        self.assertIn("ux", live)
+
+
 if __name__ == "__main__":
     unittest.main()

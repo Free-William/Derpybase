@@ -1,5 +1,6 @@
 name: wreck (WebAssembly dashboard flex)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/wreck/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/pagekit/**", "modules/derpish/rows/lowering.csv", ".github/workflows/wreck.yml"]
   push:

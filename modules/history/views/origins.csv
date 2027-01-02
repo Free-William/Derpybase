@@ -2872,6 +2872,7 @@ at,kind,ref,title
 2026-12-31T23:12:21Z,pr,pr:237,"Regenerate the bundles on master, not in pull requests (P75)"
 2026-12-31T23:27:24Z,pr,pr:238,"Groovy, the whole DAW: a Brain Carnival ride (stages 1-3, walkthrough format, P75/P76)"
 2026-12-31T23:50:45Z,pr,pr:239,"Bring your layer: do the work here, keep it in your tool, plus the free plugin"
+2027-01-01,rule,process:71 P79,"New: stable releases beside ongoing testing. Master stays the edge channel; a release freezes a copy on release/vYYYY.MM.N, runs every check suite on it, soaks "
 2027-01-01T00:20:21Z,merge,pr:194,Process flows: fix B13 + B24
 2027-01-01T00:21:01Z,merge,pr:239,"Bring your layer: do the work here, keep it in your tool, plus the free plugin"
 2027-01-01T00:23:23Z,pr,pr:240,C86 B43: drop an exact repeated header before the row count

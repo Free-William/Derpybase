@@ -1,0 +1,11 @@
+id,question,option,outcome,why
+F1,version names,calendar vYYYY.MM.N,kept,"Says how old a release is at a glance; parts keep their own semver (kernel v0.3.9) inside the manifest"
+F2,version names,semver v1.2.3 for the whole repo,data,"One number can't say whether the kernel, Studio or Derpish broke compatibility; each part already versions itself"
+F3,how to freeze,release branch per candidate plus tags,kept,"Master never freezes; fixes land on master first and are cherry-picked, so edge and stable can't drift apart silently"
+F4,how to freeze,tag-only releases (no branch),data,"Cheapest, but a release-class finding then has nowhere to land except a new cut from a moved master"
+F5,how to freeze,code freeze on master before each release,data,"Stops the enhancement and stress work the release is meant to protect; the opposite of what was asked"
+F6,what people download,moving branch stable beside the tags,kept,"Agents and installers can read one fixed name (stable) the way they read master today"
+F7,who says go,gates plus our human's tap (policy human_go_required=1),kept,"A public release speaks for the project; the policy row lets our human drop to gates alone later without a code change"
+F8,who says go,gates alone,saved,"Flip human_go_required to 0 once a few releases show the gates catch what matters"
+F9,cadence,train when ready with a 21-day ceiling,kept,"Human pace (2026-12-24): no fixed sprint calendar, but stable never falls more than three weeks behind"
+F10,cadence,fixed two-week train,saved,"Predictable for outside users; revisit when people outside the team install it"

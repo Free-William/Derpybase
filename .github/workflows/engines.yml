@@ -1,5 +1,6 @@
 name: engines (Studio and Enterprise engine room)
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/engines/**", "semantic-layer/ux/suite/**", "semantic-layer/ux/viz/viz.js", "modules/bi-plugin/core/**", ".github/workflows/engines.yml"]
   push:

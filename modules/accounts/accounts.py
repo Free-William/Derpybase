@@ -41,6 +41,18 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
+def security_invariants():
+    """U6 row-driven accounts security invariants read at runtime from rows/security-invariants.csv."""
+    return read_csv("security-invariants.csv")
+
+
+def _inv(category, key, default="yes"):
+    for r in security_invariants():
+        if r.get("category") == category and r.get("key") == key and r.get("enforced") == "yes":
+            return r.get("value", default)
+    return default
+
+
 METHODS.update(next(t for t in read_csv("terms.csv") if t["attr"] == "acct.method")["allowed"].split("|"))
 
 
@@ -108,6 +120,8 @@ def approve(conn, entity, by, decision_id, at, on=None):
         raise k.Refusal(["no approvers row covers %s, so nobody may approve it here" % entity])
     snap = _Acting(conn, at, on)
     proposers = _proposers(conn, entity)
+    if _inv("four_eyes", "alias_equivalence") == "yes" and rt.proposers_match_actor(conn, by, proposers, at):
+        proposers = proposers | {by}
     problems = []
     if by in proposers:
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
@@ -141,6 +155,7 @@ def _principal_problems(conn, entity, at):
         return []
     known = _rights_on(conn, at).ents
     approved_principals = {v for v, a in rows if a == "approved" and v}
+    proposed_principals = sorted({v for v, a in rows if a == "proposed" and v})
     for value, appr in rows:
         p = value or ""
         if not p.startswith(PRINCIPAL_KINDS):
@@ -150,6 +165,9 @@ def _principal_problems(conn, entity, at):
         if appr == "proposed" and approved_principals and p not in approved_principals:
             return ["%s already belongs to %s and cannot be reassigned to %s" % (
                 entity, ", ".join(sorted(approved_principals)), p)]
+    if _inv("ownership", "single_proposed_principal") == "yes" and len(proposed_principals) > 1:
+        return ["%s proposes multiple principals (%s) across validity spans; one account belongs to one principal"
+                % (entity, ", ".join(proposed_principals))]
     return []
 
 
@@ -161,8 +179,13 @@ def _owner_problems(conn, entity):
     rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.account'", (entity,)).fetchall()
     owners = {v for v, a in rows if a == "approved" and v}
     moved = sorted({v or "" for v, a in rows if a == "proposed" and owners and v not in owners})
-    return ["%s already belongs to %s and cannot be reassigned to %s" % (entity, ", ".join(sorted(owners)), m)
-            for m in moved]
+    problems = ["%s already belongs to %s and cannot be reassigned to %s" % (entity, ", ".join(sorted(owners)), m)
+                for m in moved]
+    proposed_owners = sorted({v for v, a in rows if a == "proposed" and v})
+    if _inv("ownership", "single_proposed_account") == "yes" and len(proposed_owners) > 1:
+        problems.append("%s proposes multiple accounts (%s) across validity spans; one entity belongs to one account"
+                        % (entity, ", ".join(proposed_owners)))
+    return problems
 
 
 def _signin_problems(conn, entity):
@@ -186,13 +209,29 @@ def _signin_problems(conn, entity):
         problems.append("%s cannot use a blank acct.issuer" % entity)
     if "acct.method" in proposed and proposed["acct.method"] not in METHODS:
         problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
-    return problems
+    if _inv("signin", "validate_every_row") == "yes":
+        for attr, value, approval in rows:
+            if attr == "acct.subject":
+                if not _words(value or ""):
+                    problems.append("%s cannot use a blank acct.subject" % entity)
+                elif "".join(_words(value)) == rt.ERASED_LOGIN.casefold():
+                    problems.append("%s cannot use %r as acct.subject" % (entity, value))
+            elif approval == "proposed" and attr == "acct.issuer" and not _words(value or ""):
+                problems.append("%s cannot use a blank acct.issuer" % entity)
+            elif approval == "proposed" and attr == "acct.method" and value not in METHODS:
+                problems.append("%s names no method we accept (%s)" % (entity, "|".join(sorted(METHODS))))
+    return list(dict.fromkeys(problems))
 
 def _lifecycle_problems(conn, entity, at, snap=None, by=None):
-    rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.status' ORDER BY learned_at, stmt_id",
-                        (entity,)).fetchall()
-    approved = [v for v, a in rows if a == "approved"]
-    proposed = [v for v, a in rows if a == "proposed"]
+    rows = conn.execute("SELECT stmt_id, admitted_in, value, approval FROM current WHERE entity=? AND attr='acct.status' "
+                        "ORDER BY learned_at, stmt_id", (entity,)).fetchall()
+    approved_rows = [(sid, bid, v) for sid, bid, v, a in rows if a == "approved"]
+    if _inv("lifecycle", "order_by_word_pos") == "yes":
+        approved_rows.sort(key=lambda r: k._word_pos(conn, r[0], r[1]))
+    approved = [v for _, _, v in approved_rows]
+    if _inv("lifecycle", "closed_is_terminal") == "yes" and "closed" in approved and approved[-1] != "closed":
+        approved = [v for v in approved if v != "closed"] + ["closed"]
+    proposed = [v for _, _, v, a in rows if a == "proposed"]
     if not proposed:
         return []
     if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND approval='proposed'"
@@ -341,10 +380,48 @@ def sign_in(conn, issuer, subject, at, on=None):
 
 def read_signed_in(conn, issuer, subject, kind, obj, at, on=None):
     """Sign in, then read through the rights module as that principal. A refused sign-in reads nothing."""
-    on = on or _iso_date(at)
+    today = _iso_date(at)
+    on = on or today
     s = sign_in(conn, issuer, subject, at, on=on)
     if s["refused"]:
         return {"rows": [], "refused": s["refused"], "sign_in": s["receipt"]}
+    if _inv("live_read", "dual_day_intersection") == "yes" and on != today:
+        r_now = rt.read(conn, s["principal"], kind, obj, at, on=today)
+        if r_now["refused"]:
+            r_now["sign_in"] = s["receipt"]
+            return r_now
+        r_on = rt.read(conn, s["principal"], kind, obj, at, on=on, record=False)
+        if r_on["refused"]:
+            return {"rows": [], "columns": r_on.get("columns", {}), "refused": r_on["refused"],
+                    "sign_in": s["receipt"], "receipt": r_now.get("receipt")}
+        cols = {}
+        for a in sorted(set(r_now["columns"]) | set(r_on["columns"])):
+            t1 = r_now["columns"].get(a, {"treatment": "hide"})
+            t2 = r_on["columns"].get(a, {"treatment": "hide"})
+            cols[a] = max((t1, t2), key=lambda t: rt.RESTRICT[t["treatment"]])
+        if not any(t["treatment"] in ("show", "mask") for t in cols.values()):
+            return {"rows": [], "columns": cols,
+                    "refused": "every column is aggregate-only or hidden for %s across %s and %s" % (s["principal"], today, on),
+                    "sign_in": s["receipt"], "receipt": r_now.get("receipt")}
+        by_ent_on = {row["entity"]: row for row in r_on["rows"]}
+        rows = []
+        for row in r_now["rows"]:
+            if row["entity"] not in by_ent_on:
+                continue
+            shown = {"entity": row["entity"]}
+            for a, t in cols.items():
+                if t["treatment"] == "show":
+                    shown[a] = row.get(a)
+                elif t["treatment"] == "mask":
+                    # Take masked value from whichever day already masked it, or mask the show value
+                    if r_now["columns"].get(a, {}).get("treatment") == "mask":
+                        shown[a] = row.get(a)
+                    elif r_on["columns"].get(a, {}).get("treatment") == "mask":
+                        shown[a] = by_ent_on[row["entity"]].get(a)
+                    else:
+                        shown[a] = rt._mask(row.get(a))
+            rows.append(shown)
+        return {"rows": rows, "columns": cols, "refused": None, "sign_in": s["receipt"], "receipt": r_now.get("receipt")}
     out = rt.read(conn, s["principal"], kind, obj, at, on=on)
     out["sign_in"] = s["receipt"]
     return out
@@ -355,6 +432,10 @@ def add_member(conn, user, group, by, at, valid_from=None, valid_to=None):
     kind, name = user.split(":", 1)
     who = name if kind == "user" else "%s-%s" % (kind, name)   # an agent and a user with one name get two edges
     eid = "edge:member-%s-%s" % (who, group.split(":", 1)[1])
+    if _inv("role_admin", "collision_free_edge_id") == "yes":
+        existing = conn.execute("SELECT attr, value FROM store WHERE entity=? AND attr IN ('from', 'to')", (eid,)).fetchall()
+        if existing and any((a == "from" and v != user) or (a == "to" and v != group) for a, v in existing):
+            eid = "%s-%s" % (eid, hashlib.sha256(json.dumps([user, group]).encode()).hexdigest()[:8])
     rows = [{"entity": eid, "attr": a, "value": v, "valid_from": valid_from, "valid_to": valid_to}
             for a, v in (("from", user), ("kind", "member_of"), ("to", group))]
     propose(conn, "admin-add-%s-%s" % (eid[5:], at), rows, at, by)
@@ -598,6 +679,31 @@ def gather_records(ctx):
     ents = {e for e, a, v, appr, *_ in rows if appr == "approved" and (a, v) in keys}
     ents |= {e for e, a, v, appr, *_ in rows if appr != "approved" and (a, v) in keys and e not in vetted}
     ents |= {e for e, a, v in held if (a, v) in keys and e not in vetted}
+    if _inv("dsar_gather", "hold_disputed_unvetted") == "yes":
+        cutoff = k._read_time(conn, ctx["at"])
+        link_attrs = {a for a, _ in keys}
+        for ent in sorted(ents - vetted):
+            # An unvetted entity cannot be hijacked by proposing a conflicting subject key or foreign-source link
+            ent_store = conn.execute(
+                "SELECT attr, value, source, admitted_in FROM store WHERE entity=? AND approval<>'rejected' AND learned_at<=?",
+                (ent, cutoff)).fetchall()
+            ent_holds = conn.execute(
+                "SELECT attr, value, source, batch_id FROM holds WHERE entity=? AND held_at<=?",
+                (ent, cutoff)).fetchall()
+            all_ev = ent_store + ent_holds
+            disputed = False
+            for a in link_attrs:
+                vals = {v for ea, v, _, _ in all_ev if ea == a and v not in (None, "", ERASED)}
+                if len(vals) > 1:
+                    disputed = True
+                    break
+            if not disputed:
+                match_prov = {(src, bat) for ea, v, src, bat in all_ev if (ea, v) in keys}
+                other_prov = {(src, bat) for ea, v, src, bat in all_ev if ea not in link_attrs and v not in (None, "", ERASED)}
+                if other_prov and not (match_prov & other_prov):
+                    disputed = True
+            if disputed:
+                ents.discard(ent)
     found = {}
     for e, a, v, *_ in rows + [tuple(h) for h in held]:
         if e in ents and v is not None and v != ERASED:
@@ -654,6 +760,11 @@ def mask_others(ctx):
             others_raw.add(v)
         elif e in other_signins and a == "acct.subject":
             others_raw.add(v)
+    if _inv("dsar_mask", "mask_other_account_ids") == "yes":
+        for (e,) in conn.execute(
+                "SELECT DISTINCT entity FROM store WHERE entity GLOB 'acct:*' AND entity<>? "
+                "AND approval<>'rejected' AND learned_at<=?", (subj_acct, cutoff)):
+            others_raw.add(e)
     # A display name counts only when it is more than one word: a one-word label such as "Pat" is also an ordinary
     # value, and masking it would withhold the subject's own data (C112 review C3, over-masking).
     others_raw |= {x for x in labels_raw if x and len(_words(x)) > 1}
@@ -787,7 +898,10 @@ def _decide_correction_locked(ctx, by, approve_it, decision_id):
     if (len(pending) != 1 or (ent, attr, *pending[0]) != ctx.get("correction")
             or pending[0][1] != ctx["req"].get("req.value") or pending[0][2] != ctx["req"]["req.asked_by"]):
         raise k.Refusal(["the correction changed since review began"])
-    if by in _proposers(ctx["conn"], ent):
+    ent_proposers = _proposers(ctx["conn"], ent)
+    if _inv("four_eyes", "alias_equivalence") == "yes" and rt.proposers_match_actor(ctx["conn"], by, ent_proposers, ctx["at"]):
+        ent_proposers = ent_proposers | {by}
+    if by in ent_proposers:
         raise k.Refusal(["a proposer cannot decide this correction"])
     (k.approve if approve_it else k.reject)(ctx["conn"], ent, by, decision_id, ctx["at"], attr=attr)
     return True, "%s %s the correction" % (by, "approved" if approve_it else "rejected")
@@ -979,11 +1093,19 @@ def close_account(ctx, by, approve_it, decision_id):
     pending = ctx["conn"].execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND value='closed' "
                                   "AND approval='proposed'", (subject,)).fetchone()
     if not pending:
+        if _inv("dsar_forget", "require_approved_closed") == "yes":
+            cur_status = Accounts(ctx["conn"], known_at=ctx["at"], on=ctx.get("on")).accounts().get(subject, {}).get("acct.status")
+            if cur_status != "closed":
+                raise k.Refusal(["%s is still %s and has no pending closing proposal; propose closing again"
+                                 % (subject, cur_status or "without an approved status")])
         return True, "%s was already closed" % subject
     # deciding either way takes set_accounts and someone other than who proposed the closing (break-it C86 F5)
     if not _Acting(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "set_accounts", "accounts")["allowed"]:
         raise k.Refusal(["%s doesn't hold set_accounts, so can't decide closing %s" % (by, subject)])
-    if by in _proposers(ctx["conn"], subject):
+    subj_proposers = _proposers(ctx["conn"], subject)
+    if _inv("four_eyes", "alias_equivalence") == "yes" and rt.proposers_match_actor(ctx["conn"], by, subj_proposers, ctx["at"]):
+        subj_proposers = subj_proposers | {by}
+    if by in subj_proposers:
         raise k.Refusal(["%s proposed closing %s and can't also decide it" % (by, subject)])
     if not approve_it:
         return False, "%s refused closing %s" % (by, subject)

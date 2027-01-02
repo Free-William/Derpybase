@@ -3193,91 +3193,15 @@ at,by,item,attr,value
 2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,verdict,saved
 2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,revisit_if,"If the inversion matters more than the emergency hold: under the chosen form, approving an emergency * deny hands back to the ordinary order, where a more specific allow wins again."
 2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny,status,chosen
-2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,ask,Which normalizers may say two values are one?
-2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,where,branch:claude/relate
-2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,stakes,reversible
-2026-12-27T11:25:08Z,claude/relate,fork:relate-alias-norms,status,open
-2026-12-27T11:25:08Z,claude/relate,fork:relate-joined-target,ask,What does a record's code get compared against?
-2026-12-27T11:25:08Z,claude/relate,fork:relate-joined-target,where,branch:claude/relate
-2026-12-27T11:25:08Z,claude/relate,fork:relate-joined-target,stakes,reversible
-2026-12-27T11:25:08Z,claude/relate,fork:relate-joined-target,status,open
-2026-12-27T11:25:08Z,claude/relate,fork:relate-order-equal,ask,How is an order learned when the two dates are almost always equal?
-2026-12-27T11:25:08Z,claude/relate,fork:relate-order-equal,where,branch:claude/relate
-2026-12-27T11:25:08Z,claude/relate,fork:relate-order-equal,stakes,reversible
-2026-12-27T11:25:08Z,claude/relate,fork:relate-order-equal,status,open
-2026-12-27T11:25:09Z,claude/relate,fork:relate-inherit-reach,ask,How far may a documented column's meaning travel along links?
-2026-12-27T11:25:09Z,claude/relate,fork:relate-inherit-reach,where,branch:claude/relate
-2026-12-27T11:25:09Z,claude/relate,fork:relate-inherit-reach,stakes,reversible
-2026-12-27T11:25:09Z,claude/relate,fork:relate-inherit-reach,status,open
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/all,label,"Every normalizer, first5 included"
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/all,depth,tried
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/all,evidence,modules/relate/README.md
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/all,result,787 aliases of unrelated check numbers from a prefix match
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/lossless,label,Only lossless normalizers (use_for in rows)
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/lossless,depth,built
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/lossless,evidence,modules/relate/rows/normalizers.csv
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/lossless,result,"760 aliases, B17 and B19 the main finds"
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms,chose,lossless
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms,why,A prefix keeps too little to say two values are one; it can still link two columns
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms,status,chosen
-2026-12-27T11:25:09Z,claude/relate,fork:relate-alias-norms/lossless,verdict,chosen
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/best-overlap,label,Any keyish column with the best link overlap
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/best-overlap,depth,tried
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/best-overlap,evidence,modules/relate/README.md
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/best-overlap,result,"9,576 holds; claims joined to chart reviews through line numbers"
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/roster,label,"Only rosters, counters never linked, surprise against everyone"
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/roster,depth,built
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/roster,evidence,modules/relate/rows/settings.csv
-2026-12-27T11:25:10Z,claude/relate,fork:relate-joined-target/roster,result,"174 holds, 54% touch a buster vs 7% by chance; B50-B54 not learned at 400 members"
-2026-12-27T11:25:11Z,claude/relate,fork:relate-joined-target,chose,roster
-2026-12-27T11:25:11Z,claude/relate,fork:relate-joined-target,why,The thing a record points at is a roster; anything else joins by accident
-2026-12-27T11:25:11Z,claude/relate,fork:relate-joined-target,status,chosen
-2026-12-27T11:25:11Z,claude/relate,fork:relate-joined-target/roster,verdict,chosen
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/direction,label,Pick the direction with fewer exceptions
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/direction,depth,tried
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/direction,evidence,modules/relate/README.md
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/direction,result,"learned through-never-after-from on professional lines, wrong way round; B25 recall 16%"
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/same-day,label,"Equality is its own rule, both directions exceptions"
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/same-day,depth,built
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/same-day,evidence,modules/relate/relate.py
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/same-day,result,B25 recall 89%
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal,chose,same-day
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal,why,"When equality is the rule, both strict directions are exceptions"
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal,status,chosen
-2026-12-27T11:25:11Z,claude/relate,fork:relate-order-equal/same-day,verdict,chosen
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/any,label,"Any distance, any documented column"
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/any,depth,tried
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/any,evidence,modules/relate/README.md
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/any,result,billing NPIs told they were primary care clinicians
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/roster-owns-domain,label,A roster key's meaning travels; a role goes one link as see also
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/roster-owns-domain,depth,built
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/roster-owns-domain,evidence,modules/relate/relate.py
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/roster-owns-domain,result,36 meanings + 12 see also from 11 documented columns
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach,chose,roster-owns-domain
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach,why,A roster key owns its domain; other columns carry a role
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach,status,chosen
-2026-12-27T11:25:12Z,claude/relate,fork:relate-inherit-reach/roster-owns-domain,verdict,chosen
-2026-12-27T11:34:31Z,claude/relate,fork:relate-decision-grain,ask,Which proposals become one decision a person answers once?
-2026-12-27T11:34:31Z,claude/relate,fork:relate-decision-grain,where,branch:claude/relate
-2026-12-27T11:34:31Z,claude/relate,fork:relate-decision-grain,stakes,reversible
-2026-12-27T11:34:31Z,claude/relate,fork:relate-decision-grain,status,open
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/pair,label,Relation and column pair: the rule and every case it explains
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/pair,depth,built
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/pair,evidence,modules/relate/rows/decide.csv
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/pair-drop,label,"Relation, column pair, action and delivery month"
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/pair-drop,depth,tried
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/pair-drop,evidence,modules/relate/README.md
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/relation-feed,label,Relation and feed
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/relation-feed,depth,tried
-2026-12-27T11:34:32Z,claude/relate,fork:relate-decision-grain/relation-feed,evidence,modules/relate/README.md
-2026-12-27T11:34:33Z,claude/relate,fork:relate-decision-grain/relation-action,label,Relation and action only
-2026-12-27T11:34:33Z,claude/relate,fork:relate-decision-grain/relation-action,depth,tried
-2026-12-27T11:34:33Z,claude/relate,fork:relate-decision-grain/relation-action,evidence,modules/relate/README.md
-2026-12-27T11:34:33Z,claude/relate,fork:relate-decision-grain/pair,result,"597 decisions (271 answers with link domains) for 4,606 proposals; 80% of cases sit in groups whose cases are alike"
-2026-12-27T11:34:33Z,claude/relate,fork:relate-decision-grain/pair-drop,result,"1,027 case groups, 93% alike: cleaner but several times the answers"
-2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain/relation-feed,result,"59 case groups, 87% alike, but one answer would cover unrelated rules in a feed"
-2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain/relation-action,result,"14 case groups, 65% alike: too coarse"
-2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain,chose,pair
-2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain,why,"A column pair is the unit a rule is about, so accept or reject means one thing; one by one stays open for mixed groups"
-2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain,status,chosen
-2026-12-27T11:34:34Z,claude/relate,fork:relate-decision-grain/pair,verdict,chosen
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,label,Route by meaning with general word vectors (spaCy md) when the detectors are silent
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,depth,tried
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,evidence,modules/savant/context/meaning/README.md
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,result,"top pick for one-pack asks: blind set 1 15/25, blind set 2 7/25 (card 9/25); as fallback 14 -> 15 of 38"
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,verdict,data
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,revisit_if,a domain-tuned or sentence-level embedding
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,label,Route by meaning with a sentence-embedding or small chat model on a box (Ollama)
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,built
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,evidence,modules/savant/context/meaning/ollama_route.py
+2026-12-30T15:23:34Z,claude/context-meaning,fork:savant-context/meaning-box-model,result,"blind set 2: qwen3.5:4b 27/38, nomic 23, detectors 14; blind set 3 (pre-registered): detectors plus qwen 23, qwen 24, nomic 23, detectors 12"
+2026-12-30T15:23:34Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,tried
+2026-12-30T18:24:06Z,claude/context-meaning,fork:savant-context/meaning-box-model,result,"Qwen 3.5 4B reading pack cards: 27, 24, 29 of 38 on blind sets 2-4 (Codex, Qwen, Phi); words 8-17; Nomic 21-23; Llama 3.2 3B 14, Gemma 3 4B 5"

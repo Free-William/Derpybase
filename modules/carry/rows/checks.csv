@@ -1,5 +1,6 @@
 id,severity,says,why
 C1,error,"A trial's key was sealed after any reply was received.","The key only measures loss if it was written before anyone answered."
 C2,error,"A landed value is not 0, 0.5 or 1, or names an item missing from the key.","Scores have to be comparable across trials."
-C3,warn,"A seam has no check_today and no gap.","Every seam either says how we check it or says that we don't."
-C4,warn,"A gain row has no status.","Gains are only gains once the sender says 'yes, I meant that'; until then they are proposals."
+C3,error,"A seam has no check_today and no gap.","Every seam either says how we check it or says that we don't."
+C4,error,"A gain row has no status.","Gains are only gains once the sender says 'yes, I meant that'; until then they are proposals."
+C5,error,"A required seal in seals.csv is missing or unreadable, or a file it names is missing or changed.","The forms, asks and keys a receiver saw must be the ones sealed before replies; audit 3 (2026-12-26) found only key.sha256 was read."

@@ -15,6 +15,11 @@ plus a few worked pathways from the translator kit's train side) and answers hel
   high raised  the High part uses a High word wherever one fits (it equals raise_steps of the model's Derpish)
   high right   all four: the whole pathway is right
 
+Identical inputs get one answer set (audit 3): prompts with the same user text are one question, every gold of that
+question is an accepted alternative, and check() reports both per answer and per question ("questions | ..."), a
+question being right only when every answer to it is. Answers join prompts by id, with exact coverage. A run pins its
+manifest (model, backend, prompt and card digests, budget) beside its answers and will not resume under another.
+
 The models list is rows (rows/local-models.csv): profile, memory size, Ollama tag, licence, why it is a candidate.
 A model that keeps getting worse while others improve is swapped out (Will 2026-12-21): that is a row edit.
 
@@ -27,6 +32,7 @@ same policy as kin.chat and hearth.py answer. Each answer row keeps finish (leng
 count, the thinking and the context it ran with; check reports "cut off" apart from wrong answers and never scores
 text inside a <think> block, closed or not (audit3 CX-04, CW-P1-3).
 """
+from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -134,6 +140,36 @@ def _llamacpp_ctx(opener, url):
     return int(n)
 
 
+def _sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def run_manifest(prompts, model, url, think, ctx, max_new, api):
+    """What makes two partial runs the same run: model, backend, prompt file, card and budget (audit 3, Codex 08)."""
+    card_path = os.path.join(os.path.dirname(os.path.abspath(prompts)), "card.md")
+    return {"model": model, "api": api, "url": url, "think": think, "ctx": ctx, "max_new": max_new,
+            "prompts_sha256": _sha(prompts), "card_sha256": _sha(card_path)}
+
+
+def pin_manifest(out_path, want, prompts):
+    """Writes <answers>.manifest.json before the first answer; on resume, refuses (SystemExit) unless the pinned
+    manifest is the same. Returns the ids already answered."""
+    mp = out_path + ".manifest.json"
+    if not os.path.exists(out_path) or os.path.getsize(out_path) == 0:
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+        with open(mp, "w", encoding="utf-8") as f:
+            json.dump(want, f, indent=1, sort_keys=True)
+        return set()
+    if not os.path.exists(mp):
+        raise SystemExit("%s has answers but no %s: refusing to resume a run whose settings are unknown" % (out_path, mp))
+    have = json.loads(Path(mp).read_text(encoding="utf-8"))
+    diff = sorted(k for k in set(have) | set(want) if have.get(k) != want.get(k))
+    if diff:
+        raise SystemExit("refusing to resume %s: %s changed since its first answer (%s)" % (
+            out_path, ", ".join(diff), "; ".join("%s %r -> %r" % (k, have.get(k), want.get(k)) for k in diff)))
+    return set(answers_by_id(prompts, out_path, partial=True))
+
+
 def run(prompts, model, out_path, url="http://localhost:11434", think=False, ctx=16384, max_new=1200, api="ollama"):
     """One model, temperature 0, resumable (ids already answered stay). api "ollama" is Ollama's chat API (the model is
     unloaded at the end); "llamacpp" is llama.cpp's llama-server (OpenAI-style chat; start it with the backend under
@@ -150,18 +186,14 @@ def run(prompts, model, out_path, url="http://localhost:11434", think=False, ctx
             raise SystemExit("llama-server runs a %d-token context, not the %d asked for: restart it with -c %d, or pass "
                              "--ctx %d" % (have, ctx, ctx, have))
         ctx = have
-    done = set()
-    if os.path.exists(out_path):
-        with open(out_path, encoding="utf-8") as previous:
-            done = {json.loads(line)["id"] for line in previous}
-
+    questions = read_prompts(prompts)
+    done = pin_manifest(out_path, run_manifest(prompts, model, url, think, ctx, max_new, api), questions)
     with open(os.path.join(os.path.dirname(os.path.abspath(prompts)), "card.md"), encoding="utf-8") as card_file:
         system = card_file.read()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     msgs = lambda r: [{"role": "system", "content": system}, {"role": "user", "content": r["user"]}]
-    with open(out_path, "a", encoding="utf-8") as f, open(prompts, encoding="utf-8") as source:
-        for line in source:
-            r = json.loads(line)
+    with open(out_path, "a", encoding="utf-8") as f:
+        for r in questions:
             if r["id"] in done:
                 continue
             t = time.time()
@@ -208,13 +240,20 @@ def receipt(prompts, answers, profile, memory_gb, model, backend, gpu_gb="", not
     """One speed run as a row in rows/backend-runs.csv (append-only): median reading and writing tokens a second, plus
     the run's High score, so a faster backend that answers worse never wins."""
     import csv
-    rows_ = [json.loads(l) for l in open(answers, encoding="utf-8")]
+    mp = answers + ".manifest.json"   # the labels must be the run's own, not just the caller's (audit 3, Codex 08)
+    if os.path.exists(mp):
+        m = json.loads(Path(mp).read_text(encoding="utf-8"))
+        if m.get("model") != model or not backend.startswith(m.get("api", "")) or m.get("prompts_sha256") != _sha(prompts):
+            raise SystemExit("receipt labels %s/%s or prompts differ from the run's manifest %s" % (model, backend, mp))
+    elif notes.find("no manifest") < 0:
+        raise SystemExit("%s has no manifest; say so in --notes ('no manifest: ...') to receipt it anyway" % answers)
+    rows_ = list(answers_by_id(read_prompts(prompts), answers).values())
     sc = check(prompts, answers)
     row = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "profile": profile, "memory_gb": memory_gb,
            "model": model, "backend": backend, "answers": len(rows_),
            "read_tps": _median(r.get("read_tps") for r in rows_), "write_tps": _median(r.get("write_tps") for r in rows_),
            "high_right": sc["all | high right"]["right"], "gpu_gb": gpu_gb,
-           "answers_sha256": hashlib.sha256(open(answers, "rb").read()).hexdigest()[:16], "notes": notes}
+           "answers_sha256": _sha(answers)[:16], "notes": notes}
     new = not os.path.exists(RUNS) or os.path.getsize(RUNS) == 0
     with open(RUNS, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(row))
@@ -226,8 +265,10 @@ def receipt(prompts, answers, profile, memory_gb, model, backend, gpu_gb="", not
 
 def defaults():
     """Each (profile, memory size) keeps a default backend, a row in rows/backend-defaults.csv. A backend takes the
-    default when, in the last `window` runs of that size that compare backends on the same model, it was fastest at
-    writing `wins` times and never scored more than `score_slack` High answers below the best. Rule values are rows
+    default only when there are a full `window` of models that compare backends on that size, it was the fastest
+    writer (among answers within `score_slack` of the best) on at least `wins` of them, and on every one of them it
+    answered within `score_slack` High answers of the best: one model where it answered worse vetoes the flip
+    (audit 3, Codex 09: 5 wins of 6 with a 10-answer loss used to promote). Rule values are rows
     (rows/backend-rule.csv). Writes the file and returns what changed, with how many runs it took."""
     import csv
     rule = {r["key"]: r["value"] for r in kin.rows(RULE)}
@@ -249,14 +290,16 @@ def defaults():
                 continue
             best = max(int(r["high_right"]) for r in last.values())
             ok = [r for r in last.values() if int(r["high_right"]) >= best - slack and r["write_tps"]]
-            if ok:
-                results.append((max(r["at"] for r in last.values()), max(ok, key=lambda r: float(r["write_tps"]))["backend"]))
-        recent = [b for _, b in sorted(results)][-window:]
-        if not recent:
-            continue
-        top = max(set(recent), key=recent.count)
+            worse = {b for b, r in last.items() if int(r["high_right"]) < best - slack}
+            results.append((max(r["at"] for r in last.values()),
+                            max(ok, key=lambda r: float(r["write_tps"]))["backend"] if ok else "", worse))
+        window_ = sorted(results, key=lambda x: x[0])[-window:]
+        recent = [b for _, b, _ in window_]
+        if len(recent) < window or not any(recent):
+            continue   # not a full window yet: no flip
+        top = max(set(b for b in recent if b), key=recent.count)
         row = cur.get(k, {"profile": k[0], "memory_gb": k[1], "backend": "ollama", "runs": "0", "why": "starting default"})
-        if top != row["backend"] and recent.count(top) >= wins:
+        if top != row["backend"] and recent.count(top) >= wins and not any(top in w for _, _, w in window_):
             changed.append({"profile": k[0], "memory_gb": k[1], "from": row["backend"], "to": top, "runs": len(recent)})
             row = {"profile": k[0], "memory_gb": k[1], "backend": top, "runs": str(len(recent)),
                    "why": "fastest writer in %d of the last %d compared models, answers no worse" % (recent.count(top), len(recent))}
@@ -268,9 +311,14 @@ def defaults():
     return changed
 
 
+_LANG = []
+
+
 def score(answer, gold):
     import derpish as dl
-    T = dl.Language()
+    if not _LANG:   # one Language per process: check() now scores each answer against every alternative gold
+        _LANG.append(dl.Language())
+    T = _LANG[0]
     s = TR.check_pathway(answer, gold)
     got = TR.parts_of(answer)
     s["pathway high raised"] = False
@@ -281,25 +329,67 @@ def score(answer, gold):
     return s
 
 
+def read_prompts(path):
+    with open(path, encoding="utf-8") as source:
+        rows = [json.loads(line) for line in source if line.strip()]
+    ids = [r["id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        raise ValueError("%s: duplicate prompt id" % path)
+    return rows
+
+
+def answers_by_id(prompts, answers, partial=False):
+    """{id: answer row}, with exact coverage of the prompt ids or ValueError: no missing, repeated or unknown id
+    (audit 3, Codex 07: a repeated right answer used to count twice and a missing one not at all)."""
+    ids = {p["id"] for p in prompts}
+    got = {}
+    for i, line in enumerate(Path(answers).read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        a = json.loads(line)
+        if a.get("id") in got:
+            raise ValueError("%s line %d: id %s answered twice" % (answers, i, a.get("id")))
+        if not isinstance(a.get("answer"), str):
+            raise ValueError("%s line %d needs a string answer" % (answers, i))
+        got[a.get("id")] = a
+    extra, missing = sorted(set(got) - set(ids), key=str), [k for k in ids if k not in got]
+    if extra or (missing and not partial):
+        raise ValueError("%s: %d unknown ids %s, %d missing %s" % (answers, len(extra), extra[:5], len(missing), missing[:5]))
+    return got
+
+
 def check(prompts, answers):
-    with open(prompts, encoding="utf-8") as source:
-        ps = {p["id"]: p for p in map(json.loads, source)}
-    cuts = 0
-    by = {}
+    """Counts per answer ("all | ..." and per kind) and per question ("questions | ..."). Prompts with the same user
+    text are one question: the card and the text are all the model sees, so every gold of that question is a
+    verified alternative (each is a Pip-read plan for the same task) and an answer is scored against the one it
+    matches best. A question counts once, and is right only when every answer to it is (audit 3, Codex 02: one
+    question appeared 21 times with 21 different golds)."""
+    ps = read_prompts(prompts)
+    got = answers_by_id(ps, answers)
+    golds = {}
+    for p in ps:
+        golds.setdefault(p["user"], []).append(p["gold"])
+    by, per_q = {}, {}
     secs = []
-    with open(answers, encoding="utf-8") as source:
-        rows = list(map(json.loads, source))
-    for a in rows:
-        cuts += a.get("finish") == "length"
-        p = ps[a["id"]]
+    cut = [0, 0]   # answers cut off at max_new (finish length), reported apart from wrong ones (CW-P1-3)
+    for p in ps:
+        a = got[p["id"]]
         secs.append(a.get("seconds") or 0)
-        for k, ok in score(strip_think(a["answer"]), p["gold"]).items():
+        cut[0], cut[1] = cut[0] + 1, cut[1] + (a.get("finish") == "length")
+        text = strip_think(a["answer"])
+        res = [score(text, g) for g in golds[p["user"]]]
+        best = max(res, key=lambda s: (s["pathway high right"], s["pathway steps"], sum(s.values())))
+        for k, ok in best.items():
             for kind in ("all", p["kind"]):
                 n, r = by.get((kind, k), (0, 0))
                 by[(kind, k)] = (n + 1, r + int(ok))
+            per_q.setdefault((p["user"], k), []).append(bool(ok))
+    for (_, k), oks in per_q.items():
+        n, r = by.get(("questions", k), (0, 0))
+        by[("questions", k)] = (n + 1, r + int(all(oks)))
     out = {"%s | %s" % (kind, k.replace("pathway ", "")): {"of": n, "right": r} for (kind, k), (n, r) in sorted(by.items())}
-    out["cut off"] = {"of": len(secs), "cut": cuts}
     out["seconds per answer"] = round(sum(secs) / max(1, len(secs)), 2)
+    out["cut off"] = {"of": cut[0], "cut": cut[1]}
     return out
 
 

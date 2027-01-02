@@ -37,14 +37,15 @@ const PY = process.env.YL_PYTHON || (process.platform === 'win32' ? 'python' : '
 // C118-F06c: fail fast if Playwright or Python is missing, instead of counting a runner crash as "caught"
 try { require('playwright'); } catch (e) { console.error('ERROR: playwright is not loadable (set NODE_PATH): ' + e.message); process.exit(2); }
 if (spawnSync(PY, ['--version'], {encoding: 'utf8'}).status !== 0) { console.error('ERROR: Python not runnable via ' + PY); process.exit(2); }
+// Judged by mut_verdict.js: a FAIL line and a non-zero exit is a catch; a crash or a timeout is not. Both suites run
+// first on the unmutated files through the same path and must pass, or nothing is judged (audit 3, Antigravity
+// P1-15c: any non-zero exit used to count as caught).
+const {verdict, why, baseline} = require(path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'mut_verdict.js'));
 let caught = 0;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yl-mut-'));
-M.forEach(([which, what, from, to, test], i) => {
-  const src = fs.readFileSync(path.join(HERE, which + '.js'), 'utf8');
-  const n = src.split(from).length - 1;
-  if (n !== 1) { console.log(`STALE  ${i + 1}. ${what}: the text to break appears ${n} times`); return; }
+const runCase = (which, text, test, i) => {
   const bad = path.join(tmp, `${which}-${i}.js`);
-  fs.writeFileSync(bad, src.replace(from, to));
+  fs.writeFileSync(bad, text);
   const env = Object.assign({}, process.env, {NODE_PATH});
   let r;
   if (test === 'twin') {
@@ -57,21 +58,28 @@ M.forEach(([which, what, from, to, test], i) => {
     // your_layer.py finds the other modules from its own place: point it home
     const yl = fs.readFileSync(path.join(dir, 'your_layer.py'), 'utf8').replace('HERE = os.path.dirname(os.path.abspath(__file__))', `HERE = ${JSON.stringify(HERE)}`);
     fs.writeFileSync(path.join(dir, 'your_layer.py'), yl);
-    r = spawnSync('node', [path.join(dir, 'test_twin.js'), OUT, '8'], {env, encoding: 'utf8'});
+    r = spawnSync('node', [path.join(dir, 'test_twin.js'), OUT, '8'], {env, encoding: 'utf8', timeout: 300000});
   } else {
     const dest = path.join(OUT, `mut_${i}.html`);
     const e2 = Object.assign({}, env, {YL_DEST: dest, ['YL_SRC_' + which.toUpperCase()]: bad});
     const mk = spawnSync(PY, [path.join(HERE, 'make_page.py'), OUT], {env: e2, encoding: 'utf8'});
-    if (mk.status !== 0 || !fs.existsSync(dest)) { console.log(`ERROR  ${i + 1}. ${what}: make_page.py failed (${(mk.stderr || mk.stdout || '').trim().slice(0, 120)})`); return; }
+    if (mk.status !== 0 || !fs.existsSync(dest)) return {status: 2, stderr: "ERROR make_page.py failed " + (mk.stderr || mk.stdout || "")};
     r = spawnSync('node', [path.join(HERE, 'test_your_layer.js'), OUT], {env: Object.assign({}, env, {YL_PAGE: `mut_${i}.html`}), encoding: 'utf8', timeout: 300000});
     if (fs.existsSync(dest)) fs.unlinkSync(dest);
   }
-  const combined = (r.stdout || '') + (r.stderr || '');
-  if (/Cannot find module 'playwright'|Executable doesn't exist/.test(combined)) { console.log(`ERROR  ${i + 1}. ${what}: harness failed to launch browser`); return; }
-  const fail = r.status !== 0;
-  if (fail) caught++;
-  const first = combined.split('\n').find(l => l.startsWith('FAIL') || /Error/.test(l)) || '';
-  console.log(`${fail ? 'caught' : 'MISSED'} ${i + 1}. ${what}${fail ? '  <- ' + first.trim().slice(0, 110) : ''}`);
+  return r;
+};
+for (const [which, test] of [['writers', 'twin'], ['app', 'page']]) {
+  const no = baseline(runCase(which, fs.readFileSync(path.join(HERE, which + '.js'), 'utf8'), test, 'base-' + test));
+  if (no) { console.log(`BASELINE ${test}: ${no}`); process.exit(2); }
+}
+M.forEach(([which, what, from, to, test], i) => {
+  const src = fs.readFileSync(path.join(HERE, which + '.js'), 'utf8');
+  const n = src.split(from).length - 1;
+  if (n !== 1) { console.log(`STALE  ${i + 1}. ${what}: the text to break appears ${n} times`); return; }
+  const r = runCase(which, src.replace(from, to), test, i), v = verdict(r);
+  if (v === 'caught') caught++;
+  console.log(`${v === 'caught' ? 'caught' : v === 'survived' ? 'MISSED' : v.toUpperCase()} ${i + 1}. ${what}  <- ${why(r)}`);
 });
 console.log(`\n${caught} of ${M.length} known-bad copies caught`);
 process.exit(caught === M.length ? 0 : 1);

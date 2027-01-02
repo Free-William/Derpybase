@@ -547,7 +547,7 @@ DP-01,Data retention schedule applied,GDPR-ART5-1E,dpo@corp.example,Annual,Preve
     // last test on or before a date ignores later tests
     await p.fill('#asOfDate', daysAgo(5));
     assert.match(await row('CTL-006').innerText(), new RegExp(daysAgo(10) + '[\\s\\S]*Ineffective'));
-    assert.ok(!(await row('CTL-006').innerText()).includes('Effective\n') || true);
+    assert.doesNotMatch(await row('CTL-006').innerText(), /\bEffective\b/, 'a later Effective test is not shown as of 5 days ago');
     // issue raised today is not open as of 5 days ago, but is open today
     assert.ok(!(await row('CTL-006').innerText()).match(/ISS-\d+/));
     await p.fill('#asOfDate', daysAgo(0));

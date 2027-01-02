@@ -1,1 +1,2 @@
 date,model,family,setting,task_kind,flag_text,packet,noted_by
+2026-12-19,claude,anthropic,team-round-12-19,task:team-round,Exact wording unavailable (historical safety flag),Original packet unknown (see modules/deadends/rows/deadends.csv team-round-12-19),claude/dead-ends

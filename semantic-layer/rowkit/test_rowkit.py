@@ -56,6 +56,15 @@ class Cast(unittest.TestCase):
 
 
 class Folders(unittest.TestCase):
+    def test_list_cells_are_copies_too(self):
+        """audit3 AG-P2-2: table() copied each row but shared its list cells with the cache."""
+        d = folder({"columns.csv": "table,column,type,meaning\na,tags,list,tags\n", "a.csv": "tags\nx|y\n"})
+        self.addCleanup(shutil.rmtree, d)
+        R = rowkit.Rows(d)
+        for _ in range(2):            # the first call fills the cache, the second reads it
+            R.table("a")[0]["tags"].append("changed")
+        self.assertEqual(R.table("a")[0]["tags"], ["x", "y"])
+
     def test_schema_keys_must_be_unambiguous(self):
         for field, first in (("type", "text"), ("table", "b"), ("column", "other")):
             d = folder({"columns.csv": f"{field},table,column,type,meaning\n{first},a,id,int,key\n",

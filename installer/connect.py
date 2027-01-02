@@ -16,6 +16,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
 import collections
+import contextlib
 import html
 import csv
 import fnmatch
@@ -422,21 +423,51 @@ def role_of(ents, writer):
     return (ents.get("member:" + writer) or {}).get("role", "")
 
 
+def _clean_folder_arg(folder):
+    """Strip accidental whitespace or matching quotes from a copy-pasted folder path and expand ~."""
+    s = str(folder).strip()
+    if len(s) >= 2 and s[0] == s[-1] and s[0] in ('"', "'"):
+        s = s[1:-1].strip()
+    return os.path.expanduser(s)
+
+
+def _is_link_folder(path):
+    """True when path itself is already a Switchboard link folder (avoid nesting DERPYBase Link inside itself)."""
+    base = os.path.basename(os.path.normpath(path))
+    if base in LINK_NAMES:
+        return True
+    try:
+        return bool(sb().FolderBus(path).entries())
+    except Exception:
+        return False
+
+
+def _format_wait(seconds):
+    return "%d seconds" % seconds if seconds < 60 else "%d minutes" % (seconds // 60)
+
+
 def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, schedule_it=True, say=print,
-            now=None, role=""):
+            now=None, role="", dry_run=False):
     """Make or join the link, add this computer, beat, keep it in step. Returns the config keys to save."""
     S = sb()
+    if name is not None and not re.search(r"[a-z0-9]", str(name).lower()):
+        raise SystemExit("Computer name %r needs at least one letter or digit (for example: --name laptop)." % name)
+    if folder is not None:
+        folder = _clean_folder_arg(folder)
+        if os.path.isfile(folder):
+            raise SystemExit("%s is a file, not a folder. Give the shared folder that holds your link "
+                             "(for example: derpy connect --folder PATH)." % folder)
+        if not os.path.isdir(folder):
+            raise SystemExit("There's no folder at %s. Check the path and try again." % folder)
     roots = [("your folder", folder)] if folder else shared_folders()
-    if folder and not os.path.isdir(folder):
-        raise SystemExit("There's no folder at %s." % folder)
     if not roots:
         raise SystemExit(
             "I couldn't find a folder that your computers share.\n"
             "  Install Google Drive for desktop (or OneDrive, Dropbox, Syncthing) on each computer and sign in with the\n"
             "  same account, then run derpy connect again. Or tell me the folder: derpy connect --folder PATH")
-    link = existing_link(roots)
-    if not link and join:
-        say("  waiting for the link another computer made to show up (up to %d minutes)..." % (wait // 60))
+    link = folder if (folder and _is_link_folder(folder)) else existing_link(roots)
+    if not link and join and not dry_run:
+        say("  waiting for the link another computer made to show up (up to %s)..." % _format_wait(wait))
         until = time.time() + wait
         while not link and time.time() < until:
             time.sleep(10)
@@ -446,9 +477,15 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
             raise SystemExit("No link showed up in %s. Run derpy connect (without --join) on the first computer, "
                              "wait a minute for it to sync, then try again." % roots[0][1])
         link = os.path.join(roots[0][1], NEW_LINK)
-        say("  making a new link: %s (%s)" % (link, roots[0][0]))
-    else:
+        if not dry_run:
+            say("  making a new link: %s (%s)" % (link, roots[0][0]))
+    elif not dry_run:
         say("  found your link: %s" % link)
+    box_name = slug(name or cfg.get("link_name") or socket.gethostname())
+    writer = "box-" + box_name
+    if dry_run:
+        return {"action": "join" if os.path.isdir(link) else "create", "link_path": link,
+                "link_name": box_name, "link_writer": writer, "existing_link": os.path.isdir(link)}
     bus = S.FolderBus(link)
     Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
     state = str(Path(derpy_home) / "link-state.json")
@@ -459,8 +496,7 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     f = S.fold(bus.entries())
     root = f.app.get("root_writer", "will")
     ents = S.current(f)
-    name = slug(name or cfg.get("link_name") or socket.gethostname())
-    writer = "box-" + name
+    name = box_name
     today = S.utc(now)[:10]
     if not bus.entries():
         if join:
@@ -547,6 +583,9 @@ def _tick(cfg, derpy_home, work=None, now=None):
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+        if not out.get("resting"):
+            out["ai_health"] = _guarded(lambda: majordomo_mod().ai_health_tick(
+                derpy_home, lambda text: say(cfg, derpy_home, text, work=work, now=now), now))
     return out
 
 
@@ -2184,9 +2223,12 @@ def signed_in(row, derpy_home, marks=()):
     log = Path(derpy_home) / ("wake-%s.log" % row["app"])
     tail = ""
     if log.exists():
-        with open(log, "rb") as fh:
-            fh.seek(max(0, log.stat().st_size - 4096))
-            tail = fh.read().decode("utf-8", "replace")
+        try:
+            with open(log, "rb") as fh:
+                fh.seek(max(0, log.stat().st_size - 4096))
+                tail = fh.read().decode("utf-8", "replace")
+        except OSError:
+            tail = ""
     if tail and AUTH_TROUBLE.search(tail):
         return False
     if tail.strip():
@@ -2955,10 +2997,12 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         log_p = Path(derpy_home) / ("wake-%s.log" % app)
         log_at = log_p.stat().st_size if log_p.exists() else 0
         if launch:
-            log = open(log_p, "ab")
             kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
-            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                   env=wake_env(derpy_home), **kw).pid
+            # Print-mode runners emit the answer on stdout. Keep diagnostics off the link.
+            capture = r.get("launch") == "stdout:{reply}"
+            with open(log_p, "ab") as log, (open(reply, "xb") if capture else contextlib.nullcontext(log)) as out:
+                pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=out, stderr=log,
+                                       env=wake_env(derpy_home), **kw).pid
         st = state.setdefault(app, {})
         st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new if not m[1].startswith("idle:")})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
@@ -3196,9 +3240,12 @@ NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
 
 def ref_ok(ref):
-    """A branch name git and the shell take as a name, never an option or a climb: no leading - . or /, no .."""
-    return bool(re.fullmatch(r"[A-Za-z0-9._/-]+", ref or "") and not ref.startswith(("-", ".", "/"))
-                and ".." not in ref and "//" not in ref and not ref.endswith(("/", ".lock")))
+    """Shared canonical L1 git ref check (installer/mirror.py:ref_ok, CG-01)."""
+    here = str(HERE)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import mirror as _mirror
+    return _mirror.ref_ok(ref)
 
 
 def make_publish(clone, work, agent, name, title="", base="master", body=""):

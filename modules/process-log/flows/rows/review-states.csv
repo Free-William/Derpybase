@@ -1,0 +1,8 @@
+state,head_rule,assessed,action
+pending,optional,no,Obtain a decision or ask the replacement reader
+unassessed,optional,no,Assign another reader to the uncovered claim
+contrary,required,yes,Compare conflicting reproduction evidence
+reproduced,required,yes,Write the witness test
+approved,required,no,Record review for the named scope
+changes,required,no,Return findings to the author
+stale,derived,no,Request review of the changed scope

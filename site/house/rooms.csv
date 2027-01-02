@@ -1,0 +1,6 @@
+room,part,place,shape,floor,props,hint
+attic,carnival,attic,"poly 270,236 555,96 840,236",232,wheel tent bubbles,"Up in the attic: the agents' minds at work"
+core,core,ground,"rect 210 262 240 238",496,stack gate,"The foundation: every fact a row, through the gate"
+derpish,derpish,ground,"rect 450 262 220 238",496,board bubble,"Where code is written in plain English"
+studio,studio,ground,"rect 670 262 240 238",496,easel lamp,"Where people build and play with views"
+garage,enterprise,garage,"rect 946 336 214 164",496,bench shelf,"The workshop: Enterprise, and other projects on the shelf"

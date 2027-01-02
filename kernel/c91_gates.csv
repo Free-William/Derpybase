@@ -1,0 +1,21 @@
+case_id,kind,expected
+N6a_stage_nan_refused_never_admitted_as_null,bug,Refusal
+N6b_stage_bool_refused_never_coerced_to_1_0,bug,Refusal
+N6c_stage_bytes_refused_never_blob_or_typeerror,bug,"['t:Refusal', 'i:Refusal']"
+N6d_ctrl_stage_int_and_finite_float_still_work,ctrl,"[('amt', '3.14'), ('qty', '42')]"
+N8a_stage_reserved_trims_source_row_refused_not_integrityerror,bug,Refusal
+N8b_retry_holds_nonstring_time_refused_not_typeerror,bug,Refusal
+N8c_term_from_scope_does_not_sweep_edge_holds,bug,Refusal
+N8f_ctrl_holds_id_scope_still_retries_edge_hold,ctrl,1
+N8d_engine_holds_validated_and_durability_i2_clean,bug,"(True, [])"
+N8e_ctrl_valid_engine_holds_only_batch_still_commits,ctrl,"(1, 'commit admission unit')"
+N6_entity,bug,0
+N6_attr,bug,0
+N6_source,bug,0
+N6_origin,bug,0
+N6_valid_from,bug,0
+N6_valid_to,bug,0
+N8_source_0,bug,"(True, 0)"
+N8_source_1,bug,"(True, 0)"
+N8_source_2,bug,"(True, 0)"
+N8_seed_scope,bug,1

@@ -99,3 +99,6 @@ switchboard.py,"prefix="".tmp-""","prefix=""tmp-""",upload retry: expose a remna
 switchboard.py,if os.path.getsize(tmp) != len(data):,if not os.path.getsize(tmp):,upload retry: allow a partial or oversized stage
 switchboard.py,pass  # a locked remnant stays hidden from readers,raise,upload retry: propagate a cleanup lock
 switchboard.py,time.sleep(0.1 * (attempt + 1)),pass,upload retry: skip backoff
+switchboard.py,"        except ENVIRONMENT_ERRORS:
+            raise
+",,blind read BUG-06: machine faults stop the fold

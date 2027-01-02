@@ -49,6 +49,21 @@ class Guards(unittest.TestCase):
         """Critically damped spring k=100, c=20 from 0 to 1: 1-(1+10t)e^-10t falls under 0.1 at t = 0.389 s."""
         self.assertAlmostEqual(build.settle_ms(100, 20, 0.0, 0.0), 389, delta=3)
 
+    def test_share_rows_check(self):
+        """Share rows reject invalid gpu_light, power_preference, and unknown set_aside caps."""
+        build.check_rows(self.R)
+        for field, bad_val, needle in (
+            ("gpu_light", "maybe", "gpu_light"),
+            ("power_preference", "turbo", "power_preference"),
+            ("set_aside", "no_such_cap", "unknown capability"),
+        ):
+            with self.subTest(field=field):
+                bad_share = [dict(r) for r in self.R["share"]]
+                bad_share[0][field] = bad_val
+                with self.assertRaises(SystemExit) as ctx:
+                    build.check_rows(dict(self.R, share=bad_share))
+                self.assertIn(needle, str(ctx.exception))
+
 
 class ThemeContrast(unittest.TestCase):
     """W08 / T20: deterministic WCAG contrast ratios over theme and palette rows."""

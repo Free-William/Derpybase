@@ -106,6 +106,49 @@ ok(('S9', 'n') not in swept(park + [['codex', 'n', 'wake_on', 'date:2026-12-11']
 ok(('S9', 'n') in swept(park + [['codex', 'n', 'wake_on', 'file:modules/tasks/tasks.py']], '2026-12-10T01:00:00Z'), 'a file wake fires when the file exists')
 ok(('S9', 'n') not in swept(park + [['codex', 'n', 'wake_on', 'file:no/such/file.csv']], '2026-12-10T01:00:00Z'), 'and not while it is missing')
 ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', 'when it feels right']))])) != [], 'a wake_on the sweep cannot test is refused')
+# C106: wake_on real calendar dates, known non-self items/lanes, repo-contained files, and stale wake_on clearing
+for bad_wake, label in [
+    ('date:2026-02-30', 'an impossible calendar date in wake_on is refused'),
+    ('date:2026-13-01', 'a month-13 date in wake_on is refused'),
+    ('pr:0', 'a zero PR number in wake_on is refused'),
+    ('item:nonexistent=done', 'an unknown item id in wake_on is refused'),
+    ('item:audit3-fixes=merged', 'an unknown status lane in wake_on is refused'),
+    ('item:audit3-fixes=done|', 'a trailing pipe in wake_on item status is refused'),
+    ('item:n=done', 'a self-wake item in wake_on is refused'),
+    ('file:../outside.txt', 'a parent-traversal file in wake_on is refused'),
+    ('file:/etc/passwd', 'an absolute path in wake_on is refused'),
+    ('file:modules/./tasks/tasks.py', 'a dot segment in a wake_on file path is refused'),
+    ('file:modules//tasks/tasks.py', 'an empty segment in a wake_on file path is refused'),
+]:
+    ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', bad_wake]))])) != [], label)
+ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', 'item:audit3-fixes=done|checked']))])) == [], 'a valid item wake_on passes check')
+ok(not tasks.woke('file:../outside.txt', {'at': '2026-12-10T01:00:00Z', 'items': {}, 'open': set()}), 'woke refuses a parent-traversal file path')
+import tempfile, shutil
+_wd = tempfile.mkdtemp(prefix='tasks-wake-')
+try:
+    os.makedirs(os.path.join(_wd, 'repo'))
+    os.makedirs(os.path.join(_wd, 'outside'))
+    open(os.path.join(_wd, 'outside', 'secret.txt'), 'w').close()
+    try:
+        os.symlink(os.path.join(_wd, 'outside'), os.path.join(_wd, 'repo', 'escape'))
+    except OSError:       # Windows without the symlink privilege: nothing to link, nothing to check
+        pass
+    else:
+        _repo = tasks.REPO
+        tasks.REPO = os.path.join(_wd, 'repo')
+        try:
+            ok(not tasks.woke('file:escape/secret.txt', {'at': '2026-12-10T01:00:00Z', 'items': {}, 'open': set()}),
+               'woke refuses a file reached through a link out of the repository (row checks go by shape; the sweep resolves links)')
+        finally:
+            tasks.REPO = _repo
+finally:
+    shutil.rmtree(_wd, ignore_errors=True)
+# leaving blocked clears stale wake_on so a later wait is not masked or falsely woken
+stale_w = park + [['codex', 'n', 'wake_on', 'file:modules/tasks/tasks.py'], ['codex', 'n', 'status', 'running'], ['codex', 'n', 'blocked_on', 'second wait'], ['codex', 'n', 'status', 'blocked']]
+i_sw, h_sw = run(stale_w)
+ok(h_sw == [] and not i_sw['n'].get('wake_on'), 'leaving blocked clears the wake_on of that wait', i_sw['n'].get('wake_on'))
+got_sw = swept(stale_w, '2026-12-10T01:00:00Z', prs=[])
+ok(('S9', 'n') not in got_sw and ('S10', 'n') in got_sw, 'a re-blocked item without a new wake_on is flagged by S10 and not falsely woken by S9', got_sw)
 ok(tasks.check(dict(T, sweeps=T['sweeps'] + [{'id': 'X', 'rule': 'P1', 'match': 'lane=open;bogus', 'since': 'touched', 'max_hours': '1', 'flag': 'f'}])) != [], 'a sweep row with an unknown match term is refused')
 
 # P71 TSK-03: a new ask or a new wait starts clean, so old answers and old re-checks don't speak for it
@@ -177,6 +220,13 @@ try:
     ok(rc == 0 and items['inj']['area'] == 'team' and items.get('inj-2', {}).get('area') == 'studio', 'a title whose id is taken becomes a new item', (rc, msg))
     ok(cli('add', 'x', '--area', 'team', '--id', 'inj')[0] == 'refused', 'an --id that is taken is refused')
     ok(cli('add', 'x', '--area', 'team', '--id', '')[0] == 'refused', 'an empty --id is refused')
+    rc, msg = cli('add', 'Parked task', '--area', 'team', '--by', 'will', '--id', 'parkcli', '--wake-on', 'date:2027-02-01')
+    ok(rc == 0 and tasks.fold(tasks.load())[0]['parkcli'].get('wake_on') == 'date:2027-02-01', 'add --wake-on records wake_on through the gate', (rc, msg))
+    rc, msg = cli('move', 'parkcli', 'running', '--by', 'will')
+    ok(rc == 0, 'move parkcli to running before blocking', (rc, msg))
+    rc, msg = cli('move', 'parkcli', 'blocked', '--by', 'will', '--blocked-on', 'wait', '--wake-on', 'date:2027-02-02')
+    ok(rc == 0 and tasks.fold(tasks.load())[0]['parkcli'].get('wake_on') == 'date:2027-02-02', 'move --wake-on records wake_on through the gate', (rc, msg))
+    ok(cli('move', 'parkcli', 'blocked', '--by', 'will', '--blocked-on', 'wait', '--wake-on', 'date:2026-02-30')[0] == 'refused', 'move --wake-on refuses an impossible date')
     ok(cli('sweep', '--at', '2026-02-30T00:00:00Z')[0] == 'refused', 'a sweep at an impossible time is refused, not a traceback')
 finally:
     shutil.rmtree(tmp, ignore_errors=True)

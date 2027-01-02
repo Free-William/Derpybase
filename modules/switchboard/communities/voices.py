@@ -53,7 +53,8 @@ def load(root=ROWS):
             "homes": read("homes.csv", root), "profiles": read("profiles.csv", root),
             "interpreting": read("interpreting.csv", root), "grid": read("voice-grid.csv", root),
             "tellapart": read("tell-apart.csv", root), "systems": read("game-systems.csv", root),
-            "archetypes": read("archetypes.csv", root)}
+            "archetypes": read("archetypes.csv", root),
+            "packet_rules": read("packet-rules.csv", root) if os.path.exists(os.path.join(root, "packet-rules.csv")) else []}
 
 
 def speakers(d):
@@ -475,14 +476,13 @@ def due(d, msgs, state, now):
                 add(c, u)
             if u["when"] == "weekly" and state.setdefault("weekly", {}).get(c) != week:
                 add(c, u)
-    import interpret as I       # a home with no speaker of its own: Hearth answers when it's addressed by name
+    import interpret as I       # a home with no speaker of its own: Hearth answers when it's addressed by name or id
     for h in I.unvoiced(d):
+        pat = I.unvoiced_pattern(d, h)
         for u in d["duties"]:
             if u["community"] in ("all", h["home"]) and u["when"] == "addressed" and I.allowed(d, u["id"]):
                 for m in new:
-                    if not vre.match(m[2]) and re.search(r"(^|\W)(to|ask|@)\s*(%s)\b|^\s*(%s)\s*[:,]"
-                                                         % ((re.escape(h["home_name"]),) * 2), strip_sender(m[2]),
-                                                         re.I):
+                    if not vre.match(m[2]) and pat.search(strip_sender(m[2])):
                         add(h["home"], u, m)
     state["seen"] = sorted(seen | {m[1] for m in new})
     out = [j for j in jobs.values() if j["msgs"] or d_when(d, j["duty"]) in ("daily", "weekly")]
@@ -723,7 +723,9 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
             continue
         if via:
             who = I.label(d, j["community"], sp[via]["name"].split()[0])
-            text = "%s\n\n%s" % (text, I.footer(d, j["community"]))
+            foot = I.footer(d, j["community"])
+            bus_limit = I.packet_int(d, "bus-max-chars", 3000)
+            text = I.fit_bus(text, foot, bus_limit) if j["where"] == "bus" else "%s\n\n%s" % (text, foot)
         else:
             who = sender(d, j["community"])
         if j["where"] == "bus":

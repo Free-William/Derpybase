@@ -1,0 +1,15 @@
+part,decision
+storage,explicit native DuckDB file with stored rules and sequences and returning
+serialization,serialize kernel writers and retry file ownership with bounded backoff
+rollback,roll back the whole native transaction and reconstruct the pre-unit retry intake in the same transaction as refusal evidence
+durability,kill during work and after commit then reopen and check invariants plus ownership and fault tests
+parity,run unchanged portable kernel cases separately from SQLite-only tests
+ownership,retry POSIX file locks and Windows sharing violations within the busy deadline
+extensions,disable automatic extension installation and loading on native opens and inspection
+replay,require a nonempty batch of dictionaries with unique positive row IDs
+initialization,initialize only an empty catalog across all schemas including standalone sequences types and macros
+reopen,compare the catalog with a fresh kernel schema and check duck_version before installing policy rows
+commit_failure,roll back if active and preserve the original error when DuckDB already ended the transaction
+wiki_order,sort relationship links by edge across batches on both engines
+writer_version,Require DuckDB 2.0.1 before opening a native store. Under contention 1.4.3 had 3 lock timeouts and 25/100 approvals. 2.0.1 passed 300/300.
+power_loss,Disposable VM power loss replay passed. Physical disk power loss remains untested.

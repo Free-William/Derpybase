@@ -2,12 +2,13 @@ command,match,who,why
 uninstall,*,headless,"removes DERPYBase from this computer (with --everything, the workspace too): the person's call"
 uninstall,has:--everything,any-agent,"FOR-AGENTS.md: never run derpy uninstall --everything; it deletes the person's workspace"
 add,*,headless,"installs packages on this computer; agent-runners.csv promises headless agents no installs"
-agents,has:--install,headless,installs an agent app on this computer
+agents,has:--install,any-agent,installs an agent app on this computer
 agents,has:--setup,headless,"rewrites every agent's house rules and the five-minute timer (an agent installing with the person there may run it)"
 agents,seq:--wake on,any-agent,"switches which helpers the timer wakes: FOR-AGENTS.md says the person runs it in their own terminal"
-agents,seq:--wake off,headless,switches which helpers the timer wakes (and may take the timer away)
+agents,seq:--wake off,any-agent,switches which helpers the timer wakes (and may take the timer away)
 update,has:--here,headless,"runs the installer on the host now; a woken agent's update goes through the request file, which respects auto_update"
 update,has:--auto,any-agent,updating by itself is the person's yes
+update,has:--refresh,any-agent,"reinstalls master on the host: run derpy update --refresh in your own terminal"
 self-update,*,any-agent,"replaces DERPYBase on the host; only the five-minute check (with auto_update on) or the person starts it"
 sandbox,has:--with,any-agent,"mounts a credential file (codex-auth: ~/.codex/auth.json) into a container of the caller's choosing; only the wake launcher, outside any agent, adds it"
 majordomo,lacks:--from,any-agent,"owner commands (team rule T10) run without --from, by the person on the box itself"
@@ -30,3 +31,7 @@ voices,has:on,headless,switches the community voices on this computer
 voices,has:off,headless,switches the community voices on this computer
 voices,has:--box,headless,chooses which computer the voices speak from
 voices,has:--pull,headless,downloads models onto this computer
+voices,has:--run,headless,runs the host community voices loop and writes host logs/state (CG-02)
+link-tick,*,headless,runs the host five-minute check (publish queue, mirror sync, updates) outside any sandbox (CG-02)
+mirror,seq:sync,headless,fetches from GitHub and rewrites host mirror state (CG-02)
+postgres,has:url,any-agent,prints the local PostgreSQL connection string including PGPASSWORD in plaintext (CG-02)

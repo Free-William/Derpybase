@@ -37,7 +37,7 @@ gw-month,drugs,measure,"Drugs (Part D, context)",USD,"Part D drug cost, paid by 
 gw-year,member,dim,Member,,The robot (meets gw-member),members,
 gw-year,year,time,Year,,Calendar year,member_year.year,
 gw-year,risk_score,measure,Risk score,,Blended CMS-HCC score (1.0 is average),member_year.risk_score,mean
-gw-year,pmpm,measure,Paid per member month,USD,That year's paid divided by its member months,member_year.pmpm,mean
+gw-year,pmpm,measure,Mean member-year PMPM,USD,Each member-year counts equally. For a pooled rate divide total paid by total member months.,member_year.pmpm,mean
 gw-year,member_months,measure,Member months,months,Months covered that year,member_year.member_months,sum
 gw-year,risk_tier,dim,Risk tier,,Tier by risk score that year,member_year.risk_tier,
 gw-year,frailty,dim,Frailty,,Hospital Frailty Risk Score band,member_year.hfrs_band,
@@ -64,7 +64,7 @@ gw-facts,first_seen,time,First seen,,First year the fact was seen,(built),
 gw-facts,last_seen,time,Last seen,,Latest year the fact was seen,(built),
 gw-facts,years,measure,Years seen,years,In how many years it was seen,(built),sum
 gw-facts,recency,dim,Recency,,Current (seen 2025 or later) or earlier,(built),
-gw-facts,facts,measure,Facts,facts,One per fact (add up to count members with it),(built),sum
+gw-facts,facts,measure,Facts,facts,"One per member, kind and fact (filter to one kind and one fact to count members)",(built),sum
 gw-family,member,dim,Member,,One end (meets gw-member),members,
 gw-family,relative,dim,Relative,,"The relative, also a member (meets gw-member in a second role)",relatives + households,
 gw-family,relationship,dim,Relationship,,"Sibling, cousin or former spouse",relatives.relationship,

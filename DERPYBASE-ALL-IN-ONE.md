@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-31T13:32Z from commit `da0b47e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2027-01-02T03:40Z from commit `08ccb84c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,11 +30,11 @@
 
 ```
 bf1daa5e581b69da9f1c537f05ccea16cade8bb3d42a84de2827073421f3d453  AGENTS.md
-abe243e4cf8449b7001a56033779c76ae079dfd768a61e600d366e6d7715a763  README.md
+a3933b8550b4d66b253b9cf588885d9027199087a2dd13ac59ff1114bd264fbb  README.md
 107bc40d205d26d9b0ef6c4e3413870771ea9ec4ab9ab42e9ef259103b2a6d53  EVIDENCE.md
 f82e5cb3edec2024d97551f464198bdf52eca2679aa7ac505d136a8735cb797c  docs/24-studio-in-depth.md
 39c6c87c500e575434fb381f20182531aad122c907379b24646d53706ba6e5ef  DERPYBASE-IN-BRIEF.md
-65d4f7208316ed0e0c12e82a2faf2de1563f12ab2e16522cc30910010c8a2273  STATUS.md
+6e7bf44a55c115024aecc0f9cd35e713608666ca51ec9a3a3bf235f6d3d1b3d9  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 5d0a5236eed21a50d9a51606dd03fc6a04a3e873add1294b8dda95f232991dd6  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
@@ -50,9 +50,9 @@ e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
-8733d56fa1a03739ec5d92103a8e50491c876e0a152c88607faa39e4aba8ad2c  kernel/README.md
-7d789c0e847bcac0f34b857b57b73d091ef25e82e0cf0f7bfedb082234da249e  kernel/derpybase_mini.py
-2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
+cb5a7f2bce7d6095cb49118162fd9e1c66de2a93948e40a7228e20755e676efe  kernel/README.md
+d5e76002d956a2243ac9b2ec4c5c5e0ea6b400716f25cffc046b309f18202df8  kernel/derpybase_mini.py
+a6241095bbe9f72e453bb02cc4212d8edb1de29b6d1cb514c76d15e8d524618a  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 aaff0a18056b9eac79c7fa9aa053a930d40d0e93adda309b9194fe4708f10752  starters/two-meanings.md
@@ -247,7 +247,7 @@ Then try to break it on purpose:
 cd kernel
 python3 test_derpybase_mini.py   # 88 tests, 404 checks, a few seconds
 python3 mutations.py             # breaks the kernel 160 ways on purpose (151 in code, 9 in rows) and checks each is caught (several minutes)
-python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
+python3 durability.py            # checks writer process kills, excluding OS crashes and power loss
 ```
 
 A check that can't fail is decoration, so the kernel's suite is run against 171 deliberately broken versions of the code and of the rows it reads, and it catches every one.
@@ -872,7 +872,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 - **Evidence and examples:** blind blends rounds 2 and 3 (53), the blind vendor cost estimate (76), real non-healthcare example data and synthetic depth (98), the Field Guide (99), the hybrids gallery (63, 94).
 - **Groovy and your own layer (merged 2026-12-07):** Groovy the beat maker and its Tableau and Power BI plugins (105), its sheet music and MIDI import (122), and the your-layer round trip (109). Groovy opened and played in Power BI Desktop 2.160 and Tableau Desktop 2026.3 (BEAST-Claude, with sound after a click and through a filter; Habitat 557, 571).
 - **Also merged 2026-12-07:** kernel v0.3.4 (128), a row-app gate bypass closed (126), Studio's adaptive workspace (143, 147) and Groovy's opening scores (150).
-- **Still open as drafts:** approvals signed from a phone (107; its fresh security review, Habitat 567, found issues to close first), the savant helper model (113) and three more helpers (120), the shared mutation runner (111, 112).
+- **Still open as of the December 26 review** was the phone approval draft (107). The savant helpers and shared mutation runner have landed in [modules/savant](modules/savant/) and [tools/mutate](tools/mutate/).
 
 
 The team uses an **evidence ladder**: proposed → built → run → checked independently (on a copy, or against the real source) → opened and read in the target tool. Every row below says how far its item has got, who checked it, and how far that check reached.
@@ -906,7 +906,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Fleet and Derpy in a box ([`modules/fleet/`](modules/fleet/README.md)) | **Built; real VMs run in a cloud container, not yet on BEAST** | Linux VMs as rows on the switchboard: Will signs one grant per box, any member asks for a VM, the host makes it, it joins the bus as a box of its own, does its work and is taken down, with no human step. Real Ubuntu VMs under QEMU (no KVM) were made, joined, ran the kernel's witness suite and were taken down unattended in a Claude Code cloud container; Derpy in a box (your own DERPYBase inside a VM, opened in your browser) answered from inside a real QEMU VM and came back after a restart. 42 tests pass. The WSL path for BEAST and Windows boxes runs in CI on hosted Windows (WSL 1), not on BEAST yet; the Mac path hasn't booted. Codex's or Argon's source review is owed. |
 | Coordination as rows ([doc 21](docs/21-coordination-on-derpybase.md), [`team/coordination/`](team/coordination/README.md)) | **Built; a proposal the team hasn't adopted** | Claimed numbers (claim, then verify), desk leases, own-upload receipts and the steward's queue handed on, all as rows with generated views. 10 tests, 92 checks; 27 of 27 deliberate breaks caught. Two fresh-context reviews, every finding fixed. Agent ids are shared with `team/project/`. |
 | Project on DERPYBase ([`team/project/`](team/project/README.md)) | **Built; draft 3 awaiting acceptance from Argon and Codex** | The project's own status, decisions and agent briefs computed from evidence rows, plus a generated evidence ladder (`team/project/views/ladder.html`) that shows which items another model family has run, checked or reviewed. 15 tests, 75 checks; 16 of 16 deliberate breaks caught. This page stays hand-kept until Codex settles PD-10. |
-| Cold-start kit ([`testing/cold-start/`](testing/cold-start/README.md)) | **Built; run with AI stand-ins, not yet with outside people** | Invites, four tasks with no hints, an observer sheet and a feedback form for two or three real newcomers. The AI stand-in run's 25 findings are rows; the starter, Studio and installer fixes they asked for are on `master`. |
+| Cold-start kit ([`testing/cold-start/`](testing/cold-start/README.md)) | **Built; run with AI stand-ins, not yet with outside people** | Invites, four tasks with no hints, an observer sheet and a feedback form for two or three real newcomers. The AI stand-in run's 32 findings are rows; the starter, Studio and installer fixes they asked for are on `master`. |
 | Opened and read in Power BI or Tableau | **Done for Studio's exports and the Tableau modules, on invented data; not yet for flagship outputs** | Studio's exports opened in Power BI Desktop 2.160 and Tableau Desktop 2026.2 (BEAST-Claude, Habitat 447 and 449) and Tableau 2026.3 (Habitat 450), with every value checked matching; Codex checked the first run's receipts and embedded bytes cross-family (979). The Tableau modules T1, T1b and T1c opened in Tableau Desktop 2026.2 on PostgreSQL 18.7, every number to the cent (Habitat 480). Details in the rows above. The flagship's own BI layers haven't started. |
 
 ## The reference kernel
@@ -2039,7 +2039,7 @@ In a plain chat I am fluent and fast, and I drift toward optimism. I round "the 
 
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` checks the crash side for you: it kills a writer at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
+A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` tests process crashes only. It leaves the OS running and power on while it kills a writer at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
 
 ## Run it in a minute
 
@@ -2067,7 +2067,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 **Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The semantic layer keeps its audience gate the same way: `rows/audience-sources.csv` names every source an audience-taking function reads (each `sem_*` view and pivot, the store tables, `k.why`, `hold_counts`, trace's links and receipts, an export's sample plans), the entity columns its rows are gated on and the gate rule; `semantic_layer._gated()` is the one reader those rows drive, and a structural test fails on any source that has no row or is read past it. Refusal and status messages are audience outputs too: a name a message carries (a mart's fields, a pairing's rule, a join's key, an endpoint; the keys `rows/audience-names.csv` lists) goes through `semantic_layer._named()`, which shows a neutral placeholder where the audience can't list the entity, and the same structural test reads every message for one that doesn't. Every audience function also returns through one output pass, `semantic_layer._redact()`, at its own audience, at any depth (an unknown audience is refused). Since round 8 of PR 1206 the pass is positional: `rows/audience-output-shape.csv` says, for each audience function, which positions in its output hold which kind of name (a field, an attribute, an entity with its kind, a `|` list) or a text an entity owns beside its owner (a mart's subject and scope, an edge's rule), and the pass replaces a value at one of those positions with `_named()`'s placeholder when the audience can't list it. It never touches a key, a data row or a message: round 7 matched every returned string against every entity name, and a restricted field named `status` or `PROF` then renamed response keys and rewrote answer rows. A name the caller passed in reads the same whether it is missing or unlistable. Since round 12 one helper, `semantic_layer._ref()`, reads every stored or caller value that names an entity (stripped, its kind exactly as the model spells it in `rows/entity-kinds.csv`, a declared data kind, or a kind the store holds), and a value it can't read reads as a missing name. Since round 13 every gate, redact and reference function reads through it (`_ref_parse` under `_ref`, `_entity_of`, and the list readers `_ref_list` and `_ref_parts`), an attribute name through `_attr_name`, and a calendar key (`@month`) through `_at_key`, only on the attributes whose `rows/audience-refs.csv` row lists it in `at_keys`; a surface's `sql_object` is read in the shape `rows/sql-object-shapes.csv` gives its form. A structural test reads the code for any other parse, and the few left are rows of `rows/reference-readers.csv`, each with its reason. Since round 14 each part of a `sql_object` passes the gate `rows/sql-object-slots.csv` gives its slot (a kind the kind gate, an attribute the term gate, a table any name `name-checks.csv` admits with no `:`, `|` or `=`, on a listable surface); a proposal is read under the attributes of its subject's own kind (`rows/sem-term-kinds.csv` for the dictionary's); an `entity` output position holds only entities and the words `rows/audience-output-words.csv` lists; and one guard, `_gate_cycle`, closes a gate that the store makes ask itself again (a flag holding itself, a mart scoped on a flag that holds the mart). Since round 15 nothing the layer stores is a sentence with names in it unless `rows/stored-text.csv` names the write and the gate every read passes (a surface's broken shape is kept as parts in `sem_builds` and worded for each reader's audience); a proposal's `proposed_attr` is a reference, an attribute of its subject's kind; and a pending batch is gated by every attribute `rows/entity-gate-attrs.csv` says gates its entity's kind, which is also where `GATE_ATTRS` and `FLAG_GATE` come from. Since round 16 every gate attribute and every model attribute that can hold a reference has a row in `rows/audience-refs.csv`, a reference kind or `none` with its reason; a pending batch is read with all of its entity's gate attributes together; and a shape break below the widest audience is worded only from what that audience reads. Since round 17 a kind that a gate row names (a flag's `flag_kind`, a mart's `mart_scope_kind`) passes the kind gate on its own. `rows/audience-outputs.csv` lists the functions that return through the pass, and a structural test holds every audience-taking function to a row. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
-- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under writer process kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
 - **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
 - **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
   - a retry's receipt could report a commit after an outer rollback;
@@ -2087,7 +2087,7 @@ python3 test_derpybase_mini.py    # 88 tests, 404 checks; exits non-zero on any 
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 171 deliberate breaks (162 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
-python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
+python3 durability.py             # D1: writer process kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
 ```
 
@@ -2573,6 +2573,7 @@ import datetime
 import functools
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
@@ -2733,8 +2734,9 @@ class Belief(list):
     final = True
 
 
-def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
-    """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
+def connect(path=":memory:", real_clock=True, same_time=None, approval=None, *, backend="sqlite"):
+    """Use backend="duckdb" for an experimental native file with one owning process and kernel-owned transactions.
+    Otherwise open a new, empty store in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
     restart a file store holds every committed unit and nothing from an interrupted one. real_clock and same_time are
     the clock settings described in Store. A store keeps its same-time rule in its own store_rules table, set the
@@ -2746,7 +2748,13 @@ def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
         raise Refusal(["same_time must be 'open' or 'closed', not %r" % (same_time,)])
     if approval not in (None, "origin", "person"):
         raise Refusal(["approval must be 'origin' or 'person', not %r" % (approval,)])
-    conn = _open(path)
+    if backend == "duckdb":
+        from duck_store import open_duck
+        conn = open_duck(path, SCHEMA, STORE_VERSION, BUSY_MS, Refusal)
+    elif backend == "sqlite":
+        conn = _open(path)
+    else:
+        raise Refusal(["unknown store backend %r" % backend])
     conn.real_clock = real_clock
     try:
         kept = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()
@@ -2871,6 +2879,10 @@ def _writer(conn):
     failure) commits what the operation chose to keep: its savepoint already rolled the unit back, and its refusal
     receipt stays. Anything else (KeyboardInterrupt, SystemExit) rolls the whole operation back. Inside a caller's
     transaction, the caller owns commit and rollback."""
+    if hasattr(conn, "write_unit"):
+        with conn.write_unit():
+            yield
+        return
     if conn.in_transaction:
         yield
         return
@@ -2904,11 +2916,42 @@ def _commit(conn):
 RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
 
 
+def stage_replay(conn, batch_id, rows):
+    """Restore one exported intake batch in original row_id order, independent of Parquet scan order."""
+    rows = list(rows)
+    if not rows or any(not isinstance(r, dict) for r in rows):
+        raise Refusal(["replay requires a nonempty batch of intake dictionaries"])
+    ids = [r.get("row_id") for r in rows]
+    if any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids):
+        raise Refusal(["replay requires unique positive intake row_id values"])
+    if any(r.get("batch_id") != batch_id for r in rows):
+        raise Refusal(["replay requires exactly the requested batch"])
+    stage(conn, batch_id, sorted(rows, key=lambda r: r["row_id"]))
+
+
+def _check_input(row):
+    # Check before SQLite can turn a NaN into NULL, a bool into 0/1 or bytes into a BLOB.
+    key, value = row.get("source_row"), row.get("value")
+    if not isinstance(key, str) or not key.strip() or " (trims #" in key:
+        raise Refusal(["invalid or reserved source row %r" % (key,)])
+    for field in ("entity", "attr", "source", "origin", "valid_from", "valid_to"):
+        if row.get(field) is None and field in ("origin", "valid_from", "valid_to"):
+            continue
+        if not isinstance(row.get(field), str):
+            raise Refusal(["%s: expected text for %s" % (key, field)])
+    if (isinstance(value, bool) or isinstance(value, float) and not math.isfinite(value)
+            or value is not None and not isinstance(value, (str, int, float))):
+        raise Refusal(["%s: expected text, a finite number or null" % key])
+
+
 def stage(conn, batch_id, rows):
     """Put rows into intake (unvalidated: shape is not trust). Re-staging an identical row is a no-op; staging
     DIFFERENT content under an existing (batch, source_row, entity, attr) key is refused, so a retry can't quietly
     change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to.
     All rows of one call are staged together or not at all."""
+    rows = list(rows)
+    for row in rows:
+        _check_input(row)
     posing = [r["source_row"] for r in rows if str(r["source_row"]).startswith(RETRY_ROW)]
     if posing:   # second cross-family re-review of v0.3.8: a caller's row could pose as a retried hold's
         raise Refusal(["%s: source rows named %s* are kept for retry_holds(); use another name" % (posing[0], RETRY_ROW)])
@@ -3369,7 +3412,26 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 continue
             admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
                                retry_of.get(srow, (0, None))[1])
+        keys = {(r[1], r[2], r[3]) for r in rows}
         for h in engine_holds:
+            try:
+                _check_input(h)
+            except Refusal as exc:
+                refusals.extend(exc.reasons)
+                continue
+            key = h["source_row"], h.get("entity"), h.get("attr")
+            row, ent, attr = key
+            vf, vt = h.get("valid_from"), h.get("valid_to")
+            if (row.startswith(RETRY_ROW)
+                    or any(not isinstance(x, str) or not x.strip()
+                           for x in (ent, attr, h["source"], h.get("code"), h.get("reason")))
+                    or key in keys or _name_problem("entity ID", ent) or _name_problem("attribute name", attr)
+                    or (ent[:5] in ("term:", "edge:") and _name_problem("name", ent[5:]))
+                    or h.get("origin") not in (None, *ORIGINS)
+                    or _interval_problem(vf, vt) or (vf and vt and vf > vt)):
+                refusals.append("%s: invalid or duplicate engine hold" % row)
+                continue
+            keys.add(key)
             held += _hold(conn, batch_id, h["source_row"], h["entity"], h["attr"], h.get("value"),
                           (h.get("source"), h.get("origin"), h.get("valid_from"), h.get("valid_to")), h["code"], h["reason"],
                           learned_at)
@@ -3746,7 +3808,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
             if entity.startswith("term:") and a in BOUND_TERM_ATTRS:   # C8 holds at approval too, across every start date
                 other = conn.execute("SELECT value FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                                     " AND value IS NOT ?", (entity, a, value)).fetchone()   # NULL too (review of v0.3.9)
+                                     " AND value IS DISTINCT FROM ?", (entity, a, value)).fetchone()   # NULL too (review of v0.3.9)
                 if other:   # cross-family review of v0.3.7: a dated AI draft was approved beside the person's meaning
                     raise Refusal(["key '%s' already %s %r; approving the proposed %s %r would give it two (C8)."
                                    " Reject the proposal, or use a different key"
@@ -3912,7 +3974,11 @@ def _decision_scope(subject):
     return None
 
 
-def _in_scope(scope, hold_id, attr):
+def _in_scope(scope, hold_id, attr, entity):
+    if scope[0] == "attr" and entity.startswith("term:") and attr in SEED_TERM_ATTRS:
+        return False
+    if scope[0] == "attr" and entity.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
+        return False
     return attr == scope[1] if scope[0] == "attr" else hold_id in scope[1]
 
 
@@ -3942,6 +4008,8 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         raise Refusal(["decision %s (choice %r) has effect %s; only a decision recorded with an effect that releases holds"
                        " (%s) can retry them" % (decision_id, dec[3], dec[2] or "none",
                                                  "/".join(e for e, r in DECISION_EFFECTS.items() if r))])
+    if not isinstance(learned_at, str):
+        raise Refusal([_time_problem(conn, learned_at)])
     if learned_at < dec[1]:
         raise Refusal(["retry at %s is earlier than decision %s (decided %s); a release cannot precede its decision"
                        % (learned_at, decision_id, dec[1])])
@@ -3961,9 +4029,9 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     marks = ",".join("?" * len(codes))
     held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to, held_at,"
                         " IFNULL(after_stmt, (SELECT IFNULL(MAX(s.stmt_id), 0) FROM store s WHERE s.learned_at <= holds.held_at)),"
-                        " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
+                        " IFNULL(origin_batch, batch_id), IFNULL(origin_hold, hold_id), code FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s) ORDER BY hold_id"
                         % marks, (dec[1], dec[4] if dec[4] is not None else 2 ** 62) + tuple(codes)).fetchall()
-    eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
+    eligible = [h for h in held if _in_scope(scope, h[0], h[3], h[2])]
     if not eligible:
         raise Refusal(["decision %s (%s) covers no open holds of %s held by %s" % (decision_id, dec[0], "/".join(codes), dec[1])])
     # Every hold is retried; none picks a winner. Holds first made in one batch share a sequence (so rows that
@@ -4004,10 +4072,25 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         return "%d released by %s (%d into history behind a newer word), %d carried forward" % (
             counts["released"], decision_id, counts["overtaken"], counts["carried"])
 
+    failed_release = False
+
+    def finish(c):
+        nonlocal failed_release
+        try:
+            return finalize(c)
+        except Refusal:
+            raise
+        except Exception:
+            failed_release = True
+            raise
+
     try:
-        result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
+        result = admit(conn, new_batch_id, learned_at, policy, finalize=finish, retry_of=retry_of)
     except BaseException:
-        # This batch was empty under the same writer lock. Preserve admission's refusal receipt.
+        # A failed release needs its staged evidence alongside the rollback receipt.
+        # A refused input (C91) still leaves the batch ID free for correction.
+        if failed_release:
+            raise
         conn.execute("DELETE FROM intake WHERE batch_id=?", (new_batch_id,))
         raise
     result["released"] = counts["released"]
@@ -4054,7 +4137,7 @@ def _believed(conn, recorded_at, valid_on, require_approved):
     if valid_on:
         q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
         args += [valid_on, valid_on]
-    rows = conn.execute(q + " ORDER BY entity, attr, valid_from, stmt_id", args).fetchall()
+    rows = conn.execute(q + " ORDER BY entity, attr, valid_from NULLS FIRST, stmt_id", args).fetchall()
     if require_approved:
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of %s)" % recorded_at,
                               span=None if valid_on else (lambda r: (r[5], r[6])))
@@ -4076,7 +4159,7 @@ def values(conn, require_approved=False):
     """The values view. A spin-off that needs approved values refuses proposed ones (habit 11)."""
     rows = conn.execute("SELECT entity, attr, value, approval, origin, valid_from, valid_to FROM current"
                         " WHERE NOT entity GLOB 'term:*' AND NOT entity GLOB 'edge:*'"
-                        " ORDER BY entity, attr, valid_from, stmt_id").fetchall()
+                        " ORDER BY entity, attr, valid_from NULLS FIRST, stmt_id").fetchall()
     if require_approved:   # the same rule as believed(require_approved=True) (cold read 2026-12-25, break 6)
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "", span=lambda r: (r[5], r[6]))
     return [r[:5] for r in rows]
@@ -4131,7 +4214,7 @@ def wiki_pages(conn):
     carry a visible badge; each page lists the links that touch it. An invented-data demonstration: it does no
     audience filtering (the proposed local.wiki module must filter before building any page)."""
     pages = {}
-    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships").fetchall()
+    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships ORDER BY edge").fetchall()
     for t in conn.execute("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, grain, period_anchor, approval"
                           " FROM dictionary ORDER BY attr").fetchall():
         attr, meaning, typ, unit, allowed, blank, owner, grain, anchor, approval = t

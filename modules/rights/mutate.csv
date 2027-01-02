@@ -1,3 +1,3 @@
 key,value
-suite,python -m unittest -f test_rights test_rights_c86
+suite,python -m unittest -f test_rights test_rights_c86 test_c112_rights
 skips_ok,1

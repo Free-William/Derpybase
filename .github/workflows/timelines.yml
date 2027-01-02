@@ -1,5 +1,6 @@
 name: timelines
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ['modules/timelines/**', 'spec/footprint/**', '.github/workflows/timelines.yml']
   push:

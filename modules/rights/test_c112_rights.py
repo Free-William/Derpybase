@@ -196,14 +196,15 @@ class C112RightsHardening(unittest.TestCase):
         self.assertEqual(rep_c["translated"], [])
         self.assertEqual(len(rep_c["held"]), 1)
 
-        # Duplicate role name must not emit colliding rule IDs and holds the duplicate
+        # Duplicate role name must not emit colliding rule IDs and holds every duplicate occurrence (C104-F09)
         rows_d, rep_d = rt.import_powerbi_roles(
             'role \'East\'\n\tmodelPermission: read\n\ttablePermission Claims = [region] = "East"\n\n'
             'role \'East\'\n\tmodelPermission: read\n\ttablePermission Claims = [region] = "West"\n',
             "claim", ATTR)
         rids = [r["entity"] for r in rows_d if r["entity"].startswith("rule:") and r["attr"] == "rights.op"]
         self.assertEqual(len(rids), len(set(rids)))
-        self.assertEqual(len(rep_d["held"]), 1)
+        self.assertEqual(rep_d["translated"], [])
+        self.assertEqual(len(rep_d["held"]), 2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+order,step,who,does,command,check
+1,cut,any agent,"When release.py decide --step cut says go: branch release/vYYYY.MM.N from master's head, tag vYYYY.MM.N-rc.1, add a releases.csv row (channel candidate)","python modules/releases/release.py cut --version vYYYY.MM.N (prints the git commands; the release workflow's cut job runs them)",decide --step cut is go
+2,soak,background jobs,"Stress rows S1, S3, S6 run against the candidate; findings become backports.csv rows with a severity",python modules/releases/release.py status,no new blocking rows
+3,backport,any agent,"Fix on master first, then cherry-pick to the release branch and tag the next rc",git cherry-pick -x <master commit>,fix_on_master is 1 for every backport
+4,notes,any agent,Generate notes from the process log and merge titles since the last stable,python modules/releases/release.py notes --version vYYYY.MM.N,notes_ready is 1
+5,review,another model family,Read the diff since the last stable and the notes; sign reviewed_by in releases.csv,,family_review is 1
+6,go,our human,"One tap on a decision card: go, wait or drop",,human_go is 1 (or human_go_required is 0)
+7,promote,release workflow,"Tag vYYYY.MM.N on the candidate's head, move branch stable to it, publish the GitHub Release (notes, SBOM, installers, bundles)",gh workflow run release.yml -f step=promote -f version=vYYYY.MM.N,decide --step promote is go
+8,hotfix,any agent,"A release-class finding on stable: fix on master, cherry-pick to release/vYYYY.MM.N, tag vYYYY.MM.N+1 after the hotfix gates",python modules/releases/release.py decide --step hotfix,decide --step hotfix is go

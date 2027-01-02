@@ -6,7 +6,7 @@ Each box is coloured by what holds it: **checked** (code or a row check fails wh
 
 **96 boxes in 14 flows:** 17 checked, 43 recorded, 7 ask, 10 reminder, 19 none.
 **44 lint hits** from 5 SQL lint rows. **38 break findings** in [`rows/findings.csv`](../rows/findings.csv).
-**Playbook:** 80 rules; 12 carry a tool check, 6 an agent check, 62 neither.
+**Playbook:** 81 rules; 13 carry a tool check, 6 an agent check, 62 neither.
 
 ## Reviews by scope and reader
 

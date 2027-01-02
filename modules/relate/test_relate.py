@@ -254,8 +254,8 @@ def test_sql_twin_catches_missing_holds_a_made_up_alias_and_an_extra_dependency_
 def test_blank_means_the_same_in_python_and_in_every_sql_row():
     import re as _re
     assert "\t".strip(relate.WS) == "" and " \r\n".strip(relate.WS) == ""
-    import sqlite3
-    assert sqlite3.connect(":memory:").execute("SELECT trim(?, char(32, 9, 10, 13))", ("\t x \t",)).fetchone()[0] == "x"
+    import db
+    assert db.connect().execute("SELECT trim($1, %s)" % db.WS_SQL, ["\t x \r\n"]).fetchone()[0] == "x"
     for name in os.listdir(os.path.join(HERE, "rows")):
         text = open(os.path.join(HERE, "rows", name), encoding="utf-8").read()
         for m in _re.finditer(r"\btrim\(", text):
@@ -263,7 +263,7 @@ def test_blank_means_the_same_in_python_and_in_every_sql_row():
             while depth:
                 depth += {"(": 1, ")": -1}.get(text[i], 0)
                 i += 1
-            assert text[m.start():i].endswith("char(32, 9, 10, 13))"), (name, text[m.start():i])
+            assert text[m.start():i].endswith(", %s)" % db.WS_SQL), (name, text[m.start():i])
         assert "\r" not in text, name + " has CRLF line endings"
 
 
@@ -382,6 +382,29 @@ def test_one_answer_decides_a_whole_group_in_the_kernel_and_one_by_one_overrides
     st = gate.standing(conn)
     assert all(r["approval"] == "approved" and r["decided_through"] == "its domain"
                for r in st if r["decision"] in in_dom)
+
+
+def test_the_sql_engine_proposes_exactly_what_the_python_engine_does_for_the_relations_it_runs():
+    import engine
+    out = tempfile.mkdtemp(prefix="relate-sql-")
+    try:
+        sql = engine.run(FOLDER, out)
+        only_py, only_sql, same = engine.compare(P, sql)
+        assert not only_py and not only_sql, (only_py[:3], only_sql[:3])
+        assert same > 0 and {p["relation"] for p in sql} == engine.PORTED
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+
+
+def test_the_sql_engine_comparison_catches_a_changed_setting():
+    import engine
+    out = tempfile.mkdtemp(prefix="relate-sql-")
+    try:
+        sql = engine.run(FOLDER, out)
+        bent = [dict(p, support="0.5") if p["relation"] == "order" and p["action"] == "check" else p for p in sql]
+        assert engine.compare(P, bent)[0]
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
 
 
 def teardown_module(module):

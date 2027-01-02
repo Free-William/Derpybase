@@ -2427,6 +2427,7 @@ at,kind,ref,title
 2026-12-27T11:29:44Z,pr,old-pr:1312,"Relate: relationships between metadata and values do the work, as proposed rows"
 2026-12-27T11:34:31Z,fork,fork:relate-decision-grain,Which proposals become one decision a person answers once?
 2026-12-27T12:39:03Z,pr,old-pr:1313,B35 Hold booleans before untyped SQLite row staging
+2026-12-27T12:41:20Z,fork,fork:relate-engine-scale,How do the relationships run on 5 million rows?
 2026-12-27T12:41:52Z,pr,old-pr:1314,"Relate SQL engine: the relationships as SQL rows, run on all 5M Gearwell rows"
 2026-12-27T12:43:44Z,pr,old-pr:1315,B35 Hold invalid ticket sales and identify failed add up lines across engines
 2026-12-27T12:54:03Z,pr,old-pr:1316,B35 ticketing: keep retired ticket IDs as rows so reusing one is Held

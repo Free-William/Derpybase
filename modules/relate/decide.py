@@ -3,7 +3,7 @@
 4,606 proposals are too many for a person to read one by one, and most of them are not separate questions: the 259
 held records under an order check are held *because of* that check. So each relation names which of its actions is
 the rule and which are its cases (rows/decisions.csv), and the grouping, the ask a person reads and the links between
-decisions are SQL steps (rows/decide.csv). This file only loads the rows into SQLite and runs the steps in order.
+decisions are SQL steps (rows/decide.csv). This file only loads the rows into DuckDB and runs the steps in order.
 
 A decision offers three answers: accept (the rule and its cases together), reject (both: the cases exist only because
 of the rule) or one by one (open the group and decide each proposal). A decision whose cases read values through a
@@ -14,11 +14,11 @@ link between two feeds names the link decisions it waits on (`after`).
 import argparse
 import csv
 import os
-import sqlite3
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import db  # noqa: E402
 import relate  # noqa: E402
 
 DECISION_COLUMNS = ["decision", "relation", "feed", "column", "other_feed", "other_column", "rules", "cases",
@@ -28,25 +28,17 @@ DECISION_COLUMNS = ["decision", "relation", "feed", "column", "other_feed", "oth
 DOMAIN_COLUMNS = ["domain", "normalizer", "columns", "links", "members", "ask", "options", "origin", "approval"]
 
 
-def _table(conn, name, rows_, cols):
-    conn.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
-    conn.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))),
-                     [[str(r.get(c, "") if r.get(c) is not None else "") for c in cols] for r in rows_])
-
-
 def group(proposals):
     """Run the steps in rows/decide.csv over the proposals; return (decisions, members, domains) as lists of dicts."""
-    conn = sqlite3.connect(":memory:")
-    _table(conn, "p", proposals, relate.PROPOSAL_COLUMNS)
+    conn = db.connect()
+    db.table(conn, "p", proposals, relate.PROPOSAL_COLUMNS)
     kinds = relate.rows("decisions.csv")
-    _table(conn, "kinds", kinds, list(kinds[0]))
+    db.table(conn, "kinds", kinds, list(kinds[0]))
     for step in relate.rows("decide.csv"):
         conn.execute(step["sql"])
     out = []
     for name in ("decisions", "members", "domains"):
-        cur = conn.execute("SELECT * FROM %s" % name)
-        cols = [c[0] for c in cur.description]
-        out.append([dict(zip(cols, r)) for r in cur.fetchall()])
+        out.append(db.records(conn.execute("SELECT * FROM %s" % name)))
     return out
 
 

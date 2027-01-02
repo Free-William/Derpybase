@@ -131,6 +131,19 @@ async function checkCard(p, look, zoom) {
     await p.hover('.room[data-room="attic"] .wall'); const h = await p.evaluate(() => document.querySelector('#card h2').textContent);
     ok(/Brain Carnival/.test(h), 'H-27d the rebuilt attic still explains itself on hover (' + h + ')');
     await p.close(); }
+  { // Enterprise's Studio windows open on Desk (parts.csv look), and on a phone the room you point at names itself in the menu
+    const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out); await p.waitForFunction(() => window.HOUSE);
+    const k = await p.evaluate(() => HOUSE.D.rooms.find(r => r.room === 'garage').demos.findIndex(d => /^suite\//.test(d.src) && !/[?&]look=/.test(d.src)));
+    await p.evaluate(k => { location.hash = '#garage/' + k; }, k); await p.waitForFunction(() => HOUSE.state.open === 'garage' && document.querySelector('#room iframe'));
+    const src = await p.evaluate(() => document.querySelector('#room iframe').getAttribute('src'));
+    ok(/^suite\//.test(src) && /[?&]look=desk(&|$)/.test(src), 'H-28a Enterprise opens its Studio windows on Desk (' + src.slice(0, 60) + '...)');
+    await p.close();
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.goto('file://' + out + '?look=paper'); await q.waitForFunction(() => window.HOUSE);
+    await q.hover('nav#parts button[data-room="studio"]'); await q.waitForTimeout(150);
+    const nm = await q.evaluate(() => { const b = document.querySelector('nav#parts button[data-room="studio"]'), o = document.querySelector('nav#parts button[data-room="core"]');
+      return { on: parseFloat(getComputedStyle(b).fontSize), off: parseFloat(getComputedStyle(o).fontSize), fit: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    ok(nm.on >= 11 && nm.off === 0 && nm.fit, `H-28b phone: the pointed room names itself in the menu (${nm.on}px), the rest stay dots, nothing sideways`);
+    await q.close(); }
   // the 8-bit look honours the game it tributes, by name and with a link, in its own words
   { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=paper'); await p.waitForTimeout(200);
     const none = await p.evaluate(() => !!document.querySelector('#card .tribute'));

@@ -82,7 +82,7 @@ main{position:relative;height:calc(100% - var(--h));display:grid;gap:14px;paddin
   :root[data-look=night] #card{max-height:46vh}
   .brand small,.all{display:none}
 }
-@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} header .looks{order:4;margin-left:auto} header .takes{order:5} .takes button{padding:4px 8px;font-size:12px} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
+@media (max-width:640px){ :root{--h:96px} header{gap:6px 8px;padding:6px 8px;flex-wrap:wrap;align-content:center} .brand{flex:1} nav#parts{order:3} header .looks{order:4;margin-left:auto} header .takes{order:5} .takes button{padding:4px 8px;font-size:12px} nav#parts button{font-size:0;padding:7px} nav#parts button::before{margin:0;width:12px;height:12px} nav#parts button.near,nav#parts button.on{font-size:12px;padding:4px 9px} nav#parts button.near::before,nav#parts button.on::before{margin-right:5px} header .all{display:none} header .feel-btn .lb{display:none} header .feel-btn{padding:5px 8px} .looks button{padding:4px 9px;font-size:12px} .looks .long{display:none} .looks .short{display:inline} #feelctl{order:2} main{padding:8px;gap:8px} #card{padding:14px} }
 /* the zoom take: the house fills the stage; the room you point at is zoomed into, its story on its own wall */
 :root[data-take=zoom] body:not(.open) main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 :root[data-take=zoom] body:not(.open) #card{position:absolute;z-index:5;max-height:none;margin:0;overflow:auto;padding:16px 18px}
@@ -619,7 +619,9 @@ body.feel-calm .wheel,body.feel-calm #kaiju .head,body.feel-calm #kaiju.walk .le
       const d = r.demos[k]; if (!d) return;
       tabs.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       // a fresh frame per demo: changing an old frame's src adds to the tab's history, and Back would walk the frame (C103-F03)
-      const f = h('iframe', { title: d.title, loading: 'lazy', allow: 'fullscreen', src: d.src }); if (frame.isConnected) frame.replaceWith(f); frame = f; about.textContent = d.about; full.href = d.src; room.dataset.demo = d.src; state.demo = k;
+      // a part may pin its Studio windows to one look (parts.csv look: Enterprise stays on Desk); a demo naming its own look keeps it
+      const src = r.look && d.src.indexOf('suite/') === 0 && !/[?&]look=/.test(d.src) ? d.src + (d.src.indexOf('?') < 0 ? '?' : '&') + 'look=' + encodeURIComponent(r.look) : d.src;
+      const f = h('iframe', { title: d.title, loading: 'lazy', allow: 'fullscreen', src }); if (frame.isConnected) frame.replaceWith(f); frame = f; about.textContent = d.about; full.href = src; room.dataset.demo = src; state.demo = k;
       if (!fromAddress && state.open === r.room && location.hash !== hashFor(r.room, k)) history.replaceState(null, '', hashFor(r.room, k));
     }
     state.pick = pick;

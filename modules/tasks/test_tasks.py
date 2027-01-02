@@ -123,6 +123,26 @@ for bad_wake, label in [
     ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', bad_wake]))])) != [], label)
 ok(tasks.check(dict(T, log=T['log'] + [dict(zip(tasks.COLS['log'], ['2026-12-10T01:00:00Z', 'claude', 'n', 'wake_on', 'item:audit3-fixes=done|checked']))])) == [], 'a valid item wake_on passes check')
 ok(not tasks.woke('file:../outside.txt', {'at': '2026-12-10T01:00:00Z', 'items': {}, 'open': set()}), 'woke refuses a parent-traversal file path')
+import tempfile, shutil
+_wd = tempfile.mkdtemp(prefix='tasks-wake-')
+try:
+    os.makedirs(os.path.join(_wd, 'repo'))
+    os.makedirs(os.path.join(_wd, 'outside'))
+    open(os.path.join(_wd, 'outside', 'secret.txt'), 'w').close()
+    try:
+        os.symlink(os.path.join(_wd, 'outside'), os.path.join(_wd, 'repo', 'escape'))
+    except OSError:       # Windows without the symlink privilege: nothing to link, nothing to check
+        pass
+    else:
+        _repo = tasks.REPO
+        tasks.REPO = os.path.join(_wd, 'repo')
+        try:
+            ok(not tasks.woke('file:escape/secret.txt', {'at': '2026-12-10T01:00:00Z', 'items': {}, 'open': set()}),
+               'woke refuses a file reached through a link out of the repository (row checks go by shape; the sweep resolves links)')
+        finally:
+            tasks.REPO = _repo
+finally:
+    shutil.rmtree(_wd, ignore_errors=True)
 # leaving blocked clears stale wake_on so a later wait is not masked or falsely woken
 stale_w = park + [['codex', 'n', 'wake_on', 'file:modules/tasks/tasks.py'], ['codex', 'n', 'status', 'running'], ['codex', 'n', 'blocked_on', 'second wait'], ['codex', 'n', 'status', 'blocked']]
 i_sw, h_sw = run(stale_w)

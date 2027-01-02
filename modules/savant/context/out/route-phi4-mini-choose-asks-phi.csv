@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+p01,bike-desk,none,bike-desk bike-station,bike-desk bike-station,"bike-desk, bike-station [0.1s]",meaning-router choose phi4-mini,proposed
+p02,bike-station,bike-desk,bike-desk bike-station,bike-desk,"bike-desk, bike-station [0.1s]",meaning-router choose phi4-mini,proposed
+p03,booking,none,booking library-circulation,booking library-circulation,"booking, library-circulation [0.1s]",meaning-router choose phi4-mini,proposed
+p04,electronic-music,none,electronic-music,electronic-music,"music-production, electronic-music [0.1s]",meaning-router choose phi4-mini,proposed
+p05,food-safety,none,food-safety,food-safety,"food-safety, food-safety-inspector [0.1s]",meaning-router choose phi4-mini,proposed
+p06,food-safety-inspector,none,food-safety,food-safety,"food-safety, food-safety-inspector [0.1s]",meaning-router choose phi4-mini,proposed
+p07,healthcare-developer,none,healthcare,healthcare,"healthcare, healthcare-developer [0.1s]",meaning-router choose phi4-mini,proposed
+p08,ironsworn,tabletop,bi ironsworn,tabletop,"bi, ironsworn [0.1s]",meaning-router choose phi4-mini,proposed
+p09,judged-events,none,judged-events reviewer-receipts,judged-events reviewer-receipts,"judged-events, reviewer-receipts [0.1s]",meaning-router choose phi4-mini,proposed
+p10,kitchen,none,bi,bi,"bi, restaurant-hours [0.1s]",meaning-router choose phi4-mini,proposed
+p11,ledger,none,ledger,ledger,"ledger, project-accountant [0.1s]",meaning-router choose phi4-mini,proposed
+p12,library-circulation,none,library-circulation,library-circulation,"library-circulation, library [0.1s]",meaning-router choose phi4-mini,proposed
+p13,music-production,none,electronic-music,electronic-music,"music-production, electronic-music [0.1s]",meaning-router choose phi4-mini,proposed
+p14,order-disputes,none,order-disputes ticketing,order-disputes ticketing,"order-disputes, ticketing [0.1s]",meaning-router choose phi4-mini,proposed
+p15,parcel-returns,none,parcel-returns receipt-replay reviewer-receipts,parcel-returns receipt-replay reviewer-receipts,"parcel-returns, receipt-replay, reviewer-receipts [0.2s]",meaning-router choose phi4-mini,proposed
+p16,pm-status,none,pm-status,pm-status,"pm-status, project-management [0.1s]",meaning-router choose phi4-mini,proposed
+p17,population-health,none,population-health,population-health,"population-health, health-care, health-care-developer [0.1s]",meaning-router choose phi4-mini,proposed
+p18,rain-tank,rain-tank,bi rain-tank,rain-tank,"bi, rain-tank [0.1s]",meaning-router choose phi4-mini,proposed
+p19,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope [0.1s]",meaning-router choose phi4-mini,proposed
+p20,receipt-scope,none,bi receipt-replay receipt-scope,bi receipt-replay receipt-scope,"bi, receipt-replay, receipt-scope [0.1s]",meaning-router choose phi4-mini,proposed
+p21,reviewer-receipts,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope [0.1s]",meaning-router choose phi4-mini,proposed
+p22,service-hours,none,service-hours ticketing,service-hours ticketing,"service-hours, ticketing [0.1s]",meaning-router choose phi4-mini,proposed
+p23,solar,solar,solar,solar,"solar, project-management [0.1s]",meaning-router choose phi4-mini,proposed
+p24,studio-suite,none,studio-suite,studio-suite,"studio-suite, audio-engineering [0.1s]",meaning-router choose phi4-mini,proposed
+p25,tester-breaks,none,tester-breaks,tester-breaks,"tester-breaks, none [0.1s]",meaning-router choose phi4-mini,proposed
+p26,bike-station food-safety,bike-station,bike-station food-safety,bike-station,"food-safety, bike-station [0.1s]",meaning-router choose phi4-mini,proposed
+p27,electronic-music healthcare,none,healthcare,healthcare,"healthcare, healthcare-developer [0.1s]",meaning-router choose phi4-mini,proposed
+p28,receipt-replay receipt-scope,none,receipt-replay reviewer-receipts,receipt-replay reviewer-receipts,"reviewer-receipts, receipt-replay [0.1s]",meaning-router choose phi4-mini,proposed
+p29,library-circulation ticketing,none,library-circulation ticketing,library-circulation ticketing,"library-circulation, ticketing [0.1s]",meaning-router choose phi4-mini,proposed
+p30,ledger studio-suite,none,ledger studio-suite,ledger studio-suite,"studio-suite, ledger [0.1s]",meaning-router choose phi4-mini,proposed
+p31,none,none,bi,bi,"bi, none [0.1s]",meaning-router choose phi4-mini,proposed
+p32,none,none,bi,bi,"bi, none [0.1s]",meaning-router choose phi4-mini,proposed
+p33,none,none,booking,booking,"booking, travel, airlines, flights, booking, booking, booking [0.2s]",meaning-router choose phi4-mini,proposed
+p34,none,none,none,none,none [0.1s],meaning-router choose phi4-mini,proposed
+p35,none,none,bi,bi,"bi, none [0.1s]",meaning-router choose phi4-mini,proposed
+p36,none,none,bi,bi,"bi, none [0.1s]",meaning-router choose phi4-mini,proposed
+p37,none,none,bi electronic-music healthcare ironsworn judged-events kitchen ledger library-circulation pm-status population-health solar studio-suite,bi electronic-music healthcare ironsworn judged-events kitchen ledger library-circulation pm-status population-health solar studio-suite,"bi, electronic-music, healthcare, ironsworn, judged-events, kitchen, ledger, library-circulation, music-production, pm-status, population-health, solar, studio-suite, video [0.4s]",meaning-router choose phi4-mini,proposed
+p38,none,none,bi electronic-music food-safety healthcare ironsworn judged-events kitchen ledger library-circulation order-disputes pm-status,bi electronic-music food-safety healthcare ironsworn judged-events kitchen ledger library-circulation order-disputes pm-status,"bi, electronic-music, food-safety, healthcare, ironsworn, judged-events, kitchen, ledger, library-circulation, music-production, order-disputes, pm-status, [0.4s]",meaning-router choose phi4-mini,proposed

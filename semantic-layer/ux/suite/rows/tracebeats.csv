@@ -1,0 +1,6 @@
+kind,joins,verb,glyph,about
+claim arrived,story,arrived,●,"The first version of a claim: it opens the claim's story"
+claim cancelled,story,cancelled,✕,"A cancel for an earlier version: that version stops counting"
+claim replaced,story,replaced,↻,"A replacement version: the claim's paid amount is now this"
+believed then,story,we believed,◷,"What the store said before a later drop changed it; the old value stays readable"
+planted test,tag,planted,◌,"An answer-key case the build planted; folded into the beat it explains, or shown once across drops"

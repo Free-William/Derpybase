@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+p01,bike-desk,none,bike-desk,bike-desk,bike-desk 0.679,meaning-router embed nomic-embed-text,proposed
+p02,bike-station,bike-desk,none,bike-desk,bike-desk 0.622,meaning-router embed nomic-embed-text,proposed
+p03,booking,none,booking,booking,booking 0.649,meaning-router embed nomic-embed-text,proposed
+p04,electronic-music,none,none,none,electronic-music 0.710,meaning-router embed nomic-embed-text,proposed
+p05,food-safety,none,none,none,food-safety-inspector 0.676,meaning-router embed nomic-embed-text,proposed
+p06,food-safety-inspector,none,none,none,food-safety-inspector 0.587,meaning-router embed nomic-embed-text,proposed
+p07,healthcare-developer,none,none,none,healthcare-developer 0.611,meaning-router embed nomic-embed-text,proposed
+p08,ironsworn,tabletop,ironsworn,tabletop,ironsworn 0.745,meaning-router embed nomic-embed-text,proposed
+p09,judged-events,none,judged-events,judged-events,judged-events 0.689,meaning-router embed nomic-embed-text,proposed
+p10,kitchen,none,none,none,booking 0.578,meaning-router embed nomic-embed-text,proposed
+p11,ledger,none,none,none,ledger 0.593,meaning-router embed nomic-embed-text,proposed
+p12,library-circulation,none,library-circulation,library-circulation,library-circulation 0.664,meaning-router embed nomic-embed-text,proposed
+p13,music-production,none,electronic-music,electronic-music,music-production 0.735,meaning-router embed nomic-embed-text,proposed
+p14,order-disputes,none,order-disputes,order-disputes,order-disputes 0.781,meaning-router embed nomic-embed-text,proposed
+p15,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns 0.713,meaning-router embed nomic-embed-text,proposed
+p16,pm-status,none,pm-status,pm-status,pm-status 0.747,meaning-router embed nomic-embed-text,proposed
+p17,population-health,none,population-health,population-health,population-health 0.615,meaning-router embed nomic-embed-text,proposed
+p18,rain-tank,rain-tank,rain-tank,rain-tank,rain-tank 0.753,meaning-router embed nomic-embed-text,proposed
+p19,receipt-replay,none,receipt-replay,receipt-replay,receipt-replay 0.700,meaning-router embed nomic-embed-text,proposed
+p20,receipt-scope,none,none,none,receipt-replay 0.670,meaning-router embed nomic-embed-text,proposed
+p21,reviewer-receipts,none,reviewer-receipts,reviewer-receipts,reviewer-receipts 0.699,meaning-router embed nomic-embed-text,proposed
+p22,service-hours,none,service-hours,service-hours,service-hours 0.673,meaning-router embed nomic-embed-text,proposed
+p23,solar,solar,solar,solar,solar 0.627,meaning-router embed nomic-embed-text,proposed
+p24,studio-suite,none,studio-suite,studio-suite,studio-suite 0.623,meaning-router embed nomic-embed-text,proposed
+p25,tester-breaks,none,tester-breaks,tester-breaks,tester-breaks 0.573,meaning-router embed nomic-embed-text,proposed
+p26,bike-station food-safety,bike-station,none,bike-station,food-safety-inspector 0.628,meaning-router embed nomic-embed-text,proposed
+p27,electronic-music healthcare,none,electronic-music,electronic-music,music-production 0.596,meaning-router embed nomic-embed-text,proposed
+p28,receipt-replay receipt-scope,none,none,none,reviewer-receipts 0.609,meaning-router embed nomic-embed-text,proposed
+p29,library-circulation ticketing,none,library-circulation,library-circulation,library-circulation 0.746,meaning-router embed nomic-embed-text,proposed
+p30,ledger studio-suite,none,none,none,ledger 0.582,meaning-router embed nomic-embed-text,proposed
+p31,none,none,none,none,bike-desk 0.445,meaning-router embed nomic-embed-text,proposed
+p32,none,none,none,none,ledger 0.506,meaning-router embed nomic-embed-text,proposed
+p33,none,none,booking,booking,booking 0.521,meaning-router embed nomic-embed-text,proposed
+p34,none,none,none,none,judged-events 0.483,meaning-router embed nomic-embed-text,proposed
+p35,none,none,none,none,ticketing 0.357,meaning-router embed nomic-embed-text,proposed
+p36,none,none,none,none,parcel-returns 0.488,meaning-router embed nomic-embed-text,proposed
+p37,none,none,tester-breaks,tester-breaks,tester-breaks 0.543,meaning-router embed nomic-embed-text,proposed
+p38,none,none,order-disputes,order-disputes,order-disputes 0.614,meaning-router embed nomic-embed-text,proposed

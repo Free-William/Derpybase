@@ -3193,6 +3193,18 @@ at,by,item,attr,value
 2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,verdict,saved
 2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny/same-order,revisit_if,"If the inversion matters more than the emergency hold: under the chosen form, approving an emergency * deny hands back to the ordinary order, where a more specific allow wins again."
 2027-01-01T13:00:01Z,claude/enterprise-c112,fork:enterprise-proposed-deny,status,chosen
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,label,Route by meaning with general word vectors (spaCy md) when the detectors are silent
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,depth,tried
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,evidence,modules/savant/context/meaning/README.md
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,result,"top pick for one-pack asks: blind set 1 15/25, blind set 2 7/25 (card 9/25); as fallback 14 -> 15 of 38"
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,verdict,data
+2026-12-30T09:35:10Z,claude/context-meaning,fork:savant-context/meaning-word-vectors,revisit_if,a domain-tuned or sentence-level embedding
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,label,Route by meaning with a sentence-embedding or small chat model on a box (Ollama)
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,built
+2026-12-30T09:35:19Z,claude/context-meaning,fork:savant-context/meaning-box-model,evidence,modules/savant/context/meaning/ollama_route.py
+2026-12-30T15:23:34Z,claude/context-meaning,fork:savant-context/meaning-box-model,result,"blind set 2: qwen3.5:4b 27/38, nomic 23, detectors 14; blind set 3 (pre-registered): detectors plus qwen 23, qwen 24, nomic 23, detectors 12"
+2026-12-30T15:23:34Z,claude/context-meaning,fork:savant-context/meaning-box-model,depth,tried
+2026-12-30T18:24:06Z,claude/context-meaning,fork:savant-context/meaning-box-model,result,"Qwen 3.5 4B reading pack cards: 27, 24, 29 of 38 on blind sets 2-4 (Codex, Qwen, Phi); words 8-17; Nomic 21-23; Llama 3.2 3B 14, Gemma 3 4B 5"
 2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,ask,Which inlet rule should be the default?
 2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,where,modules/derpish/examples/rain-tank/inlet-cost.csv
 2026-12-28T12:34:53Z,codex-beast,fork:b35-inlet-cost,stakes,reversible

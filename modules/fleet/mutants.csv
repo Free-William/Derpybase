@@ -29,7 +29,11 @@ fleet.py,        if m.group(1) != member:,        if False:,the door and the ima
 fleet.py,"        if sb.sha(data)[:12] != m.group(3):\n            return ""the file","        if False:\n            return ""the file","the door and the image pin: if sb.sha(data)[:12] != m.group(3): return ""the file"
 fleet.py,"        if not member or parts[0] != ""bus"" or len(parts) != 2:","        if parts[0] != ""bus"" or len(parts) != 2:","the door and the image pin: if not member or parts[0] != ""bus"" or len(parts) != 2:"
 fleet.py,        if not self._member():\n            return self._send(403),        if False:\n            return self._send(403),the door and the image pin: if not self._member(): return self._send(403)
-fleet.py,"            if h.hexdigest() != img[""sha256""]:",            if False:,"the door and the image pin: if h.hexdigest() != img[""sha256""]:"
+fleet.py,"            if h.hexdigest() != img[""sha256""]:\n                os.remove(tmp)",            if False:\n                os.remove(tmp),"the door and the image pin: if h.hexdigest() != img[""sha256""]: (a download)"
+fleet.py,"            if h.hexdigest() != img[""sha256""]:\n                os.remove(path)",            if False:\n                os.remove(path),"the image pin on a cached image (audit3): if h.hexdigest() != img[""sha256""]:"
+../switchboard/switchboard.py,"if c <= 0 or m <= 0:","if False:","the caps (audit3): a negative or zero size is held"
+../switchboard/switchboard.py,"and not vm_active(ents.get(r[""entity""], {})):","and r[""entity""] not in ents:","the caps (audit3): gone then running again is counted"
+../switchboard/switchboard.py,"len(up) + pending.index(ent)","len(up)","the caps (audit3): two mints in one batch count together"
 fleet.py,"              ""kernel/durability.py"", ",              ,"the door and the image pin: ""kernel/durability.py"","
 fleet.py,", ""id"": e[""id""]})",}),"the door and the image pin: , ""id"": e[""id""]})"
 agent.py,"        if e.get(""kind"") == ""work"" and e.get(""status"") == ""open"" and e.get(""needs_box"") in (box, mine_vm):","        if e.get(""kind"") == ""work"" and e.get(""status"") == ""open"":","the agent: if e.get(""kind"") == ""work"" and e.get(""status"") == ""open"" and"

@@ -67,6 +67,7 @@ checked hospital stays,healthcare,1,healthcare/gearwell/stays,verb
 checked keep only,studio-suite,1,studio/suite/answers,verb
 checked leave out,studio-suite,1,studio/suite/answers,verb
 checked now people,bi,3,business/reporting,verb
+checked order,setlist,1,music/groovy,verb
 checked people,bi,3,business/reporting,verb
 checked people in both,bi,3,business/reporting,verb
 checked people only before,bi,3,business/reporting,verb
@@ -85,6 +86,7 @@ clinician,booking,2,calendar/booking,verb
 closing balance,ledger,1,business/ledger,verb
 cold,food-safety,1,business/food pantry/food safety,term
 cold enough,food-safety,1,business/food pantry/food safety,verb
+cold sample,food-safety,1,business/food pantry/food safety,verb
 common free slot,booking,2,calendar/booking,verb
 companion,ironsworn,2,games/ironsworn,term
 companion can help,ironsworn,2,games/ironsworn,verb
@@ -153,6 +155,7 @@ first day,healthcare,1,healthcare/gearwell/member months,setting
 first day field,population-health,1,healthcare/population health,setting
 first entry,library-circulation,2,business/library circulation,verb
 first seen,library-circulation,2,business/library circulation,verb
+first slot,setlist,1,music/groovy,setting
 first step,electronic-music,1,music/electronic,setting
 first vote,reviewer-receipts,1,tables/review,verb
 floor,electronic-music,1,music/electronic,term
@@ -239,6 +242,7 @@ known revision,receipt-replay,1,tables/replay,verb
 known revision,receipt-scope,2,business/receipt scope,verb
 known units,order-disputes,1,business/order disputes,verb
 last covered day,healthcare,1,healthcare/gearwell/roster,verb
+last reset,setlist,1,music/groovy,setting
 last step,electronic-music,1,music/electronic,setting
 latest row,order-disputes,1,business/order disputes,verb
 latest row,receipt-scope,2,business/receipt scope,verb
@@ -273,6 +277,7 @@ missing score field,bi,3,business/reporting,verb
 missing stay kind,healthcare,1,healthcare/gearwell/stays,verb
 momentum,ironsworn,2,games/ironsworn,term
 month field,healthcare,1,healthcare/gearwell/member months,setting
+most seconds,setlist,1,music/groovy,setting
 move entry,booking,2,calendar/booking,verb
 move reason,booking,2,calendar/booking,verb
 moved mark,healthcare,1,healthcare/gearwell/stays,setting
@@ -316,6 +321,7 @@ parcel key,order-disputes,1,business/order disputes,verb
 parcel outcome,order-disputes,1,business/order disputes,verb
 parcel outcome,parcel-returns,1,business/parcel returns,verb
 parcel results,order-disputes,1,business/order disputes,verb
+past curfew,setlist,1,music/groovy,verb
 pdc,population-health,1,healthcare/population health/pharmacy,term
 pdc shifted adherent,population-health,1,healthcare/population health/pharmacy,verb
 pdc shifted days,population-health,1,healthcare/population health/pharmacy,verb
@@ -330,10 +336,12 @@ place,willows,1,games/river bank,term
 place status,willows,1,games/river bank,verb
 plain id,reviewer-receipts,1,tables/review,verb
 plan,tabletop,2,games/tabletop/in character,term
+play order,setlist,1,music/groovy,verb
 pmpm,healthcare,1,healthcare/gearwell/member months,term
 points key,bi,3,business/reporting,verb
 pooled mean,bi,3,business/reporting,verb
 positive free span,booking,2,calendar/booking,verb
+positive span,food-safety,1,business/food pantry/food safety,verb
 posting amount,ledger,1,business/ledger,verb
 posting sequence,ledger,1,business/ledger,verb
 prefix total,ledger,1,business/ledger,verb
@@ -353,11 +361,15 @@ read order,order-disputes,1,business/order disputes,verb
 read order,receipt-scope,2,business/receipt scope,verb
 read receipt,order-disputes,1,business/order disputes,verb
 read receipt,receipt-scope,2,business/receipt scope,verb
+read reset,setlist,1,music/groovy,verb
 read revision,order-disputes,1,business/order disputes,verb
 read revision,receipt-scope,2,business/receipt scope,verb
+read seconds,setlist,1,music/groovy,verb
+read slot,setlist,1,music/groovy,verb
 read units,order-disputes,1,business/order disputes,verb
 read units,receipt-scope,2,business/receipt scope,verb
 reading present,bi,3,business/reporting,verb
+ready,setlist,1,music/groovy,setting
 receipt key,receipt-replay,1,tables/replay,verb
 receipt report,receipt-replay,1,tables/replay,verb
 receipt rev,receipt-replay,1,tables/replay,verb
@@ -387,11 +399,15 @@ safe pair move,booking,2,calendar/booking,verb
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
 same ticket,booking,2,calendar/booking,verb
+sample end,food-safety,1,business/food pantry/food safety,verb
 sample mean,bi,3,business/reporting,verb
 sample middle,bi,3,business/reporting,verb
+sample minutes,food-safety,1,business/food pantry/food safety,verb
 sample size,bi,3,business/reporting,verb
+sample start,food-safety,1,business/food pantry/food safety,verb
 sample total,bi,3,business/reporting,verb
 sample value,bi,3,business/reporting,verb
+sample value,food-safety,1,business/food pantry/food safety,verb
 scan conflict,order-disputes,1,business/order disputes,verb
 scan day,library-circulation,2,business/library circulation,verb
 scan due,library-circulation,2,business/library circulation,verb
@@ -414,6 +430,7 @@ second day field,population-health,1,healthcare/population health,setting
 service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
+set time,setlist,1,music/groovy,verb
 shifted,population-health,1,healthcare/population health/pharmacy,term
 site approximate means,bi,3,business/reporting,verb
 site checked people in both,bi,3,business/reporting,verb
@@ -429,10 +446,13 @@ slice field,bi,3,business/reporting,setting
 slice field,healthcare,1,healthcare/gearwell/member months,setting
 slot,booking,2,calendar/booking,term
 slot unit,booking,2,calendar/booking,setting
+stage time,setlist,1,music/groovy,verb
 start field,healthcare,1,healthcare/gearwell/roster,setting
 status field,healthcare,1,healthcare/gearwell/roster,setting
 stay,healthcare,1,healthcare/gearwell,term
 stored energy left,solar,1,business/solar,verb
+stretch key,food-safety,1,business/food pantry/food safety,verb
+stretch length,food-safety,1,business/food pantry/food safety,verb
 strong,ironsworn,2,games/ironsworn,setting
 strong hit,ironsworn,2,games/ironsworn,term
 studio/suite,studio-suite,1,studio/suite,area
@@ -479,6 +499,7 @@ vow,ironsworn,2,games/ironsworn,term
 waiting line,ticketing,1,business/ticketing,verb
 waiting rank,ticketing,1,business/ticketing,verb
 waiting readers,library-circulation,2,business/library circulation,verb
+warm stretch,food-safety,1,business/food pantry/food safety,verb
 warmest allowed,food-safety,1,business/food pantry/food safety,setting
 water left after three days,rain-tank,1,business/rain tank,verb
 water left after use,rain-tank,1,business/rain tank,verb

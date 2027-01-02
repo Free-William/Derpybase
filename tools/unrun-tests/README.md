@@ -13,14 +13,15 @@ comments, operators). The shell comes from the step, its job's or the workflow's
 (bash on a plain non-Windows `runs-on`, or one such leg of a `matrix.os`), and the folder the same way; a value
 it can't know (an expression, or YAML's `off` read as false) leaves the step out. A command counts only when a green
 step proves it ran and passed under bash's `-e`: no `||` or `&` in its list, not early in a pipe unless the step says
-`shell: bash` (pipefail), and in an `&&` list either the script's last list or the final command after nothing but
-plain `cd`s. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
+`shell: bash` (pipefail), and in an `&&` chain only when the chain ends the script. A failed or skipped
+`cd` in an earlier chain leaves the following working directory unknown. Interpreter flags `-O` and `-OO`
+are excluded from workflow credit because optimized Python strips `assert` statements. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
 backslash-newline joins words as bash does, here-document bodies are data, and a list with a redirect credits
 nothing. Control flow, functions, subshells or anything unparseable anywhere in a step leave the whole step out.
 `-p no:cacheprovider` is the one pytest option with a value it accepts. One here-document shape counts: a lone
 `xargs [-t] [-r] [-P N] -n 1 python <<'LIST'` whose body is one plain path per line (xargs fails if any run fails). Any trailing arguments after a direct `python path/test_x.py` script (such as `-k`, `Suite.test_one`, `--fast`, or positional counts), a `-k` or any other
 option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redirects, a step's title and comments all name
-nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
+nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Runner kind (`pytest`, `unittest`, `script`) is preserved through workflow discovery: when `-m unittest` is the only matching runner for an existing file, coverage credit requires pure `unittest.TestCase` coverage (at least one `TestCase` `test*` method, no standalone `test*` functions, module-level `test_*` bindings/imports, non-`TestCase` or nested `Test*` classes, star imports, or unawaited `async def test*` methods on a plain `TestCase`), so mixed or pytest-only files keep pytest fallback while pure `TestCase` suites and separate complete `pytest` steps still get credit. Reading too little only runs a test twice;
 reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS.
 
 Workflow/job/step `env`, shell exports/assignments, inline `PYTEST_ADDOPTS`, and earlier-step `GITHUB_ENV` or
@@ -32,6 +33,18 @@ workflow document — every scalar or list `needs:` prerequisite is transitively
 overrides skipped prerequisites only on a valid acyclic `needs:` graph; missing, malformed, or cyclic `needs:` are
 conservatively excluded). Conditional steps still track possible `GITHUB_ENV` `PYTEST_ADDOPTS` writes for later steps
 while independent unconditional steps keep coverage credit.
+
+Only a workflow that runs on pull requests can vouch for a test, because this runner runs on every pull request: a
+workflow document whose `on:` lacks `pull_request` (push-only, schedule, `workflow_dispatch`, or
+`pull_request_target`, which runs the base branch's code) credits nothing. A `pull_request` `types:` list must keep
+`opened` and `synchronize`, a `branches:` filter must name `master`, `*` or `**` after its last negative pattern (even
+an unrelated exclusion such as `!release/**` withholds credit until one follows), and any `branches-ignore:` withholds
+credit. `paths:` filters still credit: a change outside the paths can break such a test unseen (a known, narrower gap).
+A job or step with `continue-on-error` set to anything but `false` or the constant `${{ false }}` credits nothing
+either, since a failing test there fails nothing; other expressions, strings (even `"false"`), null and 0 leave the test to fallback
+(cases in `rows/continue-on-error.csv`). Steps with tolerated failures still count as possible environment writers. Every committed workflow must declare `on:`; a fixture with no `on:` reads as before.
+These rules are rows in `rows/runner-rules.csv` (`pull_request_event_credit`, `pull_request_branches_credit`,
+`continue_on_error_withholds_credit`).
 
 It leaves out the paths in `rows/skip.csv` (each with its `kind` and `why`) and chooses each file's working directory
 **before** execution: every file runs from the repository root except exact legacy subfolder paths explicitly rostered

@@ -18,7 +18,7 @@ import build_site  # noqa: E402
 
 KINDS = {"app", "kit", "code"}
 # names the site already uses at its top level, which no app folder may take
-TAKEN = {"images", "songs", "pieces", "index.html", "map.html", "groovy.html"} | set(build_site.PAGES)
+TAKEN = {"images", "songs", "pieces", "index.html", "all.html", "map.html", "groovy.html", "guide.json", "guide.txt"} | set(build_site.PAGES)
 
 
 class Rows(unittest.TestCase):

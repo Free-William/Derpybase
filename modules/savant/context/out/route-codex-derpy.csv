@@ -1,0 +1,39 @@
+id,needs,detectors,router,detectors_then_router,top,origin,status
+cd01,bi,none,none,none,population-health 0.833,meaning-router,proposed
+cd02,studio-suite,none,none,none,video-editing 0.736,meaning-router,proposed
+cd03,food-safety,food-safety,none,food-safety,food-safety 0.886,meaning-router,proposed
+cd04,kitchen,kitchen,none,kitchen,food-safety-inspector 0.805,meaning-router,proposed
+cd05,healthcare,none,none,none,population-health 0.852,meaning-router,proposed
+cd06,population-health,none,none,none,ticketing 0.768,meaning-router,proposed
+cd07,electronic-music,electronic-music,none,electronic-music,electronic-music 0.776,meaning-router,proposed
+cd08,ironsworn,ironsworn,none,ironsworn,willows 0.814,meaning-router,proposed
+cd09,tabletop,ironsworn,none,ironsworn,ironsworn 0.766,meaning-router,proposed
+cd10,judged-events,none,none,none,population-health 0.775,meaning-router,proposed
+cd11,ledger,none,none,none,ledger 0.874,meaning-router,proposed
+cd12,library-circulation,none,none,none,library-circulation 0.669,meaning-router,proposed
+cd13,order-disputes,none,none,none,ledger 0.833,meaning-router,proposed
+cd14,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns 0.841,meaning-router,proposed
+cd15,rain-tank,none,none,none,rain-tank 0.806,meaning-router,proposed
+cd16,solar,none,none,none,bi 0.838,meaning-router,proposed
+cd17,booking,none,none,none,booking 0.791,meaning-router,proposed
+cd18,bike-station,none,none,none,ironsworn 0.824,meaning-router,proposed
+cd19,bike-desk,bike-desk,none,bike-desk,booking 0.863,meaning-router,proposed
+cd20,ticketing,none,none,none,library-circulation 0.798,meaning-router,proposed
+cd21,service-hours,none,none,none,healthcare 0.769,meaning-router,proposed
+cd22,receipt-replay,none,none,none,booking 0.853,meaning-router,proposed
+cd23,receipt-scope,none,none,none,healthcare-developer 0.760,meaning-router,proposed
+cd24,reviewer-receipts,none,none,none,ledger 0.867,meaning-router,proposed
+cd25,electronic-music,electronic-music,none,electronic-music,willows 0.821,meaning-router,proposed
+cd26,bi ledger,bi,none,bi,healthcare 0.839,meaning-router,proposed
+cd27,rain-tank solar,rain-tank,none,rain-tank,rain-tank 0.774,meaning-router,proposed
+cd28,food-safety kitchen,kitchen,none,kitchen,kitchen 0.775,meaning-router,proposed
+cd29,ironsworn tabletop,ironsworn,none,ironsworn,tabletop 0.738,meaning-router,proposed
+cd30,healthcare population-health,none,none,none,population-health 0.814,meaning-router,proposed
+cd31,none,none,none,none,video-editing 0.632,meaning-router,proposed
+cd32,none,none,none,none,service-hours 0.550,meaning-router,proposed
+cd33,none,none,none,none,willows 0.774,meaning-router,proposed
+cd34,none,none,none,none,willows 0.490,meaning-router,proposed
+cd35,none,none,none,none,solar 0.673,meaning-router,proposed
+cd36,none,none,none,none,healthcare-developer 0.819,meaning-router,proposed
+cd37,none,none,none,none,healthcare-developer 0.701,meaning-router,proposed
+cd38,none,none,none,none,studio-suite 0.799,meaning-router,proposed

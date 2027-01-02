@@ -1,0 +1,39 @@
+id,ask,needs,role
+p01,I need to know if we have enough bike racks for the new office layout.,bike-desk,Office Space Planner
+p02,Can you tell me the current status of the bike rental services in the city?,bike-station,Urban Mobility Analyst
+p03,I’m looking for details on the next few bookings for our conference room.,booking,Facilities Manager
+p04,What are the latest trends in electronic music production?,electronic-music,Music Producer
+p05,Can you provide the latest guidelines on food safety standards?,food-safety,Restaurant Owner
+p06,What are the latest inspection reports on local restaurants?,food-safety-inspector,Health Inspector
+p07,I need information on the latest healthcare software developments.,healthcare-developer,Healthcare IT Specialist
+p08,Can you give me the rules for the new ironsworn campaign?,ironsworn,Tabletop Game Enthusiast
+p09,What events are scheduled for judging next month?,judged-events,Event Coordinator
+p10,I need to know the opening hours for our restaurant's kitchen staff.,kitchen,Restaurant Manager
+p11,Can you provide the latest ledger updates for our project?,ledger,Project Accountant
+p12,What’s the current status of library book circulation?,library-circulation,Librarian
+p13,I'm interested in the process of music production.,music-production,Aspiring Musician
+p14,What’s the procedure for handling order disputes?,order-disputes,Customer Service Manager
+p15,Can you tell me how to manage parcel returns efficiently?,parcel-returns,Logistics Coordinator
+p16,I need an update on the project management status.,pm-status,Project Manager
+p17,What are the latest findings on population health trends?,population-health,Public Health Researcher
+p18,Can you provide guidance on installing a rainwater tank?,rain-tank,Homeowner
+p19,I need to replay a specific receipt transaction.,receipt-replay,Retail Manager
+p20,Can you detail the scope of the recent receipt update?,receipt-scope,Financial Analyst
+p21,I need to review the receipts submitted by our team.,reviewer-receipts,Audit Supervisor
+p22,What are the service hours for our customer support?,service-hours,Customer Support Lead
+p23,Can you provide information on the latest solar panel installations?,solar,Renewable Energy Consultant
+p24,I need details on the studio suite layout for our next recording session.,studio-suite,Audio Engineer
+p25,What are the upcoming breaks for our testers?,tester-breaks,QA Lead
+p26,I'm a food safety inspector and I need to check compliance at a bike station. Can you provide me with the necessary safety guidelines and station operation details?,"food-safety,bike-station",Food Safety Inspector
+p27,"As a healthcare developer, I'm working on a project that integrates electronic health records with music therapy sessions. Can you share the relevant guidelines and best practices for both?","healthcare,electronic-music",Healthcare Developer
+p28,I'm a reviewer dealing with a backlog of receipts. I need to access both the scope of the receipts and replay logs to efficiently address the pending reviews. Can you assist?,"receipt-scope,receipt-replay",Reviewer
+p29,"As a library circulation officer, I'm planning a new ticketing system to manage book reservations. Could you provide details on both library circulation processes and ticketing options?","library-circulation,ticketing",Library Circulation Officer
+p30,I'm a video editor working on a project that requires both studio suite resources and ledger management for budget tracking. Can you provide the necessary information for both?,"studio-suite,ledger",Video Editor
+p31,I'm trying to find out the best local parks for jogging this weekend. Any suggestions?,none,Fitness Enthusiast
+p32,Can you help me with the latest updates on cryptocurrency trading? I'm looking to invest.,none,Crypto Investor
+p33,I need to book a flight to Tokyo for a business trip. What are my options?,none,Business Traveler
+p34,I'm planning a surprise birthday party for my friend. Any ideas on themes or venues?,none,Event Planner
+p35,I'm looking for recommendations on the best Italian restaurants in town. Any favorites?,none,Foodie
+p36,Can you provide information on the current stock market trends? I'm considering some trades.,none,Stock Market Analyst
+p37,I'm curious about the latest developments in AI technology. What's new in the field?,none,Technology Enthusiast
+p38,I need some advice on how to handle a dispute with my internet service provider. What steps should I take?,none,Consumer Advocate

@@ -20,6 +20,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 SKIP = os.path.join(HERE, "rows", "skip.csv")
 SCRIPT_ONLY = os.path.join(HERE, "rows", "script-only.csv")
 RUN_FROM_FOLDER = os.path.join(HERE, "rows", "run-from-folder.csv")
+WORKFLOW_CD_CASES = os.path.join(HERE, "rows", "workflow-cd-cases.csv")
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 
 
@@ -67,7 +68,7 @@ SAFE_FLAGS = {"pytest": {"-q", "-qq", "-v", "-vv", "-x", "-ra", "-rA", "--no-hea
               "unittest": {"-v", "-q", "-f", "-b", "-c", "--verbose", "--quiet", "--failfast", "--buffer"},
               "script": set()}
 ENV = re.compile(r"[A-Za-z_]\w*=\S*$")
-PY_FLAGS = {"-u", "-B", "-I", "-O", "-OO", "-E", "-s", "-S", "-P"}
+PY_FLAGS = {"-u", "-B", "-I", "-E", "-s", "-S", "-P"}
 PY_VALUE_FLAGS = {"-W", "-X"}
 TEST_FILE = re.compile(r"(?:[\w.-]+/)*test_\w*\.py")
 # Only a bare module name: a dotted one may be pkg.test_mod or test_mod.Case.test_method (part of a file).
@@ -145,6 +146,72 @@ def _condition_always_true(obj):
     return _condition_kind(obj) in ("default", "true", "success", "always")
 
 
+PR_DEFAULT_TYPES = ("opened", "synchronize")  # a pull request's first push and every later one
+PR_BRANCHES_OK = ("master", "*", "**")
+
+
+def _as_list(v):
+    return [v] if isinstance(v, str) else v if isinstance(v, list) else None
+
+
+def _runs_on_pull_request(doc):
+    """True when a workflow document's `on:` plainly runs it for every pull request into master (opened and each
+    push to it), MISSING when the document declares no `on:` at all (test fixtures; tools/unrun-tests checks that
+    every committed workflow declares one), else False. YAML 1.1 reads a bare `on` key as True, so both count.
+    pull_request_target runs the base branch's code, not the pull request's, so it never counts. A `types:` list
+    must keep opened and synchronize, `branches:` must name master, `*` or `**` after its last negative pattern, and
+    `branches-ignore:` leaves
+    nothing plain. `paths:` filters are allowed (a narrower known gap, see README)."""
+    keys = [k for k in ("on", True) if k in doc]
+    if not keys:
+        return MISSING
+    on = doc[keys[0]]
+    if isinstance(on, (str, list)):
+        return "pull_request" in _as_list(on)
+    if not isinstance(on, dict) or "pull_request" not in on:
+        return False
+    pr = on["pull_request"]
+    if pr is None:
+        return True
+    if not isinstance(pr, dict):
+        return False
+    if "branches-ignore" in pr:
+        return False
+    if "types" in pr:
+        types = _as_list(pr["types"])
+        if types is None or not all(t in types for t in PR_DEFAULT_TYPES):
+            return False
+    if "branches" in pr:
+        branches = _as_list(pr["branches"])
+        if branches is None or not all(isinstance(b, str) for b in branches):
+            return False
+        # GitHub reads branch patterns in order, so a later exclusion can undo a match (["**", "!master"]).
+        # Any negative pattern clears credit until a later master, * or ** restores it; no guessing which globs
+        # match master, so an unrelated trailing exclusion costs one extra fallback run (codex-derpy C96 review).
+        included = False
+        for pattern in branches:
+            if pattern.startswith("!"):
+                included = False
+            elif pattern in PR_BRANCHES_OK:
+                included = True
+        if not included:
+            return False
+    return True
+
+
+def _continues_on_error(obj):
+    """True unless a job or step omits `continue-on-error` or sets it to false, either the YAML boolean or the
+    constant expression `${{ false }}` (no input can change it): otherwise a failing test fails nothing, so the
+    step can't vouch for the file. Any other expression (matrix.experimental, inputs.x) or string (even a quoted
+    "false") fails closed to the fallback, as does null or 0 (codex-derpy C96 rows and overlap check)."""
+    if not isinstance(obj, dict):
+        return False
+    val = obj.get("continue-on-error", False)
+    if val is False:
+        return False
+    return not (isinstance(val, str) and re.fullmatch(r"\$\{\{\s*false\s*\}\}", val, re.I))
+
+
 def _job_needs(job):
     """Return list of prerequisite job IDs for a job mapping, or None if `needs` is malformed."""
     if not isinstance(job, dict) or "needs" not in job or job["needs"] is None:
@@ -211,6 +278,8 @@ def workflow_steps(text):
     parser reads it. Only steps whose job (including its transitive `needs` graph, unless overridden by `if: always()`
     on a valid acyclic graph) and step both omit `if` or set a provably true condition are returned for coverage
     credit; conditional steps still track possible GITHUB_ENV PYTEST_ADDOPTS writes for later steps in the same job.
+    A document whose `on:` doesn't plainly run on every pull request into master credits nothing, nor does a job or
+    step that sets `continue-on-error` to anything but false (see _runs_on_pull_request, _continues_on_error).
     Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
     runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True when
     workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping), or when an earlier step in
@@ -228,8 +297,9 @@ def workflow_steps(text):
         elif isinstance(doc, dict) and isinstance(doc.get("jobs"), dict):
             doc_env = doc.get("env")
             jobs_map = {k: v for k, v in doc["jobs"].items() if isinstance(k, str) and isinstance(v, dict)}
-            live_ids = _live_job_ids(jobs_map)
-            jobs = [(jid in live_ids, j, j.get("steps") or []) for jid, j in jobs_map.items()]
+            live_ids = _live_job_ids(jobs_map) if _runs_on_pull_request(doc) is not False else set()
+            jobs = [(jid in live_ids and not _continues_on_error(j), j, j.get("steps") or [])
+                    for jid, j in jobs_map.items()]
         elif isinstance(doc, dict) and "run" in doc:
             jobs = [(True, {"runs-on": "ubuntu-latest"}, [doc])]
         else:
@@ -247,7 +317,7 @@ def workflow_steps(text):
             for st in job_steps if isinstance(job_steps, list) else []:
                 if not (isinstance(st, dict) and isinstance(st.get("run"), str)):
                     continue
-                if job_live and _condition_always_true(st):
+                if job_live and _condition_always_true(st) and not _continues_on_error(st):
                     own = {"defaults": {"run": {k: st[k] for k in ("working-directory", "shell") if k in st}}}
                     folder = first(run_default(own, "working-directory"), run_default(job, "working-directory"),
                                    run_default(doc, "working-directory"))
@@ -336,7 +406,12 @@ def lists(script):
             continue
         if hash_unclear(line):
             return [None]
-        m = HEREDOC.search(re.sub(SHELL_COMMENT, "", line))
+        code = re.sub(SHELL_COMMENT, "", line)
+        m = HEREDOC.search(code)
+        # Only one simple delimiter at line end is understood. A partial
+        # match can turn data into commands, or a here-string can hide an exit.
+        if "<<" in code and ("<<<" in code or code.count("<<") != 1 or not m or code[m.end():].strip()):
+            return [None]
         if m:
             if pending:
                 return [None]  # a here-document inside a continued line: keep it simple
@@ -430,14 +505,15 @@ def _sets_pytest_addopts_in_shell(words):
     return False
 
 
-def runs(words, allow_pytest=True):
-    """The paths (relative to the step's folder) a command plainly runs in full; none if anything is unclear."""
+def runs_with_kind(words, allow_pytest=True):
+    """(kind, paths) where kind is 'pytest', 'unittest', or 'script' and paths are the paths (relative to the
+    step's folder) a command plainly runs in full; (None, []) if anything is unclear."""
     while words and ENV.match(words[0]):
         if _is_pytest_addopts_assign(words[0]):
             allow_pytest = False
         words = words[1:]  # NAME=value prefixes
     if not words or not PYTHON.match(posixpath.basename(words[0])) and words[0] != "pytest":
-        return []
+        return None, []
     i, kind = 1, "script"
     if words[0] == "pytest":
         kind = "pytest"
@@ -447,7 +523,7 @@ def runs(words, allow_pytest=True):
         if words[i:i + 2] in (["-m", "pytest"], ["-m", "unittest"]):
             kind, i = words[i + 1], i + 2
     if kind == "pytest" and not allow_pytest:
-        return []
+        return None, []
     out, rest = [], list(words[i:])
     while rest:
         w = rest.pop(0)
@@ -457,16 +533,21 @@ def runs(words, allow_pytest=True):
         if w.startswith("-"):
             if w in SAFE_FLAGS[kind] or (kind == "pytest" and w.startswith("--tb=")):
                 continue
-            return []  # an option this reading does not know may select part of what runs: count nothing
+            return None, []  # an option this reading does not know may select part of what runs: count nothing
         if kind == "unittest" and MODULE_NAME.fullmatch(w):
             out.append(w + ".py")
         elif TEST_FILE.fullmatch(w):
             out.append(w)
         elif kind != "script":
-            return []  # ::name, a folder, a pattern: not plainly whole files
+            return None, []  # ::name, a folder, a pattern: not plainly whole files
         if kind == "script":
-            return [] if rest else out  # script arguments may select a subset (e.g. -k, Suite.test_one, --fast)
-    return out
+            return (None, []) if rest else (kind, out)  # script arguments may select a subset (e.g. -k, Suite.test_one, --fast)
+    return (kind, out) if out else (None, [])
+
+
+def runs(words, allow_pytest=True):
+    """The paths (relative to the step's folder) a command plainly runs in full; none if anything is unclear."""
+    return runs_with_kind(words, allow_pytest=allow_pytest)[1]
 
 
 XARGS_ONE = (["-n", "1"], ["-n1"], ["-L", "1"], ["-L1"])
@@ -506,9 +587,10 @@ def plain_cd(words):
     return words[0] == "cd" and len(words) == 2 and re.fullmatch(r"[\w./-]+", words[1])
 
 
-def named_in_workflows(path, text):
-    """True when some step plainly runs the whole test file at path, so that its failure fails the step (see the
-    reading above). Paths compare in git's forward-slash form on every OS."""
+def workflow_runners(path, text):
+    """Set of runner kinds ('pytest', 'unittest', 'script') in live steps of text that plainly run the whole
+    test file at path so that its failure fails the step. Paths compare in git's forward-slash form on every OS."""
+    found = set()
     for step, here, shell, pytest_env_dirty in workflow_steps(text):
         if shell not in ("bash", "sh", "bash-explicit") or here is None:
             continue  # another shell, or a folder or shell this reading can't know
@@ -523,7 +605,7 @@ def named_in_workflows(path, text):
             if opaque and here is not None and ending != "&" and redirects in (["<<"], ["<<-"]) and body:
                 for t in xargs_runs(members, body):
                     if posixpath.normpath(posixpath.join(here, t)) == path:
-                        return True
+                        found.add("script")
             if opaque:
                 if any(c and c[0] in ("cd", "pushd", "popd") for _, p in members for c in p):
                     here = None
@@ -536,18 +618,14 @@ def named_in_workflows(path, text):
                 if any(_sets_pytest_addopts_in_shell(w) for _, p in members for w in p):
                     pytest_env_dirty = True
                 continue  # || or a background job: a failure may be swallowed or never seen
-            # Under bash -e a failure inside an && list stops the step only in its final pipeline, or anywhere in
-            # it when it is the script's last list (its status becomes the script's). A pipeline's status is its
-            # last command's unless the step says shell: bash (pipefail).
-            # A green step means every member ran only on the script's last list; elsewhere only a final pipeline
-            # after nothing but plain cds (an earlier member that fails would skip it silently).
-            heads_cd = all(len(p) == 1 and p[0] and plain_cd(p[0]) for _, p in members[:-1])
-            for i, (_, pipe) in enumerate(members):
-                decides = last or (i == len(members) - 1 and heads_cd)
+            # A failed && prefix (even cd) can skip the rest without triggering
+            # errexit. Only a final list must succeed for the step to pass.
+            decides = last or len(members) == 1
+            for _, pipe in members:
                 if any(_sets_pytest_addopts_in_shell(w) for w in pipe if w):
                     pytest_env_dirty = True
                 if len(pipe) == 1 and pipe[0] and pipe[0][0] in ("cd", "pushd", "popd"):
-                    here = posixpath.normpath(posixpath.join(here, pipe[0][1])) if here is not None and plain_cd(pipe[0]) else None
+                    here = posixpath.normpath(posixpath.join(here, pipe[0][1])) if decides and here is not None and plain_cd(pipe[0]) else None
                     continue
                 if any(w and (w[0] in KEYWORDS) for w in pipe):
                     here = None
@@ -559,16 +637,180 @@ def named_in_workflows(path, text):
                         continue  # variables and globs: not plain
                     if k < len(pipe) - 1 and shell != "bash-explicit":
                         continue
-                    for t in runs(words, allow_pytest=not pytest_env_dirty):
+                    kind, targets = runs_with_kind(words, allow_pytest=not pytest_env_dirty)
+                    for t in targets:
                         if posixpath.normpath(posixpath.join(here, t)) == path:
-                            return True
-    return False
+                            found.add(kind)
+    return found
 
 
-def plan(tests, text, skips):
+def _iter_module_scope_stmts(stmts):
+    """Yield statements at module/class scope, recursing into control-flow blocks (excluding `if __name__ == '__main__':`)."""
+    for stmt in stmts:
+        if _is_main_guard(stmt):
+            continue
+        yield stmt
+        if isinstance(stmt, ast.If):
+            yield from _iter_module_scope_stmts(stmt.body)
+            yield from _iter_module_scope_stmts(stmt.orelse)
+        elif isinstance(stmt, (ast.For, ast.AsyncFor, ast.While)):
+            yield from _iter_module_scope_stmts(stmt.body)
+            yield from _iter_module_scope_stmts(stmt.orelse)
+        elif isinstance(stmt, (ast.With, ast.AsyncWith)):
+            yield from _iter_module_scope_stmts(stmt.body)
+        elif isinstance(stmt, ast.Try) or (hasattr(ast, "TryStar") and isinstance(stmt, ast.TryStar)):
+            yield from _iter_module_scope_stmts(stmt.body)
+            for h in stmt.handlers:
+                yield from _iter_module_scope_stmts(h.body)
+            yield from _iter_module_scope_stmts(stmt.orelse)
+            yield from _iter_module_scope_stmts(stmt.finalbody)
+        elif hasattr(ast, "Match") and isinstance(stmt, ast.Match):
+            for case in stmt.cases:
+                yield from _iter_module_scope_stmts(case.body)
+
+
+def _assigned_names(target):
+    """Yield bound identifier names from an assignment target."""
+    if isinstance(target, ast.Name):
+        yield target.id
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for elt in target.elts:
+            yield from _assigned_names(elt)
+    elif isinstance(target, ast.Starred):
+        yield from _assigned_names(target.value)
+
+
+def _unittest_covers_file(file_path):
+    """True only when `python -m unittest` provably covers the pytest-discoverable tests in file_path:
+    no standalone test* functions, no module-level test_* bindings/imports, no non-TestCase Test* classes,
+    no nested Test* classes, no unawaited async test* methods on plain TestCase, and at least one TestCase
+    test* method (fails closed on read/parse errors or star imports)."""
+    try:
+        with open(file_path, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=file_path)
+    except (OSError, UnicodeError, SyntaxError):
+        return False
+
+    # unittest lets load_tests replace the entire suite. Even a pure TestCase
+    # module can return zero tests. Keep fallback for possible hook bindings.
+    match_as = getattr(ast, "MatchAs", None)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == "load_tests":
+            return False
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "load_tests":
+            return False
+        if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and node.attr == "load_tests":
+            return False
+        if isinstance(node, ast.alias) and (node.asname or node.name.split(".")[0]) == "load_tests":
+            return False
+        if match_as is not None and isinstance(node, match_as) and node.name == "load_tests":
+            return False
+
+    ut_mods = set()
+    tc_names = set()
+    async_tc_names = set()
+    classes = []
+
+    for stmt in _iter_module_scope_stmts(tree.body):
+        if isinstance(stmt, ast.Import):
+            for a in stmt.names:
+                bn = a.asname or a.name.split(".")[0]
+                if bn.startswith("test_"):
+                    return False
+                if a.name in ("unittest", "unittest.case", "unittest.async_case"):
+                    ut_mods.add(bn)
+        elif isinstance(stmt, ast.ImportFrom):
+            mod = stmt.module or ""
+            for a in stmt.names:
+                if a.name == "*":
+                    return False
+                bn = a.asname or a.name
+                if bn.startswith("test_"):
+                    return False
+                if mod == "unittest" and a.name in ("case", "async_case"):
+                    ut_mods.add(bn)
+                elif mod in ("unittest", "unittest.case") and a.name == "TestCase":
+                    tc_names.add(bn)
+                elif mod in ("unittest", "unittest.async_case") and a.name == "IsolatedAsyncioTestCase":
+                    tc_names.add(bn)
+                    async_tc_names.add(bn)
+        elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if stmt.name.startswith("test"):
+                return False
+        elif isinstance(stmt, ast.ClassDef):
+            classes.append(stmt)
+        elif isinstance(stmt, ast.Assign):
+            for t in stmt.targets:
+                if any(nm.startswith("test_") for nm in _assigned_names(t)):
+                    return False
+        elif isinstance(stmt, ast.AnnAssign):
+            if any(nm.startswith("test_") for nm in _assigned_names(stmt.target)):
+                return False
+
+    def _is_base_in(base, direct_names, attr_names):
+        parts = _dotted_name(base)
+        if not parts:
+            return False
+        if len(parts) == 1:
+            return parts[0] in direct_names
+        return parts[0] in ut_mods and parts[-1] in attr_names
+
+    tc_classes = set()
+    async_tc_classes = set()
+    changed = True
+    while changed:
+        changed = False
+        for c in classes:
+            if c.name not in async_tc_classes and any(
+                _is_base_in(b, async_tc_names | async_tc_classes, {"IsolatedAsyncioTestCase"}) for b in c.bases
+            ):
+                async_tc_classes.add(c.name)
+                tc_classes.add(c.name)
+                changed = True
+            elif c.name not in tc_classes and any(
+                _is_base_in(b, tc_names | tc_classes, {"TestCase", "IsolatedAsyncioTestCase"}) for b in c.bases
+            ):
+                tc_classes.add(c.name)
+                changed = True
+
+    tc_methods = 0
+    for c in classes:
+        if c.name.startswith("Test") and c.name not in tc_classes:
+            return False
+        for node in ast.walk(c):
+            if node is not c and isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+                return False
+        if c.name in tc_classes:
+            for item in _iter_module_scope_stmts(c.body):
+                if isinstance(item, ast.AsyncFunctionDef) and item.name.startswith("test"):
+                    if c.name not in async_tc_classes:
+                        return False
+                    tc_methods += 1
+                elif isinstance(item, ast.FunctionDef) and item.name.startswith("test"):
+                    tc_methods += 1
+
+    return tc_methods > 0
+
+
+def named_in_workflows(path, text, repo=REPO):
+    """True when some step plainly runs the whole test file at path, so that its failure fails the step (see the
+    reading above). Paths compare in git's forward-slash form on every OS. When `-m unittest` is the only
+    matching runner and the file exists under repo, credit requires pure unittest.TestCase coverage so standalone
+    pytest functions, non-TestCase Test* classes, or zero-test files keep pytest fallback."""
+    runners = workflow_runners(path, text)
+    if not runners:
+        return False
+    if runners == {"unittest"} and UNITTEST_CREDIT_REQUIRES_PURE_TESTCASE and repo is not None:
+        full = os.path.join(repo, path)
+        if os.path.isfile(full):
+            return _unittest_covers_file(full)
+    return True
+
+
+def plan(tests, text, skips, repo=REPO):
     run, skipped = [], []
     for p in tests:
-        if named_in_workflows(p, text):
+        if named_in_workflows(p, text, repo=repo):
             continue
         r = skip_for(p, skips)
         (skipped.append((p, r)) if r else run.append(p))
@@ -673,7 +915,9 @@ PYTEST_ZERO_DESELECTED_REQUIRED = True
 PYTEST_MODULE_SKIP_FAILS_CLOSED = True
 PYTEST_ADDOPTS_STRIPPED = True
 WORKFLOW_CONDITION_CHECK = True
+CONTINUE_ON_ERROR_CHECK = True
 DIRECT_SCRIPT_NO_ARGS = True
+UNITTEST_CREDIT_REQUIRES_PURE_TESTCASE = True
 LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row", "stale_run_from_folder_row")
 
 

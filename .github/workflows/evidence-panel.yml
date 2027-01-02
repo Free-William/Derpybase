@@ -1,5 +1,6 @@
 name: Evidence panel
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["site/**", ".github/workflows/pages.yml", ".github/workflows/evidence-panel.yml"]
   push:
@@ -18,3 +19,4 @@ jobs:
       - run: python3 site/test_evidence_scope.py
       - run: python3 site/test_evidence_panel.py
       - run: python3 site/test_apps.py
+      - run: python3 site/test_entry.py

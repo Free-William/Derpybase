@@ -219,4 +219,11 @@ python kin.py drill drill.csv                    # R1 and V1: held-out Derpish p
 python kin.py sft patch-pocket patch.jsonl       # LoRA data for the savant LoRA kit (X1)
 ```
 
+Every model call states its policy, kept as rows in [`rows/model-call.csv`](rows/model-call.csv): thinking off (sent as
+`reasoning_effort: none` for Ollama's `/v1` and `chat_template_kwargs: {"enable_thinking": false}` for llama-server)
+and a 400-token cap. Each answer row records `finish`; a reply cut off at the cap (`finish` = `length`) is counted as
+`H1_cut`, apart from `H1_wrong`, and an unclosed `<think>` block is never read as an answer (audit3, 2026-12-26). The
+`sft` output is chat JSONL (`{"messages": [...]}`), the schema `train_lora.py` reads (its tests build an example from
+`kin.sft` and check it trains).
+
 For phone and web, convert a trained member with `litert-torch export_hf` (Gemma 4) or ONNX for transformers.js (Qwen3.5 0.8B). That is after X1 shows training is worth it.

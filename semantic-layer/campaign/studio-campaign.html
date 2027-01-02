@@ -355,7 +355,7 @@ svg text{font-family:var(--sans)}
 <script>
 const M = JSON.parse(document.getElementById('model').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SRC = {SHEET:['Character sheet','#0072B2'], LOG:['Session log','#009E73'], SRD:['SRD 5.2.1','#D55E00'], GM:['GM','#6b4e9b'], AI:['AI-inferred, proposed','#E69F00']};
 const SP = Object.fromEntries(M.srd.spells.map(s => [s.key, s]));
 const FT = Object.fromEntries(M.srd.feats.map(f => [f.key, f]));
@@ -698,7 +698,7 @@ function renderCampaign(){
       h += ps.map(p => p.scope!=='party' ? `<div class="gmrow">${esc(p.scope)} only · ${esc(M.tags[p.tag])}: ${esc(p.detail)}</div>` : `<div class="prob"><span class="bdg">${esc(M.tags[p.tag])}</span>${tag(p.status)}<span>${esc(p.detail)}</span>${p.hp?`<span class="small">−${p.hp} HP</span>`:''}</div>`).join('');
     }
     h += claims.map(c => c.scope==='gm' ? `<div class="gmrow">GM only · ${esc(c.text)}</div>` : `<div class="claim">${tag(c.status)} ${c.status==='disproved'?`<s>${esc(c.text)}</s> <span class="small">(we believed this in session ${c.session})</span>`:esc(c.text)} <span class="small">· ${esc(c.teller)}</span></div>`).join('');
-    h += loot.filter(l => gm || l.holder==='tamsin' || true).map(l => `<div class="claim">🎒 <b>${esc(l.item)}</b> <span class="small">· ${esc(l.holder)} · ${esc(l.note)}</span></div>`).join('');
+    h += loot.filter(l => gm || l.holder===state.viewer).map(l => `<div class="claim">🎒 <b>${esc(l.item)}</b> <span class="small">· ${esc(l.holder)} · ${esc(l.note)}</span></div>`).join('');
     h += '</div></div>';
   }
   if (gm) h += `<div class="sess"><div class="card" style="border-color:#d6c8ea"><div class="hd"><span class="small">next arc</span><b>GM prep</b></div>${M.problems.filter(p => !p.enc).map(p => `<div class="gmrow">${esc(p.detail)}</div>`).join('')}</div></div>`;

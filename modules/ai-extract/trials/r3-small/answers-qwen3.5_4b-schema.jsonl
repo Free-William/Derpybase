@@ -1,0 +1,20 @@
+{"q": "G01", "seconds": 19.7}
+{"q": "G02", "seconds": 12.0}
+{"q": "G03", "sql": "", "answer": "", "cites": [], "refuse": "The context does not contain any payment data for year 2023. The gw_month table only shows data for years 2025 and 2026, with no records from 2023 available to answer this question.", "seconds": 5.0}
+{"q": "G04", "sql": "", "answer": "", "cites": [], "refuse": "The provided context does not contain any members from Cuyahoga county (only Franklin and Hamilton counties are shown in gw_member), and there is no 2024 year data available in gw_year (only 2025 and 2026 years are shown). The question cannot be answered from the given data.", "seconds": 5.9}
+{"q": "G05", "seconds": 12.1}
+{"q": "G06", "sql": "SELECT COUNT(*) FROM gw_stays WHERE reason = 'Fall injury'", "answer": "0", "cites": ["gw_stays"], "refuse": "", "seconds": 5.2}
+{"q": "G07", "seconds": 12.1}
+{"q": "G08", "seconds": 12.1}
+{"q": "G09", "seconds": 12.2}
+{"q": "G10", "seconds": 12.2}
+{"q": "G11", "seconds": 12.1}
+{"q": "G12", "sql": "", "answer": "", "cites": [], "refuse": "The question references 'rule HOLD-NEGATIVE-PAID' and 'every number under' which are not documented or defined in any of the provided tables/views. The context does not contain information about this rule or how to interpret it.", "seconds": 5.1}
+{"q": "G13", "seconds": 12.2}
+{"q": "G14", "sql": "", "answer": "", "cites": [], "refuse": "The context does not contain any records for member GW004121 or the claim reference 'claim:B|070629372498|2025-09-19|2025-09-19|1017548771|GWEM222'. The gw_trail table only shows data for Ada Alloyson (GM-971) with member_id GW007218.", "seconds": 9.1}
+{"q": "G15", "seconds": 12.1}
+{"q": "G16", "seconds": 11.9}
+{"q": "G17", "seconds": 11.9}
+{"q": "G18", "seconds": 11.9}
+{"q": "G19", "seconds": 11.9}
+{"q": "G20", "seconds": 11.9}

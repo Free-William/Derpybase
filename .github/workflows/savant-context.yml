@@ -1,0 +1,27 @@
+# Savant as the context loader (modules/savant/context): tests, and that scores and clash rows rebuild from the rows.
+name: savant-context
+
+on:
+  pull_request:
+    paths: ["modules/savant/context/**", "modules/derpish/packs/**", "modules/contexts/**", ".github/workflows/savant-context.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/savant/context/**", "modules/derpish/packs/**", "modules/contexts/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  savant-context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python modules/savant/context/test_context.py && python modules/savant/context/meaning/test_route.py
+      - name: Scores and clashes rebuild from the rows
+        run: python modules/savant/context/context.py score && python modules/savant/context/clash.py && python modules/savant/context/context.py cards && python modules/savant/context/context.py slots && python modules/savant/context/context.py detect floor && git diff --exit-code modules/savant/context/out

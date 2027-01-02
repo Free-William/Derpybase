@@ -5,7 +5,7 @@
 Each mutation below is one deliberate break, written as an exact text replacement in derpybase_mini.py. For each,
 the script copies the kernel and the witness tests into a fresh temporary folder, applies that one break, runs the
 suite there, and counts the failed checks. The kernel in this folder is never changed. A mutation passes when the
-suite fails; the script exits non-zero if any mutation survives, or if a replacement no longer matches the source
+suite exits non-zero with a failed assertion. Crashes alone do not count. The script exits non-zero if any mutation survives, or if a replacement no longer matches the source
 exactly once (the kernel changed and the list needs updating).
 
 The first 28 breaks follow the README's mutation table, which the steward first applied by hand in the team's sandbox
@@ -60,12 +60,12 @@ MUTATIONS = [
     ("No corroboration (an agreeing source supersedes)",
      'if old and (old[5] == batch_id or restated) and (old[1], old[2]) == (value, vt):', 'if False:'),
     ("Retry ignores the decision's scope",
-     'eligible = [h for h in held if _in_scope(scope, h[0], h[3])]', 'eligible = list(held)'),
+     'eligible = [h for h in held if _in_scope(scope, h[0], h[3], h[2])]', 'eligible = list(held)'),
     ("Retry ignores the decision's time",
      'held_at <= ? AND hold_id', '? IS NOT NULL AND hold_id'),
     ("Run releases and carries after the commit receipt",
-     'result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)',
-     'result = admit(conn, new_batch_id, learned_at, policy, retry_of=retry_of)\n        finalize(conn)'),
+     'result = admit(conn, new_batch_id, learned_at, policy, finalize=finish, retry_of=retry_of)',
+     'result = admit(conn, new_batch_id, learned_at, policy, retry_of=retry_of)\n        finish(conn)'),
     ("Corroborate by a shared run label",
      'if old and (old[5] == batch_id or restated)', 'if old and (old[5] == batch_id or restated or old[7] == came_from)'),
     ("No authority order (input order decides)",
@@ -147,7 +147,7 @@ MUTATIONS = [
     ("run 2.5: a type change isn't checked against stored values",
      '                    if misfits:\n', '                    if False:\n'),
     ("run 2.8: engine holds are written outside the unit's savepoint",
-     '        for h in engine_holds:\n            held += _hold(', '        for h in ():\n            held += _hold('),
+     '        for h in engine_holds:', '        for h in ():'),
     ("run 2.12: the name type accepts anything",
      '        return bool(NAME_RE.fullmatch(value)) and "--" not in value', '        return True'),
     ("hostile BEAST-DEC13-03: engine holds left out of the retry hash",
@@ -204,7 +204,7 @@ MUTATIONS = [
     ("review v0.3.9: a blank bound setting says something",
      'if (attr == "meaning" or attr in BOUND_TERM_ATTRS) and _says_nothing(value):', 'if attr in ("meaning", "blank_meaning") and _says_nothing(value):'),
     ("review v0.3.9: C8 at approval passes a blank value",
-     '" AND value IS NOT ?", (entity, a, value)).fetchone()', '" AND value <> ?", (entity, a, value)).fetchone()'),
+     '" AND value IS DISTINCT FROM ?", (entity, a, value)).fetchone()', '" AND value <> ?", (entity, a, value)).fetchone()'),
     ("review v0.3.9: an agreeing restatement is left beside the older row",
      '    newer = [r for r in rows if after', '    rows = [r for r in rows if r[1] != value]\n    newer = [r for r in rows if after'),
     ("C91: a newer overlap with another start never makes a proposal stale",
@@ -442,10 +442,14 @@ def run_suite(folder):
     p = subprocess.run([sys.executable, "-E", "-s", "-X", "utf8", "test_derpybase_mini.py"], cwd=folder, env=env,
                        capture_output=True, text=True, encoding="utf-8", timeout=120)   # -E drops PYTHONUTF8 (Windows)
     m = re.search(r"(\d+) tests, (\d+) checks, (\d+) failed", p.stdout)
-    crashed = p.stdout.count(" crashed")
+    crashed = len(re.findall(r"^  FAIL test_\w+ crashed -- ", p.stdout, re.M))
     if not m:   # the suite didn't finish (a syntax or import error): never counted as a kill
         return (0, 0, -1, crashed, p.returncode)
     return (int(m.group(1)), int(m.group(2)), int(m.group(3)), crashed, p.returncode)
+
+
+def killed(failed, crashed, code):
+    return failed > crashed and code != 0
 
 
 def main():
@@ -471,11 +475,11 @@ def main():
             else:
                 open(os.path.join(tmp, "derpybase_mini.py"), "w", encoding="utf-8").write(mutated)
                 _, _, mfailed, crashed, code = run_suite(tmp)
-                rows.append((name, mfailed, crashed))
+                rows.append((name, mfailed, crashed, code))
                 if mfailed < 0:
                     problems.append("%s: the suite didn't finish, so this isn't a kill" % name)
-                elif mfailed == 0 or code == 0:
-                    problems.append("%s: survived (no check failed, or the suite exited 0)" % name)
+                elif not killed(mfailed, crashed, code):
+                    problems.append("%s: survived (no assertion failed, or the suite exited 0)" % name)
         open(os.path.join(tmp, "derpybase_mini.py"), "w", encoding="utf-8").write(src)
         for name, fname, old, new in ROW_MUTATIONS:
             path = os.path.join(tmp, "rows", fname)
@@ -486,20 +490,20 @@ def main():
             open(path, "w", encoding="utf-8").write(original.replace(old, new))
             _, _, mfailed, crashed, code = run_suite(tmp)
             open(path, "w", encoding="utf-8").write(original)
-            rows.append((name, mfailed, crashed))
+            rows.append((name, mfailed, crashed, code))
             if mfailed < 0:
                 problems.append("%s: the suite didn't finish, so this isn't a kill" % name)
-            elif mfailed == 0 or code == 0:
-                problems.append("%s: survived (no check failed, or the suite exited 0)" % name)
+            elif not killed(mfailed, crashed, code):
+                problems.append("%s: survived (no assertion failed, or the suite exited 0)" % name)
     print()
     print("| Mutation | Checks that failed |")
     print("|---|---|")
-    for name, mfailed, crashed in rows:
+    for name, mfailed, crashed, code in rows:
         note = "" if not crashed else " (%d test%s crashed)" % (crashed, "" if crashed == 1 else "s")
         print("| %s | %s%s |" % (name, mfailed if mfailed >= 0 else "suite did not finish", note))
     print()
     print("%d mutations (%d in code, %d in rows), %d killed, %d problems" % (
-        len(MUTATIONS) + len(ROW_MUTATIONS), len(MUTATIONS), len(ROW_MUTATIONS), sum(1 for r in rows if r[1] > 0), len(problems)))
+        len(MUTATIONS) + len(ROW_MUTATIONS), len(MUTATIONS), len(ROW_MUTATIONS), sum(killed(*r[1:]) for r in rows), len(problems)))
     for p in problems:
         print("PROBLEM " + p)
     return 1 if problems else 0

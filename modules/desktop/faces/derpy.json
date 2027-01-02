@@ -47,7 +47,8 @@
   },
   "links": {
     "home": "window",
-    "other": "browser"
+    "other": "browser",
+    "navigate": "app-and-home"
   },
   "save_folder": "Downloads",
   "places": {

@@ -19,7 +19,9 @@ the CPU picture is only the safety net when a GPU path fails.
 Everything that decides is a row: `rows/caps.csv` (each probe and why it matters), `rows/engines.csv` (job, engine,
 rank, needs, size where it pays, where it came from), `rows/tiers.csv` (how many rows a device carries: 250k, 1M, 4M),
 `rows/policy.csv` (check on first use, race size, keep a pick, `svg_marks_kept`), `rows/jobs.csv` and `rows/looks.csv`
-(the panel's words and its two forms). `engines.c` holds only the inner loops; `engines.js` the probes and glue.
+(the panel's words and its two forms). `rows/share.csv` says what Studio does when it shares the video card with a local AI or a game:
+per mode, the GPU capabilities it sets aside, the GPU it asks the browser for and whether marks get GPU light
+([modules/gpu-share](../../../modules/gpu-share/README.md) picks the mode; `?card=MODE` or the panel's **Video card** switch sets it). `engines.c` holds only the inner loops; `engines.js` the probes and glue.
 
 ## How it stays exact
 

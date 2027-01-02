@@ -26,6 +26,8 @@ import json
 import os
 import platform
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 
@@ -161,6 +163,12 @@ def problems(folder=None, page=PAGE):
     for rid, p in paths:
         if p and not p.startswith("http") and not os.path.exists(os.path.join(REPO, p.split("#")[0])):
             errs.append("%s: %s isn't in the repository" % (rid, p))
+    for pr in get("probes"):
+        for key in ("windows", "mac", "linux"):
+            try:
+                argv_of(pr[key])
+            except ValueError:
+                errs.append("probes.csv %s: the %s probe needs a shell (; & | < >); probes run as argv lists" % (pr["id"], key))
     for s in get("steps"):
         try:
             s["body"].format(gates="", now="", agents="", plans="", promises="", explore="", probes="", options_table="", options="", hardware="")
@@ -178,9 +186,56 @@ def os_key():
     return {"Windows": "windows", "Darwin": "mac"}.get(s, "linux")
 
 
+SHELL_OPS = set(";&|<>")
+CMD_META = set('"&|<>^%!;()\r\n\x00\x1a')   # what cmd.exe acts on, even inside a quoted argument (CG-05)
+CTRL_FORBID = set("\r\n\x00")
+
+
+def _is_cmd_wrapper(exe):
+    """True when exe (or its symlink target, ignoring NTFS :stream suffixes and trailing dots/spaces) is .cmd/.bat."""
+    candidates = [exe]
+    try:
+        real = os.path.realpath(exe)
+        if real and real != exe:
+            candidates.append(real)
+    except OSError:
+        pass
+    for c in candidates:
+        base = os.path.basename(c)
+        streamless = base.split(":", 1)[0]
+        if streamless.rstrip(" .").lower().endswith((".cmd", ".bat")):
+            return True
+    return False
+
+
+def argv_of(cmd):
+    """A probe row as an argv list: words split like a POSIX shell would (quotes kept together, ~ expanded), but no
+    shell ever runs it, so a row may not use ; && || | < > or embedded CR/LF/NUL (AG-P0-9d, CG-05)."""
+    if any(ch in CTRL_FORBID for ch in (cmd or "")):
+        raise ValueError("holds a line break or NUL (%r)" % cmd)
+    lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|<>")
+    lex.whitespace_split = True
+    words = list(lex)
+    if not words or any(w and set(w) <= SHELL_OPS for w in words):
+        raise ValueError("needs a shell (%s)" % cmd)
+    return [os.path.expanduser(w) if w.startswith("~") else w for w in words]
+
+
 def run(cmd, timeout=20):
     try:
-        p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+        argv = argv_of(cmd)
+    except ValueError as e:
+        return "refused: %s" % e
+    exe = shutil.which(argv[0])   # Windows: finds derpy.cmd / wsl.exe on PATH without cmd.exe
+    if not exe:
+        # never hand an unresolved name to CreateProcess: Windows drops trailing dots and spaces ("x.cmd.") and
+        # would then start a .cmd through cmd.exe with arguments the check below never saw (PR 178 review)
+        return "not found (%s)" % argv[0]
+    if _is_cmd_wrapper(exe) and any(set(w) & CMD_META for w in [exe] + argv[1:]):
+        # Windows starts a .cmd/.bat through cmd.exe even without shell=True, and cmd.exe reads these inside quotes
+        return "refused: an argument to %s holds a character cmd.exe would act on" % os.path.basename(exe)
+    try:
+        p = subprocess.run([exe] + argv[1:], capture_output=True, text=True, timeout=timeout)
         return (p.stdout or p.stderr or "").strip()
     except (OSError, subprocess.SubprocessError) as e:
         return "not found (%s)" % e.__class__.__name__

@@ -1,0 +1,9 @@
+kind,text,instead,roles,origin,status
+cue,lend,,operator,claude/savant-context,proposed
+cue,borrow,,operator,claude/savant-context,proposed
+cue,check out,,operator,claude/savant-context,proposed
+cue,hand out,,operator,claude/savant-context,proposed
+cue,return time,,operator,claude/savant-context,proposed
+cue,rental,,operator,claude/savant-context,proposed
+cue,bike,,operator,claude/savant-context,proposed
+not,station,bike-station,,claude/savant-context,proposed

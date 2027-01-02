@@ -880,6 +880,7 @@ def db_witness(db, ir, requests):
                 return calc(b.parse_formula(ir, _measure(ir, node["measure"])[1]["formula"]))
             if node["op"] == "ratio":
                 a, c = calc(node["args"][0]), calc(node["args"][1])
+                a = {g: v * node.get("scale", 1) for g, v in a.items() if v is not None}   # ratio(num, den, scale): C97R3-01
                 # a denominator with no numerator rows is a real 0, as evaluate(), DAX ('+ 0') and Tableau (ZN) give it (C97R3-06)
                 return {g: (None if not c.get(g) else (a.get(g) or 0.0) / c[g]) for g in set(a) | set(c)}
             return leaf(node)
@@ -942,7 +943,9 @@ def blend_receipt(ir, rep, parts, multi_fact=False):
                     items.append({"item": "%s.[%s] by %s fields" % (t["name"], m.get("caption") or m["name"], u["name"]),
                                   "status": "fallback", "why": "%s isn't shared by every fact this reads, so in a multi-fact data source "
                                   "Tableau repeats one fact's total on every row; the description names what it can be split by" % u["name"]})
-    for tn in unplaced(ir):
+    left = set(unplaced(ir))
+    items = [i for i in items if i["item"] not in left]   # the kernel names them too; this says what to approve
+    for tn in sorted(left, key=[t["name"] for t in ir["tables"]].index):
         items.append({"item": tn, "status": "blocked", "why": "no approved relationship links it to a fact table; approve one "
                                                              "(see review.md) and it's published"})
     for h in rep["held"]:

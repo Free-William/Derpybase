@@ -8,12 +8,13 @@ The choices, the reply contract and the gates are rows. `byom.js` only reads the
 
 | File | One row is |
 |---|---|
-| `providers.csv` | a choice: kind, API shape, address, default model, whether it needs a key, its fallback order, and the note on letting a browser page call it |
+| `providers.csv` | a choice: kind, API shape, address, default model, whether it needs a key, its fallback order, the note on letting a browser page call it, and how it is called: the cap (`max_tokens`) and the name the API takes it under (`cap_param`), how thinking is turned off (`thinking_off`: `chat_template_kwargs`, `reasoning_effort`, or blank when the API has no switch), and the models that refuse a temperature (`no_temperature`) |
 | `contract.csv` | a key a plan or tile may carry: its type, allowed values, limit, and the line the prompt gives the model about it |
 | `gates.csv` | a gate and what it refuses |
 | `browser_models.csv` | a model that can run inside the tab (WebLLM): its download and memory size (WebLLM 0.2.89's own figure), what it's good for, and which is the default |
 | `choice_aliases.csv` | a plain synonym a model may write for a choice (`bar` for `bars`), read as what it means and named in the log |
 | `title_claims.csv` | a promise a tile's title can make (Top 5, sorted descending) and the setting it needs: a missing setting takes it, a contradicting one is held by the claims gate |
+| `../relay/*.csv` | the provider row `relay`: a visitor's own AI chat (ChatGPT, Claude, Gemini…) by copy and paste, with its sites, two looks and words as rows ([relay](../relay/README.md)) |
 | `not_chat.csv` | a name pattern for models that can't plan (embedding, reranking, speech), left out of the Model box and `derpy ai` |
 
 How a plan travels: the prompt is written from `contract.csv`, the field list (names, roles, grains, approvals,
@@ -23,10 +24,22 @@ as the rules build theirs. If the chosen model fails, the next ready built-in ro
 is tried, then the rules. `runAgent` is wrapped last, after the Flows, Hybrids, Adapt and Feel wrappers, and the
 model's plan stands in for `agentPlan` only for that one build.
 
+The in-browser model's code is a JavaScript module that `import()` runs inside Studio's page, so Studio imports only
+an address that a `webllm` row in `providers.csv` names, with its version pinned in the URL (today
+`https://esm.run/@mlc-ai/web-llm@0.2.89`). Any other address, typed in the picker or left in localStorage, is refused
+and the ask falls back. `import()` has no integrity option, so there is no SRI hash; the exact-match pin is the guard.
+
 ## Evidence
 
-- `node byom/test_byom.js`: 121 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
-- `node byom/mutations.js`: 36 deliberate breaks, each one caught.
+- `node byom/test_byom.js`: 138 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
+- `node byom/mutations.js`: 47 deliberate breaks, each one caught.
+- audit3 (2026-12-26): every call states its cap and its thinking from the provider row; a reply that ends with
+  `finish_reason: length` (or Anthropic's `max_tokens`) is named as cut off after N tokens, apart from a reply that
+  isn't a plan; `parse()` drops `<think>` blocks, closed, opened by the template, or cut off unclosed; Esc and the time
+  limit call WebLLM's `interruptGenerate()`; a browser with WebGPU but no adapter is told so before the module is
+  fetched; a title's claim ("Top 99") still meets the contract's limit. byom.js is embedded in `studio.html` by
+  `embed.py`'s `byom_js` slot; this change re-filled that one slot (the full `studio_bridge.py` rebuild stops on an
+  unrelated round-trip difference on master).
 - Live in real Chrome on BEAST with WebGPU, the in-browser model on the public Space (12-16): Qwen3.5 2B was ready in 157 s and planned 5 of 5 asks (18 tiles, 1 held); Qwen3 0.6B built 0 (it writes `bar`, now read as bars) and gemma3 1B's replies were unreadable. The 2B titled tiles "Top 5" and "Sorted Descending" without the settings: the claims gate rows came from that.
 - `BYOM_PROVIDER=savant node byom/test_byom_live.js`: the same page, served from 127.0.0.1, against a real model server.
   Against Savant (`modules/savant/fallback/serve.py`), 3 of 5 asks built a tile, one was declined, and the pairs gate

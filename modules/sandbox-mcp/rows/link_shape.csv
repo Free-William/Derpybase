@@ -1,0 +1,24 @@
+part,key,type,max,why
+state,board,texts,40,Tile titles on the board (each at most 160 characters)
+state,tiles_on_board,int,1000,How many tiles
+state,tiles,tiles,40,"Each tile: title, chart, rows, vals, filters (field ids) and layers (names)"
+state,charts,ids,20,Chart types Studio draws
+state,filters,pairs,40,The dictionary's predefined filters: id and name
+state,focus_fields,pairs,40,Fields the board can be cross-filtered on: id and name
+state,payers,texts,20,Payer names as tiles show them
+state,focus,focus,1,The board's cross-filter now: field id and value
+state,how_to_plan,text,16000,"How a plan must look, written by Studio from its contract rows and the field list"
+result,id,int,1000000,Which action this answers
+result,action,action,1,The action's name (one of studio_actions.csv)
+result,done,bool,1,Whether it changed the board
+result,why,text,400,Why not
+result,built,texts,40,Tiles a plan built
+result,held,held,40,"Tiles the gates held: gate id and why"
+result,chart,id,1,The chart a tile now uses
+result,filter,id,1,The filter switched
+result,on,bool,1,Whether the filter is now on
+result,focus,focus,1,The board's new cross-filter
+result,board,texts,40,The board's titles (when a tile wasn't found)
+result,charts,ids,20,Chart types (when a chart was refused)
+result,filters,ids,40,Filter ids (when a filter was refused)
+result,focus_fields,ids,40,Focus fields (when a field was refused)

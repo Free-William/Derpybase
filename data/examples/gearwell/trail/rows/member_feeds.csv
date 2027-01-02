@@ -1,0 +1,6 @@
+feed,raw,col,about
+MCD_ROSTER,raw_roster,medicaid_id,state roster lines carry the Medicaid id
+MCD_CLAIMS,raw_mcd,medicaid_id,the plan's claims carry the Medicaid id
+CCLF1,raw_cclf1,bene_mbi_id,Medicare headers carry the Medicare id (through the crosswalk)
+CCLF5,raw_cclf5,bene_mbi_id,Medicare doctor lines carry the Medicare id
+CCLF6,raw_cclf6,bene_mbi_id,Medicare equipment lines carry the Medicare id

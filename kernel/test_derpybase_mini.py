@@ -31,6 +31,18 @@ def refused(fn, *args, **kw):
     return None
 
 
+def outcome(fn, *args, **kw):
+    """Run fn; return the Refusal's text, "error: <repr>" for any other exception, or None. A check on this text fails
+    on the assertion path when a break turns a refusal into a crash (audit 3, CW-P2-8: crash-only kills)."""
+    try:
+        fn(*args, **kw)
+    except db.Refusal as e:
+        return str(e)
+    except Exception as e:   # noqa: BLE001 - reported to the check, never swallowed
+        return "error: %r" % (e,)
+    return None
+
+
 def row(source_row, entity, attr, value, source="crm", origin="observed", vf=None, vt=None):
     return {"source_row": source_row, "entity": entity, "attr": attr, "value": value, "source": source, "origin": origin,
             "valid_from": vf, "valid_to": vt}
@@ -150,7 +162,7 @@ def test_unknown_code_hold_and_release():
 
     def released_count():
         return conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NOT NULL").fetchone()[0]
-    err = refused(db.retry_holds, conn, "retry-0", "2026-02-02T00:00Z", "D-1")
+    err = outcome(db.retry_holds, conn, "retry-0", "2026-02-02T00:00Z", "D-1")
     check("a retry citing an unrecorded decision is refused", err and "not recorded" in err, str(err))
     check("...and releases nothing", released_count() == 0)
     db.decide(conn, "D-0", "term:amount", "allow negative amounts", "finance confirmed refunds", "owner", "2026-02-02T00:00Z", effect="release")
@@ -495,7 +507,7 @@ def test_file_store_survives_restart():
         c.execute("CREATE TABLE store (x)")
         c.commit()
         c.close()
-        err = refused(db.connect, other)
+        err = outcome(db.connect, other)
         check("a file that isn't a derpybase_mini store is refused", err and "not a derpybase_mini store" in err, str(err))
 
 
@@ -533,7 +545,7 @@ def test_recorded_time_moves_forward():
                 "2026-07-02T24:00Z", "2026-07-02T12:60Z", "2027-02-29T00:00Z"):
         before = snapshot(conn)
         db.stage(conn, "t6-" + bad, [row("r1", "cust:elm", "status", "CLOSED")])
-        err = refused(db.admit, conn, "t6-" + bad, bad)
+        err = outcome(db.admit, conn, "t6-" + bad, bad)
         check("an impossible recorded time %s is refused by admit" % bad, err and "isn't a real calendar" in err, str(err))
         check("...and admit changes nothing", snapshot(conn) == before)
     db.stage(conn, "t6-proposed", [row("r1", "cust:fir", "customer_name", "Fir", "ai-draft", "inferred")])
@@ -543,7 +555,7 @@ def test_recorded_time_moves_forward():
                        ("approve", lambda at: db.approve(conn, "cust:fir", "owner", "D-BAD2", at)),
                        ("retry_holds", lambda at: db.retry_holds(conn, "t6-retry", at, "D-RETRY"))):
         before = snapshot(conn)
-        err = refused(call, "2026-99-99T99:99Z")
+        err = outcome(call, "2026-99-99T99:99Z")
         check("an impossible recorded time is refused by %s" % name, err and "isn't a real calendar" in err, str(err))
         check("...and %s changes nothing" % name, snapshot(conn) == before)
     sim = db.connect(real_clock=False)   # 2028 is ahead of the real clock: a simulation's store
@@ -685,7 +697,10 @@ def test_blind_review_kernel_findings():
     cur = conn.execute("SELECT value, approval FROM current WHERE entity='cust:pine' ORDER BY stmt_id").fetchall()
     check("finding 2: the approved value stays current beside the proposal",
           cur == [("Pine Ltd", "approved"), ("Pine Limited", "proposed")], str(cur))
-    vals = db.values(conn, require_approved=True)
+    try:
+        vals = db.values(conn, require_approved=True)
+    except Exception as e:   # a refused or crashed read fails this check, not the whole test (audit 3, CW-P2-8)
+        vals = ["read failed: %r" % (e,)]
     check("finding 2: an approved-only reader still gets the approved value", ("cust:pine", "customer_name", "Pine Ltd",
           "approved", "observed") in vals, str(vals))
     db.reject(conn, "cust:pine", "steward", "D-R1", "2026-02-03T00:00Z")
@@ -797,7 +812,8 @@ def test_hostile_hunt_findings():
         conn.close()
 
         def cli(*args):
-            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store] + list(args),
+            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store,
+                                   "--backend", getattr(conn, "backend", "sqlite")] + list(args),
                                   capture_output=True, text=True)
         r = cli("show", "--valid-on", "2026-03-01")
         check("OPENAI-HH-01: --valid-on without --at is a usage refusal, not an expired row (exit 2)",
@@ -1102,7 +1118,11 @@ def test_cold_read_08_future_dictionary_change():
     db.admit(conn, "d2099", "2026-02-01T00:00Z")
     db.stage(conn, "now", [row("r1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-03-01", None),
                            row("r1", "cust:birch", "status", "PAUSED")])
-    res = db.admit(conn, "now", "2026-02-02T00:00Z")
+    try:
+        res = db.admit(conn, "now", "2026-02-02T00:00Z")
+    except db.Refusal as exc:
+        check("today's out-of-domain rows must be held without refusing the batch", False, str(exc))
+        return
     check("a domain change dated 2099 doesn't widen the gate for today's data", res["held"] == 2 and res["admitted"] == 0, str(res))
     db.stage(conn, "later", [row("r1", "cust:cobalt", "status", "PAUSED", "crm", "observed", "2099-02-01", None)])
     res = db.admit(conn, "later", "2026-02-03T00:00Z")
@@ -1605,8 +1625,9 @@ def test_rereview_0381_reviewed_is_exact():
     db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred"),
                          row("r1", "cust:aster", "customer_name", "nothing", "ai", "inferred")])
     db.admit(conn, "p", "2026-02-01T00:00Z")
-    err = refused(db.approve, conn, "cust:aster", "owner", "D3", "2026-02-02T00:00Z", reviewed={"status": "CLOSED"})
-    check("a proposal the dict doesn't name is unreviewed, even one whose value is 'nothing'", err and "customer_name" in err, str(err))
+    err = outcome(db.approve, conn, "cust:aster", "owner", "D3", "2026-02-02T00:00Z", reviewed={"status": "CLOSED"})
+    check("a proposal the dict doesn't name is unreviewed, even one whose value is 'nothing'",
+          err and not err.startswith("error:") and "customer_name" in err, str(err))
     err = refused(db.approve, conn, "cust:aster", "owner", "D4", "2026-02-02T00:00Z", attr="status",
                   reviewed={"status": "CLOSED", "amount": "5"})
     check("a reviewed attribute with nothing proposed is refused", err and "amount" in err, str(err))
@@ -1682,16 +1703,17 @@ def test_rereview_0386_upgrade_v037_store():
             c.execute("ALTER TABLE holds DROP COLUMN %s" % col)
     c.execute("PRAGMA user_version = 3")
     c.close()
-    c = db.connect(path)
-    dictionary_batch(c)
-    db.stage(c, "h", [row("r1", "cust:aster", "status", "PAUSED")])
-    err = None
-    try:
+    err, c = None, None
+    try:   # opening is inside the check too: refusing to upgrade fails it, not the runner (audit 3, CW-P2-8)
+        c = db.connect(path)
+        dictionary_batch(c)
+        db.stage(c, "h", [row("r1", "cust:aster", "status", "PAUSED")])
         db.admit(c, "h", "2026-02-01T00:00Z")
     except Exception as e:
         err = repr(e)
     check("a v0.3.7 store opens and takes its first hold", err is None, str(err))
-    c.close()
+    if c is not None:
+        c.close()
 
 
 # 28.7 Cross-family re-review of v0.3.7 (Codex on both boxes, Antigravity): a COMMIT that a real second connection
@@ -1852,7 +1874,7 @@ def test_rereview2_0384_malformed_reviewed():
     conn = fresh()
     db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred")])
     db.admit(conn, "p", "2026-02-01T00:00Z")
-    err = refused(db.approve, conn, "cust:aster", "owner", "D", "2026-02-02T00:00Z", attr="status",
+    err = outcome(db.approve, conn, "cust:aster", "owner", "D", "2026-02-02T00:00Z", attr="status",
                   reviewed={"status": ("CLOSED", None)})
     check("a reviewed entry that isn't (value, valid_from, valid_to) is refused", err and "reviewed" in err, str(err))
 
@@ -1897,15 +1919,22 @@ def test_pass4_0331_approval_before_hold_only_batch():
         db.approve(conn, "cust:aster", "owner", "A", "2026-02-01T00:00Z", attr="status")
         db.stage(conn, "h", [row("r1", "cust:aster", "status", "PAUSED")])
         db.admit(conn, "h", "2026-02-01T00:00Z")
+        label = "fresh"
         if legacy:
-            conn = _legacy_reopen(conn, path)
+            if getattr(conn, "backend", None) == "duckdb":
+                conn.close()
+                conn = db.connect(path)
+                label = "native reopen"
+            else:
+                conn = _legacy_reopen(conn, path)
+                label = "upgraded"
         db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
         db.admit(conn, "d", "2026-02-01T00:01Z")
         db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
         res = db.retry_holds(conn, "retry", "2026-02-01T00:02Z", "D")
         rows = _status_rows(conn)
         check("a PAUSED held after a same-minute approval, in a batch of holds only, becomes current (%s)"
-              % ("upgraded" if legacy else "fresh"), rows == [("PAUSED", "approved")], str((rows, res)))
+              % label, rows == [("PAUSED", "approved")], str((rows, res)))
         conn.close()
 
 
@@ -2382,7 +2411,11 @@ def test_c91_02_dated_type_tightening():
     ])
     db.admit(conn, "d", "2026-01-02T00:00Z")
     db.stage(conn, "v1", [row("1", "cust:aster", "score", "not-an-int", "crm", "observed", "2026-03-01", "2026-03-31")])
-    db.admit(conn, "v1", "2026-01-03T00:00Z")
+    try:
+        db.admit(conn, "v1", "2026-01-03T00:00Z")
+    except db.Refusal as exc:
+        check("March text is valid before July tightens the type", False, str(exc))
+        return
     db.stage(conn, "tighten", [row("t1", "term:score", "type", "integer", "steward", "supplied", "2026-01-01", "2026-06-30")])
     err = refused(db.admit, conn, "tighten", "2026-01-04T00:00Z")
     check("tightening an earlier dated type refuses when a stored value in that period doesn't fit",
@@ -2551,7 +2584,11 @@ def test_c91_08_approve_revalidates_effective_day():
         conn.commit()
 
     conn = setup_score()
-    legacy_proposal(conn)
+    try:
+        legacy_proposal(conn)
+    except db.Refusal as exc:
+        check("a proposal ending in June follows the earlier text rule", False, str(exc))
+        return
     err = refused(db.approve, conn, "cust:aster", "owner", "A-aug", "2026-08-01T00:00Z", attr="score")
     dec = conn.execute("SELECT 1 FROM decisions WHERE decision_id='A-aug'").fetchone()
     cur = conn.execute("SELECT value, approval, learned_at FROM current WHERE entity='cust:aster' AND attr='score'").fetchall()

@@ -8,10 +8,10 @@ Will (2026-12-19): "Let's go ahead and do a 4B one that knows both High and regu
 |---|---|---|
 | slices | every Derpish slice pair (word, read, write, say little), all scopes, because Hearth speaks for everyone | Derpish's own `split=test` pairs; an input held in any task stays out of all of them |
 | voice | each say-little pair again in Hearth's own voice: its skin plus its voice rows ([`../rows/voice.csv`](../rows/voice.csv): "Okay okay!" or "Go go!" before, "Who else can it help?" after), and its own expansion words said the same way. Will (2026-12-19): each home leans into its own words | the same held-out inputs; the check scores the flavour and, separately, whether the meaning under it stayed exact |
-| high | each High word's example line said the core way, and back (`tiers.csv` "said in core"; gaps skipped) | every third High word, both ways |
+| high | each High word's example line said the core way, and back (`tiers.csv` "said in core"; gaps skipped) | every third High word (by a hash of the word) read back to the core; its core-to-High pair still trains, because a word never seen can't be said (round 1: 0 of 10), so the check is whether a word learned one way reads the other way |
 | steps | plans that cloud agents wrote and Pip read whole (cloud-trials round D1), as the picked-step JSON pairing p3 asks for | the "ours" task family, so the check is on unseen tasks |
 
-Today that is 1,217 examples to train on and 346 held out (with Codex's 300 synthetic plans and its 60 lines in character for Hearth), about 380k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
+Today that is 2,582 examples to train on and 641 held out (with Codex's 300 synthetic plans and its 60 lines in character for Hearth), about 6.4 million characters an epoch, system prompts included. The High part covers 33 words: 66 pairs, 7 of them held out, and it grows as Derpish adds High words. These numbers are `hearth.py build`'s own `receipt.json`; `test_hearth.py` rebuilds and fails when they drift (audit3 CW-P1-4: this paragraph said 1,217 and 346 and promised a High hold-out the build had dropped). `train_lora.py` now records in `run.json` how many examples `--max-len` cut short or left without a target; the rounds already run on BEAST at `--max-len 768` predate that count, so their numbers are owed a rerun.
 
 ## Run it (BEAST)
 
@@ -27,7 +27,7 @@ python hearth.py check --held work/hearth/held.jsonl --answers work/hearth/base-
 python hearth.py check --held work/hearth/held.jsonl --answers work/hearth/run/answers.jsonl
 ```
 
-600 steps at a batch of 4 is about 3 epochs. `run.json` records the base, its revision, the data's SHA-256 and the seconds taken. `hearth.py check` scores exact matches for the slice and High pairs, and for the plans, whether Pip reads the picked steps whole.
+600 steps at a batch of 4 draw 2,400 examples, about 0.93 epochs if all 2,582 examples fit. Divide 2,400 by the actual number used in `run.json` to account for length exclusions. `run.json` records the base, its revision, the data's SHA-256 and the seconds taken. `hearth.py check` scores exact matches for the slice and High pairs, and for the plans, whether Pip reads the picked steps whole.
 
 Then run pairing p3 (`modules/cloud-trials/conditions/pairing.py`) on the tuned model, so the score is on the same tasks as D1. For that, the adapter has to be served over an OpenAI-shaped endpoint, such as llama.cpp's server or vLLM, or merged and imported into Ollama.
 
@@ -65,10 +65,11 @@ Round D2 showed that pairing Pip with a small model at answer time doesn't help:
 
 | part | what it learns | today (train / held) |
 |---|---|---|
-| english to steps | an English task to the Derpish step lines for it | 420 / 124 |
-| plain | Derpish's own pairs: sentence and step row both ways, word meanings, best plans | 556 / 151 |
-| home | the little voice in each home's Derpish, and back to plain | 2,310 / 672 |
-| high | core lines and High Derpish, both ways | 18 / 8 |
+| english to steps | an English task to the Derpish step lines for it | 1,444 / 346 |
+| pathway | the same tasks as English to Unclear, High and plain Derpish (below) | 1,444 / 346 |
+| plain | Derpish's own pairs: sentence and step row both ways, word meanings, best plans | 643 / 136 |
+| home | the little voice in each home's Derpish, and back to plain | 2,366 / 644 |
+| high | core lines and High Derpish, both ways (every third word's read-back held, as in Hearth's kit) | 59 / 7 |
 
 The translator has no persona, because a model is a vessel (P60). A home's voice is laid on from its core pack. `translator.py check` scores step lines by what Pip reads: the same steps and slots as the gold, with step names free. Everything else must match exactly. Each home's cut of the Dialect packs joins as a part when those packs land. It trains with the same command as Hearth's kit (row b8 in train-options.csv).
 
@@ -96,7 +97,7 @@ The test questions come from the packs' own terms (`pack_cases`). Each term is a
 
 ## Where the lines come from
 
-Will (2026-12-19) also pointed at the game systems themselves and at public archetype references. Game rulebooks are full of worked examples of play (Fate Core's table talk, Blades in the Dark's playbook questions, Ironsworn's vows said aloud), and our seven archetypes are close cousins of well-studied ones in psychology (the twelve archetypes, the Big Five), real work (Holland's RIASEC codes in O*NET), writing and cinema (mentor, trickster, threshold guardian). [`../rows/character-sources.csv`](../rows/character-sources.csv) lists them with their licences. They are patterns only. We read how a type talks and write our own lines, credit the source in each line's `source` column, and never copy protected text or characters. Every line still passes `lines-check` and the Mister Rogers test.
+Will (2026-12-19) also pointed at the game systems themselves and at public archetype references. Game rulebooks are full of worked examples of play (Fate Core's table talk, Blades in the Dark's playbook questions, Ironsworn's vows said aloud), and our archetypes (seven then, six since 29 December) are close cousins of well-studied ones in psychology (the twelve archetypes, the Big Five), real work (Holland's RIASEC codes in O*NET), writing and cinema (mentor, trickster, threshold guardian). [`../rows/character-sources.csv`](../rows/character-sources.csv) lists them with their licences. They are patterns only. We read how a type talks and write our own lines, credit the source in each line's `source` column, and never copy protected text or characters. Every line still passes `lines-check` and the Mister Rogers test.
 
 ## The shape: the core is the home, the model is a vessel
 

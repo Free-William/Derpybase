@@ -6,7 +6,9 @@
 # Options, when run as a file (powershell -ExecutionPolicy Bypass -File install.ps1 ...), or as environment
 # variables before `irm | iex`:
 #   -Yes            ($env:DERPY_YES=1)        take the defaults, ask nothing
+#   -Quick          ($env:DERPY_QUICK=1)      Grandma Gate quick mode: at most 2 questions, safe defaults
 #   -Core           ($env:DERPY_CORE=1)       standard library only
+#   -Postgres       ($env:DERPY_WITH='postgres')  add a private local PostgreSQL (pgserver, Apache-2.0)
 #   -With postgres  ($env:DERPY_WITH='postgres')   add a private local PostgreSQL (pgserver, Apache-2.0)
 #   -Ref REF        ($env:DERPY_REF)          a branch or tag (default: master)
 #   -Source DIR     ($env:DERPY_SOURCE)       install from a folder you already have
@@ -14,9 +16,9 @@
 # Folders: $env:DERPY_HOME (default %LOCALAPPDATA%\DERPYBase), $env:DERPY_WORK (default %USERPROFILE%\DERPYBase)
 #   $env:DERPY_AUTO_UPDATE=1   let it update itself from GitHub (asked at install; default no)
 #   $env:DERPY_WAKE=1          let its five-minute check wake your AI helpers' command lines (asked at install; default no)
-# Same five steps as install.sh: uv, a private Python 3.12, DERPYBase's files, licence-checked packages, `derpy`.
+# Same six steps as install.sh: uv, a private Python 3.12, DERPYBase's files, licence-checked packages, `derpy`, AI helpers.
 param(
-  [switch]$Yes, [switch]$Core, [string[]]$With = @(), [string]$Ref = "", [string]$Source = "", [switch]$NoOpen, [switch]$NoPostgres
+  [switch]$Yes, [switch]$Quick, [switch]$Core, [switch]$Postgres, [string[]]$With = @(), [string]$Ref = "", [string]$Source = "", [switch]$NoOpen, [switch]$NoPostgres
 )
 $ErrorActionPreference = "Continue"   # native tools write progress to stderr; every step checks its own result
 $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is many times faster without the progress bar
@@ -24,10 +26,18 @@ $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is many times fas
 
 $Repo  = "Free-William/Derpybase"
 if (-not $Ref)    { $Ref = if ($env:DERPY_REF) { $env:DERPY_REF } else { "master" } }
+# AG-P0-7a (audit3): a ref is a branch, tag or commit of $Repo, never a path or an option. codeload normalises ..
+# segments, so -Ref ../../other/repo/zip/x would download another repository. Checked before anything runs.
+# The same rule as derpy.py ref_ok(): \A and \z, since $ would let a trailing newline through.
+if ($Ref -notmatch '\A[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*\z' -or $Ref -match '\.\.' -or ($Ref -split '/' | Where-Object { $_.EndsWith(".") -or $_.ToLowerInvariant().EndsWith(".lock") })) {
+  throw "-Ref: a branch, tag or commit of $Repo (letters, digits, . _ - /; no .., no leading - . or /)"   # throw, not exit: under irm | iex, exit would close the person's window
+}
 if (-not $Source -and $env:DERPY_SOURCE) { $Source = $env:DERPY_SOURCE }
 if ($env:DERPY_YES)     { $Yes = $true }
+if ($env:DERPY_QUICK)   { $Quick = $true }
 if ($env:DERPY_CORE)    { $Core = $true }
 if ($env:DERPY_NO_OPEN) { $NoOpen = $true }
+if ($Postgres)          { $With += "postgres" }
 if ($env:DERPY_WITH)    { $With += $env:DERPY_WITH }
 # An AI agent's shell, or anything without a person typing: ask nothing, and start Derpy Home in the background
 # at the end instead of holding this shell open (Habitat 1000, the Grandma Gate).
@@ -41,6 +51,12 @@ $With = @($With | ForEach-Object { $_ -split '[ ,]+' } | Where-Object { $_ })
 $DHome = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
 $Work  = if ($env:DERPY_WORK) { $env:DERPY_WORK } else { Join-Path $env:USERPROFILE "DERPYBase" }
 $Bin   = Join-Path $DHome "bin"
+# AG-P1-13a / CG-03 parity with install.sh: refuse folder names holding cmd/PowerShell/control metacharacters
+foreach ($pair in @(@("DERPY_HOME", $DHome), @("DERPY_WORK", $Work), @("DERPY_BIN", $Bin))) {
+  if ($pair[1] -match '[&"%^|<>`\r\n]') {
+    throw "$($pair[0]): folder path cannot contain cmd/shell metacharacters or line breaks"
+  }
+}
 
 function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
 function Step($n, $t) { Write-Host ""; Write-Host "$n " -ForegroundColor DarkYellow -NoNewline; Write-Host $t }
@@ -59,7 +75,7 @@ function Ran { return ($global:LASTEXITCODE -eq 0) }
 function Ask($q, $default) {
   if ($Yes -or -not [Environment]::UserInteractive -or $env:CI) { return $default }
   $hint = if ($default) { "Y/n" } else { "y/N" }
-  $r = Read-Host "  ? $q [$hint]"
+  $r = ((Read-Host "  ? $q [$hint]") + "").Trim()
   if (-not $r) { return $default }
   return $r -match '^(y|yes)$'
 }
@@ -76,32 +92,41 @@ Say "  except the downloads listed below."
 Note "Windows $([Environment]::OSVersion.Version) on $env:PROCESSOR_ARCHITECTURE"
 
 # ---------------------------------------------------------------------------------- choices
-$Extras = @()
-if (-not $Core) { if (Ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt; about 150 MB)?" $true) { $Extras += "everything" } }
-if ($With -contains "postgres") { $Extras += "postgres" }
-elseif (-not $NoPostgres -and (Ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" $false)) { $Extras += "postgres" }
-foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknown -With $w (choose: everything, postgres)" }; if ($w -notin $Extras) { $Extras += $w } }
-
 # Nothing runs on its own unless the person says yes. A fresh install defaults to no; a reinstall keeps what this
 # computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
 # for an install with nobody at the keyboard.
 $curCfg = Join-Path $DHome "config.json"
 $cfg = @{}
-$curUpd = $false; $curWake = $false
+$curUpd = $false; $curWake = $false; $curPg = $false
 if (Test-Path -LiteralPath $curCfg) {
   try {
     $raw = [IO.File]::ReadAllText($curCfg)
     if (-not $raw.TrimStart().StartsWith("{")) { throw "expected an object" }
     $saved = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
     $saved.PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value }
-  } catch { Die "cannot read the existing choices in config.json" }
+  } catch { Die "cannot read the existing choices in config.json ($curCfg); move it aside and run me again" }
   # Keep the legacy default only for absent keys. A present value must be boolean true.
   $curUpd = -not $cfg.ContainsKey("auto_update") -or ($cfg.auto_update -is [bool] -and $cfg.auto_update)
   $curWake = -not $cfg.ContainsKey("wake_by_timer") -or ($cfg.wake_by_timer -is [bool] -and $cfg.wake_by_timer)
+  $curPg = $cfg.ContainsKey("extras") -and ($cfg["extras"] -contains "postgres")
+  if (-not $env:DERPY_WORK -and $cfg.ContainsKey("work") -and ($cfg["work"] -is [string]) -and $cfg["work"].Trim()) {
+    $Work = $cfg["work"]
+    if ($Work -match '[&"%^|<>`\r\n]') {
+      Die "DERPY_WORK in config.json ($curCfg) cannot contain cmd/shell metacharacters or line breaks; move it aside and run me again"
+    }
+  }
 }
+$Extras = @()
+if (-not $With) { $With = @() }
+if (-not $Core) { if (Ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt; about 150 MB)?" $true) { $Extras += "everything" } }
+if ($With -contains "postgres") { $Extras += "postgres" }
+elseif (-not $NoPostgres -and -not $Quick -and (Ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" $curPg)) { $Extras += "postgres" }
+elseif (-not $NoPostgres -and $Quick -and $curPg) { $Extras += "postgres" }
+foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknown -With $w (choose: everything, postgres)" }; if ($w -notin $Extras) { $Extras += $w } }
 function Pick($envValue, $q, $default) {
   if ($envValue -match '^(1|y|yes|true)$') { return $true }
   if ($envValue -match '^(0|n|no|false)$') { return $false }
+  if ($Quick) { return $default }
   return (Ask $q $default)
 }
 $Upd = Pick $env:DERPY_AUTO_UPDATE "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" $curUpd
@@ -191,6 +216,35 @@ if (-not ((Test-Path -LiteralPath (Join-Path $New "installer\derpy.py")) -and (T
 $Old = Join-Path $DHome "app.old"
 if (Test-Path -LiteralPath $Old) { Remove-Item -LiteralPath $Old -Recurse -Force -ErrorAction SilentlyContinue }
 if (Test-Path -LiteralPath $App) {
+  if ($cfg.ContainsKey("home_pid") -and $cfg["home_pid"]) {
+    # A saved PID can be reused. Only close this installation's Home.
+    $homeId = [int]$cfg["home_pid"]
+    # derpy.cmd passes bin\..\ literally. With no subcommand derpy.py opens Home.
+    $rootPath = [IO.Path]::GetFullPath($DHome).TrimEnd('\')
+    $homePattern = '^\s*(?:"(?:[^"]*\\)?pythonw?\.exe"|(?:[^\s"]*\\)?pythonw?(?:\.exe)?)\s+"?{0}\\(?:bin\\\.\.\\)?app\\installer\\derpy\.py"?(?:\s+home(?:\s|$)|\s*$)' -f [regex]::Escape($rootPath)
+    $homeProcess = Get-Process -Id $homeId -ErrorAction SilentlyContinue
+    if ($homeProcess) {
+      try {
+        # Keep the same process object and handle from identification through exit.
+        $null = $homeProcess.Handle
+        $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $homeId" -ErrorAction Stop
+        if ($proc -and -not $proc.CommandLine) { Die "Could not identify the saved Home process. Close Home and try again." }
+        if ($proc -and $proc.CommandLine -match $homePattern) {
+          Stop-Process -InputObject $homeProcess -Force -ErrorAction Stop
+          if (-not $homeProcess.WaitForExit(5000)) { Die "Derpy Home is still running. Close it and try again." }
+        }
+      } catch {
+        # A concurrent clean exit is fine. Keep failures for a process still present.
+        if (Get-Process -Id $homeId -ErrorAction SilentlyContinue) { throw }
+      } finally {
+        $homeProcess.Dispose()
+      }
+    }
+    $cfg.Remove("home_pid") | Out-Null
+  }
+  if ((Test-Path -LiteralPath (Join-Path $Work "postgres-data\PG_VERSION")) -and (Test-Path -LiteralPath (Join-Path $App "installer\derpy.py"))) {
+    try { & $Py (Join-Path $App "installer\derpy.py") postgres stop 2>$null | Out-Null } catch { }
+  }
   try { Rename-Item $App "app.old" -ErrorAction Stop } catch { Die "DERPYBase's files are in use (is Derpy Home open? close it) and couldn't be replaced" }
 }
 Move-Item $New $App -ErrorAction Stop
@@ -213,7 +267,7 @@ if ($Pkgs) {
   Arm; $scan = & $Py (Join-Path $App "installer\extras.py") --scan 2>&1
   $scanCode = $global:LASTEXITCODE
   $scan | Set-Content -LiteralPath (Join-Path $DHome "licences.txt") -Encoding ASCII
-  if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs (above)" }
+  if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" -or "$_" -like "unknown*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs, or none it states (above)" }
   Note "licence scan: $($scan | Select-Object -Last 1)"
 }
 Ok "$(if ($Extras.Count) { $Extras -join ' ' } else { 'core' }) ready"
@@ -263,7 +317,9 @@ $envKey.Close()
 Step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
 if ($Upd -or $Wake) { Note ("the five-minute check: updates {0}, waking helpers {1}" -f $(if ($Upd) { "on" } else { "off" }), $(if ($Wake) { "on" } else { "off" })) }
 else { Note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)" }
-Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup   # nothing to answer; only sign-ins are left, on Derpy Home
+# Nothing to answer; only sign-ins are left, on Derpy Home. A failure here doesn't stop the install, but is said (AG-P2-3).
+Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup
+if (-not (Ran)) { Note "the AI helpers' house rules weren't all written: derpy agents --setup tries again" }
 
 # Start menu and desktop shortcuts: double-click to open Derpy Home
 try {

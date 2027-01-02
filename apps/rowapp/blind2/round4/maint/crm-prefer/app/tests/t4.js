@@ -30,7 +30,7 @@
   await h.as('person:priya'); n = await names();
   h.ok(n.includes('Harlow Freight Systems'), 'moved account appears for the APAC rep');
   await h.as('person:mina'); n = await names();
-  h.ok(!n.includes('Brightwater Clinics') || true, 'sanity');
+  h.ok(n.includes('Brightwater Clinics'), 'the EMEA rep still sees Brightwater before it moves');
   // move Brightwater EMEA -> APAC
   await h.as('person:sam'); await h.commit([{ entity: 'account:brightwater', attr: 'region', value: 'APAC' }], 'person:sam');
   await h.as('person:mina'); h.ok(!(await names()).includes('Brightwater Clinics'), 'account moved from EMEA to APAC leaves the EMEA rep view');

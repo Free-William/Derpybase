@@ -480,30 +480,89 @@ def short_why(why):
     return why.rstrip(".;") + "." + (" (Reconstructed.)" if "reconstructed" in note.lower() else "")
 
 
-def essentials(playbook=None, rows=None):
+def short_why_brief(why):
+    """First clause of a rule's reason (without source note), keeping '(Reconstructed.)' when present."""
+    w = short_why(why)
+    rec = " (Reconstructed.)" if w.endswith(" (Reconstructed.)") else ""
+    core = w[:-len(rec)].strip() if rec else w
+    core = core.split(";")[0].split(". ")[0].split(":")[0].strip().rstrip(".,;:") + "."
+    return core + rec
+
+
+TRIGGER_COLS = ("id", "situation", "must_do", "never_do", "rule_ref")
+INVARIANT_COLS = ("id", "target", "kind", "expect", "why")
+VALID_INV_TARGETS = {"DERPY.md", "FOR-CHATGPT.md", "BOTH"}
+VALID_INV_KINDS = {"max_words", "contains", "not_contains", "trigger_clause", "bullet_order", "bullet_bind"}
+TRIGGER_HEADING = "## Operational triggers (IF -> DO / NEVER)"
+TRIGGER_LINE_RE = re.compile(
+    r"^- \*\*IF (.+?):\*\* \*\*DO\*\* (.+?)\. \*\*NEVER\*\* (.+?) \(`([^`]+)`\)\.$"
+)
+LABELED_BULLET_RE = re.compile(r"^- `([A-Za-z]+:)` (.+)$")
+
+
+def _section_lines(text, heading):
+    """Return lines strictly under a level-2 markdown heading up to the next '## ' heading, or None if absent."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == heading.strip():
+            out = []
+            for nxt in lines[i + 1:]:
+                if nxt.startswith("## "):
+                    break
+                out.append(nxt)
+            return out
+    return None
+
+
+def _expected_chatgpt_from_rows():
+    """Render installer/FOR-CHATGPT.md from installer/rows/for-chatgpt.csv via process_docs when available."""
+    try:
+        import importlib.util
+        pd_path = os.path.join(ROOT, "modules", "process-log", "process_docs.py")
+        csv_path = os.path.join(ROOT, "installer", "rows", "for-chatgpt.csv")
+        if not (os.path.exists(pd_path) and os.path.exists(csv_path)):
+            return None
+        spec = importlib.util.spec_from_file_location("process_docs_mod", pd_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.render_doc_rows(csv_path)
+    except (OSError, ImportError):
+        return None
+
+
+def _load_triggers(path=None):
+    p = path or os.path.join(ROWS, "triggers.csv")
+    return read_csv(p)
+
+
+def essentials(playbook=None, rows=None, triggers=None):
     """DERPY.md: the short, model-neutral file any LLM reads at startup (Claude, Codex, ChatGPT, Gemini, a local
-    model in Derpy in a box). Pure function of rows: essentials.csv, the universal rules in playbook.csv, and the
-    communities in the switchboard's genesis."""
+    model in Derpy in a box). Pure function of rows: essentials.csv, triggers.csv, the universal rules in
+    playbook.csv, and the locked archetypes in modules/archetypes/rows."""
     rows = rows if rows is not None else read_csv(os.path.join(ROWS, "essentials.csv"))
     playbook = playbook if playbook is not None else read_csv(os.path.join(ROWS, "playbook.csv"))
+    triggers = triggers if triggers is not None else _load_triggers()
     out = ["# DERPY: read this first", "",
-           "Short on purpose, so any model can keep it in context. Generated from rows "
-           "(modules/handover/rows); change the rows, not this file.", ""]
+           "Model-neutral handbook from `modules/handover/rows`; edit rows, not this file.", ""]
     sections = []
     for r in rows:
         if r["section"] not in sections:
             sections.append(r["section"])
-    for sec in sections[:2]:
+    lead = [s for s in sections if s not in ("Green commitments", "How we work")]
+    tail = [s for s in sections if s in ("Green commitments", "How we work")]
+    for sec in lead:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
+    out += ["## Operational triggers (IF -> DO / NEVER)", ""]
+    out += ["- **IF %s:** **DO** %s. **NEVER** %s (`%s`)." % (
+        t["situation"].strip(), t["must_do"].strip().rstrip("."), t["never_do"].strip().rstrip("."), t["rule_ref"].strip())
+        for t in triggers] + [""]
     out += ["## Our human's universal rules", ""]
-    out += ["- **%s** %s _Why:_ %s" % (p["rule"], p["how"].split(". On the switchboard")[0].rstrip(".") + ".",
-                                        short_why(p.get("why", "")))
+    out += ["- **%s** _Why:_ %s" % (p["rule"], short_why_brief(p.get("why", "")))
             for p in playbook if p["id"].startswith("U")] + [""]
-    for sec in sections[2:]:
+    for sec in tail:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
     out += ["## The archetypes", "",
-            "Six archetypes, locked 2026-12-29: characters any one model can wear, each carried by a self pool "
-            "that grows with use; the model is only noted on the rows it writes (modules/archetypes).", ""]
+            "Six locked archetypes any model can wear (`modules/archetypes`):"]
     arch_rows = Path(__file__).resolve().parent.parent / "archetypes" / "rows"
     with open(arch_rows / "lock.csv", newline="", encoding="utf-8") as f:
         live = {r["archetype"] for r in csv.DictReader(f) if r["status"] == "locked"}
@@ -512,9 +571,175 @@ def essentials(playbook=None, rows=None):
             if a["archetype"] in live:
                 out.append("- **%s** (%s, %s): %s" % (a["archetype"].capitalize(), a["home"].capitalize(),
                                                       a["friction_kind"], a["question"]))
-    out += ["", "Major tasks run phased: Ember frames, jokers widen, validators narrow, Bramble returns last; "
-            "no turn deletes, dropped points become saved options (P72).", ""]
+    out += ["", "Phase major tasks: Ember -> jokers -> validators -> Bramble; no turn deletes, "
+            "dropped points become saved options (P72).", ""]
     return "\n".join(out)
+
+
+def check_handbooks(derpy_text=None, chatgpt_text=None, invariants_path=None, triggers_path=None):
+    """Fail-closed U6 check of DERPY.md + FOR-CHATGPT.md against rows/triggers.csv and rows/handbook-invariants.csv."""
+    errs = []
+    tpath = triggers_path or os.path.join(ROWS, "triggers.csv")
+    ipath = invariants_path or os.path.join(ROWS, "handbook-invariants.csv")
+    if not os.path.exists(tpath):
+        return ["triggers.csv missing: %s" % tpath]
+    if not os.path.exists(ipath):
+        return ["handbook-invariants.csv missing: %s" % ipath]
+    trows = read_csv(tpath)
+    if not trows:
+        errs.append("triggers.csv has no rows")
+    seen_t = set()
+    triggers_by_id = {}
+    trows_valid = bool(trows)
+    for idx, r in enumerate(trows, 2):
+        if tuple(r.keys()) != TRIGGER_COLS:
+            errs.append("triggers.csv row %d bad columns: %r" % (idx, list(r.keys())))
+            trows_valid = False
+            break
+        tid = (r.get("id") or "").strip()
+        if tid in seen_t:
+            errs.append("triggers.csv duplicate id: %r" % tid)
+            trows_valid = False
+        seen_t.add(tid)
+        for col in TRIGGER_COLS:
+            if not (r.get(col) or "").strip():
+                errs.append("triggers.csv %s row %d has empty %s" % (tid or "?", idx, col))
+                trows_valid = False
+        if tid and tid not in triggers_by_id:
+            triggers_by_id[tid] = r
+    derpy_was_given = derpy_text is not None
+    if derpy_text is None:
+        derpy_disk = read_bytes(os.path.join(HERE, "DERPY.md")).decode("utf-8")
+        if triggers_path is None:
+            expected_derpy = essentials()
+            if derpy_disk != expected_derpy:
+                errs.append("DERPY.md drifted from handover.essentials()")
+        derpy_text = derpy_disk
+    if chatgpt_text is None:
+        chatgpt_path = os.path.join(ROOT, "installer", "FOR-CHATGPT.md")
+        chatgpt_disk = read_bytes(chatgpt_path).decode("utf-8")
+        expected_chat = _expected_chatgpt_from_rows()
+        if expected_chat is not None and chatgpt_disk != expected_chat:
+            errs.append("FOR-CHATGPT.md drifted from installer/rows/for-chatgpt.csv")
+        chatgpt_text = chatgpt_disk
+
+    # Parse rendered trigger lines independently from essentials() so renderer swaps/reorders cannot hide.
+    trig_sec = _section_lines(derpy_text, TRIGGER_HEADING)
+    rendered_bullets = [ln for ln in (trig_sec or []) if ln.startswith("- ")]
+    parsed_triggers_by_sit = {}
+    for ln in rendered_bullets:
+        m = TRIGGER_LINE_RE.match(ln)
+        if m:
+            parsed_triggers_by_sit[m.group(1)] = (m.group(2), m.group(3), m.group(4))
+
+    if trows_valid and (triggers_path is None or derpy_was_given):
+        if trig_sec is None:
+            errs.append("DERPY.md missing trigger heading %r" % TRIGGER_HEADING)
+        else:
+            expected_bullets = [
+                "- **IF " + r["situation"].strip() + ":** **DO** "
+                + r["must_do"].strip().rstrip(".") + ". **NEVER** "
+                + r["never_do"].strip().rstrip(".") + " (`" + r["rule_ref"].strip() + "`)."
+                for r in trows
+            ]
+            if rendered_bullets != expected_bullets:
+                errs.append("DERPY.md trigger lines differ in content or order from triggers.csv")
+            all_lines = derpy_text.splitlines()
+            for r, exp_ln in zip(trows, expected_bullets):
+                if all_lines.count(exp_ln) != 1:
+                    errs.append("DERPY.md trigger %s exact rendered line count=%d (expected 1)" % (
+                        r["id"].strip(), all_lines.count(exp_ln)))
+
+    irows = read_csv(ipath)
+    if not irows:
+        errs.append("handbook-invariants.csv has no rows")
+    seen_i = set()
+    for idx, r in enumerate(irows, 2):
+        if tuple(r.keys()) != INVARIANT_COLS:
+            errs.append("handbook-invariants.csv row %d bad columns: %r" % (idx, list(r.keys())))
+            break
+        iid = (r.get("id") or "").strip()
+        target = (r.get("target") or "").strip()
+        kind = (r.get("kind") or "").strip()
+        expect = (r.get("expect") or "").strip()
+        if iid in seen_i:
+            errs.append("handbook-invariants.csv duplicate id: %r" % iid)
+        seen_i.add(iid)
+        if target not in VALID_INV_TARGETS:
+            errs.append("%s: unknown target %r" % (iid, target))
+            continue
+        if kind not in VALID_INV_KINDS:
+            errs.append("%s: unknown kind %r" % (iid, kind))
+            continue
+        text = derpy_text if target == "DERPY.md" else (chatgpt_text if target == "FOR-CHATGPT.md" else derpy_text + "\n" + chatgpt_text)
+        if kind == "max_words":
+            try:
+                limit = int(expect)
+            except ValueError:
+                errs.append("%s: non-integer max_words %r" % (iid, expect))
+                continue
+            words = len(text.split())
+            if words > limit:
+                errs.append("%s (%s): %d words exceeds max_words=%d" % (iid, target, words, limit))
+        elif kind == "contains":
+            if expect.lower() not in text.lower():
+                errs.append("%s (%s): missing required phrase %r" % (iid, target, expect))
+        elif kind == "not_contains":
+            if expect.lower() in text.lower():
+                errs.append("%s (%s): forbidden phrase present %r" % (iid, target, expect))
+        elif kind == "trigger_clause":
+            parts = expect.split("|", 2)
+            if len(parts) != 3 or parts[1] not in ("DO", "NEVER") or not parts[0].strip() or not parts[2].strip():
+                errs.append("%s: malformed trigger_clause %r (expected TID|DO|phrase or TID|NEVER|phrase)" % (iid, expect))
+                continue
+            tid, polarity, phrase = parts[0].strip(), parts[1], parts[2].strip()
+            trow = triggers_by_id.get(tid)
+            if trow is None:
+                errs.append("%s: unknown trigger id %r in triggers.csv" % (iid, tid))
+                continue
+            pos_src = trow["must_do"] if polarity == "DO" else trow["never_do"]
+            neg_src = trow["never_do"] if polarity == "DO" else trow["must_do"]
+            if phrase.lower() not in pos_src.lower() or phrase.lower() in neg_src.lower():
+                errs.append("%s (triggers.csv source %s %s): polarity mismatch for %r" % (iid, tid, polarity, phrase))
+            sit = (trow.get("situation") or "").strip()
+            parsed = parsed_triggers_by_sit.get(sit)
+            if parsed is None:
+                errs.append("%s (%s rendered %s): missing/malformed trigger line" % (iid, target, tid))
+            else:
+                pos_doc = parsed[0] if polarity == "DO" else parsed[1]
+                neg_doc = parsed[1] if polarity == "DO" else parsed[0]
+                if phrase.lower() not in pos_doc.lower() or phrase.lower() in neg_doc.lower():
+                    errs.append("%s (%s rendered %s %s): polarity mismatch for %r" % (iid, target, tid, polarity, phrase))
+        elif kind == "bullet_order":
+            parts = expect.split("|", 1)
+            if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+                errs.append("%s: malformed bullet_order %r (expected heading|L1,L2,...)" % (iid, expect))
+                continue
+            heading, labels_raw = parts[0].strip(), parts[1].strip()
+            want_labels = [lbl.strip() for lbl in labels_raw.split(",") if lbl.strip()]
+            sec = _section_lines(text, heading)
+            if sec is None:
+                errs.append("%s (%s): missing heading %r" % (iid, target, heading))
+                continue
+            got_labels = [m.group(1) for ln in sec for m in (LABELED_BULLET_RE.match(ln),) if m]
+            if got_labels != want_labels:
+                errs.append("%s (%s): bullet order %r != expected %r under %r" % (
+                    iid, target, got_labels, want_labels, heading))
+        elif kind == "bullet_bind":
+            parts = expect.split("|", 2)
+            if len(parts) != 3 or not all(p.strip() for p in parts):
+                errs.append("%s: malformed bullet_bind %r (expected heading|label|phrase)" % (iid, expect))
+                continue
+            heading, label, phrase = parts[0].strip(), parts[1].strip(), parts[2].strip()
+            sec = _section_lines(text, heading)
+            if sec is None:
+                errs.append("%s (%s): missing heading %r" % (iid, target, heading))
+                continue
+            matches = [m.group(2) for ln in sec for m in (LABELED_BULLET_RE.match(ln),) if m and m.group(1) == label]
+            if len(matches) != 1 or phrase.lower() not in matches[0].lower():
+                errs.append("%s (%s): bullet %r missing required binding %r under %r" % (
+                    iid, target, label, phrase, heading))
+    return errs
 
 
 def adapter(a):
@@ -692,6 +917,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("essentials", help="write DERPY.md, the one-page startup file for any LLM")
     e.add_argument("--out", default="-")
+    sub.add_parser("check-handbooks", help="check DERPY.md + FOR-CHATGPT.md against triggers and handbook invariants")
     s = sub.add_parser("snapshot", help="memory files (markdown with front matter) -> memory.csv")
     s.add_argument("--memory-dir", required=True)
     s.add_argument("--out", required=True)
@@ -731,6 +957,14 @@ def main(argv=None):
         else:
             with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
+        return
+    if a.cmd == "check-handbooks":
+        errs = check_handbooks()
+        if errs:
+            for err in errs:
+                sys.stderr.write("FAIL: %s\n" % err)
+            sys.exit(1)
+        print("ok: DERPY.md and FOR-CHATGPT.md pass all handbook invariants")
         return
     if a.cmd == "snapshot":
         rows = snapshot(a.memory_dir)

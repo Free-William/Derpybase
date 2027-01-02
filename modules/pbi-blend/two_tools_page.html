@@ -86,7 +86,7 @@ table.w td.eq{color:var(--ok);font-weight:700}
 <script>
 const D=/*DATA*/null;
 const $=s=>document.querySelector(s);
-const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const K={dim:"Abc",num:"#",drill:"⇣"};
 function field(f){return `<div class="f" data-s="${esc(f.subject)}"><span class="k ${f.kind}">${K[f.kind]}</span>${esc(f.label)}${f.role?'<span class="role">USERELATIONSHIP</span>':""}</div>`}
 function tab(){

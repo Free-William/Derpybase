@@ -1,0 +1,6 @@
+model,quant,threads,id,wall_s,server_s,load_s,prompt_tokens,generated_tokens,response,samples,max_ps_bytes,max_vram_bytes,context
+qwen3.5:4b,Q4_K_M,2,cd01,35.782,35.763,9.776,1305,2,none,61,3730959234,0,32768
+qwen3.5:4b,Q4_K_M,2,cd02,20.274,20.264,0.012,1308,3,studio-suite,81,3730959234,0,32768
+qwen3.5:4b,Q4_K_M,2,cd03,20.839,20.833,0.01,1311,10,"food-safety, food-safety-inspector",48,3730959234,0,32768
+qwen3.5:4b,Q4_K_M,2,cd04,20.026,20.02,0.01,1307,3,kitchen,77,3730959234,0,32768
+qwen3.5:4b,Q4_K_M,2,cd05,20.27,20.265,0.01,1307,7,"healthcare, healthcare-developer",74,3730959234,0,32768

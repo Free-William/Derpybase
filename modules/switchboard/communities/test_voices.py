@@ -9,6 +9,8 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "testkit"))
+from http_stub import json_reply  # noqa: E402
 import voices as V  # noqa: E402
 
 D = V.load()
@@ -441,3 +443,67 @@ class WhatTheySay(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModelCall(unittest.TestCase):
+    """audit3 CW-P2-6, AG-P2-1 (2026-12-26): voices.chat sent num_ctx 8192 with no output cap and never read why a reply
+    ended; clean() dropped only a closed <think>; an untagged model was unloaded before it was called."""
+
+    def serve(self, reply, loaded=()):
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        seen = []
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def answer(self, body):
+                json_reply(self, body)
+
+            def do_GET(self):
+                self.answer({"models": [{"name": n} for n in loaded]})
+
+            def do_POST(self):
+                seen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.answer(reply if self.path == "/api/chat" else {})
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return "http://127.0.0.1:%d" % srv.server_port, seen
+
+    def test_every_rung_states_its_thinking_and_the_call_carries_it(self):
+        call = {r["key"]: r["value"] for r in V.read("voice-call.csv")}
+        for r in D["voices"]:
+            self.assertIn(r["think"], V.THINK, r["model"])
+        base, seen = self.serve({"message": {"content": "Ship it."}, "done_reason": "stop"})
+        self.assertEqual(V.chat("deepseek-r1:14b", [{"role": "user", "content": "hi"}], base), "Ship it.")
+        body = [b for p, b in seen if p == "/api/chat"][0]
+        self.assertIs(body.get("think"), False)
+        self.assertEqual(body["options"]["num_predict"], int(call["num_predict"]))
+        self.assertEqual(body["options"]["num_ctx"], int(call["num_ctx"]))
+        base, seen2 = self.serve({"message": {"content": "Ship it."}, "done_reason": "stop"})
+        V.chat("gpt-oss:20b", [{"role": "user", "content": "hi"}], base)
+        self.assertEqual([b for p, b in seen2 if p == "/api/chat"][0].get("think"), "low")   # gpt-oss can't turn it off
+
+    def test_a_cut_off_reply_is_not_posted(self):
+        base, _ = self.serve({"message": {"content": "The queue moved and"}, "done_reason": "length", "eval_count": 1500})
+        with self.assertRaises(V.CutOff):
+            V.chat("mistral-small:24b", [{"role": "user", "content": "hi"}], base)
+
+    def test_a_prompt_too_long_for_the_context_is_refused_not_cut_from_the_front(self):
+        base, seen = self.serve({"message": {"content": "x"}, "done_reason": "stop"})
+        with self.assertRaises(V.CutOff):
+            V.chat("mistral-small:24b", [{"role": "user", "content": "word " * 40000}], base)
+        self.assertFalse([p for p, _ in seen if p == "/api/chat"])
+
+    def test_unclosed_thinking_never_reaches_the_link(self):
+        self.assertEqual(V.clean("<think>maybe tell them about Alice"), "")
+        self.assertEqual(V.clean("still thinking</think>\nShip it."), "Ship it.")
+
+    def test_an_untagged_model_is_not_unloaded_before_it_answers(self):
+        base, seen = self.serve({"message": {"content": "ok"}, "done_reason": "stop"}, loaded=["llama3.2:latest", "phi4:14b"])
+        V.chat("llama3.2", [{"role": "user", "content": "hi"}], base)
+        unloaded = [b["model"] for p, b in seen if p == "/api/generate"]
+        self.assertEqual(unloaded, ["phi4:14b"])

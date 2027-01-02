@@ -32,6 +32,7 @@ The pipeline (spec 15.1); each check has a known-bad input in test_data_io.py:
               blanks, conflicts, one meaning per key. Holds are kept with their evidence, never dropped
 """
 import argparse
+import contextlib
 import csv
 import hashlib
 import re
@@ -153,7 +154,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
             rows += [{"stream": s.name, "column": c["name"], "attr": "", "type": "", "role": "skip", "meaning": "", "allowed": "",
                       "blank_meaning": "", "status": "approved", "origin": "declared", "learned_at": learned_at, "key_order": "",
                       "requires_entity_id": "",
-                      "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
+                      "source_declaration": "", "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
                      for c in s.columns]
             continue
         key_pos = {c: str(i + 1) for i, c in enumerate(key_cols)}
@@ -161,7 +162,26 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                       else "; earlier mapping had no key, so review identity before approving" if prev_decided else "")
         for c in s.columns:
             old = previous.get((s.name, c["name"]))
+            drift = "source declaration changed; review type, meaning and key"
+            said = (c.get("comment") or "").strip()
+            boolean = c["type"] == "boolean"
+            incoming = "code" if boolean else ioc.KERNEL_TYPE[c["type"]]
+            # A reviewed meaning or code list is not evidence of the vendor's declaration.
+            declaration = json.dumps([said, c["type"] if c.get("declared_type") else None])
+            if old and old["role"] == "value":
+                baseline = old.get("source_declaration")
+                # Old exports carried approved code domains over a string wire.
+                code_wire = old["type"] == "code" and c["type"] == "string" and bool(said)
+                changed = (baseline != declaration if baseline else
+                           old["origin"] == "declared" and (said != old["meaning"].strip() or (incoming != old["type"] and not code_wire)))
+                if ((old["status"] == "proposed" and old["note"] == drift) or
+                        (old["status"] == "approved" and (changed or c["name"] in declared_keys))):
+                    rows.append(dict(old, status="proposed", origin="inferred", learned_at=learned_at,
+                                     type=incoming, meaning=said, allowed="false|true" if boolean else "",
+                                     blank_meaning="", source_declaration=declaration, note=drift))
+                    continue
             if old and old["status"] in ("approved", "rejected") and old["origin"] in ("person", "store", "declared"):
+                old = dict(old, source_declaration=declaration)
                 rows.append(dict(old, note=old["note"] if old["note"].startswith("kept from") else
                                  "kept from the earlier mapping (%s %s)" % (old["status"], old["learned_at"]), learned_at=old["learned_at"]))
                 continue
@@ -235,7 +255,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                              status="proposed", origin="inferred",
                              note="meaning drafted from the column name; write a better one before approving" +
                                   ("; datetime kept as ISO text" if c["type"] == "datetime" else ""))
-            rows.append(r)
+            rows.append(dict(r, source_declaration=declaration))
     return rows
 
 
@@ -268,9 +288,17 @@ def review_md(streams, rows, source):
 
 # ------------------------------------------------------------------------------------------------ approve
 
+def _target(mapping, target):
+    matches = [key for key in mapping if ".".join(key) == target]
+    if len(matches) > 1 or (matches and any(name == target for name, _ in mapping)):
+        raise ioc.IORefused("ambiguous stream.column %r" % target)
+    return matches[0] if matches else None
+
+
 def approve_codes(path, target, rows, **changes):
     """Approve one value column from explicit code rows, never from the delivery."""
-    if ioc.read_mapping(path).get(tuple(target.split(".", 1)), {}).get("role") != "value":
+    mapping = ioc.read_mapping(path)
+    if mapping.get(_target(mapping, target), {}).get("role") != "value":
         raise ioc.IORefused("select one column for the code list")
     codes = []
     for row in rows:
@@ -283,12 +311,12 @@ def approve_codes(path, target, rows, **changes):
     return approve(path, target, type="code", allowed="|".join(codes), **changes)
 
 
-def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
+def _approval_rows(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
     latest = ioc.read_mapping(path)
     if target == "declared":
         hits = [r for r in latest.values() if r["origin"] == "declared"]
-    elif "." in target and tuple(target.split(".", 1)) in latest:
-        hits = [latest[tuple(target.split(".", 1))]]
+    elif (key := _target(latest, target)):
+        hits = [latest[key]]
     else:
         hits = [r for (s, _c), r in latest.items() if s == target]
     if not hits:
@@ -339,6 +367,11 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
         if bad:
             raise ioc.IORefused("%s.%s can't be approved: %s" % (r["stream"], r["column"], "; ".join(bad)))
         out.append(n)
+    return out
+
+
+def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
+    out = _approval_rows(path, target, by, status, learned_at, **changes)
     ioc.append_mapping(path, out)
     return out
 
@@ -408,7 +441,7 @@ def _legacy_terms_match(conn, mapped_terms, legacy_rowid, legacy_learned_at):
     return True
 
 
-def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
+def _prepare_stream(conn, stream, mapping, connector, pending_terms=None, *, terms_only=False):
     """Validate one stream and build its staged rows without writing to the store.
     Returns either ("receipt", receipt_dict) for a no-op/skipped stream or ("stage", plan_dict) for admission."""
     mine = {c["name"]: mapping.get((stream.name, c["name"])) for c in stream.columns}
@@ -427,6 +460,8 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
     values = {c: r for c, r in mine.items() if r["role"] == "value" and r["status"] == "approved"}
     if stream.name in OWN_TABLES and bool(mine) and not mapped_keys and not mapped_eids and not values \
             and all(r["role"] == "skip" and r["status"] == "approved" for r in mine.values()):
+        if terms_only:
+            return []
         left_out = {c: r["status"] for c, r in mine.items()}
         return ("receipt", {"stream": stream.name, "kind": ioc.snake(stream.name), "batch": None, "connector": connector,
                             "source": stream.source, "records": len(stream.rows), "keyed_by": "skipped",
@@ -503,6 +538,9 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
     if pending_key and not keys:
         raise ioc.IORefused("%s: its key (%s) isn't approved yet; load would key records by content instead"
                             % (stream.name, ", ".join(pending_key)))
+    for role in ("valid_from", "valid_to"):
+        if sum(r["role"] == role and r["status"] == "approved" for r in mine.values()) > 1:
+            raise ioc.IORefused("%s: multiple approved %s columns" % (stream.name, role))
     vf = next((c for c, r in mine.items() if r["role"] == "valid_from" and r["status"] == "approved"), None)
     vt = next((c for c, r in mine.items() if r["role"] == "valid_to" and r["status"] == "approved"), None)
     left_out = {c: r["status"] for c, r in mine.items() if r["status"] != "approved" or r["role"] == "skip"}
@@ -510,6 +548,8 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
         bad = ioc.check_mapping_row(r)
         if bad:
             raise ioc.IORefused("%s.%s: %s" % (stream.name, c, "; ".join(bad)))
+    if not values and terms_only:
+        return []
     if not values:
         return ("receipt", {"stream": stream.name, "kind": kind, "batch": None, "connector": connector, "source": stream.source,
                             "records": len(stream.rows), "keyed_by": keys or "content hash", "tall_rows_staged": 0, "admitted": 0,
@@ -546,6 +586,11 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
                 if r[attr]:
                     merged[attr] = r[attr]
             term_updates[r["attr"]] = merged
+    if terms_only:
+        return staged
+    if conn.approval == "person" and (staged or any(known.get(r["attr"], {}).get("approval") != "approved"
+                                                  for r in values.values())):
+        raise ioc.IORefused("stage and review dictionary terms separately before loading into a person-approval store")
     term_count = len(staged)
     blank_keys, seen = [], {}
     for i, rec in enumerate(stream.rows):
@@ -604,6 +649,20 @@ def _commit_stream(conn, prepared, learned_at=ioc.NOW):
             "receipt": [list(r) for r in k.receipts(conn, result["run_id"])]}
 
 
+def propose_terms(conn, stream, mapping, connector, learned_at=ioc.NOW):
+    """Submit dictionary proposals only. The caller reviews them before a separate load."""
+    if conn.approval != "person":
+        raise ioc.IORefused("term proposals require a person-approval store")
+    terms = _prepare_stream(conn, stream, mapping, connector, terms_only=True)
+    if not terms:
+        return None
+    batch = _batch_id(stream.name, terms)
+    with k._writer(conn):
+        if not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id=?", (batch,)).fetchone():
+            k.stage(conn, batch, terms)
+        return k.admit(conn, batch, learned_at)
+
+
 def load_stream(conn, stream, mapping, connector, learned_at=ioc.NOW):
     """Stage and admit one stream. Returns a receipt dict; raises IORefused (or the kernel's Refusal) on a failed check."""
     return _commit_stream(conn, _prepare_stream(conn, stream, mapping, connector), learned_at)
@@ -618,7 +677,20 @@ def _raise_with_summary(exc, summary):
 def load(source, mapping_path, store_path, learned_at=ioc.NOW, out_dir=None):
     used, streams = readers.open_source(source)
     mapping = ioc.read_mapping(mapping_path)
-    conn = ioc.open_store(store_path)
+    if out_dir:
+        seen = set()
+        for stream in streams:
+            name = stream.name
+            if not name or re.search(r'[\\/:*?"<>|\x00-\x1f]', name) or name.casefold() in seen:
+                raise ioc.IORefused("invalid or duplicate receipt name %r" % name)
+            seen.add(name.casefold())
+            if os.path.islink(os.path.join(out_dir, "receipt-%s.json" % name)):
+                raise ioc.IORefused("receipt destination is a link")
+    with contextlib.closing(ioc.open_store(store_path)) as conn:
+        return _load_streams(conn, used, streams, mapping, source, mapping_path, learned_at, out_dir)
+
+
+def _load_streams(conn, used, streams, mapping, source, mapping_path, learned_at, out_dir):
     # Validate and prepare every stream before writing any stream, so a later stream's pre-flight
     # refusal never leaves earlier streams half-committed in the store.
     prepared, pending_terms = [], {}
@@ -664,7 +736,11 @@ def source_digest(source):
     """The source's revision as evidence: a file's or a folder's SHA-256. A database, a pipe or a protocol stream can
     change or vanish under us, so it has none: such a delivery can't be read again virtually (replay unavailable)."""
     if os.path.isfile(source):
-        return ioc.sha256_file(source)
+        digest = ioc.sha256_file(source)
+        side = os.fspath(source) + "-metadata.json"
+        if os.path.isfile(side):
+            return hashlib.sha256((digest + ":csvw:" + ioc.sha256_file(side)).encode()).hexdigest()
+        return digest
     if os.path.isdir(source):
         h = hashlib.sha256()
         for root, _dirs, files in sorted(os.walk(source)):
@@ -763,9 +839,9 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
     """"I need that": approve one left-out column and admit it from every recorded delivery of its stream, alone (the
     key and valid-time columns come along to place it; nothing already admitted is restated). With field=ROLE, the
     column also gets its field: row, so the semantic layer can answer with it. One call, one person's approval."""
-    stream, _, column = target.partition(".")
+    stream, column = _target(ioc.read_mapping(mapping_path), target) or ("", "")
     if not column:
-        raise ioc.IORefused("promote takes STREAM.COLUMN, not %r" % target)
+        raise ioc.IORefused("promote takes STREAM.COLUMN in mapping.csv, no match for %r" % target)
     if field and field not in FIELD_ROLES:
         raise ioc.IORefused("field role %r is not one of %s" % (field, ", ".join(FIELD_ROLES)))
     if field == "measure" and aggregation not in ("sum", "count_distinct"):
@@ -779,11 +855,9 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
     if not ds:
         raise ioc.IORefused("%s: no recorded delivery to promote from; load it once first" % stream)
     opened = [_open_recorded(d) for d in ds]          # every delivery checked before anything is approved or admitted
-    if (stream, column) not in ioc.read_mapping(mapping_path):
-        raise ioc.IORefused("%s isn't in mapping.csv" % target)
-    approve(mapping_path, target, by=by, learned_at=learned_at, **changes)
+    mine, = _approval_rows(mapping_path, target, by=by, learned_at=learned_at, **changes)
     mapping = ioc.read_mapping(mapping_path)
-    mine = mapping[(stream, column)]
+    mapping[stream, column] = mine
     if mine["role"] != "value":
         raise ioc.IORefused("%s is approved as %s, not a value column, so there's nothing to promote" % (target, mine["role"]))
     only = {}
@@ -791,7 +865,24 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
         if key[0] == stream and r["role"] == "value" and key[1] != column:
             r = dict(r, role="skip")
         only[key] = r
-    conn = ioc.open_store(store_path)
+    with contextlib.closing(ioc.open_store(store_path)) as conn:
+        for used, s in opened:
+            _prepare_stream(conn, s, only, used[0] if len(used) == 1 else _connector_for(s, used))
+        out = _promote_deliveries(conn, opened, ds, only, learned_at, mapping_path, mine, column)
+        if field:
+            try:
+                out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by,
+                                      sensitivity, grain, period_anchor, additivity))
+            except (ioc.IORefused, k.Refusal) as exc:
+                done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"])
+                                 for r in out if r.get("batch"))
+                if done:
+                    _raise_with_summary(exc, "partial promote: field row failed; already committed: %s" % done)
+                raise
+    return out
+
+
+def _promote_deliveries(conn, opened, ds, only, learned_at, mapping_path, mine, column):
     out = []
     for idx, ((used, s), d) in enumerate(zip(opened, ds)):
         try:
@@ -804,18 +895,14 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
                 _raise_with_summary(exc, "partial promote: delivery %s failed; already committed: %s; not started: %s"
                                     % (d["learned_at"], done, remaining))
             raise
+        if not out:
+            try:
+                ioc.append_mapping(mapping_path, [mine])
+            except OSError as exc:
+                raise ioc.IORefused("promotion batch %s committed but mapping append failed: %s" %
+                                    (rec.get("batch"), exc)) from exc
         rec["promoted"], rec["from_delivery"] = column, d["learned_at"]
         out.append(rec)
-    if field:
-        try:
-            out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by,
-                                  sensitivity, grain, period_anchor, additivity))
-        except (ioc.IORefused, k.Refusal) as exc:
-            done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"])
-                             for r in out if r.get("batch"))
-            if done:
-                _raise_with_summary(exc, "partial promote: field row failed; already committed: %s" % done)
-            raise
     return out
 
 
@@ -825,16 +912,25 @@ def read_levels(path=None):
         return sorted(csv.DictReader(f), key=lambda r: int(r["order"]))
 
 
-def column_levels(mapping_path, store_path=None):
+def column_levels(mapping_path, store_path=None, levels_path=None):
     """Each recorded column's current level, read from the data: virtual (in a recorded delivery), loaded (approved and
     in the store; an approved key or valid-time column places the rows, so it counts as loaded), field (with a field:
     row). [(stream, column, level)], in delivery order."""
     mapping = ioc.read_mapping(mapping_path)
-    conn = ioc.open_store(store_path) if store_path else None
-    attrs = {r[0] for r in conn.execute("SELECT DISTINCT attr FROM store")} if conn else set()
-    fields = set()
-    if conn and conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
-        fields = {r[0] for r in conn.execute("SELECT value FROM current WHERE attr = 'local.sem.source_attr'")}
+    levels = [r["level"] for r in read_levels(levels_path)]
+    required = ["virtual", "loaded", "field"]
+    if len(set(levels)) != len(levels) or [v for v in levels if v in required] != required:
+        raise ioc.IORefused("levels.csv must define virtual, loaded and field once each in that order")
+    attrs, fields = set(), set()
+    kinds = {s: r["attr"] for (s, _), r in mapping.items() if r["role"] in ("key", "entity_id") and r["attr"]}
+    if store_path:
+        with contextlib.closing(ioc.open_store(store_path)) as conn:
+            attrs = {(e.split(":", 1)[0], a) for e, a in conn.execute(
+                "SELECT DISTINCT entity, attr FROM current WHERE approval='approved'")
+                if ":" in e and not e.startswith(("term:", "edge:"))}
+            fields = set(conn.execute("SELECT k.value, a.value FROM current k JOIN current a ON k.entity=a.entity "
+                                      "WHERE k.attr='local.sem.entity_kind' AND a.attr='local.sem.source_attr' "
+                                      "AND k.approval='approved' AND a.approval='approved'"))
     out, seen = [], set()
     for d in read_deliveries(mapping_path):
         for c in d["columns"].split("|"):
@@ -844,8 +940,9 @@ def column_levels(mapping_path, store_path=None):
             r = mapping.get((d["stream"], c)) or {}
             approved = r.get("status") == "approved" and r.get("role") == "value"
             lvl = "loaded" if r.get("status") == "approved" and r.get("role") in ("key", "entity_id", "valid_from", "valid_to") else "virtual"
-            if approved and r["attr"] in attrs:
-                lvl = "field" if r["attr"] in fields else "loaded"
+            pair = (kinds.get(d["stream"], ioc.snake(d["stream"])), r.get("attr"))
+            if approved and pair in attrs:
+                lvl = "field" if pair in fields else "loaded"
             out.append((d["stream"], c, lvl))
     return out
 
@@ -941,10 +1038,11 @@ def main(argv=None):
         if args.cmd == "plan":
             os.makedirs(args.out, exist_ok=True)
             _used, streams = readers.open_source(args.source)
-            store = ioc.open_store(args.store) if args.store else None
             path = os.path.join(args.out, "mapping.csv")
             previous = ioc.read_mapping(path)
-            rows = plan(streams, store, previous=previous)
+            with contextlib.ExitStack() as stack:
+                store = stack.enter_context(contextlib.closing(ioc.open_store(args.store))) if args.store else None
+                rows = plan(streams, store, previous=previous)
             ioc.append_mapping(path, [r for r in rows if previous.get((r["stream"], r["column"])) != r])
             with open(os.path.join(args.out, "review.md"), "w", encoding="utf-8") as f:
                 f.write(review_md(streams, rows, args.source))

@@ -55,6 +55,23 @@ def catalogue(lib=None):
     return rows
 
 
+def inside(out, *parts):
+    """out/<parts>, refused if any part is empty, a dot name, a drive/stream name, a separator, trailing dot/space,
+    or resolves outside out (AG-P1-15e, CG-08)."""
+    if any(not p or p in ('.', '..') or any(c in p for c in ('/', '\\', ':', '\x00'))
+           or any(ord(c) < 32 for c in p) or p.endswith(('.', ' ')) for p in parts):
+        raise ValueError(f'not a plain name: {parts!r}')
+    root = os.path.realpath(out)
+    p = os.path.realpath(os.path.join(root, *parts))
+    try:
+        same_root = os.path.commonpath([root, p]) == root and p != root
+    except ValueError:
+        same_root = False
+    if not same_root:
+        raise ValueError(f'{p} leaves {out}')
+    return p
+
+
 def extract(out, only=None, lib=None):
     """Write each catalogued piece as its own small file under out/<dataset>/, plus out/index.csv (the pieces rows with
     a file column), so a static page can offer a picker without fetching the whole wheel. Only datasets whose licence
@@ -62,13 +79,16 @@ def extract(out, only=None, lib=None):
     lib = lib or L.Lib(); uses = {l['licence']: l['use'] for l in lib.t['licences']}; index = []
     for d in [r for r in lib.t['datasets'] if r['format'] == 'zip' and r['status'] == 'approved' and (only in (None, r['dataset']))]:
         if uses.get(d['licence']) not in ('derive', 'derive-share'): print(f"skip {d['dataset']}: licence {d['licence']} doesn't allow copies"); continue
-        z = zipfile.ZipFile(io.BytesIO(L.fetch(lib, d['dataset'])['zip'])); os.makedirs(os.path.join(out, d['dataset']), exist_ok=True)
+        z = zipfile.ZipFile(io.BytesIO(L.fetch(lib, d['dataset'])['zip'])); os.makedirs(inside(out, d['dataset']), exist_ok=True)
         for r in (x for x in L.rows('pieces') if x['dataset'] == d['dataset']):
             path, _, tune = r['path'].partition('#X'); data = z.read(path); name = os.path.basename(path)
             if r['format'] == 'abc':
                 tunes = [t for t in re.split(r'\n(?=X:)', data.decode('latin-1')) if t.strip().startswith('X:')]
-                data = tunes[int(tune) - 1 if tune else 0].encode('utf-8'); name = name.rsplit('.', 1)[0] + (f'-{tune}' if tune else '-1') + '.abc'
-            open(os.path.join(out, d['dataset'], name), 'wb').write(data); index.append(dict(r, file=f"{d['dataset']}/{name}"))
+                idx = int(tune) if tune else 1
+                if idx < 1 or idx > len(tunes):
+                    raise ValueError(f'invalid abc tune index: {tune!r}')
+                data = tunes[idx - 1].encode('utf-8'); name = name.rsplit('.', 1)[0] + f'-{idx}.abc'
+            open(inside(out, d['dataset'], name), 'wb').write(data); index.append(dict(r, file=f"{d['dataset']}/{name}"))
     with open(os.path.join(out, 'index.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=FIELDS + ['file'], lineterminator='\n'); w.writeheader(); w.writerows(index)
     return index

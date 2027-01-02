@@ -53,13 +53,38 @@ def receive(s):
         if len(data) != int(r["bytes"]) or hashlib.sha256(data).hexdigest() != r["sha256"]:
             raise ValueError("manifest mismatch " + name)
         files[name] = r["sha256"]
+        # every listed CSV has its row count checked, not only the two feeds the close reads (break-it ENT-03)
+        if r["feed"] in ("MCD_ROSTER", "CAP_820") or name.lower().endswith(".csv"):
+            reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""))
+            names = reader.fieldnames or []
+            rows = []
+            source_lines = []
+            unique = len(set(names)) == len(names)
+            for row in reader:
+                # B43 (spec/busters.csv: strip BOM; drop repeated headers): only an exact repeat of the header line is
+                # dropped, and held with its line so the person sees it. With a repeated column name a row could only
+                # look like the header, so nothing is dropped there (codex on derpy 12-31: Feb 2025 stopped at 112 vs 111)
+                if unique and None not in row and [row[n] for n in names] == names:
+                    s["holds"].append(("receive", reader.line_num, "repeated header dropped", name))
+                    continue
+                rows.append(row)
+                source_lines.append(reader.line_num)
+            if len(rows) != int(r["rows"]):
+                raise ValueError("row count " + name)
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):
             if r["feed"] in s:
                 raise ValueError("multiple deliveries for " + r["feed"])
-            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
-            if len(rows) != int(r["rows"]):
-                raise ValueError("row count " + name)
+            if not unique:
+                raise ValueError("duplicate column in " + name)
+            for line_no, row in zip(source_lines, rows, strict=True):
+                if None in row:
+                    raise ValueError("extra columns in %s at line %d" % (name, line_no))
+                if any(v is None for v in row.values()):
+                    raise ValueError("missing columns in %s at line %d" % (name, line_no))
             s[r["feed"]] = rows
+            # Use the CSV record's ending physical line, as in the receive hold.
+            if source_lines and source_lines[-1] != len(rows) + 1:
+                s.setdefault("source_lines", {})[r["feed"]] = tuple(source_lines)
     if set(files) != {p.name for p in (folder / month).iterdir() if p.is_file()}:
         raise ValueError("unlisted file")
     if not s.get("MCD_ROSTER") or "CAP_820" not in s:
@@ -80,6 +105,11 @@ def receive(s):
                 s["holds"].append(("ledger", i, r["buster"], r["feed"], r["detail"]))
 
 
+def _numbered(s, feed):
+    lines = s.get("source_lines", {}).get(feed)
+    return enumerate(s[feed], 2) if lines is None else zip(lines, s[feed], strict=True)
+
+
 def _flag(s, mid, feed, i):
     """C86 ENT-01: a held row that speaks about this member's month (a termination, an unreadable date, a void)
     stops the member clearing on its own: reconcile turns them into a ticket instead."""
@@ -92,8 +122,8 @@ def roster(s):
     spans = defaultdict(list)   # each active 030 row's span, by member
     quiet = []                  # held rows with readable dates that don't touch this month
     s.setdefault("flagged", defaultdict(list))
-    for i, r in enumerate(s["MCD_ROSTER"], 2):
-        mid = r["medicaid_id"].strip()
+    for i, r in _numbered(s, "MCD_ROSTER"):
+        mid, cell = r["medicaid_id"].strip(), (r["rate_cell"] or "").strip()   # break-it ENT-01: "   " is blank
         try:
             start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
         except (TypeError, ValueError):
@@ -102,7 +132,7 @@ def roster(s):
             _flag(s, mid, "834", i)
             continue
         touches = start.isoformat()[:7] <= s["month"] <= end.isoformat()[:7]
-        if not mid or end < start or r["maintenance_type"] != "030" or not r["rate_cell"]:
+        if not mid or end < start or r["maintenance_type"] != "030" or not cell:
             s["holds"].append(("834", i, "missing key, invalid span or termination"))
             if touches or end < start:
                 _flag(s, mid, "834", i)
@@ -111,7 +141,7 @@ def roster(s):
         elif not touches:
             s["holds"].append(("834", i, "outside coverage"))
         else:
-            active[mid].append((i, r["rate_cell"]))
+            active[mid].append((i, cell))
             spans[mid].append((start, end))
     # C86 review (antigravity F2): a retro 024 ending last month (Gearwell B12/B14) still terminates the very span
     # an active 030 row claims, so a held row overlapping an active span stops clearance too. A closed old span
@@ -125,7 +155,7 @@ def roster(s):
 def reconcile(s):
     payments = defaultdict(list)
     seen = set()
-    for i, r in enumerate(s["CAP_820"], 2):
+    for i, r in _numbered(s, "CAP_820"):
         mid, ref = r["medicaid_id"].strip(), r["remittance_id"].strip()
         if not ref or ref in seen:
             raise ValueError("blank or repeated remittance at line %d" % i)
@@ -142,12 +172,16 @@ def reconcile(s):
             if this_month or not readable:
                 _flag(s, mid, "820", i)
             continue
-        value = r["capitation_amount"]
+        value, cell = r["capitation_amount"], (r["rate_cell"] or "").strip()
+        if not cell:   # break-it ENT-01: a blank rate cell on the 820 is held too, never matched to a blank 834 cell
+            s["holds"].append(("820", i, "missing rate cell"))
+            _flag(s, mid, "820", i)
+            continue
         if not re.fullmatch(r"[0-9]+[.][0-9]{2}", value) or Decimal(value) <= 0:
             s["holds"].append(("820", i, "invalid current amount"))
             _flag(s, mid, "820", i)
             continue
-        payments[mid].append((i, r["rate_cell"], value))
+        payments[mid].append((i, cell, value))
     flagged = s.get("flagged", {})
     for mid in sorted(set(s["active"]) | set(payments)):
         a, b = s["active"][mid], payments[mid]
@@ -255,18 +289,38 @@ def policy():
     def add(entity, **attrs):
         rows.extend(dict(entity=entity, attr="rights." + a, value=v) for a, v in attrs.items())
 
+    def _principal_parts(p):
+        for pre, knd in rights.PREFIX.items():
+            if knd != "group" and p.startswith(pre) and len(p) > len(pre):
+                return knd, (p[len(pre):] if pre == "user:" else knd + "-" + p[len(pre):])
+        raise ValueError("invalid principal %r (expected user:, agent:, or service:)" % (p,))
+
+    declared = set()
     for entry in config("access"):
         p = entry["principal"]
-        add(p, kind="user")
-        add("rule:" + p[5:], principal=p, applies_to="ticket", effect="allow",
+        knd, slug = _principal_parts(p)
+        if p not in declared:
+            add(p, kind=knd)
+            declared.add(p)
+        add("rule:" + slug, principal=p, applies_to="ticket", effect="allow",
             attr="owner", op=entry["scope"])
-        add("col:" + p[5:], principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
+        add("col:" + slug, principal=p, applies_to="ticket", attr="member", treatment=entry["member"])
+    for entry in config("signers"):   # who may decide a person step of the close (break-it ENT-04)
+        p = entry["principal"]
+        knd, slug = _principal_parts(p)
+        if p not in declared:
+            add(p, kind=knd)
+            declared.add(p)
+        add("grant:sign-" + slug, principal=p, object="close", capability="sign_close", effect="allow",
+            why=entry["why"])
     add("col:summary", principal="*", applies_to="ticket", attr="reason", treatment="show")
     rights.propose_and_approve(c, "roles", rows, AT, "user:cog", "user:sam", "2026-12-01T00:01Z")
     return rights.Rights(c)
 
 
 def project(tickets, principal, snap):
+    if principal in getattr(snap, "inactive", ()):
+        return {}
     managers = [r["principal"] for r in config("access") if r["scope"] == "self"]
     result = {}
     for i, t in enumerate(tickets, 1):
@@ -329,6 +383,9 @@ def _canon(value):
     C86 ENT-02 found sorting inside it let swapped buster/feed columns sign the same.
     The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
     if isinstance(value, dict):
+        if any(not isinstance(k, str) for k in value):
+            return [[k, _canon(v)] for k, v in sorted(
+                value.items(), key=lambda kv: (kv[0] is not None, "" if kv[0] is None else str(kv[0]), type(kv[0]).__name__))]   # 1 and "1" never tie
         return {k: _canon(v) for k, v in value.items()}
     if isinstance(value, tuple):
         return [_canon(v) for v in value]
@@ -343,7 +400,16 @@ def run(root, month, decisions=None, steps=None):
     s = dict(root=Path(root), month=month, tickets=[], holds=[], matched=[])
     definition = sorted(config("close-steps"), key=lambda r: int(r["order"]))
     if steps is None:   # one row in close-handoffs.csv moves a step between a person and a tool
-        moves = {h["step"]: h["done_by"] for h in config("close-handoffs") if h["task_kind"] == "close"}
+        # break-it ENT-04: a handoff for a task kind the close doesn't have, or two for one step, is refused
+        # rather than skipped or settled by whichever row came last
+        handoffs = config("close-handoffs")
+        kinds = {h["task_kind"] for h in handoffs} - {r["task_kind"] for r in definition}
+        if kinds:
+            raise ValueError("handoff names no such task kind: " + ", ".join(sorted(kinds)))
+        steps_named = [h["step"] for h in handoffs]
+        if len(set(steps_named)) != len(steps_named):
+            raise ValueError("more than one handoff for a step")
+        moves = {h["step"]: h["done_by"] for h in handoffs}
         unknown = set(moves) - {r["step"] for r in definition}
         if unknown:
             raise ValueError("handoff names no such step: " + ", ".join(sorted(unknown)))
@@ -355,7 +421,8 @@ def run(root, month, decisions=None, steps=None):
         step, actor = r["step"], r["done_by"]
         if any(rule[key] != r[key] for key in rule if key != "done_by"):
             raise ValueError(step + ": assignment may only change done_by")
-        if actor not in ("person", "tool") or r["can_do"] not in ("any", actor):
+        # can_do reads like the accounts steps: one actor, several joined by |, or any (break-it ENT-04)
+        if actor not in ("person", "tool") or (r["can_do"] != "any" and actor not in r["can_do"].split("|")):
             raise ValueError(step + ": assignment refused")
         if actor == "person":
             # what the person signs: the delivered facts, never where this box keeps them
@@ -365,6 +432,7 @@ def run(root, month, decisions=None, steps=None):
             if (decisions or {}).get(step) != token:
                 s["waiting"] = dict(step=step, check=r["check"], digest=token)
                 return s
+            s.setdefault("decisions", []).append(dict(step=step, digest=token, by=_signer(step, decisions)))
         if r["tool"]:
             try:
                 TOOLS[r["tool"]](s)
@@ -378,8 +446,35 @@ def run(root, month, decisions=None, steps=None):
     return s
 
 
-if __name__ == "__main__":
+def _signer(step, decisions):
+    """Who decides a person step: the principal the customer's identity provider signed in (accounts.sign_in gives it to
+    the caller), who must hold sign_close on the close (rows/signers.csv). A digest alone named no one (break-it ENT-04)."""
+    by = (decisions or {}).get("by")
+    if not by or not policy().can(by, "sign_close", "close")["allowed"]:
+        raise ValueError("%s: %s may not sign the close" % (step, by or "an unnamed person"))
+    return by
+
+
+def signed_in(store, issuer, subject, at):
+    """The principal the customer's identity provider signed in, through accounts.sign_in on the accounts store: the
+    command line never takes a principal on its word (Codex on PR 173). A refused sign-in stops the run."""
+    if str(store) != ":memory:" and not Path(store).is_file():
+        raise SystemExit("sign-in refused: accounts store not found: %s" % store)
+    sys.path.insert(0, str(ROOT / "modules" / "accounts"))
+    import accounts
+    conn = k.connect(store)
+    try:
+        out = accounts.sign_in(conn, issuer, subject, at)
+    finally:
+        conn.close()
+    if out["refused"]:
+        raise SystemExit("sign-in refused: " + out["refused"])
+    return out["principal"], out["receipt"]
+
+
+def main(argv=None):
     import argparse
+    from datetime import datetime, timezone
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("month")
@@ -387,14 +482,32 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--sign")
     parser.add_argument("--refresh")
-    args = parser.parse_args()
-    state = run(args.root, args.month, {"sign": args.sign, "refresh": args.refresh})
+    parser.add_argument("--accounts", help="the accounts store that holds the sign-in methods (modules/accounts)")
+    parser.add_argument("--issuer", help="your identity provider's issuer, as the host verified it (checking the "
+                        "provider's token is the host's job, as for accounts.sign_in)")
+    parser.add_argument("--subject", help="your subject at that identity provider")
+    args = parser.parse_args(argv)
+    decisions = {"sign": args.sign, "refresh": args.refresh}
+    receipt = None
+    if args.sign or args.refresh:
+        if not (args.accounts and args.issuer and args.subject):
+            parser.error("deciding a step needs a sign-in: --accounts, --issuer and --subject")
+        at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+        decisions["by"], receipt = signed_in(args.accounts, args.issuer, args.subject, at)
+    state = run(args.root, args.month, decisions)
+    for d in state.get("decisions", []):
+        d["sign_in"] = receipt   # the sign-in that named who decided, kept beside the decision
+    keep = ("waiting", "signed", "decisions", "dashboard")
     if "dashboard" in state:
         dest = args.output / args.month / args.principal.replace(":", "-")
         print(tracker(state["tickets"], args.principal, dest, state["dashboard"], state["holds"]))
-        (dest / "close.json").write_text(json.dumps({
-            "dashboard": state["dashboard"], "waiting": state.get("waiting"), "signed": state.get("signed"),
-            "holds_by_reason": dict(Counter(h[2] for h in state["holds"]))}, indent=2), encoding="utf-8")
-    print(json.dumps({a: state[a] for a in ("waiting", "signed", "dashboard") if a in state},
-                     indent=2, default=str))
+        (dest / "close.json").write_text(json.dumps(dict(
+            {a: state.get(a) for a in keep}, holds_by_reason=dict(Counter(h[2] for h in state["holds"]))),
+            indent=2), encoding="utf-8")
+    print(json.dumps({a: state[a] for a in keep if a in state}, indent=2, default=str))
     print(len(state["tickets"]), "tickets,", len(state["holds"]), "holds")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

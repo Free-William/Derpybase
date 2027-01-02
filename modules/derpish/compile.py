@@ -155,7 +155,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl.keep_where, dl.count_where, dl.any_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -4162,7 +4162,7 @@ class _TableSQL:
                 cur_rel = _TRel(cur_rel.kind, cur_rel.cte, cur_rel.alias, cur_rel.where,
                                 cur_rel.held, note, cur_rel.eager, cur_rel.boolean,
                                 limit=cur_rel.limit, item_has_limit=cur_rel.item_has_limit)
-            if word == "every where" and (scalar_items or pred.held):
+            if (word == "every where" and (scalar_items or pred.held)) or (word in ("count where", "any where") and pred.held):
                 # Match every_where: a held item replaces the predicate on that
                 # item. Collect both sources together for global ordering and dedup.
                 issue = pred.held or "0"
@@ -4255,6 +4255,17 @@ class _TableSQL:
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
             rel = self._with_item_errors(rel, alias, cur_cte, cur_where, pred.eager)
             rel = self._with_item_limits(rel, alias, cur_cte, cur_where, pred.limit)
+            if pred.held:
+                # keep_where: an item whose test is held holds the whole list, with every reason (gap Q10)
+                note = "COALESCE(%s, 'held, no reason given')" % (pred.reason or "NULL")
+                hcond = self._rel_cond(_TRel(rel.kind, cur_cte, where=cur_where), alias, pred.held)
+                hsj = self._s_join(alias, hcond, note) if self.depth > 0 else ""
+                hsrc = _q(cur_cte)
+                hexists = "EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s)" % (hsrc, alias, hsj, hcond)
+                state = self._wrap_rel_hold(rel, "NULL", "CASE WHEN %s THEN 1 END" % hexists,
+                                            _group_reasons(note, hsrc, alias, hcond, hsj), None, False)
+                rel = _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason, state.eager,
+                            rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
             cond = ("(%s) AND (%s)" % (cur_where, self._truthy(pred))) if cur_where else self._truthy(pred)
             sj = self._s_join(alias, cond)
             gid_sel = ('%s."derpish gid", ' % alias) if self.gid else ""
@@ -4824,6 +4835,10 @@ class _TableSQL:
         p = self.T.program(program, self.scope)
         takes = p["takes"].split("|")
         if len(takes) != 1 or "|" in p["gives"]:
+            for pack in self.T.packs.values():
+                reason = pack.get("sql refuse " + p["takes"])
+                if reason and pack.get("scope") == p["scope"]:
+                    raise NoSQL("%s: %s" % (program, reason))
             raise NoSQL("%s takes %d things and gives %s; SQL here takes one table and gives one value or scalar list" % (program, len(takes), p["gives"]))
         base_rel = _TRel("row", self.base_cte)
         frames = self._push_frame(program, {takes[0]: base_rel}, [])

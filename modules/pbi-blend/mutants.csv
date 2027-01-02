@@ -26,3 +26,5 @@ pbi_blend.py,"raise ValueError(""witness column %s isn't in the published model"
 pbi_blend.py,"c[""folder""] = UNREVIEWED",pass,"c[""folder""] = UNREVIEWED"
 pbi_blend.py,            if len(reads) < 2:\n                continue,            if True:\n                continue,if len(reads) < 2: continue
 pbi_blend.py,"names.append(ht[""name""])","names.append(fname[ht[""name""]])",C97-11: a collision suffix leaks into model references
+pbi_blend.py,"                  ""derpy"": {""sensitivity"": sens},","                  ""derpy"": {},",C97R3-02: a role copy wider than its measure
+pbi_blend.py,"            sens = max([b.effective_sensitivity(ir, m)] + [((o or {}).get(""derpy"") or {}).get(""sensitivity"") or ""internal"" for o in (fc, tc)],","            sens = max([((m.get(""derpy"") or {}).get(""sensitivity"") or ""internal"")] + [((o or {}).get(""derpy"") or {}).get(""sensitivity"") or ""internal"" for o in (fc, tc)],",PR 130 review CB01: a role copy counts only its measure's own sensitivity

@@ -45,9 +45,12 @@ pair up,code/walk,2,answer,with,"with table|""measure""|it"
 named,code/walk,1,measure,field,"it|""measure"""
 named,code/walk,2,its name,field,"measure|""name"""
 named,code/walk,3,by name,is,its name|name
-named,code/walk,4,caption,look up,"measure|""caption"""
-named,code/walk,5,by caption,is,caption|name
-named,code/walk,6,answer,any of,by name|by caption
+named,code/walk,4,fields,keys of,measure
+named,code/walk,5,has caption,is one of,"""caption""|fields"
+named,code/walk,6,caption,look up,"measure|""caption"""
+named,code/walk,7,by caption,is,caption|name
+named,code/walk,8,caption fits,both,has caption|by caption
+named,code/walk,9,answer,any of,by name|caption fits
 has any,code/walk,1,how many,count,it
 has any,code/walk,2,answer,at least,how many|1
 helper row,code/walk,1,matches,keep,runners|for app

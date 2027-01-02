@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+p01,bike-desk,none,bike-station,bike-station,bike-station,meaning-router choose qwen3.5:4b,proposed
+p02,bike-station,bike-desk,bike-station booking,bike-desk,"bike-station, booking",meaning-router choose qwen3.5:4b,proposed
+p03,booking,none,booking,booking,booking,meaning-router choose qwen3.5:4b,proposed
+p04,electronic-music,none,electronic-music,electronic-music,"electronic-music, music-production",meaning-router choose qwen3.5:4b,proposed
+p05,food-safety,none,food-safety,food-safety,"food-safety, food-safety-inspector",meaning-router choose qwen3.5:4b,proposed
+p06,food-safety-inspector,none,food-safety,food-safety,"food-safety-inspector, food-safety",meaning-router choose qwen3.5:4b,proposed
+p07,healthcare-developer,none,healthcare,healthcare,"healthcare, healthcare-developer",meaning-router choose qwen3.5:4b,proposed
+p08,ironsworn,tabletop,ironsworn tabletop,tabletop,"ironsworn, tabletop",meaning-router choose qwen3.5:4b,proposed
+p09,judged-events,none,judged-events,judged-events,judged-events,meaning-router choose qwen3.5:4b,proposed
+p10,kitchen,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p11,ledger,none,ledger pm-status,ledger pm-status,"ledger,pm-status",meaning-router choose qwen3.5:4b,proposed
+p12,library-circulation,none,library-circulation,library-circulation,library-circulation,meaning-router choose qwen3.5:4b,proposed
+p13,music-production,none,electronic-music,electronic-music,"electronic-music, music-production",meaning-router choose qwen3.5:4b,proposed
+p14,order-disputes,none,order-disputes,order-disputes,order-disputes,meaning-router choose qwen3.5:4b,proposed
+p15,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns,meaning-router choose qwen3.5:4b,proposed
+p16,pm-status,none,pm-status,pm-status,pm-status,meaning-router choose qwen3.5:4b,proposed
+p17,population-health,none,population-health,population-health,population-health,meaning-router choose qwen3.5:4b,proposed
+p18,rain-tank,rain-tank,rain-tank,rain-tank,rain-tank,meaning-router choose qwen3.5:4b,proposed
+p19,receipt-replay,none,receipt-replay,receipt-replay,receipt-replay,meaning-router choose qwen3.5:4b,proposed
+p20,receipt-scope,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope",meaning-router choose qwen3.5:4b,proposed
+p21,reviewer-receipts,none,reviewer-receipts,reviewer-receipts,reviewer-receipts,meaning-router choose qwen3.5:4b,proposed
+p22,service-hours,none,service-hours,service-hours,service-hours,meaning-router choose qwen3.5:4b,proposed
+p23,solar,solar,solar,solar,solar,meaning-router choose qwen3.5:4b,proposed
+p24,studio-suite,none,studio-suite,studio-suite,studio-suite,meaning-router choose qwen3.5:4b,proposed
+p25,tester-breaks,none,tester-breaks,tester-breaks,tester-breaks,meaning-router choose qwen3.5:4b,proposed
+p26,bike-station food-safety,bike-station,bike-station food-safety,bike-station,"food-safety-inspector,bike-station",meaning-router choose qwen3.5:4b,proposed
+p27,electronic-music healthcare,none,electronic-music healthcare,electronic-music healthcare,"healthcare-developer, electronic-music",meaning-router choose qwen3.5:4b,proposed
+p28,receipt-replay receipt-scope,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-scope,receipt-replay",meaning-router choose qwen3.5:4b,proposed
+p29,library-circulation ticketing,none,library-circulation ticketing,library-circulation ticketing,"library-circulation, ticketing",meaning-router choose qwen3.5:4b,proposed
+p30,ledger studio-suite,none,ledger studio-suite,ledger studio-suite,"studio-suite, ledger",meaning-router choose qwen3.5:4b,proposed
+p31,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p32,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p33,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p34,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p35,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p36,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p37,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+p38,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed

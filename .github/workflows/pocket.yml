@@ -2,10 +2,14 @@
 # Windows), and the phone app end to end against a real Derpy Home with both postboxes (Python and PHP).
 name: pocket
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   push:
     paths: ["modules/pocket/**", "installer/derpy.py", "modules/door/**", ".github/workflows/pocket.yml"]
   pull_request:
     paths: ["modules/pocket/**", "installer/derpy.py", "modules/door/**", ".github/workflows/pocket.yml"]
+permissions:
+  contents: read
+
 jobs:
   checks:
     strategy:

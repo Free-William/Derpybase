@@ -10,7 +10,7 @@
   };
   var search0 = location.search, qs = new URLSearchParams(location.search);   /* search0: what the address held before the first paint rewrote it (views.js restores from it) */
   var st = {
-    ds: qs.get('ds') || 'school', viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
+    ds: qs.get('ds') || (window.SUITE_ROWS && (SUITE_ROWS.rules || []).filter(function (r) { return r.rule === 'start_dataset'; }).map(function (r) { return r.value; })[0]) || 'school',   /* rows/rules.csv start_dataset */ viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
     look: qs.get('look') || store.getItem('suite.look') || 'desk', panel: store.getItem('suite.panel') || 'open', tab: 'fields',
     pin: store.getItem('suite.pin') === '1', sound: !!(window.FEEL && window.FEEL.sound),
     calm: store.getItem('suite.motion') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -407,8 +407,10 @@
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
     blip('open'); chooserFocusT = setTimeout(function () { if (c.hidden) return; var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
-  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
-    st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
+  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; }
+    var keepKeys = (st.filters || []).filter(function (f) { return f && f[0] === 'key' && S.relatedOf(st.ds).indexOf(id) >= 0 && S.fieldOf(id, f[1]); });   /* active key flags stay on when moving to another table of the same source that carries the key */
+    st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
+    st.enc = {}; st.filters = keepKeys; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
     var p = paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); return p; }
   function setViz(id, enc, keepFilters) { push(); st.viz = id; st.enc = enc || {}; if (!keepFilters) st.filters = st.filters; blip('drop'); paint(S.byId('viz', id).title + ': ' + S.byId('viz', id).question); }
 
@@ -453,7 +455,9 @@
     st.enc = last.enc; st.year = last.year;
     var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
     var myT = (SUITE_FIELDS.custom().titles || {})[st.viz]; $('#ttl').textContent = myT || v.question.replace(/\?$/, '') + '?'; $('#ttl').title = myT ? 'Your title; the view asks: ' + v.question : '';
-    $('#sub').textContent = d.title + (d.kind !== 'real' ? ' (' + d.kind + ')' : '') + ' · ' + v.title + (last.year != null ? ' · ' + last.year : '') + ' · ' + d.credit;
+    var sub = $('#sub'), tag = d.kind !== 'real' && d.title.toLowerCase().indexOf(d.kind) < 0 ? ' (' + d.kind + ')' : '';   /* the kind once, never twice when the title already says it */
+    sub.textContent = d.title + tag + ' · ' + v.title + (last.year != null ? ' · ' + last.year : '') + ' · ' + String(d.credit || '').replace(/;?\s*how it (is|was) made:?\s*docs\/33\S*\s*$/, '');
+    if (d.kind === 'synthetic') { sub.appendChild(document.createTextNode(' · ')); var a = h('a', 'synlink', 'how we make synthetic data', sub); a.href = S.rule('synthetic_page', ''); a.target = '_blank'; a.rel = 'noopener'; }   /* every mention of synthetic data links to the page */
     var fb = $('#filters'); fb.innerHTML = '';
     if (!window.SUITE_FILTERS) st.filters.forEach(function (f, i) { var b = h('button', 'fchip', (f[0] === '!' ? 'not ' + f[2] : f[0] === 'in' ? S.fieldOf(st.ds, f[1]).label + ': ' + f[2].length + ' picked' : f[1]) + ' ✕', fb); b.onclick = function () { push(); st.filters.splice(i, 1); paint(); }; });
     scrubber(); buildShelves(); buildPanel(); setTab(st.tab); crumbs(); wireMarks(); if (window.SUITE_ACTIONS) SUITE_ACTIONS.afterPaint();
@@ -461,6 +465,10 @@
     if (window.SUITE_BOARD) SUITE_BOARD.afterPaint();   /* diagram.js: the board */
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
     if (window.SUITE_NARROW) SUITE_NARROW.afterPaint();   /* narrow.js: saved key flag hand-off & layer banner */
+    if (window.SUITE_LAYERS) SUITE_LAYERS.afterPaint();   /* layers.js: several semantic layers at once, and where they meet */
+    if (window.SUITE_KEYSETS) SUITE_KEYSETS.afterPaint();   /* keysets.js: key flags from the tall side across the star */
+    if (window.SUITE_TRACE) SUITE_TRACE.afterPaint();   /* trace.js: rewind where a person or event came from, spin out a layer around them */
+    if (window.SUITE_HOME) SUITE_HOME.afterPaint();   /* home.js: one page that reaches everything, menus tucked away */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());
     if (msg) toast(msg);

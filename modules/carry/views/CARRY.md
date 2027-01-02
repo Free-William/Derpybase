@@ -83,6 +83,21 @@ What got lost:
 - **P3** Will ranks human conversations below the other two, as conditional or secondary (missed by trail/sonnet, trail/haiku, transcript/sonnet)
 - **P4** His condition: conversations only once broken into basic elements an AI can follow and branch off (missed by trail/sonnet, trail/haiku, transcript/sonnet)
 
+## Trial t4: Take over the exploration: continue and branch from packet + trail (control: packet alone)
+
+Graded on `rubric.csv` by other families; Claude has not scored it.
+
+| Grader | Form | Receiver | Landed | Share | Words sent |
+|---|---|---|---|---|---|
+| antigravity-derpy | packet | sonnet | 12 of 15 | 80% | 199 |
+| antigravity-derpy | packet-trail | haiku | 11 of 15 | 73% | 771 |
+| antigravity-derpy | packet-trail | sonnet | 13.5 of 15 | 90% | 771 |
+| codex-beast | packet | sonnet | 12 of 15 | 80% | 199 |
+| codex-beast | packet-trail | haiku | 12 of 15 | 80% | 771 |
+| codex-beast | packet-trail | sonnet | 13.5 of 15 | 90% | 771 |
+
+Bias: Rubric sealed before replies; Claude has not scored t4. Grading asked of Codex/Antigravity/ChatGPT: Drive Process/requests/2026-12-15-carry-grade-and-receive-claude.md (1WhwDd2hJY0Pet6lsGaaDi4Rm4LRxJUrk).
+
 ## Trial t5: Does uncertainty travel? A two-reading answer (14 or 19 back after ambulance) passed up as one slide line, with and without Derpish readings row
 
 | Form | Receiver | Landed | Share | Words sent |

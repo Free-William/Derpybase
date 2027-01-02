@@ -1,0 +1,2 @@
+pattern,regex,why
+amount_shape,-?9*\.99,"A column is money when nearly all its values have this shape (digits, a point, two decimals). Whole-dollar amounts (450) are left out on purpose: by shape they cannot be told from counts and codes, so a whole-dollar column is read as a code and can still be linked, mapped and checked; the cross-family review asked about this"

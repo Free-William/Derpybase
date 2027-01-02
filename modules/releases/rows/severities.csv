@@ -1,0 +1,8 @@
+id,backport,blocks_candidate,means,why
+security,1,1,a hole that lets data or control out,Security fixes reach people who run stable without waiting for the next train
+wrong_answer,1,1,a number or row the tools report wrongly,Curation is the product; a wrong answer on stable is the worst kind of bug
+broken_claim,1,1,a doc or page says something works that doesn't on this version,Claim only what passes (P69) applies to what we ship
+install_break,1,1,install or first run fails on a supported box,People can't reach anything else if install breaks
+regression,1,0,something that worked in the last stable stopped working,Backported when cheap; blocks only if it is also one of the rows above
+rough_edge,0,0,"feel, wording, speed or a missing nicety",Goes to master and ships with the next train
+idea,0,0,an enhancement or a new fork,Edge is where ideas land; stable never takes new features

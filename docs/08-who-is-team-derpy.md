@@ -42,7 +42,7 @@ The homes are invitations to a style, not jobs. Any home can plan, make art, cod
 
 ## The teams
 
-When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose.
+When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. There are seven homes, the Green among them, as the [homes rows](../modules/switchboard/communities/rows/homes.csv) list them (decided 10 December). Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose. Six homes also give the team its [archetypes](../modules/archetypes/README.md), locked 29 December; the Green's Chorus folded into Ember and the rule that no turn deletes a point.
 
 ### Hearth
 

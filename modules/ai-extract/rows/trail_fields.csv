@@ -1,0 +1,20 @@
+dataset,field,kind,label,unit,about,source_field,agg
+gw-trail,member,dim,Member,,The robot (name and model),members,
+gw-trail,member_id,label,Member id,,The plan's member id (meets gw-member.member_id),members.member_id,
+gw-trail,learned,time,Learned,,Month of the data drop that told us,(drop),
+gw-trail,day,time,Day,,The day the event is about (blank when not dated),(varies),
+gw-trail,stage,dim,Stage,,"stage (file arrived), conform, admit, gate, analytic, risk, reality, layer, planted",(built),
+gw-trail,kind,dim,Kind,,"What happened: arrived, claim arrived, claim cancelled, claim replaced, believed then (an older value superseded), held, flagged, merged id, risk differs, ...",(built),
+gw-trail,what,dim,What,,The event in plain words,(built),
+gw-trail,feed,dim,Feed,,"The feed it came in on (MCD_ROSTER, CCLF1, CCLF7, ...)",(staging),
+gw-trail,file,dim,File,,The exact file name,(staging),
+gw-trail,line,dim,Line,,The line in that file,(staging),
+gw-trail,before,dim,Before,,Value before the change,(admit),
+gw-trail,after,dim,After,,Value after the change,(admit),
+gw-trail,status,dim,Status,,"kept, superseded, cancelled, hold (out of every number), note, open, merged, planted",(built),
+gw-trail,ref,dim,Reference,,"The claim key, the hold rule (HOLD-DATES, HOLD-NEGATIVE-PAID) or the planted case",(built),
+gw-trail,events,measure,Events,events,One per event,(built),sum
+gw-suspects,member_id,label,Member id,,The plan's member id,members.member_id,
+gw-suspects,gate_holds,measure,Gate events,lines,"Every gate event for this member: lines held (status hold) AND notes the gate wrote (NOTE-MSP, NOTE-OFF-ROSTER, NOTE-AGED-UNDER-65, status note). For held lines only, count gw_trail status = hold",gw-trail,sum
+gw-suspects,changed_after_the_fact,measure,Changed after the fact,values,Values that a later drop changed,gw-trail,sum
+gw-suspects,why,dim,Why look closer,,Plain-words reasons,(built),

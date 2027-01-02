@@ -296,6 +296,28 @@ class HostileHunt(unittest.TestCase):
         self.assertEqual(len([h for h in holds(f, "HOLD-SCOPE") if h["entity"] == "beat:will"]), 1)
 
 
+    def test_a_machine_fault_stops_the_fold_instead_of_refusing_the_file(self):
+        """Blind read 2026-12-26, BUG-06: an OSError on one box used to refuse the file there and move the writer's
+        chain on, while a box without the fault admitted it, so the two stores drifted. Now the fold stops and the
+        next fold admits the same file."""
+        bus, c = new_bus()
+        n = sb.say(bus, "codex", "hello", community="community:lantern", written_at=c.at(1))
+        real = sb.k.admit
+        def flaky(conn, bid, *a, **kw):
+            if bid.startswith("codex/"):
+                raise OSError("sync glitch")
+            return real(conn, bid, *a, **kw)
+        sb.k.admit = flaky
+        try:
+            with self.assertRaises(OSError):
+                sb.fold(bus.entries())
+        finally:
+            sb.k.admit = real
+        f = sb.fold(bus.entries())                      # control: the retry admits it, same as any other box
+        self.assertEqual([r["state"] for r in f.ledger if r["writer"] == "codex"], ["admitted"])
+        self.assertIn(n, sb.current(f))
+
+
 class Work(unittest.TestCase):
     def setUp(self):
         self.bus, self.c = new_bus()
@@ -743,6 +765,33 @@ class BadFiles(unittest.TestCase):
 
 
 class SharedSelves(unittest.TestCase):
+    def test_self_guard_reasons(self):
+        bus, clock = new_bus()
+        head = b"entity,attr,value,origin,from_source,from_learned_at\n"
+        row = b",supplied,member:will,2026-12-04T03:00:00Z\n"
+        with self.assertRaisesRegex(ValueError, "isn't a colour"):
+            sb.import_self(bus, "will", head + b"community:kite,colour,red" + row)
+        sb.publish(bus, "will", [("member:localwriter", "home", "community:kite", "supplied"),
+                                 ("member:localwriter", "writer", "yes", "supplied"),
+                                 ("member:localwriter", "kind", "member", "supplied")], written_at=clock.at(1))
+        self.assertEqual(sb.current(sb.fold_bus(bus))["member:localwriter"]["writer"], "yes")
+        with self.assertRaisesRegex(ValueError, "already belongs here"):
+            sb.import_self(bus, "will", head + b"community:kite,kind,community" + row
+                           + b"member:localwriter,home,community:kite" + row)
+
+    def test_impossible_date_in_complete_batch(self):
+        bus, clock = new_bus()
+        name, data = sb.encode("zed", 1, "genesis", "0000-00-00T00:00:00Z",
+                               [("msg:zed/1", "body", "hi", "supplied")])
+        bus.write(name, data)
+        self.assertEqual(sb.order_key(dict(name=name, data=data))[0], 0)
+        try:
+            result = sb.fold(bus.entries())
+        except ValueError as exc:
+            self.fail(f"bad batch poisoned the fold: {exc}")
+        self.assertEqual(ledger(result, name)["state"], "waiting")
+        self.assertIn("member:will", sb.current(result))
+
     def test_a_self_travels_to_another_derpybase_and_back(self):
         a, ca = new_bus()
         sb.keep(a, "argon", "kite", "chess", "Kite's chess openings", "memory", written_at=ca.at(1))
@@ -990,6 +1039,65 @@ class Loop(unittest.TestCase):
         self.assertNotIn("beat", r["did"])
         self.assertIn("started " + w, r["did"])
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "running")
+
+
+class Audit3Listing(unittest.TestCase):
+    """AG-P1-11 (audit3): a listing written by Windows PowerShell 5.1 (UTF-8 with a BOM) folds; a listed name is
+    only ever a file in the downloads folder; one parser reads the #batch rows; a started claim's command never
+    goes through a shell on POSIX, and its title can't carry shell syntax on Windows."""
+
+    def test_a_listing_with_a_bom_folds(self):
+        with tempfile.TemporaryDirectory() as d:
+            name, data = sb.encode("codex", 1, "genesis", "2026-12-04T03:00:00Z", [("beat:codex", "pulse", "x", "supplied")])
+            with open(os.path.join(d, name), "wb") as f:
+                f.write(data)
+            listing = os.path.join(d, "listing.json")
+            with open(listing, "w", encoding="utf-8-sig") as f:
+                json.dump([{"Name": name, "ID": "1", "Metadata": {"btime": "2026-12-04T03:00:00Z"}}], f)
+            self.assertEqual([e["name"] for e in sb.ListingBus(listing, d).entries()], [name])
+
+    def test_a_listed_name_never_leaves_the_downloads_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = os.path.join(root, "files")
+            os.makedirs(d)
+            with open(os.path.join(root, "secret.csv"), "w") as f:
+                f.write("entity,attr,value,origin\nsecret,x,y,supplied\n")
+            listing = os.path.join(root, "listing.json")
+            names = ["../secret.csv", os.path.join(root, "secret.csv"), "sub/../../secret.csv", "..\\secret.csv"]
+            with open(listing, "w", encoding="utf-8") as f:
+                json.dump([{"name": n, "id": n, "createdTime": "2026-12-04T03:00:00Z"} for n in names], f)
+            self.assertEqual(sb.ListingBus(listing, d).entries(), [])
+
+    def test_one_parser_reads_the_batch_rows(self):
+        name, data = sb.encode("codex", 1, "genesis", "2026-12-04T03:00:00Z", [("beat:codex", "pulse", "x", "supplied")])
+        for bad in (data.replace(b"#batch,seen,1,supplied\n", b"#batch,seen,1,supplied\n#batch,seen,99,supplied\n"),
+                    data + b"#batch,seen,99,supplied\n"):
+            n = "codex.000001.%s.csv" % sb.sha(bad)[:12]
+            with self.assertRaisesRegex(ValueError, "batch metadata"):
+                sb.decode(n, bad)
+            self.assertEqual(sb.seen_of(bad, n), 0)
+        # P71 uses the same CSV parser for both reads, including ordinary CSV quoting.
+        quoted = data.replace(b"#batch,written_at,", b'"#batch",written_at,')
+        n = "codex.000001.%s.csv" % sb.sha(quoted)[:12]
+        self.assertEqual(sb.decode(n, quoted)[0], sb.decode(name, data)[0])
+        self.assertEqual(sb.seen_of(quoted, n), 1)
+
+    def test_a_started_claim_runs_without_a_shell(self):
+        bus, c = new_bus()
+        w = sb.post_work(bus, "will", "x; touch /tmp/pwned `id` $(id)", "box:beast", written_at=c.at(1), tier="premium")
+        sb.change(bus, "beast-claude", w, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=c.at(2))
+        c.at(3)
+        sb.tick(bus, "steward", now=c.t)
+        c.at(5)
+        with mock.patch("subprocess.Popen") as popen:
+            r = sb.tick(bus, "beast-claude", run="agent --task \"the work\"", now=c.t)
+        self.assertIn("started " + w, r["did"])
+        args, kw = popen.call_args
+        if os.name != "nt":
+            self.assertEqual(args[0], ["agent", "--task", "the work"])
+            self.assertFalse(kw.get("shell"))
+        self.assertFalse(set("`$;&|<>^%!\"") & set(kw["env"]["SWITCHBOARD_TITLE"]))
+        self.assertIn("touch /tmp/pwned", kw["env"]["SWITCHBOARD_TITLE"])
 
 
 class History(unittest.TestCase):

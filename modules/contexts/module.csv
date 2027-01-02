@@ -1,0 +1,15 @@
+key,value
+id,contexts
+version,0.1.0
+kind,pack
+title,Context packages
+for,"One small package per context (a field, a role, a setting): its own detector rows, its sample data, and an optional binding to a Derpish pack, so a router can load the right context without the core holding any field's words"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+tests,python modules/savant/context/test_context.py
+status_design,proposed
+status_source,first pass
+status_run,"29 packages (25 bound to Derpish Dialect packs, 2 variants, 2 with no Derpish); router reads 2.3% of the bytes the bound packs hold; not yet scored on a blind ask set"

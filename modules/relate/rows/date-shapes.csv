@@ -1,0 +1,7 @@
+shape,format,why
+9999-99-99,%Y-%m-%d,"ISO day, the house format"
+99999999,%Y%m%d,"Compact day, as HL7 and the CMS risk file send it"
+999999999999,%Y%m%d%H%M,"HL7 timestamp to the minute"
+9999-99-99A99:99:99,%Y-%m-%dT%H:%M:%S,"ISO timestamp"
+9999-99-99A99:99,%Y-%m-%dT%H:%M,"ISO timestamp to the minute"
+99/99/9999,%m/%d/%Y,"US day, the format a feed switched to midstream"

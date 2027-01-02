@@ -1,0 +1,54 @@
+dataset,field,kind,label,unit,about,source_field,agg
+wd-country,country,dim,Country,,The country's name as Gapminder writes it; the key every other table meets on,geo.name,
+wd-country,iso3,label,ISO code,,Three-letter ISO 3166 code,geo.iso3166_1_alpha3,
+wd-country,region,dim,Region,,"Gapminder's four world regions: Africa, Americas, Asia, Europe",geo.world_4region,
+wd-country,region_6,dim,Region (six),,Gapminder's six regions (the World Bank's split),geo.world_6region,
+wd-country,subregion,dim,Subregion,,UN geoscheme subregion,mledoze.subregion,
+wd-country,income_group,dim,Income group,,World Bank income group,geo.income_groups,
+wd-country,sea,dim,Sea access,,Landlocked or with a coastline,geo.landlocked,
+wd-country,main_religion,dim,Main religion (2008),,Largest religion in 2008,geo.main_religion_2008,
+wd-country,bloc,dim,Bloc,,"OECD member, G77 member, or neither",geo.g77_and_oecd_countries,
+wd-country,un_member,dim,UN member,,Whether the country is a UN member state,geo.un_state,
+wd-country,latitude,geo,Latitude,degrees,Rough centre of the country,geo.latitude,mean
+wd-country,longitude,geo,Longitude,degrees,Rough centre of the country,geo.longitude,mean
+wd-country,area_km2,measure,Area,km²,Land and water area,mledoze.area,sum
+wd-country,neighbours,measure,Land neighbours,countries,How many kept countries it shares a land border with,mledoze.borders (counted),sum
+wd-country,population_now,measure,Population now,people,Population in the latest observed year,fasttrack:pop,sum
+wd-country,life_expectancy_now,measure,Life expectancy now,years,Life expectancy in the latest observed year,fasttrack:lex,mean
+wd-country,income_now,measure,Income per person now,PPP $ (2021),GDP per person in the latest observed year,fasttrack:gdp_pcap,mean
+wd-year,country,dim,Country,,The country (meets wd-country),geo.name,
+wd-year,year,time,Year,,Calendar year,time,
+wd-year,decade,time,Decade,,The year's decade,(built),
+wd-year,region,dim,Region,,"The country's world region, carried from World: countries so a year can be coloured by it",geo.world_4region (via wd-country),
+wd-year,income_group,dim,Income group,,"The country's income group today, carried from World: countries",geo.income_groups (via wd-country),
+wd-facts,country,dim,Country,,The country (meets wd-country),geo.name,
+wd-facts,indicator,dim,Series,,Which of the 116 series this row is about (meets wd-indicators),concepts.name,
+wd-facts,topic,dim,Topic,,The series' topic in Fast Track's tag tree,tags.name,
+wd-facts,topic_group,dim,Topic group,,The topic's parent in the tag tree,tags.parent,
+wd-facts,as_of,time,As of,,The latest year this country reports this series (up to 2025),max(time),
+wd-facts,value,measure,Value,,The latest observed value (units differ by series: filter to one series before adding up),datapoints,mean
+wd-facts,value_then,measure,Value in 2000,,The value in 2000 when reported,datapoints,mean
+wd-facts,since,time,Reported since,,The first year from 1960 this country reports this series,min(time),
+wd-facts,change,measure,Change since first reported,,Latest value minus the first observed value (from 1960 on),(built),mean
+wd-facts,percentile,measure,Percentile,,"Where the latest value sits among reporting countries: 0 lowest, 100 highest",(built),mean
+wd-facts,band,dim,Band,,"Top fifth, middle or bottom fifth of reporting countries",(built),
+wd-facts,unit,label,Unit,,The series' unit,indicators.csv unit,
+wd-indicators,indicator,dim,Series,,The series' name,concepts.name,
+wd-indicators,concept,label,Fast Track id,,The series' id in Fast Track,concepts.concept,
+wd-indicators,topic_group,dim,Topic group,,Top of Fast Track's tag tree,tags.parent,
+wd-indicators,topic,dim,Topic,,The series' first tag,tags.name,
+wd-indicators,unit,dim,Unit,,What one unit of the series is,concepts.unit,
+wd-indicators,where_used,dim,Where used,,Whether it is also a column of the yearly table,indicators.csv star,
+wd-indicators,countries,measure,Countries reporting,countries,How many kept countries have at least one observed value,(built),sum
+wd-indicators,first_year,measure,First year,,Earliest observed year from 1960,(built),min
+wd-indicators,last_year,measure,Last year,,Latest observed year up to 2025,(built),max
+wd-indicators,meaning,label,Meaning,,Fast Track's description of the series,concepts.description,
+wd-indicators,source_url,label,Source page,,Gapminder's page for the series,concepts.source_url,
+wd-borders,country,dim,Country,,One side of the border (meets wd-country),geo.name,
+wd-borders,neighbour,dim,Neighbour,,The other side of the border (meets wd-country as a second role),mledoze.borders,
+wd-borders,region,dim,Region,,The country's region,geo.world_4region,
+wd-borders,neighbour_region,dim,Neighbour's region,,The neighbour's region,geo.world_4region,
+wd-borders,crossing,dim,Crossing,,Whether the border stays inside one region,mledoze.borders + geo.world_4region (derived),
+wd-borders,borders,measure,Borders,borders,One per border side (add up to count them),(built),sum
+wd-borders,life_gap,measure,Life expectancy gap,years,Country's life expectancy minus the neighbour's today,mledoze.borders + fasttrack:lex (derived),mean
+wd-borders,income_ratio,measure,Income ratio,times,Country's income per person divided by the neighbour's today,mledoze.borders + fasttrack:gdp_pcap (derived),mean

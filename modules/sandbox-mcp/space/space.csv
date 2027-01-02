@@ -13,6 +13,7 @@ asks_per_minute,6,"Per visitor address, for the model only. Studio falls back to
 studio_provider,site|custom,"The ask box row a first visit starts on: the first of these that the page has (site = ""This site's model"", from PR 384; custom = any OpenAI-compatible server)."
 studio_model,qwen3-1.7b,The name the ask box shows; llama-server answers with the one model it has.
 space_id,FreeWilliam/derpybase-sandbox,"Where the deploy workflow (space-deploy.yml) pushes on every merge to master that touches what the Space ships."
+front,_apps/_entry/index.html|all.html|guide.json|guide.txt,"The Space's front door: the same house front page as the site (one screen, a room per part, live demos inside), with the long entry page beside it as all.html, staged by site/build_site.py --apps-only with the walkthrough files. Served at / and /index.html; Studio stays at /studio.html. Without the staged copy (a plain checkout), / serves Studio as before."
 pages,pipeline.html|explain.html|architecture.html|tall_table.html,"Studio's other pages, served beside it so its links (The whole road, How it works) open here. Each must also be in the Dockerfile's COPY."
 mirror,yes,"The Space holds exactly what this upload stages: a file we stop shipping is deleted there too."
 squash_history,yes,"Before and after each upload the Space is squashed to one commit (before, because a full Space refuses the upload itself). Hugging Face caps a free Space at 1 GB, and every upload's old files used to count against it (the 12-28 deploy stopped on ""Storage limit reached"")."
@@ -27,3 +28,7 @@ v1_hosts,freewilliam-derpybase-sandbox.hf.space|localhost|127.0.0.1,"The names a
 v1_max_stops,4,"Most stop strings a chat request may carry (PR 103 recheck B05)."
 v1_formats,text|json_object,"The response_format types passed to the model (PR 103 recheck B05). Others, such as a full JSON schema, are refused."
 v1_max_stop_chars,32,"Longest stop string a chat request may carry; an empty one is refused too (PR 103 recheck round 2)."
+model_workers,1,"Asks the model answers at once (llama-server -np). A 2 vCPU box answers one plan at a time; more slots would only split the CPU and the context (audit3 CW-P2-2)."
+model_queue,4,"Asks that may wait for the model beyond those; any more are told the model is busy (503) and Studio's fallbacks plan them, so threads never pile up on llama-server."
+model_wait_seconds,90,"How long a waiting ask waits before it is told the model is busy. Studio stops waiting for its chosen AI at 90 s (byom.js LIMITS.chosen)."
+thinking,off,"Off sets the server reasoning budget to zero and disables thinking in every chat template. On leaves both settings to the server."

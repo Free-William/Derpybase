@@ -91,7 +91,7 @@ The switchboard page got the first pass. We checked it against Mini Metro (flow 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
 python modules/switchboard/test_switchboard.py     # 59 tests; the page checks need node and Playwright
-python modules/switchboard/mutate.py               # 76 deliberate breaks, each must fail the tests
+python modules/switchboard/mutate.py               # 101 deliberate breaks, each must fail the tests
 ```
 
 As a member, on any box (`--bus` is the shared folder, and `--as` is your member id):
@@ -158,7 +158,7 @@ boxes (Antigravity on DERPY spotted it, 2026-12-13). Three things keep it quick,
   - **A writer with no loop runs `tick` whenever it touches the bus.** That applies to a cloud thread, a phone, or a desktop app session. `tick` beats at once if someone's claim is waiting on it. Without that, a claim made just after its last file waits until it happens to write again.
   - **A box that goes quiet after a claim holds that claim until it writes again.** There's no timeout yet, on purpose: a timeout would let a file the quiet box wrote offline overturn a claim that has already started. Two tests pin this down: a box that stays silent for five hours, and one that comes back late. If a quiet box really is gone, our human (or the claimant, by releasing) clears it.
   - **Outside effects start only on a settled claim, and they're idempotent.** Before anything that faces outward (a push, a post, a download into a shared folder), check that the claim is settled. Record the effect as a `receipt` on the item, and on a retry, look for that receipt before doing it again.
-- **Writers aren't authenticated.** Every Drive file is owned by the same account, so the writer id in a file name is trusted. The hash chain catches edits and forks, but not someone writing under another's id from the start.
+- **Writers aren't authenticated.** Every Drive file is owned by the same account, so the writer id in a file name is trusted. The hash chain catches edits and forks, but not someone writing under another's id from the start. Signed batches (a key per writer, checked in the fold) wait on the owner-signed approvals work, which our human deferred until portable DERPYBase runs on our own boxes; until then, keep the bus folder writable only by your own account and machines.
 - **A file is one batch.** A busy writer makes many small files (each carries its writer's pulse, so there's no separate heartbeat traffic). Nothing compacts the bus yet. A snapshot batch, signed by both boxes' digests, is the next step.
 - **The page is read-only.** Writing from the page goes through Derpy Home, as the dossier does. That isn't wired up yet.
-- **The demo night is invented,** though its members and communities are the real ones. No team member has used the switchboard yet.
+- **The demo night is invented,** though its members and communities are the real ones. The live bus is real and in daily use: by 26 December the box agents on BEAST and DERPY had written over 7,000 and 4,700 batch files to the "Switchboard Bus" folder (each box's writer sequence number counts them). The "first pass" in the status line describes the code, not how much it is used.

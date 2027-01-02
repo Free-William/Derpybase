@@ -418,5 +418,79 @@ class Consult(unittest.TestCase):
             self.assertIn(frag, bad)
 
 
+class AddingChange(unittest.TestCase):
+    def test_steps_follow_checks_and_preserve_other_sections(self):
+        with open(os.path.join(pl.HERE, 'README.md'), encoding='utf-8') as fh:
+            doc = fh.read()
+        section = doc.split('## Adding a change\n')[1].split('The log is append-only')[0]
+        for name in ('consult.csv', 'C08', 'latest.md', 'catch-up.csv'):
+            self.assertIn(name, section)
+        self.assertEqual(pl.with_steps(doc.replace('consult.csv', 'wrong', 1)), doc)
+        self.assertEqual(pl.with_steps(doc + 'tail'), doc + 'tail')
+
+
+
+class C57RouterHardening(unittest.TestCase):
+    TREE = {
+        "any": {"id": "any", "parent": "", "cues": "", "paths": "", "instead_of": ""},
+        "build": {"id": "build", "parent": "any", "cues": "build*", "paths": "*.py|modules/*", "instead_of": ""},
+        "ux": {"id": "ux", "parent": "build", "cues": "panel*|menu*", "paths": "*.html|apps/*", "instead_of": ""},
+        "write": {"id": "write", "parent": "any", "cues": "readme", "paths": "*.md", "instead_of": ""},
+        "showcase": {"id": "showcase", "parent": "build|write", "cues": "clip*|screenshot*", "paths": "*.png|*.gif", "instead_of": "ux"},
+    }
+    ROWS = [
+        {"rule": "S1", "tier": "spine", "when": "any", "check": ""},
+        {"rule": "B1", "tier": "consult", "when": "build", "check": ""},
+        {"rule": "X1", "tier": "consult", "when": "ux", "check": "run:python x.py"},
+        {"rule": "X2", "tier": "consult", "when": "ux", "check": "run:python x.py"},
+        {"rule": "W1", "tier": "consult", "when": "write", "check": ""},
+    ]
+
+    def test_for_normalizes_whitespace_and_case(self):
+        b = pl.brief([" UX ", "Write"], "", self.TREE, self.ROWS, {})
+        self.assertIn("ux", b["situations"])
+        self.assertIn("write", b["situations"])
+
+    def test_brief_deduplicates_checks(self):
+        b = pl.brief(["ux"], "", self.TREE, self.ROWS, {})
+        self.assertEqual([chk for _, chk in b["checks"]], ["run:python x.py"])
+
+    def test_brief_accepts_files_and_normalizes_windows_slashes(self):
+        b = pl.brief((), "", self.TREE, self.ROWS, {}, files=["apps\\studio\\panel.jsx"])
+        self.assertIn("ux", b["situations"])
+        self.assertIn("X1", b["pulled"])
+
+    def test_path_situations_never_drops_ux_when_png_also_changed(self):
+        hits = pl.path_situations(["apps/studio/index.html", "apps/studio/screenshot.png"], self.TREE)
+        self.assertIn("ux", hits)
+        self.assertIn("showcase", hits)
+
+    def test_consult_problems_catches_c57_structural_seams(self):
+        bad_instead = dict(self.TREE, showcase=dict(self.TREE["showcase"], instead_of="ghost"))
+        self.assertTrue(any("instead_of" in m for m in pl.consult_problems(self.ROWS, bad_instead, {}, budget=5000)))
+
+        cyc = dict(self.TREE,
+                   ux=dict(self.TREE["ux"], parent="showcase"),
+                   showcase=dict(self.TREE["showcase"], parent="ux"))
+        self.assertTrue(any("cycle" in m for m in pl.consult_problems(self.ROWS, cyc, {}, budget=5000)))
+
+        stealth = [dict(r) for r in self.ROWS]
+        stealth[1]["when"] = "any"
+        self.assertTrue(any("when='any'" in m or "stealth" in m for m in pl.consult_problems(stealth, self.TREE, {}, budget=5000)))
+
+        bad_spine = [dict(r) for r in self.ROWS]
+        bad_spine[0]["when"] = "ux"
+        self.assertTrue(any("spine" in m and "any" in m for m in pl.consult_problems(bad_spine, self.TREE, {}, budget=5000)))
+
+        dead = dict(self.TREE, hollow={"id": "hollow", "parent": "any", "cues": "", "paths": "", "instead_of": ""})
+        self.assertTrue(any("hollow" in m for m in pl.consult_problems(self.ROWS, dead, {}, budget=5000)))
+
+    def test_committed_p70_scoped_to_ux_not_build(self):
+        crows = {c["rule"]: c for c in pl.consult_rows()}
+        self.assertEqual(crows["P70"]["when"], "ux")
+        b = pl.brief(["build"], "")
+        self.assertNotIn("P70", b["pulled"])
+
+
 if __name__ == "__main__":
     unittest.main()

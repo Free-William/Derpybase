@@ -6,7 +6,7 @@ Power BI and Tableau: what Studio exports, and modules that work on the Tableau 
 
 ## See what survives, before you export
 
-<img src="../images/flex-motion-what-survives.gif" width="720" alt="Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
+<img src="../images/flex-motion-what-survives.gif" width="720" alt="Picking Power BI or Tableau shows which of Studio&#x27;s cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
 **Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
@@ -66,7 +66,7 @@ Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modul
 
 ## Your Tableau or Power BI layer in, a better one and a dashboard out
 
-<img src="../images/bi-your-layer.gif" width="720" alt="A team's own Tableau data source is imported and first shown as Tableau shows it: its data pane with numbered captions, flat folders and database names, beside what a field carries there and in ours. One press makes it ours: each name flies into our semantic layer, where every field gains a readable caption over its kept Tableau name, a description, its folder, the table and column it comes from, its values and a built-in chart of them, beside a graph of the model. Then the plain rules and the LLM's fills are taken, a field is renamed in place, three native sheets go on a dashboard, and a .twbx is saved.">
+<img src="../images/bi-your-layer.gif" width="720" alt="A team&#x27;s own Tableau data source is imported and first shown as Tableau shows it: its data pane with numbered captions, flat folders and database names, beside what a field carries there and in ours. One press makes it ours: each name flies into our semantic layer, where every field gains a readable caption over its kept Tableau name, a description, its folder, the table and column it comes from, its values and a built-in chart of them, beside a graph of the model. Then the plain rules and the LLM&#x27;s fills are taken, a field is renamed in place, three native sheets go on a dashboard, and a .twbx is saved.">
 
 **A team's own Tableau data source is imported and first shown as Tableau shows it: its data pane with numbered captions, flat folders and database names, beside what a field carries there and in ours. One press makes it ours: each name flies into our semantic layer, where every field gains a readable caption over its kept Tableau name, a description, its folder, the table and column it comes from, its values and a built-in chart of them, beside a graph of the model. Then the plain rules and the LLM's fills are taken, a field is renamed in place, three native sheets go on a dashboard, and a .twbx is saved.**
 

@@ -33,6 +33,31 @@
       var bad = c.id === 'software_gl', on = bad ? !v : !!v, ch = h('span', 'eng-cap' + (on ? ' on' : '') + (bad && v ? ' warn' : ''), (bad ? (v ? 'GPU is software' : 'Real GPU') : c.label), chips);
       ch.title = c.why + (E.why[c.id] ? ' Here: ' + E.why[c.id] + '.' : ''); ch.setAttribute('role', 'note');
     });
+    /* the video card: who has it (rows/share.csv; modules/gpu-share picks it from the machine, or the person here) */
+    var cardBox = h('div', 'eng-card', null, wrap), cr = E.card.row;
+    h('b', null, 'Video card', cardBox);
+    var cardStatus = h('small', 'eng-why', cr ? cr.why : 'Studio uses the card first. If a local AI or a game needs it, pick who has it, and Studio\'s answers stay the same.', cardBox);
+    cardStatus.setAttribute('aria-live', 'polite');
+    var cseg = h('div', 'eng-seg', null, cardBox); cseg.setAttribute('role', 'radiogroup'); cseg.setAttribute('aria-label', 'Who has the video card');
+    /* a radiogroup the WAI-ARIA way: one tab stop (the chosen mode), arrow keys move and choose, focus survives the redraw */
+    var cmodes = [{ mode: '', label: 'Auto (Studio first)', why: 'GPU first, unless a mode is set' }].concat(E.shareModes());
+    var pickCard = function (mode) {
+      E.share(mode); cue('toggle'); render(host, o);
+      var allBtns = Array.prototype.slice.call(host.querySelectorAll('.eng-card .eng-opt'));
+      var nb = allBtns.filter(function (x) { return x.dataset && x.dataset.mode === mode; })[0];
+      if (nb) nb.focus();
+      if (o.onChange) o.onChange('card', mode);
+    };
+    cmodes.forEach(function (m, i) {
+      var on = (E.card.mode || '') === m.mode, b = h('button', 'eng-opt' + (on ? ' on' : ''), m.label, cseg); b.type = 'button';
+      b.dataset.mode = m.mode; b.tabIndex = on ? 0 : -1;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.title = m.why;
+      b.addEventListener('click', function () { pickCard(m.mode); });
+      b.addEventListener('keydown', function (ev) {
+        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key], to = ev.key === 'Home' ? 0 : ev.key === 'End' ? cmodes.length - 1 : step ? (i + step + cmodes.length) % cmodes.length : -1;
+        if (to < 0) return; ev.preventDefault(); pickCard(cmodes[to].mode);
+      });
+    });
     var jobs = h('div', 'eng-jobs', null, wrap);
     E.summary().forEach(function (j) {
       var meta = JOB[j.job] || { label: j.job, icon: '•', about: '' }, row = h('section', 'eng-job', null, jobs); row.dataset.job = j.job;
@@ -42,12 +67,30 @@
       h('small', 'eng-why', j.why, tx); row.title = meta.about;
       var seg = h('div', 'eng-seg', null, row); seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', meta.label + ': engine');
       var auto = !E.picks[j.job];
-      [{ engine: '', label: 'Auto (best)', ok: true, what: 'Let the device and the last race decide' }].concat(j.options).forEach(function (x) {
-        var b = h('button', 'eng-opt' + ((x.engine ? x.picked : auto) ? ' on' : ''), x.label, seg); b.type = 'button';
-        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', (x.engine ? x.picked : auto) ? 'true' : 'false');
+      var jopts = [{ engine: '', label: 'Auto (best)', ok: true, what: 'Let the device and the last race decide' }].concat(j.options);
+      var pickJob = function (eng) {
+        E.pick(j.job, eng || null); cue('toggle'); render(host, o);
+        var jbtns = Array.prototype.slice.call(host.querySelectorAll('.eng-job[data-job="' + j.job + '"] .eng-opt'));
+        var jb = jbtns.filter(function (el) { return el.dataset && el.dataset.engine === eng; })[0];
+        if (jb) jb.focus();
+        if (o.onChange) o.onChange(j.job, eng);
+      };
+      jopts.forEach(function (x, ji) {
+        var on = x.engine ? x.picked : auto;
+        var b = h('button', 'eng-opt' + (on ? ' on' : ''), x.label, seg); b.type = 'button';
+        b.dataset.engine = x.engine; b.tabIndex = on ? 0 : -1;
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false');
         b.title = (x.what || '') + (x.source ? ' · from ' + x.source : '') + (x.why ? ' · ' + x.why : '');
         if (!x.ok) { b.disabled = true; h('i', null, x.why, b); }
-        b.addEventListener('click', function () { E.pick(j.job, x.engine || null); cue('toggle'); render(host, o); if (o.onChange) o.onChange(j.job, x.engine); });
+        b.addEventListener('click', function () { pickJob(x.engine); });
+        b.addEventListener('keydown', function (ev) {
+          var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+          if (ev.key !== 'Home' && ev.key !== 'End' && !step) return;
+          var enabled = jopts.map(function (opt, idx) { return opt.ok ? idx : -1; }).filter(function (idx) { return idx >= 0; });
+          if (!enabled.length) return;
+          var pos = enabled.indexOf(ji), to = ev.key === 'Home' ? enabled[0] : ev.key === 'End' ? enabled[enabled.length - 1] : enabled[(pos + step + enabled.length) % enabled.length];
+          ev.preventDefault(); pickJob(jopts[to].engine);
+        });
       });
     });
     if (o.race) {
@@ -85,8 +128,12 @@
     var c = h('button', 'eng-chip', null, host); c.type = 'button'; c.setAttribute('aria-label', 'Engines: what answers this view and why');
     function paint() {
       var last = E.log[E.log.length - 1], all = E.summary(), t = all[0];
-      c.textContent = ''; h('b', null, '⚡', c); h('span', null, (last && Date.now() - last.t < 4000 ? ((E.engines(last.job).filter(function (x) { return x.engine === last.engine; })[0] || {}).label || last.engine) + (last.ms ? ' · ' + fmtMs(last.ms) : '') : t.label), c);
-      c.title = 'Adding up: ' + t.label + ' (' + t.why + '). Drawing: ' + all[1].label + '. Click for every engine.';
+      var aside = E.card && E.card.aside && (E.card.aside.webgpu || E.card.aside.webgl2);
+      var cardTag = aside && E.card.row ? ' · ' + E.card.row.label : '';
+      var lastRow = last && last.job !== 'card' && Date.now() - last.t < 4000 ? (E.engines(last.job).filter(function (x) { return x.engine === last.engine; })[0] || null) : null;
+      var baseText = lastRow ? lastRow.label + (last.ms ? ' · ' + fmtMs(last.ms) : '') : t.label;
+      c.textContent = ''; h('b', null, '⚡', c); h('span', null, baseText + cardTag, c);
+      c.title = 'Adding up: ' + t.label + ' (' + t.why + '). Drawing: ' + all[1].label + (aside && E.card.row ? '. Video card: ' + E.card.row.label + ' (GPU set aside).' : '.') + ' Click for every engine.';
     }
     E.on(function (what) { paint(); if (what === 'log') { c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); } });
     c.addEventListener('click', function () { cue('open'); onOpen(); });

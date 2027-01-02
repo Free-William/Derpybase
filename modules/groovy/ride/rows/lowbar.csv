@@ -1,0 +1,49 @@
+bar,area,name,antigravity,ours,our_feature,gap
+F01,Transport,"Play, stop, return to zero and a bar:beat readout",built,built,f01|f03,
+F02,Transport,Typed tempo and tap tempo,built,built,f02|f07,
+F03,Transport,Cycle a chosen bar range,built,built,f05,
+F04,Transport,Song or pattern mode toggle,built,partial,f19,"The launcher loops scenes, but there is no one-press 'loop just this pattern' switch"
+F05,Transport,Metronome click,built,built,f06,
+F06,Transport,Global swing with a per-track opt-out,built,partial,f09,"Swing and grooves are global; no track can opt out (the kick cannot stay straight)"
+F07,Transport,Seeded humanize (timing and velocity),built,held,,No humanize
+F08,Transport,Time signature change mid-song,held,held,f12,"Four meters, but one for the whole song"
+F09,Arrangement,Pattern clips on a multi-track timeline,built,built,f13|f15,
+F10,Arrangement,"Split a clip at the playhead, duplicate, mute, delete",built,partial,f15|f78,"Move, stretch, Alt-drag copy and add are built; no split at the playhead and no per-clip mute"
+F11,Arrangement,Add a clip on any lane,built,built,f15,
+F12,Arrangement,Song overview minimap,built,partial,f67,"The whole-song waveform seeks and shows markers, but not where the clips are"
+F13,Arrangement,"Track mute, solo, record-arm and colour",built,partial,f52|f17,No record-arm per track
+F14,Arrangement,Audio recording and comping,held,partial,f72,"2 seconds from the microphone into the sampler; no audio regions or takes"
+F15,Arrangement,Marquee-select several clips and move them together,partial,held,,One clip at a time
+F16,Step sequencer,Drag to paint steps,built,partial,f24,"Click toggles one step; dragging does not paint"
+F17,Step sequencer,"Per-step lanes for velocity, pitch, gate, chance and ratchet",built,partial,f91|f25,"Chance and ratchet by right-click and Alt-click, velocity by wheel; no lanes you can draw on, no gate or pitch lane"
+F18,Step sequencer,"Pattern ops: new, duplicate, clear, fill, shift, random",built,held,,No pattern operations
+F19,Step sequencer,Euclidean rhythm generator,built,held,,None
+F20,Piano roll,"Draw, move, resize and delete notes",built,partial,f23,"Click adds and removes; notes cannot be dragged or resized"
+F21,Piano roll,Scale guide on the rows,built,built,f23|f91,In-key rows are tinted and new notes snap to song.key
+F22,Piano roll,Velocity stalks under the notes,built,partial,f25,"Wheel on a note; no stalk lane"
+F23,Piano roll,Chord stamp into the roll,built,partial,f27,"Chord pads play in key and record while recording; no stamp tool in the roll"
+F24,Piano roll,Bake an arpeggio into note rows,built,partial,f28,"The arp plays live, seeded; it is not written back as rows"
+F25,Piano roll,Pitch-bend and mod-wheel lanes,held,partial,f43,"Bend and vibrato play live; no lanes that record them"
+F26,Piano roll,Typing keyboard and clickable keyboard,built,built,f41|f42,
+F27,Instruments,Subtractive synth with every dial as a row,built,built,f35|f93,
+F28,Instruments,Additive partial recipes,built,built,f93,Wavetables and the vox sample are rows of harmonics
+F29,Instruments,Draggable ADSR envelope,built,built,f36,
+F30,Instruments,Filter response curve and oscilloscope,built,partial,f63|f50,"Scope and a drawn EQ curve, but no synth filter curve"
+F31,Instruments,VST3 / AU plugin hosting,held,held,f47,Impossible in a browser for both
+F32,Instruments,Import your own samples and slice them,held,built,f39|f88,Drop a file or record; equal slices
+F33,Mixer,"Strips with fader, pan, mute and solo",built,built,f48|f51|f52,"7 strips here, 13 there"
+F34,Mixer,Three-band EQ per strip,built,built,f49,
+F35,Mixer,Group buses and effect sends,built,built,f53|f96,
+F36,Mixer,Insert effect chains with bypass,built,built,f62|f97,
+F37,Mixer,"Live meters, spectrum and limiter reduction",built,built,f56|f64|f54,
+F38,Mixer,Sidechain ducking from the kick,partial,built,f60,
+F39,Routing,Signal-flow graph you can patch by dragging,built,partial,f59,"A routing grid of toggles; no node graph, no dragging to patch"
+F40,Routing,Routing can never loop back on itself,built,built,f59,"Built by design: buses are fixed, so no route can form a loop"
+F41,Automation,Breakpoint automation heard live and in the render,built,built,f30|f11,
+F42,Automation,"Add, drag and delete breakpoints on the timeline",built,partial,f31,"Click adds and removes; points cannot be dragged"
+F43,Data and files,Offline WAV render,built,built,f69,
+F44,Data and files,Standard MIDI file export,built,built,f70,
+F45,Data and files,CSV bundle export and import,built,partial,f71,"One JSON file of the rows; not CSV files that round-trip"
+F46,Data and files,"Row lens, A/B mix snapshots with row diffs, replay from empty",built,partial,f75,"Hover names the row; the walkthrough replays rows from a base; no A/B snapshots or diff view"
+F47,UX and reach,"Shortcut sheet, several WCAG AA themes, reduced motion",built,partial,f76|f77,"Two looks, reduced motion, keys on every dial; no ? sheet and no high-contrast look"
+F48,UX and reach,Hardware MIDI controller input,held,built,f83,Web MIDI notes and Learn

@@ -19,6 +19,18 @@ class Ride(unittest.TestCase):
             out = pathlib.Path(t) / 'p.html'; r = build(HERE, '--out', str(out)); self.assertEqual(r.returncode, 0, r.stdout)
             self.assertEqual(out.read_text(encoding='utf-8'), (HERE / 'groovy-daw.html').read_text(encoding='utf-8'), 'rebuild groovy-daw.html: python3 build.py')
 
+    def test_low_bar_rows(self):
+        """Antigravity's blind build is the low bar (our human, 01-02): lowbar.csv scores each of its 48 features for both builds."""
+        import collections
+        rows = list(csv.DictReader(open(HERE / 'rows' / 'lowbar.csv', encoding='utf-8')))
+        feats = {r['feature'] for r in csv.DictReader(open(HERE / 'rows' / 'features.csv', encoding='utf-8'))}
+        self.assertEqual([r['bar'] for r in rows], [f'F{i:02d}' for i in range(1, 49)])
+        self.assertEqual(collections.Counter(r['antigravity'] for r in rows), {'built': 40, 'partial': 2, 'held': 6}, 'must match its scorecard')
+        for r in rows:
+            self.assertIn(r['ours'], ('built', 'partial', 'held'), r['bar'])
+            for f in filter(None, r['our_feature'].split('|')): self.assertIn(f, feats, r['bar'])
+            if r['ours'] != 'built' and r['ours'] != r['antigravity']: self.assertTrue(r['gap'], f"{r['bar']}: say what is missing")
+
     def test_bad_rows_are_refused(self):
         for table, find, put in [('song.csv', 'tempo,86', 'tempo,-60'), ('notes.csv', 'd1,0,1,36,110,1,1', 'd1,0,1,x,110,1,1'),
                                  ('tracks.csv', 'bass,Bass', 'bass,Bass, the low one')]:

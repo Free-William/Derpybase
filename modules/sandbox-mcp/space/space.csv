@@ -31,4 +31,7 @@ v1_max_stop_chars,32,"Longest stop string a chat request may carry; an empty one
 model_workers,1,"Asks the model answers at once (llama-server -np). A 2 vCPU box answers one plan at a time; more slots would only split the CPU and the context (audit3 CW-P2-2)."
 model_queue,4,"Asks that may wait for the model beyond those; any more are told the model is busy (503) and Studio's fallbacks plan them, so threads never pile up on llama-server."
 model_wait_seconds,90,"How long a waiting ask waits before it is told the model is busy. Studio stops waiting for its chosen AI at 90 s (byom.js LIMITS.chosen)."
+<<<<<<< Updated upstream
 thinking,off,"Off sets the server reasoning budget to zero and disables thinking in every chat template. On leaves both settings to the server."
+=======
+>>>>>>> Stashed changes

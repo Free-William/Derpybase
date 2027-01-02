@@ -1,0 +1,8 @@
+id,job,runs_on,cadence,findings_go_to,why
+S1,CI suites (every workflow),"edge, candidate, stable","every push; stable weekly (release.yml stress-stable)",the PR or the release's backports.csv,The same checks that guard master guard each frozen copy
+S2,cloud-agent trials (cloud-trials.yml),edge,weekly,master PRs,Trials chase new capability; they belong on edge
+S3,hostile reads with a second family (P37),candidate,once per candidate during the soak,backports.csv if release-class else master,A reader told bugs exist gives the frozen copy its hardest look
+S4,small-model bug hunters (PR 166),"edge, stable",weekly,backports.csv for stable finds else master,Cheap local models keep poking the version people actually run
+S5,box break rounds and bounties (P34 P35),edge,continuous,master PRs,Enhancement and challenge rounds never wait on a release
+S6,doc-truth and claims checks (tools/doc-truth),"edge, candidate",every push,the PR or backports.csv,Release notes and docs must say only what this version does
+S7,tasks sweep (tasks-sweep.yml),edge,daily,tasks log,Parked items wake on their condition whatever the release state

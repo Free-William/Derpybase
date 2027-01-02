@@ -1,5 +1,6 @@
 name: relay (your own AI chat on the demos) and bring your own AI
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/relay/**", "semantic-layer/ux/byom/**", "semantic-layer/ux/studio.html", "modules/sandbox-mcp/**", "site/entry.py", "site/entry/**", "site/index.html", ".github/workflows/relay.yml"]
   push:

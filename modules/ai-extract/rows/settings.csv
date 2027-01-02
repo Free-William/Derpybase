@@ -1,2 +1,5 @@
 key,value,why
 values_max,20,"A dimension with more distinct values than this is left out of S9: names of members and doctors don't belong in a reading budget"
+data_dir,snapshot/data,"The Gearwell tables these trials were sealed and scored on (400 robots, as on master 2027-01-02), gzipped. Studio's live layer moved to 201 robots and 21 tables (PR 277); re-seal truth and rerun trials before pointing this at semantic-layer/ux/suite/data"
+lite_dir,snapshot/lite,"The Gearwell lite suite rows (fields, relations, key flags, drill) that go with data_dir; the live ones are data/examples/gearwell/lite/rows/suite"
+data_ext,.gz,Suffix on each table file under data_dir

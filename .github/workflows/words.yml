@@ -1,5 +1,6 @@
 name: "words (Derpish: from plain-English steps to WebAssembly, drawn from rows)"
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   pull_request:
     paths: ["semantic-layer/ux/c62/**", "semantic-layer/ux/pagekit/**", "semantic-layer/ux/walk/**", "semantic-layer/ux/gate/**", "modules/terrain/rows/**", "semantic-layer/ux/words/**", "modules/derpish/findings/browser/programs.csv", "modules/derpish/findings/browser/steps.csv", "modules/derpish/findings/browser/busters.csv", "modules/derpish/findings/metal/**", ".github/workflows/words.yml"]
   push:

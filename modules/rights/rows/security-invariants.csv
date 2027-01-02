@@ -1,0 +1,16 @@
+id,category,key,value,enforced,why
+C104-R01,ident_fold,nfkc,yes,yes,Normalize Unicode width and compatibility forms before comparing logins or actor aliases
+C104-R02,ident_fold,strip_cf,yes,yes,Strip Unicode format (Cf) invisible characters such as zero-width spaces before comparing logins or actor aliases
+C104-R03,ident_fold,casefold,yes,yes,Case-fold logins and actor aliases so uppercase variants never bypass clash or four-eyes checks
+C104-R04,ident_fold,strip_ws,yes,yes,Collapse and strip surrounding whitespace so padded strings never bypass clash or four-eyes checks
+C104-R05,four_eyes_alias,principal_id,yes,yes,Match proposer source against the approver's folded principal identifier
+C104-R06,four_eyes_alias,rights.login,yes,yes,Match proposer source against any non-erased historical or current rights.login of the approver
+C104-R07,four_eyes_alias,acct.account,yes,yes,Match proposer source against any account entity (acct:*) belonging to the approver
+C104-R08,four_eyes_alias,acct.subject,yes,yes,Match proposer source against any non-erased signin: acct.subject belonging to the approver's accounts
+C104-R09,prefix_kind,user:,user,yes,A user: principal may only carry rights.kind=user
+C104-R10,prefix_kind,agent:,agent,yes,An agent: principal may only carry rights.kind=agent so ai_read cannot be bypassed
+C104-R11,prefix_kind,service:,service,yes,A service: principal may only carry rights.kind=service
+C104-R12,prefix_kind,grp:,group,yes,A grp: entity may only carry rights.kind=group
+C104-R13,tmdl_import,duplicate_role_policy,hold_all_occurrences,yes,When a TMDL file repeats a role name every occurrence fails closed as op=held with zero unheld allow rules
+C104-R14,tableau_export,require_unique_key,yes,yes,Refuse write_tableau before writing any file when key_attr collides across distinct rows of kind
+C104-R15,tableau_export,require_show_key_attr,yes,yes,Refuse write_tableau before writing any file when key_attr is a data attribute not shown to every exported principal

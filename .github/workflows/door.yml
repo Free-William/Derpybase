@@ -1,6 +1,7 @@
 # The little door (modules/door): Astra's challenge and its deliberate breaks, on Linux and on real Windows NTFS.
 name: door
 on:
+  workflow_dispatch:   # so a release candidate can run this suite (modules/releases)
   push:
     paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
   pull_request:

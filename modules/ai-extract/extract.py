@@ -15,9 +15,12 @@ import argparse, csv, hashlib, json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-LITE = os.path.join(ROOT, "data", "examples", "gearwell", "lite", "rows", "suite")
-DATA = os.path.join(ROOT, "semantic-layer", "ux", "suite", "data")
 OUT = os.path.join(HERE, "out")
+with open(os.path.join(HERE, "rows", "settings.csv"), newline="", encoding="utf-8") as _f:
+    _SET = {x["key"]: x["value"] for x in csv.DictReader(_f)}
+LITE = os.path.join(HERE, _SET["lite_dir"]) if "lite_dir" in _SET else os.path.join(ROOT, "data", "examples", "gearwell", "lite", "rows", "suite")
+DATA = os.path.join(HERE, _SET["data_dir"]) if "data_dir" in _SET else os.path.join(ROOT, "semantic-layer", "ux", "suite", "data")
+DATA_EXT = _SET.get("data_ext", "")   # rows/settings.csv: the sealed snapshot the trials were scored on
 
 
 def rows(path):
@@ -44,7 +47,7 @@ def connect():
     import duckdb
     c = duckdb.connect()
     for t in r("tables.csv"):
-        c.execute("CREATE VIEW %s AS SELECT * FROM read_csv_auto('%s')" % (t["view"], os.path.join(DATA, t["file"]).replace("'", "''")))
+        c.execute("CREATE VIEW %s AS SELECT * FROM read_csv_auto('%s')" % (t["view"], os.path.join(DATA, t["file"] + DATA_EXT).replace("'", "''")))
     return c
 
 

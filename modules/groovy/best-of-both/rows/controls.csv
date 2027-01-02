@@ -57,3 +57,6 @@ fx_dly_t,insert:delay,Echo,inserts,@insert,tone,knob,Tone,400,12000,10,Hz,log,,E
 fx_rev_s,insert:reverb,Room,inserts,@insert,seconds,knob,Size,0.3,5,0.1,s,lin,,Room decay duration,83
 fx_rev_d,insert:reverb,Room,inserts,@insert,damp,knob,Damp,0,1,0.01,,lin,,High-frequency room damping,84
 fx_lim_t,insert:limiter,Limiter,inserts,@insert,threshold,knob,Ceiling,-18,0,0.5,dB,lin,,Master peak limiter ceiling,85
+fx_dk_d,insert:duck,Kick Duck,inserts,@insert,depth,knob,Depth,0,0.95,0.01,,lin,,"best-of-both: how far the key track's hits dip this strip",86
+fx_dk_r,insert:duck,Kick Duck,inserts,@insert,release,knob,Release,0.02,1,0.01,s,lin,,best-of-both: how fast the strip breathes back after each hit,87
+sy_smp_sl,synth,Sampler,params,@selected_inst,slices,number,Slices,1,32,1,,lin,,best-of-both: equal slices the sample is cut into; a note picks slice (note mod slices),88

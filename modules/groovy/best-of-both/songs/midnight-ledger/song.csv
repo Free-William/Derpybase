@@ -1,0 +1,21 @@
+param,value,unit,about
+title,Midnight Ledger,,Original 16-bar demo track built entirely from CSV rows
+artist,Groovy Row Studio,,Composer credit stored as data
+bpm,118,bpm,Tempo in beats per minute; one step is a 16th note
+time_num,4,beats,Beats per bar (numerator)
+time_den,4,note,Beat unit (denominator)
+key,A,,Root tonic for piano roll scale guide
+scale,minor,,Scale overlay: minor|major|dorian|pentatonic|chromatic
+swing,56,%,50% is straight; higher delays odd 16th steps
+humanize,0.14,,Seeded micro-timing and velocity feel (0..1)
+seed,2026,,"Deterministic PRNG seed for humanize, chance, and noise"
+mode,song,,Playback mode: song (arrangement) or pattern (selected loop)
+loop,0,,1 loops between loop_start_bar and loop_end_bar
+loop_start_bar,9,bar,Cycle loop start bar (1-indexed inclusive)
+loop_end_bar,12,bar,Cycle loop end bar (1-indexed inclusive)
+master_volume,0.88,,Master output fader (0..1.5)
+metronome,0,,"Click track on/off (starts off, remembered per user)"
+sound_enabled,0,,Browser audio gate: always starts off until user enables
+snap,1/16,,Grid quantization snap: 1/4|1/8|1/16|1/32
+theme,studio-dark,,Visual theme: studio-dark|paper-light|high-contrast
+workspace_preset,hybrid,,Layout preset: hybrid|logic-split|fl-rack

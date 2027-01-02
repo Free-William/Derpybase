@@ -1,9 +1,13 @@
 pattern,name,steps,bars,color,about
-intro_pulse,Intro Pulse,16,1,#3b82f6,Filtered four-on-the-floor pulse with warm Am9 swell
-groove_a,Groove A,16,1,#10b981,"Main house groove: kick, snare, hats, syncopated Am-F bass & Rhodes"
-groove_b,Groove B,16,1,#06b6d4,Groove variation: C-G progression with melodic lead call
-break_float,Break Float,16,1,#8b5cf6,Breakdown without kick: lush chords and dreamy floating lead
-build_fill,Build & Fill,16,1,#f59e0b,Rising snare ratchets and clap turnaround into the drop
-drop_a,Drop Peak A,16,1,#ec4899,"High-energy chorus A: layered drums, octave bass, wide chords, lead hook"
-drop_b,Drop Peak B,16,1,#f43f5e,High-energy chorus B: answering lead melody and open-hat lift
-outro_fade,Outro Resolve,16,1,#64748b,Gentle stripped groove resolving on warm Am9 cadence
+d1,D1,16,1,#3b82f6,Ported from the ride's pattern d1
+d1x,D1X,16,1,#10b981,Ported from the ride's pattern d1x
+k1,K1,16,1,#06b6d4,Ported from the ride's pattern k1
+k2,K2,16,1,#8b5cf6,Ported from the ride's pattern k2
+k3,K3,16,1,#f59e0b,Ported from the ride's pattern k3
+k4,K4,16,1,#ec4899,Ported from the ride's pattern k4
+b1,B1,16,1,#f43f5e,Ported from the ride's pattern b1
+b2,B2,16,1,#64748b,Ported from the ride's pattern b2
+b3,B3,16,1,#22c55e,Ported from the ride's pattern b3
+b4,B4,16,1,#a855f7,Ported from the ride's pattern b4
+l1,L1,16,1,#eab308,Ported from the ride's pattern l1
+ch1,CH1,16,1,#14b8a6,Ported from the ride's pattern ch1

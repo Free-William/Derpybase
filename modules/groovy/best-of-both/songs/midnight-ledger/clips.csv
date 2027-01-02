@@ -1,0 +1,98 @@
+clip,track,pattern,start_bar,bars,offset_step,muted,label
+c01,kick,intro_pulse,1,2,0,0,Intro Kick
+c02,hat,intro_pulse,1,2,0,0,Intro Hat
+c03,chords,intro_pulse,1,2,0,0,Intro Am9
+c04,bass,intro_pulse,2,1,0,0,Bass Enter
+c05,kick,groove_a,3,1,0,0,Groove A1
+c06,snare,groove_a,3,1,0,0,Groove A1
+c07,hat,groove_a,3,1,0,0,Groove A1
+c08,perc,groove_a,3,1,0,0,Groove A1
+c09,bass,groove_a,3,1,0,0,Groove A1
+c10,chords,groove_a,3,1,0,0,Groove A1
+c11,kick,groove_b,4,1,0,0,Groove B1
+c12,snare,groove_b,4,1,0,0,Groove B1
+c13,hat,groove_b,4,1,0,0,Groove B1
+c14,perc,groove_b,4,1,0,0,Groove B1
+c15,bass,groove_b,4,1,0,0,Groove B1
+c16,chords,groove_b,4,1,0,0,Groove B1
+c17,clap,groove_b,4,1,0,0,Clap Accent
+c18,kick,groove_a,5,1,0,0,Groove A2
+c19,snare,groove_a,5,1,0,0,Groove A2
+c20,hat,groove_a,5,1,0,0,Groove A2
+c21,perc,groove_a,5,1,0,0,Groove A2
+c22,bass,groove_a,5,1,0,0,Groove A2
+c23,chords,groove_a,5,1,0,0,Groove A2
+c24,lead,groove_a,5,1,0,0,Lead Tease
+c25,kick,groove_b,6,1,0,0,Groove B2
+c26,snare,groove_b,6,1,0,0,Groove B2
+c27,hat,groove_b,6,1,0,0,Groove B2
+c28,perc,groove_b,6,1,0,0,Groove B2
+c29,bass,groove_b,6,1,0,0,Groove B2
+c30,chords,groove_b,6,1,0,0,Groove B2
+c31,clap,groove_b,6,1,0,0,Clap Accent
+c32,lead,groove_b,6,1,0,0,Lead Tease
+c33,hat,break_float,7,1,0,0,Breakdown
+c34,perc,break_float,7,1,0,0,Breakdown
+c35,chords,break_float,7,1,0,0,Breakdown
+c36,lead,break_float,7,1,0,0,Breakdown
+c37,kick,build_fill,8,1,0,0,Build Fill
+c38,snare,build_fill,8,1,0,0,Build Fill
+c39,clap,build_fill,8,1,0,0,Build Fill
+c40,hat,build_fill,8,1,0,0,Build Fill
+c41,bass,build_fill,8,1,0,0,Build Fill
+c42,chords,build_fill,8,1,0,0,Build Fill
+c43,lead,build_fill,8,1,0,0,Build Fill
+c44,kick,drop_a,9,1,0,0,Drop A
+c45,snare,drop_a,9,1,0,0,Drop A
+c46,clap,drop_a,9,1,0,0,Drop A
+c47,hat,drop_a,9,1,0,0,Drop A
+c48,perc,drop_a,9,1,0,0,Drop A
+c49,bass,drop_a,9,1,0,0,Drop A
+c50,chords,drop_a,9,1,0,0,Drop A
+c51,lead,drop_a,9,1,0,0,Drop A
+c52,kick,drop_b,10,1,0,0,Drop B
+c53,snare,drop_b,10,1,0,0,Drop B
+c54,clap,drop_b,10,1,0,0,Drop B
+c55,hat,drop_b,10,1,0,0,Drop B
+c56,perc,drop_b,10,1,0,0,Drop B
+c57,bass,drop_b,10,1,0,0,Drop B
+c58,chords,drop_b,10,1,0,0,Drop B
+c59,lead,drop_b,10,1,0,0,Drop B
+c60,kick,drop_a,11,1,0,0,Drop A
+c61,snare,drop_a,11,1,0,0,Drop A
+c62,clap,drop_a,11,1,0,0,Drop A
+c63,hat,drop_a,11,1,0,0,Drop A
+c64,perc,drop_a,11,1,0,0,Drop A
+c65,bass,drop_a,11,1,0,0,Drop A
+c66,chords,drop_a,11,1,0,0,Drop A
+c67,lead,drop_a,11,1,0,0,Drop A
+c68,kick,drop_b,12,1,0,0,Drop B
+c69,snare,drop_b,12,1,0,0,Drop B
+c70,clap,drop_b,12,1,0,0,Drop B
+c71,hat,drop_b,12,1,0,0,Drop B
+c72,perc,drop_b,12,1,0,0,Drop B
+c73,bass,drop_b,12,1,0,0,Drop B
+c74,chords,drop_b,12,1,0,0,Drop B
+c75,lead,drop_b,12,1,0,0,Drop B
+c76,kick,drop_a,13,1,0,0,Drop A
+c77,snare,drop_a,13,1,0,0,Drop A
+c78,clap,drop_a,13,1,0,0,Drop A
+c79,hat,drop_a,13,1,0,0,Drop A
+c80,perc,drop_a,13,1,0,0,Drop A
+c81,bass,drop_a,13,1,0,0,Drop A
+c82,chords,drop_a,13,1,0,0,Drop A
+c83,lead,drop_a,13,1,0,0,Drop A
+c84,kick,drop_b,14,1,0,0,Drop B
+c85,snare,drop_b,14,1,0,0,Drop B
+c86,clap,drop_b,14,1,0,0,Drop B
+c87,hat,drop_b,14,1,0,0,Drop B
+c88,perc,drop_b,14,1,0,0,Drop B
+c89,bass,drop_b,14,1,0,0,Drop B
+c90,chords,drop_b,14,1,0,0,Drop B
+c91,lead,drop_b,14,1,0,0,Drop B
+c92,kick,outro_fade,15,2,0,0,Outro
+c93,hat,outro_fade,15,2,0,0,Outro
+c94,perc,outro_fade,15,2,0,0,Outro
+c95,bass,outro_fade,15,2,0,0,Outro
+c96,chords,outro_fade,15,2,0,0,Outro
+c97,lead,outro_fade,15,1,0,0,Final Echo

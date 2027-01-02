@@ -1,0 +1,5 @@
+take,track,start_bar,bars,sample,offset_sec,gain,active,lane,source
+tk01,vox,13,2,hum_a,0,0.55,1,1,recipe
+tk02,vox,13,2,hum_b,0,0.55,0,2,recipe
+tk03,vox,15,2,hum_a,0,0.55,0,1,recipe
+tk04,vox,15,2,hum_b,0,0.55,1,2,recipe

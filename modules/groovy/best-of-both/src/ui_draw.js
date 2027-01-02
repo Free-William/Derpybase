@@ -16,7 +16,7 @@
   const qs = new URLSearchParams(window.location.search);
   const state = {
     activeDock: qs.get('view') || 'rack',
-    selectedPattern: qs.get('pattern') || 'drop_a',
+    selectedPattern: qs.get('pattern') || ((store.tables.patterns.find(p => p.pattern === 'l1') || store.tables.patterns[0] || {}).pattern),
     selectedTrack: qs.get('track') || 'lead',
     selectedClip: (store.tables.clips[0] && store.tables.clips[0].clip) || null,
     selectedInsert: (store.tables.inserts[0] && store.tables.inserts[0].insert_id) || null,
@@ -36,6 +36,14 @@
     barRmsCache: null,
     dragState: null,
     paintMode: null,
+    // best-of-both
+    selClips: [],        // marquee selection (clip ids)
+    marquee: null,       // {x0,y0,x1,y1} while dragging
+    selTake: null,       // selected audio take
+    knobs: {},           // control_id -> {ctrl, commit} for knobs on screen (MIDI Learn drives these)
+    midi: { on: false, learnArm: false, learnCtrl: null, last: '' },
+    mic: null,           // {rec, startBar, chunks} while recording a take
+    wt: { playing: false, idx: 0, timer: null, caption: '' },
   };
 
   if (qs.get('theme')) {
@@ -176,7 +184,8 @@
     }
     svg.appendChild(svgEl('line', { x1: 20, y1: 20, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: 'var(--text)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
 
-    const wrap = el('div', { className: 'knob-wrap', title: `${ctrl.label}: ${ctrl.tip}` }, [
+    if (ctrl.control_id) state.knobs[ctrl.control_id] = { ctrl, commit: onCommit }; // best-of-both: MIDI Learn
+    const wrap = el('div', { className: 'knob-wrap', 'data-control-id': ctrl.control_id || '', title: `${ctrl.label}: ${ctrl.tip}` }, [
       svg,
       el('span', { className: 'knob-lbl', textContent: ctrl.label }),
       el('span', { className: 'knob-val', textContent: formatVal(currentVal, ctrl) }),
@@ -187,6 +196,7 @@
     });
     svg.addEventListener('pointerdown', e => {
       e.preventDefault();
+      if (state.midi.learnArm && ctrl.control_id) { learnPick(ctrl.control_id); return; } // best-of-both
       const startY = e.clientY;
       const startNorm = norm;
       const move = ev => {
@@ -333,6 +343,28 @@
       className: 'small', textContent: 'Tap', title: 'Tap Tempo (T)',
       onClick: handleTapTempo
     }));
+    // best-of-both: mic takes, MIDI keyboard, MIDI Learn, walkthrough
+    header.appendChild(el('button', {
+      id: 'mic-btn', className: state.mic ? 'rec-on' : 'small',
+      title: 'Record a take from your microphone onto the Voice Takes track, starting at the playhead (R)',
+      textContent: state.mic ? '● Stop take' : '🎙 Take', onClick: toggleMicTake
+    }));
+    header.appendChild(el('button', {
+      id: 'midi-btn', className: 'small' + (state.midi.on ? ' active' : ''),
+      title: 'Play and record from a hardware MIDI keyboard (Web MIDI). Bend and mod wheel record into lanes while Rec is on.',
+      textContent: state.midi.on ? 'MIDI ✓' : 'MIDI', onClick: enableMidi
+    }));
+    header.appendChild(el('button', {
+      id: 'learn-btn', className: 'small' + (state.midi.learnArm || state.midi.learnCtrl ? ' active' : ''),
+      title: 'MIDI Learn: click this, touch a knob, then move a knob or slider on your controller (saved in midimap.csv)',
+      textContent: state.midi.learnCtrl ? `Learn: move a CC for ${state.midi.learnCtrl}` : (state.midi.learnArm ? 'Learn: touch a knob' : 'Learn'),
+      onClick: () => { state.midi.learnArm = !(state.midi.learnArm || state.midi.learnCtrl); state.midi.learnCtrl = null; render(); }
+    }));
+    header.appendChild(el('button', {
+      id: 'wt-btn', className: 'small' + (state.wt.playing ? ' active' : ''),
+      title: 'Walkthrough: the studio plays itself from rows/walkthrough.csv (pause, step back, step on)',
+      textContent: state.wt.playing ? '⏸ Tour' : '▶ Tour', onClick: () => walkthrough(state.wt.playing ? 'pause' : 'play')
+    }));
     header.appendChild(el('div', { id: 'lcd-clock', className: 'lcd', textContent: formatBarBeat(audio.curBar) }));
 
     // Live Master Meter + Limiter GR
@@ -468,9 +500,11 @@
           render();
         } }),
         el('button', { className: 'small danger', textContent: 'Del', onClick: () => {
-          if (!state.selectedClip) return;
-          store.deleteRow('clips', { clip: state.selectedClip }, `Delete clip ${state.selectedClip}`);
-          state.selectedClip = null;
+          // best-of-both: deletes the whole marquee selection as one edit
+          const ids = state.selClips.length > 1 ? state.selClips : (state.selectedClip ? [state.selectedClip] : []);
+          if (!ids.length) return;
+          store.commitBatch(ids.map(id => { const c = store.tables.clips.find(x => x.clip === id); return { kind: 'del', table: 'clips', match: { clip: id }, row: Object.assign({}, c), index: store.tables.clips.indexOf(c) }; }), `Delete ${ids.length} clip(s)`);
+          state.selectedClip = null; state.selClips = [];
           render();
         } }),
         el('button', {
@@ -497,12 +531,16 @@
     const body = el('div', { className: 'panel-body', style: 'padding:0;overflow:hidden;' });
     const cv = el('canvas', { id: 'arrange-canvas', width: '1260', height: '275', style: 'width:100%;height:100%;cursor:pointer;' });
     attachArrangeInteractions(cv);
+    // best-of-both: drop an audio file on the arrangement to add it as a take at the playhead
+    cv.addEventListener('dragover', e => e.preventDefault());
+    cv.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) dropAudio(f, 'take'); });
     body.appendChild(cv);
     sec.appendChild(body);
     return sec;
   }
 
   function splitSelectedClip() {
+    if (state.selTake) { splitTake(state.selTake); return; } // best-of-both
     const c = store.tables.clips.find(x => x.clip === state.selectedClip);
     if (!c) return;
     const cutBar = Math.round(audio.curBar);
@@ -539,6 +577,7 @@
       // Click minimap or ruler -> seek playhead (Shift+drag sets cycle loop range!)
       if (y < tracksTop && x >= leftW) {
         const startBar = Math.max(1, Math.min(totalBars, Math.floor(1 + (x - leftW) / barW)));
+        if (e.altKey && y >= miniH) { cycleMeter(startBar); return; } // best-of-both: time signature from this bar on
         if (e.shiftKey) {
           const onMove = ev => {
             const nx = (ev.clientX - rect.left) * (cv.width / rect.width);
@@ -587,8 +626,22 @@
         }
         // Check clip hit
         const barClick = 1 + (x - leftW) / barW;
+        // best-of-both: audio takes sit in lanes on audio tracks; clicking one comps it in
+        if (tr.kind === 'audio') {
+          const lanes = Math.max(1, ...takesOn(tr.track).map(t => Number(t.lane) || 1));
+          const lane = 1 + Math.floor(((y - (tracksTop + tIdx * rowH)) / rowH) * lanes);
+          const tk = takesOn(tr.track).find(t => (Number(t.lane) || 1) === lane && barClick >= Number(t.start_bar) && barClick < Number(t.start_bar) + Number(t.bars));
+          if (tk) { compTake(tk.take); return; }
+        }
         const hitClip = store.tables.clips.find(c => c.track === tr.track && barClick >= Number(c.start_bar) && barClick < Number(c.start_bar) + Number(c.bars));
+        // best-of-both: dragging a clip that is part of a marquee selection moves the whole selection
+        if (hitClip && state.selClips.length > 1 && state.selClips.includes(hitClip.clip) && !e.shiftKey) {
+          groupDrag(hitClip, x, rect, cv, barW);
+          return;
+        }
+        if (!hitClip) { startMarquee(x, y, rect, cv, { leftW, tracksTop, tracksH, rowH, barW, tracks }); return; }
         if (hitClip) {
+          state.selClips = [hitClip.clip];
           state.selectedClip = hitClip.clip;
           state.selectedPattern = hitClip.pattern;
           store.setLens({ table: 'clips', key: hitClip.clip, col: 'start_bar/bars', oldVal: '', newVal: `bar ${hitClip.start_bar} (${hitClip.bars}b) · ${hitClip.pattern}`, note: 'Drag body to move, right edge to resize' });
@@ -708,6 +761,14 @@
         ctx.fillText(String(b + 1), x + 4, miniH + 15);
       }
     }
+    // best-of-both: time signature labels where a meters.csv row starts (Alt+click the ruler to change)
+    for (const m of (store.tables.meters || [])) {
+      const mb = Number(m.bar);
+      if (mb > totalBars) continue;
+      const mx = leftW + (mb - 1) * barW;
+      ctx.fillStyle = accent2; ctx.font = 'bold 9px ui-monospace, monospace';
+      ctx.fillText(m.label || (m.steps + '/16'), mx + Math.min(26, barW * 0.45), miniH + 15);
+    }
 
     // 3. Track Headers & Clips
     const hits = audio.getRecentHits(240);
@@ -729,11 +790,38 @@
         ctx.beginPath(); ctx.arc(leftW - 12, y + rowH / 2, reducedMotion ? 3.5 : 5, 0, Math.PI * 2); ctx.fill();
       }
 
+      // best-of-both: audio takes in lanes; the active take in each stretch is bright, the others are faded
+      if (tr.kind === 'audio') {
+        const tks = takesOn(tr.track);
+        const lanes = Math.max(1, ...tks.map(t => Number(t.lane) || 1));
+        const laneH = (rowH - 4) / lanes;
+        for (const tk of tks) {
+          const lx = leftW + (Number(tk.start_bar) - 1) * barW + 1;
+          const lw = Number(tk.bars) * barW - 2;
+          const ly = y + 2 + ((Number(tk.lane) || 1) - 1) * laneH;
+          const on = tk.active === '1';
+          ctx.fillStyle = tr.color; ctx.globalAlpha = on ? 0.85 : 0.22;
+          ctx.fillRect(lx, ly, lw, laneH - 1);
+          ctx.globalAlpha = 1;
+          // the take's real waveform (peaks of its audio, from where it starts in the recording)
+          const tmw = window.GroovyAudio.makeTimeMap(store.tables, store.getSongNum('bpm', 86));
+          const tdur = tmw.barToSec(Number(tk.start_bar) + Number(tk.bars)) - tmw.barToSec(Number(tk.start_bar));
+          const pk = window.GroovyAudio.samplePeaks(store.tables, tk.sample, Number(tk.offset_sec) || 0, tdur, Math.max(8, Math.floor(lw / 3)));
+          ctx.strokeStyle = on ? '#090b10' : 'rgba(255,255,255,0.35)';
+          ctx.beginPath();
+          pk.forEach((v, i) => { const a = v * (laneH * 0.42); ctx.moveTo(lx + i * 3, ly + laneH / 2 - a); ctx.lineTo(lx + i * 3, ly + laneH / 2 + a); });
+          ctx.stroke();
+          if (tk.take === state.selTake) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(lx + 0.5, ly + 0.5, lw - 1, laneH - 2); ctx.lineWidth = 1; }
+          ctx.fillStyle = on ? '#090b10' : txt; ctx.font = 'bold 9px system-ui, sans-serif';
+          if (lw > 40) ctx.fillText(`${tk.take}${on ? ' ✓' : ''}`, lx + 4, ly + Math.min(laneH - 3, 11));
+        }
+      }
+
       const tClips = store.tables.clips.filter(c => c.track === tr.track);
       for (const c of tClips) {
         const cx = leftW + (Number(c.start_bar) - 1) * barW + 1;
         const cw = Number(c.bars) * barW - 2;
-        const isSel = c.clip === state.selectedClip;
+        const isSel = c.clip === state.selectedClip || state.selClips.includes(c.clip);
         const isAct = audio.playing && audio.curBar >= Number(c.start_bar) && audio.curBar < Number(c.start_bar) + Number(c.bars);
         ctx.fillStyle = tr.color;
         ctx.globalAlpha = c.muted === '1' ? 0.22 : (isAct ? 0.94 : 0.64);
@@ -790,6 +878,14 @@
           ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
         }
       }
+    }
+
+    // best-of-both: marquee rectangle while dragging
+    if (state.marquee) {
+      const mq = state.marquee;
+      ctx.fillStyle = 'rgba(56,189,248,0.14)'; ctx.strokeStyle = accent2;
+      ctx.fillRect(Math.min(mq.x0, mq.x1), Math.min(mq.y0, mq.y1), Math.abs(mq.x1 - mq.x0), Math.abs(mq.y1 - mq.y0));
+      ctx.strokeRect(Math.min(mq.x0, mq.x1) + 0.5, Math.min(mq.y0, mq.y1) + 0.5, Math.abs(mq.x1 - mq.x0), Math.abs(mq.y1 - mq.y0));
     }
 
     // 5. Playhead
@@ -1032,10 +1128,14 @@
     ]);
     wrap.appendChild(bar);
 
-    const prCv = el('canvas', { id: 'pianoroll-canvas', width: '1220', height: '270', style: 'width:100%;flex:1;min-height:210px;border:1px solid var(--border);border-radius:5px;cursor:crosshair;' });
+    const prCv = el('canvas', { id: 'pianoroll-canvas', width: '1220', height: '270', style: 'width:100%;flex:1;min-height:170px;border:1px solid var(--border);border-radius:5px;cursor:crosshair;' });
     attachPianoRollEvents(prCv);
     wrap.appendChild(prCv);
-    setTimeout(drawPianoRoll, 0);
+    // best-of-both: pitch-bend and mod-wheel lanes (rows/cc.csv); draw with the mouse or record from a MIDI keyboard
+    const ccCv = el('canvas', { id: 'cc-canvas', width: '1220', height: '64', title: 'Bend lane (top, centre = no bend) and Mod lane (bottom). Click or drag to draw; Alt-click removes a point.', style: 'width:100%;height:52px;border:1px solid var(--border);border-radius:5px;cursor:crosshair;' });
+    attachCcLane(ccCv);
+    wrap.appendChild(ccCv);
+    setTimeout(() => { drawPianoRoll(); drawCcLane(); }, 0);
     return wrap;
   }
 
@@ -1426,6 +1526,20 @@
     }
     body.appendChild(grid);
 
+    // best-of-both: the sampler takes your own sound (drop a file here or pick one)
+    const instRow = store.tables.instruments.find(i => i.instrument === tr.instrument);
+    if (instRow && instRow.engine === 'sampler') {
+      const fileIn = el('input', { type: 'file', accept: 'audio/*', id: 'sample-file', style: 'display:none', onChange: e => { if (e.target.files[0]) dropAudio(e.target.files[0], 'sampler'); } });
+      const zone = el('div', { id: 'sample-drop', className: 'rows-card', style: 'padding:8px;margin:6px 0;border:1px dashed var(--border);', title: 'Drop an audio file here' }, [
+        el('strong', { textContent: 'Sample: ' }), el('span', { textContent: store.getParam(tr.instrument, 'sample', 'vox') }),
+        el('span', { style: 'color:var(--muted);margin-left:8px;', textContent: `cut into ${store.getParam(tr.instrument, 'slices', '8')} equal slices; each note plays one` }),
+        el('button', { className: 'small', style: 'margin-left:8px;', textContent: 'Load your own…', onClick: () => fileIn.click() }), fileIn,
+      ]);
+      zone.addEventListener('dragover', e => e.preventDefault());
+      zone.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) dropAudio(f, 'sampler'); });
+      body.appendChild(zone);
+    }
+
     // Playable 2-Octave Keyboard (C3..B4 or C4..B5)
     const baseMidi = tr.kind === 'bass' ? 36 : 60;
     const kbd = el('div', { className: 'kbd-wrap', role: 'group', 'aria-label': 'On-screen playable keyboard' });
@@ -1777,10 +1891,394 @@
       ctx.fillText(String(i + 1), 12 + i * bw + 4, H - 5);
     });
     ctx.fillStyle = '#e9eef8'; ctx.font = '10px ui-monospace, monospace';
-    ctx.fillText(`Total: ${comp.events.length} events · ${bars} bars · ${comp.songSec.toFixed(1)}s @ ${comp.bpm} BPM`, 12, 12);
+    ctx.fillText(`Total: ${comp.events.length} events · ${bars} bars · ${comp.totalSec.toFixed(1)}s @ ${comp.bpm} BPM`, 12, 12);
   }
 
   // ==================== MAIN RENDER & ANIMATION LOOP ====================
+  // ==================== best-of-both additions ====================
+  // Folded in from Claude's ride (samples, MIDI, sidechain, walkthrough, makers) or new in neither build
+  // (audio takes with comping, marquee group move, bend/mod lanes, meter changes). All state is rows.
+
+  const METER_CYCLE = [[16, '4/4'], [12, '3/4'], [14, '7/8'], [12, '6/8'], [20, '5/4']];
+  function cycleMeter(bar) {
+    const rows = store.tables.meters || [];
+    const at = rows.find(m => Number(m.bar) === bar);
+    // start from the meter in force at that bar, so the first Alt+click always changes something
+    const inForce = at || rows.filter(m => Number(m.bar) <= bar).sort((x, y) => Number(y.bar) - Number(x.bar))[0] || { steps: '16', label: '4/4' };
+    const cur = METER_CYCLE.findIndex(([st, lb]) => Number(inForce.steps) === st && inForce.label === lb);
+    const [steps, label] = METER_CYCLE[(cur + 1) % METER_CYCLE.length];
+    if (bar === 1 || !at) {
+      if (at) store.commitBatch([{ kind: 'set', table: 'meters', match: { bar: String(bar) }, col: 'steps', oldVal: at.steps, newVal: String(steps) }, { kind: 'set', table: 'meters', match: { bar: String(bar) }, col: 'label', oldVal: at.label, newVal: label }], `Bar ${bar} -> ${label}`);
+      else store.addRow('meters', { bar: String(bar), steps: String(steps), label }, ['bar'], `Time signature ${label} from bar ${bar}`);
+    } else if (cur === METER_CYCLE.length - 1) {
+      store.deleteRow('meters', { bar: String(bar) }, `Remove time signature at bar ${bar}`);
+    } else {
+      store.commitBatch([{ kind: 'set', table: 'meters', match: { bar: String(bar) }, col: 'steps', oldVal: at.steps, newVal: String(steps) }, { kind: 'set', table: 'meters', match: { bar: String(bar) }, col: 'label', oldVal: at.label, newVal: label }], `Bar ${bar} -> ${label}`);
+    }
+    if (audio.playing) audio.start(audio.curBar, state.selectedPattern);
+    render();
+  }
+
+  function takesOn(track) { return (store.tables.takes || []).filter(t => t.track === track); }
+  function overlaps(a, b) { return Number(a.start_bar) < Number(b.start_bar) + Number(b.bars) && Number(b.start_bar) < Number(a.start_bar) + Number(a.bars); }
+  // Comp: make this take the one that plays; any other take on the track that overlaps it goes quiet.
+  function compTake(id) {
+    const tk = (store.tables.takes || []).find(t => t.take === id);
+    if (!tk) return;
+    state.selTake = id; state.selectedTrack = tk.track;
+    const ops = [];
+    for (const o of takesOn(tk.track)) {
+      const want = o.take === id ? '1' : (overlaps(o, tk) ? '0' : o.active);
+      if (want !== o.active) ops.push({ kind: 'set', table: 'takes', match: { take: o.take }, col: 'active', oldVal: o.active, newVal: want });
+    }
+    if (ops.length) store.commitBatch(ops, `Comp ${id} in (bars ${tk.start_bar}-${Number(tk.start_bar) + Number(tk.bars) - 1})`);
+    else store.setLens({ table: 'takes', key: id, col: 'active', oldVal: '', newVal: '1', note: 'Already the take that plays here' });
+    if (audio.playing) audio.start(audio.curBar, state.selectedPattern);
+    render();
+  }
+  // Split every take on the track that spans the playhead bar, so each stretch can be comped separately
+  function splitTake(id) {
+    const tk = (store.tables.takes || []).find(t => t.take === id);
+    if (!tk) return;
+    const cut = Math.round(audio.curBar);
+    const compiled = window.GroovyAudio.compileEvents(store.tables, { mode: 'song' });
+    const ops = [];
+    let n = 0;
+    for (const o of takesOn(tk.track)) {
+      const s0 = Number(o.start_bar), nb = Number(o.bars);
+      if (!(cut > s0 && cut < s0 + nb)) continue;
+      const nid = o.take + String.fromCharCode(97 + (n++)) + String(Date.now()).slice(-3);
+      const shift = compiled.timeMap.barToSec(cut) - compiled.timeMap.barToSec(s0);
+      ops.push({ kind: 'set', table: 'takes', match: { take: o.take }, col: 'bars', oldVal: o.bars, newVal: String(cut - s0) });
+      ops.push({ kind: 'add', table: 'takes', match: { take: nid }, row: Object.assign({}, o, { take: nid, start_bar: String(cut), bars: String(s0 + nb - cut), offset_sec: String(+(Number(o.offset_sec || 0) + shift).toFixed(4)) }) });
+    }
+    if (!ops.length) { store.setLens({ table: 'takes', key: id, col: 'split', oldVal: '', newVal: 'Move the playhead inside the take to split it', note: '' }); return; }
+    store.commitBatch(ops, `Split takes on ${tk.track} at bar ${cut}`);
+    render();
+  }
+
+  // Record a take from the microphone (getUserMedia + MediaRecorder), decode it, keep the audio in memory
+  // under a name, and add a takes.csv row that points at it.
+  async function toggleMicTake() {
+    if (state.mic) { state.mic.rec.stop(); return; }
+    const track = (store.tables.tracks.find(t => t.kind === 'audio' && t.armed === '1') || store.tables.tracks.find(t => t.kind === 'audio') || {}).track;
+    if (!track) { store.setLens({ table: 'tracks', key: 'audio', col: 'kind', oldVal: '', newVal: 'no audio track', note: 'Add a track of kind audio to record takes' }); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (err) { store.setLens({ table: 'takes', key: 'mic', col: 'permission', oldVal: '', newVal: 'HELD', note: 'Microphone not available: ' + err.message }); render(); return; }
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    const startBar = Math.max(1, Math.floor(audio.curBar));
+    state.mic = { rec, startBar, track };
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      state.mic = null;
+      try {
+        const ctx = audio.ensureContext();
+        const buf = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());
+        addTakeFromBuffer(buf, track, startBar, 'mic');
+      } catch (err) {
+        store.setLens({ table: 'takes', key: 'mic', col: 'decode', oldVal: '', newVal: 'HELD', note: 'Could not read the recording: ' + err.message });
+      }
+      if (audio.playing) audio.stop(false);
+      render();
+    };
+    rec.start(100);
+    if (!audio.playing) audio.start(startBar, state.selectedPattern);
+    render();
+  }
+  function addTakeFromBuffer(buf, track, startBar, source) {
+    const name = source + '_' + Date.now().toString(36);
+    const chans = [];
+    for (let c = 0; c < buf.numberOfChannels; c++) chans.push(new Float32Array(buf.getChannelData(c)));
+    window.GroovyAudio.putSample(name, buf.sampleRate, chans);
+    const bpm = store.getSongNum('bpm', 86);
+    const tm = window.GroovyAudio.makeTimeMap(store.tables, bpm);
+    let bars = 1;
+    while (tm.barToSec(startBar + bars) - tm.barToSec(startBar) < buf.duration - 0.01 && bars < 64) bars++;
+    const overl = takesOn(track).filter(t => overlaps(t, { start_bar: startBar, bars }));
+    const lane = overl.length ? Math.max(...overl.map(t => Number(t.lane) || 1)) + 1 : 1;
+    const id = 'tk' + String(Date.now()).slice(-5);
+    const ops = [{ kind: 'add', table: 'samples', match: { sample: name }, row: { sample: name, recipe: '', seconds: buf.duration.toFixed(3), source, about: `${source === 'mic' ? 'Recorded' : 'Dropped in'} ${new Date().toISOString().slice(0, 16)}; the audio stays in this browser, the row says what it was` } }];
+    for (const o of overl) if (o.active === '1') ops.push({ kind: 'set', table: 'takes', match: { take: o.take }, col: 'active', oldVal: '1', newVal: '0' });
+    ops.push({ kind: 'add', table: 'takes', match: { take: id }, row: { take: id, track, start_bar: String(startBar), bars: String(bars), sample: name, offset_sec: '0', gain: '0.9', active: '1', lane: String(lane), source } });
+    store.commitBatch(ops, `${source === 'mic' ? 'Record' : 'Add'} take ${id} (${buf.duration.toFixed(1)} s) at bar ${startBar}`);
+    state.selTake = id;
+    window.GroovyAudio.forgetBuffers(audio.context);
+    return id;
+  }
+  // Drop or pick an audio file: as a take at the playhead, or as the selected sampler's sample
+  async function dropAudio(file, as) {
+    try {
+      const ctx = audio.ensureContext();
+      const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+      if (as === 'take') {
+        const tr = store.tables.tracks.find(t => t.kind === 'audio');
+        if (tr) addTakeFromBuffer(buf, tr.track, Math.max(1, Math.floor(audio.curBar)), 'file');
+      } else {
+        const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
+        const name = file.name.replace(/\W+/g, '_').slice(0, 40);
+        const chans = [];
+        for (let c = 0; c < buf.numberOfChannels; c++) chans.push(new Float32Array(buf.getChannelData(c)));
+        window.GroovyAudio.putSample(name, buf.sampleRate, chans);
+        window.GroovyAudio.forgetBuffers(ctx);
+        const ops = [];
+        if (!store.tables.samples.some(r => r.sample === name)) ops.push({ kind: 'add', table: 'samples', match: { sample: name }, row: { sample: name, recipe: '', seconds: buf.duration.toFixed(3), source: 'file', about: `Dropped in: ${file.name} (${file.size} bytes)` } });
+        const old = store.getParam(tr.instrument, 'sample', 'vox');
+        ops.push({ kind: 'set', table: 'params', match: { instrument: tr.instrument, param: 'sample' }, col: 'value', oldVal: old, newVal: name });
+        store.commitBatch(ops, `Load ${file.name} into ${tr.name}`);
+      }
+    } catch (err) {
+      store.setLens({ table: 'samples', key: file.name, col: 'decode', oldVal: '', newVal: 'HELD', note: 'Could not read that file as audio: ' + err.message });
+    }
+    render();
+  }
+
+  // Marquee: drag on empty arrangement space to select clips, then drag any of them to move all
+  function startMarquee(x, y, rect, cv, g) {
+    state.marquee = { x0: x, y0: y, x1: x, y1: y };
+    const onMove = ev => {
+      state.marquee.x1 = (ev.clientX - rect.left) * (cv.width / rect.width);
+      state.marquee.y1 = (ev.clientY - rect.top) * (cv.height / rect.height);
+      drawArrange();
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+      const mq = state.marquee; state.marquee = null;
+      const xa = Math.min(mq.x0, mq.x1), xb = Math.max(mq.x0, mq.x1), ya = Math.min(mq.y0, mq.y1), yb = Math.max(mq.y0, mq.y1);
+      if (xb - xa < 4 && yb - ya < 4) { state.selClips = []; drawArrange(); return; }
+      const b0 = 1 + (xa - g.leftW) / g.barW, b1 = 1 + (xb - g.leftW) / g.barW;
+      state.selClips = store.tables.clips.filter(c => {
+        const ti = g.tracks.findIndex(t => t.track === c.track);
+        const cy0 = g.tracksTop + ti * g.rowH, cy1 = cy0 + g.rowH;
+        return ti >= 0 && cy1 > ya && cy0 < yb && Number(c.start_bar) < b1 && Number(c.start_bar) + Number(c.bars) > b0;
+      }).map(c => c.clip);
+      state.selectedClip = state.selClips[0] || null;
+      store.setLens({ table: 'clips', key: `${state.selClips.length} selected`, col: 'marquee', oldVal: '', newVal: state.selClips.join(' '), note: 'Drag any selected clip to move them all; Del removes them all' });
+      render();
+    };
+    window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+  }
+  function groupDrag(anchor, x, rect, cv, barW) {
+    const sel = state.selClips.map(id => store.tables.clips.find(c => c.clip === id)).filter(Boolean);
+    const orig = sel.map(c => Number(c.start_bar));
+    const minStart = Math.min(...orig);
+    let d = 0;
+    const onMove = ev => {
+      const nx = (ev.clientX - rect.left) * (cv.width / rect.width);
+      d = Math.max(1 - minStart, Math.round((nx - x) / barW));
+      sel.forEach((c, i) => { c.start_bar = String(orig[i] + d); });
+      drawArrange();
+    };
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+      sel.forEach((c, i) => { c.start_bar = String(orig[i]); });
+      if (d) store.commitBatch(sel.map((c, i) => ({ kind: 'set', table: 'clips', match: { clip: c.clip }, col: 'start_bar', oldVal: String(orig[i]), newVal: String(orig[i] + d) })), `Move ${sel.length} clips ${d > 0 ? '+' : ''}${d} bar(s)`);
+      render();
+    };
+    window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+  }
+
+  // Bend and mod lanes under the piano roll
+  function ccLaneGeom(cv) { const keyW = 64; return { keyW, stepW: (cv.width - keyW) / 16, half: cv.height / 2 }; }
+  function setCcPoint(lane, step, value) {
+    const rows = store.tables.cc || [];
+    const ex = rows.find(r => r.pattern === state.selectedPattern && r.track === state.selectedTrack && r.lane === lane && Number(r.step) === step);
+    const v = String(+value.toFixed(2));
+    if (ex) { if (ex.value !== v) store.setCell('cc', { cc_id: ex.cc_id }, 'value', v, `${lane} @ step ${step + 1} -> ${v}`); }
+    else store.addRow('cc', { cc_id: 'cc' + String(Date.now()).slice(-6) + step, pattern: state.selectedPattern, track: state.selectedTrack, step: String(step), lane, value: v }, ['cc_id'], `${lane} point @ step ${step + 1} = ${v}`);
+  }
+  function attachCcLane(cv) {
+    cv.addEventListener('pointerdown', e => {
+      const rect = cv.getBoundingClientRect();
+      const pick = ev => {
+        const x = (ev.clientX - rect.left) * (cv.width / rect.width);
+        const y = (ev.clientY - rect.top) * (cv.height / rect.height);
+        const g = ccLaneGeom(cv);
+        if (x < g.keyW) return null;
+        const step = Math.max(0, Math.min(15, Math.floor((x - g.keyW) / g.stepW)));
+        const lane = y < g.half ? 'bend' : 'mod';
+        const value = lane === 'bend' ? Math.max(-1, Math.min(1, 1 - 2 * (y / g.half))) : Math.max(0, Math.min(1, 1 - (y - g.half) / g.half));
+        return { step, lane, value: Math.abs(value) < 0.06 && lane === 'bend' ? 0 : value };
+      };
+      const p0 = pick(e);
+      if (!p0) return;
+      if (e.altKey) {
+        const ex = (store.tables.cc || []).find(r => r.pattern === state.selectedPattern && r.track === state.selectedTrack && r.lane === p0.lane && Number(r.step) === p0.step);
+        if (ex) store.deleteRow('cc', { cc_id: ex.cc_id }, `Remove ${p0.lane} point @ step ${p0.step + 1}`);
+        drawCcLane(); return;
+      }
+      setCcPoint(p0.lane, p0.step, p0.value); drawCcLane();
+      const onMove = ev => { const p = pick(ev); if (p && p.lane === p0.lane) { setCcPoint(p.lane, p.step, p.value); drawCcLane(); } };
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+    });
+  }
+  function drawCcLane() {
+    const cv = document.getElementById('cc-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height, g = ccLaneGeom(cv);
+    const cs = getComputedStyle(document.documentElement);
+    ctx.fillStyle = cs.getPropertyValue('--bg2').trim() || '#161b24'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#3d4a66'; ctx.beginPath(); ctx.moveTo(0, g.half); ctx.lineTo(W, g.half); ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(g.keyW, g.half / 2); ctx.lineTo(W, g.half / 2); ctx.stroke(); ctx.setLineDash([]);
+    for (let s2 = 0; s2 <= 16; s2++) { const x = g.keyW + s2 * g.stepW; ctx.strokeStyle = s2 % 4 ? '#1f2636' : '#3d4a66'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9.5px ui-monospace, monospace';
+    ctx.fillText('BEND', 12, g.half / 2 + 4); ctx.fillText('MOD', 12, g.half + g.half / 2 + 4);
+    const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
+    const col = tr ? tr.color : '#ec4899';
+    for (const lane of ['bend', 'mod']) {
+      const pts = (store.tables.cc || []).filter(r => r.pattern === state.selectedPattern && r.track === state.selectedTrack && r.lane === lane).sort((a, b) => Number(a.step) - Number(b.step));
+      const yOf = v => lane === 'bend' ? (1 - (Number(v) + 1) / 2) * g.half : g.half + (1 - Number(v)) * g.half;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+      let prevY = yOf(0);
+      ctx.moveTo(g.keyW, prevY);
+      for (const pt of pts) { const x = g.keyW + Number(pt.step) * g.stepW; ctx.lineTo(x, prevY); prevY = yOf(pt.value); ctx.lineTo(x, prevY); }
+      ctx.lineTo(W, prevY); ctx.stroke(); ctx.lineWidth = 1;
+      for (const pt of pts) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(g.keyW + Number(pt.step) * g.stepW, yOf(pt.value), 3.5, 0, Math.PI * 2); ctx.fill(); }
+    }
+    if (audio.playing) {
+      const bar = audio.curBar, frac = bar - Math.floor(bar);
+      const px = g.keyW + frac * 16 * g.stepW;
+      ctx.strokeStyle = cs.getPropertyValue('--accent').trim() || '#f59e0b'; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    }
+  }
+
+  // Web MIDI: keyboard notes play (and record while Rec is on), bend and mod wheel record into lanes,
+  // mapped CCs turn knobs (midimap.csv), Learn adds a mapping.
+  async function enableMidi() {
+    if (state.midi.on) return;
+    if (!navigator.requestMIDIAccess) { store.setLens({ table: 'midimap', key: 'webmidi', col: 'support', oldVal: '', newVal: 'HELD', note: 'This browser has no Web MIDI (Chrome and Edge do)' }); render(); return; }
+    try {
+      const acc = await navigator.requestMIDIAccess();
+      const hook = () => { for (const inp of acc.inputs.values()) inp.onmidimessage = m => midiMessage(Array.from(m.data)); };
+      hook(); acc.onstatechange = hook;
+      state.midi.on = true;
+      store.setLens({ table: 'midimap', key: 'webmidi', col: 'inputs', oldVal: '', newVal: String(acc.inputs.size), note: 'MIDI on: play your keyboard' });
+    } catch (err) {
+      store.setLens({ table: 'midimap', key: 'webmidi', col: 'permission', oldVal: '', newVal: 'HELD', note: 'MIDI refused: ' + err.message });
+    }
+    render();
+  }
+  function recordStep() { return Math.floor(((audio.curBar - Math.floor(audio.curBar)) * 16) + 1e-6); }
+  function learnPick(id) { state.midi.learnArm = false; state.midi.learnCtrl = id; render(); }
+  function turnControl(id, norm) {
+    const k = state.knobs[id];
+    if (k && document.querySelector(`[data-control-id="${id}"]`)) { k.commit(valFromNorm(norm, k.ctrl), true); return true; }
+    const c = store.tables.controls.find(x => x.control_id === id);
+    const tr = store.tables.tracks.find(t => t.track === state.selectedTrack);
+    if (c && c.target_table === 'params' && tr) {
+      store.setCell('params', { instrument: tr.instrument, param: c.param }, 'value', String(valFromNorm(norm, c)), `${c.label} -> MIDI`);
+      audio.rebuildGraph();
+      return true;
+    }
+    return false;
+  }
+  function midiMessage(data) {
+    const [st, d1, d2] = data;
+    const kind = st & 0xF0;
+    state.midi.last = data.map(b => b.toString(16).padStart(2, '0')).join(' ');
+    if (kind === 0x90 && d2 > 0) {
+      audio.auditionNote(state.selectedTrack, d1, d2 / 127, 0.4);
+      if (state.recording) {
+        const nid = 'nmidi' + String(Date.now()).slice(-6) + d1;
+        store.addRow('notes', { note_id: nid, pattern: state.selectedPattern, track: state.selectedTrack, step: String(recordStep()), midi: String(d1), dur_steps: '2', velocity: (d2 / 127).toFixed(2), gate: '0.90', chance: '1.00', ratchet: '1' }, ['note_id'], `MIDI record ${midiName(d1)} @ step ${recordStep() + 1}`);
+        if (state.activeDock === 'pianoroll') drawPianoRoll();
+      }
+      return;
+    }
+    if (kind === 0xE0 || (kind === 0xB0 && d1 === 1 && state.recording)) {
+      if (!state.recording) return;
+      const lane = kind === 0xE0 ? 'bend' : 'mod';
+      const value = kind === 0xE0 ? (((d2 << 7) | d1) - 8192) / 8192 : d2 / 127;
+      setCcPoint(lane, recordStep(), value);
+      if (state.activeDock === 'pianoroll') drawCcLane();
+      return;
+    }
+    if (kind === 0xB0) {
+      if (state.midi.learnCtrl) {
+        const id = state.midi.learnCtrl;
+        const ex = store.tables.midimap.find(r => r.cc === String(d1));
+        if (ex) store.setCell('midimap', { cc: String(d1) }, 'control_id', id, `MIDI Learn: CC${d1} -> ${id}`);
+        else store.addRow('midimap', { cc: String(d1), control_id: id, about: 'Learned ' + new Date().toISOString().slice(0, 10) }, ['cc'], `MIDI Learn: CC${d1} -> ${id}`);
+        state.midi.learnCtrl = null;
+        render();
+        return;
+      }
+      const map = store.tables.midimap.find(r => r.cc === String(d1));
+      if (map) turnControl(map.control_id, d2 / 127);
+    }
+  }
+
+  // Walkthrough: rows/walkthrough.csv drives the studio (view, play, select, set a cell, comp, caption)
+  function wtDo(row) {
+    state.wt.caption = row.caption || '';
+    const a = row.action, arg = row.arg || '';
+    if (row.view) state.activeDock = row.view;
+    if (a === 'view') state.activeDock = arg;
+    else if (a === 'play') { if (store.getSong('sound_enabled', '0') === '1') audio.start(Number(arg) || 1, state.selectedPattern); }
+    else if (a === 'stop') audio.stop(false);
+    else if (a === 'seek') audio.seek(Number(arg) || 1);
+    else if (a === 'track') state.selectedTrack = arg;
+    else if (a === 'pattern') state.selectedPattern = arg;
+    else if (a === 'comp') compTake(arg);
+    else if (a === 'snapshot') { store.applySnapshot(arg); audio.rebuildGraph(); }
+    else if (a === 'marquee') { state.selClips = arg.split(' ').filter(Boolean); state.selectedClip = state.selClips[0] || null; }
+    else if (a === 'set') { const [tbl, key, val, col] = arg.split('|'); const keyCol = (store.headers[tbl] || [])[0]; store.setCell(tbl, { [keyCol]: key }, col || 'value', val, row.caption); audio.rebuildGraph(); }
+    else if (a === 'undo') { store.undo(); audio.rebuildGraph(); }
+    render();
+  }
+  function walkthrough(cmd) {
+    const steps = store.tables.walkthrough || [];
+    const w = state.wt;
+    if (w.timer) { clearTimeout(w.timer); w.timer = null; }
+    if (cmd === 'close') { w.playing = false; w.idx = 0; w.caption = ''; render(); return; }
+    if (cmd === 'back') { w.playing = false; w.idx = Math.max(0, w.idx - 2); }
+    if (cmd === 'pause') { w.playing = false; render(); return; }
+    if (w.idx >= steps.length) w.idx = 0;
+    if (cmd === 'play') w.playing = true;
+    const run = () => {
+      if (w.idx >= steps.length) { w.playing = false; render(); return; }
+      const row = steps[w.idx++];
+      wtDo(row);
+      if (w.playing) w.timer = setTimeout(run, (Number(row.hold_sec) || 3) * 1000);
+    };
+    run();
+  }
+
+  // Makers: who made music we can show off, what they said about AI in their own words, and the receipt
+  function renderMakers() {
+    const body = el('div', { className: 'panel-body makers' });
+    body.appendChild(el('p', { style: 'margin:0 0 8px;color:var(--muted);', textContent: 'From Claude\'s ride: human makers who have said in their own words that they welcome AI use of their work. Each card carries its consent receipt (the quote, where, when it was said, when we checked). Kept makers first; held ones say why.' }));
+    const grid = el('div', { className: 'makers-grid' });
+    const order = { kept: 0, 'kept (voice)': 1, held: 2 };
+    const makers = (store.tables.makers || []).slice().sort((a, b) => (order[a.verdict] ?? 3) - (order[b.verdict] ?? 3));
+    for (const m of makers) {
+      const receipts = (store.tables.consent || []).filter(c => c.maker === m.maker);
+      const card = el('div', { className: `maker-card verdict-${(m.verdict || '').split(' ')[0]}`, 'data-maker': m.maker }, [
+        el('div', { className: 'maker-head' }, [el('strong', { textContent: m.name }), el('span', { className: 'maker-verdict', textContent: m.verdict })]),
+        el('div', { className: 'maker-what', textContent: m.what }),
+        el('div', { className: 'maker-why', textContent: m.why }),
+      ]);
+      for (const r of receipts) {
+        card.appendChild(el('blockquote', { className: 'maker-quote' }, [
+          el('span', { textContent: r.statement }),
+          el('div', { className: 'maker-src' }, [
+            r.source ? el('a', { href: r.source, target: '_blank', rel: 'noopener', textContent: 'source' }) : null,
+            ` · said ${r.said_on || 'n/a'} · checked ${r.checked_on} · covers ${r.covers}`,
+          ]),
+        ]));
+      }
+      grid.appendChild(card);
+    }
+    body.appendChild(grid);
+    return body;
+  }
+
+  window.__GROOVY_APP__.bob = { midiMessage, compTake, splitTake, cycleMeter, walkthrough, addTakeFromBuffer, setCcPoint, state };
+
   function render() {
     document.documentElement.setAttribute('data-theme', store.getSong('theme', 'studio-dark'));
     app.textContent = '';
@@ -1788,7 +2286,7 @@
     // Sound-off gate banner
     const soundOn = store.getSong('sound_enabled', '0') === '1';
     app.appendChild(el('div', { className: 'sound-banner' + (soundOn ? ' hidden' : ''), role: 'status' }, [
-      el('span', { textContent: 'Sound starts OFF (remembered mute). Click Enable Audio or press Space to play Midnight Ledger from CSV rows.' }),
+      el('span', { textContent: `Sound starts OFF (remembered mute). Click Enable Audio or press Space to play ${store.getSong('title', 'the song')} from CSV rows.` }),
       el('button', { className: 'primary small', textContent: 'Enable Audio & Play', onClick: () => {
         try { localStorage.setItem('groovy-row-studio-sound', '1'); } catch (_) {}
         audio.start(1.0, state.selectedPattern); render();
@@ -1829,6 +2327,7 @@
     else if (state.activeDock === 'mixer') dock.appendChild(renderMixer());
     else if (state.activeDock === 'synth') dock.appendChild(renderSynth());
     else if (state.activeDock === 'routing') dock.appendChild(renderRouting());
+    else if (state.activeDock === 'makers') dock.appendChild(renderMakers()); // best-of-both
     else dock.appendChild(renderRowsAndInsights());
 
     ws.appendChild(dock);
@@ -1847,6 +2346,19 @@
       ]),
       el('span', { textContent: `${Object.keys(store.tables).length} CSV tables · ${store.edits.length} edits · 0 external plugins` })
     ]));
+
+    // best-of-both: walkthrough caption bar
+    if (state.wt.playing || state.wt.idx > 0) {
+      const steps = store.tables.walkthrough || [];
+      app.appendChild(el('div', { id: 'wt-bar', className: 'wt-bar', role: 'status', 'aria-live': 'polite' }, [
+        el('button', { className: 'small', textContent: '⟲', title: 'Step back', onClick: () => walkthrough('back') }),
+        el('button', { className: 'small', textContent: state.wt.playing ? '⏸' : '▶', title: 'Pause or play the walkthrough', onClick: () => walkthrough(state.wt.playing ? 'pause' : 'play') }),
+        el('button', { className: 'small', textContent: '⟳', title: 'Step on', onClick: () => walkthrough('next') }),
+        el('span', { className: 'wt-count', textContent: `${Math.min(state.wt.idx, steps.length)}/${steps.length}` }),
+        el('span', { id: 'wt-caption', textContent: state.wt.caption }),
+        el('button', { className: 'small', textContent: '✕', title: 'Close the walkthrough', onClick: () => walkthrough('close') }),
+      ]));
+    }
 
     drawArrange();
   }
@@ -1928,6 +2440,7 @@
     drawArrange();
     if (state.activeDock === 'pianoroll') drawPianoRoll();
     else if (state.activeDock === 'routing') drawRouting();
+    if (state.activeDock === 'pianoroll' && audio.playing) drawCcLane();
     requestAnimationFrame(animLoop);
   }
 
@@ -1940,6 +2453,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (store.undo()) { audio.rebuildGraph(); render(); } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); if (store.redo()) { audio.rebuildGraph(); render(); } return; }
     if (e.key === '?') { e.preventDefault(); openHelpDialog(); return; }
+    if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && state.activeDock !== 'synth' && state.activeDock !== 'pianoroll') { toggleMicTake(); return; } // best-of-both
     if (e.key.toLowerCase() === 't' && !e.ctrlKey) { handleTapTempo(); return; }
     if (e.key.toLowerCase() === 'l') { store.setCell('song', { param: 'loop' }, 'value', store.getSong('loop', '0') === '1' ? '0' : '1'); render(); return; }
     if (e.key.toLowerCase() === 'm') { store.setCell('song', { param: 'mode' }, 'value', store.getSong('mode', 'song') === 'song' ? 'pattern' : 'song'); render(); return; }

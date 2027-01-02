@@ -7,3 +7,5 @@ inst_perc,Polyrhythm Shaker,drum_shaker,drum,4,Soft-attack band-passed shaker gr
 inst_bass,Analog Sub Bass,synth_sub,bass,2,Saw+Sub oscillator through resonant envelope-modulated low-pass
 inst_chords,Rhodes Electric Pad,synth_poly,chords,8,Warm additive partials + detuned triangle chorus keys
 inst_lead,Glass Bell Lead,synth_poly,lead,6,Bright harmonic bell partials with silky filter envelope and LFO vibrato
+inst_chops,Vowel Chops,sampler,sampler,4,"best-of-both: slices of a sample (recipe in samples.csv, or drop or record your own), from Claude's ride"
+inst_audio,Audio Takes,audio,audio,1,best-of-both: plays recorded or dropped audio takes from takes.csv

@@ -175,3 +175,12 @@ inst_lead,lfo_depth,0.14
 inst_lead,lfo_target,pitch
 inst_lead,pitch_env,0
 inst_lead,tune,0
+inst_chops,sample,vox
+inst_chops,slices,8
+inst_chops,amp_a,0.004
+inst_chops,amp_r,0.15
+inst_chops,filter_type,lowpass
+inst_chops,cutoff,5200
+inst_chops,res,0.9
+inst_chops,tune,0
+inst_audio,sample,hum_a

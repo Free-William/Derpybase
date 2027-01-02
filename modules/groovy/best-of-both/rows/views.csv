@@ -6,3 +6,4 @@ mixer,Mixer,dock,4,4,Mixer Window,Mixer,strips|routes|inserts|units,"Channel str
 synth,Instrument,dock,5,5,Smart Controls / RetroSynth,Channel Settings / Sytrus,instruments|params|partials|controls,"Row-driven dual-osc + partial synth with draggable ADSR, filter curve and 2-octave keyboard"
 routing,Routing & Motion,dock,6,6,Environment / Sends,Patcher / Mixer Routing,strips|routes|notes,Live signal-flow ribbon graph with drag-to-patch routing and Groove Orbit motion
 rows,Rows & Insights,dock,7,7,Event List / Project Info,Browser / Debug Log,song|edits|snapshots|scorecard|rules,"Live CSV table editor, A/B snapshot row-diff, session replay and song data charts"
+makers,Makers,dock,8,8,Credits (none built in),Credits (none built in),makers|consent,"best-of-both: human makers who welcome AI use, each with a consent receipt in their own words (from Claude's ride)"

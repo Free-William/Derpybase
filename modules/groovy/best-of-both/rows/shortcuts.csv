@@ -12,3 +12,7 @@ s,S,arrange,split_clip,Split selected clip at playhead,Cmd+T,C (Slice)
 Delete,Delete,editor,delete_sel,Delete selected clip or note,Backspace,Delete
 ?,?,global,toggle_help,Open Keyboard Shortcuts dialog,Option+K,F1
 Escape,Escape,global,close_modal,Close active menu or dialog,Esc,Esc
+r,R,global,mic_take,Record a take from the microphone at the playhead (best-of-both),R (Record),Ctrl+R
+alt_click,Alt+click ruler,arrange,cycle_meter,"Change the time signature from that bar on: 4/4, 3/4, 7/8, 6/8, 5/4 (best-of-both)",Time Signature,Time signature marker
+drag_empty,Drag empty space,arrange,marquee,Marquee-select clips; drag one of them to move them all (best-of-both),Marquee tool,Select tool
+click_take,Click a take,arrange,comp,Comp that take in: it plays and overlapping takes go quiet; S splits takes at the playhead (best-of-both),Quick Swipe Comping,Take lanes

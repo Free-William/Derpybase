@@ -26,3 +26,20 @@ R24,inserts,strip,fk,strips.strip,error,Insert FX references unknown strip
 R25,inserts,unit,fk,units.unit,error,Insert FX references unknown unit
 R26,controls,control_id,unique,,error,Duplicate control ID
 R27,views,view,unique,,error,Duplicate view ID
+R28,takes,take,unique,,error,Duplicate take ID
+R29,takes,track,fk,tracks.track,error,Take references unknown track
+R30,takes,sample,fk,samples.sample,error,Take references unknown sample
+R31,takes,start_bar,range,1..256,error,Take start_bar must be 1..256
+R32,takes,gain,range,0..1.5,error,Take gain must be 0..1.5
+R33,samples,sample,unique,,error,Duplicate sample name
+R34,meters,bar,unique,,error,Two time signatures start on the same bar
+R35,meters,steps,range,4..32,error,A bar must have 4..32 sixteenth steps
+R36,cc,cc_id,unique,,error,Duplicate bend/mod lane point
+R37,cc,track,fk,tracks.track,error,Lane point references unknown track
+R38,cc,pattern,fk,patterns.pattern,error,Lane point references unknown pattern
+R39,cc,value,range,-1..1,error,Lane value must be -1..1 (bend) or 0..1 (mod)
+R40,midimap,control_id,fk,controls.control_id,error,MIDI mapping points at an unknown control
+R41,midimap,cc,range,0..127,error,MIDI CC number must be 0..127
+R42,makers,maker,unique,,error,Duplicate maker
+R43,consent,maker,fk,makers.maker,error,Consent receipt references an unknown maker
+R44,walkthrough,view,fk,views.view,error,Walkthrough step opens an unknown view

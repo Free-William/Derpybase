@@ -5,15 +5,15 @@ studio_master,A: Studio Master,strips,chords,level,0.64,Balanced reference mix
 studio_master,A: Studio Master,strips,lead,level,0.68,Balanced reference mix
 studio_master,A: Studio Master,strips,fx_reverb,level,0.74,Balanced reference mix
 studio_master,A: Studio Master,strips,fx_delay,level,0.72,Balanced reference mix
-studio_master,A: Studio Master,song,bpm,bpm,118,Original 118 BPM tempo
-studio_master,A: Studio Master,song,swing,swing,56,Original 56% groove swing
+studio_master,A: Studio Master,song,bpm,bpm,86,86 BPM (+0 from the song)
+studio_master,A: Studio Master,song,swing,swing,58,Original 56% groove swing
 club_punch,B: Club Punch (+6 BPM),strips,kick,level,1.05,Forward club kick
 club_punch,B: Club Punch (+6 BPM),strips,bass,level,0.95,Heavier sub weight
 club_punch,B: Club Punch (+6 BPM),strips,chords,level,0.52,Tucked pads for headroom
 club_punch,B: Club Punch (+6 BPM),strips,lead,level,0.76,Cutting bright lead
 club_punch,B: Club Punch (+6 BPM),strips,fx_reverb,level,0.48,Tighter club room
 club_punch,B: Club Punch (+6 BPM),strips,fx_delay,level,0.60,Tighter echo
-club_punch,B: Club Punch (+6 BPM),song,bpm,bpm,124,Up-tempo 124 BPM club energy
+club_punch,B: Club Punch (+6 BPM),song,bpm,bpm,92,92 BPM (+6 from the song)
 club_punch,B: Club Punch (+6 BPM),song,swing,swing,54,Tighter house swing
 midnight_dub,C: Midnight Dub (Half-Space),strips,kick,level,0.78,Deep warm kick
 midnight_dub,C: Midnight Dub (Half-Space),strips,bass,level,0.92,Dubby warm bass
@@ -21,5 +21,5 @@ midnight_dub,C: Midnight Dub (Half-Space),strips,chords,level,0.78,Lush Rhodes c
 midnight_dub,C: Midnight Dub (Half-Space),strips,lead,level,0.56,Distant echoed lead
 midnight_dub,C: Midnight Dub (Half-Space),strips,fx_reverb,level,1.05,Expansive dub room
 midnight_dub,C: Midnight Dub (Half-Space),strips,fx_delay,level,1.05,Prominent dub echoes
-midnight_dub,C: Midnight Dub (Half-Space),song,bpm,bpm,104,Laid-back 104 BPM dub groove
+midnight_dub,C: Midnight Dub (Half-Space),song,bpm,bpm,72,72 BPM (-14 from the song)
 midnight_dub,C: Midnight Dub (Half-Space),song,swing,swing,62,Deep swung pocket

@@ -100,6 +100,128 @@
     return Number(last.value);
   }
 
+  // best-of-both: time signature changes (rows/meters.csv). A row says "from this bar on, a bar has N
+  // sixteenth steps" (4/4 = 16, 3/4 = 12, 7/8 = 14). Every bar <-> seconds conversion goes through here.
+  function meterList(tables) {
+    const rows = (tables.meters || []).map(m => ({ bar: Math.max(1, Math.round(Number(m.bar)) || 1), steps: Math.round(clamp(m.steps, 4, 32)), label: m.label || '' }))
+      .sort((a, b) => a.bar - b.bar);
+    if (!rows.length || rows[0].bar !== 1) rows.unshift({ bar: 1, steps: 16, label: '4/4' });
+    return rows;
+  }
+  function stepsInBar(meters, bar) {
+    let st = 16;
+    for (const m of meters) { if (m.bar <= bar) st = m.steps; else break; }
+    return st;
+  }
+  // absolute sixteenth-step index where a (possibly fractional) 1-indexed bar starts
+  function barToStep(meters, barFloat) {
+    const whole = Math.floor(barFloat);
+    let step = 0;
+    for (let b = 1; b < whole; b++) step += stepsInBar(meters, b);
+    return step + (barFloat - whole) * stepsInBar(meters, whole);
+  }
+  function stepToBar(meters, step) {
+    let b = 1, acc = 0;
+    for (let guard = 0; guard < 4096; guard++) {
+      const n = stepsInBar(meters, b);
+      if (acc + n > step) return b + (step - acc) / n;
+      acc += n; b++;
+    }
+    return b;
+  }
+  function makeTimeMap(tables, bpm) {
+    const meters = meterList(tables);
+    const stepSec = stepDurationSec(bpm);
+    return {
+      meters,
+      stepSec,
+      barToSec: bar => barToStep(meters, bar) * stepSec,
+      secToBar: sec => stepToBar(meters, Math.max(0, sec) / stepSec),
+      stepsInBar: bar => stepsInBar(meters, Math.floor(bar)),
+    };
+  }
+
+  // best-of-both: samples (from Claude's ride). A sample is either a recipe of partials in rows/samples.csv
+  // (so the studio ships no recorded audio) or audio you dropped in or recorded, kept in memory by name.
+  const RUNTIME_SAMPLES = {}; // name -> { sampleRate, channels: [Float32Array] }
+  const BUFFER_CACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null; // ctx -> { name: AudioBuffer }
+  function putSample(name, sampleRate, channels) {
+    RUNTIME_SAMPLES[name] = { sampleRate, channels };
+  }
+  function recipeChannels(recipe, sr, seconds) {
+    const len = Math.floor(sr * seconds);
+    const d = new Float32Array(len);
+    const parts = String(recipe || '220:1').trim().split(/\s+/).map(t => t.split(':'));
+    let noise = 0, vib = 0;
+    const tones = [];
+    for (const [k, v] of parts) {
+      if (k === 'noise') noise = Number(v) || 0;
+      else if (k === 'vib') vib = Number(v) || 0;
+      else if (Number(k) > 0) tones.push([Number(k), Number(v) || 0]);
+    }
+    const rnd = mulberry32(7);
+    const phases = tones.map(() => 0);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const env = Math.min(1, t * 20) * Math.exp(-t * 1.2);
+      const wob = vib ? 1 + 0.006 * Math.sin(2 * Math.PI * vib * t) : 1;
+      let v = 0;
+      tones.forEach(([hz, amp], j) => { phases[j] += 2 * Math.PI * hz * wob / sr; v += amp * Math.sin(phases[j]); });
+      v += noise * (rnd() * 2 - 1);
+      d[i] = v * env * 0.5;
+    }
+    return [d];
+  }
+  function sampleBuffer(ctx, tables, name) {
+    let cache = BUFFER_CACHE ? BUFFER_CACHE.get(ctx) : null;
+    if (BUFFER_CACHE && !cache) { cache = {}; BUFFER_CACHE.set(ctx, cache); }
+    if (cache && cache[name]) return cache[name];
+    let src = RUNTIME_SAMPLES[name];
+    if (!src) {
+      const row = (tables.samples || []).find(r => r.sample === name);
+      src = { sampleRate: ctx.sampleRate, channels: recipeChannels(row ? row.recipe : '220:1', ctx.sampleRate, clamp(row && row.seconds, 0.2, 8) || 2) };
+    }
+    const buf = ctx.createBuffer(src.channels.length, src.channels[0].length, src.sampleRate);
+    src.channels.forEach((c, i) => buf.getChannelData(i).set(c));
+    if (cache) cache[name] = buf;
+    return buf;
+  }
+  function forgetBuffers(ctx) { if (BUFFER_CACHE && ctx) BUFFER_CACHE.delete(ctx); }
+  // Peak outline of a sample (real audio or recipe) for drawing takes: n buckets of max |x|
+  const PEAK_CACHE = {};
+  function samplePeaks(tables, name, offsetSec, durSec, n) {
+    const key = [name, offsetSec, durSec, n].join('|');
+    if (PEAK_CACHE[key]) return PEAK_CACHE[key];
+    let src = RUNTIME_SAMPLES[name];
+    if (!src) {
+      const row = (tables.samples || []).find(r => r.sample === name);
+      src = { sampleRate: 11025, channels: recipeChannels(row ? row.recipe : '220:1', 11025, clamp(row && row.seconds, 0.2, 8) || 2) };
+    }
+    const d = src.channels[0], sr = src.sampleRate, out = new Array(n).fill(0);
+    const s0 = Math.floor(offsetSec * sr), span = Math.max(1, Math.floor(durSec * sr));
+    let mx = 1e-9;
+    for (let i = 0; i < n; i++) {
+      const a0 = s0 + Math.floor(i * span / n), a1 = s0 + Math.floor((i + 1) * span / n);
+      let m = 0;
+      for (let j = a0; j < a1 && j < d.length; j += 4) { const v = Math.abs(d[j]); if (v > m) m = v; }
+      out[i] = m; if (m > mx) mx = m;
+    }
+    const res = out.map(v => v / mx);
+    PEAK_CACHE[key] = res;
+    return res;
+  }
+
+  // best-of-both: pitch-bend and mod-wheel lanes (rows/cc.csv), recorded or drawn per pattern step.
+  function ccPointsFor(tables, pattern, track, lane) {
+    return (tables.cc || []).filter(r => r.pattern === pattern && r.track === track && r.lane === lane)
+      .map(r => ({ step: Number(r.step), value: Number(r.value) })).sort((a, b) => a.step - b.step);
+  }
+  function ccValueAt(points, step, fallback) {
+    let v = fallback;
+    for (const pt of points) { if (pt.step <= step) v = pt.value; else break; }
+    return v;
+  }
+
   // Expand song or pattern rows into a sorted event list with deterministic PRNG
   function compileEvents(tables, opts) {
     const o = opts || {};
@@ -112,6 +234,7 @@
     const mode = o.mode || songMap.mode || 'song';
     const stepSec = stepDurationSec(bpm);
     const barSec = stepSec * 16;
+    const tm = makeTimeMap(tables, bpm); // best-of-both: meters
 
     const trackMap = {};
     const tracks = (tables.tracks || []).slice().sort((a, b) => Number(a.order) - Number(b.order));
@@ -162,10 +285,20 @@
       const offsetStep = Number(c.offset_step) || 0;
       const patNotes = notesByPatTrack[c.pattern + '||' + c.track] || [];
       if (!patNotes.length) continue;
+      const bendPts = ccPointsFor(tables, c.pattern, c.track, 'bend');
+      const modPts = ccPointsFor(tables, c.pattern, c.track, 'mod');
 
-      for (let localStep = 0; localStep < clipSteps; localStep++) {
+      // best-of-both: walk the clip bar by bar so a 3/4 or 7/8 bar has fewer steps; in 4/4 this is the
+      // same walk as before (localStep = barIdx*16 + s).
+      const clipStepList = [];
+      for (let bi = 0; bi < clipBars; bi++) {
+        const bar = startBar + bi;
+        const n = tm.stepsInBar(bar);
+        const bar0 = barToStep(tm.meters, bar);
+        for (let sIn = 0; sIn < n; sIn++) clipStepList.push([bi * 16 + sIn, bar0 + sIn]);
+      }
+      for (const [localStep, absStep] of clipStepList) {
         const patStep = (localStep + offsetStep) % patSteps;
-        const absStep = (startBar - 1) * 16 + localStep;
         for (const nt of patNotes) {
           if (Number(nt.step) !== patStep) continue;
           const chance = clamp(nt.chance === '' ? 1 : nt.chance, 0, 1);
@@ -183,7 +316,7 @@
             const subDur = ratchet > 1 ? (stepSec / ratchet) * 0.78 : baseDur;
             events.push({
               time: Math.max(0, baseTime + subOffset + humTime),
-              bar: 1 + absStep / 16,
+              bar: stepToBar(tm.meters, absStep),
               step: absStep,
               track: c.track,
               instrument: tr.instrument,
@@ -194,13 +327,36 @@
               note_id: nt.note_id,
               clip: c.clip,
               color: tr.color,
+              // best-of-both: bend (-1..1 = -2..+2 semitones) and mod (0..1 vibrato) at the note's start and
+              // every lane point that falls inside the note, as [secondsIntoNote, value]
+              bend: bendPts.length ? [[0, ccValueAt(bendPts, patStep, 0)]].concat(bendPts.filter(pt => pt.step > patStep && pt.step < patStep + durSteps).map(pt => [(pt.step - patStep) * stepSec, pt.value])) : null,
+              mod: modPts.length ? [[0, ccValueAt(modPts, patStep, 0)]].concat(modPts.filter(pt => pt.step > patStep && pt.step < patStep + durSteps).map(pt => [(pt.step - patStep) * stepSec, pt.value])) : null,
             });
           }
         }
       }
     }
+    // best-of-both: audio takes (rows/takes.csv) on audio tracks. Only the take marked active in each
+    // stretch plays, which is how comping works: split takes into stretches, pick the best one for each.
+    if (mode !== 'pattern') {
+      for (const tk of (tables.takes || [])) {
+        if (String(tk.active) !== '1') continue;
+        const tr = trackMap[tk.track];
+        if (!tr) continue;
+        if (anyTrackSolo ? String(tr.solo) !== '1' : String(tr.muted) === '1') continue;
+        const sb = Math.max(1, Number(tk.start_bar) || 1), nb = Math.max(0.25, Number(tk.bars) || 1);
+        const t0 = tm.barToSec(sb);
+        events.push({
+          time: t0, bar: sb, step: barToStep(tm.meters, sb), track: tk.track, instrument: tr.instrument, strip: tr.strip,
+          midi: 60, velocity: clamp(tk.gain === '' ? 0.8 : tk.gain, 0, 1.5), duration: tm.barToSec(sb + nb) - t0,
+          kind: 'take', sample: tk.sample, offsetSec: Math.max(0, Number(tk.offset_sec) || 0), take: tk.take, color: tr.color,
+        });
+        const end = Math.ceil(sb + nb - 1);
+        if (end > totalBars) totalBars = end;
+      }
+    }
     events.sort((a, b) => a.time - b.time);
-    return { events, totalBars, bpm, stepSec, barSec, totalSec: totalBars * barSec };
+    return { events, totalBars, bpm, stepSec, barSec, totalSec: tm.barToSec(totalBars + 1), timeMap: tm };
   }
 
   // Build mixer graph on any BaseAudioContext (live AudioContext or OfflineAudioContext)
@@ -318,6 +474,13 @@
           chain.connect(conv); conv.connect(wet); wet.connect(outG);
           chain = outG;
           insertHandles[ins.insert_id] = { unit: 'reverb', conv, wet };
+        } else if (ins.unit === 'duck') {
+          // best-of-both: sidechain ducking (from Claude's ride). The key track's hits dip this strip's gain.
+          const dg = ctx.createGain();
+          dg.gain.value = 1;
+          chain.connect(dg);
+          chain = dg;
+          insertHandles[ins.insert_id] = { unit: 'duck', gain: dg.gain, key: p.key || 'kick', depth: clamp(p.depth !== undefined ? p.depth : 0.5, 0, 0.95), release: clamp(p.release || 0.18, 0.02, 1.0) };
         } else if (ins.unit === 'limiter') {
           const lim = ctx.createDynamicsCompressor();
           lim.threshold.value = clamp(p.threshold !== undefined ? p.threshold : -1.5, -24, 0);
@@ -377,10 +540,21 @@
     return { nodes, insertHandles, routeGains, master: masterNode };
   }
 
+  // best-of-both: when a key track hits, every duck insert keyed to it dips and recovers
+  function applyDucks(graph, ev, when) {
+    if (!graph || !graph.insertHandles) return;
+    for (const h of Object.values(graph.insertHandles)) {
+      if (h.unit !== 'duck' || h.key !== ev.track) continue;
+      const floor = 1 - h.depth * clamp(ev.velocity, 0, 1);
+      h.gain.cancelScheduledValues(when);
+      h.gain.setValueAtTime(floor, when);
+      h.gain.setTargetAtTime(1, when + 0.01, h.release / 3);
+    }
+  }
+
   // Schedule automation curves onto Web Audio AudioParams (works BOTH live & offline!)
   function scheduleAutomation(tables, graph, bpm, startTime, offsetBar) {
-    const stepSec = stepDurationSec(bpm);
-    const barSec = stepSec * 16;
+    const tm = makeTimeMap(tables, bpm); // best-of-both: meters
     const grouped = {};
     for (const a of (tables.automation || [])) {
       const k = `${a.target_table}|${a.target_key}|${a.param}`;
@@ -409,7 +583,7 @@
       for (const p of sorted) {
         const pBar = Number(p.bar);
         if (pBar <= offsetBar) continue;
-        const t = startTime + (pBar - offsetBar) * barSec;
+        const t = startTime + tm.barToSec(pBar) - tm.barToSec(offsetBar);
         const val = Number(p.value);
         if (p.curve === 'exp' && val > 0) {
           audioParam.exponentialRampToValueAtTime(Math.max(0.0001, val), t);
@@ -438,6 +612,47 @@
     const aD = clamp(p.amp_d || 0.2, 0.01, 3.0);
     const aS = clamp(p.amp_s !== undefined ? p.amp_s : 0.4, 0, 1);
     const aR = clamp(p.amp_r || 0.15, 0.01, 4.0);
+
+    // best-of-both: audio takes and the sampler (from Claude's ride)
+    if (ev.kind === 'take' || engine === 'audio') {
+      const buf = sampleBuffer(ctx, tables, ev.sample || p.sample || 'vox');
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      const len = Math.min(dur, Math.max(0.02, buf.duration - (ev.offsetSec || 0)));
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(vel, when + 0.01);
+      g.gain.setValueAtTime(vel, when + Math.max(0.011, len - 0.03));
+      g.gain.linearRampToValueAtTime(0.0001, when + len);
+      src.connect(g); g.connect(dest);
+      src.start(when, Math.min(buf.duration - 0.01, ev.offsetSec || 0));
+      src.stop(when + len + 0.02);
+      return;
+    }
+    if (engine === 'sampler') {
+      // the sample is cut into equal slices; the note picks the slice (MIDI note mod slices)
+      const buf = sampleBuffer(ctx, tables, p.sample || 'vox');
+      const sl = Math.max(1, Math.round(Number(p.slices) || 8));
+      const slice = ((Math.round(ev.midi) % sl) + sl) % sl;
+      const sd = buf.duration / sl;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = Math.pow(2, tuneSt / 12);
+      const flt = ctx.createBiquadFilter();
+      flt.type = p.filter_type || 'lowpass';
+      flt.frequency.value = clamp(p.cutoff || 6000, 60, 18000);
+      flt.Q.value = clamp(p.res || 0.8, 0.5, 16);
+      const env = ctx.createGain();
+      const len = Math.min(sd, dur + aR);
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.linearRampToValueAtTime(vel * 0.9, when + aA);
+      env.gain.setValueAtTime(vel * 0.9, when + Math.max(aA + 0.001, len - aR));
+      env.gain.linearRampToValueAtTime(0.0001, when + len);
+      src.connect(flt); flt.connect(env); env.connect(dest);
+      src.start(when, slice * sd);
+      src.stop(when + len + 0.02);
+      return;
+    }
 
     // Drum engines
     if (engine === 'drum_kick') {
@@ -626,6 +841,23 @@
       lfo.start(when); lfo.stop(stopAt);
     }
 
+    // best-of-both: pitch-bend lane moves every oscillator (+-2 semitones); mod-wheel lane adds vibrato
+    if (ev.bend) {
+      for (const o of oscs) {
+        for (const [dt, v] of ev.bend) o.detune.setValueAtTime((o === o2 ? clamp(p.osc2_detune || 6, -50, 50) : 0) + clamp(v, -1, 1) * 200, when + dt);
+      }
+    }
+    if (ev.mod && ev.mod.some(([, v]) => v > 0.001)) {
+      const vib = ctx.createOscillator();
+      vib.frequency.value = 5.5;
+      const vg = ctx.createGain();
+      vg.gain.value = 0;
+      for (const [dt, v] of ev.mod) vg.gain.setValueAtTime(clamp(v, 0, 1) * 45, when + dt);
+      vib.connect(vg);
+      for (const o of oscs) vg.connect(o.detune);
+      vib.start(when); vib.stop(stopAt);
+    }
+
     for (const o of oscs) { o.start(when); o.stop(stopAt); }
   }
 
@@ -696,6 +928,7 @@
     for (const ev of compiled.events) {
       const stripNode = graph.nodes[ev.strip] || graph.master;
       if (stripNode) triggerVoice(oac, stripNode.input, noiseBuf, tables, ev, ev.time);
+      applyDucks(graph, ev, ev.time); // best-of-both
     }
 
     const buffer = await oac.startRendering();
@@ -709,11 +942,10 @@
       sumSq += 0.5 * (l[i] * l[i] + r[i] * r[i]);
     }
     const rms = Math.sqrt(sumSq / Math.max(1, l.length));
-    const barSamples = Math.floor(compiled.barSec * sr);
     const barRms = [];
     for (let b = 0; b < compiled.totalBars; b++) {
-      const s0 = b * barSamples;
-      const s1 = Math.min(l.length, (b + 1) * barSamples);
+      const s0 = Math.floor(compiled.timeMap.barToSec(b + 1) * sr);
+      const s1 = Math.min(l.length, Math.floor(compiled.timeMap.barToSec(b + 2) * sr));
       let sq = 0;
       for (let i = s0; i < s1; i++) sq += 0.5 * (l[i] * l[i] + r[i] * r[i]);
       barRms.push(Math.sqrt(sq / Math.max(1, s1 - s0)));
@@ -762,9 +994,16 @@
     // Tempo track (track 0)
     const t0 = [
       0x00, 0xFF, 0x51, 0x03, (usPerQuarter >> 16) & 0xFF, (usPerQuarter >> 8) & 0xFF, usPerQuarter & 0xFF,
-      0x00, 0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08,
-      0x00, 0xFF, 0x2F, 0x00,
     ];
+    // best-of-both: one time-signature event per meters.csv row (16 steps = 4/4, 12 = 3/4, 14 = 7/8 ...)
+    let lastMeterTick = 0;
+    for (const m of compiled.timeMap.meters) {
+      const tick = Math.round(barToStep(compiled.timeMap.meters, m.bar) * tpq / 4);
+      const [num, den] = m.steps % 4 === 0 ? [m.steps / 4, 2] : [m.steps / 2, 3];
+      t0.push(...vlq(tick - lastMeterTick), 0xFF, 0x58, 0x04, num, den, 0x18, 0x08);
+      lastMeterTick = tick;
+    }
+    t0.push(0x00, 0xFF, 0x2F, 0x00);
     tracksOut.push(makeTrack(t0));
 
     const tracks = (tables.tracks || []).slice().sort((a, b) => Number(a.order) - Number(b.order));
@@ -772,7 +1011,7 @@
     for (const tr of tracks) {
       const isDrum = tr.kind === 'drum';
       const ch = isDrum ? 9 : (melCh === 9 ? ++melCh : melCh++);
-      const trEvents = compiled.events.filter(e => e.track === tr.track);
+      const trEvents = compiled.events.filter(e => e.track === tr.track && e.kind !== 'take');
       const msgs = [];
       const secPerTick = (60 / compiled.bpm) / tpq;
       for (const ev of trEvents) {
@@ -781,6 +1020,14 @@
         const vel7 = Math.max(1, Math.min(127, Math.round(ev.velocity * 127)));
         const pitch = Math.max(0, Math.min(127, Math.round(ev.midi)));
         msgs.push({ tick: tickOn, order: 1, bytes: [0x90 | (ch & 0x0F), pitch, vel7] });
+        // best-of-both: bend lane as pitch-bend messages, mod lane as CC1
+        for (const [dt, v] of (ev.bend || [])) {
+          const b14 = Math.max(0, Math.min(16383, Math.round(8192 + clamp(v, -1, 1) * 8191)));
+          msgs.push({ tick: Math.round((ev.time + dt) / secPerTick), order: 0.5, bytes: [0xE0 | (ch & 0x0F), b14 & 0x7F, (b14 >> 7) & 0x7F] });
+        }
+        for (const [dt, v] of (ev.mod || [])) {
+          msgs.push({ tick: Math.round((ev.time + dt) / secPerTick), order: 0.5, bytes: [0xB0 | (ch & 0x0F), 1, Math.round(clamp(v, 0, 1) * 127)] });
+        }
         msgs.push({ tick: tickOff, order: 0, bytes: [0x80 | (ch & 0x0F), pitch, 0] });
       }
       msgs.sort((a, b) => a.tick - b.tick || a.order - b.order);
@@ -868,10 +1115,10 @@
       if (startBarOffset < 1 || startBarOffset > compiled.totalBars + 0.99) startBarOffset = 1.0;
       startCtxTime = ctx.currentTime + 0.04;
       scheduleAutomation(store.tables, graph, compiled.bpm, startCtxTime, startBarOffset);
-      const startSec = (startBarOffset - 1) * compiled.barSec;
+      const startSec = compiled.timeMap.barToSec(startBarOffset);
       nextSchedIdx = compiled.events.findIndex(e => e.time >= startSec - 0.001);
       if (nextSchedIdx < 0) nextSchedIdx = compiled.events.length;
-      lastMetroBeat = Math.floor((startBarOffset - 1) * 4) - 1;
+      lastMetroBeat = Math.floor(startSec / compiled.stepSec / 4) - 1;
       playing = true;
       if (timer) clearInterval(timer);
       timer = setInterval(tick, 25);
@@ -901,17 +1148,18 @@
       const loopEnd = store.getSong('mode', 'song') === 'pattern' ? compiled.totalBars : clamp(store.getSongNum('loop_end_bar', compiled.totalBars), loopStart, compiled.totalBars);
       const endBar = loopOn ? (loopEnd + 1) : (compiled.totalBars + 1);
 
-      curBar = startBarOffset + elapsed / barSec;
+      const tmap = compiled.timeMap; // best-of-both: meters
+      curBar = tmap.secToBar(tmap.barToSec(startBarOffset) + elapsed);
       if (curBar >= endBar) {
         if (loopOn) {
           startBarOffset = loopStart;
           startCtxTime = now + 0.02;
           curBar = loopStart;
-          const lsSec = (loopStart - 1) * barSec;
+          const lsSec = tmap.barToSec(loopStart);
           nextSchedIdx = compiled.events.findIndex(e => e.time >= lsSec - 0.001);
           if (nextSchedIdx < 0) nextSchedIdx = compiled.events.length;
           scheduleAutomation(store.tables, graph, compiled.bpm, startCtxTime, loopStart);
-          lastMetroBeat = Math.floor((loopStart - 1) * 4) - 1;
+          lastMetroBeat = Math.floor(tmap.barToSec(loopStart) / tmap.stepSec / 4) - 1;
         } else {
           stop(true);
           return;
@@ -919,15 +1167,16 @@
       }
 
       const lookaheadSec = 0.12;
-      const songNowSec = (curBar - 1) * barSec;
+      const songNowSec = tmap.barToSec(curBar);
       const horizonSec = songNowSec + lookaheadSec;
       while (nextSchedIdx < compiled.events.length && compiled.events[nextSchedIdx].time <= horizonSec) {
         const ev = compiled.events[nextSchedIdx++];
         if (ev.bar >= endBar) break;
-        const when = startCtxTime + (ev.time - (startBarOffset - 1) * barSec);
+        const when = startCtxTime + (ev.time - tmap.barToSec(startBarOffset));
         if (when >= now - 0.02) {
           const stripNode = graph.nodes[ev.strip] || graph.master;
           if (stripNode) triggerVoice(ctx, stripNode.input, noiseBuf, store.tables, ev, Math.max(now, when));
+          applyDucks(graph, ev, Math.max(now, when)); // best-of-both
           const delayMs = Math.max(0, (when - now) * 1000);
           setTimeout(() => {
             activeHits.push({ track: ev.track, midi: ev.midi, at: performance.now(), color: ev.color, vel: ev.velocity });
@@ -938,12 +1187,15 @@
 
       // Metronome click
       if (store.getSong('metronome', '0') === '1' && graph.master) {
-        const beatNow = Math.floor((curBar - 1) * 4 + 0.35);
+        // best-of-both: a click every 4 steps (every 2 in odd meters like 7/8), accent on each bar's first
+        const nowStep = tmap.barToSec(curBar) / tmap.stepSec;
+        const beatNow = Math.floor((nowStep + 1.4) / 4);
         if (beatNow > lastMetroBeat) {
           lastMetroBeat = beatNow;
-          const beatSec = beatNow * (barSec / 4);
-          const when = startCtxTime + (beatSec - (startBarOffset - 1) * barSec);
-          if (when >= now - 0.01) triggerMetronome(ctx, graph.master.input, Math.max(now, when), beatNow % 4 === 0);
+          const beatStep = beatNow * 4;
+          const beatBar = stepToBar(tmap.meters, beatStep);
+          const when = startCtxTime + (beatStep * tmap.stepSec - tmap.barToSec(startBarOffset));
+          if (when >= now - 0.01) triggerMetronome(ctx, graph.master.input, Math.max(now, when), Math.abs(beatBar - Math.round(beatBar)) < 1e-6);
         }
       }
     }
@@ -984,6 +1236,8 @@
       get curBar() { return curBar; },
       get audioStream() { return mediaDest ? mediaDest.stream : null; },
       get context() { return ctx; },
+      get compiled() { return compiled; },
+      get graph() { return graph; },
       ensureContext,
       rebuildGraph,
       auditionNote,
@@ -1009,6 +1263,14 @@
     renderOfflineWav,
     exportMidi,
     createLiveEngine,
+    // best-of-both
+    makeTimeMap,
+    putSample,
+    sampleBuffer,
+    forgetBuffers,
+    samplePeaks,
+    applyDucks,
+    RUNTIME_SAMPLES,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

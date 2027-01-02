@@ -6,3 +6,4 @@ ins04,bus_music,1,filter,0,"{""type"": ""lowpass"", ""cutoff"": 14000, ""res"": 
 ins05,fx_delay,1,delay,0,"{""steps"": 3, ""feedback"": 0.42, ""tone"": 2600, ""mix"": 1.0}"
 ins06,fx_reverb,1,reverb,0,"{""seconds"": 2.1, ""damp"": 0.45, ""mix"": 1.0}"
 ins07,master,1,limiter,0,"{""threshold"": -1.5, ""release"": 0.08}"
+ins08,bus_music,2,duck,0,"{""key"": ""kick"", ""depth"": 0.32, ""release"": 0.2}"

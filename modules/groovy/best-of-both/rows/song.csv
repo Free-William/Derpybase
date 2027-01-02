@@ -1,13 +1,13 @@
 param,value,unit,about
-title,Midnight Ledger,,Original 16-bar demo track built entirely from CSV rows
-artist,Groovy Row Studio,,Composer credit stored as data
-bpm,118,bpm,Tempo in beats per minute; one step is a 16th note
+title,Window seat,,"Default song: the slow warm lo-fi tune from Claude's ride (Will found the old house loops jarring, 12-31)"
+artist,Groovy best-of-both,,Composer credit stored as data
+bpm,86,bpm,Laid-back head-nod tempo
 time_num,4,beats,Beats per bar (numerator)
 time_den,4,note,Beat unit (denominator)
-key,A,,Root tonic for piano roll scale guide
-scale,minor,,Scale overlay: minor|major|dorian|pentatonic|chromatic
-swing,56,%,50% is straight; higher delays odd 16th steps
-humanize,0.14,,Seeded micro-timing and velocity feel (0..1)
+key,F,,Piano roll scale guide root
+scale,major,,F major
+swing,58,%,Percent; 50 is straight
+humanize,0.2,,Seeded nudges to timing and loudness
 seed,2026,,"Deterministic PRNG seed for humanize, chance, and noise"
 mode,song,,Playback mode: song (arrangement) or pattern (selected loop)
 loop,0,,1 loops between loop_start_bar and loop_end_bar

@@ -20,3 +20,7 @@ s06,chords,fx_reverb,send,0.38,0
 s07,chords,fx_delay,send,0.20,0
 s08,lead,fx_delay,send,0.36,0
 s09,lead,fx_reverb,send,0.34,0
+r13,chops,bus_music,main,1.00,0
+r14,vox,bus_music,main,1.00,0
+s10,chops,fx_reverb,send,0.30,0
+s11,vox,fx_reverb,send,0.26,0

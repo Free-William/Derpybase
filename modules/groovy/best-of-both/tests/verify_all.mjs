@@ -39,9 +39,11 @@ function check(group, id, desc, fn) {
 const init = loadInitial();
 
 // WICK
-check('wick', 'W01', 'Exact 118 BPM 16th step & 16-bar duration math', () => {
-  const s = Audio.stepDurationSec(118);
-  assert(Math.abs(s - 60 / 118 / 4) < 1e-12);
+check('wick', 'W01', 'Exact song-tempo 16th step & 16-bar duration math', () => {
+  // best-of-both: the default song is now Window seat at 86 BPM, so read the tempo from song.csv
+  const bpm = Number(init.tables.song.find(r => r.param === 'bpm').value);
+  const s = Audio.stepDurationSec(bpm);
+  assert(Math.abs(s - 60 / bpm / 4) < 1e-12);
   const comp = Audio.compileEvents(init.tables, { mode: 'song' });
   assert.equal(comp.totalBars, 16);
   assert(Math.abs(comp.totalSec - 16 * 16 * s) < 1e-9);
@@ -142,13 +144,13 @@ check('rivet', 'R05', '100 rapid edits + 100 undo + 100 redo byte-identical symm
 });
 check('rivet', 'R06', 'Scale stress: 64 bars / 856 events compile & MIDI export fast', () => {
   const big = JSON.parse(JSON.stringify(init));
-  for (let b = 17; b <= 64; b++) big.tables.clips.push({ clip: 'cb' + b, track: 'lead', pattern: 'drop_a', start_bar: String(b), bars: '1', offset_step: '0', muted: '0', label: 'Scale' });
+  for (let b = 17; b <= 64; b++) big.tables.clips.push({ clip: 'cb' + b, track: 'lead', pattern: 'l1', start_bar: String(b), bars: '1', offset_step: '0', muted: '0', label: 'Scale' });
   const t0 = performance.now();
   const comp = Audio.compileEvents(big.tables, { mode: 'song' });
   const mid = Audio.exportMidi(big.tables);
   const ms = performance.now() - t0;
   assert.equal(comp.totalBars, 64);
-  assert(comp.events.length > 800 && ms < 250);
+  assert(comp.events.length > 400 && ms < 250); // best-of-both: Window seat is sparser than Midnight Ledger
   return `${comp.events.length} events, ${mid.length}B MIDI in ${ms.toFixed(1)}ms`;
 });
 check('rivet', 'R07', 'Solo-wins-over-mute semantics exact', () => {
@@ -183,14 +185,15 @@ check('patch', 'P03', 'Edit Ledger replay from empty reproduces heterogeneous ed
   st.setCell('song', { param: 'bpm' }, 'value', '126');
   const sRes = st.applySnapshot('club_punch');
   assert.equal(sRes.ok, true);
-  assert.equal(st.getSong('bpm'), '124');
+  const punchBpm = init.tables.snapshots.find(r => r.snapshot === 'club_punch' && r.param === 'bpm').value; // best-of-both
+  assert.equal(st.getSong('bpm'), punchBpm);
   assert.equal(st.tables.strips.find(s => s.strip === 'kick').level, '1.05');
   st.setCell('strips', { strip: 'lead' }, 'pan', '-0.45');
   const after = st.exportBundleText();
   assert.notEqual(after, baseBundle);
   st.replayFromEmpty();
   assert.equal(st.exportBundleText(), after);
-  assert.equal(st.getSong('bpm'), '124');
+  assert.equal(st.getSong('bpm'), punchBpm);
   assert.equal(st.tables.strips.find(s => s.strip === 'kick').level, '1.05');
   while (st.undo()) {}
   assert.equal(st.exportBundleText(), baseBundle);
@@ -212,11 +215,13 @@ check('patch', 'P04', 'MIDI SMF Type 1 binary parse-back matches every note even
       if (st === 0xFF) { off++; let ml = 0, b; do { b = mid[off++]; ml = (ml << 7) | (b & 0x7F); } while (b & 0x80); off += ml; }
       else if ((st & 0xF0) === 0x90) { noteOns++; off += 2; }
       else if ((st & 0xF0) === 0x80) { noteOffs++; off += 2; }
+      else if ((st & 0xF0) === 0xE0 || (st & 0xF0) === 0xB0) { off += 2; } // best-of-both: bend and mod lanes
       else throw new Error('Unexpected status');
     }
   }
-  assert.equal(noteOns, comp.events.length);
-  assert.equal(noteOffs, comp.events.length);
+  const noteEvents = comp.events.filter(e => e.kind !== 'take').length; // best-of-both: audio takes are not MIDI
+  assert.equal(noteOns, noteEvents);
+  assert.equal(noteOffs, noteEvents);
   return `SMF Type 1, ${noteOns} noteOn == ${noteOffs} noteOff`;
 });
 check('patch', 'P05', 'All 58 controls.csv rows bind to existing tables & valid numeric bounds', () => {

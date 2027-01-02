@@ -7,3 +7,5 @@ perc,Shaker,drum,inst_perc,perc,#14b8a6,0,0,0,1,5,70,70
 bass,Sub Bass,bass,inst_bass,bass,#6366f1,0,0,1,1,6,28,55
 chords,Warm Keys,chords,inst_chords,chords,#a855f7,0,0,0,1,7,48,76
 lead,Bell Lead,lead,inst_lead,lead,#ec4899,0,0,0,1,8,57,93
+chops,Vowel Chops,sampler,inst_chops,chops,#5ee38b,0,0,0,1,9,60,84
+vox,Voice Takes,audio,inst_audio,vox,#fb7185,0,0,0,0,10,60,60

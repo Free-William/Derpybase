@@ -153,6 +153,10 @@ def _fuzz_worker(path, task, n, seeds, ref_name):
 
 def fuzz(path, n, seed=2, ref=None, task=4, seeds=None, timeout=DEFAULT_TIMEOUT):
     seed_list = tuple(seeds) if seeds is not None else (seed,)
+    if type(n) is not int or n <= 0:
+        raise ValueError("fuzz requires a positive number of cases per seed")
+    if not seed_list or any(type(s) is not int for s in seed_list):
+        raise ValueError("fuzz requires one or more integer seeds")
     total_n = n * len(seed_list)
     cmd = [
         sys.executable,
@@ -180,6 +184,13 @@ def fuzz(path, n, seed=2, ref=None, task=4, seeds=None, timeout=DEFAULT_TIMEOUT)
     return base
 
 
+def parse_seeds(value):
+    try:
+        return tuple(map(int, value.split(",")))
+    except ValueError:
+        raise argparse.ArgumentTypeError("expected a comma-separated list of integers") from None
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "--_fuzz-worker":
         _, _, wpath, wtask, wn, wseeds, wref = sys.argv[:7]
@@ -192,13 +203,15 @@ if __name__ == "__main__":
     ap.add_argument("task", type=int, choices=(1, 2, 3, 4))
     ap.add_argument("--fuzz", type=int, default=0)
     ap.add_argument("--seed", type=int, default=2)
-    ap.add_argument("--seeds", default="", help="comma-separated seed list (overrides --seed)")
+    ap.add_argument("--seeds", type=parse_seeds, help="comma-separated seed list (overrides --seed)")
     ap.add_argument("--ref", default="", help="override reference file name in ref/")
     ap.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     ap.add_argument("--json", action="store_true", dest="as_json")
     a = ap.parse_args()
 
-    seed_tuple = tuple(int(x.strip()) for x in a.seeds.split(",") if x.strip()) if a.seeds else (a.seed,)
+    if a.fuzz < 0:
+        ap.error("--fuzz must be nonnegative (0 disables fuzzing)")
+    seed_tuple = a.seeds if a.seeds is not None else (a.seed,)
     hid = hidden(os.path.abspath(a.file), a.task, timeout=a.timeout)
     fz = fuzz(os.path.abspath(a.file), a.fuzz, seeds=seed_tuple, ref=a.ref or None, task=a.task, timeout=a.timeout) if a.fuzz else ""
     if a.as_json:

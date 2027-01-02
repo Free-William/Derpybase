@@ -24,7 +24,7 @@ the floor. `check_floor.py` classifies every row as follows:
 | DEEPER | Studio has it, but it takes more actions |
 | MISSING | a competitor has it and Studio doesn't |
 | FAILED | the probe measured something worse than the row claims |
-| CLAIMED | the row says Studio is at the floor, but no probe measures it yet. The ratchet accepts it; the gate doesn't |
+| CLAIMED | the row says Studio is at the floor, but no probe measures it yet. The ratchet accepts only the rows listed under `claimed` in master's `baseline.json` (none today; the list may only shrink); the gate accepts none |
 | OPEN | not measured yet (Studio's depth or a competitor's). This is not a pass: unproven isn't parity |
 
 **How depth is counted:** the number of actions from the tool at rest until the command has run, or until its own
@@ -46,8 +46,13 @@ python testing/usability/check_floor.py --gate         # the hard gate: every ro
   against master's `baseline.json`, so a PR can't add its own regression to the list. Known gaps don't block. A new
   row below the floor does, and so does a row that slips back. Remove an id as soon as its row meets the floor: the
   list can only shrink.
+  If master's baseline can't be read, the ratchet fails rather than falling back to the PR's own copy. It also runs
+  on pushes to master that touch the monitored paths. A probe's depth is its worst window size, not its best.
 - **The gate** has to be clean before anything (README, landing page, launch post, PR body) says Studio matches or
-  beats Tableau or Power BI. While it isn't clean, say what is still below the floor.
+  beats Tableau or Power BI. While it isn't clean, say what is still below the floor. CI now treats a failing gate as a failed job.
+- **Raw input and command depth** (audit3 AG-P0-12e): each task records trusted pointer, key and wheel event counts plus synthetic clicks and changes in `inputs`. These include setup and verification. Both checks reject missing counts or increases over `input_limits.csv` for any task. Review changes to those limits alongside the task script. The `actions` value is the number its script
+  declares, not one counted from the events it fires, so a chord can have two keydowns while a preconfigured view such as P32 needs no input. Direct state changes can still bypass event counting. The
+  competitor depths in `parity_floor.csv` come from their documentation. A probe with no Playwright exits 2, never 0.
 - **Adding a feature** to Studio that Tableau or Power BI also has means adding its row in the same PR.
 
 The probe always runs on `fixture_conventional.html` too. That's a bare workspace laid out the way Tableau authors

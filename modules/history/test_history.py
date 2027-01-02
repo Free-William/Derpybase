@@ -347,5 +347,65 @@ class RecoverTest(unittest.TestCase):
         self.assertTrue(any('revert pull requests' in v['evidence'] for v in vs))
         self.assertFalse(h.screen([' '.join(v['net'] + v['undoes'] + v['evidence'] for v in vs)], h.rd('screen')))
 
+class Audit3Workflow(unittest.TestCase):
+    """audit3 AG-P0-12d: every file build() reads outside modules/history is in history.yml's path filters (both
+    triggers), and the freshness step diffs every view it writes."""
+
+    def setUp(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        self.repo = os.path.dirname(os.path.dirname(here))
+        with open(os.path.join(here, 'history.py'), encoding='utf-8') as f:
+            src = f.read()
+        build = src[src.index('\ndef build('):]
+        build = build[:build.index('\ndef ', 1)]
+        # the inputs: REPO-relative paths in the module, plus the feel files build() reads and its logs: rows
+        self.inputs = set()
+        for m in re.finditer(r"os\.path\.join\(REPO, ((?:'[^']*'(?:, )?)+)\)", src):
+            self.inputs.add('/'.join(re.findall(r"'([^']*)'", m.group(1))))
+        self.inputs -= {'modules/switchboard', 'semantic-layer/ux/feel'}   # the bus reader is gather's; feel: files below
+        self.inputs |= {'semantic-layer/ux/feel/' + n for n in re.findall(r"read\('([^']+)'\)", build)}
+        with open(os.path.join(self.repo, '.github', 'workflows', 'history.yml'), encoding='utf-8') as f:
+            self.wf = f.read()
+
+    def covered(self, path, filters):
+        return any(path == f or (f.endswith('/**') and (path + '/').startswith(f[:-2])) for f in filters)
+
+    def test_path_filters_cover_every_input(self):
+        self.assertIn('semantic-layer/ux/feel/feel.css', self.inputs)
+        for trigger in ('pull_request', 'push'):
+            m = re.search(trigger + r':\n(?:    .*\n)*?    paths: \[([^\]]*)\]', self.wf)
+            filters = re.findall(r'"([^"]+)"', m.group(1))
+            missing = sorted(p for p in self.inputs if not self.covered(p, filters))
+            self.assertEqual(missing, [], trigger)
+
+    def test_freshness_diffs_every_view(self):
+        self.assertIn('git diff --exit-code -- modules/history/views/\n', self.wf + '\n')
+
+
+class Audit3GhFailures(unittest.TestCase):
+    """audit3 AG-P1-15f: a failed gh api call must stop the fetch, never be written as 0 CI checks or 0 reviews."""
+
+    def test_failed_calls_raise(self):
+        import subprocess
+        from unittest.mock import patch
+        # Exercise subprocess.run's actual check=True handling without a shell or network.
+        run = subprocess.run
+
+        def offline(argv, **options):
+            self.assertEqual(argv[:2], ['gh', 'api'])
+            return run([sys.executable, '-c', 'raise SystemExit(1)'], **options)
+
+        with patch.object(h.subprocess, 'run', offline):
+            for fn, arg in ((h.ci_of, '0' * 40), (h.reviews_of, 1)):
+                with self.subTest(fn=fn.__name__), self.assertRaises(subprocess.CalledProcessError):
+                    fn(arg)
+
+    def test_page_links_only_pr_numbers(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page.html'), encoding='utf-8') as f:
+            page = f.read()
+        line = next(l for l in page.splitlines() if 'Public receipts' in l)
+        self.assertIn("/^pr:\\d+$/.test(r)", line)      # anything else is shown as escaped text, never as a link
+        self.assertNotRegex(line, r"\$\{r\.slice\(3\)\}(?!.*esc)")
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

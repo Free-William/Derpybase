@@ -912,11 +912,15 @@ def read_levels(path=None):
         return sorted(csv.DictReader(f), key=lambda r: int(r["order"]))
 
 
-def column_levels(mapping_path, store_path=None):
+def column_levels(mapping_path, store_path=None, levels_path=None):
     """Each recorded column's current level, read from the data: virtual (in a recorded delivery), loaded (approved and
     in the store; an approved key or valid-time column places the rows, so it counts as loaded), field (with a field:
     row). [(stream, column, level)], in delivery order."""
     mapping = ioc.read_mapping(mapping_path)
+    levels = [r["level"] for r in read_levels(levels_path)]
+    required = ["virtual", "loaded", "field"]
+    if len(set(levels)) != len(levels) or [v for v in levels if v in required] != required:
+        raise ioc.IORefused("levels.csv must define virtual, loaded and field once each in that order")
     attrs, fields = set(), set()
     kinds = {s: r["attr"] for (s, _), r in mapping.items() if r["role"] in ("key", "entity_id") and r["attr"]}
     if store_path:

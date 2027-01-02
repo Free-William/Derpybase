@@ -1,0 +1,9 @@
+count,seeds,expected
+2," , ",reject
+2,,reject
+2,"1,,2",reject
+2,"1,x",reject
+-1,1,reject
+0,1,disabled
+2," 0, -2 ",4/4
+2,"2,2",4/4

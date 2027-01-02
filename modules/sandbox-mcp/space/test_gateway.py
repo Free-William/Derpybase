@@ -322,11 +322,7 @@ class Bounded(unittest.TestCase):
     def test_only_so_many_asks_reach_the_model(self):
         model = serve(FakeModel)
         page = gateway.first_visit("<html><head></head><body></body></html>")
-<<<<<<< Updated upstream
         gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(2), page,
-=======
-        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(100), page,
->>>>>>> Stashed changes
                                         "http://127.0.0.1:%d" % model.server_port, workers=1, queue=0))
         url = "http://127.0.0.1:%d/v1/chat/completions" % gw.server_port
 

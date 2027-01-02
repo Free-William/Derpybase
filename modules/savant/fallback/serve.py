@@ -211,14 +211,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.rstrip("/").endswith("/chat/completions"):
             return self._send(404, {"error": {"message": "only /v1/chat/completions"}})
         try:
-<<<<<<< Updated upstream
             n = length(self.headers)
-=======
-            cl = (self.headers.get("Content-Length") or "0").strip()
-            if not re.fullmatch(r"[0-9]{1,12}", cl):   # -1 would read until the client hangs up (audit3 AG-P1-03)
-                return self._send(400, {"error": {"message": "Content-Length must be a whole number from 0"}})
-            n = int(cl)
->>>>>>> Stashed changes
             if n > 2_000_000:
                 return self._send(413, {"error": {"message": "request too large"}})
             if len(self.headers.get_all("Content-Type", [])) != 1 or self.headers.get_content_type() != "application/json":

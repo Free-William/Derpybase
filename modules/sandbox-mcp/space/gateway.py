@@ -160,11 +160,7 @@ class Model:
             return None
         think = [] if S["thinking"] == "on" else ["--reasoning-budget", "0"]
         return [self.exe, "-m", f] + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
-<<<<<<< Updated upstream
                                    "-np", S["model_workers"], "--alias", S["studio_model"], "--jinja"] + think
-=======
-                                   "-np", S["model_workers"], "--alias", S["studio_model"], "--jinja"]
->>>>>>> Stashed changes
 
     def start(self):
         with self.lock:
@@ -465,31 +461,19 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
             who = self.visitor()
             if not limiter.available(who):
                 return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
-<<<<<<< Updated upstream
-=======
-            return self.bounded(json.dumps(body).encode())
-
-        def bounded(self, data):
-            """Forward one chat ask inside the model's bounds (CW-P2-2): a full queue is a 503 at once, a long wait a 503."""
->>>>>>> Stashed changes
             if not admit.acquire(blocking=False):
                 return self.send(503, {"error": {"message": "The model is busy with other visitors' asks; Studio's fallbacks will plan this one"}})
             try:
                 if not slots.acquire(timeout=wait):
                     return self.send(503, {"error": {"message": "The model is busy: waited %d s; Studio's fallbacks will plan this one" % wait}})
                 try:
-<<<<<<< Updated upstream
                     if not limiter.ok(who):
                         return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
                     return self.forward("GET" if data is None else "POST", data)
-=======
-                    return self.forward("POST", data)
->>>>>>> Stashed changes
                 finally:
                     slots.release()
             finally:
                 admit.release()
-<<<<<<< Updated upstream
 
         def studio_link(self, what):
             """The Studio page's side of a link (modules/sandbox-mcp/link.py): only Studio on this site, JSON only.
@@ -529,8 +513,6 @@ def make_handler(boxes, limiter, page, model_url, model=None, workers=None, queu
                 return self.send(503, {"error": str(e)})
             except link.Refused as e:
                 return self.send(429 if "Too many" in str(e) else 404, {"error": str(e)})
-=======
->>>>>>> Stashed changes
 
         def do_OPTIONS(self):
             self.send_response(204)

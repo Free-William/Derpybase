@@ -6,6 +6,7 @@ Everything this checks is rows in tools/doc-truth/rows:
   scope.csv     which docs are checked; frozen.csv which records are left exactly as written
   patterns.csv  wording that states a replaced approach (enforced fails the run; watch only reports)
   ties.csv      claims tied to the rows that hold the truth, so a doc and its rows can't drift apart
+  headlines.csv underclaim headlines: a floor the measured receipt beats (P73); headline-rules.csv the gap bounds
   register.csv  every stale claim found, by whom, and what became of it
   pr-links.csv  pull request links that are allowed (by number)
 
@@ -311,6 +312,47 @@ def sync_quotes(quotes, root=ROOT):
     return sorted(set(changed))
 
 
+def headline_problems(headlines, rules_rows, root=ROOT):
+    """Underclaim headlines (P73): each headline states a floor that its measured figure beats every time, by at
+    least min_gap and at most max_gap times; the headline never quotes the measured figure (the receipt owns it);
+    and the receipt file still says measured_text, under the named heading."""
+    cfg = {r["key"]: float(r["value"]) for r in rules_rows}
+    lo, hi = cfg.get("min_gap", 2.0), cfg.get("max_gap", 1000.0)
+    out = []
+    for h in headlines:
+        try:
+            floor, got = float(h["floor"]), float(h["measured"])
+        except ValueError:
+            out.append((h["id"], "floor and measured must be numbers"))
+            continue
+        if h["direction"] not in ("higher", "lower") or floor <= 0 or got <= 0:
+            out.append((h["id"], "direction must be higher or lower, floor and measured above zero"))
+            continue
+        gap = got / floor if h["direction"] == "higher" else floor / got
+        if gap < 1:
+            out.append((h["id"], "overclaims: the headline floor %s is not beaten by the measured %s" % (h["floor"], h["measured"])))
+        elif gap < lo:
+            out.append((h["id"], "gap %.2fx is under min_gap %gx: say less, or it isn't an underclaim" % (gap, lo)))
+        elif gap > hi:
+            out.append((h["id"], "gap %.0fx is over max_gap %gx: the headline no longer describes the work" % (gap, hi)))
+        figure = h["measured_text"]
+        nums = re.findall(r"\d[\d,.]*", h["headline"])
+        if any(n.replace(",", "").rstrip(".") == h["measured"] for n in nums):
+            out.append((h["id"], "the headline quotes the measured figure; keep it in the receipt"))
+        path, _, frag = h["receipt"].partition("#")
+        full = os.path.join(root, path)
+        if not os.path.exists(full):
+            out.append((h["id"], "receipt %s is missing" % path))
+            continue
+        with open(full, encoding="utf-8") as f:
+            text = f.read()
+        if figure not in text:
+            out.append((h["id"], "receipt %s no longer says %r" % (path, figure)))
+        if frag and frag not in anchors(full):
+            out.append((h["id"], "receipt %s has no heading #%s" % (path, frag)))
+    return out
+
+
 def check(show_watch=False, root=ROOT, rows_dir=ROWS):
     truths = rows("truths.csv", rows_dir)
     patterns = rows("patterns.csv", rows_dir)
@@ -330,6 +372,7 @@ def check(show_watch=False, root=ROOT, rows_dir=ROWS):
         bad += 1
         print("TIE %s %s" % (tid, why))
     found = quote_problems(rows("quotes.csv", rows_dir), root) + register_problems(rows("register.csv", rows_dir), truths, root) + truth_problems(truths)
+    found += headline_problems(rows("headlines.csv", rows_dir), rows("headline-rules.csv", rows_dir), root)
     for rid, why in found + pattern_problems(patterns, truths):
         bad += 1
         print("ROW %s %s" % (rid, why))

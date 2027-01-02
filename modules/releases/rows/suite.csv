@@ -25,6 +25,7 @@ enterprise,check,1,A suite that guards master guards each frozen copy too (stres
 evidence-panel,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 feel-library,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 fleet,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+flyaway,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 forks,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 gate,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 geometry,check,1,A suite that guards master guards each frozen copy too (stress row S1)

@@ -1,0 +1,31 @@
+board,kind,key,label,short,area,lights,value,why
+flow,tile,flow,Patient flow,Flow,flow,g.journey s.place s.day t.claim.place t.claim.day,#60a5fa,Upper left: the journey everyone starts on (Will 12-30 04:06Z: the dashboard we're looking at is one quadrant)
+flow,tile,sheet,Full patient dashboard,Patient,sheet,s.patient s.prov t.patient.age t.patient.county t.claim.paid,#f472b6,"Upper right: one patient's full sheet (conditions, money, stays, care team, CMS-HCC risk, claims, twins)"
+flow,tile,net,Condition network,Network,net,g.dx g.ref s.cond t.claim.dx t.patient.chronic,#34d399,Lower right: conditions patients carry with the primary diagnosis; the referral web sits beside it in the layer
+flow,tile,tall,Tall attribute filter,Filter,tall,t.patient.derived t.claim.flag s.fact,#fbbf24,"Lower left: obscure attributes derived per patient, asked in words; expands over the left like the layer does"
+,cam,dolly,Dolly out,,,,1900,A camera move: the whole dashboard is drawn already and the camera pulls back (a CSS transform; canvases re-draw sharp once it lands)
+,cam,unfold,Unfold,,,,1500,"A layout move: the flow is the only tile, then the grid's tracks grow and the other tiles slide in beside it (the flow re-draws as it shrinks)"
+flow,set,pre_hidden,,,,,t.patient.derived g.dx g.ref t.patient.chronic t.claim.flag,"Before the zoom the layer is the normal one (tall rows + star + care map); the enhanced pieces the other tiles use (the tall filter, two more networks, the planes, held lines) come in on the zoom out"
+flow,set,start_dots,,,,,1000000,Before the zoom: an unreasonable crowd on the flow (every patient up to a million dots)
+flow,set,start_who,,,,,1,1 = everyone (not just the chosen diagnosis)
+,set,hold_ms,,,,,4200,With ?auto=1 the flow plays this long before the camera pulls back
+,set,fold_ms,,,,,5200,After the zoom out the layer shows its lines to the tiles this long and then folds away (Will: usually collapsed while the viz is used)
+,set,stagger_ms,,,,,140,Tiles and their layer objects come in one after another
+,set,wide_px,,,,,660,The tall filter's expanded width (it covers the layer's side)
+flow,set,cols,,,,,1.32fr 1fr,Grid columns: flow + tall filter | sheet + network
+flow,set,rows,,,,,1.55fr minmax(200px; 1fr),Grid rows: flow and the patient dashboard on top; the tall filter and the network below
+flow,set,areas,,,,,flow sheet|tall net,"The flow board: flow upper left, patient upper right, tall filter lower left, network lower right"
+flow,set,start,,,,,flow,The tile the camera starts on
+board,tile,kpis,Headline numbers,KPIs,kpis,s.fact s.patient t.claim.paid t.claim.day,#a78bfa,Six cards; each is a formula over one pass (rows/board.csv)
+board,tile,bar,Patients by primary diagnosis,Bars,bar,s.cond t.claim.dx s.patient s.fact,#60a5fa,The ordinary chart the ad starts on; a bar press filters every tile through the condition planes
+board,tile,line,Paid per month,Trend,line,s.day t.claim.day t.claim.paid s.fact,#34d399,Ten years of months from the same pass; hover reads a month
+board,tile,map,Patients by county,Map,map,t.patient.county s.patient g.ref,#fbbf24,Sixteen Ohio counties at their real places (lon/lat in rows/counties.csv); a press keeps that county
+board,tile,table,Where the money goes,Table,table,s.place t.claim.place s.prov g.journey,#f472b6,"Each place of care: patients who used it, claim lines, paid; a press keeps patients who used it"
+board,tile,tall,Tall attribute filter,Filter,tall,t.patient.derived t.patient.chronic t.claim.flag,#f87171,"The same tall filter as the flow board, asked in words"
+board,set,areas,,,,,kpis kpis kpis|bar line map|bar tall table,"A conventional dashboard: headline cards, then bars, a trend, a map, a table and the filter"
+board,set,cols,,,,,1fr 1.25fr 1fr,
+board,set,rows,,,,,auto 1fr 1fr,
+board,set,start,,,,,bar,The camera starts on one plain bar chart
+board,set,pre_hidden,,,,,t.patient.derived g.dx g.ref g.journey t.patient.chronic t.claim.flag t.patient.county,Before the zoom: a bar chart and the plain star behind it
+board,set,start_dots,,,,,20000,The board has no flow tile; the journey stays small
+board,set,start_who,,,,,1,

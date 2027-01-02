@@ -1,0 +1,3 @@
+id,ad,equals,start,caption,after,look,receipts,by
+attendance,Make a bar chart of absences by school.,"Tableau's Show Me bar, Power BI's bar visual, Excel's Insert > Bar.",chart,That's it. That's the bar chart.,"Everything you just flew past is running or one click away. Click any piece to go in, Esc to come back out.",studio,H01|H02|H03|H04|H05|H06|H07,claude
+country,Make a bar chart.,Excel's clustered bar chart with one series.,chart,We needed one bar.,"Same rows all the way out: each window is its own live view, not one shared filter. Click any piece to go in, Esc to come back out.",studio,H11|H01|H02|H12|H08|H09|H10,codex

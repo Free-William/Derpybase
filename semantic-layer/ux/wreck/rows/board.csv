@@ -1,0 +1,7 @@
+id,label,formula,format,spark,how
+patients,Patients,patients,count,claims,Patients in the selection (every filter and the tall filter applied)
+claims,Claim lines,claims,count,claims,Kept claim lines of those patients (held lines never count)
+paid,Paid,paid,money,paid,Dollars on those lines
+ppp,Paid per patient,paid / patients,money,paid,Paid divided by patients
+er,ER visits per 1000,er / patients * 1000,dec,er,Distinct ER days per thousand patients over every year in the plan
+died,Died,died,count,,Patients whose record ends in death

@@ -1,0 +1,3 @@
+key,value,why
+min_gap,2,"A headline only underclaims if the measured figure beats its floor by at least this factor; Will's aim is a gap a reader would call closer to 100x than 10x"
+max_gap,1000,"Past this the headline stops describing the work at all"

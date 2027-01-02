@@ -1,0 +1,12 @@
+attr,kind,places,label,unit,bin,bins,show,words,alt,how
+t.patient.visits_yr,0,clinic urgent ambulance ed surgery,Visits in their busiest calendar year,visits,1,25,1,visit|visits|appointment|appointments|seen|trips to care,t.patient.clinic_yr,"Distinct days with a kept claim at a visit place (clinic, urgent care, ambulance, ER, surgery), counted per calendar year (day x 4 div 1461 from 2016-01-01); the busiest year wins. A hospital stay's daily lines are not visits."
+t.patient.clinic_yr,0,clinic,Clinic visits in their busiest calendar year,visits,1,25,1,clinic visit|clinic visits|office visit|office visits|doctor visit|doctor visits|checkup|checkups|check-up|check-ups,t.patient.visits_yr,"Same as the visits row, clinic claims only"
+t.patient.ed_days,1,ed,ER visits (all years),visits,1,20,1,er|e.r.|emergency|emergency room|ed visit|ed visits|er visits|er visit,,"Distinct days with a kept claim in the emergency department, every year in the plan"
+t.patient.stay_days,1,inpatient icu,Days in hospital (all years),days,7,24,0,hospital day|hospital days|days in hospital|inpatient|in the hospital|admitted,,"Distinct days with a kept claim for a hospital stay or intensive care; bins are weeks"
+t.patient.providers,2,clinic urgent ambulance ed inpatient icu surgery snf rehab home_health hospice,Providers seen,providers,1,30,1,provider|providers|doctors|places of care|practices,,"Distinct providers (place x county x slot) on kept claims"
+t.patient.gap,3,clinic urgent ambulance ed inpatient icu surgery snf rehab home_health hospice,Longest stretch with no care,days,30,40,0,gap|went without|without care|no care|between visits|stretch,,"Most days between two kept claim days in a row; bins are 30 days"
+t.patient.places,4,clinic urgent ambulance ed inpatient icu surgery snf rehab home_health hospice,Kinds of place used,places,1,12,0,kinds of place|types of care|settings|places they used,,"How many of the eleven care places show up on their kept claims"
+t.patient.conds,5,,Conditions on the yes plane,conditions,1,16,1,condition|conditions|diagnoses|diagnosis|chronic conditions,,"Conditions the patient has, known (the yes plane, rows/planes.csv)"
+t.patient.age_join,6,,Age when they joined,years,5,20,0,age|years old|year old|aged|older than|younger than,,"Age on the first day in the plan; bins are five years"
+t.patient.county,7,,County they live in,county,1,16,0,,,"Their county (rows/counties.csv, by its order); asked by county name"
+t.patient.sex,8,,Sex,,1,2,0,,,"0 = male, 1 = female; asked as women / men"

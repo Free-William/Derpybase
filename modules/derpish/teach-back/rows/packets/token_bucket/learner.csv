@@ -1,0 +1,5 @@
+concept_id,card_id,kind,title,body
+token_bucket,TB-L1,guard_order,Pre-Refill Holds Never Touch Audit Log,"Steps 1-6 (INVALID_CONFIG, INVALID_COST, EXCEEDS_CAPACITY, CLOCK_REGRESSION) ALL roll back completely: tokens_milli, last_ts_ms, held_count, and audit_log remain 100% unchanged—even if refill_on_deny is true."
+token_bucket,TB-L2,side_effect_trap,HOLD:RATE_LIMITED Splits on refill_on_deny,"At Step 8 (avail < cost_milli): held_count ALWAYS increments by 1 and audit_log ALWAYS appends a HOLD entry. If refill_on_deny=true, tokens_milli becomes avail and last_ts_ms becomes now_ts_ms. If refill_on_deny=false, tokens_milli and last_ts_ms stay FROZEN at their pre-call values."
+token_bucket,TB-L3,arithmetic_trap,Integer Floor Division for Refill,"added = floor((elapsed_ms * refill_per_sec_milli) / 1000), then avail = min(capacity_milli, tokens_milli + added). Sub-milli fractional remainders are discarded (floor), never rounded up."
+token_bucket,TB-L4,precedence_trap,Capacity Checked Before Clock Regression,"Step 5 (cost > capacity -> HOLD:EXCEEDS_CAPACITY) runs BEFORE Step 6 (now < last_ts -> HOLD:CLOCK_REGRESSION)."

@@ -1,0 +1,10 @@
+id,order,title,keep,drop_order,carries,why
+S1,1,What this is,always,,"Name, scope, synthetic note, how to answer and cite",Every reader needs the contract first
+S2,2,Tables,always,,"Each table: id, SQL view name, grain, key",Grain is the first thing a model gets wrong
+S3,3,Fields,always,,"Each field: id, kind, unit, how it adds up, meaning, where it came from",Units and additivity stop sum-of-averages answers
+S4,4,Rules,always,,Rules rows with why,The traps a plain schema hides
+S5,5,Joins,budget,0,Relations with cardinality,Lets a model pick the safe join
+S6,6,Key flags,budget,2,Named key sets: where they come from and the filter,Reusable filters a model can cite instead of re-deriving
+S7,7,Holds,budget,1,"What the gate held, by rule, with counts","So a model can say held, not guess"
+S8,8,Receipts,budget,4,"How to trace a value back to feed, file and line",Explainability: every answer can be followed to its origin
+S9,9,Values,budget,3,Every short-list dimension's actual values (up to values_max),"A model that knows the label 'Pneumonia' exists won't match 'Aspiration pneumonia' with ILIKE (r1, Q07)"

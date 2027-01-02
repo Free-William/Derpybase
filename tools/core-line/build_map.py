@@ -63,7 +63,7 @@ def part_lines(parts):
     return n
 
 
-def main():
+def main(out=None):
     parts, manifests, graph, findings = check.run(ROOT)
     base = check.load_baseline(ROOT)
     rows = {}
@@ -126,10 +126,10 @@ def main():
     }
     for k, v in subs.items():
         page = page.replace("{{%s}}" % k, v)
-    out = os.path.join(HERE, "map.html")
+    out = out or os.path.join(HERE, "map.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(page)
-    print("wrote", os.path.relpath(out, ROOT))
+    print("wrote", out)
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -218,4 +218,4 @@ addEventListener('load', draw); addEventListener('resize', draw);
 """
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

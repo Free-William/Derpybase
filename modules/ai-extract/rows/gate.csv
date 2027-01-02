@@ -1,0 +1,6 @@
+id,check,flags_when,why
+G1,sql_runs,"The answer's SQL fails to run on the views",An answer we can't recompute can't be trusted
+G2,cites_exist,"The answer cites nothing, or cites an id that is not in the context it was given",Citations must point at rows the reader can open
+G3,rules,"The SQL matches a rule's must_not pattern without its unless pattern (rules.csv check = pattern)",The layer's own rules catch the known traps
+G4,answer_matches_sql,"The answer text gives a number that differs from what its own SQL returns",Words and receipts must agree
+G5,empty_result,"The SQL runs but returns no row or NULL, and the answer does not refuse","An empty sum is 'not recorded', not zero and not a number (r1: Dec 2026 asked as a sum came back NULL)"

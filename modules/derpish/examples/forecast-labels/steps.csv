@@ -1,0 +1,24 @@
+program,scope,step,name,word,args
+day name,tables,1,water,whole number field,"thing|""rain"""
+day name,tables,2,left,whole number field,"thing|""drawA"""
+day name,tables,3,right,whole number field,"thing|""drawB"""
+day name,tables,4,size,whole number field,"thing|""size"""
+day name,tables,5,group,times,water|size
+day name,tables,6,row,plus,group|left
+day name,tables,7,start,times,row|size
+day name,tables,8,place,plus,start|right
+day name,tables,9,total,plus,place|1
+day name,tables,10,part,first n of,list|total
+day name,tables,11,name,last of,part
+day name,tables,12,rule,field,"thing|""spill"""
+day name,tables,13,good,is,"rule|""other tank before loss"""
+day name,tables,14,missing,not,good
+day name,tables,15,low,smaller of,water|left
+day name,tables,16,least,smaller of,low|right
+day name,tables,17,high,larger of,water|left
+day name,tables,18,most,larger of,high|right
+day name,tables,19,negative,more than,0|least
+day name,tables,20,big,at least,most|size
+day name,tables,21,bad,any of,negative|big
+day name,tables,22,checked,held when,"bad|name|""day outside table"""
+day name,tables,23,answer,held when,"missing|checked|""no spill rule stated"""

@@ -1,0 +1,450 @@
+{
+  "wave": "2027-01-02-wave2",
+  "trial_id": "W2-core-off",
+  "register": "core_only",
+  "with_learner": false,
+  "concepts": [
+    {
+      "concept_id": "ledger_transfer",
+      "title": "Idempotent Double-Entry Ledger Transfer with Hold & Rollback",
+      "register": "core_only",
+      "with_learner": false,
+      "steps": [
+        {
+          "order": 1,
+          "step_id": "LT01",
+          "text": "if is_empty(trim_ascii_ws(idempotency_key)) -> hold HOLD:MISSING_KEY"
+        },
+        {
+          "order": 2,
+          "step_id": "LT02",
+          "text": "if not strict_int(amount_cents, 1..1e9) -> hold HOLD:INVALID_AMOUNT"
+        },
+        {
+          "order": 3,
+          "step_id": "LT03",
+          "text": "if not strict_int(daily_limit_cents, 0..1e9) -> hold HOLD:INVALID_LIMIT"
+        },
+        {
+          "order": 4,
+          "step_id": "LT04",
+          "text": "if from_acct == to_acct -> hold HOLD:SELF_TRANSFER"
+        },
+        {
+          "order": 5,
+          "step_id": "LT05",
+          "text": "if from_acct not in keys(balances) -> hold HOLD:UNKNOWN_ACCOUNT"
+        },
+        {
+          "order": 6,
+          "step_id": "LT06",
+          "text": "if to_acct not in keys(balances) -> hold HOLD:UNKNOWN_ACCOUNT"
+        },
+        {
+          "order": 7,
+          "step_id": "LT07",
+          "text": "req={from_acct,to_acct,amount_cents}; if key in receipts: stored.request!=req -> hold HOLD:IDEMPOTENCY_CONFLICT else REPLAY"
+        },
+        {
+          "order": 8,
+          "step_id": "LT08",
+          "text": "if from_acct in frozen -> hold HOLD:ACCOUNT_FROZEN"
+        },
+        {
+          "order": 9,
+          "step_id": "LT09",
+          "text": "if to_acct in frozen -> hold HOLD:ACCOUNT_FROZEN"
+        },
+        {
+          "order": 10,
+          "step_id": "LT10",
+          "text": "if balances[from_acct] < amount_cents -> hold HOLD:INSUFFICIENT_FUNDS"
+        },
+        {
+          "order": 11,
+          "step_id": "LT11",
+          "text": "if daily_spent[from_acct] + amount_cents > daily_limit_cents -> hold HOLD:LIMIT_EXCEEDED"
+        },
+        {
+          "order": 12,
+          "step_id": "LT12",
+          "text": "balances[from_acct] -= amount_cents"
+        },
+        {
+          "order": 13,
+          "step_id": "LT13",
+          "text": "balances[to_acct] += amount_cents"
+        },
+        {
+          "order": 14,
+          "step_id": "LT14",
+          "text": "daily_spent[from_acct] += amount_cents"
+        },
+        {
+          "order": 15,
+          "step_id": "LT15",
+          "text": "receipts[idempotency_key] = {request:{from_acct,to_acct,amount_cents}, status:COMMITTED, out_cents:amount_cents}"
+        },
+        {
+          "order": 16,
+          "step_id": "LT16",
+          "text": "journal.append({key, from, to, amount, kind: TRANSFER})"
+        },
+        {
+          "order": 17,
+          "step_id": "LT17",
+          "text": "return OK {settled_cents, replayed:false, from_balance, to_balance}"
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "LT-C02",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "A",
+            "amount_cents": -5,
+            "idempotency_key": "   ",
+            "daily_limit_cents": 100
+          },
+          "state_before": {
+            "balances": {
+              "A": 500
+            },
+            "frozen": [
+              "A"
+            ],
+            "daily_spent": {
+              "A": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C03",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": true,
+            "idempotency_key": "k-bool",
+            "daily_limit_cents": 1000
+          },
+          "state_before": {
+            "balances": {
+              "A": 500,
+              "B": 100
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 0,
+              "B": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C08",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": 250,
+            "idempotency_key": "k1",
+            "daily_limit_cents": 0
+          },
+          "state_before": {
+            "balances": {
+              "A": 0,
+              "B": 650
+            },
+            "frozen": [
+              "A"
+            ],
+            "daily_spent": {
+              "A": 350,
+              "B": 0
+            },
+            "receipts": {
+              "k1": {
+                "request": {
+                  "from_acct": "A",
+                  "to_acct": "B",
+                  "amount_cents": 250
+                },
+                "status": "COMMITTED",
+                "out_cents": 250
+              }
+            },
+            "journal": [
+              {
+                "key": "k1",
+                "from": "A",
+                "to": "B",
+                "amount": 250,
+                "kind": "TRANSFER"
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "LT-C11",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": 200,
+            "idempotency_key": "k-lim2",
+            "daily_limit_cents": 500
+          },
+          "state_before": {
+            "balances": {
+              "A": 1000,
+              "B": 100
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 350,
+              "B": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C15",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": 250,
+            "idempotency_key": "\t",
+            "daily_limit_cents": 1000
+          },
+          "state_before": {
+            "balances": {
+              "A": 1000,
+              "B": 400
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 100,
+              "B": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C17",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B|C",
+            "amount_cents": 250,
+            "idempotency_key": "k1",
+            "daily_limit_cents": 1000
+          },
+          "state_before": {
+            "balances": {
+              "A": 1000,
+              "A|B": 750,
+              "B|C": 400,
+              "C": 650
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 100,
+              "A|B": 250,
+              "B|C": 0,
+              "C": 0
+            },
+            "receipts": {
+              "k1": {
+                "request": {
+                  "from_acct": "A|B",
+                  "to_acct": "C",
+                  "amount_cents": 250
+                },
+                "status": "COMMITTED",
+                "out_cents": 250
+              }
+            },
+            "journal": [
+              {
+                "key": "k1",
+                "from": "A|B",
+                "to": "C",
+                "amount": 250,
+                "kind": "TRANSFER"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "concept_id": "token_bucket",
+      "title": "Monotonic-Clock Fixed-Point Token Bucket Rate Limiter",
+      "register": "core_only",
+      "with_learner": false,
+      "steps": [
+        {
+          "order": 1,
+          "step_id": "TB01",
+          "text": "if not strict_int(capacity_milli, 1..1e9) -> hold HOLD:INVALID_CONFIG"
+        },
+        {
+          "order": 2,
+          "step_id": "TB02",
+          "text": "if not strict_int(refill_per_sec_milli, 0..1e9) -> hold HOLD:INVALID_CONFIG"
+        },
+        {
+          "order": 3,
+          "step_id": "TB03",
+          "text": "if not strict_int(now_ts_ms, 0..9e12) -> hold HOLD:INVALID_CONFIG"
+        },
+        {
+          "order": 4,
+          "step_id": "TB04",
+          "text": "if not strict_int(cost_milli, 1..1e9) -> hold HOLD:INVALID_COST"
+        },
+        {
+          "order": 5,
+          "step_id": "TB05",
+          "text": "if cost_milli > capacity_milli -> hold HOLD:EXCEEDS_CAPACITY"
+        },
+        {
+          "order": 6,
+          "step_id": "TB06",
+          "text": "if now_ts_ms < last_ts_ms -> hold HOLD:CLOCK_REGRESSION"
+        },
+        {
+          "order": 7,
+          "step_id": "TB07",
+          "text": "elapsed=now-last_ts; added=floor(elapsed*rate/1000); avail=min(cap, tokens+added)"
+        },
+        {
+          "order": 8,
+          "step_id": "TB08",
+          "text": "if avail < cost: if refill_on_deny set tokens=avail,last_ts=now; held_count+=1; audit.append(HOLD); return HOLD:RATE_LIMITED"
+        },
+        {
+          "order": 9,
+          "step_id": "TB09",
+          "text": "tokens=avail-cost; last_ts=now; accepted_count+=1"
+        },
+        {
+          "order": 10,
+          "step_id": "TB10",
+          "text": "audit_log.append({ts, cost, decision: OK, hold_code: '', tokens_after})"
+        },
+        {
+          "order": 11,
+          "step_id": "TB11",
+          "text": "return OK {allowed:true, tokens_after, refilled_milli}"
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "TB-C02",
+          "input": {
+            "now_ts_ms": 1500,
+            "cost_milli": true,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C04",
+          "input": {
+            "now_ts_ms": 500,
+            "cost_milli": 2500,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C05",
+          "input": {
+            "now_ts_ms": 999,
+            "cost_milli": 100,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C07",
+          "input": {
+            "now_ts_ms": 1002,
+            "cost_milli": 501,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 333,
+            "refill_on_deny": false
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C08",
+          "input": {
+            "now_ts_ms": 1400,
+            "cost_milli": 1200,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C09",
+          "input": {
+            "now_ts_ms": 1400,
+            "cost_milli": 1200,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": false
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        }
+      ]
+    }
+  ]
+}

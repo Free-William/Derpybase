@@ -1,0 +1,11 @@
+key,value
+concept_id,token_bucket
+title,Monotonic-Clock Fixed-Point Token Bucket Rate Limiter
+domain,concurrency_rate_limiting
+version,1.1.0
+summary,"Enforce fixed-point milli-token rate limiting with strict JSON integer checks, monotonic clock regression hold, capacity bounds, and an explicit refill_on_deny side-effect policy on rate-limited holds."
+state_fields,tokens_milli|last_ts_ms|accepted_count|held_count|audit_log
+input_fields,now_ts_ms|cost_milli|capacity_milli|refill_per_sec_milli|refill_on_deny
+output_fields,allowed|tokens_after|refilled_milli
+core_derpish_status,partial_with_4_logged_gaps
+source_rule,C52-NEW-CONCEPT-2

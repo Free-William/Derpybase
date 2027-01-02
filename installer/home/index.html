@@ -123,6 +123,7 @@ table.map input[type=text]:focus{outline:2px solid var(--accent-soft);border-col
 .tag.type{background:var(--accent-soft);color:var(--accent)}
 .tag.key{background:var(--tiger-soft);color:var(--tiger-deep)}
 .note{font-size:12px;color:var(--muted);margin-top:3px}
+#plans .note[role=status]{overflow-wrap:anywhere;color:var(--ink2)}
 .blankok{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--ink)}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 2px}
 .toolbar .sp{flex:1}
@@ -482,7 +483,12 @@ function renderTiles() {
 function renderSamples() {
   $('#samples').innerHTML = S.samples.length ? S.samples.map(n => `<span class="chip" data-sample="${esc(n)}">📄 ${esc(n)}</span>`).join('') : '<span class="note">Files you put in drop-files-here show up here.</span>';
   document.querySelectorAll('[data-sample]').forEach(c => c.onclick = () => plan(api('/api/plan-sample', {name: c.dataset.sample})));
-  $('#plans').innerHTML = S.plans.length ? S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`).join('') : '<span class="note">None yet.</span>';
+  const unreadable = S.plans_unreadable || [];
+  const plans = S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`);
+  for (const p of unreadable) {
+    plans.push(`<span class="note" role="status">⚠️ Can't read ${esc(p.name)} (${esc(p.error)})</span>`);
+  }
+  $('#plans').innerHTML = plans.join('') || '<span class="note">None yet.</span>';
   document.querySelectorAll('[data-plan]').forEach(c => c.onclick = async () => showPlan(await api('/api/plan/' + encodeURIComponent(c.dataset.plan))));
 }
 

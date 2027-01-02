@@ -34,6 +34,13 @@ const M = [
   ['groovy/powerbi/src/visual.ts', 'value: PLAY_ITEMS.find(i => i.value === this.mode) || PLAY_ITEMS[0],', 'value: this.mode as any,', "the format pane's Play box shows blank"],
   ['groovy/powerbi/src/visual.ts', 'this.bpm = (play && (play.bpm as number)) || 0;', 'this.bpm = 0;', "Power BI ignores the format pane's tempo"],
 ];
+const {verdict, why, baseline} = require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'mut_verdict.js'));
+const suites = ['test_groovy_rows.js', 'test_groovy_hosts.js'];
+const run = suite => spawnSync('node', [path.join(__dirname, suite)], {encoding: 'utf8', timeout: 300000});
+for (const suite of suites) {
+  const no = baseline(run(suite));
+  if (no) { console.log('BASELINE', suite, no); process.exit(2); }
+}
 let caught = 0;
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;   // ONLY='regex' reruns just the matching mutations
 for (const [file, from, to, what] of M.filter(m => !ONLY || ONLY.test(m[3]))) {
@@ -44,8 +51,11 @@ for (const [file, from, to, what] of M.filter(m => !ONLY || ONLY.test(m[3]))) {
   try {
     // a mutation that doesn't build would leave the clean visual in dist and pass for the wrong reason
     if ((file.endsWith('.ts') || file.startsWith('core/')) && spawnSync('python3', [path.join(__dirname, 'build.py'), 'powerbi-groovy'], {stdio: 'ignore'}).status !== 0) { console.log(`BUILD FAILED ${what}`); continue; }
-    failed = spawnSync('node', [path.join(__dirname, 'test_groovy_rows.js')], {stdio: 'ignore'}).status !== 0
-      || spawnSync('node', [path.join(__dirname, 'test_groovy_hosts.js')], {stdio: 'ignore', timeout: 300000}).status !== 0;
+    for (const suite of suites) {
+      const r = run(suite), v = verdict(r);
+      if (v === 'caught') { failed = true; break; }
+      if (v !== 'survived') { console.log(v, suite, why(r)); break; }
+    }
   } finally {
     fs.writeFileSync(p, orig);
     if (file.endsWith('.ts') || file.startsWith('core/')) spawnSync('python3', [path.join(__dirname, 'build.py'), 'powerbi-groovy'], {stdio: 'ignore'});

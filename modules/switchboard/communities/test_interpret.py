@@ -145,11 +145,12 @@ class TellApart(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             key = I.trial(D, t, seed=1)
             self.assertEqual(sorted(key.values()), sorted(I.order(D)))
-            sheet = open(os.path.join(t, "blind-sheet.md"), encoding="utf-8").read()
+            with open(os.path.join(t, "blind-sheet.md"), encoding="utf-8") as fh:
+                sheet = fh.read()
             for h in I.order(D):
                 self.assertNotIn("packet-" + h, sheet)
-                self.assertIn("The village has one spare room", open(os.path.join(t, "packet-%s.md" % h),
-                                                                      encoding="utf-8").read())
+                with open(os.path.join(t, "packet-%s.md" % h), encoding="utf-8") as fh:
+                    self.assertIn("The village has one spare room", fh.read())
 
 
 class Archetypes(unittest.TestCase):

@@ -158,8 +158,9 @@ class Model:
         f = os.path.join(os.path.expanduser(S["model_dir"]), S["model_file"])
         if not os.path.exists(f):   # fail closed: never an unchecked download at run time (C49-F09)
             return None
+        think = [] if S["thinking"] == "on" else ["--reasoning-budget", "0"]
         return [self.exe, "-m", f] + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
-                                   "-np", S["model_workers"], "--alias", S["studio_model"], "--jinja"]
+                                   "-np", S["model_workers"], "--alias", S["studio_model"], "--jinja"] + think
 
     def start(self):
         with self.lock:
@@ -298,6 +299,8 @@ def chat_request(body):
     if isinstance(mt, bool) or not isinstance(mt, int) or mt < 1:
         return "max_tokens must be a whole number from 1"
     out["max_tokens"], out["stream"] = min(mt, cap), False
+    if S["thinking"] != "on":
+        out["chat_template_kwargs"] = {"enable_thinking": False}
     return out
 
 

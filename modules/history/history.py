@@ -290,14 +290,14 @@ def cited(body):
 def ci_of(sha, repo='Free-William/Derpybase'):
     """Check runs on a PR's head: CI re-ran the tests there, so this is rigor that was run, not just cited."""
     out = subprocess.run(['gh', 'api', f'repos/{repo}/commits/{sha}/check-runs?per_page=100', '--jq',
-                          '[.check_runs[]|.conclusion]'], capture_output=True, text=True).stdout
-    c = json.loads(out or '[]')
+                          '[.check_runs[]|.conclusion]'], capture_output=True, text=True, check=True).stdout
+    c = json.loads(out)
     return sum(x == 'success' for x in c), sum(x in ('failure', 'timed_out') for x in c)
 
 
 def reviews_of(n, repo='Free-William/Derpybase'):
     """Reviews on a PR, and how many commits landed after the first one: a review that changed the work."""
-    g = lambda u: json.loads(subprocess.run(['gh', 'api', u], capture_output=True, text=True).stdout or '[]')
+    g = lambda u: json.loads(subprocess.run(['gh', 'api', u], capture_output=True, text=True, check=True).stdout)
     rs = [r for r in g(f'repos/{repo}/pulls/{n}/reviews?per_page=100') if r.get('submitted_at')]
     if not rs:
         return 0, 0

@@ -1,0 +1,12 @@
+feed,column,meaning,type,source
+MCD_ROSTER,mbi,the member's Medicare beneficiary identifier,code,state 834 companion guide (invented)
+MCD_ROSTER,medicaid_id,the member's state Medicaid id,code,state 834 companion guide (invented)
+MCD_ROSTER,dob,the member's birth date,date,state 834 companion guide (invented)
+MCD_ROSTER,sex,the member's sex as the state records it (F or M),code,state 834 companion guide (invented)
+MCD_ROSTER,county_fips,the member's county of residence (FIPS),code,state 834 companion guide (invented)
+MCD_ROSTER,rate_cell,the capitation rate cell the state pays under,code,state 834 companion guide (invented)
+MCD_ROSTER,pcp_npi,the member's assigned primary care clinician (NPI),code,state 834 companion guide (invented)
+FAC_ROSTER,ccn,the facility's CMS certification number,code,Gearwell provider data dictionary (invented)
+FAC_ROSTER,name,the facility's name,text,Gearwell provider data dictionary (invented)
+CLIN_ROSTER,npi,the clinician's national provider identifier,code,Gearwell provider data dictionary (invented)
+CCLF1,prncpl_dgns_cd,the claim's principal diagnosis (ICD-10-CM),code,CCLF file data dictionary (paraphrased)

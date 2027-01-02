@@ -29,6 +29,7 @@ jobs:
           python3 modules/tasks/mutate.py
           node modules/tasks/test_page.js
       - name: Sweep the log and the open PRs
+        shell: bash
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" > /tmp/prs.json

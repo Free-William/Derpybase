@@ -1,0 +1,11 @@
+key,value
+concept_id,ledger_transfer
+title,Idempotent Double-Entry Ledger Transfer with Hold & Rollback
+domain,financial_state_machine
+version,1.1.0
+summary,"Atomically move integer cents between two accounts with strict JSON integer checks, ASCII-whitespace-trimmed idempotency keys, structured pre-guard idempotency replay/conflict handling, account freeze and daily limit holds, and zero partial writes on hold."
+state_fields,balances|frozen|daily_spent|receipts|journal
+input_fields,from_acct|to_acct|amount_cents|idempotency_key|daily_limit_cents
+output_fields,settled_cents|replayed|from_balance|to_balance
+core_derpish_status,partial_with_5_logged_gaps
+source_rule,C52-NEW-CONCEPT-1

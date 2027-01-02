@@ -225,6 +225,9 @@ async function powerbi(browser) {
 function reshaping() {
   global.window = global; const F = require(process.env.FLOW_ROWS_JS || path.join(__dirname, 'core', 'flow_rows.js'));
   const roles = {member: 'M', service_date: 'D', paid: 'P', bill_kind: 'B', claim: 'C', status: 'S'};
+  const absent = F.toFlowRows([{M: 'a', D: '2025-03-05'}], {member: 'M', service_date: 'D'});
+  check('reshaping: a missing node role is refused before drawing', absent.rows === null &&
+    /bill kind .* or specialty/.test(absent.refused), absent);
   const r = F.toFlowRows([{M: 'a', D: '2025-03-05', P: 1, B: null, C: 'x'}, {M: 'a', D: '2025-03-05', P: 1, B: '%null%', C: 'w'},
     {M: 'a', D: '2025-03-06', P: 2, B: 'ED', C: 'y'}, {M: 'a', D: '2025-03-06', P: 3.5, B: 'ED', C: 'y'}], roles);
   check('reshaping: a blank care setting is no node (never a node named "null"), and a note says so',
@@ -234,6 +237,7 @@ function reshaping() {
 
 (async () => {
   reshaping();
+  if (failed.length) process.exit(1);
   const browser = await chromium.launch();
   try { await tableau(browser); if (process.env.FLOWS_HOST !== 'tableau') await powerbi(browser); } finally { await browser.close(); }
   console.log(`${n - failed.length}/${n} flow checks passed`);

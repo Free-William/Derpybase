@@ -44,14 +44,25 @@ const M = [
   ['line over time becomes bars', "mark: prefer || (time ? 'line' : 'bar')", "mark: prefer || 'bar'"],
   ['targets include native items', "if (n.level !== 'native') out.push", "out.push"],
 ];
-let survived = 0, stale = 0;
+// Judged by mut_verdict.js: a FAIL line and a non-zero exit is a catch; a crash (the mutated core throws before a
+// check runs) or a timeout is not. The unmutated core runs first through the same path and must pass (audit 3,
+// Antigravity P1-15c: any non-zero exit used to count as caught).
+const {verdict, why, baseline} = require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'mut_verdict.js'));
+const f = path.join(os.tmpdir(), `plugin_mut_${process.pid}.js`);
+const runOn = text => {
+  fs.writeFileSync(f, text);
+  try {
+    return spawnSync('node', [path.join(__dirname, 'test_plugin.js')], {env: Object.assign({}, process.env, {PLUGIN_JS: f}), encoding: 'utf8', timeout: 120000});
+  } finally { fs.unlinkSync(f); }
+};
+const no = baseline(runOn(SRC));
+if (no) { console.log('BASELINE', no); process.exit(2); }
+let notCaught = 0, stale = 0;
 for (const [name, from, to] of M) {
   if (!SRC.includes(from)) { console.log('STALE', name); stale++; continue; }
-  const f = path.join(os.tmpdir(), `plugin_mut_${process.pid}.js`);
-  fs.writeFileSync(f, SRC.replace(from, to));
-  const r = spawnSync('node', [path.join(__dirname, 'test_plugin.js')], {env: Object.assign({}, process.env, {PLUGIN_JS: f}), encoding: 'utf8'});
-  if (r.status === 0) { console.log('SURVIVED', name); survived++; } else console.log('caught  ', name);
-  fs.unlinkSync(f);
+  const r = runOn(SRC.replace(from, to)), v = verdict(r);
+  console.log(v === 'caught' ? 'caught  ' : v === 'survived' ? 'SURVIVED' : v.toUpperCase().padEnd(8), name, v === 'caught' ? '' : why(r));
+  if (v !== 'caught') notCaught++;
 }
-console.log(`${M.length - survived - stale}/${M.length} mutations caught`);
-process.exit(survived || stale ? 1 : 0);
+console.log(`${M.length - notCaught - stale}/${M.length} mutations caught`);
+process.exit(notCaught || stale ? 1 : 0);

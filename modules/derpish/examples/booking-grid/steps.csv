@@ -1,0 +1,42 @@
+program,scope,step,name,word,args
+minute key,calendar/booking,1,answer,plus,minute|0
+posted offer,calendar/booking,1,room diary,field,"room|""diary"""
+posted offer,calendar/booking,2,room spans,merge free intervals,room diary
+posted offer,calendar/booking,3,candidates,in order of,posted|minute key
+posted offer,calendar/booking,4,chosen,first where,candidates|everyone free
+posted offer,calendar/booking,5,last,plus,chosen|duration
+posted offer,calendar/booking,6,label,room name,room
+posted offer,calendar/booking,7,one field,new row,"""room""|label"
+posted offer,calendar/booking,8,two fields,with,"one field|""start""|chosen"
+posted offer,calendar/booking,9,answer,with,"two fields|""end""|last"
+book posted start,calendar/booking,1,first ok,every where,first|positive free span
+book posted start,calendar/booking,2,second ok,every where,second|positive free span
+book posted start,calendar/booking,3,rooms ok,every where,rooms|room diary valid
+book posted start,calendar/booking,4,people ok,both,first ok|second ok
+book posted start,calendar/booking,5,all ok,both,people ok|rooms ok
+book posted start,calendar/booking,6,whole,is whole number,duration
+book posted start,calendar/booking,7,safe,either,whole|duration|0
+book posted start,calendar/booking,8,positive,more than,safe|0
+book posted start,calendar/booking,9,valid,both,positive|all ok
+book posted start,calendar/booking,10,invalid,not,valid
+book posted start,calendar/booking,11,person spans,merge free intervals,first
+book posted start,calendar/booking,12,other spans,merge free intervals,second
+book posted start,calendar/booking,13,by name,in order of,rooms|room name
+book posted start,calendar/booking,14,offers,each,by name|posted offer
+book posted start,calendar/booking,15,possible,keep,offers|has offer
+book posted start,calendar/booking,16,ordered,in order of,possible|free start
+book posted start,calendar/booking,17,found,count,ordered
+book posted start,calendar/booking,18,none,is,found|0
+book posted start,calendar/booking,19,best,first of,ordered
+book posted start,calendar/booking,20,slot,held when,"none|best|""no room free for full visit"""
+book posted start,calendar/booking,21,names,each,rooms|room name
+book posted start,calendar/booking,22,unique names,without repeats,names
+book posted start,calendar/booking,23,room count,count,rooms
+book posted start,calendar/booking,24,name count,count,unique names
+book posted start,calendar/booking,25,unique,is,room count|name count
+book posted start,calendar/booking,26,question,ask,"""requester""|""Which room do you mean? Please give each room a unique name."""
+book posted start,calendar/booking,27,offer,either,unique|slot|question
+book posted start,calendar/booking,28,checked,held when,"invalid|offer|""check duration and free intervals"""
+book posted start,calendar/booking,29,names ok,every where,rooms|room name valid
+book posted start,calendar/booking,30,bad name,not,names ok
+book posted start,calendar/booking,31,answer,held when,"bad name|checked|""room name needs nonblank text"""

@@ -4,7 +4,7 @@ PD02,modules/process-log/latest.md,checked_equal,modules/process-log/rows/change
 PD03,modules/process-log/catch-15.md,checked_equal,modules/process-log/rows/changes.csv|modules/process-log/rows/catch-up.csv,process_catch,process-log.yml,"15-change chat handoff catch-up window"
 PD04,modules/process-log/catch-30.md,checked_equal,modules/process-log/rows/changes.csv|modules/process-log/rows/catch-up.csv,process_catch,process-log.yml,"30-change chat handoff catch-up window"
 PD05,modules/process-log/catch-all.md,checked_equal,modules/process-log/rows/changes.csv|modules/process-log/rows/catch-up.csv,process_catch,process-log.yml,"Full chat handoff catch-up window"
-PD06,modules/handover/DERPY.md,checked_equal,modules/handover/rows/essentials.csv|modules/handover/rows/playbook.csv,handover_essentials,process-log.yml,"One-page model-neutral startup handbook (newly wired into CI)"
+PD06,modules/handover/DERPY.md,checked_equal,modules/handover/rows/essentials.csv|modules/handover/rows/playbook.csv|modules/handover/rows/triggers.csv,handover_essentials,process-log.yml,"One-page model-neutral startup handbook (newly wired into CI)"
 PD07,GET-DERPY.md,checked_equal,modules/get-derpy/rows,get_derpy,get-derpy.yml|process-log.yml,"Session startup habits and setup options page"
 PD08,team/ROSTER.md,checked_equal,team/team-rows.csv|team/team-rows-newcomers.csv,team_roster,process-log.yml,"Team DERPY roster admitted through the kernel gate (newly wired into CI)"
 PD09,team/coordination/views/duties.md,checked_equal,team/coordination/rows,coordination_view,process-log.yml,"Shared duty ownership and independent-checker table (newly wired into CI)"

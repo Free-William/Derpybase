@@ -31,6 +31,32 @@ refuses('garage.csv', t => t.replace('wreck/index.html', 'javascript:alert(1)'),
 refuses('sprite.csv', t => t.trimEnd() + '\n""\n', 'equal widths', 'H-18g break caught: an empty sprite row stops the build');
 refuses('takes.csv', t => t.replace(/\nzoom,[^\n]*/, ''), 'two takes', 'H-18i break caught: a house without both takes stops the build');
 refuses('entry/parts.csv', t => t.replace('#2a5bd7', '#25d'), '#rrggbb', 'H-18h break caught: a room colour the motes cannot read stops the build');
+refuses('scenery.csv', t => t.replace(',cloud,', ',blimp,'), 'blimp', 'H-25a break caught: scenery the page cannot draw stops the build');
+refuses('scenery.csv', t => t.replace('night,back,moon', 'dusk,back,moon'), 'dusk', 'H-25b break caught: scenery for a look that does not exist stops the build');
+refuses('rooms.csv', t => t.replace('"rect 946 336 214 164"', '"rect 920 336 214 164"'), 'stand apart', 'H-26a break caught: a workshop built against the house stops the build');
+refuses('shapes.csv', t => t.replace(',232,orb,', ',150,orb,'), 'floor', 'H-27a break caught: a look\'s redrawn room with a floor off its bottom edge stops the build');
+refuses('shapes.csv', t => t.replace(',232,orb,', ',232,cauldron,'), 'cauldron', 'H-27b break caught: a redrawn room naming a prop the page cannot draw stops the build');
+// C119-F08: row contract holes that used to pass --check silently
+refuses('shapes.csv', t => t.trimEnd() + '\ncastle,attic,"rect 440 112 230 124",232,orb,dup\n', 'duplicate', 'H-29a break caught: duplicate look/room override in shapes.csv stops the build');
+refuses('looks.csv', t => t.trimEnd() + '\npaper,Paper dup,Dup,dup,,\n', 'duplicate', 'H-29b break caught: duplicate look in looks.csv stops the build');
+refuses('shapes.csv', t => t.replace('"rect 440 112 230 124",232', '"rect 440 232 0 0",232'), 'no area', 'H-29c break caught: a zero-area shapes.csv override stops the build');
+refuses('shapes.csv', t => t.trimEnd() + '\ncastle,derpish,"rect 450 262 60 238",496,board bubble,narrow\n', 'ladder', 'H-29d break caught: a look override that removes ladder coverage stops the build');
+refuses('rooms.csv', t => t.replace('rect 670 262 240 238', 'rect 450 262 240 238'), 'overlap', 'H-29e break caught: overlapping rooms stop the build');
+refuses('garage.csv', t => t.trimEnd() + '\n,,empty\n', 'blank', 'H-29f break caught: a blank garage shelf row stops the build');
+refuses('garage.csv', t => t.trimEnd() + '\nGroovy 2,wreck/index.html,dup\n', 'duplicate', 'H-29g break caught: duplicate garage shelf links stop the build');
+refuses('scenery.csv', t => t.replace('night,back,moon', 'night|dusk,back,moon'), 'dusk', 'H-29h break caught: unknown look in pipe-separated scenery list stops the build');
+// C119 R5: pipe-separated scenery keeps canonical per-look draw order (including castle front banner/moat/path) and 61 total house rows
+{ const scOrder = JSON.parse(execFileSync('python3', ['-c',
+    "import json, sys; sys.path.insert(0, 'site'); import house; d = house.data();" +
+    "print(json.dumps({lk: {ly: [r['kind'] for r in d['scenery'] if r['look']==lk and r['layer']==ly] for ly in ('back','front')} for lk in ('paper','night','castle','pixel')}))"
+  ], { cwd: root, encoding: 'utf8' }));
+  const want = {
+    paper: { back: ['sky','sun','hills','cloud','cloud','cloud','ground','tree','tree'], front: ['stripes','bush','bush','bush','flowers','flowers','path','mailbox'] },
+    night: { back: ['sky','stars','moon','skyline'], front: ['vdim','titleblock'] },
+    castle: { back: ['sky','stars','moon','hills','ground','battlements','cone','turret'], front: ['banner','moat','path'] },
+    pixel: { back: [], front: [] }
+  };
+  ok(JSON.stringify(scOrder) === JSON.stringify(want), `H-29i scenery order: canonical z-order preserved across all 4 looks (castle front: ${scOrder.castle.front.join('/')})`); }
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 async function checkCard(p, look, zoom) {
   const cdp = look.startsWith('night') && process.env.HOUSE_CPU_RATE && await p.context().newCDPSession(p);
@@ -68,7 +94,7 @@ async function checkCard(p, look, zoom) {
 
 (async () => {
   const b = await chromium.launch({ args: ARGS });
-  for (const look of ['paper', 'night', 'pixel']) {
+  for (const look of ['paper', 'night', 'pixel', 'castle']) {
     const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + out + '?look=' + look); await p.waitForTimeout(400);
     const a = await p.evaluate(() => ({ rooms: document.querySelectorAll('.room').length, rows: HOUSE.D.rooms.length, look: document.documentElement.dataset.look, gpu: document.body.dataset.gpu,
@@ -100,9 +126,65 @@ async function checkCard(p, look, zoom) {
         return Math.min(...[...g.querySelectorAll('text')].map(t => { const f = L(getComputedStyle(t).fill), [a, z] = f > bg ? [f, bg] : [bg, f]; return (a + .05) / (z + .05); })); });
       ok(c >= 4.5, `H-23 ${look}: the chalkboard's words read on the board (contrast ${c.toFixed(1)}:1)`);
     }
+    { // each look is its own world: only its scenery shows, and in paper and night the sky and ground reach every edge (no letterbox)
+      const sc = await p.evaluate(L => { const shown = [...document.querySelectorAll('.scene')].filter(g => getComputedStyle(g).display !== 'none').map(g => g.dataset.look);
+        const w = document.getElementById('housewrap').getBoundingClientRect(), box = q => { const e = document.querySelector('.scene[data-look="' + L + '"] ' + q); return e && e.getBoundingClientRect(); };
+        const sky = box('.sc-sky'), gr = box('.sc-ground');
+        return { shown: [...new Set(shown)], rows: HOUSE.D.scenery.filter(r => r.look === L).length,
+          sky: !!sky && sky.left <= w.left && sky.right >= w.right && sky.top <= w.top, ground: !gr || gr.bottom >= w.bottom }; }, look);
+      ok(sc.shown.every(l => l === look) && (sc.rows === 0 || sc.shown.length === 1), `H-25c ${look}: only this look's scenery shows (${sc.shown.join(',') || 'none'}; ${sc.rows} rows)`);
+      if (look !== 'pixel') ok(sc.sky && sc.ground, `H-25d ${look}: sky and ground reach the stage's edges, no letterbox (sky ${sc.sky}, ground ${sc.ground})`);
+    }
+    { // the workshop stands apart, fed by a line from each of the other four parts
+      const w = await p.evaluate(() => { const gb = HOUSE.D.rooms.find(r => r.place === 'garage').box, shell = document.querySelector('.shell').getBBox();
+        return { gap: gb.x - (shell.x + shell.width), lines: document.querySelectorAll('.feed line').length, feeders: HOUSE.D.rooms.filter(r => r.place !== 'garage').length }; });
+      ok(w.gap >= 20 && w.lines === w.feeders && w.lines === 4, `H-26b ${look}: the workshop stands ${w.gap} apart, fed by ${w.lines} lines (one per other part)`);
+    }
     ok(errs.length === 0, `H-12 ${look}: no page errors (${errs.join('; ').slice(0, 120)})`);
     await p.close();
   }
+  { // the castle redraws the attic as a wizard's tower, and switching back restores the rows' own attic
+    const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=castle'); await p.waitForTimeout(300);
+    const at = () => p.evaluate(() => { const r = HOUSE.D.rooms.find(x => x.room === 'attic'), w = document.querySelector('.room[data-room="attic"] .wall');
+      return { tag: w.tagName, hint: document.querySelector('.room[data-room="attic"] .hint').textContent, cone: getComputedStyle(document.querySelector('.sc-cone')).display !== 'none', box: r.box.w + 'x' + r.box.h }; });
+    const c = await at(); await p.click('.looks button[data-look="paper"]'); await p.waitForTimeout(900); const q = await at();
+    ok(c.tag === 'rect' && /wizard/.test(c.hint) && c.cone && q.tag === 'polygon' && /attic/.test(q.hint), `H-27c castle: the attic is a wizard's tower (${c.box}, ${c.hint}); back in paper it is the attic again (${q.box})`);
+    await p.hover('.room[data-room="attic"] .wall'); const h = await p.evaluate(() => document.querySelector('#card h2').textContent);
+    ok(/Brain Carnival/.test(h), 'H-27d the rebuilt attic still explains itself on hover (' + h + ')');
+    await p.close(); }
+  { // C119 R4: whitespace-only overrides in shapes.csv normalize once for both check() and data(), keeping inherited geometry and floor
+    const sp = path.join(__dirname, 'house', 'shapes.csv'), keep = fs.readFileSync(sp, 'utf8');
+    const tmpOut = path.join(dir, 'ws-index.html');
+    let res = null;
+    try {
+      fs.writeFileSync(sp, keep.replace('castle,garage,,,,the forge', 'castle,garage, , , ,the forge'));
+      execFileSync('python3', [path.join(__dirname, 'house.py'), '--check'], { stdio: 'pipe' });
+      execFileSync('python3', [path.join(__dirname, 'house.py'), '--out', tmpOut], { stdio: 'pipe' });
+      const p = await b.newPage({ viewport: { width: 1440, height: 860 } });
+      await p.goto('file://' + tmpOut + '?look=castle'); await p.waitForFunction(() => window.HOUSE);
+      res = await p.evaluate(() => {
+        const r = HOUSE.D.rooms.find(x => x.room === 'garage');
+        const sh = HOUSE.D.shapes.find(x => x.look === 'castle' && x.room === 'garage');
+        const w = document.querySelector('.room[data-room="garage"] .wall');
+        return { tag: w.tagName, box: r.box.w + 'x' + r.box.h, floor: String(r.floor), props: r.props, where: r.whereOverride, expShape: sh.shape, expFloor: sh.floor, expProps: sh.props };
+      });
+      await p.close();
+    } finally { fs.writeFileSync(sp, keep); fs.rmSync(tmpOut, { force: true }); }
+    ok(res && res.tag === 'rect' && res.box === '214x164' && res.floor === '496' && res.props === 'bench shelf' && res.where === 'the forge' && res.expShape === '' && res.expFloor === '' && res.expProps === '',
+      `H-27e whitespace-only shapes.csv overrides inherit geometry/floor (${JSON.stringify(res)})`); }
+  { // Enterprise's Studio windows open on Desk (parts.csv look), and on a phone the room you point at names itself in the menu
+    const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out); await p.waitForFunction(() => window.HOUSE);
+    const k = await p.evaluate(() => HOUSE.D.rooms.find(r => r.room === 'garage').demos.findIndex(d => /^suite\//.test(d.src) && !/[?&]look=/.test(d.src)));
+    await p.evaluate(k => { location.hash = '#garage/' + k; }, k); await p.waitForFunction(() => HOUSE.state.open === 'garage' && document.querySelector('#room iframe'));
+    const src = await p.evaluate(() => document.querySelector('#room iframe').getAttribute('src'));
+    ok(/^suite\//.test(src) && /[?&]look=desk(&|$)/.test(src), 'H-28a Enterprise opens its Studio windows on Desk (' + src.slice(0, 60) + '...)');
+    await p.close();
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.goto('file://' + out + '?look=paper'); await q.waitForFunction(() => window.HOUSE);
+    await q.hover('nav#parts button[data-room="studio"]'); await q.waitForTimeout(150);
+    const nm = await q.evaluate(() => { const b = document.querySelector('nav#parts button[data-room="studio"]'), o = document.querySelector('nav#parts button[data-room="core"]');
+      return { on: parseFloat(getComputedStyle(b).fontSize), off: parseFloat(getComputedStyle(o).fontSize), fit: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    ok(nm.on >= 11 && nm.off === 0 && nm.fit, `H-28b phone: the pointed room names itself in the menu (${nm.on}px), the rest stay dots, nothing sideways`);
+    await q.close(); }
   // the 8-bit look honours the game it tributes, by name and with a link, in its own words
   { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=paper'); await p.waitForTimeout(200);
     const none = await p.evaluate(() => !!document.querySelector('#card .tribute'));
@@ -164,7 +246,7 @@ async function checkCard(p, look, zoom) {
     ok(Math.hypot(z.x - a.x, z.y - a.y) === 0 && z.gpu === 'still', `H-22 Feel's Less Motion keeps the tiger still and the motes off (${z.gpu})`);
     await c.close(); }
   // the zoom take (takes.csv): the house fills the stage; pointing zooms into the room and puts its story on the wall
-  for (const look of ['paper', 'night', 'pixel']) {
+  for (const look of ['paper', 'night', 'pixel', 'castle']) {
     const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + out + '?look=' + look + '&take=zoom'); await p.waitForFunction(() => window.HOUSE && !HOUSE.state.zooming);
     const home = await p.evaluate(() => ({ vb: document.getElementById('house').getAttribute('viewBox'), take: document.documentElement.dataset.take, pressed: document.querySelector('.takes button[aria-pressed=true]').dataset.take,
@@ -193,6 +275,8 @@ async function checkCard(p, look, zoom) {
   }
   { // switching takes is remembered, and less motion jumps straight to the room
     const c = await b.newContext({ viewport: { width: 1440, height: 860 }, reducedMotion: 'reduce' }); const p = await c.newPage(); await p.goto('file://' + out + '?look=paper'); await p.waitForFunction(() => window.HOUSE);
+    const still = await p.evaluate(() => [...document.querySelectorAll('.sc-cloud path, .sc-sun .rays')].map(e => getComputedStyle(e).animationName));
+    ok(still.length >= 4 && still.every(n => n === 'none'), 'H-25e with reduced motion the clouds and sun hold still (' + still.join(',') + ')');
     await p.click('.takes button[data-take="zoom"]'); await p.reload(); await p.waitForFunction(() => window.HOUSE);
     const kept = await p.evaluate(() => document.documentElement.dataset.take);
     await p.hover('.room[data-room="derpish"] .wall', { position: { x: 15, y: 40 } });
@@ -211,12 +295,294 @@ async function checkCard(p, look, zoom) {
   ok(moved > 20, 'H-13 the tiger wanders the rooms when nobody is pointing (' + Math.round(moved) + ' px in 4.5 s)');
   ok(still === 0, 'H-14 with reduced motion the tiger stays put (' + Math.round(still) + ' px)');
   // a phone and a narrow window still get one screen with nothing sideways
-  for (const [w, hgt, look] of [[390, 844, 'paper'], [390, 844, 'pixel'], [1000, 900, 'night'], [2560, 1080, 'paper']]) {
+  for (const [w, hgt, look] of [[390, 844, 'paper'], [390, 844, 'pixel'], [390, 844, 'castle'], [1000, 900, 'night'], [2560, 1080, 'castle']]) {
     const p = await b.newPage({ viewport: { width: w, height: hgt } }); await p.goto('file://' + out + '?look=' + look); await p.waitForTimeout(300);
     const f = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight }));
     ok(f.sw <= f.iw + 1 && f.sh <= f.ih + 1, `H-15 ${w}x${hgt} ${look}: one screen, nothing sideways (${f.sw}x${f.sh})`);
     await p.close();
   }
+  // C119-F01..F03: keyboard roving tabindex, Tab straight to #card for all 5 rooms, nav focusin on phone, Escape & focus return
+  { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=paper'); await p.waitForFunction(() => window.HOUSE);
+    let cardReach = 0;
+    for (const rm of ['attic', 'core', 'derpish', 'studio', 'garage']) {
+      await p.focus(`.room[data-room="${rm}"]`);
+      const want = await p.evaluate(() => document.querySelector('#card h2').textContent);
+      await p.keyboard.press('Tab');
+      const got = await p.evaluate(() => ({ inCard: !!document.activeElement.closest('#card'), h2: document.querySelector('#card h2').textContent }));
+      if (got.inCard && got.h2 === want) cardReach++;
+    }
+    await p.focus('.room[data-room="core"]'); await p.keyboard.press('ArrowRight');
+    const arrowNext = await p.evaluate(() => ({ active: document.activeElement.dataset.room, near: HOUSE.state.near }));
+    ok(cardReach === 5 && arrowNext.active === 'derpish' && arrowNext.near === 'derpish', `H-30a keyboard: Tab enters #card for ${cardReach}/5 rooms without overwriting preview, ArrowRight moves (${arrowNext.active})`);
+    await p.keyboard.press('Escape');
+    const escNear = await p.evaluate(() => HOUSE.state.near);
+    await p.focus('.room[data-room="studio"]'); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => HOUSE.state.open === 'studio');
+    const inRoom = await p.evaluate(() => !!document.activeElement.closest('#room'));
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !HOUSE.state.open);
+    const backFocus = await p.evaluate(() => document.activeElement.dataset && document.activeElement.dataset.room);
+    ok(escNear === null && inRoom && backFocus === 'studio', `H-30c keyboard: Escape exits preview (${escNear}), Enter focuses inside #room (${inRoom}), Escape restores focus (${backFocus})`);
+    await p.close();
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } }); await q.goto('file://' + out + '?look=paper'); await q.waitForFunction(() => window.HOUSE);
+    await q.focus('nav#parts button[data-room="studio"]');
+    const nf = await q.evaluate(() => ({ near: HOUSE.state.near, fs: parseFloat(getComputedStyle(document.querySelector('nav#parts button[data-room="studio"]')).fontSize) }));
+    ok(nf.near === 'studio' && nf.fs >= 11, `H-30b phone keyboard: focusing nav#parts previews room and shows label (${nf.near}, ${nf.fs}px)`);
+    await q.close(); }
+  // C119-F04..F05: two-move reachability for all 7 shelf projects, all 7 hero demos, zoom all.html + 8-bit tribute
+  { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=paper'); await p.waitForFunction(() => window.HOUSE);
+    const heroLinks = await p.evaluate(() => ({ got: document.querySelectorAll('#card a[data-hero]').length, want: HOUSE.D.hero.length }));
+    await p.evaluate(() => HOUSE.near('garage'));
+    const shelfCard = await p.evaluate(() => ({ n: document.querySelectorAll('#card .shelf a').length, want: HOUSE.D.garage.length, groovy: /Groovy/.test(document.querySelector('#card').textContent) }));
+    await p.evaluate(() => HOUSE.open('garage', 0)); await p.waitForFunction(() => HOUSE.state.open === 'garage');
+    const shelfVis = await p.evaluate(() => { const a = document.querySelector('#room aside').getBoundingClientRect(), s = document.querySelector('#room .shelf').getBoundingClientRect(); return s.top < a.bottom; });
+    ok(heroLinks.got === heroLinks.want && shelfCard.n === shelfCard.want && shelfCard.groovy && shelfVis, `H-31 reachability: ${heroLinks.got}/${heroLinks.want} hero demos on intro, ${shelfCard.n}/${shelfCard.want} shelf links in Workshop card, shelf above fold (${shelfVis})`);
+    // C119 R1: real pointer hit-testing (elementFromPoint) of all 7 Workshop shelf links at scrollTop=0 across all 4 looks x 2 takes x desktop & phone, plus keyboard order
+    let r1Pass = 0, r1Total = 0, r1MinH = 999, r1MinGap = 999, r1FailNote = '';
+    for (const look of ['paper', 'night', 'pixel', 'castle']) {
+      for (const [vw, vh, take] of [[1440, 860, 'card'], [390, 844, 'card'], [1440, 860, 'zoom'], [390, 844, 'zoom']]) {
+        r1Total++;
+        const ctx = await b.newContext({ viewport: { width: vw, height: vh }, reducedMotion: 'reduce' });
+        const qp = await ctx.newPage();
+        await qp.goto(`file://${out}?look=${look}&take=${take}`); await qp.waitForFunction(() => window.HOUSE);
+        await qp.hover('.room[data-room="garage"] .wall'); await qp.waitForTimeout(150);
+        const m = await qp.evaluate(() => {
+          const card = document.getElementById('card'), links = [...card.querySelectorAll('.card-shelf .shelf a')];
+          const rects = links.map(a => a.getBoundingClientRect());
+          let hits = 0, minH = 999, minGap = 999;
+          for (let i = 0; i < links.length; i++) {
+            const r = rects[i]; if (r.height < minH) minH = r.height;
+            const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (el && (el === links[i] || links[i].contains(el))) hits++;
+            for (let j = i + 1; j < rects.length; j++) {
+              const o = rects[j], d = Math.hypot(Math.max(0, o.left - r.right, r.left - o.right), Math.max(0, o.top - r.bottom, r.top - o.bottom));
+              if (d < minGap) minGap = d;
+            }
+          }
+          return { hits, total: links.length, scrollTop: card.scrollTop, minH, minGap };
+        });
+        if (m.minH < r1MinH) r1MinH = m.minH;
+        if (m.minGap < r1MinGap) r1MinGap = m.minGap;
+        if (m.hits === m.total && m.total === 7 && m.scrollTop === 0 && m.minH >= 24 && m.minGap >= 4) r1Pass++;
+        else if (!r1FailNote) r1FailNote = `${look}/${vw}x${vh}/${take}=${m.hits}/${m.total}`;
+        await ctx.close();
+      }
+    }
+    const kp = await b.newPage({ viewport: { width: 1440, height: 860 } });
+    await kp.goto(`file://${out}?look=paper`); await kp.waitForFunction(() => window.HOUSE);
+    await kp.focus('.room[data-room="garage"]');
+    const kOrder = [];
+    for (let t = 0; t < 12; t++) {
+      await kp.keyboard.press('Tab');
+      kOrder.push(await kp.evaluate(() => {
+        const a = document.activeElement;
+        if (a.closest('.card-shelf')) return 'shelf';
+        if (a.matches('a[data-open="garage"]')) return 'demo';
+        if (a.matches('button[data-open="garage"]')) return 'open';
+        return a.tagName.toLowerCase();
+      }));
+    }
+    const kbOk = kOrder.slice(0, 7).every(x => x === 'shelf') && kOrder.includes('demo') && kOrder.includes('open') && kOrder.indexOf('demo') < kOrder.indexOf('open');
+    await kp.close();
+    ok(r1Pass === r1Total && kbOk, `H-31b shelf direct pointer reach: ${r1Pass}/${r1Total} look×take×viewport combos 7/7 clickable at scrollTop=0 (minH ${Math.round(r1MinH)}px, minGap ${Math.round(r1MinGap)}px, kbOrder ${kbOk}${r1FailNote ? ', first fail ' + r1FailNote : ''})`);
+    await p.close();
+    for (const [vw, vh, look, wantTrib] of [[1000, 900, 'paper', false], [390, 844, 'paper', false], [1440, 860, 'pixel', true]]) {
+      const q = await b.newPage({ viewport: { width: vw, height: vh } }); await q.goto(`file://${out}?look=${look}&take=zoom`); await q.waitForFunction(() => window.HOUSE);
+      const st = await q.evaluate(() => {
+        const vis = el => { if (!el) return false; const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
+        return { all: [...document.querySelectorAll('a[href="all.html"]')].filter(vis).length, trib: vis(document.querySelector('#card .tribute')) };
+      });
+      ok(st.all >= 1 && (!wantTrib || st.trib), `H-32 ${vw}x${vh} ${look} zoom: all.html visible (${st.all}) and tribute visible (${st.trib})`);
+      await q.close();
+    } }
+  // C119-F06..F07: castle where override in card + live look-switch refresh + URL query persistence across reload
+  { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=castle'); await p.waitForFunction(() => window.HOUSE);
+    await p.evaluate(() => HOUSE.near('attic')); const ka = await p.evaluate(() => document.querySelector('#card .kick').textContent);
+    await p.evaluate(() => HOUSE.near('garage')); const kg = await p.evaluate(() => document.querySelector('#card .kick').textContent);
+    await p.evaluate(() => HOUSE.near('attic')); await p.click('.looks button[data-look="paper"]'); await p.waitForTimeout(700);
+    const kp = await p.evaluate(() => document.querySelector('#card .kick').textContent);
+    ok(/wizard's tower/i.test(ka) && /forge/i.test(kg) && /^The attic/i.test(kp), `H-33 castle where & live refresh: attic (${ka.split(' · ')[0]}), garage (${kg.split(' · ')[0]}), switched (${kp.split(' · ')[0]})`);
+    await p.close();
+    const q = await b.newPage({ viewport: { width: 1440, height: 860 } }); await q.goto('file://' + out + '?look=paper&take=card'); await q.waitForFunction(() => window.HOUSE);
+    await q.click('.looks button[data-look="castle"]'); await q.waitForTimeout(700);
+    await q.click('.takes button[data-take="zoom"]'); await q.waitForTimeout(100);
+    await q.reload(); await q.waitForFunction(() => window.HOUSE);
+    const r = await q.evaluate(() => ({ look: document.documentElement.dataset.look, take: document.documentElement.dataset.take, qs: location.search }));
+    ok(r.look === 'castle' && r.take === 'zoom', `H-34 URL persistence: look & take survive reload (${r.look}, ${r.take}, ${r.qs})`);
+    await q.close(); }
+  // C119-F09: zoom card never overlaps zoomed room's title, and 1412x480 wide viewport does not clip castle flag/moat or paper mailbox/flowers
+  { let worstTitleOv = 0;
+    for (const look of ['paper', 'castle']) {
+      const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto(`file://${out}?look=${look}&take=zoom`); await p.waitForFunction(() => window.HOUSE && !HOUSE.state.zooming);
+      for (const rm of ['attic', 'core', 'derpish', 'studio', 'garage']) {
+        await p.evaluate(r => { HOUSE.near(r); HOUSE.zoomTo(r, true); }, rm); await p.waitForTimeout(50);
+        const ov = await p.evaluate(r => {
+          const c = document.getElementById('card').getBoundingClientRect(), n = document.querySelector(`.room[data-room="${r}"] .name`).getBoundingClientRect();
+          return Math.max(0, Math.min(c.right, n.right) - Math.max(c.left, n.left)) * Math.max(0, Math.min(c.bottom, n.bottom) - Math.max(c.top, n.top));
+        }, rm);
+        if (ov > worstTitleOv) worstTitleOv = ov;
+      }
+      await p.close();
+    }
+    const clips = [];
+    for (const [look, sels] of [['castle', ['.sc-cone .flag', '.sc-moat']], ['paper', ['.sc-mail', '.sc-flowers']]]) {
+      const p = await b.newPage({ viewport: { width: 1412, height: 480 } }); await p.goto(`file://${out}?look=${look}`); await p.waitForFunction(() => window.HOUSE);
+      const bad = await p.evaluate(({ L, sels }) => {
+        const sr = document.getElementById('house').getBoundingClientRect();
+        return sels.filter(sel => { const r = document.querySelector(`.scene[data-look="${L}"] ${sel}`).getBoundingClientRect(); return r.top < sr.top - 1 || r.bottom > sr.bottom + 1; });
+      }, { L: look, sels });
+      clips.push(...bad.map(x => look + ':' + x));
+      await p.close();
+    }
+    ok(worstTitleOv === 0 && clips.length === 0, `H-35 zoom title clarity & wide scenery: worst title overlap ${Math.round(worstTitleOv)}px2, clipped [${clips.join(',')}]`); }
+  // C119 Fork B: row-derived '/' Instant Finder reaches any part, demo, or shelf project in 2 moves
+  { const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); await p.goto('file://' + out + '?look=paper'); await p.waitForFunction(() => window.HOUSE);
+    await p.keyboard.press('/'); await p.waitForFunction(() => !document.getElementById('finder').hidden);
+    await p.fill('#findin', 'groovy');
+    const gHit = await p.evaluate(() => [...document.querySelectorAll('#findlist [role="option"]')].map(e => e.textContent).join(' | '));
+    await p.fill('#findin', 'dbt project');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => HOUSE.state.open === 'garage');
+    const opened = await p.evaluate(() => ({ open: HOUSE.state.open, demo: HOUSE.state.demo, src: document.querySelector('#room iframe').getAttribute('src'), hidden: document.getElementById('finder').hidden }));
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !HOUSE.state.open);
+    await p.keyboard.press('/'); await p.keyboard.press('Escape');
+    const closed = await p.evaluate(() => document.getElementById('finder').hidden);
+    ok(/Groovy/.test(gHit) && opened.open === 'garage' && /dbt-assumptions/.test(opened.src) && opened.hidden && closed,
+      `H-36 instant finder (/): finds Groovy, jumps straight to dbt demo (${opened.src}), Escape closes cleanly`);
+    await p.close();
+    // C119 R2 & R3: modal dialog focus trap (Shift+Tab / Tab), inert background, opener focus return, stable IDs, aria-activedescendant, scroll-into-view
+    let fPass = 0; const fNotes = [];
+    for (const [vw, vh] of [[1440, 860], [667, 375], [390, 844]]) {
+      const fp = await b.newPage({ viewport: { width: vw, height: vh } });
+      await fp.goto(`file://${out}?look=paper`); await fp.waitForFunction(() => window.HOUSE);
+      await fp.focus('.room[data-room="studio"]');
+      await fp.keyboard.press('/'); await fp.waitForFunction(() => !document.getElementById('finder').hidden);
+      const openState = await fp.evaluate(() => ({
+        tag: document.getElementById('finder').tagName,
+        open: !!document.getElementById('finder').open,
+        inertBg: document.querySelector('header').inert && document.querySelector('main').inert,
+        ad0: document.getElementById('findin').getAttribute('aria-activedescendant'),
+        id0: document.querySelector('#findlist [aria-selected="true"]')?.id
+      }));
+      await fp.keyboard.press('Shift+Tab');
+      const afterShift = await fp.evaluate(() => ({ inFinder: !!document.activeElement.closest('#finder'), id: document.activeElement.id }));
+      await fp.keyboard.press('Tab');
+      const afterTab = await fp.evaluate(() => ({ inFinder: !!document.activeElement.closest('#finder'), id: document.activeElement.id }));
+      await fp.keyboard.press('ArrowUp');
+      const wrap1 = await fp.evaluate(() => {
+        const list = document.getElementById('findlist'), lr = list.getBoundingClientRect();
+        const sel = list.querySelector('[aria-selected="true"]'), sr = sel.getBoundingClientRect();
+        return { ad: document.getElementById('findin').getAttribute('aria-activedescendant'), id: sel.id, title: sel.querySelector('.ftitle')?.textContent, vis: sr.top >= lr.top - 1 && sr.bottom <= lr.bottom + 1, scrollTop: list.scrollTop };
+      });
+      await fp.fill('#findin', 'e');
+      await fp.keyboard.press('ArrowUp');
+      const wrap2 = await fp.evaluate(() => {
+        const list = document.getElementById('findlist'), lr = list.getBoundingClientRect();
+        const sel = list.querySelector('[aria-selected="true"]'), sr = sel.getBoundingClientRect();
+        return { ad: document.getElementById('findin').getAttribute('aria-activedescendant'), id: sel.id, vis: sr.top >= lr.top - 1 && sr.bottom <= lr.bottom + 1, overflow: list.scrollHeight > list.clientHeight, scrollTop: list.scrollTop };
+      });
+      await fp.fill('#findin', 'zzzz-no-match');
+      const emptyAd = await fp.evaluate(() => document.getElementById('findin').getAttribute('aria-activedescendant'));
+      await fp.keyboard.press('Escape');
+      const escState = await fp.evaluate(() => ({
+        hidden: document.getElementById('finder').hidden,
+        open: !!document.getElementById('finder').open,
+        inertBg: document.querySelector('header').inert || document.querySelector('main').inert,
+        ad: document.getElementById('findin').getAttribute('aria-activedescendant'),
+        room: document.activeElement.dataset && document.activeElement.dataset.room
+      }));
+      const good = openState.tag === 'DIALOG' && openState.open && openState.inertBg && openState.ad0 && openState.ad0 === openState.id0
+        && afterShift.inFinder && afterShift.id === 'findclose' && afterTab.inFinder && afterTab.id === 'findin'
+        && wrap1.id === 'findopt-all' && wrap1.ad === wrap1.id && wrap1.vis
+        && wrap2.ad && wrap2.ad === wrap2.id && wrap2.vis && (!wrap2.overflow || wrap2.scrollTop > 0)
+        && emptyAd === null && escState.hidden && !escState.open && !escState.inertBg && escState.ad === null && escState.room === 'studio';
+      if (good) fPass++; else fNotes.push(`${vw}x${vh}`);
+      await fp.close();
+    }
+    ok(fPass === 3, `H-36b finder modal trap, aria-activedescendant & scrollIntoView: ${fPass}/3 viewports clean${fNotes.length ? ' (fail ' + fNotes.join(',') + ')' : ''}`);
+    // C119 R3: stationary pointer parked over #findlist must not override keyboard wrap after filtering + scroll, while real pointermove still selects
+    { const c = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+      const sp = await c.newPage();
+      await sp.goto(`file://${out}?look=paper`); await sp.waitForFunction(() => window.HOUSE);
+      await sp.mouse.move(195, 160); await sp.waitForTimeout(150);
+      await sp.keyboard.press('/'); await sp.waitForTimeout(200);
+      await sp.keyboard.type('e'); await sp.waitForTimeout(200);
+      await sp.keyboard.press('ArrowUp'); await sp.waitForTimeout(400);
+      const st = await sp.evaluate(() => {
+        const list = document.getElementById('findlist'), opts = [...list.querySelectorAll('li[role="option"]')];
+        const sel = list.querySelector('[aria-selected="true"]'), last = opts[opts.length - 1];
+        return { scrollTop: list.scrollTop, selId: sel?.id, lastId: last?.id, lastTitle: last?.querySelector('.ftitle')?.textContent, ad: document.getElementById('findin').getAttribute('aria-activedescendant') };
+      });
+      await sp.keyboard.press('Enter'); await sp.waitForFunction(() => HOUSE.state.open === 'derpish');
+      const openedLast = await sp.evaluate(() => ({ open: HOUSE.state.open, demo: HOUSE.state.demo, hash: location.hash }));
+      await sp.keyboard.press('Escape'); await sp.waitForFunction(() => !HOUSE.state.open);
+      await sp.keyboard.press('/'); await sp.waitForFunction(() => !document.getElementById('finder').hidden);
+      const opt2 = await sp.locator('#findlist li[data-fi="2"]').boundingBox();
+      await sp.mouse.move(opt2.x + opt2.width / 2, opt2.y + opt2.height / 2);
+      const hoverMove = await sp.evaluate(() => ({ ad: document.getElementById('findin').getAttribute('aria-activedescendant'), id2: document.querySelector('#findlist li[data-fi="2"]')?.id }));
+      ok(st.scrollTop > 0 && st.selId === st.lastId && st.ad === st.lastId && /From words to metal/.test(st.lastTitle || '')
+        && openedLast.open === 'derpish' && openedLast.demo === 0 && openedLast.hash === '#derpish/0'
+        && hoverMove.ad === hoverMove.id2,
+        `H-36c finder stationary pointer guard & real pointermove: stayed on ${st.selId} (scrollTop ${st.scrollTop}), Enter opened ${openedLast.hash}, hover moved to ${hoverMove.ad}`);
+      await c.close(); }
+    // C119 R2: Escape preserves card opener focus (Groovy shelf link + intro Find button) and restores prior preview on cancel from #findbtn
+    { const c = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+      const rp = await c.newPage();
+      await rp.goto(`file://${out}?look=paper`); await rp.waitForFunction(() => window.HOUSE);
+      await rp.focus('.room[data-room="garage"]');
+      for (let i = 0; i < 12; i++) {
+        await rp.keyboard.press('Tab');
+        if (await rp.evaluate(() => document.activeElement?.textContent?.trim() === 'Groovy')) break;
+      }
+      await rp.keyboard.press('/'); await rp.waitForFunction(() => !document.getElementById('finder').hidden);
+      await rp.keyboard.press('ArrowDown'); await rp.waitForTimeout(400);
+      const opt1 = await rp.locator('#findlist li[data-fi="1"]').boundingBox();
+      await rp.mouse.move(opt1.x + opt1.width / 2, opt1.y + opt1.height / 2); await rp.waitForTimeout(100);
+      await rp.keyboard.press('Escape');
+      const gBack = await rp.evaluate(() => ({ tag: document.activeElement?.tagName, text: document.activeElement?.textContent?.trim(), near: HOUSE.state.near }));
+      // Cancel from #findbtn after live-previewing another room restores prior near preview
+      await rp.click('#findbtn'); await rp.waitForFunction(() => !document.getElementById('finder').hidden);
+      await rp.keyboard.press('ArrowDown'); await rp.waitForTimeout(150);
+      const midNear = await rp.evaluate(() => HOUSE.state.near);
+      await rp.keyboard.press('Escape');
+      const btnBack = await rp.evaluate(() => ({ id: document.activeElement?.id, near: HOUSE.state.near }));
+      // Cancel from intro card's Find a part (/) button preserves intro card & focus
+      await rp.click('#card [data-intro]'); await rp.waitForFunction(() => !HOUSE.state.near);
+      await rp.focus('#card [data-find]'); await rp.keyboard.press('Enter'); await rp.waitForFunction(() => !document.getElementById('finder').hidden);
+      await rp.keyboard.press('ArrowDown'); await rp.waitForTimeout(150);
+      await rp.keyboard.press('Escape');
+      const introBack = await rp.evaluate(() => ({ isFind: document.activeElement?.hasAttribute('data-find'), near: HOUSE.state.near }));
+      ok(gBack.tag === 'A' && gBack.text === 'Groovy' && gBack.near === 'garage'
+        && midNear === 'core' && btnBack.id === 'findbtn' && btnBack.near === 'garage'
+        && introBack.isFind && introBack.near === null,
+        `H-36d finder cancel focus & preview preservation: Groovy=${gBack.text}/${gBack.near}, findbtn=${btnBack.id}/${btnBack.near} (mid ${midNear}), introFind=${introBack.isFind}/${introBack.near}`);
+      await c.close(); }
+    // C119 R6: 1440x860 header fits across all 4 looks with default and wider fallback monospace fonts, keeping Find and Everything on one page reachable
+    { let r6Pass = 0, r6Total = 0, r6Fail = '';
+      for (const look of ['paper', 'night', 'pixel', 'castle']) {
+        for (const fb of [false, true]) {
+          r6Total++;
+          const hp = await b.newPage({ viewport: { width: 1440, height: 860 } });
+          await hp.goto(`file://${out}?look=${look}`);
+          if (fb) await hp.addStyleTag({ content: ':root{--font:"Courier New",monospace;--mono:"Courier New",monospace;--display:"Courier New",monospace}' });
+          await hp.waitForTimeout(400);
+          const m = await hp.evaluate(() => {
+            const hdr = document.querySelector('header'), fbr = document.getElementById('findbtn').getBoundingClientRect();
+            const all = document.querySelector('header .all'), parts = document.getElementById('parts'), brand = document.querySelector('header .brand');
+            return {
+              sw: document.documentElement.scrollWidth, iw: innerWidth,
+              hdrSw: hdr.scrollWidth, hdrCw: hdr.clientWidth,
+              fbVis: fbr.width > 0 && fbr.height > 0 && fbr.right <= innerWidth + 1,
+              allOk: getComputedStyle(all).display !== 'none' && all.scrollWidth <= all.clientWidth + 1,
+              partsOk: parts.scrollWidth <= parts.clientWidth + 1,
+              brandOk: brand.scrollWidth <= brand.clientWidth + 1
+            };
+          });
+          if (m.sw <= m.iw + 1 && m.hdrSw <= m.hdrCw + 1 && m.fbVis && m.allOk && m.partsOk && m.brandOk) r6Pass++;
+          else if (!r6Fail) r6Fail = `${look}${fb ? '/fallback' : ''}:sw=${m.sw},hdr=${m.hdrSw}/${m.hdrCw},fb=${m.fbVis},all=${m.allOk},parts=${m.partsOk},brand=${m.brandOk}`;
+          await hp.close();
+        }
+      }
+      ok(r6Pass === r6Total, `H-05b header fit with fallback fonts at 1440x860: ${r6Pass}/${r6Total} look×font combos clean${r6Fail ? ' (' + r6Fail + ')' : ''}`); } }
   await b.close();
   console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails);
 })().catch(e => { console.error(e); process.exit(1); });

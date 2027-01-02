@@ -1,0 +1,8 @@
+line
+"Every value can be followed back: gw_trail holds one row per event in a member's data history, keyed by member_id (GW......)."
+"To trace a member: SELECT learned, stage, kind, what, feed, file, line, before, after, status, ref FROM gw_trail WHERE member_id = '...' ORDER BY learned."
+"stage = 'stage' and kind = 'arrived' is the roster file that first listed the member (feed MCD_ROSTER, file and line given)."
+"kind = 'believed then' (status superseded) is a value a later drop changed: before and after are both kept, so a past answer can be replayed."
+"kind = 'claim cancelled' / 'claim replaced' are claim versions; only the newest version counts in paid."
+"Example: member GW007218 arrived on file GWIC_834_FULL_202505.csv line 241 (2025-05); claim D|3Q71MA0AH20|... was believed 49.95 until the 2025-09 drop changed it to 38.42."
+"gw_suspects sums these per member (gate_holds, changed_after_the_fact, ...): a quick way to count, the trail is the receipt."

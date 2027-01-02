@@ -1,0 +1,2 @@
+key,value,why
+values_max,20,"A dimension with more distinct values than this is left out of S9: names of members and doctors don't belong in a reading budget"

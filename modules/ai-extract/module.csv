@@ -1,0 +1,16 @@
+key,value
+id,ai-extract
+version,0.1.0
+kind,pack
+title,"AI extracts: a task-scoped slice of the complete semantic layer, sized so a small model can read all of it"
+for,"Hand a model the meaning a plain schema hides (grain, units, rules, key flags, holds, receipts) inside a byte budget, check its answers with a gate, and keep the main layer as tall Parquet every extract projects from"
+needs,
+python,everything
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+command,python modules/ai-extract/extract.py build
+tests,python modules/ai-extract/test_extract.py
+status_design,proposed
+status_source,first pass
+status_run,"8 tests in a cloud container; Haiku and Sonnet r1 12-13/18 schema-only vs 17/18 with the extract (18 sealed questions); r2 tuned on r1"

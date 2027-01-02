@@ -174,11 +174,17 @@
        one value would reopen as once the grade filter is cleared (Codex BEAST, post-merge finding on PR 994) */
     var ctx = (st.filters || []).filter(function (f) { return f && f[0] !== 'rid' && f[0] !== 'grp'; });
     var ctxText = ctx.map(function (f) {
+      if (f.length === 2) return f[0] + ' = ' + JSON.stringify(f[1]);
       if (f[0] === 'in' || f[0] === 'nin') return f[1] + (f[0] === 'nin' ? ' not in (' : ' in (') + (f[2] || []).map(function (v) { return JSON.stringify(v); }).join(', ') + ')';
       return JSON.stringify(f);
     });
-    ctx.forEach(function (f) { if (f[1] && narrowFields.indexOf(f[1]) < 0) narrowFields.push(f[1]); });
-    ctx.forEach(function (f) { if (f[0] === 'in' && (f[2] || []).length === 1 && fixedFields.indexOf(f[1]) < 0) fixedFields.push(f[1]); });
+    ctx.forEach(function (f) {
+      var field = f.length === 2 ? f[0] : f[1];
+      if (!field) return;
+      if (narrowFields.indexOf(field) < 0) narrowFields.push(field);
+      if ((f.length === 2 || (f[0] === 'in' && (f[2] || []).length === 1)) &&
+          fixedFields.indexOf(field) < 0) fixedFields.push(field);
+    });
     /* Step 2 check: re-running filter against full dataset must return the exact saved keys; otherwise bind exact rid snapshot
        (Antigravity, narrow-next-ghost); either way the view filters are spelled into the expression */
     var predExact = predFilter && sameIndices(seen, predicateIndices(all, predFilter));
@@ -281,10 +287,10 @@
         var sLast = set.reduce(function (a, r) { return a + (r[f.field] >= cut ? weightOf(r, hasW) : 0); }, 0) / setN;
         var aLast = all.reduce(function (a, r) { return a + (r[f.field] >= cut ? weightOf(r, hasW) : 0); }, 0) / allN;
         var lift = aLast > 0 ? sLast / aLast : 0;
-        if (lift >= shiftHi || (lift > 0 && lift <= shiftLo)) {
+        if (aLast > 0 && (lift >= shiftHi || lift <= shiftLo)) {
           signals.push({
             row_id: nextId(), signal: 'time_shift', field: f.field, label: flabel(ds, f.field),
-            share_set: pct(sLast), share_all: pct(aLast), lift: +lift.toFixed(2), score: Math.abs(Math.log(lift || 1)),
+            share_set: pct(sLast), share_all: pct(aLast), lift: +lift.toFixed(2), score: Math.abs(Math.log(lift || Number.EPSILON)),
             how_js: 'last_third_share(set.' + f.field + ') / all = ' + pct(sLast) + ' / ' + pct(aLast)
           });
         }
@@ -411,7 +417,9 @@
     var seenSig = {};
     signals = signals.filter(function (sg) {
       if (sg.signal === 'size') return true;
-      var k = [sg.signal, sg.share_set, sg.share_all, sg.lift, sg.keys, sg.n, sg.set_med, sg.all_med].join('|');
+      var k = JSON.stringify([sg.signal, sg.value, sg.share_set, sg.share_all, sg.lift, sg.keys,
+        sg.n, sg.set_med, sg.all_med, sg.iqr, sg.cov_set, sg.cov_all, sg.span, sg.grain,
+        sg.n_places, sg.share, sg.hhi, sg.a, sg.b, sg.levels]);
       if (seenSig[k]) { (seenSig[k].twins = seenSig[k].twins || []).push(sg.field); return false; }
       seenSig[k] = sg; return true;
     });
@@ -549,9 +557,13 @@
     S.fieldsOf(ds).filter(function (f) { return hidden.indexOf(f.field) < 0; }).forEach(function (f) {
       var fn = f.field, stF = prof.fields[fn] || { coverage_in_set: 0, distinct_in_set: 0, constant: true, row_id: '' };
       var base = { field: fn, label: flabel(ds, fn), kind: f.kind, coverage: pct(stF.coverage_in_set), distinct: stF.distinct_in_set, row_id: stF.row_id };
-      /* Drop rules first: M6 rights, M8 fixed by expr, M4 constant, M5 near-empty */
+      /* Rights precede required fields, even when the narrowing fixes their values. */
       if (window.SUITE_SECURITY && SUITE_SECURITY.isRestricted && SUITE_SECURITY.isRestricted(ds, fn)) {
         restrictedCount++;
+        return;
+      }
+      if (f.kind === 'time' || fn === 'rows' || f.kind === 'key') {
+        kept.push(Object.assign(base, { rule: 'M2', why: (rules.M2 && rules.M2.why_text) || 'Every question needs it' }));
         return;
       }
       if (fixed[fn]) {
@@ -569,7 +581,7 @@
       /* Keep rules: M1 signal fired, M2 key/time/count, M7 used in narrowing, M3 measure >= 50% */
       if (fired[fn]) {
         kept.push(Object.assign(base, { rule: 'M1', why: (rules.M1 && rules.M1.why_text) || 'Signal fired in profile' }));
-      } else if (f.kind === 'time' || fn === 'rows' || f.kind === 'label') {
+      } else if (f.kind === 'label') {
         kept.push(Object.assign(base, { rule: 'M2', why: (rules.M2 && rules.M2.why_text) || 'Every question needs it' }));
       } else if (narrow[fn]) {
         kept.push(Object.assign(base, { rule: 'M7', why: (rules.M7 && rules.M7.why_text) || 'Used in the narrowing' }));

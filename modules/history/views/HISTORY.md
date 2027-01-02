@@ -1,6 +1,6 @@
 # History (generated from modules/history/rows; change the rows, not this file)
 
-339 register records shown (339 proposed), 13 held by the public-safety screen. 2923 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
+339 register records shown (339 proposed), 13 held by the public-safety screen. 2933 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
 
 Asks and pull requests as of 2027-01-01. Pull request numbering restarted on 28 December 2026: old-N names a pull request from before then, N one from after.
 
@@ -20,7 +20,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 
 ### Friction behind the scenes
 
-- **323** fork options weighed: 131 chosen, 127 saved, 13 dropped, 52 kept as data
+- **340** fork options weighed: 142 chosen, 132 saved, 13 dropped, 53 kept as data
 - **1266** written reviews on pull requests: on 520 pull requests; 253 of those changed after a review
 - **29** challenge pull requests: finished work reopened to poke holes in it (started 12 December)
 - **231** pull requests closed without merging: superseded, folded into another, or set aside
@@ -38,19 +38,19 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 |---|---|---|
 | Every change is a pull request | Any merged change sits on master as one merge that a single revert takes back | 924 merged pull requests; 0 revert pull requests |
 | Unmerged work never touches master | An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again | 689 pull requests closed or still open without merging |
-| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 127 fork options saved rather than discarded |
-| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6788 rows in append-only logs guarded by CI |
+| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 132 fork options saved rather than discarded |
+| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6970 rows in append-only logs guarded by CI |
 | Store rows supersede instead of overwrite | A new value replaces the current row and the old one stays as history (kernel rule C6) |  kernel tests 5 and 7 witness it |
 | The store survives a killed writer | A crash mid-write leaves nothing half-written |  300 real kills with 0 invariant failures in the durability run |
 | Gates run before anything merges | A change that breaks a check does not land | 5875 CI checks re-run on the final commits |
 
 ## What slowed things down
 
-28 of 145 merged asks had a pull request wait more than a day between opening and merge (median longest wait 7.8 h). 80 of 380 pull requests were closed or are still open without merging. 78 of 254 decision-fork options were saved rather than taken.
+28 of 145 merged asks had a pull request wait more than a day between opening and merge (median longest wait 7.8 h). 80 of 380 pull requests were closed or are still open without merging. 83 of 276 decision-fork options were saved rather than taken.
 
 ## Idea to action (speed beside rigor)
 
-208 asks; 190 reached a pull request, median **0.3 h** from ask to first PR; 145 merged, median **6.1 h** to first merge. Beside that: GitHub CI re-ran 1655 checks on the final commits of 81 asks' pull requests (3 red), and 160 of 208 asks cite rigor evidence in their PRs (median 50.0 tests or checks where cited; 29 name deliberate breaks caught). 71 decision forks are tied to these PRs.
+208 asks; 190 reached a pull request, median **0.3 h** from ask to first PR; 145 merged, median **6.1 h** to first merge. Beside that: GitHub CI re-ran 1655 checks on the final commits of 81 asks' pull requests (3 red), and 160 of 208 asks cite rigor evidence in their PRs (median 50.0 tests or checks where cited; 29 name deliberate breaks caught). 80 decision forks are tied to these PRs.
 
 | Ask | Asked (UTC) | h to first PR | h to merge | Longest wait h | PRs (merged) | Forks | Rigor |
 |---|---|---|---|---|---|---|---|
@@ -237,7 +237,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 | Optimize and clean up the whole repo | 2026-12-26 00:27 | 0.21 | 2.3 | 2.09 | 7 (7) | 0 | 940 tests/checks cited; 17/17 deliberate breaks caught |
 | (title awaits a neutral rewrite) | 2026-12-26 05:36 | 0.46 | 1.7 | 2.09 | 5 (2) | 0 | CI re-ran 24 checks on the final commit, all green; 59 tests/checks cited |
 | Resolve the three hostile audits | 2026-12-26 19:49 | 3.12 |  |  | 1 (0) | 0 | none cited |
-| Automate and refine through row relationships | 2026-12-27 10:19 | 1.18 |  |  | 1 (0) | 0 | 25 tests/checks cited |
+| Automate and refine through row relationships | 2026-12-27 10:19 | 1.18 |  |  | 1 (0) | 5 | 25 tests/checks cited |
 | Bundle DuckDB as Enterprise's default engine | 2026-12-27 23:29 | 0.16 | 21.31 | 24.17 | 6 (5) | 0 | CI re-ran 66 checks on the final commit, 1 red; 170 tests/checks cited |
 | Review all documentation for outdated approaches | 2026-12-28 01:45 | 0.34 | 30.06 | 29.71 | 1 (1) | 0 | CI re-ran 31 checks on the final commit, all green; 25 tests/checks cited |
 | Fix Studio's false save confirmations | 2026-12-28 06:23 | 0.2 |  |  | 1 (0) | 0 | CI re-ran 13 checks on the final commit, 1 red; 12/12 deliberate breaks caught |
@@ -254,7 +254,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 | Find process gaps between docs and code | 2026-12-30 21:09 | 0.16 | 4.97 | 4.8 | 1 (1) | 0 | CI re-ran 19 checks on the final commit, 1 red |
 | Fix the audit security holes | 2026-12-30 21:36 | 0.3 | 2.79 | 11.54 | 3 (2) | 0 | CI re-ran 39 checks on the final commit, all green; 233 tests/checks cited |
 | Clear the stale known-red test rows | 2026-12-31 18:42 | 0.11 |  |  | 1 (0) | 0 | CI re-ran 13 checks on the final commit, all green |
-| Build semantic-layer extracts for AI | 2026-12-31 21:18 | 0.21 |  |  | 1 (0) | 0 | CI re-ran 20 checks on the final commit, all green; 8 tests/checks cited |
+| Build semantic-layer extracts for AI | 2026-12-31 21:18 | 0.21 |  |  | 1 (0) | 4 | CI re-ran 20 checks on the final commit, all green; 8 tests/checks cited |
 | Split the semantic layer behind one read boundary | 2026-12-31 21:39 | 1.03 |  |  | 1 (0) | 0 | CI re-ran 26 checks on the final commit, all green; 141 tests/checks cited |
 | Rebuild Groovy as a full DAW in the Brain Carnival | 2026-12-31 22:13 |  |  |  | 0 (0) | 0 | none cited |
 | Try a three-pass archetype review chain | 2026-12-31 22:20 |  |  |  | 0 (0) | 0 | none cited |

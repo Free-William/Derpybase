@@ -1,0 +1,504 @@
+{
+  "wave": "2027-01-02-wave2",
+  "trial_id": "W2-verbose-on",
+  "register": "high_verbose",
+  "with_learner": true,
+  "concepts": [
+    {
+      "concept_id": "ledger_transfer",
+      "title": "Idempotent Double-Entry Ledger Transfer with Hold & Rollback",
+      "register": "high_verbose",
+      "with_learner": true,
+      "steps": [
+        {
+          "order": 1,
+          "step_id": "LT01",
+          "text": "First, make sure the caller supplied a real idempotency key rather than blank spaces or tabs so the transfer can be tracked safely; if the key is blank, stop and hold the transfer."
+        },
+        {
+          "order": 2,
+          "step_id": "LT02",
+          "text": "Next, check that the transfer amount is a positive whole-number integer of cents; anything invalid like zero, negative money, a boolean, or a floating-point number such as 250.0 is held immediately."
+        },
+        {
+          "order": 3,
+          "step_id": "LT03",
+          "text": "Verify that the daily spending limit is a sensible whole-number integer of cents (zero or more), otherwise hold before checking balances."
+        },
+        {
+          "order": 4,
+          "step_id": "LT04",
+          "text": "Make sure the sender and receiver are different accounts so money does not move in a circle to the same account."
+        },
+        {
+          "order": 5,
+          "step_id": "LT05",
+          "text": "Confirm that the source account exists on the ledger before looking up receipts or balances."
+        },
+        {
+          "order": 6,
+          "step_id": "LT06",
+          "text": "Confirm that the destination account also exists on the ledger."
+        },
+        {
+          "order": 7,
+          "step_id": "LT07",
+          "text": "Check if this idempotency key was already processed earlier: if the sender, receiver, and amount match the stored receipt fields, safely replay the previous confirmation without charging twice; if the key is reused with different transfer details, hold it as a conflict."
+        },
+        {
+          "order": 8,
+          "step_id": "LT08",
+          "text": "Frozen accounts are not allowed to move money, so hold the transfer if the sending account is frozen."
+        },
+        {
+          "order": 9,
+          "step_id": "LT09",
+          "text": "Also hold the transfer if the receiving account is frozen."
+        },
+        {
+          "order": 10,
+          "step_id": "LT10",
+          "text": "Ensure the sender has enough money in their balance to cover the entire transfer amount."
+        },
+        {
+          "order": 11,
+          "step_id": "LT11",
+          "text": "Finally, verify that adding this transfer to what the sender already spent today stays within the daily limit."
+        },
+        {
+          "order": 12,
+          "step_id": "LT12",
+          "text": "Subtract the transfer amount from the sender's balance."
+        },
+        {
+          "order": 13,
+          "step_id": "LT13",
+          "text": "Add the exact same amount to the receiver's balance so total money is conserved."
+        },
+        {
+          "order": 14,
+          "step_id": "LT14",
+          "text": "Increase the sender's daily spent total by the transfer amount."
+        },
+        {
+          "order": 15,
+          "step_id": "LT15",
+          "text": "Save a permanent structured receipt under the idempotency key so retries know this transfer already completed."
+        },
+        {
+          "order": 16,
+          "step_id": "LT16",
+          "text": "Record an immutable double-entry transfer line in the audit journal."
+        },
+        {
+          "order": 17,
+          "step_id": "LT17",
+          "text": "Return success along with the settled amount and both updated account balances."
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "LT-C02",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "A",
+            "amount_cents": -5,
+            "idempotency_key": "   ",
+            "daily_limit_cents": 100
+          },
+          "state_before": {
+            "balances": {
+              "A": 500
+            },
+            "frozen": [
+              "A"
+            ],
+            "daily_spent": {
+              "A": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C03",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": true,
+            "idempotency_key": "k-bool",
+            "daily_limit_cents": 1000
+          },
+          "state_before": {
+            "balances": {
+              "A": 500,
+              "B": 100
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 0,
+              "B": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C08",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": 250,
+            "idempotency_key": "k1",
+            "daily_limit_cents": 0
+          },
+          "state_before": {
+            "balances": {
+              "A": 0,
+              "B": 650
+            },
+            "frozen": [
+              "A"
+            ],
+            "daily_spent": {
+              "A": 350,
+              "B": 0
+            },
+            "receipts": {
+              "k1": {
+                "request": {
+                  "from_acct": "A",
+                  "to_acct": "B",
+                  "amount_cents": 250
+                },
+                "status": "COMMITTED",
+                "out_cents": 250
+              }
+            },
+            "journal": [
+              {
+                "key": "k1",
+                "from": "A",
+                "to": "B",
+                "amount": 250,
+                "kind": "TRANSFER"
+              }
+            ]
+          }
+        },
+        {
+          "case_id": "LT-C11",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": 200,
+            "idempotency_key": "k-lim2",
+            "daily_limit_cents": 500
+          },
+          "state_before": {
+            "balances": {
+              "A": 1000,
+              "B": 100
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 350,
+              "B": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C15",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B",
+            "amount_cents": 250,
+            "idempotency_key": "\t",
+            "daily_limit_cents": 1000
+          },
+          "state_before": {
+            "balances": {
+              "A": 1000,
+              "B": 400
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 100,
+              "B": 0
+            },
+            "receipts": {},
+            "journal": []
+          }
+        },
+        {
+          "case_id": "LT-C17",
+          "input": {
+            "from_acct": "A",
+            "to_acct": "B|C",
+            "amount_cents": 250,
+            "idempotency_key": "k1",
+            "daily_limit_cents": 1000
+          },
+          "state_before": {
+            "balances": {
+              "A": 1000,
+              "A|B": 750,
+              "B|C": 400,
+              "C": 650
+            },
+            "frozen": [],
+            "daily_spent": {
+              "A": 100,
+              "A|B": 250,
+              "B|C": 0,
+              "C": 0
+            },
+            "receipts": {
+              "k1": {
+                "request": {
+                  "from_acct": "A|B",
+                  "to_acct": "C",
+                  "amount_cents": 250
+                },
+                "status": "COMMITTED",
+                "out_cents": 250
+              }
+            },
+            "journal": [
+              {
+                "key": "k1",
+                "from": "A|B",
+                "to": "C",
+                "amount": 250,
+                "kind": "TRANSFER"
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "Atomically move integer cents between two accounts with strict JSON integer checks, ASCII-whitespace-trimmed idempotency keys, structured pre-guard idempotency replay/conflict handling, account freeze and daily limit holds, and zero partial writes on hold.",
+      "learner_package": [
+        {
+          "card_id": "LT-L1",
+          "kind": "guard_order",
+          "title": "Exact Guard Precedence Ladder",
+          "body": "Guards run strictly 1..11: (1) missing/ASCII-whitespace-only key -> (2) amount strict int [1..1e9] -> (3) limit strict int [0..1e9] -> (4) self-transfer -> (5-6) account exists -> (7) structured idempotency replay/conflict -> (8-9) frozen -> (10) insufficient funds -> (11) daily limit. Earlier holds always win."
+        },
+        {
+          "card_id": "LT-L2",
+          "kind": "side_effect_trap",
+          "title": "Idempotency Beats Freeze/Funds/Limit",
+          "body": "Step 7 runs BEFORE steps 8-11. If idempotency_key already exists with the exact same structured {from_acct, to_acct, amount_cents} fields, it returns REPLAY with ZERO balance/spent/journal changes—even if an account was frozen later, funds are now 0, or daily_limit dropped below amount."
+        },
+        {
+          "card_id": "LT-L3",
+          "kind": "type_trap",
+          "title": "Strict Integer Rejects Booleans and Floats",
+          "body": "Booleans (true/false), floats including integral floats (250.0, 100.5), numeric strings ('100'), and null fail strict integer checks (HOLD:INVALID_AMOUNT or HOLD:INVALID_LIMIT), even in Python (where isinstance(True, int) is True) and JavaScript (where JSON.parse turns 250.0 into 250 unless lexical tokens are preserved)."
+        },
+        {
+          "card_id": "LT-L4",
+          "kind": "hold_contract",
+          "title": "Atomic Rollback on Every Hold",
+          "body": "Every HOLD code leaves balances, frozen, daily_spent, receipts, and journal 100% byte-identical to state_before—never partially debit before checking daily_limit or frozen."
+        }
+      ]
+    },
+    {
+      "concept_id": "token_bucket",
+      "title": "Monotonic-Clock Fixed-Point Token Bucket Rate Limiter",
+      "register": "high_verbose",
+      "with_learner": true,
+      "steps": [
+        {
+          "order": 1,
+          "step_id": "TB01",
+          "text": "First verify the bucket capacity is a positive whole-number integer of milli-tokens; otherwise hold without touching state."
+        },
+        {
+          "order": 2,
+          "step_id": "TB02",
+          "text": "Confirm the refill rate is a valid non-negative integer rate per second."
+        },
+        {
+          "order": 3,
+          "step_id": "TB03",
+          "text": "Check that the incoming timestamp is a valid non-negative millisecond integer."
+        },
+        {
+          "order": 4,
+          "step_id": "TB04",
+          "text": "Make sure the request asks for a positive integer token cost; zero, boolean, or floating-point costs such as 800.0 are held cleanly."
+        },
+        {
+          "order": 5,
+          "step_id": "TB05",
+          "text": "A single request costing more than the bucket can ever hold is refused immediately without updating the bucket."
+        },
+        {
+          "order": 6,
+          "step_id": "TB06",
+          "text": "Time must not run backwards: if the timestamp is earlier than the last recorded time, hold without changing the bucket or clock."
+        },
+        {
+          "order": 7,
+          "step_id": "TB07",
+          "text": "Calculate how many whole milli-tokens accumulated since the last update (rounding down) and cap the available total at capacity."
+        },
+        {
+          "order": 8,
+          "step_id": "TB08",
+          "text": "If there are not enough tokens yet, rate-limit the request and record the denial; depending on the refill_on_deny setting, the bucket may save the partial refill or stay unchanged."
+        },
+        {
+          "order": 9,
+          "step_id": "TB09",
+          "text": "Deduct the cost from the available tokens, advance the last timestamp, and count the accepted request."
+        },
+        {
+          "order": 10,
+          "step_id": "TB10",
+          "text": "Log the accepted request and remaining token level in the audit trail."
+        },
+        {
+          "order": 11,
+          "step_id": "TB11",
+          "text": "Return allowed=true along with the remaining tokens and pre-spend refilled total."
+        }
+      ],
+      "cases": [
+        {
+          "case_id": "TB-C02",
+          "input": {
+            "now_ts_ms": 1500,
+            "cost_milli": true,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C04",
+          "input": {
+            "now_ts_ms": 500,
+            "cost_milli": 2500,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C05",
+          "input": {
+            "now_ts_ms": 999,
+            "cost_milli": 100,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C07",
+          "input": {
+            "now_ts_ms": 1002,
+            "cost_milli": 501,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 333,
+            "refill_on_deny": false
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C08",
+          "input": {
+            "now_ts_ms": 1400,
+            "cost_milli": 1200,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": true
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        },
+        {
+          "case_id": "TB-C09",
+          "input": {
+            "now_ts_ms": 1400,
+            "cost_milli": 1200,
+            "capacity_milli": 2000,
+            "refill_per_sec_milli": 1000,
+            "refill_on_deny": false
+          },
+          "state_before": {
+            "tokens_milli": 500,
+            "last_ts_ms": 1000,
+            "accepted_count": 0,
+            "held_count": 0,
+            "audit_log": []
+          }
+        }
+      ],
+      "notes": "Enforce fixed-point milli-token rate limiting with strict JSON integer checks, monotonic clock regression hold, capacity bounds, and an explicit refill_on_deny side-effect policy on rate-limited holds.",
+      "learner_package": [
+        {
+          "card_id": "TB-L1",
+          "kind": "guard_order",
+          "title": "Pre-Refill Holds Never Touch Audit Log",
+          "body": "Steps 1-6 (INVALID_CONFIG, INVALID_COST, EXCEEDS_CAPACITY, CLOCK_REGRESSION) ALL roll back completely: tokens_milli, last_ts_ms, held_count, and audit_log remain 100% unchanged—even if refill_on_deny is true."
+        },
+        {
+          "card_id": "TB-L2",
+          "kind": "side_effect_trap",
+          "title": "HOLD:RATE_LIMITED Splits on refill_on_deny",
+          "body": "At Step 8 (avail < cost_milli): held_count ALWAYS increments by 1 and audit_log ALWAYS appends a HOLD entry. If refill_on_deny=true, tokens_milli becomes avail and last_ts_ms becomes now_ts_ms. If refill_on_deny=false, tokens_milli and last_ts_ms stay FROZEN at their pre-call values."
+        },
+        {
+          "card_id": "TB-L3",
+          "kind": "arithmetic_trap",
+          "title": "Integer Floor Division for Refill",
+          "body": "added = floor((elapsed_ms * refill_per_sec_milli) / 1000), then avail = min(capacity_milli, tokens_milli + added). Sub-milli fractional remainders are discarded (floor), never rounded up."
+        },
+        {
+          "card_id": "TB-L4",
+          "kind": "precedence_trap",
+          "title": "Capacity Checked Before Clock Regression",
+          "body": "Step 5 (cost > capacity -> HOLD:EXCEEDS_CAPACITY) runs BEFORE Step 6 (now < last_ts -> HOLD:CLOCK_REGRESSION)."
+        }
+      ]
+    }
+  ]
+}

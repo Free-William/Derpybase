@@ -1,0 +1,5 @@
+effect_id,step_id,target_store,mutation_kind,when_runs,rolled_back_on_hold,description
+EFF-TB-1,TB08,tokens_milli|last_ts_ms,conditional_update,rate_limited_if_refill_on_deny,conditional,On HOLD:RATE_LIMITED updates tokens_milli and last_ts_ms ONLY when refill_on_deny=true; frozen when false; rolled back on all earlier holds.
+EFF-TB-2,TB08,held_count|audit_log,increment_and_append,rate_limited_only,no,On HOLD:RATE_LIMITED always increments held_count and appends HOLD audit entry; never runs on INVALID_CONFIG/INVALID_COST/EXCEEDS_CAPACITY/CLOCK_REGRESSION.
+EFF-TB-3,TB09,tokens_milli|last_ts_ms|accepted_count,update,accept_only,yes,"On OK commits tokens_milli=avail-cost_milli, last_ts_ms=now_ts_ms, accepted_count+=1."
+EFF-TB-4,TB10,audit_log,append,accept_only,yes,On OK appends OK audit entry with tokens_after.

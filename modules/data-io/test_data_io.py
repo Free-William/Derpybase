@@ -3281,6 +3281,22 @@ class Exactness(Base):
         self.assertEqual(holds, [])
         self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, streams[0].rows)))
 
+    def test_csvw_delimiter_inference_compares_decoded_headers(self):
+        # Both candidate widths are consistent. Only the logical header identifies the dialect.
+        path = os.path.join(self.tmp, "ambiguous.csv")
+        for guarded, header, value in [(True, "\tcol", "\tdata"), (True, "'\tcol", "'\tdata"),
+                                       (False, "'\tcol", "'\tdata")]:
+            with self.subTest(guarded=guarded, header=header):
+                prefix = "'" if guarded else ""
+                with open(path, "w", newline="", encoding="utf-8") as f:
+                    csv.writer(f).writerows([[prefix + header], [prefix + value]])
+                meta = {"tableSchema": {"columns": [{"name": header}]}}
+                if guarded:
+                    meta["derpybase:formulaGuard"] = "apostrophe-v1"
+                with open(path + "-metadata.json", "w", encoding="utf-8") as f:
+                    json.dump(meta, f)
+                self.assertEqual(readers.read_csv(path).rows, [{header: value}])
+
     def test_csv_guard_headers_and_unmarked_input(self):
         names = ["=label", "'=label", "name"]
         values = ["\nline", "  +text", "'plain"]

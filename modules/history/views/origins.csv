@@ -2844,6 +2844,10 @@ at,kind,ref,title
 2026-12-31T21:18:07Z,ask,thread:VDfX8H78fmmfgLoXyB9mdp,Build semantic-layer extracts for AI
 2026-12-31T21:24:09Z,pr,pr:230,C96 Run Timelines for shared row and lookup changes on PRs
 2026-12-31T21:24:10Z,pr,pr:231,C53 is empty lowers on Planes and WGSL (blank lane)
+2026-12-31T21:27:01Z,fork,fork:ai-extract-format,What shape does an AI extract of the semantic layer take?
+2026-12-31T21:27:04Z,fork,fork:ai-extract-scope,"Task-scoped extract per recipe, or the whole layer every time?"
+2026-12-31T21:27:07Z,fork,fork:ai-extract-budget,"When an extract is over budget, what goes first?"
+2026-12-31T21:29:49Z,fork,fork:layer-pack-format,"What file holds the main semantic layer that every extract (AI, Tableau, Power BI) is a projection of?"
 2026-12-31T21:30:53Z,pr,pr:232,AI extracts of the complete semantic layer + Parquet main-layer pack
 2026-12-31T21:39:12Z,ask,thread:VgYnKgdvNaqWdHKNaH8Uwu,Split the semantic layer behind one read boundary
 2026-12-31T21:50:01Z,merge,pr:162,"Refresh an install from master with saved choices, and confirm Home has stopped first"

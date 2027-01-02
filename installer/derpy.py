@@ -1826,7 +1826,7 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
-    idle = cfg.get("auto_update") is not True and not may_wake and not cfg.get("link_path")
+    idle = not updates_on(cfg) and not may_wake and not cfg.get("link_path")
     if schedule_it is None:
         schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
     want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
@@ -1835,7 +1835,7 @@ def agents_setup(install=None, schedule_it=None):
             link.schedule(HOME)
             cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is True),
+            does = [w for w, yes in (("keeps DERPYBase up to date", updates_on(cfg)),
                                      ("wakes the agents you allowed", bool(on)),
                                      ("links your computers", bool(cfg.get("link_path")))) if yes]
             ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
@@ -1856,7 +1856,7 @@ def ensure_timer(cfg):
     when there's something for it to do, take it away when there's nothing."""
     sys.path.insert(0, str(HERE))
     import connect as link
-    busy = cfg.get("auto_update") is True or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    busy = updates_on(cfg) or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
     if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
         save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
         return
@@ -1884,7 +1884,7 @@ def auto_update_cli(argv):
         cfg["auto_update"] = what == "on"
         save_config(cfg)
         ensure_timer(cfg)
-    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is True else "off"))
+    say("  updates by itself: %s" % ("on" if updates_on(cfg) else "off"))
     return 0
 
 
@@ -1893,9 +1893,17 @@ def auto_update_cli(argv):
 def valid_update_ref(ref):
     return ref_ok(ref)
 def updates_on(cfg):
-    """Updating by itself is the person's yes: only a stored true turns it on. A missing key is off, as the help
-    says (CW-P2-5, audit3); both installers always write the key from the person's answer."""
-    return cfg.get("auto_update") is True
+    """Whether this copy updates by itself. Both installers write the person's answer as true or false, and only
+    true turns it on. A copy installed before the question existed has no key: it keeps updating as it always did,
+    the same way both installers carry it over on a reinstall (Will 2027-01-01, C110 F05; README "keeps doing what
+    it did"). Anything else (a string, null) is off, and so is a config that isn't a real install's: load_config()
+    gives {} when config.json can't be read, and that must never turn on updates a stored false switched off
+    (Codex on BEAST, PR 265). Every install writes ref, so a config without one is not an older install."""
+    if not isinstance(cfg, dict):
+        return False
+    if "auto_update" in cfg:
+        return cfg["auto_update"] is True
+    return bool(cfg.get("ref"))
 
 
 def ref_ok(ref):

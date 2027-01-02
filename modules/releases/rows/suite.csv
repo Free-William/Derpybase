@@ -30,6 +30,7 @@ geometry,check,1,A suite that guards master guards each frozen copy too (stress 
 get-derpy,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 gpu-share,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 history,check,1,A suite that guards master guards each frozen copy too (stress row S1)
+history-fresh,sweep,0,"Weekly check that the timeline rows keep up with master; about edge, not a version"
 house,check,1,A suite that guards master guards each frozen copy too (stress row S1)
 installer,artifact,0,"Builds installers by itself on every v* tag, candidates included"
 kernel,check,1,A suite that guards master guards each frozen copy too (stress row S1)

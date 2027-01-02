@@ -1,0 +1,39 @@
+id,needs,detectors,router,detectors_then_router,top,origin,status
+AG01,bi,bi,none,bi,bi 0.858,meaning-router,proposed
+AG02,bike-desk,none,none,none,bike-desk 0.825,meaning-router,proposed
+AG03,bike-station,bike-station,none,bike-station,ironsworn 0.908,meaning-router,proposed
+AG04,booking,booking,none,booking,booking 0.807,meaning-router,proposed
+AG05,electronic-music,electronic-music,electronic-music,electronic-music,electronic-music 0.776,meaning-router,proposed
+AG06,food-safety,food-safety,none,food-safety,food-safety 0.817,meaning-router,proposed
+AG07,healthcare,healthcare,none,healthcare,healthcare 0.921,meaning-router,proposed
+AG08,ironsworn,ironsworn,none,ironsworn,ironsworn 0.860,meaning-router,proposed
+AG09,judged-events,judged-events,none,judged-events,judged-events 0.782,meaning-router,proposed
+AG10,kitchen,kitchen,none,kitchen,kitchen 0.825,meaning-router,proposed
+AG11,ledger,ledger,none,ledger,receipt-scope 0.918,meaning-router,proposed
+AG12,library-circulation,library-circulation,none,library-circulation,bike-desk 0.819,meaning-router,proposed
+AG13,order-disputes,order-disputes,none,order-disputes,order-disputes 0.782,meaning-router,proposed
+AG14,parcel-returns,parcel-returns,none,parcel-returns,studio-suite 0.842,meaning-router,proposed
+AG15,population-health,population-health,none,population-health,population-health 0.830,meaning-router,proposed
+AG16,rain-tank,rain-tank,none,rain-tank,food-safety 0.846,meaning-router,proposed
+AG17,receipt-replay,receipt-replay,none,receipt-replay,bi 0.813,meaning-router,proposed
+AG18,receipt-scope,receipt-scope,none,receipt-scope,receipt-scope 0.926,meaning-router,proposed
+AG19,reviewer-receipts,reviewer-receipts,none,reviewer-receipts,order-disputes 0.850,meaning-router,proposed
+AG20,service-hours,service-hours,none,service-hours,bike-desk 0.869,meaning-router,proposed
+AG21,solar,solar,none,solar,reviewer-receipts 0.819,meaning-router,proposed
+AG22,studio-suite,bi studio-suite,none,bi studio-suite,studio-suite 0.829,meaning-router,proposed
+AG23,tabletop,tabletop,none,tabletop,tabletop 0.914,meaning-router,proposed
+AG24,ticketing,ticketing,none,ticketing,willows 0.750,meaning-router,proposed
+AG25,willows,willows,none,willows,willows 0.811,meaning-router,proposed
+AG26,healthcare population-health,healthcare,none,healthcare,healthcare 0.907,meaning-router,proposed
+AG27,bi studio-suite,bi,none,bi,healthcare 0.866,meaning-router,proposed
+AG28,ironsworn tabletop,ironsworn tabletop,none,ironsworn tabletop,ironsworn 0.948,meaning-router,proposed
+AG29,order-disputes receipt-scope,receipt-scope,none,receipt-scope,receipt-scope 0.901,meaning-router,proposed
+AG30,food-safety kitchen,food-safety,none,food-safety,food-safety 0.895,meaning-router,proposed
+AG31,none,none,none,none,tabletop 0.684,meaning-router,proposed
+AG32,none,none,none,none,ironsworn 0.801,meaning-router,proposed
+AG33,none,none,none,none,willows 0.799,meaning-router,proposed
+AG34,none,none,none,none,music-production 0.805,meaning-router,proposed
+AG35,none,pm-status,none,pm-status,pm-status 0.838,meaning-router,proposed
+AG36,none,tester-breaks,none,tester-breaks,population-health 0.853,meaning-router,proposed
+AG37,none,none,none,none,population-health 0.872,meaning-router,proposed
+AG38,none,none,none,none,willows 0.760,meaning-router,proposed

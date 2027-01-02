@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+p01,bike-desk,none,bike-station,bike-station,bike-station [0.1s],meaning-router choose gemma4:e2b,proposed
+p02,bike-station,bike-desk,bike-desk bike-station,bike-desk,"bike-desk,bike-station [0.1s]",meaning-router choose gemma4:e2b,proposed
+p03,booking,none,bi booking,bi booking,"booking,bi [0.1s]",meaning-router choose gemma4:e2b,proposed
+p04,electronic-music,none,electronic-music,electronic-music,electronic-music [0.1s],meaning-router choose gemma4:e2b,proposed
+p05,food-safety,none,food-safety,food-safety,"food-safety,food-safety-inspector [0.1s]",meaning-router choose gemma4:e2b,proposed
+p06,food-safety-inspector,none,bi food-safety,bi food-safety,"food-safety-inspector,bi [0.1s]",meaning-router choose gemma4:e2b,proposed
+p07,healthcare-developer,none,healthcare,healthcare,"healthcare,healthcare-developer [0.1s]",meaning-router choose gemma4:e2b,proposed
+p08,ironsworn,tabletop,ironsworn,tabletop,ironsworn [0.1s],meaning-router choose gemma4:e2b,proposed
+p09,judged-events,none,bi judged-events,bi judged-events,"judged-events,bi [0.1s]",meaning-router choose gemma4:e2b,proposed
+p10,kitchen,none,kitchen,kitchen,kitchen [0.1s],meaning-router choose gemma4:e2b,proposed
+p11,ledger,none,ledger,ledger,ledger [0.1s],meaning-router choose gemma4:e2b,proposed
+p12,library-circulation,none,library-circulation,library-circulation,library-circulation [0.1s],meaning-router choose gemma4:e2b,proposed
+p13,music-production,none,electronic-music,electronic-music,music-production [0.1s],meaning-router choose gemma4:e2b,proposed
+p14,order-disputes,none,order-disputes,order-disputes,order-disputes [0.1s],meaning-router choose gemma4:e2b,proposed
+p15,parcel-returns,none,parcel-returns,parcel-returns,parcel-returns [0.1s],meaning-router choose gemma4:e2b,proposed
+p16,pm-status,none,pm-status,pm-status,pm-status [0.1s],meaning-router choose gemma4:e2b,proposed
+p17,population-health,none,population-health,population-health,population-health [0.1s],meaning-router choose gemma4:e2b,proposed
+p18,rain-tank,rain-tank,rain-tank,rain-tank,rain-tank [0.1s],meaning-router choose gemma4:e2b,proposed
+p19,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay,receipt-scope [0.1s]",meaning-router choose gemma4:e2b,proposed
+p20,receipt-scope,none,receipt-scope reviewer-receipts,receipt-scope reviewer-receipts,"receipt-scope,reviewer-receipts [0.1s]",meaning-router choose gemma4:e2b,proposed
+p21,reviewer-receipts,none,reviewer-receipts,reviewer-receipts,reviewer-receipts [0.1s],meaning-router choose gemma4:e2b,proposed
+p22,service-hours,none,service-hours,service-hours,service-hours [0.1s],meaning-router choose gemma4:e2b,proposed
+p23,solar,solar,solar,solar,solar [0.1s],meaning-router choose gemma4:e2b,proposed
+p24,studio-suite,none,studio-suite,studio-suite,studio-suite [0.1s],meaning-router choose gemma4:e2b,proposed
+p25,tester-breaks,none,tester-breaks,tester-breaks,tester-breaks [0.1s],meaning-router choose gemma4:e2b,proposed
+p26,bike-station food-safety,bike-station,bike-station food-safety,bike-station,"food-safety-inspector,bike-station [0.1s]",meaning-router choose gemma4:e2b,proposed
+p27,electronic-music healthcare,none,electronic-music healthcare,electronic-music healthcare,"healthcare-developer,music-production [0.1s]",meaning-router choose gemma4:e2b,proposed
+p28,receipt-replay receipt-scope,none,receipt-replay receipt-scope reviewer-receipts,receipt-replay receipt-scope reviewer-receipts,"receipt-scope,receipt-replay,reviewer-receipts [0.1s]",meaning-router choose gemma4:e2b,proposed
+p29,library-circulation ticketing,none,library-circulation ticketing,library-circulation ticketing,"library-circulation,ticketing [0.1s]",meaning-router choose gemma4:e2b,proposed
+p30,ledger studio-suite,none,ledger studio-suite,ledger studio-suite,"studio-suite,ledger [0.1s]",meaning-router choose gemma4:e2b,proposed
+p31,none,none,none,none,none [0.1s],meaning-router choose gemma4:e2b,proposed
+p32,none,none,none,none,none [0.1s],meaning-router choose gemma4:e2b,proposed
+p33,none,none,booking,booking,booking [0.1s],meaning-router choose gemma4:e2b,proposed
+p34,none,none,bi tabletop,bi tabletop,"bi,tabletop [0.1s]",meaning-router choose gemma4:e2b,proposed
+p35,none,none,bi,bi,bi [0.1s],meaning-router choose gemma4:e2b,proposed
+p36,none,none,bi,bi,bi [0.1s],meaning-router choose gemma4:e2b,proposed
+p37,none,none,bi,bi,bi [0.1s],meaning-router choose gemma4:e2b,proposed
+p38,none,none,order-disputes parcel-returns,order-disputes parcel-returns,"order-disputes,parcel-returns [0.1s]",meaning-router choose gemma4:e2b,proposed

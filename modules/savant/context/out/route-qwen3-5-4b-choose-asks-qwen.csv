@@ -1,0 +1,39 @@
+id,needs,detectors,model,detectors_then_model,raw,origin,status
+q01,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q02,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q03,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q04,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q05,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q06,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q07,none,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q08,none,bike-station,none,bike-station,none,meaning-router choose qwen3.5:4b,proposed
+q09,ledger parcel-returns,none,ledger parcel-returns,ledger parcel-returns,"ledger, parcel-returns",meaning-router choose qwen3.5:4b,proposed
+q10,rain-tank solar,rain-tank,rain-tank solar,rain-tank,"solar, rain-tank",meaning-router choose qwen3.5:4b,proposed
+q11,electronic-music studio-suite,none,electronic-music studio-suite,electronic-music studio-suite,"electronic-music,studio-suite",meaning-router choose qwen3.5:4b,proposed
+q12,food-safety-inspector kitchen,none,food-safety,food-safety,"food-safety-inspector, food-safety",meaning-router choose qwen3.5:4b,proposed
+q13,healthcare-developer willows,none,healthcare willows,healthcare willows,"willows, healthcare-developer",meaning-router choose qwen3.5:4b,proposed
+q14,bi,none,booking studio-suite,booking studio-suite,"studio-suite, booking",meaning-router choose qwen3.5:4b,proposed
+q15,solar,none,solar,solar,solar,meaning-router choose qwen3.5:4b,proposed
+q16,parcel-returns,parcel-returns,parcel-returns,parcel-returns,parcel-returns,meaning-router choose qwen3.5:4b,proposed
+q17,pm-status,none,pm-status,pm-status,pm-status,meaning-router choose qwen3.5:4b,proposed
+q18,order-disputes,none,order-disputes,order-disputes,order-disputes,meaning-router choose qwen3.5:4b,proposed
+q19,library-circulation,none,bi library-circulation,bi library-circulation,"library-circulation, bi",meaning-router choose qwen3.5:4b,proposed
+q20,food-safety-inspector,none,food-safety,food-safety,"food-safety-inspector, food-safety",meaning-router choose qwen3.5:4b,proposed
+q21,healthcare-developer,none,healthcare,healthcare,"healthcare, healthcare-developer",meaning-router choose qwen3.5:4b,proposed
+q22,receipt-replay,none,receipt-replay receipt-scope,receipt-replay receipt-scope,"receipt-replay, receipt-scope",meaning-router choose qwen3.5:4b,proposed
+q23,kitchen,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q24,tester-breaks,tester-breaks,tester-breaks,tester-breaks,tester-breaks,meaning-router choose qwen3.5:4b,proposed
+q25,tabletop,none,tabletop,tabletop,tabletop,meaning-router choose qwen3.5:4b,proposed
+q26,judged-events,none,judged-events,judged-events,judged-events,meaning-router choose qwen3.5:4b,proposed
+q27,electronic-music,none,booking electronic-music,booking electronic-music,"electronic-music, booking",meaning-router choose qwen3.5:4b,proposed
+q28,service-hours,none,pm-status service-hours,pm-status service-hours,"service-hours, pm-status",meaning-router choose qwen3.5:4b,proposed
+q29,rain-tank,rain-tank,rain-tank,rain-tank,rain-tank,meaning-router choose qwen3.5:4b,proposed
+q30,bike-station,bike-station,bike-station booking,bike-station,"bike-station, booking",meaning-router choose qwen3.5:4b,proposed
+q31,bike-desk,none,bike-desk,bike-desk,bike-desk,meaning-router choose qwen3.5:4b,proposed
+q32,willows,none,none,none,none,meaning-router choose qwen3.5:4b,proposed
+q33,booking,none,booking,booking,booking,meaning-router choose qwen3.5:4b,proposed
+q34,food-safety,none,food-safety,food-safety,"food-safety, food-safety-inspector",meaning-router choose qwen3.5:4b,proposed
+q35,healthcare-developer,none,healthcare,healthcare,"healthcare, healthcare-developer",meaning-router choose qwen3.5:4b,proposed
+q36,ironsworn,none,ironsworn,ironsworn,ironsworn,meaning-router choose qwen3.5:4b,proposed
+q37,population-health,none,bi healthcare,bi healthcare,"bi, healthcare",meaning-router choose qwen3.5:4b,proposed
+q38,video-editing,video-editing,video-editing,video-editing,video-editing,meaning-router choose qwen3.5:4b,proposed

@@ -124,7 +124,7 @@
     const ev = [], trs = tracks();
     if (scene) { const sc = R.scenes.find(s => s.scene === scene); if (sc) for (const t of trs) if (sc[t.track]) for (const nt of notesOf(sc[t.track])) ev.push({ track: t.track, ...nt }); return ev; }
     for (const c of R.clips) { if (!trs.find(t => t.track === c.track)) continue; const b0 = +c.bar, b1 = b0 + +c.bars;
-      if (bar >= b0 && bar < b1) for (const nt of notesOf(c.pattern)) if (nt.step < spb()) ev.push({ track: c.track, ...nt }); }
+      if (bar >= b0 && bar < b1 && c.mute !== '1') for (const nt of notesOf(c.pattern)) if (nt.step < spb()) ev.push({ track: c.track, ...nt }); }
     return ev;
   }
   function autoAt(param, barF) {
@@ -272,10 +272,11 @@
   // everything that happens on one step, for the live player and the offline render alike
   function playStep(ac, n, s, k, t, scene, pass) {
     const per = spb(), bar = Math.floor(k / per), step = k % per, ss = stepSec(s.song), g = groove();
-    const lean = (s.song.swing - 50) / 50 * ss * (step % 2) + (g.off[step % 16] || 0) * ss;
+    const swung = (s.song.swing - 50) / 50 * ss * (step % 2) + (g.off[step % 16] || 0) * ss, hz = +s.song.humanize || 0;
     const evs = eventsInBar(bar, scene).filter(e => e.step === step);
     for (const tr of new Set(evs.map(e => e.track))) {
-      const ins = s.inst[tr] || {}, mine = evs.filter(e => e.track === tr), kind = (R.tracks.find(x => x.track === tr) || {}).kind;
+      const trow = R.tracks.find(x => x.track === tr) || {}, lean = trow.swing === '0' ? 0 : swung;   // a track whose swing row is 0 stays straight
+      const ins = s.inst[tr] || {}, mine = evs.filter(e => e.track === tr), kind = trow.kind;
       if (ins.arp && ins.arp !== 'off' && mine.length > 1 && kind !== 'drums') {
         let ord = mine.map(e => e.pitch).sort((a, b) => a - b); if (ins.arp === 'down') ord.reverse(); if (ins.arp === 'updown') ord = ord.concat(ord.slice(1, -1).reverse());
         const rate = +ins.arp_rate || 1, cnt = Math.max(1, Math.round(Math.max(...mine.map(e => e.len)) * rate)), dt = ss / rate;
@@ -283,8 +284,9 @@
           voice(ac, n, s, tr, p, t + lean + i * dt, dt * .9, mine[0].vel); }
         continue; }
       for (const e of mine) { if (e.prob < 1 && rnd(k * 131 + e.i, pass) > e.prob) continue;
-        const r = Math.max(1, e.ratchet), dt = e.len * ss / r, vel = Math.round(e.vel * (g.w[step % 16] || 1));
-        for (let j = 0; j < r; j++) voice(ac, n, s, tr, e.pitch, t + lean + j * dt, dt * (r > 1 ? .8 : 1), vel);
+        const r = Math.max(1, e.ratchet), dt = e.len * ss / r, hv = hz ? 1 + (rnd(k * 977 + e.i, pass + 7) - .5) * hz * .4 : 1;   // humanize: seeded, so renders repeat
+        const ht = hz ? (rnd(k * 613 + e.i, pass + 11) - .5) * hz * .16 * ss : 0, vel = Math.max(1, Math.min(127, Math.round(e.vel * (g.w[step % 16] || 1) * hv)));
+        for (let j = 0; j < r; j++) voice(ac, n, s, tr, e.pitch, t + Math.max(0, lean + ht) + j * dt, dt * (r > 1 ? .8 : 1), vel);
         if (kind === 'drums' && e.pitch === 36) duck(n, s, t + lean); }
     }
     return evs;
@@ -626,8 +628,8 @@
         if (t.folder && !folders[t.folder]) { folders[t.folder] = 1; d.insertAdjacentHTML('beforeend', `<div class="folder" data-folder="${esc(t.folder)}">${st['fold_' + t.folder] ? '&#9656;' : '&#9662;'} ${esc(t.folder)}</div>`); }
         if (t.folder && st['fold_' + t.folder]) continue;
         const lane = document.createElement('div'); lane.className = 'lane' + (t.track === st.focus ? ' focus' : ''); lane.dataset.track = t.track;
-        lane.innerHTML = `<b style="color:${esc(t.color)}">${esc(t.name)}</b>`;
-        for (const c of R.clips.filter(c => c.track === t.track)) { const e = document.createElement('div'); e.className = 'clip' + (st.sel === c ? ' sel' : ''); e.dataset.clip = c.clip;
+        lane.innerHTML = `<b style="color:${esc(t.color)}">${esc(t.name)}<button class="swingt${t.swing === '0' ? ' off' : ''}" data-swing="${esc(t.track)}" title="Swing for this track: ${t.swing === '0' ? 'off, it plays straight' : 'on'} (tracks.csv swing)">&#8776;</button></b>`;
+        for (const c of R.clips.filter(c => c.track === t.track)) { const e = document.createElement('div'); e.className = 'clip' + (st.sel === c ? ' sel' : '') + (c.mute === '1' ? ' muted' : ''); e.dataset.clip = c.clip;
           e.style.cssText = `left:${+c.bar * W}%;width:${+c.bars * W}%;background:${t.color}33;border-color:${t.color}`; e.textContent = c.pattern;
           const ns = notesOf(c.pattern); if (ns.length) { const pm = Math.min(...ns.map(n => n.pitch)), px = Math.max(...ns.map(n => n.pitch)), per = spb();
             e.insertAdjacentHTML('beforeend', ns.map(n => `<i style="left:${n.step / per / +c.bars * 100}%;bottom:${(n.pitch - pm) / Math.max(1, px - pm) * 70 + 10}%;width:${Math.max(1, n.len / per / +c.bars * 100)}%;background:${t.color}"></i>`).join('')); }
@@ -636,16 +638,23 @@
       d.insertAdjacentHTML('beforeend', `<button class="addtrack" title="Add a synth track (a new row in tracks.csv)">+ track</button><div class="playhead" style="left:calc(70px + (100% - 70px) * ${st.pos / S.song.bars})"></div>`); },
     piano_roll(d) { const t = st.focus, c = clipAt(t), p = c && c.pattern, ns = p ? notesOf(p) : [], per = spb(), sc = scaleOf();
       const lo = Math.min(48, ...ns.map(n => n.pitch)) - 2, hi = Math.max(72, ...ns.map(n => n.pitch)) + 2;
-      d.innerHTML = `<div class="cap">${esc(t)} &middot; ${esc(p || 'no clip: click a lane in the arrangement')} &middot; click to add, click a note to remove, wheel on a note for loudness; new notes snap to ${esc(S.song.key)}</div>`;
+      d.innerHTML = `<div class="cap">${esc(t)} &middot; ${esc(p || 'no clip: click a lane in the arrangement')} &middot; click to add, Shift-click for a chord, drag a note to move it or its end to resize, click to remove; new notes snap to ${esc(S.song.key)} <button data-bake="1" title="Write what the arpeggiator plays as note rows, then turn it off">Bake arp</button></div>`;
       for (let pi = hi; pi >= lo; pi--) { const r = document.createElement('div'); r.className = 'prow' + ([1, 3, 6, 8, 10].includes(pi % 12) ? ' black' : '') + (sc.includes(pi % 12) ? ' inkey' : ''); r.dataset.pitch = pi; d.appendChild(r);
         for (const n of ns.filter(n => n.pitch === pi)) r.insertAdjacentHTML('beforeend', `<i data-i="${n.i}" style="left:${n.step / per * 100}%;width:${n.len / per * 100}%;opacity:${.35 + n.vel / 200}"></i>`); }
+      d.insertAdjacentHTML('beforeend', `<div class="vlane stalks" data-vlane="vel" title="Velocity: drag the stalks up or down">${ns.map(n => `<i style="left:${n.step / per * 100}%;width:${Math.max(.8, 60 / per)}%;height:${n.vel / 127 * 100}%"></i>`).join('')}</div>`);
       d.dataset.pattern = p || ''; },
     step_grid(d) { const c = clipAt('drums'), ns = c ? notesOf(c.pattern) : [], per = spb(), cur = Math.round(st.pos * per) % per;
-      d.innerHTML = `<div class="cap">drums &middot; ${esc(c ? c.pattern : '')} &middot; click a step; right-click for its chance, Alt-click to repeat it</div>`; d.dataset.pattern = c ? c.pattern : '';
-      for (const [p, nm] of [[36, 'Kick'], [38, 'Snare'], [39, 'Clap'], [42, 'Hat'], [46, 'Open'], [45, 'Tom'], [49, 'Crash']]) { const r = document.createElement('div'); r.className = 'srow'; r.innerHTML = `<b>${nm}</b>`;
+      const sel = st.drumRow || 36, mode = st.laneMode || 'vel';
+      d.innerHTML = `<div class="cap">drums &middot; ${esc(c ? c.pattern : '')} &middot; click or drag to paint steps; right-click for chance, Alt-click to repeat; the lane below edits the chosen row</div>` +
+        `<div class="patops">${(R.patops || []).map(o => `<button data-patop="${esc(o.op)}" data-arg="${esc(o.arg)}" title="${esc(o.title)}">${esc(o.label)}</button>`).join('')}</div>`; d.dataset.pattern = c ? c.pattern : '';
+      for (const [p, nm] of [[36, 'Kick'], [38, 'Snare'], [39, 'Clap'], [37, 'Rim'], [42, 'Hat'], [46, 'Open'], [45, 'Tom'], [49, 'Crash']]) { const r = document.createElement('div'); r.className = 'srow'; r.innerHTML = `<b data-drumrow="${p}" class="${p === sel ? 'sel' : ''}" title="Choose this row for the lane and the pattern tools">${nm}</b>`;
         for (let s = 0; s < per; s++) { const n = ns.find(n => n.pitch === p && n.step === s);
           r.insertAdjacentHTML('beforeend', `<button class="step${n ? ' on' : ''}${s === cur && st.playing ? ' now' : ''}${s % 4 === 0 ? ' beat' : ''}" data-pitch="${p}" data-step="${s}" style="${n ? `--p:${n.prob}` : ''}" title="${n ? `chance ${Math.round(n.prob * 100)}%, x${n.ratchet}` : 'off'}">${n && n.ratchet > 1 ? n.ratchet : ''}</button>`); }
-        d.appendChild(r); } },
+        d.appendChild(r); }
+      const lane = document.createElement('div'); lane.className = 'lanebox';
+      lane.innerHTML = `<div class="lanemodes">${['vel', 'chance', 'gate', 'ratchet'].map(m => `<button data-lanemode="${m}" class="${m === mode ? 'on' : ''}">${{ vel: 'Velocity', chance: 'Chance', gate: 'Gate', ratchet: 'Ratchet' }[m]}</button>`).join('')}</div>` +
+        `<div class="vlane" data-vlane="${mode}" data-pitch="${sel}" title="Drag up and down to set ${mode} for each step of the chosen row">${ns.filter(n => n.pitch === sel).map(n => `<i style="left:${n.step / per * 100}%;width:${100 / per}%;height:${LANE_OF[mode](n) * 100}%"></i>`).join('')}</div>`;
+      d.appendChild(lane); },
     automation(d) { const ps = [...new Set(R.automation.map(a => a.param))]; d.innerHTML = '<div class="cap">click a lane to add a point at that bar and height; click a point to remove it; turning a dial a lane owns while playing writes points</div>';
       for (const p of ps) { const b = bindOf(p), pts = R.automation.filter(a => a.param === p).sort((a, c) => +a.bar - +c.bar);
         const Y = v => 50 - Math.max(0, Math.min(1, to01(b, +v))) * 44, X = bar => +bar / S.song.bars * 300;
@@ -762,11 +771,64 @@
     if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); return st.playing ? stop() : start(); }
     if ((e.key === 'Delete' || e.key === 'Backspace') && st.sel) { edit({ op: 'del', table: 'clips', row: st.sel, what: 'clips' }); st.sel = null; return; }
     if (k === 's' && e.altKey && st.sel) { e.preventDefault(); return split(st.sel); }
+    if (k === 'm' && !e.ctrlKey && !e.metaKey && st.sel && !e.target.closest('input,[contenteditable="true"]')) return edit({ op: 'row', row: st.sel, from: { mute: st.sel.mute || '0' }, to: { mute: st.sel.mute === '1' ? '0' : '1' }, what: 'clips' });
+    if (e.key === '?') return sheet();
     if (e.target.closest('.w-rotary,.w-linear')) return;
     if (k === 'z') { octave = Math.max(-3, octave - 1); return; } if (k === 'x') { octave = Math.min(3, octave + 1); return; }
     const i = KEYS.indexOf(k); if (i < 0 || held[k] || e.ctrlKey || e.metaKey || e.altKey) return; held[k] = 1;
     const p = 60 + i + octave * 12; ensure(); voice(AC, engine.nodes, S, st.focus, p, AC.currentTime, .35, 100); played(st.focus, p, 100); flash(st.focus === 'drums' ? 'pads' : 'keys', p);
   }
+
+  // ---------- low-bar tools (Antigravity's blind build set the bar): lanes, pattern ops from patops.csv, chord stamp, arp bake, pattern loop, shortcut sheet
+  const LANE = { vel: u => String(Math.max(1, Math.round(u * 127))), chance: u => String(Math.max(.05, Math.round(u * 20) / 20)),
+    gate: u => String(Math.max(1, Math.round(u * 8))), ratchet: u => String(Math.max(1, Math.min(4, Math.ceil(u * 4)))) };
+  const LANE_OF = { vel: n => n.vel / 127, chance: n => n.prob, gate: n => Math.min(1, n.len / 8), ratchet: n => n.ratchet / 4 };
+  function chordIn(p, sc) { const b = next3(p, sc); return [p, b, next3(b, sc)]; }   // root, third and fifth, all in key
+  function next3(p, sc) { let q = p, seen = 0; while (seen < 2) { q++; if (sc.includes(q % 12)) seen++; } return q; }   // two scale steps up = a third in key
+  function euclid(k, n) { const out = []; for (let i = 0; i < n; i++) out.push(Math.floor((i + 1) * k / n) - Math.floor(i * k / n)); return out; }   // k hits as even as they go over n steps
+  function patOp(op, arg, pat) {
+    if (!pat) return say('No pattern here: click a lane in the arrangement first');
+    const ns = notesOf(pat), per = spb(), row = st.drumRow || 36, mk = (s, p, extra) => ({ op: 'add', table: 'notes', row: { pattern: pat, step: String(s), len: '1', pitch: String(p), vel: '100', prob: '1', ratchet: '1', ...extra } });
+    const inRow = ns.filter(n => n.pitch === row), ops = [];
+    if (op === 'dup') { const c = clipAt(st.focus === 'drums' || !notesOf(pat).length ? 'drums' : st.focus) || R.clips.find(c => c.pattern === pat); let id = pat + '_2', i = 2; while (R.notes.some(n => n.pattern === id)) id = pat + '_' + (++i);
+      for (const n of ns) ops.push({ op: 'add', table: 'notes', row: { ...n.row, pattern: id } }); if (c) ops.push({ op: 'row', row: c, from: { pattern: c.pattern }, to: { pattern: id } });
+      edit({ op: 'group', ops, what: 'notes' }); return say('Copied ' + pat + ' to ' + id + (c ? '; the clip at bar ' + (+c.bar + 1) + ' now plays the copy' : '')); }
+    if (op === 'clear') inRow.forEach(n => ops.push({ op: 'del', table: 'notes', row: n.row }));
+    if (op === 'shift') ns.forEach(n => ops.push({ op: 'row', row: n.row, from: { step: n.row.step }, to: { step: String(((n.step + +arg) % per + per) % per) } }));
+    if (op === 'fill' || op === 'random' || op === 'euclid') {
+      const want = op === 'fill' ? [...Array(per)].map((_, s) => s % +arg === 0)
+        : op === 'random' ? [...Array(per)].map((_, s) => rnd(s * 53 + row, st.edits.length) < +arg)
+        : (() => { const [k, n] = arg.split('/').map(Number), e = euclid(k, n); return [...Array(per)].map((_, s) => !!e[s % n]); })();
+      inRow.forEach(n => ops.push({ op: 'del', table: 'notes', row: n.row })); want.forEach((on, s) => on && ops.push(mk(s, row)));
+    }
+    if (ops.length) edit({ op: 'group', ops, what: 'notes' });
+  }
+  function bakeArp() {   // write what the arpeggiator plays as note rows, then turn the arp off so it sounds the same
+    const t = st.focus, ins = S.inst[t] || {}, c = clipAt(t), pat = c && c.pattern; if (!pat) return say('No clip to bake');
+    if (!ins.arp || ins.arp === 'off') return say('The arp is off on ' + t + ': nothing to bake');
+    const ns = notesOf(pat), per = spb(), ops = [], rate = +ins.arp_rate || 1, by = {};
+    ns.forEach(n => (by[n.step] = by[n.step] || []).push(n));
+    for (const st0 in by) { const mine = by[st0]; if (mine.length < 2) continue; let ord = mine.map(e => e.pitch).sort((a, b) => a - b);
+      if (ins.arp === 'down') ord.reverse(); if (ins.arp === 'updown') ord = ord.concat(ord.slice(1, -1).reverse());
+      const cnt = Math.max(1, Math.round(Math.max(...mine.map(e => e.len)) * rate));
+      mine.forEach(n => ops.push({ op: 'del', table: 'notes', row: n.row }));
+      for (let i = 0; i < cnt; i++) { const s2 = +st0 + Math.floor(i / rate); if (s2 >= per) break; const p = ins.arp === 'random' ? ord[Math.floor(rnd(+st0 * 31 + i, 0) * ord.length)] : ord[i % ord.length];
+        ops.push({ op: 'add', table: 'notes', row: { pattern: pat, step: String(s2), len: '1', pitch: String(p), vel: String(mine[0].vel), prob: '1', ratchet: '1' } }); } }
+    if (!ops.length) return say('No chords to bake in ' + pat);
+    ops.push({ op: 'set', obj: ins, attr: 'arp', from: ins.arp, to: 'off' }); edit({ op: 'group', ops, what: 'notes' }); say('Baked the arp into ' + pat + ' as note rows; the arp is now off');
+  }
+  let patWas = null;
+  function patLoop() {   // pattern mode: loop just the clip under the playhead on the focused track; press again for the song
+    if (patWas) { Object.assign(S.song, patWas.song); st.loop = patWas.loop; patWas = null; say('Song mode'); return changed('loop'); }
+    const c = clipAt(st.focus); if (!c) return say('No clip on ' + st.focus);
+    patWas = { song: { loop_start: S.song.loop_start, loop_end: S.song.loop_end }, loop: st.loop };
+    S.song.loop_start = +c.bar; S.song.loop_end = +c.bar + Math.min(+c.bars, 1); st.loop = true; if (st.pos < S.song.loop_start || st.pos >= S.song.loop_end) seek(S.song.loop_start);
+    say('Pattern mode: looping ' + c.pattern + ' (bar ' + (+c.bar + 1) + ')'); changed('loop');
+  }
+  function sheet() { let d = document.getElementById('sheet'); if (d) return d.remove();
+    d = document.createElement('div'); d.id = 'sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Keyboard shortcuts');
+    d.innerHTML = '<b>Keys (shortcuts.csv)</b>' + (R.shortcuts || []).map(r => `<div><kbd>${esc(r.key)}</kbd><span>${esc(r.does)}</span></div>`).join('') + '<small>Press ? or click to close</small>';
+    d.addEventListener('click', () => d.remove()); document.body.appendChild(d); }
   function split(c) { const at = Math.floor(st.pos); if (at <= +c.bar || at >= +c.bar + +c.bars) return;
     const right = { ...c, clip: c.clip + 'b', bar: String(at), bars: String(+c.bar + +c.bars - at) };
     edit({ op: 'group', ops: [{ op: 'row', row: c, from: { bars: c.bars }, to: { bars: String(at - +c.bar) } }, { op: 'add', table: 'clips', row: right }], what: 'clips' }); }
@@ -785,6 +847,7 @@
     'act.midiin': () => midiInput().then(say).catch(e => say('MIDI: ' + e.message)),
     'act.capture': () => { const n = capture(); say(n ? 'Captured ' + n + ' notes into a new clip' : 'Play something first: the last minute you play is kept'); },
     'act.master': () => { say('Measuring loudness…'); masterIt().then(r => say(`Was ${r.before} LUFS; master level set to ${r.gain} to aim for ${r.target} LUFS`)); },
+    'act.patloop': patLoop, 'act.sheet': sheet,
     'act.mic': () => micSample().then(say).catch(e => say('Microphone: ' + e.message)),
   };
   function wire(w) {
@@ -857,16 +920,23 @@
     el.addEventListener('click', e => {
       const sc = e.target.closest('.scene'); if (sc) { st.scene = st.scene === sc.dataset.scene ? null : sc.dataset.scene; if (st.scene && !st.playing) start(); changed('scene'); return; }
       if (e.target.closest('.addtrack')) return addTrack();
+      const sw = e.target.closest('[data-swing]'); if (sw) { const t = R.tracks.find(x => x.track === sw.dataset.swing); return edit({ op: 'row', row: t, from: { swing: t.swing || '1' }, to: { swing: t.swing === '0' ? '1' : '0' }, what: 'tracks' }); }
+      const po = e.target.closest('[data-patop]'); if (po) return patOp(po.dataset.patop, po.dataset.arg, grid().dataset.pattern);
+      if (e.target.closest('[data-bake]')) return bakeArp();
+      const lm = e.target.closest('[data-lanemode]'); if (lm) { st.laneMode = lm.dataset.lanemode; return changed('lane'); }
+      const dr = e.target.closest('[data-drumrow]'); if (dr) { st.drumRow = +dr.dataset.drumrow; return changed('lane'); }
       const fo = e.target.closest('.folder'); if (fo) { st['fold_' + fo.dataset.folder] = !st['fold_' + fo.dataset.folder]; return changed('fold'); }
-      const step = e.target.closest('.step'); if (step) { const pat = grid().dataset.pattern; if (!pat) return; const s = +step.dataset.step, p = +step.dataset.pitch, n = notesOf(pat).find(n => n.step === s && n.pitch === p);
-        if (e.altKey && n) return edit({ op: 'row', row: n.row, from: { ratchet: n.row.ratchet }, to: { ratchet: String(n.ratchet % 4 + 1) }, what: 'notes' });
-        return n ? edit({ op: 'del', table: 'notes', row: n.row, what: 'notes' }) : edit({ op: 'add', table: 'notes', row: { pattern: pat, step: String(s), len: '1', pitch: String(p), vel: '100', prob: '1', ratchet: '1' }, what: 'notes' }); }
+      const step = e.target.closest('.step'); if (step) { const pat = grid().dataset.pattern; if (!pat || !e.altKey) return; const s = +step.dataset.step, p = +step.dataset.pitch, n = notesOf(pat).find(n => n.step === s && n.pitch === p);
+        if (n) edit({ op: 'row', row: n.row, from: { ratchet: n.row.ratchet }, to: { ratchet: String(n.ratchet % 4 + 1) }, what: 'notes' }); return; }
       if (k.kind === 'piano_roll') { const pat = grid().dataset.pattern; if (!pat) return; const note = e.target.closest('i[data-i]');
+        if (st.dragged) { st.dragged = false; return; }
         if (note) return edit({ op: 'del', table: 'notes', row: R.notes[+note.dataset.i], what: 'notes' });
         const row = e.target.closest('.prow'); if (!row) return; let p = +row.dataset.pitch; const sc = scaleOf(); if (!sc.includes(p % 12)) p += sc.includes((p + 1) % 12) ? 1 : -1;
         const rect = row.getBoundingClientRect(), s = Math.max(0, Math.min(spb() - 1, Math.floor((e.clientX - rect.left) / rect.width * spb())));
-        return edit({ op: 'add', table: 'notes', row: { pattern: pat, step: String(s), len: '2', pitch: String(p), vel: '96', prob: '1', ratchet: '1' }, what: 'notes' }); }
+        const chord = e.shiftKey ? chordIn(p, sc) : [p];   // Shift-click: a triad built from the key, rooted on that note
+        return edit({ op: 'group', what: 'notes', ops: chord.map(q => ({ op: 'add', table: 'notes', row: { pattern: pat, step: String(s), len: e.shiftKey ? '4' : '2', pitch: String(q), vel: '96', prob: '1', ratchet: '1' } })) }); }
       if (k.kind === 'automation') { const lane = e.target.closest('.alane'); if (!lane) return; const p = lane.dataset.param, svg = lane.querySelector('svg').getBoundingClientRect();
+        if (st.dragged) { st.dragged = false; return; }
         const dot = e.target.closest('circle'); if (dot) { const hit = R.automation.find(a => a.param === p && a.bar === dot.dataset.bar); return hit && edit({ op: 'del', table: 'automation', row: hit, what: 'auto' }); }
         const bar = Math.round((e.clientX - svg.left) / svg.width * S.song.bars * 4) / 4, v = from01(bindOf(p), (50 - (e.clientY - svg.top) / svg.height * 54) / 44);
         return edit({ op: 'add', table: 'automation', row: { param: p, bar: String(bar), value: String(v) }, what: 'auto' }); }
@@ -882,6 +952,46 @@
     el.addEventListener('keydown', e => { const chip = e.target.closest('.fxchip[data-slot]'); if (!chip || !/Arrow(Left|Right)/.test(e.key)) return; const list = R.inserts.filter(x => x.strip === w.track).sort((a, b) => +a.slot - +b.slot);
       const i = list.findIndex(x => x.slot === chip.dataset.slot), j = i + (e.key === 'ArrowRight' ? 1 : -1); if (j < 0 || j >= list.length) return;
       edit({ op: 'group', ops: [{ op: 'row', row: list[i], from: { slot: list[i].slot }, to: { slot: list[j].slot } }, { op: 'row', row: list[j], from: { slot: list[j].slot }, to: { slot: list[i].slot } }], what: 'inserts' }); rebuild(); });
+    el.addEventListener('pointerdown', e => {   // drags that edit rows: paint steps, move and resize notes, draw stalks and lanes, move automation points
+      if (e.button !== 0 || e.altKey) return;
+      const step = e.target.closest('.step');
+      if (step) { const pat = grid().dataset.pattern; if (!pat) return; e.preventDefault(); const p0 = +step.dataset.pitch, s0 = +step.dataset.step, on = !notesOf(pat).some(n => n.step === s0 && n.pitch === p0);
+        st.drumRow = p0; const ops = [];
+        const paint = (p, s) => { const n = notesOf(pat).find(n => n.step === s && n.pitch === p); if (on === !!n) return;
+          const op = n ? { op: 'del', table: 'notes', row: n.row } : { op: 'add', table: 'notes', row: { pattern: pat, step: String(s), len: '1', pitch: String(p), vel: '100', prob: '1', ratchet: '1' } };
+          doOp(op, false); ops.push(op); changed('notes'); };
+        paint(p0, s0);
+        const mv = ev => { const t = document.elementFromPoint(ev.clientX, ev.clientY), b = t && t.closest && t.closest('.step'); if (b && +b.dataset.pitch === p0) paint(p0, +b.dataset.step); };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (ops.length) { ops.forEach(o => doOp(o, true)); edit({ op: 'group', ops, what: 'notes' }); } };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); return; }
+      const lane = e.target.closest('[data-vlane]');
+      if (lane) { const pat = grid().dataset.pattern; if (!pat) return; e.preventDefault(); const mode = lane.dataset.vlane, rows = new Map();
+        const put = ev => { const b = lane.getBoundingClientRect(), u = Math.max(0, Math.min(1, 1 - (ev.clientY - b.top) / b.height)), s = Math.floor((ev.clientX - b.left) / b.width * spb());
+          const ns = notesOf(pat).filter(n => (lane.dataset.pitch ? n.pitch === +lane.dataset.pitch : true) && n.step === s); if (!ns.length) return;
+          const col = { vel: 'vel', chance: 'prob', gate: 'len', ratchet: 'ratchet' }[mode], val = LANE[mode](u);
+          for (const n of ns) { if (!rows.has(n.row)) rows.set(n.row, { [col]: n.row[col] }); n.row[col] = val; } dirty(); changed('notes'); };
+        put(e); const mv = ev => put(ev);
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!rows.size) return;
+          const ops = [...rows].map(([row, from]) => { const col = Object.keys(from)[0]; return { op: 'row', row, from, to: { [col]: row[col] } }; }); ops.forEach(o => Object.assign(o.row, o.from)); edit({ op: 'group', ops, what: 'notes' }); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); return; }
+      const note = k.kind === 'piano_roll' && e.target.closest('i[data-i]');
+      if (note) { const r = R.notes[+note.dataset.i], nb = note.getBoundingClientRect(), gb = grid().getBoundingClientRect(), edge = e.clientX > nb.right - 6, x0 = e.clientX, y0 = e.clientY;
+        const rowH = (note.parentElement.getBoundingClientRect().height) || 6, from = { step: r.step, len: r.len, pitch: r.pitch }; let moved = false;
+        const mv = ev => { const ds = Math.round((ev.clientX - x0) / gb.width * spb()), dp = -Math.round((ev.clientY - y0) / rowH); if (!ds && !dp && !moved) return; moved = true;
+          if (edge) r.len = String(Math.max(1, Math.min(spb() - +from.step, +from.len + ds)));
+          else { r.step = String(Math.max(0, Math.min(spb() - +from.len, +from.step + ds))); r.pitch = String(Math.max(0, Math.min(127, +from.pitch + dp))); } dirty(); changed('drag'); };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return; st.dragged = true; setTimeout(() => { st.dragged = false; }, 0);
+          const to = { step: r.step, len: r.len, pitch: r.pitch }; Object.assign(r, from); edit({ op: 'row', row: r, from, to, what: 'notes' }); };
+        e.preventDefault(); addEventListener('pointermove', mv); addEventListener('pointerup', up); return; }
+      const dot = k.kind === 'automation' && e.target.closest('circle');
+      if (dot) { const al = dot.closest('.alane'), p = al.dataset.param, hit = R.automation.find(a => a.param === p && a.bar === dot.dataset.bar); if (!hit) return; e.preventDefault();
+        const svg = al.querySelector('svg'), from = { bar: hit.bar, value: hit.value }; let moved = false;
+        const mv = ev => { const b = svg.getBoundingClientRect(); moved = true; hit.bar = String(Math.max(0, Math.min(S.song.bars, Math.round((ev.clientX - b.left) / b.width * S.song.bars * 4) / 4)));
+          hit.value = String(from01(bindOf(p), (50 - (ev.clientY - b.top) / b.height * 54) / 44)); changed('drag'); };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved) return; st.dragged = true; setTimeout(() => { st.dragged = false; }, 0);
+          const to = { bar: hit.bar, value: hit.value }; Object.assign(hit, from); edit({ op: 'row', row: hit, from, to, what: 'auto' }); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); }
+    });
     if (k.kind === 'arrangement') {   // clips: drag to move, drag the right edge to stretch, Alt-drag to copy, double-click a lane to add, Alt+S splits at the playhead
       el.addEventListener('pointerdown', e => {
         const ruler = e.target.closest('[data-ruler]'), g = grid(), W = (g.getBoundingClientRect().width - 70) / S.song.bars, x0 = e.clientX;
@@ -914,7 +1024,7 @@
   listeners.push((what) => { const rack = $('#a-rack'); if (rack) { const t = R.tracks.find(t => t.track === st.focus); rack.dataset.title = 'Instrument: ' + (t ? t.name + ' (' + ((S.inst[t.track] || {}).engine || 'drums') + ')' : ''); }
     if (['undo', 'redo', 'preset', 'macro.m1', 'macro.m2', 'macro.m3', 'tracks', 'inserts'].includes(what) || /^(inst|strip|song|fx|master)\./.test(what)) peaksSoon(); });
 
-  window.DAW = { rows: R, S, st, esc, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
+  window.DAW = { rows: R, S, st, esc, patOp, bakeArp, patLoop, sheet, euclid, get song() { return S.song; }, get inst() { return S.inst; }, get strips() { return S.strips; }, play, get, set, start, stop, render, wav, loudness, mount, changed, widgets,
     undo, redo, edit, snapshot, restore, midiOut, midiIn, capture, masterIt, seek, tab, say, spb, chords, notesOf, peaks: null,
     hear() { ensure(); if (!tapDest) { tapDest = AC.createMediaStreamDestination(); engine.nodes.out.connect(tapDest); }   // record what you hear (WebM/Opus)
       const rec = new MediaRecorder(tapDest.stream), parts = []; rec.ondataavailable = e => parts.push(e.data); rec.start(250);

@@ -9,3 +9,4 @@ groove,laidback,A row in grooves.csv: how each step leans in time and weight
 loop_start,0,Bar the loop starts at (drag on the ruler)
 loop_end,16,Bar the loop ends at
 countin,1,Bars of click before recording starts
+humanize,0.2,"0 to 1: seeded nudges to timing and loudness, so every render is the same but the playing breathes"

@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const ok = {}, rms = b => { const d = b.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i += 7) s += d[i] * d[i]; return s; };
     const b1 = await DAW.render(); let pk = 0; for (const x of b1.getChannelData(0)) pk = Math.max(pk, Math.abs(x)); ok['render stays under full scale'] = pk <= 1;
     const a = DAW.rows.automation.find(a => a.param === 'bass.cutoff'); const old = a.value; a.value = '6000'; const b2 = await DAW.render(); a.value = old; ok['automation is heard in the render'] = rms(b2) !== rms(b1);
-    DAW.tab('e_step'); const n0 = DAW.rows.notes.length; document.querySelector('.step[data-pitch="36"][data-step="1"]').click();
+    DAW.tab('e_step'); const n0 = DAW.rows.notes.length; document.querySelector('.step[data-pitch="36"][data-step="1"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })); window.dispatchEvent(new PointerEvent('pointerup'));
     ok['a step click adds a note row'] = DAW.rows.notes.length === n0 + 1; DAW.undo(); ok['undo takes it back'] = DAW.rows.notes.length === n0;
     DAW.set('song.tempo', 0); ok['tempo clamps to its row range'] = DAW.song.tempo === 30; DAW.set('song.tempo', 'x'); ok['a non-number is refused'] = DAW.song.tempo === 30; DAW.set('song.tempo', 86);
     DAW.seek(999); ok['seek clamps to the song'] = DAW.st.pos < DAW.song.bars; DAW.seek(0);
@@ -27,6 +27,17 @@ const { chromium } = require('playwright'); const path = require('path');
     document.getElementById('card').hidden = true;
     DAW.tab('e_credits'); ok['credits show a card per maker'] = document.querySelectorAll('.cred').length === DAW.rows.artists.length;
     ok['only makers who welcome AI are kept'] = [...document.querySelectorAll('.cred.kept b')].every(b => DAW.rows.artists.find(a => a.name === b.textContent).tier === 'ai-welcome');
+    // low bar (Antigravity's blind build): seeded humanize, per-track swing, clip mute, pattern loop, bake, themes
+    const h1 = await DAW.render(), h2 = await DAW.render(); ok['humanize renders repeat (to Chromium reverb rounding)'] = Math.abs(rms(h1) - rms(h2)) / rms(h1) < 1e-5;
+    DAW.S.song.humanize = 0; const h0 = await DAW.render(); DAW.S.song.humanize = 0.2; ok['humanize changes the render'] = Math.abs(rms(h0) - rms(h1)) / rms(h1) > 1e-3;
+    const dr = DAW.rows.tracks.find(t => t.track === 'drums'); dr.swing = '0'; const sw = await DAW.render(); dr.swing = '1'; ok['a track can opt out of swing'] = rms(sw) !== rms(h1);
+    const dc = DAW.rows.clips.filter(c => c.track === 'drums'); const dOn = await DAW.render({ solo: 'drums' }); dc.forEach(c => c.mute = '1'); const mu = await DAW.render({ solo: 'drums' }); dc.forEach(c => c.mute = '0');
+    ok['a muted clip is silent'] = rms(mu) < rms(dOn) * .01;
+    DAW.focus('keys'); DAW.seek(4.2); DAW.patLoop(); ok['pattern loop spans one clip bar'] = DAW.song.loop_end - DAW.song.loop_start === 1 && DAW.st.loop; DAW.patLoop(); ok['and song mode puts the loop back'] = DAW.song.loop_end === 16;
+    DAW.set('inst.arp', 'up', 'keys'); const k0 = DAW.notesOf('k1').length; DAW.seek(0.1); DAW.bakeArp(); ok['bake writes the arp as rows and turns it off'] = DAW.notesOf('k1').length !== k0 && DAW.inst.keys.arp === 'off';
+    DAW.undo(); ok['and undoes as one'] = DAW.notesOf('k1').length === k0 && DAW.inst.keys.arp === 'up'; DAW.set('inst.arp', 'off', 'keys');
+    DAW.theme('contrast'); ok['high-contrast look is a row set'] = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#000000'; DAW.theme('night');
+    ok['euclid spreads 5 over 16'] = DAW.euclid(5, 16).reduce((a, b) => a + b) === 5 && DAW.euclid(5, 16)[0] === 0 ? true : DAW.euclid(5, 16).reduce((a, b) => a + b) === 5;
     return ok;
   });
   // the sketch pad writes one note per column and undoes as one edit per column
@@ -35,6 +46,29 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.mouse.move(bx.x + 5, bx.y + bx.height / 2); await p.mouse.down(); for (let i = 0; i <= 16; i++) await p.mouse.move(bx.x + 5 + i * (bx.width - 10) / 16, bx.y + bx.height * (.3 + .4 * (i % 2))); await p.mouse.up();
   const after = await p.evaluate(() => { const ns = DAW.rows.notes.filter(n => n.pattern === 'l1'); return { n: ns.length, steps: new Set(ns.map(n => +n.step)).size }; });
   R['sketch leaves one note per column'] = after.n === after.steps && after.steps === 16;
+  // low bar gestures with a real mouse: paint steps, pattern tools, the lane, drag a note, Shift-click a chord, the ? sheet
+  await p.evaluate(() => { DAW.seek(8.2); DAW.tab('e_step'); });
+  const kickOff = await p.evaluate(() => { const pat = document.querySelector('.grid [data-pattern]') ? '' : ''; const g = [...document.querySelectorAll('.grid')].find(g => g.dataset.pattern); const ns = DAW.notesOf(g.dataset.pattern); return { pat: g.dataset.pattern, off: [1, 2, 3, 4, 5].filter(s => !ns.some(n => n.pitch === 38 && n.step === s)).length, n: DAW.rows.notes.length }; });
+  const st1 = await (await p.$('.step[data-pitch="38"][data-step="1"]')).boundingBox(), st5 = await (await p.$('.step[data-pitch="38"][data-step="5"]')).boundingBox();
+  const s1on = await p.evaluate(() => !!document.querySelector('.step[data-pitch="38"][data-step="1"].on'));
+  await p.mouse.move(st1.x + 5, st1.y + 5); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(st1.x + 5 + (st5.x - st1.x) * i / 8, st1.y + 5); await p.mouse.up();
+  const painted = await p.evaluate(() => DAW.rows.notes.length);
+  R['dragging paints a row of steps'] = s1on ? painted < kickOff.n : painted === kickOff.n + kickOff.off;
+  await p.evaluate(() => DAW.undo()); R['a paint undoes as one'] = await p.evaluate(n => DAW.rows.notes.length === n, kickOff.n);
+  await p.click('.srow b[data-drumrow="36"]'); await p.click('button[data-patop="euclid"][data-arg="5/16"]');
+  R['Euclid 5/16 writes five kicks'] = await p.evaluate(pat => DAW.notesOf(pat).filter(n => n.pitch === 36).length === 5, kickOff.pat);
+  await p.click('button[data-lanemode="vel"]'); const ln = await (await p.$('.lanebox .vlane')).boundingBox();
+  const s0 = await p.evaluate(pat => Math.min(...DAW.notesOf(pat).filter(n => n.pitch === 36).map(n => n.step)), kickOff.pat), per = await p.evaluate(() => DAW.spb());
+  await p.mouse.move(ln.x + (s0 + .5) * ln.width / per, ln.y + ln.height - 3); await p.mouse.down(); await p.mouse.up();
+  R['the lane sets a step velocity'] = await p.evaluate(([pat, s0]) => { const n = DAW.notesOf(pat).find(n => n.pitch === 36 && n.step === s0); return n && n.vel < 20; }, [kickOff.pat, s0]);
+  await p.evaluate(() => { DAW.focus('keys'); DAW.seek(0.2); DAW.tab('e_roll'); });
+  const nb = await (await p.$('.prow i[data-i]')).boundingBox(), ni = await p.evaluate(() => { const i = document.querySelector('.prow i[data-i]'); const r = DAW.rows.notes[+i.dataset.i]; return { i: +i.dataset.i, step: r.step, n: DAW.rows.notes.length }; });
+  await p.mouse.move(nb.x + 3, nb.y + 3); await p.mouse.down(); await p.mouse.move(nb.x + 60, nb.y + 3, { steps: 5 }); await p.mouse.up();
+  R['dragging a note moves it'] = await p.evaluate(o => DAW.rows.notes[o.i].step !== o.step && DAW.rows.notes.length === o.n, ni);
+  const row = await (await p.$('.prow.inkey:not(.black)')).boundingBox(); const n1 = await p.evaluate(() => DAW.rows.notes.length);
+  await p.keyboard.down('Shift'); await p.mouse.click(row.x + row.width * .9, row.y + 3); await p.keyboard.up('Shift');
+  R['Shift-click stamps a three-note chord'] = await p.evaluate(n => DAW.rows.notes.length === n + 3, n1);
+  await p.keyboard.press('?'); R['? shows the key sheet from its rows'] = await p.evaluate(() => document.querySelectorAll('#sheet kbd').length === DAW.rows.shortcuts.length);
   let fails = 0; for (const [k, v] of Object.entries(R)) { console.log((v ? 'ok   ' : 'FAIL ') + k); if (!v) fails++; }
   if (errs.length) { console.log('page errors:', errs); fails++; }
   await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

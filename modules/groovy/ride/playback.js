@@ -61,7 +61,7 @@
   trk.addEventListener('pointerdown', e => { const b = trk.getBoundingClientRect(); seekTo(end * (e.clientX - b.left) / b.width); });
   bar.querySelector('.pb-go').addEventListener('click', () => pb.on ? pause() : resume());
   bar.querySelector('.pb-sp').addEventListener('click', e => { pb.speed = pb.speed === 1 ? 2 : pb.speed === 2 ? 0.5 : 1; e.target.textContent = pb.speed + '×'; });
-  function draw() { bar.querySelector('.pb-fill').style.width = (100 * pb.t / end) + '%'; bar.querySelector('.pb-go').textContent = pb.on ? '❚❚' : '▶';
+  function draw() { bar.classList.toggle('pb-idle', !pb.on); bar.querySelector('.pb-fill').style.width = (100 * pb.t / end) + '%'; bar.querySelector('.pb-go').textContent = pb.on ? '❚❚' : '▶';
     const s = Math.floor(pb.t); bar.querySelector('.pb-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
   pb.base = JSON.parse(JSON.stringify(D.snapshot())); pb.macro = { ...D.S.macro }; pb.hands = { ...D.play }; pb.loop = D.st.loop;   // macros and hands are not project rows

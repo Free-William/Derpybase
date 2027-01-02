@@ -47,3 +47,4 @@ fx.target_lufs,-23,-8,LUFS,lin,,
 macro.m1,0,1,,lin,,One knob for several rows (macros.csv)
 macro.m2,0,1,,lin,,
 macro.m3,0,1,,lin,,
+song.humanize,0,1,,lin,,Seeded: the same song renders the same every time

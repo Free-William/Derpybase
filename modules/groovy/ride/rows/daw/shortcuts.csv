@@ -1,0 +1,13 @@
+key,does
+Space,Play or stop
+Alt+S,Split the selected clip at the playhead
+M,Mute or unmute the selected clip
+Delete,Delete the selected clip
+Ctrl+Z / Ctrl+Y,Undo / redo
+A W S E D F T G Y H U J K,Play the focused track from the computer keyboard
+Z / X,Octave down / up
+Shift+click (piano roll),Stamp a chord in key at that note
+Drag (step grid),Paint steps on or off
+Drag a note (piano roll),"Move it; drag its right end to resize"
+Drag a point (automation),Move it; click without moving removes it
+?,Show or hide this sheet

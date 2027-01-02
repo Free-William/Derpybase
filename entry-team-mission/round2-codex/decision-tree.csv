@@ -1,0 +1,20 @@
+id,parent,depth,option,outcome,reason,reference,credit
+A,,1,Five isolated tours,data,Switching examples loses the disputed amount,Codex A,Codex
+B,,1,Follow one claim,kept,Compare the same source and total across rooms,Codex B,Codex
+B1,B,2,Static version register,data,Reading a verdict never tests the rejected reading,Codex B1 B4,Codex
+B2,B,2,Try counting both versions,kept,Expose the cost of a plausible mistake while leaving the held row alone,Antigravity DT-07 and Codex B4,Antigravity + Codex
+B21,B2,3,Carry the mistake to every room,kept,Compare two draft reports to an independent approved model and undo from either end,Codex B5 and Antigravity DT-08,Codex + Antigravity
+B22,B2,3,Change the approved source,data,The visitor is rehearsing a report and cannot approve a held line,Line 43,Codex
+B3,B,2,Continuous Studio pullback,kept,Maintain the relation between a patient flow and the wider model,PR 145 and DT-06,Codex + Antigravity
+B31,B3,3,Layer sample and one ratio,kept,Keep the payment in view while showing the function and layer context,PR 277 and PR 284,Codex
+B4,B,2,Scoped AI extract,kept,Separate the rules from the claim values,PR 232 and DT-07,Codex + Antigravity
+D,,1,Interactive miniature,kept,Keep destinations available without leaving the investigation,Codex D and DT-04,Codex + Antigravity
+D1,D,2,Paired previews and number keys,kept,Support pointer and keyboard travel with the same room order,DT-03 and DT-10,Antigravity + Codex
+D2,D,2,Unrelated tiger patrol,data,Round one motion continued even while inspecting another room,Codex D4,Codex
+D3,D,2,Tiger follows selected work,kept,Text conveys the activity even with motion paused,DT-02,Antigravity
+D4,D,2,Hide footer in short windows,data,Lost Reset in the 844 by 390 action test,Chromium landscape,Codex
+D41,D4,3,Compact activity and Reset,kept,Reset stays reachable after a wrong turn,Chromium landscape,Codex
+B32,B3,3,Separate claim and member keys,kept,The join identifies M-09 while the approved G-17 version defines the 70% scope,B31 and DT-06,Codex Derpy + Antigravity
+D11,D1,3,Return focus one level at a time,kept,Escape leaves SQL before leaving the rule and returns to the opening control,Codex D2 and DT-04,Codex Derpy + Antigravity
+D31,D3,3,Replay a disputed payment from the workshop,kept,Route and source line explain why the tiger visits each room,Claude R1-02 R1-03 and Antigravity DT-02,Claude + Antigravity + Codex
+D32,D3,3,Random verdict per room,data,Invented independent verdicts could contradict the visitor’s selected draft,Claude R1-10 and Core scene,Claude + Codex

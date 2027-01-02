@@ -83,9 +83,11 @@ def verify_numbers(profile, claims, keys):
             expected = dict(set_med=percentile(x, .5), all_med=percentile(y, .5),
                             iqr=percentile(y, .75)-percentile(y, .25))
         elif sig == "hierarchy":
-            expected = dict(n=len(set(x)))
+            expected = dict(n=len(p["levels"]))
         elif sig == "geo_spread":
-            expected = dict(n_places=len(set(x)), share=len(x)/len(sample), spread=len(set(x))/len(set(y)),
+            top = sorted(Counter(x).values(), reverse=True)[:3]
+            expected = dict(n_places=len(top), share=sum(top)/len(x), spread=len(set(x))/len(set(y)),
+                            baseline=sum(n*n for n in Counter(y).values())/len(y)**2,
                             hhi=sum(n*n for n in Counter(x).values())/len(x)**2)
         elif sig == "gone_value":
             assert p["value"] not in x
@@ -114,6 +116,31 @@ def exercise(c, root):
             raise AssertionError("accepted invalid keys")
     tiny = nn.save_flag(c, "member", keys=["member:M0000001"]*2, label="small", made_by="test", from_view="marks")
     assert [r["rule"] for r in nn.picks(nn.profile(c, tiny))] == ["P0"]
+    inactive = sorted({"member:"+r["member_id"] for r in raw(root, "dim_member")} -
+                      {r["claimants"] for r in claims})
+    assert len(inactive) >= nn.LIMIT["min_keys"]
+    # Many claims by one person must still count as just one claimant.
+    active = [k for k, _ in Counter(r["claimants"] for r in claims).most_common()]
+    floor = int(nn.LIMIT["min_keys"])
+    assert len(active) >= floor and sum(r["claimants"] == active[0] for r in claims) >= floor
+    for count in range(floor + 1):
+        mixed = nn.save_flag(c, "member", keys=inactive + active[:count],
+                             label="mixed-%d" % count, made_by="test", from_view="marks")
+        result = nn.profile(c, mixed)
+        if count == floor:
+            assert not result[0]["fired"] and len(result) > 1
+            assert nn.make_mart(c, mixed, result)
+            continue
+        assert len(result) == 1 and result[0]["fired"], count
+        proposals = nn.picks(result)
+        assert [r["rule"] for r in proposals] == ["P0"]
+        assert "claims" in proposals[0]["why"]
+        try:
+            nn.make_mart(c, mixed, result)
+        except ValueError as exc:
+            assert "current profile" in str(exc)
+        else:
+            raise AssertionError("below-floor set built a mart")
     for name, members in cohorts.items():
         expr = flags[name]
         flag = nn.save_flag(c, "member", expr, name, "test", "Cedar")

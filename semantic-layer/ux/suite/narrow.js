@@ -217,6 +217,18 @@
   }
 
   /* ---- Step 3: Profile the set against everyone (rows/signals.csv) ---- */
+  function periodIndex(value, unit) {
+    var date = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(value);
+    if (!date) return Number(value);
+    if (date[3] && !/^month/i.test(unit)) return Date.UTC(+date[1], +date[2] - 1, +date[3]) / 86400000;
+    return +date[1] * 12 + +date[2];
+  }
+
+  function concentration(counts) {
+    var weights = Object.values(counts), total = weights.reduce(function (a, b) { return a + b; }, 0);
+    return weights.reduce(function (a, n) { return a + Math.pow(n / total, 2); }, 0);
+  }
+
   function profile(ds, flag) {
     var all = S.D[ds] || [], set = rowsForFlag(ds, flag), hasW = hasCountRows(ds);
     var fs = S.fieldsOf(ds), minKeys = parseMinKeys();
@@ -275,11 +287,15 @@
     /* time_span & time_shift */
     fs.filter(function (f) { return f.kind === 'time' && !fieldStats[f.field].constant; }).forEach(function (f) {
       var tsSet = S.times(set, f.field), tsAll = S.times(all, f.field);
-      if (tsSet.length >= spanMin) {
+      var periods = new Set(tsSet.filter(isFilled).map(function (v) { return periodIndex(v, f.unit); }).filter(Number.isFinite));
+      var first = Infinity, last = -Infinity;
+      periods.forEach(function (v) { first = Math.min(first, v); last = Math.max(last, v); });
+      var span = last - first;
+      if (periods.size >= LIM('periods', 3) && span >= spanMin) {
         signals.push({
           row_id: nextId(), signal: 'time_span', field: f.field, label: flabel(ds, f.field),
-          span: tsSet.length, grain: (f.unit || 'period').toLowerCase(), score: tsSet.length,
-          how_js: 'times(set.' + f.field + ').length = ' + tsSet.length + ' >= ' + spanMin
+          span: span, periods: periods.size, grain: (f.unit || 'period').toLowerCase(), score: span,
+          how_js: 'periods(set.' + f.field + ') = ' + periods.size + ', span = ' + span
         });
       }
       if (tsAll.length >= 2) {
@@ -362,33 +378,44 @@
     /* geo_spread */
     fs.filter(function (f) { return f.kind === 'geo' && !fieldStats[f.field].constant; }).forEach(function (f) {
       var stF = fieldStats[f.field], ratio = stF.distinct_all ? stF.distinct_in_set / stF.distinct_all : 1;
-      var hhi = Object.keys(stF.vals_set).reduce(function (acc, k) { var sh = stF.vals_set[k] / setN; return acc + sh * sh; }, 0);
-      if (ratio <= LIM('spread', 0.3) || hhi >= LIM('hhi', 0.25)) {
+      var hhi = concentration(stF.vals_set), baseline = concentration(stF.vals_all);
+      if (ratio <= LIM('spread', 0.3) || hhi / baseline >= LIM('geo_hhi_lift', 1.25)) {
         var top3 = Object.keys(stF.vals_set).sort(function (a, b) { return stF.vals_set[b] - stF.vals_set[a]; }).slice(0, 3);
-        var share = top3.reduce(function (a, k) { return a + stF.vals_set[k]; }, 0) / setN;
+        var share = top3.reduce(function (a, k) { return a + stF.vals_set[k]; }, 0) / (setN * stF.coverage_in_set);
         signals.push({
           row_id: nextId(), signal: 'geo_spread', field: f.field, label: flabel(ds, f.field),
-          n_places: top3.length, share: pct(share), hhi: +hhi.toFixed(2), score: hhi * 4,
-          how_js: 'distinct_ratio(' + f.field + ') = ' + ratio.toFixed(2) + ', HHI = ' + hhi.toFixed(2)
+          n_places: top3.length, share: pct(share), hhi: +hhi.toFixed(2), baseline: baseline, score: hhi / baseline,
+          how_js: 'distinct_ratio(' + f.field + ') = ' + ratio.toFixed(2) + ', HHI = ' + hhi.toFixed(2) + ', overall = ' + baseline.toFixed(2)
         });
       }
     });
 
-    /* pairs: two non-constant dims whose joint top cell has lift >= 2 */
+    /* Compare each supported joint cell with both marginals on complete pairs. */
     var pairDims = dimFields.filter(function (f) { return !fieldStats[f.field].constant; }).slice(0, 6);
     var bestPair = null;
     for (var i = 0; i < pairDims.length; i++) {
       for (var j = i + 1; j < pairDims.length; j++) {
         var fa = pairDims[i].field, fb = pairDims[j].field, cs = {}, ca = {};
-        set.forEach(function (r) { if (isFilled(r[fa]) && isFilled(r[fb])) { var k = r[fa] + '\u0001' + r[fb]; cs[k] = (cs[k] || 0) + weightOf(r, hasW); } });
-        all.forEach(function (r) { if (isFilled(r[fa]) && isFilled(r[fb])) { var k = r[fa] + '\u0001' + r[fb]; ca[k] = (ca[k] || 0) + weightOf(r, hasW); } });
+        function tally(rows, cells) {
+          var m = {a: new Map(), b: new Map(), total: 0};
+          rows.forEach(function (r) {
+            if (!isFilled(r[fa]) || !isFilled(r[fb])) return;
+            var w = weightOf(r, hasW), key = JSON.stringify([r[fa], r[fb]]);
+            cells[key] = (cells[key] || 0) + w;
+            m.a.set(r[fa], (m.a.get(r[fa]) || 0) + w);
+            m.b.set(r[fb], (m.b.get(r[fb]) || 0) + w);
+            m.total += w;
+          });
+          return m;
+        }
+        var sub = tally(set, cs), pop = tally(all, ca);
+        if (sub.a.size < 2 || sub.b.size < 2) continue;
         Object.keys(cs).forEach(function (k) {
-          var wS = cs[k], wA = ca[k] || 0;
-          if (wS < minKeys || !wA) return;
-          var lift = (wS / setN) / (wA / allN);
-          if (lift >= pairLiftMin && (!bestPair || lift > bestPair.lift)) {
-            var p = k.split('\u0001');
-            bestPair = { fieldA: fa, fieldB: fb, a: p[0], b: p[1], lift: +lift.toFixed(2), keys: Math.round(wS) };
+          if (cs[k] < minKeys) return;
+          var p = JSON.parse(k), scale = pop.total / sub.total, lift = cs[k] / ca[k] * scale;
+          var marginal = Math.max(sub.a.get(p[0]) / pop.a.get(p[0]), sub.b.get(p[1]) / pop.b.get(p[1])) * scale;
+          if (lift >= pairLiftMin && lift >= LIM('pair_synergy', 1.25) * marginal && (!bestPair || lift > bestPair.lift)) {
+            bestPair = { fieldA: fa, fieldB: fb, a: p[0], b: p[1], lift: lift };
           }
         });
       }
@@ -397,7 +424,7 @@
       signals.push({
         row_id: nextId(), signal: 'pairs', field: bestPair.fieldA, field2: bestPair.fieldB,
         label: flabel(ds, bestPair.fieldA) + ' × ' + flabel(ds, bestPair.fieldB),
-        a: bestPair.a, b: bestPair.b, lift: bestPair.lift, score: bestPair.lift,
+        a: bestPair.a, b: bestPair.b, lift: +bestPair.lift.toFixed(2), score: bestPair.lift,
         how_js: 'joint_lift(' + bestPair.fieldA + '=' + bestPair.a + ', ' + bestPair.fieldB + '=' + bestPair.b + ') = ' + bestPair.lift + 'x'
       });
     }
